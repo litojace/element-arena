@@ -16,7 +16,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as R
 
 from . import shape
-from .rig import BONES, NAMES
+from .rig import BONES
 
 FPS = 30
 
@@ -59,6 +59,21 @@ def _about(axis, degrees):
     return R.from_rotvec(np.outer(np.radians(degrees), axis))
 
 
+@dataclass(frozen=True)
+class Skeleton:
+    """What a body needs for these movements: its bones, and how its resting arms turn to where version A's rest."""
+
+    bones: dict
+    aim: dict
+
+    @property
+    def names(self):
+        return list(self.bones)
+
+
+OWN = Skeleton(BONES, {"R": R.identity(), "L": R.identity()})
+
+
 def _bend_axis(s):
     a = shape.ELBOW * [s, 1, 1] - shape.SHOULDER * [s, 1, 1]
     a = a / np.linalg.norm(a)
@@ -70,19 +85,20 @@ STAND = {  # what a channel is when a clip says nothing of it
 }
 
 
-def sample(clip):
+def sample(clip, body=OWN):
     """(frames + 1, bones, 10): place, turn (w x y z) and size of each bone against its parent."""
+    names, bones = body.names, body.bones
     t = np.arange(clip.frames + 1, dtype=float)
     ch = {k: np.full(len(t), v, float) for k, v in STAND.items()}
     for k, ks in clip.keys.items():
         ch[k] = _track(clip, ks, t)
     get = lambda k: ch.get(k, np.zeros(len(t)))
-    out = np.zeros((len(t), len(NAMES), 10))
+    out = np.zeros((len(t), len(names), 10))
     out[..., 3] = 1
     out[..., 7:] = 1
 
     def put(bone, rot=None, loc=None, size=None):
-        i = NAMES.index(bone)
+        i = names.index(bone)
         if rot is not None:
             out[:, i, 3:7] = rot.as_quat()[:, [3, 0, 1, 2]]
         if loc is not None:
@@ -97,7 +113,7 @@ def sample(clip):
         z = 1 + get(b + ".sq")
         return np.column_stack([z**-0.5, z**-0.5, z])
 
-    for b in NAMES:
+    for b in names:
         if b[:3] in ("arm", "for", "leg", "foo"):
             continue
         put(b, e(b), p(b), puff(b))
@@ -108,11 +124,11 @@ def sample(clip):
             * _about((1, 0, 0), get(a + ".swing"))
             * _about((0, 1, 0), get(a + ".down") * s)
         )
-        put(a, turn, p(a), puff(a))
-        put(f, _about(_bend_axis(s), get(f + ".bend")), size=puff(f))
+        put(a, turn * body.aim[tag], p(a), puff(a))
+        put(f, body.aim[tag].inv() * _about(_bend_axis(s), get(f + ".bend")) * body.aim[tag], size=puff(f))
         l, ft = "leg" + tag, "foot" + tag
         hips, hp = e("hips"), p("hips")
-        pivot = np.array(BONES[l][1]) - np.array(BONES["hips"][1])
+        pivot = np.array(bones[l][1]) - np.array(bones["hips"][1])
         want = pivot + hp * np.array([0.75, 0.75, 0.55]) + p(l) + get("legs.follow")[:, None] * (hips.apply(pivot) - pivot + hp * [0.25, 0.25, 0.45])
         place = hips.inv().apply(want - hp) - pivot
         put(l, hips.inv() * e(l), place, puff(l))

@@ -3,6 +3,7 @@ brows that move. Every bone rests along the world's axes, as in version A."""
 import numpy as np
 
 from kit.paint import step
+from kit.skin import by_distance, limb, soften
 from . import gear, shape
 from .proportions import fit
 
@@ -46,10 +47,6 @@ WHOLE = {"pad": "head", "rim": "head", "glass": "head", "screw": "head", "bridge
          "nose": "head", "eye": "head", "mouth": "head", "cap": "tail5", "orb": "tail5", "kerchief": "chest", "bolt": "chest"}
 
 
-def _limb(tag, *points, radii):
-    return [(b, np.array(points[i]), np.array(points[i + 1]), r) for i, (b, r) in enumerate(zip(tag, radii))]
-
-
 def _segments():
     """(bone, from, to, how thick) for everything the body's skin is made of."""
     S = shape
@@ -58,9 +55,9 @@ def _segments():
         f = (lambda v: v) if t == "R" else _f
         toe = S.BALL + [0, -0.1, 0]
         hand = S.WRIST + (S.WRIST - S.ELBOW) * 0.8
-        out += _limb(["arm" + t, "fore" + t, "hand" + t], f(S.SHOULDER + [0.03, 0, -0.03]), f(S.ELBOW), f(S.WRIST), f(hand), radii=(0.062, 0.05, 0.07))
-        out += _limb(["leg" + t, "shin" + t, "foot" + t, "foot" + t], f(S.HIP + [0.02, 0, -0.04]), f(S.KNEE), f(S.HOCK), f(S.BALL), f(toe), radii=(0.1, 0.062, 0.05, 0.07))
-    out += _limb(["tail1", "tail2", "tail3", "tail4", "tail5", "tail5"], *T, radii=(0.06, 0.08, 0.1, 0.108, 0.1, 0.07))
+        out += limb(["arm" + t, "fore" + t, "hand" + t], f(S.SHOULDER + [0.03, 0, -0.03]), f(S.ELBOW), f(S.WRIST), f(hand), radii=(0.062, 0.05, 0.07))
+        out += limb(["leg" + t, "shin" + t, "foot" + t, "foot" + t], f(S.HIP + [0.02, 0, -0.04]), f(S.KNEE), f(S.HOCK), f(S.BALL), f(toe), radii=(0.1, 0.062, 0.05, 0.07))
+    out += limb(["tail1", "tail2", "tail3", "tail4", "tail5", "tail5"], *T, radii=(0.06, 0.08, 0.1, 0.108, 0.1, 0.07))
     return [(b, np.asarray(p, float), np.asarray(q, float), r) for b, p, q, r in out]
 
 
@@ -84,9 +81,9 @@ def weights(part):
         put("browR", (V[:, 0] > 0).astype(float))
         put("browL", (V[:, 0] <= 0).astype(float))
     elif name in ("body", "locksBody"):
-        _by_distance(V, put)
+        by_distance(V, _segments(), put)
         if name == "body":
-            return _soften(part, W / W.sum(axis=1, keepdims=True), 5)
+            return soften(part, W / W.sum(axis=1, keepdims=True), 5)
     elif name.startswith("collar"):
         put("chest", 0.7)
         put("head", 0.3)
@@ -103,25 +100,3 @@ def weights(part):
     else:
         raise KeyError(f"voltkit_b rig: no bones for part {name}")
     return W / W.sum(axis=1, keepdims=True)
-
-
-def _by_distance(V, put):
-    """Each vertex to the bones it is nearest to, for how thick each of them is."""
-    for b, p, q, r in _segments():
-        ab = q - p
-        t = np.clip((V - p) @ ab / (ab @ ab), 0, 1)
-        d = np.linalg.norm(V - p - t[:, None] * ab, axis=1) / r
-        away = 1.0 if b[-1] not in "RL" or b[:4] == "tail" else step(-0.02, 0.03, V[:, 0] * (1 if b[-1] == "R" else -1))
-        put(b, np.maximum(d, 0.25) ** -9 * away + 1e-12)
-
-
-def _soften(part, W, rounds):
-    from scipy.sparse import coo_matrix, diags
-
-    edges = np.array([(q[i], q[(i + 1) % len(q)]) for q in part.F for i in range(len(q))])
-    i, j = np.concatenate([edges, edges[:, ::-1]]).T
-    A = coo_matrix((np.ones(len(i)), (i, j)), shape=(len(part.V),) * 2).tocsr()
-    A = diags(1 / np.maximum(np.asarray(A.sum(axis=1)).ravel(), 1)) @ A
-    for _ in range(rounds):
-        W = 0.4 * W + 0.6 * (A @ W)
-    return W

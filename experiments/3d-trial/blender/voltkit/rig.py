@@ -3,6 +3,7 @@ axes, so a turn about x, y or z means the same thing on every bone."""
 import numpy as np
 
 from kit.paint import step
+from kit.skin import soften
 from . import shape
 
 S, E, W = shape.SHOULDER, shape.ELBOW, shape.WRIST
@@ -76,25 +77,10 @@ def weights(part):
     else:
         raise KeyError(f"voltkit rig: no bones for part {part.name}")
     W_ /= W_.sum(axis=1, keepdims=True)
-    return _soften(part, W_, 6) if part.name == "body" else W_
-
-
-def _soften(part, W_, rounds):
-    """Each vertex leaning towards its neighbours, so shoulders and hips fold without a pinch."""
-    from scipy.sparse import coo_matrix, diags
-
-    edges = np.array([(q[i], q[(i + 1) % len(q)]) for q in part.F for i in range(len(q))])
-    i, j = np.concatenate([edges, edges[:, ::-1]]).T
-    A = coo_matrix((np.ones(len(i)), (i, j)), shape=(len(part.V),) * 2).tocsr()
-    A = diags(1 / np.maximum(np.asarray(A.sum(axis=1)).ravel(), 1)) @ A
-    for _ in range(rounds):
-        W_ = 0.4 * W_ + 0.6 * (A @ W_)
-    return W_
+    return soften(part, W_, 6) if part.name == "body" else W_
 
 
 def _body(V, put, n):
-    from kit import sdf
-
     x, y, z = V.T
     # The tail, along its own length.
     line = shape.TAIL_LINE
