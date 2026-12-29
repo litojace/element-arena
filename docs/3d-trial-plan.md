@@ -48,3 +48,5 @@ Then the owner decides: go on, or stay 2D.
   looked like a wolf and was scary).
 - **Tried:** smooth on the owner's Galaxy S26 Ultra. iPhone and mid-range
   Android: not tried yet.
+- **A 3D version would be a separate one**, beside the 2D game, which stays
+  as it is: "đúng rồi nếu làm 3D thì sẽ ra phiên bản riêng".
