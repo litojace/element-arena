@@ -22,7 +22,7 @@ import { inMood } from "../../../engine/mood-mouths";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio, type Studio } from "../../../engine/studio";
-import { drawWithin } from "../../../engine/within";
+import { drawWithin, type Draw } from "../../../engine/within";
 import { hasTail } from "../../../engine/tail-art";
 import { createTails } from "../../../engine/tails";
 import { mix } from "../../../engine/time";
@@ -191,7 +191,8 @@ export async function createRoofActors(
           sprig.draw(c, t, studio, p, view, 1);
       },
       held = it.box && !it.box.onHead ? it.box : undefined,
-      own = it.hugs && (() => it.hugs!({ c, studio, arms, p })),
+      own: Draw | undefined =
+        it.hugs && ((on = c) => it.hugs!({ c: on, studio, arms, p })),
       hugs = held
         ? "from" in held
           ? drawsHungBox(box, studio, p, held)

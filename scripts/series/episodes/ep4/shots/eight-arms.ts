@@ -1,13 +1,14 @@
 /** Shots 7 to 13: something walks with them, under the ice. */
-import { arm, SIDE } from "../../../engine/arm-poses";
+import { arm } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { shapeUnder } from "../cast/ink-under-ice";
 import { facing } from "../lake/views";
+import { looseRope } from "../props/rope-end";
 import type { LakeProps } from "../props/lake-props";
 import type { LakeShot } from "./shot";
-import { walks } from "./walking";
+import { HUGS_BAG, walks } from "./walking";
 
 /** How far behind Pyranda Mossloth is, and Voltkit ahead: nobody's nose near
  *  the flame at its tail's tip. */
@@ -34,19 +35,16 @@ const inARow = (
   },
   {
     ...{ id: "pyranda", facing: "right", at: { x, y: 0, up: 0 } },
-    ...{ mood: "worried", gaze: "down", says: "half" },
-    ...{ tail: TAILS.stiff, behind: [bag.walking] },
+    ...{ mood: "ashamed", gaze: "down", mouth: "small" },
+    ...{ tail: TAILS.stiff, hugs: bag.walking },
     ...walks("pyranda", 0.62),
-    arms: [arm("armL", SIDE.farHolds), arm("armR", SIDE.ahead)],
-    act: (s) => {
-      leansBack(s, -7);
-      bows(s, 9);
-    },
+    arms: HUGS_BAG,
+    act: (s) => leansBack(s, -7),
   },
   {
     ...{ id: "voltkit", facing: "right" },
     at: { x: x + ahead, y: -0.02, up: 0 },
-    ...{ tail: TAILS.counters, before: [hat.right] },
+    ...{ tail: TAILS.counters, before: [looseRope(47), hat.right] },
     ...walks("voltkit", 0.2),
     ...{ arms: PUSHING, box: { x: 47, up: 0 } },
     act: (s) => leansBack(s, -15),
@@ -56,9 +54,9 @@ const inARow = (
 export const EIGHT_ARMS: readonly LakeShot[] = [
   {
     shot: 7,
-    lens: facing(7.42, 2.5, { feet: 345, down: 15 }),
+    lens: facing(7.8, 3.36, { feet: 660, down: 15 }),
     staged: (props) => ({
-      under: shapeUnder({ x: 7.5, y: 0 }),
+      under: shapeUnder({ x: 7.62, y: 0 }),
       mirrors: 0.6,
       who: inARow(props, 7.55),
     }),

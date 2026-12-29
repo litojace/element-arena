@@ -15,9 +15,9 @@ export const FAR = { ice: -46, pines: -46, hills: -70, peaks: -95 } as const;
 
 /** Beside the way down to the ice, the last one nearest to it. */
 export const LAMPS: readonly Spot[] = [
-  { x: -3.3, y: -7.4 },
-  { x: -2.15, y: -4.4 },
-  { x: -1.5, y: -1.75 },
+  { x: -2.75, y: -7.4 },
+  { x: -2.12, y: -4.4 },
+  { x: -1.48, y: -1.75 },
 ];
 export const LAMP = { tall: 2.35, light: 2.02 } as const;
 export const SNOWMAN: Spot = { x: -2.65, y: -1.7 };

@@ -1,10 +1,13 @@
 /** Legs and arms of one on its way over the ice, or standing with a foot out:
  *  whichever way it faces. */
 import type { Armed } from "../../../engine/resting";
-import { strides } from "../../../engine/arm-poses";
+import { both, SIDE, strides } from "../../../engine/arm-poses";
 import { gaitAt, runOver } from "../../../engine/gait";
 import { ANKLE_FLAT, HIPS, type LegPose } from "../../../engine/legs";
 import { RIG_TALL } from "../../../engine/studio";
+
+/** Both of its arms round the bag before its belly, the near mitt on it. */
+export const HUGS_BAG = both(SIDE.farHolds, { upper: 18, fore: 86 });
 
 const SIZE = 1 / RIG_TALL;
 /** A step in rig units: careful, on ice. */

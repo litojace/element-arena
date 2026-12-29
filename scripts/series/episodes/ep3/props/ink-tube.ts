@@ -55,6 +55,20 @@ export function evenly(line: readonly Pt[], count = 160): Pt[] {
   });
 }
 
+/** Corners rounded off: each point gives half its place to its neighbors. */
+export function rounded(line: readonly Pt[], times = 14): readonly Pt[] {
+  let smooth = line;
+  for (let k = 0; k < times; k++)
+    smooth = smooth.map((p, i) =>
+      i === 0 || i === smooth.length - 1
+        ? p
+        : [
+            (smooth[i - 1][0] + 2 * p[0] + smooth[i + 1][0]) / 4,
+            (smooth[i - 1][1] + 2 * p[1] + smooth[i + 1][1]) / 4,
+          ],
+    );
+  return smooth;
+}
 /** Its outline, `more` wider all round, `share` of its thickness. */
 export function tubePath(
   { spine, half, flat = 1 }: Tube,
