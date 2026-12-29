@@ -96,6 +96,12 @@ import { problemLine } from "../net/api-problem";
 import { t } from "../i18n";
 import { pendingInvite } from "../invite";
 import {
+  leaveTermsForNextStart,
+  termsStage,
+  type TermsStage,
+} from "../legal/terms-agreement";
+import { termsUrl } from "../legal/terms-page";
+import {
   closeDenPicker,
   type DenPickerHooks,
   denPickerOpen,
@@ -129,6 +135,7 @@ import { matchesFinished, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
 import { openRoster, type RosterScreen } from "../screens/roster";
+import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -245,6 +252,37 @@ export function titleWanted() {
   }
   return true;
 }
+/**
+ * The Terms come before the Lobby (legal/terms-agreement.ts): their panel is
+ * due, or the server's word on it is still on its way. Never in the way of a
+ * match to go back to or one being watched.
+ */
+export function termsStageNow(): TermsStage {
+  const player = accountsUI()?.account?.id;
+  if (!player) return "settled";
+  if (watching || sessionStorage.getItem("arena-token"))
+    leaveTermsForNextStart(player);
+  return termsStage(player);
+}
+/** The Terms panel, in the front door's card. */
+function askForTerms(card: HTMLElement) {
+  showTermsGate(card, {
+    termsUrl: termsUrl()!,
+    agree: async () => {
+      await accountsUI().agreeToTerms();
+      setScreen("");
+      renderMenu();
+    },
+    logOut: () => void accountsUI().logOut(),
+    ...gateDeletion(),
+  });
+}
+/** What a panel on the front door needs to delete the account. */
+const gateDeletion = () => ({
+  guest: accountsUI().guestSession,
+  deleteAccount: (purchasesLost: boolean) =>
+    accountsUI().deleteAccount(purchasesLost),
+});
 /** Start on the title screen: in, under the loading curtain. */
 export function leaveTitle() {
   audio.unlock();
@@ -282,7 +320,9 @@ export function renderGate() {
       : accountsUI().account
         ? titleWanted()
           ? "title"
-          : "connecting"
+          : termsStageNow() === "due"
+            ? "terms"
+            : "connecting"
         : accountsUI().suspended
           ? "suspended"
           : accountsUI().session
@@ -350,11 +390,10 @@ export function renderGate() {
         renderMenu();
       } else void accountsUI().refresh();
     };
+  if (status === "terms") askForTerms($("gate-auth"));
   if (status === "suspended")
     showSuspendedGate($("gate-auth"), {
-      guest: accountsUI().guestSession,
-      deleteAccount: (purchasesLost) =>
-        accountsUI().deleteAccount(purchasesLost),
+      ...gateDeletion(),
       otherAccount: () => accountsUI().showAuth("login"),
     });
   // Signed out: the panel is right there. Returning players see Log in,
@@ -481,7 +520,8 @@ function hubOpen() {
     !sessionStorage.getItem("arena-token") &&
     !pendingInvite() &&
     // The title screen first, once per launch (title-screen.ts).
-    !titleWanted()
+    !titleWanted() &&
+    termsStageNow() === "settled"
   );
 }
 export function syncHub() {

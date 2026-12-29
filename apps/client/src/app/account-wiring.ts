@@ -9,6 +9,7 @@ import {
   setHubScene,
   showGift,
   syncHub,
+  termsStageNow,
 } from "../lobby/hub";
 import { $ } from "./dom";
 import { AccountUI } from "../accounts";
@@ -289,6 +290,8 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
         accountsUI ? (lobbySpire()?.key ?? null) : null,
         // The pet that stands with your fighter (Take along in the Shop).
         accountsUI?.companion ?? null,
+        // Whether the front door still waits on the Terms.
+        termsStageNow(),
       ]);
       // Your den, and the one the server has (accounts.ts chooseDen): only
       // the Lobby's stage and what your party is told follow them, so a den

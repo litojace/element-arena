@@ -356,5 +356,6 @@ const lines: Lines<typeof server> = {
   "server.founder.refused": "ストアでこの購入を確認できませんでした。",
   "server.founder.otherAccount":
     "このストアアカウントは別のゲームアカウントでパックを購入済みだよ。パックはそっちにあるから、そのアカウントでログインして「購入を復元」をタップしてね。",
+  "server.terms.changed": "利用規約が変わったよ。もう一度試してね。",
 };
 export default lines;

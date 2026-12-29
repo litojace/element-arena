@@ -51,3 +51,5 @@ ui/phone-fit.css
 settings-screen.css
 result-extras.css
 screens/suspended-gate.css
+screens/gate-deletion.css
+screens/terms-gate.css
