@@ -70,6 +70,26 @@ export function tubePath(
   return path;
 }
 
+/** One sucker: its rim, its pale cup, and where it is `deep` its middle too. */
+export function drawSucker(
+  c: CanvasRenderingContext2D,
+  [x, y]: Pt,
+  size: number,
+  { flat = 1, deep = false } = {},
+) {
+  const rim = mixHex(TUBE_COLORS.underDeep, accent, 0.2),
+    rings = [
+      [1, 0, rim],
+      [0.72, 0.16, light],
+      ...(deep ? [[0.34, 0.2, rim] as const] : []),
+    ] as const;
+  for (const [k, down, color] of rings) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(x, y + size * down, size * k, size * k * flat, 0, 0, 7);
+    c.fill();
+  }
+}
 /** Suckers by twos, `aside` its middle by that share of its half: each pair as
  *  far from the last as it is large. */
 export function drawSuckers(
@@ -101,17 +121,8 @@ export function drawSuckers(
     if (since < r * apart) continue;
     since = 0;
     for (const side of aside) {
-      const at: Pt = [x + nx * r * side, y + ny * r * side * flat],
-        s = r * size;
-      for (const [k, down, color] of [
-        [1, 0, mixHex(TUBE_COLORS.underDeep, accent, 0.2)],
-        [0.72, 0.16, light],
-      ] as const) {
-        c.fillStyle = color;
-        c.beginPath();
-        c.ellipse(at[0], at[1] + s * down, s * k, s * k * flat, 0, 0, 7);
-        c.fill();
-      }
+      const at: Pt = [x + nx * r * side, y + ny * r * side * flat];
+      drawSucker(c, at, r * size, { flat });
     }
   }
 }

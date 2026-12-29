@@ -18,20 +18,24 @@ import type { RoofShot } from "./shot";
 const MORNING = { night: DAWN } as const;
 /** The cab's floor is so far over its foot. */
 const CAB_FLOOR = 0.1;
+/** Where Pyranda stands across the cab, so that its ear stays behind the
+ *  glass: seen straight on, and from far at our right. */
+const PYRANDA_AT = -0.205;
+export const PYRANDA_FROM_ASIDE = -0.33;
 /** The three in the glass cab: Voltkit in the middle, the 7 to us. (Pyranda's
  *  tail goes to the right: from the left its flame stays in the cab.) The two
  *  beside it wave with the paw that the box doesn't hide. */
-export const riders = (sunk: number): Actor[] => {
+export const riders = (sunk: number, pyrandaAt = PYRANDA_AT): Actor[] => {
   const up = CAB_FLOOR - sunk;
   return [
     {
       ...{ id: "mossloth", facing: "down", leaves: true, rides: true },
-      ...{ at: { x: -8.95, y: -0.82, up }, mood: "happy", mouth: "shut" },
+      ...{ at: { x: -8.95, y: -0.89, up }, mood: "happy", mouth: "shut" },
       arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
     },
     {
       ...{ id: "pyranda", facing: "down", rides: true, tail: TAILS.pleased },
-      ...{ at: { x: -8.85, y: -0.24, up }, mood: "happy", mouth: "open" },
+      ...{ at: { x: -8.85, y: pyrandaAt, up }, mood: "happy", mouth: "open" },
       arms: [arm("armL", FRONT.up), arm("armR", FRONT.hangs)],
     },
     {
@@ -86,7 +90,7 @@ export const FROM_BEHIND: CoilTail = {
   turns: 7,
 };
 /** Out to the pipe, all of its pull in its tip. */
-const PULLS_KEYS: CoilTail = {
+export const PULLS_KEYS: CoilTail = {
   spine: [
     [0, 0, 8],
     [-24, 8, 9.2],
@@ -120,7 +124,7 @@ const SPILLS: readonly Spill[] = [
   { x: 2.2, y: -1.86, rx: 0.3, ry: 0.2, turned: 2 },
   { x: 1.75, y: -2.1, rx: 0.26, ry: 0.16, turned: 4 },
 ];
-const byThePipe = (ready: RoofThings, look: Partial<Actor>) =>
+export const byThePipe = (ready: RoofThings, look: Partial<Actor>) =>
   coilemur(PULLS_KEYS, {
     at: { x: 5, y: -0.85, up: 0 },
     behind: [
@@ -133,7 +137,9 @@ const byThePipe = (ready: RoofThings, look: Partial<Actor>) =>
     ...look,
   });
 
-/** Shots 55 and 61, then 60 and 62: the elevator whole in both. */
+/** Shot 60, the elevator whole, as in 62. */
+export const PAST_THE_PIPE = along(2.6, 2.95, { y: -0.54, horizon: 640 });
+/** Shots 55 and 61, then 62. */
 export const AT_THE_CAB = along(-7.6, 3.4, {
   ...{ y: -0.75, horizon: 700 },
   eye: { x: 0.2, y: -0.2, up: 1.05 },
@@ -142,7 +148,6 @@ const INTO_THE_CAB = along(-8.2, 0.64, {
     ...{ y: -0.69, horizon: 200 },
     eye: { x: -4, y: -0.69, up: 0.5 },
   }),
-  PAST_THE_PIPE = along(2.6, 2.95, { y: -0.54, horizon: 640 }),
   ALL_OF_IT = along(2.65, 3.1, { y: -0.5, horizon: 640 });
 
 export const SECOND_VISITOR: readonly RoofShot[] = [
@@ -199,7 +204,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
         }),
       ],
       things: [inkOnFloor(SPILLS)],
-      before: underTheTank({ open: 0.85, palm: true }),
+      before: underTheTank({ open: 0.85, palm: { out: 1, turned: 1 } }),
     }),
   },
   {
@@ -224,7 +229,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
     staged: (ready) => ({
       box: boxInCab(0.03, PAST_THE_PIPE),
       who: [
-        ...riders(0.03),
+        ...riders(0.03, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ facing: "left", mood: "happy", mouth: "open" },
           arms: both(SIDE.farReaches, SIDE.reaches),
@@ -246,7 +251,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
     state: { ...MORNING, sunk: 0.03 },
     staged: (ready) => ({
       who: [
-        ...riders(0.03),
+        ...riders(0.03, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ mood: "happy", mouth: "open", arms: both(FRONT.shows) },
         }),

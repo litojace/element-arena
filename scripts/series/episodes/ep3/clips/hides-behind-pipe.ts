@@ -13,6 +13,7 @@ import {
   byThePipe,
   PAST_THE_PIPE,
   PULLS_KEYS,
+  PYRANDA_FROM_ASIDE,
   riders,
   SECOND_VISITOR,
 } from "../shots/second-visitor";
@@ -86,7 +87,7 @@ export const HIDES_BEHIND_PIPE: Clip = {
         flying,
       ],
       who: [
-        ...riders(SUNK),
+        ...riders(SUNK, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ facing: "left", mood: "happy", mouth: "open" },
           behind: [

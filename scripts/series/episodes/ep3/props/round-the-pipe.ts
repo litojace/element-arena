@@ -103,8 +103,17 @@ const tubeOf = (hug: Hug): Tube => ({
   half: (k) => hug.thick * (hug.curls ? 1.06 - 0.74 * k : 1.06 - 0.2 * k),
 });
 
-function drawHug(c: CanvasRenderingContext2D, hug: Hug) {
-  const tube = tubeOf(hug),
+/** The part of it that is out so far. */
+const outBy = (whole: Tube, reach: number): Tube => ({
+  spine: evenly(
+    whole.spine.slice(0, Math.max(2, Math.ceil(whole.spine.length * reach))),
+  ),
+  half: (k) => whole.half(k * reach),
+});
+/** `reach`: how far round it is, up to 1. */
+function drawHug(c: CanvasRenderingContext2D, hug: Hug, reach: number) {
+  if (reach <= 0) return;
+  const tube = outBy(tubeOf(hug), reach),
     whole = tubePath(tube),
     [root] = tube.spine;
   // Its thin shadow on the metal.
@@ -153,12 +162,42 @@ function paint(draw: (c: CanvasRenderingContext2D) => void): Picture {
   draw(c);
   return { canvas, ...ROOM };
 }
+/** On its way there, and then holding on. */
+export interface Hold {
+  /** Where its body is on the roof. */
+  at: { x: number; y: number };
+  /** 1 a flat lump that is dragged, 0 up on its foot. */
+  low: number;
+  /** 0 no arm is round the pipe yet, 1 all are. */
+  clasped: number;
+  /** How wide its eye is open. */
+  open: number;
+}
+const HELD: Hold = { at: VENT_PIPE, low: 0, clasped: 1, open: 1.25 };
+/** Each arm takes this share of the time that all of them take. */
+const ONE_ARM = 0.45;
+const reachOf = (clasped: number, i: number) =>
+  Math.min(
+    1,
+    Math.max(0, clasped - (i / (HUGS.length - 1)) * (1 - ONE_ARM)) / ONE_ARM,
+  );
 /** `looks`: where its eye goes, to the picture's right and down, up to 1. */
-export function roundThePipe(looks: { x: number; y: number }): Thing {
-  const at = { x: VENT_PIPE.x, y: VENT_PIPE.y, up: 0 };
-  const behind = paint((c) => fillInk(c, bodyShape(), BODY)),
-    before = paint((c) => {
-      for (const hug of HUGS) drawHug(c, hug);
+export function roundThePipe(
+  looks: { x: number; y: number },
+  hold: Hold = HELD,
+): Thing {
+  const pipe = { x: VENT_PIPE.x, y: VENT_PIPE.y, up: 0 },
+    at = { x: hold.at.x, y: hold.at.y, up: 0 },
+    flat = [1 + 0.22 * hold.low, 1 - 0.5 * hold.low] as const;
+  const behind = paint((c) => {
+      c.scale(...flat);
+      fillInk(c, bodyShape(), BODY);
+    }),
+    arms = paint((c) =>
+      HUGS.forEach((hug, i) => drawHug(c, hug, reachOf(hold.clasped, i))),
+    ),
+    eye = paint((c) => {
+      c.translate(EYE.x * (flat[0] - 1), EYE.y * (flat[1] - 1));
       c.scale(1 / FINE, 1 / FINE);
       drawEye(
         c,
@@ -166,12 +205,13 @@ export function roundThePipe(looks: { x: number; y: number }): Thing {
           ...{ x: EYE.x * FINE, y: EYE.y * FINE, eye: EYE.half * FINE },
           ...{ bark: 0, arms: [] },
         },
-        { open: 1.25, ...looks },
+        { open: hold.open, ...looks },
       );
     });
   return (lens) => [
     shadowUnder(lens, at, [150, 80]),
     upright(lens, behind, { at, layer: -2 }),
-    upright(lens, before, { at, layer: 2 }),
+    upright(lens, arms, { at: pipe, layer: 2 }),
+    upright(lens, eye, { at, layer: 3 }),
   ];
 }
