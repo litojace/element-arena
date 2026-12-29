@@ -1,11 +1,12 @@
 /**
- * Cindrake's wooden spoon, held in a paw: its handle goes through the paw, and
- * the paw closes over it. Drawn in cm (100 a champion's height), its grip at
+ * Cindrake's wooden spoon, held in a paw: its handle goes behind the forearm,
+ * before the body. Drawn in cm (100 a champion's height), its grip at
  * (0, 0) and its bowl up.
  */
 import type { Arms } from "../../../props/arms";
 import { bendArm, type ArmPart } from "../../../engine/arms";
 import { drawWithin, type Draw } from "../../../engine/within";
+import { grown } from "../../../engine/front-arms";
 import { layArm } from "../../../engine/lay-arm";
 import { put, rasterize, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
@@ -18,8 +19,6 @@ export interface HeldSpoon {
   /** A bite of cake in its bowl. */
   bite?: boolean;
 }
-/** As wide as an arm: the paw's round end, against the arm's half width. */
-const PAW = 1.12;
 const DENSE = 10;
 
 /** The champions' own outline: as dark and as thick on it as on the paw. */
@@ -51,7 +50,7 @@ export async function paintSpoon() {
     const pose = p.arms?.find(({ arm }) => arm === held.arm);
     if (!pose) throw new Error(`${p.id}: no ${held.arm} to hold the spoon`);
     const { c } = studio,
-      { paw, wide } = bendArm(studio, p, pose);
+      { paw } = bendArm(studio, p, pose);
     const laid =
       (what: readonly Picture[]): Draw =>
       (on) => {
@@ -63,16 +62,15 @@ export async function paintSpoon() {
         on.restore();
       };
     laid(held.bite ? [spoon, bite] : [spoon])(c);
-    // The paw again, over the handle it holds.
-    c.save();
-    c.beginPath();
-    c.arc(paw.x, paw.y, (wide / 2) * PAW, 0, 7);
-    c.clip();
+    // The forearm again, over the handle its paw is closed round.
     drawWithin(
       c,
-      (on) => void layArm(studio, arms, p, pose, { on, inked: true }),
-      laid([spoon]),
+      (on) =>
+        void layArm(studio, arms, p, pose, {
+          ...{ on, inked: true },
+          only: studio.figures.facing(p.id) === "down" ? "forearm" : undefined,
+        }),
+      (on) => grown(on, () => laid([spoon])(on)),
     );
-    c.restore();
   };
 }

@@ -98,10 +98,11 @@ const CLAWED: Poses = {
     farHolds: { upper: -20, fore: 60 },
   },
 };
-/** Cindrake's, as the game has it: elbows out, from shoulders that slope. */
+/** Cindrake's, as the game has it: elbows out, from shoulders that slope; from
+ *  the side the elbow further back, the bracer over the belly's edge. */
 const SLOPED: Poses = {
   front: { ...FRONT, hangs: { upper: 50, fore: 3 } },
-  side: SIDE,
+  side: { ...SIDE, hangs: { upper: -22, fore: 48 } },
 };
 const SHARED: Poses = { front: FRONT, side: SIDE };
 const POSES: Record<Armed, Poses> = {

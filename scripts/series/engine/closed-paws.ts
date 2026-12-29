@@ -7,8 +7,8 @@
  */
 import type { RigAsset } from "../../../apps/client/src/animation/assets";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
+import { drawnOn, mirrored } from "./drawn-on";
 
-const SVG = "data:image/svg+xml;base64,";
 const RAISED = /-arm[LR]-raised$/;
 
 /** Pyranda's folded paws, in the body's own art units: where their round ends
@@ -19,9 +19,6 @@ const FOLDED = {
 } as const;
 const crease = (d: string) =>
   `<path d="${d}" fill="none" stroke="${pyrandaPolished.palette!.dark}" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>`;
-/** On the viewer's left the front's are mirrored, as its arm is. */
-const mirrored = (art: string) =>
-  `<g transform="translate(200 0) scale(-1 1)">${art}</g>`;
 function creasesOf(key: string) {
   if (/^rig-pyranda-down-arm[LR]$/.test(key))
     return key.endsWith("R")
@@ -29,18 +26,11 @@ function creasesOf(key: string) {
       : mirrored(crease(FOLDED.down));
   return key === "rig-pyranda-left-armR" ? crease(FOLDED.side) : "";
 }
-/** The end of the body's own group, inside the picture's outer one. */
-const GROUP_END = "</g></g></svg>";
 
 export const withClosedPaws = (assets: readonly RigAsset[]): RigAsset[] =>
   assets
     .filter(({ key }) => !RAISED.test(key))
     .map((asset) => {
       const creases = creasesOf(asset.key);
-      if (!creases) return asset;
-      const drawing = atob(asset.url.slice(SVG.length));
-      if (!drawing.endsWith(GROUP_END))
-        throw new Error(`${asset.key}: its drawing ends another way now`);
-      const marked = drawing.slice(0, -GROUP_END.length) + creases + GROUP_END;
-      return { ...asset, url: SVG + btoa(marked) };
+      return creases ? drawnOn(asset, creases) : asset;
     });

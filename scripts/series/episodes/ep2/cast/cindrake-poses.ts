@@ -44,7 +44,7 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     pose: {
       ...{ facing: "down", mood: "determined", gaze: "right", mouth: "open" },
       arms: both(out, hip),
-      spoon: { arm: "armL", turn: -96 },
+      spoon: { arm: "armL", turn: -76 },
       act: (s) => s.spin(-0.06),
     },
   },

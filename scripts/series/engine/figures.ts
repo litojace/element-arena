@@ -35,11 +35,15 @@ import {
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, type FaceTable } from "./faces";
 import { withClosedPaws } from "./closed-paws";
+import { withBracersBehind } from "./bracers-behind";
 import { withRootedWings } from "./rooted-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
+/** Room over a cell for one who gets taller: Cindrake's crest at twice its own
+ *  height. Only a cast with such a one has it. */
+const HEADROOM: Partial<Record<CharacterId, number>> = { cindrake: 400 };
 /** Cell pixels per rig unit: a champion is about 85 units tall. */
 export const CELL_SCALE = 11;
 /** A film starts here on the rigs' own clock, never at 0. */
@@ -70,7 +74,10 @@ const VIEWS = ["down", "left", "right"] as const;
 /** One's parts as the film has them: the game's, but for what only shows when
  *  a scene bends its arms. */
 const filmParts = (id: CharacterId) =>
-  withRootedWings(withClosedPaws(rigAssets(id, null)));
+  [withClosedPaws, withRootedWings, withBracersBehind].reduce(
+    (parts: readonly RigAsset[], change) => change(parts),
+    rigAssets(id, null),
+  );
 /** What a head carries on parts of their own. */
 const CARRIED: readonly Part[] = ["eyes", "ears", "earFar", "flame", "hat"];
 /**
@@ -134,6 +141,9 @@ export async function createFigures(
   cast: readonly CharacterId[],
   faces?: FaceTable,
 ) {
+  const headroom = Math.max(0, ...cast.map((id) => HEADROOM[id] ?? 0)),
+    height = CELL.height + headroom,
+    ground = CELL.ground + headroom;
   const rigs = new Map<CharacterId, FighterRig>();
   const mouths = new Map<CharacterId, TalkingHeads>();
   const poses = new Map<CharacterId, FigurePose>();
@@ -176,7 +186,7 @@ export async function createFigures(
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
     width: CELL.width * cast.length,
-    height: CELL.height,
+    height,
     transparent: true,
     scene: [Cells],
     banner: false,
@@ -241,7 +251,7 @@ export async function createFigures(
     cellOf: (id: CharacterId) => ({
       x: cast.indexOf(id) * CELL.width,
       y: 0,
-      ...CELL,
+      ...{ width: CELL.width, height, ground },
     }),
     /** Pose the whole cast at `t` seconds of the rigs' clock, unseen. */
     pose(t: number, at: (id: CharacterId) => FigurePose) {
@@ -268,7 +278,7 @@ export async function createFigures(
               noEffects: false,
             },
             CELL.width * (i + 0.5),
-            CELL.ground - WORLD_ART.fighterFeet * CELL_SCALE,
+            ground - WORLD_ART.fighterFeet * CELL_SCALE,
             now,
           );
         // A rig eases its parts on from where they were. When it turns, its
@@ -342,7 +352,7 @@ export async function createFigures(
       const m = image.getWorldTransformMatrix();
       return {
         x: (m.tx - CELL.width * (cast.indexOf(id) + 0.5)) / CELL_SCALE,
-        y: (m.ty - CELL.ground) / CELL_SCALE,
+        y: (m.ty - ground) / CELL_SCALE,
         turn: m.rotation,
       };
     },
