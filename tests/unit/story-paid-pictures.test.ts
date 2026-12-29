@@ -21,8 +21,8 @@ const sized = [...css.matchAll(/\.rx-items\s*> :is\(([^)]*)\)/g)].map(
 );
 
 describe("the pictures of what a story stage paid", () => {
-  it("have their size, beside the pay and in a chest", () => {
-    expect(sized).toHaveLength(2);
+  it("have their size: beside the pay, short of room, in a chest", () => {
+    expect(sized).toHaveLength(3);
   });
   it.each([
     ["a skin", CHAMPION_SKINS[0].id],

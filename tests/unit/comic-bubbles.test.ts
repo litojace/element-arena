@@ -362,8 +362,10 @@ describe("where a guest's face is marked", () => {
   // The finale's bench, 27 Dec: Tidelotl's was marked on its gills, so words
   // lay over its pearl and nothing kept them off its eye.
   it("is at its front edge, seen from the side", () => {
+    // The moon lies on a cloud, which stands a little out past its cheek.
+    const edge: Record<string, number> = { snoozaku: 0.13 };
     for (const [id, { face }] of Object.entries<Guest>(GUESTS))
-      if (face) expect(face.side.left, id).toBe(0);
+      if (face) expect(face.side.left, id).toBe(edge[id] ?? 0);
   });
 });
 
