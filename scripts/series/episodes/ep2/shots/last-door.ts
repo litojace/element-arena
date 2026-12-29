@@ -137,7 +137,7 @@ export const LAST_DOOR = [
     ],
   }),
   posed(23, {
-    lens: fromFront(onBench(2.2), { focal: 4650, on: { x: 540, y: 1235 } }),
+    lens: fromFront(onBench(2.2), { focal: 4650, on: { x: 540, y: 1220 } }),
     who: [atTheBox(23), mossloth(22)],
   }),
 ];
