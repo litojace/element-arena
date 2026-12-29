@@ -178,3 +178,25 @@ Looked through the cut `9f1a5e270` with the new rule ([script-rules.md](script-r
 2. **45, should:** the box has just knocked three times beside it, and Pyranda comes only for the chestnut. **Mend:** in its first 0.3 s it looks at the box, ears down; then at Coilemur; and scoots up all the same. That is braver too.
 
 35 (who stands beside Voltkit when the city goes dark) is already on the list above. All else holds: Coilemur doesn't look up at the pipe in 39 because it looks only at the box, and one sees it.
+
+## Who was there, and is missing? (December 29)
+
+Every cut inside a scene, last picture beside first picture, in the cut `9f1a5e270` (numbers as in the plan; times of that cut). Written against that cut: what a newer one has already mended, skip.
+
+**Must: somebody or something stands in the middle of the place, and is gone**
+
+1. **41** (1:48.5), "Nobody knows what to say": in 40 Coilemur sits behind the box between Voltkit and Pyranda. In 41 Voltkit and Pyranda sit side by side; Coilemur and the box are gone, and in 42 all are back. **Mend:** take
+   Pyranda out and put **Mossloth** at Voltkit's left, where it sits in 39; at the right edge one of Coilemur's ears. It also prepares 42, where Mossloth gets up. (And Voltkit's stars: they are missing here too, without dots. Put them back.)
+2. **50** (2:11.0), "...Good morning.": in 49 Coilemur sleeps right behind the box, its ears beside Pyranda's hat. In 50 there is only blanket. **Mend:** Coilemur sleeps on behind the box, between Mossloth and Pyranda, half covered by Pyranda.
+3. **30** (1:23.0), Hot Coals: in 29 the box stands at Coilemur's right. In 30 Pyranda stands there and the box is nowhere; in 31 Voltkit has it. **Mend:** the box behind Pyranda, a corner and the 8 at its side.
+4. **51** (2:17.2), the tail lets go: Mossloth lay beside the box in 50, and is gone. **Mend:** it sits behind the box at the left edge, one eye open, as "...Long blink." left it.
+
+**Should**
+
+5. **40** (1:44.4), "Everybody does.": the light comes from the right, from Pyranda's tail, but Pyranda isn't there, only bare wall. **Mend:** its shoulder and the small flame at the right edge.
+6. **54** (2:25.6), the tail shoots up: Voltkit and the box stood beside Coilemur, now the wall is bare. It is Voltkit it answers. **Mend:** Voltkit's ear with the hat at the left edge, or go so near that no wall is left.
+7. **42** (1:49.5): the box stood before Coilemur, now it stands at its left, and nobody moved it. **Mend:** in the first 0.4 s Coilemur pushes it a little to the left with both mitts: it makes room for Mossloth.
+8. **9** (0:26.2), at the iron door: Pyranda stood beside Voltkit in 8 and does in 10; here the floor at the left is empty for four seconds. **Mend:** its tail and one red sleeve at the left edge.
+9. **25** (1:13.1), the first run: Mossloth and Pyranda stand the other way round than in 22, and by the tank, not by the door. **Mend:** Mossloth left, Pyranda right; the place goes by too fast to matter.
+
+16 (Mossloth missing at the left) and 35 (Pyranda in Coilemur's place) were on earlier lists. All other cuts hold: whoever is missing stands outside the picture's edge.

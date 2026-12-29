@@ -81,6 +81,11 @@ the figure is out of the picture for a while. Whoever listens looks at the thing
 **has no answer**, the stars go out in sight, three dots come up one by one over its head, and when it recovers the dots pop and the stars are back. Never one
 without the other, never by accident, at most once an episode. Episode 1: 0:44. Episode 2: shot 9, before "...Yes." Episode 3: nowhere.
 
+## Who was there, and is missing?
+
+At every cut inside a scene: list who and what was in the place, with left and right. In the next picture each of them is **there**, or **outside its edge** (work it out from the distance, not by feel), or was
+**seen to go**. Nobody sits down in the place of somebody who is gone. A box that stands elsewhere was moved by somebody. Going nearer is no excuse for whoever stands between the two in the picture.
+
 ## What does it see, hear and believe now?
 
 The owner's rule (December 29, 2026, PT), after episode 2's chase. **For every figure in every shot, also those that say nothing and those at the back:** what does it see, what does it hear, what

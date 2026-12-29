@@ -11,16 +11,16 @@ Times: [episode-2-timing.md](episode-2-timing.md). Everything not named here sta
 
 Both Cindrake's; no old line changes.
 
-| Shot    | After | Line                            | Mood                                                                                                                                   | Voice wanted                 |
-| ------- | ----- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| **25b** | 25    | "That's what butter WOULD say!" | Very sure of itself, quick, stern, to the box; like a cook who has heard every excuse. Not shouted. Weight on WOULD, a snap at the end | 1.4 to 1.6 s, no pause in it |
-| **29b** | 29    | "VERY angry butter!"            | The "...Angry butter." of shot 23, grown: a breath of awe on VERY, then it makes up its mind; the last word already going to war       | 1.1 to 1.3 s                 |
+| Shot    | After | Line                            | Mood                                                                                                                                   | Voice (take) |
+| ------- | ----- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| **25b** | 25    | "That's what butter WOULD say!" | Very sure of itself, quick, stern, to the box; like a cook who has heard every excuse. Not shouted. Weight on WOULD, a snap at the end | 1.59 s       |
+| **29b** | 29    | "VERY angry butter!"            | The "...Angry butter." of shot 23, grown: a breath of awe on VERY, then it makes up its mind; the last word already going to war       | 1.68 s       |
 
-**25b · 1.95 s · camera A, near.** Voltkit has just shouted "That's NOT butter!" right behind it. Cindrake doesn't turn round: its eye goes to the **lid**. It answers the box, and raps the
+**25b · 2.0 s · camera A, near.** Voltkit has just shouted "That's NOT butter!" right behind it. Cindrake doesn't turn round: its eye goes to the **lid**. It answers the box, and raps the
 lid once with the spoon. One rap, at the end of the line: never two or four, those are the box's own.
 
-**29b · 2.2 s · camera A, low, on the floor before the bench.** A drift of flour. A small _fwp_, and Cindrake's flame stands on it; then its head comes up, white, two eyes. They go over
-its kitchen: white, everywhere. Then up to the box on the bench's edge. It has its culprit. (Voltkit, who did it, says nothing. We know.)
+**29b · 2.4 s · camera A, low, on the floor before the bench.** A drift of flour. A small _fwp_, and Cindrake's flame stands on it; then its head comes up, white, two eyes. They go over
+its kitchen: white, everywhere. That is what "VERY" is about. On "angry" they go up to the box on the bench's edge. It has its culprit. (Voltkit, who did it, says nothing. We know.)
 
 It comes **after** 29, so the clue has its own time, and the prints aren't in the picture. And it gives the leap in 30 its reason: now it is war.
 
