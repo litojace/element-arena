@@ -33,16 +33,20 @@ export function markTip(
 
 export interface SeenTip {
   who: CharacterId;
-  /** Its brightest spot, 0 to 255: of all the places it was drawn at. */
-  bright: number;
+  /** Its brightest spot, 0 to 255: of all the places it was drawn at. Nothing
+   *  where it burns past the picture's edge. */
+  bright?: number;
 }
-/** The brightest spot of each one that is in the picture. */
+/** The brightest spot of each one that was drawn. */
 export function measureTips({ c, tips }: Studio): SeenTip[] {
-  const seen = new Map<CharacterId, number>();
+  const seen = new Map<CharacterId, number | undefined>();
   for (const { who, x, y, half } of tips) {
     const inside =
       x > half && y > half && x < FRAME.width - half && y < FRAME.height - half;
-    if (!inside) continue;
+    if (!inside) {
+      seen.set(who, seen.get(who));
+      continue;
+    }
     const size = Math.max(1, Math.round(2 * half)),
       { data } = c.getImageData(
         ...([Math.round(x - half), Math.round(y - half), size, size] as const),

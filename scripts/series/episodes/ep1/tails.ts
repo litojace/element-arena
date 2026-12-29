@@ -178,3 +178,7 @@ export const NINE_TAILS = {
 export const THE_EYE_TAILS = {
   voltkit: [{ at: 0, pose: volt("rests") }],
 } as const satisfies Record<string, Moves>;
+
+/** Where a tail's tip is behind something, so that its own light can't be seen
+ *  (check-lights.mts), in the film's seconds: he has ducked behind the stump. */
+export const TIPS_COVERED = [{ who: "pyranda", from: 22.6, to: 22.9 }] as const;

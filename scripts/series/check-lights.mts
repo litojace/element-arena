@@ -7,6 +7,7 @@
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { TIPS_COVERED } from "./episodes/ep1/tails";
 import { lookOver } from "./look-over";
 import { spellsOf, spellTold, type Seen } from "./spells";
 import { stretchesOf } from "./stretches";
@@ -25,6 +26,10 @@ const waiting = stretchesOf(
   Math.round(to * FPS),
 );
 const cuts = (EPISODE_1.script.cuts ?? []).map((cut) => Math.round(cut * FPS));
+const isCovered = (who: string, frame: number) =>
+  TIPS_COVERED.some(
+    (it) => it.who === who && frame >= it.from * FPS && frame <= it.to * FPS,
+  );
 const starts = EPISODE_1.parts.map((part) => Math.round(part.start * FPS));
 const seen: Seen[] = [];
 let lights = 0,
@@ -42,6 +47,7 @@ await lookOver(waiting, async (film, s) => {
     if (frame < s.from) continue;
     lights += now.length;
     for (const { who, bright } of now) {
+      if (bright === undefined || isCovered(who, frame)) continue;
       dimmest = Math.min(dimmest, bright);
       if (bright < OUT)
         seen.push({
@@ -51,7 +57,11 @@ await lookOver(waiting, async (film, s) => {
     }
     if (cuts.includes(frame)) continue;
     for (const { who, bright: was } of all[i - 1] ?? []) {
-      const left = (now.find((it) => it.who === who)?.bright ?? 0) / was;
+      const is = now.find((it) => it.who === who);
+      // (Past the picture's edge, or behind something, it is not out.)
+      if (was === undefined || (is && is.bright === undefined)) continue;
+      if (isCovered(who, frame)) continue;
+      const left = (is?.bright ?? 0) / was;
       if (was >= OUT && left < LEAST_LEFT)
         seen.push({
           ...{ frame, much: 1 - left },
