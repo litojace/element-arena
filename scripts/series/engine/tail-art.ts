@@ -130,8 +130,7 @@ async function paintTail(
   return {
     tip,
     rest,
-    // (One whose first stretch lies on the back is as drawn there.)
-    full: fromBack ? rest : fullToRoot(rest),
+    full: fullToRoot(rest),
     root: { x: spine[0][0], y: spine[0][1] },
     fromJoint: fromBack
       ? { x: spine[0][0] - front[0][0], y: spine[0][1] - front[0][1] }

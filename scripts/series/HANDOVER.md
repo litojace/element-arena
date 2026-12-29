@@ -446,6 +446,9 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   give `tailFaults` the thing.
 - **Late:** `following(told, t)` lets it come after the body, the tip last, three
   frames behind. `swaying` is its slow sway at rest.
+- **As thick at the body as farther out, or thicker** (owner, 28 Dec), in every
+  pose and from every side: `fullToRoot` sees to it. When the body sits down the
+  root comes up with the ground, so no corner of it shows under the body.
 - **Fire stands upright and clear,** whichever way the tail goes, never behind a
   head or a wing, never touching a cake, a box or a friend. Voltkit's bead turns
   with its tail.

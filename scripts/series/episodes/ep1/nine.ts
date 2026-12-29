@@ -45,7 +45,7 @@ const NEAR_PYRANDA = { x: 1645, y: 640, zoom: 4.3 } as const;
 /** The two that answer at once; then the one that does not, with both of
  *  Voltkit's eyes on it, and none of the box's words. */
 const TWO_PAIRS = { x: 1600, y: 600, zoom: 3.4 } as const;
-const THIRD_PAIR = { x: 1401, y: 606, zoom: 3.6 } as const;
+const THIRD_PAIR = { x: 1406, y: 606, zoom: 3.6 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
 export const ALL_THREE = { x: 1507, y: 566, zoom: 2.32 } as const;
 

@@ -1,5 +1,5 @@
 /** What a posed tail must not do (HANDOVER.md, "Tails"). */
-import type { Ground, Station } from "./tail-chain";
+import { lowestOf, type Ground, type Station } from "./tail-chain";
 import type { DrawnTail } from "./tails";
 
 /** Something solid near it, in the chain's own units. */
@@ -23,6 +23,8 @@ const FIRE_CLEAR = 63.5;
 const FIRE_HIDDEN = 36;
 /** Turned from the drawing's own heading by more, its cut end shows. */
 const ROOT_TURNS = 55;
+/** So many of its links are inside its body. */
+const INSIDE = 6;
 const DEGREES = 180 / Math.PI;
 
 export function tailFaults(
@@ -32,21 +34,24 @@ export function tailFaults(
   things: readonly Thing[] = [],
   /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit = false,
-  /** Its root is under the body, not on its back. */
-  whole = true,
 ): string[] {
   const faults: string[] = [],
     step = Math.hypot(chain[1].x - chain[0].x, chain[1].y - chain[0].y);
   if (Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS)
     faults.push("its cut root shows");
   const thinner = Math.max(...chain.map((it) => it.half)) - chain[0].half;
-  if (whole && thinner > THINNER)
+  if (thinner > THINNER)
     faults.push(`thinner at its body by ${thinner.toFixed(1)}`);
   const over = (what: string, by: number) => {
     if (by > PRESSES) faults.push(`${what} by ${by.toFixed(1)}`);
   };
-  // (Its first links are inside the body.)
-  const seen = chain.slice(6);
+  // (Its first links are inside the body, and the body is on the ground.)
+  const seen = chain.slice(INSIDE);
+  if (ground)
+    over(
+      "its root out under its body",
+      Math.max(...chain.slice(0, INSIDE).map(lowestOf)) - ground.under,
+    );
   if (ground)
     over(
       "through the ground",
@@ -93,13 +98,6 @@ export function tailSeen({ who, facing, rest, chain, ground, lit }: DrawnTail) {
   const { x, y } = chain[chain.length - 1];
   return {
     ...{ who, facing, tip: { x, y } },
-    faults: tailFaults(
-      rest,
-      chain,
-      ground,
-      [],
-      lit && who !== "voltkit",
-      facing !== "up",
-    ),
+    faults: tailFaults(rest, chain, ground, [], lit && who !== "voltkit"),
   };
 }

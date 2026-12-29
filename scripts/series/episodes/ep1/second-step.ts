@@ -19,8 +19,9 @@ export const STEP = {
   seconds: 7.6,
 } as const;
 
-/** Mossloth's foot, and the road under it. */
-const ITS_FOOT = { x: MOSSLOTH_AT.then + 30, y: 722, zoom: 8.6 } as const;
+/** Mossloth's feet and nothing of its face; then on with the one that is up. */
+const ITS_FEET = { x: MOSSLOTH_AT.then + 13, y: 743.5, zoom: 13 } as const,
+  ITS_FOOT = { ...ITS_FEET, x: MOSSLOTH_AT.then + 21 } as const;
 
 export const SECOND_STEP: SceneScript = {
   name: "ep1-second-step",
@@ -51,7 +52,8 @@ export const SECOND_STEP: SceneScript = {
     ],
   },
   camera: [
-    { at: 0, until: 0, view: ITS_FOOT },
+    { at: 0, until: 0, view: ITS_FEET },
+    { at: STEP.lifts, until: STEP.lifts + 0.7, view: ITS_FOOT },
     { at: STEP.backs[0], until: STEP.backs[1], view: BEND_VIEW },
     {
       at: STEP.pushes,

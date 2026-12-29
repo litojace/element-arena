@@ -154,12 +154,12 @@ const arm = (
 });
 /** So much nearer to Mossloth it sits, from the cut to that one on: its whole
  *  face is in the picture. */
-const CLOSER = 8;
+const CLOSER = 2;
 /** It has turned to Mossloth by the cut, and looks until the next. */
 const looksAtMossloth = (t: number) =>
   ease(t, NINE.mossloths - 0.25, NINE.mossloths);
-/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth, who lifts
- *  them no higher than it must: under all that grows on its back. */
+/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth: one
+ *  paw stays low, under all that grows there, and one comes up a little. */
 function lookingCast(t: number): Placed[] {
   const own = ownUp(t),
     theirs = pyrandasUp(t);
@@ -169,7 +169,7 @@ function lookingCast(t: number): Placed[] {
       arms: facesUs(t)
         ? [
             arm(-1, otherUp(t), FRONT.shows),
-            arm(1, mosslothsUp(t), FRONT.shows),
+            arm(1, mosslothsUp(t), FRONT.shrugs),
           ]
         : undefined,
     },

@@ -92,10 +92,14 @@ export const bendsOf = (chain: readonly Station[], count = 9) =>
     (_, i) => chain[Math.round((i * LINKS) / (count - 1))].heading,
   );
 
-/** The links laid end to end along those headings. */
-function laid(rest: readonly Station[], headings: readonly number[]) {
+/** How low its lower side is there. */
+export const lowestOf = ({ y, half, heading }: Omit<Station, "x">) =>
+  y + half * Math.cos(heading / DEGREES);
+
+/** The links laid end to end along those headings, its root so far `up`. */
+function laid(rest: readonly Station[], headings: readonly number[], up = 0) {
   const step = Math.hypot(rest[1].x - rest[0].x, rest[1].y - rest[0].y);
-  let at = { x: 0, y: 0 };
+  let at = { x: 0, y: -up };
   return headings.map((heading, i): Station => {
     const here = { ...at, half: rest[i].half, heading };
     at = {
@@ -131,9 +135,15 @@ export function posed(
         heading + (between(bends, i / LINKS) - heading) * free[i],
     ),
     lifted = told.map(() => 0);
-  let chain = laid(rest, told);
-  if (!ground) return chain;
-  const { under, ends = Infinity } = ground;
+  if (!ground) return laid(rest, told);
+  const { under, ends = Infinity } = ground,
+    // Its root lies on the ground too when its body sits down on it: inside
+    // the body, that much higher. (On a back it stays as drawn.)
+    [{ half }] = rest,
+    up = still
+      ? 0
+      : Math.max(0, lowestOf({ y: 0, half, heading: told[0] }) - under);
+  let chain = laid(rest, told, up);
   for (let n = 0; n < GIVES.times; n++) {
     const deep = chain.map(({ x, y, half }) =>
       x < ends ? Math.max(0, y + half - under) : 0,
@@ -150,6 +160,7 @@ export function posed(
     chain = laid(
       rest,
       told.map((it, i) => it + lifted[i] * free[i]),
+      up,
     );
   }
   return chain;
