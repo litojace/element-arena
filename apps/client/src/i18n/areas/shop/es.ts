@@ -1121,6 +1121,15 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-first-note": "Primera Nota",
   "shop.pet.pet-sproutling-first-note.text":
     "Cuernos de ramita, abrigo de hojas nuevas y una melodía pegada en la cabeza.",
+  "shop.pet.pet-sproutling-tiny-climber": "Mini Escalador",
+  "shop.pet.pet-sproutling-tiny-climber.text":
+    "Gorro de montaña, mochila y un rollo de cuerda más grande que quien la carga. Supera el piso 20 de la Spire y es tuyo",
+  "shop.pet.pet-quillpup-tiny-climber": "Mini Escalador",
+  "shop.pet.pet-quillpup-tiny-climber.text":
+    "Gorro de montaña, mochila y un rollo de cuerda más grande que quien la carga. Supera el piso 20 de la Spire y es tuyo",
+  "shop.pet.pet-shellkin-tiny-climber": "Mini Escalador",
+  "shop.pet.pet-shellkin-tiny-climber.text":
+    "Gorro de montaña, mochila y un rollo de cuerda más grande que quien la carga. Supera el piso 20 de la Spire y es tuyo",
   "shop.pet.pet-sproutling-firefly": "Noche de Luciérnagas",
   "shop.pet.pet-sproutling-firefly.text":
     "Brilla suavecito después del atardecer.",
@@ -1336,6 +1345,24 @@ const lines: Lines<typeof shop> = {
   "shop.reward.octave-entrance": "Entrada Octava",
   "shop.reward.octave-entrance.text":
     "Ocho tocones suben como escalones, una semilla los salta nota a nota y el último echa un brote. Termina la historia y te recibirá con música",
+  "shop.reward.spire-stairwell-frame": "Marco Escalera",
+  "shop.reward.spire-stairwell-frame.text":
+    "Unos escalones de piedra rodean tu retrato, con una lamparita violeta encendida en la esquina. Supera el piso 10 de la Spire y es tuyo",
+  "shop.reward.spire-going-up-entrance": "Entrada Ascensor",
+  "shop.reward.spire-going-up-entrance.text":
+    "Un viejo ascensor de latón sube chirriando, hace «ding» y te abre la reja. Supera el piso 30 de la Spire y es tuya",
+  "shop.reward.spire-rooftop-aura": "Aura Azotea",
+  "shop.reward.spire-rooftop-aura.text":
+    "Estás en lo alto de una torre redonda, con un pajarito dormido en las almenas. Supera el piso 40 de la Spire y es tuya",
+  "shop.reward.spire-honor-guard-victory": "Guardia de Honor",
+  "shop.reward.spire-honor-guard-victory.text":
+    "Dos filas de armaduras vacías alzan la espada por ti, y a una se le cae el casco. Supera el piso 50 de la Spire y es tuya",
+  "shop.reward.spire-top-floor-frame": "Marco Último Piso",
+  "shop.reward.spire-top-floor-frame.text":
+    "Escalones de mármol, barandas de oro y todas las ventanas encendidas: el lado bueno de la escalera. Supera el piso 60 de la Spire y es tuyo",
+  "shop.reward.spire-summit-victory": "La Cima",
+  "shop.reward.spire-summit-victory.text":
+    "Un faro de siete pisos se enciende uno por uno y barre el cielo con su luz. Supera el piso 70 de la Spire y es tuya",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",

@@ -43,6 +43,7 @@ const record = (receipt: object) =>
       floor: number;
       coins: number;
       titles: string[];
+      items: string[];
     }[];
   }>("select public.arena_record_spire_floor($1::jsonb) as v", [
     JSON.stringify(receipt),
@@ -82,6 +83,8 @@ beforeAll(async () => {
     "20261117210000_spire_zone5.sql",
     "20261118090000_spire_zone6.sql",
     "20261119090000_spire_zone7.sql",
+    // It redefines zone 1's arena_record_spire_floor, so it runs last.
+    "20261230090000_spire_items.sql",
   ])
     await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
   await db.exec(
@@ -127,7 +130,7 @@ it("saves each floor at once and pays its first clear only once", async () => {
   const before = await balance(ana);
   const first = await record(floor(run(1), 1));
   expect(first.newClaims).toEqual([
-    { accountId: ana, floor: 1, coins: 20, titles: [] },
+    { accountId: ana, floor: 1, coins: 20, titles: [], items: [] },
   ]);
   // The same floor again (a retried save, or a later climb): nothing new.
   expect((await record(floor(run(1), 1))).newClaims).toEqual([]);
@@ -160,7 +163,7 @@ it("pays each member of a party, and only their own first clears", async () => {
   const before = { ana: await balance(ana), bo: await balance(bo) };
   const result = await record(floor(run(3), 1, [ana, bo]));
   expect(result.newClaims).toEqual([
-    { accountId: bo, floor: 1, coins: 20, titles: [] },
+    { accountId: bo, floor: 1, coins: 20, titles: [], items: [] },
   ]);
   expect(await balance(ana)).toBe(before.ana);
   expect(await balance(bo)).toBe(before.bo + 20);
@@ -176,6 +179,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 10,
       coins: 120,
       titles: ["Earthshaker of the Spire"],
+      items: [],
     },
   ]);
   // A second clear of the Ascendant pays nothing more.
@@ -203,6 +207,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 20,
       coins: 200,
       titles: ["Tidecaller of the Spire"],
+      items: [],
     },
   ]);
   expect(await balance(ana)).toBe(
@@ -229,6 +234,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 30,
       coins: 250,
       titles: ["Lanternbane of the Spire"],
+      items: [],
     },
   ]);
   // A second clear of the Ascendant Inkpurr pays nothing more.
@@ -259,6 +265,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 40,
       coins: 300,
       titles: ["Dreambreaker of the Spire"],
+      items: [],
     },
   ]);
   // A second clear of the Ascendant Snoozaku pays nothing more.
@@ -289,6 +296,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 50,
       coins: 350,
       titles: ["Sunbreaker of the Spire"],
+      items: [],
     },
   ]);
   // A second clear of the Ascendant Prismell pays nothing more.
@@ -319,6 +327,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 60,
       coins: 400,
       titles: ["Flamebreaker of the Spire"],
+      items: [],
     },
   ]);
   // A second clear of the Ascendant Lumiwick pays nothing more.
@@ -349,6 +358,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 70,
       coins: 500,
       titles: ["Stormbreaker of the Spire"],
+      items: [],
     },
   ]);
   // A second clear of the Ascendant Storm Twins pays nothing more.

@@ -1,4 +1,5 @@
 /** The end of a climb: held, cleared, a zone conquered, or the summit. */
+import { spirePrizes } from "../../spire-prizes";
 import type { Snapshot } from "@arena/shared";
 import {
   SPIRE_BUILT_TOP,
@@ -145,6 +146,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     },
     cast: raidCast(state, myId),
     moments: momentsOf({
+      items: spirePrizes(claims.flatMap((c) => c.items ?? [])),
       titles: claims
         .flatMap((c) => c.titles)
         .map((name) => ({ name, note: t("results.slot.title") })),

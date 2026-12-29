@@ -6,6 +6,7 @@ import { apiClock, apiCors, clientOrigins } from "./api-cors.js";
 import { ClientAddresses, WindowLimits, floodGuard } from "./abuse-limits.js";
 import { RaidArena } from "./raid.js";
 import { isSpireArena, type SpireRoom } from "./spire.js";
+import { roomClaims } from "./spire-claims.js";
 import {
   spireStartFrom,
   spireZoneTop,
@@ -1826,20 +1827,8 @@ export function createArenaServer(
       )
         .then((result) => {
           if (arena.spire.runId !== runId || !save) return;
-          const fighterOf = new Map(
-            [...(owners ?? new Map<string, string>())].map(([f, acc]) => [
-              acc,
-              f,
-            ]),
-          );
           save.status = "saved";
-          save.claims = result.newClaims
-            .filter((c) => fighterOf.has(c.accountId))
-            .map((c) => ({
-              playerId: fighterOf.get(c.accountId)!,
-              coins: c.coins,
-              titles: c.titles,
-            }));
+          save.claims = roomClaims(result, owners);
           for (const socket of io.sockets.sockets.values())
             if (players.some((p) => p.accountId === socket.data.account?.id)) {
               socket.emit("account-changed");

@@ -2150,6 +2150,8 @@ export interface SpireFloorResult {
     floor: number;
     coins: number;
     titles: string[];
+    /** The Spire's own prizes it gave (spire-items.ts); none from a database before them. */
+    items?: string[];
   }[];
 }
 
@@ -2217,7 +2219,13 @@ export interface SpireState {
     floor: number;
     status: "saving" | "saved" | "unavailable";
     /** First-clear rewards it earned, by fighter id (only new ones). */
-    claims?: { playerId: string; coins: number; titles: string[] }[];
+    claims?: {
+      playerId: string;
+      coins: number;
+      titles: string[];
+      /** Prizes only the Spire gives. Apps before 2.0 don't read it. */
+      items?: string[];
+    }[];
   }[];
   /** Why the climb could not start (a member without a Cragmuff clear…). */
   problem?: string;

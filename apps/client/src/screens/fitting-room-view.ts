@@ -63,6 +63,7 @@ import {
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
 } from "../../../../packages/shared/src/journey";
+import { SPIRE_ITEMS } from "../../../../packages/shared/src/spire-items";
 import {
   bundleName,
   collectionName,
@@ -336,7 +337,9 @@ export function fitItem(id: string): FitItem | undefined {
               ? t("fighters.item.storyReward")
               : PARTY_ITEMS.some((i) => i.id === id)
                 ? t("fighters.item.partyReward")
-                : t("fighters.item.journeyReward"),
+                : SPIRE_ITEMS.some((i) => i.id === id)
+                  ? t("fighters.item.spireReward")
+                  : t("fighters.item.journeyReward"),
     };
   }
 }

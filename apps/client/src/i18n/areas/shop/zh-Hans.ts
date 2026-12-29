@@ -1028,6 +1028,15 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-first-note": "第一个音",
   "shop.pet.pet-sproutling-first-note.text":
     "小树枝做的角，新叶做的外套，脑子里还有一首停不下来的歌。",
+  "shop.pet.pet-sproutling-tiny-climber": "迷你登山客",
+  "shop.pet.pet-sproutling-tiny-climber.text":
+    "登山帽、小背包，还有一捆比自己还大的绳子。通过尖塔第 20 层就归你",
+  "shop.pet.pet-quillpup-tiny-climber": "迷你登山客",
+  "shop.pet.pet-quillpup-tiny-climber.text":
+    "登山帽、小背包，还有一捆比自己还大的绳子。通过尖塔第 20 层就归你",
+  "shop.pet.pet-shellkin-tiny-climber": "迷你登山客",
+  "shop.pet.pet-shellkin-tiny-climber.text":
+    "登山帽、小背包，还有一捆比自己还大的绳子。通过尖塔第 20 层就归你",
   "shop.pet.pet-sproutling-firefly": "萤火之夜",
   "shop.pet.pet-sproutling-firefly.text": "日落后发出柔柔的光。",
   "shop.pet.pet-sproutling-grove": "远古之林",
@@ -1216,6 +1225,24 @@ const lines: Lines<typeof shop> = {
   "shop.reward.octave-entrance": "八度登场",
   "shop.reward.octave-entrance.text":
     "八个树桩像台阶一样升起，一颗种子一个音一个音往上蹦，最后一个发了芽。通关剧情，它就奏乐送你登场",
+  "shop.reward.spire-stairwell-frame": "石阶头像框",
+  "shop.reward.spire-stairwell-frame.text":
+    "石阶绕着你的头像盘旋而上，角落里留着一盏紫色小灯。通过尖塔第 10 层就归你",
+  "shop.reward.spire-going-up-entrance": "电梯登场",
+  "shop.reward.spire-going-up-entrance.text":
+    "老旧的黄铜电梯吱呀吱呀升上来，“叮”的一声，为你拉开栅门。通过尖塔第 30 层就归你",
+  "shop.reward.spire-rooftop-aura": "塔顶光环",
+  "shop.reward.spire-rooftop-aura.text":
+    "你站在圆塔的塔顶，一只小鸟正在城垛上打盹。通过尖塔第 40 层就归你",
+  "shop.reward.spire-honor-guard-victory": "荣誉仪仗队",
+  "shop.reward.spire-honor-guard-victory.text":
+    "两排空盔甲举剑向你致敬，其中一副把头盔弄掉了。通过尖塔第 50 层就归你",
+  "shop.reward.spire-top-floor-frame": "顶层头像框",
+  "shop.reward.spire-top-floor-frame.text":
+    "大理石台阶、金色扶手，每扇窗都亮着灯：这才是楼梯的豪华那头。通过尖塔第 60 层就归你",
+  "shop.reward.spire-summit-victory": "登顶",
+  "shop.reward.spire-summit-victory.text":
+    "七层灯塔一层一层亮起来，光束扫过整片天空。通过尖塔第 70 层就归你",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",

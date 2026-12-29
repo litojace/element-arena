@@ -1324,9 +1324,16 @@ export const FIRST_NOTE = skinFrom("sproutling", {
   motif: "leaf-coat",
 });
 export const STORY_PET_SKINS: readonly PetSkin[] = [FIRST_NOTE];
+/** Looks only the Spire gives (spire-items.ts), once each is drawn. */
+export const SPIRE_PET_SKINS: readonly PetSkin[] = [];
+/** Every look that is won and never on sale. */
+export const PRIZE_PET_SKINS: readonly PetSkin[] = [
+  ...STORY_PET_SKINS,
+  ...SPIRE_PET_SKINS,
+];
 export const PET_SKIN_BY_ID: Readonly<Record<string, PetSkin>> =
   Object.fromEntries(
-    [...Object.values(PET_CLASSIC_SKINS), ...PET_SKINS, ...STORY_PET_SKINS].map(
+    [...Object.values(PET_CLASSIC_SKINS), ...PET_SKINS, ...PRIZE_PET_SKINS].map(
       (s) => [s.id, s],
     ),
   );
