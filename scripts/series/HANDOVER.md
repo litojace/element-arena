@@ -210,7 +210,7 @@ Left to right as seen. L and R: which way they face; F: to us.
 | Road, the trip     | Pyranda L           | the root               | Voltkit L, sitting    | gone, left            | day   |
 | Slow time          | the box lands       | Mossloth R             | the two run in        | behind Mossloth, 10   | day   |
 | … round it         | Pyranda R, bag down | Voltkit F, behind it   | Mossloth R            | before Voltkit, 10    | day   |
-| Second step        | Mossloth R          | Voltkit R, carries it  | Pyranda R, with bag   | in Voltkit's arms     | dusk  |
+| Second step        | Mossloth R          | Voltkit R, carries it  | Pyranda R, with bag   | on Voltkit’s head, 10 | dusk  |
 | … night            | Mossloth R          | Voltkit R              | Pyranda, a ball       | before them, 10       | night |
 | Morning, close     |                     | Voltkit F, lying down  | Pyranda F, over it    | before them, 9        | day   |
 | Morning, wide      | Mossloth R          | Voltkit F              | Pyranda F             | same place, 9         | day   |
@@ -249,7 +249,12 @@ npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
 
-About five seconds of work for each second of film. Frames stay in
+**Two checks at a time, no more**: each opens about three pages of 1.5 GB, and
+with 16 GB a third one makes the browser die without a word. Run them, and film,
+from a second worktree of the commit, so that edits here don't reload their pages
+(`SERIES_PORT`). A merge that moves exports needs the old Vite server stopped.
+
+About fifteen seconds of work for each second of film. Frames stay in
 `<work>/frames` by number (second × 30): delete those a change touches. Don't
 edit sources while it records, or the page reloads. The stems are
 `<work>/stem-{voice,music,sounds,beds}.wav`; none are in the repo, they are
@@ -708,7 +713,34 @@ Whatever is stuck in, worn or held shows where it is held: no loose ends.
 - A place is seen once: where a night is spent has something of its own (the
   stump), and that isn't in the picture before they are there (the owner: "chừa
   cho khúc ngủ thôi"). `where` in a `WoodsStage` picks the stretch of road
-  (`PLACES` in `places/woods.ts`).
+  (`PLACES` in `places/woods-land.ts`).
+
+### Another place looks like one (the owner, 28 Dec, every episode)
+
+Whoever has walked on stands before other scenery, seen at once at 300 px wide:
+the same backdrop says that they haven't got anywhere. Each place is one file in
+`places/` that gives a `Land`; `PLACES` in `places/woods-land.ts` names them, and
+`where` in a stage picks one. Episode 1 has three out of doors:
+
+- `pine-bend.ts`: pines and low hills, where the trip begins.
+- `brookside.ts`: open hills at dusk, the plank bridge, no tree.
+- `far-bank.ts`: the camp, past the bridge. The brook and the bridge lie behind
+  them (`props/small-bridge.ts`), the mountains stand near, birches and ferns
+  (`props/birch.ts`, `props/fern.ts`). The pine at its right edge is the tree of
+  the bough near the lens at the end: keep one there.
+
+All three have one eye line and one road, so figures can go from one to another.
+Grass, flowers and the fine stone are shared (`places/meadow.ts`).
+
+### The box has depth (28 Dec, every episode)
+
+- `props/box-view.ts` says how it is turned, tipped and seen; `box-in-view.ts`
+  draws it from that. An episode's `box-views.ts` has one view for each place, from
+  that place's own eye: no scene writes angles of its own.
+- On a head it is worn between the ears (`props/box-on-head.ts`), its near edge
+  over the crown. Worn or held it is never seen from more than `HELD_ABOVE`.
+- Paws hold on to an edge of it: `farEdge` and `onLid` give the spot.
+- `check-lid.mts`, `check-build.mts` and `check-order.mts` watch over it.
 
 ### Costumes (28 Dec, from episode 3 on)
 
