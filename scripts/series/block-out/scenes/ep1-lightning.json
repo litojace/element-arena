@@ -1,0 +1,60 @@
+{
+  "about": "Episode 1, 0:29.8: the box on the step, one flash far behind the wood",
+  "eye": { "x": 606, "y": 288, "foot": 580, "far": 900 },
+  "camera": { "x": 625, "y": 535, "zoom": 6 },
+  "air": 0.25,
+  "light": { "aside": 8, "up": 20, "power": 4 },
+  "things": [
+    {
+      "name": "floor",
+      "shape": "block",
+      "at": [0, 300, -10],
+      "size": [900, 600, 10],
+      "color": "#a9774a"
+    },
+    {
+      "name": "sill",
+      "shape": "block",
+      "at": [0, -22, -10],
+      "size": [232, 44, 13],
+      "color": "#8f6a45"
+    },
+    {
+      "name": "step",
+      "shape": "block",
+      "at": [0, -194, -10],
+      "size": [460, 300, 10],
+      "color": "#5d4a44"
+    },
+    {
+      "name": "wall left",
+      "shape": "block",
+      "at": [-316, -22, 0],
+      "size": [400, 44, 500],
+      "color": "#c9a57a"
+    },
+    {
+      "name": "wall right",
+      "shape": "block",
+      "at": [316, -22, 0],
+      "size": [400, 44, 500],
+      "color": "#c9a57a"
+    },
+    {
+      "name": "lintel",
+      "shape": "block",
+      "at": [0, -22, 312],
+      "size": [232, 44, 188],
+      "color": "#c9a57a"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "at": [25.6, -96.3, 0],
+      "turn": -16,
+      "times": 1.066
+    }
+  ],
+  "corners": ["box"],
+  "shadows": ["box"]
+}
