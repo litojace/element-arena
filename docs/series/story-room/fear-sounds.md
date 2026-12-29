@@ -78,3 +78,98 @@ from our script. Levels are on a phone's speaker against a spoken line, as in ep
 
 **Credits:** none. If one of the three made sounds disappoints the ear, the first to replace is the eye's string: one slow slide down on a
 double bass, 2 s, dry.
+
+---
+
+# Horror music and ambience
+
+Same evening, the owner's second question: consider horror music and background sound too. **Yes. Not a new horror track: our own tune, gone wrong.**
+
+## Two ways the tune goes wrong
+
+The cheerful tune has four notes in the **rhythm of the knocks**. That rhythm belongs to the box. So there are two sick versions, never mixed:
+
+| Name             | For whom                     | Notes                                                                           | Rhythm                                                   | Instruments                                                       |
+| ---------------- | ---------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| **The box tune** | the box and its number       | the four notes, the last one missing or a half step wrong                       | the knocks' own, half as fast                            | a small music box, a hair out of tune; later low strings under it |
+| **The ink tune** | whoever comes out of the ink | the same four notes **from last to first**, a half step apart where two overlap | **none:** four long, even bows. Never the knocks' rhythm | cello range with overtones; one thin high string above            |
+
+People will feel that the two belong to one story and not know why. Nobody is told that the ink does the knocking, because it doesn't have the rhythm.
+
+**Limits:** a dread note has a pitch, moves within 3 s, and no stretch lasts longer than 14 s. No wash, no roar, no steady drone. None of it under a joke, at a knock or on a clue.
+Music sits at -14 under words and at most -8 between them. "Pace" is `music.ts`'s: 1 is the knocks' own speed, 2 is half as fast.
+
+## Episode 1
+
+| Time          | Music                                                                                                                                                        | Begins              | Grows                                      | Cut by                            |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- | ------------------------------------------ | --------------------------------- |
+| 0:24.6–0:31.0 | The thin note (first table)                                                                                                                                  | out of the wind     | slowly                                     | Voltkit's jump                    |
+| 1:00.7–1:15.5 | **None.** Three knocks, a scream and four jokes in 15 s: a bar of music would be in everybody's way. The dark is made by what is missing                     |                     |                                            |                                   |
+| 2:08.8–2:14.8 | **The lullaby doesn't come home.** All as now, but its very last note, at 2:13.4, is a half step too high (`HOME` ends on 1 instead of 0), on the bell alone | as now              | it doesn't: one wrong note is enough       | rings out while the crickets stop |
+| 2:16.3–2:32.5 | **None.** The 9 in plain daylight, with one far bird. The three answers are funny because nothing helps them                                                 |                     |                                            |                                   |
+| 2:32.5–2:45.9 | The suspense piece, as it is; its highest voice climbs a half step at 2:45.0. It may stay in cut 8 as it stands                                              | from almost nothing | as now, with its held breath round the eye | the freeze                        |
+
+**Room.** Door: wind through the gap gets a pitch. Dark: the rain steps back until the flame. Night: crickets out, one by one. Morning: one far bird, cut off in the
+middle of a call at 2:36.5, and **nothing low under it**.
+
+## Episode 2
+
+| Time          | Music                                                                                                                                  | Begins                                | Grows                                                           | Cut by                                           |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------ |
+| 0:04.6–0:25.8 | The tune on tiptoe, as planned. Its last note, under "…Yes.", a half step low                                                          | as planned                            |                                                                 | nothing                                          |
+| 0:25.8–0:32.5 | Instead of one held note for 9 s: **two low bows, the second a half step up**, a new one after each chop                               | after the first chop                  | a little nearer each time                                       | dead just before "…Spoon.": the joke stands bare |
+| 2:12.8–2:16.7 | **The cooking show sickens:** it slows to half, sinks a whole step like a music box running down, the band drops out, the bell is last | unnoticed, with the second ink line   | by getting less                                                 | it doesn't finish; the last note is missing      |
+| 2:22.5–2:28.8 | **The ink tune**, four bows, about 1.5 s each                                                                                          | as the spoon points past us           | the thin string joins with the ink; each lamp takes a part away | the last lamp                                    |
+| 2:28.8–2:35.6 | **None**                                                                                                                               |                                       |                                                                 |                                                  |
+| 2:35.6–2:38.0 | **The box tune, once**, pace 1.7, music box alone, **the fourth note missing**                                                         | with the lamp over the 8              |                                                                 | "…Number eight." comes where the note should be  |
+| 2:42.6–2:47.2 | Low strings under a still thinner bell; they make room for the eye at 2:45.6                                                           | after the butter line, never under it | to the fullest of the film                                      | the freeze                                       |
+
+**Room.** From the first second the lamps hum, very faintly, **on the tune's last note** (about 262 Hz). Nobody notices. Each lamp that dies takes its share, and
+at 2:28.8 everybody notices. While Cindrake jokes, the oven's iron ticks as it cools.
+
+## Episode 3
+
+Stretches without a decimal are our script's times (2:47); the others are the film's shot list.
+
+| Time          | Music                                                                                                                                     | Begins                    | Grows                            | Cut by                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | -------------------------------- | ----------------------------------------------------- |
+| 0:12–0:18     | The walking tune loses its low string, then its last note: "Did it… follow us?"                                                           |                           | by getting less                  | the drip far below                                    |
+| 0:30–0:51     | Coilemur's song: **toy piano, too fast, too happy, a hair out of tune.** It is funny and not quite right                                  | with the open door        | speeds up with the tail          | THUNK                                                 |
+| 1:01–1:06     | From "Then you'll stay… FOREVER!": the song's last note stays on and a half step joins it                                                 | out of the toy piano      |                                  | "Run."                                                |
+| 1:32.0–1:36.6 | **None**                                                                                                                                  |                           |                                  |                                                       |
+| 1:36.6–1:41.3 | The first two bows of **the ink tune**, no more. Nobody has seen it yet                                                                   | with the small flame      | the second bow with the wall     | **the slither stops, the music stops.** Then the drop |
+| 1:41.3–1:59.9 | **None** under "Everybody does." and the knocks. Bare rain is sadder than strings. (New: the script let the note thin out under the line) |                           |                                  |                                                       |
+| 2:04.5–2:05.9 | The music box of the sleepers winds down; its last note is missing: the 7                                                                 |                           |                                  | the 7                                                 |
+| 2:25.7–2:28.6 | **The ink tune**, whole for the first time in this film, quicker: 0.7 s a bow                                                             | after the badge's silence | the eye's string is its last bow | the open palm: only drips                             |
+| from 2:35     | Coilemur's toy piano, much too loud, on "A VISITOR!"                                                                                      | at once                   |                                  | the freeze                                            |
+
+**Room.** The neon hums from the first frame, on the tune's last note. When it dies the rain comes nearer: on the pipe, on the tank, on the box.
+
+## Episode 4 (our script's times)
+
+| Time      | Music                                                                                                     | Begins                 | Grows                     | Cut by            |
+| --------- | --------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------- | ----------------- |
+| 0:04–0:12 | The walking tune on glass bells                                                                           | small and brave        |                           | the lake's groan  |
+| 0:15–0:27 | **The ink tune**, low strings and bowed glass, one bow a stretch of steps. **It stops when they stop**    | with the first shadow  | each bow a little longer  | "…eight arms."    |
+| 0:54–0:57 | Glacelle's waltz slows as the frost climbs, its top note a half step sharp                                | out of the sweet waltz |                           | "Wait!"           |
+| 1:53–2:01 | **None:** two seconds of nothing, the knocks                                                              |                        |                           |                   |
+| 2:01–2:06 | The good tune, warm, all four notes right                                                                 | after the last knock   |                           | the crack         |
+| 2:10–2:17 | **The ink tune at its deepest**, heard through water, about 1.7 s a bow; the eye's string is its last bow | with the cut below     | arms join from every side | the cut back up   |
+| 2:17–2:24 | **None:** the chalk                                                                                       |                        |                           |                   |
+| 2:24–2:27 | The ink tune's last note alone, swelling                                                                  | as the arm lies down   | upward by a half step     | the white morning |
+
+**Room.** The lake sings, ticks and groans, so its two silences (before the knock, and under the chalk) are the loudest places of the season so far.
+
+## The curve
+
+Seconds of dread, without the end cards, planned:
+
+| Episode | Comedy to dread                                                                                                             | Dread           |
+| ------- | --------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| 1       | comedy · door 0:21–0:31 · comedy · dark 1:01–1:04 · 70 s of comedy · night 2:13–2:16 · comedy · ink 2:32–2:46               | about 31 s, 18% |
+| 2       | lamps 0:13–0:15 · shadow 0:26–0:32, a joke · 110 s of comedy · wall, dark, 8, eye 2:22–2:47                                 | about 33 s, 19% |
+| 3       | stairs 0:12 · "forever" 1:01–1:04 · comedy · city dark, wall, slither 1:32–1:46 · warm · badge, ink, palm 2:24–2:36, a joke | about 33 s, 20% |
+| 4       | below the ice 0:00–0:04 · groan and arms 0:12–0:30 · 80 s of comedy · crack 2:06 · under water, chalk, arm 2:10–2:27        | about 43 s, 26% |
+
+Always under a third. The first three have about the same amount and differ in how deep it goes; the fourth is the first that takes half a minute off
+the comedy.
