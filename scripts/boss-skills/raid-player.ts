@@ -45,7 +45,7 @@ export interface FrameCost {
   essential: number;
   smoke: number;
   particles: number;
-  /** Painted effect pictures' area, in screens (the engine's and the flipbook's). */
+  /** Painted effect pictures' area, in screens (the engine's). */
   pictures: number;
   /**
    * What lies over the court in one layer, in screens: flat color
@@ -269,7 +269,7 @@ export class RaidPlayer {
           scene = w.__game.scene.getScene("arena"),
           { zoom } = scene.cameras.main,
           screen = scene.scale.width * scene.scale.height;
-        let pictures = s.pictureCover ?? 0;
+        const pictures = s.pictureCover ?? 0;
         const sight = scene.cameras.main.worldView,
           wide: number[] = [];
         for (const o of scene.children.list) {
@@ -291,9 +291,6 @@ export class RaidPlayer {
                 (sight.width * sight.height),
             );
           }
-          if (o.visible && o.texture?.key === "raid-spell-flipbook")
-            pictures +=
-              (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
         }
         return {
           glow: s.glowCover,

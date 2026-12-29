@@ -2,7 +2,6 @@
 // of its own, drawn turn about, so whatever slows the machine slows both alike.
 import Phaser from "phaser";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
-import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
 import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { painters } from "../../../tests/visual/harness/boss-review";
 import { SCREEN, dress, shownParts, type Moment } from "./cost";
@@ -41,7 +40,6 @@ async function laneOf(
       name,
       {
         preload(this: Phaser.Scene) {
-          queueBossSpellArt(this);
           queueBossPage(this, boss, moment.variant);
         },
         create(this: Phaser.Scene) {

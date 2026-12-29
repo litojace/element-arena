@@ -1,5 +1,6 @@
 import type { CourtLayout, Hazard } from "@arena/shared";
 import type { CourtArt } from "./types";
+import { courtDrifts, type DriftLook } from "./edge-drifts";
 import {
   type Ctx,
   type Rect,
@@ -40,7 +41,7 @@ import {
  * and snow-capped rock) and snowy pine stands. Behind, a dry-stone wall
  * under a thick snow cap, pines and a snowman on the bank above it, a pine
  * forest, a cabin's smoke and snowy peaks in a morning sky; in front and all
- * round, snow berms, the snowfield and the forest.
+ * round, drifts of snow, the snowfield and the forest.
  *
  * Everything round the court (stands, beyond, apron, surround) is painted in
  * world coordinates by shared functions, so the strips meet without seams.
@@ -1539,6 +1540,8 @@ function floorDetails(c: Ctx, lake: Lake | undefined, blocks: readonly Rect[]) {
     );
     if (!(edge || bank || byBlock) || inBlock(x, y, 3) || nearLake(x, y, 20))
       continue;
+    // Not under the edge drifts, which would half bury it.
+    if (Math.min(x, W - x, H - y) < 62) continue;
     if (trod(x, y, lake) > 0.3 || (!bank && !byBlock && calm(x, y) < 0.4))
       continue;
     if (kind < 0.75) tuft(c, rng(seed), x, y, s);
@@ -2024,66 +2027,24 @@ function lake(c: Ctx, L: Lake) {
   frozenReeds(c, L, Math.PI * 0.62, 595);
 }
 
-// ── the edges ──
+// ── the edges: drifts of snow ──
 
-/**
- * The snow berm round the court's sides and front, from a point's signed
- * distance to the court (negative inside): its colour and cover. One
- * function for the floor, the apron and the surround, so they meet exactly.
- */
-function bermAt(x: number, y: number): [RGB, number] | null {
-  let e: number, nx: number, ny: number;
-  const dx = x < 0 ? x : x > W ? x - W : 0;
-  const dy = y > H ? y - H : 0;
-  if (dx || dy) {
-    e = Math.hypot(dx, dy);
-    nx = dx / e;
-    ny = dy / e;
-  } else {
-    const dl = x,
-      dr = W - x,
-      db = H - y;
-    if (dl <= dr && dl <= db) [e, nx, ny] = [-dl, -1, 0];
-    else if (dr <= db) [e, nx, ny] = [-dr, 1, 0];
-    else [e, nx, ny] = [-db, 0, 1];
-  }
-  if (y < WALL_FOOT - 4 && !dy) return null;
-  e += (valueNoise(x / 40, y / 40, 701) - 0.5) * 10;
-  if (e < -16 || e > 56) return null;
-  const crest = 6;
-  const inner = e < crest;
-  const steep = inner ? smooth(-16, crest, e) : smooth(56, crest, e);
-  const slope = inner
-    ? 1 - Math.abs(e - (crest - 11)) / 11
-    : 1 - Math.abs(e - (crest + 25)) / 25;
-  const toward = nx * LX + ny * LY;
-  const lit = (inner ? -toward : toward) * clamp01(slope) * (inner ? 1 : 0.7);
-  const lump = valueNoise(x / 9, y / 7, 703) - 0.5;
-  const crestLine = smooth(5, 0, Math.abs(e - crest - 2));
-  const t = 0.6 + lit * 0.4 + steep * 0.06 + lump * 0.08 + crestLine * 0.07;
-  const a = inner ? smooth(-16, -6, e) : smooth(56, 40, e);
-  return [ramp(SNOW, t), a];
-}
+const DRIFTS: DriftLook = {
+  sun: hex("#fbfdff"),
+  shade: hex("#4a659c"),
+  sunAlpha: 0.8,
+  shadeAlpha: 0.58,
+  bed: (x, y) =>
+    ramp(
+      SNOW,
+      0.56 +
+        (fbm(x / 90, y / 60, 1331, 2) - 0.5) * 0.24 +
+        (valueNoise(x / 5, y / 5, 1333) - 0.5) * 0.05,
+    ),
+};
 
-/** The snowfield outside the court (world px). */
-
-function bermTexture(
-  c: Ctx,
-  x0: number,
-  y0: number,
-  w: number,
-  h: number,
-  cell: number,
-) {
-  texture(c, x0, y0, w, h, cell, (x, y) => {
-    const b = bermAt(x, y);
-    if (!b) return [0, 0, 0, 0];
-    return [b[0][0], b[0][1], b[0][2], Math.round(b[1] * 255)];
-  });
-}
-
-/** Stones, tufts and drifts along the berms (from a seeded list over the whole edge). */
-function bermDetails(c: Ctx, x0: number, x1: number, y0: number, y1: number) {
+/** Stones, tufts and small heaps along the drifts (from a seeded list over the whole edge). */
+function driftDetails(c: Ctx, x0: number, x1: number, y0: number, y1: number) {
   const r = rng(711);
   const items: [number, number, number, number][] = [];
   for (let y = 60; y < H + 40; y += 14 + r() * 40)
@@ -2140,12 +2101,10 @@ function floor(c: Ctx, layout: CourtLayout) {
   c.fillRect(0, 0, W, H);
   c.restore();
   vignette(c, 0, 0, W, H, W / 2, H / 2, 520, 1050, [40, 60, 110], 0.22);
-  // The edges' berms (their inner slopes), after the grade: the surround and
-  // the apron paint the same berm, so the court meets them exactly.
-  bermTexture(c, 0, 0, 20, H, 2);
-  bermTexture(c, W - 20, 0, 20, H, 2);
-  bermTexture(c, 0, H - 20, W, 20, 2);
-  bermDetails(c, 0, W, 0, H);
+  // The edges' drifts, after the grade: the surround and the apron lay the
+  // same ones, so the court meets them.
+  courtDrifts(c, DRIFTS, 2);
+  driftDetails(c, 0, W, 0, H);
   // The wall at the back, after the grade so it meets the stands exactly.
   wall(c, 0, W, 0, WALL_FOOT + 10, true);
   footDrifts(c, 0, W);
@@ -2830,7 +2789,7 @@ const AROUND_PINES: Pine[] = (() => {
       const below = Math.max(0, y - H);
       const d = Math.hypot(out, below);
       if (out === 0 && below === 0) continue;
-      // Clear of the berm; beside the court and the apron, clear of their edges.
+      // Clear of the drifts; beside the court and the apron, clear of their edges.
       if (d < 70) continue;
       const h = 50 + hash(i, j, 1107) * 60 + smooth(100, 500, d) * 40;
       const w = h * (0.48 + hash(i, j, 1109) * 0.1);
@@ -2934,9 +2893,9 @@ function apron(c: Ctx) {
   c.translate(0, -H);
   const y0 = H;
   snowField(c, -8, y0 - 6, W + 16, APRON_H + 12, 6);
-  bermTexture(c, -8, y0 - 2, W + 16, 70, 2);
+  courtDrifts(c, DRIFTS, 2);
   grain(c, 0, y0, W, APRON_H, 0.7);
-  bermDetails(c, 0, W, y0, y0 + APRON_H);
+  driftDetails(c, 0, W, y0, y0 + APRON_H);
   fieldDetails(c, 0, W, y0, y0 + APRON_H + 140, true);
   sled(c, 1250, y0 + 66);
   fence(c, [300, 344, 390], y0 + 74);
@@ -2993,11 +2952,9 @@ function surround(c: Ctx) {
   }
   footDrifts(c, SR.x, -4);
   footDrifts(c, W + 4, SR.x + SR.w);
-  // The berms beside and below the court.
-  bermTexture(c, -70, WALL_FOOT - 8, 74, A + 70, 3);
-  bermTexture(c, W - 4, WALL_FOOT - 8, 74, A + 70, 3);
-  bermTexture(c, -8, A - 6, W + 16, 10, 3);
-  bermDetails(c, SR.x, SR.x + SR.w, 0, bottom);
+  // The drifts beside the court.
+  courtDrifts(c, DRIFTS, 4);
+  driftDetails(c, SR.x, SR.x + SR.w, 0, bottom);
   fieldDetails(c, SR.x, SR.x + SR.w, 0, bottom, false);
   // The forest.
   for (const p of AROUND_PINES) {
