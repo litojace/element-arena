@@ -26,7 +26,7 @@ export const loaded = (page: Page, name: string) =>
     return entry.name;
   }, `/apps/client/src/${name}`);
 const portraits = (page: Page) => loaded(page, "portraits.ts");
-const AVATAR = "ea-avatar-001";
+const AVATAR = "ea-avatar-053";
 
 /** Put a boss frame at a star level on the Lobby header's own portrait. */
 export const wearInHeader = async (

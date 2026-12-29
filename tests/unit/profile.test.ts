@@ -287,20 +287,26 @@ describe("the rest of the profile", () => {
     expect(html(phone, { ...profileView(), tab: "titles" })).toContain(
       "pf-title-chip",
     );
-    // The avatar library: one style at a time, 26 each.
+    // The avatar library, on one page; nobody met in the story, no Comic.
     const avatars = html(phone, { ...profileView(), tab: "avatar" });
-    expect(avatars.match(/data-profile-avatar="/g)).toHaveLength(26);
-    expect(
-      html(phone, { ...profileView(), tab: "avatar", avatarStyle: "anime-2d" }),
-    ).toContain('data-profile-avatar="ea-avatar-052"');
+    expect(avatars.match(/data-profile-avatar="/g)).toHaveLength(25);
+  });
+  it("marks one avatar as worn, for a retired one the same character's", () => {
+    const page = html(data({ avatar: "ea-avatar-030" }), {
+      ...profileView(),
+      tab: "avatar",
+    });
+    const worn = page.match(/<button[^>]*aria-pressed="true"[^>]*>/g)!;
+    expect(worn.filter((b) => b.includes("data-profile-avatar="))).toEqual([
+      expect.stringContaining('data-profile-avatar="ea-avatar-056"'),
+    ]);
   });
   it("calls a boss's avatar what 2.0 calls the boss", () => {
     const page = html(data(), {
       ...profileView(),
       tab: "avatar",
-      avatarStyle: "soft-3d",
     });
-    const tile = page.match(/<button[^>]*"ea-avatar-020"/)![0];
+    const tile = page.match(/<button[^>]*"ea-avatar-072"/)![0];
     expect(tile).toContain('title="Crabalot"');
     expect(tile).not.toContain("Tidelotl");
   });
@@ -308,7 +314,7 @@ describe("the rest of the profile", () => {
     for (const friends of [undefined, new Map<string, number>()])
       expect(
         html(data({ friends }), { ...profileView(), tab: "avatar" }),
-      ).not.toContain('data-profile-avatar-style="comic"');
+      ).not.toContain('data-avatar-shelf="comic"');
   });
   it("locks a friend's portrait until its second heart, and shows only who you've met", () => {
     const page = html(
@@ -318,10 +324,11 @@ describe("the rest of the profile", () => {
           ["terradon", 2],
         ]),
       }),
-      { ...profileView(), tab: "avatar", avatarStyle: "comic" },
+      { ...profileView(), tab: "avatar" },
     );
-    expect(page).toContain('data-profile-avatar-style="comic"');
-    expect(page.match(/data-profile-avatar(-locked)?="[^"]+"/g)).toEqual([
+    expect(page).toContain('data-avatar-shelf="comic"');
+    const comic = page.slice(page.indexOf('data-avatar-shelf="comic"'));
+    expect(comic.match(/data-profile-avatar(-locked)?="[^"]+"/g)).toEqual([
       'data-profile-avatar="ea-avatar-084"',
       'data-profile-avatar-locked="ea-avatar-092"',
     ]);

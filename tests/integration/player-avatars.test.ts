@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { AVATARS } from "../../packages/shared/src/avatars";
+import { AVATARS, RETIRED_AVATARS } from "../../packages/shared/src/avatars";
 import type { CharacterId } from "../../packages/shared/src/index";
 import {
   STORY_CHAPTERS,
@@ -61,12 +61,16 @@ it("starts with no avatar; a player sets and reads their own", async () => {
 });
 
 it("takes only library avatars (the same ids as avatars.ts)", async () => {
-  // 52 first (20261119100000), the second batch's 25 since 20261119160000:
-  // everyone's. The friends' 18 have their own tests below.
-  const free = AVATARS.filter((a) => !a.friendOf);
+  // 52 first (20261119100000; retired, but apps 1.x still save them), the
+  // second batch's 25 since 20261119160000: everyone's. The friends' 18 have
+  // their own tests below.
+  const free = [
+    ...RETIRED_AVATARS.keys(),
+    ...AVATARS.filter((a) => !a.friendOf).map((a) => a.id),
+  ];
   expect(free).toHaveLength(77);
   await as(ana);
-  for (const { id } of free)
+  for (const id of free)
     await db.query("select public.arena_set_avatar($1)", [id]);
   for (const bad of ["ea-avatar-096", "ea-avatar-000", "x", "", null])
     await expect(

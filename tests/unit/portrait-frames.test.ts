@@ -72,7 +72,7 @@ it("shows friends as their avatars, in their saved frames", () => {
           online: true,
           fighter: "auralynx",
           frame: "galaxy-frame",
-          avatar: "ea-avatar-030",
+          avatar: "ea-avatar-056",
         },
       ],
       incoming: [],
@@ -85,9 +85,9 @@ it("shows friends as their avatars, in their saved frames", () => {
   expect(html).toContain('data-portrait-frame="galaxy-frame"');
   expect(html).toContain("Mia");
   // Who they are, not what they last played (docs/hidden-picks.md).
-  expect(html).toContain("/assets/avatars/ea-avatar-030.webp");
+  expect(html).toContain("/assets/avatars/ea-avatar-056.webp");
   // No avatar chosen yet: the default one.
-  expect(html).toContain("/assets/avatars/ea-avatar-001.webp");
+  expect(html).toContain("/assets/avatars/ea-avatar-053.webp");
   expect(html).not.toContain('data-fighter="auralynx"');
 });
 
@@ -156,7 +156,7 @@ it("shows an offline friend's avatar in their evolved frame, never their fighter
     },
   });
   expect(html).not.toContain("tidefin-moontide");
-  expect(html).toContain("/assets/avatars/ea-avatar-001.webp");
+  expect(html).toContain("/assets/avatars/ea-avatar-053.webp");
   expect(html).toContain('data-frame-stars="4"');
   expect(html).not.toContain("★");
 });

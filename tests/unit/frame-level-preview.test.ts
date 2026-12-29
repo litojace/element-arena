@@ -137,12 +137,12 @@ it("reviews your own avatar inside the chosen frame, as everyone sees you", () =
     fitView("wardrobe", "tidefin", { slot: "frame", selected: "conqueror" }),
     {
       ...data(progress(40), e, { skin: "candy-colours" }),
-      avatar: "ea-avatar-007",
+      avatar: "ea-avatar-059",
     },
   ).stage;
   expect(stage).toContain('data-portrait-frame="conqueror"');
   expect(stage).toContain('data-frame-stars="4"');
-  expect(stage).toContain('src="/assets/avatars/ea-avatar-007.webp"');
+  expect(stage).toContain('src="/assets/avatars/ea-avatar-059.webp"');
   // Not the fighter, its skin or its Colors: portraits are avatars now.
   expect(stage).not.toContain("data-fighter");
   expect(stage).not.toContain("tidefin-moontide");
