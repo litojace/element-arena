@@ -17,7 +17,8 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
 - **Inkpurr:** number 2 of `inkpurr-options.webp`, "Rình trong bóng tối"
   (watching in the dark). Approved by the owner on 28 December
   (`inkpurr-final.webp`; since then its dead lanterns hang plumb, and its fangs
-  are the game's, short and round: `inkpurr-round-fangs.webp`). The runner-up is number
+  are the game's, short and round: `inkpurr-round-fangs.webp`). Its three loose drops fall round side down, as in
+  the game. The runner-up is number
   3, "Sóng mực" (the ink wave). The scenes of the pictures not chosen, and of
   the earlier one that blows a lamp out, are in the history at `10a630e47`,
   under `scripts/boss-posters/page/posters/inkpurr*`.
