@@ -18,6 +18,7 @@
 import { ComicBubbles } from "./comic-bubbles";
 import { keepFitted } from "./comic-fit";
 import { fitLettering } from "./comic-lettering";
+import { aimShades } from "./panel-shades";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
 import { buildPanel } from "./comic-panel";
@@ -106,9 +107,46 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   return { layer, pages };
 }
 
+/** A comic painted and built, not on the page yet: nothing of it plays. */
+export interface PreparedComic {
+  /**
+   * Show it and resolve once it is read or skipped; once. `carried`: its
+   * first panel opens out of the fight it belongs to (comic-cues.ts).
+   */
+  show(how?: { carried?: boolean }): Promise<ComicResult>;
+  /** Let it go unread. */
+  drop(): void;
+}
+
 /**
- * Open a comic and resolve once it is read or skipped. The cast is painted
- * first (comic-stage.ts); the screen shows once it is.
+ * Paint a comic's cast (comic-stage.ts), load its recorded sounds and build
+ * its pages, ahead. Throws ComicDropped if `signal` ends it first.
+ */
+export async function buildComic(
+  script: Comic,
+  you: ComicYou,
+  audio?: ComicAudio,
+  signal?: AbortSignal,
+): Promise<PreparedComic> {
+  const stage = await withRecordings(script, audio, () =>
+    takeStage(script, you, signal),
+  );
+  if (signal?.aborted) {
+    stage.close();
+    throw new ComicDropped();
+  }
+  const { comic } = stage;
+  const built = buildLayer(comic, stage);
+  return {
+    show: ({ carried = false } = {}) =>
+      showComic(comic, stage, built, audio, carried),
+    drop: () => stage.close(),
+  };
+}
+
+/**
+ * Open a comic and resolve once it is read or skipped: the screen shows
+ * once its cast is painted.
  */
 export async function openComic(
   comic: Comic,
@@ -116,16 +154,21 @@ export async function openComic(
   audio?: ComicAudio,
   { signal, opened }: ComicOpening = {},
 ): Promise<ComicResult> {
-  const stage = await withRecordings(comic, audio, () =>
-    takeStage(comic, you, signal),
-  );
-  if (signal?.aborted) {
-    stage.close();
-    throw new ComicDropped();
-  }
+  const reading = (await buildComic(comic, you, audio, signal)).show();
+  opened?.();
+  return reading;
+}
+
+/** Put a built comic on the page, and read it. */
+function showComic(
+  comic: Comic,
+  stage: ComicStage,
+  { layer, pages }: ReturnType<typeof buildLayer>,
+  audio: ComicAudio | undefined,
+  carried: boolean,
+): Promise<ComicResult> {
   const cues = new ComicCues(audio);
   const music = new ComicMusic(comic, audio);
-  const { layer, pages } = buildLayer(comic, stage);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
@@ -138,6 +181,8 @@ export async function openComic(
   let playing: HTMLElement | undefined;
   /** When the newest panel began playing, and whether its motion was cut short. */
   let playedAt = 0;
+  /** How far into itself it opened, ms. */
+  let opened = 0;
   let finished = false;
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
   let finish!: (result: ComicResult) => void;
@@ -156,11 +201,20 @@ export async function openComic(
     if (node === playing) return false;
     playing?.classList.remove("is-live", "is-playing", "is-rigged");
     playing = node;
-    playedAt = performance.now();
+    opened = stage.opensAt(panel, carried);
+    playedAt = performance.now() - opened;
     finished = false;
     node.classList.add("is-playing");
-    node.classList.toggle("is-rigged", stage.play(panel, node, !stage.moving));
-    cues.play(panel, stage.moving);
+    if (carried) node.classList.add("is-carried");
+    node.classList.toggle(
+      "is-rigged",
+      stage.play(panel, node, { still: !stage.moving, from: opened }),
+    );
+    if (opened)
+      for (const a of node.getAnimations({ subtree: true }))
+        if (a instanceof CSSAnimation) a.currentTime = opened;
+    cues.play(panel, { carried, from: opened, moving: stage.moving });
+    carried = false;
     return true;
   };
   /** With Auto on, the next step once this panel has played and been read. */
@@ -170,7 +224,7 @@ export async function openComic(
     const panel = comic.pages[state.page].panels[state.shown - 1];
     autoTimer = setTimeout(
       () => go(stepOn(comic, state)),
-      panelMs(panel, (key) => t(key as never)),
+      panelMs(panel, (key) => t(key as never)) - opened,
     );
   };
   /** A tap while the newest panel still plays finishes its motion at once. */
@@ -233,6 +287,11 @@ export async function openComic(
           .join("")
       : "";
     layer.dataset.page = page.id;
+    // A page that is the title says it once: the head's words leave.
+    layer.classList.toggle(
+      "is-title",
+      page.panels.some((panel) => panel.heading),
+    );
     layer.dataset.shown = String(state.shown);
     music.follow(state, playNewest());
     scheduleAuto();
@@ -317,13 +376,13 @@ export async function openComic(
   auto.setAttribute("aria-pressed", "false");
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
-  opened?.();
   // (The backdrops first: the bubbles keep off whoever stands in one.)
   stage.paintBackdrops(layer);
   const bubbles = new ComicBubbles(comic, pages);
   const stopFitting = keepFitted(layer, (why) => {
     fitLettering(layer);
     bubbles.refit(why);
+    aimShades(layer);
   });
   draw();
   next.focus({ preventScroll: true });

@@ -21,6 +21,7 @@ import { HIGH_FIVE } from "./high-five";
 import { LEVEL_UP } from "./level-up";
 import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
+import { OCTAVE_ENTRANCE } from "./octave";
 import { PAPER_BOAT } from "./paper-boat";
 import { PORTAL_DOOR } from "./portal-door";
 import { PRISM_FAN } from "./prism-fan";
@@ -63,6 +64,7 @@ export const SIGNATURE_ENTRANCES: Record<string, DrawnEntrance> = {
   "borealis-entrance": SKYFALL,
   "nova-entrance": NOVA,
   "trails-end-entrance": TRAILS_END,
+  "octave-entrance": OCTAVE_ENTRANCE,
   "season-tide-entrance": PAPER_BOAT,
   "season-aurora-entrance": STAR_TRAIL,
   "season-astral-entrance": STAR_POPCORN,

@@ -77,6 +77,9 @@ export const prewarmAtlas = (scene: Phaser.Scene, _phase?: Phase) => {
 export const prewarmCloseAtlas = (scene: Phaser.Scene) => {
   atlas(scene, CLOSE_ATLAS);
 };
+const paintRaid = () => buildAtlas(1);
+/** Paint the atlas ahead (boss-prepaint.ts). */
+export const prepaintAtlas = () => keepPrepainted("somnara", paintRaid);
 const CLOSE_KEY = "somnara:close";
 const paintClose = () => buildAtlas(2, CLOSE_NEEDS);
 /** Paint the close view ahead (boss-prepaint.ts). */
@@ -84,7 +87,9 @@ export const prepaintCloseAtlas = () => keepPrepainted(CLOSE_KEY, paintClose);
 function atlas(scene: Phaser.Scene, key: AtlasKey) {
   if (scene.textures.exists(key)) return key;
   const A = (
-    key === CLOSE_ATLAS ? takePrepainted(CLOSE_KEY, paintClose) : buildAtlas(1)
+    key === CLOSE_ATLAS
+      ? takePrepainted(CLOSE_KEY, paintClose)
+      : takePrepainted("somnara", paintRaid)
   ) as {
     pages: HTMLCanvasElement[];
     pieces: Record<string, Frame & { sx: number; sy: number }>;

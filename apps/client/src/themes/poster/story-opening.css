@@ -57,10 +57,13 @@
 :root[data-ui="poster"] .story-opening .ui-btn {
   max-width: 300px;
 }
-/* What the player says is the comic's reply button (story.css). */
+/* What the player says is the comic's reply button (story.css). It grows
+   with its words, and keeps room above and below them. */
 :root[data-ui="poster"] .story-opening [data-opening="reply"] {
   height: auto;
   min-height: 44px;
+  max-width: 340px;
+  padding-block: 10px;
 }
 @media (min-height: 520px) {
   :root[data-ui="poster"] .story-opening {
@@ -79,6 +82,9 @@
   :root[data-ui="poster"] .story-opening .so-line,
   :root[data-ui="poster"] .story-opening [data-opening="reply"] {
     font-size: 18px;
+  }
+  :root[data-ui="poster"] .story-opening [data-opening="reply"] {
+    max-width: 380px;
   }
 }
 /* The briefing waits underneath, out of sight, until the clock starts. */

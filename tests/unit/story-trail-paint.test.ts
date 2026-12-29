@@ -6,6 +6,7 @@ import {
   inputsHash,
 } from "../../scripts/trail-paint/inputs.mjs";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { TRAIL_SCENES } from "../../apps/client/src/story/world/trail/trail-scenes";
 import { SCENE_SPECS } from "../../apps/client/src/story/world/trail/paint/scene-specs";
@@ -25,6 +26,7 @@ import {
 import {
   freshStoryState,
   trailStops,
+  type TrailStop,
 } from "../../apps/client/src/story/world/world-model";
 import {
   bankAt,
@@ -61,6 +63,12 @@ const tsFiles = (dir: string): string[] =>
         ? [`${dir}/${e.name}`]
         : [],
   );
+
+/** Every stop on a trail's way, small comics too. */
+function wayOf(chapter: StoryChapter): readonly Pick<TrailStop, "kind">[] {
+  const [state] = freshStoryState([chapter]).chapters;
+  return trailStops(chapter, state, new Set());
+}
 
 /** Older ones a small comic's ring touches: this list may only shrink. */
 const RING_KNOWN: Record<string, string[]> = {
@@ -265,10 +273,9 @@ describe("the story trails' painted pictures", () => {
       // A selected comic's ring is as big as a stop's (72 units out on a
       // small phone): two sheep lay half under chapter 4's (22 Dec).
       it("keep what stands before the road clear of the small comics' rings", () => {
-        const [state] = freshStoryState([chapter]).chapters;
-        const stops = trailStops(chapter, state, new Set());
+        const stops = wayOf(chapter);
         const bad: string[] = [];
-        wayLayout(stops).spots.forEach((at, i) => {
+        wayLayout(stops, chapter.id).spots.forEach((at, i) => {
           if (isPainted(stops, i)) return;
           const [x, y] = toUnits(at);
           for (const { kind, box } of placements) {

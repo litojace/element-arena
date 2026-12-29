@@ -70,6 +70,8 @@ describe("a comic in the calmer settings", () => {
       "ch6.steps/proper-tussle: high-steps-bubble",
       // Voltkit's "+" before the leap: another waits where it lands.
       "ch7.marks/sproing: mark-plus",
+      // A blow's stars, already seen on the page before.
+      "c8.evening/the-title: dizzy-stars",
     ]);
   });
 
@@ -99,10 +101,13 @@ describe("a comic in the calmer settings", () => {
 
   it("on Low graphics, leaves out no figure that a line speaks of", () => {
     // A figure a line speaks of has `leaves.inStills`; one listed here is
-    // gone from its page before anyone says a word about it.
+    // gone from its page before anyone says a word about it. (One of a layer
+    // goes by its picture's timing.)
     expect(
       everywhere(({ actors }) =>
-        actors.flatMap((a) => (a.leaves && !a.leaves.inStills ? [a.who] : [])),
+        actors.flatMap((a) =>
+          a.leaves && !a.leaves.inStills && !a.layer ? [a.who] : [],
+        ),
       ),
     ).toEqual([
       // Popped before a word: "Got one Echo! …Why are there two now?", and
@@ -118,6 +123,10 @@ describe("a comic in the calmer settings", () => {
       "ch3.shadow/one-inkpurr: inkpurrCopy",
       // Zip runs across the square and off; no line speaks of them.
       "ch6.square/first-hearth: zip",
+      // Each turned round, or awake, is there in its place.
+      "c8.tunnel/old-ones: terradon",
+      "c8.tunnel/old-ones: mossloth",
+      "c8.bump/stopped-wincing: acorn",
     ]);
   });
 });

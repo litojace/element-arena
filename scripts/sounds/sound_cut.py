@@ -36,7 +36,7 @@ class Cutter:
             raise ValueError(f"{path}: nothing between {start} and {end} s")
         return y
 
-    def save(self, name, y):
+    def save(self, name, y, bitrate="96k"):
         y = y - np.mean(y)
         y = y / (np.max(np.abs(y)) + 1e-9) * PEAK
         r = int(RAMP * SR)
@@ -46,7 +46,7 @@ class Cutter:
         sf.write(wav, y.astype(np.float32), SR)
         subprocess.run(
             ["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "aac",
-             "-b:a", "96k", "-movflags", "+faststart", m4a],
+             "-b:a", bitrate, "-movflags", "+faststart", m4a],
             check=True,
         )
         os.remove(wav)

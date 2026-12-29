@@ -7,9 +7,12 @@
  * lost. Each one's numbers are its row here, from its chapter's design.
  */
 import type { CharacterId, Fighter } from "../index.js";
-import type { StoryLine } from "./lines.js";
+import { STORY_LINES, type StoryLine } from "./lines.js";
 
-export type StoryEscortId = NonNullable<Fighter["body"]>;
+export type StoryEscortId = Extract<
+  NonNullable<Fighter["body"]>,
+  "fawnfare" | "mortar"
+>;
 
 /** How one that follows the player walks, and calms down (px, px/s, s). */
 export interface EscortWalk {
@@ -60,9 +63,15 @@ export const STORY_ESCORTS: Record<StoryEscortId, EscortRow> = {
     hunted: [true, false],
     at: { x: 800, y: 450 },
   },
-  /** Fawnfare (the finale, "Shh"). */
+  /**
+   * Fawnfare (the finale, "Shh"). Two allies keep the Echoes busy, so at
+   * 300 health nobody ever lost it. At 80, over 96 games a level: Easy and
+   * Normal won 85%, Hard 97%, the human-like bot 99%, with it above half in
+   * 43, 40, 51 and 60%. The most it lost within one second was 45: never
+   * all of it at once (docs/story-finale.md, "Balance").
+   */
   fawnfare: {
-    health: 300,
+    health: 80,
     hunted: [true, true, false],
     follows: {
       behind: 90,
@@ -73,9 +82,14 @@ export const STORY_ESCORTS: Record<StoryEscortId, EscortRow> = {
       calm: { near: 120, still: 0.5, quiet: 2, heals: 6 },
     },
     squeak: 0.4,
+    lost: STORY_LINES.finaleHid,
     guard: { champion: "auralynx", within: 120 },
   },
 };
+
+/** What was said as a stage was lost with its escort, if this is such a line. */
+export const escortLostLine = (message = ""): StoryLine | undefined =>
+  Object.values(STORY_ESCORTS).find(({ lost }) => lost === message)?.lost;
 
 /** What it is doing: `calm`, it hums and mends (only one that follows). */
 export type EscortStep = "stand" | "follow" | "calm";

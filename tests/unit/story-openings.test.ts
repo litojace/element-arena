@@ -13,6 +13,8 @@ import {
 } from "../../apps/client/src/story/openings/openings";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { storyStage } from "../../packages/shared/src/story/catalog";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
+import { FINALE_COMICS } from "../helpers/finale-comics";
 
 beforeEach(forgetOpenings);
 
@@ -42,6 +44,20 @@ describe("a stage's own opening", () => {
       expect(storyStage(id)?.stage.id).toBe(id);
       expect(COMICS.map((c) => c.id)).toContain(opening!.standsFor);
     }
+  });
+
+  it("has one for each of the finale's stages, for the comic before it", () => {
+    const stages = FINALE_CHAPTER.stages.map((s) => s.id);
+    // The last comic read before a stage: its own, or the one after the stage before.
+    const comicBefore = (i: number) =>
+      FINALE_COMICS.filter(
+        ({ place }) =>
+          ("before" in place && place.before === stages[i]) ||
+          ("after" in place && place.after === stages[i - 1]),
+      ).at(-1)?.id;
+    expect(stages.map((id) => STAGE_OPENINGS[id]?.standsFor)).toEqual(
+      stages.map((_, i) => comicBefore(i)),
+    );
   });
 
   it("ends on the twin line for the champion who meets itself, no one else", () => {

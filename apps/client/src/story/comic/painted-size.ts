@@ -20,7 +20,11 @@ const SHORTEST = 50;
 /** How tall `actor` stands in `panel` at its biggest: 1 is as the panel. */
 export function closestIn(panel: ComicPanel, actor: ComicActor) {
   const { from, to } = cameraOf(panel);
-  return (actor.spot.height / 100) * Math.max(from.zoom, to.zoom);
+  return (
+    (actor.spot.height / 100) *
+    Math.max(from.zoom, to.zoom) *
+    Math.max(1, actor.looms?.from ?? 1)
+  );
 }
 
 /**

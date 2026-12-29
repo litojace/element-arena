@@ -1708,6 +1708,17 @@ function paintHorn(ctx: CanvasRenderingContext2D, k: HornKey) {
   }
 }
 
+/**
+ * An outline `width` wide, but never under a pixel of its canvas. A browser
+ * draws a line thinner than one as a hairline, each version in its own way:
+ * the dim horns' crystals, outlined 0.99 px wide, had the line at their foot
+ * in Chromium 141 and none in 159 (29 Dec 2026).
+ */
+function outlineWidth(ctx: CanvasRenderingContext2D, width: number) {
+  const { a, b } = ctx.getTransform();
+  return Math.max(width, 1.02 / Math.hypot(a, b));
+}
+
 /** A faceted crystal point from base b along unit d: two flat facets (light and shade), a ridge, a glint. */
 function crystalPoint(
   ctx: CanvasRenderingContext2D,
@@ -1734,7 +1745,7 @@ function crystalPoint(
   ctx.lineJoin = "round";
   poly([L0, L1, tip, R1, R0]);
   ctx.strokeStyle = dark;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = outlineWidth(ctx, 2.2);
   ctx.stroke();
   const lit = nx * -0.6 + ny * -0.8 > 0; // the facet toward the upper left catches the light
   poly([L0, L1, tip, b]);
