@@ -5,7 +5,7 @@ import { SETTING_OUT_TAILS } from "./tails";
 import { alive, onItsWay } from "../../engine/acting";
 import { atRest, strides, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
-import { nearEar, onCrown } from "../../props/on-crown";
+import { onCrown } from "../../props/on-crown";
 import { gaitAt, runOver } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -72,7 +72,7 @@ const placedAt = (t: number): Placed[] => [
   {
     ...walker("voltkit", t),
     arms: balancing(gaitOf("voltkit", t).swing),
-    crowned: nearEar(gaitOf("voltkit", t).swing),
+    crowned: true,
     tail: walkersTail("voltkit", t),
   },
   {

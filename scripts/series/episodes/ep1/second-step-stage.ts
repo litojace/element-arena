@@ -24,7 +24,7 @@ import { ease, mix } from "../../engine/time";
 import { SUN } from "../../places/brook-ground";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import { nearEar, onCrown } from "../../props/on-crown";
+import { onCrown } from "../../props/on-crown";
 import { curledEmberOf } from "../../props/laid-tail";
 import { balancing } from "./balancing";
 import { stumpBy } from "./road-things";
@@ -182,7 +182,7 @@ const placedAt = (t: number): Placed[] => [
     shadow: true,
     ...stepping("voltkit", t),
     arms: isNight(t) ? [] : balancing(gaitOf("voltkit", t).swing),
-    ...(!isNight(t) && { crowned: nearEar(gaitOf("voltkit", t).swing) }),
+    crowned: !isNight(t),
     tail: movedTail(SECOND_STEP_TAILS.voltkit, t, {
       sway: (then) =>
         isNight(then)
@@ -228,7 +228,8 @@ function boxAt(t: number) {
     }),
     // (Before all of its carrier.)
     depth: y + 1,
-    tip: 0.02 * swing,
+    // (Forward, as the skull slopes.)
+    tip: 0.08 + 0.02 * swing,
   };
 }
 
