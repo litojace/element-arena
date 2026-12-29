@@ -39,6 +39,8 @@ import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { withPlainSide } from "./plain-side";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
+import { heldFromTheSide } from "./held-mouths";
+import type { MouthForm } from "./lip-shapes";
 import type { SpokenMouth } from "./lip-sync";
 import { speakingHeads, type SpeakingHeads } from "./speaking-heads";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
@@ -274,8 +276,11 @@ export async function createFigures(
   /** The head's picture with the mouth it makes in that pose. */
   const headWith = (id: CharacterId, { mouth, facing }: FigurePose) => {
     if (mouth === "own") return rigKey(id, facing, "head");
-    if (typeof mouth === "string") return mouths.get(id)!.keyOf(facing, mouth);
-    return speakers.get(id)!.speak(textures(), id, facing, mouth.form);
+    const speak = (form: MouthForm) =>
+      speakers.get(id)!.speak(textures(), id, facing, form);
+    if (typeof mouth !== "string") return speak(mouth.form);
+    const held = heldFromTheSide(mouth, facing);
+    return held ? speak(held) : mouths.get(id)!.keyOf(facing, mouth);
   };
   const unseen = (id: CharacterId, part: Part) =>
     poses.get(id)!.only?.includes(part) === false;
