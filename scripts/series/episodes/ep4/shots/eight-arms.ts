@@ -38,7 +38,10 @@ const inARow = (
     ...{ tail: TAILS.stiff, behind: [bag.walking] },
     ...walks("pyranda", 0.62),
     arms: [arm("armL", SIDE.farHolds), arm("armR", SIDE.ahead)],
-    act: (s) => bows(s, 9),
+    act: (s) => {
+      leansBack(s, -7);
+      bows(s, 9);
+    },
   },
   {
     ...{ id: "voltkit", facing: "right" },
@@ -46,14 +49,14 @@ const inARow = (
     ...{ tail: TAILS.counters, before: [hat.right] },
     ...walks("voltkit", 0.2),
     ...{ arms: PUSHING, box: { x: 47, up: 0 } },
-    act: (s) => leansBack(s, -9),
+    act: (s) => leansBack(s, -15),
   },
 ];
 
 export const EIGHT_ARMS: readonly LakeShot[] = [
   {
     shot: 7,
-    lens: facing(7.5, 2.6, { feet: 385, down: 15 }),
+    lens: facing(7.42, 2.5, { feet: 345, down: 15 }),
     staged: (props) => ({
       under: shapeUnder({ x: 7.5, y: 0 }),
       mirrors: 0.6,
