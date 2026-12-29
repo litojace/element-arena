@@ -1,0 +1,16 @@
+{
+  "name": "tussletails-3d-trial",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "esbuild": "*"
+  }
+}

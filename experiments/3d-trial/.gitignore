@@ -1,0 +1,4 @@
+node_modules
+*.pickle
+__pycache__
+.shots
