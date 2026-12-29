@@ -4,7 +4,7 @@ import copy
 import json
 import sys
 import unittest
-from math import pi
+from math import cos, pi, sin
 from pathlib import Path
 
 import bpy
@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE))
 import checks
 from body import BUILDS, Figure
 from chain import SHARPEST as SHARPEST_JOINT
-from chain import wind
+from chain import through_itself, wind
 from film_view import FRAME, FilmView
 from limbs import SHARPEST, bend
 from report import REST, faults, work_out
@@ -45,7 +45,8 @@ DRAWN = {
         "shadopus": {
             "head": (-26, 26, 26, 77),
             "tail": (HIDDEN, 31, 7, 36),
-            "footR": (-2, 21, -3, 13),
+            "legRo": (HIDDEN, 21, -3, HIDDEN),
+            "legLo": (-21, HIDDEN, -3, HIDDEN),
             "knot": (-34.5, HIDDEN, 34, 51),
         },
     },
@@ -143,6 +144,11 @@ class ATentacle(unittest.TestCase):
         for a, b in zip(found.joints, found.joints[1:]):
             self.assertAlmostEqual((b - a).length, 4.45, places=3)
         self.assertAlmostEqual(found.short, 30 - 6 * 4.45, delta=0.05)
+
+    def test_through_itself_is_found_and_the_drawn_curl_is_not(self):
+        self.assertEqual(through_itself(list(self.DRAWN), 2.9), 0)
+        loop = [Vector((9 * cos(a), 0.2 * a, 9 * sin(a))) for a in np.linspace(0, 7.5, 9)]
+        self.assertGreater(through_itself(loop, 2.9), 2)
 
     def test_across_a_face_is_refused(self):
         rude = copy.deepcopy(pose("trial-wrap-tank-puppet"))

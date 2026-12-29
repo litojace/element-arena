@@ -9,7 +9,8 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 import things
-from chain import SHARPEST, wind
+from chain import SHARPEST, through_itself, wind
+from checks import GIVES, GIVES_ITSELF
 from limbs import bend
 from shapes import Part, ellipsoid, tube
 from squash import LONGEST, TRUE, kept, too_much
@@ -18,13 +19,12 @@ BUILDS = json.loads((Path(__file__).parent / "builds.json").read_text())
 BUILDS.pop("//")
 #: Which way it looks: degrees about the upright.
 FACES = {"camera": 0, "left": -90, "right": 90, "away": 180}
-#: How far off, in rig units, still counts as touching.
-FUR = 1.0
 #: How much further than its middle a folded ear reaches, of its half height.
 FOLDS = 0.6
 SIDES = {"L": -1, "R": 1}
-#: What grows out of its back: a tail, and the arm Shadopus keeps out of sight.
-BEHIND = ("tail", "eighth")
+#: What is drawn as one curled line: a tail; and of Shadopus the arm it keeps out
+#: of sight and its four legs, on each side an outer and an inner one.
+CURLS = ("tail", "eighth", "legLo", "legLi", "legRi", "legRo")
 
 
 def turned_by(lean=0.0, bow=0.0, turn=0.0) -> Matrix:
@@ -79,13 +79,14 @@ class Figure:
         self._head()
         for side in SIDES:
             self._arm(side)
-            self._leg(side)
+            if "leg" in self.build:
+                self._leg(side)
             if "ear" in self.build:
                 self._ear(side)
             elif side in pose.get("ears", {}):
                 raise ValueError(f"ears: {self.who} has none, but the pose has its {side}")
-        for name in BEHIND:
-            self._behind(name)
+        for name in CURLS:
+            self._curl(name)
         for it in self.build.get("more", []):
             self._more(**it)
         for it in pose.get("holds", []):
@@ -195,7 +196,7 @@ class Figure:
         by = [self.touch(spot, half) for spot in it.get("by", [])]
         wound = wind(root, self.touch(it, half), by, bone, arm["bones"], toward)
         self._reach(name, wound, bone * arm["bones"])
-        if wound.off > FUR * self.unit:
+        if wound.off > GIVES * self.unit:
             self.refused.append(
                 f"{name} stays {wound.off / self.unit:.1f} rig units off a spot it should lie on"
             )
@@ -203,6 +204,9 @@ class Figure:
             self.refused.append(
                 f"{name} bends {wound.sharpest:.0f} degrees in one joint; it is drawn with {SHARPEST} at most"
             )
+        deep = through_itself(wound.joints, half * self.unit) / self.unit
+        if deep > GIVES_ITSELF:
+            self.refused.append(f"{name} goes through itself, {deep:.1f} rig units deep")
         return wound.joints
 
     def _tentacle_arm(self, side: str):
@@ -299,23 +303,24 @@ class Figure:
         turned = Matrix((faces.cross(up), faces, up)).transposed()
         self._add(f"ear{side}", "ear", ellipsoid(middle, half, turned))
 
-    def _behind(self, name: str):
-        """A tail, stiff as it is drawn; or, `reaches`, where it touches if it is
-        an arm. The eighth arm is only there when the pose asks for it."""
+    def _curl(self, name: str):
+        """Stiff as it is drawn; or, `reaches`, where it touches if it is an arm.
+        The eighth arm is only there when the pose asks for it."""
         reaches, asked = self.pose.get("reaches", {}).get(name), self.pose.get(name)
         if name not in self.build:
             if reaches is not None or asked is not None:
                 raise ValueError(f"{name}: {self.who} has none, but the pose has it")
             return
-        it = {**self.build["tail"], **self.build[name]}
+        own = self.build[name]
+        it = {**self.build[own["like"]], **own} if "like" in own else own
         if reaches is not None:
             if "bones" not in it:
                 raise ValueError(f"reaches: the {name} of {self.who} is no arm")
-            back = self.turned @ Vector((0, 1, 0))
-            joints = self._wound(name, it, self.at(it["root"]), reaches, back)
+            way = self.turned @ Vector(reaches.get("elbow", (0, 1, 0)))
+            joints = self._wound(name, it, self.at(it["root"]), reaches, way)
             half = it["half"] * self.unit / np.sqrt(self.squash.get(name, 1))
-            self._add(name, "tail", tube(joints, half))
-        elif name == "tail" or asked is not None:
+            self._add(name, it.get("color", "tail"), tube(joints, half))
+        elif name != "eighth" or asked is not None:
             self._curled(name, it, asked or {})
         else:
             self.notes.append(f"its {name} arm is folded behind it, out of sight")
@@ -332,7 +337,7 @@ class Figure:
             high = out * np.sin(lift) + up * np.cos(lift)
             line.append(root + Vector((far * np.cos(turn), far * np.sin(turn), high)))
         eased = _eased([self.at(p) for p in line])
-        self._add(name, "tail", tube(eased, tail["half"] * self.unit))
+        self._add(name, tail.get("color", "tail"), tube(eased, tail["half"] * self.unit))
 
 
 def _upright(turned: Matrix) -> Matrix:

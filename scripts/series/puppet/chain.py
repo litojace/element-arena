@@ -52,6 +52,18 @@ def turns(joints: list[Vector]) -> list[float]:
     return [degrees((b - a).angle(c - b, 0.0)) for a, b, c in zip(joints, joints[1:], joints[2:])]
 
 
+def through_itself(joints: list[Vector], half: float) -> float:
+    """How deep a tube so thick along those joints goes into itself, or 0. Spots
+    nearer along it than its tightest half turn are one bend, not two parts."""
+    fine = _along(joints, 12 * (len(joints) - 1))
+    step = sum((b - a).length for a, b in itertools.pairwise(joints)) / (len(fine) - 1)
+    least = int(np.ceil(np.pi * half / step))
+    spots = np.array([tuple(p) for p in fine])
+    apart = np.linalg.norm(spots[:, None] - spots[None], axis=2)
+    far = np.triu(np.ones_like(apart, dtype=bool), least)
+    return max(0.0, 2 * half - float(apart[far].min(initial=np.inf)))
+
+
 def _keep_bones(joints, bone, root, end):
     """Every bone back to its length, from the end and then from the root."""
     for first, line in ((end, range(len(joints) - 1, 0, -1)), (root, range(len(joints) - 1))):

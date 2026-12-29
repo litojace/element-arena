@@ -218,10 +218,16 @@
     "snout": { "at": [0, -18, 0], "half": [14, 10.4, 12] },
     "shoulder": [6.5, 0, -17.9],
     "arm": { "long": 26.7, "bones": 6, "half": 2.9 },
-    "longest": { "arm": 1.5, "tail": 1.5, "eighth": 1.5 },
+    "longest": {
+      "arm": 1.5,
+      "tail": 1.5,
+      "eighth": 1.5,
+      "legLo": 1.5,
+      "legLi": 1.5,
+      "legRi": 1.5,
+      "legRo": 1.5
+    },
     "hip": [7.3, 0, -29.5],
-    "leg": { "upper": 3.65, "fore": 3.65, "half": 5.0, "longest": 1.08 },
-    "foot": { "half": [11, 10, 5.2], "ahead": 1.6, "out": 3 },
     "tail": {
       "root": [0, 9, -27],
       "line": [
@@ -245,7 +251,44 @@
         "half": [8.5, 8.5, 8]
       }
     ],
-    "longestInAGag": { "arm": 2, "tail": 2, "eighth": 2 },
-    "eighth": { "root": [-4.2, 8.5, -25], "turn": 155 }
+    "longestInAGag": {
+      "arm": 2,
+      "tail": 2,
+      "eighth": 2,
+      "legLo": 2,
+      "legLi": 2,
+      "legRi": 2,
+      "legRo": 2
+    },
+    "eighth": { "like": "tail", "root": [-4.2, 8.5, -25], "turn": 155 },
+    "legRo": {
+      "color": "limb",
+      "root": [3.9, 0, -28.4],
+      "line": [
+        [3.9, -5.6],
+        [9, -8.8],
+        [13.8, -7.8],
+        [14.2, -4.2]
+      ],
+      "turn": 20,
+      "half": 3,
+      "long": 22.8,
+      "bones": 5
+    },
+    "legRi": {
+      "color": "limb",
+      "root": [1.7, -1, -29.2],
+      "line": [
+        [0.9, -5.4],
+        [3.5, -8],
+        [7.2, -7.8]
+      ],
+      "turn": -45,
+      "half": 3.05,
+      "long": 14.6,
+      "bones": 4
+    },
+    "legLo": { "like": "legRo", "root": [-3.9, 0, -28.4], "turn": 160 },
+    "legLi": { "like": "legRi", "root": [-1.7, -1, -29.2], "turn": 225 }
   }
 }

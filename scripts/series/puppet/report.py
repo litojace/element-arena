@@ -7,7 +7,7 @@ from mathutils import Vector
 import checks
 import film_view
 import things
-from body import BEHIND, BUILDS, Figure
+from body import BUILDS, CURLS, Figure
 
 REST = {
     "neck": {"film": [600, 480], "depth": 0},
@@ -65,7 +65,7 @@ def crossed_faces(order: list[dict], figures) -> list[dict]:
         for figure in figures
         if "bones" in figure.build["arm"]
         for part in figure.parts
-        if part.name.startswith(("upperArm", "forearm", *BEHIND))
+        if part.name.startswith(("upperArm", "forearm", *CURLS))
     }
     faces = {part.called for figure in figures for part in figure.parts if part.name == "snout"}
     found = []
@@ -83,7 +83,7 @@ def limb_report(view, solids, eye, figure, name: str, joints) -> dict:
     """`hiddenBy` leaves out the limb's own parts."""
     side = name[-1]
     parts = ("upperArm", "forearm", "claws") if name.startswith("arm") else ("leg", "foot")
-    names = {name} if name in BEHIND else {p + side for p in parts}
+    names = {name} if name in CURLS else {p + side for p in parts}
     own = {part.called for part in figure.parts if part.name in names}
     lean = figure.pose.get("body", {}).get("lean", 0)
     return {

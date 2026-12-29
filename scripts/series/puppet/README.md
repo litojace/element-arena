@@ -57,8 +57,8 @@ behind the place's plane it is (below 0: nearer to us).
 - `by`, with a Shadopus arm: the spots it lies on along its way, in order. `on`
   a `tank`, `at` is degrees round it from its front, and up. It bends at most 66
   degrees in a joint, as drawn, and is refused before anybody's face.
-- `reaches`: the same for its `tail` and `eighth`, the arms at its back. The
-  eighth is out of sight, and not made, unless the pose has it (`eighth: {}`
+- `reaches`: the same for its `tail` and `eighth`, the arms at its back, and its
+  four legs: `legLo` and `legRo` (outer), `legLi` and `legRi` (inner). The eighth is out of sight, and not made, unless the pose has it (`eighth: {}`
   holds it up, the tail's mirror).
 
 A pose ending in `-drawn` is one of our drawings with its depth filled in, and
@@ -80,9 +80,10 @@ puppets don't.
 Cindrake's arm bones are the film's own (`engine/skeleton.ts`). Coilemur's are
 measured the same way, on the arms the game draws (`plush/arm-poses.ts`): its
 own are 2 percent longer than Cindrake's from the front and up to 10 in
-profile. Shadopus's arms are its drawn ones uncurled (26.7 long), of six bones
-(`chain.py`), and the one at its back 46.3, of eight; they may go through
-themselves. Its four legs are two feet that only stand.
+profile. Shadopus's arms are its drawn ones uncurled, in chains of short
+bones (`chain.py`): two in front 26.7 long, two at its back 46.3, two outer legs
+22.8 and two inner ones 14.6. One that goes through itself is refused. How far
+they get round a tank: `renders/shadopus-tank.jpg`.
 Pyranda's tail starts 2.5 higher than drawn, so that it lies on the floor.
 A stiff tail and a stiff neck are all they have: a drawn tail may bend away.
 
