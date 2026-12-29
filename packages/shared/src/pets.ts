@@ -20,6 +20,7 @@
  * together.
  */
 import type { Rarity } from "./shop.js";
+import { drawnSpireItems } from "./spire-items.js";
 
 export const PET_SPECIES_IDS = ["sproutling", "quillpup", "shellkin"] as const;
 export type PetSpecies = (typeof PET_SPECIES_IDS)[number];
@@ -156,9 +157,13 @@ export const PET_SKIN_PRICES: Record<Rarity, number> = {
   mythical: 4500,
 };
 
-/** Accessories, each made for one species (pet-art.ts draws them). */
+/**
+ * Accessories, each made for one species (pet-art.ts draws them). Only the
+ * climber's kit comes in all three sizes (pets/tiny-climber.ts).
+ */
 export const PET_ACCESSORIES = {
   sproutling: [
+    "climbing-kit",
     "twig-fork",
     "flower-crown",
     "acorn-cap",
@@ -172,6 +177,7 @@ export const PET_ACCESSORIES = {
     "starlit-halo",
   ],
   quillpup: [
+    "climbing-kit",
     "bandana",
     "goggles",
     "knight-helm",
@@ -186,6 +192,7 @@ export const PET_ACCESSORIES = {
     "comet-crown",
   ],
   shellkin: [
+    "climbing-kit",
     "sailor-cap",
     "top-hat",
     "scuba-mask",
@@ -1324,8 +1331,47 @@ export const FIRST_NOTE = skinFrom("sproutling", {
   motif: "leaf-coat",
 });
 export const STORY_PET_SKINS: readonly PetSkin[] = [FIRST_NOTE];
+/** Tiny Climber's colors: the Spire's violet stone, with its lamps' gold. */
+const CLIMBER_COLORS: Record<PetSpecies, SkinSeed["colors"]> = {
+  sproutling: {
+    body: "#c4b0f4",
+    belly: "#f8f2ff",
+    accent: "#58a94f",
+    trim: "#ffd65b",
+  },
+  quillpup: {
+    body: "#cdbcf2",
+    belly: "#fbf5ff",
+    accent: "#6b52b0",
+    trim: "#ffd65b",
+  },
+  shellkin: {
+    body: "#d9c8f7",
+    belly: "#fbf5ff",
+    accent: "#8467cf",
+    trim: "#ffd65b",
+  },
+};
 /** Looks only the Spire gives (spire-items.ts), once each is drawn. */
-export const SPIRE_PET_SKINS: readonly PetSkin[] = [];
+export const SPIRE_PET_SKINS: readonly PetSkin[] = drawnSpireItems().flatMap(
+  (i) =>
+    i.slot === "pet-look"
+      ? [
+          skinFrom(
+            i.species,
+            E(
+              i.name,
+              "tiny-climber",
+              i.description,
+              CLIMBER_COLORS[i.species],
+              "climbing-kit",
+              "stars",
+              "bob",
+            ),
+          ),
+        ]
+      : [],
+);
 /** Every look that is won and never on sale. */
 export const PRIZE_PET_SKINS: readonly PetSkin[] = [
   ...STORY_PET_SKINS,
