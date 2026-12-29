@@ -1,17 +1,9 @@
-import { CHAMPION_OUTLINE } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
-import {
-  alongSpine,
-  flat,
-  line,
-  ribbon,
-  smooth,
-  swelling,
-  type Pt,
-} from "../kit";
+import { alongSpine, flat, line, ribbon, smooth, type Pt } from "../kit";
 import { rail, type Spine } from "./materials";
 import type { furOf } from "./base";
 import type { Kit } from "./soft";
+import { grownBehind, roundedBehind } from "./tail-behind";
 
 /**
  * Cindrake's tail from behind. It starts in the middle of the lower back,
@@ -28,6 +20,18 @@ export const MIDDLE: Spine = [
   [153, 160, 11.5],
   [168, 149, 9],
   [172, 137, 5.6],
+];
+/** On a bare back: out sideways from just under the last plate, over its feet. */
+export const CINDRAKE_TAIL_BEHIND: Spine = [
+  [100, 160.4, 5.2],
+  [112, 161.6, 6.6],
+  [126, 161, 8.6],
+  [140, 158.4, 10.4],
+  [153.6, 155.4, 11],
+  [165.4, 148.6, 9.2],
+  [171, 141, 6.8],
+  // Its tip lies under the flame.
+  [172.4, 134, 4.6],
 ];
 /** Its outline from beside the last plate, round the bottom and out to the flame... */
 const OUTER: readonly Pt[] = [
@@ -50,21 +54,6 @@ const INNER: readonly Pt[] = [
   [135.7, 151.5],
   [125, 150.8],
   [117.5, 148],
-];
-/** Where both run out on a bare back, coat into coat. */
-const FADES: readonly (readonly Pt[])[] = [
-  [
-    [87.6, 154.6],
-    [87.4, 151],
-    [87.8, 147.8],
-    [88.9, 144.8],
-  ],
-  [
-    [121.5, 149.7],
-    [117.5, 148],
-    [115.2, 146.2],
-    [113.4, 143.6],
-  ],
 ];
 /** Its soft shadow on the body and the leg behind it, thin at both ends. */
 const SHADOW: Spine = [
@@ -158,41 +147,37 @@ export const tailBehind = (k: Kit, t: Tones, skin: string | null) => {
       ? open([inner.at(-1)!, [109, 143.2], [100, 142.6], [92, 144.8], outer[0]])
       : `M${inner.at(-1)!.join(" ")}Q104 ${hem + 1.6} 87.6 ${hem}`;
   const shape = `${edge}${top.replace(/^M[^A-Z]+/, "")}Z`;
-  const coat = bare
-    ? k.radial(
-        "tailRoot",
-        [99, 143, 20],
-        [
-          [0.62, t.fur.mid, 0],
-          [1, t.fur.mid],
-        ],
-      )
-    : t.fur.mid;
-  const shade = k.linear(
-    "tail",
-    [104, 150, 160, 166],
-    [
-      [0, t.fur.deep, 0],
-      [0.4, t.fur.deep, 0.8],
-      [0.75, t.fur.mid],
-      [1, t.fur.coat],
-    ],
-  );
+  const shadeFrom = (x: number, y: number) =>
+    k.linear(
+      "tail",
+      [x, y, 160, 166],
+      [
+        [0, t.fur.deep, 0],
+        [0.4, t.fur.deep, 0.8],
+        [0.75, t.fur.mid],
+        [1, t.fur.coat],
+      ],
+    );
+  if (bare)
+    return grownBehind(
+      k,
+      CINDRAKE_TAIL_BEHIND,
+      { fur: t.fur.mid, ink: t.fur.ink, dark: t.p.dark },
+      (own) =>
+        flat(own, shadeFrom(107, 162)) +
+        roundedBehind(CINDRAKE_TAIL_BEHIND, 11, t.p.dark),
+      9,
+    );
   return (
     flat(ribbon(SHADOW), t.p.dark, 0.26) +
     k.form(
       shape,
-      coat,
-      flat(shape, shade) +
+      t.fur.mid,
+      flat(shape, shadeFrom(104, 150)) +
         shaded(t.p.dark, [0.08, 0.96]) +
         line(rail(MIDDLE, -0.42, [0.3, 0.96]), "#ffffff", 3.7, 0.6),
       { outline: hem === null ? edge : shape },
     ) +
-    (bare
-      ? FADES.map((end) =>
-          flat(swelling(end, CHAMPION_OUTLINE), t.fur.ink),
-        ).join("")
-      : "") +
     (exit && "trim" in exit ? arch(exit.trim, t.p.dark, t.fur.ink) : "")
   );
 };
