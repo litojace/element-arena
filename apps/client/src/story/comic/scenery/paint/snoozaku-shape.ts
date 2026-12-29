@@ -25,7 +25,7 @@ export const SNOOZAKU_SHAPE_SET: ScenerySet = {
         drawKeeper(
           c,
           { id: "moon", pose: { expr: "closed" }, facing: 1 },
-          { x: SIZE.w / 2 + 8, y: 536, scale: 2 },
+          { x: SIZE.w / 2 + 8, y: 536, scale: 1.64 },
         );
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;

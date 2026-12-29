@@ -4,7 +4,7 @@ import type { FaceSpot, Guest } from "./guest";
 
 /** Its face, on the front of its balloon. */
 const FACE: Record<"front" | "side", FaceSpot> = {
-  front: { left: 0.24, right: 0.66, top: 0.2, bottom: 0.62 },
+  front: { left: 0.16, right: 0.74, top: 0.2, bottom: 0.62 },
   side: { left: 0.18, right: 0.41, top: 0.21, bottom: 0.62 },
 };
 /** The cap of its balloon, and the flag on it. */

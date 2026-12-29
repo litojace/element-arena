@@ -7,10 +7,11 @@ export const SNOOZAKU_GUEST = {
     name: "Snoozaku",
     element: "psychic",
     keeper: true,
-    // Its eyes and its mouth, low on the crescent.
+    // Low on the crescent, as wide as its cheeks: a tail stops at their
+    // edge, not at its eye.
     face: {
-      front: { left: 0.26, right: 0.77, top: 0.56, bottom: 0.85 },
-      side: { left: 0.14, right: 0.57, top: 0.54, bottom: 0.8 },
+      front: { left: 0.14, right: 0.87, top: 0.56, bottom: 0.85 },
+      side: { left: 0.13, right: 0.57, top: 0.54, bottom: 0.8 },
     },
     // Its nightcap, on one horn.
     crown: {

@@ -24,7 +24,7 @@ export const PRISMELL_SHAPE_SET: ScenerySet = {
         drawKeeper(
           c,
           { id: "prismatail", pose: {}, facing: 1 },
-          { x: 236, y: 456, scale: 2.25 },
+          { x: 234, y: 438, scale: 2.12 },
         );
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;
