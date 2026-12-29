@@ -36,17 +36,13 @@ export const THE_FREEZE: Clip = {
   moves(t, { who }) {
     const left = Math.max(0, 1 - t / COMES_TO_REST) ** 2;
     return {
-      who: who.map((it) =>
-        it.rides
-          ? it
-          : {
-              ...it,
-              act(s) {
-                it.act?.(s);
-                s.move(0, -5 * left * Math.abs(Math.sin(t * 11)));
-              },
-            },
-      ),
+      who: who.map((it) => ({
+        ...it,
+        act(s) {
+          it.act?.(s);
+          s.move(0, -5 * left * Math.abs(Math.sin(t * 11)));
+        },
+      })),
     };
   },
 };

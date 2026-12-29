@@ -42,6 +42,8 @@ export interface RoofState {
   sunk: number;
   /** The other way, out of the iron door: only floor, parapet and city. */
   openSide?: boolean;
+  /** Our eye is beside the elevator, below the roof: only it and the city. */
+  belowRoof?: boolean;
   /** Without the washing: where our eye is right beside it. */
   washingIn?: boolean;
 }

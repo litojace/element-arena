@@ -1,9 +1,11 @@
 /** Shots 48 to 54: the pale morning. The 8 has become a 7 while Pyranda kept
  *  watch, and Coilemur gives the box back. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { sittingLegsToUs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
+import { changed } from "../clips/changed";
 import { coilTail, type CoilTail } from "../props/coil-tail";
 import { foldedQuilt } from "../props/folded-quilt";
 import { asWorn, BACK_ON, hatOn } from "../props/hat-on";
@@ -24,6 +26,10 @@ const BOX_PLACE = { x: 5.66, y: 1.55 } as const;
 const onGuard = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
   ...{ id: "pyranda", facing: "down", tail: TAILS.stiff, layer: 3 },
   ...look,
+});
+/** Mossloth: one eye open, and only one. */
+export const LEFT_EYE_SHUT = oneEyeShut({
+  ...{ side: "left", aside: 13, up: 4.6, half: 6.4 },
 });
 /** Close to the box there is room for whole heads only: who would be cut in
  *  half sleeps on beside the picture. */
@@ -149,19 +155,16 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
     lens: facing(5.98, 2.1, { y: BOX_PLACE.y, horizon: 330 }),
     state: MORNING,
     staged(ready) {
-      const { rest, sleepers } = sleepsOn(ready, ["mossloth"]);
+      const { rest, sleepers } = sleepsOn(ready, ["mossloth", "coilemur"]);
       return {
         ...rest,
         who: [
-          ...sleepers.map((it): Actor => ({
-            ...it,
-            ...{ without: ["eyes"], act: (s) => tilts(s, 5) },
-            before: [
-              oneEyeShut({
-                ...{ side: "left", aside: 13, up: 4.6, half: 6.4 },
-              }),
-            ],
-          })),
+          ...changed(sleepers, {
+            mossloth: {
+              ...{ without: ["eyes"], act: (s) => tilts(s, 5) },
+              before: [LEFT_EYE_SHUT],
+            },
+          }),
           onGuard({
             ...{ at: { x: 6.46, y: 1.6, up: 0 } },
             ...{ mood: "surprised", says: "wide" },
@@ -176,10 +179,17 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 51,
-    lens: facing(7.12, 3.3, { y: Y, horizon: 640 }),
+    lens: facing(7.02, 3.5, { y: Y, horizon: 655 }),
     state: MORNING,
     staged: ({ hat, metal }) => ({
       who: [
+        // Behind the box, as "...Long blink." left it.
+        {
+          ...{ id: "mossloth", facing: "down", leaves: true, layer: -1 },
+          ...{ at: { x: 5.62, y: Y - 1.1, up: 0 }, sits: 1 },
+          ...{ legs: sittingLegsToUs(), without: ["eyes"], mouth: "shut" },
+          before: [LEFT_EYE_SHUT],
+        },
         {
           ...{ id: "voltkit", facing: "right", tail: TAILS.pleased },
           ...{ at: { x: 6.3, y: Y - 0.1, up: 0 }, mood: "happy" },
@@ -253,8 +263,15 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
     shot: 54,
     lens: facing(7.1, 2.3, { y: Y, horizon: 620 }),
     state: MORNING,
-    staged: ({ metal }) => ({
+    staged: ({ hat, metal }) => ({
       who: [
+        // It is Voltkit that the tail answers.
+        {
+          ...{ id: "voltkit", facing: "down", tail: TAILS.low },
+          ...{ at: { x: 5.87, y: Y - 0.05, up: 0 }, mood: "gentle" },
+          ...{ mouth: "shut", gaze: "right" },
+          before: [hatOn(hat, BACK_ON)],
+        },
         coilemur(BOLT_UPRIGHT, {
           ...{ mood: "surprised", mouth: "open" },
           arms: both(FRONT.startled),

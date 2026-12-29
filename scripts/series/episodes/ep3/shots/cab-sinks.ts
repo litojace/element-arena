@@ -3,11 +3,11 @@
 export const CAB_SUNK = {
   /** Shot 55: the doors shut and it starts. */
   leaves: { from: 0, to: 0.09 },
-  /** Shot 60: far behind the pipe, and still. */
-  farOff: { from: 0.09, to: 0.09 },
-  /** Shot 61: close, the 7 going down, whole to the end: a little lower and
-   *  the roof's edge hides its foot. */
-  close: { from: 0.09, to: 0.155 },
+  /** Shot 60: all of it below the roof's edge. Or the three in it, their faces
+   *  to us, would see who comes out from under the tank. */
+  farOff: { from: 2.6, to: 2.6 },
+  /** Shot 61: our eye has gone down beside it, the 7 going by. */
+  close: { from: 3.2, to: 3.36 },
   /** Shot 62: the whole roof stands still. */
-  atRest: { from: 0.16, to: 0.16 },
+  atRest: { from: 5, to: 5 },
 } as const;

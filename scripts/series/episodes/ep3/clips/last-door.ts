@@ -18,7 +18,7 @@ const LAST_DOOR = lineIn(9, "ep3-03-voltkit"),
 const AT_THE_KEYHOLE: Clip = {
   shot: KEYHOLE,
   seconds: 4.2,
-  moves(t, { who: [voltkit] }) {
+  moves(t, { who: [voltkit, pyranda] }) {
     const glad = ease(t, NOT_AN_OVEN, NOT_AN_OVEN + 0.3),
       peeks = ease(t, ...PEEKS) * (1 - glad),
       hop = bump(t, NOT_AN_OVEN + 0.05, NOT_AN_OVEN + 0.4);
@@ -40,6 +40,11 @@ const AT_THE_KEYHOLE: Clip = {
             bows(s, -3 * peeks - 3 * glad);
             s.move(0, -4 * hop);
           },
+        },
+        {
+          ...pyranda,
+          tail: swaying(TAILS.pleased, t, 5),
+          act: (s) => alive(s, t, 4, 0.8),
         },
       ],
     };

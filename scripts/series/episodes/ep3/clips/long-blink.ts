@@ -5,10 +5,9 @@ import { both, turning } from "../../../engine/arm-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor, DrawsOn } from "../cast/roof-actors";
-import { oneEyeShut } from "../props/one-eye-shut";
 import { BY_THE_FLAME, DAWN } from "../roof/night";
 import { ASLEEP_ON_TAIL, sleeping } from "../shots/asleep-on-tail";
-import { MORNING_SHOTS, sleepsOn } from "../shots/morning";
+import { LEFT_EYE_SHUT, MORNING_SHOTS, sleepsOn } from "../shots/morning";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { flickers } from "./flickers";
@@ -104,32 +103,28 @@ const BLINKED_ONCE: Clip = {
     pyranda: [{ from: 0, mood: "worried", gaze: "left" }],
   },
   moves(t, { who, ...rest }, ready) {
-    const { sleepers } = sleepsOn(ready, ["mossloth"], 6 + t),
+    const { sleepers } = sleepsOn(ready, ["mossloth", "coilemur"], 6 + t),
       open = ease(t, ...OPENS) * (1 - ease(t, ...SHUTS)),
       hears = ease(t, HEARS, HEARS + 0.3);
-    const mossloth = sleepers.map((it): Actor =>
+    const oneAwake =
       open <= 0
-        ? it
-        : {
-            ...it,
-            without: ["eyes"],
-            mouth: saying(LONG_BLINK, t, "shut" as const),
-            act(s) {
-              asleep(s, "mossloth", 6.6 + t, 0.8, 1 - 0.7 * open);
-              tilts(s, 5);
-              s.shut(1 - open);
+        ? sleepers
+        : changed(sleepers, {
+            mossloth: {
+              without: ["eyes"],
+              mouth: saying(LONG_BLINK, t, "shut" as const),
+              act(s) {
+                asleep(s, "mossloth", 6.6 + t, 0.8, 1 - 0.7 * open);
+                tilts(s, 5);
+                s.shut(1 - open);
+              },
+              before: [LEFT_EYE_SHUT],
             },
-            before: [
-              oneEyeShut({
-                ...{ side: "left", aside: 13, up: 4.6, half: 6.4 },
-              }),
-            ],
-          },
-    );
+          });
     return {
       ...rest,
       who: [
-        ...mossloth,
+        ...oneAwake,
         ...changed(
           who.filter(({ id }) => id === "pyranda"),
           {

@@ -3,6 +3,7 @@
 import { newCanvas, put, type Picture } from "../../../engine/paint";
 import { RIG_TALL } from "../../../engine/studio";
 import { CM } from "../../ep2/kitchen/surfaces";
+import type { DrawsOn } from "../cast/roof-actors";
 import { onItsHead } from "./on-sheet";
 
 const SITS = { x: 5, up: 25.5, size: 0.56, turn: 14 } as const;
@@ -52,4 +53,12 @@ export const BACK_ON = { x: 4, turn: 20 } as const;
 export const hatOn = (
   hat: Picture,
   where: { x?: number; up?: number; turn?: number } = {},
-) => onItsHead(sinkIn(hat), { ...SITS, ...where });
+) => {
+  const it = { ...SITS, ...where },
+    draw = onItsHead(sinkIn(hat), it);
+  if (it.up === SITS.up) worn.add(draw);
+  return draw;
+};
+/** Those that sit on a head, not on their way to it (check-rests.mts). */
+const worn = new WeakSet<DrawsOn>();
+export const isWornHat = (draw: DrawsOn) => worn.has(draw);

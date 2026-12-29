@@ -87,6 +87,18 @@ export async function openClip(fonts: FontUrls, number: number) {
     seconds,
     /** Whose arm ends in sight in the picture drawn last. */
     ends: () => stage.actors.armsThatEnd(present),
+    /** What rests on a head in the picture drawn last, and how deep. */
+    onHeads: () => stage.actors.onHeads(present),
+    /** Only stands them there at `t`, with no picture: for checks. */
+    stands(t: number) {
+      const who = moves(t, still, ready).who ?? still.who;
+      if (last === undefined) stage.actors.settle(who);
+      const since = t - (last ?? t);
+      last = t;
+      present = who;
+      stage.actors.stand(who, since);
+      stage.goesOn(since);
+    },
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
       const { who, state, ...moved } = moves(t, still, ready),

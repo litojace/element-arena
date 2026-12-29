@@ -25,7 +25,7 @@ export const TAIL: CoilTail = {
 
 /** It slid off the ghost's head as that landed, and stands by the door until
  *  Voltkit runs again: its 8 to us. */
-const BOX_BY_DOOR = {
+export const BOX_BY_DOOR = {
   ...{ x: 8.4, y: Y + 0.1, up: 0 },
   seen: { view: { turn: -14, above: 6 } },
 } as const;

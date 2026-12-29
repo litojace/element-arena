@@ -20,6 +20,9 @@ import { KNOCKS } from "../plan/moments";
 /** It walks over from the left, slowly, turns its back to us and sits. */
 const WALKS = { from: 4.98, until: 0.9 } as const,
   SITS = [1.35, 1.85] as const;
+/** Coilemur makes room: it pushes the box from before itself to its side. */
+const PUSHING = { upper: 48, fore: -40 } as const;
+const PUSHES = { from: 0.05, until: 0.42, far: 0.42 } as const;
 const SITS_DOWN: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 42),
   seconds: 2.2,
@@ -29,8 +32,11 @@ const SITS_DOWN: Clip = {
       walking = t < WALKS.until,
       x = mix(WALKS.from, at.x, Math.min(1, t / WALKS.until)),
       gait = gaitAt(way, { ...{ x, y: 0 }, size: 1 / RIG_TALL }, "right"),
-      down = ease(t, ...SITS);
+      down = ease(t, ...SITS),
+      pushed = ease(t, PUSHES.from, PUSHES.until),
+      leansTo = pushed * (1 - ease(t, 0.5, 0.85));
     return {
+      box: boxBetween(0, PUSHES.far * (1 - pushed)),
       lights: byFlame(lights, t),
       who: changed(who, {
         mossloth: {
@@ -48,8 +54,16 @@ const SITS_DOWN: Clip = {
         },
         voltkit: { act: (s) => alive(s, t, 3.2, 0.7) },
         coilemur: {
+          arms: both(
+            between(
+              PUSHING,
+              FRONT.lap,
+              ease(t, PUSHES.until + 0.08, PUSHES.until + 0.4),
+            ),
+          ),
           act(s) {
             alive(s, t, 2, 0.7);
+            tilts(s, -9 * leansTo);
             s.shut(blinks(t, [0.35, 1.95]));
           },
         },
@@ -140,9 +154,12 @@ const IT_DOES_THAT: Clip = {
 /** The biggest one, hugged, looked at, and then held out. */
 const HUGS = { upper: 22, fore: 112 } as const,
   GIVES = [1.15, 1.6] as const,
-  SCOOTS = [0.05, 0.4] as const;
+  LOOKS_AT_BOX = 0.3,
+  SCOOTS = [0.2, 0.55] as const;
 const LONG_GOODBYE: readonly FaceMark[] = [
-  { from: 0, mood: "worried", gaze: "down" },
+  // The box has just knocked beside it; it comes all the same.
+  { from: 0, mood: "worried", gaze: "down-left" },
+  { from: LOOKS_AT_BOX, mood: "worried", gaze: "down" },
   { from: GIVES[0], mood: "gentle" },
 ];
 const HOLDS_OUT_NUT: Clip = {
@@ -180,6 +197,8 @@ const HOLDS_OUT_NUT: Clip = {
           act(s) {
             alive(s, t, 4, 0.7);
             s.move(0, -2 * bump(t, ...SCOOTS));
+            // It shrinks from that a little.
+            s.squash(1, 1 - 0.03 * bump(t, 0, SCOOTS[1]));
             // Its head on it once more before it goes.
             bows(s, 7 * bump(t, 0.4, 1.2) - 3 * gives);
             s.shut(

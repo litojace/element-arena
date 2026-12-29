@@ -54,13 +54,13 @@ export const RUNS_FOR_IT: readonly RoofShot[] = [
         runner(ALONG),
         {
           ...{ id: "pyranda", facing: "left", tail: TAILS.stiff },
-          ...{ at: { x: 2.34, y: 1.2, up: 0 } },
+          ...{ at: { x: 2.88, y: 1.2, up: 0 } },
           ...{ mood: "surprised", mouth: "agape" },
           arms: [arm("armL", SIDE.farReaches), arm("armR", SIDE.reaches)],
         },
         {
           ...{ id: "mossloth", facing: "left", leaves: true },
-          ...{ at: { x: 2.86, y: 1.1, up: 0 } },
+          ...{ at: { x: 2.3, y: 1.1, up: 0 } },
           ...{ mood: "gentle", mouth: "shut" },
         },
       ],

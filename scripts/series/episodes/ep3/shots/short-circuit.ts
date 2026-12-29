@@ -19,6 +19,7 @@ import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { RAIL_TALL } from "../roof/things";
 import { facing } from "../roof/views";
 import { HOLDS, TAIL as STUCK_TAIL } from "./ghost-cocoa";
+import { BOX_BY_DOOR } from "./ghost-cocoa";
 import type { RoofShot } from "./shot";
 
 const HOUSE_OPEN = { houseDoor: 1 } as const;
@@ -99,7 +100,7 @@ const GOING_DARK: Night = { ...BLACKOUT, rows: [0, 0, 0.45, 1, 1] };
 export const SHORT_CIRCUIT: readonly RoofShot[] = [
   {
     shot: 30,
-    lens: facing(7, 2.7, { y: -0.4, horizon: 560 }),
+    lens: facing(7.17, 3, { y: -0.4, horizon: 600 }),
     state: HOUSE_OPEN,
     staged: ({ metal, mug }) => {
       return {
@@ -124,6 +125,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
         ],
         things: [hotCoals(COALS), liveWire(...TIED, 2)],
         lights: [COALS_GLOW, wireLight(...TIED)],
+        box: BOX_BY_DOOR,
       };
     },
   },

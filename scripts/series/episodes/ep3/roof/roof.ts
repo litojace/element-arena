@@ -198,6 +198,7 @@ export function createRoof() {
       if (!state.openSide)
         for (const glow of farGlows(night, state.sunk))
           drawGlow(c, lighting, lens, glow);
+      if (state.belowRoof) return;
       drawMirror(c, lens, [...behind, ...parapet, ...things], lit, night.dawn);
       surfaces.lay(
         c,

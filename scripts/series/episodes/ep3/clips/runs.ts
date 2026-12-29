@@ -36,9 +36,9 @@ const ALONG_THE_ROOF: Clip = {
       ...wireOn(runner, 3.4, -0.06),
       who: [
         runner,
-        ...friends.map((it, i): Actor => ({
+        ...friends.map((it): Actor => ({
           ...it,
-          act: (s) => alive(s, t, i ? 1.1 : 5, 1),
+          act: (s) => alive(s, t, it.id === "mossloth" ? 1.1 : 5, 1),
         })),
       ],
     };

@@ -8,16 +8,7 @@ import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import { roundThePipe } from "../props/round-the-pipe";
 import { VENT_PIPE } from "../roof-map";
 import { upright, type Thing } from "../roof/placed-art";
-import { CAB_SUNK } from "../shots/cab-sinks";
-import {
-  boxInCab,
-  byThePipe,
-  PAST_THE_PIPE,
-  PULLS_KEYS,
-  PYRANDA_FROM_ASIDE,
-  riders,
-  SECOND_VISITOR,
-} from "../shots/second-visitor";
+import { byThePipe, PULLS_KEYS, SECOND_VISITOR } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
 
 /** The keys fly, it comes after them, and its arms close one by one. */
@@ -28,7 +19,6 @@ const KEYS = [0.32, 0.62] as const,
 /** In the dark under the tank, and where the tail's tip is. */
 const UNDER = { x: 1.8, y: -1.05, up: 0.12 } as const,
   TIP = { x: 5, y: -0.42, up: 0.36 } as const;
-const SUNK = CAB_SUNK.farOff.to;
 
 /** Wound up: it whirls, the most at its tip, and then only trembles. */
 function whirls(t: number): CoilTail {
@@ -71,7 +61,6 @@ export const HIDES_BEHIND_PIPE: Clip = {
               }),
             ];
     return {
-      box: boxInCab(SUNK, PAST_THE_PIPE),
       things: [
         roundThePipe(
           { x: mix(0.2, 0.7, come), y: 0 },
@@ -88,7 +77,6 @@ export const HIDES_BEHIND_PIPE: Clip = {
         flying,
       ],
       who: [
-        ...riders(ready, SUNK, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ facing: "left", mood: "happy", mouth: "open" },
           behind: [

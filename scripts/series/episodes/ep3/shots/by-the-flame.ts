@@ -145,8 +145,9 @@ export const PAIR = { mossloth: 5.42, box: 6.02, coilemur: 6.62 } as const,
 const AT_THE_BOX = facing(PAIR.box + 0.08, 2.06, { y: Y, horizon: 345 });
 /** Shot 39: where the thick drop hangs from the rain pipe. */
 export const DROPS_AT = { x: 5.32, y: -1.66, up: 2.66 } as const;
-export const boxBetween = (out = 0) => ({
-  ...{ x: PAIR.box, y: Y + 0.25, up: 0 },
+/** `aside`: so far to its right still. */
+export const boxBetween = (out = 0, aside = 0) => ({
+  ...{ x: PAIR.box + aside, y: Y + 0.25, up: 0 },
   seen: {
     view: ON_FLOOR,
     ...(out ? { plank: { side: "left", out } as const } : {}),
@@ -203,30 +204,30 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
           },
           ...chinOnLid(metal, LIMP, 6),
         }),
+        // Whose flame it is that shines on them.
+        pyranda({ at: { x: 8.36, y: Y + 0.15, up: 0 }, layer: 2 }),
       ],
       things: [quiltUnder(6.42)],
       lights: [firelight({ x: 7.4, y: Y + 0.4, up: 0.5 })],
     }),
   },
   {
+    // Mossloth where shot 39 has it, and Coilemur's ear and the box where shot
+    // 40 has them: nobody has gone.
     shot: 41,
-    lens: facing(6.2, 2.5, { y: Y, horizon: 520 }),
+    lens: facing(5.3, 1.85, { y: Y, horizon: 330 }),
     state: { night: DARK },
-    staged: ({ hat }) => ({
-      who: [
-        voltkit(hat, {
-          ...{ at: { x: 5.85, y: Y, up: 0 }, sits: 1 },
-          ...{ legs: sittingLegsToUs(), mood: "ashamed", gaze: "left" },
+    staged: (ready) => ({
+      who: huddled(ready, {
+        volt: {
+          ...{ mood: "ashamed", gaze: "left" },
           arms: [arm("armL", FRONT.lap), arm("armR", FRONT.up)],
-          before: [hatOn(hat, { turn: 24 })],
+          before: [hatOn(ready.hat, { turn: 24 })],
           act: (s) => tilts(s, -4),
-        }),
-        pyranda({
-          ...{ facing: "left", at: { x: 6.72, y: Y, up: 0 }, mood: "worried" },
-          tail: TAILS.pleased,
-        }),
-      ],
-      lights: [firelight({ x: 7, y: Y + 0.4, up: 0.5 })],
+        },
+      }),
+      things: [quiltUnder(6.42)],
+      lights: [firelight(TAIL_FLAME)],
     }),
   },
   {

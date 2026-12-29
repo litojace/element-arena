@@ -3,7 +3,7 @@
  * floor. It has depth and is turned to the camera of each shot
  * (props/box-view.ts); which way in which shot: box-3d/shots.md.
  */
-import { bendArm, type ArmPart } from "../../../engine/arms";
+import { bendArm, placeOf, type ArmPart } from "../../../engine/arms";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
@@ -13,7 +13,8 @@ import type { KnockedPlank } from "../../../props/box-knocked-plank";
 import { drawBoxFrom } from "../../../props/box-picture";
 import { BOX as DRAWN, ROPE } from "../../../props/box-size";
 import { FRONT, seenBox, type BoxView } from "../../../props/box-view";
-import { HEAD_TURNS, onCrown, RIDES } from "../../../props/on-crown";
+import { crownOf } from "../../../props/crown-of-head";
+import { HEAD_TURNS, RIDES } from "../../../props/on-crown";
 import { CM } from "../../ep2/kitchen/surfaces";
 import { BOX } from "../../ep2/kitchen-map";
 
@@ -80,22 +81,26 @@ function drawTheBox(
 ) {
   drawBoxFrom(c, box, viewOf(turn, seen), { lid: 0, plank: seen.plank, roll });
 }
+/** A load on the skull: wherever the crown is in this frame, there it stands. */
 export function putOnCrown(
   c: CanvasRenderingContext2D,
-  { figures }: Studio,
+  studio: Studio,
   box: Box,
   p: Placed,
   held: BoxOnHead,
 ) {
-  const { turn } = figures.joint(p.id, "head"),
-    at = onCrown(p, turn),
-    roll = turn * RIDES + radians(held.tip ?? 0),
+  const { figures } = studio,
+    head = figures.joint(p.id, "head"),
+    facing = figures.facing(p.id),
+    { high } = figures.stretched(p.id, "head"),
+    at = placeOf(studio, p, crownOf(head, facing, high)),
+    roll = head.turn * RIDES + (p.turn ?? 0) + radians(held.tip ?? 0),
     size = (UNIT * p.tall) / CM;
   c.save();
   c.translate(at.x, at.y);
   c.rotate(roll);
   c.scale(size, size);
-  drawTheBox(c, box, HEAD_TURNS[figures.facing(p.id)], held, roll);
+  drawTheBox(c, box, HEAD_TURNS[facing], held, roll);
   c.restore();
 }
 export const drawsHeldBox =

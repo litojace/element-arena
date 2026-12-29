@@ -81,6 +81,7 @@ const SHAKES_IT_OFF: Clip = {
     return {
       things: [QUILT, ...flying(metal, t, 0.16 * shake), hatOnFloor(hat)],
       who: changed(who, {
+        mossloth: { act: (s) => alive(s, t, 1.1, 0.9) },
         voltkit: {
           tail: swaying(TAILS.pleased, t, 6),
           act: (s) => alive(s, t, 3.2, 0.8),
@@ -212,6 +213,7 @@ const BOLT_UP: Clip = {
       over = 0.1 * swings(t, SHOOTS[1] - 0.04, 22, 7);
     return {
       who: changed(who, {
+        voltkit: { act: (s) => alive(s, t, 3.2, 0.7) },
         coilemur: {
           behind: [coilTail(tailBetween(SHAKEN, BOLT_UPRIGHT, up + over))],
           mood: t < SHOOTS[0] ? "happy" : "surprised",

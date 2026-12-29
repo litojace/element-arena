@@ -21,6 +21,11 @@ export const KEYHOLE: RoofShot = {
           bows(s, -2);
         },
       },
+      // Beside it all the time, from shot 8 to shot 10: a sleeve and its tail.
+      {
+        ...{ id: "pyranda", facing: "down", tail: TAILS.pleased, layer: -1 },
+        ...{ at: { x: 6.95, y: -1.3, up: 0 }, mood: "worried", mouth: "shut" },
+      },
     ],
     things: [bellOnWall()],
   }),

@@ -27,6 +27,8 @@ import { createTails } from "../../../engine/tails";
 import { mix } from "../../../engine/time";
 import { paintArms, type Arms } from "../../../props/arms";
 import { drawBoxOnHead } from "../../../props/box-on-head";
+import { restsOnHead } from "../../../props/rests-on";
+import { isWornHat } from "../props/hat-on";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
 import type { Lens, Place } from "../../ep2/kitchen/lens";
@@ -63,6 +65,7 @@ const SPARED = { share: 0.6, by: [0.98, 0.9, 1.02] } as const;
 /** A flame that has shrunk to a bead is dim, never out. */
 const DULL = 0.5;
 
+type Pen = CanvasRenderingContext2D;
 /** Draws more on somebody's own sheet, in the picture its figure is in. */
 export type DrawsOn = (on: {
   c: CanvasRenderingContext2D;
@@ -290,6 +293,32 @@ export async function createRoofActors(
           });
         figures.drawAgain();
         return ends;
+      }),
+    /** Of those just stood there: how far the box or the hat on a head reaches
+     *  into it, in rig units; below 0 there is air between them. */
+    onHeads: (actors: readonly Actor[]) =>
+      actors.flatMap((it) => {
+        const p = placed(it),
+          { box: held } = it;
+        figures.drawAgain();
+        const worn: { what: "box" | "hat"; draw: (on: Pen) => void }[] = (
+          it.before ?? []
+        )
+          .filter(isWornHat)
+          .map((draw) => ({
+            what: "hat",
+            draw: (on) => draw({ c: on, studio, arms, p }),
+          }));
+        if (held?.onHead)
+          worn.push({
+            what: "box",
+            draw: (on) => putOnCrown(on, studio, box, p, held),
+          });
+        return worn.map(({ what, draw }) => ({
+          who: it.id,
+          what,
+          into: restsOnHead(studio, p, draw),
+        }));
       }),
   };
 }
