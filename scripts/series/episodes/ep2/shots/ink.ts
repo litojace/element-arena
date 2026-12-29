@@ -48,10 +48,14 @@ const turnedAway: Actor[] = [
     ...{ id: "mossloth", at: floor(4.45, 2.35) },
     ...poseIn(MOSSLOTH_LINES, 56),
   },
-  { ...{ id: "voltkit", at: floor(5.13, 2.5) }, ...poseIn(VOLTKIT_LINES, 56) },
+  // (Its tail on the ground: the light at its end stays off Mossloth's back.)
+  {
+    ...{ id: "voltkit", at: floor(5.24, 2.5) },
+    ...{ ...poseIn(VOLTKIT_LINES, 56), tail: TAILS.low },
+  },
   {
     ...{ id: "cindrake", facing: "up", mood: "normal" },
-    ...{ at: floor(2.2, 2.45), tail: TAILS.low },
+    ...{ at: floor(2.09, 2.45), tail: TAILS.low },
   },
 ];
 /** (Wide enough for all eight to be counted.) */
@@ -144,9 +148,10 @@ const theEnd = {
       ...{ id: "voltkit", at: floor(4.4, 0.25) },
       ...poseIn(VOLTKIT_LINES, 56),
     },
+    // (So far off that the flame on its tail is clear of Voltkit's wing.)
     {
       ...{ id: "cindrake", facing: "up", mood: "normal" },
-      ...{ at: floor(4.5, -0.45), tail: TAILS.low },
+      ...{ at: floor(4.5, -0.62), tail: { bends: [-22, -6, 14, 44, 70] } },
     },
   ].map((it) => burning(TINY, 1.4)(it as Actor)),
   over: theEye,
