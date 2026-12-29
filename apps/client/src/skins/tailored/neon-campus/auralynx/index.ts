@@ -87,7 +87,7 @@ const blazer = (k: Kit, dir: RedesignView) =>
       (dir === "up" ? "" : closed(kit, on, dir)),
   }) +
   shirtCollar(k, dir, dir === "up" ? NAVY : SHIRT_WHITE);
-/** Tied at the foot of one ear, the only thing on its head. */
+/** Tied at the foot of one ear, all it wears on its head. */
 const EAR_BOW: Record<RedesignView, readonly [number, number, number]> = {
   down: [127, 61, 14],
   left: [111, 58, 8],
@@ -109,6 +109,8 @@ const earBow = (k: Kit, dir: RedesignView) => {
  * ear, and the gavel that brings the meeting to order.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [158, 163], longer: 4 },
+  ownCrest: true,
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;
@@ -116,7 +118,7 @@ export const AURALYNX: TailoredCostume = {
       ...trousersOf(dir, GRAY),
       ...holding(sleeves(view), heldGavel(view)),
       body: { over: (k) => blazer(k, dir) },
-      flame: { keep: "", over: (k) => earBow(k, dir) },
+      flame: { over: (k) => earBow(k, dir) },
     };
   },
 };

@@ -91,6 +91,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * goggles pushed up and the brew that worked in its fist.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [164, 170.2], rides: 3 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

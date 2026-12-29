@@ -72,6 +72,7 @@ const jacket = (k: Kit, dir: RedesignView) => {
  * keytar in a jacket whose hem jumps like an equalizer.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: { hem: [157, 162], longer: 4 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view,

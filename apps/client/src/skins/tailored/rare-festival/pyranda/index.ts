@@ -73,6 +73,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * and a hat folded out of paper.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [160, 165], longer: 3 },
   dress: (view) => {
     const { dir } = view;
     return {

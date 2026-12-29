@@ -8,7 +8,7 @@ import { gorget } from "../../armor/harness";
 import { sabaton, tailLames } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
-import { armor, pauldrons } from "./armor";
+import { armor, pauldrons, REAR_PLATE } from "./armor";
 import { back, wisps } from "./gate";
 import { halberd } from "./halberd";
 import { headgear } from "./helm";
@@ -30,6 +30,7 @@ const GUARD = [
  * - Stage III: the gate itself stands behind it; a flame in the helm's ring.
  */
 export const SPECTRAL_WARDEN: TailoredCostume = {
+  overTail: REAR_PLATE,
   whole: true,
   headdress: true,
   earThrough: true,

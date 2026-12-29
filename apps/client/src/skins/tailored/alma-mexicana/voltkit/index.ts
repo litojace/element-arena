@@ -20,7 +20,7 @@ import type { Kit, TailoredCostume } from "../../types";
 import { downAt, garment, SHIRT } from "../garment";
 import { ASIDE, stickInPaw } from "../held";
 import { headKerchief } from "../props/paliacate";
-import { faja } from "../sash";
+import { faja, fajaFall } from "../sash";
 
 const INK = "#2c1048";
 const BLUE = fabric("cotton", "#3f74d8", { light: "#a9ceff", deep: "#1d2f7c" }),
@@ -80,6 +80,10 @@ const strap = (dir: RedesignView) => {
     line(d, INK, 5.4) + line(d, "#a8703c", 3.4) + line(d, "#e6b27a", 1, 0.8)
   );
 };
+const FAJA = { v: 147, stripe: "#ffd98a" };
+const OVER_TAIL = fajaFall(RED, INK, FAJA.stripe, (k) =>
+  faja(k, SHIRT.on.front, "up", RED, FAJA),
+);
 /** A castillo's wheel: a hoop of reed, crossed spokes, a paper tube at each end. */
 const wheel = (r: number) =>
   dot(0, 0, r + 1.6, r + 1.6, INK) +
@@ -177,6 +181,7 @@ const sleeves = sleevesPawOut(
  * one paw and a wheel for the castillo on the back.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: OVER_TAIL,
   dress: (view) => {
     const { dir } = view;
     return {
@@ -193,7 +198,7 @@ export const VOLTKIT: TailoredCostume = {
             sewnOn: (kit, on) =>
               line(stripes(on), "#fdf6e4", 1.6, 0.85) +
               (dir === "up" ? "" : buttons(on, dir === "left" ? -0.5 : 0)) +
-              faja(kit, on, dir, RED, { v: 147, stripe: "#ffd98a" }),
+              faja(kit, on, dir, RED, FAJA),
           }) +
           collar(k, dir) +
           strap(dir) +

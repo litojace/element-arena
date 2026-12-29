@@ -1,7 +1,8 @@
 import { dot, group, line, mirrored } from "../../../../champion-redesign/kit";
 import { harness, type BreastCut } from "../../armor/harness";
-import { opening, rune } from "../../armor/steel";
+import { opening, rivets, rune, steelFill } from "../../armor/steel";
 import { backCloth, type BackCloth } from "../../back-cloth";
+import { flapOverTail } from "../../over-tail/flap";
 import type { Kit, Piece, TailorView } from "../../types";
 import { ASHCLOTH, BASALT, column, INK } from "./basalt";
 
@@ -42,6 +43,32 @@ export const armor =
         ),
     }) + (view.dir === "up" && view.stage > 1 ? cape(k, "up") : "");
 
+/** A slab of the cliff behind, over the root of its tail, cracked with fire. */
+export const REAR_PLATE = flapOverTail({
+  top: 148,
+  foot: 164,
+  wide: [16.6, 20],
+  cut: "point",
+  fill: (k) => steelFill(k, "rear", BASALT, [82, 148, 118, 168]),
+  worn: (_, on, edge) =>
+    line(edge, BASALT.deep, 5.4, 0.7) +
+    line(edge, BASALT.edge, 2.4, 0.7) +
+    line(on.level(153.6), BASALT.deep, 2.4) +
+    rune(
+      BASALT,
+      "M101 156L97.6 160.4L101.4 163L99 168M97.6 160.4L92.4 162",
+      1.3,
+    ),
+  hungBy: () =>
+    rivets(
+      BASALT,
+      [
+        [87.4, 151.6],
+        [112.6, 151.6],
+      ],
+      1.5,
+    ),
+});
 /** From Stage II, columns of basalt on its shoulders, like steps of a cliff. */
 const steps = (k: Kit, name: string, stage: number) =>
   (stage < 3 ? "" : column(k, `${name}d`, [150, 101], 6.8, 28)) +

@@ -6,7 +6,7 @@ import type { TailoredCostume } from "../../types";
 import { vestedArms } from "../../vestment/arms";
 import { rings } from "../../vestment/rings";
 import { slipper } from "../../vestment/slipper";
-import { collar, domes, glazedRobe } from "./robe";
+import { collar, domes, glazedRobe, overTail } from "./robe";
 import { headgear } from "./head";
 import { hearth } from "./kiln";
 import { EMBER, INK, IVORY, WARE, MITT } from "./ware";
@@ -28,6 +28,7 @@ const SLEEVE: SleeveCut = {
  * - Stage III: fires on the halo and gold ones on the domes, great wings.
  */
 export const KILNHEART: TailoredCostume = {
+  overTail,
   whole: true,
   headdress: true,
   dress(view) {

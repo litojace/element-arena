@@ -10,6 +10,7 @@ import { jacket } from "./jacket";
  * silk with black cuffs, jade at the brow and a red fan open in one paw.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [159, 164], longer: 4 },
   bareWrists: true,
   dress: (view) => ({
     ...arms(view),

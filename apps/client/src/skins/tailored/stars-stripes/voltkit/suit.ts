@@ -9,6 +9,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
 import { garment, SHIRT } from "../../alma-mexicana/garment";
 import { sewn, type Drape } from "../../drape";
+import { flapOverTail } from "../../over-tail/flap";
 import { clothFill } from "../../fabric";
 import { seam } from "../../folds";
 import type { Kit } from "../../types";
@@ -139,6 +140,37 @@ export const carriedPack = (k: Kit, dir: RedesignView) =>
         : "translate(130 134) rotate(5) scale(.56 1)",
     ),
   );
+/** The pack's lower pad: quilted white over a blue foot, two lamps on it. */
+export const PACK_PAD = flapOverTail({
+  top: 154,
+  out: [80, 149],
+  foot: 166.6,
+  wide: [18.4, 18],
+  cut: "round",
+  fill: (k) =>
+    k.linear(
+      "pad",
+      [82, 154, 118, 168],
+      [
+        [0, "#ffffff"],
+        [0.55, "#e6ebf7"],
+        [1, "#9aa7cd"],
+      ],
+    ),
+  worn: (_, on) =>
+    flat(on.band(163.4, 176), BLUE.base) +
+    line(on.level(163.4), BLUE.deep, 1.8) +
+    line(on.level(164.8), BLUE.light, 1, 0.8) +
+    seam(on.down(-0.34, 154, 163), WHITE, 1.2) +
+    seam(on.down(0.34, 154, 163), WHITE, 1.2) +
+    line(on.level(155.6), "#ffffff", 1.4, 0.9),
+  hungBy: () =>
+    line("M88 152V158M112 152V158", INK, 6) +
+    line("M88 152V158M112 152V158", STEEL, 3.6) +
+    dot(88, 157, 1, 1, INK) +
+    dot(112, 157, 1, 1, INK) +
+    group(flat(star(4.6), INK) + flat(star(3.2), GOLD), "translate(100 160)"),
+});
 /** A toy rocket, standing on its fins at (0, 0). */
 export const toyRocket = (k: Kit) => {
   const fin = (way: 1 | -1) =>

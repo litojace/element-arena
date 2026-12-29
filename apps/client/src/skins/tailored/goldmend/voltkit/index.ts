@@ -12,7 +12,7 @@ import { rings, ringsBehind } from "../../vestment/rings";
 import { slipper } from "../../vestment/slipper";
 import { thunderBell } from "./bell";
 import { headgear } from "./head";
-import { collar, cloak, robe, wings } from "./vestment";
+import { collar, cloak, overTail, robe, wings } from "./vestment";
 import { INK, IVORY, STORM_SILK, WARE, MITT } from "./ware";
 
 /** Wide silk sleeves, the storm showing at the hem. */
@@ -33,6 +33,8 @@ const SLEEVE: SleeveCut = {
  * - Stage III: a halo with bolts for rays, great wings, the sun on the cloak.
  */
 export const THUNDERGLAZE: TailoredCostume = {
+  overTail: { flap: overTail },
+  onShoulders: true,
   whole: true,
   headdress: true,
   earThrough: true,
@@ -50,7 +52,7 @@ export const THUNDERGLAZE: TailoredCostume = {
       legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
       ...cloakedWings(view, wings(view), cloak(view)),
       tail: {
-        over: () =>
+        over: (k) =>
           view.dir === "up"
             ? ringsBehind(
                 { own: VOLTKIT_TAIL, behind: VOLTKIT_TAIL_BEHIND },

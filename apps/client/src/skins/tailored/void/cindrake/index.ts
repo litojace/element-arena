@@ -5,7 +5,7 @@ import { sabaton } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
 import { backpiece, wings } from "./back";
-import { boiler, pauldrons } from "./body";
+import { boiler, pauldrons, rearPlate } from "./body";
 import { hammer } from "./hammer";
 import { headgear } from "./helm";
 import { INK, IRON, QUILT } from "./iron";
@@ -23,6 +23,7 @@ import { tail } from "./tail";
  * - Stage III: the forge's cog-sun behind it, and the hammer on fire.
  */
 export const HELLFORGE: TailoredCostume = {
+  overTail: rearPlate,
   whole: true,
   headdress: true,
   dress(view) {

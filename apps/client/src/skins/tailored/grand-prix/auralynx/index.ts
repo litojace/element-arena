@@ -5,6 +5,7 @@ import type { Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { stitches } from "../../folds";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { flapOverTail } from "../../over-tail/flap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { openHelmet, raisedVisor } from "../props/open-helmet";
@@ -63,6 +64,19 @@ const hump = (k: Kit, dir: RedesignView) => {
       line("M91 121Q90 130 95 139", PURPLE.light, 2.4, 0.8),
   );
 };
+/** The hump's purple comes to a second point below it, down over the tail. */
+const TAIL_POINT = flapOverTail({
+  top: 146,
+  foot: 161,
+  wide: [15, 20],
+  cut: "point",
+  cloth: PURPLE,
+  worn: (_, on, edge) =>
+    line(edge, WHITE.base, 6.4) +
+    stitches(edge, PURPLE.deep, 0.9) +
+    line(on.level(154, -0.36, 0.36), PURPLE.light, 1.4, 0.8),
+  tuckedUnder: (k) => hump(k, "up"),
+});
 const suit = (k: Kit, dir: RedesignView) => {
   const leathers = raceSuit(k, dir, {
     cloth: WHITE,
@@ -105,6 +119,7 @@ const helmet = (k: Kit, dir: RedesignView) =>
 
 /** Auralynx "Pole Position": a motorcycle racer in white leathers, low in every bend. */
 export const AURALYNX: TailoredCostume = {
+  overTail: TAIL_POINT,
   dress: (view) => {
     const { dir } = view;
     return {

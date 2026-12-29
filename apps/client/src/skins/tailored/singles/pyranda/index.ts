@@ -190,6 +190,7 @@ const cocoa = (dir: "down" | "left") => (k: Kit) =>
 
 /** Pyranda "Fireside Knit": three cups in, and it still says it isn't cold. */
 export const FIRESIDE_KNIT: TailoredCostume = {
+  overTail: { hem: [157, 160], longer: 8 },
   whole: true,
   heldOff: true,
   dress: (view) => {

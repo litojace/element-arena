@@ -1,9 +1,16 @@
-import { line, path, smooth, type Pt } from "../../../../champion-redesign/kit";
+import {
+  dot,
+  line,
+  path,
+  smooth,
+  type Pt,
+} from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit } from "../../types";
+import { flapOverTail } from "../../over-tail/flap";
 import { inked } from "../props/inked";
 import { CREAM, INK, ORANGE } from "./cloth";
 
@@ -19,19 +26,25 @@ const scalloped = (on: Drape, from: number, to: number) => {
     return `Q${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2 + 7.4).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
   }).join("");
 };
+const LOOPS = `M100 ${WAIST + 5}Q88 ${WAIST - 6} 82 ${WAIST + 1}Q82 ${WAIST + 11} 100 ${WAIST + 5}Q118 ${WAIST + 11} 118 ${WAIST + 1}Q112 ${WAIST - 6} 100 ${WAIST + 5}Z`;
+/** Behind, the bow's two broad ends, scalloped like its foot. */
+export const APRON_ENDS = flapOverTail({
+  top: 147,
+  foot: 164,
+  wide: [9, 19],
+  cloth: CREAM,
+  worn: (_, on, edge) =>
+    line(edge, ORANGE.light, 7) + line(edge, CREAM.base, 4.6),
+  hungBy: () =>
+    inked(path(LOOPS, CREAM.base), INK) +
+    dot(100, WAIST + 5, 4.4, 4.8, INK) +
+    dot(100, WAIST + 5, 2.8, 3.2, CREAM.base),
+});
 /** A bib apron, tied in a bow behind. */
 export const apron = (k: Kit, on: Drape, dir: RedesignView) => {
   if (dir === "up")
     return (
-      line(on.level(WAIST), INK, 6) +
-      line(on.level(WAIST), CREAM.base, 3.8) +
-      inked(
-        path(
-          `M100 ${WAIST + 5}Q88 ${WAIST - 6} 82 ${WAIST + 1}Q82 ${WAIST + 11} 100 ${WAIST + 5}Q118 ${WAIST + 11} 118 ${WAIST + 1}Q112 ${WAIST - 6} 100 ${WAIST + 5}ZM98 ${WAIST + 5}L90 ${WAIST + 20}L97 ${WAIST + 19}L100 ${WAIST + 8}L103 ${WAIST + 19}L110 ${WAIST + 20}L102 ${WAIST + 5}Z`,
-          CREAM.base,
-        ),
-        INK,
-      )
+      line(on.level(WAIST), INK, 6) + line(on.level(WAIST), CREAM.base, 3.8)
     );
   const c = frontOf(dir),
     [from, to] = dir === "left" ? [-1, 0.24] : [-0.72, 0.72];

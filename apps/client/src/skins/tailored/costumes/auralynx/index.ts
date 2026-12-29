@@ -13,6 +13,7 @@ import { staff } from "./staff";
  * clothes, a yellow belt and a red band round the brow, with a long staff.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [163, 169] },
   ownCrest: true,
   bareWrists: true,
   dress: (view) => ({

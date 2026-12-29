@@ -117,6 +117,7 @@ const pipe = stickInPaw(
 
 /** Cindrake "Volcano Forge": it blows glass in the crater, one slow breath at a time. */
 export const VOLCANO_FORGE: TailoredCostume = {
+  overTail: { hem: [164.6, 170.2], from: 154, rides: 3 },
   whole: true,
   bareWrists: true,
   ownCrest: true,

@@ -84,6 +84,7 @@ const worry = (dir: "down" | "left") =>
  * a quilted coat and a hat with ear flaps, hugging a warm paper bag of them.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [160, 164], longer: 4 },
   headdress: true,
   heldOff: true,
   ownRight: true,

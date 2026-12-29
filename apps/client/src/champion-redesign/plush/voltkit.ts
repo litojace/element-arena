@@ -21,7 +21,7 @@ import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
 import { grownBehind, roundedBehind } from "./tail-behind";
-import { openingOf } from "./tail-openings";
+import { coversRoot } from "./open-backs";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING_UNDER } from "./limb-motion";
@@ -35,7 +35,7 @@ const BLUSH = "#ff8f86";
 const BRASS = "#e0a63c";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
-  opening: openingOf("voltkit", skin, p.accent),
+  covered: coversRoot("voltkit", skin),
   p,
   fur: furOf(p, 0.3),
   cream: mixHex(p.light, "#ffffff", 0.4),
@@ -195,7 +195,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
             fur: t.fur.mid,
             ink: t.fur.ink,
             dark: t.p.dark,
-            opening: t.opening,
+            covered: t.covered,
           },
           (shape) =>
             flat(shape, coat(0)) +

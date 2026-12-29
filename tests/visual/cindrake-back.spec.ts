@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
   creatureSvg,
   type CreaturePart,
@@ -12,9 +11,6 @@ import {
 
 // Cindrake from behind, as the eye sees it (the owner, 28 Dec: the head hid
 // the first plate, the tail lay over the last and wasn't in the middle).
-const LOOKS = CHAMPION_SKINS.filter((s) => s.champion === "cindrake").map(
-  ({ id }) => id,
-);
 const BARE = ["birthstone", "ashen", "coral", "lime-flame"].map(
   (look) => `cindrake-${look}`,
 );
@@ -89,8 +85,9 @@ test("every plate shows whole, clear of the head and of the tail", async ({
   }
 });
 
-test("the tail starts in the middle of the back", async ({ page }) => {
-  for (const skin of LOOKS) {
+// Clothes lie over the root of the others (tests/unit/tails-behind.test.ts).
+test("the tail starts in the middle of a bare back", async ({ page }) => {
+  for (const skin of BARE) {
     // Its root's top, on the body: the tip and its flame are far to one side.
     const near = (await painted(page, picture(skin, "tail"), false)).filter(
       ([x]) => x > 210,

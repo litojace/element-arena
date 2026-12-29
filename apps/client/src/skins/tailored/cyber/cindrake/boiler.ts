@@ -1,7 +1,14 @@
-import { dot, group, line, path } from "../../../../champion-redesign/kit";
+import {
+  dot,
+  group,
+  line,
+  path,
+  smooth,
+} from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { plate, rivets } from "../../armor/steel";
+import { plate, rivets, steelFill } from "../../armor/steel";
 import { sewn, type Drape } from "../../drape";
+import { flapOverTail, WHOLE } from "../../over-tail/flap";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit } from "../../types";
 import { robotBody } from "../props/body";
@@ -81,6 +88,27 @@ const flue = (k: Kit, dir: RedesignView) => {
     )
   );
 };
+/** The ash door over its tail's joint: red sheet bound in brass, embers in its slits. */
+export const ASH_DOOR = flapOverTail({
+  top: 150,
+  foot: 165,
+  out: WHOLE,
+  wide: [19.4, 18.6],
+  cut: "round",
+  fill: (k) => steelFill(k, "ash", RED, [84, 150, 116, 168]),
+  worn: (_, on, edge) => {
+    const slits = [-0.36, -0.18, 0, 0.18, 0.36]
+      .map((u) => smooth(on.down(u, 156.4, 163.4), false))
+      .join("");
+    return (
+      line(edge, BRASS.deep, 6, 0.8) +
+      line(edge, BRASS.base, 4) +
+      line(edge, BRASS.edge, 1.1, 0.9) +
+      line(slits, INK, 3.4) +
+      line(slits, EMBER, 1.6)
+    );
+  },
+});
 export const boiler = (k: Kit, dir: RedesignView) =>
   (dir === "left" ? flue(k, dir) : "") +
   robotBody(k, dir, {

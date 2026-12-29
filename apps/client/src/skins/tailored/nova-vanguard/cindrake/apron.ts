@@ -11,7 +11,8 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment } from "../../alma-mexicana/garment";
 import { sewn, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
-import { seam } from "../../folds";
+import { seam, stitches } from "../../folds";
+import { flapOverTail, WHOLE } from "../../over-tail/flap";
 import { seat } from "../../stars-stripes/props/seat";
 import type { Kit } from "../../types";
 import { standCollar } from "../kit/collar";
@@ -129,10 +130,35 @@ const button = ([x, y]: Pt) =>
   dot(x, y, 3.4, 3.4, INK) +
   dot(x, y, 2.4, 2.4, BRASS.mid) +
   dot(x - 0.7, y - 0.8, 0.9, 0.8, BRASS.lit);
+/** Its belt behind, buckled in brass. */
+const tieBehind = (on: Drape) => {
+  const tie = on.level(150);
+  return (
+    line(tie, HIDE.deep, 6.8) +
+    line(tie, HIDE.base, 4.8) +
+    sewn(
+      path("M-6 -5.4H6V5.4H-6Z", BRASS.mid, ' stroke-width="1.8"') +
+        path("M-2.8 -2.4H2.8V2.4H-2.8Z", HIDE.deep, ' stroke="none"'),
+      on.spot(0, 150),
+    )
+  );
+};
+/** Its leather apron behind, stitched in brass, over its tail. */
+export const APRON_BEHIND = flapOverTail({
+  top: 150,
+  foot: 167,
+  out: WHOLE,
+  wide: [19, 20.6],
+  cloth: HIDE,
+  worn: (_, on, edge) =>
+    line(edge, HIDE.deep, 7, 0.7) +
+    stitches(on.level(164.4, -0.76, 0.76), BRASS.lit, 1.5) +
+    line(on.level(161.6, -0.76, 0.76), HIDE.light, 1, 0.7),
+  belt: { art: () => tieBehind(COVERALL.on.front), at: [150.2, 156.8] },
+});
 export const workClothes = (k: Kit, dir: RedesignView) => {
   const side = dir === "left" ? "side" : "front",
-    on = COVERALL.on[side],
-    tie = on.level(150);
+    on = COVERALL.on[side];
   return (
     seat(k, dir, COAL) +
     garment(k, dir, {
@@ -143,13 +169,7 @@ export const workClothes = (k: Kit, dir: RedesignView) => {
       sewnOn: () =>
         dir === "up"
           ? straps(dir) +
-            line(tie, HIDE.deep, 6.8) +
-            line(tie, HIDE.base, 4.8) +
-            sewn(
-              path("M-6 -5.4H6V5.4H-6Z", BRASS.mid, ' stroke-width="1.8"') +
-                path("M-2.8 -2.4H2.8V2.4H-2.8Z", HIDE.deep, ' stroke="none"'),
-              on.spot(0, 150),
-            ) +
+            tieBehind(on) +
             group(
               dot(0, 0, 9, 9, INK) + corpsStar(7.6, SUN, COAL.base),
               "translate(100 129.6)",

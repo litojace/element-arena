@@ -11,7 +11,6 @@ import {
 import { rail, type Spine } from "./materials";
 import type { furOf } from "./base";
 import type { Kit } from "./soft";
-import { openingBand } from "./tail-openings";
 
 /**
  * Cindrake's tail from behind. It starts in the middle of the lower back,
@@ -74,52 +73,6 @@ const SHADOW: Spine = [
   [95.4, 169.6, 2],
   [104, 173, 0.3],
 ];
-/** The arched hem of the opening it comes out of, over its root. */
-const ARCH: readonly Pt[] = [
-  [86.8, 156.5],
-  [87.2, 149.6],
-  [92, 144.2],
-  [100, 142.2],
-  [109, 142.6],
-  [116.4, 145.8],
-  [122, 151],
-];
-
-/**
- * How a costume meets the tail: a hem it comes out from under, or an opening
- * in the cloth with the costume's own trim (its horns' color by default).
- */
-type Exit = { hem: number } | { trim: string };
-const EXITS: Readonly<Record<string, Exit>> = {
-  "astral-court": { hem: 151.2 },
-  "abyssal-expedition": { trim: "#e0953f" },
-  "alma-mexicana": { trim: "#22c7b8" },
-  arirang: { trim: "#e9bf4c" },
-  "blue-flame": { trim: "#f2f6ff" },
-  goldmend: { trim: "#dda935" },
-  "grand-prix": { trim: "#f7efe0" },
-  "hero-squad": { trim: "#ffa52a" },
-  "hon-viet": { trim: "#a92a3e" },
-  "hua-yun": { trim: "#d8342a" },
-  "moonlit-tea": { trim: "#f2a9c4" },
-  "neon-campus": { trim: "#dbe3ec" },
-  "nova-vanguard": { trim: "#dd7a34" },
-  "rainy-day": { trim: "#ef6a58" },
-  "sky-pirates": { trim: "#c8963e" },
-  "starlight-idol": { trim: "#f2c14e" },
-  "stars-stripes": { trim: "#ffb02e" },
-  "sun-dynasty": { trim: "#2fb5b0" },
-  "volcano-forge": { trim: "#ff9a3c" },
-  "wa-no-kokoro": { trim: "#e8eefc" },
-  wayfarer: { trim: "#e3c48c" },
-};
-const BARE: ReadonlySet<string> = new Set([
-  "birthstone",
-  "ashen",
-  "coral",
-  "lime-flame",
-]);
-
 interface Tones {
   p: { dark: string; accent: string };
   fur: ReturnType<typeof furOf>;
@@ -140,34 +93,36 @@ const shaded = (dark: string, reach: [number, number]) =>
     0.34,
   );
 
-export const tailBehind = (k: Kit, t: Tones, skin: string | null) => {
-  const look = skin?.replace("cindrake-", "") ?? "",
-    bare = !look || BARE.has(look),
-    exit = bare ? null : (EXITS[look] ?? { trim: t.p.accent }),
-    hem = exit && "hem" in exit ? exit.hem : null;
-  const outer: readonly Pt[] =
-      hem === null
-        ? OUTER
-        : [[87.6, hem], ...OUTER.filter(([, y]) => y > hem + 2 || y < 145)],
-    inner: readonly Pt[] =
-      hem === null ? INNER : [...INNER.slice(0, -2), [120, hem]];
-  const edge = open([...outer, ...inner]);
-  // The root's top: through cloth it fills the arch, under a hem it stops there.
-  const top =
-    hem === null
-      ? open([inner.at(-1)!, [109, 143.2], [100, 142.6], [92, 144.8], outer[0]])
-      : `M${inner.at(-1)!.join(" ")}Q104 ${hem + 1.6} 87.6 ${hem}`;
-  const shape = `${edge}${top.replace(/^M[^A-Z]+/, "")}Z`;
-  const coat = bare
-    ? k.radial(
+/** The root's outline over its top, on an open back. */
+const ROUND: readonly Pt[] = [
+  [109, 143.2],
+  [100, 142.6],
+  [92, 144.8],
+];
+/** Back along the top when clothes lie over the root: down in under their edge. */
+const UNDER: readonly Pt[] = [
+  ...INNER.slice(0, 4),
+  [126.4, 150.8],
+  [119, 151.8],
+  [113.2, 156],
+];
+
+/** On an open back coat runs on into coat; `covered`, clothes lie over its root. */
+export const tailBehind = (k: Kit, t: Tones, covered: boolean) => {
+  const inner = covered ? UNDER : INNER,
+    edge = open([...OUTER, ...inner]),
+    top = open([inner.at(-1)!, ...(covered ? [] : ROUND), OUTER[0]!]),
+    shape = `${edge}${top.replace(/^M[^A-Z]+/, "")}Z`;
+  const coat = covered
+    ? t.fur.mid
+    : k.radial(
         "tailRoot",
         [99, 143, 20],
         [
           [0.62, t.fur.mid, 0],
           [1, t.fur.mid],
         ],
-      )
-    : t.fur.mid;
+      );
   const shade = k.linear(
     "tail",
     [104, 150, 160, 166],
@@ -186,27 +141,21 @@ export const tailBehind = (k: Kit, t: Tones, skin: string | null) => {
       flat(shape, shade) +
         shaded(t.p.dark, [0.08, 0.96]) +
         line(rail(MIDDLE, -0.42, [0.3, 0.96]), "#ffffff", 3.7, 0.6),
-      { outline: hem === null ? edge : shape },
+      { outline: edge },
     ) +
-    (bare
-      ? FADES.map((end) =>
+    (covered
+      ? ""
+      : FADES.map((end) =>
           flat(swelling(end, CHAMPION_OUTLINE), t.fur.ink),
-        ).join("")
-      : "") +
-    (exit && "trim" in exit
-      ? openingBand(ARCH, exit.trim, { dark: t.p.dark, ink: t.fur.ink })
-      : "")
+        ).join(""))
   );
 };
 /**
  * The root alone, in armor's own colors, for a costume whose tail goes on from
- * it another way: that tail is drawn over its open side.
+ * it another way: that tail is drawn over its open side, a plate over its top.
  */
-export const armoredRoot = (
-  k: Kit,
-  iron: { fill: string; dark: string; ink: string; trim: string },
-) => {
-  const shape = `${open([...OUTER.slice(0, 7), ...INNER.slice(-3), [109, 143.2], [100, 142.6], [92, 144.8]])}Z`;
+export const armoredRoot = (k: Kit, iron: { fill: string; dark: string }) => {
+  const shape = `${open([...OUTER.slice(0, 7), ...UNDER.slice(-3)])}Z`;
   return (
     flat(ribbon(SHADOW), iron.dark, 0.26) +
     k.form(
@@ -215,7 +164,6 @@ export const armoredRoot = (
       shaded(iron.dark, [0.08, 0.6]) +
         line(rail(MIDDLE, -0.42, [0.24, 0.6]), "#ffffff", 3, 0.28),
       { outline: open(OUTER.slice(0, 7)) },
-    ) +
-    openingBand(ARCH, iron.trim, iron)
+    )
   );
 };

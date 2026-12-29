@@ -121,6 +121,7 @@ const worry = (dir: "down" | "left") =>
  * bags at the belt, a coin-fringed scarf and a split pomegranate in its paws.
  */
 export const PYRANDA: TailoredCostume = {
+  overTail: { hem: [168, 171] },
   heldOff: true,
   onShoulders: true,
   dress: (view) => {

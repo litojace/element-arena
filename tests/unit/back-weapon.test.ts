@@ -159,11 +159,13 @@ describe("Tidefin's weapon on its back", () => {
     }
   });
 
-  it("lies over a cape from behind, under the tail", () => {
+  // The owner approved the tail coming out from under the blade (28 Dec).
+  it("lies over a cape and the root of the tail from behind", () => {
     const order = profilePartOrder("up", "tidefin"),
       at = (part: CreaturePart) => order.indexOf(part);
     expect(at("backpiece")).toBeGreaterThan(at("scarf"));
-    expect(at("tail")).toBeGreaterThan(at("backpiece"));
+    expect(at("tail")).toBeGreaterThan(at("scarf"));
+    expect(at("backpiece")).toBeGreaterThan(at("tail"));
   });
 
   // The loop of a costume that carries it closes over it, and stays there.
@@ -171,7 +173,6 @@ describe("Tidefin's weapon on its back", () => {
     const order = profilePartOrder("up", "tidefin"),
       at = (part: CreaturePart) => order.indexOf(part);
     expect(at("shoulder")).toBeGreaterThan(at("backpiece"));
-    expect(at("tail")).toBeGreaterThan(at("shoulder"));
   });
 
   // They floated on the back, and the pinwheel's stick had no outline.

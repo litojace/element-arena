@@ -29,6 +29,7 @@ const sleeves = pairOfSleeves(
  * coat with tails, gold on its shoulders and its hat worn athwart.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [171, 174.2], from: 158 },
   onShoulders: true,
   dress: (view) => {
     const { dir } = view;

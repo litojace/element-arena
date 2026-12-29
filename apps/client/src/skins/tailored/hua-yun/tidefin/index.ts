@@ -11,6 +11,7 @@ import { vest } from "./vest";
  * dragon's eye.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [158.6, 164], longer: 2 },
   dress: (view) => ({
     ...arms(view),
     ...trousersOf(view.dir, WHITE),

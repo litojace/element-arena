@@ -53,8 +53,6 @@ export const tail = ({ stage, dir }: TailorView): TailoredLayer =>
             ? armoredRoot(k, {
                 fill: mixHex(IRON.deep, IRON.base, 0.6),
                 dark: INK,
-                ink: INK,
-                trim: IRON.rune,
               }) + lames(k, "tg", FORGE_TAIL, COAT_BEHIND, IRON)
             : lames(k, "tg", FORGE_TAIL, COAT, IRON)) +
           wick(k, FORGE_TAIL),

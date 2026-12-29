@@ -120,6 +120,7 @@ const pin = (k: Kit, dir: RedesignView) =>
  * fish's own tail, closed with a lily from the same pond.
  */
 export const TIDEFIN: TailoredCostume = {
+  overTail: { hem: [150.4, 155.6], longer: 6, from: 138 },
   dress: (view) => ({
     ...sleeves(view),
     body: { over: (k) => coat(k, view.dir) + pin(k, view.dir) },

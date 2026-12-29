@@ -8,7 +8,7 @@ import { sabaton, tailLames } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import { PYRANDA_ARMS } from "../../folded-arms";
 import type { TailoredCostume } from "../../types";
-import { armor, pauldrons } from "./armor";
+import { armor, pauldrons, REAR_PLATE } from "./armor";
 import { back } from "./banners";
 import { ASHCLOTH, BASALT, INK } from "./basalt";
 import { headgear } from "./helm";
@@ -31,6 +31,7 @@ const GUARD = [
  * - Stage III: two war banners on its back, their ends still on fire.
  */
 export const ASHEN_WARLORD: TailoredCostume = {
+  overTail: REAR_PLATE,
   whole: true,
   headdress: true,
   earThrough: true,

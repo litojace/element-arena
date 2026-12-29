@@ -1,7 +1,7 @@
 import type { TailoredCostume } from "../../types";
 import { arms } from "./arms";
 import { collared } from "../worn-collar";
-import { COLLAR, corselet } from "./corselet";
+import { COLLAR, corselet, KILT_FALL } from "./corselet";
 import { plumedBand } from "./plumed-band";
 
 /**
@@ -10,6 +10,7 @@ import { plumedBand } from "./plumed-band";
  * horses' own, and a wheel in the paw.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: KILT_FALL,
   onShoulders: true,
   dress: (view) => ({
     ...arms(view),

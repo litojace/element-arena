@@ -1,5 +1,5 @@
 import type { TailoredCostume } from "../../types";
-import { dress, legs } from "./dress";
+import { dress, legs, SASH_FALLS } from "./dress";
 import { mask } from "./mask";
 import { arms } from "./sleeves";
 
@@ -8,6 +8,7 @@ import { arms } from "./sleeves";
  * flying past the paws, the laughing mask pushed up, bells at the ankles.
  */
 export const COILEMUR: TailoredCostume = {
+  overTail: SASH_FALLS,
   ownRight: true,
   dress: (view) => ({
     ...arms(view),

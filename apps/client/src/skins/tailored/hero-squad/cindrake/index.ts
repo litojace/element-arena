@@ -75,6 +75,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * running down the blade.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: { hem: [156.8, 162], longer: 4, rides: 3 },
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;

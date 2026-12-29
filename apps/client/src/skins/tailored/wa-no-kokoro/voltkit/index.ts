@@ -10,6 +10,7 @@ import { headband } from "./headband";
  * a lightning fret, a cloud on its headband and a toy drum in one paw.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: { hem: [157.6, 163.2], longer: 3 },
   ownRight: true,
   dress: (view) => ({
     ...arms(view),

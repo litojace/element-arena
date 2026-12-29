@@ -64,6 +64,7 @@ const robe = (k: Kit, dir: RedesignView) =>
  * cut in petals, one open blossom for its clasp.
  */
 export const AURALYNX: TailoredCostume = {
+  overTail: { hem: [165, 171] },
   bareWrists: true,
   takesOff: ["scarf"],
   dress: (view) => ({
