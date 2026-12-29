@@ -1,0 +1,71 @@
+{
+  "about": "Voltkit carries the box in both mitts",
+  "place": "room",
+  "camera": {
+    "middle": [-10, 45],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    },
+    {
+      "is": "box",
+      "room": [0, -22.5, 4.75],
+      "deep": 45,
+      "over": 1.5,
+      "lid": 12,
+      "tilt": [0, 0, 0]
+    }
+  ],
+  "touches": [
+    ["forearmL", "lid"],
+    ["forearmR", "lid"],
+    ["footL", "floor"],
+    ["footR", "floor"],
+    ["torso", "box"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [-35.85, 0, 12.72],
+      "body": {
+        "faces": "right",
+        "bow": -19.02
+      },
+      "paws": {
+        "L": {
+          "on": "lid.left",
+          "at": [11.18, 0.95],
+          "elbow": [-1, 0.3, -0.4]
+        },
+        "R": {
+          "on": "lid.left",
+          "at": [26.35, -0.3],
+          "elbow": [1, 0.3, -0.4]
+        }
+      },
+      "feet": {
+        "L": {
+          "sole": [-35.79, -8, 0]
+        },
+        "R": {
+          "sole": [-37.02, 8, 0]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": -22.61
+      },
+      "tail": {
+        "turn": 159.26,
+        "lift": 9.92
+      }
+    }
+  ]
+}

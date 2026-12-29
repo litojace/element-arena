@@ -104,6 +104,14 @@ class BlockOut(unittest.TestCase):
         self.assertIsNone(found["through"]["hiddenBy"])
         self.assertEqual(found["beside"]["hiddenBy"], "ice")
 
+    def test_a_cone_is_wide_at_its_foot_and_narrow_at_its_top(self):
+        hat = {"name": "hat", "shape": "cone", "at": [0, 0, 0], "size": [40, 40, 60]}
+        eye = {"at": [0, 300, 30], "to": [0, 0, 30], "far": 1000}
+        marks = {"behind its foot": [12, -30, 4], "beside its tip": [12, -30, 54]}
+        found = work_out({"eye": eye, "things": [hat], "marks": marks})["marks"]
+        self.assertEqual(found["behind its foot"]["hiddenBy"], "hat")
+        self.assertIsNone(found["beside its tip"]["hiddenBy"])
+
     def test_a_try_changes_one_thing_by_its_name(self):
         scene = {
             "eye": EYE,
@@ -117,8 +125,8 @@ class BlockOut(unittest.TestCase):
     def test_it_names_what_is_not_there(self):
         with self.assertRaisesRegex(ValueError, "corners of 'ladder'"):
             work_out({"eye": EYE, "things": [FLOOR], "corners": ["ladder"]})
-        with self.assertRaisesRegex(ValueError, "'cone'"):
-            work_out({"eye": EYE, "things": [{**POST, "shape": "cone"}]})
+        with self.assertRaisesRegex(ValueError, "'wedge'"):
+            work_out({"eye": EYE, "things": [{**POST, "shape": "wedge"}]})
 
 
 if __name__ == "__main__":

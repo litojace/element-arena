@@ -19,6 +19,8 @@ from box_model import BoxModel, linear, paint  # noqa: E402
 from shapes import block, drum, ellipsoid, tube  # noqa: E402
 
 GRAY = "#b9b2a8"
+#: How wide a cone still is at its top, of its foot.
+TIP = 0.08
 
 
 def open_room(air: float):
@@ -57,12 +59,16 @@ def _solid(shape: str, wide: float, deep: float, high: float, hole: float):
     if shape == "drum":
         points, faces = drum((0, 0), 1, -high / 2, high / 2)
         return points * (wide / 2, deep / 2, 1), faces
+    if shape == "cone":
+        points, faces = drum((0, 0), 1, -high / 2, high / 2)
+        points[points[:, 2] > 0, :2] *= TIP
+        return points * (wide / 2, deep / 2, 1), faces
     if shape == "ball":
         return ellipsoid(Vector(), (wide / 2, deep / 2, high / 2), Matrix.Identity(3))
     if shape == "sheet":
         return _holed(wide / 2, deep / 2, hole)
     raise ValueError(
-        f"No solid is called {shape!r}: block, drum, ball, sheet the box, line or puppet"
+        f"No solid is called {shape!r}: block, drum, cone, ball, sheet, the box, line or puppet"
     )
 
 
