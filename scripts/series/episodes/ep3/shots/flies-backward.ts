@@ -1,7 +1,7 @@
 /** Shot 1, the cold open: the taut wire yanks Voltkit backward, the box in its
  *  arms, into the striped tail. Before the tank: only from there are Coilemur
  *  and the neon cat in one picture. */
-import { both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { HIPS, type LegPose } from "../../../engine/legs";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import { liveWire, wireLight } from "../props/live-wire";
@@ -51,15 +51,18 @@ export const FLIES_BACKWARD: RoofShot = {
       {
         ...{ id: "voltkit", facing: "left", at: VOLTKIT, tilt: 14 },
         ...{ mood: "worried", mouth: "agape", plain: true, legs: TRAILING },
-        arms: both(SIDE.farHolds, SIDE.holds),
-        box: { x: -44, up: 8 },
+        arms: [
+          arm("armL", SIDE.farHolds),
+          { ...arm("armR", SIDE.points), layer: "over" },
+        ],
+        box: { x: -41, up: 5 },
       },
       {
         ...{ id: "coilemur", facing: "down", at: COILEMUR },
         ...{
           mouth: "open",
           gaze: "left",
-          noTail: true,
+          without: "tail",
           behind: [
             coilTail(TAIL),
             stuckOn(TAIL, [

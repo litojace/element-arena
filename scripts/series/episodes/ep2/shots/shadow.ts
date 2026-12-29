@@ -1,7 +1,7 @@
 /** The shadow with the axe, and who throws it: shots 10 to 14. */
 import { both, FRONT, posesOf } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
-import { EARS_OUT } from "../../../props/box-on-head";
+import { EARS_OUT } from "../../../props/on-crown";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";

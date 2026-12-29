@@ -5,7 +5,7 @@
  */
 import type { Box } from "../../../props/box";
 import { BOX as DRAWN } from "../../../props/box";
-import { onCrown } from "../../../props/box-on-head";
+import { onCrown } from "../../../props/on-crown";
 import { put } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";

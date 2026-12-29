@@ -1,118 +1,203 @@
 /**
- * One dry blanket over four laps: patches in warm colors, its upper edge
- * hanging from one body to the next. A thing on the roof, before those under
- * it. In cm, its middle at the foot of the picture's middle one.
+ * One dry blanket over whoever sleeps in a row: it rises over each belly and
+ * each pair of knees, sinks between them, and its hem lies on the floor. The
+ * cloth is a field of hills; its patches run over them and the light finds
+ * them. In cm, x to the picture's right from the middle, y down from the floor
+ * under those it covers.
  */
-import { newCanvas } from "../../../engine/paint";
+import { newCanvas, put, type Picture } from "../../../engine/paint";
 import type { Place } from "../../ep2/kitchen/lens";
 import { upright, type Thing } from "../roof/placed-art";
 
 const DENSE = 7;
 const INK = "#4a2c10";
-const PATCHES = [
-  ...["#d9584f", "#f0b04a", "#4c8f94", "#e8d3a8"],
-  ...["#8a5a9a", "#e07f4f", "#5b9a6b"],
-] as const;
-const PATCH = 21;
-/** Below the ground line it lies toward us. */
-const LIES = 13;
+type Rgb = readonly [number, number, number];
+const PATCHES: readonly Rgb[] = [
+  ...([
+    [217, 88, 79],
+    [240, 176, 74],
+    [76, 143, 148],
+    [232, 211, 168],
+  ] as const),
+  ...([
+    [138, 90, 154],
+    [224, 127, 79],
+    [91, 154, 107],
+  ] as const),
+];
+const THREAD: Rgb = [255, 246, 224],
+  BORDER: Rgb = [246, 230, 194];
+const PATCH = 20,
+  /** The border along its upper edge. */
+  BORDER_WIDE = 5;
+/** Its hem lies so far toward us, and its edge between two bodies so high. */
+const HEM = 15,
+  DIP = 7;
+/** Where the light comes from: above, a little from the left, before it. */
+const LIGHT = [-0.34, -0.66, 0.67] as const;
 
-export interface Blanket {
-  /** Its upper edge, left to right: across and up. Higher over a body,
-   *  lower between two. */
-  edge: readonly (readonly [number, number])[];
+/** What it lies on: a round hill, `y` down from the floor. */
+export interface Hill {
+  x: number;
+  y: number;
+  wide: number;
+  high: number;
+  tall: number;
 }
-/** A line through all of them without a corner. */
-function through(points: Blanket["edge"]) {
-  const line = new Path2D(),
-    [[x0, up0]] = points;
-  line.moveTo(x0, -up0);
-  for (let i = 1; i < points.length; i++) {
-    const [ax, aUp] = points[i - 1],
-      [bx, bUp] = points[i],
-      half = (bx - ax) / 2;
-    line.bezierCurveTo(ax + half, -aUp, bx - half, -bUp, bx, -bUp);
-  }
-  return line;
+export interface Covered {
+  /** How high its upper edge is over each body, and how wide that hill. */
+  bodies: readonly { x: number; up: number; wide: number }[];
+  /** Knees, feet, and whatever else is under it. */
+  hills: readonly Hill[];
+  /** Its hem is folded up here, off a foot. */
+  lifted?: { x: number; wide: number; by: number };
+  /** Left and right end. */
+  from: number;
+  to: number;
+  /** What looks out from under it, about its own (0, 0). */
+  peeps?: readonly { art: Picture; x: number; y: number; turn: number }[];
 }
-export function blanket(at: Place, { edge }: Blanket, layer = 0): Thing {
-  const left = edge[0][0],
-    right = edge.at(-1)![0],
-    high = Math.max(...edge.map(([, up]) => up)),
-    room = 5,
-    w = right - left + 2 * room,
-    h = high + LIES + 2 * room,
-    { canvas, c } = newCanvas(w * DENSE, h * DENSE);
-  c.scale(DENSE, DENSE);
-  c.translate(room - left, room + high);
-  c.lineCap = c.lineJoin = "round";
-  const top = through(edge),
-    shape = new Path2D(top);
-  shape.quadraticCurveTo(right + 3, -4, right - 2, LIES - 3);
-  const waves = Math.round((right - left) / 24),
-    step = (right - left - 4) / waves;
-  for (let i = 0; i < waves; i++) {
-    const x = right - 2 - i * step;
-    shape.quadraticCurveTo(
-      x - step / 2,
-      LIES + (i % 2 ? 3 : -5),
-      x - step,
-      LIES - 3,
+const bell = (d: number) => Math.exp(-d * d);
+
+function edgesOf({ bodies, lifted, from, to }: Covered) {
+  /** (Its ends are round.) */
+  const end = (x: number) =>
+    Math.sqrt(
+      Math.max(0, 1 - Math.max(0, 1 - Math.min(x - from, to - x) / 14) ** 2),
     );
-  }
-  shape.closePath();
-  c.save();
-  c.clip(shape);
-  for (let i = Math.floor(left / PATCH); i * PATCH < right; i++)
-    for (let row = -5; row < 2; row++) {
-      const x = i * PATCH,
-        y = row * PATCH + 5;
-      c.fillStyle = PATCHES[(((i * 3 + row * 5) % 7) + 7) % 7];
-      c.fillRect(x - 0.2, y - 0.2, PATCH + 0.4, PATCH + 0.4);
-      // Its stitches, a light thread inside every patch.
-      c.strokeStyle = "rgba(255, 246, 224, .6)";
-      c.lineWidth = 0.7;
-      c.setLineDash([2.4, 2]);
-      c.strokeRect(x + 1.8, y + 1.8, PATCH - 3.6, PATCH - 3.6);
-      c.setLineDash([]);
+  const top = (x: number) =>
+    -bodies.reduce(
+      (up, b) => Math.max(up, DIP + (b.up - DIP) * bell((x - b.x) / b.wide)),
+      DIP,
+    );
+  const hem = (x: number) =>
+    HEM +
+    1.3 * Math.sin(x * 0.115 + 0.6) +
+    0.8 * Math.sin(x * 0.27) -
+    (lifted ? lifted.by * bell((x - lifted.x) / lifted.wide) : 0);
+  const middle = (x: number) => top(x) * 0.35 + hem(x) * 0.65;
+  return {
+    top: (x: number) => middle(x) + (top(x) - middle(x)) * end(x),
+    hem: (x: number) => middle(x) + (hem(x) - middle(x)) * end(x),
+  };
+}
+function outline(
+  { from, to }: Covered,
+  { top, hem }: ReturnType<typeof edgesOf>,
+) {
+  const upper = new Path2D(),
+    all = new Path2D();
+  for (let x = from; x <= to; x += 0.5)
+    for (const path of [upper, all]) path.lineTo(x, top(x));
+  for (let x = to; x >= from; x -= 0.5) all.lineTo(x, hem(x));
+  all.closePath();
+  return { upper, all };
+}
+
+/** How far the cloth stands out toward us at a spot. */
+function heightOf(
+  { bodies, hills }: Covered,
+  { top, hem }: ReturnType<typeof edgesOf>,
+) {
+  return (x: number, y: number) => {
+    const down = (y - top(x)) / (hem(x) - top(x) || 1);
+    let up = 0;
+    for (const b of bodies)
+      up += 9 * bell((x - b.x) / (b.wide * 0.9)) * (1 - 0.5 * down);
+    for (const h of hills)
+      up += h.tall * bell(Math.hypot((x - h.x) / h.wide, (y - h.y) / h.high));
+    // Folds run down to the hem, and open there.
+    const folds =
+      Math.sin(x * 0.42 + 1.4 * Math.sin(x * 0.06)) +
+      0.6 * Math.sin(x * 0.23 + y * 0.09);
+    up += 0.75 * folds * down * down;
+    // At the hem it turns over onto the floor.
+    return up * (1 - 0.55 * Math.max(0, down - 0.8) * 5 * 0.5);
+  };
+}
+/** The color of the cloth so far along it and so far down from its edge. */
+function clothAt(u: number, v: number): Rgb {
+  if (v < BORDER_WIDE) return BORDER;
+  const row = Math.floor(v / PATCH),
+    col = Math.floor(u / PATCH + (row % 2) * 0.5),
+    iu = u - (col - (row % 2) * 0.5) * PATCH,
+    iv = v - row * PATCH;
+  const toSide = Math.min(iu, PATCH - iu),
+    toEnd = Math.min(iv, PATCH - iv),
+    seam = Math.abs(Math.min(toSide, toEnd) - 1.9) < 0.38,
+    runs = toSide < toEnd ? iv : iu;
+  if (seam && runs % 4 < 2.5) return THREAD;
+  return PATCHES[(((col * 3 + row * 5) % 7) + 7) % 7];
+}
+function paintCloth(covered: Covered, box: Omit<Picture, "canvas">) {
+  const { canvas, c } = newCanvas(box.w * DENSE, box.h * DENSE),
+    edges = edgesOf(covered),
+    height = heightOf(covered, edges),
+    pixels = c.createImageData(canvas.width, canvas.height),
+    step = 0.4;
+  for (let py = 0; py < canvas.height; py++)
+    for (let px = 0; px < canvas.width; px++) {
+      const x = box.x + px / DENSE,
+        y = box.y + py / DENSE,
+        top = edges.top(x);
+      if (x < covered.from || x > covered.to || y < top - 1) continue;
+      if (y > edges.hem(x) + 1) continue;
+      const z = height(x, y),
+        dx = (height(x + step, y) - z) / step,
+        dy = (height(x, y + step) - z) / step,
+        long = Math.hypot(dx, dy, 1),
+        lit = (-dx * LIGHT[0] - dy * LIGHT[1] + LIGHT[2]) / long,
+        shine = 0.5 + 0.66 * Math.max(0, lit),
+        low = 1 - 0.2 * Math.max(0, (y - top) / (edges.hem(x) - top));
+      // Over a hill the cloth has further to go: its patches grow there.
+      const color = clothAt(x - 200 - dx * 2.4 + 400, y - top - dy * 3.2),
+        at = 4 * (py * canvas.width + px);
+      for (let i = 0; i < 3; i++)
+        pixels.data[at + i] = color[i] * shine * low * [1, 0.98, 0.99][i];
+      pixels.data[at + 3] = 255;
     }
-  // Folds run down from between two bodies; each knee lifts it into light.
-  edge.forEach(([x, up], i) => {
-    if (!i || i === edge.length - 1) return;
-    const low = up < (edge[i - 1][1] + edge[i + 1][1]) / 2;
-    c.strokeStyle = low ? "rgba(48, 20, 44, .26)" : "rgba(255, 240, 210, .2)";
-    c.lineWidth = low ? 9 : 15;
-    c.beginPath();
-    c.moveTo(x, -up);
-    c.quadraticCurveTo(x + 3, -up / 2, x - 2, LIES);
-    c.stroke();
-    if (!low) return;
-    c.strokeStyle = "rgba(48, 20, 44, .5)";
-    c.lineWidth = 1.5;
-    c.stroke();
-  });
-  const g = c.createLinearGradient(0, -high, 0, LIES);
-  g.addColorStop(0, "rgba(255, 240, 210, .12)");
-  g.addColorStop(1, "rgba(40, 16, 50, .42)");
-  c.fillStyle = g;
-  c.fillRect(left - 4, -high - 4, w, h);
-  // The hem, turned over.
-  c.strokeStyle = "#f4e3bd";
-  c.lineWidth = 6.4;
-  c.stroke(top);
-  c.strokeStyle = "rgba(120, 72, 30, .5)";
-  c.lineWidth = 0.9;
-  c.translate(0, 3.4);
-  c.stroke(top);
+  c.putImageData(pixels, 0, 0);
+  return canvas;
+}
+
+export function blanket(at: Place, covered: Covered, layer = 0): Thing {
+  const { from, to, bodies, peeps = [] } = covered,
+    room = 16,
+    high = Math.max(...bodies.map(({ up }) => up)),
+    box = {
+      ...{ x: from - room, y: -high - room },
+      ...{ w: to - from + 2 * room, h: high + HEM + 2 * room },
+    },
+    { canvas, c } = newCanvas(box.w * DENSE, box.h * DENSE),
+    { upper, all } = outline(covered, edgesOf(covered));
+  c.scale(DENSE, DENSE);
+  c.translate(-box.x, -box.y);
+  c.lineCap = c.lineJoin = "round";
+  // Its own shadow, close along the hem.
+  c.save();
+  c.shadowColor = "rgba(14, 6, 26, .85)";
+  c.shadowBlur = 5 * DENSE;
+  c.shadowOffsetY = 2.6 * DENSE;
+  c.fillStyle = INK;
+  c.fill(all);
+  c.restore();
+  for (const { art, x, y, turn } of peeps) {
+    c.save();
+    c.translate(x, y);
+    c.rotate((turn * Math.PI) / 180);
+    put(c, art);
+    c.restore();
+  }
+  c.save();
+  c.clip(all);
+  c.drawImage(paintCloth(covered, box), box.x, box.y, box.w, box.h);
+  c.translate(0, BORDER_WIDE);
+  c.strokeStyle = "rgba(120, 72, 30, .55)";
+  c.lineWidth = 0.8;
+  c.stroke(upper);
   c.restore();
   c.strokeStyle = INK;
-  c.lineWidth = 1.7;
-  c.stroke(shape);
-  return (lens) => [
-    upright(
-      lens,
-      { canvas, x: left - room, y: -high - room, w, h },
-      { at, layer },
-    ),
-  ];
+  c.lineWidth = 1.6;
+  c.stroke(all);
+  return (lens) => [upright(lens, { canvas, ...box }, { at, layer })];
 }

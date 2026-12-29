@@ -5,6 +5,7 @@
  * (Episode 2's kitchen does the same for its own cast: ep2/cast/actors.ts.)
  */
 import type { CharacterId } from "@arena/shared";
+import type { Part } from "../../../../../apps/client/src/animation/assets";
 import { ALL_PARTS } from "../../../engine/parts-shown";
 import type { ArmPose } from "../../../engine/arms";
 import { everyArm } from "../../../engine/every-arm";
@@ -19,7 +20,8 @@ import { hasTail } from "../../../engine/tail-art";
 import { createTails } from "../../../engine/tails";
 import { mix } from "../../../engine/time";
 import { paintArms, type Arms } from "../../../props/arms";
-import { drawBoxOnHead, nearEar } from "../../../props/box-on-head";
+import { drawBoxOnHead } from "../../../props/box-on-head";
+import { nearEar } from "../../../props/on-crown";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
 import {
@@ -61,11 +63,9 @@ export type DrawsOn = (on: {
   arms: Arms;
   p: Placed;
 }) => void;
-/** On its head, slid so many cm ahead, and its near ear pressed back so many
- *  radians more: its number is clear of that ear. */
+/** On its head, slid so many cm ahead: its number is clear of the near ear. */
 interface SlidBox extends BoxOnHead {
   ahead?: number;
-  earBack?: number;
 }
 export interface Actor
   extends
@@ -79,8 +79,9 @@ export interface Actor
   box?: HeldBox | SlidBox;
   /** All of it turned about its middle, in degrees, clockwise: in the air. */
   tilt?: number;
-  /** Coilemur without its tail: a scene draws that itself (coil-tail.ts). */
-  noTail?: boolean;
+  /** Without a part of its rig that a scene draws itself: Coilemur's tail
+   *  (coil-tail.ts), Voltkit's goggles (slipped-goggles.ts). */
+  without?: Part;
   /** The two leaves in Mossloth's moss: not in the dark scene. */
   leaves?: boolean;
   /** Its eyes don't sparkle. */
@@ -98,21 +99,18 @@ const poseOf = ({
   mood = "normal",
   mouth = "own",
   act = () => {},
-  noTail,
+  without,
   plain,
 }: Actor): FigurePose => ({
   ...{ facing, gaze, mood, mouth, act, plain, empty: true },
-  ...(noTail ? { only: ALL_PARTS.filter((part) => part !== "tail") } : {}),
-});
-const crownedBy = ({ earBack = 0 }: SlidBox, facing: Actor["facing"]) => ({
-  near: nearEar(0, facing === "left").near + earBack,
+  ...(without ? { only: ALL_PARTS.filter((it) => it !== without) } : {}),
 });
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
     ...{ legs: it.legs, turned: it.turned, tail: it.tail },
     ...{ sits: it.sits, rise: it.rise },
-    ...(it.box?.onHead && { crowned: crownedBy(it.box, it.facing) }),
+    ...(it.box?.onHead && { crowned: nearEar(0, it.facing === "left") }),
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };

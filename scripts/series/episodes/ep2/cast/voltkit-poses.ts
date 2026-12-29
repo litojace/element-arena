@@ -4,7 +4,7 @@
  */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { seated } from "../../../engine/acting";
-import { EARS_OUT } from "../../../props/box-on-head";
+import { EARS_OUT } from "../../../props/on-crown";
 import { sittingLegsToUs, type LegPose } from "../../../engine/legs";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { BENCH } from "../kitchen-map";

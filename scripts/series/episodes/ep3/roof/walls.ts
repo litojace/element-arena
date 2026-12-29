@@ -32,6 +32,7 @@ import {
   STAIRS,
   STAIRS_DOOR,
 } from "../roof-map";
+import { drawJars } from "./lost-jars";
 import { PARAPET_LAMPS } from "./night";
 
 const BRICK = { w: 23, h: 9 } as const;
@@ -315,26 +316,7 @@ export const paintRoom = () => {
     );
     const r = rng(92);
     for (const y of [74, 128]) {
-      for (let x = 22; x < w - 30; x += 24 + r() * 12) {
-        const tall = 14 + r() * 22,
-          across = 12 + r() * 9;
-        c.fillStyle = ["#a9adc4", "#d0a14e", "#8890b0", "#c46a5a"][
-          Math.floor(r() * 4)
-        ];
-        c.strokeStyle = INK;
-        c.lineWidth = SEAM;
-        c.beginPath();
-        c.roundRect(x, y - tall, across, tall, [
-          across * 0.3,
-          across * 0.3,
-          1,
-          1,
-        ]);
-        c.fill();
-        c.stroke();
-        c.fillStyle = "rgba(255,255,255,.35)";
-        c.fillRect(x + 2, y - tall + 4, 2, tall - 7);
-      }
+      drawJars(c, y, [22, w - 30], r);
       shade(c, { x: 12, y: y + 6, w: w - 24, h: 7 }, 0.4, 3);
       c.fillStyle = "#7a4c30";
       c.fillRect(12, y, w - 24, 7);

@@ -6,9 +6,10 @@ import { layArm } from "../../../engine/lay-arm";
 import { sittingLegsToUs } from "../../../engine/legs";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor, DrawsOn } from "../cast/roof-actors";
-import { blanket } from "../props/blanket";
+import { blanket, type Covered } from "../props/blanket";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import { onItsHead } from "../props/on-sheet";
+import type { RoofThings } from "../props/roof-things";
 import { sleepBubble } from "../props/sleep-bubble";
 import { BY_THE_FLAME } from "../roof/night";
 import { facing } from "../roof/views";
@@ -49,16 +50,39 @@ const forearmsOver: DrawsOn = ({ studio, arms, p }) => {
     layArm(studio, arms, p, pose, { only: "forearm" });
 };
 
+/** What is under the blanket, from its middle: four bellies and pairs of
+ *  knees, and between Voltkit and Pyranda the bucket. The bell and the
+ *  umbrella's handle look out. */
+const SITS = [-97, -24, 31, 89] as const,
+  KNEES = 11;
+const over = (metal: RoofThings["metal"]): Covered => ({
+  ...{ from: -130, to: 122 },
+  bodies: SITS.map((x, i) => ({ x, up: [18, 17, 14, 17][i], wide: 25 })),
+  hills: [
+    ...SITS.flatMap((x) =>
+      [-KNEES, KNEES].map((off) => ({
+        ...{ x: x + off, y: 1, wide: 9.5, high: 10, tall: 7 },
+      })),
+    ),
+    { x: 60, y: 2, wide: 11, high: 11, tall: 16 },
+  ],
+  lifted: { x: 98, wide: 13, by: 11 },
+  peeps: [
+    { art: metal.bell, x: 98, y: 9, turn: 16 },
+    { art: metal.umbrella, x: 22, y: 0, turn: -58 },
+  ],
+});
+
 export const ASLEEP_ON_TAIL: RoofShot = {
   shot: 47,
-  lens: facing(6.2, 3.25, { y: Y, horizon: 580 }),
+  lens: facing(6.22, 2.62, { y: Y, horizon: 540 }),
   state: { night: { ...BY_THE_FLAME, flame: 0.85, flameGlow: 0, rain: 0 } },
   staged: ({ hat, metal }) => ({
     who: [
-      { ...sleeper("mossloth", 5.01, 0.8, 5), leaves: true },
-      { ...sleeper("coilemur", 6.08, 1.2, -9), noTail: true, layer: 1 },
+      { ...sleeper("mossloth", 5.27, 0.8, 5), leaves: true },
+      { ...sleeper("coilemur", 6.0, 1.2, -9), without: "tail", layer: 1 },
       {
-        ...{ ...sleeper("voltkit", 6.67, 1.4, -12), layer: 2, mouth: "open" },
+        ...{ ...sleeper("voltkit", 6.55, 1.4, -12), layer: 2, mouth: "open" },
         arms: both({ upper: 46, fore: -108 }),
         before: [
           coilTail(HUGGED),
@@ -71,7 +95,7 @@ export const ASLEEP_ON_TAIL: RoofShot = {
       },
       {
         ...{ id: "pyranda", facing: "down", sits: 1 },
-        ...{ at: { x: 7.38, y: Y, up: 0 }, legs: sittingLegsToUs() },
+        ...{ at: { x: 7.13, y: Y, up: 0 }, legs: sittingLegsToUs() },
         act(s) {
           seated(s, "pyranda");
           s.shut(1);
@@ -79,25 +103,7 @@ export const ASLEEP_ON_TAIL: RoofShot = {
         before: [sleepBubble({ x: 1.5, up: 1 })],
       },
     ],
-    things: [
-      blanket(
-        { x: 6.2, y: Y + 0.12, up: 0 },
-        {
-          edge: [
-            [-146, 5],
-            [-122, 19],
-            [-92, 13],
-            [-50, 11],
-            [-18, 19],
-            [12, 11],
-            [42, 14],
-            [78, 8],
-            [114, 13],
-            [140, 3],
-          ],
-        },
-      ),
-    ],
-    box: { x: 5.57, y: Y + 0.3, up: 0 },
+    things: [blanket({ x: 6.24, y: Y + 0.1, up: 0 }, over(metal))],
+    box: { x: 5.7, y: Y + 1.2, up: 0 },
   }),
 };

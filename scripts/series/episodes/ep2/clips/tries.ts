@@ -11,7 +11,7 @@ import { movedTail } from "../../../engine/tail-moves";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import { RIG_TALL } from "../../../engine/studio";
-import { EARS_OUT } from "../../../props/box-on-head";
+import { EARS_OUT } from "../../../props/on-crown";
 import type { Actor } from "../cast/actors";
 import { bows, leansBack, tilts } from "../cast/leaning";
 import { BENCH, BOX_LAST, LAMPS, MOSSLOTH, SACK } from "../kitchen-map";

@@ -4,6 +4,7 @@ import { arm, both, FRONT } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { tilts } from "../../ep2/cast/leaning";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { slippedGoggles } from "../props/slipped-goggles";
 import { facing } from "../roof/views";
 import type { RoofShot } from "./shot";
 
@@ -31,7 +32,7 @@ export const HANGS_ON_TAIL: RoofShot = {
   staged: ({ metal }) => ({
     who: [
       {
-        ...{ id: "coilemur", facing: "down", noTail: true },
+        ...{ id: "coilemur", facing: "down", without: "tail" },
         ...{ at: { x: 8.86, y: Y, up: 0 }, gaze: "left", mouth: "shut" },
         arms: both(FRONT.hangs),
         behind: [
@@ -53,13 +54,14 @@ export const HANGS_ON_TAIL: RoofShot = {
           mouth: "agape",
           legs: hangingLegs(1, 5),
         },
-        turned: { flame: 0.44 },
+        without: "flame",
+        before: [slippedGoggles(0.34)],
         tail: { bends: [-24, -44, -70, -84, -70] },
         arms: [
-          arm("armL", FRONT.offers),
+          { ...arm("armL", { upper: 52, fore: 88 }), layer: "over" },
           { ...arm("armR", { upper: 96, fore: 160 }), layer: "over" },
         ],
-        box: { x: -46, up: 14, tip: 6 },
+        box: { x: -45, up: 22, tip: 6 },
         act: (s) => tilts(s, 5),
       },
     ],
