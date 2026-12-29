@@ -168,13 +168,14 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c4-yawn": {
     keeper: {
       id: "somnara",
-      pose: { expr: "closed", mouth: "open", trunk: "up" },
+      pose: { expr: "closed", mouth: "open" },
       facing: 0,
     },
     draw(c, _, keeperAt) {
-      keeperAt({ x: 126, y: 304, scale: 1.13, bust: 240 });
-      marks.snore(c, 196, 92, 25);
-      marks.snore(c, 214, 50, 32);
+      keeperAt({ x: 135, y: 230, scale: 0.67 });
+      // Out of its hammock, between its horn and its cap.
+      marks.snore(c, 118, 82, 19);
+      marks.snore(c, 130, 46, 25);
     },
   },
   "c4-mochi": {

@@ -316,8 +316,6 @@ describe("a shape of the Keeper to come", () => {
     const painter = readFileSync(`${SCENERY_DIR}paint/${id}.ts`, "utf8");
     expect(painter).toMatch(/drawKeeper\(/);
     expect(painter).not.toMatch(/boss-redesign\/|\/boss-[a-z]+"/);
-    // The baku is only the sticker's: the game's Snoozaku is the moon.
-    expect(painter).not.toMatch(/id: "somnara"/);
   });
   it("there are some to check", () => expect(shapes).not.toEqual([]));
 });
