@@ -160,10 +160,15 @@ export const SECOND_STEP_TAILS = {
 } as const satisfies Record<string, Moves>;
 
 export const NINE_TAILS = {
-  /** Asleep it is down; its tip wakes last; then the fright, then it sinks. */
+  /** Asleep it is down; its tip wakes last, and comes up close behind him, whole
+   *  in the picture; then the fright, then it sinks. */
   voltkit: [
     { at: 0, pose: volt("low") },
-    { at: NINE.wakes + 0.25, pose: volt("rests"), over: 0.9 },
+    {
+      at: NINE.wakes + 0.25,
+      pose: { bends: [2, 28, 61, 84, 92] },
+      over: 0.9,
+    },
     { at: NINE.all, pose: BOLT_UPRIGHT, over: 0 },
     { at: NINE.sinks, pose: volt("rests"), over: 1 },
   ],

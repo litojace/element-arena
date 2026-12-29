@@ -3,7 +3,9 @@
  * frame of the film or from one second of it to another:
  *   npx tsx scripts/series/check-lights.mts [from to]
  * Fails where one that burns is gone or all but gone in the next frame, without
- * ducking first (HANDOVER.md, "Tails"), and where one is out altogether.
+ * ducking first (HANDOVER.md, "Tails"), where one is out altogether, and where
+ * the picture's left or right edge goes through one for longer than it takes to
+ * pass.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
@@ -16,6 +18,8 @@ import { stretchesOf } from "./stretches";
  *  ago is the least that is a duck, not a light put out. */
 const OUT = 70,
   LEAST_LEFT = 0.5;
+/** So many frames may an edge be in one, as it goes out of the picture. */
+const PASSES = 8;
 
 const [from = 0, to = EPISODE_1.script.seconds] = process.argv
   .slice(2)
@@ -31,7 +35,8 @@ const isCovered = (who: string, frame: number) =>
     (it) => it.who === who && frame >= it.from * FPS && frame <= it.to * FPS,
   );
 const starts = EPISODE_1.parts.map((part) => Math.round(part.start * FPS));
-const seen: Seen[] = [];
+const seen: Seen[] = [],
+  cutThrough: Seen[] = [];
 let lights = 0,
   dimmest = 255;
 await lookOver(waiting, async (film, s) => {
@@ -46,7 +51,12 @@ await lookOver(waiting, async (film, s) => {
     const frame = frames[i];
     if (frame < s.from) continue;
     lights += now.length;
-    for (const { who, bright } of now) {
+    for (const { who, bright, cut } of now) {
+      if (cut)
+        cutThrough.push({
+          ...{ frame, much: 0, what: "it stays there" },
+          name: `the picture's edge goes through ${who}'s light`,
+        });
       if (bright === undefined || isCovered(who, frame)) continue;
       dimmest = Math.min(dimmest, bright);
       if (bright < OUT)
@@ -71,7 +81,10 @@ await lookOver(waiting, async (film, s) => {
     }
   }
 });
-const spells = spellsOf(seen);
+const spells = [
+  ...spellsOf(seen),
+  ...spellsOf(cutThrough).filter((it) => it.to - it.from >= PASSES),
+];
 for (const it of spells) console.log(spellTold(it));
 console.log(
   `${lights} lights looked at, the dimmest ${dimmest} of 255, ${spells.length} stretches wrong`,
