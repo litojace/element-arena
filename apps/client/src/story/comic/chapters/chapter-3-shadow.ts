@@ -326,9 +326,11 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               who: "inkpurrCopy",
               from: 0,
+              // (This one and the next well to the left: the third stays over
+              // its copy, not over you, in Spanish too.)
               line: "story.ch3.shadow.whatever",
-              left: 28,
-              right: 48,
+              left: 22,
+              right: 56,
               top: 21,
               at: 500,
             },
@@ -336,8 +338,8 @@ export const CHAPTER_3_SHADOW: Comic = {
               who: "inkpurrCopy",
               from: 1,
               line: "story.ch3.shadow.hidesBetter",
-              left: 40,
-              right: 40,
+              left: 33,
+              right: 46,
               top: 3,
               at: 1500,
             },
