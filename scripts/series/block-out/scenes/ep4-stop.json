@@ -1,0 +1,84 @@
+{
+  "about": "Episode 4, 4: the box slides off a hand by itself, and one mitt on the bow at its front corner stops it",
+  "eye": {
+    "to": [-24, 0, 34],
+    "off": 700,
+    "above": 8,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 2.9
+  },
+  "air": 0.8,
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#dfe8f0",
+      "mirror": 0.15
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "scenes/voltkit-stops-the-box.json",
+      "at": [0, 0, 0],
+      "onHead": {
+        "left eye": [-10.6, -23, 3],
+        "right eye": [10.6, -23, 3]
+      }
+    },
+    {
+      "name": "hat",
+      "shape": "cone",
+      "size": [19, 19, 20.7],
+      "color": "#ff2fb0",
+      "at": [-50.66, 17.18, 66.23],
+      "roll": -3.6,
+      "tilt": -3.6
+    },
+    {
+      "name": "pompom",
+      "shape": "ball",
+      "size": [7.6, 7.6, 7.6],
+      "color": "#ff2fb0",
+      "at": [-51.41, 16.41, 84.79]
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "number": 7,
+      "at": [0, 0, 0],
+      "spots": {
+        "number top": [25.6, 46, 55],
+        "number foot": [25.6, 46, 8]
+      }
+    }
+  ],
+  "tries": {
+    "1 from the front": {
+      "eye": {
+        "aside": 0
+      }
+    },
+    "2 from the right, 25": {
+      "eye": {
+        "aside": 25
+      }
+    },
+    "3 from the left, 25": {
+      "eye": {
+        "aside": -25
+      }
+    }
+  }
+}

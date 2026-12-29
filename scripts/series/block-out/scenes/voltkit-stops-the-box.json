@@ -1,0 +1,69 @@
+{
+  "about": "Episode 4: stop",
+  "place": "room",
+  "camera": {
+    "middle": [-10, 40],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    },
+    {
+      "is": "box",
+      "room": [0, -22.5, 0],
+      "deep": 45,
+      "over": 1.5,
+      "lid": 12
+    }
+  ],
+  "touches": [
+    ["forearmR", "lid"],
+    ["footL", "floor"],
+    ["footR", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [-48.39, -19.55, 11.68],
+      "body": {
+        "faces": "camera",
+        "bow": 3.65,
+        "lean": 0.47,
+        "turn": 0
+      },
+      "paws": {
+        "R": {
+          "on": "lid.front",
+          "at": [-24.7, -1.73]
+        },
+        "L": {
+          "body": [-11.44, -4.01, -17.27]
+        }
+      },
+      "feet": {
+        "L": {
+          "sole": [-55.09, -19.62, 0]
+        },
+        "R": {
+          "sole": [-43.32, -21.94, 0]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": -3.65,
+        "lean": -3.58,
+        "turn": 8.38
+      },
+      "tail": {
+        "turn": 155.55,
+        "lift": -8.43
+      }
+    }
+  ]
+}
