@@ -24,7 +24,7 @@ export const VISITORS: readonly RoofShot[] = [
         {
           ...{ id: "pyranda", facing: "down" },
           ...{ at: { x: 7.3, y: Y, up: 0 }, tail: TAILS.stiff },
-          ...{ mood: "hurt", mouth: "agape", arms: both(FRONT.startled) },
+          ...{ mood: "hurt", says: "half", arms: both(FRONT.startled) },
           act: (s) => tilts(s, -5),
         },
       ],
@@ -42,7 +42,7 @@ export const VISITORS: readonly RoofShot[] = [
         {
           ...{ id: "mossloth", facing: "down", leaves: true },
           ...{ at: { x: -7.3, y: -0.5, up: 0 } },
-          ...{ mood: "gentle", mouth: "small" },
+          ...{ mood: "gentle", says: "wide" },
         },
       ],
     }),

@@ -34,7 +34,7 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "coilemur", facing: "down", at: ALONE },
-          ...{ mouth: "open", arms: both(FRONT.up) },
+          ...{ says: "half", arms: both(FRONT.up) },
         },
       ],
     }),
@@ -75,7 +75,7 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
         {
           ...{ id: "pyranda", facing: "down" },
           ...{ at: { x: 7.8, y: Y + 0.2, up: 0 }, tail: TAILS.low },
-          ...{ mood: "worried", gaze: "right", mouth: "small" },
+          ...{ mood: "worried", gaze: "right", says: "wide" },
           ...{ arms: both(FRONT.belly), turned: { ears: 0.4 } },
         },
         {
@@ -96,7 +96,7 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "coilemur", facing: "down", at: ALONE },
-          ...{ mouth: "small", arms: both(FRONT.belly) },
+          ...{ says: "round", arms: both(FRONT.belly) },
           act: (s) => tilts(s, 9),
         },
       ],
@@ -110,7 +110,7 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "coilemur", facing: "down", at: ALONE },
-          ...{ mouth: "agape" },
+          ...{ says: "half" },
           arms: [arm("armL", FRONT.startled), arm("armR", FRONT.startled)],
           act: (s) => s.squash(0.98, 1.03),
         },

@@ -45,7 +45,7 @@ const TAIL: CoilTail = {
 
 export const FLIES_BACKWARD: RoofShot = {
   shot: 1,
-  lens: facing(-0.2, 2.7, { y: Y, horizon: 720 }),
+  lens: facing(-0.23, 2.8, { y: Y, horizon: 720 }),
   staged: ({ metal }) => ({
     who: [
       {
@@ -55,12 +55,12 @@ export const FLIES_BACKWARD: RoofShot = {
           arm("armL", SIDE.farHolds),
           { ...arm("armR", SIDE.points), layer: "over" },
         ],
-        box: { x: -41, up: 5 },
+        box: { x: -49, up: 5, view: { turn: 22, above: 5 } },
       },
       {
         ...{ id: "coilemur", facing: "down", at: COILEMUR },
         ...{
-          mouth: "open",
+          says: "wide",
           gaze: "left",
           without: ["tail"],
           behind: [

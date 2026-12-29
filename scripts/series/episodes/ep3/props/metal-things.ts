@@ -5,7 +5,7 @@
  */
 import { K } from "../../../../../apps/client/src/lobby-dens/kit";
 import { paintProp, type Picture } from "../../../engine/paint";
-import { UNIT } from "../../ep2/cast/held-box";
+import { UNIT } from "../cast/the-box";
 
 const DENSE = 8;
 const metal = (id: string, stops: readonly (readonly [number, string])[]) =>

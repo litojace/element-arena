@@ -76,7 +76,7 @@ const voltkit = (look: Look = {}): Actor => ({
     { ...arm("armL", { upper: 52, fore: 88 }), layer: "over" },
     { ...arm("armR", { upper: 96, fore: 160 }), layer: "over" },
   ],
-  box: { x: -45, up: 22, tip: 6 },
+  box: { x: -52, up: 23, tip: 6, view: { turn: -9, above: 5 } },
   act: (s) => tilts(s, 5),
   ...look,
 });
@@ -111,7 +111,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
             arm("armL", SIDE.farHolds),
             { ...arm("armR", SIDE.points), layer: "over" },
           ],
-          box: { x: 41, up: 6 },
+          box: { x: 41, up: 6, view: { turn: -30 } },
         },
         {
           ...{ id: "pyranda", facing: "right" },
@@ -131,7 +131,9 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     shot: 19,
     lens: facing(7.71, 1.58, { y: Y, horizon: 290 }),
     state: HOUSE_OPEN,
-    staged: ({ metal }) => ({ who: [coilemur(metal), voltkit()] }),
+    staged: ({ metal }) => ({
+      who: [coilemur(metal), voltkit({ says: "round" })],
+    }),
   },
   {
     shot: 20,
@@ -140,7 +142,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     staged: ({ metal }) => ({
       who: [
         coilemur(metal, {
-          ...{ gaze: undefined, mouth: "open", arms: both(FRONT.up) },
+          ...{ gaze: undefined, says: "round", arms: both(FRONT.up) },
           act: (s) => tilts(s, 6),
         }),
         voltkit({ mouth: "flat", gaze: "right" }),
@@ -154,7 +156,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     staged: ({ metal }) => ({
       who: [
         coilemur(metal, {
-          ...{ facing: "left", gaze: undefined, mouth: "small" },
+          ...{ facing: "left", gaze: undefined, says: "wide" },
           arms: both(SIDE.farReaches, SIDE.points),
           act: (s) => bows(s, 6),
         }),
@@ -177,7 +179,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
         {
           ...{ id: "pyranda", facing: "down" },
           ...{ at: { x: 6.86, y: Y + 0.7, up: 0 }, tail: TAILS.stiff },
-          ...{ mood: "worried", gaze: "right", mouth: "open" },
+          ...{ mood: "worried", gaze: "right", says: "wide" },
           ...{ arms: both(FRONT.up), layer: 4 },
         },
         {

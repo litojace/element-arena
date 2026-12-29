@@ -10,21 +10,24 @@ import { createLighting } from "../../engine/light";
 import { newCanvas } from "../../engine/paint";
 import type { Lens, Place } from "../ep2/kitchen/lens";
 import type { Lit } from "../ep2/kitchen/surfaces";
-import { boxAlone } from "../ep2/cast/box-alone";
-import { BOX_SHADOW } from "../ep2/cast/held-box";
 import { createRoofActors, type Actor } from "./cast/roof-actors";
+import { BOX_SHADOW, boxPicture } from "./cast/the-box";
 import { drawRain } from "./roof/rain";
 import { createRoof } from "./roof/roof";
-import { nearOf, type RoofState } from "./roof/pieces";
-import { shadowUnder, type Thing } from "./roof/placed-art";
+import type { RoofState } from "./roof/pieces";
+import { shadowUnder, upright, type Thing } from "./roof/placed-art";
 
+/** Where it stands, and how it is turned and tipped there. */
+export interface StandingBox extends Place {
+  seen?: Parameters<typeof boxPicture>[1];
+}
 export interface Shown {
   lens: Lens;
   state: RoofState;
   actors: readonly Actor[];
   things?: readonly Thing[];
   /** Where the box stands, if nobody has it. */
-  box?: Place;
+  box?: StandingBox;
   /** Light that comes from things. */
   lights?: readonly Lit[];
 }
@@ -41,12 +44,10 @@ export async function createRoofStage(
     roof = createRoof(),
     lighting = createLighting();
   const standingBox =
-    (at: Place): Thing =>
+    (at: StandingBox): Thing =>
     (lens) => [
       shadowUnder(lens, at, BOX_SHADOW),
-      ...boxAlone(actors.box, at)
-        .surfaces(lens)
-        .map((it) => ({ ...it, near: nearOf(lens, at.x, at.y) })),
+      upright(lens, boxPicture(actors.box, at.seen ?? {}), { at }),
     ];
   return {
     actors,

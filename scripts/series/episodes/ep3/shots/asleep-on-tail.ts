@@ -104,6 +104,9 @@ export const ASLEEP_ON_TAIL: RoofShot = {
       },
     ],
     things: [blanket({ x: 6.24, y: Y + 0.1, up: 0 }, over(metal))],
-    box: { x: 5.66, y: Y + 2.5, up: 0 },
+    box: {
+      ...{ x: 5.66, y: Y + 2.5, up: 0 },
+      seen: { view: { turn: -18, above: 7 } },
+    },
   }),
 };

@@ -13,6 +13,8 @@ import type { FaceTable } from "../../../engine/faces";
 import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
 import type { FigurePose } from "../../../engine/figures";
 import { layArm } from "../../../engine/lay-arm";
+import { FORMS, type LipShape } from "../../../engine/lip-shapes";
+import { inMood } from "../../../engine/mood-mouths";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio, type Studio } from "../../../engine/studio";
@@ -24,17 +26,17 @@ import { paintArms, type Arms } from "../../../props/arms";
 import { drawBoxOnHead } from "../../../props/box-on-head";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
-import {
-  drawBoxOnHead as putBoxOnHead,
-  drawsHeldBox,
-  type BoxOnHead,
-  type HeldBox,
-} from "../../ep2/cast/held-box";
 import type { Lens, Place } from "../../ep2/kitchen/lens";
 import { CM, type Lit } from "../../ep2/kitchen/surfaces";
 import type { Piece } from "../roof/pieces";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import { filmLooks } from "./film-looks";
+import {
+  drawsHeldBox,
+  putOnCrown,
+  type BoxOnHead,
+  type HeldBox,
+} from "./the-box";
 
 /** A sheet, in champion's heights, where its foot is on it, and pixels a
  *  height: as fine as the closest shot. */
@@ -63,14 +65,10 @@ export type DrawsOn = (on: {
   arms: Arms;
   p: Placed;
 }) => void;
-/** On its head; so many cm further ahead than it stands by itself. */
-interface SlidBox extends BoxOnHead {
-  ahead?: number;
-}
 /** Whoever goes to the left has its near ear on the number's side: the box
  *  gives way, never the ear. In cm. */
-const CLEAR_OF_EAR = 17;
-const aheadOf = (facing: Actor["facing"], { ahead = 0 }: SlidBox) =>
+const CLEAR_OF_EAR = 9;
+const aheadOf = (facing: Actor["facing"], { ahead = 0 }: BoxOnHead) =>
   ({ left: -CLEAR_OF_EAR - ahead, right: ahead, down: 0, up: 0 })[facing];
 export interface Actor
   extends
@@ -79,9 +77,11 @@ export interface Actor
   id: CharacterId;
   facing: FigurePose["facing"];
   at: Place;
+  /** In a still: the mouth of its line's loudest vowel, before its mood. */
+  says?: LipShape;
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
-  box?: HeldBox | SlidBox;
+  box?: HeldBox | BoxOnHead;
   /** All of it turned about its middle, in degrees, clockwise: in the air. */
   tilt?: number;
   /** Without the parts of its rig that a scene draws itself: Coilemur's tail
@@ -105,10 +105,12 @@ const poseOf = ({
   mood = "normal",
   mouth = "own",
   act = () => {},
+  says,
   without,
   plain,
 }: Actor): FigurePose => ({
-  ...{ facing, gaze, mood, mouth, act, plain, empty: true },
+  ...{ facing, gaze, mood, act, plain, empty: true },
+  mouth: says ? inMood({ shape: says, form: FORMS[says] }, mood) : mouth,
   ...(without ? { only: ALL_PARTS.filter((it) => !without.includes(it)) } : {}),
 });
 const placed = (it: Actor): Placed => {
@@ -194,12 +196,12 @@ export async function createRoofActors(
     for (const draw of it.before ?? []) draw({ c, studio, arms, p });
   }
   /** The box between its ears: the near one's shade only on the box. */
-  function drawCrowned(facing: Actor["facing"], p: Placed, held: SlidBox) {
+  function drawCrowned(facing: Actor["facing"], p: Placed, held: BoxOnHead) {
     // (The shade goes to this studio's sheet, whichever it is handed.)
     const own = { ...studio },
       at = { ...p, x: p.x + (aheadOf(facing, held) * p.tall) / CM },
       put = (on: CanvasRenderingContext2D) =>
-        putBoxOnHead({ ...studio, c: on }, box, at, held);
+        putOnCrown(on, studio, box, at, held);
     drawBoxOnHead(own, p, ({ over, on = c } = {}) => {
       put(on);
       if (!over) return;

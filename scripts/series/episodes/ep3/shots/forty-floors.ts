@@ -41,7 +41,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
         {
           ...{ id: "pyranda", facing: "right", tilt: 78 },
           ...{ at: { x: -4.75, y: Y + 0.2, up: -0.27 }, layer: 2 },
-          ...{ mood: "hurt", mouth: "agape", tail: TAILS.low },
+          ...{ mood: "hurt", says: "round", tail: TAILS.low },
           arms: [
             arm("armL", { upper: 96, fore: 128 }),
             arm("armR", { upper: 60, fore: 100 }),
@@ -73,7 +73,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
         {
           ...{ id: "voltkit", facing: "down" },
           ...{ at: { x: -3.98, y: Y, up: 0 }, tail: TAILS.pleased },
-          ...{ mood: "happy", mouth: "open" },
+          ...{ mood: "happy", says: "wide" },
           ...{ arms: both(FRONT.up, FRONT.hip), box: ON_HEAD },
         },
       ],
@@ -88,7 +88,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
         {
           ...{ id: "pyranda", facing: "down", sits: 1 },
           ...{ at: { x: -4.95, y: Y, up: 0 }, tail: TAILS.low },
-          ...{ mood: "worried", gaze: "left", mouth: "small" },
+          ...{ mood: "worried", gaze: "left", says: "half" },
           ...{ arms: both(FRONT.lap), turned: EARS_LOW },
           act: (s) => tilts(s, -4),
         },

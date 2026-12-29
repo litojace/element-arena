@@ -31,7 +31,7 @@ export const GHOST_COCOA: RoofShot = {
     who: [
       {
         ...{ id: "coilemur", facing: "down", without: ["tail"] },
-        ...{ at: { x: 7.78, y: Y, up: 0 }, mouth: "open", gaze: "left" },
+        ...{ at: { x: 7.78, y: Y, up: 0 }, says: "wide", gaze: "left" },
         arms: [arm("armL", FRONT.offers), arm("armR", FRONT.up)],
         behind: [
           coilTail(TAIL),

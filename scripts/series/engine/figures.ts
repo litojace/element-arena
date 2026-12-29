@@ -39,6 +39,8 @@ import { facesInLook, partsInLook, type Looks } from "./looks";
 import { withPlainSide } from "./plain-side";
 import { withRootedWings } from "./rooted-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
+import type { SpokenMouth } from "./lip-sync";
+import { speakingHeads, type SpeakingHeads } from "./speaking-heads";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
@@ -58,8 +60,9 @@ export interface FigurePose extends TorsoWays {
   gaze?: Gaze;
   /** Its eyes don't sparkle (engine/plain-eyes.ts). */
   plain?: boolean;
-  /** Its mouth, or its own as the game draws it. */
-  mouth: Mouth | "own";
+  /** Its mouth: one that rests, one that says a line, or its own as the game
+   *  draws it. */
+  mouth: Mouth | SpokenMouth | "own";
   /** Only these parts of it: the rest is hidden behind something. */
   only?: readonly Part[];
   /** Its body, on the rig's own stage: called once a frame. */
@@ -152,6 +155,7 @@ export async function createFigures(
   const rigs = new Map<CharacterId, FighterRig>();
   const partsOf = new Map(cast.map((id) => [id, filmParts(id, looks)]));
   const mouths = new Map<CharacterId, TalkingHeads>();
+  const speakers = new Map<CharacterId, SpeakingHeads>();
   const poses = new Map<CharacterId, FigurePose>();
   let ready!: () => void;
   const loaded = new Promise<void>((resolve) => (ready = resolve));
@@ -163,6 +167,7 @@ export async function createFigures(
         const own = partsOf.get(id)!;
         const talking = talkingHeads(id, own, looks?.[id]);
         mouths.set(id, talking);
+        speakers.set(id, speakingHeads(talking.bare));
         const torsos = filmTorsos(own);
         const told = VIEWS.flatMap((view) =>
           facesInLook(id, looks?.[id], view, facesOf(faces, id)),
@@ -272,6 +277,12 @@ export async function createFigures(
       high: Math.hypot(m.c, m.d) / rest,
     };
   };
+  /** The head's picture with the mouth it makes in that pose. */
+  const headWith = (id: CharacterId, { mouth, facing }: FigurePose) => {
+    if (mouth === "own") return rigKey(id, facing, "head");
+    if (typeof mouth === "string") return mouths.get(id)!.keyOf(facing, mouth);
+    return speakers.get(id)!.speak(textures(), id, facing, mouth.form);
+  };
   const unseen = (id: CharacterId, part: Part) =>
     poses.get(id)!.only?.includes(part) === false;
   let shown = 0;
@@ -339,10 +350,7 @@ export async function createFigures(
           // (Its head has come with its own mouth.)
           if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
         }
-        const head =
-          pose.mouth === "own"
-            ? rigKey(id, pose.facing, "head")
-            : mouths.get(id)!.keyOf(pose.facing, pose.mouth);
+        const head = headWith(id, pose);
         if (head && textures().exists(head))
           imagesOf(id).get("head")!.setTexture(head);
       });

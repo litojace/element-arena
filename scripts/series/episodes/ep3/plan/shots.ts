@@ -56,7 +56,7 @@ const inPart = (
 export const SHOTS: readonly Shot[] = [
   ...inPart("Cold open", "neon", [
     {
-      ...{ key: "cold-open", from: "facing", at: -0.2, wide: 2.7 },
+      ...{ key: "cold-open", from: "facing", at: -0.23, wide: 2.8 },
       shows:
         "Voltkit, hugging the box, is yanked backward by the taut blue wire into the striped tail: THUNK",
       frame:
@@ -317,7 +317,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.2,
     },
     {
-      ...{ key: "back-1", from: "facing", at: -0.2, wide: 2.7 },
+      ...{ key: "back-1", from: "facing", at: -0.23, wide: 2.8 },
       shows:
         "TWANG: backward past the cat; THUNK; Coilemur pats its head dry (the cold open's own end)",
       frame: "As in the cold open; Coilemur holds a towel",
