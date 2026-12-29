@@ -1,0 +1,288 @@
+{
+  "choo": {
+    "seconds": 1.929,
+    "lead": 0.0748,
+    "phrases": [
+      [0.0, 0.39],
+      [0.87, 1.93]
+    ],
+    "mouth": "soooooosssss....sssss.....sssssoooos...........sssooosss.."
+  },
+  "did-you-eat": {
+    "seconds": 2.33,
+    "lead": 0.0379,
+    "phrases": [
+      [0.0, 0.69],
+      [1.07, 2.33]
+    ],
+    "mouth": "sssssssssssooooosss.............soosssssssoosssss..ssss..soooooossoo.."
+  },
+  "ep2-01-voltkit": {
+    "seconds": 2.629,
+    "lead": 0.0641,
+    "phrases": [
+      [0.0, 1.03],
+      [1.32, 2.63]
+    ],
+    "mouth": ".sssoooos..sssoo...ssssoooosss..............soooos...sooos....ssoooooooooosss.."
+  },
+  "ep2-02-voltkit": {
+    "seconds": 3.651,
+    "lead": 0.08,
+    "phrases": [
+      [0.0, 0.71],
+      [1.04, 1.86],
+      [2.1, 2.97],
+      [3.22, 3.65]
+    ],
+    "mouth": "oooosssssoooooooss..............oooosssssooosss....sssss.......sssooos..ssssssssooosss...........ssoooosssss.."
+  },
+  "ep2-03-pyranda": {
+    "seconds": 2.239,
+    "lead": 0.0613,
+    "phrases": [[0.0, 2.24]],
+    "mouth": ".ssssssoosssssssssssooossssssssssssssssssssssssssssssoooooossssssss"
+  },
+  "ep2-04-voltkit": {
+    "seconds": 1.223,
+    "lead": 0.0439,
+    "phrases": [[0.0, 1.22]],
+    "mouth": "sssoossssssssssssssoossssssssss..ssss"
+  },
+  "ep2-05-pyranda": {
+    "seconds": 3.031,
+    "lead": 0.0649,
+    "phrases": [
+      [0.0, 1.9],
+      [2.07, 3.03]
+    ],
+    "mouth": ".ssssoooos.ossssssooooos.oosssss...ssss.......sssooooooss.....sssssoooooooooss.ooooos..ss.."
+  },
+  "ep2-06-voltkit": {
+    "seconds": 1.171,
+    "lead": 0.059,
+    "phrases": [
+      [0.0, 0.17],
+      [0.61, 1.17]
+    ],
+    "mouth": "osss...............sssooos..sssssss"
+  },
+  "ep2-07-pyranda": {
+    "seconds": 1.737,
+    "lead": 0.0699,
+    "phrases": [[0.0, 1.74]],
+    "mouth": ".ssssssssssssss.....ssssss.....ssssoosss..sssssssss."
+  },
+  "ep2-08-mossloth": {
+    "seconds": 1.077,
+    "lead": 0.2112,
+    "phrases": [[0.0, 1.08]],
+    "mouth": "sssssss...soooooosssssssssssssss"
+  },
+  "ep2-09-cindrake": {
+    "seconds": 2.373,
+    "lead": 0.0338,
+    "phrases": [
+      [0.0, 1.02],
+      [1.43, 2.37]
+    ],
+    "mouth": ".ssoooooosssssssssoossss...sss.............ssssooos..soos...sooosssooos"
+  },
+  "ep2-10-voltkit": {
+    "seconds": 2.371,
+    "lead": 0.0619,
+    "phrases": [
+      [0.0, 0.92],
+      [1.37, 2.37]
+    ],
+    "mouth": "..sooossoossooooossssssooss..............sssss..ssssoossss..soossss..ss"
+  },
+  "ep2-11-cindrake": {
+    "seconds": 1.799,
+    "lead": 0.0524,
+    "phrases": [
+      [0.0, 1.14],
+      [1.43, 1.8]
+    ],
+    "mouth": ".soooos...sssssoosssssoooooos..............ssoosssss.."
+  },
+  "ep2-12-pyranda": {
+    "seconds": 2.917,
+    "lead": 0.0576,
+    "phrases": [
+      [0.0, 0.73],
+      [1.06, 2.92]
+    ],
+    "mouth": "ssooooooooooosssss.......ss......ssooooosssssssssss..ssssoosssssssooss...sssoossoooooos"
+  },
+  "ep2-13-cindrake": {
+    "seconds": 3.571,
+    "lead": 0.0468,
+    "phrases": [
+      [0.0, 1.88],
+      [2.08, 2.74],
+      [2.93, 3.57]
+    ],
+    "mouth": "...soooooooos..soooosssssooooss....soooosssssssssssssss.......soo....ss.oooooossss......oooooo..soooooss..."
+  },
+  "ep2-14-cindrake": {
+    "seconds": 1.629,
+    "lead": 0.2066,
+    "phrases": [
+      [0.0, 0.73],
+      [0.94, 1.63]
+    ],
+    "mouth": "..ssooooooooosssssssss......sssooosssssssssoossss"
+  },
+  "ep2-15-voltkit": {
+    "seconds": 2.765,
+    "lead": 0.0684,
+    "phrases": [
+      [0.0, 0.2],
+      [0.5, 1.27],
+      [1.6, 2.77]
+    ],
+    "mouth": "sssooos..sssss.......soooos....sooosss.................ooss...so...soooooss......ss"
+  },
+  "ep2-16-mossloth": {
+    "seconds": 1.353,
+    "lead": 0.1812,
+    "phrases": [[0.0, 1.35]],
+    "mouth": "..ssssssooos...sssss.oooooossooossssss..."
+  },
+  "ep2-17-voltkit": {
+    "seconds": 1.599,
+    "lead": 0.0612,
+    "phrases": [[0.0, 1.6]],
+    "mouth": "soooos..sssooooossssssss....sssooooooossssssssss"
+  },
+  "ep2-18-pyranda": {
+    "seconds": 2.751,
+    "lead": 0.0876,
+    "phrases": [
+      [0.0, 1.12],
+      [1.35, 2.75]
+    ],
+    "mouth": ".sssssooosssssoooooosss......sssssss....ssss.....oossoooooooosss.oo.ssssssssssssss."
+  },
+  "ep2-19-mossloth": {
+    "seconds": 1.4,
+    "lead": 0.192,
+    "phrases": [[0.0, 1.4]],
+    "mouth": "ssssss..sooooooos..sssooossssss..sssssssss"
+  },
+  "ep2-20-cindrake": {
+    "seconds": 1.872,
+    "lead": 0.052,
+    "phrases": [[0.0, 1.87]],
+    "mouth": "....sooooos..ssssoo..sss....oosss....ssoosssssoooossssss"
+  },
+  "ep2-21-voltkit": {
+    "seconds": 3.605,
+    "lead": 0.0652,
+    "phrases": [
+      [0.0, 1.18],
+      [1.54, 1.84],
+      [2.09, 3.6]
+    ],
+    "mouth": "ssssssssssssssoooooooooooooossssss............ssssoooos........sssssoooo......ssssssoooooos.ooooss...sssssss"
+  },
+  "ep2-22-cindrake": {
+    "seconds": 2.551,
+    "lead": 0.1235,
+    "phrases": [
+      [0.0, 1.21],
+      [1.5, 2.55]
+    ],
+    "mouth": "ssss...sssoossooss.....sooosssss.............soosssssssooos...ssssssoooosss.."
+  },
+  "ep2-23-pyranda": {
+    "seconds": 1.302,
+    "lead": 0.0641,
+    "phrases": [[0.0, 1.3]],
+    "mouth": ".ssssss..ssssssssssssssssssssssssssssss"
+  },
+  "ep2-24-cindrake": {
+    "seconds": 3.352,
+    "lead": 0.0517,
+    "phrases": [
+      [0.0, 0.59],
+      [0.88, 3.35]
+    ],
+    "mouth": "...soooooosssss.............soosssssssssssooooooossssoooooosssssoossssssssooosssoooossss..sssooosss.."
+  },
+  "ep2-25-pyranda": {
+    "seconds": 1.269,
+    "lead": 0.0666,
+    "phrases": [[0.0, 1.27]],
+    "mouth": ".ssssssssssssssssssssssssoossssssss..."
+  },
+  "ep2-26-cindrake": {
+    "seconds": 2.0,
+    "lead": 0.1295,
+    "phrases": [[0.0, 2.0]],
+    "mouth": "..sooos.oooss....sssss..so...ssoooooossoosssss.ooosssooooss."
+  },
+  "into-the-oven": {
+    "seconds": 1.237,
+    "lead": 0.0756,
+    "phrases": [[0.0, 1.24]],
+    "mouth": "sooosss..soosssooooooos.oooossssss..s"
+  },
+  "my-oven": {
+    "seconds": 4.078,
+    "lead": 0.034,
+    "phrases": [
+      [0.0, 1.1],
+      [1.29, 2.51],
+      [2.73, 2.97],
+      [3.34, 4.08]
+    ],
+    "mouth": ".ssooooss.....sooooos..soossssss........ssssssooooosssoosssss....sooooooss.......sssssssss..........soooooossoosssssssssss"
+  },
+  "nobody-move": {
+    "seconds": 1.227,
+    "lead": 0.0852,
+    "phrases": [[0.0, 1.23]],
+    "mouth": "..ssoossssssssss..ssoooooooooooooss.."
+  },
+  "not-butter": {
+    "seconds": 1.449,
+    "lead": 0.0597,
+    "phrases": [
+      [0.0, 0.74],
+      [0.92, 1.45]
+    ],
+    "mouth": ".oooossss..ssssssoooos......soossssssoossss"
+  },
+  "number-eight": {
+    "seconds": 1.269,
+    "lead": 0.0207,
+    "phrases": [[0.0, 1.27]],
+    "mouth": "...soossssssoosss..sssssssss..ssss...."
+  },
+  "polite": {
+    "seconds": 2.866,
+    "lead": 0.0795,
+    "phrases": [
+      [0.0, 1.29],
+      [1.53, 2.87]
+    ],
+    "mouth": "....sssssss..sss...sssssoooooss..ssssss..........sssooooosssssssoosssssooooossssssssss"
+  },
+  "sorry": {
+    "seconds": 2.755,
+    "lead": 0.0786,
+    "phrases": [
+      [0.0, 0.62],
+      [0.99, 2.75]
+    ],
+    "mouth": "ssssssssoooooossss............sssssssssssoooos.........sssssssooooooooooosssssssss."
+  },
+  "wasnt-going": {
+    "seconds": 1.415,
+    "lead": 0.0674,
+    "phrases": [[0.0, 1.41]],
+    "mouth": "..soossssss.......ossssssss...ssssssssssss"
+  }
+}
