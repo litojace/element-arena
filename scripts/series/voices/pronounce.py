@@ -19,6 +19,8 @@ OWN = {
     "cindrake": ["S IH1 N D R EY2 K"],
     "glacelle": ["G L AH0 S EH1 L"],
     "um": ["AH1 M"],
+    # ("It", broken off.)
+    "ih": ["IH1"],
 }
 #: Cries: what the mouth does, not a word anybody could hear.
 CRIES = {"aaaah": "AA1", "yelp": "AA1", "ow": "AW1"}

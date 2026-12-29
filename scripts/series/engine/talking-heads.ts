@@ -9,14 +9,14 @@ import {
   rigKey,
   type RigAsset,
 } from "../../../apps/client/src/animation/assets";
-import type { Facing } from "../../../apps/client/src/animation/controller";
-import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
-import { INSIDE, thin, TONGUE } from "./mouth-drawing";
 import type { BareHead } from "./speaking-heads";
 import { placeAt } from "./svg-place";
+import type { Facing } from "../../../apps/client/src/animation/controller";
+import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
+import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
 
 /** Shut, shut and not amused, a little open, wide open, a jaw that has dropped, a fright's wobbly
- *  line, and a smile nobody believes. */
+ *  line, a smile nobody believes, and one with its lips pressed shut. */
 export const MOUTHS = [
   "shut",
   "flat",
@@ -25,6 +25,7 @@ export const MOUTHS = [
   "agape",
   "eek",
   "forced",
+  "strained",
 ] as const;
 export type Mouth = (typeof MOUTHS)[number];
 const SIDES = ["down", "left", "right"] as const;
@@ -35,6 +36,14 @@ const POUT =
   /<path d="M(-?[\d.]+) (-?[\d.]+)Q(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)" fill="none" stroke="([^"]+)" stroke-width="1\.84" stroke-linecap="round"\/>/;
 /** How far the pout's ends are from its middle, in halves of the mouth. */
 const POUT_REACH = 0.72;
+export const INSIDE = "#4a1b1f";
+export const TONGUE = "#ff7d9c";
+/** Who has a fang, and where it hangs from the middle of its lip as the game
+ *  draws it, in the head's own units: part of its face, so in every mouth. */
+const FANGS: Partial<Record<CharacterId, number>> = { cindrake: -2.6 };
+const FANG = { half: 1.9, long: 4.6 } as const;
+/** Lines as thin as the champions' own. */
+const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
 
 /** One mouth about (x, y), `half` as wide as the champion's own smile. */
 function drawMouth(
@@ -43,6 +52,8 @@ function drawMouth(
   y: number,
   half: number,
   ink: string,
+  /** Where its fang hangs, if it has one. */
+  fang?: number,
 ) {
   const n = (v: number) => +v.toFixed(2);
   const line = (d: string) =>
@@ -50,16 +61,53 @@ function drawMouth(
   const hole = (w: number, up: number, down: number) =>
     `<path d="M${n(x - w)} ${n(y - up * 0.4)}Q${x} ${n(y - up)} ${n(x + w)} ${n(y - up * 0.4)}Q${n(x + w * 0.95)} ${n(y + down)} ${x} ${n(y + down)}Q${n(x - w * 0.95)} ${n(y + down)} ${n(x - w)} ${n(y - up * 0.4)}Z" fill="${INSIDE}" stroke="${ink}" stroke-width="${thin(1.6)}" stroke-linejoin="round"/>` +
     `<ellipse cx="${x}" cy="${n(y + down * 0.62)}" rx="${n(w * 0.52)}" ry="${n(down * 0.26)}" fill="${TONGUE}" stroke="none"/>`;
+  /** Its fang, `lip` under the mouth's own height there. */
+  const withFang = (lip: number) => {
+    if (fang === undefined) return "";
+    const at = (across: number, down: number) =>
+      `${n(x + fang + across)} ${n(y + lip + down)}`;
+    return `<path d="M${at(-FANG.half, 0)}L${at(-0.2, FANG.long)}L${at(FANG.half, 0)}Z" fill="#fff" stroke="${ink}" stroke-width="${thin(1.1)}" stroke-linejoin="round"/>`;
+  };
   const w = Math.min(half, 9);
   if (mouth === "shut")
-    return line(
-      `M${n(x - w * 0.62)} ${n(y)}Q${x} ${n(y + 2.6)} ${n(x + w * 0.62)} ${n(y)}`,
+    return (
+      withFang(1) +
+      line(
+        `M${n(x - w * 0.62)} ${n(y)}Q${x} ${n(y + 2.6)} ${n(x + w * 0.62)} ${n(y)}`,
+      )
     );
   if (mouth === "flat")
-    return line(`M${n(x - w * 0.55)} ${n(y + 1)}H${n(x + w * 0.55)}`);
-  if (mouth === "small") return hole(w * 0.5, 2, 4.2);
-  if (mouth === "open") return hole(w * 0.74, 2.4, 7);
-  if (mouth === "agape") return hole(w * 0.72, 3, 11.5);
+    return (
+      withFang(1) + line(`M${n(x - w * 0.55)} ${n(y + 1)}H${n(x + w * 0.55)}`)
+    );
+  if (mouth === "strained")
+    // Too wide and too straight, a crease at each end.
+    return (
+      withFang(1) +
+      line(
+        `M${n(x - w * 1.1)} ${n(y - 0.6)}Q${x} ${n(y + 2.6)} ${n(x + w * 1.1)} ${n(y - 0.6)}` +
+          [-1, 1]
+            .map(
+              (side) =>
+                `M${n(x + side * w * 0.98)} ${n(y - 2.8)}Q${n(x + side * w * 1.24)} ${n(y - 1)} ${n(x + side * w * 1.16)} ${n(y + 1.2)}`,
+            )
+            .join(""),
+      )
+    );
+  if (mouth === "small") return hole(w * 0.5, 2, 4.2) + withFang(-1.1);
+  if (mouth === "open") return hole(w * 0.74, 2.4, 7) + withFang(-1.5);
+  if (mouth === "agape") return hole(w * 0.72, 3, 11.5) + withFang(-1.9);
+  if (mouth === "forced" && fang !== undefined) {
+    // Uneasy: one end hitched up into its cheek, the rest not joining in.
+    const at = (across: number, down: number) =>
+      `${n(x + w * across)} ${n(y + down)}`;
+    return (
+      withFang(1.4) +
+      line(
+        `M${at(-0.85, 0.4)}Q${at(-0.35, 2.6)} ${at(0.1, 1.2)}T${at(0.95, -2.8)}M${at(0.78, -3.6)}Q${at(1.02, -3.2)} ${at(1.12, -1.8)}`,
+      )
+    );
+  }
   if (mouth === "forced") {
     // One end up, one end down, all teeth.
     const at = (across: number, down: number) =>
@@ -69,16 +117,18 @@ function drawMouth(
       `<path d="M${at(-0.8, 3)}Q${at(0, 3.2)} ${at(0.92, -0.4)}M${at(-0.4, 1.4)}L${at(-0.36, 4.4)}M${at(0.08, 0)}L${at(0.14, 4.1)}M${at(0.52, -1)}L${at(0.6, 2.6)}" fill="none" stroke="${ink}" stroke-width="${thin(1)}" stroke-linecap="round" stroke-opacity=".7"/>`
     );
   }
-  return line(
-    `M${n(x - w * 0.8)} ${n(y + 1.4)}q${n(w * 0.27)} -3 ${n(w * 0.53)} 0t${n(w * 0.53)} 0t${n(w * 0.53)} 0`,
+  return (
+    withFang(0.6) +
+    line(
+      `M${n(x - w * 0.8)} ${n(y + 1.4)}q${n(w * 0.27)} -3 ${n(w * 0.53)} 0t${n(w * 0.53)} 0t${n(w * 0.53)} 0`,
+    )
   );
 }
 
 const textureKey = (id: CharacterId, dir: Facing, mouth: Mouth) =>
   `${rigKey(id, dir, "head")}~mouth-${mouth}`;
 
-/** Every mouth of a champion's head, as textures its rig can wear, and the
- *  head without one, for speaking-heads.ts to draw the mouths of speech on. */
+/** Every mouth of a champion's head, as textures its rig can wear. */
 export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
   const heads: RigAsset[] = [];
   const bare: BareHead[] = [];
@@ -96,7 +146,17 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
     const y = end - 3.4;
     if (Math.abs(bend + 2.6 - y) > 0.1)
       throw new Error(`${head.key}: that line is not a pout: ${pout[0]}`);
-    const half = (x - left) / POUT_REACH;
+    const half = (x - left) / POUT_REACH,
+      hangs = FANGS[id],
+      fang = hangs && dir === "right" ? -hangs : hangs;
+    for (const mouth of MOUTHS)
+      heads.push({
+        ...head,
+        key: textureKey(id, dir, mouth),
+        url:
+          SVG +
+          btoa(pouting.replace(POUT, drawMouth(mouth, x, y, half, ink, fang))),
+      });
     const [boxX, boxY] = box.split(" ").map(Number);
     const asset = {
       ...head,
@@ -107,16 +167,10 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
       corner = { x: boxX, y: boxY };
     bare.push({ id, dir, asset, box: corner, place, x, y, half, ink });
     heads.push(asset);
-    for (const mouth of MOUTHS)
-      heads.push({
-        ...head,
-        key: textureKey(id, dir, mouth),
-        url:
-          SVG + btoa(pouting.replace(POUT, drawMouth(mouth, x, y, half, ink))),
-      });
   }
   return {
     heads,
+    /** Each without a mouth: speaking-heads.ts draws those of speech on it. */
     bare,
     keyOf: (dir: Facing, mouth: Mouth) =>
       heads.some((h) => h.key === textureKey(id, dir, mouth))
