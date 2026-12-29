@@ -9,7 +9,7 @@ export interface Land {
 }
 /** How far down the ground goes on under the comic pictures' own foot, for a
  *  frame this tall. */
-export const LOWEST = 1080;
+export const LOWEST = 1160;
 
 /** That piece of the comic pictures' space, painted at `dense` pixels a unit. */
 export function painting(

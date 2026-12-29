@@ -24,5 +24,13 @@ export const CAMP = {
 } as const;
 /** The evening's picture, on the bridge (places/brook-ground.ts). */
 export const BRIDGE_VIEW = { x: AHEAD_X, y: 500, zoom: 1.76 } as const;
+/** The box alone and its number: the night ends on it, and the morning begins
+ *  on it, so that what has changed is all that has: high enough in the picture
+ *  that nobody behind it shows half a face. */
+export const BOX_ALONE = {
+  x: CAMP.box.x,
+  y: CAMP.box.y + 21,
+  zoom: 8.2,
+} as const;
 /** The night's, by the stump. */
-export const BEND_VIEW = { x: 1536, y: 538, zoom: 2.1 } as const;
+export const BEND_VIEW = { x: 1536, y: 651, zoom: 2.1 } as const;

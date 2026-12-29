@@ -1,9 +1,12 @@
 /** Episode 1, the morning: a number, and six clean paws. */
 import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
-import { CAMP } from "./the-road";
+import { BOX_ALONE } from "./the-road";
 
 export const NINE = {
+  /** Before its own first second: the box as the night left it, and what is
+   *  on it now. */
+  opens: -0.8,
   /** Voltkit opens its eyes, and its head comes up. */
   wakes: 4.05,
   answers: 5.15,
@@ -16,44 +19,48 @@ export const NINE = {
   /** Cut: the box alone. */
   toBox: 6.8,
   /** Cut: all three awake; then whose paws are looked at from when. */
-  all: 8.7,
-  own: 8.85,
-  pyrandas: 9.7,
-  mossloths: 11.2,
+  all: 7.9,
+  own: 8.05,
+  /** The first has said so, and its eyes go to the second; then that one's
+   *  paws are up; and both look at the third. */
+  toSecond: 9,
+  pyrandas: 9.35,
+  toThird: 10.65,
+  mossloths: 11.1,
+  /** Cut: all three, and nobody says a word. */
+  silence: 13,
   /** Each shakes its head: from when, how many times, and for how long. */
   shakes: {
-    voltkit: { at: 8.7, times: 2, takes: 0.5 },
-    pyranda: { at: 10.94, times: 3, takes: 0.5 },
-    mossloth: { at: 12.74, times: 1, takes: 0.8 },
+    voltkit: { at: 7.9, times: 2, takes: 0.5 },
+    pyranda: { at: 10.42, times: 3, takes: 0.5 },
+    mossloth: { at: 13.05, times: 1, takes: 0.8 },
   },
   /** They look at each other; the tail sinks. */
-  sinks: 12.9,
+  sinks: 13.3,
   /** Cut in on Pyranda and the number. */
-  toPyranda: 13.4,
-  whispers: 13.8,
+  toPyranda: 13.9,
+  whispers: 14.3,
   /** While it says so its eyes are on the number; then they come up. */
-  reads: [13.4, 15.1],
-  seconds: 16.1,
+  reads: [13.9, 15.6],
+  seconds: 16.6,
 } as const;
 
 /** The two of them whole, side by side; Mossloth is out of the picture. */
-const OVER_IT = { x: 1641, y: 534, zoom: 3 } as const;
-/** The box and its number, and nobody's half a face. */
-const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y - 7, zoom: 8.4 } as const;
+const OVER_IT = { x: 1651, y: 683, zoom: 2.7 } as const;
 /** Pyranda and the box, whole. */
-const NEAR_PYRANDA = { x: 1645, y: 640, zoom: 4.3 } as const;
+const NEAR_PYRANDA = { x: 1645, y: 700, zoom: 3.2 } as const;
 /** The two that answer at once; then the one that does not, with both of
  *  Voltkit's eyes on it, and none of the box's words. */
-const TWO_PAIRS = { x: 1600, y: 600, zoom: 3.4 } as const;
-const THIRD_PAIR = { x: 1406, y: 606, zoom: 3.6 } as const;
+const TWO_PAIRS = { x: 1600, y: 698, zoom: 3.2 } as const;
+const THIRD_PAIR = { x: 1406, y: 622, zoom: 3.6 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
-export const ALL_THREE = { x: 1507, y: 566, zoom: 2.32 } as const;
+export const ALL_THREE = { x: 1507, y: 664, zoom: 2.32 } as const;
 
 export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
   seconds: NINE.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [NINE.toBox, NINE.all, NINE.mossloths, NINE.toPyranda],
+  cuts: [0, NINE.toBox, NINE.all, NINE.mossloths, NINE.silence, NINE.toPyranda],
   lines: [
     {
       id: "volt-number",
@@ -75,29 +82,29 @@ export const NINE_IT_IS: SceneScript = {
       id: "not-me-voltkit",
       who: "voltkit",
       text: "Not me!",
-      at: 9,
-      until: 9.8,
+      at: 8.2,
+      until: 9.3,
     },
     {
       id: "not-me-pyranda",
       who: "pyranda",
       text: "Not me!",
-      at: 9.82,
-      until: 11.2,
+      at: 9.5,
+      until: NINE.mossloths,
     },
     {
       id: "not-me-mossloth",
       who: "mossloth",
       text: "…Not me.",
-      at: 11.35,
-      until: 12.87,
+      at: 11.5,
+      until: NINE.silence,
     },
     {
       id: "counting",
       who: "pyranda",
       text: "It’s counting down.",
       at: NINE.whispers,
-      until: 15.85,
+      until: 16.35,
       lifted: 2,
       said: "whispered",
     },
@@ -108,6 +115,8 @@ export const NINE_IT_IS: SceneScript = {
       { from: 0, mood: "normal" },
       { from: NINE.wakes, mood: "gentle" },
       { from: NINE.all, mood: "surprised" },
+      { from: NINE.toSecond, mood: "surprised", gaze: "right" },
+      { from: NINE.toThird, mood: "surprised", gaze: "left" },
       { from: NINE.sinks, mood: "worried" },
     ],
     // At the number; at who might have done it; at it, and at them again.
@@ -118,6 +127,9 @@ export const NINE_IT_IS: SceneScript = {
         { from: down, mood: "surprised", gaze: "down" } as const,
       ]),
       { from: NINE.toBox, mood: "surprised" },
+      { from: NINE.toSecond + 0.1, mood: "surprised", gaze: "left" },
+      { from: NINE.pyrandas + 0.1, mood: "surprised" },
+      { from: NINE.toThird + 0.2, mood: "surprised", gaze: "left" },
       { from: NINE.sinks, mood: "worried" },
       { from: NINE.reads[0], mood: "worried", gaze: "down-left" },
       { from: NINE.reads[1], mood: "worried" },
@@ -125,31 +137,33 @@ export const NINE_IT_IS: SceneScript = {
     mossloth: [{ from: 0, mood: "normal" }],
   },
   camera: [
-    { at: 0, until: 0, view: OVER_IT },
-    { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 3.06 } },
-    cut(NINE.toBox, { ...BOX_ONLY, zoom: 8.2 }),
-    { at: NINE.toBox, until: NINE.all, view: BOX_ONLY },
+    cut(NINE.opens, BOX_ALONE),
+    cut(0, OVER_IT),
+    { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 2.75 } },
+    cut(NINE.toBox, BOX_ALONE),
+    { at: NINE.toBox, until: NINE.all, view: { ...BOX_ALONE, zoom: 8.4 } },
     cut(NINE.all, TWO_PAIRS),
     cut(NINE.mossloths, THIRD_PAIR),
+    cut(NINE.silence, ALL_THREE),
     cut(NINE.toPyranda, NEAR_PYRANDA),
     {
       at: NINE.toPyranda,
       until: NINE.seconds,
-      view: { ...NEAR_PYRANDA, zoom: 4.45 },
+      view: { ...NEAR_PYRANDA, zoom: 3.3 },
     },
   ],
   soundWords: [],
   sounds: [
-    { kind: "lone-bird", at: 0, for: NINE.seconds },
-    { kind: "sleep-breath", at: 0, for: 3.6, loud: 0.3 },
+    { kind: "lone-bird", at: NINE.opens, for: NINE.seconds - NINE.opens },
+    { kind: "sleep-breath", at: NINE.opens, for: 4.4, loud: 0.3 },
     { kind: "startled", at: NINE.wakes + 0.02 },
     // Each head shakes in its own way; the slowest comes last.
     { kind: "shake-quick", at: NINE.shakes.voltkit.at },
     { kind: "shake-rattle", at: NINE.shakes.pyranda.at },
-    { kind: "shake-creak", at: NINE.shakes.mossloth.at },
+    { kind: "shake-creak", at: NINE.shakes.mossloth.at, loud: 0.6 },
     // Pyranda's hop back, as it lands (nine-stage.ts, `HOPS`).
     { kind: "steps", at: NINE.wakes + 0.4, for: 0.1, loud: 0.6 },
   ],
-  outdoors: [{ from: 0, to: NINE.seconds }],
+  outdoors: [{ from: NINE.opens, to: NINE.seconds }],
   music: [],
 };

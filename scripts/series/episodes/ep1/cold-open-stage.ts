@@ -10,49 +10,28 @@ import { hangingLegs } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { bump, clamp, ease, mix } from "../../engine/time";
+import { bump, clamp, ease } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { HUSHES, LISTENS, onItsWay, POST_AT, UP } from "../../props/lid-poses";
-import type { LidArm, OverTheLid } from "../../props/over-the-lid";
+import type { OverTheLid } from "../../props/over-the-lid";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { COLD } from "./cold-open";
 
 /** The knock: the whole box, off the table and down again. */
 const JUMPS: readonly Jump[] = [{ at: COLD.knock, high: 17, lasts: 0.24 }];
-/** So far up its forearm goes for each pat on the lid, in degrees. */
-const PATS = 24;
 /** How long its arm takes to be up beside its cheek. */
 const HUSHES_IN = 0.42;
 
-/** A nod, and the goggles hop straight: no paw of its is that long. */
-const nods = (t: number) => bump(t, ...COLD.goggles);
-function askew(t: number) {
-  const [from, to] = COLD.goggles,
-    hops = mix(from, to, 0.5);
-  return (
-    0.1 * (1 - ease(t, hops, hops + 0.14)) - 0.04 * bump(t, hops + 0.1, to)
-  );
-}
-/** Its paw comes off the wood and down again. */
-const patting = (it: LidArm, t: number): LidArm => {
-  const up = COLD.pats.reduce((sum, [from, to]) => sum + bump(t, from, to), 0),
-    { upper, fore } = it.bones;
-  return { ...it, bones: { upper: upper + 6 * up, fore: fore + PATS * up } };
-};
 function overLid(t: number): OverTheLid {
-  const down = ease(t, ...COLD.ear),
-    hush = ease(t, COLD.hush, COLD.hush + HUSHES_IN),
-    pose = hush ? onItsWay(LISTENS, HUSHES, hush) : onItsWay(UP, LISTENS, down),
+  const hush = ease(t, COLD.hush, COLD.hush + HUSHES_IN),
+    pose = onItsWay(LISTENS, HUSHES, hush),
     { neck } = pose;
   return {
     ...pose,
-    neck: {
-      ...neck,
-      y: neck.y + 6 * nods(t) + 0.4 * Math.sin(t * 2.6),
-    },
-    arms: pose.arms.map((it) => (it.goes === "onLid" ? patting(it, t) : it)),
-    askew: askew(t),
-    pricked: 0.07 * Math.sin(t * 1.7) + 0.14 * bump(t, 2.5, 2.8),
+    neck: { ...neck, y: neck.y + 0.4 * Math.sin(t * 2.6) },
+    pricked:
+      0.07 * Math.sin(t * 1.7) +
+      0.14 * bump(t, COLD.knock - 1.3, COLD.knock - 1),
     tail: swaying(pose.tail, t),
   };
 }
@@ -96,7 +75,7 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
   facing: "down",
   mouth: speaks(t, "voltkit") ?? (t < COLD.knock ? "shut" : "eek"),
   act(s) {
-    s.shut(blinks(t, [0.62, 1.95]));
+    s.shut(blinks(t, [0.95]));
     if (t < COLD.knock) return;
     alive(s, t, 4, 0.5);
     drawnOut(s, t, { from: COLD.knock, to: COLD.knock + 0.14, by: 0.15 });

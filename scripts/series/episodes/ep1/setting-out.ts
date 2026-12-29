@@ -18,11 +18,11 @@ export const SETTING_OUT: SceneScript = {
     mossloth: [{ from: OPENS, mood: "determined" }],
   },
   camera: [
-    { at: OPENS, until: OPENS, view: { x: 540, y: 978, zoom: 1.05 } },
+    { at: OPENS, until: OPENS, view: { x: 540, y: 1234, zoom: 1.12 } },
     {
       at: OPENS,
       until: SECONDS,
-      view: { x: 544, y: 960, zoom: 1.01 },
+      view: { x: 544, y: 1229, zoom: 1.08 },
       steady: true,
     },
   ],

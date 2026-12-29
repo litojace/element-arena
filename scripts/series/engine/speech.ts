@@ -68,3 +68,36 @@ export function mouthAt(
   }
   return undefined;
 }
+
+/** A piece of a line that is said in one go, and when: seconds from the line's
+ *  first word. */
+export interface Piece {
+  text: string;
+  at: number;
+}
+/** After a sentence, or a breath in one ("Wait…"), before the next word. */
+const BREAKS = /(?<=\S[.!?…][”"]?)\s+/;
+const letters = (text: string) => text.replace(/[^\p{L}]/gu, "").length;
+/**
+ * A line in the pieces it is said in. As many as it was read in phrases: each
+ * starts with its own. Else each starts with the phrase nearest to where it
+ * would be if every letter took as long; or right there, in one breath.
+ */
+export function piecesOf({ text, take }: Line): Piece[] {
+  const parts = text.split(BREAKS);
+  if (!take || parts.length === 1) return [{ text, at: 0 }];
+  const starts = take.phrases.map(([from]) => from),
+    all = letters(text);
+  let before = 0,
+    free = starts.slice(1);
+  return parts.map((part, i) => {
+    const due = (take.seconds * before) / all;
+    before += letters(part);
+    if (i === 0) return { text: part, at: 0 };
+    if (starts.length === parts.length) return { text: part, at: starts[i] };
+    const near = Math.min(...free.map((at) => Math.abs(at - due))),
+      at = free.find((it) => Math.abs(it - due) === near) ?? due;
+    free = free.filter((it) => it > at);
+    return { text: part, at };
+  });
+}

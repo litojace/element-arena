@@ -49,7 +49,7 @@ const BEND: Stands = {
     [1348, 612, 390],
   ],
   bushes: [
-    [260, 640, 24],
+    [112, 640, 24],
     [690, 636, 20],
     [1170, 644, 26],
   ],
@@ -86,7 +86,7 @@ function fineRock(
 }
 /** Flowers over all of that grass. */
 function sowFlowers(c: CanvasRenderingContext2D) {
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     c.save();
     c.translate(-i * 137, i * 84);
     verge(c);

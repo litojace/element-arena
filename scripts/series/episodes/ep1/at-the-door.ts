@@ -36,12 +36,12 @@ export const AT_DOOR = {
 } as const;
 
 /** Voltkit and the box, with room to hop. */
-const CUSTOMER = { x: 631, y: 454, zoom: 4 } as const;
+const CUSTOMER = { x: 631, y: 481, zoom: 3.75 } as const;
 /** Pyranda, nose to the label, and Voltkit over it. */
-const LABEL = { x: 678, y: 464, zoom: 3.6 } as const;
+const LABEL = { x: 678, y: 478, zoom: 3.6 } as const;
 /** All three and the box; then in on the two that have a corner to grab. */
-const LIFT = { x: 588, y: 446, zoom: 2.3 } as const;
-const GRAB = { x: 656, y: 474, zoom: 2.95 } as const;
+const LIFT = { x: 588, y: 457, zoom: 2.3 } as const;
+const GRAB = { x: 656, y: 484, zoom: 2.95 } as const;
 
 export const AT_THE_DOOR: SceneScript = {
   name: "ep1-at-the-door",
@@ -135,15 +135,15 @@ export const AT_THE_DOOR: SceneScript = {
       until: AT_DOOR.wide - 0.1,
       view: { x: 688, y: 434, zoom: 7.7 },
     },
-    cut(AT_DOOR.wide, { x: 600, y: 430, zoom: 2.75 }),
-    { at: AT_DOOR.wide, until: 5.3, view: { x: 600, y: 440, zoom: 2.9 } },
+    cut(AT_DOOR.wide, { x: 600, y: 474, zoom: 2.75 }),
+    { at: AT_DOOR.wide, until: 5.3, view: { x: 600, y: 486, zoom: 2.9 } },
     {
       at: AT_DOOR.down[0],
       until: AT_DOOR.down[1],
-      view: { x: 625, y: 526, zoom: 6 },
+      view: { x: 625, y: 535, zoom: 6 },
     },
-    { at: 6.4, until: 7.8, view: { x: 625, y: 528, zoom: 6.2 } },
-    cut(AT_DOOR.together, { ...CUSTOMER, zoom: 3.88 }),
+    { at: 6.4, until: 7.8, view: { x: 625, y: 537, zoom: 6.2 } },
+    cut(AT_DOOR.together, { ...CUSTOMER, zoom: 3.64 }),
     { at: AT_DOOR.together, until: AT_DOOR.toLabel, view: CUSTOMER },
     cut(AT_DOOR.toLabel, { ...LABEL, zoom: 3.5 }),
     { at: AT_DOOR.toLabel, until: AT_DOOR.toTag, view: LABEL },
@@ -153,16 +153,16 @@ export const AT_THE_DOOR: SceneScript = {
       until: AT_DOOR.toVoltkit,
       view: { x: 625, y: 575, zoom: 9.3 },
     },
-    cut(AT_DOOR.toVoltkit, { x: 634, y: 454, zoom: 4.3 }),
-    { at: AT_DOOR.toVoltkit, until: 17.6, view: { x: 638, y: 453, zoom: 4.4 } },
-    cut(AT_DOOR.toTen, { x: 690, y: 474, zoom: 3.8 }),
-    { at: AT_DOOR.toTen, until: 21.1, view: { x: 690, y: 478, zoom: 3.92 } },
+    cut(AT_DOOR.toVoltkit, { x: 634, y: 483, zoom: 3.72 }),
+    { at: AT_DOOR.toVoltkit, until: 17.6, view: { x: 638, y: 484, zoom: 3.8 } },
+    cut(AT_DOOR.toTen, { x: 690, y: 481, zoom: 3.8 }),
+    { at: AT_DOOR.toTen, until: 21.1, view: { x: 690, y: 485, zoom: 3.92 } },
     // (The box, all of it, and the wet boards beside it: nobody there.)
-    cut(AT_DOOR.toStep, { x: 621, y: 463, zoom: 5.75 }),
+    cut(AT_DOOR.toStep, { x: 621, y: 499, zoom: 4.85 }),
     {
       at: AT_DOOR.toStep,
       until: AT_DOOR.toMossloth,
-      view: { x: 621, y: 463, zoom: 5.9 },
+      view: { x: 621, y: 499, zoom: 4.96 },
     },
     cut(AT_DOOR.toMossloth, { x: 571, y: 486, zoom: 3.75 }),
     cut(AT_DOOR.toLift, LIFT),

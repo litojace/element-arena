@@ -1,7 +1,7 @@
 /** Episode 1, the walk: a whole day, one step, and the night. */
 import type { SceneScript } from "../../engine/scene";
 import { cut } from "../../engine/camera";
-import { BEND_VIEW, BRIDGE_VIEW, CAMP, MOSSLOTH_AT } from "./the-road";
+import { BEND_VIEW, BOX_ALONE, BRIDGE_VIEW, MOSSLOTH_AT } from "./the-road";
 
 export const STEP = {
   /** In on one foot: it comes up, and hangs. */
@@ -14,8 +14,9 @@ export const STEP = {
   down: 2,
   praises: 2.05,
   night: 3.6,
-  pushes: 4,
-  dims: 4.8,
+  /** In on the box, until nothing else is there; and the flame sinks. */
+  pushes: [4.1, 6],
+  dims: 5.8,
   black: 6.9,
   seconds: 7.6,
 } as const;
@@ -57,11 +58,7 @@ export const SECOND_STEP: SceneScript = {
     { at: STEP.lifts, until: STEP.lifts + 0.7, view: ITS_FOOT },
     { at: STEP.backs[0], until: STEP.backs[1], view: BRIDGE_VIEW },
     cut(STEP.night, BEND_VIEW),
-    {
-      at: STEP.pushes,
-      until: STEP.seconds,
-      view: { x: CAMP.box.x - 52, y: 660, zoom: 2.22 },
-    },
+    { at: STEP.pushes[0], until: STEP.pushes[1], view: BOX_ALONE },
   ],
   soundWords: [],
   sounds: [

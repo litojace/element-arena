@@ -19,7 +19,12 @@ export interface MarkedSubject extends Marked {
 export interface SubjectSeen extends MarksSeen {
   name: Subject;
   of: number;
+  /** How far down the frame its lowest spot is, in pixels. */
+  low: number;
 }
+/** What is there to be read, or looks at us: no app may write over it. */
+export const isRead = (name: Subject) =>
+  name !== "the box" && !name.endsWith("feet");
 /** As big as a mark is, in the picture's own points. */
 const DOT = 2.5;
 
@@ -96,4 +101,5 @@ export const measureSubjects = async (
     })
   ).map(({ name, spots, shows, inPicture }) => ({
     ...{ name, shows, inPicture, of: spots.length },
+    low: Math.max(...spots.map(({ y }) => y)),
   }));

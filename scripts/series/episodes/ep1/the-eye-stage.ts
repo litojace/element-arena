@@ -10,6 +10,7 @@ import { bump, ease, mix } from "../../engine/time";
 import { drawBranch, paintNearPines, type Lean } from "../../places/near-pines";
 import { openWoods } from "../../places/woods";
 import { drawWatcher, type Look, type Smear } from "../../props/ink-eye";
+import { drawCloudShade } from "../../props/cloud-shade";
 import { MORNING, morningCast, morningThings } from "./morning";
 import { stumpBy } from "./road-things";
 import { EYE } from "./the-eye";
@@ -96,7 +97,7 @@ const voltkit = (t: number): Acting => ({
     seated(s, "voltkit");
     alive(s, t, 3, 1);
     s.p.head.rotation += 0.1 * bump(t, 0.4, 2.4) - 0.1 * bump(t, 2.6, 4.6);
-    s.shut(blinks(t, [0.9, 3, 6.4, 9.1, 13.5]));
+    s.shut(blinks(t, [0.9, 3, 6.4, 9.1, 11.6]));
   },
 });
 const pyranda = (t: number): Acting => ({
@@ -156,6 +157,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
       }),
       lightAt: () => ({ night: MORNING, lights: [] }),
       over(c, t) {
+        drawCloudShade(c, ease(t, ...EYE.clouds));
         const back = ease(t, EYE.backs + 0.6, EYE.farBack - 0.6);
         if (back <= 0) return;
         c.save();
