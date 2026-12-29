@@ -3,6 +3,8 @@ import {
   SPIRE_ITEMS,
   type SpireItem,
 } from "../../packages/shared/src/spire-items";
+import { spireEnd } from "../../apps/client/src/results/end/spire-end";
+import { finishedClimb } from "../helpers/finished-rooms";
 import { nextPrize, nextPrizeIn } from "../../apps/client/src/spire/prize/next";
 import { prizeCards, wonOn } from "../../apps/client/src/spire/prize/reveal";
 import {
@@ -82,6 +84,26 @@ describe("the Spire's page", () => {
     expect(spireMarkup(view, data(70), catalogue)).not.toContain(
       "data-spire-prize",
     );
+  });
+});
+
+describe("a climb the boss ended", () => {
+  const held = (bossLeft?: number) => {
+    const s = finishedClimb(false, 10, 9);
+    s.raid!.spire!.bossLeft = bossLeft;
+    return spireEnd({ state: s, myId: "me", highest: 9 });
+  };
+  it("says how much of it was left, a sliver never as none", () => {
+    expect(held(0.234).line).toBe("Ascendant Cragmuff had 23% left");
+    expect(held(0.004).line).toBe("Ascendant Cragmuff had 1% left");
+  });
+  it("says the time where no boss was fought, or an older server sent none", () => {
+    expect(held().line).toMatch(/^Climb time/);
+  });
+  it("says where the next climb starts, over the button that starts it", () => {
+    const v = held(0.5);
+    expect(v.ready).toMatch(/From floor \d+$/);
+    expect(v.main?.id).toBe("raid-retry");
   });
 });
 
