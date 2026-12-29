@@ -51,7 +51,8 @@ describe("Inkpurr drawn in a comic", () => {
     for (const set of ["setDepth", "setPosition", "setScale", "setAlpha"])
       layer[set] = () => layer;
     const makeRig = await prepareInkpurr({ copy });
-    const rig = makeRig({ add: { graphics: () => layer } } as never, 1);
+    const scene = { add: { graphics: () => layer }, textures: { list: {} } };
+    const rig = makeRig(scene as never, 1);
     const order = { who: "inkpurr", facing, light: 0.75 } as never;
     rig.render({ order, held: "idle", mood: "happy" } as never, 0, 0, 0, 1, 1);
     return painted.at(-1) as InkpurrLook;
