@@ -50,7 +50,7 @@ something new on its head.
 ## 0:04 · Last door on the lake (11 s)
 
 **CAMERA:** Blue dusk. A snowy shore, lamp posts just lit, a snowman, pines. Fog lies on a frozen lake; far out in it, the small shape of a door.
-**ACTION:** Voltkit marches onto the ice, the chalk-**7** box on its head. Its feet shoot forward; it catches box and
+**ACTION:** Voltkit marches onto the ice, the chalk-**7** box on its head, a loose end of its rope trailing behind. Its feet shoot forward; it catches box and
 balance in one lucky spin and bows. Pyranda, in a thick sweater and a bobble hat, the only one who
 dressed for this, puts one toe on the ice. The whole lake **groans**, long and low, from one
 shore to the other.
@@ -65,7 +65,7 @@ shore to the other.
 
 ## 0:15 · Eight arms (15 s)
 
-**CAMERA:** A little from above, close on the feet, moving with them past the reeds. White frost, then a stretch of clear black ice.
+**CAMERA:** A little from above, moving with them past the reeds. Their feet walk along the top of the picture (about y 500), the heads cut off by its edge: nearly all of the picture is ice. White frost, then a stretch of clear black ice.
 **ACTION:** Three pairs of feet. And **under** the ice something wide and dark, at exactly their speed. They stop. It stops.
 They go. It goes. Only Pyranda is looking down.
 
@@ -158,7 +158,7 @@ lake. It sits down against the **back half** of the box's end like against a pil
 
 ## 1:27 · No (16 s)
 
-**ACTION:** Voltkit pulls at the box with both feet against Mossloth. Nothing. Mossloth snores. Glacelle floats up: at last
+**ACTION:** Voltkit grabs the **loose end of the box's rope**, plants both feet on Mossloth's belly and pulls, hanging in the air, nose to nose with it. So it pulls the box against the very one who leans on it. Nothing. Mossloth snores. Glacelle floats up: at last
 something that holds still. It breathes out. The ice all round Mossloth turns white as milk. The breath reaches the box…
 **ACTION:** …and a low **Ember Curtain** sweeps up in front of it. Behind the embers stands Pyranda, legs shaking, not
 hiding its face.
@@ -207,7 +207,7 @@ floats down on the other side of the box, near the fire but not too near. The he
 
 ## 2:10 · Nobody (17 s)
 
-**CAMERA:** Down through the clear window, into the black water, and turn: we look **up**. Far above, a round window of orange light, one and a half champions wide, and in it, **as dark shapes only**, the box's underside and four sleepers from below. All of them are asleep now: Glacelle hangs in the air like a balloon, over a free stretch of the window where nobody covers it, and has
+**CAMERA:** Down through the clear window, into the black water, and turn: we look **up**. Far above, a round window of orange light, a good one and a half champions wide (1.6), its middle a little behind the box, and in it, **as dark shapes only**, the box's underside and four sleepers from below. All of them are asleep now: Glacelle hangs in the air like a balloon, over a free stretch of the window where nobody covers it, and has
 turned away with the wind. The flame burns low and red.
 **ACTION:** Between us and the light, slowly, from every side, **eight arms**. They stop. One pink eye opens and looks up
 through the window.
@@ -296,7 +296,7 @@ The lake is the quietest file of all (it peaks at -28 dB), and it is the most im
   not for more jokes: it goes to the two seconds before the knock, the chalk and the clue. If the voices push it over, the boat (Run 2) goes first, about 4 s; the
   door gag then moves to Run 1. The two seconds before the knock are never cut.
 - **Has seen only episode 3, the strongest objection:** "Pyranda has **seen** eight arms under the ice. Nobody would then lie
-  down to sleep on that ice. Either it is stupid, or the film is." **Answer:** three reasons, all on the screen. Mossloth is asleep against the box and can't be moved (Voltkit tries, with both feet). Pyranda will not leave the box. And it says aloud that it is
+  down to sleep on that ice. Either it is stupid, or the film is." **Answer:** three reasons, all on the screen. Mossloth is asleep against the box and can't be moved (Voltkit tries, on the rope, with both feet). Pyranda will not leave the box. And it says aloud that it is
   afraid of "whatever's under us". It isn't careless, it is scared and it stays: that is the episode. That is also why
   Voltkit may not see the shadow: if all three knew, they would run.
 - **Second objection, horror fan:** "Chalk without a hand is a cheat if somebody was there." **Answer:** nothing is hidden by a

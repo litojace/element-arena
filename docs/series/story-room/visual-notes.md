@@ -84,3 +84,11 @@ Branch `claude/series-ep1-arms-1798453`, commit 71055f261, `scripts/series/block
 | Cheek on the lid | The box is as high as its chin                        | Cheek against the lid's edge                                                                                                                                    |
 | "Wait!"          | Arms can't go round the box                           | It throws itself in between, mitts flat on the box. So its own push sends the box away                                                                          |
 | Last picture     | In a ring the front ones hide the others              | Nobody before the box. Mossloth turned away, asleep again: one more joke, and its back is seen for an honest reason                                             |
+
+**Second round** (commit 6a485abb8, `ep4-spin-feet-pull-window.jpg`):
+
+- **1:27, the pull:** Voltkit's arms are too short to pull the box with its feet on Mossloth. It pulls on the loose end of the rope, which is there from the first shot on.
+- **0:15, the feet:** three pairs side by side don't fit a close shot. Feet at the top, heads cut off, the ice and the shape fill the rest.
+- **2:10, the window:** 1.6 champions wide instead of 1.4, its middle a little behind the box, now that Mossloth has sunk forward.
+- **0:04, the spin:** the number can be read until 45 degrees of turn; start and end the spin with the front to us.
+- **Ep 3, 40:** right, Coilemur can't hug the box. Sitting a fifth of a champion higher, its mitts lie flat on the lid.
