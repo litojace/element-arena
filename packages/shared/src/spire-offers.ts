@@ -36,6 +36,8 @@ export interface SpireDeal {
   deal: number;
   seat: number;
   owned?: SpireBlessings;
+  /** Climbing with nobody else: no card that only helps teammates. */
+  alone?: boolean;
   /**
    * The rares this seat may get (spireRaresFor); empty for an app that
    * doesn't know them.
@@ -48,6 +50,9 @@ export interface SpireDeal {
 /** Does anything in this kit give health back? (Overflow needs it to.) */
 export const kitHeals = (kit: { basic: Ability; skills: readonly Ability[] }) =>
   [kit.basic, ...kit.skills].some((a) => !!(a.heal || a.drain || a.rewind));
+/** The ordinary cards that would do something for this climber. */
+export const spireCommonsFor = (alone = false) =>
+  SPIRE_COMMON_IDS.filter((id) => id !== "rally" || !alone);
 /** The rares that would do something for this climber. */
 export const spireRaresFor = (can: { heal: boolean; pet: boolean }) =>
   SPIRE_RARE_IDS.filter(
@@ -86,11 +91,12 @@ export function spireOffer(d: SpireDeal): SpireBlessingId[] {
   const owned = d.owned ?? {},
     open = (d.rares ?? []).filter((id) => canStack(id, owned));
   if (d.allRare && open.length >= SPIRE_OFFER) return rareChoice(d, open);
-  const three = spireBlessingOffer(d.seed, d.deal, d.seat, owned);
+  const commons = spireCommonsFor(d.alone),
+    three = spireBlessingOffer(d.seed, d.deal, d.seat, owned, commons);
   // The missing half of a pair is dealt until it is taken; short of that,
   // something to stack.
-  const missing = SPIRE_COMMON_IDS.filter((id) => pairCompletedBy(id, owned)),
-    stacks = SPIRE_COMMON_IDS.filter((id) => owned[id] && canStack(id, owned)),
+  const missing = commons.filter((id) => pairCompletedBy(id, owned)),
+    stacks = commons.filter((id) => owned[id] && canStack(id, owned)),
     wanted: readonly SpireBlessingId[] = missing.length ? missing : stacks;
   if (wanted.length && !three.some((id) => wanted.includes(id)))
     three[three.length - 1] = shuffled(wanted, d, 103)[0];

@@ -152,6 +152,20 @@ describe("the Spire's cards", () => {
     expect(spireRaresFor({ heal: false, pet: false })).not.toContain("buddy");
     expect(spireRaresFor({ heal: true, pet: true })).toEqual(all);
   });
+  it("leave out Rally for someone climbing alone, even one they could stack", () => {
+    const rally = (alone: boolean) =>
+      SEEDS.filter((seed) =>
+        spireOffer({
+          seed,
+          deal: 4,
+          seat: 0,
+          alone,
+          owned: { rally: 1 },
+        }).includes("rally"),
+      ).length;
+    expect(rally(true)).toBe(0);
+    expect(rally(false)).toBeGreaterThan(0);
+  });
   it("know which kits heal", () => {
     const healers = (Object.keys(CHARACTERS) as CharacterId[]).filter((id) =>
       kitHeals(CHARACTERS[id]),

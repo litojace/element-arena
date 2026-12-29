@@ -140,6 +140,7 @@ describe("a climb resumed past the elite (the server)", () => {
         deal: round + 1,
         seat: 0,
         owned: mine,
+        alone: true,
       });
       expect(s.offers.p0).toEqual(offer);
       mine[offer[0]] = (mine[offer[0]] ?? 0) + 1;
@@ -162,6 +163,24 @@ describe("a climb resumed past the elite (the server)", () => {
       a.pickRite("p0", offer[0]);
       until(a, () => a.phase !== "intermission", 3);
     }
+  });
+  it("never deals Rally to someone climbing alone, whom nobody can revive", () => {
+    /** Every card dealt to the first seat over the skipped floors. */
+    const dealt = (chars: number, seed: number) => {
+      const a = resumed({ chars });
+      a.spire.seed = seed;
+      const seen: string[] = [];
+      for (let round = 1; round <= 5; round++) {
+        seen.push(...a.raid.spire!.offers.p0);
+        for (const p of a.heroes())
+          a.pickRite(p.id, a.raid.spire!.offers[p.id][0]);
+        until(a, () => a.phase !== "intermission", 3);
+      }
+      return seen;
+    };
+    const seeds = Array.from({ length: 12 }, (_, i) => i * 7919 + 1);
+    expect(seeds.flatMap((seed) => dealt(1, seed))).not.toContain("rally");
+    expect(seeds.flatMap((seed) => dealt(2, seed))).toContain("rally");
   });
   it("picks the first card for anyone who doesn't choose in time", () => {
     const a = resumed({ chars: 2 });
@@ -198,6 +217,7 @@ describe("a climb resumed past the elite (the server)", () => {
         deal: 7,
         seat: 0,
         owned: s.blessings.p0,
+        alone: true,
       }),
     );
   });

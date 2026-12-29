@@ -1864,8 +1864,9 @@ export function spireBlessingOffer(
   floor: number,
   seat: number,
   owned: SpireBlessings = {},
+  cards: readonly SpireCommonId[] = SPIRE_COMMON_IDS,
 ): SpireBlessingId[] {
-  const open = SPIRE_COMMON_IDS.filter(
+  const open = cards.filter(
     (id) => (owned[id] ?? 0) < SPIRE_BLESSINGS[id].values.length,
   );
   return open

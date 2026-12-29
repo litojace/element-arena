@@ -926,6 +926,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         deal: this.dealt,
         seat,
         owned,
+        alone: this.heroes().length === 1,
         rares: this.raresKnown(p.id)
           ? spireRaresFor({
               heal: kitHeals(this.kit(p)) || !!owned.leech || !!owned.harvest,
