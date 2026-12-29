@@ -15,6 +15,7 @@ import { CELL, CELL_SCALE, createFigures } from "./figures";
 import { createLighting } from "./light";
 import { newCanvas, put } from "./paint";
 import type { Placed } from "./stage";
+import type { Tails } from "./tails";
 
 /** A champion's height in rig units. */
 export const RIG_TALL = 85;
@@ -110,6 +111,8 @@ export async function createStudio(
     sizeOf,
     drawCell,
     contactShadow,
+    /** Tails that bend, once a film has asked for them (engine/tails.ts). */
+    tails: undefined as Tails | undefined,
     /** Every arm a scene bent in this frame, for check-arms.mts. */
     armsDrawn: [] as (BentArm & { arm: ArmPart })[],
     /** Every pair of goggles a scene laid itself in this frame, for check-bands.mts. */

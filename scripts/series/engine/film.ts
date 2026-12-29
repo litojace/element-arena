@@ -92,6 +92,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     const { scene, at, poseAt } = await comeTo(t);
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
+    if (studio.tails) studio.tails.drawn.length = 0;
     studio.limbsDrawn.length = 0;
     studio.goggles.length = 0;
     studio.lidsDrawn.length = 0;

@@ -299,9 +299,12 @@ export function drawFigure(
     drawTurned(studio, p, "tail", studio.figures.joint(p.id, "tail"), tail);
     markTail(studio, p, ...tailOf(studio, p));
   }
+  // (From behind, it is what is nearest.)
+  const tailIsNearest = studio.figures.facing(p.id) === "up";
+  if (!tailIsNearest) drawBentTail(studio, p);
   if (ears) drawEarsOut(studio, p, ears);
   const turned: readonly Part[] = [
-    ...(tail ? (["tail"] as const) : []),
+    ...(tail || p.tail ? (["tail"] as const) : []),
     ...(flame ? (["flame"] as const) : []),
     ...(ears ? EARS : []),
   ];
@@ -315,8 +318,15 @@ export function drawFigure(
     hugs,
   );
   if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
+  if (tailIsNearest) drawBentTail(studio, p);
   c.restore();
   studio.built?.push({ p, view: c.getTransform() });
+}
+function drawBentTail(studio: Studio, p: Placed) {
+  if (!p.tail) return;
+  if (!studio.tails)
+    throw new Error(`${p.id}'s tail is to bend, and no film asked for tails`);
+  studio.tails.draw(studio, p, p.tail);
 }
 /** Behind its head, as they are. */
 function drawEarsOut(studio: Studio, p: Placed, by: number) {

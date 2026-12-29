@@ -7,6 +7,7 @@ import type { Cling } from "../props/cling";
 import type { OverTheLid } from "../props/over-the-lid";
 import type { SceneScript } from "./scene";
 import type { Studio } from "./studio";
+import type { TailPose } from "./tail-chain";
 
 /** A figure in a place: its feet, its size, and how it is drawn. */
 export interface Placed {
@@ -58,6 +59,8 @@ export interface Placed {
     readonly tail?: number;
     readonly ears?: number;
   };
+  /** Its tail, bent by the scene in place of the rig's own (engine/tails.ts). */
+  tail?: TailPose;
   /** Arms the scene bends itself: the rig's own stay out of sight. */
   arms?: readonly ArmPose[];
   /** And its legs, both or none, as the arms (engine/legs.ts). */

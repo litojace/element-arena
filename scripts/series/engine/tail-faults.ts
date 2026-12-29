@@ -1,0 +1,75 @@
+/** What a posed tail must not do (HANDOVER.md, "Tails"). */
+import type { Ground, Station } from "./tail-chain";
+
+/** Something solid near it, in the chain's own units. */
+export interface Thing {
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** How far into something its edge may press, in art units. */
+const PRESSES = 1.2;
+/** How far to the other side of its root it may show: its own feet are there. */
+const OWN_FEET = 12;
+/** A flame or a bead nearer to its body than this is behind its head or its wing. */
+const FIRE_CLEAR = 63.5;
+/** Turned from the drawing's own heading by more, its cut end shows. */
+const ROOT_TURNS = 55;
+const DEGREES = 180 / Math.PI;
+
+export function tailFaults(
+  rest: readonly Station[],
+  chain: readonly Station[],
+  ground?: Ground,
+  things: readonly Thing[] = [],
+  /** Its light, a flame or a bead, could be hidden: its body is before it. */
+  lit = false,
+): string[] {
+  const faults: string[] = [],
+    step = Math.hypot(chain[1].x - chain[0].x, chain[1].y - chain[0].y);
+  if (Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS)
+    faults.push("its cut root shows");
+  const over = (what: string, by: number) => {
+    if (by > PRESSES) faults.push(`${what} by ${by.toFixed(1)}`);
+  };
+  // (Its first links are inside the body.)
+  const seen = chain.slice(6);
+  if (ground)
+    over(
+      "through the ground",
+      Math.max(
+        ...seen
+          .filter(({ x }) => ground.ends === undefined || x < ground.ends)
+          .map(({ y, half }) => y + half - ground.under),
+      ),
+    );
+  over(
+    "over its own feet",
+    Math.max(...seen.map(({ x, half }) => half - x - OWN_FEET)),
+  );
+  for (const { name, x, y, w, h } of things)
+    over(
+      `through ${name}`,
+      Math.max(
+        ...seen.map((it) => {
+          const dx = Math.max(x - it.x, 0, it.x - x - w),
+            dy = Math.max(y - it.y, 0, it.y - y - h);
+          return it.half - Math.hypot(dx, dy);
+        }),
+      ),
+    );
+  const [tip] = chain.slice(-1);
+  if (lit && tip.x < FIRE_CLEAR)
+    faults.push(`its light ${(FIRE_CLEAR - tip.x).toFixed(1)} behind its body`);
+  // Bent tighter than half its thickness, its inner side folds over.
+  const tight = Math.max(
+    ...chain.slice(1).map(({ heading, half }, i) => {
+      const turn = Math.abs(heading - chain[i].heading) / DEGREES;
+      return (half * turn) / step;
+    }),
+  );
+  if (tight > 1) faults.push(`folded over itself ${tight.toFixed(2)} times`);
+  return faults;
+}
