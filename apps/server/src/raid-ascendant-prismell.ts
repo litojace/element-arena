@@ -1024,6 +1024,9 @@ export function AscendantPrismellRules<B extends PrismClass>(Base: B) {
     }
 
     // ------------------------------------------------------ Other reads
+    protected override relayBurn() {
+      return this.prismAscendant() ? A.burn : super.relayBurn();
+    }
     override damage(
       target: Fighter,
       amount: number,

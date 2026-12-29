@@ -705,6 +705,13 @@ export const ASCENDANT_PRISMELL = {
   /** The open shield lasts this long (the raid: 5 s), × the party's windows. */
   expose: 3.8,
   /**
+   * Health a second the light takes from its carrier (the raid: 6), before the
+   * tier's damage. Carrying it is the only way to open the shield, so it can't
+   * be dodged: at the raid's number it was half of all that hurt a climber in
+   * the 30 seconds before a fall (29 Dec 2026, scripts/balance/spire-climb).
+   */
+  burn: 3,
+  /**
    * The skylight windows an Eclipse moves the light between: one skylight
    * (the raid's own place first), or the last chapter's pair with a party.
    * Every window has a mirror within a raider's reach of its light.
@@ -902,10 +909,20 @@ export const ASCENDANT_LUMIWICK = {
    */
   phoneControls: SPIRE_PHONE_CONTROLS,
   controlMargin: 12,
-  /** The open heart lasts this long (the raid: 5 s), × the party's windows. */
-  expose: 3.5,
-  /** Seconds a raider stands in a ring to light it (the raid: 2). */
-  light: 2.6,
+  /**
+   * The open heart lasts this long (the raid: 5 s), × the party's windows, and
+   * a raider stands `light` seconds in a ring to light it (the raid: 2). One
+   * climber lights all three rings: at 3.5 s and 2.6 s most lone climbs ended
+   * with two thirds of its health left (29 Dec 2026).
+   */
+  expose: 4.6,
+  light: 2.2,
+  /**
+   * Seconds an ember is drawn before it lands (the raid: 1.2). They fall on
+   * whoever stands in a ring to light it, so they come with time to step out:
+   * no attack ended more climbs (29 Dec 2026, scripts/balance/spire-climb).
+   */
+  rainDelay: 1.6,
   /**
    * Snuffing Gale: Lumiwick blows a cold gale down a lane (`width` px each
    * side of its line) from itself through a brazier that burns or is being

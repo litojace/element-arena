@@ -633,6 +633,9 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
      * Embers where `target` usually dodges to, once the boss trusts their
      * habit (standing still is the raid's own circle on them).
      */
+    protected override rainDelay() {
+      return this.lumiAscendant() ? A.rainDelay : super.rainDelay();
+    }
     protected rainOnHabit(target: Fighter) {
       const habit = this.lumiHabitOf(target.id);
       if (!habit) return;
@@ -642,7 +645,15 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
         ),
         y = Math.max(100, Math.min(800, target.y + habit.y * A.habit.offset));
       Object.assign(
-        this.warn("ember-rain", x, y, x, y, E.rain.radius, E.rain.delay + 0.1),
+        this.warn(
+          "ember-rain",
+          x,
+          y,
+          x,
+          y,
+          E.rain.radius,
+          this.rainDelay() + 0.1,
+        ),
         { targetId: target.id },
       );
       this.lumiReads.habits++;
@@ -878,7 +889,7 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
               keeper.x,
               keeper.y,
               E.rain.radius,
-              E.rain.delay,
+              this.rainDelay(),
             ),
             { followUp: true, targetId: keeper.id },
           );

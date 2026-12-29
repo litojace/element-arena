@@ -621,6 +621,10 @@ export class PrismatailArena extends RaidArena {
   protected restX() {
     return [1000, 1040, 1080][this.raid.phase - 1];
   }
+  /** Health a second the light takes from whoever carries it. */
+  protected relayBurn(): number {
+    return P.burn;
+  }
   protected relayRange() {
     return P.range + (this.raid.trait === "dazzling" ? 60 : 0);
   }
@@ -759,7 +763,11 @@ export class PrismatailArena extends RaidArena {
       if (carriers.has(p.id) && !this.hasRite(p, "polished")) {
         const before = this.burnAt.get(p.id) ?? this.time;
         if (this.time - before >= 0.5) {
-          this.damage(p, P.burn * Math.min(0.55, this.time - before), boss.id);
+          this.damage(
+            p,
+            this.relayBurn() * Math.min(0.55, this.time - before),
+            boss.id,
+          );
           this.burnAt.set(p.id, this.time);
         } else if (!this.burnAt.has(p.id)) this.burnAt.set(p.id, this.time);
       } else this.burnAt.delete(p.id);
