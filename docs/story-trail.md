@@ -240,10 +240,13 @@ A window far wider than tall (1920×500, 3840×1080) sees past the far
 picture's end: the view shows the same picture again there, mirrored
 (`.wt-far-pic.is-past`), so its edge meets itself with no seam.
 
-The sky also shows the comic's `vale-clouds` (drifting, 97 s, fading at
-its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
-(width × height × 4, not measured in a memory dump): far 7.1 MB, chapter
-1's ground 11.2 MB (eight stages), clouds 4.1 MB (shared with the comic).
+The sky of a trail painted on canvas by day also shows its comic's clouds
+(drifting, 97 s, fading at its loop's ends), and `vale-birds` glide across
+every 23 s; chapter 1's own clouds are in its sky, still. Decoded size
+(width × height × 4, not measured in a memory dump): on canvas, a far layer
+is 7.1 MB and an eight-stage ground 11.2 MB. Chapter 1's far land is 14 MB
+in two pieces and its ground 36 MB in three of 12 MB, of which a phone shows
+one or two at a time.
 
 ## Adding a chapter
 
