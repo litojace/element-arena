@@ -84,8 +84,8 @@ const voltkitsTail = (t: number) =>
     sway: (then) => 3 * Math.sin(then * 1.9),
     cuts: NINE_IT_IS.cuts,
   });
+/** (Mossloth sleeps on, past the picture's edge.) */
 export const wakingCast = (t: number): Placed[] => [
-  sitting("mossloth"),
   { ...SLEEPER, tail: voltkitsTail(t) },
   {
     ...sitting("pyranda"),

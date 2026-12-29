@@ -732,6 +732,13 @@ the same backdrop says that they haven't got anywhere. Each place is one file in
 All three have one eye line and one road, so figures can go from one to another.
 Grass, flowers and the fine stone are shared (`places/meadow.ts`).
 
+### No slice at the picture's edges (28 Dec, every episode)
+
+At the left and the right edge somebody is in the picture or out of it: no half
+of a nose, no slice of an ear, no half of a tail's bead or flame. A camera that is
+on its way may pass over one; a shot that holds may not. No check knows this rule:
+look at the edges of a still for each second of the film, side by side.
+
 ### The box has depth (28 Dec, every episode)
 
 - `props/box-view.ts` says how it is turned, tipped and seen; `box-in-view.ts`

@@ -33,11 +33,11 @@ const CLUMPS = [
   [0.17, 0.72, 0.11],
   [0.03, 0.68, 0.13],
   [-0.1, 0.62, 0.11],
-  [-0.22, 0.58, 0.08],
-  [0.23, 0.57, 0.09],
-  [0.12, 0.55, 0.1],
-  [-0.15, 0.48, 0.07],
-  [0.2, 0.45, 0.06],
+  [-0.17, 0.58, 0.1],
+  [0.17, 0.57, 0.11],
+  [0.08, 0.53, 0.1],
+  [-0.09, 0.51, 0.08],
+  [0.1, 0.48, 0.07],
 ] as const;
 
 /** A piece of trunk or limb, from one width to another. */
@@ -62,16 +62,26 @@ function paintTrunk(c: C, x: number, y: number, tall: number, seed: number) {
   fill.addColorStop(0.45, css(mix(BARK.lit, BARK.shade, 0.2)));
   fill.addColorStop(1, css(BARK.shade));
   c.fillStyle = fill;
-  // Limbs first: they come from behind it, up and out.
+  /** The trunk's middle, so far up it. */
+  const middleAt = (up: number) => {
+    const k = up / 0.93;
+    return (
+      x + 2 * k * (1 - k) * (bend + (top[0] - x) / 2) + k * k * (top[0] - x)
+    );
+  };
+  // Limbs first: each comes from behind the trunk, close under its leaves, goes
+  // out and bends up into the middle of them. The rest are all in the leaves.
   for (const [i, [across, up]] of CLUMPS.entries()) {
-    if (i < 3 || i % 2) continue;
-    const root = up - 0.2 - 0.04 * hash01(seed, i);
+    if (Math.abs(across) < 0.09 || up > 0.75) continue;
+    const root = up - 0.05 - 0.02 * hash01(seed, i),
+      from = middleAt(root),
+      out = x + across * tall - from;
     limb(
       c,
-      [x + bend * 0.5, y - tall * root],
-      [x + across * tall, y - tall * up],
-      across * tall * 0.16,
-      [wide * 0.24, wide * 0.08],
+      [from, y - tall * root],
+      [from + out * 0.8, y - tall * (up - 0.005)],
+      out * 0.26,
+      [wide * 0.5, wide * 0.1],
     );
     c.fill();
     ink(c, 1.1, 0.45);
@@ -88,7 +98,7 @@ function paintTrunk(c: C, x: number, y: number, tall: number, seed: number) {
       side = hash01(i, seed) < 0.5 ? -1 : 1,
       long = wide * (0.4 + 0.9 * hash01(i, seed + 3)),
       k = up / 0.93,
-      at = x + 2 * k * (1 - k) * (bend + (top[0] - x) / 2) + k * k * bend * 0.4;
+      at = middleAt(up);
     c.globalAlpha = 0.45 + 0.4 * hash01(i, seed + 5);
     c.beginPath();
     c.ellipse(

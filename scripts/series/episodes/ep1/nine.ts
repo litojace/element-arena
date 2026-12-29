@@ -57,7 +57,7 @@ const NEAR_PYRANDA = { x: 1645, y: 715, zoom: 3 } as const;
 /** Over whose head each of the three answers stands, in the frame. */
 const SAYS_X = { voltkit: 340, pyranda: 705, mossloth: 540 } as const;
 /** The two that answer at once; then the one that does not, alone. */
-const TWO_PAIRS = { x: 1600, y: 709, zoom: 3.2 } as const;
+const TWO_PAIRS = { x: 1590, y: 709, zoom: 3.06 } as const;
 const THIRD_PAIR = { x: 1369, y: 633, zoom: 4.9 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
 export const ALL_THREE = { x: 1522, y: 664, zoom: 2.1 } as const;
