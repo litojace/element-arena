@@ -24,6 +24,9 @@ const FLAME_UP = { bends: [2, 20, 46, 70, 88] } as const;
 const FLAME_IN = { bends: [2, 27, 58, 81, 94] } as const;
 const pyra = (name: Parameters<typeof tailOf>[1]) => tailOf("pyranda", name);
 
+/** Voltkit's at the door: its bead whole between his cheek and the post. */
+const BY_THE_POST = { bends: [2, 30, 58, 82, 95] } as const;
+
 export const COLD_OPEN_TAILS = {
   /** Thrown up, he leaves it behind: it is drawn out after him, then whips
    *  round past him. */
@@ -60,6 +63,10 @@ export const DOOR_TAILS = {
    *  against the weight. */
   voltkit: [
     { at: 0, pose: volt("rests") },
+    { at: AT_DOOR.toLabel, pose: BY_THE_POST, over: 0 },
+    // (Alone, his head leans over to that side.)
+    { at: AT_DOOR.toVoltkit, pose: volt("rests"), over: 0 },
+    { at: AT_DOOR.toTen, pose: BY_THE_POST, over: 0 },
     { at: AT_DOOR.toLift, pose: volt("rests"), over: 0 },
     {
       at: AT_DOOR.toLift + 0.05,
@@ -69,7 +76,7 @@ export const DOOR_TAILS = {
   ],
   /** He comes up to it with it low, and at what he reads it is stiff. */
   pyranda: [
-    { at: 0, pose: { bends: [-10, 13, 43, 75, 95] } },
+    { at: 0, pose: { bends: [-4, 19, 50, 78, 95] } },
     { at: AT_DOOR.toLabel + 0.1, pose: FLAME_IN, over: 0.6, whips: 6 },
     {
       at: AT_DOOR.toTen,

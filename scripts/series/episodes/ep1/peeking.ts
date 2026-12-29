@@ -77,9 +77,9 @@ export const PEEKING: SceneScript = {
     {
       at: PEEK.toPupils,
       until: PEEK.toPupils,
-      view: { x: 610, y: 500, zoom: 4.84 },
+      view: { x: 612, y: 500, zoom: 4.66 },
     },
-    { at: PEEK.toPupils, until: 18.4, view: { x: 610, y: 500, zoom: 4.9 } },
+    { at: PEEK.toPupils, until: 18.4, view: { x: 612, y: 500, zoom: 4.72 } },
   ],
   soundWords: [],
   sounds: [
