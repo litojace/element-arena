@@ -5,6 +5,7 @@
  */
 import { INSIDE, TONGUE } from "../../../engine/talking-heads";
 import { rgbOf } from "../../../engine/alone";
+import { newCanvas } from "../../../engine/paint";
 import { clamp } from "../../../engine/time";
 
 /** Flour in light, and how much of a shade under it still shows. */
@@ -60,6 +61,28 @@ function lies(amount: number, x: number, y: number) {
   return soft(line - EDGE, line + EDGE, at);
 }
 
+/** White over one pixel of `data`: `k` of it, 0 to 1. Ink stays ink. */
+function whiten(data: Uint8ClampedArray, i: number, much: number) {
+  const light = (0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255,
+    k = THICK * soft(INK[0], INK[1], light) * much,
+    shade = 1 - SHADES * (1 - light);
+  for (let ch = 0; ch < 3; ch++)
+    data[i + ch] += (FLOUR[ch] * shade - data[i + ch]) * k;
+}
+/** Where `kept` shows the same as `data`, or a mouth is: left as it is. */
+function staysClean(
+  data: Uint8ClampedArray,
+  i: number,
+  kept: Uint8ClampedArray,
+) {
+  const same =
+    kept[i + 3] > 128 &&
+    Math.abs(data[i] - kept[i]) +
+      Math.abs(data[i + 1] - kept[i + 1]) +
+      Math.abs(data[i + 2] - kept[i + 2]) <
+      24;
+  return same || isInMouth(data[i], data[i + 1], data[i + 2]);
+}
 /** Flour what `picture` has; `clean` is drawn alone and whatever of it shows
  *  there stays as it is. */
 export function flour(
@@ -72,23 +95,62 @@ export function flour(
     { data } = image,
     kept = clean.getImageData(0, 0, width, height).data;
   for (let i = 0; i < data.length; i += 4) {
-    if (!data[i + 3]) continue;
-    const same =
-      kept[i + 3] > 128 &&
-      Math.abs(data[i] - kept[i]) +
-        Math.abs(data[i + 1] - kept[i + 1]) +
-        Math.abs(data[i + 2] - kept[i + 2]) <
-        24;
-    if (same || isInMouth(data[i], data[i + 1], data[i + 2])) continue;
-    const n = i / 4,
-      light = (0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255,
-      k =
-        THICK *
-        soft(INK[0], INK[1], light) *
-        lies(amount, n % width, Math.floor(n / width)),
-      shade = 1 - SHADES * (1 - light);
-    for (let ch = 0; ch < 3; ch++)
-      data[i + ch] += (FLOUR[ch] * shade - data[i + ch]) * k;
+    if (!data[i + 3] || staysClean(data, i, kept)) continue;
+    const n = i / 4;
+    whiten(data, i, lies(amount, n % width, Math.floor(n / width)));
   }
+  picture.putImageData(image, 0, 0);
+}
+/** Round little grains, turned so that no row of them shows. */
+const grains = (x: number, y: number) =>
+  0.5 * patches(x / 19, y / 19) +
+  0.5 * patches((0.8 * x + 0.6 * y) / 13, (0.8 * y - 0.6 * x) / 13);
+/** How white one of them is. */
+const SPECKS = 0.42;
+/** The sheet this many times smaller is enough to find what looks up in. */
+const COARSE = 4;
+/** For each pixel, 0 to 255, how much it lies under open air from above and
+ *  not from below: a soft band `deep` pixels thick along every upper edge. */
+function looksUp(of: HTMLCanvasElement, deep: number) {
+  const { width, height } = of,
+    small = [width / COARSE, height / COARSE] as const,
+    air = newCanvas(...small),
+    blurred = newCanvas(...small);
+  air.c.fillRect(0, 0, ...small);
+  air.c.globalCompositeOperation = "destination-out";
+  air.c.drawImage(of, 0, 0, ...small);
+  blurred.c.filter = `blur(${(deep * 0.42) / COARSE}px)`;
+  blurred.c.drawImage(air.canvas, 0, 0);
+  const whole = newCanvas(width, height);
+  whole.c.drawImage(blurred.canvas, 0, 0, width, height);
+  const { data } = whole.c.getImageData(0, 0, width, height),
+    off = Math.round(deep / 2);
+  return (x: number, y: number) => {
+    const at = (row: number) =>
+      row < 0 || row >= height ? 255 : data[4 * (row * width + x) + 3];
+    return (at(y - off) - at(y + off)) / 255;
+  };
+}
+/** What came down on something: a cap on whatever looks up, `deep` pixels
+ *  thick with a ragged lower edge, and a few grains below it. */
+export function dust(
+  picture: CanvasRenderingContext2D,
+  { deep, much }: { deep: number; much: number },
+  clean?: CanvasRenderingContext2D,
+) {
+  const { width, height } = picture.canvas,
+    up = looksUp(picture.canvas, deep),
+    image = picture.getImageData(0, 0, width, height),
+    { data } = image,
+    kept = clean?.getImageData(0, 0, width, height).data;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const i = 4 * (y * width + x);
+      if (!data[i + 3] || (kept && staysClean(data, i, kept))) continue;
+      const rag = 0.22 * patches(x / (deep * 0.6), y / (deep * 0.6)),
+        cap = soft(0.16 + rag, 0.34 + rag, up(x, y)),
+        grain = SPECKS * soft(0.6, 0.74, grains(x, y));
+      whiten(data, i, much * Math.max(cap, grain));
+    }
   picture.putImageData(image, 0, 0);
 }

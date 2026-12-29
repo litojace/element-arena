@@ -47,7 +47,7 @@ export function createFireBurst() {
   return {
     /** What it throws on everything about it. */
     light: (at: Place, age: number): Lit => ({
-      ...{ at, color: [1.9, 0.95, 0.35], reach: 4.2 },
+      ...{ at, color: [1.9, 0.95, 0.35], reach: 6.4 },
       power: bump(age, 0, BLAST.gone) * 1.2,
     }),
     draw(c: CanvasRenderingContext2D, lens: Lens, at: Place, age: number) {

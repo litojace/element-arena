@@ -24,17 +24,18 @@ import {
   seenAt,
   SHUT,
 } from "./after-slam";
+import { flourLies } from "./over-flour";
 import { posed } from "./posed";
 
 const floor = (x: number, y: number) => ({ x, y, up: 0 });
 /** The trails over the flour; and, once it has been dark, the smear. */
 const inked =
   (smeared = false) =>
-  ({ flour, ink }: Ready): Covers => ({
-    ...{ wall: ink.trails.wall, cupboards: ink.trails.cupboards },
-    floor: [flour.floor, ...ink.trails.floor!],
-    bench: [flour.bench, ...ink.trails.bench!, ...(smeared ? [ink.smear] : [])],
-  });
+  ({ flour, ink }: Ready): Covers =>
+    flourLies(flour, {
+      ...ink.trails,
+      bench: [...ink.trails.bench!, ...(smeared ? [ink.smear] : [])],
+    });
 
 /** Their backs to us, at the wall. */
 const turnedAway: Actor[] = [

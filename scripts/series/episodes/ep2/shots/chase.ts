@@ -11,6 +11,7 @@ import { bows, leansBack } from "../cast/leaning";
 import { BENCH, LONE_NUT, MOSSLOTH, VOLTKIT_FLOURED } from "../kitchen-map";
 import { ALL_LIT } from "../kitchen/evening";
 import { drawFlourFalling } from "../kitchen/flour-burst";
+import { flourLies } from "./over-flour";
 import type { KitchenShot } from "./shot";
 
 const floor = (x: number, y: number) => ({ x, y, up: 0 });
@@ -26,8 +27,8 @@ const snatches: KitchenShot = {
     const x = 0.62 - 1.05 * (t - 0.8);
     return {
       lens: fromFront(
-        { x: x + 0.1, y: BENCH.lane, up: BENCH.tall },
-        { focal: 4750, on: { x: 575, y: 1290 } },
+        { x: x + 0.27, y: BENCH.lane, up: BENCH.tall },
+        { focal: 4100, on: { x: 540, y: 1130 } },
       ),
       ...{ ovenOpen: 1, evening: ALL_LIT },
       actors: [
@@ -65,20 +66,17 @@ const clue: KitchenShot = {
   shows(t, { flour }) {
     const sneezes = bump(t, CHOO.from, CHOO.to);
     return {
-      lens: lookingDown(floor(2, VOLTKIT_FLOURED.y), {
-        focal: 4050,
-        on: { x: 612, y: 985 },
+      lens: lookingDown(floor(2.1, VOLTKIT_FLOURED.y), {
+        ...{ focal: 3130, on: { x: 552, y: 840 } },
       }),
       ...{ ovenOpen: 1, evening: ALL_LIT },
-      covers: {
-        floor: [flour.floor, flour.prints(LONE_NUT, HEEL)],
-        bench: [flour.bench],
-      },
+      covers: flourLies(flour, { floor: [flour.prints(LONE_NUT, HEEL)] }),
+      dusted: 0.9,
       actors: [
         {
           ...{ id: "voltkit", facing: "down", floured: 1 },
           at: { ...VOLTKIT_FLOURED, up: 0 },
-          ...{ mood: "surprised", mouth: sneezes > 0.3 ? "agape" : "shut" },
+          ...{ mood: "surprised", mouth: sneezes > 0.3 ? "agape" : "flat" },
           arms: both(sneezes > 0.3 ? FRONT.belly : FRONT.hangs),
           tail: movedTail([{ at: -1, pose: tailOf("voltkit", "rests") }], t, {
             sway: (then) => 4 * Math.sin(then * 1.7),

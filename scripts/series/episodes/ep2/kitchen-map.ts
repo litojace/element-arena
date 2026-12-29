@@ -85,7 +85,7 @@ export const BOX_LAST: Spot = { x: 3.7, y: BENCH.lane };
 export const BOX_SLIDES: Spot = { x: -0.45, y: BENCH.lane };
 export const BAG: Spot = { x: 3.2, y: 1.3 };
 /** Two steps behind Mossloth's heel, and before it. */
-export const LONE_NUT: Spot = { x: 2.12, y: 2.38 };
+export const LONE_NUT: Spot = { x: 2.08, y: 2.72 };
 export const VOLTKIT_FLOURED: Spot = { x: 1.55, y: 1.85 };
 export const SPOON_LANDS: Spot = { x: 5, y: 1.2 };
 export const FLOUR_DRIFT: Spot = { x: 4.6, y: 0.3 };

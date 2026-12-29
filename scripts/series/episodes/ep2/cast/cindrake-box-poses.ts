@@ -76,17 +76,18 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
     pose: {
       ...{ facing: "left", mood: "determined", mouth: "agape" },
       arms: [
-        arm("armL", { upper: 66, fore: 90 }),
-        arm("armR", { upper: 74, fore: 96 }),
+        arm("armL", { upper: 78, fore: 92 }),
+        arm("armR", { upper: 84, fore: 86 }),
       ],
       legs: DRIVING,
-      // (A barrow: its far edge scrapes along, both paws lift the near one.)
-      box: { x: -40, up: 0, tip: -26, on: "far" },
+      // (A barrow: its far edge scrapes along, both paws lift the near one.
+      //  Its head is back, so that the whole number is seen.)
+      box: { x: -49.5, up: 0, tip: -4, on: "far" },
       ...{ flame: 1.2, tail: TAILS.streams },
       act(s) {
-        leansBack(s, -5);
-        bows(s, -21);
-        s.move(1.5, 0);
+        leansBack(s, -17);
+        bows(s, -31);
+        s.move(-3, 0);
       },
     },
   },

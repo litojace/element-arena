@@ -1,5 +1,6 @@
 /** The kitchen, put together from kitchen-map.ts, for any lens. */
-import { paintProp, type Picture } from "../../../engine/paint";
+import { newCanvas, paintProp, type Picture } from "../../../engine/paint";
+import { dust } from "../cast/floured";
 import {
   BARE_CAKE,
   BENCH,
@@ -23,6 +24,7 @@ import {
   braids,
   benchFoot,
   breadBasket,
+  burstSack,
   cord,
   flourSack,
   jars,
@@ -106,6 +108,25 @@ async function paintGoods(look: KitchenLook) {
   for (const [name, markup] of Object.entries(drawings))
     done.push([name, await paintProp(`Kitchen ${name}`, markup, 5)]);
   return Object.fromEntries(done) as Record<keyof typeof drawings, Picture>;
+}
+
+type Goods = Awaited<ReturnType<typeof paintGoods>>;
+/** The same after the burst: the sack is empty, the rest has flour on it. */
+async function underDust(goods: Goods): Promise<Goods> {
+  const dusted = (it: Picture): Picture => {
+    const { canvas, c } = newCanvas(it.canvas.width, it.canvas.height);
+    c.drawImage(it.canvas, 0, 0);
+    dust(c, { deep: 26, much: 0.9 });
+    return { ...it, canvas };
+  };
+  const { giant, bare, tower0, tower1, jars, bowls, bread } = goods;
+  return {
+    ...goods,
+    sack: await paintProp("Kitchen burst sack", burstSack(), 5),
+    ...{ giant: dusted(giant), bare: dusted(bare), bread: dusted(bread) },
+    ...{ tower0: dusted(tower0), tower1: dusted(tower1) },
+    ...{ jars: dusted(jars), bowls: dusted(bowls) },
+  };
 }
 
 /** Soft and dark: laid under whatever stands on something. */
@@ -314,11 +335,15 @@ export interface Covers {
   cupboards?: readonly Surface[];
   floor?: readonly Surface[];
   bench?: readonly Surface[];
+  /** Before the bench's front, on the floor. */
+  beforeBench?: readonly Surface[];
 }
 export interface KitchenState {
   /** How far the oven's door stands open, 0 (shut) to 1. */
   ovenOpen: number;
   covers?: Covers;
+  /** The sack has burst: it is empty, and dust lies on whatever stands near. */
+  dusted?: boolean;
   evening: Evening;
   cast?: readonly InRoom[];
 }
@@ -329,6 +354,7 @@ const isBehindBench = ({ at }: InRoom) => at.up < BENCH.tall && at.y < 0;
 export async function paintKitchen(look = SWEET) {
   const flat = paintRoomSurfaces(look),
     goods = await paintGoods(look),
+    dusty = await underDust(goods),
     tied = await paintProp("Kitchen bow", bow(), 8);
   const surface = (art: HTMLCanvasElement, corners: Corners): Surface => ({
     art,
@@ -393,7 +419,8 @@ export async function paintKitchen(look = SWEET) {
     standing(lens, goods.pans, { x: -4.08, y: WALL_Y + 0.04, up: 3.2 }),
     standing(lens, goods.braids, { x: -0.72, y: WALL_Y + 0.04, up: 2.86 }),
   ];
-  function row(lens: Lens, { covers }: KitchenState): Surface[] {
+  function row(lens: Lens, { covers, dusted }: KitchenState): Surface[] {
+    const stands = dusted ? dusty : goods;
     const top = CABINETS.tall + SHELF.tall;
     return [
       ...(lens.looks === "wall" ? hung(lens) : []),
@@ -413,8 +440,12 @@ export async function paintKitchen(look = SWEET) {
       ),
       ...(covers?.cupboards ?? []),
       ...ON_SHELF.flatMap(([what, x]) => [
-        shadowUnder({ x, y: WALL_Y + 0.17, up: top }, goods[what].w * 0.75, 26),
-        standing(lens, goods[what], { x, y: WALL_Y + 0.17, up: top }),
+        shadowUnder(
+          { x, y: WALL_Y + 0.17, up: top },
+          stands[what].w * 0.75,
+          26,
+        ),
+        standing(lens, stands[what], { x, y: WALL_Y + 0.17, up: top }),
       ]),
     ];
   }
@@ -488,6 +519,7 @@ export async function paintKitchen(look = SWEET) {
       ...(lens.eye.x > BENCH.right
         ? [surface(flat.benchEnd, facingDoor(BENCH.right, benchY, edge))]
         : []),
+      ...(covers?.beforeBench ?? []),
     ];
   }
   function cakeBox(lens: Lens): Surface[] {
@@ -509,7 +541,11 @@ export async function paintKitchen(look = SWEET) {
   ];
   /** What stands on the bench and who is on it or before it, the furthest
    *  first. */
-  function onBench(lens: Lens, cast: readonly InRoom[]): Surface[] {
+  function onBench(
+    lens: Lens,
+    cast: readonly InRoom[],
+    goods: Goods,
+  ): Surface[] {
     const stands = (
       what: keyof typeof goods,
       it: { x: number; y: number },
@@ -568,6 +604,7 @@ export async function paintKitchen(look = SWEET) {
       ...onBench(
         lens,
         cast.filter((it) => !isBehindBench(it)),
+        state.dusted ? dusty : goods,
       ),
       ...lamps(lens, state.evening),
       ...(lens.looks === "wall" ? sacksInCorner(lens) : []),

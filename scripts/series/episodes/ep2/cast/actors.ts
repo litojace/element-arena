@@ -23,7 +23,8 @@ import { paintArms } from "../../../props/arms";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "./flames";
-import { flour } from "./floured";
+import { dust, flour } from "./floured";
+import { rimLit, type Rim } from "./rim";
 import {
   type BoxOnHead,
   CHALKED,
@@ -40,6 +41,7 @@ import { createWallShadow, type ThrownShadow } from "./wall-shadow";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
+import { FLOUR_ON_FUR } from "../kitchen/flour";
 
 /** A sheet, in champion's heights, where its foot is on it, and pixels a
  *  height: as fine as the rigs' own pictures. */
@@ -53,6 +55,8 @@ const RUN_UP = 45,
   FPS = 30;
 /** A part's own scale on the game's rigs. */
 const RIG_SCALE = 0.5;
+/** How thick the flour lies on somebody, in the sheet's pixels. */
+const DUST_DEEP = 74;
 /** Under its feet, in cm. */
 const SHADOW = [66, 38] as const;
 /** A flame's own light: no lamp makes it darker than this. */
@@ -75,8 +79,15 @@ export interface Actor
   bag?: boolean;
   /** The box, at its paws or on its head. */
   box?: HeldBox | BoxOnHead;
+  /** Off the ground by so much: its shadow stays at `at`. */
+  lifted?: number;
   /** How much of it is under flour, 0 to 1. */
   floured?: number;
+  /** What came down on it from the cloud, 0 to 1: on its head, its shoulders
+   *  and its back. */
+  dusted?: number;
+  /** Something near and bright lights its edge on that side. */
+  rim?: Rim;
   /** Its crest's height, against the game's. */
   flame?: number;
   /** How bright its flames are, against the game's: a dull bead, 0,
@@ -136,10 +147,8 @@ const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
   ...{ down: "front", up: "back" },
   ...{ left: "left", right: "right" },
 };
-/** How much of the floor's shade a figure is spared; and flour, the whitest
- *  thing there is: the lamps' yellow doesn't stay on it. */
-const SPARED = { share: 0.5, by: ON_THE_BENCH },
-  FLOUR_SPARED = { share: 0.95, by: [1.3, 1.3, 1.32] } as const;
+/** How much of the floor's shade a figure is spared. */
+const SPARED = { share: 0.5, by: ON_THE_BENCH };
 const shadowOfBox = (at: Place, box: HeldBox): InRoom => ({
   ...{ at: { ...at, x: at.x + box.x / CM }, shadow: BOX_SHADOW },
   ...{ surfaces: () => [], lights: [] },
@@ -297,14 +306,21 @@ export async function createActors(
           if (box?.onHead) drawBoxOnHead(studio, painted, p, box);
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
         });
-        if (it.floured) {
+        if (it.floured || it.dusted) {
           keep(clean, () => {
+            // (Its two leaves are as green as ever.)
+            drawsSprig(true);
+            drawsSprig(false);
             figures.drawOnly(["eyes"], { asPosed: true });
             studio.drawCell(p);
             hugs?.(c);
           });
-          flour(figure.c, it.floured, clean.c);
+          if (it.floured) flour(figure.c, it.floured, clean.c);
+          if (it.dusted)
+            dust(figure.c, { deep: DUST_DEEP, much: it.dusted }, clean.c);
+          figures.drawAgain();
         }
+        if (it.rim) rimLit(figure, it.rim);
         keep(flame, () => {
           if (!shines(it)) return;
           drawFlames(studio, p);
@@ -330,18 +346,19 @@ export async function createActors(
         });
         if (it.onWall)
           return [wallShadow([figure.canvas, flame.canvas], it.at, it.onWall)];
+        const up = { ...it.at, up: it.at.up + (it.lifted ?? 0) };
         const figureInRoom: InRoom = {
           ...{ at: it.at, shadow: SHADOW },
           lights: shines(it)
-            ? flameLights(studio, p, it.at, it.flame, it.glows)
+            ? flameLights(studio, p, up, it.flame, it.glows)
             : [],
           surfaces: (lens) => [
             {
-              ...standing(lens, art(figure.canvas), it.at),
-              ...{ moves: true, spared: it.floured ? FLOUR_SPARED : SPARED },
+              ...standing(lens, art(figure.canvas), up),
+              ...{ moves: true, spared: it.floured ? FLOUR_ON_FUR : SPARED },
             },
             {
-              ...standing(lens, art(flame.canvas), it.at),
+              ...standing(lens, art(flame.canvas), up),
               ...{
                 own: FLAME_SHINES * mix(DULL, 1, Math.min(1, it.glows ?? 1)),
                 moves: true,
@@ -350,7 +367,7 @@ export async function createActors(
             ...(it.eyesShine
               ? [
                   {
-                    ...standing(lens, art(eyes.canvas), it.at),
+                    ...standing(lens, art(eyes.canvas), up),
                     ...{ own: 1, moves: true },
                   },
                 ]

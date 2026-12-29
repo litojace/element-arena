@@ -25,6 +25,18 @@ export const flourSack = () => `
 <path d="M-34 -91C-18 -82 18 -82 34 -91" fill="none" stroke="#9c7647" stroke-width="1.1"/>
 <g transform="translate(24 -16) rotate(8)"><path d="M-7 -7H7V6H-7Z" fill="#c79a62" ${ink(1.1)}/><path d="M-9 -4H-5M-9 1H-5M5 -4H9M5 1H9M-3 -9V-5M3 -9V-5M-3 4V8M3 4V8" ${ink(0.9)}/></g>`;
 
+/** The same one when it has burst: an empty, slumped cloth with a torn mouth, in
+ *  the flour that was in it. */
+export const burstSack = () => `
+<path d="M-52 0C-46 -13 -32 -18 -18 -21C-4 -26 12 -25 24 -19C38 -15 48 -9 54 0Z" fill="#fbfaf6" ${ink(1.3)}/>
+<path d="M-36 -3C-41 -14 -38 -27 -30 -34C-27 -40 -21 -37 -19 -42C-14 -37 -10 -45 -5 -40C1 -46 6 -37 12 -41C17 -36 23 -40 27 -33C35 -26 39 -13 34 -3C18 3 -20 3 -36 -3Z" fill="#d9bd8c" ${ink(1.8)}/>
+<path d="M-30 -34C-27 -40 -21 -37 -19 -42C-14 -37 -10 -45 -5 -40C1 -46 6 -37 12 -41C17 -36 23 -40 27 -33C14 -26 -14 -25 -30 -34Z" fill="#7d5a35" ${ink(1.4)}/>
+<path d="M-22 -32C-14 -37 -4 -35 2 -37C10 -38 16 -35 21 -32C10 -27 -10 -26 -22 -32Z" fill="#fffdf6"/>
+<path d="M-36 -3C-41 -14 -38 -27 -30 -34C-29 -22 -31 -10 -25 -.5Z" fill="#f4deb4" opacity=".7"/>
+<path d="M34 -3C39 -13 35 -26 27 -33C26 -20 31 -10 21 .5Z" fill="#8a6238" opacity=".4"/>
+<g fill="none" ${ink(1.1)} opacity=".55"><path d="M-20 -26C-22 -18 -17 -12 -21 -4M-4 -24C-1 -17 -7 -11 -3 -2M13 -26C11 -18 17 -12 14 -3"/></g>
+<path d="M-50 -1C-40 -9 -30 -6 -20 -5C-6 -3 8 -4 22 -5C34 -7 44 -6 52 -1Z" fill="#fbfaf6"/>`;
+
 /** One of the bench's feet: a square post under a collar, on a block. Whatever
  *  part of it shows past somebody still reads as furniture. */
 export const benchFoot = (tall: number, color: string) => `

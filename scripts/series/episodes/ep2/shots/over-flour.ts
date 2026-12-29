@@ -1,5 +1,6 @@
-/** From the burst sack on, flour lies on the floor and the bench. */
+/** From the burst sack on, flour lies on the floor, the bench and everybody. */
 import type { Ready } from "../clips/clip";
+import type { FallenFlour } from "../kitchen/fallen-flour";
 import type { Covers } from "../kitchen/room";
 
 interface Pressed {
@@ -8,9 +9,22 @@ interface Pressed {
 }
 /** Where the heels went, across the bench. */
 const HEELS_Y = 1.02;
-export const overFlour = ({ tracks }: Pressed = {}) => ({
-  covers: ({ flour }: Ready): Covers => ({
-    floor: [flour.floor],
-    bench: [flour.bench, ...(tracks ? [flour.tracks(tracks, HEELS_Y)] : [])],
-  }),
+/** How much of it lies on whoever was near, before the blast shook it. */
+const FRESH = 0.9;
+
+/** All that lies about, with what else covers those places over it. */
+export const flourLies = (
+  flour: FallenFlour,
+  over: Omit<Covers, "beforeBench"> = {},
+): Covers => ({
+  wall: over.wall,
+  cupboards: [flour.atTheWall, ...(over.cupboards ?? [])],
+  floor: [flour.floor, ...(over.floor ?? [])],
+  bench: [flour.bench, ...(over.bench ?? [])],
+  beforeBench: [flour.atTheBench],
+});
+export const overFlour = ({ tracks }: Pressed = {}, dusted = FRESH) => ({
+  dusted,
+  covers: ({ flour }: Ready): Covers =>
+    flourLies(flour, { bench: tracks && [flour.tracks(tracks, HEELS_Y)] }),
 });

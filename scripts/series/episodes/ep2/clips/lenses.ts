@@ -3,8 +3,9 @@ import { END_EYE } from "../kitchen-map";
 import { type Lens, type Place } from "../kitchen/lens";
 
 interface Framed {
-  /** The eye stands so far to the right of it: the oven's mouth, which looks
-   *  that way, opens up. */
+  /** From the front, the eye stands so far to the right of it: the oven's
+   *  mouth, which looks that way, opens up. Along the bench, so much nearer to
+   *  us: the bench's front is seen. */
   aside?: number;
   focal: number;
   /** Where in the picture that place is. */
@@ -35,13 +36,14 @@ function atTheWall(
     },
   };
 }
-export function alongBench(at: Place, { focal, on }: Framed): Lens {
-  const away = END_EYE.x - at.x;
+export function alongBench(at: Place, { focal, on, aside = 0 }: Framed): Lens {
+  const eye = { ...END_EYE, y: END_EYE.y + aside },
+    away = eye.x - at.x;
   return {
-    ...{ eye: END_EYE, looks: "oven", focal },
+    ...{ eye, looks: "oven", focal },
     middle: {
-      x: on.x - ((END_EYE.y - at.y) * focal) / away,
-      y: on.y - ((END_EYE.up - at.up) * focal) / away,
+      x: on.x - ((eye.y - at.y) * focal) / away,
+      y: on.y - ((eye.up - at.up) * focal) / away,
     },
   };
 }

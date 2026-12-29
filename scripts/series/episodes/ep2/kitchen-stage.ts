@@ -25,7 +25,14 @@ export interface Shown {
   things?: readonly InRoom[];
   /** What covers the floor and the bench: flour, and what is pressed in it. */
   covers?: Covers;
+  /** After the sack has burst: how much flour lies on whoever isn't white all
+   *  over, 0 to 1. The sack is empty, and dust lies on what stands about. */
+  dusted?: number;
 }
+const underDust =
+  (dusted: number) =>
+  (it: Actor): Actor =>
+    it.floured === 1 ? it : { dusted, ...it };
 /** The empty room and what lights it: one for every shot of a page. */
 const theRoom = once(async () => ({
   kitchen: await paintKitchen(),
@@ -44,15 +51,21 @@ export async function createKitchenStage(
     actors,
     /** `since` seconds after the cast last settled. */
     picture(
-      { lens, ovenOpen, evening, actors: seen, things = [], covers }: Shown,
+      { lens, evening, actors: seen, things = [], dusted = 0, ...room }: Shown,
       since = 0,
     ) {
       const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
-        inRoom = [...things, ...actors.stand(seen, since)];
+        inRoom = [
+          ...things,
+          ...actors.stand(seen.map(underDust(dusted)), since),
+        ];
       surfaces.lay(
         c,
         lens,
-        kitchen.surfaces(lens, { ovenOpen, evening, covers, cast: inRoom }),
+        kitchen.surfaces(lens, {
+          ...{ ...room, evening, cast: inRoom },
+          dusted: dusted > 0,
+        }),
         roomLight(
           evening,
           inRoom.flatMap(({ lights }) => lights),

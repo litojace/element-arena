@@ -6,35 +6,80 @@ import {
   fbm,
   texture,
 } from "../../../../../apps/client/src/lobby-dens/paint-kit";
-import { BENCH, type Spot } from "../kitchen-map";
+import { BENCH, CABINETS, WALL_Y, type Spot } from "../kitchen-map";
+import { FLOUR_LYING } from "./flour";
 import type { Pen } from "./materials";
-import { CM, lying, painted, type Surface } from "./surfaces";
+import { CM, facingUs, lying, painted, type Surface } from "./surfaces";
 
 /** How much of the floor it covers, and pixels a cm. */
-const FLOOR = { x: [-3, 7.5], y: [-1.3, 5.5], dense: 1.4 } as const,
+const FLOOR = { x: [-3.6, 8.5], y: [-1.3, 6.5], dense: 1.4 } as const,
   TOP = { dense: 2 } as const;
 /** It thins out toward its far ends over so many cm. */
-const THINS = 110;
+const THINS = 120;
+/** How far apart its mounds are, in cm: big and soft, or they read as waves. */
+const MOUNDS = { wide: 74, deep: 96 } as const;
+/** A slope is looked at over so many cm, and how much of a shade it makes. */
+const SLOPE = { over: 9, shade: 2.1 } as const;
+const [LIT, SHADED] = [
+  [255, 255, 255],
+  [212, 210, 226],
+] as const;
 
 function snow(c: Pen, w: number, h: number, seed: number, thins: number) {
-  const deep = (x: number, y: number) =>
-    fbm(x / 34, y / 15, seed, 3) + 0.35 * fbm(x / 9, y / 5, seed + 5, 2);
+  const high = (x: number, y: number) =>
+    fbm(x / MOUNDS.wide, y / MOUNDS.deep, seed, 2);
   texture(c, 0, 0, w, h, 1, (x, y) => {
-    const here = deep(x, y),
-      // Lit from above: the slopes toward us lie in their own shade.
-      slope = Math.max(-1, Math.min(1, (here - deep(x, y - 1.6)) * 7)),
+    const here = high(x, y),
+      // Lit from above and behind: what falls away toward us is in shade.
+      falls = (here - high(x - SLOPE.over * 0.4, y + SLOPE.over)) * SLOPE.shade,
+      shade = Math.min(1, Math.max(0, 0.16 + falls)),
+      grain = (fbm(x * 1.7, y * 1.7, seed + 9, 1) - 0.5) * 5,
+      rag = fbm(x / 26, y / 26, seed + 4, 3),
       edge = thins ? Math.min(1, Math.min(x, w - x) / thins) : 1,
-      covers = Math.min(1, 0.5 + Math.max(0, (here - 0.2) * 3.4)) * edge;
+      covers = Math.min(1, Math.max(0, (edge * 1.9 - rag) * 3.2));
     return [
-      ...([244 - 13 * slope, 239 - 15 * slope, 236 - 10 * slope] as const),
-      covers * 251,
+      ...(LIT.map(
+        (v, ch) => v + (SHADED[ch] - v) * shade + grain,
+      ) as unknown as readonly [number, number, number]),
+      covers * 252,
     ];
   });
 }
 
+/** Swept up against what stands in its way: its top a soft row of humps, so
+ *  high at most, in cm; `long` cm of it. */
+function heap(long: number, high: number, seed: number) {
+  const ROOM = 4;
+  const top = (x: number) =>
+    ROOM +
+    high *
+      (1 -
+        (0.25 + 0.75 * fbm(x / 34, 0.5, seed, 2)) *
+          Math.min(1, x / 40, (long - x) / 40));
+  return painted(long, high + ROOM, 3, (c) => {
+    const shape = new Path2D(`M0 ${high + ROOM}`);
+    for (let x = 0; x <= long; x += 2) shape.lineTo(x, top(x));
+    shape.lineTo(long, high + ROOM);
+    shape.closePath();
+    const g = c.createLinearGradient(0, ROOM, 0, high + ROOM);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.55, "#f3f2f8");
+    g.addColorStop(1, "#dcdae8");
+    c.fillStyle = g;
+    c.fill(shape);
+    // (A soft line where it lies against the wood behind it.)
+    c.save();
+    c.clip(shape);
+    c.strokeStyle = "rgba(255,255,255,.9)";
+    c.lineWidth = 2;
+    c.stroke(shape);
+    c.restore();
+  });
+}
+
 /** Pressed into it: the dent's half width, and a print's, in cm. */
-const DENT = 5,
-  PRINT = { long: 3.7, wide: 3, apart: 1.9, step: 7.6 } as const;
+const DENT = 5.4,
+  PRINT = { long: 4.4, wide: 3.6, apart: 2.2, step: 8.4 } as const;
 /** Round the prints, in cm, and pixels a cm. */
 const PATCH = { room: 14, dense: 14 } as const;
 /** Seen lying: a hollow, dark under its near rim's far side, lit on the near. */
@@ -45,12 +90,12 @@ function hollow(c: Pen, shape: Path2D, deep: number) {
   c.lineWidth = deep * 0.7;
   c.stroke(shape);
   c.restore();
-  c.fillStyle = "#b9a5a2";
+  c.fillStyle = "#978ea8";
   c.fill(shape);
   c.save();
   c.clip(shape);
   c.translate(0, -deep * 0.3);
-  c.strokeStyle = "rgba(104,80,88,.75)";
+  c.strokeStyle = "rgba(84,70,100,.8)";
   c.lineWidth = deep;
   c.stroke(shape);
   c.restore();
@@ -98,7 +143,7 @@ function paintPrints(from: Spot, to: Spot): Surface {
     }
   });
   return {
-    art,
+    ...{ art, spared: FLOUR_LYING },
     corners: lying(
       [left / CM, (left + wide) / CM],
       [back / CM, (back + high) / CM],
@@ -128,6 +173,7 @@ function paintTracks([x0, x1]: readonly [number, number], y: number): Surface {
         hollow(c, track, 1);
       }
     }),
+    spared: FLOUR_LYING,
     corners: lying(
       [Math.min(x0, x1), Math.max(x0, x1)],
       [y - deep / CM / 2, y + deep / CM / 2],
@@ -135,6 +181,22 @@ function paintTracks([x0, x1]: readonly [number, number], y: number): Surface {
     ),
   };
 }
+
+const CUPBOARDS_Y = WALL_Y + CABINETS.deep,
+  cabinetsEnd = CABINETS.left + CABINETS.count * CABINETS.wide;
+/** Heaped `high` cm against something that faces us at depth `y`. */
+const againstIt = (
+  xs: readonly [number, number],
+  y: number,
+  high: number,
+  seed: number,
+): Surface => {
+  const art = heap((xs[1] - xs[0]) * CM, high, seed);
+  return {
+    ...{ art, spared: FLOUR_LYING },
+    corners: facingUs(xs, y + 0.02, [0, (high + 4) / CM]),
+  };
+};
 
 export function paintFallenFlour() {
   const [left, right] = FLOOR.x,
@@ -148,7 +210,7 @@ export function paintFallenFlour() {
       art: painted(wide, deep, FLOOR.dense, (c) =>
         snow(c, wide, deep, 7, THINS),
       ),
-      corners: lying(FLOOR.x, FLOOR.y, 0),
+      ...{ corners: lying(FLOOR.x, FLOOR.y, 0), spared: FLOUR_LYING },
     } satisfies Surface,
     bench: {
       art: painted(long, top, TOP.dense, (c) => snow(c, long, top, 31, 0)),
@@ -157,7 +219,11 @@ export function paintFallenFlour() {
         [BENCH.back, BENCH.front],
         BENCH.tall,
       ),
+      spared: FLOUR_LYING,
     } satisfies Surface,
+    /** Along the cupboards' foot, and before the bench's. */
+    atTheWall: againstIt([CABINETS.left, cabinetsEnd], CUPBOARDS_Y, 17, 3),
+    atTheBench: againstIt([BENCH.left + 0.5, BENCH.right], BENCH.front, 13, 12),
     ...{ prints: paintPrints, tracks: paintTracks },
   };
 }

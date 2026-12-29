@@ -7,8 +7,14 @@ import { BENCH, BOX_LAST, MOSSLOTH } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { overFlour } from "./over-flour";
 
+/** The blast shook some of the flour off them. */
+const SHAKEN = 0.6;
 export const SHUT = {
-  ...{ ovenOpen: 0, evening: { ...ALL_LIT, fire: 0 }, ...overFlour() },
+  ...{
+    ovenOpen: 0,
+    evening: { ...ALL_LIT, fire: 0 },
+    ...overFlour({}, SHAKEN),
+  },
 } as const;
 /** The lamps are back, but not all the way. */
 export const COMES_BACK = {
