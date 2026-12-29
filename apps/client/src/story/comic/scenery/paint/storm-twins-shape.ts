@@ -1,10 +1,12 @@
 /**
  * The Storm Twins' shape, for the card that says what comes next (chapter
- * 6's last page): the game's own drawing of the two (boss-vector-twins.ts)
- * in the gold of a storm's edge, their faces only just there, and the
- * ribbon of charge that holds them together.
+ * 6's last page): the game's own 2.0 drawing of the two umbrellas in the gold
+ * of a storm's edge, their faces only just there, and the ribbon of charge
+ * that holds them together, tied to the wires at their hems.
  */
-import { drawTwinsStill, twinsStill } from "../../../../boss-vector-twins";
+import { TWINS_SCALE, type TwinIndex } from "../../../../boss-vector-twins";
+import { drawKeeper } from "../../../stickers/paint/keeper-figure";
+import { FLOOR, hemEnd } from "../../cast/storm-twins-pose";
 import { css, hex, mix, type Ctx } from "./brush";
 import type { ScenerySet } from "./scene-picture";
 
@@ -15,17 +17,34 @@ const CLOUD = hex("#43306a");
 const HIDES = 0.84;
 
 const SIZE = { w: 900, h: 560 } as const;
-/** Where the two float, and their size over the rig's. */
-const AT = { xs: [222, 678], cy: 536, k: 3.2 };
+/** Fizz and Crackle: where each floats, turned a little to the other. */
+const TWINS = [
+  { id: "fizz", x: 222, facing: 0.6 },
+  { id: "crackle", x: 690, facing: -0.6 },
+] as const;
+/** Under their crooks, and their size over the rig's. */
+const AT = { y: 540, scale: 3.4 };
+
+/** Where the wire that holds one end of the ribbon ends. */
+function hem(twin: TwinIndex) {
+  const { x, facing } = TWINS[twin];
+  const end = hemEnd(twin, 0, { yaw: (facing * Math.PI) / 4, reduced: true });
+  const k = AT.scale / TWINS_SCALE;
+  return { x: x + end.x * k, y: AT.y + (end.y - FLOOR) * k };
+}
 
 /** The ribbon: from one to the other in a slow S, twisting thin at its middle. */
 function ribbon(c: Ctx) {
-  const [from, to] = AT.xs;
+  const from = hem(0),
+    to = hem(1);
   const steps = 60;
   const at = (t: number) => ({
-    x: from + (to - from) * t,
-    y: 236 + Math.sin(t * Math.PI * 2) * 40,
-    half: 8 + 16 * Math.abs(Math.cos(t * Math.PI * 2)),
+    x: from.x + (to.x - from.x) * t,
+    y: from.y + (to.y - from.y) * t + Math.sin(t * Math.PI * 2) * 26,
+    // Gathered at each wire.
+    half:
+      (5 + 11 * Math.abs(Math.cos(t * Math.PI * 2))) *
+      Math.min(1, 0.35 + 6 * Math.min(t, 1 - t)),
   });
   c.beginPath();
   for (let i = 0; i <= steps; i++) {
@@ -48,7 +67,8 @@ export const STORM_TWINS_SHAPE_SET: ScenerySet = {
       ...SIZE,
       paint(c) {
         ribbon(c);
-        drawTwinsStill(c, twinsStill(), AT);
+        for (const { id, x, facing } of TWINS)
+          drawKeeper(c, { id, pose: {}, facing }, { ...AT, x });
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;
         const cloud = c.createLinearGradient(0, 40, 0, SIZE.h);

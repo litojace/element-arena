@@ -3,7 +3,7 @@
  * were never off-key, and what comes back once the storm is over.
  */
 import type { Comic } from "../comic-types";
-import { TOGETHER, overTheTown } from "./chapter-7-twins";
+import { TOGETHER, overTheTown, tiedTwins } from "./chapter-7-twins";
 
 export const CHAPTER_7_ANSWER: Comic = {
   id: "ch7.answer",
@@ -121,35 +121,23 @@ export const CHAPTER_7_ANSWER: Comic = {
             ms: 5200,
           },
           actors: [
-            {
-              who: "ribbon",
-              pose: "idle",
-              mood: "happy",
-              light: 0.4,
-              on: "the air",
-              noShadow: "hanging",
-              spot: { x: 50, bottom: 20.1, height: 17, width: 40, inset: 19 },
-            },
-            {
-              who: "fizz",
-              pose: "idle",
-              facing: "right",
-              mood: "focus",
-              moods: [{ at: 500, mood: "happy" }],
-              floats: 3.3,
-              grips: 1,
-              spot: { x: 30, bottom: 13.8, height: 50 },
-            },
-            {
-              who: "crackle",
-              pose: "idle",
-              facing: "left",
-              mood: "normal",
-              moods: [{ at: 2900, mood: "happy" }],
-              floats: 3.3,
-              grips: -1,
-              spot: { x: 70, bottom: 13.8, height: 50 },
-            },
+            ...tiedTwins(
+              { mood: "happy", light: 0.4 },
+              {
+                facing: "right",
+                mood: "focus",
+                moods: [{ at: 500, mood: "happy" }],
+                floats: 3.3,
+                spot: { x: 30, bottom: 13.8, height: 50 },
+              },
+              {
+                facing: "left",
+                mood: "normal",
+                moods: [{ at: 2900, mood: "happy" }],
+                floats: 3.3,
+                spot: { x: 70, bottom: 13.8, height: 50 },
+              },
+            ),
           ],
           bubbles: [
             {
@@ -242,32 +230,21 @@ export const CHAPTER_7_ANSWER: Comic = {
             { at: 1500, cue: "grumble", volume: 0.3 },
           ],
           actors: [
-            {
-              who: "ribbon",
-              pose: "idle",
-              mood: "happy",
-              on: "the air",
-              noShadow: "hanging",
-              spot: { x: 50, bottom: 21.1, height: 15, width: 46, inset: 19.5 },
-            },
-            {
-              who: "fizz",
-              pose: "idle",
-              facing: "right",
-              mood: "happy",
-              floats: 3.3,
-              grips: 1,
-              spot: { x: 27, bottom: 13.8, height: 49.5 },
-            },
-            {
-              who: "crackle",
-              pose: "idle",
-              facing: "left",
-              mood: "hurt",
-              floats: 3.3,
-              grips: -1,
-              spot: { x: 73, bottom: 13.8, height: 49.5 },
-            },
+            ...tiedTwins(
+              { mood: "happy" },
+              {
+                facing: "right",
+                mood: "happy",
+                floats: 3.3,
+                spot: { x: 27, bottom: 13.8, height: 49.5 },
+              },
+              {
+                facing: "left",
+                mood: "hurt",
+                floats: 3.3,
+                spot: { x: 73, bottom: 13.8, height: 49.5 },
+              },
+            ),
           ],
           bubbles: [
             {
@@ -401,36 +378,25 @@ export const CHAPTER_7_ANSWER: Comic = {
             },
           ],
           actors: [
-            {
-              who: "ribbon",
-              pose: "idle",
-              mood: "happy",
-              on: "the air",
-              noShadow: "hanging",
-              spot: { x: 50, bottom: 44.5, height: 8, width: 40, inset: 10 },
-            },
-            {
-              who: "fizz",
-              pose: "idle",
-              facing: "right",
-              mood: "happy",
-              on: "the air",
-              floats: 14,
-              grips: 1,
-              beats: [{ at: 700, pose: "basic" }],
-              spot: { x: 30, bottom: 37, height: 31 },
-            },
-            {
-              who: "crackle",
-              pose: "idle",
-              facing: "right",
-              mood: "normal",
-              on: "the air",
-              moods: [{ at: 1700, mood: "happy" }],
-              floats: 14,
-              grips: -1,
-              spot: { x: 70, bottom: 37, height: 31 },
-            },
+            ...tiedTwins(
+              { mood: "happy" },
+              {
+                facing: "right",
+                mood: "happy",
+                on: "the air",
+                floats: 14,
+                beats: [{ at: 700, pose: "basic" }],
+                spot: { x: 30, bottom: 37, height: 31 },
+              },
+              {
+                facing: "right",
+                mood: "normal",
+                on: "the air",
+                moods: [{ at: 1700, mood: "happy" }],
+                floats: 14,
+                spot: { x: 70, bottom: 37, height: 31 },
+              },
+            ),
             {
               who: "you",
               pose: "idle",

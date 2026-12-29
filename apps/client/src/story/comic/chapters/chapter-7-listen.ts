@@ -4,7 +4,7 @@
  * missing after it. Then a way to the Ring.
  */
 import type { Comic } from "../comic-types";
-import { overTheTown } from "./chapter-7-twins";
+import { overTheTown, tiedTwins } from "./chapter-7-twins";
 
 export const CHAPTER_7_LISTEN: Comic = {
   id: "ch7.listen",
@@ -64,31 +64,21 @@ export const CHAPTER_7_LISTEN: Comic = {
             ms: 1500,
           },
           actors: [
-            {
-              who: "ribbon",
-              pose: "idle",
-              on: "the air",
-              noShadow: "hanging",
-              spot: { x: 50, bottom: 45.8, height: 6.4, width: 48, inset: 14 },
-            },
-            {
-              who: "fizz",
-              pose: "idle",
-              mood: "hurt",
-              noShadow: "in the air",
-              tilt: -16,
-              grips: 1,
-              spot: { x: 26, bottom: 24, height: 42 },
-            },
-            {
-              who: "crackle",
-              pose: "idle",
-              mood: "hurt",
-              noShadow: "in the air",
-              tilt: 16,
-              grips: -1,
-              spot: { x: 74, bottom: 24, height: 42 },
-            },
+            ...tiedTwins(
+              {},
+              {
+                mood: "hurt",
+                noShadow: "in the air",
+                tilt: -16,
+                spot: { x: 26, bottom: 24, height: 42 },
+              },
+              {
+                mood: "hurt",
+                noShadow: "in the air",
+                tilt: 16,
+                spot: { x: 74, bottom: 24, height: 42 },
+              },
+            ),
           ],
           bubbles: [
             {
