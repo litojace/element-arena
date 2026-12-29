@@ -7,8 +7,15 @@ import { openHub } from "./helpers";
  * held notes hand over to the eighth, which carries them on. Rendered
  * offline with the game's own code and recordings, the press at any moment
  * of the loop.
+ *
+ * CI's Chromium has no AAC decoder (song-stand-in.ts), so what is rendered is
+ * a lossless copy of each recording (tests/fixtures/recordings/), which every
+ * Chromium decodes. The second test holds the copies to the recordings where
+ * there is a decoder; tests/unit/recording-copies.test.ts does by their hash
+ * everywhere.
  */
 const ROOT = resolve(import.meta.dirname, "../..");
+const COPIES = resolve(ROOT, "tests/fixtures/recordings");
 /** When the press comes (s): once the seven are in (HELD_FADE_IN), on to the loop's seam and past it. */
 const PRESSES = [0.3, 1.3, 2.9, 4.4, 5.95, 13.2];
 /** The five notes that stay (Hz): FA and TI let go. */
@@ -17,7 +24,7 @@ const STAY = [130.81, 196, 293.66, 440, 659.26];
 test("the seven hand over to the eighth without a gap", async ({ page }) => {
   await openHub(page);
   const seams = await page.evaluate(
-    async ({ root, presses, stay }) => {
+    async ({ root, copies, presses, stay }) => {
       const src = (f: string) =>
         import(/* @vite-ignore */ `/@fs${root}/apps/client/src/${f}`);
       const { SOUND_FILES } = await src("sounds/sound-files.ts");
@@ -27,7 +34,7 @@ test("the seven hand over to the eighth without a gap", async ({ page }) => {
         WINDOW = 0.05;
       const decode = async (id: string) =>
         new OfflineAudioContext(1, 1, RATE).decodeAudioData(
-          await (await fetch(SOUND_FILES[id].url)).arrayBuffer(),
+          await (await fetch(`/@fs${copies}/${id}.flac`)).arrayBuffer(),
         );
       const seven = await decode("story-seven-held"),
         eighth = await decode("story-eighth-note");
@@ -93,7 +100,7 @@ test("the seven hand over to the eighth without a gap", async ({ page }) => {
       }
       return out;
     },
-    { root: ROOT, presses: PRESSES, stay: STAY },
+    { root: ROOT, copies: COPIES, presses: PRESSES, stay: STAY },
   );
   console.log(JSON.stringify(seams));
   for (const { press, quietest, chord } of seams) {
@@ -103,5 +110,37 @@ test("the seven hand over to the eighth without a gap", async ({ page }) => {
     );
     // ...and the chord itself goes on under the bell.
     expect(chord, `the chord after a press at ${press} s`).toBeGreaterThan(0.6);
+  }
+});
+
+test("the copies it is rendered from are the recordings", async ({ page }) => {
+  await openHub(page);
+  const aac = await page.evaluate(() =>
+    new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"'),
+  );
+  test.skip(!aac, "no AAC decoder here: recording-copies.test.ts has the hash");
+  for (const id of ["story-seven-held", "story-eighth-note"]) {
+    const apart = await page.evaluate(
+      async ({ root, copies, id }) => {
+        const { SOUND_FILES } = await import(
+          /* @vite-ignore */ `/@fs${root}/apps/client/src/sounds/sound-files.ts`
+        );
+        const [recording, copy] = await Promise.all(
+          [SOUND_FILES[id].url, `/@fs${copies}/${id}.flac`].map(async (url) =>
+            new OfflineAudioContext(1, 1, 44100).decodeAudioData(
+              await (await fetch(url)).arrayBuffer(),
+            ),
+          ),
+        );
+        const [a, b] = [recording.getChannelData(0), copy.getChannelData(0)];
+        let furthest = 0;
+        for (let i = 0; i < Math.max(a.length, b.length); i++)
+          furthest = Math.max(furthest, Math.abs((a[i] ?? 0) - (b[i] ?? 0)));
+        return furthest;
+      },
+      { root: ROOT, copies: COPIES, id },
+    );
+    // (A 16-bit copy rounds each sample; each decoder once more.)
+    expect(apart, `${id}: furthest sample`).toBeLessThan(0.001);
   }
 });
