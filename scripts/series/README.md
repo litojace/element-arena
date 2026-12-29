@@ -11,6 +11,7 @@ npx tsx scripts/series/stills.mts <folder> 7.4 11.8      # look at moments
 npx tsx scripts/series/render-sound.mts <work>   # sound.wav and stems
 npx tsx scripts/series/record.mts <work> <out.mp4> # film it (about 10 min)
 npx tsx scripts/series/check.mts <work> <out.mp4> # measure it
+npx tsx scripts/series/check-edges.mts <out.mp4>         # does the picture stop before its frame (check.mts asks it too)
 npx tsx scripts/series/check-tunes.mts <work>            # does each tune end
 npx tsx scripts/series/check-faces.mts                   # does a face come apart
 npx tsx scripts/series/check-arms.mts                    # is an arm stretched

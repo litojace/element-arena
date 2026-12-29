@@ -3,7 +3,7 @@
 The whole film as it is in code, 2:52.5 long (at most 2:55), vertical 1080x1920.
 Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 
-**29 Dec 2026, cut 8b (2:52.5).** What changed since the sixth:
+**29 Dec 2026, cut 8c (2:52.5).** What changed since the sixth:
 
 | What                                                               | Shots  |
 | ------------------------------------------------------------------ | ------ |
