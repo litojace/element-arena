@@ -7,7 +7,7 @@ import { frontOf } from "../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume } from "../types";
 import { button } from "./props/closures";
 import { coatSleeve } from "./props/coat-sleeves";
-import { armsOverhead } from "./props/overhead";
+import { armsOverhead, OVERHEAD, type HeldUp } from "./props/overhead";
 import { coatCut, raincoat } from "./props/raincoat";
 import { roundCollar } from "./props/round-collar";
 import { rubber } from "./props/rubber";
@@ -18,6 +18,11 @@ const BLUE = rubber("#3f8fe0", "#1f4f9c"),
   WHITE = rubber("#f7fbff", "#7f9cc4");
 const COAT = coatCut({ hem: 161, flare: 39 });
 const { front, side } = ARM_POSES.tidefin;
+/** In profile it leans further back, clear of the headband's bow. */
+const STICKS: HeldUp = {
+  ...OVERHEAD,
+  left: { ...OVERHEAD.left, top: [188, 56] },
+};
 const arms = armsOverhead(
   coatSleeve({ cloth: BLUE, ink: INK, turned: WHITE }),
   { front, side, long: 0.7 },
@@ -29,6 +34,7 @@ const arms = armsOverhead(
       ink: INK,
       radius: 37,
     }),
+  STICKS,
 );
 /** A few white dots, large enough to be counted. */
 const DOTS: readonly (readonly [round: number, down: number])[] = [
