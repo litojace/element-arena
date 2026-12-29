@@ -1,4 +1,5 @@
 import { rankChipKey, rankChipMarkup, type RankChip } from "./rank-chip";
+import { setSpireBadge } from "./spire/badge";
 import { hostCrown } from "./host-crown";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
@@ -394,6 +395,8 @@ export interface LobbyView {
   introRounds?: number;
   /** Your rank, beside the element pill (rank-chip.ts); null: none yet. */
   rank?: RankChip | null;
+  /** Your highest Spire floor, beside the rank (spire/badge.ts); 0: none. */
+  spireFloor?: number;
   /** The den behind the party (lobby-dens.ts): the leader's in their party. */
   den?: DenId;
   /**
@@ -656,7 +659,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   </div>
   <div class="lobby-nameplate">
     <button type="button" class="lobby-step" data-lobby-step="-1" aria-label="${t("hub.stage.previous")}">‹</button>
-    <div class="lobby-name"><h2 id="lobby-fighter-name"></h2><span class="lobby-name-tags"><span class="element-pill" id="lobby-fighter-element"></span><small class="lobby-host-name" id="lobby-host-name"></small><span class="lobby-rank-chip" id="lobby-rank-chip" role="img" hidden></span><span class="lobby-streak-chip" id="lobby-streak-chip" hidden></span></span></div>
+    <div class="lobby-name"><h2 id="lobby-fighter-name"></h2><span class="lobby-name-tags"><span class="element-pill" id="lobby-fighter-element"></span><small class="lobby-host-name" id="lobby-host-name"></small><span class="lobby-rank-chip" id="lobby-rank-chip" role="img" hidden></span><span class="spire-badge" id="lobby-spire-badge" role="img" hidden></span><span class="lobby-streak-chip" id="lobby-streak-chip" hidden></span></span></div>
     <button type="button" class="lobby-step" data-lobby-step="1" aria-label="${t("hub.stage.next")}">›</button>
   </div>
 </section>
@@ -1621,11 +1624,18 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         if (rank) chip.setAttribute("aria-label", rank.label);
         else chip.removeAttribute("aria-label");
       }
+      // Your highest Spire floor, as the rank: yours, never the leader's.
+      setSpireBadge($("lobby-spire-badge"), host ? 0 : (view.spireFloor ?? 0));
       // Your win streak against people (BOUNTY): from 2 in a row, and the
       // bounty on you from 3. Not under a leader's fighter.
       const streak = host ? 0 : (view.economy?.pvpStreak?.now ?? 0);
       const streakChip = $("lobby-streak-chip");
       setHudHidden(streakChip, streak < 2);
+      // Four marks in a row: a small phone keeps the element's icon alone.
+      streakChip.parentElement!.classList.toggle(
+        "is-full",
+        streak >= 2 && !!view.spireFloor,
+      );
       if (streak >= 2) {
         setHudText(streakChip, t("hub.streak", { n: streak }));
         const b = bountyFor(streak);

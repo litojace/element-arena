@@ -4,18 +4,17 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "Spire",
+  "spire.badge": "Tầng Spire cao nhất: {floor}",
   "spire.kicker": "Spire · Tầng {floor}",
   "spire.floorTitle": "Tầng {floor} · {name}",
   "spire.solo": "Solo",
   "spire.climbers": "{n} người leo",
   "spire.listSep": ", ",
-  "spire.card.clearFirst": "Qua {boss} trước nha",
   "spire.card.floor": "Tầng {floor}",
   "spire.card.new": "Mới",
   "spire.card.line": "Tầng {floor} · Mốc {checkpoint}",
-  "spire.card.lineLocked": "Các đợt Echo, một tinh anh và các boss Thăng Hoa",
+  "spire.card.lineGate": "Tầng 1–{top} mở cho mọi người",
   "spire.card.label": "Spire, tầng {floor}, mốc {checkpoint}",
-  "spire.card.labelLocked": "Spire, đang khóa: qua {boss} trước",
   "spire.card.floors": "{n} tầng",
   "spire.card.foot": "Leo Spire · phước lành · phần thưởng",
   "spire.tab.climb": "Leo",
@@ -33,7 +32,8 @@ const lines: Lines<typeof spire> = {
   "spire.start.leaveParty": "Rời tổ đội để leo solo",
   "spire.start.climbFrom": "Leo từ tầng {floor}",
   "spire.start.party": "Bắt đầu leo cùng tổ đội",
-  "spire.start.locked": "Qua {boss} một lần để mở Spire.",
+  "spire.start.gate":
+    "Tầng 1–{top} mở cho mọi người · qua {boss} để mở tầng {next}",
   "spire.start.inRoom": "Rời phòng hiện tại trước đã.",
   "spire.start.notLeader": "Trưởng nhóm sẽ bắt đầu lượt leo.",
   "spire.start.whereElite":
@@ -55,6 +55,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "Đã qua",
   "spire.state.conquerFirst": "Chinh phục khu {zone} trước",
   "spire.state.raidFirst": "Qua raid của nó trước",
+  "spire.state.gate": "Qua {boss} trước nha",
   "spire.state.next": "Tiếp theo",
   "spire.state.floorFirst": "Qua tầng {floor} trước",
   "spire.state.nextToClimb": "Tầng leo tiếp theo",
@@ -166,6 +167,20 @@ const lines: Lines<typeof spire> = {
   "spire.brief.reviveNone": "Trận này không có tự hồi sinh: né cẩn thận nha.",
   "spire.brief.reviveAlly": "Đứng cạnh đồng đội bị hạ để hồi sinh họ.",
   "spire.brief.reviveFloor": "Mỗi tầng được tự hồi sinh một lần.",
+  "spire.again.title": "Thêm cơ hội nữa!",
+  "spire.again.down": "Cả tổ đội gục hết, tầng {floor} chơi lại từ đầu.",
+  "spire.again.time": "Hết giờ, tầng {floor} chơi lại từ đầu.",
+  "spire.again.only":
+    "Lượt leo này chỉ được thêm một lần thôi, quẩy hết mình nha!",
+  "spire.again.stamp": "Đã dùng",
+  "spire.again.markReady": "Còn một lần thử lại",
+  "spire.again.markUsed": "Đã dùng lần thử lại",
+  "spire.brief.secondTry":
+    "Mỗi lượt leo được thử lại một lần: tầng đầu tiên bạn thua sẽ chơi lại, giữ nguyên phước lành.",
+  "spire.brief.secondTryRestart":
+    "Thua lần nữa là hết lượt leo; lần sau leo lại từ tầng {floor}.",
+  "spire.brief.secondTryUsed":
+    "Đã dùng lần thử lại: thua trận này là hết lượt leo.",
   "spire.brief.defeatEnds": "Thua là hết lượt leo.",
   "spire.brief.defeatRestart":
     "Thua là hết lượt leo; bạn bắt đầu lại từ tầng {floor}.",
@@ -207,6 +222,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "Đã chinh phục khu {zone} — Spire là của bạn!",
   "spire.end.conquered": "Đã chinh phục khu {zone}!",
   "spire.end.cleared": "Qua tầng {floor}!",
+  "spire.end.gate": "Tầng {next} mở khi ai trong nhóm leo cũng đã qua {boss}.",
+  "spire.end.gateButton": "Đấu {boss}",
   "spire.end.bossHeld": "{boss} giữ chân bạn ở tầng {floor}",
   "spire.end.echoesHeld": "Các Echo giữ chân bạn ở tầng {floor}",
   "spire.end.saving": "Đang lưu các tầng của bạn…",

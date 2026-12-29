@@ -185,6 +185,9 @@ const KEEPER_WON = `s.phase = "finished"; s.raid.result = "victory"; s.raid.elap
 const UNSAVED = { status: "unavailable", recorded: undefined } as const;
 const CLIMB: Pay = { xpBefore: 5200, coins: 0 };
 
+/** Floor 4 beaten by a climber whom the gate lets no higher. */
+const GATE = `s.raid.result = "victory"; Object.assign(s.raid.spire, { best: 4, ceiling: 4, saves: [{ floor: 4, status: "saved" }] });`;
+
 export const ENDS: End[] = [
   {
     name: "duel-win",
@@ -374,6 +377,18 @@ export const ENDS: End[] = [
     what: "Spire, gục ở tầng 4",
     room: { kind: "spire", floor: 4 },
     end: "",
+  },
+  {
+    name: "spire-gate",
+    what: "Spire, qua tầng 4, chưa hạ Cragmuff: dừng ở cổng",
+    room: { kind: "spire", floor: 4 },
+    end: GATE,
+  },
+  {
+    name: "spire-gate-two",
+    what: "Spire, hai người dừng ở cổng tầng 4",
+    room: { kind: "spire", floor: 4, seats: 2 },
+    end: GATE,
   },
   {
     name: "spire-zone",

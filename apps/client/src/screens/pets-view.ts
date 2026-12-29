@@ -29,7 +29,7 @@ import {
   PET_POWERS,
   PET_SKINS,
   PET_SKIN_BY_ID,
-  STORY_PET_SKINS,
+  PRIZE_PET_SKINS,
   PET_SPECIES_IDS,
   PET_TRIAL_HOURS,
   classicPetSkin,
@@ -396,13 +396,13 @@ function skinTile(
 }
 
 /** A pet's 21 skins, the free Classic, then rarest first, and those only
- *  Story mode gives once you have them (never sold, so never offered). */
+ *  Story mode or the Spire gives, once you have them (never sold, so never offered). */
 const skinsOf = (species: PetSpecies, d: PetsData) =>
   [
     PET_SKIN_BY_ID[classicPetSkin(species)],
     ...[
       ...PET_SKINS,
-      ...STORY_PET_SKINS.filter((s) => ownsPetSkin(s.id, d)),
+      ...PRIZE_PET_SKINS.filter((s) => ownsPetSkin(s.id, d)),
     ].filter((s) => s.species === species),
   ].sort(
     (a, b) =>

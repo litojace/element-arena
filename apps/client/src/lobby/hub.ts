@@ -948,6 +948,7 @@ function lobbyView() {
     level: levelNow(),
     introRounds: introRounds(matchesFinished),
     rank: rankChip(myRating, featureLocked("ranks", levelNow())),
+    spireFloor: accountsUI().spire?.highestFloor ?? 0,
     // The den behind the party (lobby-dens.ts): the leader's when you're
     // in someone else's party, else yours.
     den: lead

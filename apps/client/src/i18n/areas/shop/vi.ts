@@ -1097,6 +1097,15 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-first-note": "Nốt Đầu Tiên",
   "shop.pet.pet-sproutling-first-note.text":
     "Đôi sừng cành con, áo lá non và một giai điệu cứ ngân mãi trong đầu.",
+  "shop.pet.pet-sproutling-tiny-climber": "Nhà Leo Núi Tí Hon",
+  "shop.pet.pet-sproutling-tiny-climber.text":
+    "Mũ leo núi, ba lô và cuộn dây còn to hơn cả người leo. Qua tầng 20 của Spire là của bạn",
+  "shop.pet.pet-quillpup-tiny-climber": "Nhà Leo Núi Tí Hon",
+  "shop.pet.pet-quillpup-tiny-climber.text":
+    "Mũ leo núi, ba lô và cuộn dây còn to hơn cả người leo. Qua tầng 20 của Spire là của bạn",
+  "shop.pet.pet-shellkin-tiny-climber": "Nhà Leo Núi Tí Hon",
+  "shop.pet.pet-shellkin-tiny-climber.text":
+    "Mũ leo núi, ba lô và cuộn dây còn to hơn cả người leo. Qua tầng 20 của Spire là của bạn",
   "shop.pet.pet-sproutling-firefly": "Đêm Đom Đóm",
   "shop.pet.pet-sproutling-firefly.text": "Phát sáng dịu dàng sau hoàng hôn.",
   "shop.pet.pet-sproutling-grove": "Rừng Cổ Thụ",
@@ -1306,6 +1315,24 @@ const lines: Lines<typeof shop> = {
   "shop.reward.octave-entrance": "Ra sân Quãng Tám",
   "shop.reward.octave-entrance.text":
     "Tám gốc cây trồi lên như bậc thang, một hạt giống nhảy lên từng nốt, và gốc cuối nảy mầm. Xong Cốt truyện là được nó dạo nhạc đón ra sân",
+  "shop.reward.spire-stairwell-frame": "Khung Cầu Thang",
+  "shop.reward.spire-stairwell-frame.text":
+    "Bậc đá uốn quanh ảnh của bạn, góc nhỏ còn để lại một ngọn đèn tím. Qua tầng 10 của Spire là của bạn",
+  "shop.reward.spire-going-up-entrance": "Ra sân Thang Máy",
+  "shop.reward.spire-going-up-entrance.text":
+    "Thang máy đồng cũ kẽo kẹt kéo lên, kêu “ding” một tiếng rồi mở cửa lưới cho bạn bước ra. Qua tầng 30 của Spire là của bạn",
+  "shop.reward.spire-rooftop-aura": "Hào quang Nóc Tháp",
+  "shop.reward.spire-rooftop-aura.text":
+    "Bạn đứng trên nóc một ngọn tháp tròn, có chú chim nhỏ ngủ gật trên tường. Qua tầng 40 của Spire là của bạn",
+  "shop.reward.spire-honor-guard-victory": "Hàng Quân Danh Dự",
+  "shop.reward.spire-honor-guard-victory.text":
+    "Hai hàng áo giáp rỗng giơ kiếm chào bạn, có bộ lỡ đánh rơi cả mũ. Qua tầng 50 của Spire là của bạn",
+  "shop.reward.spire-top-floor-frame": "Khung Tầng Thượng",
+  "shop.reward.spire-top-floor-frame.text":
+    "Bậc cẩm thạch, tay vịn vàng, cửa sổ nào cũng sáng đèn: đầu xịn của cầu thang là đây. Qua tầng 60 của Spire là của bạn",
+  "shop.reward.spire-summit-victory": "Đỉnh Tháp",
+  "shop.reward.spire-summit-victory.text":
+    "Ngọn hải đăng bảy tầng sáng đèn từng tầng một, rồi quét ánh sáng khắp trời. Qua tầng 70 của Spire là của bạn",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",

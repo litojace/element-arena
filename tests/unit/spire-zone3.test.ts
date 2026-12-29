@@ -302,6 +302,7 @@ describe("a zone-3 room", () => {
   it("climbs again from floor 21 after a defeat", () => {
     seeded(303);
     const a = climb(["voltkit"], { startFloor: 21, ceiling: 30 });
+    a.raid.spire!.secondTry = { used: { floor: 21, loss: "down" } };
     toPlaying(a);
     run(a, 1);
     for (let i = 0; i < 400 && !a.raid.result; i++) {

@@ -4,18 +4,17 @@ import type { spire } from "./en";
 
 const lines: Lines<typeof spire> = {
   "spire.name": "La Spire",
+  "spire.badge": "Piso más alto de la Spire: {floor}",
   "spire.kicker": "La Spire · Piso {floor}",
   "spire.floorTitle": "Piso {floor} · {name}",
   "spire.solo": "Solo",
   "spire.climbers": "{n} escaladores",
   "spire.listSep": ", ",
-  "spire.card.clearFirst": "Vence a {boss} primero",
   "spire.card.floor": "Piso {floor}",
   "spire.card.new": "Nuevo",
   "spire.card.line": "Piso {floor} · Punto de control {checkpoint}",
-  "spire.card.lineLocked": "Oleadas de Ecos, un élite y los jefes Ascendidos",
+  "spire.card.lineGate": "Los pisos 1–{top} están abiertos para todos",
   "spire.card.label": "La Spire, piso {floor}, punto de control {checkpoint}",
-  "spire.card.labelLocked": "La Spire, bloqueada: vence a {boss} primero",
   "spire.card.floors": "{n} pisos",
   "spire.card.foot": "Escalada · bendiciones · premios",
   "spire.tab.climb": "Escalar",
@@ -33,7 +32,8 @@ const lines: Lines<typeof spire> = {
   "spire.start.leaveParty": "Sal de tu grupo para escalar solo",
   "spire.start.climbFrom": "Escalar desde el piso {floor}",
   "spire.start.party": "Escalar en grupo",
-  "spire.start.locked": "Vence a {boss} una vez para abrir la Spire.",
+  "spire.start.gate":
+    "Pisos 1–{top} abiertos para todos · vence a {boss} para abrir el piso {next}",
   "spire.start.inRoom": "Primero sal de tu sala actual.",
   "spire.start.notLeader": "El líder de tu grupo inicia la escalada.",
   "spire.start.whereElite":
@@ -55,6 +55,7 @@ const lines: Lines<typeof spire> = {
   "spire.state.cleared": "Superado",
   "spire.state.conquerFirst": "Conquista la zona {zone} primero",
   "spire.state.raidFirst": "Supera su raid primero",
+  "spire.state.gate": "Vence a {boss} primero",
   "spire.state.next": "Siguiente",
   "spire.state.floorFirst": "Supera el piso {floor} primero",
   "spire.state.nextToClimb": "Siguiente por escalar",
@@ -168,6 +169,19 @@ const lines: Lines<typeof spire> = {
     "Sin autorreanimación en este combate: esquiva con cuidado.",
   "spire.brief.reviveAlly": "Párate junto a un aliado caído para reanimarlo.",
   "spire.brief.reviveFloor": "Una autorreanimación en cada piso.",
+  "spire.again.title": "¡Una más!",
+  "spire.again.down": "Cayó todo el equipo: el piso {floor} empieza de nuevo.",
+  "spire.again.time": "Se acabó el tiempo: el piso {floor} empieza de nuevo.",
+  "spire.again.only": "Era la única de esta escalada. ¡A darlo todo!",
+  "spire.again.stamp": "Usada",
+  "spire.again.markReady": "Segunda oportunidad lista",
+  "spire.again.markUsed": "Segunda oportunidad usada",
+  "spire.brief.secondTry":
+    "Una segunda oportunidad por escalada: el primer piso que pierdas empieza de nuevo, con tus bendiciones.",
+  "spire.brief.secondTryRestart":
+    "Si pierdes otra vez, se acaba la escalada; vuelves a empezar desde el piso {floor}.",
+  "spire.brief.secondTryUsed":
+    "Segunda oportunidad usada: si pierdes, se acaba la escalada.",
   "spire.brief.defeatEnds": "Una derrota termina la escalada.",
   "spire.brief.defeatRestart":
     "Una derrota termina la escalada; vuelves a empezar desde el piso {floor}.",
@@ -209,6 +223,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.summit": "¡Zona {zone} conquistada, la Spire es tuya!",
   "spire.end.conquered": "¡Zona {zone} conquistada!",
   "spire.end.cleared": "¡Piso {floor} superado!",
+  "spire.end.gate": "El piso {next} se abre cuando todos venzan a {boss}.",
+  "spire.end.gateButton": "Ve a {boss}",
   "spire.end.bossHeld": "Caíste ante {boss} en el piso {floor}",
   "spire.end.echoesHeld": "Caíste ante los Ecos en el piso {floor}",
   "spire.end.saving": "Guardando tus pisos…",

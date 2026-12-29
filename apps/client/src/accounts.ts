@@ -2601,6 +2601,7 @@ export class AccountUI {
             look: this.raidLook,
             looks: this.economy?.looks,
             clears: this.raidClears,
+            spireFloor: this.spireProgress?.highestFloor,
             journey: this.economy?.journey,
             canDelete: !a.isAdmin,
             fresh: this.hooks.newItems?.ids(),

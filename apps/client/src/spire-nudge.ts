@@ -4,9 +4,9 @@
  * is pure (spireNudge); what the player has seen is kept per account on
  * this device, like Getting started (getting-started.ts).
  *
- * Something new: the Spire is open (a Cragmuff clear) and the highest zone
- * open to you has none of its floors cleared yet — the Spire itself right
- * after the first Cragmuff clear, and each later zone once its checkpoint
+ * Something new: the highest zone open to you has none of its floors cleared
+ * yet: the Spire itself from the start (its first floors are open to
+ * everyone: spire-gate.ts), and each later zone once its checkpoint
  * is earned (or once it is released, for a player already there). Opening
  * the Spire page (or starting a climb from it) marks that zone seen: it is
  * never shown again, even if you leave it unclimbed.
@@ -17,11 +17,15 @@ import {
   spireZoneStart,
   type SpireProgress,
 } from "../../../packages/shared/src/spire";
+import {
+  SPIRE_FREE_TOP,
+  pastSpireGate,
+} from "../../../packages/shared/src/spire-gate";
 import { t } from "./i18n";
 import { spireZoneName } from "./spire-words";
 import {
   SPIRE_CATALOGUE,
-  spireEntryBoss,
+  gateWords,
   spireStanding,
   spireZoneChoice,
   type SpireCatalogue,
@@ -66,10 +70,6 @@ export function spireNudge(
 ): SpireNudge | null {
   // Unknown climb (not loaded, or the server has no Spire yet): quiet.
   if (!f.spire) return null;
-  const entry = spireEntryBoss(catalogue).id;
-  const unlocked =
-    Math.max(f.spire.clears?.[entry] ?? 0, f.clears?.[entry] ?? 0) > 0;
-  if (!unlocked) return null;
   const { highest } = spireStanding({ spire: f.spire }, catalogue);
   const { open } = spireZoneChoice({}, { spire: f.spire }, catalogue);
   const zone = open[open.length - 1];
@@ -136,9 +136,9 @@ export function spireLadder(
   return { from: last + 1, to, cleared: highest };
 }
 /**
- * The card once the Spire is open (a Cragmuff clear), every time: the news
- * while a zone is new to climb, else your best floor and where a climb
- * starts. Nothing before it opens or while the climb is unknown.
+ * The card, every time: the news while a zone is new to climb, else your best
+ * floor and where a climb starts, or the raid that opens the floors above
+ * the gate. Nothing while the climb is unknown.
  */
 export function spireLobbyCard(
   f: SpireNudgeFacts,
@@ -164,12 +164,19 @@ export function spireLobbyCard(
       ladder,
     };
   if (!f.spire) return null;
-  const entry = spireEntryBoss(catalogue).id;
-  if (Math.max(f.spire.clears?.[entry] ?? 0, f.clears?.[entry] ?? 0) <= 0)
-    return null;
   const { highest } = spireStanding({ spire: f.spire }, catalogue);
   const { zone, start } = spireZoneChoice({}, { spire: f.spire }, catalogue);
   const z = catalogue.zones[zone];
+  // The open floors done: the raid that opens the rest is what comes next.
+  if (
+    highest >= SPIRE_FREE_TOP &&
+    !pastSpireGate(f.spire.clears) &&
+    !pastSpireGate(f.clears)
+  ) {
+    const best = t("spire.nudge.best", { floor: highest }),
+      note = t("spire.state.gate", gateWords());
+    return { key: `${best}|${note}`, title: best, note, fresh: false, ladder };
+  }
   // Every released floor cleared; the summit too (no floor above it at
   // all): every zone conquered, the whole Spire.
   const title =

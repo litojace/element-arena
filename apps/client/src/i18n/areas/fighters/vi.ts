@@ -185,6 +185,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.founderReward": "Gói Sáng Lập · cảm ơn bạn nha!",
   "fighters.item.partyReward": "Quà thắng cùng bạn bè",
   "fighters.item.storyReward": "Quà Cốt truyện",
+  "fighters.item.spireReward": "Quà của Spire",
 
   "fighters.stage.label": "Sân khấu thử đồ",
   "fighters.stage.yourPortrait": "Ảnh đại diện của bạn",
