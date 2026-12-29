@@ -169,14 +169,15 @@ function loop(x: number, y: number, rx: number, ry: number, w: number) {
     ring(INK, w + 2.2) +
     ring(dark(ROPE, 0.24), w) +
     ring(ROPE, w * 0.66, "", -w * 0.1) +
-    ring(FLECK, w * 0.6, ` stroke-dasharray="1.7 5.6"`) +
-    ring(light(ROPE, 0.7), w * 0.2, ` stroke-dasharray="4.4 2.9"`, -w * 0.24)
+    ring(FLECK, w * 0.6, ` stroke-dasharray="2.6 9.4"`) +
+    ring(light(ROPE, 0.7), w * 0.2, "", -w * 0.24)
   );
 }
-/** The coil: four loops that don't quite lie on each other, tied in leather. */
+/** The coil: two thick turns, close enough that nothing shows between
+ * them (thin ones flicker at the size of a fight), tied in leather. */
 function coil({ x, y, rx, ry }: CoilFit) {
   const edge = rx < ry * 0.4;
-  const w = 3.6;
+  const w = edge ? 3.8 : 5.4;
   const loops = edge
     ? [
         [-3.2, 0, rx - 3.6, ry - 1.5],
@@ -184,9 +185,8 @@ function coil({ x, y, rx, ry }: CoilFit) {
         [0, -0.4, rx - 4.6, ry],
       ]
     : [
-        [0.8, 0.6, rx - 0.4, ry - 0.2],
-        [-0.8, 1.2, rx - 4, ry - 3.6],
-        [0.6, -0.8, rx - 7, ry - 7.4],
+        [0.5, 0.5, rx - 0.9, ry - 0.7],
+        [-0.4, -0.2, rx - 5.6, ry - 5.4],
       ];
   const tie = (tx: number, ty: number, turn: number) =>
     `<g transform="translate(${n1(tx)} ${n1(ty)}) rotate(${turn})">` +

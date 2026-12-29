@@ -15,6 +15,7 @@ import { drawNebula } from "./nebula";
 import { drawNorthernLights } from "./northern-lights";
 import { drawPetal } from "./petal";
 import { drawPixelHeart } from "./pixel-heart";
+import { drawRooftop } from "./rooftop";
 import { drawRune } from "./rune";
 import { drawSeashell } from "./seashell";
 import { drawSeasonAstral } from "./season-astral";
@@ -85,6 +86,11 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   "eighth-note-aura": {
     draw: drawEighthNote,
     card: { side: 69, up: 46, down: 30 },
+  },
+  // The Spire's 40th floor (packages/shared/src/spire-items.ts).
+  "spire-rooftop-aura": {
+    draw: drawRooftop,
+    card: { side: 67, up: 39, down: 33 },
   },
   "season-aurora-aura": {
     draw: drawSeasonAurora,
