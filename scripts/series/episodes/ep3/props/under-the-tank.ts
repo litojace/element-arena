@@ -65,9 +65,22 @@ function drawMirror(c: CanvasRenderingContext2D, palm: PalmMoment) {
 }
 
 export const underTheTank =
-  ({ open, palm }: { open: number; palm?: PalmMoment }) =>
+  ({
+    open,
+    palm,
+    swells = 1,
+  }: {
+    open: number;
+    palm?: PalmMoment;
+    /** Below 1 it hasn't come all the way out of the dark yet. */
+    swells?: number;
+  }) =>
   (c: CanvasRenderingContext2D) => {
-    drawLump(c, LUMP);
+    drawLump(c, {
+      ...LUMP,
+      half: LUMP.half * swells,
+      tall: LUMP.tall * swells ** 0.5,
+    });
     if (palm) {
       drawMirror(c, palm);
       drawPalmArm(c, ARM, palm);

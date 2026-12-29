@@ -1,0 +1,70 @@
+/** Shot 57: Coilemur turns, and ink comes over the wet floor from the black
+ *  under the tank. */
+import { alive, blinks } from "../../../engine/acting";
+import { bump, ease, mix } from "../../../engine/time";
+import { leansBack } from "../../ep2/cast/leaning";
+import { inkOnFloor, type Spill } from "../props/ink-on-floor";
+import { underTheTank } from "../props/under-the-tank";
+import { SECOND_VISITOR, SPILLS } from "../shots/second-visitor";
+import { shotOf, type Clip } from "./clip";
+
+const SECONDS = 1.5,
+  TURNS_AT = 0.42;
+/** The dark swells and its pool runs out with it; the fingers come after. */
+const SWELLS = [0, 1.05] as const,
+  FINGERS = [0.6, 1.45] as const;
+const SMALL = 0.5;
+/** Below 1 the pool is wider than the dark. */
+const POOL_AHEAD = 0.25;
+/** The near finger lies under the dark's foot from the first, so that its
+ *  corner never shows: how far that corner comes over the roof while the dark
+ *  swells from nothing, and how thin the finger is before it creeps. */
+const FOOT = { comes: 0.29, thin: 0.4, x: 2.14 } as const;
+
+const [POOL, NEAR, FAR] = SPILLS;
+const grown = (it: Spill, k: number): Spill => ({
+  ...it,
+  ...{ rx: it.rx * k, ry: it.ry * k },
+  // (Out of the pool.)
+  x: mix(POOL.x, it.x, k),
+  y: mix(POOL.y, it.y, k),
+});
+function spillsAt(t: number, swells: number): Spill[] {
+  const creeps = ease(t, ...FINGERS);
+  return [
+    grown(POOL, swells ** POOL_AHEAD),
+    {
+      ...NEAR,
+      x: mix(FOOT.x, NEAR.x, creeps),
+      y: NEAR.y + FOOT.comes * (1 - swells),
+      rx: NEAR.rx * mix(FOOT.thin, 1, creeps),
+    },
+    grown(FAR, mix(0.1, 1, creeps)),
+  ];
+}
+
+export const INK_CREEPS: Clip = {
+  shot: shotOf(SECOND_VISITOR, 57),
+  seconds: SECONDS,
+  moves(t, { who }) {
+    const swells = mix(SMALL, 1, ease(t, ...SWELLS)),
+      turned = t >= TURNS_AT;
+    return {
+      things: [inkOnFloor(spillsAt(t, swells))],
+      before: underTheTank({ open: 0, swells }),
+      who: who.map((it) => ({
+        ...it,
+        facing: turned ? it.facing : "down",
+        mood: turned ? it.mood : "happy",
+        mouth: turned ? it.mouth : ("shut" as const),
+        act(s) {
+          alive(s, t, 3, 0.8);
+          // It turns on a small hop.
+          s.move(0, -4 * bump(t, TURNS_AT - 0.1, TURNS_AT + 0.14));
+          s.shut(blinks(t, [TURNS_AT - 0.08], 0.16));
+          if (turned) leansBack(s, 4 * ease(t, 0.65, 1.1));
+        },
+      })),
+    };
+  },
+};
