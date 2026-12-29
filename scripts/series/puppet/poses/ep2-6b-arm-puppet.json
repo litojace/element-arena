@@ -4,8 +4,8 @@
   "camera": { "middle": [-10, 50], "wide": 170 },
   "things": [
     { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
-    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 22] },
-    { "is": "box", "room": [-26.95, 0, 22] }
+    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 20.4] },
+    { "is": "box", "room": [-26.95, 0, 20.4] }
   ],
   "touches": [
     ["moss", "bench"],

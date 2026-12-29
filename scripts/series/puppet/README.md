@@ -1,4 +1,4 @@
-# The posing puppet (a trial)
+# The posing puppets
 
 Plain round figures in 3D, seen by the film's own camera, to find out how deep
 things are and what covers what **before** a pose is drawn. It draws nothing
@@ -29,12 +29,20 @@ is for trying numbers.
 See `poses/`. `film` is a spot in the place's drawing units and `depth` how far
 behind the place's plane it is (below 0: nearer to us).
 
-- `things`: `box`, `letters`, `stump`, `floor`, or a `bag` that is `held`.
-- `figure`: `who`, how big it is `drawn`, its `neck`, how `body` and `head`
+- `things`: `box`, `letters`, `stump`, `floor`, or a `bag` that is `held`. A pose
+  that is in no place of the film yet uses the place `room` and gives spots in
+  rig units instead (`room`: right of the eye, away from us, up): `ground`,
+  `bench`, `step` and `cake` have a `size` there, and `box` a `tilt`.
+- `figure`: `who` (`voltkit`, `pyranda`, `cindrake`, `mossloth`), how big it is `drawn`, its `neck`, how `body` and `head`
   `lean`, `bow` and `turn`, which way it `faces`.
 - `paws`, `feet`, `ears`: a `film` spot, a `body` spot (rig units from the
   neck), or `on` a side of a thing (`lid.top`, `box.front`) `at` so far across
   and along it. `elbow` is the way an elbow points.
+- `figures`: more than one, in place of `figure`; their parts are then called
+  `pyranda.earL`. In a `room` a figure has its `hips` there, not a `neck`, and
+  a foot may have its `sole` there.
+- `holds`: a `spoon` or `chestnut` in a `paw`, `held` that way.
+- `tail`: `turn` from its own left toward its back, and `lift`.
 - `touches`: the pairs of parts that must touch.
 - `joints`: where a drawing has its `hipL`, `hipR`, `shoulderL`, `shoulderR`
   (`film` spots). One that is over 1 rig unit less deep in the torso than the
@@ -44,8 +52,9 @@ behind the place's plane it is (below 0: nearer to us).
 - `squash`: a part made longer (over 1) or pressed (under 1), keeping its
   volume: `body`, `head`, `earL`, `earR` up to 1.25, `armL`, `armR` up to 1.1.
 
-A pose ending in `-drawn` is one of our drawings with its depth filled in; the
-test holds that these are refused and the worked-out ones (`-puppet`) stand.
+A pose ending in `-drawn` is one of our drawings with its depth filled in, and
+one ending in `-asked` is what a script asks for; the test holds that these are
+refused and the worked-out ones (`-puppet`) stand.
 
 ## What it does not know
 
@@ -53,9 +62,14 @@ Where a drawing's parts are in depth is what its notes say, not measured. The
 figures are ellipsoids and tubes: no cheeks, scarf, cape or fingers. Overlaps
 under 1 rig unit (2 between parts of one body) are let pass as fur.
 
+Cindrake's two arm bones are Voltkit's: its resting arm fills the same space.
+Pyranda's tail starts 2.5 higher than drawn, so that it lies on the floor.
+A stiff tail and a stiff neck are all they have: a drawn tail may bend away.
+
 ## Files
 
 `shapes.py` solids · `things.py` what is touched · `body.py` a figure ·
 `limbs.py` two bones · `squash.py` stretch · `film_view.py` the camera and the
-flat picture · `checks.py` what is wrong · `builds.json`, `places.json`
+flat picture · `pictures.py` a pose's pictures ·
+`checks.py` what is wrong · `report.py` a pose worked out · `builds.json`, `places.json`
 measures.

@@ -4,8 +4,8 @@
   "camera": { "middle": [-8, 50], "wide": 150 },
   "things": [
     { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
-    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 22] },
-    { "is": "box", "room": [-30, 7.5, 22], "deep": 90, "tilt": [0, 0, 0] }
+    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 20.4] },
+    { "is": "box", "room": [-30, 7.5, 20.4], "deep": 90, "tilt": [0, 0, 0] }
   ],
   "touches": [
     ["forearmR", "box"],
@@ -15,7 +15,7 @@
   "figures": [
     {
       "who": "cindrake",
-      "hips": [8.22, 30, 34.1],
+      "hips": [8.22, 30, 32.5],
       "body": { "faces": "left", "bow": -3.02 },
       "paws": {
         "R": {
@@ -30,8 +30,8 @@
         }
       },
       "feet": {
-        "R": { "sole": [10.9, 22.7, 22] },
-        "L": { "sole": [8.9, 37.3, 22] }
+        "R": { "sole": [10.9, 22.7, 20.4] },
+        "L": { "sole": [8.9, 37.3, 20.4] }
       },
       "head": { "bow": -8.02 },
       "tail": { "turn": 80, "lift": 3.3 },
