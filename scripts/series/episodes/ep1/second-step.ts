@@ -68,7 +68,8 @@ export const SECOND_STEP: SceneScript = {
     {
       kind: "crickets",
       at: STEP.night,
-      for: STEP.seconds - STEP.night,
+      // One after another they stop, while the picture goes in to the box.
+      for: STEP.black - 0.1 - STEP.night,
       loud: 0.8,
     },
     {
@@ -78,6 +79,11 @@ export const SECOND_STEP: SceneScript = {
       loud: 0.5,
     },
     { kind: "sleep-breath", at: STEP.night + 0.15, for: 3.4, loud: 0.45 },
+    {
+      kind: "trace-of-air",
+      at: STEP.night,
+      for: STEP.seconds - STEP.night,
+    },
   ],
   outdoors: [{ from: 0, to: STEP.seconds }],
   music: [{ from: 0.1, to: STEP.seconds, piece: "lullaby" }],

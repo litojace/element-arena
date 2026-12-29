@@ -59,7 +59,12 @@ const playedOn = (cues: readonly MusicCue[]) =>
     if (last?.stops && last.piece === cue.piece && last.to === cue.from)
       return [
         ...all.slice(0, -1),
-        { ...cue, from: last.from, holds: cue.holds ?? last.holds },
+        {
+          ...cue,
+          from: last.from,
+          holds: cue.holds ?? last.holds,
+          climbs: cue.climbs ?? last.climbs,
+        },
       ];
     return [...all, cue];
   }, []);
@@ -155,6 +160,7 @@ export function joined(
             ...stretch(p, m),
             ...(m.stops ? {} : { to: tidy(m.to + p.start - p.from) }),
             ...(m.holds && { holds: stretch(p, m.holds) }),
+            ...(m.climbs && { climbs: stretch(p, m.climbs) }),
           })),
       ),
     ),
