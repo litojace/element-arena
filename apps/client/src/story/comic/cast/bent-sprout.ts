@@ -13,17 +13,18 @@ const SIDE_CREST = /-left-flame$/;
 /** Its crop: the arch reaches over the head and out before it (art units). */
 const CROP = { x: 12, y: 2, w: 116, h: 96 };
 /**
- * The sprout as creature-design.ts draws it: the stem, then its leaves. It
- * stands in two groups that scale it; `UNSCALED` undoes them, so what is
- * drawn here is in the art's own units.
+ * The sprout as champion-redesign/plush/pangrove.ts draws it: the stem's
+ * outline, the stem, then each leaf and its vein. It stands in two groups
+ * that scale it; `UNSCALED` undoes them, so what is drawn here is in the
+ * art's own units.
  */
-const SPROUT = /<path d="M104 52Q.*?(?=<\/g>)/s;
+const SPROUT = /<path d="M101 52Q.*?(?=<\/g>)/s;
 const UNSCALED = 'transform="matrix(.7914 0 0 .8547 20.86 17.146)"';
 
 type Point = readonly [number, number];
 /** The stem's middle, from between its crest's leaves to its hanging end. */
 const STEM: readonly [Point, Point, Point, Point] = [
-  [105, 46],
+  [101.5, 46],
   [103, 14],
   [52, 0],
   [32, 52],
@@ -58,29 +59,40 @@ function stemPath() {
   return `M${[...sides[0], ...sides[1]].join("L")}Z`;
 }
 
+interface Colors {
+  stem: string;
+  leaf: string;
+  vein: string;
+}
 /** The stem over its brow, and a leaf hanging on each side of its end. */
-const bent = (stem: string, leaves: readonly [string, string]) =>
+const bent = ({ stem, leaf, vein }: Colors) =>
   `<g ${UNSCALED}>` +
   `<path d="${stemPath()}" fill="${stem}" stroke-width="2"/>` +
-  `<path d="M32 50Q17 58 18 82Q33 74 32 50Z" fill="${leaves[0]}" stroke-width="2"/>` +
-  `<path d="M32 50Q49 56 50 78Q35 72 32 50Z" fill="${leaves[1]}" stroke-width="2"/>` +
-  `<path d="M30 56Q23 65 21 75M34 55Q42 63 46 72" fill="none" stroke-width="1" opacity=".45"/>` +
+  `<path d="M32 50Q17 58 18 82Q33 74 32 50Z" fill="${leaf}" stroke-width="2"/>` +
+  `<path d="M32 50Q49 56 50 78Q35 72 32 50Z" fill="${leaf}" stroke-width="2"/>` +
+  `<path d="M30 56Q23 65 21 75M34 55Q42 63 46 72" fill="none" stroke="${vein}" stroke-width="1.4" opacity=".75"/>` +
   `</g>`;
+
+/** The sprout's own colors, read off its drawing. */
+function colorsOf(drawn: string): Colors | undefined {
+  const [, stem, vein] = [...drawn.matchAll(/ stroke="(#\w+)"/g)].map(
+    ([, color]) => color,
+  );
+  const [, leaf] = / fill="(#\w+)"/.exec(drawn) ?? [];
+  return stem && vein && leaf ? { stem, leaf, vein } : undefined;
+}
 
 const bend = alterer("~bent", (svg, part) => {
   if (!SIDE_CREST.test(part.key)) return { svg };
   const drawn = SPROUT.exec(svg)?.[0];
-  const [, stem] = drawn?.match(/stroke="(#\w+)"/) ?? [];
-  const leaves = [...(drawn?.matchAll(/fill="([^"n][^"]*)"/g) ?? [])].map(
-    ([, fill]) => fill,
-  );
-  if (!drawn || !stem || leaves.length !== 2)
+  const colors = drawn && colorsOf(drawn);
+  if (!drawn || !colors)
     throw new Error(`bent-sprout: no sprout as it was in ${part.key}`);
   const [x, y] = /viewBox="([^"]+)"/.exec(svg)![1].split(" ").map(Number);
   const { w, h } = CROP;
   return {
     svg: svg
-      .replace(drawn, bent(stem, [leaves[0], leaves[1]]))
+      .replace(drawn, bent(colors))
       .replace(/viewBox="[^"]+"/, `viewBox="${CROP.x} ${CROP.y} ${w} ${h}"`),
     width: w,
     height: h,
