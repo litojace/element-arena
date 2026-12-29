@@ -188,10 +188,12 @@ const sinks: Motion = {
       follows = (late: number) => mix(-5, 1.5, clamp(k - late)),
       jumps = bump(t, CLONK, CLONK + 0.22);
     const looks = (late: number) => ({
+      stares: true,
       act(s: Parameters<typeof bows>[0]) {
         s.p.head.y += follows(late);
         s.move(0, -1.6 * jumps);
-        s.shut(0.9 * bump(t, CLONK + 0.02, CLONK + 0.2));
+        // (Half shut: no face is lost.)
+        s.shut(0.5 * bump(t, CLONK + 0.02, CLONK + 0.2));
       },
     });
     return {

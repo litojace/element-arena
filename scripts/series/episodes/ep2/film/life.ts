@@ -22,7 +22,8 @@ const OWN: Partial<
 };
 /** Between two blinks, in seconds. */
 const BLINKS = { least: 1.7, most: 3.6 } as const;
-/** When somebody blinks in a shot: always the same, never two together. */
+/** When somebody blinks in a shot: always the same. (Where a
+ *  look tells something they stare instead: look-lost.ts sees to it.) */
 function blinksOf(id: CharacterId, shot: number, lasts: number) {
   const luck = rng(shot * 31 + id.length * 7 + id.charCodeAt(0)),
     at: number[] = [];

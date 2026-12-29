@@ -4,6 +4,7 @@ import type { FontUrls } from "../../../engine/fonts";
 import { openScene } from "../clips/open-scene";
 import { timedShots } from "../plan/timed";
 import { KITCHEN_SHOTS } from "../shots/all";
+import { looksLost } from "./look-lost";
 import { MOTIONS } from "./motions";
 import { OUTSIDE } from "./outside";
 import { played } from "./played";
@@ -25,5 +26,11 @@ export async function openShot(
   const shot = KITCHEN_SHOTS.find((it) => it.shot === number),
     timed = timedShots()[number - 1];
   if (!shot || !timed) throw new Error(`Shot ${number} is not staged`);
-  return openScene(fonts, played(shot, timed, MOTIONS[number]));
+  const scene = await openScene(fonts, played(shot, timed, MOTIONS[number]));
+  return {
+    frame(t) {
+      const { url, faults } = scene.frame(t);
+      return { url, faults: [...faults, ...looksLost(scene.studio, number)] };
+    },
+  };
 }

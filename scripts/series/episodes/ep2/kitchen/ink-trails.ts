@@ -228,11 +228,15 @@ function paintTrails() {
     });
   });
   /** The same trail over one more of the room's flats, `long` cm of it. */
-  const goesOver = (long: number, seed: number, goesOn = true) =>
+  const goesOver = (
+    long: number,
+    seed: number,
+    { goesOn = true, winds = 2.5 } = {},
+  ) =>
     painted(30, long, 6, (c) =>
       trail(c, {
         ...{ from: [15, -2], to: [15, goesOn ? long + 2 : long - 8] },
-        ...{ wide: [4.6, 4.4], winds: 2.5, seed, goesOn },
+        ...{ wide: [4.6, 4.4], winds, seed, goesOn },
       }),
     );
   const xs = [at - 0.15, at + 0.15] as const,
@@ -255,13 +259,16 @@ function paintTrails() {
     ],
     floor: [
       {
-        art: goesOver((BENCH.back - front) * CM, 2),
+        // (It ends where the arm was lifted up on to the bench.)
+        art: goesOver((BENCH.back - front) * CM, 2, {
+          ...{ goesOn: false, winds: 7 },
+        }),
         corners: lying(xs, [front, BENCH.back], LAID),
       },
     ],
     bench: [
       {
-        art: goesOver((ends - BENCH.back) * CM, 3, false),
+        art: goesOver((ends - BENCH.back) * CM, 3, { goesOn: false }),
         corners: lying(xs, [BENCH.back, ends], BENCH.tall + LAID),
       },
     ],

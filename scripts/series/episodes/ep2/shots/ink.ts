@@ -188,7 +188,7 @@ export const INK_SHOTS = [
   }),
   posed(62, {
     ...{ ...ONE_LAMP, covers: inked(true) },
-    lens: seenAt(-0.3, 8000, { feet: 1520, x: 500, up: 3 }),
+    lens: seenAt(-0.3, 8000, { feet: 1500, x: 420, up: 3 }),
     who: [
       {
         ...{ id: "cindrake", at: AT_THE_END.cindrake },

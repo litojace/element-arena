@@ -79,8 +79,8 @@ export const AFTER_CLOSING = [
   posed(8, {
     evening: lampsOut(2),
     lens: lookingDown(floor(2.8, 2.2), {
-      focal: 3300,
-      on: { x: 540, y: 1330 },
+      focal: 2950,
+      on: { x: 562, y: 1300 },
     }),
     who: [voltkit(8, 2.35), pyranda(8, 3.15)],
   }),
