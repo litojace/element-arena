@@ -96,6 +96,9 @@ export interface Actor
   box?: HeldBox | BoxOnHead;
   /** Off the ground by so much: its shadow stays at `at`. */
   lifted?: number;
+  /** Where the middle of its shadow is, from its foot's line, in units: under
+   *  the seat of one who sits, seen from aslant. */
+  shadowOff?: { x: number; y: number };
   /** From the side, the bag so much nearer its body than usual, in rig units:
    *  its far paw is seen past it. */
   bagCloser?: number;
@@ -146,6 +149,8 @@ const poseOf = ({
       );
   },
 });
+const shadowOf = ({ at, shadowOff }: Actor): Place =>
+  shadowOff ? { ...at, x: at.x + shadowOff.x, y: at.y + shadowOff.y } : at;
 /** Whether flames of its own are laid over it: not as the game draws it. */
 const shines = (it: Actor) => !it.asInGame && firesOf(it.id).length > 0;
 /** A held nut's size is told for a figure this tall (episode 1's treehouse). */
@@ -449,7 +454,7 @@ export async function createActors(
           return [wallShadow([figure.canvas, flame.canvas], it.at, it.onWall)];
         const up = { ...it.at, up: it.at.up + (it.lifted ?? 0) };
         const figureInRoom: InRoom = {
-          ...{ at: it.at, shadow: SHADOW },
+          ...{ at: shadowOf(it), shadow: SHADOW },
           lights: shines(it)
             ? flameLights(studio, p, up, it.flame, it.glows)
             : [],

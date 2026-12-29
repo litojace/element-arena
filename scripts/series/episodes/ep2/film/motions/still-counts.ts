@@ -71,7 +71,7 @@ const comeDown: Motion = {
       },
       pyranda: {
         ...(caught ? {} : { box: undefined }),
-        act: (s) => s.squash(1 + 0.02 * weighs, 1 - 0.03 * weighs),
+        act: (s) => s.squash(1 + 0.01 * weighs, 1 - 0.014 * weighs),
       },
     };
   },

@@ -329,13 +329,13 @@ const winds = poseIn(PYRANDA_LINES, 35),
   letsGo = poseIn(PYRANDA_LINES, 35, 1);
 /** On the first "sorry" its arm goes straight back to its own tail's flame,
  *  which comes up to meet it: the nut catches there. */
-const DIPS = { upper: -92, fore: -84 } as const;
+const DIPS = { upper: -64, fore: -62 } as const;
 const CATCHES = 0.24;
 const catchesAt = (m: Moment) => m.says(0) + CATCHES;
 const LIGHTS_IT: TailPose = { bends: [-13, 6, 35, 72, 94] };
 /** In its paw the flame stands up, a little away from its cheek, and lags
  *  behind each swing; thrown, it lies back along its path. */
-const FLAME_LIES = { held: 16, flies: 122, lags: 5 } as const;
+const FLAME_LIES = { held: 76, flies: 122, lags: 5 } as const;
 const burnsInPaw = (m: Moment) => {
   const before = woundUp({ ...m, t: m.t - 0.06 });
   return {
@@ -424,8 +424,8 @@ const throwsIt: Motion = {
         ],
         act(s) {
           s.shut(ease(t, m.says(0) - 0.25, m.says(0) - 0.1));
-          leansBack(s, 14 * k + 1.5 * Math.sin(t * 9) * k);
-          bows(s, -4 * k);
+          leansBack(s, 2 * k + 1.5 * Math.sin(t * 9) * k);
+          bows(s, 31 * k);
           s.p.ears.rotation -= s.side * 0.3;
           shivers(s, t, looks ? 0.5 : 0.25);
         },

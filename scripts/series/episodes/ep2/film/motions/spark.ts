@@ -1,5 +1,6 @@
 /** The spark that misses, what it does to the flour sack, and the white: shots
  *  27 and 28. */
+import type { Actor } from "../../cast/actors";
 import { arm, both, SIDE } from "../../../../engine/arm-poses";
 import { newCanvas } from "../../../../engine/paint";
 import { TAILS } from "../../../../engine/tail-poses";
@@ -16,7 +17,7 @@ import {
   glow,
 } from "../../kitchen/lightning";
 import { lands, type Lens, type Place } from "../../kitchen/lens";
-import { drawFlaps, drawStitchJets } from "../../kitchen/sack-bursts";
+import { drawScraps, drawStitchJets } from "../../kitchen/sack-bursts";
 import { PUSHED } from "../../shots/pushed";
 import {
   ORB_CHARGED,
@@ -61,7 +62,7 @@ export const sparkDart: Motion = {
       box = boxAt(t),
       drops = ease(t, CATCHES, CATCHES + 0.14),
       thrown = clamp((t - BURSTS - 0.03) / 0.3),
-      still = pushes(box),
+      still = nearer(pushes(box), CLOSER),
       parted = bump(t, 0.82, 1.04);
     return {
       voltkit: {
@@ -116,7 +117,7 @@ export const sparkDart: Motion = {
         flame: mix(1.15, 0.72, parted),
         act(s) {
           s.shut(thrown ? 0 : mix(0, 1, ease(t, 0.42, 0.52)));
-          leansBack(s, thrown ? 24 * thrown : -13 - 5 * drops);
+          leansBack(s, thrown ? 24 * thrown : -15 - 4 * drops);
           bows(s, thrown ? 0 : mix(-14, 12, drops));
           s.p.flame.rotation -= 0.35 * parted;
         },
@@ -173,7 +174,7 @@ export const sparkDart: Motion = {
     if (t > LEAVES && t < HITS + 0.03) flight(c, lens, t);
     if (t > HITS) struck(c, lens, t);
     burst(c, lens, MIDDLE, t - BURSTS);
-    drawFlaps(c, lens, MIDDLE, t - BURSTS);
+    drawScraps(c, lens, MIDDLE, t - BURSTS);
   },
   faces: {
     voltkit: [{ mood: "surprised" }],
@@ -191,6 +192,15 @@ function flight(c: CanvasRenderingContext2D, lens: Lens, t: number) {
     Math.hypot(head.x - from.x, head.y - from.y),
   );
 }
+/** So much nearer to its box, which stays, in units: with its head down on the
+ *  lid its paws come back a little. */
+const CLOSER = 0.013;
+const nearer = (it: Actor, by: number): Actor => ({
+  ...it,
+  at: { ...it.at, x: it.at.x - by },
+  box:
+    it.box && !it.box.onHead ? { ...it.box, x: it.box.x + 100 * by } : it.box,
+});
 /** The star, the current along the seams, and the stitches that jump. */
 function struck(c: CanvasRenderingContext2D, lens: Lens, t: number) {
   const hit = lands(lens, { ...MIDDLE, y: SACK.y + SACK.deep / 2 }),

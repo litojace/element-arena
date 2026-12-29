@@ -137,15 +137,15 @@ export const PYRANDA_LINES: readonly LinePose[] = [
       arms: [
         arm("armL", { upper: 70, fore: 96 }),
         {
-          ...arm("armR", { upper: -112, fore: -146 }),
+          ...arm("armR", { upper: -48, fore: -58 }),
           ...{ nut: ONE_NUT, layer: "over" },
         },
       ],
       legs: PLANTED,
       act(s) {
         s.shut(1);
-        leansBack(s, 14);
-        bows(s, -4);
+        leansBack(s, 2);
+        bows(s, 31);
         earsBack(s, 0.3);
       },
     },

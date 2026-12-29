@@ -9,7 +9,6 @@ import { overThem } from "../clips/lenses";
 import { BENCH, onBench } from "../kitchen-map";
 import { drawBlastScatter } from "../kitchen/blast-scatter";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
-import { SUCKED_IN } from "../kitchen/fire-burst";
 import type { Place } from "../kitchen/lens";
 import { flourLies } from "./over-flour";
 import { NUT_GOES_OFF, PUSHED } from "./pushed";
@@ -17,7 +16,7 @@ import type { KitchenShot } from "./shot";
 
 /** Seconds: the fire ducks, it goes off; the door starts, and is shut. */
 const GOES_OFF = 0.16,
-  DOOR = { from: GOES_OFF + SUCKED_IN - 0.06, to: 1.24 } as const;
+  DOOR = { from: 0.9, to: 1.24 } as const;
 /** Units a second, and what falling takes off again. (block-out/scenes/
  *  ep2-oven-throw.json: each has its own way out of the picture, Voltkit up to
  *  the right, the box up to the left, the spoon between them and last.) */
@@ -71,6 +70,8 @@ function cindrakeAt(age: number): Actor {
       ...{ x: mix(still.at.x, to.x, k), y: mix(still.at.y, to.y, k) },
       up: mix(still.at.up, 0, k),
     },
+    // (Under its feet in the air, under its seat on the floor.)
+    shadowOff: { x: -0.19 * k, y: -0.09 * k },
     lifted: 4 * high * k * (1 - k),
     ...(age < LETS_GO ? { spoon: { arm: "armR", turn: 98 } } : {}),
     // Thrown up, then the one that held the spoon before its face.

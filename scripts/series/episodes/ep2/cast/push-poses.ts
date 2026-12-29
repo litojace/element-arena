@@ -12,7 +12,7 @@ import { bows, leansBack } from "./leaning";
 
 /** From the middle of the box to its hips, in units. */
 const CINDRAKE_BEHIND = BOX.wide / 2 + 0.165,
-  VOLTKIT_BEFORE = BOX.wide / 2 + 0.255;
+  VOLTKIT_BEFORE = BOX.wide / 2 + 0.192;
 
 /** Its near foot pushes off, far behind; the far one is under it. */
 const DRIVES: readonly LegPose[] = [
@@ -59,7 +59,7 @@ const DIGS_IN: readonly LegPose[] = [
   },
 ];
 /** From its hips to that heel, in units. */
-const HEEL_BEHIND = 0.21;
+const HEEL_BEHIND = 0.22;
 /** Where the flour is pushed up behind it. */
 export const heelOf = (box: number) =>
   onBench(box - VOLTKIT_BEFORE - HEEL_BEHIND, BENCH.lane + 0.03);
@@ -70,13 +70,13 @@ export const holds = (box: number): Actor => ({
   ...{ id: "voltkit", facing: "right", mood: "determined", mouth: "strained" },
   at: { ...onBench(box - VOLTKIT_BEFORE), y: BENCH.lane + 0.02 },
   arms: [
-    arm("armL", { upper: 96, fore: 102 }),
-    arm("armR", { upper: 88, fore: 94 }),
+    arm("armL", { upper: 60, fore: 128 }),
+    arm("armR", { upper: 90, fore: 94 }),
   ],
   ...{ legs: DIGS_IN, tail: TAIL_UP, floured: 1 },
   act(s) {
     leansBack(s, -21);
-    bows(s, -24);
+    bows(s, -38);
   },
 });
 /** The same with the fire at its back, which it looks round at. */
@@ -103,6 +103,7 @@ export const holdsBehind = (box: number): Actor => ({
  *  so nothing of the rest is drawn, not a tip of its snout or its flame. */
 export const onlyItsArms = (box: number): Actor => ({
   ...pushes(box),
+  at: onBench(box + CINDRAKE_BEHIND - 0.012),
   // (The far one a little higher: two paws, not one.)
   arms: [
     arm("armL", { upper: 112, fore: 122 }),

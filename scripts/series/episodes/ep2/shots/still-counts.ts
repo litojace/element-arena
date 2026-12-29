@@ -28,7 +28,7 @@ export const CAUGHT: Place = { ...SPOON_LANDS, up: 1.78 },
   SINKS_TO: Place = { ...SPOON_LANDS, up: 0.2 };
 /** How it is turned, in degrees: as it is caught, a shot later, as the bubble
  *  lets go of it, and as it lies. Slowly, as if in honey. */
-export const TURNS = { caught: 150, on: 134, last: 98, lies: 90 } as const;
+export const TURNS = { caught: 164, on: 142, last: 134, lies: 90 } as const;
 /** Up at the beam. */
 export const atTheBeam = {
   ...SHUT,

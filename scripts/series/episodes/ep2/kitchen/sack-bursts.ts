@@ -1,5 +1,5 @@
-/** What comes out of the flour sack: thin jets where its stitches jump, then two
- *  flaps of its cloth and its threads. The flour itself is flour-burst.ts. */
+/** What comes out of the flour sack: thin jets where its stitches jump, then its
+ *  cloth in uneven scraps. The flour itself is flour-burst.ts. */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import { ease } from "../../../engine/time";
 import { lands, type Lens, type Place } from "./lens";
@@ -54,54 +54,133 @@ export function drawStitchJets(c: Pen, lens: Lens, foot: Place, age: number) {
     c.restore();
   }
 }
-/** A torn piece of burlap, one unit of it `size` pixels. */
-function flap(c: Pen, size: number, lit: boolean) {
+/** How thick their edge is, in pixels. */
+const THREAD = 5;
+/** Torn pieces of burlap, no two alike, one unit wide: a corner with its hem, a
+ *  long strip, a wedge, a rag. */
+const SCRAPS = {
+  corner: [
+    ...([-0.42, -0.36, 0.1, -0.44, 0.46, -0.2, 0.3, -0.02] as const),
+    ...([0.38, 0.22, 0.12, 0.16, 0, 0.4, -0.18, 0.2, -0.34, 0.3] as const),
+  ],
+  strip: [
+    ...([-0.7, -0.08, -0.3, -0.16, 0.2, -0.06, 0.72, -0.14] as const),
+    ...([0.6, 0.04, 0.24, 0.12, -0.1, 0.06, -0.52, 0.15] as const),
+  ],
+  wedge: [
+    ...([-0.3, -0.34, 0.02, -0.2, 0.4, -0.28, 0.16, 0.06] as const),
+    ...([0.08, 0.42, -0.08, 0.1] as const),
+  ],
+  rag: [
+    ...([-0.22, -0.4, 0.12, -0.3, 0.2, -0.04, 0.42, 0.1] as const),
+    ...([0.18, 0.2, 0.1, 0.46, -0.12, 0.28, -0.36, 0.32] as const),
+    ...([-0.24, 0.04, -0.4, -0.12] as const),
+  ],
+} as const;
+type Scrap = keyof typeof SCRAPS;
+/** One of them, a unit of it `size` pixels. */
+function scrap(c: Pen, of: Scrap, size: number, lit: boolean) {
+  const around = SCRAPS[of];
   c.beginPath();
-  for (const [x, y] of [
-    [-0.19, -0.22],
-    [-0.05, -0.24],
-    [0.1, -0.21],
-    [0.2, -0.17],
-    [0.18, 0],
-    [0.2, 0.15],
-    [0.12, 0.13],
-    [0.08, 0.21],
-    [0.01, 0.16],
-    [-0.04, 0.22],
-    [-0.11, 0.17],
-    [-0.18, 0.2],
-    [-0.17, 0],
-  ])
-    c.lineTo(x * size, y * size);
+  for (let i = 0; i < around.length; i += 2)
+    c.lineTo(around[i] * size, around[i + 1] * size);
   c.closePath();
   Object.assign(c, { lineJoin: "round", strokeStyle: "#5a3d20" });
   c.fillStyle = lit ? "#e3c795" : "#b08a58";
   c.fill();
-  c.lineWidth = size * 0.014;
+  c.lineWidth = THREAD;
   c.stroke();
   c.save();
   c.clip();
-  Object.assign(c, { strokeStyle: "#8f6a3e", lineWidth: size * 0.01 });
+  Object.assign(c, { strokeStyle: "#8f6a3e", lineWidth: THREAD * 0.6 });
   c.globalAlpha *= 0.6;
   c.beginPath();
-  for (let i = -3; i <= 3; i++) {
-    c.moveTo(-0.3 * size, i * 0.08 * size);
-    c.lineTo(0.3 * size, (i * 0.08 + 0.03) * size);
-    c.moveTo(i * 0.08 * size, -0.3 * size);
-    c.lineTo((i * 0.08 - 0.03) * size, 0.3 * size);
+  for (let i = -5; i <= 5; i++) {
+    c.moveTo(-size, i * 0.15 * size);
+    c.lineTo(size, (i * 0.15 + 0.06) * size);
+    c.moveTo(i * 0.15 * size, -size);
+    c.lineTo((i * 0.15 - 0.06) * size, size);
   }
   c.stroke();
   c.restore();
 }
-const FLAPS = [
-  { from: -0.22, x: -1.2, y: 1.8, up: 3.4, spins: -7, big: 1 },
-  { from: 0.2, x: 2.1, y: 2.4, up: 3.1, spins: 6, big: 0.9 },
-  { from: 0.02, x: 0.35, y: 1.2, up: 3.6, spins: 9, big: 0.45 },
-] as const;
+/** How each flies, in units a second, and how big it is, in units: all to
+ *  different heights and at different speeds, so that no two make a pair. */
+const FLY: readonly {
+  of: Scrap;
+  from: number;
+  x: number;
+  y: number;
+  up: number;
+  spins: number;
+  starts: number;
+  big: number;
+}[] = [
+  {
+    of: "corner",
+    from: -0.2,
+    x: -2.6,
+    y: 1.7,
+    up: 1.5,
+    spins: -5,
+    starts: 0.4,
+    big: 0.4,
+  },
+  {
+    of: "strip",
+    from: 0.1,
+    x: 0.5,
+    y: 1.3,
+    up: 5.4,
+    spins: 6,
+    starts: 1.1,
+    big: 0.3,
+  },
+  {
+    of: "rag",
+    from: 0.25,
+    x: 3,
+    y: 2.2,
+    up: 3.2,
+    spins: 4,
+    starts: 2.2,
+    big: 0.27,
+  },
+  {
+    of: "wedge",
+    from: -0.12,
+    x: -1.2,
+    y: 1.1,
+    up: 4,
+    spins: 9,
+    starts: 0.2,
+    big: 0.17,
+  },
+  {
+    of: "strip",
+    from: 0.2,
+    x: 1.9,
+    y: 0.9,
+    up: 0.7,
+    spins: -8,
+    starts: 2.7,
+    big: 0.16,
+  },
+  {
+    of: "wedge",
+    from: 0.3,
+    x: 1.7,
+    y: 0.6,
+    up: 5,
+    spins: -7,
+    starts: 3.6,
+    big: 0.12,
+  },
+];
 /** `age` seconds after it burst: they fly out before the white. */
-export function drawFlaps(c: Pen, lens: Lens, from: Place, age: number) {
+export function drawScraps(c: Pen, lens: Lens, from: Place, age: number) {
   if (age <= 0.03) return;
-  for (const { from: aside, x, y, up, spins, big } of FLAPS) {
+  for (const { of, from: aside, x, y, up, spins, starts, big } of FLY) {
     const at = lands(lens, {
         x: from.x + aside + x * age,
         y: from.y + y * age,
@@ -110,10 +189,10 @@ export function drawFlaps(c: Pen, lens: Lens, from: Place, age: number) {
       turned = Math.cos(age * spins * 1.4);
     c.save();
     c.translate(at.x, at.y);
-    c.rotate(age * spins);
+    c.rotate(starts + age * spins);
     // (It tumbles: seen thinner, then from its other side.)
     c.scale(1, 0.35 + 0.65 * Math.abs(turned));
-    flap(c, at.size * big, turned > 0);
+    scrap(c, of, at.size * big, turned > 0);
     c.restore();
   }
 }
