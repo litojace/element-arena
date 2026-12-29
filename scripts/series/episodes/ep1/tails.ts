@@ -143,10 +143,16 @@ export const SLOTH_TIME_TAILS = {
 } as const;
 
 export const SECOND_STEP_TAILS = {
-  /** Counterweight to the box in his arms, and proud; asleep it is down. */
+  /** Straight out behind him, a counterweight to the box on his head: its bead
+   *  goes behind the one who walks there, never cut by a chin. Up a little as
+   *  he is proud; asleep it is down. */
   voltkit: [
-    { at: 0, pose: volt("counters") },
-    { at: STEP.praises - 0.1, pose: volt("pleased"), over: 0.5, whips: 10 },
+    { at: 0, pose: { bends: [-14, -4, 2, 2, 2] } },
+    {
+      at: STEP.praises - 0.1,
+      pose: { bends: [-10, 0, 6, 6, 4] },
+      ...{ over: 0.5, whips: 10 },
+    },
     { at: STEP.night, pose: volt("low"), over: 0 },
   ],
   /** (Off the number behind it.) */
