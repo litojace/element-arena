@@ -1,7 +1,7 @@
 /** The shots with their recorded lines and their times in the film. */
 import { FPS } from "../../../engine/scene";
 import order from "../../../../../docs/art/story-voices/film-elevenlabs/episode-2/order-final.json";
-import { SHOTS, type Shot } from "./shots";
+import { labelOf, NUMBERS, SHOTS, type Shot } from "./shots";
 
 export interface Recorded {
   id: string;
@@ -18,7 +18,7 @@ export const recorded: readonly Recorded[] = order.map((it) => ({
 }));
 
 export interface TimedShot extends Omit<Shot, "lines"> {
-  /** Counted from 1. */
+  /** Its number (NUMBERS in shots.ts). */
   number: number;
   /** In seconds of the film. */
   at: number;
@@ -37,7 +37,8 @@ export function timedShots(): TimedShot[] {
     let from = Math.min(shot.opens ?? OPENS, shot.quiet);
     const lines = (shot.lines ?? []).map((id) => {
       const line = recorded.find((it) => it.id === id);
-      if (!line) throw new Error(`Shot ${i + 1}: no recording of "${id}"`);
+      if (!line)
+        throw new Error(`Shot ${labelOf(NUMBERS[i])}: no recording of "${id}"`);
       const placed = { ...line, from };
       from += line.seconds;
       return placed;
@@ -45,10 +46,16 @@ export function timedShots(): TimedShot[] {
     const lasts = onFrame(
         shot.quiet + lines.reduce((sum, it) => sum + it.seconds, 0),
       ),
-      timed = { ...shot, number: i + 1, at, lasts, lines };
+      timed = { ...shot, number: NUMBERS[i], at, lasts, lines };
     at = onFrame(at + lasts);
     return timed;
   });
+}
+/** The one with that number. */
+export function theShot(number: number, shots = timedShots()) {
+  const found = shots.find((it) => it.number === number);
+  if (!found) throw new Error(`Episode 2 has no shot ${labelOf(number)}`);
+  return found;
 }
 export const clock = (seconds: number) => {
   const s = Math.round(seconds * 10) / 10;

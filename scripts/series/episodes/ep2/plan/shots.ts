@@ -5,6 +5,8 @@ export interface Shot {
   part: string;
   /** A name for it, where the plan speaks of it: numbers move. */
   key?: string;
+  /** Put in later: "43b" after 43, so that no other number moves. */
+  between?: true;
   from: Camera;
   /** What one sees at a glance. */
   shows: string;
@@ -356,6 +358,13 @@ export const SHOTS: readonly Shot[] = [
       about: "the spoon on the floor under four faces",
       quiet: 2.9,
     },
+    {
+      ...{ from: "outside", between: true },
+      shows:
+        "The bakery's roof from the street, later, nobody there; its chimney hiccups one round puff of flour, that sinks over the tiles",
+      about: "the puff over the chimney",
+      quiet: 1.6,
+    },
   ]),
   ...inPart("Where's the butter?", [
     {
@@ -514,9 +523,23 @@ export const SHOTS: readonly Shot[] = [
   ]),
 ];
 
-/** Where in the film a named shot is, counted from 1. */
+/** Each shot's number, counted from 1; one put in between is half a number on:
+ *  43.5 is "43b". */
+export const NUMBERS: readonly number[] = SHOTS.reduce<number[]>(
+  (all, { between }) => {
+    const last = Math.floor(all.at(-1) ?? 0);
+    return [...all, last + (between ? 0.5 : 1)];
+  },
+  [],
+);
+/** As it is written, and read again. */
+export const labelOf = (number: number) =>
+  Number.isInteger(number) ? `${number}` : `${Math.floor(number)}b`;
+export const numberFrom = (label: string) =>
+  label.endsWith("b") ? Number(label.slice(0, -1)) + 0.5 : Number(label);
+/** The number of a named shot. */
 export function numberOf(key: string) {
   const i = SHOTS.findIndex((shot) => shot.key === key);
   if (i < 0) throw new Error(`Episode 2: no shot is called "${key}"`);
-  return i + 1;
+  return NUMBERS[i];
 }

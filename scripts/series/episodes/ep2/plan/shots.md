@@ -2,9 +2,9 @@
 
 Made by `print-plan.mts` from `shots.ts` and the recorded lines; don't edit it here.
 
-64 shots, 2:51.4 in all: 88.0 s of speech and 83.3 s without words. Longest allowed 2:55.0.
+65 shots, 2:53.0 in all: 88.0 s of speech and 85.0 s without words. Longest allowed 2:55.0.
 
-Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last door on the left 0:39.7 · The chase and the clue 1:02.9 · Toward the oven 1:14.4 · Still counts 1:34.9 · Where's the butter? 1:46.4 · Eight ink trails 2:22.5
+Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last door on the left 0:39.7 · The chase and the clue 1:02.9 · Toward the oven 1:14.4 · Still counts 1:34.9 · Where's the butter? 1:48.0 · Eight ink trails 2:24.1
 
 "About" is what one sees first, whole and above y 1248: apps write over what is below.
 
@@ -53,24 +53,25 @@ Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last doo
 | 41 | 1:39.1 | 2.8 | B | Mossloth takes its last step up beside it, well past the bag, and nods | Mossloth's nod | Mossloth: ...Still counts. |
 | 42 | 1:41.9 | 1.6 | B | Only now its arm is up; above, the spoon wobbles loose from the beam: Sloth Time catches it | the spoon, hardly falling any more |  |
 | 43 | 1:43.5 | 2.9 | B | Four heads sink with the spoon: clonk | the spoon on the floor under four faces |  |
-| 44 | 1:46.4 | 4.9 | B | Cindrake snatches the spoon, storms up, flame twice as tall; then sniffs | Cindrake's tall flame | Cindrake: My OVEN! You guys are SO... ...ooh. |
-| 45 | 1:51.3 | 2.3 | B | It nibbles the scorched piece, star eyes, sets it on the bare cake like a cherry | the piece of chestnut on the cake |  |
-| 46 | 1:53.6 | 2.3 | B | Cindrake beams; far behind it, soft, one thin dark line creeps down the white wall | Cindrake's beaming face | Cindrake: THAT'S what the cake needed! |
-| 47 | 1:56.0 | 4.0 | B | Voltkit pats off flour and asks | Voltkit's question, half white | Voltkit: So... you didn't order a box? |
-| 48 | 2:00.0 | 3.2 | B | Cindrake answers, spoon up; the line behind it is longer | Cindrake, spoon up | Cindrake: I ordered butter. A MONTH ago! |
-| 49 | 2:03.2 | 4.0 | B | Voltkit's head turns to Pyranda, very slowly: the sandwich glare | Voltkit's glare | Voltkit: Pyranda? Did YOU eat the butter? |
-| 50 | 2:07.2 | 2.8 | B | Pyranda lifts the box and sinks behind it: only flat ears | two flat ears over the box | Pyranda: ...It was melting. |
-| 51 | 2:10.1 | 2.7 | B | It sets the box on the bench's end beside Mossloth, number to us, and fetches its bag | the 9 beside Mossloth's back |  |
-| 52 | 2:12.8 | 3.9 | B | Cindrake munches; behind it there are two lines now | Cindrake munching | Cindrake: Funny. Some shady guy was looking for a box, too. |
-| 53 | 2:16.7 | 2.0 | B | The music droops; Pyranda, small | Pyranda, small | Pyranda: ...What shady guy? |
-| 54 | 2:18.7 | 3.8 | B | Cindrake, chewing | Cindrake, chewing | Cindrake: Super polite. Way too many arms. |
-| 55 | 2:22.5 | 1.3 | B | The spoon points past us; three heads turn | the spoon pointing past us |  |
-| 56 | 2:23.8 | 2.8 | wall | Past their backs: eight ink trails down the floured wall, the one that ends beside the box still running | the ink on the white wall |  |
-| 57 | 2:26.6 | 2.2 | wall | The lamps fade one by one, the last right over them | the last lamp |  |
-| 58 | 2:28.8 | 4.0 | B | Dark: four pairs of eyes, all three flames (Cindrake's two, Pyranda's tail) down to dull beads that light nothing | four pairs of eyes | Voltkit: Nobody move. / Mossloth: ...Wasn't going to. |
-| 59 | 2:32.8 | 2.8 | B | scritch… low, by the box: three pairs of eyes slide toward it, Mossloth's stay. scritch… the three look at each other: not you? Then nothing | three pairs of eyes on one spot |  |
-| 60 | 2:35.6 | 2.3 | B | The three flames come back tiny, then the lamp over the box, and only that one: 8; slowly in | the 8 |  |
-| 61 | 2:37.9 | 1.9 | B | Pyranda stares at the number | Pyranda's eyes on the 8 | Pyranda: ...Number eight. |
-| 62 | 2:39.9 | 2.7 | B | Cindrake, its flame a flicker | Cindrake's tiny flame | Cindrake: ...I don't want the butter anymore. |
-| 63 | 2:42.6 | 4.6 | B | Slowly back; lamp after lamp comes on away from us, each shows more of the wet smear; the last, over the oven, stays dead. A little in as one pink eye opens in its glass, then back: eye, 8, four backs | the eye in the oven's glass, and the 8 |  |
-| 64 | 2:47.2 | 4.2 | B | Still. Did you see it? → Not the ink. → PART 3 → | the eye and the 8 |  |
+| 43b | 1:46.4 | 1.6 | outside | The bakery's roof from the street, later, nobody there; its chimney hiccups one round puff of flour, that sinks over the tiles | the puff over the chimney |  |
+| 44 | 1:48.0 | 4.9 | B | Cindrake snatches the spoon, storms up, flame twice as tall; then sniffs | Cindrake's tall flame | Cindrake: My OVEN! You guys are SO... ...ooh. |
+| 45 | 1:52.9 | 2.3 | B | It nibbles the scorched piece, star eyes, sets it on the bare cake like a cherry | the piece of chestnut on the cake |  |
+| 46 | 1:55.2 | 2.3 | B | Cindrake beams; far behind it, soft, one thin dark line creeps down the white wall | Cindrake's beaming face | Cindrake: THAT'S what the cake needed! |
+| 47 | 1:57.6 | 4.0 | B | Voltkit pats off flour and asks | Voltkit's question, half white | Voltkit: So... you didn't order a box? |
+| 48 | 2:01.6 | 3.2 | B | Cindrake answers, spoon up; the line behind it is longer | Cindrake, spoon up | Cindrake: I ordered butter. A MONTH ago! |
+| 49 | 2:04.8 | 4.0 | B | Voltkit's head turns to Pyranda, very slowly: the sandwich glare | Voltkit's glare | Voltkit: Pyranda? Did YOU eat the butter? |
+| 50 | 2:08.8 | 2.8 | B | Pyranda lifts the box and sinks behind it: only flat ears | two flat ears over the box | Pyranda: ...It was melting. |
+| 51 | 2:11.7 | 2.7 | B | It sets the box on the bench's end beside Mossloth, number to us, and fetches its bag | the 9 beside Mossloth's back |  |
+| 52 | 2:14.4 | 3.9 | B | Cindrake munches; behind it there are two lines now | Cindrake munching | Cindrake: Funny. Some shady guy was looking for a box, too. |
+| 53 | 2:18.3 | 2.0 | B | The music droops; Pyranda, small | Pyranda, small | Pyranda: ...What shady guy? |
+| 54 | 2:20.3 | 3.8 | B | Cindrake, chewing | Cindrake, chewing | Cindrake: Super polite. Way too many arms. |
+| 55 | 2:24.1 | 1.3 | B | The spoon points past us; three heads turn | the spoon pointing past us |  |
+| 56 | 2:25.4 | 2.8 | wall | Past their backs: eight ink trails down the floured wall, the one that ends beside the box still running | the ink on the white wall |  |
+| 57 | 2:28.2 | 2.2 | wall | The lamps fade one by one, the last right over them | the last lamp |  |
+| 58 | 2:30.4 | 4.0 | B | Dark: four pairs of eyes, all three flames (Cindrake's two, Pyranda's tail) down to dull beads that light nothing | four pairs of eyes | Voltkit: Nobody move. / Mossloth: ...Wasn't going to. |
+| 59 | 2:34.4 | 2.8 | B | scritch… low, by the box: three pairs of eyes slide toward it, Mossloth's stay. scritch… the three look at each other: not you? Then nothing | three pairs of eyes on one spot |  |
+| 60 | 2:37.2 | 2.3 | B | The three flames come back tiny, then the lamp over the box, and only that one: 8; slowly in | the 8 |  |
+| 61 | 2:39.5 | 1.9 | B | Pyranda stares at the number | Pyranda's eyes on the 8 | Pyranda: ...Number eight. |
+| 62 | 2:41.5 | 2.7 | B | Cindrake, its flame a flicker | Cindrake's tiny flame | Cindrake: ...I don't want the butter anymore. |
+| 63 | 2:44.2 | 4.6 | B | Slowly back; lamp after lamp comes on away from us, each shows more of the wet smear; the last, over the oven, stays dead. A little in as one pink eye opens in its glass, then back: eye, 8, four backs | the eye in the oven's glass, and the 8 |  |
+| 64 | 2:48.8 | 4.2 | B | Still. Did you see it? → Not the ink. → PART 3 → | the eye and the 8 |  |

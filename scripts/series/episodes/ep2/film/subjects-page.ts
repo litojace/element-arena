@@ -3,7 +3,7 @@
 import type { FontUrls } from "../../../engine/fonts";
 import type { Subject } from "../../../engine/subjects";
 import { openScene } from "../clips/open-scene";
-import { timedShots } from "../plan/timed";
+import { theShot } from "../plan/timed";
 import { KITCHEN_SHOTS } from "../shots/all";
 import { MOTIONS } from "./motions";
 import { played } from "./played";
@@ -58,7 +58,7 @@ function spotsIn(plain: ImageData, marked: ImageData) {
 }
 export async function openSubjects(fonts: FontUrls, number: number) {
   const shot = KITCHEN_SHOTS.find((it) => it.shot === number)!,
-    clip = played(shot, timedShots()[number - 1], MOTIONS[number]);
+    clip = played(shot, theShot(number), MOTIONS[number]);
   return async (t: number, names: readonly Subject[]) => {
     const { frame, studio } = await openScene(fonts, { ...clip, words: [] }),
       plain = await pixels(frame(t).url),

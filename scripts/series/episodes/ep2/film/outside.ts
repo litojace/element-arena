@@ -1,9 +1,10 @@
-/** The two shots that are not in the kitchen, moving. */
+/** The shots that are not in the kitchen, moving. */
 import { alive } from "../../../engine/acting";
 import type { FontUrls } from "../../../engine/fonts";
 import { ease } from "../../../engine/time";
 import type { Actor } from "../cast/actors";
 import { openArrival, TALL, WHO } from "../shots/arrival";
+import { openHiccup } from "../shots/hiccup";
 import { openCard } from "../shots/outside-kitchen";
 import { walks } from "./moves";
 
@@ -50,6 +51,7 @@ export const OUTSIDE: Readonly<
   Record<number, (fonts: FontUrls) => Promise<Moving>>
 > = {
   2: openCard,
+  43.5: openHiccup,
   async 3(fonts) {
     const { picture } = await openArrival(fonts);
     return (t) =>

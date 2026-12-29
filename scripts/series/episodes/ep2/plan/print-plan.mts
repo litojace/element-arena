@@ -6,7 +6,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SHOTS } from "./shots";
+import { labelOf, SHOTS } from "./shots";
 import { clock, recorded, timedShots } from "./timed";
 
 const LONGEST = 175;
@@ -24,7 +24,7 @@ const parts = shots
   .map(({ part, at }) => `${part} ${clock(at)}`);
 const rows = shots.map(
   ({ number, at, lasts, from, shows, about, lines }) =>
-    `| ${number} | ${clock(at)} | ${lasts.toFixed(1)} | ${from} | ${shows} | ${about} | ${lines.map((it) => `${it.who}: ${it.text}`).join(" / ")} |`,
+    `| ${labelOf(number)} | ${clock(at)} | ${lasts.toFixed(1)} | ${from} | ${shows} | ${about} | ${lines.map((it) => `${it.who}: ${it.text}`).join(" / ")} |`,
 );
 const all = shots.reduce((sum, it) => sum + it.lasts, 0),
   speech = recorded.reduce((sum, it) => sum + it.seconds, 0);

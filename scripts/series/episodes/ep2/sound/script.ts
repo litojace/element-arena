@@ -19,12 +19,12 @@ import {
   type Moment,
   type Music,
 } from "../plan/sounds";
-import { timedShots } from "../plan/timed";
+import { theShot, timedShots } from "../plan/timed";
 import { BEHIND, MADE_OF, type Part } from "./made-of";
 
 const SHOTS = timedShots();
-const startOf = (shot: number) => SHOTS[shot - 1].at,
-  endOf = (shot: number) => startOf(shot) + SHOTS[shot - 1].lasts,
+const startOf = (shot: number) => theShot(shot, SHOTS).at,
+  endOf = (shot: number) => startOf(shot) + theShot(shot, SHOTS).lasts,
   timeOf = ([shot, seconds]: Moment) => startOf(shot) + seconds;
 const dbOf = (level: Level | number) =>
   typeof level === "number" ? level : LEVELS[level];
@@ -113,7 +113,9 @@ export const EPISODE_2: SceneScript = {
   ),
   screams: [],
   soundWords: [],
-  outdoors: [{ from: startOf(3), to: endOf(3) }],
+  outdoors: SHOTS.filter(({ from }) => from === "outside").map((shot) => ({
+    ...{ from: shot.at, to: shot.at + shot.lasts },
+  })),
   sounds: [
     ...[...inShots, ...behind].sort((a, b) => a.at - b.at),
     ...THE_END.sounds.map((it) => later(it, ends)),

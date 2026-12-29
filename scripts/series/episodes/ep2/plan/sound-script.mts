@@ -7,9 +7,9 @@
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { numberOf } from "./shots";
+import { labelOf, numberOf } from "./shots";
 import { AMBIENCE, LEVELS, MUSIC, SILENCE, SOUNDS, type Span } from "./sounds";
-import { clock, timedShots } from "./timed";
+import { clock, theShot, timedShots } from "./timed";
 
 const shots = timedShots();
 const at = ({ from, to }: Span, shot: number) => from <= shot && shot <= to;
@@ -29,12 +29,12 @@ if (MUSIC.some((it) => at(it, knock)))
   wrong.push(`Shot ${knock}: music plays while the box knocks`);
 if (wrong.length) throw new Error(wrong.join("\n"));
 
-const starts = (number: number) => shots[number - 1].at,
-  ends = (number: number) => starts(number) + shots[number - 1].lasts;
+const starts = (number: number) => theShot(number, shots).at,
+  ends = (number: number) => starts(number) + theShot(number, shots).lasts;
 const rows = shots.map(({ number, at: start, lasts, lines, shows }) => {
   const time = (s: number) => clock(start + s);
   const cells = [
-    number,
+    labelOf(number),
     `${clock(start)}–${clock(start + lasts)}`,
     shows,
     lines.map((it) => `${time(it.from)} ${it.who}: ${it.text}`).join("<br>"),

@@ -14,7 +14,8 @@ import { onPhone, together, windows } from "../../../sound/heard";
 import { SPOKEN_DB } from "../../../sound/beside-voice";
 import type { Stem, Stereo } from "../../../sound/mix";
 import { readWav } from "../../../sound/wav";
-import { clock, timedShots } from "../plan/timed";
+import { labelOf } from "../plan/shots";
+import { clock, theShot, timedShots } from "../plan/timed";
 import { EPISODE_2 } from "./script";
 
 const [work] = process.argv.slice(2);
@@ -30,8 +31,8 @@ const DEAD_DB = -62;
 const CEILING_DB = -1.5;
 
 const shots = timedShots(),
-  startOf = (shot: number) => shots[shot - 1].at,
-  endOf = (shot: number) => startOf(shot) + shots[shot - 1].lasts;
+  startOf = (shot: number) => theShot(shot, shots).at,
+  endOf = (shot: number) => startOf(shot) + theShot(shot, shots).lasts;
 const heard = (stem: Stem) => {
   const [left, right] = readWav(join(work, `stem-${stem}.wav`));
   const phone: Stereo = [onPhone(left), onPhone(right)];
@@ -74,7 +75,7 @@ for (const { number, at, lasts } of shots) {
   const of = (list: typeof stems.voice, when = (_: number) => true) =>
     list.filter(({ t }) => t >= at && t < at + lasts - 0.05 && when(t));
   console.log(
-    `${String(number).padStart(4)}  ${clock(at).padEnd(7)}${say(of(stems.voice))}${say(of(stems.music))}${say(of(stems.sounds))}${say(of(stems.beds))}`,
+    `${labelOf(number).padStart(4)}  ${clock(at).padEnd(7)}${say(of(stems.voice))}${say(of(stems.music))}${say(of(stems.sounds))}${say(of(stems.beds))}`,
   );
   const name = `shot ${number}, music`;
   const playing = (list: typeof stems.voice) => list.filter((w) => w.db > -45);

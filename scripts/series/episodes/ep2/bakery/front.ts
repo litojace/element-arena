@@ -278,8 +278,9 @@ function roof(c: Pen) {
   c.fillStyle = "rgba(255,230,190,.35)";
   c.fillRect(left - 1, eave - 2, right - left + 2, 2);
 }
+export const CHIMNEY: Area = { x: 390, y: 340, w: 36, h: 90 };
 function chimney(c: Pen) {
-  const at = { x: 390, y: 340, w: 36, h: 90 };
+  const at = CHIMNEY;
   bricks(c, at, 2);
   c.fillStyle = "rgba(60,20,24,.28)";
   c.fillRect(at.x + 22, at.y, 14, at.h);
@@ -511,8 +512,15 @@ function closedSign(c: Pen) {
   c.fillText("CLOSED", 0.5, 35.5);
   c.restore();
 }
-function doorLamp(c: Pen) {
-  const { x, y } = DOOR_LAMP;
+/** The lamp by the door hangs over the finished front, `turn` radians off its
+ *  hook. */
+export function doorLamp(c: Pen, turn = 0) {
+  const { x, y } = DOOR_LAMP,
+    hook = y - 34;
+  c.save();
+  c.translate(x, hook);
+  c.rotate(turn);
+  c.translate(-x, -hook);
   c.strokeStyle = INK;
   c.lineWidth = 3;
   c.beginPath();
@@ -540,6 +548,7 @@ function doorLamp(c: Pen) {
   c.rect(x - 6, y + 8, 12, 3);
   c.fill();
   line(c);
+  c.restore();
 }
 
 /** What shows behind the door as it opens: the shop, warm, its floor lit. */
@@ -624,7 +633,6 @@ export async function paintBakeryFront(dense: number) {
   awning(c);
   door(c);
   closedSign(c);
-  doorLamp(c);
   shade(c, { x: 416, y: 797, w: 60, h: 8 }, 0.6, 4);
   stand(sack, 446, 803, 0.62);
   return canvas;

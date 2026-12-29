@@ -17,7 +17,8 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
-import { timedShots, type TimedShot } from "../plan/timed";
+import { labelOf, numberFrom } from "../plan/shots";
+import { theShot, timedShots, type TimedShot } from "../plan/timed";
 import type { openShot } from "./film-page";
 
 const { positionals, values } = parseArgs({
@@ -40,14 +41,14 @@ const work = resolve(folder),
     return Array.from({ length: end - first }, (_, i) => first + i);
   },
   folderOf = ({ number }: TimedShot) =>
-    join(work, `shot-${String(number).padStart(2, "0")}`),
+    join(work, `shot-${labelOf(number).padStart(2, "0")}`),
   fileOf = (shot: TimedShot, frame: number) =>
     join(folderOf(shot), `${String(frame).padStart(5, "0")}.jpg`),
   isDrawn = (shot: TimedShot) =>
     framesOf(shot).every((frame) => existsSync(fileOf(shot, frame)));
 
 const queue = asked.length
-  ? asked.map((number) => shots[Number(number) - 1])
+  ? asked.map((number) => theShot(numberFrom(number), shots))
   : shots.filter((shot) => !isDrawn(shot));
 let wrong = 0;
 type Opened = { shot: Awaited<ReturnType<typeof openShot>> };
@@ -87,9 +88,11 @@ const film = () =>
       }
       wrong += faults.size;
       for (const [it, t] of faults)
-        console.log(`WRONG shot ${number} at ${t} s: ${it}`);
+        console.log(`WRONG shot ${labelOf(number)} at ${t} s: ${it}`);
       const took = ((Date.now() - started) / 1000).toFixed(0);
-      console.log(`shot ${number}: ${framesOf(shot).length} frames, ${took} s`);
+      console.log(
+        `shot ${labelOf(number)}: ${framesOf(shot).length} frames, ${took} s`,
+      );
     }
   });
 if (queue.length)

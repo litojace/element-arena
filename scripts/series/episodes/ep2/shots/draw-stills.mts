@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FONT_URLS } from "../../../open-film";
+import { labelOf, numberFrom } from "../plan/shots";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 
 const [folder, ...asked] = process.argv.slice(2);
@@ -14,7 +15,7 @@ const module = moduleUrl("scripts/series/episodes/ep2/shots/stills-page.ts");
 const wrong = await withServer(() =>
   withFilmPage(async (page) => {
     const shots = asked.length
-      ? asked.map(Number)
+      ? asked.map(numberFrom)
       : await page.evaluate(
           async (module) =>
             (
@@ -35,7 +36,7 @@ const wrong = await withServer(() =>
           ).drawStill(fonts, shot),
         { module, fonts: FONT_URLS, shot },
       );
-      const file = join(folder, `${String(shot).padStart(2, "0")}.jpg`);
+      const file = join(folder, `${labelOf(shot).padStart(2, "0")}.jpg`);
       writeFileSync(file, Buffer.from(url.split(",")[1], "base64"));
       for (const it of faults) console.log(`WRONG shot ${shot}: ${it}`);
       wrong += faults.length;

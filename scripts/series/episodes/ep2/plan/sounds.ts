@@ -153,6 +153,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["the bubble hums lower and lower", 0, 2.2, "under"],
     ["spoon on tile: clonk, one small bounce", 2.3, 2.9, "front"],
   ],
+  43.5: [["the chimney hiccups: a soft hollow pof", 0.5, 1.1, "beside"]],
   44: [
     ["spoon snatched off the tile", 0, 0.2, "under"],
     ["flame roars up twice as tall", 0.2, 2.2, "under"],
@@ -227,7 +228,11 @@ export const AMBIENCE: readonly Span[] = [
   },
   {
     what: "the lamps hum on the tune's last note",
-    ...{ from: 4, to: 56, level: "barely" },
+    ...{ from: 4, to: 43, level: "barely" },
+  },
+  {
+    what: "the lamps hum on the tune's last note",
+    ...{ from: 44, to: 56, level: "barely" },
   },
   { what: "room tone; oven fire, nearer", from: 18, to: 29, level: "far" },
   {
@@ -237,7 +242,14 @@ export const AMBIENCE: readonly Span[] = [
     level: "under",
   },
   { what: "iron ticks as it cools", from: 38, to: 41, level: "far" },
-  { what: "room tone", from: 38, to: 56, level: "barely" },
+  {
+    what: "night street, one cricket far off",
+    from: 43.5,
+    to: 43.5,
+    level: "far",
+  },
+  { what: "room tone", from: 38, to: 43, level: "barely" },
+  { what: "room tone", from: 44, to: 56, level: "barely" },
   {
     what: "room tone and the lamps' hum, less with every lamp",
     ...{ from: 57, to: 57, level: "barely" },
@@ -369,6 +381,7 @@ export const SILENCE: Readonly<Record<number, string>> = {
   32: "the chase drops to a hush for 1.6 s before …Which one?",
   40: "no music under Was I brave?: only the iron ticks",
   43: "nothing but the bubble, then the clonk; 0.5 s of nothing after it",
+  43.5: "the clonk is cut dead; nothing but the night for half a second, before and after the pof",
   49: "the tune holds its breath for 1.4 s before Pyranda?",
   50: "0.6 s after …It was melting.",
   53: "bare room tone from here",

@@ -1,7 +1,7 @@
 /** The words that come on the last picture, and their sounds: on shot 64's own
  *  clock. Read by the picture and by the sound. */
 import { endCards } from "../../../engine/end-cards";
-import { timedShots } from "../plan/timed";
+import { theShot } from "../plan/timed";
 
 export const LAST_SHOT = 64;
 /** Over the oven's glass: the eye, the 8 and the label stay clear. */
@@ -12,6 +12,6 @@ export const THE_END = endCards(
     no: { text: "Not the ink.", at: 1.35 },
     goesOn: { text: "PART 3 →", at: 2.15 },
   },
-  timedShots()[LAST_SHOT - 1].lasts,
+  theShot(LAST_SHOT).lasts,
   Y,
 );

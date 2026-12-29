@@ -129,6 +129,12 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
     ...one("spoon-clonk"),
     ...one("spoon-clonk", { at: 0.26, db: -11 }),
   ],
+  // The street.
+  "the chimney hiccups: a soft hollow pof": [
+    ...one("tiny-pop", { db: -8 }),
+    ...one("soft-thud", { db: -4 }),
+    ...one("puff", { for: 0.5, db: -2 }),
+  ],
   "spoon snatched off the tile": one("swish", { for: 0.2 }),
   "one crunch of roasted chestnut": one("crunch"),
   crunch: one("crunch"),
@@ -180,6 +186,10 @@ export const BEHIND: Readonly<Record<string, readonly Behind[]>> = {
   "room tone; oven fire, nearer": [
     ...one("night-kitchen", { db: -6 }),
     ...one("oven-fire"),
+  ],
+  "night street, one cricket far off": [
+    ...one("wind", { db: -4 }),
+    ...one("crickets", { db: -4 }),
   ],
   "oven fire, louder with each shot": one("oven-fire"),
   "iron ticks as it cools": one("iron-ticks", { for: all }),

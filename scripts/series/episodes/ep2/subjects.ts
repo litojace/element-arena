@@ -61,6 +61,7 @@ export const SUBJECTS: Readonly<Record<number, ShotSubject>> = {
   41: only("mossloth", "pyranda"),
   42: other("Mossloth's arm, and the spoon"),
   43: other("the spoon, sinking"),
+  43.5: other("the puff of flour over the chimney"),
   44: only("cindrake"),
   45: only("cindrake"),
   46: only("cindrake"),

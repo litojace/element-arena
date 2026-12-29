@@ -1,10 +1,11 @@
-/** The two shots that are not in the kitchen: the card, and the street. */
+/** The shots that are not in the kitchen: the card, and the street. */
 import { nameCardFilm } from "../../../places/name-card";
 import { FRAME } from "../../../engine/camera";
 import type { FontUrls } from "../../../engine/fonts";
 import { loadFonts } from "../../../engine/fonts";
 import { createStudio } from "../../../engine/studio";
 import { openArrival } from "./arrival";
+import { openHiccup } from "./hiccup";
 
 const STAMPED = 0.1;
 /** The card at any second of its shot. */
@@ -34,4 +35,5 @@ export const OUTSIDE_STILLS: Readonly<
 > = {
   2: async (fonts) => (await openCard(fonts))(0.8),
   3: async (fonts) => (await openArrival(fonts)).picture(DOOR_AJAR),
+  43.5: async (fonts) => (await openHiccup(fonts))(0.9),
 };

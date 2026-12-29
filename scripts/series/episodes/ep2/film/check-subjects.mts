@@ -10,6 +10,7 @@ import { FPS } from "../../../engine/scene";
 import { isRead } from "../../../engine/subjects";
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
+import { numberFrom } from "../plan/shots";
 import { timedShots } from "../plan/timed";
 import { SUBJECTS } from "../subjects";
 
@@ -17,7 +18,7 @@ import { SUBJECTS } from "../subjects";
 const SHOWN = 0.75;
 const PAGES = 2;
 
-const asked = process.argv.slice(2).map(Number),
+const asked = process.argv.slice(2).map(numberFrom),
   shots = timedShots().filter(
     ({ number }) => !asked.length || asked.includes(number),
   ),

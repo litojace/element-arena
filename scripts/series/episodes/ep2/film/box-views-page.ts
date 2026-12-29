@@ -8,7 +8,7 @@ import { boxSeen, type BoxSeen } from "../kitchen/box-seen";
 import type { Lens, Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { BOX } from "../kitchen-map";
-import { timedShots } from "../plan/timed";
+import { theShot } from "../plan/timed";
 import { KITCHEN_SHOTS } from "../shots/all";
 import { MOTIONS } from "./motions";
 import { played } from "./played";
@@ -65,7 +65,7 @@ const middleOf = (at: Place, how: string): Place =>
   how === "in the air" ? at : { ...at, up: at.up + BOX.tall / 2 };
 export function boxViews(): BoxView[] {
   return KITCHEN_SHOTS.flatMap((shot) => {
-    const timed = timedShots()[shot.shot - 1],
+    const timed = theShot(shot.shot),
       clip = played(shot, timed, MOTIONS[shot.shot]);
     return [0, 0.5, 1].flatMap((k) => {
       const t = k * (timed.lasts - 1 / 30),
