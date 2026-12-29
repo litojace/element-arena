@@ -10,7 +10,7 @@ import type { FigurePose } from "./figures";
 import type { SceneScript } from "./scene";
 
 /** What an actor decides itself: everything but its face. */
-export type Acting = Omit<FigurePose, "mood" | "gaze">;
+export type Acting = Omit<FigurePose, "mood" | "gaze" | "plain">;
 export type Actor = (t: number, speaks: Speaks) => Acting;
 
 /** Mouths that only rest: a story face brings its own in their place. */

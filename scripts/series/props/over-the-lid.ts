@@ -15,6 +15,7 @@ import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
 import { BASE, drawBentEar } from "./bent-ear";
 import { drawBuiltArm } from "./built-arm";
+import { markFace } from "../engine/subjects";
 import { layGoggles } from "./goggles";
 import {
   drawChest,
@@ -73,6 +74,7 @@ export function overTheLid() {
     studio.goggles.push({ p, askew });
     layGoggles(studio, p, askew);
     c.restore();
+    markFace(studio, p, neck);
   }
   function drawArm(studio: Studio, p: Placed, at: OverTheLid, it: LidArm) {
     const size = studio.sizeOf(p),

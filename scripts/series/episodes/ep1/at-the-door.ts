@@ -28,6 +28,8 @@ export const AT_DOOR = {
   toVoltkit: 14,
   toTen: 17.7,
   toStep: 21.2,
+  looksDown: 21.5,
+  looksUp: 21.9,
   toMossloth: 22.2,
   toLift: 24.3,
   seconds: 27.6,
@@ -110,7 +112,15 @@ export const AT_THE_DOOR: SceneScript = {
       { from: AT_DOOR.toVoltkit, mood: "determined", gaze: "down" },
       { from: 14.95, mood: "normal" },
       { from: 16.4, mood: "happy" },
-      { from: AT_DOOR.toLift, mood: "happy" },
+      // Nobody has an answer; and then it doesn't matter.
+      // He looks at us, down at the ten, and at us again.
+      { from: AT_DOOR.toStep, mood: "listening", plain: true },
+      {
+        ...{ from: AT_DOOR.looksDown, mood: "listening", plain: true },
+        gaze: "down-right",
+      },
+      { from: AT_DOOR.looksUp, mood: "listening", plain: true },
+      { from: AT_DOOR.toMossloth, mood: "happy" },
     ],
     pyranda: [
       { from: 0, mood: "surprised" },
@@ -147,11 +157,12 @@ export const AT_THE_DOOR: SceneScript = {
     { at: AT_DOOR.toVoltkit, until: 17.6, view: { x: 638, y: 453, zoom: 4.4 } },
     cut(AT_DOOR.toTen, { x: 690, y: 474, zoom: 3.8 }),
     { at: AT_DOOR.toTen, until: 21.1, view: { x: 690, y: 478, zoom: 3.92 } },
-    cut(AT_DOOR.toStep, { x: 536, y: 577, zoom: 13 }),
+    // (The box, all of it, and the wet boards beside it: nobody there.)
+    cut(AT_DOOR.toStep, { x: 621, y: 463, zoom: 5.75 }),
     {
       at: AT_DOOR.toStep,
       until: AT_DOOR.toMossloth,
-      view: { x: 536, y: 579, zoom: 13.3 },
+      view: { x: 621, y: 463, zoom: 5.9 },
     },
     cut(AT_DOOR.toMossloth, { x: 571, y: 486, zoom: 3.75 }),
     cut(AT_DOOR.toLift, LIFT),

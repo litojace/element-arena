@@ -229,6 +229,8 @@ npx tsx scripts/series/check-mix.mts <work>
 npx tsx scripts/series/check-weather.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
+npx tsx scripts/series/check-subjects.mts
+npx tsx scripts/series/check-film-tails.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
@@ -464,7 +466,11 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   with its tail.
 - **Small.** It never takes the look from a face or a line.
 - `check-tails.mts` holds every shared pose to this, for all three from every
-  side. A scene's own tails: `tailFaults` on what `studio.tails.drawn` lists.
+  side; `check-film-tails.mts` every tail in every frame of the film.
+- **An episode's own tails** are told in one place (`episodes/ep1/tails.ts`): for
+  each scene who changes to which pose, and when. `movedTail`
+  (`engine/tail-moves.ts`) turns one into the next, with a step's or a mood's
+  sway, the tip late.
 
 - **Arms from behind** are placed as from the front, one on each side, and come
   out from under the torso (`engine/across.ts`). Nobody poses them for you:
@@ -501,6 +507,8 @@ and when a character stretches up, the body may stretch a little.
   one curve, up to about 1.25x at the peak, and thinner; they spring back
   within a few frames. It is for the moment, not for a pose that is held: one
   that is held is near its true size, its arms at most 1.1x.
+- `engine/give.ts` does it for a whole body: `drawnOut` along a flight,
+  `pressed` and `bounce` where it lands; ears, wings and tail come late.
 - Arms alone never stretch. Head, face and the words on the box keep their
   shape.
 - A pose says when it squashes or stretches: which part, how much, from when to
@@ -518,7 +526,7 @@ Then look at hips, tail root and neck at 4x in each shot's still.
 ### Sound (28 Dec, every episode)
 
 - **Weather, the standard:** the owner chose rain and wind number 1. That is
-  `rain` in `LEVEL` (`sound/weather.ts`) and `wind` in `sound/beds.ts`.
+  `rain` in `RECORDED` (`sound/weather.ts`) and `wind` in `sound/beds.ts`.
   `check-mix.mts` holds every weather bed to it: at least 14 dB under the
   voices alone, 14.5 under words.
 - **Voices** are 2 dB up against all the rest, in every line alike
@@ -532,6 +540,40 @@ Then look at hips, tail root and neck at 4x in each shot's still.
   for each: what, how long, where. They have it recorded. In episode 1 birds,
   crickets and the soft wind stay as they are. Cartoon sounds, and whatever
   goes with Pip's rhythm, stay ours.
+
+### Each shot's subject (the owner, 28 Dec, every episode)
+
+The owner found a second of a close-up with neither the box nor anybody in it,
+and a first frame with a body cut at the belly. So:
+
+- **Every shot shows what it is about, whole, from its first frame.**
+  `episodes/<episode>/subjects.ts` says for each cut what that is (the box, its
+  label, a face, a pair of feet). `check-subjects.mts` fails where less than 90%
+  of it is seen for more than three frames, or in the first one; and where a cut
+  has no word on it. A new cut, or a camera that moves: run it.
+- **A shot whose subject is a thing it doesn't mark** (a latch, a leaf, one
+  foot) says so with `instead`: look at that one yourself.
+- **The first frame of an episode shows whole bodies, both feet on something.**
+  Every app shows it before the film plays: it is the cover. Nobody climbs,
+  falls or turns away in it.
+- **Look at the first frame of every shot,** not at one frame a second: cuts are
+  where such faults hide.
+- **A blank look has no stars in its eyes:** `plain` on a face mark
+  (`engine/plain-eyes.ts`), for eyes the game gives a sparkle.
+
+### Stuck in, worn or held (the owner, 28 Dec, every episode)
+
+Whatever is stuck in, worn or held shows where it is held: no loose ends.
+
+- `props/sprig.ts` grows out of the moss it is tucked in, in all four views: its
+  foot goes with the moss as the rig moves it, is hidden behind the moss (from
+  behind, under blades of it), and both leaves are clear of the head. It throws if
+  the foot is less than 3 rig units inside the moss's own outline;
+  `check-cut-ends.mts` looks for that foot in every frame.
+- A place is seen once: where a night is spent has something of its own (the
+  stump), and that isn't in the picture before they are there (the owner: "chừa
+  cho khúc ngủ thôi"). `where` in a `WoodsStage` picks the stretch of road
+  (`PLACES` in `places/woods.ts`).
 
 ### Costumes (28 Dec, from episode 3 on)
 
@@ -640,8 +682,9 @@ Push each finished part at once. Shot numbers are those of
   shot (`props/ring-wipe.ts`, `ripple.ts`), and soft clouds
   (`props/soft-cloud.ts`, `places/vale-clouds.ts`), never heaps of balls.
 - **Thunder and rain are recordings** (`sound/recordings/`), cut, leveled and
-  looped by `sound/weather.ts`; its `TAKES` names the ones in use. The owner
-  picks the numbers: change `TAKES`, render the sound, run `check-weather.mts`
+  looped by `sound/weather.ts`; its `RECORDED` names the ones in use, rain3 since
+  28 Dec (rain on leaves, the owner's choice). The owner picks the numbers:
+  change `RECORDED`, render the sound, run `check-weather.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
 - **Next:** the sound, every check over the whole film,

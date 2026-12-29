@@ -2,10 +2,13 @@
 import type { SceneScript } from "../../engine/scene";
 
 export const COLD = {
-  /** Its ears are up, a nod sets its goggles straight, its ear is down on the
-   *  wood. */
-  up: 0.05,
-  goggles: [0.42, 0.95],
+  /** It stands there from the first frame, all of it: a paw pats the lid,
+   *  twice; a nod sets its goggles straight; its ear is down on the wood. */
+  pats: [
+    [0.06, 0.26],
+    [0.28, 0.48],
+  ],
+  goggles: [0.46, 0.95],
   ear: [0.95, 1.4],
   says: 1.1,
   /** One paw up by its mouth: hush. */

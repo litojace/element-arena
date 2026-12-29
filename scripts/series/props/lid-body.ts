@@ -15,6 +15,7 @@ import type { Armed } from "../engine/resting";
 import { shoulderOn } from "../engine/shoulder";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
+import { markFeet } from "../engine/subjects";
 import { mix } from "../engine/time";
 import { drawBentLeg } from "./leg";
 
@@ -176,6 +177,7 @@ export function drawLidBody(
   layOnBody(studio, p, at, ["wings"]);
   arms();
   drawChest(studio, p, at);
+  markFeet(studio, p, body.soles);
   // (For whoever looks at how it is built: engine/construction.ts.)
   studio.built?.push({
     ...{ p, view: c.getTransform(), torso: torsoOf(studio, p, at) },

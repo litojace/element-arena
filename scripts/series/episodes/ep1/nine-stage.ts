@@ -142,11 +142,15 @@ const mosslothsUp = (t: number) => shown(t, NINE.mossloths, NINE.sinks);
 const otherUp = (t: number) =>
   shown(t, NINE.mossloths + 0.25, NINE.sinks, 0.55);
 
-/** An arm on the lap, or so far `up` beside its head; `side` is the picture's:
- *  -1 the left. */
-const arm = (side: 1 | -1, up: number): ArmPose => ({
+/** An arm on the lap, or so far `up` beside its head, or as high as `raised`
+ *  says; `side` is the picture's: -1 the left. */
+const arm = (
+  side: 1 | -1,
+  up: number,
+  raised: ArmPose["bones"] = FRONT.up,
+): ArmPose => ({
   arm: side < 0 ? "armL" : "armR",
-  bones: between(FRONT.hangs, FRONT.up, up),
+  bones: between(FRONT.hangs, raised, up),
 });
 /** So much nearer to Mossloth it sits, from the cut to that one on: its whole
  *  face is in the picture. */
@@ -154,7 +158,8 @@ const CLOSER = 8;
 /** It has turned to Mossloth by the cut, and looks until the next. */
 const looksAtMossloth = (t: number) =>
   ease(t, NINE.mossloths - 0.25, NINE.mossloths);
-/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth. */
+/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth, who lifts
+ *  them no higher than it must: under all that grows on its back. */
 function lookingCast(t: number): Placed[] {
   const own = ownUp(t),
     theirs = pyrandasUp(t);
@@ -162,7 +167,10 @@ function lookingCast(t: number): Placed[] {
     {
       ...sitting("mossloth"),
       arms: facesUs(t)
-        ? [arm(-1, otherUp(t)), arm(1, mosslothsUp(t))]
+        ? [
+            arm(-1, otherUp(t), FRONT.shows),
+            arm(1, mosslothsUp(t), FRONT.shows),
+          ]
         : undefined,
     },
     {

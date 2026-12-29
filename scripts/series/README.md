@@ -16,6 +16,9 @@ npx tsx scripts/series/check-faces.mts                   # does a face come apar
 npx tsx scripts/series/check-arms.mts                    # is an arm stretched
 npx tsx scripts/series/check-roots.mts                   # does every arm come from its own shoulder, or from behind something solid
 npx tsx scripts/series/check-cut-ends.mts                # does the top of a leg, the root of a tail or a shoulder's end show
+npx tsx scripts/series/check-subjects.mts                # is what each shot is about in the picture, whole, from its first frame
+npx tsx scripts/series/check-tails.mts                   # is each shared pose of a tail right, from every side
+npx tsx scripts/series/check-film-tails.mts              # does a tail in the film go through the ground, jump, or hide its flame
 npx tsx scripts/series/check-seats.mts                   # does a sitter sit on its bottom
 npx tsx scripts/series/check-paws.mts                    # are paws, feet and claws the game's size
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag

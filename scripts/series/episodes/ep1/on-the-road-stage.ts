@@ -34,7 +34,8 @@ import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL, type BoxPose } from "../../engine/studio";
 import { movedTail } from "../../engine/tail-moves";
 import { ON_THE_ROAD_TAILS } from "./tails";
-import { bump, clamp, ease, mix } from "../../engine/time";
+import { bounce, drawnOut, pressed } from "../../engine/give";
+import { bump, clamp, ease, mix, swings } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
@@ -85,6 +86,8 @@ const TUMBLES_S = 0.66;
 const tumble = (t: number) => clamp((t - ROAD.flies) / TUMBLES_S);
 /** How far down on its seat it is. */
 const lands = (t: number) => ease(t, ROAD.flies + 0.52, ROAD.flies + 0.72);
+/** It hits the road on its seat. */
+const HITS = ROAD.flies + TUMBLES_S;
 /** Which way Voltkit faces: back at the others while it runs backwards, and
  *  the way it came once it has turned over. */
 const facesLeft = (t: number) =>
@@ -253,7 +256,10 @@ function placedAt(t: number): Placed[] {
       // Under the near arm: the other is free to point.
       what: "chestnuts",
       x: mix(HUGGED.side.x, LOWERED.x, points(t)),
-      y: mix(HUGGED.side.y, LOWERED.y, points(t)),
+      // (The road shakes as Voltkit comes down on it.)
+      y:
+        mix(HUGGED.side.y, LOWERED.y, points(t)) -
+        1.3 * bump(t, HITS + 0.03, HITS + 0.22),
       squeezed: 0.05 + 0.07 * points(t),
       hugged: true,
     },
@@ -268,7 +274,8 @@ function placedAt(t: number): Placed[] {
   if (t < ROAD.trip) return [pyranda, voltkit];
   // By the toe; then off its feet, over, and down on its seat.
   const falls = tumble(t),
-    leaves = aboutItsFoot(CAUGHT_X, ROAD_Y, TALL, tips(t));
+    leaves = aboutItsFoot(CAUGHT_X, ROAD_Y, TALL, tips(t)),
+    bounces = bounce(t, HITS);
   return [
     pyranda,
     {
@@ -282,11 +289,13 @@ function placedAt(t: number): Placed[] {
           ? legs
           : twists(t)
             ? hangingLegs(0, 1)
-            : legsBetween(
+            : // (Seated, they go up and down with the body.)
+              legsBetween(
                 tuckedLegs(facesLeft(t) ? "left" : "right"),
                 sittingLegs("left", 1),
                 lands(t),
               ),
+      ...(falls === 1 && { rise: bounces }),
       depth: ROAD_Y,
     },
   ];
@@ -348,6 +357,17 @@ function voltkit(t: number, speaks: Speaks): Acting {
       const down = lands(t);
       seated(s, "voltkit", down);
       alive(s, t, 3, 0.8 * down);
+      drawnOut(s, t, {
+        from: ROAD.flies + 0.02,
+        to: ROAD.flies + 0.3,
+        by: 0.1,
+      });
+      pressed(s, t, HITS);
+      s.move(0, -bounce(t, HITS));
+      // (Its ears and wings come after the rest of it.)
+      const late = swings(t, HITS + 0.05);
+      s.p.ears.rotation += 0.3 * late;
+      s.p.wings.rotation += 0.24 * late;
       // Its head goes after the box; then up and about, where it might be.
       const looks = ease(t, SEEKS, SEEKS + 0.3);
       s.p.head.rotation += 0.24 * down * (1 - looks) + looksFor(t, 0) * looks;

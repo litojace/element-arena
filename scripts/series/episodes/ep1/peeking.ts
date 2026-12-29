@@ -66,8 +66,8 @@ export const PEEKING: SceneScript = {
     pyranda: [{ from: 0, mood: "gentle" }],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 700, y: 526, zoom: 3.32 } },
-    { at: 0, until: PEEK.toEar, view: { x: 700, y: 528, zoom: 3.42 } },
+    { at: 0, until: 0, view: { x: 685, y: 526, zoom: 3.32 } },
+    { at: 0, until: PEEK.toEar, view: { x: 685, y: 528, zoom: 3.36 } },
     { at: PEEK.toEar, until: PEEK.toEar, view: { x: 610, y: 451, zoom: 4.75 } },
     { at: PEEK.toEar, until: 11.7, view: { x: 610, y: 451, zoom: 4.85 } },
     {

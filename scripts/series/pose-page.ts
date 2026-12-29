@@ -94,7 +94,7 @@ export async function openPosePage(fonts: FontUrls) {
     for (let i = 45; i >= 0; i--) figures.pose(5 - i / 30, poseOf);
     figures.draw(5, poseOf);
     studio.limbsDrawn.length = 0;
-    if (studio.tails) studio.tails.drawn.length = 0;
+    studio.tails!.drawn.length = 0;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = PAPER;
     c.fillRect(0, 0, canvas.width, canvas.height);

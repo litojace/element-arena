@@ -17,7 +17,9 @@ import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
 import type { SceneFilm, ScenePicture } from "./stage";
+import { measureSubjects } from "./subjects";
 import { hasTail } from "./tail-art";
+import { tailSeen } from "./tail-faults";
 import { createTails } from "./tails";
 import { createStudio } from "./studio";
 
@@ -176,6 +178,13 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** The ends in the frame at `t` that must be hidden, and what shows. */
   const ends = (t: number) => measureEnds(studio, () => draw(t));
+  /** What the frame at `t` may be about, and how much of each is seen. */
+  const subjects = (t: number) => measureSubjects(studio, () => draw(t));
+  /** What each tail that bends does wrong at `t`, and where its tip is. */
+  async function tails(t: number) {
+    await draw(t);
+    return (studio.tails?.drawn ?? []).map(tailSeen);
+  }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -204,7 +213,9 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       order,
       roots,
       ends,
+      subjects,
       steps,
+      tails,
       build,
       showConstruction,
       showEnds,

@@ -26,7 +26,7 @@ export const SECOND_STEP: SceneScript = {
   name: "ep1-second-step",
   seconds: STEP.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  // The same picture on both sides of the cut: only the hour changes.
+  // Framed alike on both sides of the cut; by night they have come to the stump.
   cuts: [STEP.night],
   lines: [
     {

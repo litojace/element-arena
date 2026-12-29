@@ -7,6 +7,9 @@ export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 /** A push at `at` that shakes itself out: 1 at once, then smaller swings. */
 export const jolt = (t: number, at: number, speed = 38, dies = 9) =>
   t < at ? 0 : Math.exp(-(t - at) * dies) * Math.cos((t - at) * speed);
+/** The same from rest: it is off a moment later, and swings itself out. */
+export const swings = (t: number, at: number, speed = 24, dies = 9) =>
+  t < at ? 0 : Math.exp(-(t - at) * dies) * Math.sin((t - at) * speed);
 /** A slow wander, never the same twice, about 0 and within 1. */
 export const wander = (t: number, seed: number) =>
   (Math.sin(t * 0.61 + seed * 1.7) +

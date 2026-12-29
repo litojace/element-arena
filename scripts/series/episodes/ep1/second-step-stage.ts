@@ -288,17 +288,18 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
-      things: (t) => [
-        stump,
-        ...(isNight(t)
+      // (Still on the way by day; by the stump they rest: the owner, 28 Dec.)
+      where: (t) => (isNight(t) ? "bend" : "onTheWay"),
+      things: (t) =>
+        isNight(t)
           ? [
+              stump,
               {
                 y: CAMP.box.y - 0.5,
                 draw: () => studio.boxShadow(CAMP.box.x, CAMP.box.y),
               },
             ]
-          : []),
-      ],
+          : [],
       sprigAt: () => ({ who: "mossloth", view: "right", shown: 1 }),
       lightAt: (t) =>
         isNight(t)

@@ -1,4 +1,5 @@
 /** Voltkit over the lid, an expert: until the box knocks it off its feet. */
+import { drawnOut } from "../../engine/give";
 import { movedTail } from "../../engine/tail-moves";
 import { swaying } from "../../engine/tail-poses";
 import { COLD_OPEN_TAILS } from "./tails";
@@ -12,14 +13,14 @@ import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { HUSHES, LISTENS, onItsWay, POST_AT, UP } from "../../props/lid-poses";
-import type { OverTheLid } from "../../props/over-the-lid";
+import type { LidArm, OverTheLid } from "../../props/over-the-lid";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { COLD } from "./cold-open";
 
 /** The knock: the whole box, off the table and down again. */
 const JUMPS: readonly Jump[] = [{ at: COLD.knock, high: 17, lasts: 0.24 }];
-/** So far under the lid it starts, down behind the box. */
-const FROM_BELOW = 60;
+/** So far up its forearm goes for each pat on the lid, in degrees. */
+const PATS = 24;
 /** How long its arm takes to be up beside its cheek. */
 const HUSHES_IN = 0.42;
 
@@ -32,6 +33,12 @@ function askew(t: number) {
     0.1 * (1 - ease(t, hops, hops + 0.14)) - 0.04 * bump(t, hops + 0.1, to)
   );
 }
+/** Its paw comes off the wood and down again. */
+const patting = (it: LidArm, t: number): LidArm => {
+  const up = COLD.pats.reduce((sum, [from, to]) => sum + bump(t, from, to), 0),
+    { upper, fore } = it.bones;
+  return { ...it, bones: { upper: upper + 6 * up, fore: fore + PATS * up } };
+};
 function overLid(t: number): OverTheLid {
   const down = ease(t, ...COLD.ear),
     hush = ease(t, COLD.hush, COLD.hush + HUSHES_IN),
@@ -41,13 +48,9 @@ function overLid(t: number): OverTheLid {
     ...pose,
     neck: {
       ...neck,
-      y:
-        neck.y +
-        FROM_BELOW * (1 - ease(t, COLD.up, COLD.up + 0.35)) +
-        6 * nods(t) +
-        0.4 * Math.sin(t * 2.6),
+      y: neck.y + 6 * nods(t) + 0.4 * Math.sin(t * 2.6),
     },
-    bent: pose.bent,
+    arms: pose.arms.map((it) => (it.goes === "onLid" ? patting(it, t) : it)),
     askew: askew(t),
     pricked: 0.07 * Math.sin(t * 1.7) + 0.14 * bump(t, 2.5, 2.8),
     tail: swaying(pose.tail, t),
@@ -70,6 +73,8 @@ function flung(t: number): Placed {
     y: 534 - 312 * k + 130 * k * k,
     tall: tallAt(578),
     turn: 0.1 + 2.9 * k,
+    // (They were on the lid just now, and are the last to leave it.)
+    turned: { ears: 0.6 * (1 - ease(t, COLD.knock + 0.02, COLD.knock + 0.1)) },
     legs: hangingLegs(flails(t)),
     arms: both(flungOut(flails(t)), flungOut(-flails(t))),
     tail: movedTail(COLD_OPEN_TAILS.voltkit, t),
@@ -94,6 +99,7 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
     s.shut(blinks(t, [0.62, 1.95]));
     if (t < COLD.knock) return;
     alive(s, t, 4, 0.5);
+    drawnOut(s, t, { from: COLD.knock, to: COLD.knock + 0.14, by: 0.15 });
   },
 });
 

@@ -24,6 +24,7 @@ import type { Torso } from "../engine/figures";
 import { LEG } from "../engine/legs";
 import type { DrawnLimb, LegPart } from "../engine/limb-roots";
 import { markLimb, markTail } from "../engine/figure-ends";
+import { markFace } from "../engine/subjects";
 import { isLeftOut } from "../engine/lay-arm";
 import { lay } from "../engine/lay-parts";
 import type { TailPose } from "../engine/tail-chain";
@@ -268,6 +269,7 @@ export async function paintCling() {
       builtArm("near");
       onBody(scarf)(c);
       laid(HEAD, "head", at.neck);
+      markFace(studio, p, { ...neck, turn: at.neck.turn });
       studio.figures.drawAgain();
       studio.built?.push({ p, view: c.getTransform(), torso: TORSO });
     },
