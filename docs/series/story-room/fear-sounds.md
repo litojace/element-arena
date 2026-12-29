@@ -101,13 +101,13 @@ Music sits at -14 under words and at most -8 between them. "Pace" is `music.ts`'
 
 ## Episode 1
 
-| Time          | Music                                                                                                                                                        | Begins              | Grows                                      | Cut by                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- | ------------------------------------------ | --------------------------------- |
-| 0:24.6–0:31.0 | The thin note (first table)                                                                                                                                  | out of the wind     | slowly                                     | Voltkit's jump                    |
-| 1:00.7–1:15.5 | **None.** Three knocks, a scream and four jokes in 15 s: a bar of music would be in everybody's way. The dark is made by what is missing                     |                     |                                            |                                   |
-| 2:08.8–2:14.8 | **The lullaby doesn't come home.** All as now, but its very last note, at 2:13.4, is a half step too high (`HOME` ends on 1 instead of 0), on the bell alone | as now              | it doesn't: one wrong note is enough       | rings out while the crickets stop |
-| 2:16.3–2:32.5 | **None.** The 9 in plain daylight, with one far bird. The three answers are funny because nothing helps them                                                 |                     |                                            |                                   |
-| 2:32.5–2:45.9 | The suspense piece, as it is; its highest voice climbs a half step at 2:45.0. It may stay in cut 8 as it stands                                              | from almost nothing | as now, with its held breath round the eye | the freeze                        |
+| Time          | Music                                                                                                                                                                                                                       | Begins              | Grows                                      | Cut by                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------ | --------------------------------- |
+| 0:24.6–0:31.0 | The thin note (first table)                                                                                                                                                                                                 | out of the wind     | slowly                                     | Voltkit's jump                    |
+| 1:00.7–1:15.5 | **None.** Three knocks, a scream and four jokes in 15 s: a bar of music would be in everybody's way. The dark is made by what is missing                                                                                    |                     |                                            |                                   |
+| 2:08.8–2:14.8 | **The lullaby doesn't come home.** All as now, but its very last note, at 2:13.4, is a half step too high (a closing phrase of its own, `[3, 7, 5, 1]`; `HOME` itself is also the slow tune's and stays), on the bell alone | as now              | it doesn't: one wrong note is enough       | rings out while the crickets stop |
+| 2:16.3–2:32.5 | **None.** The 9 in plain daylight, with one far bird. The three answers are funny because nothing helps them                                                                                                                |                     |                                            |                                   |
+| 2:32.5–2:45.9 | The suspense piece, as it is; its highest voice climbs a half step at 2:45.0. It may stay in cut 8 as it stands                                                                                                             | from almost nothing | as now, with its held breath round the eye | the freeze                        |
 
 **Room.** Door: wind through the gap gets a pitch. Dark: the rain steps back until the flame. Night: crickets out, one by one. Morning: one far bird, cut off in the
 middle of a call at 2:36.5, and **nothing low under it**.
@@ -171,5 +171,5 @@ Seconds of dread, without the end cards, planned:
 | 3       | stairs 0:12 · "forever" 1:01–1:04 · comedy · city dark, wall, slither 1:32–1:46 · warm · badge, ink, palm 2:24–2:36, a joke | about 33 s, 20% |
 | 4       | below the ice 0:00–0:04 · groan and arms 0:12–0:30 · 80 s of comedy · crack 2:06 · under water, chalk, arm 2:10–2:27        | about 43 s, 26% |
 
-Always under a third. The first three have about the same amount and differ in how deep it goes; the fourth is the first that takes half a minute off
-the comedy.
+Always under a third. The first three have about the same amount and differ in how deep it goes; the fourth has
+about ten seconds more.
