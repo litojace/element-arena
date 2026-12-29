@@ -219,19 +219,17 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      * more (a light, a rune, a safe pocket), and their own hints know what.
      */
     protected fightsBeside = false;
-    /** A close-range stand-in's own walk at the boss (fightClose), where nothing but drawn shapes is asked of it. */
+    /**
+     * A close-range stand-in's own walk at the boss (fightClose), while
+     * nothing but drawn shapes is asked of it. A friend to pick up comes first.
+     */
     protected closeStep(bot: Fighter, dangers: Danger[]): Vec | undefined {
       const boss = this.boss(),
         reach = this.kit(bot).basic.range,
         live = this.raid.warnings;
-      if (
-        !this.fightsBeside ||
-        !this.bossFloor() ||
-        !boss ||
-        boss.hp <= 0 ||
-        reach > CLOSE_RANGE
-      )
+      if (!this.bossFloor() || !boss || boss.hp <= 0 || reach > CLOSE_RANGE)
         return undefined;
+      if (this.heroes().some((p) => p.hp <= 0)) return undefined;
       if (!live.every((w) => STAND_CLEAR.has(raidShapeOf(w.kind))))
         return undefined;
       const lands = Math.min(...live.map((w) => w.at)) - this.time;
