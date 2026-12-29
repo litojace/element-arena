@@ -18,8 +18,9 @@ export interface Block {
   tall: number;
 }
 
-/** The roof itself. Its left edge is open: the elevator sinks past it. */
-export const ROOF = { x0: -8, x1: 10.4, back: -4, front: 3.4 } as const;
+/** The roof itself. Its left edge is open: the elevator sinks past it. It goes
+ *  on toward us as far as any picture sees; the play is on OPEN_FLOOR. */
+export const ROOF = { x0: -8, x1: 10.4, back: -4, front: 9 } as const;
 export const PARAPET = { y: ROOF.back, thick: 0.3, tall: 0.95 } as const;
 
 /** The stairs come up in a small house; its door faces us. */
@@ -57,7 +58,7 @@ export const AIR_CONDITIONERS = {
 
 /** The signs behind the parapet: middle, foot and size. */
 export const SIGNS = {
-  ramen: { x: -3.75, up: 2.35, wide: 2.75, tall: 0.78 },
+  ramen: { x: -3.75, up: 2.6, wide: 2.75, tall: 0.78 },
   cat: { x: -0.95, up: 2.05, wide: 2.25, tall: 2.25 },
   open: { x: 1.95, up: 2.55, wide: 2.9, tall: 0.74 },
 } as const;

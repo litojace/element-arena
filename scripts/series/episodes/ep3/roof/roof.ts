@@ -1,0 +1,162 @@
+/** The roof drawn: sky, city, wet floor and what stands on it, in order. */
+import { FRAME } from "../../../engine/camera";
+import { type createLighting } from "../../../engine/light";
+import { newCanvas } from "../../../engine/paint";
+import { lands, type Lens } from "../../ep2/kitchen/lens";
+import {
+  createSurfaces,
+  lying,
+  type Corners,
+  type Lit,
+  type RoomLight,
+  type Surface,
+} from "../../ep2/kitchen/surfaces";
+import { ROOF } from "../roof-map";
+import { paintAll } from "./art";
+import { drawSky } from "./city";
+import { drawGlow, farGlows, nightLight, roofGlows, type Glow } from "./night";
+import {
+  type RoofState,
+  type Piece,
+  nearOf,
+  cityBehind,
+  signsBehind,
+  undersides,
+  railPieces,
+  parapetPieces,
+  cabPieces,
+  blockPieces,
+  standingPieces,
+} from "./pieces";
+
+/** Below the floor, upside down: what the wet roof mirrors. */
+const mirrored = <T extends Surface>(it: T): T => ({
+  ...it,
+  corners: it.corners.map((p) => ({ ...p, up: -p.up })) as unknown as Corners,
+});
+const mirroredLight = (it: RoomLight): RoomLight => ({
+  ...it,
+  lights: it.lights.map((l) => ({ ...l, at: { ...l.at, up: -l.at.up } })),
+});
+/** Rough, wet stone draws a mirrored light out into a long streak. */
+const STREAK = 9;
+
+/** The floor in front of the lens: a corner behind the eye lands nowhere. */
+const NEAREST = 0.3;
+function floorBefore({ eye, looks }: Lens): Corners {
+  const facing = looks === "wall";
+  return lying(
+    [ROOF.x0, facing ? ROOF.x1 : Math.min(ROOF.x1, eye.x - NEAREST)],
+    [ROOF.back, facing ? Math.min(ROOF.front, eye.y - NEAREST) : ROOF.front],
+    0,
+  );
+}
+
+export function createRoof() {
+  const art = paintAll(),
+    surfaces = createSurfaces();
+  const mirror = newCanvas(FRAME.width, FRAME.height),
+    squeezed = newCanvas(FRAME.width / 3, FRAME.height / STREAK);
+
+  function drawMirror(
+    c: CanvasRenderingContext2D,
+    lens: Lens,
+    seen: readonly Surface[],
+    lit: RoomLight,
+  ) {
+    mirror.c.fillStyle = "#1c1836";
+    mirror.c.fillRect(0, 0, FRAME.width, FRAME.height);
+    surfaces.lay(mirror.c, lens, seen.map(mirrored), mirroredLight(lit));
+    const { width, height } = squeezed.canvas;
+    squeezed.c.imageSmoothingQuality = "high";
+    squeezed.c.drawImage(mirror.canvas, 0, 0, width, height);
+    c.save();
+    c.beginPath();
+    for (const corner of floorBefore(lens)) {
+      const { x, y } = lands(lens, corner);
+      c.lineTo(x, y);
+    }
+    c.clip();
+    c.imageSmoothingQuality = "high";
+    c.drawImage(squeezed.canvas, 0, 0, FRAME.width, FRAME.height);
+    c.restore();
+  }
+  /** From the furthest to the nearest, each glow behind what is nearer. */
+  function layWithGlows(
+    c: CanvasRenderingContext2D,
+    lighting: ReturnType<typeof createLighting>,
+    lens: Lens,
+    things: readonly Piece[],
+    glows: readonly Glow[],
+    lit: RoomLight,
+  ) {
+    const near = ({ at }: Glow) => nearOf(lens, at.x, at.y);
+    let from = 0;
+    for (const glow of [...glows].sort((a, b) => near(a) - near(b))) {
+      const next = things.findIndex((it) => it.near > near(glow)),
+        to = next < 0 ? things.length : next;
+      if (to > from) surfaces.lay(c, lens, things.slice(from, to), lit);
+      from = Math.max(from, to);
+      drawGlow(c, lighting, lens, glow);
+    }
+    if (from < things.length) surfaces.lay(c, lens, things.slice(from), lit);
+  }
+  return {
+    /** The roof with its cast: those `on` the roof, and those in the cab. */
+    draw(
+      c: CanvasRenderingContext2D,
+      lighting: ReturnType<typeof createLighting>,
+      lens: Lens,
+      state: RoofState,
+      {
+        on = [],
+        riding = [],
+        carried = [],
+      }: {
+        on?: readonly Piece[];
+        riding?: readonly Piece[];
+        carried?: readonly Lit[];
+      } = {},
+    ) {
+      if (lens.eye.x < ROOF.x0)
+        throw new Error(`Roof: the eye is off the roof, at x ${lens.eye.x}`);
+      const { night } = state,
+        lit = nightLight(
+          night,
+          { doorOpen: state.houseDoor, sunk: state.sunk },
+          carried,
+        );
+      const byNear = (a: Piece, b: Piece) => a.near - b.near;
+      const behind = [
+        ...cityBehind(lens, art, night),
+        ...signsBehind(art, night),
+        ...[...cabPieces(lens, art, state), ...riding].sort(byNear),
+      ];
+      const parapet = parapetPieces(art, night);
+      const things = [...standingPieces(lens, art, state), ...on].sort(byNear);
+      drawSky(c, art.sky, lens.middle, { dawn: night.dawn, lit: lit.bright });
+      surfaces.lay(c, lens, behind, lit);
+      for (const glow of farGlows(night, state.sunk))
+        drawGlow(c, lighting, lens, glow);
+      drawMirror(c, lens, [...behind, ...parapet, ...things], lit);
+      surfaces.lay(
+        c,
+        lens,
+        [
+          ...art.floors.map(({ art: floor, back, front }) => ({
+            art: floor,
+            corners: lying([ROOF.x0, ROOF.x1], [back, front], 0),
+          })),
+          ...undersides(art),
+          // Low, and at the very edge: whoever is on the roof covers them.
+          ...art.curbs.flatMap((it) => blockPieces(lens, it, it.faces)),
+          ...parapet,
+          ...railPieces(art, night),
+        ],
+        lit,
+      );
+      layWithGlows(c, lighting, lens, things, roofGlows(night), lit);
+    },
+  };
+}
+export type Roof = ReturnType<typeof createRoof>;
