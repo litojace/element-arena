@@ -152,7 +152,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 39,
-    lens: facing(6.2, 3.4, { y: Y, horizon: 665 }),
+    lens: facing(6.4, 3.8, { y: Y, horizon: 665 }),
     state: { night: DARK },
     staged: (ready) => ({
       who: huddled(ready, {
