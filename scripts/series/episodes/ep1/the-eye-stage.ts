@@ -99,7 +99,7 @@ const voltkit = (t: number): Acting => ({
     seated(s, "voltkit");
     alive(s, t, 3, 1);
     s.p.head.rotation += 0.1 * bump(t, 0.4, 2.4) - 0.1 * bump(t, 2.6, 4.6);
-    s.shut(blinks(t, [0.9, 3, 6.4, 9.1, 11.6]));
+    s.shut(blinks(t, [0.9, 3, 6.4, 8.6, 11.6]));
   },
 });
 const pyranda = (t: number): Acting => ({
