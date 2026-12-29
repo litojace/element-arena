@@ -1,0 +1,43 @@
+{
+  "about": "Episode 2, 37: Voltkit thrown, arms and legs spread",
+  "place": "room",
+  "camera": {
+    "middle": [0, 45],
+    "wide": 150
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    }
+  ],
+  "figure": {
+    "who": "voltkit",
+    "hips": [0, 0, 40],
+    "body": {
+      "faces": 0,
+      "bow": 0
+    },
+    "paws": {
+      "L": {
+        "body": [-20, -7, -11]
+      },
+      "R": {
+        "body": [20, -7, -11]
+      }
+    },
+    "feet": {
+      "L": {
+        "sole": [-8, -4, 29.5]
+      },
+      "R": {
+        "sole": [8, -4, 29.5]
+      }
+    },
+    "head": {
+      "bow": -8
+    }
+  },
+  "touches": []
+}

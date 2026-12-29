@@ -1,0 +1,43 @@
+{
+  "about": "Episode 2, 37: Cindrake thrown backward, arms before it, paws open",
+  "place": "room",
+  "camera": {
+    "middle": [0, 45],
+    "wide": 150
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    }
+  ],
+  "figure": {
+    "who": "cindrake",
+    "hips": [0, 0, 40],
+    "body": {
+      "faces": 0,
+      "bow": -12
+    },
+    "paws": {
+      "L": {
+        "body": [-11, -13, -11]
+      },
+      "R": {
+        "body": [11, -13, -11]
+      }
+    },
+    "feet": {
+      "L": {
+        "sole": [-8, -6, 31]
+      },
+      "R": {
+        "sole": [8, -6, 31]
+      }
+    },
+    "head": {
+      "bow": -8
+    }
+  },
+  "touches": []
+}
