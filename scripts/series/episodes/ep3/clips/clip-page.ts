@@ -5,6 +5,7 @@ import type { FaceTable } from "../../../engine/faces";
 import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
 import { tailSeen } from "../../../engine/tail-faults";
+import type { Actor } from "../cast/roof-actors";
 import { createRoofThings } from "../props/roof-things";
 import { createRoofStage } from "../roof-stage";
 import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
@@ -46,6 +47,16 @@ export const openMoving = (fonts: FontUrls, which: string) =>
     ? openClip(fonts, Number(which))
     : openScenery(fonts, which);
 
+/** An ear may be turned outward only from the front or behind, where each half
+ *  of the drawing has one: from the side that makes three of two. */
+const threeEars = (who: readonly Actor[]) =>
+  who
+    .filter(
+      ({ facing, turned }) =>
+        turned?.ears && (facing === "left" || facing === "right"),
+    )
+    .map(({ id }) => `${id} has three ears: \`turned.ears\` from the side`);
+
 async function openClip(fonts: FontUrls, number: number) {
   const clip = CLIPS.find((it) => it.shot.shot === number);
   if (!clip)
@@ -82,9 +93,12 @@ async function openClip(fonts: FontUrls, number: number) {
       stage.goesOn(since);
       return {
         url: canvas.toDataURL("image/jpeg", 0.92),
-        faults: tails!.drawn.flatMap((it) =>
-          tailSeen(it).faults.map((fault) => `${it.who}'s tail: ${fault}`),
-        ),
+        faults: [
+          ...threeEars(who),
+          ...tails!.drawn.flatMap((it) =>
+            tailSeen(it).faults.map((fault) => `${it.who}'s tail: ${fault}`),
+          ),
+        ],
       };
     },
   };

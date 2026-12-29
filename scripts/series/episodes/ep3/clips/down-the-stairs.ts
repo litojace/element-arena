@@ -2,6 +2,7 @@
  *  up; it turns to it as it asks; something drips, and it backs away. */
 import { blinks } from "../../../engine/acting";
 import { both, FRONT, SIDE } from "../../../engine/arm-poses";
+import type { TailPose } from "../../../engine/tail-chain";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
@@ -16,9 +17,12 @@ const DID_IT_FOLLOW_US = lineIn(5, "ep3-n1-pyranda-follow"),
   /** The sound script's drip. */
   DRIP_AT = 3.5,
   BACKS = [DRIP_AT + 0.1, DRIP_AT + 0.45] as const,
-  BACK_BY = 0.13;
-/** Ears, in radians: tired, up to hear, and folded. */
-const EARS = { tired: 0.34, listen: -0.12, folded: 0.62 } as const;
+  BACK_BY = 0.09;
+/** Ears, in radians: from behind each to its own side, tired and up to hear;
+ *  from the side both back on the head, folded. */
+const EARS = { tired: 0.34, listen: -0.12, folded: 0.5 } as const;
+/** From behind its tail stands close to it, clear of the open door's edge. */
+const CLOSE_BY: TailPose = { bends: [-14, 24, 64, 88, 100] };
 
 export const DOWN_THE_STAIRS: Clip = {
   shot: shotOf(FORTY_FLOORS, 5),
@@ -47,11 +51,11 @@ export const DOWN_THE_STAIRS: Clip = {
             ? saying(DID_IT_FOLLOW_US, t, "small" as const, "worried")
             : undefined,
           arms: turned ? both(SIDE.farHangs, SIDE.hangs) : both(FRONT.belly),
-          tail: swaying(TAILS.low, t, 4 * (1 - afraid)),
+          tail: swaying(turned ? TAILS.low : CLOSE_BY, t, 4 * (1 - afraid)),
           glows: mix(1, 0.55, afraid),
-          turned: {
-            ears: mix(mix(EARS.tired, EARS.listen, hears), EARS.folded, afraid),
-          },
+          turned: turned
+            ? undefined
+            : { ears: mix(EARS.tired, EARS.listen, hears) },
           act(s) {
             s.p.head.y += 1.4 * pants;
             s.squash(1 - 0.014 * pants, 1 + 0.022 * pants);
@@ -59,6 +63,7 @@ export const DOWN_THE_STAIRS: Clip = {
             s.move(0, -3 * bump(t, TURNS_AT - 0.1, TURNS_AT + 0.14));
             s.move(0, -2.2 * bump(t, ...BACKS));
             if (turned) {
+              s.p.ears.rotation += EARS.folded * afraid;
               const looks = ease(t, 1.8, 2.4) * (1 - afraid);
               leansBack(s, -7 * looks + 7 * afraid);
               bows(s, 6 * looks - 5 * afraid);

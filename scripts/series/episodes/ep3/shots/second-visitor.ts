@@ -151,8 +151,8 @@ export const AT_THE_CAB = along(-7.6, 3.4, {
   ...{ y: -0.75, horizon: 700 },
   eye: { x: 0.2, y: -0.2, up: 1.05 },
 });
-export const INTO_THE_CAB = along(-8.2, 0.64, {
-  ...{ y: -0.69, horizon: 200 },
+export const INTO_THE_CAB = along(-8.2, 1.45, {
+  ...{ y: -0.59, horizon: 520 },
   eye: { x: -4, y: -0.69, up: 0.5 },
 });
 export const ALL_OF_IT = along(2.65, 3.1, { y: -0.5, horizon: 640 });
