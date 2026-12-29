@@ -7,6 +7,7 @@ at the world's middle.
 """
 
 import math
+from itertools import pairwise
 
 import bpy
 from mathutils import Vector
@@ -92,7 +93,7 @@ class BoxModel:
                         self.nail((side * half, y, up))
         x = (-half + THICK, half - THICK)
         seams = (near + THICK, -22, 0, 22, far - THICK)
-        for a, b in zip(seams, seams[1:]):
+        for a, b in pairwise(seams):
             self.block("foot board", x, (a, b - GAP), (0, THICK), FOOT)
 
     def lid(self):
@@ -133,7 +134,7 @@ class BoxModel:
         ring = [(near, 0.8), (near, tall), (edge, tall), (edge, high)]
         ring += [(-y, z) for y, z in reversed(ring)]
         ring.append(ring[0])
-        for (y0, z0), (y1, z1) in zip(ring, ring[1:]):
+        for (y0, z0), (y1, z1) in pairwise(ring):
             a, b = Vector((x, y0, z0)), Vector((x, y1, z1))
             self.tube("rope", [a, b], self.rope["lined"] - 0.4, self.rope["rope"])
             long, twist = (b - a).length, self.rope["twist"]

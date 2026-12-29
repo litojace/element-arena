@@ -1,7 +1,7 @@
 /**
  * Our drawing of the box from every view of views.json, and the numbers
  * Blender needs to look from the same place (render_box.py):
- *   npx tsx scripts/series/box-3d/draw-views.mts <folder>
+ *   npx tsx scripts/series/box-3d/draw-views.mts <folder> [other views.json]
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,11 +20,10 @@ interface Named {
   lid?: number;
   side?: number;
 }
-const VIEWS = JSON.parse(
-  readFileSync(new URL("views.json", import.meta.url), "utf8"),
-) as Record<string, Named>;
-const [folder] = process.argv.slice(2);
+const [folder, asked = new URL("views.json", import.meta.url)] =
+  process.argv.slice(2);
 if (!folder) throw new Error("Say a folder for the pictures");
+const VIEWS = JSON.parse(readFileSync(asked, "utf8")) as Record<string, Named>;
 mkdirSync(folder, { recursive: true });
 
 const views = Object.fromEntries(

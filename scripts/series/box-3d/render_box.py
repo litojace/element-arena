@@ -13,12 +13,11 @@ import math
 import sys
 from pathlib import Path
 
-import bpy  # noqa: I001 (mathutils comes with it)
+import bpy
+from box_model import BoxModel, linear
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector
 from PIL import Image
-
-from box_model import BoxModel, linear
 
 PAPER = "#cdd5de"
 

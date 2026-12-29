@@ -161,6 +161,8 @@ export function drawBoxSeen(
   /** The board that makes its right-hand side, its foot where it was. */
   function board() {
     if (!side) return;
+    // (Behind it the box is open, and dark.)
+    if (isSeen(seen, BODY.right)) flat(corners(BODY.right), DARK_INSIDE);
     for (const { spots, panel, color } of sprungBoard(side)) {
       if (!seen.faces(spots[0], outOf(panel))) continue;
       if (color) flat(spots, color);
