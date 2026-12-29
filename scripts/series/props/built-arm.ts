@@ -21,7 +21,14 @@ import {
 import { crookOf } from "./crook";
 import { LIMB_FURS, type ShoulderAt } from "./furs";
 import { drawClaws, drawCreases, drawTufts } from "./paw-marks";
-import { drawFadingIn, part, pathOf, runOf } from "./polyline";
+import {
+  drawFadingIn,
+  fromCrossing,
+  fromPoint,
+  part,
+  pathOf,
+  runOf,
+} from "./polyline";
 import { layFur, type Lies } from "./limb-fur";
 
 export interface BuiltArm extends BentArm {
@@ -34,6 +41,9 @@ export interface BuiltArm extends BentArm {
   /** Folded in before its torso: that torso's side, from its flank up, in the
    *  place's units (torso-edge.ts). */
   side?: readonly Point[];
+  /** Lying on its torso from the front: that side too. Its own line comes out
+   *  of that one, not from beside the body. */
+  under?: readonly Point[];
   /** Only its forearm, or its crook: over the torso. Or only what of that
    *  torso's side is below the two, under them. */
   only?: "forearm" | "crook" | "flank";
@@ -47,11 +57,12 @@ export interface BuiltArm extends BentArm {
 const ROOT = { behind: 10, far: 3, across: 2 } as const;
 /** So far past the joint (less than 0) the two lines of an open one begin, the
  *  one inside the elbow and the other; and how long they take to their full
- *  weight. (Voltkit's come out from under its scarf as they are.) */
+ *  weight. (Voltkit's come out from under its scarf as they are, however far its
+ *  head lifts that.) */
 const BARE = { inside: 0.5, outside: 2, thins: 10 } as const;
 const OPEN: Record<Armed, { inside: number; outside: number; thins: number }> =
   {
-    voltkit: { inside: -2.5, outside: -1.5, thins: 0 },
+    voltkit: { inside: 0.8, outside: 0.8, thins: 0 },
     pyranda: BARE,
     mossloth: BARE,
   };
@@ -141,11 +152,16 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     inFur(pathOf(only === "forearm" && crook ? forearm(jointed) : shape));
     if (lies === "across" && !arm.inked && !only) {
       const { inside, outside, thins } = arm.bare ? BARE : OPEN[who],
-        into = edgeOf(jointed, "inner", inside),
+        torso = arm.under?.map(local) ?? [],
+        into = fromCrossing(edgeOf(jointed, "inner", inside), torso),
         round = roundPaw(jointed),
-        back = edgeOf(jointed, "outer", outside);
+        back = fromCrossing(edgeOf(jointed, "outer", outside), torso);
       drawFadingIn(c, into, thins, pen);
       drawFadingIn(c, back, thins, pen);
+      // (Its fur lies over that side's line where it grows out from under it.)
+      if (!thins)
+        for (const [start] of [into, back])
+          drawFadingIn(c, fromPoint(torso, start), 0, pen);
       ink([into.at(-1)!, ...round, back.at(-1)!]);
     } else if (crook && !only)
       // (Its inner edge is the crook's, over the torso.)

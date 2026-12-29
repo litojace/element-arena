@@ -245,6 +245,7 @@ npx tsx scripts/series/check-lid.mts
 npx tsx scripts/series/check-silence.mts <work folder>
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
+npx tsx scripts/series/check-trembles.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -785,6 +786,32 @@ of a nose, no slice of an ear, no half of a tail's bead or flame. A camera that 
 on its way may pass over one; a shot that holds may not. `check-lights.mts` finds the
 bead or the flame that the picture's edge stays in; no check knows the rest:
 look at the edges of a still for each second of the film, side by side.
+
+### No line trembles (the owner, 29 Dec, every episode)
+
+"phần vẽ nét vai hơi run run". The pictures were never too coarse; the numbers
+that move them were. Four causes, each mended where it starts:
+
+- **A sign that flips.** Phaser's `matrix.rotation` turns over near level once a
+  body leans and is squashed: a head laid over a lid jumped 10 px. Ask
+  `turnOf` (`engine/turned.ts`).
+- **A pace put into a sine.** `sin(t * pace(t))` races when `pace` changes: a
+  slowing breath shook a head eight times a second. Use `beats(t, pace)`
+  (`engine/time.ts`); `alive` takes a pace that changes.
+- **Fear shaken into a body.** Fast little sines on a trunk, a head or an arm read
+  as a bad drawing. Fear is in the mouth, the ears and the eyes; an arm that hesitates
+  takes `unsure(t)`, slow and small.
+- **A line that ends where another piece's edge is.** A shoulder's line faded out
+  just under the scarf, so the scarf uncovered its tip in some frames. A line
+  begins where it crosses the torso's own (`props/built-arm.ts`), the torso's runs on
+  under the chin (`props/torso-edge.ts`), a wing's root under the torso
+  (`engine/film-wings.ts`), and an arm cut by a lid's edge is drawn in one piece.
+
+`check-trembles.mts` follows every head's and body's outline and every bent arm's
+joints through the film: more than half a pixel to and fro about its own smooth
+way, four times within ten frames, fails, and so does a jump. It can't see a line's
+end come out from under something: look at the shoulders at 4x, every frame for
+half a second, wherever a scarf, an ear or a chin moves over one.
 
 ### The box has depth (28 Dec, every episode)
 

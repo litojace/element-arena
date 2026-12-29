@@ -9,7 +9,7 @@ import { arm, both, FRONT, posesOf } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { bump, ease, jolt, mix } from "../../engine/time";
+import { bump, ease, jolt, mix, unsure } from "../../engine/time";
 import type { TailLight } from "../../props/tail-lights";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { CLINGS, type Cling } from "../../props/cling";
@@ -49,7 +49,7 @@ const waits = (t: number) => ease(t, 8.6, 9.5) * (t < BEATS.knock ? 1 : 0);
 /** Once it is dark: Voltkit up under the pole, Pyranda in his own tail. */
 const hungAt = (t: number): Placed => ({
   id: "voltkit",
-  x: HUNG + Math.sin(t * 41) * 0.35,
+  x: HUNG + 0.8 * unsure(t),
   y: POLE.y,
   tall: tallAt(578),
   clings: clingsAt(t),
@@ -127,7 +127,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       speaks(t, "voltkit") ??
       (gapes ? "agape" : hanging || t >= BEATS.knock ? "eek" : "shut"),
     act(s) {
-      alive(s, t, hanging ? 6.2 : 3.1, 1);
+      alive(s, t, (at) => (at >= BEATS.hidden ? 6.2 : 3.1), 1);
       const p = s.p;
       if (hanging) {
         // Stiff with fright. (How it holds on: clingsAt.)
@@ -152,7 +152,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
     },
   };
 }
-/** Round the pole, stiff with fright; its head hangs back and shivers. */
+/** Round the pole, stiff with fright; its head hangs back. */
 const clingsAt = (t: number): Cling => ({
   neck: { ...CLINGS.neck, turn: CLINGS.neck.turn + Math.sin(t * 2.1) * 0.05 },
   tail: swung(CLINGS.tail, 5 * Math.sin(t * 2.1) + 2 * Math.sin(t * 9)),
@@ -194,11 +194,11 @@ function pyranda(t: number, speaks: Speaks): Acting {
     act(s) {
       const p = s.p;
       if (wound) {
-        // Only the ears show, and they shake; up straight at the answer.
+        // Only the ears show, and they quiver; up straight at the answer.
         const hears = ease(t, reply1, reply1 + 0.15);
         p.ears.rotation =
-          Math.sin(t * 34) * 0.035 + Math.sin(t * 2.2) * 0.05 - 0.1 * hears;
-        p.head.y = -1 - 1.6 * hears + Math.sin(t * 34) * 0.25;
+          0.07 * unsure(t) - 0.1 * hears;
+        p.head.y = -1 - 1.6 * hears;
         return;
       }
       alive(s, t, 3.7, 0.9);

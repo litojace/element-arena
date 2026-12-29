@@ -33,7 +33,7 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL, type BoxPose } from "../../engine/studio";
-import { bump, clamp, ease, jolt, mix } from "../../engine/time";
+import { bump, clamp, ease, jolt, mix, unsure } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawSlowBubble } from "../../props/skills";
@@ -56,6 +56,10 @@ const TURNS_S = 0.17;
 const RUNS_S = SLOTH.here - SLOTH.gathers - LATE;
 const comesBack = (t: number, late: number, takes = RUNS_S) =>
   1 - clamp((t - SLOTH.gathers - late) / takes);
+/** Voltkit is out of breath when it gets there, and gets it back. */
+const pantsAt = (t: number) => 1 - ease(t, SLOTH.here + 1, SLOTH.here + 3.6);
+/** Pyranda after the knock: nothing is broken. */
+const relievedAt = (t: number) => ease(t, SLOTH.relief, SLOTH.relief + 0.5);
 /** Running, and slowing down over the last steps. */
 const slowing = (left: number) => left * (0.3 + 0.7 * left);
 /** Where Voltkit stands, behind the box: high enough to show its chest. */
@@ -196,7 +200,7 @@ const HOLDS_BACK = both(SIDE.farReaches, SIDE.reaches);
 const slowArms = (t: number) =>
   turning(atRest("mossloth", { fromUs: false }), HOLDS_BACK, raised(t));
 
-/** Pyranda's paws, out toward the box: they shake, and dare not touch it. */
+/** Pyranda's paws, out toward the box: they hang there, and dare not touch it. */
 const OVER_IT = both({ upper: 73, fore: 86 }, { upper: 60, fore: 91 });
 /** Kneeling, it leans in to ask; one knock, and it is back; and then it sits. */
 const asksIt = (t: number) =>
@@ -208,12 +212,11 @@ function pyrandasArms(t: number): ArmPose[] | undefined {
   if (t < PUTS.to) return undefined;
   if (t < TURNS.from) return atRest("pyranda", { fromUs: false });
   if (t < TURNS.to) return both(FRONT.hangs);
-  const shakes = (seed: number) => 3 * Math.sin(t * 21 + seed),
-    lap = atRest("pyranda", { fromUs: false, sits: sitsDown(t) }),
-    out = OVER_IT.map((it, i) => shaken(it, shakes(2 * i)));
+  const lap = atRest("pyranda", { fromUs: false, sits: sitsDown(t) }),
+    out = OVER_IT.map((it, i) => moved(it, 3 * unsure(t, 2 * i)));
   return turning(lap, out, asksIt(t));
 }
-const shaken = ({ bones, ...it }: ArmPose, by: number): ArmPose => ({
+const moved = ({ bones, ...it }: ArmPose, by: number): ArmPose => ({
   ...it,
   ...(bones && { bones: { upper: bones.upper + by, fore: bones.fore + by } }),
 });
@@ -244,7 +247,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       },
     };
   const says = effort(speaks, t, "voltkit"),
-    pants = 1 - ease(t, SLOTH.here + 1, SLOTH.here + 3.6),
+    pants = pantsAt(t),
     proud = boasts(t);
   return {
     facing: "down",
@@ -252,7 +255,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       speaks(t, "voltkit") ??
       (t < SLOTH.here + 2 ? "small" : t < SLOTH.knock ? "shut" : "own"),
     act(s) {
-      alive(s, t, mix(3, 9, pants), 1 + 0.6 * pants);
+      alive(s, t, (at) => mix(3, 9, pantsAt(at)), 1 + 0.6 * pants);
       // Chest out. (Its paws: voltkitsArms.)
       s.squash(1 + 0.03 * proud, 1 + (0.03 + 0.02 * says) * proud);
       s.p.head.y -= 2 * proud;
@@ -267,7 +270,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
 function pyranda(t: number, speaks: Speaks): Acting {
   const comes = pyrandasLeft(t),
     bends = ease(t, PUTS.from, PUTS.to) * (1 - ease(t, PUTS.to, TURNS.to)),
-    relief = ease(t, SLOTH.relief, SLOTH.relief + 0.5);
+    relief = relievedAt(t);
   return {
     facing: t < TURNS.from ? "left" : t < TURNS.to ? "down" : "right",
     mouth:
@@ -283,7 +286,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
         s.spin(-0.12 * Math.min(1, 7 * comes));
       } else {
         seated(s, "pyranda", sitsDown(t));
-        alive(s, t, mix(6, 2.6, relief), 1 + 0.5 * bump(t, 11.6, 12.8));
+        alive(s, t, (at) => mix(6, 2.6, relievedAt(at)), 1 + 0.5 * bump(t, 11.6, 12.8));
       }
       // Down to the ground with the bag, and up again.
       s.squash(1 + 0.05 * bends, 1 - 0.1 * bends);

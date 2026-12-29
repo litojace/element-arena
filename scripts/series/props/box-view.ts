@@ -113,6 +113,28 @@ export function seenBox(view: BoxView) {
 }
 export type SeenBox = ReturnType<typeof seenBox>;
 
+/** One that stands at `at`, its back lifted so many degrees: it tips over the
+ *  bottom corner that is nearest to us, and that corner stays where it is. */
+export function tippedUp(
+  { x, y }: { x: number; y: number },
+  view: BoxView,
+  degrees: number,
+) {
+  const tipped = { ...view, tilt: view.tilt + degrees },
+    [before, after] = [seenBox(view), seenBox(tipped)],
+    corners = [-1, 1].flatMap((across) =>
+      [-1, 1].map((away): Spot3 => [
+        across * BOX.half,
+        0,
+        (away * BOX.deep) / 2,
+      ]),
+    ),
+    size = (spot: Spot3) => before.sizeAt(spot),
+    stands = corners.reduce((a, b) => (size(b) > size(a) ? b : a)),
+    [was, is] = [before.at(stands), after.at(stands)];
+  return { x: x + was[0] - is[0], y: y + was[1] - is[1], view: tipped };
+}
+
 /** Our figures are drawn level, whatever the camera's height. A box seen from
  *  further above than this looks as if it slid off the head or paws under it. */
 export const HELD_ABOVE = 14;

@@ -18,6 +18,8 @@ export const EYE = {
     { run: 0, at: 6.9 },
     { run: 3, at: 8.1 },
   ],
+  /** They hear it, behind them and above; the ear is there in so many seconds. */
+  heard: 4.05,
   /** Half open; then wide, once the arms are where they want to be. */
   opens: 4.9,
   arms: [5.8, 7.2, 7.32, 7.44, 7.56, 7.68, 7.8, 7.92],
@@ -48,6 +50,9 @@ const CARDS = endCards(
   690,
 );
 
+/** At the box, behind one of its slow blinks. */
+const MOSSLOTH_BLINKS = 2.41;
+
 export const THE_EYE: SceneScript = {
   name: "ep1-the-eye",
   seconds: EYE.seconds,
@@ -57,8 +62,15 @@ export const THE_EYE: SceneScript = {
   screams: [],
   faces: {
     voltkit: [{ from: 0, mood: "worried" }],
-    pyranda: [{ from: 0, mood: "worried" }],
-    mossloth: [{ from: 0, mood: "normal" }],
+    // (Its eyes go to that side, and no further: it doesn't dare.)
+    pyranda: [
+      { from: 0, mood: "worried" },
+      { from: EYE.heard + 0.4, mood: "worried", gaze: "up-left", sudden: true },
+    ],
+    mossloth: [
+      { from: 0, mood: "normal" },
+      { from: MOSSLOTH_BLINKS, mood: "normal", gaze: "down" },
+    ],
   },
   camera: [
     { at: 0, until: 0, view: ALL_THREE },

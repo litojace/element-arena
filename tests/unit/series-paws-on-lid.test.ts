@@ -1,8 +1,11 @@
 /** Paws on a lid stay on one spot of it, clear of the ropes (scripts/series). */
 import { expect, test } from "vitest";
 import { boneEnd, bonesTo } from "../../scripts/series/engine/reach";
-import { PAWS_ON_LID } from "../../scripts/series/episodes/ep1/paws-on-lid";
-import { ROPE } from "../../scripts/series/props/box-size";
+import {
+  LIFTS_BY,
+  PAWS_ON_LID,
+} from "../../scripts/series/episodes/ep1/paws-on-lid";
+import { BOX, ROPE } from "../../scripts/series/props/box-size";
 
 test("a paw gets to its spot from wherever its shoulder is", () => {
   const long = { upper: 18, fore: 18 },
@@ -41,4 +44,11 @@ test("every paw lies between the two ropes and touches neither", () => {
       expect(across - left, where).toBeGreaterThan(CLEAR);
       expect(right - across, where).toBeGreaterThan(CLEAR);
     }
+});
+test("a box is lifted by its sides: at a rope or past it, still on the lid", () => {
+  const NEAR = 8;
+  for (const [i, [across]] of Object.values(LIFTS_BY).entries()) {
+    expect(Math.abs(across)).toBeLessThan(BOX.half);
+    expect(Math.abs(across)).toBeGreaterThan(Math.abs(ROPE.at[i]) - NEAR);
+  }
 });

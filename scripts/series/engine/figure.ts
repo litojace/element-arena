@@ -28,7 +28,7 @@ import {
 } from "./front-arms";
 import { markLimb, markRigPart, markTail, tailOf } from "./figure-ends";
 import { layArm, onItsTorso } from "./lay-arm";
-import { EARS, laySpreadEars } from "./lay-parts";
+import { EARS, layTurnedEars, type EarsTurned } from "./lay-parts";
 import { liesWhen, type DrawnLimb } from "./limb-roots";
 import { onTorso } from "./on-torso";
 import { ALL_PARTS } from "./parts-shown";
@@ -291,7 +291,7 @@ export function drawFigure(
   const tailIsNearest = studio.figures.facing(p.id) === "up";
   if (!tailIsNearest) drawBentTail(studio, p);
   if (p.crowned) drawEarsByBox(studio, p);
-  else if (ears) drawEarsOut(studio, p, ears);
+  else if (ears) drawEarsTurned(studio, p, ears);
   const turned: readonly Part[] = [
     ...(tail || p.tail ? (["tail"] as const) : []),
     ...(flame ? (["flame"] as const) : []),
@@ -328,14 +328,14 @@ function drawBentTail(studio: Studio, p: Placed) {
   studio.tails.draw(studio, p, p.tail);
 }
 /** Behind its head, as they are. */
-function drawEarsOut(studio: Studio, p: Placed, by: number) {
+function drawEarsTurned(studio: Studio, p: Placed, ears: EarsTurned) {
   const { c, figures } = studio,
     neck = figures.joint(p.id, "head"),
     at = placeOf(studio, p, neck);
   c.save();
   c.translate(at.x, at.y);
   c.rotate(neck.turn);
-  laySpreadEars(studio, p, by);
+  layTurnedEars(studio, p, ears);
   c.restore();
   figures.drawAgain();
 }
@@ -475,7 +475,8 @@ export function drawArmsOver(studio: Studio, arms: Arms, p: Placed) {
     if (pose.overEdge) {
       c.save();
       clipToBelow(c, pose.overEdge);
-      layArm(studio, arms, p, pose);
+      // (In one piece: its fur alone would show along the clip's edge.)
+      drawWithin(c, (on) => layArm(studio, arms, p, pose, { on }));
       c.restore();
     }
 }

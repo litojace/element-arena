@@ -19,7 +19,7 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
-import { bump, clamp, ease, jolt, mix } from "../../engine/time";
+import { bump, clamp, ease, jolt, mix, unsure } from "../../engine/time";
 import { lightComesUp } from "../../places/time-card";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
@@ -98,11 +98,11 @@ function pyrandasArm(t: number): ArmPose[] {
   // (Gone on the cut: at the knock nothing of it is out.)
   if (t >= SLOW.knock) return both(FRONT.belly);
   const up = ease(t, SLOW.offers, SLOW.offers + 0.45);
-  const shakes = 2 * Math.sin(t * 31) + 1.2 * Math.sin(t * 19),
+  const hangs = 2 * unsure(t),
     { upper, fore } = between(TUCKED, FRONT.offers, up);
   return [
     {
-      ...arm("armL", { upper, fore: fore + shakes }),
+      ...arm("armL", { upper, fore: fore + hangs }),
       // (Over the table's edge, from behind the bag.)
       ...{ layer: "round", nut: OFFERED_NUT },
     },

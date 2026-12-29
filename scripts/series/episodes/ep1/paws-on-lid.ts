@@ -17,6 +17,9 @@ export const PAWS_ON_LID = {
   table: { left: [-14, 28], right: [28, 28] },
 } as const satisfies Record<string, { left: Point; right: Point }>;
 
+/** Where they take hold of it to lift: over its two side edges, at the back. */
+export const LIFTS_BY = { left: [-46, 4], right: [41, 4] } as const;
+
 /** What an arm does off the lid, and how far off it is, 0 to 1. */
 export interface OffLid {
   to: Bones;

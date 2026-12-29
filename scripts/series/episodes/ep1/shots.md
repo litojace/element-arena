@@ -80,7 +80,7 @@ the last drop 90.4, setting out 93, on the road 95.8, slow time 109.4, the secon
 | 0:43.2 | <img src="shots/17.jpg" width="162" alt="Shot 17"> | Pyranda points at the 10.                                                                                        | Pyranda: Wait… what’s the ten for?               | –                       |
 | 0:45.7 | <img src="shots/18.jpg" width="162" alt="Shot 18"> | Voltkit and the box: he has no answer. His stars go out; three dots, and they go.                                | –                                                | **Music off.** Rain.    |
 | 0:47.3 | <img src="shots/19.jpg" width="162" alt="Shot 19"> | Mossloth, last as always.                                                                                        | Mossloth: …It knocked.                           | –                       |
-| 0:49.3 | <img src="shots/20.jpg" width="162" alt="Shot 20"> | Voltkit has taken one side of it in his arms, and looks across it at Pyranda.                                    | Voltkit: Cool, cool. Grab a corner.              | –                       |
+| 0:49.3 | <img src="shots/20.jpg" width="162" alt="Shot 20"> | All three where they were: Voltkit tips it up by its back edges; Pyranda lends a paw, Mossloth begins to rise.   | Voltkit: Cool, cool. Grab a corner.              | –                       |
 
 ## THE FIRST KNOCK
 
@@ -152,13 +152,13 @@ the last drop 90.4, setting out 93, on the road 95.8, slow time 109.4, the secon
 
 ## THE EYE
 
-| Time   | 9:16 shot                                          | Action                                                        | Words                  | Music / sound               |
-| ------ | -------------------------------------------------- | ------------------------------------------------------------- | ---------------------- | --------------------------- |
-| 2:31.9 | <img src="shots/56.jpg" width="162" alt="Shot 56"> | Slowly back through the trees; a cloud’s shade comes over.    | –                      | Birds.                      |
-| 2:36.5 | <img src="shots/57.jpg" width="162" alt="Shot 57"> | Birds and boughs stop dead. Ink soaks a branch; an eye opens. | –                      | Faint air, one breath, ink. |
-| 2:37.7 | <img src="shots/58.jpg" width="162" alt="Shot 58"> | One arm slides along the branch; seven more follow.           | –                      | Arms.                       |
-| 2:40.8 | <img src="shots/59.jpg" width="162" alt="Shot 59"> | It looks at the box.                                          | –                      | –                           |
-| 2:41.8 | <img src="shots/60.jpg" width="162" alt="Shot 60"> | It looks along the three.                                     | –                      | –                           |
-| 2:44.3 | <img src="shots/61.jpg" width="162" alt="Shot 61"> | It looks out of the picture. Everything freezes.              | Did you see it? (word) | Silence.                    |
-| 2:46.3 | <img src="shots/62.jpg" width="162" alt="Shot 62"> | –                                                             | Not the eye. (word)    | The tune, like a question.  |
-| 2:48.8 | <img src="shots/63.jpg" width="162" alt="Shot 63"> | –                                                             | PART 2 → (word)        | Its last note hangs.        |
+| Time   | 9:16 shot                                          | Action                                                                                                       | Words                  | Music / sound               |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------- | --------------------------- |
+| 2:31.9 | <img src="shots/56.jpg" width="162" alt="Shot 56"> | Slowly back through the trees; a cloud’s shade comes over.                                                   | –                      | Birds.                      |
+| 2:36.5 | <img src="shots/57.jpg" width="162" alt="Shot 57"> | Birds and boughs stop dead. Ink soaks a branch: Pyranda's ear turns back, Voltkit's bead dims; an eye opens. | –                      | Faint air, one breath, ink. |
+| 2:37.7 | <img src="shots/58.jpg" width="162" alt="Shot 58"> | One arm slides along the branch; seven more follow.                                                          | –                      | Arms.                       |
+| 2:40.8 | <img src="shots/59.jpg" width="162" alt="Shot 59"> | It looks at the box.                                                                                         | –                      | –                           |
+| 2:41.8 | <img src="shots/60.jpg" width="162" alt="Shot 60"> | It looks along the three.                                                                                    | –                      | –                           |
+| 2:44.3 | <img src="shots/61.jpg" width="162" alt="Shot 61"> | It looks out of the picture. Everything freezes.                                                             | Did you see it? (word) | Silence.                    |
+| 2:46.3 | <img src="shots/62.jpg" width="162" alt="Shot 62"> | –                                                                                                            | Not the eye. (word)    | The tune, like a question.  |
+| 2:48.8 | <img src="shots/63.jpg" width="162" alt="Shot 63"> | –                                                                                                            | PART 2 → (word)        | Its last note hangs.        |

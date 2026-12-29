@@ -10,6 +10,7 @@ import { NINE } from "./nine";
 import { ROAD } from "./on-the-road";
 import { SLOTH } from "./sloth-time";
 import { SLOW } from "./slow-day";
+import { EYE } from "./the-eye";
 import { STEP } from "./second-step";
 
 type Moves = readonly TailMove[];
@@ -59,20 +60,13 @@ export const SLOW_DAY_TAILS = {
 } as const satisfies Record<string, Moves>;
 
 export const DOOR_TAILS = {
-  /** Up from behind the box for joy; then, at its corner, up behind him
-   *  against the weight. */
+  /** Up from behind the box for joy. */
   voltkit: [
     { at: 0, pose: volt("rests") },
     { at: AT_DOOR.toLabel, pose: BY_THE_POST, over: 0 },
     // (Alone, his head leans over to that side.)
     { at: AT_DOOR.toVoltkit, pose: volt("rests"), over: 0 },
     { at: AT_DOOR.toTen, pose: BY_THE_POST, over: 0 },
-    { at: AT_DOOR.toLift, pose: volt("rests"), over: 0 },
-    {
-      at: AT_DOOR.toLift + 0.05,
-      pose: { bends: [2, 22, 50, 78, 94] },
-      over: 0.4,
-    },
   ],
   /** He comes up to it with it low, and at what he reads it is stiff. */
   pyranda: [
@@ -83,6 +77,8 @@ export const DOOR_TAILS = {
       pose: { bends: [-10, 5, 26, 59, 85] },
       over: 0,
     },
+    // (Its flame up clear of the bag.)
+    { at: AT_DOOR.toLift, pose: { bends: [-5, 17, 47, 74, 90] }, over: 0 },
   ],
 } as const satisfies Record<string, Moves>;
 
@@ -188,7 +184,11 @@ export const NINE_TAILS = {
 } as const satisfies Record<string, Moves>;
 
 export const THE_EYE_TAILS = {
-  voltkit: [{ at: 0, pose: volt("rests") }],
+  voltkit: [
+    { at: 0, pose: volt("rests") },
+    // (Its light sinks once the ink is heard.)
+    { at: EYE.heard + 0.35, pose: { ...volt("rests"), lit: 0.42 }, over: 0.9 },
+  ],
 } as const satisfies Record<string, Moves>;
 
 /** Where a tail's tip is behind something, so that its own light can't be seen

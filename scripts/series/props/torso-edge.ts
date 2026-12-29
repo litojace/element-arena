@@ -22,9 +22,10 @@ const SHOULDER = [
 /** Along it, 0 to 1 the shoulder and on to 2 the flank: where the line round
  *  the belly ends in the film's torsos. */
 const LINED = 1.55;
-/** And how near the neck it may go: gone well before the chin, or the scarf. */
+/** And how near the neck it may go: gone well before the chin; under a scarf
+ *  on to under the chin, so no end of it shows as its head nods. */
 const TIP: Record<Armed, number> = {
-  voltkit: 0.84,
+  voltkit: 0.3,
   pyranda: 0.74,
   mossloth: 0.74,
 };

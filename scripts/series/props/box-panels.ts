@@ -138,9 +138,15 @@ export function spotOnLid(
   view: Partial<BoxView>,
   [across, near]: Point,
 ): Point {
-  const [right, down] = seenBox({ ...FRONT, ...view }).at([
-    ...([across, tall + lid, -near] as const),
-  ]);
+  return spotOnBox({ x, y }, view, [across, tall + lid, -near]);
+}
+/** Where any spot of it is, in its own units (box-view.ts). */
+export function spotOnBox(
+  { x, y }: At,
+  view: Partial<BoxView>,
+  spot: Spot3,
+): Point {
+  const [right, down] = seenBox({ ...FRONT, ...view }).at(spot);
   return [x + right, y + down];
 }
 /** How high the twine lies on the lid. */

@@ -24,7 +24,12 @@ export const opensTorso = (p: Placed) =>
 export const foldsIn = ({ bones }: ArmPose) => !!bones && liesBefore(bones);
 
 /** Of the torso's side, from the neck down, so much is thin: as the game's. */
-const THINS = 0.34;
+const THINS: Record<Armed, number> = {
+  // (Under its scarf nothing of that end shows.)
+  voltkit: 0,
+  pyranda: 0.34,
+  mossloth: 0.34,
+};
 const SIDES: readonly ArmPart[] = ["armL", "armR"];
 /** The line up both sides of an open torso; of one an arm folds in before, the
  *  crook goes on with it (props/crook.ts). */
@@ -46,7 +51,7 @@ export function drawTorsoSides(
       continue;
     }
     const side = torsoSide(studio, p, arm).reverse();
-    drawFadingIn(c, side, runOf(side).at(-1)! * THINS, pen);
+    drawFadingIn(c, side, runOf(side).at(-1)! * THINS[p.id as Armed], pen);
   }
 }
 /** A picture a little larger all round: two edges as soft as each other, one

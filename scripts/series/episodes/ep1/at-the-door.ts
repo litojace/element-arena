@@ -47,9 +47,9 @@ export const AT_DOOR = {
 const CUSTOMER = { x: 631, y: 481, zoom: 3.75 } as const;
 /** Pyranda, nose to the label, and Voltkit over it. */
 const LABEL = { x: 692, y: 478, zoom: 3.42 } as const;
-/** All three and the box; then in on the two that have a corner to grab. */
-const LIFT = { x: 658, y: 476, zoom: 2.52 } as const;
-const GRAB = { x: 659, y: 479, zoom: 2.6 } as const;
+/** All three and the box, each where they were; and in a little. */
+const LIFT = { x: 630, y: 487, zoom: 2.6 } as const;
+const GRAB = { x: 630, y: 489, zoom: 2.66 } as const;
 
 /** His eyes open, his mouth a short line. */
 const AT_A_LOSS = { mood: "listening" } as const;
