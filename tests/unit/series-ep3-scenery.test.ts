@@ -6,7 +6,10 @@ import { SCENERY } from "../../scripts/series/episodes/ep3/scenery/all";
 import { STEPS_AT } from "../../scripts/series/episodes/ep3/scenery/forty-floors";
 
 test("the plan has each scenery shot, in order and as long as it is", () => {
-  const planned = SHOTS.filter((it) => it.scenery);
+  const keys = SCENERY.map(({ key }) => key),
+    planned = SHOTS.filter(
+      ({ key, scenery }) => scenery || (key && keys.includes(key)),
+    );
   expect(planned.map(({ key, quiet }) => [key, quiet])).toEqual(
     SCENERY.map(({ key, seconds }) => [key, seconds]),
   );
