@@ -3,7 +3,7 @@ own (props/box.ts, furniture.ts, post-bundle.ts, chestnuts.ts); how deep each
 goes back is worked out from how much of its top the drawing shows."""
 
 from dataclasses import dataclass
-from math import radians
+from math import cos, radians, sin
 
 import numpy as np
 from mathutils import Euler, Matrix, Vector
@@ -30,6 +30,23 @@ class Face:
 
     def spot(self, across: float, along: float) -> Vector:
         return self.at + (self.across * across + self.along * along) * self.unit
+
+    def touched(self, at, thick: float) -> Vector:
+        """The middle of what is `thick` round and touches it there."""
+        return self.spot(*at) + self.out * thick
+
+
+@dataclass
+class Round(Face):
+    """The side of a round thing: spots on it are degrees round from its front to
+    the viewer's right, and up."""
+
+    wide: float = 0
+
+    def touched(self, at, thick: float) -> Vector:
+        way = self.out * cos(radians(at[0])) + self.across * sin(radians(at[0]))
+        up = self.along * at[1] * self.unit
+        return self.at + up + way * (self.wide * self.unit + thick)
 
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -115,6 +132,15 @@ def _sized(name, color):
     return made
 
 
+def tank(view, it):
+    """Round and standing: `wide` is half as wide as it is, `up` how high."""
+    wide, up = it["wide"] * DRAWN, it["up"] * DRAWN
+    parts = [Part("tank", "thing", STUMP, *drum((0, 0), wide, 0, up))]
+    foot, top = Vector((0, 0, 0)), Vector((0, 0, up))
+    sides = {"tank": Round(foot, -Y, X, Z, wide=it["wide"]), "tank.top": Face(top, Z, X, Y)}
+    return _placed(parts, sides, view, it)
+
+
 def ground(view, it):
     """The floor of a room, its top at `room`. It is thick: through a thin one a
     tail comes out below, and is never found deep in it."""
@@ -168,5 +194,6 @@ STANDING = {
     "bench": _sized("bench", TABLE),
     "step": _sized("step", STUMP),
     "cake": _sized("cake", CAKE),
+    "tank": tank,
 }
 IN_PAW = {"chestnut": chestnut, "spoon": spoon}

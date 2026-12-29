@@ -9,6 +9,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 import things
+from chain import SHARPEST, wind
 from limbs import bend
 from shapes import Part, ellipsoid, tube
 from squash import LONGEST, TRUE, kept, too_much
@@ -17,9 +18,13 @@ BUILDS = json.loads((Path(__file__).parent / "builds.json").read_text())
 BUILDS.pop("//")
 #: Which way it looks: degrees about the upright.
 FACES = {"camera": 0, "left": -90, "right": 90, "away": 180}
+#: How far off, in rig units, still counts as touching.
+FUR = 1.0
 #: How much further than its middle a folded ear reaches, of its half height.
 FOLDS = 0.6
 SIDES = {"L": -1, "R": 1}
+#: What grows out of its back: a tail, and the arm Shadopus keeps out of sight.
+BEHIND = ("tail", "eighth")
 
 
 def turned_by(lean=0.0, bow=0.0, turn=0.0) -> Matrix:
@@ -42,7 +47,10 @@ class Figure:
         self.parts: list[Part] = []
         self.limbs: dict[str, list[Vector]] = {}
         self.squash = pose.get("squash", {})
-        self.refused = too_much(self.squash, LONGEST | self.build.get("longest", {}))
+        longest = LONGEST | self.build.get("longest", {})
+        if "gag" in pose:
+            longest |= self.build.get("longestInAGag", {})
+        self.refused = too_much(self.squash, longest)
         self.notes = [
             f"meant: {name} at {long} of its length" for name, long in self.squash.items()
         ]
@@ -76,8 +84,8 @@ class Figure:
                 self._ear(side)
             elif side in pose.get("ears", {}):
                 raise ValueError(f"ears: {self.who} has none, but the pose has its {side}")
-        if "tail" in self.build:
-            self._tail()
+        for name in BEHIND:
+            self._behind(name)
         for it in self.build.get("more", []):
             self._more(**it)
         for it in pose.get("holds", []):
@@ -107,8 +115,7 @@ class Figure:
             raise ValueError(
                 f"nothing here has the side {it['on']!r}; there are {', '.join(self.faces) or 'none'}"
             )
-        face = self.faces[it["on"]]
-        return face.spot(*it["at"]) + face.out * thick * self.unit
+        return self.faces[it["on"]].touched(it["at"], thick * self.unit)
 
     def at(self, own) -> Vector:
         """A spot on its body, given from the neck in rig units."""
@@ -180,8 +187,39 @@ class Figure:
                 f"{name} cannot reach: {bent.short / self.unit:.1f} rig units short of it ({bent.short / whole:.0%} of the limb)"
             )
 
+    def _wound(self, name: str, arm: dict, root: Vector, it: dict, toward: Vector) -> list:
+        """A tentacle to where `it` touches, `by` the spots it lies on."""
+        long = self.squash.get(name, 1)
+        half = arm["half"] / np.sqrt(long)
+        bone = arm["long"] / arm["bones"] * long * self.unit
+        by = [self.touch(spot, half) for spot in it.get("by", [])]
+        wound = wind(root, self.touch(it, half), by, bone, arm["bones"], toward)
+        self._reach(name, wound, bone * arm["bones"])
+        if wound.off > FUR * self.unit:
+            self.refused.append(
+                f"{name} stays {wound.off / self.unit:.1f} rig units off a spot it should lie on"
+            )
+        if wound.sharpest > SHARPEST:
+            self.refused.append(
+                f"{name} bends {wound.sharpest:.0f} degrees in one joint; it is drawn with {SHARPEST} at most"
+            )
+        return wound.joints
+
+    def _tentacle_arm(self, side: str):
+        """Named as an arm of two bones is: its half at the body, and its end."""
+        arm, it = self.build["arm"], self.pose["paws"][side]
+        root = self.at(self._own(side, self.build["shoulder"]))
+        toward = self.turned @ Vector(it.get("elbow", (SIDES[side] * 0.8, 0, -0.6)))
+        joints = self._wound(f"arm{side}", arm, root, it, toward)
+        half = arm["half"] * self.unit / np.sqrt(self.squash.get(f"arm{side}", 1))
+        middle = len(joints) // 2
+        self._add(f"upperArm{side}", "limb", tube(joints[: middle + 1], half))
+        self._add(f"forearm{side}", "limb", tube(joints[middle:], half))
+
     def _arm(self, side: str):
         arm = self.build["arm"]
+        if "bones" in arm:
+            return self._tentacle_arm(side)
         long = self.squash.get(f"arm{side}", 1)
         upper, fore = (arm[k] * self.unit * long for k in ("upper", "fore"))
         half = arm["half"] * self.unit / np.sqrt(long)
@@ -202,7 +240,7 @@ class Figure:
         """A thing in a paw goes where the paw is."""
         if it["is"] not in things.IN_PAW:
             raise ValueError(f"holds: no paw holds {it['is']!r}, only {', '.join(things.IN_PAW)}")
-        _, elbow, paw = self.limbs[f"arm{it['paw']}"]
+        elbow, paw = self.limbs[f"arm{it['paw']}"][-2:]
         fore = (paw - elbow).normalized()
         self.parts += things.IN_PAW[it["is"]](paw, fore, self.unit, it)
 
@@ -261,20 +299,40 @@ class Figure:
         turned = Matrix((faces.cross(up), faces, up)).transposed()
         self._add(f"ear{side}", "ear", ellipsoid(middle, half, turned))
 
-    def _tail(self):
+    def _behind(self, name: str):
+        """A tail, stiff as it is drawn; or, `reaches`, where it touches if it is
+        an arm. The eighth arm is only there when the pose asks for it."""
+        reaches, asked = self.pose.get("reaches", {}).get(name), self.pose.get(name)
+        if name not in self.build:
+            if reaches is not None or asked is not None:
+                raise ValueError(f"{name}: {self.who} has none, but the pose has it")
+            return
+        it = {**self.build["tail"], **self.build[name]}
+        if reaches is not None:
+            if "bones" not in it:
+                raise ValueError(f"reaches: the {name} of {self.who} is no arm")
+            back = self.turned @ Vector((0, 1, 0))
+            joints = self._wound(name, it, self.at(it["root"]), reaches, back)
+            half = it["half"] * self.unit / np.sqrt(self.squash.get(name, 1))
+            self._add(name, "tail", tube(joints, half))
+        elif name == "tail" or asked is not None:
+            self._curled(name, it, asked or {})
+        else:
+            self.notes.append(f"its {name} arm is folded behind it, out of sight")
+
+    def _curled(self, name: str, tail: dict, asked: dict):
         """It rises in one plane, `turn` degrees about its spine from its own
         left side toward its back; `lift` degrees up about its root."""
-        tail, asked = self.build["tail"], self.pose.get("tail", {})
-        turn, lift = (radians(asked.get(k, v)) for k, v in (("turn", 25), ("lift", 0)))
+        turn = radians(asked.get("turn", tail.get("turn", 25)))
+        lift = radians(asked.get("lift", 0))
         root = Vector(tail["root"])
         line = [root]
         for out, up in tail["line"]:
             far = out * np.cos(lift) - up * np.sin(lift)
             high = out * np.sin(lift) + up * np.cos(lift)
             line.append(root + Vector((far * np.cos(turn), far * np.sin(turn), high)))
-        self._add(
-            "tail", "tail", tube(_eased([self.at(p) for p in line]), tail["half"] * self.unit)
-        )
+        eased = _eased([self.at(p) for p in line])
+        self._add(name, "tail", tube(eased, tail["half"] * self.unit))
 
 
 def _upright(turned: Matrix) -> Matrix:

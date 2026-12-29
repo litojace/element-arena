@@ -7,7 +7,7 @@ from mathutils import Vector
 import checks
 import film_view
 import things
-from body import Figure
+from body import BEHIND, BUILDS, Figure
 
 REST = {
     "neck": {"film": [600, 480], "depth": 0},
@@ -24,6 +24,7 @@ FAULTS = {
     "bared": lambda it: (
         f"{it['joint']} comes out of the torso: {it['deep']} rig units inside it, {it['short']} less than its own"
     ),
+    "crosses": lambda it: f"{it['arm']} goes across a face ({it['face']})",
     "apart": lambda it: (
         f"{it['parts'][0]} does not touch {it['parts'][1]}: {it['apart']} rig units apart"
     ),
@@ -36,7 +37,8 @@ def faults(report: dict) -> list[str]:
 
 def figure_at_rest(who: str, view) -> dict:
     """How far its own parts are in each other when it only stands."""
-    figure = Figure(view, {}, {**REST, "who": who})
+    out = {"eighth": {}} if "eighth" in BUILDS[who] else {}
+    figure = Figure(view, {}, {**REST, "who": who, **out})
     return checks.own_overlaps([checks.Solid(p) for p in figure.parts], figure.unit)
 
 
@@ -51,14 +53,38 @@ def bones_on_film(view, joints, side: str, lean: float) -> dict:
         turns.append(round((degrees(atan2(way.x, way.y)) + lean) * out, 1))
         true = (q - p).length / view.unit_at(p.y)
         long.append(round(way.length / true, 2) if true else 0)
+    if len(turns) > 2:
+        return {"chain": turns, "looks": long}
     return {"upper": turns[0], "fore": turns[1], "looks": long}
+
+
+def crossed_faces(order: list[dict], figures) -> list[dict]:
+    """Tentacles that the camera sees before anybody's face."""
+    tentacles = {
+        part.called
+        for figure in figures
+        if "bones" in figure.build["arm"]
+        for part in figure.parts
+        if part.name.startswith(("upperArm", "forearm", *BEHIND))
+    }
+    faces = {part.called for figure in figures for part in figure.parts if part.name == "snout"}
+    found = []
+    for it in order:
+        for near, far, share in (
+            (it["over"], it["under"], it["share"]),
+            (it["under"], it["over"], 1 - it["share"]),
+        ):
+            if near in tentacles and far in faces and share > 0:
+                found.append({"arm": near, "face": far})
+    return found
 
 
 def limb_report(view, solids, eye, figure, name: str, joints) -> dict:
     """`hiddenBy` leaves out the limb's own parts."""
     side = name[-1]
     parts = ("upperArm", "forearm", "claws") if name.startswith("arm") else ("leg", "foot")
-    own = {part.called for part in figure.parts if part.name in {p + side for p in parts}}
+    names = {name} if name in BEHIND else {p + side for p in parts}
+    own = {part.called for part in figure.parts if part.name in names}
     lean = figure.pose.get("body", {}).get("lean", 0)
     return {
         "film": [[round(v, 1) for v in view.film(j)] for j in joints],
@@ -118,4 +144,5 @@ def work_out(pose: dict):
         },
         "order": checks.order(solids, view),
     }
+    report["crosses"] = crossed_faces(report["order"], figures)
     return view, figures, parts, report

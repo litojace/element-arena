@@ -179,7 +179,7 @@
       "half": [6.8, 3, 16]
     },
     "shoulder": [9.03, 0, -17.5],
-    "arm": { "upper": 7.75, "fore": 7.75, "half": 3.1 },
+    "arm": { "upper": 7.9, "fore": 8.0, "half": 2.92 },
     "hip": [7.3, 0, -29.5],
     "leg": { "upper": 3.65, "fore": 3.65, "half": 5.0, "longest": 1.08 },
     "foot": { "half": [6.7, 7.4, 4.9], "ahead": 1.6 },
@@ -217,8 +217,8 @@
     "head": { "at": [0, 0, 11.1], "half": [25.6, 25.5, 25.5] },
     "snout": { "at": [0, -18, 0], "half": [14, 10.4, 12] },
     "shoulder": [6.5, 0, -17.9],
-    "arm": { "upper": 13.35, "fore": 13.35, "half": 2.9 },
-    "longest": { "arm": 2 },
+    "arm": { "long": 26.7, "bones": 6, "half": 2.9 },
+    "longest": { "arm": 1.5, "tail": 1.5, "eighth": 1.5 },
     "hip": [7.3, 0, -29.5],
     "leg": { "upper": 3.65, "fore": 3.65, "half": 5.0, "longest": 1.08 },
     "foot": { "half": [11, 10, 5.2], "ahead": 1.6, "out": 3 },
@@ -232,7 +232,9 @@
         [21.9, 19.7],
         [18.9, 16.3]
       ],
-      "half": 3.1
+      "half": 3.1,
+      "long": 46.3,
+      "bones": 8
     },
     "more": [
       {
@@ -242,6 +244,8 @@
         "at": [-25, 22, 2],
         "half": [8.5, 8.5, 8]
       }
-    ]
+    ],
+    "longestInAGag": { "arm": 2, "tail": 2, "eighth": 2 },
+    "eighth": { "root": [-4.2, 8.5, -25], "turn": 155 }
   }
 }

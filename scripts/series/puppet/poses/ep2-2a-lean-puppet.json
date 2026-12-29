@@ -5,13 +5,7 @@
   "things": [
     { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
     { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 20.4] },
-    {
-      "is": "box",
-      "room": [-30, 7.5, 20.4],
-      "tilt": [0, 0, 0],
-      "lid": 16.8,
-      "over": 2.6
-    }
+    { "is": "box", "room": [-30, 7.5, 20.4], "tilt": [0, 0, 0], "over": 2.6 }
   ],
   "touches": [
     ["forearmR", "box"],

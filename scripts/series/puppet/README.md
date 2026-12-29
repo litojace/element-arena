@@ -32,7 +32,8 @@ behind the place's plane it is (below 0: nearer to us).
 - `things`: `box`, `letters`, `stump`, `floor`, or a `bag` that is `held`. A pose
   that is in no place of the film yet uses the place `room` and gives spots in
   rig units instead (`room`: right of the eye, away from us, up): `ground`,
-  `bench`, `step` and `cake` have a `size` there, and `box` a `tilt`, how
+  `bench`, `step` and `cake` have a `size` there, a `tank` is `wide` (half) and
+  `up`, and `box` a `tilt`, how
   high its `lid` is and how far that stands `over` its ends.
 - `figure`: `who` (`voltkit`, `pyranda`, `cindrake`, `mossloth`, `coilemur`, `shadopus`), how big it is `drawn`, its `neck`, how `body` and `head`
   `lean`, `bow` and `turn`, which way it `faces`.
@@ -52,7 +53,13 @@ behind the place's plane it is (below 0: nearer to us).
   and shoulders always move with its body.
 - `squash`: a part made longer (over 1) or pressed (under 1), keeping its
   volume: `body`, `head`, `earL`, `earR` up to 1.25, `armL`, `armR` up to 1.1
-  (Shadopus's up to 2: the script lets only its arms be long).
+  (Shadopus's up to 1.5, and 2 when the pose names the script's `gag`).
+- `by`, with a Shadopus arm: the spots it lies on along its way, in order. `on`
+  a `tank`, `at` is degrees round it from its front, and up. It bends at most 66
+  degrees in a joint, as drawn, and is refused before anybody's face.
+- `reaches`: the same for its `tail` and `eighth`, the arms at its back. The
+  eighth is out of sight, and not made, unless the pose has it (`eighth: {}`
+  holds it up, the tail's mirror).
 
 A pose ending in `-drawn` is one of our drawings with its depth filled in, and
 one ending in `-asked` is what a script asks for; the test holds that these are
@@ -71,16 +78,18 @@ profile the drawings turn the ears, the magnet and the cape toward us; the
 puppets don't.
 
 Cindrake's arm bones are the film's own (`engine/skeleton.ts`). Coilemur's are
-worked out the same way from its resting arms; the film's measure wins when
-there is one. Shadopus's are its drawn arm uncurled (26.7 long). It bends like
-an arm with one elbow, not like a tentacle, and its four legs are two feet.
+measured the same way, on the arms the game draws (`plush/arm-poses.ts`): its
+own are 2 percent longer than Cindrake's from the front and up to 10 in
+profile. Shadopus's arms are its drawn ones uncurled (26.7 long), of six bones
+(`chain.py`), and the one at its back 46.3, of eight; they may go through
+themselves. Its four legs are two feet that only stand.
 Pyranda's tail starts 2.5 higher than drawn, so that it lies on the floor.
 A stiff tail and a stiff neck are all they have: a drawn tail may bend away.
 
 ## Files
 
 `shapes.py` solids · `things.py` what is touched · `body.py` a figure ·
-`limbs.py` two bones · `squash.py` stretch · `film_view.py` the camera and the
+`limbs.py` two bones · `chain.py` a tentacle · `squash.py` stretch · `film_view.py` the camera and the
 flat picture · `pictures.py` a pose's pictures ·
 `checks.py` what is wrong · `report.py` a pose worked out · `builds.json`, `places.json`
 measures.

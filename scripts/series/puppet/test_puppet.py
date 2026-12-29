@@ -16,6 +16,8 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import checks
 from body import BUILDS, Figure
+from chain import SHARPEST as SHARPEST_JOINT
+from chain import wind
 from film_view import FRAME, FilmView
 from limbs import SHARPEST, bend
 from report import REST, faults, work_out
@@ -117,6 +119,36 @@ class ALimb(unittest.TestCase):
     def test_folds_no_further_than_an_elbow_does(self):
         a, b, c = bend(Vector((0, 0, 0)), Vector((0.5, 0, 0)), 7, 7, Vector((0, 0, -1))).joints
         self.assertAlmostEqual((b - a).angle(c - b) * 180 / pi, SHARPEST, delta=0.1)
+
+
+class ATentacle(unittest.TestCase):
+    #: Its arm as the game draws it from the front (REACH in plush/shadopus.ts).
+    DRAWN = tuple(
+        Vector((0.43 * x, 0, -0.43 * y))
+        for x, y in ((115, 124), (126, 136), (139, 142), (150, 137), (154, 127), (149, 120))
+    )
+
+    def wound(self, end, by=(), bone=4.45):
+        return wind(self.DRAWN[0], end, list(by), bone, 6, Vector((0, 0, -1)))
+
+    def test_takes_the_drawn_curl(self):
+        found = self.wound(self.DRAWN[-1], self.DRAWN[1:-1])
+        self.assertLess(found.short, 0.3)
+        self.assertLess(found.off, 1)
+        self.assertLessEqual(found.sharpest, SHARPEST_JOINT)
+
+    def test_keeps_every_bone_and_says_how_much_it_lacks(self):
+        far = self.DRAWN[0] + Vector((30, 0, 0))
+        found = self.wound(far)
+        for a, b in zip(found.joints, found.joints[1:]):
+            self.assertAlmostEqual((b - a).length, 4.45, places=3)
+        self.assertAlmostEqual(found.short, 30 - 6 * 4.45, delta=0.05)
+
+    def test_across_a_face_is_refused(self):
+        rude = copy.deepcopy(pose("trial-wrap-tank-puppet"))
+        rude["figures"][0]["paws"]["R"] = {"body": [0, -36, -2], "elbow": [1, -1, 0]}
+        found = work_out(rude)[3]["crosses"]
+        self.assertIn({"arm": "forearmR", "face": "snout"}, found)
 
 
 class PassingThrough(unittest.TestCase):
@@ -230,12 +262,24 @@ class Builds(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "shadopus has none"):
             Figure(view, {}, {**REST, "who": "shadopus", "ears": {"L": {"bent": 10}}})
 
-    def test_only_shadopus_may_reach_with_long_arms(self):
+    def test_only_shadopus_may_reach_with_long_arms_and_twice_only_in_a_gag(self):
         view = FilmView("room", {"middle": [0, 45], "wide": 150})
         for who in BUILDS:
-            longer = Figure(view, {}, {**REST, "who": who, "squash": {"armL": 1.5}})
-            with self.subTest(who):
-                self.assertEqual(bool(longer.refused), who != "shadopus", longer.refused)
+            for long, gag, fine in ((1.5, {}, True), (2, {}, False), (2, {"gag": "a scare"}, True)):
+                stands = {**REST, "who": who, "squash": {"armL": long}, **gag}
+                with self.subTest(f"{who} {long} {gag}"):
+                    wrong = [it for it in Figure(view, {}, stands).refused if "squash" in it]
+                    self.assertEqual(not wrong, fine and who == "shadopus", wrong)
+
+    def test_the_eighth_arm_is_out_of_sight_until_it_is_asked_for(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 150})
+        names = lambda **more: [
+            p.name for p in Figure(view, {}, {**REST, "who": "shadopus", **more}).parts
+        ]
+        self.assertNotIn("eighth", names())
+        self.assertIn("eighth", names(eighth={}))
+        with self.assertRaisesRegex(ValueError, "eighth: voltkit has none"):
+            Figure(view, {}, {**REST, "who": "voltkit", "eighth": {}})
 
     def test_cloth_gives_way(self):
         view = FilmView("room", {"middle": [0, 45], "wide": 150})
