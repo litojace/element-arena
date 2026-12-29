@@ -7,10 +7,12 @@ import { stitches } from "../../folds";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { belt } from "../../stars-stripes/props/belt";
 import { frontOf } from "../../stars-stripes/props/open-vest";
+import { flapOverTail } from "../../over-tail/flap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { openHelmet } from "../props/open-helmet";
-import { raceSuit, zipFlap } from "../props/race-suit";
+import { quilting } from "../props/panel";
+import { raceSuit, SUIT, zipFlap } from "../props/race-suit";
 import { softGlow } from "../props/soft-glow";
 
 const INK = "#64431b";
@@ -58,6 +60,21 @@ const chevron = (on: Drape, dir: RedesignView) => {
     stitches(smooth(run(135.6), false), YELLOW.deep, 0.9)
   );
 };
+const BELT = { v: 151, wide: 5.6, leather: WEB, ink: BLUE.deep };
+/** The seat's guard: yellow and quilted like the chevron, piped in blue. */
+const OVER_TAIL = flapOverTail({
+  top: 155,
+  foot: 166,
+  wide: [18.4, 17],
+  cut: "round",
+  cloth: YELLOW,
+  worn: (_, on, edge) =>
+    line(quilting(on, [151, 170], 4, 11), YELLOW.deep, 1, 0.75) +
+    line(edge, BLUE.deep, 6.4) +
+    line(edge, BLUE.base, 4.4) +
+    line(edge, BLUE.light, 1, 0.8),
+  belt: { art: () => belt(SUIT.on.front, "up", BELT), at: [151.6, 158.6] },
+});
 const suit = (k: Kit, dir: RedesignView) =>
   raceSuit(k, dir, {
     cloth: BLUE,
@@ -67,10 +84,7 @@ const suit = (k: Kit, dir: RedesignView) =>
       chevron(on, dir) +
       zipFlap(on, dir, BLUE) +
       belt(on, dir, {
-        v: 151,
-        wide: 5.6,
-        leather: WEB,
-        ink: BLUE.deep,
+        ...BELT,
         buckle:
           flat("M-5.4 -4.4H5.4V4.4H-5.4Z", INK) +
           flat("M-4 -3H4V3H-4Z", YELLOW.base) +
@@ -95,6 +109,7 @@ const helmet = (k: Kit, dir: RedesignView) =>
 
 /** Voltkit "Lightning Lap": the fastest driver of the circuit, a bolt on its helmet. */
 export const VOLTKIT: TailoredCostume = {
+  overTail: OVER_TAIL,
   dress: (view) => {
     const { dir } = view;
     return {

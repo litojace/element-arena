@@ -83,6 +83,7 @@ const pullover = (k: Kit, dir: RedesignView) =>
  * tail for a scarf.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: { hem: [154, 159.4], longer: 9 },
   ownCrest: true,
   takesOff: ["scarf"],
   dress: (view) => {

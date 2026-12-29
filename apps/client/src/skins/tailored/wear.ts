@@ -6,6 +6,7 @@ import { definitions, mirrored } from "../../champion-redesign/kit";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
 import type { CreaturePart } from "../../creature-design";
 import { REAR_ARMS_MIRRORED } from "../../creature-profile";
+import { layOverTail } from "./over-tail";
 import type { Kit, Piece, TailoredCostume } from "./types";
 
 interface Wearing {
@@ -40,7 +41,7 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
   const { id, dir, arms, stage, small, outfit } = wearing,
     view = drawnAs(dir);
   const worn: WornLayers = {};
-  const dressed = costume.dress({
+  const own = costume.dress({
     dir: view,
     facing: facingOf(costume, dir),
     armsDir: armsDrawnAs(id, view),
@@ -48,6 +49,10 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
     stage,
     small,
   });
+  const dressed =
+    view === "up" && costume.overTail
+      ? layOverTail(id, costume.overTail, own)
+      : own;
   for (const [part, piece] of Object.entries(dressed)) {
     const { under, over, leftSide, faceLight, keep } = piece;
     // A raised arm changes its own drawing and nothing else.

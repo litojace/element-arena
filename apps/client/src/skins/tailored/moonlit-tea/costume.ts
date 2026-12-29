@@ -2,7 +2,7 @@ import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Fabric } from "../fabric";
 import { endingAt, pairOfSleeves, type SleevedArms } from "../pair-of-sleeves";
 import type { Kit, TailoredCostume, TailoredLayer } from "../types";
-import type { Tied } from "./bow";
+import { obiFall, type Tied } from "./bow";
 import { BLEACHED } from "./cloth";
 import { sash, type SashRuns } from "./sash";
 import { yukata, type Yukata } from "./yukata";
@@ -58,6 +58,8 @@ export interface TeaCostume extends Yukata {
   bareHead?: boolean;
   /** Its ears or moss lie over the head, and the hairpin over them. */
   pinOnTop?: boolean;
+  /** It has a long tail: from behind the bow's ends fall over its root. */
+  endsOverTail?: boolean;
   more?: Partial<Omit<TailoredCostume, "dress">>;
 }
 /** In profile the bow is past the far edge of what it carries. */
@@ -74,12 +76,23 @@ const onItsBack = (
     : { over: (k) => band(k) + bow(dir)(k) };
 };
 export const teaCostume = (made: TeaCostume): TailoredCostume => {
-  const { dye, ink, bow, overBack, overWeapon, pin, bareHead, pinOnTop, more } =
-      made,
+  const {
+      dye,
+      ink,
+      bow,
+      overBack,
+      overWeapon,
+      pin,
+      bareHead,
+      pinOnTop,
+      endsOverTail,
+      more,
+    } = made,
     robe = yukata(made),
     sleeves = robeSleeves(dye, ink, made.sleeves, made.arms);
   return {
     ownRight: true,
+    ...(endsOverTail && { overTail: obiFall(bow, ink) }),
     ...more,
     dress: (view) => {
       const { dir } = view,
@@ -89,7 +102,8 @@ export const teaCostume = (made: TeaCostume): TailoredCostume => {
         body: {
           ...(dir === "left" && onRobe && { under: bow(dir) }),
           over: (k) =>
-            robe(view)(k) + (dir === "up" && onRobe ? bow(dir)(k) : ""),
+            robe(view)(k) +
+            (dir === "up" && onRobe && !endsOverTail ? bow(dir)(k) : ""),
         },
         ...(overBack &&
           dir !== "down" && { wings: onItsBack(dir, bow, overBack, ink) }),

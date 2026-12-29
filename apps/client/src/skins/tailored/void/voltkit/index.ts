@@ -4,7 +4,7 @@ import { cloakedWings, dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
 import { arms } from "./arms";
 import { cape, tailGuard, wings } from "./back";
-import { pauldrons, plateArmor } from "./harness";
+import { pauldrons, plateArmor, REAR_PLATE } from "./harness";
 import { headgear } from "./helm";
 import { STORM } from "./steel";
 
@@ -19,6 +19,7 @@ import { STORM } from "./steel";
  * - Stage III: a crown of blades, spiked shoulders, and the storm's own wings.
  */
 export const STORM_REVENANT: TailoredCostume = {
+  overTail: REAR_PLATE,
   whole: true,
   headdress: true,
   earThrough: true,

@@ -24,4 +24,5 @@ export const VOLTKIT = teaCostume({
     up: [64, 64, -6],
   }),
   bareHead: true,
+  endsOverTail: true,
 });

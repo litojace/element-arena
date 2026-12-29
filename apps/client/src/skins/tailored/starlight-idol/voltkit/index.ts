@@ -87,6 +87,7 @@ const clothes = (k: Kit, dir: RedesignView) =>
  * a hot-pink guitar cut like a bolt of lightning.
  */
 export const VOLTKIT: TailoredCostume = {
+  overTail: { hem: [157, 162.4], longer: 6 },
   dress: (view) => {
     const { dir } = view,
       { arms, body } = playing(view);

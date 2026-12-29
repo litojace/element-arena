@@ -21,7 +21,9 @@ export const tailoredSkins = () => [...known.keys()];
 export const dressesShoulders = (champion: CharacterId) =>
   !!redesignOf(champion) &&
   [...known].some(
-    ([skin, { onShoulders }]) => onShoulders && skin.startsWith(`${champion}-`),
+    ([skin, { onShoulders, overTail }]) =>
+      (onShoulders || (overTail && "flap" in overTail)) &&
+      skin.startsWith(`${champion}-`),
   );
 /** For a review: draws a skin as it was before, or as the game does again. */
 export function previewUntailored(skin: string, untailored: boolean) {
