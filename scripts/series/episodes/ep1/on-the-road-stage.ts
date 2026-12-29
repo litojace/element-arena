@@ -11,7 +11,7 @@ import type { ArmPose } from "../../engine/arms";
 import { arm, atRest, SIDE, strides, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
-import { EARS_OUT, nearEar, onCrown } from "../../props/box-on-head";
+import { EARS_OUT, nearEar, onCrown } from "../../props/on-crown";
 import { cameraAt } from "../../engine/camera";
 import {
   gaitAt,

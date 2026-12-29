@@ -24,6 +24,7 @@ export interface Feet {
   /** On the rig's own two legs, or down on its seat: all of it is down,
    *  unless it hops. */
   whole: boolean;
+  facing: string;
   /** Each leg its scene bends: where its foot is; whether it is flat on the
    *  ground, and whether it touches it at all, on its toes or its heel. */
   feet: {
@@ -47,10 +48,12 @@ export function feetOf(studio: Studio, p: Placed): Feet {
       p.hiddenBelow === undefined,
     skids: !!p.skids,
     runs: p.rise !== undefined,
+    facing: studio.figures.facing(p.id),
     whole: !legs.length && !((p.rise ?? 0) > ON_GROUND),
     feet: legs.map((pose) => {
       const { paw } = bendLeg(studio, p, pose),
-        ankle = (paw.y - p.y) / size,
+        // (Over the ground right under it.)
+        ankle = (paw.y - p.y) / size - (pose.slopes ?? 0),
         sole = ankle + lowestOf(pose.sole ?? 0) * BODY_ART_IN_RIG;
       return {
         leg: pose.leg,

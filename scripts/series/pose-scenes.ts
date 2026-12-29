@@ -11,7 +11,7 @@ import type { FigurePose } from "./engine/figures";
 import { wakingCast } from "./episodes/ep1/nine-stage";
 import { dozes } from "./episodes/ep1/voltkit-asleep";
 import type { Shown } from "./pose-page";
-import { EARS_OUT, onCrown } from "./props/box-on-head";
+import { EARS_OUT, onCrown } from "./props/on-crown";
 import { CLINGS, paintCling } from "./props/cling";
 import { BOX_AT, paintFurniture, POLE } from "./props/furniture";
 import { HUSHES, LISTENS } from "./props/lid-poses";

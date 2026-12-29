@@ -24,7 +24,7 @@ import { ease, mix } from "../../engine/time";
 import { SUN } from "../../places/brook-ground";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import { nearEar, onCrown } from "../../props/box-on-head";
+import { nearEar, onCrown } from "../../props/on-crown";
 import { curledEmberOf } from "../../props/laid-tail";
 import { balancing } from "./balancing";
 import { stumpBy } from "./road-things";

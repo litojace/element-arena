@@ -162,6 +162,7 @@ export function gaitAt(
   const legs = (["far", "near"] as const).map((which): LegPose => {
     const foot = feet[which],
       at = goes * foot.at,
+      slopes = (ground(at) - y) / size,
       off = out(foot),
       toes = onToes(off),
       long = (at - x) / size;
@@ -178,7 +179,7 @@ export function gaitAt(
       foot: {
         x: long,
         y:
-          (ground(at) - y) / size +
+          slopes +
           ANKLE_FLAT -
           TOES.up * toes -
           (foot.down
@@ -190,6 +191,7 @@ export function gaitAt(
       sole: ahead * (TOES.turn * toes - HEEL.turn * onHeel(off)),
       near: which === "near",
       down: foot.down,
+      slopes,
     };
   });
   const passed =

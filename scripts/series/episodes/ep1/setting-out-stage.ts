@@ -5,7 +5,7 @@ import { SETTING_OUT_TAILS } from "./tails";
 import { alive, onItsWay } from "../../engine/acting";
 import { atRest, strides, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
-import { nearEar, onCrown } from "../../props/box-on-head";
+import { nearEar, onCrown } from "../../props/on-crown";
 import { gaitAt, runOver } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
