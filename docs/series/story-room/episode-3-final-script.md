@@ -288,7 +288,10 @@ wire plucked; wet sheet; metal on metal, five sizes; a relay _clack_; a thick dr
 everything in the rhythm of the knocks stay ours.
 
 **Recorded** (`episode-4/sounds/` on `claude/film-voices-elevenlabs-1798404`, names starting with `ep3-`): neon dying, elevator,
-stairwell drip, keys, wet sheet. **Not in that folder:** iron door, plucked wire, metal on metal, relay _clack_.
+stairwell drip, keys, wet sheet. **Recorded for episode 2** (`episode-2/sounds-28-dec/`,
+same branch): two iron doors, chalk, ink creeping, and the spoon's clonk, which is one of the five metals.
+**Synthesized by the film team,** because they need exact pitches that rise and fall: the plucked wire, the other four metals, the
+relay _clack_, and the cartoon sounds.
 
 ## The council's discussion
 

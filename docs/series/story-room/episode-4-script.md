@@ -282,7 +282,8 @@ block of ice pushed over ice. Cartoon sounds and everything in the rhythm of the
 
 **Recorded** (`episode-4/sounds/`, same branch): the lake singing, ice crack, under water, bell and door, frost, sliding box.
 The lake is the quietest file of all (it peaks at -28 dB), and it is the most important sound of the film: raise it first.
-**Still ours to make:** steps and slides on ice, chalk.
+**Still ours to make:** steps and slides on ice, and the chalk in the knock's rhythm (episode 2's recorded chalk,
+`episode-2/sounds-28-dec/`, can be its texture).
 
 ## The council's discussion
 
