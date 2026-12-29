@@ -109,7 +109,7 @@ function pyrandasArm(t: number): ArmPose[] {
 }
 
 /** That arm before it comes out: up its own chest, all of it behind the bag. */
-const TUCKED = { upper: 2, fore: 138 } as const;
+const TUCKED = { upper: 26, fore: 158 } as const;
 
 /** Voltkit's arms, folded over its belly: each paw past the middle. */
 const folds = (t: number) =>
