@@ -26,7 +26,7 @@ import { movedTail } from "../../engine/tail-moves";
 import { NINE, NINE_IT_IS } from "./nine";
 import { NINE_TAILS } from "./tails";
 import { stumpBy } from "./road-things";
-import { CAMP } from "./the-road";
+import { CAMP, CAMPS_PLACE } from "./the-road";
 import { dozes, drawItsDrool, drawItsNose, itsNose } from "./voltkit-asleep";
 
 /** All three sit up, from the cut to the box on. */
@@ -84,8 +84,8 @@ const voltkitsTail = (t: number) =>
     sway: (then) => 3 * Math.sin(then * 1.9),
     cuts: NINE_IT_IS.cuts,
   });
+/** (Mossloth sleeps on, past the picture's edge.) */
 export const wakingCast = (t: number): Placed[] => [
-  sitting("mossloth"),
   { ...SLEEPER, tail: voltkitsTail(t) },
   {
     ...sitting("pyranda"),
@@ -153,9 +153,6 @@ const arm = (
   arm: side < 0 ? "armL" : "armR",
   bones: between(FRONT.hangs, raised, up),
 });
-/** So much nearer to Mossloth it sits, from the cut to that one on: its whole
- *  face is in the picture. */
-const CLOSER = 2;
 const isMossloths = (t: number) => t >= NINE.mossloths && t < NINE.silence;
 /** Voltkit's head goes with its eyes: to the second of them, to the third. */
 const looksAtMossloth = (t: number) =>
@@ -184,7 +181,6 @@ function lookingCast(t: number): Placed[] {
     },
     {
       ...sitting("voltkit"),
-      x: SITS.voltkit.x - (isMossloths(t) ? CLOSER : 0),
       turned: { flame: 0.08 },
       tail: voltkitsTail(t),
       arms: [arm(-1, own), arm(1, own)],
@@ -199,8 +195,11 @@ const placedAt = (t: number): Placed[] =>
     ({ id }) =>
       // (In on that one.)
       (t < NINE.toPyranda || id === "pyranda") &&
-      // (The first two answer: the third is past the picture's edge.)
-      (id !== "mossloth" || !together(t) || t >= NINE.mossloths),
+      // (The first two answer, then the third, alone: whoever does not is past
+      // the picture's edge.)
+      (!together(t) ||
+        t >= NINE.silence ||
+        isMossloths(t) === (id === "mossloth")),
   );
 
 /** Not a grain of chalk on any of them. */
@@ -355,6 +354,7 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
     const stump = await stumpBy(studio.c),
       stumpAside = await stumpBy(studio.c, STUMP_ASIDE);
     return openWoods(studio, script, {
+      where: () => CAMPS_PLACE,
       boxNumber: () => 9,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),

@@ -108,6 +108,61 @@ function teardrop(
   c.bezierCurveTo(x - wide, y - wide, x - wide * 0.3, y - wide * 1.9, x, top);
   c.fill();
 }
+/** How far down the blot's edge is, that far to its side, by the eye. */
+const underEdge = (side: number) => {
+  let lowest = 0;
+  for (let a = 0; a <= Math.PI; a += 0.02) {
+    const [x, y] = edgeAt(a);
+    if (Math.abs(x - side) < 0.06) lowest = Math.max(lowest, y);
+  }
+  return lowest;
+};
+interface Drip {
+  x: number;
+  /** Where it leaves the blot, and the middle of the bead at its end. */
+  from: number;
+  /** How high the blot's own edge is, so far to the left or right of x. */
+  edge: (off: number) => number;
+  foot: number;
+  /** Half as broad as it is there, along it, and at its end. */
+  half: number;
+  neck: number;
+  bead: number;
+}
+/** Wide where it leaves the blot, drawn out thin, and round into its bead:
+ *  one line all round. */
+function drip(
+  c: CanvasRenderingContext2D,
+  { x, from, edge, foot, half, neck, bead }: Drip,
+) {
+  const long = foot - from;
+  if (long <= 0) return;
+  const shoulder = from + Math.max(0.4 * long, long - bead * 2.6),
+    root = half * 2.6;
+  // It begins inside the blot on both sides, however the edge slopes there.
+  const into = (off: number) => edge(off) - half * 0.5;
+  c.beginPath();
+  c.moveTo(x - root, into(-root));
+  c.bezierCurveTo(
+    ...([x - neck * 1.2, from + 0.05 * long] as const),
+    ...([x - neck, from + 0.2 * long, x - neck, shoulder] as const),
+  );
+  c.bezierCurveTo(
+    ...([x - neck, foot - bead * 1.3, x - bead, foot - bead] as const),
+    ...([x - bead, foot] as const),
+  );
+  c.arc(x, foot, bead, Math.PI, 0, true);
+  c.bezierCurveTo(
+    ...([x + bead, foot - bead, x + neck, foot - bead * 1.3] as const),
+    ...([x + neck, shoulder] as const),
+  );
+  c.bezierCurveTo(
+    ...([x + neck, from + 0.2 * long] as const),
+    ...([x + neck * 1.2, from + 0.05 * long, x + root, into(root)] as const),
+  );
+  c.closePath();
+  c.fill();
+}
 /** One run, and the drop that hangs from it or falls. */
 function drawRun(
   c: CanvasRenderingContext2D,
@@ -127,18 +182,10 @@ function drawRun(
     drawsBack = since < 0 ? 0 : 1 - ease(since, 0, DRAWS_BACK_S);
   const foot = long + b.eye * 0.62 * Math.max(hangs, drawsBack * 0.8);
   // Thin where it is pulled, a bead at its end.
-  const neck = half * (1 - 0.55 * hangs),
-    bead = half * 1.4 * (1 + 0.3 * hangs);
-  c.beginPath();
-  c.moveTo(x - half, 0);
-  c.quadraticCurveTo(x - half, foot * 0.6, x - neck, foot - bead);
-  c.lineTo(x + neck, foot - bead);
-  c.quadraticCurveTo(x + half, foot * 0.6, x + half, 0);
-  c.closePath();
-  c.fill();
-  c.beginPath();
-  c.ellipse(x, foot, bead, bead * (1 + 0.25 * hangs), 0, 0, 7);
-  c.fill();
+  const neck = half * (0.66 - 0.3 * hangs),
+    bead = half * 1.3 * (1 + 0.3 * hangs);
+  const edge = (off: number) => underEdge(side + off / b.eye) * b.eye;
+  drip(c, { x, from: edge(0), edge, foot, half, neck, bead });
   if (since >= 0)
     teardrop(
       c,

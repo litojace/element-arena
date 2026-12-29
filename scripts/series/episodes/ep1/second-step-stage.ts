@@ -31,7 +31,7 @@ import { balancing } from "./balancing";
 import { stumpBy } from "./road-things";
 import { drawFolkInBrook } from "../../places/brook-folk";
 import { SECOND_STEP, STEP } from "./second-step";
-import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
+import { CAMP, CAMPS_PLACE, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { dozes } from "./voltkit-asleep";
 
 const isNight = (t: number) => t >= STEP.night;
@@ -320,7 +320,7 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
       // (Another place by day, plainly: they do get on. The owner, 28 Dec.)
-      where: (t) => (isNight(t) ? "bend" : "brookside"),
+      where: (t) => (isNight(t) ? CAMPS_PLACE : "brookside"),
       things: (t) =>
         isNight(t)
           ? [

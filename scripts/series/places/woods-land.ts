@@ -1,11 +1,13 @@
 /** The places along their road, each painted once. */
 import { paintBrookside } from "./brookside";
+import { paintFarBank } from "./far-bank";
 import type { Land } from "./land";
 import { paintPineBend } from "./pine-bend";
 
 const PLACES = {
   bend: paintPineBend,
   brookside: paintBrookside,
+  farBank: paintFarBank,
 } as const satisfies Record<string, () => Land>;
 export type Place = keyof typeof PLACES;
 

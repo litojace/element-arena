@@ -15,7 +15,7 @@ import { drawCloudShade } from "../../props/cloud-shade";
 import { MORNING, morningCast, morningThings } from "./morning";
 import { stumpBy } from "./road-things";
 import { EYE } from "./the-eye";
-import { CAMP } from "./the-road";
+import { CAMP, CAMPS_PLACE } from "./the-road";
 
 /** The boughs sway; then, from one frame to the next, none does. */
 const leanAt =
@@ -132,6 +132,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
     const stump = await stumpBy(studio.c);
     const near = paintNearPines();
     const camp = await openWoods(studio, script, {
+      where: () => CAMPS_PLACE,
       boxNumber: () => 9,
       placedAt: (t) =>
         morningCast().map((p) =>

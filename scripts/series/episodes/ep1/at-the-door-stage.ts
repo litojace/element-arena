@@ -143,14 +143,12 @@ function pyrandaAt(t: number): Placed {
 }
 /** Mossloth, the last to come right up to it, on the left. */
 function mosslothAt(t: number): Placed {
-  const away = atTheTen(t) ? 190 : lifts(t) ? 122 : onMossloth(t) ? 18 : 0;
-  // At the end it stands on this side of the open door's foot.
-  const y = lifts(t) ? 670 : FEET;
+  const away = atTheTen(t) ? 190 : onMossloth(t) ? 18 : 0;
   return {
     id: "mossloth",
     x: comerX("mossloth", t) - away,
-    y,
-    tall: tallAt(y),
+    y: FEET,
+    tall: tallAt(FEET),
     before: true,
     shadow: true,
     legs: comerGait("mossloth", t)?.legs,
@@ -184,7 +182,8 @@ function placedAt(t: number): Placed[] {
   if (t < AT_DOOR.together) return [];
   // (It stands behind the box in every shot, at the picture's edge or past it.)
   if (alone(t)) return [voltkitAt(t)];
-  if (atTheLabel(t)) return [voltkitAt(t), pyrandaAt(t)];
+  // At the end the two of them take it: Mossloth is past the picture's edge.
+  if (atTheLabel(t) || lifts(t)) return [voltkitAt(t), pyrandaAt(t)];
   return [voltkitAt(t), mosslothAt(t), pyrandaAt(t)];
 }
 

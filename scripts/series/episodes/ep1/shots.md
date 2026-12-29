@@ -5,17 +5,20 @@ Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 
 **28 Dec 2026, the eighth cut (2:52.5).** What changed since the sixth:
 
-| What                                                          | Shots  |
-| ------------------------------------------------------------- | ------ |
-| Opens with the ear already on the lid                         | 01     |
-| “Earlier that night”                                          | 04     |
-| The walk is at another place: a bridge over a brook at dusk   | 45, 46 |
-| 10 and 9 at the same place in the picture                     | 48, 49 |
-| Three answers, slower, each on its own                        | 52–54  |
-| A last look round, and the tail goes down                     | 54a    |
-| A cloud’s shade, ink sooner, three sounds for the end words   | 56–63  |
-| Soft tails; what burns at a tail’s tip stays seen in the dark | all    |
-| Numbers, sounds and faces above what an app writes            | all    |
+| What                                                               | Shots  |
+| ------------------------------------------------------------------ | ------ |
+| Opens with the ear already on the lid                              | 01     |
+| “Earlier that night”                                               | 04     |
+| The walk is at another place: a bridge over a brook at dusk        | 45, 46 |
+| 10 and 9 at the same place in the picture                          | 48, 49 |
+| The camp is a place of its own, past a bridge: birches, a mountain | 47–63  |
+| Three answers, slower, each on its own                             | 52–54  |
+| A last look round, and the tail goes down                          | 54a    |
+| A cloud’s shade, ink sooner, three sounds for the end words        | 56–63  |
+| Soft tails; what burns at a tail’s tip stays seen in the dark      | all    |
+| The box in true perspective, on the head between the ears          | all    |
+| Nobody cut by the picture’s edge                                   | all    |
+| Numbers, sounds and faces above what an app writes                 | all    |
 
 Start of each part, in seconds: at the door 24.5, the first knock 50.8, by the ember 75.5,
 the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the second step
@@ -69,7 +72,7 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 | 0:42.8 | <img src="shots/17.jpg" width="162" alt="Shot 17"> | Pyranda points at the 10.                                                                                        | Pyranda: Wait… what’s the ten for?               | –                       |
 | 0:44.9 | <img src="shots/18.jpg" width="162" alt="Shot 18"> | Voltkit and the box: he has no answer.                                                                           | –                                                | **Music off.** Rain.    |
 | 0:46.5 | <img src="shots/19.jpg" width="162" alt="Shot 19"> | Mossloth, last as always.                                                                                        | Mossloth: …It knocked.                           | –                       |
-| 0:48.5 | <img src="shots/20.jpg" width="162" alt="Shot 20"> | All three and the box; then in on Voltkit, one side of it in his arms, and Pyranda.                              | Voltkit: Cool, cool. Grab a corner.              | –                       |
+| 0:48.5 | <img src="shots/20.jpg" width="162" alt="Shot 20"> | Voltkit has taken one side of it in his arms, and looks across it at Pyranda.                                    | Voltkit: Cool, cool. Grab a corner.              | –                       |
 
 ## THE FIRST KNOCK
 
@@ -136,7 +139,7 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 | 2:24.0 | <img src="shots/51.jpg" width="162" alt="Shot 51"> | Down to the box: 9.                                                                             | –                                         | –                                            |
 | 2:25.5 | <img src="shots/52.jpg" width="162" alt="Shot 52"> | Closer, two at once: Voltkit holds up his own paws, clean.                                      | Voltkit: Not me!                          | A glint. His head shakes: two quick swishes. |
 | 2:26.5 | <img src="shots/53.jpg" width="162" alt="Shot 53"> | Pyranda’s, after a look at the first.                                                           | Pyranda: Not me!                          | A nervous rattle.                            |
-| 2:28.0 | <img src="shots/54.jpg" width="162" alt="Shot 54"> | The picture goes over to Mossloth, a beat late: six clean paws.                                 | Mossloth: …Not me.                        | One slow wooden creak, last.                 |
+| 2:28.0 | <img src="shots/54.jpg" width="162" alt="Shot 54"> | Mossloth, alone and closer, a beat late: two clean paws.                                        | Mossloth: …Not me.                        | One slow wooden creak, last.                 |
 | 2:30.1 | <img src="shots/55.jpg" width="162" alt="Shot 55"> | The tail sinks, the flame shrinks. Pyranda reads the 9, then looks up.                          | Pyranda: It’s counting down.              | –                                            |
 
 ## THE EYE

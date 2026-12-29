@@ -27,7 +27,7 @@ const NUT = {
 } as const;
 /** Wound up right by the table, so that a paw gets over it; a little back from
  *  it with both in the picture; and out of those that are of the other one. */
-const PYRANDA_X = { pushes: 754, both: 776, away: 820 } as const;
+const PYRANDA_X = { pushes: 754, both: 776, away: 856 } as const;
 function pyrandaX(t: number) {
   if (t < PEEK.toEar) return PYRANDA_X.pushes;
   return t >= PEEK.toBoth && t < PEEK.toPupils
@@ -67,7 +67,8 @@ function placedAt(t: number): Placed[] {
     ...(t >= PEEK.toEar ? [found] : []),
     {
       id: "mossloth",
-      x: 400,
+      // (By the table still, but past the edge of these pictures.)
+      x: 368,
       y: FEET,
       tall: tallAt(FEET),
       before: true,

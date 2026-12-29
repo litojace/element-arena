@@ -30,10 +30,12 @@ const [reply1, reply2] = BEATS.replies;
 /** Mossloth, on the floor behind the table's left end: its mouth is clear
  *  of the box, whose side is in reach when it leans in. */
 const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
-/** A little further from it while we are close and it speaks: its whole mouth
- *  is clear. (Between two cuts; from there its paw would not reach.) */
-const mosslothsX = (t: number) =>
-  t >= BEATS.toMossloth && t < BEATS.toWide ? MOSSLOTH.x - 11 : MOSSLOTH.x;
+/** While we are close and it speaks, it is a little further from the box, so
+ *  that its whole mouth is clear; and Pyranda is past the picture's edge.
+ *  (Between two cuts; from there its paw would not reach.) */
+const isClose = (t: number) => t >= BEATS.toMossloth && t < BEATS.toWide;
+const mosslothsX = (t: number) => MOSSLOTH.x - (isClose(t) ? 20 : 0);
+const pyrandasX = (t: number) => 738 + (isClose(t) ? 34 : 0);
 const BOX_SEEN = onTable(BOX_AT, 12),
   LIDS_EDGE = farEdge(BOX_AT, BOX_SEEN);
 /** Voltkit's paws are on the lid, till it jumps under them. */
@@ -94,7 +96,7 @@ function placedAt(t: number): Placed[] {
       ? WOUND
       : {
           id: "pyranda",
-          x: 738,
+          x: pyrandasX(t),
           y: FEET,
           tall: tallAt(FEET),
           before: true,

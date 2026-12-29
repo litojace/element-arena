@@ -31,38 +31,6 @@ export function drawCreases(
   c.restore();
 }
 
-/** The end of an arm or a leg that comes over something from behind it: low
- *  and round, a paw's two creases down to its edge if it is `creased`. Its
- *  middle is at (0, 0). */
-export function drawGrip(
-  c: CanvasRenderingContext2D,
-  fur: LimbFur,
-  /** Half as wide as it is, and half as high. */
-  { half, high, creased }: { half: number; high: number; creased?: boolean },
-  outline: number,
-) {
-  const { ink } = fur,
-    [top, under] = creased ? [fur.tip, fur.middle] : [fur.middle, fur.sole];
-  const shape = new Path2D(
-    `M${-half} ${0.1 * high}Q${-half} ${-high} 0 ${-high}Q${half} ${-high} ${half} ${0.1 * high}Q${half} ${high} 0 ${high}Q${-half} ${high} ${-half} ${0.1 * high}Z`,
-  );
-  const light = c.createLinearGradient(0, -high, 0, high);
-  light.addColorStop(0, top);
-  light.addColorStop(1, under);
-  c.fillStyle = light;
-  c.fill(shape);
-  if (creased) {
-    c.save();
-    c.clip(shape);
-    drawCreases(c, fur, half);
-    c.restore();
-  }
-  c.strokeStyle = ink;
-  c.lineWidth = outline;
-  c.lineJoin = "round";
-  c.stroke(shape);
-}
-
 /** Mossloth's claws from the front, as the game writes them, about the end of
  *  the arm they grow from: they hook to the picture's right. */
 const CLAWS = new Path2D(

@@ -24,7 +24,7 @@ export const SHOTS: readonly Shot[] = [
   { at: 40.9, shows: "Pyranda points at the number" },
   { at: 44.4, shows: "Voltkit and the box: he has no answer" },
   { at: 45.4, shows: "Mossloth has arrived, last as always" },
-  { at: 47.5, shows: "All three; Voltkit takes hold of the box" },
+  { at: 47.5, shows: "Voltkit takes hold of one side of the box" },
   { at: 50.8, shows: "The window, rain on it; down to the three at the table" },
   { at: 58.3, shows: "Mossloth and Voltkit, close", quiet: "Nobody moves" },
   { at: 60.9, shows: "All three; the box jumps; the dark, and eyes in it" },
