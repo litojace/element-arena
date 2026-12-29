@@ -16,7 +16,7 @@ import type { RoofShot } from "./shot";
 
 const Y = -0.9;
 /** Out to its left, under Voltkit's back, and up again past it. */
-const TAIL: CoilTail = {
+export const TAIL: CoilTail = {
   spine: [
     [0, 0, 8],
     [-26, 8, 9.2],
@@ -50,13 +50,17 @@ const PULLS: CoilTail = {
 };
 type Look = Partial<Actor>;
 
-const coilemur = (metal: RoofThings["metal"], look: Look = {}): Actor => ({
+export const coilemurPulls = (
+  metal: RoofThings["metal"],
+  look: Look = {},
+  tail = TAIL,
+): Actor => ({
   ...{ id: "coilemur", facing: "down", without: ["tail"] },
   ...{ at: { x: 8.86, y: Y, up: 0 }, gaze: "left", mouth: "shut" },
   arms: both(FRONT.hangs),
   behind: [
-    coilTail(TAIL),
-    stuckOn(TAIL, [
+    coilTail(tail),
+    stuckOn(tail, [
       { art: metal.umbrella, along: 0.6, turn: -16 },
       { art: metal.spoon, along: 0.5, off: [-10, 0], turn: -74 },
       { art: metal.bell, along: 0.5, turn: 10 },
@@ -65,7 +69,7 @@ const coilemur = (metal: RoofThings["metal"], look: Look = {}): Actor => ({
   ],
   ...look,
 });
-const voltkit = (look: Look = {}): Actor => ({
+export const voltkitStuck = (look: Look = {}): Actor => ({
   ...{ id: "voltkit", facing: "down", tilt: -12 },
   ...{ at: { x: 7.98, y: Y, up: 0.26 }, layer: 3 },
   ...{ mood: "worried", gaze: "up-right", mouth: "agape" },
@@ -90,7 +94,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
-        coilemur(metal, {
+        coilemurPulls(metal, {
           ...{ mood: "happy", gaze: undefined, mouth: "open" },
           arms: both(FRONT.shows),
           behind: [
@@ -133,7 +137,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     lens: facing(7.71, 1.58, { y: Y, horizon: 290 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
-      who: [coilemur(metal), voltkit({ says: "round" })],
+      who: [coilemurPulls(metal), voltkitStuck({ says: "round" })],
     }),
   },
   {
@@ -142,11 +146,11 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
-        coilemur(metal, {
+        coilemurPulls(metal, {
           ...{ gaze: undefined, says: "round", arms: both(FRONT.up) },
           act: (s) => tilts(s, 6),
         }),
-        voltkit({ mouth: "flat", gaze: "right" }),
+        voltkitStuck({ mouth: "flat", gaze: "right" }),
       ],
     }),
   },
@@ -156,12 +160,12 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
-        coilemur(metal, {
+        coilemurPulls(metal, {
           ...{ facing: "left", gaze: undefined, says: "wide" },
           arms: both(SIDE.farReaches, SIDE.points),
           act: (s) => bows(s, 6),
         }),
-        voltkit({
+        voltkitStuck({
           ...{ mouth: "shut", gaze: "right" },
           // Up, clear of Coilemur's mouth.
           tail: { bends: [34, 44, 40, 20, -10] },
@@ -175,8 +179,8 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
-        coilemur(metal, { gaze: undefined }),
-        voltkit({ mouth: "shut", gaze: "left" }),
+        coilemurPulls(metal, { gaze: undefined }),
+        voltkitStuck({ mouth: "shut", gaze: "left" }),
         {
           ...{ id: "pyranda", facing: "down" },
           ...{ at: { x: 6.86, y: Y + 0.7, up: 0 }, tail: TAILS.stiff },
@@ -197,8 +201,12 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
-        coilemur(metal, { mood: "happy", gaze: undefined }),
-        voltkit({ mouth: "small", gaze: "left", act: (s) => tilts(s, -6) }),
+        coilemurPulls(metal, { mood: "happy", gaze: undefined }),
+        voltkitStuck({
+          mouth: "small",
+          gaze: "left",
+          act: (s) => tilts(s, -6),
+        }),
         {
           ...{ id: "pyranda", facing: "right" },
           ...{ at: { x: 6.88, y: Y, up: 0 }, tail: TAILS.stiff },
@@ -214,7 +222,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     lens: facing(-0.14, 2.8, { y: 0.4, horizon: 720 }),
     staged: ({ metal, towel }) => ({
       who: [
-        coilemur(metal, {
+        coilemurPulls(metal, {
           ...{ facing: "left", at: { x: 0.62, y: 0.4, up: 0 } },
           ...{ gaze: undefined, says: "wide" },
           arms: [
@@ -222,7 +230,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
             arm("armR", { upper: 88, fore: 112 }),
           ],
         }),
-        voltkit({
+        voltkitStuck({
           ...{ at: { x: -0.2, y: 0.4, up: 0.24 }, mood: "normal" },
           ...{ mouth: "flat", gaze: undefined, plain: true },
           before: [

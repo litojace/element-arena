@@ -1,0 +1,61 @@
+/** In the page: a clip, moment by moment. For film-clip.mts. */
+import type { CharacterId } from "@arena/shared";
+import type { FaceTable } from "../../../engine/faces";
+import type { FontUrls } from "../../../engine/fonts";
+import { tailSeen } from "../../../engine/tail-faults";
+import { createRoofThings } from "../props/roof-things";
+import { createRoofStage } from "../roof-stage";
+import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
+import { CLIPS } from "./all";
+
+/** What its still needs and what the clip adds. */
+const everyFace = (still: FaceTable, more: FaceTable): FaceTable =>
+  Object.fromEntries(
+    (Object.keys(still) as CharacterId[]).map((id) => [
+      id,
+      [...(still[id] ?? []), ...(more[id] ?? [])],
+    ]),
+  );
+export async function openClip(fonts: FontUrls, number: number) {
+  const clip = CLIPS.find((it) => it.shot.shot === number);
+  if (!clip)
+    throw new Error(
+      `No clip of shot ${number}: ${CLIPS.map((it) => it.shot.shot).join(", ")}`,
+    );
+  const { shot, seconds, moves, faces = {} } = clip,
+    ready = await createRoofThings(),
+    still = shot.staged(ready),
+    stage = await createRoofStage(
+      fonts,
+      still.who.map(({ id }) => id),
+      everyFace(facesOf(still.who), faces),
+      numberIn(shot),
+    );
+  let last: number | undefined;
+  return {
+    seconds,
+    /** The picture at `t`, and what is wrong in it. */
+    frame(t: number) {
+      const { who, state, ...moved } = moves(t, still, ready),
+        { tails } = stage.actors.studio;
+      if (last === undefined) stage.actors.settle(who);
+      const since = t - (last ?? t);
+      last = t;
+      tails!.drawn.length = 0;
+      const { canvas } = stage.picture(
+        {
+          ...{ ...still, lens: shot.lens, ...moved, actors: who },
+          state: { ...ALL_SHUT, ...shot.state, ...state },
+        },
+        since,
+      );
+      stage.goesOn(since);
+      return {
+        url: canvas.toDataURL("image/jpeg", 0.92),
+        faults: tails!.drawn.flatMap((it) =>
+          tailSeen(it).faults.map((fault) => `${it.who}'s tail: ${fault}`),
+        ),
+      };
+    },
+  };
+}

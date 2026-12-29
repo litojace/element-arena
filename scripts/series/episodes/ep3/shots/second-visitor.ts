@@ -19,19 +19,20 @@ const MORNING = { night: DAWN } as const;
 /** The cab's floor is so far over its foot. */
 const CAB_FLOOR = 0.1;
 /** The three in the glass cab: Voltkit in the middle, the 7 to us. (Pyranda's
- *  tail goes to the right: from the left its flame stays in the cab.) */
-const riders = (sunk: number): Actor[] => {
+ *  tail goes to the right: from the left its flame stays in the cab.) The two
+ *  beside it wave with the paw that the box doesn't hide. */
+export const riders = (sunk: number): Actor[] => {
   const up = CAB_FLOOR - sunk;
   return [
     {
       ...{ id: "mossloth", facing: "down", leaves: true, rides: true },
       ...{ at: { x: -8.95, y: -0.82, up }, mood: "happy", mouth: "shut" },
-      arms: [arm("armL", FRONT.up), arm("armR", FRONT.hangs)],
+      arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
     },
     {
       ...{ id: "pyranda", facing: "down", rides: true, tail: TAILS.pleased },
       ...{ at: { x: -8.85, y: -0.24, up }, mood: "happy", mouth: "open" },
-      arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
+      arms: [arm("armL", FRONT.up), arm("armR", FRONT.hangs)],
     },
     {
       ...{ id: "voltkit", facing: "down", rides: true, tail: TAILS.pleased },
@@ -46,7 +47,7 @@ const BOX_UNIT = 0.00594,
   BOX_MIDDLE = 0.21;
 /** On the cab's floor before Voltkit, whole behind the glass, square to the
  *  roof and drawn as that lens's eye sees it. */
-const boxInCab = (sunk: number, { eye }: Lens) => {
+export const boxInCab = (sunk: number, { eye }: Lens) => {
   const at = { x: -8.2, y: -0.53, up: CAB_FLOOR - sunk },
     away = eye.x - at.x,
     degrees = (up: number) => (Math.atan2(up, away) * 180) / Math.PI;
@@ -74,7 +75,7 @@ const WITH_BADGE: CoilTail = {
   turns: 9,
 };
 /** Seen from behind, on our side of its body. */
-const FROM_BEHIND: CoilTail = {
+export const FROM_BEHIND: CoilTail = {
   spine: [
     [0, 0, 8],
     [16, 14, 9.2],
@@ -133,11 +134,11 @@ const byThePipe = (ready: RoofThings, look: Partial<Actor>) =>
   });
 
 /** Shots 55 and 61, then 60 and 62: the elevator whole in both. */
-const AT_THE_CAB = along(-7.6, 3.4, {
-    ...{ y: -0.75, horizon: 700 },
-    eye: { x: 0.2, y: -0.2, up: 1.05 },
-  }),
-  INTO_THE_CAB = along(-8.2, 0.64, {
+export const AT_THE_CAB = along(-7.6, 3.4, {
+  ...{ y: -0.75, horizon: 700 },
+  eye: { x: 0.2, y: -0.2, up: 1.05 },
+});
+const INTO_THE_CAB = along(-8.2, 0.64, {
     ...{ y: -0.69, horizon: 200 },
     eye: { x: -4, y: -0.69, up: 0.5 },
   }),

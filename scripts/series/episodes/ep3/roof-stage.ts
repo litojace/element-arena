@@ -59,9 +59,15 @@ export async function createRoofStage(
         ...{ at, turn: at.tilt, layer: at.layer },
       }),
     ];
+  let rained = RAIN_FROM;
   return {
     actors,
-    /** `since` seconds after the cast last settled. */
+    /** So many seconds have passed for the cast and the rain. */
+    goesOn(seconds: number) {
+      actors.goesOn(seconds);
+      rained += seconds;
+    },
+    /** `since` seconds after it last settled or went on. */
     picture(
       {
         lens,
@@ -88,7 +94,7 @@ export async function createRoofStage(
         ],
         carried: [...carried, ...lights],
       });
-      drawRain(c, lens, RAIN_FROM + since, state.night.rain);
+      drawRain(c, lens, rained + since, state.night.rain);
       before?.(c);
       return { canvas, c };
     },
