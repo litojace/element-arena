@@ -126,29 +126,31 @@ the next. Close on Pyranda watching them climb. Its own shoulders shiver. Then i
 
 **CAMERA:** Everybody races left to right, in all three parts. The camera runs along; for Mossloth it stands still.
 
-**1, the reeds.** Pyranda scrabbles on all fours, gaining nothing. Voltkit passes on **Static Glide**, mitts out…
+**Why the box never stops: Voltkit.** Each "Got it!" touches it, and gives it another kick. We see the touch every time.
+
+**1, the reeds.** Pyranda scrabbles on all fours, gaining nothing. The box is already getting slower. Voltkit comes on **Static Glide**, mitts out…
 
 > **VOLTKIT:** Got it!
 
-…and passes the box as well. _Pof:_ into the snowbank. The snowman now wears the birthday hat on top of its top hat; Voltkit comes out with the carrot on its own nose.
+…its mitts clap together on the box's corner, the box squirts ahead, twice as fast, and Voltkit passes it as well. _Pof:_ into the snowbank. The snowman now wears the birthday hat on top of its top hat; Voltkit comes out with the carrot on its own nose.
 
-**2, the boat.** The box slides up the tilted boat like a ramp and flies, right over us: we lie under the ramp and see only its bare underside, never the number. Pyranda jumps, touches it with one mitt. Voltkit,
+**2, the boat.** The box slides up the tilted boat like a ramp and flies, right over us: we lie under the ramp and see only its bare underside, never the number. Pyranda jumps, touches it with one mitt. The box lands, slow again. Voltkit,
 faster than before…
 
 > **VOLTKIT:** GOT it!
 
-…through under it, straight in by the lone front door, which shuts behind it. _Click._ The little bell rings.
+…a foot catches it, off it goes, and Voltkit flies straight in by the lone front door, which shuts behind it. _Click._ The little bell rings.
 
-**3, the dark middle.** No reeds, no boat, black ice, stars of trapped bubbles. The box slides on, slower. **Straight down, nobody in the picture:** the lid, small, and under it a wide dark shape that slides too. Glacelle lays **Black Ice** in front of the box to steer it in. Voltkit, a doormat on its head,
+**3, the dark middle.** No reeds, no boat, black ice, stars of trapped bubbles. The box slides on, slower and slower. **Straight down, nobody in the picture:** the lid, small, and under it a wide dark shape that slides too. Glacelle lays **Black Ice** in front of the box to steer it in. Voltkit, a doormat on its head,
 fastest of all…
 
 > **VOLTKIT:** Got i—
 
-…out of the frame. Silence. Far away, _pof._
-**ACTION:** And now **Mossloth**. It has reached the edge of the Black Ice, sets one foot on it, and **slides**. It doesn't
-move. It doesn't blink. It turns, slowly, like a statue on a music box, past Glacelle, past Pyranda, past Voltkit running
-hard and getting nowhere. _Bump._ Its back meets the box, and both stop, in the exact middle of the
-lake. It sits down against the **back half** of the box's end like against a pillow.
+…past the box this time, but its shoulder grazes **Mossloth**, who has only just come up to the edge of the Black Ice. And out of the frame. Silence. Far away, _pof._
+**ACTION:** And now **Mossloth**. The graze has pushed it onto the Black Ice, and turns it. It doesn't
+move. It doesn't blink. It slides, turning slowly, like a statue on a music box, past Glacelle, past Pyranda, who is running
+hard and getting nowhere. _Bump._ Its back meets the box, and the two slide on together until the Black Ice ends and the rough white ice begins. There both stop, in the exact middle of the
+lake. It sits down against the **back half** of the box's end like against a pillow. Voltkit comes trudging back into the picture.
 
 > **VOLTKIT (panting, reeds in its ears):** How did you DO that?
 
@@ -181,7 +183,7 @@ its answer. The fog begins to lift: stars, everywhere, above and in the ice.
 ## 1:43 · Scared together (27 s)
 
 **CAMERA:** Night, very wide: a black lake full of stars, above and mirrored in the ice, and in the middle of it one small orange light.
-**ACTION:** Closer. Voltkit is asleep. Mossloth is asleep, its back against the box. Pyranda sits close at the other end; its tail lies out on the ice on its free side, and the flame stands clear at the end of it like a night-light, with a second one upside down in the ice. The **7** stays in sight. The ice flowers on the planks melt and run down as drops. It talks to the box very low, so as
+**ACTION:** Closer. Voltkit is asleep. Mossloth is asleep, its back against the box. Pyranda sits close at the other end; its tail lies out on the ice on its free side, and the flame stands clear at the end of it like a night-light, with a second one upside down in the ice. The **7** stays in sight. Glacelle's block of ice with the sandwich stands beside that flame, one wet edge shining: nobody looks. The ice flowers on the planks melt and run down as drops. It talks to the box very low, so as
 not to wake anyone.
 
 > **PYRANDA:** I'm scared of the dark. And ovens. And whatever's under us.
@@ -200,7 +202,7 @@ not to wake anyone.
 **ACTION:** Pyranda takes off its bobble hat, looks at it, and puts it on the box. It pulls it straight. Then it lays its cheek against the lid's edge. The flame grows, warm and wide. From the flame to under the box the white ice turns clear, a round
 **window**, wider and wider. A drop. A tick. **CRACK:** one bright line runs out from the box, and one corner sinks the depth of a
 mitt. Pyranda stops breathing.
-**ACTION:** A thin white breath out of the dark follows the crack and closes it like a zipper. Glacelle never left. It
+**ACTION:** A thin white breath out of the dark follows the crack and closes it like a zipper; the new ice swells under the sunken corner and lifts the box level again. Glacelle never left. It
 floats down on the other side of the box, near the fire but not too near. The heart in its chest glows a little brighter. Behind them Mossloth, fast asleep, slowly **sinks forward** along the box, until the moss on its back hangs round the front corner, **on the number's side**. Nobody looks.
 
 > **GLACELLE:** You keep it warm. I'll keep the floor.

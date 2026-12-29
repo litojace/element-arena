@@ -108,3 +108,11 @@ everything in the rhythm of the knocks stay ours.
 
 **Shadopus's voice:** "deep" is in the script, and the owner dislikes lines that sink too low. Cast it calm and
 tired first, only a little deep; the owner chooses.
+
+## Forces and things that vanish (December 29, 2026)
+
+Looked at the shot list of `ef662648d`, not at pictures. The wire, the elevator and the keys all show what moves them. Three small things:
+
+1. **37, the box leaves the tail unseen.** In 33 it is stuck to the tail, in 37 it stands before Coilemur. In the first half second of 37, as the flame grows, Coilemur's two mitts pull it the last hand's width off the tail and set it down: one soft wooden sound.
+2. **18, 33 and 60: the pull is invisible, so the turning tail has to be in the picture** with whatever flies to it, with its small sparks. In 60 the key ring pulls a taut strap first, and only then does the lump come.
+3. **From 18 to 51 bucket, umbrella, spoon and bell hang on that tail** in every shot that shows it, asleep too, or their fall in 51 comes from nowhere.

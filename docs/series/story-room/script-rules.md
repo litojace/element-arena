@@ -41,3 +41,5 @@ A script's odd angles go to the Blender session as a short list before the scrip
 touches it.
 
 **The end is whole** (the owner, Dec 29). Every episode closes on the whole signature tune, the four notes in the knock's rhythm, after the last card's hit, rung out to its end. Never cut it short, never leave a note out. It takes 1.2 to 1.4 s, so everything before it is at most 173.5 s. Inside an episode a tune may still lose its last note: then this is where it comes home.
+
+**Every force has a face** (the owner, Dec 29, on the box that slid by itself). Whenever something moves, the picture shows what moves it, in every shot of that movement, and it fits the thing's weight: a box Voltkit wears on its head is light. Friction is real too: a thing pushed once gets slower. **A chain is seen link by link:** whatever leaves the picture is shown going, shown where it is, and shown coming back; what it leaves behind (a hole, a mark) stays. What stays a mystery is one on purpose, and written down as one.
