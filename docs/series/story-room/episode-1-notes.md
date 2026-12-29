@@ -101,3 +101,26 @@ is this later, or before? Episodes 2 and 3 open on moments that really come.
 Seen at two frames a second, closer where the camera moves; the sound measured, not heard. **No must.** All earlier musts are in. The camera passing over somebody (0:53, 2:10.5, 2:13.8) and the tails out of the edge (1:44 to 1:49, 2:17 to 2:22) are fine.
 
 One should, only if the film is opened again: from 1:22 to 1:27, and weaker from 1:31.5 to 1:33.5, the table is cold and dark though Pyranda glows just outside the right edge. A soft warm light from the right, about half as strong as at 1:27.5.
+
+## Eight pauses (December 29, on cut 8d)
+
+Seen in cut 8d; voices from its sound script and `takes.json`. A pause runs from the last sound of one voice to the first of the next. Times are 8d's; since the black
+card everything here is 0.8 s later. Rules: [script-rules.md](script-rules.md), "Time is written too".
+
+| Where (8d)       | Pause                                           | Old | New     | Why                                                                   |
+| ---------------- | ----------------------------------------------- | --- | ------- | --------------------------------------------------------------------- |
+| 1:30.0 to 1:32.3 | before "Professionally."                        | 2.3 | **1.1** | joke: 0.3 of the old shot, cut, then only the eyes: left, right, line |
+| 1:26.1 to 1:27.8 | "We don't peek." to "Your ear's been on it…"    | 1.7 | **0.9** | joke: the ear is still on the lid                                     |
+| 1:21.0 to 1:22.5 | "…if it can breathe?" to "We're professionals." | 1.5 | **0.7** | answer; it is too quick with it, and that is the character            |
+| 1:15.5 to 1:18.1 | the chestnut slides, before "Shouldn't we…"     | 2.6 | **1.8** | breath: one slide, then the voice                                     |
+| 1:14.0 to 1:15.5 | after "…Polite."                                | 1.5 | **0.8** | joke                                                                  |
+| 0:40.0 to 0:41.3 | "Easy!" to "Wait…"                              | 1.3 | **0.6** | answer: the doubt comes at once                                       |
+| 0:44.4 to 0:45.4 | Voltkit has no answer (the shot)                | 1.0 | **1.3** | joke: stars out at 0.15, dots at 0.3, 0.55 and 0.8, then nothing      |
+| 2:43.1 to 2:43.9 | the 9, close (the shot)                         | 0.8 | **1.2** | read: a number is read twice                                          |
+
+Together **4.3 s shorter**. Five of the eight lie between 1:14 and 1:33: that is why the scene by the ember felt slow. Nothing has to fill what is won.
+
+**After the dots:** at 0:45.4 Voltkit already smiles with its eyes shut again. Let the eyes stay open, without stars, until Mossloth has said "…It knocked."; on
+"Cool, cool." the stars and the grin come back. Then the joke has a beginning and an end, and the eyes no longer go shut, open, shut.
+
+**Right as they are:** the quiet before each knock, "…Wind doesn't knock." (1.0), Mossloth's late "…Not me." (1.2), the silence before "It's counting down.".
