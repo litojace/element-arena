@@ -19,6 +19,7 @@ import {
   CINDRAKE_WORKS,
   DOOR,
   LAMPS,
+  LAMP_HANGS,
   LONE_NUT,
   MOSSLOTH,
   OVEN,
@@ -71,9 +72,9 @@ function room(named: boolean, shut = false) {
   const { mouth } = OVEN,
     name = (s: string) => (named ? s : "");
   const doors: string[] = [];
-  for (let x = CABINETS.left; x < CABINETS.right - 0.1; x += CABINETS.wide)
+  for (let i = 0; i < CABINETS.count; i++)
     doors.push(
-      `<rect x="${x}" y="${WALL_Y}" width="${CABINETS.wide}" height=".3" fill="#f3bccb" stroke="${INK}" stroke-width=".02"/>`,
+      `<rect x="${CABINETS.left + i * CABINETS.wide}" y="${WALL_Y}" width="${CABINETS.wide}" height="${CABINETS.deep}" fill="#f3bccb" stroke="${INK}" stroke-width=".02"/>`,
     );
   return `<rect x="${VIEW.left}" y="${VIEW.back}" width="${VIEW.right - VIEW.left}" height="${VIEW.front - VIEW.back}" fill="#f1e7d6"/>
 <rect x="${VIEW.left}" y="${VIEW.back}" width="${VIEW.right - VIEW.left}" height="${WALL_Y - VIEW.back}" fill="#9fc9bb"/>
@@ -103,7 +104,7 @@ function plan() {
     );
   const lamps = LAMPS.map(
     (x) =>
-      `<circle cx="${x}" cy=".9" r=".13" fill="none" stroke="#b58a00" stroke-width=".05"/>`,
+      `<circle cx="${x}" cy="${LAMP_HANGS.y}" r=".13" fill="none" stroke="#b58a00" stroke-width=".05"/>`,
   );
   const steps = MOSSLOTH.map(
     ({ x, y }, i) =>

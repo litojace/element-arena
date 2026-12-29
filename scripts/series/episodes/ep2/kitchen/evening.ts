@@ -1,0 +1,76 @@
+/**
+ * The evening's light in the kitchen: dusk from the windows, the hanging
+ * lamps, and the oven's fire. Each lamp can be dimmed by itself.
+ */
+import type { createLighting } from "../../../engine/light";
+import { BENCH, LAMPS, LAMP_HANGS, OVEN, WORK_LAMP } from "../kitchen-map";
+import { lands, type Lens, type Place } from "./lens";
+import type { Lit, RoomLight } from "./surfaces";
+
+export interface Evening {
+  /** Each hanging lamp, 0 (out) to 1, in the map's order. */
+  lamps: readonly number[];
+  fire: number;
+  workLamp: number;
+  /** What is left of the day: 0 is pitch black. */
+  dusk: number;
+}
+export const ALL_LIT: Evening = {
+  lamps: LAMPS.map(() => 1),
+  ...{ fire: 1, workLamp: 1, dusk: 1 },
+};
+const DUSK = [0.36, 0.32, 0.45] as const,
+  WARM = [1.22, 0.98, 0.64] as const,
+  EMBER = [1.5, 0.5, 0.16] as const,
+  ROSE = [0.42, 0.24, 0.26] as const;
+const MOUTH: Place = {
+  x: OVEN.face,
+  y: (OVEN.mouth.back + OVEN.mouth.front) / 2,
+  up: BENCH.tall + 0.3,
+};
+const FLAME: Place = { ...WORK_LAMP, up: BENCH.tall + 0.28 };
+
+export const roomLight = (e: Evening): RoomLight => ({
+  dusk: DUSK.map((v) => v * e.dusk) as unknown as RoomLight["dusk"],
+  lights: [
+    ...LAMPS.map((x, i): Lit => ({
+      ...{ at: { x, ...LAMP_HANGS }, color: WARM, reach: 4.5 },
+      ...{ power: e.lamps[i], shaded: true },
+    })),
+    {
+      at: { ...MOUTH, x: MOUTH.x + 0.25 },
+      color: EMBER,
+      reach: 3.6,
+      power: e.fire,
+    },
+    { at: FLAME, color: WARM, reach: 1.7, power: e.workLamp * 0.8 },
+    { at: { x: -2, y: -0.9, up: 2.9 }, color: ROSE, reach: 2.6, power: e.dusk },
+  ],
+});
+
+/** The glow in the air round what shines, over the finished picture. */
+export function drawGlows(
+  c: CanvasRenderingContext2D,
+  lighting: ReturnType<typeof createLighting>,
+  lens: Lens,
+  e: Evening,
+) {
+  const glow = (
+    place: Place,
+    reach: number,
+    color: readonly [number, number, number],
+    power: number,
+  ) => {
+    const { x, y, size, far } = lands(lens, place);
+    if (far < 0.6) return;
+    lighting.glow(c, { x, y, reach: reach * size, color, power }, 1);
+  };
+  LAMPS.forEach((x, i) => {
+    glow({ x, ...LAMP_HANGS }, 0.55, [1, 0.78, 0.42], e.lamps[i] * 0.3);
+    // The bulb itself, white-hot.
+    const bulb = { x, y: LAMP_HANGS.y, up: LAMP_HANGS.up - 0.045 };
+    glow(bulb, 0.15, [1, 0.95, 0.78], e.lamps[i]);
+  });
+  glow(MOUTH, 1.3, [1, 0.4, 0.14], e.fire * 0.4);
+  glow(FLAME, 0.4, [1, 0.8, 0.46], e.workLamp * 0.4);
+}

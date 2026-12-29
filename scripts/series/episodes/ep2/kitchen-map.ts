@@ -55,9 +55,16 @@ export const BARE_CAKE: Block = {
 /** The lamp Cindrake works by: it throws the big shadow. */
 export const WORK_LAMP: Spot = { x: -0.55, y: 0.1 };
 export const DOOR: Block = { x: 6.2, y: WALL_Y, wide: 1.2, deep: 0, tall: 1.9 };
-export const CABINETS = { left: -3.1, right: 5.2, wide: 0.9 } as const;
-/** The hanging lamps, in the order they stand. */
+/** The row of doors along the back wall; the oven is the one after its left end. */
+export const CABINETS = {
+  ...{ left: -3.1, wide: 0.9, count: 9 },
+  ...{ deep: 0.3, tall: 1.3 },
+} as const;
+/** The room itself: how far the walls and the ceiling are. */
+export const ROOM = { left: -5.6, right: 7.4, front: 4.6, tall: 4.6 } as const;
+/** The hanging lamps, in the order they stand, and how high their bulbs are. */
 export const LAMPS = [-3, -1.5, 0, 1.5, 3, 4.5, 6] as const;
+export const LAMP_HANGS = { y: 0.9, up: 2.35 } as const;
 
 /** Where Mossloth is each time we see it. Each is one step to the right. */
 export const MOSSLOTH_STEP = 0.3;
