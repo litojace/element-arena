@@ -221,7 +221,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     await draw(t);
     const { built } = studio;
     studio.built = undefined;
-    const limbs = armSpots(built, studio.armsDrawn);
+    const limbs = armSpots(built, studio);
     return [...measureLines(studio, built), ...limbs];
   }
   return {

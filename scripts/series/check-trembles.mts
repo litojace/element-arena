@@ -22,8 +22,8 @@ await lookOver(
     const frames = Array.from({ length: s.to - s.from }, (_, i) => s.from + i);
     const seen = await film.lines(frames.map(secondsOf));
     for (const [i, spots] of seen.entries())
-      for (const { who, spot, x, y } of spots) {
-        const name = `${who}'s ${spot}`;
+      for (const { who, facing, spot, x, y } of spots) {
+        const name = `${who} ${facing}'s ${spot}`;
         if (!tracks.has(name)) tracks.set(name, []);
         tracks.get(name)!.push({ frame: frames[i], x, y });
       }

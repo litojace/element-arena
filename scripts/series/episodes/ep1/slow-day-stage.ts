@@ -227,12 +227,12 @@ const CHIN_UP = 3;
 /** One paw up beside its cheek, like a pupil who isn't sure. */
 const asking = (t: number) =>
   ease(t, SLOW.asks, SLOW.asks + 0.35) * (1 - ease(t, 8.7, 9.1));
-/** Gone at the knock: two ears over the table's edge, shaking a little. */
+/** Gone at the knock: two ears over the table's edge, not quite still. */
 const hidden = (t: number): Acting => ({
   facing: "down",
   mouth: "eek",
   act(s) {
-    s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.02 * Math.sin(t * 31);
+    s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.015 * unsure(t);
   },
 });
 function pyranda(t: number, speaks: Speaks): Acting {

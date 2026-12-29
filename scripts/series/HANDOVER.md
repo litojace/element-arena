@@ -790,7 +790,7 @@ look at the edges of a still for each second of the film, side by side.
 ### No line trembles (the owner, 29 Dec, every episode)
 
 "phần vẽ nét vai hơi run run". The pictures were never too coarse; the numbers
-that move them were. Four causes, each mended where it starts:
+that move them were. Five causes, each mended where it starts:
 
 - **A sign that flips.** Phaser's `matrix.rotation` turns over near level once a
   body leans and is squashed: a head laid over a lid jumped 10 px. Ask
@@ -801,6 +801,8 @@ that move them were. Four causes, each mended where it starts:
 - **Fear shaken into a body.** Fast little sines on a trunk, a head or an arm read
   as a bad drawing. Fear is in the mouth, the ears and the eyes; an arm that hesitates
   takes `unsure(t)`, slow and small.
+- **A voice counted in steps.** The nod with a word was a count of open mouths: it
+  went up in sevenths. `effort` (`engine/acting.ts`) is a soft hump now.
 - **A line that ends where another piece's edge is.** A shoulder's line faded out
   just under the scarf, so the scarf uncovered its tip in some frames. A line
   begins where it crosses the torso's own (`props/built-arm.ts`), the torso's runs on

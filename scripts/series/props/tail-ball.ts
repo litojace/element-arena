@@ -143,19 +143,19 @@ export function tipInBall(studio: Studio, p: Placed): Tip {
     ...{ turn: 0, unit: s },
   };
 }
-/** The ball round whoever is wound up in it: it breathes, and trembles. */
+/** The ball round whoever is wound up in it: it breathes. */
 export function drawTailBall(
   c: CanvasRenderingContext2D,
   ball: Picture,
   t: number,
   studio: Studio,
   p: Placed,
-  { trembles = 0.12, peek = 0, flame = 1 } = {},
+  { peek = 0, flame = 1 } = {},
 ) {
   const { x, y, s } = ballOf(studio, p);
   const breath = 1 + 0.012 * Math.sin(t * 3.4);
   c.save();
-  c.translate(x + Math.sin(t * 34) * trembles, y - 1);
+  c.translate(x, y - 1);
   c.scale(s * breath, s * (2 - breath));
   put(c, ball);
   if (!studio.tails)
