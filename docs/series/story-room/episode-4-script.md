@@ -252,6 +252,8 @@ mitt. They haven't seen it yet. Mossloth's back, with the leaves and the dust, i
 
 ## Sound script
 
+**Fear sounds**, one by one with their levels: [fear-sounds.md](fear-sounds.md).
+
 Times move with the voices. **The idea:** a lake is never silent. It hums, ticks and groans all through the film, so the
 two places where it stops (before the knock, and under the chalk) are the loudest in the episode.
 

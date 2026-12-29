@@ -261,6 +261,8 @@ over: the dark note comes back under the still picture.
 
 ## Sound script
 
+**Fear sounds**, one by one with their levels: [fear-sounds.md](fear-sounds.md).
+
 Times move with the voices. Everything steps back under a line. Weather no louder than rain and wind number 1.
 
 | From–to   | Always there                                  | Music                                                                                                                  | Effects                                                                                       | Silence                             |
