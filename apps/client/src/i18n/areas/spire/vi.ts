@@ -287,7 +287,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "Snoozaku, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (Người Mơ báo rune, bước lên ô theo thứ tự, nhảy qua vòng ru ngủ, đánh thức ai ngủ gật), nhưng gắt hơn: hai Người Mơ, mỗi người thấy một nửa số rune, một Triều Mộng chỉ Người Tiên Tri đọc được (họ báo ô duy nhất còn thức), combo và ít sơ hở hơn.",
   "spire.zone.4.bossReads":
-    "Sao rơi đúng chỗ bạn hay né, đứng yên để đánh là ăn sao, Mũ Ngủ Đập có thể hóa thành Sao Rơi (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Sao rơi đúng chỗ bạn hay né, đứng yên để đánh là ăn sao, cú Quất Mũ Ngủ có thể hóa thành Sao Rơi (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.5.name": "Sân Mặt Trời",
   "spire.zone.5.ascendant": "Prismell Thăng Hoa",
   "spire.zone.5.guide": "Raid của Prismell, từng bước",

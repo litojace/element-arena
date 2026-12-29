@@ -147,6 +147,7 @@ const hood = (k: Kit, dir: RedesignView) => {
  * sewn round its hem, the club's brass telescope over its shoulder.
  */
 export const ASTRABUN: TailoredCostume = {
+  ownCrest: true,
   heldOff: true,
   dress: (view) => {
     const { dir } = view,
