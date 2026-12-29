@@ -62,6 +62,18 @@ const cut = (page: Page) =>
         .filter((el) => el.scrollWidth > el.clientWidth + 1)
         .map((el) => el.textContent),
     );
+/**
+ * The next frame, painted. The words are fitted to a new room in a
+ * ResizeObserver, just before the paint: a reading between the two finds a
+ * title nobody sees (351 px in 316 at 852x393, CI's run 52595511694).
+ */
+const painted = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  );
 
 for (const size of SIZES)
   test(`the chat beside the results at ${size.width}x${size.height}`, async ({
@@ -86,6 +98,7 @@ for (const size of SIZES)
           .map((p) => p.what);
       };
     await expect.poll(covered).toEqual([]);
+    await painted(page);
     expect(await cut(page)).toEqual([]);
     await snap(page, info, `results-chat-${size.width}`);
     // Closed again, everything is back where it was.
