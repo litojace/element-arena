@@ -90,7 +90,7 @@ export async function makePets() {
     back(g: G, t: number) {
       void LEAN;
       one(g, leaf, leafCue, t, 566, 1512, 168);
-      one(g, pup, pupCue, t, 668, 1536, 176);
+      one(g, pup, pupCue, t, 668, 1512, 176);
     },
     /** In front, on the left. */
     front(g: G, t: number) {
