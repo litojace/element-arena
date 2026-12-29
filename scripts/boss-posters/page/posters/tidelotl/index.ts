@@ -109,14 +109,8 @@ const HERO: Picture = {
     column2: [-9.0, 3.4, 1.6],
   },
 };
-/** The two ways its crest can break. The owner is choosing (28 Dec 2026). */
-const CRESTS = {
-  /** A: a thick roll of foam along the whole lip. */
-  full: { roll: 1.0, falls: 0.4, torn: 0.35, churn: 1.8 },
-  /** B: torn curtains, thrown far. */
-  wild: { roll: 0.75, falls: 0.74, torn: 0.85, churn: 2.6 },
-} satisfies Record<string, Foam>;
-const foam: Foam = CRESTS.full;
+/** Its crest: a thick roll of foam along the whole lip, the owner's choice. */
+const foam: Foam = { roll: 1.0, falls: 0.4, torn: 0.35, churn: 1.8 };
 export const TIDELOTL: Poster = {
   boss: "tidewyrm",
   scene: SCENE,

@@ -25,22 +25,22 @@ painted by `scripts/boss-posters/`; only the chosen pictures are in it.
 - **Crabalot** (Tidelotl before 2.0; files and ids keep the old name): the owner
   chose "The tide takes orders", the wave it called curling over its castle.
   It stands tall, all four legs in sight, a beach spade up.
-  The owner asked for more foam on the wave than `tidelotl-final.webp` has: the
-  two crests to choose from are in `crabalot-crests.webp`. **A**, the thick
-  roll, is painted in for now (`crabalot-final.webp`); the owner hasn't chosen yet. To
-  swap in **B**, set `foam` to `CRESTS.wild` in
-  `page/posters/tidelotl/index.ts`, paint and ship. The other two drafts,
+  The owner asked for more foam on the wave than `tidelotl-final.webp` has and
+  chose **A**, the thick roll, on 28 December (`crabalot-final.webp`). **B**, the
+  torn one, is in `crabalot-crests.webp`, its numbers in the history at
+  `bfcf9a1f9`. The other two drafts,
   riding the crest and rising at the waterline, are in the history at
   `9e1433ec2`.
 - **Lumiwick:** the owner chose A on 28 December, toasting its marshmallow in
-  the fire of the crater. Final: `lumiwick-final.webp`; not yet seen by the
-  owner. The other two drafts, reaching across for the fire and riding the
+  the fire of the crater. Final, approved by the
+  owner on 28 December: `lumiwick-final.webp`. The other two drafts, reaching across for the fire and riding the
   blast up, are in the history at `150de4c70`.
 - **Snoozaku:** draft A of `snoozaku-drafts.webp`, the snore that tears the
   clouds. Final: `snoozaku-final.webp`. Its sky is one great
-  whirl the snore has wound in the clouds; not yet seen by the owner. Draft B (its net cast over us) is in the
+  whirl the snore has wound in the clouds. Approved. Draft B (its net cast over us) is in the
   history at `1d21d6453`.
 - **Storm Twins:** the owner approved draft A's stage. The pair is repainted on
   it as the two umbrellas of 2.0: `storm-twins-final.webp`, the hero and
   the portrait. Fizz's shade on the floor is thin since the owner asked what the
-  black patch was. All four sizes and the website's card are in. The plug and the outlet are in the history at `316efd2af`.
+  black patch was. The owner approved it on 28 December. All four sizes and
+  the website's card are in. The plug and the outlet are in the history at `316efd2af`.
