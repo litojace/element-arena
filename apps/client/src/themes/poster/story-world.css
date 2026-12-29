@@ -235,10 +235,20 @@
 :root[data-ui="poster"] .ww-core .wm-region .wm-count {
   text-shadow: var(--bare-word-halo);
 }
-/* A gold star on bright sand needs its own ink rim. */
-:root[data-ui="poster"] .is-world .wm-count svg {
-  overflow: visible;
-  filter: var(--bare-icon-edge);
+/* A gold star on bright sand needs its own ink rim: a gold star within an
+   ink one (its shape is a clip, which would cut a shadow off). */
+:root[data-ui="poster"] .wm-map.is-world .wm-count .wm-star {
+  position: relative;
+  width: 1.45em;
+  height: 1.45em;
+  background: var(--ink);
+}
+:root[data-ui="poster"] .wm-map.is-world .wm-count .wm-star::after {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  background: var(--gold);
+  clip-path: inherit;
 }
 :root[data-ui="poster"] .ww-core .wm-region.is-picked .wm-name {
   margin-top: 0;
@@ -271,8 +281,22 @@
     transform: translate(-50%, -50%);
   }
 }
+/* A tablet, then a desktop: room for words that read at arm's length. */
+@media (min-height: 640px) {
+  :root[data-ui="poster"] .ww-core :is(.wm-name, .wm-mark) {
+    max-width: none;
+    font-size: calc(13px * var(--text-scale, 1));
+    white-space: nowrap;
+  }
+}
 @media (min-width: 1100px) and (min-height: 640px) {
   :root[data-ui="poster"] .ww-core .wm-region {
     --pin: 76px;
+  }
+  :root[data-ui="poster"] .ww-core :is(.wm-name, .wm-mark) {
+    font-size: calc(16px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .wm-map.is-world .wm-count {
+    font-size: calc(14px * var(--text-scale, 1));
   }
 }

@@ -39,6 +39,17 @@
   margin: 0;
 }
 
+/* A tablet: the switch goes to the right, over the card, as on a phone; in
+   the middle it touched a long title (Spanish at 1024 px). */
+@media (max-width: 1099px) {
+  :root[data-ui="poster"] .wm-screen .rs-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  :root[data-ui="poster"] .wm-screen .rs-switch {
+    justify-content: flex-end;
+  }
+}
+
 /* ── the body: the map (or the trail) and its card ── */
 :root[data-ui="poster"] .wm-body {
   display: grid;
