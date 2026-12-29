@@ -57,6 +57,7 @@ const coat = (k: Kit, dir: RedesignView) =>
  * dots on it, and a blue and white umbrella to dance with.
  */
 export const TIDEFIN: TailoredCostume = {
+  ownCrest: true,
   dress: (view) => ({
     ...arms(view),
     body: { over: (k) => coat(k, view.dir) },
