@@ -67,8 +67,8 @@ export const SUBJECTS: readonly SubjectMark[] = [
   { at: 137.1, shows: ["voltkit", "pyranda", "the number"] },
   { at: 143.9, shows: ["the box", "the label", "the number"] },
   { at: 145, shows: ["voltkit", "pyranda", "the number"] },
-  { at: 148.2, shows: ["mossloth"] },
-  { at: 150.1, shows: [...ALL, "the number"] },
-  { at: 151, shows: ["pyranda", "the box", "the number"] },
-  { at: 153.7, shows: [...ALL, "the box", "the number"] },
+  { at: 148.4, shows: ["mossloth"] },
+  { at: 150.3, shows: [...ALL, "the number"] },
+  { at: 151.2, shows: ["pyranda", "the box", "the number"] },
+  { at: 153.9, shows: [...ALL, "the box", "the number"] },
 ];

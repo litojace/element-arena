@@ -63,7 +63,8 @@ export const SECOND_STEP: SceneScript = {
   soundWords: [],
   sounds: [
     { kind: "birds", at: 0, for: STEP.night, loud: 0.9 },
-    { kind: "slow-step", at: STEP.down - 0.3 },
+    { kind: "brook", at: 0, for: STEP.night },
+    { kind: "plank-step", at: STEP.down - 0.3 },
     {
       kind: "crickets",
       at: STEP.night,

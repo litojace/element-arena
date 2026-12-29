@@ -326,7 +326,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       s.p.head.y += 2.2 * sunk + 1.8 * reads(t) - 0.6 * says;
       shakesHead(s, "pyranda", t);
       s.p.ears.rotation = 0.16 * sunk;
-      s.shut(blinks(t, [8.7, 11.9, 14.7]));
+      s.shut(blinks(t, [8.7, 12.1, 14.9]));
     },
   };
 }
@@ -339,7 +339,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1);
     shakesHead(s, "mossloth", t);
     s.shut(
-      blinks(t, [11.35, 12.95], 0.42) ||
+      blinks(t, [11.55, 13.15], 0.42) ||
         // Shut while it turns.
         bump(t, NINE.whispers, NINE.whispers + 0.5),
     );

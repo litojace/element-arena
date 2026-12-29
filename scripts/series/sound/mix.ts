@@ -6,7 +6,7 @@ import { isBed, layBeds } from "./beds";
 import { filter, RATE, samples } from "./dsp";
 import { makeSound } from "./foley";
 import { holdPeaks } from "./hold-peaks";
-import { stepBack, talksOf, type Stretch } from "./give-way";
+import { dipsUnder, stepBack, type Talk } from "./give-way";
 import { playMusic } from "./music";
 import { panOf } from "./voices";
 
@@ -103,11 +103,14 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     Stem,
     Stereo
   >;
-  const talks: Stretch[] = [];
+  const talks: Talk[] = [];
   for (const line of [...script.lines, ...script.screams]) {
     const { sound, at } = speak(line);
     lay(stems.voice, sound, at, 1, panOf(line.who));
-    talks.push({ from: at, to: at + sound.length / RATE });
+    talks.push({
+      ...{ from: at, to: at + sound.length / RATE },
+      faint: line.faint,
+    });
   }
   for (const cue of script.music) {
     const hides = script.sounds.some(
@@ -115,7 +118,7 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     );
     lay(stems.music, playMusic(cue).sound, cue.from, hides ? OVER_BEDS : 1);
   }
-  const quieter = talksOf(talks).map((it) => ({ ...it, db: GIVES_WAY }));
+  const quieter = dipsUnder(talks, GIVES_WAY);
   for (const ear of stems.music) stepBack(ear, quieter);
   layBeds(stems.beds, script, talks);
   for (const s of script.sounds)

@@ -35,6 +35,8 @@ export interface Line<Speaker extends string = string> {
   /** So much louder than it was leveled, in dB, where its reading comes out
    *  beside its speaker's others (check-voices.mts tells). */
   lifted?: number;
+  /** Hard to hear as it was read: what is behind it steps back further. */
+  faint?: boolean;
   /** Where its words stand in the frame, if not in the usual place. */
   captionY?: number;
   /** Its reading; the episode gives each line its own. */

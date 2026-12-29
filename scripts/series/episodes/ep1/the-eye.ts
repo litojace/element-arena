@@ -1,4 +1,5 @@
 /** Episode 1, the end: everything stops, and something looks. */
+import { endCards } from "../../engine/end-cards";
 import type { SceneScript } from "../../engine/scene";
 import { ALL_THREE } from "./nine";
 
@@ -18,23 +19,25 @@ export const EYE = {
   atMoss: 10,
   atYou: 11.1,
   freeze: 12,
-  asks: 12.3,
-  no: 14.3,
-  part2: 16.1,
-  seconds: 18.2,
+  asks: 12.7,
+  no: 14.7,
+  part2: 16.5,
+  seconds: 18.6,
 } as const;
 /** The three at the foot of the picture, the number to be read on a phone, and
  *  room above. */
 const FAR = { x: 1490, y: 638, zoom: 1.9 } as const;
 
-/** The words of the end, one at a time in one place. */
-const word = (text: string, from: number, to: number) => ({
-  text,
-  from,
-  to,
-  y: 690,
-  sound: { x: 540, size: 112, tilt: 0 },
-});
+/** The words of the end, between what is up there and those three. */
+const CARDS = endCards(
+  {
+    asks: { text: "Did you see it?", at: EYE.asks },
+    no: { text: "Not the eye.", at: EYE.no },
+    goesOn: { text: "PART 2 →", at: EYE.part2 },
+  },
+  EYE.seconds,
+  690,
+);
 
 export const THE_EYE: SceneScript = {
   name: "ep1-the-eye",
@@ -51,15 +54,10 @@ export const THE_EYE: SceneScript = {
     { at: 0, until: 0, view: ALL_THREE },
     { at: EYE.backs, until: EYE.farBack, view: FAR },
   ],
-  soundWords: [
-    word("Did you see it?", EYE.asks, EYE.no - 0.1),
-    word("Not the eye.", EYE.no, EYE.part2 - 0.1),
-    { ...word("PART 2 →", EYE.part2, EYE.seconds), stays: true },
-  ],
+  soundWords: CARDS.soundWords,
   sounds: [
     // (Cut off in a call when everything stops.)
     { kind: "lone-bird", at: 0, for: EYE.still },
-    { kind: "dread", at: EYE.still + 0.2, for: EYE.freeze - EYE.still - 0.2 },
     { kind: "ink", at: EYE.soaks },
     { kind: "eye-opens", at: EYE.opens },
     ...[0, 1, 4, 7].map((i) => ({
@@ -68,7 +66,15 @@ export const THE_EYE: SceneScript = {
       loud: i ? 0.7 : 1,
     })),
     { kind: "eye-opens", at: EYE.atBox - 0.25, loud: 0.6 },
+    ...CARDS.sounds,
   ],
   outdoors: [{ from: 0, to: EYE.seconds }],
-  music: [{ from: EYE.asks + 1.2, to: EYE.seconds, piece: "tune-asks" }],
+  music: [
+    {
+      ...{ from: 0, to: EYE.freeze, piece: "suspense", stops: true },
+      // Just before it opens, and until it has seen where it is.
+      holds: { from: EYE.opens - 0.6, to: EYE.opens + 0.5 },
+    },
+    ...CARDS.music,
+  ],
 };

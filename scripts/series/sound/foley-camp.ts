@@ -47,40 +47,14 @@ function sleepers(seconds: number) {
   ];
   return all[0].map((v, i) => (v + all[1][i] + all[2][i]) * 0.13);
 }
-/** A drop falls in water, and a low note comes up under it. */
+/** A drop falls in water. (What plays under it: suspense.ts.) */
 function ink() {
   let turns = 0;
-  return sound(3, (t) => {
-    turns += (t < 0.09 ? 340 + 6200 * t : 900) / RATE;
-    const drop = Math.sin(2 * Math.PI * turns) * envelope(t, 0.13, 0.005, 0.09);
-    const under =
-      Math.sin(2 * Math.PI * 110 * t) * 0.16 +
-      Math.sin(2 * Math.PI * 116.5 * t) * 0.12 +
-      Math.sin(2 * Math.PI * 220 * t) * 0.05;
-    return drop * 0.3 + under * envelope(t, 3, 0.9, 1.6);
+  return sound(0.13, (t) => {
+    turns += (340 + 6200 * Math.min(t, 0.09)) / RATE;
+    return Math.sin(2 * Math.PI * turns) * envelope(t, 0.13, 0.005, 0.09) * 0.3;
   });
 }
-/** Two notes too near each other, thin as glass, that lean closer: tones and no
- *  air, so that nothing in it roars. In Hz, each so loud: the first of a pair
- *  is there at once, the second comes in with the growing. */
-const DREAD = [
-  { hz: 146.8, loud: 0.4, second: false },
-  { hz: 293.7, loud: 0.34, second: false },
-  { hz: 311.1, loud: 0.26, second: true },
-  { hz: 587.3, loud: 0.12, second: false },
-  { hz: 622.3, loud: 0.1, second: true },
-] as const;
-const dread = (seconds: number) =>
-  sound(seconds, (t) => {
-    const grows = Math.min(1, t / 3.2) ** 1.6,
-      shivers = 1 + 0.18 * Math.sin(2 * Math.PI * 5.2 * t) * grows;
-    const sings = DREAD.reduce(
-      (sum, { hz, loud, second }) =>
-        sum + loud * (second ? grows : 1) * Math.sin(2 * Math.PI * hz * t),
-      0,
-    );
-    return sings * shivers * grows * 0.075 * envelope(t, seconds, 0.05, 0.9);
-  });
 /** A wet blink. */
 function eyeOpens() {
   const random = randomFrom(96);
@@ -107,7 +81,6 @@ export const campSounds: Makers = {
   fire: (s) => fire(s.for ?? 4),
   crickets: (s) => crickets(s.for ?? 4),
   "sleep-breath": (s) => sleepers(s.for ?? 6),
-  dread: (s) => dread(s.for ?? 6),
   ink,
   "eye-opens": eyeOpens,
   "arm-down": armDown,

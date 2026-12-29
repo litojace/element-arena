@@ -25,24 +25,24 @@ export const NINE = {
    *  paws are up; and both look at the third. */
   toSecond: 9,
   pyrandas: 9.35,
-  toThird: 10.65,
-  mossloths: 11.1,
+  toThird: 10.85,
+  mossloths: 11.3,
   /** Cut: all three, and nobody says a word. */
-  silence: 13,
+  silence: 13.2,
   /** Each shakes its head: from when, how many times, and for how long. */
   shakes: {
     voltkit: { at: 7.9, times: 2, takes: 0.5 },
-    pyranda: { at: 10.42, times: 3, takes: 0.5 },
-    mossloth: { at: 13.05, times: 1, takes: 0.8 },
+    pyranda: { at: 10.62, times: 3, takes: 0.5 },
+    mossloth: { at: 13.25, times: 1, takes: 0.8 },
   },
   /** They look at each other; the tail sinks. */
-  sinks: 13.3,
+  sinks: 13.5,
   /** Cut in on Pyranda and the number. */
-  toPyranda: 13.9,
-  whispers: 14.3,
+  toPyranda: 14.1,
+  whispers: 14.5,
   /** While it says so its eyes are on the number; then they come up. */
-  reads: [13.9, 15.6],
-  seconds: 16.6,
+  reads: [14.1, 15.8],
+  seconds: 16.8,
 } as const;
 
 /** The two of them whole, side by side; Mossloth is out of the picture. */
@@ -96,7 +96,7 @@ export const NINE_IT_IS: SceneScript = {
       id: "not-me-mossloth",
       who: "mossloth",
       text: "…Not me.",
-      at: 11.5,
+      at: 11.7,
       until: NINE.silence,
     },
     {
@@ -104,7 +104,7 @@ export const NINE_IT_IS: SceneScript = {
       who: "pyranda",
       text: "It’s counting down.",
       at: NINE.whispers,
-      until: 16.35,
+      until: 16.55,
       lifted: 2,
       said: "whispered",
     },
@@ -165,5 +165,6 @@ export const NINE_IT_IS: SceneScript = {
     { kind: "steps", at: NINE.wakes + 0.4, for: 0.1, loud: 0.6 },
   ],
   outdoors: [{ from: NINE.opens, to: NINE.seconds }],
-  music: [],
+  // From under the end of the last line, and on through the next scene.
+  music: [{ from: 15.4, to: NINE.seconds, piece: "suspense", stops: true }],
 };

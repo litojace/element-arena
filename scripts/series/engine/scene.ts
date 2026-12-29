@@ -17,14 +17,19 @@ export interface Sound<Kind extends string = string> {
   /** One that comes again and again: every so many seconds. */
   every?: number;
 }
-/** A piece of music. It ends in its own time: its last note has died away by
- *  `to`, which may be a moment into the next scene. */
-export interface MusicCue {
+/** From one second to another. */
+export interface Stretch {
   from: number;
   to: number;
+}
+/** A piece of music. It ends in its own time: its last note has died away by
+ *  `to`, which may be a moment into the next scene. */
+export interface MusicCue extends Stretch {
   piece: string;
   /** Cut off in the middle, because something happens: a knock, a fall. */
   stops?: boolean;
+  /** It drops to almost nothing for so long, and goes on. */
+  holds?: Stretch;
 }
 /** A scene's data: read by the picture (a page) and by the sound (node). */
 export interface SceneScript {
