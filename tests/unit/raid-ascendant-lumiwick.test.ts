@@ -18,6 +18,7 @@ import {
   RULES,
   type CharacterId,
   type Fighter,
+  type Snapshot,
 } from "@arena/shared";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { EmberwingArena } from "../../apps/server/src/raid-emberwing";
@@ -60,6 +61,7 @@ import {
   type RaidAttack,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
+import { ascendantLumiwickCue } from "../../apps/client/src/ascendant-lumiwick-art";
 import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
 
 const DT = 1 / 30;
@@ -1371,5 +1373,21 @@ describe("a Heat Mark", () => {
   it("in a party, and in the raid, follows to the end as it did", () => {
     expect(walkedOut(2, "ascendant")).toBe(false);
     expect(walkedOut(1, "raid")).toBe(false);
+  });
+});
+
+describe("the Heat Mark's hint", () => {
+  const says = (size: number, left: number) => {
+    const a = arena(size, 2);
+    const [mark] = cast(a, "heat-mark", a.heroes()[0]);
+    const state = { ...a.snapshot(), time: mark.at - left } as Snapshot;
+    return ascendantLumiwickCue(state, a.heroes()[0].id, mark);
+  };
+  it("alone, says when to lead it away and when to leave it", () => {
+    expect(says(1, A.markSettles + 0.5)).toMatch(/lead it/);
+    expect(says(1, A.markSettles - 0.1)).toMatch(/Get out of the circle/);
+  });
+  it("in a party, leaves the raid's own", () => {
+    expect(says(2, 1)).toBe("");
   });
 });
