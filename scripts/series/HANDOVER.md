@@ -664,6 +664,13 @@ scripts/series/episodes/ep2/takes`. It needs `voices/requirements.txt`, and
 3. In `episode.ts`, `withSounds(takes, sounds)` where the takes are read. A
    line without sounds keeps the old mouths, which only follow the loudness.
 4. `check-mouths.mts`, then look at a close shot frame by frame.
+   (`check-mouths.mts ep2` checks an episode's recordings before it has a film.)
+
+Episodes 2, 3 and 4 have their `sounds.json` (29 Dec), each line under its
+file's name, so steps 1 and 2 are done unless a line is recorded again. Breaths
+have no words and leave the mouth as the stage has it: the first "ah" of
+`choo`, and the panting before `ep3-n1-pyranda-follow`. `ep4-voltkit-got-it`
+holds three readings; cut it, then align the three.
 
 A line recorded again, or with other words, needs step 2 again.
 

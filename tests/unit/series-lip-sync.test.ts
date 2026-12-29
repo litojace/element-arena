@@ -183,3 +183,10 @@ it("finds where a drawing in nested groups is, whatever closed before it", () =>
     '<svg><g transform="rotate(9)"></g><g transform="matrix(2 0 0 2 5 6)"><g transform="translate(200 0) scale(-1 1)"><path/></g></g></svg>';
   expect(placeAt(svg, svg.indexOf("<path"))).toEqual([-2, 0, 0, 2, 405, 6]);
 });
+it("breathes a long H at a phrase's start through its vowel's mouth", () => {
+  const frames = plan([
+    ["HH", 0, 0.3, 0.2],
+    ["AW1", 0.3, 0.5, 1],
+  ]);
+  expect(frames.get(3)?.shape).toBe("wide");
+});

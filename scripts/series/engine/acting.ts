@@ -35,7 +35,7 @@ export const effort = (speaks: Speaks, t: number, id: CharacterId) => {
 
 /** The mouths a scene's lines and cries give its speakers. */
 export const speaking =
-  (script: SceneScript): Speaks =>
+  (script: Pick<SceneScript, "lines" | "screams">): Speaks =>
   (t, id) =>
     mouthAt(t, id, script.lines) ?? mouthAt(t, id, script.screams);
 
