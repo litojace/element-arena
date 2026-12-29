@@ -471,8 +471,17 @@ the ground, or when a run never does.
 
 ### Under the scarf (the owner, 29 Dec, every episode)
 
-What hangs round a neck must hide nothing that is wrong. Look at every pose
-once without it:
+**Pose first, clothes after:**
+
+1. Every new pose is first drawn and checked on the plain figure, without scarf,
+   collar, hood, coat, hat or bag: shoulders, elbows, paws, hips, neck. Against
+   the puppet where the angle is unusual.
+2. Then the clothes go on and follow the body. They never hide a joint that is
+   wrong.
+3. Then it is checked once more dressed: cloth over the arm, cuffs closed,
+   nothing smeared.
+
+Today a switch takes off what hangs round a neck:
 
 ```bash
 npx tsx scripts/series/stills.mts <folder> --bare-necks <seconds…>
