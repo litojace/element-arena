@@ -1,0 +1,65 @@
+{
+  "about": "The same hug worked out in 3D: all of the bag is before the belly, so the short arms reach only its back quarters.",
+  "place": "doorway",
+  "camera": {
+    "x": 678.8,
+    "y": 463.6,
+    "zoom": 3.5
+  },
+  "things": [
+    {
+      "is": "floor",
+      "film": [752, 628]
+    },
+    {
+      "is": "bag",
+      "held": [0, -21.6, -27]
+    }
+  ],
+  "touches": [
+    ["forearmL", "bag"],
+    ["forearmR", "bag"],
+    ["footL", "floor"],
+    ["footR", "floor"]
+  ],
+  "figure": {
+    "who": "pyranda",
+    "drawn": 2.357,
+    "neck": {
+      "film": [752, 533.72],
+      "depth": 0
+    },
+    "body": {
+      "faces": "left",
+      "bow": 0
+    },
+    "head": {
+      "bow": 7
+    },
+    "paws": {
+      "L": {
+        "on": "bag",
+        "at": [-145, 1],
+        "elbow": [-1, 0.2, -0.6]
+      },
+      "R": {
+        "on": "bag",
+        "at": [145, 1],
+        "elbow": [1, 0.2, -0.6]
+      }
+    },
+    "feet": {
+      "L": {
+        "on": "floor.top",
+        "at": [0, 107]
+      },
+      "R": {
+        "on": "floor.top",
+        "at": [0, 73]
+      }
+    },
+    "tail": {
+      "turn": 80
+    }
+  }
+}

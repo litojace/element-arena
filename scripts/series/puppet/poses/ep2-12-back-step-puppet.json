@@ -1,0 +1,20 @@
+{
+  "about": "Mossloth from behind, its widest step to the right",
+  "place": "room",
+  "camera": { "middle": [0, 45], "wide": 130 },
+  "things": [{ "is": "ground", "room": [0, -70, 0], "size": [260, 140] }],
+  "touches": [],
+  "figures": [
+    {
+      "who": "mossloth",
+      "hips": [5, 0, 10.3],
+      "body": { "faces": "away", "lean": 0 },
+      "head": { "lean": 0 },
+      "paws": {
+        "L": { "body": [-13, 0, -30.5] },
+        "R": { "body": [13, 0, -30.5] }
+      },
+      "feet": { "R": { "sole": [-7.3, 0, 0] }, "L": { "sole": [17.3, 0, 0] } }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "about": "Pyranda with the bag in both arms as the film draws it at 0:34 (engine/holding.ts HUGGED.side, arm-poses.ts SIDE.holds). Its near side is 9 rig units toward us, its far side as far from us.",
+  "place": "doorway",
+  "camera": {
+    "x": 678.8,
+    "y": 463.6,
+    "zoom": 3.5
+  },
+  "things": [
+    {
+      "is": "floor",
+      "film": [752, 628]
+    },
+    {
+      "is": "bag",
+      "held": [0, -13.4, -29.3]
+    }
+  ],
+  "touches": [
+    ["forearmL", "bag"],
+    ["forearmR", "bag"],
+    ["footL", "floor"],
+    ["footR", "floor"]
+  ],
+  "figure": {
+    "who": "pyranda",
+    "drawn": 2.357,
+    "neck": {
+      "film": [751.3, 538.2],
+      "depth": 0
+    },
+    "body": {
+      "faces": "left",
+      "bow": 4.6
+    },
+    "head": {
+      "bow": 7
+    },
+    "paws": {
+      "L": {
+        "film": [733, 610.9],
+        "depth": 21,
+        "elbow": [-0.5, 0.3, -1]
+      },
+      "R": {
+        "film": [743.6, 603.2],
+        "depth": -21,
+        "elbow": [0.5, 0.3, -1]
+      }
+    },
+    "feet": {
+      "L": {
+        "film": [741, 616.4],
+        "depth": 17
+      },
+      "R": {
+        "film": [764, 616.4],
+        "depth": -17
+      }
+    },
+    "tail": {
+      "turn": 80
+    }
+  }
+}

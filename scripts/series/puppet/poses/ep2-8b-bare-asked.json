@@ -1,0 +1,35 @@
+{
+  "about": "1:41, Cindrake sets the chestnut on the small bare cake, standing on the floor at the bench's end",
+  "place": "room",
+  "camera": { "middle": [-8, 50], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -90, 0], "size": [400, 120] },
+    { "is": "bench", "room": [-211.5, -60, 0], "size": [400, 80, 20.4] },
+    { "is": "cake", "room": [-24.3, -44.5, 20.4], "size": [25.5, 25.5, 15.3] }
+  ],
+  "touches": [
+    ["chestnut", "cake"],
+    ["footR", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "cindrake",
+      "hips": [0, -20, 12.75],
+      "body": { "faces": "left", "bow": -7.31 },
+      "paws": {
+        "R": {
+          "room": [-14.53, -32.84, 45.900000000000006],
+          "elbow": [1, 0.5, 0.2]
+        },
+        "L": { "body": [-13, 2, -28] }
+      },
+      "feet": {
+        "R": { "sole": [0.98, -27.3, 0] },
+        "L": { "sole": [0.98, -12.7, 0] }
+      },
+      "head": { "bow": -21.3 },
+      "tail": { "turn": 80, "lift": 2.75 },
+      "holds": [{ "is": "chestnut", "paw": "R", "held": [0, 0, -1] }]
+    }
+  ]
+}

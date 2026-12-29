@@ -201,7 +201,7 @@ export async function openDoorway(
       // Through the door, and out over the floor in front of it.
       within(c, [left, top, right - left, OPENING.h + 200], () => {
         for (const p of placed) if (!p.before) figure(p);
-        studio.boxShadow(b.x, b.y, 0.42);
+        studio.boxShadow(b.x, b.y, 0.42, undefined, b.view);
         studio.drawBox(box, b.x, b.y, b);
         for (const p of placed) if (!p.before) drawArmsOver(studio, arms, p);
       });

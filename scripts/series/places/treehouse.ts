@@ -156,7 +156,7 @@ export async function openTreehouse(
     const pose = stage.boxAt(t);
     if (!pose) return;
     const { x = BOX_AT.x, y = BOX_AT.y } = pose;
-    studio.boxShadow(x, y);
+    studio.boxShadow(x, y, undefined, undefined, pose.view);
     studio.drawBox(box, x, y, pose);
     const dust = stage.dustAt?.(t, { x, y });
     if (dust) drawPuffs(c, dust);

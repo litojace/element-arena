@@ -1,0 +1,31 @@
+{
+  "about": "1:36, Mossloth's arm as high as it goes",
+  "place": "room",
+  "camera": { "middle": [-10, 50], "wide": 170 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [400, 70] },
+    { "is": "bench", "room": [0, 0, 0], "size": [400, 60, 20.4] },
+    { "is": "box", "room": [-26.95, 0, 20.4], "over": 2.6 }
+  ],
+  "touches": [
+    ["moss", "bench"],
+    ["footR", "floor"],
+    ["footL", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "mossloth",
+      "hips": [10, -27.8, 11.27],
+      "body": { "faces": "camera", "bow": 0.11 },
+      "paws": {
+        "L": { "body": [-13, 0, -33] },
+        "R": { "room": [32.03, -30.38, 34.39], "elbow": [1, -0.2, -0.5] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "head": { "lean": 0.04, "bow": -0.04 }
+    }
+  ]
+}

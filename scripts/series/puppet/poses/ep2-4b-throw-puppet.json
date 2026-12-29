@@ -1,0 +1,25 @@
+{
+  "about": "1:20, Pyranda lets go: the paw as high before the face as it goes",
+  "place": "room",
+  "camera": { "middle": [0, 45], "wide": 150 },
+  "things": [{ "is": "ground", "room": [0, -70, 0], "size": [400, 130] }],
+  "touches": [
+    ["footR", "floor"],
+    ["footL", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "pyranda",
+      "hips": [0, -30, 10.0],
+      "body": { "faces": "left", "bow": -2.08, "turn": 16.04 },
+      "paws": {
+        "R": { "room": [-8.45, -44.26, 28.19], "elbow": [1, 0.6, -0.4] },
+        "L": { "room": [7.55, -22.6, 14.56], "elbow": [-1, 0.3, -0.6] }
+      },
+      "feet": { "R": { "sole": [7, -37, 0] }, "L": { "sole": [-8, -23, 0] } },
+      "head": { "bow": -1.45 },
+      "tail": { "turn": 100, "lift": 6 },
+      "holds": [{ "is": "chestnut", "paw": "R" }]
+    }
+  ]
+}

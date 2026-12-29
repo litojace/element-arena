@@ -3,7 +3,7 @@
 import type { Point } from "../engine/arms";
 import type { BoxPose } from "../engine/studio";
 import { bump, clamp, jolt } from "../engine/time";
-import { BOX } from "./box";
+import { BOX } from "./box-size";
 
 export interface Jump {
   at: number;

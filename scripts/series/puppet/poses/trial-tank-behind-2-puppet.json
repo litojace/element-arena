@@ -1,0 +1,136 @@
+{
+  "about": "Shadopus behind a tank 18 across, arms up to twice as long: about the widest one that shows all eight",
+  "place": "room",
+  "camera": { "middle": [0, 72], "wide": 105 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [260, 230] },
+    { "is": "tank", "room": [0, 0, 0], "wide": 9, "up": 80 }
+  ],
+  "touches": [
+    ["forearmL", "tank"],
+    ["forearmR", "tank"],
+    ["tail", "tank"],
+    ["eighth", "tank"],
+    ["legRo", "tank"],
+    ["legLo", "tank"],
+    ["legRi", "tank"],
+    ["legLi", "tank"]
+  ],
+  "figures": [
+    {
+      "who": "shadopus",
+      "hips": [0, 21.2, 65.1],
+      "body": { "faces": "camera" },
+      "squash": {
+        "armR": 2,
+        "armL": 2,
+        "tail": 1.6,
+        "eighth": 1.5,
+        "legRo": 2,
+        "legLo": 2,
+        "legRi": 2,
+        "legLi": 2
+      },
+      "paws": {
+        "R": {
+          "on": "tank",
+          "at": [-74.0, 77.1],
+          "by": [
+            { "on": "tank", "at": [102.8, 76.7] },
+            { "on": "tank", "at": [77.6, 76.76] },
+            { "on": "tank", "at": [52.3, 76.81] },
+            { "on": "tank", "at": [27.1, 76.87] },
+            { "on": "tank", "at": [1.8, 76.93] },
+            { "on": "tank", "at": [-23.5, 76.99] },
+            { "on": "tank", "at": [-48.7, 77.04] }
+          ],
+          "elbow": [1, 0.3, 0]
+        },
+        "L": {
+          "on": "tank",
+          "at": [72.0, 72.1],
+          "by": [
+            { "on": "tank", "at": [-102.8, 76.7] },
+            { "on": "tank", "at": [-73.7, 75.93] },
+            { "on": "tank", "at": [-44.6, 75.17] },
+            { "on": "tank", "at": [-15.4, 74.4] },
+            { "on": "tank", "at": [13.7, 73.63] },
+            { "on": "tank", "at": [42.9, 72.87] }
+          ],
+          "elbow": [-1, 0.3, 0]
+        }
+      },
+      "reaches": {
+        "tail": {
+          "on": "tank",
+          "at": [-48.0, 65.1],
+          "by": [
+            { "body": [13, 9, -26.25] },
+            { "body": [16, 0, -25.5] },
+            { "on": "tank", "at": [77.9, 69.1] },
+            { "on": "tank", "at": [52.7, 68.3] },
+            { "on": "tank", "at": [27.5, 67.5] },
+            { "on": "tank", "at": [2.4, 66.7] },
+            { "on": "tank", "at": [-22.8, 65.9] }
+          ],
+          "elbow": [1, 0.3, 0]
+        },
+        "eighth": {
+          "on": "tank",
+          "at": [42.0, 60.1],
+          "by": [
+            { "body": [-13, 9, -24.25] },
+            { "body": [-16, 0, -23.5] },
+            { "on": "tank", "at": [-77.9, 71.1] },
+            { "on": "tank", "at": [-47.9, 68.35] },
+            { "on": "tank", "at": [-17.9, 65.6] },
+            { "on": "tank", "at": [12.0, 62.85] }
+          ],
+          "elbow": [-1, 0.3, 0]
+        },
+        "legRo": {
+          "on": "tank",
+          "at": [-21.0, 55.1],
+          "by": [
+            { "on": "tank", "at": [110.6, 63.2] },
+            { "on": "tank", "at": [84.3, 61.58] },
+            { "on": "tank", "at": [58.0, 59.96] },
+            { "on": "tank", "at": [31.7, 58.34] },
+            { "on": "tank", "at": [5.3, 56.72] }
+          ],
+          "elbow": [1, 0.3, 0]
+        },
+        "legLo": {
+          "on": "tank",
+          "at": [10.0, 50.1],
+          "by": [
+            { "on": "tank", "at": [-110.6, 63.2] },
+            { "on": "tank", "at": [-80.5, 59.92] },
+            { "on": "tank", "at": [-50.3, 56.65] },
+            { "on": "tank", "at": [-20.2, 53.37] }
+          ],
+          "elbow": [-1, 0.3, 0]
+        },
+        "legRi": {
+          "on": "tank",
+          "at": [65.0, 56.6],
+          "by": [
+            { "on": "tank", "at": [118.5, 62.4] },
+            { "on": "tank", "at": [91.7, 59.5] }
+          ],
+          "elbow": [1, 0.3, 0]
+        },
+        "legLi": {
+          "on": "tank",
+          "at": [-65.0, 56.6],
+          "by": [
+            { "on": "tank", "at": [-118.5, 62.4] },
+            { "on": "tank", "at": [-91.7, 59.5] }
+          ],
+          "elbow": [-1, 0.3, 0]
+        }
+      },
+      "gag": "wrap around the water tank to keep from getting dragged in"
+    }
+  ]
+}

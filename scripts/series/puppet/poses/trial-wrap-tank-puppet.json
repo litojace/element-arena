@@ -1,0 +1,36 @@
+{
+  "about": "Shadopus's arm wound round a post, 1.5 times its length: only to try the chain",
+  "place": "room",
+  "camera": { "middle": [8, 45], "wide": 130 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [260, 170] },
+    { "is": "tank", "room": [27, 0, 0], "wide": 6, "up": 30 }
+  ],
+  "touches": [["forearmR", "tank"]],
+  "figures": [
+    {
+      "who": "shadopus",
+      "hips": [0, 0, 10.8],
+      "body": { "faces": "camera" },
+      "squash": { "armR": 1.5 },
+      "paws": {
+        "L": {
+          "body": [-21, -4, -13.5],
+          "by": [{ "body": [-14, -1, -23] }, { "body": [-22, -3, -20] }],
+          "elbow": [-0.3, 0, -1]
+        },
+        "R": {
+          "on": "tank",
+          "at": [130, 17],
+          "by": [
+            { "on": "tank", "at": [-60, 20.0] },
+            { "on": "tank", "at": [-10, 19.333333333333332] },
+            { "on": "tank", "at": [40, 18.666666666666668] },
+            { "on": "tank", "at": [90, 18.0] }
+          ],
+          "elbow": [0, -1, -0.3]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "about": "The four from behind, at rest, as close as they stand on one line",
+  "place": "room",
+  "camera": { "middle": [0, 50], "wide": 262 },
+  "things": [{ "is": "ground", "room": [0, -70, 0], "size": [400, 140] }],
+  "touches": [],
+  "figures": [
+    {
+      "who": "mossloth",
+      "hips": [-91.0, 0, 10.8],
+      "body": { "faces": "away" },
+      "paws": {
+        "L": { "body": [-13, 0, -30.5] },
+        "R": { "body": [13, 0, -30.5] }
+      },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      }
+    },
+    {
+      "who": "pyranda",
+      "hips": [-34.0, 0, 10.8],
+      "body": { "faces": "away" },
+      "paws": { "L": { "body": [-13, 0, -31] }, "R": { "body": [13, 0, -31] } },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "tail": { "turn": 45, "lift": 0 }
+    },
+    {
+      "who": "voltkit",
+      "hips": [32.0, 0, 10.8],
+      "body": { "faces": "away" },
+      "paws": { "L": { "body": [-13, 0, -31] }, "R": { "body": [13, 0, -31] } },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "tail": { "turn": 45, "lift": 0 }
+    },
+    {
+      "who": "cindrake",
+      "hips": [91.0, 0, 10.8],
+      "body": { "faces": "away" },
+      "paws": { "L": { "body": [-13, 0, -31] }, "R": { "body": [13, 0, -31] } },
+      "feet": {
+        "L": { "body": [-7.3, 0, -35.4] },
+        "R": { "body": [7.3, 0, -35.4] }
+      },
+      "tail": { "turn": 45, "lift": 0 }
+    }
+  ]
+}
