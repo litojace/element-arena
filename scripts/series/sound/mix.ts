@@ -116,7 +116,10 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     const hides = script.sounds.some(
       (s) => isBed(s.kind) && s.at < cue.to && s.at + (s.for ?? 0) > cue.from,
     );
-    lay(stems.music, playMusic(cue).sound, cue.from, hides ? OVER_BEDS : 1);
+    lay(
+      ...([stems.music, playMusic(cue).sound, cue.from] as const),
+      (hides ? OVER_BEDS : 1) * (cue.loud ?? 1),
+    );
   }
   const quieter = dipsUnder(talks, GIVES_WAY);
   for (const ear of stems.music) stepBack(ear, quieter);

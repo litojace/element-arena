@@ -12,7 +12,8 @@ import { MORNING_SHOTS, sleepsOn } from "../shots/morning";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { flickers } from "./flickers";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
+import { ROWS_COME_BACK } from "../plan/moments";
 
 /** Out with its breath, and in again: never gone. */
 const bubbleAt = (t: number) => 0.8 + 0.3 * Math.sin(t * 2.6 - 0.6);
@@ -30,9 +31,7 @@ const ALL_ASLEEP: Clip = {
   }),
 };
 
-/** From the far end of the city to us, a clack a row: when each comes back,
- *  the nearest first, as in Night.rows. */
-export const COME_BACK = [1.08, 0.86, 0.62, 0.36, 0.1] as const;
+/** As bright as each row is then, the nearest first. */
 const SHINES = [1, 0.95, 0.8, 0.65, 0.5] as const;
 const ROW_BY_ROW: Clip = {
   shot: shotOf(MORNING_SHOTS, 48),
@@ -46,7 +45,9 @@ const ROW_BY_ROW: Clip = {
           ...DAWN,
           ...{ cat: DAWN.cat * signs, ramen: DAWN.ramen * signs },
           ...{ open: DAWN.open * signs, lamps: DAWN.lamps * signs },
-          rows: COME_BACK.map((at, i) => SHINES[i] * ease(t, at, at + 0.09)),
+          rows: ROWS_COME_BACK.map(
+            (at, i) => SHINES[i] * ease(t, at, at + 0.09),
+          ),
         },
       },
     };
@@ -88,8 +89,8 @@ const SEVEN: Clip = {
   },
 };
 
-const ALL_NIGHT = lineAt("ep3-21-pyranda", 0.4),
-  LONG_BLINK = lineAt("ep3-22-mossloth", 4.2);
+const ALL_NIGHT = lineIn(50, "ep3-21-pyranda"),
+  LONG_BLINK = lineIn(50, "ep3-22-mossloth");
 /** One eye, slowly, and only one. */
 const OPENS = [3.65, 4.05] as const,
   SHUTS = [5.9, 6.15] as const;

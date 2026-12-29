@@ -25,9 +25,9 @@ import {
 } from "../shots/short-circuit";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
-const BEST_NIGHT_EVER = lineAt("ep3-15-coilemur", 0.45);
+const BEST_NIGHT_EVER = lineIn(30, "ep3-15-coilemur");
 /** From foot to foot, so many hops a second; it is off the ground between. */
 const HOPS = { pace: 1.7, high: 0.17, aside: 0.045 } as const;
 const HOT_FEET: Clip = {

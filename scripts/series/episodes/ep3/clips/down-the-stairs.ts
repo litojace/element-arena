@@ -7,11 +7,11 @@ import { bump, ease, mix } from "../../../engine/time";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
 const TURN = Math.PI * 2;
 /** Its take begins with 1.4 s of panting. */
-const DID_IT_FOLLOW_US = lineAt("ep3-n1-pyranda-follow", 0.2),
+const DID_IT_FOLLOW_US = lineIn(5, "ep3-n1-pyranda-follow"),
   TURNS_AT = 1.5,
   /** The sound script's drip. */
   DRIP_AT = 3.5,

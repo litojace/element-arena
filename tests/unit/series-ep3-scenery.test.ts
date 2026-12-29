@@ -1,9 +1,9 @@
 /** Episode 3's scenery shots (scripts/series/episodes/ep3/scenery). */
 import { expect, test } from "vitest";
+import { STEPS_AT } from "../../scripts/series/episodes/ep3/plan/moments";
 import { SHOTS } from "../../scripts/series/episodes/ep3/plan/shots";
 import { timedShots } from "../../scripts/series/episodes/ep3/plan/timing";
 import { SCENERY } from "../../scripts/series/episodes/ep3/scenery/all";
-import { STEPS_AT } from "../../scripts/series/episodes/ep3/scenery/forty-floors";
 
 test("the plan has each scenery shot, in order and as long as it is", () => {
   const keys = SCENERY.map(({ key }) => key),

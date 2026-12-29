@@ -4,6 +4,7 @@ import { BY_THE_FLAME_CLIPS } from "./by-the-flame";
 import { COME_CLOSER } from "./come-closer";
 import { COLD_OPEN } from "./flies-backward";
 import { STAYS_FOREVER } from "./forever";
+import { THREE_CLINKS } from "./three-clinks";
 import { DOWN_THE_STAIRS } from "./down-the-stairs";
 import { KNEES_STILL_SHAKE } from "./knees-still-shake";
 import { LAST_DOOR_CLIPS } from "./last-door";
@@ -36,6 +37,7 @@ export const CLIPS: readonly Clip[] = [
   WHY_NOBODY_STAYS,
   BLINKS_ONCE,
   BEAMS,
+  THREE_CLINKS,
   COME_CLOSER,
   ...STUCK,
   STAYS_FOREVER,

@@ -9,7 +9,7 @@ import { slippedGoggles } from "../props/slipped-goggles";
 import { HANGS_ON_TAIL } from "../shots/hangs-on-tail";
 import { PLANTED, facingRight } from "../../ep2/cast/strides";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 import { stuck } from "./stuck";
 import { toAndFro, together } from "./swinging";
 
@@ -59,7 +59,7 @@ const TAKEN_BY_THE_TAIL: Clip = {
 
 const THUNK_AT = 0.3,
   /** Its take is short: a pat, the line, three pats. */
-  YOURE_BACK = lineAt("ep3-01-coilemur", 0.95),
+  YOURE_BACK = lineIn(27, "ep3-01-coilemur"),
   PATS_AT = [0.62, 1.3, 1.62, 1.94] as const,
   PAT = 0.26;
 const DRIED: Clip = {

@@ -6,9 +6,9 @@ import { bump } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import { TOO_FRIENDLY } from "../shots/too-friendly";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
-const WHY = lineAt("ep3-07-pyranda", 0.4),
+const WHY = lineIn(16, "ep3-07-pyranda"),
   SWALLOWS_AT = 1.12;
 const LOOKS: readonly FaceMark[] = [
   { from: 0, mood: "worried", gaze: "right" },

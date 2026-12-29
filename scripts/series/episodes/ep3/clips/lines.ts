@@ -3,11 +3,13 @@ import { inMood } from "../../../engine/mood-mouths";
 import { mouthAt, type Line } from "../../../engine/speech";
 import type { SpokenSound } from "../../../engine/lip-sync";
 import type { AnyMood } from "../../../../../apps/client/src/creature-design";
+import { startOfLine } from "../plan/cut";
 import SOUNDS from "../takes/sounds.json";
 
-/** A line of `takes/sounds.json`, its first word at `at` in its clip. */
-export function lineAt(id: keyof typeof SOUNDS, at: number): Line {
+/** A line of `takes/sounds.json`, where plan/cut.ts has it in that shot. */
+export function lineIn(shot: number, id: keyof typeof SOUNDS): Line {
   const { words, level, sounds } = SOUNDS[id],
+    at = startOfLine(String(shot), id),
     who = id.split("-").at(-1)!,
     seconds = sounds[sounds.length - 1][2] as number;
   return {

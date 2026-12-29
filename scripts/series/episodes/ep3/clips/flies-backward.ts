@@ -17,10 +17,10 @@ import {
 } from "../shots/flies-backward";
 import type { Clip } from "./clip";
 import { gallop } from "./gallop";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 import { swungTail } from "./swinging";
 
-const YOU_ARE_BACK = lineAt("ep3-01-coilemur", 1.45);
+const YOU_ARE_BACK = lineIn(1, "ep3-01-coilemur");
 /** Running on the spot, yanked, caught. */
 const YANKED = 0.42,
   CAUGHT = 0.98,

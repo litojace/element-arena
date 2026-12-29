@@ -19,7 +19,7 @@ import type { Makers } from "./foley";
 
 /** A tone whose pitch moves: `hz` at each moment, a little octave for body.
  *  `turned` is how far its wave has come already, in whole turns. */
-function sings(
+export function sings(
   seconds: number,
   hz: (t: number) => number,
   loud: (t: number) => number,
@@ -55,7 +55,7 @@ const boing = (hz: number, seconds: number) =>
     0.45,
   );
 /** A soft cork: up in a blink, and gone. */
-const pop = (hz: number) =>
+export const pop = (hz: number) =>
   sings(
     0.12,
     (t) => hz * (1 + 9 * t),

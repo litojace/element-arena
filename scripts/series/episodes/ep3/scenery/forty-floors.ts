@@ -22,18 +22,16 @@ import {
 import type { Scenery } from "./scenery";
 import {
   FLOOR,
-  FLOORS,
   STAIR_WINDOW,
   STAIR_WINDOW_X,
   TOWER,
   paintTower,
 } from "./tower-art";
+import { FIRST_WINDOW, STEPS_AT } from "../plan/moments";
 
 const SECONDS = 1.38;
 /** The tower stands across the street, its middle before us. */
 const TOWER_AT = { z: 2600, left: -TOWER.wide / 2 } as const;
-/** The climb: from the lowest window whole in the picture to the last. */
-const CLIMB = { from: 3, to: FLOORS - 1, ends: 1.32, quickens: 2.1 } as const;
 /** The light comes on in that long, and is gone that long after. */
 const COMES = 0.05,
   FADES = 0.075;
@@ -42,11 +40,6 @@ const LOST = { from: 150, to: 330 } as const;
 /** The camera creeps closer by so much. */
 const CREEP = 0.025;
 
-/** When the light reaches each window, in order: a step's sound, too. */
-export const STEPS_AT: readonly number[] = Array.from(
-  { length: CLIMB.to - CLIMB.from + 1 },
-  (_, k) => CLIMB.ends * (k / (CLIMB.to - CLIMB.from)) ** (1 / CLIMB.quickens),
-);
 /** How bright the `k`th window is, 0 to 1. The first is lit when we come,
  *  the last until we leave. */
 function brightAt(t: number, k: number) {
@@ -253,7 +246,7 @@ function paintStreet() {
 
 /** A stairwell window's four sides and its middle, in the picture. */
 function windowOf(k: number): { path: Path2D; at: Seen } {
-  const foot = (CLIMB.from + k) * FLOOR + STAIR_WINDOW.foot,
+  const foot = (FIRST_WINDOW + k) * FLOOR + STAIR_WINDOW.foot,
     left = TOWER_AT.left + STAIR_WINDOW_X;
   return {
     path: uprightPath(

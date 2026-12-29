@@ -7,9 +7,9 @@ import { bump, ease } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import { SECOND_VISITOR } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
-const LINE = lineAt("ep3-26-coilemur", 1.7);
+const LINE = lineIn(59, "ep3-26-coilemur");
 /** The smile comes a little before its words. */
 const SMILES_AT = 1.42;
 const LOOKS: readonly FaceMark[] = [

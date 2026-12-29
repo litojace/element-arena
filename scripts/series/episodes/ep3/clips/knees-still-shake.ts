@@ -6,9 +6,9 @@ import { bump, ease } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
-const WE_DID = lineAt("ep3-n3-pyranda-we-did", 0.62);
+const WE_DID = lineIn(7, "ep3-n3-pyranda-we-did");
 /** At the stairs behind it, up at Voltkit, down at its own legs, at us. */
 const LOOKS: readonly FaceMark[] = [
   { from: 0, mood: "worried", gaze: "left" },

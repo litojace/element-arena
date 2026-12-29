@@ -9,13 +9,13 @@ import { barePaw, ghostSheet, throughSlit } from "../props/ghost-sheet";
 import { mugInMitt } from "../props/cocoa";
 import { GHOST_COCOA } from "../shots/ghost-cocoa";
 import type { Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
 const LANDS_AT = 0.16,
   /** The mitt out, and the mug from paw to mitt. */
   OUT = [0.5, 0.72] as const,
   GIVEN_AT = 0.86,
-  YOU_CAME_BACK = lineAt("ep3-14-coilemur", 1.05);
+  YOU_CAME_BACK = lineIn(29, "ep3-14-coilemur");
 /** Far enough out that the steam goes up past its face. */
 const OFFERS = arm("armL", FRONT.out);
 

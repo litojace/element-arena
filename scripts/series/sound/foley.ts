@@ -6,8 +6,10 @@ import { cardSounds } from "./foley-cards";
 import { campSounds } from "./foley-camp";
 import { comicSounds } from "./foley-comic";
 import { doorSounds } from "./foley-door";
+import { kitchenSounds } from "./foley-kitchen";
 import { morningSounds } from "./foley-morning";
 import { roadSounds } from "./foley-road";
+import { roofSounds } from "./foley-roof";
 import { envelope, filter, randomFrom, RATE, sound, struck } from "./dsp";
 
 /** From inside: hollow, round, low; then the box down again on the wood. */
@@ -88,6 +90,8 @@ const MAKERS: Makers = {
   ...campSounds,
   ...cardSounds,
   ...comicSounds,
+  ...kitchenSounds,
+  ...roofSounds,
   ...fearSounds,
   "box-knock": boxKnock,
   "lid-rap": lidRap,

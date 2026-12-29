@@ -8,9 +8,9 @@ import { FACING_EYE } from "../roof-map";
 import { facing } from "../roof/views";
 import { TOO_FRIENDLY } from "../shots/too-friendly";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
-const LINE = lineAt("ep3-08-coilemur", 0.3);
+const LINE = lineIn(17, "ep3-08-coilemur");
 const WIDE = { from: 1.8, to: 1.3 } as const,
   /** Its eyes stay at this height of the picture while all else grows. */
   EYES = { up: 0.76, y: 800 } as const,

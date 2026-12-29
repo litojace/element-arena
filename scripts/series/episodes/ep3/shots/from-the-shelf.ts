@@ -16,7 +16,7 @@ const SILL = 0.8,
   UNIT = (DOORWAY.x1 - DOORWAY.x0) / 1.1;
 const LENS = lowBy(EYE, 1080 / UNIT, SILL, DOORWAY.foot - EYE.up * UNIT);
 /** Toward us and up, open: here they come. */
-const WAITS: CoilTail = {
+export const WAITS: CoilTail = {
   spine: [
     [0, 0, 8],
     [20, 8, 9],

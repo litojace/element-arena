@@ -15,7 +15,7 @@ import {
   voltkitStuck,
 } from "../shots/hangs-on-tail";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 import { namedMouth, type MouthMark } from "./named-mouth";
 import {
   swungAlong,
@@ -69,7 +69,7 @@ export const idles = (t: number) => ({
 });
 const REST = both(FRONT.hangs);
 
-const LET_GO = lineAt("ep3-09-voltkit", 0.3),
+const LET_GO = lineIn(19, "ep3-09-voltkit"),
   GO_AT = 1.28;
 const KICKING: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 19),
@@ -101,7 +101,7 @@ const KICKING: Clip = {
   },
 };
 
-const NOT_HOLDING = lineAt("ep3-10-coilemur", 0.25);
+const NOT_HOLDING = lineIn(20, "ep3-10-coilemur");
 const EMPTY_MITTS: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 20),
   seconds: 3.9,
@@ -140,7 +140,7 @@ const EMPTY_MITTS: Clip = {
   },
 };
 
-const THE_TAG = lineAt("ep3-11-coilemur", 0.45),
+const THE_TAG = lineIn(21, "ep3-11-coilemur"),
   /** Its paw is on the tag until "That's me". */
   READS_UNTIL = 2.2,
   ME = 2.65;
@@ -196,7 +196,7 @@ const READS_THE_TAG: Clip = {
   },
 };
 
-const DO_NOT_OPEN = lineAt("ep3-12-pyranda", 0.35);
+const DO_NOT_OPEN = lineIn(22, "ep3-12-pyranda");
 const IT_SAYS: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 22),
   seconds: 2.5,

@@ -1,0 +1,420 @@
+{
+  "ep3-01-coilemur": {
+    "seconds": 1.162,
+    "lead": 0.1138,
+    "phrases": [
+      [
+        0.0,
+        1.16
+      ]
+    ],
+    "mouth": "sssoooos......oosssssssssss..ssssss"
+  },
+  "ep3-02-pyranda": {
+    "seconds": 4.437,
+    "lead": 0.0665,
+    "phrases": [
+      [
+        0.0,
+        0.73
+      ],
+      [
+        0.97,
+        1.66
+      ],
+      [
+        1.83,
+        4.44
+      ]
+    ],
+    "mouth": "sssooosssssssssssssssssss...ssooooosssssssssssssssss........ssooooooosss......sssssssss...ssoooossssssssssss.......ssssooosssssssssss"
+  },
+  "ep3-03-voltkit": {
+    "seconds": 3.65,
+    "lead": 0.0729,
+    "phrases": [
+      [
+        0.0,
+        1.36
+      ],
+      [
+        1.74,
+        2.48
+      ],
+      [
+        2.72,
+        3.65
+      ]
+    ],
+    "mouth": "..ssooosss..oooooosssss..oosssss....ssssss..........ssssssssoooooossssssss........ssssoooosssssooosssssssssss"
+  },
+  "ep3-04-pyranda": {
+    "seconds": 1.525,
+    "lead": 0.0862,
+    "phrases": [
+      [
+        0.0,
+        0.58
+      ],
+      [
+        0.75,
+        1.53
+      ]
+    ],
+    "mouth": "ssssssssoossoosss.....ssssssooossssssssoosss.."
+  },
+  "ep3-05-mossloth": {
+    "seconds": 1.361,
+    "lead": 0.1787,
+    "phrases": [
+      [
+        0.0,
+        1.36
+      ]
+    ],
+    "mouth": ".sssooooossooooooooooooooossssssss..ssss."
+  },
+  "ep3-06-coilemur": {
+    "seconds": 3.137,
+    "lead": 0.1084,
+    "phrases": [
+      [
+        0.0,
+        3.14
+      ]
+    ],
+    "mouth": ".....sssssssoooooosssssssssssss..ssssss..sssssssssssssss....sssss..oosssssss.ooooooossssssssss"
+  },
+  "ep3-07-pyranda": {
+    "seconds": 2.871,
+    "lead": 0.0639,
+    "phrases": [
+      [
+        0.0,
+        0.68
+      ],
+      [
+        1.09,
+        2.87
+      ]
+    ],
+    "mouth": ".....ssooooooooooosss............ssssssssssssss.oossssssoooosssoooossssssssoossoossss."
+  },
+  "ep3-08-coilemur": {
+    "seconds": 2.49,
+    "lead": 0.0554,
+    "phrases": [
+      [
+        0.0,
+        1.14
+      ],
+      [
+        1.51,
+        2.49
+      ]
+    ],
+    "mouth": "s..ssooossssssoossssssssssoooosss............ssssoosssss.oosssssssooosssss."
+  },
+  "ep3-09-voltkit": {
+    "seconds": 1.415,
+    "lead": 0.0706,
+    "phrases": [
+      [
+        0.0,
+        0.38
+      ],
+      [
+        0.74,
+        1.42
+      ]
+    ],
+    "mouth": "....ssssoos............sssssooooooosssssss"
+  },
+  "ep3-10-coilemur": {
+    "seconds": 3.104,
+    "lead": 0.0964,
+    "phrases": [
+      [
+        0.0,
+        1.34
+      ],
+      [
+        1.69,
+        3.1
+      ]
+    ],
+    "mouth": ".ssssssssssssssssooooooooooooooooooossss............ssooos..ssoosss....sss.ooooooosssssssssss"
+  },
+  "ep3-11-coilemur": {
+    "seconds": 5.177,
+    "lead": 0.0826,
+    "phrases": [
+      [
+        0.0,
+        1.63
+      ],
+      [
+        1.86,
+        5.18
+      ]
+    ],
+    "mouth": "ssssoossoosssssooooosssssssss...sooosssssssssssss.......ssssoo..ssssssssssssooooos.....ssss...ssssssssssssssoos..sssssssssssssssssssssooosssss..oooooosssss"
+  },
+  "ep3-12-pyranda": {
+    "seconds": 1.946,
+    "lead": 0.0594,
+    "phrases": [
+      [
+        0.0,
+        0.69
+      ],
+      [
+        0.89,
+        1.95
+      ]
+    ],
+    "mouth": "ssssssssssssooooosss.......ssssooooooos..ossss..soosssss.."
+  },
+  "ep3-13-coilemur": {
+    "seconds": 2.764,
+    "lead": 0.2128,
+    "phrases": [
+      [
+        0.0,
+        1.31
+      ],
+      [
+        1.89,
+        2.76
+      ]
+    ],
+    "mouth": "ssssooooooooooosssssssssssoooooooooosss..................sssssooossss...oooosssssss"
+  },
+  "ep3-14-coilemur": {
+    "seconds": 1.495,
+    "lead": 0.1486,
+    "phrases": [
+      [
+        0.0,
+        1.5
+      ]
+    ],
+    "mouth": "sssoos..ssssoosss.....sssssssoooooss...ssssss"
+  },
+  "ep3-15-coilemur": {
+    "seconds": 5.628,
+    "lead": 0.0846,
+    "phrases": [
+      [
+        0.0,
+        1.36
+      ],
+      [
+        1.53,
+        1.66
+      ],
+      [
+        1.83,
+        4.21
+      ],
+      [
+        4.43,
+        5.63
+      ]
+    ],
+    "mouth": "ssssoooossssss...sss..ssssoooooooooossss......oo.......oos..sso...sssssoos........ossssss..ssoooooos......sssoos...ooossssssss.......ssooosss..........sssssssssooosssss."
+  },
+  "ep3-16-voltkit": {
+    "seconds": 0.984,
+    "lead": 0.0574,
+    "phrases": [
+      [
+        0.0,
+        0.98
+      ]
+    ],
+    "mouth": "soo...ssssooo....sssssssssss.."
+  },
+  "ep3-17-coilemur": {
+    "seconds": 3.074,
+    "lead": 0.2503,
+    "phrases": [
+      [
+        0.0,
+        1.33
+      ],
+      [
+        2.0,
+        3.07
+      ]
+    ],
+    "mouth": "..ss......oooosssssooosssssoosssoossss.......................soosssoo.sssssoo.ssssssssssssss"
+  },
+  "ep3-18-coilemur": {
+    "seconds": 1.737,
+    "lead": 0.2265,
+    "phrases": [
+      [
+        0.0,
+        1.74
+      ]
+    ],
+    "mouth": "sssssssss...sssssssssssssssssssssssoooooooooosssss.."
+  },
+  "ep3-19-mossloth": {
+    "seconds": 1.313,
+    "lead": 0.187,
+    "phrases": [
+      [
+        0.0,
+        0.14
+      ],
+      [
+        0.35,
+        1.31
+      ]
+    ],
+    "mouth": "sooo......soooooossssssoossssss...sssss"
+  },
+  "ep3-20-voltkit": {
+    "seconds": 1.488,
+    "lead": 0.2396,
+    "phrases": [
+      [
+        0.0,
+        1.49
+      ]
+    ],
+    "mouth": "s...ssssss...........ssssssssoooos..ssssssss."
+  },
+  "ep3-21-pyranda": {
+    "seconds": 3.128,
+    "lead": 0.065,
+    "phrases": [
+      [
+        0.0,
+        3.13
+      ]
+    ],
+    "mouth": ".ssoosssssssssssssssss...sssoooooooooossoosssss...........sssssoossssoooo.ssssssoooosssssssss."
+  },
+  "ep3-22-mossloth": {
+    "seconds": 1.911,
+    "lead": 0.1806,
+    "phrases": [
+      [
+        0.0,
+        1.91
+      ]
+    ],
+    "mouth": "ssssssooooooooooooossssssssssss....ooooooossss...soooooss"
+  },
+  "ep3-23-coilemur": {
+    "seconds": 2.537,
+    "lead": 0.1103,
+    "phrases": [
+      [
+        0.0,
+        0.3
+      ],
+      [
+        0.83,
+        1.61
+      ],
+      [
+        2.02,
+        2.54
+      ]
+    ],
+    "mouth": "ssooossss................sssssoooooosssss..sssss.............os.osssooossss."
+  },
+  "ep3-24-voltkit": {
+    "seconds": 2.668,
+    "lead": 0.0604,
+    "phrases": [
+      [
+        0.0,
+        1.37
+      ],
+      [
+        1.74,
+        2.67
+      ]
+    ],
+    "mouth": "sooossssssssoosssssssssssssssss........os............ss.oossssssssss......ssssss"
+  },
+  "ep3-25-shadopus": {
+    "seconds": 2.975,
+    "lead": 0.1291,
+    "phrases": [
+      [
+        0.0,
+        1.07
+      ],
+      [
+        1.52,
+        2.98
+      ]
+    ],
+    "mouth": "soooossssssoooooossssssssooossssss............sooooossssssooosssss..osssoosssss..ssssssss"
+  },
+  "ep3-26-coilemur": {
+    "seconds": 1.703,
+    "lead": 0.0824,
+    "phrases": [
+      [
+        0.0,
+        0.3
+      ],
+      [
+        0.51,
+        1.7
+      ]
+    ],
+    "mouth": "soooooss.......ssssso......sssoo.ssssssoooossssssss"
+  },
+  "ep3-27-shadopus": {
+    "seconds": 1.398,
+    "lead": 0.1046,
+    "phrases": [
+      [
+        0.0,
+        1.4
+      ]
+    ],
+    "mouth": "..sooooooosssss....soooosssssoooosssssssss"
+  },
+  "ep3-n1-pyranda-follow": {
+    "seconds": 3.215,
+    "lead": 0.068,
+    "phrases": [
+      [
+        0.0,
+        3.21
+      ]
+    ],
+    "mouth": "ssooooossssssssssssssss..ssssssssssssss......sssssooss......sssssssss..sssssssssssooooosssssssss"
+  },
+  "ep3-n2-voltkit-forty": {
+    "seconds": 4.019,
+    "lead": 0.0369,
+    "phrases": [
+      [
+        0.0,
+        4.02
+      ]
+    ],
+    "mouth": "...oooss....oooossss..ssssooooossssssss.........soo....sssss....ssssssoossssss.oooossssss..sooossss....sssssoossssssssss."
+  },
+  "ep3-n3-pyranda-we-did": {
+    "seconds": 1.209,
+    "lead": 0.1455,
+    "phrases": [
+      [
+        0.0,
+        1.21
+      ]
+    ],
+    "mouth": "sssssssssssssss.....sssooooosssssss."
+  }
+}

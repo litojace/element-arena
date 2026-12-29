@@ -1,0 +1,109 @@
+/** The film as it is cut: how long each shot is, and when its lines start.
+ *  The clips take their lines' starts from here and are held to these lengths
+ *  (series-ep3-lengths.test.ts); the sound and the joined film read both. */
+
+/** Line files of episode-3/order-final.json, and when each one's first word
+ *  is said, in seconds of its shot. */
+type Lines = Readonly<Record<string, number>>;
+const shot = (lasts: number, lines: Lines = {}) => ({ lasts, lines });
+
+/** In the film's order, by the shots' names in plan/shots.md. */
+const CUT = [
+  ["1", shot(3, { "ep3-01-coilemur": 1.45 })],
+  ["2", shot(1)],
+  ["2b", shot(1.38)],
+  ["3", shot(1.9)],
+  ["4", shot(5, { "ep3-02-pyranda": 0.35 })],
+  ["5", shot(4.3, { "ep3-n1-pyranda-follow": 0.2 })],
+  ["6", shot(4.7, { "ep3-n2-voltkit-forty": 0.3 })],
+  ["7", shot(2.4, { "ep3-n3-pyranda-we-did": 0.62 })],
+  ["8", shot(1.1)],
+  ["9", shot(4.2, { "ep3-03-voltkit": 0.35 })],
+  ["10", shot(2.2)],
+  ["11", shot(2.3, { "ep3-04-pyranda": 0.3 })],
+  ["12", shot(2.1, { "ep3-05-mossloth": 0.62 })],
+  ["13", shot(2)],
+  ["14", shot(3.9, { "ep3-06-coilemur": 0.18 })],
+  ["15", shot(1.7)],
+  ["16", shot(3.6, { "ep3-07-pyranda": 0.4 })],
+  ["17", shot(3.2, { "ep3-08-coilemur": 0.3 })],
+  ["18", shot(1.8)],
+  ["19", shot(2, { "ep3-09-voltkit": 0.3 })],
+  ["20", shot(3.9, { "ep3-10-coilemur": 0.25 })],
+  ["21", shot(6, { "ep3-11-coilemur": 0.45 })],
+  ["22", shot(2.5, { "ep3-12-pyranda": 0.35 })],
+  ["23", shot(4.4, { "ep3-13-coilemur": 1.45 })],
+  ["24", shot(1.1)],
+  ["25", shot(1.7)],
+  ["26", shot(1.2)],
+  ["27", shot(2.8, { "ep3-01-coilemur": 0.95 })],
+  ["28", shot(1.2)],
+  ["29", shot(3, { "ep3-14-coilemur": 1.05 })],
+  ["30", shot(6.4, { "ep3-15-coilemur": 0.45 })],
+  ["31", shot(1.3)],
+  ["32", shot(1.1)],
+  ["33", shot(1.4)],
+  ["34", shot(1.5)],
+  ["35", shot(3)],
+  ["36", shot(1.6, { "ep3-16-voltkit": 0.5 })],
+  ["37", shot(1.8)],
+  ["38", shot(1.5)],
+  ["39", shot(1.8)],
+  ["40", shot(4, { "ep3-17-coilemur": 0.5 })],
+  ["41", shot(1.1)],
+  ["42", shot(2.2)],
+  ["43", shot(1.9)],
+  ["44", shot(4.5, { "ep3-18-coilemur": 0.35, "ep3-19-mossloth": 2.75 })],
+  ["45", shot(2.2)],
+  ["46", shot(3.1, { "ep3-20-voltkit": 1.45 })],
+  ["47", shot(2.4)],
+  ["47b", shot(1.6)],
+  ["48", shot(1.5)],
+  ["49", shot(1.4)],
+  ["50", shot(6.3, { "ep3-21-pyranda": 0.4, "ep3-22-mossloth": 4.2 })],
+  ["51", shot(1.4)],
+  ["52", shot(3.3, { "ep3-23-coilemur": 0.45 })],
+  ["53", shot(3.7, { "ep3-24-voltkit": 0.92 })],
+  ["54", shot(1.2)],
+  ["55", shot(2.5)],
+  ["56", shot(1.5)],
+  ["57", shot(1.5)],
+  // (Whoever says these two is not seen to speak: no clip has their mouth.)
+  ["58", shot(5.6, { "ep3-25-shadopus": 1.6 })],
+  ["59", shot(3.4, { "ep3-26-coilemur": 1.7 })],
+  ["60", shot(3.1, { "ep3-27-shadopus": 1.45 })],
+  ["61", shot(1.2)],
+  ["62", shot(5.5)],
+] as const satisfies readonly (readonly [string, ReturnType<typeof shot>])[];
+
+export interface CutShot {
+  name: string;
+  /** In seconds of the film. */
+  at: number;
+  lasts: number;
+  lines: Lines;
+}
+const FPS = 30;
+/** A shot has whole frames, as many as film-frames.ts draws of it. */
+const onFrames = (seconds: number) => Math.round(seconds * FPS) / FPS;
+
+let ends = 0;
+export const CUT_SHOTS: readonly CutShot[] = CUT.map(
+  ([name, { lasts, lines }]) => {
+    const it = { name, at: ends, lasts: onFrames(lasts), lines };
+    ends = onFrames(ends + it.lasts);
+    return it;
+  },
+);
+export const FILM_SECONDS = ends;
+export function cutShot(name: string): CutShot {
+  const found = CUT_SHOTS.find((it) => it.name === name);
+  if (!found) throw new Error(`Episode 3 has no shot "${name}"`);
+  return found;
+}
+/** When a shot's line starts, in seconds of the shot. */
+export function startOfLine(name: string, line: string) {
+  const at = cutShot(name).lines[line];
+  if (at === undefined) throw new Error(`Shot ${name} doesn't say "${line}"`);
+  return at;
+}

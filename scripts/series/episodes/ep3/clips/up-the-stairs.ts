@@ -9,7 +9,7 @@ import type { Actor } from "../cast/roof-actors";
 import { raisedHead } from "../props/raised-head";
 import { BAG, FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
 /** One small jump: when, how long, how high in champion's heights. */
 type Hop = readonly [from: number, long: number, high: number];
@@ -56,7 +56,7 @@ const BURSTS_OUT: Clip = {
   },
 };
 
-const FORTY_FLOORS_LINE = lineAt("ep3-02-pyranda", 0.35);
+const FORTY_FLOORS_LINE = lineIn(4, "ep3-02-pyranda");
 /** Four pulls on its belly, and how far each brings it. */
 const PULLS = [0.15, 0.95, 1.75, 2.9] as const,
   PULL = { long: 0.55, far: 0.035 } as const;
@@ -110,7 +110,7 @@ const CRAWLS_OUT: Clip = {
   },
 };
 
-const NOBODY_CLIMBS = lineAt("ep3-n2-voltkit-forty", 0.3),
+const NOBODY_CLIMBS = lineIn(6, "ep3-n2-voltkit-forty"),
   NOBODY_AT = 2.2,
   /** "Up", and each "forty". */
   BEATS_AT = [0.6, 0.98, 3.4] as const;

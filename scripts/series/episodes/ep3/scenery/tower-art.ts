@@ -4,9 +4,9 @@ import { rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import type { Pen } from "../../ep2/kitchen/materials";
 import { painted } from "../../ep2/kitchen/surfaces";
 import { wetBricks } from "../roof/walls";
+import { FLOORS } from "../plan/moments";
 
-export const FLOORS = 40,
-  FLOOR = 300;
+export const FLOOR = 300;
 export const TOWER = { wide: 1840, high: FLOORS * FLOOR + 110 } as const;
 /** The stairwell, across the wall, and its windows above each floor. */
 const STAIRWELL = { x: 1010, wide: 300 } as const;

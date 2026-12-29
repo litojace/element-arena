@@ -1,13 +1,12 @@
 /**
  * Makes the episode's sound:
- *   npx tsx scripts/series/render-sound.mts <folder>
+ *   npx tsx scripts/series/render-sound.mts <folder> [ep1 | ep3]
  * writes `sound.wav`, leveled for a phone's feed, and each stem on its own.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { EPISODE_1 } from "./episodes/ep1/episode";
-import { fileURLToPath } from "node:url";
+import { soundOf } from "./episodes/sound-of";
 import { speakerFrom } from "./sound/takes";
 import { RATE } from "./sound/dsp";
 import { loudnessOf, RAISED_DB, TARGET } from "./sound/loudness";
@@ -17,12 +16,11 @@ import { writeWav } from "./sound/wav";
 /** The peak nothing passes (dBFS). */
 const CEILING_DB = -2;
 
-const TAKES = fileURLToPath(new URL("./episodes/ep1/takes", import.meta.url));
-
-const [folder] = process.argv.slice(2);
+const [folder, episode = "ep1"] = process.argv.slice(2);
 if (!folder) throw new Error("Say the folder to write the sound to");
 mkdirSync(folder, { recursive: true });
-const { whole, stems } = mixScene(EPISODE_1.script, speakerFrom(TAKES));
+const { script, takes } = await soundOf(episode),
+  { whole, stems } = mixScene(script, speakerFrom(takes));
 for (const stem of STEMS)
   writeWav(join(folder, `stem-${stem}.wav`), stems[stem]);
 const raw = join(folder, "raw.wav");

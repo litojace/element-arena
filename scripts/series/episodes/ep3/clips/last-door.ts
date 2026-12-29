@@ -9,9 +9,9 @@ import type { Actor } from "../cast/roof-actors";
 import { KEYHOLE } from "../shots/keyhole";
 import { VISITORS } from "../shots/visitors";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
-const LAST_DOOR = lineAt("ep3-03-voltkit", 0.35),
+const LAST_DOOR = lineIn(9, "ep3-03-voltkit"),
   /** It leans in at "And...", and comes back glad at "not". */
   PEEKS = [1.65, 2.05] as const,
   NOT_AN_OVEN = 3;
@@ -91,7 +91,7 @@ const DING: Clip = {
   },
 };
 
-const AN_ELEVATOR = lineAt("ep3-04-pyranda", 0.3),
+const AN_ELEVATOR = lineIn(11, "ep3-04-pyranda"),
   /** "...ELEVATOR", and its two hard beats. */
   ELEVATOR_AT = 1.02;
 const THERE_WAS_ONE: Clip = {

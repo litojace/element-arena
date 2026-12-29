@@ -21,9 +21,10 @@ import {
 } from "../shots/morning";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 import { swungTail } from "./swinging";
 import { tailBetween } from "./tail-between";
+import { LANDINGS } from "../plan/moments";
 
 /** It breathes in, and shakes once. */
 const BREATHES = [0.02, 0.38] as const,
@@ -33,13 +34,17 @@ const FLIGHTS: Record<
   keyof Metal,
   { x: number; up: number; turn: number; leaves: number; lands: number }
 > = {
-  bucket: { x: 7.34, up: 0.2, turn: 14, leaves: 0.46, lands: 0.92 },
-  umbrella: { x: 7.28, up: 0.36, turn: 16, leaves: 0.5, lands: 1.2 },
-  spoon: { x: 7.46, up: 0.26, turn: 38, leaves: 0.54, lands: 1.1 },
-  bell: { x: 7.5, up: 0.18, turn: 12, leaves: 0.5, lands: 1.14 },
+  bucket: { x: 7.34, up: 0.2, turn: 14, leaves: 0.46, lands: LANDINGS.bucket },
+  umbrella: {
+    x: 7.28,
+    up: 0.36,
+    turn: 16,
+    leaves: 0.5,
+    lands: LANDINGS.umbrella,
+  },
+  spoon: { x: 7.46, up: 0.26, turn: 38, leaves: 0.54, lands: LANDINGS.spoon },
+  bell: { x: 7.5, up: 0.18, turn: 12, leaves: 0.5, lands: LANDINGS.bell },
 };
-/** The sound script's four clatters. */
-export const LANDINGS = Object.values(FLIGHTS).map(({ lands }) => lands);
 const flying = (metal: Metal, t: number, sways: number): Thing[] =>
   LET_GO.map(({ thing, falls, lies, ...to }) => {
     const from = FLIGHTS[thing],
@@ -101,7 +106,7 @@ const SHAKES_IT_OFF: Clip = {
   },
 };
 
-const COME_BACK = lineAt("ep3-23-coilemur", 0.45);
+const COME_BACK = lineIn(52, "ep3-23-coilemur");
 const HANDS_IT_BACK: Clip = {
   shot: shotOf(MORNING_SHOTS, 52),
   seconds: 3.3,
@@ -144,7 +149,7 @@ const HANDS_IT_BACK: Clip = {
   },
 };
 
-const TEN_MINUTES = lineAt("ep3-24-voltkit", 0.92),
+const TEN_MINUTES = lineIn(53, "ep3-24-voltkit"),
   PUTS_ON = [0.3, 0.78] as const;
 /** From before its belly, past the side of its head, on to it. */
 const hatOnItsWay = (hat: RoofThings["hat"], k: number) =>

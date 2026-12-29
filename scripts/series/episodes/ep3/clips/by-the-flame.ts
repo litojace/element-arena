@@ -13,7 +13,7 @@ import { AROUND_THE_FLAME, DARK, DROPS_AT } from "../shots/by-the-flame";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { byFlame } from "./flickers";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
 /** From a bead, which is all that shot 36 left, back to a flame. */
 const BEAD = 0.25;
@@ -106,7 +106,7 @@ const scaled = <P extends Record<"x" | "y" | "w" | "h", number>>(
   k: number,
 ): P => ({ ...art, x: art.x * k, y: art.y * k, w: art.w * k, h: art.h * k });
 
-const GONNA_LEAVE = lineAt("ep3-17-coilemur", 0.5);
+const GONNA_LEAVE = lineIn(40, "ep3-17-coilemur");
 const EVERYBODY_DOES: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 40),
   seconds: 4,

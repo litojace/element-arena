@@ -7,9 +7,9 @@ import { bows, tilts } from "../../ep2/cast/leaning";
 import { TOO_FRIENDLY } from "../shots/too-friendly";
 import { VISITORS } from "../shots/visitors";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 
-const NOBODY_ASKED = lineAt("ep3-05-mossloth", 0.62);
+const NOBODY_ASKED = lineIn(12, "ep3-05-mossloth");
 export const BLINKS_ONCE: Clip = {
   shot: shotOf(VISITORS, 12),
   seconds: 2.1,
@@ -31,7 +31,7 @@ export const BLINKS_ONCE: Clip = {
   },
 };
 
-const NOBODY_STAYS = lineAt("ep3-06-coilemur", 0.18),
+const NOBODY_STAYS = lineIn(14, "ep3-06-coilemur"),
   VISITORS_AT = 0.4,
   NOBODY_AT = 1.3,
   STAYS_AT = 2.65;

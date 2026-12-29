@@ -10,6 +10,7 @@ import { paintTruss, paintUnlitSign } from "../roof/neon";
 import { drawThreads } from "../roof/rain";
 import { paintClouds, type CloudArt } from "./clouds";
 import type { Scenery } from "./scenery";
+import { DROP_FALLS_AT } from "../plan/moments";
 
 const SECONDS = 1.6;
 const MOON = { x: 838, y: 300, r: 92 } as const;
@@ -20,8 +21,7 @@ const CHIN = 0.257 + 0.012;
 /** How far the banks slide, pixels a second: the nearer the faster. */
 const SLIDES = { far: -70, near: -430 } as const;
 /** When the drop starts to gather, lets go, and how fast it falls. */
-const DROP = { from: 0.2, falls: 1.08, pull: 7600, r: 17 } as const;
-export const DROP_FALLS_AT = DROP.falls;
+const DROP = { from: 0.2, falls: DROP_FALLS_AT, pull: 7600, r: 17 } as const;
 
 const moonOut = (t: number) => ease(t, 0.35, 1.05);
 

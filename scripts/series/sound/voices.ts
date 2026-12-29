@@ -8,6 +8,9 @@ const PAN: Partial<Record<CharacterId, number>> = {
   voltkit: 0,
   pyranda: 0.22,
   mossloth: -0.22,
+  cindrake: 0.1,
+  coilemur: -0.12,
+  shadopus: 0.16,
 };
 export function panOf(who: CharacterId): number {
   const pan = PAN[who];

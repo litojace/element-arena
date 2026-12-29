@@ -49,7 +49,9 @@ export function turnsGained(hz: number, t: number, climbs?: Stretch) {
     climbing = Math.min(x, lasts);
   return hz * CLIMBS * (climbing ** 2 / (2 * lasts) + x - climbing);
 }
-const bowed = (hz: number, t: number, bright: number, gained: number) => {
+/** One low note of two bows. `bright`, 0 to 1: how near; `gained`: the turns
+ *  it is ahead, where it has climbed. */
+export const bowed = (hz: number, t: number, bright: number, gained = 0) => {
   let sum = 0;
   for (let n = 1; n <= OVERTONES; n++) {
     const turn = 2 * Math.PI * n;

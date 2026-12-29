@@ -8,14 +8,9 @@ import { furBall } from "../props/puffball";
 import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { SHORT_CIRCUIT } from "../shots/short-circuit";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
+import { GOES_OUT } from "../plan/moments";
 
-/** When each goes out: near us first, and the further the longer it takes.
- *  The sound script's clacks fall on the same moments. */
-export const GOES_OUT = {
-  ...{ cat: 0.16, ramen: 0.36, open: 0.52, lamps: 0.68, doors: 0.8 },
-  rows: [0.94, 1.1, 1.3, 1.55, 1.86],
-} as const;
 const FADES = 0.09;
 const lit = (t: number, out: number) => 1 - ease(t, out, out + FADES);
 const nightAt = (t: number): Night => {
@@ -55,7 +50,7 @@ const ROW_BY_ROW: Clip = {
   },
 };
 
-const OOPS = lineAt("ep3-16-voltkit", 0.5),
+const OOPS = lineIn(36, "ep3-16-voltkit"),
   SLIPS = [0.12, 0.42] as const;
 const OOPS_IN_THE_DARK: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 36),

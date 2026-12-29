@@ -14,7 +14,8 @@ import { AROUND_THE_FLAME, boxBetween, HELD_OUT } from "../shots/by-the-flame";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { byFlame } from "./flickers";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
+import { KNOCKS } from "../plan/moments";
 
 /** It walks over from the left, slowly, turns its back to us and sits. */
 const WALKS = { from: 4.98, until: 0.9 } as const,
@@ -61,8 +62,6 @@ const SITS_DOWN: Clip = {
   },
 };
 
-/** KNOCK. KNOCK-KNOCK. The sound script's are on the same moments. */
-export const KNOCKS = [0.5, 1.02, 1.22] as const;
 const KNOCK: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 43),
   seconds: 1.9,
@@ -96,8 +95,8 @@ const KNOCK: Clip = {
   },
 };
 
-const SAY_HI = lineAt("ep3-18-coilemur", 0.35),
-  IT_DOES = lineAt("ep3-19-mossloth", 2.75);
+const SAY_HI = lineIn(44, "ep3-18-coilemur"),
+  IT_DOES = lineIn(44, "ep3-19-mossloth");
 const IT_DOES_THAT: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 44),
   seconds: 4.5,
@@ -186,7 +185,7 @@ const HOLDS_OUT_NUT: Clip = {
   },
 };
 
-const FIVE_MINUTES = lineAt("ep3-20-voltkit", 1.45),
+const FIVE_MINUTES = lineIn(46, "ep3-20-voltkit"),
   TAPS = { pace: 3.4, until: 0.95 } as const;
 /** The stairs, the three, a sigh. */
 const GIVES_IN: readonly FaceMark[] = [

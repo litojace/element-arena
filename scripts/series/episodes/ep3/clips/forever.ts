@@ -6,10 +6,10 @@ import { bump, ease } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import { HANGS_ON_TAIL } from "../shots/hangs-on-tail";
 import { shotOf, type Clip } from "./clip";
-import { lineAt, saying } from "./lines";
+import { lineIn, saying } from "./lines";
 import { idles, stuck } from "./stuck";
 
-const LINE = lineAt("ep3-13-coilemur", 1.45);
+const LINE = lineIn(23, "ep3-13-coilemur");
 /** Two beats, the light in its face, and "FOREVER". */
 const LIGHTS_UP = 1.25,
   FOREVER = 3.26;

@@ -30,6 +30,8 @@ export interface Stretch {
  *  `to`, which may be a moment into the next scene. */
 export interface MusicCue extends Stretch {
   piece: string;
+  /** 1 as it is made. */
+  loud?: number;
   /** Cut off in the middle, because something happens: a knock, a fall. */
   stops?: boolean;
   /** It drops to almost nothing for so long, and goes on. */

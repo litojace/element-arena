@@ -34,6 +34,9 @@ const RECORDED = {
   birds: { take: "birds1", level: -25, calls: true },
   /** One, far off, now and then. */
   "lone-bird": { take: "lone1", level: -30, calls: true },
+  /** Of a kitchen: a big oven's roar, and the room itself at night. */
+  "oven-fire": { take: "oven-fire", level: -28 },
+  "night-kitchen": { take: "night-kitchen", level: -38 },
 } as const satisfies Record<string, Recorded>;
 export type Nature = keyof typeof RECORDED;
 export const isNature = (kind: string): kind is Nature => kind in RECORDED;

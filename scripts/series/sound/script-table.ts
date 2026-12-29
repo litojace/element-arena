@@ -8,13 +8,14 @@ import type { Episode } from "../engine/episode";
 import type { MusicCue, Sound, Stretch } from "../engine/scene";
 import { takeOf, type Line } from "../engine/speech";
 import { hushesOf, isBed } from "./beds";
+import { SPOKEN_DB } from "./beside-voice";
 import { RATE, toDb } from "./dsp";
 import { makeSound } from "./foley";
 import { onPhone, windows } from "./heard";
 import { LEVEL } from "./mix";
 import { playMusic } from "./music";
 import { PIECE_NAMES, SOUND_NAMES } from "./names";
-import { besideSpoken, SPOKEN_RMS } from "./voices";
+import { besideSpoken } from "./voices";
 
 /** What one shot shows, from its cut on. */
 export interface Shot {
@@ -44,7 +45,6 @@ const LOUDNESS = [
   { from: -18, says: "soft" },
   { from: -Infinity, says: "faint" },
 ] as const;
-const SPOKEN_DB = toDb(SPOKEN_RMS * LEVEL.voice);
 /** This far under its loudest a sound has gone. */
 const GONE_DB = 30;
 function heardAs(it: Sound) {
