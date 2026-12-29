@@ -1,6 +1,6 @@
 # Episode 2: the oven, the spoon, the bubble and the flame (after cut 3b)
 
-Decided by the council on December 29, 2026 (PT). It replaces shots 1, 30 to 43 of cut 3b (`da8f49072`) wherever the two differ.
+Decided by the council on December 29, 2026 (PT). It replaces shots 1, 27, 28 and 30 to 43 of cut 3b (`da8f49072`) wherever the two differ.
 No spoken line changes and none is added. **The owner is right in all four points.** The slide was our own mistake: we asked for
 Voltkit hanging on behind and never asked what pulls the box.
 
@@ -52,8 +52,41 @@ their places.
 | **42b** | 1.5        | B, wide: Mossloth, the others looking up                                                                                                   | Mossloth's paw is held out at last; it looks straight ahead, not at the spoon. **Episode 1's bubble** grows round the falling spoon in 0.35 s, where the spoon is. The spoon nearly stops, turning like something in honey. The other three look up                                                                                                                                                                                        | The bubble, the sinking whistle and the slowly falling tune, all as in episode 1                                                     | Mossloth stopped time, far too late, for a spoon                  |
 | **43**  | 2.7 (−0.2) | B, as now                                                                                                                                  | The bubble sinks with the spoon in it. Three faces go down with it, Mossloth's last. In the last 0.2 s before the floor the bubble fades, as in episode 1, and the spoon drops the rest at its own speed. _Clonk_, 2.0 s. Nobody moves, 0.7 s                                                                                                                                                                                              | The same three go on. In episode 1 the tune's last note falls as the box lands; here **the _clonk_ is that last note**. Then nothing | All that magic, for this                                          |
 
-**The length.** Longer: 1.8 s. Shorter: 0.9 s in the table, and 0.3 s each from **10** (after the third chop) and **51** (before the box
-stands). 173.0 + 1.8 − 1.5 = **173.3 s** before the signature tune. If it runs over, take 32 first, never 42a or 43.
+**The length.** Longer: 1.8 s here and 0.8 s in 27 and 28 (below). Shorter: 0.9 s in the table; 0.3 s each from **10** (after the third chop) and **51** (before the box stands); 0.2 s each from **25**, **26** and **54**, 0.1 s from **24**. 173.0 + 2.6 − 2.2 = **173.4 s** before the signature tune; the limit is 173.6. If it runs over, take 32 first, never 42a or 43.
+
+## 27 and 28: the spark and the flour
+
+The owner (December 29) couldn't tell why lightning blows up a flour sack. We keep Voltkit's miss: it is the reason for the white, it is
+Voltkit's own fault, and it is funny. But now one sees what it wants, why it misses, and what the spark does to the sack.
+
+**The line of the shot is straight:** Voltkit's tail orb, raised over its head → Cindrake's head → the middle of the sack behind it. Whoever
+takes Cindrake's head away leaves the sack. Heights over the floor, from the kitchen map: about 1.1, 0.95 and 0.8 champions.
+
+**27 · 1.7 s (+0.4) · A, level, all in one picture:** sack, box, Cindrake on the bench, Voltkit whole on the floor at the right.
+
+| Second      | Action                                                                                                                                                                                                                                                                 | Sound                                              | Eye                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------- |
+| 0 to 0.6    | Cindrake pushes the box, spoon in its fist. Voltkit plants its feet and points one mitt at it, brows down. Its tail comes up over its head; the **orb swells**, threads of current run up the tail into it, its fur stands on end, light on its cheek and on the floor | A charge, rising; music a little back              | It wants Cindrake to stop                           |
+| 0.5 to 0.8  | The box catches on a joint in the marble. Cindrake drops its **head behind the box**, squeezes its eyes shut and pushes. (So it goes on until the oven)                                                                                                                | _Tock_                                             | It bends to push; it has seen nothing               |
+| 0.75 to 1.0 | The dart leaves the orb and flies straight. It parts the tip of Cindrake's head flame in two, just where the head was. Voltkit's eyes go after it                                                                                                                      | A dry _tzzk_                                       | Missed by a hair                                    |
+| 1.0 to 1.4  | **It strikes the middle of the sack:** a dent, a white-gold star. Current crawls over the cloth, along the seams. The sack **swells**, round, rounder; the ear of wheat on it stretches; the first stitches jump, a jet of flour out of each                           | Crackle, cloth creaking, stitches: _pip, pip, pip_ | It can't hold                                       |
+| 1.4 to 1.7  | **It bursts at the seams.** Two flaps of cloth fly out, the white comes from between them, to all sides and at us. The push tips Cindrake off the bench, toward us; the box only slides a little. (That is why Cindrake leaps up from the floor in 30)                 | A deep, soft _WHUMP_; music dead                   | The sack did that, and the spark did it to the sack |
+
+**28 · 2.2 s (+0.4) · A, near, on Voltkit's face,** to us, its eyes exactly where the two eyes will be in the white, and where its face is in
+29:
+
+| Second      | Action                                                                                                                                                                  | Sound                                             | Eye                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------- |
+| 0 to 0.45   | Mitt still pointing. The eyes grow round, the mouth very small, the ears go down: **oops**. White light on its face, then the wall of flour rolls over it from the left | The rush of flour coming                          | It knows whose fault that is |
+| 0.45 to 2.2 | All white. Two eyes, shut; they open; one blink                                                                                                                         | As now, with the quick tiny steps under the white | as now                       |
+
+**The dart** is 2.0's own, `skill-fx/voltkit/spark-dart.ts` on `claude/game-2-0`: a small cut bolt, **gold round a white-hot heart**, turning
+on its long axis as it flies, a bright streak behind it that ends in a point, sparks off its tail, and light on what it passes. In the
+game it is flicked off the **tail**, not thrown with the paws; so it is here. Blue-white is only the orb's own light. On the sack it
+snaps into three bits, as in the game. No arc, and no flat sign.
+
+**After it:** in 29 to 31 the sack lies slack and open where it stood, its two flaps of cloth on the bench. The white covers everything from
+0.45 s in 28 until 29, about 1.75 s, as the clue needs.
 
 ## The spoon before and after
 
