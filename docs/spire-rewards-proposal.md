@@ -1,8 +1,8 @@
-> **Chủ game duyệt ĐỢT 1** (29/12/2026, khoảng 2:30 AM PT: "Duyệt đợt 1 Spire"), bắt đầu sau khi 2.0 ra mắt. Đợt 2 và 3 chưa duyệt: xem lại sau 4 tuần của đợt 1. Hình 7 món còn chờ chọn mẫu.
+> **Chủ game duyệt ĐỢT 1** (29/12/2026, khoảng 2:30 AM PT: "Duyệt đợt 1 Spire") và muốn **có luôn trong 2.0** ("làm lại spire để vô 2.0 luôn, delay xíu ko sao"). Đợt 2 và 3 chưa duyệt: xem lại sau 4 tuần của đợt 1. Hình 7 món còn chờ chọn mẫu.
 
 # Đề xuất: làm Spire đáng leo
 
-29/12/2026. Bắt đầu sau khi 2.0 ra mắt.
+29/12/2026. Đợt 1 làm trong 2.0.
 
 ## Tóm tắt
 
