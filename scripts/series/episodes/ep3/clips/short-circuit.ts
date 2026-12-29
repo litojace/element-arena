@@ -33,7 +33,7 @@ const BEST_NIGHT_EVER = lineIn(30, "ep3-15-coilemur");
 const HOPS = { pace: 1.7, high: 0.17, aside: 0.045 } as const;
 const HOT_FEET: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 30),
-  seconds: 6.4,
+  seconds: 6.2,
   moves(t, { who: [coilemur, ghost, pyranda] }) {
     const hop = t * HOPS.pace,
       up = HOPS.high * Math.abs(Math.sin(Math.PI * hop)),
@@ -93,7 +93,7 @@ const ON_THE_RAIL: Clip = {
   faces: {
     voltkit: [
       { from: 0, mood: "determined" },
-      { from: 0, mood: "surprised", gaze: "down-left", plain: true },
+      { from: 0, mood: "surprised", gaze: "down-left" },
     ],
   },
   moves(t, { who: [voltkit], lights = [] }) {
@@ -127,7 +127,6 @@ const ON_THE_RAIL: Clip = {
                 arms,
                 tail: TAILS.streams,
                 mood: "determined" as const,
-                plain: false,
               }
             : t >= LOOKS_DOWN
               ? { gaze: "down-left" as const }

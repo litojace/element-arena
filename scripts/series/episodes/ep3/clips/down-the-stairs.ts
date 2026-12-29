@@ -26,7 +26,7 @@ const CLOSE_BY: TailPose = { bends: [-14, 24, 64, 88, 100] };
 
 export const DOWN_THE_STAIRS: Clip = {
   shot: shotOf(FORTY_FLOORS, 5),
-  seconds: 4.3,
+  seconds: 4,
   faces: {
     pyranda: [
       { from: 0, mood: "worried", gaze: "left" },

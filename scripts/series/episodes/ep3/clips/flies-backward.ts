@@ -59,7 +59,7 @@ export const COLD_OPEN: Clip = {
     return {
       lens: facing(
         mix(-0.35, -0.2, follows),
-        mix(3.7, 3.5, follows),
+        mix(3.6, 3.5, follows),
         UNDER_THE_WORDS,
       ),
       things: taut ? [liveWire(...wire, 2, t)] : [],

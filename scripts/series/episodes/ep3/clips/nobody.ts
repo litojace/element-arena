@@ -12,7 +12,7 @@ import { lineIn, saying } from "./lines";
 const NOBODY_ASKED = lineIn(12, "ep3-05-mossloth");
 export const BLINKS_ONCE: Clip = {
   shot: shotOf(VISITORS, 12),
-  seconds: 2.1,
+  seconds: 2.4,
   moves(t, { who: [mossloth] }) {
     return {
       who: [
@@ -37,7 +37,7 @@ const NOBODY_STAYS = lineIn(14, "ep3-06-coilemur"),
   STAYS_AT = 2.65;
 export const BEAMS: Clip = {
   shot: shotOf(TOO_FRIENDLY, 14),
-  seconds: 3.9,
+  seconds: 3.7,
   moves(t, { who: [coilemur] }) {
     const hop =
         bump(t, VISITORS_AT, VISITORS_AT + 0.3) +

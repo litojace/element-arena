@@ -104,7 +104,7 @@ const KICKING: Clip = {
 const NOT_HOLDING = lineIn(20, "ep3-10-coilemur");
 const EMPTY_MITTS: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 20),
-  seconds: 3.9,
+  seconds: 3.7,
   moves(t, _, { metal }) {
     // Up at "holding", wide apart at "close", and there they stay.
     const up = ease(t, 0.25, 0.65),

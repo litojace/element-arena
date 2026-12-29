@@ -46,7 +46,7 @@ const boxOnTail = ({ x, y }: Actor["at"]) => ({
 /** Voltkit after the rail: round with fur, its eyes as round. */
 const puffball = (look: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "down", at: { x: 6.75, y: -0.9, up: 0 } },
-  ...{ mood: "surprised", mouth: "small", plain: true, layer: 3 },
+  ...{ mood: "surprised", mouth: "small", layer: 3 },
   arms: both(FRONT.startled),
   behind: [furBall()],
   before: [furSnaps()],
@@ -135,7 +135,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "voltkit", facing: "left", at: ON_RAIL, legs: PLANTED },
-          ...{ mood: "surprised", mouth: "small", plain: true },
+          ...{ mood: "surprised", mouth: "small" },
           ...{ box: { onHead: true, tip: 7 }, tail: TAILS.stiff },
           arms: both(SIDE.farReaches, SIDE.reaches),
           act: (s) => leansBack(s, 7),

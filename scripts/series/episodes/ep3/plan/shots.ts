@@ -122,7 +122,7 @@ export const SHOTS: readonly Shot[] = [
       sound:
         "The stairwell's hollow air; the walking tune loses its low string, then its last note; one drip cuts it",
       lines: ["ep3-n1-pyranda-follow"],
-      quiet: 0.7,
+      quiet: 0.4,
     },
     {
       ...{ from: "close", at: -4.55, wide: 2.6 },
@@ -178,7 +178,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's open mouth",
       sound: "Rain",
       lines: ["ep3-04-pyranda"],
-      quiet: 0.5,
+      quiet: 0.4,
     },
     {
       ...{ from: "along", at: -7.3, wide: 1.9 },
@@ -187,7 +187,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Mossloth's face",
       sound: "Rain",
       lines: ["ep3-05-mossloth"],
-      quiet: 0.3,
+      quiet: 0.6,
     },
   ]),
   ...inPart("Visitors!", "neon", [
@@ -209,7 +209,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The huge shining eyes",
       sound: "The toy piano",
       lines: ["ep3-06-coilemur"],
-      quiet: 0.35,
+      quiet: 0.15,
     },
     {
       ...{ key: "three-clinks", from: "close", at: 8.6, wide: 2.2 },
@@ -268,7 +268,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Two empty mitts",
       sound: "Half a second of nothing after the line",
       lines: ["ep3-10-coilemur"],
-      quiet: 0.5,
+      quiet: 0.3,
     },
   ]),
   ...inPart("Stay forever", "neon", [
@@ -341,7 +341,7 @@ export const SHOTS: readonly Shot[] = [
       pose: "flies-backward",
       lines: ["ep3-01-coilemur"],
       again: true,
-      quiet: 1.3,
+      quiet: 1.1,
     },
     {
       ...{ key: "run-2", from: "facing", at: 1.7, wide: 3.6 },
@@ -374,7 +374,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Coilemur's hopping feet and beaming face",
       sound: "Coals hiss; hops",
       lines: ["ep3-15-coilemur"],
-      quiet: 0.35,
+      quiet: 0.15,
     },
     {
       ...{ key: "run-3", from: "facing", at: -0.6, wide: 3.8 },
@@ -435,7 +435,7 @@ export const SHOTS: readonly Shot[] = [
       light: "going-dark",
       sound: "Rain alone",
       lines: ["ep3-16-voltkit"],
-      quiet: 0.4,
+      quiet: 0.8,
     },
   ]),
   ...inPart("Five shadows", "flame", [
@@ -459,7 +459,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The still one",
       sound:
         "The low note goes on; the ink tune's second bow; the rain a little thinner; NO accent on the fifth shadow",
-      quiet: 1.5,
+      quiet: 2,
     },
     {
       ...{ key: "drop", from: "facing", at: 6.1, wide: 3.4 },
@@ -588,7 +588,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's face, then the one eye",
       sound: "Dawn",
       lines: ["ep3-21-pyranda", "ep3-22-mossloth"],
-      quiet: 0.4,
+      quiet: 0.7,
     },
     {
       ...{ from: "facing", at: 7, wide: 3 },
@@ -616,7 +616,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The hat",
       sound: "Hat elastic",
       lines: ["ep3-24-voltkit"],
-      quiet: 0.8,
+      quiet: 1.1,
     },
     {
       ...{ from: "close", at: 7.4, wide: 2.2 },
@@ -636,7 +636,7 @@ export const SHOTS: readonly Shot[] = [
         "The three in the glass from the front, the camera level; Coilemur from behind, right, waving. Cut to the badge before the cab has sunk 0.15 of a champion, the 7 held at least 0.8 s before that",
       subject: "The 7 behind the glass",
       sound: "Bell, doors, motor sinking; the goodbye phrase",
-      quiet: 2.5,
+      quiet: 2.3,
     },
     {
       ...{ key: "badge", from: "close", at: 3.4, wide: 0.5 },
@@ -668,7 +668,7 @@ export const SHOTS: readonly Shot[] = [
         "The eye's sliding string as it opens, the ink tune's last bow; from the open palm on only drips",
       pose: "arm-palm-up",
       lines: ["ep3-25-shadopus"],
-      quiet: 2.2,
+      quiet: 2,
     },
     {
       ...{ from: "close", at: 3.4, wide: 1.6 },
@@ -677,7 +677,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The smile coming",
       sound: "Two beats; then the toy piano, much too loud",
       lines: ["ep3-26-coilemur"],
-      quiet: 1.3,
+      quiet: 1.2,
     },
     {
       ...{ key: "oh-no", from: "along", at: 2.6, wide: 2.6 },
@@ -689,7 +689,7 @@ export const SHOTS: readonly Shot[] = [
       sound: "Spin; keys; eight wet slaps on iron; the bolts creak",
       pose: "arms-round-pipe",
       lines: ["ep3-27-shadopus"],
-      quiet: 1.5,
+      quiet: 1.7,
     },
     {
       ...{ from: "along", at: -8.6, wide: 1.6 },

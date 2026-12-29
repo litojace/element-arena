@@ -17,7 +17,7 @@ const WIDE = 0.85;
 
 export const PALM_UP: Clip = {
   shot: shotOf(SECOND_VISITOR, 58),
-  seconds: 5.6,
+  seconds: 5.4,
   moves(t, { who }) {
     // (It breathes: the pad is never quite still.)
     const breath = 0.02 * Math.sin(t * 2.4),

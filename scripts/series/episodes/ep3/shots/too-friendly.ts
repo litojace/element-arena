@@ -47,13 +47,13 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "pyranda", facing: "down" },
-          ...{ at: { x: 7.8, y: Y + 0.2, up: 0 }, tail: TAILS.low },
+          ...{ at: { x: 6.8, y: Y + 0.2, up: 0 }, tail: TAILS.low },
           ...{ mood: "worried", gaze: "right", says: "wide" },
           ...{ arms: both(FRONT.belly), turned: { ears: 0.4 } },
         },
         {
           ...{ id: "voltkit", facing: "down" },
-          ...{ at: { x: 6.8, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{ at: { x: 7.8, y: Y, up: 0 }, tail: TAILS.pleased },
           ...{ mood: "happy", mouth: "shut", box: { onHead: true } },
           arms: both(FRONT.balances),
         },

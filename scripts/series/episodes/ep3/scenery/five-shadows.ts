@@ -18,7 +18,7 @@ const leans = (t: number) =>
 
 export const FIVE_SHADOWS: Scenery = {
   key: "five-shadows",
-  seconds: 1.5,
+  seconds: 2,
   async opens() {
     takeOffVoltkitsHat();
     const shadows = await paintShadows(SHADOW),

@@ -9,7 +9,7 @@ import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { SHORT_CIRCUIT } from "../shots/short-circuit";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
-import { FUR_SINKS, GOES_OUT } from "../plan/moments";
+import { HAT_SLIPS, GOES_OUT } from "../plan/moments";
 
 const FADES = 0.09;
 const lit = (t: number, out: number) => 1 - ease(t, out, out + FADES);
@@ -52,35 +52,31 @@ const ROW_BY_ROW: Clip = {
 };
 
 const OOPS = lineIn(36, "ep3-16-voltkit"),
-  SLIPS = [0.12, 0.42] as const,
-  SINKS_TO = 0.55;
+  LOOKS_AT_IT = [0.12, 0.42] as const;
 const OOPS_IN_THE_DARK: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 36),
-  seconds: 1.6,
+  seconds: 2,
   moves(t, { who: [coilemur, puffball], lights = [] }, { hat }) {
-    const slips = ease(t, ...SLIPS),
+    const slips = ease(t, ...HAT_SLIPS),
+      // After the word nothing moves but the hat.
+      stirs = 1 - ease(t, HAT_SLIPS[0] - 0.12, HAT_SLIPS[0]),
       comes = clamp(0.35 + 0.65 * ease(t, 0, 0.6));
     return {
       state: { night: BLACKOUT },
       lights: lights.map((it) => ({ ...it, power: it.power * comes })),
       who: [
-        { ...coilemur, act: (s) => alive(s, t, 2.1, 0.7) },
+        { ...coilemur, act: (s) => alive(s, t, 2.1, 0.7 * stirs) },
         {
           ...{ ...puffball, says: undefined },
           glows: 0.5 * comes,
           mouth: saying(OOPS, t, "small" as const, "worried"),
-          behind: [
-            furBall(
-              0.2 + t * 0.3,
-              1 - SINKS_TO * ease(t, FUR_SINKS.from, FUR_SINKS.until),
-            ),
-          ],
+          behind: [furBall(0.2 + Math.min(t, HAT_SLIPS[0]) * 0.3)],
           before: [
             hatOn(hat, { x: mix(1, 10, slips), turn: mix(8, 34, slips) }),
           ],
           act(s) {
-            alive(s, t, 3.2, 0.7);
-            tilts(s, 4 * slips);
+            alive(s, t, 3.2, 0.7 * stirs);
+            tilts(s, 4 * ease(t, ...LOOKS_AT_IT));
             s.shut(blinks(t, [0.3]));
           },
         },

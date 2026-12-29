@@ -93,12 +93,12 @@ const ALL_NIGHT = lineIn(50, "ep3-21-pyranda"),
   LONG_BLINK = lineIn(50, "ep3-22-mossloth");
 /** One eye, slowly, and only one. */
 const OPENS = [3.65, 4.05] as const,
-  SHUTS = [5.9, 6.15] as const,
+  SHUTS = [6.13, 6.38] as const,
   /** Pyranda hears it, and looks. */
   HEARS = 4;
 const BLINKED_ONCE: Clip = {
   shot: shotOf(MORNING_SHOTS, 50),
-  seconds: 6.3,
+  seconds: 6.6,
   faces: {
     mossloth: [{ from: 0, mood: "normal" }],
     pyranda: [{ from: 0, mood: "worried", gaze: "left" }],

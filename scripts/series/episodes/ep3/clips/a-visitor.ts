@@ -11,16 +11,16 @@ import { lineIn, saying } from "./lines";
 
 const LINE = lineIn(59, "ep3-26-coilemur");
 /** The smile comes a little before its words. */
-const SMILES_AT = 1.42;
+const SMILES_AT = 1.02;
 const LOOKS: readonly FaceMark[] = [
   { from: 0, mood: "normal", gaze: "down" },
-  { from: 0.74, mood: "normal", gaze: "up-left" },
+  { from: 0.5, mood: "normal", gaze: "up-left" },
   { from: SMILES_AT, mood: "happy" },
 ];
 
 export const A_VISITOR: Clip = {
   shot: shotOf(SECOND_VISITOR, 59),
-  seconds: 3.4,
+  seconds: 3.3,
   faces: { coilemur: LOOKS },
   moves(t, { who }) {
     const { face, shut } = faceAt(t, LOOKS),
@@ -28,8 +28,8 @@ export const A_VISITOR: Clip = {
       ducks = bump(t, SMILES_AT, SMILES_AT + 0.24),
       hop =
         bump(t, SMILES_AT + 0.2, SMILES_AT + 0.52) +
-        0.7 * bump(t, 2.5, 2.78) +
-        0.5 * bump(t, 2.82, 3.08);
+        0.7 * bump(t, 2.1, 2.38) +
+        0.5 * bump(t, 2.42, 2.68);
     return {
       who: [
         {
@@ -43,7 +43,7 @@ export const A_VISITOR: Clip = {
             const long = 0.05 * hop - 0.06 * ducks;
             s.squash(1 - 0.7 * long, 1 + long);
             s.move(0, -6 * hop);
-            s.shut(Math.max(shut, blinks(t, [1.12], 0.2)));
+            s.shut(Math.max(shut, blinks(t, [0.78], 0.2)));
           },
         },
       ],

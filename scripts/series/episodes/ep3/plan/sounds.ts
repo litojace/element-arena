@@ -5,7 +5,7 @@ import {
   CLINKS,
   THICK_DROP,
   BOX_SLIDES,
-  FUR_SINKS,
+  HAT_SLIPS,
   GOES_OUT,
   KNOCKS,
   LANDINGS,
@@ -83,7 +83,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("cloth-drags", at, -14, { for: 0.55 }),
   ),
   "5": [
-    one("shaft-air", 0, "far", { for: 4.2 }),
+    one("shaft-air", 0, "far", { for: 3.9 }),
     one("deep-drip", 3.5, "beside"),
   ],
   "6": [one("pats", 0.62, "far"), one("pats", 3.42, "far")],
@@ -144,7 +144,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("cup", 0.86, "under"),
   ],
   "30": [
-    one("hot-coals", 0, "far", { for: 6.3 }),
+    one("hot-coals", 0, "far", { for: 6.1 }),
     ...all("pats", [0.4, 0.8, 1.2, 1.6, 2, 2.4, 3.2, 3.6, 4], "far"),
   ],
   "31": [
@@ -176,9 +176,8 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ...GOES_OUT.rows.map((at, far) => clack(far, at)),
   ],
   "36": [
-    one("rustle", 0.12, "far", { for: 0.3 }),
-    one("tired-breath", FUR_SINKS.from, "far", {
-      for: FUR_SINKS.until - FUR_SINKS.from,
+    one("rustle", HAT_SLIPS[0], "far", {
+      for: HAT_SLIPS[1] - HAT_SLIPS[0],
     }),
   ],
   "37": [
@@ -223,7 +222,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "55": [
     one("elevator-bell", 0, "beside"),
     one("elevator-doors", 0.05, "under", { for: 0.45 }),
-    one("motor", 1.3, "under", { for: 1.2 }),
+    one("motor", 1.3, "under", { for: 1 }),
   ],
   "56": [one("spoon-clinks", BADGE_CLINKS_AT, "front")],
   "57": [one("ink-creeps", 0, "under", { for: 1.5 })],
@@ -231,9 +230,9 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("eye-string", 0.2, "beside"),
     one("ink-creeps", 0.7, "far", { for: 0.7 }),
     one("arm-down", 1.38, "under"),
-    ...all("drip", [4.75, 5.35], "far"),
+    ...all("drip", [4.7, 5.2], "far"),
   ],
-  "59": [one("wood-ticks", 0.72, "far")],
+  "59": [one("wood-ticks", 0.48, "far")],
   "60": [
     one("tail-spins", 0, "beside", { for: 0.6 }),
     one("keys-fly", 0.32, "under", { for: 0.3 }),

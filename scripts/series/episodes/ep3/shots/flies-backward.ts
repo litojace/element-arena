@@ -59,7 +59,7 @@ export const onIt = (metal: RoofThings["metal"]): Stuck[] => [
 
 /** From lower and further off than elsewhere: the cat and OPEN 24H stand under
  *  the words "You're back!", in both shots that say them (1 and 27). */
-export const UNDER_THE_WORDS = { y: Y, horizon: 1050, eyeUp: 0.95 } as const;
+export const UNDER_THE_WORDS = { y: Y, horizon: 1147, eyeUp: 0.75 } as const;
 export const FLIES_BACKWARD: RoofShot = {
   shot: 1,
   lens: facing(-0.2, 3.5, UNDER_THE_WORDS),

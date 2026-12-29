@@ -19,8 +19,8 @@ export const BREATHS = [
   { in: 3.3, from: 3.42, until: 3.68 },
 ] as const;
 
-/** Shot 36: the fur sinks, with a small pff. */
-export const FUR_SINKS = { from: 1.28, until: 1.6 } as const;
+/** Shot 36: after "...Oops." the hat slips, and nothing else moves. */
+export const HAT_SLIPS = [1.52, 1.86] as const;
 /** Shot 37: the box comes the last hand's width from the tail, under the two
  *  mitts: when, and how far, in cm. */
 export const BOX_SLIDES = { from: 0.08, until: 0.42, far: 13 } as const;

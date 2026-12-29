@@ -50,7 +50,7 @@ function whirls(t: number): CoilTail {
 
 export const HIDES_BEHIND_PIPE: Clip = {
   shot: shotOf(SECOND_VISITOR, 60),
-  seconds: 3.1,
+  seconds: 3.3,
   moves(t, _, ready) {
     const { keys, badge } = ready.staff,
       tail = whirls(t),

@@ -16,12 +16,14 @@ import {
 } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
 
-const SECONDS = 2.5;
+const SECONDS = 2.3;
 /** The doors shut, the 7 is held, and the cab is off, slowly at first. */
 const DOORS = [0.05, 0.5] as const,
-  SINKS_AT = 1.35;
+  SINKS_AT = 1.35,
+  /** By then it would be as far down as where it is seen to leave. */
+  LEFT_AT = 2.5;
 const sunkAt = (t: number) =>
-  CAB_SUNK.leaves.to * (Math.max(0, t - SINKS_AT) / (SECONDS - SINKS_AT)) ** 2;
+  CAB_SUNK.leaves.to * (Math.max(0, t - SINKS_AT) / (LEFT_AT - SINKS_AT)) ** 2;
 
 /** A raised arm waves; one that hangs stays as it is. */
 const RAISED = 90;

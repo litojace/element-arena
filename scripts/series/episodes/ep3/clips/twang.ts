@@ -64,7 +64,7 @@ const THUNK_AT = 0.3,
   PAT = 0.26;
 const DRIED: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 27),
-  seconds: 2.8,
+  seconds: 2.6,
   moves(t, { who }, { metal, towel }) {
     const [coilemur, voltkit] = who,
       pats = PATS_AT.reduce((sum, at) => sum + bump(t, at, at + PAT), 0),

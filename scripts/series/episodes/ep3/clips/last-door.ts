@@ -96,7 +96,7 @@ const AN_ELEVATOR = lineIn(11, "ep3-04-pyranda"),
   ELEVATOR_AT = 1.02;
 const THERE_WAS_ONE: Clip = {
   shot: shotOf(VISITORS, 11),
-  seconds: 2.3,
+  seconds: 2.2,
   moves(t, { who: [voltkit, pyranda] }) {
     const flung = ease(t, ELEVATOR_AT - 0.12, ELEVATOR_AT + 0.1),
       beats =
