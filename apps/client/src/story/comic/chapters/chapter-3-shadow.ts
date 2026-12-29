@@ -85,7 +85,8 @@ const FRIENDS: ComicActor[] = [
     pose: "idle",
     facing: "left",
     emptyHands: true,
-    spot: { x: 81.5, bottom: FRONT, height: 34 },
+    // (Clear of the yard's right post on every phone.)
+    spot: { x: 81, bottom: FRONT, height: 34 },
   },
   {
     who: "you",

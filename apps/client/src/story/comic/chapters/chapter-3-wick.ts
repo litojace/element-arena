@@ -94,7 +94,7 @@ export const CHAPTER_3_WICK: Comic = {
               echo: "dense",
               begins: { x: -14 },
               legs: [{ at: 1200, ms: 3000, to: { x: 0 } }],
-              spot: { x: 55, bottom: 22, height: 21 },
+              spot: { x: 60, bottom: 22, height: 21 },
             },
             {
               who: "shadopus",
@@ -125,7 +125,7 @@ export const CHAPTER_3_WICK: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 45.5, bottom: 13, height: 35 },
+              spot: { x: 50.5, bottom: 13, height: 35 },
             },
             {
               who: "glim",
@@ -146,8 +146,9 @@ export const CHAPTER_3_WICK: Comic = {
             {
               who: "wick",
               line: "story.ch3.wick.guard",
-              left: 23,
-              right: 52,
+              // (Over Wick, not over you, in Japanese too.)
+              left: 21,
+              right: 55,
               top: 6,
               at: 3000,
             },

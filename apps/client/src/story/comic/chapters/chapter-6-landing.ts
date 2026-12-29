@@ -799,9 +799,9 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.landing.onlyForYou",
-              left: 50,
-              right: 1,
-              top: 20,
+              left: 48,
+              right: 3,
+              top: 23,
               at: 2600,
             },
           ],

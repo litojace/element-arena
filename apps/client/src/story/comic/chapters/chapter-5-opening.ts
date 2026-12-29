@@ -51,7 +51,7 @@ const welcome: ComicPanel = {
         { at: 300, pose: "wave" },
         { at: 1900, pose: "jump" },
       ],
-      spot: { x: 27.5, bottom: 12, height: 27 },
+      spot: { x: 27.5, bottom: 13, height: 27 },
     },
     {
       who: "wombolder",
@@ -59,7 +59,7 @@ const welcome: ComicPanel = {
       facing: "left",
       mood: "hurt",
       walkIn: { from: 10, ms: 1500 },
-      spot: { x: 46, bottom: 12, height: 42 },
+      spot: { x: 46, bottom: 13, height: 42 },
     },
     {
       who: "you",
@@ -68,7 +68,7 @@ const welcome: ComicPanel = {
       mood: "hurt",
       tag: true,
       walkIn: { from: 12, ms: 1700 },
-      spot: { x: 63, bottom: 12, height: 42 },
+      spot: { x: 59, bottom: 13, height: 40 },
     },
     {
       who: "tidefin",
@@ -76,7 +76,7 @@ const welcome: ComicPanel = {
       facing: "left",
       mood: "hurt",
       walkIn: { from: 14, ms: 1900 },
-      spot: { x: 83, bottom: 12, height: 40 },
+      spot: { x: 83, bottom: 13, height: 40 },
     },
   ],
   cues: [{ at: 200, cue: "shimmer", volume: 0.6 }],

@@ -266,14 +266,14 @@ export const CHAPTER_3_GARDENER: Comic = {
               ...bramble,
               mood: "normal",
               moods: [{ at: 2300, mood: "hurt" }],
-              spot: { x: 37, bottom: 6, height: 43 },
+              spot: { x: 35, bottom: 6, height: 43 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 8.5, bottom: 13, height: 39 },
+              spot: { x: 8, bottom: 13, height: 39 },
             },
             {
               who: "inkpurrCopy",
@@ -290,17 +290,17 @@ export const CHAPTER_3_GARDENER: Comic = {
             {
               who: "bramble",
               line: "story.ch3.gardener.forgets",
-              // (Well past you: its tail is the next one's.)
-              left: 17,
-              right: 56,
+              // (Clear of you, in Japanese too.)
+              left: 16,
+              right: 58,
               top: 1,
               at: 500,
             },
             {
               who: "bramble",
               line: "story.ch3.gardener.favorite",
-              left: 42,
-              right: 14,
+              left: 38,
+              right: 20,
               top: 5,
               at: 2000,
             },

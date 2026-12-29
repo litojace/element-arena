@@ -413,7 +413,8 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "sit",
             facing: "right",
             mood: "listening",
-            spot: { x: 22, bottom: ROW.island, height: 46 },
+            // (Beside the reeds, not in them, on a long phone too.)
+            spot: { x: 24, bottom: ROW.island, height: 46 },
           },
           {
             who: "tidelotl",

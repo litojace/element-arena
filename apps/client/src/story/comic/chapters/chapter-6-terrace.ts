@@ -281,7 +281,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               line: "story.ch6.terrace.lateLaugh",
               left: 62,
               right: 4,
-              top: 7,
+              top: 10,
               at: 3300,
             },
           ],

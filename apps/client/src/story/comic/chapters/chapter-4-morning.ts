@@ -105,8 +105,8 @@ const firstLight: ComicPanel = {
     {
       who: "snoozaku",
       line: "story.ch4.morning.anyoneHungry",
-      left: 64,
-      right: 3,
+      left: 61,
+      right: 6,
       top: 8,
       at: 2400,
     },
