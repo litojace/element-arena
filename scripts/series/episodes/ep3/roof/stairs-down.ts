@@ -28,7 +28,7 @@ const BLACK: RGB = [6, 4, 12];
  *  inside the stairs' house, or it would stick out behind it from the side. */
 const LANDING = 0.087,
   TREADS = 4,
-  TREAD = { deep: 0.27, down: 0.16 } as const;
+  TREAD = { deep: 0.27, down: 0.1 } as const;
 /** Walls stand this far outside the doorway's own edges. */
 const ASIDE = 0.12;
 const X0 = STAIRS_DOOR.x0 - ASIDE,
@@ -39,7 +39,7 @@ const EDGE_Y = STAIRS.front - LANDING,
 const RAIL = { up: 1.05, thick: 0.05 } as const;
 
 /** 1 at the door to 0 where nothing is seen any more. */
-const lightAt = (step: number) => (1 - step / (TREADS + 0.4)) ** 2.2;
+const lightAt = (step: number) => (1 - step / (TREADS + 0.4)) ** 1.5;
 
 function paintTread(step: number) {
   const w = (X1 - X0) * CM,

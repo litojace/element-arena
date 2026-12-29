@@ -2,7 +2,11 @@
 import type { Clip } from "./clip";
 import { COME_CLOSER } from "./come-closer";
 import { STAYS_FOREVER } from "./forever";
-import { DID_IT_FOLLOW } from "./did-it-follow";
+import { DOWN_THE_STAIRS } from "./down-the-stairs";
+import { KNEES_STILL_SHAKE } from "./knees-still-shake";
+import { LAST_DOOR_CLIPS } from "./last-door";
+import { UP_THE_STAIRS } from "./up-the-stairs";
+import { WHY_NOBODY_STAYS } from "./why-nobody-stays";
 import { GOODBYE } from "./goodbye";
 import { BADGE_CLINKS } from "./badge-clinks";
 import { SINKS_WITH_THE_7, THE_FREEZE } from "./count-again";
@@ -14,7 +18,11 @@ import { PALM_UP } from "./palm-up";
 import { STUCK } from "./stuck";
 
 export const CLIPS: readonly Clip[] = [
-  ...DID_IT_FOLLOW,
+  ...UP_THE_STAIRS,
+  DOWN_THE_STAIRS,
+  KNEES_STILL_SHAKE,
+  ...LAST_DOOR_CLIPS,
+  WHY_NOBODY_STAYS,
   BLINKS_ONCE,
   BEAMS,
   COME_CLOSER,

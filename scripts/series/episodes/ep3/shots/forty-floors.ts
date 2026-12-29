@@ -12,7 +12,7 @@ import type { RoofShot } from "./shot";
 const Y = -1.7;
 const OPEN = { stairsDoor: 1 } as const;
 /** Where Pyranda let go of it, from its crawl to the shut door. */
-const BAG = { x: -5.5, y: Y + 0.12, up: 0 } as const;
+export const BAG = { x: -5.5, y: Y + 0.12, up: 0 } as const;
 const ON_HEAD = { onHead: true } as const;
 /** From the front, its ears down, in radians. */
 const EARS_LOW = { ears: 0.4 } as const;
@@ -60,12 +60,12 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     }),
   },
   {
-    // From the right and near, or the frame hides the rail going down. (The
-    // steps themselves would need an eye far too high over Pyranda.)
+    // From above, or the landing's edge hides the steps; Pyranda is beside the
+    // doorway, so that the dark stays open.
     shot: 5,
     lens: {
-      ...lowBy({ x: -3.9, y: 1, up: 1.4 }, 2.2, Y, 560),
-      middle: { x: 1040, y: 560 },
+      ...lowBy({ x: -4.36, y: 0.7, up: 2.1 }, 2.55, Y, 330),
+      middle: { x: 600, y: 330 },
     },
     state: OPEN,
     staged: ({ bagOnFloor }) => ({
@@ -73,7 +73,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "pyranda", facing: "up", sits: 1 },
-          ...{ at: { x: -4.5, y: Y + 0.2, up: 0 }, tail: TAILS.low },
+          ...{ at: { x: -4.05, y: Y + 0.05, up: 0 }, tail: TAILS.low },
           ...{ arms: both(FRONT.lap), turned: EARS_LOW },
           act: (s) => tilts(s, -5),
         },

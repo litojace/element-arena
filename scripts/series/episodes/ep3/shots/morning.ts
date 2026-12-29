@@ -20,17 +20,19 @@ const Y = 0;
 /** They sleep on where the night left them. */
 const asleep = (ready: RoofThings) => ASLEEP_ON_TAIL.staged(ready);
 const BOX_PLACE = { x: 5.66, y: 1.55 } as const;
-/** Awake at last, up from its place at the blanket's end: it kept watch all
- *  night. Clear of the sleepers, so that all four faces show. */
-const onGuard = (look: Partial<Actor>): Actor => ({
+/** Awake at last: it kept watch all night. */
+const onGuard = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
   ...{ id: "pyranda", facing: "down", tail: TAILS.stiff, layer: 3 },
-  at: { x: 7.28, y: 0.5, up: 0 },
   ...look,
 });
+/** Close to the box there is room for whole heads only: who would be cut in
+ *  half sleeps on beside the picture. */
+const sleepsOn = (ready: RoofThings, seen: readonly Actor["id"][]) => {
+  const { who, ...rest } = asleep(ready);
+  return { rest, sleepers: who.filter(({ id }) => seen.includes(id)) };
+};
 /** The place by the bricks where all have stood up. */
 const QUILT = foldedQuilt({ x: 8.35, y: -0.75, up: 0 });
-/** The 7 and all four of them: one steady camera, from the find to the line. */
-const FOUR_AND_BOX = facing(6.23, 2.9, { y: BOX_PLACE.y, horizon: 470 });
 const box = (x: number, y: number) => ({
   ...{ x, y, up: 0 },
   seen: { view: { turn: -18, above: 7 } },
@@ -121,17 +123,18 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 49,
-    lens: FOUR_AND_BOX,
+    lens: facing(5.66, 1.6, { y: BOX_PLACE.y, horizon: 110 }),
     state: MORNING,
     staged(ready) {
-      const { who, ...rest } = asleep(ready);
+      const { rest, sleepers } = sleepsOn(ready, ["mossloth", "coilemur"]);
       return {
         ...rest,
         who: [
-          ...who.filter(({ id }) => id !== "pyranda"),
+          ...sleepers,
+          // Its eyes come up behind the lid.
           onGuard({
-            ...{ mood: "worried", gaze: "down-left", mouth: "small" },
-            arms: both(FRONT.hangs),
+            ...{ at: { x: 5.72, y: 1.2, up: 0.02 }, sits: 1 },
+            ...{ mood: "worried", gaze: "down", mouth: "small" },
           }),
         ],
       };
@@ -139,31 +142,24 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 50,
-    lens: FOUR_AND_BOX,
+    lens: facing(5.98, 2.1, { y: BOX_PLACE.y, horizon: 330 }),
     state: MORNING,
     staged(ready) {
-      const { who, ...rest } = asleep(ready);
+      const { rest, sleepers } = sleepsOn(ready, ["mossloth"]);
       return {
         ...rest,
         who: [
-          ...who.flatMap((it): Actor[] =>
-            it.id === "pyranda"
-              ? []
-              : it.id === "mossloth"
-                ? [
-                    {
-                      ...it,
-                      ...{ without: ["eyes"], act: (s) => tilts(s, 5) },
-                      before: [
-                        oneEyeShut({
-                          ...{ side: "left", aside: 13, up: 4.6, half: 6.4 },
-                        }),
-                      ],
-                    },
-                  ]
-                : [it],
-          ),
+          ...sleepers.map((it): Actor => ({
+            ...it,
+            ...{ without: ["eyes"], act: (s) => tilts(s, 5) },
+            before: [
+              oneEyeShut({
+                ...{ side: "left", aside: 13, up: 4.6, half: 6.4 },
+              }),
+            ],
+          })),
           onGuard({
+            ...{ at: { x: 6.46, y: 1.6, up: 0 } },
             ...{ mood: "surprised", says: "wide" },
             arms: both({ upper: 78, fore: 168 }).map((it) => ({
               ...it,
