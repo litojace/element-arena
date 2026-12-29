@@ -1,11 +1,7 @@
 {
   "about": "Episode 4, 15: one mitt back on the lid of the standing box, the other toward the bell",
   "eye": {
-    "to": [
-      20,
-      0,
-      34
-    ],
+    "to": [20, 0, 34],
     "off": 700,
     "above": 8,
     "far": 1700
@@ -25,16 +21,8 @@
     {
       "name": "ice",
       "shape": "block",
-      "at": [
-        0,
-        0,
-        -4
-      ],
-      "size": [
-        1600,
-        1600,
-        4
-      ],
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
       "color": "#dfe8f0",
       "mirror": 0.15
     },
@@ -42,77 +30,37 @@
       "name": "voltkit",
       "shape": "puppet",
       "pose": "scenes/voltkit-rings-by-the-box.json",
-      "at": [
-        0,
-        0,
-        0
-      ],
+      "at": [0, 0, 0],
       "onHead": {
-        "left eye": [
-          -10.6,
-          -23,
-          3
-        ],
-        "right eye": [
-          10.6,
-          -23,
-          3
-        ]
+        "left eye": [-10.6, -23, 3],
+        "right eye": [10.6, -23, 3]
       }
     },
     {
       "name": "hat",
       "shape": "cone",
-      "size": [
-        19,
-        19,
-        20.7
-      ],
+      "size": [19, 19, 20.7],
       "color": "#ff2fb0",
-      "at": [
-        44.59,
-        -14.12,
-        65.38
-      ],
+      "at": [44.59, -14.12, 65.38],
       "roll": 0.0,
       "tilt": -0.0
     },
     {
       "name": "pompom",
       "shape": "ball",
-      "size": [
-        7.6,
-        7.6,
-        7.6
-      ],
+      "size": [7.6, 7.6, 7.6],
       "color": "#ff2fb0",
-      "at": [
-        44.59,
-        -14.12,
-        83.98
-      ]
+      "at": [44.59, -14.12, 83.98]
     },
     {
       "name": "box",
       "shape": "the box",
       "times": 0.5,
       "number": 7,
-      "at": [
-        0,
-        0,
-        0
-      ],
+      "at": [0, 0, 0],
       "spots": {
-        "number top": [
-          25.6,
-          46,
-          55
-        ],
-        "number foot": [
-          25.6,
-          46,
-          8
-        ]
+        "number top": [25.6, 46, 55],
+        "number foot": [25.6, 46, 8]
       }
     }
   ],

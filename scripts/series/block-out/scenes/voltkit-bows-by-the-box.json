@@ -2,59 +2,32 @@
   "about": "Episode 4: bow",
   "place": "room",
   "camera": {
-    "middle": [
-      -10,
-      40
-    ],
+    "middle": [-10, 40],
     "wide": 170
   },
   "things": [
     {
       "is": "ground",
-      "room": [
-        0,
-        -100,
-        0
-      ],
-      "size": [
-        400,
-        300
-      ]
+      "room": [0, -100, 0],
+      "size": [400, 300]
     },
     {
       "is": "box",
-      "room": [
-        0,
-        -22.5,
-        0
-      ],
+      "room": [0, -22.5, 0],
       "deep": 45,
       "over": 1.5,
       "lid": 12
     }
   ],
   "touches": [
-    [
-      "forearmR",
-      "lid"
-    ],
-    [
-      "footL",
-      "floor"
-    ],
-    [
-      "footR",
-      "floor"
-    ]
+    ["forearmR", "lid"],
+    ["footL", "floor"],
+    ["footR", "floor"]
   ],
   "figures": [
     {
       "who": "voltkit",
-      "hips": [
-        -50.42,
-        0.03,
-        12.2
-      ],
+      "hips": [-50.42, 0.03, 12.2],
       "body": {
         "faces": "camera",
         "bow": 37.26,
@@ -64,33 +37,18 @@
       "paws": {
         "R": {
           "on": "lid.left",
-          "at": [
-            8.63,
-            0.69
-          ]
+          "at": [8.63, 0.69]
         },
         "L": {
-          "body": [
-            -14.08,
-            -5.94,
-            -21.31
-          ]
+          "body": [-14.08, -5.94, -21.31]
         }
       },
       "feet": {
         "L": {
-          "sole": [
-            -57.22,
-            1.47,
-            0
-          ]
+          "sole": [-57.22, 1.47, 0]
         },
         "R": {
-          "sole": [
-            -45.24,
-            2.01,
-            0
-          ]
+          "sole": [-45.24, 2.01, 0]
         }
       },
       "squash": {

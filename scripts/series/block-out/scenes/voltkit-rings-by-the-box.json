@@ -2,59 +2,32 @@
   "about": "Episode 4: bell",
   "place": "room",
   "camera": {
-    "middle": [
-      -10,
-      40
-    ],
+    "middle": [-10, 40],
     "wide": 170
   },
   "things": [
     {
       "is": "ground",
-      "room": [
-        0,
-        -100,
-        0
-      ],
-      "size": [
-        400,
-        300
-      ]
+      "room": [0, -100, 0],
+      "size": [400, 300]
     },
     {
       "is": "box",
-      "room": [
-        0,
-        -22.5,
-        0
-      ],
+      "room": [0, -22.5, 0],
       "deep": 45,
       "over": 1.5,
       "lid": 12
     }
   ],
   "touches": [
-    [
-      "forearmL",
-      "lid"
-    ],
-    [
-      "footL",
-      "floor"
-    ],
-    [
-      "footR",
-      "floor"
-    ]
+    ["forearmL", "lid"],
+    ["footL", "floor"],
+    ["footR", "floor"]
   ],
   "figures": [
     {
       "who": "voltkit",
-      "hips": [
-        39.45,
-        14.12,
-        11.36
-      ],
+      "hips": [39.45, 14.12, 11.36],
       "body": {
         "faces": "right",
         "bow": 14.0,
@@ -64,33 +37,18 @@
       "paws": {
         "L": {
           "on": "lid.right",
-          "at": [
-            23.41,
-            1.65
-          ]
+          "at": [23.41, 1.65]
         },
         "R": {
-          "body": [
-            7.8,
-            -15.3,
-            -20.56
-          ]
+          "body": [7.8, -15.3, -20.56]
         }
       },
       "feet": {
         "L": {
-          "sole": [
-            43.7,
-            7.98,
-            0
-          ]
+          "sole": [43.7, 7.98, 0]
         },
         "R": {
-          "sole": [
-            43.12,
-            19.42,
-            0
-          ]
+          "sole": [43.12, 19.42, 0]
         }
       },
       "squash": {
