@@ -17,7 +17,6 @@ import type { CharacterId } from "@arena/shared";
 import type { Mouth } from "./engine/talking-heads";
 import { isStressed, isVowel, shapesOf } from "./engine/lip-shapes";
 import {
-  PAUSE,
   SHORT_PAUSE,
   type SpokenMouth,
   type SpokenSound,
