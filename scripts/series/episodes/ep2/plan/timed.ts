@@ -34,13 +34,13 @@ const OPENS = 0.1;
 export function timedShots(): TimedShot[] {
   let at = 0;
   return SHOTS.map((shot, i) => {
-    let from = Math.min(shot.opens ?? OPENS, shot.quiet);
+    let from = shot.opens ?? OPENS;
     const lines = (shot.lines ?? []).map((id) => {
       const line = recorded.find((it) => it.id === id);
       if (!line)
         throw new Error(`Shot ${labelOf(NUMBERS[i])}: no recording of "${id}"`);
       const placed = { ...line, from };
-      from += line.seconds;
+      from += line.seconds + (shot.gap ?? 0);
       return placed;
     });
     const lasts = onFrame(

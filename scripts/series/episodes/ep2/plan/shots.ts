@@ -14,10 +14,13 @@ export interface Shot {
   about: string;
   /** Files of episode-2/order-final.json, without their folder and ending. */
   lines?: readonly string[];
-  /** Seconds without words: action, looks, breaths. */
+  /** Seconds without words: action, looks, breaths. Below 0 where a shot ends
+   *  in the quiet at the end of its last file. */
   quiet: number;
   /** So many of them before the first word; the rest comes after the last. */
   opens?: number;
+  /** So many of them between its two lines. */
+  gap?: number;
 }
 const inPart = (part: string, shots: readonly Omit<Shot, "part">[]) =>
   shots.map((shot) => ({ part, ...shot }));
@@ -30,7 +33,7 @@ export const SHOTS: readonly Shot[] = [
         "Low over the flour: the box shoots left to the red glow, Voltkit hanging on behind, two heel tracks",
       about: "the box, and Voltkit hanging on behind",
       lines: ["ep2-01-voltkit"],
-      quiet: 0.75,
+      quiet: 0.42,
     },
     {
       from: "card",
@@ -60,7 +63,7 @@ export const SHOTS: readonly Shot[] = [
         "From knee height, near: Voltkit, box 9 on its head, sweeps one arm out",
       about: "Voltkit and the 9 on its head",
       lines: ["ep2-02-voltkit"],
-      quiet: 0.4,
+      quiet: 0.23,
     },
     {
       from: "A",
@@ -76,7 +79,8 @@ export const SHOTS: readonly Shot[] = [
         "Pyranda alone, very near; of Voltkit only the end of its tail, in Pyranda’s paw",
       about: "Pyranda's face, its paw on Voltkit's tail",
       lines: ["ep2-03-pyranda"],
-      quiet: 0.2,
+      quiet: 0.37,
+      opens: 0.3,
     },
     {
       from: "A",
@@ -84,15 +88,16 @@ export const SHOTS: readonly Shot[] = [
         "The two walking, and we with them: the doors go by; Pyranda stops, Voltkit goes on",
       about: "Voltkit and Pyranda, both whole",
       lines: ["ep2-04-voltkit", "ep2-05-pyranda"],
-      quiet: 0.4,
+      quiet: 0.47,
+      gap: 0.28,
     },
     {
       from: "A",
       shows: "Voltkit stops mid-step; eyes left, right, up; stiff grin",
       about: "Voltkit's stiff grin",
       lines: ["ep2-06-voltkit"],
-      quiet: 1.6,
-      opens: 1.2,
+      quiet: 1.26,
+      opens: 1,
     },
   ]),
   ...inPart("The shadow", [
@@ -109,14 +114,14 @@ export const SHOTS: readonly Shot[] = [
       shows: "The three, close; Pyranda whispers",
       about: "Pyranda's frightened face",
       lines: ["ep2-07-pyranda"],
-      quiet: 0.6,
+      quiet: 0.41,
     },
     {
       from: "A",
       shows: "Mossloth squints and tilts its head",
       about: "Mossloth's squint",
       lines: ["ep2-08-mossloth"],
-      quiet: 1.2,
+      quiet: 0.78,
       opens: 0.6,
     },
     {
@@ -131,7 +136,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Cindrake waves the spoon",
       about: "Cindrake and its spoon",
       lines: ["ep2-09-cindrake"],
-      quiet: 0.2,
+      quiet: 0.18,
     },
   ]),
   ...inPart("Last door on the left", [
@@ -140,14 +145,14 @@ export const SHOTS: readonly Shot[] = [
       shows: "Voltkit, star eyes, chest out",
       about: "Voltkit's star eyes",
       lines: ["ep2-10-voltkit"],
-      quiet: 0.4,
+      quiet: 0.22,
     },
     {
       from: "A",
       shows: "Cindrake jabs the spoon down the row without looking",
       about: "the spoon pointing along the row",
       lines: ["ep2-11-cindrake"],
-      quiet: 0.2,
+      quiet: 0.08,
     },
     {
       from: "A",
@@ -168,7 +173,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Pyranda, ears flat, a sweat drop",
       about: "Pyranda's sweat drop",
       lines: ["ep2-12-pyranda"],
-      quiet: 0.2,
+      quiet: 0.24,
     },
     {
       from: "A",
@@ -196,7 +201,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Cindrake's face sinks to the box",
       about: "Cindrake's face an inch from the 9",
       lines: ["ep2-14-cindrake"],
-      quiet: 0.9,
+      quiet: 0.89,
       opens: 0.8,
     },
   ]),
@@ -206,14 +211,16 @@ export const SHOTS: readonly Shot[] = [
       shows: "Cindrake snatches the box and bolts left along the bench",
       about: "Cindrake with the box and its 9; Voltkit too late",
       lines: ["into-the-oven"],
-      quiet: 0.1,
+      quiet: 0.02,
+      opens: 0.05,
     },
     {
       from: "A",
       shows: "Voltkit lunges after it",
       about: "Voltkit's lunge",
       lines: ["not-butter"],
-      quiet: 0,
+      quiet: -0.07,
+      opens: 0,
     },
     {
       from: "A",
@@ -242,7 +249,7 @@ export const SHOTS: readonly Shot[] = [
         "Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints right to Mossloth's heel; Mossloth whole, as white as Voltkit, its two leaves fresh green",
       about: "the dent and the tiny prints; Voltkit white behind",
       lines: ["choo"],
-      quiet: 1.2,
+      quiet: 1.16,
       opens: 0.6,
     },
   ]),
@@ -261,15 +268,16 @@ export const SHOTS: readonly Shot[] = [
         "Voltkit on the box's back end, heels plowing; the pan whips past Mossloth: one step on, still short of the chestnut bag (its slow step is heard)",
       about: "Voltkit's heels plowing behind the box",
       lines: ["ep2-15-voltkit"],
-      quiet: 0.5,
+      quiet: 0.73,
+      opens: 0.6,
     },
     {
       from: "A",
       shows: "Mossloth looks left at the box, right at the cake box, and back",
       about: "Mossloth's eyes between two boxes",
       lines: ["ep2-16-mossloth"],
-      quiet: 1.4,
-      opens: 1.6,
+      quiet: 1.2,
+      opens: 1.3,
     },
     {
       from: "A",
@@ -277,7 +285,7 @@ export const SHOTS: readonly Shot[] = [
         "Voltkit dragged along, both mitts on the box, shrill; the glow on its face",
       about: "Voltkit's shriek, red with the glow",
       lines: ["ep2-17-voltkit"],
-      quiet: 0.3,
+      quiet: 0.27,
     },
     {
       from: "A",
@@ -292,7 +300,7 @@ export const SHOTS: readonly Shot[] = [
         'Pyranda alone at the right end, one chestnut; looks, shuts its eyes; its arm goes further back with each "sorry", and lets go on the third',
       about: "Pyranda alone, its last chestnut",
       lines: ["sorry"],
-      quiet: 1.2,
+      quiet: 1.22,
       opens: 0.9,
     },
     {
@@ -307,7 +315,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "The box half in the oven's mouth, Voltkit at it; the chestnut bursts and throws both up; the air rushes back in and the iron door SLAMS; dark",
       about: "the blast and the door that slams; Cindrake blown back",
-      quiet: 1.8,
+      quiet: 2,
     },
     {
       from: "B",
@@ -332,8 +340,8 @@ export const SHOTS: readonly Shot[] = [
         "Pyranda opens one eye, then the other; its tail glows; Mossloth still one step off",
       about: "Pyranda's one open eye",
       lines: ["ep2-18-pyranda"],
-      quiet: 0.9,
-      opens: 1,
+      quiet: 0.93,
+      opens: 0.9,
     },
     {
       from: "B",
@@ -342,8 +350,8 @@ export const SHOTS: readonly Shot[] = [
         "Mossloth takes its last step up beside it, well past the bag, and nods",
       about: "Mossloth's nod",
       lines: ["ep2-19-mossloth"],
-      quiet: 0.8,
-      opens: 0.5,
+      quiet: 0.57,
+      opens: 0.4,
     },
     {
       from: "B",
@@ -381,14 +389,14 @@ export const SHOTS: readonly Shot[] = [
         "Cindrake snatches the spoon, storms up, flame twice as tall; then sniffs",
       about: "Cindrake's tall flame",
       lines: ["my-oven"],
-      quiet: 0.7,
+      quiet: 0.44,
     },
     {
       from: "B",
       shows:
         "It nibbles the scorched piece, star eyes, sets it on the bare cake like a cherry",
       about: "the piece of chestnut on the cake",
-      quiet: 2.3,
+      quiet: 2.2,
     },
     {
       from: "B",
@@ -396,66 +404,66 @@ export const SHOTS: readonly Shot[] = [
         "Cindrake beams; far behind it, soft, one thin dark line creeps down the white wall",
       about: "Cindrake's beaming face",
       lines: ["ep2-20-cindrake"],
-      quiet: 0.2,
+      quiet: 0.25,
     },
     {
       from: "B",
       shows: "Voltkit pats off flour and asks",
       about: "Voltkit's question, half white",
       lines: ["ep2-21-voltkit"],
-      quiet: 0.2,
+      quiet: 0.16,
     },
     {
       from: "B",
       shows: "Cindrake answers, spoon up; the line behind it is longer",
       about: "Cindrake, spoon up",
       lines: ["ep2-22-cindrake"],
-      quiet: 0.2,
+      quiet: 0.07,
     },
     {
       from: "B",
       shows: "Voltkit's head turns to Pyranda, very slowly: the sandwich glare",
       about: "Voltkit's glare",
       lines: ["did-you-eat"],
-      quiet: 1.5,
-      opens: 1.4,
+      quiet: 1.3,
+      opens: 1.2,
     },
     {
       from: "B",
       shows: "Pyranda lifts the box and sinks behind it: only flat ears",
       about: "two flat ears over the box",
       lines: ["ep2-23-pyranda"],
-      quiet: 1.3,
-      opens: 0.7,
+      quiet: 1.06,
+      opens: 0.6,
     },
     {
       from: "B",
       shows:
         "It sets the box on the bench's end beside Mossloth, number to us, and fetches its bag",
       about: "the 9 beside Mossloth's back",
-      quiet: 2.4,
+      quiet: 2.1,
     },
     {
       from: "B",
       shows: "Cindrake munches; behind it there are two lines now",
       about: "Cindrake munching",
       lines: ["ep2-24-cindrake"],
-      quiet: 0.2,
+      quiet: 0.16,
     },
     {
       from: "B",
       shows: "The music droops; Pyranda, small",
       about: "Pyranda, small",
       lines: ["ep2-25-pyranda"],
-      quiet: 0.5,
-      opens: 0.3,
+      quiet: 0.71,
+      opens: 0.5,
     },
     {
       from: "B",
       shows: "Cindrake, chewing",
       about: "Cindrake, chewing",
       lines: ["polite"],
-      quiet: 0.5,
+      quiet: 0.36,
     },
   ]),
   ...inPart("Eight ink trails", [
@@ -484,35 +492,39 @@ export const SHOTS: readonly Shot[] = [
         "Dark: four pairs of eyes, all three flames (Cindrake's two, Pyranda's tail) down to dull beads that light nothing",
       about: "four pairs of eyes",
       lines: ["nobody-move", "wasnt-going"],
-      quiet: 0.9,
+      quiet: 1.4,
+      opens: 0.5,
+      gap: 0.47,
     },
     {
       from: "B",
       shows:
         "scritch… low, by the box: three pairs of eyes slide toward it, Mossloth's stay. scritch… the three look at each other: not you? Then nothing",
       about: "three pairs of eyes on one spot",
-      quiet: 2.8,
+      quiet: 3.1,
     },
     {
       from: "B",
       shows:
         "The three flames come back tiny, then the lamp over the box, and only that one: 8; slowly in",
       about: "the 8",
-      quiet: 2.3,
+      quiet: 2.4,
     },
     {
       from: "B",
       shows: "Pyranda stares at the number",
       about: "Pyranda's eyes on the 8",
       lines: ["number-eight"],
-      quiet: 0.5,
+      quiet: 0.73,
+      opens: 0.4,
     },
     {
       from: "B",
       shows: "Cindrake, its flame a flicker",
       about: "Cindrake's tiny flame",
       lines: ["ep2-26-cindrake"],
-      quiet: 0.3,
+      quiet: 0.37,
+      opens: 0.3,
     },
     {
       from: "B",
@@ -526,7 +538,7 @@ export const SHOTS: readonly Shot[] = [
       key: "the-end",
       shows: "Still. Did you see it? → Not the ink. → PART 3 →",
       about: "the eye and the 8",
-      quiet: 5.65,
+      quiet: 5.67,
     },
   ]),
 ];
