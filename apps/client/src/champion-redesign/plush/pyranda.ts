@@ -165,11 +165,11 @@ const ember = (k: Kit, glow: string, x: number, y: number) =>
 
 /** From behind: under its chestnuts and over its feet, soon a full brush. */
 export const PYRANDA_TAIL_BEHIND: Spine = [
-  [100, 161.4, 5],
-  [112, 162, 6.2],
-  [124, 160, 8.8],
-  [138, 154, 14],
-  [152, 144.6, 18.4],
+  [100, 161, 5],
+  [112, 164.6, 6.4],
+  [124.4, 164.4, 9],
+  [138.6, 158, 14],
+  [152.4, 146.4, 18.2],
   [162.6, 131, 18.4],
   [165.8, 116.4, 14.6],
   [167.2, 106, 9.4],

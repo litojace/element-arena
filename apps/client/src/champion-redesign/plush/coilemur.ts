@@ -157,10 +157,10 @@ const arc = (from: number, to: number, y: number, t: Tones) => {
 /** From behind: silver fur out of the middle of its back, over its feet. */
 export const COILEMUR_TAIL_BEHIND: Spine = [
   [100, 150, 7.4],
-  [110, 154.6, 8.4],
-  [121, 157, 9],
-  [134.4, 155.4, 9.8],
-  [142.4, 143.6, 10],
+  [109.6, 156.6, 8.4],
+  [121, 161.6, 9],
+  [134.4, 160.4, 9.8],
+  [142.6, 147.4, 10],
   [143, 124, 9.8],
   [148, 103, 10],
   [163, 95, 10],
@@ -168,7 +168,7 @@ export const COILEMUR_TAIL_BEHIND: Spine = [
   [177, 124, 9.6],
 ];
 /** Where the copper lies on its root: first silver fur, then the bands. */
-const ROOT_RINGS = [0.23, 0.42] as const;
+const ROOT_RINGS = [0.2, 0.36] as const;
 /** The tail: a steel horseshoe wound with fat copper rings. */
 function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   const [tip] = alongSpine(spine, 1, [1, 1]);

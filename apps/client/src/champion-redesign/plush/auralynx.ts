@@ -229,11 +229,11 @@ export const AURALYNX_TAIL: Spine = [
 ];
 /** From behind: thin, from just under the point of its keystone, over its feet. */
 export const AURALYNX_TAIL_BEHIND: Spine = [
-  [102, 163.8, 3],
-  [111.6, 163.6, 4.4],
-  [123.4, 161.4, 6.2],
-  [136, 156.6, 7.8],
-  [147.6, 150, 8.6],
+  [102, 162.6, 3],
+  [111, 165.4, 4.6],
+  [123, 166, 6.4],
+  [136, 161.4, 7.8],
+  [148, 152.4, 8.6],
   [153.4, 141, 8],
   [150, 130, 4],
 ];
