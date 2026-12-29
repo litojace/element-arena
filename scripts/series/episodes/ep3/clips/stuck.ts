@@ -148,9 +148,9 @@ const READS_THE_TAG: Clip = {
     return {
       who: stuck(metal, {
         swing: together(swing, {
-          right: -0.17 * comes + 0.05 * past,
+          right: -0.02 * comes + 0.05 * past,
           up: 0.12 * comes + 0.02 * past,
-          turn: -15 * comes + 9 * past,
+          turn: -11 * comes + 9 * past,
         }),
         kicks: kicks + 1.2 * comes,
         coilemur: {
