@@ -44,22 +44,40 @@ export function overlap(
   const middle = (from + to) / 2,
     half = Math.max(1, (to - from) * ABOUT_MIDDLE);
   let least = Infinity;
-  for (let x = Math.ceil(middle - half); x <= middle + half; x++)
-    if (above[x] && below[x])
-      least = Math.min(least, above[x].foot - below[x].top);
+  for (let x = Math.ceil(middle - half); x <= middle + half; x++) {
+    const [lies, wears] = [above[x], below[x]];
+    if (lies && wears) least = Math.min(least, lies.foot - wears.top);
+  }
   // (Its head is not under its middle at all.)
   return least === Infinity ? -Infinity : least;
 }
+/** The sheet its wearer is looked at on: so many pixels a rig unit however far
+ *  off they are, and where their feet are on it. */
+const LOOKED_AT = { width: 1000, height: 1200, unit: 6, feet: 1100 } as const;
 /** The same for what lies on somebody's head, in rig units: a champion is 85
  *  high. `drawIt` puts it in the picture its wearer is in. */
-export const restsOnHead = (studio: Studio, p: Placed, drawIt: Draw) =>
-  overlap(
-    {
-      over: drawIt,
-      under: (c) =>
-        atJoint({ ...studio, c }, p, "head", () =>
-          lay({ ...studio, c }, p, ["head"], "head"),
+export function restsOnHead(studio: Studio, p: Placed, drawIt: Draw) {
+  const { width, unit, feet } = LOOKED_AT,
+    zoom = unit / studio.sizeOf(p);
+  const closeUp =
+    (draw: Draw): Draw =>
+    (c) => {
+      c.translate(width / 2, feet);
+      c.scale(zoom, zoom);
+      c.translate(-p.x, -p.y);
+      draw(c);
+    };
+  return (
+    overlap(
+      {
+        over: closeUp(drawIt),
+        under: closeUp((c) =>
+          atJoint({ ...studio, c }, p, "head", () =>
+            lay({ ...studio, c }, p, ["head"], "head"),
+          ),
         ),
-    },
-    studio.canvas,
-  ) / studio.sizeOf(p);
+      },
+      LOOKED_AT,
+    ) / unit
+  );
+}

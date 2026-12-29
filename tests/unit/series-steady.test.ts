@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { alive } from "../../scripts/series/engine/acting";
-import { beats, mix } from "../../scripts/series/engine/time";
+import { alive, effort } from "../../scripts/series/engine/acting";
+import { beats, mix, startle } from "../../scripts/series/engine/time";
 import { turnOf } from "../../scripts/series/engine/turned";
 import { tremblesIn, type SpotAt } from "../../scripts/series/trembles";
 
@@ -40,6 +40,38 @@ describe("nothing in a film trembles", () => {
     // back: its two edges lean to different sides.
     const m = { a: 1, b: 0.01, c: 0.02, d: 1 };
     expect(turnOf(m)).toBeCloseTo(0.01, 4);
+  });
+  it("a head nods with a voice softly, however its mouth snaps", () => {
+    // Three short words.
+    const words = [
+      [1, 1.07],
+      [1.2, 1.3],
+      [1.45, 1.49],
+    ];
+    const speaks = (t: number) =>
+      words.some(([from, to]) => t >= from && t < to)
+        ? ("eek" as const)
+        : undefined;
+    const nods = Array.from({ length: 90 }, (_, frame) =>
+      effort(speaks, frame / 30, "voltkit"),
+    );
+    expect(Math.max(...nods)).toBeGreaterThan(0.4);
+    // How sharply it bends from one frame to the next: a step would be 0.28.
+    for (let i = 2; i < nods.length; i++)
+      expect(
+        Math.abs(nods[i] - 2 * nods[i - 1] + nods[i - 2]),
+        `at frame ${i}`,
+      ).toBeLessThan(0.15);
+  });
+  it("a body starts at a sound once, and doesn't shake", () => {
+    const starts = Array.from({ length: 45 }, (_, frame) =>
+      startle((frame - 10) / 30, 0),
+    );
+    expect(Math.max(...starts)).toBeCloseTo(1, 1);
+    // Up, down, and one give: never up again as far as an eye sees.
+    const down = starts.findIndex((it, i) => i > 13 && it <= 0);
+    expect(Math.max(...starts.slice(down))).toBeLessThan(0.03);
+    expect(Math.min(...starts)).toBeGreaterThan(-0.15);
   });
 });
 

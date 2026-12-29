@@ -122,7 +122,7 @@ const poseOf = ({
   without,
   plain,
 }: Actor): FigurePose => ({
-  ...{ facing, gaze, mood, act, plain, empty: true },
+  ...{ facing, gaze, mood, act, plain: plain ? 1 : 0, empty: true },
   mouth: says ? inMood({ shape: says, form: FORMS[says] }, mood) : mouth,
   ...(without ? { only: ALL_PARTS.filter((it) => !without.includes(it)) } : {}),
 });
@@ -329,14 +329,13 @@ export async function createRoofActors(
           ]),
           built = [{ p, view }];
         figures.drawAgain();
-        return [
-          ...measureLines(studio, built),
-          ...armSpots(built, studio.armsDrawn),
-        ].map((spot) => ({
-          ...spot,
-          x: spot.x - MEASURED.x + foot.x,
-          y: spot.y - MEASURED.y + foot.y,
-        }));
+        return [...measureLines(studio, built), ...armSpots(built, studio)].map(
+          (spot) => ({
+            ...spot,
+            x: spot.x - MEASURED.x + foot.x,
+            y: spot.y - MEASURED.y + foot.y,
+          }),
+        );
       }),
     /** Of those just stood there: how far the box or the hat on a head reaches
      *  into it, in rig units; below 0 there is air between them. */

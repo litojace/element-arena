@@ -19,7 +19,7 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
-import { bump, clamp, ease, jolt, mix, unsure } from "../../engine/time";
+import { bump, clamp, ease, mix, startle, unsure } from "../../engine/time";
 import { lightComesUp } from "../../places/time-card";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
@@ -213,7 +213,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       const dead = ease(t, 8.6, 9.3) * (1 - ease(t, 12.6, 12.9));
       const twitch = bump(t, 9.36, 9.48) + bump(t, 11.62, 11.74);
       s.shut(Math.max(0.42 * dead + 0.22 * twitch, blinks(t, [1.2, 5.4, 7])));
-      const start = jolt(t, SLOW.knock, 30, 7);
+      const start = startle(t, SLOW.knock);
       s.move(0, -7 * Math.max(0, start));
       s.squash(1 - 0.06 * start, 1 + 0.09 * start);
       s.p.ears.rotation += 0.12 * held(t);
@@ -227,12 +227,12 @@ const CHIN_UP = 3;
 /** One paw up beside its cheek, like a pupil who isn't sure. */
 const asking = (t: number) =>
   ease(t, SLOW.asks, SLOW.asks + 0.35) * (1 - ease(t, 8.7, 9.1));
-/** Gone at the knock: two ears over the table's edge, shaking a little. */
+/** Gone at the knock: two ears over the table's edge, not quite still. */
 const hidden = (t: number): Acting => ({
   facing: "down",
   mouth: "eek",
   act(s) {
-    s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.02 * Math.sin(t * 31);
+    s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.015 * unsure(t);
   },
 });
 function pyranda(t: number, speaks: Speaks): Acting {
@@ -255,7 +255,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
         0.04 * Math.sin(t * 2) +
         0.24 * Math.max(thunder, caught) +
         (isDown(t) ? SHAMED : 0);
-      const start = jolt(t, SLOW.thunder, 30, 6);
+      const start = startle(t, SLOW.thunder);
       s.move(0, -4 * Math.max(0, start) - hops(t));
       s.squash(1 - 0.04 * start, 1 + 0.06 * start);
       s.shut(blinks(t, [1.9, 6.2, 8.1, 10.9]));

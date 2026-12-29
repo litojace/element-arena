@@ -32,12 +32,25 @@ export type Speaks = (
   t: number,
   id: CharacterId,
 ) => Mouth | SpokenMouth | undefined;
+/** Moments about now, and how much each counts: a soft hump, nothing at its
+ *  ends. (Counted alike, each mouth that came or went would be a step.) */
+const HUMP = (() => {
+  const REACH = 0.22,
+    EACH_WAY = 12;
+  const at = Array.from({ length: 2 * EACH_WAY + 1 }, (_, i) => {
+    const share = (i - EACH_WAY) / (EACH_WAY + 1);
+    return { d: share * REACH, counts: 0.5 + 0.5 * Math.cos(share * Math.PI) };
+  });
+  const all = at.reduce((sum, { counts }) => sum + counts, 0);
+  return at.map(({ d, counts }) => ({ d, counts: counts / all }));
+})();
 /** How hard they are speaking, 0 to 1, for the body to follow: it swells and
- *  settles over a few frames where the mouth snaps. */
-export const effort = (speaks: Speaks, t: number, id: CharacterId) => {
-  const around = [-0.1, -0.07, -0.035, 0, 0.035, 0.07, 0.1];
-  return around.filter((d) => speaks(t + d, id)).length / around.length;
-};
+ *  settles softly where the mouth snaps. */
+export const effort = (speaks: Speaks, t: number, id: CharacterId) =>
+  HUMP.reduce(
+    (sum, { d, counts }) => sum + (speaks(t + d, id) ? counts : 0),
+    0,
+  );
 
 /** The mouths a scene's lines and cries give its speakers. */
 export const speaking =

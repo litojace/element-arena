@@ -254,6 +254,7 @@ npx tsx scripts/series/check-silence.mts <work folder>
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
 npx tsx scripts/series/check-trembles.mts
+npx tsx scripts/series/check-rests.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -718,6 +719,9 @@ it coming.
   `check-subjects.mts` fails where either isn't seen.
   `tests/unit/series-ears-by-box.test.ts` fails where an ear and the box would
   overlap from the front or from behind.
+- `check-rests.mts` measures in every frame that it touches the fur
+  (`props/rests-on.ts`). `onCrown` counts from the feet: where a head sinks or is
+  squashed under its load, place it from the head's own joint instead.
 - Only Voltkit's ears are known there: whoever else is to wear the box needs
   its own numbers first, and it throws until then.
 - The same goes for whatever leans on a head or is worn on it: ask which ear is
@@ -816,7 +820,7 @@ look at the edges of a still for each second of the film, side by side.
 ### No line trembles (the owner, 29 Dec, every episode)
 
 "phần vẽ nét vai hơi run run". The pictures were never too coarse; the numbers
-that move them were. Four causes, each mended where it starts:
+that move them were. Seven causes, each mended where it starts:
 
 - **A sign that flips.** Phaser's `matrix.rotation` turns over near level once a
   body leans and is squashed: a head laid over a lid jumped 10 px. Ask
@@ -827,6 +831,12 @@ that move them were. Four causes, each mended where it starts:
 - **Fear shaken into a body.** Fast little sines on a trunk, a head or an arm read
   as a bad drawing. Fear is in the mouth, the ears and the eyes; an arm that hesitates
   takes `unsure(t)`, slow and small.
+- **A start that rings.** `jolt` goes up and down six times a second: that is for
+  wood. A body starts once and gives a little: `startle` (`engine/time.ts`).
+- **A hop too short for its height.** Quick short steps threw a body 12 px up in
+  one frame. `gaitAt` lets it go as high as its time in the air allows.
+- **A voice counted in steps.** The nod with a word was a count of open mouths: it
+  went up in sevenths. `effort` (`engine/acting.ts`) is a soft hump now.
 - **A line that ends where another piece's edge is.** A shoulder's line faded out
   just under the scarf, so the scarf uncovered its tip in some frames. A line
   begins where it crosses the torso's own (`props/built-arm.ts`), the torso's runs on

@@ -5,6 +5,7 @@
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { placeOf } from "./arms";
+import { FRAME } from "./camera";
 import type { Built } from "./construction";
 import { newCanvas } from "./paint";
 import type { Placed } from "./stage";
@@ -13,34 +14,43 @@ import type { Studio } from "./studio";
 /** One spot on one line of a figure, in the picture's pixels. */
 export interface LineSpot {
   who: string;
+  /** Turned another way, it is another drawing. */
+  facing: string;
   /** Which piece, and which way round it. */
   spot: string;
   x: number;
   y: number;
   /** How far the drawn edge is from its own piece's joint along that way, in
-   *  the picture's pixels; none where nothing is drawn. */
+   *  the picture's pixels. */
   out?: number;
 }
 /** The pieces a figure's outline is made of. */
-const PIECES: readonly Part[] = ["head", "body"];
+const PIECES: readonly Part[] = ["head", "ears", "body"];
 /** Ways round a piece, from its joint, in degrees: 0 is up. */
 const WAYS = [-120, -80, -40, 0, 40, 80, 120] as const;
 /** A ray's length, in rig units, and its samples a pixel. */
 const RAY = 75,
   FINE = 4;
-const sheet = newCanvas(1080, 1920);
+const sheet = newCanvas(FRAME.width, FRAME.height);
+/** Nearer to an edge than this, it is the picture's edge that was found. */
+const AT_EDGE = 3;
+const isInPicture = (x: number, y: number) =>
+  x > AT_EDGE &&
+  y > AT_EDGE &&
+  x < FRAME.width - AT_EDGE &&
+  y < FRAME.height - AT_EDGE;
 
 /** Shoulder, elbow and paw of every arm the film bends itself. */
 export const armSpots = (
   built: readonly Built[],
-  arms: Studio["armsDrawn"],
+  { armsDrawn, figures }: Studio,
 ): LineSpot[] =>
-  arms.flatMap(({ who, arm, ...bent }) => {
+  armsDrawn.flatMap(({ who, arm, ...bent }) => {
     const view = built.find(({ p }) => p.id === who)?.view;
     if (!view) return [];
     return (["from", "elbow", "paw"] as const).map((at) => {
       const { x, y } = view.transformPoint(bent[at]);
-      return { who, spot: `${arm} ${at}`, x, y };
+      return { who, facing: figures.facing(who), spot: `${arm} ${at}`, x, y };
     });
   });
 
@@ -86,6 +96,7 @@ export function measureLines(
   return built.flatMap(({ p, view }) =>
     PIECES.filter((part) => figures.shows(p.id, part)).flatMap((part) => {
       const joint = figures.joint(p.id, part),
+        facing = figures.facing(p.id),
         at = view.transformPoint(placeOf(studio, p, joint)),
         turn = joint.turn + (p.turn ?? 0) + Math.atan2(view.b, view.a),
         size = studio.sizeOf(p) * Math.hypot(view.a, view.b);
@@ -101,7 +112,7 @@ export function measureLines(
         corner = { x: Math.floor(at.x) - reach, y: Math.floor(at.y) - reach },
         side = 2 * reach + 1,
         { data } = c.getImageData(corner.x, corner.y, side, side);
-      return WAYS.map((degrees) => {
+      return WAYS.flatMap((degrees) => {
         const way = turn + (degrees * Math.PI) / 180,
           to = { x: Math.sin(way), y: -Math.cos(way) };
         const out = edgeAlong(
@@ -112,11 +123,12 @@ export function measureLines(
             RAY * size,
           ] as const),
         );
-        return {
-          ...{ who: p.id, spot: `${part} ${degrees}`, out },
-          x: at.x + to.x * (out ?? 0),
-          y: at.y + to.y * (out ?? 0),
-        };
+        if (out === undefined) return [];
+        const x = at.x + to.x * out,
+          y = at.y + to.y * out;
+        return isInPicture(x, y)
+          ? [{ who: p.id, facing, spot: `${part} ${degrees}`, out, x, y }]
+          : [];
       });
     }),
   );

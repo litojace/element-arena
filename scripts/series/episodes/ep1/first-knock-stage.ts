@@ -9,7 +9,7 @@ import { arm, both, FRONT, posesOf } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { bump, ease, jolt, mix, unsure } from "../../engine/time";
+import { bump, ease, mix, startle, unsure } from "../../engine/time";
 import type { TailLight } from "../../props/tail-lights";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { CLINGS, type Cling } from "../../props/cling";
@@ -145,7 +145,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.spin(toPyranda * 0.05 - toMossloth * 0.05);
       p.ears.rotation = Math.sin(t * 2.6) * 0.05 + waits(t) * 0.1;
       s.shut(blinks(t, [2.5, 4.7, 9.1]));
-      const start = jolt(t, BEATS.knock, 30, 7);
+      const start = startle(t, BEATS.knock);
       // (Up with the box it leans on: its lid never covers a chin.)
       s.move(0, -Math.max(7 * start, THROWN * jumping(t, JUMPS).hop));
       s.squash(1 - 0.06 * start, 1 + 0.09 * start);
@@ -196,8 +196,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       if (wound) {
         // Only the ears show, and they quiver; up straight at the answer.
         const hears = ease(t, reply1, reply1 + 0.15);
-        p.ears.rotation =
-          0.07 * unsure(t) - 0.1 * hears;
+        p.ears.rotation = 0.07 * unsure(t) - 0.1 * hears;
         p.head.y = -1 - 1.6 * hears;
         return;
       }
@@ -210,7 +209,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       p.head.y += 1.4 * fears;
       p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.18 * fears;
       s.shut(blinks(t, [1.8, 4.3, 6.05]));
-      const start = jolt(t, BEATS.knock + 0.03, 32, 7);
+      const start = startle(t, BEATS.knock + 0.03);
       s.move(3 * Math.max(0, start), -6 * Math.max(0, start));
       s.squash(1 - 0.05 * start, 1 + 0.08 * start);
     },

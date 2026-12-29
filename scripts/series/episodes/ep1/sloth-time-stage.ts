@@ -33,7 +33,7 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL, type BoxPose } from "../../engine/studio";
-import { bump, clamp, ease, jolt, mix, unsure } from "../../engine/time";
+import { bump, clamp, ease, mix, startle, unsure } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawSlowBubble } from "../../props/skills";
@@ -261,7 +261,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.p.head.y -= 2 * proud;
       s.p.head.rotation +=
         0.09 * bump(t, SLOTH.here, SLOTH.knock) * (1 - proud);
-      const start = jolt(t, SLOTH.knock, 30, 7);
+      const start = startle(t, SLOTH.knock);
       s.move(0, -5 * Math.max(0, start));
       s.shut(blinks(t, [7.6, 9.7, 11.9]));
     },
@@ -286,7 +286,12 @@ function pyranda(t: number, speaks: Speaks): Acting {
         s.spin(-0.12 * Math.min(1, 7 * comes));
       } else {
         seated(s, "pyranda", sitsDown(t));
-        alive(s, t, (at) => mix(6, 2.6, relievedAt(at)), 1 + 0.5 * bump(t, 11.6, 12.8));
+        alive(
+          s,
+          t,
+          (at) => mix(6, 2.6, relievedAt(at)),
+          1 + 0.5 * bump(t, 11.6, 12.8),
+        );
       }
       // Down to the ground with the bag, and up again.
       s.squash(1 + 0.05 * bends, 1 - 0.1 * bends);
@@ -304,7 +309,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
         0.08 * relief;
       s.p.head.y += 2 * relief;
       s.p.ears.rotation = mix(0.1, 0.14, relief) - 0.2 * asksIt(t);
-      const start = jolt(t, SLOTH.knock + 0.03, 32, 7);
+      const start = startle(t, SLOTH.knock + 0.03);
       s.move(-2 * Math.max(0, start), -5 * Math.max(0, start));
       s.shut(blinks(t, [8.1, 10.6, 13.9]));
     },

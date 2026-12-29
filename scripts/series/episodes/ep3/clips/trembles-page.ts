@@ -10,8 +10,8 @@ export async function tremblesOf(fonts: FontUrls, shot: number) {
     tracks = new Map<string, SpotAt[]>();
   for (let frame = 0; frame < Math.round(clip.seconds * FPS); frame++) {
     clip.stands(frame / FPS);
-    for (const { who, spot, x, y } of clip.lines()) {
-      const name = `${who}'s ${spot}`;
+    for (const { who, facing, spot, x, y } of clip.lines()) {
+      const name = `${who} ${facing}'s ${spot}`;
       if (!tracks.has(name)) tracks.set(name, []);
       tracks.get(name)!.push({ frame, x, y });
     }
