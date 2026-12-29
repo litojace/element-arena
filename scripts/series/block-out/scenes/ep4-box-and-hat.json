@@ -1,0 +1,104 @@
+{
+  "about": "Episode 4, 3 to 13: can the birthday hat be read behind the box on Voltkit's head?",
+  "eye": {
+    "to": [0, 0, 50],
+    "off": 700,
+    "above": 5,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 2.9
+  },
+  "air": 0.8,
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#dfe8f0",
+      "mirror": 0.15
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "scenes/voltkit-walks.json",
+      "at": [0, 0, 0],
+      "without": ["earL", "earR"],
+      "onHead": {
+        "left eye": [-10.6, -23, 3],
+        "right eye": [10.6, -23, 3]
+      }
+    },
+    {
+      "name": "left ear",
+      "shape": "ball",
+      "at": [-33.3, -5, 43],
+      "size": [24.6, 7, 24],
+      "color": "#99dbe6"
+    },
+    {
+      "name": "right ear",
+      "shape": "ball",
+      "at": [33.3, -5, 43],
+      "size": [24.6, 7, 24],
+      "color": "#99dbe6"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "number": 7,
+      "at": [0, 6, 64.65]
+    },
+    {
+      "name": "hat",
+      "shape": "cone",
+      "size": [19, 19, 20.7],
+      "color": "#ff2fb0",
+      "at": [0, -27.36, 52.57],
+      "tilt": -52
+    },
+    {
+      "name": "pompom",
+      "shape": "ball",
+      "size": [7.6, 7.6, 7.6],
+      "color": "#ff2fb0",
+      "at": [0, -36.85, 66.54]
+    }
+  ],
+  "tries": {
+    "1 front": {
+      "eye": {
+        "aside": 0
+      }
+    },
+    "2 three quarters": {
+      "eye": {
+        "aside": 45
+      }
+    },
+    "3 the film side, 58": {
+      "eye": {
+        "aside": 58
+      }
+    },
+    "4 profile": {
+      "eye": {
+        "aside": 90
+      }
+    },
+    "5 three quarters from behind": {
+      "eye": {
+        "aside": 135
+      }
+    }
+  }
+}

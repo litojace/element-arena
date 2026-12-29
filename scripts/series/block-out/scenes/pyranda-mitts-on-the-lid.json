@@ -1,0 +1,71 @@
+{
+  "about": "Episode 4, 47: Pyranda sits at the box's left end, both mitts on the lid's edge",
+  "place": "room",
+  "camera": {
+    "middle": [-20, 40],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    },
+    {
+      "is": "box",
+      "room": [0, -22.5, 0],
+      "deep": 45,
+      "over": 1.5,
+      "lid": 12
+    }
+  ],
+  "touches": [
+    ["forearmR", "lid"],
+    ["forearmL", "lid"],
+    ["footR", "floor"],
+    ["footL", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "pyranda",
+      "hips": [-43.18, -15.73, 12.62],
+      "body": {
+        "faces": "right",
+        "bow": 2.43,
+        "turn": 0
+      },
+      "paws": {
+        "L": {
+          "on": "lid.left",
+          "at": [-2.45, 3.89],
+          "elbow": [-1, 0.3, -0.4]
+        },
+        "R": {
+          "on": "lid.left",
+          "at": [15.53, 3.05],
+          "elbow": [1, 0.3, -0.4]
+        }
+      },
+      "feet": {
+        "L": {
+          "sole": [-41.43, -23.73, 0]
+        },
+        "R": {
+          "sole": [-43.98, -7.73, 0]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": -17.93,
+        "turn": 10.0
+      },
+      "tail": {
+        "turn": 129.32,
+        "lift": -6.29
+      }
+    }
+  ]
+}

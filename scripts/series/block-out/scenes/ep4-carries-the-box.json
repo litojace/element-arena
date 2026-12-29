@@ -1,0 +1,79 @@
+{
+  "about": "Episode 4, 3 to 13, the other way: Voltkit carries the box in both mitts, the birthday hat on its crown",
+  "eye": {
+    "to": [-14, 0, 36],
+    "off": 700,
+    "above": 5,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 2.9
+  },
+  "air": 0.8,
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#dfe8f0",
+      "mirror": 0.15
+    },
+    {
+      "name": "voltkit",
+      "shape": "puppet",
+      "pose": "scenes/voltkit-carries-pose.json",
+      "at": [0, 0, 0],
+      "onHead": {
+        "left eye": [-10.6, -23, 3],
+        "right eye": [10.6, -23, 3]
+      }
+    },
+    {
+      "name": "hat",
+      "shape": "cone",
+      "size": [19, 19, 20.7],
+      "color": "#ff2fb0",
+      "at": [-61.05, -0.0, 62.49],
+      "roll": -22.6
+    },
+    {
+      "name": "pompom",
+      "shape": "ball",
+      "size": [7.6, 7.6, 7.6],
+      "color": "#ff2fb0",
+      "at": [-65.69, -0.0, 80.17]
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "number": 7,
+      "at": [0, 0, 4.75]
+    }
+  ],
+  "tries": {
+    "1 profile": {
+      "eye": {
+        "aside": 0
+      }
+    },
+    "2 the film side, 58": {
+      "eye": {
+        "aside": 32
+      }
+    },
+    "3 front": {
+      "eye": {
+        "aside": 80
+      }
+    }
+  }
+}

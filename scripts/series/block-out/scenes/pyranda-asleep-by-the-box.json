@@ -1,0 +1,68 @@
+{
+  "about": "Episode 4: cheek57",
+  "place": "room",
+  "camera": {
+    "middle": [-10, 40],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    },
+    {
+      "is": "box",
+      "room": [0, -22.5, 0],
+      "deep": 45,
+      "over": 1.5,
+      "lid": 12
+    }
+  ],
+  "touches": [
+    ["head", "lid"],
+    ["footL", "floor"],
+    ["footR", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "pyranda",
+      "hips": [-46.47, -12.5, 9.43],
+      "body": {
+        "faces": "camera",
+        "bow": -0.97,
+        "lean": -5.3,
+        "turn": 0
+      },
+      "paws": {
+        "L": {
+          "body": [-7.62, -11.27, -27.16]
+        },
+        "R": {
+          "body": [6.71, -8.53, -28.44]
+        }
+      },
+      "feet": {
+        "L": {
+          "sole": [-53.64, -16.33, 0]
+        },
+        "R": {
+          "sole": [-36.13, -16.25, 0]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": 5.99,
+        "lean": 10.22,
+        "turn": 30.96
+      },
+      "tail": {
+        "turn": 48.03,
+        "lift": 5.03
+      }
+    }
+  ]
+}

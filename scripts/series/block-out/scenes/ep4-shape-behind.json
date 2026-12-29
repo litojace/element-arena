@@ -1,0 +1,123 @@
+{
+  "about": "Episode 4, 1:15 (32): straight down, the box sliding to the right, the shape under it a hand behind; nobody in the picture",
+  "eye": {
+    "at": [0, 6, 900],
+    "to": [0, 0, 0],
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 2
+  },
+  "air": 0.7,
+  "light": {
+    "aside": -140,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "deep",
+      "shape": "block",
+      "at": [0, 0, -80],
+      "size": [1600, 1600, 4],
+      "color": "#1b2436"
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "at": [0, 0, 0]
+    },
+    {
+      "name": "shadopus",
+      "shape": "ball",
+      "at": [-24, 0, -70],
+      "size": [110, 95, 50],
+      "color": "#4d3ba0"
+    },
+    {
+      "name": "arm 0",
+      "shape": "line",
+      "along": [
+        [-4, 10, -22],
+        [46, 50, -20],
+        [96, 60, -18]
+      ],
+      "thick": 14,
+      "color": "#3f3290"
+    },
+    {
+      "name": "arm 1",
+      "shape": "line",
+      "along": [
+        [-44, 10, -22],
+        [-94, 50, -20],
+        [-144, 60, -18]
+      ],
+      "thick": 14,
+      "color": "#3f3290"
+    },
+    {
+      "name": "arm 2",
+      "shape": "line",
+      "along": [
+        [-4, -10, -22],
+        [46, -50, -20],
+        [86, -80, -18]
+      ],
+      "thick": 14,
+      "color": "#3f3290"
+    },
+    {
+      "name": "arm 3",
+      "shape": "line",
+      "along": [
+        [-44, -10, -22],
+        [-94, -50, -20],
+        [-134, -80, -18]
+      ],
+      "thick": 14,
+      "color": "#3f3290"
+    }
+  ],
+  "tries": {
+    "1 over it": {
+      "things": {
+        "shadopus": {
+          "at": [0, 0, -70]
+        },
+        "arm 0": {
+          "along": [
+            [20, 10, -22],
+            [70, 50, -20],
+            [120, 60, -18]
+          ]
+        },
+        "arm 1": {
+          "along": [
+            [-20, 10, -22],
+            [-70, 50, -20],
+            [-120, 60, -18]
+          ]
+        },
+        "arm 2": {
+          "along": [
+            [20, -10, -22],
+            [70, -50, -20],
+            [110, -80, -18]
+          ]
+        },
+        "arm 3": {
+          "along": [
+            [-20, -10, -22],
+            [-70, -50, -20],
+            [-110, -80, -18]
+          ]
+        }
+      }
+    },
+    "2 a hand behind": {}
+  }
+}
