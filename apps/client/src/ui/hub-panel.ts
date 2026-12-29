@@ -378,6 +378,23 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
 }
 
 /**
+ * What takes the focus when a confirmation opens: its answer (Cancel when the
+ * other can't be pressed), for Enter. On a touch screen the sheet itself:
+ * after typing (a name), the browser shows the keyboard's focus ring on a
+ * button focused by code, to a player who only taps. Tab still goes to the
+ * buttons from there.
+ */
+function confirmFocus(scrim: HTMLElement, blocked: boolean) {
+  if (!matchMedia("(pointer: coarse)").matches)
+    return scrim.querySelector<HTMLElement>(
+      blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
+    );
+  const sheet = scrim.querySelector<HTMLElement>(".ui-modal");
+  if (sheet) sheet.tabIndex = -1;
+  return sheet;
+}
+
+/**
  * Ask before spending. Resolves true on the confirm button, false on Cancel,
  * Escape or a tap outside. The amounts shown are a preview: the server sets
  * the price and checks the balance when the purchase is sent.
@@ -445,13 +462,9 @@ export function askConfirm(
     host.append(scrim);
     // The backdrop fades in and the dialog pops up from just below.
     fadeIn([scrim]);
-    const modal = scrim.querySelector(".ui-modal");
+    const modal = scrim.querySelector<HTMLElement>(".ui-modal");
     if (modal)
       enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
-    scrim
-      .querySelector<HTMLElement>(
-        o.blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
-      )
-      ?.focus();
+    confirmFocus(scrim, !!o.blocked)?.focus();
   });
 }

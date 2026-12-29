@@ -196,7 +196,8 @@ for (const { lang, size } of CASES)
           await expect(sheet.locator(".pf-name-short")).toHaveText(
             m["fighters.pet.needCoins"].replace("{n}", "340"),
           );
-          await expect(sheet.locator("[data-ui-cancel]")).toBeFocused();
+          if (!size.phone)
+            await expect(sheet.locator("[data-ui-cancel]")).toBeFocused();
         } else {
           await expect(ok).toBeEnabled();
           await expect(sheet.locator("dd.is-total")).toContainText(

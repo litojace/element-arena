@@ -94,8 +94,9 @@
 [data-ui-covered] {
   visibility: hidden;
 }
-/* The panel itself takes focus when it opens; its controls show the ring. */
-.ui-panel:focus {
+/* The panel itself takes focus when it opens (a confirmation too, on a touch
+   screen); its controls show the ring. */
+:is(.ui-panel, .ui-modal):focus {
   outline: none;
 }
 .ui-panel {

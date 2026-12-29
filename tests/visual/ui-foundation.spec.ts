@@ -356,7 +356,9 @@ for (const size of SIZES)
       });
       const modal = page.locator(".ui-modal");
       await expect(modal).toBeVisible();
-      await expect(modal.locator("[data-ui-confirm-ok]")).toBeFocused();
+      await expect(
+        size.phone ? modal : modal.locator("[data-ui-confirm-ok]"),
+      ).toBeFocused();
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
