@@ -360,6 +360,66 @@ test("the Spire's first floors are open without a Cragmuff clear", async ({
   }
 });
 
+// The page's other notes hide on a phone; this one is news to a new player.
+for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
+  test(`a phone says what opens floor 5, beside the climb button: ${lang}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await withRecords(
+        page,
+        { ...CLEARED, clears: 0, bosses: {} },
+        { ...CLIMB, highestFloor: 0, claimed: [], clears: {} },
+      );
+      await page.addInitScript(
+        (id) => localStorage.setItem("ea-locale", id),
+        lang,
+      );
+      await openHub(page);
+      await openRaidHall(page);
+      await page.locator(".rh-room [data-raid-spire]").click();
+      const note = page.locator(".rh-room .rh-foot-note");
+      await expect(note).toBeVisible();
+      await expect(note).toContainText("Cragmuff");
+      for (const size of [
+        { width: 667, height: 375 },
+        { width: 844, height: 390 },
+        { width: 852, height: 393 },
+      ]) {
+        await page.setViewportSize(size);
+        await settle(page);
+        const whole = await note.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const foot = el.parentElement!.getBoundingClientRect();
+          const start = document
+            .querySelector(".rh-room [data-raid-start]")!
+            .getBoundingClientRect();
+          return {
+            uncut:
+              el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1,
+            inside: box.top >= foot.top - 1 && box.bottom <= foot.bottom + 1,
+            clear: box.right <= start.left,
+          };
+        });
+        expect(whole, `${lang} ${size.width}`).toEqual({
+          uncut: true,
+          inside: true,
+          clear: true,
+        });
+        await snap(page, info, `spire-gate-line-${lang}-${size.width}`);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
 /** Into a climb on the court: a real Spire room run on the page. */
 async function climb(
   page: Page,

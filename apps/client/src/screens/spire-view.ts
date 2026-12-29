@@ -496,7 +496,7 @@ export function spireMarkup(
   );
   const foot = actionBar(
     s.ok
-      ? `${mode}<small class="ui-note rh-foot-note">${esc(s.note)}</small>`
+      ? `${mode}<small class="ui-note rh-foot-note${s.gated ? " is-gate" : ""}">${esc(s.note)}</small>`
       : `<small class="ui-note rh-foot-note is-reason" role="status">${esc(s.reason)}</small>`,
     actions(
       button(
