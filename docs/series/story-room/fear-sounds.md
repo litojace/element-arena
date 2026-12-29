@@ -8,6 +8,8 @@ sound. A bang on top of a knock would only blur the knock. A few places get a so
 Read from the sound scripts and the shots, not heard: ep 1 at `f84eb6880`, ep 2 at `177f71a65`, ep 3's shot list at `e83b90e0b`, ep 4
 from our script. Levels are on a phone's speaker against a spoken line, as in episode 1's sound script. All are first settings, for the ear to correct.
 
+**The end of every episode** (the owner, Dec 29): the whole signature tune after the last card's hit, rung out. What is missing or sick below belongs to the scenes, never to this ending.
+
 ## The council
 
 - **Horror fan:** a loud hit is over in a second. A room that stops humming stays with me.

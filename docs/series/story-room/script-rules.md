@@ -39,3 +39,5 @@ Blender first, starting with the box. The box no longer shows one view in every 
 
 A script's odd angles go to the Blender session as a short list before the script is closed: shot, camera, which sides of the box, who
 touches it.
+
+**The end is whole** (the owner, Dec 29). Every episode closes on the whole signature tune, the four notes in the knock's rhythm, after the last card's hit, rung out to its end. Never cut it short, never leave a note out. It takes 1.2 to 1.4 s, so everything before it is at most 173.5 s. Inside an episode a tune may still lose its last note: then this is where it comes home.
