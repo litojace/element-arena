@@ -19,13 +19,14 @@ export class Marks {
   private height = 1;
 
   constructor(private dummies: Dummy[]) {
-    this.numbers = Array.from({ length: 14 }, () => ({ el: this.make("b", "damage"), at: new THREE.Vector3(), age: 9, drift: 0, big: false }));
     this.bars = dummies.map((d) => {
       const el = this.make("div", "health"),
         fill = document.createElement("i");
       el.append(fill);
       return { el, fill, shown: d.full };
     });
+    // After the bars, so a number is never behind one.
+    this.numbers = Array.from({ length: 14 }, () => ({ el: this.make("b", "damage"), at: new THREE.Vector3(), age: 9, drift: 0, big: false }));
   }
 
   private make(tag: string, name: string) {

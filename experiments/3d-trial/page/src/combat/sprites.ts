@@ -11,7 +11,7 @@ float noise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 -
 void main() {
 	vec2 p = vAt; float d = length( p ), k = vKind.x, seed = vKind.y, a = 0.0; vec3 c = vColor.rgb;
 	if ( k < 0.5 ) a = pow( max( 0.0, 1.0 - d ), 2.2 );
-	else if ( k < 1.5 ) { a = smoothstep( 0.6, 0.93, d ) * smoothstep( 1.0, 0.94, d ); a = a * a + 0.05 * smoothstep( 0.1, 0.9, d ) * smoothstep( 1.0, 0.9, d ); }
+	else if ( k < 1.5 ) { a = smoothstep( 0.72, 0.93, d ) * smoothstep( 1.0, 0.93, d ); a *= a; }
 	else if ( k < 2.5 ) {
 		float s = max( 0.0, 1.0 - d );
 		float ray = 0.035 / ( abs( p.x ) + 0.035 ) + 0.035 / ( abs( p.y ) + 0.035 );
@@ -65,11 +65,15 @@ export class Sprites {
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: light ? THREE.AdditiveBlending : THREE.NormalBlending,
-        defines: light ? { ADD: "" } : {},
-        // at.w: the shape; right.w: a seed of its own.
+        defines: light ? { ADD: "", NEARER: "0.8" } : { NEARER: "0.25" },
+        // at.w: the shape; right.w: a seed of its own. Each is tested for depth as if
+        // it stood a little nearer, so the ground and grass don't cut a glow in half.
         vertexShader: `attribute vec4 at, right, color; attribute vec3 up; varying vec2 vAt; varying vec4 vColor; varying vec2 vKind;
 void main() { vAt = position.xy; vColor = color; vKind = vec2( at.w, right.w );
-	gl_Position = projectionMatrix * viewMatrix * vec4( at.xyz + right.xyz * position.x + up * position.y, 1.0 ); }`,
+	vec4 mv = viewMatrix * vec4( at.xyz + right.xyz * position.x + up * position.y, 1.0 );
+	gl_Position = projectionMatrix * mv;
+	vec4 nearer = projectionMatrix * ( mv + vec4( 0.0, 0.0, NEARER * min( 1.2, 0.2 + length( up ) ), 0.0 ) );
+	gl_Position.z = nearer.z / nearer.w * gl_Position.w; }`,
         fragmentShader: FRAGMENT,
       }),
     );

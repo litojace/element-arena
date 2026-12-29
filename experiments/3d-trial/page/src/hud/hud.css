@@ -159,6 +159,12 @@ body {
   opacity: 0;
 }
 
+@media (max-width: 560px) {
+  #hint {
+    top: calc(var(--top) + 60px);
+  }
+}
+
 /* The stick waits at the lower left, and moves to where a thumb lands. */
 #stick {
   position: absolute;
