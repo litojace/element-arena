@@ -1,0 +1,56 @@
+/** What burns at the tails' tips in a frame, and how bright each is in the
+ *  finished picture: for check-lights.mts. */
+import type { CharacterId } from "@arena/shared";
+import { FRAME } from "./camera";
+import type { Studio } from "./studio";
+
+/** Where one was drawn, in the picture's own pixels, and how large. */
+export interface MarkedTip {
+  who: CharacterId;
+  x: number;
+  y: number;
+  half: number;
+}
+/** A flame's or a bead's middle over its foot, and half as wide as it is, in
+ *  art units. */
+const MIDDLE_UP = 5,
+  HALF = 7;
+
+/** That one burns at (x, y) as `c` is set now, `unit` an art unit there. */
+export function markTip(
+  { c, tips }: Studio,
+  who: CharacterId,
+  { x, y }: { x: number; y: number },
+  unit: number,
+) {
+  const m = c.getTransform(),
+    up = y - MIDDLE_UP * unit;
+  tips.push({
+    ...{ who, x: m.a * x + m.c * up + m.e, y: m.b * x + m.d * up + m.f },
+    half: HALF * unit * Math.hypot(m.a, m.b),
+  });
+}
+
+export interface SeenTip {
+  who: CharacterId;
+  /** Its brightest spot, 0 to 255: of all the places it was drawn at. */
+  bright: number;
+}
+/** The brightest spot of each one that is in the picture. */
+export function measureTips({ c, tips }: Studio): SeenTip[] {
+  const seen = new Map<CharacterId, number>();
+  for (const { who, x, y, half } of tips) {
+    const inside =
+      x > half && y > half && x < FRAME.width - half && y < FRAME.height - half;
+    if (!inside) continue;
+    const size = Math.max(1, Math.round(2 * half)),
+      { data } = c.getImageData(
+        ...([Math.round(x - half), Math.round(y - half), size, size] as const),
+      );
+    let top = 0;
+    for (let i = 0; i < data.length; i += 4)
+      top = Math.max(top, data[i], data[i + 1], data[i + 2]);
+    seen.set(who, Math.max(top, seen.get(who) ?? 0));
+  }
+  return [...seen].map(([who, bright]) => ({ who, bright }));
+}

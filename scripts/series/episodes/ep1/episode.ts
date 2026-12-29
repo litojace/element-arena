@@ -5,7 +5,7 @@ import { COLD_OPEN } from "./cold-open";
 import { BEATS, FIRST_KNOCK } from "./first-knock";
 import { LAST_DROP } from "./last-drop";
 import { NAME_CARD } from "./name-card";
-import { NINE_IT_IS } from "./nine";
+import { NINE, NINE_IT_IS } from "./nine";
 import { ON_THE_ROAD } from "./on-the-road";
 import { PEEKING } from "./peeking";
 import { SECOND_STEP } from "./second-step";
@@ -25,7 +25,7 @@ const PARTS: readonly Part[] = [
   whole(COLD_OPEN),
   whole(NAME_CARD),
   // The knock is seen at the door, then in the three of them.
-  { scene: SLOW_DAY, from: 0, to: SLOW.knock },
+  { scene: SLOW_DAY, from: SLOW.opens, to: SLOW.knock },
   { scene: AT_THE_DOOR, from: 0, to: AT_DOOR.toLatch },
   { scene: SLOW_DAY, from: SLOW.knock, to: SLOW.seconds },
   { scene: AT_THE_DOOR, from: AT_DOOR.toLatch, to: AT_DOOR.seconds },
@@ -37,7 +37,7 @@ const PARTS: readonly Part[] = [
   whole(ON_THE_ROAD),
   whole(SLOTH_TIME),
   whole(SECOND_STEP),
-  whole(NINE_IT_IS),
+  { scene: NINE_IT_IS, from: NINE.opens, to: NINE.seconds },
   whole(THE_EYE),
 ];
 export const EPISODE_1 = joined(

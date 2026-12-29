@@ -1,6 +1,7 @@
 /**
- * Thunder and rain, from recordings: each cut to where it starts, without the
- * lows no phone gives, and leveled, so that another take can stand in for it.
+ * Thunder, rain and birds, from recordings: each cut to where it starts,
+ * without the lows no phone gives, and leveled, so that another take can stand
+ * in for it.
  */
 import { fileURLToPath } from "node:url";
 import { filter, fromDb, RATE, samples } from "./dsp";
@@ -13,23 +14,31 @@ const LOWEST_HZ = 40;
 interface Recorded {
   /** Which recording it is. */
   take: string;
-  /** How loud it is on a phone, in dB: what strikes at its loudest, what goes
-   *  on as a whole. */
+  /** How loud it is on a phone, in dB: what strikes and what calls at its
+   *  loudest, what goes on as a whole. */
   level: number;
   /** One that strikes once, thunder, starts where it is within so many dB of
    *  its loudest: with the crack when it is near, with the first of its roll
    *  when it is far. Without this it goes on, over and over. */
   startsWithin?: number;
+  /** Calls, with nothing between them. */
+  calls?: true;
 }
 const RECORDED = {
   "thunder-near": { take: "near2", level: -15, startsWithin: 12 },
   "thunder-far": { take: "far1", level: -15, startsWithin: 10 },
   // (Brighter than the one before it, so nearer the voices: a little lower.)
   rain: { take: "rain3", level: -27.9 },
+  birds: { take: "birds1", level: -25, calls: true },
+  /** One, far off, now and then. */
+  "lone-bird": { take: "lone1", level: -30, calls: true },
 } as const satisfies Record<string, Recorded>;
-export type Weather = keyof typeof RECORDED;
-export const isWeather = (kind: string): kind is Weather => kind in RECORDED;
-const recordedAs = (kind: Weather): Recorded => RECORDED[kind];
+export type Nature = keyof typeof RECORDED;
+export const isNature = (kind: string): kind is Nature => kind in RECORDED;
+const recordedAs = (kind: Nature): Recorded => RECORDED[kind];
+/** Whether it is calls: how loud it is, is how loud those are. */
+export const callsOut = (kind: string) =>
+  isNature(kind) && !!recordedAs(kind).calls;
 /** What is kept from before that, so that nothing starts with a click. */
 const LEAD_S = 0.03;
 const FADES_OUT_S = 1;
@@ -77,22 +86,24 @@ function cutThunder(sound: Stereo, within: number): Stereo {
 }
 
 /** One recording as it would be used: cut and leveled. */
-export function weatherFrom(kind: Weather, take: string): Stereo {
+export function natureFrom(kind: Nature, take: string): Stereo {
   const file = fileURLToPath(
     new URL(`./recordings/${take}.mp3`, import.meta.url),
   );
-  const { level, startsWithin } = recordedAs(kind),
+  const { level, startsWithin, calls } = recordedAs(kind),
     clear = bothEars(readRecording(file), withoutRumble),
     strikes = startsWithin !== undefined;
   const cut = strikes ? cutThunder(clear, startsWithin) : clear,
     heard = phoneWindows(cut);
-  const gain = fromDb(level - (strikes ? loudest(heard) : together(heard)));
+  const gain = fromDb(
+    level - (strikes || calls ? loudest(heard) : together(heard)),
+  );
   return bothEars(cut, (ear) => ear.map((v) => v * gain));
 }
-const made = new Map<Weather, Stereo>();
+const made = new Map<Nature, Stereo>();
 /** The one that is used, made once. */
-function recorded(kind: Weather): Stereo {
-  const sound = made.get(kind) ?? weatherFrom(kind, recordedAs(kind).take);
+function recorded(kind: Nature): Stereo {
+  const sound = made.get(kind) ?? natureFrom(kind, recordedAs(kind).take);
   made.set(kind, sound);
   return sound;
 }
@@ -117,8 +128,8 @@ function looped(sound: Stereo, seconds: number, from: number): Stereo {
 }
 /** `at`: when it is heard in the film; what goes on needs `seconds`, how
  *  long. */
-export function weatherSound(
-  kind: Weather,
+export function natureSound(
+  kind: Nature,
   at: number,
   seconds?: number,
 ): Stereo {

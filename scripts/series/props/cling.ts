@@ -28,6 +28,7 @@ import { markFace } from "../engine/subjects";
 import { isLeftOut } from "../engine/lay-arm";
 import { lay } from "../engine/lay-parts";
 import type { TailPose } from "../engine/tail-chain";
+import type { Rooted } from "../engine/tails";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
@@ -136,18 +137,24 @@ const TAIL_ROOT: Point = { x: 15.4, y: 17 };
 const DOWN: Point = { x: 0, y: 1 };
 /** From how it stands to how it hangs, in radians. */
 const TAIL_TURN = 0.9;
-function drawHangingTail(studio: Studio, p: Placed, at: Point, pose: TailPose) {
-  if (!studio.tails)
-    throw new Error("Its tail hangs, and no film asked for tails");
-  studio.tails.drawRooted(
-    studio,
-    {
-      ...{ id: p.id, at, turn: TAIL_TURN, size: studio.sizeOf(p) },
-      ...{ out: 0, under: Infinity },
-    },
-    pose,
-  );
+function tailsOf({ tails }: Studio) {
+  if (!tails) throw new Error("Its tail hangs, and no film asked for tails");
+  return tails;
 }
+/** Its tail's root, on the body that hangs at `p`. */
+function hangingFrom(studio: Studio, p: Placed): Rooted {
+  const size = studio.sizeOf(p),
+    at = { x: p.x + TAIL_ROOT.x * size, y: p.y + TAIL_ROOT.y * size };
+  return {
+    ...{ id: p.id, at, turn: TAIL_TURN, size },
+    ...{ out: 0, under: Infinity },
+  };
+}
+const drawHangingTail = (studio: Studio, p: Placed, pose: TailPose) =>
+  tailsOf(studio).drawRooted(studio, hangingFrom(studio, p), pose);
+/** Where the bead at the end of it is. */
+export const tipOfHanging = (studio: Studio, p: Placed, pose: TailPose) =>
+  tailsOf(studio).tipOfRooted(studio, hangingFrom(studio, p), pose);
 
 export async function paintCling() {
   const [body, scarf] = await Promise.all([
@@ -254,7 +261,7 @@ export async function paintCling() {
       put(c, pole);
       over("arm", farArm.paw);
       over("leg", own(LEGS.far.toes));
-      drawHangingTail(studio, p, own(TAIL_ROOT), at.tail);
+      drawHangingTail(studio, p, at.tail);
       markTail(studio, p, own(TAIL_ROOT), DOWN);
       drawTorso(c);
       leg(LEGS.near, "across");

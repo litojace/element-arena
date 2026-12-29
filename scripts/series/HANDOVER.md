@@ -146,7 +146,7 @@ being made.** The coordinator's word of that hour, in short:
   down on the beam; the ear on the lid by the fire, fur full of static; one
   slow step, then the glide past; "Volt! Root!"; the box flying back; the two
   running back from in front; which part of the box moves on the road, and
-  which doesn't; the second step, dusk to night on the same bend with the same
+  which doesn't; the second step, dusk on the way to night by the
   stump; six clean paws; the forest stopping dead; three looks of the eye,
   about a second each.
 - End words, one at a time, each long enough to read twice: "Did you see it?",
@@ -226,11 +226,12 @@ the game.
 npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
 npx tsx scripts/series/check-mix.mts <work>
-npx tsx scripts/series/check-weather.mts <work>
+npx tsx scripts/series/check-nature.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-subjects.mts
 npx tsx scripts/series/check-film-tails.mts
+npx tsx scripts/series/check-lights.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
@@ -461,9 +462,20 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   give `tailFaults` the thing.
 - **Late:** `following(told, t)` lets it come after the body, the tip last, three
   frames behind. `swaying` is its slow sway at rest.
+- **As thick as the game draws it**, at the root too, from every side (owner,
+  28 Dec; it takes back that day's "as thick at the body as farther out").
+  `tailFaults` compares each with its drawing. When the body sits down the
+  root comes up with the ground, so no corner of it shows under the body.
 - **Fire stands upright and clear,** whichever way the tail goes, never behind a
   head or a wing, never touching a cake, a box or a friend. Voltkit's bead turns
   with its tail.
+- **In the dark it ducks, it never goes out** (owner, 29 Dec: a flame that burned
+  was gone a frame later, when the lamp died, and came back out of nothing). In 2
+  or 3 frames it shrinks to a small dull bead, fainter than the eyes, that lights
+  nothing; the bead goes where the tail goes (into the ball, up under the
+  ceiling), and grows from there when it is lit again
+  (`props/tail-lights.ts`, a place's `tailLightAt`). `check-lights.mts` looks at
+  every light in every frame.
 - **Small.** It never takes the look from a face or a line.
 - `check-tails.mts` holds every shared pose to this, for all three from every
   side; `check-film-tails.mts` every tail in every frame of the film.
@@ -527,7 +539,7 @@ Then look at hips, tail root and neck at 4x in each shot's still.
 ### Sound (28 Dec, every episode)
 
 - **Weather, the standard:** the owner chose rain and wind number 1. That is
-  `rain` in `RECORDED` (`sound/weather.ts`) and `wind` in `sound/beds.ts`.
+  `rain` in `RECORDED` (`sound/nature.ts`) and `wind` in `sound/beds.ts`.
   `check-mix.mts` holds every weather bed to it: at least 14 dB under the
   voices alone, 14.5 under words.
 - **Voices** are 2 dB up against all the rest, in every line alike
@@ -538,8 +550,10 @@ Then look at hips, tail root and neck at 4x in each shot's still.
 - The owner likes the music and the sounds made here: they stay. **When a shot
   needs a new sound of nature or of a real thing** (weather, animals, wood,
   cloth, water, a crowd), don't make it in code. Send the coordinator one line
-  for each: what, how long, where. They have it recorded. In episode 1 birds,
-  crickets and the soft wind stay as they are. Cartoon sounds, and whatever
+  for each: what, how long, where. They have it recorded. In episode 1 the
+  birds are recordings too: many by day, one far off now and then in the morning.
+  How loud birds are is how loud their calls are, not the quiet between them. The
+  night has crickets and the fire, no wind. Cartoon sounds, and whatever
   goes with Pip's rhythm, stay ours.
 
 ### Each shot's subject (the owner, 28 Dec, every episode)
@@ -561,6 +575,19 @@ and a first frame with a body cut at the belly. So:
   where such faults hide.
 - **A blank look has no stars in its eyes:** `plain` on a face mark
   (`engine/plain-eyes.ts`), for eyes the game gives a sparkle.
+
+### Going into it (the owner, 28 Dec, every episode)
+
+Whoever is about to trip, bump or be hit doesn't slow down for it: they don't see
+it coming.
+
+- Full speed up to the frame of contact, never under 80% of what it was; eyes open
+  on contact, not before. A warning is over by then: warning, one breath, bang.
+- At contact one thing stops (the toe) and the rest goes on at that speed at once;
+  within 3 frames it leans past what stopped. Head, ears, wings and tail follow.
+- A turn is done while moving, well before.
+- `episodes/ep1/the-trip.ts` is one, in numbers only;
+  `tests/unit/series-the-trip.test.ts` holds it to this frame by frame.
 
 ### Stuck in, worn or held (the owner, 28 Dec, every episode)
 
@@ -682,10 +709,10 @@ Push each finished part at once. Shot numbers are those of
   `puddle.ts`, `props/water-drop.ts`, `wet-leaf.ts`), the ring that opens the road
   shot (`props/ring-wipe.ts`, `ripple.ts`), and soft clouds
   (`props/soft-cloud.ts`, `places/vale-clouds.ts`), never heaps of balls.
-- **Thunder and rain are recordings** (`sound/recordings/`), cut, leveled and
-  looped by `sound/weather.ts`; its `RECORDED` names the ones in use, rain3 since
+- **Thunder, rain and birds are recordings** (`sound/recordings/`), cut, leveled and
+  looped by `sound/nature.ts`; its `RECORDED` names the ones in use, rain3 since
   28 Dec (rain on leaves, the owner's choice). The owner picks the numbers:
-  change `RECORDED`, render the sound, run `check-weather.mts`
+  change `RECORDED`, render the sound, run `check-nature.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
 - **Next:** the sound, every check over the whole film,

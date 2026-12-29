@@ -164,7 +164,7 @@ function scramble(seconds: number) {
 }
 /** A toe on wood that will not give, and all that comes of it. The body leaves
  *  the ground, turns over and sits down when the picture's does. */
-const TRIPS = { flies: 0.22, sits: 0.84 } as const;
+const TRIPS = { flies: 0.16, sits: 0.8 } as const;
 function pratfall() {
   const out = silence(1.5);
   const toe = sound(0.2, (t) =>

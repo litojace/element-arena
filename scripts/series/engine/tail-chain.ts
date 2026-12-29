@@ -23,7 +23,7 @@ export interface TailPose {
   /** Where what it lies on ends, in rig units out from its figure's foot: past
    *  that it hangs free. */
   edge?: number;
-  /** Its flame's size against the game's: 0 is out. */
+  /** Its flame's size against the game's: 0 is out. (A bead's is always 1.) */
   fire?: number;
 }
 /** What it lies on, in the chain's own units: how far under the root, and
@@ -83,9 +83,13 @@ export const bendsOf = (chain: readonly Station[], count = 9) =>
     (_, i) => chain[Math.round((i * LINKS) / (count - 1))].heading,
   );
 
-/** The links laid end to end along those headings. */
-function laid(rest: readonly Station[], headings: readonly number[]) {
-  let at = { x: 0, y: 0 };
+/** How low its lower side is there. */
+export const lowestOf = ({ y, half, heading }: Omit<Station, "x">) =>
+  y + half * Math.cos(heading / DEGREES);
+
+/** The links laid end to end along those headings, its root so far `up`. */
+function laid(rest: readonly Station[], headings: readonly number[], up = 0) {
+  let at = { x: 0, y: -up };
   return headings.map((heading, i): Station => {
     const here = { ...at, half: rest[i].half, heading },
       next = rest[i + 1] ?? rest[i],
@@ -124,9 +128,15 @@ export function posed(
         heading + (between(bends, i / LINKS) - heading) * free[i],
     ),
     lifted = told.map(() => 0);
-  let chain = laid(rest, told);
-  if (!ground) return chain;
-  const { under, ends = Infinity } = ground;
+  if (!ground) return laid(rest, told);
+  const { under, ends = Infinity } = ground,
+    // Its root lies on the ground too when its body sits down on it: inside
+    // the body, that much higher. (On a back it stays as drawn.)
+    [{ half }] = rest,
+    up = still
+      ? 0
+      : Math.max(0, lowestOf({ y: 0, half, heading: told[0] }) - under);
+  let chain = laid(rest, told, up);
   for (let n = 0; n < GIVES.times; n++) {
     const deep = chain.map(({ x, y, half }) =>
       x < ends ? Math.max(0, y + half - under) : 0,
@@ -143,6 +153,7 @@ export function posed(
     chain = laid(
       rest,
       told.map((it, i) => it + lifted[i] * free[i]),
+      up,
     );
   }
   return chain;

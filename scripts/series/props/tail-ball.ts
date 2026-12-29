@@ -15,11 +15,11 @@ import {
   line,
   swelling,
 } from "../../../apps/client/src/champion-redesign/kit";
-import { ember } from "../../../apps/client/src/champion-redesign/pyranda";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { ART_IN_RIG, type Studio } from "../engine/studio";
+import type { Tip } from "../engine/tails";
 
 const DENSE = 7;
 const { light, mid, dark, glow } = pyrandaPolished.palette!;
@@ -29,8 +29,10 @@ const DEEP = mixHex(mid, dark, 0.3);
 
 /** The ball: its middle, and how far its fur reaches. */
 const BALL = { x: 0, y: -49, rx: 47, ry: 46 } as const;
-/** Where the lit tip rests: the light comes from here. */
+/** Where the lit tip rests: the light comes from here; and the tail's own end
+ *  there, under its flame. */
 const EMBER_AT = { x: 3, y: -45 } as const;
+const TIP_AT = { x: EMBER_AT.x, y: EMBER_AT.y + 4 } as const;
 const f = (v: number) => +v.toFixed(2);
 
 /** The fur's edge: a round of soft locks, all lying the way it is wound. */
@@ -117,7 +119,7 @@ function art() {
       locks +
       flat(seam, dark),
   );
-  return `${k.take()}<g stroke="${dark}" stroke-width="${CHAMPION_OUTLINE}" stroke-linejoin="round" stroke-linecap="round">${ball}${ember(k, glow, EMBER_AT.x, EMBER_AT.y + 4)}</g>`;
+  return `${k.take()}<g stroke="${dark}" stroke-width="${CHAMPION_OUTLINE}" stroke-linejoin="round" stroke-linecap="round">${ball}</g>`;
 }
 
 export const paintTailBall = (): Promise<Picture> =>
@@ -133,6 +135,14 @@ export function emberOf(studio: Studio, p: Placed) {
   const { x, y, s } = ballOf(studio, p);
   return { x: x + EMBER_AT.x * s, y: y + EMBER_AT.y * s };
 }
+/** The same as the tail's tip there. */
+export function tipInBall(studio: Studio, p: Placed): Tip {
+  const { x, y, s } = ballOf(studio, p);
+  return {
+    at: { x: x + TIP_AT.x * s, y: y + TIP_AT.y * s },
+    ...{ turn: 0, unit: s },
+  };
+}
 /** The ball round whoever is wound up in it: it breathes, and trembles. */
 export function drawTailBall(
   c: CanvasRenderingContext2D,
@@ -140,7 +150,7 @@ export function drawTailBall(
   t: number,
   studio: Studio,
   p: Placed,
-  { trembles = 0.12, peek = 0 } = {},
+  { trembles = 0.12, peek = 0, flame = 1 } = {},
 ) {
   const { x, y, s } = ballOf(studio, p);
   const breath = 1 + 0.012 * Math.sin(t * 3.4);
@@ -148,6 +158,11 @@ export function drawTailBall(
   c.translate(x + Math.sin(t * 34) * trembles, y - 1);
   c.scale(s * breath, s * (2 - breath));
   put(c, ball);
+  if (!studio.tails)
+    throw new Error("A ball of a tail has its flame, and no film asked for it");
+  const tip = { at: TIP_AT, turn: 0, unit: 1 };
+  for (const which of ["glow", "end"] as const)
+    studio.tails.drawTipAlone(studio, p.id, tip, flame, which);
   drawPeek(c, t, peek);
   c.restore();
 }

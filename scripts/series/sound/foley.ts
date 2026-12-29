@@ -1,6 +1,7 @@
 /** The sounds of the room, each made from what makes it: wood, air, wire. */
 import type { Sound } from "../engine/scene";
 import { whoosh } from "./air";
+import { cardSounds } from "./foley-cards";
 import { campSounds } from "./foley-camp";
 import { comicSounds } from "./foley-comic";
 import { doorSounds } from "./foley-door";
@@ -99,6 +100,7 @@ const MAKERS: Makers = {
   ...roadSounds,
   ...morningSounds,
   ...campSounds,
+  ...cardSounds,
   ...comicSounds,
   "box-knock": boxKnock,
   "lid-rap": lidRap,

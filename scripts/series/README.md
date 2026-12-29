@@ -19,6 +19,7 @@ npx tsx scripts/series/check-cut-ends.mts                # does the top of a leg
 npx tsx scripts/series/check-subjects.mts                # is what each shot is about in the picture, whole, from its first frame
 npx tsx scripts/series/check-tails.mts                   # is each shared pose of a tail right, from every side
 npx tsx scripts/series/check-film-tails.mts              # does a tail in the film go through the ground, jump, or hide its flame
+npx tsx scripts/series/check-lights.mts                  # does a flame or a bead at a tail's tip go out from one frame to the next
 npx tsx scripts/series/check-seats.mts                   # does a sitter sit on its bottom
 npx tsx scripts/series/check-paws.mts                    # are paws, feet and claws the game's size
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag
@@ -26,7 +27,7 @@ npx tsx scripts/series/check-build.mts                   # is each arm, leg, sha
 npx tsx scripts/series/check-step-sounds.mts             # do steps sound when feet come down
 npx tsx scripts/series/check-mix.mts <work>              # beds and cartoon sounds against the voices
 npx tsx scripts/series/check-voices.mts <work> [<before>] # is any line quieter than its speaker, or close to the rest
-npx tsx scripts/series/check-weather.mts <work>          # is the thunder with its flash, off the words, not too loud
+npx tsx scripts/series/check-nature.mts <work>           # is the thunder with its flash, off the words, not too loud
 npx tsx scripts/series/check-stretches.mts               # do the stretches pages film side by side meet
 npx tsx scripts/series/check-mouths.mts                  # does whoever has a line open its mouth
 npx tsx scripts/series/check-bands.mts                   # does slipped goggles' band stay round the head

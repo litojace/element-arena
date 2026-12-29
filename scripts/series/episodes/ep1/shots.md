@@ -125,7 +125,7 @@ the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the sec
 | ------ | -------------------------------------------------- | -------------------------------------------------------------- | -------------------------- | ---------------- |
 | 2:09.3 | <img src="shots/45.jpg" width="162" alt="Shot 45"> | Dusk. Close on one foot of Mossloth’s: it comes up, and hangs. | –                          | The lullaby.     |
 | 2:10.8 | <img src="shots/46.jpg" width="162" alt="Shot 46"> | Back to all three as it comes down. One step: that was today.  | Voltkit: Great pace, team! | A slow step.     |
-| 2:12.3 | <img src="shots/47.jpg" width="162" alt="Shot 47"> | The same picture, and it is night, at the same stump.          | –                          | Crickets, sleep. |
+| 2:12.3 | <img src="shots/47.jpg" width="162" alt="Shot 47"> | Night: they have stopped by a stump, and sleep.                | –                          | Crickets, sleep. |
 | 2:14.2 | <img src="shots/48.jpg" width="162" alt="Shot 48"> | In to the box as the tail burns down, to black.                | –                          | –                |
 
 ## NINE

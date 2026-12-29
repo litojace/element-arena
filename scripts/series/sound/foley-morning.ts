@@ -1,7 +1,6 @@
 /** The morning after the rain: last drips, a drop in a puddle, one bird. */
 import { envelope, laidOver, RATE, silence, sound } from "./dsp";
 import type { Makers } from "./foley";
-import { chirp } from "./foley-road";
 
 /** A drop goes under and shuts a bubble in: a clear note that slides up. */
 function plop(hz: number, slides: number, dies: number) {
@@ -25,6 +24,14 @@ function plink() {
     laidOver(out, plop(hz, 0.4, 0.03), at, loud);
   return out;
 }
+/** One bird's note: up, or up and over. */
+const chirp = (hz: number, bends: number, seconds: number) => {
+  let turns = 0;
+  return sound(seconds, (t) => {
+    turns += (hz * (1 + bends * Math.sin((Math.PI * t) / seconds))) / RATE;
+    return Math.sin(2 * Math.PI * turns) * envelope(t, seconds, 0.02, 0.05);
+  });
+};
 /** The first one up: two short notes and a long one. */
 function firstBird() {
   const out = silence(0.8);

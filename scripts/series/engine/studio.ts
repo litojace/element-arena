@@ -17,6 +17,7 @@ import { createLighting } from "./light";
 import { newCanvas, put } from "./paint";
 import type { Placed } from "./stage";
 import type { Tails } from "./tails";
+import type { MarkedTip } from "./tip-lights";
 
 /** A champion's height in rig units. */
 export const RIG_TALL = 85;
@@ -134,6 +135,8 @@ export async function createStudio(
     /** What this frame may be about, marked, once somebody asks
      *  (engine/subjects.ts). */
     subjects: undefined as MarkedSubject[] | undefined,
+    /** What burns at the tails' tips in this frame, for check-lights.mts. */
+    tips: [] as MarkedTip[],
     /** What this frame's place put down, from back to front, of those whose
      *  order it works out itself: for check-order.mts. */
     stacked: [] as Stacked[],

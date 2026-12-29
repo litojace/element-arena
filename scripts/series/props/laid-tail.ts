@@ -13,6 +13,7 @@ import {
   ribbonEdge,
 } from "../../../apps/client/src/champion-redesign/kit";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
+import { markTip } from "../engine/tip-lights";
 import type { Placed } from "../engine/stage";
 import { ART_IN_RIG, type Studio } from "../engine/studio";
 import { mix } from "../engine/time";
@@ -167,5 +168,6 @@ function drawTail(
   c.stroke(FLAME);
   c.fillStyle = "#fffbe6";
   c.fill(HEART);
+  markTip(studio, p.id, { x: 0, y: 0 }, 1);
   c.restore();
 }

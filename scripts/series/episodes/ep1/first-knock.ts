@@ -149,16 +149,16 @@ export const FIRST_KNOCK: SceneScript = {
       view: { x: 614, y: 461, zoom: 2.5 },
     },
     { at: BEATS.asks, until: 6.1, view: { x: 614, y: 452, zoom: 2.6 } },
-    cut(BEATS.toMossloth, { x: 547, y: 462, zoom: 4.6 }),
+    cut(BEATS.toMossloth, { x: 541, y: 485, zoom: 3.85 }),
     {
       at: BEATS.toMossloth,
       until: BEATS.toWide,
-      view: { x: 547, y: 462, zoom: 4.75 },
+      view: { x: 541, y: 485, zoom: 3.95 },
     },
     // Wide again, and nothing moves: then it knocks.
-    cut(BEATS.toWide, { x: 614, y: 446, zoom: 2.7 }),
+    cut(BEATS.toWide, { x: 627, y: 446, zoom: 2.64 }),
     // Back out in the dark: the whole room, when the ember comes up.
-    { at: BEATS.scream, until: 12, view: { x: 612, y: 440, zoom: 2.62 } },
+    { at: BEATS.scream, until: 12, view: { x: 624, y: 440, zoom: 2.62 } },
     {
       at: BEATS.toCeiling,
       until: BEATS.toCeiling,
@@ -181,31 +181,31 @@ export const FIRST_KNOCK: SceneScript = {
       text: "KNOCK",
       from: BEATS.knock,
       to: BEATS.scream - 0.1,
-      // On the table under it, clear of the three faces round it.
-      y: 1440,
-      sound: { x: 500, size: 140, tilt: -0.06 },
+      // Over the three of them.
+      y: 620,
+      sound: { x: 540, size: 140, tilt: -0.06 },
     },
     {
       text: "AAAAH!",
       from: BEATS.scream,
       to: BEATS.scream + 1.15,
-      y: 1340,
-      sound: { x: 532, size: 104, tilt: -0.05 },
+      y: 1190,
+      sound: { x: 478, size: 104, tilt: -0.05 },
     },
     {
       text: "knock",
       from: rap1,
       to: rap1 + 1.1,
       // By the paw that knocks; then, over the box, by what answers.
-      y: 1345,
-      sound: { x: 330, size: 84, tilt: -0.12 },
+      y: 1010,
+      sound: { x: 420, size: 84, tilt: -0.12 },
     },
     {
       text: "knock",
       from: rap2,
       to: rap2 + 1.1,
-      y: 1440,
-      sound: { x: 440, size: 84, tilt: 0.08 },
+      y: 910,
+      sound: { x: 510, size: 84, tilt: 0.08 },
     },
     {
       text: "knock",

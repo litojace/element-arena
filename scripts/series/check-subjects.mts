@@ -6,9 +6,13 @@
  * where they are drawn (engine/subjects.ts); episodes/ep1/subjects.ts says
  * which of them each shot is about. Fails where less of one is seen than
  * SHOWN for more than BRIEF frames together, and at once where that is so in a
- * shot's first frame; and where a cut has no word on what comes after it.
+ * shot's first frame; and where a cut has no word on what comes after it. What
+ * is to be read, and every face, is also held to the part of the frame no app
+ * writes over (SAFE, engine/captions.ts).
  */
+import { SAFE } from "./engine/captions";
 import { FPS } from "./engine/scene";
+import { isRead } from "./engine/subjects";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { SUBJECTS } from "./episodes/ep1/subjects";
 import { openFilm } from "./open-film";
@@ -58,6 +62,12 @@ const look = () =>
               ...{ frame, much: 1 - share, name: `${name} is not seen whole` },
               what: `${Math.round(100 * share)}% of it`,
             });
+          const low = Math.max(0, ...found.map((it) => it.low));
+          if (isRead(name) && low > SAFE.bottom)
+            seen.push({
+              ...{ frame, much: low, name: `${name} is where an app writes` },
+              what: `down to ${Math.round(low)} of ${SAFE.bottom}`,
+            });
         }
       }
     }
@@ -69,7 +79,7 @@ const spells = spellsOf(seen).filter(
 );
 for (const it of spells) console.log(spellTold(it));
 console.log(
-  `${marks.length} marks, ${looked} subjects looked at, ${spells.length} stretches with one missing`,
+  `${marks.length} marks, ${looked} subjects looked at, ${spells.length} stretches with one missing or too low`,
 );
 if (!looked) throw new Error("No subject was marked: the check saw nothing");
 if (spells.length) process.exitCode = 1;

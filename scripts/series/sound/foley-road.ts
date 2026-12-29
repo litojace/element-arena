@@ -1,4 +1,4 @@
-/** The road by day: birds, feet, static, and a very slow fall. */
+/** The road by day: feet, a brook, static, and a very slow fall. */
 import { breeze, whoosh } from "./air";
 import {
   envelope,
@@ -8,39 +8,10 @@ import {
   RATE,
   silence,
   sound,
+  struck,
 } from "./dsp";
 import type { Makers } from "./foley";
 
-/** One bird's note: up, or up and over. */
-export const chirp = (hz: number, bends: number, seconds: number) => {
-  let turns = 0;
-  return sound(seconds, (t) => {
-    turns += (hz * (1 + bends * Math.sin((Math.PI * t) / seconds))) / RATE;
-    return Math.sin(2 * Math.PI * turns) * envelope(t, seconds, 0.02, 0.05);
-  });
-};
-function birds(seconds: number) {
-  const out = silence(seconds),
-    random = randomFrom(61);
-  for (let at = 0.4; at < seconds; at += 1.1 + random() * 2.4) {
-    const hz = 2500 + random() * 1500,
-      far = 0.02 + random() * 0.045;
-    const notes = 2 + Math.floor(random() * 3);
-    for (let n = 0; n < notes; n++)
-      laidOver(
-        out,
-        chirp(hz * (1 + 0.09 * (n % 2)), 0.05 + random() * 0.16, 0.09),
-        at + n * 0.15,
-        far,
-      );
-  }
-  laidOver(
-    out,
-    breeze(seconds, 700, 0.6, 62, (t) => 0.025 * (1 + 0.4 * Math.sin(t))),
-    0,
-  );
-  return out;
-}
 /** Static that runs along the ground. */
 function glide(seconds: number) {
   const random = randomFrom(63);
@@ -79,6 +50,59 @@ function steps(seconds: number, every = STEPS_EVERY) {
     laidOver(out, pat(70 + n, 0.7), at, n % 2 ? 0.8 : 0.95);
   return out;
 }
+/** The same foot on planks: they are hollow under it, and one of them creaks a
+ *  little as the weight goes on. */
+function plankStep() {
+  const out = sound(0.5, (t) =>
+    struck(
+      t,
+      [
+        { hz: 104, dies: 0.09, loud: 0.5 },
+        { hz: 196, dies: 0.06, loud: 0.34 },
+        { hz: 371, dies: 0.035, loud: 0.2 },
+      ],
+      0.1,
+    ),
+  );
+  laidOver(out, pat(80, 0.8), 0, 0.8);
+  const random = randomFrom(88),
+    wood = filter("band", 620, 9);
+  let slips = 0;
+  const creak = sound(0.34, (t, i) => {
+    if (i % 32 === 0) wood.tune(560 + 260 * t, 9);
+    // It sticks and slips, over and over.
+    slips += (46 + 30 * t) / RATE;
+    const tick = slips % 1 < 0.06 ? random() : 0;
+    return wood.run(tick) * envelope(t, 0.34, 0.08, 0.16);
+  });
+  laidOver(out, creak, 0.1, 0.5);
+  return out;
+}
+/** Shallow water over stones: many small bubbles, none at a beat, over the
+ *  soft air of it. */
+function brook(seconds: number) {
+  const random = randomFrom(131),
+    out = breeze(
+      seconds,
+      900,
+      0.5,
+      132,
+      (t) => 0.05 + 0.01 * Math.sin(t * 1.3),
+    );
+  for (let at = 0; at < seconds; at += 0.012 + random() * 0.07) {
+    const hz = 380 + 1500 * random() ** 1.7,
+      lasts = 0.03 + 0.05 * random();
+    let turns = 0;
+    const bubble = sound(lasts, (t) => {
+      turns += (hz * (1 + (0.35 * t) / lasts)) / RATE;
+      return (
+        Math.sin(2 * Math.PI * turns) * envelope(t, lasts, 0.004, lasts * 0.7)
+      );
+    });
+    laidOver(out, bubble, at, 0.02 + 0.07 * random() ** 2);
+  }
+  return out;
+}
 /** Time gone thick: two warm notes a hair apart, sinking. */
 function bubble(seconds: number) {
   let low = 0,
@@ -103,10 +127,11 @@ const softThud = () => {
   return out;
 };
 export const roadSounds: Makers = {
-  birds: (s) => birds(s.for ?? 5),
   glide: (s) => glide(s.for ?? 2),
   steps: (s) => steps(s.for ?? 1, s.every),
   "slow-step": () => pat(80, 1.5),
+  "plank-step": plankStep,
+  brook: (s) => brook(s.for ?? 3),
   bubble: (s) => bubble(s.for ?? 2),
   "soft-thud": softThud,
 };

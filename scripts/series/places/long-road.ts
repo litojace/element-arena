@@ -59,8 +59,9 @@ export interface LongRoadStage {
   night: Rgb;
 }
 
-/** The painting: a little more than the frame, for the camera to move in. */
-const PAPER = { x: -60, y: -60, w: 1200, h: 2040 } as const;
+/** The painting: more than the frame, for the camera to move in, most of it
+ *  under it: the three walk low in it, clear of what an app writes there. */
+const PAPER = { x: -60, y: -60, w: 1200, h: 2240 } as const;
 const DENSE = 1.15;
 const xy = (points: readonly Point[]) =>
   points.map(({ x, y }) => [x, y] as const);
@@ -186,9 +187,9 @@ function paintNear(c: CanvasRenderingContext2D) {
   strip(-1.12, 1.12).forEach(({ x, y }) => road.lineTo(x, y));
   const onRoad = (x: number, y: number) =>
     c.isPointInPath(road, (x - PAPER.x) * DENSE, (y - PAPER.y) * DENSE);
-  const spots = Array.from({ length: 150 }, () => ({
+  const spots = Array.from({ length: 200 }, () => ({
     x: PAPER.x + luck() * PAPER.w,
-    y: 1480 + 520 * luck(),
+    y: 1480 + 700 * luck(),
   }))
     .filter(({ x, y }) => (y > 1640 || (x < 110 && y > 1560)) && !onRoad(x, y))
     .sort((a, b) => a.y - b.y);

@@ -6,8 +6,8 @@
 import type { SceneScript, Sound } from "../engine/scene";
 import { fromDb, samples } from "./dsp";
 import { makeSound } from "./foley";
-import { eachGain, lowerAt, talksOf, type Dip, type Stretch } from "./give-way";
-import { isWeather, weatherSound } from "./weather";
+import { dipsUnder, eachGain, lowerAt, type Dip, type Talk } from "./give-way";
+import { isNature, natureSound } from "./nature";
 
 interface Level {
   /** How loud it is in the whole, in dB over how it is made. */
@@ -25,7 +25,9 @@ export const BEDS = {
   "thunder-far": { loud: -5, under: 3, hush: 8 },
   wind: { loud: -2.3, under: 1.5, hush: 6.7 },
   birds: { loud: -3, under: 3, hush: 18 },
+  "lone-bird": { loud: -3, under: 3, hush: 18 },
   crickets: { loud: -3, under: 3, hush: 18 },
+  brook: { loud: -3, under: 3, hush: 18 },
 } as const satisfies Record<string, Level>;
 export type Bed = keyof typeof BEDS;
 export const isBed = (kind: string): kind is Bed => kind in BEDS;
@@ -36,9 +38,9 @@ const HUSH = { before: 1.1, after: 0.9 } as const;
 const dipsOf = (
   kind: Bed,
   script: SceneScript,
-  lines: readonly Stretch[],
+  lines: readonly Talk[],
 ): Dip[] => [
-  ...talksOf(lines).map((it) => ({ ...it, db: BEDS[kind].under })),
+  ...dipsUnder(lines, BEDS[kind].under),
   ...script.sounds
     .filter((s) => s.kind.endsWith("-knock"))
     .map(({ at }) => ({
@@ -87,7 +89,7 @@ function loudAt({ at, to, loud }: Run, t: number) {
 }
 /** A bed as it is, for each ear. */
 function soundOf(kind: Bed, at: number, lasts?: number) {
-  if (isWeather(kind)) return weatherSound(kind, at, lasts);
+  if (isNature(kind)) return natureSound(kind, at, lasts);
   const mono = makeSound({ kind, at, for: lasts });
   return [mono, mono] as const;
 }
@@ -95,7 +97,7 @@ function soundOf(kind: Bed, at: number, lasts?: number) {
 export function layBeds(
   into: readonly [Float32Array, Float32Array],
   script: SceneScript,
-  lines: readonly Stretch[],
+  lines: readonly Talk[],
 ) {
   for (const run of runsOf(script.sounds)) {
     const { kind, at, to } = run;

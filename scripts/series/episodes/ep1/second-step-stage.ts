@@ -15,11 +15,12 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
 import { ease, mix } from "../../engine/time";
+import { SUN } from "../../places/brook-ground";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { BOX } from "../../props/box";
 import { curledEmberOf } from "../../props/laid-tail";
-import { stumpBy } from "./road-things";
+import { brookLight, stumpBy } from "./road-things";
 import { SECOND_STEP, STEP } from "./second-step";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { dozes } from "./voltkit-asleep";
@@ -266,7 +267,11 @@ const mossloth = (t: number): Acting => ({
   },
 });
 
-const DUSK: Rgb = [0.96, 0.7, 0.6],
+const EVENING: Rgb = [0.94, 0.79, 0.74],
+  LOW_SUN: Light = {
+    ...{ x: SUN.x, y: SUN.y },
+    ...{ reach: 520, color: [1, 0.86, 0.62], power: 0.42 },
+  },
   NIGHT: Rgb = [0.15, 0.18, 0.36];
 
 export const secondStepFilm = (script: SceneScript): SceneFilm => ({
@@ -288,8 +293,8 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
-      // (Still on the way by day; by the stump they rest: the owner, 28 Dec.)
-      where: (t) => (isNight(t) ? "bend" : "onTheWay"),
+      // (Another place by day, plainly: they do get on. The owner, 28 Dec.)
+      where: (t) => (isNight(t) ? "bend" : "brookside"),
       things: (t) =>
         isNight(t)
           ? [
@@ -299,12 +304,12 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
                 draw: () => studio.boxShadow(CAMP.box.x, CAMP.box.y),
               },
             ]
-          : [],
+          : [brookLight(c, t)],
       sprigAt: () => ({ who: "mossloth", view: "right", shown: 1 }),
       lightAt: (t) =>
         isNight(t)
           ? { night: NIGHT, lights: [fireAt(t)] }
-          : { night: DUSK, lights: [] },
+          : { night: EVENING, lights: [LOW_SUN] },
       over(c, t) {
         const black = ease(t, STEP.black, STEP.seconds - 0.1);
         if (black <= 0) return;

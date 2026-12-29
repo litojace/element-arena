@@ -4,7 +4,7 @@
  * is asked for out of turn, they run up to it unseen first.
  */
 import type { CharacterId } from "@arena/shared";
-import { drawCaptions, type Caption } from "./captions";
+import { SAFE, drawCaptions, type Caption } from "./captions";
 import { drawConstructions } from "./construction";
 import { partAt, type Episode } from "./episode";
 import type { FigurePose } from "./figures";
@@ -16,15 +16,17 @@ import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
+import { piecesOf } from "./speech";
 import type { SceneFilm, ScenePicture } from "./stage";
 import { measureSubjects } from "./subjects";
 import { hasTail } from "./tail-art";
 import { tailSeen } from "./tail-faults";
 import { createTails } from "./tails";
+import { measureTips } from "./tip-lights";
 import { createStudio } from "./studio";
 
 /** Where a line's words stand, unless it says otherwise. */
-const CAPTION_Y = 330;
+const CAPTION_Y = SAFE.top;
 /** Whoever is not in the scene just stands, unseen. */
 const ELSEWHERE: FigurePose = {
   facing: "down",
@@ -66,6 +68,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       from: l.at,
       to: l.until,
       y: l.captionY ?? CAPTION_Y,
+      pieces: piecesOf(l).map(({ text, at }) => ({ text, from: l.at + at })),
     })),
     ...script.soundWords,
   ];
@@ -102,6 +105,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.goggles.length = 0;
     studio.lidsDrawn.length = 0;
     studio.stacked.length = 0;
+    studio.tips.length = 0;
     if (studio.built) studio.built = [];
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
@@ -185,6 +189,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     await draw(t);
     return (studio.tails?.drawn ?? []).map(tailSeen);
   }
+  /** How bright what burns at each tail's tip is at `t`. */
+  async function lights(t: number) {
+    await draw(t);
+    return measureTips(studio);
+  }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -216,6 +225,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       subjects,
       steps,
       tails,
+      lights,
       build,
       showConstruction,
       showEnds,

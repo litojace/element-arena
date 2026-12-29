@@ -64,11 +64,11 @@ const BACK_FROM = { voltkit: 340, pyranda: 450 } as const;
 /** Pyranda goes on past the box, round its end, puts the bag down in front of
  *  its feet, turns round to the box and drops down by it. */
 const PYRANDA_STOPS = LANDING.x - 144;
-/** It was off first. */
-const EARLY = 0.5;
+/** It was off first; not before the lid has long been still again. */
+const EARLY = 0.1;
 const pyrandasLeft = (t: number) =>
-  comesBack(t, -EARLY, SLOTH.here - 0.6 - SLOTH.gathers + EARLY);
-const PUTS = { from: SLOTH.here - 0.68, to: SLOTH.here - 0.36 };
+  comesBack(t, -EARLY, SLOTH.here - 0.45 - SLOTH.gathers + EARLY);
+const PUTS = { from: SLOTH.here - 0.53, to: SLOTH.here - 0.21 };
 const TURNS = { from: PUTS.to + 0.04, to: PUTS.to + 0.04 + TURNS_S };
 const KNEELS = { from: TURNS.from + 0.05, to: SLOTH.here + 0.32 };
 function pyrandaAt(t: number) {

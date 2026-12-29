@@ -11,6 +11,7 @@ import { put, type Picture } from "./paint";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { paintTails } from "./tail-art";
+import { markTip } from "./tip-lights";
 import {
   bendsOf,
   posed,
@@ -64,6 +65,14 @@ export interface Rooted {
   under: number;
 }
 
+/** Where a tail's tip is in its place, which way up what it bears is, and how
+ *  large an art unit is there. */
+export interface Tip {
+  at: Point;
+  turn: number;
+  unit: number;
+}
+
 export interface Tails {
   /** All that were drawn since somebody last emptied it. */
   drawn: DrawnTail[];
@@ -74,6 +83,19 @@ export interface Tails {
   drawRooted(studio: Studio, on: Rooted, pose: TailPose): void;
   /** Its flame alone, for one that shines by itself. */
   drawFire(studio: Studio, p: Placed, pose: TailPose): void;
+  /** Where the light at its tip is in its place. */
+  tipAt(studio: Studio, p: Placed, pose: TailPose): Tip;
+  /** The same for a body the rig does not stand. */
+  tipOfRooted(studio: Studio, on: Rooted, pose: TailPose): Tip;
+  /** What `id` bears at its tail's tip (a flame, a bead), or the light round it,
+   *  alone, `size` against the game's. */
+  drawTipAlone(
+    studio: Studio,
+    id: CharacterId,
+    tip: Tip,
+    size?: number,
+    which?: "end" | "glow",
+  ): void;
   /** Where its tip is, in rig units from its figure's foot. */
   tipOf(studio: Studio, p: Placed, pose: TailPose): { x: number; y: number };
 }
@@ -205,14 +227,48 @@ export async function createTails(
       );
       asDrawn(art.join?.over);
       drawTip(studio, art, chain, pose, "end");
+      if (facing !== "up") markTip(studio, on.id, chain[chain.length - 1], 1);
     });
     drawn.push({
       ...{ who: on.id, facing, rest, chain, ground },
       lit: facing !== "up",
     });
   }
+  function tipOfRooted(studio: Studio, on: Rooted, pose: TailPose): Tip {
+    const { tip } = artOf(on.id, studio.figures.facing(on.id)),
+      { rest, side, chain } = held(studio, on, pose),
+      unit = on.size * BODY_ART_IN_RIG,
+      is = chain[chain.length - 1],
+      was = rest[rest.length - 1],
+      x = is.x * side * unit,
+      y = is.y * unit,
+      cos = Math.cos(on.turn),
+      sin = Math.sin(on.turn),
+      turns = ((was.heading - is.heading) * Math.PI) / 180;
+    return {
+      at: { x: on.at.x + x * cos - y * sin, y: on.at.y + x * sin + y * cos },
+      turn: on.turn + (tip === "bead" ? turns * side : 0),
+      unit,
+    };
+  }
   return {
     drawn,
+    tipOfRooted,
+    tipAt: (studio, p, pose) => tipOfRooted(studio, onIts(studio, p), pose),
+    drawTipAlone(studio, id, { at, turn, unit }, size = 1, which = "end") {
+      const { c, figures } = studio,
+        facing = figures.facing(id),
+        { rest, root, [which]: picture } = artOf(id, facing),
+        { x, y } = rest[rest.length - 1];
+      c.save();
+      c.translate(at.x, at.y);
+      c.rotate(turn);
+      c.scale(unit * size * tailSide(facing), unit * size);
+      c.translate(-x - root.x, -y - root.y);
+      put(c, picture);
+      c.restore();
+      markTip(studio, id, at, unit);
+    },
     ownBends: (id: CharacterId, facing: Facing) =>
       bendsOf(artOf(id, facing).rest),
     draw: (studio, p, pose) => drawRooted(studio, onIts(studio, p), pose),

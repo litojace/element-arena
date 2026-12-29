@@ -1,38 +1,43 @@
 /** Episode 1, the end: everything stops, and something looks. */
+import { endCards } from "../../engine/end-cards";
 import type { SceneScript } from "../../engine/scene";
 import { ALL_THREE } from "./nine";
 
 export const EYE = {
   backs: 0.2,
-  farBack: 5.4,
+  farBack: 3.7,
   /** Not a bird, not a leaf. */
-  still: 4.6,
-  soaks: 5.9,
+  still: 2.6,
+  /** With the birds a cloud goes before the sun: from when to when. */
+  clouds: [2.3, 4.3],
+  soaks: 3.9,
   /** Half open; then wide, once the arms are where they want to be. */
-  opens: 6.9,
-  arms: [7.8, 9.2, 9.32, 9.44, 9.56, 9.68, 9.8, 9.92],
+  opens: 4.9,
+  arms: [5.8, 7.2, 7.32, 7.44, 7.56, 7.68, 7.8, 7.92],
   /** Where it looks, from when. */
-  atBox: 10.9,
-  atMoss: 12,
-  atYou: 13.1,
-  freeze: 14,
-  asks: 14.3,
-  no: 16.3,
-  part2: 18.1,
-  seconds: 20.2,
+  atBox: 8.9,
+  atMoss: 10,
+  atYou: 11.1,
+  freeze: 12,
+  asks: 12.7,
+  no: 14.7,
+  part2: 16.5,
+  seconds: 18.6,
 } as const;
 /** The three at the foot of the picture, the number to be read on a phone, and
  *  room above. */
-const FAR = { x: 1496, y: 436, zoom: 2.18 } as const;
+const FAR = { x: 1490, y: 638, zoom: 1.9 } as const;
 
-/** The words of the end, one at a time in one place. */
-const word = (text: string, from: number, to: number) => ({
-  text,
-  from,
-  to,
-  y: 900,
-  sound: { x: 540, size: 112, tilt: 0 },
-});
+/** The words of the end, between what is up there and those three. */
+const CARDS = endCards(
+  {
+    asks: { text: "Did you see it?", at: EYE.asks },
+    no: { text: "Not the eye.", at: EYE.no },
+    goesOn: { text: "PART 2 →", at: EYE.part2 },
+  },
+  EYE.seconds,
+  690,
+);
 
 export const THE_EYE: SceneScript = {
   name: "ep1-the-eye",
@@ -49,20 +54,10 @@ export const THE_EYE: SceneScript = {
     { at: 0, until: 0, view: ALL_THREE },
     { at: EYE.backs, until: EYE.farBack, view: FAR },
   ],
-  soundWords: [
-    word("Did you see it?", EYE.asks, EYE.no - 0.1),
-    word("Not the eye.", EYE.no, EYE.part2 - 0.1),
-    { ...word("PART 2 →", EYE.part2, EYE.seconds), stays: true },
-  ],
+  soundWords: CARDS.soundWords,
   sounds: [
-    { kind: "birds", at: 0, for: EYE.still },
-    // Hardly there; so that when everything stops, it is heard to.
-    {
-      kind: "still-air",
-      at: EYE.still - 0.3,
-      for: EYE.freeze - EYE.still + 0.3,
-    },
-    { kind: "far-breath", at: EYE.still + 0.5, for: 3.7 },
+    // (Cut off in a call when everything stops.)
+    { kind: "lone-bird", at: 0, for: EYE.still },
     { kind: "ink", at: EYE.soaks },
     { kind: "eye-opens", at: EYE.opens },
     ...[0, 1, 4, 7].map((i) => ({
@@ -71,7 +66,15 @@ export const THE_EYE: SceneScript = {
       loud: i ? 0.7 : 1,
     })),
     { kind: "eye-opens", at: EYE.atBox - 0.25, loud: 0.6 },
+    ...CARDS.sounds,
   ],
   outdoors: [{ from: 0, to: EYE.seconds }],
-  music: [{ from: EYE.asks + 1.2, to: EYE.seconds, piece: "tune-asks" }],
+  music: [
+    {
+      ...{ from: 0, to: EYE.freeze, piece: "suspense", stops: true },
+      // Just before it opens, and until it has seen where it is.
+      holds: { from: EYE.opens - 0.6, to: EYE.opens + 0.5 },
+    },
+    ...CARDS.music,
+  ],
 };

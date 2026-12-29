@@ -136,6 +136,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, tails: await film.tails(t) });
         return seen;
       }, times),
+    /** How bright what burns at each tail's tip is, at each of `times`. */
+    lights: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["lights"]>>[] = [];
+        for (const t of times) seen.push(await film.lights(t));
+        return seen;
+      }, times),
     /** How everybody is built, at each of `times`. */
     build: (times: number[]) =>
       page.evaluate(async (times) => {

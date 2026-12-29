@@ -154,12 +154,19 @@ const arm = (
 });
 /** So much nearer to Mossloth it sits, from the cut to that one on: its whole
  *  face is in the picture. */
-const CLOSER = 8;
-/** It has turned to Mossloth by the cut, and looks until the next. */
+const CLOSER = 2;
+const isMossloths = (t: number) => t >= NINE.mossloths && t < NINE.silence;
+/** Voltkit's head goes with its eyes: to the second of them, to the third. */
 const looksAtMossloth = (t: number) =>
-  ease(t, NINE.mossloths - 0.25, NINE.mossloths);
-/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth, who lifts
- *  them no higher than it must: under all that grows on its back. */
+  ease(t, NINE.toThird, NINE.toThird + 0.35);
+const looksAtPyranda = (t: number) =>
+  ease(t, NINE.toSecond, NINE.toSecond + 0.3) * (1 - looksAtMossloth(t));
+/** Pyranda's too, a little after; and down again. */
+const pyrandaLooks = (t: number) =>
+  ease(t, NINE.toThird + 0.2, NINE.toThird + 0.45) *
+  (1 - ease(t, NINE.sinks, NINE.sinks + 0.3));
+/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth: one
+ *  paw stays low, under all that grows there, and one comes up a little. */
 function lookingCast(t: number): Placed[] {
   const own = ownUp(t),
     theirs = pyrandasUp(t);
@@ -169,13 +176,13 @@ function lookingCast(t: number): Placed[] {
       arms: facesUs(t)
         ? [
             arm(-1, otherUp(t), FRONT.shows),
-            arm(1, mosslothsUp(t), FRONT.shows),
+            arm(1, mosslothsUp(t), FRONT.shrugs),
           ]
         : undefined,
     },
     {
       ...sitting("voltkit"),
-      x: SITS.voltkit.x - (t >= NINE.mossloths ? CLOSER : 0),
+      x: SITS.voltkit.x - (isMossloths(t) ? CLOSER : 0),
       turned: { flame: 0.08 },
       tail: voltkitsTail(t),
       arms: [arm(-1, own), arm(1, own)],
@@ -264,7 +271,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       },
     };
   const looksLeft = looksAtMossloth(t),
-    looksRight = pyrandasUp(t) * (1 - looksLeft);
+    looksRight = looksAtPyranda(t);
   return {
     facing: "down",
     mouth: speaks(t, "voltkit") ?? (t < NINE.sinks ? "eek" : "own"),
@@ -277,7 +284,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.spin(0.06 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       shakesHead(s, "voltkit", t);
-      s.shut(blinks(t, [9.6, 10.55, 12.2, 13.6]));
+      s.shut(blinks(t, [9.95, 12.2]));
     },
   };
 }
@@ -315,11 +322,11 @@ function pyranda(t: number, speaks: Speaks): Acting {
       seated(s, "pyranda");
       alive(s, t, mix(4.6, 2.4, sunk), 1);
       s.p.head.rotation +=
-        -0.08 * mosslothsUp(t) - 0.05 * sunk - 0.1 * reads(t);
+        -0.08 * pyrandaLooks(t) - 0.05 * sunk - 0.1 * reads(t);
       s.p.head.y += 2.2 * sunk + 1.8 * reads(t) - 0.6 * says;
       shakesHead(s, "pyranda", t);
       s.p.ears.rotation = 0.16 * sunk;
-      s.shut(blinks(t, [9.3, 11.1, 14.2]));
+      s.shut(blinks(t, [8.7, 12.1, 14.9]));
     },
   };
 }
@@ -332,7 +339,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1);
     shakesHead(s, "mossloth", t);
     s.shut(
-      blinks(t, [9.2, 11.4, 13.4], 0.42) ||
+      blinks(t, [11.55, 13.15], 0.42) ||
         // Shut while it turns.
         bump(t, NINE.whispers, NINE.whispers + 0.5),
     );

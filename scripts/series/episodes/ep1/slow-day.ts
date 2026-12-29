@@ -1,8 +1,13 @@
 /** Episode 1, the house on a slow night: who they are, then the knock. */
 import { cut } from "../../engine/camera";
+import { cardSound } from "../../engine/end-cards";
 import type { SceneScript } from "../../engine/scene";
 
 export const SLOW = {
+  /** Before its own first second: which night this is, in small words; gone
+   *  before anybody speaks. */
+  opens: -1,
+  earlier: [-0.8, 0.62],
   /** Voltkit stops pacing, and folds its arms. */
   stops: 3.75,
   thunder: 4.1,
@@ -68,7 +73,7 @@ export const SLOW_DAY: SceneScript = {
   faces: {
     voltkit: [
       // Reports like a captain; then hears what it has said.
-      { from: 0, mood: "determined" },
+      { from: SLOW.opens, mood: "determined" },
       { from: 5.5, mood: "listening" },
       // Not one word in its face.
       { from: 8.45, mood: "normal" },
@@ -77,7 +82,7 @@ export const SLOW_DAY: SceneScript = {
       { from: SLOW.knock, mood: "surprised", sudden: true },
     ],
     pyranda: [
-      { from: 0, mood: "worried" },
+      { from: SLOW.opens, mood: "worried" },
       { from: SLOW.thunder + 0.1, mood: "surprised", sudden: true },
       { from: SLOW.asks, mood: "worried", gaze: "left" },
       { from: 9.9, mood: "ashamed" },
@@ -85,8 +90,12 @@ export const SLOW_DAY: SceneScript = {
     ],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 594, y: 396, zoom: 2.44 } },
-    { at: 0, until: SLOW.toPyranda, view: { x: 594, y: 408, zoom: 2.52 } },
+    { at: SLOW.opens, until: SLOW.opens, view: { x: 594, y: 423, zoom: 2.44 } },
+    {
+      at: SLOW.opens,
+      until: SLOW.toPyranda,
+      view: { x: 594, y: 435, zoom: 2.52 },
+    },
     cut(SLOW.toPyranda, { x: 730, y: 480, zoom: 4.5 }),
     {
       at: SLOW.toPyranda,
@@ -109,12 +118,21 @@ export const SLOW_DAY: SceneScript = {
     {
       at: SLOW.knock,
       until: SLOW.knock,
-      view: { x: 594, y: 408, zoom: 2.52 },
+      view: { x: 594, y: 435, zoom: 2.52 },
     },
   ],
-  soundWords: [],
+  soundWords: [
+    {
+      text: "Earlier that night",
+      from: SLOW.earlier[0],
+      to: SLOW.earlier[1],
+      y: 690,
+      sound: { x: 540, size: 66, tilt: 0 },
+    },
+  ],
   sounds: [
-    { kind: "rain", at: 0, for: SLOW.seconds },
+    cardSound("card-small", SLOW.earlier[0]),
+    { kind: "rain", at: SLOW.opens, for: SLOW.seconds - SLOW.opens },
     { kind: "sign-creak", at: 0.25 },
     { kind: "thunder-far", at: SLOW.thunder - 0.1, loud: 0.5 },
     { kind: "duck", at: SLOW.sinks + 0.1 },
@@ -122,6 +140,11 @@ export const SLOW_DAY: SceneScript = {
   ],
   // Gone just before the knock.
   music: [
-    { from: 0.1, to: SLOW.knock - 0.15, piece: "slow-night", stops: true },
+    {
+      from: SLOW.opens + 0.1,
+      to: SLOW.knock - 0.15,
+      piece: "slow-night",
+      stops: true,
+    },
   ],
 };

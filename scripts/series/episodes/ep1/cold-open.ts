@@ -2,23 +2,17 @@
 import type { SceneScript } from "../../engine/scene";
 
 export const COLD = {
-  /** It stands there from the first frame, all of it: a paw pats the lid,
-   *  twice; a nod sets its goggles straight; its ear is down on the wood. */
-  pats: [
-    [0.06, 0.26],
-    [0.28, 0.48],
-  ],
-  goggles: [0.46, 0.95],
-  ear: [0.95, 1.4],
-  says: 1.1,
+  /** Its ear is down on the wood from the first frame, and it speaks at
+   *  once. */
+  says: 0.1,
   /** One paw up by its mouth: hush. */
-  hush: 2.05,
-  knock: 3.8,
-  seconds: 4.8,
+  hush: 1.05,
+  knock: 2.8,
+  seconds: 3.8,
 } as const;
 
-/** The box nearly fills the picture: its words and its number are whole. */
-const CLOSE = { x: 611, y: 463, zoom: 4.8 };
+/** All of it over the box, the words on the box and its number whole. */
+const CLOSE = { x: 611, y: 490, zoom: 4.05 };
 
 export const COLD_OPEN: SceneScript = {
   name: "ep1-cold-open",
@@ -31,30 +25,29 @@ export const COLD_OPEN: SceneScript = {
       text: "Rule one. Never open the—",
       at: COLD.says,
       until: COLD.knock - 0.02,
-      captionY: 300,
     },
   ],
   screams: [],
   faces: {
     voltkit: [
-      { from: 0, mood: "normal" },
       // An expert at work: narrow eyes, on what is under the lid.
-      { from: COLD.ear[0], mood: "determined", gaze: "down" },
+      { from: 0, mood: "determined", gaze: "down" },
       { from: COLD.hush, mood: "determined" },
       { from: COLD.knock, mood: "surprised", sudden: true },
     ],
   },
   camera: [
     { at: 0, until: 0, view: CLOSE },
-    { at: 0, until: COLD.knock, view: { ...CLOSE, zoom: 4.95 } },
+    { at: 0, until: COLD.knock, view: { ...CLOSE, zoom: 4.16 } },
   ],
   soundWords: [
     {
       text: "KNOCK",
       from: COLD.knock + 0.1,
       to: COLD.seconds,
-      y: 1665,
-      sound: { x: 540, size: 150, tilt: -0.06 },
+      // Where he was.
+      y: 800,
+      sound: { x: 670, size: 150, tilt: -0.06 },
     },
   ],
   sounds: [

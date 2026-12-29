@@ -144,10 +144,10 @@ export const VOLTKIT_TAIL: Spine = [
 /** From behind: out of the middle of its back, over its feet, clear of the wing. */
 export const VOLTKIT_TAIL_BEHIND: Spine = [
   [100, 151, 8],
-  [112, 155.4, 9.8],
-  [126, 157, 11.4],
-  [141, 153.4, 13],
-  [155, 146.6, 14.4],
+  [111, 157.4, 9.6],
+  [125, 161.6, 11.2],
+  [140, 158.6, 12.8],
+  [154.6, 148.6, 14.2],
   [165.4, 131.6, 13.6],
   [167, 112, 9],
   [164, 99, 6],

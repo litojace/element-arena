@@ -1,5 +1,5 @@
 /** What a posed tail must not do (HANDOVER.md, "Tails"). */
-import type { Ground, Station } from "./tail-chain";
+import { lowestOf, type Ground, type Station } from "./tail-chain";
 import type { DrawnTail } from "./tails";
 
 /** Something solid near it, in the chain's own units. */
@@ -14,10 +14,16 @@ export interface Thing {
 const PRESSES = 1.2;
 /** How far to the other side of its root it may show: its own feet are there. */
 const OWN_FEET = 12;
+/** So much thicker or thinner than the drawing a tail may be, in art units. */
+const AS_DRAWN = 0.01;
 /** A flame or a bead nearer to its body than this is behind its head or its wing. */
 const FIRE_CLEAR = 63.5;
+/** Farther in than this it is wholly behind it, and nothing is cut in two. */
+const FIRE_HIDDEN = 36;
 /** Turned from the drawing's own heading by more, its cut end shows. */
 const ROOT_TURNS = 55;
+/** So many of its links are inside its body. */
+const INSIDE = 6;
 const DEGREES = 180 / Math.PI;
 
 export function tailFaults(
@@ -32,11 +38,21 @@ export function tailFaults(
     step = Math.hypot(chain[1].x - chain[0].x, chain[1].y - chain[0].y);
   if (Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS)
     faults.push("its cut root shows");
+  const off = Math.max(
+    ...chain.map(({ half }, i) => Math.abs(half - rest[i].half)),
+  );
+  if (off > AS_DRAWN)
+    faults.push(`not as thick as it is drawn by ${off.toFixed(1)}`);
   const over = (what: string, by: number) => {
     if (by > PRESSES) faults.push(`${what} by ${by.toFixed(1)}`);
   };
-  // (Its first links are inside the body.)
-  const seen = chain.slice(6);
+  // (Its first links are inside the body, and the body is on the ground.)
+  const seen = chain.slice(INSIDE);
+  if (ground)
+    over(
+      "its root out under its body",
+      Math.max(...chain.slice(0, INSIDE).map(lowestOf)) - ground.under,
+    );
   if (ground)
     over(
       "through the ground",
@@ -62,8 +78,9 @@ export function tailFaults(
       ),
     );
   const [tip] = chain.slice(-1);
-  if (lit && tip.x < FIRE_CLEAR)
-    faults.push(`its light ${(FIRE_CLEAR - tip.x).toFixed(1)} behind its body`);
+  const behind = FIRE_CLEAR - tip.x;
+  if (lit && behind > 0 && behind < FIRE_HIDDEN)
+    faults.push(`its light ${behind.toFixed(1)} behind its body`);
   // Bent tighter than half its thickness, its inner side folds over. (Where it
   // is as drawn, the drawing has seen to that.)
   const tight = Math.max(
