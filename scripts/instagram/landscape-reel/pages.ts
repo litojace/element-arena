@@ -2,11 +2,12 @@
  * The Reel's pages (README.md here): the wide stage (panel and match), the
  * upright opening whose window becomes that stage, and the end card.
  */
+import { endCard } from "./end-card";
 import { token } from "../../tiktok/tokens";
 import { INK, PAPER, WORDMARK, raysOn, shell } from "../launch-reel/words";
 import type { MatchLog } from "./match-log";
 import { PANEL_CSS, bare, panelPage } from "./panel";
-import { COVERED, MATCH, WIDE } from "./plan";
+import { MATCH, WIDE } from "./plan";
 
 const MODE = token("--mode-ffa");
 
@@ -54,15 +55,6 @@ export const openingPage = (log: MatchLog, line: string[]) =>
     INK,
   );
 
-/** The end card, wide, in the middle of what Instagram leaves free. */
-export function endPage() {
-  const middle =
-    (COVERED.header.height + WIDE.width - COVERED.caption.height) / 2;
-  return wideShell(
-    `${raysOn(MODE, WIDE.height / 2, middle)}
-     <div style="position:absolute;left:${middle}px;top:${WIDE.height / 2 + 16}px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center">
-       ${wordmark(440, "10px 12px")}
-       <div data-keep="free" class="plate" style="margin-top:44px;background:${token("--gold")};transform:rotate(-1.6deg)"><div class="words" style="font-size:150px;line-height:1.2;padding:18px 84px 10px">Play free</div></div>
-     </div>`,
-  );
-}
+/** The end card, wide. */
+export const endPage = () =>
+  wideShell(endCard(MODE, wordmark(360, "9px 11px")));

@@ -25,6 +25,13 @@ over the fighters' pictures only. So the match is not centred, and every word
 is outside those areas (`draw.ts` stops if one isn't). `areas.ts` draws them
 on a still. They are ../reel-page.ts's own figures, not measured in the app.
 
+## The end card
+
+`end-card.ts` (owner, 28 Dec, for every Reel): under Play free, "In-App
+Purchases" and Apple's own white App Store badge, its file untouched, and one
+quiet credit line at the foot. That line is 75 px up, not 45 as on the upright
+Reels: this picture's foot is the file's long side, which a tall phone trims.
+
 ## Making it
 
 ```bash

@@ -81,4 +81,4 @@ export const PAGE = {
   scale: SCALE,
 };
 /** The end card (s). */
-export const END_SECONDS = 1.8;
+export const END_SECONDS = 2.2;

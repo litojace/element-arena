@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { endCard } from "../../scripts/instagram/landscape-reel/end-card";
 import { track } from "../../scripts/instagram/landscape-reel/camera";
 import { AFTER, FPS } from "../../scripts/instagram/landscape-reel/plan";
 import {
@@ -83,4 +84,13 @@ it("keeps the last one to fall in the picture as the blow lands", () => {
   const shots = track(where, [0, 1]);
   // Nobody moves, so the camera has no reason to.
   expect(shots.at(-1)!.x).toBeCloseTo(shots[FALLS - 60].x, 0);
+});
+
+it("ends on one App Store badge, the purchases line and Apple's credit", () => {
+  const card = endCard("#000", "");
+  expect(card.match(/data-keep="badge"/g)).toHaveLength(1);
+  expect(card).toContain("In-App Purchases");
+  expect(card).toContain(
+    "Apple, the Apple logo and App Store are trademarks of Apple Inc.",
+  );
 });
