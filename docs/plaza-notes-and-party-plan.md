@@ -10,7 +10,11 @@ work today: `docs/keeper-notes.md` on main.
 - The Lobby's party comes along: who is in it, who is on this Plaza, invite
   and leave from there (leave is red). One shared part with the Lobby's party
   bar, never a second copy.
-- Friends in a party land in the same Plaza copy where there is room.
+- A party made in the Lobby stays together on the Plaza, to hang out (owner,
+  29 Dec). Today a visitor joins the first copy with room (50 a copy,
+  `PlazaWorld.join`), whoever they are with, so friends can be split. A party
+  goes to its members' copy, a few places are kept for parties and friends,
+  and one that can't fit goes to another copy whole.
 
 ## Who hears your notes
 
