@@ -18,9 +18,9 @@ const SLANT = 0.12;
 const RINGS = 70,
   RING_LASTS = 0.42;
 
-export function drawRain(
+/** The falling threads alone, for a picture without the roof's floor. */
+export function drawThreads(
   c: CanvasRenderingContext2D,
-  lens: Lens,
   t: number,
   amount: number,
 ) {
@@ -45,6 +45,17 @@ export function drawRain(
     }
     c.stroke();
   });
+  c.restore();
+}
+export function drawRain(
+  c: CanvasRenderingContext2D,
+  lens: Lens,
+  t: number,
+  amount: number,
+) {
+  if (amount <= 0) return;
+  drawThreads(c, t, amount);
+  c.save();
   for (let i = 0; i < RINGS * amount; i++) {
     const clock = t / RING_LASTS + hash01(i, 71),
       round = Math.floor(clock),

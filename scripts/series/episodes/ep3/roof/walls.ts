@@ -39,7 +39,7 @@ const BRICK = { w: 23, h: 9 } as const;
 const WET_BRICKS = ["#8c4a50", "#7d4048", "#99565a", "#713a46", "#92504e"];
 
 /** The city's wet brickwork: plum red, pale joints, dark runs of rain. */
-function wetBricks(c: Pen, area: Area, seed: number) {
+export function wetBricks(c: Pen, area: Area, seed: number) {
   const r = rng(seed);
   c.save();
   c.beginPath();

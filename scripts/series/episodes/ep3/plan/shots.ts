@@ -27,6 +27,9 @@ export interface Shot {
   /** A name for it, where the plan speaks of it: numbers move. */
   key?: string;
   from: Camera;
+  /** A breath between two shots (../scenery/), numbered after the one before
+   *  it (2b), so that the others keep their numbers. */
+  scenery?: boolean;
   /** What it stands before: the middle of the picture, along the roof. */
   at: number;
   /** How many units of the roof the picture is wide, at the subject. */
@@ -77,6 +80,16 @@ export const SHOTS: readonly Shot[] = [
     },
   ]),
   ...inPart("Forty floors", "neon", [
+    {
+      ...{ key: "forty-floors", from: "card", scenery: true, at: 0, wide: 0 },
+      shows:
+        "The tower from down in the street, its top lost in the neon's glow; a light jumps up the stairwell's windows, quicker and quicker",
+      frame: "Nobody; the glass elevator is not to be seen",
+      subject: "The lit window that climbs",
+      sound:
+        "Rain on a street, far traffic; tiny quick steps, a floor a step, each higher; the bang is the next shot's",
+      quiet: 1.38,
+    },
     {
       ...{ key: "whole-roof", from: "facing", at: -3.1, wide: 5.6 },
       shows:
@@ -540,6 +553,17 @@ export const SHOTS: readonly Shot[] = [
     },
   ]),
   ...inPart("Number seven", "dawn", [
+    {
+      ...{ key: "the-night-passes", from: "card", scenery: true },
+      ...{ at: 0, wide: 0, light: "going-dark" },
+      shows:
+        "Up past the dark neon cat: the rain ends, the clouds slide off the moon, a drop gathers on the cat's chin, shines, falls",
+      frame: "Nobody; no box, no wall, no pipe; the city stays dark",
+      subject: "The drop",
+      sound:
+        "The music box goes on, slower; the rain thins to nothing; one drip, on the cut",
+      quiet: 1.6,
+    },
     {
       ...{ from: "facing", at: 5.2, wide: 5 },
       shows: "Pale dawn; the city's lights come back row by row",

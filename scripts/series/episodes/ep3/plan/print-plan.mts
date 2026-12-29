@@ -24,7 +24,11 @@ for (const it of shots) {
     );
   }
   const place =
-    it.from === "card" ? "card" : `${it.from}, x ${it.at}, ${it.wide} wide`;
+    it.from === "card"
+      ? it.scenery
+        ? "scenery"
+        : "card"
+      : `${it.from}, x ${it.at}, ${it.wide} wide`;
   const says = it.says.map(({ who, text }) => `**${who}:** ${text}`);
   sections.push(
     `| ${it.number} | ${clock(it.starts)}–${clock(it.ends)} | ${place} | ${it.shows} | ${it.frame} | ${it.subject} | ${it.light} | ${it.sound} | ${says.join("<br>")} | ${it.pose ?? ""} |`,
@@ -34,7 +38,7 @@ const ends = shots.at(-1)!.ends;
 const speech = shots
   .flatMap((it) => it.says)
   .reduce((sum, it) => sum + it.seconds, 0);
-const poses = new Map<string, number[]>();
+const poses = new Map<string, string[]>();
 for (const { pose, number } of shots)
   if (pose) poses.set(pose, [...(poses.get(pose) ?? []), number]);
 const total = `${shots.length} shots, ${clock(ends)} in all: ${speech.toFixed(1)} s of speech and ${(ends - speech).toFixed(1)} s without words. Longest allowed ${clock(LONGEST)}.`;

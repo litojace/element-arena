@@ -298,22 +298,32 @@ export interface SignArt {
   off: HTMLCanvasElement;
   light: HTMLCanvasElement;
 }
-export function paintSign(name: keyof typeof SIGNS): SignArt {
+function tubesOf(name: keyof typeof SIGNS): Tube[] {
   const w = SIGNS[name].wide * 100,
     h = SIGNS[name].tall * 100;
-  const tubes = {
+  return {
     cat: () => catTubes(w),
     ramen: () => ramenTubes(w, h),
     open: () => openTubes(w, h),
   }[name]();
+}
+/** A sign without its light, `dense` pixels a cm. */
+export function paintUnlitSign(name: keyof typeof SIGNS, dense = DENSE) {
+  const w = SIGNS[name].wide * 100,
+    h = SIGNS[name].tall * 100;
+  return painted(w, h, dense, (c) => {
+    panel(c, w, h, name === "cat");
+    tubesOf(name).forEach((it) => drawGlass(c, it));
+  });
+}
+export function paintSign(name: keyof typeof SIGNS): SignArt {
+  const w = SIGNS[name].wide * 100,
+    h = SIGNS[name].tall * 100;
   return {
-    off: painted(w, h, DENSE, (c) => {
-      panel(c, w, h, name === "cat");
-      tubes.forEach((it) => drawGlass(c, it));
-    }),
+    off: paintUnlitSign(name),
     light: painted(w + SPILL * 200, h + SPILL * 200, DENSE, (c) => {
       c.translate(SPILL * 100, SPILL * 100);
-      tubes.forEach((it) => drawLight(c, it));
+      tubesOf(name).forEach((it) => drawLight(c, it));
     }),
   };
 }

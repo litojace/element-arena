@@ -1,11 +1,14 @@
 /** In the page: a clip, moment by moment. For film-clip.mts. */
 import type { CharacterId } from "@arena/shared";
+import { FRAME } from "../../../engine/camera";
 import type { FaceTable } from "../../../engine/faces";
 import type { FontUrls } from "../../../engine/fonts";
+import { newCanvas } from "../../../engine/paint";
 import { tailSeen } from "../../../engine/tail-faults";
 import { createRoofThings } from "../props/roof-things";
 import { createRoofStage } from "../roof-stage";
 import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
+import { SCENERY } from "../scenery/all";
 import { CLIPS } from "./all";
 
 /** What its still needs and what the clip adds. */
@@ -16,7 +19,31 @@ const everyFace = (still: FaceTable, more: FaceTable): FaceTable =>
       [...(still[id] ?? []), ...(more[id] ?? [])],
     ]),
   );
-export async function openClip(fonts: FontUrls, number: number) {
+/** A scenery shot (scenery/), as a clip: nobody is in it to have a fault. */
+async function openScenery(name: string) {
+  const it = SCENERY.find(({ key }) => key === name);
+  if (!it)
+    throw new Error(
+      `No scenery "${name}": ${SCENERY.map(({ key }) => key).join(", ")}`,
+    );
+  const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
+    draw = await it.opens();
+  return {
+    seconds: it.seconds,
+    frame(t: number) {
+      draw(c, t);
+      return {
+        url: canvas.toDataURL("image/jpeg", 0.92),
+        faults: [] as string[],
+      };
+    },
+  };
+}
+/** A shot by its number, or scenery by its name. */
+export const openMoving = (fonts: FontUrls, which: string) =>
+  /^\d+$/.test(which) ? openClip(fonts, Number(which)) : openScenery(which);
+
+async function openClip(fonts: FontUrls, number: number) {
   const clip = CLIPS.find((it) => it.shot.shot === number);
   if (!clip)
     throw new Error(

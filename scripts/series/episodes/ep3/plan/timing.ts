@@ -12,7 +12,8 @@ export interface Line {
   seconds: number;
 }
 export interface TimedShot extends Shot {
-  number: number;
+  /** 1, 2, 2b, 3: scenery goes by the shot before it. */
+  number: string;
   starts: number;
   ends: number;
   says: readonly Line[];
@@ -34,7 +35,8 @@ export function timedShots(): TimedShot[] {
   ) as Line[];
   const lines = new Map(order.map((it) => [basename(it.file, ".mp3"), it]));
   checkOrder([...lines.keys()]);
-  let at = 0;
+  let at = 0,
+    count = 0;
   return SHOTS.map((shot, i) => {
     const says = (shot.lines ?? []).map((id) => {
       const line = lines.get(id);
@@ -43,6 +45,7 @@ export function timedShots(): TimedShot[] {
     });
     const starts = at;
     at += shot.quiet + says.reduce((sum, it) => sum + it.seconds, 0);
-    return { ...shot, number: i + 1, starts, ends: at, says };
+    const number = shot.scenery ? `${count}b` : `${++count}`;
+    return { ...shot, number, starts, ends: at, says };
   });
 }
