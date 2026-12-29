@@ -161,7 +161,7 @@ const placed = (it: Actor): Placed => {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
     ...{ arms: it.arms?.map(withNutToScale), legs: it.legs, turned: it.turned },
     ...{ tail: it.tail, sits: it.sits, holds: it.bag ? bagOf(it) : undefined },
-    crowned: it.box?.onHead,
+    crowned: it.box?.onHead && { by: 1, tip: it.box.tip ?? 0 },
   };
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };

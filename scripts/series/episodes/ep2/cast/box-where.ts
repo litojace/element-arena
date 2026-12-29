@@ -1,6 +1,6 @@
 /** Where a box is that somebody has, and how the camera sees it there. */
 import { heldView, type BoxView } from "../../../props/box-view";
-import { onCrown } from "../../../props/on-crown";
+import { HEAD_TURNS, onCrown } from "../../../props/on-crown";
 import { BOX } from "../kitchen-map";
 import { boxViewAt } from "../kitchen/box-seen";
 import type { Lens, Place } from "../kitchen/lens";
@@ -8,11 +8,6 @@ import { CM } from "../kitchen/surfaces";
 import type { Actor } from "./actors";
 
 type TheBox = NonNullable<Actor["box"]>;
-/** On a head its number is where the head looks, but never quite away from a
- *  camera at its side. */
-const ON_A_HEAD: Readonly<Record<Actor["facing"], number>> = {
-  ...{ down: 0, left: 30, right: -30, up: 180 },
-};
 /** In the street, which has no lens of its own: as from across the road. */
 const IN_THE_STREET = { tilt: 0, above: 2, far: 1700 } as const;
 
@@ -33,7 +28,7 @@ export function boxMiddle(
   };
 }
 export function boxViewOf(it: Actor, box: TheBox, lens?: Lens): BoxView {
-  const turned = box.onHead ? ON_A_HEAD[it.facing] : (box.turned ?? 0);
+  const turned = box.onHead ? HEAD_TURNS[it.facing] : (box.turned ?? 0);
   if (!lens) return { ...IN_THE_STREET, turn: turned };
   return heldView(boxViewAt(lens, boxMiddle(it, box, lens), turned));
 }

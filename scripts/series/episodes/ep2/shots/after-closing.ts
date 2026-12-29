@@ -48,11 +48,11 @@ export const AFTER_CLOSING = [
   }),
   posed(5, {
     // (From knee height, the floor right before us: the box towers over them.)
-    lens: skimming(floor(3.82, 2.2), {
+    lens: skimming(floor(3.84, 2.2), {
       // (From the right, so that no cake stands on the box.)
-      ...{ focal: 3700, up: 0.4, aside: 1.15, on: { x: 540, y: 1395 } },
+      ...{ focal: 3300, up: 0.4, aside: 1.15, on: { x: 556, y: 1395 } },
     }),
-    who: [voltkit(5, 3.45), pyranda(7, 4.25, 1.9)],
+    who: [voltkit(5, 3.42), pyranda(7, 4.29, 1.9)],
   }),
   posed(6, {
     evening: lampsOut(1.6),

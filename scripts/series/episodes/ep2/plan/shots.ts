@@ -100,7 +100,7 @@ export const SHOTS: readonly Shot[] = [
       from: "A",
       key: "shadow",
       shows:
-        "Chop. Chop. Chop. The horned shadow grows up the wall; three paws link",
+        "Chop. Chop. Chop. The horned shadow grows up the wall; three hold on to each other: a paw round Voltkit's tail, a paw in a paw",
       about: "the horned shadow over the three",
       quiet: 3.6,
     },

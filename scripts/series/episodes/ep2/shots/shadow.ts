@@ -1,6 +1,6 @@
 /** The shadow with the axe, and who throws it: shots 10 to 14. */
 import { both, FRONT, posesOf } from "../../../engine/arm-poses";
-import { TAILS, tailOf } from "../../../engine/tail-poses";
+import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
@@ -14,9 +14,13 @@ import { posed } from "./posed";
 
 /** Only the small lamp behind the cake is bright: it throws the shadow. */
 const GLOOMY = dimmed(lampsOut(2), 0.68);
-/** Paw in paw, side by side: two arms apart. */
-const LINKED = { voltkit: 2, pyranda: 2.6, mossloth: 3.2 } as const;
+/** Side by side, paw in paw: two arms apart. (Voltkit is a tail's end further
+ *  off, for under the box its ears stand out to its sides: Pyranda has it by
+ *  the tail again.) */
+const LINKED = { voltkit: 1.8, pyranda: 2.6, mossloth: 3.2 } as const;
 const OUT = FRONT.out;
+/** Voltkit's: its end comes up where Pyranda's paw is. */
+const IN_ITS_PAW = { bends: [-18, -6, 14, 36, 62] };
 /** Its paws are taken: the bag stands at its feet. */
 const putDown = ({ bag }: Ready) => [bag(floor(LINKED.pyranda - 0.3, 2.6))];
 const linked = (
@@ -33,7 +37,7 @@ const linked = (
     ...{ id: "voltkit", facing: "down", at: floor(LINKED.voltkit, 2.2) },
     ...{ mood: "surprised", gaze: "up-left", mouth: "strained" },
     ...{ box: { onHead: true, tip: 4 } },
-    ...{ tail: tailOf("voltkit", "rests"), arms: both(FRONT.up, OUT) },
+    ...{ tail: IN_ITS_PAW, arms: both(FRONT.up, OUT) },
     ...pose.voltkit,
   },
   {
@@ -66,9 +70,9 @@ export const SHADOW = [
   posed(11, {
     evening: GLOOMY,
     things: putDown,
-    lens: lookingDown(floor(2.56, 2.1), {
-      focal: 3000,
-      on: { x: 540, y: 1380 },
+    lens: lookingDown(floor(2.49, 2.1), {
+      focal: 2520,
+      on: { x: 556, y: 1335 },
     }),
     who: linked({
       pyranda: { ...poseIn(PYRANDA_LINES, 11), arms: both(OUT) },

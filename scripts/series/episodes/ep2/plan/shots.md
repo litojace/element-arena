@@ -19,7 +19,7 @@ Parts: Cold open 0:00.0 · After closing 0:04.6 · The shadow 0:25.8 · Last doo
 | 7 | 0:15.0 | 2.7 | A | Pyranda alone, very near; of Voltkit only the end of its tail, in Pyranda’s paw | Pyranda's face, its paw on Voltkit's tail | Pyranda: What happens when it gets to zero? |
 | 8 | 0:17.7 | 5.1 | A | The two walking, and we with them: the doors go by; Pyranda stops, Voltkit goes on | Voltkit and Pyranda, both whole | Voltkit: We'll be done by eight. / Pyranda: Eight o'clock... or number eight? |
 | 9 | 0:22.8 | 3.0 | A | Voltkit stops mid-step; eyes left, right, up; stiff grin | Voltkit's stiff grin | Voltkit: ...Yes. |
-| 10 | 0:25.8 | 3.6 | A | Chop. Chop. Chop. The horned shadow grows up the wall; three paws link | the horned shadow over the three |  |
+| 10 | 0:25.8 | 3.6 | A | Chop. Chop. Chop. The horned shadow grows up the wall; three hold on to each other: a paw round Voltkit's tail, a paw in a paw | the horned shadow over the three |  |
 | 11 | 0:29.4 | 2.6 | A | The three, close; Pyranda whispers | Pyranda's frightened face | Pyranda: That's an axe. |
 | 12 | 0:32.0 | 2.8 | A | Mossloth squints and tilts its head | Mossloth's squint | Mossloth: ...Spoon. |
 | 13 | 0:34.9 | 1.9 | A | The shadow shrinks; Cindrake marches out from behind the cake, half as tall, up on the bench | small Cindrake beside the big cake |  |
