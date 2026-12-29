@@ -9,9 +9,12 @@ import { bendArm, type ArmPart } from "../../../engine/arms";
 import { drawWithin, type Draw } from "../../../engine/within";
 import { grown } from "../../../engine/front-arms";
 import { layArm } from "../../../engine/lay-arm";
-import { put, rasterize, type Picture } from "../../../engine/paint";
+import { newCanvas, put, rasterize, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
+import type { Place } from "../kitchen/lens";
+import type { InRoom } from "../kitchen/room";
+import { standing } from "../kitchen/surfaces";
 
 export interface HeldSpoon {
   arm: ArmPart;
@@ -45,8 +48,29 @@ const biteArt = `
 <path d="M-.8 -34.600C-1.200 -37.200 1 -38.800 2.800 -37.800C4.600 -37 4.400 -34.400 2.800 -33.700C1.400 -33.100 -.4 -33.200 -.8 -34.600Z" fill="#dd3b46" ${OUTLINE}/>
 <path d="M.5 -35.700C.6 -36.500 1.200 -36.900 1.900 -36.800" fill="none" stroke="#ffb3b0" stroke-width=".8" stroke-linecap="round"/>`;
 
+const paintIt = () => rasterize("Cindrake's spoon", spoonArt, COVERS, DENSE);
+/** Out of its paw: turning in the air about its middle, `turn` in degrees. */
+export async function paintThrownSpoon() {
+  const spoon = await paintIt(),
+    across = 2 * Math.hypot(COVERS.w, COVERS.h);
+  return (at: Place, turn: number): InRoom => {
+    const { canvas, c } = newCanvas(across * DENSE, across * DENSE);
+    c.scale(DENSE, DENSE);
+    c.translate(across / 2, across / 2);
+    c.rotate((turn * Math.PI) / 180);
+    c.translate(0, -COVERS.y - COVERS.h / 2);
+    put(c, spoon);
+    const art = {
+      ...{ canvas, x: -across / 2, y: -across / 2, w: across, h: across },
+    };
+    return {
+      ...{ at, shadow: [0, 0], lights: [] },
+      surfaces: (lens) => [standing(lens, art, at)],
+    };
+  };
+}
 export async function paintSpoon() {
-  const spoon = await rasterize("Cindrake's spoon", spoonArt, COVERS, DENSE),
+  const spoon = await paintIt(),
     bite = await rasterize("A bite of cake", biteArt, COVERS, DENSE);
   /** In the paw of whoever is just drawn at `p`. */
   return (studio: Studio, arms: Arms, p: Placed, held: HeldSpoon) => {

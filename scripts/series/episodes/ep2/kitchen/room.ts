@@ -307,11 +307,20 @@ export interface InRoom {
   /** What shines on it, of its own. */
   lights: readonly Lit[];
 }
+/** Flat things laid on the floor and on the bench's top, the lowest first. */
+export interface Covers {
+  floor?: readonly Surface[];
+  bench?: readonly Surface[];
+}
 export interface KitchenState {
-  ovenOpen: boolean;
+  /** How far the oven's door stands open, 0 (shut) to 1. */
+  ovenOpen: number;
+  covers?: Covers;
   evening: Evening;
   cast?: readonly InRoom[];
 }
+/** From shut to all open, in radians. */
+const DOOR_TURNS = 1.77;
 /** On the floor between the wall and the bench: the bench hides its feet. */
 const isBehindBench = ({ at }: InRoom) => at.up < BENCH.tall && at.y < 0;
 export async function paintKitchen(look = SWEET) {
@@ -337,7 +346,7 @@ export async function paintKitchen(look = SWEET) {
         shadowUnder(at, 110, 90),
         standing(lens, goods.sack, at),
       ]);
-  function shell(lens: Lens, { evening }: KitchenState): Surface[] {
+  function shell(lens: Lens, { evening, covers }: KitchenState): Surface[] {
     const beams = LAMPS.flatMap((x) => {
       const foot = ROOM.tall - BEAM.deep,
         near = lens.eye.x > x ? x + BEAM.half : x - BEAM.half;
@@ -370,6 +379,7 @@ export async function paintKitchen(look = SWEET) {
           ]
         : []),
       surface(flat.floor, lying(wholeX, wholeY, 0)),
+      ...(covers?.floor ?? []),
       ...beams,
       // From A they are nearer than all else, from the door behind it.
       ...(fromTheDoor ? sacksInCorner(lens) : []),
@@ -415,8 +425,13 @@ export async function paintKitchen(look = SWEET) {
   function oven(lens: Lens, { ovenOpen, evening }: KitchenState): Surface[] {
     const { left, face, back, front, mouth, door } = OVEN,
       up = [BENCH.tall, BENCH.tall + mouth.tall] as const;
-    // It stands out from its hinge, a little toward the wall.
-    const end = { x: face + door * 0.98, y: mouth.back - door * 0.2 };
+    // It turns on its hinge at the mouth's back edge; all open, it stands out
+    // along the bench, a little toward the wall.
+    const turned = ovenOpen * DOOR_TURNS,
+      end = {
+        x: face + door * Math.sin(turned),
+        y: mouth.back + door * Math.cos(turned),
+      };
     const leaf = (away: number): Corners => [
       { x: face, y: mouth.back + away, up: up[1] },
       { ...end, y: end.y + away, up: up[1] },
@@ -452,7 +467,7 @@ export async function paintKitchen(look = SWEET) {
     ];
   }
   /** A slab on feet: the floor goes on under it, in its shadow. */
-  function bench(lens: Lens): Surface[] {
+  function bench(lens: Lens, { covers }: KitchenState): Surface[] {
     const under = BENCH.tall - BENCH.slab,
       edge = [under, BENCH.tall] as const;
     return [
@@ -463,6 +478,7 @@ export async function paintKitchen(look = SWEET) {
           standing(lens, goods.benchFoot, at),
         ]),
       surface(flat.benchTop, lying(benchX, benchY, BENCH.tall)),
+      ...(covers?.bench ?? []),
       surface(flat.benchFront, facingUs(benchX, BENCH.front, edge)),
       ...(lens.eye.x > BENCH.right
         ? [surface(flat.benchEnd, facingDoor(BENCH.right, benchY, edge))]
@@ -543,7 +559,7 @@ export async function paintKitchen(look = SWEET) {
         .filter(isBehindBench)
         .sort((a, b) => lands(lens, b.at).far - lands(lens, a.at).far)
         .flatMap((it) => standsThere(lens, it)),
-      ...bench(lens),
+      ...bench(lens, state),
       ...onBench(
         lens,
         cast.filter((it) => !isBehindBench(it)),

@@ -46,7 +46,7 @@ const balances: Clip = {
       box: { onHead: true, tip: ROCKS.tip * way(t) },
       arms: both(up(-gives), up(gives)),
       tail: movedTail([{ at: -1, pose: VOLT }], t, {
-        sway: (then) => -9 * way(then - 0.16),
+        sway: (then) => -7 * way(then - 0.16) - 5,
       }),
       act(s) {
         alive(s, t, 2, 0.6);
@@ -71,7 +71,7 @@ const balances: Clip = {
       lens: fromFront(floor(1.4, 2.1), {
         ...{ focal: 4700, on: { x: 540, y: 1330 } },
       }),
-      ...{ ovenOpen: true, evening: ALL_LIT, actors: [voltkit, pyranda] },
+      ...{ ovenOpen: 1, evening: ALL_LIT, actors: [voltkit, pyranda] },
     };
   },
 };
@@ -145,7 +145,7 @@ const runs: Clip = {
         focal: 4300,
         on: { x: 540, y: 1300 },
       }),
-      ...{ ovenOpen: true, evening: ALL_LIT, actors },
+      ...{ ovenOpen: 1, evening: ALL_LIT, actors },
     };
   },
 };
@@ -170,7 +170,7 @@ const bursts: Clip = {
           { x: -0.45, y: 1.2, up: BENCH.tall },
           { focal: 4300, on: { x: 560, y: 1300 } },
         ),
-        ...{ ovenOpen: true, evening },
+        ...{ ovenOpen: 1, evening },
         actors: [
           {
             ...{ id: "cindrake", facing: "down", mood: "surprised" },
@@ -197,7 +197,7 @@ const bursts: Clip = {
       lens: fromFront(floor(1.75, 2.1), {
         ...{ focal: 5600, on: { x: 540, y: 1360 } },
       }),
-      ...{ ovenOpen: true, evening },
+      ...{ ovenOpen: 1, evening },
       actors: [
         {
           ...{ id: "voltkit", facing: "down", at: floor(1.75, 2.1) },
@@ -281,7 +281,7 @@ const goesDark: Clip = {
       lens: alongBench(floor(4.4, 1.07), {
         ...{ focal: 2800, on: { x: 540, y: 1480 } },
       }),
-      ...{ ovenOpen: false, evening: eveningAt(t) },
+      ...{ ovenOpen: 0, evening: eveningAt(t) },
       things: [
         box(t < DARK.back - 0.5 ? 9 : 8, { ...BOX_LAST, up: BENCH.tall }),
       ],

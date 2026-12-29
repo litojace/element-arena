@@ -8,7 +8,7 @@ export const VIEWS: readonly Asked[] = [
   {
     name: "whole",
     frames: 3,
-    ovenOpen: true,
+    ovenOpen: 1,
     lens: {
       ...{ eye: { x: 0.9, ...A }, looks: "wall", focal: 3180 },
       middle: { x: 1620, y: 930 },
@@ -16,7 +16,7 @@ export const VIEWS: readonly Asked[] = [
   },
   {
     name: "a-cake",
-    ovenOpen: true,
+    ovenOpen: 1,
     lens: {
       ...{ eye: { x: 0.9, ...A }, looks: "wall", focal: 4300 },
       middle: { x: 640, y: 900 },
@@ -24,7 +24,7 @@ export const VIEWS: readonly Asked[] = [
   },
   {
     name: "b-end",
-    ovenOpen: false,
+    ovenOpen: 0,
     evening: { fire: 0 },
     lens: {
       ...{ eye: END_EYE, looks: "oven", focal: 3500 },

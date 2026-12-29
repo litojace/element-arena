@@ -12,6 +12,7 @@ import {
   PYRANDA_ALONE,
   SPOON_LANDS,
   type Spot,
+  VOLTKIT_FLOURED,
 } from "../kitchen-map";
 import { numberOf } from "./shots";
 
@@ -93,7 +94,7 @@ export const BEATS: readonly Beat[] = [
       name: "Spark Dart, the sack; the nut lies by Mossloth",
     },
     who: {
-      voltkit: at(spot(1.75, 2.1), "left"),
+      voltkit: at(VOLTKIT_FLOURED, "left"),
       pyranda: at(PYRANDA_ALONE, "right"),
       mossloth: at(MOSSLOTH[0], "right"),
       cindrake: at(spot(0.2, BENCH.lane), "left", true),

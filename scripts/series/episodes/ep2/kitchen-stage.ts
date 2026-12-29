@@ -11,16 +11,19 @@ import { newCanvas } from "../../engine/paint";
 import { createActors, type Actor } from "./cast/actors";
 import { drawGlows, roomLight, type Evening } from "./kitchen/evening";
 import type { Lens } from "./kitchen/lens";
-import { paintKitchen, type InRoom } from "./kitchen/room";
+import { paintKitchen, type Covers, type InRoom } from "./kitchen/room";
 import { createSurfaces } from "./kitchen/surfaces";
 
 export interface Shown {
   lens: Lens;
-  ovenOpen: boolean;
+  /** How far its door stands open, 0 (shut) to 1. */
+  ovenOpen: number;
   evening: Evening;
   actors: readonly Actor[];
   /** The box, where nobody holds it. */
   things?: readonly InRoom[];
+  /** What covers the floor and the bench: flour, and what is pressed in it. */
+  covers?: Covers;
 }
 export async function createKitchenStage(
   fonts: FontUrls,
@@ -36,7 +39,7 @@ export async function createKitchenStage(
     actors,
     /** `since` seconds after the cast last settled. */
     picture(
-      { lens, ovenOpen, evening, actors: seen, things = [] }: Shown,
+      { lens, ovenOpen, evening, actors: seen, things = [], covers }: Shown,
       since = 0,
     ) {
       const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
@@ -44,7 +47,7 @@ export async function createKitchenStage(
       surfaces.lay(
         c,
         lens,
-        kitchen.surfaces(lens, { ovenOpen, evening, cast: inRoom }),
+        kitchen.surfaces(lens, { ovenOpen, evening, covers, cast: inRoom }),
         roomLight(
           evening,
           inRoom.flatMap(({ lights }) => lights),

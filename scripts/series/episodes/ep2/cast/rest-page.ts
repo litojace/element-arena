@@ -48,7 +48,7 @@ export async function drawAtRest(fonts: FontUrls, id: CharacterId) {
       { canvas, c } = newCanvas(FRAME.width, FRAME.height);
     actors.settle([actor]);
     const state = {
-      ...{ ovenOpen: true, evening: ALL_LIT },
+      ...{ ovenOpen: 1, evening: ALL_LIT },
       cast: actors.stand([actor]),
     };
     surfaces.lay(c, LENS, kitchen.surfaces(LENS, state), roomLight(ALL_LIT));

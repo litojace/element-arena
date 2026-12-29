@@ -18,3 +18,10 @@ export interface LineSet {
   who: CharacterId;
   poses: readonly LinePose[];
 }
+/** The pose a set has for a shot, for whoever stages it. */
+export function poseIn(poses: readonly LinePose[], shot: number, nth = 0) {
+  const found = poses.filter((it) => it.shot === shot)[nth];
+  if (!found)
+    throw new Error(`No pose ${nth + 1} for shot ${shot} in this set`);
+  return found.pose;
+}

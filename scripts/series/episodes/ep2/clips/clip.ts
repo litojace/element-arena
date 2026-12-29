@@ -4,6 +4,8 @@ import type { FaceTable } from "../../../engine/faces";
 import type { InRoom } from "../kitchen/room";
 import type { Shown } from "../kitchen-stage";
 import type { ChalkNumber } from "../cast/held-box";
+import type { FallenFlour } from "../kitchen/fallen-flour";
+import type { FireBurst } from "../kitchen/fire-burst";
 
 /** What of a clip is made ready once, before its first frame. */
 export interface Ready {
@@ -14,6 +16,12 @@ export interface Ready {
     from: InRoom["at"],
     age: number,
   ): void;
+  /** The burning nut's blast, `age` seconds after it. */
+  blast: FireBurst;
+  /** What the flour burst leaves lying everywhere. */
+  flour: FallenFlour;
+  /** Cindrake's spoon with no paw on it. */
+  spoon(at: InRoom["at"], turn: number): InRoom;
 }
 export interface Clip {
   seconds: number;

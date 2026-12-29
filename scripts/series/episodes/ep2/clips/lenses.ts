@@ -7,9 +7,19 @@ interface Framed {
   /** Where in the picture that place is. */
   on: { x: number; y: number };
 }
-const FRONT = { y: 11, up: 1.9 } as const;
-export function fromFront(at: Place, { focal, on }: Framed): Lens {
-  const eye = { x: at.x, ...FRONT };
+const FRONT = { y: 11, up: 1.9 } as const,
+  /** Nearer and higher: the floor before somebody's feet opens up. */
+  HIGH = { y: 7.5, up: 3.4 } as const;
+export const fromFront = (at: Place, framed: Framed) =>
+  atTheWall(at, framed, FRONT);
+export const lookingDown = (at: Place, framed: Framed) =>
+  atTheWall(at, framed, HIGH);
+function atTheWall(
+  at: Place,
+  { focal, on }: Framed,
+  stands: { y: number; up: number },
+): Lens {
+  const eye = { x: at.x, ...stands };
   return {
     ...{ eye, looks: "wall", focal },
     middle: {

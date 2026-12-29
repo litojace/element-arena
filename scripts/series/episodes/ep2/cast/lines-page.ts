@@ -100,7 +100,7 @@ export async function drawLines(fonts: FontUrls, which: keyof typeof SETS) {
       c,
       lens,
       kitchen.surfaces(lens, {
-        ovenOpen: from !== "B",
+        ovenOpen: from === "B" ? 0 : 1,
         evening: ALL_LIT,
         cast,
       }),

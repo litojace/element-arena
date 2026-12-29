@@ -12,7 +12,7 @@ export interface Asked {
   lens: Lens;
   /** This many frames side by side make one wide picture. */
   frames?: number;
-  ovenOpen: boolean;
+  ovenOpen: number;
   evening?: Partial<Evening>;
 }
 export async function drawEmptyKitchen(asked: readonly Asked[]) {
