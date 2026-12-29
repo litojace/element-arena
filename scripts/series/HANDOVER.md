@@ -669,8 +669,12 @@ it coming.
   under it on the fur, and its middle is over the skull's. From the back to the
   front: the far ear, the head, the box, the near ear (from the side), the
   goggles.
+- They are as high as they can be there: say how the box rocks
+  (`crowned: { by: 1, tip }`), and only the ear on the side it comes down on
+  goes down a little before it.
 - `crowned: true` on whoever carries it, and `drawBoxOnHead`
-  (props/box-on-head.ts) after them. Where the box comes on or goes in sight,
+  (props/box-on-head.ts) after them; without a `tip` both ears are low enough for
+  any rocking up to 7 degrees. Where the box comes on or goes in sight,
   `crowned: { by }` from 0 to 1 eases the ears; where the head turns with it,
   give both the box's view and `crowned` the same `turn`, and let the head's
   drawing change over about halfway (`looksAhead` in

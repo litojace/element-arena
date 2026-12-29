@@ -4,6 +4,7 @@ import { placeOf } from "../engine/arms";
 import { lay } from "../engine/lay-parts";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
+import { RIDES } from "./on-crown";
 import { earPlaces, type MovedEar } from "./ear-places";
 
 /** The ears' joint is so far over the middle of the skull, and before it from
@@ -47,10 +48,15 @@ export function earsOf(studio: Studio, p: Placed): readonly MovedEar[] {
     throw new Error(
       `${p.id} has something on its head: ear-places.ts knows only Voltkit's ears`,
     );
-  return earPlaces(
-    studio.figures.facing(p.id),
-    p.crowned === true ? { by: 1 } : p.crowned,
-  );
+  const { figures } = studio,
+    crowned = p.crowned === true ? { by: 1 } : p.crowned,
+    leans = (figures.joint(p.id, "head").turn * 180) / Math.PI;
+  return earPlaces(figures.facing(p.id), {
+    ...crowned,
+    // (Seen from the head: that leans by all of it, the box by a part.)
+    tip:
+      crowned.tip === undefined ? undefined : crowned.tip - (1 - RIDES) * leans,
+  });
 }
 /** Puts the pen at that ear's middle, leaning as it does, and calls `draw`. */
 export const atEar = (

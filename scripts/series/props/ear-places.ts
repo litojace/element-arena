@@ -13,11 +13,17 @@ import { FROM_THE_SIDE, HEAD_TURNS, type Facing } from "./on-crown";
  *  its middle is over the feet. */
 export const SKULL = { wide: 25.7, high: 20.6, up: 44.6 } as const;
 
-/** The box is on a head: so far have its ears given way, 0 to 1, and so far is
- *  the box turned (props/box-view.ts), if not as the head's drawing is. */
+/** The box is on a head. */
 export interface Crowned {
+  /** So far have its ears given way, 0 to 1. */
   by: number;
+  /** So far is the box turned (props/box-view.ts), in degrees, if not as the
+   *  head's drawing is. */
   turn?: number;
+  /** So far it rocks on that head just now, in degrees, clockwise, besides what
+   *  it leans with that head: the ear on that side goes down before it. Unsaid,
+   *  both are as low as for ROCKS. */
+  tip?: number;
 }
 export interface EarPlace {
   x: number;
@@ -39,17 +45,21 @@ const DRAWN = {
   near: { out: 13.6, up: 21.8, rx: 12.3, ry: 11.95 },
   far: { out: -5.6, up: 21.8, rx: 10.4, ry: 10.1 },
 } as const;
-/** Beside the box: so far out to either side of the skull, and toward its back.
- *  Any nearer, and a box that rocks by 7 degrees would touch them. */
-const BESIDE = { out: 33.4, back: 5 } as const;
-/** How high they are there, from the front; and from the side the near one:
- *  higher, for it grows from behind the skull, whose line runs on before it. */
-const HIGH = { front: 4.8, near: 11 } as const;
+/** As far as the box rocks where nobody says, in degrees. */
+const ROCKS = 7;
+/** Beside the box: so far out to either side of the skull, and toward its back;
+ *  and so much farther for each degree that the box comes down on that side. */
+const BESIDE = { out: 33.3, back: 5, rocked: 0.13 } as const;
+/** How high they are there, from the front: as high as the head still holds them
+ *  and the box doesn't touch them, so lower for each degree it comes down. From
+ *  the side the near one is higher, for it grows from behind the skull, whose
+ *  line runs on before it. */
+const HIGH = { front: 8, rocked: -0.29, near: 11, far: 4.8 } as const;
 /** And from the side the near one is so much further back than a solid head has
  *  it: no bit of the crown is left between it and the box. */
 const FURTHER_BACK = 3.6;
 /** So far from its place in the drawing an ear leans out, in radians. */
-const LEANS = { front: 0.5, side: 0.2 } as const;
+const LEANS = { front: 0.25, side: 0.2 } as const;
 /** A box turned by less has no near side yet, in degrees. */
 const SQUARE = 5;
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
@@ -64,7 +74,7 @@ function slides(from: EarPlace, to: EarPlace, k: number): EarPlace {
 /** Both ears of one that faces so, with the box on its head. */
 export function earPlaces(
   facing: Facing,
-  { by, turn = HEAD_TURNS[facing] }: Crowned,
+  { by, turn = HEAD_TURNS[facing], tip }: Crowned,
 ): readonly MovedEar[] {
   // From behind it is all as from the front, the other way round.
   const seen = facing === "up" ? turn - 180 : turn,
@@ -79,12 +89,18 @@ export function earPlaces(
         : DRAWN.front,
       // (Both of a drawing from the side lie toward the same side of it.)
       drawn = { x: out * (fromTheSide ? Math.sign(seen) : side), up },
+      // (From the side the near ear is before the box, the far one behind it.)
+      down = Math.max(0, tip === undefined ? ROCKS : side * tip) * (1 - aside),
       beside = {
         x:
-          side * BESIDE.out * Math.cos(a) +
+          side * (BESIDE.out + BESIDE.rocked * down) * Math.cos(a) +
           back * BESIDE.back * Math.sin(a) +
           (isNear ? side * FURTHER_BACK * aside : 0),
-        up: isNear ? mix(HIGH.front, HIGH.near, aside) : HIGH.front,
+        up: mix(
+          HIGH.front + HIGH.rocked * down,
+          HIGH[isNear ? "near" : "far"],
+          aside,
+        ),
       };
     return {
       drawn: { ...drawn, ...size },
