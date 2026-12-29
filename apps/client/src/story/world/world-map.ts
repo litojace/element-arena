@@ -32,7 +32,9 @@ import {
   type WorldTab,
   type WorldView,
 } from "./world-model";
-import { worldMarkup, type WorldLeave } from "./world-map-view";
+import { landStates, worldMarkup, type WorldLeave } from "./world-map-view";
+import { repickWorld, veiledLands } from "./world-painting";
+import { loadWorldPictures } from "./world-pictures";
 import { comicsRead, markComicRead } from "./comics-read";
 import { chapterLabel } from "./chapter-label";
 import { chestPick } from "./chest-bar";
@@ -172,7 +174,7 @@ export function openWorldMap(
       champion: hooks.champion?.(),
       read: comicsRead(),
     });
-    if (!repick(markup)) {
+    if (!repick(markup) && !repickWorld(layer, markup)) {
       trail?.destroy();
       trail = undefined;
       const place = list?.place();
@@ -434,7 +436,8 @@ export function openWorldMap(
 
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
-  const ready = loadStoryState(hooks.api, catalog).then((loaded) => {
+  void loadWorldPictures(); // on its way while the server answers
+  const ready = loadStoryState(hooks.api, catalog).then(async (loaded) => {
     state = loaded.state;
     offline = loaded.offline;
     if (!offline) {
@@ -455,6 +458,8 @@ export function openWorldMap(
       ),
     );
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
+    if (view.tab === "map" && view.place === "world")
+      await loadWorldPictures(veiledLands(landStates(cards)));
     render();
   });
   const handle: WorldMapHandle = {

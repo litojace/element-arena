@@ -20,7 +20,14 @@
   aspect-ratio: 20 / 16;
 }
 /* The picture reaches past the core on every side (scene.py LEFT, TOP,
-   PIC_W, PIC_H): under the masthead, the card and the safe areas. */
+   PIC_W, PIC_H): under the masthead, the card and the safe areas. Where a
+   screen is wider still, the sea goes on in its own colour. */
+:root[data-ui="poster"] .ww-sea {
+  position: absolute;
+  z-index: -2;
+  inset: -100vmax;
+  pointer-events: none;
+}
 :root[data-ui="poster"] .ww-picture {
   position: absolute;
   z-index: -1;
@@ -28,6 +35,7 @@
   top: calc(-3.7 / 16 * 100%);
   width: calc(44 / 20 * 100%);
   height: calc(22.4 / 16 * 100%);
+  overflow: hidden;
   pointer-events: none;
 }
 :root[data-ui="poster"] .ww-world {
@@ -35,8 +43,120 @@
   width: 100%;
   height: 100%;
 }
+:root[data-ui="poster"] .ww-pins {
+  position: absolute;
+  inset: 0;
+}
 :root[data-ui="poster"] .ww-veil {
   position: absolute;
+}
+/* The eighth land, open and not yet won: its mist thins, and still tells
+   nothing. */
+:root[data-ui="poster"] .ww-veil.is-thin {
+  opacity: 0.72;
+}
+
+/* ── what moves on top (world-life.ts): only transform and opacity, each
+   piece fading in and out ── */
+:root[data-ui="poster"] .ww-mist {
+  animation: ww-mist 26s ease-in-out;
+}
+@keyframes ww-mist {
+  0%,
+  100% {
+    transform: translateX(-3%);
+  }
+  50% {
+    transform: translateX(4%);
+  }
+}
+/* A cloud crosses from past one side to past the other; `--from` is how far
+   along it is when the map opens. */
+:root[data-ui="poster"] .ww-drift {
+  position: absolute;
+  left: 0;
+  transform: translateX(calc(-100% + var(--from) * (var(--across) + 100%)));
+  animation: ww-drift var(--t) linear calc(var(--from) * -1 * var(--t));
+}
+@keyframes ww-drift {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  5%,
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--across));
+    opacity: 0;
+  }
+}
+:root[data-ui="poster"] .ww-cloud {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+/* The sun is upper left: the shadow falls right of its cloud and below. */
+:root[data-ui="poster"] .ww-shadow {
+  position: absolute;
+  left: 30%;
+  top: 90%;
+  width: 104%;
+}
+:root[data-ui="poster"] .ww-glint {
+  position: absolute;
+  width: 1.1%;
+  translate: -50% -50%;
+  opacity: 0;
+  animation: ww-glint 6s ease-in-out calc(var(--n) * -6s);
+}
+@keyframes ww-glint {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  80% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+:root[data-ui="poster"] .ww-smoke {
+  position: absolute;
+  width: 2.6%;
+  translate: -50% -80%;
+  opacity: 0.6;
+  transform: translate(calc(var(--n) * 40%), calc(var(--n) * -110%))
+    scale(calc(0.5 + var(--n) * 0.8));
+  animation: ww-smoke 9s linear calc(var(--n) * -9s);
+}
+@keyframes ww-smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 20%) scale(0.4);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(70%, -190%) scale(1.6);
+  }
+}
+/* The world moves for as long as it shows (the owner's brief for this map,
+   29 Dec; docs/ui-themes.md): the one endless rule tests/unit/ui-theme.test.ts
+   allows here. Reduce motion and Low graphics hold it still, whole. */
+:root[data-ui="poster"]
+  .ww-picture
+  :is(.ww-mist, .ww-drift, .ww-glint, .ww-smoke) {
+  animation-iteration-count: infinite;
+}
+:root[data-ui="poster"]
+  .ww-picture.is-still
+  :is(.ww-mist, .ww-drift, .ww-glint, .ww-smoke) {
+  animation: none;
 }
 
 /* A stop's pin: its medallion on a point, the point on the road, with the

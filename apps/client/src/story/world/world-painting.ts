@@ -1,58 +1,76 @@
 /**
  * The story's painted world (scripts/world-map-paint): one picture of every
- * land awake, and a veil for each that lies over it while it is closed (the
- * same land asleep, under mist). The pins stand where the painter says
- * (world.json), so a stop is always on its road.
+ * land awake, and a veil over each that is closed (the same land asleep,
+ * under mist). The pins stand where the painter says (painted/world.json),
+ * so a stop is always on its road.
  */
 import type { StoryChapter } from "../../../../../packages/shared/src/story/types";
-import painted from "./painted/world.json";
-
-type Spot = readonly [x: number, y: number];
-interface Painted {
-  /** In percent of the core, the part the stops stand in. */
-  spots: Readonly<Record<string, Spot>>;
-  /** Left, top, width and height in percent of the picture. */
-  veils: Readonly<Record<string, readonly [number, number, number, number]>>;
-}
-
-const PICTURES = import.meta.glob<string>("./painted/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-const PLACES = painted as unknown as Painted;
-
-/** Each chapter's land, by its place in the story's order. */
-const LANDS = [
-  "vale",
-  "shallows",
-  "gardens",
-  "heights",
-  "promenade",
-  "peaks",
-  "coilworks",
-  "hidden",
-] as const;
-const landOf = (order: StoryChapter["order"]) => LANDS[order - 1];
-
-const picture = (name: string) => PICTURES[`./painted/${name}.webp`];
+import { worldLife, worldStill } from "./world-life";
+import {
+  HIDDEN,
+  PLACES,
+  WORLD_SET,
+  landOf,
+  pictureUrl,
+  type Box,
+  type Land,
+  type Spot,
+} from "./world-pictures";
 
 const at = ([x, y]: Spot) => `left:${x}%;top:${y}%`;
+const inside = ([x, y, w, h]: Box) =>
+  `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
+
 /** Where a region's pin stands. */
-export const regionSpot = (order: number) => at(PLACES.spots[landOf(order)]);
+export const regionSpot = (order: StoryChapter["order"]) =>
+  at(PLACES.spots[landOf(order)]);
 export const markSpot = (mark: "plaza" | "spire") => at(PLACES.spots[mark]);
 
-/** The world, with a veil over each land in `closed` (chapter orders). */
-export function worldPainting(closed: readonly number[]) {
-  const veils = closed
-    .map((order) => {
-      const name = landOf(order);
-      const box = PLACES.veils[name];
-      // The eighth has no veil: its mist is in the world's own picture.
-      if (!box) return "";
-      const [x, y, w, h] = box;
-      return `<img class="ww-veil" src="${picture(`veil-${name}`)}" alt="" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">`;
-    })
+export interface LandState {
+  order: StoryChapter["order"];
+  open: boolean;
+  won: boolean;
+}
+
+/** The lands under a veil: the closed ones, and the eighth until it is won. */
+export const veiledLands = (lands: readonly LandState[]): Land[] =>
+  lands
+    .filter(({ order, open, won }) => (landOf(order) === HIDDEN ? !won : !open))
+    .map(({ order }) => landOf(order));
+
+function veil(land: Land, open: boolean) {
+  const cls = `ww-veil${open ? " is-thin" : ""}`;
+  const mist = `<img class="${cls}" src="${pictureUrl(`veil-${land}`)}" alt="" style="${inside(PLACES.veils[land])}">`;
+  if (land !== HIDDEN) return mist;
+  return `${mist}<img class="${cls} ww-mist" src="${pictureUrl("mist-drift")}" alt="" style="${inside(PLACES.drift)}">`;
+}
+
+/** The world under the pins, each land as this player has it. */
+export function worldPainting(lands: readonly LandState[]) {
+  const open = lands.filter((l) => l.open).map((l) => landOf(l.order));
+  const veils = veiledLands(lands)
+    .map((land) => veil(land, open.includes(land)))
     .join("");
-  return `<div class="ww-picture" aria-hidden="true"><img class="ww-world" src="${picture("world")}" alt="">${veils}</div>`;
+  const { src, srcset, sizes } = WORLD_SET;
+  return `<div class="ww-sea" aria-hidden="true" style="background:${PLACES.sea}"></div><div class="ww-picture${worldStill() ? " is-still" : ""}" aria-hidden="true"><img class="ww-world" src="${src}" srcset="${srcset}" sizes="${sizes}" alt="">${veils}${worldLife(open)}</div>`;
+}
+
+/**
+ * Another region picked on the world on show: only its pins and card
+ * change, so the painting stays and its clouds keep their way. False when
+ * the screen shows something else, or a land has changed.
+ */
+export function repickWorld(layer: HTMLElement, markup: string): boolean {
+  const next = document.createElement("template");
+  next.innerHTML = markup;
+  const lands = (root: ParentNode) =>
+    root.querySelector(".wm-map.is-world")?.getAttribute("data-ww-lands");
+  if (!lands(layer) || lands(layer) !== lands(next.content)) return false;
+  const parts = [".ww-pins", ".wm-card"].map(
+    (part) =>
+      [layer.querySelector(part), next.content.querySelector(part)] as const,
+  );
+  if (parts.some(([old, fresh]) => !old || !fresh)) return false;
+  for (const [old, fresh] of parts) old!.replaceWith(fresh!);
+  return true;
 }

@@ -4,8 +4,8 @@
  * their masthead's classes (raid-screen.css, play-modes.css), its red Back
  * and the Map | Notebook switch in the middle.
  *
- * - Map, the world: the eight regions round the Spire (spire-landmark.ts),
- *   each a medallion in its Keeper's roster colour with its note, and the
+ * - Map, the world: the painted world (world-painting.ts) and the eight
+ *   regions round the Spire, each a medallion in its Keeper's roster colour with its note, and the
  *   picked region's card (Continue in gold).
  * - Map, a chapter's trail: its comic and its stages as stops in order,
  *   each with its three stars, and the picked stop's card (Play in gold).
@@ -57,7 +57,12 @@ import {
   startsStory,
 } from "./world-model";
 import { keeperToken, regionColor } from "./region-look";
-import { markSpot, regionSpot, worldPainting } from "./world-painting";
+import {
+  markSpot,
+  regionSpot,
+  worldPainting,
+  type LandState,
+} from "./world-painting";
 import {
   encoreBlock,
   encoreMark,
@@ -159,6 +164,14 @@ function masthead(view: WorldView, leave: WorldLeave) {
 
 /* ------------------------------------------------------------ the world */
 
+/** Each region as the painting shows it: closed, open or won. */
+export const landStates = (cards: readonly RegionCard[]): LandState[] =>
+  cards.map((c) => ({
+    order: c.region.order,
+    open: c.status.kind === "open",
+    won: isWon(c),
+  }));
+
 /** A medallion's inside: its Keeper's art (or the finale's "?", its note once
  *  it is won), a lock, its note. */
 function discArt(c: RegionCard, open: boolean) {
@@ -188,10 +201,10 @@ function worldMap(cards: readonly RegionCard[], view: WorldView) {
     opened > 1
       ? `<div class="wm-total"><span>${esc(t("storymap.allStars"))}</span>${count(all.stars, all.most)}</div>`
       : "";
-  const closed = cards
-    .filter((c) => c.status.kind !== "open")
-    .map((c) => c.region.order);
-  return `<div class="wm-map is-world" data-wm-place="world"><div class="ww-core">${worldPainting(closed)}<span class="wm-mark" style="${markSpot("spire")}">${esc(t("hub.modes.spire"))}</span><span class="wm-mark is-start" style="${markSpot("plaza")}">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}</div>${total}</div>`;
+  const lands = landStates(cards);
+  // What repickWorld compares: the same lands, the same painting.
+  const drawn = lands.map((l) => (l.won ? "w" : l.open ? "o" : "c")).join("");
+  return `<div class="wm-map is-world" data-wm-place="world" data-ww-lands="${drawn}"><div class="ww-core">${worldPainting(lands)}<div class="ww-pins"><span class="wm-mark" style="${markSpot("spire")}">${esc(t("hub.modes.spire"))}</span><span class="wm-mark is-start" style="${markSpot("plaza")}">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}</div></div>${total}</div>`;
 }
 
 /** The picked region's card: its chapter, its leads, its stars, Continue. */
