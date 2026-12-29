@@ -1,38 +1,37 @@
 /** The box where nobody holds it: on the bench, its number to us, or in the
  *  air. */
 import type { Box } from "../../../props/box";
-import { newCanvas, put, type Picture } from "../../../engine/paint";
+import { newCanvas } from "../../../engine/paint";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { standing } from "../kitchen/surfaces";
+import { drawTheBox } from "./box-drawing";
 import { BOX_SHADOW, UNIT } from "./held-box";
-
-const toScale = ({ canvas, x, y, w, h }: Picture): Picture => ({
-  ...{ canvas, x: x * UNIT, y: y * UNIT, w: w * UNIT, h: h * UNIT },
-});
-export const boxAlone = (box: Box, at: Place): InRoom => ({
-  ...{ at, shadow: BOX_SHADOW, lights: [] },
-  surfaces: (lens) =>
-    [box.body, box.lid].map((it) => standing(lens, toScale(it), at)),
-});
 
 /** Pixels a cm, and as much room as it needs whichever way it is turned. */
 const DENSE = 9,
   ROOM = 100;
-/** Turned `turn` degrees about its middle, which is at `at`. */
-export const boxInTheAir = (box: Box, at: Place, turn: number): InRoom => {
+/** Turned `turn` degrees about its middle; the picture's 0, 0 is that middle,
+ *  or its foot's. */
+function pictured(box: Box, turn: number, about: "middle" | "foot") {
   const { canvas, c } = newCanvas(ROOM * DENSE, ROOM * DENSE),
-    { y, h } = box.body;
+    { y, h } = box.body,
+    middle = y + h / 2;
   c.scale(DENSE, DENSE);
   c.translate(ROOM / 2, ROOM / 2);
   c.rotate((turn * Math.PI) / 180);
   c.scale(UNIT, UNIT);
-  c.translate(0, -(y + h / 2));
-  put(c, box.body);
-  put(c, box.lid);
-  const art = { canvas, x: -ROOM / 2, y: -ROOM / 2, w: ROOM, h: ROOM };
-  return {
-    ...{ at, shadow: BOX_SHADOW, lights: [] },
-    surfaces: (lens) => [standing(lens, art, at)],
-  };
-};
+  c.translate(0, -middle);
+  drawTheBox(c, box);
+  const foot = about === "foot" ? middle * UNIT : 0;
+  return { canvas, x: -ROOM / 2, y: -ROOM / 2 + foot, w: ROOM, h: ROOM };
+}
+const inRoom = (at: Place, art: ReturnType<typeof pictured>): InRoom => ({
+  ...{ at, shadow: BOX_SHADOW, lights: [] },
+  surfaces: (lens) => [standing(lens, art, at)],
+});
+export const boxAlone = (box: Box, at: Place) =>
+  inRoom(at, pictured(box, 0, "foot"));
+/** Its middle is at `at`. */
+export const boxInTheAir = (box: Box, at: Place, turn: number) =>
+  inRoom(at, pictured(box, turn, "middle"));
