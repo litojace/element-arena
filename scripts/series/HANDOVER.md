@@ -459,6 +459,9 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
 - `check-tails.mts` holds every shared pose to this, for all three from every
   side. A scene's own tails: `tailFaults` on what `studio.tails.drawn` lists.
 
+- **Arms from behind** are placed as from the front, one on each side, and come
+  out from under the torso (`engine/across.ts`). Nobody poses them for you:
+  a figure seen from behind has the rig's own arms until its scene bends one.
 - **From behind** a tail may start on the back itself, as Cindrake's does
   (its approved back, from `claude/cindrake-back`). `behind` in
   `engine/tail-art.ts` has the middle of that drawing and how much of it lies
