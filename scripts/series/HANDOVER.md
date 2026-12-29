@@ -362,6 +362,13 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       2:52.5): what changed is the table at the top of `episodes/ep1/shots.md`. The
       first and last frame of every shot: `renders/ep1-cut-8-first-last-1.jpg` to
       `-6.jpg`. Nobody has listened to it
+- [x] Gate 2, cut 8b: `renders/ep1-gate2-moving-cut-8b.mp4` (29 Dec, 2:52.5):
+      the eighth with two mends, the sound untouched. From 2:23.9 on the three
+      sit further apart (`SITS` in `episodes/ep1/morning.ts`), so that no ear is
+      behind another one's; at 1:22 and 1:31.5 the fire beside the picture
+      lights the table from the right (`besideAt` in `places/treehouse.ts`).
+      `renders/cut-8b-first-last/`, `renders/ep1-cut-8b-*.jpg`. Nobody has
+      listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)

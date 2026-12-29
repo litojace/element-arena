@@ -3,7 +3,7 @@
 The whole film as it is in code, 2:52.5 long (at most 2:55), vertical 1080x1920.
 Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 
-**28 Dec 2026, the eighth cut (2:52.5).** What changed since the sixth:
+**29 Dec 2026, cut 8b (2:52.5).** What changed since the sixth:
 
 | What                                                               | Shots  |
 | ------------------------------------------------------------------ | ------ |
@@ -22,6 +22,8 @@ Captions stay inside the area that TikTok, Reels and Shorts all leave free.
 | The box and its bows whole beside Pyranda; a wider last look       | 31, 32 |
 | Nobody cut by the picture’s edge                                   | all    |
 | Numbers, sounds and faces above what an app writes                 | all    |
+| The three further apart, every ear seen                            | 51–63  |
+| Firelight from beside the picture                                  | 30, 32 |
 
 Start of each part, in seconds: at the door 24.5, the first knock 50.8, by the ember 75.5,
 the last drop 93.9, setting out 96.5, on the road 99.3, slow time 112.9, the second step
