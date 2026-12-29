@@ -21,7 +21,7 @@ import {
   STORM_TWINS,
   stormSegmentDistance,
 } from "../../packages/shared/src/raid-storm-twins.js";
-import { SpireArena } from "../../apps/server/src/spire.js";
+import { SpireArena, createSpireArena } from "../../apps/server/src/spire.js";
 
 const ring = (x: number, y: number, radius: number) =>
   ({ id: 1, kind: "pounce", x, y, tx: x, ty: y, radius, at: 1 }) as RaidWarning;
@@ -129,5 +129,37 @@ describe("a close-range stand-in fights beside its boss", () => {
 
   it("leaves the walk alone in reach with nothing drawn", () => {
     expect(fightClose({ x: 720, y: 450 }, boss, 100, [], 400)).toBeUndefined();
+  });
+});
+
+describe("which bosses a close-range stand-in fights beside", () => {
+  /** A close-range climber at zone `zone`'s boss, 300 px off, nothing drawn. */
+  const stepAtBoss = (zone: number, friendDown = false) => {
+    const a = createSpireArena(`BESIDE${zone}`, zone);
+    a.add("p0", "P0", "cindrake");
+    a.add("p1", "P1", "voltkit");
+    a.configureSpire({ startFloor: zone * 10, ceiling: zone * 10 });
+    a.start();
+    const room = a as unknown as {
+      bossFloor(): boolean;
+      boss(): { x: number; y: number };
+      closeStep(bot: unknown, dangers: unknown[]): unknown;
+    };
+    const [bot, friend] = a.players.filter((p) => !p.raidBoss);
+    room.bossFloor = () => true;
+    room.boss = () => ({ x: 800, y: 450, hp: 100 }) as never;
+    a.raid.warnings = [];
+    Object.assign(bot, { x: 500, y: 450 });
+    if (friendDown) friend.hp = 0;
+    return room.closeStep(bot, []);
+  };
+
+  it("Cragmuff and Inkpurr only: the others' own answers come first", () => {
+    const beside = [1, 2, 3, 4, 5, 6, 7].filter((zone) => stepAtBoss(zone));
+    expect(beside).toEqual([1, 3]);
+  });
+
+  it("not while a friend is down", () => {
+    expect(stepAtBoss(1, true)).toBeUndefined();
   });
 });

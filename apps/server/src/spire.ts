@@ -227,7 +227,13 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const boss = this.boss(),
         reach = this.kit(bot).basic.range,
         live = this.raid.warnings;
-      if (!this.bossFloor() || !boss || boss.hp <= 0 || reach > CLOSE_RANGE)
+      if (
+        !this.fightsBeside ||
+        !this.bossFloor() ||
+        !boss ||
+        boss.hp <= 0 ||
+        reach > CLOSE_RANGE
+      )
         return undefined;
       if (this.heroes().some((p) => p.hp <= 0)) return undefined;
       if (!live.every((w) => STAND_CLEAR.has(raidShapeOf(w.kind))))
