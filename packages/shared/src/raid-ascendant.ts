@@ -417,8 +417,13 @@ export const ASCENDANT_INKPURR = {
   },
   /** A pair's seconds between attacks × this (the raid speeds up only for 3+: GLOOMSHADE.party). */
   pairCadence: 0.65,
-  /** In a party under three, this many copies lunge with it (the raid: none). */
-  copyLunges: 3,
+  /**
+   * This many copies lunge with it, alone and in a pair (the raid: none under
+   * three). Alone every lane is after the same climber, so one is enough.
+   */
+  copyLunges: [1, 3],
+  /** What a copy's lunge takes (the real one's: GLOOMSHADE.lunge.damage). */
+  copyLungeDamage: 18,
   /**
    * Alone and in a pair, its splits make this many more copies than the
    * raid's (which makes one fewer alone, and one more only from 3 raiders).

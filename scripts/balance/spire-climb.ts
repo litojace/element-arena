@@ -19,6 +19,9 @@
  * skipped floors' cards, as a party that has beaten the elite does.
  * SPIRE_CLIMB_PICKS=person|random chooses the cards otherwise than taking the
  * first (card-pick.ts); keep each way of picking in files of its own.
+ * SPIRE_CLIMB_HOLD=<blessing> gives every climber that card as well, from the
+ * start: against the same climbs without it, that is what the card is worth
+ * (spire-card-worth.ts reads the two).
  *
  * Read the files with scripts/balance/spire-climb-report.ts.
  */
@@ -29,7 +32,9 @@ import {
   type CharacterId,
 } from "../../packages/shared/src/index.ts";
 import {
+  SPIRE_BLESSING_IDS,
   SPIRE_BLESSINGS,
+  type SpireBlessingId,
   spireResumeFloor,
   spireZoneStart,
   spireZoneTop,
@@ -69,6 +74,11 @@ const OUT = process.env.SPIRE_CLIMB_OUT;
 const PICKS = (process.env.SPIRE_CLIMB_PICKS ?? "first") as CardPick;
 if (!CARD_PICKS.includes(PICKS))
   throw new Error(`SPIRE_CLIMB_PICKS is one of ${CARD_PICKS.join(", ")}`);
+const HOLD = process.env.SPIRE_CLIMB_HOLD as SpireBlessingId | undefined;
+if (HOLD && !SPIRE_BLESSING_IDS.includes(HOLD))
+  throw new Error(
+    `SPIRE_CLIMB_HOLD is one of ${SPIRE_BLESSING_IDS.join(", ")}`,
+  );
 /** A climb still going after this many game seconds is a stuck room. */
 const STUCK = 60 * 60;
 
@@ -102,6 +112,7 @@ function climb(zone: number, size: number, seed: number): Climb {
     // The balance-only levels are not a stand-in's in the game, only here.
     a.standIn(p.id, level as BotDifficulty);
     a.acknowledgeInstructions(p.id);
+    if (HOLD) a.raid.spire!.blessings[p.id] = { [HOLD]: 1 };
   }
   const remember = delayWarnings(a, REACTION);
   const { hurts, look } = logHurts(a);

@@ -1,6 +1,6 @@
 /**
  * What hurts a raid or Spire party, hit by hit, for the balance tools. Each
- * hit is named after the ability, else the attack the room says it is
+ * hit is named after the ability (a boss's hits never are), else the attack the room says it is
  * resolving (`hitBy`), else the code that dealt it.
  */
 import { fullHealthOf, type Fighter } from "../../packages/shared/src/index.ts";
@@ -44,7 +44,13 @@ export function logHurts(a: RaidArena) {
       return deal(target, amount, owner, ability);
     const before = target.hp,
       dealt = dealtBy(new Error().stack),
-      what = ability?.id ?? (a as unknown as { hitBy?: string }).hitBy ?? dealt,
+      // A boss borrows a champion's ability to hit with (Inkpurr's four use
+      // Wraith Hunt): that names none of its attacks.
+      borrowed = !!a.players.find((p) => p.id === owner)?.raidBoss,
+      what =
+        (borrowed ? undefined : ability?.id) ??
+        (a as unknown as { hitBy?: string }).hitBy ??
+        dealt,
       told = warning.get(what),
       others = a.raid.warnings.filter((w) => w.kind !== what).length;
     inside = true;

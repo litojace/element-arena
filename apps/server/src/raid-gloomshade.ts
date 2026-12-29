@@ -503,6 +503,10 @@ export class GloomshadeArena extends RaidArena {
       }
     }
   }
+  /** What a lunge takes from whoever stands on its line. */
+  protected lungeDamage(_lane: RaidWarning): number {
+    return G.lunge.damage;
+  }
   protected override resolveWarning(w: RaidWarning, boss: Fighter) {
     const r = this.raid;
     const ability: Ability = {
@@ -514,7 +518,7 @@ export class GloomshadeArena extends RaidArena {
       this.hitBy = "lunge";
       for (const p of this.heroes())
         if (p.hp > 0 && inLunge(w, p, RULES.radius))
-          this.damage(p, G.lunge.damage, boss.id, ability);
+          this.damage(p, this.lungeDamage(w), boss.id, ability);
       this.hitBy = undefined;
       return;
     }

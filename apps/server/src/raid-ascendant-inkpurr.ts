@@ -147,6 +147,8 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
     protected inkLeaps = new Map<RaidWarning, Point>();
     /** When the last jump answer (a pulse ring) landed. */
     protected inkJumpAt = -Infinity;
+    /** Lanes drawn by copies: only the server knows whose a lane is. */
+    protected copyLanes = new WeakSet<RaidWarning>();
     /** Lunges that will turn into a pounce (by cast), and when. */
     protected inkFeints = new Map<
       number,
@@ -464,7 +466,7 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
         return;
       (r.decoys ?? [])
         .filter((d) => !lanes.some((u) => u.x === d.x && u.y === d.y))
-        .slice(0, A.copyLunges)
+        .slice(0, A.copyLunges[r.partySize > 1 ? 1 : 0])
         .forEach((from, k) => {
           const prey = [...alive].sort(
             (a, b) =>
@@ -473,19 +475,27 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
           )[0];
           const d = normalize(prey.x - from.x || 1, prey.y - from.y);
           const delay = G.lunge.delay + (k + 1) * G.lunge.copyGap;
-          Object.assign(
-            this.warn(
-              "lunge",
-              from.x,
-              from.y,
-              from.x + d.x * G.lunge.length,
-              from.y + d.y * G.lunge.length,
-              G.lunge.width,
-              delay,
-            ),
-            { targetId: prey.id, lockAt: this.time + delay - 0.65 },
+          const lane = this.warn(
+            "lunge",
+            from.x,
+            from.y,
+            from.x + d.x * G.lunge.length,
+            from.y + d.y * G.lunge.length,
+            G.lunge.width,
+            delay,
           );
+          Object.assign(lane, {
+            targetId: prey.id,
+            lockAt: this.time + delay - 0.65,
+          });
+          this.copyLanes.add(lane);
         });
+    }
+    /** A copy's lunge hurts less than the real one's, as its pounce does. */
+    protected override lungeDamage(lane: RaidWarning) {
+      return this.copyLanes.has(lane)
+        ? A.copyLungeDamage
+        : super.lungeDamage(lane);
     }
     /** Is this lunge a feint? A seeded roll per chapter (tests may force it). */
     protected inkFeintRoll() {
