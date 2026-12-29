@@ -1320,3 +1320,22 @@ describe("Ascendant Lumiwick keeps the honesty rules through a raid", () => {
     120_000,
   );
 });
+
+describe("embers", () => {
+  /** Seconds the first ember of a rain is drawn. */
+  const drawn = (form: "ascendant" | "raid") => {
+    const a = arena(1, 1, form),
+      p = a.players.find((q) => !q.raidBoss)!;
+    a.startAttack("ember-rain", p);
+    const embers = a.raid.warnings.filter(
+      (w: RaidWarning) => w.kind === "ember-rain",
+    );
+    expect(embers.length).toBeGreaterThan(0);
+    return Math.min(...embers.map((w: RaidWarning) => w.at - a.time));
+  };
+
+  it("leave more time to step out of a ring in the Spire than in the raid", () => {
+    expect(drawn("ascendant")).toBeGreaterThan(drawn("raid"));
+    expect(A.rainDelay).toBeGreaterThan(E.rain.delay);
+  });
+});

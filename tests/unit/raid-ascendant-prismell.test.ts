@@ -1366,3 +1366,23 @@ describe("Ascendant Prismell keeps the honesty rules through a raid", () => {
     120_000,
   );
 });
+
+describe("the light's burn", () => {
+  /** Health a carrier loses in three seconds of light, unsolved board. */
+  const burnt = (form: "ascendant" | "raid") => {
+    const a = arena(1, 1, form),
+      p = a.players.find((q) => !q.raidBoss)!,
+      { x, y } = a.relaySources()[0];
+    place(p, x + 60, y);
+    // The tier's damage aside: only the light's own number is compared.
+    const taken: number[] = [];
+    a.damage = (_target: Fighter, amount: number) => void taken.push(amount);
+    run(a, 3);
+    return taken.reduce((n, d) => n + d, 0) / taken.length;
+  };
+
+  it("is lighter in the Spire, and the raid's own in the raid", () => {
+    expect(burnt("raid") / burnt("ascendant")).toBeCloseTo(P.burn / A.burn, 1);
+    expect(A.burn).toBeLessThan(P.burn);
+  });
+});
