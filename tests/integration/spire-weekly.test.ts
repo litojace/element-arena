@@ -11,10 +11,10 @@ import {
   type SpireWeeklyProgress,
 } from "../../packages/shared/src/spire-weekly";
 
-// The Spire's weekly challenge in the database (migration 20261231090000):
+// The Spire's weekly challenge in the database (migration 20261231110000):
 // each place pays an account once a week whatever the difficulty, a week
 // counts to its Pacific end, and weeks finished add up to the prizes.
-const MIGRATION = "20261231090000_spire_weekly.sql";
+const MIGRATION = "20261231110000_spire_weekly.sql";
 let db: PGlite;
 const id = (n: number) =>
   `00000000-0000-4000-8000-${String(0x9200 + n).padStart(12, "0")}`;
