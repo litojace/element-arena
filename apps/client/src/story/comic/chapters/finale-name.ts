@@ -39,7 +39,7 @@ export const DIRT_IN_MY_EYE: ComicPage = {
             grows: true,
           },
           changes: LEAF,
-          spot: { x: 48.5, bottom: HALL_ROW.far, height: 28 },
+          spot: { x: 49.5, bottom: HALL_ROW.far, height: 28 },
         },
         {
           // Awake, both eyes, standing up straight.
@@ -70,7 +70,7 @@ export const DIRT_IN_MY_EYE: ComicPage = {
           pose: "sit",
           facing: "right",
           mood: "happy",
-          spot: { x: 39, bottom: HALL_ROW.near, height: 40 },
+          spot: { x: 40, bottom: HALL_ROW.near, height: 40 },
         },
         {
           who: "fawnfare",
