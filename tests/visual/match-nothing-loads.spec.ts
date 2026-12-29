@@ -88,6 +88,9 @@ type Mode =
   "ffa" | "duel" | "teams" | "bot" | "roulette" | "raid" | "spire" | "practice";
 /** The room each PvP mode is (a bot match: a duel; Roulette: rules on). */
 const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
+/** The court a mode is held on, where it isn't drawn: Lily Marsh, whose ponds
+ * move (docs/water.md, "On a court"). */
+const COURT: Partial<Record<Mode, string>> = { teams: "tide-pools" };
 /**
  * A room of the real Arena in its briefing (a PvP mode, a raid on Cragmuff,
  * the Spire's first floor with two climbers) or a practice room, every
@@ -95,7 +98,7 @@ const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
  */
 async function openMatch(page: Page, mode: Mode, midFight = false) {
   await page.evaluate(
-    async ({ mode, room, midFight, pets, legend, oldColors }) => {
+    async ({ mode, room, court, midFight, pets, legend, oldColors }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -120,6 +123,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
       } else {
         w.__room("pvp", { mode: room, phase: "briefing" });
         a = new m.Arena("PVP123", room);
+        if (court) a.fixedCourt = court;
       }
       const champions =
         mode === "spire" || mode === "practice"
@@ -156,6 +160,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
     {
       mode,
       room: ROOM[mode] ?? mode,
+      court: COURT[mode],
       midFight,
       pets: PETS,
       legend: LEGEND,
@@ -510,6 +515,15 @@ for (const [mode, repaired] of [
         ]),
         "recordings not ready when the loading screen lets go",
       ).toEqual([]);
+      const court = COURT[mode];
+      if (court)
+        expect(
+          await page.evaluate(
+            (key) => (window as any).__perfGame.textures.exists(key),
+            `court-water-${court}`,
+          ),
+          "the court's moving water, painted behind the loading screen",
+        ).toBe(true);
       await artLooksOver(page);
       await sheetsHeard(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
