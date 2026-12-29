@@ -24,6 +24,7 @@ import {
   pawAt,
   POSES,
 } from "../../apps/client/src/boss-redesign/inkpurr-pot/solids";
+import { MOON } from "../../apps/client/src/boss-redesign/inkpurr-pot/tail";
 import { shadowSide } from "../../apps/client/src/boss-redesign/inkpurr/shadow-side";
 import { vesselIn } from "../../apps/client/src/boss-redesign/inkpurr-pot/vessel";
 import page from "../../apps/client/src/boss-redesign/painted/inkpurr-pot.json";
@@ -108,6 +109,28 @@ describe("the cat in the ink pot", () => {
           expect(pot(x, y, z), `view ${view} at ${x}, ${y}`).toBeGreaterThan(
             r * 0.8,
           );
+  });
+
+  it("lets its drops fall: each has ink straight above it and runs into none", () => {
+    for (let view = 0; view < 5; view++) {
+      const V = VIEWS[view],
+        { stream, moon, falling } = tailIn(view),
+        ink = [...stream, { ...moon, r: MOON.r }].map((p) => ({
+          ...V.at(p),
+          r: p.r,
+        }));
+      for (const { at, r } of falling) {
+        const drop = V.at(at),
+          over = ink.filter(
+            (p) => p.y < drop.y && Math.abs(p.x - drop.x) < p.r + r,
+          );
+        expect(over, `view ${view}: nothing to fall from`).not.toEqual([]);
+        for (const p of ink)
+          expect(Math.hypot(p.x - drop.x, p.y - drop.y)).toBeGreaterThan(
+            p.r + r,
+          );
+      }
+    }
   });
 
   it("wears its lid between its ears, and shuts its pot with it", () => {
