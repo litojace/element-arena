@@ -9,6 +9,7 @@ import { KEYHOLE } from "./keyhole";
 import { RUNS_FOR_IT } from "./runs-for-it";
 import { MORNING_SHOTS } from "./morning";
 import type { RoofShot } from "./shot";
+import { SECOND_VISITOR } from "./second-visitor";
 import { SHORT_CIRCUIT } from "./short-circuit";
 import { TOO_FRIENDLY } from "./too-friendly";
 import { VISITORS } from "./visitors";
@@ -26,6 +27,7 @@ const ROOF_SHOTS_BY_SCENE: readonly RoofShot[] = [
   ...AROUND_THE_FLAME,
   ASLEEP_ON_TAIL,
   ...MORNING_SHOTS,
+  ...SECOND_VISITOR,
 ];
 export const ROOF_SHOTS = [...ROOF_SHOTS_BY_SCENE].sort(
   (a, b) => a.shot - b.shot,

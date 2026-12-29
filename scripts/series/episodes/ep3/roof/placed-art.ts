@@ -74,14 +74,15 @@ export function shadowUnder(
   lens: Lens,
   at: Place,
   [wide, deep]: readonly [number, number],
+  floor = 0,
 ): Piece {
   shade ??= paintShade();
-  const k = Math.max(0.35, 1 - at.up * 0.9),
+  const k = Math.max(0.35, 1 - (at.up - floor) * 0.9),
     x = (wide * k) / CM / 2,
     y = (deep * k) / CM / 2;
   return {
     art: shade,
-    corners: lying([at.x - x, at.x + x], [at.y - y, at.y + y], 0.004),
+    corners: lying([at.x - x, at.x + x], [at.y - y, at.y + y], floor + 0.004),
     // (Under everybody: nobody's shadow lies on somebody's feet.)
     near: nearOf(lens, at.x, at.y) - 0.3,
   };

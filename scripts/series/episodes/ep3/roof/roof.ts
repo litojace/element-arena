@@ -56,7 +56,7 @@ const WATER = "rgba(30, 30, 60, 0.62)";
  *  next, and so soft that no word is read upside down in them. */
 const RIPPLE = { band: 2, aside: 5, long: 34, soft: 4 } as const;
 /** The floor in front of the lens: a corner behind the eye lands nowhere. */
-const NEAREST = 0.3;
+const NEAREST = 0.16;
 function floorBefore({ eye, looks }: Lens): Corners {
   const facing = looks === "wall";
   return lying(

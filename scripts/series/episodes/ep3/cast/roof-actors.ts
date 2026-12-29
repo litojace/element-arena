@@ -93,6 +93,8 @@ export interface Actor
   layer?: number;
   /** Where what lies over its feet meets the floor (roof/placed-art.ts). */
   foot?: number;
+  /** In the elevator's cab, on its floor (`at.up`), not on the roof. */
+  rides?: boolean;
   /** How bright its flame is, against the game's. */
   glows?: number;
 }
@@ -220,7 +222,7 @@ export async function createRoofActors(
       burns = firesOf(it.id).length > 0,
       own = mix(DULL, 1, Math.min(1, it.glows ?? 1));
     return [
-      shadowUnder(lens, it.at, SHADOW),
+      shadowUnder(lens, it.at, SHADOW, it.rides ? it.at.up : 0),
       upright(lens, asArt(figure.canvas), { ...laid, spared: SPARED }),
       ...(burns ? [upright(lens, asArt(flame.canvas), { ...laid, own })] : []),
     ];
@@ -239,8 +241,11 @@ export async function createRoofActors(
       clock += seconds;
     },
     /** Draws them as they are `since` seconds after they settled: what they
-     *  are on the roof, and the light they carry. */
-    stand(actors: readonly Actor[], since = 0): { on: Thing; carried: Lit[] } {
+     *  are on the roof or in the cab, and the light they carry. */
+    stand(
+      actors: readonly Actor[],
+      since = 0,
+    ): { on: Thing; riding: Thing; carried: Lit[] } {
       const t = clock + since,
         all = actors.map(withItsTail);
       studio.armsDrawn.length = 0;
@@ -257,7 +262,13 @@ export async function createRoofActors(
         figures.drawAgain();
         return lights;
       });
-      return { on: (lens) => all.flatMap((it) => pieces(it, lens)), carried };
+      const where =
+        (rides: boolean): Thing =>
+        (lens) =>
+          all
+            .filter((it) => !!it.rides === rides)
+            .flatMap((it) => pieces(it, lens));
+      return { on: where(false), riding: where(true), carried };
     },
   };
 }

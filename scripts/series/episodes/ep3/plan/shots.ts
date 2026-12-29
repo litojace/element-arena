@@ -303,7 +303,7 @@ export const SHOTS: readonly Shot[] = [
         "Voltkit pops free and shoots off left; the wire snaps out by itself; the camera runs along past tank and cat",
       frame:
         "Voltkit whole, left of the middle, the wire behind it to the right; Pyranda and Mossloth are passed on the way",
-      subject: "Voltkit, box in both arms",
+      subject: "Voltkit, the box on its head",
       sound: "Theme at full speed; glide sparks; the wire pays out, higher",
       quiet: 1.7,
     },
@@ -334,7 +334,7 @@ export const SHOTS: readonly Shot[] = [
         "The other way: a skid past the vent pipe, round the tank and under the wet washing",
       frame:
         "Low, along with the runner; the tank passes very near before us, for a second of depth. The tank in the middle, the pipe at its right, washing behind; Voltkit whole before the pipe, then left of the tank, then behind",
-      subject: "Voltkit, box under one arm",
+      subject: "Voltkit, the box on its head",
       sound: "Theme; a wet flap",
       quiet: 1.2,
     },
@@ -427,7 +427,7 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ from: "facing", at: 6.1, wide: 3.4 },
       shows:
-        "The bead at Pyranda's tail tip grows back into a flame, the one warm light; the four round it, the box in Coilemur's lap",
+        "The bead at Pyranda's tail tip grows back into a flame, the one warm light; the four round it, Coilemur on the folded quilt, its chin and both mitts on the box before it",
       frame:
         "Left to right: Mossloth standing behind, Voltkit, Coilemur, Pyranda; Mossloth's back half to us, plainly bare: no leaves; the vent pipe is out of the picture",
       subject: "The small flame",
@@ -462,7 +462,7 @@ export const SHOTS: readonly Shot[] = [
       ...{ from: "close", at: 6.5, wide: 1.7 },
       shows: "Coilemur looks only at the box; its tail lies limp",
       frame:
-        "From a little above: Coilemur small round the box, the limp tail a long line on the wet floor. Still camera",
+        "From 15 degrees above: Coilemur's chin and both flat mitts on the box's lid, the limp tail a long line on the wet floor. Still camera",
       subject: "Coilemur's lowered eyes",
       sound: "Bare rain, no music",
       lines: ["ep3-17-coilemur"],
@@ -608,7 +608,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "DING: Voltkit in the glass elevator with the 7 to us; all three wave; the cab sinks past the edge",
       frame:
-        "The three in the glass from the front, Coilemur from behind, right, waving; as the cab sinks we look over the edge down the lit shaft, the box's front tilted enough to be read",
+        "The three in the glass from the front, the camera level; Coilemur from behind, right, waving. Cut to the badge before the cab has sunk 0.15 of a champion, the 7 held at least 0.8 s before that",
       subject: "The 7 behind the glass",
       sound: "Bell, doors, motor sinking; the goodbye phrase",
       quiet: 2.5,
@@ -622,22 +622,22 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.5,
     },
     {
-      ...{ key: "ink", from: "along", at: 1.3, wide: 3.2 },
+      ...{ key: "ink", from: "along", at: 0.9, wide: 2.2 },
       shows:
-        "Coilemur turns; from behind the tank, past the vent pipe, purple-black ink creeps over the wet floor",
+        "Coilemur turns; from the black under the tank purple-black ink creeps over the wet floor",
       frame:
-        "The eye at floor height, the ink comes toward us. Coilemur right, tank and pipe in the middle, ink at their foot",
+        "Our eye at floor height at the tank's far side, the ink comes toward us. The tank on its legs at the left, a darker shape between them; Coilemur small, right",
       subject: "The ink's edge",
       sound:
         "Ink spreading; the ink tune, whole for the first time, 0.7 s a bow",
       quiet: 1.5,
     },
     {
-      ...{ key: "palm-up", from: "along", at: 1.3, wide: 2.6 },
+      ...{ key: "palm-up", from: "along", at: 0.9, wide: 2.2 },
       shows:
         "One pink eye opens; one long arm slides out, turns palm up, and waits a whole second",
       frame:
-        "From floor height: the open palm is the biggest thing in the picture, harmless and huge. The eye behind the tank's edge, the pipe before it; the arm along the floor to the right",
+        "As before, from floor height: the open palm close to us is the biggest thing in the picture, as wide as Coilemur is high, harmless and huge. The eye in the dark lump under the tank, the arm out of its dark",
       subject: "The open palm",
       sound:
         "The eye's sliding string as it opens, the ink tune's last bow; from the open palm on only drips",

@@ -1,0 +1,235 @@
+/** Shots 55 to 62: goodbye at the elevator, and somebody new under the water
+ *  tank, with an open palm. */
+import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { TAILS } from "../../../engine/tail-poses";
+import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
+import type { Actor } from "../cast/roof-actors";
+import { badgeOnTip } from "../props/badge-on-tip";
+import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { inkOnFloor, type Spill } from "../props/ink-on-floor";
+import type { RoofThings } from "../props/roof-things";
+import { roundThePipe } from "../props/round-the-pipe";
+import { underTheTank } from "../props/under-the-tank";
+import { DAWN } from "../roof/night";
+import { along, facing } from "../roof/views";
+import type { RoofShot } from "./shot";
+
+const MORNING = { night: DAWN } as const;
+/** The cab's floor is so far over its foot. */
+const CAB_FLOOR = 0.1;
+/** The three in the glass cab: Voltkit in the middle, the 7 to us. (Pyranda's
+ *  tail goes to the right: from the left its flame stays in the cab.) */
+const riders = (sunk: number): Actor[] => {
+  const up = CAB_FLOOR - sunk;
+  return [
+    {
+      ...{ id: "mossloth", facing: "down", leaves: true, rides: true },
+      ...{ at: { x: -8.95, y: -0.82, up }, mood: "happy", mouth: "shut" },
+      arms: [arm("armL", FRONT.up), arm("armR", FRONT.hangs)],
+    },
+    {
+      ...{ id: "pyranda", facing: "down", rides: true, tail: TAILS.pleased },
+      ...{ at: { x: -8.85, y: -0.24, up }, mood: "happy", mouth: "open" },
+      arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
+    },
+    {
+      ...{ id: "voltkit", facing: "down", rides: true, tail: TAILS.pleased },
+      ...{ at: { x: -8.6, y: -0.53, up }, mood: "gentle", mouth: "shut" },
+      arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
+    },
+  ];
+};
+
+/** On the cab's floor before Voltkit, whole behind the glass. */
+const boxInCab = (sunk: number) => ({
+  ...{ x: -8.2, y: -0.53, up: CAB_FLOOR - sunk, rides: true },
+  seen: { view: { turn: 0, above: 2, far: 3800 } },
+});
+/** At rest behind it, the badge on its tip. */
+const WITH_BADGE: CoilTail = {
+  spine: [
+    [0, 0, 8],
+    [22, 4, 9.2],
+    [42, -8, 9.8],
+    [50, -30, 10],
+    [52, -56, 10],
+    [54, -78, 9.6],
+  ],
+  turns: 9,
+};
+/** Seen from behind, on our side of its body. */
+const FROM_BEHIND: CoilTail = {
+  spine: [
+    [0, 0, 8],
+    [16, 14, 9.2],
+    [38, 14, 9.8],
+    [50, -4, 10],
+    [66, -14, 9.6],
+  ],
+  turns: 7,
+};
+/** Out to the pipe, all of its pull in its tip. */
+const PULLS_KEYS: CoilTail = {
+  spine: [
+    [0, 0, 8],
+    [-24, 8, 9.2],
+    [-46, 0, 9.8],
+    [-60, -18, 10],
+    [-78, -26, 10],
+    [-92, -22, 9.6],
+  ],
+  turns: 9,
+};
+const coilemur = (tail: CoilTail, look: Partial<Actor>): Actor => ({
+  ...{ id: "coilemur", facing: "down", without: ["tail"] },
+  at: { x: 3.4, y: -0.4, up: 0 },
+  behind: [coilTail(tail)],
+  ...look,
+});
+const badged = ({ staff }: RoofThings, tail: CoilTail) => [
+  coilTail(tail),
+  stuckOn(tail, [{ art: staff.badge, along: 0.97, turn: 8 }]),
+];
+
+/** At the floor behind the tank, between it and the washing: the tank to our
+ *  left, Coilemur further off to the right. */
+const FROM_THE_FLOOR = along(0.9, 2.16, {
+  ...{ y: -2.01, horizon: 600 },
+  eye: { x: 3.1, y: -2.1, up: 0.26 },
+});
+const FAR_OFF = { x: 0.9, y: -2.52, up: 0 } as const;
+const SPILLS: readonly Spill[] = [
+  { x: 1.75, y: -1.5, rx: 0.62, ry: 0.5 },
+  { x: 2.2, y: -1.86, rx: 0.3, ry: 0.2, turned: 2 },
+  { x: 1.75, y: -2.1, rx: 0.26, ry: 0.16, turned: 4 },
+];
+const byThePipe = (ready: RoofThings, look: Partial<Actor>) =>
+  coilemur(PULLS_KEYS, {
+    at: { x: 5, y: -0.85, up: 0 },
+    behind: [
+      coilTail(PULLS_KEYS),
+      stuckOn(PULLS_KEYS, [
+        { art: ready.staff.keys, along: 1, off: [-4, 2], turn: 64 },
+        { art: ready.staff.badge, along: 0.86, turn: 8 },
+      ]),
+    ],
+    ...look,
+  });
+
+export const SECOND_VISITOR: readonly RoofShot[] = [
+  {
+    shot: 55,
+    lens: along(-7.6, 3.4, {
+      ...{ y: -0.75, horizon: 700 },
+      eye: { x: 0.2, y: -0.2, up: 1.05 },
+    }),
+    state: { ...MORNING, sunk: 0 },
+    staged: () => ({
+      who: [
+        ...riders(0),
+        {
+          ...{ id: "coilemur", facing: "up", without: ["tail"] },
+          at: { x: -6.6, y: -1.35, up: 0 },
+          before: [coilTail(FROM_BEHIND)],
+          arms: both(FRONT.up),
+          act: (s) => tilts(s, 4),
+        },
+      ],
+      box: boxInCab(0),
+    }),
+  },
+  {
+    shot: 56,
+    lens: facing(3.4, 1.4, { y: -0.4, horizon: 700 }),
+    state: MORNING,
+    staged: ({ staff }) => ({ who: [], before: badgeOnTip(staff.badge) }),
+  },
+  {
+    shot: 57,
+    lens: FROM_THE_FLOOR,
+    state: { ...MORNING, washingIn: true },
+    staged: (ready) => ({
+      who: [
+        coilemur(WITH_BADGE, {
+          ...{ facing: "left", at: FAR_OFF, mood: "surprised" },
+          ...{ mouth: "small", behind: badged(ready, WITH_BADGE) },
+          act: (s) => leansBack(s, 3),
+        }),
+      ],
+      things: [inkOnFloor(SPILLS)],
+      before: underTheTank({ open: 0 }),
+    }),
+  },
+  {
+    shot: 58,
+    lens: FROM_THE_FLOOR,
+    state: { ...MORNING, washingIn: true },
+    staged: (ready) => ({
+      who: [
+        coilemur(WITH_BADGE, {
+          ...{ at: FAR_OFF, mood: "surprised", mouth: "small" },
+          behind: badged(ready, WITH_BADGE),
+          arms: both(FRONT.hangs),
+        }),
+      ],
+      things: [inkOnFloor(SPILLS)],
+      before: underTheTank({ open: 0.85, palm: true }),
+    }),
+  },
+  {
+    shot: 59,
+    lens: facing(3.4, 1.6, { y: -0.4, horizon: 540 }),
+    state: MORNING,
+    staged: (ready) => ({
+      who: [
+        coilemur(WITH_BADGE, {
+          ...{ mood: "happy", says: "wide" },
+          behind: badged(ready, WITH_BADGE),
+          arms: both(FRONT.up),
+          act: (s) => tilts(s, -4),
+        }),
+      ],
+    }),
+  },
+  {
+    shot: 60,
+    lens: along(2.6, 2.6, { y: -0.72, horizon: 640 }),
+    state: { ...MORNING, sunk: 0.03 },
+    staged: (ready) => ({
+      box: boxInCab(0.03),
+      who: [
+        ...riders(0.03),
+        byThePipe(ready, {
+          ...{ facing: "left", mood: "happy", mouth: "open" },
+          arms: both(SIDE.farReaches, SIDE.reaches),
+          act: (s) => bows(s, -3),
+        }),
+      ],
+      things: [roundThePipe({ x: 0.7, y: 0 })],
+    }),
+  },
+  {
+    shot: 61,
+    lens: along(-8.2, 0.64, {
+      ...{ y: -0.69, horizon: 200 },
+      eye: { x: -4, y: -0.69, up: 0.5 },
+    }),
+    state: { ...MORNING, sunk: 0.1 },
+    staged: () => ({ who: riders(0.1), box: boxInCab(0.1) }),
+  },
+  {
+    shot: 62,
+    lens: along(2.65, 3.1, { y: -0.5, horizon: 640 }),
+    state: { ...MORNING, sunk: 0.03 },
+    staged: (ready) => ({
+      who: [
+        ...riders(0.03),
+        byThePipe(ready, {
+          ...{ mood: "happy", mouth: "open", arms: both(FRONT.shows) },
+        }),
+      ],
+      things: [roundThePipe({ x: -0.1, y: 0 })],
+      box: boxInCab(0.03),
+    }),
+  },
+];

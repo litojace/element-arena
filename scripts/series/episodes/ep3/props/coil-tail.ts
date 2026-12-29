@@ -117,35 +117,43 @@ export const stuckOn =
   };
 /** On its owner's sheet: as `behind` or `before` of an Actor (`noTail`). */
 export const coilTail =
-  ({ spine, turns = TURNS, spark, root }: CoilTail): DrawsOn =>
+  (tail: CoilTail): DrawsOn =>
   (on) => {
-    const { c } = on,
-      [{ half }] = alongSpine(spine, 1, [1, 1]),
-      shape = new Path2D(ribbon(spine)),
-      rings = new Path2D(
-        bars(alongSpine(spine, turns, [WOUND.from, WOUND.to]), 0.5),
-      );
-    c.save();
-    toRoot(on, root);
-    c.lineCap = c.lineJoin = "round";
-    const stroke = (line: Path2D, color: string, wide: number, alpha = 1) => {
-      c.globalAlpha = alpha;
-      c.strokeStyle = color;
-      c.lineWidth = wide;
-      c.stroke(line);
-      c.globalAlpha = 1;
-    };
-    c.save();
-    c.clip(shape);
-    c.fillStyle = STEEL;
-    c.fill(shape);
-    stroke(rings, COPPER_DEEP, half * 1.16);
-    stroke(rings, COPPER, half * 0.92);
-    // Round: its shade below, its light above (materials.ts, `rounded`).
-    stroke(new Path2D(rail(spine, 0.78)), INK, half * 0.62, 0.34);
-    stroke(new Path2D(rail(spine, -0.42)), "#ffffff", half * 0.34, 0.6);
-    c.restore();
-    stroke(new Path2D(ribbonEdge(spine, [0, 0])), INK, OUTLINE);
-    if (spark) drawSpark(c, spark);
-    c.restore();
+    on.c.save();
+    toRoot(on, tail.root);
+    drawCoil(on.c, tail);
+    on.c.restore();
   };
+/** With the pen at its root, in the body's own art units. */
+export function drawCoil(
+  c: CanvasRenderingContext2D,
+  { spine, turns = TURNS, spark }: CoilTail,
+) {
+  const [{ half }] = alongSpine(spine, 1, [1, 1]),
+    shape = new Path2D(ribbon(spine)),
+    rings = new Path2D(
+      bars(alongSpine(spine, turns, [WOUND.from, WOUND.to]), 0.5),
+    );
+  c.save();
+  c.lineCap = c.lineJoin = "round";
+  const stroke = (line: Path2D, color: string, wide: number, alpha = 1) => {
+    c.globalAlpha = alpha;
+    c.strokeStyle = color;
+    c.lineWidth = wide;
+    c.stroke(line);
+    c.globalAlpha = 1;
+  };
+  c.save();
+  c.clip(shape);
+  c.fillStyle = STEEL;
+  c.fill(shape);
+  stroke(rings, COPPER_DEEP, half * 1.16);
+  stroke(rings, COPPER, half * 0.92);
+  // Round: its shade below, its light above (materials.ts, `rounded`).
+  stroke(new Path2D(rail(spine, 0.78)), INK, half * 0.62, 0.34);
+  stroke(new Path2D(rail(spine, -0.42)), "#ffffff", half * 0.34, 0.6);
+  c.restore();
+  stroke(new Path2D(ribbonEdge(spine, [0, 0])), INK, OUTLINE);
+  if (spark) drawSpark(c, spark);
+  c.restore();
+}

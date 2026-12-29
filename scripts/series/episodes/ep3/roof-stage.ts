@@ -23,6 +23,8 @@ export interface StandingBox extends Place {
   /** All of its picture turned, in degrees, clockwise: in the air. */
   tilt?: number;
   layer?: number;
+  /** In the elevator's cab, on its floor. */
+  rides?: boolean;
 }
 export interface Shown {
   lens: Lens;
@@ -52,7 +54,7 @@ export async function createRoofStage(
   const standingBox =
     (at: StandingBox): Thing =>
     (lens) => [
-      shadowUnder(lens, at, BOX_SHADOW),
+      shadowUnder(lens, at, BOX_SHADOW, at.rides ? at.up : 0),
       upright(lens, boxPicture(actors.box, at.seen ?? {}), {
         ...{ at, turn: at.tilt, layer: at.layer },
       }),
@@ -73,11 +75,17 @@ export async function createRoofStage(
       since = 0,
     ) {
       const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
-        { on, carried } = actors.stand(seen, since);
+        { on, riding, carried } = actors.stand(seen, since);
       roof.draw(c, lighting, lens, state, {
-        on: [on, ...things, ...(box ? [standingBox(box)] : [])].flatMap((it) =>
-          it(lens),
-        ),
+        on: [
+          on,
+          ...things,
+          ...(box && !box.rides ? [standingBox(box)] : []),
+        ].flatMap((it) => it(lens)),
+        riding: [
+          ...riding(lens),
+          ...(box?.rides ? standingBox(box)(lens) : []),
+        ],
         carried: [...carried, ...lights],
       });
       drawRain(c, lens, RAIN_FROM + since, state.night.rain);

@@ -42,6 +42,8 @@ export interface RoofState {
   sunk: number;
   /** The other way, out of the iron door: only floor, parapet and city. */
   openSide?: boolean;
+  /** Without the washing: where our eye is right beside it. */
+  washingIn?: boolean;
 }
 /** Something standing on the roof, and how near us it stands: in the lens's
  *  own direction, so that the cast can be put between. */
@@ -233,7 +235,11 @@ function doorLamp(lens: Lens, art: Art, which: 0 | 1, power: number): Piece[] {
 function stairsPieces(lens: Lens, art: Art, open: number): Piece[] {
   const near = nearOf(lens, STAIRS.x0, STAIRS.front);
   return [
-    ...stairsDown(lens, art.stairs.down).map((it) => ({ ...it, near })),
+    // (Behind a shut door they would show through the floor from low down.)
+    ...(open > 0 ? stairsDown(lens, art.stairs.down) : []).map((it) => ({
+      ...it,
+      near,
+    })),
     ...blockPieces(lens, STAIRS, art.stairs),
     {
       ...{ art: art.stairs.door, near: near + 0.01 },
@@ -353,7 +359,7 @@ export function standingPieces(
     ...stairsPieces(lens, art, state.stairsDoor),
     ...doorLamp(lens, art, 0, state.night.stairs),
     ...art.units.flatMap((it) => blockPieces(lens, it, it.faces)),
-    washingPiece(lens, art),
+    ...(state.washingIn ? [] : [washingPiece(lens, art)]),
     ...tankPieces(lens, art, state.night),
     pipePiece(lens, art),
     ...housePieces(lens, art, state.houseDoor),

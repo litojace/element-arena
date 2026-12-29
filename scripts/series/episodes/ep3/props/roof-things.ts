@@ -7,6 +7,7 @@ import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintMug } from "./cocoa";
 import { inCm, paintMetalThings } from "./metal-things";
+import { paintStaffThings } from "./staff-things";
 import { paintThickDrop } from "./thick-drop";
 import { paintTowel } from "./towel";
 
@@ -18,7 +19,8 @@ const BAG_SHADOW = [44, 24] as const,
   BAG_MIDDLE = 0.13;
 
 export async function createRoofThings() {
-  const [metal, mug, bag, towel, drop, hat] = await Promise.all([
+  const [staff, metal, mug, bag, towel, drop, hat] = await Promise.all([
+    paintStaffThings(),
     paintMetalThings(),
     paintMug(),
     paintChestnuts(),
@@ -32,7 +34,7 @@ export async function createRoofThings() {
     ),
   ]);
   return {
-    ...{ metal, mug, towel, drop, hat },
+    ...{ staff, metal, mug, towel, drop, hat },
     /** The bag of chestnuts, on the floor or dragged over it. */
     bagOnFloor:
       (at: Place, turn = 0): Thing =>
