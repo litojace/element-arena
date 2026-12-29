@@ -54,8 +54,8 @@ something new on its head.
 ## 0:04 · Last door on the lake (11 s)
 
 **CAMERA:** Blue dusk. A snowy shore, lamp posts just lit, a snowman, pines. Fog lies on a frozen lake; far out in it, the small shape of a door. **First 2.2 s with nobody there:** the shore's lamps are lit, all but the one nearest the ice; it comes on, slowly ([scenery-shots.md](scenery-shots.md)).
-**ACTION:** Voltkit marches onto the ice from the left, in profile, the chalk-**7** box on its head, a loose end of its rope trailing behind. Its feet shoot forward; it catches box and
-balance in one lucky spin, which leaves it facing us, and bows. Pyranda, in a thick sweater and a bobble hat, the only one who
+**ACTION:** Voltkit marches onto the ice from the left, in profile, the chalk-**7** box in both mitts before it, the birthday hat on its head, a loose end of its rope trailing behind. Its feet shoot forward; it catches box and
+balance in one lucky spin, which leaves it facing us, and sets the box down. The box slides off a hand's width by itself; one mitt stops it. From here Voltkit pushes it over the ice. Pyranda, in a thick sweater and a bobble hat, the only one who
 dressed for this, puts one toe on the ice. The whole lake **groans**, long and low, from one
 shore to the other.
 
@@ -96,7 +96,7 @@ eyes; and behind Glacelle there is only more lake.
 
 > **GLACELLE (sweet, calm):** It sank.
 
-**BEAT (1.2 s):** All three look at their own feet. The lake groans. Voltkit very carefully holds out the box.
+**BEAT (1.2 s):** All three look at their own feet. The lake groans. Voltkit very carefully lifts the box, and on its last word sets it down before Glacelle.
 
 > **VOLTKIT:** Every night, that number goes down. Make it STOP!
 
