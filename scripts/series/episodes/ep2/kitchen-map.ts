@@ -50,7 +50,7 @@ export const SACK: Block = { x: -1, y: 0.48, wide: 0.8, deep: 0.7, tall: 1.1 };
 export const CAKE_BOX: Block = {
   ...{ x: 3.25, y: 0.42, wide: 0.5, deep: 0.5, tall: 0.42 },
 };
-/** The one that gets the chestnut: low enough to reach from the floor. */
+/** The one that gets the chestnut, from somebody beside it on the bench. */
 export const BARE_CAKE: Block = {
   ...{ x: 3.84, y: 0.35, wide: 0.3, deep: 0.3, tall: 0.18 },
 };

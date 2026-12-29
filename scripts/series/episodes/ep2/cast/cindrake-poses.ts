@@ -4,11 +4,16 @@
  */
 import { FRONT, SIDE, arm, both } from "../../../engine/arm-poses";
 import type { Actor } from "./actors";
+import type { Place } from "../kitchen/lens";
 
 export interface LinePose {
   shot: number;
   line: string;
   pose: Omit<Actor, "id" | "at">;
+  /** Seen along the bench, from the door, in place of from the front. */
+  from?: "B";
+  /** Where it stands, if that matters. */
+  at?: Place;
 }
 const { hip, out, up, belly, startled, hangs } = {
   ...FRONT,

@@ -15,6 +15,7 @@ import type { Placed } from "../../../engine/stage";
 import { createStudio } from "../../../engine/studio";
 import { paintArms } from "../../../props/arms";
 import { drawFlames, flameLights } from "./flames";
+import { CHALKED, drawsHeldBox, type HeldBox } from "./held-box";
 import { paintSpoon, type HeldSpoon } from "./spoon";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
@@ -32,8 +33,9 @@ const RUN_UP = 45,
   FPS = 30;
 /** A part's own scale on the game's rigs. */
 const RIG_SCALE = 0.5;
-/** Under its feet, in cm. */
+/** Under its feet, and under the box, in cm. */
 const SHADOW = [66, 38] as const;
+const BOX_SHADOW = [84, 74] as const;
 /** A flame's own light: no lamp makes it darker than this. */
 const FLAME_SHINES = 1;
 
@@ -47,6 +49,8 @@ export interface Actor
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
   spoon?: HeldSpoon;
+  /** The box, at its paws. */
+  box?: HeldBox;
   /** Its crest's height, against the game's. */
   flame?: number;
   /** Its arms as the game draws them, none bent: to compare with. */
@@ -70,13 +74,28 @@ const poseOf = ({
       );
   },
 });
+/** A held nut's size is told for a figure this tall (episode 1's treehouse). */
+const NUTS_FOR = 160;
+const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
+  if (!nut) return pose;
+  const k = SHEET.dense / NUTS_FOR;
+  return {
+    ...pose,
+    nut: { ...nut, big: nut.big * k, out: (nut.out ?? 0) * k },
+  };
+};
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
-    ...{ arms: it.arms, legs: it.legs, turned: it.turned },
+    ...{ arms: it.arms?.map(withNutToScale), legs: it.legs, turned: it.turned },
   };
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };
+
+const shadowOfBox = (at: Place, box: HeldBox): InRoom => ({
+  ...{ at: { ...at, x: at.x + box.x / CM }, shadow: BOX_SHADOW },
+  ...{ surfaces: () => [], lights: [] },
+});
 
 export async function createActors(
   cast: readonly CharacterId[],
@@ -85,6 +104,11 @@ export async function createActors(
   const studio = await createStudio(cast, faces),
     arms = await paintArms(),
     holdSpoon = await paintSpoon(),
+    boxes = new Map(
+      await Promise.all(
+        CHALKED.map(async (n) => [n, await studio.box(n)] as const),
+      ),
+    ),
     { c, canvas, figures } = studio,
     size = {
       width: SHEET.wide * SHEET.dense,
@@ -133,11 +157,16 @@ export async function createActors(
     /** Draw them as they are at `t`, ready to stand in the room. */
     stand(actors: readonly Actor[], t = clock): InRoom[] {
       figures.draw(t, posing(actors));
-      return actors.map((it) => {
+      return actors.flatMap((it) => {
         const p = placed(it),
           { figure, flame } = sheetsOf.get(it.id)!;
         keep(figure, () => {
-          drawFigure(studio, arms, p);
+          const { box } = it,
+            painted = box && boxes.get(box.number ?? 9);
+          drawFigure(
+            ...([studio, arms, p] as const),
+            box && painted && drawsHeldBox(painted, p, box),
+          );
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
         });
         keep(flame, () => {
@@ -154,7 +183,7 @@ export async function createActors(
           ...{ canvas, x: (-SHEET.wide / 2) * CM, y: -SHEET.foot * CM },
           ...{ w: SHEET.wide * CM, h: SHEET.high * CM },
         });
-        return {
+        const figureInRoom: InRoom = {
           ...{ at: it.at, shadow: SHADOW },
           lights:
             it.id === "cindrake" ? flameLights(it.at, it.facing, it.flame) : [],
@@ -166,6 +195,9 @@ export async function createActors(
             },
           ],
         };
+        return it.box
+          ? [shadowOfBox(it.at, it.box), figureInRoom]
+          : [figureInRoom];
       });
     },
   };
