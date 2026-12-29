@@ -1,0 +1,191 @@
+/** What each sound of the plan (plan/sounds.ts) is made of: by the plan's own
+ *  words, so that what is written there is what is heard. */
+
+/** One of the makers of sound/foley.ts or a bed, from `at` on in the sound's
+ *  own seconds. */
+export interface Part {
+  kind: string;
+  at?: number;
+  /** For so long; `true`: as long as the plan says. */
+  for?: number | true;
+  every?: number;
+  /** So many dB beside what the plan says. */
+  db?: number;
+}
+const one = (kind: string, more: Omit<Part, "kind"> = {}): Part[] => [
+  { kind, ...more },
+];
+/** The same one more than once. */
+const at = (kind: string, times: readonly number[], db = 0): Part[] =>
+  times.map((it) => ({ kind, at: it, db }));
+const all = true;
+
+export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
+  // The box.
+  "the box slides on marble and flour": one("box-slides", { for: all }),
+  "the box slides, farther off": one("box-slides", { for: all }),
+  "the box slides, close": one("box-slides", { for: all }),
+  "the box starts to slide": one("box-slides", { for: all }),
+  "box set down on marble": one("box-down"),
+  "box torn off the bench": [
+    ...one("box-slides", { for: 0.25 }),
+    ...one("swish", { at: 0.05 }),
+  ],
+  "paws and scales on the box's wood": at("pats", [0, 0.16, 0.38]),
+  KNOCK: one("box-knock"),
+  "knock, smaller": one("box-knock"),
+  "knock, smallest": one("box-knock"),
+  "the box turns twice": at("swish", [0, 0.5]),
+  "the box lands in two arms": one("soft-thud"),
+  "stamp: one dry thud on wood": one("stamp"),
+  // Feet, paws, heads.
+  "heels plow through flour": one("flour-plowed", { for: all }),
+  "heels plow": one("flour-plowed", { for: all }),
+  "steps on cobbles, three pairs": one("steps", { for: all, every: 0.15 }),
+  "tiptoe steps, one pluck of wood each": one("tiptoe-plucks", {
+    ...{ for: all, every: 0.37 },
+  }),
+  "two pairs of steps": one("steps", { for: all, every: 0.27 }),
+  "Mossloth's slow step": one("slow-step"),
+  "Mossloth's slow step, once": one("slow-step"),
+  "Mossloth's slow step, once, small, below": one("slow-step"),
+  "Mossloth's slow step, the last": one("slow-step"),
+  "Cindrake's quick little steps": one("steps", { for: all, every: 0.13 }),
+  "Cindrake's feet on marble": one("steps", { for: all, every: 0.12 }),
+  "Voltkit's feet, fast": one("steps", { for: all, every: 0.12 }),
+  "Pyranda's feet run off right": one("steps", { for: all, every: 0.12 }),
+  "scaly feet shift": at("pats", [0, 0.17]),
+  "feet stop: short rubber squeak": one("squeak"),
+  "paw takes hold of the tail: small squeak": one("squeak", { for: 0.12 }),
+  "paw takes paw, twice": at("pats", [0, 0.6]),
+  "knees knock, very soft": one("knees-knock", { for: all }),
+  "knees knock": one("knees-knock", { for: all }),
+  "head tilts: a slow wooden creak": one("slow-creak", { for: all }),
+  "the head turns: one long slow creak": one("slow-creak", { for: all }),
+  "the arm starts up: a slow creak": one("slow-creak", { for: all }),
+  "swish of the arm": one("swish"),
+  "paws pat flour off, three times": [
+    ...at("pats", [0.05, 0.35, 0.65]),
+    ...at("puff", [0.05, 0.35, 0.65], -6),
+  ],
+  "three heads turn: cloth and fur": one("rustle", { for: all }),
+  "sneeze: a puff of flour": one("puff", { for: all }),
+  "one sniff": one("sniff", { for: 0.35 }),
+  // Looks and moods.
+  "ears drop: a small falling slide whistle": one("slide-down", { for: all }),
+  "shadow shrinks: a slide whistle down": one("slide-down", { for: all }),
+  "sinks behind the box: a slow slide whistle down": one("slide-down", {
+    for: all,
+  }),
+  "eyes left, right, up: three wood ticks": at("wood-ticks", [0, 0.27, 0.54]),
+  "eyes left, eyes right: two wood ticks": at("wood-ticks", [0, 0.6]),
+  "stiff grin: a tiny ting": one("ting"),
+  "star eyes: two high tings": one("star-eyes"),
+  "a sweat drop: one plink": one("plink"),
+  "one wood tick a door as the paw counts": one("wood-ticks", {
+    ...{ for: all, every: 0.2 },
+  }),
+  "one eye opens: a tiny pop": one("tiny-pop"),
+  // The kitchen.
+  "wooden door opens": one("shop-door"),
+  "shop bell, one ring": one("shop-bell"),
+  "bulb ticks as it cools": one("bulb-tick"),
+  "bulb ticks, nearer": one("bulb-tick"),
+  "very faint: its power falls": one("lamp-out"),
+  "a lamp's power falls, far": one("lamp-out"),
+  "a lamp's power falls, lower and nearer": one("lamp-out"),
+  "a lamp's power falls, the lowest, right over them": one("lamp-out"),
+  "bulb over the box hums on": one("bulb-on"),
+  "bulbs hum on, one by one, away from us": [0, 1, 2, 3].flatMap((n) =>
+    one("bulb-on", { at: n * 0.45, db: -2.5 * n }),
+  ),
+  "the last bulb ticks and stays dead": one("bulb-tick"),
+  chop: one("chop"),
+  "chop, the hardest": one("chop-hard"),
+  "paper bag drops": one("bag-drops"),
+  "paper bag taken up": one("paper-bag", { for: all }),
+  "one chestnut rolls and stops": one("nut-rolls", { for: all }),
+  "flour sack bursts: deep soft whump": one("flour-whump"),
+  "flour settles": one("flour-falls", { for: all }),
+  "last flour trickles down": one("flour-falls", { for: all }),
+  "Voltkit lands in the drift: poof": [
+    ...one("soft-thud"),
+    ...one("puff", { for: 0.6, db: -2 }),
+  ],
+  // Spoon and cakes.
+  "spoon cuts the air, twice": at("swish", [0, 0.5]),
+  "spoon cuts the air": one("swish"),
+  "spoon goes up": one("swish"),
+  "the spoon points: no swish": one("rustle", { for: 0.2 }),
+  "spoon whirls up; thunk in the beam": [
+    ...one("swish", { for: 0.17, db: -4 }),
+    ...one("thunk", { at: 0.17 }),
+  ],
+  "the spoon creaks loose": one("slow-creak", { for: all }),
+  "spoon on tile: clonk, one small bounce": [
+    ...one("spoon-clonk"),
+    ...one("spoon-clonk", { at: 0.26, db: -11 }),
+  ],
+  "spoon snatched off the tile": one("swish", { for: 0.2 }),
+  "one crunch of roasted chestnut": one("crunch"),
+  crunch: one("crunch"),
+  chews: one("chews"),
+  "the chestnut lands on the cake: a soft plop": one("plop"),
+  // Fire.
+  "fire rolls up as we reach it": one("fire-swells", { for: all }),
+  "spark charges and flies": one("spark", { for: all }),
+  "leap: whoosh up": one("jump"),
+  "lands on marble, the bench hums": one("bench-hums"),
+  "the chestnut catches fire": one("flame-pop"),
+  "throw: whoosh": one("jump"),
+  "burning chestnut flies past": one("fire-flies", { for: all }),
+  "fire burst, dull": one("fire-burst"),
+  "the fire is sucked out: one gulp": one("fire-gulp"),
+  "iron door slams and rings": one("iron-door"),
+  "flame roars up twice as tall": one("fire-swells", { for: all }),
+  "Cindrake's flame gutters": one("flame-gutters", { for: all }),
+  // Slow time.
+  "Sloth Time: a bubble swells": one("bubble", { for: all }),
+  "the bubble hums lower and lower": one("bubble", { for: all }),
+  // The ink.
+  "wet tick, behind": one("ink"),
+  "wet ink creeps down the wall": one("ink-creeps"),
+  "scritch: chalk on wood, very close": one("chalk-down"),
+  "scritch: chalk on wood, the second stroke": one("chalk-round"),
+  "the eye opens: one wet click": one("eye-opens"),
+};
+/** Episode 1's session makes these for the whole series: not heard before they
+ *  are there. */
+export const NOT_MADE_YET: readonly string[] = ["the eye's string slides down"];
+
+/** What goes on over the cuts. `falls`: from when in its seconds it is so much
+ *  of what it was (the lamps of shot 57). */
+export interface Behind extends Part {
+  falls?: readonly (readonly [at: number, k: number])[];
+}
+const WITH_THE_LAMPS = [
+  [0.45, 0.6],
+  [0.9, 0.3],
+  [1.65, 0],
+] as const;
+export const BEHIND: Readonly<Record<string, readonly Behind[]>> = {
+  "a trace of air": one("trace-of-air", { db: -14 }),
+  "oven fire, close": one("oven-fire"),
+  "evening street, a light wind": one("wind"),
+  "kitchen at night, a low room tone, and the oven far off": [
+    ...one("night-kitchen"),
+    ...one("oven-fire", { db: -4 }),
+  ],
+  "the lamps hum on the tune's last note": one("lamp-hum", { db: -6 }),
+  "room tone; oven fire, nearer": [
+    ...one("night-kitchen", { db: -6 }),
+    ...one("oven-fire"),
+  ],
+  "oven fire, louder with each shot": one("oven-fire"),
+  "iron ticks as it cools": one("iron-ticks", { for: all }),
+  "room tone": one("night-kitchen"),
+  "room tone and the lamps' hum, less with every lamp": [
+    { kind: "night-kitchen", falls: WITH_THE_LAMPS },
+    { kind: "lamp-hum", db: -6, falls: WITH_THE_LAMPS },
+  ],
+};

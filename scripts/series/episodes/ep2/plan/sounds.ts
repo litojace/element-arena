@@ -76,8 +76,8 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   20: [["spoon cuts the air", 0, 0.3, "under"]],
   21: [["paws and scales on the box's wood", 0.2, 0.7, "under"]],
   22: [
-    ["KNOCK", 0.3, 0.6, "front"],
-    ["KNOCK", 0.8, 1.1, "front"],
+    ["KNOCK", 0.3, 0.6, 3],
+    ["KNOCK", 0.8, 1.1, 3],
     ["knock, smaller", 1.25, 1.45, "beside"],
     ["knock, smallest", 1.55, 1.75, "under"],
   ],
@@ -93,7 +93,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["Pyranda's feet run off right", 0.9, 1.6, "under"],
   ],
   27: [
-    ["spark charges and flies", 0, 0.6, "beside"],
+    ["spark charges and flies", 0, 0.7, "beside"],
     ["flour sack bursts: deep soft whump", 0.7, 1.3, "front"],
   ],
   28: [["flour settles", 0, 1.8, "under"]],
@@ -158,7 +158,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   45: [
     ["one crunch of roasted chestnut", 0.2, 0.9, "beside"],
     ["star eyes: two high tings", 1, 1.3, "under"],
-    ["the chestnut lands on the cake: a soft plop", 1.8, 2, "beside"],
+    ["the chestnut lands on the cake: a soft plop", 1.78, 2, "beside"],
   ],
   47: [["paws pat flour off, three times", 0, 0.9, "under"]],
   48: [["spoon goes up", 0, 0.3, "far"]],
@@ -179,26 +179,26 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   56: [["wet ink creeps down the wall", 0, 2.8, "under"]],
   57: [
-    ["a lamp's power falls, far", 0.2, 0.6, -16],
+    ["a lamp's power falls, far", 0.45, 0.85, -16],
     ["a lamp's power falls, lower and nearer", 0.9, 1.3, -12],
-    ["a lamp's power falls, the lowest, right over them", 1.6, 2, -7],
+    ["a lamp's power falls, the lowest, right over them", 1.65, 2.05, -7],
   ],
   59: [
-    ["scritch: chalk on wood, very close", 0.3, 1.1, -3],
-    ["scritch: chalk on wood, very close", 1.5, 2.2, -3],
+    ["scritch: chalk on wood, very close", 0.45, 1.25, -3],
+    ["scritch: chalk on wood, the second stroke", 1.65, 2.75, -3],
   ],
-  60: [["bulb over the box hums on", 0.9, 1.5, "far"]],
+  60: [["bulb over the box hums on", 0.75, 1.35, "far"]],
   62: [["Cindrake's flame gutters", 0, 2.7, "far"]],
   63: [
-    ["bulbs hum on, one by one, away from us", 0.4, 2.2, "far"],
-    ["the last bulb ticks and stays dead", 2.4, 2.7, "under"],
-    ["the eye opens: one wet click", 3, 3.2, "under"],
-    ["the eye's string slides down", 3, 3.9, -10],
+    ["bulbs hum on, one by one, away from us", 0.35, 2.1, "far"],
+    ["the last bulb ticks and stays dead", 2.05, 2.3, "under"],
+    ["the eye opens: one wet click", 2.4, 2.8, "under"],
+    ["the eye's string slides down", 2.4, 3.3, -10],
   ],
   64: [
-    ["Did you see it?: breath, soft hit", 0, 1.2, "beside"],
-    ["Not the ink.: breath, bigger hit", 1.4, 2.6, "beside"],
-    ["PART 3 →: breath, biggest hit", 2.8, 4.2, "front"],
+    ["Did you see it?: breath, soft hit", 0.1, 1.2, "beside"],
+    ["Not the ink.: breath, bigger hit", 1, 1.9, "beside"],
+    ["PART 3 →: breath, biggest hit", 1.6, 4.2, "front"],
   ],
 };
 
@@ -211,11 +211,20 @@ export interface Span {
   level: Level;
 }
 export const AMBIENCE: readonly Span[] = [
+  { what: "a trace of air", from: 1, to: 63, level: "barely" },
   { what: "oven fire, close", from: 1, to: 1, level: "under" },
   { what: "evening street, a light wind", from: 3, to: 3, level: "far" },
   {
     what: "kitchen at night, a low room tone, and the oven far off",
     ...{ from: 4, to: 17, level: "barely" },
+  },
+  {
+    what: "the lamps hum on the tune's last note",
+    ...{ from: 1, to: 1, level: "barely" },
+  },
+  {
+    what: "the lamps hum on the tune's last note",
+    ...{ from: 4, to: 56, level: "barely" },
   },
   { what: "room tone; oven fire, nearer", from: 18, to: 29, level: "far" },
   {
@@ -225,28 +234,38 @@ export const AMBIENCE: readonly Span[] = [
     level: "under",
   },
   { what: "iron ticks as it cools", from: 38, to: 41, level: "far" },
-  { what: "room tone", from: 42, to: 56, level: "barely" },
+  { what: "room tone", from: 38, to: 56, level: "barely" },
   {
-    what: "room tone, less with every lamp",
-    from: 57,
-    to: 57,
-    level: "barely",
+    what: "room tone and the lamps' hum, less with every lamp",
+    ...{ from: 57, to: 57, level: "barely" },
   },
-  { what: "room tone", from: 60, to: 64, level: "barely" },
+  { what: "room tone", from: 60, to: 63, level: "barely" },
 ];
+/** A moment of the film: so many seconds into a shot. */
+export type Moment = readonly [shot: number, seconds: number];
 export interface Music extends Span {
+  /** Its name in sound/music.ts; the end cards bring their own. */
+  piece?: string;
+  /** Exactly from when to when; the whole of its shots if it says nothing. */
+  starts?: Moment;
+  ends?: Moment;
+  /** It rings out before its end; the others are cut off. */
+  ringsOut?: true;
+  /** It drops to almost nothing for so long. */
+  holds?: readonly [Moment, Moment];
   comes: string;
   goes: string;
 }
 export const MUSIC: readonly Music[] = [
   {
     what: "the chase: the series' tune at a run",
-    ...{ from: 1, to: 1, level: "under" },
+    ...{ piece: "kitchen-chase", from: 1, to: 1, level: "under" },
     ...{ comes: "at once", goes: "cut by the stamp" },
   },
   {
     what: "sneaking: the tune on tiptoe, plucked",
-    ...{ from: 3, to: 9, level: "under" },
+    ...{ piece: "on-tiptoe", from: 3, to: 9, level: "under" },
+    ...{ starts: [3, 1.35], ringsOut: true },
     ...{
       comes: "with the shop bell",
       goes: "its last note, a half step low, hangs under …Yes., then nothing",
@@ -254,7 +273,8 @@ export const MUSIC: readonly Music[] = [
   },
   {
     what: "two low moving bows, the second a half step up, a new one after each chop",
-    ...{ from: 10, to: 12, level: "far" },
+    ...{ piece: "low-bows", from: 10, to: 12, level: "far" },
+    ...{ starts: [10, 0.7], ends: [12, 0.5] },
     ...{
       comes: "after the first chop",
       goes: "dead just before …Spoon.: the joke stands bare",
@@ -262,27 +282,37 @@ export const MUSIC: readonly Music[] = [
   },
   {
     what: "cooking show: the tune, quick and bright",
-    ...{ from: 13, to: 20, level: "under" },
+    ...{ piece: "cooking-show", from: 13, to: 20, level: "under" },
+    ...{ starts: [13, 0.75], ends: [20, 3.05] },
     ...{ comes: "with Cindrake's first step", goes: "dead at …BAKING!" },
   },
   {
     what: "the chase",
-    ...{ from: 24, to: 27, level: "under" },
+    ...{ piece: "kitchen-chase", from: 24, to: 27, level: "under" },
+    ...{ ends: [27, 0.7] },
     ...{ comes: "on Into the oven!", goes: "cut by the flour's whump" },
   },
   {
     what: "the chase, higher and quicker",
-    ...{ from: 30, to: 36, level: "under" },
+    ...{ piece: "kitchen-chase-high", from: 30, to: 36, level: "under" },
+    holds: [
+      [32, 0],
+      [32, 1.6],
+    ],
     ...{ comes: "on the leap", goes: "cut by the blast" },
   },
   {
     what: "cooking show, slower",
-    ...{ from: 44, to: 51, level: "far" },
+    ...{ piece: "cooking-slower", from: 44, to: 51, level: "far" },
+    holds: [
+      [49, 0],
+      [49, 1.35],
+    ],
     ...{ comes: "on My OVEN!", goes: "goes on, sick, into the next" },
   },
   {
     what: "cooking show running down like a music box: half as fast, a whole step lower, the band out, the bell last",
-    ...{ from: 52, to: 52, level: "far" },
+    ...{ piece: "cooking-runs-down", from: 52, to: 52, level: "far" },
     ...{
       comes: "unnoticed, with the second ink line",
       goes: "it doesn't finish: the last note is missing",
@@ -290,7 +320,8 @@ export const MUSIC: readonly Music[] = [
   },
   {
     what: "the ink tune: the tune's four notes from last to first, four long even bows, never the knocks' rhythm",
-    ...{ from: 55, to: 57, level: "far" },
+    ...{ piece: "ink-tune", from: 55, to: 57, level: "far" },
+    ends: [57, 2.05],
     ...{
       comes: "as the spoon points past us; a thin string joins with the ink",
       goes: "each lamp that dies takes a part away; none in the dark",
@@ -298,7 +329,8 @@ export const MUSIC: readonly Music[] = [
   },
   {
     what: "the box tune, once, on a music box alone, in the knocks' rhythm",
-    ...{ from: 60, to: 60, level: "far" },
+    ...{ piece: "box-tune", from: 60, to: 60, level: "far" },
+    ...{ starts: [60, 0.45], ends: [61, 0.15] },
     ...{
       comes: "with the lamp over the 8",
       goes: "its fourth note is missing: …Number eight. comes there",
@@ -306,16 +338,20 @@ export const MUSIC: readonly Music[] = [
   },
   {
     what: "low strings under a still thinner bell, growing",
-    ...{ from: 63, to: 63, level: "far" },
+    ...{ piece: "suspense", from: 63, to: 63, level: "far" },
+    holds: [
+      [63, 2.15],
+      [63, 3.3],
+    ],
     ...{
       comes: "after the butter line, never under it",
       goes: "makes room for the eye, at its fullest as the freeze cuts it",
     },
   },
   {
-    what: "the tune, one crooked phrase, its last note left hanging",
+    what: "the tune's last note, left hanging",
     ...{ from: 64, to: 64, level: "under" },
-    ...{ comes: "after Not the ink.", goes: "hangs to the end" },
+    ...{ comes: "after PART 3", goes: "hangs to the end" },
   },
 ];
 

@@ -135,7 +135,7 @@ function runsDown({ seconds }: Time) {
 }
 
 /** The lamps go so long before its end, and each takes a voice of it. */
-const LAMPS_GO = { thin: 1.75, high: 1.3, low: 0.3 } as const;
+const LAMPS_GO = { thin: 1.6, high: 1.15, low: 0.05 } as const;
 /** The first of its four bows, and each one's length. */
 const INK_BOW = 1.5;
 function inkTune({ seconds }: Time) {
@@ -196,7 +196,7 @@ const PLAYED: Record<string, (time: Time) => Played> = {
     song(time, 0.84, up(3, RUNS), up(3, RUNS)[0], { pace: 0.42, rings: 0.7 }),
   // Its last note is a half step low.
   "on-tiptoe": (time) =>
-    song(...([time, 2.3, [NOTES, [5, 8, 7, 2]], [7, 10, 9, 2]] as const), {
+    song(...([time, 2.43, [NOTES, [5, 8, 7, 2]], [7, 10, 9, 2]] as const), {
       pace: 0.95,
       rings: 0.4,
       bell: 0.25,
