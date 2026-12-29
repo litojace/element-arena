@@ -1,0 +1,73 @@
+{
+  "about": "Way E worked out in 3D: the soles stand on the stump beside the box's front, the body lengthens for the reach.",
+  "place": "treehouse",
+  "camera": {
+    "x": 605.1,
+    "y": 478.5,
+    "zoom": 5.27
+  },
+  "things": [
+    {
+      "is": "stump"
+    },
+    {
+      "is": "box",
+      "film": [552, 568],
+      "depth": -24
+    }
+  ],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 1.95,
+    "neck": {
+      "film": [648.0, 483.0],
+      "depth": -34.0
+    },
+    "body": {
+      "lean": -1.0
+    },
+    "head": {
+      "lean": -30.0
+    },
+    "paws": {
+      "L": {
+        "on": "box.front",
+        "at": [50.0, 46],
+        "elbow": [-0.2, -1, -0.6]
+      },
+      "R": {
+        "body": [20, -3, -10],
+        "elbow": [1, 0, -1]
+      }
+    },
+    "feet": {
+      "L": {
+        "on": "stump.top",
+        "at": [35.0, -34.0]
+      },
+      "R": {
+        "on": "stump.top",
+        "at": [63.0, -34.0]
+      }
+    },
+    "ears": {
+      "L": {
+        "on": "lid.top",
+        "at": [43.0, 24]
+      }
+    },
+    "tail": {
+      "turn": 20
+    },
+    "squash": {
+      "body": 1.1,
+      "armL": 1.1
+    }
+  },
+  "touches": [
+    ["earL", "lid"],
+    ["forearmL", "box"],
+    ["footL", "stump"],
+    ["footR", "stump"]
+  ]
+}

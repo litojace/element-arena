@@ -1,0 +1,73 @@
+{
+  "about": "Way E as the film would draw it at 0:03 (props/lid-poses.ts, HUGGING.hushes). Its soles are drawn on the stump's top at y 570: that is 12 before the box's front.",
+  "place": "treehouse",
+  "camera": {
+    "x": 605.1,
+    "y": 478.5,
+    "zoom": 5.27
+  },
+  "things": [
+    {
+      "is": "stump"
+    },
+    {
+      "is": "box",
+      "film": [552, 568],
+      "depth": -24
+    }
+  ],
+  "figure": {
+    "who": "voltkit",
+    "drawn": 2.016,
+    "neck": {
+      "film": [640, 484],
+      "depth": -36
+    },
+    "body": {
+      "lean": -9.2
+    },
+    "head": {
+      "at": {
+        "film": [640, 489],
+        "depth": -36
+      },
+      "lean": -13.8
+    },
+    "paws": {
+      "L": {
+        "film": [598.9, 525.5],
+        "depth": -31,
+        "elbow": [0, 0, -1]
+      },
+      "R": {
+        "film": [682.6, 498.8],
+        "depth": -36,
+        "elbow": [1, 0, -1]
+      }
+    },
+    "feet": {
+      "L": {
+        "film": [635.3, 560.1],
+        "depth": -36
+      },
+      "R": {
+        "film": [664.4, 560.1],
+        "depth": -36
+      }
+    },
+    "ears": {
+      "L": {
+        "bent": -114.6
+      }
+    },
+    "tail": {
+      "turn": 20
+    }
+  },
+  "touches": [
+    ["earL", "lid"],
+    ["forearmL", "box"],
+    ["footL", "stump"],
+    ["footR", "stump"]
+  ]
+}
