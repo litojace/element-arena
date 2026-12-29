@@ -84,7 +84,7 @@ await withPage({ width: 844, height: 390 }, async (page) => {
           for (let i = -1; i < parts.length; i++) {
             only = parts[i] ?? "(none)";
             try {
-              const painted = [...game.paintStills().values()][0];
+              const [painted] = (await game.paintStills()).values();
               found.push({ part: only, painted });
             } catch (error) {
               // No part, or one this pose leaves empty (a side view's far ear).
