@@ -50,3 +50,9 @@ Then the owner decides: go on, or stay 2D.
   Android: not tried yet.
 - **A 3D version would be a separate one**, beside the 2D game, which stays
   as it is: "đúng rồi nếu làm 3D thì sẽ ra phiên bản riêng".
+- **Shared with the 2D game, and complete:** one account, one set of items and
+  friends, and everything the 2D game has is in the 3D one too: "dùng chung
+  hết luôn, có nhiêu ở 2D thì 3D có hết". So its cost is every champion, skin,
+  pet, boss, court, effect and mode, not a small first release.
+- **Now:** 2.0 and Voltkit's 3D design only ("giờ tập trung 2.0 và mẫu design
+  volkit"). Nothing else of 3D starts.
