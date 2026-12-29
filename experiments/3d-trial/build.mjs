@@ -1,5 +1,6 @@
 // Bundles the page into dist/: node build.mjs
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 
 const at = (p) => new URL(p, import.meta.url).pathname;
@@ -15,6 +16,9 @@ await build({
   logLevel: "warning",
 });
 cpSync(at("page/assets"), at("dist"), { recursive: true });
-for (const f of ["voltkit.glb", "voltkit.webp", "marsh.glb", "marsh.webp", "ground.webp", "land.bin"]) if (existsSync(at(`out/${f}`))) cpSync(at(`out/${f}`), at(`dist/${f}`));
+for (const f of ["voltkit.webp", "marsh.webp", "ground.webp"]) cpSync(at(`out/${f}`), at(`dist/${f}`));
+// Models and land travel as JSON: some hosts serve no .glb or .bin (page/src/assets.ts unpacks them).
+for (const f of ["voltkit.glb", "marsh.glb", "land.bin"])
+  writeFileSync(at(`dist/${f}.json`), JSON.stringify({ gzip: gzipSync(readFileSync(at(`out/${f}`)), { level: 9 }).toString("base64") }));
 cpSync(at("page/src/hud/hud.css"), at("dist/hud.css"));
 for (const f of ["studio.html", "index.html"]) if (existsSync(at(`page/${f}`))) cpSync(at(`page/${f}`), at(`dist/${f}`));

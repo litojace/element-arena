@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { bytes } from "../assets";
+import { unpacked } from "../assets";
 import { toonMaterial } from "../render/toon";
 import { layout } from "./layout";
 
@@ -13,7 +13,7 @@ export class Terrain {
   readonly mesh: THREE.Mesh;
 
   static async load(picture: THREE.Texture) {
-    return new Terrain(await bytes("land.bin"), picture);
+    return new Terrain(await unpacked("land.bin"), picture);
   }
 
   private constructor(

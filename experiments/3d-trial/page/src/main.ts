@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Attack } from "./combat/kit";
 import { Game } from "./game";
 import { Controls } from "./hud/controls";
 import { Hud, loading, trouble } from "./hud/hud";
@@ -25,6 +26,8 @@ async function start() {
     center: () => (game.view.reset(), (turned = 0), hud.turned(false)),
   });
   let turned = 0;
+  /** An attack tapped a moment too early: it goes off as soon as it can. */
+  let early: { what: Attack; left: number } | null = null;
   const controls = new Controls(canvas, {
     turn(dx, dy) {
       game.view.turn(dx, dy);
@@ -35,7 +38,7 @@ async function start() {
       }
     },
     zoom: (k) => (game.view.zoom(k), hud.turned(true)),
-    press: (what) => game.use(what),
+    press: (what) => void (early = game.use(what) ? null : { what, left: 0.35 }),
     wake: () => void sound.wake(),
   });
 
@@ -46,6 +49,7 @@ async function start() {
   resize();
 
   const step = (dt: number) => {
+    if (early && (game.use(early.what) || (early.left -= dt) <= 0)) early = null;
     if (controls.held) game.use(controls.held);
     game.update(dt, controls.push);
     hud.waits(game.combat.wait);
