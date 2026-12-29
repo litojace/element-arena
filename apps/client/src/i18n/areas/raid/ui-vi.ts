@@ -378,6 +378,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.wingsBroken": "Gãy cánh rồi — trái tim lộ luôn!",
   "raid.cue.grounded": "Rơi xuống rồi — xả Tuyệt chiêu! Vũng lửa đã nhỏ lại.",
   "raid.cue.heatMark": "Dấu Nhiệt — tản xa mọi đồng đội bị đánh dấu!",
+  "raid.cue.heatMarkAlone":
+    "Dấu Nhiệt! Nó bám theo bạn, dắt nó ra chỗ trống đi.",
+  "raid.cue.heatMarkSettled": "Dấu Nhiệt dừng rồi! Ra khỏi vòng ngay!",
   "raid.cue.diveLocked":
     "Bổ nhào đã khóa — né khỏi làn và tránh vệt lửa của nó!",
   "raid.cue.hotGust": "Gió Nóng — rời khỏi hình quạt hoặc lướt ngược gió!",

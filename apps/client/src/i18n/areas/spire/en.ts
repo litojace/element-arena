@@ -382,7 +382,7 @@ export const spire = {
   "spire.zone.6.bossLead":
     "Lumiwick, evolved. Its raid's rules still hold (light all three braziers together to bring it down, strike the open heart, jump its flame rings, keep out of burning ground), pushed further: a Snuffing Gale puts out a brazier's flame unless someone stands in its ring, Bound Wicks tie braziers that only light while every bound ring is held, it flies again after every grounding, combos and fewer openings.",
   "spire.zone.6.bossReads":
-    "Embers fall where you usually dodge to, standing still to attack draws a dive, a dive may turn into a Snuffing Gale (shown in full), and it hunts whoever kneels to revive.",
+    "Embers fall where you usually dodge to, standing still to attack draws a dive, a dive may turn into a Snuffing Gale (shown in full), and it hunts whoever kneels to revive. Alone, a Heat Mark stops following you just before it blows: step out of it.",
   "spire.zone.7.name": "Conductor Ring",
   "spire.zone.7.ascendant": "Ascendant Storm Twins",
   "spire.zone.7.guide": "The Storm Twins' raid, step by step",

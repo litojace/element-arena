@@ -989,10 +989,11 @@ describe("Twin Rush alone", () => {
 });
 
 describe("overlap and the safe-spot rule", () => {
-  it("chapter 1 (or alone): nothing starts while a Mirror Charge runs", () => {
+  it("chapter 1 (alone, before the last): nothing starts while a Mirror Charge runs", () => {
     for (const [size, phase] of [
       [2, 1],
-      [1, 3],
+      [1, 1],
+      [1, 2],
     ]) {
       const a = arena(size, phase);
       cast(a, "mirror-charge", a.heroes()[0]);
@@ -1000,23 +1001,43 @@ describe("overlap and the safe-spot rule", () => {
         expect(a.allows(kind), `${size} ${phase} ${kind}`).toBe(false);
     }
   });
-  it("from chapter 2 with two raiders up: anything but Polarity, Short Circuit or another charge", () => {
-    const a = arena(2, 2);
+  it.each([
+    ["from chapter 2 with two raiders up", 2, 2],
+    ["alone, in the last chapter", 1, 3],
+  ])(
+    "%s: anything but Polarity, Short Circuit or another charge",
+    (_, size, phase) => {
+      const a = arena(size, phase);
+      cast(a, "mirror-charge", a.heroes()[0]);
+      for (const kind of [
+        "chain-lightning",
+        "static-field",
+        "thunderclap",
+        "link-beam",
+        "twin-rush",
+      ] as RaidAttack[])
+        expect(a.allows(kind), kind).toBe(true);
+      for (const kind of [
+        "polarity",
+        "short-circuit",
+        "mirror-charge",
+      ] as RaidAttack[])
+        expect(a.allows(kind), kind).toBe(false);
+    },
+  );
+  it("the last raider standing of a party meets what they did before", () => {
+    const a = arena(2, 3);
     cast(a, "mirror-charge", a.heroes()[0]);
-    for (const kind of [
-      "chain-lightning",
-      "static-field",
-      "thunderclap",
-      "link-beam",
-      "twin-rush",
-    ] as RaidAttack[])
-      expect(a.allows(kind), kind).toBe(true);
-    for (const kind of [
-      "polarity",
-      "short-circuit",
-      "mirror-charge",
-    ] as RaidAttack[])
-      expect(a.allows(kind), kind).toBe(false);
+    a.heroes()[1].hp = 0;
+    expect(a.allows("thunderclap")).toBe(false);
+  });
+  it("alone, both twins clap in the last chapter only", () => {
+    const claps = (phase: number) => {
+      const a = arena(1, phase);
+      return cast(a, "thunderclap", a.heroes()[0]).map((w) => w.casterId);
+    };
+    expect(new Set(claps(2)).size).toBe(1);
+    expect(new Set(claps(3)).size).toBe(2);
   });
   it("an attack that would leave no safe spot with what is live waits until it landed", () => {
     const a = arena(1, 2);

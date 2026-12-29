@@ -400,6 +400,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.grounded":
     "¡En el suelo: suelta las Definitivas! El fuego del suelo se achicó.",
   "raid.cue.heatMark": "¡Marcas de Calor: aléjate de cada aliado marcado!",
+  "raid.cue.heatMarkAlone":
+    "¡Marca de Calor! Te sigue: llévala a un sitio despejado.",
+  "raid.cue.heatMarkSettled": "¡La Marca de Calor se paró! ¡Sal del círculo!",
   "raid.cue.diveLocked":
     "¡Picada fijada: apártate del carril y evita su estela de fuego!",
   "raid.cue.hotGust":

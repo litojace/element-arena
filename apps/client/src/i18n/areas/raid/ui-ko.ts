@@ -371,6 +371,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.wingsBroken": "날개가 부러졌어요, 심장이 계속 드러나 있어요!",
   "raid.cue.grounded": "추락! 궁극기 쏟아부어요! 불바닥이 줄었어요.",
   "raid.cue.heatMark": "열기 표식! 표시된 팀원 모두에게서 떨어져요!",
+  "raid.cue.heatMarkAlone": "열기 표식! 따라오니까 넓은 곳으로 데려가요.",
+  "raid.cue.heatMarkSettled": "열기 표식이 멈췄어요! 원 밖으로 나가요!",
   "raid.cue.diveLocked":
     "급강하 고정! 경로에서 옆으로 피하고 불탄 자국도 피해요!",
   "raid.cue.hotGust": "열풍! 부채꼴에서 나가거나 바람 쪽으로 대시!",

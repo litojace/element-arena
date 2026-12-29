@@ -1386,3 +1386,17 @@ describe("the light's burn", () => {
     expect(A.burn).toBeLessThan(P.burn);
   });
 });
+
+describe("the Fan Display's time to read", () => {
+  const drawn = (form: "ascendant" | "raid") => {
+    const a = arena(1, 1, form);
+    const [fan] = cast(a, "fan-display", a.heroes()[0]);
+    return fan.at - a.time;
+  };
+  it("is longer in the Spire, and the raid's own in the raid", () => {
+    expect(P.fan.delay).toBe(1.45);
+    expect(drawn("raid")).toBeCloseTo(P.fan.delay, 5);
+    expect(drawn("ascendant")).toBeCloseTo(A.fanDelay, 5);
+    expect(A.fanDelay).toBeGreaterThan(P.fan.delay);
+  });
+});

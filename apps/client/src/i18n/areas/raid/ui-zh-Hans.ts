@@ -350,6 +350,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.wingsBroken": "翅膀断了，心脏一直暴露！",
   "raid.cue.grounded": "坠地了，大招砸上去！火焰区域缩小了。",
   "raid.cue.heatMark": "热能标记！离每个被标记的队友远点！",
+  "raid.cue.heatMarkAlone": "热能标记！它跟着你，把它带到空旷处。",
+  "raid.cue.heatMarkSettled": "热能标记停下了！快离开圆圈！",
   "raid.cue.diveLocked": "俯冲已锁定！侧移离开路线，避开燃烧轨迹！",
   "raid.cue.hotGust": "热风！离开扇形区，或迎风冲刺！",
   "raid.cue.flameRing": "火环！扩散的边缘到你脚下时跳！",

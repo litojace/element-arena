@@ -330,7 +330,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.6.bossLead":
     "Lumiwick, evolucionado. Las reglas de su raid siguen igual (enciendan los tres braseros a la vez para derribarlo, golpea su corazón expuesto, salta sus anillos de fuego, no pises el suelo en llamas), pero más intensas: un Vendaval Apagavelas apaga un brasero si nadie está en su anillo, las Mechas Unidas atan braseros que solo prenden si cada anillo atado está ocupado, vuelve a volar tras cada derribo, combos y menos oportunidades de atacar.",
   "spire.zone.6.bossReads":
-    "Las brasas caen donde sueles esquivar, atacar sin moverte atrae una picada, una picada puede volverse un Vendaval Apagavelas (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Las brasas caen donde sueles esquivar, atacar sin moverte atrae una picada, una picada puede volverse un Vendaval Apagavelas (se ve completo), y persigue a quien se arrodilla para reanimar. Si vas en solitario, la Marca de Calor deja de seguirte justo antes de estallar: sal de ella.",
   "spire.zone.7.name": "Anillo Conductor",
   "spire.zone.7.ascendant": "Storm Twins Ascendidos",
   "spire.zone.7.guide": "El raid de los Storm Twins, paso a paso",

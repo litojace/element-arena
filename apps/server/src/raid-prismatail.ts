@@ -385,6 +385,10 @@ export class PrismatailArena extends RaidArena {
       ? leadPoint(target, delay)
       : { x: target.x, y: target.y };
   }
+  /** Seconds a Fan Display's cones are drawn before the hot one fires. */
+  protected fanDelay(): number {
+    return P.fan.delay;
+  }
   /**
    * The fan's hot slice: the one over the most raiders that everyone in it
    * can still leave in time (an empty slice always qualifies).
@@ -393,7 +397,7 @@ export class PrismatailArena extends RaidArena {
     const r = this.raid,
       seeded = (r.seed + this.attacks) % count;
     const alive = this.heroes().filter((p) => p.hp > 0),
-      reach = SLOWEST_RAIDER * (P.fan.delay - REACTION);
+      reach = SLOWEST_RAIDER * (this.fanDelay() - REACTION);
     let best = seeded,
       bestScore = -Infinity;
     for (let k = 0; k < count; k++) {
@@ -500,7 +504,7 @@ export class PrismatailArena extends RaidArena {
           boss.x,
           boss.y,
           P.fan.radius,
-          P.fan.delay,
+          this.fanDelay(),
         ),
         { prismIndex: index, prismCount: count, teach },
       );

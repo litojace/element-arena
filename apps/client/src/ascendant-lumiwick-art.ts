@@ -478,5 +478,12 @@ export function ascendantLumiwickCue(
       n: Math.ceil(left),
     });
   }
+  // Alone, the mark settles in time to walk out of it (markSettles).
+  if (w?.kind === "heat-mark" && r.partySize === 1)
+    return t(
+      w.at - state.time > A.markSettles
+        ? "raid.cue.heatMarkAlone"
+        : "raid.cue.heatMarkSettled",
+    );
   return "";
 }

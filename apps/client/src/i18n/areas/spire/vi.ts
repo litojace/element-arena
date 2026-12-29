@@ -329,7 +329,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.6.bossLead":
     "Lumiwick, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (thắp cả ba lư lửa cùng lúc để hạ nó xuống, đánh vào trái tim lộ ra, nhảy qua vòng lửa, tránh xa mặt đất đang cháy), nhưng gắt hơn: Gió Dập Lửa thổi tắt lư lửa trừ khi có người đứng trong vòng của nó, Bấc Nối buộc các lư lại, chỉ bắt lửa khi mọi vòng bị nối đều có người đứng, nó bay lên lại sau mỗi lần bị hạ, combo và ít sơ hở hơn.",
   "spire.zone.6.bossReads":
-    "Than hồng rơi đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú bổ nhào, cú bổ nhào có thể hóa thành Gió Dập Lửa (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Than hồng rơi đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú bổ nhào, cú bổ nhào có thể hóa thành Gió Dập Lửa (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội. Leo một mình thì Dấu Nhiệt ngừng bám theo ngay trước khi nổ: bước ra khỏi nó.",
   "spire.zone.7.name": "Vòng Dẫn Điện",
   "spire.zone.7.ascendant": "Storm Twins Thăng Hoa",
   "spire.zone.7.guide": "Raid của Storm Twins, từng bước",

@@ -403,6 +403,9 @@ export const raidUi = {
   "raid.cue.grounded":
     "Grounded — unleash your ultimates! Fire patches have shrunk.",
   "raid.cue.heatMark": "Heat Marks — spread out from every marked ally!",
+  "raid.cue.heatMarkAlone":
+    "Heat Mark! It's coming with you, so lead it somewhere open.",
+  "raid.cue.heatMarkSettled": "Heat Mark stopped! Get out of the circle!",
   "raid.cue.diveLocked":
     "Dive locked — sidestep the lane and avoid its burning trail!",
   "raid.cue.hotGust": "Hot Gust — leave the cone or dash into the wind!",

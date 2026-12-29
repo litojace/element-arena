@@ -454,10 +454,14 @@ export class EmberwingArena extends RaidArena {
       { followUp: true, targetId: target.id },
     );
   }
+  /** Does this heat mark still follow whoever carries it? */
+  protected markFollows(_w: RaidWarning): boolean {
+    return true;
+  }
   protected override followWarnings(boss: Fighter) {
     super.followWarnings(boss);
     for (const w of this.raid.warnings)
-      if (w.kind === "heat-mark") {
+      if (w.kind === "heat-mark" && this.markFollows(w)) {
         const p = this.heroes().find((p) => p.id === w.targetId && p.hp > 0);
         if (p) {
           w.x = w.tx = p.x;

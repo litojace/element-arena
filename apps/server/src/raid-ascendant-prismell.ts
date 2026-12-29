@@ -685,6 +685,9 @@ export function AscendantPrismellRules<B extends PrismClass>(Base: B) {
       }
       return best;
     }
+    protected override fanDelay() {
+      return this.prismAscendant() ? A.fanDelay : super.fanDelay();
+    }
     /**
      * The fan's hot slice: the one over the most raiders that leaves every
      * raider a safe spot in reach (clear of the phone's controls); the
@@ -707,7 +710,7 @@ export function AscendantPrismellRules<B extends PrismClass>(Base: B) {
           tx: boss.x,
           ty: boss.y,
           radius: P.fan.radius,
-          at: this.time + this.telegraph("fan-display", P.fan.delay),
+          at: this.time + this.telegraph("fan-display", this.fanDelay()),
           prismIndex: i,
           prismCount: count,
         } as RaidWarning;

@@ -1349,3 +1349,27 @@ describe("embers", () => {
     expect(drawn("raid")).toBeCloseTo(1.2, 5);
   });
 });
+
+describe("a Heat Mark", () => {
+  /** The slowest raider stands in it, then walks straight out once it stops. */
+  const walkedOut = (size: number, form: "ascendant" | "raid") => {
+    const a = arena(size, 2, form),
+      p = a.heroes()[0];
+    place(p, 700, 430);
+    const [mark] = cast(a, "heat-mark", p),
+      stops = mark.at - A.markSettles + RAID_REACTION,
+      lands = mark.at;
+    while (a.time < lands + 2 * DT) {
+      if (a.time >= stops) p.x += RAID_SLOWEST_SPEED * DT;
+      run(a, DT / 2);
+    }
+    return hurt(p) === 0;
+  };
+  it("alone, settles in time for the slowest to walk out of it", () => {
+    expect(walkedOut(1, "ascendant")).toBe(true);
+  });
+  it("in a party, and in the raid, follows to the end as it did", () => {
+    expect(walkedOut(2, "ascendant")).toBe(false);
+    expect(walkedOut(1, "raid")).toBe(false);
+  });
+});

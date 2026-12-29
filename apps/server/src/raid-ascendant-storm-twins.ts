@@ -378,7 +378,7 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
      * Circuit: both twins up, nothing of the sign rules live (Polarity,
      * Mirror Charge, an overload), no chain lightning, and a stretch of the
      * line to stand on. While a Mirror Charge runs: nothing else in chapter
-     * 1 or alone; from ASCENDANT_STORM_TWINS.overlap, anything but Polarity,
+     * 1 (alone, before the last); from ASCENDANT_STORM_TWINS.overlap, anything but Polarity,
      * Short Circuit and another charge.
      */
     protected override allows(kind: RaidAttack) {
@@ -386,12 +386,7 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       const r = this.raid;
       const alive = this.heroes().filter((p) => p.hp > 0).length;
       if (this.mirrorWarning()) {
-        if (
-          !this.smart() ||
-          r.phase < A.overlap.from ||
-          alive < A.overlap.raiders
-        )
-          return false;
+        if (!this.smart() || !this.together(A.overlap, alive)) return false;
         if (
           kind === "polarity" ||
           kind === "short-circuit" ||
@@ -582,6 +577,20 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       }
     }
     /**
+     * Do the twins do this together now? From its chapter for enough raiders,
+     * from a later one for a raider who came alone (never for the last one
+     * standing of a party).
+     */
+    private together(
+      rule: { from: number; raiders: number; alone: number },
+      alive: number,
+    ) {
+      const { phase, partySize } = this.raid;
+      return partySize === 1
+        ? phase >= rule.alone
+        : phase >= rule.from && alive >= rule.raiders;
+    }
+    /**
      * A party meets both twins at once (ASCENDANT_STORM_TWINS.pair): from
      * its chapter, with enough raiders up, a chain or a clap cast by one
      * twin is cast by the other too, a moment later (at another raider; a
@@ -597,8 +606,7 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       if (
         !this.smart() ||
         r.trait === "in-sync" ||
-        r.phase < A.pair.from ||
-        alive.length < A.pair.raiders
+        !this.together(A.pair, alive.length)
       )
         return;
       const first = r.warnings.find((w) => w.kind === kind && !before.has(w));

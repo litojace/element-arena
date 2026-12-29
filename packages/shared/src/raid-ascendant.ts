@@ -717,6 +717,13 @@ export const ASCENDANT_PRISMELL = {
    */
   burn: 3,
   /**
+   * Seconds a Fan Display's cones are drawn (the raid: 1.45): which of the six
+   * is hot has to be read before walking out of it, and a lone climber has
+   * the light to carry too. It took half the health lost before a fall here
+   * (29 Dec 2026).
+   */
+  fanDelay: 1.9,
+  /**
    * The skylight windows an Eclipse moves the light between: one skylight
    * (the raid's own place first), or the last chapter's pair with a party.
    * Every window has a mirror within a raider's reach of its light.
@@ -928,6 +935,14 @@ export const ASCENDANT_LUMIWICK = {
    * no attack ended more climbs (29 Dec 2026, scripts/balance/spire-climb).
    */
   rainDelay: 1.6,
+  /**
+   * Alone, a Heat Mark stops following this long (s) before it blows: a
+   * reaction and the slowest walk out of it from its middle, with a little to
+   * spare. In a party it follows to the end, as the raid's does. Following to
+   * the end it could not be escaped, and took four in ten of the lone climbs
+   * that ended here (29 Dec 2026).
+   */
+  markSettles: 1.4,
   /**
    * Snuffing Gale: Lumiwick blows a cold gale down a lane (`width` px each
    * side of its line) from itself through a brazier that burns or is being
@@ -1190,14 +1205,17 @@ export const ASCENDANT_STORM_TWINS = {
    * lightning, fields, claps, beams and rushes may play out while a Mirror
    * Charge runs (never Polarity or a Short Circuit; the safe-spot rule
    * keeps every raider a spot clear of all of them and of the controls).
+   * A raider alone meets it from chapter `alone`.
    */
-  overlap: { from: 2, raiders: 2 },
+  overlap: { from: 2, raiders: 2, alone: 3 },
   /**
    * A party meets both twins at once: from chapter `from`, with `raiders`
    * or more up, a chain or a clap one twin casts the other casts too,
-   * `gap` s later (at another raider; a clap round itself).
+   * `gap` s later (at another raider; a clap round itself). A raider alone
+   * meets both twins' claps from chapter `alone` (a chain needs a second
+   * raider).
    */
-  pair: { from: 2, raiders: 3, gap: 0.35 },
+  pair: { from: 2, raiders: 3, gap: 0.35, alone: 3 },
   /** Polarity's same-sign failure: × this (the raid: × 2; no spike here). */
   polarityMismatch: 1.1,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
