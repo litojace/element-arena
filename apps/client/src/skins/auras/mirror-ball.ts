@@ -3,15 +3,17 @@ import { bead } from "./round";
 import { toneOf, turned, type Corner3, type Matter, type Stand } from "./solid";
 
 /**
- * A mirror ball: rows of little mirrors on a round, a dark joint between
+ * A mirror ball: rows of little mirrors on a round, a joint between
  * them. Most are silver violet, some catch a color. Only the mirrors that
  * look at the camera are drawn, each as bright as it faces the light.
  */
-const JOINT = 0x47307c;
+const INK = 0x47307c;
+/** Between the mirrors: pale enough that a ball a few pixels wide stays light. */
+const JOINT = 0x8f7dd2;
 const SILVER: Matter = {
-  ink: JOINT,
-  shade: 0x9a88dc,
-  base: 0xd3c9fa,
+  ink: INK,
+  shade: 0xaa9ae6,
+  base: 0xe2dbff,
   lit: 0xffffff,
 };
 const CAUGHT: Matter[] = (
@@ -21,10 +23,10 @@ const CAUGHT: Matter[] = (
     [0xc79436, 0xffdc7c, 0xfff8da],
     [0x4aa988, 0x9cf0cb, 0xe6fff4],
   ] as const
-).map(([shade, base, lit]) => ({ ink: JOINT, shade, base, lit }));
+).map(([shade, base, lit]) => ({ ink: INK, shade, base, lit }));
 
 /** Rows from its foot to its top, and mirrors round each. */
-const ROWS = [6, 10, 12, 12, 10, 6];
+const ROWS = [5, 9, 10, 9, 5];
 interface Mirror {
   corners: Corner3[];
   normal: Corner3;
@@ -70,7 +72,13 @@ export function mirrorBall(
   const put = ([x, y, z]: Corner3) => at([u + x * r, v + y * r, h + z * r]),
     middle = at([u, v, h]),
     few = drawsTriangles(g) ? 14 : 12;
-  bead(g, middle, r * k + 1.3 * k, JOINT, { few, high: (r * 1.03 + 1.3) * k });
+  const ball = (grow: number, color: number) =>
+    bead(g, middle, (r + grow) * k, color, {
+      few,
+      high: (r * 1.03 + grow) * k,
+    });
+  ball(1.3, INK);
+  ball(0, JOINT);
   for (const { corners, normal, matter } of MIRRORS) {
     const pts = corners.map(put);
     // Seen from behind, its corners go round the other way.
