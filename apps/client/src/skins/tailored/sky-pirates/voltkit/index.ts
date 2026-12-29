@@ -40,7 +40,7 @@ const reading = (view: TailorView) =>
  * lightning, by a compass whose needle is a bolt.
  */
 export const VOLTKIT: TailoredCostume = {
-  overTail: { hem: [163, 169] },
+  overTail: { hem: [163, 169], level: true },
   dress: (view) => {
     const { dir } = view;
     return {

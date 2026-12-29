@@ -24,6 +24,11 @@ export interface HemOverTail {
   hem: readonly [sides: number, middle: number];
   /** How much lower it hangs in the middle of the back, down over the root. */
   longer?: number;
+  /**
+   * It hangs level across both legs, as a sweater does. For cloth over bare fur
+   * or a close suit, where a hem that comes to a point reads as underwear.
+   */
+  level?: boolean;
   /** From where down the cloth gives: under the belt, the bow, the emblem. */
   from?: number;
   /** How much of the cloth over its hem rides on the tail with it. */
@@ -49,6 +54,9 @@ const STITCHED = 3.4;
 const SOLES = 175;
 const round = (x: number) =>
   Math.cos((Math.min(1, Math.abs(x - 100) / HALF) * Math.PI) / 2);
+/** Whole across both legs, and gone at the sides. */
+const flatAcross = (x: number) =>
+  1 - Math.min(1, Math.abs(x - 100) / HALF) ** 5;
 const between = (v: number, a: number, b: number) =>
   Math.max(0, Math.min(1, (v - a) / (b - a)));
 
@@ -71,6 +79,7 @@ function hemOverTail(
   {
     hem: [sides, middle],
     longer = 0,
+    level = false,
     from = 142,
     rides = 9,
     on = "body",
@@ -85,16 +94,19 @@ function hemOverTail(
     );
   /** The hem as cut, and how the back is let down to hang longer. */
   const cutAt = (x: number) => sides + (middle - sides) * round(x);
+  const dropAt = (x: number) =>
+    level ? (middle + longer - cutAt(x)) * flatAcross(x) : longer * round(x);
   const letDown: Pull = (x, y) =>
     y <= from
       ? 0
-      : longer *
-        round(x) *
+      : dropAt(x) *
         (y < cutAt(x)
           ? between(y, from, cutAt(x)) ** 1.4
           : 1 - between(y, cutAt(x), SOLES));
-  const hangsAt = (x: number) => cutAt(x) + longer * round(x);
-  const { from: start, bend, out } = comesOut,
+  const hangsAt = (x: number) => cutAt(x) + dropAt(x);
+  const { from: widest, bend, out } = comesOut,
+    // A level hem crosses the root nearer to the tail's side.
+    start = level ? widest - 5 : widest,
     reach = start - bend[0];
   const edge: Pt[] = [
     [start, hangsAt(start)],

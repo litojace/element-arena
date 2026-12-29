@@ -14,32 +14,32 @@ No costume gets a slit, a ring or a hole.
 
 ## Voltkit
 
-| Costume                           | Rarity    | Way  | Piece                                             | Why                                                       |
-| --------------------------------- | --------- | ---- | ------------------------------------------------- | --------------------------------------------------------- |
-| Amber Pathfinder (`wayfarer`)     | Rare      | None | -                                                 | Nothing covers the root: the jacket ends high above it    |
-| Yuzu Tea (`moonlit-tea`)          | Rare      | Flap | The bow's two ends, longer                        | An obi's ends hang down the back in life                  |
-| Storm Astronomer (`astral-court`) | Rare      | Hem  | The robe, whole                                   | A long robe falls over everything                         |
-| Arc Diver (`abyssal-expedition`)  | Epic      | Flap | A rubber tail flap on the belt                    | Old diving jackets end in a "beaver tail" flap            |
-| Pulse Courier (`nova-vanguard`)   | Legendary | Flap | The courier's tool apron, behind                  | It hangs from the belt he already wears                   |
-| Storm Corsair (`sky-pirates`)     | Legendary | Hem  | The coat's long back                              | A frock coat closed to the hem; its gold seams stay whole |
-| Đèn Ông Sao (`hon-viet`)          | Legendary | Hem  | The blue tunic, its red bow above                 | The bow is the first thing seen; keep it clear            |
-| Volt Streak (`hero-squad`)        | Epic      | Flap | A short pointed panel in the suit's blue and gold | A close suit has no hem to use                            |
-| Game Club Ace (`neon-campus`)     | Epic      | Hem  | The hoodie, its ribbed hem lower                  | Hoodies are worn long and loose                           |
-| Space Ranger (`stars-stripes`)    | Legendary | Flap | The life pack's lower pad                         | The pack hangs there already                              |
-| Thunder Riff (`starlight-idol`)   | Epic      | Hem  | The leather jacket's back, longer                 | A tour jacket with a dropped back                         |
-| Puddle Jumper (`rainy-day`)       | Rare      | Hem  | As the sample                                     | Half belt and box pleat                                   |
-| Lightning Lap (`grand-prix`)      | Epic      | Flap | A racing suit's seat panel in yellow              | One-piece suit: a sewn panel, not a hem                   |
-| Storm Charioteer (`sun-dynasty`)  | Legendary | Flap | The kilt's pleated apron, behind                  | The kilt's own fall of linen                              |
-| Raiju (`wa-no-kokoro`)            | Legendary | Hem  | The happi coat, its fret border whole             | The border is the main line                               |
-| Sangmo (`arirang`)                | Legendary | Flap | The gold bow's sash ends                          | Three-color sashes end in long tails                      |
-| Bianpao (`hua-yun`)               | Legendary | Hem  | The jacket with its gold border                   | Straight-cut and boxy in life                             |
-| Cohetero (`alma-mexicana`)        | Legendary | Flap | The woven sash's fringed end                      | A faja is tied with its ends hanging                      |
-| Snowcap (`snowcap`)               | Rare      | Hem  | The sweater, its rib lower                        | Knit stretches over a tail without a seam                 |
-| Kite Runner (`kite-runner`)       | Rare      | Hem  | The shirt's tail                                  | Shirts are cut longer behind                              |
-| Neon Arcade (`neon-arcade`)       | Epic      | Hem  | The hoodie's hem and its neon line                | The line glows unbroken                                   |
-| Arc Unit (`arc-unit`)             | Epic      | Flap | A plastic plate under the pack                    | Hard parts hang, they don't drape                         |
-| Storm Revenant (`stormcrown`)     | Mythical  | Flap | The dark iron skirt's rear plate                  | Same work as Cindrake's plate, in its own iron            |
-| Thunderglaze (`goldmend`)         | Mythical  | Flap | As the sample                                     | The silk with its cloud                                   |
+| Costume                           | Rarity    | Way  | Piece                                                | Why                                                       |
+| --------------------------------- | --------- | ---- | ---------------------------------------------------- | --------------------------------------------------------- |
+| Amber Pathfinder (`wayfarer`)     | Rare      | None | -                                                    | Nothing covers the root: the jacket ends high above it    |
+| Yuzu Tea (`moonlit-tea`)          | Rare      | Flap | The bow's two ends, longer                           | An obi's ends hang down the back in life                  |
+| Storm Astronomer (`astral-court`) | Rare      | Hem  | The robe, whole                                      | A long robe falls over everything                         |
+| Arc Diver (`abyssal-expedition`)  | Epic      | Flap | A rubber tail flap on the belt                       | Old diving jackets end in a "beaver tail" flap            |
+| Pulse Courier (`nova-vanguard`)   | Legendary | Flap | The courier's tool apron, behind                     | It hangs from the belt he already wears                   |
+| Storm Corsair (`sky-pirates`)     | Legendary | Hem  | The coat's long back                                 | A frock coat closed to the hem; its gold seams stay whole |
+| Đèn Ông Sao (`hon-viet`)          | Legendary | Hem  | The blue tunic, its red bow above                    | The bow is the first thing seen; keep it clear            |
+| Volt Streak (`hero-squad`)        | Epic      | Flap | A straight flap off the belt, yellow along its foot  | A close suit has no hem; a point read as briefs           |
+| Game Club Ace (`neon-campus`)     | Epic      | Hem  | The hoodie, its ribbed hem lower                     | Hoodies are worn long and loose                           |
+| Space Ranger (`stars-stripes`)    | Legendary | Flap | The life pack's lower pad                            | The pack hangs there already                              |
+| Thunder Riff (`starlight-idol`)   | Epic      | Hem  | The leather jacket's back, longer                    | A tour jacket with a dropped back                         |
+| Puddle Jumper (`rainy-day`)       | Rare      | Hem  | As the sample                                        | Half belt and box pleat                                   |
+| Lightning Lap (`grand-prix`)      | Epic      | Flap | A racing suit's seat panel in yellow                 | One-piece suit: a sewn panel, not a hem                   |
+| Storm Charioteer (`sun-dynasty`)  | Legendary | Flap | The kilt's pleated apron, behind                     | The kilt's own fall of linen                              |
+| Raiju (`wa-no-kokoro`)            | Legendary | Hem  | The happi coat, its fret border whole                | The border is the main line                               |
+| Sangmo (`arirang`)                | Legendary | Flap | The gold bow's sash ends                             | Three-color sashes end in long tails                      |
+| Bianpao (`hua-yun`)               | Legendary | Hem  | The jacket with its gold border                      | Straight-cut and boxy in life                             |
+| Cohetero (`alma-mexicana`)        | Legendary | Flap | The woven sash's fringed end                         | A faja is tied with its ends hanging                      |
+| Snowcap (`snowcap`)               | Rare      | Hem  | The sweater, long and level                          | Knit stretches over a tail without a seam                 |
+| Kite Runner (`kite-runner`)       | Rare      | Hem  | The shirt, long and level, the kite's ribbon over it | Shirts are cut longer behind                              |
+| Neon Arcade (`neon-arcade`)       | Epic      | Hem  | The hoodie's hem and its neon line                   | The line glows unbroken                                   |
+| Arc Unit (`arc-unit`)             | Epic      | Flap | A plastic plate under the pack                       | Hard parts hang, they don't drape                         |
+| Storm Revenant (`stormcrown`)     | Mythical  | Flap | The dark iron skirt's rear plate                     | Same work as Cindrake's plate, in its own iron            |
+| Thunderglaze (`goldmend`)         | Mythical  | Flap | As the sample                                        | The silk with its cloud                                   |
 
 No costume, only colors, so nothing to do: Amethyst, Midnight, Peach Fizz, Mint Static.
 
@@ -76,32 +76,32 @@ No costume, only colors, so nothing to do: Aquamarine, Snowy, Cinnamon, Plum.
 
 ## Coilemur
 
-| Costume                             | Rarity    | Way  | Piece                                  | Why                                      |
-| ----------------------------------- | --------- | ---- | -------------------------------------- | ---------------------------------------- |
-| Canopy Messenger (`wayfarer`)       | Rare      | None | -                                      | Nothing covers the root                  |
-| Honey Citrus Tea (`moonlit-tea`)    | Rare      | Flap | The bow's ends, longer                 | As Voltkit's                             |
-| Comet Acrobat (`astral-court`)      | Rare      | Hem  | The tunic, longer behind               | Short in front to jump in; the back dips |
-| Cable Runner (`abyssal-expedition`) | Epic      | Flap | A rubber tail flap                     | As Voltkit's                             |
-| Flux Runner (`nova-vanguard`)       | Legendary | Flap | A pad between the two braces           | The braces lead the eye to it            |
-| Rigging Runner (`sky-pirates`)      | Legendary | Flap | The sash's end                         | A striped shirt is tucked in: no hem     |
-| Nghệ Nhân Đàn Bầu (`hon-viet`)      | Legendary | Hem  | As the sample                          | Seam, medallions and sash whole          |
-| Magnetail (`hero-squad`)            | Epic      | Flap | A pointed panel in black and red       | A close suit has no hem                  |
-| Robotics Whiz (`neon-campus`)       | Epic      | Flap | The overalls' back panel               | Overalls have a seat panel in life       |
-| Rodeo Rider (`stars-stripes`)       | Legendary | Flap | The fringe of the vest, longer         | Fringe parts round a tail by itself      |
-| Synth Looper (`starlight-idol`)     | Epic      | Hem  | The loose shirt, its light lines whole | The lines read as sound waves            |
-| Puddle Skipper (`rainy-day`)        | Rare      | Hem  | The orange raincoat, back longer       | As the two samples                       |
-| Drift Spark (`grand-prix`)          | Epic      | Hem  | The racing jacket, longer              | Its white stripe stays level             |
-| Dune Caravaneer (`sun-dynasty`)     | Legendary | Hem  | The striped tunic                      | Full cut for heat                        |
-| Karakuri (`wa-no-kokoro`)           | Legendary | Hem  | The haori, its gears whole             | The gold key is the main shape           |
-| Talchum (`arirang`)                 | Legendary | Flap | The red bow's ends                     | A mask dancer's sash flies               |
-| Xingshi (`hua-yun`)                 | Legendary | Hem  | The lion's fringe                      | Thick fringe covers the root             |
-| Luchador (`alma-mexicana`)          | Legendary | Hem  | The cape                               | Already covers the body: bring it over   |
-| Firecracker (`firecracker`)         | Rare      | Hem  | The vest, longer                       | The string of crackers stays whole       |
-| Frost Fuse (`frost-fuse`)           | Rare      | Hem  | The sweater's hem                      | Knit stretches                           |
-| Tesla Coil (`tesla-coil`)           | Epic      | Flap | A leather pad on the harness           | The harness holds the coil already       |
-| Tesla Frame (`tesla-frame`)         | Epic      | Flap | A steel plate                          | Hard parts hang                          |
-| Volt Executioner (`cometcaller`)    | Mythical  | Flap | The iron skirt's rear plate            | Its own iron and blue light              |
-| Arcglaze (`goldmend`)               | Mythical  | Flap | Storm silk from under the barometer    | Nothing above the root changes           |
+| Costume                             | Rarity    | Way  | Piece                                                        | Why                                             |
+| ----------------------------------- | --------- | ---- | ------------------------------------------------------------ | ----------------------------------------------- |
+| Canopy Messenger (`wayfarer`)       | Rare      | None | -                                                            | Nothing covers the root                         |
+| Honey Citrus Tea (`moonlit-tea`)    | Rare      | Flap | The bow's ends, longer                                       | As Voltkit's                                    |
+| Comet Acrobat (`astral-court`)      | Rare      | Hem  | The tunic, longer behind                                     | Short in front to jump in; the back dips        |
+| Cable Runner (`abyssal-expedition`) | Epic      | Flap | A rubber tail flap                                           | As Voltkit's                                    |
+| Flux Runner (`nova-vanguard`)       | Legendary | Flap | A pad between the two braces                                 | The braces lead the eye to it                   |
+| Rigging Runner (`sky-pirates`)      | Legendary | Flap | The sash's broad end, fringed with rope, knotted to one side | A striped shirt is tucked in: no hem            |
+| Nghệ Nhân Đàn Bầu (`hon-viet`)      | Legendary | Hem  | As the sample                                                | Seam, medallions and sash whole                 |
+| Magnetail (`hero-squad`)            | Epic      | Flap | A straight tool flap, copper along its foot, a magnet on it  | A close suit has no hem; a point read as briefs |
+| Robotics Whiz (`neon-campus`)       | Epic      | Flap | The overalls' back panel                                     | Overalls have a seat panel in life              |
+| Rodeo Rider (`stars-stripes`)       | Legendary | Flap | The fringe of the vest, longer                               | Fringe parts round a tail by itself             |
+| Synth Looper (`starlight-idol`)     | Epic      | Hem  | The loose shirt, its light lines whole                       | The lines read as sound waves                   |
+| Puddle Skipper (`rainy-day`)        | Rare      | Hem  | The orange raincoat, back longer                             | As the two samples                              |
+| Drift Spark (`grand-prix`)          | Epic      | Hem  | The racing jacket, longer                                    | Its white stripe stays level                    |
+| Dune Caravaneer (`sun-dynasty`)     | Legendary | Hem  | The striped tunic                                            | Full cut for heat                               |
+| Karakuri (`wa-no-kokoro`)           | Legendary | Hem  | The haori, its gears whole                                   | The gold key is the main shape                  |
+| Talchum (`arirang`)                 | Legendary | Flap | The red bow's ends                                           | A mask dancer's sash flies                      |
+| Xingshi (`hua-yun`)                 | Legendary | Hem  | The lion's fringe                                            | Thick fringe covers the root                    |
+| Luchador (`alma-mexicana`)          | Legendary | Hem  | The cape                                                     | Already covers the body: bring it over          |
+| Firecracker (`firecracker`)         | Rare      | Hem  | The vest, longer                                             | The string of crackers stays whole              |
+| Frost Fuse (`frost-fuse`)           | Rare      | Hem  | The sweater's hem                                            | Knit stretches                                  |
+| Tesla Coil (`tesla-coil`)           | Epic      | Flap | A leather pad on the harness                                 | The harness holds the coil already              |
+| Tesla Frame (`tesla-frame`)         | Epic      | Flap | A steel plate                                                | Hard parts hang                                 |
+| Volt Executioner (`cometcaller`)    | Mythical  | Flap | The iron skirt's rear plate                                  | Its own iron and blue light                     |
+| Arcglaze (`goldmend`)               | Mythical  | Flap | Storm silk from under the barometer                          | Nothing above the root changes                  |
 
 No costume, only colors, so nothing to do: Peridot, Sifaka, Copper Wire, Blackout.
 

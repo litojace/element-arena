@@ -58,7 +58,7 @@ const collar = (dir: RedesignView) => {
 
 /** Voltkit "Snowcap": a short quilted down vest, and earmuffs of real fleece. */
 export const VOLTKIT: TailoredCostume = {
-  overTail: { hem: [150, 156.2], longer: 10 },
+  overTail: { hem: [150, 156.2], longer: 10.2, level: true, rides: 5 },
   takesOff: ["scarf"],
   onShoulders: true,
   dress: ({ dir }) => ({

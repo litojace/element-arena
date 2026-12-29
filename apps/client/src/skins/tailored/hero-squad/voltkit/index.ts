@@ -24,21 +24,20 @@ const sleeves = sleevesOf("voltkit", {
   ease: [1.8, 1.8, 2],
   cuff: { fabric: SPARK, share: 0.18, line: SPARK.light },
 });
-/** A sprinter's tail: a pointed panel in the suit's own colors, a spark on it. */
+/** A straight flap off the belt, as on a relay runner's bib: yellow along its foot. */
 const OVER_TAIL = flapOverTail({
-  top: 153,
-  foot: 163.4,
-  wide: [19, 15.6],
-  cut: "point",
+  top: 152,
+  out: [82, 152.6],
+  foot: 166,
+  wide: [18, 20],
   cloth: BLUE,
-  worn: (_, on, edge) =>
-    line(edge, BLUE.deep, 8, 0.7) +
-    line(edge, SPARK.base, 5.6) +
-    line(edge, SPARK.light, 1.1, 0.8) +
+  worn: (_, on) =>
+    line(on.level(166), SPARK.base, 7) +
+    line(on.level(162.8), SPARK.deep, 1) +
     sewn(
       line(FLASH, INK, 2.6) + flat(FLASH, SPARK.base),
-      on.spot(0, 158.6),
-      0.8,
+      on.spot(0, 159),
+      0.78,
     ),
   belt: {
     art: () => stripe(SHIRT.on.front.level(151), NAVY, 5),

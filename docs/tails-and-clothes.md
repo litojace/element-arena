@@ -38,6 +38,10 @@ look like a separate thing threaded through a hole.
    the tail below it is seen.
 2. **The hem stays one line.** It rises softly where it rides over the tail and
    throws a shadow on it. No notch, no ring.
+   Its lowest line is level or a wide soft curve over both legs, never a point
+   in the middle over bare fur or a close suit: that reads as underwear (the
+   LEAD, 29 Dec). `level` in `overTail` hangs it so, low enough that no fur of
+   the seat shows under it; a flap there is cut straight, not to a point.
 3. **No slit at the seat.** A lined vent was tried on both raincoats and dropped:
    busier at real size, and nearer to rule 1 than it should be. Slits stay where
    the real garment has them away from the tail, as at the hips.

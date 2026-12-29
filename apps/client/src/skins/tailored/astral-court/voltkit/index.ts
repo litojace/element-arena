@@ -88,7 +88,7 @@ const sleeves = pairOfSleeves(
 
 /** Voltkit "Storm Astronomer": a cutaway tailcoat, a round-eared head on its breast. */
 export const VOLTKIT: TailoredCostume = {
-  overTail: { hem: [166.4, 172] },
+  overTail: { hem: [166.4, 171.4], level: true },
   dress: (view) => {
     const { dir } = view;
     return {

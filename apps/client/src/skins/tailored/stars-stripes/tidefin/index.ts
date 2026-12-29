@@ -34,7 +34,7 @@ const sleeves = pairOfSleeves(
  * and the board on its back.
  */
 export const TIDEFIN: TailoredCostume = {
-  overTail: { hem: [157, 162], longer: 4 },
+  overTail: { hem: [157, 162], longer: 2.6, level: true },
   dress: (view) => {
     const { dir } = view;
     return {
