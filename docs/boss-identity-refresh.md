@@ -18,9 +18,9 @@ Splash filenames use the stable storage IDs above, including `emberwing`
 for Lumiwick, `somnara` for Snoozaku and `prismatail` for Prismell.
 
 Each illustration has a 1536×1024 hero, a 320×213 thumbnail and a 600×900
-portrait crop in `apps/client/src/art/raid-splash/`. Framing points are in
-`screens/raid-hall-view.ts`; regenerate the crops with
-`docs/ui-remodel/tools/boss-portraits.sh` after changing a hero.
+portrait in `apps/client/src/art/raid-splash/`, all painted by
+`scripts/boss-posters/` ([raid-boss-splash.md](raid-boss-splash.md)). Framing
+points are in `apps/client/src/boss-frames.ts`.
 
 The former painted combat atlases and unused articulated/directional/whole
 source PNGs have been removed, along with their obsolete exporters. Their

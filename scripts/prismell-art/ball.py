@@ -89,26 +89,6 @@ def lit(it: Figure, light: Light) -> np.ndarray:
     return lighten(color, light.warm, (blur(edge * toward, 1.2) * (1 - ink) * light.rim).clip(0, 1))
 
 
-def shaded(picture, it: Figure, scale: float, strong: float = 1.0):
-    """Its shadow where it stands: wide and soft, then dark under the hem."""
-    x, y = grid(it.mask.shape)
-    wide = np.hypot((x - it.middle + 30) / (275 * scale), (y - it.foot + 34) / (72 * scale))
-    close = np.hypot((x - it.middle) / (232 * scale), (y - it.foot + 24) / (43 * scale))
-    picture = picture * (1 - (np.clip(1.12 - wide, 0, 1) ** 0.8 * 0.8 * strong).clip(0, 1)[..., None] * (1 - np.array((0.41, 0.28, 0.47))))
-    return picture * (1 - (np.clip(1 - close, 0, 1) ** 0.5 * 0.85 * strong)[..., None] * (1 - np.array((0.24, 0.13, 0.31))))
-
-
-def mirrored(picture, it: Figure, strong: float = 0.3):
-    """Its picture upside down in a polished floor."""
-    rows = np.arange(len(picture))
-    source = np.round(2 * it.foot - rows).astype(int)
-    fits = (source >= 0) & (source < len(picture)) & (rows > it.foot - 46)
-    color, mask = np.zeros_like(it.color), np.zeros_like(it.mask)
-    color[fits], mask[fits] = (it.color * it.mask[..., None])[source[fits]], it.mask[source[fits]]
-    share = blur(mask, 2) * np.clip(1 - (rows - it.foot) / 210, 0, 1)[:, None] * strong
-    return picture * (1 - share[..., None]) + blur(color, 3) * share[..., None]
-
-
 def spotted(picture, ball, count: int, floor: float, seed: int, far: float = 3.6, size: float = 1.0):
     """Squares of light off the mirrors: upright on a wall, flat below `floor`."""
     rng = np.random.default_rng(seed)
@@ -131,19 +111,6 @@ def spotted(picture, ball, count: int, floor: float, seed: int, far: float = 3.6
         box = np.s_[max(0, int(y) - 40) : int(y) + 40, max(0, int(x) - 40) : max(0, int(x) + 40)]
         light[box] += blur(one[box], max(1.2, side * 0.12))[..., None] * np.array(SPOTS[i % len(SPOTS)]) * strong
     return 1 - (1 - picture) * (1 - np.clip(light + 0.5 * blur(light, 7), 0, 0.85))
-
-
-def beam(picture, start, end, color: Color, strong: float, widths=(17, 24)):
-    """A ray from a mirror to where it strikes."""
-    x, y = grid(picture.shape[:2])
-    a, b = np.array(start, float), np.array(end, float)
-    length = np.hypot(*(b - a))
-    dx, dy = (b - a) / length
-    along = (x - a[0]) * dx + (y - a[1]) * dy
-    across = np.abs((y - a[1]) * dx - (x - a[0]) * dy)
-    wide = widths[0] + (widths[1] - widths[0]) * np.clip(along / length, 0, 1)
-    ends = np.clip(along / 12, 0, 1) * np.clip((length - along) / 6 + 0.2, 0, 1) * (along > 0) * (along < length)
-    return lighten(picture, color, np.clip(1 - across / wide, 0, 1) ** 1.3 * ends * strong)
 
 
 def star(picture, x0: float, y0: float, r: float, strong: float = 0.9, color: Color = WHITE):

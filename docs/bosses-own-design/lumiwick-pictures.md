@@ -35,7 +35,6 @@ aims at, and showed its back.
 | App Store and Google Play, the raid screenshot (not in the repo): shows the splash                                           | 1 set | The App Store session, after the splash                      |
 | README raid, `docs/readme/raid.webp`: `SCENES=raid`, `scripts/readme`. Its climbers already stand in front of it (`FRAMING`) | 1     | With all the README's pictures, once the seven bosses are in |
 | Website phone, `apps/site/img/shots/phone-raid-*`: `make-images.py shots`                                                    | 2     | After the README's                                           |
-| Raid poster (`scripts/posters`): its own Lumiwick (`page/bosses.ts`) is drawn by hand                                        | 1     | The poster's next round for 2.0                              |
 
 ## Left as they are
 

@@ -28,9 +28,7 @@ import {
   RAID_PORTRAIT,
   RAID_SPLASH,
   raidPortraitImage,
-  raidSplashImage,
 } from "../raid-splash-art";
-import snoozakuMobile from "../art/raid-splash/somnara-mobile.webp";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { fighterPortrait } from "../fighter-art";
 import { itemPicture } from "../shop-ui";
@@ -249,18 +247,18 @@ const lockIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const fighterChip = (c: CharacterId, size = 26) =>
   avatar(fighterPortrait(c), { element: CHARACTERS[c].element, size });
 
-/** The picture on a boss's card in the hall (Snoozaku's is wider). */
-const cardPicture = (id: RaidBossId) =>
-  id === "somnara" ? snoozakuMobile : RAID_PORTRAIT[id];
 /**
  * Every picture Raids shows, for warmRaidPictures (raid-hall.ts), in two
  * waves: `hall`, what opening Raids shows (the Spire's poster and each
  * boss's card, in the hall's order), then `more`, a tap further in (each
- * boss's painting on its page, a room's banner, the player card's
+ * boss's painting in the raid pick room, a room's banner, the player card's
  * trophies). About 1 MB and 2.3 MB.
  */
 export function raidPictures() {
-  const hall = [spirePoster, ...hallBosses("all", null).map(cardPicture)];
+  const hall = [
+    spirePoster,
+    ...hallBosses("all", null).map((id) => RAID_PORTRAIT[id]),
+  ];
   const more = RAID_BOSS_ORDER.flatMap((id) => [
     RAID_SPLASH[id].hero,
     RAID_PORTRAIT[id],
@@ -301,14 +299,8 @@ function bossCard(id: RaidBossId, d: RaidData) {
           ? clearText
           : t("raid.card.state.new"),
   });
-  // Snoozaku's wider painting keeps its nightcap and body inside the gallery
-  // card at both sizes. Room banners still use their portrait assets.
-  const portrait = raidPortraitImage(id);
-  const art =
-    id === "somnara"
-      ? `<img class="raid-splash-image" src="${cardPicture(id)}" alt="" width="1536" height="1024" decoding="async" loading="lazy">`
-      : portrait;
-  return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color}" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(bossName(b.id))}</b><small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span></span></button>`;
+  const art = raidPortraitImage(id);
+  return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(bossName(b.id))}</b><small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span></span></button>`;
 }
 
 /* -------------------------------------------------------------- hall */
@@ -376,16 +368,14 @@ function rewardTotal(p: RaidProgress) {
 
 /* -------------------------------------------------------- boss page */
 
-export { BOSS_FRAMES } from "../boss-frames";
 /**
- * The stage: the boss's painting framed vertically on the boss (a poster),
- * its name and how to win over the foot of it. The face stays safely inside the frame.
+ * The stage: the boss's vertical picture (a poster), its name and how to win
+ * over the foot of it.
  */
 function stage(id: RaidBossId) {
   const b = RAID_BOSSES[id];
-  const f = BOSS_FRAMES[id];
-  const art = raidSplashImage(id, true);
-  const vars = `--el:${b.color};--cx:${f.body[0]};--cy:${f.body[1]};--fx:${f.face[0]};--fy:${f.face[1]};--fz:${f.zoom}`;
+  const art = raidPortraitImage(id, true);
+  const vars = `--el:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%`;
   return `<section class="ui-split-stage rh-stage" style="${vars}" aria-label="${esc(bossName(b.id))}"><span class="rh-poster">${art}</span><div class="rh-stage-info"><span class="rh-row">${elementTag(b.element)}${stars(b.stars)}</span><b class="rh-stage-name">${esc(bossName(b.id))}</b><small class="ui-note rh-stage-line">${esc(bossEpithet(id))}</small><p class="rh-win"><span class="ui-kicker">${esc(t("raid.stage.howToWin"))}</span><b>${esc(bossSignature(id))}</b></p></div></section>`;
 }
 function seat(s: RaidSeat, i: number) {
