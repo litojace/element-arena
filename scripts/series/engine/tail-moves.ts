@@ -13,6 +13,9 @@ function toldAt(bends: readonly number[], share: number) {
 /** `k` of the way from one pose to the other. */
 export const tailBetween = (a: TailPose, b: TailPose, k: number): TailPose => ({
   ...(k < 0.5 ? a : b),
+  ...((a.lit ?? b.lit) !== undefined && {
+    lit: mix(a.lit ?? 1, b.lit ?? 1, k),
+  }),
   bends: Array.from({ length: TOLD_AT }, (_, i) => {
     const share = i / (TOLD_AT - 1);
     return mix(toldAt(a.bends, share), toldAt(b.bends, share), k);

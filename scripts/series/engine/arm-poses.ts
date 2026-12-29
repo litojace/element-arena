@@ -139,6 +139,10 @@ export const turning = (from: ArmPose[], to: ArmPose[], k: number): ArmPose[] =>
 export const onLid = (pose: ArmPose, farEdge: readonly Point[]): ArmPose => ({
   ...{ ...pose, overEdge: farEdge },
 });
+/** Its paw on one spot of the place; less than 1 is on the way there. */
+export const resting = (pose: ArmPose, on: Point, much = 1): ArmPose => ({
+  ...{ ...pose, rests: { on, much } },
+});
 /** On its way, from the side: the near arm goes with the far leg, and the other
  *  way round. `swing` is a gait's (engine/gait.ts), or as much of it. */
 export function strides(who: Armed, swing: number): ArmPose[] {

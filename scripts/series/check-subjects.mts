@@ -15,13 +15,10 @@ import { FPS } from "./engine/scene";
 import { isRead } from "./engine/subjects";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { SUBJECTS } from "./episodes/ep1/subjects";
-import { openFilm } from "./open-film";
-import { withFilmPage, withServer } from "./page";
+import { lookOver } from "./look-over";
 import { spellsOf, spellTold, type Seen } from "./spells";
 import { stretchesOf } from "./stretches";
 
-/** Pages looking side by side: no more, the machine is shared. */
-const PAGES = 3;
 /** So much of a subject is seen, at least. */
 const SHOWN = 0.9;
 /** A paw or a drop may pass over it for so many frames. */
@@ -41,38 +38,33 @@ const [from = 0, to = EPISODE_1.script.seconds] = process.argv
 const waiting = stretchesOf(EPISODE_1.parts, frameOf(from), frameOf(to));
 const seen: Seen[] = [];
 let looked = 0;
-const look = () =>
-  withFilmPage(async (page) => {
-    const film = await openFilm(page);
-    for (let s = waiting.shift(); s; s = waiting.shift()) {
-      const { from, to } = s,
-        frames = Array.from({ length: to - from }, (_, i) => from + i).filter(
-          (frame) => marks.findLast((it) => it.frame <= frame)?.shows.length,
-        ),
-        times = frames.map((frame) => Number((frame / FPS).toFixed(5)));
-      for (const [i, { subjects }] of (await film.subjects(times)).entries()) {
-        const frame = frames[i],
-          { shows } = marks.findLast((it) => it.frame <= frame)!;
-        for (const name of shows) {
-          looked++;
-          const found = subjects.filter((it) => it.name === name),
-            share = Math.max(0, ...found.map((it) => it.shows / it.of));
-          if (share < SHOWN)
-            seen.push({
-              ...{ frame, much: 1 - share, name: `${name} is not seen whole` },
-              what: `${Math.round(100 * share)}% of it`,
-            });
-          const low = Math.max(0, ...found.map((it) => it.low));
-          if (isRead(name) && low > SAFE.bottom)
-            seen.push({
-              ...{ frame, much: low, name: `${name} is where an app writes` },
-              what: `down to ${Math.round(low)} of ${SAFE.bottom}`,
-            });
-        }
-      }
+await lookOver(waiting, async (film, s) => {
+  const { from, to } = s,
+    frames = Array.from({ length: to - from }, (_, i) => from + i).filter(
+      (frame) => marks.findLast((it) => it.frame <= frame)?.shows.length,
+    ),
+    times = frames.map((frame) => Number((frame / FPS).toFixed(5)));
+  for (const [i, { subjects }] of (await film.subjects(times)).entries()) {
+    const frame = frames[i],
+      { shows } = marks.findLast((it) => it.frame <= frame)!;
+    for (const name of shows) {
+      looked++;
+      const found = subjects.filter((it) => it.name === name),
+        share = Math.max(0, ...found.map((it) => it.shows / it.of));
+      if (share < SHOWN)
+        seen.push({
+          ...{ frame, much: 1 - share, name: `${name} is not seen whole` },
+          what: `${Math.round(100 * share)}% of it`,
+        });
+      const low = Math.max(0, ...found.map((it) => it.low));
+      if (isRead(name) && low > SAFE.bottom)
+        seen.push({
+          ...{ frame, much: low, name: `${name} is where an app writes` },
+          what: `down to ${Math.round(low)} of ${SAFE.bottom}`,
+        });
     }
-  });
-await withServer(() => Promise.all(Array.from({ length: PAGES }, look)));
+  }
+});
 
 const spells = spellsOf(seen).filter(
   ({ from, to }) => to - from >= BRIEF || cuts.includes(from),

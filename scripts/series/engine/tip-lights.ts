@@ -33,16 +33,33 @@ export function markTip(
 
 export interface SeenTip {
   who: CharacterId;
-  /** Its brightest spot, 0 to 255: of all the places it was drawn at. */
-  bright: number;
+  /** Its brightest spot, 0 to 255: of all the places it was drawn at. Nothing
+   *  where it burns past the picture's edge. */
+  bright?: number;
+  /** The left or right edge of the picture goes through it. */
+  cut: boolean;
 }
-/** The brightest spot of each one that is in the picture. */
+/** Less of it than this past an edge, or in from it, can't be told from whole,
+ *  or from gone: a share of its half width. */
+const CLEAR = 0.8;
+const isCut = ({ x, y, half }: MarkedTip) =>
+  // (Over the picture's top or under its foot nobody sees it.)
+  y > -half &&
+  y < FRAME.height + half &&
+  [0, FRAME.width].some((edge) => Math.abs(x - edge) < CLEAR * half);
+/** The brightest spot of each one that was drawn. */
 export function measureTips({ c, tips }: Studio): SeenTip[] {
-  const seen = new Map<CharacterId, number>();
-  for (const { who, x, y, half } of tips) {
+  const seen = new Map<CharacterId, number | undefined>(),
+    cut = new Set<CharacterId>();
+  for (const tip of tips) {
+    const { who, x, y, half } = tip;
+    if (isCut(tip)) cut.add(who);
     const inside =
       x > half && y > half && x < FRAME.width - half && y < FRAME.height - half;
-    if (!inside) continue;
+    if (!inside) {
+      seen.set(who, seen.get(who));
+      continue;
+    }
     const size = Math.max(1, Math.round(2 * half)),
       { data } = c.getImageData(
         ...([Math.round(x - half), Math.round(y - half), size, size] as const),
@@ -52,5 +69,8 @@ export function measureTips({ c, tips }: Studio): SeenTip[] {
       top = Math.max(top, data[i], data[i + 1], data[i + 2]);
     seen.set(who, Math.max(top, seen.get(who) ?? 0));
   }
-  return [...seen].map(([who, bright]) => ({ who, bright }));
+  return [...seen].map(([who, bright]) => ({
+    ...{ who, bright },
+    cut: cut.has(who),
+  }));
 }

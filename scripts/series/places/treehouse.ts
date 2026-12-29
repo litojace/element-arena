@@ -66,6 +66,8 @@ export interface TreehouseStage {
   signAt?(t: number): { tilt: number; shaken: number };
   /** A chestnut left on the wood. */
   nutAt?(t: number): { x: number; y: number } | undefined;
+  /** Firelight from somebody beside the picture, where it is and how strong. */
+  besideAt?(t: number): { x: number; y: number; power: number } | undefined;
   /** How much lightning there is outside, 0 to 1. */
   flashAt?(t: number): number;
   /** A bundle of letters on the table, to stand on beside the box. */
@@ -81,6 +83,11 @@ const DARK: Rgb = [0.012, 0.014, 0.035];
 /** What comes in at the window: the night, and lightning. */
 const PALE: Rgb = [0.34, 0.42, 0.72],
   FLASH: Rgb = [0.78, 0.86, 1];
+/** The burning tip of a tail, as far as it lights the room. */
+const FIRELIGHT = { reach: 430, flat: 0.95, color: [1, 0.7, 0.36] } as const;
+/** The same from beside the picture, redder: it is added to what is lit by the
+ *  first, which would go lemon yellow. */
+const FROM_BESIDE = { ...FIRELIGHT, color: [1, 0.46, 0.2] } as const;
 const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
 /** The ball its fur makes when it is full of static: round all of it, or,
  *  over the lid, round what shows of it. */
@@ -191,10 +198,13 @@ export async function openTreehouse(
     const at = lit && (lit.wound ? emberOf : curledEmberOf)(studio, lit);
     const emberLight: Light | undefined = at && {
       ...at,
-      reach: 430,
-      flat: 0.95,
-      color: [1, 0.7, 0.36],
+      ...FIRELIGHT,
       power: ember * 0.95,
+    };
+    const beside = stage.besideAt?.(t);
+    const besideLight: Light | undefined = beside && {
+      ...FROM_BESIDE,
+      ...beside,
     };
     const hung = placed.find((p) => p.clings);
     const staticLight: Light | undefined = hung && {
@@ -204,7 +214,10 @@ export async function openTreehouse(
       color: [0.72, 0.86, 0.95],
       power: (stage.staticAt?.(t) ?? 0) * 0.86,
     };
-    return { lamp, ember, bulb, lampPool, windowPale, emberLight, staticLight };
+    return {
+      ...{ lamp, ember, bulb, lampPool, windowPale },
+      ...{ emberLight, besideLight, staticLight },
+    };
   }
 
   function draw(t: number) {
@@ -277,6 +290,7 @@ export async function openTreehouse(
       l.bulb,
       l.windowPale,
       ...(l.emberLight ? [l.emberLight] : []),
+      ...(l.besideLight ? [l.besideLight] : []),
       ...(l.staticLight ? [l.staticLight] : []),
     ]);
     lighting.glow(c, l.bulb, 0.42);

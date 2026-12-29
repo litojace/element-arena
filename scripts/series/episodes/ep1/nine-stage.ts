@@ -21,12 +21,12 @@ import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
 import { drawScent } from "../../props/scent";
-import { MORNING, morningThings, SITS, sitting } from "./morning";
+import { MORNING, morningThings, sitting } from "./morning";
 import { movedTail } from "../../engine/tail-moves";
 import { NINE, NINE_IT_IS } from "./nine";
 import { NINE_TAILS } from "./tails";
 import { stumpBy } from "./road-things";
-import { CAMP } from "./the-road";
+import { CAMP, CAMPS_PLACE } from "./the-road";
 import { dozes, drawItsDrool, drawItsNose, itsNose } from "./voltkit-asleep";
 
 /** All three sit up, from the cut to the box on. */
@@ -61,7 +61,7 @@ const rises = (t: number) =>
 
 /** Voltkit sits asleep where the night left it; Pyranda is up, and stands
  *  by it. Mossloth sleeps on. */
-const SLEEPER: Placed = { ...sitting("voltkit"), x: SITS.voltkit.x + 12 };
+const SLEEPER: Placed = { ...sitting("voltkit"), x: CAMP.voltkit.x + 17 };
 /** How deep it sleeps by now: its head is half up, clear of Pyranda's. */
 const DEEP = 0.35;
 /** Pyranda stands where the nut in its paw is under that nose; once the eyes open it hops back,
@@ -84,8 +84,8 @@ const voltkitsTail = (t: number) =>
     sway: (then) => 3 * Math.sin(then * 1.9),
     cuts: NINE_IT_IS.cuts,
   });
+/** (Mossloth sleeps on, past the picture's edge.) */
 export const wakingCast = (t: number): Placed[] => [
-  sitting("mossloth"),
   { ...SLEEPER, tail: voltkitsTail(t) },
   {
     ...sitting("pyranda"),
@@ -153,9 +153,6 @@ const arm = (
   arm: side < 0 ? "armL" : "armR",
   bones: between(FRONT.hangs, raised, up),
 });
-/** So much nearer to Mossloth it sits, from the cut to that one on: its whole
- *  face is in the picture. */
-const CLOSER = 2;
 const isMossloths = (t: number) => t >= NINE.mossloths && t < NINE.silence;
 /** Voltkit's head goes with its eyes: to the second of them, to the third. */
 const looksAtMossloth = (t: number) =>
@@ -184,7 +181,6 @@ function lookingCast(t: number): Placed[] {
     },
     {
       ...sitting("voltkit"),
-      x: SITS.voltkit.x - (isMossloths(t) ? CLOSER : 0),
       turned: { flame: 0.08 },
       tail: voltkitsTail(t),
       arms: [arm(-1, own), arm(1, own)],
@@ -199,8 +195,11 @@ const placedAt = (t: number): Placed[] =>
     ({ id }) =>
       // (In on that one.)
       (t < NINE.toPyranda || id === "pyranda") &&
-      // (The first two answer: the third is past the picture's edge.)
-      (id !== "mossloth" || !together(t) || t >= NINE.mossloths),
+      // (The first two answer, then the third, alone: whoever does not is past
+      // the picture's edge.)
+      (!together(t) ||
+        t >= NINE.silence ||
+        isMossloths(t) === (id === "mossloth")),
   );
 
 /** Not a grain of chalk on any of them. */
@@ -280,10 +279,11 @@ function voltkit(t: number, speaks: Speaks): Acting {
     act(s) {
       seated(s, "voltkit");
       alive(s, t, 5, 1);
-      s.p.head.rotation += 0.1 * looksRight - 0.1 * looksLeft;
-      // The whole of it leans over to lift a paw.
-      s.move(2 * looksRight - 7 * looksLeft, 0);
-      s.spin(0.06 * looksRight - 0.06 * looksLeft);
+      s.p.head.rotation += 0.05 * looksRight - 0.1 * looksLeft;
+      // The whole of it leans over to lift a paw. (Less to Pyranda's side: an
+      // ear of its own is there.)
+      s.move(-4 * looksLeft, 0);
+      s.spin(0.03 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       shakesHead(s, "voltkit", t);
       s.shut(blinks(t, [10.35, 12.4]));
@@ -323,7 +323,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
     only: ALL_PARTS.filter((part) => part !== "tail"),
     act(s) {
       seated(s, "pyranda");
-      alive(s, t, mix(4.6, 2.4, sunk), 1);
+      alive(s, t, (at) => mix(4.6, 2.4, sinks(at)), 1);
       s.p.head.rotation +=
         -0.08 * pyrandaLooks(t) - 0.05 * sunk - 0.1 * reads(t);
       s.p.head.y += 2.2 * sunk + 1.8 * reads(t) - 0.6 * says;
@@ -342,7 +342,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1);
     shakesHead(s, "mossloth", t);
     s.shut(
-      blinks(t, [11.55, 13.15], 0.42) ||
+      blinks(t, [11.55, 12.65], 0.42) ||
         // Shut while it turns.
         bump(t, NINE.whispers, NINE.whispers + 0.5),
     );
@@ -355,6 +355,7 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
     const stump = await stumpBy(studio.c),
       stumpAside = await stumpBy(studio.c, STUMP_ASIDE);
     return openWoods(studio, script, {
+      where: () => CAMPS_PLACE,
       boxNumber: () => 9,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),

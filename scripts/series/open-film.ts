@@ -144,6 +144,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push(await film.lights(t));
         return seen;
       }, times),
+    /** Where the lines of everybody in the picture are, at each of `times`. */
+    lines: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["lines"]>>[] = [];
+        for (const t of times) seen.push(await film.lines(t));
+        return seen;
+      }, times),
     /** How everybody is built, at each of `times`. */
     build: (times: number[]) =>
       page.evaluate(async (times) => {

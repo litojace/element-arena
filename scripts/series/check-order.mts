@@ -40,6 +40,13 @@ const seen = (
   )
 ).flat();
 
+type Limb = (typeof seen)[number]["order"]["limbs"][number];
+/** Of a forearm folded in before one who faces us, looked at spot by spot, so
+ *  much may be the meeting of its own lines: Voltkit's at the crook are 3 or 4
+ *  of 550, and the one cut by a foot in cut 8c was 48 to 61. */
+const OWN_LINES = 0.01;
+const isCovered = ({ limb, spots, covered }: Limb) =>
+  covered > (limb.endsWith("folded in") ? spots * OWN_LINES : 0);
 let limbs = 0,
   wrong = 0;
 for (const { t, order } of seen)
@@ -47,7 +54,8 @@ for (const { t, order } of seen)
     const { who, limb, spots, covered, seenThrough } = limbSeen,
       { unlined, outOfTheBag } = limbSeen;
     limbs++;
-    if (!covered && !seenThrough && unlined < 2 && !outOfTheBag) continue;
+    if (!isCovered(limbSeen) && !seenThrough && unlined < 2 && !outOfTheBag)
+      continue;
     wrong++;
     console.log(
       `WRONG ${t.toFixed(2)} s, ${who} ${limb}: ${covered} of ${spots} spots covered, ${seenThrough} seen through, ${unlined} of its edge without a line${outOfTheBag ? ", its shoulder on the bag" : ""}`,

@@ -8,6 +8,7 @@ import type { Crowned } from "../props/ear-places";
 import type { OverTheLid } from "../props/over-the-lid";
 import type { SceneScript } from "./scene";
 import type { Studio } from "./studio";
+import type { EarsTurned } from "./lay-parts";
 import type { TailPose } from "./tail-chain";
 
 /** A figure in a place: its feet, its size, and how it is drawn. */
@@ -53,12 +54,13 @@ export interface Placed {
     rests?: { x: number; y: number; down?: number };
   };
   /** Parts turned further than the rig lets them, in radians: goggles that
-   *  have slipped (headwear never moves there), a tail that lies about, both
-   *  ears from the front pressed outward by what is on its head. */
+   *  have slipped (headwear never moves there), a tail that lies about, the
+   *  ears from the front: pressed outward by what is on its head, or one of them
+   *  turned back to listen. */
   turned?: {
     readonly flame?: number;
     readonly tail?: number;
-    readonly ears?: number;
+    readonly ears?: EarsTurned;
   };
   /** Something stands on its crown, between its ears (props/box-on-head.ts):
    *  they have moved out beside it, all the way or so far. */

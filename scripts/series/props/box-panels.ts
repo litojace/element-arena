@@ -121,21 +121,45 @@ export const BODY = block(half, deep / 2, 0, tall, {
   // (Its top is open, under the lid: box-in-view.ts.)
   ...{ top: "top", under: "foot" },
 });
-/** The lid's far edge as it is seen, from left to right, of a box whose foot is
- *  at `x`, `y`: whoever stands behind it reaches over that. */
-export function farEdge(
-  { x, y }: { x: number; y: number },
-  view: Partial<BoxView> = {},
-): Point[] {
-  const seen = seenBox({ ...FRONT, ...view }),
-    top = corners(lidOf().top)
-      .map((spot) => seen.at(spot))
-      .sort((a, b) => a[0] - b[0]),
+type At = { x: number; y: number };
+/** The four corners of the lid's top as it is seen, of a box whose foot is at
+ *  `x`, `y`, in their order round it. */
+export function lidsTop({ x, y }: At, view: Partial<BoxView> = {}): Point[] {
+  const seen = seenBox({ ...FRONT, ...view });
+  return corners(lidOf().top).map((spot) => {
+    const [across, down] = seen.at(spot);
+    return [x + across, y + down];
+  });
+}
+/** One spot of that top as it is seen: so far across from its middle, to the
+ *  right as its label is read, and toward that label, in the box's units. */
+export function spotOnLid(
+  { x, y }: At,
+  view: Partial<BoxView>,
+  [across, near]: Point,
+): Point {
+  return spotOnBox({ x, y }, view, [across, tall + lid, -near]);
+}
+/** Where any spot of it is, in its own units (box-view.ts). */
+export function spotOnBox(
+  { x, y }: At,
+  view: Partial<BoxView>,
+  spot: Spot3,
+): Point {
+  const [right, down] = seenBox({ ...FRONT, ...view }).at(spot);
+  return [x + right, y + down];
+}
+/** How high the twine lies on the lid. */
+const TWINE = 3.5;
+/** That top's far edge, from left to right, the twine's ends with it: whoever
+ *  stands behind the box reaches over it. */
+export function farEdge(at: At, view: Partial<BoxView> = {}): Point[] {
+  const top = lidsTop(at, view).sort((a, b) => a[0] - b[0]),
     [left, right] = [top[0], top[3]],
     rises = (right[1] - left[1]) / (right[0] - left[0]);
   return top
     .filter((it) => it[1] <= left[1] + rises * (it[0] - left[0]) + 1e-6)
-    .map(([across, down]) => [x + across, y + down]);
+    .map(([across, down]) => [across, down - TWINE]);
 }
 /** The lid, lifted by `up`. */
 export const lidOf = (up = 0) =>

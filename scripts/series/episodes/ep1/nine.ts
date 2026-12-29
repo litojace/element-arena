@@ -53,15 +53,14 @@ export const NINE = {
 /** The two of them whole, side by side; Mossloth is out of the picture. */
 const OVER_IT = { x: 1651, y: 683, zoom: 2.7 } as const;
 /** Pyranda and the box, whole. */
-const NEAR_PYRANDA = { x: 1645, y: 715, zoom: 3 } as const;
+const NEAR_PYRANDA = { x: 1664, y: 715, zoom: 3 } as const;
 /** Over whose head each of the three answers stands, in the frame. */
-const SAYS_X = { voltkit: 340, pyranda: 705, mossloth: 430 } as const;
-/** The two that answer at once; then the one that does not, with both of
- *  Voltkit's eyes on it, and none of the box's words. */
-const TWO_PAIRS = { x: 1600, y: 709, zoom: 3.2 } as const;
-const THIRD_PAIR = { x: 1406, y: 622, zoom: 3.6 } as const;
+const SAYS_X = { voltkit: 340, pyranda: 705, mossloth: 540 } as const;
+/** The two that answer at once; then the one that does not, alone. */
+const TWO_PAIRS = { x: 1598, y: 699, zoom: 2.68 } as const;
+const THIRD_PAIR = { x: 1351, y: 633, zoom: 4.9 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
-export const ALL_THREE = { x: 1522, y: 664, zoom: 2.1 } as const;
+export const ALL_THREE = { x: 1532, y: 656, zoom: 1.9 } as const;
 
 export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
@@ -144,7 +143,8 @@ export const NINE_IT_IS: SceneScript = {
         gaze: "left",
         sudden: true,
       },
-      { from: NINE.pyrandas + 0.1, mood: "surprised" },
+      // (No blink: Voltkit's eyes turn in the same moment.)
+      { from: NINE.pyrandas + 0.1, mood: "surprised", sudden: true },
       { from: NINE.toThird + 0.2, mood: "surprised", gaze: "left" },
       { from: NINE.sinks, mood: "worried" },
       { from: NINE.reads[0], mood: "worried", gaze: "down-left" },

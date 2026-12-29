@@ -7,6 +7,7 @@ import {
   outOf,
   type Block,
 } from "../../scripts/series/props/box-panels";
+import { BOX } from "../../scripts/series/props/box-size";
 import { knockedPlank } from "../../scripts/series/props/box-knocked-plank";
 import { sprungBoard } from "../../scripts/series/props/box-side-board";
 import { PLANK_SEAMS } from "../../scripts/series/props/box-wood";
@@ -15,6 +16,7 @@ import {
   MIDDLE,
   seenBox,
   heldView,
+  tippedUp,
   viewIn,
   type BoxView,
   type Spot3,
@@ -141,6 +143,26 @@ describe("the box from any side", () => {
     // At rest it lies in its side.
     for (const { spots } of knockedPlank({ side, out: 0 }))
       for (const [x] of spots) expect(x).toBeCloseTo(from);
+  });
+
+  it("tips over its nearest bottom corner, which stays where it is", () => {
+    const view = { ...FRONT, turn: -16, above: 20 },
+      stands: Spot3 = [-BOX.half, 0, -BOX.deep / 2],
+      behind: Spot3 = [-BOX.half, 0, BOX.deep / 2];
+    const at = { x: 500, y: 700 },
+      tipped = tippedUp(at, view, 7);
+    const down = (from: typeof at, seen: BoxView, spot: Spot3) => {
+      const [x, y] = seenBox(seen).at(spot);
+      return { x: from.x + x, y: from.y + y };
+    };
+    const was = down(at, view, stands),
+      is = down(tipped, tipped.view, stands);
+    expect(is.x).toBeCloseTo(was.x, 6);
+    expect(is.y).toBeCloseTo(was.y, 6);
+    // Its back comes up off the ground.
+    expect(down(tipped, tipped.view, behind).y).toBeLessThan(
+      down(at, view, behind).y - 3,
+    );
   });
 
   it("says so when the camera would be inside it", () => {

@@ -14,6 +14,9 @@ export interface Sound<Kind extends string = string> {
   loud?: number;
   /** A sound that goes on: how long. */
   for?: number;
+  /** One behind the picture (sound/beds.ts) comes up from nothing in so many
+   *  seconds. */
+  risesFor?: number;
   /** One that comes again and again: every so many seconds. */
   every?: number;
   /** A knock: so long after it the weather still holds its breath, where that

@@ -13,24 +13,31 @@ export const EYE = {
   /** With the birds a cloud goes before the sun: from when to when. */
   clouds: [2.3, 4.3],
   soaks: 3.9,
+  /** Two drops let go, of the first and of the last run: before it looks. */
+  drops: [
+    { run: 0, at: 6.9 },
+    { run: 3, at: 8.1 },
+  ],
+  /** They hear it, behind them and above; the ear is there in so many seconds. */
+  heard: 4.05,
   /** Half open; then wide, once the arms are where they want to be. */
   opens: 4.9,
   arms: [5.8, 7.2, 7.32, 7.44, 7.56, 7.68, 7.8, 7.92],
   /** Where it looks, from when. */
   atBox: 8.9,
   /** Cuts: to what it sees there, and back to the very same picture. */
-  seesBox: [9.2, 10],
-  atMoss: 10,
-  atYou: 11.1,
-  freeze: 12,
-  asks: 12.7,
-  no: 14.7,
-  part2: 16.5,
-  seconds: 20,
+  seesBox: [9.2, 10.4],
+  atMoss: 10.4,
+  atYou: 11.5,
+  freeze: 12.4,
+  asks: 13.1,
+  no: 15.1,
+  part2: 16.9,
+  seconds: 20.4,
 } as const;
 /** The three at the foot of the picture, the number to be read on a phone, and
  *  room above. */
-const FAR = { x: 1490, y: 638, zoom: 1.9 } as const;
+const FAR = { x: 1515, y: 627, zoom: 1.74 } as const;
 
 /** The words of the end, between what is up there and those three. */
 const CARDS = endCards(
@@ -43,6 +50,9 @@ const CARDS = endCards(
   690,
 );
 
+/** At the box, behind one of its slow blinks. */
+const MOSSLOTH_BLINKS = 2.41;
+
 export const THE_EYE: SceneScript = {
   name: "ep1-the-eye",
   seconds: EYE.seconds,
@@ -52,8 +62,15 @@ export const THE_EYE: SceneScript = {
   screams: [],
   faces: {
     voltkit: [{ from: 0, mood: "worried" }],
-    pyranda: [{ from: 0, mood: "worried" }],
-    mossloth: [{ from: 0, mood: "normal" }],
+    // (Its eyes go to that side, and no further: it doesn't dare.)
+    pyranda: [
+      { from: 0, mood: "worried" },
+      { from: EYE.heard + 0.4, mood: "worried", gaze: "up-left", sudden: true },
+    ],
+    mossloth: [
+      { from: 0, mood: "normal" },
+      { from: MOSSLOTH_BLINKS, mood: "normal", gaze: "down" },
+    ],
   },
   camera: [
     { at: 0, until: 0, view: ALL_THREE },

@@ -15,7 +15,7 @@ import { drawCloudShade } from "../../props/cloud-shade";
 import { MORNING, morningCast, morningThings } from "./morning";
 import { stumpBy } from "./road-things";
 import { EYE } from "./the-eye";
-import { CAMP } from "./the-road";
+import { CAMP, CAMPS_PLACE } from "./the-road";
 
 /** The boughs sway; then, from one frame to the next, none does. */
 const leanAt =
@@ -33,6 +33,7 @@ const SMEAR: Smear = {
   x: 690,
   y: 330,
   eye: 118,
+  bark: 0.13,
   // The first lies along the branch; the next two hang free, their tips curled;
   // the rest go round it.
   arms: [
@@ -77,6 +78,14 @@ const GAZES = {
   you: { x: 0, y: 0 },
 } as const;
 const DARTS_S = 0.16;
+/** Pyranda's nearer ear: back toward what it heard, and it stays there; a
+ *  little further with each drop. */
+const hearing = (t: number) => {
+  const back =
+    ease(t, EYE.heard, EYE.heard + 0.3) +
+    EYE.drops.reduce((sum, { at }) => sum + 0.12 * ease(t, at, at + 0.2), 0);
+  return { left: { by: 0.42 * back, narrower: 0.3 * back } };
+};
 function lookAt(t: number): Look {
   const wide = ease(t, EYE.atBox - 0.25, EYE.atBox);
   const toMoss = ease(t, EYE.atMoss, EYE.atMoss + DARTS_S),
@@ -98,7 +107,7 @@ const voltkit = (t: number): Acting => ({
     seated(s, "voltkit");
     alive(s, t, 3, 1);
     s.p.head.rotation += 0.1 * bump(t, 0.4, 2.4) - 0.1 * bump(t, 2.6, 4.6);
-    s.shut(blinks(t, [0.9, 3, 6.4, 9.1, 11.6]));
+    s.shut(blinks(t, [0.9, 3, 6.4, 8.6, 12]));
   },
 });
 const pyranda = (t: number): Acting => ({
@@ -112,7 +121,7 @@ const pyranda = (t: number): Acting => ({
     s.p.head.y += 2.2;
     s.p.head.rotation -= 0.05;
     s.p.ears.rotation = 0.16;
-    s.shut(blinks(t, [1.6, 4.1, 7.7, 11.3]));
+    s.shut(blinks(t, [1.6, 4.1, 7.7, 11.7]));
   },
 });
 const mossloth = (t: number): Acting => ({
@@ -121,7 +130,7 @@ const mossloth = (t: number): Acting => ({
   act(s) {
     seated(s, "mossloth");
     alive(s, t, 1.3, 1);
-    s.shut(blinks(t, [2.2, 6, 10.2], 0.42));
+    s.shut(blinks(t, [2.2, 6, 10.6], 0.42));
   },
 });
 
@@ -131,17 +140,20 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
     const stump = await stumpBy(studio.c);
     const near = paintNearPines();
     const camp = await openWoods(studio, script, {
+      where: () => CAMPS_PLACE,
       boxNumber: () => 9,
       placedAt: (t) =>
         morningCast().map((p) =>
-          p.id === "voltkit"
-            ? {
-                ...p,
-                tail: movedTail(THE_EYE_TAILS.voltkit, t, {
-                  sway: (then) => 3 * Math.sin(then * 1.9),
-                }),
-              }
-            : p,
+          p.id === "pyranda"
+            ? { ...p, turned: { ears: hearing(t) } }
+            : p.id === "voltkit"
+              ? {
+                  ...p,
+                  tail: movedTail(THE_EYE_TAILS.voltkit, t, {
+                    sway: (then) => 3 * Math.sin(then * 1.9),
+                  }),
+                }
+              : p,
         ),
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0, view: CAMPS_VIEW }),

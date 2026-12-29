@@ -24,6 +24,8 @@ interface Recorded {
   /** Calls, with nothing between them. */
   calls?: true;
 }
+/** The two kinds of thunder are the owner's choice (29 Dec 2026), for every
+ *  episode; a script that needs a third asks for it. */
 const RECORDED = {
   "thunder-near": { take: "near2", level: -15, startsWithin: 12 },
   "thunder-far": { take: "far1", level: -15, startsWithin: 10 },
@@ -39,6 +41,8 @@ const RECORDED = {
 export type Nature = keyof typeof RECORDED;
 export const isNature = (kind: string): kind is Nature => kind in RECORDED;
 const recordedAs = (kind: Nature): Recorded => RECORDED[kind];
+/** The recording a sound is cut from, by its file's name. */
+export const takeOf = (kind: Nature) => recordedAs(kind).take;
 /** Whether it is calls: how loud it is, is how loud those are. */
 export const callsOut = (kind: string) =>
   isNature(kind) && !!recordedAs(kind).calls;

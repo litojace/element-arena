@@ -1,5 +1,5 @@
 /** On the road: who steps, who glides, who runs, and who trips. */
-import { onHead, thrown } from "./box-views";
+import { onHead, thrown, turnOnHead } from "./box-views";
 import {
   alive,
   blinks,
@@ -36,7 +36,7 @@ import { RIG_TALL, type BoxPose } from "../../engine/studio";
 import { movedTail } from "../../engine/tail-moves";
 import { ON_THE_ROAD_TAILS } from "./tails";
 import { bounce, drawnOut, pressed } from "../../engine/give";
-import { bump, clamp, ease, mix, swings } from "../../engine/time";
+import { bump, clamp, ease, mix, swings, unsure } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
@@ -80,6 +80,14 @@ const facesLeft = (t: number) =>
   t < ROAD.trip
     ? shotAt(t) === "both" && t < ROAD.turned
     : tumble(t) >= TWISTS.to;
+/** The box begins to go round so long before the head's drawing looks at us,
+ *  and is round so long after: their turns are never far apart, in seconds. */
+const BOX_ROUND = 0.12;
+/** Which way it looks: -1 back at the others, 1 ahead, 0 at us. */
+const looksAhead = (t: number) =>
+  shotAt(t) === "both"
+    ? mix(-1, 1, ease(t, ROAD.turns - BOX_ROUND, ROAD.turned + BOX_ROUND))
+    : 1;
 /** On its way round it is toward us. */
 const turnsRound = (t: number) => t >= ROAD.turns && t < ROAD.turned;
 /** On its head it twists round: from here to there it is toward us. */
@@ -189,6 +197,12 @@ const pyrandasSway = (t: number) =>
  *  head throws it, seconds. */
 const PAST_THE_EARS = 0.24;
 const hasBoxOn = (t: number) => t < TOSSED + PAST_THE_EARS;
+/** Its ears are beside the box, and come back up as that goes. */
+const crownedAt = (t: number): Placed["crowned"] =>
+  hasBoxOn(t) && {
+    by: 1 - ease(t, TOSSED, TOSSED + PAST_THE_EARS),
+    turn: turnOnHead(looksAhead(t)),
+  };
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
   const glider = gliderAt(t),
@@ -202,7 +216,7 @@ function placedAt(t: number): Placed[] {
     legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
     rise,
     arms: voltkitsArms(t, swing),
-    crowned: hasBoxOn(t),
+    crowned: crownedAt(t),
     tail: movedTail(VOLTKITS_TAIL, t, {
       sway: voltkitsSway,
       cuts: ON_THE_ROAD.cuts,
@@ -299,10 +313,10 @@ const LOWERED = { x: 5, y: 17.5 } as const,
 const POINTS = { upper: 80, fore: 96 } as const;
 function pyrandasArms(t: number): ArmPose[] {
   const point = points(t),
-    shakes = 5 * Math.sin(t * 24) * point,
+    hangs = 3 * unsure(t) * point,
     { upper, fore } = between(SIDE.farHolds, POINTS, point);
   return [
-    arm("armL", { upper: upper + shakes, fore: fore + shakes }),
+    arm("armL", { upper: upper + hangs, fore: fore + hangs }),
     arm("armR", between(SIDE.holds, ROUND_LOW, point)),
   ];
 }
@@ -386,12 +400,10 @@ function pyranda(t: number, speaks: Speaks): Acting {
     act(s) {
       if (runs > 0) {
         onItsWay(s, gait);
-        s.spin(
-          0.12 * runs -
-            0.1 * bump(t, STOPS.at - 0.4, STOPS.at) +
-            0.12 * points(t),
-        );
+        s.spin(0.12 * Math.min(1, 6 * runs) + 0.12 * points(t));
       } else alive(s, t, 4, 1.1);
+      // (Forward as long as it goes on; back only as it stops.)
+      s.spin(-0.1 * bump(t, STOPS.at - 0.04, STOPS.at + 0.34));
       if (turned)
         s.p.head.rotation += mix(
           0.24 * ease(t, STOPS.at, STOPS.at + 0.4),
@@ -446,7 +458,7 @@ function boxAt(
     return {
       ...still,
       ...box,
-      view: onHead(box, side),
+      view: onHead(box, looksAhead(t)),
       depth: y + 1,
       tip: side * (0.1 + 0.05 * swing),
       // (It hops a little as each foot takes the weight.)

@@ -46,6 +46,8 @@ test("a line said in one breath is broken where its letters fall", () => {
   expect(second).toEqual({ text: "Efgh.", at: 1 });
 });
 
+/** How high it stands on its line, of its size: a dot hardly does. */
+const highOf = (text: string) => (text === "." ? 0.2 : 1);
 /** As wide as one letter is, of its size: "Did you see it?" measured. */
 const LETTER = 0.41;
 test("no sound word and no card is where an app writes", () => {
@@ -53,7 +55,7 @@ test("no sound word and no card is where an app writes", () => {
     if (!sound) return true;
     const half = (text.length * LETTER * sound.size) / 2;
     return (
-      y - sound.size < SAFE.top ||
+      y - sound.size * highOf(text) < SAFE.top ||
       y + sound.size * 0.2 > SAFE.bottom ||
       sound.x - half < SAFE.left ||
       sound.x + half > SAFE.right

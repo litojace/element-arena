@@ -38,8 +38,10 @@ import { facesOf, plainFacesOf, type FaceTable } from "./faces";
 import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { withPlainSide } from "./plain-side";
+import { withRootedWings as withRootedGliders } from "./film-wings";
 import { withRootedWings } from "./rooted-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
+import { turnOf } from "./turned";
 import { heldFromTheSide } from "./held-mouths";
 import type { MouthForm } from "./lip-shapes";
 import type { SpokenMouth } from "./lip-sync";
@@ -83,7 +85,7 @@ const VIEWS = ["down", "left", "right"] as const;
 /** One's parts as the film has them: the game's, but for what only shows when
  *  a scene bends its arms and legs. */
 const filmParts = (id: CharacterId): RigAsset[] => [
-  ...[withClosedPaws, withRootedWings, withPlainSide].reduce(
+  ...[withClosedPaws, withRootedWings, withPlainSide, withRootedGliders].reduce(
     (parts: readonly RigAsset[], change) => change(parts),
     rigAssets(id, null),
   ),
@@ -374,7 +376,7 @@ export async function createFigures(
       const images = imagesOf(id),
         head = images.get("head")!.getWorldTransformMatrix(),
         // As drawn: a squash of the body has been taken off the head by now.
-        neck = { x: head.tx, y: head.ty, turn: head.rotation },
+        neck = { x: head.tx, y: head.ty, turn: turnOf(head) },
         cos = Math.cos(neck.turn) / CELL_SCALE,
         sin = Math.sin(neck.turn) / CELL_SCALE;
       return CARRIED.flatMap((part) => {
@@ -387,7 +389,7 @@ export async function createFigures(
           part,
           across: x * cos + y * sin,
           up: x * sin - y * cos,
-          turn: at.rotation - neck.turn,
+          turn: turnOf(at) - neck.turn,
           // (A lid that has come down is an arc turned over: below 0.)
           high: image.scaleY,
         };
@@ -401,7 +403,7 @@ export async function createFigures(
       return {
         x: (m.tx - CELL.width * (cast.indexOf(id) + 0.5)) / CELL_SCALE,
         y: (m.ty - ground) / CELL_SCALE,
-        turn: m.rotation,
+        turn: turnOf(m),
       };
     },
     /** Where every part of it that shows turns just now, by its name. */

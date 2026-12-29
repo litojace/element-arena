@@ -40,7 +40,7 @@ export const BEATS = {
   replies: [19.25, 19.63],
   polite: 21.1,
   nods: 20.4,
-  seconds: 23.4,
+  seconds: 22.8,
 } as const;
 
 /** Close on the window: its glass from edge to edge. */
@@ -78,7 +78,7 @@ const LINES: readonly Line<CharacterId>[] = [
     // Below whoever hangs from the rafter.
     captionY: 600,
     at: BEATS.polite,
-    until: 23.1,
+    until: 22.7,
   },
 ];
 
@@ -148,12 +148,12 @@ export const FIRST_KNOCK: SceneScript = {
       until: BEATS.comesDown[1],
       view: { x: 614, y: 461, zoom: 2.5 },
     },
-    { at: BEATS.asks, until: 6.1, view: { x: 614, y: 452, zoom: 2.6 } },
-    cut(BEATS.toMossloth, { x: 541, y: 485, zoom: 3.85 }),
+    { at: BEATS.asks, until: 6.1, view: { x: 617, y: 452, zoom: 2.55 } },
+    cut(BEATS.toMossloth, { x: 553, y: 485, zoom: 3.6 }),
     {
       at: BEATS.toMossloth,
       until: BEATS.toWide,
-      view: { x: 541, y: 485, zoom: 3.95 },
+      view: { x: 553, y: 485, zoom: 3.68 },
     },
     // Wide again, and nothing moves: then it knocks.
     cut(BEATS.toWide, { x: 627, y: 446, zoom: 2.64 }),
