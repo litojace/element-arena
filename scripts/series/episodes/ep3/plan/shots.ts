@@ -375,7 +375,7 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ key: "zap", from: "close", at: -0.6, wide: 2.2 },
       shows:
-        "ZAP, one swell of blue light, no flicker: a round ball of fur, both toggles open; the box pops loose, off to the right",
+        "ZAP, one swell of blue light, no flicker: a round ball of fur; the box pops loose, off to the right",
       frame: "The puffball in the middle, the cat's ring above it",
       subject: "The puffball's two round eyes",
       sound: "ZAP; fur: poof",

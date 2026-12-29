@@ -233,7 +233,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 43,
-    lens: facing(PAIR.box, 1.7, { y: Y, horizon: 420 }),
+    lens: facing(PAIR.box + 0.08, 2.06, { y: Y, horizon: 500 }),
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
@@ -253,7 +253,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 44,
-    lens: facing(PAIR.box, 1.9, { y: Y, horizon: 460 }),
+    lens: facing(PAIR.box + 0.1, 2.14, { y: Y, horizon: 520 }),
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [

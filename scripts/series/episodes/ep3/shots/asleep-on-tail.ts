@@ -75,7 +75,7 @@ const over = (metal: RoofThings["metal"]): Covered => ({
 
 export const ASLEEP_ON_TAIL: RoofShot = {
   shot: 47,
-  lens: facing(6.22, 2.62, { y: Y, horizon: 360 }),
+  lens: facing(6.3, 2.86, { y: Y, horizon: 400 }),
   state: { night: { ...BY_THE_FLAME, flame: 0.85, flameGlow: 0, rain: 0 } },
   staged: ({ hat, metal }) => ({
     who: [

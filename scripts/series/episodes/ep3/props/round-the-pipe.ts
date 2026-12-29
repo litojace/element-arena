@@ -1,38 +1,151 @@
-/** Shadopus behind the vent pipe, which is much too thin for it: the lump and
- *  its one wide eye behind, eight arms clamped round it, four a side. */
+/** Shadopus behind the vent pipe, which is much too thin for it: its soft body
+ *  and one wide eye behind, its arms round the pipe in a tight hug. */
 import { newCanvas, type Picture } from "../../../engine/paint";
-import { drawEye, type Arm } from "../../../props/ink-eye";
+import { drawEye } from "../../../props/ink-eye";
+import { CM } from "../../ep2/kitchen/surfaces";
 import { VENT_PIPE } from "../roof-map";
-import { upright, type Thing } from "../roof/placed-art";
-import { drawArmOfLump, drawLump, halfAt } from "./ink-lump";
+import { shadowUnder, upright, type Thing } from "../roof/placed-art";
+import { fillInk, sinkInLump } from "./ink-lump";
+import {
+  drawSuckers,
+  evenly,
+  TUBE_COLORS,
+  tubePath,
+  type Pt,
+  type Tube,
+} from "./ink-tube";
 
 /** Room for it, in cm about the pipe's foot. */
 const ROOM = { x: -80, y: -140, w: 160, h: 155 } as const,
   DENSE = 6;
-/** The arms are drawn as large as ink-eye.ts likes them: so many to a cm. */
+/** The eye is drawn as large as ink-eye.ts likes it: so many to a cm. */
 const FINE = 14;
-const LUMP = { x: 5, foot: 3, half: 56, tall: 108, runsOut: 0.6 } as const,
-  EYE = { x: 30, y: -72, half: 12.5 } as const;
-/** How high each side's arms come out of the lump, in cm: the sides by turns,
- *  so that all eight can be counted. */
-const ARMS = {
-  left: [-60, -44, -27, -10],
-  right: [-52, -35, -18, -3],
-} as const;
-const THICK = 5.6;
-/** In the lump beside the pipe, with dark all round it. */
-const rootOf = (way: 1 | -1, up: number) =>
-  LUMP.x + way * (halfAt(LUMP, LUMP.foot - up + THICK) - THICK * 1.7);
-/** Out of the dark beside the pipe, up a little and across it, to hold on. */
-const armsOf = (side: "left" | "right"): Arm[] => {
-  const way = side === "left" ? -1 : 1;
-  return ARMS[side].map((up) => ({
-    root: [rootOf(way, up) * FINE, up * FINE],
-    bend: [way * 26 * FINE, (up - 13) * FINE],
-    tip: [-way * 19 * FINE, (up - 5) * FINE],
-    ...{ thick: THICK * FINE, curl: side === "left" ? 1 : -1 },
-  }));
-};
+const BODY = { x: 3, foot: 4, half: 55, tall: 112 } as const,
+  EYE = { x: 33, y: -76, half: 12.5 } as const,
+  PIPE = VENT_PIPE.radius * CM;
+
+/** Round on top, widest low down, and resting on the floor in soft folds. */
+function bodyShape(): Path2D {
+  const { x, foot, half, tall } = BODY,
+    path = new Path2D(),
+    at = (across: number, up: number) =>
+      [x + across * half, foot - up * tall] as const;
+  path.moveTo(...at(0, 1));
+  path.bezierCurveTo(...at(0.52, 1.01), ...at(0.8, 0.8), ...at(0.86, 0.52));
+  path.bezierCurveTo(...at(0.9, 0.32), ...at(1.02, 0.2), ...at(1.06, 0.09));
+  path.bezierCurveTo(...at(1.1, -0.03), ...at(0.86, -0.05), ...at(0.7, -0.01));
+  path.bezierCurveTo(...at(0.5, -0.07), ...at(0.28, -0.07), ...at(0.1, -0.02));
+  path.bezierCurveTo(
+    ...at(-0.1, -0.07),
+    ...at(-0.36, -0.07),
+    ...at(-0.5, -0.02),
+  );
+  path.bezierCurveTo(
+    ...at(-0.72, -0.07),
+    ...at(-1.12, -0.05),
+    ...at(-1.08, 0.08),
+  );
+  path.bezierCurveTo(...at(-1.04, 0.2), ...at(-0.92, 0.32), ...at(-0.88, 0.52));
+  path.bezierCurveTo(...at(-0.82, 0.8), ...at(-0.54, 1.01), ...at(0, 1));
+  path.closePath();
+  return path;
+}
+
+/** One arm: out of the dark on one side of the pipe, across its front, and at
+ *  the far edge on round behind it, or its tip curled up on the metal. */
+interface Hug {
+  /** The side it comes from: -1 left, 1 right. */
+  way: -1 | 1;
+  /** How high it leaves the body, and how high it is across the pipe, in cm. */
+  from: number;
+  to: number;
+  thick: number;
+  /** Its tip stays in front. */
+  curls?: boolean;
+}
+/** The furthest back first. */
+const HUGS: readonly Hug[] = [
+  { way: 1, from: 47, to: 62, thick: 5.6 },
+  { way: -1, from: 63, to: 47, thick: 6.2 },
+  { way: -1, from: 26, to: 40, thick: 5.8 },
+  { way: 1, from: 33, to: 24, thick: 6.4 },
+  { way: 1, from: 13, to: 7, thick: 5.8 },
+  { way: -1, from: 14, to: 14, thick: 6.6, curls: true },
+];
+/** We look down on it a little: its front hangs so much lower. */
+const SAG = 5;
+function spineOf({ way, from, to, thick, curls }: Hug): Pt[] {
+  const x0 = way * 33,
+    x1 = curls ? -way * 6 : -way * (PIPE - thick * 0.35),
+    line: Pt[] = [];
+  for (let i = 0; i <= 60; i++) {
+    const k = i / 60,
+      s = k * k * (3 - 2 * k),
+      x = x0 + (x1 - x0) * k,
+      // (Round the front of a pipe: lowest in the middle.)
+      round = Math.sqrt(Math.max(0, 1 - (x / (PIPE + 6)) ** 2));
+    line.push([x, -(from + (to - from) * s) + SAG * round]);
+  }
+  if (!curls) return evenly(line);
+  // Up and in, a turn and a quarter.
+  const [x, y] = line[line.length - 1],
+    wide = 8;
+  for (let i = 1; i <= 60; i++) {
+    const k = i / 60,
+      r = wide * (1 - 0.72 * k),
+      a = Math.PI / 2 - way * -k * Math.PI * 2.3;
+    line.push([x + Math.cos(a) * r, y - wide + Math.sin(a) * r]);
+  }
+  return evenly(line);
+}
+const tubeOf = (hug: Hug): Tube => ({
+  spine: spineOf(hug),
+  half: (k) => hug.thick * (hug.curls ? 1.06 - 0.74 * k : 1.06 - 0.2 * k),
+});
+
+function drawHug(c: CanvasRenderingContext2D, hug: Hug) {
+  const tube = tubeOf(hug),
+    whole = tubePath(tube),
+    [root] = tube.spine;
+  // Its thin shadow on the metal.
+  c.save();
+  c.beginPath();
+  c.rect(-PIPE, ROOM.y, 2 * PIPE, ROOM.h);
+  c.clip();
+  c.translate(0.8, 3);
+  c.filter = `blur(${0.7 * DENSE}px)`;
+  c.fillStyle = "rgba(10, 6, 28, .5)";
+  c.fill(whole);
+  c.restore();
+  c.fillStyle = TUBE_COLORS.line;
+  c.fill(tubePath(tube, { more: 0.95 }));
+  c.save();
+  c.fillStyle = TUBE_COLORS.skin;
+  c.fill(whole);
+  c.clip(whole);
+  // Light along its top: what is lit is what a copy a little lower leaves.
+  c.save();
+  c.translate(0, -hug.thick * 0.55);
+  c.fillStyle = TUBE_COLORS.lit;
+  c.globalAlpha = 0.6;
+  c.fill(tubePath(tube, { share: 0.62 }));
+  c.restore();
+  drawSuckers(c, tube, {
+    ...{ from: 0.3, to: 0.97, size: 0.2, apart: 0.85 },
+    aside: [-0.5 * hug.way],
+  });
+  if (!hug.curls) {
+    // It turns away from us round the pipe's edge.
+    const edge = -hug.way * (PIPE + hug.thick),
+      away = c.createLinearGradient(edge, 0, edge + hug.way * 13, 0);
+    away.addColorStop(0, `${TUBE_COLORS.line}d0`);
+    away.addColorStop(1, `${TUBE_COLORS.line}00`);
+    c.fillStyle = away;
+    c.fillRect(ROOM.x, ROOM.y, ROOM.w, ROOM.h);
+  }
+  c.restore();
+  sinkInLump(c, root, hug.thick * 2.1);
+}
 function paint(draw: (c: CanvasRenderingContext2D) => void): Picture {
   const { canvas, c } = newCanvas(ROOM.w * DENSE, ROOM.h * DENSE);
   c.scale(DENSE, DENSE);
@@ -40,31 +153,24 @@ function paint(draw: (c: CanvasRenderingContext2D) => void): Picture {
   draw(c);
   return { canvas, ...ROOM };
 }
-const inFine = (c: CanvasRenderingContext2D, draw: () => void) => {
-  c.save();
-  c.scale(1 / FINE, 1 / FINE);
-  draw();
-  c.restore();
-};
 /** `looks`: where its eye goes, to the picture's right and down, up to 1. */
-export function roundThePipe(looks: { x: number; y: number }, t = 0): Thing {
+export function roundThePipe(looks: { x: number; y: number }): Thing {
   const at = { x: VENT_PIPE.x, y: VENT_PIPE.y, up: 0 };
-  const behind = paint((c) => drawLump(c, LUMP)),
+  const behind = paint((c) => fillInk(c, bodyShape(), BODY)),
     before = paint((c) => {
-      inFine(c, () => {
-        for (const arm of [...armsOf("left"), ...armsOf("right")])
-          drawArmOfLump(c, arm, t);
-        drawEye(
-          c,
-          {
-            ...{ x: EYE.x * FINE, y: EYE.y * FINE, eye: EYE.half * FINE },
-            ...{ bark: 0, arms: [] },
-          },
-          { open: 1.25, ...looks },
-        );
-      });
+      for (const hug of HUGS) drawHug(c, hug);
+      c.scale(1 / FINE, 1 / FINE);
+      drawEye(
+        c,
+        {
+          ...{ x: EYE.x * FINE, y: EYE.y * FINE, eye: EYE.half * FINE },
+          ...{ bark: 0, arms: [] },
+        },
+        { open: 1.25, ...looks },
+      );
     });
   return (lens) => [
+    shadowUnder(lens, at, [150, 80]),
     upright(lens, behind, { at, layer: -2 }),
     upright(lens, before, { at, layer: 2 }),
   ];

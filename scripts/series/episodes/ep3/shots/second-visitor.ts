@@ -2,6 +2,7 @@
  *  tank, with an open palm. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
+import type { Lens } from "../../ep2/kitchen/lens";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { badgeOnTip } from "../props/badge-on-tip";
@@ -40,11 +41,26 @@ const riders = (sunk: number): Actor[] => {
   ];
 };
 
-/** On the cab's floor before Voltkit, whole behind the glass. */
-const boxInCab = (sunk: number) => ({
-  ...{ x: -8.2, y: -0.53, up: CAB_FLOOR - sunk, rides: true },
-  seen: { view: { turn: 0, above: 2, far: 3800 } },
-});
+/** One of the box's own units, in the roof's, and how high its middle is. */
+const BOX_UNIT = 0.00594,
+  BOX_MIDDLE = 0.21;
+/** On the cab's floor before Voltkit, whole behind the glass, square to the
+ *  roof and drawn as that lens's eye sees it. */
+const boxInCab = (sunk: number, { eye }: Lens) => {
+  const at = { x: -8.2, y: -0.53, up: CAB_FLOOR - sunk },
+    away = eye.x - at.x,
+    degrees = (up: number) => (Math.atan2(up, away) * 180) / Math.PI;
+  return {
+    ...{ ...at, rides: true },
+    seen: {
+      view: {
+        turn: degrees(at.y - eye.y),
+        above: degrees(eye.up - at.up - BOX_MIDDLE),
+        far: away / BOX_UNIT,
+      },
+    },
+  };
+};
 /** At rest behind it, the badge on its tip. */
 const WITH_BADGE: CoilTail = {
   spine: [
@@ -116,13 +132,22 @@ const byThePipe = (ready: RoofThings, look: Partial<Actor>) =>
     ...look,
   });
 
+/** Shots 55 and 61, then 60 and 62: the elevator whole in both. */
+const AT_THE_CAB = along(-7.6, 3.4, {
+    ...{ y: -0.75, horizon: 700 },
+    eye: { x: 0.2, y: -0.2, up: 1.05 },
+  }),
+  INTO_THE_CAB = along(-8.2, 0.64, {
+    ...{ y: -0.69, horizon: 200 },
+    eye: { x: -4, y: -0.69, up: 0.5 },
+  }),
+  PAST_THE_PIPE = along(2.6, 2.95, { y: -0.54, horizon: 640 }),
+  ALL_OF_IT = along(2.65, 3.1, { y: -0.5, horizon: 640 });
+
 export const SECOND_VISITOR: readonly RoofShot[] = [
   {
     shot: 55,
-    lens: along(-7.6, 3.4, {
-      ...{ y: -0.75, horizon: 700 },
-      eye: { x: 0.2, y: -0.2, up: 1.05 },
-    }),
+    lens: AT_THE_CAB,
     state: { ...MORNING, sunk: 0 },
     staged: () => ({
       who: [
@@ -135,7 +160,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
           act: (s) => tilts(s, 4),
         },
       ],
-      box: boxInCab(0),
+      box: boxInCab(0, AT_THE_CAB),
     }),
   },
   {
@@ -193,10 +218,10 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
   },
   {
     shot: 60,
-    lens: along(2.6, 2.6, { y: -0.72, horizon: 640 }),
+    lens: PAST_THE_PIPE,
     state: { ...MORNING, sunk: 0.03 },
     staged: (ready) => ({
-      box: boxInCab(0.03),
+      box: boxInCab(0.03, PAST_THE_PIPE),
       who: [
         ...riders(0.03),
         byThePipe(ready, {
@@ -210,16 +235,13 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
   },
   {
     shot: 61,
-    lens: along(-8.2, 0.64, {
-      ...{ y: -0.69, horizon: 200 },
-      eye: { x: -4, y: -0.69, up: 0.5 },
-    }),
+    lens: INTO_THE_CAB,
     state: { ...MORNING, sunk: 0.1 },
-    staged: () => ({ who: riders(0.1), box: boxInCab(0.1) }),
+    staged: () => ({ who: riders(0.1), box: boxInCab(0.1, INTO_THE_CAB) }),
   },
   {
     shot: 62,
-    lens: along(2.65, 3.1, { y: -0.5, horizon: 640 }),
+    lens: ALL_OF_IT,
     state: { ...MORNING, sunk: 0.03 },
     staged: (ready) => ({
       who: [
@@ -229,7 +251,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
         }),
       ],
       things: [roundThePipe({ x: -0.1, y: 0 })],
-      box: boxInCab(0.03),
+      box: boxInCab(0.03, ALL_OF_IT),
     }),
   },
 ];

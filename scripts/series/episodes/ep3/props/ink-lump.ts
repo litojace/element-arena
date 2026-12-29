@@ -1,7 +1,6 @@
 /** Shadopus while it hides: a flat black lump of ink, and arms that come out
  *  of its dark, so that none starts from nothing. In the pen's own units. */
 import { INK_COLORS } from "../../../props/ink-colors";
-import { drawArm, type Arm } from "../../../props/ink-eye";
 
 export interface Lump {
   /** Its middle, and what it sits on. */
@@ -15,18 +14,10 @@ export interface Lump {
 const DARK = INK_COLORS.accent;
 
 /** Round on top, running out where it sits: how high it is at a share of its
- *  half width from its middle, and the other way about. */
+ *  half width from its middle. */
 const ROUND = 2.2;
 const highAt = (k: number, runsOut: number) =>
   Math.pow(1 - Math.pow(Math.abs(k), ROUND), runsOut);
-const wideAt = (high: number, runsOut: number) =>
-  Math.pow(1 - Math.pow(high, 1 / runsOut), 1 / ROUND);
-/** Half its width `up` over its foot. */
-export function halfAt({ half, tall, runsOut }: Lump, up: number) {
-  if (up < 0 || up > tall)
-    throw new Error(`Ink lump: ${up} up, but it is ${tall} tall`);
-  return half * wideAt(up / tall, runsOut);
-}
 /** Uneven, as ink is. */
 function lumpShape({ x, foot, half, tall, runsOut }: Lump): Path2D {
   const path = new Path2D(),
@@ -41,9 +32,14 @@ function lumpShape({ x, foot, half, tall, runsOut }: Lump): Path2D {
   path.closePath();
   return path;
 }
-export function drawLump(c: CanvasRenderingContext2D, lump: Lump) {
-  const { x, foot, half, tall } = lump,
-    shape = lumpShape(lump);
+export const drawLump = (c: CanvasRenderingContext2D, lump: Lump) =>
+  fillInk(c, lumpShape(lump), lump);
+/** A black wet body of whatever shape, about so large. */
+export function fillInk(
+  c: CanvasRenderingContext2D,
+  shape: Path2D,
+  { x, foot, half, tall }: Omit<Lump, "runsOut">,
+) {
   c.save();
   c.fillStyle = DARK;
   c.fill(shape);
@@ -71,13 +67,4 @@ export function sinkInLump(
   dark.addColorStop(1, `${DARK}00`);
   c.fillStyle = dark;
   c.fillRect(x - reach, y - reach, reach * 2, reach * 2);
-}
-/** An arm that goes into the lump with its root. */
-export function drawArmOfLump(
-  c: CanvasRenderingContext2D,
-  arm: Arm,
-  t: number,
-) {
-  drawArm(c, arm, 1, t);
-  sinkInLump(c, arm.root, arm.thick * 1.5);
 }

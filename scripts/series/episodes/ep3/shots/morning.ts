@@ -79,7 +79,7 @@ const falls =
 export const MORNING_SHOTS: readonly RoofShot[] = [
   {
     shot: 48,
-    lens: facing(4.6, 5, { y: 0, horizon: 760 }),
+    lens: facing(4.95, 5, { y: 0, horizon: 760 }),
     state: { night: { ...DAWN, rows: [1, 1, 0.55, 0.15, 0] } },
     staged: asleep,
   },
@@ -178,13 +178,13 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
   },
   {
     shot: 52,
-    lens: facing(7, 1.9, { y: Y, horizon: 430 }),
+    lens: facing(6.92, 2.2, { y: Y, horizon: 500 }),
     state: MORNING,
     staged: () => ({
       who: [
         {
           ...{ id: "voltkit", facing: "right", tail: TAILS.pleased },
-          ...{ at: { x: 6.56, y: Y - 0.05, up: 0 }, mood: "gentle" },
+          ...{ at: { x: 6.36, y: Y - 0.05, up: 0 }, mood: "gentle" },
           ...{ gaze: "right", mouth: "shut", layer: 2 },
           arms: [
             arm("armL", SIDE.farReaches),
