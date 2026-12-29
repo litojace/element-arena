@@ -24,14 +24,14 @@ export const EYE = {
   /** Where it looks, from when. */
   atBox: 8.9,
   /** Cuts: to what it sees there, and back to the very same picture. */
-  seesBox: [9.2, 10],
-  atMoss: 10,
-  atYou: 11.1,
-  freeze: 12,
-  asks: 12.7,
-  no: 14.7,
-  part2: 16.5,
-  seconds: 20,
+  seesBox: [9.2, 10.4],
+  atMoss: 10.4,
+  atYou: 11.5,
+  freeze: 12.4,
+  asks: 13.1,
+  no: 15.1,
+  part2: 16.9,
+  seconds: 20.4,
 } as const;
 /** The three at the foot of the picture, the number to be read on a phone, and
  *  room above. */

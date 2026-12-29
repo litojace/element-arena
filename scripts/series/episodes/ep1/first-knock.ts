@@ -40,7 +40,7 @@ export const BEATS = {
   replies: [19.25, 19.63],
   polite: 21.1,
   nods: 20.4,
-  seconds: 23.4,
+  seconds: 22.8,
 } as const;
 
 /** Close on the window: its glass from edge to edge. */
@@ -78,7 +78,7 @@ const LINES: readonly Line<CharacterId>[] = [
     // Below whoever hangs from the rafter.
     captionY: 600,
     at: BEATS.polite,
-    until: 23.1,
+    until: 22.7,
   },
 ];
 

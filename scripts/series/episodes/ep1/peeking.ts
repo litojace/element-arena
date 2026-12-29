@@ -3,20 +3,20 @@ import type { SceneScript } from "../../engine/scene";
 
 export const PEEK = {
   /** One chestnut over the table, and the paw back into the fur. */
-  slides: [0.7, 2.3],
-  leaves: [2.6, 3.4],
-  asks: 2.6,
+  slides: [0.35, 1.65],
+  leaves: [1.7, 2.4],
+  asks: 1.8,
   /** Whose ear is on the lid. */
-  toEar: 6.6,
-  claims: 7.0,
+  toEar: 5.1,
+  claims: 5.4,
   /** Right out of the tail, for this. */
-  toBoth: 11.8,
-  tells: 12.25,
+  toBoth: 9.5,
+  tells: 9.9,
   /** Told so, nobody says a word; only his eyes move. That is the joke. */
-  toPupils: 14.8,
-  slide: 15.1,
-  says: 15.5,
-  seconds: 17,
+  toPupils: 12.4,
+  slide: 12.8,
+  says: 13.2,
+  seconds: 14.7,
 } as const;
 
 export const PEEKING: SceneScript = {
@@ -30,14 +30,16 @@ export const PEEKING: SceneScript = {
       who: "pyranda",
       text: "Shouldn’t we… check if it can breathe?",
       at: PEEK.asks,
-      until: 6.4,
+      until: PEEK.toEar,
+      early: 0.15,
     },
     {
       id: "professionals",
       who: "voltkit",
       text: "We’re professionals.\nWe deliver.\nWe don’t peek.",
       at: PEEK.claims,
-      until: 11.6,
+      until: PEEK.toBoth,
+      early: 0.2,
     },
     {
       id: "ear-dry",
@@ -70,7 +72,11 @@ export const PEEKING: SceneScript = {
     { at: 0, until: 0, view: { x: 672, y: 524, zoom: 3.06 } },
     { at: 0, until: PEEK.toEar, view: { x: 672, y: 526, zoom: 3.1 } },
     { at: PEEK.toEar, until: PEEK.toEar, view: { x: 603, y: 481, zoom: 3.62 } },
-    { at: PEEK.toEar, until: 11.7, view: { x: 603, y: 481, zoom: 3.7 } },
+    {
+      at: PEEK.toEar,
+      until: PEEK.toBoth - 0.1,
+      view: { x: 603, y: 481, zoom: 3.7 },
+    },
     {
       at: PEEK.toBoth,
       until: PEEK.toBoth,
@@ -91,7 +97,7 @@ export const PEEKING: SceneScript = {
   sounds: [
     { kind: "rain", at: 0, for: PEEK.seconds, loud: 0.9 },
     { kind: "fire", at: 0, for: PEEK.seconds, loud: 0.35 },
-    { kind: "static", at: PEEK.toEar, for: 5, loud: 0.35 },
+    { kind: "static", at: PEEK.toEar, for: 4.2, loud: 0.35 },
   ],
-  music: [{ from: 0.5, to: PEEK.slide, piece: "whispers" }],
+  music: [{ from: 0.3, to: PEEK.slide, piece: "whispers" }],
 };

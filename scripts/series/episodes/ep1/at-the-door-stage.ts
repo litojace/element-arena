@@ -22,7 +22,7 @@ const BOX = { x: 630, y: 562, half: 50 } as const;
 const BOX_SEEN = onStep(BOX),
   onTheLid = pawsOnLid(BOX, BOX_SEEN, PAWS_ON_LID.door);
 const FEET = 628;
-const points = (t: number) => ease(t, 17.85, 18.5);
+const points = (t: number) => ease(t, 17.7, 18.35);
 /** Pyranda's far paw goes out to the ten, shaking, and stops short of it. */
 function toTheTen(t: number): ArmPose {
   const { upper, fore } = between(SIDE.farHangs, SIDE.points, points(t));
@@ -49,10 +49,10 @@ function voltkitsArms(t: number): ArmPose[] {
   }
   if (!during(t, AT_DOOR.toVoltkit, AT_DOOR.toTen)) return onTheLid();
   // Waves the tag off, then points out at the road; and back to its place.
-  const waves = Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5);
+  const waves = Math.sin((t - 14.9) * 17) * bump(t, 14.95, 15.7);
   return onTheLid(undefined, {
-    to: between(upThere(0.6 * waves), OUT_THERE, ease(t, 15.5, 15.9)),
-    much: ease(t, 14.65, 14.9) * (1 - ease(t, 16.95, 17.45)),
+    to: between(upThere(0.6 * waves), OUT_THERE, ease(t, 15.7, 16.1)),
+    much: ease(t, 14.85, 15.1) * (1 - ease(t, 16.95, 17.45)),
   });
 }
 /** Both on the box's corner: one on its side, one low under it. */
@@ -198,9 +198,9 @@ const LEANS = 0.11;
 function voltkit(t: number, speaks: Speaks): Acting {
   if (lifts(t)) return liftsCorner(t, speaks);
   const joy = 1 - ease(t, 10.3, 11);
-  const glances = t < AT_DOOR.toVoltkit ? 0 : 1 - ease(t, 14.85, 15.25);
-  // (Upright again where the next shot looks at him.)
-  const outAt = t < AT_DOOR.toTen ? ease(t, 15.4, 15.65) : 0;
+  const glances = t < AT_DOOR.toVoltkit ? 0 : 1 - ease(t, 15.05, 15.45);
+  // (Upright again as that arm comes home, before the next shot.)
+  const outAt = ease(t, 15.6, 15.85) * (1 - ease(t, 16.95, 17.5));
   return {
     facing: "down",
     mouth: speaks(t, "voltkit") ?? (t >= AT_DOOR.asked ? "flat" : "shut"),
@@ -215,7 +215,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       // From the hips: over to the tag, then out at the road.
       s.spin(LEANS * (outAt - glances));
       s.p.head.rotation += 0.05 * (outAt - glances);
-      s.shut(blinks(t, [11.6, 12.7, 15.4, 17]));
+      s.shut(blinks(t, [11.6, 12.7, 15.6, 17.2]));
     },
   };
 }
@@ -233,7 +233,7 @@ function liftsCorner(t: number, speaks: Speaks): Acting {
       s.p.legL.rotation = -0.22 + shakes;
       s.p.legR.rotation = 0.22 + shakes;
       // "Come on": twice, over its shoulder.
-      const toss = bump(t, 25.8, 26.2) + bump(t, 26.35, 26.75);
+      const toss = bump(t, 25.4, 25.8) + bump(t, 25.95, 26.35);
       s.p.head.rotation -= 0.05 + 0.2 * toss;
     },
   };
@@ -251,13 +251,13 @@ function pyranda(t: number, speaks: Speaks): Acting {
       s.p.head.y += 1.6 * reads;
       // Ears back.
       s.p.ears.rotation = 0.2 + 0.04 * Math.sin(t * 2.2);
-      s.shut(blinks(t, [11, 12.6, 19.4, 25.3, 26.7]));
+      s.shut(blinks(t, [11, 12.6, 19.1, 24.9, 26.3]));
     },
   };
 }
 function mossloth(t: number, speaks: Speaks): Acting {
   // Out at the step; then, as slowly, down to the box.
-  const looksOut = 1 - ease(t, 22.65, 23.05);
+  const looksOut = 1 - ease(t, 22.25, 22.65);
   return {
     facing: "right",
     mouth: speaks(t, "mossloth") ?? "own",
@@ -269,7 +269,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
         s.p.head.y += 1.6 * (1 - looksOut);
       }
       s.p.head.y += 0.9 * effort(speaks, t, "mossloth");
-      s.shut(blinks(t, [11.2, 22.85, 26], 0.42));
+      s.shut(blinks(t, [11.2, 22.45, 25.6], 0.42));
     },
   };
 }

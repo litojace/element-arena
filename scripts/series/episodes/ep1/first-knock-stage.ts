@@ -232,7 +232,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
       p.head.y += 0.9 * effort(speaks, t, "mossloth");
       p.head.y += 2.6 * bump(t, BEATS.nods, BEATS.nods + 0.65);
       // (Not while its paw is up.)
-      s.shut(blinks(t, [3.7, 7.7, 13, 16.3, 20.5, 22.6], 0.42));
+      s.shut(blinks(t, [3.7, 7.7, 13, 16.3, 20.5, 22.3], 0.42));
     },
   };
 }

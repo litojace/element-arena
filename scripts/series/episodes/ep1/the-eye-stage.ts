@@ -99,7 +99,7 @@ const voltkit = (t: number): Acting => ({
     seated(s, "voltkit");
     alive(s, t, 3, 1);
     s.p.head.rotation += 0.1 * bump(t, 0.4, 2.4) - 0.1 * bump(t, 2.6, 4.6);
-    s.shut(blinks(t, [0.9, 3, 6.4, 8.6, 11.6]));
+    s.shut(blinks(t, [0.9, 3, 6.4, 8.6, 12]));
   },
 });
 const pyranda = (t: number): Acting => ({
@@ -113,7 +113,7 @@ const pyranda = (t: number): Acting => ({
     s.p.head.y += 2.2;
     s.p.head.rotation -= 0.05;
     s.p.ears.rotation = 0.16;
-    s.shut(blinks(t, [1.6, 4.1, 7.7, 11.3]));
+    s.shut(blinks(t, [1.6, 4.1, 7.7, 11.7]));
   },
 });
 const mossloth = (t: number): Acting => ({
@@ -122,7 +122,7 @@ const mossloth = (t: number): Acting => ({
   act(s) {
     seated(s, "mossloth");
     alive(s, t, 1.3, 1);
-    s.shut(blinks(t, [2.2, 6, 10.2], 0.42));
+    s.shut(blinks(t, [2.2, 6, 10.6], 0.42));
   },
 });
 

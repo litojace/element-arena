@@ -26,21 +26,21 @@ export const AT_DOOR = {
   toLabel: 10.4,
   toTag: 13.1,
   toVoltkit: 14,
-  toTen: 17.7,
+  toTen: 17.6,
   /** "What's the ten for?" */
-  asked: 19.3,
+  asked: 18.95,
   /** He has no answer: the stars in his eyes go out, he looks down at the ten,
    *  and three dots come one by one, stand, and go. */
-  toStep: 21.2,
-  dims: 21.3,
-  looksDown: 21.5,
-  dots: [21.55, 21.75, 21.95],
-  dotsGo: 22.55,
-  toMossloth: 22.6,
-  toLift: 24.7,
+  toStep: 20.8,
+  dims: 20.95,
+  looksDown: 21.17,
+  dots: [21.1, 21.35, 21.6],
+  dotsGo: 22.15,
+  toMossloth: 22.2,
+  toLift: 24.3,
   /** And with his own word they are back. */
-  shines: 24.85,
-  seconds: 28,
+  shines: 24.45,
+  seconds: 27.6,
 } as const;
 
 /** Voltkit and the box, with room to hop. */
@@ -91,30 +91,31 @@ export const AT_THE_DOOR: SceneScript = {
       id: "easy",
       who: "voltkit",
       text: "“The last door.” End of the road. Easy!",
-      at: 14.05,
-      until: 17.65,
+      at: 14.3,
+      until: AT_DOOR.toTen,
+      early: 0.25,
     },
     {
       id: "ten-for",
       who: "pyranda",
       text: "Wait… what’s the ten for?",
-      at: 18.05,
-      until: 21.1,
+      at: 17.7,
+      until: 20.7,
       faint: true,
     },
     {
       id: "it-knocked",
       who: "mossloth",
       text: "…It knocked.",
-      at: 23.05,
-      until: 24.6,
+      at: 22.65,
+      until: 24.2,
     },
     {
       id: "cool",
       who: "voltkit",
       text: "Cool, cool. Grab a corner.",
-      at: 24.75,
-      until: 27.65,
+      at: 24.35,
+      until: 27.25,
     },
   ],
   screams: [],
@@ -123,8 +124,8 @@ export const AT_THE_DOOR: SceneScript = {
       // Eyes like stars; then very sure of itself.
       { from: 0, mood: "normal" },
       { from: AT_DOOR.toVoltkit, mood: "determined", gaze: "down" },
-      { from: 14.95, mood: "normal" },
-      { from: 16.4, mood: "happy" },
+      { from: 15.15, mood: "normal" },
+      { from: 16.6, mood: "happy" },
       // Asked, he looks up at Pyranda; and his eyes stay open from here on.
       { from: AT_DOOR.asked, ...AT_A_LOSS, gaze: "right" },
       ...(
@@ -132,12 +133,12 @@ export const AT_THE_DOOR: SceneScript = {
           { from: AT_DOOR.dims, ...AT_A_LOSS, gaze: "right", dims: 0.2 },
           { from: AT_DOOR.looksDown, ...AT_A_LOSS, gaze: "down-right" },
           // (To who speaks.)
-          { from: 23.1, ...AT_A_LOSS, gaze: "left" },
+          { from: 22.7, ...AT_A_LOSS, gaze: "left" },
           { from: AT_DOOR.toLift, ...AT_A_LOSS },
         ] as const
       ).map((it) => ({ ...it, plain: true, sudden: true })),
       { from: AT_DOOR.shines, ...AT_A_LOSS, dims: 0.2, sudden: true },
-      { from: 25.25, mood: "normal" },
+      { from: 24.85, mood: "normal" },
     ],
     pyranda: [
       { from: 0, mood: "surprised" },
@@ -171,9 +172,9 @@ export const AT_THE_DOOR: SceneScript = {
       view: { x: 629, y: 578, zoom: 8.7 },
     },
     cut(AT_DOOR.toVoltkit, { x: 634, y: 483, zoom: 3.72 }),
-    { at: AT_DOOR.toVoltkit, until: 17.6, view: { x: 638, y: 484, zoom: 3.8 } },
+    { at: AT_DOOR.toVoltkit, until: 17.5, view: { x: 638, y: 484, zoom: 3.8 } },
     cut(AT_DOOR.toTen, { x: 692, y: 481, zoom: 3.4 }),
-    { at: AT_DOOR.toTen, until: 21.1, view: { x: 692, y: 485, zoom: 3.48 } },
+    { at: AT_DOOR.toTen, until: 20.7, view: { x: 692, y: 485, zoom: 3.48 } },
     // (Room over his head for the dots, and the box down to its number.)
     cut(AT_DOOR.toStep, { x: 621, y: 495, zoom: 4.28 }),
     {

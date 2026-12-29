@@ -24,9 +24,9 @@ const ON_HEAD = ["ears", "earFar", "flame"] as const;
 const MEANT = [
   // Voltkit asleep hangs its head, and the ears hang on the neck's own line:
   // a pose the owner approved. Leave it.
-  { who: "voltkit right", off: 1.3, from: 132, to: 136.2 },
+  { who: "voltkit right", off: 1.3, from: 128.7, to: 132.9 },
   // It lands, pressed flat for four frames, its head hanging.
-  { who: "voltkit left", off: 1.4, from: 109.3, to: 109.5 },
+  { who: "voltkit left", off: 1.4, from: 106, to: 106.2 },
 ] as const;
 const mayBeOff = (name: string, t: number) =>
   MEANT.find(
