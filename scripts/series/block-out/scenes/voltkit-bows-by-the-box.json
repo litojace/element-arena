@@ -1,0 +1,69 @@
+{
+  "about": "Episode 4: bow",
+  "place": "room",
+  "camera": {
+    "middle": [-10, 40],
+    "wide": 170
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    },
+    {
+      "is": "box",
+      "room": [0, -22.5, 0],
+      "deep": 45,
+      "over": 1.5,
+      "lid": 12
+    }
+  ],
+  "touches": [
+    ["forearmR", "lid"],
+    ["footL", "floor"],
+    ["footR", "floor"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [-50.42, 0.03, 12.2],
+      "body": {
+        "faces": "camera",
+        "bow": 37.26,
+        "lean": 0,
+        "turn": 0
+      },
+      "paws": {
+        "R": {
+          "on": "lid.left",
+          "at": [8.63, 0.69]
+        },
+        "L": {
+          "body": [-14.08, -5.94, -21.31]
+        }
+      },
+      "feet": {
+        "L": {
+          "sole": [-57.22, 1.47, 0]
+        },
+        "R": {
+          "sole": [-45.24, 2.01, 0]
+        }
+      },
+      "squash": {
+        "armL": 1.1,
+        "armR": 1.1
+      },
+      "head": {
+        "bow": 28.31,
+        "lean": 0,
+        "turn": 0
+      },
+      "tail": {
+        "turn": 164.73,
+        "lift": 4.04
+      }
+    }
+  ]
+}
