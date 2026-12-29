@@ -14,6 +14,7 @@ import { roundThePipe } from "../props/round-the-pipe";
 import { underTheTank } from "../props/under-the-tank";
 import { DAWN } from "../roof/night";
 import { along, facing } from "../roof/views";
+import { CAB_SUNK } from "./cab-sinks";
 import type { RoofShot } from "./shot";
 
 const MORNING = { night: DAWN } as const;
@@ -233,11 +234,11 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
   {
     shot: 60,
     lens: PAST_THE_PIPE,
-    state: { ...MORNING, sunk: 0.03 },
+    state: { ...MORNING, sunk: CAB_SUNK.farOff.to },
     staged: (ready) => ({
-      box: boxInCab(0.03, PAST_THE_PIPE),
+      box: boxInCab(CAB_SUNK.farOff.to, PAST_THE_PIPE),
       who: [
-        ...riders(ready, 0.03, PYRANDA_FROM_ASIDE),
+        ...riders(ready, CAB_SUNK.farOff.to, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ facing: "left", mood: "happy", mouth: "open" },
           arms: both(SIDE.farReaches, SIDE.reaches),
@@ -250,25 +251,25 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
   {
     shot: 61,
     lens: INTO_THE_CAB,
-    state: { ...MORNING, sunk: 0.1 },
+    state: { ...MORNING, sunk: CAB_SUNK.close.to },
     staged: (ready) => ({
-      who: riders(ready, 0.1),
-      box: boxInCab(0.1, INTO_THE_CAB),
+      who: riders(ready, CAB_SUNK.close.to),
+      box: boxInCab(CAB_SUNK.close.to, INTO_THE_CAB),
     }),
   },
   {
     shot: 62,
     lens: ALL_OF_IT,
-    state: { ...MORNING, sunk: 0.03 },
+    state: { ...MORNING, sunk: CAB_SUNK.atRest.to },
     staged: (ready) => ({
       who: [
-        ...riders(ready, 0.03, PYRANDA_FROM_ASIDE),
+        ...riders(ready, CAB_SUNK.atRest.to, PYRANDA_FROM_ASIDE),
         byThePipe(ready, {
           ...{ mood: "happy", mouth: "open", arms: both(FRONT.shows) },
         }),
       ],
       things: [roundThePipe({ x: -0.1, y: 0 })],
-      box: boxInCab(0.03, ALL_OF_IT),
+      box: boxInCab(CAB_SUNK.atRest.to, ALL_OF_IT),
     }),
   },
 ];

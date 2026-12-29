@@ -2,6 +2,7 @@
  *  stands still to be counted. */
 import { alive } from "../../../engine/acting";
 import { mix } from "../../../engine/time";
+import { CAB_SUNK } from "../shots/cab-sinks";
 import {
   boxInCab,
   INTO_THE_CAB,
@@ -10,12 +11,12 @@ import {
 } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
 
-const SINKS = { seconds: 1.2, from: 0.04, to: 0.17 } as const;
+const SECONDS = 1.2;
 export const SINKS_WITH_THE_7: Clip = {
   shot: shotOf(SECOND_VISITOR, 61),
-  seconds: SINKS.seconds,
+  seconds: SECONDS,
   moves(t, _, ready) {
-    const sunk = mix(SINKS.from, SINKS.to, t / SINKS.seconds);
+    const sunk = mix(CAB_SUNK.close.from, CAB_SUNK.close.to, t / SECONDS);
     return {
       state: { sunk },
       box: boxInCab(sunk, INTO_THE_CAB),

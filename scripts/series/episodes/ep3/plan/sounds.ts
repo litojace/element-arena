@@ -4,6 +4,7 @@ import {
   BADGE_CLINKS_AT,
   CLINKS,
   DROP_FALLS_AT,
+  THICK_DROP,
   GOES_OUT,
   KNOCKS,
   LANDINGS,
@@ -165,8 +166,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "37": [one("fire-swells", 0.1, "far", { for: 1.1 })],
   "39": [
     one("ink-creeps", 0, "under", { for: 0.55 }),
-    // (It is in the air from 0.92 on; this is where it lands.)
-    one("ink", 1.24, "beside"),
+    one("ink", THICK_DROP.lands, "beside"),
   ],
   "41": [one("rustle", 0.08, "far", { for: 0.9 })],
   "42": [

@@ -7,7 +7,9 @@ import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
+import { THICK_DROP } from "../plan/moments";
 import { hatOn } from "../props/hat-on";
+import { HEAD_PARTS, raisedHead } from "../props/raised-head";
 import { upright } from "../roof/placed-art";
 import { AROUND_THE_FLAME, DARK, DROPS_AT } from "../shots/by-the-flame";
 import { changed } from "./changed";
@@ -48,12 +50,18 @@ const FLAME_COMES_BACK: Clip = {
 /** What slides along the pipe stops; then nothing; then one drop, that has
  *  been gathering there. */
 const SLID_UNTIL = 0.55,
-  DROP = { grows: [0.56, 0.9], falls: 0.92, pull: 9.8 } as const;
+  GATHERS = [0.56, 0.8] as const;
+/** They wait for what comes after it, and look up where it came from. */
+const TO_THE_PIPE = [THICK_DROP.lands + 0.06, THICK_DROP.lands + 0.22] as const;
 const LOOKS_UP: Partial<Record<Actor["id"], number>> = {
   coilemur: 0.38,
   voltkit: 0.5,
   pyranda: 0.6,
 };
+/** Its head goes back about its neck, up and to the left, further than the rig
+ *  lets it: `far` degrees, clockwise from the front and from its left side. */
+const headBack = (far: number, looksUp: number, bowed = 0) =>
+  raisedHead(far * looksUp, mix(bowed, bowed - 5, looksUp));
 const ONE_THICK_DROP: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 39),
   seconds: 1.8,
@@ -64,9 +72,12 @@ const ONE_THICK_DROP: Clip = {
   },
   moves(t, { who, things = [], lights }, { drop }) {
     const [quilt] = things,
-      grown = ease(t, ...DROP.grows),
-      up =
-        DROPS_AT.up - (DROP.pull / 2) * Math.max(0, t - DROP.falls) ** 2 * 1.4;
+      grown = ease(t, ...GATHERS),
+      fallen =
+        Math.max(0, t - THICK_DROP.falls) /
+        (THICK_DROP.lands - THICK_DROP.falls),
+      up = DROPS_AT.up * (1 - fallen ** 2),
+      looksUp = ease(t, ...TO_THE_PIPE);
     const looks = (id: keyof typeof LOOKS_UP, pace: number) => {
       const at = LOOKS_UP[id]!;
       return {
@@ -75,7 +86,7 @@ const ONE_THICK_DROP: Clip = {
           alive(s, t, pace, 0.6);
           s.shut(blinks(t, [at - 0.08]));
           // They start, a little, as it lands.
-          s.move(0, -1.4 * bump(t, 1.56, 1.76));
+          s.move(0, -1.4 * bump(t, THICK_DROP.lands, THICK_DROP.lands + 0.2));
         },
       } satisfies Partial<Actor>;
     };
@@ -83,9 +94,26 @@ const ONE_THICK_DROP: Clip = {
       lights: byFlame(lights, t),
       who: changed(who, {
         mossloth: { act: (s) => alive(s, t, 1.1, 0.9) },
-        voltkit: looks("voltkit", 3.2),
-        coilemur: looks("coilemur", 2),
-        pyranda: looks("pyranda", 4),
+        voltkit: {
+          ...looks("voltkit", 3.2),
+          act(s) {
+            looks("voltkit", 3.2).act(s);
+            tilts(s, 14 * looksUp);
+          },
+        },
+        coilemur: {
+          ...looks("coilemur", 2),
+          before: [headBack(15, looksUp, 4)],
+        },
+        pyranda: {
+          ...looks("pyranda", 4),
+          ...(looksUp > 0
+            ? {
+                ...{ facing: "left" as const, legs: undefined },
+                ...{ without: HEAD_PARTS, before: [headBack(30, looksUp)] },
+              }
+            : {}),
+        },
       }),
       things: [
         quilt,

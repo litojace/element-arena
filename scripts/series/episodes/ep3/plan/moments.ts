@@ -25,6 +25,9 @@ export const GOES_OUT = {
 /** Shot 43: KNOCK. KNOCK-KNOCK. */
 export const KNOCKS = [0.5, 1.02, 1.22] as const;
 
+/** Shot 39: the thick drop lets go of the pipe, and is heard and seen to
+ *  land. */
+export const THICK_DROP = { falls: 0.82, lands: 1.24 } as const;
 /** Shot 47b: the drop lets go of the cat's chin. */
 export const DROP_FALLS_AT = 1.08;
 

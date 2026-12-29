@@ -6,6 +6,7 @@ import { ease } from "../../../engine/time";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { coilTail } from "../props/coil-tail";
+import { CAB_SUNK } from "../shots/cab-sinks";
 import {
   AT_THE_CAB,
   boxInCab,
@@ -18,10 +19,9 @@ import { shotOf, type Clip } from "./clip";
 const SECONDS = 2.5;
 /** The doors shut, the 7 is held, and the cab is off, slowly at first. */
 const DOORS = [0.05, 0.5] as const,
-  SINKS_AT = 1.35,
-  SUNK = 0.14;
+  SINKS_AT = 1.35;
 const sunkAt = (t: number) =>
-  SUNK * (Math.max(0, t - SINKS_AT) / (SECONDS - SINKS_AT)) ** 2;
+  CAB_SUNK.leaves.to * (Math.max(0, t - SINKS_AT) / (SECONDS - SINKS_AT)) ** 2;
 
 /** A raised arm waves; one that hangs stays as it is. */
 const RAISED = 90;
