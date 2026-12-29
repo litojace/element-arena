@@ -110,7 +110,9 @@ export const AT_THE_DOOR: SceneScript = {
       { from: AT_DOOR.toVoltkit, mood: "determined", gaze: "down" },
       { from: 14.95, mood: "normal" },
       { from: 16.4, mood: "happy" },
-      { from: AT_DOOR.toLift, mood: "happy" },
+      // Nobody has an answer; and then it doesn't matter.
+      { from: AT_DOOR.toStep, mood: "normal", gaze: "down" },
+      { from: AT_DOOR.toMossloth, mood: "happy" },
     ],
     pyranda: [
       { from: 0, mood: "surprised" },
@@ -147,11 +149,12 @@ export const AT_THE_DOOR: SceneScript = {
     { at: AT_DOOR.toVoltkit, until: 17.6, view: { x: 638, y: 453, zoom: 4.4 } },
     cut(AT_DOOR.toTen, { x: 690, y: 474, zoom: 3.8 }),
     { at: AT_DOOR.toTen, until: 21.1, view: { x: 690, y: 478, zoom: 3.92 } },
-    cut(AT_DOOR.toStep, { x: 536, y: 577, zoom: 13 }),
+    // (The box, all of it, and the wet boards beside it: nobody there.)
+    cut(AT_DOOR.toStep, { x: 605, y: 490, zoom: 4.7 }),
     {
       at: AT_DOOR.toStep,
       until: AT_DOOR.toMossloth,
-      view: { x: 536, y: 579, zoom: 13.3 },
+      view: { x: 606, y: 491, zoom: 4.8 },
     },
     cut(AT_DOOR.toMossloth, { x: 571, y: 486, zoom: 3.75 }),
     cut(AT_DOOR.toLift, LIFT),
