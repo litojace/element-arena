@@ -487,7 +487,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "La estela dura el doble y ralentiza.",
   "spire.pair.feast.name": "Bufé Libre",
   "spire.pair.feast.text":
-    "Cosecha también llena un escudo mayor. Contra un jefe, cada 10 golpes.",
+    "Cosecha también llena un escudo mayor. Contra un jefe, cada 30 golpes.",
   "spire.pair.encore.name": "¡Otra, Otra!",
   "spire.pair.encore.text": "Un escudo roto devuelve parte de la definitiva.",
   "spire.mechanic.eruption.borrowed": "las erupciones de Cragmuff",

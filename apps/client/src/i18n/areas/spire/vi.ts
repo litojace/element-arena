@@ -484,7 +484,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "Vệt điện lâu gấp đôi, làm chậm kẻ địch.",
   "spire.pair.feast.name": "Ăn Buffet",
   "spire.pair.feast.text":
-    "Thu Hoạch nạp luôn khiên to hơn. Với boss, cứ 10 đòn trúng nạp một lần.",
+    "Thu Hoạch nạp luôn khiên to hơn. Với boss, cứ 30 đòn trúng nạp một lần.",
   "spire.pair.encore.name": "Diễn Lại Đi",
   "spire.pair.encore.text": "Khiên vỡ thì hồi lại một phần Tuyệt chiêu.",
   "spire.mechanic.eruption.borrowed": "phun trào của Cragmuff",

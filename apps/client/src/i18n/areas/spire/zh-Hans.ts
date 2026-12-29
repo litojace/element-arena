@@ -464,7 +464,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "尾迹时间翻倍，还能减速。",
   "spire.pair.feast.name": "自助畅吃",
   "spire.pair.feast.text":
-    "收割也能充护盾，上限更高。打首领时，每命中 10 次充一次。",
+    "收割也能充护盾，上限更高。打首领时，每命中 30 次充一次。",
   "spire.pair.encore.name": "安可",
   "spire.pair.encore.text": "护盾破碎时返还部分大招能量。",
   "spire.mechanic.eruption.borrowed": "Cragmuff 的喷发",

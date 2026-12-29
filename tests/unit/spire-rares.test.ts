@@ -263,7 +263,7 @@ describe("the pairs", () => {
     f.a.heal(f.me, 1000);
     expect(shown(f.a, f.me)?.ward).toBeCloseTo(SPIRE_PAIR.feast.share, 2);
   });
-  it("All You Can Eat: on a boss, every tenth hit fills it", () => {
+  it("All You Can Eat: on a boss, every so many hits fill it", () => {
     const f = fight({ harvest: 2, overflow: 1 });
     f.me.hp = 20;
     for (let i = 1; i < SPIRE_PAIR.feast.bossEvery; i++) hitBoss(f);

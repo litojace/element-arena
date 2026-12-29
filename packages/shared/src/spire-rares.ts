@@ -106,9 +106,11 @@ export const SPIRE_PAIR = {
   livewire: { fade: 2.4, slow: 0.8 },
   /**
    * What Harvest heals goes to the shield too, which holds more. A boss has
-   * no Echoes to finish: every `bossEvery`-th hit on it counts as one.
+   * no Echoes to finish: every `bossEvery`-th hit on it counts as one. That
+   * is what the pair is worth at a boss: +3 points of a climb without it,
+   * +11 at every 25th hit, +19 at every 10th (the other rares: 0 to +6).
    */
-  feast: { share: 0.3, bossEvery: 10 },
+  feast: { share: 0.3, bossEvery: 30 },
   /** Ultimate charge a broken shield gives back (of 1). */
   encore: { refund: 0.25 },
 } as const;

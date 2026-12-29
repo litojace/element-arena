@@ -470,7 +470,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "자국이 두 배 오래 남고 적이 느려져요.",
   "spire.pair.feast.name": "무한 리필",
   "spire.pair.feast.text":
-    "수확도 더 큰 보호막을 채워요. 보스는 10번 맞힐 때마다 채워요.",
+    "수확도 더 큰 보호막을 채워요. 보스는 30번 맞힐 때마다 채워요.",
   "spire.pair.encore.name": "앙코르",
   "spire.pair.encore.text": "보호막이 깨지면 궁극기가 일부 돌아와요.",
   "spire.mechanic.eruption.borrowed": "Cragmuff의 추격 분화",
