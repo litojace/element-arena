@@ -4,7 +4,7 @@ For the council, from episode 5 on. Approved scripts keep their lines.
 
 ## Every shot names its camera
 
-The owner's standing rule (December 29, 2026): what has to be right in physics or perspective from several angles is measured in
+The owner's standing rule (December 28, 2026, PT): what has to be right in physics or perspective from several angles is measured in
 Blender first, starting with the box. The box no longer shows one view in every shot. So each shot in a script says:
 
 | What       | Choices                                                                         |
