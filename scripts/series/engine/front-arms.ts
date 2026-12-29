@@ -30,6 +30,8 @@ const THINS: Record<Armed, number> = {
   voltkit: 0,
   pyranda: 0.34,
   mossloth: 0.34,
+  cindrake: 0.34,
+  coilemur: 0.34,
 };
 const SIDES: readonly ArmPart[] = ["armL", "armR"];
 /** The line up both sides of an open torso; of one an arm folds in before, the
