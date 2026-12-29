@@ -93,7 +93,9 @@ const ALL_NIGHT = lineIn(50, "ep3-21-pyranda"),
   LONG_BLINK = lineIn(50, "ep3-22-mossloth");
 /** One eye, slowly, and only one. */
 const OPENS = [3.65, 4.05] as const,
-  SHUTS = [5.9, 6.15] as const;
+  SHUTS = [5.9, 6.15] as const,
+  /** Pyranda hears it, and looks. */
+  HEARS = 4;
 const BLINKED_ONCE: Clip = {
   shot: shotOf(MORNING_SHOTS, 50),
   seconds: 6.3,
@@ -104,7 +106,7 @@ const BLINKED_ONCE: Clip = {
   moves(t, { who, ...rest }, ready) {
     const { sleepers } = sleepsOn(ready, ["mossloth"], 6 + t),
       open = ease(t, ...OPENS) * (1 - ease(t, ...SHUTS)),
-      hears = ease(t, 4.0, 4.3);
+      hears = ease(t, HEARS, HEARS + 0.3);
     const mossloth = sleepers.map((it): Actor =>
       open <= 0
         ? it
@@ -132,9 +134,9 @@ const BLINKED_ONCE: Clip = {
           who.filter(({ id }) => id === "pyranda"),
           {
             pyranda: {
-              mood: t < 3.9 ? "surprised" : "worried",
+              mood: t < HEARS ? "surprised" : "worried",
               mouth: saying(ALL_NIGHT, t, "small" as const, "surprised"),
-              gaze: t < 4.0 ? undefined : "left",
+              gaze: t < HEARS ? undefined : "left",
               arms: turning(
                 both({ upper: 78, fore: 168 }),
                 both({ upper: 72, fore: 150 }),

@@ -1,8 +1,7 @@
 /** In the page: a clip, moment by moment. For film-clip.mts. */
 import type { CharacterId } from "@arena/shared";
 import { FRAME } from "../../../engine/camera";
-import { plainFacesOf, type FaceTable } from "../../../engine/faces";
-import { isEverydayFace } from "../../../../../apps/client/src/art/story-faces";
+import type { FaceTable } from "../../../engine/faces";
 import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
 import { tailSeen } from "../../../engine/tail-faults";
@@ -12,6 +11,7 @@ import { createRoofStage } from "../roof-stage";
 import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
 import { SCENERY } from "../scenery/all";
 import { CLIPS } from "./all";
+import { unnamedInClip } from "./named-faces";
 
 /** What its still needs and what the clip adds. */
 const everyFace = (still: FaceTable, more: FaceTable): FaceTable =>
@@ -58,24 +58,6 @@ const threeEars = (who: readonly Actor[]) =>
     )
     .map(({ id }) => `${id} has three ears: \`turned.ears\` from the side`);
 
-/** Eyes without their sparkle are drawn only for the faces a table names as
- *  plain; any other's are a black square with a green edge. */
-const noPlainEyes = (who: readonly Actor[], table: FaceTable) =>
-  who
-    .filter(({ plain }) => plain)
-    .map(({ id, mood = "normal", gaze }) => ({ id, mood, gaze }))
-    .filter(
-      ({ id, ...face }) =>
-        !isEverydayFace(face) &&
-        !plainFacesOf(table, id).some(
-          (it) => it.mood === face.mood && it.gaze === face.gaze,
-        ),
-    )
-    .map(
-      ({ id, mood, gaze }) =>
-        `${id} has no plain eyes for "${mood}${gaze ? ` ${gaze}` : ""}": the clip's faces must name it with plain: true`,
-    );
-
 async function openClip(fonts: FontUrls, number: number) {
   const clip = CLIPS.find((it) => it.shot.shot === number);
   if (!clip)
@@ -86,12 +68,18 @@ async function openClip(fonts: FontUrls, number: number) {
     ready = await createRoofThings(),
     still = shot.staged(ready),
     table = everyFace(facesOf(still.who), faces),
-    stage = await createRoofStage(
-      fonts,
-      still.who.map(({ id }) => id),
+    unnamed = unnamedInClip(
+      seconds,
+      (t) => moves(t, still, ready).who ?? still.who,
       table,
-      numberIn(shot),
     );
+  if (unnamed.length) throw new Error(`Shot ${number}: ${unnamed.join("; ")}`);
+  const stage = await createRoofStage(
+    fonts,
+    still.who.map(({ id }) => id),
+    table,
+    numberIn(shot),
+  );
   let last: number | undefined;
   return {
     seconds,
@@ -115,7 +103,6 @@ async function openClip(fonts: FontUrls, number: number) {
         url: canvas.toDataURL("image/jpeg", 0.92),
         faults: [
           ...threeEars(who),
-          ...noPlainEyes(who, table),
           ...tails!.drawn.flatMap((it) =>
             tailSeen(it).faults.map((fault) => `${it.who}'s tail: ${fault}`),
           ),
