@@ -312,8 +312,8 @@ describe("Shop live previews", () => {
     expect(mock.loop.running).toBe(true);
     expect(mock.destroy).toHaveBeenCalledWith(true);
   });
-  // A slow phone tells of a stage hidden, then shown, at once: the first of
-  // the two left a winner standing still on the results for good (CI, 29 Dec).
+  // A slow phone tells of a stage hidden, then shown, at once: going by the
+  // first of the two would leave the fighter standing still.
   it("goes by the last of several notices about its stage", () => {
     const { host } = preview();
     draw();
