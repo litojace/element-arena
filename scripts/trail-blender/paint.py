@@ -34,6 +34,7 @@ class Air:
     most: float
     lift: str
     warm: str
+    pen: float = 1.0  # how heavy the pen is: lighter on what is far
 
 
 @dataclass(frozen=True)
@@ -83,7 +84,7 @@ class Layer:
 
 
 # ---------------------------------------------------------------- the pen
-def pen(layer):
+def pen(layer, weight):
     """Where the pen goes: round every thing where it stands before something
     else, thinner inside it, thinnest along its folds, and lightly along the
     crest of a hill. Never on grass, clouds or the sky."""
@@ -107,10 +108,10 @@ def pen(layer):
         put(fold, thing & (bend > 0.6) & ~other)
         put(crest, (nearer == GROUND) & (further != GRASS) & (np.abs(jump) > 0.6))
     inner &= ~outline
-    s = lambda mask, width: np.clip(width * layer.scale / 2 + 0.6 - nd.distance_transform_edt(~mask), 0, 1).astype(F) if mask.any() else np.zeros((h, w), F)
+    s = lambda mask, width: np.clip(width * weight * layer.scale / 2 + 0.6 - nd.distance_transform_edt(~mask), 0, 1).astype(F) if mask.any() else np.zeros((h, w), F)
     # a hand presses harder here and lighter there
     press = 0.75 + 0.5 * layer.cloudy(60, 61, 3)
-    return np.clip(np.maximum.reduce([s(outline, 1.7) * 0.86, s(inner, 1.0) * 0.46, s(fold, 0.8) * 0.30, s(crest, 1.1) * 0.40]) * press, 0, 1)
+    return np.clip(np.maximum.reduce([s(outline, 1.7) * 0.86, s(inner, 1.0) * 0.46, s(fold, 0.8) * 0.30, s(crest, 1.1) * 0.40]) * press * weight ** 0.5, 0, 1)
 
 
 # -------------------------------------------------------- light and air
@@ -119,7 +120,7 @@ def light(layer, air):
     the shade."""
     img = layer.colour
     lum = img.mean(-1, keepdims=True)
-    img = lum + (img - lum) * 1.12
+    img = lum + (img - lum) * 1.05
     n = layer.normal
     sun = layer.blur(np.clip(-n[..., 0] * 0.62 - n[..., 1] * 0.12 + n[..., 2] * 0.55, -1, 1), 0.8)[..., None]
     img = img * (1 + np.clip(sun - 0.35, 0, 1) * np.array([0.34, 0.22, 0.04], F)) + np.clip(0.2 - sun, 0, 1) * np.array([0.03, 0.01, 0.07], F)
@@ -138,11 +139,11 @@ def finish(layer, img, ink):
     """The brush's wander, a little sharpening, the pen and the paper."""
     h, w = layer.shape
     u, v = np.meshgrid(np.arange(w, dtype=F), np.arange(h, dtype=F))
-    drift = lambda seed: (layer.cloudy(13, seed, 3) - 0.5) * 3.4 * layer.scale
+    drift = lambda seed: (layer.cloudy(24, seed, 2) - 0.5) * 2.0 * layer.scale
     img = cv2.remap(img.astype(F), u + drift(31), v + drift(32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     img = np.clip(img + (img - cv2.GaussianBlur(img, (0, 0), 1.2 * layer.scale)) * 0.40, 0, 1)
     img = mix(img, np.clip(img * 0.22 + np.array([0.135, 0.075, 0.075], F), 0, 1), ink)
-    paper = 1 + (layer.cloudy(5, 77, 3) - 0.5)[..., None] * 0.07 + (layer.cloudy(260, 78, 4) - 0.5)[..., None] * 0.07
+    paper = 1 + (layer.cloudy(5, 77, 3) - 0.5)[..., None] * 0.045 + (layer.cloudy(260, 78, 4) - 0.5)[..., None] * 0.07
     return np.clip(img * paper, 0, 1)
 
 
@@ -186,7 +187,7 @@ def main(work, name):
     air, camera = land.AIR[layer.meta["layer"]], land.CAMERAS[layer.meta["layer"]]
     away = haze(layer, air, camera)
     img = mix(light(layer, air), rgb(air.haze), away)
-    ink = pen(layer) * (1 - np.clip(away * 1.1, 0, 0.8))
+    ink = pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
     solid = layer.alpha * layer.blur((layer.kind != SOFT).astype(F), 0.2)
     if layer.meta["layer"] == "far":
         img = mix(paint_clouds(layer, land.SKY, paint_sky(layer, land.SKY)), img, solid)

@@ -1,7 +1,7 @@
 /**
  * The trails' painted pictures, as the game loads them (docs/story-trail.md):
- * WebP made by scripts/trail-paint from trail/paint/, never painted in the
- * game. `loadTrailPictures` downloads and decodes a chapter's pictures, and
+ * WebP made by scripts/trail-paint from trail/paint/, or modeled in Blender
+ * by scripts/trail-blender and cut into pieces, never painted in the game. `loadTrailPictures` downloads and decodes a chapter's pictures, and
  * the comic's clouds and birds its sky borrows (its place's own; none by
  * night), before its trail shows
  * (so no ink flashes before the painting), and keeps them for the next
@@ -9,6 +9,7 @@
  */
 import { pictureReady } from "../../../art/picture-ready";
 import { pictureUrl as comicPictureUrl } from "../../comic/scenery/pictures";
+import pieces from "./painted/pieces.json";
 import { BEFORE } from "./trail-turns";
 
 const URLS = import.meta.glob<string>("./painted/*.webp", {
@@ -17,10 +18,24 @@ const URLS = import.meta.glob<string>("./painted/*.webp", {
   import: "default",
 });
 
+/** A layer's picture: one file, or the pieces of a modeled one, which a
+ *  phone decodes only as they come into view. */
+export type LayerPicture =
+  string | { aspect: number; pieces: readonly PicturePiece[] };
+
+/** One piece, and where it lies in its layer, in percent. */
+export interface PicturePiece {
+  url: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 /** A chapter's pictures, by layer. */
 export interface TrailPictures {
-  far: string;
-  ground: string;
+  far: LayerPicture;
+  ground: LayerPicture;
   /** What drifts over the sky; none by night. */
   clouds?: string;
   birds?: string;
@@ -29,7 +44,8 @@ export interface TrailPictures {
 /** The comic's pictures that move over each chapter's sky. */
 const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
   {
-    c1: { clouds: "vale-clouds", birds: "vale-birds" },
+    // Its clouds are painted with the sky (scripts/trail-blender).
+    c1: { birds: "vale-birds" },
     c2: { clouds: "shallows-clouds", birds: "vale-birds" },
     // Night: its moonlit clouds are painted with the sky, no bird is up.
     c3: {},
@@ -45,6 +61,54 @@ const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
     finale: {},
   };
 
+/** Where the pieces of each modeled picture lie (scripts/trail-blender). */
+const CUT: Readonly<
+  Record<
+    string,
+    { aspect: number; pieces: (Omit<PicturePiece, "url"> & { file: string })[] }
+  >
+> = pieces;
+
+/** A picture by its file's name, or by its pieces' when it was cut. */
+function picture(name: string): LayerPicture | undefined {
+  const cut = CUT[name];
+  if (!cut) return URLS[`./painted/${name}.webp`];
+  return {
+    aspect: cut.aspect,
+    pieces: cut.pieces.map(({ file, ...place }) => ({
+      ...place,
+      url: URLS[`./painted/${file}.webp`],
+    })),
+  };
+}
+
+/** Every file a layer's picture is made of. */
+const filesOf = (layer: LayerPicture | undefined) =>
+  !layer
+    ? []
+    : typeof layer === "string"
+      ? [layer]
+      : layer.pieces.map((p) => p.url);
+
+/** A layer's picture as markup. Decoded by now (trailPicturesReady): "async"
+ *  would still let the view show some frames before its painting: stops and
+ *  a road on black. */
+export function layerMarkup(cls: string, layer: LayerPicture | undefined) {
+  const image = (attributes: string, url: string) =>
+    `<img class="${attributes}" src="${url}" alt="" decoding="sync" draggable="false">`;
+  if (!layer) return "";
+  if (typeof layer === "string") return image(cls, layer);
+  const cut = layer.pieces
+    .map((p) =>
+      image(
+        `wt-piece" style="left:${p.left}%;top:${p.top}%;width:${p.width}%;height:${p.height}%`,
+        p.url,
+      ),
+    )
+    .join("");
+  return `<div class="${cls}" style="--aspect:${layer.aspect}">${cut}</div>`;
+}
+
 /**
  * The addresses of a chapter's pictures, or null when it has none yet.
  * `turned`: as its place looks in the end, or before that (trail-turns.ts).
@@ -54,10 +118,8 @@ export function trailPictureUrls(
   turned: boolean,
 ): TrailPictures | null {
   const layer = (name: string) => {
-    const own = `./painted/trail-${chapter}-${name}`;
-    return (
-      (turned ? undefined : URLS[`${own}${BEFORE}.webp`]) ?? URLS[`${own}.webp`]
-    );
+    const own = `trail-${chapter}-${name}`;
+    return (turned ? undefined : picture(own + BEFORE)) ?? picture(own);
   };
   const far = layer("far");
   const ground = layer("ground");
@@ -98,15 +160,18 @@ export async function loadTrailPictures(
   const urls = trailPictureUrls(chapter, turned);
   if (!urls) {
     console.error(
-      `story trail: no painted pictures for chapter "${chapter}"; run scripts/trail-paint`,
+      `story trail: no painted pictures for chapter "${chapter}"; run scripts/trail-paint or scripts/trail-blender`,
     );
     return;
   }
-  const settled = await Promise.allSettled(Object.values(urls).map(decode));
+  const files = [urls.far, urls.ground, urls.clouds, urls.birds].flatMap(
+    filesOf,
+  );
+  const settled = await Promise.allSettled(files.map(decode));
   settled.forEach((result, i) => {
     if (result.status === "rejected")
       console.error(
-        `story trail: picture ${Object.values(urls)[i]} didn't load (chapter ${chapter})`,
+        `story trail: picture ${files[i]} didn't load (chapter ${chapter})`,
         result.reason,
       );
   });
@@ -127,6 +192,8 @@ export async function trailPicturesReady(
   turned: boolean,
 ): Promise<void> {
   await loadTrailPictures(chapter, turned);
-  const shown = view.querySelectorAll<HTMLImageElement>(".wt-layer > img");
+  const shown = view.querySelectorAll<HTMLImageElement>(
+    ".wt-layer > img, .wt-piece",
+  );
   await Promise.allSettled(Array.from(shown, (img) => pictureReady(img)));
 }

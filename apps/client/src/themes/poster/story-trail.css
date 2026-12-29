@@ -105,12 +105,15 @@
   pointer-events: none;
 }
 /* The painted pictures: the far land and the ground, both painted down to
-   the shown share of the trail's height; the clouds over the sky. */
-:root[data-ui="poster"] .wt-layer > img {
+   the shown share of the trail's height; the clouds over the sky. A modeled
+   one is a box with its pieces in it, each at its own place. */
+:root[data-ui="poster"] .wt-layer > :is(img, .wt-far-pic, .wt-ground-pic),
+:root[data-ui="poster"] .wt-piece {
   position: absolute;
   top: 0;
   left: 0;
   display: block;
+  max-width: none;
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
@@ -122,6 +125,10 @@
   grid-area: 1 / 1;
   height: calc(var(--trail-h) * var(--trail-shown));
   width: auto;
+}
+:root[data-ui="poster"] .wt-layer > div.wt-far-pic {
+  position: relative;
+  aspect-ratio: var(--aspect);
 }
 /* A window far wider than tall sees past the far picture's end: the same
    picture again, mirrored, so the land meets itself with no seam. */

@@ -40,6 +40,8 @@ import {
   PROP_SHAPES,
 } from "../../apps/client/src/story/world/trail/paint/trail-props";
 import { landOf } from "../../apps/client/src/story/world/trail/paint/lands";
+import { MODELED } from "../../apps/client/src/story/world/trail/paint/build";
+import cut from "../../apps/client/src/story/world/trail/painted/pieces.json";
 import { pointOn } from "../../apps/client/src/story/world/trail/trail-layout";
 import {
   BEFORE,
@@ -120,13 +122,17 @@ describe("the story trails' painted pictures", () => {
   });
 
   it("ships a far layer and a ground for every chapter, those from before its place turns, and nothing else", () => {
-    const made = STORY_CHAPTERS.flatMap((c) => [
+    const painted = STORY_CHAPTERS.filter((c) => !MODELED.includes(c.id));
+    const made = painted.flatMap((c) => [
       `trail-${c.id}-far.webp`,
       `trail-${c.id}-ground.webp`,
       ...Object.keys(landOf(c.id).before ?? {}).map(
         (layer) => `trail-${c.id}-${layer}${BEFORE}.webp`,
       ),
     ]);
+    // A modeled land's come in pieces (story-trail-modeled.test.ts).
+    for (const { pieces } of Object.values(cut))
+      made.push(...pieces.map((p) => `${p.file}.webp`));
     const shipped = readdirSync(PAINTED_DIR).filter((f) => f.endsWith(".webp"));
     expect(shipped.sort()).toEqual(made.sort());
     for (const file of shipped)

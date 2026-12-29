@@ -1,0 +1,47 @@
+{
+  "trail-c1-far": {
+    "aspect": 4.65116,
+    "pieces": [
+      {
+        "file": "trail-c1-far-1",
+        "left": 0.0,
+        "width": 50.0729,
+        "top": 0.0,
+        "height": 54.2636
+      },
+      {
+        "file": "trail-c1-far-2",
+        "left": 50.0,
+        "width": 50.0,
+        "top": 0.0,
+        "height": 54.2636
+      }
+    ]
+  },
+  "trail-c1-ground": {
+    "aspect": 7.59302,
+    "pieces": [
+      {
+        "file": "trail-c1-ground-1",
+        "left": 0.0,
+        "width": 33.4229,
+        "top": 14.2119,
+        "height": 85.7881
+      },
+      {
+        "file": "trail-c1-ground-2",
+        "left": 33.3333,
+        "width": 33.4229,
+        "top": 14.2119,
+        "height": 85.7881
+      },
+      {
+        "file": "trail-c1-ground-3",
+        "left": 66.6667,
+        "width": 33.3333,
+        "top": 14.2119,
+        "height": 85.7881
+      }
+    ]
+  }
+}

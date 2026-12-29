@@ -3,7 +3,7 @@
   python model.py <work folder> --layer ground|far [--scale 1.525]
                   [--samples 64] [--window x0,x1,row0,row1]
 
-Reads <work>/layout.json (layout.mts) and builds the chapter's land with its
+Reads <work>/layout.json (layout.ts) and builds the chapter's land with its
 own package (LANDS). Leaves <work>/<layer>-*.npy for paint.py: `light` (the
 picture, linear, with alpha), `normal`, `ids` (object, depth, kind) and
 `meta.json` (which window of the picture this is, and at what scale).

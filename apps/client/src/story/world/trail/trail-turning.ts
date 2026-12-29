@@ -6,7 +6,7 @@
  * ground is clear) fades in under them.
  * Only then are both loaded; every other look loads the one it shows.
  */
-import { trailPictureUrls } from "./trail-pictures";
+import { layerMarkup, trailPictureUrls } from "./trail-pictures";
 
 /** How long the new pictures take to come in. */
 const TURN_MS = 1000;
@@ -22,17 +22,19 @@ export function coverWithBefore(root: HTMLElement, chapter: string) {
   const own = trailPictureUrls(chapter, true);
   const before = trailPictureUrls(chapter, false);
   const covers = (["far", "ground"] as const).flatMap((layer) => {
-    const url = before?.[layer];
-    if (!url || url === own?.[layer]) return [];
-    return Array.from(
-      root.querySelectorAll<HTMLImageElement>(LAYERS[layer]),
-    ).map((picture) => {
-      const cover = picture.cloneNode() as HTMLImageElement;
-      cover.src = url;
-      picture.after(cover);
-      picture.style.opacity = "0";
-      return { cover, picture };
-    });
+    const was = before?.[layer];
+    if (!was || JSON.stringify(was) === JSON.stringify(own?.[layer])) return [];
+    return Array.from(root.querySelectorAll<HTMLElement>(LAYERS[layer])).map(
+      (picture) => {
+        picture.insertAdjacentHTML(
+          "afterend",
+          layerMarkup(picture.className, was),
+        );
+        const cover = picture.nextElementSibling as HTMLElement;
+        picture.style.opacity = "0";
+        return { cover, picture };
+      },
+    );
   });
   return {
     async fade() {

@@ -4,6 +4,7 @@ itself is paint.py's.
 """
 import math
 
+import cv2
 import numpy as np
 
 import kit
@@ -43,11 +44,12 @@ def land(width):
     rock, skirt = np.zeros_like(x), np.zeros_like(x)
     for mx, my, a, b, h in MESAS:
         d = np.hypot((x - mx) / a, (y - my) / b)
-        ribs = np.abs(np.sin(x * 7.3 + mid * 8)) * 0.09 / max(a, 0.6) + np.abs(np.sin(x * 19 + mid * 14)) * 0.035 / max(a, 0.6)
+        ribs = np.abs(np.sin(x * 7.3 + mid * 8)) * 0.09 / max(a, 0.6) + np.abs(np.sin(x * 19 + mid * 14)) * 0.022 / max(a, 0.6)
         d = d + ((mid - 0.5) * 0.62 + (fine - 0.5) * 0.10) / max(1, a * 0.75) + ribs
         rock = np.maximum(rock, h * butte(d))
         skirt = np.maximum(skirt, smooth(1.75, 1.15, d))
-    z += rock
+    # no wall ends in a splinter
+    z += cv2.GaussianBlur(rock.astype(F), (0, 0), 1.6)
     for i, (at, tall, thick) in enumerate(RANGES):
         crest = at + 0.6 * wave(xs, 210 + i, 8.0)
         peak = tall * (0.62 + 0.38 * wave(xs, 220 + i, 7.0 - i, 5))
@@ -126,7 +128,7 @@ def furnish(height, width):
         for _ in range(int(16 * a)):
             t, q = float(r.uniform(math.pi * 1.05, math.pi * 1.95)), float(r.uniform(0.02, 0.07))
             x, y = mx + math.cos(t) * a * r.uniform(1.25, 1.6), my + math.sin(t) * b * r.uniform(1.25, 1.6)
-            if 0 < x < width and y > SOUTH:
+            if 0 < x < width and y > SOUTH and height(x, y) < 0.42:
                 blocks.ball((x, y, height(x, y) + q * 0.3), q, (1.2, 1, 0.9), 2, 0.5)
     kit.stand(blocks.mesh(), (0, 0, 0), index=THING)
     for x, y, size in ((1.6, 4.4, 1.25), (6.3, 3.8, 0.7), (30.7, 4.0, 1.2), (32.9, 3.9, 0.7), (26.0, 4.7, 0.8)):

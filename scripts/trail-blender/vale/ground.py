@@ -46,6 +46,7 @@ def build(layout):
     terrain.mesh(vale.colours(), (P.ROCK, P.ROCK_LIT, 9))
     vale.sow()
     vale.pave(painted("paving", "#d8bd8c", second="#e8d0a0", mottle=0.16, grain=18, worn=0.45))
+    vale.pebbles(painted("pebbles", "#c4ab84", second="#ddc9a0", worn=0.2, vary=0))
     furnish(terrain, vale, layout)
     dress(terrain, vale, layout)
     model.sun()

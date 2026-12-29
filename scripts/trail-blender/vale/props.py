@@ -73,8 +73,6 @@ def boulder(seed):
     s.ball((0, 0, 0.34), 1, (0.94, 0.66, 0.70), 5, 0.20)
     s.ball((0.62, -0.28, 0.14), 1, (0.36, 0.30, 0.30), 4, 0.26)
     s.ball((-0.74, -0.30, 0.08), 1, (0.22, 0.20, 0.18), 4, 0.3)
-    # the old cracks across its face
-    s.use(painted("vale-crack", "#5f574e", worn=0, mottle=0.1))
     return s.mesh()
 
 
@@ -148,7 +146,9 @@ def rails(s, x0, x1, y, gauge=0.15):
 def cart(seed):
     """The mine's cart, full of amber, on the end of its track."""
     s = Shape("cart", seed)
+    s.move((0, 0, -0.02))
     rails(s, -0.52, 0.52, 0)
+    s.move()
     base, lip = (0.235, 0.15), (0.32, 0.205)
     z0, z1 = 0.135, 0.40
     for part, (a, b) in enumerate((((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1)))):
@@ -222,7 +222,7 @@ def shaft(s, z0, z1, r0, r1, n=14, broken=False):
             for i in range(K):
                 t = i * TAU / K
                 k = r * (1 - 0.075 * abs(math.sin(t * n / 2)) ** 0.6)
-                torn = (0.10 * math.sin(t * 2 + 1) + 0.07 * math.sin(t * 5) + 0.06 * math.sin(t * 9 + 2) - 0.08) * u ** 2 if last else 0
+                torn = (0.13 * math.sin(t + 1) + 0.028 * math.sin(t * 4) + 0.018 * math.sin(t * 9 + 2) - 0.08) * u ** 2 if last else 0
                 row.append((dx + k * math.cos(t), dy + k * math.sin(t), z + torn))
             rows.append(row + row[:1])
         s.use(stone(d)).sheet(rows, smooth=False)
@@ -284,7 +284,7 @@ def tent(seed):
     its door tied back, ropes pegged out round it."""
     colour = (P.GOLD_CLOTH, P.RED_CLOTH)[seed % 2]
     s = Shape("tent", seed)
-    n, K, J = 12, 72, 14
+    n, K, J = 12, 132, 48
     R, H = 0.56, 1.10
     door = math.radians(270)
 
@@ -307,7 +307,7 @@ def tent(seed):
         s.sheet(rows)
         # the scallops of its valance
         a, b = skin(t0, 0.30), skin(t1, 0.30)
-    s.use(dark()).lathe([(R * 0.80, 0.0), (0.30, 0.5), (0.05, 0.92)], 20)
+    s.use(dark()).lathe([(R * 0.72, 0.0), (0.20, 0.5), (0.03, 0.88)], 20)
     s.use(cloth(P.CREAM))
     for sg in (-1, 1):  # the door's two flaps, tied back
         t = door + sg * 0.36

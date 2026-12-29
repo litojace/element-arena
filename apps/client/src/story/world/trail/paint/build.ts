@@ -48,9 +48,17 @@ export function chapterPictures(
   return out;
 }
 
-/** Every trail picture by name. */
+/** Chapters whose land is modeled in Blender instead (scripts/trail-blender). */
+export const MODELED: readonly string[] = ["c1"];
+
+/** Every trail picture painted here, by name. */
 export const trailPictures = (): Record<string, ScenePicture> =>
-  Object.assign({}, ...STORY_CHAPTERS.map(chapterPictures));
+  Object.assign(
+    {},
+    ...STORY_CHAPTERS.filter((c) => !MODELED.includes(c.id)).map(
+      chapterPictures,
+    ),
+  );
 
 /** Every picture by name, as base64 WebP. `only` limits it to some names. */
 export function paintTrails(only?: readonly string[]): Record<string, string> {

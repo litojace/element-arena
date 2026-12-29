@@ -18,7 +18,7 @@ import { fighterAvatar } from "../../../fighter-art";
 import { stopId, type TrailStop } from "../world-model";
 import { roadClip } from "./trail-cover";
 import { roadPath, TRAIL_SHOWN, type TrailLayout } from "./trail-layout";
-import { trailPictureUrls } from "./trail-pictures";
+import { layerMarkup, trailPictureUrls } from "./trail-pictures";
 import { trailNow } from "./trail-seen";
 import { hasTurned } from "./trail-turns";
 import { isPainted, wayLayout } from "./trail-way";
@@ -89,18 +89,12 @@ export function trailMarkup(p: TrailParts) {
       ),
     )
     .join("");
-  // Decoded by now (trail-pictures.ts). "async" would still let the view show
-  // some frames before its painting: stops and a road on black.
-  const picture = (cls: string, url: string | undefined) =>
-    url
-      ? `<img class="${cls}" src="${url}" alt="" decoding="sync" draggable="false">`
-      : "";
   const style = [
     `--trail-w:${Math.round(layout.width * 1000) / 1000}`,
     `--trail-shown:${TRAIL_SHOWN}`,
     `--trail-land:var(--el-${p.chapter.element.toLowerCase()})`,
   ].join(";");
-  return `<div class="wm-map is-trail wt-view is-loading" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="${style}"><div class="wt-layer wt-far" aria-hidden="true">${picture("wt-far-pic", pictures?.far)}${picture("wt-far-pic is-past", pictures?.far)}${picture("wt-clouds", pictures?.clouds)}${picture("wt-birds", pictures?.birds)}</div><div class="wt-layer wt-world">${picture("wt-ground-pic", pictures?.ground)}${roadMarks(p.chapter.id, layout, walked)}${stops}${token}</div><i class="wt-edge is-left" aria-hidden="true"></i></div>`;
+  return `<div class="wm-map is-trail wt-view is-loading" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="${style}"><div class="wt-layer wt-far" aria-hidden="true">${layerMarkup("wt-far-pic", pictures?.far)}${layerMarkup("wt-far-pic is-past", pictures?.far)}${layerMarkup("wt-clouds", pictures?.clouds)}${layerMarkup("wt-birds", pictures?.birds)}</div><div class="wt-layer wt-world">${layerMarkup("wt-ground-pic", pictures?.ground)}${roadMarks(p.chapter.id, layout, walked)}${stops}${token}</div><i class="wt-edge is-left" aria-hidden="true"></i></div>`;
 }
 
 /** The style a stop's button takes for its spot. */

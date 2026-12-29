@@ -127,11 +127,11 @@ def banner(s, a, r, top, wide, drop, colour, trim_colour):
     rows = []
     for j in range(8):
         v = j / 7
-        rows.append([p((i / C - 0.5) * wide, top - drop * v - (0.09 * (1 - abs(i / C * 2 - 1)) * -1 if j == 7 else 0), 0.075 + 0.012 * math.sin(i * 2.1 + v * 3)) for i in range(C + 1)])
+        rows.append([p((i / C - 0.5) * wide, top - drop * v - (0.09 * (1 - abs(i / C * 2 - 1)) * -1 if j == 7 else 0), 0.118 + 0.012 * math.sin(i * 2.1 + v * 3)) for i in range(C + 1)])
     s.use(cloth(colour)).sheet(rows[::-1])
     s.use(cloth(trim_colour))
-    s.sheet([[p(-wide / 2, top - 0.055, 0.094), p(wide / 2, top - 0.055, 0.094)], [p(-wide / 2, top - 0.02, 0.094), p(wide / 2, top - 0.02, 0.094)]])
-    s.use(wood(2)).tube([p(-wide * 0.62, top + 0.005, 0.085), p(wide * 0.62, top + 0.005, 0.085)], 0.015, 7)
+    s.sheet([[p(-wide / 2, top - 0.055, 0.136), p(wide / 2, top - 0.055, 0.136)], [p(-wide / 2, top - 0.02, 0.136), p(wide / 2, top - 0.02, 0.136)]])
+    s.use(wood(2)).tube([p(-wide * 0.62, top + 0.005, 0.112), p(wide * 0.62, top + 0.005, 0.112)], 0.015, 7)
 
 
 def gate(s):
@@ -177,7 +177,9 @@ def gate(s):
     face = 0.06 - 0.23 - 0.02
     s.tube([(x, face - 0.012, z) for x, _, z in k], 0.017, 7)
     s.use(cloth(P.RED_CLOTH)).add([(x * 0.95, face - 0.006, H + 0.28 + (z - H - 0.28) * 0.95) for x, _, z in k[:-1]], [tuple(range(28))])
-    s.use(gold).ball((0, face - 0.01, H + 0.28), 0.040, (1, 0.6, 1), 2)
+    # its sign: a curl of golden fleece
+    curl = [(0.070 * (1 - t / 34) * math.cos(t * 0.42), face - 0.018, H + 0.28 + 0.070 * (1 - t / 34) * math.sin(t * 0.42)) for t in range(31)]
+    s.use(gold).tube(curl, 0.0105, 6)
     # the doors
     for sg in (-1, 1):
         for i in range(4):

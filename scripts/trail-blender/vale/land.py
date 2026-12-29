@@ -9,11 +9,12 @@ import numpy as np
 
 import kit
 from camera import GROUND, UNIT
-from kinds import PAVING
+from kinds import LITTLE, PAVING
 from noise import mix, rgb, smooth, to_linear, wave
 from terrain import NORTH, SOUTH, grass
 
 from . import palette as P
+from .coliseum import GATE
 
 F = np.float32
 # Where the plain starts to fall away toward the horizon.
@@ -76,7 +77,10 @@ class Vale:
             rock = np.maximum(rock, q.h * butte(d))
             wall = np.maximum(wall, smooth(1.7, 1.2, d))
         lx, ly, lr = self.lair
-        lair = np.hypot(x - lx, y - ly) / lr
+        # the Coliseum's own ground, and the forecourt from its gate to the road
+        court = np.hypot((x - lx - math.cos(GATE) * lr) / 1.7, np.clip(y - ly - math.sin(GATE) * lr, 0, None))
+        court = 0.55 + court * 0.75 + 4 * (y < t.road_y(x))
+        lair = np.minimum(np.hypot(x - lx, y - ly) / lr, court)
         return dict(x=x, y=y, wide=wide, mid=mid, fine=fine, off=off, edge=edge, rock=rock, wall=wall, lair=lair)
 
     def heights(self):
@@ -139,7 +143,8 @@ class Vale:
         # trodden sand round the Coliseum
         worn = smooth(1.55, 1.2, k["lair"] + (mid - 0.5) * 0.35)
         col = mix(col, rgb(P.ROAD) * (0.84 + 0.32 * fine[..., None]), worn * 0.85)
-        self._bare = np.clip(np.maximum.reduce([smooth(0.12, 0.0, gap), steep * 0.9, earth * 0.75, worn * 0.92]), 0, 1)
+        self._worn = worn
+        self._bare = np.clip(np.maximum.reduce([smooth(0.12, 0.0, gap), steep * 0.9, earth * 0.75, worn]), 0, 1)
         self._paint = np.clip(col, 0, 1).astype(F)
         return np.dstack([self._paint, bare_rock * (1 - smooth(0.05, -0.05, gap))])
 
@@ -162,7 +167,7 @@ class Vale:
         clump = self._painted_at(self.t.noise(self._bare.shape, 0.55, 71, 4), x, y)
         keep = r.random(count) < smooth(0.36, 0.66, clump) * (1 - self._painted_at(self._bare, x, y)) + 0.05 * near * (self._painted_at(self._bare, x, y) < 0.5)
         gap = np.abs(y - self.t.road_y(x)) - self.t.road_half(x)
-        keep |= (r.random(count) < 0.55) & (gap > 0.04) & (gap < 0.34) & (clump > 0.42)  # the road's verge
+        keep |= (r.random(count) < 0.55) & (gap > 0.04) & (gap < 0.34) & (clump > 0.42) & (self._painted_at(self._worn, x, y) < 0.5)  # the road's verge
         x, y, near, clump = x[keep], y[keep], near[keep], clump[keep]
         tall = (0.035 + 0.115 * near) * (0.6 + 0.9 * clump) * r.uniform(0.7, 1.35, len(x))
         tint = self._painted_at(self._paint, x, y)
@@ -171,8 +176,8 @@ class Vale:
 
     def pave(self, material):
         """Flagstones round the Coliseum's foot and from its gate to the road."""
-        from .coliseum import GATE
         lx, ly, lr = self.lair
+        lie = lambda x, y: float(self.t.ground(x, y)) + s.rnd.uniform(-0.016, -0.004)
         s = kit.Shape("paving")
         s.use(material)
         for ring, r in enumerate((lr + 0.20, lr + 0.47)):
@@ -181,7 +186,7 @@ class Vale:
                 a = (i + 0.5 * (ring % 2)) * math.tau / n
                 if s.rnd.random() < 0.06 + ring * 0.16:
                     continue
-                s.box((lx + r * math.cos(a), ly + r * math.sin(a), 0.004 + s.rnd.uniform(0, 0.012)), (0.25, 0.33, 0.05), 0.014, (s.rnd.uniform(-0.02, 0.02), 0, a + s.rnd.uniform(-0.03, 0.03)))
+                s.box((lx + r * math.cos(a), ly + r * math.sin(a), lie(lx + r * math.cos(a), ly + r * math.sin(a))), (0.25, 0.33, 0.05), 0.014, (s.rnd.uniform(-0.02, 0.02), 0, a + s.rnd.uniform(-0.03, 0.03)))
         gx, gy = lx + math.cos(GATE) * lr, ly + math.sin(GATE) * lr
         end = float(self.t.road_y(gx - 0.3)) + float(self.t.road_half(gx)) - 0.35
         rows = max(3, int((gy - end) / 0.27))
@@ -194,5 +199,21 @@ class Vale:
                 x = gx - 0.30 * u + (i / cols - 0.5) * 2 * wide + (0.1 if j % 2 else -0.1)
                 if math.hypot(x - lx, y - ly) < lr + 0.62 or s.rnd.random() < 0.05 + 0.4 * max(0, u - 0.75):
                     continue
-                s.box((x, y, 0.004 + s.rnd.uniform(0, 0.012)), (2 * wide / cols - 0.035, 0.24, 0.05), 0.014, (0, 0, s.rnd.uniform(-0.05, 0.05)))
+                s.box((x, y, lie(x, y)), (2 * wide / cols - 0.035, 0.24, 0.05), 0.014, (0, 0, s.rnd.uniform(-0.05, 0.05)))
         kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
+
+    def pebbles(self, material, many=1500):
+        """Small stones along the road: most at its edges, where wheels and
+        feet have pushed them, a few in the middle."""
+        r = np.random.default_rng(35)
+        s = kit.Shape("pebbles")
+        s.use(material)
+        for _ in range(many):
+            x = float(r.uniform(0, self.t.width))
+            edge = float(self.t.road_half(x))
+            side = r.choice((-1, 1))
+            across = side * edge * (1 - abs(r.normal(0, 0.10))) if r.random() < 0.72 else r.uniform(-0.9, 0.9) * edge
+            y = float(self.t.road_y(x)) + across
+            q = float(r.uniform(0.010, 0.030) * (1.3 if r.random() < 0.1 else 1))
+            s.ball((x, y, float(self.t.ground(x, y)) + q * 0.25), q, (1.3, 1, 0.7), 1, 0.4)
+        kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)

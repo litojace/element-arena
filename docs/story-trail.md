@@ -148,6 +148,46 @@ chapter's pictures as it opens, and a trail shows only once its pictures
 on the page are decoded too (`trailPicturesReady`), fading in: never ink
 before the painting, never the road before its land.
 
+## Modeled in Blender
+
+Chapter 1's land is modeled and lit in Blender and painted over by script
+(owner, 29 Dec: sharper, truer and more beautiful, "nhờ sự trợ giúp của
+blender"), in the look of the story's world map. Everything is our own: the
+models are written in Python, no picture is generated or bought.
+
+```bash
+PYTHON=<venv>/bin/python npx tsx scripts/trail-blender/make.mts c1
+```
+
+`make.mts`'s header says what the Python needs. Run it after changing a
+script there, the layout or chapter 1's scenes, and commit `trail/painted/`:
+`tests/unit/story-trail-modeled.test.ts` fails when the hash is stale. The
+layout stays the canvas painter's own (`layout.ts` reads `placeScenes`), so
+the stops, the road and every placement test hold for both.
+
+- `camera.py`, `terrain.py`, `noise.py`, `kit.py`, `nature.py`: the camera,
+  the ground, materials and shapes, plants. For any land.
+- `model.py` renders a layer and what the pen needs; `paint.py` is the
+  painter (light, haze by distance, the thin warm pen, sky, clouds, paper);
+  `cut.py` cuts the pictures into pieces. For any land.
+- `vale/`: Stonefleece Vale's own: `land.py` the ground, `props.py` a
+  builder for each kind of its layout, `coliseum.py`, `dressing.py` what
+  grows between the scenes, `far.py` the mesas, ranges and clouds, `air.py`
+  its light, haze and sky.
+- A quick look at one place, in painting units:
+  `python model.py <work> --layer ground --samples 20 --window 4250,4800,150,700 --name look`,
+  then `python paint.py <work> look`.
+- `look/` photographs a trail in the real screen (its config says how).
+
+A thing stands where the line of sight through its place in the layout meets
+the ground, so the land may roll without moving it in the picture.
+
+To model another land: make its folder with `ground.py`, `far.py` (each a
+`build(layout)`) and `air.py`, name it in `kinds.py` (`LANDS`), `inputs.ts`
+(`LAND_OF`) and the canvas painter's `MODELED` (`paint/build.ts`), and run
+`make.mts`. The canvas painters stay for the lands still painted there (the
+finale borrows the Vale's).
+
 ## A place that turns with its story
 
 Some places look otherwise until their story changes them: every lantern of
@@ -186,6 +226,16 @@ cold, as in the comic.
 | `trail-<c>-far`    | 2880 × 619              | sky with the low western sun, far range, red mesas (opaque)     |
 | `trail-<c>-ground` | the trail's width × 619 | hills, plain, every stop's scene, the road, grass along the cut |
 
+A modeled land's pictures are 1.525 times the painting units (1,180 px for
+the shown height: one to one on a phone 393 px tall at 3x), cut into pieces
+across and without their empty rows (`painted/pieces.json` says where each
+lies):
+
+| Picture               | Whole layer, px | Pieces |
+| --------------------- | --------------- | ------ |
+| `trail-c1-far-<n>`    | 5490 × 640      | 2      |
+| `trail-c1-ground-<n>` | 8962 × 1013     | 3      |
+
 A window far wider than tall (1920×500, 3840×1080) sees past the far
 picture's end: the view shows the same picture again there, mirrored
 (`.wt-far-pic.is-past`), so its edge meets itself with no seam.
@@ -207,14 +257,3 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
    comic's clouds, birds by day.
 4. Paint, and run the test: an item that finds no room clear of the stops
    is listed there.
-
-## At the next painting
-
-Chapter 1's trail is the oldest. When it is next painted for another
-reason, do these two with it (23 Dec):
-
-- Carry its road on past the Keeper, as the later chapters' (`road` with all
-  of `layout.bends`): its last comic stands on the grass.
-- Soften two straight edges across its grass, seen in a very wide window
-  (`vale/land.ts`, `ground`): the dusk by the Keeper starts on a level line
-  at the horizon, and the near plain has a level top edge.
