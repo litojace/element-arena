@@ -88,7 +88,20 @@ const files = await withServer(() =>
     return all;
   }),
 );
-const list = join(work, "frames.txt");
+const list = join(work, "frames.txt"),
+  film = join(work, "cut.mp4");
+/** How many frames a film has. */
+const framesIn = (file: string) =>
+  Number(
+    execFileSync(
+      "ffprobe",
+      [
+        ...["-v", "error", "-select_streams", "v", "-of", "csv=p=0"],
+        ...["-show_entries", "stream=nb_frames", file],
+      ],
+      { encoding: "utf8" },
+    ).split(",")[0],
+  );
 writeFileSync(
   list,
   files.map((it) => `file '${it}'\nduration ${1 / FPS}`).join("\n"),
@@ -96,9 +109,17 @@ writeFileSync(
 execFileSync("ffmpeg", [
   ...["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list],
   ...(values.sound ? ["-i", values.sound] : []),
-  ...["-vf", "scale=720:-2:in_range=full:out_range=tv,format=yuv420p"],
+  // (Each frame at its own number: from the list's rounded times the first one
+  // comes twice, and the picture is a frame behind the sound.)
+  ...[
+    "-vf",
+    `setpts=N/${FPS}/TB,scale=720:-2:in_range=full:out_range=tv,format=yuv420p`,
+  ],
   ...["-r", String(FPS), "-c:v", "libx264", "-crf", "21"],
   ...(values.sound ? ["-c:a", "aac", "-b:a", "160k"] : []),
-  ...["-movflags", "+faststart", join(work, "cut.mp4")],
+  ...["-movflags", "+faststart", film],
 ]);
+const joined = framesIn(film);
+if (joined !== files.length)
+  throw new Error(`${film}: ${joined} frames of ${files.length}`);
 console.log(`${shots.length} shots, ${files.length} frames`);

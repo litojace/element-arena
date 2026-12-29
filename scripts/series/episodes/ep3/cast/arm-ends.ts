@@ -12,8 +12,11 @@ import {
 } from "../../../engine/arms";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
-import { endsInSight, STEP, type Shown } from "./ends-in-sight";
+import { endsInSight, type Shown } from "./ends-in-sight";
 
+/** The spots looked at from the elbow to the shoulder are so far apart, in
+ *  the arm's widths. */
+const STEP = 0.05;
 /** How far off a color may be where nothing has changed. */
 const SAME = 24;
 /** A spot this opaque, of 255, has something in it. */
@@ -63,12 +66,12 @@ export function armsThatEnd(
       return endsInSight(
         spotsOf(bendArm(studio, p, pose)).map(({ x, y }): Shown => {
           const at = (Math.round(y) * canvas.width + Math.round(x)) * 4;
-          if (differs(all, bare, at)) return "arm";
-          return itself[at + 3] < SEEN || differs(bare, itself, at)
-            ? "other"
-            : "body";
+          const onBox = differs(bare, itself, at);
+          if (differs(all, bare, at)) return onBox ? "arm over box" : "arm";
+          if (onBox) return "box";
+          return itself[at + 3] < SEEN ? "air" : "body";
         }),
       );
     })
-    .map(({ arm }) => `${p.id}'s ${arm} ends in sight at its elbow`);
+    .map(({ arm }) => `${p.id}'s ${arm} ends in sight, away from its body`);
 }

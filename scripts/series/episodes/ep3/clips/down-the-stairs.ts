@@ -45,7 +45,8 @@ export const DOWN_THE_STAIRS: Clip = {
           ...pyranda,
           facing: turned ? "left" : "up",
           at: { ...pyranda.at, x: pyranda.at.x + BACK_BY * back },
-          mood: t >= DRIP_AT ? "surprised" : "worried",
+          // (From behind no face shows.)
+          mood: !turned ? "normal" : t >= DRIP_AT ? "surprised" : "worried",
           gaze: turned ? "left" : undefined,
           mouth: turned
             ? saying(DID_IT_FOLLOW_US, t, "small" as const, "worried")
