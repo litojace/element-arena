@@ -40,7 +40,7 @@ something new on its head.
 
 ## 0:00 · Cold open (4 s)
 
-**CAMERA:** From in front, tilted **32 degrees** down on black ice, last blue light. Pyranda stands alone in the frame, small, its face to us. Under its feet, its whole reflection, upside down. (Measured in Blender; straight down, its body would hide the reflection.)
+**CAMERA:** From in front, tilted **15 degrees** down (20 at most) on black ice, last blue light. Pyranda stands alone in the frame, small, its face to us. Under its feet, its whole reflection, upside down. The shore is lost in fog, so no hard horizon cuts through its face. (Measured in Blender; straight down, its body would hide the reflection.)
 **ACTION:** Pyranda slowly lifts **one** mitt. Below, under the ice, **eight arms** slowly open round it like a flower, the two behind Pyranda well out to the sides, so that everybody can count eight.
 
 > **VOLTKIT (off screen, cheerful):** That's just your reflection!
@@ -65,7 +65,7 @@ shore to the other.
 
 ## 0:15 · Eight arms (15 s)
 
-**CAMERA:** From above, moving with them past the reeds. White frost, then a stretch of clear black ice.
+**CAMERA:** A little from above, close on the feet, moving with them past the reeds. White frost, then a stretch of clear black ice.
 **ACTION:** Three pairs of feet. And **under** the ice something wide and dark, at exactly their speed. They stop. It stops.
 They go. It goes. Only Pyranda is looking down.
 
@@ -213,7 +213,7 @@ floats down on the other side of the box, near the fire but not too near. The he
 
 ## 2:10 · Nobody (17 s)
 
-**CAMERA:** Down through the clear window, into the black water, and turn: we look **up**. Far above, a round window of orange light, one and a half champions wide, and in it the box's bare underside and four sleepers from below. All of them are asleep now: Glacelle hangs in the air like a balloon, over a free stretch of the window where nobody covers it, and has
+**CAMERA:** Down through the clear window, into the black water, and turn: we look **up**. Far above, a round window of orange light, one and a half champions wide, and in it, **as dark shapes only**, the box's underside and four sleepers from below. All of them are asleep now: Glacelle hangs in the air like a balloon, over a free stretch of the window where nobody covers it, and has
 turned away with the wind. The flame burns low and red.
 **ACTION:** Between us and the light, slowly, from every side, **eight arms**. They stop. One pink eye opens and looks up
 through the window.
@@ -244,7 +244,7 @@ the two green leaves, lies fine **white chalk dust**. The snail that lives there
 
 ## 2:38 · The end (5 s)
 
-**FREEZE FRAME:** From high up, but tilted enough to read the box's front: four friends and the box with its **6**, in a ring, Pyranda in its hat, laughing at the sandwich.
+**FREEZE FRAME:** A little from above (15 to 20 degrees), wide, the box's front easy to read: four friends and the box with its **6**, in a ring, Pyranda in its hat, laughing at the sandwich.
 In the ice under them, white in the frost, the print of one enormous arm: two rows of round rings. It ends at Pyranda's
 mitt. They haven't seen it yet. Mossloth's back, with the leaves and the dust, is in the upper half.
 **ON SCREEN, one at a time:** **Did you see it?** → **Not the arm.** → **PART 5 →**

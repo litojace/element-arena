@@ -55,7 +55,7 @@ If only two of the big ones fit: 40 and 58. Shot 38, the five shadows, stays as 
 Already changed in the script; no line touched.
 
 1. **An error in physics, ours.** Straight from above a body hides its own mirror image, and we would see hats, not faces. The cold open and the eight arms are now
-   seen **from high in front, tilted**: Pyranda's face, its mirror image under its feet, the arms round both. Our guess of 45 to 60 degrees was wrong too: Blender says 32.
+   seen **from high in front, tilted**: Pyranda's face, its mirror image under its feet, the arms round both. Our guess of 45 to 60 degrees was wrong too: Blender says 15, because our figures are drawn level.
 2. The race has **one direction, left to right,** in all three parts. Only Mossloth turns, and there the camera stands still.
 3. At the boat we lie under the ramp: the box flies over us. We see its bare underside, no number, no label.
 4. The knock: from low at Mossloth's end, the plank near and Pyranda's face beyond it in one picture. Nothing else moves.
@@ -63,14 +63,14 @@ Already changed in the script; no line touched.
 
 ## Measured in Blender
 
-Branch `claude/series-ep1-arms-1798453`, commit b31620337, `scripts/series/block-out/README.md`. Plain solids, some sizes and places guessed; no film picture yet.
+Branch `claude/series-ep1-arms-1798453`, commit 71055f261, `scripts/series/block-out/README.md`. Plain solids, some sizes and places guessed; no film picture yet.
 
-| For          | Answer                                                                                                 | What the council makes of it                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Ep 1, 0:29.8 | The shadow is 2.7 times as long as the box is high, falls toward us and a little left                  | As ordered                                                                                                                                |
-| Ep 3, 40     | 25 degrees down (20 to 30). On the floor the box is as high as Coilemur's chin: it can't be in its lap | **The box stands on the floor, both arms round it, chin on the lid.** Sadder than a lap, and it fits                                      |
-| Ep 3, 55     | The 7 reads until the cab has sunk by half to three quarters of a champion                             | Cut before that                                                                                                                           |
-| Ep 3, 58     | The tank stands on open legs and hides nothing below; an arm can't come round it                       | **Shadopus is under the tank, between its legs:** like the thing under the bed. The palm 0.4 from the camera, as wide as Coilemur is high |
-| Ep 4, 0:00   | 32 degrees down (25 to 38), all arms above y 1120; the two behind Pyranda spread to the sides          | In the script                                                                                                                             |
-| Ep 4, 1:12   | Over us only the bare underside, if it flies straight over                                             | In the script                                                                                                                             |
-| Ep 4, 2:10   | Window 1.4 champions wide, eye 2 deep: box and all four. The 7 is never seen from below                | In the script; Glacelle over a free stretch                                                                                               |
+| For          | Answer                                                                                                                                            | What the council makes of it                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Ep 1, 0:29.8 | The shadow is 2.7 times as long as the box is high, falls toward us and a little left                                                             | As ordered                                                                                                                                |
+| Ep 3, 40     | 15 degrees down; more needs Coilemur drawn from above. On the floor the box is as high as Coilemur's chin: it can't be in its lap                 | **The box stands on the floor, both arms round it, chin on the lid.** Sadder than a lap, and it fits                                      |
+| Ep 3, 55     | Level camera: the 7 is whole until the cab has sunk 0.15 of a champion, half at 0.3. From over the edge Voltkit would have to be drawn from above | **Stay level**, no view over the edge; cut to shot 56 by 0.15                                                                             |
+| Ep 3, 58     | The tank stands on open legs and hides nothing below; an arm can't come round it                                                                  | **Shadopus is under the tank, between its legs:** like the thing under the bed. The palm 0.4 from the camera, as wide as Coilemur is high |
+| Ep 4, 0:00   | 15 degrees down (20 at most), all that matters above y 1200; the two behind Pyranda spread to the sides                                           | In the script                                                                                                                             |
+| Ep 4, 1:12   | Over us only the bare underside, if it flies straight over                                                                                        | In the script                                                                                                                             |
+| Ep 4, 2:10   | Window 1.4 champions wide, eye 2 deep: box and all four. The 7 is never seen from below                                                           | In the script; Glacelle over a free stretch; the sleepers as dark shapes against the light, since nobody is drawn from below              |
