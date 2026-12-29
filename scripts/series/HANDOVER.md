@@ -424,6 +424,13 @@ The owner: "động tác chạy hoặc đi trong phim nhớ là phải hợp lý
 one that is down drifts more than 5% of its owner's height, when a walk leaves
 the ground, or when a run never does.
 
+### No fallback font
+
+- Every page of the film writes in the fonts it loaded or stops
+  (`engine/own-letters.ts`, asked for in `page.ts`): a font that isn't loaded,
+  or a letter it lacks, is an error. A new page calls `loadFonts` first, with
+  `FONT_URLS`. `check-letters.mts` shows that it does stop.
+
 ### The scarf (the owner, 28 Dec, every episode)
 
 - **Under the chin, always.** The rig draws it over the head; the film lays the

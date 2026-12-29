@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CharacterId } from "@arena/shared";
+import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 
 const [folder, id] = process.argv.slice(2);
@@ -14,13 +15,17 @@ mkdirSync(folder, { recursive: true });
 await withServer(() =>
   withFilmPage(async (page) => {
     const { alone, inRoom } = await page.evaluate(
-      async ([module, id]) =>
+      async ([module, fonts, id]) =>
         (
           (await import(
             /* @vite-ignore */ module
           )) as typeof import("./rest-page")
-        ).drawAtRest(id as CharacterId),
-      [moduleUrl("scripts/series/episodes/ep2/cast/rest-page.ts"), id] as const,
+        ).drawAtRest(fonts, id as CharacterId),
+      [
+        moduleUrl("scripts/series/episodes/ep2/cast/rest-page.ts"),
+        FONT_URLS,
+        id,
+      ] as const,
     );
     for (const [kind, pictures] of Object.entries({ alone, inRoom }))
       pictures.forEach(({ url }, i) =>

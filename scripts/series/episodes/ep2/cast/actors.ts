@@ -33,7 +33,7 @@ import { holdingFaults } from "./holding-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
-import { CM, standing } from "../kitchen/surfaces";
+import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
 
 /** A sheet, in champion's heights, where its foot is on it, and pixels a
  *  height: as fine as the rigs' own pictures. */
@@ -113,10 +113,10 @@ const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
   ...{ down: "front", up: "back" },
   ...{ left: "left", right: "right" },
 };
-/** How much of the floor's shade a figure is spared; and flour, the brightest
- *  thing there is. */
-const SPARED = 0.5,
-  FLOUR_SPARED = 0.95;
+/** How much of the floor's shade a figure is spared; and flour, the whitest
+ *  thing there is: the lamps' yellow doesn't stay on it. */
+const SPARED = { share: 0.5, by: ON_THE_BENCH },
+  FLOUR_SPARED = { share: 0.95, by: [1.3, 1.3, 1.32] } as const;
 const shadowOfBox = (at: Place, box: HeldBox): InRoom => ({
   ...{ at: { ...at, x: at.x + box.x / CM }, shadow: BOX_SHADOW },
   ...{ surfaces: () => [], lights: [] },

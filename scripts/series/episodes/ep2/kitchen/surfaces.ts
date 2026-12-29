@@ -9,6 +9,11 @@ import { across, seen, type Lens, type Place } from "./lens";
 
 /** A painting: 1 unit of the room is `CM` of its drawing's units. */
 export const CM = 100;
+/** How much red, green and blue light falls on something. */
+export type Light = readonly [number, number, number];
+/** As much as on the bench, under the lamps. */
+export const ON_THE_BENCH: Light = [1.3, 1.2, 1.04];
+
 /** Its corners in the room: top left, top right, foot right, foot left. */
 export type Corners = readonly [Place, Place, Place, Place];
 export interface Surface {
@@ -17,8 +22,8 @@ export interface Surface {
   /** It shines by itself, this much: fire, panes, a lit lampshade. */
   own?: number;
   /** This share of the shade it stands in is kept off it, 0 to 1, as long as
-   *  the lamps are on: as lit as on the bench, under them. */
-  spared?: number;
+   *  the lamps are on: at least as lit as `by`. */
+  spared?: { share: number; by: Light };
   /** Painted anew every frame, on the same canvas: the cast. */
   moves?: boolean;
 }
@@ -113,7 +118,7 @@ export interface Lit {
 }
 export interface RoomLight {
   /** What is there without any lamp. */
-  dusk: readonly [number, number, number];
+  dusk: Light;
   /** How bright the whole room is, 0 to 1: what `Surface.spared` spares. */
   bright: number;
   lights: readonly Lit[];
@@ -128,7 +133,7 @@ const SHADERS = {
   // softly, so that two lamps on one spot never burn a hole in it.
   color: `precision highp float; varying vec2 on; varying vec3 here;
     uniform sampler2D art; uniform vec3 normal; uniform vec3 dusk;
-    uniform float own; uniform float spared; uniform int count;
+    uniform float own; uniform float spared; uniform vec3 spares; uniform int count;
     uniform vec4 at[${MOST_LIGHTS}]; uniform vec4 color[${MOST_LIGHTS}];
     void main(){
       vec4 paint = texture2D(art, on);
@@ -143,7 +148,7 @@ const SHADERS = {
         light += color[i].rgb * k * k * (3.0 - 2.0 * k) * faces * (0.1 + 0.9 * under);
       }
       light = max(light, vec3(own));
-      light = mix(light, max(light, vec3(1.3, 1.2, 1.04)), spared);
+      light = mix(light, max(light, spares), spared);
       light = light / pow(1.0 + pow(light / 1.12, vec3(4.0)), vec3(0.25));
       gl_FragColor = vec4(min(paint.rgb * light, paint.aaa), paint.a);
     }`,
@@ -202,6 +207,7 @@ export function createSurfaces() {
     ...{
       own: uniform("own"),
       spared: uniform("spared"),
+      spares: uniform("spares"),
       count: uniform("count"),
     },
     ...{ at: uniform("at"), color: uniform("color") },
@@ -263,9 +269,10 @@ export function createSurfaces() {
       light(lit);
       gl.clear(gl.COLOR_BUFFER_BIT);
       for (const surface of surfaces) {
-        const { corners, own = 0, spared = 0 } = surface;
+        const { corners, own = 0, spared } = surface;
         gl.uniform1f(asks.own, own);
-        gl.uniform1f(asks.spared, spared * lit.bright);
+        gl.uniform1f(asks.spared, (spared?.share ?? 0) * lit.bright);
+        gl.uniform3fv(asks.spares, spared?.by ?? ON_THE_BENCH);
         gl.uniform3fv(asks.normal, towardEye(corners, lens.eye));
         const values = ORDER.flatMap((i) => {
           const { x, y, far } = seen(lens, corners[i]);

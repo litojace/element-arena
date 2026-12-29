@@ -76,6 +76,15 @@ export const withFilmPage = <T>(work: (page: Page) => Promise<T>) =>
       route.fulfill({ contentType: "text/html", body: "<body></body>" }),
     );
     await page.goto(`${ORIGIN}/blank`);
+    await page.evaluate(
+      async (module) =>
+        (
+          (await import(
+            /* @vite-ignore */ module
+          )) as typeof import("./engine/own-letters")
+        ).onlyOwnLetters(),
+      moduleUrl("scripts/series/engine/own-letters.ts"),
+    );
     return Promise.race([work(page), broken]);
   });
 

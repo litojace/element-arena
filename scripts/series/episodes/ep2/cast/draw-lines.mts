@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { SETS } from "./lines-page";
+import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 
 const [folder, which = "lines"] = process.argv.slice(2);
@@ -14,14 +15,15 @@ mkdirSync(folder, { recursive: true });
 await withServer(() =>
   withFilmPage(async (page) => {
     const { drawn, faults } = await page.evaluate(
-      async ({ module, which }) =>
+      async ({ module, fonts, which }) =>
         (
           (await import(
             /* @vite-ignore */ module
           )) as typeof import("./lines-page")
-        ).drawLines(which),
+        ).drawLines(fonts, which),
       {
         module: moduleUrl("scripts/series/episodes/ep2/cast/lines-page.ts"),
+        fonts: FONT_URLS,
         which: which as keyof typeof SETS,
       },
     );

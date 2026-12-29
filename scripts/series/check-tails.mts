@@ -7,16 +7,20 @@
  */
 import { writeFileSync } from "node:fs";
 import type * as Measure from "./engine/measure-tails";
+import { FONT_URLS } from "./open-film";
 import { moduleUrl, withFilmPage, withServer } from "./page";
 
 const { told, missed, picture } = await withServer(() =>
   withFilmPage((page) =>
-    page.evaluate(async (module) => {
-      const { measureTails } = (await import(
-        /* @vite-ignore */ module
-      )) as typeof Measure;
-      return measureTails();
-    }, moduleUrl("scripts/series/engine/measure-tails.ts")),
+    page.evaluate(
+      async ([module, fonts]) => {
+        const { measureTails } = (await import(
+          /* @vite-ignore */ module
+        )) as typeof Measure;
+        return measureTails(fonts);
+      },
+      [moduleUrl("scripts/series/engine/measure-tails.ts"), FONT_URLS] as const,
+    ),
   ),
 );
 const [, , file] = process.argv;

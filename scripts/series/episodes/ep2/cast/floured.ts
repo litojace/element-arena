@@ -8,8 +8,8 @@ import { rgbOf } from "../../../engine/alone";
 import { clamp } from "../../../engine/time";
 
 /** Flour in light, and how much of a shade under it still shows. */
-const FLOUR = [255, 251, 243] as const,
-  SHADES = 0.16;
+const FLOUR = [250, 250, 252] as const,
+  SHADES = 0.12;
 /** Ink stays ink: what is darker than the first of these keeps its color,
  *  what is lighter than the second is as white as it gets. */
 const INK = [0.31, 0.47] as const;

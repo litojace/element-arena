@@ -1,5 +1,6 @@
 /** Every tail that bends in every shared pose, alone on a ground line, for
  *  check-tails.mts. */
+import { loadFonts, type FontUrls } from "./fonts";
 import { paintArms } from "../props/arms";
 import type { CharacterId } from "@arena/shared";
 import { drawFigure } from "./figure";
@@ -18,7 +19,8 @@ const SIZE = 6,
 /** How far out the bench ends, for a tail that hangs over it, in rig units. */
 const EDGE = 15;
 
-export async function measureTails() {
+export async function measureTails(fonts: FontUrls) {
+  await loadFonts(fonts);
   const studio = await createStudio(CAST),
     arms = await paintArms(),
     tails = await createTails(CAST),
@@ -66,7 +68,7 @@ export async function measureTails() {
         to.drawImage(c.canvas, x + shift, y);
         to.restore();
         to.fillStyle = "#222";
-        to.font = "26px sans-serif";
+        to.font = "26px Archivo";
         to.fillText(`${id} ${facing}: ${name ?? "the game's"}`, x + 8, y + 30);
         for (const { rest, chain, ground, lit } of tails.drawn) {
           const faults = tailFaults(rest, chain, ground, [], lit);

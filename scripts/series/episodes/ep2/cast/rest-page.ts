@@ -1,5 +1,6 @@
 /** In the page: a guest at rest from every side beside the game's own, and in
  *  the kitchen by the bench. For draw-rest.mts. */
+import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import type { CharacterId } from "@arena/shared";
 import { FRAME } from "../../../engine/camera";
 import { createLighting } from "../../../engine/light";
@@ -29,7 +30,8 @@ const STANDS = [
   ["Behind it, on the floor", { x: CAKE.x + 1.1, y: -0.5, up: 0 }, "down"],
 ] as const;
 
-export async function drawAtRest(id: CharacterId) {
+export async function drawAtRest(fonts: FontUrls, id: CharacterId) {
+  await loadFonts(fonts);
   const actors = await createActors([id]),
     kitchen = await paintKitchen(),
     surfaces = createSurfaces(),

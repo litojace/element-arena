@@ -153,7 +153,7 @@ export const SWEET: KitchenLook = {
   shelf: (c, area) => shelfEdge(c, area, "#e9c08a"),
   benchTop: (c, area) => marble(c, area, 17),
   benchEdge: (c, area) => shelfEdge(c, area, "#efe3d8"),
-  benchFoot: "#e58fa8",
+  benchFoot: "#d9b09a",
   wood: "#dcab70",
   shade: "#7fcbb6",
 };

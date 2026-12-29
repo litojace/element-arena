@@ -2,6 +2,7 @@
  *  draw-lines.mts. */
 import type { FaceTable } from "../../../engine/faces";
 import { isStoryMood } from "../../../../../apps/client/src/art/story-faces";
+import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
 import { FRAME } from "../../../engine/camera";
 import { createLighting } from "../../../engine/light";
@@ -62,7 +63,8 @@ const facesIn = ({ who, poses }: LineSet): FaceTable => ({
   })),
 });
 
-export async function drawLines(which: keyof typeof SETS) {
+export async function drawLines(fonts: FontUrls, which: keyof typeof SETS) {
+  await loadFonts(fonts);
   if (!(which in SETS))
     throw new Error(
       `No set of poses "${which}": one of ${Object.keys(SETS).join(", ")}`,
