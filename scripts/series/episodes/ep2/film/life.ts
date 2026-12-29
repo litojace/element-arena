@@ -2,6 +2,7 @@
  *  little, and speak their lines with mouth, head and body. */
 import type { CharacterId } from "@arena/shared";
 import { alive, blinks } from "../../../engine/acting";
+import { inMood } from "../../../engine/mood-mouths";
 import type { Mouth } from "../../../engine/talking-heads";
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import type { Actor } from "../cast/actors";
@@ -35,13 +36,19 @@ function blinksOf(id: CharacterId, shot: number, lasts: number) {
   return at;
 }
 /** Mouths that say something: a still has them, one who is quiet hasn't. */
-const SPEAKING: ReadonlySet<Mouth> = new Set(["open", "small", "agape"]);
-
-const isShouted = ({ lines }: Moment, id: CharacterId) =>
-  lines.some((it) => it.who === id && it.said === "shouted");
+const SPEAKING: ReadonlySet<NonNullable<Actor["mouth"]>> = new Set<Mouth>([
+  "open",
+  "small",
+  "agape",
+]);
+/** The mouth of what it says just now, in its mood; none while it is quiet. */
+export function saidBy(it: Actor, { t, speaks }: Moment) {
+  const said = speaks(t, it.id);
+  return said && inMood(said, it.mood ?? "normal");
+}
 
 export function lives(it: Actor, shot: number, moment: Moment): Actor {
-  const { t, lasts, lines, speaks } = moment,
+  const { t, lasts, lines } = moment,
     own = OWN[it.id];
   if (!own) throw new Error(`Shot ${shot}: nobody told how ${it.id} breathes`);
   const hasLine = lines.some(({ who }) => who === it.id),
@@ -50,12 +57,10 @@ export function lives(it: Actor, shot: number, moment: Moment): Actor {
       hasLine && it.mouth && it.mouth !== "own" && SPEAKING.has(it.mouth)
         ? "shut"
         : it.mouth;
-  const said = speaks(t, it.id),
-    shuts = blinks(t, blinksOf(it.id, shot, lasts), 0.18);
+  const shuts = blinks(t, blinksOf(it.id, shot, lasts), 0.18);
   return {
     ...it,
-    mouth:
-      said === "open" && isShouted(moment, it.id) ? "agape" : (said ?? quiet),
+    mouth: saidBy(it, moment) ?? quiet,
     sways: it.sways ?? {
       ...{
         t,

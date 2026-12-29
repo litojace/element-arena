@@ -2,8 +2,10 @@
 import type { CharacterId } from "@arena/shared";
 import type { Caption } from "../../../engine/captions";
 import { SAFE } from "../../../engine/captions";
+import type { SpokenWords } from "../../../engine/lip-sync";
 import {
   piecesOf,
+  withSounds,
   withTake,
   type Line,
   type Piece,
@@ -11,9 +13,13 @@ import {
   type Take,
 } from "../../../engine/speech";
 import type { TimedShot } from "../plan/timed";
+import sounds from "../takes/sounds.json";
 import takes from "../takes/takes.json";
 
-const TAKES = takes as unknown as Readonly<Record<string, Take>>;
+const TAKES = withSounds(
+  takes as unknown as Readonly<Record<string, Take>>,
+  sounds as unknown as Readonly<Record<string, SpokenWords>>,
+);
 /** How a line is said, where it isn't simply spoken. */
 const SAID: Readonly<Record<string, Said>> = {
   ...{ "ep2-01-voltkit": "shouted", "into-the-oven": "shouted" },

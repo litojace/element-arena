@@ -3,7 +3,7 @@ import type { FaceTable } from "../../../engine/faces";
 import type { Clip } from "../clips/clip";
 import type { TimedShot } from "../plan/timed";
 import type { KitchenShot } from "../shots/shot";
-import { lives } from "./life";
+import { lives, saidBy } from "./life";
 import { captionsOf, linesIn } from "./lines";
 import { momentAt } from "./moment";
 import { changed, nearer, type Motion } from "./motion";
@@ -55,7 +55,7 @@ export function played(
           .map((it) => changed(it, changes?.[it.id]))
           .map((it) =>
             shot.livesItself
-              ? { ...it, mouth: moment.speaks(t, it.id) ?? it.mouth }
+              ? { ...it, mouth: saidBy(it, moment) ?? it.mouth }
               : lives(it, timed.number, moment),
           ),
       };

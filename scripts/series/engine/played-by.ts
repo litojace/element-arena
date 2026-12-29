@@ -7,6 +7,7 @@ import { isStoryMood } from "../../../apps/client/src/art/story-faces";
 import { speaking, type Speaks } from "./acting";
 import { faceAt } from "./faces";
 import type { FigurePose } from "./figures";
+import { inMood } from "./mood-mouths";
 import type { SceneScript } from "./scene";
 
 /** What an actor decides itself: everything but its face. */
@@ -26,7 +27,7 @@ function alsoShut(s: MoveStage, shut: number): MoveStage {
 }
 
 export function playedBy(
-  script: SceneScript,
+  script: Pick<SceneScript, "name" | "faces" | "cuts" | "lines" | "screams">,
   actors: Partial<Record<CharacterId, Actor>>,
 ) {
   const speaks = speaking(script);
@@ -40,7 +41,7 @@ export function playedBy(
     return {
       ...acting,
       ...face,
-      mouth: said ?? (faceOwn ? "own" : acting.mouth),
+      mouth: said ? inMood(said, face.mood) : faceOwn ? "own" : acting.mouth,
       act: (s) => acting.act(shut > 0 ? alsoShut(s, shut) : s),
     };
   };
