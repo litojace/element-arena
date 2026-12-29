@@ -22,9 +22,15 @@ const NUT = {
   pushed: { x: 694, y: 568 },
   to: { x: 663, y: 574 },
 } as const;
-/** Wound up right by the table, so that a paw gets over it; from the cut to
- *  the one up there on a little back from it, out of that picture. */
-const PYRANDA_X = { pushes: 754, then: 766 } as const;
+/** Wound up right by the table, so that a paw gets over it; a little back from
+ *  it with both in the picture; and out of those that are of the other one. */
+const PYRANDA_X = { pushes: 754, both: 776, away: 820 } as const;
+function pyrandaX(t: number) {
+  if (t < PEEK.toEar) return PYRANDA_X.pushes;
+  return t >= PEEK.toBoth && t < PEEK.toPupils
+    ? PYRANDA_X.both
+    : PYRANDA_X.away;
+}
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
@@ -66,7 +72,7 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: t < PEEK.toEar ? PYRANDA_X.pushes : PYRANDA_X.then,
+      x: pyrandaX(t),
       y: FEET,
       tall: tallAt(FEET),
       before: true,
@@ -179,9 +185,6 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       snapsAt: (t) =>
         t < PEEK.toEar
           ? []
-          : [
-              { x: 560, y: 440 },
-              { x: 672, y: 420 },
-            ],
+          : [{ x: LISTENS.neck.x - 78, y: LISTENS.neck.y - 42 }],
     }),
 });

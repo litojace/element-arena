@@ -5,6 +5,7 @@
  */
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { TORSO, type Torso } from "../engine/figures";
+import { ANKLE_FLAT, GROUND, HIPS } from "../engine/legs";
 import { lay } from "../engine/lay-parts";
 import type { DrawnLimb } from "../engine/limb-roots";
 import { placeOf, type ArmPart, type Point } from "../engine/arms";
@@ -12,6 +13,8 @@ import type { Armed } from "../engine/resting";
 import { shoulderOn } from "../engine/shoulder";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
+import { mix } from "../engine/time";
+import { drawBentLeg } from "./leg";
 
 /** How a body leans to its head, in the room's units. */
 export interface LidBody {
@@ -22,16 +25,21 @@ export interface LidBody {
   turn: number;
   /** How much of its height is seen: more than 1 as it reaches up. */
   deep: number;
-  /** Its legs: the line its soles are flat on, or how they hang, radians. */
-  legs: { stand: number } | { hang: number };
+  /** Its soles: the line they are flat on, and the middle between them. */
+  soles: Point;
 }
 /** From back to front, as the rig has them. */
-const LEGS = ["legL", "legR"] as const satisfies readonly Part[];
+const LEGS = [
+  ["legL", -1],
+  ["legR", 1],
+] as const;
 const BEFORE_ARMS: readonly Part[] = ["body", "scarf"];
 
-/** A foot, from its leg's joint, in rig units. */
-const FOOT = { under: 8.2, wide: 9 } as const;
-
+/** Half as wide as a foot's shadow, in rig units. */
+const FOOT_SHADE = 9;
+/** Its hips are so far in from the rig's own joints and up from them, in rig
+ *  units: a thigh begins well inside the torso, however that leans. */
+const HIP = { in: 3.2, up: 4.2 } as const;
 /** A place on that body, `at` from its neck in rig units, in the room's. */
 function onBody(size: number, neck: Point, body: LidBody, at: Point): Point {
   const x = at.x * size,
@@ -48,15 +56,6 @@ function fromNeck({ figures }: Studio, p: Placed, part: Part): Point {
     joint = figures.joint(p.id, part);
   return { x: joint.x - neck.x, y: joint.y - neck.y };
 }
-type Leg = (typeof LEGS)[number];
-/** Where a leg of that body begins. */
-const hipAt = (
-  studio: Studio,
-  p: Placed,
-  neck: Point,
-  body: LidBody,
-  leg: Leg,
-): Point => onBody(studio.sizeOf(p), neck, body, fromNeck(studio, p, leg));
 /** Where an arm does: at the one joint it has in every shot. */
 export function shoulderAt(
   studio: Studio,
@@ -105,30 +104,38 @@ function layOnBody(
 export const drawChest = (studio: Studio, p: Placed, at: Laid) =>
   layOnBody(studio, p, at, BEFORE_ARMS);
 
-/** Its legs, flat on what they stand on however the body over them leans; or
- *  hanging from it. */
+/** Its legs, each whole from inside its torso to a foot that stays where it
+ *  stands: as the body leans or lifts, the thigh goes with it. */
 function drawLegs(studio: Studio, p: Placed, { neck, body }: Laid) {
   const { c } = studio,
     size = studio.sizeOf(p),
-    { legs } = body;
-  for (const leg of LEGS) {
-    const hip = hipAt(studio, p, neck, body, leg),
-      long = FOOT.under * size;
-    const stands = "stand" in legs,
-      turn = stands ? 0 : legs.hang,
-      from = stands ? { x: hip.x, y: legs.stand - long } : hip,
-      sole = {
-        x: from.x - Math.sin(turn) * long,
-        y: from.y + Math.cos(turn) * long,
+    { soles } = body;
+  for (const [leg, side] of LEGS) {
+    const joint = fromNeck(studio, p, leg),
+      hip = onBody(size, neck, body, {
+        x: joint.x - side * HIP.in,
+        y: joint.y - HIP.up,
+      }),
+      ankle = {
+        x: soles.x + side * HIPS.front * size,
+        y: soles.y + (ANKLE_FLAT - GROUND) * size,
+      },
+      knee = {
+        x: mix(hip.x, ankle.x, 0.5),
+        y: mix(hip.y, ankle.y, 0.5),
       };
-    if (stands) studio.contactShadow(sole.x, sole.y, FOOT.wide * size, 0.6);
-    c.save();
-    c.translate(from.x, from.y);
-    c.rotate(turn);
-    lay(studio, p, [leg], leg);
-    c.restore();
-    const middle = { x: (hip.x + sole.x) / 2, y: (hip.y + sole.y) / 2 };
-    studio.limbsDrawn.push(hiddenLimb(leg, [hip, middle, sole]));
+    studio.contactShadow(ankle.x, soles.y, FOOT_SHADE * size, 0.6);
+    drawBentLeg(c, {
+      ...({
+        who: "voltkit",
+        lies: "behind",
+        toes: 0,
+        sole: 0,
+        oneLine: true,
+      } as const),
+      ...{ from: hip, elbow: knee, paw: ankle, size },
+    });
+    studio.limbsDrawn.push(hiddenLimb(leg, [hip, knee, ankle]));
   }
 }
 /** Its body, with what `arms` draws between its back and its torso. */

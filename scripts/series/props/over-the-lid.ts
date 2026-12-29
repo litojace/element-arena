@@ -67,7 +67,7 @@ export function overTheLid() {
     turnAbout(c, { x: -BASE.x, y: BASE.y }, at.pricked);
     lay(studio, p, EARS, "head", "right");
     c.restore();
-    drawBentEar(studio, p, at);
+    drawBentEar(studio, at);
     c.save();
     c.translate(neck.x, neck.y);
     c.rotate(neck.turn);

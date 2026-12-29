@@ -14,7 +14,7 @@ import { mixHex } from "../../../apps/client/src/champion-markings";
 import type { Point } from "../engine/arms";
 import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
-import { drawFootsMarks, drawSole, footShape, type Toes } from "./foot";
+import { drawFootsMarks, drawSole, FOOT, footShape, type Toes } from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
 import { drawAsOne, INSET, stretch } from "./one-line";
 import type { Lies } from "./limb-fur";
@@ -34,6 +34,9 @@ export interface Leg {
   sole?: number;
   /** The way out of its body: down, unless that body lies or hangs. */
   out?: Point;
+  /** It stands under a body that leans or lifts: its sides run in one line from
+   *  the hip to where its foot is widest. */
+  oneLine?: boolean;
   /** Where its body looks, 1 to the picture's right, 0 at us: an open one has
    *  its line round the front of the thigh, so a pale belly ends at it. */
   ahead?: number;
@@ -42,6 +45,9 @@ const DOWN: Point = { x: 0, y: 1 };
 
 /** Half as wide as it is at the hip, the knee and the ankle. */
 const HALVES = [10, 10.8, 11.8] as const;
+/** One that has its sides in one line is a cone, down to a round one so wide
+ *  that sits on the same sole. */
+const CONE = 14.4;
 /** An open one comes out of its body along a slant, halfway between the
  *  way out of that body and its thigh: how far along that its fur is still the body's own,
  *  and its line comes from nothing. */
@@ -146,11 +152,22 @@ export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
   const foot = footShape(at, INSET);
   drawAsOne(
     c,
-    [
-      stretch(hip, atHip, knee, atKnee),
-      stretch(knee, atKnee, ankle, atAnkle),
-      foot,
-    ],
+    leg.oneLine
+      ? [
+          stretch(
+            ...([hip, atHip] as const),
+            ...([
+              { x: ankle.x, y: ankle.y + FOOT.deep - CONE },
+              CONE - INSET,
+            ] as const),
+          ),
+          foot,
+        ]
+      : [
+          stretch(hip, atHip, knee, atKnee),
+          stretch(knee, atKnee, ankle, atAnkle),
+          foot,
+        ],
     lineOf(c, fur.ink, way, open),
     coatOf(c, fur, way, open),
   );
