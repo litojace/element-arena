@@ -47,7 +47,7 @@ const sticks: Motion = {
   over: (c, t, _, { lens }) => drawSplinters(c, lens, STUCK, t - STICKS, 3),
 };
 
-const DOWN = { voltkit: 0.32, box: 1.1 } as const;
+const DOWN = { voltkit: 0.5, box: 1.2 } as const;
 const comeDown: Motion = {
   who({ t }, still) {
     const falls = clamp(t / DOWN.voltkit) ** 1.6,
@@ -114,8 +114,8 @@ const opensItsEye: Motion = {
   nears: 0.06,
   who(m) {
     const { t } = m,
-      half = ease(t, 0.45, 0.7),
-      whole = ease(t, 1, 1.15),
+      half = ease(t, 0.3, 0.46),
+      whole = ease(t, 0.7, 0.85),
       again = bump(t, 1.75, 1.95),
       proud = ease(t, 0.7, 1.4);
     return {
@@ -131,7 +131,8 @@ const opensItsEye: Motion = {
   },
 };
 
-const STEP = { from: 0, to: 0.75, turns: 0.85 } as const;
+const STEP = { from: 0.08, to: 0.42, turns: 0.46 } as const,
+  NODS = { from: 1.7, to: 2.05 } as const;
 const lastStep: Motion = {
   who(m) {
     const { t } = m,
@@ -146,7 +147,17 @@ const lastStep: Motion = {
         },
         t,
       ),
-      nods = bump(t, says - 0.05, says + 0.5) + bump(t, 2, 2.4) * 0.7;
+      nods =
+        bump(t, says - 0.05, says + 0.5) + bump(t, NODS.from, NODS.to) * 0.7,
+      // (Something cracks overhead: whoever isn't slow looks up.)
+      hears = (late: number) => {
+        const from = SLIPS.at + 0.08 + late;
+        return {
+          ...(t > from ? { gaze: "up" as const } : {}),
+          act: (s: Parameters<typeof bows>[0]) =>
+            bows(s, -9 * ease(t, from, from + 0.15)),
+        };
+      };
     return {
       mossloth: {
         at: {
@@ -170,14 +181,22 @@ const lastStep: Motion = {
           }
         },
       },
-      pyranda: { glows: 1.4 },
+      pyranda: { glows: 1.4, stares: true, ...hears(0) },
       cindrake: {
         at: { ...comes.to, x: along },
-        ...{ facing: "right", legs, arms, act, tail: TAILS.counters },
+        ...{ facing: "right", legs, arms, tail: TAILS.counters },
+        ...{ gaze: undefined, stares: true, ...hears(0.06) },
+        act(s) {
+          act(s);
+          hears(0.06).act(s);
+        },
       },
     };
   },
-  over: (c, t, _, { lens }) => drawSplinters(c, lens, STUCK, t - SLIPS.at, 1),
+  faces: {
+    pyranda: [{ mood: "surprised", gaze: "up" }],
+    cindrake: [{ mood: "surprised" }],
+  },
 };
 
 /** It rocks twice, further each time, slides out, and is gone. */

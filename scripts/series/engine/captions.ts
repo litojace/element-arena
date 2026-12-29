@@ -27,7 +27,14 @@ export interface Caption {
   /** The middle of a spoken line's words, if not the picture's. */
   x?: number;
   /** A sound is drawn like a shout: where it stands, its size, its tilt. */
-  sound?: { x: number; size: number; tilt: number };
+  sound?: {
+    x: number;
+    size: number;
+    tilt: number;
+    /** How wide its black edge is, if not as wide as its size asks: dots side
+     *  by side would run together into a bar. */
+    edge?: number;
+  };
   /** It never fades: the film ends with it on the screen. */
   stays?: boolean;
   /** What is said piece by piece comes so too, each in the place it has in the
@@ -91,7 +98,12 @@ const setType = (c: CanvasRenderingContext2D, size: number) => {
   c.font = `${size}px ${CAPTION_FONT}`;
   c.letterSpacing = `${size * 0.02}px`;
 };
-function stroked(c: CanvasRenderingContext2D, text: string, size: number) {
+function stroked(
+  c: CanvasRenderingContext2D,
+  text: string,
+  size: number,
+  edge = size * 0.2,
+) {
   if (text.endsWith(ARROW)) {
     const { path, long } = arrowPath(size),
       gap = size * 0.24;
@@ -108,7 +120,7 @@ function stroked(c: CanvasRenderingContext2D, text: string, size: number) {
   setType(c, size);
   c.lineJoin = "round";
   c.strokeStyle = "#0d0d0f";
-  c.lineWidth = size * 0.2;
+  c.lineWidth = edge;
   c.strokeText(text, 0, 0);
   c.fillStyle = "#ffffff";
   c.fillText(text, 0, 0);
@@ -191,12 +203,12 @@ export function drawCaptions(
       ),
     );
     if (it.sound) {
-      const { x, size, tilt } = it.sound;
+      const { x, size, tilt, edge } = it.sound;
       const grow = 0.8 + 0.2 * ease(t, it.from - 0.03, it.from + 0.1);
       c.translate(x, it.y);
       c.rotate(tilt);
       c.scale(grow, grow);
-      stroked(c, it.text, size);
+      stroked(c, it.text, size, edge);
     } else drawSpoken(c, t, it);
     c.restore();
   }

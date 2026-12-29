@@ -35,6 +35,9 @@ function isInMouth(r: number, g: number, b: number) {
     k = clamp(off.reduce((sum, v, ch) => sum + v * WAY[ch], 0) / WAY_LONG);
   return Math.hypot(...off.map((v, ch) => v - WAY[ch] * k)) < IN_MOUTH;
 }
+/** How far a pixel is paint and not a drawn line, 0 to 1. */
+export const isPaint = (r: number, g: number, b: number) =>
+  soft(...INK, (0.3 * r + 0.59 * g + 0.11 * b) / 255);
 const soft = (from: number, to: number, v: number) => {
   const k = clamp((v - from) / (to - from));
   return k * k * (3 - 2 * k);
@@ -74,8 +77,9 @@ const CREASED = 0.75,
 /** White over one pixel of `data`: `k` of it, 0 to 1, in so much shade. Ink
  *  stays ink. */
 function whiten(data: Uint8ClampedArray, i: number, much: number, under = 0) {
-  const light = (0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255,
-    k = THICK * soft(INK[0], INK[1], light) * much,
+  const [r, g, b] = [data[i], data[i + 1], data[i + 2]],
+    light = (0.3 * r + 0.59 * g + 0.11 * b) / 255,
+    k = THICK * isPaint(r, g, b) * much,
     shade = 1 - SHADES * (1 - light);
   for (let ch = 0; ch < 3; ch++)
     data[i + ch] +=

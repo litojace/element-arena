@@ -28,14 +28,14 @@ const alongTheWall: Motion = {
 
 /** Two by two toward the one right over them; then that one. */
 const GO_OUT: Readonly<Record<number, number>> = {
-  ...{ [-3]: 0, [-1.5]: 0, 0: 0.45, 1.5: 0.45, 6: 0.9, 3: 0.9, 4.5: 1.65 },
+  ...{ [-3]: 0.2, [-1.5]: 0.2, 0: 0.8, 1.5: 0.8, 6: 1.3, 3: 1.3, 4.5: 1.8 },
 };
-const FADES = 0.4;
+const FADES = 0.36;
 const lampsFade: Motion = {
   nears: 0,
   scene({ t }) {
-    const day = ease(t, 0, 1.3),
-      last = ease(t, GO_OUT[4.5], GO_OUT[4.5] + FADES + 0.1);
+    const day = ease(t, 0.2, 1.6),
+      last = ease(t, GO_OUT[4.5], GO_OUT[4.5] + FADES);
     return {
       evening: {
         ...dimmed(ALL_LIT, mix(mix(1, 0.45, day), 0, last)),
@@ -67,7 +67,7 @@ const nobodyMoves: Motion = {
   who(m, still) {
     const { t } = m,
       ducks = 1 - ease(t, 0, 0.5),
-      eyes = ease(t, 0.25, 0.7);
+      eyes = ease(t, 0.2, 0.42);
     return each((id) => ({
       ...{ ...burns(still(id), ducks), eyesShine: eyes, stares: true },
       ...(id === "mossloth" && t < m.says(0, 1) - 0.35
@@ -81,12 +81,17 @@ const nobodyMoves: Motion = {
 /** scritch: to the box. scritch: at each other. (As their sounds are placed in
  *  plan/sounds.ts.) */
 const STROKES = [
-    [0.45, 1.4],
-    [1.65, 2.7],
+    [0.45, 1.25],
+    [1.65, 2.45],
   ] as const,
-  TURNS = { box: STROKES[0][0], others: STROKES[1][0] } as const;
+  TURNS = { box: 0.7, others: 2.2 } as const;
 /** One after the other: no two blink together. */
-const LATER = { pyranda: 0, voltkit: 0.2, cindrake: 0.4, mossloth: 0 } as const;
+const LATER = {
+  pyranda: 0,
+  voltkit: 0.2,
+  cindrake: 0.38,
+  mossloth: 0,
+} as const;
 const EACH_OTHER: Partial<Record<Actor["id"], Actor["gaze"]>> = {
   ...{ pyranda: "right", voltkit: "right", cindrake: "left" },
 };
@@ -128,13 +133,13 @@ const theEight: Motion = {
       (["mossloth"] as const).map((id) => [
         id,
         {
-          ...burns(still(id), ease(t, 0.05, 0.6)),
-          eyesShine: 1 - ease(t, 0.7, 1.1),
+          ...burns(still(id), ease(t, 0.2, 0.6)),
+          eyesShine: 1 - ease(t, 0.7, 1),
         },
       ]),
     ),
   scene({ t }, still) {
-    const k = ease(t, 0.75, 1.25);
+    const k = ease(t, 0.7, 1);
     return {
       evening: comesOn(still.evening, k),
       things: still.things?.map((it) => ({
@@ -146,17 +151,26 @@ const theEight: Motion = {
 };
 const numberEight: Motion = {
   nears: 0.06,
-  who: ({ t }) => ({
+  who: (m) => ({
     pyranda: {
       stares: true,
-      act: (s) => bows(s, -6 * ease(t, 0.1, 0.8)),
+      act(s) {
+        const reads = m.says(0) + 0.45,
+          sinks = ease(m.t, reads, reads + 0.35);
+        bows(s, -6 * ease(m.t, 0.1, 0.5));
+        s.p.ears.rotation -= s.side * 0.22 * sinks;
+      },
     },
   }),
 };
 const noButter: Motion = {
-  who: ({ t }) => ({
+  who: ({ t, says }) => ({
     cindrake: {
-      flame: 0.3 + 0.045 * Math.sin(t * 19) + 0.03 * Math.sin(t * 31),
+      flame:
+        0.3 -
+        0.1 * bump(t, says(0) + 0.75, says(0) + 1.35) +
+        0.045 * Math.sin(t * 19) +
+        0.03 * Math.sin(t * 31),
       act(s) {
         shivers(s, t, 0.35);
         tilts(s, -3 * ease(t, 0.3, 1));
@@ -166,12 +180,13 @@ const noButter: Motion = {
 };
 
 /** Lamp after lamp, away from us; the last stays dead; an eye; and in. */
-const COMES = { first: 0.35, every: 0.45, over: 0.4 } as const,
-  OPENS = { from: 2.35, to: 2.85 } as const,
-  GOES_IN = 3;
+const COMES = { first: 0.35, every: 0.55, over: 0.4 } as const,
+  OPENS = { from: 2.9, to: 3.3 } as const,
+  GOES_IN = 3,
+  STILL = 4;
 const theEye: Motion = {
   nears: 0,
-  scene({ t, lasts }, still) {
+  scene({ t }, still) {
     const lit =
       1 +
       [0, 1, 2, 3].reduce((sum, i) => {
@@ -180,12 +195,12 @@ const theEye: Motion = {
       }, 0);
     return {
       evening: backAgain(lit),
-      lens: lensBetween(still.lens, AT_THE_EYE, ease(t, GOES_IN, lasts)),
+      lens: lensBetween(still.lens, AT_THE_EYE, ease(t, GOES_IN, STILL)),
     };
   },
   over(c, t, _, { lens }) {
     const open =
-      0.85 * ease(t, OPENS.from, OPENS.to) * (1 - bump(t, 3.5, 3.68));
+      0.85 * ease(t, OPENS.from, OPENS.to) * (1 - bump(t, 3.66, 3.84));
     if (open > 0.02) showsTheEye(c, lens, open);
   },
 };

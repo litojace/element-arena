@@ -115,7 +115,8 @@ export const STILL_COUNTS = [
   }),
   posed(41, {
     ...SHUT,
-    lens: seenAt(1.75, 2900, { feet: 1310 }),
+    // (Near enough to read three faces; the ceiling is 42's.)
+    lens: seenAt(2.1, 4300, { feet: 1310 }),
     things: bagStays,
     who: [
       {

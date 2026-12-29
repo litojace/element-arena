@@ -93,12 +93,12 @@ const whispers: Motion = {
 /** Its head goes over to one side, and it knows. */
 const squints: Motion = {
   who: ({ t }) => ({
-    mossloth: { act: (s) => tilts(s, 11 * (1 - ease(t, 0, 0.6))) },
+    mossloth: { act: (s) => tilts(s, 11 * (1 - ease(t, 0.35, 0.6))) },
     pyranda: { act: (s) => shivers(s, t, 0.25) },
   }),
 };
 
-const SHRINKS = 0.75;
+const SHRINKS = 0.8;
 /** The shadow is small all at once, and out comes who threw it. */
 const marchesOut: Motion = {
   who({ t }, still) {
@@ -127,7 +127,7 @@ const marchesOut: Motion = {
         "cindrake",
         {
           ...{ from: 0.2, to: at.x, facing: "right" },
-          ...{ start: SHRINKS - 0.15, end: 1.6, ramp: 0.12 },
+          ...{ start: SHRINKS - 0.15, end: 1.5, ramp: 0.12 },
         },
         t,
       ),

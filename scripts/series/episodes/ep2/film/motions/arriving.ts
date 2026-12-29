@@ -1,21 +1,17 @@
 /** How they come in: shots 4 to 9. */
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
+import { ANKLE_FLAT, HIPS, type LegPose } from "../../../../engine/legs";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, ease } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { bows, tilts } from "../../cast/leaning";
 import { floor } from "../../kitchen-map";
 import { lampsOut } from "../../kitchen/evening";
+import { theShot } from "../../plan/timed";
+import { linesIn } from "../lines";
+import { momentAt } from "../moment";
 import type { Motion } from "../motion";
-import {
-  armsThrough,
-  evenly,
-  shivers,
-  since,
-  trucked,
-  walks,
-  winksAt,
-} from "../moves";
+import { armsThrough, evenly, shivers, since, trucked, walks } from "../moves";
 
 /** The box on a head that is never quite still. */
 const ROCKS_EVERY = 1.9;
@@ -83,9 +79,9 @@ const explains: Motion = {
   },
 };
 
-const LAMPS_GO = [0.3, 1] as const,
+const LAMPS_GO = [0.3, 1.1] as const,
   /** It hears the first one tick. */
-  LOOKS_BACK = 0.62;
+  LOOKS_BACK = 0.86;
 const lampsGo: Motion = {
   who({ t, lasts }, still) {
     const on = (id: "voltkit" | "mossloth", end: number) => {
@@ -110,7 +106,7 @@ const lampsGo: Motion = {
         t,
       ),
       turned = t >= LOOKS_BACK,
-      drops = ease(t, 1.05, 1.35);
+      drops = ease(t, 0.9, 1.2);
     return {
       voltkit: { ...on("voltkit", lasts + 0.4), box: onItsHead(4 * rocks(t)) },
       mossloth: on("mossloth", lasts + 0.6),
@@ -131,14 +127,14 @@ const lampsGo: Motion = {
   },
   scene: ({ t }) => ({
     evening: lampsOut(
-      LAMPS_GO.reduce((gone, at) => gone + ease(t, at, at + 0.42), 0),
+      LAMPS_GO.reduce((gone, at) => gone + ease(t, at, at + 0.45), 0),
     ),
   }),
 };
 
 const takesTheTail: Motion = {
   who({ t }) {
-    const takes = ease(t, 0, 0.2);
+    const takes = ease(t, 0, 0.3);
     return {
       voltkit: {
         box: onItsHead(2 + 2.5 * rocks(t)),
@@ -162,11 +158,13 @@ const GO_ALONG = 0.95;
 const ROUND = 0.3;
 /** Both walk, and we with them: the doors go by. Before "...or number eight?"
  *  Pyranda stops and turns to us; Voltkit walks on. */
+/** In the pause between the two lines. */
+const STOPS_DEAD = 1.4;
 const theTwo: Motion = {
   who(m, still) {
     const { t, lasts } = m,
       zero = m.says(1, 1),
-      halts = zero - 0.2,
+      halts = STOPS_DEAD,
       // (Side by side they are as quick as each other.)
       pace = GO_ALONG / (lasts + 2 * ROUND),
       stands = still("pyranda").at.x,
@@ -220,38 +218,74 @@ const theTwo: Motion = {
   faces: { pyranda: [{ mood: "worried" }] },
 };
 
-/** It looks for an answer left, right and up; there is none. */
-const LOOKS = [0.4, 0.72, 1.05] as const;
+/** It has no answer: one foot stays in the air, the stars in its eyes go out
+ *  while they look left, right and up, and three dots come over its head. With
+ *  its "Yes" the foot comes down and the stars are back. */
+const LOST = {
+  looks: [0.2, 0.5, 0.8],
+  stars: { at: 0.2, over: 0.2 },
+  dots: [0.3, 0.5, 0.7],
+} as const;
+const YES = momentAt(theShot(9), linesIn(theShot(9)), 0).says();
+/** Episode 1's three dots, over the box. */
+const DOTS = { x: 508, y: 452, apart: 64, size: 180, edge: 18 } as const;
+/** Its right foot off the ground, `k` of the way. */
+const oneFootUp = (k: number): readonly LegPose[] => [
+  {
+    ...{ leg: "legL", hip: { x: -5.9, y: HIPS.up }, toes: 0, knee: 1 },
+    foot: { x: -5.9, y: ANKLE_FLAT },
+  },
+  {
+    ...{ leg: "legR", hip: { x: 5.9, y: HIPS.up }, toes: 0, knee: -1 },
+    foot: { x: 5.9 + 3 * k, y: ANKLE_FLAT - 4.6 * k },
+  },
+];
 const noAnswer: Motion = {
   nears: 0.07,
-  who(m) {
-    const { t } = m,
-      said = m.lines[0].at + 0.5;
+  who({ t }) {
+    const steps = ease(t, YES - 0.04, YES + 0.12),
+      back = ease(t, YES, YES + 0.15);
     return {
       voltkit: {
+        mood: t < YES ? "listening" : "normal",
         gaze: since<Actor["gaze"]>(
           [
             [-1, undefined],
-            [LOOKS[0], "left"],
-            [LOOKS[1], "right"],
-            [LOOKS[2], "up"],
-            [said, undefined],
+            [LOST.looks[0], "left"],
+            [LOST.looks[1], "right"],
+            [LOST.looks[2], "up"],
+            [YES, undefined],
           ],
           t,
         ),
+        plain:
+          ease(t, LOST.stars.at, LOST.stars.at + LOST.stars.over) * (1 - back),
+        // (Lost, but wide awake.)
+        ...{ stares: true, mouth: t < YES ? "flat" : "own" },
+        ...(steps < 1 ? { legs: oneFootUp(1 - steps) } : {}),
         box: onItsHead(-3 + 2.2 * rocks(t)),
         act(s) {
-          s.shut(winksAt(t, [...LOOKS, said]));
-          s.move(0, 1.4 * bump(t, 0, 0.2));
-          tilts(s, 3 * ease(t, m.lasts - 0.4, m.lasts - 0.2));
+          const lands = bump(t, YES + 0.08, YES + 0.3);
+          s.squash(1 + 0.04 * lands, 1 - 0.05 * lands);
+          tilts(s, -3 * (1 - steps) + 4 * back);
         },
       },
     };
   },
+  words: LOST.dots.map((from, i) => ({
+    ...{ text: ".", from, to: YES, y: DOTS.y },
+    sound: {
+      ...{ x: DOTS.x + (i - 1) * DOTS.apart, tilt: 0 },
+      ...{ size: DOTS.size, edge: DOTS.edge },
+    },
+  })),
   faces: {
-    voltkit: (["left", "right", "up", undefined] as const).map((gaze) => ({
-      ...{ mood: "surprised", gaze },
-    })),
+    voltkit: [
+      { mood: "normal", plain: true },
+      ...(["left", "right", "up", undefined] as const).map((gaze) => ({
+        ...({ mood: "listening", gaze, plain: true } as const),
+      })),
+    ],
   },
 };
 

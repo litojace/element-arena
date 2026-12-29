@@ -8,7 +8,7 @@ import { pawsRise } from "../../cast/box-on-paws";
 import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
 import { bows, tilts } from "../../cast/leaning";
 import { ON_THE_ICING } from "../../cast/nut-on-cake";
-import { PATTED, WHITE } from "../../cast/voltkit-poses";
+import { PATTED } from "../../cast/voltkit-poses";
 import { poseIn } from "../../cast/line-pose";
 import {
   BARE_CAKE,
@@ -58,19 +58,33 @@ const rages: Motion = {
   faces: { cindrake: [{ mood: "surprised", gaze: "up-right" }] },
 };
 
-const TOSS = { off: 1.25, lands: 1.78 } as const,
-  BITES = [0.3, 0.62] as const;
+const PUTS_DOWN = 0.3,
+  TOSS = { off: 1.2, lands: 1.7 } as const,
+  BITES = [0.46, 0.74] as const;
 const likeACherry: Motion = {
   who({ t }, still) {
     const it = still("cindrake"),
-      [far, near] = it.arms!,
-      chews = Math.max(...BITES.map((at) => bump(t, at, at + 0.24))),
+      [far, near] = it.arms!;
+    if (t < PUTS_DOWN) {
+      const k = ease(t, 0, PUTS_DOWN - 0.04);
+      return {
+        cindrake: {
+          arms: [
+            far,
+            arm("armR", { upper: mix(64, 56, k), fore: mix(112, 66, k) }),
+          ],
+          spoon: { arm: "armR", turn: mix(-38, -92, k) },
+          act: (s) => bows(s, 6 * k),
+        },
+      };
+    }
+    const chews = Math.max(...BITES.map((at) => bump(t, at, at + 0.24))),
       eats = { ...near, bones: { upper: 62, fore: 142 } },
       tosses = bump(t, TOSS.off - 0.2, TOSS.off + 0.1);
     const arms = armsThrough(
       [
         { at: -1, arms: [far, eats] },
-        { at: 0.85, arms: [far, near], over: 0.25 },
+        { at: 0.92, arms: [far, near], over: 0.2 },
         {
           ...{ at: TOSS.off - 0.08, over: 0.1 },
           arms: [far, { ...near, bones: { upper: 58, fore: 96 } }],
@@ -97,7 +111,7 @@ const likeACherry: Motion = {
     return {
       things: [
         ...bagStays(ready),
-        spoonLies(ready),
+        ...(t < PUTS_DOWN ? [] : [spoonLies(ready)]),
         ...(t < TOSS.off
           ? []
           : k < 1
@@ -137,20 +151,19 @@ const beams: Motion = {
   },
   scene: ({ t, lasts }, _, { flour, ink }) => ({
     covers: flourLies(flour, {
-      wall: ink.first(1, mix(0.72, 0.97, t / lasts)),
+      wall: ink.first(1, mix(0.72, 0.97, ease(t, 0.8, lasts + 0.6))),
     }),
   }),
 };
 
-const PATS = [0.12, 0.42, 0.72, 1.02] as const;
+/** Two, in the pauses of what it says; and what is on it from before. */
+const PATS = [1.3, 1.95] as const,
+  HALF_WHITE = 0.6;
 const patsItself: Motion = {
   who(m, still) {
     const { t } = m,
-      done = 1.35,
-      left =
-        bump(t, PATS[0], PATS[0] + 0.24) + bump(t, PATS[2], PATS[2] + 0.24),
-      right =
-        bump(t, PATS[1], PATS[1] + 0.24) + bump(t, PATS[3], PATS[3] + 0.24);
+      done = PATS[1] + 0.35,
+      [left, right] = PATS.map((at) => bump(t, at - 0.08, at + 0.26));
     const wide = { upper: 40, fore: 72 },
       { belly } = FRONT,
       to = (k: number) => ({
@@ -162,8 +175,9 @@ const patsItself: Motion = {
         floured: PATS.reduce<number>(
           (much, at) =>
             much -
-            ((WHITE - PATTED) / PATS.length) * ease(t, at + 0.05, at + 0.3),
-          WHITE,
+            ((HALF_WHITE - PATTED) / PATS.length) *
+              ease(t, at + 0.05, at + 0.3),
+          HALF_WHITE,
         ),
         arms: armsThrough(
           [
@@ -194,14 +208,23 @@ const patsItself: Motion = {
 };
 
 const ordered: Motion = {
-  who(m) {
+  who(m, still) {
     const { t } = m,
       month = m.says(1),
       shakes =
         bump(t, month, month + 0.3) + 0.7 * bump(t, month + 0.35, month + 0.6);
+    // (From the bench beside it: its spoon is back in its paw, in sight.)
+    const lifts = ease(t, 0.02, 0.36);
     return {
       cindrake: {
-        spoon: { arm: "armL", turn: -34 + 16 * shakes },
+        arms: armsThrough(
+          [
+            { at: -1, arms: both({ upper: 82, fore: 78 }, FRONT.hip) },
+            { at: 0.02, arms: still("cindrake").arms ?? [], over: 0.34 },
+          ],
+          t,
+        ),
+        spoon: { arm: "armL", turn: mix(-98, -34, lifts) + 16 * shakes },
         flame: 1 + 0.35 * shakes,
         act: (s) => s.move(0, -2.5 * shakes),
       },
@@ -210,8 +233,9 @@ const ordered: Motion = {
 };
 
 /** First its eyes go over to Pyranda, then its lids come half down, and then,
- *  slowly, comes its head. Not a sparkle in it. */
-const GLARE = { eyes: 0.3, lids: 0.55, head: 1.05, there: 1.75, half: 0.42 };
+ *  slowly, comes its head. Its stars stay: they go out only where it has no
+ *  answer, in 9. */
+const GLARE = { eyes: 0.2, lids: 0.25, head: 0.42, there: 1.2, half: 0.42 };
 const glares: Motion = {
   nears: 0.08,
   who({ t }) {
@@ -239,10 +263,7 @@ const glares: Motion = {
     };
   },
   faces: {
-    voltkit: [
-      { mood: "listening", plain: true },
-      { mood: "listening", gaze: "left", plain: true },
-    ],
+    voltkit: [{ mood: "listening" }, { mood: "listening", gaze: "left" }],
   },
 };
 
@@ -255,9 +276,9 @@ const LIFTS = {
 const hides: Motion = {
   who(m, still) {
     const { t } = m,
-      k = ease(t, 0.15, 0.65),
+      k = ease(t, 0.1, 0.5),
       box = still("pyranda").box as Extract<Actor["box"], { x: number }>,
-      sinks = ease(t, 0.5, 1),
+      sinks = ease(t, 0.4, 0.8) + 0.5 * ease(t, 1.9, 2.1),
       bones = between(LIFTS.from, LIFTS.to, k);
     return {
       pyranda: {
@@ -274,11 +295,11 @@ const hides: Motion = {
 
 /** Sets the box down, goes for its bag, and comes back with it. */
 const FETCH = {
-    down: 0.5,
-    off: 0.65,
-    there: 1.05,
-    back: 1.2,
-    home: 2.1,
+    down: 0.58,
+    off: 0.66,
+    there: 1.02,
+    back: 1.12,
+    home: 1.92,
   } as const,
   BAG_SIDE = 0.85,
   BOX_SIDE = 1.3;
@@ -388,8 +409,8 @@ const wayTooMany: Motion = {
   }),
 };
 
-const POINTS = 0.12,
-  TURN = { voltkit: 0.42, pyranda: 0.58, mossloth: 0.78 } as const;
+const POINTS = 0.14,
+  TURN = { voltkit: 0.5, pyranda: 0.64, mossloth: 0.86 } as const;
 const threeHeads: Motion = {
   who({ t }) {
     const waits = (id: keyof typeof TURN) => ({

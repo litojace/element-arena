@@ -71,7 +71,7 @@ const jabs: Motion = {
 
 /** Voltkit pushes the box to where it knocks, Mossloth comes and turns its
  *  back on it. */
-const SETS = { far: 0.32, by: 0.6, turns: 1.05 } as const;
+const SETS = { far: 0.32, by: 0.4, turns: 1 } as const;
 const setsItDown: Motion = {
   who({ t }, still) {
     const { at } = still("voltkit"),
@@ -119,7 +119,7 @@ const setsItDown: Motion = {
 };
 
 /** One door after the other, all the way to the last. */
-const COUNTS = [0.2, 0.55, 0.9, 1.25] as const;
+const COUNTS = [0.3, 0.7, 1.1, 1.5] as const;
 const counts: Motion = {
   nears: 0.22,
   who({ t }) {
@@ -132,7 +132,7 @@ const counts: Motion = {
           fore: points.fore - 20 * nods,
         }),
         act(s) {
-          const done = ease(t, 1.5, 1.7);
+          const done = ease(t, 1.75, 1.95);
           s.squash(1 - 0.02 * done, 1 + 0.04 * done);
         },
       },
@@ -245,7 +245,7 @@ const sinksToIt: Motion = {
   who: ({ t }) => ({
     cindrake: {
       act(s) {
-        const far = 1 - ease(t, 0.05, 0.75);
+        const far = 1 - ease(t, 0.1, 0.6);
         bows(s, -17 * far);
         leansBack(s, 3 * far);
       },

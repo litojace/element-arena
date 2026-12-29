@@ -35,7 +35,7 @@ import {
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, plainFacesOf, type FaceTable } from "./faces";
-import { plainEyes, plainKey } from "./plain-eyes";
+import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { withPlainSide } from "./plain-side";
 import { withRootedWings } from "./rooted-wings";
@@ -62,7 +62,7 @@ export interface FigurePose extends TorsoWays {
   /** Where its eyes look, as the viewer sees it, if not where its face does. */
   gaze?: Gaze;
   /** Its eyes don't sparkle (engine/plain-eyes.ts). */
-  plain?: boolean;
+  plain?: number;
   /** Its mouth: one that rests, one that says a line, or its own as the game
    *  draws it. */
   mouth: Mouth | SpokenMouth | "own";
@@ -178,7 +178,9 @@ export async function createFigures(
           const keys = which.map(({ mood, gaze }) =>
             moodKey(id, view, mood, "", gaze),
           );
-          return told.filter(({ key }) => keys.includes(key)).map(plainEyes);
+          return told
+            .filter(({ key }) => keys.includes(key))
+            .flatMap(dimmingEyes);
         });
         for (const own of [...talking.heads, ...torsos, ...plain]) {
           artWidths.set(own.key, own.width);
@@ -348,7 +350,7 @@ export async function createFigures(
           // (Shut for a blink, they are another picture.)
           const open = imagesOf(id).get("eyes")!;
           if (pose.plain && open.texture.key === eyes)
-            open.setTexture(plainKey(eyes));
+            open.setTexture(plainKey(eyes, pose.plain));
           // (Its head has come with its own mouth.)
           if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
         }

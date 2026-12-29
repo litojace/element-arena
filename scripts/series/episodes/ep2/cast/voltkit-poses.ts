@@ -191,7 +191,7 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     line: "Pyranda? Did YOU eat the butter?",
     pose: {
       tail: AT_EASE,
-      ...{ facing: "left", mood: "listening", plain: true, mouth: "flat" },
+      ...{ facing: "left", mood: "listening", mouth: "flat" },
       ...{ arms: both(SIDE.farHangs, SIDE.hangs), floured: PATTED },
       act(s) {
         s.shut(0.42);
