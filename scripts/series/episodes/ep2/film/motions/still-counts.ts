@@ -193,7 +193,7 @@ const sinks: Motion = {
         s.p.head.y += follows(late);
         s.move(0, -1.6 * jumps);
         // (Half shut: no face is lost.)
-        s.shut(0.5 * bump(t, CLONK + 0.02, CLONK + 0.2));
+        s.shut(0.35 * bump(t, CLONK + 0.02, CLONK + 0.2));
       },
     });
     return {
