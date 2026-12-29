@@ -11,68 +11,79 @@ import type { Actor } from "./actors";
 import { bows, leansBack } from "./leaning";
 
 /** From the middle of the box to its hips, in units. */
-const CINDRAKE_BEHIND = BOX.wide / 2 + 0.16,
-  VOLTKIT_BEFORE = BOX.wide / 2 + 0.175;
+const CINDRAKE_BEHIND = BOX.wide / 2 + 0.165,
+  VOLTKIT_BEFORE = BOX.wide / 2 + 0.255;
 
-/** Six apart at the ankle: its legs are short, so a push is no stride. */
-const BRACED: readonly LegPose[] = [
+/** Its near foot pushes off, far behind; the far one is under it. */
+const DRIVES: readonly LegPose[] = [
   {
-    ...{ leg: "legL", hip: { x: -5, y: -8.4 } },
-    ...{ foot: { x: -3, y: ANKLE_FLAT }, toes: -1, sole: 0 },
+    ...{ leg: "legL", hip: { x: -6, y: -8 } },
+    ...{ foot: { x: -6, y: ANKLE_FLAT }, toes: -1, sole: 0 },
   },
   {
-    ...{ leg: "legR", hip: { x: 3, y: -8 } },
-    ...{ foot: { x: 8.6, y: ANKLE_FLAT }, toes: -1, sole: -0.25 },
+    ...{ leg: "legR", hip: { x: 2.5, y: -7.6 } },
+    ...{ foot: { x: 13, y: ANKLE_FLAT - 0.6 }, toes: -1, sole: -0.45 },
     ...{ near: true, down: true },
   },
 ];
 /** Both fists on the lid's end, the spoon still in the near one, its nose
  *  pressed to the lid's edge and its eyes shut. `box`: the box's middle. */
 export const pushes = (box: number): Actor => ({
-  ...{ id: "cindrake", facing: "left", mood: "determined", mouth: "forced" },
+  ...{ id: "cindrake", facing: "left", mood: "determined", mouth: "strained" },
   at: onBench(box + CINDRAKE_BEHIND),
   arms: [
-    arm("armL", { upper: 84, fore: 98 }),
-    arm("armR", { upper: 80, fore: 90 }),
+    arm("armL", { upper: 86, fore: 98 }),
+    arm("armR", { upper: 82, fore: 90 }),
   ],
   spoon: { arm: "armR", turn: 98 },
-  legs: BRACED,
+  legs: DRIVES,
   box: { x: -100 * CINDRAKE_BEHIND, up: 0 },
   ...{ flame: 1.1, tail: TAILS.counters },
   act(s) {
     s.shut(1);
-    leansBack(s, -13);
-    bows(s, 0);
+    leansBack(s, -19);
+    bows(s, -5);
   },
 });
 
-/** Its soles on the flour, one a little before the other. */
-const HOLDS_ON: readonly LegPose[] = [
+/** Its heels dug in: the near one stretched far behind, toes up. */
+const DIGS_IN: readonly LegPose[] = [
   {
-    ...{ leg: "legL", hip: { x: -1, y: -8.4 } },
-    ...{ foot: { x: 1, y: ANKLE_FLAT }, toes: 1, sole: 0 },
+    ...{ leg: "legL", hip: { x: 4, y: -7.8 } },
+    ...{ foot: { x: 4.5, y: ANKLE_FLAT }, toes: 1, sole: -0.2 },
   },
   {
-    ...{ leg: "legR", hip: { x: -4, y: -8 } },
-    ...{ foot: { x: -9, y: ANKLE_FLAT }, toes: 1, sole: 0.25 },
+    ...{ leg: "legR", hip: { x: -1.5, y: -7.2 } },
+    ...{ foot: { x: -12.5, y: ANKLE_FLAT - 0.4 }, toes: 1, sole: 0.3 },
     ...{ near: true, down: true },
   },
 ];
+/** From its hips to that heel, in units. */
+const HEEL_BEHIND = 0.21;
+/** Where the flour is pushed up behind it. */
+export const heelOf = (box: number) =>
+  onBench(box - VOLTKIT_BEFORE - HEEL_BEHIND, BENCH.lane + 0.03);
 /** Up behind its back, clear of its head and of any fire. */
 const TAIL_UP = { bends: [20, 34, 52, 74, 92, 98, 98] } as const;
-/** From the side, all its weight against the lid's left end. */
+/** All its weight against the box's left end, its back to the fire. */
 export const holds = (box: number): Actor => ({
-  ...{ id: "voltkit", facing: "right", mood: "surprised", mouth: "agape" },
+  ...{ id: "voltkit", facing: "right", mood: "determined", mouth: "strained" },
   at: { ...onBench(box - VOLTKIT_BEFORE), y: BENCH.lane + 0.02 },
   arms: [
-    arm("armL", { upper: 94, fore: 100 }),
-    arm("armR", { upper: 86, fore: 94 }),
+    arm("armL", { upper: 96, fore: 102 }),
+    arm("armR", { upper: 88, fore: 94 }),
   ],
-  ...{ legs: HOLDS_ON, tail: TAIL_UP, floured: 1 },
+  ...{ legs: DIGS_IN, tail: TAIL_UP, floured: 1 },
   act(s) {
-    leansBack(s, -12);
-    bows(s, -16);
+    leansBack(s, -21);
+    bows(s, -24);
   },
+});
+/** The same with the fire at its back, which it looks round at. */
+export const holdsAtTheFire = (box: number): Actor => ({
+  ...holds(box),
+  ...{ mood: "surprised", mouth: "agape", gaze: "left", stares: true },
+  rim: { from: 180, wide: 60, color: "#ff8a4a", power: 0.8 },
 });
 /** The same from over its back, where the box stands by itself: nearer to us by
  *  as much as brings its fists to the lid. */
@@ -88,17 +99,16 @@ export const holdsBehind = (box: number): Actor => ({
   ...{ tail: { bends: [-10, -4, 0, 8, 20] }, floured: 1 },
   rim: { from: 180, wide: 70, color: "#ff8a4a", power: 0.8 },
 });
-/** Its face to us: its shoulder to the box, both mitts on it, its heels to the
- *  oven. */
-export const holdsFacingUs = (box: number): Actor => ({
-  ...{ id: "voltkit", facing: "down", mood: "surprised", mouth: "agape" },
-  // (Its mitts are on the end that we don't see: the box is before them.)
-  at: { ...onBench(box - VOLTKIT_BEFORE - 0.11), y: BENCH.lane - 0.02 },
+/** Of Cindrake no more than its two arms: the picture ends where they begin,
+ *  so nothing of the rest is drawn, not a tip of its snout or its flame. */
+export const onlyItsArms = (box: number): Actor => ({
+  ...pushes(box),
+  // (The far one a little higher: two paws, not one.)
   arms: [
-    arm("armL", { upper: 20, fore: -78 }),
-    arm("armR", { upper: 84, fore: 92 }),
+    arm("armL", { upper: 112, fore: 122 }),
+    arm("armR", { upper: 72, fore: 80 }),
   ],
-  ...{ tail: { bends: [-6, 14, 56, 86, 94] }, floured: 1 },
-  rim: { from: 180, wide: 60, color: "#ff8a4a", power: 0.8 },
-  act: (s) => s.spin(0.26),
+  ...{ only: ["armL", "armR"], spoon: undefined, legs: undefined },
+  tail: undefined,
+  flame: 0,
 });

@@ -13,6 +13,7 @@ import { createFireBurst } from "../kitchen/fire-burst";
 import { createFlourBurst } from "../kitchen/flour-burst";
 import { createFlourSkirt } from "../kitchen/flour-skirt";
 import { createHeelWake } from "../kitchen/heel-wake";
+import { createHeelRidge } from "../kitchen/heel-ridge";
 import { createPoof } from "../kitchen/poof";
 import { once } from "../once";
 import { createKitchenStage } from "../kitchen-stage";
@@ -36,7 +37,7 @@ const SCARF_EVERY = 0.2;
 const theThings = once(async () => ({
   burst: createFlourBurst(),
   blast: createFireBurst(),
-  ...{ wake: createHeelWake(), poof: createPoof() },
+  ...{ wake: createHeelWake(), ridge: createHeelRidge(), poof: createPoof() },
   skirt: createFlourSkirt(),
   ...{ flour: paintFallenFlour(), ink: paintInk() },
   ...{ spoon: await paintThrownSpoon(), stuck: await paintStuckSpoon() },

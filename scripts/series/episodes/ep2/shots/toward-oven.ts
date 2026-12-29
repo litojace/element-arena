@@ -8,7 +8,9 @@ import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import {
   holds,
   holdsBehind,
-  holdsFacingUs,
+  holdsAtTheFire,
+  heelOf,
+  onlyItsArms,
   pushes,
   pushesFromBehind,
 } from "../cast/push-poses";
@@ -25,7 +27,6 @@ import {
 } from "../kitchen-map";
 import { drawFlourFalling } from "../kitchen/flour-burst";
 import { bagStays } from "./bag-stays";
-import { drawNearPot } from "../kitchen/near-pot";
 import { AT_THE_CLUE } from "./chase";
 import { posed } from "./posed";
 import { overFlour } from "./over-flour";
@@ -66,17 +67,13 @@ export const IN_THE_AIR = { x: 0.1, y: 3, up: 2.05 } as const;
 export const TOWARD_OVEN = [
   ...SPARK,
   posed(1, {
-    ...overFlour({ tracks: [PUSHED[33], 1] }),
-    // (Of Cindrake only its two arms are seen, and no spoon: a pot hangs before
-    //  its head.)
+    ...overFlour({ tracks: [heelOf(PUSHED[33]).x + 0.1, 1] }),
+    // (The picture's edge is where its arms begin: nothing says whose.)
     lens: fromFront(onBench(PUSHED[33]), {
-      ...{ focal: 4900, aside: 1.4, on: { x: 795, y: 1220 } },
+      ...{ focal: 5000, aside: 1.4, on: { x: 846, y: 1220 } },
     }),
-    who: [
-      { ...pushes(PUSHED[33]), spoon: undefined },
-      holdsFacingUs(PUSHED[33]),
-    ],
-    over: (c) => drawNearPot(c, { left: 806, top: 510, wide: 730, tall: 590 }),
+    things: ({ ridge }) => [ridge(heelOf(PUSHED[33]))],
+    who: [onlyItsArms(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
   }),
   posed(25, {
     lens: skimming(floor(0.95, 2.1), { focal: 3020, on: { x: 540, y: 1320 } }),
@@ -123,10 +120,11 @@ export const TOWARD_OVEN = [
     ],
   }),
   posed(31, {
-    ...overFlour({ tracks: [0.1, 4] }),
+    ...overFlour({ tracks: [heelOf(PUSHED[31]).x + 0.1, 4] }),
     lens: fromFront(onBench(PUSHED[31] + 0.05), {
       ...{ focal: 4000, on: { x: 540, y: 1220 } },
     }),
+    things: ({ ridge }) => [ridge(heelOf(PUSHED[31]))],
     who: [pushes(PUSHED[31]), holds(PUSHED[31])],
     over: (c) => drawFlourFalling(c, 0.4, 0.5),
   }),
@@ -140,11 +138,12 @@ export const TOWARD_OVEN = [
     who: [mossloth(32, 1, 1)],
   }),
   posed(33, {
-    ...overFlour({ tracks: [PUSHED[33], 1] }),
+    ...overFlour({ tracks: [heelOf(PUSHED[33]).x + 0.1, 1] }),
     lens: fromFront(onBench(PUSHED[33]), {
       ...{ focal: 4900, aside: 1.4, on: { x: 590, y: 1220 } },
     }),
-    who: [pushes(PUSHED[33]), holdsFacingUs(PUSHED[33])],
+    things: ({ ridge }) => [ridge(heelOf(PUSHED[33]))],
+    who: [pushes(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
   }),
   posed(34, {
     ...overFlour(),
