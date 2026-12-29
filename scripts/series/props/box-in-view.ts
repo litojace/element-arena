@@ -21,7 +21,8 @@ import {
   type SideName,
 } from "./box-panels";
 import { drawBows, drawRopes, type RopeRun } from "./box-rope";
-import { sprungBoard } from "./box-side-board";
+import { knockedPlank, type KnockedPlank } from "./box-knocked-plank";
+import { sprungBoard, type BoardSide } from "./box-side-board";
 import { BOX } from "./box-size";
 import type { SeenBox, Spot3 } from "./box-view";
 import { SEAMS } from "./box-wood";
@@ -32,6 +33,8 @@ export interface BoxState {
   lid: number;
   /** The board of its right-hand side is sprung out so far: 1 is a good knock. */
   side?: number;
+  /** One plank a knock drives out, of its left or its right side. */
+  plank?: KnockedPlank;
   /** How far the whole picture of it is turned, in radians, for the light. */
   roll?: number;
 }
@@ -50,7 +53,7 @@ export function drawBoxSeen(
   c: CanvasRenderingContext2D,
   { sides, bow }: Box,
   seen: SeenBox,
-  { lid: up, side = 0, roll = 0 }: BoxState,
+  { lid: up, side = 0, plank, roll = 0 }: BoxState,
 ) {
   const outline = (points: readonly Point[]) => {
     trace(c, points);
@@ -163,16 +166,30 @@ export function drawBoxSeen(
     if (!side) return;
     // (Behind it the box is open, and dark.)
     if (isSeen(seen, BODY.right)) flat(corners(BODY.right), DARK_INSIDE);
-    for (const { spots, panel, color } of sprungBoard(side)) {
+    standing(sprungBoard(side));
+  }
+  function standing(pieces: readonly BoardSide[]) {
+    for (const { spots, panel, color } of pieces) {
       if (!seen.faces(spots[0], outOf(panel))) continue;
+      const edge = spots.map((spot) => seen.at(spot));
       if (color) flat(spots, color);
-      else lay(panel);
-      outline(spots.map((spot) => seen.at(spot)));
+      else {
+        c.save();
+        trace(c, edge);
+        c.clip();
+        lay(panel);
+        c.restore();
+      }
+      outline(edge);
     }
   }
   c.save();
   // Neither covers what is on the camera's side of the cut between them.
-  const parts = isSeen(seen, BODY.right) ? [body, board] : [board, body];
+  const parts = [body],
+    beside = (name: "left" | "right", draw: () => void) =>
+      isSeen(seen, BODY[name]) ? parts.push(draw) : parts.unshift(draw);
+  beside("right", board);
+  if (plank?.out) beside(plank.side, () => standing(knockedPlank(plank)));
   const all = seen.faces([0, BOX.tall, 0], [0, 1, 0])
     ? [...parts, lid]
     : [lid, ...parts];
@@ -181,6 +198,13 @@ export function drawBoxSeen(
   if (isBowsSide) drawBows(c, seen, bow, up);
   c.restore();
 }
+/** Every corner it has just now, so that a picture of it has room. */
+export const outerSpots = ({ lid, side = 0 }: BoxState): Spot3[] => [
+  ...[BODY, lidOf(lid)].flatMap((block) =>
+    Object.values(block).flatMap(corners),
+  ),
+  ...(side ? sprungBoard(side).flatMap(({ spots }) => spots) : []),
+];
 /** Is a side seen so flat that its own thin lines would break? */
 function isAslant([a, b, , e]: readonly Point[], { wide, high }: Panel) {
   const across = [(b[0] - a[0]) / wide, (b[1] - a[1]) / wide],
