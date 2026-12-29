@@ -10,6 +10,12 @@ export const jolt = (t: number, at: number, speed = 38, dies = 9) =>
 /** The same from rest: it is off a moment later, and swings itself out. */
 export const swings = (t: number, at: number, speed = 24, dies = 9) =>
   t < at ? 0 : Math.exp(-(t - at) * dies) * Math.sin((t - at) * speed);
+/** A body's start at a sound: up within three frames, to 1, and down again with
+ *  one small give. (Never `jolt` for a body: up and down six times a second, its
+ *  outline trembles.) */
+export const startle = (t: number, at: number) =>
+  STARTS.up * swings(t, at, STARTS.speed, STARTS.dies);
+const STARTS = { up: 2.39, speed: 10, dies: 7 } as const;
 /** Steps a second in which a pace that changes is added up. */
 const PACED = 60;
 /** How far something that beats has come by `t`, in radians. Of a pace that

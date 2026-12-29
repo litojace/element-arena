@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { alive, effort } from "../../scripts/series/engine/acting";
-import { beats, mix } from "../../scripts/series/engine/time";
+import { beats, mix, startle } from "../../scripts/series/engine/time";
 import { turnOf } from "../../scripts/series/engine/turned";
 import { tremblesIn, type SpotAt } from "../../scripts/series/trembles";
 
@@ -62,6 +62,16 @@ describe("nothing in a film trembles", () => {
         Math.abs(nods[i] - 2 * nods[i - 1] + nods[i - 2]),
         `at frame ${i}`,
       ).toBeLessThan(0.15);
+  });
+  it("a body starts at a sound once, and doesn't shake", () => {
+    const starts = Array.from({ length: 45 }, (_, frame) =>
+      startle((frame - 10) / 30, 0),
+    );
+    expect(Math.max(...starts)).toBeCloseTo(1, 1);
+    // Up, down, and one give: never up again as far as an eye sees.
+    const down = starts.findIndex((it, i) => i > 13 && it <= 0);
+    expect(Math.max(...starts.slice(down))).toBeLessThan(0.03);
+    expect(Math.min(...starts)).toBeGreaterThan(-0.15);
   });
 });
 

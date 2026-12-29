@@ -213,8 +213,11 @@ function riseOf(
   if (flies) {
     const left = Math.max(far.left, near.left),
       lands = Math.min(far.lands, near.lands),
-      k = clamp((body - left) / (lands - left || 1));
-    return rises * 4 * k * (1 - k);
+      k = clamp((body - left) / (lands - left || 1)),
+      // (What falls is as high as its time in the air squared: in a hop of two
+      // frames a body that went all the way up would shake.)
+      high = Math.min(1, (lands - left) / reach) ** 2;
+    return rises * high * 4 * k * (1 - k);
   }
   // (On both, it is on the one it is nearest to.)
   const off = Math.min(
