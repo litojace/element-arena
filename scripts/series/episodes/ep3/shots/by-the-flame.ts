@@ -28,12 +28,12 @@ const firelight = ({ x, y, up }: Place, power = 1): Lit => ({
 const LIMP: CoilTail = {
   spine: [
     [0, 0, 8],
-    [-30, 6, 9.2],
-    [-58, 24, 9.8],
-    [-92, 34, 10],
-    [-130, 36, 10],
-    [-164, 33, 9.8],
-    [-194, 37, 9.4],
+    [30, 6, 9.2],
+    [58, 24, 9.8],
+    [92, 34, 10],
+    [130, 36, 10],
+    [164, 33, 9.8],
+    [194, 37, 9.4],
   ],
   turns: 14,
 };
@@ -176,13 +176,13 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 40,
-    lens: facing(6.1, 2.5, { y: Y, horizon: -455, eyeUp: 3.6 }),
+    lens: facing(6.98, 2.3, { y: Y, horizon: -455, eyeUp: 3.6 }),
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
         coilemur(metal, {
           ...{
-            at: { x: 6.7, y: Y, up: 0 },
+            at: { x: 6.42, y: Y, up: 0 },
             mood: "sad",
             gaze: "down",
             says: "half",
@@ -190,8 +190,8 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
           ...chinOnLid(metal, LIMP, 14),
         }),
       ],
-      things: [quiltUnder(6.7)],
-      lights: [firelight({ x: 7.35, y: Y + 0.4, up: 0.5 })],
+      things: [quiltUnder(6.42)],
+      lights: [firelight({ x: 7.4, y: Y + 0.4, up: 0.5 })],
     }),
   },
   {
