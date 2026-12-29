@@ -42,7 +42,10 @@ import { valeCloud } from "./vale-clouds";
 import { EYE_LINE, LAND } from "./woods-ground";
 
 const DENSE = { far: 2.7, land: 4 } as const;
-const HERE = { x: 1160, y: 0, w: 780, h: LOWEST } as const;
+/** The ground's foot here: the last look back at the three, the widest on
+ *  their road, sees further down than any other. */
+const FOOT = 1210;
+const HERE = { x: 1160, y: 0, w: 780, h: FOOT } as const;
 /** What is seen at `x` with the camera at the camp, in the far picture: it goes
  *  along with the camera most of the way (woods.ts). */
 const inFar = (x: number) => x + 175;
@@ -257,7 +260,7 @@ function wetGrass(c: CanvasRenderingContext2D) {
   g.addColorStop(0, "rgba(206,226,170,.5)");
   g.addColorStop(1, "rgba(176,212,140,.75)");
   c.fillStyle = g;
-  c.fillRect(HERE.x, EYE_LINE, HERE.w, LOWEST - EYE_LINE);
+  c.fillRect(HERE.x, EYE_LINE, HERE.w, FOOT - EYE_LINE);
   c.restore();
 }
 /** Round trees across the water: [x, foot, height]. */
@@ -309,7 +312,7 @@ const FERNS = [
 const paintLand = () =>
   painting(HERE, DENSE.land, (c) => {
     plain(c, EYE_LINE);
-    growGrass(c, 822, HERE, DENSE.land);
+    growGrass(c, 822, HERE, DENSE.land, FOOT);
     wetGrass(c);
     withClaws(c, road);
     paintFarWoods(c);
@@ -326,7 +329,8 @@ const paintLand = () =>
     tufts(c, EYE_LINE + 62, 660, 260, 23, 17);
     fineRock(c, 1486, 836, 15, 21);
     tufts(c, 812, LOWEST, 1000, 14, 24);
-    sowFlowers(c);
+    tufts(c, LOWEST, FOOT, 150, 15, 24);
+    sowFlowers(c, FOOT);
     for (const [x, y, size] of FERNS) paintFern(c, x, y, size, x);
   });
 
