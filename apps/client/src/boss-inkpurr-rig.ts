@@ -20,8 +20,10 @@ import {
   inkPlacements,
   inkPose,
   inkTurn,
+  shadowThrown,
   paintInkAtlas,
   type InkCue,
+  type InkLookOpts,
   type InkPose,
   type Placement,
 } from "./boss-inkpurr";
@@ -32,8 +34,8 @@ import {
   queuePage,
   type DesignPage,
 } from "./boss-redesign/kit/page";
-import { cellsFor } from "./boss-redesign/canvas-cells";
 import type { Shown } from "./boss-redesign/inkpurr/runs";
+import { shadowSide } from "./boss-redesign/inkpurr/shadow-side";
 import { InkTrail } from "./boss-redesign/inkpurr/trail";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
@@ -86,6 +88,7 @@ interface Rig {
   was?: { x: number; y: number };
   pace: number;
   trail: InkTrail;
+  shadowSide: ReturnType<typeof shadowSide>;
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Map<string, Rig>>();
 /** The speed (px/s) of its full walk, and how quickly it falls into step. */
@@ -157,7 +160,7 @@ function atlas(scene: Phaser.Scene): {
   const page = designPage();
   if (page) {
     const { key } = page;
-    return { key, ...cellsFor(scene, key, pageTexture(scene, page)) };
+    return { key, ...pageTexture(scene, page) };
   }
   const key = INK_ATLAS;
   const known = frames.get(scene);
@@ -220,13 +223,17 @@ export function paintInkpurr(
   build?.temper?.settle(P, cue);
   Object.assign(P, o.pose);
   const scale = o.scale ?? 1;
-  let shadow: { dx: number; dy: number; alpha: number } | undefined;
+  let shadow: InkLookOpts["shadow"];
   if (o.shadow) {
     const dx = o.x - o.shadow.x,
       dy = o.y - o.shadow.y,
       d = Math.hypot(dx, dy) || 1;
     shadow = { dx: dx / d, dy: dy / d, alpha: (o.shadowAlpha ?? 0.4) * 1.6 };
-  }
+    if (build) {
+      const { aside } = shadowThrown(shadow, turn.facing, build);
+      shadow.mirrored = rig.shadowSide.step(aside, dt);
+    }
+  } else rig.shadowSide.none();
   const placed = inkPlacements(
     P,
     {
@@ -367,6 +374,7 @@ function createRig(
     clock: 0,
     pace: 0,
     trail: new InkTrail(),
+    shadowSide: shadowSide(),
   };
   group.set(key, rig);
   const dispose = () => {

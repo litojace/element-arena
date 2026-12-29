@@ -8,6 +8,7 @@ import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster"
 import { keepPrepainted, takePrepainted } from "../../boss-prepaint";
 import { addCanvasTexture } from "../../canvas-texture";
 import { paintAtlas, type Frame, type PieceSpec } from "./atlas";
+import { cellsFor } from "./canvas-cells";
 import { fetchLate } from "../stand-in/late-page";
 import type { Splits } from "./split";
 
@@ -62,7 +63,7 @@ export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
     const texture = scene.textures.get(key),
       known = ready.get(texture);
     if (known) return known;
-    if (picture) return addFrames(texture, picture);
+    if (picture) return addFrames(scene, texture, picture);
     scene.textures.remove(key);
   }
   if (picture) {
@@ -73,15 +74,16 @@ export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, key, painted.canvas);
   if (!texture) throw Error(`boss page "${key}": its texture was refused`);
-  return addFrames(texture, painted);
+  return addFrames(scene, texture, painted);
 }
 function addFrames(
+  scene: Phaser.Scene,
   texture: Phaser.Textures.Texture,
-  { frames, splits }: PageMap,
+  page: PageMap,
 ): PageMap {
-  for (const [name, f] of Object.entries(frames))
+  const map = cellsFor(scene, page);
+  for (const [name, f] of Object.entries(map.frames))
     texture.add(name, 0, f.x, f.y, f.w, f.h);
-  const map = { frames, splits };
   ready.set(texture, map);
   return map;
 }

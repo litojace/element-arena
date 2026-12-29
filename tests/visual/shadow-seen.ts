@@ -29,13 +29,13 @@ function shown(him: Shipped, pose: Pose, falls: number) {
     }),
     shadow = alphaOf(
       him,
-      parts.filter((p) => p.key === "shadow"),
+      parts.filter((p) => /^shadow/.test(p.key)),
       FINE,
     ),
     // The shadow lies over the pool; all else of him stands before it.
     over = alphaOf(
       him,
-      parts.filter((p) => !p.glow && !/^(shadow|puddle)$/.test(p.key)),
+      parts.filter((p) => !p.glow && !/^(shadow|puddle)/.test(p.key)),
       FINE,
     );
   let count = 0;

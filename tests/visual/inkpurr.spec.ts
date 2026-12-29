@@ -209,6 +209,10 @@ test("the face keeps its spacing while the body squashes and stretches", async (
   expect(errors).toEqual([]);
 });
 
+/** A body's cast shadow, as painted or mirrored (inkpurr/shadow-side.ts). */
+const shadowsOf = (body: any): any[] =>
+  ["shadow", "shadow-mirrored"].flatMap((key) => body.parts[key] ?? []);
+
 test("its copies are drawn alike; only the real one casts a shadow in lantern light and has a flickering moon", async ({
   page,
 }) => {
@@ -224,8 +228,7 @@ test("its copies are drawn alike; only the real one casts a shadow in lantern li
     setup: SPLIT + "row.state.raid.lanterns = [];",
   });
   let all = await rigs(page);
-  for (const v of Object.values(all) as any[])
-    expect(v.parts.shadow).toBeUndefined();
+  for (const v of Object.values(all) as any[]) expect(shadowsOf(v)).toEqual([]);
   const alphas: Record<string, number[]> = {};
   for (let n = 0; n < 8; n++) {
     await draw(page, { clock: 2.4 + n * 0.11, frames: 1 });
@@ -275,11 +278,12 @@ test("its copies are drawn alike; only the real one casts a shadow in lantern li
       "row.state.raid.lanterns = [{ x: boss.x, y: boss.y - 60, lit: true, hits: 0 }, { x: boss.x - 220, y: boss.y - 60, lit: true, hits: 0 }];",
   });
   all = await rigs(page);
-  expect(all["shade-0"].parts.shadow).toBeTruthy();
-  expect(all["shade-0"].parts.shadow.alpha).toBeGreaterThan(0.3);
+  const cast = shadowsOf(all["shade-0"]);
+  expect(cast).toHaveLength(1);
+  expect(cast[0].alpha).toBeGreaterThan(0.3);
   // a copy standing in light too still has none
-  expect(all["shade-3"].parts.shadow).toBeUndefined();
-  expect(all["shade-4"].parts.shadow).toBeUndefined();
+  expect(shadowsOf(all["shade-3"])).toEqual([]);
+  expect(shadowsOf(all["shade-4"])).toEqual([]);
   await page.screenshot({
     path: test.info().outputPath("inkpurr-copies.png"),
   });
