@@ -37,7 +37,7 @@ export function secondTryTicket(name: string, floor: string, stamp: string) {
     TOWER +
     '<path d="M64 8V86" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>' +
     `<path d="${EDGE}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>` +
-    `<b class="spire-ticket-name${name.length > 16 ? " is-long" : ""}">${name}</b><small class="spire-ticket-floor">${floor}</small>` +
+    `<b class="spire-ticket-name${name.length > 15 ? " is-long" : ""}">${name}</b><small class="spire-ticket-floor">${floor}</small>` +
     `<i class="spire-ticket-stamp">${stamp}</i></span>`
   );
 }

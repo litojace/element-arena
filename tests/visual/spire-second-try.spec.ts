@@ -26,7 +26,7 @@ const DESKTOP = [{ width: 1440, height: 900, inset: false }];
 /** Back to the hub's room with a new climb at this stage. */
 async function climb(page: Page, stage: string) {
   await page.evaluate(
-    (stage) => (window as any).__room("spire", { floor: 3, seats: 2, stage }),
+    (stage) => (window as any).__room("spire", { floor: 3, seats: 4, stage }),
     stage,
   );
   await openPlayPanel(page);
@@ -50,11 +50,8 @@ for (const lang of LANGS)
         const page = await context.newPage();
         await skipTour(page);
         await page.addInitScript(
-          ({ id, look }) => {
-            localStorage.setItem("ea-locale", id);
-            localStorage.setItem("try-look", look);
-          },
-          { id: lang, look: process.env.TRY_LOOK ?? "words" },
+          (id) => localStorage.setItem("ea-locale", id),
+          lang,
         );
         const errors = await openHub(page);
         const words = MESSAGES[lang];
@@ -75,7 +72,7 @@ for (const lang of LANGS)
           await expectMarksWhole(page, name);
           // The words, the number and the reason: one under the other, whole.
           const [title, number, why] = [
-            await box(page, ".spire-again-title, .spire-ticket"),
+            await box(page, ".spire-ticket"),
             // The digit itself: its line box reaches past it (line-height).
             await box(page, "#arena-overlay.is-countdown h2"),
             await box(page, "#arena-overlay .spire-again"),
@@ -121,11 +118,8 @@ for (const lang of LANGS)
       const page = await context.newPage();
       await skipTour(page);
       await page.addInitScript(
-        ({ id, look }) => {
-          localStorage.setItem("ea-locale", id);
-          localStorage.setItem("try-look", look);
-        },
-        { id: lang, look: process.env.TRY_LOOK ?? "words" },
+        (id) => localStorage.setItem("ea-locale", id),
+        lang,
       );
       const errors = await openHub(page);
       const words = MESSAGES[lang];

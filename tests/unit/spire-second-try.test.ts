@@ -133,6 +133,35 @@ describe("the climb's second try", () => {
     a.retry();
     expect(a.raid.spire!.secondTry).toEqual({});
   });
+  it("is not spent while a dropped player's room waits for them", () => {
+    const a = fighting(3);
+    // The server pauses the room (server.ts, detach).
+    a.phase = "paused";
+    for (let t = 0; t < 400; t += DT) a.tick(DT);
+    expect(a.raid.spire!.secondTry).toEqual({});
+    expect(a.raid.result).toBeNull();
+  });
+  it("says how much health the boss kept when the climb ended there", () => {
+    const a = fighting(10),
+      s = a.raid.spire!;
+    a.boss()!.hp = a.raid.maxHp * 0.25;
+    wipe(a);
+    until(a, () => a.phase === "countdown", 5);
+    expect(s.bossLeft).toBeUndefined();
+    until(a, () => a.phase === "playing" && a.raid.elapsed > 1, 30);
+    a.boss()!.hp = a.raid.maxHp * 0.25;
+    wipe(a);
+    until(a, () => a.phase === "finished", 5);
+    expect(s.bossLeft).toBeCloseTo(0.25, 1);
+    const echoes = fighting(3);
+    for (let i = 0; i < 2; i++) {
+      until(echoes, () => echoes.phase === "playing", 30);
+      wipe(echoes);
+      echoes.tick(DT);
+    }
+    expect(echoes.raid.result).toBe("defeat");
+    expect(echoes.raid.spire!.bossLeft).toBeUndefined();
+  });
   it("is not a story stage's: losing its floor ends the stage", () => {
     const a = createSpireArena("STORY", 1);
     a.add("p0", "P0", "voltkit");

@@ -219,6 +219,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.conquered": "ゾーン{zone}制覇！",
   "spire.end.cleared": "{floor}階クリア！",
   "spire.end.gate": "{next}階は、登る全員が{boss}をクリアすると開くよ。",
+  "spire.end.gateButton": "{boss}へ",
   "spire.end.bossHeld": "{boss}が{floor}階を守り抜いた",
   "spire.end.echoesHeld": "エコーが{floor}階を守り抜いた",
   "spire.end.saving": "フロアを保存中…",

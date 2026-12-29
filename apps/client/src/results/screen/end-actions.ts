@@ -1,4 +1,6 @@
 /** What each button of the results does, by its id (results/end/ names them). */
+import { SPIRE_GATE_BOSS } from "../../../../../packages/shared/src/spire-gate";
+import { GATE_BUTTON } from "../end/spire-end";
 import { myId, state } from "../../app/app-state";
 import { t } from "../../i18n";
 import type { LobbyMode } from "../../lobby-screen";
@@ -56,11 +58,20 @@ function stageLeft() {
   void leaveStage(room, stageId, won);
 }
 
+/** To the page of the raid that opens the Spire's next floor. */
+async function toGateRaid(play: "solo" | "party") {
+  await deps.leave();
+  await deps
+    .accountsUI()
+    .showRaids(SPIRE_GATE_BOSS, undefined, undefined, play);
+}
+
 const ACTIONS: Record<string, (value: string) => void> = {
   rematch: askAgain,
   "raid-retry": askAgain,
   "raid-lobby": toLobby,
   "raid-exit": exit,
+  [GATE_BUTTON]: (play) => void toGateRaid(play === "party" ? play : "solo"),
   // A bot room has no lobby to return to.
   return: () => (state?.vsBot ? exit() : toLobby()),
   "change-fighter": () => deps.showFighterPicker(),

@@ -129,6 +129,17 @@ export const drawnSpireItems = (items = SPIRE_ITEMS) =>
   items.filter((i) => i.drawn);
 /** The drawn pieces worn on a fighter (journey.ts, REWARD_ITEMS). */
 export const SPIRE_LOOK_ITEMS = drawnSpireItems().filter(isLook);
+/**
+ * The next prize for a climber whose highest floor is `highest`: the pieces
+ * of the nearest floor above that has any out (floor 20 gives three pet looks
+ * together). None once every prize is won, or while none is drawn.
+ */
+export function nextSpirePrize(highest: number, items = SPIRE_ITEMS) {
+  const ahead = drawnSpireItems(items).filter((i) => i.floor > highest);
+  if (!ahead.length) return undefined;
+  const floor = Math.min(...ahead.map((i) => i.floor));
+  return { floor, items: ahead.filter((i) => i.floor === floor) };
+}
 /** What a floor's first clear gives now. */
 export const spireItemsAt = (floor: number, items = SPIRE_ITEMS) =>
   drawnSpireItems(items).filter((i) => i.floor === floor);

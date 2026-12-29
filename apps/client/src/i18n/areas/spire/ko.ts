@@ -221,6 +221,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.cleared": "{floor}층 클리어!",
   "spire.end.gate":
     "함께 오르는 모두가 {boss} 레이드를 클리어하면 {next}층이 열려요.",
+  "spire.end.gateButton": "{boss} 도전",
   "spire.end.bossHeld": "{floor}층에서 {boss}에게 막혔어요",
   "spire.end.echoesHeld": "{floor}층에서 에코에게 막혔어요",
   "spire.end.saving": "층 저장 중…",

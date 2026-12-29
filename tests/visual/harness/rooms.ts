@@ -75,7 +75,13 @@ function spire(o: RoomOptions) {
   const zone = spireZoneOf(floor);
   const a: any = createSpireArena("SPIRE42", zone);
   a.add("me", "tester", "voltkit");
-  if ((o.seats ?? 1) > 1) a.add("p2", "Kai", "cindrake");
+  const party = [
+    ["p2", "Kai", "cindrake"],
+    ["p3", "Rosalinda", "wombolder"],
+    ["p4", "Mina", "lumoth"],
+  ];
+  for (const [id, name, fighter] of party.slice(0, (o.seats ?? 1) - 1))
+    a.add(id, name, fighter);
   if (floor === spireZoneTop(zone)) {
     spireBoss(a, o);
     crypto.getRandomValues = random;

@@ -12,6 +12,7 @@ import { LOOK_ITEM_BY_ID } from "../../packages/shared/src/shop";
 import {
   SPIRE_ITEMS,
   drawnSpireItems,
+  nextSpirePrize,
   spireItemsAt,
 } from "../../packages/shared/src/spire-items";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
@@ -112,5 +113,25 @@ describe("what a climb gave, on the results screen", () => {
           .map((i) => i.name),
       ).size,
     );
+  });
+});
+
+describe("the next prize in sight", () => {
+  it("is the nearest one above your highest floor, its pieces together", () => {
+    expect(nextSpirePrize(0, drawnAll)).toMatchObject({
+      floor: 10,
+      items: [{ id: "spire-stairwell-frame" }],
+    });
+    expect(nextSpirePrize(10, drawnAll)).toMatchObject({ floor: 20 });
+    expect(nextSpirePrize(19, drawnAll)!.items).toHaveLength(
+      PET_SPECIES_IDS.length,
+    );
+    expect(nextSpirePrize(70, drawnAll)).toBeUndefined();
+  });
+  it("skips what isn't out yet", () => {
+    const frameWaits = drawnAll.map((i) =>
+      i.floor === 10 ? { ...i, drawn: false } : i,
+    );
+    expect(nextSpirePrize(0, frameWaits)?.floor).toBe(20);
   });
 });

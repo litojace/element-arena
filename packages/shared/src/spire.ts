@@ -2197,6 +2197,11 @@ export interface SpireState {
    */
   checkpoint?: number;
   /**
+   * The share of its health (0 to 1) the zone's boss still had when it ended
+   * the climb. Not there: the climb goes on, was won, or ended elsewhere.
+   */
+  bossLeft?: number;
+  /**
    * A climb that starts at the checkpoint past the elite picks the
    * blessings of the floors it skipped first (spireCatchUpPicks): `of`
    * cards in all, `round` the one on offer (0 before the first).

@@ -272,6 +272,7 @@ export const spire = {
   "spire.end.conquered": "Zone {zone} conquered!",
   "spire.end.cleared": "Floor {floor} cleared!",
   "spire.end.gate": "Floor {next} opens once every climber has cleared {boss}.",
+  "spire.end.gateButton": "Fight {boss}",
   "spire.end.bossHeld": "{boss} held floor {floor}",
   "spire.end.echoesHeld": "The Echoes held floor {floor}",
   "spire.end.saving": "Saving your floors…",

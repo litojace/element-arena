@@ -12,13 +12,9 @@
 }
 :root[data-ui="poster"] #raid-hud .spire-try svg {
   display: block;
-  width: 18px;
-  height: 18px;
-  overflow: visible;
-}
-:root[data-ui="poster"] #raid-hud .spire-try svg[viewBox="0 0 32 22"] {
   width: 28px;
   height: 19px;
+  overflow: visible;
 }
 :root[data-ui="poster"] #raid-hud .spire-try[data-try="used"] {
   opacity: 0.55;
@@ -29,15 +25,6 @@
 }
 [data-try="used"] .spire-try-spent {
   opacity: 1;
-}
-:root[data-ui="poster"] #arena-overlay .spire-again-title {
-  display: block;
-  padding-top: 0.2em;
-  color: var(--paper);
-  font: 400 clamp(34px, 11vh, 64px) / 1.05 var(--font-display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  text-shadow: 4px 4px 0 var(--ink);
 }
 :root[data-ui="poster"]
   #arena-overlay.is-countdown
@@ -50,22 +37,21 @@
   text-wrap: balance;
   text-shadow: var(--bare-word-edge);
 }
-/* The number gives the words room: smaller than a plain countdown's. */
+/* The number gives the ticket room: smaller than a plain countdown's. */
 :root[data-ui="poster"]
   #arena-overlay.is-countdown
-  :is(.spire-again-title, .spire-ticket)
+  .spire-ticket
   + .live-countdown {
   font-size: clamp(84px, 26vh, 170px);
 }
+/* The ticket is drawn in ems, so one size sets all of it. */
 :root[data-ui="poster"] #arena-overlay .spire-ticket {
   position: relative;
   display: block;
-  width: 325px;
+  width: 11.6em;
   margin: 6px auto 0;
   color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 1.1;
+  font: 400 28px / 1.1 var(--font-display);
   letter-spacing: 0.02em;
   text-shadow: none;
   filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.45));
@@ -78,22 +64,26 @@
 .spire-ticket-name,
 .spire-ticket-floor {
   position: absolute;
-  right: 24px;
-  left: 86px;
+  right: 0.86em;
+  left: 3em;
   text-align: center;
   white-space: nowrap;
 }
 .spire-ticket-name {
-  top: 25px;
+  top: 0.9em;
   font-weight: 400;
   text-transform: uppercase;
 }
 .spire-ticket-name.is-long {
-  top: 28px;
-  font-size: 24px;
+  top: 1.17em;
+  right: 1em;
+  left: 3.5em;
+  font-size: 0.86em;
 }
 .spire-ticket-floor {
-  top: 59px;
+  top: 4.92em;
+  right: 2em;
+  left: 7.2em;
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
@@ -101,14 +91,56 @@
 }
 .spire-ticket-stamp {
   position: absolute;
-  right: -14px;
-  bottom: -12px;
-  padding: 2px 9px;
+  right: -0.82em;
+  bottom: -0.7em;
+  /* Room over a capital's mark (Vietnamese Ã, Ù). */
+  padding: 0.3em 0.53em 0.14em;
   border: 3px solid var(--mode-spire-deep);
   background: var(--paper);
   color: var(--mode-spire-deep);
-  font-size: 17px;
+  font-size: 0.61em;
   font-style: normal;
   text-transform: uppercase;
   rotate: 11deg;
+  /* Pressed on with the countdown's first tick. */
+  animation: spire-stamp 0.22s cubic-bezier(0.3, 0, 0.6, 1) 0.12s backwards;
+}
+@keyframes spire-stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+  70% {
+    opacity: 1;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .spire-ticket-stamp {
+  animation: none;
+}
+/* Phones: two thirds of the size, between the wave bar and the number. The
+   HUD's title names the floor, so the ticket leaves it out. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] #arena-overlay .spire-ticket {
+    margin-top: 0;
+    font-size: 18.5px;
+  }
+  .spire-ticket-floor {
+    display: none;
+  }
+  .spire-ticket-name {
+    top: 1.95em;
+    translate: 0 -50%;
+  }
+  .spire-ticket-name.is-long {
+    top: 2.27em;
+  }
+  .spire-ticket-stamp {
+    border-width: 2px;
+    font-size: 0.68em;
+  }
 }

@@ -376,6 +376,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         // A story stage has its own way to start over.
         secondTry: this.ownFloor ? undefined : {},
         set: this.freshSet(),
+        bossLeft: undefined,
       });
       s.checkpoint = this.nextStart();
       this.setupFloor(s.startFloor);
@@ -1124,6 +1125,13 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       if (s.clearedAt !== undefined) {
         if (this.time >= s.clearedAt + SPIRE_PARTY.cleared) this.nextFloor();
       } else if (r.elapsed >= s.limit) this.lost = "time";
+    }
+    protected override finish(won: boolean) {
+      const s = this.spire.state;
+      if (!this.raid.result && !won && s.kind === "boss")
+        s.bossLeft =
+          Math.round((this.bossHealth() / this.raid.maxHp) * 1000) / 1000;
+      super.finish(won);
     }
     protected override finishMessage(won: boolean) {
       const s = this.spire.state;
