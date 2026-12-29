@@ -114,7 +114,7 @@ export const LATER_STICKER_ART: Record<string, StickerArt> = {
     },
     draw(c, _, keeperAt) {
       keeperAt({ x: 116, y: 240, scale: 1.4 });
-      marks.steam(c, 190, 150, 24, 0.1);
+      marks.steam(c, 182, 148, 24, 0.1);
     },
   },
   "c7-sock": {
