@@ -261,9 +261,6 @@
   outline-offset: 2px;
 }
 .pf-status:empty,
-.pf-avatar-status:empty {
-  display: none;
-}
 
 /* Journey and Ranked: two equal cards that open their screens. */
 .pf-minis {
@@ -553,7 +550,7 @@
 
 /* ---------------------------------------------- your avatar (the card) */
 /* docs/hidden-picks.md, "Avatars": the card shows you, framed, not a
-   fighter; the library below picks it. */
+   fighter; the Avatar tab picks it (themes/poster/avatar-tab.css). */
 .pf-card-avatar {
   aspect-ratio: 1;
   align-self: center;
@@ -565,48 +562,6 @@
   width: 100%;
   height: 100%;
 }
-.pf-avatar-styles {
-  margin-bottom: var(--sp-2);
-}
-.pf-avatars {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-  gap: 8px;
-}
-/* Round on every browser: the picture is the square (aspect-ratio on an
-   <img> holds everywhere), and the button wraps it. Squaring the button
-   itself failed on iPhone and iPad Safari, which stretched it taller than
-   wide, so the round-clipped picture turned into an ellipse (owner,
-   19 Nov). */
-.pf-avatar {
-  display: block;
-  align-self: start;
-  height: auto;
-  padding: 3px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: var(--fill-card);
-  cursor: pointer;
-  min-width: 44px;
-  line-height: 0;
-}
-.pf-avatar .portrait-avatar {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-}
-.pf-avatar:hover,
-.pf-avatar:focus-visible {
-  border-color: var(--ui-line-2);
-}
-.pf-avatar.is-on {
-  border-color: var(--ui-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 35%, transparent);
-}
-.pf-avatar[aria-busy="true"] {
-  opacity: 0.6;
-}
 @media (max-height: 500px) {
   /* Short screens: the portrait takes the height left above the name and
      tags (not the card's width), so it never runs down over the title. */
@@ -616,47 +571,7 @@
     height: 100%;
     max-width: 100%;
   }
-  .pf-avatars {
-    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-    gap: 6px;
-  }
 }
-/* Your own picture: worn now (if so), what it is, and the button. */
-.pf-photo {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--rad-md);
-  background: var(--fill-card);
-}
-.pf-photo-now {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  display: block;
-}
-.pf-photo-text {
-  display: grid;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-.pf-photo-note {
-  margin: 0 0 var(--sp-2);
-}
-@media (max-height: 500px) {
-  .pf-photo {
-    padding: 6px 8px;
-    gap: 8px;
-  }
-  .pf-photo-now {
-    width: 40px;
-    height: 40px;
-  }
-}
-
 /* ------------------------- phones, held sideways: room for the card */
 /* The column beside the card holds short words: its boxes are as tall as
    those words need (stats, name, Journey and Ranked), so the card gets the

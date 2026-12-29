@@ -81,11 +81,7 @@ const lines: Lines<typeof players> = {
   "players.rivals.beaten": "{name}：你 {record}，已击败",
   "players.rivals.open": "{name}：你 {record}，赢下 TA 可得 {coins} 金币",
 
-  "players.avatar": "头像",
-  "players.avatar.note": "这就是你，玩哪个英雄都一样 · 立即保存",
-  "players.avatar.style": "头像风格",
-  "players.avatar.style.soft-3d": "软萌 3D",
-  "players.avatar.style.anime-2d": "二次元",
+  "players.avatar.tap": "点一下就换上，大家都能看到。",
   "players.avatar.style.expressions": "表情",
   "players.avatar.style.comic": "漫画",
   "players.avatar.on": "头像已换上，大家马上就能看到。",

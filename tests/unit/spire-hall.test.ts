@@ -20,8 +20,8 @@ import {
   spireZoneChoice,
 } from "../../apps/client/src/screens/spire-view";
 
-// The Spire in the Raid Hub: the last tile of the boss list, locked until
-// a Cragmuff clear, with your climb on it; its page and its Start button.
+// The Spire in the Raid Hub: the last tile of the boss list, open to
+// everyone, with your climb on it; its page and its Start button.
 const progress = (clears: number): RaidProgress => ({
   clears,
   highestPeril: 0,

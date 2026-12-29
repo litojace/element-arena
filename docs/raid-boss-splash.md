@@ -56,3 +56,26 @@ After a boss's rig changes, cut and paint its poster again.
 The pictures contain no interface or words. What the owner chose, and the
 drafts: [boss-posters-2-0](boss-posters-2-0/README.md). The identities behind
 the ids: [boss-identity-refresh.md](boss-identity-refresh.md).
+
+## The Spire's poster
+
+`apps/client/src/art/spire/tower-portrait.webp` (900×1350: the hall's last card
+and the Spire's page) is modeled in Blender, not painted by an AI (owner,
+29 Dec 2026). The tower has seven tiers, each the home of its zone's boss, in
+the order players climb them: Cragmuff's coiled horns and coliseum, Crabalot's
+turrets and falls, Inkpurr's lanterns and moon, Snoozaku's clouds, Prismell's
+heart and mirror roof, Lumiwick's balloon and fires, the Storm Twins' umbrellas
+round the crystal. The climbers are the game's own drawings, from
+`creatureSvg`. In the game, words cover about the lowest third.
+
+To make it again, in an empty work folder (`$W`), with Python's `bpy`, `numpy`,
+`scipy`, `pillow` and `opencv-python-headless`:
+
+1. `npx tsx scripts/spire-poster/champions.ts $W/champ` (from the repository):
+   the climbers. After a champion is redrawn, this and step 3 are enough, with
+   the renders kept.
+2. In `$W`, `python <repository>/scripts/spire-poster/model.py 1.0 24`: the
+   tower, its line passes and the clouds (about 100 s on 4 CPUs).
+3. In `$W`, `python <repository>/scripts/spire-poster/paint.py`: ink, light,
+   sky, climbers and paper. Look at the climbers' feet at 3x, then copy
+   `tower-portrait.webp` over the game's.
