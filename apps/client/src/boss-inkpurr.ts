@@ -15,6 +15,7 @@
  */
 import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import { nextFacing, turnToward } from "./boss-vector-grumble";
+import { tailAside } from "./boss-redesign/inkpurr/shadow-side";
 import { running, runsNow } from "./boss-redesign/inkpurr/runs";
 import { risen } from "./boss-redesign/kit/riser";
 import {
@@ -125,6 +126,25 @@ export function besideHim(falls: number) {
   if (Math.abs(off) >= ASIDE.by) return falls;
   const swung = clamp(Math.abs(off) / ASIDE.within) * ASIDE.by;
   return AWAY - ASIDE.within + Math.sign(off) * Math.max(Math.abs(off), swung);
+}
+
+/**
+ * Which way along the floor his shadow falls in the light (rad, 0 screen
+ * right), and how far to the side that takes the mirrored one his tail is.
+ */
+export function shadowThrown(
+  { dx, dy }: { dx: number; dy: number },
+  facing: number,
+  { vessel }: InkBuild,
+) {
+  // The floor is seen at 0.62.
+  const straight = Math.atan2(dy / 0.62, dx);
+  // Only the cat in the pot has a tail that is always out to one side.
+  if (!vessel) return { falls: straight, aside: 0 };
+  const { v, m } = FACING[facing],
+    way = vessel.tailWay[v],
+    falls = besideHim(straight);
+  return { falls, aside: tailAside(falls, m ? Math.PI - way : way) };
 }
 
 /** The hover (rig units from the floor to the blob's axis) when idle. */
@@ -458,7 +478,13 @@ export interface InkLookOpts {
   /** Nothing moves (Reduce motion). */
   still?: boolean;
   /** The real one in light: the floor direction away from the light, and how strong. */
-  shadow?: { dx: number; dy: number; alpha: number };
+  shadow?: {
+    dx: number;
+    dy: number;
+    alpha: number;
+    /** How much of it is the mirrored one, 0 to 1 (shadow-side.ts); by the side his tail is on, if left out. */
+    mirrored?: number;
+  };
 }
 /**
  * Pose → every image's placement (world px, from the floor under the body),
@@ -558,18 +584,20 @@ export function inkPlacements(
     alpha: smooth(0.82, 1, mm),
   });
   if (o.shadow && o.shadow.alpha > 0.01) {
-    // cast along the floor away from the light (the floor is seen at 0.62)
-    const falls = Math.atan2(o.shadow.dy / 0.62, o.shadow.dx),
-      a = vessel ? besideHim(falls) : falls;
+    const { falls: a, aside } = shadowThrown(o.shadow, o.facing, build);
     const k = Math.hypot(Math.cos(a), 0.62 * Math.sin(a));
     // Falling away from us it needs more length to come out past him.
     const long = vessel ? 1 + 0.4 * Math.max(0, -Math.sin(a)) ** 2 : 1;
-    put("shadow", "castShadow", W, 0, 6, -99.5, {
-      rot: Math.atan2(0.62 * Math.sin(a), Math.cos(a)),
-      sx: (vessel ? 1.35 : 1.25) * k * long,
-      sy: (0.62 / k) * 1.1,
-      alpha: o.shadow.alpha * (1 - P.melt),
-    });
+    const cast = (key: string, side: 1 | -1, share: number) =>
+      put(key, "castShadow", W, 0, 6, -99.5, {
+        rot: Math.atan2(0.62 * Math.sin(a), Math.cos(a)),
+        sx: (vessel ? 1.35 : 1.25) * k * long,
+        sy: side * (0.62 / k) * 1.1,
+        alpha: o.shadow!.alpha * (1 - P.melt) * share,
+      });
+    const mirrored = o.shadow.mirrored ?? +(aside > 0);
+    cast("shadow", 1, 1 - mirrored);
+    cast("shadow-mirrored", -1, mirrored);
   }
   // ── the body's frame: up to its hover, leaning, mirrored for the far facings ──
   const tip = P.pitch * build.pitch[v] + P.brot;
