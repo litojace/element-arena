@@ -1,5 +1,6 @@
 /** Where a spot of the body's own art is on a figure's torso just now: it
  *  leans, rises and squashes with that torso. */
+import { isAcross } from "./across";
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
 import type { Point } from "./arms";
@@ -19,7 +20,7 @@ const IN_RIG = 0.5;
  *  side; seen from its right side it is mirrored. */
 export function onTorso(figures: Figures, id: CharacterId, at: Point): Point {
   const facing = figures.facing(id),
-    fromUs = facing === "down" || facing === "up",
+    fromUs = isAcross(facing),
     { back, belly, high } = figures.torso(id),
     rest = TORSO[fromUs ? "front" : "side"],
     wide = (back + belly) / (rest.back + rest.belly),

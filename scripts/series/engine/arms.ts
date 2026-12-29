@@ -5,6 +5,7 @@
  * the body closer; nothing here can stretch (check-arms.mts looks at every
  * frame).
  */
+import { isAcross } from "./across";
 import type { CharacterId } from "@arena/shared";
 import { RESTING, type Armed } from "./resting";
 import type { ShoulderAt } from "../props/furs";
@@ -133,7 +134,7 @@ function builtArm(
     from = placeOf(studio, p, shoulderOn(figures, id, arm)),
     size = studio.sizeOf(p),
     facing = figures.facing(p.id),
-    fromUs = facing === "down",
+    fromUs = isAcross(facing),
     out = (fromUs ? arm === "armR" : facing === "right") ? 1 : -1,
     lean = figures.joint(id, "body").turn + (p.turn ?? 0),
     { half, ...long } = BONES[id],
@@ -159,7 +160,7 @@ function builtArm(
 /** Bends one arm of whoever stands at `p`, posed already. */
 export function bendArm(studio: Studio, p: Placed, pose: ArmPose) {
   const { figures } = studio,
-    fromUs = figures.facing(p.id) === "down";
+    fromUs = isAcross(figures.facing(p.id));
   const at: ShoulderAt = !fromUs
     ? "side"
     : pose.arm === "armL"
