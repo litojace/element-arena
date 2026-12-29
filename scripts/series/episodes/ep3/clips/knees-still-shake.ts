@@ -2,7 +2,7 @@
 import { alive, blinks } from "../../../engine/acting";
 import { faceAt, type FaceMark } from "../../../engine/faces";
 import { TAILS, swaying } from "../../../engine/tail-poses";
-import { bump, ease } from "../../../engine/time";
+import { bump, ease, unsure } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
@@ -33,8 +33,8 @@ export const KNEES_STILL_SHAKE: Clip = {
           act(s) {
             alive(s, t, 7, 0.9);
             tilts(s, -4 + 6 * bump(t, 0.25, 0.7) + 2 * sinks);
-            // (Its knees still shake.)
-            s.move(0.45 * Math.sin(t * 40) * (1 - 0.6 * sinks), 0);
+            // (Its knees are still weak: it gives a little, slowly.)
+            s.move(0.9 * unsure(t) * (1 - 0.6 * sinks), 0);
             s.p.head.y += 1.6 * sinks;
             s.shut(Math.max(shut, blinks(t, [1.95], 0.2)));
           },

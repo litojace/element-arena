@@ -122,7 +122,7 @@ const THERE_WAS_ONE: Clip = {
           arms: turning(both(FRONT.shows), both(FRONT.startled), flung),
           act(s) {
             alive(s, t, 7, 0.8);
-            tilts(s, -5 + 3 * beats + 2.5 * swings(t, ELEVATOR_AT, 30, 4));
+            tilts(s, -5 + 3 * beats + 2.5 * swings(t, ELEVATOR_AT, 13, 4));
             s.move(0, -3 * beats);
             s.squash(1 - 0.03 * beats, 1 + 0.045 * beats);
           },

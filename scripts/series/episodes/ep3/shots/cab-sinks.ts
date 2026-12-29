@@ -7,7 +7,7 @@ export const CAB_SUNK = {
    *  to us, would see who comes out from under the tank. */
   farOff: { from: 2.6, to: 2.6 },
   /** Shot 61: our eye has gone down beside it, the 7 going by. */
-  close: { from: 3.2, to: 3.36 },
+  close: { from: 3.27, to: 3.43 },
   /** Shot 62: the whole roof stands still. */
   atRest: { from: 5, to: 5 },
 } as const;

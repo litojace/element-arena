@@ -38,7 +38,7 @@ export const DOWN_THE_STAIRS: Clip = {
       hears = ease(t, 0.35, 0.65),
       afraid = ease(t, DRIP_AT + 0.05, DRIP_AT + 0.3),
       back = ease(t, ...BACKS),
-      pants = (1 - 0.8 * hears) * Math.sin(TURN * 2.7 * t);
+      pants = (1 - 0.8 * hears) * Math.sin(TURN * 1.8 * t);
     return {
       who: [
         {

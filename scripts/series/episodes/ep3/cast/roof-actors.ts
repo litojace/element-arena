@@ -18,6 +18,7 @@ import { armsOnLid } from "../props/arms-on-lid";
 import { layArm } from "../../../engine/lay-arm";
 import { FORMS, type LipShape } from "../../../engine/lip-shapes";
 import { inMood } from "../../../engine/mood-mouths";
+import { armSpots, measureLines } from "../../../engine/measure-tremble";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio, type Studio } from "../../../engine/studio";
@@ -31,7 +32,7 @@ import { restsOnHead } from "../../../props/rests-on";
 import { isWornHat } from "../props/hat-on";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
-import type { Lens, Place } from "../../ep2/kitchen/lens";
+import { lands, type Lens, type Place } from "../../ep2/kitchen/lens";
 import { CM, type Lit } from "../../ep2/kitchen/surfaces";
 import type { Piece } from "../roof/pieces";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
@@ -64,6 +65,9 @@ export const NUMBER = 8;
 const SPARED = { share: 0.6, by: [0.98, 0.9, 1.02] } as const;
 /** A flame that has shrunk to a bead is dim, never out. */
 const DULL = 0.5;
+
+/** Where the feet are while its lines are measured, in a picture. */
+const MEASURED = { x: 540, y: 1400 } as const;
 
 type Pen = CanvasRenderingContext2D;
 /** Draws more on somebody's own sheet, in the picture its figure is in. */
@@ -310,6 +314,29 @@ export async function createRoofActors(
           });
         figures.drawAgain();
         return ends;
+      }),
+    /** Of those just stood there: spots on their outlines and arms, where the
+     *  lens has them in the picture (check-trembles.mts). */
+    lines: (actors: readonly Actor[], lens: Lens) =>
+      actors.flatMap((it) => {
+        const p = placed(it),
+          foot = lands(lens, it.at),
+          size = foot.size / SHEET.dense,
+          // (Whole in the picture it is measured in, then put where it is.)
+          view = new DOMMatrix([
+            ...[size, 0, 0, size],
+            ...[MEASURED.x - p.x * size, MEASURED.y - p.y * size],
+          ]),
+          built = [{ p, view }];
+        figures.drawAgain();
+        return [
+          ...measureLines(studio, built),
+          ...armSpots(built, studio.armsDrawn),
+        ].map((spot) => ({
+          ...spot,
+          x: spot.x - MEASURED.x + foot.x,
+          y: spot.y - MEASURED.y + foot.y,
+        }));
       }),
     /** Of those just stood there: how far the box or the hat on a head reaches
      *  into it, in rig units; below 0 there is air between them. */

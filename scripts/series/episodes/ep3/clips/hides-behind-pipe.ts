@@ -20,17 +20,16 @@ const KEYS = [0.32, 0.62] as const,
 const UNDER = { x: 1.8, y: -1.05, up: 0.12 } as const,
   TIP = { x: 5, y: -0.42, up: 0.36 } as const;
 
-/** Wound up: it whirls, the most at its tip, and then only trembles. */
+/** Wound up: it whirls, the most at its tip, and then holds still. */
 function whirls(t: number): CoilTail {
   const far = 11 * ease(t, 0, 0.12) * (1 - ease(t, 0.6, 0.85)),
-    trembles = 1.3 * ease(t, 0.6, 0.9),
     last = PULLS_KEYS.spine.length - 1;
   return {
     ...PULLS_KEYS,
     spine: PULLS_KEYS.spine.map(([x, y, half], i) => {
       const k = (i / last) ** 1.6;
       return [
-        x + k * (far * Math.cos(t * 30) + trembles * Math.sin(t * 34)),
+        x + k * far * Math.cos(t * 30),
         y + k * far * Math.sin(t * 30),
         half,
       ] as const;

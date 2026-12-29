@@ -45,7 +45,7 @@ const ALONG_THE_ROOF: Clip = {
   },
 };
 
-const TAUT = { gains: 0.05, loses: 0.09, trembles: 0.006 } as const;
+const TAUT = { gains: 0.05, loses: 0.09 } as const;
 const HAIR_FROM_THE_HANDLE: Clip = {
   shot: shotOf(RUNS_FOR_IT, 26),
   seconds: 1.2,
@@ -54,8 +54,7 @@ const HAIR_FROM_THE_HANDLE: Clip = {
     const x =
         voltkit.at.x +
         TAUT.gains * (1 - ease(t, 0, 0.75)) +
-        TAUT.loses * ease(t, 0.95, 1.2) +
-        TAUT.trembles * Math.sin(t * 60),
+        TAUT.loses * ease(t, 0.95, 1.2),
       at = { ...voltkit.at, x };
     return {
       ...wireOn({ at }, 1.6, -0.05),

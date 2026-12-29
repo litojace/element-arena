@@ -30,7 +30,7 @@ export const STAYS_FOREVER: Clip = {
       lights = ease(t, LIGHTS_UP, LIGHTS_UP + 0.22),
       ducks = bump(t, LIGHTS_UP - 0.2, LIGHTS_UP + 0.05),
       forever = ease(t, FOREVER, FOREVER + 0.25),
-      shakes = forever * Math.sin((t - FOREVER) * 26);
+      rocks = forever * Math.sin((t - FOREVER) * 7);
     return {
       who: stuck(metal, t, {
         ...idles(t),
@@ -44,7 +44,7 @@ export const STAYS_FOREVER: Clip = {
           ),
           act(s) {
             alive(s, t, 2.1, 0.8);
-            tilts(s, 6 * (1 - lights) * ease(t, 0.1, 0.5) + 0.8 * shakes);
+            tilts(s, 6 * (1 - lights) * ease(t, 0.1, 0.5) + 2 * rocks);
             const long =
               0.05 * bump(t, LIGHTS_UP, LIGHTS_UP + 0.4) -
               0.05 * ducks +

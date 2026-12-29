@@ -82,16 +82,20 @@ export async function openClip(fonts: FontUrls, number: number) {
   );
   stage.goesOn(goesOnAfter);
   let last: number | undefined,
-    present: readonly Actor[] = still.who;
+    present: readonly Actor[] = still.who,
+    seenBy = shot.lens;
   return {
     seconds,
     /** Whose arm ends in sight in the picture drawn last. */
     ends: () => stage.actors.armsThatEnd(present),
+    /** Where its lines were when it last stood there. */
+    lines: () => stage.actors.lines(present, seenBy),
     /** What rests on a head in the picture drawn last, and how deep. */
     onHeads: () => stage.actors.onHeads(present),
     /** Only stands them there at `t`, with no picture: for checks. */
     stands(t: number) {
-      const who = moves(t, still, ready).who ?? still.who;
+      const { who = still.who, lens = shot.lens } = moves(t, still, ready);
+      seenBy = lens;
       if (last === undefined) stage.actors.settle(who);
       const since = t - (last ?? t);
       last = t;
