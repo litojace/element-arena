@@ -198,7 +198,7 @@ not to wake anyone.
 
 **SILENCE.** Everything stops, even the ice. One second. Two.
 **Knock.** One, very small. Only the plank on Mossloth's side: from low down at the box's front corner, so that the plank, the **7** and Pyranda's face are in one picture.
-**EXPRESSION:** Pyranda doesn't jump. For the first time in four episodes, it doesn't jump. It moves closer.
+**EXPRESSION:** Pyranda doesn't jump. For the first time in four episodes, it doesn't jump. It gets up and steps to the box.
 
 > **PYRANDA:** Okay. Then we'll be scared together.
 
