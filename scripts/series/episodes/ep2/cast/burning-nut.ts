@@ -27,7 +27,8 @@ export async function paintBurningNut() {
       { x: -16, y: -40, w: 32, h: 52 },
       DENSE,
     );
-  return (at: Place, turn: number): InRoom => {
+  /** `aside`: its place in the picture, in cm from `at`, up and to the right. */
+  return (at: Place, turn: number, aside = { x: 0, up: 0 }): InRoom => {
     const { canvas, c } = newCanvas(WIDE * DENSE, WIDE * DENSE);
     c.scale(DENSE, DENSE);
     c.translate(WIDE / 2, WIDE / 2);
@@ -40,11 +41,17 @@ export async function paintBurningNut() {
     c.scale(UNIT * NUT_BIG, UNIT * NUT_BIG);
     put(c, nut);
     const art = {
-      ...{ canvas, x: -WIDE / 2, y: -WIDE / 2, w: WIDE, h: WIDE },
+      ...{ canvas, x: aside.x - WIDE / 2, y: -aside.up - WIDE / 2 },
+      ...{ w: WIDE, h: WIDE },
     };
     return {
       ...{ at, shadow: [0, 0] },
-      lights: [{ at, ...LIGHT, color: [...LIGHT.color] }],
+      lights: [
+        {
+          at: { ...at, up: at.up + aside.up / CM },
+          ...{ ...LIGHT, color: [...LIGHT.color] },
+        },
+      ],
       surfaces: (lens) => [{ ...standing(lens, art, at), own: 0.95 }],
     };
   };

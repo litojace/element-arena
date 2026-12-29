@@ -79,7 +79,7 @@ export const SUBJECTS: Readonly<Record<number, ShotSubject>> = {
   57: other("the lamps"),
   58: other("eyes in the dark"),
   59: other("eyes in the dark"),
-  60: { shows: ["the number"], at: [2.2] },
+  60: { shows: NUMBERED, at: [2.2] },
   61: only("pyranda", "the number"),
   62: only("cindrake"),
   63: { shows: NUMBERED, at: [4.5] },

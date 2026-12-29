@@ -2,7 +2,7 @@
  *  hiccup: the flour had only one way out. */
 import type { FontUrls } from "../../../engine/fonts";
 import { loadFonts } from "../../../engine/fonts";
-import { createHiccup, flourLight } from "../bakery/hiccup";
+import { createHiccup } from "../bakery/hiccup";
 import { createStreet, LATER, type StreetView } from "../bakery/street";
 
 /** The roof and its chimney; the closed door small below, over what an app
@@ -23,7 +23,6 @@ export async function openHiccup(fonts: FontUrls) {
     return street.picture({
       ...{ view: ROOF, doorOpen: 0, hour: LATER, lampTurned: lampAt(age) },
       stand: (c) => puff(c, age),
-      lights: [flourLight(age)],
     });
   };
 }

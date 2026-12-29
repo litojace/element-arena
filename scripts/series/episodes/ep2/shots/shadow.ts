@@ -1,7 +1,7 @@
 /** The shadow with the axe, and who throws it: shots 10 to 14. */
 import { both, FRONT, posesOf } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
-import type { Actor } from "../cast/actors";
+import { SPARED, type Actor } from "../cast/actors";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
@@ -10,6 +10,7 @@ import type { Ready } from "../clips/clip";
 import { fromFront, lookingDown, skimming } from "../clips/lenses";
 import { BENCH, CINDRAKE_WORKS, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed, lampsOut } from "../kitchen/evening";
+import type { Lens } from "../kitchen/lens";
 import { posed } from "./posed";
 
 /** Only the small lamp behind the cake is bright: it throws the shadow. */
@@ -22,7 +23,17 @@ const OUT = FRONT.out;
 /** Voltkit's: its end comes up where Pyranda's paw is. */
 const IN_ITS_PAW = { bends: [-14, -2, 12, 30, 58] };
 /** Its paws are taken: the bag stands at its feet. */
-const putDown = ({ bag }: Ready) => [bag(floor(LINKED.pyranda - 0.3, 2.6))];
+const putDown = ({ bag }: Ready) => {
+  const it = bag(floor(LINKED.pyranda - 0.3, 2.6));
+  // (As much light left on it as on them: its paper stays a warm brown.)
+  return [
+    {
+      ...it,
+      surfaces: (lens: Lens) =>
+        it.surfaces(lens).map((own) => ({ ...own, spared: SPARED })),
+    },
+  ];
+};
 const linked = (
   pose: Partial<Record<keyof typeof LINKED, Partial<Actor>>> = {},
 ): Actor[] => [

@@ -28,6 +28,9 @@ const BOX_WAS = OVEN.face + 0.45,
   VOLTKIT_WAS = onBench(BOX_WAS + 0.62, 1.36),
   /** Over the picture's top, in units. */
   GONE = 3.4;
+/** Cindrake's spoon: how it is turned in its paw, and its middle there. */
+const SPOON_HELD = 62,
+  SPOON_WAS = { x: -0.1, y: 2.32, up: 0.62 } as const;
 /** Its tail swings down and under it, toward the fire, as the paws do. */
 const FLUNG: TailPose = { bends: [-52, -66, -40, 14, 64] };
 /** Only its heel still drags: the other leg is up before it. */
@@ -43,8 +46,9 @@ const OFF_ITS_FEET: readonly LegPose[] = [
   },
 ];
 /** What stood before the fire, thrown straight up out of the picture: units a
- *  second. (Both come down in 39.) */
-const THROWN = { box: 8.5, voltkit: 7 } as const;
+ *  second; the box clear of Voltkit and of the fire, on our side of both, and
+ *  slow enough to be told. (Both come down in 39.) */
+const THROWN = { box: 4.2, aside: 2.4, voltkit: 7 } as const;
 /** The flour's front: first behind Cindrake, and what comes past its feet. */
 const SKIRTS = [
   { from: -1.7, to: -0.55, late: 0.06, high: 1, thick: 0.95 },
@@ -62,7 +66,6 @@ const slam: KitchenShot = {
   },
   shows(t, { blast, box, tumblingBox, skirt, spoon, flour }) {
     const age = t - GOES_OFF,
-      flies = Math.max(0, age - 0.05),
       hit = Math.max(0, age - 0.06),
       burns = bump(age, 0, 1),
       k = clamp(age / BLOWN_OFF.takes),
@@ -94,8 +97,11 @@ const slam: KitchenShot = {
           : THROWN.box * hit < GONE
             ? [
                 tumblingBox(
-                  { ...onBench(BOX_WAS), up: 0.45 + THROWN.box * hit },
-                  { roll: 500 * hit, stands: 0, tilt: -200 * hit },
+                  {
+                    ...onBench(BOX_WAS, BENCH.lane + THROWN.aside * hit),
+                    up: 0.45 + THROWN.box * hit,
+                  },
+                  { roll: -300 * hit, stands: 0, tilt: -120 * hit },
                 ),
               ]
             : []),
@@ -104,13 +110,22 @@ const slam: KitchenShot = {
             ...{ high, thick },
           }),
         ),
-        spoon({ x: 0.3, y: 2.25, up: 0.9 + 2.2 * flies }, 700 * flies),
+        ...(hit
+          ? [
+              spoon(
+                { ...SPOON_WAS, up: SPOON_WAS.up + 2.4 * hit },
+                SPOON_HELD + 700 * hit,
+              ),
+            ]
+          : []),
       ],
       actors: [
         {
           ...{ id: "cindrake", facing: "right", mood: "surprised" },
           ...{ at, mouth: "agape", flame: 0.85 },
           arms: [arm("armL", SIDE.farReaches), arm("armR", SIDE.reaches)],
+          // (In its paw until the blast knocks it out.)
+          spoon: hit ? undefined : { arm: "armR", turn: SPOON_HELD },
           ...{
             tail: FLUNG,
             legs: OFF_ITS_FEET,

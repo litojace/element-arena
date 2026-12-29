@@ -29,7 +29,9 @@ const SAID: Readonly<Record<string, Said>> = {
   ...{ "nobody-move": "whispered", "wasnt-going": "whispered" },
 };
 /** The middle of its words, where the usual place would cover somebody. */
-const MIDDLE: Readonly<Record<string, number>> = { choo: 440 };
+const MIDDLE: Readonly<Record<string, number>> = {
+  ...{ choo: 440, "my-oven": 415 },
+};
 /** How long words stay after the last of them is said. */
 const LINGERS = 0.35;
 

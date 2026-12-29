@@ -17,6 +17,7 @@ import {
 } from "../../kitchen-map";
 import { AT_THE_END } from "../../shots/after-slam";
 import { bagStays } from "../../shots/bag-stays";
+import { spoonLies } from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
 import { armsThrough, shivers, walks, winksAt } from "../moves";
@@ -94,6 +95,7 @@ const likeACherry: Motion = {
     return {
       things: [
         ...bagStays(ready),
+        spoonLies(ready),
         ...(t < TOSS.off
           ? []
           : k < 1
@@ -205,25 +207,41 @@ const ordered: Motion = {
   },
 };
 
-/** Its eyes stay on it, and its head comes after them. */
+/** First its eyes go over to Pyranda, then its lids come half down, and then,
+ *  slowly, comes its head. Not a sparkle in it. */
+const GLARE = { eyes: 0.3, lids: 0.55, head: 1.05, there: 1.75, half: 0.42 };
 const glares: Motion = {
   nears: 0.08,
   who({ t }) {
-    const goes = 0.55;
+    const lids = GLARE.half * ease(t, GLARE.lids, GLARE.head - 0.1),
+      wink = winksAt(t, [GLARE.eyes, GLARE.head]);
+    if (t < GLARE.head)
+      return {
+        voltkit: {
+          ...{ facing: "down", gaze: t < GLARE.eyes ? undefined : "left" },
+          ...{ arms: both(FRONT.hangs), stares: true },
+          act(s) {
+            s.shut(Math.max(lids, wink));
+            tilts(s, -4 * ease(t, GLARE.eyes, GLARE.head));
+          },
+        },
+      };
     return {
       voltkit: {
-        ...(t < goes ? { gaze: undefined } : {}),
         stares: true,
         act(s) {
-          s.shut(winksAt(t, [goes]));
-          const k = ease(t, goes, goes + 1.1);
-          tilts(s, -7 * k);
-          s.move(-1.6 * k, 0);
+          s.shut(Math.max(lids, wink));
+          bows(s, 9 * (1 - ease(t, GLARE.head, GLARE.there)));
         },
       },
     };
   },
-  faces: { voltkit: [{ mood: "listening" }] },
+  faces: {
+    voltkit: [
+      { mood: "listening", plain: true },
+      { mood: "listening", gaze: "left", plain: true },
+    ],
+  },
 };
 
 const hides: Motion = {

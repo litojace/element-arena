@@ -18,7 +18,7 @@ function facesFor(shot: KitchenShot, { faces = {} }: Motion): FaceTable {
   ][])
     all[id] = [
       ...(all[id] ?? []),
-      ...more.map(({ mood = "normal", gaze }) => ({ from: 0, mood, gaze })),
+      ...more.map(({ mood = "normal", ...it }) => ({ from: 0, mood, ...it })),
     ];
   return all;
 }

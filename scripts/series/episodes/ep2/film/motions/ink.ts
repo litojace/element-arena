@@ -4,15 +4,15 @@ import type { Actor } from "../../cast/actors";
 import { bows, tilts } from "../../cast/leaning";
 import { LAMPS } from "../../kitchen-map";
 import { ALL_LIT, dimmed, type Evening } from "../../kitchen/evening";
-import { AT_THE_END, backAgain, PITCH_DARK } from "../../shots/after-slam";
+import { backAgain, PITCH_DARK } from "../../shots/after-slam";
 import {
   stillRunning,
   AT_THE_EYE,
   BEAD,
-  HUDDLED,
   showsTheEye,
   TINY,
 } from "../../shots/ink";
+import { drawChalkInTheDark } from "../chalk-in-the-dark";
 import type { Motion } from "../motion";
 import { THE_END } from "../the-end";
 import { evenly, lensBetween, shivers, trucked, winksAt } from "../moves";
@@ -78,10 +78,13 @@ const nobodyMoves: Motion = {
   faces: { mossloth: [{ mood: "normal" }] },
 };
 
-/** scritch: to the box. scritch: at each other. */
-const TURNS = { box: 0.45, others: 1.65 } as const;
-/** Then the two before the box are off, away from it, on their toes. */
-const SLIPS_OFF = { from: 2.1, to: 2.6 } as const;
+/** scritch: to the box. scritch: at each other. (As their sounds are placed in
+ *  plan/sounds.ts.) */
+const STROKES = [
+    [0.45, 1.4],
+    [1.65, 2.7],
+  ] as const,
+  TURNS = { box: STROKES[0][0], others: STROKES[1][0] } as const;
 /** One after the other: no two blink together. */
 const LATER = { pyranda: 0, voltkit: 0.2, cindrake: 0.4, mossloth: 0 } as const;
 const EACH_OTHER: Partial<Record<Actor["id"], Actor["gaze"]>> = {
@@ -94,22 +97,18 @@ const notYou: Motion = {
       if (id === "mossloth") return {};
       const gaze = EACH_OTHER[id],
         box = TURNS.box + LATER[id],
-        others = TURNS.others + LATER[id],
-        off = id === "pyranda" ? 0 : ease(t, SLIPS_OFF.from, SLIPS_OFF.to),
-        { [id]: from } = HUDDLED,
-        { [id]: to } = AT_THE_END;
+        others = TURNS.others + LATER[id];
       return {
-        at: { ...from, y: mix(from.y, to.y, off) },
         ...(t < box ? { gaze: undefined } : {}),
         ...(t > others ? { gaze } : {}),
         stares: true,
         act(s: Parameters<typeof bows>[0]) {
           s.shut(winksAt(t, [box, others]));
-          s.move(0, -1.4 * Math.abs(Math.sin(off * Math.PI * 3)));
         },
       };
     });
   },
+  over: (c, t, _, { lens }) => drawChalkInTheDark(c, t, lens, STROKES),
   faces: {
     pyranda: [{ mood: "worried" }, { mood: "worried", gaze: "right" }],
     voltkit: [{ mood: "surprised" }, { mood: "surprised", gaze: "right" }],
@@ -126,7 +125,7 @@ const theEight: Motion = {
   nears: 0.05,
   who: ({ t }, still) =>
     Object.fromEntries(
-      (["mossloth", "voltkit"] as const).map((id) => [
+      (["mossloth"] as const).map((id) => [
         id,
         {
           ...burns(still(id), ease(t, 0.05, 0.6)),
@@ -134,9 +133,16 @@ const theEight: Motion = {
         },
       ]),
     ),
-  scene: ({ t }, still) => ({
-    evening: comesOn(still.evening, ease(t, 0.75, 1.25)),
-  }),
+  scene({ t }, still) {
+    const k = ease(t, 0.75, 1.25);
+    return {
+      evening: comesOn(still.evening, k),
+      things: still.things?.map((it) => ({
+        ...it,
+        lights: it.lights.map((own) => ({ ...own, power: own.power * k })),
+      })),
+    };
+  },
 };
 const numberEight: Motion = {
   nears: 0.06,

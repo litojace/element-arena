@@ -11,7 +11,7 @@ import { turnedRound } from "../cast/turned-round";
 import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
 import { alongBench, fromFront } from "../clips/lenses";
-import { LAMPS, floor } from "../kitchen-map";
+import { BENCH, BOX_LAST, LAMPS, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { lands, type Lens } from "../kitchen/lens";
 import { DOOR_GLASS } from "../kitchen/oven";
@@ -41,30 +41,45 @@ const inked =
 export const stillRunning = ({ flour, ink }: Ready, far: number): Covers =>
   flourLies(flour, ink.running(far));
 
-/** Their backs to us, at the wall. */
+/** Their backs to us, at the wall: past the bench's end, as in 55, Cindrake and
+ *  Voltkit nearest the cupboards, so that the ink runs to the box in the
+ *  clear. */
 const turnedAway: Actor[] = [
-  { ...{ id: "pyranda", at: floor(3.02, 2.55) }, ...poseIn(PYRANDA_LINES, 56) },
+  { ...{ id: "pyranda", at: floor(4.6, 2.6) }, ...poseIn(PYRANDA_LINES, 56) },
   {
-    ...{ id: "mossloth", at: floor(4.45, 2.35) },
+    ...{ id: "mossloth", at: floor(5.28, 2.2) },
     ...poseIn(MOSSLOTH_LINES, 56),
   },
   // (Its tail on the ground: the light at its end stays off Mossloth's back.)
   {
-    ...{ id: "voltkit", at: floor(5.24, 2.5) },
+    ...{ id: "voltkit", at: floor(4.98, 0.5) },
     ...{ ...poseIn(VOLTKIT_LINES, 56), tail: TAILS.low },
   },
   {
     ...{ id: "cindrake", facing: "up", mood: "normal" },
-    ...{ at: floor(2.09, 2.45), tail: TAILS.low },
+    ...{ at: floor(6.38, -0.25), tail: TAILS.low },
   },
 ];
 /** (Wide enough for all eight to be counted.) */
 const theWall = {
   ...{ ...SHUT, covers: inked(), things: boxAtTheEnd(9) },
   lens: fromFront(floor(4.2, 2.4), {
-    ...{ focal: 2150, up: 2.2, on: { x: 735, y: 1330 } },
+    ...{ focal: 1950, up: 3, on: { x: 620, y: 1330 } },
   }),
   who: turnedAway,
+};
+
+/** The one lamp's pool lies on the box's front: the 8 is the brightest thing in
+ *  the picture. */
+const poolOnTheBox = {
+  ...{ at: { ...BOX_LAST, up: BENCH.tall }, shadow: [0, 0] as const },
+  surfaces: () => [],
+  lights: [
+    {
+      at: { x: BOX_LAST.x + 0.5, y: BOX_LAST.y - 0.3, up: BENCH.tall + 0.5 },
+      ...{ color: [1, 0.9, 0.7] as const, reach: 1, power: 3 },
+    },
+  ],
 };
 
 /** So small a bead is all that is left of each flame. */
@@ -145,13 +160,17 @@ const theEnd = {
       ...poseIn(MOSSLOTH_LINES, 56),
     },
     {
-      ...{ id: "voltkit", at: floor(4.4, 0.25) },
-      ...poseIn(VOLTKIT_LINES, 56),
+      // (Its tail up, wary: from 64's place nothing of it is seen.)
+      ...{ id: "voltkit", at: floor(4.4, 0.14) },
+      ...{
+        ...poseIn(VOLTKIT_LINES, 56),
+        tail: { bends: [-8, 14, 44, 72, 96] },
+      },
     },
     // (So far off that the flame on its tail is clear of Voltkit's wing.)
     {
       ...{ id: "cindrake", facing: "up", mood: "normal" },
-      ...{ at: floor(4.5, -0.62), tail: { bends: [-22, -6, 14, 44, 70] } },
+      ...{ at: floor(4.5, -0.65), tail: { bends: [-22, -6, 14, 44, 70] } },
     },
   ].map((it) => burning(TINY, 1.4)(it as Actor)),
   over: theEye,
@@ -192,7 +211,7 @@ export const INK_SHOTS = [
   posed(59, {
     ...dark,
     // (Nearer still: from one edge of the picture to the other.)
-    lens: seenAt(1.4, 4350, { feet: 1390, x: 530 }),
+    lens: seenAt(1.4, 4350, { feet: 1290, x: 508 }),
     // (Toward the chalk; Mossloth, at whose side it is, looks where it did.)
     who: theFour
       .map(huddled)
@@ -200,12 +219,14 @@ export const INK_SHOTS = [
       .map((it) => ({ ...it, gaze: TO_THE_BOX[it.id] })),
   }),
   posed(60, {
-    ...{ ...ONE_LAMP, covers: inked(true), things: boxAtTheEnd(8) },
-    // (On the two beside it: Pyranda and Cindrake are past either edge.)
-    lens: seenAt(1.0, 4700, { feet: 1325 }),
-    who: theFour
-      .filter(({ id }) => id === "mossloth" || id === "voltkit")
-      .map(burning(TINY, 1.4)),
+    ...{ ...ONE_LAMP, covers: inked(true) },
+    things: (ready) => [...boxAtTheEnd(8)(ready), poolOnTheBox],
+    // (On the box and who stands at its side: the rest are past the edges.)
+    lens: alongBench(
+      { ...BOX_LAST, up: BENCH.tall },
+      { focal: 8600, on: { x: 700, y: 1235 } },
+    ),
+    who: theFour.filter(({ id }) => id === "mossloth").map(burning(TINY, 1.4)),
   }),
   posed(61, {
     ...{ ...ONE_LAMP, covers: inked(true), things: boxAtTheEnd(8) },

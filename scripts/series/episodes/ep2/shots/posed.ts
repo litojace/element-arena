@@ -25,9 +25,9 @@ interface Posed extends Partial<
 /** Every face they have in it: what their rigs must load. */
 export const facesOf = (who: readonly Actor[]): FaceTable =>
   Object.fromEntries(
-    who.map(({ id, mood = "normal", gaze }) => [
+    who.map(({ id, mood = "normal", gaze, plain }) => [
       id,
-      [{ from: 0, gaze, mood: isStoryMood(mood) ? mood : "normal" }],
+      [{ from: 0, gaze, plain, mood: isStoryMood(mood) ? mood : "normal" }],
     ]),
   );
 export const posed = (

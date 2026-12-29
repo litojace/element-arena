@@ -42,8 +42,6 @@ interface Wandering {
   through: readonly Through[];
   seed: number;
   goesOn: boolean;
-  /** Where it has gathered in a puddle: its middle and half its size, in cm. */
-  puddle?: readonly [x: number, y: number, wide: number, deep: number];
   /** It has come only so far yet, 0 to 1. */
   until?: number;
 }
@@ -136,7 +134,7 @@ function trail(c: Pen, way: Way | Wandering, rings = true) {
     thick = spine[0].half,
     luck = rng(Math.round(way.seed * 97) + 7),
     // (One that is still coming has no edge of its own yet: it would crawl.)
-    rough = found ? (way.until ? 0 : 0.1) : arm ? 0.12 : 0.28,
+    rough = found ? (way.until ? 0 : 0.05) : arm ? 0.12 : 0.28,
     ragged = () => 1 + rough * (luck() - 0.5),
     /** Its last tenth runs dry. */
     thins = (i: number) =>
@@ -163,7 +161,6 @@ function trail(c: Pen, way: Way | Wandering, rings = true) {
     c.arc(x, y, half, 0, 7);
     c.fill();
   }
-  if (found && way.puddle) fillPuddle(c, way.puddle);
   // Dry streaks beyond its end, where the last of it was wiped along.
   if (!way.goesOn && !arm) {
     const end = spine[STEPS],
@@ -200,21 +197,6 @@ function trail(c: Pen, way: Way | Wandering, rings = true) {
   if (rings) stampRings(c, spine);
   c.restore();
 }
-/** Round, but no circle: in the ink's color that is set. */
-function fillPuddle(
-  c: Pen,
-  [x, y, wide, deep]: NonNullable<Wandering["puddle"]>,
-) {
-  for (const [dx, dy, k] of [
-    [0, 0, 1],
-    [-0.55, 0.3, 0.62],
-    [0.6, 0.15, 0.55],
-  ] as const) {
-    c.beginPath();
-    c.ellipse(x + dx * wide, y + dy * deep, k * wide, k * deep, 0, 0, 7);
-    c.fill();
-  }
-}
 function stampRings(c: Pen, spine: ReturnType<typeof spineOf>) {
   let since = 0;
   spine.forEach(({ x, y, half, side }, i) => {
@@ -237,7 +219,8 @@ function stampRings(c: Pen, spine: ReturnType<typeof spineOf>) {
  *  of where it comes in; in units. */
 const OVER = { wide: 1.4, left: 0.95 } as const;
 /** In cm from there. It feels its way down the cupboard, spreads where the
- *  skirting stops it, and goes over the floor in one long bend. */
+ *  skirting stops it, and winds over the floor: seen from the bench's end, low
+ *  along the floor, only wide bends and an uneven width show as such. */
 const DOWN_THE_CUPBOARD: readonly Through[] = [
     [0, -2, 4.6],
     [9, 18, 6.4],
@@ -251,19 +234,21 @@ const DOWN_THE_CUPBOARD: readonly Through[] = [
   ],
   OVER_THE_FLOOR: readonly Through[] = [
     [-58, -3, 10],
-    [-63, 9, 12],
-    [-50, 24, 7],
-    [-24, 36, 3.6],
-    [-12, 54, 3.4],
-    [-30, 76, 6.4],
-    [-26, 96, 4],
-    [0, 122, 3.4],
+    [-60, 10, 13],
+    [-42, 28, 10],
+    [-10, 44, 6],
+    [14, 62, 10],
+    [6, 80, 7.5],
+    [-18, 96, 8],
+    [-14, 112, 4],
+    [0, 124, 0.6],
   ],
   UNDER_THE_BOX: readonly Through[] = [
     [0, -2, 4.4],
-    [3, 30, 5],
-    [-4, 66, 3.8],
-    [0, 107, 4.4],
+    [15, 26, 8],
+    [-2, 54, 4.6],
+    [-15, 80, 8.4],
+    [0, 107, 5],
   ];
 
 const WALL = { x: [-0.5, 6], dense: 4 } as const;
@@ -344,16 +329,14 @@ function paintTrails() {
       ...{ long: (CABINETS.tall + 0.07) * CM },
       way: {
         ...{ through: DOWN_THE_CUPBOARD, seed: 1, goesOn: true },
-        puddle: [-57, 138, 15, 9],
       },
       corners: facingUs(xs, front + 0.055, [0, CABINETS.tall + 0.07]),
     },
-    // (It ends where the arm was lifted up on to the bench.)
+    // (Thin toward the bench's back edge, and up over it.)
     floor: {
       ...{ long: (BENCH.back - front) * CM },
       way: {
-        ...{ through: OVER_THE_FLOOR, seed: 2, goesOn: false },
-        puddle: [-60, 7, 19, 11],
+        ...{ through: OVER_THE_FLOOR, seed: 2, goesOn: true },
       },
       corners: lying(xs, [front, BENCH.back], LAID),
     },

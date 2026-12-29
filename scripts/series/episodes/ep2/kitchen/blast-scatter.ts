@@ -4,10 +4,11 @@ import { clamp, ease } from "../../../engine/time";
 import type { Pen } from "./materials";
 import { lands, type Lens, type Place } from "./lens";
 
+/** (Low: whoever the blast throws up is over them.) */
 const CRUMBS = [
-  { x: 1.75, y: 0.2, high: 0.9, takes: 0.62, big: 0.034 },
-  { x: 2.05, y: -0.5, high: 1.15, takes: 0.72, big: 0.026 },
-  { x: 1.3, y: 1.6, high: 0.75, takes: 0.55, big: 0.021 },
+  { x: 1.75, y: -0.9, high: 0.45, takes: 0.62, big: 0.034 },
+  { x: 2.05, y: -0.5, high: 0.55, takes: 0.72, big: 0.026 },
+  { x: 1.3, y: 2.6, high: 0.4, takes: 0.55, big: 0.021 },
 ] as const;
 
 function crumb(c: Pen, lens: Lens, at: Place, big: number, turn: number) {

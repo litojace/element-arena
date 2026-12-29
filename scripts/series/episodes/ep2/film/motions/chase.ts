@@ -413,22 +413,15 @@ const tooLate: Motion = {
   },
 };
 
-/** Where the paw with the nut is, from its feet, in units: it hangs on a short
- *  arm that goes round its shoulder, and lets go before its chest. */
-const NUT_ARM = { x: 0.136, up: 0.379, bone: 0.1 } as const,
-  LETS_GO = { x: -0.36, up: 0.5 } as const;
-const pawAt = ({ upper, fore }: ArmPose["bones"]) => {
-  const [a, b] = [upper, fore].map((deg) => (deg * Math.PI) / 180);
-  return {
-    x: NUT_ARM.x - NUT_ARM.bone * (Math.sin(a) + Math.sin(b)),
-    up: NUT_ARM.up - NUT_ARM.bone * (Math.cos(a) + Math.cos(b)),
-  };
-};
+/** Where the nut leaves its paw, from its feet, in units: before its chest. */
+const LETS_GO = { x: -0.36, up: 0.5 } as const;
 /** Further back with each "sorry"; in the middle of the third it goes. */
-const THROWS = { lights: 1.35, third: 1.82, goes: 2.02 } as const,
+const THROWS = { lights: 1.35, third: 1.82, goes: 2.02, off: 0.1 } as const,
   FURTHER = [0.42, 0.74, 1] as const;
 const winds = poseIn(PYRANDA_LINES, 35),
   letsGo = poseIn(PYRANDA_LINES, 35, 1);
+/** Its flame lies back from its cheek; and, thrown, behind it. */
+const FLAME_LIES = { held: 42, flies: 50 } as const;
 const throwsAt = (m: Moment) => m.says(0) + THROWS.goes;
 /** How far its arm is back, 0 to 1. */
 const woundUp = (m: Moment) => {
@@ -453,6 +446,10 @@ const throwsIt: Motion = {
       return {
         pyranda: {
           ...{ anew: true, ...letsGo },
+          fire:
+            t < goes + THROWS.off
+              ? { arm: "armR", turn: FLAME_LIES.flies }
+              : undefined,
           act(s) {
             letsGo.act?.(s);
             leansBack(s, -4 * bump(t, goes, goes + 0.4));
@@ -466,6 +463,10 @@ const throwsIt: Motion = {
     return {
       pyranda: {
         ...{ anew: true, mouth: looks ? "flat" : winds.mouth },
+        fire:
+          t < THROWS.lights
+            ? undefined
+            : { arm: "armR", turn: FLAME_LIES.held },
         mood: looks ? "worried" : winds.mood,
         arms: [
           {
@@ -491,21 +492,17 @@ const throwsIt: Motion = {
     };
   },
   scene(m, _, { burningNut }) {
-    const { t } = m;
-    if (t < THROWS.lights) return {};
-    const goes = throwsAt(m),
-      flies = Math.max(0, t - goes - 0.05),
-      gone = t > goes,
-      paw = gone ? LETS_GO : pawAt(nutArm(woundUp(m)));
+    const flies = m.t - throwsAt(m) - THROWS.off;
+    if (flies < 0) return {};
     return {
       things: [
         burningNut(
           {
-            x: PYRANDA_ALONE.x + paw.x - 4.2 * flies,
+            x: PYRANDA_ALONE.x + LETS_GO.x - 4.2 * flies,
             y: PYRANDA_ALONE.y + 0.01,
-            up: paw.up + 3.4 * flies,
+            up: LETS_GO.up + 3.4 * flies,
           },
-          gone ? 50 : 0,
+          FLAME_LIES.flies,
         ),
       ],
     };

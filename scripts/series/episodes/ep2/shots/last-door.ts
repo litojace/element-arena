@@ -1,6 +1,6 @@
 /** The last door on the left, and the first knock: shots 15 to 23. */
 import type { Caption } from "../../../engine/captions";
-import { TAILS, tailOf } from "../../../engine/tail-poses";
+import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
@@ -91,10 +91,6 @@ export const LAST_DOOR = [
       {
         ...{ id: "pyranda", at: floor(3.4, 2.35) },
         ...poseIn(PYRANDA_LINES, 18),
-      },
-      {
-        ...{ id: "voltkit", facing: "up", at: floor(3.2, 2.95) },
-        ...{ mood: "normal", tail: tailOf("voltkit", "rests") },
       },
       mossloth(17),
     ],

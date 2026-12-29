@@ -29,7 +29,14 @@ export interface Motion {
   frozen?: boolean;
   /** Moods and looks somebody has beside the still's: their rigs load them. */
   faces?: Partial<
-    Record<CharacterId, readonly { mood?: AnyMood; gaze?: Actor["gaze"] }[]>
+    Record<
+      CharacterId,
+      readonly {
+        mood?: AnyMood;
+        gaze?: Actor["gaze"];
+        plain?: boolean;
+      }[]
+    >
   >;
   /** So much nearer at the end than at the start, 0.03 if it says nothing. */
   nears?: number;

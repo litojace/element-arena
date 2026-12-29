@@ -137,7 +137,7 @@ export const PYRANDA_LINES: readonly LinePose[] = [
       arms: [
         arm("armL", { upper: 70, fore: 96 }),
         {
-          ...arm("armR", { upper: -72, fore: -136 }),
+          ...arm("armR", { upper: -112, fore: -146 }),
           ...{ nut: ONE_NUT, layer: "over" },
         },
       ],

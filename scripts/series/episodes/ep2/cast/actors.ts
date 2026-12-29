@@ -9,7 +9,7 @@ import { paintsAlone } from "../../../engine/alone";
 import { chinFault, raisedArmFault } from "../../../engine/build-rules";
 import { armOverScarf, scarfOverChin } from "../../../engine/measure-scarf";
 import { everyArm } from "../../../engine/every-arm";
-import type { ArmPose } from "../../../engine/arms";
+import { bendArm, type ArmPart, type ArmPose } from "../../../engine/arms";
 import type { FaceTable } from "../../../engine/faces";
 import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
 import { HUGGED, hugged } from "../../../engine/holding";
@@ -27,6 +27,7 @@ import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawDullBead, drawFlames, firesOf, flameLights } from "./flames";
 import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
+import { paintBurningNut } from "./burning-nut";
 import { drawHardToPat, KEEPS_ITS_FLOUR } from "./hard-to-pat";
 import { whiteOverAll } from "./in-the-white";
 import { softenBrows } from "./brows-in-the-dark";
@@ -74,7 +75,7 @@ const FLAME_SHINES = 1,
 
 export interface Actor
   extends
-    Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
+    Partial<Pick<FigurePose, "mood" | "gaze" | "plain" | "mouth" | "act">>,
     Pick<Placed, "legs" | "turned" | "tail" | "sits"> {
   id: CharacterId;
   facing: FigurePose["facing"];
@@ -82,6 +83,8 @@ export interface Actor
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
   spoon?: HeldSpoon;
+  /** A chestnut on fire, on that arm's paw, its flame turned so far. */
+  fire?: { arm: ArmPart; turn: number };
   /** Its bag of chestnuts, before its body: the arms it isn't told to bend are
    *  round it. */
   bag?: boolean;
@@ -121,12 +124,13 @@ export interface Actor
 const poseOf = ({
   facing,
   gaze,
+  plain,
   mood = "normal",
   mouth = "own",
   act = () => {},
   flame = 1,
 }: Actor): FigurePose => ({
-  ...{ facing, gaze, mood, mouth },
+  ...{ facing, gaze, plain, mood, mouth },
   act(stage) {
     act(stage);
     // (A low one is narrower too, and a ducked one no more than a dot.)
@@ -170,8 +174,10 @@ const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
   ...{ down: "front", up: "back" },
   ...{ left: "left", right: "right" },
 };
+/** So much higher than the paw's middle a nut lies on it, in cm. */
+const ON_THE_PAW = 5;
 /** How much of the floor's shade a figure is spared. */
-const SPARED = { share: 0.5, by: ON_THE_BENCH };
+export const SPARED = { share: 0.5, by: ON_THE_BENCH };
 const shadowOfBox = (at: Place, box: HeldBox): InRoom => ({
   ...{ at: { ...at, x: at.x + box.x / CM }, shadow: BOX_SHADOW },
   ...{ surfaces: () => [], lights: [] },
@@ -186,6 +192,7 @@ export async function createActors(
     holdSpoon = await paintSpoon(),
     sprig = await paintSprig(),
     chestnuts = await paintChestnuts(),
+    burningNut = await paintBurningNut(),
     boxes = new Map(
       await Promise.all(
         CHALKED.map(async (n) => [n, await studio.box(n)] as const),
@@ -247,6 +254,20 @@ export async function createActors(
         ? movedTail([{ at: -1, pose }], sways.t, { sway: sways.by })
         : pose;
     return { ...it, tail };
+  };
+  /** On its paw, wherever its body has taken that. */
+  const fireOn = (
+    p: Placed,
+    { arm, turn }: NonNullable<Actor["fire"]>,
+    at: Place,
+  ) => {
+    const pose = p.arms?.find((it) => it.arm === arm);
+    if (!pose) throw new Error(`${p.id}: no ${arm} to hold the fire`);
+    const { paw } = bendArm(studio, p, pose);
+    return burningNut(at, turn, {
+      x: (paw.x / SHEET.dense - SHEET.wide / 2) * CM,
+      up: (SHEET.foot - paw.y / SHEET.dense) * CM + ON_THE_PAW,
+    });
   };
   let clock = 5;
   return {
@@ -445,9 +466,11 @@ export async function createActors(
               : []),
           ],
         };
-        return box && !box.onHead
-          ? [shadowOfBox(it.at, box), figureInRoom]
-          : [figureInRoom];
+        return [
+          ...(box && !box.onHead ? [shadowOfBox(it.at, box)] : []),
+          figureInRoom,
+          ...(it.fire ? [fireOn(p, it.fire, up)] : []),
+        ];
       });
     },
   };

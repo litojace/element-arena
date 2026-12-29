@@ -63,11 +63,14 @@ const looksDown = (id: Actor["id"], gaze: Actor["gaze"]): Actor => ({
   },
 });
 
+/** The blast shook some of the flour off Mossloth too: so much is left, until
+ *  we have been outside (43b). */
+const STILL_DUSTED = 0.55;
 /** One step short of its last one, as it has been since the nut flew over it. */
 const oneStepAway: Actor = {
   ...{ id: "mossloth", facing: "down", mood: "normal", mouth: "shut" },
   ...{ at: { ...MOSSLOTH[3], up: 0 } },
-  arms: both(posesOf("mossloth").front.hangs),
+  ...{ arms: both(posesOf("mossloth").front.hangs), floured: STILL_DUSTED },
 };
 /** Pyranda has put the box down before itself, clear of its feet. */
 const BOX_ON_THE_FLOOR = {
@@ -101,18 +104,18 @@ export const STILL_COUNTS = [
   }),
   posed(40, {
     ...SHUT,
-    lens: seenAt(2.2, 5900, { feet: 1420 }),
+    lens: seenAt(2.2, 5200, { feet: 1400, x: 640 }),
     things: bagStays,
     who: [withTheBox(40), oneStepAway],
   }),
   posed(41, {
     ...SHUT,
-    lens: seenAt(2.0, 4700, { feet: 1340, up: 1.4 }),
+    lens: seenAt(2.0, 4450, { feet: 1330, x: 630, up: 1.4 }),
     things: bagStays,
     who: [
       {
         ...{ id: "mossloth", at: AT_THE_END.mossloth },
-        ...poseIn(MOSSLOTH_LINES, 41),
+        ...{ ...poseIn(MOSSLOTH_LINES, 41), floured: STILL_DUSTED },
       },
       withTheBox(40),
     ],
@@ -127,7 +130,7 @@ export const STILL_COUNTS = [
     who: [
       {
         ...{ id: "mossloth", at: AT_THE_END.mossloth },
-        ...poseIn(MOSSLOTH_LINES, 42),
+        ...{ ...poseIn(MOSSLOTH_LINES, 42), floured: STILL_DUSTED },
       },
     ],
     over: turning(CAUGHT, TURNS.caught),
@@ -141,7 +144,10 @@ export const STILL_COUNTS = [
         ...looksDown("pyranda", "down-right"),
         ...{ arms: both(FRONT.hangs), tail: TAILS.rests },
       },
-      { ...looksDown("mossloth", "down-right"), arms: both(FRONT.hangs) },
+      {
+        ...looksDown("mossloth", "down-right"),
+        ...{ arms: both(FRONT.hangs), floured: STILL_DUSTED },
+      },
       {
         ...looksDown("voltkit", "down-left"),
         ...{ floured: 1, tail: tailOf("voltkit", "rests") },

@@ -41,6 +41,13 @@ const BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
 } as const;
 
+/** Both its paws are busy with the nut: its spoon lies on the bench, on the
+ *  bag's side of the cake. */
+export const spoonLies = ({ spoon }: Pick<Ready, "spoon">) => ({
+  ...spoon({ x: 3.9, y: 0.98, up: BENCH.tall + 0.03 }, 90),
+  shadow: [24, 5] as const,
+});
+
 /** Nobody looks round: behind them so many dark lines are down the wall. */
 const firstLines =
   (count: 1 | 2) =>
@@ -54,14 +61,17 @@ const justTheNut = ({ nutOnCake }: Ready) => [nutOnCake()],
 export const BUTTER = [
   posed(44, {
     ...SHUT,
-    lens: seenAt(COMES_UP.y, 6800, { feet: 1420, x: 540, up: 0.9 }),
+    // (From further right: the cake stands beside what is said, not under it.)
+    lens: seenAt(COMES_UP.y, 6800, {
+      ...{ feet: 1450, x: 560, up: 0.9, aside: -1.5 },
+    }),
     things: bagStays,
     who: [cindrake(44, { at: COMES_UP })],
   }),
   posed(45, {
     ...SHUT,
     lens: seenAt(0.42, 8200, { feet: 1330 }),
-    things: bagStays,
+    things: (ready) => [...bagStays(ready), spoonLies(ready)],
     who: [
       {
         ...{ id: "cindrake", at: BY_THE_CAKE },
@@ -72,13 +82,13 @@ export const BUTTER = [
   posed(46, {
     ...{ ...SHUT, covers: firstLines(1) },
     lens: seenAt(0.4, 5000, { feet: 1370, x: 330 }),
-    things: withTheNut,
+    things: (ready) => [...withTheNut(ready), spoonLies(ready)],
     who: [cindrake(46, { at: BY_THE_CAKE })],
   }),
   posed(47, {
     ...SHUT,
     lens: seenAt(0.4, 8600, { feet: 1540, up: 0.8 }),
-    things: withTheNut,
+    things: (ready) => [...withTheNut(ready), spoonLies(ready)],
     who: [voltkit(47)],
   }),
   posed(48, {
