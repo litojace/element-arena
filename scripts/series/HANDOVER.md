@@ -646,19 +646,19 @@ it coming.
 
 ### Something on a head (the owner, 28 Dec, every episode)
 
-- **It stands on the skull, BETWEEN the ears.** From the side, from the back to
-  the front: the far ear, the box, the skull's near side, the near ear whole
-  with its shade on the box, the goggles. From the front an ear at each side.
-- `crowned: nearEar(swing, left)` on whoever carries it, and `drawBoxOnHead`
-  (props/box-on-head.ts) after them; from the front `turned: { ears: EARS_OUT }`
-  too. An ear is pushed and gives with the steps; never squashed, never cut.
-- **An ear grows out of its head.** Where it meets the skull there is no line:
-  the fur runs on from one into the other, and the rim's line ends on the
-  skull's at both sides (`growFur`). About a fifth of the ear is in the head.
-- The number is never covered. To the left it is on the ear's side: the box is
-  further ahead there and the ear pushed out.
+- **The one who carries it is drawn as ever.** Both ears grow from behind the
+  skull, whose line runs on unbroken before their feet. No new ear, no disk on
+  the side of the head, no open foot (the owner, 28 Dec).
+- **The thing is slipped in BETWEEN the ears.** From the back to the front: the
+  far ear, the box, the near ear, the whole head, the goggles. From the front:
+  both ears, the box, the head.
+- `crowned: true` on whoever carries it, and `drawBoxOnHead`
+  (props/box-on-head.ts) after them. It draws again only what the box covers:
+  with the box left out not one point of the picture is another.
+- It leans the way the skull slopes, so that no gap is left under it. The
+  number is never covered: the box gives way before an ear does.
 - Say `"the near ear"` and `"the number"` in `subjects.ts` for such a shot:
-  `check-subjects.mts` fails where the ear isn't whole and before the box.
+  `check-subjects.mts` fails where the ear isn't before the box.
 - The same goes for whatever leans on a head or is worn on it: ask which ear is
   nearer to us.
 

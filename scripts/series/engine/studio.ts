@@ -17,6 +17,7 @@ import { createLighting } from "./light";
 import { newCanvas, put } from "./paint";
 import type { Placed } from "./stage";
 import type { Tails } from "./tails";
+import type { Draw } from "./within";
 import type { MarkedTip } from "./tip-lights";
 
 /** A champion's height in rig units. */
@@ -148,44 +149,45 @@ export async function createStudio(
       if (!box) boxes.set(number, (box = paintBox(number)));
       return box;
     },
-    /** The box, its foot's middle at (x, y). Always drawn at one size. */
-    /** `on`: what lies on its front, drawn in the place's own units. */
+    /** The box, its foot's middle at (x, y). Always drawn at one size.
+     *  `over`: what lies on its front, drawn in the place's own units. `on`
+     *  another sheet it is only a shape, for a mask. */
     drawBox(
       box: Box,
       x: number,
       y: number,
       pose: BoxPose,
-      on?: (c: CanvasRenderingContext2D) => void,
+      { over, on = c }: { over?: Draw; on?: CanvasRenderingContext2D } = {},
     ) {
-      const place = c.getTransform();
-      c.save();
-      c.translate(x, y - pose.hop);
-      c.translate(0, -BOX_MIDDLE);
-      c.rotate(pose.turn ?? 0);
-      c.translate(0, BOX_MIDDLE);
-      c.rotate(pose.tip);
+      const place = on.getTransform();
+      on.save();
+      on.translate(x, y - pose.hop);
+      on.translate(0, -BOX_MIDDLE);
+      on.rotate(pose.turn ?? 0);
+      on.translate(0, BOX_MIDDLE);
+      on.rotate(pose.tip);
       const { squash = 0 } = pose;
-      c.scale(1 + SPREADS * squash, 1 - squash);
-      put(c, box.body);
-      if (pose.side) drawSideBoard(c, pose.side);
-      c.translate(0, -pose.lid);
-      put(c, box.lid);
-      c.translate(0, pose.lid);
-      markBox(this);
-      if (on) {
-        c.beginPath();
-        c.rect(
+      on.scale(1 + SPREADS * squash, 1 - squash);
+      put(on, box.body);
+      if (pose.side) drawSideBoard(on, pose.side);
+      on.translate(0, -pose.lid);
+      put(on, box.lid);
+      on.translate(0, pose.lid);
+      if (on === c) markBox(this);
+      if (over) {
+        on.beginPath();
+        on.rect(
           -BOX.half,
           -BOX.tall - BOX.lid,
           2 * BOX.half,
           BOX.tall + BOX.lid,
         );
-        c.clip();
-        c.setTransform(place);
-        on(c);
+        on.clip();
+        on.setTransform(place);
+        over(on);
       }
-      c.restore();
-      this.lidsDrawn.push(pose.lid);
+      on.restore();
+      if (on === c) this.lidsDrawn.push(pose.lid);
     },
     /** A tight shadow right under the box. */
     boxShadow(x: number, y: number, dark = 0.34, wide = 58) {

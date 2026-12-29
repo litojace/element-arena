@@ -142,8 +142,8 @@ export async function openWoods(
         is: { who: "the box", x: b.x },
         draw: () =>
           on
-            ? drawBoxOnHead(studio, on, (over) =>
-                studio.drawBox(box, b.x, b.y, b, over),
+            ? drawBoxOnHead(studio, on, (how) =>
+                studio.drawBox(box, b.x, b.y, b, how),
               )
             : studio.drawBox(box, b.x, b.y, b),
       });

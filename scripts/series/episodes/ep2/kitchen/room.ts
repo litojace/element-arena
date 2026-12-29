@@ -81,8 +81,8 @@ const cabinetsEnd = CABINETS.left + CABINETS.count * CABINETS.wide;
 const ON_SHELF = [
   ["jars", -2.68],
   ["bowls", -1.72],
-  ["tower1", -0.62],
-  ["tower0", 2.3],
+  ["tower1", -0.85],
+  ["tower0", 2.95],
   ["bread", 4.35],
 ] as const;
 

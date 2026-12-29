@@ -6,7 +6,7 @@
 import type { Box } from "../../../props/box";
 import { BOX as DRAWN } from "../../../props/box";
 import { drawBoxOnHead } from "../../../props/box-on-head";
-import { EARS_OUT, nearEar, onCrown } from "../../../props/on-crown";
+import { onCrown } from "../../../props/on-crown";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import type { Draw } from "../../../engine/within";
@@ -53,20 +53,6 @@ export const UNIT = (BOX.wide * CM) / (2 * (DRAWN.half + 3));
 
 /** So much of its head's own tilt the box on it goes along with. */
 const RIDES = 0.5;
-/** An ear gives this much for each degree the box rocks. */
-const EAR_GIVES = 0.2;
-/** How whoever has it on its head is drawn: an ear at each side of it from the
- *  front, else the near one beside it (props/box-on-head.ts). */
-export function crownedBy(
-  { tip = 0 }: BoxOnHead,
-  facing: "down" | "up" | "left" | "right",
-  turned: Placed["turned"],
-): Pick<Placed, "crowned" | "turned"> {
-  return {
-    crowned: nearEar(EAR_GIVES * tip, facing === "left"),
-    turned: facing === "down" ? { ...turned, ears: EARS_OUT } : turned,
-  };
-}
 /** The box on a head that is drawn already: between its ears. */
 export function boxOnItsHead(
   studio: Studio,
@@ -77,25 +63,26 @@ export function boxOnItsHead(
   const { c, figures } = studio,
     { turn } = figures.joint(p.id, "head"),
     at = onCrown(p, turn);
-  drawBoxOnHead(studio, p, (on) => {
-    const place = c.getTransform();
-    c.save();
-    c.translate(at.x, at.y);
+  drawBoxOnHead(studio, p, ({ over, on = c } = {}) => {
+    const place = on.getTransform();
+    on.save();
+    on.translate(at.x, at.y);
     // (It rocks on its lower corner, on the crown under it.)
-    c.rotate(turn * RIDES + (tip * Math.PI) / 180);
-    c.scale((UNIT * p.tall) / CM, (UNIT * p.tall) / CM);
-    drawTheBox(studio, box);
-    if (on) {
-      c.beginPath();
-      c.rect(
+    on.rotate(turn * RIDES + (tip * Math.PI) / 180);
+    on.scale((UNIT * p.tall) / CM, (UNIT * p.tall) / CM);
+    // (On another sheet it is only a shape.)
+    drawTheBox(on === c ? studio : { c: on }, box);
+    if (over) {
+      on.beginPath();
+      on.rect(
         ...([-DRAWN.half, -DRAWN.tall - DRAWN.lid] as const),
         ...([2 * DRAWN.half, DRAWN.tall + DRAWN.lid] as const),
       );
-      c.clip();
-      c.setTransform(place);
-      on(c);
+      on.clip();
+      on.setTransform(place);
+      over(on);
     }
-    c.restore();
+    on.restore();
   });
 }
 

@@ -336,7 +336,9 @@ const small: Motion = {
   nears: 0.07,
   who: ({ t }) => ({ pyranda: { act: (s) => shivers(s, t, 0.35) } }),
 };
+/** (Slowly nearer, until it has stopped chewing.) */
 const wayTooMany: Motion = {
+  nears: 0.12,
   who: (m) => ({
     cindrake: {
       act: chews(m.t, 1 - Math.min(1, 2 * m.effort("cindrake"))),

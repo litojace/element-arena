@@ -204,12 +204,12 @@ function paintTrails() {
     x = (at: number) => (at - left) * CM,
     down = (up: number) => (ROOM.tall - up) * CM,
     { x: at, ends } = INK_TO_THE_BOX;
-  const ways = INK_DOWN_THE_WALL.map(([from, low], i): Way => ({
+  const ways = INK_DOWN_THE_WALL.map(([from, low, wide], i): Way => ({
     ...{
       from: [x(from), -4],
       to: [x(from + 0.1 * (luck() - 0.5)), down(low)],
     },
-    ...{ wide: [6.4, 3], winds: 5 + 3 * luck(), seed: i * 1.7 },
+    ...{ wide: [wide, 0.47 * wide], winds: 5 + 3 * luck(), seed: i * 1.7 },
     arm: i % 2 ? 1 : -1,
   }));
   const onTheWall = (draw: (c: Pen) => void): Surface => ({

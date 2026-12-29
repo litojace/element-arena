@@ -12,7 +12,7 @@ import type { Pen } from "./materials";
 import { CM, facingUs, lying, painted, type Surface } from "./surfaces";
 
 /** How much of the floor it covers, and pixels a cm. */
-const FLOOR = { x: [-3.6, 8.5], y: [-1.3, 7], dense: 1.4 } as const,
+const FLOOR = { x: [-3.6, 10.4], y: [-1.3, 7], dense: 1.4 } as const,
   TOP = { dense: 2 } as const;
 /** It thins out toward its far ends over so many cm. */
 const THINS = 120;

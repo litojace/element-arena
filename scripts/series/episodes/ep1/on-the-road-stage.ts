@@ -11,7 +11,7 @@ import type { ArmPose } from "../../engine/arms";
 import { arm, atRest, SIDE, strides, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
-import { EARS_OUT, nearEar, onCrown } from "../../props/on-crown";
+import { onCrown } from "../../props/on-crown";
 import { cameraAt } from "../../engine/camera";
 import {
   gaitAt,
@@ -187,13 +187,7 @@ const pyrandasSway = (t: number) =>
 /** With the box between its ears, until it is up past them: so long after that
  *  head throws it, seconds. */
 const PAST_THE_EARS = 0.24;
-const hasBoxOn = (t: number): Partial<Placed> =>
-  t >= TOSSED + PAST_THE_EARS
-    ? {}
-    : {
-        crowned: nearEar(gliderGait(t).swing, facesLeft(t)),
-        ...(turnsRound(t) && { turned: { ears: EARS_OUT } }),
-      };
+const hasBoxOn = (t: number) => t < TOSSED + PAST_THE_EARS;
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
   const glider = gliderAt(t),
@@ -207,7 +201,7 @@ function placedAt(t: number): Placed[] {
     legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
     rise,
     arms: voltkitsArms(t, swing),
-    ...hasBoxOn(t),
+    crowned: hasBoxOn(t),
     tail: movedTail(VOLTKITS_TAIL, t, {
       sway: voltkitsSway,
       cuts: ON_THE_ROAD.cuts,

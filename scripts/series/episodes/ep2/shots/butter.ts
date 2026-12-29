@@ -67,7 +67,7 @@ export const BUTTER = [
   }),
   posed(46, {
     ...{ ...SHUT, covers: firstLines(1) },
-    lens: seenAt(0.4, 6000, { feet: 1400, x: 360 }),
+    lens: seenAt(0.4, 5000, { feet: 1370, x: 330 }),
     things: ({ nut, bag }) => [
       ...bagStays({ bag }),
       nut({ ...BARE_CAKE, up: BENCH.tall + BARE_CAKE.tall }),
@@ -82,7 +82,7 @@ export const BUTTER = [
   }),
   posed(48, {
     ...{ ...SHUT, covers: firstLines(1) },
-    lens: seenAt(-0.3, 7800, { feet: 1530, x: 470 }),
+    lens: seenAt(-0.3, 6900, { feet: 1450, x: 440 }),
     things: bagStays,
     who: [cindrake(48)],
   }),
@@ -112,7 +112,7 @@ export const BUTTER = [
   }),
   posed(52, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(-0.3, 7800, { feet: 1530, x: 470 }),
+    lens: seenAt(-0.3, 8000, { feet: 1510, x: 440 }),
     who: [cindrake(52)],
   }),
   posed(53, {
@@ -122,7 +122,7 @@ export const BUTTER = [
   }),
   posed(54, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(-0.25, 8400, { feet: 1560, x: 480 }),
+    lens: seenAt(-0.25, 12800, { feet: 1560, x: 470 }),
     who: [cindrake(54)],
   }),
   posed(55, {

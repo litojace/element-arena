@@ -43,7 +43,7 @@ const tiptoeing = (x: number, apart: number): Actor[] => [
 
 export const AFTER_CLOSING = [
   posed(4, {
-    lens: skimming(floor(3.9, 2.2), { focal: 1900, on: { x: 540, y: 1290 } }),
+    lens: skimming(floor(3.9, 2.2), { focal: 1350, on: { x: 540, y: 1235 } }),
     who: tiptoeing(3.3, 0.68),
   }),
   posed(5, {

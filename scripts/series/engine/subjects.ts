@@ -52,7 +52,8 @@ const BOX_SPOTS: Record<(typeof ON_BOX)[number], readonly Point[]> = {
 };
 
 /** Whatever a mark is made with: the studio, or its pen on another sheet. */
-export type Marking = Pick<Studio, "c" | "subjects" | "marksOnly">;
+export type Marking = Pick<Studio, "c"> &
+  Partial<Pick<Studio, "subjects" | "marksOnly">>;
 /** Marks those spots, given where the pen is, if somebody looks just now. */
 function mark(
   { c, subjects, marksOnly }: Marking,
@@ -98,13 +99,12 @@ export function markFeet(studio: Studio, p: Placed, soles: Point) {
 }
 /** The ear by a box: the pen is at its middle; half its width and height. */
 export function markNearEar(studio: Studio, rx: number, ry: number) {
-  // (Its foot is under the band of what it wears.)
+  // (Its lower half is behind its head.)
   const out = 0.72;
   mark(studio, NEAR_EAR, [
-    { x: 0, y: 0 },
-    ...Array.from({ length: 8 }, (_, i) => ({
+    ...Array.from({ length: 5 }, (_, i) => ({
       x: out * rx * Math.cos((i * Math.PI) / 4),
-      y: out * ry * Math.sin((i * Math.PI) / 4),
+      y: -out * ry * Math.sin((i * Math.PI) / 4),
     })),
   ]);
 }

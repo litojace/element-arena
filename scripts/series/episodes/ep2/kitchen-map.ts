@@ -96,17 +96,18 @@ export const SPOON_LANDS: Spot = { x: 5, y: 1.2 };
 export const FLOUR_DRIFT: Spot = { x: 4.6, y: 0.3 };
 export const PYRANDA_ALONE: Spot = { x: 4.6, y: 2.4 };
 
-/** The ink: along the wall in units, and how low each comes, up from the floor. The
- *  first two come long before the others: from along the bench they are seen
- *  between the two tall cakes on the cupboards. */
+/** The ink: along the wall in units, how low each comes, up from the floor, and
+ *  its half width at the top, in cm. The first two come long before the others:
+ *  from along the bench they are seen on the bare tiles between the two tall
+ *  cakes on the cupboards, slantwise, so they are twice as wide. */
 export const INK_DOWN_THE_WALL = [
-  [0.1, 1.4],
-  [0.45, 1.55],
-  [3.42, 2.25],
-  [3.98, 1.72],
-  [4.78, 2.1],
-  [5.12, 1.5],
-  [5.36, 2.6],
+  [0.35, 1.42, 13],
+  [0.85, 1.55, 11],
+  [3.42, 2.25, 6.4],
+  [3.98, 1.72, 6.4],
+  [4.78, 2.1, 6.4],
+  [5.12, 1.5, 6.4],
+  [5.36, 2.6, 6.4],
 ] as const;
 /** The one that reaches the box: down here, and over the bench's back edge. */
 export const INK_TO_THE_BOX = { x: 3.72, ends: BOX_LAST.y - 0.3 } as const;

@@ -56,7 +56,10 @@ export const SHADOW = [
   posed(10, {
     evening: GLOOMY,
     things: putDown,
-    lens: skimming(floor(1.95, 2.1), { focal: 1980, on: { x: 540, y: 1320 } }),
+    // (From their knees: the shadow climbs over the beams.)
+    lens: skimming(floor(1.95, 2.1), {
+      ...{ focal: 1980, up: 0.45, on: { x: 540, y: 1240 } },
+    }),
     who: [chops, ...linked()],
   }),
   posed(11, {
@@ -73,7 +76,10 @@ export const SHADOW = [
   posed(12, {
     evening: GLOOMY,
     things: putDown,
-    lens: skimming(floor(2.6, 2.2), { focal: 2900, on: { x: 540, y: 1330 } }),
+    // (Whose line it is stands in the middle, whole.)
+    lens: skimming(floor(LINKED.mossloth, 2.2), {
+      ...{ focal: 4300, on: { x: 520, y: 1330 } },
+    }),
     who: linked({
       mossloth: {
         ...poseIn(MOSSLOTH_LINES, 12),

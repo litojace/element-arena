@@ -32,7 +32,6 @@ import {
   type BoxOnHead,
   CHALKED,
   boxOnItsHead,
-  crownedBy,
   drawsHeldBox,
   drawsScrape,
   type HeldBox,
@@ -149,7 +148,7 @@ const placed = (it: Actor): Placed => {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense },
     ...{ arms: it.arms?.map(withNutToScale), legs: it.legs, turned: it.turned },
     ...{ tail: it.tail, sits: it.sits, holds: it.bag ? bagOf(it) : undefined },
-    ...(it.box?.onHead ? crownedBy(it.box, it.facing, it.turned) : {}),
+    crowned: it.box?.onHead,
   };
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };

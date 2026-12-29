@@ -131,7 +131,8 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     shot: 54,
     line: "Super polite. Way too many arms.",
     pose: {
-      tail: TAILS.low,
+      // (So near, its flame stays in the frame.)
+      tail: TAILS.rests,
       ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "forced" },
       arms: both(FRONT.offers, belly),
       spoon: { arm: "armL", turn: -24 },

@@ -119,7 +119,7 @@ const theEnd = {
       ...poseIn(PYRANDA_LINES, 56),
     },
     {
-      ...{ id: "mossloth", at: floor(3.95, 1.95) },
+      ...{ id: "mossloth", at: floor(3.95, 1.86) },
       ...poseIn(MOSSLOTH_LINES, 56),
     },
     { ...{ id: "voltkit", at: floor(4.4, 0.3) }, ...poseIn(VOLTKIT_LINES, 56) },
@@ -138,8 +138,8 @@ const TO_THE_BOX: Partial<Record<Actor["id"], Actor["gaze"]>> = {
 /** On the oven's glass and the box, from the same place as before: only the
  *  lens is longer. */
 export const AT_THE_EYE = alongBench(DOOR_GLASS, {
-  focal: 8400,
-  on: { x: 400, y: 535 },
+  focal: 7300,
+  on: { x: 505, y: 560 },
 });
 
 export const INK_SHOTS = [

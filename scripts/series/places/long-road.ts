@@ -45,7 +45,7 @@ import type { SceneScript } from "../engine/scene";
 import type { Placed, ScenePicture } from "../engine/stage";
 import type { BoxPose, Studio } from "../engine/studio";
 import { paintArms } from "../props/arms";
-import { drawBoxOnHead } from "../props/box-on-head";
+import { drawBoxOnHead, type BoxDrawing } from "../props/box-on-head";
 import { paintChestnuts } from "../props/chestnuts";
 import { drawDrips, paintHouseFront } from "../props/house-front";
 import {
@@ -282,20 +282,21 @@ export async function openLongRoad(
       drawArmsOver(studio, arms, p);
     }
     const { x, y, size, ...pose } = stage.boxAt(t);
-    const putBox = (over?: (c: CanvasRenderingContext2D) => void) => {
-      const place = c.getTransform();
-      c.save();
-      c.translate(x, y);
-      c.scale(size, size);
-      studio.drawBox(
-        ...([box, 0, 0, pose] as const),
-        over &&
-          ((on) => {
-            on.setTransform(place);
-            over(on);
+    const putBox = ({ over, on = c }: BoxDrawing = {}) => {
+      const place = on.getTransform();
+      on.save();
+      on.translate(x, y);
+      on.scale(size, size);
+      studio.drawBox(box, 0, 0, pose, {
+        on,
+        over:
+          over &&
+          ((to) => {
+            to.setTransform(place);
+            over(to);
           }),
-      );
-      c.restore();
+      });
+      on.restore();
     };
     const carrier = placed.find((p) => p.crowned);
     if (carrier) drawBoxOnHead(studio, carrier, putBox);
