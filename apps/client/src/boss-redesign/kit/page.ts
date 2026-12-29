@@ -49,21 +49,35 @@ export function queuePage(scene: Phaser.Scene, page: DesignPage) {
   takePrepainted(kept(page), () => undefined);
   scene.load.image(page.key, page.picture.url);
 }
+/** A page in a scene: its texture, and what is on it. */
+export interface PlacedPage extends PageMap {
+  texture: Phaser.Textures.Texture;
+}
 /** What is on each page's texture, once its frames are in. */
 const ready = new WeakMap<Phaser.Textures.Texture, PageMap>();
+/** Whose page each of them is. */
+const owners = new WeakMap<Phaser.Textures.Texture, RaidBossId>();
 /** A page whose picture is still to come: no pieces yet. */
 const COMING: PageMap = { frames: {}, splits: {} };
 /** Are the page's pieces there to draw? */
 export const pageReady = (scene: Phaser.Scene, key: string) =>
   scene.textures.exists(key) && ready.has(scene.textures.get(key));
+/** The pages of a boss that the scene has, their pieces in. */
+export const pagesOf = (scene: Phaser.Scene, boss: RaidBossId) =>
+  (Object.values(scene.textures.list) as Phaser.Textures.Texture[]).flatMap(
+    (texture): PlacedPage[] => {
+      const map = owners.get(texture) === boss && ready.get(texture);
+      return map ? [{ ...map, texture }] : [];
+    },
+  );
 /** The page as a texture of this scene, each piece a frame of it; none while its picture is coming. */
 export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
-  const { key, pieces, picture } = page;
+  const { boss, key, pieces, picture } = page;
   if (scene.textures.exists(key)) {
     const texture = scene.textures.get(key),
       known = ready.get(texture);
     if (known) return known;
-    if (picture) return addFrames(scene, texture, picture);
+    if (picture) return addFrames(scene, boss, texture, picture);
     scene.textures.remove(key);
   }
   if (picture) {
@@ -74,10 +88,11 @@ export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, key, painted.canvas);
   if (!texture) throw Error(`boss page "${key}": its texture was refused`);
-  return addFrames(scene, texture, painted);
+  return addFrames(scene, boss, texture, painted);
 }
 function addFrames(
   scene: Phaser.Scene,
+  boss: RaidBossId,
   texture: Phaser.Textures.Texture,
   page: PageMap,
 ): PageMap {
@@ -85,5 +100,6 @@ function addFrames(
   for (const [name, f] of Object.entries(map.frames))
     texture.add(name, 0, f.x, f.y, f.w, f.h);
   ready.set(texture, map);
+  owners.set(texture, boss);
   return map;
 }

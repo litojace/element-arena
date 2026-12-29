@@ -5,10 +5,11 @@
  */
 import type { AnimationState } from "../../../animation/controller";
 import type { AnyMood } from "../../../creature-design";
-import type { InkPose } from "../../../boss-inkpurr";
+import { INK_SCALE, type InkPose } from "../../../boss-inkpurr";
 import { paintInkpurr, readyAtlas } from "../../../boss-inkpurr-rig";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
+import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
 type Pose = Partial<InkPose>;
@@ -106,7 +107,7 @@ export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
     let before: Pose | undefined,
       holding: AnimationState | undefined,
       since = 0;
-    return {
+    const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
       render({ order, held, mood }, x, y, now, scale, alpha) {
         if (held !== holding) {
@@ -154,5 +155,6 @@ export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
       },
       destroy: () => layer.destroy(),
     };
+    return fromItsPage(rig, scene, "gloomshade", INK_SCALE);
   };
 }

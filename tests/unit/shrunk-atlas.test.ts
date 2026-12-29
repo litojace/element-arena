@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { drawFramesAtShare } from "../../apps/client/src/animation/shrunk-atlas";
+import { drawPieceAtShare } from "../../apps/client/src/animation/shrunk-atlas";
 
 // A Keeper small in a comic (Lumiwick far up in chapter 6, 45 px tall) was
 // drawn five times smaller than its atlas: the canvas skipped the pixels
@@ -23,6 +23,7 @@ class FakeCanvas {
 }
 
 const ATLAS = { width: 2048, height: 1000 };
+const BODY = { name: "body" };
 const frame = (
   x: number,
   y: number,
@@ -50,7 +51,7 @@ const atlas = () => {
     source,
     frames,
     texture: {
-      getFrameNames: () => Object.keys(frames),
+      has: (name: string) => name in frames,
       get: (name: string) => frames[name],
     } as never,
   };
@@ -71,7 +72,7 @@ describe("an atlas's frames drawn small", () => {
 
   it("draws each frame from a copy of its own, at the size it had", () => {
     const { texture, frames } = atlas();
-    drawFramesAtShare(texture, ["body"], 0.25);
+    drawPieceAtShare(texture, BODY, 0.25);
     const copy = pictureOf(frames.body) as FakeCanvas;
     expect([copy.width, copy.height]).toEqual([100, 50]);
     expect(drawnSize(frames.body)).toEqual([400, 200]);
@@ -84,9 +85,9 @@ describe("an atlas's frames drawn small", () => {
 
   it("goes back to the atlas at its full size", () => {
     const { texture, frames, source } = atlas();
-    drawFramesAtShare(texture, ["body"], 0.25);
+    drawPieceAtShare(texture, BODY, 0.25);
     const copy = pictureOf(frames.body) as FakeCanvas;
-    drawFramesAtShare(texture, ["body"], 1);
+    drawPieceAtShare(texture, BODY, 1);
     expect(frames.body.source).toBe(source);
     expect(frames.body.cutWidth).toBe(400);
     expect(frames.body.canvasData).toEqual({
@@ -100,8 +101,8 @@ describe("an atlas's frames drawn small", () => {
 
   it("shrinks from the atlas again, not from the last copy", () => {
     const { texture, frames } = atlas();
-    drawFramesAtShare(texture, ["body"], 0.25);
-    drawFramesAtShare(texture, ["body"], 0.5);
+    drawPieceAtShare(texture, BODY, 0.25);
+    drawPieceAtShare(texture, BODY, 0.5);
     const copy = pictureOf(frames.body) as FakeCanvas;
     expect([copy.width, copy.height]).toEqual([200, 100]);
     expect(drawnSize(frames.body)).toEqual([400, 200]);
@@ -111,7 +112,7 @@ describe("an atlas's frames drawn small", () => {
   it("draws a dark edge all round, and the piece where it was", () => {
     const { texture, frames } = atlas();
     const edge = { color: "#000", width: 8 };
-    drawFramesAtShare(texture, ["body"], 0.25, edge);
+    drawPieceAtShare(texture, BODY, 0.25, edge);
     const { x, y } = frames.body;
     const [w, h] = drawnSize(frames.body);
     expect(-x, "room for the edge").toBeGreaterThanOrEqual(edge.width);
@@ -126,16 +127,61 @@ describe("an atlas's frames drawn small", () => {
     expect(Math.min(...reach)).toBeCloseTo(-2);
     expect(Math.max(...reach)).toBeCloseTo(2);
 
-    drawFramesAtShare(texture, ["body"], 0.25);
+    drawPieceAtShare(texture, BODY, 0.25);
     expect([frames.body.x, frames.body.y]).toEqual([0, 0]);
     expect(drawnSize(frames.body)).toEqual([400, 200]);
   });
 
+  // The 2.0 Keepers' pages cut a piece in cells: shrunk one by one, the
+  // background showed through where they met (29 Dec 2026).
+  it("puts a piece in cells together, whole, in its first one", () => {
+    const { texture, frames, source } = atlas();
+    const piece = { name: "body", cells: [{ name: "mouth", dx: 400, dy: 60 }] };
+    drawPieceAtShare(texture, piece, 0.5);
+    const copy = pictureOf(frames.body) as FakeCanvas;
+    expect([copy.width, copy.height]).toEqual([240, 100]);
+    expect(drawnSize(frames.body)).toEqual([480, 200]);
+    expect([frames.body.x, frames.body.y]).toEqual([0, 0]);
+    expect(pictureOf(frames.mouth), "drawn with the first").not.toBe(copy);
+    expect((pictureOf(frames.mouth) as FakeCanvas).drawn).toEqual([]);
+
+    drawPieceAtShare(texture, piece, 1);
+    for (const f of [frames.body, frames.mouth]) expect(f.source).toBe(source);
+    expect(drawnSize(frames.mouth)).toEqual([80, 40]);
+  });
+
+  // Phaser never draws an image made on a frame without a size, even once the
+  // frame has one again (TextureCrop.setFrame): Cragmuff, small in one panel,
+  // stood in the next without its wool and half its crown (29 Dec 2026).
+  it("leaves a cell drawn with the first one a size", () => {
+    const { texture, frames } = atlas();
+    const piece = { name: "body", cells: [{ name: "mouth", dx: 400, dy: 60 }] };
+    drawPieceAtShare(texture, piece, 0.5);
+    const { width, height } = frames.mouth.canvasData;
+    for (const size of [...drawnSize(frames.mouth), width, height])
+      expect(size).toBeGreaterThan(0);
+  });
+
+  it("puts a cell that starts before the first one in its place", () => {
+    const { texture, frames } = atlas();
+    const cells = [{ name: "mouth", dx: -80, dy: -10 }];
+    drawPieceAtShare(texture, { name: "body", cells }, 0.5);
+    expect(drawnSize(frames.body)).toEqual([480, 210]);
+    expect([frames.body.x, frames.body.y]).toEqual([-80, -10]);
+  });
+
+  it("leaves a piece that has no frame alone", () => {
+    const { texture } = atlas();
+    expect(() =>
+      drawPieceAtShare(texture, { name: "nothing" }, 0.5),
+    ).not.toThrow();
+  });
+
   it("keeps the copy it has when the share is the same", () => {
     const { texture, frames } = atlas();
-    drawFramesAtShare(texture, ["body"], 0.25);
+    drawPieceAtShare(texture, BODY, 0.25);
     const copy = pictureOf(frames.body);
-    drawFramesAtShare(texture, ["body"], 0.25);
+    drawPieceAtShare(texture, BODY, 0.25);
     expect(pictureOf(frames.body)).toBe(copy);
   });
 });
