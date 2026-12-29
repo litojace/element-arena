@@ -1141,11 +1141,11 @@
 :root[data-ui="poster"] .title-prompt {
   position: relative;
   isolation: isolate;
-  padding: 10px calc(30px - 0.12em) 9px 30px;
+  padding: 10px calc(28px - 0.07em) 9px 28px;
   color: var(--ink);
   font: 400 calc(clamp(20px, 2.8vw, 32px) * var(--text-scale, 1)) / 1
     var(--font-display);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.07em;
   text-shadow: none;
   animation: poster-breathe 1.6s ease-in-out 4;
 }

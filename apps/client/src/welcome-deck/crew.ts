@@ -62,13 +62,13 @@ const RAIL: Spot = { at: { x: 114, up: 152, size: 0.52 }, stands: "rail" };
 export const TITLE_CREW: readonly CrewMember[] = [
   { id: "lumoth", spot: SKY[0]!, waves: "both" },
   { id: "halcyra", spot: RAIL },
-  { id: "terradon", spot: back(-384), waves: "both" },
-  { id: "pyranda", spot: back(-250, -46), waves: "both" },
-  { id: "mystowl", spot: back(256, 46) },
-  { id: "astrabun", spot: back(380), waves: "both" },
-  { id: "mossloth", spot: front(-324) },
-  { id: "voltkit", spot: front(-176, -112), waves: "both", greets: true },
-  { id: "tidefin", spot: front(184, 112), waves: "both", greets: true },
+  { id: "terradon", spot: back(-388), waves: "both" },
+  { id: "pyranda", spot: back(-262, -46), waves: "both" },
+  { id: "mystowl", spot: back(264, 46) },
+  { id: "astrabun", spot: back(378), waves: "both" },
+  { id: "mossloth", spot: front(-332) },
+  { id: "voltkit", spot: front(-190, -112), waves: "both", greets: true },
+  { id: "tidefin", spot: front(198, 112), waves: "both", greets: true },
   { id: "shadopus", spot: front(322) },
 ];
 
