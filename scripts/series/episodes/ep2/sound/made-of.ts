@@ -24,7 +24,7 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   // The box.
   "the box slides on marble and flour": one("box-slides", { for: all }),
   "the box slides, farther off": one("box-slides", { for: all }),
-  "the box slides, close": one("box-slides", { for: all }),
+  "the box slides, one shove": one("box-slides", { for: all }),
   "the box starts to slide": one("box-slides", { for: all }),
   "box set down on marble": one("box-down"),
   "box torn off the bench": [
@@ -45,7 +45,8 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "tiptoe steps, one pluck of wood each": one("tiptoe-plucks", {
     ...{ for: all, every: 0.37 },
   }),
-  "two pairs of steps": one("steps", { for: all, every: 0.27 }),
+  "one pair of steps stops": one("steps", { for: all, every: 0.27 }),
+  "one pair of steps goes on": one("steps", { for: all, every: 0.36 }),
   "Mossloth's slow step": one("slow-step"),
   "Mossloth's slow step, once": one("slow-step"),
   "Mossloth's slow step, once, small, below": one("slow-step"),
@@ -58,18 +59,18 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
     ...{ for: all, every: 0.16 },
   }),
   "scaly feet shift": at("pats", [0, 0.17]),
-  "feet stop: short rubber squeak": one("squeak"),
+  "heels hit iron": one("lid-rap", { db: -4 }),
   "paw takes hold of the tail: small squeak": one("squeak", { for: 0.12 }),
-  "paw takes paw, twice": at("pats", [0, 0.6]),
+  "paw takes paw, twice": at("pats", [0, 0.5]),
   "knees knock, very soft": one("knees-knock", { for: all }),
   "knees knock": one("knees-knock", { for: all }),
   "head tilts: a slow wooden creak": one("slow-creak", { for: all }),
   "the head turns: one long slow creak": one("slow-creak", { for: all }),
   "the arm starts up: a slow creak": one("slow-creak", { for: all }),
   "swish of the arm": one("swish"),
-  "paws pat flour off, three times": [
-    ...at("pats", [0.05, 0.35, 0.65]),
-    ...at("puff", [0.05, 0.35, 0.65], -6),
+  "a pat on the chest, and flour off it": [
+    ...one("pats"),
+    ...one("puff", { for: 0.3, db: -6 }),
   ],
   "three heads turn: cloth and fur": one("rustle", { for: all }),
   "sneeze: a puff of flour": one("puff", { for: all }),
@@ -80,13 +81,13 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "sinks behind the box: a slow slide whistle down": one("slide-down", {
     for: all,
   }),
-  "eyes left, right, up: three wood ticks": at("wood-ticks", [0, 0.27, 0.54]),
-  "eyes left, eyes right: two wood ticks": at("wood-ticks", [0, 0.6]),
+  "eyes left, right, up: three wood ticks": at("wood-ticks", [0, 0.3, 0.6]),
+  "eyes left, eyes right: two wood ticks": at("wood-ticks", [0, 0.5]),
   "stiff grin: a tiny ting": one("ting"),
   "star eyes: two high tings": one("star-eyes"),
   "a sweat drop: one plink": one("plink"),
   "one wood tick a door as the paw counts": one("wood-ticks", {
-    ...{ for: all, every: 0.2 },
+    ...{ for: all, every: 0.4 },
   }),
   "one eye opens: a tiny pop": one("tiny-pop"),
   // The kitchen.
@@ -96,11 +97,12 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "bulb ticks, nearer": one("bulb-tick"),
   "very faint: its power falls": one("lamp-out"),
   "a lamp's power falls, far": one("lamp-out"),
+  "a lamp's power falls, nearer": one("lamp-out"),
   "a lamp's power falls, lower and nearer": one("lamp-out"),
   "a lamp's power falls, the lowest, right over them": one("lamp-out"),
   "bulb over the box hums on": one("bulb-on"),
   "bulbs hum on, one by one, away from us": [0, 1, 2, 3].flatMap((n) =>
-    one("bulb-on", { at: n * 0.45, db: -2.5 * n }),
+    one("bulb-on", { at: n * 0.55, db: -2.5 * n }),
   ),
   "the last bulb ticks and stays dead": one("bulb-tick"),
   chop: one("chop"),
@@ -124,6 +126,9 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
     ...one("swish", { for: 0.17, db: -4 }),
     ...one("thunk", { at: 0.17 }),
   ],
+  "one rap of the spoon on the lid": one("lid-rap"),
+  "the spoon slips a little: a creak": one("slow-creak", { for: all }),
+  "the box goes up before its face: a swish": one("swish"),
   "the spoon creaks loose": one("slow-creak", { for: all }),
   "spoon on tile: clonk, one small bounce": [
     ...one("spoon-clonk"),
@@ -142,6 +147,10 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "the chestnut lands on the cake: a soft plop": one("plop"),
   // Fire.
   "fire rolls up as we reach it": one("fire-swells", { for: all }),
+  "stitches jump: three small pops": at("tiny-pop", [0, 0.12, 0.22]),
+  "a flame pops out of the flour: fwp": one("flame-pop"),
+  "the flames come back: a tiny breath": one("flame-pop", { db: -4 }),
+  "snort: a spit of sparks": one("spark", { for: all }),
   "spark charges and flies": one("spark", { for: all }),
   "leap: whoosh up": one("jump"),
   "lands on marble, the bench hums": one("bench-hums"),
@@ -149,11 +158,12 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "throw: whoosh": one("jump"),
   "burning chestnut flies past": one("fire-flies", { for: all }),
   "fire burst, dull": one("fire-burst"),
-  "the fire is sucked out: one gulp": one("fire-gulp"),
+  "the fire ducks: one gulp": one("fire-gulp"),
   "iron door slams and rings": one("iron-door"),
   "flame roars up twice as tall": one("fire-swells", { for: all }),
   "Cindrake's flame gutters": one("flame-gutters", { for: all }),
   // Slow time.
+  "a whistle sinks with it": one("whistle-sinking", { for: 3.3 }),
   "Sloth Time: a bubble swells": one("bubble", { for: all }),
   "the bubble hums lower and lower": one("bubble", { for: all }),
   // The ink.
@@ -170,9 +180,10 @@ export interface Behind extends Part {
   falls?: readonly (readonly [at: number, k: number])[];
 }
 const WITH_THE_LAMPS = [
-  [0.45, 0.6],
-  [0.9, 0.3],
-  [1.65, 0],
+  [0.2, 0.8],
+  [0.8, 0.5],
+  [1.3, 0.25],
+  [1.8, 0],
 ] as const;
 export const BEHIND: Readonly<Record<string, readonly Behind[]>> = {
   "a trace of air": one("trace-of-air", { db: -14 }),

@@ -135,7 +135,7 @@ function runsDown({ seconds }: Time) {
 }
 
 /** The lamps go so long before its end, and each takes a voice of it. */
-const LAMPS_GO = { thin: 1.6, high: 1.15, low: 0.05 } as const;
+const LAMPS_GO = { thin: 1.75, high: 1.2, low: 0.05 } as const;
 /** The first of its four bows, and each one's length. */
 const INK_BOW = 1.5;
 function inkTune({ seconds }: Time) {
