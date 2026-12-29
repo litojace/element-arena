@@ -41,6 +41,9 @@ decided in one place, `apps/server/src/story/access.ts`, and
   (`story/story-screens.ts`), downloaded only then: a player's start has none
   of it (`tests/unit/story-screens-apart.test.ts`).
 - **The phone apps** never ask: they are built without the story's content.
+- **The Keepers' notes stay silent** (`notesOf`): the whole Plaza hears a note
+  played at the fountain, so an admin's ring only once the story is open to
+  every player.
 - **What they win is real:** stars, coins, XP, titles and items are saved and
   paid as any player's, once per reward. On opening day those stages are won
   already and pay nothing again. Starting over would mean deleting that
