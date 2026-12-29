@@ -16,6 +16,7 @@ import { armsOverFeet } from "../props/arms-over-feet";
 import { armsThatEnd } from "./arm-ends";
 import { armsOnLid } from "../props/arms-on-lid";
 import { layArm } from "../../../engine/lay-arm";
+import type { Looks } from "../../../engine/looks";
 import { FORMS, type LipShape } from "../../../engine/lip-shapes";
 import { inMood } from "../../../engine/mood-mouths";
 import { newCanvas, type Picture } from "../../../engine/paint";
@@ -142,9 +143,9 @@ export async function createRoofActors(
   cast: readonly CharacterId[],
   faces?: FaceTable,
   number: number = NUMBER,
+  looks: Looks = filmLooks(),
 ) {
-  const looks = filmLooks(),
-    studio = await createStudio(cast, faces, looks),
+  const studio = await createStudio(cast, faces, looks),
     arms = await paintArms(),
     sprig = cast.includes("mossloth") ? await paintSprig() : undefined,
     box = await studio.box(number),

@@ -14,16 +14,16 @@ import {
   type Corners,
   type Lit,
   type RoomLight,
-  type Surface,
 } from "../../ep2/kitchen/surfaces";
 import { ROOF } from "../roof-map";
 import { paintAll } from "./art";
 import { drawSky } from "./city";
-import { drawGlow, farGlows, nightLight, roofGlows, type Glow } from "./night";
+import { layWithGlows } from "./lay-with-glows";
+import { mirrored, mirroredLight, type Seen } from "./mirrored";
+import { drawGlow, farGlows, nightLight, roofGlows } from "./night";
 import {
   type RoofState,
   type Piece,
-  nearOf,
   cityBehind,
   signsBehind,
   undersides,
@@ -34,19 +34,6 @@ import {
   standingPieces,
 } from "./pieces";
 
-/** Below the floor, upside down: what the wet roof mirrors. */
-type Seen = Surface & Pick<Piece, "foot">;
-const mirrored = (it: Seen): Seen => ({
-  ...it,
-  corners: it.corners.map((p) => ({
-    ...p,
-    up: 2 * (it.foot ?? 0) - p.up,
-  })) as unknown as Corners,
-});
-const mirroredLight = (it: RoomLight): RoomLight => ({
-  ...it,
-  lights: it.lights.map((l) => ({ ...l, at: { ...l.at, up: -l.at.up } })),
-});
 /** Rough, wet stone draws a mirrored light out into a long streak. */
 const STREAK = 9;
 
@@ -136,26 +123,6 @@ export function createRoof() {
     drawStillWater(c, lens, lit);
     c.restore();
   }
-  /** From the furthest to the nearest, each glow behind what is nearer. */
-  function layWithGlows(
-    c: CanvasRenderingContext2D,
-    lighting: ReturnType<typeof createLighting>,
-    lens: Lens,
-    things: readonly Piece[],
-    glows: readonly Glow[],
-    lit: RoomLight,
-  ) {
-    const near = ({ at }: Glow) => nearOf(lens, at.x, at.y);
-    let from = 0;
-    for (const glow of [...glows].sort((a, b) => near(a) - near(b))) {
-      const next = things.findIndex((it) => it.near > near(glow)),
-        to = next < 0 ? things.length : next;
-      if (to > from) surfaces.lay(c, lens, things.slice(from, to), lit);
-      from = Math.max(from, to);
-      drawGlow(c, lighting, lens, glow);
-    }
-    if (from < things.length) surfaces.lay(c, lens, things.slice(from), lit);
-  }
   return {
     /** The roof with its cast: those `on` the roof, and those in the cab. */
     draw(
@@ -224,12 +191,9 @@ export function createRoof() {
         lit,
       );
       layWithGlows(
-        c,
-        lighting,
-        lens,
+        { c, surfaces, lighting, lens, lit },
         things,
         state.openSide ? [] : roofGlows(night),
-        lit,
       );
     },
   };

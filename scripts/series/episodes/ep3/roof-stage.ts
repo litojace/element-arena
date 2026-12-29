@@ -8,24 +8,15 @@ import type { FaceTable } from "../../engine/faces";
 import { loadFonts, type FontUrls } from "../../engine/fonts";
 import { createLighting } from "../../engine/light";
 import { newCanvas } from "../../engine/paint";
-import type { Lens, Place } from "../ep2/kitchen/lens";
+import type { Lens } from "../ep2/kitchen/lens";
 import type { Lit } from "../ep2/kitchen/surfaces";
 import { createRoofActors, type Actor } from "./cast/roof-actors";
-import { BOX_SHADOW, boxPicture } from "./cast/the-box";
+import { standingBox, type StandingBox } from "./cast/standing-box";
 import { drawRain } from "./roof/rain";
 import { createRoof } from "./roof/roof";
 import type { RoofState } from "./roof/pieces";
-import { shadowUnder, upright, type Thing } from "./roof/placed-art";
+import type { Thing } from "./roof/placed-art";
 
-/** Where it stands, and how it is turned and tipped there. */
-export interface StandingBox extends Place {
-  seen?: Parameters<typeof boxPicture>[1];
-  /** All of its picture turned, in degrees, clockwise: in the air. */
-  tilt?: number;
-  layer?: number;
-  /** In the elevator's cab, on its floor. */
-  rides?: boolean;
-}
 export interface Shown {
   lens: Lens;
   state: RoofState;
@@ -51,14 +42,6 @@ export async function createRoofStage(
   const actors = await createRoofActors(cast, faces, number),
     roof = createRoof(),
     lighting = createLighting();
-  const standingBox =
-    (at: StandingBox): Thing =>
-    (lens) => [
-      shadowUnder(lens, at, BOX_SHADOW, at.rides ? at.up : 0),
-      upright(lens, boxPicture(actors.box, at.seen ?? {}), {
-        ...{ at, turn: at.tilt, layer: at.layer },
-      }),
-    ];
   let rained = RAIN_FROM;
   return {
     actors,
@@ -86,11 +69,11 @@ export async function createRoofStage(
         on: [
           on,
           ...things,
-          ...(box && !box.rides ? [standingBox(box)] : []),
+          ...(box && !box.rides ? [standingBox(actors.box, box)] : []),
         ].flatMap((it) => it(lens)),
         riding: [
           ...riding(lens),
-          ...(box?.rides ? standingBox(box)(lens) : []),
+          ...(box?.rides ? standingBox(actors.box, box)(lens) : []),
         ],
         carried: [...carried, ...lights],
       });
