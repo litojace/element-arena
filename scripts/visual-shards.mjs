@@ -17,6 +17,8 @@
 // Fresh durations come from scripts/visual-durations-reporter.mjs, which CI's
 // visual-report job runs over the merged blobs and uploads as the
 // visual-durations artifact: commit it over tests/visual/durations.json.
+// Where artifacts can't be downloaded, scripts/visual-durations-from-logs.mjs
+// writes the same file from the run's job logs.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
