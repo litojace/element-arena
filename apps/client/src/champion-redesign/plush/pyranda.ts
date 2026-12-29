@@ -45,6 +45,12 @@ import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
+import {
+  drawnBehind,
+  rootShade,
+  staysFrom,
+  type TailBehind,
+} from "./tail-behind";
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
@@ -162,11 +168,46 @@ const ember = (k: Kit, glow: string, x: number, y: number) =>
     0.95,
   );
 
+/** From behind: low on the back, under its chestnuts, thick from the start. */
+const ROOT = {
+  own: BUILD.tail.front,
+  from: 2,
+  root: [
+    [101, 160, 10],
+    [107, 164.4, 9.6],
+    [118, 163.6, 13],
+    [134, 160.6, 16.4],
+  ],
+} as const;
+const BEHIND: TailBehind = {
+  stays: staysFrom(BUILD.tail.front, 2),
+  outer: [
+    [86.4, 159],
+    [88, 164.4],
+    [92.8, 169.4],
+    [101, 173.2],
+    [114, 175.8],
+    [130, 176.8],
+    [146, 174.6],
+  ],
+  inner: [
+    [127.6, 149],
+    [121, 155],
+    [115, 158.6],
+  ],
+  closes: [158, 166],
+};
 /** A great soft brush, its rings faint, brighter toward the light in its tip. */
 function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
   const rings = bars(alongSpine(spine, 3, [0.34, 0.72]), 0.5);
   const [tip] = alongSpine(spine, 1, [1, 1]);
   const { fur } = t;
+  const coat = (root: [number, string, number?]) =>
+    k.radial(
+      "brush",
+      [tip.x - 2, tip.y + 4, 94],
+      [[0, "#fff6c9"], [0.16, t.p.glow], [0.4, fur.coat], [0.7, fur.mid], root],
+    );
   return (
     airLight(
       tip.x,
@@ -181,23 +222,24 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
         ],
       ),
     ) +
-    k.form(
-      ribbon(spine),
-      k.radial(
-        "brush",
-        [tip.x - 2, tip.y + 4, 94],
-        [
-          [0, "#fff6c9"],
-          [0.16, t.p.glow],
-          [0.4, fur.coat],
-          [0.7, fur.mid],
-          [1, fur.deep],
-        ],
-      ),
-      line(rings, fur.deep, 8, 0.3),
-      // From behind the whole tail shows, down to its round root on the rump.
-      { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
-    ) +
+    (back
+      ? drawnBehind(
+          k,
+          BEHIND,
+          { fur: fur.mid, ink: fur.ink, dark: t.p.dark },
+          (shape) =>
+            flat(shape, coat([0.79, fur.mid, 0])) +
+            line(rings, fur.deep, 8, 0.3) +
+            rootShade(ROOT, t.p.dark, 6.4),
+        )
+      : k.form(
+          ribbon(spine),
+          coat([1, fur.deep]),
+          line(rings, fur.deep, 8, 0.3),
+          {
+            outline: ribbonEdge(spine, [0, 0]),
+          },
+        )) +
     markGroup(ember(k, t.p.glow, tip.x, tip.y), "tip", [
       tip.x,
       tip.y - 6,

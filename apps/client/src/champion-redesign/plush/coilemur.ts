@@ -38,6 +38,12 @@ import {
   type Kit,
 } from "./soft";
 import { ownArms } from "./own-arms";
+import {
+  drawnBehind,
+  roundedBehind,
+  staysFrom,
+  type TailBehind,
+} from "./tail-behind";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING } from "./limb-motion";
@@ -153,6 +159,39 @@ const arc = (from: number, to: number, y: number, t: Tones) => {
     line(bolt, "#fffdf0", 1.2)
   );
 };
+/** From behind: wound with copper right from the middle of its back. */
+const ROOT = {
+  own: BUILD.tail.front,
+  from: 2,
+  root: [
+    [100, 150, 8.6],
+    [102.6, 158.6, 9],
+    [111, 164.4, 9],
+    [122, 165, 9],
+    [133.4, 159.6, 9.2],
+  ],
+} as const;
+const BEHIND: TailBehind = {
+  stays: staysFrom(BUILD.tail.front, 2),
+  outer: [
+    [90.6, 151],
+    [91.8, 158.6],
+    [95.6, 165.4],
+    [102.4, 171],
+    [112, 174.4],
+    [124, 174.4],
+    [136, 169.4],
+    [146, 160.6],
+  ],
+  inner: [
+    [130, 150.6],
+    [121.4, 155.6],
+    [113.4, 154.6],
+    [109, 149.6],
+  ],
+};
+/** Where its copper starts on that root. */
+const ROOT_RINGS = [0.14, 0.4, 0.66, 0.92] as const;
 /** The tail: a steel horseshoe wound with fat copper rings. */
 function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   const [tip] = alongSpine(spine, 1, [1, 1]);
@@ -166,12 +205,22 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   };
   const middle = (gap.from + gap.to) / 2;
   const step = 0.8 / turns;
-  const places = alongSpine(spine, turns, [0.13, 0.13 + 0.8 - step]),
+  const wound = alongSpine(spine, turns, [0.13, 0.13 + 0.8 - step]),
+    // From behind the root's own rings take the place of the first ones.
+    places = back
+      ? [
+          ...ROOT_RINGS.flatMap((at) => alongSpine(ROOT.root, 1, [at, at])),
+          ...wound.filter((_, i) => 0.13 + i * step > ROOT.from / 7),
+        ]
+      : wound,
     rings = bars(places, 0.5),
     inside = bars(
       places.map((p) => ({ ...p, half: p.half - 4 })),
       0.5,
     );
+  const copper =
+    line(rings, t.copperDeep, half * 1.16) +
+    line(rings, t.p.accent, half * 0.92);
   const light = k.radial(
     "lamp",
     [middle, gap.y, 24],
@@ -182,14 +231,19 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   );
   return (
     airLight(middle, gap.y, 24, light) +
-    k.form(
-      ribbon(spine),
-      t.steel,
-      line(rings, t.copperDeep, half * 1.16) +
-        line(rings, t.p.accent, half * 0.92) +
-        rounded(spine, half, t.p.dark),
-      { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
-    ) +
+    (back
+      ? drawnBehind(
+          k,
+          BEHIND,
+          { fur: t.steel, ink: t.fur.ink, dark: t.p.dark },
+          () => copper + roundedBehind(ROOT, half, t.p.dark),
+        )
+      : k.form(
+          ribbon(spine),
+          t.steel,
+          copper + rounded(spine, half, t.p.dark),
+          { outline: ribbonEdge(spine, [0, 0]) },
+        )) +
     // The rings again, unseen, short of the tail's edge and out of its clip,
     // with where its tip ends: Goldmend lights them and hangs a bell there.
     mark(line(inside, "none", 0), "band", [tip.x, tip.y - 6]) +
