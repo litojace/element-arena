@@ -44,6 +44,8 @@ export interface SpireSetState {
   floors: number[];
   rule?: string;
   difficulty: SpireSetDifficulty;
+  /** Its wave floors have one more wave (`setWaves`). */
+  extraWave?: boolean;
   /** How many of its floors are cleared. */
   cleared: number;
   /** Each cleared floor being saved, by its place, and what it newly gave. */
@@ -102,7 +104,7 @@ export const setFloors = (set: SpireFloorSet): SpireFloor[] =>
   set.floors.map((f) => SPIRE_FLOORS[f]);
 /** A floor's waves for this party, with the set's extra one. */
 export function setWaves(
-  set: SpireFloorSet,
+  set: Pick<SpireFloorSet, "extraWave">,
   floor: number,
   partySize: number,
 ): SpireEcho[][] {
@@ -124,5 +126,7 @@ export const floorAfter = (
 ): number | undefined =>
   set ? set.floors[set.floors.indexOf(floor) + 1] : floor + 1;
 /** A floor's place in its run: from 1 in a set, its own number in a climb. */
-export const floorPlace = (set: SpireFloorSet | undefined, floor: number) =>
-  set ? set.floors.indexOf(floor) + 1 : floor;
+export const floorPlace = (
+  set: Pick<SpireFloorSet, "floors"> | undefined,
+  floor: number,
+) => (set ? set.floors.indexOf(floor) + 1 : floor);

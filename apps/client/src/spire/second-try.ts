@@ -12,6 +12,7 @@ import { SPIRE_FLOORS } from "../../../../packages/shared/src/spire";
 import { t } from "../i18n";
 import { LIVE_COUNTDOWN } from "../overlay";
 import { floorName } from "../spire-climb";
+import { shownFloor } from "./weekly/challenge";
 import { secondTryTicket, ticketMark } from "./ticket-art";
 
 type Climb = NonNullable<NonNullable<Snapshot["raid"]>["spire"]>;
@@ -39,7 +40,7 @@ export function secondTryCountdown(climb: Climb, phase: string) {
   const why = t(
     used.loss === "time" ? "spire.again.time" : "spire.again.down",
     {
-      floor: used.floor,
+      floor: shownFloor(climb),
     },
   );
   const ticket = secondTryTicket(

@@ -1,3 +1,4 @@
+import { shownFloor } from "../spire/weekly/challenge";
 import {
   basicInterval,
   CHARACTERS,
@@ -145,7 +146,7 @@ export function bindBattleHud(deps: Deps) {
 function whereLine(s: Snapshot) {
   if (s.story) return stageKicker(s.story.stageId, s.story.encore);
   if (s.raid?.spire)
-    return `${HUD.spire} · ${t("match.hud.floor", { n: s.raid.spire.floor })}`;
+    return `${HUD.spire} · ${t("match.hud.floor", { n: shownFloor(s.raid.spire) })}`;
   const where = s.raid ? HUD.raid : arenaName(s.arena);
   return `${where} · ${s.practice ? HUD.practiceKind : s.raid ? HUD.boss : HUD.online}`;
 }

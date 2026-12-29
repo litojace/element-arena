@@ -8,7 +8,7 @@
  * (`spireWeekly`), so the server, the screens and the tests agree without
  * anything being saved or scheduled. What a rule does is data here
  * (`SPIRE_WEEKLY_RULES`); the server plays it (apps/server/src/spire-weekly.ts)
- * and the screens say it (apps/client/src/spire/weekly-words.ts).
+ * and the screens say it (apps/client/src/spire/weekly/words.ts).
  *
  * The prizes are also in the database's arena_spire_weekly_rewards and
  * _prizes: tests/integration/spire-weekly.test.ts holds the two together.

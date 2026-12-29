@@ -23,6 +23,7 @@ import {
   type RaidBossId,
   type RaidProgress,
 } from "../../../../packages/shared/src/raid";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import { raidGoals, type RaidGoal } from "../raid-presentation";
 import {
   RAID_PORTRAIT,
@@ -100,6 +101,8 @@ export interface RaidView {
   spireFloor?: number;
   /** The Spire zone picked to climb (default: the highest open to you). */
   spireZone?: number;
+  /** The weekly challenge's difficulty (default: Normal). */
+  weeklyLevel?: SpireSetDifficulty;
   boss: RaidBossId;
   tab: RaidTab;
   filter: RaidFilter;

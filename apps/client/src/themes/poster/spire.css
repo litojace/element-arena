@@ -40,11 +40,12 @@
   > .ui-kicker {
   color: var(--ink);
 }
-/* A story stage's name stands under its chapter's line: room for the marks
-   on its capitals (Vietnamese Ế, Spanish Á). */
+/* A story stage's name stands under its chapter's line, a weekly
+   challenge's rule under its own: room for the marks on their capitals
+   (Vietnamese Ế, Spanish Á). */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay
-  .rc-card.is-briefing.is-story
+  .rc-card.is-briefing:is(.is-story, .is-challenge)
   .rc-head
   > .ui-title {
   margin-top: 6px;

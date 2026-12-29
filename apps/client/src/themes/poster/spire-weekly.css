@@ -1,0 +1,184 @@
+/* The weekly challenge's tab on the Spire's page (spire/weekly/tab.ts): the
+   rule's name over its one line, the five floors with what each pays, the
+   difficulty and the weeks you finished. Words are read, not pressed: no
+   ink box, one edge in the Spire's violet. The floors use the climb's route
+   shapes: a circle for waves, a diamond for the captain. */
+:root[data-ui="poster"] .wk-rule {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 2px 0 2px 12px;
+  border-left: 6px solid var(--mode-spire);
+}
+:root[data-ui="poster"] .wk-name {
+  margin: 0;
+  color: var(--paper);
+  font: 400 calc(30px * var(--text-scale, 1)) / 1.3 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .wk-line {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--paper);
+  font-size: var(--fs-body, 15px);
+  line-height: 1.35;
+}
+
+:root[data-ui="poster"] .wk-run {
+  display: grid;
+  gap: 6px;
+}
+/* What this is, and how often it pays, on one line where they fit. */
+:root[data-ui="poster"] .wk-run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0;
+}
+:root[data-ui="poster"] :is(.wk-run-head b, .wk-count) {
+  color: var(--paper);
+  font-size: var(--fs-small);
+}
+:root[data-ui="poster"] .wk-floors {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 8px 4px;
+  background: var(--ink-1);
+  list-style: none;
+}
+:root[data-ui="poster"] .wk-floor {
+  --node: 34px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  color: var(--paper);
+}
+/* The way from each floor to the next. */
+:root[data-ui="poster"] .wk-floor:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--node) / 2 - 1px);
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .wk-floor.is-done:not(:last-child)::after {
+  background: var(--ui-ok);
+}
+:root[data-ui="poster"] .wk-node {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--node);
+  height: var(--node);
+  border: 2px solid var(--ui-dim);
+  border-radius: 50%;
+  background: var(--ink-3);
+  font: 700 16px/1 var(--font-display);
+}
+:root[data-ui="poster"] .wk-node svg {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+  stroke-width: 2.6;
+}
+:root[data-ui="poster"] .wk-floor.is-elite .wk-node {
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--ui-dim), var(--ui-dim));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .wk-floor.is-done .wk-node {
+  border-color: var(--ui-ok);
+  color: var(--ui-ok);
+}
+:root[data-ui="poster"] .wk-floor.is-elite.is-done .wk-node {
+  background: var(--ui-ok);
+  color: var(--ink);
+}
+/* The next floor is the cream block every chosen thing is. */
+:root[data-ui="poster"] .wk-floor.is-next .wk-node {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .wk-caption {
+  min-height: 14px;
+  color: var(--paper);
+  font-size: var(--fs-micro);
+  line-height: 14px;
+}
+:root[data-ui="poster"] .wk-pays {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+}
+/* A prize you have already: quieter, beside its tick. */
+:root[data-ui="poster"] .wk-floor.is-done .wk-pays {
+  opacity: 0.6;
+}
+
+:root[data-ui="poster"] .wk-level {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+}
+:root[data-ui="poster"] .wk-level .ui-tag {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+:root[data-ui="poster"] .wk-weeks {
+  display: grid;
+  gap: 6px;
+}
+:root[data-ui="poster"] .wk-weeks progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  background: var(--ink-3);
+  appearance: none;
+}
+:root[data-ui="poster"] .wk-weeks progress::-webkit-progress-bar {
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .wk-weeks progress::-webkit-progress-value {
+  background: var(--mode-spire);
+}
+:root[data-ui="poster"] .wk-weeks progress::-moz-progress-bar {
+  background: var(--mode-spire);
+}
+:root[data-ui="poster"] .wk-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--paper);
+  font-size: var(--fs-small);
+}
+
+/* Phones: the rule, the floors and the difficulty in one view. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .wk-rule {
+    gap: 2px;
+  }
+  :root[data-ui="poster"] .wk-name {
+    font-size: calc(26px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .wk-floors {
+    padding-block: 6px;
+  }
+}

@@ -5,6 +5,7 @@ import {
   spireZoneStart,
 } from "../../../packages/shared/src/spire";
 import { t } from "./i18n";
+import { serverText } from "./i18n/server-text";
 import { RAID_SPLASH } from "./raid-splash-art";
 import { BOSS_FRAMES } from "./boss-frames";
 import { SOLO_NO_REVIVE, soloRevives } from "./raid-solo";
@@ -12,6 +13,7 @@ import { bossSignature, raidPerk, bossName } from "./raid-words";
 import { SPIRE_COLOR } from "./spire-art";
 import spirePoster from "./art/spire/tower-portrait.webp";
 import { spireZoneName } from "./spire-words";
+import { challengeOf, challengeRoom } from "./spire/weekly/challenge";
 import { elementTag, esc } from "./ui/components";
 import type { RaidPick } from "./screens/pick-room-view";
 
@@ -26,6 +28,7 @@ export function raidPick(s: Snapshot, raiders: number): RaidPick {
   if (r.spire) {
     const zone = r.spire.zone ?? 1;
     const z = SPIRE_ZONES[zone] ?? SPIRE_ZONES[1];
+    const challenge = challengeOf(r.spire);
     return {
       kicker:
         zone > 1
@@ -41,10 +44,11 @@ export function raidPick(s: Snapshot, raiders: number): RaidPick {
       art: `<img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" />`,
       tags: elementTag(z.element),
       line: t("hub.room.spire.line", { zone, name: spireZoneName(z) }),
+      ...(challenge ? challengeRoom(challenge) : {}),
       // The Spire's floors are echoes of every kit: no one trick wins.
       tricks: {},
       notes: [
-        ...(r.spire.problem ? [r.spire.problem] : []),
+        ...(r.spire.problem ? [serverText(r.spire.problem)] : []),
         raiders === 1
           ? t("hub.room.note.spireSolo")
           : t("hub.room.note.revive"),

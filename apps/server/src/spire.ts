@@ -307,6 +307,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           floors: [...set.floors],
           rule: set.rule,
           difficulty: set.difficulty,
+          extraWave: set.extraWave,
           cleared: 0,
           saves: [],
         }

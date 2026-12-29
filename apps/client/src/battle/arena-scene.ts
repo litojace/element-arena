@@ -1,3 +1,4 @@
+import { echoSize } from "../spire/weekly/challenge";
 import { raidBossTitle } from "../raid-words";
 import { MASTERY_TIERS } from "../../../../packages/shared/src/accounts";
 import {
@@ -2835,6 +2836,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const giant =
         (state.mutators?.includes("giants") ? MUTATOR_RULES.giants : 1) *
         (serverPlayer.elite ? SPIRE_PARTY.eliteScale : 1) *
+        (serverPlayer.echo ? echoSize(state.raid?.spire) : 1) *
         (wake
           ? 1 +
             (STATUS_RULES.giantSize - 1) *

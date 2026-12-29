@@ -23,7 +23,8 @@ import {
   type SpireZone,
   type SpireReward,
 } from "../../../../packages/shared/src/spire";
-import { t } from "../i18n";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
+import { t, type MessageKey } from "../i18n";
 import {
   spireAscendantName,
   spireEliteName,
@@ -54,11 +55,13 @@ export const builtZones = (catalogue: SpireCatalogue = SPIRE_CATALOGUE) =>
   Object.values(catalogue.zones)
     .filter((z) => spireZoneTop(z.id) <= catalogue.builtTop)
     .sort((a, b) => a.id - b.id);
-export type SpireTab = "climb" | "floors" | "blessings";
-export const SPIRE_TABS: [SpireTab, string][] = [
-  ["climb", "Climb"],
-  ["floors", "Floors"],
-  ["blessings", "Blessings"],
+export type SpireTab = "climb" | "weekly" | "floors" | "blessings";
+/** Each tab and its label's key, in order. */
+export const SPIRE_TABS: [SpireTab, MessageKey][] = [
+  ["climb", "spire.tab.climb"],
+  ["weekly", "weekly.tab"],
+  ["floors", "spire.tab.floors"],
+  ["blessings", "spire.tab.blessings"],
 ];
 /** What the Spire page needs from the Raid Hub's data. */
 export interface SpireData {
@@ -82,6 +85,8 @@ export interface SpireView {
   spireFloor?: number;
   /** The zone picked to climb (default: the highest open to you). */
   spireZone?: number;
+  /** The weekly challenge's difficulty (default: Normal). */
+  weeklyLevel?: SpireSetDifficulty;
   play: "solo" | "party";
   status: string;
   /** The boss list was shown on this visit (Back goes there). */

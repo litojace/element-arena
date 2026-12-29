@@ -1,6 +1,7 @@
 /**
  * The Spire in the Raid Hub: its card (the last tile of the boss list) and
- * its page (Climb · Floors · Blessings). Markup only: spire-model.ts derives
+ * its page (Climb · Weekly · Floors · Blessings; the weekly challenge's tab is
+ * spire/weekly/tab.ts). Markup only: spire-model.ts derives
  * floor data, raid-hall.ts handles interaction, and spire.css handles layout.
  *
  * The Spire opens with a Cragmuff clear (the server checks it again before
@@ -34,6 +35,7 @@ import { elementIcon } from "../element-icons";
 import { fighterPortrait } from "../fighter-art";
 import { menuIcon } from "../menu-icons";
 import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
+import { weeklyModel, weeklyStart, weeklyTab } from "../spire/weekly/tab";
 import { raidMasthead } from "./raid-masthead";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { RAID_PORTRAIT } from "../raid-splash-art";
@@ -440,16 +442,20 @@ export function spireMarkup(
   const tab = view.spireTab ?? "climb";
   const s = model.start;
   const tabRow = tabs(
-    SPIRE_TABS.map(([id]) => ({
+    SPIRE_TABS.map(([id, label]) => ({
       id,
-      label: t(`spire.tab.${id}`),
+      label: t(label),
       selected: tab === id,
     })),
     t("spire.name"),
     "spire-tab",
   );
-  const body =
-    tab === "floors"
+  // The weekly challenge has its own floors, line and button.
+  const weekly =
+    tab === "weekly" ? weeklyStart(s.play, d.party.length) : undefined;
+  const body = weekly
+    ? weeklyTab(weeklyModel(view, d))
+    : tab === "floors"
       ? floorsTab(model)
       : tab === "blessings"
         ? blessingsTab()
@@ -475,13 +481,14 @@ export function spireMarkup(
   );
   const foot = actionBar(
     s.ok
-      ? `${mode}<small class="ui-note rh-foot-note">${esc(s.note)}</small>`
+      ? `${mode}<small class="ui-note rh-foot-note">${esc(weekly?.note ?? s.note)}</small>`
       : `<small class="ui-note rh-foot-note is-reason" role="status">${esc(s.reason)}</small>`,
     actions(
       button(
-        s.play === "solo"
-          ? t("spire.start.climbFrom", { floor: s.from })
-          : t("spire.start.party"),
+        weekly?.button ??
+          (s.play === "solo"
+            ? t("spire.start.climbFrom", { floor: s.from })
+            : t("spire.start.party")),
         {
           kind: "primary",
           icon: "battle",

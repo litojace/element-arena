@@ -9,6 +9,8 @@
  * widths that changed. The callout keeps its `role="status"` element, so a
  * screen reader announces a new cue instead of a region being swapped out.
  */
+import { challengeOf, shownFloor } from "./spire/weekly/challenge";
+import { weeklyRuleName } from "./spire/weekly/words";
 import { healthTrail } from "./raid-health-trail";
 import { twinBars, type TwinBarView } from "./storm-twins-controls";
 import { raidCue } from "./raid-presentation";
@@ -53,18 +55,23 @@ const time = (s: number) =>
 
 /**
  * A Spire floor's HUD title in the player's language, in capitals ("THE
- * SPIRE · FLOOR 7", or the floor and its elite). Worded once per floor:
- * the HUD is painted with every snapshot.
+ * SPIRE · FLOOR 7", the week's rule in a challenge, or the floor and its
+ * elite). Worded once per floor: the HUD is painted with every snapshot.
  */
+type SpireClimb = NonNullable<NonNullable<Snapshot["raid"]>["spire"]>;
 const spireTitles = new Map<string, string>();
-function spireTitle(floor: number, elite?: string) {
-  const key = `${floor}|${elite ?? ""}`;
+function spireTitle(climb: SpireClimb, elite?: string) {
+  const floor = shownFloor(climb),
+    rule = challengeOf(climb)?.rule,
+    key = `${rule ?? ""}|${floor}|${elite ?? ""}`;
   let title = spireTitles.get(key);
   if (title === undefined) {
     title = (
       elite
         ? t("spire.floorTitle", { floor, name: elite })
-        : t("spire.kicker", { floor })
+        : rule
+          ? weeklyRuleName(rule)
+          : t("spire.kicker", { floor })
     ).toLocaleUpperCase(locale());
     spireTitles.set(key, title);
   }
@@ -252,9 +259,7 @@ export function spireHudView(state: Snapshot, me: Fighter): RaidHudView {
   return {
     key: `spire|${s.secondTry ? "try|" : ""}${s.kind}|${boss ? "elite" : `floor|${s.waves}`}`,
     stormTwins: false,
-    title: story
-      ? storyTitle(story, state, me)
-      : spireTitle(s.floor, elite?.name),
+    title: story ? storyTitle(story, state, me) : spireTitle(s, elite?.name),
     phase: 1,
     health,
     trail: healthTrail(boss ? `spire:elite` : `spire:floor`, health),

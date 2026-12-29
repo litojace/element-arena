@@ -1,6 +1,7 @@
 import "./zod-jitless";
 import "./gpu-check";
 import { BattleQualityGovernor } from "./battle-quality";
+import { challengeCooldown } from "./spire/weekly/challenge";
 import {
   BattlePerfMeter,
   NetMeter,
@@ -1034,9 +1035,12 @@ const partyDeps = {
 export type PartyDeps = typeof partyDeps;
 bindParty(partyDeps);
 /** The side panel while watching a room's lobby. */
-/** Turbo (an arcade week's rule): skills recharge faster (cooldown displays). */
+/** Skills recharge faster under an arcade or a Spire week's rule (cooldown displays). */
 function cooldownScale() {
-  return state?.mutators?.includes("turbo") ? MUTATOR_RULES.turboCooldown : 1;
+  return (
+    (state?.mutators?.includes("turbo") ? MUTATOR_RULES.turboCooldown : 1) *
+    challengeCooldown(state?.raid?.spire)
+  );
 }
 /** An arcade week's rules on the briefing card, if any. */
 function partyRulesNote() {
