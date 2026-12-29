@@ -22,9 +22,9 @@ const NUT = {
   pushed: { x: 694, y: 568 },
   to: { x: 663, y: 574 },
 } as const;
-/** Wound up right by the table, so that a paw gets over it; then a little
- *  back from it, its nose clear of the one up there. */
-const PYRANDA_X = { wound: 754, curled: 766 } as const;
+/** Wound up right by the table, so that a paw gets over it; from the cut to
+ *  the one up there on a little back from it, out of that picture. */
+const PYRANDA_X = { pushes: 754, then: 766 } as const;
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
@@ -66,13 +66,17 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: t < PEEK.toBoth ? PYRANDA_X.wound : PYRANDA_X.curled,
+      x: t < PEEK.toEar ? PYRANDA_X.pushes : PYRANDA_X.then,
       y: FEET,
       tall: tallAt(FEET),
       before: true,
       shadow: true,
       ...(t < PEEK.toBoth
-        ? { wound: true, ballAside: 11, arms: pushingArm(t) }
+        ? {
+            wound: true,
+            ballAside: t < PEEK.toEar ? 11 : 0,
+            arms: pushingArm(t),
+          }
         : { curled: true, sits: 1, arms: ON_ITS_TAIL }),
     },
   ];
@@ -143,7 +147,7 @@ const pyranda = (t: number, speaks: Speaks): Acting => {
     mouth: speaks(t, "pyranda") ?? "flat",
     only: BUT_ITS_TAIL,
     act(s) {
-      s.p.head.y = mix(3, 0, out) - 2 * bump(t, 11.95, 12.3) - 0.8 * says;
+      s.p.head.y = mix(1.5, 0, out) - 2 * bump(t, 11.95, 12.3) - 0.8 * says;
       s.p.head.rotation = 0.03 * Math.sin(t * 1.4);
       s.p.ears.rotation = 0.14;
       s.shut(blinks(t, [14.2]));
