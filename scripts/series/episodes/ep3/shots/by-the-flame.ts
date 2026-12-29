@@ -95,7 +95,7 @@ const chinOnLid = (
   behind: tailAndThings(metal, tail),
   box: { x: 0, up: -QUILT_TALL - 3, view: { turn: 0, above }, before: true },
   arms: both({ upper: 66, fore: -66 }),
-  before: [raisedHead(0, above < 10 ? 9 : 4)],
+  before: [raisedHead(0, above < 10 ? 4 : 0)],
 });
 
 const huddled = (
@@ -172,7 +172,12 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
     staged: ({ metal }) => ({
       who: [
         coilemur(metal, {
-          ...{ at: { x: 6.7, y: Y, up: 0 }, mood: "sad", says: "half" },
+          ...{
+            at: { x: 6.7, y: Y, up: 0 },
+            mood: "sad",
+            gaze: "down",
+            says: "half",
+          },
           ...chinOnLid(metal, LIMP, 14),
         }),
       ],
@@ -241,7 +246,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
           ...{ mouth: "small", gaze: "left", arms: both(FRONT.lap) },
         }),
       ],
-      box: boxBetween(5),
+      box: boxBetween(0.7),
       things: [quiltUnder(PAIR.coilemur)],
       lights: [PAIR_LIGHT],
     }),

@@ -132,12 +132,13 @@ const asArt = (canvas: HTMLCanvasElement): Picture => ({
 export async function createRoofActors(
   cast: readonly CharacterId[],
   faces?: FaceTable,
+  number: number = NUMBER,
 ) {
   const looks = filmLooks(),
     studio = await createStudio(cast, faces, looks),
     arms = await paintArms(),
     sprig = cast.includes("mossloth") ? await paintSprig() : undefined,
-    box = await studio.box(NUMBER),
+    box = await studio.box(number),
     { c, canvas, figures } = studio;
   [canvas.width, canvas.height] = SIZE;
   studio.tails = await createTails(cast.filter(hasTail), looks);

@@ -1,6 +1,8 @@
 /** The birthday hat on Voltkit's head from the front, one size in every shot,
  *  its brim sunk into the fur. */
 import { newCanvas, put, type Picture } from "../../../engine/paint";
+import { RIG_TALL } from "../../../engine/studio";
+import { CM } from "../../ep2/kitchen/surfaces";
 import { onItsHead } from "./on-sheet";
 
 const SITS = { x: 5, up: 25.5, size: 0.56, turn: 14 } as const;
@@ -39,6 +41,11 @@ function sinkIn(hat: Picture): Picture {
     c.fill();
   }
   return { ...hat, canvas };
+}
+/** Off its head, as large as on it: in cm, for the roof. */
+export function asWorn({ canvas, x, y, w, h }: Picture): Picture {
+  const k = (SITS.size * CM) / RIG_TALL;
+  return { canvas, x: x * k, y: y * k, w: w * k, h: h * k };
 }
 export const hatOn = (
   hat: Picture,

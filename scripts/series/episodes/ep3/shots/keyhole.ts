@@ -15,7 +15,7 @@ export const KEYHOLE: RoofShot = {
         ...{ id: "voltkit", facing: "left", at: { x: 8.78, y: -1.35, up: 0 } },
         ...{ mood: "happy", says: "wide", tail: TAILS.pleased },
         arms: both(SIDE.farReaches, SIDE.reaches),
-        box: { onHead: true, tip: 2 },
+        box: { onHead: true, tip: 2, view: { turn: 42 } },
         act(s) {
           leansBack(s, -5);
           bows(s, -2);

@@ -26,6 +26,8 @@ export const ALL_SHUT: RoofState = {
   night: NEON_NIGHT,
   ...{ stairsDoor: 0, houseDoor: 0, cabDoors: 0, sunk: 0 },
 };
+/** The box's number: it has gone down by one when the sun comes up. */
+export const numberIn = ({ shot }: RoofShot) => (shot < 48 ? 8 : 7);
 /** Every face they have in it: what their rigs must load. */
 export const facesOf = (who: readonly Actor[]): FaceTable =>
   Object.fromEntries(

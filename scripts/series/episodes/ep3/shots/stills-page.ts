@@ -3,7 +3,7 @@ import type { FontUrls } from "../../../engine/fonts";
 import { createRoofThings } from "../props/roof-things";
 import { createRoofStage } from "../roof-stage";
 import { ROOF_SHOTS } from "./all";
-import { ALL_SHUT, facesOf } from "./shot";
+import { ALL_SHUT, facesOf, numberIn } from "./shot";
 
 export const stagedShots = () => ROOF_SHOTS.map(({ shot }) => shot);
 export async function drawStill(fonts: FontUrls, number: number) {
@@ -17,6 +17,7 @@ export async function drawStill(fonts: FontUrls, number: number) {
       fonts,
       who.map(({ id }) => id),
       facesOf(who),
+      numberIn(shot),
     );
   stage.actors.settle(who);
   return stage

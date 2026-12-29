@@ -7,6 +7,7 @@ import { GHOST_COCOA } from "./ghost-cocoa";
 import { HANGS_ON_TAIL } from "./hangs-on-tail";
 import { KEYHOLE } from "./keyhole";
 import { RUNS_FOR_IT } from "./runs-for-it";
+import { MORNING_SHOTS } from "./morning";
 import type { RoofShot } from "./shot";
 import { SHORT_CIRCUIT } from "./short-circuit";
 import { TOO_FRIENDLY } from "./too-friendly";
@@ -24,6 +25,7 @@ const ROOF_SHOTS_BY_SCENE: readonly RoofShot[] = [
   ...SHORT_CIRCUIT,
   ...AROUND_THE_FLAME,
   ASLEEP_ON_TAIL,
+  ...MORNING_SHOTS,
 ];
 export const ROOF_SHOTS = [...ROOF_SHOTS_BY_SCENE].sort(
   (a, b) => a.shot - b.shot,

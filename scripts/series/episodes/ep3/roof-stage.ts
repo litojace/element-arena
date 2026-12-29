@@ -43,9 +43,10 @@ export async function createRoofStage(
   fonts: FontUrls,
   cast: readonly CharacterId[],
   faces?: FaceTable,
+  number?: number,
 ) {
   await loadFonts(fonts);
-  const actors = await createRoofActors(cast, faces),
+  const actors = await createRoofActors(cast, faces, number),
     roof = createRoof(),
     lighting = createLighting();
   const standingBox =
