@@ -3,16 +3,22 @@
  *  and the neon cat in one picture. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { HIPS, type LegPose } from "../../../engine/legs";
-import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import {
+  coilTail,
+  stuckOn,
+  type CoilTail,
+  type Stuck,
+} from "../props/coil-tail";
 import { liveWire, wireLight } from "../props/live-wire";
+import type { RoofThings } from "../props/roof-things";
 import { facing } from "../roof/views";
 import type { RoofShot } from "./shot";
 
-const Y = 0.4,
+export const Y = 0.4,
   COILEMUR = { x: 0.62, y: Y, up: 0 },
   VOLTKIT = { x: -0.62, y: Y, up: 0.44 };
 /** From the spark in the tail's horseshoe to the back of Voltkit's coat. */
-const WIRE = [
+export const WIRE = [
   { x: 0.13, y: Y, up: 0.3 },
   { x: -0.53, y: Y, up: 0.6 },
 ] as const;
@@ -25,7 +31,7 @@ export const TRAILING: readonly LegPose[] = [true, false].map((near) => ({
   near,
 }));
 /** Held out to catch: up and over to its left, its mouth to Voltkit. */
-const TAIL: CoilTail = {
+export const CATCHES: CoilTail = {
   spine: [
     [0, 0, 8],
     [-26, 6, 9],
@@ -42,6 +48,14 @@ const TAIL: CoilTail = {
     [-76, -30],
   ],
 };
+
+/** What it has caught already. */
+export const onIt = (metal: RoofThings["metal"]): Stuck[] => [
+  { art: metal.umbrella, along: 0.6, off: [2, -20], turn: -14 },
+  { art: metal.spoon, along: 0.74, off: [0, -10], turn: -38 },
+  { art: metal.bell, along: 0.4, off: [14, 2], turn: 8 },
+  { art: metal.bucket, along: 0.2, off: [4, -46], turn: 12 },
+];
 
 export const FLIES_BACKWARD: RoofShot = {
   shot: 1,
@@ -63,15 +77,7 @@ export const FLIES_BACKWARD: RoofShot = {
           says: "wide",
           gaze: "left",
           without: ["tail"],
-          behind: [
-            coilTail(TAIL),
-            stuckOn(TAIL, [
-              { art: metal.umbrella, along: 0.6, off: [2, -20], turn: -14 },
-              { art: metal.spoon, along: 0.74, off: [0, -10], turn: -38 },
-              { art: metal.bell, along: 0.4, off: [14, 2], turn: 8 },
-              { art: metal.bucket, along: 0.2, off: [4, -46], turn: 12 },
-            ]),
-          ],
+          behind: [coilTail(CATCHES), stuckOn(CATCHES, onIt(metal))],
         },
         arms: both(FRONT.up),
       },

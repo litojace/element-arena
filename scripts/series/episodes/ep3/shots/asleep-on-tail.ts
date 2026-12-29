@@ -1,7 +1,7 @@
 /** Shot 47, the laugh: all of them asleep under one blanket, Voltkit with the
  *  tail in its arms, and Pyranda bolt upright on guard, eyes shut. */
 import { both } from "../../../engine/arm-poses";
-import { asleep, seated } from "../../../engine/acting";
+import { alive, asleep, seated } from "../../../engine/acting";
 import { layArm } from "../../../engine/lay-arm";
 import { sittingLegsToUs } from "../../../engine/legs";
 import { tilts } from "../../ep2/cast/leaning";
@@ -22,11 +22,12 @@ const sleeper = (
   x: number,
   pace: number,
   tilt: number,
+  t: number,
 ): Actor => ({
   ...{ id, facing: "down", at: { x, y: Y, up: 0 }, sits: 1, foot: HEM_LOW },
   legs: sittingLegsToUs(),
   act(s) {
-    asleep(s, id, 0.6, pace);
+    asleep(s, id, 0.6 + t, pace);
     tilts(s, tilt);
   },
 });
@@ -73,44 +74,54 @@ const over = (metal: RoofThings["metal"]): Covered => ({
   ],
 });
 
+/** All of them, `t` seconds on; Pyranda's bubble `k` of its size. */
+export const sleeping = (
+  { hat, metal }: RoofThings,
+  t = 0,
+  bubble = 1,
+): ReturnType<RoofShot["staged"]> => ({
+  who: [
+    { ...sleeper("mossloth", 5.27, 0.8, 5, t), leaves: true },
+    { ...sleeper("coilemur", 6.0, 1.2, -9, t), without: ["tail"], layer: 1 },
+    {
+      ...{ ...sleeper("voltkit", 6.55, 1.4, -12, t), layer: 2, mouth: "open" },
+      arms: both({ upper: 46, fore: -108 }),
+      before: [
+        coilTail(HUGGED),
+        stuckOn(HUGGED, [
+          { art: metal.spoon, along: 0.9, off: [6, 0], turn: 30 },
+        ]),
+        forearmsOver,
+        hatOn(hat, { x: 3, turn: 12 }),
+      ],
+    },
+    {
+      ...{ id: "pyranda", facing: "down", sits: 1 },
+      // (Its flame clear of its back.)
+      tail: { bends: [-22, -10, 10, 46, 78] },
+      ...{
+        at: { x: 7.13, y: Y, up: 0 },
+        foot: HEM_LOW,
+        legs: sittingLegsToUs(),
+      },
+      act(s) {
+        seated(s, "pyranda");
+        alive(s, t, 1.6, t ? 0.8 : 0);
+        s.shut(1);
+      },
+      before: bubble > 0 ? [sleepBubble({ x: 1.5, up: 1 }, bubble)] : [],
+    },
+  ],
+  things: [blanket({ x: 6.24, y: Y + 0.1, up: 0 }, over(metal))],
+  box: {
+    ...{ x: 5.66, y: Y + 2.5, up: 0 },
+    seen: { view: { turn: -18, above: 7 } },
+  },
+});
+
 export const ASLEEP_ON_TAIL: RoofShot = {
   shot: 47,
   lens: facing(6.3, 2.86, { y: Y, horizon: 400 }),
   state: { night: { ...BY_THE_FLAME, flame: 0.85, flameGlow: 0, rain: 0 } },
-  staged: ({ hat, metal }) => ({
-    who: [
-      { ...sleeper("mossloth", 5.27, 0.8, 5), leaves: true },
-      { ...sleeper("coilemur", 6.0, 1.2, -9), without: ["tail"], layer: 1 },
-      {
-        ...{ ...sleeper("voltkit", 6.55, 1.4, -12), layer: 2, mouth: "open" },
-        arms: both({ upper: 46, fore: -108 }),
-        before: [
-          coilTail(HUGGED),
-          stuckOn(HUGGED, [
-            { art: metal.spoon, along: 0.9, off: [6, 0], turn: 30 },
-          ]),
-          forearmsOver,
-          hatOn(hat, { x: 3, turn: 12 }),
-        ],
-      },
-      {
-        ...{ id: "pyranda", facing: "down", sits: 1 },
-        ...{
-          at: { x: 7.13, y: Y, up: 0 },
-          foot: HEM_LOW,
-          legs: sittingLegsToUs(),
-        },
-        act(s) {
-          seated(s, "pyranda");
-          s.shut(1);
-        },
-        before: [sleepBubble({ x: 1.5, up: 1 })],
-      },
-    ],
-    things: [blanket({ x: 6.24, y: Y + 0.1, up: 0 }, over(metal))],
-    box: {
-      ...{ x: 5.66, y: Y + 2.5, up: 0 },
-      seen: { view: { turn: -18, above: 7 } },
-    },
-  }),
+  staged: (ready) => sleeping(ready),
 };

@@ -19,7 +19,7 @@ import type { RoofShot } from "./shot";
 
 const Y = 0;
 /** The flame is on Pyranda's tail here, and shines from there. */
-const DARK: Night = { ...BY_THE_FLAME, flame: 0.42, flameGlow: 0 };
+export const DARK: Night = { ...BY_THE_FLAME, flame: 0.42, flameGlow: 0 };
 const firelight = ({ x, y, up }: Place, power = 1): Lit => ({
   at: { x, y: y + 0.35, up },
   ...{ color: [1.5, 0.78, 0.34], reach: 2.1, power },
@@ -50,7 +50,12 @@ const TUCKED: CoilTail = {
   turns: 7,
 };
 /** Its biggest one, on top of the paw. */
-const HELD_OUT = { ...OFFERED_NUT, big: 3.6, sunk: -0.3, out: 1 } as const;
+export const HELD_OUT = {
+  ...OFFERED_NUT,
+  big: 3.6,
+  sunk: -0.3,
+  out: 1,
+} as const;
 type Look = Partial<Actor> & Pick<Actor, "at">;
 const sitting = (id: Actor["id"], look: Look): Actor => ({
   ...{ id, facing: "down", sits: 1, legs: sittingLegsToUs() },
@@ -121,10 +126,12 @@ const huddled = (
 const TAIL_FLAME = { x: 7, y: Y + 0.3, up: 0.35 } as const;
 
 /** Shots 42 to 44: the box on the floor between the two. */
-const PAIR = { mossloth: 5.42, box: 6.02, coilemur: 6.62 } as const,
+export const PAIR = { mossloth: 5.42, box: 6.02, coilemur: 6.62 } as const,
   ON_FLOOR = { turn: -18, above: 7 } as const,
   PAIR_LIGHT = firelight({ x: 6.6, y: Y + 0.5, up: 0.6 }, 1.05);
-const boxBetween = (out = 0) => ({
+/** Shot 39: where the thick drop hangs from the rain pipe. */
+export const DROPS_AT = { x: 5.32, y: -1.66, up: 2.66 } as const;
+export const boxBetween = (out = 0) => ({
   ...{ x: PAIR.box, y: Y + 0.25, up: 0 },
   seen: {
     view: ON_FLOOR,
@@ -160,7 +167,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         quiltUnder(6.42),
         (lens) => [
           upright(lens, ready.drop, {
-            ...{ at: { x: 5.32, y: -1.2, up: 1.62 }, own: 0.3 },
+            ...{ at: { ...DROPS_AT, up: 1.62 }, own: 0.3 },
           }),
         ],
       ],
@@ -210,7 +217,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 42,
-    lens: facing(5.95, 3.4, { y: Y, horizon: 600 }),
+    lens: facing(5.9, 3.5, { y: Y, horizon: 600 }),
     state: { night: DARK },
     staged: ({ hat, metal }) => ({
       who: [

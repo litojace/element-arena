@@ -1,6 +1,8 @@
 /** Every shot that moves, in the film's order. */
 import type { Clip } from "./clip";
+import { BY_THE_FLAME_CLIPS } from "./by-the-flame";
 import { COME_CLOSER } from "./come-closer";
+import { COLD_OPEN } from "./flies-backward";
 import { STAYS_FOREVER } from "./forever";
 import { DOWN_THE_STAIRS } from "./down-the-stairs";
 import { KNEES_STILL_SHAKE } from "./knees-still-shake";
@@ -12,6 +14,9 @@ import { RUNS_CLIPS } from "./runs";
 import { SHORT_CIRCUIT_CLIPS } from "./short-circuit";
 import { TWANG_CLIPS } from "./twang";
 import { LIGHTS_OUT } from "./lights-out";
+import { IT_SAID_HI } from "./it-said-hi";
+import { LONG_BLINK_CLIPS } from "./long-blink";
+import { GIVES_IT_BACK } from "./gives-it-back";
 import { GOODBYE } from "./goodbye";
 import { BADGE_CLINKS } from "./badge-clinks";
 import { SINKS_WITH_THE_7, THE_FREEZE } from "./count-again";
@@ -23,6 +28,7 @@ import { PALM_UP } from "./palm-up";
 import { STUCK } from "./stuck";
 
 export const CLIPS: readonly Clip[] = [
+  COLD_OPEN,
   ...UP_THE_STAIRS,
   DOWN_THE_STAIRS,
   KNEES_STILL_SHAKE,
@@ -38,6 +44,10 @@ export const CLIPS: readonly Clip[] = [
   BACK_AS_A_GHOST,
   ...SHORT_CIRCUIT_CLIPS,
   ...LIGHTS_OUT,
+  ...BY_THE_FLAME_CLIPS,
+  ...IT_SAID_HI,
+  ...LONG_BLINK_CLIPS,
+  ...GIVES_IT_BACK,
   GOODBYE,
   BADGE_CLINKS,
   INK_CREEPS,

@@ -1,0 +1,162 @@
+/** Shots 47 to 50: all asleep, the lights come back, the 8 is a 7, and the one
+ *  on guard blinked once. */
+import { alive, asleep, blinks } from "../../../engine/acting";
+import { both, turning } from "../../../engine/arm-poses";
+import { bump, ease, mix } from "../../../engine/time";
+import { tilts } from "../../ep2/cast/leaning";
+import type { Actor, DrawsOn } from "../cast/roof-actors";
+import { oneEyeShut } from "../props/one-eye-shut";
+import { BY_THE_FLAME, DAWN } from "../roof/night";
+import { ASLEEP_ON_TAIL, sleeping } from "../shots/asleep-on-tail";
+import { MORNING_SHOTS, sleepsOn } from "../shots/morning";
+import { changed } from "./changed";
+import { shotOf, type Clip } from "./clip";
+import { flickers } from "./flickers";
+import { lineAt, saying } from "./lines";
+
+/** Out with its breath, and in again: never gone. */
+const bubbleAt = (t: number) => 0.8 + 0.3 * Math.sin(t * 2.6 - 0.6);
+const ALL_ASLEEP: Clip = {
+  shot: ASLEEP_ON_TAIL,
+  seconds: 2.4,
+  moves: (t, _, ready) => ({
+    ...sleeping(ready, t, bubbleAt(t)),
+    state: {
+      night: {
+        ...{ ...BY_THE_FLAME, flameGlow: 0, rain: 0 },
+        flame: 0.85 * flickers(t),
+      },
+    },
+  }),
+};
+
+/** From the far end of the city to us, a clack a row: when each comes back,
+ *  the nearest first, as in Night.rows. */
+export const COME_BACK = [1.08, 0.86, 0.62, 0.36, 0.1] as const;
+const SHINES = [1, 0.95, 0.8, 0.65, 0.5] as const;
+const ROW_BY_ROW: Clip = {
+  shot: shotOf(MORNING_SHOTS, 48),
+  seconds: 1.5,
+  moves(t, _, ready) {
+    const signs = ease(t, 1.22, 1.34);
+    return {
+      ...sleeping(ready, 3 + t, bubbleAt(3 + t)),
+      state: {
+        night: {
+          ...DAWN,
+          ...{ cat: DAWN.cat * signs, ramen: DAWN.ramen * signs },
+          ...{ open: DAWN.open * signs, lamps: DAWN.lamps * signs },
+          rows: COME_BACK.map((at, i) => SHINES[i] * ease(t, at, at + 0.09)),
+        },
+      },
+    };
+  },
+};
+
+/** The bubble pops, and two eyes come up behind the lid. */
+const COMES_UP = [0.72, 1.06] as const,
+  /** Its head is behind the box until then, in rig units. */
+  HID = 40;
+/** What is under the floor it stands on is not there. */
+const notBelowFloor: DrawsOn = ({ c, p }) =>
+  c.clearRect(0, p.y, c.canvas.width, c.canvas.height);
+const SEVEN: Clip = {
+  shot: shotOf(MORNING_SHOTS, 49),
+  seconds: 1.4,
+  moves(t, { who, ...rest }, ready) {
+    const { sleepers } = sleepsOn(ready, ["mossloth", "coilemur"], 5 + t),
+      up = ease(t, ...COMES_UP);
+    return {
+      ...rest,
+      who: [
+        ...sleepers,
+        ...(up > 0
+          ? who
+              .filter(({ id }) => id === "pyranda")
+              .map((it): Actor => ({
+                ...it,
+                before: up < 1 ? [notBelowFloor] : [],
+                act(s) {
+                  it.act?.(s);
+                  alive(s, t, 4, 0.6);
+                  s.move(0, HID * (1 - up) - 1.5 * bump(t, 1, 1.2));
+                },
+              }))
+          : []),
+      ],
+    };
+  },
+};
+
+const ALL_NIGHT = lineAt("ep3-21-pyranda", 0.4),
+  LONG_BLINK = lineAt("ep3-22-mossloth", 4.2);
+/** One eye, slowly, and only one. */
+const OPENS = [3.65, 4.05] as const,
+  SHUTS = [5.9, 6.15] as const;
+const BLINKED_ONCE: Clip = {
+  shot: shotOf(MORNING_SHOTS, 50),
+  seconds: 6.3,
+  faces: {
+    mossloth: [{ from: 0, mood: "normal" }],
+    pyranda: [{ from: 0, mood: "worried", gaze: "left" }],
+  },
+  moves(t, { who, ...rest }, ready) {
+    const { sleepers } = sleepsOn(ready, ["mossloth"], 6 + t),
+      open = ease(t, ...OPENS) * (1 - ease(t, ...SHUTS)),
+      hears = ease(t, 4.0, 4.3);
+    const mossloth = sleepers.map((it): Actor =>
+      open <= 0
+        ? it
+        : {
+            ...it,
+            without: ["eyes"],
+            mouth: saying(LONG_BLINK, t, "shut" as const),
+            act(s) {
+              asleep(s, "mossloth", 6.6 + t, 0.8, 1 - 0.7 * open);
+              tilts(s, 5);
+              s.shut(1 - open);
+            },
+            before: [
+              oneEyeShut({
+                ...{ side: "left", aside: 13, up: 4.6, half: 6.4 },
+              }),
+            ],
+          },
+    );
+    return {
+      ...rest,
+      who: [
+        ...mossloth,
+        ...changed(
+          who.filter(({ id }) => id === "pyranda"),
+          {
+            pyranda: {
+              mood: t < 3.9 ? "surprised" : "worried",
+              mouth: saying(ALL_NIGHT, t, "small" as const, "surprised"),
+              gaze: t < 4.0 ? undefined : "left",
+              arms: turning(
+                both({ upper: 78, fore: 168 }),
+                both({ upper: 72, fore: 150 }),
+                hears,
+              ).map((it) => ({ ...it, layer: "over" as const })),
+              act(s) {
+                alive(s, t, 4, 0.8);
+                // (A shake of its head at "all night", a nod at "once".)
+                tilts(s, mix(3 * Math.sin(t * 9) * bump(t, 0.9, 2), -4, hears));
+                s.move(0, -1.8 * bump(t, 2.9, 3.2));
+                s.shut(blinks(t, [2.95, 5.2], 0.2));
+              },
+            },
+          },
+        ),
+      ],
+    };
+  },
+};
+
+export const LONG_BLINK_CLIPS: readonly Clip[] = [
+  ALL_ASLEEP,
+  ROW_BY_ROW,
+  SEVEN,
+  BLINKED_ONCE,
+];

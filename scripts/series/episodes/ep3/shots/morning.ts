@@ -12,13 +12,13 @@ import type { RoofThings } from "../props/roof-things";
 import { DAWN } from "../roof/night";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import { facing } from "../roof/views";
-import { ASLEEP_ON_TAIL } from "./asleep-on-tail";
+import { sleeping } from "./asleep-on-tail";
 import type { RoofShot } from "./shot";
 
 const MORNING = { night: DAWN } as const;
 const Y = 0;
 /** They sleep on where the night left them. */
-const asleep = (ready: RoofThings) => ASLEEP_ON_TAIL.staged(ready);
+const asleep = (ready: RoofThings) => sleeping(ready);
 const BOX_PLACE = { x: 5.66, y: 1.55 } as const;
 /** Awake at last: it kept watch all night. */
 const onGuard = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
@@ -27,19 +27,23 @@ const onGuard = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
 });
 /** Close to the box there is room for whole heads only: who would be cut in
  *  half sleeps on beside the picture. */
-const sleepsOn = (ready: RoofThings, seen: readonly Actor["id"][]) => {
-  const { who, ...rest } = asleep(ready);
+export const sleepsOn = (
+  ready: RoofThings,
+  seen: readonly Actor["id"][],
+  t = 0,
+) => {
+  const { who, ...rest } = sleeping(ready, t);
   return { rest, sleepers: who.filter(({ id }) => seen.includes(id)) };
 };
 /** The place by the bricks where all have stood up. */
-const QUILT = foldedQuilt({ x: 8.35, y: -0.75, up: 0 });
-const box = (x: number, y: number) => ({
+export const QUILT = foldedQuilt({ x: 8.35, y: -0.75, up: 0 });
+export const boxAt = (x: number, y: number) => ({
   ...{ x, y, up: 0 },
   seen: { view: { turn: -18, above: 7 } },
 });
 
 /** At rest again, all of the metal shaken off. */
-const SHAKEN: CoilTail = {
+export const SHAKEN: CoilTail = {
   spine: [
     [0, 0, 8],
     [20, 6, 9.2],
@@ -52,7 +56,7 @@ const SHAKEN: CoilTail = {
   turns: 8,
 };
 /** Straight up from behind its back in a soft S, its end curled over. */
-const BOLT_UPRIGHT: CoilTail = {
+export const BOLT_UPRIGHT: CoilTail = {
   spine: [
     [0, 0, 8],
     [40, 2, 9.2],
@@ -71,11 +75,11 @@ const coilemur = (tail: CoilTail, look: Partial<Actor>): Actor => ({
   ...{ at: { x: 7, y: Y, up: 0 }, behind: [coilTail(tail)] },
   ...look,
 });
-type Metal = RoofThings["metal"];
+export type Metal = RoofThings["metal"];
 /** What the tail let go of, where it comes down behind everybody: in the air
  *  in shot 51, and on the floor from then on. In champion's heights and
  *  degrees; `lies` is how high its middle is there. */
-const LET_GO: readonly {
+export const LET_GO: readonly {
   thing: keyof Metal;
   x: number;
   y: number;
@@ -105,7 +109,7 @@ const letGo = (metal: Metal, now: "falls" | "lies"): Thing[] =>
     upright(lens, metal[thing], { at: { x, y, up }, turn }),
   ]);
 /** Where it fell as all jumped up, until Voltkit bends for it. */
-const hatOnFloor =
+export const hatOnFloor =
   (hat: RoofThings["hat"]): Thing =>
   (lens) => [
     shadowUnder(lens, { x: 6.42, y: Y + 0.42, up: 0 }, [40, 20]),
@@ -192,7 +196,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
         },
       ],
       things: [QUILT, ...letGo(metal, "falls"), hatOnFloor(hat)],
-      box: box(5.78, Y + 0.1),
+      box: boxAt(5.78, Y + 0.1),
     }),
   },
   {
@@ -242,7 +246,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
         },
       ],
       things: [QUILT, ...letGo(metal, "lies")],
-      box: box(6.3, Y + 0.3),
+      box: boxAt(6.3, Y + 0.3),
     }),
   },
   {
