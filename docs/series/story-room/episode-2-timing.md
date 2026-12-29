@@ -2,7 +2,7 @@
 
 By the council, December 29, 2026 (PT). Rules: [script-rules.md](script-rules.md), "Time is written too". Voices are the real takes
 (`takes.json`), from the first sound to the last; the quiet at a file's end counts as pause. Changes in length are against `plan/shots.ts` at `df4fe23e0` (174.8 s).
-**174.9 s here, with the whole signature tune; the limit is 175.0.** 25b and 29b are new, with two new lines ([why](episode-2-what-they-hear.md)); their voices are the takes of `9067485a3`, not final until the owner says yes. Where this sheet and [the oven](episode-2-the-oven-again.md) give different times,
+**174.9 s here, with the whole signature tune; the limit is 175.0.** 25b and 29b are new, with two new lines ([why](episode-2-what-they-hear.md)); their voices are the takes of `9067485a3`, approved by the owner. Where this sheet and [the oven](episode-2-the-oven-again.md) give different times,
 this sheet holds; what happens stays as written there.
 
 **In `plan/shots.ts`:** a shot lasts as long as the table says; `opens` is the number under "Before it". Two shots have two voices whose gap the

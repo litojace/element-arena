@@ -9,7 +9,7 @@ Times: [episode-2-timing.md](episode-2-timing.md). Everything not named here sta
 
 ## Two new shots, two new lines
 
-Both Cindrake's; no old line changes.
+Both Cindrake's; no old line changes. **Approved by the owner, December 29, 2026.**
 
 | Shot    | After | Line                            | Mood                                                                                                                                   | Voice (take) |
 | ------- | ----- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
@@ -53,3 +53,23 @@ It comes **after** 29, so the clue has its own time, and the prints aren't in th
 | Mossloth | 6: the lamps go out behind them; only Pyranda looks                          | Voltkit walks ahead and sees nothing. Mossloth's eyes are nearly shut: it dozes as it walks               |
 
 The rest holds: whoever doesn't react has its back to it (46, 52: the ink behind Cindrake is without a sound), or can't be moved (Mossloth), and one sees it.
+
+## For the final script and the line list
+
+`docs/series/episode-2-final-script.md` lives on the film branch, so its session puts these in, word for word. Nothing else in it changes. The film has 38 takes with them (36 before).
+
+1. **0:53, ACTION 1, after "That's NOT butter!":**
+
+   > Cindrake hears it, and takes it for the box. It never looks round: one eye goes to the lid, and the spoon raps on it once.
+   >
+   > **CINDRAKE (stern, to the box) (new, December 29):** That's what butter WOULD say!
+
+2. **0:53, after ACTION 3 (the clue), as ACTION 3b:**
+
+   > Cindrake's flame pops up out of a drift of flour, then its white head. It looks over its kitchen, white everywhere, then at the box: the culprit. The prints are not in this picture.
+   >
+   > **CINDRAKE (awed, then set on it) (new, December 29):** VERY angry butter!
+
+3. **1:10, ACTION 4, first words:** "Now it is war: Cindrake triggers **Magma Leap** ..."
+
+**Line list** (`order-final.json`, on the voices branch): `butter-would-say.mp3` (1.59 s) after `not-butter.mp3`, `very-angry-butter.mp3` (1.68 s) after `choo.mp3`; both in `added-29-dec/`.
