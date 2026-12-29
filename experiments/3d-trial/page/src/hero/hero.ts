@@ -23,7 +23,8 @@ export class Hero {
   private mood = 0;
   private charge = 0;
   private stride = 0;
-  private look = new THREE.Vector2();
+  /** How far his head is turned to the side. */
+  private look = 0;
 
   constructor(
     readonly model: HeroModel,
@@ -102,7 +103,7 @@ export class Hero {
     const twist = turnTo(before, this.facing) / Math.max(dt, 0.001);
     root.quaternion.setFromAxisAngle(UP, this.facing);
     this.motion.update(dt, this.pace);
-    this.lookUp(dt, bones.get("head")!, eye);
+    this.glance(dt, bones.get("head")!, eye);
     // He leans into his turns.
     bones
       .get("chest")!
@@ -129,8 +130,8 @@ export class Hero {
     return this.stride < was;
   }
 
-  /** From above one would see only his crown: at rest he glances up at the player. */
-  private lookUp(dt: number, head: THREE.Bone, eye: THREE.Vector3) {
+  /** At rest he turns his head towards the player, level: the clips alone say how it tips. */
+  private glance(dt: number, head: THREE.Bone, eye: THREE.Vector3) {
     const free = this.motion.doing === null && this.pace < 0.15,
       side = turnTo(
         this.facing,
@@ -138,19 +139,13 @@ export class Hero {
       ),
       near = Math.abs(side) < 1.9;
     const yaw =
-        free && near ? THREE.MathUtils.clamp(side, -0.75, 0.75) * 0.85 : 0,
-      nod = free && near ? 0.42 : this.motion.doing === "storm" ? 0 : 0.2;
-    const k = 1 - Math.exp(-dt * 6);
-    this.look.x += (yaw - this.look.x) * k;
-    this.look.y += (nod - this.look.y) * k;
-    head.quaternion
-      .premultiply(LEAN.setFromAxisAngle(RIGHT, -this.look.y))
-      .premultiply(LEAN.setFromAxisAngle(SKY, this.look.x));
+      free && near ? THREE.MathUtils.clamp(side, -0.75, 0.75) * 0.7 : 0;
+    this.look += (yaw - this.look) * (1 - Math.exp(-dt * 6));
+    head.quaternion.premultiply(LEAN.setFromAxisAngle(SKY, this.look));
   }
 }
-// The bones' own axes: x to the picture's right, y away from the viewer, z up.
-const RIGHT = new THREE.Vector3(1, 0, 0),
-  AWAY = new THREE.Vector3(0, 1, 0),
+// The bones' own axes: y away from the viewer, z up.
+const AWAY = new THREE.Vector3(0, 1, 0),
   SKY = new THREE.Vector3(0, 0, 1),
   LEAN = new THREE.Quaternion();
 
