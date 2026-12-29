@@ -40,7 +40,7 @@ something new on its head.
 
 ## 0:00 · Cold open (4 s)
 
-**CAMERA:** Straight down on black ice, last blue light. Pyranda stands alone in the frame, tiny. Under its feet, its reflection.
+**CAMERA:** From high in front, tilted down on black ice, last blue light. Pyranda stands alone in the frame, small, its face to us. Under its feet, its reflection. (Not straight down: its body would hide the reflection.)
 **ACTION:** Pyranda slowly lifts **one** mitt. Below, under the ice, **eight arms** slowly open round it like a flower.
 
 > **VOLTKIT (off screen, cheerful):** That's just your reflection!
@@ -73,7 +73,7 @@ They go. It goes. Only Pyranda is looking down.
 
 > **VOLTKIT (ahead, not turning round):** That's just your reflection!
 
-**ACTION:** The camera is straight above. Pyranda lifts one mitt. Below, eight arms open. _(The cold open, now longer.)_ It
+**ACTION:** The cold open's camera again, high and tilted. Pyranda lifts one mitt. Below, eight arms open. _(The cold open, now longer.)_ It
 puts the mitt down. One by one the arms close.
 
 > **PYRANDA (no voice left):** …My reflection has eight arms.
@@ -126,13 +126,15 @@ arms and away, spinning, into the fog. Everybody looks at the box. Everybody loo
 
 **THE RACE:** Pyranda to save it, Voltkit to win, Glacelle to freeze it, Mossloth because everybody has left.
 
+**CAMERA:** Everybody races left to right, in all three parts. The camera runs along; for Mossloth it stands still.
+
 **1, the reeds.** Pyranda scrabbles on all fours, gaining nothing. Voltkit passes on **Static Glide**, mitts out…
 
 > **VOLTKIT:** Got it!
 
 …and passes the box as well. _Pof:_ into the snowbank. The snowman now wears the birthday hat on top of its top hat; Voltkit comes out with the carrot on its own nose.
 
-**2, the boat.** The box slides up the tilted boat like a ramp and flies. Pyranda jumps, touches it with one mitt. Voltkit,
+**2, the boat.** The box slides up the tilted boat like a ramp and flies, right over us: we lie under the ramp and see its bare underside. Pyranda jumps, touches it with one mitt. Voltkit,
 faster than before…
 
 > **VOLTKIT:** GOT it!
@@ -182,7 +184,7 @@ its answer. The fog begins to lift: stars, everywhere, above and in the ice.
 
 ## 1:43 · Scared together (27 s)
 
-**CAMERA:** Night, very wide: a black lake full of stars, and in the middle of it one small orange light.
+**CAMERA:** Night, very wide: a black lake full of stars, above and mirrored in the ice, and in the middle of it one small orange light.
 **ACTION:** Closer. Voltkit is asleep. Mossloth is asleep, its back against the box. Pyranda sits close at the other end; its
 tail lies along the back of the box, one side only, and the flame stands clear past the corner like a night-light. The **7** stays in sight. The ice flowers on the planks melt and run down as drops. It talks to the box very low, so as
 not to wake anyone.
@@ -194,7 +196,7 @@ not to wake anyone.
 > **PYRANDA:** …Are you scared, too?
 
 **SILENCE.** Everything stops, even the ice. One second. Two.
-**Knock.** One, very small. Only the plank on Mossloth's side.
+**Knock.** One, very small. Only the plank on Mossloth's side: near us, from low down, with Pyranda's face beyond it.
 **EXPRESSION:** Pyranda doesn't jump. For the first time in four episodes, it doesn't jump. It moves closer.
 
 > **PYRANDA:** Okay. Then we'll be scared together.

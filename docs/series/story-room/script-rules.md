@@ -1,5 +1,17 @@
 # Rules for the next scripts
 
+## The council
+
+Seven, each with one vote: a 12-year-old with the sound off · a horror fan · a comedy writer · a film editor · a sound designer · somebody who has only
+seen the previous episode · and, since December 28, 2026 (PT), at the owner's wish, a **visual effects and staging expert**, who answers for:
+
+- **Camera and staging:** lens, height, angle, move and why; the 180 degree line, eyelines, depth, shapes that read at 300 px, faces big enough and above y 1248.
+- **Form and physics:** perspective, weight, contact, falls, cloth, water, shadow, mirror; orders Blender models.
+- **Effects:** each serves a beat, fades in and out, at most 3 flashes a second, never over a face or the clue.
+- **Editing by eye:** sizes that vary, cuts on movement, no hitch before a hit.
+
+Its notes on episodes 1 to 4: [visual-notes.md](visual-notes.md).
+
 For the council, from episode 5 on. Approved scripts keep their lines.
 
 ## Every shot names its camera
