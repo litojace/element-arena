@@ -154,7 +154,7 @@ world = mix(world, world * hx("#fff0d2"), np.full(SHAPE, 0.55, F))
 world = finish(world, pen_lines())
 # At its edges the sea turns one colour, which the screen carries on past them.
 SEA = "#3f8fbd"
-rim = np.minimum(np.minimum(u, W - 1 - u), np.minimum(v, H - 1 - v)) / (0.035 * W)
+rim = np.minimum(np.minimum(u, W - 1 - u), np.minimum(v, H - 1 - v)) / (0.02 * W)
 world = mix(np.broadcast_to(hx(SEA), world.shape), world, smooth(0, 1, rim))
 save(world, None, OUT + "world-large.webp", 82)
 save(world, None, OUT + "world.webp", 86, SMALL)

@@ -595,7 +595,7 @@ def meadow(st):
 
 # ------------------------------------------------------- the open sea
 #: The far islets: x, y and how wide (scene.py paints the surf round them).
-ISLETS = ((16.6, 7.6, 1.15), (24.5, 9.6, 0.9), (21.5, -9.3, 1.3), (-13.9, -9.6, 0.7), (30.0, -1.0, 1.0))
+ISLETS = ((16.6, 7.6, 1.15), (24.5, 9.6, 0.9), (21.5, -9.3, 1.3), (-12.9, -9.7, 0.7))
 
 
 def sand_isle():
@@ -661,7 +661,7 @@ def open_sea(st):
     stamp(lighthouse(st.lit), x + 0.05, y + 0.1, 0.22 * r, 1.5)
     boat = made(ship)
     stamp(boat, 17.8, 1.4, 0, 1.15, 0.5)
-    stamp(boat, -13.6, 6.0, 0, 0.8, -0.35)
+    stamp(boat, -12.8, 6.0, 0, 0.8, -0.35)
 
 
 LANDS = (vale, shallows, gardens, heights, promenade, peaks, coilworks, roots, town, meadow, open_sea)

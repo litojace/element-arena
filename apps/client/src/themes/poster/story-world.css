@@ -171,11 +171,13 @@
    shadow it throws there; its words under its foot. */
 :root[data-ui="poster"] .ww-core .wm-region {
   --pin: 60px;
+  /* From the disc down to the spot it points at. */
+  --point: 14px;
   width: max-content;
   min-width: 44px;
   gap: 0;
   /* The point stands on the spot: the disc (its ring) and the point above. */
-  transform: translate(-50%, calc(-1 * var(--pin) - 11px));
+  transform: translate(-50%, calc(-1 * var(--pin) - var(--point) + 3px));
 }
 :root[data-ui="poster"] .ww-core .wm-region.is-picked {
   z-index: 2;
@@ -183,7 +185,7 @@
 :root[data-ui="poster"] .ww-core .wm-disc {
   width: var(--pin);
   height: var(--pin);
-  margin-bottom: 13px;
+  margin-bottom: calc(var(--point) - 1px);
   border-width: 4px;
   box-shadow: 0 0 0 2.5px var(--ink);
 }
@@ -194,7 +196,7 @@
   left: 50%;
   top: calc(100% + 1px);
   width: 20px;
-  height: 14px;
+  height: var(--point);
   translate: -50% 0;
   background: var(--ink);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
@@ -204,7 +206,7 @@
   position: absolute;
   z-index: -2;
   left: 50%;
-  top: calc(100% + 10px);
+  top: calc(100% + var(--point) - 4px);
   width: 34px;
   height: 10px;
   translate: -50% 0;
@@ -221,7 +223,7 @@
 :root[data-ui="poster"] .ww-core .wm-region.is-picked .wm-disc::before {
   top: calc(100% + 5px);
   background: var(--paper);
-  height: 11px;
+  height: calc(var(--point) - 3px);
 }
 /* Words over the painting: bare, with an ink rim (rule 4). The chosen one
    keeps its cream plate. */
@@ -250,6 +252,7 @@
   }
   :root[data-ui="poster"] .ww-core .wm-region {
     --pin: 44px;
+    --point: 10px;
   }
   :root[data-ui="poster"] .ww-core .wm-disc {
     border-width: 3px;
