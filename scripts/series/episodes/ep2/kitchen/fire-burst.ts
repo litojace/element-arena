@@ -14,7 +14,7 @@ const SMOKE: PuffTones = { shade: "92,62,66", lit: "176,132,120", firm: 0.93 },
   FLAME: PuffTones = { shade: "236,92,28", lit: "255,196,84", firm: 0.93 },
   CORE: PuffTones = { shade: "255,206,96", lit: "255,250,220", firm: 0.93 };
 /** Seconds: as big as it gets, until it is sucked in, and all of it inside. */
-export const BLAST = { full: 0.2, turns: 0.28, gone: 0.6 } as const;
+export const BLAST = { full: 0.2, turns: 0.34, gone: 0.8 } as const;
 /** From then on nothing of it is before the door: it can fall shut. */
 export const SUCKED_IN = BLAST.gone;
 /** In through the mouth: where the air goes. */
@@ -24,9 +24,9 @@ const MOUTH: Place = {
   up: BENCH.tall + 0.35,
 };
 const LAYERS = [
-  { tones: SMOKE, count: 11, far: 0.56, size: 0.42, seed: 5 },
-  { tones: FLAME, count: 10, far: 0.36, size: 0.4, seed: 23 },
-  { tones: CORE, count: 6, far: 0.15, size: 0.3, seed: 41 },
+  { tones: SMOKE, count: 11, far: 0.38, size: 0.31, seed: 5 },
+  { tones: FLAME, count: 10, far: 0.25, size: 0.28, seed: 23 },
+  { tones: CORE, count: 6, far: 0.1, size: 0.2, seed: 41 },
 ] as const;
 
 const bigAt = (age: number) => ease(age, 0, BLAST.full);

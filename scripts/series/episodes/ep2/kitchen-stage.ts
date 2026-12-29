@@ -11,7 +11,12 @@ import { newCanvas } from "../../engine/paint";
 import { createActors, type Actor } from "./cast/actors";
 import { drawGlows, roomLight, type Evening } from "./kitchen/evening";
 import type { Lens } from "./kitchen/lens";
-import { paintKitchen, type Covers, type InRoom } from "./kitchen/room";
+import {
+  paintKitchen,
+  type Covers,
+  type InRoom,
+  type SackState,
+} from "./kitchen/room";
 import { createSurfaces } from "./kitchen/surfaces";
 import { once } from "./once";
 
@@ -28,6 +33,8 @@ export interface Shown {
   /** After the sack has burst: how much flour lies on whoever isn't white all
    *  over, 0 to 1. The sack is empty, and dust lies on what stands about. */
   dusted?: number;
+  /** The sack, from the spark until it is empty. */
+  sack?: SackState;
 }
 const underDust =
   (dusted: number) =>

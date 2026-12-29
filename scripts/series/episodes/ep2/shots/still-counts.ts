@@ -95,7 +95,7 @@ export const STILL_COUNTS = [
   posed(39, {
     ...SHUT,
     // (The beam and the floor: the spoon hangs over them.)
-    lens: seenAt(1.5, 2800, { feet: 1300 }),
+    lens: seenAt(1.5, 2400, { feet: 1330 }),
     things: bagStays,
     who: [
       {

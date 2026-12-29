@@ -38,12 +38,21 @@ function atTheWall(
     },
   };
 }
-export function alongBench(
+export const alongBench = (
   at: Place,
-  { focal, on, aside = 0, up = END_EYE.up }: Framed,
+  { aside = 0, up = END_EYE.up, ...framed }: Framed,
+): Lens =>
+  towardOven(at, { ...framed }, { x: END_EYE.x, y: END_EYE.y + aside, up });
+/** From our side of the bench, over whoever is before the oven: 34 degrees
+ *  round from along it and 15 down (puppet/poses/ep2-16). */
+export const overThem = (at: Place, framed: Pick<Framed, "focal" | "on">) =>
+  towardOven(at, framed, { x: 4.25, y: 6.05, up: 3 });
+function towardOven(
+  at: Place,
+  { focal, on }: Pick<Framed, "focal" | "on">,
+  eye: Place,
 ): Lens {
-  const eye = { x: END_EYE.x, y: END_EYE.y + aside, up },
-    away = eye.x - at.x;
+  const away = eye.x - at.x;
   return {
     ...{ eye, looks: "oven", focal },
     middle: {

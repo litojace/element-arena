@@ -10,8 +10,8 @@ import { CM, standing } from "../kitchen/surfaces";
 import { drawNutFlame, flameShines, type Air } from "./nut-flame";
 
 const UNIT = (ART_IN_RIG / RIG_TALL) * CM,
-  DENSE = 12,
-  WIDE = 90,
+  DENSE = 10,
+  WIDE = 140,
   /** So near the lens it is the one thing to look at. */
   NUT_BIG = 1.3;
 /** What it throws on whatever it flies over. */

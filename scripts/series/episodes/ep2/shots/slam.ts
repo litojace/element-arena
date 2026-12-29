@@ -1,162 +1,177 @@
 /** The burning nut and the oven's door: shot 37. */
-import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
-import { ANKLE_FLAT, type LegPose } from "../../../engine/legs";
-import type { TailPose } from "../../../engine/tail-chain";
+import { arm, both, FRONT } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
-import { leansBack, bows } from "../cast/leaning";
-import { alongBench } from "../clips/lenses";
-import { BENCH, onBench, OVEN } from "../kitchen-map";
+import type { Actor } from "../cast/actors";
+import { leansBack, tilts } from "../cast/leaning";
+import { holdsBehind, pushesFromBehind } from "../cast/push-poses";
+import { overThem } from "../clips/lenses";
+import { BENCH, onBench } from "../kitchen-map";
 import { drawBlastScatter } from "../kitchen/blast-scatter";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
 import { SUCKED_IN } from "../kitchen/fire-burst";
+import type { Place } from "../kitchen/lens";
 import { flourLies } from "./over-flour";
+import { NUT_GOES_OFF, PUSHED } from "./pushed";
 import type { KitchenShot } from "./shot";
 
-/** Seconds: it goes off; the door starts, and is shut. */
-const GOES_OFF = 0.1,
-  DOOR = { from: GOES_OFF + SUCKED_IN - 0.06, to: 0.86 } as const;
-const BLAST_AT = { x: OVEN.face + 0.75, y: 1.2, up: BENCH.tall + 0.62 };
-/** The blast throws Cindrake off the bench, on our side of it, and toward us. */
-const BLOWN_OFF = {
-  ...{ from: { x: -0.15, y: 2.7, up: 0 }, to: { x: 0.85, y: 2.78, up: 0 } },
-  ...{ high: 0.42, takes: 0.62 },
+/** Seconds: the fire ducks, it goes off; the door starts, and is shut. */
+const GOES_OFF = 0.16,
+  DOOR = { from: GOES_OFF + SUCKED_IN - 0.06, to: 1.24 } as const;
+/** Units a second, and what falling takes off again. (block-out/scenes/
+ *  ep2-oven-throw.json: each has its own way out of the picture, Voltkit up to
+ *  the right, the box up to the left, the spoon between them and last.) */
+const FALLS = 2.35;
+interface Throw {
+  from: Place;
+  by: Place;
+}
+const VOLTKIT_FLIES: Throw = {
+    from: onBench(PUSHED[33] - 0.55),
+    by: { x: 4, y: -2, up: 5.5 },
+  },
+  BOX_FLIES: Throw = {
+    from: { ...onBench(PUSHED[33]), up: BENCH.tall + 0.25 },
+    by: { x: 0.6, y: 1.8, up: 5.5 },
+  },
+  SPOON_FLIES: Throw = {
+    from: { x: -2.05, y: 1.97, up: 1.27 },
+    by: { x: 3, y: 1.3, up: 4.6 },
+  };
+const flown = ({ from, by }: Throw, age: number): Place => ({
+  x: from.x + by.x * age,
+  y: from.y + by.y * age,
+  up: from.up + by.up * age - FALLS * age ** 2,
+});
+/** Seconds after it goes off: out of the picture, and out of its fist. */
+const GONE = { voltkit: 0.5, box: 0.86, spoon: 0.92 } as const,
+  LETS_GO = 0.22;
+/** Cindrake backward off the bench, on our side of it, and down on the floor. */
+const OFF_THE_BENCH = {
+  ...{ to: { x: -1.3, y: 2.75 }, high: 0.42, takes: 0.65, turns: 0.3 },
 } as const;
-/** While the nut flew the box slid on, half in at the oven's mouth, with
- *  Voltkit still at its end. */
-const BOX_WAS = OVEN.face + 0.45,
-  VOLTKIT_WAS = onBench(BOX_WAS + 0.62, 1.36),
-  /** Over the picture's top, in units. */
-  GONE = 3.4;
-/** Cindrake's spoon: how it is turned in its paw, and its middle there. */
-const SPOON_HELD = 62,
-  SPOON_WAS = { x: -0.1, y: 2.32, up: 0.62 } as const;
-/** Its tail swings down and under it, toward the fire, as the paws do. */
-const FLUNG: TailPose = { bends: [-52, -66, -40, 14, 64] };
-/** Only its heel still drags: the other leg is up before it. */
-const OFF_ITS_FEET: readonly LegPose[] = [
-  {
-    ...{ leg: "legL", hip: { x: -3, y: -8.4 } },
-    ...{ foot: { x: -1, y: ANKLE_FLAT }, toes: 1, sole: 0.35 },
-    ...{ near: true, down: true },
-  },
-  {
-    ...{ leg: "legR", hip: { x: 5, y: -8.6 }, foot: { x: 14, y: -9 } },
-    ...{ toes: 1, sole: 0.7 },
-  },
-];
-/** What stood before the fire, thrown straight up out of the picture: units a
- *  second; the box clear of Voltkit and of the fire, on our side of both, and
- *  slow enough to be told. (Both come down in 39.) */
-const THROWN = { box: 4.2, aside: 2.4, voltkit: 7 } as const;
-/** The flour's front: first behind Cindrake, and what comes past its feet. */
-const SKIRTS = [
-  { from: -1.7, to: -0.55, late: 0.06, high: 1, thick: 0.95 },
-  { from: 0.7, to: 1.3, late: 0.42, high: 0.2, thick: 0.6 },
-] as const;
+/** The picture follows it down, so many pixels. */
+const TILTS = { from: 0.35, to: 0.7, by: 200 } as const;
 /** Next to the fire the lamps are nothing. */
 const LAMPS_LEFT = 0.38;
 
+function cindrakeAt(age: number): Actor {
+  const still = pushesFromBehind(PUSHED[33]);
+  if (age <= 0) return still;
+  const { to, high, takes, turns } = OFF_THE_BENCH,
+    k = clamp(age / takes),
+    lands = bump(age, takes - 0.02, takes + 0.3),
+    looks = ease(age, 0.95, 1.1),
+    looksUp = ease(age, 1.32, 1.46);
+  return {
+    ...{ id: "cindrake", mood: "surprised", spoon: undefined },
+    facing: age < turns ? "left" : "down",
+    mouth: age < 0.95 ? "agape" : "small",
+    at: {
+      ...{ x: mix(still.at.x, to.x, k), y: mix(still.at.y, to.y, k) },
+      up: mix(still.at.up, 0, k),
+    },
+    lifted: 4 * high * k * (1 - k),
+    ...(age < LETS_GO ? { spoon: { arm: "armR", turn: 98 } } : {}),
+    // Thrown up, then the one that held the spoon before its face.
+    arms:
+      age < turns
+        ? still.arms
+        : [
+            arm("armL", {
+              ...{ upper: mix(128, 30, ease(age, 0.6, 0.85)) },
+              fore: mix(150, 14, ease(age, 0.6, 0.85)),
+            }),
+            arm("armR", {
+              upper: mix(mix(128, 40, ease(age, 0.6, 0.85)), 62, looks),
+              fore: mix(mix(150, 24, ease(age, 0.6, 0.85)), 148, looks),
+            }),
+          ],
+    ...{ tail: k < 1 ? TAILS.streams : TAILS.low, flame: 0.85 },
+    ...(k === 1 ? { sits: 1 } : {}),
+    gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down" : undefined,
+    rim: { from: 160, wide: 50, color: "#ffb347", power: bump(age, 0, 1) },
+    act(s) {
+      s.squash(1 + 0.12 * lands, 1 - 0.16 * lands);
+      if (age < turns) leansBack(s, mix(-13, 26, ease(age, 0, 0.16)));
+      else tilts(s, 9 * looks * (1 - looksUp));
+    },
+  };
+}
 const slam: KitchenShot = {
-  ...{ shot: 37, seconds: 1.5, still: 0.46 },
+  ...{ shot: 37, seconds: 1.8, still: 0.38 },
   cast: ["cindrake", "voltkit"],
   faces: {
-    cindrake: [{ from: 0, mood: "surprised" }],
-    voltkit: [{ from: 0, mood: "normal" }],
+    cindrake: [
+      { from: 0, mood: "determined" },
+      { from: GOES_OFF, mood: "surprised" },
+      { from: GOES_OFF + 0.95, mood: "surprised", gaze: "down" },
+      { from: GOES_OFF + 1.39, mood: "surprised", gaze: "up" },
+    ],
+    voltkit: [{ from: 0, mood: "surprised" }],
   },
-  shows(t, { blast, box, tumblingBox, skirt, spoon, flour }) {
+  shows(t, { blast, box, burningNut, tumblingBox, spoon, flour }) {
     const age = t - GOES_OFF,
-      hit = Math.max(0, age - 0.06),
+      hit = Math.max(0, age - 0.03),
       burns = bump(age, 0, 1),
-      k = clamp(age / BLOWN_OFF.takes),
-      gone = 1 - (1 - k) ** 1.5,
-      lands = bump(age, BLOWN_OFF.takes - 0.02, BLOWN_OFF.takes + 0.3),
-      at = {
-        x: mix(BLOWN_OFF.from.x, BLOWN_OFF.to.x, gone),
-        y: mix(BLOWN_OFF.from.y, BLOWN_OFF.to.y, gone),
-        up: 0,
-      },
       evening: Evening = {
-        ...{ ...ALL_LIT, fire: 1 - ease(t, 0.35, DOOR.to) },
+        ...ALL_LIT,
+        // It ducks, and is blown out by its own draft when the door falls.
+        fire: (1 - 0.55 * bump(t, 0, 0.3)) * (1 - ease(t, 0.7, DOOR.to)),
         lamps: ALL_LIT.lamps.map((v) => v * (1 - (1 - LAMPS_LEFT) * burns)),
-      };
+      },
+      tilted = TILTS.by * ease(age, TILTS.from, TILTS.to);
     return {
-      lens: alongBench(
-        { x: OVEN.face, y: 1.25, up: BENCH.tall },
-        { focal: 6900, on: { x: 735, y: 1000 }, aside: 2.4 },
-      ),
+      lens: overThem(onBench(PUSHED[33] + 0.2), {
+        ...{ focal: 3200, on: { x: 610, y: 1170 - tilted } },
+      }),
       ovenOpen: 1 - ease(t, DOOR.from, DOOR.to) ** 2,
       ...{ evening, covers: flourLies(flour), dusted: 0.9 },
       things: [
+        ...(age < 0
+          ? [burningNut(NUT_GOES_OFF, { t, turn: 20, fast: 0.6 })]
+          : []),
         {
-          ...{ at: BLAST_AT, shadow: [0, 0] },
-          ...{ surfaces: () => [], lights: [blast.light(BLAST_AT, age)] },
+          ...{ at: NUT_GOES_OFF, shadow: [0, 0] },
+          surfaces: () => [],
+          lights: [blast.light(NUT_GOES_OFF, age)],
         },
         ...(hit === 0
-          ? [box(9, onBench(BOX_WAS))]
-          : THROWN.box * hit < GONE
+          ? [box(9, onBench(PUSHED[33]))]
+          : hit < GONE.box
             ? [
-                tumblingBox(
-                  {
-                    ...onBench(BOX_WAS, BENCH.lane + THROWN.aside * hit),
-                    up: 0.45 + THROWN.box * hit,
-                  },
-                  { roll: -300 * hit, stands: 0, tilt: -120 * hit },
-                ),
+                tumblingBox(flown(BOX_FLIES, hit), {
+                  ...{ roll: -60 * hit, stands: 0, tilt: -150 * hit },
+                }),
               ]
             : []),
-        ...SKIRTS.flatMap(({ from, to, late, high, thick }) =>
-          skirt(mix(from, to, 1 - Math.exp(-3 * (age - late))), age - late, {
-            ...{ high, thick },
-          }),
-        ),
-        ...(hit
+        ...(age >= LETS_GO && age < GONE.spoon
           ? [
               spoon(
-                { ...SPOON_WAS, up: SPOON_WAS.up + 2.4 * hit },
-                SPOON_HELD + 700 * hit,
+                flown(SPOON_FLIES, age - LETS_GO),
+                98 + 620 * (age - LETS_GO),
               ),
             ]
           : []),
       ],
       actors: [
-        {
-          ...{ id: "cindrake", facing: "right", mood: "surprised" },
-          ...{ at, mouth: "agape", flame: 0.85 },
-          arms: [arm("armL", SIDE.farReaches), arm("armR", SIDE.reaches)],
-          // (In its paw until the blast knocks it out.)
-          spoon: hit ? undefined : { arm: "armR", turn: SPOON_HELD },
-          ...{
-            tail: FLUNG,
-            legs: OFF_ITS_FEET,
-            lifted: 4 * BLOWN_OFF.high * k * (1 - k),
-          },
-          rim: { from: 25, wide: 26, color: "#ffb347", power: burns },
-          act(s) {
-            leansBack(s, 17 - 9 * ease(age, BLOWN_OFF.takes, 1.1));
-            s.squash(1 + 0.12 * lands, 1 - 0.16 * lands);
-            bows(s, -4);
-            // Its flame is blown back, away from the fire.
-            s.p.flame.rotation -= 0.5 * (1 - ease(age, 0.5, 1));
-          },
-        },
-        ...(THROWN.voltkit * hit < GONE
-          ? [
-              {
-                ...({ id: "voltkit", facing: "up", mood: "normal" } as const),
-                ...{ at: VOLTKIT_WAS, floured: 1 },
-                ...{ tail: TAILS.stiff, lifted: THROWN.voltkit * hit },
-                // (A mitt on the box, until it is thrown.)
-                arms: hit ? both(FRONT.up) : both(FRONT.hangs, FRONT.out),
-              },
-            ]
-          : []),
+        cindrakeAt(age),
+        ...(hit < GONE.voltkit ? [voltkitAt(hit)] : []),
       ],
     };
   },
   over(c, t, { blast }, { lens }) {
-    drawBlastScatter(c, lens, { ...BLAST_AT, y: 1.6 }, t - GOES_OFF);
-    blast.draw(c, lens, BLAST_AT, t - GOES_OFF);
+    drawBlastScatter(c, lens, { ...NUT_GOES_OFF, y: 1.6 }, t - GOES_OFF);
+    blast.draw(c, lens, NUT_GOES_OFF, t - GOES_OFF);
   },
 };
+function voltkitAt(hit: number): Actor {
+  const still = holdsBehind(PUSHED[33]);
+  if (!hit) return still;
+  return {
+    ...{ ...still, at: flown(VOLTKIT_FLIES, hit) },
+    ...{ arms: both(FRONT.up), tail: TAILS.stiff },
+    act: (s) => s.spin(0.9 * hit),
+  };
+}
 export const SLAM: readonly KitchenShot[] = [slam];

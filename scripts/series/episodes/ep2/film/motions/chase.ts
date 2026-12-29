@@ -1,14 +1,13 @@
 /** The chase, from the lunge to the burning nut in the air: shots 25 to 28 and
  *  30 to 36. (24, 29 and 37 move by themselves: shots/chase.ts, slam.ts.) */
-import { both, posesOf, SIDE } from "../../../../engine/arm-poses";
+import { allWhite, sparkDart } from "./spark";
+import { both, posesOf } from "../../../../engine/arm-poses";
 import type { ArmPose } from "../../../../engine/arms";
 import { tuckedLegs } from "../../../../engine/legs";
-import { newCanvas } from "../../../../engine/paint";
 import type { TailPose } from "../../../../engine/tail-chain";
 import { tailThrough } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
-import { bolt } from "../../../../props/skills";
 import { poseIn } from "../../cast/line-pose";
 import { bows, leansBack } from "../../cast/leaning";
 import { MOSSLOTH_LINES } from "../../cast/mossloth-poses";
@@ -21,12 +20,10 @@ import {
   MOSSLOTH,
   onBench,
   PYRANDA_ALONE,
-  SACK,
-  VOLTKIT_FLOURED,
 } from "../../kitchen-map";
 import { drawEmbers } from "../../kitchen/embers";
 import { drawFlourFalling } from "../../kitchen/flour-burst";
-import { lands, type Place } from "../../kitchen/lens";
+import type { Place } from "../../kitchen/lens";
 import { drawNutTrail } from "../../kitchen/nut-trail";
 import { theShot } from "../../plan/timed";
 import { bagStays } from "../../shots/bag-stays";
@@ -34,12 +31,10 @@ import { overFlour } from "../../shots/over-flour";
 import {
   AT_THE_HALT,
   BOX_HALTS,
-  BY_THE_OVEN,
-  darts,
-  IN_THE_AIR,
   plowedUp,
   SLIPS_ON,
 } from "../../shots/toward-oven";
+import { NUT_GOES_OFF, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
 import type { Motion } from "../motion";
@@ -142,99 +137,6 @@ const dropsTheBag: Motion = {
           : []),
       ],
     };
-  },
-};
-
-const SPARK = { leaves: 0.22, hits: 0.7 } as const;
-/** The picture of the burst, as old as it is at the cut to the white one. */
-const CUT_AT = 0.3;
-const sparkDart: Motion = {
-  who({ t }) {
-    const casts = ease(t, SPARK.leaves - 0.1, SPARK.leaves),
-      ducks = ease(t, 0.34, 0.48),
-      back = jolt(t, SPARK.leaves, 20, 9);
-    return {
-      voltkit: {
-        arms: armsThrough(
-          [
-            { at: -1, arms: both(SIDE.farReaches, SIDE.runs) },
-            {
-              ...{ at: SPARK.leaves - 0.12, over: 0.1 },
-              arms: both({ upper: 90, fore: 94 }, SIDE.behind),
-            },
-          ],
-          t,
-        ),
-        act(s) {
-          leansBack(s, 14 * (1 - casts) + 2.5 * back);
-        },
-      },
-      cindrake: {
-        anew: true,
-        flame: mix(1, 0.55, ducks),
-        act(s) {
-          s.squash(1 + 0.12 * ducks, 1 - 0.2 * ducks);
-          s.p.head.y += 5 * ducks;
-        },
-      },
-    };
-  },
-  over(c, t, { burst }, { lens }) {
-    const k = (t - SPARK.leaves) / (SPARK.hits - SPARK.leaves);
-    for (const [late, size, seen] of [
-      [0, 7, 1],
-      [0.14, 4, 0.75],
-      [0.27, 2.6, 0.5],
-    ] as const) {
-      const own = k - late;
-      if (own < 0 || k > 1.02) continue;
-      const { x, y } = lands(lens, darts(own));
-      bolt(
-        c,
-        x,
-        y,
-        size,
-        1.25 + 0.2 * Math.sin(own * 40),
-        seen * ease(own, 0, 0.06),
-      );
-    }
-    burst(c, lens, { ...SACK, up: BENCH.tall + 0.6 }, 0.62 * (t - SPARK.hits));
-  },
-};
-/** Nothing but flour, rolling slowly; then two eyes open in it. */
-const WHITE_OUT = { rolls: 0.75, opens: 0.85, blinks: 1.45 } as const;
-const allWhite: Motion = {
-  nears: 0,
-  who: ({ t }) => ({
-    voltkit: {
-      stares: true,
-      act: (s) =>
-        s.shut(
-          Math.max(
-            1 - ease(t, WHITE_OUT.opens, WHITE_OUT.opens + 0.14),
-            winksAt(t, [WHITE_OUT.blinks]),
-          ),
-        ),
-    },
-  }),
-  over(c, t, { burst }, { lens }) {
-    const { rolls } = WHITE_OUT,
-      thick = 1 - ease(t, rolls - 0.3, rolls);
-    if (!thick) return;
-    // (All of it is flour, so it billows from the middle, near to us.)
-    const flour = newCanvas(c.canvas.width, c.canvas.height);
-    flour.c.fillStyle = "#faf9f8";
-    flour.c.fillRect(0, 0, c.canvas.width, c.canvas.height);
-    burst(
-      flour.c,
-      { ...lens, focal: lens.focal * 1.5 },
-      { ...VOLTKIT_FLOURED, up: BENCH.tall + 0.35 },
-      CUT_AT + 0.55 * (t / 1.8) ** 0.6,
-    );
-    c.save();
-    c.globalAlpha = thick;
-    c.drawImage(flour.canvas, 0, 0);
-    c.restore();
   },
 };
 
@@ -562,14 +464,13 @@ const overThemAll: Motion = {
   scene({ t, lasts }, _, ready) {
     const k = t / lasts,
       at = {
-        x: mix(10.6, 0.5, k ** 0.85),
-        y: mix(IN_THE_AIR.y + 0.05, 1.3, k),
-        up: 1.62 + 1.35 * Math.sin(Math.PI * (0.12 + 0.62 * k)) - 0.75 * k,
+        x: mix(1.6, NUT_GOES_OFF.x, k ** 0.9),
+        y: mix(3.9, NUT_GOES_OFF.y, k ** 0.9),
+        up: mix(2.1, NUT_GOES_OFF.up, k) + 0.75 * Math.sin(Math.PI * k),
       };
     return {
       things: [
-        ...bagStays(ready),
-        ready.box(9, onBench(BY_THE_OVEN.box - 0.25 * k)),
+        ready.box(9, onBench(PUSHED[33])),
         ready.burningNut(at, { t, turn: mix(30, 55, k), fast: 1 }),
       ],
     };

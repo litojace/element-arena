@@ -1,4 +1,5 @@
 /** The kitchen, put together from kitchen-map.ts, for any lens. */
+import { swollen, type Swelling } from "./swelling-sack";
 import { newCanvas, paintProp, type Picture } from "../../../engine/paint";
 import { dust } from "../cast/floured";
 import {
@@ -339,12 +340,16 @@ export interface Covers {
   /** Before the bench's front, on the floor. */
   beforeBench?: readonly Surface[];
 }
+/** Hit and swelling, or burst already while the rest is still clean. */
+export type SackState = Swelling | "burst";
 export interface KitchenState {
   /** How far the oven's door stands open, 0 (shut) to 1. */
   ovenOpen: number;
   covers?: Covers;
   /** The sack has burst: it is empty, and dust lies on whatever stands near. */
   dusted?: boolean;
+  /** The sack, from the spark until it is empty. */
+  sack?: SackState;
   evening: Evening;
   cast?: readonly InRoom[];
 }
@@ -542,6 +547,13 @@ export async function paintKitchen(look = SWEET) {
     shadowUnder(it.at, ...it.shadow),
     ...it.surfaces(lens),
   ];
+  const withSack = (goods: Goods, sack?: SackState): Goods =>
+    sack
+      ? {
+          ...goods,
+          sack: sack === "burst" ? dusty.sack : swollen(goods.sack, sack),
+        }
+      : goods;
   /** What stands on the bench and who is on it or before it, the furthest
    *  first. */
   function onBench(
@@ -607,7 +619,7 @@ export async function paintKitchen(look = SWEET) {
       ...onBench(
         lens,
         cast.filter((it) => !isBehindBench(it)),
-        state.dusted ? dusty : goods,
+        withSack(state.dusted ? dusty : goods, state.sack),
       ),
       ...lamps(lens, state.evening),
       ...(lens.looks === "wall" ? sacksInCorner(lens) : []),
