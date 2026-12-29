@@ -1,0 +1,123 @@
+/**
+ * Where each side of the box is, as numbers: its corner, and the ways its
+ * picture runs across it and down it. What is flat in box-wood.ts and box.ts
+ * is laid on these (box-in-view.ts).
+ */
+import { BOX } from "./box-size";
+import type { SeenBox, Spot3 } from "./box-view";
+
+export type SideName =
+  | "front"
+  | "back"
+  | "left"
+  | "right"
+  | "foot"
+  | "longRim"
+  | "shortRim"
+  | "top"
+  | "under";
+export interface Panel {
+  /** Whose picture lies on it. */
+  side: SideName;
+  /** Its picture's upper left corner. */
+  corner: Spot3;
+  across: Spot3;
+  down: Spot3;
+  wide: number;
+  high: number;
+}
+
+export const spotOn = (
+  { corner, across, down }: Panel,
+  left: number,
+  low: number,
+): Spot3 => [
+  corner[0] + across[0] * left + down[0] * low,
+  corner[1] + across[1] * left + down[1] * low,
+  corner[2] + across[2] * left + down[2] * low,
+];
+/** The way it looks: outward. */
+export const outOf = ({ across: a, down: d }: Panel): Spot3 => {
+  const out = [
+      a[1] * d[2] - a[2] * d[1],
+      a[2] * d[0] - a[0] * d[2],
+      a[0] * d[1] - a[1] * d[0],
+    ] as const,
+    long = Math.hypot(...out);
+  return [out[0] / long, out[1] / long, out[2] / long];
+};
+export const corners = (panel: Panel): Spot3[] => {
+  const { wide, high } = panel;
+  return [
+    spotOn(panel, 0, 0),
+    spotOn(panel, wide, 0),
+    spotOn(panel, wide, high),
+    spotOn(panel, 0, high),
+  ];
+};
+export const isSeen = (seen: SeenBox, panel: Panel) =>
+  seen.faces(panel.corner, outOf(panel));
+
+const RIGHT: Spot3 = [1, 0, 0],
+  LEFT: Spot3 = [-1, 0, 0],
+  DOWN: Spot3 = [0, -1, 0],
+  AWAY: Spot3 = [0, 0, 1],
+  NEARER: Spot3 = [0, 0, -1];
+export type Block = Record<
+  "front" | "back" | "left" | "right" | "top" | "under",
+  Panel
+>;
+/** The sides of a block round the box's upright middle. */
+const block = (
+  half: number,
+  deep: number,
+  from: number,
+  to: number,
+  names: Record<keyof Block, SideName>,
+): Block => {
+  const high = to - from,
+    long = { wide: half * 2, high, down: DOWN },
+    short = { wide: deep * 2, high, down: DOWN },
+    flat = { wide: half * 2, high: deep * 2, across: RIGHT };
+  return {
+    front: {
+      ...long,
+      side: names.front,
+      corner: [-half, to, -deep],
+      across: RIGHT,
+    },
+    back: { ...long, side: names.back, corner: [half, to, deep], across: LEFT },
+    right: {
+      ...short,
+      side: names.right,
+      corner: [half, to, -deep],
+      across: AWAY,
+    },
+    left: {
+      ...short,
+      side: names.left,
+      corner: [-half, to, deep],
+      across: NEARER,
+    },
+    top: { ...flat, side: names.top, corner: [-half, to, deep], down: NEARER },
+    under: {
+      ...flat,
+      side: names.under,
+      corner: [-half, from, -deep],
+      down: AWAY,
+    },
+  };
+};
+const { half, tall, lid, deep, over } = BOX;
+export const BODY = block(half, deep / 2, 0, tall, {
+  ...{ front: "front", back: "back", left: "left", right: "right" },
+  // (Its top is open, under the lid: box-in-view.ts.)
+  ...{ top: "top", under: "foot" },
+});
+/** The lid, lifted by `up`. */
+export const lidOf = (up = 0) =>
+  block(half + over, deep / 2 + over, tall + up, tall + lid + up, {
+    ...{ front: "longRim", back: "longRim" },
+    ...{ left: "shortRim", right: "shortRim" },
+    ...{ top: "top", under: "under" },
+  });

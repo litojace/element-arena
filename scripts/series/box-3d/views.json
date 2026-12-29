@@ -1,0 +1,25 @@
+{
+  "front": { "label": "The front (as today)", "view": {} },
+  "right": { "label": "Three-quarter, its right side", "view": { "turn": 35 } },
+  "left": { "label": "Three-quarter, its left side", "view": { "turn": -35 } },
+  "side": { "label": "Its right side", "view": { "turn": 90 } },
+  "back": { "label": "Its back", "view": { "turn": 180 } },
+  "above": {
+    "label": "From above, standing over it",
+    "view": { "above": 52, "far": 420, "turn": 12 }
+  },
+  "below": {
+    "label": "From below, held overhead",
+    "view": { "above": -38, "far": 420, "turn": 20 }
+  },
+  "tipped": {
+    "label": "Tipped toward us",
+    "view": { "turn": 28, "tilt": 24 },
+    "roll": -12
+  },
+  "tumbling": {
+    "label": "Tumbling in the air",
+    "view": { "turn": -40, "tilt": -42, "above": 0 },
+    "roll": 28
+  }
+}

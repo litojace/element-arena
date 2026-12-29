@@ -7,6 +7,8 @@
 import type { Point } from "./arms";
 import { MARK_INK, measureMarks, type Marked, type MarksSeen } from "./marks";
 import type { Placed } from "./stage";
+import { BOX } from "../props/box-size";
+import type { SeenBox } from "../props/box-view";
 import type { Studio } from "./studio";
 
 /** The box and what is on it: every one, wherever a box is drawn. */
@@ -102,9 +104,24 @@ export function markNearEar(studio: Studio, rx: number, ry: number) {
     })),
   ]);
 }
-/** The box: the pen is at the middle of its foot. */
-export function markBox(studio: Studio) {
-  for (const name of ON_BOX) mark(studio, name, BOX_SPOTS[name]);
+/** The box: the pen is at the middle of its foot. What is written on it is on
+ *  its front, which may be turned away. */
+export function markBox(studio: Studio, seen: SeenBox) {
+  const front = -BOX.deep / 2,
+    isRead = seen.faces([0, 0, front], [0, 0, -1]);
+  for (const name of ON_BOX) {
+    if (name !== "the box" && !isRead) continue;
+    // (All of it from its middle, whichever side is to us.)
+    const deep = name === "the box" && !isRead ? 0 : front;
+    mark(
+      studio,
+      name,
+      BOX_SPOTS[name].map((spot) => {
+        const [x, y] = seen.at([spot.x, -spot.y, deep]);
+        return { x, y };
+      }),
+    );
+  }
 }
 /** What of them all is seen in the frame that `draw` makes. */
 export const measureSubjects = async (

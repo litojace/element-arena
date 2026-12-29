@@ -1,0 +1,206 @@
+/**
+ * The box as it is seen from anywhere: each side that faces the camera, its
+ * picture laid in that side's own perspective, the ropes over them, the light
+ * for how it is turned. (Where things land: box-view.ts.)
+ */
+import type { Picture } from "../engine/paint";
+import { squeezed } from "../engine/squeezed";
+import { layOnPanel, trace, type Point } from "../engine/perspective";
+import type { Box } from "./box";
+import { litBy, PAINTED, shadeFor } from "./box-light";
+import {
+  BODY,
+  corners,
+  isSeen,
+  lidOf,
+  outOf,
+  spotOn,
+  type Block,
+  type Panel,
+  type SideName,
+} from "./box-panels";
+import { drawBows, drawRopes, type RopeRun } from "./box-rope";
+import { sprungBoard } from "./box-side-board";
+import { BOX } from "./box-size";
+import type { SeenBox, Spot3 } from "./box-view";
+import { SEAMS } from "./box-wood";
+
+/** How it is held together just now. */
+export interface BoxState {
+  /** Its lid is lifted so far off the rim. */
+  lid: number;
+  /** The board of its right-hand side is sprung out so far: 1 is a good knock. */
+  side?: number;
+  /** How far the whole picture of it is turned, in radians, for the light. */
+  roll?: number;
+}
+/** The box's own line, as its painting comes out (paintProp). */
+const LINE = { color: "#5e3f28", wide: 1.3 } as const;
+/** Between two boards of what lies flat. */
+const SEAM = { color: "rgba(84,53,31,.75)", wide: 0.8 } as const;
+const SEAMS_OF: Partial<Record<SideName, readonly number[]>> = {
+  ...{ top: SEAMS.top, under: SEAMS.top, foot: SEAMS.foot },
+};
+const DARK_INSIDE = "#2a1710";
+
+export function drawBoxSeen(
+  c: CanvasRenderingContext2D,
+  { sides, bow }: Box,
+  seen: SeenBox,
+  { lid: up, side = 0, roll = 0 }: BoxState,
+) {
+  const outline = (points: readonly Point[]) => {
+    trace(c, points);
+    c.lineJoin = "round";
+    c.lineWidth = LINE.wide;
+    c.strokeStyle = LINE.color;
+    c.stroke();
+  };
+  const flat = (spots: readonly Spot3[], color: string) => {
+    trace(
+      c,
+      spots.map((spot) => seen.at(spot)),
+    );
+    c.fillStyle = color;
+    c.fill();
+  };
+  function lay(panel: Panel) {
+    const { wide, high } = panel,
+      edge = corners(panel).map((spot) => seen.at(spot));
+    layOnPanel(
+      c,
+      onPanel(asLarge(c, sides[panel.side], edge), panel),
+      { wide, high },
+      (left, low) => seen.at(spotOn(panel, left, low)),
+    );
+    seams(panel);
+    trace(c, edge);
+    c.fillStyle = shadeFor(
+      litBy(seen.inRoom(outOf(panel)), roll),
+      panel.side === "top" ? PAINTED.flat : PAINTED.upright,
+    );
+    c.fill();
+    outline(edge);
+  }
+  /** The lines between the boards of a side that lies flat. */
+  function seams(panel: Panel) {
+    for (const low of SEAMS_OF[panel.side] ?? []) {
+      const at = low + panel.high / 2;
+      c.beginPath();
+      c.moveTo(...seen.at(spotOn(panel, 0, at)));
+      c.lineTo(...seen.at(spotOn(panel, panel.wide, at)));
+      c.lineWidth = SEAM.wide;
+      c.strokeStyle = SEAM.color;
+      c.stroke();
+    }
+  }
+  /** The sides of a block, and the ropes over them: first those round its far
+   *  sides, of which only what stands out past the wood stays in sight. */
+  function drawBlock(
+    block: Partial<Block>,
+    ropes: Partial<Record<keyof Block, RopeRun>>,
+  ) {
+    const all = (Object.keys(block) as (keyof Block)[]).map((name) => ({
+      panel: block[name]!,
+      ropes: ropes[name],
+      isNear: isSeen(seen, block[name]!),
+    }));
+    for (const { ropes, isNear } of all)
+      // (It sits on those under its foot.)
+      if (ropes && !isNear && ropes !== "foot") drawRopes(c, seen, ropes, up);
+    for (const { panel, isNear } of all) if (isNear) lay(panel);
+    for (const { ropes, isNear } of all)
+      if (ropes && isNear) drawRopes(c, seen, ropes, up);
+  }
+  function body() {
+    const { top, right, ...rest } = BODY;
+    drawBlock(side ? rest : { ...rest, right }, {
+      ...{ front: "front", back: "back", under: "foot" },
+    });
+    if (up > 0 && isSeen(seen, top)) mouth();
+  }
+  /** What the lid shuts on: the planks' own thickness round a dark inside. */
+  function mouth() {
+    const { half, tall, deep } = BOX,
+      inside = (thick: number, down = 0): Spot3[] => [
+        [-half + thick, tall - down, deep / 2 - thick],
+        [half - thick, tall - down, deep / 2 - thick],
+        [half - thick, tall - down, -deep / 2 + thick],
+        [-half + thick, tall - down, -deep / 2 + thick],
+      ];
+    flat(corners(BODY.top), "#d7a266");
+    outline(corners(BODY.top).map((spot) => seen.at(spot)));
+    c.save();
+    flat(inside(5), DARK_INSIDE);
+    c.clip();
+    const [a, b] = inside(5),
+      [d, e] = inside(5, 14);
+    flat([a, b, e, d], "#6d4427");
+    c.restore();
+    outline(inside(5).map((spot) => seen.at(spot)));
+  }
+  const isBowsSide = isSeen(seen, lidOf(up).front);
+  function lid() {
+    // Behind it, only what stands out past its edge stays in sight.
+    if (!isBowsSide) drawBows(c, seen, bow, up);
+    drawBlock(lidOf(up), { front: "lidFront", back: "lidBack", top: "lidTop" });
+  }
+  /** The board that makes its right-hand side, its foot where it was. */
+  function board() {
+    if (!side) return;
+    for (const { spots, panel, color } of sprungBoard(side)) {
+      if (!seen.faces(spots[0], outOf(panel))) continue;
+      if (color) flat(spots, color);
+      else lay(panel);
+      outline(spots.map((spot) => seen.at(spot)));
+    }
+  }
+  c.save();
+  // Neither covers what is on the camera's side of the cut between them.
+  const parts = isSeen(seen, BODY.right) ? [body, board] : [board, body];
+  const all = seen.faces([0, BOX.tall, 0], [0, 1, 0])
+    ? [...parts, lid]
+    : [lid, ...parts];
+  for (const draw of all) draw();
+  // (Their ends hang down over its front.)
+  if (isBowsSide) drawBows(c, seen, bow, up);
+  c.restore();
+}
+/** A side's picture, no finer than it is drawn here: on these four corners. */
+function asLarge(
+  c: CanvasRenderingContext2D,
+  picture: Picture,
+  [a, b, d, e]: readonly Point[],
+) {
+  const { a: right, b: down } = c.getTransform(),
+    pixels = Math.hypot(right, down),
+    long = (p: Point, q: Point) =>
+      Math.hypot(q[0] - p[0], q[1] - p[1]) * pixels;
+  return squeezed(
+    picture,
+    Math.max(long(a, b), long(e, d)),
+    Math.max(long(a, e), long(b, d)),
+  );
+}
+/** A side's picture is drawn about the middle of its foot, a lying one's about
+ *  its middle: here from its corner. */
+const onPanel = (picture: Picture, { side, wide, high }: Panel): Picture => ({
+  ...picture,
+  x: picture.x + wide / 2,
+  y: picture.y + (LYING.has(side) ? high / 2 : high),
+});
+const LYING: ReadonlySet<Panel["side"]> = new Set(["top", "under", "foot"]);
+
+/** The outline of all of it that is seen, as a path: for what lies on it. */
+export function boxPath(seen: SeenBox) {
+  const path = new Path2D();
+  for (const block of [BODY, lidOf()])
+    for (const panel of Object.values(block)) {
+      if (!isSeen(seen, panel)) continue;
+      corners(panel).forEach((spot, i) =>
+        path[i ? "lineTo" : "moveTo"](...seen.at(spot)),
+      );
+      path.closePath();
+    }
+  return path;
+}
