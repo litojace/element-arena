@@ -37,7 +37,7 @@ LUMP = {"up": 61, "half": (17, 10, 14)}
 #: and behind it, and how far the arm bows out past the pipe.
 ARMS = [(70, 79, 78, 7), (64, 65, 59.5, 11), (57, 46, 41.5, 11), (51, 24, 21, 7)]
 #: Behind the pipe the right arms end lower than the left ones, side by side.
-BESIDE = 10.5
+BESIDE = 11.2
 
 INK, ARM_COLORS = (0.09, 0.05, 0.17), [(0.30, 0.22, 0.62), (0.42, 0.33, 0.78)]
 PINK, IRON, WOOD = (1, 0.5, 0.82), (0.66, 0.65, 0.74), (0.62, 0.42, 0.33)
