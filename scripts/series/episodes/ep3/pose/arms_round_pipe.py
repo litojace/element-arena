@@ -28,7 +28,7 @@ TALL = 85
 #: is in its middle, and how high its middle is.
 SHOT = {"wide": 3.1, "y": -0.52, "up": 0.62}
 #: Where Coilemur stands, on the roof: right of the pipe, nearer to us.
-COILEMUR = {"x": 5.5, "y": -0.9}
+COILEMUR = {"x": 5.75, "y": -0.79}
 
 #: The pipe's cap: so much wider than it, and so deep.
 CAP = {"wider": 1.5, "deep": 0.14}
