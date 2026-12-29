@@ -1,0 +1,151 @@
+diff -ru -x '*.mp3' scripts/series/episodes/ep1/nine.ts scripts/series/episodes/ep1/nine.ts
+--- scripts/series/episodes/ep1/nine.ts	2026-12-29 03:19:25.376680248 +0000
++++ scripts/series/episodes/ep1/nine.ts	2026-12-29 03:29:42.106211076 +0000
+@@ -140,8 +140,8 @@
+   ],
+   soundWords: [],
+   sounds: [
+-    { kind: "birds", at: 0, for: NINE.seconds },
+-    { kind: "sleep-breath", at: 0, for: 3.6, loud: 0.8 },
++    { kind: "lone-bird", at: 0, for: NINE.seconds },
++    { kind: "sleep-breath", at: 0, for: 3.6, loud: 0.3 },
+     { kind: "startled", at: NINE.wakes + 0.02 },
+     // Each head shakes in its own way; the slowest comes last.
+     { kind: "shake-quick", at: NINE.shakes.voltkit.at },
+diff -ru -x '*.mp3' scripts/series/episodes/ep1/second-step.ts scripts/series/episodes/ep1/second-step.ts
+--- scripts/series/episodes/ep1/second-step.ts	2026-12-29 03:19:25.378088249 +0000
++++ scripts/series/episodes/ep1/second-step.ts	2026-12-29 03:31:15.977908577 +0000
+@@ -70,18 +70,12 @@
+       loud: 0.8,
+     },
+     {
+-      kind: "wind",
+-      at: STEP.night,
+-      for: STEP.seconds - STEP.night,
+-      loud: 0.6,
+-    },
+-    {
+       kind: "fire",
+       at: STEP.night,
+       for: STEP.black - STEP.night,
+       loud: 0.5,
+     },
+-    { kind: "sleep-breath", at: STEP.night + 0.15, for: 3.4 },
++    { kind: "sleep-breath", at: STEP.night + 0.15, for: 3.4, loud: 0.45 },
+   ],
+   outdoors: [{ from: 0, to: STEP.seconds }],
+   music: [{ from: 0.1, to: STEP.seconds, piece: "lullaby" }],
+diff -ru -x '*.mp3' scripts/series/episodes/ep1/the-eye.ts scripts/series/episodes/ep1/the-eye.ts
+--- scripts/series/episodes/ep1/the-eye.ts	2026-12-29 03:19:25.470088254 +0000
++++ scripts/series/episodes/ep1/the-eye.ts	2026-12-29 03:29:42.110230376 +0000
+@@ -55,14 +55,8 @@
+     { ...word("PART 2 →", EYE.part2, EYE.seconds), stays: true },
+   ],
+   sounds: [
+-    { kind: "birds", at: 0, for: EYE.still },
+-    // Hardly there; so that when everything stops, it is heard to.
+-    {
+-      kind: "still-air",
+-      at: EYE.still - 0.3,
+-      for: EYE.freeze - EYE.still + 0.3,
+-    },
+-    { kind: "far-breath", at: EYE.still + 0.5, for: 3.7 },
++    { kind: "lone-bird", at: 0, for: EYE.still },
++    { kind: "dread", at: EYE.still + 0.2, for: EYE.freeze - EYE.still - 0.2 },
+     { kind: "ink", at: EYE.soaks },
+     { kind: "eye-opens", at: EYE.opens },
+     ...[0, 1, 4, 7].map((i) => ({
+diff -ru -x '*.mp3' scripts/series/sound/beds.ts scripts/series/sound/beds.ts
+--- scripts/series/sound/beds.ts	2026-12-29 03:19:25.484850644 +0000
++++ scripts/series/sound/beds.ts	2026-12-29 03:29:42.102531807 +0000
+@@ -25,6 +25,7 @@
+   "thunder-far": { loud: -5, under: 3, hush: 8 },
+   wind: { loud: -2.3, under: 1.5, hush: 6.7 },
+   birds: { loud: -3, under: 3, hush: 18 },
++  "lone-bird": { loud: -3, under: 3, hush: 18 },
+   crickets: { loud: -3, under: 3, hush: 18 },
+ } as const satisfies Record<string, Level>;
+ export type Bed = keyof typeof BEDS;
+diff -ru -x '*.mp3' scripts/series/sound/foley-camp.ts scripts/series/sound/foley-camp.ts
+--- scripts/series/sound/foley-camp.ts	2026-12-29 03:19:25.484850644 +0000
++++ scripts/series/sound/foley-camp.ts	2026-12-29 03:29:42.110434373 +0000
+@@ -70,6 +70,26 @@
+     98,
+     (t) => 0.028 * (1 + 0.25 * Math.sin(t * 0.9)) * Math.min(1, t / 1.2),
+   );
++/** Two notes too near each other, thin as glass, that lean closer: a tone and
++ *  no air, so that nothing in it roars. */
++function dread(seconds: number) {
++  return sound(seconds, (t) => {
++    const grows = Math.min(1, t / 3.2) ** 1.6,
++      shivers = 1 + 0.18 * Math.sin(2 * Math.PI * 5.2 * t) * grows;
++    const notes = [
++      [293.7, 0.34],
++      [311.1, 0.26 * grows],
++      [587.3, 0.12],
++      [622.3, 0.1 * grows],
++      [146.8, 0.4],
++    ];
++    const sings = notes.reduce(
++      (sum, [hz, loud]) => sum + loud * Math.sin(2 * Math.PI * hz * t),
++      0,
++    );
++    return sings * shivers * grows * 0.075 * envelope(t, seconds, 0.05, 0.9);
++  });
++}
+ /** A wet blink. */
+ function eyeOpens() {
+   const random = randomFrom(96);
+@@ -98,6 +118,7 @@
+   "sleep-breath": (s) => sleepers(s.for ?? 6),
+   "far-breath": (s) => breaths(s.for ?? 8, 3.7, 520, 95).map((v) => v * 0.55),
+   "still-air": (s) => stillAir(s.for ?? 4),
++  dread: (s) => dread(s.for ?? 6),
+   ink,
+   "eye-opens": eyeOpens,
+   "arm-down": armDown,
+diff -ru -x '*.mp3' scripts/series/sound/weather.ts scripts/series/sound/weather.ts
+--- scripts/series/sound/weather.ts	2026-12-29 03:19:25.506088257 +0000
++++ scripts/series/sound/weather.ts	2026-12-29 03:29:42.102243058 +0000
+@@ -12,7 +12,9 @@
+ const TAKES = {
+   "thunder-near": "near2",
+   "thunder-far": "far1",
+-  rain: "rain2",
++  rain: "rain3",
++  birds: "birds1",
++  "lone-bird": "hush1",
+ } as const;
+ export type Weather = keyof typeof TAKES;
+ export const isWeather = (kind: string): kind is Weather => kind in TAKES;
+@@ -24,7 +26,9 @@
+ const LEVEL: Record<Weather, number> = {
+   "thunder-near": -15,
+   "thunder-far": -15,
+-  rain: -26.2,
++  rain: -27.9,
++  birds: -29,
++  "lone-bird": -30,
+ };
+ /** Thunder starts where it is within so many dB of its loudest: with the
+  *  crack when it is near, with the first of its roll when it is far. */
+@@ -81,7 +85,7 @@
+     new URL(`./recordings/${take}.mp3`, import.meta.url),
+   );
+   const clear = bothEars(readRecording(file), withoutRumble);
+-  const cut = kind === "rain" ? clear : cutThunder(clear, STARTS_DB[kind]);
++  const cut = kind.startsWith("thunder") ? cutThunder(clear, STARTS_DB[kind as "thunder-near"]) : clear;
+   const heard = phoneWindows(cut);
+   const gain = fromDb(
+     LEVEL[kind] - (kind === "rain" ? together(heard) : loudest(heard)),
+@@ -120,8 +124,8 @@
+   at: number,
+   seconds?: number,
+ ): Stereo {
+-  if (kind !== "rain") return recorded(kind);
++  if (kind.startsWith("thunder")) return recorded(kind);
+   if (seconds === undefined)
+     throw new Error(`Rain at ${at} s: say for how long`);
+-  return looped(recorded("rain"), seconds, Math.abs(at));
++  return looped(recorded(kind), seconds, Math.abs(at));
+ }
