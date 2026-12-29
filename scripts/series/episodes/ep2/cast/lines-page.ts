@@ -84,7 +84,7 @@ export async function drawLines(fonts: FontUrls, which: keyof typeof SETS) {
     actors.settle([actor]);
     const { tails } = actors.studio;
     tails!.drawn.length = 0;
-    const cast = actors.stand([actor]);
+    const cast = actors.stand([actor], 0, lens);
     for (const it of tails!.drawn)
       faults.push(
         ...tailFaults(it.rest, it.chain, it.ground, [], it.lit).map(

@@ -18,6 +18,7 @@ import type { FigurePose } from "../../../engine/figures";
 import { newCanvas } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio } from "../../../engine/studio";
+import type { BoxView } from "../../../props/box-view";
 import { movedTail } from "../../../engine/tail-moves";
 import { createTails } from "../../../engine/tails";
 import { paintArms } from "../../../props/arms";
@@ -41,7 +42,8 @@ import {
 import { holdingFaults } from "./holding-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
 import { createWallShadow, type ThrownShadow } from "./wall-shadow";
-import type { Place } from "../kitchen/lens";
+import { boxViewOf } from "./box-where";
+import type { Lens, Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
 import { FLOUR_ON_FUR } from "../kitchen/flour";
@@ -201,6 +203,8 @@ export async function createActors(
     /** The lumps of it on somebody's shoulders. */
     crumbs = newCanvas(size.width, size.height);
   const wallShadow = createWallShadow(SHEET);
+  /** How the last `stand` saw each one's box. */
+  const boxViews = new Map<CharacterId, BoxView>();
   const absent = (id: CharacterId): Actor => ({
     ...{ id, facing: "down", at: { x: 0, y: 0, up: 0 } },
   });
@@ -246,7 +250,10 @@ export async function createActors(
     lostHolds: (actors: readonly Actor[]) =>
       actors.flatMap((it) =>
         it.box && !it.box.onHead
-          ? holdingFaults(placed(it), it.box, studio.armsDrawn)
+          ? holdingFaults(
+              ...([placed(it), it.box] as const),
+              ...([boxViews.get(it.id)!, studio.armsDrawn] as const),
+            )
           : [],
       ),
     /** Whose scarf lies over its chin, or under a raised arm, posed as the last `stand` drew them. */
@@ -280,8 +287,8 @@ export async function createActors(
     /** The box with that number, painted once. */
     boxOf: (number: ChalkNumber) => boxes.get(number)!,
     /** Draw them as they are `since` seconds after they settled, ready to
-     *  stand in the room. */
-    stand(actors: readonly Actor[], since = 0): InRoom[] {
+     *  stand in the room, as `from` sees them; none in the street. */
+    stand(actors: readonly Actor[], since = 0, from?: Lens): InRoom[] {
       const t = clock + since;
       actors = actors.map(withItsTail);
       studio.armsDrawn.length = 0;
@@ -290,16 +297,18 @@ export async function createActors(
         const p = placed(it),
           { figure, flame, eyes } = sheetsOf.get(it.id)!;
         const { box } = it,
+          view = box && boxViewOf(it, box, from),
           painted = boxes.get(box?.number ?? 9)!,
           hugs =
-            box && !box.onHead
-              ? drawsHeldBox(studio, painted, p, box)
+            box && view && !box.onHead
+              ? drawsHeldBox(studio, painted, p, box, view)
               : hugged(studio, chestnuts, p);
-        const view = SPRIG_VIEWS[it.facing],
+        if (view) boxViews.set(it.id, view);
+        const side = SPRIG_VIEWS[it.facing],
           drawsSprig = (behind: boolean) => {
             if (it.id === "mossloth" && !it.asInGame)
-              if (sprig.behind(view) === behind)
-                sprig.draw(c, t, studio, p, view, 1);
+              if (sprig.behind(side) === behind)
+                sprig.draw(c, t, studio, p, side, 1);
           };
         keep(figure, () => {
           drawsSprig(true);
@@ -317,7 +326,7 @@ export async function createActors(
           drawArmsOver(studio, arms, p);
           drawsSprig(false);
           if (box && !box.onHead && box.on === "far") drawsScrape(p, box)(c);
-          if (box?.onHead) boxOnItsHead(studio, painted, p, box);
+          if (view && box.onHead) boxOnItsHead(studio, painted, p, box, view);
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
         });
         if (it.floured || it.dusted) {

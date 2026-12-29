@@ -1,14 +1,14 @@
 /** In the page: where the box is in each shot, and how the camera sees it. For
  *  box-views.mts. */
 import type { Actor } from "../cast/actors";
+import type { InTheAir } from "../cast/box-alone";
+import { boxMiddle } from "../cast/box-where";
 import type { Ready } from "../clips/clip";
 import { boxSeen, type BoxSeen } from "../kitchen/box-seen";
 import type { Lens, Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
-import { CM } from "../kitchen/surfaces";
 import { BOX } from "../kitchen-map";
 import { timedShots } from "../plan/timed";
-import { onCrown } from "../../../props/on-crown";
 import { KITCHEN_SHOTS } from "../shots/all";
 import { MOTIONS } from "./motions";
 import { played } from "./played";
@@ -35,7 +35,7 @@ const nothing = (at: Place): InRoom => ({
 });
 const LAID = {
   box: (_: number, at: Place) => kept(at, "alone"),
-  tumblingBox: (at: Place, turn: number) => kept(at, "in the air", turn),
+  tumblingBox: (at: Place, { roll }: InTheAir) => kept(at, "in the air", roll),
   ...{ stuck: nothing, burningNut: nothing, bag: nothing },
   ...{ nut: nothing, spoon: nothing },
 };
@@ -51,22 +51,18 @@ const READY = new Proxy(LAID, {
 
 function ofActor(it: Actor, lens: Lens) {
   if (!it.box) return [];
-  const { at, box, id, facing } = it,
-    along = box.onHead ? onCrown({ x: 0, y: 0, tall: 1 }).x : box.x / CM,
-    up = box.onHead ? -onCrown({ x: 0, y: 0, tall: 1 }).y : box.up / CM;
+  const { box, id, facing } = it;
   return [
     {
-      at: {
-        ...(lens.looks === "wall"
-          ? { x: at.x + along, y: at.y }
-          : { x: at.x, y: at.y - along }),
-        up: at.up + up,
-      },
+      middle: boxMiddle(it, box, lens),
       how: `${id} (${facing}), ${box.onHead ? "on its head" : "held"}`,
       tip: box.tip ?? 0,
     },
   ];
 }
+/** (In the air it is told where its middle is; standing, its foot's.) */
+const middleOf = (at: Place, how: string): Place =>
+  how === "in the air" ? at : { ...at, up: at.up + BOX.tall / 2 };
 export function boxViews(): BoxView[] {
   return KITCHEN_SHOTS.flatMap((shot) => {
     const timed = timedShots()[shot.shot - 1],
@@ -78,11 +74,11 @@ export function boxViews(): BoxView[] {
         ...actors.flatMap((it) => ofActor(it, lens)),
         ...things.flatMap((it) => {
           const box = boxes.get(it);
-          return box ? [{ at: it.at, ...box }] : [];
+          return box ? [{ middle: middleOf(it.at, box.how), ...box }] : [];
         }),
-      ].map(({ at, how, tip }) => {
-        const middle = { ...at, up: at.up + BOX.tall / 2 },
-          far = lens.looks === "wall" ? lens.eye.y - at.y : lens.eye.x - at.x;
+      ].map(({ middle, how, tip }) => {
+        const far =
+          lens.looks === "wall" ? lens.eye.y - middle.y : lens.eye.x - middle.x;
         return {
           ...{ shot: shot.shot, t, how, tip, ...boxSeen(lens, middle) },
           wide: (BOX.wide * lens.focal) / far,

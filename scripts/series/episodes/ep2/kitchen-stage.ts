@@ -57,7 +57,7 @@ export async function createKitchenStage(
       const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
         inRoom = [
           ...things,
-          ...actors.stand(seen.map(underDust(dusted)), since),
+          ...actors.stand(seen.map(underDust(dusted)), since, lens),
         ];
       surfaces.lay(
         c,

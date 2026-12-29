@@ -6,7 +6,13 @@ import type { Actor } from "../../cast/actors";
 import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
 import { bows, tilts } from "../../cast/leaning";
 import { poseIn } from "../../cast/line-pose";
-import { BARE_CAKE, BENCH, BOX_LAST, floor } from "../../kitchen-map";
+import {
+  BARE_CAKE,
+  BENCH,
+  BOX_LAST,
+  BOX_LAST_STANDS,
+  floor,
+} from "../../kitchen-map";
 import { AT_THE_END } from "../../shots/after-slam";
 import { bagStays } from "../../shots/bag-stays";
 import { flourLies } from "../../shots/over-flour";
@@ -305,7 +311,7 @@ const setsItThere: Motion = {
     const lower = 0.14 * (1 - ease(t, 0, FETCH.down));
     return {
       things: [
-        ready.box(9, { ...BOX_LAST, up: BENCH.tall + lower }),
+        ready.box(9, { ...BOX_LAST, up: BENCH.tall + lower }, BOX_LAST_STANDS),
         ...(t < FETCH.back ? bagStays(ready) : []),
       ],
     };

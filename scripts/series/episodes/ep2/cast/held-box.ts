@@ -4,15 +4,18 @@
  * (engine/figure.ts), always at its one size.
  */
 import type { Box } from "../../../props/box";
-import { BOX as DRAWN } from "../../../props/box";
+import { boxPath, outerSpots } from "../../../props/box-in-view";
+import type { KnockedPlank } from "../../../props/box-knocked-plank";
+import { BOX as DRAWN } from "../../../props/box-size";
+import { seenBox, type BoxView } from "../../../props/box-view";
 import { drawBoxOnHead } from "../../../props/box-on-head";
 import { onCrown } from "../../../props/on-crown";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import type { Draw } from "../../../engine/within";
-import { BOX } from "../kitchen-map";
 import { CM } from "../kitchen/surfaces";
 import { drawTheBox } from "./box-drawing";
+import { UNIT } from "./box-unit";
 
 /** On its crown, where episode 1 has it. */
 export interface BoxOnHead {
@@ -36,9 +39,12 @@ export interface HeldBox {
   before?: boolean;
   /** What is in chalk on it: 9, later 8. */
   number?: ChalkNumber;
-  /** Something knocks from inside: how far the middle plank's right end is
-   *  out, 0 to 1. Nothing else on the box moves. */
-  knocked?: number;
+  /** Turned about its upright middle, in degrees: more shows more of its right
+   *  side. */
+  turned?: number;
+  /** Something knocks from inside: the one plank on that side is driven out.
+   *  Nothing else on the box moves. */
+  knocked?: KnockedPlank;
 }
 export type ChalkNumber = 8 | 9;
 export const CHALKED: readonly ChalkNumber[] = [9, 8];
@@ -48,8 +54,6 @@ export const CHALKED: readonly ChalkNumber[] = [9, 8];
 export const FRONT_IS_LOWER = 4;
 /** Under it, in cm. */
 export const BOX_SHADOW = [84, 74] as const;
-/** One of the drawing's units, in cm: its lid reaches 3 past each side. */
-export const UNIT = (BOX.wide * CM) / (2 * (DRAWN.half + 3));
 
 /** So much of its head's own tilt the box on it goes along with. */
 const RIDES = 0.5;
@@ -59,26 +63,23 @@ export function boxOnItsHead(
   box: Box,
   p: Placed,
   { tip = 0 }: BoxOnHead,
+  view: BoxView,
 ) {
   const { c, figures } = studio,
     { turn } = figures.joint(p.id, "head"),
-    at = onCrown(p, turn);
+    at = onCrown(p, turn),
+    roll = turn * RIDES + (tip * Math.PI) / 180;
   drawBoxOnHead(studio, p, ({ over, on = c } = {}) => {
     const place = on.getTransform();
     on.save();
     on.translate(at.x, at.y);
     // (It rocks on its lower corner, on the crown under it.)
-    on.rotate(turn * RIDES + (tip * Math.PI) / 180);
+    on.rotate(roll);
     on.scale((UNIT * p.tall) / CM, (UNIT * p.tall) / CM);
     // (On another sheet it is only a shape.)
-    drawTheBox(on === c ? studio : { c: on }, box);
+    const seen = drawTheBox(on === c ? studio : { c: on }, box, view, { roll });
     if (over) {
-      on.beginPath();
-      on.rect(
-        ...([-DRAWN.half, -DRAWN.tall - DRAWN.lid] as const),
-        ...([2 * DRAWN.half, DRAWN.tall + DRAWN.lid] as const),
-      );
-      on.clip();
+      on.clip(boxPath(seen));
       on.setTransform(place);
       over(on);
     }
@@ -99,16 +100,14 @@ function frameOf(p: Placed, { x, up, tip = 0, on = "near" }: HeldBox) {
     .rotate(tip)
     .translate(-turnsOn, 0);
 }
-/** Its front and its lid's top, corner by corner, in that picture. */
-export function boxOutline(p: Placed, box: HeldBox) {
-  const { half, tall, lid, depth } = DRAWN,
-    frame = frameOf(p, box);
-  return [
-    [-half, 0],
-    [-half, -tall - lid - depth],
-    [half, -tall - lid - depth],
-    [half, 0],
-  ].map(([x, y]) => frame.transformPoint({ x, y }));
+/** Every corner of it, as it is seen, in that picture. */
+export function boxCorners(p: Placed, box: HeldBox, view: BoxView) {
+  const frame = frameOf(p, box),
+    seen = seenBox(view);
+  return outerSpots({ lid: 0 }).map((spot) => {
+    const [x, y] = seen.at(spot);
+    return frame.transformPoint({ x, y });
+  });
 }
 
 /** Flour dust off the bench where its far edge scrapes along: low, soft puffs
@@ -149,11 +148,14 @@ export const drawsScrape =
   };
 
 export const drawsHeldBox =
-  (studio: Studio, box: Box, p: Placed, held: HeldBox): Draw =>
+  (studio: Studio, box: Box, p: Placed, held: HeldBox, view: BoxView): Draw =>
   (c) => {
     const { a, b, c: k, d, e, f } = frameOf(p, held);
     c.save();
     c.transform(a, b, k, d, e, f);
-    drawTheBox(studio, box, held.knocked);
+    drawTheBox(studio, box, view, {
+      plank: held.knocked,
+      roll: ((held.tip ?? 0) * Math.PI) / 180,
+    });
     c.restore();
   };

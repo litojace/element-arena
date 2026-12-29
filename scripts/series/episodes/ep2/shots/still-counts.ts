@@ -1,4 +1,5 @@
 /** After the slam: shots 38 to 43. */
+import type { Ready } from "../clips/clip";
 import { both, FRONT } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { drawSlowBubble } from "../../../props/skills";
@@ -61,6 +62,16 @@ const looksDown = (id: Actor["id"], gaze: Actor["gaze"]): Actor => ({
   },
 });
 
+/** Pyranda has put the box down before itself, clear of its feet. */
+const BOX_ON_THE_FLOOR = {
+  ...AT_THE_END.pyranda,
+  x: AT_THE_END.pyranda.x + 0.55,
+};
+export const putDown = (ready: Pick<Ready, "bag" | "box">) => [
+  ...bagStays(ready),
+  ready.box(9, BOX_ON_THE_FLOOR, -90),
+];
+
 export const STILL_COUNTS = [
   posed(38, {
     ...SHUT,
@@ -113,12 +124,11 @@ export const STILL_COUNTS = [
   posed(43, {
     ...SHUT,
     lens: seenAt(1, 3150, { feet: 1290, x: 540, up: 3.4 }),
-    things: ({ spoon, bag }) => [...bagStays({ bag }), spoon(LANDS, 104)],
+    things: (ready) => [...putDown(ready), ready.spoon(LANDS, 104)],
     who: [
       {
         ...looksDown("pyranda", "down-right"),
-        ...{ box: { x: 0, up: 0, before: true }, tail: TAILS.rests },
-        arms: both({ upper: 84, fore: 60 }),
+        ...{ arms: both(FRONT.hangs), tail: TAILS.rests },
       },
       { ...looksDown("mossloth", "down-right"), arms: both(FRONT.hangs) },
       {

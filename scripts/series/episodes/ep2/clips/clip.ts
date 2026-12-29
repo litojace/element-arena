@@ -4,6 +4,7 @@ import type { Caption } from "../../../engine/captions";
 import type { FaceTable } from "../../../engine/faces";
 import type { InRoom } from "../kitchen/room";
 import type { Shown } from "../kitchen-stage";
+import type { InTheAir } from "../cast/box-alone";
 import type { ChalkNumber } from "../cast/held-box";
 import type { FallenFlour } from "../kitchen/fallen-flour";
 import type { Ink } from "../kitchen/ink-trails";
@@ -13,9 +14,9 @@ import type { Poof } from "../kitchen/poof";
 
 /** What of a clip is made ready once, before its first frame. */
 export interface Ready {
-  box(number: ChalkNumber, at: InRoom["at"]): InRoom;
-  /** The same in the air, turned so many degrees, clockwise. */
-  tumblingBox(at: InRoom["at"], turn: number): InRoom;
+  /** `stands` so many degrees round in the room: 0 has its number to us. */
+  box(number: ChalkNumber, at: InRoom["at"], stands?: number): InRoom;
+  tumblingBox(at: InRoom["at"], turned: InTheAir): InRoom;
   burst(
     c: CanvasRenderingContext2D,
     lens: Shown["lens"],

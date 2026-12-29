@@ -1,9 +1,11 @@
 /** Whether the paws that a pose says hold or push the box touch it: for
  *  draw-lines.mts. One that lies on its own belly leaves the box in the air. */
 import type { BentArm, Point } from "../../../engine/arms";
+import { hullOf } from "../../../engine/hull";
 import type { Placed } from "../../../engine/stage";
+import type { BoxView } from "../../../props/box-view";
 import { CM } from "../kitchen/surfaces";
-import { boxOutline, type HeldBox } from "./held-box";
+import { boxCorners, type HeldBox } from "./held-box";
 
 /** So far a paw's own round end may be from the box, in cm. */
 const NEAR = 0.8;
@@ -31,10 +33,11 @@ function awayFrom(corners: readonly Point[], p: Point) {
 export function holdingFaults(
   p: Placed,
   box: HeldBox,
+  view: BoxView,
   arms: readonly (BentArm & { arm: string })[],
 ): string[] {
   const cm = p.tall / CM,
-    corners = boxOutline(p, box);
+    corners = hullOf(boxCorners(p, box, view));
   return (["armL", "armR"] as const).flatMap((part) => {
     const bent = arms.find((it) => it.arm === part && it.who === p.id);
     if (!bent) return [`its ${part} is not drawn, and is to hold the box`];

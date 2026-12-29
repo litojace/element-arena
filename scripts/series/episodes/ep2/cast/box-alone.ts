@@ -3,45 +3,96 @@
 import type { Marking } from "../../../engine/subjects";
 import type { Box } from "../../../props/box";
 import { newCanvas } from "../../../engine/paint";
-import type { Place } from "../kitchen/lens";
+import {
+  MIDDLE,
+  seenBox,
+  type BoxView,
+  type Spot3,
+} from "../../../props/box-view";
+import { BOX } from "../kitchen-map";
+import { boxViewAt, turnedFor } from "../kitchen/box-seen";
+import type { Lens, Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { standing } from "../kitchen/surfaces";
 import { drawTheBox } from "./box-drawing";
-import { BOX_SHADOW, UNIT } from "./held-box";
+import { UNIT } from "./box-unit";
+import { BOX_SHADOW } from "./held-box";
 
 /** Pixels a cm, and as much room as it needs whichever way it is turned. */
 const DENSE = 9,
   ROOM = 100;
-/** Turned `turn` degrees about its middle; the picture's 0, 0 is that middle,
- *  or its foot's. */
+/** How it is turned, in degrees. */
+export interface InTheAir {
+  /** In the picture's own plane, clockwise. */
+  roll: number;
+  /** In the room, about its upright middle (turnedFor). */
+  stands: number;
+  /** Over 0 its lid comes toward us, below 0 its underside. */
+  tilt: number;
+}
+/** The picture's 0, 0 is the spot of the box that is at `at`. */
 function pictured(
   marking: Marking,
   box: Box,
-  turn: number,
-  about: "middle" | "foot",
+  view: BoxView,
+  about: Spot3,
+  roll = 0,
 ) {
   const { canvas, c } = newCanvas(ROOM * DENSE, ROOM * DENSE),
-    { y, h } = box.body,
-    middle = y + h / 2;
+    seen = seenBox(view),
+    [middleX, middleY] = seen.at([0, MIDDLE, 0]),
+    [x, y] = seen.at(about),
+    turn = (roll * Math.PI) / 180;
   c.scale(DENSE, DENSE);
   c.translate(ROOM / 2, ROOM / 2);
-  c.rotate((turn * Math.PI) / 180);
+  c.rotate(turn);
   c.scale(UNIT, UNIT);
-  c.translate(0, -middle);
-  drawTheBox({ ...marking, c }, box);
-  const foot = about === "foot" ? middle * UNIT : 0;
-  return { canvas, x: -ROOM / 2, y: -ROOM / 2 + foot, w: ROOM, h: ROOM };
+  c.translate(-middleX, -middleY);
+  drawTheBox({ ...marking, c }, box, view, { roll: turn });
+  return {
+    canvas,
+    x: -ROOM / 2 - (x - middleX) * UNIT,
+    y: -ROOM / 2 - (y - middleY) * UNIT,
+    ...{ w: ROOM, h: ROOM },
+  };
 }
-const inRoom = (at: Place, art: ReturnType<typeof pictured>): InRoom => ({
+const inRoom = (
+  at: Place,
+  picture: (lens: Lens) => ReturnType<typeof pictured>,
+): InRoom => ({
   ...{ at, shadow: BOX_SHADOW, lights: [] },
-  surfaces: (lens) => [standing(lens, art, at)],
+  surfaces: (lens) => [standing(lens, picture(lens), at)],
 });
-export const boxAlone = (marking: Marking, box: Box, at: Place) =>
-  inRoom(at, pictured(marking, box, 0, "foot"));
+/** The middle of its foot is at `at`, and it stands so in the room. */
+export const boxAlone = (
+  marking: Marking,
+  box: Box,
+  at: Place,
+  stands: number,
+) =>
+  inRoom(at, (lens) =>
+    pictured(
+      ...([marking, box] as const),
+      boxViewAt(
+        lens,
+        { ...at, up: at.up + BOX.tall / 2 },
+        turnedFor(lens, stands),
+      ),
+      [0, 0, 0],
+    ),
+  );
 /** Its middle is at `at`. */
 export const boxInTheAir = (
   marking: Marking,
   box: Box,
   at: Place,
-  turn: number,
-) => inRoom(at, pictured(marking, box, turn, "middle"));
+  { roll, stands, tilt }: InTheAir,
+) =>
+  inRoom(at, (lens) =>
+    pictured(
+      ...([marking, box] as const),
+      boxViewAt(lens, at, turnedFor(lens, stands), tilt),
+      [0, MIDDLE, 0],
+      roll,
+    ),
+  );

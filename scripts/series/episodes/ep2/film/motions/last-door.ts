@@ -216,7 +216,7 @@ const knocks: Motion = {
     return {
       cindrake: {
         stares: true,
-        box: { ...(cindrake.box as HeldBox), knocked: out },
+        box: { ...(cindrake.box as HeldBox), knocked: { side: "right", out } },
         ...(startled ? {} : { mood: "determined", mouth: "forced" }),
         act(s) {
           s.move(-0.5 * shakes, 0);

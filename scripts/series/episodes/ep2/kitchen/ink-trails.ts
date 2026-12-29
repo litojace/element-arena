@@ -266,9 +266,10 @@ function paintTrails() {
         corners: lying(xs, [front, BENCH.back], LAID),
       },
     ],
+    // (In under the box.)
     bench: [
       {
-        art: goesOver((ends - BENCH.back) * CM, 3, { goesOn: false }),
+        art: goesOver((ends - BENCH.back) * CM, 3),
         corners: lying(xs, [BENCH.back, ends], BENCH.tall + LAID),
       },
     ],

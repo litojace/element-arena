@@ -1,5 +1,8 @@
 /** From where the camera sees the box: what its drawing has to be turned to. */
+import type { BoxView } from "../../../props/box-view";
+import { UNIT } from "../cast/box-unit";
 import type { Lens, Place } from "./lens";
+import { CM } from "./surfaces";
 
 export interface BoxSeen {
   /** The wall of it that faces the camera: along the room, or down the bench. */
@@ -21,3 +24,28 @@ export function boxSeen({ eye, looks }: Lens, at: Place): BoxSeen {
     beside: degrees(Math.atan2(right, ahead)),
   };
 }
+/** Finer than this, in degrees, nobody sees it turn. */
+const STEP = 0.2;
+const stepped = (degrees: number, step = STEP) =>
+  Math.round(degrees / step) * step;
+/** The same for its drawing. `turned`: so many degrees round from standing
+ *  square to that lens, its right side coming in sight; `tilt` as there. */
+export function boxViewAt(
+  lens: Lens,
+  middle: Place,
+  turned: number,
+  tilt = 0,
+): BoxView {
+  const { over, beside } = boxSeen(lens, middle),
+    { eye, looks } = lens,
+    ahead = looks === "wall" ? eye.y - middle.y : eye.x - middle.x;
+  return {
+    ...{ turn: stepped(turned + beside), tilt: stepped(tilt) },
+    above: stepped(over),
+    far: stepped((ahead * CM) / UNIT, 50),
+  };
+}
+/** From how it stands in the room (0: its number to us across the bench; -90:
+ *  to the door) to how it is turned for a lens. */
+export const turnedFor = ({ looks }: Lens, stands: number) =>
+  stands + (looks === "oven" ? 90 : 0);

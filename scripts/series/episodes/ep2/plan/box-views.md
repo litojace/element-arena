@@ -4,9 +4,9 @@ Made by `npx tsx scripts/series/episodes/ep2/film/box-views.mts > scripts/series
 
 | Shot | At | Box | Faces us | Camera over it | Camera to its right | Turned | Front, px |
 | - | - | - | - | - | - | - | - |
-| 4 | 0.0 s | voltkit (left), on its head | front | -1° | 0° | 0° | 206 |
-| 4 | 1.1 s | voltkit (left), on its head | front | -1° | 3° | -2° | 209 |
-| 4 | 2.2 s | voltkit (left), on its head | front | -1° | 6° | 3° | 212 |
+| 4 | 0.0 s | voltkit (left), on its head | front | -1° | 0° | 0° | 147 |
+| 4 | 1.1 s | voltkit (left), on its head | front | -1° | 3° | -2° | 149 |
+| 4 | 2.2 s | voltkit (left), on its head | front | -1° | 6° | 3° | 151 |
 | 5 | 0.0 s | voltkit (down), on its head | front | 6° | 2° | 0° | 329 |
 | 5 | 2.1 s | voltkit (down), on its head | front | 6° | 2° | 4° | 334 |
 | 5 | 4.3 s | voltkit (down), on its head | front | 6° | 2° | 6° | 339 |
@@ -16,21 +16,21 @@ Made by `npx tsx scripts/series/episodes/ep2/film/box-views.mts > scripts/series
 | 7 | 0.0 s | voltkit (left), on its head | front | 6° | 2° | 2° | 415 |
 | 7 | 1.3 s | voltkit (left), on its head | front | 6° | 2° | -0° | 421 |
 | 7 | 2.6 s | voltkit (left), on its head | front | 6° | 2° | 4° | 428 |
-| 8 | 0.0 s | voltkit (left), on its head | front | 25° | 4° | -5° | 392 |
-| 8 | 2.6 s | voltkit (left), on its head | front | 25° | 5° | -2° | 398 |
-| 8 | 5.1 s | voltkit (left), on its head | front | 25° | 5° | -8° | 404 |
+| 8 | 0.0 s | voltkit (left), on its head | front | 25° | 4° | -5° | 351 |
+| 8 | 2.6 s | voltkit (left), on its head | front | 25° | 5° | -2° | 356 |
+| 8 | 5.1 s | voltkit (left), on its head | front | 25° | 5° | -8° | 361 |
 | 9 | 0.0 s | voltkit (down), on its head | front | 6° | 0° | -3° | 530 |
 | 9 | 1.5 s | voltkit (down), on its head | front | 6° | 0° | -5° | 548 |
 | 9 | 3.0 s | voltkit (down), on its head | front | 6° | 0° | -4° | 566 |
-| 10 | 0.0 s | voltkit (down), on its head | front | -1° | -0° | 4° | 215 |
-| 10 | 1.8 s | voltkit (down), on its head | front | -1° | -0° | 4° | 218 |
-| 10 | 3.6 s | voltkit (down), on its head | front | -1° | -0° | 4° | 221 |
+| 10 | 0.0 s | voltkit (down), on its head | front | -5° | -0° | 4° | 215 |
+| 10 | 1.8 s | voltkit (down), on its head | front | -5° | -0° | 4° | 218 |
+| 10 | 3.6 s | voltkit (down), on its head | front | -5° | -0° | 4° | 221 |
 | 11 | 0.0 s | voltkit (down), on its head | front | 25° | 6° | 4° | 357 |
 | 11 | 1.3 s | voltkit (down), on its head | front | 25° | 6° | 4° | 362 |
 | 11 | 2.6 s | voltkit (down), on its head | front | 25° | 6° | 4° | 367 |
-| 12 | 0.0 s | voltkit (down), on its head | front | -1° | 6° | 4° | 315 |
-| 12 | 1.4 s | voltkit (down), on its head | front | -1° | 6° | 4° | 320 |
-| 12 | 2.8 s | voltkit (down), on its head | front | -1° | 6° | 4° | 324 |
+| 12 | 0.0 s | voltkit (down), on its head | front | -1° | 12° | 4° | 467 |
+| 12 | 1.4 s | voltkit (down), on its head | front | -1° | 12° | 4° | 474 |
+| 12 | 2.8 s | voltkit (down), on its head | front | -1° | 12° | 4° | 481 |
 | 15 | 0.0 s | voltkit (down), on its head | front | -1° | 0° | -5° | 467 |
 | 15 | 1.5 s | voltkit (down), on its head | front | -1° | 0° | -9° | 474 |
 | 15 | 3.0 s | voltkit (down), on its head | front | -1° | 0° | -6° | 481 |
@@ -49,15 +49,15 @@ Made by `npx tsx scripts/series/episodes/ep2/film/box-views.mts > scripts/series
 | 23 | 0.0 s | cindrake (right), held | front | 8° | 1° | 0° | 341 |
 | 23 | 1.4 s | cindrake (right), held | front | 8° | 1° | 0° | 354 |
 | 23 | 2.9 s | cindrake (right), held | front | 8° | 1° | 0° | 368 |
-| 24 | 0.0 s | cindrake (left), held | front | 8° | 4° | -4° | 264 |
-| 24 | 0.8 s | cindrake (left), held | front | 8° | 4° | -4° | 267 |
-| 24 | 1.6 s | cindrake (left), held | front | 8° | 4° | -4° | 271 |
+| 24 | 0.0 s | cindrake (left), held | front | 8° | 4° | -2° | 264 |
+| 24 | 0.8 s | cindrake (left), held | front | 8° | 4° | -2° | 267 |
+| 24 | 1.6 s | cindrake (left), held | front | 8° | 4° | -2° | 271 |
 | 1 | 0.0 s | voltkit (left), held | front | 3° | 27° | 0° | 302 |
 | 1 | 1.8 s | voltkit (left), held | front | 3° | 27° | 0° | 309 |
 | 1 | 3.6 s | voltkit (left), held | front | 3° | 27° | 0° | 317 |
-| 25 | 0.0 s | cindrake (left), held | front | 3° | 4° | -4° | 301 |
-| 25 | 0.9 s | cindrake (left), held | front | 3° | 8° | -4° | 306 |
-| 25 | 1.8 s | cindrake (left), held | front | 3° | 11° | -4° | 310 |
+| 25 | 0.0 s | cindrake (left), held | front | 3° | 4° | -2° | 301 |
+| 25 | 0.9 s | cindrake (left), held | front | 3° | 8° | -2° | 306 |
+| 25 | 1.8 s | cindrake (left), held | front | 3° | 11° | -2° | 310 |
 | 30 | 0.0 s | alone | front | 8° | 15° | 0° | 360 |
 | 30 | 0.7 s | cindrake (left), held | front | 8° | 15° | 0° | 365 |
 | 30 | 1.5 s | alone | front | 8° | 20° | 0° | 371 |
@@ -70,8 +70,8 @@ Made by `npx tsx scripts/series/episodes/ep2/film/box-views.mts > scripts/series
 | 36 | 0.0 s | alone | door | 6° | -2° | 0° | 113 |
 | 36 | 0.5 s | alone | door | 6° | -2° | 0° | 117 |
 | 36 | 1.0 s | alone | door | 6° | -2° | 0° | 122 |
-| 39 | 0.0 s | in the air | door | -7° | -1° | -744° | 179 |
-| 39 | 0.9 s | in the air | door | 4° | 4° | -133° | 181 |
+| 39 | 0.0 s | in the air | door | -6° | -1° | -744° | 179 |
+| 39 | 0.9 s | in the air | door | 5° | 4° | -133° | 181 |
 | 39 | 1.9 s | pyranda (left), held | door | 11° | 5° | -24° | 184 |
 | 40 | 0.0 s | pyranda (left), held | door | 11° | 5° | -24° | 442 |
 | 40 | 2.1 s | pyranda (left), held | door | 11° | 5° | -24° | 455 |
@@ -79,9 +79,9 @@ Made by `npx tsx scripts/series/episodes/ep2/film/box-views.mts > scripts/series
 | 41 | 0.0 s | pyranda (left), held | door | 4° | 5° | -24° | 339 |
 | 41 | 1.4 s | pyranda (left), held | door | 4° | 5° | -24° | 344 |
 | 41 | 2.7 s | pyranda (left), held | door | 4° | 5° | -24° | 349 |
-| 43 | 0.0 s | pyranda (down), held | door | 17° | 3° | 0° | 186 |
-| 43 | 1.4 s | pyranda (down), held | door | 17° | 3° | 0° | 189 |
-| 43 | 2.9 s | pyranda (down), held | door | 17° | 3° | 0° | 192 |
+| 43 | 0.0 s | alone | door | 18° | 3° | 0° | 196 |
+| 43 | 1.4 s | alone | door | 18° | 3° | 0° | 199 |
+| 43 | 2.9 s | alone | door | 18° | 3° | 0° | 202 |
 | 50 | 0.0 s | pyranda (down), held | door | 10° | 3° | 0° | 473 |
 | 50 | 1.4 s | pyranda (down), held | door | 9° | 3° | 0° | 480 |
 | 50 | 2.8 s | pyranda (down), held | door | 9° | 3° | 0° | 487 |
@@ -111,7 +111,7 @@ Made by `npx tsx scripts/series/episodes/ep2/film/box-views.mts > scripts/series
 | 61 | 1.9 s | alone | door | 9° | -4° | 0° | 295 |
 | 63 | 0.0 s | alone | door | 9° | -4° | 0° | 153 |
 | 63 | 2.3 s | alone | door | 9° | -4° | 0° | 153 |
-| 63 | 4.6 s | alone | door | 9° | -4° | 0° | 468 |
-| 64 | 0.0 s | alone | door | 9° | -4° | 0° | 468 |
-| 64 | 2.1 s | alone | door | 9° | -4° | 0° | 468 |
-| 64 | 4.2 s | alone | door | 9° | -4° | 0° | 468 |
+| 63 | 4.6 s | alone | door | 9° | -4° | 0° | 406 |
+| 64 | 0.0 s | alone | door | 9° | -4° | 0° | 407 |
+| 64 | 2.1 s | alone | door | 9° | -4° | 0° | 407 |
+| 64 | 4.2 s | alone | door | 9° | -4° | 0° | 407 |

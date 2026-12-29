@@ -44,9 +44,10 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
   const stage = await createKitchenStage(fonts, clip.cast, clip.faces),
     { actors } = stage,
     ready: Ready = {
-      box: (number, at) => boxAlone(actors.studio, actors.boxOf(number), at),
-      tumblingBox: (at, turn) =>
-        boxInTheAir(actors.studio, actors.boxOf(9), at, turn),
+      box: (number, at, stands = 0) =>
+        boxAlone(actors.studio, actors.boxOf(number), at, stands),
+      tumblingBox: (at, turned) =>
+        boxInTheAir(actors.studio, actors.boxOf(9), at, turned),
       ...(await theThings()),
     };
   let last: number | undefined,

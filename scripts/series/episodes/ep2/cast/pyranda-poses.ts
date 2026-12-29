@@ -31,7 +31,14 @@ const UNDER_THE_END = [
   arm("armR", { upper: 74, fore: 96 }),
 ];
 /** It has landed: its far edge is on the floor, the near one on both paws. */
-const CAUGHT = { x: -40, up: 0, tip: -24, on: "far" } as const;
+/** (Its right side shows a little: it is a box, not a picture of one.) */
+export const IN_ITS_ARMS = {
+  x: -40,
+  up: 0,
+  tip: -24,
+  on: "far",
+  turned: 18,
+} as const;
 
 export const PYRANDA_LINES: readonly LinePose[] = [
   {
@@ -168,7 +175,7 @@ export const PYRANDA_LINES: readonly LinePose[] = [
     pose: {
       tail: TAILS.counters,
       ...{ facing: "left", mood: "hurt", mouth: "eek" },
-      ...{ arms: UNDER_THE_END, legs: PLANTED, box: CAUGHT },
+      ...{ arms: UNDER_THE_END, legs: PLANTED, box: IN_ITS_ARMS },
       act(s) {
         s.shut(1);
         leansBack(s, 9);
@@ -184,7 +191,7 @@ export const PYRANDA_LINES: readonly LinePose[] = [
     pose: {
       tail: TAILS.pleased,
       ...{ facing: "left", mood: "surprised", mouth: "small" },
-      ...{ arms: UNDER_THE_END, legs: PLANTED, box: CAUGHT },
+      ...{ arms: UNDER_THE_END, legs: PLANTED, box: IN_ITS_ARMS },
       act(s) {
         leansBack(s, 5);
         bows(s, -18);

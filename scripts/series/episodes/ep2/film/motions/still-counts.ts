@@ -1,5 +1,6 @@
 /** What the bang threw up comes down, and Mossloth's arm goes up: shots 38 to
  *  43. */
+import { IN_ITS_ARMS } from "../../cast/pyranda-poses";
 import { both, FRONT, posesOf } from "../../../../engine/arm-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
 import { drawSlowBubble } from "../../../../props/skills";
@@ -8,7 +9,13 @@ import { FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
 import { lands } from "../../kitchen/lens";
 import { AT_THE_END } from "../../shots/after-slam";
 import { bagStays } from "../../shots/bag-stays";
-import { BUBBLE, CAUGHT, LANDS, STUCK } from "../../shots/still-counts";
+import {
+  BUBBLE,
+  CAUGHT,
+  LANDS,
+  putDown,
+  STUCK,
+} from "../../shots/still-counts";
 import type { Motion } from "../motion";
 import { armsThrough } from "../moves";
 
@@ -53,7 +60,7 @@ const comeDown: Motion = {
       },
       pyranda: {
         ...(caught ? {} : { box: undefined }),
-        act: (s) => s.squash(1 + 0.05 * weighs, 1 - 0.08 * weighs),
+        act: (s) => s.squash(1 + 0.02 * weighs, 1 - 0.03 * weighs),
       },
     };
   },
@@ -72,7 +79,12 @@ const comeDown: Motion = {
                   up: 0.36 + 3 * (1 - k * k),
                 },
                 // (Twice round, and in as it is held.)
-                -24 - 720 * (1 - k),
+                {
+                  roll: -24 - 720 * (1 - k),
+                  // (Its number comes round to us as it drops.)
+                  ...{ stands: mix(0, IN_ITS_ARMS.turned - 90, k) },
+                  tilt: mix(-35, 0, k),
+                },
               ),
             ]
           : []),
@@ -192,8 +204,8 @@ const sinks: Motion = {
       act(s: Parameters<typeof bows>[0]) {
         s.p.head.y += follows(late);
         s.move(0, -1.6 * jumps);
-        // (Half shut: no face is lost.)
-        s.shut(0.35 * bump(t, CLONK + 0.02, CLONK + 0.2));
+        // (A flinch, no more: no face is lost.)
+        s.shut(0.12 * bump(t, CLONK + 0.02, CLONK + 0.2));
       },
     });
     return {
@@ -207,7 +219,7 @@ const sinks: Motion = {
       hops = 0.07 * bump(t, CLONK, CLONK + 0.18);
     return {
       things: [
-        ...bagStays(ready),
+        ...putDown(ready),
         ready.spoon(
           { ...LANDS, up: mix(mix(1.75, LANDS.up, k), 0.05, lies) + hops },
           mix(mix(150, 104, k), 90, lies) + 4 * jolt(t, CLONK, 40, 12),

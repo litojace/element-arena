@@ -4,7 +4,14 @@ import { clamp } from "../../../engine/time";
 import type { Actor } from "../cast/actors";
 import type { Ready } from "../clips/clip";
 import { alongBench } from "../clips/lenses";
-import { BENCH, BOX_LAST, LAMPS, MOSSLOTH, floor } from "../kitchen-map";
+import {
+  BENCH,
+  BOX_LAST,
+  BOX_LAST_STANDS,
+  LAMPS,
+  MOSSLOTH,
+  floor,
+} from "../kitchen-map";
 import { ALL_LIT, dimmed } from "../kitchen/evening";
 import { overFlour } from "./over-flour";
 
@@ -56,4 +63,6 @@ export const seenAt = (
 ) => alongBench(floor(4.4, y), { focal, up, on: { x, y: feet } });
 export const boxAtTheEnd =
   (number: 8 | 9) =>
-  ({ box }: Ready) => [box(number, { ...BOX_LAST, up: BENCH.tall })];
+  ({ box }: Ready) => [
+    box(number, { ...BOX_LAST, up: BENCH.tall }, BOX_LAST_STANDS),
+  ];

@@ -87,6 +87,9 @@ export const MOSSLOTH = [0, 1, 2, 3, 4].map((step) => ({
 /** Where the box rests: beside Mossloth's first place, and its last. */
 export const BOX_FIRST: Spot = { x: 2, y: BENCH.lane };
 export const BOX_LAST: Spot = { x: 3.7, y: BENCH.lane };
+/** Its number is to the door there, turned a little: from the bench's end its
+ *  left side shows too, where Mossloth is. */
+export const BOX_LAST_STANDS = -104;
 export const BOX_SLIDES: Spot = { x: -0.45, y: BENCH.lane };
 export const BAG: Spot = { x: 3.45, y: 0.8 };
 /** Two steps behind Mossloth's heel, and before it. */
@@ -110,7 +113,7 @@ export const INK_DOWN_THE_WALL = [
   [5.36, 2.6, 6.4],
 ] as const;
 /** The one that reaches the box: down here, and over the bench's back edge. */
-export const INK_TO_THE_BOX = { x: 3.72, ends: BOX_LAST.y - 0.3 } as const;
+export const INK_TO_THE_BOX = { x: 3.72, ends: BOX_LAST.y - 0.15 } as const;
 
 /** Cindrake at work behind the cake, and where it comes out beside it. */
 export const CINDRAKE_WORKS: Spot = { x: -0.2, y: -0.3 };

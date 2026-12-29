@@ -13,7 +13,15 @@ import { bump, clamp, ease, mix } from "../../../engine/time";
 import { RIG_TALL } from "../../../engine/studio";
 import type { Actor } from "../cast/actors";
 import { bows, leansBack, tilts } from "../cast/leaning";
-import { BENCH, BOX_LAST, LAMPS, MOSSLOTH, SACK, floor } from "../kitchen-map";
+import {
+  BENCH,
+  BOX_LAST,
+  BOX_LAST_STANDS,
+  LAMPS,
+  MOSSLOTH,
+  SACK,
+  floor,
+} from "../kitchen-map";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
 import { drawFlourFalling } from "../kitchen/flour-burst";
 import type { Clip } from "./clip";
@@ -281,7 +289,11 @@ const goesDark: Clip = {
       }),
       ...{ ovenOpen: 0, evening: eveningAt(t) },
       things: [
-        box(t < DARK.back - 0.5 ? 9 : 8, { ...BOX_LAST, up: BENCH.tall }),
+        box(
+          t < DARK.back - 0.5 ? 9 : 8,
+          { ...BOX_LAST, up: BENCH.tall },
+          BOX_LAST_STANDS,
+        ),
       ],
       actors: [
         stands(
