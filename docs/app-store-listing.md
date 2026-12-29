@@ -119,7 +119,7 @@ RAID BOSSES AND THE SPIRE
 - Climb the Spire: 70 floors, seven zones, elites halfway up and an Ascendant boss at the top
 
 HANG OUT
-- The Plaza: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests
+- The Plaza: bounce pads, a ball field, a dash track, a photo spot, emotes, gift boxes and daily quests
 - Friends, parties of four, chat, and watching a friend's match live
 - Your party hangs out in the leader's den: eight dens to choose from
 
@@ -371,7 +371,7 @@ no login: the demo account's goes in its own fields in App Store Connect.
 ```notes
 What changed in version 1.2: a more responsive ball game in the Plaza, small rewards for winning with a friend, new entrance and victory animations for some skins, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of entrances and victories at the Low graphics setting and with Reduce motion, controls sized for each iPad in fights and in the Plaza, a practice mode that uses a match's camera, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
 
-To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the pitch. Bots are always playing, so one person can join in. Beside the ball, the Dash button becomes Kick.
+To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the field. Bots are always playing, so one person can join in. Beside the ball, the Dash button becomes Kick.
 
 To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
 

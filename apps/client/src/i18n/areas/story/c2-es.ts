@@ -40,18 +40,18 @@ const lines: Lines<typeof storyC2> = {
     "Y el mar no deja de temblar. Se me derrama el té.",
   "story.ch2.opening.decree": "POR ORDEN DE LA CORONA:\nMAREA ALTA. YA.",
   "story.ch2.opening.sameSeal":
-    "Ese sello es de Tidelotl. Manda órdenes así por todos los pozos.",
+    "Ese sello es de Crabalot. Manda órdenes así por todos los pozos.",
   "story.ch2.opening.keeper":
-    "Tidelotl es el Guardián de aquí. Cuida nuestra nota, el RE.",
+    "Crabalot es el Guardián de aquí. Cuida nuestra nota, el RE.",
   "story.ch2.opening.sulks":
     "Si se enfurruña, se enfurruña todo el mar. Y esta semana se nombró rey.",
   "story.ch2.opening.alone": "Yo me encargo. Por mi cuenta.",
   "story.ch2.opening.keepUpWithMe":
     "¿Quieres venir? Pues vas a tener que seguirme el ritmo.",
-  "story.ch2.opening.related": "¿Tú y Tidelotl son familia?",
+  "story.ch2.opening.related": "¿Así que es tu rey?",
   "story.ch2.opening.fast": "Mi velocidad favorita es “rápido”.",
-  "story.ch2.opening.notRelated": "No somos familia.",
-  "story.ch2.opening.mightBe": "…Puede que seamos familia.",
+  "story.ch2.opening.notRelated": "¿Mi rey? No.",
+  "story.ch2.opening.mightBe": "…Puede que sí sea mi rey.",
   "story.ch2.pearls.landCreature":
     "Bueno. Eres veloz. Para ser de tierra firme.",
   "story.ch2.pearls.hello":
@@ -67,7 +67,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.allOfThem":
     "¡Están todas! Eres un tesoro. Te quedas a tomar el té.",
   "story.ch2.pearls.offAlone":
-    "Perlas: listas. Me voy a ver a Tidelotl. ¡Por mi cuenta!",
+    "Perlas: listas. Me voy a ver a Crabalot. ¡Por mi cuenta!",
   "story.ch2.wreck.theScroll":
     "Allá la corriente está fuerte. Volví por, este… el pergamino.",
   "story.ch2.wreck.youHaveIt": "El pergamino lo tienes tú.",
@@ -93,12 +93,12 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.ice.together":
     "Buen amistoso. Bajemos a la vez. No le digas a Puddle.",
   "story.ch2.ice.theWayDown":
-    "El tobogán llegaba hasta los juncos, cerca del templo de Tidelotl.",
-  "story.ch2.ice.notMean": "Tidelotl no tiene mal corazón, ¿sabes?",
+    "El tobogán llegaba hasta los juncos, cerca del templo de Crabalot.",
+  "story.ch2.ice.notMean": "Crabalot no tiene mal corazón, ¿sabes?",
   "story.ch2.ice.floods":
     "No para de inundar la playa, así que nadie puede quedarse.",
   "story.ch2.ice.alone":
-    "Y se fueron todos. Ahora Tidelotl no tiene a nadie. No es tan buen plan.",
+    "Y se fueron todos. Ahora Crabalot no tiene a nadie. Hasta a mí me da frío.",
   "story.ch2.reeds.snoring": "Espera. ¿Este musgo… está roncando?",
   "story.ch2.reeds.theNote":
     "Hay una carta en el musgo: “Me debes un amistoso. Terradon”.",
@@ -110,7 +110,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.reeds.tellTerradon": "Dile a Terradon que sí vine… Al final.",
   "story.ch2.bubbles.myFace": "Esa es mi cara. En alguien con pésimos modales.",
   "story.ch2.bubbles.learned":
-    "Pasó tanto tiempo junto a Tidelotl que aprendió lo de las burbujas.",
+    "Pasó tanto tiempo junto a Crabalot que aprendió lo de las burbujas.",
   "story.ch2.bubbles.watch": "Y ese soy yo. Pero yo voy más rápido. Mira.",
   "story.ch2.bubbles.littleHelp": "…Bueno. ¿Una ayudita?",
   "story.ch2.marsh.poppedThose":
@@ -124,16 +124,16 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.nowTwo": "…Espera. ¿Por qué ahora hay dos?",
   "story.ch2.marsh.see": "¿VEN?\nLO ESTÁN EMPEORANDO.",
   "story.ch2.marsh.leftTwo":
-    "Los amistosos dejan Ecos. Ese dejó dos. Tidelotl tiene razón a medias.",
+    "Los amistosos dejan Ecos. Ese dejó dos. Crabalot tiene razón a medias.",
   "story.ch2.practice.iceRoad":
-    "Glacelle congeló un camino sobre el agua, hasta el templo de Tidelotl.",
+    "Glacelle congeló un camino sobre el agua, hasta el templo de Crabalot.",
   "story.ch2.practice.halt": "¡ALTO! …No. ¡ALTO! …Más grave. ALTO.",
   "story.ch2.practice.itsPracticing": "…Está practicando.",
   "story.ch2.practice.nobodyLaugh": "Que nadie se ría.",
   "story.ch2.idol.halt": "¡ALTO! ¡Por orden de la Corona!",
   "story.ch2.idol.out":
     "¡Sus amistosos hicieron temblar todo mi mar! Así que todos: ¡FUERA!",
-  "story.ch2.idol.familiar": "…Tu cara me suena.",
+  "story.ch2.idol.familiar": "…¿Y la reverencia?",
   "story.ch2.idol.tellUs": "No nos vamos. Cuéntanos qué pasa.",
   "story.ch2.idol.myWaves":
     "¿No se van? ¡Pues mis olas los acompañarán a la salida!",
@@ -158,8 +158,7 @@ const lines: Lines<typeof storyC2> = {
     "El Guardián del RE volvió a afinar. Van dos. Faltan cinco.",
   "story.ch2.tide.rightOnTime":
     "Ese día la marea llegó puntual. Y todos los demás también.",
-  "story.ch2.night.washedIn":
-    "El mar trajo una botella. Adentro hay una carta.",
+  "story.ch2.night.washedIn": "El mar trajo una botella. Adentro hay un papel.",
   "story.ch2.night.noteToSelf":
     "Para no olvidar: cuando falló el Son, lo arregló el jardinero. Preguntarle al—",
   "story.ch2.night.likeItNaps":
@@ -173,14 +172,14 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Al otro lado del agua, los Jardines del Tintero se apagaron. Farol por farol.",
   "story.ch2.night.longerSlide":
-    "Vayan ustedes dos. Alguien tiene que hacerle a Tidelotl un tobogán más largo.",
+    "Vayan ustedes dos. Alguien tiene que hacerle a Crabalot un tobogán más largo.",
   "story.ch2.night.comeBack": "Por orden de la Corona: ¡REGRESEN! …Por favor.",
   "story.ch2.night.coming": "…¿Vienes?",
   "story.keeper.panicking": "{title} · EN PÁNICO",
   "story.keeper.atPeace": "{title} · A SALVO",
-  "story.encore.c2-t8": "Tidelotl pega un 50% más fuerte.",
+  "story.encore.c2-t8": "Crabalot pega un 50% más fuerte.",
   "story.win.c2-t8":
-    "Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey.",
+    "Deja varado a Crabalot en una isla. Luego revienta las burbujas de tus amigos y del rey.",
   "story.keeper.kingsBubble": "¡Burbuja del rey! Denle tres golpes cada quien.",
   "story.line.c2TidefinHoldStill": "Tidefin: ¡No dejes de atacar! ¡Ya voy!",
   "story.line.c2GlacelleHoldStill":
@@ -191,7 +190,7 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2TidefinOut": "Tidefin: ¡Ya salí! ¡Gracias!",
   "story.line.c2GlacelleOut": "Glacelle: Hace frío ahí adentro. Gracias.",
   "story.line.c2Again": "Tidefin: Otra vez. Más rápido.",
-  "story.line.c2TideBack": "Tidelotl deja volver la marea.",
+  "story.line.c2TideBack": "Crabalot deja volver la marea.",
   "story.name.c2-t1": "Hola a toda prisa",
   "story.name.c2-t2": "Perlas antes de la marea",
   "story.name.c2-t3": "La corriente",
@@ -204,7 +203,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t2":
     "Las gemas son perlas de Coral. Gánales a la marea y a los Ecos.",
   "story.why.c2-s2":
-    "El barco del capitán está en un techo, con Ecos a bordo. Sácalos.",
+    "Hay Ecos en el barco del capitán, sobre un techo. Sácalos.",
   "story.why.c2-t3":
     "Los Ecos llegan montados en la marea. Todo va más rápido.",
   "story.why.c2-t4": "Quien gane baja primero. Glacelle quiere bajar primero.",
@@ -215,7 +214,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t8":
     "El rey quiere que todos se vayan. Quédate y averigua qué pasa.",
   "story.sofar.c2.one":
-    "Tidelotl echó a todos antes de que se fueran. Igual nos quedamos.",
+    "Crabalot echó a todos antes de que se fueran. Igual nos quedamos.",
   "story.sofar.c2.two":
     "El temblor no viene del mar. Un papel viejo dice: pregúntale al jardinero.",
 };

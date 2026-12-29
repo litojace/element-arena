@@ -2,6 +2,7 @@
  * Chapter 2's last pages: panels 14 to 16, its note, what answers it in the
  * dark, and the cliffhanger; then what comes next (chapter-2-ending.ts).
  */
+import { wearing } from "./wearing";
 import { ROW } from "../backdrops/shallows-ground";
 import { nextChapterPage } from "../comic-caption";
 import type {
@@ -14,7 +15,7 @@ import { noteBack } from "../hum-so-far";
 import type { PictureTiming } from "../timed-picture";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
-/** The three of them on the idol's crown, looking over the water (16). */
+/** The three of them on the roof of the idol's keep, looking over the water (16). */
 const LOOKING_EAST: ComicActor[] = [
   {
     who: "glacelle",
@@ -68,19 +69,22 @@ const EVERYBODY: ComicActor[] = [
   spot: { x, bottom: ROW.dock, height },
 }));
 
-/** The dock at night (after 16): Tidefin in its boat, the king in the water. */
+/** The dock at night (after 16): Tidefin in its boat, the king in the water.
+ *  The camera nears with the shot's right side held still, where the idol's
+ *  claw is: whole enough to read on a wide phone, outside on a small one,
+ *  never a sliver (story-c2-frames.test.ts). */
 const AT_THE_BOAT = {
   backdrop: "shallows-night-boat",
   width: 1,
   props: [
     {
       picture: "shallows-boat-night",
-      spot: { x: 17, bottom: 9, height: 33 },
+      spot: { x: 15, bottom: 9, height: 33 },
       front: true,
     },
     {
       picture: "shallows-afloat-night",
-      spot: { x: 41, bottom: -1, height: 15 },
+      spot: { x: 43, bottom: -11, height: 21 },
       front: true,
     },
   ],
@@ -91,18 +95,19 @@ const AT_THE_OARS: ComicActor = {
   facing: "right",
   mood: "normal",
   noShadow: "behind a thing",
-  spot: { x: 15, bottom: 25, height: 35 },
+  spot: { x: 13, bottom: 25, height: 35 },
 };
-/** In to its chin, as small as a king can look. */
+/** In to its chin, as small as a king can look. (The quay's corner is just
+ *  behind it: any further right it would stand on that, not in the water.) */
 const IN_TO_ITS_CHIN: ComicActor = {
   who: "tidelotl",
   pose: "idle",
-  facing: "left",
+  facing: "down",
   mood: "focus",
   light: 0.5,
   noShadow: "in the water",
   on: "the water",
-  spot: { x: 41, bottom: 1, height: 35 },
+  spot: { x: 43, bottom: 1, height: 40 },
 };
 const YOU_ON_THE_DOCK: ComicActor = {
   who: "you",
@@ -277,7 +282,7 @@ export const NIGHT: ComicPage[] = [
           // (The idol ends up right of the narrator's words, its second eye
           // whole in the shot or whole outside it.)
           from: { x: 11, y: -2, zoom: 1.23 },
-          to: { x: 17.5, y: -5, zoom: 1.35 },
+          to: { x: 14, y: -5, zoom: 1.35 },
           ms: 1700,
         },
         actors: [
@@ -285,19 +290,22 @@ export const NIGHT: ComicPage[] = [
             who: "glacelle",
             pose: "idle",
             facing: "left",
+            mood: "listening",
             spot: { x: 66, bottom: ROW.landing, height: 36 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
+            mood: "listening",
             spot: { x: 56, bottom: ROW.landing, height: 34 },
           },
           {
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "focus",
+            mood: "listening",
+            gaze: "down",
             has: {
               picture: "shallows-bottle",
               // In its belt, under its arm, the paper in it showing.
@@ -349,7 +357,8 @@ export const NIGHT: ComicPage[] = [
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "focus",
+            mood: "listening",
+            moods: [{ at: 2600, mood: "normal" }],
             noShadow: "cut off",
             spot: { x: 13, bottom: -26, height: 78 },
           },
@@ -357,6 +366,7 @@ export const NIGHT: ComicPage[] = [
             who: "glacelle",
             pose: "idle",
             facing: "left",
+            mood: "listening",
             noShadow: "cut off",
             spot: { x: 88, bottom: -26, height: 78 },
           },
@@ -383,7 +393,7 @@ export const NIGHT: ComicPage[] = [
     ],
   },
   {
-    // From the idol's crown, east, while every lantern still burns there.
+    // From the roof of the idol's keep, east, while every lantern still burns there.
     id: "what-gardener",
     panels: [
       {
@@ -425,7 +435,7 @@ export const NIGHT: ComicPage[] = [
         actors: lookingEast({
           facing: "left",
           turns: [{ at: 1300, facing: "right" }],
-          moods: [{ at: 2600, mood: "happy" }],
+          moods: [{ at: 2600, mood: "gentle" }],
         }),
         bubbles: [
           {
@@ -463,7 +473,11 @@ export const NIGHT: ComicPage[] = [
           to: { x: 0, y: 0, zoom: 1.02 },
           ms: 1000,
         },
-        actors: LOOKING_EAST,
+        actors: wearing(LOOKING_EAST, {
+          glacelle: { mood: "normal", moods: [{ at: 2600, mood: "worried" }] },
+          you: { mood: "normal", moods: [{ at: 2200, mood: "worried" }] },
+          tidefin: { mood: "normal", moods: [{ at: 3000, mood: "worried" }] },
+        }),
         caption: "story.ch2.night.wentDark",
         captionAt: 4200,
       },
@@ -478,11 +492,20 @@ export const NIGHT: ComicPage[] = [
         ms: 3600,
         cues: [{ at: 200, cue: "lap", volume: 0.8 }],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 1, y: 0, zoom: 1.05 },
+          from: { x: 3.5, y: 0, zoom: 1.075 },
+          to: { x: 3.1, y: 0, zoom: 1.085 },
           ms: 3000,
         },
-        actors: [AT_THE_OARS, IN_TO_ITS_CHIN, YOU_ON_THE_DOCK, STAYING],
+        actors: [
+          AT_THE_OARS,
+          {
+            ...IN_TO_ITS_CHIN,
+            mood: "determined",
+            moods: [{ at: 900, mood: "focus" }],
+          },
+          YOU_ON_THE_DOCK,
+          { ...STAYING, mood: "gentle" },
+        ],
         bubbles: [
           {
             who: "glacelle",
@@ -505,23 +528,32 @@ export const NIGHT: ComicPage[] = [
         ms: 3000,
         cues: [{ at: 300, cue: "longBubble", volume: 0.6 }],
         camera: {
-          from: { x: 1, y: 0, zoom: 1.05 },
-          to: { x: 2, y: 0, zoom: 1.08 },
+          from: { x: 3.1, y: 0, zoom: 1.085 },
+          to: { x: 2.7, y: -0.5, zoom: 1.095 },
           ms: 2400,
         },
         actors: [
           AT_THE_OARS,
-          { ...IN_TO_ITS_CHIN, moods: [{ at: 1500, mood: "hurt" }] },
-          YOU_ON_THE_DOCK,
-          STAYING,
+          {
+            ...IN_TO_ITS_CHIN,
+            mood: "determined",
+            moods: [{ at: 1500, mood: "sad" }],
+          },
+          {
+            ...YOU_ON_THE_DOCK,
+            mood: "normal",
+            moods: [{ at: 1700, mood: "sad" }],
+          },
+          { ...STAYING, mood: "gentle" },
         ],
         bubbles: [
           {
             who: "tidelotl",
             line: "story.ch2.night.comeBack",
-            left: 28,
-            right: 30,
-            top: 16,
+            // Beside it, low: from above, its tail ran down over the flag.
+            left: 18,
+            right: 62,
+            top: 58,
             at: 500,
           },
         ],
@@ -536,19 +568,24 @@ export const NIGHT: ComicPage[] = [
         ...AT_THE_BOAT,
         ms: 3000,
         camera: {
-          from: { x: 2, y: 0, zoom: 1.08 },
-          to: { x: 5, y: -3, zoom: 1.12 },
+          from: { x: 2.7, y: -0.5, zoom: 1.095 },
+          to: { x: 2.2, y: -3, zoom: 1.105 },
           ms: 2400,
         },
         actors: [
           {
             ...AT_THE_OARS,
             // It turns and waits: its own wave is a lunge, too big for a boat.
-            moods: [{ at: 400, mood: "happy" }],
+            moods: [{ at: 400, mood: "gentle" }],
           },
-          { ...IN_TO_ITS_CHIN, mood: "hurt" },
-          { ...YOU_ON_THE_DOCK, turns: [{ at: 1000, facing: "left" }] },
-          STAYING,
+          { ...IN_TO_ITS_CHIN, mood: "sad" },
+          {
+            ...YOU_ON_THE_DOCK,
+            turns: [{ at: 1000, facing: "left" }],
+            mood: "sad",
+            moods: [{ at: 1000, mood: "gentle" }],
+          },
+          { ...STAYING, mood: "gentle" },
         ],
         bubbles: [
           {

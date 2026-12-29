@@ -1,8 +1,11 @@
-import { AURALYNX_TAIL } from "../../../../champion-redesign/plush/auralynx";
+import {
+  AURALYNX_TAIL,
+  AURALYNX_TAIL_BEHIND,
+} from "../../../../champion-redesign/plush/auralynx";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { armoredArms } from "../../armor/arms";
 import { gorget } from "../../armor/harness";
-import { lames, sabaton } from "../../armor/limbs";
+import { sabaton, tailLames } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
 import { armor, pauldrons } from "./armor";
@@ -42,7 +45,16 @@ export const SPECTRAL_WARDEN: TailoredCostume = {
       ...headgear(view),
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, IRON) },
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, IRON) },
-      tail: { over: (k) => lames(k, "tg", AURALYNX_TAIL, GUARD, IRON) },
+      tail: {
+        over: (k) =>
+          tailLames(
+            k,
+            view.dir,
+            { own: AURALYNX_TAIL, behind: AURALYNX_TAIL_BEHIND },
+            GUARD,
+            IRON,
+          ),
+      },
       wings: wisps(view),
       ...dressedChest(view, {
         garment: armor(view),

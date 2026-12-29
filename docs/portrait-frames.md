@@ -39,7 +39,7 @@ sparkle in another color.
 | Snoozaku    | cut glass, clouds, moon | knitted brim       | starry nightcap        | glass full of night                  | clouds up the sides          | a big sleeping moon, stars   |
 | Prismell    | rose window, prism      | gold seams, points | beaded feelers         | pearl inside the glass, spiral shell | crystal spikes               | the rainbow                  |
 | Lumiwick    | bronze, crown of fire   | wire bail          | silk bows              | glowing paper                        | gold rim, tassels            | tall fire, two hung lanterns |
-| Storm Twins | copper coil, orb        | plus and minus     | two curls              | a coil each, an arc between          | both jellies                 | storm cloud and bolts        |
+| Storm Twins | copper coil, orb        | plus and minus     | two crooks             | a coil each, an arc between          | both umbrellas               | storm cloud and bolts        |
 
 **Drawing one.** `scripts/boss-frames/<name>.mjs` holds a frame's pictures and
 its six levels; `kit.mjs` has the shared brushes (light always from above) and

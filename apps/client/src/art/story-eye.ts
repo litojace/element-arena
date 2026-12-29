@@ -12,6 +12,7 @@ import {
   LID_EDGE,
   type FightingEye,
 } from "./fighting-lid";
+import { drawLashes, lashesOf } from "./lashes";
 import { STORY_FACES, type StoryFace, type StoryMood } from "./story-faces";
 
 interface FacedEye extends FightingEye {
@@ -80,6 +81,16 @@ function lidOver(open: string, eye: FacedEye, lid: Lid, low: number) {
   return tipped && { ...tipped, toOuter };
 }
 
+/** The outermost lash of an eye that has them, whole, at the lid's outer end:
+ *  the lid would cut the eye's own through. (Those eyes are ovals: their lid
+ *  is never cut the other way round.) */
+function lidLash(eye: FacedEye, at: { x: number; y: number }, ink: string) {
+  const lashes = lashesOf(eye.style, eye, ink);
+  return lashes
+    ? drawLashes({ ...lashes, each: [{ ...lashes.each[0]!, ...at }] })
+    : "";
+}
+
 /** The top of the eye itself, where no lid comes down. */
 function topOf({ y, h, style }: FacedEye) {
   const box = eyeBox(style);
@@ -101,7 +112,9 @@ export function storyEye(
   const lid =
     lowered &&
     lidOver(open, eye, covered ? underCover(lowered) : lowered, lowLid);
-  const shown = lid ? lid.art + (light ? "" : lid.edge) : open;
+  const shown = lid
+    ? lidLash(eye, lid.outerEnd, ink) + lid.art + (light ? "" : lid.edge)
+    : open;
   if (covered && !lid) return shown;
   const lift = covered
     ? LIFT.covered

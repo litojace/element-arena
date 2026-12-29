@@ -266,10 +266,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "噴火はいつもよける場所に落ちてくるし、止まって攻撃すると踏みつけが来る。スラムが途中で別の攻撃に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
   "spire.zone.2.name": "ラグーン",
-  "spire.zone.2.ascendant": "覚醒 Tidelotl",
-  "spire.zone.2.guide": "Tidelotlのレイドを順番に解説",
+  "spire.zone.2.ascendant": "覚醒 Crabalot",
+  "spire.zone.2.guide": "Crabalotのレイドを順番に解説",
   "spire.zone.2.bossLead":
-    "進化したTidelotl。レイドのルールはそのまま（潜りを島に誘う、潮が満ちたら島を分け合う、泡を割る）で、さらに激しく：新しい攻撃、コンボ、スキも少なめ。",
+    "進化したCrabalot。レイドのルールはそのまま（潜りを島に誘う、潮が満ちたら島を分け合う、泡を割る）で、さらに激しく：新しい攻撃、コンボ、スキも少なめ。",
   "spire.zone.2.bossReads":
     "間欠泉はいつもよける場所から噴き出すし、止まって攻撃すると間欠泉ラインが来る。潜りが沈んで間欠泉に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
   "spire.zone.3.name": "ランタン広場",
@@ -285,7 +285,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "進化したSnoozaku。レイドのルールはそのまま（ドリーマーがルーンを伝える、パッドを順番に踏む、子守唄リングを跳ぶ、眠った人を起こす）で、さらに激しく：ルーンを半分ずつ見るドリーマーが2人、予言者だけが読める夢の潮（起きてるパッド1つを伝えてくれる）、コンボ、スキも少なめ。",
   "spire.zone.4.bossReads":
-    "星はいつもよける場所に落ちてくるし、止まって攻撃すると星が来る。鼻たたきつけが流れ星に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
+    "星はいつもよける場所に落ちてくるし、止まって攻撃すると星が来る。ナイトキャップ叩きが流れ星に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
   "spire.zone.5.name": "太陽のアトリウム",
   "spire.zone.5.ascendant": "覚醒 Prismell",
   "spire.zone.5.guide": "Prismellのレイドを順番に解説",
@@ -422,7 +422,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.borrowed": "Cragmuffの噴火",
   "spire.mechanic.eruption.hint": "追いかけてくる：動き続けて",
   "spire.mechanic.eruption.cue": "噴火が追ってくる — 動き続けて！",
-  "spire.mechanic.bubbles.borrowed": "Tidelotlの泡の連射",
+  "spire.mechanic.bubbles.borrowed": "Crabalotの泡の連射",
   "spire.mechanic.bubbles.hint":
     "遅い泡のすき間を縫うか割ろう：当たると動けなくなる",
   "spire.mechanic.bubbles.cue": "泡が来る — すり抜けるか割って！",

@@ -1,7 +1,10 @@
-import { PYRANDA_TAIL } from "../../../../champion-redesign/plush/pyranda";
+import {
+  PYRANDA_TAIL,
+  PYRANDA_TAIL_BEHIND,
+} from "../../../../champion-redesign/plush/pyranda";
 import { armoredArms } from "../../armor/arms";
 import { gorget } from "../../armor/harness";
-import { lames, sabaton } from "../../armor/limbs";
+import { sabaton, tailLames } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import { PYRANDA_ARMS } from "../../folded-arms";
 import type { TailoredCostume } from "../../types";
@@ -48,7 +51,16 @@ export const ASHEN_WARLORD: TailoredCostume = {
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, BASALT) },
       tail: {
         over: (k) =>
-          lames(k, "tg", PYRANDA_TAIL[side ? "side" : "front"], GUARD, BASALT),
+          tailLames(
+            k,
+            view.dir,
+            {
+              own: PYRANDA_TAIL[side ? "side" : "front"],
+              behind: PYRANDA_TAIL_BEHIND,
+            },
+            GUARD,
+            BASALT,
+          ),
       },
       ...dressedChest(view, {
         garment: armor(view),

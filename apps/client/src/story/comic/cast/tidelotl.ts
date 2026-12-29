@@ -2,15 +2,20 @@
 import { withKeeperArt } from "../../keeper-art/keeper-art";
 import type { FaceSpot, Guest } from "./guest";
 
-/** Its face, gills to chin: the same from the front and the side. */
-const FACE: FaceSpot = { left: 0.22, right: 0.78, top: 0.12, bottom: 0.95 };
+/** Its face: the crab under its castle, brows to chin (its marks:
+ *  docs/bosses-own-design/tidelotl-pictures.md). */
+const FRONT: FaceSpot = { left: 0.32, right: 0.77, top: 0.59, bottom: 0.98 };
+/** Looking left. */
+const SIDE: FaceSpot = { left: 0, right: 0.41, top: 0.58, bottom: 0.98 };
 
 export const TIDELOTL_GUEST = {
   tidelotl: {
-    name: "Tidelotl",
+    name: "Crabalot",
     element: "water",
     keeper: true,
-    face: { front: FACE, side: FACE },
+    face: { front: FRONT, side: SIDE },
+    // Its gills, and its tail from the side: 108 to its tip.
+    room: { left: 125, right: 125 },
     prepare: async () =>
       (
         await withKeeperArt("tidelotl", import("./tidelotl-rig"))

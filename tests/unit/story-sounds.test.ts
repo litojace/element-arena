@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
+  BED_IDS,
   CUE_SOUNDS,
   SOUND_FILES,
   SOUND_SETS,
@@ -16,8 +17,14 @@ import { MusicLibrary } from "../../apps/client/src/music-files";
 import { COMIC_CUES, CUE_FILES } from "../../apps/client/src/story/comic/cues";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
+import { cueRecordings } from "../../apps/client/src/story/comic/cues/takes";
 
 const DIR = "apps/client/src/sounds";
+/** The short ones: the beds that loop behind a page are measured by place
+ *  (tests/unit/story-soundscapes.test.ts). */
+const SHORT = (Object.keys(SOUND_FILES) as SoundId[]).filter(
+  (id) => !(BED_IDS as SoundId[]).includes(id),
+);
 const file = (id: SoundId) => `${DIR}/${id}.m4a`;
 /** The star reveal's cues (story/star-reveal.ts, sfx-recipes.ts). */
 const STAR_CUES = ["star-1", "star-2", "star-3", "star-fly", "stars-all"];
@@ -57,10 +64,8 @@ describe("the story's recorded sounds", () => {
         .flatMap((panel) => panelCues(panel).map(([, cue]) => cue)),
     );
     for (const cue of comicCues)
-      expect(
-        SOUND_FILES[COMIC_CUES[cue].recording],
-        `comic cue ${cue}`,
-      ).toBeDefined();
+      for (const id of cueRecordings(cue))
+        expect(SOUND_FILES[id], `comic cue ${cue}`).toBeDefined();
     for (const cue of STAR_CUES)
       expect(CUE_SOUNDS[cue as keyof typeof CUE_SOUNDS], cue).toBeDefined();
     // The sour note is heard with its lettering, in panel 1.
@@ -71,7 +76,7 @@ describe("the story's recorded sounds", () => {
     const ids = SOUND_SETS.flatMap((set) => Object.keys(set));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.sort()).toEqual(Object.keys(SOUND_FILES).sort());
-    expect(Object.keys(MEASURED).sort()).toEqual(ids);
+    expect(Object.keys(MEASURED).sort()).toEqual([...SHORT].sort());
     const cues = CUE_FILES.flatMap((file) => Object.keys(file));
     expect(new Set(cues).size).toBe(cues.length);
     expect(cues.sort()).toEqual(Object.keys(COMIC_CUES).sort());
@@ -83,7 +88,9 @@ describe("the story's recorded sounds", () => {
       const bytes = readFileSync(file(id));
       // An MPEG-4 file ("ftyp" at byte 4), a few kilobytes.
       expect(bytes.subarray(4, 8).toString("latin1"), id).toBe("ftyp");
-      expect(statSync(file(id)).size, id).toBeLessThan(64 * 1024);
+      // (A bed loops for half a minute.)
+      const most = SHORT.includes(id) ? 64 : 200;
+      expect(statSync(file(id)).size, id).toBeLessThan(most * 1024);
       // Its row in the credits: the file, a source page and CC0.
       const row = credits.split("\n").find((l) => l.includes(`${id}.m4a`));
       expect(row, `${id} in CREDITS.md`).toBeDefined();
@@ -96,7 +103,7 @@ describe("the story's recorded sounds", () => {
   });
 
   it("plays each at its recipe's level, the hum under the KRUMP", () => {
-    for (const id of Object.keys(SOUND_FILES) as SoundId[]) {
+    for (const id of SHORT) {
       const m = MEASURED[id];
       const gain = db(SOUND_FILES[id].gain);
       if (id === "story-hum" || id === "story-sour") {
@@ -186,5 +193,17 @@ describe("the story's recorded sounds", () => {
       new MusicLibrary(bytes, line).load(ctx, "lobby"),
     ]);
     expect(most).toBe(1);
+  });
+
+  it("letters a snort only where one is heard", () => {
+    const silent = COMICS.flatMap((comic) =>
+      comic.pages.flatMap((page) =>
+        page.panels
+          .filter(({ sounds }) => sounds?.some(({ text }) => text === "SNORT"))
+          .filter(({ cues }) => !cues?.some(({ cue }) => cue === "snort"))
+          .map(() => `${comic.id}/${page.id}`),
+      ),
+    );
+    expect(silent).toEqual([]);
   });
 });

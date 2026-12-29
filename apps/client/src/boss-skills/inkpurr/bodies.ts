@@ -13,7 +13,11 @@ export interface Body {
   id: number;
   x: number;
   y: number;
+  /** A story copy that comes and goes by itself: how much of it shows. */
+  fade?: number;
 }
+/** A copy that faded to less than this was gone by itself: it doesn't pop. */
+export const POPS_OVER = 0.4;
 export interface Popped extends Body {
   age: number;
   /** Because the real one was found. */
@@ -36,9 +40,14 @@ export class Bodies {
 
   follow({ state, boss }: Stage, clock: number) {
     const r = state.raid!,
-      now = [
+      now: Body[] = [
         { id: 0, x: boss.x, y: boss.y },
-        ...(r.decoys ?? []).map(({ id, x, y }) => ({ id, x, y })),
+        ...(r.decoys ?? []).map(({ id, x, y, fade }) => ({
+          id,
+          x,
+          y,
+          fade,
+        })),
       ],
       exposed = r.exposedUntil > state.time;
     if (r.seed !== this.raid) {
@@ -61,7 +70,7 @@ export class Bodies {
     if (state.phase === "playing") {
       const had = new Set(this.now.map((b) => b.id)),
         has = new Set(now.map((b) => b.id)),
-        fresh = now.some((b) => !had.has(b.id)),
+        fresh = now.some((b) => b.fade === undefined && !had.has(b.id)),
         found = exposed && !this.exposed;
       if (fresh)
         this.split = {
@@ -71,7 +80,7 @@ export class Bodies {
         };
       else
         for (const b of this.now)
-          if (!has.has(b.id))
+          if (!has.has(b.id) && (b.fade ?? 1) > POPS_OVER)
             this.popped.push({
               ...b,
               age: 0,

@@ -159,9 +159,10 @@ export function profilePartOrder(
       "hat",
       "wings",
       "scarf",
+      // Its tail comes out from under the blade.
+      "tail",
       "backpiece",
       "shoulder",
-      "tail",
     ];
   return TAIL_UNDER_BACK.has(id)
     ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]

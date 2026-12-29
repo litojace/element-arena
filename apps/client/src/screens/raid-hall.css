@@ -30,7 +30,6 @@
   grid-auto-rows: calc((100cqw - 3 * var(--gap)) / 4 * 1.3);
 }
 .rh-card {
-  --card-zoom: 1;
   position: relative;
   display: grid;
   align-content: end;
@@ -65,83 +64,13 @@
 }
 .rh-card-art img {
   object-fit: cover;
-  object-position: 50% 35%;
-  transform: scale(var(--card-zoom));
+  /* Where a card narrower than its picture looks (BOSS_FRAMES, card). */
+  object-position: var(--card-x, 50%) 35%;
   transform-origin: 50% 45%;
   transition: transform var(--dur-3);
 }
-.rh-card[data-raid-card="tidewyrm"] {
-  --card-zoom: 1.06;
-}
-.rh-card[data-raid-card="emberwing"] {
-  --card-zoom: 1.08;
-}
-/* Snoozaku: a little bigger and lower, level with the other bosses (owner,
-   19 Nov); it grows from its top edge (transform-origin below). */
-.rh-card[data-raid-card="somnara"] {
-  --card-zoom: 1.18;
-}
-.rh-card[data-raid-card="somnara"] .rh-card-art {
-  container-type: size;
-}
-.rh-card[data-raid-card="somnara"] .rh-card-art img {
-  /* Full silhouette x=568..1067 in the 1536 px source: center it rather
-     than its face. Account for the covered image width at every card ratio. */
-  object-position: calc(50% - max(100cqw, 150cqh) * 0.0322265625) top;
-  transform-origin: center top;
-}
-.rh-card[data-raid-card="emberwing"] .rh-card-art img {
-  transform-origin: center top;
-}
-/* Balance the space above the name without changing scale or horizontal
-   framing. Floating silhouettes sit slightly lower; the twins' tendrils
-   get more clearance above the footer. */
-.rh-card[data-raid-card="tidewyrm"] .rh-card-art img,
-.rh-card[data-raid-card="gloomshade"] .rh-card-art img,
-.rh-card[data-raid-card="emberwing"] .rh-card-art img {
-  object-position: 50% 25%;
-}
-.rh-card[data-raid-card="storm-twins"] .rh-card-art img {
-  object-position: 50% 45%;
-}
-/* The bosses that stood high on their card, with an empty foot under them
-   (owner, 19 Nov; Snoozaku and the Storm Twins already fill theirs): the
-   picture grows from its top edge, so the boss is a little bigger and
-   lower, the top stays covered and the foot fills. */
-.rh-card:is(
-  [data-raid-card="grumblecrag"],
-  [data-raid-card="tidewyrm"],
-  [data-raid-card="gloomshade"],
-  [data-raid-card="prismatail"],
-  [data-raid-card="emberwing"]
-) {
-  --card-zoom: 1.2;
-}
-.rh-card:is(
-    [data-raid-card="grumblecrag"],
-    [data-raid-card="tidewyrm"],
-    [data-raid-card="gloomshade"],
-    [data-raid-card="prismatail"],
-    [data-raid-card="emberwing"]
-  )
-  .rh-card-art
-  img {
-  transform-origin: 50% 0%;
-}
-/* Cragmuff's horns reach the card's sides: a lighter zoom. Prismell's face
-   is at the picture's right: it grows from the top right corner, so the
-   face and antennae stay in. */
-.rh-card[data-raid-card="grumblecrag"] {
-  --card-zoom: 1.14;
-}
-.rh-card[data-raid-card="prismatail"] {
-  --card-zoom: 1.16;
-}
-.rh-card[data-raid-card="prismatail"] .rh-card-art img {
-  transform-origin: 100% 0%;
-}
 .rh-card:hover .rh-card-art img {
-  transform: scale(calc(var(--card-zoom) * 1.03));
+  transform: scale(1.03);
 }
 /* The text sits on a dark foot of the picture. */
 .rh-card::after {
@@ -246,40 +175,29 @@
 }
 
 /* -------------------------------------------------------- boss page */
-/* Frame the whole creature with minimal zoom. Keep the face safely inside
-   the image without forcing it into the center or enlarging the painting. */
 .rh-stage {
   container-type: size;
   background: var(--fill-well);
-  --z: var(--fz);
-  --px: var(--cx);
-  --py: var(--cy);
-  --at-y: 45cqh;
 }
 .rh-poster {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
+/* The vertical picture fills it. A wider stage loses a little sky and the
+   floor under the name; a narrower one looks where the hall's card does. */
 .rh-poster img {
-  --h: max(calc(100cqh * var(--z)), calc(100cqw / 1.5));
-  position: absolute;
-  max-width: none;
-  height: var(--h);
-  width: calc(var(--h) * 1.5);
-  left: clamp(
-    max(
-      calc(100cqw - var(--h) * 1.5),
-      calc(20cqw - var(--fx) * var(--h) * 1.5)
-    ),
-    calc(50cqw - var(--px) * var(--h) * 1.5),
-    min(0px, calc(80cqw - var(--fx) * var(--h) * 1.5))
-  );
-  top: clamp(
-    calc(100cqh - var(--h)),
-    calc(var(--at-y) - var(--py) * var(--h)),
-    0px
-  );
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--card-x, 50%) 15%;
+}
+/* A stage wider than tall (a very short phone) loses far more: look lower, so
+   the lowest face stays clear of the name and the highest keeps its brow. */
+@container (min-aspect-ratio: 1/1) {
+  .rh-poster img {
+    object-position: var(--card-x, 50%) 42%;
+  }
 }
 .rh-stage::after {
   content: "";
@@ -784,15 +702,7 @@ button.rh-reward:focus-visible {
     padding: 1px 4px;
   }
   .rh-card-art img {
-    object-position: 50% 10%;
-  }
-  .rh-card[data-raid-card="tidewyrm"] .rh-card-art img,
-  .rh-card[data-raid-card="gloomshade"] .rh-card-art img,
-  .rh-card[data-raid-card="emberwing"] .rh-card-art img {
-    object-position: 50% top;
-  }
-  .rh-card[data-raid-card="storm-twins"] .rh-card-art img {
-    object-position: 50% 25%;
+    object-position: var(--card-x, 50%) 10%;
   }
   .rh-card-text {
     padding: 10px;
@@ -806,10 +716,6 @@ button.rh-reward:focus-visible {
   .rh-card-line,
   .rh-card-foot {
     display: none;
-  }
-  /* Phones keep the same wider framing and safe face position. */
-  .rh-stage {
-    --z: var(--fz);
   }
   .rh-stage-info {
     left: 8px;

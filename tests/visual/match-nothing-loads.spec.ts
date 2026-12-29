@@ -47,8 +47,21 @@ import {
  * textures). Those two are the only things made, and only then.
  */
 const FIGHT_MS = 12_000;
-/** The teams fight: how long everyone is in stealth, then out of it, steps. */
+/**
+ * The teams fight: everyone is in stealth, then out of it, for this many steps
+ * and drawn frames at least. In steps alone, a slow runner's frames fell in
+ * time with the change and always saw the same half of it: no figure ever
+ * began to fade (CI, 27 Dec: 8, then none). A ghost starts to ease on the
+ * first frame that shows the stealth, so it is half gone on the next.
+ */
 const VEIL_STEPS = 12;
+const VEIL_FRAMES = 3;
+/**
+ * How many figures have to begin to fade in it. Where few frames are drawn in
+ * FIGHT_MS, the fight goes on until they have, for FADES_MS at most.
+ */
+const FADES = 9;
+const FADES_MS = 60_000;
 /**
  * Colors were removed (owner, 16 Dec 2026), but saved loadouts and older
  * apps still carry their ids until the reward change sets them to none.
@@ -380,7 +393,7 @@ const champions = (page: Page): Promise<string[]> =>
 /** Everyone runs in circles, aims round the court and casts everything. */
 async function fight(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ tickHz, snapshotHz, mode, veilSteps }) => {
+    async ({ tickHz, snapshotHz, mode, veilSteps, veilFrames }) => {
       const w = window as any;
       clearInterval(w.__brief);
       const m = await import("/rooms.ts");
@@ -393,7 +406,10 @@ async function fight(page: Page, mode: Mode) {
         a.phase = "playing";
         a.deadline = a.time + 1e6;
       }
-      let tick = 0;
+      let tick = 0,
+        drawn = 0;
+      w.__perfGame.events.on("poststep", () => drawn++);
+      const veil = { on: false, tick, drawn };
       const step = () => {
         tick++;
         a.players.forEach((p: any, i: number) => {
@@ -452,12 +468,15 @@ async function fight(page: Page, mode: Mode) {
             w.__holdUntil = performance.now() + 400;
         }
         // (After the step: whoever acts in one is out of stealth.)
-        if (mode === "teams")
+        if (mode === "teams") {
+          if (tick - veil.tick >= veilSteps && drawn - veil.drawn >= veilFrames)
+            Object.assign(veil, { on: !veil.on, tick, drawn });
           for (const p of a.players) {
             p.statuses = p.statuses.filter((s: any) => s.kind !== "stealth");
-            if (Math.floor(tick / veilSteps) % 2)
+            if (veil.on)
               p.statuses.push({ kind: "stealth", until: a.time + 1, value: 1 });
           }
+        }
         if (tick % Math.round(tickHz / snapshotHz)) return;
         w.__snap = w.__pack();
         w.__push();
@@ -478,14 +497,16 @@ async function fight(page: Page, mode: Mode) {
       snapshotHz: RULES.snapshot,
       mode,
       veilSteps: VEIL_STEPS,
+      veilFrames: VEIL_FRAMES,
     },
   );
 }
 
 /** Every fighter in the game, by id (whose art a battle may load). */
 const FIGHTERS = Object.keys(CHARACTERS);
-/** What was made between `fight` taking hold and `ms` later. */
-async function madeDuring(page: Page, ms: number) {
+/** What was made between `fight` taking hold and `ms` later, or once `fades`
+ * figures have begun to fade, if that takes longer. */
+async function madeDuring(page: Page, ms: number, fades = 0) {
   await page.evaluate((BETWEEN) => {
     const w = window as any;
     w.__made.from = [] as string[];
@@ -525,6 +546,12 @@ async function madeDuring(page: Page, ms: number) {
     w.__live = true;
   }, BETWEEN);
   await page.waitForTimeout(ms);
+  // (Too few by then: the test says how many.)
+  await page
+    .waitForFunction((fades) => (window as any).__fades >= fades, fades, {
+      timeout: FADES_MS,
+    })
+    .catch(() => {});
   return page.evaluate((fighters) => {
     const w = window as any;
     w.__live = false;
@@ -633,6 +660,7 @@ for (const [mode, repaired] of [
         await sheetsAwaited(page, [
           "menus",
           "pitch",
+          "fishing",
           "fight",
           "courts",
           "match",
@@ -651,7 +679,11 @@ for (const [mode, repaired] of [
       await page.waitForTimeout(1500);
       if (mode === "duel")
         await page.evaluate(() => (window as any).__whenFighting());
-      const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
+      const r = await madeDuring(
+        page,
+        mode === "spire" ? CLIMB_MS : FIGHT_MS,
+        mode === "teams" ? FADES : 0,
+      );
       const heard = await sheetsHeard(page);
       console.log(
         "NOTHING_LOADS",
@@ -720,7 +752,9 @@ for (const [mode, repaired] of [
       expect(r.made.reads, "canvas read-backs in the fight").toEqual([]);
       expect(r.made.sheets, "sheets to draw on made in the fight").toBe(0);
       if (mode === "teams")
-        expect(r.fades, "figures that began to fade").toBeGreaterThan(8);
+        expect(r.fades, "figures that began to fade").toBeGreaterThanOrEqual(
+          FADES,
+        );
       expect(
         r.made.fetched.filter((u) => !/\/@vite\/|\/__/.test(u)),
         "files fetched in the fight",

@@ -112,5 +112,7 @@ export function cutLid(open: string, eye: FightingEye, cut: LidCut, low = 0) {
     edge: `<path d="M${edge}" stroke-width="${LID_EDGE.weight}" stroke-linecap="round" fill="none"/>`,
     /** The lid's height at `u` of the eye's half width, out (−1) to the nose. */
     heightAt: (u: number) => y + h * (slope * u - mid - LID_EDGE.bow / 2),
+    /** Where the lid meets the eye's edge, at its outer end. */
+    outerEnd: { x: x + toNose * w * a, y: y + h * (slope * a - mid) },
   };
 }

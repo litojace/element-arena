@@ -34,6 +34,8 @@ import {
 import "./lobby.css";
 import { DUR, EASE_OUT, fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
+import { syncStoryCard } from "./story/intro/lobby-card";
+import type { StoryNow } from "./story/intro/story-now";
 import { avatarImage } from "./portraits";
 import { openHubPanelNow } from "./ui/hub-panel";
 import { guideCard, guideStar, type GuideView } from "./getting-started";
@@ -275,6 +277,7 @@ export type LobbyAction =
   | "party-room"
   | "guide"
   | "spire"
+  | "story"
   | "more-play";
 /** The corner's entrance (the star, the guide card), by keyframes name
  * (themes/poster/lobby.css). */
@@ -379,6 +382,9 @@ export interface LobbyView {
   wardrobeNew?: boolean;
   /** Getting started, for a new player: in the Journey star's place. */
   guide?: GuideView;
+  /** Where you are in the story: its card under the star. None while story
+   *  mode doesn't show to you (story/intro/my-moment.ts). */
+  story?: StoryNow;
   /**
    * Your level, for the features that open by level (feature-unlocks.ts);
    * undefined while the account loads: nothing shows locked meanwhile.
@@ -407,6 +413,8 @@ export interface LobbyOptions {
   onPromote?(id: string): void;
   /** A tap on something still locked at your level: say when it opens. */
   onLocked?(feature: Feature): void;
+  /** Something your fighter says once, on the next tap, in a quip's place. */
+  newsLine?(): string | undefined;
   reduced: boolean;
   /** The coached first bot match is done: PLAY defaults to Quick Match. */
   firstMatchDone?: boolean;
@@ -962,11 +970,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     taps = [...taps.filter((t) => now - t < 3000), now];
     const quip = pickQuip(champion, lastQuip, taps.length >= 4);
     lastQuip = quip.text;
+    const line = options.newsLine?.() ?? quip.text;
     const say = () =>
-      speech.say(
-        quip.text,
-        Math.min(4200, Math.max(2600, 1600 + quip.text.length * 50)),
-      );
+      speech.say(line, Math.min(4200, Math.max(2600, 1600 + line.length * 50)));
     if (now < movingUntil) return say();
     const still = showStill(quip.move, now);
     if (options.reduced || reducedMotion()) return say();
@@ -1438,7 +1444,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           const box = entry?.borderBoxSize?.[0];
           const w = Math.ceil(box?.inlineSize ?? 0),
             h = Math.ceil(box?.blockSize ?? 0);
-          if (!w || !h || (w === starW && h === starH)) return;
+          if (!w || !h) return;
+          // To the hundredth: the story's card is the star's very size
+          // (themes/poster/story-card.css).
+          layer.style.setProperty("--star-box-w", `${box!.inlineSize}px`);
+          layer.style.setProperty("--star-box-h", `${box!.blockSize}px`);
+          if (w === starW && h === starH) return;
           starW = w;
           starH = h;
           layer.style.setProperty("--star-w", `${w}px`);
@@ -1837,6 +1848,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       setHudHidden(guideEl, !guide);
       cardsColumn.classList.toggle("has-guide", !!guide);
       if (guide) setInner(guideEl, guideCard(guide));
+      if (syncStoryCard(layer, cardsColumn, view.story)) aimSoon();
       syncLocks(view);
       const badge = layer.querySelector<HTMLElement>(
         '[data-badge-for="friends"]',

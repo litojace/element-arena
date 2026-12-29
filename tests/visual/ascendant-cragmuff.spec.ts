@@ -18,7 +18,7 @@ import { CLASSIC } from "./cast";
 // server's own combat runs in the page (boss-combat-demo.ts).
 const ATLAS = CLASSIC
   ? "cragmuff-atlas-ascendant"
-  : "cragmuff-atlas-a-ascendant";
+  : "cragmuff-atlas-crowned-ascendant";
 async function raid(page: Page) {
   await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
@@ -161,11 +161,15 @@ test("Ascendant Cragmuff stands in eight facings from its own atlas, crest and v
       expect(r.visible).toBe(true);
       // Every image comes from the Ascendant atlas, never the raid's.
       expect(r.textures).toEqual([ATLAS]);
-      expect(r.frames).toContain(`crest_${r.view}`);
-      // chapter 1 already has its magma veins
-      expect(r.frames).toContain(`over_${r.view}_1`);
+      // Chapter 1 already has its magma veins, under its crest or crown.
+      for (const worn of [
+        CLASSIC ? `crest_${r.view}` : `crown_${r.view}_1`,
+        `over_${r.view}_1`,
+      ])
+        expect(r.frames).toContain(worn);
       // legs, fleece, veins, horns behind, head, eyes, mouth, horns, crest (+ glows)
-      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 13 : 14);
+      // (2.0: the raid's fourteen and the veins)
+      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 13 : 15);
       expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(
         r.view <= 2,
       );

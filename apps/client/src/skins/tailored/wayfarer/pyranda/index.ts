@@ -12,7 +12,8 @@ const CAPE: Cape = {
     hem: 134,
     front: 40,
     side: [31, 36],
-    parted: 5,
+    // Wide enough for the chestnut it holds to show between its fronts.
+    parted: 11,
     edge: petals(6, 9, true),
   },
 };
@@ -35,7 +36,7 @@ export const PYRANDA: TailoredCostume = {
       dir,
       (k) =>
         cape(k, dir, CAPE) +
-        neckerchief(k, dir, INK) +
+        neckerchief(k, dir, INK, 0.5) +
         (dir === "up" ? blanket(k, dir, ROLL) : ""),
     );
     return dir === "left"

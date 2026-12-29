@@ -2,12 +2,14 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ja";
 import c2 from "./c2-ja";
+import c3 from "./c3-ja";
 import c5 from "./c5-ja";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
+  ...c3,
   ...c5,
 
   "story.comic.label": "ストーリー",
@@ -32,7 +34,7 @@ const lines: Lines<typeof story> = {
     "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.brief.waves.other":
     "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
-  "story.rule.turbo": "スキルのクールダウンが2倍速く終わる。",
+  "story.rule.turbo": "スキルのクールダウンが半分。",
   "story.rule.glass": "どの攻撃もダメージ50%アップ。",
   "story.rule.orbs": "オーブが2倍出る。",
   "story.rule.crown": "真ん中の円を独り占めするとラウンド勝利。",
@@ -52,12 +54,12 @@ const lines: Lines<typeof story> = {
   "story.result.lost": "今回はダメだった。",
   "story.result.saving": "スターを保存中…",
   "story.result.saved": "スターを保存したよ。",
-  "story.result.lostNote": "失うものはないよ。いつでももう一回。",
+  "story.result.lostNote": "何も減ってないよ。いつでももう一回。",
   "story.result.unavailable":
     "今回はスターを保存できなかった。もう一度勝って残そう。",
   "story.result.new": "NEW",
   "story.result.time": "タイム {time}",
-  "story.result.firstClear": "初クリア",
+  "story.result.firstClear": "初回クリア",
   "story.result.xp": "+{n} XP",
   "story.result.again": "もう一回",
   "story.result.leave": "やめる",
@@ -83,7 +85,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardOnEnemy": "ステージのギミックを敵に{n}回当てる",
   "story.goal.dodgeBorrowed": "隊長が覚えた技に一度も当たらない",
   "story.goal.pillars.grumblecrag": "Cragmuffの突進を{n}回、柱に誘導する",
-  "story.goal.pillars.tidewyrm": "Tidelotlを島に{n}回座礁させる",
+  "story.goal.pillars.tidewyrm": "Crabalotを島に{n}回座礁させる",
   "story.goal.pillars.gloomshade": "自分でランタンを{n}回灯し直す",
   "story.goal.pillars.somnara": "自分で正しいルーンを{n}回踏む",
   "story.goal.pillars.prismatail": "シールドを砕く光を{n}回つなぐ",
@@ -91,11 +93,11 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "自分の極性の記号を{n}回打ち消す",
   "story.goal.feat.grumblecrag":
     "Cragmuffの突進を全部、柱に誘導する（3回以上）",
-  "story.goal.feat.tidewyrm": "Tidelotlを4回座礁させる",
-  "story.goal.feat.gloomshade": "誰も分身を叩かない",
+  "story.goal.feat.tidewyrm": "Crabalotを4回座礁させる",
+  "story.goal.feat.gloomshade": "自分は一度も分身を叩かない",
   "story.goal.feat.somnara": "ルーンのミスも時間切れもなしで夢を解く",
-  "story.goal.feat.prismatail": "8秒以内にシールドを砕くのを3回",
-  "story.goal.feat.emberwing": "離陸から20秒以内にLumiwickを落とすのを3回",
+  "story.goal.feat.prismatail": "シールドを8秒以内に砕く（3回）",
+  "story.goal.feat.emberwing": "飛んだLumiwickを20秒以内に落とす（3回）",
   "story.goal.feat.storm-twins": "双子を2秒以内に続けて倒す",
   "story.goal.firstTry": "キーパーの最後の大技を一発でクリア",
   "story.goal.answer.bubbles": "隊長の泡を{n}回割る",

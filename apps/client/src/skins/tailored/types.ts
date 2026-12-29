@@ -1,7 +1,11 @@
 import type { CreaturePart } from "../../creature-design";
 import type { Facing } from "../../animation/controller";
 import type { Pt } from "../../champion-redesign/kit";
-import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
+import type {
+  ArmPose,
+  HeldTouch,
+  RedesignView,
+} from "../../champion-redesign/registry";
 import type { Kit as SoftKit } from "../../champion-redesign/plush/soft";
 import type { Wearer } from "./hand-size";
 
@@ -84,6 +88,8 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /** Its own small touch on what the champion holds: rain on the chestnut. */
+  heldTouch?: HeldTouch;
   /** Leaves the champion its own bare arms, and the way they hold things. */
   bareArms?: boolean;
   /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */

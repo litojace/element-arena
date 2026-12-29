@@ -345,20 +345,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #fff;
   font-size: var(--fs-micro);
   font-weight: 700;
   text-align: left;
-  text-shadow: 0 1px 3px #000;
 }
 .pf-trophy > b {
   position: absolute;
   right: 6px;
   bottom: 2px;
-  color: #fff;
   font-size: calc(20px * var(--text-scale, 1));
   line-height: 1;
-  text-shadow: 0 2px 4px #000;
 }
 .pf-trophy:focus-visible {
   outline: 2px solid var(--ui-accent);

@@ -8,7 +8,7 @@ import { t } from "./i18n";
 import { RAID_SPLASH } from "./raid-splash-art";
 import { BOSS_FRAMES } from "./boss-frames";
 import { SOLO_NO_REVIVE, soloRevives } from "./raid-solo";
-import { bossSignature, raidPerk } from "./raid-words";
+import { bossSignature, raidPerk, bossName } from "./raid-words";
 import { SPIRE_COLOR } from "./spire-art";
 import spirePoster from "./art/spire/tower-portrait.webp";
 import { spireZoneName } from "./spire-words";
@@ -61,10 +61,10 @@ export function raidPick(s: Snapshot, raiders: number): RaidPick {
   const stars = `<span class="room-stars" role="img" aria-label="${esc(t("hub.room.stars", { stars: b.stars }))}">${"★".repeat(b.stars)}<i aria-hidden="true">${"★".repeat(3 - b.stars)}</i></span>`;
   return {
     kicker: t("hub.room.mode.raid"),
-    name: b.name,
+    name: bossName(b.id),
     color: b.color,
-    // The whole painting (the card portraits carry blurred bands), framed
-    // on the boss's body with its face inside (boss-frames.ts): pick-room.css
+    // The wide painting, framed on the boss's body with its face inside
+    // (boss-frames.ts): pick-room.css
     // cuts the ground first (owner, 7 Dec 2026).
     art: `<img class="pr-foe-paint" src="${RAID_SPLASH[r.boss].hero}" alt="" width="1536" height="1024" decoding="async">`,
     frame: `--cx:${BOSS_FRAMES[r.boss].body[0]};--cy:${BOSS_FRAMES[r.boss].body[1]};--fx:${BOSS_FRAMES[r.boss].face[0]};--fy:${BOSS_FRAMES[r.boss].face[1]}`,

@@ -24,7 +24,7 @@ import {
   cragmuffPose,
   type CragmuffCue,
 } from "../../apps/client/src/boss-cragmuff";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import { useBossRedesign } from "../../apps/client/src/boss-redesign/registry";
 import { championRig } from "../../apps/client/src/story/comic/cast/champion";
 import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
@@ -88,14 +88,16 @@ describe("a comic's figures", () => {
         if (!a.tag) continue;
         const { from, to } = cameraOf(panel);
         for (const [shot, camera] of Object.entries({ from, to })) {
-          const foot = throughCamera(
-            {
-              x: a.spot.x,
-              y: 100 - Math.max(4.5, a.spot.bottom - UNDER_FEET),
-            },
-            { width: 100, height: 100 },
-            camera,
-          );
+          const shown = (y: number) =>
+            throughCamera(
+              { x: a.spot.x, y },
+              { width: 100, height: 100 },
+              camera,
+            );
+          // A camera on its way down from the sky hasn't come to them yet:
+          // not even their head is in (chapter 3's first panel).
+          if (shown(100 - a.spot.bottom - a.spot.height).y >= 100) continue;
+          const foot = shown(100 - Math.max(4.5, a.spot.bottom - UNDER_FEET));
           expect
             .soft(foot.y, `${at}: ${a.who}'s name, ${shot}`)
             .toBeLessThan(99.5);
@@ -118,7 +120,8 @@ describe("a comic's figures", () => {
   it('asks "you", who may be anyone in any skin, for no entrance or finale', () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
-        if (a.who !== "you") continue;
+        // (A silhouette's wave is one plain wave: animation/plain-wave.ts.)
+        if (a.who !== "you" || a.silhouette) continue;
         const moves = [
           a.pose,
           ...[...(a.holds ?? []), ...(a.beats ?? [])].map((m) => m.pose),
@@ -177,8 +180,8 @@ describe("Cragmuff in a comic", () => {
   // 2.0's wool hangs lower: with the classic's pose it lay on a single tuft,
   // its hooves out of sight, as if it floated.
   it("lies with its hooves on the floor and its belly no lower", () => {
-    useBossRedesign("grumblecrag", CRAGMUFF_A);
-    const { frames, splits } = CRAGMUFF_A.pictures!.raid!;
+    useBossRedesign("grumblecrag", CRAGMUFF_CROWNED);
+    const { frames, splits } = CRAGMUFF_CROWNED.pictures!.raid!;
     /** How far a piece reaches under its own origin, all its cells. */
     const reach = (piece: string) =>
       Math.max(
@@ -196,7 +199,7 @@ describe("Cragmuff in a comic", () => {
         0,
         true,
         "raid",
-        CRAGMUFF_A.build,
+        CRAGMUFF_CROWNED.build,
       );
       const body = images.find((i) => i.key === "body")!;
       return {

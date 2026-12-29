@@ -28,7 +28,7 @@ import {
 } from "./brush";
 import { LANDING, PLINTH, againstSun } from "./shallows-way";
 import { DUSK, duskFlood, sunRoad } from "./shallows-dusk-sky";
-import { idolHead } from "./shallows-idol";
+import { idolKing } from "./shallows-idol";
 import { courtStone } from "./shallows-lagoon";
 import { onLayer, relight } from "./shallows-light";
 import { mossed } from "./shallows-moss";
@@ -135,7 +135,7 @@ function road(c: Ctx) {
     (s) => {
       stair(s, IDOL);
       const [h, z] = stairTop(IDOL);
-      idolHead(s, ...project(IDOL.x, h, z), 176, 0);
+      idolKing(s, ...project(IDOL.x, h, z), 176, 0);
     },
     SHALLOWS.backShade,
   );

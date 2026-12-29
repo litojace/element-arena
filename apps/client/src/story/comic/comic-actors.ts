@@ -12,7 +12,7 @@ import type { AnimationPose, AnimationState } from "../../animation/controller";
 import { lowestBob } from "../../animation/rig";
 import { facesOnce, type Gaze, type ToldFace } from "../../art/story-faces";
 import type { AnyMood, SkinLook } from "../../creature-design";
-import { isGuest, type ComicSpeaker } from "./cast";
+import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Facing, ThingInHand } from "./comic-types";
 import type { Stance } from "./figure-box";
@@ -31,6 +31,8 @@ export interface PoseOrder {
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
+  /** Its arms hang, side on (ComicActor.armsLow). */
+  armsLow?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
   /** Without its skin's effects (ComicActor.noEffects). */
@@ -58,11 +60,21 @@ export interface PoseOrder {
   onFloor?: boolean;
 }
 
-/** `order` in the champion's own look: what its skin is sized by. */
+/** Whether it draws its own shadow, which is no part of its body. */
+const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
+
+/**
+ * `order` with nothing but its body: what it is sized by. A champion in its
+ * own look, not a skin's; a guest without the light that gives it a shadow.
+ */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
+  light: inItsLight(order) ? undefined : order.light,
 });
+/** Whether its picture holds more than what it is sized by. */
+export const hasMoreOn = (order: PoseOrder) =>
+  !!order.skin || inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -81,6 +93,7 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
+    p.armsLow ? "arms-low" : "",
     p.silhouette ? "silhouette" : "",
     p.noEffects ? "no-effects" : "",
     p.light ?? "",
@@ -204,8 +217,8 @@ export interface PaintedPose {
   /**
    * Where the figure itself does (figure-box.ts): what a panel's spot sizes
    * and stands on the ground, a still and its live rig alike. In a skin it
-   * is the champion's own look's in this pose (comic-rig-game.ts): a tall
-   * hat or a halo makes nobody smaller, nor a flame left at home bigger.
+   * is the champion's own look's in this pose (inOwnLook): a tall hat or a
+   * halo makes nobody smaller, nor a flame left at home bigger.
    */
   figure: PoseBox;
   /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
@@ -245,6 +258,7 @@ export function poseFor(
     sit: move === "sit",
     crest,
     shell: order.shell,
+    armsLow: order.armsLow,
     mood,
     gaze,
     easesFace: true,

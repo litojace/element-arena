@@ -18,6 +18,7 @@ import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
+import type { PanelSound } from "./soundscapes/soundscape";
 import type { BackgroundTheme } from "../../music-files";
 import type { PictureTiming } from "./timed-picture";
 
@@ -108,6 +109,11 @@ export type NoShadow =
   | "hanging"
   /** A shadow lies flat, and what it stands on tips. */
   | "the ground tips"
+  /** One of Inkpurr: its copies have none, and until its own is found (chapter
+   *  3) nobody can tell which it is. */
+  | "a copy"
+  /** Your shadow has left you, and is up on a wall (chapter 3). */
+  | "left behind"
   /** The backdrop or a prop paints its shadow already. */
   | "painted"
   /** So much light that nothing has one (chapter 5's Atrium, all white). */
@@ -134,6 +140,11 @@ export interface ComicActor {
    * skin may hold anything).
    */
   emptyHands?: true;
+  /**
+   * Side on, its arms hang and what it holds points at the ground: at rest, a blade in the paw points ahead, and in a close-up that reads as
+   * an attack. Champions only, "you" too, whatever the skin holds.
+   */
+  armsLow?: true;
   /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
@@ -221,6 +232,9 @@ export interface ComicActor {
    * that stays where it stands.
    */
   lamp?: number;
+  /** With a `lamp`: the story is about its shadow, so it is long, dark and
+   *  sharp enough to read (Inkpurr's: only the real one has one). */
+  clearShadow?: true;
   /**
    * It floats this high over the ground (percent of the panel) at its spot:
    * its shadow lies that far under it, smaller and paler.
@@ -437,6 +451,12 @@ export interface ComicPanel {
     volume?: number;
     ofMotion?: true;
   } & CueTuning)[];
+  /**
+   * What is heard behind it, when not just its backdrop's place
+   * (soundscapes/). Chapters 1 to 3 have theirs in a sheet beside them,
+   * which fills this in (soundscapes/index.ts, `withSounds`).
+   */
+  sound?: PanelSound;
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of

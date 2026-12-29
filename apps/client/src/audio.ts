@@ -28,6 +28,7 @@ import {
   SOUND_FILES,
   type SoundId,
 } from "./sounds/sound-files";
+import { SoundBeds } from "./sounds/sound-beds";
 import type { CueId } from "./sfx-recipes";
 import {
   SkillAudio,
@@ -40,6 +41,7 @@ import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
 import type { MenuSoundId } from "./game-audio/menu-sounds";
 import { HazardAudio } from "./game-audio/hazard-audio";
 import { MatchAudio } from "./game-audio/match-audio";
+import { FishingAudio } from "./game-audio/fishing-audio";
 import { PitchAudio } from "./game-audio/pitch-audio";
 import { RaidAudio } from "./game-audio/raid-audio";
 import {
@@ -153,6 +155,17 @@ export class AudioManager {
   tracks = new MusicLibrary();
   /** The recorded sound effects (the story's), as screens ask for them. */
   sounds = new SoundLibrary();
+  /**
+   * What is heard behind a story comic's page: only a comic plays any
+   * (story/comic/comic-soundscape.ts), so a fight never has one.
+   */
+  readonly beds = new SoundBeds(
+    () => {
+      const on = this.audible();
+      return on && { ctx: on.ctx, bus: on.lane("small") };
+    },
+    (bed) => this.sounds.ready(bed),
+  );
   /** The champions' recorded skill sounds, a match's at a time. */
   skills = new SkillAudio({
     effects: () => this.audible(),
@@ -172,6 +185,8 @@ export class AudioManager {
   private moments = [new HazardAudio(this.game), new MatchAudio(this.game)];
   /** Orb Ball on the Plaza (plaza/orb-ball.ts says what the ball does). */
   readonly pitch = new PitchAudio(this.game);
+  /** Your fishing on the Plaza (plaza/plaza-fishing.ts `moment`). */
+  readonly fishing = new FishingAudio(this.game, () => this.audible());
   /** Those asked for so far (prepareSounds). */
   private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";
@@ -247,6 +262,11 @@ export class AudioManager {
   prepareSounds(ids: readonly SoundId[]) {
     for (const id of ids) this.wantedSounds.add(id);
     return this.loadSounds(ids);
+  }
+  /** A screen is done with sounds too long to keep (a comic's beds). */
+  releaseSounds(ids: readonly SoundId[]) {
+    for (const id of ids) this.wantedSounds.delete(id);
+    this.sounds.forget(ids);
   }
   /** Those sounds are decoded, or not coming (nothing to wait for). */
   soundsPrepared(ids: readonly SoundId[]) {
@@ -368,6 +388,13 @@ export class AudioManager {
     this.cued?.end();
     this.cued = undefined;
   }
+  /** Out of a scene, or onto a new context: nothing of it goes on. */
+  private quietScene() {
+    this.skills.quiet();
+    this.raid.quiet();
+    for (const heard of this.moments) heard.quiet();
+    this.fishing.quiet();
+  }
   /** A PvP match reached its result: its song's turn is over. */
   private pvpEnded = false;
   setTheme(theme: MusicTheme) {
@@ -376,9 +403,7 @@ export class AudioManager {
     // in a fight: nothing is fetched there).
     if (theme === "lobby") {
       this.tracks.retryFailed();
-      this.skills.quiet();
-      this.raid.quiet();
-      for (const heard of this.moments) heard.quiet();
+      this.quietScene();
       // The last boss's sounds go.
       if (this.context && this.effects > 0) void this.game.want(this.context);
     }
@@ -559,9 +584,7 @@ export class AudioManager {
   private rebuild() {
     const old = this.context;
     clearTimeout(this.aliveCheck);
-    this.skills.quiet();
-    this.raid.quiet();
-    for (const heard of this.moments) heard.quiet();
+    this.quietScene();
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
     this.mix = undefined;

@@ -1,4 +1,5 @@
 /** Pure Spire presentation data. No DOM, markup or screen-size rules here. */
+import { bossName } from "../raid-words";
 import type { CharacterId } from "@arena/shared";
 import {
   RAID_BOSSES,
@@ -172,7 +173,7 @@ export function spireStartState(
   const play: SpireView["play"] = size > 1 ? "party" : view.play;
   const { zone, start } = spireZoneChoice(view, d, catalogue);
   const reason = !spireUnlocked(d, catalogue)
-    ? t("spire.start.locked", { boss: spireEntryBoss(catalogue).name })
+    ? t("spire.start.locked", { boss: bossName(spireEntryBoss(catalogue).id) })
     : d.inRoom
       ? t("spire.start.inRoom")
       : !d.leader

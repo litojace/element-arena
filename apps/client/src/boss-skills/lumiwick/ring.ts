@@ -14,6 +14,7 @@ import { drawFlame } from "./lantern";
 import { drawSinged } from "./ring-trail";
 import { lanternRing } from "./lantern-fire";
 import { LANTERN } from "./palette";
+import { drawThrown } from "./ring-thrown";
 import {
   BURST_LIFE,
   drawBreath,
@@ -85,8 +86,9 @@ export function ringWarning(stage: Stage, w: RaidWarning) {
   }
 }
 /** The first of it: a burst of light under its own flames, which leap up. */
-export function drawRingStart(stage: Stage, { cast, age }: Landing) {
-  if (stage.grand) drawBurst(stage, cast, age);
+export function drawRingStart(stage: Stage, hit: Landing) {
+  drawThrown(stage, hit);
+  if (stage.grand) drawBurst(stage, hit.cast, hit.age);
 }
 /** The soot behind it: how far behind its middle it is gone (px), how dark. */
 const SOOT = { behind: 85, alpha: 0.36, low: { behind: 63, alpha: 0.4 } };

@@ -1,10 +1,13 @@
-import { PYRANDA_TAIL } from "../../../../champion-redesign/plush/pyranda";
+import {
+  PYRANDA_TAIL,
+  PYRANDA_TAIL_BEHIND,
+} from "../../../../champion-redesign/plush/pyranda";
 import { dressedChest } from "../../chest";
 import { PYRANDA_ARMS } from "../../folded-arms";
 import type { SleeveCut } from "../../sleeve";
 import type { TailoredCostume } from "../../types";
 import { vestedArms } from "../../vestment/arms";
-import { rings } from "../../vestment/rings";
+import { rings, ringsBehind } from "../../vestment/rings";
 import { slipper } from "../../vestment/slipper";
 import { headgear } from "./lid";
 import { plates } from "./plates";
@@ -49,12 +52,19 @@ export const EMBERKILN: TailoredCostume = {
       legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
       tail: {
         over: () =>
-          rings(
-            PYRANDA_TAIL[side ? "side" : "front"],
-            1 + view.stage,
-            INK,
-            WARE,
-          ),
+          view.dir === "up"
+            ? ringsBehind(
+                { own: PYRANDA_TAIL.front, behind: PYRANDA_TAIL_BEHIND },
+                1 + view.stage,
+                INK,
+                WARE,
+              )
+            : rings(
+                PYRANDA_TAIL[side ? "side" : "front"],
+                1 + view.stage,
+                INK,
+                WARE,
+              ),
       },
       ...dressedChest(view, {
         garment: hostRobe(view),

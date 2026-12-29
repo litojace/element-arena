@@ -3,8 +3,8 @@ import { chromium, type Page } from "playwright";
 /** The visual harness (tests/visual/vite.config.ts) these scripts draw in. */
 export const HARNESS = `http://localhost:${process.env.VISUAL_PORT ?? 4291}`;
 
-/** Opens the container's own Chromium on one page and closes it after. */
-export async function withPage(
+/** Opens the container's own Chromium on one page, closes it after, and gives back what was made there. */
+export async function withPage<Made = void>(
   size: {
     width: number;
     height: number;
@@ -13,7 +13,7 @@ export async function withPage(
     /** Relative addresses open on this origin. */
     base?: string;
   },
-  work: (page: Page) => Promise<void>,
+  work: (page: Page) => Promise<Made>,
 ) {
   const browser = await chromium.launch({
     executablePath:
@@ -32,9 +32,17 @@ export async function withPage(
       isMobile: size.phone ?? false,
       hasTouch: size.phone ?? false,
       baseURL: size.base,
+      // MOTION=reduced plays it as Settings → Reduce motion does.
+      reducedMotion:
+        process.env.MOTION === "reduced" ? "reduce" : "no-preference",
     });
+    // GRAPHICS=low plays it at that graphics level (Auto otherwise).
+    await page.addInitScript(
+      (level) => localStorage.setItem("ea-graphics", level),
+      process.env.GRAPHICS ?? "auto",
+    );
     page.on("pageerror", (e) => console.error("page error:", e.message));
-    await work(page);
+    return await work(page);
   } finally {
     await browser.close();
   }

@@ -81,7 +81,14 @@ export interface RedesignContext {
   sleeveless: string | null;
   /** Its tailored costume draws its arms: their sleeves and their paws. */
   tailoredArms: boolean;
+  /** Its tailored costume's own touch on what it holds. */
+  heldTouch?: HeldTouch;
 }
+/**
+ * A costume's own small touch on the thing its champion holds, drawn round the
+ * middle of that thing, in no group of its own (art/held-piece.ts).
+ */
+export type HeldTouch = (x: number, y: number) => string;
 /**
  * A costume's sleeve: its cloth, its cuff's color (none where the champion's
  * own bracelet closes it), how it is cut.
@@ -206,6 +213,12 @@ export interface Redesign {
   armsUnder?: true | "behind";
   /** Both its ears stand behind the head: side on, the near one may cross a hat. */
   earsBehind?: true;
+  /**
+   * From the front it hugs what it holds before its body, on the body's own
+   * layer: a costume goes under that (over-clothes.ts). Tidefin's sword belt is
+   * marked as held on that layer too, and stays under the coat.
+   */
+  hugsHeld?: true;
   /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
   finArms?: true;
   /**

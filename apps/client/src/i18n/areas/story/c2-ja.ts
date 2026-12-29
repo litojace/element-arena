@@ -30,7 +30,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.captainBarnacle": "Barnacle船長",
   "story.ch2.opening.place":
     "パールウォーター浅瀬、海のそば。ただいま、海は留守。",
-  "story.ch2.opening.holdOn": "ごきげんよう。何かにつかまっておくといいぞ。",
+  "story.ch2.opening.holdOn":
+    "やあ、こんにちは。何かにつかまっておくといいぞ。",
   "story.ch2.opening.teaTime":
     "お茶の鐘を鳴らすと、潮が満ちる。百年間、一度も遅れたことがない。",
   "story.ch2.opening.cross":
@@ -39,18 +40,18 @@ const lines: Lines<typeof storyC2> = {
     "おまけに海がずっと揺れていてね。お茶がこぼれてしまう。",
   "story.ch2.opening.decree": "王家のおふれ：\n満潮にせよ。いますぐ。",
   "story.ch2.opening.sameSeal":
-    "それ、Tidelotlの印だよ。こういうの、どの井戸にも流してるんだ。",
+    "それ、Crabalotの印だよ。こういうの、どの井戸にも流してるんだ。",
   "story.ch2.opening.keeper":
-    "Tidelotlがここのキーパー。この土地の音、「レ」を守ってる。",
+    "Crabalotがここのキーパー。この土地の音、「レ」を守ってる。",
   "story.ch2.opening.sulks":
-    "あの子がすねると、海ぜんぶがすねる。今週なんて、自分で王さまになった。",
+    "あの子がすねると、海全部がすねる。今週なんて、自分で王さまになった。",
   "story.ch2.opening.alone": "こっちで何とかする。ひとりで。",
   "story.ch2.opening.keepUpWithMe":
-    "いっしょに来たい？なら、こっちの速さについてこられないと。",
-  "story.ch2.opening.related": "Tidelotlと親戚なの？",
-  "story.ch2.opening.fast": "いちばん好きな速さは「速い」だよ。",
-  "story.ch2.opening.notRelated": "親戚じゃない。",
-  "story.ch2.opening.mightBe": "…親戚かもしれない。",
+    "一緒に来たい？なら、こっちの速さについてこられないと。",
+  "story.ch2.opening.related": "じゃあ、きみの王さま？",
+  "story.ch2.opening.fast": "望むところ。速いの、大好き！",
+  "story.ch2.opening.notRelated": "うちの王さまじゃない。",
+  "story.ch2.opening.mightBe": "…うちの王さまかも。",
   "story.ch2.pearls.landCreature": "うん。速いね。陸の生き物にしては。",
   "story.ch2.pearls.hello":
     "はじめまして、Glacelleだよ。あっちはTidefin。いつもあんな感じ。",
@@ -65,7 +66,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.allOfThem":
     "ひとつ残らずそろったわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。",
   "story.ch2.pearls.offAlone":
-    "真珠は完了。Tidelotlに会いに行ってくる。ひとりで！",
+    "真珠は完了。Crabalotに会いに行ってくる。ひとりで！",
   "story.ch2.wreck.theScroll":
     "沖は流れが強くてね。戻ってきたのは、えっと…巻物を取りに。",
   "story.ch2.wreck.youHaveIt": "巻物なら、ずっと手に持ってるよ。",
@@ -76,7 +77,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.roof.myFleet": "あれがわが艦隊だ。全部で一隻。",
   "story.ch2.roof.whichWay": "船が見えるぞ！…ところで、海はどっち？",
   "story.ch2.roof.notCrew":
-    "あの二人は乗組員名簿にない。どかしてもらえるかな？",
+    "あのふたりは乗組員名簿にない。どかしてもらえるかな？",
   "story.ch2.roof.clear":
     "屋根の上、片づきました、船長！…船はまだ乗ってますけど。",
   "story.ch2.roof.ringTheBell":
@@ -89,18 +90,18 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.slide.pangroveToo":
     "それに、あのPangroveのエコーもすべりたいって！",
   "story.ch2.ice.together":
-    "いい手合わせだった。いっしょにすべろう。Puddleには内緒ね。",
+    "いい手合わせだった。一緒にすべろう。Puddleには内緒ね。",
   "story.ch2.ice.theWayDown":
-    "すべり台は葦の原まで続いていた。Tidelotlの神殿のすぐ近くだ。",
-  "story.ch2.ice.notMean": "Tidelotlはね、意地悪なんじゃないんだよ。",
+    "すべり台は葦の原まで続いていた。Crabalotの神殿のすぐ近くだ。",
+  "story.ch2.ice.notMean": "Crabalotはね、意地悪なんじゃないんだよ。",
   "story.ch2.ice.floods": "いつも浜を水びたしにするから、誰もいられないの。",
   "story.ch2.ice.alone":
-    "それで、みんな行っちゃった。今はTidelotlひとりぼっち。クールじゃないよね。",
+    "それで、みんな行っちゃった。今はCrabalotひとりぼっち。クールじゃないよね。",
   "story.ch2.reeds.snoring": "待って。このコケ…いびきかいてる？",
   "story.ch2.reeds.theNote":
     "コケにメモが留めてある。「手合わせの約束、まだじゃぞ。Terradon」",
   "story.ch2.reeds.seedlings": "あと、潮が苗をのみこんでるよ。",
-  "story.ch2.reeds.thingsGrow": "そのうち、ひとりでに直るよ…。育つものは育つ…",
+  "story.ch2.reeds.thingsGrow": "そのうち、ひとりでに直るよ…育つものは育つ…",
   "story.ch2.reeds.collect":
     "TerradonとWombolderのエコーだ！手合わせのほうから来てくれたね。",
   "story.ch2.reeds.tellTerradon":
@@ -108,7 +109,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.bubbles.myFace":
     "わたしと同じ顔だ。中身は、ずいぶん失礼みたいだけど。",
   "story.ch2.bubbles.learned":
-    "Tidelotlのそばに長くいすぎて、泡の技を覚えちゃったんだね。",
+    "Crabalotのそばに長くいすぎて、泡の技を覚えちゃったんだね。",
   "story.ch2.bubbles.watch":
     "で、あっちは、もうひとりの自分か。でも、こっちのほうが速い。見てて。",
   "story.ch2.bubbles.littleHelp": "…うん。ちょっと、手を貸してくれる？",
@@ -123,16 +124,16 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.nowTwo": "…あれ。なんでふたりになってるの？",
   "story.ch2.marsh.see": "ほらみろ。\nよけいひどくなったぞ。",
   "story.ch2.marsh.leftTwo":
-    "手合わせをするとエコーが残る。今のはふたり。Tidelotlも半分は正しいね。",
+    "手合わせをするとエコーが残る。今のはふたり。Crabalotも半分は正しいね。",
   "story.ch2.practice.iceRoad":
-    "Glacelleが水の上に氷の道を作った。Tidelotlの神殿まで続く道だ。",
+    "Glacelleが水の上に氷の道を作った。Crabalotの神殿まで続く道だ。",
   "story.ch2.practice.halt": "止まれ！…ちがう。止まれ！…もっと低く。止まれ。",
   "story.ch2.practice.itsPracticing": "…練習してる。",
   "story.ch2.practice.nobodyLaugh": "笑っちゃだめだよ。",
   "story.ch2.idol.halt": "止まれ！王の命令である！",
   "story.ch2.idol.out":
     "そなたらの手合わせで、朕の海がまるごと揺れた！よって全員、出ていけ！",
-  "story.ch2.idol.familiar": "…そなた、どこかで見た顔だな。",
+  "story.ch2.idol.familiar": "…そなた、おじぎはしたか？",
   "story.ch2.idol.tellUs": "帰らないよ。何があったのか、聞かせて。",
   "story.ch2.idol.myWaves": "帰らぬと申すか？ならば朕の波に見送らせよう！",
   "story.ch2.tide.whenOut": "潮が引いたら…",
@@ -159,7 +160,7 @@ const lines: Lines<typeof storyC2> = {
     "その日、潮は時間ぴったりだった。ほかのみんなも。",
   "story.ch2.night.washedIn": "瓶がひとつ流れ着いた。中にメモが入っている。",
   "story.ch2.night.noteToSelf":
-    "自分へのメモ。前にひびきがずれたとき、直したのは庭師。聞く相手は—",
+    "自分へのメモ。前にひびきがずれたとき、直したのは庭師。だから庭師に聞—",
   "story.ch2.night.likeItNaps":
     "Terradonの字だ。昼寝みたいな字を書くんだよね。",
   "story.ch2.night.bothWays":
@@ -170,24 +171,24 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。",
   "story.ch2.night.longerSlide":
-    "ふたりで行って。わたしは残って、Tidelotlにもっと長いすべり台を作るから。",
+    "ふたりで行って。わたしは残って、Crabalotにもっと長いすべり台を作るから。",
   "story.ch2.night.comeBack": "王の命令である：帰ってこい！…おねがい。",
   "story.ch2.night.coming": "…来る？",
   "story.keeper.panicking": "{title} · 大パニック",
   "story.keeper.atPeace": "{title} · もう安心",
-  "story.encore.c2-t8": "Tidelotlの攻撃が50%強くなる。",
+  "story.encore.c2-t8": "Crabalotの攻撃が50%強くなる。",
   "story.win.c2-t8":
-    "Tidelotlを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。",
+    "Crabalotを島に座礁させよう。そのあと、仲間の泡と王さまの泡を割ろう。",
   "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",
-  "story.line.c2TidefinHoldStill": "Tidefin：攻撃連打を続けて！今行くよ！",
-  "story.line.c2GlacelleHoldStill": "Glacelle：攻撃連打を続けて。まかせて。",
+  "story.line.c2TidefinHoldStill": "Tidefin：そのまま攻撃連打！今行くよ！",
+  "story.line.c2GlacelleHoldStill": "Glacelle：そのまま攻撃連打。まかせて。",
   "story.line.c2WhichOne": "Tidefin：どっちが本物でしょう。",
   "story.line.c2Pretty": "Glacelle：きれい。さあ、動かないで。",
-  "story.line.c2TideOut": "潮が引いた。ぜんぶ。",
+  "story.line.c2TideOut": "潮が引いた。全部。",
   "story.line.c2TidefinOut": "Tidefin：出られた！ありがと！",
   "story.line.c2GlacelleOut": "Glacelle：中、寒かった。ありがとう。",
   "story.line.c2Again": "Tidefin：もう一回。もっと速く。",
-  "story.line.c2TideBack": "Tidelotlが、潮を戻してくれた。",
+  "story.line.c2TideBack": "Crabalotが、潮を戻してくれた。",
   "story.name.c2-t1": "はじめまして、速いね",
   "story.name.c2-t2": "潮より先に真珠を",
   "story.name.c2-t3": "速い流れ",
@@ -201,13 +202,14 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-s2":
     "屋根の上のBarnacle船長の船に、エコーがいる。どいてもらおう。",
   "story.why.c2-t3": "エコーが潮に乗ってやってくる。何もかもが速くなる。",
-  "story.why.c2-t4": "勝ったほうが先にすべる。Glacelleも先にすべりたい。",
+  "story.why.c2-t4": "勝ったほうが先にすべる。Glacelleも先にすべりたいって。",
   "story.why.c2-s1":
     "Mosslothは手合わせに遅刻中。大遅刻。出られるように手伝おう。",
-  "story.why.c2-t5": "Tidefinが動けない。ねらってくる泡を割ってあげよう。",
-  "story.why.c2-t8": "王さまはみんなを追い出したい。残って、わけを確かめよう。",
+  "story.why.c2-t5": "Tidefinが動けない。狙ってくる泡を割ってあげよう。",
+  "story.why.c2-t8":
+    "王さまはみんなを追い出したがってる。残って、わけを確かめよう。",
   "story.sofar.c2.one":
-    "Tidelotlは水でみんなを追い出した。どうせいなくなるから。でも、みんな残った。",
+    "Crabalotは水でみんなを追い出した。どうせいなくなるから。でも、みんな残った。",
   "story.sofar.c2.two": "揺れの元は海じゃない。古いメモいわく、庭師に聞け。",
 };
 export default lines;

@@ -11,7 +11,7 @@
  * shown mirrors the database (`shopPrice`), and the server's answer to a
  * purchase or an equip is what the screen shows afterwards.
  */
-import { raidRewardDescription, raidRewardName } from "../raid-words";
+import { raidRewardDescription, raidRewardName, bossName } from "../raid-words";
 import { ownSceneMark } from "./own-scene-mark";
 import { ownSceneIn, ownSceneNote } from "./own-scene-slot";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -44,7 +44,6 @@ import {
 import {
   FRAME_MAX_STARS,
   FRAME_STAR_CLEARS,
-  RAID_BOSSES,
   RAID_COSMETICS,
   RAID_REWARDS,
   bossClears,
@@ -314,7 +313,7 @@ export function fitItem(id: string): FitItem | undefined {
       description: raidRewardDescription(raid.name) ?? raid.description,
       slot: raid.slot,
       source: raid.boss
-        ? t("fighters.item.bossRewardOf", { boss: RAID_BOSSES[raid.boss].name })
+        ? t("fighters.item.bossRewardOf", { boss: bossName(raid.boss) })
         : t("fighters.item.bossReward"),
     };
   const journey = JOURNEY_ITEM_BY_ID[id];

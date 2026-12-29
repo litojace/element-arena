@@ -35,7 +35,7 @@ test("measure a set of sounds", async ({ page }) => {
       const out: Record<string, Record<string, number>> = {};
       for (const [id, { url }] of Object.entries(sounds)) {
         const cue = Object.values(cues.COMIC_CUES as object).find(
-          (c) => c.recording === id,
+          (c) => c.recording === id || c.takes?.includes(id),
         );
         if (!cue) throw new Error(`${id}: no comic cue plays it`);
         const volume = cue.volume ?? 1;

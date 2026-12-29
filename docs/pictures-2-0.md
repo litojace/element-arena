@@ -48,14 +48,14 @@ last, on the branch that collects 2.0 with all of main.
 
 A script can't make these again.
 
-| Family                                               | Files                                       | Where it is used                                                           | How it was made                                                                                     | Old         | State                                            |
-| ---------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
-| Loading paintings, `src/art/loading-art`             | 13                                          | The startup curtain                                                        | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py`   | Yes         | `ffa-ember-forge` with the owner; the rest later |
-| Raid splash, `src/art/raid-splash`                   | 7 paintings in 4 cuts, and `somnara-mobile` | The raid hall, a room, the profile, the website's boss cards               | Paintings; cuts by `docs/ui-remodel/tools/boss-art.py` ([raid-boss-splash.md](raid-boss-splash.md)) | Yes         | Stay: they show 2.0                              |
-| **Avatars**, `public/assets/avatars`                 | **77, all of them**                         | Every player's picture                                                     | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                               | Yes         | Counted below                                    |
-| **Sign-up pictures**, `public/assets/welcome`        | 4                                           | The title screen and sign-up (`themes/poster/onboarding.css`): 6 champions | Painted                                                                                             | Yes         | With the owner, to paint again                   |
-| **Email banner**, `public/email/hero.jpg`            | 1                                           | The four account emails (`supabase/templates`)                             | Cut from the painting `rest-market`                                                                 | Yes         | Follows that painting                            |
-| **Title backdrop**, `backgrounds/elemental-horizon*` | 2                                           | `welcome-scene.css`, the website's legal pages                             | Painted; a small creature like Voltkit sits with its back to us                                     | Yes, barely | Stays                                            |
+| Family                                               | Files                   | Where it is used                                                            | How it was made                                                                                   | Old         | State                                            |
+| ---------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
+| Loading paintings, `src/art/loading-art`             | 13                      | The startup curtain                                                         | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py` | Yes         | `ffa-ember-forge` with the owner; the rest later |
+| Raid posters, `src/art/raid-splash`                  | 7 posters in 4 pictures | The raid hall, the boss page, a room, the profile, the website's boss cards | From the rigs, by `scripts/boss-posters` ([raid-boss-splash.md](raid-boss-splash.md))             | No          | Done: all seven new                              |
+| **Avatars**, `public/assets/avatars`                 | **77, all of them**     | Every player's picture                                                      | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                             | Yes         | Counted below                                    |
+| **Sign-up pictures**, `public/assets/welcome`        | 4                       | The title screen and sign-up (`themes/poster/onboarding.css`): 6 champions  | Painted                                                                                           | Yes         | With the owner, to paint again                   |
+| **Email banner**, `public/email/hero.jpg`            | 1                       | The four account emails (`supabase/templates`)                              | Cut from the painting `rest-market`                                                               | Yes         | Follows that painting                            |
+| **Title backdrop**, `backgrounds/elemental-horizon*` | 2                       | `welcome-scene.css`, the website's legal pages                              | Painted; a small creature like Voltkit sits with its back to us                                   | Yes, barely | Stays                                            |
 
 - **Avatars:** in each of the three styles, 18 are champions and 8 are bosses
   (7 in the third style, where the twins share one): 54 and 23. Players chose
@@ -117,6 +117,15 @@ keep their strap and plate; only the gem became the stone with a leaf. If 9 and
 
 Mystowl 6, 32 and 58 stay as they are.
 
+Cragmuff's 19, 45 and 71 are painted anew since (28 December), with his crown on
+([cragmuff-pictures.md](bosses-own-design/cragmuff-pictures.md)); his mend is gone.
+
+Lumiwick's 24, 50 and 76 are painted anew too (28 December), from its balloon
+([lumiwick-pictures.md](bosses-own-design/lumiwick-pictures.md)).
+
+Inkpurr's 21, 47 and 73 are painted anew too (28 December), from its cat in
+the ink pot ([repaint-list.md](inkpurr-own-design/repaint-list.md)).
+
 **Decided by the LEAD earlier that day:** the 62 stay. The nine with one part changed
 stay for 2.0 too, on the list to be painted later with the loading scenes. Six
 are replaced: the five, and 54.
@@ -125,6 +134,9 @@ The six are painted from the game's own drawing, not in ChatGPT, each in its own
 pose and scene: `scripts/avatar-art/cut.ts` cuts the champion out of the rig
 part by part, `paint.py` lights each part and `scenes.py` paints what is behind
 it. All six are in the library.
+
+**The Storm Twins** (25, 26, 51, 52, 77) are painted the same way, as the two
+umbrellas: `scripts/boss-art/cut.ts` cuts them out.
 
 **The third set fills its circle:** 53 to 77 were cut small and off center (up
 to 12 px clear of 128), so a dark crescent showed beside the picture on the
@@ -141,8 +153,9 @@ fills its circle") fails on the old ones.
   languages. The website's duel stands its player on open floor
   (`WEBSITE_SCENES`), and Snoozaku stands just above the court's middle, since
   a boss with nothing to aim at looks at the middle and showed its back
-  (`BOSS_SPOTS`). Inkpurr's picture is the climbers' ultimates for the same
-  reason.
+  (`BOSS_SPOTS`). Inkpurr's was the climbers' ultimates for the same
+  reason; since 28 December it is its own Shadow Lunge, its climbers before it
+  (`BOSS_CLIMBERS`), so its face and its pot show.
 - **The website's phone:** taken again (`make-images.py shots`), its raid, Plaza and
   2v2 from the README's new pictures.
 
@@ -187,7 +200,7 @@ Named only; nothing deleted.
 
 - `public/assets/fighters/*/selection.svg` (18): the game would load one only
   for a fighter with rendered frames, and all 18 are drawn live.
-- `src/art/raid-splash/<boss>.webp`, the wide cut: the game shows
+- `src/art/raid-splash/<boss>.webp`, the wide picture: the game shows
   `<boss>-lower.webp`. The seven are read only by
   `scripts/boss-redesign/sheets.ts`, and Lumiwick's by Instagram's posts.
 - `docs/loading-art-references`: the pictures for the 7 scenes that were never
@@ -245,5 +258,26 @@ turned their see-through peach gray.
 ## The paintings' package
 
 [pictures-2-0-paintings.md](pictures-2-0-paintings.md): the 13 loading scenes'
-prompts, with references of the 32 skins they show. `docs/raid-splash-references`
-holds the 7 bosses the same way, to compare the splashes and avatars with.
+prompts, with references of the 32 skins they show.
+
+## Prismell with the mirror ball
+
+Its own body for 2.0 (`boss-redesign/prismell-disco/`; the choice is in
+[bosses-own-design](bosses-own-design/prismell.md)): a mirror ball for a shell,
+its eyes on long stalks, heart sunglasses. Searched on 27 December, on
+`claude/game-2-0` and the story branches.
+
+| Picture                                                                    | What it needs                                                                                 |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| The game's page, the briefing's and the results' (`boss-redesign/painted`) | Done                                                                                          |
+| Raid poster, `prismatail` in 4 pictures                                    | Done: `scripts/boss-posters`, from the rig                                                    |
+| Avatars 23, 49 and 75                                                      | Done: `scripts/prismell-art/avatars.py`; the ids stay                                         |
+| Website boss card, `img/bosses/prismatail`                                 | Done                                                                                          |
+| Website raid stage, `img/raids/prismatail-fight-*`                         | Done, with its words in the six languages                                                     |
+| Story chapter 5 and the finale                                             | Given out once the chapters are in 2.0; `cast/prismell-rig.ts` poses feelers it no longer has |
+
+Still the first body: the README's Spire picture (`docs/readme/spire.webp`,
+the Ascendant Prismell on floor 50) and its words there.
+
+Not touched: the README's raid and the website's phone show Lumiwick, and
+`boss-skills/sheets/prismell` holds only crystals.

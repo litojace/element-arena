@@ -214,11 +214,11 @@ const lines: Lines<typeof raidData> = {
     "부드러운 링 3개를 점프해요. 맞을 때마다 졸음이 쌓여요.",
   "raid.attack.lullaby.tip":
     "퍼지는 링을 점프하거나 경로에서 떨어져요. 졸음 3개면 잠들어요. 팀원이 치면 피해 없이 깨워 줘요.",
-  "raid.attack.tail-splash": "코 내려치기",
+  "raid.attack.tail-splash": "수면모자 내려치기",
   "raid.attack.tail-splash.summary":
-    "넓은 레인이 코가 닿는 범위. 밖으로 나가요.",
+    "넓은 레인이 모자가 닿는 범위. 밖으로 나가요.",
   "raid.attack.tail-splash.tip":
-    "Snoozaku의 꿈 코가 내려오기 전에 표시된 레인에서 나가요.",
+    "Snoozaku의 기다란 수면모자가 내려오기 전에 표시된 레인에서 나가요.",
   "raid.attack.dream-bubbles": "꿈 거품",
   "raid.attack.dream-bubbles.summary":
     "느린 거품이 쫓아와요. 터뜨리거나 계속 움직여요.",
@@ -284,34 +284,34 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "룬을 틀리거나 시간이 끝나면 팀 전체로 폭발이 퍼져요. 새 꿈꾸는 자에게 새 순서가 나오니 신호를 잘 들어요.",
 
-  "raid.info.grumblecrag.epithet": "수정 뿔 양",
+  "raid.info.grumblecrag.epithet": "부러진 기둥의 왕",
   "raid.info.grumblecrag.signature": "돌진을 기둥으로 유도해요",
   "raid.info.grumblecrag.blurb":
-    "이끼 낀 돌 털을 두른, 투덜이 고집쟁이 산양. 돌돌 말린 뿔은 빛나는 호박 수정이에요. 돌진을 기둥으로 유도해서 비틀거리게 하고, 가슴의 수정 코어를 때려요.",
-  "raid.info.tidewyrm.epithet": "차오르는 조수",
+    "투덜이 고집쟁이 양. 기둥을 너무 세게 들이받아서 꼭대기가 뿔 사이에 끼었는데, 본인은 왕관이래요. 돌진을 기둥으로 유도해서 비틀거리게 하고, 가슴의 수정 코어를 때려요.",
+  "raid.info.tidewyrm.epithet": "모래성의 왕",
   "raid.info.tidewyrm.signature": "섬에 좌초시켜요",
   "raid.info.tidewyrm.blurb":
-    "이마에 진주를 단, 조수의 왕을 자처하는 장난꾸러기 우파루파. 잠수를 땅으로 유도하고, 물이 차면 섬을 나눠 쓰고, 팀원을 거품에서 꺼내요.",
+    "모래성을 짊어진 우쭐쟁이 소라게. 조수의 왕을 자처하지만 탑은 자꾸 파도가 갉아먹어요. 잠수를 땅으로 유도하고, 물이 차면 섬을 나눠 쓰고, 팀원을 거품에서 꺼내요.",
   "raid.info.gloomshade.epithet": "소등 시간",
   "raid.info.gloomshade.signature": "그림자 있는 하나를 찾아요",
   "raid.info.gloomshade.blurb":
-    "고양이 귀에 초승달 꼬리를 단, 동글동글한 살아 있는 잉크 정령. 랜턴을 켜 두고, 분신 사이에서 진짜를 찾고, 저주가 스며들면 흩어져요.",
-  "raid.info.somnara.epithet": "꿈을 먹는 맥",
+    "잉크 단지에 눌러앉아 뚜껑을 모자로 쓰는, 살아 있는 잉크 고양이. 랜턴을 켜 두고, 분신 사이에서 진짜를 찾고, 저주가 스며들면 흩어져요.",
+  "raid.info.somnara.epithet": "근무 중에 잠든 달",
   "raid.info.somnara.signature": "꿈꾸는 자만 보는 룬을 밟아요",
   "raid.info.somnara.blurb":
-    "별무늬 수면 모자를 쓴, 통통하고 졸린 맥. 간식은 꿈이에요. 꿈은 한 명만 볼 수 있어요. 팀이 룬을 순서대로 밟아서 깨워요.",
-  "raid.info.prismatail.epithet": "프리즘 껍데기 달팽이",
+    "근무 중에 깜빡 잠든 통통한 초승달. 지켜야 할 꿈은 그물에 한가득이에요. 꿈은 한 명만 볼 수 있어요. 팀이 룬을 순서대로 밟아서 깨워요.",
+  "raid.info.prismatail.epithet": "미러볼 달팽이",
   "raid.info.prismatail.signature": "햇빛을 심장까지 릴레이해요",
   "raid.info.prismatail.blurb":
-    "빛을 무지개로 쪼개는 프리즘 수정 소용돌이 껍데기를 가진, 자존심 세고 반짝이는 달팽이. 심장은 보호막 너머 소용돌이에서 빛나요. 햇빛을 플레이어에서 플레이어로 넘겨 심장에 닿게 하고 보호막을 깨요.",
+    "미러볼을 껍데기로 짊어진, 자존심 세고 반짝이는 달팽이. 너무 눈부셔서 실내에서도 하트 선글라스를 써요. 심장은 보호막 너머 미러볼에서 빛나요. 햇빛을 플레이어에서 플레이어로 넘겨 심장에 닿게 하고 보호막을 깨요.",
   "raid.info.emberwing.epithet": "하늘을 끌어내려요",
   "raid.info.emberwing.signature": "화로 3개를 동시에 켜요",
   "raid.info.emberwing.blurb":
-    "내려올 생각이 1도 없는, 우쭐한 하늘 랜턴 정령. 화로 3개를 동시에 켜서 하늘에서 끌어내려요.",
+    "마시멜로 굽느라 바빠서 내려올 생각이 1도 없는, 우쭐한 열기구. 화로 3개를 동시에 켜서 하늘에서 끌어내려요.",
   "raid.info.storm-twins.epithet": "Fizz와 Crackle",
   "raid.info.storm-twins.signature": "쌍둥이를 함께 쓰러뜨려요",
   "raid.info.storm-twins.blurb":
-    "지직거리는 리본으로 이어진, 둥둥 떠다니는 번개 해파리 두 마리. 반대 전하로 짝을 짓고, 한쪽이 다른 쪽을 부활시키기 전에 둘 다 쓰러뜨려요.",
+    "통통 튀는 우산과 흠뻑 젖어 뚱한 우산, 스파크 튀는 절친 둘. 반대 전하로 짝을 짓고, 한쪽이 다른 쪽을 부활시키기 전에 둘 다 쓰러뜨려요.",
 
   "raid.chapter.grumblecrag.1": "산을 깨워요",
   "raid.chapter.grumblecrag.1.objective":
@@ -330,7 +330,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1": "썰물",
   "raid.chapter.tidewyrm.1.objective": "잠수는 섬으로 유도. 낮은 파도는 점프.",
   "raid.chapter.tidewyrm.1.detail":
-    "물결이 따라오면 섬으로 끌고 가서 내려와요. Tidelotl이 땅에서 떠올라 좌초하면 마음껏 때려요. 낮은 파도는 점프, 거품은 사이로 빠져요.",
+    "물결이 따라오면 섬으로 끌고 가서 내려와요. Crabalot이 땅에서 떠올라 좌초하면 마음껏 때려요. 낮은 파도는 점프, 거품은 사이로 빠져요.",
   "raid.chapter.tidewyrm.2": "물때가 바뀌어요",
   "raid.chapter.tidewyrm.2.objective": "섬을 나눠요. 갇힌 팀원을 꺼내요.",
   "raid.chapter.tidewyrm.2.detail":
@@ -397,7 +397,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "체력 바 2개를 봐요. 링크는 점프, 연쇄엔 흩어져요.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz와 Crackle은 체력과 그로기가 따로예요. 피해를 둘에게 나눠요. 합계 체력 67%와 33%에서 의식이 열리고, 마무리는 슈퍼셀에서 풀려요. 링크 빔은 점프, 쌍둥이 돌격의 레인 2개에서는 나가요.",
+    "Fizz와 Crackle은 체력과 그로기가 따로예요. 피해를 둘에게 나눠요. 합계 체력 67%와 33%에서 새 장이 시작되고 의식이 강해져요. 마무리는 슈퍼셀에서 풀려요. 링크 빔은 점프, 쌍둥이 돌격의 레인 2개에서는 나가요.",
   "raid.chapter.storm-twins.2": "폭풍",
   "raid.chapter.storm-twins.2.objective":
     "반대 기호와 짝. 구리 기둥을 도는 광선을 따라가요.",
@@ -437,7 +437,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "좌초시켜요. 연속 공격을 버텨요.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "리듬이 빨라져요. 좌초가 끝날 때 꼬리를 2번 휘둘러요. 두 번째 링이 더 넓어요. 밀물에서 잠수, 역류에서 파도로.",
+    "리듬이 빨라져요. 좌초가 끝날 때 큰 집게발을 2번 휘둘러요. 두 번째 링이 더 넓어요. 밀물에서 잠수, 역류에서 파도로.",
   "raid.chapter.ascendant.gloomshade.1": "일식의 정원",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "밤의 장막 전에 빛 속으로. 덮치기는 다 피해요.",
@@ -457,17 +457,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "꿈의 조수엔 신호를 들어요. 쌍둥이 꿈을 나눠요.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "꿈의 조수가 갑판을 덮어요. 깨어 있는 발판은 하나뿐이고, 어느 건지는 표시된 사람만 알아요. 그 사람이 알리면 모두 거기로 달려요. 쌍둥이 꿈에선 꿈꾸는 자 2명이 룬을 절반씩 보니 번갈아 알려요. 코 내려치기가 빗나가면 별이 나에게 떨어져요.",
+    "꿈의 조수가 갑판을 덮어요. 깨어 있는 발판은 하나뿐이고, 어느 건지는 표시된 사람만 알아요. 그 사람이 알리면 모두 거기로 달려요. 쌍둥이 꿈에선 꿈꾸는 자 2명이 룬을 절반씩 보니 번갈아 알려요. 수면모자 내려치기가 빗나가면 별이 나에게 떨어져요.",
   "raid.chapter.ascendant.somnara.2": "자각몽의 깊이",
   "raid.chapter.ascendant.somnara.2.objective":
-    "빠르고 또렷하게 알려요. 바뀌는 코 내려치기 조심.",
+    "빠르고 또렷하게 알려요. 바뀌는 수면모자 내려치기 조심.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "코 내려치기가 도중에 별똥별로 바뀔 수 있어요. 새 경고는 전부 표시되니, 지금 그려진 걸 보고 반응해요. 악몽은 잘못 밟은 사람에게 별을 떨어뜨리고, 꿈의 조수가 닿으면 깨어 있는 발판에서 자장가가 울려요. 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
+    "수면모자 내려치기가 도중에 별똥별로 바뀔 수 있어요. 새 경고는 전부 표시되니, 지금 그려진 걸 보고 반응해요. 악몽은 잘못 밟은 사람에게 별을 떨어뜨리고, 꿈의 조수가 닿으면 깨어 있는 발판에서 자장가가 울려요. 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "raid.chapter.ascendant.somnara.3": "각성한 꿈",
   "raid.chapter.ascendant.somnara.3.objective":
     "연속 공격을 버텨요. 계속 알려요.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "리듬이 빨라져요. 늘 피하던 곳에 별이 떨어지고, 멈춰서 공격하면 별을 불러와요. 계속 움직이고, 계속 알리고, 별의 심장이 깨어나면 때려요.",
+    "리듬이 빨라져요. 늘 피하던 곳에 별이 떨어지고, 멈춰서 공격하면 별을 불러와요. 계속 움직이고, 계속 알리고, 깨어나면 별 등불을 때려요.",
   "raid.chapter.ascendant.prismatail.1": "코로나의 새벽",
   "raid.chapter.ascendant.prismatail.1.objective":
     "태양이 움직이면 릴레이를 다시 짜요. 빛을 넘겨요.",
@@ -483,7 +483,7 @@ const lines: Lines<typeof raidData> = {
     "경로 2개, 움직이는 태양. 연속 공격을 버텨요.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "리듬이 빨라져요. 늘 피하던 곳에서 후광이 조이고, 멈춰서 공격하면 프리즘 창이 날아와요. 일식이 천창 둘 다 옮기니, 나눠서 3초 안에 경로 2개를 다시 짜요.",
-  "raid.chapter.ascendant.emberwing.1": "떠오르는 랜턴",
+  "raid.chapter.ascendant.emberwing.1": "떠오르는 열기구",
   "raid.chapter.ascendant.emberwing.1.objective":
     "바람엔 불꽃을 지켜요. 묶인 심지는 함께 켜요.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -493,7 +493,7 @@ const lines: Lines<typeof raidData> = {
     "불지기는 자리를 지켜요. 휘는 급강하 조심.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "급강하가 도중에 불끄기 돌풍으로 바뀔 수 있어요. 새 경고는 전부 표시되니, 지금 그려진 걸 보고 반응해요. 심지에 불을 붙이면 Lumiwick이 새 불꽃 하나에 바람을 불어요. 불지기는 버텨요. 버틴 불지기에겐 불씨가 떨어져요. 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
-  "raid.chapter.ascendant.emberwing.3": "각성한 랜턴",
+  "raid.chapter.ascendant.emberwing.3": "각성한 열기구",
   "raid.chapter.ascendant.emberwing.3.objective":
     "심지 3개, 한 호흡. 연속 공격을 버텨요.",
   "raid.chapter.ascendant.emberwing.3.detail":
@@ -529,7 +529,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.wombolder": "Cragmuff를 기둥에 밀어붙이면 그로기 +25.",
   "raid.perk.grumblecrag.pangrove":
     "땅속에 있는 동안 (땅굴) 바위 연사가 머리 위로 지나가요.",
-  "raid.perk.tidewyrm.voltkit": "좌초한 Tidelotl을 때리면 그로기가 더 쌓여요.",
+  "raid.perk.tidewyrm.voltkit": "좌초한 Crabalot을 때리면 그로기가 더 쌓여요.",
   "raid.perk.tidewyrm.cindrake": "거품 감옥 옆에 착지하면 한 방에 터져요.",
   "raid.perk.tidewyrm.tidefin":
     "분신이 있는 동안 잠수 물결이 나 대신 분신을 쫓아요.",
@@ -539,11 +539,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pyranda":
     "폭발 착탄 지점의 거품을 전부 터뜨려요. 거품 감옥도요.",
   "raid.perk.tidewyrm.glacelle":
-    "좌초한 Tidelotl 위에 피우면 2초 더 얼려 둬요.",
+    "좌초한 Crabalot 위에 피우면 2초 더 얼려 둬요.",
   "raid.perk.tidewyrm.pangrove":
-    "좌초한 Tidelotl에게 혀로 달라붙으면 그로기가 더 쌓여요.",
+    "좌초한 Crabalot에게 혀로 달라붙으면 그로기가 더 쌓여요.",
   "raid.perk.tidewyrm.mossloth":
-    "좌초한 Tidelotl 곁에서 새싹이 터지면 좌초가 1초 늘어요.",
+    "좌초한 Crabalot 곁에서 새싹이 터지면 좌초가 1초 늘어요.",
   "raid.perk.gloomshade.voltkit":
     "피뢰침 주위 땅을 밝혀 진짜 그림자를 보여 줘요.",
   "raid.perk.gloomshade.lumoth":
@@ -628,7 +628,7 @@ const lines: Lines<typeof raidData> = {
     "몽실몽실 먹구름 위에 서요. 금빛 번개와 푸른 번개가 천천히 돌아요",
   "raid.reward.twin-spark": "쌍둥이 스파크",
   "raid.reward.twin-spark.description":
-    "작은 번개 해파리 두 마리가 불꽃 샤워 속에서 만나요",
+    "우산 끝이 톡 맞닿아 불꽃이 사방으로 튀어요",
   "raid.reward.twin-spark.goal": "업적: 쌍둥이를 2초 안에 연달아 쓰러뜨리기",
   "raid.reward.flashpoint": "발화점",
   "raid.reward.lone-conductor": "고독한 컨덕터",
@@ -716,11 +716,11 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.splashdown": "첨벙 착수",
   "raid.reward.splashdown.description": "등 뒤로 파도가 솟아 물보라로 부서져요",
   "raid.reward.splashdown.goal":
-    "업적: 한 번의 도전에서 Tidelotl 4번 좌초시키기",
+    "업적: 한 번의 도전에서 Crabalot 4번 좌초시키기",
   "raid.reward.flash-flood": "돌발 홍수",
   "raid.reward.lone-current": "고독한 해류",
   "raid.reward.shipwright": "배 목수",
-  "raid.reward.shipwright.goal": "Tidelotl 30번 좌초시키기 (승패 상관없이)",
+  "raid.reward.shipwright.goal": "Crabalot 30번 좌초시키기 (승패 상관없이)",
   "raid.reward.lightbringer": "빛을 가져오는 자",
   "raid.reward.dusk-colors": "황혼의 산책자",
   "raid.reward.moonlit-skin": "달빛 방랑자",

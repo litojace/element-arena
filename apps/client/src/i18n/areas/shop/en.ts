@@ -785,7 +785,7 @@ export const shop = {
   "shop.skin.wombolder-mushroom-hollow": "Mushroom Hollow",
   "shop.skin.wombolder-mushroom-hollow.text":
     "A spotted toadstool cap; dashing drops leaves",
-  "shop.skin.wombolder-snowplough": "Snowplough",
+  "shop.skin.wombolder-snowplough": "Snowplow",
   "shop.skin.wombolder-snowplough.text":
     "A stout wool coat and a pom-pom hat; dashing kicks up snow",
   "shop.skin.wombolder-gold-rush": "Gold Rush",
@@ -1284,7 +1284,7 @@ export const shop = {
   "shop.title.twice-mythic": "Twice Mythic",
   "shop.title.founder": "Founder",
   "shop.title.cragmuff-s-bestie": "Cragmuff's Bestie",
-  "shop.title.tidelotl-s-bestie": "Tidelotl's Bestie",
+  "shop.title.tidelotl-s-bestie": "Crabalot's Bestie",
   "shop.title.inkpurr-s-bestie": "Inkpurr's Bestie",
   "shop.title.snoozaku-s-bestie": "Snoozaku's Bestie",
   "shop.title.prismell-s-bestie": "Prismell's Bestie",

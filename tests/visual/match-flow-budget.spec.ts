@@ -33,7 +33,8 @@ const MYTHIC_PETS = [
  * - the page's layout is barely read per frame: a read after a style
  *   change forces the browser to lay the page out again (an off-screen
  *   fighter's nameplate once did that every frame);
- * - the page and the scene do not keep growing during the fight;
+ * - the page does not keep growing during the fight, and the scene is back
+ *   to its size once a bout's effects have ended, after a second bout too;
  * - when the match ends, one performance report goes to the server
  *   ("battle-perf", battle-perf.ts), and it is valid.
  *
@@ -51,6 +52,17 @@ const MYTHIC_PETS = [
 const MAX_LAYOUT_READS_PER_FRAME = 0.25;
 const BRIEFING_MS = 6000;
 const FIGHT_MS = 16_000;
+/** A second bout, for what the first left behind and the next adds to. */
+const SECOND_BOUT_MS = 6000;
+/** What may stand on the stage after a bout that didn't before the first: the
+ *  effects' layers behind each row of cover, made at the first effect there. */
+const KEPT_AFTER_A_BOUT = 40;
+/** What a second bout may add to what the first left. */
+const ADDED_BY_ANOTHER = 8;
+/** The most sprites the effects engine may keep. It keeps as many as its
+ *  fullest frame drew: 250 to 470 here at 10 to 30 fps, 611 at 3 fps, where
+ *  effects pile up. More means they are made and not used again. */
+const MAX_POOLED = 1000;
 
 async function instrument(page: Page) {
   await exposeBattleGame(page, "__perfGame");
@@ -146,7 +158,7 @@ for (const quality of ["high", "low"] as const)
   test(`a match in its real order stays light while players fight (${quality})`, async ({
     browser,
   }, info) => {
-    test.setTimeout(150_000);
+    test.setTimeout(240_000);
     const context = await browser.newContext({
       viewport: { width: 844, height: 390 },
       deviceScaleFactor: 2,
@@ -222,23 +234,50 @@ for (const quality of ["high", "low"] as const)
       }, RULES.snapshot);
       await page.waitForTimeout(BRIEFING_MS);
       const counts = () =>
-        page.evaluate(() => {
+        page.evaluate(async (root) => {
+          const { fxFor } = await import(
+            `/@fs${root}/apps/client/src/fx-engine.ts`
+          );
           const w = window as any;
           const game = w.__perfGame;
+          const scene = game.scene.getScene("arena");
+          // The effects engine's own sprites (glows, painted pictures): kept
+          // and reused at the busiest moment's number, by design.
+          const pooled = new Set(fxFor(scene).pooled);
           return {
+            // A battle asleep plays nothing out: its count would be of the
+            // moment it stopped.
+            awake: game.loop.running,
             rigTextures: Object.keys(game.textures.list).filter((k) =>
               k.startsWith("rig-"),
             ).length,
             dom: document.getElementsByTagName("*").length,
-            sceneObjects: game.scene.getScene("arena").children.list.length,
-            // Everything but the effects engine's pooled sprites (kept and
-            // reused at the busiest moment's size, by design).
-            unpooled: game.scene
-              .getScene("arena")
-              .children.list.filter((o: any) => o.texture?.key !== "fx-glow")
+            sceneObjects: scene.children.list.length,
+            pooled: pooled.size,
+            // Shown now: an effect that never ends goes on using them.
+            inUse: [...pooled].filter((o: any) => o.visible).length,
+            unpooled: scene.children.list.filter((o: any) => !pooled.has(o))
               .length,
           };
-        });
+        }, process.cwd());
+      /** Nobody casts for a while: what still stands once the effects end. */
+      const settle = async (atMost: number) => {
+        await page.evaluate(() => ((window as any).__casting = false));
+        let left = await counts();
+        await expect
+          .poll(
+            async () => {
+              left = await counts();
+              return left.unpooled <= atMost && !left.inUse;
+            },
+            { timeout: 40_000, intervals: [500] },
+          )
+          .toBe(true)
+          .catch(() => undefined);
+        return left;
+      };
+      // Everyone stands on the court and nothing has been cast yet.
+      const quiet = await counts();
       // The fight: players spread out (some off screen), everyone casting.
       await page.evaluate(
         async ({ tickHz, snapshotHz }) => {
@@ -253,10 +292,13 @@ for (const quality of ["high", "low"] as const)
             p.y = [200, 200, 750, 750][i];
           });
           let tick = 0;
+          w.__casting = true;
           const step = () => {
             tick++;
             a.players.forEach((p: any, i: number) => {
               p.hp = Math.max(p.hp, 60);
+              if (!w.__casting)
+                return a.submit(p, { ...m.blankInput(), seq: p.ack + 1 });
               p.ult = 100;
               const target = a.players[(i + 1) % a.players.length];
               a.submit(p, {
@@ -337,6 +379,21 @@ for (const quality of ["high", "low"] as const)
           resizes: (window as any).__resizes,
         };
       });
+      // The effects play out while the match goes on: its end puts the battle
+      // to sleep under the results (results-rest.spec.ts), effects and all.
+      await page.evaluate(() => {
+        const w = window as any;
+        // The effects now end by the wall's clock. Phaser plays a frame over
+        // 200 ms (a tween's, over 500 ms) as one of 17 to 33 ms, so at CI's
+        // 2 fps effects of a second would last half a minute.
+        const game = w.__perfGame;
+        game.loop._min = Infinity;
+        game.scene.getScene("arena").tweens.setLagSmooth(Infinity, Infinity);
+      });
+      const settled = await settle(quiet.unpooled + KEPT_AFTER_A_BOUT);
+      await page.evaluate(() => ((window as any).__casting = true));
+      await page.waitForTimeout(SECOND_BOUT_MS);
+      const settledAgain = await settle(settled.unpooled + ADDED_BY_ANOTHER);
       // The match ends: the report goes out once.
       await page.evaluate(() => {
         const w = window as any;
@@ -355,15 +412,6 @@ for (const quality of ["high", "low"] as const)
           ),
         )
         .toBe(1);
-      // The effects play out (no new ones come once the match is over).
-      let settled = await counts();
-      await expect
-        .poll(async () => (settled = await counts()).unpooled, {
-          timeout: 30_000,
-          intervals: [500],
-        })
-        .toBeLessThanOrEqual(before.unpooled + 40)
-        .catch(() => undefined);
       const report = await page.evaluate(
         () =>
           (window as any).__emitted.find(
@@ -372,7 +420,11 @@ for (const quality of ["high", "low"] as const)
       );
       console.log(
         "MATCH_FLOW",
-        JSON.stringify({ look, before, after, settled, layout, glow, report }),
+        JSON.stringify({
+          look,
+          ...{ quiet, before, after, settled, settledAgain },
+          ...{ layout, glow, report },
+        }),
       );
       expect(after.rigTextures, "no fighter art loads mid-fight").toBe(
         before.rigTextures,
@@ -386,14 +438,27 @@ for (const quality of ["high", "low"] as const)
         after.dom - before.dom,
         "the page does not keep growing",
       ).toBeLessThan(40);
-      // Nothing leaks: once the match is over and its effects have played
-      // out, the scene is back to where the fight started (pooled effect
-      // sprites aside). Judged after the fight, not during it: on a machine
-      // under 5 fps Phaser slows game time, so effects pile up while it lasts.
+      // Nothing leaks: once a bout's effects have played out, the scene is
+      // back to where the fight started (pooled effect sprites aside), and
+      // another bout adds nothing. Judged after the casting, not during it: on
+      // a machine under 5 fps Phaser slows game time, so effects pile up.
+      expect(settled.awake && settledAgain.awake, "counted awake").toBe(true);
       expect(
         settled.unpooled,
         "the scene goes back to its size once the effects end",
-      ).toBeLessThanOrEqual(before.unpooled + 40);
+      ).toBeLessThanOrEqual(quiet.unpooled + KEPT_AFTER_A_BOUT);
+      expect(
+        settledAgain.unpooled,
+        "a second bout leaves nothing more behind",
+      ).toBeLessThanOrEqual(settled.unpooled + ADDED_BY_ANOTHER);
+      expect(
+        [settled.inUse, settledAgain.inUse],
+        "no effect goes on drawing after each bout",
+      ).toEqual([0, 0]);
+      expect(
+        settledAgain.pooled,
+        "the effects engine uses its sprites again",
+      ).toBeLessThanOrEqual(MAX_POOLED);
       expect(battlePerfSchema.safeParse(report).success).toBe(true);
       expect(report.quality).toBe(quality);
       expect(report.density).toBe(quality === "high" ? 2 : 1.25);

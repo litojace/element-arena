@@ -4,27 +4,25 @@ import { easeOut, hash, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
   cutStar,
-  disc,
-  limb,
   softPool,
-  solidShape,
   stageAt,
   TAU,
   type G,
   type Pt,
   type Stage,
 } from "./shapes";
-import { ICE, SUN, thunderJelly, type Kin, type Pose } from "./thunder-jelly";
+import { CRACKLE, FIZZ, type Twin } from "./umbrella-forms";
+import { putAt, umbrellaTwin, type Pose } from "./umbrella-twins";
 
 /**
- * Lightning-strike (the Storm Twins): the two little thunder-jellies stand
- * either side of the fighter and turn a skipping rope of lightning behind
- * it: up over the head, down to the floor at the heels, and again. Fizz
- * laughs, Crackle keeps count.
+ * Lightning-strike (the Storm Twins): Fizz and Crackle, the two umbrellas,
+ * drift down either side of the fighter and turn a skipping rope of lightning
+ * behind it, from one's crook to the other's: up over the head, down to the
+ * floor at the heels, and again. Fizz laughs, Crackle keeps count.
  *
  * Seconds: the twins are there by 0.2, the rope is strung by 0.32 over the
  * head, touches the floor at 0.5, 1.0 and 1.5, and goes out there; the twins
- * swim up and away, gone by 1.95.
+ * float up and away, gone by 1.95.
  */
 const LENGTH = 2;
 const LINE = -4;
@@ -34,72 +32,47 @@ const SIZE = 0.94;
 const TURN = 0.5;
 const LANDS = 0.5;
 const ENDS = 1.5;
-/** The hands on the rope: how far out, how high; the rope's top over them. */
-const HAND = { x: 41, y: LINE - 46, up: 39 };
+/** The crooks on the rope: how far out, how high; the rope's top over them. */
+const HAND = { x: 42, y: LINE - 46, up: 39 };
 const SPARK = { ink: 0x5b4a12, lit: 0xffffff, shade: 0xffe169 };
 
 /** Where the rope is in its turn: 1 on the floor, -1 over the head. */
 const turnAt = (t: number) => Math.cos(((t - LANDS) / TURN) * TAU);
 
-/** A twin's hand: it draws a small circle as it turns the rope. */
-const handAt = (o: Kin, t: number): Pt => ({
+/** A twin's crook: it draws a small circle as it turns the rope. */
+const handAt = (o: Twin, t: number): Pt => ({
   x: o.way * (HAND.x + 2 * Math.sin(((t - LANDS) / TURN) * TAU)),
   y: HAND.y + 5 * turnAt(t),
 });
 
-function poseAt(o: Kin, t: number): Pose {
+function poseAt(o: Twin, t: number): Pose {
   const come = easeOut(span(t, 0, 0.2)),
     away = smoothstep(1.55, 1.98, t),
-    down = Math.max(0, turnAt(t)) ** 6 * (t < ENDS ? 1 : 0);
-  return {
-    at: {
-      x: o.way * (57 + 2 * (1 - come)),
-      y:
-        LINE -
-        (o === SUN ? 38 : 46) +
-        14 * (1 - come) +
-        3 * turnAt(t) * (1 - away) -
-        22 * away ** 1.5,
+    down = Math.max(0, turnAt(t)) ** 6 * (t < ENDS ? 1 : 0),
+    body = {
+      size: 0.74 * mix(0.6, 1, come) * (1 - 0.25 * away),
+      // Out from the fighter, further as the rope pulls overhead.
+      lean: o.way * mix(0.4, 0.26, (turnAt(t) + 1) / 2) * (1 - 0.7 * away),
+      hit: 0.55 * down,
     },
-    size: 0.6 * mix(0.6, 1, come) * (1 - 0.25 * away),
-    lean: o.way * mix(0.1, -0.08, (turnAt(t) + 1) / 2),
-    hit: 0.55 * down,
-    laughs: o === SUN || t > ENDS,
+    hand = handAt(o, Math.min(t, ENDS));
+  return {
+    ...body,
+    // Down out of the air, and up into it again.
+    at: putAt(o, body, "hook", {
+      x: hand.x + o.way * 8 * away,
+      y: hand.y - 18 * (1 - come) - 24 * away ** 1.5,
+    }),
+    mood: o === FIZZ || t > ENDS ? "glad" : "ready",
     light: 0.72,
     shown: smoothstep(0, 0.16, t) * (1 - smoothstep(1.62, 1.94, t)),
   };
 }
 
-/** The arm it holds the rope with, reaching in from under its bell. */
-function arm(g: G, s: Stage, o: Kin, pose: Pose, t: number, plain: boolean) {
-  const from = { x: pose.at.x - o.way * 6, y: pose.at.y + 2 },
-    to = handAt(o, t),
-    line = [
-      from,
-      { x: mix(from.x, to.x, 0.5), y: Math.max(from.y, to.y) + 5 },
-      to,
-    ];
-  solidShape(
-    g,
-    limb(line, (k) => mix(3.2, 2, k), plain ? 5 : 10).map(s.at),
-    o.base,
-    o.ink,
-    1.5 * s.u,
-    pose.shown,
-  );
-  // Its hand, curled round the rope's end.
-  const h = s.at(to);
-  for (const [r, tone] of [
-    [4.4, o.ink],
-    [3, o.base],
-  ])
-    disc(g.fillStyle(tone, pose.shown), h.x, h.y, r * s.u);
-}
-
 /** The rope at `t`, from the left hand to the right. */
 function ropeAt(t: number, n: number): Pt[] {
-  const l = handAt(SUN, t),
-    r = handAt(ICE, t),
+  const l = handAt(FIZZ, t),
+    r = handAt(CRACKLE, t),
     way = turnAt(t),
     far = way > 0 ? LINE + 8 - HAND.y : HAND.up;
   return Array.from({ length: n + 1 }, (_, i) => {
@@ -127,11 +100,11 @@ function rope(g: G, s: Stage, t: number, plain: boolean) {
     half = Math.ceil((n / 2) * strung);
   if (a <= 0) return;
   const now = Math.min(t, ENDS),
-    halves = (at: number): [Kin, Pt[]][] => {
+    halves = (at: number): [Twin, Pt[]][] => {
       const pts = ropeAt(at, n).map(s.at);
       return [
-        [SUN, pts.slice(0, half + 1)],
-        [ICE, pts.slice(n - half)],
+        [FIZZ, pts.slice(0, half + 1)],
+        [CRACKLE, pts.slice(n - half)],
       ];
     };
   // Where it was a moment ago: the sweep of its turn.
@@ -168,7 +141,7 @@ function brushes(g: G, s: Stage, t: number, flat: number, plain: boolean) {
       g,
       s,
       { x: 0, y: LINE + 6, w: 96, flat },
-      SUN.base,
+      FIZZ.base,
       0.5 * lit,
       plain ? 3 : 7,
     );
@@ -185,7 +158,7 @@ function brushes(g: G, s: Stage, t: number, flat: number, plain: boolean) {
             mix(5, 12, hash(j + 2)) -
             mix(12, 26, hash(j + 4)) * Math.sin(Math.PI * k),
         }),
-        o = side < 0 ? SUN : ICE;
+        o = side < 0 ? FIZZ : CRACKLE;
       cutStar(
         g,
         p.x,
@@ -206,7 +179,7 @@ export const THUNDER_ROPE: DrawnEntrance = {
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc, SIZE),
-      twins = [ICE, SUN].map((o) => [o, poseAt(o, t)] as const);
+      twins = [CRACKLE, FIZZ].map((o) => [o, poseAt(o, t)] as const);
     for (const [o, pose] of twins)
       softPool(
         under,
@@ -218,9 +191,6 @@ export const THUNDER_ROPE: DrawnEntrance = {
       );
     brushes(under, s, t, flat, plain);
     rope(under, s, t, plain);
-    for (const [o, pose] of twins) {
-      arm(under, s, o, pose, Math.min(t, ENDS), plain);
-      thunderJelly(under, s, o, pose, t, plain);
-    }
+    for (const [o, pose] of twins) umbrellaTwin(under, s, o, pose, plain);
   },
 };

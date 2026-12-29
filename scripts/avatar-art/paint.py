@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Paint library avatars from the game's own drawings: a champion cut out part by
-part (scripts/avatar-art/cut.ts), each part lit as a round form, before a scene
+part (scripts/avatar-art/cut.ts; a boss with scripts/boss-art/cut.ts, Cragmuff,
+Snoozaku, Lumiwick, Tidelotl and Inkpurr with cut_<name>.sh), each part lit as a round form, before a scene
 (scripts/avatar-art/scenes.py). For the avatars whose painting no longer
 matches a redrawn champion.
 
@@ -22,11 +23,11 @@ import numpy as np
 from PIL import Image
 
 import scenes
-from brush import SIZE, Color, blur, disc, filled, grid, lay
+from brush import SIZE, Color, blur, disc, filled, grid, lay, lighten
 
 Layer = tuple[str, np.ndarray, np.ndarray]  # the rig part, its color, its alpha
 LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
-FLAT = ("eyes", "flame")  # parts with no form of their own, or that shine
+FLAT = ("eyes", "flame", "mouth", "veins", "veins~1", "zap", "whole")  # parts with no form of their own, or that shine; a body modeled and lit in one piece
 
 
 @dataclass(frozen=True)
@@ -34,8 +35,9 @@ class Body:
     """What painting one champion needs to know of it."""
 
     ink: Color  # its outline's color
-    flesh: Color  # what is behind its see-through parts
+    flesh: Color | None  # what is behind its see-through parts; None: it has none
     shade: Color  # what a turned-away side is multiplied by
+    glint: Color | None = None  # a thin light on a dark body's lit edge, top left
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,8 @@ class Avatar:
     outline: int = 0  # extra outline: the anime sets' bold line
     face: Callable[[list[Layer], Body], list[Layer]] | None = None
     front: Callable[[np.ndarray], np.ndarray] | None = None  # what is before it
+    parts: str = ""  # its folder of cutouts, if not the avatar's number
+    behind: "Avatar | None" = None  # one more in the picture, behind it
 
 
 # --- Faces the rig hasn't got ---------------------------------------------
@@ -137,13 +141,47 @@ def scheming(layers: list[Layer], body: Body) -> list[Layer]:
     return on_part(on_part(layers, "eyes", eyes), "head", mouth)
 
 
+def drained(layers: list[Layer], _body: Body) -> list[Layer]:
+    """Inkpurr's tail without its falling ink, trimmed to what is left: held up
+    and turned this far, its drops would fall sideways."""
+
+    def tail(color, alpha):
+        gold = ((alpha > 0.9) & (color[..., 0] > 0.8) & (color[..., 2] < 0.7)).astype(np.uint8)
+        (x, y), _ = cv2.minEnclosingCircle(cv2.findNonZero(gold))
+        # The moon with its outline, which is the picture's top edge; past it, only the tail is large.
+        gx, gy = grid(alpha.shape)
+        past = np.hypot(gx - x, gy - y) > y + 0.5
+        _, parts, sizes, _ = cv2.connectedComponentsWithStats((past & (alpha > 0.02)).astype(np.uint8))
+        largest = 1 + int(np.argmax(sizes[1:, cv2.CC_STAT_AREA]))
+        alpha = alpha * (~past | (parts == largest))
+        left, top, wide, high = cv2.boundingRect((alpha > 0.02).astype(np.uint8))
+        return color[top : top + high, left : left + wide], alpha[top : top + high, left : left + wide]
+
+    return on_part(layers, "whole", tail)
+
+
 # --- The library's avatars -------------------------------------------------
 
 BODIES = {
     "cindrake": Body(ink=(0.33, 0.12, 0.08), flesh=(0.95, 0.42, 0.22), shade=(0.66, 0.24, 0.26)),
     "glacelle": Body(ink=(0.10, 0.29, 0.48), flesh=(0.74, 0.92, 1.0), shade=(0.40, 0.56, 0.90)),
+    "fizz": Body(ink=(0.36, 0.17, 0.03), flesh=None, shade=(0.90, 0.50, 0.22)),
+    "crackle": Body(ink=(0.05, 0.12, 0.34), flesh=None, shade=(0.36, 0.40, 0.82)),
+    "cragmuff": Body(ink=(0.20, 0.09, 0.06), flesh=(0.96, 0.92, 0.82), shade=(0.62, 0.44, 0.40)),
+    "snoozaku": Body(ink=(0.16, 0.10, 0.33), flesh=(0.98, 0.90, 0.66), shade=(0.62, 0.54, 0.82)),
+    "lumiwick": Body(ink=(0.23, 0.05, 0.04), flesh=(1.0, 0.90, 0.70), shade=(0.78, 0.42, 0.40)),
+    "tidelotl": Body(ink=(0.30, 0.05, 0.12), flesh=(1.0, 0.52, 0.42), shade=(0.66, 0.42, 0.56)),
+    "inkpurr": Body(ink=(0.05, 0.02, 0.10), flesh=(0.22, 0.14, 0.48), shade=(0.50, 0.40, 0.80), glint=(0.74, 0.62, 1.0)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
 }
+def ink_tail(number: int, scene: Callable[[], np.ndarray], outline: int = 0) -> Avatar:
+    """Inkpurr's tail, brought in close behind its ear with its moon whole in the round frame."""
+    return Avatar(
+        "inkpurr", scene, 1.35, 256, 38, rim=(0.40, 0.28, 0.62), outline=outline, parts=f"{number}-tail",
+        face=drained,
+    )
+
+
 AVATARS = {
     11: Avatar(
         "glacelle", scenes.snowfall, 1.62, 176, 30, tilt=3, rim=(0.86, 0.96, 1.0),
@@ -166,6 +204,42 @@ AVATARS = {
         "sunbara", scenes.bathhouse, 1.36, 188, 20, tilt=4, rim=(1.0, 0.94, 0.66),
         front=scenes.bathwater,
     ),
+    19: Avatar("cragmuff", scenes.rosy, 1.52, 158, 74, tilt=4, rim=(1.0, 0.90, 0.78)),
+    45: Avatar("cragmuff", scenes.rosy_beams, 1.52, 335, 74, tilt=-4, rim=(1.0, 0.94, 0.84), outline=4),
+    71: Avatar("cragmuff", scenes.gilded, 1.50, 332, 66, tilt=3, rim=(1.0, 0.84, 0.40), outline=1),
+    20: Avatar("tidelotl", scenes.lagoon, 1.12, 400, 14, rim=(1.0, 0.94, 0.78)),
+    46: Avatar("tidelotl", scenes.lagoon_beams, 1.16, 378, 112, rim=(1.0, 0.92, 0.74), outline=4),
+    72: Avatar("tidelotl", scenes.lagoon_sparkle, 1.06, 414, 34, rim=(1.0, 0.94, 0.72), outline=1),
+    21: Avatar(
+        "inkpurr", scenes.lantern_dusk, 2.1, 160, 122, tilt=3, rim=(0.40, 0.28, 0.62),
+        behind=ink_tail(21, scenes.lantern_dusk),
+    ),
+    47: Avatar(
+        "inkpurr", scenes.lilac_beams, 2.0, 184, 122, tilt=-3, rim=(0.40, 0.28, 0.62), outline=4,
+        behind=ink_tail(47, scenes.lilac_beams, outline=4),
+    ),
+    73: Avatar(
+        "inkpurr", scenes.lanterns_lit, 2.05, 172, 84, tilt=5, rim=(0.52, 0.34, 0.26), outline=1,
+        behind=ink_tail(73, scenes.lanterns_lit, outline=1),
+    ),
+    22: Avatar("snoozaku", scenes.night, 0.95, 338, 78, rim=(1.0, 0.94, 0.72)),
+    48: Avatar("snoozaku", scenes.night_beams, 0.88, 392, 92, rim=(1.0, 0.94, 0.72), outline=4),
+    74: Avatar("snoozaku", scenes.starlight, 0.95, 338, 78, rim=(1.0, 0.92, 0.62), outline=1),
+    24: Avatar("lumiwick", scenes.cloudtops, 1.06, 326, 60, tilt=5, rim=(0.34, 0.27, 0.18)),
+    50: Avatar("lumiwick", scenes.temper_beams, 1.09, 322, 48, rim=(0.34, 0.27, 0.20), outline=4),
+    76: Avatar("lumiwick", scenes.feast_night, 0.95, 386, 112, tilt=7, rim=(0.36, 0.28, 0.16), outline=1),
+    25: Avatar("fizz", scenes.soft_storm, 0.82, 382, 44, tilt=3, rim=(1.0, 0.94, 0.62)),
+    26: Avatar("crackle", scenes.pale_storm, 0.74, 306, 34, tilt=-4, rim=(0.80, 0.94, 1.0)),
+    51: Avatar("fizz", scenes.bold_storm, 0.80, 405, 44, tilt=9, rim=(1.0, 0.92, 0.50), outline=4),
+    52: Avatar("crackle", scenes.golden_storm, 0.76, 306, 34, tilt=-6, rim=(0.70, 0.94, 1.0), outline=4),
+    77: Avatar(
+        "crackle", scenes.two_charges, 0.62, 138, 154, tilt=-8, rim=(0.62, 0.92, 1.0),
+        outline=2, parts="52",
+        behind=Avatar(
+            "fizz", scenes.two_charges, 0.60, 640, 70, tilt=9, rim=(1.0, 0.90, 0.46),
+            outline=2, parts="51",
+        ),
+    ),
 }
 
 # --- Painting --------------------------------------------------------------
@@ -180,7 +254,23 @@ def cutout(folder: Path) -> list[Layer]:
     for file in files:
         art = np.asarray(Image.open(file).convert("RGBA")).astype(np.float32) / 255
         layers.append((file.stem.split("-", 1)[1], art[..., :3], art[..., 3]))
-    return layers
+    return joined(layers)
+
+
+def joined(layers: list[Layer]) -> list[Layer]:
+    """A part the rig draws in pieces ("cloth", then "cloth~1") as one: lit
+    piece by piece, it would show a seam. The pieces meet edge to edge, so
+    where both are half there, together they are whole."""
+    whole: list[Layer] = []
+    for part, color, alpha in layers:
+        if whole and part.split("~")[0] == whole[-1][0].split("~")[0]:
+            name, under, mask = whole.pop()
+            rest = np.minimum(mask, 1 - alpha)
+            mixed = color * alpha[..., None] + under * rest[..., None]
+            whole.append((name, mixed / np.maximum(alpha + rest, 1e-3)[..., None], alpha + rest))
+        else:
+            whole.append((part, color, alpha))
+    return whole
 
 
 def solid(color: np.ndarray, mask: np.ndarray, form: np.ndarray, flesh: Color) -> tuple[np.ndarray, np.ndarray]:
@@ -236,7 +326,7 @@ def figure(avatar: Avatar, layers: list[Layer], body: Body) -> tuple[np.ndarray,
         whole = over + mask * (1 - over)
         color = (own * over[..., None] + color * (mask * (1 - over))[..., None]) / np.maximum(whole, 1e-3)[..., None]
         mask = whole
-    return solid(color, mask, form, body.flesh)
+    return (color, mask) if body.flesh is None else solid(color, mask, form, body.flesh)
 
 
 def finished(color: np.ndarray, mask: np.ndarray, avatar: Avatar, body: Body) -> np.ndarray:
@@ -247,26 +337,49 @@ def finished(color: np.ndarray, mask: np.ndarray, avatar: Avatar, body: Body) ->
     there = (mask > 0.6).astype(np.uint8)
     inside = cv2.erode(there, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))).astype(np.float32)
     edge = blur(inside * (1 - moved(inside, -13, 5)), 3.5) * blur(inside, 1.5)
-    return 1 - (1 - color) * (1 - 0.62 * edge[..., None] * np.array(avatar.rim))
+    color = 1 - (1 - color) * (1 - 0.62 * edge[..., None] * np.array(avatar.rim))
+    return glinted(color, mask, body.glint) if body.glint else color
 
 
-def paint(number: int, cutouts: Path) -> Image.Image:
-    avatar = AVATARS[number]
+def glinted(color: np.ndarray, mask: np.ndarray, glint: Color) -> np.ndarray:
+    """A thin light along the edge of what is dark, where the light comes from:
+    a black body stands clear of a picture its own color, at badge size too."""
+    there = (mask > 0.6).astype(np.float32)
+    dark = blur(np.clip(1 - color.max(2) / 0.55, 0, 1), 2)
+    # The soft light on its form, then the thin one on its very edge.
+    form = blur(there * (1 - moved(there, 46, 40)), 20) * there
+    color = lighten(color, np.array(glint) * (0.55, 0.45, 0.8), form * dark * 0.6)
+    edge = blur(there * (1 - moved(there, 10, 8)), 1.2)
+    return lay(color, glint, edge * dark)
+
+
+def lit(avatar: Avatar, parts: Path) -> tuple[np.ndarray, np.ndarray]:
+    """The champion cut out in this folder, lit and finished: its color, its alpha."""
     body = BODIES[avatar.champion]
-    layers = cutout(cutouts / str(number))
+    layers = cutout(parts)
     if avatar.face:
         layers = avatar.face(layers, body)
     color, mask = figure(avatar, layers, body)
-    color = finished(color, mask, avatar, body)
+    return finished(color, mask, avatar, body), mask
 
-    picture = avatar.scene()
+
+def set_in(picture: np.ndarray, avatar: Avatar, parts: Path) -> np.ndarray:
+    """The champion before what is already painted."""
+    color, mask = lit(avatar, parts)
     # Light round it, so it stands clear of the scene.
     picture = 1 - (1 - picture) * (1 - 0.35 * blur(mask, 30)[..., None] * np.array(avatar.rim))
     if avatar.outline:
         round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * avatar.outline + 1,) * 2)
         grown = cv2.dilate((mask > 0.75).astype(np.float32), round_)
-        picture = lay(picture, body.ink, blur(grown, 0.9))
-    picture = lay(picture, color, mask)
+        picture = lay(picture, BODIES[avatar.champion].ink, blur(grown, 0.9))
+    return lay(picture, color, mask)
+
+
+def paint(number: int, cutouts: Path) -> Image.Image:
+    avatar = AVATARS[number]
+    picture = avatar.scene()
+    for one in filter(None, (avatar.behind, avatar)):
+        picture = set_in(picture, one, cutouts / (one.parts or str(number)))
     if avatar.front:
         picture = avatar.front(picture)
     gray = picture.mean(2, keepdims=True)

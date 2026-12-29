@@ -1,31 +1,58 @@
-# Raid boss splash art
+# Raid boss posters
 
-The approved seven-poster set uses hand-painted fantasy art with each boss's
-current identity and its own arena:
+Each raid boss has a poster in 2.0, painted by a script from the game's own rig
+(owner, 27 Dec 2026: draw all seven anew and drop the old ones). The boss is
+the rig in a pose made for its poster; the scene round it is its own arena:
 
-- Cragmuff (`grumblecrag`): cracked stone coliseum, amber crystals and impact dust.
-- Tidelotl (`tidewyrm`): turquoise lagoon, submerged masonry and pink coral.
-- Inkpurr (`gloomshade`): lantern courtyard, wet living ink and shadow hands.
-- Snoozaku (`somnara`): lavender marble Cloud Deck, gold star inlays and dream runes.
-- Prismell (`prismatail`): sunlit crystal atrium, opalescent shell and prism mirrors.
-- Lumiwick (`emberwing`): volcanic terrace, three braziers and luminous paper ribbons.
-- Storm Twins (`storm-twins`): rain-soaked conductor arena, gold/cyan lightning and four pylons.
+- Cragmuff (`grumblecrag`): reared up in the cracked coliseum, the sun breaking
+  through beside its crown.
+- Crabalot (`tidewyrm`; Tidelotl before 2.0): ordering its own wave over its
+  sandcastle, a beach spade up.
+- Inkpurr (`gloomshade`): watching from its pot in the dark lantern yard, the
+  moon on its tail.
+- Snoozaku (`somnara`): asleep over the Cloud Deck, its snore winding the clouds
+  into a whirl.
+- Prismell (`prismatail`): on stage in the crystal atrium, under spotlights.
+- Lumiwick (`emberwing`): toasting its marshmallow at the crater's fire.
+- Storm Twins (`storm-twins`): Fizz flying in at Crackle, who stands in his own
+  puddle, the current forking between their tips.
 
-Each boss has three WebP files in `apps/client/src/art/raid-splash/`, named by
-its stable storage ID: the 1536×1024 landscape hero, 600×900 portrait and
-320×213 thumbnail. `raid-splash-art.ts` maps them to the existing raid IDs.
+Each boss has four WebP files in `apps/client/src/art/raid-splash/`, named by
+its stable storage id:
 
-`BOSS_FRAMES` in `screens/raid-hall-view.ts` supplies the body and face focal
-points for the approved illustrations, including the zoom used on phones.
-The portraits and thumbnails are cut by `docs/ui-remodel/tools/boss-art.py`
-from a box around the whole creature (tails, ribbons, gills, hats) and its
-face's x: the whole boss always fits, and within the room left over the cut
-slides so the face sits as near the middle as it can. Where the painting runs
-out, a soft filled strip sits under the card's name. The exact
-boxes are in the commit that added them; `boss-portraits.sh` is the older
-centre-strip cut and trims wide bosses.
+| File                   | Size      | Where                                                |
+| ---------------------- | --------- | ---------------------------------------------------- |
+| `<boss>.webp`          | 1536×1024 | Instagram, the boss sheets; the game doesn't load it |
+| `<boss>-lower.webp`    | 1536×1024 | The raid pick room, the App Store pictures           |
+| `<boss>-portrait.webp` | 600×900   | The hall's cards, the boss page, a room, the Spire   |
+| `<boss>-thumb.webp`    | 320×213   | The player card's trophies, the story's map          |
 
-The illustrations contain no UI or text. Original generation PNGs remain in
-the chat's image artifacts; the repository contains optimized WebP exports.
-See [boss-identity-refresh.md](boss-identity-refresh.md) for the identity map,
-retired assets, migration and the two combat rigs still awaiting replacement.
+The portrait and the thumbnail are pictures of their own, not cuts: framed on
+purpose, with the boss clear of the lock's label, the stars and the name. The
+website's boss card (`apps/site/img/bosses/`) is the portrait at 400×600.
+`raid-splash-art.ts` maps the files to the ids. `BOSS_FRAMES` in
+`boss-frames.ts` says where the pick room looks in the wide picture and where a
+narrow card looks across the vertical one.
+
+## Painting them
+
+```bash
+npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
+VISUAL_PORT=4291 npx tsx scripts/boss-posters/cut.ts <cutouts> <pose> [<pose> ...]
+SCALE=1 FINER=3 npx tsx scripts/boss-posters/paint.ts <cutouts> <painted> <boss> [<picture>]
+python3 scripts/boss-posters/ship.py <painted> <boss>
+```
+
+- `poses.ts`: how each boss holds itself; `page/hold-*.ts` what a poster changes
+  of a rig's hold, so the rig itself stays as it is.
+- `page/posters/<boss>/`: its scene, its light, and its four pictures.
+- `page/glsl/`: what the scenes share: the light, the finish, soft clouds.
+- `ship.py` writes the game's four files and the website's card, each under a
+  limit: no heavier than the heaviest of the set before. All 35 together weigh
+  3.9 MB, where the old ones weighed 5.1.
+
+After a boss's rig changes, cut and paint its poster again.
+
+The pictures contain no interface or words. What the owner chose, and the
+drafts: [boss-posters-2-0](boss-posters-2-0/README.md). The identities behind
+the ids: [boss-identity-refresh.md](boss-identity-refresh.md).

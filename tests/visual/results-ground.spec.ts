@@ -153,8 +153,9 @@ for (const viewport of SIZES)
             slack = posed ? g.deep / 2 / g.unit : SLACK;
           const most = Math.max(slack, 1.5 / g.unit);
           let off = await measure();
-          // Auralynx's crystals circle it, and pass below its feet.
-          for (let i = 0; i < 4 && Math.abs(off) > most; i++) {
+          // Auralynx's crystals circle it, and pass below its feet; and on a
+          // slow machine a winner is still in the air (CI, 27 Dec 2026).
+          for (let i = 0; i < 25 && Math.abs(off) > most; i++) {
             await page.waitForTimeout(400);
             off = await measure();
           }

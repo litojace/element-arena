@@ -9,7 +9,7 @@ import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
-import { drawPoof, type OnBody, trunkOf } from "./clouds";
+import { drawPoof, netOf, type OnBody } from "./clouds";
 import { DREAM } from "./palette";
 
 export const BLOW_LIFE = 0.6,
@@ -53,14 +53,14 @@ function bubble(
     { scale: 0.86 * size, flip: back, alpha, clear: true, body },
   );
 }
-/** One swells at the end of its trunk. */
+/** One swells over its net. */
 export function blowWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w);
-  bubble(stage, trunkOf(stage), 5 + 21 * smooth(u), smooth(u * 5), w.id);
+  bubble(stage, netOf(stage), 5 + 21 * smooth(u), smooth(u * 5), w.id);
 }
 /** It is blown off: a burst of cloud where it hung. */
 export function drawBlow(stage: Stage, { age }: Landing) {
-  const { x, ground, up, body } = trunkOf(stage);
+  const { x, ground, up, body } = netOf(stage);
   drawPoof(stage, x, ground, 46, age / BLOW_LIFE, { alpha: 0.9, up, body });
 }
 export const dreamsNow = (stage: Stage): Thing[] =>

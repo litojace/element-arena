@@ -2,7 +2,7 @@
  * The story mode's world map, a screen of its own over the Lobby, as
  * Raids and the Spire are (screens/raid-hall.ts; owner, 10 Dec 2026): the
  * burst of rays in the story's colour (--mode-story), the masthead with a
- * red Back, Map | Notebook. Opened from PLAY's Story tile (lobby/menu.ts)
+ * red Back, Map | Notebook. Opened from PLAY's story card (lobby/menu.ts)
  * and, later, the Plaza's Trailhead.
  *
  * Nothing opens it while story screens are off (story-flag.ts): the
@@ -17,7 +17,7 @@ import type { StoryState } from "../../../../../packages/shared/src/story/progre
 import type { StoryCatalog } from "../../../../../packages/shared/src/story/types";
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import { reducedMotion } from "../../reduced-motion";
-import { noteStoryState } from "../finished-chapters";
+import { setMyStory, storyVisited } from "../my-story";
 import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
@@ -406,7 +406,10 @@ export function openWorldMap(
   const ready = loadStoryState(hooks.api, catalog).then((loaded) => {
     state = loaded.state;
     offline = loaded.offline;
-    if (!offline) noteStoryState(state);
+    if (!offline) {
+      setMyStory(state);
+      storyVisited();
+    }
     cards = regionCards(state, catalog);
     setOpenChapters(
       cards.filter((c) => c.status.kind === "open").map((c) => c.region.order),

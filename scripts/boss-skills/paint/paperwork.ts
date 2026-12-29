@@ -1,5 +1,5 @@
-// What Lumiwick folds out of its paper: a dart, a sky lantern, one more tier
-// of its own shade, and scraps. And the brass snuffer.
+// What Lumiwick folds out of its paper: a dart, a sky lantern and
+// scraps. And the brass snuffer.
 import { LANTERN, LINE } from "./lantern";
 import type { Sculpture } from "./sculptor";
 
@@ -66,35 +66,6 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){vec3 q=facing(p,0.);float h=-q.y/.9;
  c=mix(c,PAPER0,smoothstep(.16,.06,abs(sin(a*4.)))*.45);
  return vec4(c,1.);}`,
 };
-
-/** One more tier of its shade, pleated, as it unfolds; far half and near half. */
-const tierHalf = (name: string, side: string): Sculpture => ({
-  name,
-  width: 268,
-  height: 212,
-  ax: 134,
-  ay: 116,
-  ink: LINE,
-  inkWidth: 1.3,
-  frames: [0.12, 0.35, 0.65, 1].map((t) => ({ t, seed: 1 })),
-  form: `${LANTERN}
-const float IN=44.;
-float map(vec3 p){vec2 e=p.xy*vec2(1.,1.35);float r=length(e),a=atan(e.y,e.x);
- float far=mix(8.,84.,uT),k=clamp((r-IN)/far,0.,1.);
- // Up and down round it, deeper the less it has opened.
- float fold=abs(fract(a/TURN*18.)-.5)*4.-1.;
- float top=mix(34.,30.,uT),z=top-k*far*.26+fold*mix(3.,7.,k)*mix(1.4,.8,uT);gId=1.;
- float d=max(abs(p.z-z)-1.3,max(IN-r,r-IN-far-fold*2.));
- return d*.36;}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- if(p.y*(${side})<0.)return vec4(0.,0.,0.,-1.);
- vec2 e=p.xy*vec2(1.,1.35);float r=length(e),far=mix(8.,84.,uT),k=(r-IN)/far;
- vec3 c=paper(n,p,.4*(1.-k));
- c=mix(c,mix(RIBBON0,RIBBON2,lightOn(n)),smoothstep(.84,.88,k));
- c=mix(c,PAPER4,smoothstep(.02,.01,abs(k-.8)));
- return vec4(c,1.);}`,
-});
-export const tiers = [tierHalf("tier-far", "-1."), tierHalf("tier-near", "1.")];
 
 /** A scrap of its paper with a burning edge, turning over (three). */
 export const scrap: Sculpture = {

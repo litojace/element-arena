@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { GameEvent, Vec } from "../../../../packages/shared/src/index";
 import { abilityNamed } from "../networking/abilities";
 import type { ArenaScene } from "./arena-scene";
+import type { DrawnPlaces } from "./drawn-places";
 import { whereSeen } from "./stealth";
 import { hiddenHere } from "./this-screen";
 
@@ -15,14 +16,14 @@ const FLIGHT_MS = 500;
  * throw's landing).
  */
 export function struckBody(
-  scene: Slides,
+  places: Slides,
   { x, y, target }: GameEvent & { target: string },
 ): () => Vec {
-  let slid = scene.slidBy(target),
-    at = scene.slidAt(target, { x, y }) ?? { x: 0, y: 0 };
+  let slid = places.slidBy(target),
+    at = places.slidAt(target, { x, y }) ?? { x: 0, y: 0 };
   const off = { x: 0, y: 0 };
   const body = () => {
-    const now = scene.slidBy(target);
+    const now = places.slidBy(target);
     if (now && now !== slid) {
       // Its first push, or the one that ends the round: counted from zero.
       slid = now;
@@ -38,8 +39,8 @@ export function struckBody(
   const seen = whereSeen(() => hiddenHere(target), body);
   return () => seen() ?? { x, y };
 }
-/** Who knows how far each fighter's pushes have slid it (ArenaScene). */
-type Slides = Pick<ArenaScene, "slidBy" | "slidAt">;
+/** Who knows how far each fighter's pushes have slid it (DrawnPlaces). */
+type Slides = Pick<DrawnPlaces, "slidBy" | "slidAt">;
 
 /**
  * Keeps a word (a damage number, a combo's name) over the fighter a new `hit`
@@ -51,7 +52,7 @@ export function rideSlide(
   hit: GameEvent & { target: string },
   label: Phaser.GameObjects.Text,
 ) {
-  const body = struckBody(scene, hit),
+  const body = struckBody(scene.places, hit),
     origin = { x: label.originX, y: label.originY };
   let x = hit.x,
     y = hit.y;

@@ -5,6 +5,7 @@
  * frozen into a slide (panel 6). Water and ice are one outline, so a panel
  * fades from one to the other and nothing shifts.
  */
+import { crabIdol } from "../../../../world-art/crab-idol";
 import {
   blob,
   clamp01,
@@ -18,6 +19,7 @@ import {
   rng,
   texture,
   tone,
+  trace,
   type Ctx,
   type RGB,
 } from "./brush";
@@ -71,46 +73,33 @@ export function surge(c: Ctx) {
 export const COLUMN_SIZE = { w: 380, h: 392 } as const;
 
 /**
- * Tidelotl from very far, only its shape, dark against the water (panel 2):
- * a round head with three frills a side, small arms up, the pearl alight.
+ * The Keeper from very far, only its shape, dark against the water (panel
+ * 2): its own carving in one colour (world-art/crab-idol.ts), the claws up,
+ * the castle on its back with its flag, the pearl alight.
  */
 function farKing(c: Ctx, x: number, y: number, s: number) {
-  const dark = css(mix(SHALLOWS.seaDeep, SHALLOWS.dark, 0.55));
-  c.fillStyle = dark;
-  c.strokeStyle = dark;
-  c.lineCap = "round";
-  for (const side of [-1, 1]) {
-    // Three frills, broad soft leaves fanned from the side of the head.
-    for (let i = 0; i < 3; i++) {
-      const a = 0.18 - i * 0.58;
-      c.beginPath();
-      c.ellipse(
-        x + side * s * (0.72 + Math.cos(a) * 0.34),
-        y - s * (1.2 + i * 0.1) + Math.sin(a) * s * 0.34,
-        s * 0.42,
-        s * 0.17,
-        side * a,
-        0,
-        Math.PI * 2,
-      );
-      c.fill();
-    }
-    // An arm, thrown up, stubby.
-    c.beginPath();
-    c.moveTo(x + side * s * 0.3, y - s * 0.42);
-    c.lineTo(x + side * s * 0.66, y - s * 0.6);
-    c.lineWidth = pen(s * 0.4);
-    c.stroke();
-  }
-  c.beginPath();
-  c.ellipse(x, y - s * 0.4, s * 0.52, s * 0.48, 0, 0, Math.PI * 2);
+  const dark = mix(SHALLOWS.seaDeep, SHALLOWS.dark, 0.55);
+  crabIdol(c, rng(273), x, y, s, {
+    stone: [dark, dark],
+    sand: null,
+    growth: false,
+    solid: true,
+  });
+  // The flag on the keep, blown to the right with the spray.
+  const top = y - s * 1.36;
+  trace(c, [
+    [x - s * 0.02, top],
+    [x - s * 0.02, top - s * 0.42],
+    [x + s * 0.34, top - s * 0.32],
+    [x + s * 0.03, top - s * 0.19],
+    [x + s * 0.03, top],
+  ]);
+  c.fillStyle = css(dark);
   c.fill();
+  const pearl = y - s * 0.87;
+  blob(c, x, pearl, s * 0.5, s * 0.5, SHALLOWS.sunGlow, 0.85);
   c.beginPath();
-  c.ellipse(x, y - s * 1.16, s * 0.84, s * 0.6, 0, 0, Math.PI * 2);
-  c.fill();
-  blob(c, x, y - s * 1.42, s * 0.5, s * 0.5, SHALLOWS.sunGlow, 0.85);
-  c.beginPath();
-  c.arc(x, y - s * 1.42, s * 0.15, 0, Math.PI * 2);
+  c.arc(x, pearl, s * 0.15, 0, Math.PI * 2);
   c.fillStyle = css(SHALLOWS.pearl);
   c.fill();
 }
@@ -171,7 +160,7 @@ export function column(c: Ctx) {
   c.lineWidth = pen(6);
   c.strokeStyle = css(SHALLOWS.foam, 0.7);
   c.stroke();
-  farKing(c, cx, h - 6, 33);
+  farKing(c, cx, h - 8, 38);
 }
 
 // ── Panel 6: the tea-time wave and the slide it becomes ──

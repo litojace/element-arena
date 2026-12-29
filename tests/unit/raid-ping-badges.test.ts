@@ -3,16 +3,16 @@ import {
   PING_BOB,
   PING_GAP,
   PING_RETURN,
-  PING_SIZE,
   pingBox,
   pingSpot,
   raiderBoxes,
-} from "../../apps/client/src/battle/raid-ping-badges";
+} from "../../apps/client/src/battle/over-plates";
+import { PING_SIZE } from "../../apps/client/src/battle/raid-ping-badges";
 
 // Where a raider's signal goes round their name plate
-// (battle/raid-ping-badges.ts).
+// (battle/over-plates.ts).
 const SIZE = PING_SIZE.phone;
-const BOUNDS = { top: 50, width: 667 };
+const BOUNDS = { top: 50, width: 667, bottom: 375 };
 const plate = (x: number, bottom: number) => ({
   x,
   bottom,
@@ -101,6 +101,24 @@ describe("a raider's signal round their name plate", () => {
     expect(pingSpot(mine, [near], BOUNDS, SIZE).side).toBe("above");
     const far = box(plate(300, top - PING_RETURN));
     expect(pingSpot(mine, [far], BOUNDS, SIZE, "left").side).toBe("above");
+  });
+
+  it("goes over the crowd when no side is clear, or under it by the HUD", () => {
+    for (const [bottom, side] of [
+      [250, "above"],
+      [118, "below"],
+    ] as const) {
+      const mine = plate(300, bottom),
+        crowd = [
+          plate(300, bottom - 35),
+          plate(372, bottom),
+          plate(228, bottom),
+        ];
+      const spot = pingSpot(mine, crowd.map(box), BOUNDS, SIZE);
+      expect(spot.side).toBe(side);
+      for (const other of [mine, ...crowd])
+        expect(meet(pingBox(spot, SIZE), box(other))).toBe(false);
+    }
   });
 
   it("goes above when no side is clear", () => {

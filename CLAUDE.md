@@ -339,7 +339,12 @@ which screens are done). **English included** (owner, 4 Dec): every new or
 changed English line, in the game and on the website, is written in that
 voice from the start, by the rules in docs/localization.md, "English (en)":
 plain buttons, the fun in notes, toasts, rewards and flavour, warnings
-exact, legal wording untouched. On a translated screen (most are: its table) every word
+exact, legal wording untouched. **American English, never British** (owner, 27 Dec:
+"ghi nhớ dùm t là chúng ta dùng tiếng anh mỹ chứ ko phải anh anh nha"), in
+everything players, viewers or readers get: the game, the website, stores,
+posts, films and captions (color, gray, center, canceled), and every
+recorded or generated voice speaks with an American accent, in the story, a
+film or a Reel. On a translated screen (most are: its table) every word
 goes through `t()` from `apps/client/src/i18n`, with the line in all six
 languages of its area folder (`i18n/areas/<area>/`) in the same change; look at the longest
 languages (Spanish, Vietnamese) at 667×375 too. Vietnamese headings are
@@ -703,12 +708,19 @@ retired boss: never delete or rewrite boss code as "old" by its id
 | id            | Boss                   |
 | ------------- | ---------------------- |
 | `grumblecrag` | Cragmuff               |
-| `tidewyrm`    | Tidelotl               |
+| `tidewyrm`    | Crabalot (2.0)         |
 | `gloomshade`  | Inkpurr (Lantern Yard) |
 | `somnara`     | Snoozaku               |
 | `prismatail`  | Prismell               |
 | `emberwing`   | Lumiwick               |
 | `storm-twins` | Storm Twins            |
+
+Tidelotl became Crabalot with 2.0 (owner, 28 Dec). Apps 1.x and 2.0 share one
+server, so the server, the database and `packages/shared` keep "Tidelotl", and
+only the 2.0 app and the website show the new name
+(`packages/shared/src/boss-shown-names.ts`). Don't "fix" the old one. In the app
+a boss's name comes from `bossName()` (`raid-words.ts`), and other words from
+the shared data or the server go through `shownBossWords()`.
 
 Renaming the ids needs a migration on player data: ask the owner first.
 

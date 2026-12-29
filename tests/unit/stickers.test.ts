@@ -21,7 +21,14 @@ import {
   inputsHash,
 } from "../../scripts/sticker-paint/inputs.mjs";
 import { championHashes } from "../../scripts/sticker-paint/champion-art";
-import { keeperHashes } from "../../scripts/sticker-paint/keeper-art";
+import {
+  keeperHashes,
+  keeperPages,
+} from "../../scripts/sticker-paint/keeper-art";
+import {
+  BOSSES_2_0,
+  designNamesInUse,
+} from "../../apps/client/src/boss-redesign/in-use";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   STICKER_ART,
@@ -138,7 +145,7 @@ describe("the pictures", () => {
     const { keepers } = JSON.parse(
         readFileSync(PAINTED_DIR + "inputs.json", "utf8"),
       ),
-      now = keeperHashes(keeperPlacements());
+      now = keeperHashes(keeperPlacements(), designNamesInUse());
     const redrawn = [...keepersShown()]
       .filter(([id]) => keepers[id] !== now[id])
       .map(([id, stickers]) => `${id} (${stickers.join(", ")})`);
@@ -149,13 +156,34 @@ describe("the pictures", () => {
     expect(Object.keys(keepers).sort()).toEqual(Object.keys(now).sort());
   });
 
+  // It once took a boss's first page, a retired design's: a Keeper redrawn in
+  // the design players see went unnoticed.
+  it("watch each Keeper in the design the game draws, not a retired one", () => {
+    for (const keeper of keepersShown().keys())
+      for (const page of keeperPages(keeper, designNamesInUse()))
+        expect(page.design, keeper).toBe(BOSSES_2_0[page.boss].name);
+  });
+
+  // The painter runs in Playwright, without Vite: client code there stopped it
+  // from starting, and no unit test noticed.
+  it("have a painter that loads none of the client's own code", () => {
+    const dir = new URL("../../scripts/sticker-paint/", import.meta.url);
+    const loads = readdirSync(dir)
+      .filter((f) => /\.(ts|mjs)$/.test(f))
+      .filter((f) =>
+        /^(import|export) (?!type\b)[^;]*?from "[^"]*apps\/client\//m.test(
+          readFileSync(new URL(f, dir), "utf8"),
+        ),
+      );
+    expect(loads).toEqual([]);
+  });
+
   it("are never drawn by the game itself", () => {
     const src = new URL("../../apps/client/src/", import.meta.url).pathname;
     const loads = readdirSync(src, { recursive: true })
       .map(String)
-      .filter(
-        (f) => f.endsWith(".ts") && !f.startsWith("story/stickers/paint/"),
-      )
+      // The story's painters share its figures; only the scripts run them.
+      .filter((f) => f.endsWith(".ts") && !/^story\/.*\/paint\//.test(f))
       .filter((f) => {
         const text = readFileSync(src + f, "utf8");
         return (

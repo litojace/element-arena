@@ -20,6 +20,7 @@ export const DREAM = {
   rose: 0xf7b0cb,
   /** Its own fur: the side away from the sun, the fur, and the sun on it. */
   fur: [0x5a489f, 0x8071d2, 0xc3b4f5],
-  /** The long fur of its redrawn body, from its deepest shade to the light. */
-  coat: [0x3a2a72, 0x54429a, 0x7560bd, 0x9780d8, 0xbca4ee],
+  /** Its nightcap's satin, from the shade to its shine; and its wool brim. */
+  satin: [0x2a2190, 0x4a3fd0, 0x8c84ff],
+  wool: [0xd2b0a2, 0xf0dcc2, 0xfffdf4],
 } as const;

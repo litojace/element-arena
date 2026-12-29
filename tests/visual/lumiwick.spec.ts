@@ -2,13 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { openBossReview } from "./boss-review-page";
 import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
+import { bodyIn, bodyOf, ribbonsIn, ribbonsOf } from "./lumiwick-arms";
 
 // Lumiwick (Emberwing's id): a sky-lantern spirit painted once into one
 // atlas (boss-lumiwick-paint.ts) and posed every frame from the battle's
 // warnings and casts (boss-lumiwick.ts, boss-lumiwick-rig.ts).
-const ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-a";
-/** Its lantern seen in a view, merry: 2.0 has a drawing for each anger. */
-const lanternIn = (view: number) => `body_${view}${CLASSIC ? "" : "_calm"}`;
+const ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-balloon";
 /** Set its state and draw it for `frames` frames from `clock`. */
 const draw = (
   page: Page,
@@ -101,14 +100,16 @@ test("Lumiwick is one atlas painted at create, drawn in eight facings", async ({
   expect(front.atlasBytes).toBeLessThanOrEqual(8 * 1024 * 1024);
   expect(front.visible).toBe(true);
   expect(front.oldAtlases).toEqual([]);
-  expect(front.parts.body.frame).toBe(lanternIn(0));
+  expect(bodyOf(front.parts).frame).toBe(bodyIn(0));
   expect(front.parts.eyes.frame).toMatch(/^eyes_0_/);
   expect(front.parts.mouth.frame).toMatch(/^mouth_0_/);
-  expect(front.parts.armL && front.parts.armR).toBeTruthy();
-  // its flame, and what curls or swings off its top
+  expect(ribbonsOf(front.parts)).toMatch(ribbonsIn("rest"));
+  // its fire, and what curls off its top or flies from it
   if (CLASSIC) expect(front.parts.wick && front.parts.curl).toBeTruthy();
-  else expect(front.parts.flame && front.parts.tassel).toBeTruthy();
-  expect(front.parts.halo.blend).toBe(1);
+  else expect(front.parts.fire && front.parts.pennant).toBeTruthy();
+  // 2.0's glows only as its fire flares
+  if (CLASSIC) expect(front.parts.halo.blend).toBe(1);
+  else expect(front.parts.halo).toBeUndefined();
   expect(
     Object.values(front.parts).every((p: any) => p.texture === ATLAS),
   ).toBe(true);
@@ -126,16 +127,14 @@ test("Lumiwick is one atlas painted at create, drawn in eight facings", async ({
     const s = await rig(page);
     seen.push({
       facing: s.facing,
-      body: s.parts.body.frame,
+      body: bodyOf(s.parts).frame,
       // a mirrored image: one of its scales is negative
-      mirror: s.parts.body.scaleX * s.parts.body.scaleY < 0,
+      mirror: bodyOf(s.parts).scaleX * bodyOf(s.parts).scaleY < 0,
       eyes: s.parts.eyes?.frame.split("_")[1],
     });
   }
   expect(seen.map((s) => s.facing)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-  expect(seen.map((s) => s.body)).toEqual(
-    [0, 1, 2, 3, 4, 3, 2, 1].map(lanternIn),
-  );
+  expect(seen.map((s) => s.body)).toEqual([0, 1, 2, 3, 4, 3, 2, 1].map(bodyIn));
   expect(seen.map((s) => s.mirror)).toEqual([
     false,
     false,
@@ -175,9 +174,9 @@ test("each attack winds up from its warning and follows through from its cast", 
   await draw(page, { clock: 1, frames: 16, setup: warn("dive-bomb", 1, 1.15) });
   const rearing = await rig(page);
   expect(rearing.action).toBe("dive-bomb");
-  expect(rearing.parts.body.y).toBeLessThan(calm.parts.body.y - 10);
+  expect(bodyOf(rearing.parts).y).toBeLessThan(bodyOf(calm.parts).y - 10);
   expect(rearing.parts.eyes.frame).toMatch(/_(glare|closed)$/);
-  expect(rearing.parts.armL.frame).toMatch(/_up_/);
+  expect(ribbonsOf(rearing.parts)).toMatch(ribbonsIn("up"));
   // ...then tips over crown-first along the lane (the cast's streak)
   await draw(page, {
     clock: 2.16,
@@ -192,25 +191,25 @@ test("each attack winds up from its warning and follows through from its cast", 
   await draw(page, { clock: 5, frames: 30, setup: warn("heat-mark", 5, 3) });
   const mark = await rig(page);
   expect(mark.action).toBe("heat-mark");
-  expect(mark.parts.armL.frame).toMatch(/_point_/);
+  expect(ribbonsOf(mark.parts)).toMatch(ribbonsIn("point"));
   // Flame Ring: it hugs itself (ribbons wrapped) as the ring warning fills
-  await draw(page, { clock: 9, frames: 8, setup: warn("flame-ring", 9, 1) });
+  await draw(page, { clock: 9, frames: 14, setup: warn("flame-ring", 9, 1) });
   const ring = await rig(page);
-  expect(ring.parts.armL.frame).toMatch(/_wrap_/);
+  expect(ribbonsOf(ring.parts)).toMatch(ribbonsIn("wrap"));
   // Hot Gust: ribbons drawn up and back before the fan
   await draw(page, {
     clock: 12,
     frames: 14,
     setup: warn("wing-gust", 12, 1.1),
   });
-  expect((await rig(page)).parts.armL.frame).toMatch(/_up_/);
+  expect(ribbonsOf((await rig(page)).parts)).toMatch(ribbonsIn("up"));
   // Scorched Earth: it tips toward the raiders, ribbons out
   await draw(page, {
     clock: 15,
-    frames: 14,
+    frames: 20,
     setup: warn("scorched-earth", 15, 1.4),
   });
-  expect((await rig(page)).parts.armL.frame).toMatch(/_sweep_/);
+  expect(ribbonsOf((await rig(page)).parts)).toMatch(ribbonsIn("sweep"));
   // Ember Rain: it rises high before the sparks pour out
   await draw(page, {
     clock: 18,
@@ -218,7 +217,7 @@ test("each attack winds up from its warning and follows through from its cast", 
     setup: warn("ember-rain", 18, 1.2),
   });
   const rain = await rig(page);
-  expect(rain.parts.body.y).toBeLessThan(calm.parts.body.y - 20);
+  expect(bodyOf(rain.parts).y).toBeLessThan(bodyOf(calm.parts).y - 20);
   // phases heat it up: scorch marks from phase 2, burnt holes in phase 3
   await draw(page, {
     clock: 21,
@@ -235,12 +234,12 @@ test("each attack winds up from its warning and follows through from its cast", 
     expect(having(three, /^mark/)).toBeGreaterThan(2);
     expect(three.parts.curlFlame).toBeTruthy();
   } else {
-    // its burns are in the drawing of its paper; flames beside its own on the
-    // crown, embers off it, and a furious face
-    expect(one.parts.body.frame).toMatch(/_calm$/);
-    expect(having(one, /^(flame-?1|ember\d)$/)).toBe(0);
-    expect(three.parts.body.frame).toMatch(/_burning$/);
-    expect(having(three, /^flame-?1$/)).toBe(2);
+    // its paper is scorched, its marshmallow in flames, embers come off it,
+    // and it has a furious face
+    expect(having(one, /^(burns|ablaze|ember\d)/)).toBe(0);
+    expect(one.parts.mallow1).toBeTruthy();
+    expect(three.parts.burns3_full).toBeTruthy();
+    expect(three.parts.mallow3 && three.parts.ablaze).toBeTruthy();
     expect(having(three, /^ember\d$/)).toBeGreaterThan(2);
     expect(three.parts.eyes.frame).toMatch(/_furious$/);
   }
@@ -268,9 +267,9 @@ test("grounded by the braziers it slumps with its heart open; beaten it gutters 
   const grounded = await rig(page);
   expect(grounded.action).toBe("grounded");
   expect(grounded.ring).toBeGreaterThan(0);
-  expect(grounded.parts.body.y).toBeGreaterThan(flying.parts.body.y + 40);
+  expect(bodyOf(grounded.parts).y).toBeGreaterThan(bodyOf(flying.parts).y + 40);
   expect(grounded.parts.heart).toBeTruthy();
-  expect(grounded.parts.armL.frame).toMatch(/_slump_/);
+  expect(ribbonsOf(grounded.parts)).toMatch(ribbonsIn("slump"));
   // dazed just after the crash: dizzy eyes and stars
   expect(grounded.parts.eyes.frame).toBe("eyes_0_dizzy");
   expect(
@@ -287,7 +286,7 @@ test("grounded by the braziers it slumps with its heart open; beaten it gutters 
   expect(dead.action).toBe("defeat");
   expect(dead.ring).toBe(0);
   expect(dead.parts.crumple).toBeTruthy();
-  expect(dead.parts.wick).toBeUndefined();
+  expect(dead.parts.wick ?? dead.parts.fire).toBeUndefined();
   expect(errors).toEqual([]);
 });
 
@@ -320,7 +319,7 @@ test("reduced motion holds a still pose, windups included", async ({
     reduced: true,
     setup: warn("heat-mark", 2.9, 3),
   });
-  expect((await rig(page)).parts.armL.frame).toMatch(/_point_/);
+  expect(ribbonsOf((await rig(page)).parts)).toMatch(ribbonsIn("point"));
   expect(errors).toEqual([]);
 });
 

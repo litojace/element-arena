@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  drawCollectionVictory,
-  playCollectionEntrance,
-} from "../../apps/client/src/skins/collection-fx";
+import { playCollectionEntrance } from "../../apps/client/src/skins/collection-fx";
 import { LEGEND_ENTRANCES } from "../../apps/client/src/skins/legend-entrances";
 import { LEGEND_VICTORIES } from "../../apps/client/src/skins/legend-victories";
 import type { DrawnEntrance } from "../../apps/client/src/skins/raid-entrance-fx";
@@ -267,24 +264,6 @@ describe("signature effects", () => {
       expect(playCollectionEntrance((p) => emitted.push(p), id, 0, 0, 1)).toBe(
         true,
       );
-      expect(emitted, id).toEqual([]);
-    }
-    for (const id of Object.keys(SIGNATURE_VICTORIES)) {
-      const emitted: unknown[] = [];
-      for (let t = 0; t < 3; t += 0.05)
-        drawCollectionVictory(
-          asG(recorder()),
-          asG(recorder()),
-          (p) => emitted.push(p),
-          () => true,
-          id,
-          0,
-          0,
-          1,
-          t,
-          0.05,
-          t === 0,
-        );
       expect(emitted, id).toEqual([]);
     }
   });

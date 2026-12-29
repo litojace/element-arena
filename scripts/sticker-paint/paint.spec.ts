@@ -14,17 +14,19 @@ const only = process.env.STICKERS?.split(",").filter(Boolean) ?? [];
 
 test("paint the stickers", async ({ page }) => {
   await page.goto("/");
-  const { pictures, drawings, placements } = await page.evaluate(
+  const { pictures, drawings, placements, designs } = await page.evaluate(
     async ({ src, only }) => {
       const build: {
         paintStickers: (only: string[]) => Promise<Record<string, string>>;
         championDrawings: () => Record<string, string>;
         keeperPlacements: () => Record<string, string>;
+        designNamesInUse: () => Record<string, string>;
       } = await import(/* @vite-ignore */ `/@fs${src}paint/build.ts`);
       return {
         pictures: await build.paintStickers(only),
         drawings: build.championDrawings(),
         placements: build.keeperPlacements(),
+        designs: build.designNamesInUse(),
       };
     },
     { src: STICKERS_DIR, only },
@@ -42,7 +44,7 @@ test("paint the stickers", async ({ page }) => {
         {
           inputs: inputsHash(),
           champions: championHashes(drawings),
-          keepers: keeperHashes(placements),
+          keepers: keeperHashes(placements, designs),
         },
         null,
         2,

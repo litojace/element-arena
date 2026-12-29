@@ -260,10 +260,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "喷发会落在你常躲的位置，站着不动输出会招来践踏，重击可能中途变成别的招式（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.2.name": "泻湖",
-  "spire.zone.2.ascendant": "升格 Tidelotl",
-  "spire.zone.2.guide": "Tidelotl 团本，分步讲解",
+  "spire.zone.2.ascendant": "升格 Crabalot",
+  "spire.zone.2.guide": "Crabalot 团本，分步讲解",
   "spire.zone.2.bossLead":
-    "进化版 Tidelotl。团本的规则照旧（把它的潜袭引到岛上，涨潮时大家分站各岛，戳破泡泡），但难度拉满：新招式、连招，破绽更少。",
+    "进化版 Crabalot。团本的规则照旧（把它的潜袭引到岛上，涨潮时大家分站各岛，戳破泡泡），但难度拉满：新招式、连招，破绽更少。",
   "spire.zone.2.bossReads":
     "间歇泉会在你常躲的位置喷出，站着不动输出会招来间歇泉线，潜袭可能沉下去变成间歇泉（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.3.name": "灯笼庭院",
@@ -279,7 +279,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "进化版 Snoozaku。团本的规则照旧（梦主喊出符文，按顺序踩踏板，跳起来躲摇篮曲光环，叫醒睡着的人），但难度拉满：两个梦主各看到一半符文；梦潮时只有被标记的人知道哪个踏板还醒着，由 TA 喊出来；还有连招，破绽更少。",
   "spire.zone.4.bossReads":
-    "星星会落在你常躲的位置，站着不动输出会招来星星，长鼻猛击可能变成流星雨（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
+    "星星会落在你常躲的位置，站着不动输出会招来星星，睡帽猛击可能变成流星雨（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.5.name": "太阳中庭",
   "spire.zone.5.ascendant": "升格 Prismell",
   "spire.zone.5.guide": "Prismell 团本，分步讲解",
@@ -416,7 +416,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.borrowed": "Cragmuff 的喷发",
   "spire.mechanic.eruption.hint": "会追着你：一直移动",
   "spire.mechanic.eruption.cue": "喷发在追你——别停下！",
-  "spire.mechanic.bubbles.borrowed": "Tidelotl 的泡泡弹幕",
+  "spire.mechanic.bubbles.borrowed": "Crabalot 的泡泡弹幕",
   "spire.mechanic.bubbles.hint": "在慢速泡泡间穿行或戳破它们：被击中会定身",
   "spire.mechanic.bubbles.cue": "泡泡来了——穿过去或戳破！",
   "spire.mechanic.hands.borrowed": "Inkpurr 的暗影之手",

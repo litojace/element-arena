@@ -4,7 +4,7 @@
  * instead of a fight.
  */
 import type { AnimationState } from "../../../animation/controller";
-import type { Mood } from "../../../creature-design";
+import type { AnyMood } from "../../../creature-design";
 import type { LotlPose } from "../../../boss-tidelotl";
 import { paintTidelotl, readyAtlas } from "../../../boss-tidelotl-rig";
 import { ANGLE } from "../comic-actors";
@@ -53,15 +53,30 @@ const SLIDING: Pose = {
   flare: 0.6,
 };
 
-const FACES: Record<Mood, Pose> = {
+/** Its frills hanging. */
+const HUNG = { droop: 1, gillAmp: 0.4 } as const;
+
+export const TIDELOTL_FACES: Record<AnyMood, Pose> = {
   normal: { expr: "idle", mouth: "smile" },
   happy: { expr: "smug", mouth: "grin" },
   // Small and tired on the sand: its frills hang.
-  hurt: { expr: "sad", mouth: "wavy", droop: 1, gillAmp: 0.4 },
-  dizzy: { expr: "sad", mouth: "wavy", droop: 1, gillAmp: 0.4 },
+  hurt: { expr: "sad", mouth: "wavy", ...HUNG },
+  dizzy: { expr: "sad", mouth: "wavy", ...HUNG },
   focus: { expr: "glare", mouth: "smirk" },
   // Worn out: a champion's face at a lost match's end.
   beaten: { expr: "closed", mouth: "wavy", droop: 0.6 },
+  // The story's (art/story-faces.ts), of the eyes and mouths it has. Its sad
+  // eyes have a tear: for sadness alone. A comic sizes a figure by its
+  // outline, its frills too, so each holds them as an everyday face does: hung
+  // as when it is hurt, or as they are. Else a new face would resize it and
+  // move its bubbles.
+  sad: { expr: "sad", mouth: "frown", ...HUNG },
+  worried: { expr: "wide", mouth: "wavy", ...HUNG },
+  gentle: { expr: "smug", mouth: "smile" },
+  surprised: { expr: "wide", mouth: "o" },
+  ashamed: { expr: "closed", mouth: "frown", ...HUNG },
+  listening: { expr: "idle", mouth: "smirk" },
+  determined: { expr: "glare", mouth: "frown" },
 };
 
 const heldPose = (held: AnimationState): Pose =>
@@ -157,7 +172,7 @@ export async function prepareTidelotl(): Promise<RigMaker> {
             {
               ...between(before ?? heldPose(held), heldPose(held), t),
               ...tidelotlBody(doing.move, doing.k),
-              ...FACES[mood ?? "normal"],
+              ...TIDELOTL_FACES[mood ?? "normal"],
               pearl: light,
             },
             now / 1000,

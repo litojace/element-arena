@@ -6,7 +6,7 @@
  *     [zoom=1.7] [views=down,left] [faces=normal,sad,worried@left…]
  *
  * A look is a champion ("terradon") or a skin with its stage
- * ("voltkit-astronaut:1").
+ * ("voltkit-stormcrown:1").
  */
 import type { CharacterId } from "@arena/shared";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush";

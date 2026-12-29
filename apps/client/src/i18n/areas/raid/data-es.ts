@@ -222,11 +222,11 @@ const lines: Lines<typeof raidData> = {
     "Salta los tres anillos suaves. Cada golpe suma Modorra.",
   "raid.attack.lullaby.tip":
     "Salta los anillos que se expanden o apártate de su camino. Tres cargas de Modorra te duermen; alguien de tu equipo puede despertarte de un golpe sin hacerte daño.",
-  "raid.attack.tail-splash": "Trompazo",
+  "raid.attack.tail-splash": "Gorrazo",
   "raid.attack.tail-splash.summary":
-    "Un carril ancho marca el alcance de la trompa. Sal de él.",
+    "Un carril ancho marca hasta dónde llega el gorro. Sal de él.",
   "raid.attack.tail-splash.tip":
-    "Sal del carril marcado antes de que caiga la trompa soñadora de Snoozaku.",
+    "Sal del carril marcado antes de que caiga el gorro larguísimo de Snoozaku.",
   "raid.attack.dream-bubbles": "Burbujas de Sueño",
   "raid.attack.dream-bubbles.summary":
     "Burbujas lentas te siguen. Reviéntalas o sigue moviéndote.",
@@ -293,34 +293,34 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.nightmare.tip":
     "Una runa equivocada o una secuencia fuera de tiempo explota sobre el equipo. Un nuevo Soñador recibe otra secuencia; escucha las runas que anuncia.",
 
-  "raid.info.grumblecrag.epithet": "El carnero de cuernos de cristal",
+  "raid.info.grumblecrag.epithet": "El rey del pilar roto",
   "raid.info.grumblecrag.signature": "Haz que embista un pilar",
   "raid.info.grumblecrag.blurb":
-    "Un carnero de montaña gruñón y terco con lana de piedra musgosa y cuernos rizados de cristal ámbar brillante. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
-  "raid.info.tidewyrm.epithet": "La marea que sube",
+    "Un carnero gruñón y terco que embistió un pilar con tanta fuerza que la punta se le quedó entre los cuernos. Dice que es su corona. Lleva sus embestidas contra los pilares para marearlo y golpea el núcleo de cristal de su pecho.",
+  "raid.info.tidewyrm.epithet": "El rey del castillo de arena",
   "raid.info.tidewyrm.signature": "Déjalo varado en una isla",
   "raid.info.tidewyrm.blurb":
-    "Un ajolote travieso que se cree el señor de las mareas, con una perla en la frente. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
+    "Un cangrejo ermitaño muy creído que vive en un castillo de arena y se cree el señor de las mareas, aunque las olas le van comiendo las torres. Atrae su zambullida a tierra, comparte las islas cuando suba la marea y saca a tus amigos de las burbujas.",
   "raid.info.gloomshade.epithet": "Se apagan las luces",
   "raid.info.gloomshade.signature": "Encuentra al que tiene sombra",
   "raid.info.gloomshade.blurb":
-    "Un duende redondito de tinta viva con orejas de gato y cola de luna creciente. Mantén los faroles encendidos, encuentra al real entre sus copias y aléjate de los demás cuando avance la maldición.",
-  "raid.info.somnara.epithet": "El baku come-sueños",
+    "Un gato de tinta viva que se mudó a un tintero y usa la tapa de sombrero. Mantén los faroles encendidos, encuentra al real entre sus copias y aléjate de los demás cuando avance la maldición.",
+  "raid.info.somnara.epithet": "La luna que se durmió en su turno",
   "raid.info.somnara.signature": "Pisa las runas que solo ve el Soñador",
   "raid.info.somnara.blurb":
-    "Un baku gordito y dormilón con gorro de estrellas que merienda sueños. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarlo.",
-  "raid.info.prismatail.epithet": "El caracol de caparazón prisma",
+    "Una luna gordita que se quedó frita en pleno turno, con una red llena de los sueños que debía cuidar. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarla.",
+  "raid.info.prismatail.epithet": "El caracol bola de disco",
   "raid.info.prismatail.signature": "Lleva el rayo de sol a su corazón",
   "raid.info.prismatail.blurb":
-    "Un caracol presumido y brillante con caparazón en espiral de cristal prisma que parte la luz en arcoíris. Su corazón brilla en la espiral tras un escudo: pasen el rayo de sol de jugador en jugador hasta el corazón para romper el escudo.",
+    "Un caracol presumido y brillante con una bola de disco por caparazón: deslumbra tanto que usa lentes de sol de corazón hasta bajo techo. Su corazón brilla en la bola tras un escudo: pasen el rayo de sol de jugador en jugador hasta el corazón para romper el escudo.",
   "raid.info.emberwing.epithet": "Baja el cielo",
   "raid.info.emberwing.signature": "Enciende tres braseros a la vez",
   "raid.info.emberwing.blurb":
-    "Un espíritu farol del cielo muy creído que se niega a bajar. Enciende los tres braseros a la vez para sacarlo del cielo.",
+    "Un globo aerostático muy creído, demasiado ocupado tostando su malvavisco como para bajar. Enciende los tres braseros a la vez para sacarlo del cielo.",
   "raid.info.storm-twins.epithet": "Fizz y Crackle",
   "raid.info.storm-twins.signature": "Vence a los dos gemelos juntos",
   "raid.info.storm-twins.blurb":
-    "Dos medusas de trueno flotantes unidas por una cinta chisporroteante. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
+    "Un paraguas saltarín y otro empapado y gruñón: mejores amigos con mucha chispa. Emparéjense con cargas opuestas y derriben a los dos antes de que uno reviva al otro.",
 
   "raid.chapter.grumblecrag.1": "Despierta la montaña",
   "raid.chapter.grumblecrag.1.objective":
@@ -341,7 +341,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.1.objective":
     "Lleva la zambullida a una isla. Salta la ola baja.",
   "raid.chapter.tidewyrm.1.detail":
-    "Cuando una onda te siga, llévala a una isla y bájate: Tidelotl sale varado en tierra firme, listo para atacar. Salta las olas bajas y esquiva las burbujas.",
+    "Cuando una onda te siga, llévala a una isla y bájate: Crabalot sale varado en tierra firme, listo para atacar. Salta las olas bajas y esquiva las burbujas.",
   "raid.chapter.tidewyrm.2": "Cambio de Marea",
   "raid.chapter.tidewyrm.2.objective":
     "Compartan las islas. Saquen a los atrapados.",
@@ -414,7 +414,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.storm-twins.1.objective":
     "Vigilen las dos barras. Salten el enlace y sepárense por las cadenas.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz y Crackle tienen vida y aturdimiento separados. Reparte tu daño entre los dos. Su vida combinada abre ritos al 67% y al 33%; los golpes finales se desbloquean en Supercélula. Salta el Rayo Enlace y sal de los dos carriles de la Carga Gemela.",
+    "Fizz y Crackle tienen vida y aturdimiento separados. Reparte tu daño entre los dos. Al 67% y al 33% de vida combinada empieza otro capítulo y tus ritos se fortalecen; los golpes finales se desbloquean en Supercélula. Salta el Rayo Enlace y sal de los dos carriles de la Carga Gemela.",
   "raid.chapter.storm-twins.2": "Tormenta",
   "raid.chapter.storm-twins.2.objective":
     "Junten signos opuestos. Sigan el rayo por los postes de cobre.",
@@ -454,7 +454,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Déjalo varado. Sobrevive a los combos.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Su ritmo se acelera. Al acabar una varada barre con la cola dos veces, el segundo anillo más ancho. La Marea Alta enlaza con una zambullida y la Resaca con una ola.",
+    "Su ritmo se acelera. Al acabar una varada barre con la pinza grande dos veces, el segundo anillo más ancho. La Marea Alta enlaza con una zambullida y la Resaca con una ola.",
   "raid.chapter.ascendant.gloomshade.1": "Patio Eclipsado",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Llega a la luz antes del Anochecer. Sal de cada zarpazo.",
@@ -474,17 +474,17 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.ascendant.somnara.1.objective":
     "Escuchen el aviso cuando suba la Marea Onírica. Compartan el Sueño Doble.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "Una Marea Onírica inunda la cubierta: solo una plataforma sigue despierta y solo el jugador marcado sabe cuál: la anuncia y todos corren allí. En un Sueño Doble, dos Soñadores ven media secuencia cada uno: anuncien por turnos. Un Trompazo fallido te tira estrellas encima.",
+    "Una Marea Onírica inunda la cubierta: solo una plataforma sigue despierta y solo el jugador marcado sabe cuál: la anuncia y todos corren allí. En un Sueño Doble, dos Soñadores ven media secuencia cada uno: anuncien por turnos. Un Gorrazo fallido te tira estrellas encima.",
   "raid.chapter.ascendant.somnara.2": "Profundidad Lúcida",
   "raid.chapter.ascendant.somnara.2.objective":
     "Anuncia rápido y claro. Ojo con el golpe que cambia.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "Un Trompazo puede convertirse a medio camino en Lluvia de Estrellas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Una Pesadilla tira estrellas sobre quien pisó mal, y una Marea Onírica que cae hace sonar arrullos desde la plataforma despierta. Va por quien se agacha a reanimar.",
+    "Un Gorrazo puede convertirse a medio camino en Lluvia de Estrellas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Una Pesadilla tira estrellas sobre quien pisó mal, y una Marea Onírica que cae hace sonar arrullos desde la plataforma despierta. Va por quien se agacha a reanimar.",
   "raid.chapter.ascendant.somnara.3": "Sueño Ascendido",
   "raid.chapter.ascendant.somnara.3.objective":
     "Sobrevive a los combos. No dejes de anunciar.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Su ritmo se acelera. Las estrellas caen donde sueles esquivar, y atacar sin moverte las atrae hacia ti. Muévete, sigue anunciando y golpea el corazón estelar cuando despierte.",
+    "Su ritmo se acelera. Las estrellas caen donde sueles esquivar, y atacar sin moverte las atrae hacia ti. Muévete, sigue anunciando y golpea la lámpara de estrella cuando despierte.",
   "raid.chapter.ascendant.prismatail.1": "Amanecer Coronado",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Rehaz el relevo cuando el sol se mueva. Pasa la luz.",
@@ -500,7 +500,7 @@ const lines: Lines<typeof raidData> = {
     "Dos rutas, soles que se mueven. Sobrevive a los combos.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Su ritmo se acelera. Los halos se cierran donde sueles esquivar, y atacar sin moverte atrae una lanza. Un Eclipse mueve los dos tragaluces: sepárense y rehagan las dos rutas en 3 segundos.",
-  "raid.chapter.ascendant.emberwing.1": "Farol Ascendente",
+  "raid.chapter.ascendant.emberwing.1": "Globo en Ascenso",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Protejan la llama cuando llegue el vendaval. Enciendan juntos las mechas unidas.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -510,7 +510,7 @@ const lines: Lines<typeof raidData> = {
     "Que los guardianes no se muevan. Ojo con la picada que cambia.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "Una picada puede convertirse a medio camino en un Vendaval Apagavelas: el nuevo aviso se muestra entero, así que reacciona a lo que ves ahora. Enciendan las mechas y Lumiwick sopla sobre una de las llamas nuevas: su guardián debe aguantar. Caen brasas sobre el guardián que aguantó. Va por quien se agacha a reanimar.",
-  "raid.chapter.ascendant.emberwing.3": "Farol Ascendido",
+  "raid.chapter.ascendant.emberwing.3": "Globo Ascendido",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Tres mechas, un soplo. Sobrevive a los combos.",
   "raid.chapter.ascendant.emberwing.3.detail":
@@ -550,7 +550,7 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.grumblecrag.pangrove":
     "Bajo tierra (Túnel), la Ráfaga de Piedras te pasa por encima.",
   "raid.perk.tidewyrm.voltkit":
-    "Los golpes a un Tidelotl varado suman aturdimiento extra.",
+    "Los golpes a un Crabalot varado suman aturdimiento extra.",
   "raid.perk.tidewyrm.cindrake":
     "Aterrizar junto a una Prisión de Burbuja la revienta de un golpe.",
   "raid.perk.tidewyrm.tidefin":
@@ -562,11 +562,11 @@ const lines: Lines<typeof raidData> = {
   "raid.perk.tidewyrm.pyranda":
     "Revienta todas las burbujas donde caen sus explosiones, Prisiones de Burbuja incluidas.",
   "raid.perk.tidewyrm.glacelle":
-    "Florecer sobre un Tidelotl varado lo congela ahí 2 segundos más.",
+    "Florecer sobre un Crabalot varado lo congela ahí 2 segundos más.",
   "raid.perk.tidewyrm.pangrove":
-    "Engancharte a un Tidelotl varado suma aturdimiento extra.",
+    "Engancharte a un Crabalot varado suma aturdimiento extra.",
   "raid.perk.tidewyrm.mossloth":
-    "Un brote que estalla junto a un Tidelotl varado lo deja varado 1 segundo más.",
+    "Un brote que estalla junto a un Crabalot varado lo deja varado 1 segundo más.",
   "raid.perk.gloomshade.voltkit":
     "Ilumina el suelo alrededor del pararrayos y muestra las sombras reales.",
   "raid.perk.gloomshade.lumoth":
@@ -668,7 +668,7 @@ const lines: Lines<typeof raidData> = {
     "Pisas una nube de tormenta esponjosa, con un rayo dorado y otro azul a su alrededor",
   "raid.reward.twin-spark": "Chispa Gemela",
   "raid.reward.twin-spark.description":
-    "Dos medusitas de trueno se encuentran en una lluvia de chispas",
+    "Dos paraguas juntan sus puntas y saltan chispas por todas partes",
   "raid.reward.twin-spark.goal":
     "Hazaña: derrota a los dos gemelos con menos de 2 segundos de diferencia",
   "raid.reward.flashpoint": "Punto de Ignición",
@@ -764,12 +764,12 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.splashdown.description":
     "Una ola sube y rompe en una explosión de espuma detrás de ti",
   "raid.reward.splashdown.goal":
-    "Hazaña: deja varado a Tidelotl 4 veces en una partida",
+    "Hazaña: deja varado a Crabalot 4 veces en una partida",
   "raid.reward.flash-flood": "Inundación Repentina",
   "raid.reward.lone-current": "Corriente Solitaria",
   "raid.reward.shipwright": "Constructor de Barcos",
   "raid.reward.shipwright.goal":
-    "Deja varado a Tidelotl 30 veces (victorias y derrotas)",
+    "Deja varado a Crabalot 30 veces (victorias y derrotas)",
   "raid.reward.lightbringer": "Portaluz",
   "raid.reward.dusk-colors": "Caminante del Ocaso",
   "raid.reward.moonlit-skin": "Vagabundo Lunar",

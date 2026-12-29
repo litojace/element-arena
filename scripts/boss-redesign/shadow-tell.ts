@@ -2,6 +2,8 @@
 // of a lantern, a copy across it, on a small phone. The same frame is drawn
 // with his shadow and without it; what differs is what a player sees of it.
 //   npx tsx scripts/boss-redesign/shadow-tell.ts <outDir> [form,…] [look,look] [667x375] [trait] [low]
+// TURN=90 turns him (degrees: 0 the camera, 90 screen right, 180 away);
+// SIDE=below shoots one side of the lantern.
 import { mkdirSync, writeFileSync } from "node:fs";
 import type { Page } from "playwright";
 import {
@@ -26,6 +28,7 @@ const [
   level = "high",
 ] = process.argv;
 const [width, height] = size.split("x").map(Number);
+const { TURN, SIDE } = process.env;
 /** Device pixels in each of the phone's. */
 const SCALE = 2;
 /** Where he stands from the lantern: the shadow falls the same way. */
@@ -87,6 +90,7 @@ async function look(form: string, look: string, side: string) {
     cast = {
       ...bossForm(`gloomshade@${form}`),
       trait,
+      turn: TURN ? Number(TURN) : undefined,
       places: {
         boss: [x + dx, y + dy] as Spot,
         copies: [[x - dx, y - dy]] as Spot[],
@@ -135,6 +139,10 @@ async function look(form: string, look: string, side: string) {
       }, process.cwd());
       if (!(await draw(page, false)))
         throw Error(`${name}: he casts no shadow there`);
+      // What blinks on the HUD between the two pictures is not his shadow.
+      await page.addStyleTag({
+        content: "body * { visibility: hidden } canvas { visibility: visible }",
+      });
       const without = await page.screenshot({ animations: "disabled" });
       writeFileSync(`${out}/${name}-without.png`, without);
       await draw(page, true);
@@ -146,7 +154,7 @@ async function look(form: string, look: string, side: string) {
   return { name, ...found };
 }
 for (const form of forms.split(","))
-  for (const side of Object.keys(SIDES))
+  for (const side of SIDE ? [SIDE] : Object.keys(SIDES))
     for (const { name, area, darker } of await Promise.all(
       looks.split(",").map((l) => look(form, l, side)),
     ))

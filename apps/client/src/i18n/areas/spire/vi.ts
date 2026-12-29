@@ -268,10 +268,10 @@ const lines: Lines<typeof spire> = {
   "spire.zone.1.bossReads":
     "Phun trào rơi đúng chỗ bạn hay né, đứng yên để đánh là ăn một cú dậm, cú nện có thể đổi sang chiêu khác giữa chừng (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.2.name": "Đầm Phá",
-  "spire.zone.2.ascendant": "Tidelotl Thăng Hoa",
-  "spire.zone.2.guide": "Raid của Tidelotl, từng bước",
+  "spire.zone.2.ascendant": "Crabalot Thăng Hoa",
+  "spire.zone.2.guide": "Raid của Crabalot, từng bước",
   "spire.zone.2.bossLead":
-    "Tidelotl, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (dụ cú lặn của nó lên đảo, chia nhau đứng đảo khi nước dâng, bắn vỡ bong bóng), nhưng gắt hơn: chiêu mới, combo và ít sơ hở hơn.",
+    "Crabalot, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (dụ cú lặn của nó lên đảo, chia nhau đứng đảo khi nước dâng, bắn vỡ bong bóng), nhưng gắt hơn: chiêu mới, combo và ít sơ hở hơn.",
   "spire.zone.2.bossReads":
     "Mạch nước phun trồi lên đúng chỗ bạn hay né, đứng yên để đánh là ăn một Hàng Mạch Phun, cú lặn có thể chìm mất rồi hóa thành mạch phun (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.3.name": "Sân Đèn Lồng",
@@ -287,7 +287,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.4.bossLead":
     "Snoozaku, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (Người Mơ báo rune, bước lên ô theo thứ tự, nhảy qua vòng ru ngủ, đánh thức ai ngủ gật), nhưng gắt hơn: hai Người Mơ, mỗi người thấy một nửa số rune, một Triều Mộng chỉ Người Tiên Tri đọc được (họ báo ô duy nhất còn thức), combo và ít sơ hở hơn.",
   "spire.zone.4.bossReads":
-    "Sao rơi đúng chỗ bạn hay né, đứng yên để đánh là ăn sao, Vòi Đập có thể hóa thành Sao Rơi (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Sao rơi đúng chỗ bạn hay né, đứng yên để đánh là ăn sao, Mũ Ngủ Đập có thể hóa thành Sao Rơi (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.5.name": "Sân Mặt Trời",
   "spire.zone.5.ascendant": "Prismell Thăng Hoa",
   "spire.zone.5.guide": "Raid của Prismell, từng bước",
@@ -431,7 +431,7 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.eruption.borrowed": "phun trào của Cragmuff",
   "spire.mechanic.eruption.hint": "chúng đuổi theo bạn: cứ di chuyển liên tục",
   "spire.mechanic.eruption.cue": "Phun trào đuổi theo kìa — chạy liên tục nha!",
-  "spire.mechanic.bubbles.borrowed": "loạt bong bóng của Tidelotl",
+  "spire.mechanic.bubbles.borrowed": "loạt bong bóng của Crabalot",
   "spire.mechanic.bubbles.hint":
     "lách qua bong bóng chậm hoặc bắn vỡ: dính là bị giữ chân",
   "spire.mechanic.bubbles.cue": "Bong bóng tới — lách qua hoặc bắn vỡ nha!",

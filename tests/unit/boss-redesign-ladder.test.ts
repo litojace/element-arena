@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { grown } from "../../apps/client/src/boss-redesign/kit/ladder";
 import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
-import { LUMIWICK_A } from "../../apps/client/src/boss-redesign/lumiwick/design-a";
+import { LUMIWICK_BALLOON } from "../../apps/client/src/boss-redesign/lumiwick-balloon/design";
 import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
-import { TIDELOTL_A } from "../../apps/client/src/boss-redesign/tidelotl/design-a";
-import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { TIDELOTL_CASTLE } from "../../apps/client/src/boss-redesign/tidelotl-castle/design-castle";
+import { TWINS_UMBRELLA } from "../../apps/client/src/boss-redesign/twins-umbrella/design-umbrella";
 import { inkPose } from "../../apps/client/src/boss-inkpurr";
 import { lumiwickPose } from "../../apps/client/src/boss-lumiwick";
 import { prismellPose } from "../../apps/client/src/boss-prismell";
@@ -22,11 +22,11 @@ import * as twins from "../../scripts/boss-redesign/page/twins-moves";
 /** Each boss's calm pose, its temper, and a cue at rest. */
 const BOSSES: Record<string, [any, any, any]> = {
   Inkpurr: [inkPose, INKPURR_A.build.temper, inkpurr.AT_REST],
-  Tidelotl: [tidelotlPose, TIDELOTL_A.build.temper, tidelotl.AT_REST],
+  Tidelotl: [tidelotlPose, TIDELOTL_CASTLE.build.temper, tidelotl.AT_REST],
   Snoozaku: [snoozakuPose, SNOOZAKU_A.build.temper, snoozaku.AT_REST],
   Prismell: [prismellPose, PRISMELL_A.build.temper, prismell.AT_REST],
-  Lumiwick: [lumiwickPose, LUMIWICK_A.build.temper, lumiwick.AT_REST],
-  Fizz: [twinPose, TWINS_A.build.temper, twins.AT_REST],
+  Lumiwick: [lumiwickPose, LUMIWICK_BALLOON.build.temper, lumiwick.AT_REST],
+  Fizz: [twinPose, TWINS_UMBRELLA.build.temper, twins.AT_REST],
 };
 /** Which chapter it is, and how far in: a chapter's own, not its bearing. */
 const CHAPTER = ["phase", "turned", "stir"];

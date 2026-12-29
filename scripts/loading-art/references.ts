@@ -5,30 +5,21 @@
  * back.
  *
  *   npx tsx scripts/loading-art/references.ts            # all of them
- *   npx tsx scripts/loading-art/references.ts skins      # or: welcome, bosses
+ *   npx tsx scripts/loading-art/references.ts skins      # or: welcome
  *   npx tsx scripts/loading-art/references.ts skins tidefin-hon-viet ...
  *
  * - skins: every Legendary and Mythical skin the scenes in
  *   apps/client/src/loading-art.ts use, to docs/loading-art-references/.
  * - welcome: the champions in the title and sign-up pictures, in the look
  *   they start with, to the same folder.
- * - bosses: the seven raid bosses, calm, to docs/raid-splash-references/.
- *   They need the visual harness served:
- *   VISUAL_PORT=4291 npx vite --config tests/visual/vite.config.ts
  */
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import type { CharacterId } from "@arena/shared";
-import {
-  RAID_BOSS_ORDER,
-  type RaidBossId,
-} from "../../packages/shared/src/raid-roster";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { withPage } from "../boss-redesign/browser";
 
 const SKINS_OUT = "docs/loading-art-references";
-const BOSSES_OUT = "docs/raid-splash-references";
 /** Clear of the art's crests, wings and halos (art units). */
 const FRAME = "-8 -38 216 224";
 /** Who is in public/assets/welcome's pictures. */
@@ -82,28 +73,6 @@ async function drawLooks(looks: [champion: CharacterId, skin?: string][]) {
   });
 }
 
-/** How wide a cell each needs (the battle's pixels), wings and gills in. */
-const SPAN: Partial<Record<RaidBossId, number>> = {
-  emberwing: 380,
-  tidewyrm: 360,
-  somnara: 290,
-  "storm-twins": 340,
-};
-/** From the front, ¾, the side and the back, in the 2.0 design ("a"). */
-function drawBosses() {
-  mkdirSync(BOSSES_OUT, { recursive: true });
-  for (const boss of RAID_BOSS_ORDER) {
-    const out = `${BOSSES_OUT}/${boss}.png`;
-    // The twins get a row each.
-    const shown = boss === "storm-twins" ? `${boss}:0,${boss}:1` : boss;
-    const span = SPAN[boss] ?? 270;
-    const zoom = String(510 / span);
-    const args = [out, shown, zoom, "0,45,90,180", "a", String(span)];
-    execFileSync("npx", ["tsx", "scripts/boss-redesign/stand.ts", ...args]);
-    console.log(out);
-  }
-}
-
 const [only, ...names] = process.argv.slice(2);
 if (!only || only === "skins")
   await drawLooks(
@@ -113,4 +82,3 @@ if (!only || only === "skins")
   );
 if (!only || only === "welcome")
   await drawLooks(WELCOME.map((champion) => [champion]));
-if (!only || only === "bosses") drawBosses();

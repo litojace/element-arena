@@ -52,6 +52,8 @@ function sceneOf() {
     return g;
   };
   const scene = {
+    // The raid's: Phaser.WEBGL.
+    sys: { game: { renderer: { type: 2 } } },
     time: {
       now: 0,
       delayedCall: (ms: number, run: () => void) =>

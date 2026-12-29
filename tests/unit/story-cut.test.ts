@@ -82,7 +82,7 @@ describe("story mode's content stays out of the iPhone app", () => {
     expect(storyLeftIn(whole.assets)).not.toEqual([]);
     expect(whole.code).toContain('"storymap.title"');
     expect(storyLeftIn(cut.assets)).toEqual([]);
-    expect(cut.code).not.toMatch(/"storymap\.|"story\.\w/);
+    expect(cut.code).not.toMatch(/"storymap\.|"storyintro\.|"story\.\w/);
     // What a story room says is in no chapter's file either.
     const said = STORY_LINES_BY_CHAPTER.flatMap((c) => Object.values(c));
     expect(said.length).toBeGreaterThan(0);

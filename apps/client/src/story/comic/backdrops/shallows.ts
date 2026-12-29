@@ -57,7 +57,8 @@ const TIDE_ROLLS_IN: ScenePiece[] = [
  *  which pops. */
 const KINGS_COLUMN: ScenePiece = {
   picture: "shallows-column",
-  box: { x: 1736, y: 6, w: 380, h: 392 },
+  // (Its foot on the roof of the idol's keep.)
+  box: { x: 1747, y: 6, w: 358, h: 369 },
   at: 700,
   over: 500,
   until: 2400,
@@ -83,20 +84,22 @@ const LANTERNS_OUT: ScenePiece[] = lanternsLit().map((lantern, i) => ({
   over: LANTERNS_GO_OUT.fade,
   always: true,
 }));
-/** Close on the note (panel 15), the night is nearer: the moon is out of
- *  the shot, so no bubble cuts it. So it is in a recap, under its lines. */
-const NIGHT_NEAR = { x: -1170, y: -126, scale: 1.25 } as const;
-const MOONLESS: ScenePiece[] = [
-  {
-    picture: "shallows-night",
-    box: {
-      x: NIGHT_NEAR.x,
-      y: NIGHT_NEAR.y,
-      w: FRAME.w * NIGHT_NEAR.scale,
-      h: FRAME.h * NIGHT_NEAR.scale,
-    },
-  },
-];
+/** The night, nearer: `scale` times its size and `x` along, the far shore at
+ *  the height it always is. */
+const nearNight = (x: number, scale: number) => ({
+  x,
+  y: HORIZON * FRAME.h * (1 - scale),
+  scale,
+});
+const nightSky = ({ x, y, scale }: ReturnType<typeof nearNight>) => ({
+  picture: "shallows-night" as const,
+  box: { x, y, w: FRAME.w * scale, h: FRAME.h * scale },
+});
+/** Close on the note (panel 15): the moon is out of the shot, so no bubble
+ *  cuts it. */
+const NIGHT_NEAR = nearNight(-1170, 1.25);
+/** Past the moon on the widest panel, too: a recap has its lines there. */
+const NIGHT_PAST_MOON = nearNight(-1505, 1.42);
 
 /** The broken road, a little to the right: room for three on its near end,
  *  and the idol still whole at the other side. */
@@ -316,7 +319,7 @@ export const SHALLOWS_BACKDROPS = {
         // The pearl on the idol's brow brightens as its note rings.
         {
           picture: "shallows-glow",
-          box: { x: 1716, y: 198, w: 420, h: 420 },
+          box: { x: 1716, y: 191, w: 420, h: 420 },
           at: 1000,
           over: 900,
         },
@@ -347,7 +350,7 @@ export const SHALLOWS_BACKDROPS = {
   },
   "shallows-idol-note": {
     ...place(
-      [...MOONLESS, ...lanternsLit(NIGHT_NEAR)],
+      [nightSky(NIGHT_NEAR), ...lanternsLit(NIGHT_NEAR)],
       "shallows-idol-steps",
       FLOOR.landing,
     ),
@@ -357,7 +360,7 @@ export const SHALLOWS_BACKDROPS = {
   // The view east while its lanterns still burn; and as they go out.
   // (A recap's: past the moon, where its lines are.)
   "shallows-idol-top-moonless": {
-    ...place(MOONLESS, "shallows-idol-top", FLOOR.idolTop),
+    ...place([nightSky(NIGHT_PAST_MOON)], "shallows-idol-top", FLOOR.idolTop),
     light: "moon",
   },
   "shallows-idol-top-lit": {

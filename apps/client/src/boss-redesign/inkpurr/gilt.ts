@@ -1,14 +1,15 @@
 // A gilded Inkpurr keeps his own violet. Molten gold wells up in him: it runs
 // through his tail and his boiling ink until they are all gold at the tip, and
-// what drips off him is gold too.
+// what drips off him is gold too. One that lives in a pot has it mended and
+// painted in gold as well.
 import type { PieceSpec } from "../kit/atlas";
 import { ribbon, type Ctx, type Node } from "../kit/brush";
 import { smooth } from "../kit/color";
 import type { Materials } from "./palette";
 
-/** What runs off him, and what the gold runs through: his tail, his crest. */
+/** What runs off him, what the gold runs through (his tail, his crest), and his pot. */
 const RUNS =
-  /^(puddle|drop|spot|bead|tail_\d|boil_\d_\d[ab]|(run|recoil|splash)_\d+)$/;
+  /^(puddle|drop|spot|bead|(pot|front)_\d_\d|lid_\d|tail_\d|boil_\d_\d[ab]|(run|recoil|splash)_\d+)$/;
 
 /** The piece a gilded one wears in this one's place. */
 export const inGold = (piece: string) =>

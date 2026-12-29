@@ -150,16 +150,17 @@ def extras():
 RAIDS = {
     # The boss fighting back, cut close (owner, 4 Dec: "where the boss shows
     # clearly, using a big skill"): scene "boss-<id>" (BOSS_SKILL_SCENES), a
-    # frame of its attack. Picked again on 27 December for the 2.0 bosses.
-    "grumblecrag": ("boss-grumblecrag", 62, 0.52, 0.58, 0.44),
-    "tidewyrm": ("boss-tidewyrm", 58, 0.50, 0.55, 0.44),
-    "emberwing": ("boss-emberwing", 30, 0.50, 0.50, 0.44),
-    "storm-twins": ("boss-storm-twins", 60, 0.50, 0.57, 0.46),
-    "somnara": ("boss-somnara", 54, 0.50, 0.51, 0.44),
-    "prismatail": ("boss-prismatail", 48, 0.53, 0.52, 0.46),
-    # Inkpurr turns its back in its own attack, so its picture is the four
-    # climbers' ultimates going off (RAID_SCENES).
-    "gloomshade": ("raid-gloomshade", 20, 0.50, 0.51, 0.46),
+    # frame of its attack. Picked again on 27 December for the 2.0 bosses,
+    # on the 28th Cragmuff, where his crown is clear of the names, Snoozaku,
+    # a moon now, Lumiwick, a balloon with a marshmallow, the Storm Twins,
+    # umbrellas now, and Inkpurr, a cat in an ink pot, its climbers before it.
+    "grumblecrag": ("boss-grumblecrag", 68, 0.52, 0.54, 0.44),
+    "tidewyrm": ("boss-tidewyrm", 68, 0.50, 0.56, 0.45),
+    "emberwing": ("boss-emberwing", 32, 0.50, 0.49, 0.44),
+    "storm-twins": ("boss-storm-twins", 18, 0.50, 0.55, 0.42),
+    "somnara": ("boss-somnara", 46, 0.50, 0.53, 0.43),
+    "prismatail": ("boss-prismatail", 48, 0.535, 0.48, 0.42),
+    "gloomshade": ("boss-gloomshade", 14, 0.555, 0.59, 0.38),
 }
 
 

@@ -3,6 +3,7 @@
 // "T8"): the boss bar reads Holding, the circle lights the boss's own pip,
 // the green arrow points at the circle after two goes without you, the
 // phase's lines are in your language, and the dust fades, never pops.
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { raidHudView, resetRaidHud } from "../../apps/client/src/raid-hud";
@@ -108,7 +109,7 @@ describe("the phase's lines", () => {
   it("are known by their words, and shown in the player's language", async () => {
     for (const [key, words] of Object.entries(STORY_LINES)) {
       expect(storyLineKey(words)).toBe(key);
-      expect(storyLine(words)).toBe(words);
+      expect(storyLine(words)).toBe(shownBossWords(words));
     }
     // Its own words in each language, not the English it is known by.
     expect(viWords["story.line.sitsDown"]).not.toBe(STORY_LINES.sitsDown);

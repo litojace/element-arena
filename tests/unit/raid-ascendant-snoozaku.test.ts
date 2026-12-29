@@ -840,7 +840,7 @@ describe("Falling Stars", () => {
   });
 });
 
-describe("feints: a trunk slam that turns into Falling Stars", () => {
+describe("feints: a nightcap slam that turns into Falling Stars", () => {
   it("part-way through, the lane fades and stars come down round its raider, shown in full", () => {
     seeded(31);
     let turned = 0;
@@ -885,7 +885,7 @@ describe("feints: a trunk slam that turns into Falling Stars", () => {
 });
 
 describe("combos", () => {
-  it("from chapter 1, a trunk slam that misses calls stars down along its raider's way", () => {
+  it("from chapter 1, a nightcap slam that misses calls stars down along its raider's way", () => {
     seeded(41);
     const a = arena(2, 1);
     a.seenAttacks.set("tail-splash", 5);

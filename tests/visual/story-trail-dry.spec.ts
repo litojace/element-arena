@@ -10,7 +10,7 @@ import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
 
 // Every stop needs road under it in its trail's painting. Chapter 2's
 // causeway once ended at the Keeper, and the comic after it hung over open
-// water (23 Dec).
+// water (23 Dec); chapter 3's cobbles ended there too, three comics early.
 
 /** Whether a patch's mean colour is the chapter's road, not its ground. */
 const ROADS: Record<
@@ -19,6 +19,8 @@ const ROADS: Record<
 > = {
   // Planks and stone are warm; the tide is blue.
   c2: (red, _green, blue) => red >= blue,
+  // Boards and cobbles are violet by moonlight; the lawn is green.
+  c3: (red, green) => red > green,
 };
 
 for (const [id, isRoad] of Object.entries(ROADS))

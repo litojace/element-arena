@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
-import { eyesAt as lumiwickEyes } from "../../apps/client/src/boss-redesign/lumiwick/face";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
+import { eyesAt as lumiwickEyes } from "../../apps/client/src/boss-redesign/lumiwick-balloon/eyes";
 import { eyesAt as prismellEyes } from "../../apps/client/src/boss-redesign/prismell/eyes";
 import { eyesAt as snoozakuEyes } from "../../apps/client/src/boss-redesign/snoozaku/eyes";
 import { onHead as onTidelotl } from "../../apps/client/src/boss-redesign/tidelotl/place";
@@ -10,7 +10,7 @@ type Pt = { x: number; y: number };
 const both = (at: (side: number) => Pt) => [at(1), at(-1)];
 /** Each boss's two eyes on its head, by view: 0 the front, 1 the ¾. */
 const EYES: Record<string, (view: number) => Pt[]> = {
-  Cragmuff: (view) => CRAGMUFF_A.build.eyes[view],
+  Cragmuff: (view) => CRAGMUFF_CROWNED.build.eyes[view],
   Tidelotl: (view) => both((side) => onTidelotl(view, EYE.x * side, EYE.y)),
   Snoozaku: snoozakuEyes,
   Prismell: prismellEyes,

@@ -231,11 +231,11 @@ export const raidData = {
     "Jump the three soft rings. Each hit adds Drowsy.",
   "raid.attack.lullaby.tip":
     "Jump the expanding rings or keep out of their path. Three Drowsy stacks put you to sleep; a teammate can hit you awake without hurting you.",
-  "raid.attack.tail-splash": "Trunk Slam",
+  "raid.attack.tail-splash": "Nightcap Slam",
   "raid.attack.tail-splash.summary":
-    "A wide lane marks the trunk's reach. Step outside it.",
+    "A wide lane marks how far the cap reaches. Step outside it.",
   "raid.attack.tail-splash.tip":
-    "Leave the marked lane before Snoozaku's dream-trunk slams down.",
+    "Leave the marked lane before Snoozaku's long nightcap slams down.",
   "raid.attack.dream-bubbles": "Dream Bubbles",
   "raid.attack.dream-bubbles.summary":
     "Slow bubbles follow you. Pop them or keep moving.",
@@ -301,34 +301,34 @@ export const raidData = {
     "Get the rune sequence right before its timer expires.",
   "raid.attack.nightmare.tip":
     "A wrong rune or expired sequence bursts across the team. A fresh Dreamer gets a new sequence; listen for their calls.",
-  "raid.info.grumblecrag.epithet": "The crystal-horned ram",
+  "raid.info.grumblecrag.epithet": "King of the broken pillar",
   "raid.info.grumblecrag.signature": "Bait its charge into a pillar",
   "raid.info.grumblecrag.blurb":
-    "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
-  "raid.info.tidewyrm.epithet": "The rising tide",
+    "A grumpy, stubborn ram who hit a pillar so hard the top got stuck between its horns. It says that's a crown. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
+  "raid.info.tidewyrm.epithet": "King of the sandcastle",
   "raid.info.tidewyrm.signature": "Strand it on an island",
   "raid.info.tidewyrm.blurb":
-    "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
+    "A smug hermit crab in a sandcastle who's decided it rules the tides, while the tides keep eating its towers. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
   "raid.info.gloomshade.epithet": "Lights out",
   "raid.info.gloomshade.signature": "Find the one that casts a shadow",
   "raid.info.gloomshade.blurb":
-    "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
-  "raid.info.somnara.epithet": "The dream-eating baku",
+    "A cat of living ink that moved into an ink pot and wears the lid as a hat. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
+  "raid.info.somnara.epithet": "The moon that dozed off on duty",
   "raid.info.somnara.signature": "Step the runes only the Dreamer sees",
   "raid.info.somnara.blurb":
-    "A chubby, sleepy baku in a starry nightcap whose favorite snack is dreams. One raider sees its dream; the team steps the runes in order to wake it.",
-  "raid.info.prismatail.epithet": "The prism-shelled snail",
+    "A chubby crescent moon who fell asleep on the job, with a net full of the dreams it was supposed to guard. One raider sees its dream; the team steps the runes in order to wake it.",
+  "raid.info.prismatail.epithet": "The mirror ball snail",
   "raid.info.prismatail.signature": "Relay the sunbeam to its heart",
   "raid.info.prismatail.blurb":
-    "A sparkly, main-character snail with a spiral prism-crystal shell that splits light into rainbows. Its heart glows in the coil behind a shield: pass the sunbeam raider to raider till it hits the heart and shatters the shield.",
+    "A sparkly, main-character snail with a mirror ball for a shell, so dazzling it wears heart sunglasses indoors. Its heart glows on the ball behind a shield: pass the sunbeam raider to raider till it hits the heart and shatters the shield.",
   "raid.info.emberwing.epithet": "Ground the sky",
   "raid.info.emberwing.signature": "Light three braziers at once",
   "raid.info.emberwing.blurb":
-    "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
+    "A smug hot-air balloon far too busy toasting its marshmallow to come down. Light all three braziers together to pull it out of the sky.",
   "raid.info.storm-twins.epithet": "Fizz & Crackle",
   "raid.info.storm-twins.signature": "Beat both twins together",
   "raid.info.storm-twins.blurb":
-    "Two floating thunder-jelly besties tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
+    "A giddy umbrella and a grumpy, soggy one, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
   "raid.chapter.grumblecrag.1": "Wake the mountain",
   "raid.chapter.grumblecrag.1.objective":
     "Bait charges into pillars. Jump the slam.",
@@ -348,7 +348,7 @@ export const raidData = {
   "raid.chapter.tidewyrm.1.objective":
     "Lead the dive onto an island. Jump the low wave.",
   "raid.chapter.tidewyrm.1.detail":
-    "When a ripple follows you, walk it onto an island and step off: Tidelotl surfaces stranded on dry land, open to attack. Jump the low waves and weave through bubbles.",
+    "When a ripple follows you, walk it onto an island and step off: Crabalot surfaces stranded on dry land, open to attack. Jump the low waves and weave through bubbles.",
   "raid.chapter.tidewyrm.2": "Turning Tide",
   "raid.chapter.tidewyrm.2.objective":
     "Share the islands. Pop trapped friends out.",
@@ -422,7 +422,7 @@ export const raidData = {
   "raid.chapter.storm-twins.1.objective":
     "Watch both health bars. Jump the link and spread from chains.",
   "raid.chapter.storm-twins.1.detail":
-    "Fizz and Crackle have separate health and stagger. Split your damage between them. Their combined health opens rites at 67% and 33%; the finishing blows unlock in Supercell. Jump across Link Beam and leave both Twin Rush lanes.",
+    "Fizz and Crackle have separate health and stagger. Split your damage between them. At 67% and 33% combined health a new chapter starts and your rites power up; the finishing blows unlock in Supercell. Jump across Link Beam and leave both Twin Rush lanes.",
   "raid.chapter.storm-twins.2": "Storm",
   "raid.chapter.storm-twins.2.objective":
     "Pair opposite signs. Follow the beam around copper posts.",
@@ -462,7 +462,7 @@ export const raidData = {
   "raid.chapter.ascendant.tidewyrm.3.objective":
     "Strand it. Survive the combinations.",
   "raid.chapter.ascendant.tidewyrm.3.detail":
-    "Its rhythm quickens. As a strand ends it sweeps its tail twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
+    "Its rhythm quickens. As a strand ends it sweeps its big claw twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
   "raid.chapter.ascendant.gloomshade.1": "Eclipsed Yard",
   "raid.chapter.ascendant.gloomshade.1.objective":
     "Get into the light before Nightfall. Step out of every pounce.",
@@ -482,17 +482,17 @@ export const raidData = {
   "raid.chapter.ascendant.somnara.1.objective":
     "Listen for the call when the Dream Tide rises. Share the Twin Dream.",
   "raid.chapter.ascendant.somnara.1.detail":
-    "A Dream Tide floods the deck: only one pad stays awake, and only the marked raider sees which. They call it; everyone runs there. In a Twin Dream two Dreamers each see half the runes: take turns calling. A trunk slam that misses calls stars down on you.",
+    "A Dream Tide floods the deck: only one pad stays awake, and only the marked raider sees which. They call it; everyone runs there. In a Twin Dream two Dreamers each see half the runes: take turns calling. A Nightcap Slam that misses calls stars down on you.",
   "raid.chapter.ascendant.somnara.2": "Lucid Depths",
   "raid.chapter.ascendant.somnara.2.objective":
     "Call fast and clearly. Watch for a slam that turns.",
   "raid.chapter.ascendant.somnara.2.detail":
-    "A trunk slam may turn into Falling Stars halfway: the new warning is shown in full, so react to what is drawn now. A Nightmare drops stars on whoever stepped wrong, and a landed Dream Tide rings out lullabies from the awake pad. It hunts whoever kneels to revive.",
+    "A Nightcap Slam may turn into Falling Stars halfway: the new warning is shown in full, so react to what is drawn now. A Nightmare drops stars on whoever stepped wrong, and a landed Dream Tide rings out lullabies from the awake pad. It hunts whoever kneels to revive.",
   "raid.chapter.ascendant.somnara.3": "Ascendant Dream",
   "raid.chapter.ascendant.somnara.3.objective":
     "Survive the combinations. Keep the calls coming.",
   "raid.chapter.ascendant.somnara.3.detail":
-    "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star-heart when it wakes.",
+    "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star lamp when it wakes.",
   "raid.chapter.ascendant.prismatail.1": "Corona Dawn",
   "raid.chapter.ascendant.prismatail.1.objective":
     "Rebuild the relay when the sun moves. Hand the light on.",
@@ -508,7 +508,7 @@ export const raidData = {
     "Two paths, moving suns. Survive the combinations.",
   "raid.chapter.ascendant.prismatail.3.detail":
     "Its rhythm quickens. Halos close where you usually dodge, and standing still to attack draws a lance. An Eclipse moves both skylights: split up and rebuild both paths within 3 seconds.",
-  "raid.chapter.ascendant.emberwing.1": "Lantern Rising",
+  "raid.chapter.ascendant.emberwing.1": "Balloon Rising",
   "raid.chapter.ascendant.emberwing.1.objective":
     "Hold the flame when the gale comes. Light bound wicks together.",
   "raid.chapter.ascendant.emberwing.1.detail":
@@ -518,7 +518,7 @@ export const raidData = {
     "Keep the keepers in place. Watch for a dive that turns.",
   "raid.chapter.ascendant.emberwing.2.detail":
     "A dive may turn into a Snuffing Gale halfway: the new warning is shown in full, so react to what is drawn now. Kindle the wicks and Lumiwick blows at one of the new flames: its keeper must hold. Embers fall on a keeper who held. It hunts whoever kneels to revive.",
-  "raid.chapter.ascendant.emberwing.3": "Ascendant Lantern",
+  "raid.chapter.ascendant.emberwing.3": "Ascendant Balloon",
   "raid.chapter.ascendant.emberwing.3.objective":
     "Three wicks, one breath. Survive the combinations.",
   "raid.chapter.ascendant.emberwing.3.detail":
@@ -557,7 +557,7 @@ export const raidData = {
   "raid.perk.grumblecrag.pangrove":
     "Underground (Tunnel), Rock Volley sails over you.",
   "raid.perk.tidewyrm.voltkit":
-    "Hits on a stranded Tidelotl add extra stagger.",
+    "Hits on a stranded Crabalot add extra stagger.",
   "raid.perk.tidewyrm.cindrake":
     "Landing beside a Bubble Prison pops it in one go.",
   "raid.perk.tidewyrm.tidefin":
@@ -568,11 +568,11 @@ export const raidData = {
   "raid.perk.tidewyrm.pyranda":
     "Pops every bubble where its blasts land, Bubble Prisons included.",
   "raid.perk.tidewyrm.glacelle":
-    "Blooming on a stranded Tidelotl freezes it there 2 seconds longer.",
+    "Blooming on a stranded Crabalot freezes it there 2 seconds longer.",
   "raid.perk.tidewyrm.pangrove":
-    "Latching onto a stranded Tidelotl adds extra stagger.",
+    "Latching onto a stranded Crabalot adds extra stagger.",
   "raid.perk.tidewyrm.mossloth":
-    "A seedling going off by a stranded Tidelotl keeps it stranded 1 second longer.",
+    "A seedling going off by a stranded Crabalot keeps it stranded 1 second longer.",
   "raid.perk.gloomshade.voltkit":
     "Lights the ground round the rod, showing true shadows.",
   "raid.perk.gloomshade.lumoth":
@@ -667,7 +667,7 @@ export const raidData = {
     "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
   "raid.reward.twin-spark": "Twin Spark",
   "raid.reward.twin-spark.description":
-    "Two little thunder-jellies meet in a shower of sparks",
+    "Two umbrellas touch tips, and sparks fly everywhere",
   "raid.reward.twin-spark.goal":
     "Feat: defeat both twins within 2 seconds of each other",
   "raid.reward.flashpoint": "Flashpoint",
@@ -759,11 +759,11 @@ export const raidData = {
   "raid.reward.splashdown": "Splashdown",
   "raid.reward.splashdown.description":
     "A wave rises and crashes in a burst of spray behind you",
-  "raid.reward.splashdown.goal": "Feat: strand Tidelotl 4 times in one run",
+  "raid.reward.splashdown.goal": "Feat: strand Crabalot 4 times in one run",
   "raid.reward.flash-flood": "Flash Flood",
   "raid.reward.lone-current": "Lone Current",
   "raid.reward.shipwright": "Shipwright",
-  "raid.reward.shipwright.goal": "Strand Tidelotl 30 times (wins and losses)",
+  "raid.reward.shipwright.goal": "Strand Crabalot 30 times (wins and losses)",
   "raid.reward.lightbringer": "Lightbringer",
   "raid.reward.dusk-colors": "Duskwalker",
   "raid.reward.moonlit-skin": "Moonlit Wanderer",
@@ -821,7 +821,7 @@ export const raidData = {
   "raid.trait.updraft": "Updraft",
   "raid.trait.updraft.text":
     "A longer opening flight, but grounding exposes the heart for 2 extra seconds.",
-  "raid.trait.smouldering": "Smouldering",
+  "raid.trait.smouldering": "Smoldering",
   "raid.trait.smouldering.text":
     "Fire patches last longer, but less Ember Rain falls.",
   "raid.trait.molting": "Fraying",

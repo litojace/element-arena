@@ -17,11 +17,11 @@ import {
 import { curseWarning } from "../../apps/client/src/boss-skills/inkpurr/curse";
 import {
   heartOf,
-  trunkOf,
+  mouthOf,
 } from "../../apps/client/src/boss-skills/snoozaku/clouds";
 import {
   chestOf,
-  chestsOf,
+  tiesOf,
   TWIN_FEET,
 } from "../../apps/client/src/boss-skills/storm-twins/twins";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
@@ -122,11 +122,11 @@ describe("where an attack leaves the body", () => {
       }
     });
   });
-  it("is the end of Snoozaku's trunk as it is drawn", () => {
+  it("is Snoozaku's mouth as it is drawn", () => {
     pictured(false, { boss: "somnara" }, (stage) => {
       const mouth = { x: stage.boss.x - 31, y: stage.boss.y - 17 };
       noteBossAnchors(stage.fx.scene, "somnara", body({ mouth }));
-      const { x, ground, up } = trunkOf(stage);
+      const { x, ground, up } = mouthOf(stage);
       expect({ x, y: ground - up }).toEqual(mouth);
     });
   });
@@ -136,7 +136,7 @@ describe("where an attack leaves the body", () => {
         { id: "crackle", raidBoss: true, hp: 1, x: 900, y: 430 },
       ],
       check = (stage: Stage) => {
-        expect(chestsOf(stage)).toEqual([64, 64]);
+        expect(tiesOf(stage).map(({ up }) => up)).toEqual([64, 64]);
         for (const [seat, up] of [50, 80].entries())
           noteBossAnchors(
             stage.fx.scene,
@@ -144,7 +144,7 @@ describe("where an attack leaves the body", () => {
             body({ core: { x: 0, y: twins[seat].y + TWIN_FEET - up } }),
             seat,
           );
-        expect(chestsOf(stage)).toEqual([50, 80]);
+        expect(tiesOf(stage).map(({ up }) => up)).toEqual([50, 80]);
         expect(chestOf(stage)).toBe(50);
       };
     pictured(
@@ -157,7 +157,33 @@ describe("where an attack leaves the body", () => {
       check,
     );
   });
-  it("keeps what hangs on Snoozaku's trunk tip over its body, or behind it when it looks away", () => {
+  it("swells a dream bubble over Snoozaku's net, from every side", () => {
+    const net = { x: BOSS.x + 4, y: BOSS.y - 96 },
+      mouth = { x: BOSS.x + 40, y: BOSS.y - 20 };
+    for (const facing of [0, 2, 4]) {
+      let over = 0;
+      const placed = pictured(false, { boss: "somnara" }, (stage) => {
+        noteBossAnchors(
+          stage.fx.scene,
+          "somnara",
+          body({ mouth, net, facing }),
+        );
+        over = stage.beforeBoss();
+        blowWarning(stage, {
+          id: 1,
+          kind: "dream-bubbles",
+          startedAt: 9,
+          at: 10.5,
+        } as never);
+      });
+      expect(placed.length).toBeGreaterThan(0);
+      for (const p of placed) {
+        expect(Math.hypot(p.x - net.x, p.y - net.y)).toBeLessThan(30);
+        expect(p.depth).toBeGreaterThanOrEqual(over);
+      }
+    }
+  });
+  it("keeps a dream bubble over Snoozaku's mouth, or behind it when it looks away", () => {
     const mouth = { x: BOSS.x + 40, y: BOSS.y - 60 };
     for (const facing of [0, 2, 4]) {
       let over = 0,

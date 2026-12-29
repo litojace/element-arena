@@ -416,6 +416,7 @@ import { bindStoryResults } from "./story/story-result-actions";
 import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
+import { bindStoryIntro, maybeShowPremiere } from "./app/story-intro-wiring";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -1172,6 +1173,7 @@ const menuDeps = {
 };
 export type MenuDeps = typeof menuDeps;
 bindMenu(menuDeps);
+bindStoryIntro({ audio });
 /**
  * What the match's watch overlay, spectator bar and coach (battle/) use of
  * main.ts, handed over once, here, where their code was: after the coach
@@ -1421,13 +1423,17 @@ $<HTMLDialogElement>("dialog").addEventListener("keydown", (event) => {
 });
 // The guest warning answered (Got it, or Save account and its card closed):
 // the tour, if it is still due.
-window.addEventListener("guest-warning-done", () => maybeStartTour());
+window.addEventListener("guest-warning-done", () => {
+  maybeStartTour();
+  maybeShowPremiere();
+});
 // Save account opens the player card first: the tour once it closes.
 document.addEventListener(PANEL_EVENT, () => {
   if (hubScene === "lobby" && !myId) {
     maybeStartTour();
     maybeShowUnlocks();
     maybeShowGift();
+    maybeShowPremiere();
   }
 });
 $<HTMLDialogElement>("dialog").addEventListener("close", () => {

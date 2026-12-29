@@ -1,3 +1,4 @@
+import { knockoutPaused } from "./battle/knockout-pause";
 import { sayReady } from "./battle/say-ready";
 import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { drawBossBattleEffects } from "./boss-spell-art";
@@ -181,13 +182,15 @@ export function renderRaidUI(
       void loadProgress().catch(() => {});
     }
   } else resultProgress.delete(overlay);
-  if (state.phase === "playing") {
+  // Nothing over the court in play, nor while it shows how the fight ended.
+  if (state.phase === "playing" || knockoutPaused()) {
     setOverlayMarks(overlay, {});
     setOverlayMarkup(overlay, "");
     overlay.style.pointerEvents = "none";
     const banner = document.getElementById("spectate")!;
-    setHudHidden(banner, me.hp > 0);
-    if (me.hp <= 0) setHudMarkup(banner, downedCard(state, me.id));
+    const down = state.phase === "playing" && me.hp <= 0;
+    setHudHidden(banner, !down);
+    if (down) setHudMarkup(banner, downedCard(state, me.id));
     return;
   }
   // A story Keeper's own end.
@@ -410,6 +413,8 @@ export function drawRaidArena(
      * smoothed): what follows a raider (curses) goes there, not to the
      * server's last position, which runs ~60 px behind you as you move. */
     drawnAt?: DrawnAt;
+    /** The player's own fighter (its id): kept in sight. */
+    me?: string;
   },
 ) {
   const r = state.raid;
@@ -449,22 +454,7 @@ export function drawRaidArena(
     const danger = 0xff4059,
       edge = 0xff8c99;
     if (w.kind === "charge" || w.kind === "avalanche") {
-      const target = state.players.find((p) => p.id === w.targetId && p.hp > 0);
-      const locked = w.lockAt !== undefined && state.time >= w.lockAt;
-      if (target) {
-        const color = locked ? 0xff4059 : 0xffd982;
-        g.lineStyle(3, color, 1).strokeCircle(target.x, target.y - 75, 16);
-        g.lineStyle(3, color, 1)
-          .lineBetween(
-            target.x - 23,
-            target.y - 75,
-            target.x + 23,
-            target.y - 75,
-          )
-          .lineBetween(target.x, target.y - 98, target.x, target.y - 52);
-        if (locked)
-          g.fillStyle(color, 1).fillCircle(target.x, target.y - 75, 5);
-      }
+      // (Its prey is marked over their name: battle/head-marks/.)
       const dx = w.tx - w.x,
         dy = w.ty - w.y;
       const length = Math.hypot(dx, dy) || 1;
@@ -754,7 +744,14 @@ export function drawRaidArena(
   return tide
     ? drawTidewyrm(boss, state, reduced, clock)
     : gloom
-      ? drawGloomshade(g, state, reduced, clock, at)
+      ? drawGloomshade(
+          g,
+          state,
+          reduced,
+          clock,
+          at,
+          layers?.me === undefined ? undefined : layers.drawnAt?.(layers.me),
+        )
       : drawRaidBoss(boss, state, reduced, clock);
 }
 
