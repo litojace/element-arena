@@ -5,10 +5,12 @@ import type { SnoozakuDesign } from "../snoozaku/design";
 import { moonPieces } from "./pieces";
 import { moonStance } from "./stance";
 import { standMoon } from "./stand";
+import { storyStance } from "./story";
 
 export const SNOOZAKU_MOON: SnoozakuDesign = {
   name: "moon",
-  stand: (cue, facing) => standMoon(moonStance(cue), facing),
+  stand: (cue, facing, told) =>
+    standMoon(told ? storyStance(cue, told) : moonStance(cue), facing),
   shade: true,
   ownGold: true,
   pieces: () => moonPieces(),

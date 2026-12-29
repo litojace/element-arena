@@ -276,4 +276,38 @@ describe("the gilded moon", () => {
       expect(gilded.tint).toBeDefined();
     }
   });
+
+  it("does in a comic what the comic says, and never dreams badly there", () => {
+    const told = (pose: object, asked: Partial<SnoozakuCue> = {}, time = 8) =>
+      SNOOZAKU_MOON.stand!({ ...STILL, time, ...asked }, 1, pose);
+    // (In a fight it is in a bad dream at 8 s.)
+    expect(pieces(frame({ time: 8 }))).toContain("eyes_1_troubled");
+    expect(pieces(told({}))).toEqual(
+      expect.arrayContaining(["eyes_1_awake", "mouth_1_smile"]),
+    );
+    expect(pieces(told({ expr: "hurt", mouth: "flat" }))).toEqual(
+      expect.arrayContaining(["eyes_1_hurt", "mouth_1_pout"]),
+    );
+    // It leans over what it is given, and rises to yawn.
+    const rest = part(told({}), "moon");
+    expect(part(told({ nod: 0.4 }), "moon").rot).not.toBeCloseTo(rest.rot, 2);
+    expect(part(told({ headUp: 10 }), "moon").y).toBeLessThan(rest.y - 5);
+    // Told to sleep, it does, whatever its face was.
+    const asleep = told({ expr: "wide" }, { nap: 1 });
+    expect(pieces(asleep)).toContain("eyes_1_asleep");
+    expect(shows(asleep, "zed0")).toBeGreaterThan(0);
+    expect(shows(told({}), "zed0")).toBe(0);
+  });
+
+  it("falls asleep with its dreams back in the net when it is sung to", () => {
+    const awake = frame({ phase: 3 });
+    const asleep = frame({ phase: 3, nap: 1 });
+    expect(pieces(asleep)).toContain("eyes_1_asleep");
+    const dream = DREAMS[0]!;
+    expect(part(asleep, dream).y).not.toBeCloseTo(part(awake, dream).y, 0);
+    expect(part(asleep, dream).y).toBeCloseTo(
+      part(frame({ phase: 1 }), dream).y,
+      0,
+    );
+  });
 });
