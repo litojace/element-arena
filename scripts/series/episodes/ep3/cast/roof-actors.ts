@@ -19,10 +19,11 @@ import { hasTail } from "../../../engine/tail-art";
 import { createTails } from "../../../engine/tails";
 import { mix } from "../../../engine/time";
 import { paintArms, type Arms } from "../../../props/arms";
+import { drawBoxOnHead, nearEar } from "../../../props/box-on-head";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
 import {
-  drawBoxOnHead,
+  drawBoxOnHead as putBoxOnHead,
   drawsHeldBox,
   type BoxOnHead,
   type HeldBox,
@@ -60,6 +61,12 @@ export type DrawsOn = (on: {
   arms: Arms;
   p: Placed;
 }) => void;
+/** On its head, slid so many cm ahead, and its near ear pressed back so many
+ *  radians more: its number is clear of that ear. */
+interface SlidBox extends BoxOnHead {
+  ahead?: number;
+  earBack?: number;
+}
 export interface Actor
   extends
     Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
@@ -69,7 +76,7 @@ export interface Actor
   at: Place;
   /** The arms it bends; the others are at rest. */
   arms?: readonly ArmPose[];
-  box?: HeldBox | BoxOnHead;
+  box?: HeldBox | SlidBox;
   /** All of it turned about its middle, in degrees, clockwise: in the air. */
   tilt?: number;
   /** Coilemur without its tail: a scene draws that itself (coil-tail.ts). */
@@ -97,11 +104,15 @@ const poseOf = ({
   ...{ facing, gaze, mood, mouth, act, plain, empty: true },
   ...(noTail ? { only: ALL_PARTS.filter((part) => part !== "tail") } : {}),
 });
+const crownedBy = ({ earBack = 0 }: SlidBox, facing: Actor["facing"]) => ({
+  near: nearEar(0, facing === "left").near + earBack,
+});
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
     ...{ legs: it.legs, turned: it.turned, tail: it.tail },
     ...{ sits: it.sits, rise: it.rise },
+    ...(it.box?.onHead && { crowned: crownedBy(it.box, it.facing) }),
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };
@@ -175,9 +186,20 @@ export async function createRoofActors(
     }
     drawArmsOver(studio, arms, p);
     leaves(false);
-    if (it.box?.onHead) drawBoxOnHead(studio, box, p, it.box);
+    if (it.box?.onHead) drawCrowned(it.facing, p, it.box);
     for (const draw of it.before ?? []) draw({ c, studio, arms, p });
   }
+  /** The box between its ears, the near one's shade only on what is drawn. */
+  const drawCrowned = (facing: Actor["facing"], p: Placed, held: SlidBox) =>
+    drawBoxOnHead(studio, p, (shade) => {
+      const right = { left: -1, right: 1, down: 0, up: 0 }[facing],
+        slid = (right * (held.ahead ?? 0) * p.tall) / CM;
+      putBoxOnHead(studio, box, { ...p, x: p.x + slid }, held);
+      c.save();
+      c.globalCompositeOperation = "source-atop";
+      shade?.(c);
+      c.restore();
+    });
   /** Its flame alone, which no lamp makes darker, but not where an arm of its
    *  own is before it. */
   function drawFlameOf(p: Placed) {

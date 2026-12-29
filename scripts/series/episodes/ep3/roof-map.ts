@@ -99,10 +99,10 @@ export const FLAME = { x: 6.15, y: 0.85, up: 0.42 } as const;
  *  Only for the shot of the wall alone: from here Pyranda's own tail could not
  *  reach the flame, so the huddle itself is staged closer round it. */
 export const HUDDLE = {
-  mossloth: { x: 5.13, y: -1.09 },
-  voltkit: { x: 5.82, y: -1.09 },
-  coilemur: { x: 6.53, y: -1.09 },
-  pyranda: { x: 7.3, y: -1.09 },
+  mossloth: { x: 4.85, y: -1.43 },
+  voltkit: { x: 5.74, y: -1.43 },
+  coilemur: { x: 6.66, y: -1.43 },
+  pyranda: { x: 7.47, y: -1.43 },
 } satisfies Record<string, Spot>;
 /** Never in the picture: only its shadow is. */
 export const FIFTH = { x: 4.25, y: -1.15, up: AIR_CONDITIONERS.house.tall };

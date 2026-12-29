@@ -63,7 +63,7 @@ export const SHOTS: readonly Shot[] = [
         "Whole from the first frame, the 8 on the box to us and readable at once: Voltkit left of the middle, Coilemur right before the tank, its tail toward Voltkit; the neon cat whole, over them on the left",
       subject: "Voltkit's open mouth",
       sound:
-        "Rain, neon hum; the wire sings; whoosh, left to right; THUNK in fur",
+        "Rain; the neon hums, very faint, on the tune's last note, from here until it dies; the wire sings; whoosh, left to right; THUNK in fur",
       pose: "flies-backward",
       lines: ["ep3-01-coilemur"],
       quiet: 1.5,
@@ -104,7 +104,8 @@ export const SHOTS: readonly Shot[] = [
         "Past Pyranda's shoulder: steps going down into black; far below, a drip",
       frame: "Pyranda from behind, right; the open door left",
       subject: "The black at the foot of the steps",
-      sound: "The stairwell's hollow air; one drip; the tune thins to one note",
+      sound:
+        "The stairwell's hollow air; the walking tune loses its low string, then its last note; one drip cuts it",
       lines: ["ep3-n1-pyranda-follow"],
       quiet: 0.7,
     },
@@ -182,7 +183,8 @@ export const SHOTS: readonly Shot[] = [
       frame:
         "Door right, Voltkit and Pyranda before it, Mossloth just arriving left",
       subject: "Coilemur in the warm doorway",
-      sound: "Doorbell; clatter; feet; a toy-like, too happy tune",
+      sound:
+        "Doorbell; clatter; feet; Coilemur's toy piano: too fast, too happy, a hair out of tune",
       quiet: 2,
     },
     {
@@ -190,7 +192,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Coilemur beams, tail wagging",
       frame: "Coilemur in the middle, its tail beside it",
       subject: "The huge shining eyes",
-      sound: "The happy tune",
+      sound: "The toy piano",
       lines: ["ep3-06-coilemur"],
       quiet: 0.35,
     },
@@ -277,7 +279,8 @@ export const SHOTS: readonly Shot[] = [
       shows: "Coilemur thinks. One beat. Two. Its whole face lights up",
       frame: "Coilemur in the middle",
       subject: "Its eyes",
-      sound: "Two beats of rain; then one high held note",
+      sound:
+        "Two beats of rain; on FOREVER the toy piano's last note stays on, and a half step joins it",
       lines: ["ep3-13-coilemur"],
       quiet: 1.2,
     },
@@ -286,7 +289,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Voltkit and Pyranda look at each other; Voltkit mouths: Run.",
       frame: "Pyranda left, Voltkit right, on the tail",
       subject: "Voltkit's mouth",
-      sound: "tk",
+      sound: "The two notes stop dead on: Run.",
       quiet: 1.1,
     },
   ]),
@@ -401,7 +404,8 @@ export const SHOTS: readonly Shot[] = [
         "Signs in the upper half, the city behind; Voltkit's bead and Pyranda's tail flame at the foot: the bead goes dim, the flame shrinks to a bead; neither goes out",
       subject: "The edge of the dark, going away from us",
       light: "going-dark",
-      sound: "The neon hum dies; a deep clack a row, further and further",
+      sound:
+        "No music. The neon hum slides down and dies; one clack a row, each farther and lower; then a whole second of rain alone, nearer than before",
       quiet: 3,
     },
     {
@@ -424,7 +428,7 @@ export const SHOTS: readonly Shot[] = [
       frame:
         "Left to right: Mossloth standing behind, Voltkit, Coilemur, Pyranda; Mossloth's back half to us, plainly bare: no leaves; the vent pipe is out of the picture",
       subject: "The small flame",
-      sound: "Rain, closer; one low note",
+      sound: "Rain, closer; one low note; the ink tune's first bow, half heard",
       pose: "huddle",
       quiet: 1.8,
     },
@@ -435,7 +439,8 @@ export const SHOTS: readonly Shot[] = [
       frame:
         "Bricks only, no pipe and no shadow of one; all five in the upper half; the fifth clear of everything for the whole shot, y 850 to 1248",
       subject: "The still one",
-      sound: "A second note, half a step off",
+      sound:
+        "The low note goes on; the ink tune's second bow; the rain a little thinner; NO accent on the fifth shadow",
       quiet: 1.5,
     },
     {
@@ -445,7 +450,8 @@ export const SHOTS: readonly Shot[] = [
       frame:
         "The four as before, Mossloth's bare back to us; the rain pipe at the top of the wall",
       subject: "The drop, then three lifted faces",
-      sound: "Slither, right to left; it stops; the drop",
+      sound:
+        "The slither, much too slow, right to left; it stops, and the low note and the ink tune stop with it; 0.4 s of nothing; one thick drop",
       pose: "huddle",
       quiet: 1.8,
     },
@@ -454,7 +460,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Coilemur looks only at the box; its tail lies limp",
       frame: "Coilemur in the middle, the box in its lap",
       subject: "Coilemur's lowered eyes",
-      sound: "The note thins out under the line",
+      sound: "Bare rain, no music",
       lines: ["ep3-17-coilemur"],
       quiet: 0.4,
     },
@@ -542,7 +548,8 @@ export const SHOTS: readonly Shot[] = [
       shows: "The box between Coilemur and Mossloth: 7",
       frame: "The box in the middle; Pyranda's face comes in above it",
       subject: "The 7",
-      sound: "The bubble pops; the music box stops",
+      sound:
+        "The bubble pops; the music box has wound down, its last note missing",
       quiet: 1.4,
     },
     {
@@ -615,7 +622,8 @@ export const SHOTS: readonly Shot[] = [
         "Coilemur turns; from behind the tank, past the vent pipe, purple-black ink creeps over the wet floor",
       frame: "Coilemur right, tank and pipe in the middle, ink at their foot",
       subject: "The ink's edge",
-      sound: "Ink spreading; the dark, held note",
+      sound:
+        "Ink spreading; the ink tune, whole for the first time, 0.7 s a bow",
       quiet: 1.5,
     },
     {
@@ -625,7 +633,8 @@ export const SHOTS: readonly Shot[] = [
       frame:
         "The eye behind the tank's edge, the pipe before it; the arm along the floor to the right",
       subject: "The open palm",
-      sound: "Only drips under the line",
+      sound:
+        "The eye's sliding string as it opens, the ink tune's last bow; from the open palm on only drips",
       pose: "arm-palm-up",
       lines: ["ep3-25-shadopus"],
       quiet: 2.2,
@@ -635,7 +644,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Coilemur: the arm, the eye. One beat. Two. The same smile",
       frame: "Coilemur in the middle",
       subject: "The smile coming",
-      sound: "Two beats; then the happy tune, much too loud",
+      sound: "Two beats; then the toy piano, much too loud",
       lines: ["ep3-26-coilemur"],
       quiet: 1.3,
     },
