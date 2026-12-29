@@ -194,22 +194,11 @@ export async function createRoofActors(
   }
   /** The box between its ears: the near one's shade only on the box. */
   function drawCrowned(p: Placed, held: BoxOnHead) {
-    // (The shade goes to this studio's sheet, whichever it is handed.)
-    const own = { ...studio },
-      put = (on: CanvasRenderingContext2D) =>
-        putOnCrown(on, studio, box, p, held);
-    drawBoxOnHead(own, p, ({ over, on = c } = {}) => {
+    const put = (on: CanvasRenderingContext2D) =>
+      putOnCrown(on, studio, box, p, held);
+    drawBoxOnHead(studio, p, ({ over, on = c } = {}) => {
       put(on);
-      if (!over) return;
-      drawWithin(
-        on,
-        (sheet) => {
-          own.c = sheet;
-          over(sheet);
-          own.c = c;
-        },
-        put,
-      );
+      if (over) drawWithin(on, over, put);
     });
   }
   /** Its flame alone, which no lamp makes darker, but not where an arm of its

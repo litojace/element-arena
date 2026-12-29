@@ -1,4 +1,5 @@
 /** The morning after: who shakes whom, and whose paws are clean. */
+import { CAMPS_VIEW } from "./box-views";
 import type { MoveStage } from "../../../../apps/client/src/animation/champion-moves";
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
@@ -341,7 +342,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1);
     shakesHead(s, "mossloth", t);
     s.shut(
-      blinks(t, [11.55, 13.15], 0.42) ||
+      blinks(t, [11.55, 12.65], 0.42) ||
         // Shut while it turns.
         bump(t, NINE.whispers, NINE.whispers + 0.5),
     );
@@ -357,7 +358,7 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: () => 9,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0 }),
+      boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0, view: CAMPS_VIEW }),
       things: (t) => [
         together(t) ? stump : stumpAside,
         ...morningThings(studio, together(t) ? tailSinks(t) : undefined),

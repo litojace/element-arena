@@ -53,7 +53,7 @@ export const NINE = {
 /** The two of them whole, side by side; Mossloth is out of the picture. */
 const OVER_IT = { x: 1651, y: 683, zoom: 2.7 } as const;
 /** Pyranda and the box, whole. */
-const NEAR_PYRANDA = { x: 1645, y: 711, zoom: 3.2 } as const;
+const NEAR_PYRANDA = { x: 1645, y: 715, zoom: 3 } as const;
 /** Over whose head each of the three answers stands, in the frame. */
 const SAYS_X = { voltkit: 340, pyranda: 705, mossloth: 430 } as const;
 /** The two that answer at once; then the one that does not, with both of
@@ -144,7 +144,8 @@ export const NINE_IT_IS: SceneScript = {
         gaze: "left",
         sudden: true,
       },
-      { from: NINE.pyrandas + 0.1, mood: "surprised" },
+      // (No blink: Voltkit's eyes turn in the same moment.)
+      { from: NINE.pyrandas + 0.1, mood: "surprised", sudden: true },
       { from: NINE.toThird + 0.2, mood: "surprised", gaze: "left" },
       { from: NINE.sinks, mood: "worried" },
       { from: NINE.reads[0], mood: "worried", gaze: "down-left" },
@@ -157,7 +158,7 @@ export const NINE_IT_IS: SceneScript = {
     cut(0, OVER_IT),
     { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 2.75 } },
     cut(NINE.toBox, BOX_ALONE),
-    { at: NINE.toBox, until: NINE.all, view: { ...BOX_ALONE, zoom: 8.4 } },
+    { at: NINE.toBox, until: NINE.all, view: { ...BOX_ALONE, zoom: 7.6 } },
     cut(NINE.all, TWO_PAIRS),
     cut(NINE.mossloths, THIRD_PAIR),
     cut(NINE.silence, ALL_THREE),
@@ -165,7 +166,9 @@ export const NINE_IT_IS: SceneScript = {
     {
       at: NINE.toPyranda,
       until: NINE.seconds,
-      view: { ...NEAR_PYRANDA, zoom: 3.3 },
+      // Slowly in, at one speed: this is where the film turns.
+      view: { ...NEAR_PYRANDA, zoom: 3.5 },
+      steady: true,
     },
   ],
   soundWords: [],

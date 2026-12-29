@@ -1,4 +1,6 @@
 /** At the door: nobody, then the three of them round the box. */
+import { farEdge } from "../../props/box-panels";
+import { onStep } from "./box-views";
 import { movedTail } from "../../engine/tail-moves";
 import { DOOR_TAILS } from "./tails";
 import { arm, both, FRONT, onLid, SIDE } from "../../engine/arm-poses";
@@ -15,7 +17,10 @@ import { HUGGED } from "../../engine/holding";
 import { openDoorway, tallAt } from "../../places/doorway";
 import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 
-const BOX = { x: 630, y: 567, half: 50 } as const;
+const BOX = { x: 630, y: 562, half: 50 } as const;
+/** How it stands there, and the edge of its lid that is Voltkit's. */
+const BOX_SEEN = onStep(BOX),
+  LIDS_EDGE = farEdge(BOX, BOX_SEEN);
 const FEET = 628;
 const points = (t: number) => ease(t, 17.85, 18.5);
 /** Pyranda's far paw goes out to the ten, shaking, and stops short of it. */
@@ -32,11 +37,13 @@ const lidBones = (up: number, wave = 0) => {
   const { upper, fore } = between(FRONT.lid, FRONT.up, up);
   return { upper, fore: fore + 20 * wave };
 };
+/** Out at the road, over the lid and clear of it. */
+const OUT_THERE: Bones = { upper: 92, fore: 118 };
 function voltkitsArms(t: number): ArmPose[] {
   // On its way up they are behind the box, as all of it is.
   const isUp = t >= AT_DOOR.together + JUMPS_UP;
   const atLid = (left: Bones, right = left) =>
-    both(left, right).map((it) => (isUp ? onLid(it, BOX.y) : it));
+    both(left, right).map((it) => (isUp ? onLid(it, LIDS_EDGE) : it));
   if (during(t, AT_DOOR.together, AT_DOOR.toTag)) {
     const cheers = 1 - ease(t, 10.3, 10.8),
       pumps = 0.1 * Math.sin((t - AT_DOOR.together) * 12.8) * cheers;
@@ -46,9 +53,9 @@ function voltkitsArms(t: number): ArmPose[] {
   // Waves the tag off, then points out at the road.
   const waves = Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5),
     waving = lidBones(ease(t, 14.65, 14.9), 0.6 * waves);
-  return atLid(FRONT.lid, between(waving, FRONT.out, ease(t, 15.5, 15.9)));
+  return atLid(FRONT.lid, between(waving, OUT_THERE, ease(t, 15.5, 15.9)));
 }
-/** Both on the box's corner: one low under it, one on its side. */
+/** Both on the box's corner: one on its side, one low under it. */
 const ON_CORNER = both({ upper: 62, fore: 92 }, { upper: 30, fore: 62 });
 /** Whether the shot from `from` to `to` is on. */
 const during = (t: number, from: number, to: number) => t >= from && t < to;
@@ -74,7 +81,7 @@ const coming = (from: number, to: number, x: number, start: number) => ({
   way: stepsOver({ from: start, to: x, size: COMING_SIZE, lifts: 1.8 }),
 });
 const COMES = {
-  pyranda: coming(8, 10.1, 752, 752 + 2 * STANDING * COMING_SIZE),
+  pyranda: coming(8, 10.1, 765, 765 + 2 * STANDING * COMING_SIZE),
   mossloth: coming(8.6, 12.4, 512, 512 - STANDING * COMING_SIZE),
 } as const;
 type Comer = keyof typeof COMES;
@@ -154,7 +161,7 @@ function voltkitAt(t: number): Placed {
   if (lifts(t))
     return {
       id: "voltkit",
-      x: 546,
+      x: 551,
       y: 592,
       tall: tallAt(596),
       before: true,
@@ -166,7 +173,7 @@ function voltkitAt(t: number): Placed {
   return {
     id: "voltkit",
     x: atTheTen(t) ? 616 : 631,
-    y: mix(620, 519, up),
+    y: mix(620, 512, up),
     tall: tallAt(592),
     hiddenBelow: BOX.y,
     arms: voltkitsArms(t),
@@ -280,7 +287,7 @@ function boxAt(t: number) {
     ease(t, AT_DOOR.toLift + 0.1, AT_DOOR.toLift + 0.5) *
     (1 + 0.25 * Math.sin(t * 5) + 0.12 * Math.sin(t * 37));
   const tip = 0.055 * heave;
-  return { ...BOX, hop: Math.sin(tip) * BOX.half, tip, lid: 0 };
+  return { ...BOX, hop: Math.sin(tip) * BOX.half, tip, lid: 0, view: BOX_SEEN };
 }
 
 /** How much further the door drifts, as a share of its swing. */

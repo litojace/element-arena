@@ -76,7 +76,7 @@ async function sheetOf(who: Who, name: string, hatted = false): Promise<Drawn> {
 
 /** Behind the tank: the smear, its eye, and the arm that waits palm up. */
 const WATCHER: Smear = {
-  ...{ x: 640, y: 420, eye: 150 },
+  ...{ x: 640, y: 420, eye: 150, bark: 0 },
   arms: [
     { root: [500, 470], bend: [330, 900], tip: [110, 800], thick: 48, curl: 1 },
     {
@@ -108,7 +108,7 @@ const MOMENTS = [
   ["one arm waits", 6, { open: 0.9, x: -0.8, y: 0.6 }],
   ["all of them", 12, { open: 1, x: 0, y: 0 }],
 ] as const;
-const COMES = { soaks: 0, arms: [4, 8, 8.3, 8.6] };
+const COMES = { soaks: 0, drops: [], arms: [4, 8, 8.3, 8.6] };
 function shadopus(): Drawn {
   const { canvas, c } = page(1080 * MOMENTS.length, 1200, "#55566f");
   MOMENTS.forEach(([label, t, look], i) => {

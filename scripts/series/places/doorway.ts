@@ -33,6 +33,7 @@ import { paintChestnuts } from "../props/chestnuts";
 import { paintArms } from "../props/arms";
 import { paintDoor } from "../props/door-art";
 import { EYE, HINGE, OPENING, paintDoorway, see, THROUGH } from "./doorway-art";
+import { flashShadow, shadeNearSides } from "./doorway-flash";
 import { drawRainOutside } from "./doorway-rain";
 
 /** A champion's height with its feet at `y` here. */
@@ -201,8 +202,12 @@ export async function openDoorway(
       // Through the door, and out over the floor in front of it.
       within(c, [left, top, right - left, OPENING.h + 200], () => {
         for (const p of placed) if (!p.before) figure(p);
+        if (flash > 0)
+          soften(c, flashShadow(b), `rgba(8,8,22,${0.6 * flash})`, 2.2);
         studio.boxShadow(b.x, b.y, 0.42, undefined, b.view);
-        studio.drawBox(box, b.x, b.y, b);
+        studio.drawBox(box, b.x, b.y, b, {
+          over: () => shadeNearSides(c, b, 0.4 * flash),
+        });
         for (const p of placed) if (!p.before) drawArmsOver(studio, arms, p);
       });
       within(c, [left, top, right - left, foot - top], () =>

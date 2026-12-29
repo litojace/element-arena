@@ -4,7 +4,14 @@
  * is laid on these (box-in-view.ts).
  */
 import { BOX } from "./box-size";
-import type { SeenBox, Spot3 } from "./box-view";
+import type { Point } from "../engine/perspective";
+import {
+  FRONT,
+  seenBox,
+  type BoxView,
+  type SeenBox,
+  type Spot3,
+} from "./box-view";
 
 export type SideName =
   | "front"
@@ -114,6 +121,28 @@ export const BODY = block(half, deep / 2, 0, tall, {
   // (Its top is open, under the lid: box-in-view.ts.)
   ...{ top: "top", under: "foot" },
 });
+type At = { x: number; y: number };
+/** The four corners of the lid's top as it is seen, of a box whose foot is at
+ *  `x`, `y`, in their order round it. */
+export function lidsTop({ x, y }: At, view: Partial<BoxView> = {}): Point[] {
+  const seen = seenBox({ ...FRONT, ...view });
+  return corners(lidOf().top).map((spot) => {
+    const [across, down] = seen.at(spot);
+    return [x + across, y + down];
+  });
+}
+/** How high the twine lies on the lid. */
+const TWINE = 3.5;
+/** That top's far edge, from left to right, the twine's ends with it: whoever
+ *  stands behind the box reaches over it. */
+export function farEdge(at: At, view: Partial<BoxView> = {}): Point[] {
+  const top = lidsTop(at, view).sort((a, b) => a[0] - b[0]),
+    [left, right] = [top[0], top[3]],
+    rises = (right[1] - left[1]) / (right[0] - left[0]);
+  return top
+    .filter((it) => it[1] <= left[1] + rises * (it[0] - left[0]) + 1e-6)
+    .map(([across, down]) => [across, down - TWINE]);
+}
 /** The lid, lifted by `up`. */
 export const lidOf = (up = 0) =>
   block(half + over, deep / 2 + over, tall + up, tall + lid + up, {

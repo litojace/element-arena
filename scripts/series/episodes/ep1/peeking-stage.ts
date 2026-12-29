@@ -1,4 +1,6 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
+import { BOX_AT } from "../../props/furniture";
+import { onTable } from "./box-views";
 import { swaying } from "../../engine/tail-poses";
 import type { Part } from "../../../../apps/client/src/animation/assets";
 import { arm } from "../../engine/arm-poses";
@@ -168,6 +170,8 @@ const mossloth = (t: number): Acting => ({
   },
 });
 
+const BOX_SEEN = onTable({ x: LISTENS.box, y: BOX_AT.y }, 0);
+
 export const peekingFilm = (script: SceneScript): SceneFilm => ({
   script,
   open: (studio) =>
@@ -175,7 +179,7 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: () => ({ hop: 0, tip: 0, lid: 0, x: LISTENS.box }),
+      boxAt: () => ({ hop: 0, tip: 0, lid: 0, x: LISTENS.box, view: BOX_SEEN }),
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
       emberAt: (t) =>
         1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7),

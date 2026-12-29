@@ -1,4 +1,5 @@
 /** The walk that is one step long, and the night on the same spot. */
+import { CAMPS_VIEW, onHead } from "./box-views";
 import { movedTail } from "../../engine/tail-moves";
 import { SECOND_STEP_TAILS } from "./tails";
 import {
@@ -216,16 +217,18 @@ const placedAt = (t: number): Placed[] => [
 /** On Voltkit's head by day; at night, on the road. */
 function boxAt(t: number) {
   const still = { hop: 0, tip: 0, lid: 0 };
-  if (isNight(t)) return { ...still, ...CAMP.box };
+  if (isNight(t)) return { ...still, ...CAMP.box, view: CAMPS_VIEW };
   const { size, y } = WALKS.voltkit,
     { rise, swing } = gaitOf("voltkit", t);
+  const box = onCrown({
+    x: walkerX("voltkit", t),
+    y: y - rise * size,
+    tall: tallAt(y),
+  });
   return {
     ...still,
-    ...onCrown({
-      x: walkerX("voltkit", t),
-      y: y - rise * size,
-      tall: tallAt(y),
-    }),
+    ...box,
+    view: onHead(box),
     // (Before all of its carrier.)
     depth: y + 1,
     // (Forward, as the skull slopes.)
@@ -324,7 +327,14 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
               stump,
               {
                 y: CAMP.box.y - 0.5,
-                draw: () => studio.boxShadow(CAMP.box.x, CAMP.box.y),
+                draw: () =>
+                  studio.boxShadow(
+                    CAMP.box.x,
+                    CAMP.box.y,
+                    undefined,
+                    undefined,
+                    CAMPS_VIEW,
+                  ),
               },
             ]
           : [

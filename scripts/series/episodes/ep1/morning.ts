@@ -1,4 +1,5 @@
 /** The last morning, as both of its scenes have it. */
+import { CAMPS_VIEW } from "./box-views";
 import type { Rgb } from "../../engine/light";
 import type { Placed } from "../../engine/stage";
 import type { Studio } from "../../engine/studio";
@@ -36,7 +37,14 @@ export const morningCast = () =>
 export const morningThings = (studio: Studio, sinks?: number): Thing[] => [
   {
     y: CAMP.box.y - 0.5,
-    draw: () => studio.boxShadow(CAMP.box.x, CAMP.box.y),
+    draw: () =>
+      studio.boxShadow(
+        CAMP.box.x,
+        CAMP.box.y,
+        undefined,
+        undefined,
+        CAMPS_VIEW,
+      ),
   },
   {
     y: SITS.pyranda.y - 0.1,

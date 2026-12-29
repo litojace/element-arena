@@ -57,6 +57,8 @@ export const SHOTS: readonly Shot[] = [
   { at: 151.2, shows: "Pyranda and the box" },
   {
     at: 153.9,
-    shows: "The three from further and further away; ink, and an eye; it stops",
+    shows: "The three from further and further away; ink, and an eye",
   },
+  { at: 163.1, shows: "What it looks at: the box and its number" },
+  { at: 163.9, shows: "The same wide picture; the eye looks on; it stops" },
 ];
