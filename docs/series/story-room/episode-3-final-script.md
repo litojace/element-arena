@@ -287,6 +287,9 @@ Times move with the voices. Everything steps back under a line. Weather no loude
 wire plucked; wet sheet; metal on metal, five sizes; a relay _clack_; a thick drop; a bunch of keys. Cartoon sounds and
 everything in the rhythm of the knocks stay ours.
 
+**Recorded** (`episode-4/sounds/` on `claude/film-voices-elevenlabs-1798404`, names starting with `ep3-`): neon dying, elevator,
+stairwell drip, keys, wet sheet. **Not in that folder:** iron door, plucked wire, metal on metal, relay _clack_.
+
 ## The council's discussion
 
 - **Has seen only episode 2:** without the stairs lines I would think it forgot the eye in the oven. Now it is the first
@@ -304,12 +307,12 @@ everything in the rhythm of the knocks stay ours.
 - **12-year-old, sound off:** the small ghost with a cocoa. And I can count five, because one of them stands still.
 - **Sound designer:** the neon hum has to be there from the first frame, or nobody hears it die.
 
-**Verdict:** this is the script. All its lines are recorded.
+**Verdict:** this is the script. All its lines are recorded, **closed**.
 
 ## Voices
 
 **Everything is recorded.** The 27 approved takes: `episode-3/order.json` on `claude/series-script-notes-1798412661`. The
-three stairs lines, not yet approved: `episode-3/added-28-dec/` on `claude/film-voices-elevenlabs-1798404` (`026fd3ebb`).
+three stairs lines, not yet approved: `episode-3/added-28-dec/` on `claude/film-voices-elevenlabs-1798404` (`e7d7d1a4e`).
 
 | Voice   | Line                                         | File, voice without its quiet ends |
 | ------- | -------------------------------------------- | ---------------------------------- |

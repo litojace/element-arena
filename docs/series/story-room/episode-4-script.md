@@ -280,6 +280,10 @@ two places where it stops (before the knock, and under the chalk) are the loudes
 steps and slides on ice; under-water room; ship's bell; old wooden door; frost growing; chalk on rough wood, very close; a
 block of ice pushed over ice. Cartoon sounds and everything in the rhythm of the knocks stay ours.
 
+**Recorded** (`episode-4/sounds/`, same branch): the lake singing, ice crack, under water, bell and door, frost, sliding box.
+The lake is the quietest file of all (it peaks at -28 dB), and it is the most important sound of the film: raise it first.
+**Still ours to make:** steps and slides on ice, chalk.
+
 ## The council's discussion
 
 - **12-year-old, sound off:** I get it without a word: arms under the ice, a door with no house, a sandwich in ice, Voltkit
@@ -290,8 +294,8 @@ block of ice pushed over ice. Cartoon sounds and everything in the rhythm of the
   purpose; the laughs stand right before it ("In the wrong direction.") and right after it ("…Warm.").
 - **Comedy writer again, on the hat:** the box in a bobble hat is the poster of this episode. Nobody may remark on it.
 - **Sound designer:** let the lake groan early, so that its silence before the knock is heard.
-- **Editor, on length:** measured on the takes of December 28: 64 s of voices without their quiet ends (Glacelle's
-  seven lines from her auditions), a breath of a third of a second after each line, and 9 s of air under 2:52. The air is
+- **Editor, on length:** measured on the takes of December 28: 65 s of voices without their quiet ends, Glacelle's real
+  takes included, a breath of a third of a second after each line, and 9 s of air under 2:52. The air is
   not for more jokes: it goes to the two seconds before the knock, the chalk and the clue. If the voices push it over, the boat (Run 2) goes first, about 4 s; the
   door gag then moves to Run 1. The two seconds before the knock are never cut.
 - **Has seen only episode 3, the strongest objection:** "Pyranda has **seen** eight arms under the ice. Nobody would then lie
@@ -301,20 +305,20 @@ block of ice pushed over ice. Cartoon sounds and everything in the rhythm of the
 - **Second objection, horror fan:** "Chalk without a hand is a cheat if somebody was there." **Answer:** nothing is hidden by a
   trick; see the filmmakers' notes. Whoever brightens the picture after episode 6 finds it.
 
-**Verdict:** direction A, with B's shadow in front, as decided. This is the script. Passed by the LEAD; recorded but for Glacelle.
+**Verdict:** direction A, with B's shadow in front, as decided. This is the script. Passed by the LEAD, all voices recorded, **closed**.
 
 ## Voices
 
 Voltkit, Pyranda and Mossloth were recorded on December 28 (`episode-4/` on `claude/film-voices-elevenlabs-1798404`,
-`026fd3ebb`); **not yet approved by the owner**. We ask for no change to any of these lines. Glacelle waits for the owner's
-pick among three auditions.
+`e7d7d1a4e`), and so were Glacelle's seven lines, in the voice the owner chose (audition 1). **The voice is approved, the
+lines are not yet.** We ask for no change to any of them.
 
-| Voice        | Lines | Note                                                                                                                                                                                |
-| ------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Voltkit      | 11    | cast; "That's just your reflection!" is used twice, one recording. The three "Got it!" are three different takes, prouder each time                                                 |
-| Pyranda      | 10    | cast. The night lines very close to the microphone, almost no voice                                                                                                                 |
-| Mossloth     | 3     | cast                                                                                                                                                                                |
-| **Glacelle** | 7     | **new voice, a girl's.** Small, clear, sweet and perfectly calm, never sharp; it thinks freezing things is a kindness. Not a whisper, and clearly different from Pyranda's softness |
+| Voice        | Lines | Note                                                                                                                                                                                                                          |
+| ------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltkit      | 11    | cast; "That's just your reflection!" is used twice, one recording. The three "Got it!" are three different takes, prouder each time                                                                                           |
+| Pyranda      | 10    | cast. The night lines very close to the microphone, almost no voice                                                                                                                                                           |
+| Mossloth     | 3     | cast                                                                                                                                                                                                                          |
+| **Glacelle** | 7     | **new voice, a girl's, chosen by the owner.** 15 s in seven lines. Small, clear, sweet and perfectly calm, never sharp; it thinks freezing things is a kindness. Not a whisper, and clearly different from Pyranda's softness |
 
 Shadopus says nothing in this episode.
 
