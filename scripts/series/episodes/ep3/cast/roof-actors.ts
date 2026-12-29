@@ -12,6 +12,7 @@ import { everyArm } from "../../../engine/every-arm";
 import type { FaceTable } from "../../../engine/faces";
 import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
 import type { FigurePose } from "../../../engine/figures";
+import { armsOverFeet } from "../props/arms-over-feet";
 import { armsOnLid } from "../props/arms-on-lid";
 import { layArm } from "../../../engine/lay-arm";
 import { FORMS, type LipShape } from "../../../engine/lip-shapes";
@@ -195,7 +196,7 @@ export async function createRoofActors(
     if (hugs && held?.before) {
       hugs(c);
       armsOnLid({ c, studio, arms, p });
-    }
+    } else armsOverFeet({ c, studio, arms, p });
     drawArmsOver(studio, arms, p);
     leaves(false);
     if (it.box?.onHead) drawCrowned(p, it.box);
