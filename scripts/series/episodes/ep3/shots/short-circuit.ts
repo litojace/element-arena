@@ -6,7 +6,7 @@ import { leansBack, tilts } from "../../ep2/cast/leaning";
 import { PLANTED } from "../../ep2/cast/strides";
 import type { Actor } from "../cast/roof-actors";
 import { mugInMitt } from "../props/cocoa";
-import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { coilPast, coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import { ghostSheet, throughSlit } from "../props/ghost-sheet";
 import { coalLight, hotCoals, type Coal } from "../props/hot-coals";
 import { lanceArc } from "../props/lance-arc";
@@ -18,30 +18,66 @@ import { RAIL, SIGNS, SIGNS_Y, FACING_EYE } from "../roof-map";
 import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { RAIL_TALL } from "../roof/things";
 import { facing } from "../roof/views";
-import { HOLDS, TAIL as STUCK_TAIL } from "./ghost-cocoa";
-import { BOX_BY_DOOR } from "./ghost-cocoa";
+import { BOX_BY_DOOR, HOLDS, TAIL as COCOA_TAIL } from "./ghost-cocoa";
 import type { RoofShot } from "./shot";
 
 const HOUSE_OPEN = { houseDoor: 1 } as const;
 type Metal = RoofThings["metal"];
-const withStuckThings = (metal: Metal, tail: CoilTail) => [
-  coilTail(tail),
-  stuckOn(tail, [
-    { art: metal.umbrella, along: 0.62, off: [6, -18], turn: 24 },
-    { art: metal.spoon, along: 0.44, off: [6, -10], turn: 58 },
-    { art: metal.bell, along: 0.52, turn: -8 },
-    { art: metal.bucket, along: 0.28, off: [-8, -26], turn: 18 },
-  ]),
-];
-const coilemur = (metal: Metal, look: Partial<Actor>): Actor => ({
+/** From shot 33 on it has the box too: out from behind Coilemur, under the
+ *  box's lower edge and up round its far corner, clear of the 8 and the tag. Neither moves, so they always touch. */
+const HOLDS_BOX: CoilTail = {
+  // (Not on its joint: that turns with every breath, and the box would come off.)
+  root: { x: 0, up: 7.2 },
+  spine: [
+    [0, 0, 8],
+    [-34, 6, 9],
+    [-64, -10, 9.6],
+    [-90, -31, 10],
+    [-124, -40, 10],
+    [-158, -47, 10],
+    [-184, -57, 10],
+    [-193, -76, 9.6],
+    [-182, -91, 9],
+  ],
+  turns: 16,
+};
+/** Past Coilemur's arm at rest, from its tail's root. */
+const FLANK = 46;
+/** The box is before both, and the tail before the box. */
+const LAYERS = { box: 4, tail: 5 } as const;
+const coilemur = (look: Partial<Actor>): Actor => ({
   ...{ id: "coilemur", facing: "down", without: ["tail"] },
   at: { x: 7.7, y: -0.9, up: 0 },
-  behind: withStuckThings(metal, STUCK_TAIL),
   ...look,
+});
+/** Shot 30, as in 29: the metal on a tail without the box. */
+const withMetal = (metal: Metal): Partial<Actor> => ({
+  behind: [
+    coilTail(COCOA_TAIL),
+    stuckOn(COCOA_TAIL, [
+      { art: metal.umbrella, along: 0.62, off: [6, -18], turn: 24 },
+      { art: metal.spoon, along: 0.44, off: [6, -10], turn: 58 },
+      { art: metal.bell, along: 0.52, turn: -8 },
+      { art: metal.bucket, along: 0.28, off: [-8, -26], turn: 18 },
+    ]),
+  ],
+});
+/** From shot 33 on: the metal hangs under the tail, the box lies in it. */
+const withBox = (metal: Metal): Partial<Actor> => ({
+  behind: [
+    coilTail(HOLDS_BOX),
+    stuckOn(HOLDS_BOX, [
+      { art: metal.umbrella, along: 0.68, off: [0, 30], turn: 62 },
+      { art: metal.spoon, along: 0.6, off: [0, 16], turn: 38 },
+      { art: metal.bell, along: 0.5, off: [0, 18], turn: -8 },
+      { art: metal.bucket, along: 0.3, off: [-4, 4], turn: 14 },
+    ]),
+  ],
+  nearer: { layer: LAYERS.tail, draws: [coilPast(HOLDS_BOX, FLANK)] },
 });
 /** On the tail from shot 33 on, between the two, beside Coilemur's feet. */
 const boxOnTail = ({ x, y }: Actor["at"]) => ({
-  ...{ x: x - 0.66, y: y + 0.15, up: 0.34, tilt: 8 },
+  ...{ x: x - 0.66, y, up: 0.34, tilt: 8, layer: LAYERS.box },
   seen: { view: { turn: -20, above: 5 } },
 });
 /** Voltkit after the rail: round with fur, its eyes as round. */
@@ -105,7 +141,8 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     staged: ({ metal, mug }) => {
       return {
         who: [
-          coilemur(metal, {
+          coilemur({
+            ...withMetal(metal),
             ...{ at: { x: 7.12, y: -0.4, up: 0.17 }, tilt: 5 },
             ...{ mood: "happy", says: "wide", arms: both(FRONT.up) },
             legs: hangingLegs(1.6, 6),
@@ -170,7 +207,8 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     state: HOUSE_OPEN,
     staged: ({ metal, hat }) => ({
       who: [
-        coilemur(metal, {
+        coilemur({
+          ...withBox(metal),
           at: { x: 7.86, y: -0.9, up: 0 },
           ...{ mood: "happy", mouth: "open", arms: both(FRONT.up) },
         }),
@@ -188,7 +226,8 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     lens: facing(BOLT.eye, 6, { y: BOLT.y, horizon: 860 }),
     staged: ({ metal, hat }) => ({
       who: [
-        coilemur(metal, {
+        coilemur({
+          ...withBox(metal),
           at: { x: 4.95, y: BOLT.y, up: 0 },
           ...{ mood: "surprised", mouth: "agape", arms: both(FRONT.startled) },
         }),
@@ -218,7 +257,8 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
     state: { night: GOING_DARK },
     staged: ({ metal, hat }) => ({
       who: [
-        coilemur(metal, {
+        coilemur({
+          ...withBox(metal),
           at: { x: 0.62, y: 2.2, up: 0 },
           ...{ mood: "surprised", mouth: "small", gaze: "left" },
         }),
@@ -237,16 +277,17 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
   },
   {
     shot: 36,
-    lens: facing(7.02, 2.1, { y: -0.9, horizon: 420 }),
+    lens: facing(6.98, 2.2, { y: -0.9, horizon: 420 }),
     state: { night: BLACKOUT },
     staged: ({ metal, hat }) => ({
       who: [
-        coilemur(metal, {
+        coilemur({
+          ...withBox(metal),
           ...{ at: { x: 7.7, y: -1.1, up: 0 }, mood: "surprised" },
           mouth: "small",
         }),
         puffball({
-          ...{ at: { x: 6.55, y: -0.9, up: 0 }, mood: "worried" },
+          ...{ at: { x: 6.43, y: -1.1, up: 0 }, mood: "worried" },
           ...{ says: "pucker", glows: 0.5, tail: TAILS.pleased },
           before: [hatOn(hat, { x: 10, turn: 34 })],
           arms: both(FRONT.belly),

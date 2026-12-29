@@ -4,7 +4,8 @@ import { drawStaticFur, drawStaticSnaps } from "../../../props/static-fur";
 import type { DrawsOn } from "../cast/roof-actors";
 import { penAt } from "./on-sheet";
 
-const BALL = { x: 0, y: -52, rx: 46, ry: 47 } as const;
+/** Its lowest lock ends above the ground: under the feet it reads as claws. */
+const BALL = { x: 0, y: -57, rx: 46, ry: 43 } as const;
 const SNAPS = [
   { x: -44, y: -78 },
   { x: 45, y: -70 },

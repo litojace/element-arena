@@ -98,6 +98,8 @@ export interface Actor
   /** Behind it and before it, on its own sheet, in this order. */
   behind?: readonly DrawsOn[];
   before?: readonly DrawsOn[];
+  /** Before other things too, up to `layer`: a tail round the box. */
+  nearer?: { layer: number; draws: readonly DrawsOn[] };
   layer?: number;
   /** Where what lies over its feet meets the floor (roof/placed-art.ts). */
   foot?: number;
@@ -157,7 +159,11 @@ export async function createRoofActors(
   const sheets = new Map(
     cast.map((id) => [
       id,
-      { figure: newCanvas(...SIZE), flame: newCanvas(...SIZE) },
+      {
+        figure: newCanvas(...SIZE),
+        flame: newCanvas(...SIZE),
+        nearer: newCanvas(...SIZE),
+      },
     ]),
   );
   /** What the studio draws, kept on `sheet`. */
@@ -226,7 +232,7 @@ export async function createRoofActors(
     c.globalCompositeOperation = "source-over";
   }
   function pieces(it: Actor, lens: Lens): Piece[] {
-    const { figure, flame } = sheets.get(it.id)!,
+    const { figure, flame, nearer } = sheets.get(it.id)!,
       middle = { ...it.at, up: it.at.up + MIDDLE },
       laid = {
         ...{ at: middle, layer: it.layer, turn: it.tilt, foot: it.foot },
@@ -238,6 +244,13 @@ export async function createRoofActors(
       shadowUnder(lens, it.at, SHADOW, it.rides ? it.at.up : 0),
       upright(lens, asArt(figure.canvas), { ...laid, spared: SPARED }),
       ...(burns ? [upright(lens, asArt(flame.canvas), { ...laid, own })] : []),
+      ...(it.nearer
+        ? [
+            upright(lens, asArt(nearer.canvas), {
+              ...{ ...laid, layer: it.nearer.layer, spared: SPARED },
+            }),
+          ]
+        : []),
     ];
   }
   let clock = 5;
@@ -265,8 +278,12 @@ export async function createRoofActors(
       figures.draw(t, posing(all));
       const carried = all.flatMap((it) => {
         const p = placed(it),
-          { figure, flame } = sheets.get(it.id)!;
+          { figure, flame, nearer } = sheets.get(it.id)!;
         keep(figure, () => drawFigureOf(it, p, t));
+        if (it.nearer)
+          keep(nearer, () => {
+            for (const draw of it.nearer!.draws) draw({ c, studio, arms, p });
+          });
         const burns = firesOf(it.id).length > 0;
         if (burns) keep(flame, () => drawFlameOf(p));
         const lights = burns

@@ -30,6 +30,8 @@ const INK = "#2c2a42",
   WHITE_HOT = "#fffdf0";
 const TURNS = 8;
 const OUTLINE = 1.7;
+/** Farther than any tail reaches. */
+const ALL_OF_IT = 600;
 
 export interface CoilTail {
   /** Where its root is on the sheet of somebody else who holds it: from their
@@ -137,6 +139,19 @@ export const coilTail =
   (on) => {
     on.c.save();
     toRoot(on, tail.root);
+    drawCoil(on.c, tail);
+    on.c.restore();
+  };
+/** The same tail past its owner's left flank, in art units from its root: what
+ *  of it lies before a thing it holds, over the rest of it. */
+export const coilPast =
+  (tail: CoilTail, flank: number): DrawsOn =>
+  (on) => {
+    on.c.save();
+    toRoot(on, tail.root);
+    on.c.beginPath();
+    on.c.rect(-ALL_OF_IT, -ALL_OF_IT, ALL_OF_IT - flank, 2 * ALL_OF_IT);
+    on.c.clip();
     drawCoil(on.c, tail);
     on.c.restore();
   };
