@@ -31,8 +31,13 @@ export function drawWaterGlints(
       x = at.x + across * at.w + (k - 0.5) * DRIFTS * wide,
       y = at.y + down * at.h;
     c.fillStyle = `rgba(${color},${strong * Math.sin(k * Math.PI) ** 2})`;
+    // Pointed at both ends, as a ripple's lit face is.
+    const high = Math.max(0.5, wide * 0.06),
+      sag = (luck() - 0.5) * high * 2;
     c.beginPath();
-    c.ellipse(x, y, wide / 2, Math.max(0.5, wide * 0.05), 0, 0, 7);
+    c.moveTo(x - wide / 2, y);
+    c.quadraticCurveTo(x, y - high * 1.4 + sag, x + wide / 2, y);
+    c.quadraticCurveTo(x, y + high * 1.4 + sag, x - wide / 2, y);
     c.fill();
   }
 }

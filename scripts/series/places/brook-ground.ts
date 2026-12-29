@@ -23,7 +23,7 @@ export const DECK = { far: 164, near: 302, half: 0.92 } as const;
 /** The water lies this much lower than the road, in champions; up in the
  *  meadow it runs nearly level with the grass. */
 export const DROP = 0.38;
-const SHALLOW = 0.07;
+export const SHALLOW = 0.07;
 export const dropAt = (tall: number) =>
   mix(SHALLOW, DROP, ease(tall, 70, DECK.far));
 

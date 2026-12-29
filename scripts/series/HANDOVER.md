@@ -629,6 +629,42 @@ it coming.
 - `episodes/ep1/the-trip.ts` is one, in numbers only;
   `tests/unit/series-the-trip.test.ts` holds it to this frame by frame.
 
+### Water (the owner, 28 Dec, every episode)
+
+- **What stands in water goes into it.** No foot, no neat oval drawn over it:
+  the wood ends at a ragged waterline with a thin wet band
+  (`trimAtWater`, `paintWetBand`, props/in-water.ts). The far half of a ring is
+  behind it, the near half before it (`drawRings`).
+- **Still water mirrors what stands over it**: upside down from its own
+  waterline, darker and softer than the thing, broken sideways by the ripples
+  and moving with them, fading downward (props/still-water.ts). The sky's color
+  and the sun's streak are in it too; under a bridge it is darkest. Puddles
+  too: `byPuddle` gives them whoever is near (props/rain-puddle.ts).
+- **Whoever is on a bridge is a faint suggestion** (places/brook-folk.ts), in
+  the same order as up there. No second face, label or number to be read.
+- Look at every waterline at 4x: the ring, the waterline, the mirror.
+
+### Something on a head (the owner, 28 Dec, every episode)
+
+- **It stands on the skull, BETWEEN the ears.** From the side, from the back to
+  the front: the far ear, the box, the skull's near side, the near ear whole
+  with its shade on the box, the goggles. From the front an ear at each side.
+- `crowned: nearEar(swing, left)` on whoever carries it, and `drawBoxOnHead`
+  (props/box-on-head.ts) after them; from the front `turned: { ears: EARS_OUT }`
+  too. An ear is pushed and gives with the steps; never squashed, never cut.
+- The number is never covered. To the left it is on the ear's side: the box is
+  further ahead there and the ear pushed out.
+- Say `"the near ear"` and `"the number"` in `subjects.ts` for such a shot:
+  `check-subjects.mts` fails where the ear isn't whole and before the box.
+- The same goes for whatever leans on a head or is worn on it: ask which ear is
+  nearer to us.
+
+### Two faces, one look (28 Dec, every episode)
+
+In a beat that lives on a look only that look moves: nobody else blinks, and
+never two together. Name the beat in the episode's `looks.ts`;
+`check-faces.mts` tells where eyes shut together in it.
+
 ### Stuck in, worn or held (the owner, 28 Dec, every episode)
 
 Whatever is stuck in, worn or held shows where it is held: no loose ends.

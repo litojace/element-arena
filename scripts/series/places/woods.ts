@@ -22,6 +22,7 @@ import { picturesOf, type Place } from "./woods-land";
 import { paintChestnuts } from "../props/chestnuts";
 import { paintArms } from "../props/arms";
 import { paintSprig, type SprigView } from "../props/sprig";
+import { drawBoxOnHead } from "../props/box-on-head";
 import { drawCurledTail } from "../props/laid-tail";
 
 /** How much more sky there is over the pictures. */
@@ -105,15 +106,19 @@ export async function openWoods(
     c.save();
     // The far hills go along with the camera, most of the way.
     c.translate((view.x - LAND_MIDDLE) * FAR_SLIDES, 0);
-    const { far, skyAbove, land } = picturesOf(stage.where?.(t) ?? "bend");
+    const { far, skyAbove, land, alive } = picturesOf(
+      stage.where?.(t) ?? "bend",
+    );
     put(c, far);
     // Over the painting's own top the sky goes on as it was.
     c.fillStyle = skyAbove;
     c.fillRect(far.x, far.y - ABOVE, far.w, ABOVE + 0.5);
     c.restore();
     put(c, land);
+    alive?.(c, t);
+    const placed = stage.placedAt(t);
     const things: Thing[] = [
-      ...stage.placedAt(t).flatMap((p) => [
+      ...placed.flatMap((p) => [
         {
           y: p.depth ?? p.y,
           is: { who: p.id, x: p.x },
@@ -131,10 +136,16 @@ export async function openWoods(
       const box = boxes.get(stage.boxNumber(t));
       if (!box)
         throw new Error(`${script.name}: no box ${stage.boxNumber(t)} at ${t}`);
+      const on = placed.find((p) => p.crowned);
       things.push({
         y: b.depth ?? b.y,
         is: { who: "the box", x: b.x },
-        draw: () => studio.drawBox(box, b.x, b.y, b),
+        draw: () =>
+          on
+            ? drawBoxOnHead(studio, on, (over) =>
+                studio.drawBox(box, b.x, b.y, b, over),
+              )
+            : studio.drawBox(box, b.x, b.y, b),
       });
     }
     for (const thing of things.sort((p, q) => p.y - q.y)) {

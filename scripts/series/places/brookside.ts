@@ -30,8 +30,9 @@ import {
   bush,
   rock,
 } from "../../../apps/client/src/story/comic/scenery/paint/vale-props";
-import { put } from "../engine/paint";
 import { BRIDGE_AT, paintFootbridge } from "../props/footbridge";
+import { trimAtWater } from "../props/in-water";
+import { upsideDown } from "../props/still-water";
 import { withClaws } from "../props/road-prints";
 import {
   AHEAD_X,
@@ -40,8 +41,10 @@ import {
   dropAt,
   edgesOf,
   middleAt,
+  SHALLOW,
   SUN,
 } from "./brook-ground";
+import { wakeBrook, type ByTheWater } from "./brook-water";
 import { LOWEST, painting, type Land } from "./land";
 import { valeCloud } from "./vale-clouds";
 import { EYE_LINE, LAND, LAND_MIDDLE } from "./woods-ground";
@@ -161,6 +164,13 @@ function waterAt(x: number, y: number): RGB {
     skyAt(clamp01(seen + ripple * 0.5 + swell * 0.3)),
     front ? 0.3 + near * 0.16 : 0.62,
   );
+  // Farthest off, the foot of the hills is in it.
+  if (!front)
+    color = mix(
+      color,
+      hex("#84707f"),
+      0.6 * clamp01((34 - tall) / 22 + ripple),
+    );
   // The sun's own path, broken up nearer to us.
   const path = Math.abs(x - SUN.x) / (3 + tall * 0.2);
   if (!front)
@@ -170,27 +180,36 @@ function waterAt(x: number, y: number): RGB {
       clamp01(1.25 - path) * clamp01(0.62 + ripple * 3),
     );
   // What of it comes past the bridge: glints on the ripples' faces.
-  else color = mix(color, hex("#ffd99a"), clamp01((ripple - 0.12) * 8) * 0.5);
-  // Under the deck it is dark, and before it lies the bridge's own picture,
-  // upside down and broken by the ripples.
+  // And the evening's pink, and a warm streak under the sun.
+  else {
+    color = mix(color, hex("#e0a0a8"), clamp01(0.3 + swell * 1.6) * 0.5);
+    const streak = clamp01(1.15 - Math.abs(x - SUN.x + ripple * 90) / 78);
+    color = mix(
+      color,
+      hex("#ffc884"),
+      streak * clamp01(0.42 + ripple * 3.2) * 0.85,
+    );
+  }
+  // Under the deck it is dark, down to where the open sky is in it again.
+  // (The bridge itself, upside down: brook-water.ts.)
   const shown =
     y - (EYE_LINE + (1 + DROP) * DECK.near) + ripple * 26 + swell * 12;
   const under =
-    clamp01((y - (EYE_LINE + DECK.near)) / 16) * (1 - clamp01(shown / 60));
-  const beam =
-    clamp01((shown - 76) / 6) * (1 - clamp01((shown - 104 + swell * 20) / 8));
-  color = mix(color, hex("#16303c"), Math.max(under * 0.86, beam * 0.55));
+    clamp01((y - (EYE_LINE + DECK.near)) / 16) *
+    (1 - clamp01((shown - 84) / 40));
+  color = mix(color, hex("#16303c"), under * 0.86);
   const lip = ripple - rippleAt(0.4);
   return tone(color, lip * (0.4 + near * 0.5));
 }
-/** Stones set in the earth on both sides hold it up where the bridge lands. */
-function layStones(c: CanvasRenderingContext2D) {
+/** Stones set in the earth on both sides hold it up where the bridge lands; or
+ *  so far under the waterline, in the water. */
+function layStones(c: CanvasRenderingContext2D, inWater = false) {
   for (const side of [-1, 1])
     for (let i = 0; i < 26; i++) {
       const tall = 226 + hash01(i, 3) * 150,
         up = hash01(i, 7) ** 1.4 * 0.3,
         x = AHEAD_X + side * (DECK.half + 0.015) * tall,
-        y = EYE_LINE + (1 + DROP - 0.02 - up) * tall,
+        y = EYE_LINE + (1 + DROP + (up + 0.02) * (inWater ? 1 : -1)) * tall,
         r = tall * (0.03 + hash01(i, 11) * 0.028);
       c.beginPath();
       // (Seen from the side: the bank runs away from us.)
@@ -203,6 +222,55 @@ function layStones(c: CanvasRenderingContext2D) {
       c.fill();
       ink(c, 1.5, 0.6);
     }
+}
+/** Reeds up there where a champion would be `tall`, on the left bank or the
+ *  right, `high` as a share of that. */
+interface Reeds {
+  side: 1 | -1;
+  tall: number;
+  high: number;
+}
+const BY_THE_BROOK: readonly Reeds[] = [
+  { side: -1, tall: 96, high: 0.5 },
+  { side: 1, tall: 124, high: 0.56 },
+  { side: -1, tall: 136, high: 0.5 },
+];
+const reedsAt = ({ side, tall }: Reeds) => ({
+  x: middleAt(tall) + side * (DECK.half + 0.06) * tall,
+  y: EYE_LINE + (1 + dropAt(tall) * 0.6) * tall,
+});
+function grow(c: CanvasRenderingContext2D, it: Reeds) {
+  const { x, y } = reedsAt(it),
+    { tall, high } = it;
+  reeds(c, x, y, tall * 0.5, tall * high, tall);
+}
+/** Up in the meadow: its low banks with their grass, and the reeds on them. */
+function mirrorMeadow(
+  c: CanvasRenderingContext2D,
+  water: ReturnType<typeof edgesOf>,
+) {
+  c.save();
+  trace(c, water);
+  c.clip();
+  c.globalAlpha = 0.55;
+  c.fillStyle = css(mix(VALE.soilDeep, VALE.grassGreen, 0.35));
+  for (const [i, [x, y]] of water.entries()) {
+    const [nx, ny] = water[i + 1] ?? [x, y],
+      tall = (y - EYE_LINE) / (1 + SHALLOW);
+    if (tall > DECK.far || Math.abs(ny - y) > tall) continue;
+    const high = (dropAt(tall) + 0.05) * tall;
+    trace(c, [
+      [x, y],
+      [nx, ny],
+      [nx, ny + high],
+      [x, y + high],
+    ]);
+    c.fill();
+  }
+  c.globalAlpha = 0.42;
+  for (const it of BY_THE_BROOK)
+    upsideDown(c, reedsAt(it).y, () => grow(c, it));
+  c.restore();
 }
 function paintBrook(c: CanvasRenderingContext2D) {
   const banks = edgesOf("turf"),
@@ -235,6 +303,7 @@ function paintBrook(c: CanvasRenderingContext2D) {
   c.stroke();
   trace(c, water);
   grain(c, box, 0.6, waterAt);
+  mirrorMeadow(c, water);
   trace(c, water);
   c.lineWidth = 1.5;
   c.strokeStyle = css(hex("#fff1cf"), 0.5);
@@ -266,41 +335,36 @@ function growBanks(c: CanvasRenderingContext2D) {
       c.fill();
     }
   }
-  /** Reeds where a champion would be `tall`, on the left bank or the right. */
-  const by = (side: 1 | -1, tall: number, out: number, k: number) => {
-    const x = middleAt(tall) + side * (DECK.half + out) * tall;
-    reeds(
-      c,
-      x,
-      EYE_LINE + (1 + dropAt(tall) * 0.6) * tall,
-      tall * 0.5,
-      tall * k,
-      tall,
-    );
-  };
-  for (const [side, tall, k] of [
-    [-1, 96, 0.5],
-    [1, 124, 0.56],
-    [-1, 136, 0.5],
-  ] as const)
-    by(side, tall, 0.06, k);
+  for (const it of BY_THE_BROOK) grow(c, it);
+}
+/** A stone that lies in the water: no shade on the water, no foot in sight. */
+function wetStone(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  seed: number,
+) {
+  c.save();
+  trimAtWater(c, { x, y, wide: size * 1.8 }, y - size * 3);
+  rock(c, x, y + 2, size, seed);
+  c.restore();
 }
 /** Before the bridge, in both corners: reeds and a wet stone. */
-function growCorners(c: CanvasRenderingContext2D) {
-  rock(c, 1262, 948, 26, 5);
-  rock(c, 1836, 940, 22, 8);
-  reeds(c, 1246, 966, 70, 170, 14);
-  reeds(c, 1850, 960, 80, 190, 31);
-}
+const CORNERS: readonly ByTheWater[] = [
+  { y: 946, paint: (c) => wetStone(c, 1262, 946, 26, 5) },
+  { y: 952, paint: (c) => wetStone(c, 1806, 952, 21, 8) },
+  { y: 966, paint: (c) => reeds(c, 1246, 966, 70, 170, 14) },
+  { y: 960, paint: (c) => reeds(c, 1850, 960, 80, 190, 31) },
+];
 const MEADOW = [
   { x: 1240, w: 230, h: 36 },
   { x: 1500, w: 190, h: 24 },
   { x: 1690, w: 170, h: 20 },
   { x: 1890, w: 210, h: 38 },
 ] as const;
-const paintLand = () => {
-  const bridge = painting(BRIDGE_AT, DENSE.bridge, paintFootbridge);
-  return painting({ x: 1180, y: 0, w: 720, h: LOWEST }, DENSE.land, (c) => {
+const paintLand = () =>
+  painting({ x: 1180, y: 0, w: 720, h: LOWEST }, DENSE.land, (c) => {
     plain(c, EYE_LINE);
     // The meadow rolls up to the hills.
     hillRow(c, EYE_LINE + 26, MEADOW, EYE_LINE + 96, 27, 0.06, 7);
@@ -310,11 +374,15 @@ const paintLand = () => {
     tufts(c, EYE_LINE + 40, 660, 420, 3, 17);
     paintBrook(c);
     growBanks(c);
-    put(c, bridge);
-    growCorners(c);
   });
-};
+/** What stands in the water and over it. */
+const paintFront = () =>
+  painting(BRIDGE_AT, DENSE.bridge, (c) => {
+    paintFootbridge(c);
+    for (const { paint } of CORNERS) paint(c);
+  });
 export const paintBrookside = (): Land => ({
   far: paintFar(),
   land: paintLand(),
+  alive: wakeBrook(paintFront(), (c) => layStones(c, true), CORNERS),
 });

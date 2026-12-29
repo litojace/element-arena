@@ -6,6 +6,8 @@ export interface Land {
   far: Picture;
   /** The ground, from the eye line down. */
   land: Picture;
+  /** What on it never keeps still, and what stands before that. */
+  alive?: (c: CanvasRenderingContext2D, t: number) => void;
 }
 /** How far down the ground goes on under the comic pictures' own foot, for a
  *  frame this tall. */

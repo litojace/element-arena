@@ -59,6 +59,9 @@ export interface Placed {
     readonly tail?: number;
     readonly ears?: number;
   };
+  /** Something stands on its crown, between its ears (props/box-on-head.ts):
+   *  so far the near one is pushed outward by it, in radians. */
+  crowned?: { readonly near: number };
   /** Its tail, bent by the scene in place of the rig's own (engine/tails.ts). */
   tail?: TailPose;
   /** Arms the scene bends itself: the rig's own stay out of sight. */

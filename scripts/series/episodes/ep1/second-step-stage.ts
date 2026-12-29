@@ -24,10 +24,11 @@ import { ease, mix } from "../../engine/time";
 import { SUN } from "../../places/brook-ground";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import { onCrown } from "../../props/box-on-head";
+import { nearEar, onCrown } from "../../props/box-on-head";
 import { curledEmberOf } from "../../props/laid-tail";
 import { balancing } from "./balancing";
-import { brookLight, stumpBy } from "./road-things";
+import { stumpBy } from "./road-things";
+import { drawFolkInBrook } from "../../places/brook-folk";
 import { SECOND_STEP, STEP } from "./second-step";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { dozes } from "./voltkit-asleep";
@@ -181,6 +182,7 @@ const placedAt = (t: number): Placed[] => [
     shadow: true,
     ...stepping("voltkit", t),
     arms: isNight(t) ? [] : balancing(gaitOf("voltkit", t).swing),
+    ...(!isNight(t) && { crowned: nearEar(gaitOf("voltkit", t).swing) }),
     tail: movedTail(SECOND_STEP_TAILS.voltkit, t, {
       sway: (then) =>
         isNight(then)
@@ -324,7 +326,13 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
                 draw: () => studio.boxShadow(CAMP.box.x, CAMP.box.y),
               },
             ]
-          : [brookLight(c, t)],
+          : [
+              {
+                // (Over the water, under all that stands before it.)
+                y: 0,
+                draw: () => drawFolkInBrook(c, t, placedAt(t)),
+              },
+            ],
       sprigAt: () => ({ who: "mossloth", view: "right", shown: 1 }),
       lightAt: (t) =>
         isNight(t)

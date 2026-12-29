@@ -11,8 +11,13 @@ import type { Studio } from "./studio";
 
 /** The box and what is on it: every one, wherever a box is drawn. */
 const ON_BOX = ["the box", "the label", "the tag", "the number"] as const;
+/** The ear on our side of a box that is on a head: whole, and before it. */
+const NEAR_EAR = "the near ear";
 export type Subject =
-  (typeof ON_BOX)[number] | Placed["id"] | `${Placed["id"]}'s feet`;
+  | (typeof ON_BOX)[number]
+  | typeof NEAR_EAR
+  | Placed["id"]
+  | `${Placed["id"]}'s feet`;
 export interface MarkedSubject extends Marked {
   name: Subject;
 }
@@ -24,7 +29,7 @@ export interface SubjectSeen extends MarksSeen {
 }
 /** What is there to be read, or looks at us: no app may write over it. */
 export const isRead = (name: Subject) =>
-  name !== "the box" && !name.endsWith("feet");
+  name !== "the box" && name !== NEAR_EAR && !name.endsWith("feet");
 /** As big as a mark is, in the picture's own points. */
 const DOT = 2.5;
 
@@ -84,6 +89,18 @@ export function markFeet(studio: Studio, p: Placed, soles: Point) {
   c.translate(soles.x, soles.y);
   mark(studio, `${p.id}'s feet`, sized(FEET, studio.sizeOf(p)));
   c.restore();
+}
+/** The ear by a box: the pen is at its middle; half its width and height. */
+export function markNearEar(studio: Studio, rx: number, ry: number) {
+  // (Its foot is under the band of what it wears.)
+  const out = 0.72;
+  mark(studio, NEAR_EAR, [
+    { x: 0, y: 0 },
+    ...Array.from({ length: 8 }, (_, i) => ({
+      x: out * rx * Math.cos((i * Math.PI) / 4),
+      y: out * ry * Math.sin((i * Math.PI) / 4),
+    })),
+  ]);
 }
 /** The box: the pen is at the middle of its foot. */
 export function markBox(studio: Studio) {

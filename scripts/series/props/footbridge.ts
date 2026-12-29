@@ -20,10 +20,11 @@ import {
 import { VALE } from "../../../apps/client/src/story/comic/scenery/paint/palette";
 import { AHEAD_X, DECK, DROP, spot } from "../places/brook-ground";
 import { EYE_LINE } from "../places/woods-ground";
+import { paintWetBand, trimAtWater, type Standing } from "./in-water";
 
 type C = CanvasRenderingContext2D;
 /** The piece of the picture it is in. */
-export const BRIDGE_AT = { x: 1190, y: 570, w: 700, h: 390 } as const;
+export const BRIDGE_AT = { x: 1190, y: 570, w: 700, h: 420 } as const;
 
 const PLANKS = 19,
   WIDE = (DECK.half * 2) / PLANKS;
@@ -44,18 +45,36 @@ function woodAt(along: number, over: number, seed: number): RGB {
     fine * 0.62,
   );
 }
+const plankAt = (i: number) => {
+  const from = -DECK.half + i * WIDE + 0.004;
+  return { from, to: from + WIDE - 0.008, near: nearEdge(i), far: farEdge(i) };
+};
+/** No two are quite the same shade. */
+const shadeOf = (i: number) => (hash01(i, 9) - 0.5) * 0.26;
+/** A plank's sawn end, toward us. */
+function sawnEnd(c: C, i: number) {
+  const { from, to, near } = plankAt(i),
+    end = [
+      spot(from, near),
+      spot(to, near),
+      spot(to, near, -THICK),
+      spot(from, near, -THICK),
+    ] as const;
+  trace(c, end);
+  c.fillStyle = css(tone(VALE.woodLit, 0.12 + shadeOf(i)));
+  c.fill();
+  trace(c, end);
+  ink(c, 1.5, 0.75);
+}
 function plank(c: C, i: number) {
-  const from = -DECK.half + i * WIDE + 0.004,
-    to = from + WIDE - 0.008,
-    near = nearEdge(i),
-    far = farEdge(i);
+  const { from, to, near, far } = plankAt(i);
   const top = [
     spot(from, far),
     spot(to, far),
     spot(to, near),
     spot(from, near),
   ] as const;
-  const shade = (hash01(i, 9) - 0.5) * 0.26;
+  const shade = shadeOf(i);
   trace(c, top);
   const xs = top.map(([x]) => x);
   const box = {
@@ -79,18 +98,7 @@ function plank(c: C, i: number) {
   });
   trace(c, top);
   ink(c, 1.5, 0.75);
-  // Its sawn end, toward us.
-  const end = [
-    spot(from, near),
-    spot(to, near),
-    spot(to, near, -THICK),
-    spot(from, near, -THICK),
-  ] as const;
-  trace(c, end);
-  c.fillStyle = css(tone(VALE.woodLit, 0.12 + shade));
-  c.fill();
-  trace(c, end);
-  ink(c, 1.5, 0.75);
+  sawnEnd(c, i);
   // Nailed down over each beam.
   for (const tall of [near - 9, far + 5])
     for (const at of [0.3, 0.7]) {
@@ -177,32 +185,23 @@ function rail(c: C) {
   );
   run(RAIL.high, 9.5, 37);
 }
+/** Its two piles stand this near to us, each in the water there. */
+const PILES_AT = DECK.near - 4;
+export const PILES: readonly Standing[] = [-0.5, 0.5].map((across) => {
+  const [x, y] = spot(across, PILES_AT, -DROP);
+  return { x, y, wide: 21 };
+});
 /** What it stands on: a beam along its near edge, let into both banks, and two
  *  piles down into the water. */
 function under(c: C) {
-  const water = -DROP;
-  for (const across of [-0.5, 0.5]) {
-    const tall = DECK.near - 4,
-      [x, top] = spot(across, tall, -THICK),
-      [, foot] = spot(across, tall, water);
-    pole(c, [x, foot + 5], [x, top], 21, 71 + across * 4, -0.16);
-    const wet = c.createLinearGradient(0, foot - 30, 0, foot + 5);
-    wet.addColorStop(0, css(hex("#241a18"), 0));
-    wet.addColorStop(1, css(hex("#241a18"), 0.62));
-    c.fillStyle = wet;
-    c.fillRect(x - 11.5, foot - 30, 23, 36);
-    // The water round it.
-    for (const [wide, strong] of [
-      [19, 0.6],
-      [30, 0.3],
-    ]) {
-      c.beginPath();
-      c.ellipse(x, foot + 4, wide, wide * 0.2, 0, 0, 7);
-      c.lineWidth = 1.4;
-      c.strokeStyle = css(hex("#fff1cf"), strong);
-      c.stroke();
-    }
-  }
+  PILES.forEach((it, i) => {
+    const [, top] = spot(0, PILES_AT, -THICK);
+    c.save();
+    trimAtWater(c, it, top - 10);
+    pole(c, [it.x, it.y + 9], [it.x, top], it.wide, 69 + i * 4, -0.16);
+    paintWetBand(c, it);
+    c.restore();
+  });
   const down = THICK + BEAM / 2;
   pole(
     c,
@@ -213,6 +212,16 @@ function under(c: C) {
     -0.12,
   );
 }
+/** What the water before it has in it: all that is seen of it from down there. */
+export function paintBridgeFront(c: C) {
+  under(c);
+  for (let i = 0; i < PLANKS; i++) sawnEnd(c, i);
+  nearPosts(c);
+}
+const nearPosts = (c: C) => {
+  for (const side of [-1, 1])
+    post(c, side * (DECK.half - 0.03), DECK.near - 6, 0.34, 0.075, 60 + side);
+};
 export function paintFootbridge(c: C) {
   // The rail's posts and the planks' far ends stand on the road's far edge.
   castShade(
@@ -240,13 +249,13 @@ export function paintFootbridge(c: C) {
   c.fill();
   for (let i = 0; i < PLANKS; i++) plank(c, i);
   // The beam lies in the planks' shade.
-  const [x, y] = spot(-DECK.half, DECK.near, -THICK);
+  const wide = DECK.half + 0.09,
+    [x, y] = spot(-wide, DECK.near, -THICK);
   const g = c.createLinearGradient(0, y, 0, y + 14);
   g.addColorStop(0, "rgba(40,24,16,.5)");
   g.addColorStop(1, "rgba(40,24,16,0)");
   c.fillStyle = g;
-  c.fillRect(x, y, DECK.half * 2 * DECK.near, 14);
+  c.fillRect(x, y, wide * 2 * DECK.near, 14);
   rail(c);
-  for (const side of [-1, 1])
-    post(c, side * (DECK.half - 0.03), DECK.near - 6, 0.34, 0.075, 60 + side);
+  nearPosts(c);
 }

@@ -4,7 +4,7 @@
  */
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
-import { drawSideBoard, paintBox, type Box } from "../props/box";
+import { BOX, drawSideBoard, paintBox, type Box } from "../props/box";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { DrawnLimb } from "./limb-roots";
@@ -149,7 +149,15 @@ export async function createStudio(
       return box;
     },
     /** The box, its foot's middle at (x, y). Always drawn at one size. */
-    drawBox(box: Box, x: number, y: number, pose: BoxPose) {
+    /** `on`: what lies on its front, drawn in the place's own units. */
+    drawBox(
+      box: Box,
+      x: number,
+      y: number,
+      pose: BoxPose,
+      on?: (c: CanvasRenderingContext2D) => void,
+    ) {
+      const place = c.getTransform();
       c.save();
       c.translate(x, y - pose.hop);
       c.translate(0, -BOX_MIDDLE);
@@ -164,6 +172,18 @@ export async function createStudio(
       put(c, box.lid);
       c.translate(0, pose.lid);
       markBox(this);
+      if (on) {
+        c.beginPath();
+        c.rect(
+          -BOX.half,
+          -BOX.tall - BOX.lid,
+          2 * BOX.half,
+          BOX.tall + BOX.lid,
+        );
+        c.clip();
+        c.setTransform(place);
+        on(c);
+      }
       c.restore();
       this.lidsDrawn.push(pose.lid);
     },
