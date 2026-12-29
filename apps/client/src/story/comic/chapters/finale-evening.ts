@@ -135,7 +135,8 @@ const FRIENDS: readonly ComicActor[] = [
   round("tidefin", 11.6, "near", "right"),
   // (Whole on a phone with an island, just out of the smallest one.)
   round("mystowl", 18.9, "near", "right"),
-  round("pyranda", 26.4, "near", "right"),
+  // (Its tail reaches farther back since 2.0: whole on a desktop from here.)
+  round("pyranda", 26.9, "near", "right"),
   round("cindrake", 31.9, "near", "right"),
   round("auralynx", 37.2, "near", "right"),
   // … and the right. (Nobody close behind the bench: its bubbles need the air.)
@@ -236,16 +237,17 @@ const onTheBenchTheySay: ComicPanel = {
   ms: 6000,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -50.8, y: -43.5, zoom: 2.02 },
-    to: { x: -51, y: -44.5, zoom: 2.06 },
+    from: { x: -50.8, y: -42, zoom: 2.02 },
+    to: { x: -51, y: -43, zoom: 2.06 },
     ms: 6000,
   },
   bubbles: [
     {
       who: "mossloth",
       line: "story.finale.sortItselfOut",
-      left: 18,
-      right: 52,
+      // (Past Voltkit's ears, in Japanese too.)
+      left: 20,
+      right: 50,
       top: 6,
       at: 500,
     },

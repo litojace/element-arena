@@ -105,8 +105,8 @@ const firstLight: ComicPanel = {
     {
       who: "snoozaku",
       line: "story.ch4.morning.anyoneHungry",
-      left: 64,
-      right: 3,
+      left: 61,
+      right: 6,
       top: 8,
       at: 2400,
     },
@@ -601,9 +601,10 @@ const theNote: ComicPanel = {
       until: 1700,
     },
     {
+      // (Clear of its nightcap's bobble.)
       text: { line: "story.ch4.morning.note" },
-      x: 71,
-      bottom: 60,
+      x: 72.5,
+      bottom: 61,
       tilt: 5,
       size: "loud",
       at: 1100,

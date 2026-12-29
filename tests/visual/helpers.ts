@@ -96,7 +96,8 @@ export async function openHub(page: Page) {
  * A new account (level 5 or below) gets the Lobby tour (hub-tour.ts) over
  * the Lobby. Specs about something else mark it seen for the harness's
  * account, so it doesn't cover what they click. The story's premiere, which
- * greets a player whose story is open and not begun, counts as seen too
+ * greets a player whose story is open and not begun, counts as seen too, and
+ * so does the Lobby fighter's one line about it, said on the first tap
  * (story-intro.spec.ts, which is about it, says otherwise: story-told.ts).
  */
 export async function skipTour(page: Page) {
@@ -108,7 +109,10 @@ export async function skipTour(page: Page) {
       );
       const told = "arena-story-told:11111111-1111-4111-8111-111111111111";
       if (!localStorage.getItem(told))
-        localStorage.setItem(told, JSON.stringify({ premiere: true }));
+        localStorage.setItem(
+          told,
+          JSON.stringify({ premiere: true, quip: true }),
+        );
     } catch {
       /* No storage. */
     }

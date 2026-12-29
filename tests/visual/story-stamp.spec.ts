@@ -5,7 +5,7 @@ import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { openLobby, snap } from "./helpers";
+import { openLobby, skipTour, snap } from "./helpers";
 import { KAI, KAI_FRIEND, kaiHistory, myHistory } from "./history-fixture";
 import { expectMarksWhole } from "./marks-cut";
 import { pictureDiff } from "./picture-diff";
@@ -266,6 +266,8 @@ for (const size of SIZES)
     });
     try {
       const page = await context.newPage();
+      // (Its film would greet them over the Lobby: only the finale is here.)
+      await skipTour(page);
       await page.addInitScript((story) => {
         Object.assign(window, { __story: story });
       }, FINISHED);

@@ -75,6 +75,19 @@ async function openPhase(
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
+  // Its raid is in play from the start, not behind a loading screen: the
+  // boss's pictures for the end may still be on their way on a slow machine.
+  await expect
+    .poll(
+      () =>
+        page
+          .locator(".rx-boss")
+          .evaluateAll((all) =>
+            (all as HTMLImageElement[]).map((image) => image.complete),
+          ),
+      { timeout: 60_000 },
+    )
+    .toEqual([true, true]);
   if (size.island) await setInsets(page, ISLAND);
   await page.evaluate(async () => {
     const w = window as any;
