@@ -65,11 +65,6 @@ export type DrawsOn = (on: {
   arms: Arms;
   p: Placed;
 }) => void;
-/** Whoever goes to the left has its near ear on the number's side: the box
- *  gives way, never the ear. In cm. */
-const CLEAR_OF_EAR = 9;
-const aheadOf = (facing: Actor["facing"], { ahead = 0 }: BoxOnHead) =>
-  ({ left: -CLEAR_OF_EAR - ahead, right: ahead, down: 0, up: 0 })[facing];
 export interface Actor
   extends
     Partial<Pick<FigurePose, "mood" | "gaze" | "mouth" | "act">>,
@@ -96,6 +91,8 @@ export interface Actor
   behind?: readonly DrawsOn[];
   before?: readonly DrawsOn[];
   layer?: number;
+  /** Where what lies over its feet meets the floor (roof/placed-art.ts). */
+  foot?: number;
   /** How bright its flame is, against the game's. */
   glows?: number;
 }
@@ -192,16 +189,15 @@ export async function createRoofActors(
     }
     drawArmsOver(studio, arms, p);
     leaves(false);
-    if (it.box?.onHead) drawCrowned(it.facing, p, it.box);
+    if (it.box?.onHead) drawCrowned(p, it.box);
     for (const draw of it.before ?? []) draw({ c, studio, arms, p });
   }
   /** The box between its ears: the near one's shade only on the box. */
-  function drawCrowned(facing: Actor["facing"], p: Placed, held: BoxOnHead) {
+  function drawCrowned(p: Placed, held: BoxOnHead) {
     // (The shade goes to this studio's sheet, whichever it is handed.)
     const own = { ...studio },
-      at = { ...p, x: p.x + (aheadOf(facing, held) * p.tall) / CM },
       put = (on: CanvasRenderingContext2D) =>
-        putOnCrown(on, studio, box, at, held);
+        putOnCrown(on, studio, box, p, held);
     drawBoxOnHead(own, p, ({ over, on = c } = {}) => {
       put(on);
       if (!over) return;
@@ -227,7 +223,10 @@ export async function createRoofActors(
   function pieces(it: Actor, lens: Lens): Piece[] {
     const { figure, flame } = sheets.get(it.id)!,
       middle = { ...it.at, up: it.at.up + MIDDLE },
-      laid = { at: middle, layer: it.layer, turn: it.tilt, moves: true },
+      laid = {
+        ...{ at: middle, layer: it.layer, turn: it.tilt, foot: it.foot },
+        moves: true,
+      },
       burns = firesOf(it.id).length > 0,
       own = mix(DULL, 1, Math.min(1, it.glows ?? 1));
     return [

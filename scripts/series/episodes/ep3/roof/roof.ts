@@ -35,9 +35,13 @@ import {
 } from "./pieces";
 
 /** Below the floor, upside down: what the wet roof mirrors. */
-const mirrored = <T extends Surface>(it: T): T => ({
+type Seen = Surface & Pick<Piece, "foot">;
+const mirrored = (it: Seen): Seen => ({
   ...it,
-  corners: it.corners.map((p) => ({ ...p, up: -p.up })) as unknown as Corners,
+  corners: it.corners.map((p) => ({
+    ...p,
+    up: 2 * (it.foot ?? 0) - p.up,
+  })) as unknown as Corners,
 });
 const mirroredLight = (it: RoomLight): RoomLight => ({
   ...it,
@@ -110,7 +114,7 @@ export function createRoof() {
   function drawMirror(
     c: CanvasRenderingContext2D,
     lens: Lens,
-    seen: readonly Surface[],
+    seen: readonly Seen[],
     lit: RoomLight,
     dawn: number,
   ) {
@@ -180,15 +184,20 @@ export function createRoof() {
       const byNear = (a: Piece, b: Piece) => a.near - b.near;
       const behind = [
         ...cityBehind(lens, art, night),
-        ...signsBehind(art, night),
-        ...[...cabPieces(lens, art, state), ...riding].sort(byNear),
+        ...(state.openSide
+          ? []
+          : [
+              ...signsBehind(art, night),
+              ...[...cabPieces(lens, art, state), ...riding].sort(byNear),
+            ]),
       ];
       const parapet = parapetPieces(art, night);
       const things = [...standingPieces(lens, art, state), ...on].sort(byNear);
       drawSky(c, art.sky, lens.middle, { dawn: night.dawn, lit: lit.bright });
       surfaces.lay(c, lens, behind, lit);
-      for (const glow of farGlows(night, state.sunk))
-        drawGlow(c, lighting, lens, glow);
+      if (!state.openSide)
+        for (const glow of farGlows(night, state.sunk))
+          drawGlow(c, lighting, lens, glow);
       drawMirror(c, lens, [...behind, ...parapet, ...things], lit, night.dawn);
       surfaces.lay(
         c,
@@ -210,11 +219,18 @@ export function createRoof() {
           // Low, and at the very edge: whoever is on the roof covers them.
           ...art.curbs.flatMap((it) => blockPieces(lens, it, it.faces)),
           ...parapet,
-          ...railPieces(art, night),
+          ...(state.openSide ? [] : railPieces(art, night)),
         ],
         lit,
       );
-      layWithGlows(c, lighting, lens, things, roofGlows(night), lit);
+      layWithGlows(
+        c,
+        lighting,
+        lens,
+        things,
+        state.openSide ? [] : roofGlows(night),
+        lit,
+      );
     },
   };
 }

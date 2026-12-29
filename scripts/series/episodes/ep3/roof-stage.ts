@@ -33,6 +33,8 @@ export interface Shown {
   box?: StandingBox;
   /** Light that comes from things. */
   lights?: readonly Lit[];
+  /** What stands between us and the roof with its rain: a room we are in. */
+  before?: (c: CanvasRenderingContext2D) => void;
 }
 /** A moment in the rain; any will do. */
 const RAIN_FROM = 3.2;
@@ -58,7 +60,15 @@ export async function createRoofStage(
     actors,
     /** `since` seconds after the cast last settled. */
     picture(
-      { lens, state, actors: seen, things = [], lights = [], box }: Shown,
+      {
+        lens,
+        state,
+        actors: seen,
+        things = [],
+        lights = [],
+        box,
+        before,
+      }: Shown,
       since = 0,
     ) {
       const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
@@ -70,6 +80,7 @@ export async function createRoofStage(
         carried: [...carried, ...lights],
       });
       drawRain(c, lens, RAIN_FROM + since, state.night.rain);
+      before?.(c);
       return { canvas, c };
     },
   };

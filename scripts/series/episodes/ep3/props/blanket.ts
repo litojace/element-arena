@@ -7,12 +7,13 @@
  */
 import { newCanvas, put, type Picture } from "../../../engine/paint";
 import type { Place } from "../../ep2/kitchen/lens";
+import { CM } from "../../ep2/kitchen/surfaces";
 import { upright, type Thing } from "../roof/placed-art";
 
 const DENSE = 7;
-const INK = "#4a2c10";
-type Rgb = readonly [number, number, number];
-const PATCHES: readonly Rgb[] = [
+export const INK = "#4a2c10";
+export type Rgb = readonly [number, number, number];
+export const PATCHES: readonly Rgb[] = [
   ...([
     [217, 88, 79],
     [240, 176, 74],
@@ -25,14 +26,17 @@ const PATCHES: readonly Rgb[] = [
     [91, 154, 107],
   ] as const),
 ];
-const THREAD: Rgb = [255, 246, 224],
-  BORDER: Rgb = [246, 230, 194];
+export const THREAD: Rgb = [255, 246, 224];
+export const BORDER: Rgb = [246, 230, 194];
 const PATCH = 20,
   /** The border along its upper edge. */
   BORDER_WIDE = 5;
 /** Its hem lies so far toward us, and its edge between two bodies so high. */
 const HEM = 15,
   DIP = 7;
+/** Its hem is so far under its place, in the picture: there its mirror begins,
+ *  and that of all who sit under it (`foot` in roof/placed-art.ts). */
+export const HEM_LOW = -HEM / CM;
 /** Its ends sink over so many cm, and lie on the floor so thick. */
 const SINKS = 24,
   THICK = 2.5;
@@ -201,5 +205,7 @@ export function blanket(at: Place, covered: Covered, layer = 0): Thing {
   c.strokeStyle = INK;
   c.lineWidth = 1.6;
   c.stroke(all);
-  return (lens) => [upright(lens, { canvas, ...box }, { at, layer })];
+  return (lens) => [
+    upright(lens, { canvas, ...box }, { at, layer, foot: HEM_LOW }),
+  ];
 }

@@ -26,8 +26,6 @@ export interface BoxOnHead extends Seen {
   onHead: true;
   /** It rocks: so many degrees more than its head takes it, clockwise. */
   tip?: number;
-  /** So many cm further ahead than it stands by itself. */
-  ahead?: number;
 }
 export interface HeldBox extends Seen {
   onHead?: false;

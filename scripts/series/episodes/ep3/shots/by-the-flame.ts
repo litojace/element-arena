@@ -4,11 +4,13 @@ import { arm, both, FRONT, OFFERED_NUT, SIDE } from "../../../engine/arm-poses";
 import { sittingLegsToUs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Place } from "../../ep2/kitchen/lens";
-import type { Lit } from "../../ep2/kitchen/surfaces";
+import { CM, type Lit } from "../../ep2/kitchen/surfaces";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
+import { foldedQuilt, QUILT_TALL } from "../props/folded-quilt";
 import { hatOn } from "../props/hat-on";
+import { HEAD_PARTS, raisedHead } from "../props/raised-head";
 import type { RoofThings } from "../props/roof-things";
 import { upright } from "../roof/placed-art";
 import { BY_THE_FLAME, type Night } from "../roof/night";
@@ -26,12 +28,12 @@ const firelight = ({ x, y, up }: Place, power = 1): Lit => ({
 const LIMP: CoilTail = {
   spine: [
     [0, 0, 8],
-    [-26, 12, 9.2],
-    [-56, 15, 9.8],
-    [-92, 14, 10],
-    [-130, 17, 10],
-    [-166, 14, 9.8],
-    [-196, 18, 9.4],
+    [-30, 6, 9.2],
+    [-58, 24, 9.8],
+    [-92, 34, 10],
+    [-130, 36, 10],
+    [-164, 33, 9.8],
+    [-194, 37, 9.4],
   ],
   turns: 14,
 };
@@ -39,10 +41,11 @@ const LIMP: CoilTail = {
 const TUCKED: CoilTail = {
   spine: [
     [0, 0, 8],
-    [24, 10, 9.2],
-    [48, 10, 9.8],
-    [64, -4, 9.6],
-    [70, -22, 9.4],
+    [24, 4, 9.2],
+    [48, 14, 9.8],
+    [66, 22, 9.8],
+    [84, 12, 9.6],
+    [90, -6, 9.4],
   ],
   turns: 8,
 };
@@ -53,18 +56,22 @@ const sitting = (id: Actor["id"], look: Look): Actor => ({
   ...{ id, facing: "down", sits: 1, legs: sittingLegsToUs() },
   ...look,
 });
-const coilemur = (metal: RoofThings["metal"], look: Look, tail = TUCKED) =>
+const tailAndThings = (metal: RoofThings["metal"], tail: CoilTail) => [
+  coilTail(tail),
+  stuckOn(tail, [
+    { art: metal.bucket, along: 0.5, off: [0, -12], turn: 14 },
+    { art: metal.umbrella, along: 0.62, off: [-8, -34], turn: 16 },
+  ]),
+];
+/** On the folded quilt, from the first shot by the flame to the last. */
+const coilemur = (metal: RoofThings["metal"], look: Look) =>
   sitting("coilemur", {
     without: ["tail"],
-    behind: [
-      coilTail(tail),
-      stuckOn(tail, [
-        { art: metal.bucket, along: 0.42, off: [0, -12], turn: 14 },
-        { art: metal.umbrella, along: 0.55, off: [-8, -34], turn: 16 },
-      ]),
-    ],
+    behind: tailAndThings(metal, TUCKED),
     ...look,
+    at: { ...look.at, up: QUILT_TALL / CM },
   });
+const quiltUnder = (x: number) => foldedQuilt({ x, y: Y - 0.01, up: 0 });
 const pyranda = (look: Look): Actor => ({
   ...{ id: "pyranda", facing: "right", sits: 1, tail: TAILS.pleased },
   ...look,
@@ -77,11 +84,19 @@ const voltkit = (hat: RoofThings["hat"], look: Look): Actor => ({
   ...{ id: "voltkit", facing: "down", before: [hatOn(hat)] },
   ...look,
 });
-/** The box in Coilemur's lap, a paw at each side of it. */
-const HUGS = { upper: 74, fore: 6 } as const;
-const IN_LAP = {
-  ...{ x: 3, up: 3, view: { turn: 14, tilt: 10, above: 6 } },
-} as const;
+/** The box stands before the quilt on the floor: its chin is on the lid, both
+ *  paws lie flat there, 9 rig units to each side (block-out/README.md). */
+const chinOnLid = (
+  metal: RoofThings["metal"],
+  tail: CoilTail,
+  above: number,
+): Partial<Actor> => ({
+  without: ["tail", ...HEAD_PARTS],
+  behind: tailAndThings(metal, tail),
+  box: { x: 0, up: -QUILT_TALL - 3, view: { turn: 0, above }, before: true },
+  arms: both({ upper: 66, fore: -66 }),
+  before: [raisedHead(0, above < 10 ? 9 : 4)],
+});
 
 const huddled = (
   { hat, metal }: RoofThings,
@@ -95,8 +110,9 @@ const huddled = (
     ...{ arms: both(FRONT.lap), tail: TAILS.low, ...volt },
   }),
   coilemur(metal, {
-    ...{ at: { x: 6.42, y: Y, up: 0 }, mood: "sad", box: IN_LAP },
-    ...{ arms: both(HUGS), layer: 1, ...coil },
+    ...{ at: { x: 6.42, y: Y, up: 0 }, mood: "sad", layer: 1 },
+    ...chinOnLid(metal, TUCKED, 6),
+    ...coil,
   }),
   pyranda({ at: { x: 7.42, y: Y + 0.15, up: 0 }, layer: 2, ...pyra }),
 ];
@@ -121,6 +137,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
     state: { night: DARK },
     staged: (ready) => ({
       who: huddled(ready, { volt: { mood: "worried" } }),
+      things: [quiltUnder(6.42)],
       lights: [firelight(TAIL_FLAME)],
     }),
   },
@@ -138,6 +155,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         },
       }),
       things: [
+        quiltUnder(6.42),
         (lens) => [
           upright(lens, ready.drop, {
             ...{ at: { x: 5.32, y: -1.2, up: 1.62 }, own: 0.3 },
@@ -149,19 +167,16 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 40,
-    lens: facing(6.1, 2.5, { y: Y, horizon: -1230, eyeUp: 5.4 }),
+    lens: facing(6.1, 2.5, { y: Y, horizon: -455, eyeUp: 3.6 }),
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
-        coilemur(
-          metal,
-          {
-            ...{ at: { x: 6.7, y: Y, up: 0 }, mood: "sad", says: "half" },
-            ...{ box: IN_LAP, arms: both(HUGS) },
-          },
-          LIMP,
-        ),
+        coilemur(metal, {
+          ...{ at: { x: 6.7, y: Y, up: 0 }, mood: "sad", says: "half" },
+          ...chinOnLid(metal, LIMP, 14),
+        }),
       ],
+      things: [quiltUnder(6.7)],
       lights: [firelight({ x: 7.35, y: Y + 0.4, up: 0.5 })],
     }),
   },
@@ -207,6 +222,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         pyranda({ facing: "left", at: { x: 7.3, y: Y, up: 0 } }),
       ],
       box: boxBetween(),
+      things: [quiltUnder(PAIR.coilemur)],
       lights: [PAIR_LIGHT],
     }),
   },
@@ -226,6 +242,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         }),
       ],
       box: boxBetween(5),
+      things: [quiltUnder(PAIR.coilemur)],
       lights: [PAIR_LIGHT],
     }),
   },
@@ -246,6 +263,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         }),
       ],
       box: boxBetween(),
+      things: [quiltUnder(PAIR.coilemur)],
       lights: [PAIR_LIGHT],
     }),
   },
@@ -272,6 +290,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
           ],
         }),
       ],
+      things: [quiltUnder(PAIR.coilemur)],
       lights: [firelight({ x: 7.5, y: Y + 0.4, up: 0.6 })],
     }),
   },
@@ -297,6 +316,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         }),
         pyranda({ facing: "left", at: { x: 7.18, y: Y, up: 0 }, layer: 2 }),
       ],
+      things: [quiltUnder(6.5)],
       box: { x: 6.08, y: Y + 0.3, up: 0, seen: { view: ON_FLOOR } },
       lights: [firelight({ x: 7, y: Y + 0.4, up: 0.5 })],
     }),

@@ -6,9 +6,9 @@ import { layArm } from "../../../engine/lay-arm";
 import { sittingLegsToUs } from "../../../engine/legs";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor, DrawsOn } from "../cast/roof-actors";
-import { blanket, type Covered } from "../props/blanket";
+import { blanket, HEM_LOW, type Covered } from "../props/blanket";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
-import { onItsHead } from "../props/on-sheet";
+import { hatOn } from "../props/hat-on";
 import type { RoofThings } from "../props/roof-things";
 import { sleepBubble } from "../props/sleep-bubble";
 import { BY_THE_FLAME } from "../roof/night";
@@ -23,7 +23,7 @@ const sleeper = (
   pace: number,
   tilt: number,
 ): Actor => ({
-  ...{ id, facing: "down", at: { x, y: Y, up: 0 }, sits: 1 },
+  ...{ id, facing: "down", at: { x, y: Y, up: 0 }, sits: 1, foot: HEM_LOW },
   legs: sittingLegsToUs(),
   act(s) {
     asleep(s, id, 0.6, pace);
@@ -90,12 +90,16 @@ export const ASLEEP_ON_TAIL: RoofShot = {
             { art: metal.spoon, along: 0.9, off: [6, 0], turn: 30 },
           ]),
           forearmsOver,
-          onItsHead(hat, { x: 3, up: 28, size: 0.5, turn: 12 }),
+          hatOn(hat, { x: 3, turn: 12 }),
         ],
       },
       {
         ...{ id: "pyranda", facing: "down", sits: 1 },
-        ...{ at: { x: 7.13, y: Y, up: 0 }, legs: sittingLegsToUs() },
+        ...{
+          at: { x: 7.13, y: Y, up: 0 },
+          foot: HEM_LOW,
+          legs: sittingLegsToUs(),
+        },
         act(s) {
           seated(s, "pyranda");
           s.shut(1);

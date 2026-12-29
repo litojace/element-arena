@@ -19,6 +19,8 @@ export interface Laid {
   own?: number;
   /** Painted anew for every frame. */
   moves?: boolean;
+  /** Where it meets the floor, from 0, in units: its mirror hangs from there. */
+  foot?: number;
   /** How much of the shade it stands in is kept off it (surfaces.ts). */
   spared?: Piece["spared"];
 }

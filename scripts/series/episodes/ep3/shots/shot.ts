@@ -19,6 +19,7 @@ export interface RoofShot {
     things?: Shown["things"];
     lights?: Shown["lights"];
     box?: Shown["box"];
+    before?: Shown["before"];
   };
 }
 export const ALL_SHUT: RoofState = {

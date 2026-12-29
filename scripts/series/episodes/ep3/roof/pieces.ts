@@ -40,11 +40,15 @@ export interface RoofState {
   cabDoors: number;
   /** Units the elevator is below the roof. */
   sunk: number;
+  /** The other way, out of the iron door: only floor, parapet and city. */
+  openSide?: boolean;
 }
 /** Something standing on the roof, and how near us it stands: in the lens's
  *  own direction, so that the cast can be put between. */
 export interface Piece extends Surface {
   near: number;
+  /** Where it meets the floor, from 0, in units: its mirror hangs from there. */
+  foot?: number;
 }
 
 const CITY_MIDDLE = 1;
@@ -344,6 +348,7 @@ export function standingPieces(
   art: Art,
   state: RoofState,
 ): Piece[] {
+  if (state.openSide) return [];
   return [
     ...stairsPieces(lens, art, state.stairsDoor),
     ...doorLamp(lens, art, 0, state.night.stairs),

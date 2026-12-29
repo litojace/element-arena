@@ -3,26 +3,12 @@
 import { arm, both, FRONT } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import { tilts } from "../../ep2/cast/leaning";
-import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import { facing } from "../roof/views";
-import { upright } from "../roof/placed-art";
+import { FROM_THE_SHELF } from "./from-the-shelf";
 import type { RoofShot } from "./shot";
 
 const Y = -1.35;
 const HOUSE_OPEN = { houseDoor: 1 } as const;
-/** From behind, up beside it: a hook things come to. */
-const HOOK: CoilTail = {
-  spine: [
-    [0, 0, 8],
-    [-20, 8, 9],
-    [-44, 4, 9.6],
-    [-60, -14, 10],
-    [-66, -38, 10],
-    [-78, -56, 9.8],
-    [-94, -52, 9.6],
-  ],
-  turns: 9,
-};
 const ALONE = { x: 8.75, y: Y, up: 0 } as const;
 
 export const TOO_FRIENDLY: readonly RoofShot[] = [
@@ -39,33 +25,7 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
       ],
     }),
   },
-  {
-    shot: 15,
-    lens: facing(8.6, 2.2, { y: Y, horizon: 540 }),
-    state: HOUSE_OPEN,
-    staged: ({ metal }) => ({
-      who: [
-        {
-          ...{ id: "coilemur", facing: "up", without: ["tail"] },
-          ...{ at: { x: 8.98, y: Y - 0.1, up: 0 }, arms: both(FRONT.hangs) },
-          before: [
-            coilTail(HOOK),
-            stuckOn(HOOK, [
-              { art: metal.bucket, along: 0.42, off: [-4, -16], turn: 24 },
-              { art: metal.umbrella, along: 0.72, off: [0, -6], turn: -34 },
-            ]),
-          ],
-        },
-      ],
-      things: [
-        (lens) => [
-          upright(lens, metal.spoon, {
-            ...{ at: { x: 7.86, y: Y, up: 0.95 }, turn: 62, layer: 4 },
-          }),
-        ],
-      ],
-    }),
-  },
+  FROM_THE_SHELF,
   {
     shot: 16,
     lens: facing(7.5, 2.5, { y: Y, horizon: 530 }),
