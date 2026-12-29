@@ -1,6 +1,6 @@
 /** The empty roof's pictures: every place and every light of the film. */
 import type { Lens, Place } from "../../ep2/kitchen/lens";
-import { ALONG_EYE, FACING_EYE } from "../roof-map";
+import { ALONG_EYE, FACING_EYE, HOUSE } from "../roof-map";
 import { BLACKOUT, BY_THE_FLAME, DAWN, NEON_NIGHT } from "./night";
 import type { RoofState } from "./pieces";
 
@@ -30,6 +30,10 @@ export const along = (
     },
   };
 };
+
+/** The wall alone, with the shadows: the bricks' foot low in the picture, and
+ *  what the shadows say still above where captions lie. */
+export const THE_WALL = facing(5.75, 4.9, { y: HOUSE.front, horizon: 920 });
 
 /** On our side of the tank, for the elevator from near. */
 const BEFORE_THE_ELEVATOR: Place = { x: 0.2, y: 0.9, up: 1.5 };

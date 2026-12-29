@@ -24,7 +24,7 @@ claimed here and `print-plan.mts` works the times out from the recorded lines.
 
 The flame stands before the four, so its light throws them on the house's
 bricks behind. The little one is on the air conditioner at the left: lit from
-below, its shadow lands higher than anybody's, .43 from Mossloth's. The
+below, its shadow lands higher than anybody's, .42 from Mossloth's. The
 air conditioner's own shadow is under it.
 
 ## Where the script and the map disagree

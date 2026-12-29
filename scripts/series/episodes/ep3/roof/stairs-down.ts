@@ -23,9 +23,10 @@ import {
 import { STAIRS, STAIRS_DOOR } from "../roof-map";
 
 const BLACK: RGB = [6, 4, 12];
-/** From the doorway back: the landing, then so many treads. All of it stays
+/** From the doorway back: the landing, then so many treads. The landing is
+ *  short, or from the front it reads as a step up. All of it stays
  *  inside the stairs' house, or it would stick out behind it from the side. */
-const LANDING = 0.26,
+const LANDING = 0.087,
   TREADS = 4,
   TREAD = { deep: 0.27, down: 0.16 } as const;
 /** Walls stand this far outside the doorway's own edges. */

@@ -5,12 +5,13 @@ import { createLighting } from "../../../engine/light";
 import { newCanvas, put } from "../../../engine/paint";
 import { FRAME } from "../../../engine/camera";
 import { drawWatcher, type Smear } from "../../../props/ink-eye";
-import { BY_THE_FLAME } from "../roof/night";
+import { THE_WALL_ALONE } from "../roof/night";
 import { drawRain } from "../roof/rain";
 import { createRoof } from "../roof/roof";
-import { facing } from "../roof/views";
+import { THE_WALL } from "../roof/views";
 import { BOX, LOOKS, dressed, type Who } from "./dressed";
-import { HAT, onBricks, paintShadows, type Shadow } from "./five-shadows";
+import { HAT, paintShadows, type Shadow } from "./five-shadows";
+import { createShadowLayer } from "./shadows-on-bricks";
 import { partyHat } from "./party-hat";
 import { takeOffVoltkitsHat } from "./voltkit-coat";
 
@@ -143,18 +144,17 @@ async function fiveShadows(): Promise<Drawn[]> {
     onWall = await paintShadows(SHADOW),
     small = plain(black, 300);
   const { canvas, c } = page(FRAME.width, FRAME.height, "#000");
-  const lens = facing(5.95, 5, { y: -1.7, horizon: 850 });
   createRoof().draw(
     c,
     createLighting(),
-    lens,
+    THE_WALL,
     {
-      night: BY_THE_FLAME,
+      night: THE_WALL_ALONE,
       ...{ stairsDoor: 0, houseDoor: 0, cabDoors: 0, sunk: 0 },
     },
-    { on: onWall(0.4).map((it) => ({ ...onBricks(it), near: -1.69 })) },
+    { on: [createShadowLayer()(onWall(0.4))] },
   );
-  drawRain(c, lens, 3.2, 1);
+  drawRain(c, THE_WALL, 3.2, 1);
   return [
     { name: "five-shadows-300px", url: small.toDataURL("image/png") },
     jpeg("five-shadows-black", plain(black, 2000)),

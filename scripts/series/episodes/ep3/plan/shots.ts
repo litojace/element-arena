@@ -428,7 +428,7 @@ export const SHOTS: readonly Shot[] = [
       quiet: 1.8,
     },
     {
-      ...{ key: "five-shadows", from: "facing", at: 5.75, wide: 5 },
+      ...{ key: "five-shadows", from: "facing", at: 5.75, wide: 4.9 },
       shows:
         "The wall alone: four big shadows sway; the fifth, high and apart at the left, does not",
       frame:

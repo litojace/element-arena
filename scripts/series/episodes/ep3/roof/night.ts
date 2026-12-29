@@ -38,6 +38,8 @@ export interface Night {
   rail: number;
   /** The one flame of the dark scene. */
   flame: number;
+  /** The glow round it, where the flame itself is in the picture. */
+  flameGlow: number;
   /** 0 night, 1 pale morning. */
   dawn: number;
   /** 0 dry to 1 steady rain. */
@@ -47,14 +49,20 @@ const all = (power: number) => Array.from({ length: CITY_ROWS }, () => power);
 export const NEON_NIGHT: Night = {
   ...{ cat: 1, ramen: 1, open: 1, lamps: 1, rows: all(1) },
   ...{ stairs: 1, elevator: 1, room: 1 },
-  ...{ rail: 0, flame: 0, dawn: 0, rain: 1 },
+  ...{ rail: 0, flame: 0, flameGlow: 0, dawn: 0, rain: 1 },
 };
 export const BLACKOUT: Night = {
   ...{ cat: 0, ramen: 0, open: 0, lamps: 0, rows: all(0) },
   ...{ stairs: 0, elevator: 0, room: 0 },
-  ...{ rail: 0, flame: 0, dawn: 0, rain: 1 },
+  ...{ rail: 0, flame: 0, flameGlow: 0, dawn: 0, rain: 1 },
 };
-export const BY_THE_FLAME: Night = { ...BLACKOUT, flame: 1 };
+export const BY_THE_FLAME: Night = { ...BLACKOUT, flame: 1, flameGlow: 1 };
+/** The shadows on the bricks: the flame is before the wall, on our side, and
+ *  out of the picture. It lights bricks and floor; no glow lies on a shadow. */
+export const THE_WALL_ALONE: Night = {
+  ...BY_THE_FLAME,
+  ...{ flame: 1.15, flameGlow: 0 },
+};
 export const DAWN: Night = {
   ...NEON_NIGHT,
   ...{ cat: 0.38, ramen: 0.34, open: 0.34, lamps: 0.3 },
@@ -199,7 +207,7 @@ export function roofGlows(n: Night): Glow[] {
       at: { x, y: RAIL.y + 0.12, up: 0.2 },
       ...{ reach: 0.3, color: RED, power: 0.5 * Math.max(n.lamps, n.dawn) },
     })),
-    { at: FLAME, reach: 0.75, color: FIRE, power: n.flame * 0.5 },
+    { at: FLAME, reach: 0.75, color: FIRE, power: n.flame * n.flameGlow * 0.5 },
   ];
 }
 export function drawGlow(

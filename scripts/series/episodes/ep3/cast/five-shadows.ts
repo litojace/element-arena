@@ -6,10 +6,10 @@ import type { Facing } from "../../../../../apps/client/src/animation/controller
 import { petSvgById } from "../../../../../apps/client/src/pets/pet-art";
 import { PET_SKINS } from "../../../../../packages/shared/src/pets";
 import { newCanvas, rasterize, type Picture } from "../../../engine/paint";
-import { facingUs, type Surface } from "../../ep2/kitchen/surfaces";
 import {
   AIR_CONDITIONERS,
   FIFTH,
+  FLAME,
   HOUSE,
   HUDDLE,
   shadowOnBricks,
@@ -26,9 +26,9 @@ const FEET = 178,
  *  duck cap only shows from the side. */
 const POSES: Record<Who, { facing: Facing; sits: number; sways: number }> = {
   mossloth: { facing: "down", sits: 0, sways: 0.9 },
-  voltkit: { facing: "down", sits: 0.2, sways: 1.2 },
-  coilemur: { facing: "down", sits: 0.2, sways: 1 },
-  pyranda: { facing: "right", sits: 0.2, sways: 1.1 },
+  voltkit: { facing: "down", sits: 0.1, sways: 1.2 },
+  coilemur: { facing: "down", sits: 0.1, sways: 1 },
+  pyranda: { facing: "right", sits: 0.1, sways: 1.1 },
 };
 /** Where the birthday hat sits on Voltkit, a little crooked. */
 export const HAT: Record<"front" | "side", Parameters<typeof partyHat>[0]> = {
@@ -39,6 +39,13 @@ export const HAT: Record<"front" | "side", Parameters<typeof partyHat>[0]> = {
 const PIP_TALL = 0.8,
   PIP_BOX = { x: 0, y: 0, w: 100, h: 100 },
   PIP_FEET = 92;
+/** It is turned a little and leans, or its two even leaves would read as a
+ *  bow: thrown like this, one stands higher than the other. */
+const PIP_LEANS = { turned: 24, tilted: 10 } as const;
+/** The flame is so many units across: the further off the bricks somebody is,
+ *  the wider the soft edge of the shadow. */
+const FLAME_WIDE = 0.08;
+const softAt = (y: number) => (FLAME_WIDE * (y - HOUSE.front)) / (FLAME.y - y);
 
 /** All of a picture in one color. */
 function outlineOf({ canvas: from, ...box }: Picture, color: string): Picture {
@@ -61,17 +68,18 @@ export interface Shadow {
   /** On the bricks: from left to right, from foot to top, in units. */
   x: readonly [number, number];
   up: readonly [number, number];
+  /** How wide its soft edge is, in units. */
+  soft: number;
 }
-/** Nothing is thrown under the floor: the wall ends there. */
-function aboveFloor(it: Shadow): Shadow {
-  const [foot, top] = it.up;
-  if (foot >= 0) return it;
-  const { canvas, c } = newCanvas(
-    it.art.width,
-    (it.art.height * top) / (top - foot),
-  );
-  c.drawImage(it.art, 0, 0);
-  return { ...it, art: canvas, up: [0, top] };
+/** Turned and leaning over its own feet. */
+function leaning({ canvas: from, ...box }: Picture): Picture {
+  const { canvas, c } = newCanvas(from.width, from.height),
+    feet = { x: from.width / 2, y: (from.height * PIP_FEET) / PIP_BOX.h };
+  c.translate(feet.x, feet.y);
+  c.rotate((PIP_LEANS.tilted * Math.PI) / 180);
+  c.scale(Math.cos((PIP_LEANS.turned * Math.PI) / 180), 1);
+  c.drawImage(from, -feet.x, -feet.y);
+  return { canvas, ...box };
 }
 /** The air conditioner's: its near edge is thrown higher than its far one. */
 function paintSeat(color: string): Shadow {
@@ -92,7 +100,7 @@ function paintSeat(color: string): Shadow {
   c.fill();
   return {
     ...{ name: "its seat", art: canvas },
-    ...{ x: [HOUSE.x0, far.x], up: [0, near.up] },
+    ...{ x: [HOUSE.x0, far.x], up: [0, near.up], soft: softAt(front) },
   };
 }
 export async function paintShadows(color: string) {
@@ -109,14 +117,16 @@ export async function paintShadows(color: string) {
   );
   const skin = PET_SKINS.find(({ species }) => species === "sproutling");
   if (!skin) throw new Error("Shadows: the game has no Sproutling");
-  const pip = outlineOf(
-    await rasterize(
-      "Pip",
-      petSvgById(skin.id, { scope: "pip" }),
-      PIP_BOX,
-      DENSE * 2,
+  const pip = leaning(
+    outlineOf(
+      await rasterize(
+        "Pip",
+        petSvgById(skin.id, { scope: "pip" }),
+        PIP_BOX,
+        DENSE * 2,
+      ),
+      color,
     ),
-    color,
   );
   const seat = paintSeat(color);
   const thrown = friends.map(({ name, canvas }): Shadow => {
@@ -129,7 +139,10 @@ export async function paintShadows(color: string) {
       });
     const a = at(BOX.x, BOX.y),
       b = at(BOX.x + BOX.w, BOX.y + BOX.h);
-    return aboveFloor({ name, art: canvas, x: [a.x, b.x], up: [b.up, a.up] });
+    return {
+      ...{ name, art: canvas, soft: softAt(spot.y) },
+      ...{ x: [a.x, b.x], up: [b.up, a.up] },
+    };
   });
   const pipAt = (x: number, y: number) =>
     shadowOnBricks({
@@ -140,7 +153,10 @@ export async function paintShadows(color: string) {
   const [a, b] = [pipAt(0, 0), pipAt(100, 100)];
   const still: Shadow[] = [
     seat,
-    { name: "the fifth", art: pip.canvas, x: [a.x, b.x], up: [b.up, a.up] },
+    {
+      ...{ name: "the fifth", art: pip.canvas, soft: softAt(FIFTH.y) },
+      ...{ x: [a.x, b.x], up: [b.up, a.up] },
+    },
   ];
   /** As the flame leans by `flicker` (-1 to 1) the four sway, each by its own
    *  share. The fifth never moves. */
@@ -152,8 +168,3 @@ export async function paintShadows(color: string) {
     }),
   ];
 }
-/** Laid on the bricks, a hair before them; nothing goes under the floor. */
-export const onBricks = (it: Shadow): Surface => ({
-  art: it.art,
-  corners: facingUs(it.x, HOUSE.front + 0.004, it.up),
-});
