@@ -34,12 +34,14 @@ for (const id of ITEMS)
     await openLobby(page);
     await page.waitForTimeout(1200);
     await shot("lobby");
-    await page.evaluate(() => void (window as any).__account.showProfile());
+    await page.click("#account-profile");
     await expect(page.locator(".pf-card-avatar").first()).toBeVisible();
     await settle(page);
     await shot("card");
-    await page.keyboard.press("Escape");
-    await page.evaluate(() => void (window as any).__account.showWardrobe());
+    // A second tap closes it.
+    await page.click("#account-profile");
+    await settle(page);
+    await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
     await page.click("[data-fit-slot=frame]");
     await page.click(`.fit-grid [data-ui-item=${id}]`);
     await settle(page);
