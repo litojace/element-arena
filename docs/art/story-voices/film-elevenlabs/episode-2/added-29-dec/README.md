@@ -8,4 +8,4 @@ notices the flour. Script: `docs/series/story-room/episode-2-what-they-hear.md`.
   0.09 s, then played 1.12 times as fast at the same pitch.
 
 Three takes each, 228 credits by the tool's prices. Words checked with a
-recognizer; nobody here can hear the acting. The owner's ear decides.
+recognizer. The owner listened and approved both the same day.
