@@ -72,7 +72,7 @@ export const PEEKING: SceneScript = {
     {
       at: PEEK.toBoth,
       until: PEEK.toBoth,
-      view: { x: 684, y: 465, zoom: 3.08 },
+      view: { x: 674, y: 502, zoom: 2.9 },
     },
     {
       at: PEEK.toPupils,
