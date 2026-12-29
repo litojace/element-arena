@@ -243,7 +243,7 @@ const blade = (k: Kit, t: Tones) => {
 const STEM =
   "M106 151Q126 156 141 145Q152 140 154 149Q154 163 136 167Q118 170 107 165Q98 158 106 151Z";
 /** From behind: from the middle of its back, under the blade. */
-const BEHIND: TailBehind = {
+export const TIDEFIN_BEHIND: TailBehind = {
   outer: [
     [86, 147],
     [87, 154],
@@ -266,6 +266,24 @@ const BEHIND: TailBehind = {
     [113.6, 146.4],
   ],
 };
+/** Out of a costume: slim where it leaves the cloth, the blade over it or not. */
+export const TIDEFIN_THROUGH_CLOTH: TailBehind = {
+  outer: [
+    [97.3, 158.6],
+    [102.4, 162.4],
+    [108.8, 165.8],
+    [116, 168.2],
+    [125, 169.2],
+  ],
+  stays: TIDEFIN_BEHIND.stays,
+  inner: [
+    [131, 149.4],
+    [121, 152],
+    [111.6, 151],
+    [102.9, 147.4],
+  ],
+  end: [96.4, 150.8],
+};
 const tail = (k: Kit, t: Tones, back: boolean) => {
   const coat = (root?: number) =>
     k.linear(
@@ -282,7 +300,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
     back
       ? drawnBehind(
           k,
-          BEHIND,
+          t.opening ? TIDEFIN_THROUGH_CLOTH : TIDEFIN_BEHIND,
           {
             fur: t.fur.mid,
             ink: t.fur.ink,

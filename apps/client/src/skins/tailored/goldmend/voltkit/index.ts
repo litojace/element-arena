@@ -1,11 +1,14 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import { VOLTKIT_TAIL } from "../../../../champion-redesign/plush/voltkit";
+import {
+  VOLTKIT_TAIL,
+  VOLTKIT_TAIL_BEHIND,
+} from "../../../../champion-redesign/plush/voltkit";
 import { cloakedWings, dressedChest } from "../../chest";
 import type { SleeveCut } from "../../sleeve";
 import type { TailoredCostume } from "../../types";
 import { vestedArms } from "../../vestment/arms";
 import { mantle } from "../../vestment/mantle";
-import { rings } from "../../vestment/rings";
+import { rings, ringsBehind } from "../../vestment/rings";
 import { slipper } from "../../vestment/slipper";
 import { thunderBell } from "./bell";
 import { headgear } from "./head";
@@ -46,7 +49,17 @@ export const THUNDERGLAZE: TailoredCostume = {
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
       legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
       ...cloakedWings(view, wings(view), cloak(view)),
-      tail: { over: () => rings(VOLTKIT_TAIL, 2 + view.stage, INK, WARE) },
+      tail: {
+        over: () =>
+          view.dir === "up"
+            ? ringsBehind(
+                { own: VOLTKIT_TAIL, behind: VOLTKIT_TAIL_BEHIND },
+                2 + view.stage,
+                INK,
+                WARE,
+              )
+            : rings(VOLTKIT_TAIL, 2 + view.stage, INK, WARE),
+      },
       ...dressedChest(view, {
         garment: robe(view),
         shoulders: (k) => mantle(k, view, WARE),

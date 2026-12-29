@@ -25,6 +25,8 @@ export interface TailBehind {
   outer: readonly Pt[];
   /** ...and back along the top to the near side. */
   inner: readonly Pt[];
+  /** Where the root rounds off, if not straight above its middle. */
+  end?: Pt;
 }
 /** What it is drawn in. */
 interface Coat {
@@ -92,7 +94,7 @@ export const drawnBehind = (
     [left, right] = [outer[0], near.at(-1)!];
   const middle = [(left[0] + right[0]) / 2, (left[1] + right[1]) / 2] as const,
     wide = Math.hypot(right[0] - left[0], right[1] - left[1]) / 2;
-  const top: Pt = [middle[0], middle[1] - wide * 0.45];
+  const top: Pt = tail.end ?? [middle[0], middle[1] - wide * 0.45];
   const shape = `${open([...edge, top])}Z`;
   const shadow = outer
     .slice(0, 5)

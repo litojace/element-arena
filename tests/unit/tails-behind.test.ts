@@ -3,11 +3,26 @@ import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import "../../apps/client/src/skins/tailored";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { alongSpine } from "../../apps/client/src/champion-redesign/kit";
-import { AURALYNX_TAIL_BEHIND } from "../../apps/client/src/champion-redesign/plush/auralynx";
+import {
+  AURALYNX_TAIL,
+  AURALYNX_TAIL_BEHIND,
+} from "../../apps/client/src/champion-redesign/plush/auralynx";
 import { COILEMUR_TAIL_BEHIND } from "../../apps/client/src/champion-redesign/plush/coilemur";
 import { PANGROVE_TAIL_BEHIND } from "../../apps/client/src/champion-redesign/plush/pangrove";
-import { PYRANDA_TAIL_BEHIND } from "../../apps/client/src/champion-redesign/plush/pyranda";
-import { sameOnBehind } from "../../apps/client/src/champion-redesign/plush/tail-behind";
+import {
+  PYRANDA_TAIL,
+  PYRANDA_TAIL_BEHIND,
+} from "../../apps/client/src/champion-redesign/plush/pyranda";
+import {
+  sameOnBehind,
+  type TailBehind,
+} from "../../apps/client/src/champion-redesign/plush/tail-behind";
+import {
+  TIDEFIN_BEHIND,
+  TIDEFIN_THROUGH_CLOTH,
+} from "../../apps/client/src/champion-redesign/plush/tidefin";
+import type { Porcelain } from "../../apps/client/src/skins/tailored/vestment/porcelain";
+import { ringsBehind } from "../../apps/client/src/skins/tailored/vestment/rings";
 import {
   BARE,
   openingOf,
@@ -83,5 +98,45 @@ describe("the opening a tail comes out of", () => {
         if (TRIMS[id]?.[look]) expect(drawn("up"), skin).toContain(trim!);
       }
     }
+  });
+});
+
+describe("Tidefin's root", () => {
+  // The LEAD, 28 Dec: with no blade over it the wide root lay on the clothes.
+  it("is slim where it leaves a costume", () => {
+    const root = (tail: TailBehind) => {
+      const [far, near] = [tail.outer[0]!, tail.inner.at(-1)!];
+      return Math.hypot(far[0] - near[0], far[1] - near[1]);
+    };
+    expect(root(TIDEFIN_THROUGH_CLOTH)).toBeLessThan(
+      root(TIDEFIN_BEHIND) * 0.5,
+    );
+    expect(TIDEFIN_THROUGH_CLOTH.stays).toBe(TIDEFIN_BEHIND.stays);
+  });
+});
+
+describe("a Goldmend's rings from behind", () => {
+  it.each([
+    ["voltkit", VOLTKIT_TAIL, VOLTKIT_TAIL_BEHIND],
+    ["pyranda", PYRANDA_TAIL.front, PYRANDA_TAIL_BEHIND],
+    ["auralynx", AURALYNX_TAIL, AURALYNX_TAIL_BEHIND],
+  ] as const)("%s: every end lies on the tail", (_, own, behind) => {
+    const spots = alongSpine(behind, 400);
+    const drawn = ringsBehind({ own, behind }, 4, "#000000", {
+      glaze: "#3399cc",
+    } as Porcelain);
+    const ends = [
+      ...drawn.matchAll(
+        /M([\d.-]+) ([\d.-]+)Q[\d.-]+ [\d.-]+ ([\d.-]+) ([\d.-]+)/g,
+      ),
+    ].flatMap(([, a, b, c, d]) => [
+      [Number(a), Number(b)] as const,
+      [Number(c), Number(d)] as const,
+    ]);
+    expect(ends.length).toBeGreaterThan(0);
+    for (const [x, y] of ends)
+      expect(
+        Math.min(...spots.map((s) => Math.hypot(s.x - x, s.y - y) - s.half)),
+      ).toBeLessThan(0);
   });
 });
