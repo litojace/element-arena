@@ -1,8 +1,8 @@
-> **Chủ game duyệt ĐỢT 1** (29/12/2026, khoảng 2:30 AM PT: "Duyệt đợt 1 Spire") và muốn **có luôn trong 2.0** ("làm lại spire để vô 2.0 luôn, delay xíu ko sao"). Đợt 2 và 3 chưa duyệt: xem lại sau 4 tuần của đợt 1. Hình 7 món còn chờ chọn mẫu.
+> **Chủ game duyệt CẢ BA ĐỢT, làm trong 2.0** (29/12/2026, khoảng 2:40 AM PT: "Duyệt đợt 1 Spire", "làm lại spire để vô 2.0 luôn, delay xíu ko sao", "làm hết đợt luôn"). Các đợt là thứ tự làm, không phải ba lần ra mắt. Hình các món còn chờ chọn mẫu.
 
 # Đề xuất: làm Spire đáng leo
 
-29/12/2026. Đợt 1 làm trong 2.0.
+29/12/2026. Cả ba đợt làm trong 2.0.
 
 ## Tóm tắt
 
@@ -104,13 +104,13 @@ Chưa làm bảng xếp hạng, vì ít người thì bảng trống. Khi có kh
 
 ## Biết là có hiệu quả bằng cách nào
 
-Xem sau 4 tuần của mỗi đợt, chỉ số tổng, không theo từng người:
+Xem sau 4 tuần từ khi 2.0 ra mắt, chỉ số tổng, không theo từng người:
 
 - Bao nhiêu người vào Spire ít nhất một lần.
 - Bao nhiêu người qua tầng 5 và tầng 10.
 - Bao nhiêu người quay lại tuần sau.
 
-Nếu đợt 1 xong mà vẫn ít người vào, thì vấn đề nằm ở chỗ người chơi không để ý tới Spire. Khi đó sửa lối vào trước, chưa làm đợt 3.
+Nếu vẫn ít người vào, thì vấn đề nằm ở chỗ người chơi không để ý tới Spire: sửa lối vào.
 
 ## Những gì chưa chắc
 
