@@ -270,6 +270,8 @@
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-rites .rites-title {
   font-weight: 400;
   letter-spacing: 0.03em;
+  /* Room for the accents of a capital (Ó, Ố) under the line above. */
+  margin-top: 2px;
 }
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-rites .rites-kicker {
   color: var(--el);

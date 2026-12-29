@@ -6,8 +6,10 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import {
+  askReducedMotion,
   box,
   createRoom,
+  exposeBattleGame,
   inside,
   openHub,
   openPlayPanel,
@@ -97,10 +99,100 @@ for (const size of SIZES)
             ).toBe(true);
           }
           await expectMarksWhole(page, `rares-${name}-${lang}-${size.name}`);
-          expect(await layoutProblems(page, { phone: size.phone, inset: size.inset })).toEqual([]);
+          expect(
+            await layoutProblems(page, {
+              phone: size.phone,
+              inset: size.inset,
+            }),
+          ).toEqual([]);
         }
         expect(errors).toEqual([]);
       } finally {
         await context.close();
       }
     });
+
+/**
+ * In a fight: the shield's plates, Hot Streak's flames, Dash Dancer's heels
+ * and Domino's blast, at every graphics level (CLAUDE.md, "Cosmetics show at
+ * every graphics level" and "Warnings stay full size").
+ */
+for (const level of ["high", "low", "reduced"] as const)
+  test(`the golden blessings in a fight, ${level}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await exposeBattleGame(page, "__fight");
+      await page.addInitScript(
+        (graphics) => localStorage.setItem("ea-graphics", graphics),
+        level === "low" ? "low" : "high",
+      );
+      const errors = await openHub(page);
+      await askReducedMotion(page, level === "reduced");
+      await page.evaluate(() =>
+        (window as any).__room("spire", { floor: 3, stage: "playing" }),
+      );
+      await openPlayPanel(page);
+      await createRoom(page);
+      await pushUntilBattle(page);
+      const wearing = (ward: number, hits: number) =>
+        page.evaluate(
+          ({ ward, hits }) => {
+            const w = window as any,
+              a = w.__spireArena,
+              r = a.rares;
+            a.raid.spire.blessings.me = { finish: 1, streak: 1, dancer: 1 };
+            const me = a.players.find((p: any) => p.id === "me");
+            Object.assign(me, { x: 660, y: 420, vx: 0, vy: 0 });
+            // Nobody near, so what is worn is what is looked at.
+            for (const p of a.players)
+              if (p.echo) Object.assign(p, { x: 1150, y: 420 });
+            r.wards.set("me", {
+              amount: r.full(me) * ward,
+              until: a.time + 60,
+              finish: true,
+            });
+            r.streaks.set("me", { hits, counted: a.time });
+            r.dashed.set("me", a.time + 60);
+            w.__spireStep(0.04);
+          },
+          { ward, hits },
+        );
+      await wearing(0.25, 4);
+      await page.waitForTimeout(1500);
+      await wearing(0.25, 4);
+      await page.waitForTimeout(400);
+      await snap(page, info, `rares-fight-${level}-full`);
+      await wearing(0.08, 1);
+      await page.waitForTimeout(400);
+      await snap(page, info, `rares-fight-${level}-worn`);
+      // Domino, picture after picture: the blast lasts under a second.
+      await page.evaluate(() => {
+        const w = window as any;
+        // Slowed down, so a slow renderer still shows it going off.
+        for (const s of w.__fight.scene.getScenes(true))
+          s.tweens.timeScale = 0.03;
+        w.__spireArena.event(
+          "burst",
+          { x: 860, y: 420 },
+          0xb79bff,
+          undefined,
+          "me",
+          "spire-domino",
+        );
+        w.__spireStep(0.04);
+      });
+      for (let i = 0; i < 4; i++)
+        await snap(page, info, `rares-fight-${level}-domino-${i}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

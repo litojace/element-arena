@@ -42,7 +42,7 @@ const PLATES = 8,
 export const wardPlates = (ward: number) =>
   Math.min(PLATES, Math.max(1, Math.ceil((ward / FULL_WARD) * PLATES)));
 
-const FLAME = 7;
+const FLAME = 9;
 const flamePoints = (x: number, y: number, s: number) => [
   { x: x + 0.05 * s, y: y - s },
   { x: x + 0.5 * s, y: y - 0.25 * s },
@@ -103,7 +103,7 @@ function drawWard(g: G, at: Wearer, plates: number, alpha: number) {
 function drawStreak(g: G, at: Wearer, hits: number, alpha: number) {
   const y = counterY(at.feetY, FLAME, at.echo) + counterHeight(at.passive);
   for (let i = 0; i < SPIRE_RARE.streak.most; i++) {
-    const x = at.x + (i - (SPIRE_RARE.streak.most - 1) / 2) * 13,
+    const x = at.x + (i - (SPIRE_RARE.streak.most - 1) / 2) * 15,
       flame = flamePoints(x, y, FLAME);
     g.fillStyle(i < hits ? 0xf2642d : INK, (i < hits ? 1 : 0.35) * alpha);
     g.fillPoints(flame, true);
@@ -134,44 +134,78 @@ function drawHeels(g: G, at: Wearer, alpha: number) {
   }
 }
 
-const BLAST_MS = 420;
-/** The dominoes a blast throws, or lays down with Reduce motion. */
-const TILES = [0xf7efdc, 0xffe0a3];
+const BLAST_MS = 420,
+  TILES_MS = 700;
+/** Half a domino's width and height, and the dominoes a blast throws. */
+const TILE = { w: 6.5, h: 12 },
+  THROWN = 7,
+  THROWN_LOW = 4;
 
-/** Domino: a foe goes off, and dominoes fly out of it. */
+/** One domino turned by `turn`: ivory, a bar across and a pip on each half. */
+function drawTile(g: G, x: number, y: number, turn: number, alpha: number) {
+  const cos = Math.cos(turn),
+    sin = Math.sin(turn),
+    on = (dx: number, dy: number) => ({
+      x: x + dx * cos - dy * sin,
+      y: y + dx * sin + dy * cos,
+    }),
+    { w, h } = TILE,
+    face = [on(-w, -h), on(w, -h), on(w, h), on(-w, h)];
+  g.fillStyle(0xf7efdc, alpha).fillPoints(face, true);
+  // Its shaded side, away from the light above.
+  g.fillStyle(0xcdb98f, alpha).fillPoints(
+    [on(w - 3, -h), on(w, -h), on(w, h), on(w - 3, h)],
+    true,
+  );
+  g.lineStyle(2.4, INK, alpha).strokePoints(face, true, true);
+  const from = on(-w, 0),
+    to = on(w, 0);
+  g.lineStyle(1.8, INK, alpha).lineBetween(from.x, from.y, to.x, to.y);
+  g.fillStyle(INK, alpha);
+  for (const half of [-h / 2, h / 2]) {
+    const pip = on(-0.5, half);
+    g.fillCircle(pip.x, pip.y, 2);
+  }
+}
+
+/** Domino: a foe goes off, and dominoes tumble out of it, all round. */
 function dominoBlast(
   scene: Phaser.Scene,
   fx: Fx,
   at: { x: number; y: number },
 ) {
-  const { radius } = SPIRE_RARE.domino;
-  shotOn(scene)(BLAST_MS, (k) => {
+  const { radius } = SPIRE_RARE.domino,
+    ground = at.y + 26,
+    shot = shotOn(scene);
+  shot(BLAST_MS, (k) => {
     // In over the first tenth, out over the rest: never a hard blink.
     const alpha = Math.min(1, k / 0.1) * (1 - k) ** 1.4,
       reach = fx.reduced ? radius : radius * (0.35 + 0.65 * (1 - (1 - k) ** 3)),
       ring = (width: number, color: number, a: number) =>
         fx.floorSolid
           .lineStyle(width, color, a * alpha)
-          .strokeEllipse(at.x, at.y + 26, reach * 2, groundHeight(reach * 2));
+          .strokeEllipse(at.x, ground, reach * 2, groundHeight(reach * 2));
     ring(12, INK, 0.5);
     ring(7, GOLD, 0.95);
     fx.glow(at.x, at.y, radius * 0.7, GOLD, 0.45 * alpha);
   });
-  fx.burst({
-    x: at.x,
-    y: at.y,
-    z: 18,
-    count: fx.lavish ? 9 : 5,
-    fixed: true,
-    kind: "debris",
-    color: TILES,
-    speed: [120, 260],
-    up: [120, 240],
-    life: [0.45, 0.75],
-    size: [4.5, 6.5],
-    grav: 720,
-    drag: 1.6,
-    bounce: 0.3,
+  const tiles = fx.lavish ? THROWN : THROWN_LOW;
+  shot(TILES_MS, (k) => {
+    const alpha = Math.min(1, k / 0.1, (1 - k) / 0.35),
+      // Reduce motion: they lie where they would land.
+      gone = fx.reduced ? 1 : 1 - (1 - k) ** 2;
+    for (let i = 0; i < tiles; i++) {
+      const way = ((i + 0.3) / tiles) * Math.PI * 2,
+        far = radius * (0.55 + 0.25 * (i % 2)) * gone,
+        high = fx.reduced ? 0 : 60 * Math.sin(Math.PI * Math.min(1, k * 1.25));
+      drawTile(
+        fx.solid,
+        at.x + Math.cos(way) * far,
+        ground + groundHeight(Math.sin(way) * far) - high,
+        way + (fx.reduced ? 0 : (1 - gone) * (i % 2 ? -7 : 7)),
+        alpha,
+      );
+    }
   });
 }
 
