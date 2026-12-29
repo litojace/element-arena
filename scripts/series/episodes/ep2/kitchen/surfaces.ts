@@ -16,6 +16,9 @@ export interface Surface {
   corners: Corners;
   /** It shines by itself, this much: fire, panes, a lit lampshade. */
   own?: number;
+  /** This share of the shade it stands in is kept off it, 0 to 1, as long as
+   *  the lamps are on: as lit as on the bench, under them. */
+  spared?: number;
   /** Painted anew every frame, on the same canvas: the cast. */
   moves?: boolean;
 }
@@ -111,6 +114,8 @@ export interface Lit {
 export interface RoomLight {
   /** What is there without any lamp. */
   dusk: readonly [number, number, number];
+  /** How bright the whole room is, 0 to 1: what `Surface.spared` spares. */
+  bright: number;
   lights: readonly Lit[];
 }
 const MOST_LIGHTS = 16;
@@ -123,7 +128,7 @@ const SHADERS = {
   // softly, so that two lamps on one spot never burn a hole in it.
   color: `precision highp float; varying vec2 on; varying vec3 here;
     uniform sampler2D art; uniform vec3 normal; uniform vec3 dusk;
-    uniform float own; uniform int count;
+    uniform float own; uniform float spared; uniform int count;
     uniform vec4 at[${MOST_LIGHTS}]; uniform vec4 color[${MOST_LIGHTS}];
     void main(){
       vec4 paint = texture2D(art, on);
@@ -138,6 +143,7 @@ const SHADERS = {
         light += color[i].rgb * k * k * (3.0 - 2.0 * k) * faces * (0.1 + 0.9 * under);
       }
       light = max(light, vec3(own));
+      light = mix(light, max(light, vec3(1.3, 1.2, 1.04)), spared);
       light = light / pow(1.0 + pow(light / 1.12, vec3(4.0)), vec3(0.25));
       gl_FragColor = vec4(min(paint.rgb * light, paint.aaa), paint.a);
     }`,
@@ -193,7 +199,11 @@ export function createSurfaces() {
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const asks = {
     ...{ normal: uniform("normal"), dusk: uniform("dusk") },
-    ...{ own: uniform("own"), count: uniform("count") },
+    ...{
+      own: uniform("own"),
+      spared: uniform("spared"),
+      count: uniform("count"),
+    },
     ...{ at: uniform("at"), color: uniform("color") },
   };
   gl.enable(gl.BLEND);
@@ -253,8 +263,9 @@ export function createSurfaces() {
       light(lit);
       gl.clear(gl.COLOR_BUFFER_BIT);
       for (const surface of surfaces) {
-        const { corners, own = 0 } = surface;
+        const { corners, own = 0, spared = 0 } = surface;
         gl.uniform1f(asks.own, own);
+        gl.uniform1f(asks.spared, spared * lit.bright);
         gl.uniform3fv(asks.normal, towardEye(corners, lens.eye));
         const values = ORDER.flatMap((i) => {
           const { x, y, far } = seen(lens, corners[i]);

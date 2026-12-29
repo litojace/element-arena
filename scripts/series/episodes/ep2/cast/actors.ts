@@ -108,6 +108,10 @@ const placed = (it: Actor): Placed => {
   return it.asInGame ? p : { ...p, arms: everyArm(p, poseOf(it)) };
 };
 
+/** How much of the floor's shade a figure is spared; and flour, the brightest
+ *  thing there is. */
+const SPARED = 0.5,
+  FLOUR_SPARED = 0.95;
 const shadowOfBox = (at: Place, box: HeldBox): InRoom => ({
   ...{ at: { ...at, x: at.x + box.x / CM }, shadow: BOX_SHADOW },
   ...{ surfaces: () => [], lights: [] },
@@ -223,7 +227,7 @@ export async function createActors(
         keep(figure, () => {
           drawFigure(studio, arms, p, hugs);
           if (box && !box.onHead && box.on === "far") drawsScrape(p, box)(c);
-          if (box?.onHead) drawBoxOnHead(studio, painted, p);
+          if (box?.onHead) drawBoxOnHead(studio, painted, p, box);
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
         });
         if (it.floured) {
@@ -253,7 +257,10 @@ export async function createActors(
           lights:
             it.id === "cindrake" ? flameLights(studio, p, it.at, it.flame) : [],
           surfaces: (lens) => [
-            { ...standing(lens, art(figure.canvas), it.at), moves: true },
+            {
+              ...standing(lens, art(figure.canvas), it.at),
+              ...{ moves: true, spared: it.floured ? FLOUR_SPARED : SPARED },
+            },
             {
               ...standing(lens, art(flame.canvas), it.at),
               ...{ own: FLAME_SHINES, moves: true },

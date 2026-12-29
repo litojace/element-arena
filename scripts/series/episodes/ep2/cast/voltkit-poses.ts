@@ -13,11 +13,12 @@ import {
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { BENCH } from "../kitchen-map";
 import { balancing, balancingToUs } from "../../ep1/balancing";
-import { bows, leansBack } from "./leaning";
+import { bows, leansBack, tilts } from "./leaning";
 import type { LinePose } from "./line-pose";
 
-/** Nine, on its crown, until the bench takes it. */
-const ON_HEAD = { onHead: true } as const,
+/** Nine, on its crown, until the bench takes it: it rocks one way as the head
+ *  gives the other. */
+const rocking = (tip: number) => ({ onHead: true, tip }) as const,
   PRESSED = { ears: EARS_OUT } as const;
 const AT_EASE = tailOf("voltkit", "rests");
 /** White all over, until it pats some of it off. */
@@ -67,6 +68,10 @@ const PLANTED: readonly LegPose[] = [
     ...{ toes: -1, sole: 0, near: true, down: true },
   },
 ];
+/** All of the far arm's reach: the near one's is half under its scarf. */
+const STRAIGHT_OUT = { upper: 90, fore: 94 } as const;
+/** The far paw up to a box that slips, beside its cheek. */
+const FAR_UP = { upper: 68, fore: 128 } as const;
 const HELD_ON = [
   arm("armL", { upper: 74, fore: 92 }),
   arm("armR", { upper: 44, fore: 98 }),
@@ -78,9 +83,10 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     line: "Find a building. Count the doors.",
     pose: {
       tail: TAILS.pleased,
-      ...{ facing: "down", mood: "happy", mouth: "agape", box: ON_HEAD },
-      arms: both(FRONT.hip, FRONT.offers),
+      ...{ facing: "down", mood: "happy", mouth: "agape", box: rocking(5) },
+      arms: both(FRONT.hip, FRONT.up),
       turned: PRESSED,
+      act: (s) => tilts(s, -4),
     },
   },
   {
@@ -88,8 +94,9 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     line: "We'll be done by eight.",
     pose: {
       tail: AT_EASE,
-      ...{ facing: "left", mood: "normal", mouth: "open", box: ON_HEAD },
-      arms: balancing(0),
+      ...{ facing: "left", mood: "normal", mouth: "open", box: rocking(-6) },
+      arms: [arm("armL", FAR_UP), balancing(0)[1]],
+      act: (s) => bows(s, -5),
     },
   },
   {
@@ -97,8 +104,8 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     line: "...Yes.",
     pose: {
       tail: TAILS.stiff,
-      ...{ facing: "down", mood: "surprised", gaze: "up-left" },
-      ...{ mouth: "forced", box: ON_HEAD, arms: balancingToUs() },
+      ...{ facing: "down", mood: "surprised", gaze: "left" },
+      ...{ mouth: "strained", box: rocking(-3), arms: balancingToUs() },
       turned: PRESSED,
       act: (s) => s.squash(0.97, 1.04),
     },
@@ -108,10 +115,13 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     line: "Delivery! Where's the last door?",
     pose: {
       tail: TAILS.pleased,
-      ...{ facing: "down", mood: "normal", mouth: "agape", box: ON_HEAD },
-      arms: both(FRONT.hip),
+      ...{ facing: "down", mood: "normal", mouth: "agape", box: rocking(-5) },
+      arms: both(FRONT.up, FRONT.hip),
       turned: PRESSED,
-      act: (s) => s.squash(1.03, 1.05),
+      act(s) {
+        s.squash(1.03, 1.05);
+        tilts(s, 4);
+      },
     },
   },
   {
@@ -134,9 +144,9 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     pose: {
       tail: TAILS.counters,
       ...{ facing: "left", mood: "determined", mouth: "open" },
-      arms: both(SIDE.farBehind, { upper: 44, fore: 96 }),
+      arms: both(STRAIGHT_OUT, SIDE.behind),
       legs: PLANTED,
-      act: (s) => leansBack(s, -6),
+      act: (s) => leansBack(s, -13),
     },
   },
   {

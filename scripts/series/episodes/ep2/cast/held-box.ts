@@ -16,6 +16,8 @@ import { CM } from "../kitchen/surfaces";
 /** On its crown, where episode 1 has it. */
 export interface BoxOnHead {
   onHead: true;
+  /** It rocks: so many degrees more than its head takes it, clockwise. */
+  tip?: number;
   number?: ChalkNumber;
 }
 export interface HeldBox {
@@ -43,13 +45,19 @@ const UNIT = (BOX.wide * CM) / (2 * (DRAWN.half + 3));
 
 /** So much of its head's own tilt the box on it goes along with. */
 const RIDES = 0.5;
-export function drawBoxOnHead(studio: Studio, box: Box, p: Placed) {
+export function drawBoxOnHead(
+  studio: Studio,
+  box: Box,
+  p: Placed,
+  { tip = 0 }: BoxOnHead,
+) {
   const { c, figures } = studio,
     { turn } = figures.joint(p.id, "head"),
     at = onCrown(p, turn);
   c.save();
   c.translate(at.x, at.y);
-  c.rotate(turn * RIDES);
+  // (It rocks on its lower corner, on the crown under it.)
+  c.rotate(turn * RIDES + (tip * Math.PI) / 180);
   c.scale((UNIT * p.tall) / CM, (UNIT * p.tall) / CM);
   put(c, box.body);
   put(c, box.lid);
@@ -81,20 +89,17 @@ export function boxOutline(p: Placed, box: HeldBox) {
   ].map(([x, y]) => frame.transformPoint({ x, y }));
 }
 
-/** Flour dust off the bench where its far edge scrapes along, in cm from that
- *  edge, the way it came from being ahead: puffs, and two marks behind. */
+/** Flour dust off the bench where its far edge scrapes along: low, soft puffs
+ *  along that edge and behind it, in cm from it. */
 const DUST = {
   puffs: [
-    { x: -3.5, y: -1.6, r: 2.6 },
-    { x: 0.5, y: -0.6, r: 1.9 },
-    { x: -7.5, y: -3.4, r: 1.7 },
-    { x: 4.5, y: -0.4, r: 1.3 },
+    { x: -4, up: 0.8, wide: 5, tall: 1.9 },
+    { x: 2, up: 0.4, wide: 7, tall: 1.7 },
+    { x: 10, up: 0.2, wide: 8, tall: 1.3 },
+    { x: 19, up: 0, wide: 8, tall: 0.9 },
   ],
-  marks: [
-    { from: 6, to: 20, y: 0.6 },
-    { from: 10, to: 27, y: 2.4 },
-  ],
-  ...{ fill: "#fffaf0", ink: "#8a6a4a", line: 0.5 },
+  color: "205, 184, 158",
+  thick: 0.7,
 } as const;
 export const drawsScrape =
   (p: Placed, held: HeldBox): Draw =>
@@ -107,27 +112,17 @@ export const drawsScrape =
     c.save();
     c.translate(edge.x, edge.y);
     c.scale(nearIsRight ? cm : -cm, cm);
-    c.lineCap = "round";
-    c.lineWidth = DUST.line;
-    c.strokeStyle = DUST.ink;
-    c.fillStyle = DUST.fill;
-    c.globalAlpha = 0.45;
-    for (const { from, to, y } of DUST.marks) {
-      c.beginPath();
-      c.moveTo(from, y);
-      c.lineTo(to, y);
-      c.stroke();
+    for (const { x, up, wide, tall } of DUST.puffs) {
+      c.save();
+      c.translate(x, -up);
+      c.scale(wide, tall);
+      const puff = c.createRadialGradient(0, 0, 0.25, 0, 0, 1);
+      puff.addColorStop(0, `rgba(${DUST.color}, ${DUST.thick})`);
+      puff.addColorStop(1, `rgba(${DUST.color}, 0)`);
+      c.fillStyle = puff;
+      c.fillRect(-1, -1, 2, 2);
+      c.restore();
     }
-    c.globalAlpha = 0.9;
-    // (All their lines, then all their fills: one cloud.)
-    const puffs = new Path2D();
-    for (const { x, y, r } of DUST.puffs) {
-      puffs.moveTo(x + r, y);
-      puffs.arc(x, y, r, 0, Math.PI * 2);
-    }
-    c.lineWidth = DUST.line * 2;
-    c.stroke(puffs);
-    c.fill(puffs);
     c.restore();
   };
 

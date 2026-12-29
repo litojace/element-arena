@@ -1,8 +1,10 @@
 /**
  * Somebody under flour: white over fur, scarf and goggles alike, the lines and
- * the form still there, the eyes and what it holds clean. It lies in patches
+ * the form still there, the eyes, the inside of the mouth and what it holds clean. It lies in patches
  * as it is patted off.
  */
+import { INSIDE, TONGUE } from "../../../engine/talking-heads";
+import { rgbOf } from "../../../engine/alone";
 import { clamp } from "../../../engine/time";
 
 /** Flour in light, and how much of a shade under it still shows. */
@@ -19,6 +21,17 @@ const GRAIN = 26;
 /** White at its thickest, so that whose fur it is can be told. */
 const THICK = 0.94;
 
+/** From the mouth's dark to its tongue, and so far off that line is still in
+ *  the mouth. */
+const [DARK, PINK] = [rgbOf(INSIDE), rgbOf(TONGUE)],
+  WAY = PINK.map((v, ch) => v - DARK[ch]),
+  WAY_LONG = WAY.reduce((sum, v) => sum + v * v, 0),
+  IN_MOUTH = 16;
+function isInMouth(r: number, g: number, b: number) {
+  const off = [r - DARK[0], g - DARK[1], b - DARK[2]],
+    k = clamp(off.reduce((sum, v, ch) => sum + v * WAY[ch], 0) / WAY_LONG);
+  return Math.hypot(...off.map((v, ch) => v - WAY[ch] * k)) < IN_MOUTH;
+}
 const soft = (from: number, to: number, v: number) => {
   const k = clamp((v - from) / (to - from));
   return k * k * (3 - 2 * k);
@@ -66,7 +79,7 @@ export function flour(
         Math.abs(data[i + 1] - kept[i + 1]) +
         Math.abs(data[i + 2] - kept[i + 2]) <
         24;
-    if (same) continue;
+    if (same || isInMouth(data[i], data[i + 1], data[i + 2])) continue;
     const n = i / 4,
       light = (0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255,
       k =

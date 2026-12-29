@@ -35,6 +35,7 @@ export const roomLight = (
   e: Evening,
   carried: readonly Lit[] = [],
 ): RoomLight => ({
+  bright: e.dusk * (e.lamps.reduce((sum, v) => sum + v, 0) / e.lamps.length),
   dusk: DUSK.map((v) => v * e.dusk) as unknown as RoomLight["dusk"],
   lights: [
     ...LAMPS.map((x, i): Lit => ({

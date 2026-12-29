@@ -9,3 +9,7 @@ export const leansBack = (s: MoveStage, degrees: number) =>
 export const bows = (s: MoveStage, degrees: number) => {
   s.p.head.rotation += (s.side * degrees * Math.PI) / 180;
 };
+/** From the front, its head tilts by so many degrees, clockwise. */
+export const tilts = (s: MoveStage, degrees: number) => {
+  s.p.head.rotation += (degrees * Math.PI) / 180;
+};
