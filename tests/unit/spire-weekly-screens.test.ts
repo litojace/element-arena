@@ -10,8 +10,11 @@ import {
   echoSize,
   shownFloor,
 } from "../../apps/client/src/spire/weekly/challenge";
+import { weeklyRecord } from "../../apps/client/src/spire/weekly/record";
 import { weeklyModel, weeklyTab } from "../../apps/client/src/spire/weekly/tab";
 import { spireOverlay } from "../../apps/client/src/spire-ui";
+import { floorName } from "../../apps/client/src/spire-climb";
+import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { SpireSetClaim } from "../../packages/shared/src/spire-floor-set";
 import {
@@ -156,13 +159,19 @@ describe("the challenge's room", () => {
     expect(card.title).toBe("Big Friends");
     expect(card.kicker).toBe("Weekly challenge · Hard");
     expect(text(card.body)).toContain("Floor 1/5");
+    // Its Echoes are out.
+    s.raid!.spire!.echoesLeft = 2;
     const hud = raidHudView({ ...s, phase: "playing" }, s.players[0]);
     expect(hud.title).toBe("BIG FRIENDS");
+    // The bar says "Floor 1/5"; the line under it only names the floor.
+    expect(hud.spire?.line).toContain("Floor 1/5");
+    expect(hud.cue).toBe(floorName(SPIRE_FLOORS[s.raid!.spire!.floor]));
   });
 });
 
 describe("the challenge's results", () => {
-  const end = (state: Snapshot) => weeklyEnd({ state, myId: "me" });
+  const end = (state: Snapshot, weekly?: SpireWeeklyProgress) =>
+    weeklyEnd({ state, myId: "me", viewer: { weekly } });
 
   it("won: the coins, the shards, the title and the weeks", () => {
     const v = end(
@@ -189,8 +198,48 @@ describe("the challenge's results", () => {
       mood: "loss",
       title: "The Echoes held floor 3 of 5",
     });
-    expect(v.rewards.map((r) => r.gain ?? r.name)).toEqual(["+30", "2/5"]);
-    expect(v.note?.text).toBe("Floor 4 pays 40 coins, once a week.");
+    expect(v.rewards.map((r) => r.gain ?? r.name)).toEqual([
+      "+30",
+      "2/5",
+      "3/4",
+    ]);
+    expect(v.note?.text).toContain("Floor 4 pays 40 coins");
+    expect(v.ready).toBe("From floor 1");
+  });
+  it("lost with nothing new paid: the weeks and the floor the account lacks", () => {
+    const s = finished(false, 2);
+    s.raid!.spire!.set!.saves = [];
+    const v = end(s, progress({ places: [1, 2, 3, 4], weeks: 2 }));
+    expect(v.rewards.map((r) => r.name)).toEqual(["2/5", "2/4"]);
+    expect(v.note?.text).toContain("Floor 5 pays 80 coins");
+  });
+  it("says plainly that going again pays nothing once the week is done", () => {
+    const done = progress({ places: [1, 2, 3, 4, 5] });
+    for (const v of [
+      end(finished(false, 2), done),
+      end(finished(true, 5), undefined),
+    ])
+      expect(v).toMatchObject({
+        ready: "Pays nothing more this week",
+        note: { text: expect.stringContaining("Every prize this week") },
+      });
+  });
+  it("hands the account what the run saved, once", () => {
+    const { set } = finished(true, 5, { weeks: 4, mark: true }).raid!.spire!,
+      after = weeklyRecord(progress({ hardWeeks: 1 }), set!, "me");
+    expect(after).toEqual({
+      week: WEEK.week,
+      places: [1, 2, 3, 4, 5],
+      hard: true,
+      weeks: 4,
+      hardWeeks: 2,
+    });
+    expect(weeklyRecord(after, set!, "me")).toEqual(after);
+    // Last week's copy keeps its weeks, never its floors.
+    set!.saves = [];
+    expect(
+      weeklyRecord(progress({ week: "2026-12-28", hard: true }), set!, "me"),
+    ).toMatchObject({ week: WEEK.week, places: [], hard: false, weeks: 3 });
   });
   it("says so when a floor could not be saved", () => {
     const s = finished(true, 5);

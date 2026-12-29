@@ -40,7 +40,6 @@ export const weekly = {
   "weekly.once": "Each prize is paid once a week, on Normal or Hard.",
   "weekly.allDone":
     "Every prize this week is yours. See you Monday for a new rule!",
-  "weekly.weeks": "Weeks finished",
   "weekly.weeksDone.one": "{n} week finished",
   "weekly.weeksDone.other": "{n} weeks finished",
   "weekly.next.one": "{n} more week for the title",
@@ -49,18 +48,16 @@ export const weekly = {
   "weekly.normal": "Normal",
   "weekly.hard": "Hard",
   "weekly.hard.how":
-    "Hard brings tougher Echoes, the same prizes, and a mark that says you did it.",
+    "Hard brings tougher Echoes, the same prizes, and a mark to show off.",
   "weekly.hard.locked": "Clear floor {floor} of the climb to open Hard.",
   "weekly.hard.done": "Beaten on Hard this week",
-  "weekly.hard.weeks.one": "{n} week beaten on Hard",
-  "weekly.hard.weeks.other": "{n} weeks beaten on Hard",
+  "weekly.hard.weeks": "{n} on Hard",
   "weekly.start.solo": "Play the challenge",
   "weekly.start.party": "Play with party",
   "weekly.note.solo": "Just you · about 10 minutes",
   "weekly.note.seats": "{size} of {seats} seats · about 10 minutes",
   "weekly.note.room": "A room for up to {seats} · about 10 minutes",
-  "weekly.loss":
-    "Lose again and the run ends. Cleared floors keep their prizes, and you can retry all week.",
+  "weekly.loss": "Prizes you win stay yours, and you can retry all week.",
   "weekly.brief.label": "Challenge briefing",
   "weekly.brief.ready": "I’m ready — start the challenge",
   "weekly.room": "Weekly challenge · {rule}",
@@ -74,6 +71,9 @@ export const weekly = {
   "weekly.end.saveFailed":
     "Some floors couldn't be saved, so their prizes aren't here yet.",
   "weekly.end.weeks": "Weeks finished",
-  "weekly.end.next": "Floor {place} pays {coins} coins, once a week.",
+  "weekly.end.next":
+    "One more try! Floor {place} pays {coins} coins, and you can go all week.",
   "weekly.end.mark": "Hard mark earned this week!",
+  "weekly.end.paid": "Pays nothing more this week",
+  "weekly.end.toTitle": "Weeks for the title",
 };

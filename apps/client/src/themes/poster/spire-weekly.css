@@ -1,6 +1,6 @@
 /* The weekly challenge's tab on the Spire's page (spire/weekly/tab.ts): the
    rule's name over its one line, the five floors with what each pays, the
-   difficulty and the weeks you finished. Words are read, not pressed: no
+   difficulty. Words are read, not pressed: no
    ink box, one edge in the Spire's violet. The floors use the climb's route
    shapes: a circle for waves, a diamond for the captain. */
 :root[data-ui="poster"] .wk-rule {
@@ -141,41 +141,24 @@
   align-items: center;
   gap: 6px 12px;
 }
-:root[data-ui="poster"] .wk-level .ui-tag {
-  grid-column: 1 / -1;
-  justify-self: start;
-}
 
-:root[data-ui="poster"] .wk-weeks {
-  display: grid;
-  gap: 6px;
-}
-:root[data-ui="poster"] .wk-weeks progress {
-  width: 100%;
-  height: 6px;
-  border: 0;
-  background: var(--ink-3);
-  appearance: none;
-}
-:root[data-ui="poster"] .wk-weeks progress::-webkit-progress-bar {
-  background: var(--ink-3);
-}
-:root[data-ui="poster"] .wk-weeks progress::-webkit-progress-value {
-  background: var(--mode-spire);
-}
-:root[data-ui="poster"] .wk-weeks progress::-moz-progress-bar {
-  background: var(--mode-spire);
-}
+/* The weeks finished, and what more of them give: beside the rule. */
 :root[data-ui="poster"] .wk-goal {
+  display: grid;
+  justify-items: end;
+  justify-self: end;
+  gap: 4px;
+  margin-left: 16px;
+  color: var(--paper);
+  font-size: var(--fs-small);
+}
+:root[data-ui="poster"] .wk-goal > p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  justify-self: end;
   gap: 4px 10px;
-  margin: 0 0 0 16px;
-  color: var(--paper);
-  font-size: var(--fs-small);
+  margin: 0;
 }
 
 /* Phones: the rule, the floors and the difficulty in one view. */

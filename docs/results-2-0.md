@@ -116,7 +116,7 @@ ready).
 | ☑     | "A new climb from floor 1", blessings owed, who's ready  | over the main button; Details                                    |
 | ☑     | Climb again / Waiting, Change setup, Return to menu      | main, Details, leave                                             |
 | T     | (new) How much of the boss was left                      | the line under a loss; the climb time is in Details              |
-| T     | (new) The Spire's next prize and the floors to go        | its own row, always on the front (`EndView.prize`)               |
+| T     | (new) The Spire's next prize; a tap shows it large       | its own row, always on the front (`EndView.prize`)               |
 | T     | (new) A prize won: the reveal over the screen, Equip now | `spire/prize/reveal.ts`                                          |
 
 ### Story

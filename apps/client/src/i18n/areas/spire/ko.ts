@@ -8,6 +8,8 @@ const lines: Lines<typeof spire> = {
   "spire.prize.next": "다음 보상 · {floor}층",
   "spire.prize.toGo.one": "1층 남음",
   "spire.prize.toGo.other": "{n}층 남음",
+  "spire.prize.up.one": "1층 더 위",
+  "spire.prize.up.other": "{n}층 더 위",
   "spire.prize.source": "Spire · {floor}층",
   "spire.prize.what": "어떤 보상?",
   "spire.prize.yourFloor": "내 최고 층",
@@ -272,8 +274,6 @@ const lines: Lines<typeof spire> = {
   "spire.cue.borrowed": "에코 대장 · 빌려 온 기술: {borrowed}",
   "spire.cue.spawning": "에코가 나타나고 있어요 — 준비해요!",
   "spire.cue.waveBeaten": "웨이브 격파 — 더 와요!",
-  "spire.cue.climbFloor": "Spire · {floor}층: {name}",
-  "spire.cue.floor": "{floor}층: {name}",
   "spire.cue.waits": "{floor}층: 꼭대기에서 {boss} 대기 중!",
   "spire.cue.help": "지원 요청! {name}",
   "spire.tip.echoesHeld":

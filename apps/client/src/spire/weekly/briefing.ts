@@ -32,13 +32,8 @@ export function challengeBriefing(
     floor: `${c.place}/${c.of}`,
     name: esc(floorName(o.floor)),
   });
+  // Two: a phone shows them whole. The blessing cards explain themselves.
   const rules = [
-    rule(
-      "sparkle",
-      t("spire.brief.blessingAfter", {
-        blessing: `<b>${t("spire.brief.blessingWord")}</b>`,
-      }),
-    ),
     secondTryRule(climb),
     rule(
       "again",

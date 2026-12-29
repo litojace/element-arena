@@ -30,6 +30,8 @@ export const spire = {
   "spire.prize.next": "Next prize · floor {floor}",
   "spire.prize.toGo.one": "1 floor to go",
   "spire.prize.toGo.other": "{n} floors to go",
+  "spire.prize.up.one": "1 floor up",
+  "spire.prize.up.other": "{n} floors up",
   "spire.prize.source": "The Spire · floor {floor}",
   "spire.prize.what": "What it is",
   "spire.prize.yourFloor": "Your highest floor",
@@ -326,8 +328,6 @@ export const spire = {
   "spire.cue.borrowed": "Echo Captain · it borrowed {borrowed}",
   "spire.cue.spawning": "Echoes are taking shape — get ready!",
   "spire.cue.waveBeaten": "Wave down — more on the way!",
-  "spire.cue.climbFloor": "The Spire · Floor {floor}: {name}",
-  "spire.cue.floor": "Floor {floor}: {name}",
   "spire.cue.waits": "Floor {floor}: {boss} waits at the top.",
   "spire.cue.help": "{name} calls for help!",
   "spire.tip.echoesHeld":

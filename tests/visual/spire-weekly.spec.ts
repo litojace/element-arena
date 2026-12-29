@@ -104,6 +104,11 @@ async function fight(page: Page, o: object) {
   // is the harness's, and would cover what we look at.
   await expect(page.locator("#toast")).not.toHaveClass(/show/);
 }
+/** How much of the briefing's words is out of sight (px). */
+const briefingHidden = (page: Page) =>
+  page
+    .locator("#arena-overlay .spire-briefing")
+    .evaluate((el) => el.scrollHeight - el.clientHeight);
 /** The same room, further on. */
 const show = (page: Page, o: object) =>
   page.evaluate((o) => {
@@ -122,10 +127,10 @@ for (const size of SIZES)
       await expect(tab.locator(".wk-floor.is-next")).toHaveCount(1);
       await expect(tab.locator(".wk-floor").last()).toContainText("80");
       await expect(tab.locator(".wk-goal")).toContainText("Rule Bender");
-      // The rule, what more weeks give and all five floors with their prizes
-      // need no scrolling.
+      // The rule, what more weeks give, all five floors with their prizes and
+      // the difficulty need no scrolling: nothing is cut at the fold.
       const body = (await tab.boundingBox())!;
-      for (const part of [".wk-goal", ".wk-floors"]) {
+      for (const part of [".wk-goal", ".wk-floors", ".wk-level"]) {
         const box = (await tab.locator(part).boundingBox())!;
         expect(box.y + box.height).toBeLessThanOrEqual(body.y + body.height);
       }
@@ -133,9 +138,6 @@ for (const size of SIZES)
         await layoutProblems(page, { phone: size.phone, inset: size.inset }),
       ).toEqual([]);
       await snap(page, info, `weekly-tab-${size.name}`);
-      await tab.evaluate((el) => (el.scrollTop = el.scrollHeight));
-      await settle(page);
-      await snap(page, info, `weekly-tab-end-${size.name}`);
       expect(errors).toEqual([]);
     } finally {
       await close();
@@ -241,6 +243,8 @@ for (const size of [SIZES[0], SMALL])
       );
       await expect(overlay).toContainText("Floor 1/5");
       await settle(page);
+      // Every rule whole, with nothing to scroll.
+      expect(await briefingHidden(page)).toBeLessThanOrEqual(1);
       await snap(page, info, `weekly-briefing-${size.name}`);
       await show(page, { stage: "playing", weekly: { rule: "big-friends" } });
       await expect(page.locator('#raid-hud [data-hud="phase"]')).toHaveText(
@@ -325,6 +329,7 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"]) {
       await fight(page, { stage: "briefing", weekly });
       await expect(page.locator("#arena-overlay .rc-body")).toBeVisible();
       await look(page, info, "briefing");
+      expect(await briefingHidden(page)).toBeLessThanOrEqual(1);
       await show(page, { stage: "finished", weekly });
       await expect(page.locator("#arena-overlay .rx h2")).toBeVisible();
       await page.waitForTimeout(1500);

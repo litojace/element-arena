@@ -37,7 +37,6 @@ const lines: Lines<typeof weekly> = {
   "weekly.once": "Cada premio se paga una vez por semana, en Normal o Difícil.",
   "weekly.allDone":
     "Ya tienes todos los premios de la semana. ¡El lunes hay regla nueva!",
-  "weekly.weeks": "Semanas completadas",
   "weekly.weeksDone.one": "{n} semana completada",
   "weekly.weeksDone.other": "{n} semanas completadas",
   "weekly.next.one": "Falta {n} semana para el título",
@@ -46,19 +45,18 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "Normal",
   "weekly.hard": "Difícil",
   "weekly.hard.how":
-    "Difícil trae Ecos más duros, los mismos premios y una marca que dice que pudiste.",
+    "Difícil trae Ecos más duros, los mismos premios y una marca para presumir.",
   "weekly.hard.locked":
     "Supera el piso {floor} de la escalada para abrir Difícil.",
   "weekly.hard.done": "Superado en Difícil esta semana",
-  "weekly.hard.weeks.one": "{n} semana superada en Difícil",
-  "weekly.hard.weeks.other": "{n} semanas superadas en Difícil",
+  "weekly.hard.weeks": "{n} en Difícil",
   "weekly.start.solo": "Jugar el desafío",
   "weekly.start.party": "Jugar en grupo",
   "weekly.note.solo": "Solo tú · unos 10 minutos",
   "weekly.note.seats": "{size} de {seats} lugares · unos 10 minutos",
   "weekly.note.room": "Sala para hasta {seats} · unos 10 minutos",
   "weekly.loss":
-    "Si pierdes otra vez, se acaba el intento. Los pisos superados conservan su premio y puedes reintentar toda la semana.",
+    "Los premios que ganes son tuyos y puedes reintentar toda la semana.",
   "weekly.brief.label": "Resumen del desafío",
   "weekly.brief.ready": "¡Listo! A empezar el desafío",
   "weekly.room": "Desafío semanal · {rule}",
@@ -72,7 +70,10 @@ const lines: Lines<typeof weekly> = {
   "weekly.end.saveFailed":
     "Algunos pisos no se pudieron guardar, así que faltan sus premios.",
   "weekly.end.weeks": "Semanas completadas",
-  "weekly.end.next": "El piso {place} da {coins} monedas, una vez por semana.",
+  "weekly.end.next":
+    "¡Una más! El piso {place} da {coins} monedas y tienes toda la semana.",
   "weekly.end.mark": "¡Ganaste la marca de Difícil!",
+  "weekly.end.paid": "Sin más premios esta semana",
+  "weekly.end.toTitle": "Semanas para el título",
 };
 export default lines;

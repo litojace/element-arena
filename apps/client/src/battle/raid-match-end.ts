@@ -5,6 +5,7 @@ import { setOverlayMarks } from "../overlay";
 import { raidEnd } from "../results/end/raid-end";
 import { spireEnd } from "../results/end/spire-end";
 import { weeklyEnd } from "../results/end/weekly-end";
+import type { SpireViewer } from "../spire/viewer";
 import { challengeOf } from "../spire/weekly/challenge";
 import { showResults } from "../results/screen/results-screen";
 import { resultSerial } from "./battle-state";
@@ -14,8 +15,7 @@ export function renderRaidEnd(
   s: Snapshot,
   myId: string,
   journey: Journey | undefined,
-  /** Your highest Spire floor, where the account knows it. */
-  spireFloor?: number,
+  viewer: SpireViewer = {},
 ) {
   setOverlayMarks(overlay, {
     "is-results": true,
@@ -24,9 +24,9 @@ export function renderRaidEnd(
     "raid-victory-reveal": s.raid?.result === "victory",
   });
   const view = challengeOf(s.raid?.spire)
-    ? weeklyEnd({ state: s, myId })
+    ? weeklyEnd({ state: s, myId, viewer })
     : s.raid?.spire
-      ? spireEnd({ state: s, myId, highest: spireFloor })
+      ? spireEnd({ state: s, myId, viewer })
       : raidEnd({ state: s, myId, journey });
   showResults(overlay, view, {
     key: `${s.code}:${resultSerial}`,

@@ -96,10 +96,22 @@ for (const size of SIZES)
       await settle(page);
       // In sight as the page opens, with nothing scrolled.
       const body = (await page
-          .locator('[data-raid-region="body"]')
-          .boundingBox())!,
-        row = (await prize.boundingBox())!;
-      expect(row.y + row.height).toBeLessThanOrEqual(body.y + body.height);
+        .locator('[data-raid-region="body"]')
+        .boundingBox())!;
+      for (const part of [
+        prize,
+        page.locator(".sp-preview h3"),
+        page.locator(".sp-preview .ui-kicker"),
+      ]) {
+        const box = (await part.boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(body.y + body.height);
+      }
+      // Big enough to want: a frame, round your own avatar.
+      const art = prize.locator(".sp-prize-art");
+      expect((await art.boundingBox())!.width).toBeGreaterThanOrEqual(60);
+      await expect(
+        art.locator('[data-cosmetic="spire-stairwell-frame"] img'),
+      ).toBeVisible();
       expect(
         await layoutProblems(page, { phone: size.phone, inset: size.inset }),
       ).toEqual([]);
@@ -126,7 +138,7 @@ for (const size of SIZES)
       await blessings(page);
       const foot = page.locator(".rites-foot .sp-prize");
       // Floor 7 has just fallen: counted before the record is read again.
-      await expect(foot).toContainText("3 floors to go");
+      await expect(foot).toContainText("3 floors up");
       await settle(page);
       expect(
         await layoutProblems(page, { phone: size.phone, inset: size.inset }),
@@ -160,7 +172,7 @@ for (const size of SIZES)
         "Ascendant Prismell had 23% left",
       );
       await expect(end.locator(".sp-prize")).toContainText("Guard of Honor");
-      await expect(end.locator(".sp-prize")).toContainText("1 floor to go");
+      await expect(end.locator(".sp-prize")).toContainText("1 floor up");
       await expect(end.locator(".rx-go")).toContainText("From floor 46");
       await expect(end.locator("#raid-retry")).toBeEnabled();
       await page.waitForTimeout(1500);
@@ -171,6 +183,14 @@ for (const size of SIZES)
         }),
       ).toEqual([]);
       await snap(page, info, `prize-held-${size.name}`);
+      // A tap shows it large, over the results.
+      await end.locator("[data-spire-prize]").click();
+      const large = page.locator("[data-item-preview]");
+      await expect(large).toContainText("Guard of Honor");
+      await settle(page);
+      await snap(page, info, `prize-held-large-${size.name}`);
+      await large.locator("[data-ip-close]").click();
+      await expect(large).toHaveCount(0);
       expect(await detailsText(page)).toContain("Climb time");
     } finally {
       await close();

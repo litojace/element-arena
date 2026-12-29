@@ -8,6 +8,8 @@ const lines: Lines<typeof spire> = {
   "spire.prize.next": "Próximo premio · piso {floor}",
   "spire.prize.toGo.one": "Falta 1 piso",
   "spire.prize.toGo.other": "Faltan {n} pisos",
+  "spire.prize.up.one": "1 piso más arriba",
+  "spire.prize.up.other": "{n} pisos más arriba",
   "spire.prize.source": "La Spire · piso {floor}",
   "spire.prize.what": "Qué es",
   "spire.prize.yourFloor": "Tu piso más alto",
@@ -276,8 +278,6 @@ const lines: Lines<typeof spire> = {
   "spire.cue.borrowed": "Capitán Eco · usa {borrowed}",
   "spire.cue.spawning": "¡Los Ecos están tomando forma, prepárate!",
   "spire.cue.waveBeaten": "¡Oleada vencida, vienen más!",
-  "spire.cue.climbFloor": "La Spire · Piso {floor}: {name}",
-  "spire.cue.floor": "Piso {floor}: {name}",
   "spire.cue.waits": "Piso {floor}: {boss} te espera en la cima.",
   "spire.cue.help": "¡{name} pide refuerzos!",
   "spire.tip.echoesHeld":

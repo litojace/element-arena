@@ -38,7 +38,6 @@ const lines: Lines<typeof weekly> = {
     "Mỗi phần thưởng nhận một lần mỗi tuần, chơi Thường hay Khó đều được.",
   "weekly.allDone":
     "Bạn nhận hết thưởng tuần này rồi. Thứ Hai có luật mới nha!",
-  "weekly.weeks": "Số tuần đã xong",
   "weekly.weeksDone.one": "Đã xong {n} tuần",
   "weekly.weeksDone.other": "Đã xong {n} tuần",
   "weekly.next.one": "Còn {n} tuần nữa là có danh hiệu",
@@ -47,18 +46,16 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "Thường",
   "weekly.hard": "Khó",
   "weekly.hard.how":
-    "Khó có Echo mạnh hơn, thưởng vẫn vậy, thêm một dấu ghi nhận bạn đã làm được.",
+    "Khó có Echo mạnh hơn, thưởng vẫn vậy, kèm dấu chứng nhận cho bạn khoe.",
   "weekly.hard.locked": "Leo qua tầng {floor} để mở Khó.",
   "weekly.hard.done": "Tuần này đã thắng Khó",
-  "weekly.hard.weeks.one": "Đã thắng Khó {n} tuần",
-  "weekly.hard.weeks.other": "Đã thắng Khó {n} tuần",
+  "weekly.hard.weeks": "{n} tuần Khó",
   "weekly.start.solo": "Chơi thử thách",
   "weekly.start.party": "Chơi cùng tổ đội",
   "weekly.note.solo": "Một mình bạn · khoảng 10 phút",
   "weekly.note.seats": "{size}/{seats} chỗ · khoảng 10 phút",
   "weekly.note.room": "Phòng tối đa {seats} người · khoảng 10 phút",
-  "weekly.loss":
-    "Thua lần nữa là hết lượt. Tầng đã qua vẫn giữ thưởng, và cả tuần cứ thử lại thoải mái.",
+  "weekly.loss": "Thưởng đã nhận vẫn giữ, cả tuần cứ thử lại thoải mái.",
   "weekly.brief.label": "Hướng dẫn thử thách",
   "weekly.brief.ready": "Sẵn sàng — bắt đầu thử thách",
   "weekly.room": "Thử thách tuần · {rule}",
@@ -71,7 +68,10 @@ const lines: Lines<typeof weekly> = {
   "weekly.end.saved": "Đã lưu vào tài khoản.",
   "weekly.end.saveFailed": "Một số tầng chưa lưu được nên chưa có thưởng.",
   "weekly.end.weeks": "Số tuần đã xong",
-  "weekly.end.next": "Tầng {place} thưởng {coins} xu, mỗi tuần một lần.",
+  "weekly.end.next":
+    "Thêm lần nữa nha! Qua tầng {place} được {coins} xu, cả tuần thử lúc nào cũng được.",
   "weekly.end.mark": "Đã có dấu Khó tuần này!",
+  "weekly.end.paid": "Tuần này hết thưởng rồi",
+  "weekly.end.toTitle": "Số tuần để có danh hiệu",
 };
 export default lines;

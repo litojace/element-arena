@@ -39,7 +39,6 @@ body.battle-raid
 }
 .spire-waves {
   display: grid;
-  gap: 4px;
   margin: 8px 0;
   padding: 0;
   list-style: none;
@@ -51,16 +50,6 @@ body.battle-raid
      its description and ミラーチャージ broke before its last letters. */
   grid-template-columns: 8em minmax(0, 1fr);
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px solid #a78bff33;
-  background: #1a1433b3;
-}
-.spire-waves b {
-  color: #d9ccff;
-}
-.spire-waves small {
-  color: #b4a8d8;
 }
 .spire-lead {
   margin: 0 0 6px;
@@ -128,9 +117,6 @@ body.battle-raid
 @media (max-height: 500px), (max-width: 700px) {
   .raid-rite-copy small.spire-blessing-tag {
     display: none;
-  }
-  .spire-waves li {
-    padding: 3px 8px;
   }
 }
 

@@ -4,13 +4,10 @@
  */
 import type { Snapshot } from "@arena/shared";
 import { SPIRE_FLOORS } from "../../../../../packages/shared/src/spire";
-import type {
-  SpireSetClaim,
-  SpireSetState,
-} from "../../../../../packages/shared/src/spire-floor-set";
+import type { SpireSetState } from "../../../../../packages/shared/src/spire-floor-set";
 import {
   nextWeeklyPrize,
-  SPIRE_WEEKLY_REWARDS,
+  type SpireWeeklyProgress,
 } from "../../../../../packages/shared/src/spire-weekly";
 import { t } from "../../i18n";
 import { floorName, held } from "../../spire-climb";
@@ -20,6 +17,8 @@ import {
   challengeTitle,
   type Challenge,
 } from "../../spire/weekly/challenge";
+import { nextPaidFloor, weeklyRecord } from "../../spire/weekly/record";
+import type { SpireViewer } from "../../spire/viewer";
 import { weeklyLevelName } from "../../spire/weekly/words";
 import { raidCast } from "./cast";
 import { momentsOf } from "./moments";
@@ -27,7 +26,7 @@ import { meIn, partyFoot } from "./party";
 import { partyWin } from "./party-win";
 import { coinsProgress, num } from "./progress";
 import type { EndView, Progress, Status } from "./view";
-import { clock, count } from "./words";
+import { clock } from "./words";
 
 /** How the floors are being saved: one that failed is said, whatever the rest did. */
 function saveStatus({ saves = [] }: SpireSetState): Status | undefined {
@@ -44,34 +43,41 @@ const floorsProgress = (c: Challenge): Progress => ({
   label: t("weekly.end.floors"),
   name: `${c.set.cleared}/${c.of}`,
 });
-/** What the next floor with a prize pays: a run that fell short sees it. */
-function nextFloorPrize(c: Challenge) {
-  const next = SPIRE_WEEKLY_REWARDS.find((r) => r.place > c.set.cleared);
-  return (
-    next && {
-      text: t("weekly.end.next", { place: next.place, coins: num(next.coins) }),
-    }
-  );
-}
-/** Weeks finished, and how far the next prize is. */
-function weeksProgress(claims: SpireSetClaim[]): Progress | undefined {
-  const last = claims.at(-1);
-  if (!last?.weeks) return undefined;
-  const prize = nextWeeklyPrize(last.weeks);
+/** Weeks finished, of those the next prize asks for. */
+function weeksProgress(weeks: number): Progress {
+  const prize = nextWeeklyPrize(weeks);
   return {
     id: "best",
-    label: t("weekly.end.weeks"),
-    name: String(last.weeks),
-    note: prize && count("weekly.next", prize.weeks - last.weeks),
+    label: t(prize ? "weekly.end.toTitle" : "weekly.end.weeks"),
+    name: prize ? `${weeks}/${prize.weeks}` : String(weeks),
   };
+}
+/** What going again is for: the next floor that pays, or nothing more. */
+function goingAgain(won: boolean, record: SpireWeeklyProgress) {
+  const next = nextPaidFloor(record);
+  if (!next)
+    return { ready: t("weekly.end.paid"), note: { text: t("weekly.allDone") } };
+  return won
+    ? undefined
+    : {
+        ready: t("results.end.fromFloor", { floor: 1 }),
+        note: {
+          text: t("weekly.end.next", {
+            place: next.place,
+            coins: num(next.coins),
+          }),
+        },
+      };
 }
 
 export function weeklyEnd({
   state,
   myId,
+  viewer = {},
 }: {
   state: Snapshot;
   myId: string;
+  viewer?: SpireViewer;
 }): EndView {
   const raid = state.raid,
     s = raid?.spire,
@@ -85,7 +91,10 @@ export function weeklyEnd({
     ),
     coins = claims.reduce((n, claim) => n + claim.coins, 0),
     shards = claims.reduce((n, claim) => n + claim.shards, 0),
-    weeks = weeksProgress(claims),
+    record = weeklyRecord(viewer.weekly, c.set, myId),
+    // Nobody signed in: no weeks are counted.
+    weeks = viewer.weekly || claims.length ? [weeksProgress(record.weeks)] : [],
+    again = goingAgain(won, record),
     friends = partyWin(raid, myId),
     { foot, setup, away } = partyFoot(state, me, {
       again: t("weekly.end.again"),
@@ -100,8 +109,7 @@ export function weeklyEnd({
       ? { text: t("weekly.end.mark") }
       : undefined,
     friends.note,
-    won ? undefined : nextFloorPrize(c),
-    weeks?.note ? { text: weeks.note } : undefined,
+    again?.note,
   ].filter((n) => !!n);
   return {
     mood: won ? "win" : "loss",
@@ -133,10 +141,12 @@ export function weeklyEnd({
           ]
         : []),
       ...friends.rewards,
-      ...(!won ? [floorsProgress(c)] : weeks ? [weeks] : []),
+      ...(won ? [] : [floorsProgress(c)]),
+      ...weeks,
     ],
     status: away ?? saveStatus(c.set),
     ...foot,
+    ready: [foot.ready, again?.ready].filter((w) => !!w).join(" · "),
     note,
     details: {
       facts: [

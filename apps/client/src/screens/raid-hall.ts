@@ -28,7 +28,7 @@ import { t as line } from "../i18n";
 import "./spire.css";
 import { spireModel, spireStartState, type SpireTab } from "./spire-model";
 import { spireFloorPreview } from "./spire-view";
-import { nextPrizePreview } from "../spire/prize/preview";
+import { openNextPrize } from "../spire/prize/preview";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
 import { reducedMotion } from "../reduced-motion";
 import { raidBackTo, type RaidLeave } from "./raid-masthead";
@@ -316,9 +316,7 @@ export function openRaids(
     } else if (d.spirePrize !== undefined) {
       const { prize } = spireModel(view, hooks.data());
       if (prize)
-        rewardPreview = openItemPreview(
-          nextPrizePreview(prize, hooks.data().me.character),
-        );
+        rewardPreview = openNextPrize(prize, hooks.data().me.character);
     } else if (d.spireFloorOpen) {
       // A row of the Floors tab: that floor's large preview, the ascent's
       // pick unchanged.

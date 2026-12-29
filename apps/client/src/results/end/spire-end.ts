@@ -1,5 +1,6 @@
 /** The end of a climb: held, cleared, a zone conquered, or the summit. */
 import { nextPrizeIn } from "../../spire/prize/next";
+import type { SpireViewer } from "../../spire/viewer";
 import { spirePrizes } from "../../spire/prizes";
 import type { Snapshot } from "@arena/shared";
 import {
@@ -32,8 +33,7 @@ export const GATE_BUTTON = "spire-gate-raid";
 export interface SpireFacts {
   state: Snapshot;
   myId: string;
-  /** Your highest floor before this climb, where the account knows it. */
-  highest?: number;
+  viewer?: SpireViewer;
 }
 type Climb = NonNullable<NonNullable<Snapshot["raid"]>["spire"]>;
 
@@ -114,7 +114,7 @@ function saveStatus(s: Climb): Status | undefined {
       };
 }
 
-export function spireEnd({ state, myId, highest }: SpireFacts): EndView {
+export function spireEnd({ state, myId, viewer = {} }: SpireFacts): EndView {
   const raid = state.raid,
     s = raid?.spire;
   if (!raid || !s)
@@ -184,7 +184,7 @@ export function spireEnd({ state, myId, highest }: SpireFacts): EndView {
     ready: gate
       ? undefined
       : [foot.ready, fromFloor].filter((w) => !!w).join(" · "),
-    prize: nextPrizeIn(s, highest),
+    prize: nextPrizeIn(s, viewer),
     note,
     details: {
       facts: [

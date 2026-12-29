@@ -29,6 +29,7 @@ import {
   type SpireItem,
 } from "../../../../packages/shared/src/spire-items";
 import { nextPrize } from "../spire/prize/next";
+import type { SpireViewer } from "../spire/viewer";
 import { spirePrizes } from "../spire/prizes";
 import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import { t, type MessageKey } from "../i18n";
@@ -78,7 +79,10 @@ export interface SpireData {
   progress: RaidProgress | null;
   spire?: SpireProgress | null;
   loading: boolean;
-  me: { name: string; character: CharacterId };
+  me: { name: string; character: CharacterId } & Pick<
+    SpireViewer,
+    "avatar" | "pets"
+  >;
   party: {
     id: string;
     name: string;
@@ -354,7 +358,7 @@ export function spireModel(
   }));
   return {
     ...standing,
-    prize: nextPrize(standing.highest, catalogue.items),
+    prize: nextPrize(standing.highest, d.me, catalogue.items),
     floors,
     next,
     selected,

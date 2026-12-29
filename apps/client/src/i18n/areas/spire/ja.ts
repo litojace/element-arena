@@ -8,6 +8,8 @@ const lines: Lines<typeof spire> = {
   "spire.prize.next": "次の報酬 · {floor}階",
   "spire.prize.toGo.one": "あと1階",
   "spire.prize.toGo.other": "あと{n}階",
+  "spire.prize.up.one": "あと1階のぼる",
+  "spire.prize.up.other": "あと{n}階のぼる",
   "spire.prize.source": "Spire · {floor}階",
   "spire.prize.what": "どんな報酬？",
   "spire.prize.yourFloor": "最高到達階",
@@ -270,8 +272,6 @@ const lines: Lines<typeof spire> = {
   "spire.cue.borrowed": "エコー隊長 · {borrowed}を借りてる",
   "spire.cue.spawning": "エコーが姿を現すよ — 構えて！",
   "spire.cue.waveBeaten": "ウェーブ撃破 — まだ来るよ！",
-  "spire.cue.climbFloor": "Spire · {floor}階：{name}",
-  "spire.cue.floor": "{floor}階：{name}",
   "spire.cue.waits": "{floor}階：頂上で{boss}が待ってる。",
   "spire.cue.help": "{name}が助けを呼んだ！",
   "spire.tip.echoesHeld":

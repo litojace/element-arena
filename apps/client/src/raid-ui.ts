@@ -41,6 +41,7 @@ import { closeScene } from "./story/story-shot";
 import { lastPage } from "./story/finale/last-page";
 import { storyFloorCard } from "./story/story-floor-card";
 import { renderRaidEnd } from "./battle/raid-match-end";
+import type { SpireViewer } from "./spire/viewer";
 import { renderStoryEnd } from "./battle/story-match-end";
 import { briefingKicker } from "./story/stage-label";
 import { stageWhy } from "./story/stage-why";
@@ -154,8 +155,8 @@ export function renderRaidUI(
   loadProgress?: () => Promise<RaidProgress>,
   journey?: Journey,
   arena?: ArenaLoad,
-  /** Your highest Spire floor, where the account knows it. */
-  spireFloor?: number,
+  /** What your account knows of the Spire. */
+  viewer: SpireViewer = {},
 ) {
   const r = state.raid!;
   document.body.classList.toggle(
@@ -213,7 +214,7 @@ export function renderRaidUI(
   if (state.phase === "finished" && state.story)
     return renderStoryEnd(overlay, state, me.id, journey);
   if (state.phase === "finished")
-    return renderRaidEnd(overlay, state, me.id, journey, spireFloor);
+    return renderRaidEnd(overlay, state, me.id, journey, viewer);
   overlay.style.pointerEvents = "auto";
   let title = "",
     body = "",
@@ -221,7 +222,7 @@ export function renderRaidUI(
   // A Spire climb: its own briefing, blessing cards and results (a story
   // stage in a Spire room: its own briefing).
   const spire = r.spire
-    ? (storyFloorCard(state, me) ?? spireOverlay(state, me, spireFloor))
+    ? (storyFloorCard(state, me) ?? spireOverlay(state, me, viewer))
     : undefined;
   const kicker =
     spire?.kicker ??

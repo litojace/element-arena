@@ -31,7 +31,6 @@ const lines: Lines<typeof weekly> = {
   "weekly.captain": "队长",
   "weekly.once": "每份奖励每周领一次，普通和困难都算。",
   "weekly.allDone": "本周奖励全部到手。周一见，会有新规则哦！",
-  "weekly.weeks": "已完成周数",
   "weekly.weeksDone.one": "已完成 {n} 周",
   "weekly.weeksDone.other": "已完成 {n} 周",
   "weekly.next.one": "再完成 {n} 周得称号",
@@ -40,18 +39,16 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "普通",
   "weekly.hard": "困难",
   "weekly.hard.how":
-    "困难难度的回响更强，奖励一样，外加一枚证明你做到了的印记。",
+    "困难难度的回响更强，奖励一样，外加一枚可以拿来炫耀的印记。",
   "weekly.hard.locked": "登塔通过第 {floor} 层后开放困难。",
   "weekly.hard.done": "本周已通过困难",
-  "weekly.hard.weeks.one": "困难已通过 {n} 周",
-  "weekly.hard.weeks.other": "困难已通过 {n} 周",
+  "weekly.hard.weeks": "困难 {n} 周",
   "weekly.start.solo": "开始挑战",
   "weekly.start.party": "组队挑战",
   "weekly.note.solo": "单人 · 约 10 分钟",
   "weekly.note.seats": "{size}/{seats} 个位置 · 约 10 分钟",
   "weekly.note.room": "房间最多 {seats} 人 · 约 10 分钟",
-  "weekly.loss":
-    "再输一次，这次挑战就结束。已通过楼层的奖励会保留，这一周随时可以再来。",
+  "weekly.loss": "已得的奖励会保留，这一周随时可以再来。",
   "weekly.brief.label": "挑战说明",
   "weekly.brief.ready": "准备好了——开始挑战",
   "weekly.room": "每周挑战 · {rule}",
@@ -64,7 +61,10 @@ const lines: Lines<typeof weekly> = {
   "weekly.end.saved": "已保存到你的账号。",
   "weekly.end.saveFailed": "部分楼层没能保存，奖励暂时没有到账。",
   "weekly.end.weeks": "已完成周数",
-  "weekly.end.next": "第 {place} 层奖励 {coins} 金币，每周一次。",
+  "weekly.end.next":
+    "再来一次！通过第 {place} 层得 {coins} 金币，这一周随时可以挑战。",
   "weekly.end.mark": "获得本周困难印记！",
+  "weekly.end.paid": "本周奖励已经领完",
+  "weekly.end.toTitle": "获得称号所需周数",
 };
 export default lines;

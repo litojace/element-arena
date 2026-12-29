@@ -37,7 +37,6 @@ const lines: Lines<typeof weekly> = {
   "weekly.once": "보상은 주마다 한 번씩, 보통이든 어려움이든 받을 수 있어요.",
   "weekly.allDone":
     "이번 주 보상을 모두 받았어요. 월요일에 새 규칙으로 만나요!",
-  "weekly.weeks": "완료한 주",
   "weekly.weeksDone.one": "{n}주 완료",
   "weekly.weeksDone.other": "{n}주 완료",
   "weekly.next.one": "{n}주만 더 하면 칭호!",
@@ -46,18 +45,16 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "보통",
   "weekly.hard": "어려움",
   "weekly.hard.how":
-    "어려움은 에코가 더 강하고 보상은 같아요. 해냈다는 표시도 하나 생겨요.",
+    "어려움은 에코가 더 강하고 보상은 같아요. 자랑할 만한 표시도 하나 생겨요.",
   "weekly.hard.locked": "등반에서 {floor}층을 클리어하면 어려움이 열려요.",
   "weekly.hard.done": "이번 주 어려움 클리어",
-  "weekly.hard.weeks.one": "어려움 {n}주 클리어",
-  "weekly.hard.weeks.other": "어려움 {n}주 클리어",
+  "weekly.hard.weeks": "어려움 {n}주",
   "weekly.start.solo": "도전 시작",
   "weekly.start.party": "파티로 도전",
   "weekly.note.solo": "혼자서 · 약 10분",
   "weekly.note.seats": "{size}/{seats}자리 · 약 10분",
   "weekly.note.room": "최대 {seats}명 방 · 약 10분",
-  "weekly.loss":
-    "또 지면 도전이 끝나요. 클리어한 층의 보상은 남고, 일주일 내내 다시 해도 돼요.",
+  "weekly.loss": "받은 보상은 남고, 일주일 내내 다시 해도 돼요.",
   "weekly.brief.label": "도전 안내",
   "weekly.brief.ready": "준비 완료 — 도전 시작",
   "weekly.room": "주간 도전 · {rule}",
@@ -70,7 +67,10 @@ const lines: Lines<typeof weekly> = {
   "weekly.end.saved": "계정에 저장했어요.",
   "weekly.end.saveFailed": "일부 층을 저장하지 못해서 보상이 아직 없어요.",
   "weekly.end.weeks": "완료한 주",
-  "weekly.end.next": "{place}층 보상은 {coins}코인, 일주일에 한 번이에요.",
+  "weekly.end.next":
+    "한 번 더! {place}층을 깨면 {coins}코인, 이번 주 내내 도전할 수 있어요.",
   "weekly.end.mark": "이번 주 어려움 표시 획득!",
+  "weekly.end.paid": "이번 주 보상은 다 받았어요",
+  "weekly.end.toTitle": "칭호까지 완료한 주",
 };
 export default lines;

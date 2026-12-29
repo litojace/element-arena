@@ -5,7 +5,11 @@ import {
 } from "../../packages/shared/src/spire-items";
 import { spireEnd } from "../../apps/client/src/results/end/spire-end";
 import { finishedClimb } from "../helpers/finished-rooms";
-import { nextPrize, nextPrizeIn } from "../../apps/client/src/spire/prize/next";
+import {
+  nextPrize,
+  nextPrizeIn,
+  prizePicture,
+} from "../../apps/client/src/spire/prize/next";
 import { prizeCards, wonOn } from "../../apps/client/src/spire/prize/reveal";
 import {
   spireModel,
@@ -19,31 +23,64 @@ const PETS = SPIRE_ITEMS.filter((i) => i.floor === 20).map((i) => i.id);
 
 describe("the next prize", () => {
   it("counts the floors still to clear, its own included", () => {
-    expect(nextPrize(0, DRAWN)).toMatchObject({ floor: 10, toGo: 10 });
-    expect(nextPrize(9, DRAWN)).toMatchObject({ floor: 10, toGo: 1 });
-    expect(nextPrize(10, DRAWN)).toMatchObject({ floor: 20, toGo: 10 });
-    expect(nextPrize(70, DRAWN)).toBeUndefined();
+    expect(nextPrize(0, {}, DRAWN)).toMatchObject({
+      floor: 10,
+      away: "10 floors to go",
+    });
+    expect(nextPrize(9, {}, DRAWN)).toMatchObject({
+      floor: 10,
+      away: "1 floor to go",
+    });
+    expect(nextPrize(10, {}, DRAWN)?.floor).toBe(20);
+    expect(nextPrize(70, {}, DRAWN)).toBeUndefined();
   });
   it("skips a prize with no art, and says nothing when none has", () => {
     const some = DRAWN.map((i) => ({ ...i, drawn: i.floor !== 10 }));
-    expect(nextPrize(3, some)).toMatchObject({ floor: 20, toGo: 17 });
+    expect(nextPrize(3, {}, some)?.floor).toBe(20);
     expect(
       nextPrize(
         3,
+        {},
         DRAWN.map((i) => ({ ...i, drawn: false })),
       ),
     ).toBeUndefined();
   });
-  it("follows the floors of the climb before the record is read again", () => {
-    expect(nextPrizeIn({ best: 8 }, 6, DRAWN)?.toGo).toBe(2);
-    // A lower zone climbed again takes nothing back.
-    expect(nextPrizeIn({ best: 8 }, 34, DRAWN)?.floor).toBe(40);
+  const at = (startFloor: number, best: number, zone: number) => ({
+    startFloor,
+    best,
+    zone,
+  });
+  it("counts a climb from where it stands, not from the record", () => {
+    const inClimb = (climb: ReturnType<typeof at>, highest: number) =>
+      nextPrizeIn(climb, { highest }, DRAWN);
+    // "Floor 44 next" is not one floor from 50, whatever the record says.
+    expect(inClimb(at(41, 43, 5), 49)).toMatchObject({
+      floor: 50,
+      away: "7 floors up",
+    });
+    expect(inClimb(at(46, 0, 5), 49)?.away).toBe("5 floors up");
+    // Its floors count as they fall, before the record is read again.
+    expect(inClimb(at(1, 9, 1), 6)?.away).toBe("1 floor up");
+    expect(inClimb(at(1, 10, 1), 9)).toMatchObject({
+      floor: 20,
+      away: "10 floors up",
+    });
+    // A lower zone climbed again can't reach it: no number is true there.
+    expect(inClimb(at(1, 8, 1), 34)).toMatchObject({ floor: 40, away: "" });
   });
   it("promises nothing where the record isn't known, nor in a floor set", () => {
-    expect(nextPrizeIn({ best: 3 }, undefined, DRAWN)).toBeUndefined();
+    expect(nextPrizeIn(at(1, 3, 1), {}, DRAWN)).toBeUndefined();
     expect(
-      nextPrizeIn({ best: 3, set: {} as never }, 6, DRAWN),
+      nextPrizeIn({ ...at(1, 3, 1), set: {} as never }, { highest: 6 }, DRAWN),
     ).toBeUndefined();
+  });
+  it("is pictured on you: your avatar in the frame, your own pet's look", () => {
+    const frame = nextPrize(3, { avatar: "ea-avatar-054" }, DRAWN)!;
+    expect(prizePicture(frame, "t")).toContain("ea-avatar-054");
+    expect(nextPrize(12, { pets: ["shellkin"] }, DRAWN)?.id).toBe(
+      "pet-shellkin-tiny-climber",
+    );
+    expect(nextPrize(12, {}, DRAWN)?.id).toBe(PETS[0]);
   });
 });
 
@@ -91,7 +128,7 @@ describe("a climb the boss ended", () => {
   const held = (bossLeft?: number) => {
     const s = finishedClimb(false, 10, 9);
     s.raid!.spire!.bossLeft = bossLeft;
-    return spireEnd({ state: s, myId: "me", highest: 9 });
+    return spireEnd({ state: s, myId: "me", viewer: { highest: 9 } });
   };
   it("says how much of it was left, a sliver never as none", () => {
     expect(held(0.234).line).toBe("Ascendant Cragmuff had 23% left");

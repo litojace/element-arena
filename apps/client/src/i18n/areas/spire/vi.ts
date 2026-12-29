@@ -8,6 +8,8 @@ const lines: Lines<typeof spire> = {
   "spire.prize.next": "Quà kế tiếp · tầng {floor}",
   "spire.prize.toGo.one": "Còn 1 tầng",
   "spire.prize.toGo.other": "Còn {n} tầng",
+  "spire.prize.up.one": "Lên thêm 1 tầng",
+  "spire.prize.up.other": "Lên thêm {n} tầng",
   "spire.prize.source": "Spire · tầng {floor}",
   "spire.prize.what": "Món này là gì",
   "spire.prize.yourFloor": "Tầng cao nhất của bạn",
@@ -275,8 +277,6 @@ const lines: Lines<typeof spire> = {
   "spire.cue.borrowed": "Đội trưởng Echo · mượn {borrowed}",
   "spire.cue.spawning": "Echo đang hiện hình — chuẩn bị nha!",
   "spire.cue.waveBeaten": "Hạ xong một đợt — còn nữa đó!",
-  "spire.cue.climbFloor": "Spire · Tầng {floor}: {name}",
-  "spire.cue.floor": "Tầng {floor}: {name}",
   "spire.cue.waits": "Tầng {floor}: {boss} đang chờ trên đỉnh.",
   "spire.cue.help": "{name} gọi viện binh!",
   "spire.tip.echoesHeld":

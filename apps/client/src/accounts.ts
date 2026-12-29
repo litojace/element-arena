@@ -55,6 +55,7 @@ import type { RaidScreen } from "./screens/raid-hall";
 import type { RaidSeat, RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
+import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
 import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
@@ -1851,6 +1852,11 @@ export class AccountUI {
     this.spireProgress = { ...s, highestFloor: floor };
     this.hooks.onChange();
   }
+  /** The same for the weekly challenge's floors (spire/weekly/record.ts). */
+  noteSpireWeek(weekly: SpireWeeklyProgress) {
+    if (this.spireProgress)
+      this.spireProgress = { ...this.spireProgress, weekly };
+  }
   /** The Spire page is showing: its open zones are seen (spire-nudge.ts). */
   private noteSpireSeen() {
     if (markSpireSeen(this.account?.id, spireSeenKeys(this.spireProgress)))
@@ -1919,6 +1925,8 @@ export class AccountUI {
               me: {
                 name: this.account?.displayName ?? "You",
                 character: this.hooks.selectedCharacter?.() ?? "voltkit",
+                avatar: this.avatar,
+                pets: this.petsWoken,
               },
               party: room.party,
               leader: room.leader,

@@ -31,10 +31,8 @@ import { titleTag } from "../../title-tag";
 import { esc, price, segmented, shardPrice, tag } from "../../ui/components";
 import { weeklyLevelName, weeklyRuleLine, weeklyRuleName } from "./words";
 
-const counted = (
-  key: "weekly.weeksDone" | "weekly.next" | "weekly.hard.weeks",
-  n: number,
-) => t(`${key}.${n === 1 ? "one" : "other"}`, { n });
+const counted = (key: "weekly.weeksDone" | "weekly.next", n: number) =>
+  t(`${key}.${n === 1 ? "one" : "other"}`, { n });
 
 export interface WeeklyModel {
   weekly: SpireWeekly;
@@ -85,23 +83,15 @@ function floors({ weekly, places }: WeeklyModel) {
   });
   return `<ol class="wk-floors">${items.join("")}</ol>`;
 }
-/** What playing more weeks gives, beside the rule: in sight on every phone. */
+/**
+ * The weeks you finished and what more of them give, beside the rule: in
+ * sight on every phone.
+ */
 function goal({ progress }: WeeklyModel) {
   const done = progress?.weeks ?? 0,
+    hard = progress?.hardWeeks ?? 0,
     prize = nextWeeklyPrize(done);
-  return prize
-    ? `<p class="wk-goal">${prize.kind === "title" ? titleTag(prize.item, titleColorOf(prize.item)) : ""}<span>${counted("weekly.next", prize.weeks - done)}</span></p>`
-    : "";
-}
-/** Weeks finished, and how far the next few of them have got. */
-function weeks({ progress }: WeeklyModel) {
-  const done = progress?.weeks ?? 0,
-    prize = nextWeeklyPrize(done),
-    hard = progress?.hardWeeks ?? 0;
-  const bar = prize
-    ? `<progress max="${prize.weeks}" value="${done}" aria-label="${esc(t("weekly.weeks"))}"></progress>`
-    : "";
-  return `<section class="wk-weeks"><b class="wk-count">${counted("weekly.weeksDone", done)}${hard ? ` · ${counted("weekly.hard.weeks", hard)}` : ""}</b>${bar}</section>`;
+  return `<div class="wk-goal"><b class="wk-count">${counted("weekly.weeksDone", done)}${hard ? ` · ${t("weekly.hard.weeks", { n: hard })}` : ""}</b>${prize ? `<p>${prize.kind === "title" ? titleTag(prize.item, titleColorOf(prize.item)) : ""}<span>${counted("weekly.next", prize.weeks - done)}</span></p>` : ""}</div>`;
 }
 function level({ level: picked, hardOpen, progress, weekly }: WeeklyModel) {
   const beaten = progress?.week === weekly.week && progress.hard;
@@ -118,12 +108,13 @@ function level({ level: picked, hardOpen, progress, weekly }: WeeklyModel) {
   const note = hardOpen
     ? t("weekly.hard.how")
     : t("weekly.hard.locked", { floor: SPIRE_WEEKLY_HARD_FROM });
-  return `<section class="wk-level">${levels}<small class="ui-note">${esc(note)}</small>${beaten ? tag(t("weekly.hard.done"), "ok") : ""}</section>`;
+  // Beaten this week: that stands where Hard said what it is.
+  return `<section class="wk-level">${levels}${beaten ? tag(t("weekly.hard.done"), "ok") : `<small class="ui-note">${esc(note)}</small>`}</section>`;
 }
 export function weeklyTab(m: WeeklyModel) {
   const { rule, zone, floors: list } = m.weekly;
   const all = list.every((_, i) => m.places.has(i + 1));
-  return `<section class="wk-rule" data-weekly-rule="${rule}"><span class="ui-kicker">${t("weekly.kicker")} · ${t("weekly.every")}</span><h3 class="wk-name">${esc(weeklyRuleName(rule))}</h3>${goal(m)}<p class="wk-line">${esc(weeklyRuleLine(rule))}</p></section><section class="wk-run"><p class="wk-run-head"><b>${esc(t("weekly.floors", { zone: spireZoneName(SPIRE_ZONES[zone]) }))}</b><small class="ui-note">${t(all ? "weekly.allDone" : "weekly.once")}</small></p>${floors(m)}</section>${level(m)}${weeks(m)}`;
+  return `<section class="wk-rule" data-weekly-rule="${rule}"><span class="ui-kicker">${t("weekly.kicker")} · ${t("weekly.every")}</span><h3 class="wk-name">${esc(weeklyRuleName(rule))}</h3>${goal(m)}<p class="wk-line">${esc(weeklyRuleLine(rule))}</p></section><section class="wk-run"><p class="wk-run-head"><b>${esc(t("weekly.floors", { zone: spireZoneName(SPIRE_ZONES[zone]) }))}</b><small class="ui-note">${t(all ? "weekly.allDone" : "weekly.once")}</small></p>${floors(m)}</section>${level(m)}`;
 }
 
 /** The footer's line and button for this tab. */

@@ -206,11 +206,12 @@ function spireServerLine(
   /** The floor as players count it (shownFloor). */
   floor: number | string,
 ) {
-  const name = spireFloorName(f, zone);
-  if (message === `The Spire · Floor ${f.floor}: ${f.name}`)
-    return t("spire.cue.climbFloor", { floor, name });
-  if (message === `Floor ${f.floor}: ${f.name}`)
-    return t("spire.cue.floor", { floor, name });
+  // The bar over this line counts the floor already.
+  if (
+    message === `The Spire · Floor ${f.floor}: ${f.name}` ||
+    message === `Floor ${f.floor}: ${f.name}`
+  )
+    return spireFloorName(f, zone);
   if (message === `Floor ${f.floor}: ${zone.ascendant} waits at the top.`)
     return t("spire.cue.waits", { floor, boss: spireAscendantName(zone) });
   if (f.elite && message === `${f.elite.name} calls for help!`)

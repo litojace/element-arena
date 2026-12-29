@@ -35,7 +35,6 @@ const lines: Lines<typeof weekly> = {
   "weekly.captain": "隊長",
   "weekly.once": "報酬はそれぞれ週に1回。ノーマルでもハードでもOK。",
   "weekly.allDone": "今週の報酬はぜんぶゲット。月曜の新ルールでまたね！",
-  "weekly.weeks": "クリアした週",
   "weekly.weeksDone.one": "{n}週クリア",
   "weekly.weeksDone.other": "{n}週クリア",
   "weekly.next.one": "あと{n}週で称号ゲット",
@@ -44,18 +43,16 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "ノーマル",
   "weekly.hard": "ハード",
   "weekly.hard.how":
-    "ハードはエコーが強くなって、報酬は同じ。やりきった証のマークがつくよ。",
+    "ハードはエコーが強くなって、報酬は同じ。自慢できるマークがつくよ。",
   "weekly.hard.locked": "挑戦で{floor}階をクリアするとハードが開くよ。",
   "weekly.hard.done": "今週はハードもクリア",
-  "weekly.hard.weeks.one": "ハードを{n}週クリア",
-  "weekly.hard.weeks.other": "ハードを{n}週クリア",
+  "weekly.hard.weeks": "ハード{n}週",
   "weekly.start.solo": "チャレンジ開始",
   "weekly.start.party": "パーティーで挑戦",
   "weekly.note.solo": "ソロ · 約10分",
   "weekly.note.seats": "{size}/{seats}人 · 約10分",
   "weekly.note.room": "最大{seats}人の部屋 · 約10分",
-  "weekly.loss":
-    "もう一度負けると挑戦は終了。クリアした階の報酬は残るし、今週中なら何度でも挑めるよ。",
+  "weekly.loss": "もらった報酬は残るし、今週中なら何度でも挑めるよ。",
   "weekly.brief.label": "チャレンジの説明",
   "weekly.brief.ready": "準備OK — チャレンジスタート",
   "weekly.room": "週替わりチャレンジ · {rule}",
@@ -69,7 +66,10 @@ const lines: Lines<typeof weekly> = {
   "weekly.end.saveFailed":
     "一部の階を保存できなくて、報酬がまだ届いていないよ。",
   "weekly.end.weeks": "クリアした週",
-  "weekly.end.next": "{place}階の報酬は{coins}コイン。週に1回もらえるよ。",
+  "weekly.end.next":
+    "もう一回！{place}階クリアで{coins}コイン。今週中なら何度でも挑めるよ。",
   "weekly.end.mark": "今週のハードマークをゲット！",
+  "weekly.end.paid": "今週の報酬はもうないよ",
+  "weekly.end.toTitle": "称号までの週",
 };
 export default lines;

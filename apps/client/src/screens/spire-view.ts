@@ -37,7 +37,7 @@ import { fighterPortrait } from "../fighter-art";
 import { menuIcon } from "../menu-icons";
 import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
 import { weeklyModel, weeklyStart, weeklyTab } from "../spire/weekly/tab";
-import { nextPrizeInside } from "../spire/prize/next";
+import { nextPrizeButton } from "../spire/prize/next";
 import { raidMasthead } from "./raid-masthead";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { RAID_PORTRAIT } from "../raid-splash-art";
@@ -103,11 +103,9 @@ const prizeTag = (name: string | undefined) =>
   name
     ? `<span class="ui-tag sp-title-tag">${menuIcon("wardrobe")}${esc(name)}</span>`
     : "";
-/** The next prize, always in sight on the climb's tab: a tap shows it large. */
-const nextPrizeRow = ({ prize }: SpireModel) =>
-  prize
-    ? `<button type="button" class="sp-prize" data-spire-prize aria-haspopup="dialog" aria-label="${esc(t("spire.prize.open", { name: prize.name }))}">${nextPrizeInside(prize, "sp-page")}</button>`
-    : "";
+/** What is ahead, side by side: the next floor, and the next prize. */
+const ahead = (model: SpireModel) =>
+  `<div class="sp-ahead${model.prize ? " has-prize" : ""}">${floorPreview(model)}${nextPrizeButton(model.prize, "sp-page")}</div>`;
 
 /* ------------------------------------------------------------- tabs */
 
@@ -382,7 +380,7 @@ function climbTab(model: SpireModel, d: SpireData) {
     { n: attempts, checkpoint },
   );
   // Every floor of the Spire cleared, its summit too: the whole Spire is yours.
-  return `${complete ? `<p class="sp-conquered" role="status"><b>${t("spire.climb.yours")}</b> ${t("spire.climb.yoursText", { zones: model.groups.length, floors: total })}</p>` : ""}${zonePicker(model)}${floorRoute(model)}${nextPrizeRow(model)}${floorPreview(model)}<p class="ui-note sp-start-note">${note}</p>${playHow(play, d)}${how}`;
+  return `${complete ? `<p class="sp-conquered" role="status"><b>${t("spire.climb.yours")}</b> ${t("spire.climb.yoursText", { zones: model.groups.length, floors: total })}</p>` : ""}${zonePicker(model)}${floorRoute(model)}${ahead(model)}<p class="ui-note sp-start-note">${note}</p>${playHow(play, d)}${how}`;
 }
 function floorsTab(model: SpireModel) {
   return `<p class="ui-note">${t("spire.floors.note")}</p>${model.groups

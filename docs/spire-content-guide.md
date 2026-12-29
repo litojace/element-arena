@@ -59,9 +59,12 @@ to. One stays hidden and is not given until its art is in: draw it, set
 `public.arena_spire_open_item('<id>')`, all in one pull request. The
 migration also gives it to everyone already past its floor.
 `nextSpirePrize(highestFloor)` answers which one comes next. The client
-shows it by itself (`apps/client/src/spire/prize/`): a row on the Climb tab,
-under the blessing cards between floors and at the end of a climb, with its
-picture and the floors to go, and a tag on its floor in the Floors tab. A
+shows it by itself (`apps/client/src/spire/prize/`): beside the next floor on
+the Climb tab, under the blessing cards between floors and at the end of a
+climb, pictured on the player (a frame round their avatar, a look on their own
+pet); a tap on the first and the last shows it large. The Climb tab counts
+floors to go from the record; a climb counts floors up from where it stands.
+The Floors tab has a tag on its floor. A
 prize won comes up on the reward card after the results, with Equip now (a
 pet's look for the pet you have). A new prize needs no screen of its own.
 
@@ -93,7 +96,8 @@ Everyone gets the same week: it is worked out from the date
   numbers: change `SPIRE_WEEKLY_REWARDS` and a new migration together.
 - **The screens** (`apps/client/src/spire/weekly/`): the tab, the briefing
   and what a room says of its challenge; the results are
-  `results/end/weekly-end.ts`. Players see floors 1 to 5 (`shownFloor`), not
+  `results/end/weekly-end.ts`, from `record.ts` (the account's week with the
+  floors this room just saved: what still pays, the weeks). Players see floors 1 to 5 (`shownFloor`), not
   the climb's numbers.
 
 To add a rule: its numbers in `SPIRE_WEEKLY_RULES`, its name and line in the

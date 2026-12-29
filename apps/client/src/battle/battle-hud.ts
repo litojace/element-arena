@@ -64,6 +64,7 @@ import { prismCourt } from "../prismatail-controls";
 import { queueRewardReveal, takeNewRewards } from "../reward-reveal";
 import { showPartyPrizes } from "../party/party-prizes";
 import { showSpirePrizes } from "../spire/prize/reveal";
+import { weeklyRecord } from "../spire/weekly/record";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { showEighthButton } from "../story/floor/eighth-button";
@@ -564,7 +565,12 @@ export function renderBattle() {
         progress: arenaProgress(state),
         auto: soloBriefing === state.code,
       },
-      accountsUI().spire?.highestFloor,
+      {
+        highest: accountsUI().spire?.highestFloor,
+        weekly: accountsUI().spire?.weekly,
+        avatar: accountsUI().avatar,
+        pets: accountsUI().petsWoken,
+      },
     );
     const climb = state.raid.spire;
     // Between floors: the Lobby hears of it, never in the middle of a fight.
@@ -576,6 +582,10 @@ export function renderBattle() {
             .filter((v) => v.status === "saved")
             .map((v) => v.floor),
         ),
+      );
+    if (climb?.set && state.phase === "finished")
+      accountsUI().noteSpireWeek(
+        weeklyRecord(accountsUI().spire?.weekly, climb.set, myId),
       );
     if (climb && state.phase === "finished")
       showSpirePrizes(climb, me, {
