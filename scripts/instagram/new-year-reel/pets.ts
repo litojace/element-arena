@@ -68,7 +68,7 @@ export async function makePets() {
   const shellCue = cueOf(
     [
       [SLIDE.from - 0.9, "tuck", SLIDE.to - SLIDE.from + 1.5],
-      ...again(BURST + 0.3, "love", 3),
+      ...again(BURST + 0.3, "love", 2),
     ],
     true,
   );
