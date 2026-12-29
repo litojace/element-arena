@@ -4,6 +4,7 @@ import type { MoveStage } from "../../../apps/client/src/animation/champion-move
 import { seatPose } from "../../../apps/client/src/animation/champion-sits";
 import type { Gait } from "./gait";
 import type { SceneScript } from "./scene";
+import type { SpokenMouth } from "./lip-sync";
 import { mouthAt } from "./speech";
 import type { Mouth } from "./talking-heads";
 import { bump } from "./time";
@@ -21,7 +22,10 @@ export const blinks = (t: number, at: readonly number[], slow = 0.16) =>
   Math.max(0, ...at.map((b) => bump(t, b, b + slow)));
 
 /** The mouth a speaker's lines give it at a moment, if any. */
-export type Speaks = (t: number, id: CharacterId) => Mouth | undefined;
+export type Speaks = (
+  t: number,
+  id: CharacterId,
+) => Mouth | SpokenMouth | undefined;
 /** How hard they are speaking, 0 to 1, for the body to follow: it swells and
  *  settles over a few frames where the mouth snaps. */
 export const effort = (speaks: Speaks, t: number, id: CharacterId) => {

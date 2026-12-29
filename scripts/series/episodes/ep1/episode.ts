@@ -13,7 +13,9 @@ import { OPENS, SETTING_OUT } from "./setting-out";
 import { SLOTH_TIME } from "./sloth-time";
 import { SLOW, SLOW_DAY } from "./slow-day";
 import { THE_EYE } from "./the-eye";
-import type { Take } from "../../engine/speech";
+import type { SpokenWords } from "../../engine/lip-sync";
+import { withSounds, type Take } from "../../engine/speech";
+import sounds from "./takes/sounds.json";
 import takes from "./takes/takes.json";
 
 const whole = (scene: Part["scene"]): Part => ({
@@ -43,5 +45,8 @@ const PARTS: readonly Part[] = [
 export const EPISODE_1 = joined(
   "ep1",
   PARTS,
-  takes as unknown as Readonly<Record<string, Take>>,
+  withSounds(
+    takes as unknown as Readonly<Record<string, Take>>,
+    sounds as unknown as Readonly<Record<string, SpokenWords>>,
+  ),
 );
