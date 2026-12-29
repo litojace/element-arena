@@ -34,6 +34,7 @@ export const BARE: Readonly<Record<string, readonly string[]>> = {
     "wayfarer",
     "wa-no-kokoro",
   ],
+  cindrake: ["birthstone", "ashen", "coral", "lime-flame"],
   tidefin: ["birthstone", "bubblegum", "abyss", "sandbar", "wayfarer"],
 };
 /** What `openingOf` says of those: not a color. */

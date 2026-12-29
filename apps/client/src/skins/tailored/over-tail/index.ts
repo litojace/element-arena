@@ -28,7 +28,7 @@ export interface HemOverTail {
   /** How much of the cloth over its hem rides on the tail with it. */
   rides?: number;
   /** The layer that hangs lowest, if it is not the body's: a cape. */
-  on?: "body" | "backpiece";
+  on?: "body" | "backpiece" | "scarf";
 }
 /** A piece that hangs from the body over the root; the tail swings under it. */
 export interface FlapOverTail {
@@ -59,6 +59,7 @@ const COMES_OUT: Partial<
   pyranda: { from: 108, bend: [90.4, 163], out: [82.4, 157.7] },
   coilemur: { from: 104, bend: [85, 157], out: [75, 153.8] },
   auralynx: { from: 103, bend: [86, 163.4], out: [80, 160.2] },
+  cindrake: { from: 109, bend: [87, 158], out: [72, 151.2] },
   tidefin: { from: 101, bend: [85, 157], out: [73, 150.4] },
 };
 /** Far enough out to hold any tail. */

@@ -19,6 +19,7 @@ import { bodyOf, furOf, headOf } from "./base";
 import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
 import { tailBehind } from "./cindrake-tail-behind";
+import { openingOf } from "./tail-openings";
 import { armIn, wristOf, type RestingArm } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
@@ -314,7 +315,7 @@ const tail = (k: Kit, t: Tones, back: boolean, skin: string | null) => {
   const { x, y } = wickAt();
   return (
     (back
-      ? tailBehind(k, t, skin)
+      ? tailBehind(k, t, openingOf("cindrake", skin, t.p.accent) !== null)
       : k.form(
           ribbon(CINDRAKE_TAIL),
           k.linear(
@@ -409,7 +410,10 @@ export const cindrakePolished: Redesign = {
     glow: "#ffd24d",
     accent: "#4b2620",
   },
-  ...ownArms(ARM_POSES.cindrake, HANGING),
+  ...ownArms(ARM_POSES.cindrake, HANGING, {
+    // Where it comes out from under a hem: so it turns there, and the hem stays.
+    backTail: [109, 164],
+  }),
   tailLift: 0.065,
   wingSpread: 1.06,
   crestForward: 13,

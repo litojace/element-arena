@@ -67,6 +67,8 @@ const outlineOf = (
     low = foot + DROP.round;
   return `${head}L${at([r.x, r.y])}Q${at([r.x, low - 1.4])} ${at([middle + foots * 0.4, low])}Q${at([middle, low + 0.8])} ${at([middle - foots * 0.4, low])}Q${at([l.x, low - 1.4])} ${at([l.x, l.y])}Z`;
 };
+/** For `out`: a tail whose own line goes in under the flap, so none is cut. */
+export const WHOLE: Pt = [100, 130];
 /**
  * The part of a tail that stays: all but what is under the clothes, above a
  * line that falls through `out` and goes on under the flap, so that none of it

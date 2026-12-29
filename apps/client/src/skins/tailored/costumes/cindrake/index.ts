@@ -11,11 +11,10 @@ import { sleeves } from "./sleeves";
  * when his iron weapon broke.
  */
 export const CINDRAKE: TailoredCostume = {
-  onShoulders: true,
+  overTail: { flap: plateOverTail },
   dress: (view) => ({
     ...headwear(view),
     ...holding(sleeves(view), bamboo(view)),
     body: { over: armor(view.dir) },
-    ...(view.dir === "up" && { shoulder: { over: plateOverTail } }),
   }),
 };

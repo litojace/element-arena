@@ -169,32 +169,32 @@ No costume, only colors, so nothing to do: Citrine, Bubblegum, Abyss, Sandbar.
 
 ## Cindrake
 
-| Costume                             | Rarity    | Way  | Piece                                | Why                                |
-| ----------------------------------- | --------- | ---- | ------------------------------------ | ---------------------------------- |
-| Ember Scout (`wayfarer`)            | Rare      | Hem  | The scout's jacket, back lower       | Today the arch cuts the jacket off |
-| Hibiscus Tea (`moonlit-tea`)        | Rare      | Flap | The bow's ends, longer               | As Voltkit's                       |
-| Solar Regent (`astral-court`)       | Rare      | Hem  | Already right                        | The cape covers the root: leave it |
-| Thermal Vent (`abyssal-expedition`) | Epic      | Flap | A rubber tail flap                   | As Voltkit's                       |
-| Solar Forger (`nova-vanguard`)      | Legendary | Flap | A smith's leather apron, behind      | A forge has one                    |
-| Cinder Buccaneer (`sky-pirates`)    | Legendary | Hem  | The brown coat                       | As Voltkit's coat                  |
-| Thánh Gióng (`hon-viet`)            | Legendary | Flap | DONE (sample)                        | The plate with the drum's star     |
-| Blaze Breaker (`hero-squad`)        | Epic      | Flap | A pointed panel in black and orange  | A close suit has no hem            |
-| Lab Prodigy (`neon-campus`)         | Epic      | Hem  | The lab coat, no vent                | Long and white in life             |
-| Hot-Rod Racer (`stars-stripes`)     | Legendary | Hem  | The flame shirt, longer              | Its flames rise from the hem       |
-| Pyro Headliner (`starlight-idol`)   | Epic      | Hem  | The red tail coat, tails joined      | Closed, so no slit is needed       |
-| Dry Ember (`rainy-day`)             | Rare      | Hem  | The red raincoat                     | As the two samples                 |
-| Turbo Blaze (`grand-prix`)          | Epic      | Hem  | The winner's shirt, longer           | The laurel stays above             |
-| Phoenix Prince (`sun-dynasty`)      | Legendary | Flap | The feathered kilt's apron           | Feathers overlap downward          |
-| Wadaiko (`wa-no-kokoro`)            | Legendary | Hem  | The drummer's happi, its waves whole | The waves are the main line        |
-| Hwarang (`arirang`)                 | Legendary | Hem  | The robe under its gold belt         | Full length                        |
-| Wu Long (`hua-yun`)                 | Legendary | Hem  | The scale robe, one row lower        | Scales overlap downward            |
-| Alebrije (`alma-mexicana`)          | Legendary | Hem  | The painted tunic                    | Its dotted border stays whole      |
-| Chili Pepper (`chili-pepper`)       | Rare      | Hem  | The red smock under the leaves       | Full enough to rise                |
-| Blue Flame (`blue-flame`)           | Rare      | Hem  | The padded coat, its fur edge        | The fur edge is the main line      |
-| Volcano Forge (`volcano-forge`)     | Epic      | Flap | A smith's apron                      | As the Solar Forger's              |
-| Reactor (`reactor`)                 | Epic      | Flap | A plate under the core               | Hard parts hang                    |
-| Hellforge (`sunforged`)             | Mythical  | Flap | The iron skirt's rear plate          | Its own iron and fire              |
-| Kilnheart (`goldmend`)              | Mythical  | Flap | A fall of flame silk bound in gold   | As Voltkit's, in its own ware      |
+| Costume                             | Rarity    | Way  | Piece                                          | Why                                 |
+| ----------------------------------- | --------- | ---- | ---------------------------------------------- | ----------------------------------- |
+| Ember Scout (`wayfarer`)            | Rare      | Hem  | The scout's jacket, back lower                 | Today the arch cuts the jacket off  |
+| Hibiscus Tea (`moonlit-tea`)        | Rare      | Hem  | The yukata, its blossoms whole                 | Its bow is set aslant and stays     |
+| Solar Regent (`astral-court`)       | Rare      | Hem  | The regent's cape, a little lower              | It hangs over the root like a skirt |
+| Thermal Vent (`abyssal-expedition`) | Epic      | Flap | A quilted tail flap bound in ember             | As Voltkit's                        |
+| Solar Forger (`nova-vanguard`)      | Legendary | Flap | A smith's leather apron, stitched in brass     | A forge has one                     |
+| Cinder Buccaneer (`sky-pirates`)    | Legendary | Hem  | The brown coat                                 | As Voltkit's coat                   |
+| Thánh Gióng (`hon-viet`)            | Legendary | Flap | DONE (sample)                                  | The plate with the drum's star      |
+| Blaze Breaker (`hero-squad`)        | Epic      | Hem  | The fire coat, its amber band whole            | It is a coat after all              |
+| Lab Prodigy (`neon-campus`)         | Epic      | Hem  | The lab coat, no vent                          | Long and white in life              |
+| Hot-Rod Racer (`stars-stripes`)     | Legendary | Hem  | The flame shirt, longer                        | Its flames rise from the hem        |
+| Pyro Headliner (`starlight-idol`)   | Epic      | Hem  | The red tail coat, its tails one deep pleat    | Closed, so no slit is needed        |
+| Dry Ember (`rainy-day`)             | Rare      | Hem  | The red raincoat                               | As the two samples                  |
+| Turbo Blaze (`grand-prix`)          | Epic      | Hem  | The winner's shirt, longer                     | The laurel stays above              |
+| Phoenix Prince (`sun-dynasty`)      | Legendary | Flap | The feathered kilt's apron                     | Feathers overlap downward           |
+| Wadaiko (`wa-no-kokoro`)            | Legendary | Hem  | The drummer's happi, its waves whole           | The waves are the main line         |
+| Hwarang (`arirang`)                 | Legendary | Hem  | The robe under its gold belt                   | Full length                         |
+| Wu Long (`hua-yun`)                 | Legendary | Hem  | The scale robe, one row lower                  | Scales overlap downward             |
+| Alebrije (`alma-mexicana`)          | Legendary | Hem  | The painted tunic                              | Its dotted border stays whole       |
+| Chili Pepper (`chili-pepper`)       | Rare      | Hem  | The red smock under the leaves                 | Full enough to rise                 |
+| Blue Flame (`blue-flame`)           | Rare      | Hem  | The padded coat, its fur edge                  | The fur edge is the main line       |
+| Volcano Forge (`volcano-forge`)     | Epic      | Hem  | The long dark apron under its belt             | Its own hem is long enough          |
+| Reactor (`reactor`)                 | Epic      | Flap | An ash door, embers in its slits               | Hard parts hang                     |
+| Hellforge (`sunforged`)             | Mythical  | Flap | The iron skirt's rear plate, cracked with fire | Its own iron and fire               |
+| Kilnheart (`goldmend`)              | Mythical  | Flap | Flame silk bound in gold, from under the kiln  | As Voltkit's, in its own ware       |
 
 No costume, only colors, so nothing to do: Sapphire, Ashen, Coral, Lime Flame.
 

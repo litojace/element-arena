@@ -4,7 +4,7 @@ import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { TailoredCostume } from "../../types";
 import { stickInPaw } from "../kit/held";
-import { workClothes } from "./apron";
+import { APRON_BEHIND, workClothes } from "./apron";
 import { BRASS, COAL, HIDE, INK, PAW } from "./cloth";
 import { hammer } from "./hammer";
 import { band, mask } from "./mask";
@@ -45,6 +45,7 @@ const held = stickInPaw(
  * coverall, the mask turned up off its face and a hammer with a small sun in it.
  */
 export const CINDRAKE: TailoredCostume = {
+  overTail: APRON_BEHIND,
   bareWrists: true,
   dress: (view) => {
     const { dir } = view;
