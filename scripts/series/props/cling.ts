@@ -8,7 +8,6 @@
  * Drawn in rig units: (0, 0) is on the pole's middle line over the body's
  * middle, its head toward the left.
  */
-import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { mixHex } from "../../../apps/client/src/champion-markings";
 import { voltkitPolished } from "../../../apps/client/src/champion-redesign/plush/voltkit";
@@ -32,9 +31,6 @@ import type { Rooted } from "../engine/tails";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
-import { FOOT } from "./foot";
-import { LIMB_FURS } from "./furs";
-import { drawGrip } from "./paw-marks";
 import { drawBentLeg, drawGrownLeg } from "./leg";
 import { drawStaticFur } from "./static-fur";
 
@@ -68,13 +64,13 @@ const HEAD: readonly Part[] = [
 ];
 
 /** Its arms, from one shoulder's height, and where they hold on: the far one
- *  shows between the cheek and the near one, which leaves the body well past
- *  the scarf. */
+ *  comes up between the cheek and the near one, which leaves the body well
+ *  past the scarf. */
 const ARMS = {
   far: {
     arm: "armR",
     from: { x: -10.4, y: 8.6 },
-    paw: { x: -16, y: -3.4 },
+    paw: { x: -12.6, y: -3.6 },
     /** Out from behind its head, where it can be seen. */
     elbow: -1,
   },
@@ -94,36 +90,31 @@ interface Leg {
   from: Point;
   knee: Point;
   ankle: Point;
-  sole?: number;
+  /** Its toes point up over the wood, its sole against it. */
+  sole: number;
 }
 const LEGS = {
   far: {
     leg: "legR",
-    from: { x: 16.6, y: 7.2 },
-    knee: { x: 19.8, y: 3.8 },
-    ankle: { x: 19.3, y: 0 },
-    toes: { x: 20.2, y: -2.2 },
+    from: { x: 16.6, y: 8.4 },
+    knee: { x: 19.6, y: 4.6 },
+    ankle: { x: 19.2, y: 0.4 },
+    sole: Math.PI + 0.08,
   },
   near: {
     leg: "legL",
     from: { x: 12.2, y: 10 },
     knee: { x: 12.4, y: 5.8 },
     ankle: { x: 11.4, y: 1.6 },
-    /** Its toes point up over the wood, its sole against it. */
     sole: Math.PI - 0.12,
   },
-} as const satisfies Record<string, Leg & { toes?: Point }>;
+} as const satisfies Record<string, Leg>;
 /** A leg from its hip over its knee to its sole, against the game's. */
 const longOf = (...[hip, knee, ankle]: [Point, Point, Point]) =>
   (Math.hypot(knee.x - hip.x, knee.y - hip.y) +
     Math.hypot(ankle.x - knee.x, ankle.y - knee.y) +
     LEG.ankle) /
   LEG.long;
-/** The far ones' ends over the wood: a paw's and a foot's width. */
-const GRIPS = {
-  arm: { half: 7.6, high: 8, creased: true },
-  leg: { half: FOOT.half, high: 8.6 },
-} as const;
 /** For engine/construction.ts: the same torso as standing, on its back, its
  *  bottom at the right. */
 const TORSO: Torso = {
@@ -207,14 +198,6 @@ export async function paintCling() {
         on.restore();
       };
       const drawTorso = onBody(body);
-      /** What comes over the wood from behind: only its round end shows. */
-      const over = (kind: "arm" | "leg", to: Point) => {
-        c.save();
-        c.translate(to.x, to.y);
-        c.scale(s * BODY_ART_IN_RIG, s * BODY_ART_IN_RIG);
-        drawGrip(c, LIMB_FURS.voltkit[kind], GRIPS[kind], CHAMPION_OUTLINE);
-        c.restore();
-      };
       if (p.fluff) {
         const body = own({ x: 2, y: 15 });
         drawStaticFur(c, t, { ...body, rx: 19 * s, ry: 14 * s }, p.fluff);
@@ -249,11 +232,11 @@ export async function paintCling() {
         markLimb(studio, p, limb);
         return bent;
       };
-      const farArm = builtArm("far");
-      leg(LEGS.far, "behind");
+      // (The far ones come up on our side of the wood too: behind it, a paw
+      // over its top would lie there with no arm to it.)
       put(c, pole);
-      over("arm", farArm.paw);
-      over("leg", own(LEGS.far.toes));
+      builtArm("far");
+      leg(LEGS.far, "behind");
       drawHangingTail(studio, p, at.tail);
       markTail(studio, p, own(TAIL_ROOT), DOWN);
       drawTorso(c);

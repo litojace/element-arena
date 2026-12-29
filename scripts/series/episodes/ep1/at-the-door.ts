@@ -149,16 +149,16 @@ export const AT_THE_DOOR: SceneScript = {
     { at: AT_DOOR.together, until: AT_DOOR.toLabel, view: CUSTOMER },
     cut(AT_DOOR.toLabel, { ...LABEL, zoom: 3.5 }),
     { at: AT_DOOR.toLabel, until: AT_DOOR.toTag, view: LABEL },
-    cut(AT_DOOR.toTag, { x: 625, y: 577, zoom: 9 }),
+    cut(AT_DOOR.toTag, { x: 629, y: 580, zoom: 8.4 }),
     {
       at: AT_DOOR.toTag,
       until: AT_DOOR.toVoltkit,
-      view: { x: 625, y: 575, zoom: 9.3 },
+      view: { x: 629, y: 578, zoom: 8.7 },
     },
     cut(AT_DOOR.toVoltkit, { x: 634, y: 483, zoom: 3.72 }),
     { at: AT_DOOR.toVoltkit, until: 17.6, view: { x: 638, y: 484, zoom: 3.8 } },
-    cut(AT_DOOR.toTen, { x: 690, y: 481, zoom: 3.8 }),
-    { at: AT_DOOR.toTen, until: 21.1, view: { x: 690, y: 485, zoom: 3.92 } },
+    cut(AT_DOOR.toTen, { x: 685, y: 481, zoom: 3.65 }),
+    { at: AT_DOOR.toTen, until: 21.1, view: { x: 685, y: 485, zoom: 3.76 } },
     // (The box, all of it, and the wet boards beside it: nobody there.)
     cut(AT_DOOR.toStep, { x: 621, y: 499, zoom: 4.85 }),
     {

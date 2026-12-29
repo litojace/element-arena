@@ -1,4 +1,5 @@
 import { AHEAD_X } from "../../places/brook-ground";
+import type { Place } from "../../places/woods-land";
 
 /** The one stretch of road the day is spent on: numbers that its scenes, from
  *  the morning's step to the next morning, agree on. */
@@ -15,7 +16,9 @@ export const STUMP = { x: 1742, y: 690 } as const;
 export const MOSSLOTH_AT = { first: 1342, then: 1370, second: 1398 } as const;
 /** Where the box comes down, right behind Mossloth's back. */
 export const LANDING = { x: 1221, y: ROAD_Y + 6 } as const;
-/** Where the day ends: they sleep there, and wake there. */
+/** Where the day ends: they sleep there, and wake there. (A place of its own,
+ *  past the bridge: they do get on.) */
+export const CAMPS_PLACE: Place = "farBank";
 export const CAMP = {
   voltkit: { x: 1524, y: ROAD_Y - 18 },
   pyranda: { x: 1658, y: ROAD_Y - 14 },

@@ -67,12 +67,12 @@ export const PEEKING: SceneScript = {
   camera: [
     { at: 0, until: 0, view: { x: 685, y: 526, zoom: 3.32 } },
     { at: 0, until: PEEK.toEar, view: { x: 685, y: 528, zoom: 3.36 } },
-    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 610, y: 481, zoom: 3.62 } },
-    { at: PEEK.toEar, until: 11.7, view: { x: 610, y: 481, zoom: 3.7 } },
+    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 603, y: 481, zoom: 3.62 } },
+    { at: PEEK.toEar, until: 11.7, view: { x: 603, y: 481, zoom: 3.7 } },
     {
       at: PEEK.toBoth,
       until: PEEK.toBoth,
-      view: { x: 689, y: 465, zoom: 3.08 },
+      view: { x: 684, y: 465, zoom: 3.08 },
     },
     {
       at: PEEK.toPupils,
