@@ -3,7 +3,6 @@
 import Phaser from "phaser";
 import type { RaidWarning } from "../../../packages/shared/src/raid";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
-import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
 import { fxFor } from "../../../apps/client/src/fx-engine";
 import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { painters } from "../../../tests/visual/harness/boss-review";
@@ -131,7 +130,6 @@ export async function measure(
     render: { antialias: true, preserveDrawingBuffer: true },
     scene: {
       preload(this: Phaser.Scene) {
-        queueBossSpellArt(this);
         queueBossPage(this, boss, moment.variant);
       },
       create(this: Phaser.Scene) {

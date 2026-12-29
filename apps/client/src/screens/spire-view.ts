@@ -4,10 +4,11 @@
  * spire/weekly/tab.ts). Markup only: spire-model.ts derives
  * floor data, raid-hall.ts handles interaction, and spire.css handles layout.
  *
- * The Spire opens with a Cragmuff clear (the server checks it again before
- * a climb starts). One climb is one zone: you pick the zone on the Climb tab
- * (zone 1 always, a later zone once you reached its first floor), the climb
- * starts at its first floor and saves each floor as it is cleared.
+ * The Spire's first floors are open to everyone; those above need a Cragmuff
+ * clear (spire-gate.ts; the server checks it again before a climb starts).
+ * One climb is one zone: you pick the zone on the Climb tab (zone 1 always, a
+ * later zone once you reached its first floor), the climb starts at its first
+ * floor and saves each floor as it is cleared.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
