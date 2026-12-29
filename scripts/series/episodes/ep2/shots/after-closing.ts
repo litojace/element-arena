@@ -72,11 +72,11 @@ export const AFTER_CLOSING = [
     // (One face, and all it holds on to.)
     lens: fromFront(floor(3.52, 2.2), {
       focal: 10500,
-      on: { x: 498, y: 1650 },
+      on: { x: 480, y: 1650 },
     }),
     who: [
       {
-        ...{ id: "voltkit", facing: "left", at: floor(2.72, 2.2) },
+        ...{ id: "voltkit", facing: "left", at: floor(2.695, 2.2) },
         ...{ mood: "normal", mouth: "own", box: { onHead: true, tip: 2 } },
         // (Its end is as far back as it goes: in the other's paw.)
         tail: { bends: [-20, -14, -4, 14, 72] },
@@ -87,11 +87,11 @@ export const AFTER_CLOSING = [
   }),
   posed(8, {
     evening: lampsOut(2),
-    lens: lookingDown(floor(2.8, 2.2), {
-      focal: 3200,
-      on: { x: 562, y: 1310 },
+    lens: lookingDown(floor(2.82, 2.2), {
+      focal: 2900,
+      on: { x: 540, y: 1310 },
     }),
-    who: [voltkit(8, 2.35), pyranda(8, 3.15)],
+    who: [voltkit(8, 2.22), pyranda(8, 3.27)],
   }),
   posed(9, {
     evening: lampsOut(2),

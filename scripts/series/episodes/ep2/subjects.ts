@@ -21,7 +21,8 @@ export const SUBJECTS: Readonly<Record<number, ShotSubject>> = {
   1: only("voltkit", "voltkit's feet", ...NUMBERED),
   2: other("the red stamp"),
   3: other("the bakery's door, opening"),
-  4: only(...THREE, "the number"),
+  // (The 9 is to be read in 5, from the front.)
+  4: only(...THREE),
   5: only(...ON_HEAD),
   6: only("pyranda"),
   7: only("pyranda"),

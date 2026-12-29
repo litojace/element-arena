@@ -17,10 +17,10 @@ const GLOOMY = dimmed(lampsOut(2), 0.68);
 /** Side by side, paw in paw: two arms apart. (Voltkit is a tail's end further
  *  off, for under the box its ears stand out to its sides: Pyranda has it by
  *  the tail again.) */
-const LINKED = { voltkit: 1.8, pyranda: 2.6, mossloth: 3.2 } as const;
+const LINKED = { voltkit: 1.75, pyranda: 2.6, mossloth: 3.26 } as const;
 const OUT = FRONT.out;
 /** Voltkit's: its end comes up where Pyranda's paw is. */
-const IN_ITS_PAW = { bends: [-18, -6, 14, 36, 62] };
+const IN_ITS_PAW = { bends: [-14, -2, 12, 30, 58] };
 /** Its paws are taken: the bag stands at its feet. */
 const putDown = ({ bag }: Ready) => [bag(floor(LINKED.pyranda - 0.3, 2.6))];
 const linked = (
@@ -70,9 +70,9 @@ export const SHADOW = [
   posed(11, {
     evening: GLOOMY,
     things: putDown,
-    lens: lookingDown(floor(2.49, 2.1), {
-      focal: 2520,
-      on: { x: 556, y: 1335 },
+    lens: lookingDown(floor(2.5, 2.1), {
+      focal: 2250,
+      on: { x: 560, y: 1315 },
     }),
     who: linked({
       pyranda: { ...poseIn(PYRANDA_LINES, 11), arms: both(OUT) },

@@ -186,8 +186,11 @@ const takesTheTail: Motion = {
   },
 };
 
-/** So far they go in that shot, in units. */
+/** So far Voltkit goes in that shot, in units, and we with it. */
 const GO_ALONG = 0.95;
+/** Before its first second and after its last, in seconds: they come walking
+ *  and go on walking. */
+const ROUND = 0.3;
 /** Both walk, and we with them: the doors go by. Before "...or number eight?"
  *  Pyranda stops and turns to us; Voltkit walks on. */
 const theTwo: Motion = {
@@ -195,15 +198,17 @@ const theTwo: Motion = {
     const { t, lasts } = m,
       zero = m.says(1, 1),
       halts = zero - 0.2,
-      far = GO_ALONG,
+      // (Side by side they are as quick as each other.)
+      pace = GO_ALONG / (lasts + 2 * ROUND),
+      stands = still("pyranda").at.x,
       strolls = walks(
         "voltkit",
         {
-          ...{ from: still("voltkit").at.x + far, facing: "left" },
+          ...{ from: still("voltkit").at.x + GO_ALONG, facing: "left" },
           ...{
-            to: still("voltkit").at.x - 0.05,
-            start: -0.3,
-            end: lasts + 0.3,
+            to: still("voltkit").at.x,
+            start: -ROUND,
+            end: lasts + ROUND,
           },
         },
         t,
@@ -211,8 +216,8 @@ const theTwo: Motion = {
       goes = walks(
         "pyranda",
         {
-          ...{ from: still("pyranda").at.x + far, facing: "left" },
-          ...{ to: still("pyranda").at.x, start: -0.3, end: halts },
+          ...{ from: stands + pace * (halts + ROUND), facing: "left" },
+          ...{ to: stands, start: -ROUND, end: halts },
         },
         t,
       );
@@ -238,7 +243,10 @@ const theTwo: Motion = {
     };
   },
   scene: ({ t, lasts }, still) => ({
-    lens: trucked(still.lens, GO_ALONG * (1 - evenly(t, -0.3, lasts))),
+    lens: trucked(
+      still.lens,
+      GO_ALONG * (1 - evenly(t, -ROUND, lasts + ROUND)),
+    ),
   }),
   faces: { pyranda: [{ mood: "worried" }] },
 };
