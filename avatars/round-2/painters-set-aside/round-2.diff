@@ -1,0 +1,579 @@
+diff --git a/scripts/avatar-art/champion_faces.py b/scripts/avatar-art/champion_faces.py
+index baa1bfe2..0c7eb871 100644
+--- a/scripts/avatar-art/champion_faces.py
++++ b/scripts/avatar-art/champion_faces.py
+@@ -2,39 +2,16 @@
+ import cv2
+ import numpy as np
+ 
+-from brush import blur, disc, filled, grid, lay
++from brush import blur, grid, lay
+ from faces import curve, on_part, stroke, wiped
+ from form import moved
+ from recipe import Body, Layer
+-from turn import Ball, turned
+ 
+ 
+-# Mossloth from the front: its eyes, and where its raised brows end.
+-EYES_X, BROWS_END = (116, 258), 196
++# Mossloth from the front.
+ NOSE = (187, 288, 27, 20)
+-STEM_INK, STEM_GREEN = (0.17, 0.12, 0.06), (0.52, 0.72, 0.30)
+-UNDER_BRANCH = 408  # where the branch it hangs from hides its paws
+-# Round the flame at the tip of Pyranda's tail, side on.
+-FLAME = np.array([(383, 232), (405, 262), (402, 300), (388, 317), (373, 320), (356, 316), (342, 300), (344, 268)], float)
+-
+-
+-def bowl(color: np.ndarray, body: Body, corner, low: float, other, dip: float = 8, line: float = 6) -> np.ndarray:
+-    """A mouth open in a laugh, between its two corners, `low` deep: no teeth."""
+-    shape = color.shape[:2]
+-    (x0, y0), (x1, y1) = corner, other
+-    mid, deep = (x0 + x1) / 2, (y0 + y1) / 2 + low
+-    rim = np.concatenate([
+-        curve(corner, (mid, (y0 + y1) / 2 + dip * 2), other),
+-        curve(other, (x1 - 0.02 * (x1 - x0), deep), (mid, deep)),
+-        curve((mid, deep), (x0 + 0.02 * (x1 - x0), deep), corner),
+-    ])
+-    hole = filled(shape, rim)
+-    color = lay(color, body.ink, np.maximum(hole, stroke(shape, np.concatenate([rim, rim[:1]]), line)))
+-    inside = filled(shape, rim.mean(0) + (rim - rim.mean(0)) * 0.94)
+-    color = lay(color, (0.50, 0.09, 0.22), inside)
+-    tongue = disc(shape, (mid + 2, deep + low * 0.10, low * 0.62), 1.5) * inside
+-    color = lay(color, (0.98, 0.46, 0.52), tongue)
+-    return lay(color, (1.0, 0.70, 0.72), blur(disc(shape, (mid - low * 0.12, deep - low * 0.30, low * 0.16)), 2) * tongue)
++STEM_INK, STEM_GREEN = (0.24, 0.17, 0.08), (0.55, 0.80, 0.30)
++UNDER_BRANCH = 441  # where the branch it hangs from hides its paws
+ 
+ 
+ def oval(shape: tuple[int, int], spot: tuple[float, float, float, float], within: float) -> np.ndarray:
+@@ -48,42 +25,6 @@ def smile(color: np.ndarray, body: Body, a, low, b, width: float = 5.5) -> np.nd
+     return lay(color, body.ink, stroke(color.shape[:2], curve(a, low, b), width))
+ 
+ 
+-def calm_smile(layers: list[Layer], body: Body) -> list[Layer]:
+-    """Pyranda without a worry: no drop of sweat, a small smile."""
+-
+-    def head(color, alpha):
+-        color = wiped(color, 263, 181, 32, 38)
+-        color = wiped(color, 58, 303, 30, 12)
+-        return smile(color, body, (38, 298), (62, 317), (86, 297)), alpha
+-
+-    return on_part(with_flame(layers), "head", head)
+-
+-
+-def with_flame(layers: list[Layer]) -> list[Layer]:
+-    """The flame on Pyranda's tail as a part of its own, which shines, and the
+-    tail without the glow round it, which its painter sets."""
+-
+-    def split(color, alpha):
+-        solid = np.clip((alpha - 0.75) / 0.2, 0, 1)
+-        flame = blur(filled(alpha.shape, FLAME), 0.6)
+-        return ("tail", color, solid * (1 - flame)), ("flame", color, solid * flame)
+-
+-    (_, color, alpha), *rest = layers
+-    return [*split(color, alpha), *rest]
+-
+-
+-def sun_laugh(layers: list[Layer], body: Body) -> list[Layer]:
+-    """Tidefin laughing up at the sun: its face turned up, then a laugh on it."""
+-    plain = on_part(layers, "head", lambda color, alpha: (wiped(color, 229, 246, 46, 18), alpha))
+-    up = turned(plain, Ball(229, 178, 150, 118), 0, 30, ("head", "flame"))
+-
+-    def laugh(color, alpha):
+-        color = wiped(color, 229, 211, 42, 20)  # the muzzle's edge over the lip
+-        return bowl(color, body, (190, 208), 62, (268, 208), dip=5), alpha
+-
+-    return on_part(nudged(up, ("eyes",), -23), "head", laugh)
+-
+-
+ def nudged(layers: list[Layer], parts: tuple[str, ...], down: float) -> list[Layer]:
+     """These parts of the cutout moved down, or up."""
+     return [(n, moved(c, 0, down), moved(a, 0, down)) if n in parts else (n, c, a) for n, c, a in layers]
+@@ -92,7 +33,7 @@ def nudged(layers: list[Layer], parts: tuple[str, ...], down: float) -> list[Lay
+ def short_sprout(color: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+     """The sprout on Mossloth's crown smaller, so it hangs whole in the round frame."""
+     x, y = grid(alpha.shape)
+-    foot, share, small = (190, 79), 0.48, 0.34
++    foot, share, small = (190, 79), 0.66, 0.44
+     above = y < foot[1]
+     # Its big leaf again, smaller and turned the other way, for the small one.
+     side = np.where(x < foot[0], -small, share)
+@@ -105,6 +46,9 @@ def short_sprout(color: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.n
+     moss = np.clip(y - foot[1] - 7, 0, 1)
+     leaves = move(alpha * (y < foot[1] - 5))
+     color = np.where((above & (leaves > 0.02))[..., None], move(color), color)
++    # Sun through the leaves: their green is fuller than on its head.
++    green = above & (color[..., 1] > color[..., 0] + 0.08)
++    color = np.where(green[..., None], color * (0.98, 1.10, 0.66), color).clip(0, 1)
+     stem = [(foot[0], foot[1] + 11), (foot[0], foot[1] - 7)]
+     bark, green = (stroke(alpha.shape, stem, width) for width in (9, 4.5))
+     color = lay(lay(color, STEM_INK, bark), STEM_GREEN, green)
+@@ -117,8 +61,8 @@ def cut_below(layers: list[Layer], parts: tuple[str, ...], y: float) -> list[Lay
+ 
+ 
+ def topsy_turvy(layers: list[Layer], body: Body) -> list[Layer]:
+-    """Mossloth hanging head down: a smile, the light in its eyes and on its
+-    nose where it falls now, its body drawn up closer behind the head."""
++    """Mossloth hanging head down: a smile, the light on its nose
++    where it falls now, its body drawn up closer behind the head."""
+ 
+     def head(color, alpha):
+         skin = color[292, 187].copy()
+@@ -131,21 +75,7 @@ def topsy_turvy(layers: list[Layer], body: Body) -> list[Layer]:
+         color = lay(color, skin * 1.7, oval(shape, NOSE, 5) * np.clip((y - NOSE[1]) / 34, 0, 1))
+         return lay(color, (0.86, 0.80, 0.80), blur(oval(shape, (196, 298, 8, 4.5), 0), 1.2) * 0.85), alpha
+ 
+-    def eyes(color, alpha):
+-        color, alpha = color.copy(), alpha.copy()
+-        x, y = grid(alpha.shape)
+-        for ex in EYES_X:
+-            # Its brow goes; the eye is turned over, light side up.
+-            near = np.abs(x - ex) < 60
+-            found = near & (alpha > 0.5) & (y > BROWS_END)
+-            ys, xs = np.nonzero(found)
+-            top, low, left, right = ys.min() - 2, ys.max() + 3, xs.min() - 2, xs.max() + 3
+-            eye = color[top:low, left:right][::-1].copy(), alpha[top:low, left:right][::-1].copy()
+-            alpha[near] = 0
+-            color[top:low, left:right], alpha[top:low, left:right] = eye
+-        return color, alpha
+-
+-    layers = on_part(on_part(layers, "head", head), "eyes", eyes)
++    layers = on_part(layers, "head", head)
+     layers = on_part(layers, "flame", short_sprout)
+     limbs = ("legL", "legR", "armL", "armR", "body")
+-    return cut_below(nudged(layers, (*limbs, "wings"), -58), limbs, UNDER_BRANCH)
++    return cut_below(nudged(layers, (*limbs, "wings"), -30), limbs, UNDER_BRANCH)
+diff --git a/scripts/avatar-art/champion_props.py b/scripts/avatar-art/champion_props.py
+index 9fbb6e95..b264629e 100644
+--- a/scripts/avatar-art/champion_props.py
++++ b/scripts/avatar-art/champion_props.py
+@@ -4,7 +4,7 @@ forms of their own, lit and shaded as the champions are.
+ """
+ import numpy as np
+ 
+-from brush import SIZE, Color, blur, disc, filled, grid, lay, lighten
++from brush import SIZE, Color, blur, disc, filled, grid, lay
+ from coat import strands
+ from faces import curve, stroke
+ from form import moved, round_form
+@@ -15,15 +15,6 @@ MOSS, MOSS_SHADE = (0.56, 0.78, 0.30), (0.34, 0.56, 0.40)
+ FUR, FUR_SHADE, FUR_INK = (0.78, 0.66, 0.48), (0.46, 0.42, 0.34), (0.27, 0.21, 0.12)
+ CLAW, CLAW_SHADE = (1.0, 0.95, 0.82), (0.72, 0.60, 0.52)
+ 
+-# Where the flame on Pyranda's tail is in its picture.
+-FLAME_AT = (664, 517)
+-
+-
+-def tail_light(picture: np.ndarray) -> np.ndarray:
+-    """The glow round the flame on Pyranda's tail."""
+-    x, y = FLAME_AT
+-    picture = lighten(picture, (1.0, 0.70, 0.26), blur(disc(ALL, (x, y, 46)), 34) * 0.55)
+-    return lighten(picture, (1.0, 0.92, 0.60), blur(disc(ALL, (x, y + 8, 12)), 9) * 0.5)
+ 
+ 
+ def solid(picture: np.ndarray, shape: np.ndarray, color, shade: Color, ink: Color, line: float = 4, fall: float = 12) -> np.ndarray:
+@@ -80,7 +71,7 @@ def vine(picture: np.ndarray, x: float, long: float, seed: int) -> np.ndarray:
+     line = curve((x, top), (x + sway, top + long * 0.5), (x, top + long))
+     picture = lay(picture, (0.22, 0.42, 0.16), stroke(ALL, line, 4))
+     for k, (lx, ly) in enumerate(line[5::6]):
+-        size = 15 - 1.6 * k
++        size = 21 - 1.5 * k
+         for side in (-1, 1):
+             green = (0.50, 0.76, 0.28) if side < 0 else (0.40, 0.66, 0.24)
+             picture = leaf(picture, (lx + side * size * 0.85, ly + size * 0.45, size), 35 if side > 0 else 145, green, 0.46)
+@@ -96,27 +87,46 @@ def claw(x: float, top: float, long: float, lean: float, wide: float) -> np.ndar
+     return np.maximum(filled(ALL, np.concatenate([middle - half, (middle + half)[::-1]])), tip)
+ 
+ 
+-def grip(picture: np.ndarray, x: float, wide: float, lean: float) -> np.ndarray:
+-    """A paw over the branch: a furry knuckle on top, three long pale claws in front."""
+-    top = float(branch_line(np.array(x))) - 25
++def grip(picture: np.ndarray, x: float, wide: float, turn: float, up: float) -> np.ndarray:
++    """A paw over the branch, turned a little: a furry back of the hand, three
++    long pale claws in front. `up`: how far back on the branch it holds."""
++    top = float(branch_line(np.array(x))) - 22 - up
+     gx, gy = grid(ALL)
+-    knuckle = np.clip((1 - np.hypot((gx - x) / wide, (gy - top - 2) / 20)) * 18, 0, 1).astype(np.float32)
++    a = np.radians(turn)
++    over, down = (gx - x) * np.cos(a) + (gy - top) * np.sin(a), (gy - top) * np.cos(a) - (gx - x) * np.sin(a)
++    back = np.clip((1 - np.hypot(over / wide, down / (wide * 0.72))) * wide * 0.7, 0, 1).astype(np.float32)
+     for k in (-1, 0, 1):
+-        shape = claw(x + k * wide * 0.56, top + 8, 60 - 4 * abs(k), lean, wide * 0.20)
++        root = x + k * wide * 0.56 * np.cos(a), top + k * wide * 0.56 * np.sin(a)
++        shape = claw(root[0], root[1] + wide * 0.25, wide * (1.75 - 0.12 * abs(k)), -turn * 0.7, wide * 0.19)
+         picture = solid(picture, shape, CLAW, CLAW_SHADE, FUR_INK, 3, 5)
+-    hair = strands((np.zeros(ALL, np.float32), np.ones(ALL, np.float32)), int(x), 16, 1.0)
++    hair = strands((np.full(ALL, -np.sin(a), np.float32), np.full(ALL, np.cos(a), np.float32)), int(x), 16, 1.0)
+     color = np.array(FUR) * (1 + 0.16 * hair)[..., None]
+-    return solid(picture, knuckle, color.clip(0, 1), FUR_SHADE, FUR_INK, 4, 5)
++    return solid(picture, back, color.clip(0, 1), FUR_SHADE, FUR_INK, 4, 5)
++
++
++def flower(picture: np.ndarray, spot: tuple[float, float, float], turn: float, color: Color) -> np.ndarray:
++    """Five round petals and a yellow middle, as those Mossloth wears."""
++    x, y, r = spot
++    ways = np.radians(turn + np.arange(5) * 72)
++    petals = np.maximum.reduce([disc(ALL, (x + np.cos(w) * r * 0.58, y + np.sin(w) * r * 0.58, r * 0.46), 1.2) for w in ways])
++    picture = solid(picture, petals, color, (0.80, 0.56, 0.72), (0.34, 0.20, 0.20), 2.5, 5)
++    return lay(picture, (1.0, 0.86, 0.36), disc(ALL, (x, y, r * 0.30), 1.5))
++
++
++PINK, WHITE = (1.0, 0.60, 0.76), (1.0, 0.98, 0.94)
+ 
+ 
+ def hung_on_branch(picture: np.ndarray) -> np.ndarray:
+-    """The branch a sloth hangs from by all four paws, with its moss and vines."""
+-    for x, long, seed in ((108, 150, 1), (668, 170, 2)):
++    """The branch a sloth hangs from by all four paws, in flower, its vines hanging."""
++    for x, long, seed in ((96, 250, 1), (146, 130, 4), (628, 150, 3), (680, 270, 2)):
+         picture = vine(picture, x, long, seed)
+     shape, color = bark()
++    # Its feet hold from behind, smaller; its hands reach round in front.
+     picture = solid(picture, shape, color.clip(0, 1), BARK_SHADE, BARK_INK, 5, 16)
+-    for x0, x1, seed in ((110, 166, 8), (606, 664, 9)):
++    for x, wide, turn, up in ((338, 25, 8, 9), (452, 27, -14, 4), (232, 38, -20, 0), (556, 35, 12, 2)):
++        picture = grip(picture, x, wide, turn, up)
++    for x0, x1, seed in ((96, 160, 8), (626, 684, 9)):
+         picture = moss_on(picture, x0, x1, seed)
+-    for x, wide, lean in ((308, 28, -14), (460, 28, 14), (212, 33, -18), (556, 33, 18)):
+-        picture = grip(picture, x, wide, lean)
++    for spot, turn, color in (((150, 96, 24), 10, PINK), ((640, 104, 27), 40, PINK), ((604, 84, 17), 0, WHITE), ((112, 250, 16), 20, WHITE), ((668, 290, 18), 55, PINK)):
++        picture = flower(picture, spot, turn, color)
+     return picture
+diff --git a/scripts/avatar-art/champion_scenes.py b/scripts/avatar-art/champion_scenes.py
+index 059f2473..0fef97e5 100644
+--- a/scripts/avatar-art/champion_scenes.py
++++ b/scripts/avatar-art/champion_scenes.py
+@@ -6,18 +6,6 @@ from coat import caustics
+ from scenes import ALL, bubble, leaf, rays, scattered, sky
+ 
+ 
+-def maple_dusk() -> np.ndarray:
+-    """A warm evening among maples: lamps far off, leaves coming down."""
+-    picture = sky((0.52, 0.36, 0.66), (0.84, 0.52, 0.66), (0.30, 0.17, 0.44), 10)
+-    for x, y, r, tone in ((96, 210, 60, 0.30), (182, 96, 38, 0.24), (690, 250, 66, 0.30), (640, 120, 34, 0.22), (60, 430, 42, 0.26), (726, 420, 40, 0.2)):
+-        picture = lighten(picture, (1.0, 0.86, 0.55), disc(ALL, (x, y, r), 9) * tone)
+-    for x, y, r, turn, soft in ((118, 172, 46, 28, 1.2), (640, 196, 54, -30, 1.0), (52, 398, 40, 65, 2.0), (716, 372, 34, 15, 1.6)):
+-        fallen = maple(picture, (x, y, r), turn, (0.98, 0.46, 0.24))
+-        there = blur((np.abs(fallen - picture).max(2) > 0.02).astype(np.float32), soft)
+-        picture = lay(picture, blur(fallen, soft), np.clip(there * 1.3, 0, 1) * 0.9)
+-    return picture
+-
+-
+ def maple(picture: np.ndarray, spot, turn: float, color) -> np.ndarray:
+     """A maple leaf: five lobes from one stem."""
+     x, y, r = spot
+@@ -49,3 +37,16 @@ def forest_roof() -> np.ndarray:
+         spot = disc(ALL, (x, y, r), 7)
+         picture = lighten(picture, (0.95, 1.0, 0.62), spot * 0.22) if light else lay(picture, (0.16, 0.42, 0.24), spot * 0.20)
+     return rays(picture, 170, -120, 11, (1.0, 1.0, 0.72), 0.24, 0.3)
++
++
++def lamplit_dusk() -> np.ndarray:
++    """A violet evening, far lamps and two maple leaves, all well out of focus."""
++    picture = sky((0.50, 0.36, 0.68), (0.76, 0.48, 0.68), (0.28, 0.17, 0.45), 10)
++    picture = lighten(picture, (1.0, 0.70, 0.62), blur(disc(ALL, (330, 330, 230)), 110) * 0.45)
++    for x, y, r, tone in ((650, 150, 74, 0.20), (735, 300, 48, 0.16), (70, 470, 66, 0.18), (330, 60, 44, 0.14)):
++        picture = lighten(picture, (1.0, 0.84, 0.58), blur(disc(ALL, (x, y, r)), 5) * tone)
++    for spot, turn in (((52, 330, 84), 50), ((690, 90, 70), -25)):
++        fallen = maple(picture, spot, turn, (0.90, 0.40, 0.34))
++        there = blur((np.abs(fallen - picture).max(2) > 0.02).astype(np.float32), 9)
++        picture = lay(picture, blur(fallen, 9), there * 0.65)
++    return picture
+diff --git a/scripts/avatar-art/champions.py b/scripts/avatar-art/champions.py
+index 2cba5bf3..0e2a3bb4 100644
+--- a/scripts/avatar-art/champions.py
++++ b/scripts/avatar-art/champions.py
+@@ -1,31 +1,20 @@
+ """
+-The library's champions (sets 1 to 3), each with a pose, an angle, a light and a
+-place of its own. Rows of paint.py's AVATARS; their cutouts are cut.ts's POSES.
++The library's champions painted from the rig's own parts, each with a pose, an
++angle, a light and a place of its own. Rows of paint.py's AVATARS; their cutouts are cut.ts's POSES.
+ """
+ import champion_scenes as scenes
+-from champion_faces import calm_smile, sun_laugh, topsy_turvy
+-from champion_props import FLAME_AT, hung_on_branch, tail_light
+-from coat import fur, wet
+-from recipe import Avatar, Body, Lamp
++from champion_faces import topsy_turvy
++from champion_props import hung_on_branch
++from coat import fur
++from recipe import Avatar, Body
+ 
+ BODIES = {
+-    "pyranda": Body(ink=(0.31, 0.11, 0.08), flesh=None, shade=(0.56, 0.22, 0.30)),
+-    "tidefin": Body(ink=(0.05, 0.22, 0.33), flesh=None, shade=(0.20, 0.42, 0.78)),
+     "mossloth": Body(ink=(0.27, 0.21, 0.12), flesh=None, shade=(0.46, 0.42, 0.34)),
+ }
+ 
+ AVATARS = {
+-    10: Avatar(
+-        "pyranda", scenes.maple_dusk, 1.64, 202, 50, rim=(0.62, 0.42, 0.22),
+-        face=calm_smile, coat=fur(10, (110, 480)), painted_line=0.7,
+-        front=tail_light, lamp=Lamp(*FLAME_AT, 420, (1.0, 0.72, 0.30), 0.9),
+-    ),
+-    29: Avatar(
+-        "tidefin", scenes.sunlit_water, 1.86, 229, 40, tilt=5, rim=(0.16, 0.26, 0.30), outline=4,
+-        face=sun_laugh, coat=wet(29), bare=("backpiece", "earFar"), modeled=("flame",),
+-    ),
+     70: Avatar(
+-        "mossloth", scenes.forest_roof, 1.85, 187, -229, tilt=180, rim=(0.50, 0.56, 0.36), outline=1,
+-        face=topsy_turvy, coat=fur(70, (384, 262), depth=0.2), bare=("flame",), modeled=("flame",), front=hung_on_branch,
++        "mossloth", scenes.forest_roof, 1.60, 187, -122, tilt=180, rim=(0.50, 0.56, 0.36), outline=1,
++        face=topsy_turvy, coat=fur(70, (384, 365), depth=0.2), bare=("flame",), front=hung_on_branch,
+     ),
+ }
+diff --git a/scripts/avatar-art/coat.py b/scripts/avatar-art/coat.py
+index 4adcf578..5fca6f2a 100644
+--- a/scripts/avatar-art/coat.py
++++ b/scripts/avatar-art/coat.py
+@@ -1,7 +1,7 @@
+ """
+ What a champion of the painted avatars is made of (paint.py): fur that frays
+-where two colors meet, wet skin that shines, and ink softened into a painted
+-line. Each works on one part in the picture, 768 px.
++where two colors meet, one part at a time in the picture, 768 px; and the net
++of light under water (champion_scenes.py).
+ """
+ from typing import Callable
+ 
+@@ -12,7 +12,6 @@ from brush import SIZE, Color, blur, clouds, grid
+ 
+ Coat = Callable[[str, np.ndarray, np.ndarray, Color], np.ndarray]  # a part, its color, its alpha, its ink
+ HEAD = ("head", "ears", "earFar")
+-GRAY = np.array((0.30, 0.59, 0.11), np.float32)
+ 
+ 
+ def inked(color: np.ndarray, ink: Color) -> np.ndarray:
+@@ -70,18 +69,6 @@ def fur(seed: int, nose: tuple[float, float], depth: float = 0.16, fray: float =
+     return coat
+ 
+ 
+-def wet(seed: int, shine: float = 0.5) -> Coat:
+-    """Smooth skin under water: the net of light the waves throw on it."""
+-
+-    def coat(part: str, color: np.ndarray, alpha: np.ndarray, ink: Color) -> np.ndarray:
+-        net = caustics(seed, 9) * (1 - inked(color, ink))
+-        _, y = grid(alpha.shape)
+-        above = np.clip(1.15 - y / (0.72 * SIZE), 0, 1)
+-        return 1 - (1 - color) * (1 - shine * (net * above)[..., None] * np.array((0.85, 1.0, 0.95)))
+-
+-    return coat
+-
+-
+ def caustics(seed: int, cells: int) -> np.ndarray:
+     """A net of thin bright lines, as the sun draws through moving water."""
+     a, b = clouds(seed, cells, 9), clouds(seed + 1, cells + 3, 8)
+@@ -90,16 +77,3 @@ def caustics(seed: int, cells: int) -> np.ndarray:
+     band = np.exp(-((a / 0.5) ** 2)) * 0.55 + np.exp(-((b / 0.45) ** 2)) * 0.45
+     thread = np.exp(-((a / 0.2) ** 2)) * np.clip(b, 0, 1)
+     return np.clip(0.55 * band**2 + 0.45 * thread, 0, 1)
+-
+-
+-def soft_line(color: np.ndarray, alpha: np.ndarray, ink: Color, share: float) -> np.ndarray:
+-    """Thin ink given `share` of the color beside it, darker: a painted edge.
+-    Broad ink (a nose, a pupil) keeps its own."""
+-    line = inked(color, ink)
+-    round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+-    broad = cv2.dilate(cv2.morphologyEx(line, cv2.MORPH_OPEN, round_), round_)
+-    thin = line * (1 - np.clip(broad * 1.5, 0, 1)) * share
+-    skin = (1 - line) * (alpha > 0.5)
+-    beside = blur(color * skin[..., None], 9) / np.maximum(blur(skin, 9), 1e-3)[..., None]
+-    painted = 0.62 * beside * 0.5 + 0.38 * np.array(ink)
+-    return color * (1 - thin[..., None]) + painted * thin[..., None]
+diff --git a/scripts/avatar-art/cut.ts b/scripts/avatar-art/cut.ts
+index c16b3ac0..0e7627af 100644
+--- a/scripts/avatar-art/cut.ts
++++ b/scripts/avatar-art/cut.ts
+@@ -28,14 +28,21 @@ const AT_REST = {
+ 
+ /** The pose each avatar holds, by its number. */
+ const POSES: Record<number, PoseOrder> = {
+-  10: { ...AT_REST, who: "pyranda", facing: "left" },
+-  29: { ...AT_REST, who: "tidefin", gaze: "up" },
+-  70: {
++  10: {
+     ...AT_REST,
+-    who: "mossloth",
++    who: "pyranda",
++    mood: "listening",
++    gaze: "up-left",
++    faces: [{ mood: "listening", gaze: "up-left" }],
++  },
++  29: {
++    ...AT_REST,
++    who: "tidefin",
+     mood: "surprised",
+-    faces: [{ mood: "surprised" }],
++    gaze: "up-right",
++    faces: [{ mood: "surprised", gaze: "up-right" }],
+   },
++  70: { ...AT_REST, who: "mossloth" },
+   11: { ...AT_REST, who: "glacelle", facing: "left" },
+   37: { ...AT_REST, who: "glacelle", pose: "victory", at: 0.3 },
+   13: { ...AT_REST, who: "sunbara", facing: "left" },
+diff --git a/scripts/avatar-art/form.py b/scripts/avatar-art/form.py
+index 9e751efc..29ebaa8c 100644
+--- a/scripts/avatar-art/form.py
++++ b/scripts/avatar-art/form.py
+@@ -2,8 +2,7 @@
+ import cv2
+ import numpy as np
+ 
+-from brush import Color, blur, grid
+-from recipe import Lamp
++from brush import Color, blur
+ 
+ LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
+ 
+@@ -31,14 +30,3 @@ def round_form(color: np.ndarray, alpha: np.ndarray, shade: Color) -> np.ndarray
+     skin = np.clip((color.mean(2) - 0.35) / 0.25, 0, 1)
+     glow = np.clip((facing - 0.72) / 0.28, 0, 1) ** 1.5 * skin
+     return 1 - (1 - color) * (1 - 0.30 * glow[..., None])
+-
+-
+-def by_lamp(color: np.ndarray, alpha: np.ndarray, lamp: Lamp) -> np.ndarray:
+-    """A part lit by a flame or a lantern in the picture, on the side it is on."""
+-    dx, dy = slopes(alpha)
+-    x, y = grid(alpha.shape)
+-    to = np.stack([lamp.x - x, lamp.y - y, np.full_like(x, lamp.reach * 0.22)])
+-    far = np.sqrt((to**2).sum(0))
+-    facing = (-dx * to[0] - dy * to[1] + to[2]) / far / np.sqrt(dx**2 + dy**2 + 1)
+-    gain = np.clip(facing, 0, 1) * np.clip(1 - far / lamp.reach, 0, 1) ** 1.3 * lamp.gain
+-    return color * (1 + gain[..., None] * np.array(lamp.color) * 0.7) * (1 - 0.35 * gain[..., None]) + 0.35 * gain[..., None] * np.array(lamp.color)
+diff --git a/scripts/avatar-art/paint.py b/scripts/avatar-art/paint.py
+index 2e739d78..f9bd5398 100644
+--- a/scripts/avatar-art/paint.py
++++ b/scripts/avatar-art/paint.py
+@@ -23,10 +23,10 @@ from PIL import Image
+ 
+ import scenes
+ from brush import SIZE, Color, blur, disc, grid, lay, lighten
++from champion_portraits import PORTRAITS, portrayed
+ from champions import AVATARS as CHAMPIONS, BODIES as CHAMPION_BODIES
+-from coat import soft_line
+ from faces import drained, laughing, scheming
+-from form import by_lamp, moved, round_form
++from form import moved, round_form
+ from recipe import Avatar, Body, Layer
+ 
+ FLAT = ("eyes", "flame", "mouth", "veins", "veins~1", "zap", "whole")  # parts with no form of their own, or that shine; a body modeled and lit in one piece
+@@ -176,11 +176,7 @@ def figure(avatar: Avatar, layers: list[Layer], body: Body) -> tuple[np.ndarray,
+         if not flat:
+             if avatar.coat and part not in avatar.bare:
+                 own = avatar.coat(part, own, over, body.ink)
+-            if avatar.painted_line:
+-                own = soft_line(own, over, body.ink, avatar.painted_line)
+             own = round_form(own, over, body.shade)
+-            if avatar.lamp:
+-                own = by_lamp(own, over, avatar.lamp).clip(0, 1)
+             form = np.maximum(form, over)
+             fall = blur(moved(over, 5, 20), 11)[..., None] * (1 - np.array(body.shade))
+             color = color * (1 - 0.75 * fall)
+@@ -236,13 +232,21 @@ def set_in(picture: np.ndarray, avatar: Avatar, parts: Path) -> np.ndarray:
+     return lay(picture, color, mask)
+ 
+ 
+-def paint(number: int, cutouts: Path) -> Image.Image:
+-    avatar = AVATARS[number]
++def posed(avatar: Avatar, number: int, cutouts: Path) -> np.ndarray:
++    """The whole picture of a champion painted from the rig's own parts."""
+     picture = avatar.scene()
+     for one in filter(None, (avatar.behind, avatar)):
+         picture = set_in(picture, one, cutouts / (one.parts or str(number)))
+     if avatar.front:
+         picture = avatar.front(picture)
++    return picture
++
++
++def paint(number: int, cutouts: Path) -> Image.Image:
++    if number in PORTRAITS:
++        picture = portrayed(PORTRAITS[number], cutouts / str(number))
++    else:
++        picture = posed(AVATARS[number], number, cutouts)
+     gray = picture.mean(2, keepdims=True)
+     picture = np.clip(gray + (picture - gray) * 1.12, 0, 1)
+     # A round picture on nothing, as the library's are.
+@@ -254,10 +258,10 @@ def main() -> None:
+     if len(sys.argv) < 3:
+         raise SystemExit(__doc__)
+     cutouts, out = Path(sys.argv[1]), Path(sys.argv[2])
+-    numbers = [int(n) for n in sys.argv[3:]] or list(AVATARS)
+-    unknown = [n for n in numbers if n not in AVATARS]
++    numbers = [int(n) for n in sys.argv[3:]] or [*AVATARS, *PORTRAITS]
++    unknown = [n for n in numbers if n not in AVATARS and n not in PORTRAITS]
+     if unknown:
+-        raise SystemExit(f"no recipe in AVATARS for {unknown}")
++        raise SystemExit(f"no recipe in AVATARS or PORTRAITS for {unknown}")
+     out.mkdir(parents=True, exist_ok=True)
+     for n in numbers:
+         file = out / f"ea-avatar-{n:03d}.png"
+diff --git a/scripts/avatar-art/recipe.py b/scripts/avatar-art/recipe.py
+index 669df563..6c48afd6 100644
+--- a/scripts/avatar-art/recipe.py
++++ b/scripts/avatar-art/recipe.py
+@@ -19,17 +19,6 @@ class Body:
+     glint: Color | None = None  # a thin light on a dark body's lit edge, top left
+ 
+ 
+-@dataclass(frozen=True)
+-class Lamp:
+-    """A flame or a lantern that lights what is near it, in picture pixels."""
+-
+-    x: float
+-    y: float
+-    reach: float
+-    color: Color
+-    gain: float = 1
+-
+-
+ @dataclass(frozen=True)
+ class Avatar:
+     champion: str
+@@ -47,5 +36,3 @@ class Avatar:
+     coat: Callable[[str, np.ndarray, np.ndarray, Color], np.ndarray] | None = None  # what it is made of (coat.py)
+     bare: tuple[str, ...] = ()  # parts that coat isn't on
+     modeled: tuple[str, ...] = ()  # parts painted flat elsewhere (paint.py, FLAT) that are solid here
+-    painted_line: float = 0  # how far its thin ink takes the color beside it, 0 to 1
+-    lamp: Lamp | None = None
+diff --git a/scripts/avatar-art/turn.py b/scripts/avatar-art/turn.py
+deleted file mode 100644
+index c0f73524..00000000
+--- a/scripts/avatar-art/turn.py
++++ /dev/null
+@@ -1,34 +0,0 @@
+-"""A champion's head turned a little from how the rig draws it (paint.py)."""
+-from dataclasses import dataclass
+-
+-import cv2
+-import numpy as np
+-
+-from brush import grid
+-from recipe import Layer
+-
+-
+-@dataclass(frozen=True)
+-class Ball:
+-    """A head as a ball on the cutout: its middle and its half width and height."""
+-
+-    x: float
+-    y: float
+-    rx: float
+-    ry: float
+-
+-
+-def turned(layers: list[Layer], ball: Ball, right: float, up: float, parts: tuple[str, ...]) -> list[Layer]:
+-    """The face on these parts moved by that many pixels at the ball's middle and
+-    less and less toward its edge, which stays: as when a ball turns."""
+-
+-    def turn(art: np.ndarray) -> np.ndarray:
+-        x, y = grid(art.shape[:2])
+-        near = np.clip(1 - ((x - ball.x) / ball.rx) ** 2 - ((y - ball.y) / ball.ry) ** 2, 0, 1)
+-        return cv2.remap(art, (x - right * near).astype(np.float32), (y + up * near).astype(np.float32), cv2.INTER_CUBIC)
+-
+-    def whole(color: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+-        over = turn(alpha).clip(0, 1)
+-        return (turn(color * alpha[..., None]) / np.maximum(over, 1e-3)[..., None]).clip(0, 1), over
+-
+-    return [(n, *whole(c, a)) if n in parts else (n, c, a) for n, c, a in layers]
