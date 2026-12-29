@@ -1305,6 +1305,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "七階建ての灯台が一階ずつ光り、最後に光が空をぐるりと照らす。Spireの70階をクリアするともらえるよ",
   "shop.title.weekend-champion": "週末チャンピオン",
+  "shop.title.rule-bender": "おきて破り",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",
   "shop.title.specialist": "スペシャリスト",

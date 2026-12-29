@@ -113,6 +113,8 @@ import {
   floorPlace,
   floorSetProblem,
   setFloors,
+  setLimit,
+  setWaves,
   type SpireFloorSet,
   type SpireSetReceipt,
 } from "../../../packages/shared/src/spire-floor-set.js";
@@ -251,8 +253,10 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     }
     /** The waves a party of this size fights on a floor of this room. */
     protected floorWaves(floor: number, partySize: number): SpireEcho[][] {
-      return this.ownFloor?.floor === floor
-        ? this.ownFloor.def.waves.map((w) => [...w])
+      if (this.ownFloor?.floor === floor)
+        return this.ownFloor.def.waves.map((w) => [...w]);
+      return this.floorSet
+        ? setWaves(this.floorSet, floor, partySize)
         : spireWaves(floor, partySize);
     }
     /**
@@ -304,6 +308,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           rule: set.rule,
           difficulty: set.difficulty,
           cleared: 0,
+          saves: [],
         }
       );
     }
@@ -424,9 +429,10 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     }
     /** The captain is drawn bigger (SPIRE_PARTY.eliteScale): so is its hit area. */
     override hitRadius(p: Fighter) {
+      const size = p.echo ? (this.floorRule?.foeSize ?? 1) : 1;
       return p.elite
-        ? RULES.radius * SPIRE_PARTY.eliteScale
-        : super.hitRadius(p);
+        ? RULES.radius * SPIRE_PARTY.eliteScale * size
+        : super.hitRadius(p) * size;
     }
     /**
      * Wave and elite floors are fought on the Spire's court: its floor's
@@ -475,7 +481,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         spawns: [],
         clearedAt: undefined,
         eliteId: undefined,
-        limit: spireScale(floor, r.partySize).limit,
+        limit: setLimit(this.floorSet, floor, r.partySize),
       });
       r.elapsed = 0;
       r.bossId = "raid-boss";
@@ -517,7 +523,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           immuneUntil: 0,
         });
         this.applyBlessings(p);
-        this.floorRule?.raider?.(p);
+        this.floorRule?.raider?.(p, this);
       });
       if (def?.kind === "boss") this.spawnAscendant();
     }
@@ -696,12 +702,12 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         ...(echo.elite ? { elite: true } : {}),
       });
       if (echo.health !== undefined) this.ownHealth(p, echo.health);
-      this.floorRule?.foe?.(p);
+      this.floorRule?.foe?.(p, this);
       this.bots.set(
         id,
         new BotBrain(
           id,
-          echo.level ?? scale.difficulty,
+          echo.level ?? this.floorSet?.level ?? scale.difficulty,
           ((this.spire.seed + this.echoSerial * 7919) % 999983) + 1,
         ),
       );
@@ -810,10 +816,12 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         setId: set.id,
         difficulty: set.difficulty,
         place,
+        floor: s.floor,
         partySize: this.raid.partySize,
         seconds: this.runSeconds(),
-        players: this.heroes().map((p) => p.id),
+        players: this.heroes().map(({ id, character }) => ({ id, character })),
       });
+      s.set?.saves?.push({ place, status: "saving" });
     }
     private runSeconds() {
       return Math.max(
@@ -925,16 +933,23 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     }
     /** Blessings that live on the fighter (the dash, which prediction reads). */
     private applyBlessings(p: Fighter) {
-      const fleet = blessing(this, p, "fleet");
-      p.dashCd = fleet ? RULES.dashCooldown * (1 - fleet) : undefined;
+      const share =
+        (1 - blessing(this, p, "fleet")) * (this.floorRule?.dash ?? 1);
+      p.dashCd = share === 1 ? undefined : RULES.dashCooldown * share;
     }
     protected override cooldownScale(p: Fighter) {
-      return isRaider(p) ? 1 - blessing(this, p, "focus") : 1;
+      return isRaider(p)
+        ? (1 - blessing(this, p, "focus")) * (this.floorRule?.cooldown ?? 1)
+        : 1;
     }
     override chargeUlt(p: Fighter, amount: number) {
       super.chargeUlt(
         p,
-        isRaider(p) ? amount * (1 + blessing(this, p, "surge")) : amount,
+        isRaider(p)
+          ? amount *
+              (1 + blessing(this, p, "surge")) *
+              (this.floorRule?.ult ?? 1)
+          : amount,
       );
     }
     protected override reviveRate(rescuers: Fighter[]) {
@@ -1009,7 +1024,8 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         // (A raid counts damage to its boss itself.)
         const mine = this.raid.contributions?.[source.id];
         if (mine && target.echo) mine.damage += dealt;
-        const leech = blessing(this, source, "leech");
+        const leech =
+          blessing(this, source, "leech") + (this.floorRule?.leech ?? 0);
         if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
         if (harvest && before > 0 && target.hp <= 0 && source.hp > 0)

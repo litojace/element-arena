@@ -4,10 +4,13 @@ import {
   SPIRE_FLOORS,
   floorsRoster,
   spireScale,
+  spireWaves,
 } from "../../packages/shared/src/spire";
 import {
   floorSetProblem,
   setFloors,
+  setLimit,
+  setWaves,
   type SpireFloorSet,
 } from "../../packages/shared/src/spire-floor-set";
 import type { SpireFloorRule } from "../../apps/server/src/spire-floor-rule";
@@ -87,7 +90,8 @@ describe("a floor set", () => {
         difficulty: "normal",
         place: 1,
         partySize: 1,
-        players: ["p0"],
+        floor: 12,
+        players: [{ id: "p0", character: "voltkit" }],
       }),
     ]);
   });
@@ -133,6 +137,22 @@ describe("a floor set", () => {
       hard = hit({ power: 1.5, armour: 0.5 });
     expect(hard.dealt / normal.dealt).toBeCloseTo(0.5, 1);
     expect(hard.taken / normal.taken).toBeCloseTo(1.5, 1);
+  });
+  it("sends one more wave, its first again, and a minute for it when asked", () => {
+    const longer = { ...SET, extraWave: true };
+    expect(setWaves(SET, 12, 1)).toEqual(spireWaves(12, 1));
+    expect(setWaves(longer, 12, 1)).toEqual([
+      ...spireWaves(12, 1),
+      spireWaves(12, 1)[0],
+    ]);
+    expect(setLimit(longer, 12, 1)).toBe(spireScale(12, 1).limit + 60);
+    // The captain comes alone, as ever.
+    expect(setWaves(longer, 5, 1)).toEqual([]);
+    expect(setLimit(longer, 5, 1)).toBe(spireScale(5, 1).limit);
+    expect(open(longer).raid.spire).toMatchObject({
+      waves: spireWaves(12, 1).length + 1,
+      limit: setLimit(longer, 12, 1),
+    });
   });
   it("says why a room can't play it", () => {
     const problem = (floors: number[], zone = 1) =>

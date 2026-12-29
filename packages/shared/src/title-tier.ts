@@ -13,6 +13,7 @@ import { TWICE_MYTHIC_TITLE } from "./shop.js";
 import { FOUNDER_PACK } from "./founder-pack.js";
 import { PARTY_WIN_REWARDS } from "./party-wins.js";
 import { SPIRE_REWARDS } from "./spire.js";
+import { SPIRE_WEEKLY_PRIZES } from "./spire-weekly.js";
 import { KEEPER_TITLES } from "./story/keeper-titles.js";
 
 /**
@@ -179,6 +180,15 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     source: "spire",
     goal: `Spire floor ${r.floor}`,
   })),
+  // The Spire's weekly challenge: weeks of coming back, on Normal, so Epic.
+  ...SPIRE_WEEKLY_PRIZES.filter((p) => p.kind === "title").map(
+    (p): TitleTierRow => ({
+      name: p.item,
+      tier: "epic",
+      source: "spire",
+      goal: `${p.weeks} Spire weekly challenges`,
+    }),
+  ),
   ...LEVEL_MILESTONES.filter((m) => m.title).map((m): TitleTierRow => ({
     name: m.title as string,
     tier: journeyTier(m.level),

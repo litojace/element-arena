@@ -1364,6 +1364,7 @@ export const shop = {
   "shop.reward.spire-summit-victory.text":
     "A seven-story lighthouse lights up floor by floor, then sweeps its beam across the sky. Clear floor 70 of the Spire and it's yours",
   "shop.title.weekend-champion": "Weekend Champion",
+  "shop.title.rule-bender": "Rule Bender",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",
   "shop.title.specialist": "Specialist",

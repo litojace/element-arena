@@ -18,6 +18,7 @@ import { ArcadeArena } from "../arcade.js";
 import { storyRunOf } from "../story/story-arena.js";
 import { FILL_BOT_LEVEL, type BotDifficulty } from "../bot.js";
 import type { PortraitChoice } from "../fighter-appearance.js";
+import { weekOver } from "../spire-weekly.js";
 import { RaidArena } from "../raid.js";
 import {
   enterLobby,
@@ -321,6 +322,8 @@ export function registerPickRoomHandlers(
           !a.heroes().every((p) => p.connected)
         )
           return fail(cb, "Return to the lobby to refill the team.");
+        const over = weekOver(a);
+        if (over) return fail(cb, over);
         a.players.find((p) => p.id === id)!.ready = true;
         if (a.heroes().every((p) => p.ready)) a.retry();
         reply(cb, { ok: true });

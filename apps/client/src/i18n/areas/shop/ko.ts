@@ -1295,6 +1295,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "7층 등대가 한 층씩 불을 밝히고, 빛줄기가 하늘을 쓱 훑어요. Spire 70층을 깨면 받아요",
   "shop.title.weekend-champion": "주말 챔피언",
+  "shop.title.rule-bender": "룰 브레이커",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",
   "shop.title.specialist": "스페셜리스트",

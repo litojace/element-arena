@@ -129,6 +129,9 @@ const lines: Lines<typeof server> = {
   "server.raid.rune": "只有清醒的梦主才能喊符文。喊完一个，稍等再喊下一个。",
   "server.raid.practice": "首领练习已下线，请刷新游戏。",
   "server.raid.spireSaved": "要从更高的区开始，得先读到你保存的进度。",
+  "server.raid.weekOver": "新的一周开始了。请离开房间，打开新的挑战。",
+  "server.raid.weeklySaved": "困难模式需要读取你保存的进度，请稍后再试。",
+  "server.raid.weeklyHard": "队伍里每个人都要通过第 {floor} 层，才能玩困难。",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "剧情模式还没开放哦。",

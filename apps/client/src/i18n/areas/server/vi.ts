@@ -140,6 +140,12 @@ const lines: Lines<typeof server> = {
     "Chỉ Người Mơ đang tỉnh mới báo rune được. Báo chậm lại xíu nha.",
   "server.raid.practice": "Tập đánh boss không còn nữa. Tải lại game nha.",
   "server.raid.spireSaved": "Muốn leo quá khu 1 thì cần tiến độ đã lưu nha.",
+  "server.raid.weekOver":
+    "Qua tuần mới rồi. Rời phòng rồi mở thử thách mới nha.",
+  "server.raid.weeklySaved":
+    "Chơi Khó cần tiến độ đã lưu. Đợi xíu rồi thử lại nha.",
+  "server.raid.weeklyHard":
+    "Ai trong đội cũng phải qua tầng {floor} mới chơi Khó được.",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "Chế độ cốt truyện chưa mở đâu nha.",

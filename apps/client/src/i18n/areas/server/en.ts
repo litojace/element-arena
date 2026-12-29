@@ -165,6 +165,12 @@ export const server = {
   "server.raid.practice":
     "Boss practice is no longer available. Refresh the game.",
   "server.raid.spireSaved": "Climbing past zone 1 needs your saved progress.",
+  "server.raid.weekOver":
+    "A new week has started. Leave and open the new challenge.",
+  "server.raid.weeklySaved":
+    "Hard needs your saved progress. Try again in a moment.",
+  "server.raid.weeklyHard":
+    "Every climber must clear floor {floor} to play Hard.",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "Story mode isn't open yet.",

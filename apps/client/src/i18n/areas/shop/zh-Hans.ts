@@ -1244,6 +1244,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "七层灯塔一层一层亮起来，光束扫过整片天空。通过尖塔第 70 层就归你",
   "shop.title.weekend-champion": "周末冠军",
+  "shop.title.rule-bender": "规则克星",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",
   "shop.title.specialist": "专家",

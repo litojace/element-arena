@@ -7,11 +7,9 @@ import { ClientAddresses, WindowLimits, floodGuard } from "./abuse-limits.js";
 import { RaidArena } from "./raid.js";
 import { isSpireArena, type SpireRoom } from "./spire.js";
 import { roomClaims } from "./spire-claims.js";
-import {
-  spireStartFrom,
-  spireZoneTop,
-  type SpireMember,
-} from "../../../packages/shared/src/spire.js";
+import { prepareSpire } from "./spire-start.js";
+import { saveWeeklyFloors } from "./spire-weekly-save.js";
+import { type SpireMember } from "../../../packages/shared/src/spire.js";
 import {
   BOUNTY,
   type ActivityReceipt,
@@ -1753,38 +1751,30 @@ export function createArenaServer(
       !a.players.every((p) => p.ready && p.connected)
     )
       return;
-    const plan = members
-      ? spireStartFrom(members, a.zone)
-      : a.zone === 1
-        ? { ok: true, startFloor: 1, ceiling: spireZoneTop(1) }
-        : {
-            ok: false,
-            startFloor: 1,
-            ceiling: 0,
-            reason: "Climbing past zone 1 needs your saved progress.",
-          };
-    if (!plan.ok) {
-      a.spire.state.problem = plan.reason;
+    const problem = prepareSpire(a, members);
+    if (problem) {
+      a.spire.state.problem = problem;
       for (const p of a.players) p.ready = false;
       return broadcast(a);
     }
-    a.configureSpire(plan);
     startMatch(a);
     broadcast(a);
   }
+  /** Something these accounts own changed with a result: refresh them, and the room. */
+  const savedFor = (arena: Arena, ids: readonly string[]) => {
+    for (const socket of io.sockets.sockets.values())
+      if (ids.includes(socket.data.account?.id ?? "")) {
+        socket.emit("account-changed");
+        socket.emit("economy-changed");
+      }
+    broadcast(arena);
+  };
   /** Save a party's win: 60 coins a day and prizes for friends (party-wins.ts). */
   const partyWon = (arena: RaidArena, win: PartyWin) =>
     void savePartyWin(arena, win, {
       accountOf: (id) => fighterAccounts.get(arena)?.get(id),
       record: accounts.recordPartyWin?.bind(accounts),
-      saved: (ids) => {
-        for (const socket of io.sockets.sockets.values())
-          if (ids.includes(socket.data.account?.id ?? "")) {
-            socket.emit("account-changed");
-            socket.emit("economy-changed");
-          }
-        broadcast(arena);
-      },
+      saved: (ids) => savedFor(arena, ids),
       failed: ({ kind, runId }, error) =>
         connectionLog("arena-party-win-unsaved", {
           kind,
@@ -1829,12 +1819,10 @@ export function createArenaServer(
           if (arena.spire.runId !== runId || !save) return;
           save.status = "saved";
           save.claims = roomClaims(result, owners);
-          for (const socket of io.sockets.sockets.values())
-            if (players.some((p) => p.accountId === socket.data.account?.id)) {
-              socket.emit("account-changed");
-              socket.emit("economy-changed");
-            }
-          broadcast(arena);
+          savedFor(
+            arena,
+            players.map((p) => p.accountId),
+          );
         })
         .catch(() => {
           if (arena.spire.runId !== runId || !save) return;
@@ -1861,6 +1849,15 @@ export function createArenaServer(
     // losses still count towards titles and tell us which attacks are unfair.
     if (isSpireArena(arena) && arena.spire.pending.length)
       saveSpireFloors(arena);
+    if (isSpireArena(arena) && arena.spire.pendingSet.length)
+      saveWeeklyFloors(arena, {
+        accountOf: (id) => fighterAccounts.get(arena)?.get(id),
+        record: accounts.recordSpireWeekly?.bind(accounts),
+        won: ({ runId, floor }) =>
+          partyWon(arena, { kind: "spire", runId, floor }),
+        saved: (ids) => savedFor(arena, ids),
+        failed: (details) => connectionLog("arena-weekly-unsaved", details),
+      });
     // Raid clears (not Spire climbs: those save floor by floor, above).
     if (
       arena instanceof RaidArena &&

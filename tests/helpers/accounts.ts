@@ -5,6 +5,10 @@ import {
   type SpireFloorReceipt,
   type SpireMember,
 } from "../../packages/shared/src/spire";
+import {
+  SPIRE_WEEKLY_REWARDS,
+  type SpireWeeklyReceipt,
+} from "../../packages/shared/src/spire-weekly";
 export function fakeAccounts() {
   let serial = 0;
   const users = new Map<string, Account>();
@@ -66,9 +70,34 @@ export function fakeSpire(
       });
     return { newClaims };
   };
+  const weekly: SpireWeeklyReceipt[] = [];
+  provider.recordSpireWeekly = async (receipt) => {
+    weekly.push(structuredClone(receipt));
+    return receipt.players.map(({ accountId, character }) => {
+      const pays = SPIRE_WEEKLY_REWARDS.find((r) => r.place === receipt.place),
+        again = weekly.some(
+          (r) =>
+            r !== weekly[weekly.length - 1] &&
+            r.week === receipt.week &&
+            r.place === receipt.place &&
+            r.players.some((p) => p.accountId === accountId),
+        ),
+        shards = again ? 0 : (pays?.shards ?? 0);
+      return {
+        accountId,
+        coins: again ? 0 : (pays?.coins ?? 0),
+        shards,
+        ...(shards ? { champion: character } : {}),
+        titles: [],
+        items: [],
+        weeks: receipt.place === 5 ? 1 : 0,
+        mark: receipt.place === 5 && receipt.difficulty === "hard" && !again,
+      };
+    });
+  };
   provider.spireStart = async (ids) =>
     ids.map(
       (id) => members[id] ?? { checkpoint: 1, clears: { grumblecrag: 1 } },
     );
-  return { floors, members };
+  return { floors, members, weekly };
 }
