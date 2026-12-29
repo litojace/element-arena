@@ -3,6 +3,8 @@
 export type Camera = "A" | "B" | "C" | "outside" | "card" | "wall";
 export interface Shot {
   part: string;
+  /** A name for it, where the plan speaks of it: numbers move. */
+  key?: string;
   from: Camera;
   /** What one sees at a glance. */
   shows: string;
@@ -46,6 +48,7 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "A",
+      key: "lamps-go",
       shows:
         "Behind them the lamp by the door fades, then the next; only Pyranda looks, ears down",
       quiet: 1.7,
@@ -72,6 +75,7 @@ export const SHOTS: readonly Shot[] = [
   ...inPart("The shadow", [
     {
       from: "A",
+      key: "shadow",
       shows:
         "Chop. Chop. Chop. The horned shadow grows up the wall; three paws link",
       quiet: 3.6,
@@ -145,6 +149,7 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "A",
+      key: "first-knock",
       shows: "KNOCK ×4: only the plank at Mossloth's back; all four freeze",
       quiet: 2.7,
     },
@@ -176,6 +181,7 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "A",
+      key: "spark-dart",
       shows:
         "Spark Dart; Cindrake ducks; the flour sack behind it takes it: BOOM",
       quiet: 1.3,
@@ -198,6 +204,7 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "A",
+      key: "toward-oven",
       shows:
         "Voltkit on the box's back end, heels plowing; the pan whips past Mossloth, one step on",
       lines: ["ep2-15-voltkit"],
@@ -223,12 +230,24 @@ export const SHOTS: readonly Shot[] = [
       lines: ["sorry"],
       quiet: 1.2,
     },
-    { from: "A", shows: "The burning chestnut arcs over everyone", quiet: 0.8 },
+    {
+      from: "A",
+      shows:
+        "The burning chestnut arcs over everyone; we fly after it, turning until the oven is straight ahead",
+      quiet: 1,
+    },
     {
       from: "B",
       shows:
         "It bursts before the oven; the air rushes back in and the iron door SLAMS; dark",
       quiet: 1.5,
+    },
+    {
+      from: "B",
+      key: "spoon-sticks",
+      shows:
+        "Looking up: the spoon spins into a ceiling beam and sticks, thunk",
+      quiet: 0.6,
     },
     {
       from: "B",
@@ -246,6 +265,7 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "B",
+      key: "last-step",
       shows: "Mossloth takes its last step up beside it and nods",
       lines: ["ep2-19-mossloth"],
       quiet: 0.8,
@@ -253,7 +273,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "B",
       shows:
-        "Only now its arm is up: Sloth Time; the spoon, loose from the ceiling, is caught",
+        "Only now its arm is up; above, the spoon wobbles loose from the beam: Sloth Time catches it",
       quiet: 1.6,
     },
     { from: "B", shows: "Four heads sink with the spoon: clonk", quiet: 2.9 },
@@ -280,9 +300,15 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "B",
-      shows: "Voltkit pats off flour; Cindrake answers",
-      lines: ["ep2-21-voltkit", "ep2-22-cindrake"],
-      quiet: 0.3,
+      shows: "Voltkit pats off flour and asks",
+      lines: ["ep2-21-voltkit"],
+      quiet: 0.2,
+    },
+    {
+      from: "B",
+      shows: "Cindrake answers, spoon up",
+      lines: ["ep2-22-cindrake"],
+      quiet: 0.2,
     },
     {
       from: "B",
@@ -335,7 +361,8 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "B",
-      shows: "Dark: four pairs of eyes",
+      shows:
+        "Dark: four pairs of eyes, two flames down to dull beads that light nothing",
       lines: ["nobody-move", "wasnt-going"],
       quiet: 0.9,
     },
@@ -346,7 +373,7 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "B",
-      shows: "Light comes back; slowly in on the box: 8",
+      shows: "The flames come back tiny; slowly in on the box: 8",
       quiet: 2.3,
     },
     {
@@ -364,13 +391,21 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "B",
       shows:
-        "Slowly back: the wet smear along the bench to the shut oven; in its glass one pale eye opens",
+        "Slowly back: the wet smear along the bench to the shut oven; a little in as one pale eye opens in its glass, then back: eye, 8, four backs",
       quiet: 3.6,
     },
     {
       from: "B",
+      key: "the-end",
       shows: "Still. Did you see it? → Not the ink. → PART 3 →",
       quiet: 4.2,
     },
   ]),
 ];
+
+/** Where in the film a named shot is, counted from 1. */
+export function numberOf(key: string) {
+  const i = SHOTS.findIndex((shot) => shot.key === key);
+  if (i < 0) throw new Error(`Episode 2: no shot is called "${key}"`);
+  return i + 1;
+}

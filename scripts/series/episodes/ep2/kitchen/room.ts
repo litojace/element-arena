@@ -129,17 +129,21 @@ const paintCard = (lid: boolean) =>
       c.fillStyle = "rgba(120,80,70,.4)";
       c.fillRect(0, 10.6, 50, 0.5);
     }
-    c.fillStyle = "rgba(120,40,50,.25)";
-    c.fillRect(24, 0, 4, h);
-    c.fillStyle = "#e2566f";
-    c.fillRect(23, 0, 4, h);
-    if (lid) c.fillRect(0, 23, 50, 4);
+    c.fillStyle = "rgba(90,50,40,.25)";
+    c.fillRect(25.4, 0, 1.4, h);
+    c.fillStyle = "#c48a4c";
+    c.fillRect(24.2, 0, 1.6, h);
+    if (lid) c.fillRect(0, 24.2, 50, 1.6);
     c.strokeStyle = INK;
     c.lineWidth = EDGE * 1.5;
     c.strokeRect(0, 0, 50, h);
   });
-const bow = () =>
-  `<g fill="#e2566f" stroke="#0d0d0f" stroke-width="1.3" stroke-linejoin="round"><path d="M0 -3C-6 -12 -17 -12 -16 -5C-16 0 -6 1 0 -3Z"/><path d="M0 -3C6 -12 17 -12 16 -5C16 0 6 1 0 -3Z"/><path d="M-1 -3L-8 5L-4 4L-3 7L1 -2ZM1 -3L8 5L4 4L3 7L-1 -2Z"/><circle cy="-3.500" r="2.800"/></g>`;
+/** The string's small knot, its two loops and ends. */
+const bow = () => {
+  const d =
+    "M0 -1C-4 -6 -10 -5 -8 -2C-7 0 -3 0 0 -1C4 -6 10 -5 8 -2C7 0 3 0 0 -1M0 -1L-5 4M0 -1L4.500 4.500";
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#4a2b1c" stroke-width="2.600"/><path d="${d}" stroke="#d9a766" stroke-width="1.400"/></g>`;
+};
 
 function paintRoomSurfaces(look: KitchenLook) {
   const wide = (ROOM.right - ROOM.left) * CM,

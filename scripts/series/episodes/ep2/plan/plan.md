@@ -1,7 +1,7 @@
 # Episode 2, "The Wrong Door": the plan
 
-For the lead to approve before anything is drawn. The map is [map.png](map.png),
-the 62 shots with their times are [shots.md](shots.md). Every place and size
+Approved by the lead on 28 Dec, with the changes at the end. The map is [map.png](map.png),
+the shots with their times are [shots.md](shots.md). Every place and size
 comes from `../kitchen-map.ts`; `check-map.mts` proves what is claimed here and
 `print-plan.mts` works the times out from the recorded lines.
 
@@ -37,7 +37,7 @@ spare under 2:55). The script says "about 2:40", and its section times overlap
 
 ## Holes in the script, and what I propose
 
-**Please decide these four:**
+**The four big ones, all decided yes:**
 
 1. **The number and the oven in one picture.** They are 7 heights apart, so
    seen from the side they never fit. Proposal: camera B, and the box set down
@@ -49,8 +49,8 @@ spare under 2:55). The script says "about 2:40", and its section times overlap
 3. **Who carries the bag when paws are linked.** Pyranda has one arm on the bag
    and must hold two paws. Proposal: it stands the bag on the floor at its feet.
 4. **Pitch black, with three flames in the room.** Proposal: the same cold
-   draft that takes the lamps takes Cindrake's and Pyranda's flames; they come
-   back tiny, which is what "Number eight" and the last line need.
+   draft that takes the lamps takes Cindrake's and Pyranda's flames; they duck to dull
+   beads that light nothing, never fully out, and come back tiny, which is what "Number eight" and the last line need.
 
 **Small ones, solved as follows unless you object:**
 
@@ -96,3 +96,16 @@ spare under 2:55). The script says "about 2:40", and its section times overlap
 | Crunching a roasted chestnut, small mouth; 2 takes                                   | 1 s each   | 1:49, 2:09             |
 
 Knocks, steps and cartoon sounds are episode 1's.
+
+## What the lead changed (28 Dec)
+
+- The flames never go fully out: in the dark they are dull beads.
+- Voltkit's question and Cindrake's answer are two shots.
+- The spoon is seen sticking in the beam ("thunk") and later wobbling loose.
+- The chestnut's flight turns us from A to B, so nobody loses the oven.
+- From B nothing on the bench covers the oven's mouth, and its glass is at least
+  .45 of the box's width (`check-map.mts`). A little in as the eye opens, then back.
+- The clue (dent and prints) is one of the first stills, with the shots where
+  the box slides at the start and the oven slams.
+- Shots from behind need real backs: capes, wings, tails, and moss with its two
+  leaves.

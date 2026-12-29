@@ -13,6 +13,7 @@ import {
   SPOON_LANDS,
   type Spot,
 } from "../kitchen-map";
+import { numberOf } from "./shots";
 
 export type Who = "voltkit" | "pyranda" | "mossloth" | "cindrake";
 type Way = "left" | "right" | "us" | "away";
@@ -46,7 +47,10 @@ const spot = (x: number, y: number): Spot => ({ x, y });
 
 export const BEATS: readonly Beat[] = [
   {
-    ...{ shot: 6, name: "They come in; the lamps by the door go out" },
+    ...{
+      shot: numberOf("lamps-go"),
+      name: "They come in; the lamps by the door go out",
+    },
     who: {
       voltkit: at(spot(3.4, 2.2), "left"),
       pyranda: at(spot(4.05, 2.25), "left"),
@@ -56,7 +60,10 @@ export const BEATS: readonly Beat[] = [
     moves: [{ from: spot(6.2, -1.3), to: spot(5.6, 2.1), what: "the way in" }],
   },
   {
-    ...{ shot: 10, name: "The shadow: Cindrake works behind the cake" },
+    ...{
+      shot: numberOf("shadow"),
+      name: "The shadow: Cindrake works behind the cake",
+    },
     who: {
       voltkit: at(spot(2.1, 2.2), "left"),
       pyranda: at(spot(2.6, 2.45), "left"),
@@ -67,7 +74,10 @@ export const BEATS: readonly Beat[] = [
     bag: spot(2.6, 2.75),
   },
   {
-    ...{ shot: 22, name: "The first knock: the box at Mossloth's back" },
+    ...{
+      shot: numberOf("first-knock"),
+      name: "The first knock: the box at Mossloth's back",
+    },
     who: {
       voltkit: at(spot(0.75, 2), "right"),
       pyranda: at(spot(3.3, 2.15), "left"),
@@ -78,7 +88,10 @@ export const BEATS: readonly Beat[] = [
     bag: spot(3.3, 2.15),
   },
   {
-    ...{ shot: 27, name: "Spark Dart, the sack; the nut lies by Mossloth" },
+    ...{
+      shot: numberOf("spark-dart"),
+      name: "Spark Dart, the sack; the nut lies by Mossloth",
+    },
     who: {
       voltkit: at(spot(1.75, 2.1), "left"),
       pyranda: at(PYRANDA_ALONE, "right"),
@@ -90,7 +103,10 @@ export const BEATS: readonly Beat[] = [
     moves: [{ from: spot(1.5, 1.95), to: spot(-0.8, 0.7), what: "Spark Dart" }],
   },
   {
-    ...{ shot: 31, name: "Toward the oven; Mossloth one step on" },
+    ...{
+      shot: numberOf("toward-oven"),
+      name: "Toward the oven; Mossloth one step on",
+    },
     who: {
       voltkit: at(spot(-1.35, BENCH.lane), "left", true),
       pyranda: at(PYRANDA_ALONE, "left"),
@@ -103,7 +119,10 @@ export const BEATS: readonly Beat[] = [
     ],
   },
   {
-    ...{ shot: 40, name: "After the blast; Mossloth's last step" },
+    ...{
+      shot: numberOf("last-step"),
+      name: "After the blast; Mossloth's last step",
+    },
     who: {
       voltkit: at(FLOUR_DRIFT, "right"),
       pyranda: at(PYRANDA_ALONE, "right"),
@@ -118,7 +137,10 @@ export const BEATS: readonly Beat[] = [
     ],
   },
   {
-    ...{ shot: 62, name: "The end: all four with their backs to the oven" },
+    ...{
+      shot: numberOf("the-end"),
+      name: "The end: all four with their backs to the oven",
+    },
     who: {
       pyranda: at(spot(4.35, 2.55), "right"),
       mossloth: at(MOSSLOTH[4], "right"),
