@@ -81,6 +81,22 @@ the figure is out of the picture for a while. Whoever listens looks at the thing
 **has no answer**, the stars go out in sight, three dots come up one by one over its head, and when it recovers the dots pop and the stars are back. Never one
 without the other, never by accident, at most once an episode. Episode 1: 0:44. Episode 2: shot 9, before "...Yes." Episode 3: nowhere.
 
+## The pose first, the clothes after
+
+The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out of its neck, and two rounds of checks passed it. For every new or redrawn pose, in every episode:
+
+1. **Plain.** Drawn and checked without scarf, collar, hood, coat, hat or bag: shoulders, elbows, paws, hips, neck; unusual angles against Blender. Each arm grows from the body's outer corner, never from the neck.
+2. **Dressed.** The clothes follow the body. They never hide a wrong joint.
+3. **Checked again, dressed.** Cuffs closed, nothing smeared.
+
+**The council:** the visual effects and staging expert asks for the plain picture beside the dressed one whenever it judges stills or a cut, episodes 1 to 4 too. A pose seen only dressed counts as not checked, and the note says so.
+
+**The script, from episode 5 on:**
+
+- Each shot has a line **Arms:** for every figure in it, what each arm does and what each paw rests on, holds or pushes. "Left" and "right" are the figure's own. "Hang" is an answer; silence isn't.
+- **Reach is counted.** The box is deeper than Voltkit's arm is long. Whoever stands **behind** the box lays its paws on the **back half** of the lid, each under its own shoulder. Nobody reaches the front edge, the number or the rim in front from there. To lift, push or carry the box, a figure stands at its **end**.
+- **The costume is chosen after the actions.** Read the shots first: if a coat, a mitten or a bag hides the one gesture that tells the story, the costume changes, not the gesture.
+
 ## Who was there, and is missing?
 
 At every cut inside a scene: list who and what was in the place, with left and right. In the next picture each of them is **there**, or **outside its edge** (work it out from the distance, not by feel), or was

@@ -96,7 +96,7 @@ eyes; and behind Glacelle there is only more lake.
 
 > **GLACELLE (sweet, calm):** It sank.
 
-**BEAT (1.2 s):** All three look at their own feet. The lake groans. Voltkit very carefully lifts the box, and on its last word sets it down before Glacelle.
+**BEAT (1.2 s):** All three look at their own feet. The lake groans. Voltkit takes one very careful step to the box's left end, lifts it, and on its last word sets it down before Glacelle.
 
 > **VOLTKIT:** Every night, that number goes down. Make it STOP!
 
