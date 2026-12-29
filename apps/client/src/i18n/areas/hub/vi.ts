@@ -437,7 +437,8 @@ const lines: Lines<typeof hub> = {
   "hub.den.price": "Giá",
   "hub.den.after": "Xu còn lại",
   "hub.den.buy": "Mua",
-  "hub.den.bought": "{name} giờ là của bạn rồi nè!",
+  "hub.den.moveIn": "Dọn vào",
+  "hub.den.moved": "Dọn vào {name} rồi nè, chill thôi!",
   "hub.den.failed": "Chưa đổi được ổ. Thử lại nha?",
   "hub.den.needCoins": "Cần thêm {n} xu nữa mới mua được ổ này",
   "hub.den.guest":

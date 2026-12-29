@@ -11,7 +11,8 @@ import {
  * /api/shop/equip and /api/raids/equip. It records every call in
  * window.__shop.calls, and its answers are what the screen must show (the
  * server owns money). Set window.__shop.refuse to make the next purchase fail
- * with that reason, and window.__shop.delay to hold /api/economy until
+ * with that reason, window.__shop.refuseWear the next equip or pet walk (what
+ * was bought stays bought), and window.__shop.delay to hold /api/economy until
  * window.__shop.release() is called.
  *
  * The Pets tab's calls too (/api/pets, /api/pets/try|rent|skin|choose,
@@ -77,7 +78,7 @@ export async function shopServer(page: Page, o: ShopServer = {}) {
     await route.fulfill({
       response,
       body: `${await response.text()}
-window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, titles: [], fresh: [], seenFails: false, calls: [], refuse: null, delay: false }, ${JSON.stringify(o)});
+window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, titles: [], fresh: [], seenFails: false, calls: [], refuse: null, refuseWear: null, delay: false }, ${JSON.stringify(o)});
 {
   const p = window.__shop.pets ?? {};
   const none = { adopted: false, trialUsed: false, powerUntil: null };
@@ -127,6 +128,8 @@ window.fetch = async (input, init) => {
     if (!s.unlimitedCoins) s.balance -= s.cost;
     return Response.json({ economy: await shopEconomy() });
   }
+  const wearing = ["/api/shop/equip", "/api/raids/equip", "/api/pets/choose"].includes(path);
+  if (wearing && s.refuseWear) { const error = s.refuseWear; s.refuseWear = null; s.calls.push(["refused", path]); return Response.json({ error }, { status: 400 }); }
   if (path === "/api/shop/equip") {
     s.calls.push(["equip", body]);
     if (body.skin) { s.looks[body.champion] = { skin: body.skin, stage: body.stage ?? 1 }; s.cleared = s.cleared.filter((c) => c !== body.champion); }

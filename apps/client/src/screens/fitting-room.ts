@@ -58,6 +58,7 @@ import {
   classicPetSkin,
   isPetSpecies,
   type PetPlanId,
+  type PetSkin,
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import {
@@ -83,6 +84,10 @@ import { sellsCoins } from "../iap/coin-tab";
 import { founderState } from "../iap/founder-purchase";
 import { leaveCoins, visitCoins } from "./coins-visit";
 import { openItemPreview } from "../item-preview";
+import { openBought, type BoughtHandle } from "./bought/bought-popup";
+import { playFighter, playPet } from "./bought/bought-stages";
+import type { BoughtMoment } from "./bought/bought-view";
+import { boughtItems, petMoment, shopMoment } from "./bought/shop-moments";
 import "./fitting-room.css";
 
 /**
@@ -269,6 +274,8 @@ export function openFittingRoom(
   let preview: ShopPreviewHandle | undefined;
   let importing = false;
   let previewHost: Element | null = null;
+  /** "It's yours!", while it is open: the live fighter stands on it. */
+  let popup: BoughtHandle | undefined;
 
   const root = () => panel.root;
   const q = <T extends HTMLElement>(s: string) => root().querySelector<T>(s);
@@ -424,7 +431,7 @@ export function openFittingRoom(
     fitStage.frame();
     const stage = stageEl();
     const host = stage.querySelector(".shop-live-stage");
-    if (low) return;
+    if (low || popup) return;
     // The Pets tab's stage has no fighter: the live one sleeps until
     // another tab brings it back (update() then finds its new host).
     if (!host) {
@@ -658,49 +665,25 @@ export function openFittingRoom(
           ],
       extra: set
         ? `<p class="ui-note">${tr(isSkinBundle(id) ? "fighters.confirm.setSkins" : "fighters.confirm.setPieces")}</p>`
-        : `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> ${tr("fighters.confirm.wear")}</label>${p.unlimited ? `<p class="ui-note">${tr("fighters.confirm.testing")}</p>` : ""}`,
+        : testingNote(p.unlimited),
       confirm: p.shards ? tr("fighters.unlock") : tr("fighters.buy"),
       confirmAfter: p.shards ? shardPrice(p.shards.need) : price(p.price),
     });
-    // The confirmation is on the page now; note the "Equip it now" box.
-    const box = document.querySelector<HTMLInputElement>(
-      "[data-ui-confirm] [data-fit-wear]",
-    );
-    let wear = !!box?.checked;
-    box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
+    let bought: string[] = [];
     await work(button, async () => {
       await hooks.buy(id, p.pays);
-      const name = set
-        ? bundleName(set)
-        : (item?.name ?? tr("fighters.toast.it"));
-      if (!set && item && wear) {
-        try {
-          await equip(id);
-        } catch (error) {
-          throw new Error(
-            tr("fighters.toast.wornFail", {
-              name,
-              why:
-                error instanceof Error
-                  ? error.message
-                  : tr("fighters.toast.tryEquip"),
-            }),
-          );
-        }
-        return tr("fighters.toast.wearing", { name });
-      }
-      return set
-        ? tr("fighters.toast.setYours", { name })
-        : tr("fighters.toast.yours", { name });
+      bought = [id];
+      return "";
     });
+    showBought(bought);
   };
   /**
    * The cart's Buy all: one confirmation for the bill, then each line
    * bought in turn with the same call as Buy (the server prices and checks
    * every one; its answers are what shows). One that fails stops the rest,
-   * and the message says what is yours already. "Wear this look" then
-   * saves the stage's outfit, as the Wardrobe's Equip does.
+   * and the message says what is yours already (no popup then: what went
+   * wrong must be read).
    */
   const buyAll = async (button: HTMLElement) => {
     const d = data();
@@ -738,20 +721,16 @@ export function openFittingRoom(
         tr("fighters.confirm.after"),
         bill.unlimited ? tr("fighters.confirm.unlimited") : price(bill.after),
       ],
-      extra: `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> ${tr("fighters.confirm.wearLook")}</label>${bill.unlimited ? `<p class="ui-note">${tr("fighters.confirm.testing")}</p>` : ""}`,
+      extra: testingNote(bill.unlimited),
       // "Buy", as one item's: the title says it is the cart, and the
       // dialog's two buttons keep one width.
       confirm: tr("fighters.buy"),
       confirmAfter: price(bill.total),
     });
-    const box = document.querySelector<HTMLInputElement>(
-      "[data-ui-confirm] [data-fit-wear]",
-    );
-    let wear = !!box?.checked;
-    box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
+    let done: string[] = [];
     await work(button, async () => {
-      const bought: string[] = [];
+      const bought: { id: string; name: string }[] = [];
       const list = (names: string[]) =>
         names.length > 1
           ? tr("fighters.toast.and", {
@@ -766,7 +745,7 @@ export function openFittingRoom(
         if (e && !purchase(id, e)) continue;
         try {
           await hooks.buy(id, shown);
-          bought.push(name(id));
+          bought.push({ id, name: name(id) });
         } catch (error) {
           const why =
             error instanceof Error
@@ -778,35 +757,70 @@ export function openFittingRoom(
                   bought.length === 1
                     ? "fighters.toast.partial.one"
                     : "fighters.toast.partial.other",
-                  { list: list(bought), name: name(id), why },
+                  {
+                    list: list(bought.map((b) => b.name)),
+                    name: name(id),
+                    why,
+                  },
                 )
               : why,
           );
         }
       }
       view.cart = false;
-      const one = bought.length === 1 ? bought[0] : null;
-      if (!wear)
-        return one
-          ? tr("fighters.toast.yours", { name: one })
-          : tr("fighters.toast.allYours");
-      try {
-        await save();
-      } catch (error) {
-        const why =
-          error instanceof Error
-            ? error.message
-            : tr("fighters.toast.tryWardrobe");
-        throw new Error(
-          one
-            ? tr("fighters.toast.lookFail", { name: one, why })
-            : tr("fighters.toast.lookFailAll", { why }),
-        );
-      }
-      return one
-        ? tr("fighters.toast.wearingLook", { name: one })
-        : tr("fighters.toast.wearingLookAll");
+      done = bought.map((b) => b.id);
+      return "";
     });
+    showBought(done);
+  };
+  /** What the confirmation adds for a tester, whose coins aren't spent. */
+  const testingNote = (unlimited: boolean) =>
+    unlimited ? `<p class="ui-note">${tr("fighters.confirm.testing")}</p>` : "";
+
+  /* ---------------------------------------------------- "It's yours!" */
+  /** Open the popup on what was just paid for (bought/bought-popup.ts). */
+  const celebrate = (
+    moment: BoughtMoment,
+    wear: () => Promise<string>,
+    play: (modal: HTMLElement) => () => void,
+  ) => {
+    popup = openBought(moment, {
+      async wear() {
+        const message = await wear();
+        if (closed) return;
+        render();
+        say(message);
+      },
+      play(modal) {
+        const stop = play(modal);
+        return () => {
+          stop();
+          popup = undefined;
+          // The live fighter goes back to the room's stage.
+          previewHost = null;
+          if (!closed) afterRender();
+        };
+      },
+    });
+  };
+  /** Items, sets or a cart bought in the Shop; none (it failed): no popup. */
+  const showBought = (ids: readonly string[]) => {
+    if (!ids.length || closed) return;
+    const left = boughtItems(ids),
+      many = left.length > 1,
+      [first] = left;
+    celebrate(
+      shopMoment(ids, view, data()),
+      async () => {
+        // Pressed again after a failure: only what isn't on yet.
+        while (left.length) {
+          await equip(left[0]);
+          left.shift();
+        }
+        return many ? tr("fighters.bought.worn") : equippedLine(first);
+      },
+      (modal) => playFighter(modal, preview),
+    );
   };
   /** Take a cart line off the stage (and so out of the cart). */
   const uncart = (id: string) => {
@@ -895,11 +909,7 @@ export function openFittingRoom(
       return true;
     } else if (d.petWear && PET_SKIN_BY_ID[d.petWear]) {
       const skin = PET_SKIN_BY_ID[d.petWear];
-      void work(t, async () => {
-        await hooks.pets("choose", { species: skin.species, skin: skin.id });
-        hooks.looked?.([skin.id, classicPetSkin(skin.species)], true);
-        return petFollowsLine(skin);
-      });
+      void work(t, () => takeAlong(skin));
       return true;
     } else if (d.petHide !== undefined) {
       void work(t, async () => {
@@ -910,6 +920,12 @@ export function openFittingRoom(
     } else return false;
     render();
     return true;
+  };
+  /** A pet follows you in this skin; what the toast then says. */
+  const takeAlong = async (skin: PetSkin) => {
+    await hooks.pets("choose", { species: skin.species, skin: skin.id });
+    hooks.looked?.([skin.id, classicPetSkin(skin.species)], true);
+    return petFollowsLine(skin);
   };
   const rent = async (t: HTMLElement, species: PetSpecies, plan: PetPlanId) => {
     const c = petPlanCheck(plan, species, data());
@@ -991,59 +1007,40 @@ export function openFittingRoom(
         tr("fighters.confirm.after"),
         c.unlimited ? tr("fighters.confirm.unlimited") : price(c.after),
       ],
-      extra: `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> ${tr("fighters.pet.takeAlong")}</label>`,
       confirm: tr("fighters.buy"),
       confirmAfter: price(c.price),
     });
-    const box = document.querySelector<HTMLInputElement>(
-      "[data-ui-confirm] [data-fit-wear]",
-    );
-    let wear = !!box?.checked;
-    box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
+    let bought = false;
     await work(t, async () => {
       await hooks.pets("skin", { skin: id });
-      const adopted = data().pets?.pets[skin.species].adopted;
-      if (wear && adopted) {
-        try {
-          await hooks.pets("choose", { species: skin.species, skin: id });
-        } catch (error) {
-          throw new Error(
-            tr("fighters.toast.wornFail", {
-              name: petSkinName(skin),
-              why:
-                error instanceof Error
-                  ? error.message
-                  : tr("fighters.toast.tryAgain"),
-            }),
-          );
-        }
-        return tr("fighters.pet.wears", {
-          skin: petSkinName(skin),
-          pet: PETS[skin.species].name,
-        });
-      }
-      return adopted
-        ? tr("fighters.toast.yours", { name: petSkinName(skin) })
-        : tr("fighters.pet.wakeToTake", {
-            skin: petSkinName(skin),
-            pet: PETS[skin.species].name,
-          });
+      bought = true;
+      return "";
     });
+    if (!bought || closed) return;
+    celebrate(
+      petMoment(skin, !!data().pets?.pets[skin.species].adopted),
+      () => takeAlong(skin),
+      playPet,
+    );
   };
 
+  /** What the toast says of an item just put on: on whom. */
+  const equippedLine = (id: string) => {
+    const name = fitItem(id)?.name ?? tr("fighters.toast.it");
+    const skin = CHAMPION_SKIN_BY_ID[id];
+    return skin
+      ? tr("fighters.toast.equippedOn", {
+          name,
+          fighter: CHARACTERS[skin.champion].name,
+        })
+      : tr("fighters.toast.equippedAll", { name });
+  };
   /** Wear an item you own, with a toast that says on whom. */
   const equipNow = (button: HTMLElement | null, id: string) =>
     work(button, async () => {
       await equip(id);
-      const name = fitItem(id)?.name ?? tr("fighters.toast.it");
-      const skin = CHAMPION_SKIN_BY_ID[id];
-      return skin
-        ? tr("fighters.toast.equippedOn", {
-            name,
-            fighter: CHARACTERS[skin.champion].name,
-          })
-        : tr("fighters.toast.equippedAll", { name });
+      return equippedLine(id);
     });
 
   /* ----------------------------------------------------------- input */
@@ -1349,6 +1346,7 @@ export function openFittingRoom(
     reuse: keptRoot ? kept?.wrap : undefined,
     onClose: () => {
       closed = true;
+      popup?.close();
       openShops--;
       if (options.host) plazaShops--;
       syncPlazaShop();

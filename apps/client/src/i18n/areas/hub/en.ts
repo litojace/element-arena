@@ -442,7 +442,8 @@ export const hub = {
   "hub.den.price": "Price",
   "hub.den.after": "Coins after",
   "hub.den.buy": "Buy",
-  "hub.den.bought": "{name} is all yours!",
+  "hub.den.moveIn": "Move in",
+  "hub.den.moved": "{name} is home now. Cozy!",
   "hub.den.failed": "Couldn't change your den. Try again?",
   "hub.den.needCoins": "You need {n} more coins for this den",
   "hub.den.guest":

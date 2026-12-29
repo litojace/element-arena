@@ -436,7 +436,8 @@ const lines: Lines<typeof hub> = {
   "hub.den.price": "가격",
   "hub.den.after": "구매 후 코인",
   "hub.den.buy": "구매",
-  "hub.den.bought": "{name} 이제 내 거!",
+  "hub.den.moveIn": "이사하기",
+  "hub.den.moved": "{name}(으)로 이사 완료. 아늑해요!",
   "hub.den.failed": "아지트를 못 바꿨어요. 다시 해볼까요?",
   "hub.den.needCoins": "이 아지트엔 {n}코인이 더 필요해요",
   "hub.den.guest":

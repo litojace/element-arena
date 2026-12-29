@@ -238,6 +238,11 @@ export function petFloorStyle(skin: PetSkin) {
   return `--pet-floor-y:${cy}%;--pet-floor-h:${Math.round((FLOOR_WIDTH * ry) / rx)}%`;
 }
 
+/** The pet alive on its lit floor, as the stage shows it. `scope`: ids of its
+ *  own, where a second stage may stand on the page. */
+export const petStageShow = (skin: PetSkin, scope = "stage") =>
+  `<div class="pet-stage-show" data-pet-stage="${skin.id}"><span class="pet-stage-pet" style="${petFloorStyle(skin)}">${petPicture(skin, scope, true, t("progress.pets.inSkin", { pet: PETS[skin.species].name, skin: petSkinName(skin) }))}</span></div>`;
+
 export function petStageMarkup(view: PetsView, d: PetsData) {
   const skin = petSkinOf(view, d);
   const species = skin.species;
@@ -256,7 +261,7 @@ export function petStageMarkup(view: PetsView, d: PetsData) {
   );
   const left = petLeft(species, d);
   const awake = left > 0;
-  return `<section class="ui-split-stage fit-stage pet-stage" style="--pet-power:${PET_POWER_CSS[info.power]}" data-rarity="${skin.rarity}" aria-label="${t("progress.pets.stageLabel")}" data-fit-region="stage"><div class="pet-stage-show" data-pet-stage="${skin.id}"><span class="pet-stage-pet" style="${petFloorStyle(skin)}">${petPicture(skin, "stage", true, t("progress.pets.inSkin", { pet: info.name, skin: petSkinName(skin) }))}</span></div><div class="pet-stage-power${awake ? " is-awake" : ""}"><b>${esc(powerName(info.power))}</b><small>${awake ? t("progress.pets.awake", { time: esc(petTimeWords(left)) }) : t(owned?.adopted ? "progress.pets.asleep" : "progress.pets.notAdoptedYet")}</small></div><div class="fit-stage-info"><span class="fit-row">${rarityTag(skin.rarity)}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(petSkinName(skin))}</b><small class="ui-note fit-stage-sub">${esc(info.name)} · ${esc(petSkinText(skin))}</small></div></section>`;
+  return `<section class="ui-split-stage fit-stage pet-stage" style="--pet-power:${PET_POWER_CSS[info.power]}" data-rarity="${skin.rarity}" aria-label="${t("progress.pets.stageLabel")}" data-fit-region="stage">${petStageShow(skin)}<div class="pet-stage-power${awake ? " is-awake" : ""}"><b>${esc(powerName(info.power))}</b><small>${awake ? t("progress.pets.awake", { time: esc(petTimeWords(left)) }) : t(owned?.adopted ? "progress.pets.asleep" : "progress.pets.notAdoptedYet")}</small></div><div class="fit-stage-info"><span class="fit-row">${rarityTag(skin.rarity)}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(petSkinName(skin))}</b><small class="ui-note fit-stage-sub">${esc(info.name)} · ${esc(petSkinText(skin))}</small></div></section>`;
 }
 
 /* ---------------------------------------------------------------- body */

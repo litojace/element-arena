@@ -431,32 +431,17 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.after": "Después",
   "fighters.confirm.setSkins": "20% menos en las skins que aún no tienes.",
   "fighters.confirm.setPieces": "20% menos en las piezas que aún no tienes.",
-  "fighters.confirm.wear": "Equipar ya",
-  "fighters.confirm.wearLook": "Equipar este estilo ya",
   "fighters.confirm.testing": "Pruebas: comprar no gasta monedas.",
 
   "fighters.toast.failed": "Eso no funcionó. Inténtalo otra vez.",
   "fighters.toast.moment": "Inténtalo en un momentito.",
   "fighters.toast.it": "Eso",
-  "fighters.toast.yours": "{name} ya es tuyo.",
-  "fighters.toast.wearing": "{name} ya es tuyo, y lo llevas puesto.",
-  "fighters.toast.setYours": "{name}: todas las piezas son tuyas.",
-  "fighters.toast.wornFail": "{name} ya es tuyo, pero no se pudo poner: {why}",
-  "fighters.toast.tryEquip": "prueba Equipar otra vez.",
-  "fighters.toast.tryWardrobe": "prueba Equipar en el Vestidor.",
   "fighters.toast.tryAgain": "inténtalo otra vez.",
   "fighters.toast.and": "{list} y {last}",
   "fighters.toast.partial.one":
     "{list} ya es tuyo, pero {name} no se compró: {why}",
   "fighters.toast.partial.other":
     "{list} ya son tuyos, pero {name} no se compró: {why}",
-  "fighters.toast.allYours": "Todo es tuyo.",
-  "fighters.toast.wearingLook": "{name} ya es tuyo, y llevas puesto el estilo.",
-  "fighters.toast.wearingLookAll": "Todo es tuyo, y llevas puesto el estilo.",
-  "fighters.toast.lookFail":
-    "{name} ya es tuyo, pero el estilo no se pudo poner: {why}",
-  "fighters.toast.lookFailAll":
-    "Todo es tuyo, pero el estilo no se pudo poner: {why}",
   "fighters.toast.saved.one": "{fighter}: {n} cambio guardado.",
   "fighters.toast.saved.other": "{fighter}: {n} cambios guardados.",
   "fighters.toast.equippedOn": "{name} equipado en {fighter}.",
@@ -479,9 +464,15 @@ const lines: Lines<typeof fighters> = {
     "El tiempo que queda se suma. Los poderes sirven contra bots, jefes y la Spire; contra personas tu mascota solo te hace compañía.",
   "fighters.pet.awakeDay": "{pet}: {power} está despierto por un día.",
   "fighters.pet.awakeDays": "{pet}: {power} está despierto {n} días más.",
-  "fighters.pet.takeAlong": "Llevarla ya",
-  "fighters.pet.wears": "{skin} ya es tuyo, y {pet} lo lleva puesto.",
-  "fighters.pet.wakeToTake":
-    "{skin} ya es tuyo. Despierta a {pet} para llevarlo contigo.",
+
+  // "It's yours!", after a purchase (screens/bought/).
+  "fighters.bought.heading": "¡Ya es tuyo!",
+  "fighters.bought.wear": "Ponérmelo",
+  "fighters.bought.wearAll": "Ponerme todo",
+  "fighters.bought.ok": "Vale",
+  "fighters.bought.count": "{n} cosas nuevas",
+  "fighters.bought.worn": "Todo puesto. ¡Qué estilazo!",
+  "fighters.bought.failed": "Ya es tuyo, pero eso no funcionó. ¿Otra vez?",
+  "fighters.bought.wakePet": "Despierta a {pet} y te acompañará así.",
 };
 export default lines;

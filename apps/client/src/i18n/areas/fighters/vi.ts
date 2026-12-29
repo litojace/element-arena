@@ -428,34 +428,17 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.after": "Còn lại",
   "fighters.confirm.setSkins": "Giảm 20% cho skin bạn chưa có.",
   "fighters.confirm.setPieces": "Giảm 20% cho món bạn chưa có.",
-  "fighters.confirm.wear": "Trang bị luôn",
-  "fighters.confirm.wearLook": "Trang bị bộ này luôn",
   "fighters.confirm.testing": "Đang test: mua không tốn xu.",
 
   "fighters.toast.failed": "Chưa được rồi. Thử lại nha.",
   "fighters.toast.moment": "Chờ xíu rồi thử lại nha.",
   "fighters.toast.it": "Món này",
-  "fighters.toast.yours": "{name} là của bạn rồi.",
-  "fighters.toast.wearing": "{name} là của bạn, mặc lên luôn rồi nè.",
-  "fighters.toast.setYours": "{name}: đủ bộ là của bạn rồi.",
-  "fighters.toast.wornFail": "{name} là của bạn, nhưng chưa mặc được: {why}",
-  "fighters.toast.tryEquip": "thử Trang bị lại nha.",
-  "fighters.toast.tryWardrobe": "thử Trang bị trong Tủ đồ nha.",
   "fighters.toast.tryAgain": "thử lại nha.",
   "fighters.toast.and": "{list} và {last}",
   "fighters.toast.partial.one":
     "{list} là của bạn, nhưng chưa mua được {name}: {why}",
   "fighters.toast.partial.other":
     "{list} là của bạn, nhưng chưa mua được {name}: {why}",
-  "fighters.toast.allYours": "Món nào cũng là của bạn rồi.",
-  "fighters.toast.wearingLook":
-    "{name} là của bạn, diện nguyên bộ luôn rồi nè.",
-  "fighters.toast.wearingLookAll":
-    "Món nào cũng là của bạn, diện nguyên bộ luôn rồi nè.",
-  "fighters.toast.lookFail":
-    "{name} là của bạn, nhưng chưa mặc bộ này được: {why}",
-  "fighters.toast.lookFailAll":
-    "Món nào cũng là của bạn, nhưng chưa mặc bộ này được: {why}",
   "fighters.toast.saved.one": "{fighter}: đã lưu {n} thay đổi.",
   "fighters.toast.saved.other": "{fighter}: đã lưu {n} thay đổi.",
   "fighters.toast.equippedOn": "Đã mặc {name} cho {fighter}.",
@@ -477,9 +460,17 @@ const lines: Lines<typeof fighters> = {
     "Thời gian còn lại được cộng dồn. Năng lực có tác dụng với bot, boss và Spire; đấu với người thì bé chỉ đi chơi cùng thôi.",
   "fighters.pet.awakeDay": "{pet}: {power} thức dậy trong một ngày.",
   "fighters.pet.awakeDays": "{pet}: {power} thức thêm {n} ngày.",
-  "fighters.pet.takeAlong": "Dẫn bé theo luôn",
-  "fighters.pet.wears": "{skin} là của bạn, {pet} diện lên luôn rồi.",
-  "fighters.pet.wakeToTake":
-    "{skin} là của bạn. Đánh thức {pet} để dẫn bé theo nha.",
+
+  // "It's yours!", after a purchase (screens/bought/).
+  "fighters.bought.heading": "Của bạn rồi nè!",
+  "fighters.bought.wear": "Mặc luôn",
+  "fighters.bought.wearAll": "Mặc cả bộ",
+  "fighters.bought.ok": "Ok nha",
+  "fighters.bought.count": "{n} món mới",
+  "fighters.bought.worn": "Mặc đủ bộ rồi, xịn quá nè!",
+  "fighters.bought.failed":
+    "Đồ vẫn là của bạn, mà chưa mặc lên được. Thử lại nha?",
+  "fighters.bought.wakePet":
+    "Đánh thức {pet} trước, rồi bé diện đồ này đi theo bạn nha.",
 };
 export default lines;

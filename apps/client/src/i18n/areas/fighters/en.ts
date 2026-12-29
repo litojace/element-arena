@@ -436,34 +436,17 @@ export const fighters = {
   "fighters.confirm.after": "After",
   "fighters.confirm.setSkins": "20% off the skins you don't own yet.",
   "fighters.confirm.setPieces": "20% off the pieces you don't own yet.",
-  "fighters.confirm.wear": "Equip it now",
-  "fighters.confirm.wearLook": "Equip this look now",
   "fighters.confirm.testing": "Testing: purchases don't spend coins.",
 
   "fighters.toast.failed": "That didn't go through. Try again?",
   "fighters.toast.moment": "Try again in a moment.",
   "fighters.toast.it": "It",
-  "fighters.toast.yours": "{name} is yours!",
-  "fighters.toast.wearing": "{name} is yours, and you're wearing it.",
-  "fighters.toast.setYours": "{name}: every piece is yours!",
-  "fighters.toast.wornFail":
-    "{name} is yours, but it couldn't be put on: {why}",
-  "fighters.toast.tryEquip": "try Equip again.",
-  "fighters.toast.tryWardrobe": "try Equip in the Wardrobe.",
   "fighters.toast.tryAgain": "try again.",
   "fighters.toast.and": "{list} and {last}",
   "fighters.toast.partial.one":
     "{list} is yours, but {name} wasn't bought: {why}",
   "fighters.toast.partial.other":
     "{list} are yours, but {name} wasn't bought: {why}",
-  "fighters.toast.allYours": "Every item is yours!",
-  "fighters.toast.wearingLook": "{name} is yours, and you're rocking the look.",
-  "fighters.toast.wearingLookAll":
-    "Every item is yours, and you're rocking the look.",
-  "fighters.toast.lookFail":
-    "{name} is yours, but the look couldn't be put on: {why}",
-  "fighters.toast.lookFailAll":
-    "Every item is yours, but the look couldn't be put on: {why}",
   "fighters.toast.saved.one": "{fighter}: {n} change saved.",
   "fighters.toast.saved.other": "{fighter}: {n} changes saved.",
   "fighters.toast.equippedOn": "{name} equipped on {fighter}.",
@@ -486,7 +469,15 @@ export const fighters = {
     "Time left adds on. Powers work against bots, bosses and the Spire; against people your pet is company only.",
   "fighters.pet.awakeDay": "{pet}: {power} is awake for a day.",
   "fighters.pet.awakeDays": "{pet}: {power} is awake for {n} more days.",
-  "fighters.pet.takeAlong": "Take it along now",
-  "fighters.pet.wears": "{skin} is yours. {pet} looks so cute in it!",
-  "fighters.pet.wakeToTake": "{skin} is yours. Wake {pet} to take it along.",
+
+  // "It's yours!", after a purchase (screens/bought/).
+  "fighters.bought.heading": "It's yours!",
+  "fighters.bought.wear": "Wear it now",
+  "fighters.bought.wearAll": "Wear all",
+  "fighters.bought.ok": "Got it",
+  "fighters.bought.count": "{n} new items",
+  "fighters.bought.worn": "All on. Main character look!",
+  "fighters.bought.failed":
+    "It's yours for good, but that didn't go through. Try again?",
+  "fighters.bought.wakePet": "Wake {pet} first, then it tags along in this.",
 };

@@ -20,6 +20,8 @@ import { denInk, denThumb, ownIds } from "./lobby-dens";
 import { menuIcon } from "./menu-icons";
 import { t } from "./i18n";
 import { showItemMark } from "./new-marks/live-marks";
+import { openBought } from "./screens/bought/bought-popup";
+import { denStage, playDen } from "./screens/bought/bought-stages";
 
 export interface DenPickerHooks {
   /** What the sheet shows: your dens, your level and coins (undefined: still loading). */
@@ -134,6 +136,26 @@ export function openDenPicker(hooks: DenPickerHooks) {
     watchThumbs(open.root);
     markNew();
   };
+  /** "It's yours!": the den bought, and the button that moves you in. */
+  const celebrate = (id: DenId) =>
+    openBought(
+      {
+        name: denName(id),
+        note: t("hub.den.note"),
+        stage: denStage(id),
+        pieces: [],
+        wear: t("hub.den.moveIn"),
+        failed: t("fighters.bought.failed"),
+      },
+      {
+        async wear() {
+          await hooks.choose(id);
+          hooks.toast(t("hub.den.moved", { name: denName(id) }), "ok");
+          refresh();
+        },
+        play: (modal) => playDen(modal, id),
+      },
+    );
   const press = async (id: DenId) => {
     const s = hooks.state();
     const state = tileState(id, s);
@@ -190,9 +212,8 @@ export function openDenPicker(hooks: DenPickerHooks) {
         });
         if (!sure) return;
         await hooks.buy(id);
-        hooks.toast(t("hub.den.bought", { name: denName(id) }), "ok");
+        celebrate(id);
       }
-      await hooks.choose(id);
     } catch {
       // The server's reasons are in English; the sheet already said the
       // usual ones (a level ahead, coins short), so this is the rare rest.

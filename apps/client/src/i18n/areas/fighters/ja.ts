@@ -426,32 +426,17 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.after": "購入後",
   "fighters.confirm.setSkins": "持ってないスキンが20%オフ。",
   "fighters.confirm.setPieces": "持ってないパーツが20%オフ。",
-  "fighters.confirm.wear": "今すぐ装備",
-  "fighters.confirm.wearLook": "この見た目を今すぐ装備",
   "fighters.confirm.testing": "テスト中：購入でコインは減らないよ。",
 
   "fighters.toast.failed": "うまくいかなかった。もう一回試してね。",
   "fighters.toast.moment": "ちょっと待ってからもう一回試してね。",
   "fighters.toast.it": "それ",
-  "fighters.toast.yours": "{name}をゲット！",
-  "fighters.toast.wearing": "{name}をゲット！もう着てるよ。",
-  "fighters.toast.setYours": "{name}：全パーツゲット！",
-  "fighters.toast.wornFail": "{name}はゲットしたけど、着られなかった：{why}",
-  "fighters.toast.tryEquip": "もう一回装備してみてね。",
-  "fighters.toast.tryWardrobe": "着替えで装備してみてね。",
   "fighters.toast.tryAgain": "もう一回試してね。",
   "fighters.toast.and": "{list}と{last}",
   "fighters.toast.partial.one":
     "{list}はゲットしたけど、{name}は買えなかった：{why}",
   "fighters.toast.partial.other":
     "{list}はゲットしたけど、{name}は買えなかった：{why}",
-  "fighters.toast.allYours": "全部ゲット！",
-  "fighters.toast.wearingLook": "{name}をゲット！この見た目で着てるよ。",
-  "fighters.toast.wearingLookAll": "全部ゲット！この見た目で着てるよ。",
-  "fighters.toast.lookFail":
-    "{name}はゲットしたけど、この見た目にできなかった：{why}",
-  "fighters.toast.lookFailAll":
-    "全部ゲットしたけど、この見た目にできなかった：{why}",
   "fighters.toast.saved.one": "{fighter}：{n}件の変更を保存。",
   "fighters.toast.saved.other": "{fighter}：{n}件の変更を保存。",
   "fighters.toast.equippedOn": "{name}を{fighter}に装備したよ。",
@@ -473,8 +458,16 @@ const lines: Lines<typeof fighters> = {
     "残り時間は追加されるよ。パワーはボット、ボス、Spireで効くよ。対人戦ではペットはついてくるだけ。",
   "fighters.pet.awakeDay": "{pet}：{power}が1日目覚めたよ。",
   "fighters.pet.awakeDays": "{pet}：{power}があと{n}日目覚めてるよ。",
-  "fighters.pet.takeAlong": "すぐ連れていく",
-  "fighters.pet.wears": "{skin}をゲット！{pet}が着てるよ。",
-  "fighters.pet.wakeToTake": "{skin}をゲット！{pet}を起こすと連れていけるよ。",
+
+  // "It's yours!", after a purchase (screens/bought/).
+  "fighters.bought.heading": "ゲットしたよ！",
+  "fighters.bought.wear": "いま着る",
+  "fighters.bought.wearAll": "全部着る",
+  "fighters.bought.ok": "オッケー",
+  "fighters.bought.count": "新アイテム{n}個",
+  "fighters.bought.worn": "全部着たよ。主役の見た目！",
+  "fighters.bought.failed":
+    "ちゃんとキミのものだけど、うまくいかなかった。もう一回？",
+  "fighters.bought.wakePet": "先に{pet}を起こすと、この姿でついてくるよ。",
 };
 export default lines;

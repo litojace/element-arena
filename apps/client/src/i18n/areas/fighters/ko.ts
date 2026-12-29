@@ -424,30 +424,17 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.after": "구매 후",
   "fighters.confirm.setSkins": "아직 없는 스킨 20% 할인.",
   "fighters.confirm.setPieces": "아직 없는 아이템 20% 할인.",
-  "fighters.confirm.wear": "바로 장착",
-  "fighters.confirm.wearLook": "이 룩 바로 장착",
   "fighters.confirm.testing": "테스트 중: 구매해도 코인이 안 줄어요.",
 
   "fighters.toast.failed": "잘 안 됐어요. 다시 해봐요.",
   "fighters.toast.moment": "잠깐 뒤에 다시 해봐요.",
   "fighters.toast.it": "이 아이템",
-  "fighters.toast.yours": "{name} 획득!",
-  "fighters.toast.wearing": "{name} 획득! 벌써 입었어요.",
-  "fighters.toast.setYours": "{name}: 전부 획득!",
-  "fighters.toast.wornFail": "{name} 획득했지만 입지 못했어요: {why}",
-  "fighters.toast.tryEquip": "장착을 다시 눌러봐요.",
-  "fighters.toast.tryWardrobe": "옷장에서 장착해봐요.",
   "fighters.toast.tryAgain": "다시 해봐요.",
   "fighters.toast.and": "{list}, {last}",
   "fighters.toast.partial.one":
     "{list} 획득했지만 {name}은(는) 못 샀어요: {why}",
   "fighters.toast.partial.other":
     "{list} 획득했지만 {name}은(는) 못 샀어요: {why}",
-  "fighters.toast.allYours": "전부 획득!",
-  "fighters.toast.wearingLook": "{name} 획득! 이 룩으로 입었어요.",
-  "fighters.toast.wearingLookAll": "전부 획득! 이 룩으로 입었어요.",
-  "fighters.toast.lookFail": "{name} 획득했지만 이 룩을 입지 못했어요: {why}",
-  "fighters.toast.lookFailAll": "전부 획득했지만 이 룩을 입지 못했어요: {why}",
   "fighters.toast.saved.one": "{fighter}: 변경 {n}개 저장했어요.",
   "fighters.toast.saved.other": "{fighter}: 변경 {n}개 저장했어요.",
   "fighters.toast.equippedOn": "{fighter}에게 {name} 장착!",
@@ -469,9 +456,15 @@ const lines: Lines<typeof fighters> = {
     "남은 시간은 더해져요. 능력은 봇, 보스, Spire에서 통해요. 플레이어와 싸울 땐 펫이 곁에만 있어요.",
   "fighters.pet.awakeDay": "{pet}: {power}이(가) 하루 동안 깨어났어요.",
   "fighters.pet.awakeDays": "{pet}: {power}이(가) {n}일 더 깨어 있어요.",
-  "fighters.pet.takeAlong": "바로 데려가기",
-  "fighters.pet.wears": "{skin} 획득! {pet}이(가) 입었어요.",
-  "fighters.pet.wakeToTake":
-    "{skin} 획득! {pet}을(를) 깨우면 데려갈 수 있어요.",
+
+  // "It's yours!", after a purchase (screens/bought/).
+  "fighters.bought.heading": "이제 내 거!",
+  "fighters.bought.wear": "바로 입기",
+  "fighters.bought.wearAll": "모두 입기",
+  "fighters.bought.ok": "좋아요",
+  "fighters.bought.count": "새 아이템 {n}개",
+  "fighters.bought.worn": "전부 입었어요. 오늘의 주인공!",
+  "fighters.bought.failed": "내 것이 됐는데 적용은 안 됐어요. 다시 해볼까요?",
+  "fighters.bought.wakePet": "먼저 {pet}을(를) 깨우면 이 모습으로 따라와요.",
 };
 export default lines;

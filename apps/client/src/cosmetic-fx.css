@@ -268,7 +268,8 @@
     .journey-room,
     #reward-reveal,
     .wm-prizes,
-    .rx-items
+    .rx-items,
+    .bought-pieces
   )
   .raid-cosmetic-preview,
 :is(
@@ -277,7 +278,8 @@
     .journey-room,
     #reward-reveal,
     .wm-prizes,
-    .rx-items
+    .rx-items,
+    .bought-pieces
   )
   .raid-cosmetic-preview::before,
 :is(
@@ -286,7 +288,8 @@
     .journey-room,
     #reward-reveal,
     .wm-prizes,
-    .rx-items
+    .rx-items,
+    .bought-pieces
   )
   .raid-cosmetic-preview::after,
 :is(
@@ -295,7 +298,8 @@
     .journey-room,
     #reward-reveal,
     .wm-prizes,
-    .rx-items
+    .rx-items,
+    .bought-pieces
   )
   .raid-cosmetic-preview
   *,
@@ -305,7 +309,8 @@
     .journey-room,
     #reward-reveal,
     .wm-prizes,
-    .rx-items
+    .rx-items,
+    .bought-pieces
   )
   .raid-cosmetic-preview
   *::before,
@@ -315,7 +320,8 @@
     .journey-room,
     #reward-reveal,
     .wm-prizes,
-    .rx-items
+    .rx-items,
+    .bought-pieces
   )
   .raid-cosmetic-preview
   *::after {
