@@ -311,6 +311,17 @@ class Shape:
         f = [(j * cols + i, j * cols + i + 1, (j + 1) * cols + i + 1, (j + 1) * cols + i) for j in range(rows - 1) for i in range(cols - 1)]
         return self.add(v, f, smooth)
 
+    def cap(self, ring, lift=0.0):
+        """Closes a ring of points with a rough face that settles to one level
+        toward its middle."""
+        k = len(ring)
+        mid = [sum(p[a] for p in ring) / k for a in range(3)]
+        rows = [ring + ring[:1]]
+        for u in (0.86, 0.68, 0.48, 0.28, 0.03):
+            row = [tuple(mid[a] + (p[a] - mid[a]) * u for a in (0, 1)) + (mid[2] + (p[2] - mid[2]) * u ** 2 + lift * (1 - u) + self.rnd.uniform(-0.012, 0.012) * u,) for p in ring]
+            rows.append(row + row[:1])
+        return self.sheet(rows, smooth=False)
+
     def slab(self, outline, y0, y1, smooth=False):
         """An outline of (x, z) given a depth from y0 (near us) to y1."""
         q = len(outline)

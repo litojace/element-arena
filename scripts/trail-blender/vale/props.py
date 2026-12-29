@@ -227,8 +227,7 @@ def shaft(s, z0, z1, r0, r1, n=14, broken=False):
             rows.append(row + row[:1])
         s.use(stone(d)).sheet(rows, smooth=False)
         if last:
-            top = rows[-1][:-1]
-            s.add(top + [(dx + 0.02, dy, b - 0.14)], [(i, (i + 1) % K, K) for i in range(K)])
+            s.cap(rows[-1][:-1], -0.03)
     return s
 
 
@@ -284,7 +283,7 @@ def tent(seed):
     its door tied back, ropes pegged out round it."""
     colour = (P.GOLD_CLOTH, P.RED_CLOTH)[seed % 2]
     s = Shape("tent", seed)
-    n, K, J = 12, 132, 48
+    n, K, J = 12, 72, 14
     R, H = 0.56, 1.10
     door = math.radians(270)
 
@@ -296,18 +295,11 @@ def tent(seed):
 
     for i in range(K):
         t0, t1 = i * TAU / K, (i + 1) * TAU / K
-        away = abs((t0 + t1) / 2 - door)
         s.use(cloth(colour if int((i / K * n + 0.5)) % 2 else P.CREAM))
-        rows = []
-        for j in range(J + 1):
-            u = j / J
-            if away < 0.34 * (1 - u / 0.62) and u < 0.62:
-                continue
-            rows.append([skin(t0, u), skin(t1, u)])
-        s.sheet(rows)
-        # the scallops of its valance
-        a, b = skin(t0, 0.30), skin(t1, 0.30)
-    s.use(dark()).lathe([(R * 0.72, 0.0), (0.20, 0.5), (0.03, 0.88)], 20)
+        s.sheet([[skin(t0, j / J), skin(t1, j / J)] for j in range(J + 1)])
+    # the way in: the dark inside, seen between the two flaps
+    ahead = lambda t, u: tuple(v * k for v, k in zip(skin(t, u), (1.02, 1.02, 1)))
+    s.use(dark()).sheet([[ahead(door + side * 0.34 * (1 - v), 0.62 * v) for side in (-1, -0.5, 0, 0.5, 1)] for v in [i / 12 for i in range(13)]])
     s.use(cloth(P.CREAM))
     for sg in (-1, 1):  # the door's two flaps, tied back
         t = door + sg * 0.36
@@ -315,7 +307,6 @@ def tent(seed):
         o = (a[0] + sg * 0.10, a[1] - 0.10, 0.02)
         m = (b[0] + sg * 0.055, b[1] - 0.075, b[2] - 0.02)
         s.sheet([[a, o], [b, m], [c, (c[0] + sg * 0.004, c[1] - 0.012, c[2])]])
-        s.sheet([[o, a], [m, b], [(c[0] + sg * 0.004, c[1] - 0.012, c[2]), c]])
     s.use(cloth(colour)).lathe([(0.075, H - 0.035), (0.062, H + 0.015), (0.03, H + 0.03)], 16)
     s.use(wood(2)).tube([(0, 0, H - 0.05), (0, 0, H + 0.24)], 0.013, 7)
     s.use(painted("vale-gold", "#f2c14a", rough=0.35, metal=0.5, worn=0.4)).ball((0, 0, H + 0.25), 0.022, n=2)
@@ -385,9 +376,8 @@ def cliff(seed):
             row.append((k * math.cos(t) * 1.0, k * math.sin(t) * 0.74, z * (1 + 0.05 * rib) - 0.05))
         rows.append(row + row[:1])
     s.sheet(rows, smooth=False)
-    top = rows[-1][:-1]
     s.use(painted("vale-top", "#d9bd62", second="#a99a3f", mottle=0.2, worn=0))
-    s.add(top + [(0, 0, 1.92)], [(i, (i + 1) % K, K) for i in range(K)], True)
+    s.cap(rows[-1][:-1], 0.03)
     s.use(red_rock())
     for _ in range(12):
         t, q = s.rnd.uniform(math.pi, TAU), s.rnd.uniform(0.04, 0.12)
@@ -409,7 +399,6 @@ def hanging(s, colour, x, y, top, wide, drop):
             row.append((x + u * wide / 2 * (1 - 0.03 * v), y + fold, top - tail))
         rows.append(row)
     s.use(cloth(colour)).sheet(rows)
-    s.sheet([r[::-1] for r in rows])
     return s
 
 
