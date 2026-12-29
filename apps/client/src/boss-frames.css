@@ -451,7 +451,7 @@
   }
 }
 
-/* Conductor (Storm Twins): a copper coil and its orb, then the twins' terminals and crooks, a coil each with an arc between, both umbrellas and their storm. */
+/* Conductor (Storm Twins): a copper coil and its orb, then the twins' terminals, crooks and lamps, a coil each with an arc between, both umbrellas and their storm. */
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"] {
   --frame-a: #ffe45c;
   --frame-b: #fff7c4;
@@ -514,6 +514,7 @@ body:not(.battle-active)
   background-image:
     url("./frames/boss-conductor-frame-orb.svg"),
     url("./frames/boss-conductor-frame-terminals.svg"),
+    url("./frames/boss-conductor-frame-lamps.svg"),
     url("./frames/boss-conductor-frame-copper.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="2"]
@@ -549,6 +550,7 @@ body:not(.battle-active)
   background-image:
     url("./frames/boss-conductor-frame-orb.svg"),
     url("./frames/boss-conductor-frame-terminals.svg"),
+    url("./frames/boss-conductor-frame-lamps.svg"),
     url("./frames/boss-conductor-frame-split.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="3"]
@@ -584,6 +586,7 @@ body:not(.battle-active)
   background-image:
     url("./frames/boss-conductor-frame-orb.svg"),
     url("./frames/boss-conductor-frame-pair.svg"),
+    url("./frames/boss-conductor-frame-lamps.svg"),
     url("./frames/boss-conductor-frame-split.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="conductor-frame"][data-frame-stars="4"]
@@ -619,6 +622,7 @@ body:not(.battle-active)
   background-image:
     url("./frames/boss-conductor-frame-orb.svg"),
     url("./frames/boss-conductor-frame-pair.svg"),
+    url("./frames/boss-conductor-frame-lamps.svg"),
     url("./frames/boss-conductor-frame-split.svg"),
     url("./frames/boss-conductor-frame-storm.svg");
 }
