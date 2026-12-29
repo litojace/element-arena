@@ -11,7 +11,7 @@ import type { BentArm, Point } from "./arms";
 import type { Armed } from "./resting";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
-import { mix } from "./time";
+import { clamp, mix } from "./time";
 
 /** Where that band ends from the side, from the shoulder's joint down, in rig
  *  units. */
@@ -88,6 +88,28 @@ export function bandsEdge(
     down,
     back: { x: -down.y * ahead, y: down.x * ahead },
   };
+}
+/** An upper arm this far ahead of its body's own line begins to go under all of
+ *  the scarf, and this far ahead does: in degrees, 90 straight ahead. */
+const RAISED = { from: 36, to: 42 } as const;
+/** How far an arm is under all of the scarf, 0 to 1. */
+export function raisedUnderBand(
+  studio: Studio,
+  p: Placed,
+  arm: BentArm,
+): number {
+  const edge = bandsEdge(studio, p, arm);
+  if (!edge) return 0;
+  const { from, elbow } = arm,
+    way = { x: elbow.x - from.x, y: elbow.y - from.y },
+    turned =
+      (Math.atan2(
+        -(way.x * edge.back.x + way.y * edge.back.y),
+        way.x * edge.down.x + way.y * edge.down.y,
+      ) *
+        180) /
+      Math.PI;
+  return clamp((turned - RAISED.from) / (RAISED.to - RAISED.from));
 }
 export function drawBandsEdge(
   c: CanvasRenderingContext2D,

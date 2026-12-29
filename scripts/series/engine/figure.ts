@@ -13,6 +13,7 @@ import {
   type ArmPose,
   type Point,
 } from "./arms";
+import { drawChinOverScarf } from "./chin";
 import type { FigurePose } from "./figures";
 import { drawWithin, type Draw } from "./within";
 import { shadeOnBag } from "./holding";
@@ -33,6 +34,7 @@ import {
   bandsEdge,
   clipPastShoulder,
   drawBandsEdge,
+  raisedUnderBand,
   wearsScarf,
 } from "./past-the-shoulder";
 import type { Armed } from "./resting";
@@ -127,6 +129,7 @@ function drawPast(
       scarf,
       (on) => layArm(studio, arms, p, pose, { on }),
     );
+  drawUnderScarf(studio, arms, p, pose);
 }
 /** The same arm again over an upright thing it goes round, from that thing's
  *  edge on: with its whole line there. */
@@ -173,7 +176,32 @@ function drawOverScarf(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
     scarf,
     (on) => layArm(studio, arms, p, pose, { on, inked: true }),
   );
+  drawUnderScarf(studio, arms, p, pose);
 }
+/** From the side, a near arm raised before its chest is under all of the scarf:
+ *  no shoulder shows over it, and no edge of it cuts that arm thin (the owner,
+ *  28 Dec). */
+function drawUnderScarf(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
+  const raised = raisedUnderBand(studio, p, bendArm(studio, p, pose));
+  if (!raised) return;
+  const { c } = studio;
+  c.save();
+  c.globalAlpha *= raised;
+  drawWithin(
+    c,
+    drawsScarfOnce(studio, p),
+    wider((on) => layArm(studio, arms, p, pose, { on, inked: true })),
+  );
+  c.restore();
+}
+/** As it is, for the picture; `drawsScarf` is a little wider, for a mask. */
+const drawsScarfOnce =
+  (studio: Studio, p: Placed): Draw =>
+  (on) => {
+    studio.figures.drawOnly(["scarf"], { asPosed: true });
+    studio.drawCell(p, 0, undefined, on);
+    studio.figures.drawAgain();
+  };
 const drawsScarf =
   (studio: Studio, p: Placed) => (on: CanvasRenderingContext2D) => {
     studio.figures.drawOnly(["scarf"], { asPosed: true });
@@ -378,6 +406,7 @@ function drawBody(
   for (const pose of inLayer(p, "behind")) drawWhole(studio, arms, p, pose);
   if (!own.length && !legs.length && parts === ALL_PARTS) {
     studio.drawCell(p);
+    drawChinOverScarf(studio, p, figures.order(p.id));
     return;
   }
   const order = figures.order(p.id).filter((part) => parts.includes(part)),
@@ -441,6 +470,7 @@ function drawBody(
   upTo(order.length);
   if (hugs) drawHugOverScarf(studio, arms, p, hugs, { forearms: before, near });
   for (const pose of near) drawOverScarf(studio, arms, p, pose);
+  drawChinOverScarf(studio, p, order);
   figures.drawAgain();
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table
