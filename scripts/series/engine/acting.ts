@@ -7,14 +7,20 @@ import type { SceneScript } from "./scene";
 import type { SpokenMouth } from "./lip-sync";
 import { mouthAt } from "./speech";
 import type { Mouth } from "./talking-heads";
-import { bump } from "./time";
+import { beats, bump } from "./time";
 
 /** Everyone breathes, each at their own pace, and never quite stands still. */
-export const alive = (s: MoveStage, t: number, pace: number, deep: number) => {
-  const breath = Math.sin(t * pace);
+export const alive = (
+  s: MoveStage,
+  t: number,
+  pace: Parameters<typeof beats>[1],
+  deep: number,
+) => {
+  const at = beats(t, pace),
+    breath = Math.sin(at);
   s.p.body.y += breath * 0.5 * deep;
   s.p.head.y += breath * 0.9 * deep;
-  s.p.head.rotation += Math.sin(t * pace * 0.43 + 1) * 0.03 * deep;
+  s.p.head.rotation += Math.sin(at * 0.43 + 1) * 0.03 * deep;
   s.squash(1 - breath * 0.006 * deep, 1 + breath * 0.008 * deep);
 };
 /** Eyes shut for a moment at each of `at`. */

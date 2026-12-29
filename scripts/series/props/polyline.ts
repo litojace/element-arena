@@ -35,6 +35,40 @@ export function runOf(line: readonly Point[]) {
   return run;
 }
 
+/** `line` from where it last crosses `other` on, or all of it if it never
+ *  does: a line that comes out of another begins on that one. */
+export function fromCrossing(
+  line: readonly Point[],
+  other: readonly Point[],
+): Point[] {
+  for (let i = line.length - 1; i > 0; i--)
+    for (let j = 1; j < other.length; j++) {
+      const a = line[i - 1],
+        along = add(line[i], a, -1),
+        c = other[j - 1],
+        its = add(other[j], c, -1),
+        apart = add(c, a, -1),
+        cross = along.x * its.y - along.y * its.x;
+      if (!cross) continue;
+      const k = (apart.x * its.y - apart.y * its.x) / cross,
+        m = (apart.x * along.y - apart.y * along.x) / cross;
+      if (k >= 0 && k <= 1 && m >= 0 && m <= 1)
+        return [add(a, along, k), ...line.slice(i)];
+    }
+  return [...line];
+}
+
+/** `line` from a point that is on it on; nothing of it if that is not. */
+export function fromPoint(line: readonly Point[], at: Point): Point[] {
+  const long = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y),
+    next = line.findIndex(
+      (it, i) =>
+        i > 0 &&
+        long(line[i - 1], at) + long(at, it) < long(line[i - 1], it) + 1e-6,
+    );
+  return next < 0 ? [] : [at, ...line.slice(next)];
+}
+
 /** Steps a curve between two lines is drawn in. */
 const ROUND_STEPS = 14;
 /** From the end of one line into the start of another, both going on the way
@@ -66,6 +100,7 @@ export function drawFadingIn(
   thins: number,
   { ink, wide }: { ink: string; wide: number },
 ) {
+  if (line.length < 2) return;
   const run = runOf(line),
     grown = (at: number) => {
       const k = Math.min(1, at / (thins || 1e-6));

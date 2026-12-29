@@ -10,6 +10,23 @@ export const jolt = (t: number, at: number, speed = 38, dies = 9) =>
 /** The same from rest: it is off a moment later, and swings itself out. */
 export const swings = (t: number, at: number, speed = 24, dies = 9) =>
   t < at ? 0 : Math.exp(-(t - at) * dies) * Math.sin((t - at) * speed);
+/** Steps a second in which a pace that changes is added up. */
+const PACED = 60;
+/** How far something that beats has come by `t`, in radians. Of a pace that
+ *  changes all there was is added up: `t` times the pace of the moment would
+ *  run through all the past again, and what beats by it would tremble. */
+export function beats(t: number, pace: number | ((t: number) => number)) {
+  if (typeof pace === "number") return t * pace;
+  const whole = Math.floor(t * PACED);
+  let sum = (t - whole / PACED) * pace((t + whole / PACED) / 2);
+  for (let i = 0; i < whole; i++) sum += pace((i + 0.5) / PACED) / PACED;
+  return sum;
+}
+/** How a paw that does not dare hangs about, within 1: slow enough to be a
+ *  motion. (Fear is in a face. An outline that shivers reads as a fault of the
+ *  drawing: asked by the owner on 29 December.) */
+export const unsure = (t: number, seed = 0) =>
+  (Math.sin(t * 2.7 + seed) + 0.5 * Math.sin(t * 4.3 + seed * 1.7)) / 1.5;
 /** A slow wander, never the same twice, about 0 and within 1. */
 export const wander = (t: number, seed: number) =>
   (Math.sin(t * 0.61 + seed * 1.7) +

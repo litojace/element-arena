@@ -11,13 +11,16 @@ import type { Studio } from "./studio";
 export const wearsCoat = ({ figures }: Studio, { id }: Placed) =>
   !!figures.lookOf(id)?.sleeve;
 /** Whether an arm lies on its own torso: from the side the near one does,
- *  from the front and from behind none, but for one that folds in before its
- *  coat: a sleeve is sewn on at the shoulder. */
+ *  from behind none, and from the front one that reaches forward onto a lid, or
+ *  folds in before its coat: a sleeve is sewn on at the shoulder. */
 export function onItsTorso(studio: Studio, p: Placed, pose: ArmPose) {
   if (pose.layer === "behind") return false;
   const facing = studio.figures.facing(p.id);
   if (isAcross(facing))
-    return facing === "down" && liesBefore(pose.bones) && wearsCoat(studio, p);
+    return (
+      facing === "down" &&
+      (!!pose.overEdge || (liesBefore(pose.bones) && wearsCoat(studio, p)))
+    );
   return pose.arm === "armR";
 }
 /** The near one is over its body, but under the hem of a coat: standing or

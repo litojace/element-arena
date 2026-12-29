@@ -33,12 +33,16 @@ import {
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, plainFacesOf, type FaceTable } from "./faces";
-import { plainEyes, plainKey } from "./plain-eyes";
+import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { facesInLook, partsInLook, type Looks } from "./looks";
 import { withPlainSide } from "./plain-side";
 import { withRootedWings } from "./rooted-wings";
+import { withRootedWings as withRootedGliders } from "./film-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
+import { turnOf } from "./turned";
+import { heldFromTheSide } from "./held-mouths";
+import type { MouthForm } from "./lip-shapes";
 import type { SpokenMouth } from "./lip-sync";
 import { speakingHeads, type SpeakingHeads } from "./speaking-heads";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
@@ -59,7 +63,7 @@ export interface FigurePose extends TorsoWays {
   /** Where its eyes look, as the viewer sees it, if not where its face does. */
   gaze?: Gaze;
   /** Its eyes don't sparkle (engine/plain-eyes.ts). */
-  plain?: boolean;
+  plain?: number;
   /** Its mouth: one that rests, one that says a line, or its own as the game
    *  draws it. */
   mouth: Mouth | SpokenMouth | "own";
@@ -80,7 +84,7 @@ const VIEWS = ["down", "left", "right"] as const;
 /** One's parts as the film has them: the game's, but for what only shows when
  *  a scene bends its arms and legs. */
 const filmParts = (id: CharacterId, looks?: Looks): RigAsset[] => [
-  ...[withClosedPaws, withRootedWings, withPlainSide].reduce(
+  ...[withClosedPaws, withRootedWings, withPlainSide, withRootedGliders].reduce(
     (parts: readonly RigAsset[], change) => change(parts),
     partsInLook(id, looks?.[id]),
   ),
@@ -177,7 +181,9 @@ export async function createFigures(
           const keys = which.map(({ mood, gaze }) =>
             moodKey(id, view, mood, "", gaze),
           );
-          return told.filter(({ key }) => keys.includes(key)).map(plainEyes);
+          return told
+            .filter(({ key }) => keys.includes(key))
+            .flatMap(dimmingEyes);
         });
         for (const own of [...talking.heads, ...torsos, ...plain]) {
           artWidths.set(own.key, own.width);
@@ -280,8 +286,11 @@ export async function createFigures(
   /** The head's picture with the mouth it makes in that pose. */
   const headWith = (id: CharacterId, { mouth, facing }: FigurePose) => {
     if (mouth === "own") return rigKey(id, facing, "head");
-    if (typeof mouth === "string") return mouths.get(id)!.keyOf(facing, mouth);
-    return speakers.get(id)!.speak(textures(), id, facing, mouth.form);
+    const speak = (form: MouthForm) =>
+      speakers.get(id)!.speak(textures(), id, facing, form);
+    if (typeof mouth !== "string") return speak(mouth.form);
+    const held = heldFromTheSide(mouth, facing);
+    return held ? speak(held) : mouths.get(id)!.keyOf(facing, mouth);
   };
   const unseen = (id: CharacterId, part: Part) =>
     poses.get(id)!.only?.includes(part) === false;
@@ -346,7 +355,7 @@ export async function createFigures(
           // (Shut for a blink, they are another picture.)
           const open = imagesOf(id).get("eyes")!;
           if (pose.plain && open.texture.key === eyes)
-            open.setTexture(plainKey(eyes));
+            open.setTexture(plainKey(eyes, pose.plain));
           // (Its head has come with its own mouth.)
           if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
         }
@@ -370,7 +379,7 @@ export async function createFigures(
       const images = imagesOf(id),
         head = images.get("head")!.getWorldTransformMatrix(),
         // As drawn: a squash of the body has been taken off the head by now.
-        neck = { x: head.tx, y: head.ty, turn: head.rotation },
+        neck = { x: head.tx, y: head.ty, turn: turnOf(head) },
         cos = Math.cos(neck.turn) / CELL_SCALE,
         sin = Math.sin(neck.turn) / CELL_SCALE;
       return CARRIED.flatMap((part) => {
@@ -383,7 +392,7 @@ export async function createFigures(
           part,
           across: x * cos + y * sin,
           up: x * sin - y * cos,
-          turn: at.rotation - neck.turn,
+          turn: turnOf(at) - neck.turn,
           // (A lid that has come down is an arc turned over: below 0.)
           high: image.scaleY,
         };
@@ -397,7 +406,7 @@ export async function createFigures(
       return {
         x: (m.tx - CELL.width * (cast.indexOf(id) + 0.5)) / CELL_SCALE,
         y: (m.ty - ground) / CELL_SCALE,
-        turn: m.rotation,
+        turn: turnOf(m),
       };
     },
     /** Where every part of it that shows turns just now, by its name. */

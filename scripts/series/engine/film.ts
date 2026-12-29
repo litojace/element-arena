@@ -11,12 +11,13 @@ import type { FigurePose } from "./figures";
 import { loadFonts, type FontUrls } from "./fonts";
 import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
+import { armSpots, measureLines } from "./measure-tremble";
 import { measureOrder } from "./measure-order";
 import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
-import { piecesOf } from "./speech";
+import { captionFrom, piecesOf } from "./speech";
 import type { SceneFilm, ScenePicture } from "./stage";
 import { measureSubjects } from "./subjects";
 import { hasTail } from "./tail-art";
@@ -65,11 +66,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   const captions: Caption[] = [
     ...script.lines.map((l) => ({
       text: l.text,
-      from: l.at,
+      from: captionFrom(l),
       to: l.until,
       x: l.captionX,
       y: l.captionY ?? CAPTION_Y,
-      pieces: piecesOf(l).map(({ text, at }) => ({ text, from: l.at + at })),
+      pieces: piecesOf(l).map(({ text, at }) => ({
+        text,
+        from: at ? l.at + at : captionFrom(l),
+      })),
     })),
     ...script.soundWords,
   ];
@@ -211,10 +215,20 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureBuild(studio, built);
   }
+  /** Where the lines of everybody in the frame at `t` are. */
+  async function lines(t: number) {
+    studio.built = [];
+    await draw(t);
+    const { built } = studio;
+    studio.built = undefined;
+    const limbs = armSpots(built, studio.armsDrawn);
+    return [...measureLines(studio, built), ...limbs];
+  }
   return {
     ...{
       canvas,
       draw,
+      lines,
       faces,
       joints,
       bands,

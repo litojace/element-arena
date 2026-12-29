@@ -1,15 +1,15 @@
 /** Where everyone stands in the first knock, and what they do. */
-import { farEdge } from "../../props/box-panels";
 import { onTable } from "./box-views";
+import { PAWS_ON_LID, pawsOnLid } from "./paws-on-lid";
 import { movedTail, swung } from "../../engine/tail-moves";
 import { FIRST_KNOCK_TAILS } from "./tails";
 import type { CharacterId } from "@arena/shared";
 import type { ArmPose } from "../../engine/arms";
-import { arm, both, FRONT, onLid, posesOf } from "../../engine/arm-poses";
+import { arm, both, FRONT, posesOf } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { bump, ease, jolt, mix } from "../../engine/time";
+import { bump, ease, jolt, mix, unsure } from "../../engine/time";
 import type { TailLight } from "../../props/tail-lights";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { CLINGS, type Cling } from "../../props/cling";
@@ -37,10 +37,10 @@ const isClose = (t: number) => t >= BEATS.toMossloth && t < BEATS.toWide;
 const mosslothsX = (t: number) => MOSSLOTH.x - (isClose(t) ? 20 : 0);
 const pyrandasX = (t: number) => 738 + (isClose(t) ? 34 : 0);
 const BOX_SEEN = onTable(BOX_AT, 12),
-  LIDS_EDGE = farEdge(BOX_AT, BOX_SEEN);
+  onTheLid = pawsOnLid(BOX_AT, BOX_SEEN, PAWS_ON_LID.table);
 /** Voltkit's paws are on the lid, till it jumps under them. */
 function voltkitsArms(t: number): ArmPose[] {
-  if (t < BEATS.knock) return both(FRONT.lid).map((it) => onLid(it, LIDS_EDGE));
+  if (t < BEATS.knock) return onTheLid();
   const starts = ease(t, BEATS.knock, BEATS.knock + 0.12);
   return both(between(FRONT.lid, FRONT.startled, starts));
 }
@@ -49,7 +49,7 @@ const waits = (t: number) => ease(t, 8.6, 9.5) * (t < BEATS.knock ? 1 : 0);
 /** Once it is dark: Voltkit up under the pole, Pyranda in his own tail. */
 const hungAt = (t: number): Placed => ({
   id: "voltkit",
-  x: HUNG + Math.sin(t * 41) * 0.35,
+  x: HUNG + 0.8 * unsure(t),
   y: POLE.y,
   tall: tallAt(578),
   clings: clingsAt(t),
@@ -74,8 +74,8 @@ function placedAt(t: number): Placed[] {
       : {
           // On a stump behind the table, to see over the box.
           id: "voltkit",
-          x: 613,
-          y: TABLE.top - 43,
+          x: 604,
+          y: TABLE.top - 50,
           tall: tallAt(578),
           before: false,
           shadow: false,
@@ -127,7 +127,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       speaks(t, "voltkit") ??
       (gapes ? "agape" : hanging || t >= BEATS.knock ? "eek" : "shut"),
     act(s) {
-      alive(s, t, hanging ? 6.2 : 3.1, 1);
+      alive(s, t, (at) => (at >= BEATS.hidden ? 6.2 : 3.1), 1);
       const p = s.p;
       if (hanging) {
         // Stiff with fright. (How it holds on: clingsAt.)
@@ -152,7 +152,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
     },
   };
 }
-/** Round the pole, stiff with fright; its head hangs back and shivers. */
+/** Round the pole, stiff with fright; its head hangs back. */
 const clingsAt = (t: number): Cling => ({
   neck: { ...CLINGS.neck, turn: CLINGS.neck.turn + Math.sin(t * 2.1) * 0.05 },
   tail: swung(CLINGS.tail, 5 * Math.sin(t * 2.1) + 2 * Math.sin(t * 9)),
@@ -194,11 +194,11 @@ function pyranda(t: number, speaks: Speaks): Acting {
     act(s) {
       const p = s.p;
       if (wound) {
-        // Only the ears show, and they shake; up straight at the answer.
+        // Only the ears show, and they quiver; up straight at the answer.
         const hears = ease(t, reply1, reply1 + 0.15);
         p.ears.rotation =
-          Math.sin(t * 34) * 0.035 + Math.sin(t * 2.2) * 0.05 - 0.1 * hears;
-        p.head.y = -1 - 1.6 * hears + Math.sin(t * 34) * 0.25;
+          0.07 * unsure(t) - 0.1 * hears;
+        p.head.y = -1 - 1.6 * hears;
         return;
       }
       alive(s, t, 3.7, 0.9);
@@ -232,7 +232,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
       p.head.y += 0.9 * effort(speaks, t, "mossloth");
       p.head.y += 2.6 * bump(t, BEATS.nods, BEATS.nods + 0.65);
       // (Not while its paw is up.)
-      s.shut(blinks(t, [3.7, 7.7, 13, 16.3, 20.5, 22.6], 0.42));
+      s.shut(blinks(t, [3.7, 7.7, 13, 16.3, 20.5, 22.3], 0.42));
     },
   };
 }

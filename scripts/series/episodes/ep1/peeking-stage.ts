@@ -51,7 +51,7 @@ function besideAt(t: number) {
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
-  const stops = bump(t, 9.6, 10.2);
+  const stops = bump(t, 8, 8.6);
   return {
     ...LISTENS,
     neck: {
@@ -62,7 +62,7 @@ function overLid(t: number): OverTheLid {
     // It twitches at what it hears.
     pricked:
       0.07 * Math.sin(t * 1.7) +
-      0.16 * (bump(t, 8.1, 8.4) + bump(t, 10.6, 10.9) + bump(t, 13.6, 13.9)),
+      0.16 * (bump(t, 6.5, 6.8) + bump(t, 9, 9.3) + bump(t, 11.4, 11.7)),
     tail: swaying(LISTENS.tail, t),
   };
 }
@@ -122,7 +122,7 @@ function nutAt(t: number) {
 /** Pyranda's paw gives the nut a push, and goes home. The arm is on its own
  *  shoulder inside the fur; only the paw is long enough to get out. */
 function pushingArm(t: number): ArmPose[] {
-  const out = ease(t, 0, 0.5) * (1 - ease(t, ...PEEK.leaves)),
+  const out = ease(t, 0, 0.3) * (1 - ease(t, ...PEEK.leaves)),
     pushed = ease(t, PEEK.slides[0], mix(...PEEK.slides, PUSHED));
   return [
     {
@@ -146,7 +146,7 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
   facing: "down",
   mouth: speaks(t, "voltkit") ?? "flat",
   act(s) {
-    s.shut(blinks(t, [8.9, 11.2, 13.1]));
+    s.shut(blinks(t, [7.1, 9.2, 10.9]));
   },
 });
 /** (Its tail: laid-tail.ts.) */
@@ -170,10 +170,10 @@ const pyranda = (t: number, speaks: Speaks): Acting => {
     mouth: speaks(t, "pyranda") ?? "flat",
     only: BUT_ITS_TAIL,
     act(s) {
-      s.p.head.y = -2 * bump(t, 11.95, 12.3) - 0.8 * says;
+      s.p.head.y = -2 * bump(t, 9.65, 10) - 0.8 * says;
       s.p.head.rotation = 0.03 * Math.sin(t * 1.4);
       s.p.ears.rotation = 0.14;
-      s.shut(blinks(t, [14.2]));
+      s.shut(blinks(t, [11.7]));
     },
   };
 };
