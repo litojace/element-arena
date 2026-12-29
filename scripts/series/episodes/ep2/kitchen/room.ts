@@ -33,7 +33,7 @@ import {
 } from "./goods";
 import type { Evening } from "./evening";
 import { lands, type Lens, type Place } from "./lens";
-import { LOOKS, type KitchenLook, type LookName } from "./looks";
+import { SWEET, type KitchenLook } from "./look";
 import { EDGE, INK, shade, type Pen } from "./materials";
 import { shopDoor, windowFrame, windowView } from "./openings";
 import { paintFace, paintFire, paintLeaf, paintSide } from "./oven";
@@ -287,9 +287,9 @@ function paintRoomSurfaces(look: KitchenLook) {
     shelfEdge: slab(shelfWide, SHELF.tall * CM),
     benchFront: benchEdge(benchWide),
     benchEnd: benchEdge(benchDeep),
-    ovenOpen: paintFace(look.brickOven, true),
-    ovenShut: paintFace(look.brickOven, false),
-    ovenSide: paintSide(look.brickOven),
+    ovenOpen: paintFace(true),
+    ovenShut: paintFace(false),
+    ovenSide: paintSide(),
     leaf: paintLeaf(),
     under: paintUnder(),
     card: paintCard(false),
@@ -301,8 +301,7 @@ export interface KitchenState {
   ovenOpen: boolean;
   evening: Evening;
 }
-export async function paintKitchen(name: LookName) {
-  const look = LOOKS[name];
+export async function paintKitchen(look = SWEET) {
   const flat = paintRoomSurfaces(look),
     goods = await paintGoods(look),
     tied = await paintProp("Kitchen bow", bow(), 8);

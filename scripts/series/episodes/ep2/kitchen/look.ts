@@ -1,8 +1,7 @@
 /**
- * Two ways the kitchen can look, for the lead to choose from. The room, its
- * sizes and what stands in it are the same in both.
- *   sweet: the game's own Sweet Kitchen (mint tiles, pink cupboards, marble)
- *   hearth: an old village bakery (limewash, oak, a brick oven, copper)
+ * How the kitchen looks: the game's own Sweet Kitchen, with mint tiles, pink
+ * cupboards and a marble table. The owner chose it on 28 Dec over an old
+ * village bakery.
  */
 import { fbm } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import {
@@ -12,7 +11,6 @@ import {
   INK,
   limewash,
   marble,
-  rivet,
   tiles,
   type Area,
   type Pen,
@@ -31,7 +29,6 @@ export interface KitchenLook {
   /** The slab, seen from the side, and the color of the feet it lies on. */
   benchEdge: Paint;
   benchFoot: string;
-  brickOven: boolean;
   wood: string;
   shade: string;
 }
@@ -89,7 +86,7 @@ function shelfEdge(c: Pen, { x, y, w, h }: Area, color: string) {
   outline(c, { x, y, w, h });
 }
 
-const sweet: KitchenLook = {
+export const SWEET: KitchenLook = {
   floor: (c, area) =>
     boards(c, area, {
       ...{ colors: ["#d9ac79", "#cf9f6c", "#e0b684", "#d4a672"], wide: 24 },
@@ -157,77 +154,6 @@ const sweet: KitchenLook = {
   benchTop: (c, area) => marble(c, area, 17),
   benchEdge: (c, area) => shelfEdge(c, area, "#efe3d8"),
   benchFoot: "#e58fa8",
-  brickOven: false,
   wood: "#dcab70",
   shade: "#7fcbb6",
 };
-
-const OAK = ["#8a5a35", "#7e5130", "#94633c", "#865634"] as const;
-const hearth: KitchenLook = {
-  floor: (c, area) =>
-    boards(c, area, {
-      ...{ colors: ["#a4754a", "#976a42", "#ae7e52", "#9d6f46"], wide: 30 },
-      ...{ long: 300, seed: 57, worn: 0.7 },
-    }),
-  wall(c, area) {
-    const { x, y, w, h } = area;
-    limewash(c, area, "#f0dfc2", 23);
-    // The house's own timbers: one along, some upright.
-    const timber = (at: Area, seed: number) => {
-      c.fillStyle = "rgba(60,30,14,.25)";
-      c.fillRect(at.x + 3, at.y + 4, at.w, at.h);
-      if (at.w > at.h)
-        boards(c, at, { colors: OAK, wide: at.h, long: 700, seed, worn: 0.3 });
-      else planks(c, at, OAK, at.w, seed);
-      outline(c, at);
-    };
-    for (let px = x + 210; px < x + w - 60; px += 390)
-      timber({ x: px, y, w: 20, h }, px);
-    timber({ x, y: y + 78, w, h: 19 }, 3);
-  },
-  ceiling: (c, area) =>
-    planks(c, area, ["#7d5233", "#86593a", "#754b2e"], 34, 44),
-  beam(c, area) {
-    planks(c, area, ["#6b4327"], 900, 6);
-    outline(c, area);
-  },
-  cupboard(c, at) {
-    const { x, y, w, h } = at;
-    c.fillStyle = "#6a4327";
-    c.fillRect(x, y, w, h);
-    const leaf = { x: x + 5, y: y + 8, w: w - 10, h: h - 20 };
-    planks(c, leaf, OAK, 16, Math.round(x) + 5);
-    outline(c, leaf);
-    for (const hy of [leaf.y + 16, leaf.y + leaf.h - 24]) {
-      c.fillStyle = "rgba(20,8,6,.4)";
-      c.fillRect(leaf.x, hy + 6, 46, 2);
-      c.fillStyle = "#37333b";
-      c.beginPath();
-      c.moveTo(leaf.x, hy);
-      c.lineTo(leaf.x + 42, hy + 1);
-      c.quadraticCurveTo(leaf.x + 52, hy + 3.2, leaf.x + 42, hy + 5.6);
-      c.lineTo(leaf.x, hy + 6.6);
-      c.fill();
-      for (const k of [5, 20, 36]) rivet(c, leaf.x + k, hy + 3.2, 1.3);
-    }
-    c.strokeStyle = "#2f2b33";
-    c.lineWidth = 2.4;
-    c.beginPath();
-    c.arc(leaf.x + leaf.w - 9, leaf.y + leaf.h * 0.45, 5, 0, 7);
-    c.stroke();
-    rivet(c, leaf.x + leaf.w - 9, leaf.y + leaf.h * 0.45 - 5, 2);
-  },
-  shelf: (c, area) => shelfEdge(c, area, "#9d6b40"),
-  benchTop: (c, area) =>
-    boards(c, area, {
-      ...{ colors: ["#e0b884", "#d8ad77", "#e6c292", "#dcb27d"], wide: 15 },
-      ...{ long: 420, seed: 71, worn: 0.22 },
-    }),
-  benchEdge: (c, area) => shelfEdge(c, area, "#d9ae78"),
-  benchFoot: "#8a5a35",
-  brickOven: true,
-  wood: "#8f5f38",
-  shade: "#c2543f",
-};
-export const LOOKS = { sweet, hearth } as const;
-export type LookName = keyof typeof LOOKS;

@@ -3,15 +3,7 @@
  * bench, the side we see from the middle of the room, and its door.
  */
 import { OVEN } from "../kitchen-map";
-import {
-  bricks,
-  EDGE,
-  INK,
-  iron,
-  rivet,
-  type Area,
-  type Pen,
-} from "./materials";
+import { EDGE, INK, iron, rivet, type Area, type Pen } from "./materials";
 import { CM, painted } from "./surfaces";
 
 const DENSE = 4;
@@ -247,44 +239,18 @@ function fire(c: Pen) {
 /** The fire alone, as big as the face: it shines by itself. */
 export const paintFire = () => painted(FACE.wide, FACE.tall, DENSE, fire);
 
-function brickArch(c: Pen) {
-  const { x, w } = HOLE,
-    middle = x + w / 2,
-    spring = HOLE.y + 24;
-  for (let i = 0; i < 13; i++) {
-    const turn = Math.PI + (Math.PI * (i + 0.5)) / 13;
-    c.save();
-    c.translate(middle + Math.cos(turn) * 62, spring + Math.sin(turn) * 40);
-    c.rotate(Math.atan2(Math.sin(turn) * 1.5, Math.cos(turn)) + Math.PI / 2);
-    c.fillStyle = ["#c06a47", "#a54d35", "#b4593c"][i % 3];
-    c.beginPath();
-    c.roundRect(-7, -11, 14, 22, 1.6);
-    c.fill();
-    c.strokeStyle = "rgba(74,34,24,.8)";
-    c.lineWidth = EDGE * 0.7;
-    c.stroke();
-    c.fillStyle = "rgba(255,214,170,.3)";
-    c.fillRect(-5, -9.6, 10, 1.4);
-    c.restore();
-  }
-}
-/** The face along the bench. `brick`: built of brick round an iron front. */
-export const paintFace = (brick: boolean, open: boolean) =>
+/** The face along the bench. */
+export const paintFace = (open: boolean) =>
   painted(FACE.wide, FACE.tall, DENSE, (c) => {
     const { wide: w, tall: h } = FACE,
       all = { x: 0, y: 0, w, h };
-    if (brick) {
-      bricks(c, all, 5);
-      brickArch(c);
-    } else {
-      iron(c, all, 11);
-      plate(c, { x: 14, y: 26, w: w - 28, h: 44 });
-      plate(c, { x: 150, y: 84, w: w - 164, h: 118 });
-      rivets(c, { x: 7, y: 19, w: w - 14, h: h - 26 }, 17);
-      band(c, 0, 8, w, 7);
-      band(c, 0, 74, w, 5);
-      dial(c, 208, 118);
-    }
+    iron(c, all, 11);
+    plate(c, { x: 14, y: 26, w: w - 28, h: 44 });
+    plate(c, { x: 150, y: 84, w: w - 164, h: 118 });
+    rivets(c, { x: 7, y: 19, w: w - 14, h: h - 26 }, 17);
+    band(c, 0, 8, w, 7);
+    band(c, 0, 74, w, 5);
+    dial(c, 208, 118);
     arch(c, HOLE, 9);
     c.fillStyle = "#35333d";
     c.fill();
@@ -352,66 +318,21 @@ function dial(c: Pen, x: number, y: number) {
 }
 
 /** The side toward us. */
-export const paintSide = (brick: boolean) =>
+export const paintSide = () =>
   painted(SIDE.wide, FACE.tall, DENSE, (c) => {
     const { wide: w } = SIDE,
       { tall: h } = FACE;
-    if (brick) {
-      bricks(c, { x: 0, y: 0, w, h }, 8);
-      c.fillStyle = "#8a7a68";
-      c.fillRect(0, h - 26, w, 26);
-      c.fillStyle = "rgba(255,240,214,.35)";
-      c.fillRect(0, h - 26, w, 2);
-      wood(c, { x: 30, y: h - 104, w: 108, h: 62 });
-    } else {
-      iron(c, { x: 0, y: 0, w, h }, 14);
-      plate(c, { x: 14, y: 28, w: w - 28, h: 70 });
-      plate(c, { x: 14, y: 112, w: w - 28, h: 86 });
-      rivets(c, { x: 7, y: 20, w: w - 14, h: h - 27 }, 17);
-      band(c, 0, 8, w, 7);
-      band(c, 0, 102, w, 5);
-      towelRail(c, w);
-    }
+    iron(c, { x: 0, y: 0, w, h }, 14);
+    plate(c, { x: 14, y: 28, w: w - 28, h: 70 });
+    plate(c, { x: 14, y: 112, w: w - 28, h: 86 });
+    rivets(c, { x: 7, y: 20, w: w - 14, h: h - 27 }, 17);
+    band(c, 0, 8, w, 7);
+    band(c, 0, 102, w, 5);
+    towelRail(c, w);
     c.strokeStyle = INK;
     c.lineWidth = EDGE * 1.6;
     c.strokeRect(0.6, 0.6, w - 1.2, h - 1.2);
   });
-/** The store for its logs, under a small arch. */
-function wood(c: Pen, at: Area) {
-  arch(c, at, 7);
-  c.fillStyle = "#8c4530";
-  c.fill();
-  arch(c, at);
-  c.fillStyle = "#24140f";
-  c.fill();
-  c.save();
-  c.clip();
-  for (let row = 0; row < 4; row++)
-    for (let i = 0; i < 7; i++) {
-      const x = at.x + 8 + i * 16 - (row % 2) * 8,
-        y = at.y + at.h - 8 - row * 14;
-      c.fillStyle = "#6d432a";
-      c.beginPath();
-      c.arc(x, y, 8, 0, 7);
-      c.fill();
-      c.fillStyle = row > 2 ? "#a9794c" : "#d9ab72";
-      c.beginPath();
-      c.arc(x, y, 6.4, 0, 7);
-      c.fill();
-      c.strokeStyle = "rgba(120,70,34,.7)";
-      c.lineWidth = 0.7;
-      for (const r of [4.4, 2.3]) {
-        c.beginPath();
-        c.arc(x + 0.4, y, r, 0, 7);
-        c.stroke();
-      }
-    }
-  c.restore();
-  arch(c, at);
-  c.strokeStyle = INK;
-  c.lineWidth = EDGE;
-  c.stroke();
-}
 function towelRail(c: Pen, w: number) {
   c.fillStyle = "rgba(8,4,8,.4)";
   c.fillRect(24, 134, w - 48, 3);

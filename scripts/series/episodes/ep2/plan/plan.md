@@ -5,12 +5,15 @@ the shots with their times are [shots.md](shots.md). Every place and size
 comes from `../kitchen-map.ts`; `check-map.mts` proves what is claimed here and
 `print-plan.mts` works the times out from the recorded lines.
 
-**Length: 2:46.6** (88.0 s of speech, all 36 lines, not a word changed; 8.4 s to
+**Length: 2:47.5** (88.0 s of speech, all 36 lines, not a word changed; 7.5 s to
 spare under 2:55). The script says "about 2:40", and its section times overlap
 (0:04 + 18 s runs past 0:20), so the voices set the times.
 
 ## The room and the cameras
 
+- **The look: the game's own Sweet Kitchen**, mint tiles, pink cupboards and a low
+  marble table (`../kitchen/look.ts`). The owner chose it on 28 Dec over an old
+  village bakery.
 - One unit is a champion's height. The bench is 7.7 long and .24 high: from the
   floor, Mossloth's moss is level with the box. The box is episode 1's size.
 - **A** looks from the side at the back wall. The oven is left, the door right.

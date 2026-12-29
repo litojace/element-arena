@@ -4,7 +4,6 @@ import { createLighting } from "../../../engine/light";
 import { newCanvas } from "../../../engine/paint";
 import { ALL_LIT, drawGlows, roomLight, type Evening } from "./evening";
 import { panned, type Lens } from "./lens";
-import type { LookName } from "./looks";
 import { paintKitchen } from "./room";
 import { createSurfaces } from "./surfaces";
 
@@ -16,11 +15,8 @@ export interface Asked {
   ovenOpen: boolean;
   evening?: Partial<Evening>;
 }
-export async function drawEmptyKitchen(
-  look: LookName,
-  asked: readonly Asked[],
-) {
-  const kitchen = await paintKitchen(look);
+export async function drawEmptyKitchen(asked: readonly Asked[]) {
+  const kitchen = await paintKitchen();
   const surfaces = createSurfaces(),
     lighting = createLighting();
   return asked.map(({ name, lens, frames = 1, ovenOpen, evening }) => {
