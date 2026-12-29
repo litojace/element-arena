@@ -1,12 +1,11 @@
 /** Shots 3 to 8: up from the fortieth floor, and what may have come after
- *  them. Voltkit bounces; Pyranda can't stand. (Shot 5 looks at Pyranda's back
- *  and waits for its coat's.) */
+ *  them. Voltkit bounces; Pyranda can't stand. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
-import { facing } from "../roof/views";
+import { facing, lowBy } from "../roof/views";
 import type { RoofShot } from "./shot";
 
 /** The row they stand in, before the stairs' door. */
@@ -56,6 +55,26 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
         },
       ],
       things: [bagOnFloor({ x: -5.42, y: Y + 0.3, up: 0 }, -12)],
+    }),
+  },
+  {
+    // From the right and near, or the frame hides the rail going down. (The
+    // steps themselves would need an eye far too high over Pyranda.)
+    shot: 5,
+    lens: {
+      ...lowBy({ x: -3.9, y: 1, up: 1.4 }, 2.2, Y, 560),
+      middle: { x: 1040, y: 560 },
+    },
+    state: OPEN,
+    staged: () => ({
+      who: [
+        {
+          ...{ id: "pyranda", facing: "up", sits: 1 },
+          ...{ at: { x: -4.5, y: Y + 0.2, up: 0 }, tail: TAILS.low },
+          ...{ arms: both(FRONT.lap), turned: EARS_LOW },
+          act: (s) => tilts(s, -5),
+        },
+      ],
     }),
   },
   {

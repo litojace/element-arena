@@ -1,4 +1,4 @@
-/** Shots 11 to 13: Mossloth comes up dry, and Coilemur has visitors. */
+/** Shots 10 to 13: Mossloth comes up dry, and Coilemur has visitors. */
 import { both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
@@ -10,6 +10,32 @@ const Y = -1;
 const ON_HEAD = { onHead: true } as const;
 
 export const VISITORS: readonly RoofShot[] = [
+  {
+    shot: 10,
+    lens: along(-7.6, 3.6, {
+      ...{ y: -0.6, horizon: 640, eye: BEFORE_THE_ELEVATOR },
+    }),
+    state: { cabDoors: 1 },
+    staged: () => ({
+      who: [
+        {
+          ...{ id: "mossloth", facing: "down", leaves: true },
+          ...{ at: { x: -8.1, y: -0.53, up: 0 }, layer: -1 },
+          ...{ mood: "gentle", mouth: "shut" },
+        },
+        {
+          ...{ id: "voltkit", facing: "up", box: ON_HEAD },
+          ...{ at: { x: -6.7, y: 0.45, up: 0.14 }, tail: TAILS.stiff },
+          ...{ arms: both(FRONT.startled), legs: hangingLegs(1, 3) },
+        },
+        {
+          ...{ id: "pyranda", facing: "up" },
+          ...{ at: { x: -6.7, y: -1.5, up: 0.14 }, tail: TAILS.stiff },
+          ...{ arms: both(FRONT.startled), legs: hangingLegs(1, 4) },
+        },
+      ],
+    }),
+  },
   {
     shot: 11,
     lens: facing(7.66, 2.6, { y: Y, horizon: 560 }),

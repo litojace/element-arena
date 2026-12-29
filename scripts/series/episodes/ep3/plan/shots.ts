@@ -101,8 +101,9 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ key: "dark-stairs", from: "close", at: -5, wide: 2 },
       shows:
-        "Past Pyranda's shoulder: steps going down into black; far below, a drip",
-      frame: "Pyranda from behind, right; the open door left",
+        "Past Pyranda's shoulder: the stairs' rail going down into black; far below, a drip",
+      frame:
+        "Pyranda from behind, right; the open doorway left, seen from the right",
       subject: "The black at the foot of the steps",
       sound:
         "The stairwell's hollow air; the walking tune loses its low string, then its last note; one drip cuts it",
@@ -151,7 +152,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "DING: both jump; the glass elevator opens, Mossloth stands in it, bone-dry, and takes one slow step",
       frame:
-        "The lit elevator in the middle, the stairs' house right of it; the two small, from behind, at the foot",
+        "The lit elevator in the middle; Voltkit left and Pyranda right of it, from behind, off the ground",
       subject: "Mossloth in the light",
       sound: "Elevator bell and doors; the tune stops; one slow step",
       quiet: 2.2,
