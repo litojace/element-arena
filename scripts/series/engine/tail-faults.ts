@@ -14,9 +14,8 @@ export interface Thing {
 const PRESSES = 1.2;
 /** How far to the other side of its root it may show: its own feet are there. */
 const OWN_FEET = 12;
-/** So much thinner than farther out a tail may be where it leaves the body, in
- *  art units. */
-const THINNER = 0.3;
+/** So much thicker or thinner than the drawing a tail may be, in art units. */
+const AS_DRAWN = 0.01;
 /** A flame or a bead nearer to its body than this is behind its head or its wing. */
 const FIRE_CLEAR = 63.5;
 /** Farther in than this it is wholly behind it, and nothing is cut in two. */
@@ -39,9 +38,11 @@ export function tailFaults(
     step = Math.hypot(chain[1].x - chain[0].x, chain[1].y - chain[0].y);
   if (Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS)
     faults.push("its cut root shows");
-  const thinner = Math.max(...chain.map((it) => it.half)) - chain[0].half;
-  if (thinner > THINNER)
-    faults.push(`thinner at its body by ${thinner.toFixed(1)}`);
+  const off = Math.max(
+    ...chain.map(({ half }, i) => Math.abs(half - rest[i].half)),
+  );
+  if (off > AS_DRAWN)
+    faults.push(`not as thick as it is drawn by ${off.toFixed(1)}`);
   const over = (what: string, by: number) => {
     if (by > PRESSES) faults.push(`${what} by ${by.toFixed(1)}`);
   };

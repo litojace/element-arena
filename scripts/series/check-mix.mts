@@ -58,7 +58,9 @@ const spoken = heard("voice"),
     heard("voice", inSpeech).filter((w, i) => talks(w.t) && spoken[i].db > -45),
   );
 const music = heard("music");
-console.log(`voices: ${voices.toFixed(1)} dB, at 1-4 kHz ${clear.toFixed(1)} (raised ${raised.toFixed(1)})`);
+console.log(
+  `voices: ${voices.toFixed(1)} dB, at 1-4 kHz ${clear.toFixed(1)} (raised ${raised.toFixed(1)})`,
+);
 
 /** The film with everything silent but one kind of sound. */
 const only = (kind: string): SceneScript => ({

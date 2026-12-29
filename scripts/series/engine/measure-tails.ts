@@ -85,7 +85,13 @@ export async function measureTails() {
   for (const [what, found] of [
     ["the ground", tailFaults(rest, down, { under: 18 })],
     ["its root out", tailFaults(rest, rest, { under: 4 })],
-    ["thinner at its body", tailFaults(rest, rest)],
+    [
+      "not as thick as it is drawn",
+      tailFaults(
+        rest,
+        rest.map((it) => ({ ...it, half: it.half + 1 })),
+      ),
+    ],
     ["a box", tailFaults(rest, rest, undefined, [box])],
     [
       "feet",

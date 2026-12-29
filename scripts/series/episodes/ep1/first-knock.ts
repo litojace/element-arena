@@ -156,9 +156,9 @@ export const FIRST_KNOCK: SceneScript = {
       view: { x: 547, y: 462, zoom: 4.75 },
     },
     // Wide again, and nothing moves: then it knocks.
-    cut(BEATS.toWide, { x: 614, y: 446, zoom: 2.7 }),
+    cut(BEATS.toWide, { x: 627, y: 446, zoom: 2.64 }),
     // Back out in the dark: the whole room, when the ember comes up.
-    { at: BEATS.scream, until: 12, view: { x: 612, y: 440, zoom: 2.62 } },
+    { at: BEATS.scream, until: 12, view: { x: 624, y: 440, zoom: 2.62 } },
     {
       at: BEATS.toCeiling,
       until: BEATS.toCeiling,

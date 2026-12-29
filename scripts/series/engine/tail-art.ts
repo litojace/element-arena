@@ -11,7 +11,7 @@ import { PYRANDA_TAIL } from "../../../apps/client/src/champion-redesign/plush/p
 import { VOLTKIT_TAIL } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { drawingOf, mirrored } from "./drawn-on";
 import { rasterize, type Picture } from "./paint";
-import { chainOf, fullToRoot, type Spine, type Station } from "./tail-chain";
+import { chainOf, type Spine, type Station } from "./tail-chain";
 
 interface Tailed {
   front: Spine;
@@ -47,8 +47,6 @@ export interface TailArt {
   tip: Tailed["tip"];
   /** As it is drawn, about its root. */
   rest: readonly Station[];
-  /** The same as the film has it: as thick at its root as farther out. */
-  full: readonly Station[];
   root: { x: number; y: number };
   /** Its root from the joint the rig has for it, in art units. */
   fromJoint: { x: number; y: number };
@@ -116,7 +114,6 @@ async function paintTail(
   if (!asset) throw new Error(`${key}: the game has no such tail`);
   const fromBack = view === "up" ? behind : undefined,
     spine = fromBack?.spine ?? (view === "left" ? side : front),
-    rest = chainOf(spine),
     parts = takenApart(key, drawingOf(asset), !!fromBack),
     paint = (name: string, art: string) => {
       const own = `<g transform="${UNFRAME}">${art}</g>`;
@@ -129,8 +126,7 @@ async function paintTail(
     };
   return {
     tip,
-    rest,
-    full: fullToRoot(rest),
+    rest: chainOf(spine),
     root: { x: spine[0][0], y: spine[0][1] },
     fromJoint: fromBack
       ? { x: spine[0][0] - front[0][0], y: spine[0][1] - front[0][1] }

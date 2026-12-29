@@ -21,6 +21,7 @@ import { measureSubjects } from "./subjects";
 import { hasTail } from "./tail-art";
 import { tailSeen } from "./tail-faults";
 import { createTails } from "./tails";
+import { measureTips } from "./tip-lights";
 import { createStudio } from "./studio";
 
 /** Where a line's words stand, unless it says otherwise. */
@@ -102,6 +103,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.goggles.length = 0;
     studio.lidsDrawn.length = 0;
     studio.stacked.length = 0;
+    studio.tips.length = 0;
     if (studio.built) studio.built = [];
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
@@ -185,6 +187,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     await draw(t);
     return (studio.tails?.drawn ?? []).map(tailSeen);
   }
+  /** How bright what burns at each tail's tip is at `t`. */
+  async function lights(t: number) {
+    await draw(t);
+    return measureTips(studio);
+  }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -216,6 +223,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       subjects,
       steps,
       tails,
+      lights,
       build,
       showConstruction,
       showEnds,

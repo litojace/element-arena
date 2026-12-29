@@ -13,6 +13,7 @@ import {
   ribbonEdge,
 } from "../../../apps/client/src/champion-redesign/kit";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
+import { markTip } from "../engine/tip-lights";
 import type { Placed } from "../engine/stage";
 import { ART_IN_RIG, type Studio } from "../engine/studio";
 import { mix } from "../engine/time";
@@ -27,17 +28,17 @@ type Point = readonly [x: number, y: number, half: number];
 /** From its root to its tip, in art units about the root: as the rig holds
  *  it, and flat on the ground. */
 const HELD: readonly Point[] = [
-  [0, -11, 15],
-  [22, -7.5, 16.5],
+  [0, -3, 8],
+  [22, 2.5, 13.5],
   [43, -4, 19],
   [57, -24, 19],
   [59, -44, 14],
   [62, -60, 5],
 ];
 const SUNK: readonly Point[] = [
-  [0, -11, 15],
-  [20, -6.5, 16.5],
-  [40, 2, 16.5],
+  [0, -3, 8],
+  [20, 3, 13],
+  [40, 5, 16.5],
   [58, 6, 16],
   [73, 7, 11],
   [85, 6, 5],
@@ -167,5 +168,6 @@ function drawTail(
   c.stroke(FLAME);
   c.fillStyle = "#fffbe6";
   c.fill(HEART);
+  markTip(studio, p.id, { x: 0, y: 0 }, 1);
   c.restore();
 }

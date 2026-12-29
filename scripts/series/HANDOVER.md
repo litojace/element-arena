@@ -223,6 +223,7 @@ npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-subjects.mts
 npx tsx scripts/series/check-film-tails.mts
+npx tsx scripts/series/check-lights.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
@@ -446,12 +447,20 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   give `tailFaults` the thing.
 - **Late:** `following(told, t)` lets it come after the body, the tip last, three
   frames behind. `swaying` is its slow sway at rest.
-- **As thick at the body as farther out, or thicker** (owner, 28 Dec), in every
-  pose and from every side: `fullToRoot` sees to it. When the body sits down the
+- **As thick as the game draws it**, at the root too, from every side (owner,
+  28 Dec; it takes back that day's "as thick at the body as farther out").
+  `tailFaults` compares each with its drawing. When the body sits down the
   root comes up with the ground, so no corner of it shows under the body.
 - **Fire stands upright and clear,** whichever way the tail goes, never behind a
   head or a wing, never touching a cake, a box or a friend. Voltkit's bead turns
   with its tail.
+- **In the dark it ducks, it never goes out** (owner, 29 Dec: a flame that burned
+  was gone a frame later, when the lamp died, and came back out of nothing). In 2
+  or 3 frames it shrinks to a small dull bead, fainter than the eyes, that lights
+  nothing; the bead goes where the tail goes (into the ball, up under the
+  ceiling), and grows from there when it is lit again
+  (`props/tail-lights.ts`, a place's `tailLightAt`). `check-lights.mts` looks at
+  every light in every frame.
 - **Small.** It never takes the look from a face or a line.
 - `check-tails.mts` holds every shared pose to this, for all three from every
   side; `check-film-tails.mts` every tail in every frame of the film.

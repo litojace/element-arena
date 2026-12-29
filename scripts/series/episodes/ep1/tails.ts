@@ -16,6 +16,8 @@ type Moves = readonly TailMove[];
 const volt = (name: Parameters<typeof tailOf>[1]) => tailOf("voltkit", name);
 /** Fright: bolt upright, close by its own back, in nobody's way. */
 const BOLT_UPRIGHT = { bends: [2, 34, 70, 92, 100] } as const;
+/** The same where its bead is to be seen in the dark: past his own ear. */
+const BEAD_CLEAR = { bends: [-8, 8, 38, 66, 84] } as const;
 /** Pyranda's: as high as its flame can go and be clear of his own head. */
 const FLAME_UP = { bends: [2, 20, 46, 70, 88] } as const;
 /** The same where the picture ends close behind him. */
@@ -80,13 +82,13 @@ export const DOOR_TAILS = {
 export const FIRST_KNOCK_TAILS = {
   voltkit: [
     { at: 0, pose: volt("rests") },
-    { at: BEATS.knock, pose: BOLT_UPRIGHT, over: 0.2, whips: 16 },
+    { at: BEATS.knock, pose: BEAD_CLEAR, over: 0.2, whips: 16 },
   ],
   /** Lower with every word; at the knock it is up. */
   pyranda: [
     { at: -2, pose: { bends: [-10, 13, 43, 75, 95] } },
     { at: 7.7, pose: { bends: [-16, 0, 28, 74, 106] }, over: 1 },
-    { at: BEATS.knock + 0.03, pose: FLAME_IN, over: 0.2, whips: 16 },
+    { at: BEATS.knock + 0.03, pose: FLAME_UP, over: 0.2, whips: 8 },
   ],
 } as const satisfies Record<string, Moves>;
 

@@ -26,6 +26,7 @@ import { mix } from "../engine/time";
 import { LAMP, BOX_AT, paintFurniture, TABLE } from "../props/furniture";
 import { curledEmberOf, drawCurledTail } from "../props/laid-tail";
 import { drawTailBall, emberOf, paintTailBall } from "../props/tail-ball";
+import { drawTailLight, type TailLight } from "../props/tail-lights";
 import { paintPostBundle, POST } from "../props/post-bundle";
 import { paintSign, SIGN } from "../props/sign";
 import { paintChestnuts } from "../props/chestnuts";
@@ -48,6 +49,9 @@ export interface TreehouseStage {
   lampAt(t: number): { power: number; swing: number };
   /** How bright the ember in a wound tail is. */
   emberAt?(t: number): number;
+  /** What burns at a tail's tip, where the room's light doesn't tell all of it:
+   *  in the dark. */
+  tailLightAt?(t: number, id: CharacterId): TailLight | undefined;
   /** How far the one in the tail peeks out: 1 a peek, more a stare. */
   peekAt?(t: number): number;
   /** How bright the static is round whoever hangs from the rafter. */
@@ -137,7 +141,9 @@ export async function openTreehouse(
         : hugged(studio, chestnuts, p),
     );
     if (!p.wound) return;
-    drawTailBall(c, tailBall, t, studio, p, { peek: stage.peekAt?.(t) });
+    drawTailBall(c, tailBall, t, studio, p, {
+      ...{ peek: stage.peekAt?.(t), flame: stage.tailLightAt?.(t, p.id)?.size },
+    });
   }
   function drawPost({ x, y }: Point) {
     studio.contactShadow(x + 2, y, POST.half * 2.1, 0.6);
@@ -276,6 +282,10 @@ export async function openTreehouse(
     lighting.glow(c, l.bulb, 0.42);
     if (l.emberLight)
       lighting.glow(c, { ...l.emberLight, reach: 74, flat: 1 }, 0.55);
+    for (const p of placed) {
+      const light = stage.tailLightAt?.(t, p.id);
+      if (light) drawTailLight(studio, p, light);
+    }
     const snaps = stage.snapsAt?.(t);
     if (snaps) drawStaticSnaps(c, t, snaps);
     if (stage.eyesAt && stage.eyesShow?.(t)) {

@@ -19,6 +19,7 @@ npx tsx scripts/series/check-cut-ends.mts                # does the top of a leg
 npx tsx scripts/series/check-subjects.mts                # is what each shot is about in the picture, whole, from its first frame
 npx tsx scripts/series/check-tails.mts                   # is each shared pose of a tail right, from every side
 npx tsx scripts/series/check-film-tails.mts              # does a tail in the film go through the ground, jump, or hide its flame
+npx tsx scripts/series/check-lights.mts                  # does a flame or a bead at a tail's tip go out from one frame to the next
 npx tsx scripts/series/check-seats.mts                   # does a sitter sit on its bottom
 npx tsx scripts/series/check-paws.mts                    # are paws, feet and claws the game's size
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag

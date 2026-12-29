@@ -7,7 +7,8 @@ import { arm, both, FRONT, onLid, posesOf } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { bump, ease, jolt } from "../../engine/time";
+import { bump, ease, jolt, mix } from "../../engine/time";
+import type { TailLight } from "../../props/tail-lights";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { CLINGS, type Cling } from "../../props/cling";
 import { BOX_AT, POLE, TABLE } from "../../props/furniture";
@@ -39,20 +40,31 @@ function voltkitsArms(t: number): ArmPose[] {
 }
 /** All three wait for the next one: 0 to 1. */
 const waits = (t: number) => ease(t, 8.6, 9.5) * (t < BEATS.knock ? 1 : 0);
+/** Once it is dark: Voltkit up under the pole, Pyranda in his own tail. */
+const hungAt = (t: number): Placed => ({
+  id: "voltkit",
+  x: HUNG + Math.sin(t * 41) * 0.35,
+  y: POLE.y,
+  tall: tallAt(578),
+  clings: clingsAt(t),
+  fluff: 1,
+  before: false,
+  shadow: false,
+});
+const WOUND: Placed = {
+  id: "pyranda",
+  x: 704,
+  y: FEET,
+  tall: tallAt(FEET),
+  wound: true,
+  before: true,
+  shadow: true,
+};
 function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
   return [
     dark
-      ? {
-          id: "voltkit",
-          x: HUNG + Math.sin(t * 41) * 0.35,
-          y: POLE.y,
-          tall: tallAt(578),
-          clings: clingsAt(t),
-          fluff: 1,
-          before: false,
-          shadow: false,
-        }
+      ? hungAt(t)
       : {
           // On a stump behind the table, to see over the box.
           id: "voltkit",
@@ -74,28 +86,28 @@ function placedAt(t: number): Placed[] {
       shadow: true,
       arms: mosslothsArms(t),
     },
-    {
-      id: "pyranda",
-      x: dark ? 704 : 738,
-      y: FEET,
-      tall: tallAt(FEET),
-      wound: dark,
-      before: true,
-      shadow: true,
-      holds: dark
-        ? undefined
-        : {
+    dark
+      ? WOUND
+      : {
+          id: "pyranda",
+          x: 738,
+          y: FEET,
+          tall: tallAt(FEET),
+          before: true,
+          shadow: true,
+          holds: {
             ...{ what: "chestnuts", ...HUGGED.side },
             squeezed: 0.06 + 0.06 * Math.max(0, Math.sin(t * 2.3)),
             hugged: true,
           },
-      tail: dark
-        ? undefined
-        : movedTail(FIRST_KNOCK_TAILS.pyranda, t, {
-            sway: (then) => 5 * Math.sin(then * 1.9),
-            cuts: FIRST_KNOCK.cuts,
-          }),
-    },
+          tail: {
+            ...movedTail(FIRST_KNOCK_TAILS.pyranda, t, {
+              sway: (then) => 5 * Math.sin(then * 1.9),
+              cuts: FIRST_KNOCK.cuts,
+            }),
+            fire: tailLightAt(t, "pyranda")?.size,
+          },
+        },
   ];
 }
 
@@ -256,6 +268,43 @@ const emberAt = (t: number) =>
 const staticAt = (t: number) =>
   ease(t, 12.9, 13.6) *
   (0.9 + 0.07 * Math.sin(t * 6.1) + 0.05 * Math.sin(t * 10.3));
+/** What burns at their tails' tips while the lamp is out: beads, fainter than
+ *  the eyes, that light nothing. */
+const BEAD = {
+  bright: { pyranda: 0.66, voltkit: 0.5 },
+  /** (Glass doesn't shrink.) */
+  size: { pyranda: 0.42, voltkit: 1 },
+  /** The lamp goes, and in 3 frames so do they. */
+  ducks: [BEATS.lampOut, BEATS.lampOut + 0.1],
+  /** After the scream: up with Voltkit, as his eyes go; round and into the ball
+   *  with Pyranda's tail. */
+  goes: { voltkit: [0.35, 1], pyranda: [0.4, 1.1] },
+  /** How far round it: under his face, clear of the eye and of the scream. */
+  round: 0.35,
+} as const;
+function tailLightAt(t: number, id: CharacterId): TailLight | undefined {
+  if (t < BEAD.ducks[0] || id === "mossloth") return;
+  if (id !== "voltkit" && id !== "pyranda")
+    throw new Error(`${id} has no light at its tail's tip`);
+  const ducked = ease(t, ...BEAD.ducks),
+    // As the room is lit again, that shows it: the flame lights the room
+    // itself, and the bead is left a soft glow.
+    back = id === "pyranda" ? Math.min(1, emberAt(t)) : 0.4 * staticAt(t),
+    [from, to] = BEAD.goes[id],
+    along = ease(t - BEATS.scream, from, to);
+  const hiding = t < BEATS.hidden && along > 0;
+  return {
+    bright: BEAD.bright[id] * ducked * (1 - back),
+    size: mix(mix(1, BEAD.size[id], ducked), 1, back),
+    goes: hiding
+      ? {
+          ...(id === "voltkit"
+            ? { to: hungAt(t), along: along ** 2 }
+            : { to: WOUND, along, round: BEAD.round }),
+        }
+      : undefined,
+  };
+}
 /** The eyes in the dark: from when, to when, and where each pair goes. */
 function eyesAt(t: number, id: CharacterId) {
   const shown =
@@ -288,6 +337,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt,
       emberAt,
+      tailLightAt,
       flashAt,
       staticAt,
       peekAt: (t) =>
