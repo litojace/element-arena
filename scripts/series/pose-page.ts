@@ -1,6 +1,7 @@
 /** In the page: one figure alone on plain paper, its arms in a pose of the
  *  library, drawn by the film's own code. For pose-sheet.mts. */
 import type { CharacterId } from "@arena/shared";
+import type { Facing } from "../../apps/client/src/animation/controller";
 import type { MoveStage } from "../../apps/client/src/animation/champion-moves";
 import { seated } from "./engine/acting";
 import type { ArmPart, ArmPose } from "./engine/arms";
@@ -12,6 +13,7 @@ import { loadFonts, type FontUrls } from "./engine/fonts";
 import { hugged, HUGGED } from "./engine/holding";
 import { measureBuild } from "./engine/measure-build";
 import { ALL_PARTS } from "./engine/parts-shown";
+import { RESTING, type Armed } from "./engine/resting";
 import type { Placed } from "./engine/stage";
 import { createStudio } from "./engine/studio";
 import { paintPoseScenes, type PoseScene } from "./pose-scenes";
@@ -20,8 +22,8 @@ import { paintChestnuts } from "./props/chestnuts";
 
 /** What one picture of the sheet shows. */
 export interface Shown {
-  id: "voltkit" | "pyranda" | "mossloth";
-  facing: "down" | "left" | "right";
+  id: Armed;
+  facing: Facing;
   arms: readonly ArmPose[];
   sits?: boolean;
   bag?: boolean;
@@ -38,7 +40,7 @@ const PAPER = "#a9bacb";
  *  is on the sheet. */
 const AT = { x: 540, y: 1300, tall: 1190 } as const;
 export const CUT = { x: 60, y: 700, width: 960, height: 720 } as const;
-const CAST: readonly CharacterId[] = ["voltkit", "pyranda", "mossloth"];
+const CAST = Object.keys(RESTING) as Armed[];
 
 export async function openPosePage(fonts: FontUrls) {
   await loadFonts(fonts);

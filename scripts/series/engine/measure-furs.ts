@@ -28,11 +28,16 @@ const BEHIND_HIP = 2.2;
 /** Anything darker is a line, not fur; the sum of its three colors. */
 const INK = 260;
 
+const hexOf = (data: Uint8ClampedArray) =>
+  `#${[...data.slice(0, 3)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+
 interface Spot {
   who: Armed;
   where: string;
   /** How far the worst of its three colors is off, of 255. */
   off: number;
+  /** The color its body has there. */
+  own: string;
 }
 export async function measureFurs(): Promise<Spot[]> {
   const studio = await createStudio(CAST),
@@ -77,7 +82,7 @@ export async function measureFurs(): Promise<Spot[]> {
         );
       if (offFrom(LEATHER) < 4) return;
       const off = offFrom(furs[i]);
-      seen.push({ who, where: `${where}, ${dy} down`, off });
+      seen.push({ who, where: `${where}, ${dy} down`, off, own: hexOf(data) });
     });
   const views = [
     ["down", "armL", "left"],

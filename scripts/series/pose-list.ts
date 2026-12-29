@@ -6,7 +6,7 @@ import type { Armed } from "./engine/resting";
 import type { Shown } from "./pose-page";
 import type { PoseScene } from "./pose-scenes";
 
-export const CAST = ["voltkit", "pyranda", "mossloth"] as const;
+export const CAST = ["voltkit", "pyranda", "mossloth", "cindrake"] as const;
 export interface Entry {
   /** Its file's name. */
   name: string;
@@ -61,6 +61,7 @@ export function entriesOf(id: Armed): Entry[] {
     mossloth: [
       scene("raps", "Gõ vào thùng", "right", both(aside.farHangs, aside.raps)),
     ],
+    cindrake: [],
   };
   const own = { own: true, empty: false };
   return [

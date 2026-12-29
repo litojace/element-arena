@@ -8,12 +8,13 @@ import type { RigAsset } from "../../../apps/client/src/animation/assets";
 import { BELLY_LINE } from "../props/torso-edge";
 
 const SVG = "data:image/svg+xml;base64,";
-const FROM_US = /^rig-(voltkit|pyranda|mossloth)-down-body$/;
+const FROM_US = /^rig-(voltkit|pyranda|mossloth|cindrake)-down-body$/;
 const HELD = /<g data-held="1">.*?<\/g>/s;
 /** The outline alone, however the game leaves it: round the whole torso; or
- *  open at the shoulders, with its two ends thinned to nothing. */
+ *  open at the shoulders, with its two ends thinned to nothing. Cindrake's goes
+ *  on up its neck, and keeps that. */
 const LINE =
-  /<path d="M100 112[^"]*Z" fill="none"\/>|<path d="M127\.4 129[^"]*" fill="none"\/>(?:<path d="[^"]*" fill="#[0-9a-f]{6}" stroke="none"\/>){2}/;
+  /<path d="M100 112[^"]*Z" fill="none"\/>|<path d="M127\.4 129[^"M]*(M[^"]*)?" fill="none"\/>(?:<path d="[^"]*" fill="#[0-9a-f]{6}" stroke="none"\/>){2}/;
 
 export interface TorsoWays {
   /** Without the chestnut. */
@@ -56,7 +57,7 @@ export function filmTorsos(assets: readonly RigAsset[]): RigAsset[] {
         drawing,
         key,
         LINE,
-        `<path d="${BELLY_LINE}" fill="none"/>`,
+        `<path d="${BELLY_LINE}$1" fill="none"/>`,
       );
     drawn.set(name, { ...asset, key: name, url: SVG + btoa(drawing) });
   }

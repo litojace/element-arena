@@ -19,6 +19,7 @@ export const BONES: Record<
   voltkit: { upper: 17, fore: 17, half: 7 },
   pyranda: { upper: 16.4, fore: 16.2, half: 7.2 },
   mossloth: { upper: 19, fore: 21, half: 8.2 },
+  cindrake: { upper: 17.4, fore: 17.6, half: 7.2 },
 };
 /**
  * The shoulder's joint. From the front it is where the game's own arm comes out

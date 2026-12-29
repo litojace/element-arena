@@ -18,6 +18,7 @@ import {
   wholeArm,
   type Jointed,
 } from "./arm-outline";
+import { drawBracer } from "./bracer";
 import { crookOf } from "./crook";
 import { LIMB_FURS, type ShoulderAt } from "./furs";
 import { drawClaws, drawCreases, drawTufts } from "./paw-marks";
@@ -54,7 +55,11 @@ const OPEN: Record<Armed, { inside: number; outside: number; thins: number }> =
     voltkit: { inside: -2.5, outside: -1.5, thins: 0 },
     pyranda: BARE,
     mossloth: BARE,
+    cindrake: BARE,
   };
+/** How far down its forearm Cindrake's bracer is: clear of the bent elbow, and of
+ *  the paw's creases. */
+const BRACER_AT = 0.42;
 /** Steps of one length along its middle: the fur's tones go by them. */
 const STEPS = 40;
 function evenly(line: readonly Point[]): Point[] {
@@ -92,9 +97,11 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     },
     { elbow, paw } = jointed,
     crook = arm.side && crookOf(jointed, arm.side.map(local));
-  const atPaw = (draw: () => void) => {
+  /** On the forearm, 0 at the elbow and 1 in its paw, turned as it is. */
+  const onForearm = (k: number, draw: () => void) => {
+    const at = part(elbow, paw, k);
     c.save();
-    c.translate(paw.x, paw.y);
+    c.translate(at.x, at.y);
     c.rotate(Math.atan2(elbow.x - paw.x, paw.y - elbow.y));
     draw();
     c.restore();
@@ -115,7 +122,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
           : { who, at: arm.at, lean: arm.lean, root: runsOn },
     });
     if (claws) drawTufts(c, fur, jointed);
-    else atPaw(() => drawCreases(c, fur, half));
+    else onForearm(1, () => drawCreases(c, fur, half));
     c.restore();
   };
   const ink = (line: readonly Point[]) => {
@@ -132,7 +139,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     inFur(pathOf(crook.corner));
     drawFadingIn(c, crook.line, crook.thins, pen);
   } else {
-    if (claws) atPaw(() => drawClaws(c, fur, arm.curls));
+    if (claws) onForearm(1, () => drawClaws(c, fur, arm.curls));
     if (crook && !only) inFur(pathOf(crook.web));
     const shape =
       only === "forearm"
@@ -154,6 +161,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
         ...edgeOf(jointed, "outer", runsOn).reverse(),
       ]);
     else ink(shape);
+    if (who === "cindrake") onForearm(BRACER_AT, () => drawBracer(c, fur.ink));
   }
   c.restore();
 }

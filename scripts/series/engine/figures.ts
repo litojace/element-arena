@@ -35,6 +35,7 @@ import {
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import { facesOf, type FaceTable } from "./faces";
 import { withClosedPaws } from "./closed-paws";
+import { withRootedWings } from "./rooted-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
@@ -66,6 +67,10 @@ const ANGLE: Record<Facing, number> = {
 };
 /** The views that show a face. */
 const VIEWS = ["down", "left", "right"] as const;
+/** One's parts as the film has them: the game's, but for what only shows when
+ *  a scene bends its arms. */
+const filmParts = (id: CharacterId) =>
+  withRootedWings(withClosedPaws(rigAssets(id, null)));
 /** What a head carries on parts of their own. */
 const CARRIED: readonly Part[] = ["eyes", "ears", "earFar", "flame", "hat"];
 /**
@@ -139,7 +144,7 @@ export async function createFigures(
       // Art units are half a rig unit on the rig, so this is one to one.
       setRigTextureScale(this, CELL_SCALE / 2);
       for (const id of cast) {
-        const own = withClosedPaws(rigAssets(id, null));
+        const own = filmParts(id);
         const talking = talkingHeads(id, own);
         mouths.set(id, talking);
         const torsos = filmTorsos(own);
@@ -157,11 +162,7 @@ export async function createFigures(
       seedRandom();
       this.time.now = START_MS;
       for (const id of cast) {
-        const rig = new FighterRig(
-          this,
-          id,
-          withClosedPaws(rigAssets(id, null)),
-        );
+        const rig = new FighterRig(this, id, filmParts(id));
         rig.root.setScale(CELL_SCALE);
         movesFromTheStart(rig);
         rigs.set(id, rig);

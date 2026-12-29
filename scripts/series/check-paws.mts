@@ -1,7 +1,7 @@
 /**
  * Holds the paws and feet the film draws itself to the game's own:
  *   npx tsx scripts/series/check-paws.mts
- * For each of the three, a leg and an arm of the film's (props/built-arm.ts, props/leg.ts)
+ * For each of the cast, a leg and an arm of the film's (props/built-arm.ts, props/leg.ts)
  * are drawn alone, hanging straight, and measured against the same part of
  * the champion's own drawing: how long the foot is, how thick the arm. Fails
  * if one is another size, if a foot is as small as a paw, if a paw or a foot
@@ -76,8 +76,11 @@ for (const it of measured) {
       `${who}'s fingers (${it.pawInk} points of ink)`,
     );
 }
-for (const { who, where, off } of furs)
-  tell(off <= OFF_COLOR, `${who}'s ${where}: ${off} off its body's color`);
+for (const { who, where, off, own } of furs)
+  tell(
+    off <= OFF_COLOR,
+    `${who}'s ${where}: ${off} off its body's color (${own})`,
+  );
 if (!furs.length) tell(false, "no body's fur was found to compare with");
 console.log(`${wrong} wrong`);
 if (wrong) process.exitCode = 1;
