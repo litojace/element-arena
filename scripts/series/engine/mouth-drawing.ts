@@ -5,13 +5,14 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
+import { fangIn, rowBesideFang } from "./fang";
 import type { MouthForm } from "./lip-shapes";
+import { mouthEdge } from "./mouth-edge";
+import { INSIDE, TONGUE } from "./talking-heads";
 
-export const INSIDE = "#4a1b1f";
-export const TONGUE = "#ff7d9c";
-export const TEETH = "#fffaf0";
+const TEETH = "#fffaf0";
 /** Lines as thin as the champions' own. */
-export const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
+const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
 
 /** How each one's mouth differs from the others'. */
 interface Manner {
@@ -27,13 +28,11 @@ const MANNERS: Partial<Record<CharacterId, Manner>> = {
 };
 /** Half the widest mouth, in art units: a wide smile doesn't make a big one. */
 const WIDEST = 9;
-/** How much of a fang shows below a row of teeth. */
-const FANG_OUT = 1.15;
+/** How far a fang reaches up into what it grows from, inside its own edges. */
+const SEAM = 0.2,
+  INSET = 0.75;
 /** Below this a mouth is a line. */
 const LINE = 0.9;
-/** How a circle's arc is written as a curve. */
-const ARC = 0.5523;
-
 /** A champion's mouth: whose, half its width, and its ink. */
 export interface MouthOwner {
   id: CharacterId;
@@ -51,41 +50,15 @@ export function sized(form: MouthForm, { id, half }: MouthOwner) {
   };
 }
 
-/** The edge of the opening, and how far up and down it goes. */
-function edgeOf({ wide, open, round, corners }: MouthForm) {
-  const top = -open * (0.1 + 0.22 * round),
-    bottom = top + open,
-    corner = open * 0.18 * round - corners,
-    /** A point `u` across, `v` of the way from the corners to `y`. */
-    at = (u: number, y: number, v = 1) =>
-      [wide * u, corner + (y - corner) * v] as const,
-    // A bowl's upper edge leaves its corner flat; a ring's goes straight up.
-    lean = 1 - (1 - round) * 0.34,
-    low = ARC * (0.62 + 0.38 * round);
-  const path = new Path2D();
-  path.moveTo(-wide, corner);
-  path.bezierCurveTo(
-    ...at(-lean, top, ARC * round),
-    ...at(-ARC, top),
-    ...at(0, top),
-  );
-  path.bezierCurveTo(
-    ...at(ARC, top),
-    ...at(lean, top, ARC * round),
-    ...at(1, corner),
-  );
-  path.bezierCurveTo(
-    ...at(1, bottom, low),
-    ...at(ARC, bottom),
-    ...at(0, bottom),
-  );
-  path.bezierCurveTo(
-    ...at(-ARC, bottom),
-    ...at(-1, bottom, low),
-    ...at(-1, corner),
-  );
+/** Its lips as one closed line. */
+function outlineOf({ upper, lower }: ReturnType<typeof mouthEdge>) {
+  const path = new Path2D(),
+    back = [...lower].reverse().map((lip) => [...lip].reverse());
+  path.moveTo(...upper[0][0]);
+  for (const [, a, b, end] of [...upper, ...back])
+    path.bezierCurveTo(...a, ...b, ...end);
   path.closePath();
-  return { path, top, bottom };
+  return path;
 }
 
 /** Lips together: a small line that keeps the face's corners. */
@@ -102,11 +75,12 @@ function drawLine(c: CanvasRenderingContext2D, m: MouthForm) {
   c.stroke();
 }
 
+/** Behind the lips, with `row` of the opening filled by teeth. */
 function drawInside(
   c: CanvasRenderingContext2D,
   m: MouthForm,
   top: number,
-  rowOfTeeth: boolean,
+  row: number,
 ) {
   const { wide, open } = m;
   c.fillStyle = INSIDE;
@@ -119,8 +93,8 @@ function drawInside(
   c.beginPath();
   c.ellipse(0, lies, across, open * (0.26 + 0.2 * up), 0, 0, Math.PI * 2);
   c.fill();
-  if (rowOfTeeth && m.teeth > 0.02) {
-    const high = open * m.teeth + 1.4;
+  if (row > 0.02) {
+    const high = open * row + 1.4;
     c.fillStyle = TEETH;
     c.beginPath();
     c.roundRect(-wide * 0.98, top - 1.4, wide * 1.96, high, 1.1);
@@ -128,21 +102,46 @@ function drawInside(
   }
 }
 
-/** Its one fang, hanging from `y`, `large` of its size. */
+/** A fang, its root open: it grows out of what is above it. */
 function drawFang(
   c: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  large: number,
+  { left, point, right }: ReturnType<typeof fangIn>,
 ) {
-  c.fillStyle = "#ffffff";
+  c.save();
+  c.fillStyle = TEETH;
   c.lineWidth = thin(1.1);
+  // Square ends: round ones would stand up into the teeth above.
+  c.lineCap = "butt";
+  // (Filled a hair higher, or a seam shows between it and the teeth.)
   c.beginPath();
-  c.moveTo(x - 1.8 * large, y);
-  c.lineTo(x, y + 3.9 * large);
-  c.lineTo(x + 1.8 * large, y);
+  c.moveTo(left[0] + INSET, left[1] - SEAM);
+  c.lineTo(...left);
+  c.lineTo(...point);
+  c.lineTo(...right);
+  c.lineTo(right[0] - INSET, right[1] - SEAM);
   c.fill();
+  c.beginPath();
+  c.moveTo(...left);
+  c.lineTo(...point);
+  c.lineTo(...right);
   c.stroke();
+  c.restore();
+}
+
+/** The lip that teeth rest on: a short line of its own. */
+function drawTuckedLip(
+  c: CanvasRenderingContext2D,
+  { wide, tucked }: MouthForm,
+  bottom: number,
+) {
+  c.save();
+  c.lineWidth = thin(1.6);
+  c.globalAlpha = tucked * 0.55;
+  c.beginPath();
+  c.moveTo(-wide * 0.4, bottom + 1.7);
+  c.quadraticCurveTo(0, bottom + 2.4, wide * 0.4, bottom + 1.7);
+  c.stroke();
+  c.restore();
 }
 
 /** Draws `form` as its owner makes it, about (0, 0). */
@@ -153,36 +152,27 @@ export function drawMouthForm(
 ) {
   const m = sized(form, owner),
     fang = MANNERS[owner.id]?.fang,
-    fangX = m.wide * (fang ?? 0),
-    // Over a full row of teeth the fang hangs out, over the lip.
-    showsRow = m.teeth > 0.5;
+    hasFang = fang !== undefined,
+    fangX = m.wide * (fang ?? 0);
   c.save();
   c.strokeStyle = owner.ink;
   c.lineCap = c.lineJoin = "round";
   if (m.open < LINE) {
-    if (fang !== undefined) drawFang(c, fangX, 0.8, 1);
+    if (hasFang) drawFang(c, fangIn(m, fangX));
     drawLine(c, m);
     c.restore();
     return;
   }
-  const { path, top, bottom } = edgeOf(m);
+  const edge = mouthEdge(m),
+    path = outlineOf(edge);
   c.save();
   c.clip(path);
-  drawInside(c, m, top, fang === undefined || showsRow);
-  if (fang !== undefined && !showsRow)
-    drawFang(c, fangX, top + 0.4, Math.min(1, m.open / 5));
+  drawInside(c, m, edge.top, hasFang ? rowBesideFang(m.teeth) : m.teeth);
   c.restore();
-  if (fang !== undefined && showsRow)
-    drawFang(c, fangX, bottom * 0.62, FANG_OUT);
   c.lineWidth = thin(1.6);
   c.stroke(path);
-  if (m.tucked > 0.3) {
-    // The lip the teeth rest on: a short line of its own.
-    c.globalAlpha = m.tucked * 0.55;
-    c.beginPath();
-    c.moveTo(-m.wide * 0.4, bottom + 1.7);
-    c.quadraticCurveTo(0, bottom + 2.4, m.wide * 0.4, bottom + 1.7);
-    c.stroke();
-  }
+  // (A fang rests on the lip by itself, and a line would cross it.)
+  if (hasFang) drawFang(c, fangIn(m, fangX, edge));
+  else if (m.tucked > 0.3) drawTuckedLip(c, m, edge.bottom);
   c.restore();
 }

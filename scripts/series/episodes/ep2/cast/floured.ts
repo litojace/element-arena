@@ -3,7 +3,7 @@
  * the form still there, the eyes, the inside of the mouth and what it holds clean. It lies in patches
  * as it is patted off.
  */
-import { INSIDE, TONGUE } from "../../../engine/mouth-drawing";
+import { INSIDE, TONGUE } from "../../../engine/talking-heads";
 import { rgbOf } from "../../../engine/alone";
 import { newCanvas } from "../../../engine/paint";
 import { clamp, mix } from "../../../engine/time";

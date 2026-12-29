@@ -9,11 +9,11 @@ import {
   rigKey,
   type RigAsset,
 } from "../../../apps/client/src/animation/assets";
-import type { Facing } from "../../../apps/client/src/animation/controller";
-import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
-import { INSIDE, thin, TONGUE } from "./mouth-drawing";
 import type { BareHead } from "./speaking-heads";
 import { placeAt } from "./svg-place";
+import type { Facing } from "../../../apps/client/src/animation/controller";
+import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
+import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
 
 /** Shut, shut and not amused, a little open, wide open, a jaw that has dropped, a fright's wobbly
  *  line, a smile nobody believes, and one with its lips pressed shut. */
@@ -36,10 +36,14 @@ const POUT =
   /<path d="M(-?[\d.]+) (-?[\d.]+)Q(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)" fill="none" stroke="([^"]+)" stroke-width="1\.84" stroke-linecap="round"\/>/;
 /** How far the pout's ends are from its middle, in halves of the mouth. */
 const POUT_REACH = 0.72;
+export const INSIDE = "#4a1b1f";
+export const TONGUE = "#ff7d9c";
 /** Who has a fang, and where it hangs from the middle of its lip as the game
  *  draws it, in the head's own units: part of its face, so in every mouth. */
 const FANGS: Partial<Record<CharacterId, number>> = { cindrake: -2.6 };
 const FANG = { half: 1.9, long: 4.6 } as const;
+/** Lines as thin as the champions' own. */
+const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
 
 /** One mouth about (x, y), `half` as wide as the champion's own smile. */
 function drawMouth(
@@ -124,8 +128,7 @@ function drawMouth(
 const textureKey = (id: CharacterId, dir: Facing, mouth: Mouth) =>
   `${rigKey(id, dir, "head")}~mouth-${mouth}`;
 
-/** Every mouth of a champion's head, as textures its rig can wear, and the
- *  head without one, for speaking-heads.ts to draw the mouths of speech on. */
+/** Every mouth of a champion's head, as textures its rig can wear. */
 export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
   const heads: RigAsset[] = [];
   const bare: BareHead[] = [];
@@ -146,6 +149,14 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
     const half = (x - left) / POUT_REACH,
       hangs = FANGS[id],
       fang = hangs && dir === "right" ? -hangs : hangs;
+    for (const mouth of MOUTHS)
+      heads.push({
+        ...head,
+        key: textureKey(id, dir, mouth),
+        url:
+          SVG +
+          btoa(pouting.replace(POUT, drawMouth(mouth, x, y, half, ink, fang))),
+      });
     const [boxX, boxY] = box.split(" ").map(Number);
     const asset = {
       ...head,
@@ -156,17 +167,10 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
       corner = { x: boxX, y: boxY };
     bare.push({ id, dir, asset, box: corner, place, x, y, half, ink });
     heads.push(asset);
-    for (const mouth of MOUTHS)
-      heads.push({
-        ...head,
-        key: textureKey(id, dir, mouth),
-        url:
-          SVG +
-          btoa(pouting.replace(POUT, drawMouth(mouth, x, y, half, ink, fang))),
-      });
   }
   return {
     heads,
+    /** Each without a mouth: speaking-heads.ts draws those of speech on it. */
     bare,
     keyOf: (dir: Facing, mouth: Mouth) =>
       heads.some((h) => h.key === textureKey(id, dir, mouth))
