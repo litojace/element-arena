@@ -1,0 +1,97 @@
+# Story room: episode 1, "The Box"
+
+**What I looked at (Dec 28, 2026, PT):** cut 7 (`ep1-gate2-moving-cut-7.mp4`), about 1.6 frames a
+second from end to end, closer at 0:00, 0:48, 1:00, 1:55, 2:12 and 2:37; the scene files at
+`e0ac0632c`, so what they already change for cut 8 is not repeated. **I can't hear:** sound notes
+come from the scene files. I have not seen cut 8.
+
+## What each viewer would say
+
+1. **12-year-old, sound off:** "Cute. Why is it just standing there? …Oh, it flew off." Gets the
+   sandwich, the scream, the trip. Loses the 9: it is small, low, and the app's own text is over it.
+2. **Horror fan:** "The blackout with three pairs of eyes is the best shot. The monster comes out
+   under a bright blue sky, after six seconds of nothing."
+3. **Comedy writer:** "The jokes are good. The captions tell them before the voices do."
+4. **Editor:** "The first shot is not a moment of this film. When was it?"
+5. **Sound designer:** "The knock owns its silence. Good. Don't touch it."
+6. (The first episode: nobody has seen one before.) "I know the question at the end: what is in it,
+   and what happens at zero?"
+
+**Don't touch:** the sandwich; "Wind doesn't knock" and its second of nothing; eyes in the dark;
+"Polite."; "Professionally."; "Great pace, team!".
+
+## The notes, strongest first
+
+### 1. MUST: the first second has no danger in it (0:00)
+
+A smiling Voltkit beside a box looks like an ad. In the newest code it pats the lid and sets its
+goggles; the ear is down at 0:01.4 and the knock comes at 0:03.8.
+**Do:** start with the ear already on the lid, eyes narrow. The line at 0:00.15, the paw up to hush at
+about 0:01, the knock at about 0:02.85 (the take is 2.87 s and is cut off by the knock now too).
+Drop the pats and the goggles. That pose, held still, is also the better cover: both feet stand on
+the parcels, the label and the 10 are whole.
+**Costs:** nothing new to draw; gives back about 0.95 s.
+
+### 2. MUST: the 9 and the KNOCK stand where the apps write (0:03.8, 2:18–2:52)
+
+Our own rule for words (`SAFE` in `engine/captions.ts`) leaves the bottom 672 px free, the strictest
+of the three apps. It is applied to captions, not to sound words or to the box. KNOCK is at y 1665,
+the road's knock at 1625, and the box in the eye scene at about y 1580–1745. The whole ending is
+"look, it says 9", and on a phone the 9 can be under the account name and the description.
+**Do:** in the eye scene and in the morning move the picture so that the number is above y 1248; if
+the eye and the box can't both fit, let the number at least clear y 1440 and look at it with each
+app's overlay on top. Sound words obey `SAFE` too. Add the box's number to `check-subjects.mts`.
+**Costs:** camera only. No seconds, no drawing.
+
+### 3. MUST: 10 becomes 9 in one place on the screen (2:14–2:25)
+
+Everything hangs on this change, and we never see it as one. The night's push hardly comes closer to
+the 10; then the 9 stands small in the corner for seven seconds while they talk of "the number";
+its close-up comes last.
+**Do:** let the night's push end on the box alone, 10 large, as the flame sinks to black. Cut to
+morning in the **same framing**, same place on the screen: 9, for 0.8 s. Then Pyranda and the
+chestnut. Now the viewer knows before Voltkit does, and "What number?" is funnier.
+Shorten the later close-up of the 9 (2:24) from 1.9 s to about 1.1 s to pay for it.
+**Costs:** 0 s; no drawing (the box close-up exists); one day and night light on it.
+
+### 4. MUST: the eye comes too late and in too nice a day (2:32.4–2:39)
+
+With the sound off nothing happens from 2:32.4 until the ink at 2:38.3. "The forest stops dead" can't
+be seen, because hardly anything moved. Then a horror eye opens under a blue sky with a white cloud.
+Cut 8's music helps those who listen only.
+**Do:** (a) bring the ink about 2 s earlier (birds stop at 2.6 s of the scene, ink at 3.9);
+(b) as the birds stop, a cloud's shadow slides over the whole picture within a second, a third
+darker and colder, and stays. Now the stop can be seen. The number and the leaves stay readable.
+**Costs:** gives back 2 s, which pays for the slower "Not me"; one light change, no new drawing.
+
+### 5. SHOULD: the captions tell the joke before the voice does (all through)
+
+"Is it okay? Is it broken? Is it mad?" stands there whole from the first word; so do "We're
+professionals. / We deliver. / We don't peek.", "Day thirty. / Deliveries: zero." and "“The last
+door.” End of the road. Easy!".
+**Do:** each sentence appears when it is said, and the earlier ones stay. One rule in the caption
+code, for every episode. With the sound off this gives the pauses the owner asked for between answers.
+**Costs:** no seconds, no lines.
+
+### 6. SHOULD: the clue is hidden twice, once by accident (1:56.6–1:57.8, 2:46)
+
+As the two leaves leave the box a round green bush stands exactly behind them, green on green, and
+Pyranda runs in behind them half a second later. In the last, frozen picture the left leaf touches
+the dark tree trunk at the picture's edge. People will go back to look: they must be able to find it.
+**Do:** move that bush; let Pyranda come in about 0.4 s later; in the last picture put the trunk or
+the camera so that both leaves have road or grass all round them. Don't point at them.
+**Costs:** at most 0.4 s; nothing new.
+
+### 7. SHOULD (the owner's choice): the cold open never happens in the film
+
+It shows the box on the table, the lamp on, Voltkit's fur flat, a knock that throws it. In the film
+the first knock on the table puts the lamp out with all three there, and the ear on the lid comes
+only after that, fur full of static. And the picture after the stamp is the same table with no box:
+is this later, or before? Episodes 2 and 3 open on moments that really come.
+
+- **A (my pick):** small words on the first wide shot, "Earlier that night", until the first caption.
+  New words on the screen, so the owner decides.
+- **B:** leave it. It is a teaser, and most viewers will not work it out.
+  **Costs:** A: 0–0.5 s. No voice.
+
+**The bill:** 1 gives 0.95 s, 4 gives 2 s, 6 takes 0.4 s, 7 up to 0.5 s: at least 2 s left for "Not me".
