@@ -114,10 +114,14 @@ of these.
 | 49, 50                    | Close         | Not moved; **8 and 7 the very same view**                                                | −18                         | 0    | 7      | 2100 |
 | 52                        | Close         | Held out from right to left                                                              | 14                          | 0    | 5      | 2100 |
 | 53                        | Close         | Beside Voltkit                                                                           | −18                         | 0    | 7      | 2100 |
-| 55, 61, 62                | Along         | In the glass elevator, the 7 to us                                                       | 0                           | 0    | 2      | 3800 |
+| 55                        | Along, near   | In the glass elevator, the 7 to us; a clear strip of lid                                 | −2                          | 0    | 5      | 1420 |
+| 61                        | Along, close  | The same                                                                                 | 2                           | 0    | 4      | 710  |
+| 60, 62                    | Along, far    | The same; a thin strip of its left side, as of the cab's                                 | −5                          | 0    | 4      | 3900 |
 
 - 40 is measured: camera 15 up (`above` 14 there), Coilemur on a low seat; and 55: the level camera, whose
   view the roof's edge soon ends ([block-out](../block-out/README.md), “Measured”).
+- 55, 60, 61 and 62 are worked out from the cameras of `shots/second-visitor.ts` at 79865e97b, which stand in
+  three places. Staged with 0 / 2 / 3800 for all, the 7 reads the same; only the lid and the left side differ.
 - 5 too is from behind now, says its session.
 - In 10 the plan has the two from behind, so the 8 can't be seen. That is right.
 
