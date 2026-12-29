@@ -329,4 +329,5 @@ export const SILENCE: Readonly<Record<string, string>> = {
   "44": "no music: it is still wondering",
   "58": "from the open palm on, only drips",
   "59": "two beats before the smile",
+  "62": "after the dark note nothing but the three words' own hits",
 };
