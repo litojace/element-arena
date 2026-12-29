@@ -29,7 +29,7 @@ const isFromUs = (studio: Studio, p: Placed) =>
 function atJoint(
   studio: Studio,
   p: Placed,
-  part: "earFar" | "head",
+  part: "earFar" | "ears" | "head",
   draw: () => void,
 ) {
   const { c, figures } = studio,
@@ -60,7 +60,7 @@ const drawNearEar = (studio: Studio, p: Placed) =>
     c.clip();
     lay(studio, p, ["earFar"], "earFar");
   });
-/** Its shade on the box behind it. */
+/** Its shade on the box behind it, on whichever sheet that is. */
 const shadeOfEar = (studio: Studio, p: Placed) =>
   atJoint(studio, p, "earFar", () => {
     const { c } = studio,
@@ -75,6 +75,8 @@ const shadeOfEar = (studio: Studio, p: Placed) =>
 /** All of it that is before the box. */
 function drawBeforeBox(studio: Studio, p: Placed) {
   if (!isFromUs(studio, p)) drawNearEar(studio, p);
+  // (With the line at the ears' foot, that the game draws under the head.)
+  atJoint(studio, p, "ears", () => lay(studio, p, ["ears"], "ears"));
   atJoint(studio, p, "head", () => lay(studio, p, ["head"], "head"));
   studio.figures.drawOnly(["flame"], { asPosed: true });
   studio.drawCell(p, 0, undefined, studio.c);
@@ -90,7 +92,9 @@ export function drawBoxOnHead(
 ) {
   const { c, figures } = studio,
     fromUs = isFromUs(studio, p);
-  drawBox({ over: fromUs ? undefined : () => shadeOfEar(studio, p) });
+  drawBox({
+    over: fromUs ? undefined : (on) => shadeOfEar({ ...studio, c: on }, p),
+  });
   drawWithin(
     c,
     (on) => drawBeforeBox({ ...studio, c: on }, p),

@@ -1,4 +1,6 @@
 /** At the door: nobody, then the three of them round the box. */
+import { farEdge } from "../../props/box-panels";
+import { onStep } from "./box-views";
 import { movedTail } from "../../engine/tail-moves";
 import { DOOR_TAILS } from "./tails";
 import { arm, both, FRONT, onLid, SIDE } from "../../engine/arm-poses";
@@ -16,6 +18,9 @@ import { openDoorway, tallAt } from "../../places/doorway";
 import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 
 const BOX = { x: 630, y: 567, half: 50 } as const;
+/** How it stands there, and the edge of its lid that is Voltkit's. */
+const BOX_SEEN = onStep(BOX),
+  LIDS_EDGE = farEdge(BOX, BOX_SEEN);
 const FEET = 628;
 const points = (t: number) => ease(t, 17.85, 18.5);
 /** Pyranda's far paw goes out to the ten, shaking, and stops short of it. */
@@ -36,7 +41,7 @@ function voltkitsArms(t: number): ArmPose[] {
   // On its way up they are behind the box, as all of it is.
   const isUp = t >= AT_DOOR.together + JUMPS_UP;
   const atLid = (left: Bones, right = left) =>
-    both(left, right).map((it) => (isUp ? onLid(it, BOX.y) : it));
+    both(left, right).map((it) => (isUp ? onLid(it, LIDS_EDGE) : it));
   if (during(t, AT_DOOR.together, AT_DOOR.toTag)) {
     const cheers = 1 - ease(t, 10.3, 10.8),
       pumps = 0.1 * Math.sin((t - AT_DOOR.together) * 12.8) * cheers;
@@ -280,7 +285,7 @@ function boxAt(t: number) {
     ease(t, AT_DOOR.toLift + 0.1, AT_DOOR.toLift + 0.5) *
     (1 + 0.25 * Math.sin(t * 5) + 0.12 * Math.sin(t * 37));
   const tip = 0.055 * heave;
-  return { ...BOX, hop: Math.sin(tip) * BOX.half, tip, lid: 0 };
+  return { ...BOX, hop: Math.sin(tip) * BOX.half, tip, lid: 0, view: BOX_SEEN };
 }
 
 /** How much further the door drifts, as a share of its swing. */

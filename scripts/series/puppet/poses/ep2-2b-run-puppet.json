@@ -1,0 +1,44 @@
+{
+  "about": "0:53, Cindrake bolts with the box on its paws",
+  "place": "room",
+  "camera": { "middle": [-8, 48], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -10, 0], "size": [400, 90] },
+    {
+      "is": "box",
+      "room": [-30, 7.5, 15.02],
+      "tilt": [-13.3, 0, 0],
+      "over": 2.6
+    }
+  ],
+  "touches": [
+    ["forearmR", "box"],
+    ["forearmL", "box"]
+  ],
+  "figures": [
+    {
+      "who": "cindrake",
+      "hips": [2.64, 30, 11.43],
+      "body": { "faces": "left", "bow": -23.03 },
+      "paws": {
+        "R": {
+          "on": "box.bottom",
+          "at": [23.47, 14.69],
+          "elbow": [1, 0.3, -0.6]
+        },
+        "L": {
+          "on": "box.bottom",
+          "at": [23.47, 30.31],
+          "elbow": [-1, 0.3, -0.6]
+        }
+      },
+      "feet": {
+        "R": { "sole": [4.81, 22.7, 2] },
+        "L": { "sole": [-1.59, 37.3, 0] }
+      },
+      "head": { "bow": -38.77 },
+      "tail": { "turn": 195.8, "lift": 5.6 },
+      "holds": [{ "is": "spoon", "paw": "R", "held": [0.1, -1, -0.2] }]
+    }
+  ]
+}

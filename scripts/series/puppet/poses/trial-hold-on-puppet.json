@@ -1,0 +1,46 @@
+{
+  "about": "Shadopus holds on to a big tank behind it with two arms and the two at its back, 1.5 times their length: only to try the chain and the eighth arm",
+  "place": "room",
+  "camera": { "middle": [0, 45], "wide": 150 },
+  "things": [
+    { "is": "ground", "room": [0, -70, 0], "size": [260, 170] },
+    { "is": "tank", "room": [0, 48, 0], "wide": 20, "up": 80 }
+  ],
+  "touches": [
+    ["tail", "tank"],
+    ["eighth", "tank"],
+    ["forearmL", "tank"],
+    ["forearmR", "tank"]
+  ],
+  "figures": [
+    {
+      "who": "shadopus",
+      "hips": [0, 0, 10.8],
+      "body": { "faces": "camera" },
+      "squash": { "armL": 1.5, "armR": 1.5, "tail": 1.5, "eighth": 1.5 },
+      "paws": {
+        "L": { "on": "tank", "at": [-42, 27], "elbow": [-1, 0, -0.3] },
+        "R": { "on": "tank", "at": [42, 27], "elbow": [1, 0, -0.3] }
+      },
+      "reaches": {
+        "tail": {
+          "on": "tank",
+          "at": [150, 18],
+          "by": [
+            { "on": "tank", "at": [62, 14.088888888888889] },
+            { "on": "tank", "at": [90, 15.333333333333334] },
+            { "on": "tank", "at": [120, 16.666666666666668] }
+          ]
+        },
+        "eighth": {
+          "on": "tank",
+          "at": [-150, 17],
+          "by": [
+            { "on": "tank", "at": [-74, 17] },
+            { "on": "tank", "at": [-112.0, 17] }
+          ]
+        }
+      }
+    }
+  ]
+}

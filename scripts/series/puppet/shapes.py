@@ -20,6 +20,15 @@ class Part:
     color: tuple
     points: np.ndarray
     faces: list = field(repr=False)
+    #: Whether whose it is must be said to tell it from another's.
+    shared: bool = False
+    #: Cloth that gives way: it is seen, but never refused.
+    soft: bool = False
+
+    @property
+    def called(self) -> str:
+        """Its name in poses and reports."""
+        return self.id if self.shared and self.whose != "thing" else self.name
 
     @property
     def id(self) -> str:

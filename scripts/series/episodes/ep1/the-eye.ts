@@ -1,7 +1,9 @@
 /** Episode 1, the end: everything stops, and something looks. */
 import { endCards } from "../../engine/end-cards";
 import type { SceneScript } from "../../engine/scene";
+import { cut } from "../../engine/camera";
 import { ALL_THREE } from "./nine";
+import { BOX_ALONE } from "./the-road";
 
 export const EYE = {
   backs: 0.2,
@@ -16,6 +18,8 @@ export const EYE = {
   arms: [5.8, 7.2, 7.32, 7.44, 7.56, 7.68, 7.8, 7.92],
   /** Where it looks, from when. */
   atBox: 8.9,
+  /** Cuts: to what it sees there, and back to the very same picture. */
+  seesBox: [9.2, 10],
   atMoss: 10,
   atYou: 11.1,
   freeze: 12,
@@ -43,6 +47,7 @@ export const THE_EYE: SceneScript = {
   name: "ep1-the-eye",
   seconds: EYE.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
+  cuts: EYE.seesBox,
   lines: [],
   screams: [],
   faces: {
@@ -53,6 +58,14 @@ export const THE_EYE: SceneScript = {
   camera: [
     { at: 0, until: 0, view: ALL_THREE },
     { at: EYE.backs, until: EYE.farBack, view: FAR },
+    cut(EYE.seesBox[0], BOX_ALONE),
+    {
+      at: EYE.seesBox[0],
+      until: EYE.seesBox[1],
+      view: { ...BOX_ALONE, zoom: 7.7 },
+      steady: true,
+    },
+    cut(EYE.seesBox[1], FAR),
   ],
   soundWords: CARDS.soundWords,
   sounds: [

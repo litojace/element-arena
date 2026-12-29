@@ -43,6 +43,7 @@ import { SLOTH, SLOTH_TIME } from "./sloth-time";
 import { puddles } from "./road-things";
 import { byPuddle, type ByPuddle } from "../../props/rain-puddle";
 import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
+import { falling } from "./box-views";
 
 const TALL = tallAt(ROAD_Y);
 const MOSSLOTH = { x: MOSSLOTH_AT.then, y: ROAD_Y } as const;
@@ -341,10 +342,14 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   const still = { hop: 0, tip: 0, lid: 0 };
   if (t < SLOTH.bubble) {
     const arrives = clamp(t / SLOTH.bubble);
-    return {
-      ...still,
+    const at = {
       x: mix(CAUGHT.x + 190, CAUGHT.x, arrives),
       y: mix(300, CAUGHT.y, arrives ** 1.5),
+    };
+    return {
+      ...still,
+      ...at,
+      view: falling(at, arrives, 0),
       depth: IN_THE_AIR,
       turn: mix(1.9, 0.42, arrives),
     };
@@ -352,16 +357,23 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   const k = clamp((t - SLOTH.bubble) / (SLOTH.lands - SLOTH.bubble)),
     settles = ease(k, 0, 1);
   const board = boardAt(t);
-  return {
-    ...still,
+  const at = {
     x: mix(CAUGHT.x, LANDING.x, settles),
     y: mix(CAUGHT.y, LANDING.y, mix(k, settles, 0.5)),
+  };
+  return {
+    ...still,
+    ...at,
+    view: falling(at, 1, settles),
     depth: k < 1 ? IN_THE_AIR : LANDING.y,
     turn: 0.42 * (1 - ease(k, 0.1, 0.95)) + 0.03 * Math.sin(t * 2) * (1 - k),
     lid: lidAt(t),
     side: board > 0.01 ? board : 0,
   };
 }
+
+/** As it stands on the road: its shadow has that shape from the first. */
+const ON_ROAD = falling(LANDING, 1, 1);
 
 /** A puff at its heels every so often while it slides, left behind. */
 function slideDust(t: number) {
@@ -411,7 +423,7 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
         {
           y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,
           draw: () =>
-            studio.boxShadow(box.x, LANDING.y, 0.34 * near, 74 - 16 * near),
+            studio.boxShadow(box.x, LANDING.y, 0.34 * near, undefined, ON_ROAD),
         },
       ];
       if (t < SLOTH.lands + 0.02) {
@@ -450,7 +462,7 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
             );
             c.save();
             c.translate(
-              mix(LANDING.x + 20, moss.x, k),
+              mix(LANDING.x + 40, moss.x, k),
               mix(LANDING.y - 70, moss.y, k) - 24 * Math.sin(Math.PI * k),
             );
             c.rotate(mix(1.1, moss.turn, k));

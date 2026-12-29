@@ -1,4 +1,5 @@
 /** On the road: who steps, who glides, who runs, and who trips. */
+import { onHead, thrown } from "./box-views";
 import {
   alive,
   blinks,
@@ -438,12 +439,14 @@ function boxAt(
       side = facesLeft(t)
         ? mix(-1, 1, clamp((t - ROAD.turns) / (ROAD.turned - ROAD.turns)))
         : 1;
+    const box = onCrown(
+      { x, y: y - (rise * tall) / RIG_TALL, tall },
+      side * RUNS_LEANING,
+    );
     return {
       ...still,
-      ...onCrown(
-        { x, y: y - (rise * tall) / RIG_TALL, tall },
-        side * RUNS_LEANING,
-      ),
+      ...box,
+      view: onHead(box, side),
       depth: y + 1,
       tip: side * (0.1 + 0.05 * swing),
       // (It hops a little as each foot takes the weight.)
@@ -452,7 +455,9 @@ function boxAt(
   }
   // Forward with that head; then up, over, and back where they came from.
   const goes = boxGoes(t, TALL, REACH, 0.1);
-  return goes && { ...still, ...goes, depth: 2000 };
+  return (
+    goes && { ...still, ...goes, view: thrown(goes, t - TOSSED), depth: 2000 }
+  );
 }
 
 export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({

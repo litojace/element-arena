@@ -4,7 +4,9 @@
  */
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
-import { BOX, drawSideBoard, paintBox, type Box } from "../props/box";
+import { paintBox, type Box } from "../props/box";
+import { boxPath, drawBoxSeen, footPath } from "../props/box-in-view";
+import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { DrawnLimb } from "./limb-roots";
@@ -14,7 +16,7 @@ import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
 import { createLighting } from "./light";
-import { newCanvas, put } from "./paint";
+import { newCanvas } from "./paint";
 import type { Placed } from "./stage";
 import type { Tails } from "./tails";
 import type { Draw } from "./within";
@@ -44,11 +46,12 @@ export interface BoxPose {
   side?: number;
   /** Pressed down on its foot by this share of its height; below 0, stretched. */
   squash?: number;
+  /** From where it is seen, what differs from its front (props/box-view.ts).
+   *  `tip` and `turn` above turn the picture of that. */
+  view?: Partial<BoxView>;
 }
 /** As much wider as it is squashed: its wood goes somewhere. */
 const SPREADS = 0.6;
-/** How high the box's middle is over its foot. */
-const BOX_MIDDLE = 35;
 
 /** Nothing of one who is down behind something shows below its edge. */
 export function clipToShown(on: CanvasRenderingContext2D, p: Placed) {
@@ -149,8 +152,8 @@ export async function createStudio(
       if (!box) boxes.set(number, (box = paintBox(number)));
       return box;
     },
-    /** The box, its foot's middle at (x, y). Always drawn at one size.
-     *  `over`: what lies on its front, drawn in the place's own units. `on`
+    /** The box, the middle of its foot's near edge at (x, y). Always drawn at
+     *  one size. `over`: what lies on it, drawn in the place's own units. `on`
      *  another sheet it is only a shape, for a mask. */
     drawBox(
       box: Box,
@@ -162,36 +165,44 @@ export async function createStudio(
       const place = on.getTransform();
       on.save();
       on.translate(x, y - pose.hop);
-      on.translate(0, -BOX_MIDDLE);
+      on.translate(0, -MIDDLE);
       on.rotate(pose.turn ?? 0);
-      on.translate(0, BOX_MIDDLE);
+      on.translate(0, MIDDLE);
       on.rotate(pose.tip);
       const { squash = 0 } = pose;
       on.scale(1 + SPREADS * squash, 1 - squash);
-      put(on, box.body);
-      if (pose.side) drawSideBoard(on, pose.side);
-      on.translate(0, -pose.lid);
-      put(on, box.lid);
-      on.translate(0, pose.lid);
-      if (on === c) markBox(this);
+      const seen = seenBox({ ...FRONT, ...pose.view });
+      drawBoxSeen(on, box, seen, {
+        lid: pose.lid,
+        side: pose.side,
+        roll: pose.tip + (pose.turn ?? 0),
+      });
+      if (on === c) markBox(this, seen);
       if (over) {
-        on.beginPath();
-        on.rect(
-          -BOX.half,
-          -BOX.tall - BOX.lid,
-          2 * BOX.half,
-          BOX.tall + BOX.lid,
-        );
-        on.clip();
+        on.clip(boxPath(seen));
         on.setTransform(place);
         over(on);
       }
       on.restore();
       if (on === c) this.lidsDrawn.push(pose.lid);
     },
-    /** A tight shadow right under the box. */
-    boxShadow(x: number, y: number, dark = 0.34, wide = 58) {
+    /** A tight shadow right under the box; under one that is seen from
+     *  elsewhere (`view`, as its pose has it), of its own foot's shape. */
+    boxShadow(
+      x: number,
+      y: number,
+      dark = 0.34,
+      wide = 58,
+      view?: BoxPose["view"],
+    ) {
       c.save();
+      if (view) {
+        c.translate(x + 2, y + 1);
+        c.fillStyle = `rgba(30,14,6,${dark})`;
+        c.fill(footPath(seenBox({ ...FRONT, ...view })));
+        c.restore();
+        return;
+      }
       c.translate(x + 3, y - 1);
       c.scale(1, 0.1);
       c.fillStyle = `rgba(30,14,6,${dark})`;

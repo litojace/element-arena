@@ -29,6 +29,11 @@ const UNDER = { alone: 14, words: 14.5, most: 38 } as const;
 /** Close thunder is a moment of the story: check-nature.mts holds it. */
 const STRIKES = "thunder-near";
 
+/** This one is meant to be next to nothing: check-silence.mts holds it. */
+const TRACE = "trace-of-air";
+/** In a stretch shorter than this a bird need not call, in seconds. */
+const CALLS_WITHIN_S = 3;
+
 const { script } = EPISODE_1;
 const speak = speakerFrom(TAKES);
 const phone = ([left, right]: Stereo): Stereo => [
@@ -107,8 +112,11 @@ for (const kind of Object.keys(BEDS)) {
     if (Number.isNaN(alone) && Number.isNaN(under)) continue;
     const tune = together(music.filter((w) => inPart(w) && w.db > -60));
     const best = voices - (Number.isNaN(alone) ? under : alone);
+    const lasts = all.filter((w) => inPart(w) && w.db > -75).length * 0.1;
+    const mayBeFaint =
+      kind === TRACE || (callsOut(kind) && lasts < CALLS_WITHIN_S);
     const faults = [
-      best > UNDER.most && "is not heard",
+      best > UNDER.most && !mayBeFaint && "is not heard",
       kind !== STRIKES && voices - alone < UNDER.alone && "is too loud",
       voices - under < UNDER.words && "pushes into the voices",
       clear - speech < UNDER.words && "is where speech lives",
