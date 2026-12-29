@@ -23,7 +23,7 @@ export const EYE = {
 } as const;
 /** The three at the foot of the picture, the number to be read on a phone, and
  *  room above. */
-const FAR = { x: 1496, y: 436, zoom: 2.18 } as const;
+const FAR = { x: 1490, y: 436, zoom: 2.18 } as const;
 
 /** The words of the end, one at a time in one place. */
 const word = (text: string, from: number, to: number) => ({

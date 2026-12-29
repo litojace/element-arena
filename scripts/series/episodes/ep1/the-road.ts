@@ -5,6 +5,8 @@ export const ROAD_Y = 732;
 export const LOOK = 566;
 /** The root over the road, from the foot of a big pine further on. */
 export const ROOT_X = 2240;
+/** Where Voltkit's feet are when a toe goes in under it. */
+export const CAUGHT_X = ROOT_X - 20;
 /** The stump's foot, by the road's far edge, where the day ends. */
 export const STUMP = { x: 1742, y: 690 } as const;
 /** Mossloth's whole day: before its first step, after it, after its second. */

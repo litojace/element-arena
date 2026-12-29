@@ -47,7 +47,7 @@ const NEAR_PYRANDA = { x: 1645, y: 640, zoom: 4.3 } as const;
 const TWO_PAIRS = { x: 1600, y: 600, zoom: 3.4 } as const;
 const THIRD_PAIR = { x: 1401, y: 606, zoom: 3.6 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
-export const ALL_THREE = { x: 1513, y: 566, zoom: 2.32 } as const;
+export const ALL_THREE = { x: 1507, y: 566, zoom: 2.32 } as const;
 
 export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",

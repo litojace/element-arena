@@ -14,8 +14,13 @@ export interface Thing {
 const PRESSES = 1.2;
 /** How far to the other side of its root it may show: its own feet are there. */
 const OWN_FEET = 12;
+/** So much thinner than farther out a tail may be where it leaves the body, in
+ *  art units. */
+const THINNER = 0.3;
 /** A flame or a bead nearer to its body than this is behind its head or its wing. */
 const FIRE_CLEAR = 63.5;
+/** Farther in than this it is wholly behind it, and nothing is cut in two. */
+const FIRE_HIDDEN = 36;
 /** Turned from the drawing's own heading by more, its cut end shows. */
 const ROOT_TURNS = 55;
 const DEGREES = 180 / Math.PI;
@@ -27,11 +32,16 @@ export function tailFaults(
   things: readonly Thing[] = [],
   /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit = false,
+  /** Its root is under the body, not on its back. */
+  whole = true,
 ): string[] {
   const faults: string[] = [],
     step = Math.hypot(chain[1].x - chain[0].x, chain[1].y - chain[0].y);
   if (Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS)
     faults.push("its cut root shows");
+  const thinner = Math.max(...chain.map((it) => it.half)) - chain[0].half;
+  if (whole && thinner > THINNER)
+    faults.push(`thinner at its body by ${thinner.toFixed(1)}`);
   const over = (what: string, by: number) => {
     if (by > PRESSES) faults.push(`${what} by ${by.toFixed(1)}`);
   };
@@ -62,8 +72,9 @@ export function tailFaults(
       ),
     );
   const [tip] = chain.slice(-1);
-  if (lit && tip.x < FIRE_CLEAR)
-    faults.push(`its light ${(FIRE_CLEAR - tip.x).toFixed(1)} behind its body`);
+  const behind = FIRE_CLEAR - tip.x;
+  if (lit && behind > 0 && behind < FIRE_HIDDEN)
+    faults.push(`its light ${behind.toFixed(1)} behind its body`);
   // Bent tighter than half its thickness, its inner side folds over. (Where it
   // is as drawn, the drawing has seen to that.)
   const tight = Math.max(
@@ -82,6 +93,13 @@ export function tailSeen({ who, facing, rest, chain, ground, lit }: DrawnTail) {
   const { x, y } = chain[chain.length - 1];
   return {
     ...{ who, facing, tip: { x, y } },
-    faults: tailFaults(rest, chain, ground, [], lit && who !== "voltkit"),
+    faults: tailFaults(
+      rest,
+      chain,
+      ground,
+      [],
+      lit && who !== "voltkit",
+      facing !== "up",
+    ),
   };
 }

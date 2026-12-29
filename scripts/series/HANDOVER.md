@@ -138,7 +138,7 @@ being made.** The coordinator's word of that hour, in short:
   down on the beam; the ear on the lid by the fire, fur full of static; one
   slow step, then the glide past; "Volt! Root!"; the box flying back; the two
   running back from in front; which part of the box moves on the road, and
-  which doesn't; the second step, dusk to night on the same bend with the same
+  which doesn't; the second step, dusk on the way to night by the
   stump; six clean paws; the forest stopping dead; three looks of the eye,
   about a second each.
 - End words, one at a time, each long enough to read twice: "Did you see it?",
@@ -535,6 +535,19 @@ and a first frame with a body cut at the belly. So:
   where such faults hide.
 - **A blank look has no stars in its eyes:** `plain` on a face mark
   (`engine/plain-eyes.ts`), for eyes the game gives a sparkle.
+
+### Going into it (the owner, 28 Dec, every episode)
+
+Whoever is about to trip, bump or be hit doesn't slow down for it: they don't see
+it coming.
+
+- Full speed up to the frame of contact, never under 80% of what it was; eyes open
+  on contact, not before. A warning is over by then: warning, one breath, bang.
+- At contact one thing stops (the toe) and the rest goes on at that speed at once;
+  within 3 frames it leans past what stopped. Head, ears, wings and tail follow.
+- A turn is done while moving, well before.
+- `episodes/ep1/the-trip.ts` is one, in numbers only;
+  `tests/unit/series-the-trip.test.ts` holds it to this frame by frame.
 
 ### Stuck in, worn or held (the owner, 28 Dec, every episode)
 

@@ -106,7 +106,7 @@ export async function createTails(
   /** Its links, in art units about its root. */
   function held({ figures }: Studio, on: Rooted, pose: TailPose) {
     const facing = figures.facing(on.id),
-      { rest, still } = artOf(on.id, facing),
+      { rest, full, still } = artOf(on.id, facing),
       side = tailSide(facing),
       ground: Ground = {
         under: on.under / BODY_ART_IN_RIG,
@@ -115,7 +115,7 @@ export async function createTails(
             ? undefined
             : (pose.edge - on.out * side) / BODY_ART_IN_RIG,
       };
-    return { rest, side, ground, chain: posed(rest, pose, ground, still) };
+    return { rest, side, ground, chain: posed(full, pose, ground, still) };
   }
   /** The pen at its root, in art units, the tail to the right. */
   function atRoot(

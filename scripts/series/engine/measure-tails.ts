@@ -84,6 +84,7 @@ export async function measureTails() {
     box: Thing = { name: "a box", x: 30, y: -40, w: 40, h: 60 };
   for (const [what, found] of [
     ["the ground", tailFaults(rest, down, { under: 18 })],
+    ["thinner at its body", tailFaults(rest, rest)],
     ["a box", tailFaults(rest, rest, undefined, [box])],
     [
       "feet",

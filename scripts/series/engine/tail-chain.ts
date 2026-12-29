@@ -16,6 +16,15 @@ export interface Station {
   /** Which way it goes on from there, in degrees. */
   heading: number;
 }
+/** The same tail as thick at its root as anywhere farther out: one that is thin
+ *  where it leaves the body, and swells, looks stuck on (the owner, 28 Dec). */
+export function fullToRoot(rest: readonly Station[]): Station[] {
+  let widest = 0;
+  return [...rest]
+    .reverse()
+    .map((it) => ({ ...it, half: (widest = Math.max(widest, it.half)) }))
+    .reverse();
+}
 /** How a scene holds a tail. */
 export interface TailPose {
   /** Its headings from the root to the tip, evenly apart along it. */
