@@ -152,7 +152,7 @@ export const ASTRABUN: Record<string, Thing> = {
     scene: () =>
       `<path d="M0 54H64V64H0Z" fill="#8a5638"/><path d="M0 54H64" stroke="#e9bd88" stroke-width="1.600"/><path d="M0 60H64" stroke="#5b3522" stroke-width="1.200"/><path d="M0 44Q14 20 32 18Q50 20 64 44" fill="none" stroke="#ffd3f1" stroke-width="1.200" opacity=".35"/>`,
   },
-  // The rice cake, landed: a soft bun splatted flat, its strings still up.
+  // The rice cake, landed: splatted flat, and drawn up where the mallet let go.
   "Sticky Mochi": {
     el: "psychic",
     draw: () =>
@@ -167,25 +167,15 @@ export const ASTRABUN: Record<string, Thing> = {
         FLOUR,
       ) +
       shape(
-        "M9 40Q7 19 32 18Q57 19 55 40Q54 48.500 32 48.500Q10 48.500 9 40Z",
+        "M9 40Q8 24 21 20.500Q28 18 28.500 9Q28.500 3.500 34 3Q40 3 39 9Q38 17 44 20.500Q56 25 55 40Q54 48.500 32 48.500Q10 48.500 9 40Z",
         FLOUR,
         INK,
       ) +
       shape(
-        "M46 21.500Q55 27 53.700 40Q52.500 47 32 47Q17 47 12 43.500Q36 45 43 37Q48 31 46 21.500Z",
+        "M36.500 4.800Q38.200 6 37.700 9Q36.500 17.500 43.300 21.700Q54.500 26 53.700 40Q52.500 47 32 47Q17 47 12 43.500Q36 45 43 37Q48 29 41 24Q33 18 36.500 4.800Z",
         DOUGH_SHADE,
       ) +
       line("M15 31Q17 24 25 22.500", "#fff", 3.6) +
-      // Strings of dough it still hangs from.
-      shape(
-        "M21 19.500Q24.500 15 23.500 3H28Q27.500 14 33 18.300ZM38 18.500Q42 14 42.500 7H46.500Q45.500 16 50 22.500Z",
-        FLOUR,
-        INK,
-      ) +
-      shape(
-        "M22 21Q27 16 26 5Q27 15 33.500 20ZM39 20Q44 16 44.700 9Q44 18 49 24Z",
-        FLOUR,
-      ) +
       `<ellipse cx="25" cy="34" rx="2.300" ry="3" fill="#3c2350"/><ellipse cx="39" cy="34" rx="2.300" ry="3" fill="#3c2350"/><ellipse cx="19.500" cy="39" rx="3.200" ry="1.900" fill="#ff9fcd"/><ellipse cx="44.500" cy="39" rx="3.200" ry="1.900" fill="#ff9fcd"/>` +
       line("M29.500 37.500Q32 40.500 34.500 37.500", "#3c2350", 1.8),
     scene: () =>
@@ -198,7 +188,7 @@ export const ASTRABUN: Record<string, Thing> = {
       `<ellipse cx="32" cy="50" rx="27" ry="8" fill="#5a2f66" ${INK}/>` +
       `<circle cx="32" cy="27" r="23" fill="${FULL_MOON}" ${INK}/>` +
       shape(
-        "M52.500 17.500A22 22 0 0 1 12.500 37Q25 46 39 39.500Q52 33 52.500 17.500Z",
+        "M51.500 18.500A21.500 21.500 0 0 1 13.500 38Q25 45 38 39Q50 33 51.500 18.500Z",
         "#dfa550",
       ) +
       line("M14 21Q17.500 11.500 27 8.500", "#fffdf0", 3.2) +

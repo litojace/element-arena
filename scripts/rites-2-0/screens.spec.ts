@@ -84,6 +84,8 @@ async function shoot(page: Page, name: string) {
   for (const look of LOOKS) {
     await wearLook(page, look);
     await settle(page);
+    // The harness's own notice, never in the game here.
+    await page.addStyleTag({ content: "#toast { display: none !important }" });
     await page.screenshot({
       path: join(OUT, `${name}-${look}-${size.width}.png`),
     });
@@ -112,6 +114,11 @@ test("raid rites", async ({ browser }) => {
   );
   await page.locator("[data-raid-rite]").first().waitFor();
   await shoot(page, "raid");
+  // One taken, as the screen shows it until the second is.
+  if (!LOOKS.includes("a")) return;
+  await wearLook(page, "a", 1);
+  await settle(page);
+  await page.screenshot({ path: join(OUT, `raid-picked-a-${size.width}.png`) });
 });
 
 test("the fight's buttons", async ({ browser }) => {
@@ -120,5 +127,9 @@ test("the fight's buttons", async ({ browser }) => {
     { mode: "duel", phase: "playing" },
   ]);
   await page.locator(".touch-skill .skill-icon").first().waitFor();
+  await push(
+    page,
+    `s.remaining = 95; s.players.find((p) => p.id === "me").ult = 100;`,
+  );
   await shoot(page, "fight-voltkit");
 });
