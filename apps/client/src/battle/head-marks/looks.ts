@@ -12,6 +12,8 @@ import {
   runeCoin,
   sleepZ,
 } from "../../raid-cloud-deck-pieces";
+import { mochiCoin } from "../../story/keepers/snoozaku-dream-pieces";
+import type { PlaqueSign } from "../somnara-dream-marks";
 import type { Ctx } from "../../raid-map-atlas";
 
 export interface Look {
@@ -86,25 +88,33 @@ export const call = (rune: DreamRune): Look => ({
   },
 });
 
+/** A coin on the plaque: a story's dream has the mochi among its runes. */
+const signCoin = (sign: PlaqueSign) =>
+  sign === "hidden"
+    ? hiddenCoin
+    : sign === "mochi"
+      ? mochiCoin
+      : runeCoin(sign, 11);
+
 /** The Dreamer's code, with the arrow over it when it is read backwards. */
 export const plaque = (
-  runes: readonly (DreamRune | "hidden")[],
+  signs: readonly PlaqueSign[],
   backwards: boolean,
 ): Look => {
-  const w = plaqueWidth(runes.length),
+  const w = plaqueWidth(signs.length),
     down = backwards ? 7 : 0;
   return {
-    name: `plaque-${runes.join("-")}${backwards ? "-back" : ""}`,
+    name: `plaque-${signs.join("-")}${backwards ? "-back" : ""}`,
     w: w + 6,
     h: 46 + down * 2,
     paint(ctx) {
       at(ctx, 0, down, (c) => plaqueBody(c, w, 40, 10));
-      runes.forEach((rune, i) =>
+      signs.forEach((sign, i) =>
         at(
           ctx,
-          (i - (runes.length - 1) / 2) * PLAQUE_STEP,
+          (i - (signs.length - 1) / 2) * PLAQUE_STEP,
           down,
-          rune === "hidden" ? hiddenCoin : runeCoin(rune, 11),
+          signCoin(sign),
         ),
       );
       if (!backwards) return;

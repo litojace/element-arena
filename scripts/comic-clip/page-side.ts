@@ -4,6 +4,8 @@
  * audio, its CSS animations moved with the stepped clock, and its sounds
  * mixed as the game plays them.
  */
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { setSelected } from "../../apps/client/src/app/app-state";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
 import { callPitch } from "../../apps/client/src/audio";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
@@ -69,13 +71,18 @@ const recorder: ComicAudio = {
       at: now,
       sound,
       volume: call.volume ?? 1,
-      pitch: callPitch(call),
+      pitch: call.pitch ?? 1,
       cut: call.cut,
     });
   },
 };
 
-export function openFilmed(id: string) {
+export function openFilmed({ id, you }: { id: string; you?: string }) {
+  if (you !== undefined) {
+    if (!(you in CHARACTERS))
+      throw new Error(`comic-clip: YOU=${you} is no champion's id`);
+    setSelected(you as CharacterId);
+  }
   readComic(id, recorder).catch((error: unknown) => console.error(error));
 }
 

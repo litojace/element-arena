@@ -198,6 +198,11 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "没有需要关闭的。",
   "server.push.offFailed": "没能关闭通知，请再试一次。",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "你还没有这个音符。",
+  "server.notes.away": "到喷泉旁边再奏响音符吧。",
+  "server.notes.fast": "别急，大师！先让音符响一会儿。",
+
   "server.chat.nobody": "这里没有可以聊天的人。",
   "server.chat.sticker": "你还没有这张贴纸。",
   "server.chat.mode": "请选择自由、快捷或关闭。",
@@ -293,6 +298,7 @@ const lines: Lines<typeof server> = {
   "server.db.photoOwn": "这是你自己的图片。",
   "server.db.photoRemoved": "你上一张图片已被移除，过几天可以再上传。",
   "server.db.avatar": "请从头像库里选一个。",
+  "server.db.avatarFriend": "先在故事模式里拿到这位英雄的两颗心吧。",
   "server.db.reports": "举报太频繁了，请等几分钟。",
   "server.db.gift": "今天的礼物已经领过啦，明天再来吧。",
   "server.db.mailMissing": "你的邮箱里没有这封邮件。",

@@ -34,6 +34,7 @@
 @import "./plaza-pitch.css";
 @import "./plaza-lists.css";
 @import "./fish-book.css";
+@import "./fishing-guide.css";
 @import "./catch-prize.css";
 @import "./chat.css";
 @import "./admin.css";
@@ -79,10 +80,16 @@
 @import "./story.css";
 @import "./story-premiere.css";
 @import "./story-scenery.css";
+@import "./story-lamp.css";
+@import "./story-blink.css";
 @import "./story-battle.css";
+@import "./story-notes.css";
+@import "./story-last-note.css";
+@import "./story-lettering.css";
 @import "./story-opening.css";
 @import "./story-stamp.css";
 @import "./story-map.css";
+@import "./story-friends.css";
 @import "./story-encore.css";
 @import "./story-stars.css";
 @import "./story-reveal.css";
@@ -93,4 +100,5 @@
 @import "./stickers.css";
 @import "./mastery.css";
 @import "./new-marks.css";
+@import "./keeper-notes.css";
 @import "./vietnamese.css";

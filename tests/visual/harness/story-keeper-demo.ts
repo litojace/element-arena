@@ -39,7 +39,11 @@ export function createStoryKeeperDemo(
   arena.raid.gilded = false;
   const w = window as any;
   const emit = () => {
-    w.__snap = packSnapshot(arena.snapshot());
+    // A dream's runes go to the Dreamer alone, beside the room's state (server.ts).
+    w.__snap = packSnapshot({
+      ...arena.snapshot(),
+      raidDream: arena.dreamFor(me.id),
+    });
     w.__push?.();
   };
   /** Run the room `seconds` on, the player kept at `at` (or where they are). */
@@ -58,10 +62,13 @@ export function createStoryKeeperDemo(
     /** Down to the phase's line in the last chapter: the boss holds. */
     hold() {
       if (arena.raid.story?.holding) return emit();
-      const boss = arena.boss()!;
+      // The Storm Twins are two, each with half the raid's health.
+      const bosses = arena.players.filter((p) => p.raidBoss);
       arena.raid.phase = 3;
-      boss.hp = arena.raid.maxHp * 0.06;
-      arena.damage(boss, 99999, me.id);
+      for (const boss of bosses) {
+        boss.hp = (arena.raid.maxHp * 0.06) / bosses.length;
+        arena.damage(boss, 99999, me.id);
+      }
       arena.tick(1 / 30);
       emit();
     },

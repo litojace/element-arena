@@ -1,6 +1,11 @@
 import { dismissToast, toastBox } from "../app/toast";
 import { maybeShowPremiere, premiereUp } from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
+import {
+  askFriendsAgain,
+  friendLevel,
+  loadFriendsMet,
+} from "../story/friends-met";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
@@ -710,6 +715,7 @@ function syncPlaza(want: boolean, hub = want) {
         if (!r.ok && r.error) toast(r.error, "error");
       }),
     stickers: stickersAtHand,
+    notes: { audio, playable: storyShown() },
     myAccountId: () => accountsUI().account?.id,
     onPlayer: async (action, playerId, name, avatar) => {
       if (action === "report-photo") {
@@ -1198,6 +1204,12 @@ export function giftNote() {
     ? t("hub.gift.tomorrow", { gift: giftLabel(tomorrowGift(s)) })
     : t("hub.gift.waiting", { gift: giftLabel(giftOn(s.day, s)) });
 }
+/** Your friends in the story say more in the Lobby (friends-met.ts). */
+function loadFriends() {
+  const account = accountsUI()?.account?.id;
+  if (account && storyShown())
+    void loadFriendsMet(account, (path) => accountsUI().api(path));
+}
 /** The Spire's news (spire-nudge.ts): a New mark on PLAY's Spire tile. */
 export function lobbySpire() {
   const account = accountsUI()?.account?.id;
@@ -1225,6 +1237,7 @@ export function syncLobby(want: boolean, park = false) {
     return;
   }
   if (!lobby) {
+    askFriendsAgain();
     lobby = openLobby({
       reduced: reducedMotion,
       onAction: lobbyAction,
@@ -1234,6 +1247,8 @@ export function syncLobby(want: boolean, park = false) {
       onPromote: (id) => void promoteInParty(id),
       onLocked: (feature) => void tellLocked(feature),
       newsLine: () => (takeStoryQuip() ? t("storyintro.quip") : undefined),
+      isFriend: (champion) =>
+        friendLevel(accountsUI()?.account?.id, champion) > 0,
       firstMatchDone: (() => {
         const g = guide.view();
         return !(g.active && !g.done.bot);
@@ -1246,6 +1261,7 @@ export function syncLobby(want: boolean, park = false) {
   maybeStartTour();
   maybeShowUnlocks();
   loadGift();
+  loadFriends();
   maybeShowGift();
   maybeShowPremiere();
 }

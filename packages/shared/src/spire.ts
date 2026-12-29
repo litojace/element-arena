@@ -2161,6 +2161,8 @@ export interface SpireState {
   startFloor: number;
   ceiling: number;
   kind: SpireFloorKind;
+  /** A story stage played on the bare floor: no cover (spire-court.ts). */
+  open?: boolean;
   /** Current wave (1-based) and how many this floor has. */
   wave: number;
   waves: number;

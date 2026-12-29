@@ -37,8 +37,8 @@ export const pressAuto = (page: Page) =>
   page.locator(".sc-auto").evaluate((b: HTMLElement) => b.click());
 
 /** The comic open at its first frame, on the stepped clock. */
-export async function openStepped(page: Page, id: string) {
-  await call(page, "openFilmed", id);
+export async function openStepped(page: Page, id: string, you?: string) {
+  await call(page, "openFilmed", { id, you });
   const comic = page.locator(".story-comic");
   await expect
     .poll(

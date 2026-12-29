@@ -22,6 +22,7 @@ import {
   finalFacing,
   inHand,
   motionEnds,
+  stillAlpha,
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
 import { washOf } from "../../apps/client/src/story/comic/figure-wash";
@@ -40,6 +41,14 @@ const frames = (a: ComicActor, still = false) => {
   return out;
 };
 
+/** A short panel with one actor in it. */
+const panelOf = (a: ComicActor): ComicPanel => ({
+  backdrop: "root-cavern",
+  width: 1,
+  ms: 100,
+  actors: [a],
+});
+
 describe("a figure's legs", () => {
   // Its still stands at its spot, and is what a page fades out with: two that
   // slid down a wave were back on its crest for a moment (23 Dec). It starts
@@ -49,6 +58,8 @@ describe("a figure's legs", () => {
       c.pages.flatMap((p) =>
         p.panels.flatMap((panel) =>
           panel.actors
+            // (One who has gone isn't in its still.)
+            .filter((a) => stillAlpha(a) > 0)
             .map((a) => ({ who: a.who, ...wayAt(a, Infinity) }))
             .filter(({ x, up }) => Math.abs(x) > 0.01 || Math.abs(up) > 0.01)
             .map(({ who, x, up }) => `${c.id} ${p.id}: ${who} ${x}, ${up}`),
@@ -134,6 +145,22 @@ describe("a figure's legs", () => {
 });
 
 describe("how a figure shows and looks", () => {
+  it("a still leaves out who has gone", () => {
+    const leaves = { at: 900, ms: 400 };
+    const gone: ComicActor = {
+      who: "tidefin",
+      pose: "sit",
+      spot: SPOT,
+      leaves,
+    };
+    expect(stillAlpha(gone)).toBe(0);
+    // Its going plays in stills too, and leaves nobody behind: the page fades
+    // out with this still, where two who had gone were back (24 Dec).
+    const plays = { ...gone, leaves: { ...leaves, inStills: true as const } };
+    expect(stillAlpha(plays)).toBe(0);
+    // One of a layer goes by its picture's timing, not twice.
+    expect(stillAlpha({ ...gone, layer: "mid" })).toBe(1);
+  });
   const echo: ComicActor = {
     who: "tidefin",
     pose: "idle",
@@ -259,6 +286,12 @@ describe("a picture that comes, slides and goes", () => {
         },
       }),
     ).toBe(1600);
+    expect(
+      timingEnds({
+        until: 100,
+        tilts: { to: 8, about: { x: 50, y: 90 }, at: 1200, ms: 600 },
+      }),
+    ).toBe(1800);
   });
 
   it("keeps its panel playing until then", () => {
@@ -374,6 +407,57 @@ describe("the poses a comic paints", () => {
       expect(poses).toHaveLength(1);
       expect(facingsOf(poses[0]).toSorted()).toEqual(["down", "left", "up"]);
     }
+  });
+});
+
+describe("what the finale's figures do", () => {
+  const fawn: ComicActor = { who: "fawnfare", pose: "idle", spot: SPOT };
+
+  it("goes down a hole only once it is there, and its still is cut too", () => {
+    const digs = { ...fawn, into: { bottom: 16, at: 1000 } };
+    expect(actorFrame(digs, 984, 968, heldMove).ground).toBeUndefined();
+    expect(actorFrame(digs, 1000, 984, heldMove).ground).toBe(16);
+    expect(actorFrame(digs, Infinity, 984, heldMove, true).ground).toBe(16);
+  });
+
+  it("leans in about its middle, so its feet slide back as its brow comes", () => {
+    const leans: ComicActor = {
+      ...fawn,
+      lean: 30,
+      leans: { at: 500, ms: 400, about: 0.5 },
+    };
+    const at = (ms: number) => actorFrame(leans, ms, ms - 16, heldMove);
+    // Upright and out of the way first, at its data's lean and spot after.
+    expect(at(500).lean).toBe(0);
+    expect(at(500).aside).toBeCloseTo(0.25);
+    expect(at(900)).toMatchObject({ lean: 30, aside: 0 });
+    expect(motionEnds(panelOf(leans))).toBeGreaterThanOrEqual(900);
+  });
+
+  it("changes its coat smoothly, from its own time on", () => {
+    const changes: ComicActor = { ...fawn, changes: { at: 800, ms: 600 } };
+    const seen = frames(changes).map((f) => f.changed);
+    expect(seen[0]).toBe(0);
+    expect(seen.at(-1)).toBe(1);
+    seen.slice(1).forEach((now, i) => {
+      expect(now - seen[i]).toBeGreaterThanOrEqual(0);
+      expect(now - seen[i]).toBeLessThan(0.05);
+    });
+  });
+
+  it("is a crowd as solid as one in the night air, and see-through on a wall", () => {
+    const shape: ComicActor = { ...fawn, silhouette: true };
+    expect(stillAlpha({ ...shape, haze: 0 })).toBe(1);
+    expect(stillAlpha({ ...shape, haze: 0.4 })).toBe(1);
+    expect(stillAlpha(shape)).toBeLessThan(1);
+  });
+
+  it("looks as tall as it does to someone small till its panel's motion ends", () => {
+    const looms: ComicActor = {
+      ...fawn,
+      looms: { from: 2, about: { x: 50, y: 80 }, at: 2000, ms: 800 },
+    };
+    expect(motionEnds(panelOf(looms))).toBeGreaterThanOrEqual(2800);
   });
 });
 

@@ -6,6 +6,7 @@
  */
 import type { MessageKey } from "../../i18n";
 import type {
+  CameraShot,
   Comic,
   ComicActor,
   ComicPage,
@@ -25,6 +26,8 @@ import {
 } from "./comic-timing";
 
 export interface Recap {
+  /** The page's own id, in a comic that looks back more than once. */
+  id?: string;
   /** What happened and what is open, in the narrator's voice. */
   caption: MessageKey;
   /** More lines under it, two at most, each once the last is read. */
@@ -39,6 +42,8 @@ export interface Recap {
   without?: string;
   /** The same place with another sky, if its lines would lie on the moon. */
   backdrop?: ComicPanel["backdrop"];
+  /** Where it looks, if its lines would lie on something where it ended. */
+  camera?: CameraShot;
 }
 
 const MS = 3000;
@@ -100,11 +105,11 @@ function atRest(prop: ComicProp, written: boolean): ComicProp {
 /** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
 function memoryOf(
   panel: ComicPanel,
-  recap: Pick<Recap, "written" | "without" | "backdrop">,
+  recap: Pick<Recap, "written" | "without" | "backdrop" | "camera">,
 ): ComicPanel {
   const { written, without, backdrop = panel.backdrop } = recap;
   const { element } = panel;
-  const { to } = cameraOf(panel);
+  const to = recap.camera ?? cameraOf(panel).to;
   return {
     backdrop,
     element,
@@ -141,7 +146,7 @@ export function previously(
       `previously: ${comic.id}'s page "${page}" has no picture "${without}" to leave out`,
     );
   return {
-    id: "previously",
+    id: recap.id ?? "previously",
     panels: [
       {
         ...memoryOf(panel, recap),

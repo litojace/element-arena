@@ -27,6 +27,18 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-mochi": "Astrabun: 떡 먹을래?",
   "storystickers.face.c4-surprise": "Mystowl: 뭐라고?!",
   "storystickers.face.c4-help": "Astrabun: 살려줘",
+  "storystickers.face.c5-shiny": "Lumoth: 와, 반짝반짝!",
+  "storystickers.face.c5-not-worried": "Sunbara: 걱정 안 돼",
+  "storystickers.face.c5-iconic": "Halcyra: 레전드",
+  "storystickers.face.c5-no-photos": "Prismell: 자기. 사진은 안 돼요",
+  "storystickers.face.c6-hah": "Lumiwick: 하!",
+  "storystickers.face.c6-sorry": "Pyranda: 미안해! 미안해!",
+  "storystickers.face.c6-look-good": "Cindrake: 나 진짜 멋있네, 그치?",
+  "storystickers.face.c6-brave": "Pyranda: 나 용감했어!",
+  "storystickers.face.c7-go": "Voltkit: 가자, 가자, 가자!",
+  "storystickers.face.c7-stuck": "Coilemur와 Voltkit: 붙어 버렸어",
+  "storystickers.face.c7-sigh": "Crackle: …하아",
+  "storystickers.face.c7-sock": "Coilemur: 어디에나 양말이 붙어 있어",
   "storystickers.face.finale-note": "Fawnfare: 도!",
   "storystickers.face.finale-hug": "Cragmuff와 Fawnfare: 꼬옥",
   "storystickers.face.finale-hic": "Fawnfare: 딸꾹",
@@ -43,6 +55,15 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-c4": "꿈나라 스티커",
   "storystickers.pack.stickers-c4.text":
     "4장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 간식 포함, 낮잠은 선택",
+  "storystickers.pack.stickers-c5": "프리즘 산책로 스티커",
+  "storystickers.pack.stickers-c5.text":
+    "5장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 사진은 안 되지만 스티커는 돼요",
+  "storystickers.pack.stickers-c6": "촛농 봉우리 스티커",
+  "storystickers.pack.stickers-c6.text":
+    "6장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 하나는 사과 중이에요. 그것도 두 번",
+  "storystickers.pack.stickers-c7": "코일 공방 스티커",
+  "storystickers.pack.stickers-c7.text":
+    "7장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 양말 한 짝이 없나요? 여기부터 찾아봐요",
   "storystickers.pack.stickers-finale": "높은음 스티커",
   "storystickers.pack.stickers-finale.text":
     "최종장 만화 속 표정 네 개. 채팅, 전투, 광장에서 쓸 수 있어요. 누군지 알죠? 스포 금지",

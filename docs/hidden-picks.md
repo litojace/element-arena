@@ -153,6 +153,41 @@ battle, on the briefing, in the picker and on the Lobby's party stage
   They were made for the game (Nov 2026) as 256 px WebP files in
   `apps/client/public/assets/avatars/`, about 12 KB each. All are free.
   A new player has `ea-avatar-001` until they choose.
+- **Comic, the friends' portraits** (22 Dec, for story mode):
+  `ea-avatar-078` to `095`, one a champion, with the look it keeps for a
+  friend. You wear one once that champion has given you two hearts
+  (`FRIEND_AVATAR_HEARTS`; docs/story-server.md, "Friendship").
+  - **The lock is the database's.** `arena_set_avatar` (migration 20261228110000) refuses one unless the player has the claim
+    `friend:<champion>:2`, which only the game server writes when it saves a
+    won stage. There is no other way to save a library avatar, so nothing
+    the client sends can open one.
+  - **The picker** (`apps/client/src/screens/avatar-picker.ts`) shows the
+    style once the story has introduced a champion, with the champions met
+    so far; while story mode is off nobody has met any, so there is no
+    Comic style. A locked portrait says how many hearts are missing.
+  - **Older apps** (1.0 to 1.2) and the iPhone app built while story mode is
+    off (docs/ios-app.md) don't know these ids: they show the default avatar
+    for a player who wears one.
+  - **Drawn by the game** (`apps/client/src/story/friend-portraits/`): the
+    champion's live rig, with a pose, a face and a prop from its row in
+    `friend-faces.ts`. One command repaints all 18; look at each at 28 px
+    and at 3x, then commit the pictures:
+
+    ```bash
+    npx playwright test --config scripts/friend-portraits/playwright.config.ts
+    ```
+
+  - **When a champion's body is redesigned** (all 18 are, for version 2.0),
+    the command is not enough: colours follow the rig, but each row is
+    fitted by hand to the body it was drawn for. Go through its row: the
+    mouth and marks it hides (`hide`, by their exact path: the painter stops
+    and names one it can't find), where its eyes, mouth and cheeks sit, how
+    each arm turns, where the prop meets the paw, and which ears or horns
+    shrink to stay in the circle. Mossloth's arm, Coilemur's tail,
+    Duskveil's staff and Lumoth's antennae are drawn by hand for the
+    portrait: draw them again to match.
+  - Tests: `tests/integration/player-avatars.test.ts` (the lock),
+    `tests/visual/friend-avatars.spec.ts` (the picker, six languages).
 - **Choosing:** the player card's **Avatar** tab shows one style at a
   time; a tap wears an avatar and it is saved at once (`/api/account/avatar`).
 - **Storage:** `arena_profiles.avatar`, from migration

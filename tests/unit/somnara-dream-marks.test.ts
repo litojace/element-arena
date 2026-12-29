@@ -64,7 +64,7 @@ describe("what a dream shows over the raiders' heads", () => {
     const twin = { dream: { ...dream, partnerId: "p2" } };
     expect(plaqueNow(deck(10, twin, { ...view, hidden: [0, 2] }))).toEqual({
       playerId: "p2",
-      runes: ["hidden", "moon", "hidden"],
+      signs: ["hidden", "moon", "hidden"],
       backwards: false,
     });
     expect(plaqueNow(deck(10, twin, { ...view, hidden: [1] }))?.playerId).toBe(
@@ -75,6 +75,18 @@ describe("what a dream shows over the raiders' heads", () => {
     const tide = { warnings: [{ kind: "dream-tide", id: 9, targetId: "p2" }] };
     expect(
       plaqueNow(deck(10, tide, { id: 9, runes: ["moon"], tide: true })),
-    ).toEqual({ playerId: "p2", runes: ["moon"], backwards: false });
+    ).toEqual({ playerId: "p2", signs: ["moon"], backwards: false });
+  });
+  it("ends a story's own dream on the mochi, first when read backwards", () => {
+    const its = { ...view, mochi: true };
+    expect(plaqueNow(deck(10, { dream }, its))?.signs).toEqual([
+      "star",
+      "moon",
+      "circle",
+      "mochi",
+    ]);
+    expect(
+      plaqueNow(deck(10, { dream }, { ...its, backwards: true }))?.signs[0],
+    ).toBe("mochi");
   });
 });

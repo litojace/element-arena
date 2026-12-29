@@ -3,14 +3,22 @@ import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
 import c2 from "./c2-zh-Hans";
 import c3 from "./c3-zh-Hans";
+import c4 from "./c4-zh-Hans";
 import c5 from "./c5-zh-Hans";
+import c6 from "./c6-zh-Hans";
+import c7 from "./c7-zh-Hans";
 import type { story } from "./en";
+import finale from "./finale-zh-Hans";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
   ...c3,
+  ...c4,
   ...c5,
+  ...c6,
+  ...c7,
+  ...finale,
 
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",
@@ -29,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "还剩 {n} 个回响",
   "story.hud.echoes.other": "还剩 {n} 个回响",
   "story.hud.beat": "打倒所有回响！",
+  "story.hud.escort.mortar": "保护好石臼！",
+  "story.hud.escort.fawnfare": "保护好它！",
   "story.brief.label": "关卡简报",
   "story.brief.waves.one":
     "一波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
@@ -47,6 +57,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "大招充能快四倍。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",
+  "story.result.kickerFinale": "剧情 · {finale} · {stage}",
   "story.stage.main": "第{n}关",
   "story.stage.side": "支线第{n}关",
   "story.stage.encore": "{stage} · 返场",
@@ -117,6 +128,9 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "用 {n} 种不同元素的英雄各赢一局",
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
   "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
+  "story.goal.noNoteMissed": "一个音都不漏",
+  "story.goal.bumpBack": "被撞后半秒内撞回去",
+  "story.goal.landsUnder": "{s} 秒内让它撞到你",
   "story.goal.championOf": "用{names}获胜",
 };
 export default lines;

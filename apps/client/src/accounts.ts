@@ -128,6 +128,8 @@ import type { AdminPanel, AdminView } from "./admin-panel";
 import "./admin-panel.css";
 import { openProfile, type ProfileScreen } from "./screens/profile";
 import { openFriendCard } from "./screens/friend-card";
+import { friendLevels, loadFriendsMet } from "./story/friends-met";
+import { storyScreensAllowed } from "./story/story-flag";
 import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
@@ -2594,6 +2596,7 @@ export class AccountUI {
             email: this.session?.user.email ?? undefined,
             fighter: this.hooks.selectedCharacter?.() ?? "voltkit",
             avatar: this.avatar,
+            friends: friendLevels(a.id),
             canUsePhoto: this.canUsePhoto(),
             look: this.raidLook,
             looks: this.economy?.looks,
@@ -2691,6 +2694,10 @@ export class AccountUI {
         this.profileScreen?.refresh(),
       );
     }
+    if (storyScreensAllowed())
+      void loadFriendsMet(accountId, (path) => this.api(path)).then(() =>
+        this.profileScreen?.refresh(),
+      );
     // Whether the account owns a store purchase, for the delete warning.
     void loadFounder(this.founderDeps()).then(() =>
       this.profileScreen?.refresh(),

@@ -36,6 +36,10 @@ const STAR_CUES = ["star-1", "star-2", "star-3", "star-fly", "stars-all"];
  * in full (PR #1505, 21 Dec). The recipes' noise makes them vary by about
  * a decibel from one rendering to the next. A set's are beside it, in
  * files/<set>.levels.json.
+ *
+ * The Keepers' notes' (22 Dec) leave out the last stages after the bus: that
+ * rendering reads star-1 5 dB over its row, file and recipe alike, so compare
+ * a note only with its own recipe.
  */
 type Level = {
   phone: number;
@@ -95,7 +99,7 @@ describe("the story's recorded sounds", () => {
       const row = credits.split("\n").find((l) => l.includes(`${id}.m4a`));
       expect(row, `${id} in CREDITS.md`).toBeDefined();
       expect(row, id).toMatch(/https:\/\/opengameart\.org\/content\//);
-      expect(row, id).toMatch(/\| CC0 \|$/);
+      expect(row, id).toMatch(/\| CC0 +\|$/);
     }
     // No row names another licence.
     for (const row of credits.split("\n").filter((l) => l.startsWith("| `")))
@@ -116,6 +120,16 @@ describe("the story's recorded sounds", () => {
     // On a phone, the hum and the sour note 6 dB under the burst.
     expect(phone("story-hum")).toBeLessThanOrEqual(phone("story-burst") - 6);
     expect(phone("story-sour")).toBeLessThanOrEqual(phone("story-burst") - 6);
+  });
+
+  it("gives Lumoth a small yawn of its own, under the great one", () => {
+    expect(COMIC_CUES.smallYawn.recording).toBe("story-small-yawn");
+    // About 2 dB under Snoozaku's, and shorter (the same bit rate in both).
+    expect(phone("story-small-yawn")).toBeLessThan(phone("story-yawn") - 1);
+    expect(phone("story-small-yawn")).toBeGreaterThan(phone("story-yawn") - 5);
+    expect(statSync(file("story-small-yawn")).size).toBeLessThan(
+      statSync(file("story-yawn")).size * 0.85,
+    );
   });
 
   it("fetches and decodes each once, and only those asked for", async () => {

@@ -35,7 +35,7 @@ async function picture(name: string) {
  * Have `id`'s art ready for its rig to take. If its picture can't be had,
  * the rig paints it in code, as in a raid.
  */
-async function holdKeeperArt(id: KeeperArtId) {
+export async function holdKeeperArt(id: KeeperArtId) {
   const { boss, key } = KEEPER_ART[id];
   if (bossRedesignOf(boss)) return; // Its design ships a page of its own.
   if (prepaintedKeys().includes(key)) return;

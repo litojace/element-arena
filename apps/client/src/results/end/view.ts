@@ -12,6 +12,7 @@ import type { RaidBossId } from "../../../../../packages/shared/src/raid";
 import type { StoryPayout } from "../../../../../packages/shared/src/story/rewards";
 import type { StoryChapter } from "../../../../../packages/shared/src/story/types";
 import type { IconName } from "../../menu-icons";
+import type { FriendUp } from "../../story/friend-ups";
 
 /** How it ended for you: a place in a free-for-all is neither. */
 export type Mood = "win" | "loss" | "fine";
@@ -102,6 +103,10 @@ export interface StoryPart {
   goals: StarGoal[];
   /** Cosmetics the first clear gave (their ids). */
   items: readonly string[];
+  /** The stage whose first clear this was: the Keeper's note it gave, if any. */
+  firstClearOf?: string;
+  /** The friendships this win raised. */
+  friends: readonly FriendUp[];
   /** The stage's chapter: its chests' looks. */
   chapter?: StoryChapter;
   /** Star chests this fight opened, what was in each, and its titles' names. */

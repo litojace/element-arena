@@ -3,14 +3,22 @@ import type { Lines } from "../../define";
 import c1 from "./c1-ko";
 import c2 from "./c2-ko";
 import c3 from "./c3-ko";
+import c4 from "./c4-ko";
 import c5 from "./c5-ko";
+import c6 from "./c6-ko";
+import c7 from "./c7-ko";
 import type { story } from "./en";
+import finale from "./finale-ko";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
   ...c3,
+  ...c4,
   ...c5,
+  ...c6,
+  ...c7,
+  ...finale,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",
@@ -29,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "남은 에코 {n}",
   "story.hud.echoes.other": "남은 에코 {n}",
   "story.hud.beat": "에코를 전부 쓰러뜨려요!",
+  "story.hud.escort.mortar": "절구를 지켜요!",
+  "story.hud.escort.fawnfare": "그 아이를 지켜요!",
   "story.brief.label": "스테이지 안내",
   "story.brief.waves.one":
     "에코 한 무리: 캐릭터의 복제본이라 스킬도 전부 써요. 모두 돌려보내요.",
@@ -47,6 +57,7 @@ const lines: Lines<typeof story> = {
   "story.rule.ultimate-overload": "궁극기가 네 배 빨리 차요.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
+  "story.result.kickerFinale": "스토리 · {finale} · {stage}",
   "story.stage.main": "스테이지 {n}",
   "story.stage.side": "서브 스테이지 {n}",
   "story.stage.encore": "{stage} · 앙코르",
@@ -120,6 +131,9 @@ const lines: Lines<typeof story> = {
   "story.goal.roundElements": "서로 다른 속성으로 {n}라운드 승리",
   "story.goal.escortAbove.mortar": "절구 체력을 끝까지 {pct}% 넘게 지키기",
   "story.goal.escortAbove.fawnfare": "끝까지 체력 {pct}% 넘게 지켜 주기",
+  "story.goal.noNoteMissed": "음을 하나도 놓치지 않기",
+  "story.goal.bumpBack": "박치기를 받으면 0.5초 안에 되받아 주기",
+  "story.goal.landsUnder": "{s}초 안에 박치기 맞아 주기",
   "story.goal.championOf": "{names}(으)로 승리",
 };
 export default lines;

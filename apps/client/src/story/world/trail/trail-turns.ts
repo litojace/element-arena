@@ -15,6 +15,12 @@ export const TRAIL_TURNS: Readonly<Record<string, string>> = {
   c2: "c2-t8",
   // Every lantern of the Gardens is out until Inkpurr gives the light back.
   c3: "c3-t8",
+  // The Glare lies on the Promenade until Prismell is won.
+  c5: "c5-t8",
+  // The Terrace's braziers are cold until Lumiwick lands.
+  c6: "c6-t8",
+  // The hall under the Coliseum sleeps until First Tussle wakes it.
+  finale: "finale-t5",
 };
 
 /** What the name of a picture from before ends in. */

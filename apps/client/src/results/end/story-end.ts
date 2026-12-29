@@ -1,16 +1,19 @@
 /** The end of a story stage: a match, a raid floor or a Keeper's phase. */
 import type { Fighter, Snapshot } from "@arena/shared";
 import { storyStage } from "../../../../../packages/shared/src/story/catalog";
+import { escortLostLine } from "../../../../../packages/shared/src/story/escort";
 import { storyLineKey } from "../../../../../packages/shared/src/story/lines";
 import type { StoryResultMessage } from "../../../../../packages/shared/src/story/result";
 import {
   stageRef,
   type StoryPayout,
 } from "../../../../../packages/shared/src/story/rewards";
+import { floorGameOf } from "../../../../../packages/shared/src/story/types";
 import type { Journey } from "../../../../../packages/shared/src/journey";
 import { titleName } from "../../cosmetic-names";
 import { t } from "../../i18n";
 import { seatTeam } from "../../room/pick-room-data";
+import { friendUps } from "../../story/friend-ups";
 import { keeperHolding } from "../../story/keeper-phase";
 import { stageKicker } from "../../story/stage-label";
 import { goalText } from "../../story/story-goal-words";
@@ -98,6 +101,8 @@ function storyPart(
       isNew: has(added, i),
     })),
     items: paidFor(paid, "stage").flatMap((p) => p.items),
+    firstClearOf: paidFor(paid, "stage").length ? stageId : undefined,
+    friends: friendUps(paid),
     chapter: at?.chapter,
     chests: paidFor(paid, "chest").map((p) => ({
       stars: chestStars(p.ref),
@@ -121,13 +126,28 @@ function saveStatus(
     : { tone: "busy", text: t("story.result.saving") };
 }
 
-/** Lost: nothing is. Won: a Keeper's own line ("Cragmuff sits down."). */
-function noteOf(s: Snapshot, won: boolean): Note | undefined {
-  if (!won) return { text: t("story.result.lostNote") };
+/** The story line the room ended on; any other message is none of ours. */
+const lastLine = (s: Snapshot) => {
   const said = s.raid?.message ?? "";
-  return keeperHolding(s.raid) && storyLineKey(said)
-    ? { text: storyLine(said) }
-    : undefined;
+  return storyLineKey(said) ? storyLine(said) : undefined;
+};
+/** How it ended; a floor game won says so itself ("Tussle: a draw."). */
+function titleOf(s: Snapshot, stageId: string, won: boolean) {
+  if (!won) return t("story.result.lost");
+  const kind = storyStage(stageId)?.stage.kind;
+  return (
+    (kind && floorGameOf(kind) && lastLine(s)) || t("story.result.cleared")
+  );
+}
+/** Lost: nothing is, or what a friend said as the stage was. Won: a
+ *  Keeper's own line ("Cragmuff sits down."). */
+function noteOf(s: Snapshot, won: boolean): Note | undefined {
+  if (!won) {
+    const friend = escortLostLine(s.raid?.message);
+    return { text: friend ? storyLine(friend) : t("story.result.lostNote") };
+  }
+  const said = keeperHolding(s.raid) ? lastLine(s) : undefined;
+  return said ? { text: said } : undefined;
 }
 const castOf = (s: Snapshot, me: Fighter, won: boolean) =>
   s.raid
@@ -180,7 +200,7 @@ export function storyEnd({
       word: stageKicker(story.stageId, story.encore),
       place: "",
     },
-    title: t(won ? "story.result.cleared" : "story.result.lost"),
+    title: titleOf(s, story.stageId, won),
     line: t("story.result.time", {
       time: clock(result?.seconds ?? s.raid?.elapsed ?? s.time),
     }),

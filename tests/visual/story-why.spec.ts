@@ -19,7 +19,10 @@ import {
 } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { storyWordIds } from "../helpers/story-words";
-import type { StoryReward } from "../../packages/shared/src/story/types";
+import {
+  floorGameOf,
+  type StoryReward,
+} from "../../packages/shared/src/story/types";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -64,9 +67,11 @@ const ROOMS = [
   "c1-t8",
   "c2-t2",
   "c3-t2",
+  "c4-t4",
+  "c4-t7",
 ];
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
-const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2"];
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2", "c4-t4"];
 
 /** On how many lines the words of `of` stand. */
 const linesOf = (of: Locator) =>
@@ -285,6 +290,37 @@ for (const size of SIZES)
       await page.close();
     });
 
+/** The story's last stage gives a Keeper's note too (docs/keeper-notes.md). */
+const KEEPER_STAGE = STORY_CHAPTERS[0]!.finale;
+for (const size of SIZES)
+  for (const lang of ["en", "es", "vi"] as const)
+    test(`a card with four prizes and a note is whole (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await wholeCard(browser, info, {
+        size,
+        lang,
+        stageId: KEEPER_STAGE,
+        state: stateOf(KEEPER_STAGE, (id) => (id === KEEPER_STAGE ? 0 : 1)),
+        name: `why-map-prizes-note-${lang}-${size.name}`,
+        firstClear: FOUR_PRIZES,
+      });
+      await expect(page.locator(".wm-card .note-chip")).toBeVisible();
+      const prizes = page.locator(".wm-card .wm-prize");
+      await expect(prizes).toHaveCount(4);
+      for (const prize of await prizes.all()) {
+        const { width, height } = (await prize.boundingBox())!;
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+      }
+      expect(
+        await layoutProblems(page, {
+          phone: size.width < 1000,
+          inset: size.inset,
+        }),
+      ).toEqual([]);
+      await page.close();
+    });
+
 for (const size of SIZES)
   for (const lang of ["en", "es", "vi"] as const) {
     for (const stageId of ROOMS)
@@ -421,8 +457,16 @@ for (const { id: lang } of LOCALES)
     await page.close();
   });
 
-/** The stages that say what wins them: a Keeper's, in each chapter the game has (stage-win.ts). */
+/**
+ * The stages that say what wins them (stage-win.ts): a Keeper's, in each
+ * chapter the game has, on its goal; a floor game's, as its card's heading
+ * (story-floor-card.ts).
+ */
 const WINS = storyWordIds(MESSAGES.en, "story.win.").inGame;
+const isFloorGame = (stageId: string) =>
+  STORY_CHAPTERS.some((c) =>
+    c.stages.some((s) => s.id === stageId && floorGameOf(s.kind)),
+  );
 
 for (const stageId of WINS)
   for (const size of SIZES)
@@ -438,7 +482,9 @@ for (const stageId of WINS)
         });
         await openStageRoom(page, stageId, lang);
         if (size.inset) await setInsets(page, size.inset);
-        const goal = page.locator(".rc-goal p");
+        const goal = page.locator(
+          isFloorGame(stageId) ? "#arena-overlay h2" : ".rc-goal p",
+        );
         await expect(goal).toHaveText(
           MESSAGES[lang][`story.win.${stageId}` as "story.win.c1-t8"],
         );

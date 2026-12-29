@@ -7,12 +7,18 @@ import {
   storyStage,
 } from "../../packages/shared/src/story/catalog";
 import {
+  FRIENDSHIP_REWARDS,
+  FRIEND_LEVELS,
+  friendRef,
+} from "../../packages/shared/src/story/friendship";
+import {
   chestRef,
   payoutOf,
   stageRef,
 } from "../../packages/shared/src/story/rewards";
 import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
+import { rememberDelays } from "./asked-delays";
 import { expectNoFontFallback } from "./font-fallback";
 import {
   exposeBattleGame,
@@ -46,6 +52,7 @@ async function openStage(
 ) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__storyResultsGame");
+  await rememberDelays(page);
   const errors = await openHub(page);
   await page.evaluate(
     ({ stageId, mode }) => {
@@ -164,7 +171,7 @@ test("a won stage says its goals, then what the server saved", async ({
   const delays = await page
     .locator(".rx-goals .is-met .story-star-won")
     .evaluateAll((stars) =>
-      stars.map((s) => s.getAnimations()[0]?.effect?.getTiming().delay),
+      stars.map((s) => (window as any).__askedDelays.get(s)),
     );
   expect(delays).toHaveLength(2);
   expect(delays[1]).toBe(900);
@@ -489,11 +496,12 @@ test("a chest opened by the win gets its own beat", async ({
   const card = page.locator("#arena-overlay .rx-chest");
   await expect(card).toHaveCount(1);
   // Its beat comes after all three stars' glow: every fade timed later.
-  const timing = await card.evaluate((c) =>
-    c
-      .getAnimations({ subtree: true })
-      .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
-  );
+  const timing = await card.evaluate((c) => {
+    const asked: WeakMap<Element, number> = (window as any).__askedDelays;
+    return [c, ...c.querySelectorAll("*")]
+      .filter((e) => asked.has(e))
+      .map((e) => asked.get(e)!);
+  });
   expect(timing.length).toBeGreaterThanOrEqual(4);
   expect(Math.min(...timing)).toBeGreaterThan(1500);
   await showOver(page);
@@ -508,6 +516,51 @@ test("a chest opened by the win gets its own beat", async ({
   expect(errors).toEqual([]);
   await page.close();
 });
+
+// The most at once: a Keeper's first clear, its note and both leads' third
+// hearts with their shards. The smallest phone shows it all, in every
+// chapter, with nothing to scroll to. (The finale ends with no Keeper, but a
+// level still owed is paid at the next win: friendship.ts, friendPayoutsDue.)
+for (const lang of ["es", "vi"] as const)
+  for (const { id, finale, leads } of STORY_CHAPTERS)
+    test(`${id}'s Keeper raises its leads' friendships, in sight (${lang})`, async ({
+      browser,
+    }, info) => {
+      const page = await browser.newPage({ viewport: SMALL });
+      const errors = await openStage(page, lang, finale, "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      await tell(page, {
+        stageId: finale,
+        encore: false,
+        status: "saved",
+        stars: 0b011,
+        seconds: 142,
+        recorded: {
+          stars: 0b011,
+          added: 0b011,
+          encore: false,
+          paid: [
+            payoutOf(stageRef(finale), storyStage(finale)!.stage.firstClear),
+            ...leads.flatMap((lead) =>
+              FRIEND_LEVELS.map((level) =>
+                payoutOf(friendRef(lead, level), FRIENDSHIP_REWARDS[level]),
+              ),
+            ),
+          ],
+        },
+      });
+      await expect(page.locator(".friend-row li")).toHaveCount(leads.length);
+      await showOver(page);
+      await settle(page);
+      const name = `story-results-friends-${id}-${lang}`;
+      await snap(page, info, name);
+      expect(
+        await resultsProblems(page, { inset: NO_INSET, touch: true }),
+      ).toEqual([]);
+      await expectMarksWhole(page, name);
+      expect(errors).toEqual([]);
+      await page.close();
+    });
 
 /** A tap shows the rest of the show at once, and it stays shown. */
 test("a tap finishes the stars and the chest", async ({ browser }) => {

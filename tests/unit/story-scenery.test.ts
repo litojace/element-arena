@@ -18,13 +18,19 @@ import {
   BACKDROPS,
   BACKDROP_FILES,
 } from "../../apps/client/src/story/comic/backdrops";
-import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
+import {
+  GUESTS,
+  isGuest,
+  type GuestId,
+} from "../../apps/client/src/story/comic/cast";
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
+import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { STORY_COURTS } from "../../apps/client/src/story/court/story-courts";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
@@ -42,6 +48,9 @@ const made = SCENERY_SETS.flatMap((s) => [
   ...Object.keys(s.pictures),
   ...Object.keys(s.soft ?? {}),
 ]);
+
+/** A place that is another one at another hour: it follows its painter. */
+const SAME_ROAD: Partial<Record<string, string>> = { "vale-night": "vale" };
 
 describe("the story comic's painted scenery", () => {
   it.each(SCENERY_SETS.map((s) => s.id))(
@@ -81,7 +90,8 @@ describe("the story comic's painted scenery", () => {
       );
       expect(files.filter((f: string) => f.endsWith("/sets.ts"))).toEqual([]);
       for (const other of SCENERY_SETS)
-        if (other.id !== id) expect(files).not.toContain(painterOf(other.id));
+        if (other.id !== id && other.id !== SAME_ROAD[id])
+          expect(files).not.toContain(painterOf(other.id));
     }
     // The Vale's parts are followed through its imports.
     expect(inputFiles("vale")).toContain(
@@ -120,7 +130,9 @@ describe("the story comic's painted scenery", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
     // picture is in a backdrop, in a panel of some comic, in a hand, or
     // always with someone who is in one (the Captain's teacup).
-    const held = COMICS.flatMap(({ pages }) => pages)
+    const comics = COMICS;
+    const held = comics
+      .flatMap(({ pages }) => pages)
       .flatMap(({ panels }) => panels)
       .flatMap(({ actors }) => actors)
       .flatMap(({ who, has }) => [
@@ -133,9 +145,19 @@ describe("the story comic's painted scenery", () => {
           (pieces ?? []).map((piece) => piece.picture),
         ),
       ),
-      ...COMICS.flatMap(propPicturesFor),
+      ...comics.flatMap(propPicturesFor),
+      // Sunglasses on a face (ComicActor.glasses).
+      ...comics.flatMap(({ pages }) =>
+        pages
+          .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
+          .flatMap(({ glasses }) => (glasses ? glassesPictures(glasses) : [])),
+      ),
       ...held,
     ]);
+    // A story court's floor, world and what stands on it (story-courts.ts).
+    for (const { floor, world, stones, lights } of Object.values(STORY_COURTS))
+      for (const name of [floor, world, stones.sheet, lights.sheet])
+        shown.add(name);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
   });
 
@@ -213,17 +235,21 @@ describe("the story comic's painted scenery", () => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
           // The painters (the comic's, and those that borrow them: the
-          // trails', the stickers', the Spire's far towers').
+          // trails', the stickers', the friends' portraits', the Spire's far
+          // towers').
           return path.endsWith("story/comic/scenery/paint") ||
             path.endsWith("story/world/trail/paint") ||
             path.endsWith("story/stickers/paint") ||
+            path.endsWith("story/friend-portraits") ||
             path.endsWith("results/stage/towers/paint")
             ? []
             : importers(path);
         // (A "./paint/" import counts only beside the scenery: the Plaza's
         // painters are another folder of that name, plaza-painted.test.ts.)
         const text = /\.ts$/.test(e.name) ? readFileSync(path, "utf8") : "";
-        return /(from|import\()\s*["'][^"']*scenery\/paint\//.test(text) ||
+        return /(from|import\()\s*["'][^"']*(scenery\/paint|friend-portraits)\//.test(
+          text,
+        ) ||
           (path.includes("story/comic/scenery/") &&
             /(from|import\()\s*["']\.\/paint\//.test(text))
           ? [path]

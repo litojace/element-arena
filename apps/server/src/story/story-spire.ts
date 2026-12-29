@@ -7,11 +7,14 @@ import type {
   Ability,
   Fighter,
   Input,
+  Vec,
 } from "../../../../packages/shared/src/index.js";
+import type { spireEchoSpawnCandidate } from "../../../../packages/shared/src/spire-court.js";
 import { STORY_ESCORT_NAMES } from "../../../../packages/shared/src/story/names.js";
 import { SPIRE_ROOMS, type SpireArena } from "../spire.js";
 import { StoryEscort } from "./escort.js";
 import { storyRoom } from "./story-arena.js";
+import { underTheBar, waveSpotFault } from "./wave-spots.js";
 
 const storySpireRooms = new Map<number, ReturnType<typeof storySpireClass>>();
 /** A zone's room, as every one of them is: the Spire's rules (SpireRules) on its raid. */
@@ -71,6 +74,20 @@ const storySpireClass = (zone: number) =>
     /** No wave before the escort's own opening is done. */
     protected override floorWaits() {
       return !!this.escort?.opens;
+    }
+
+    private get player() {
+      return this.players.find((p) => p.id === this.story.start.playerId);
+    }
+    /** In the player's view, clear of the wave bar, of each other's names and of the touch buttons (wave-spots.ts). */
+    protected override echoSpot(
+      ...tried: Parameters<typeof spireEchoSpawnCandidate>
+    ) {
+      const spot = super.echoSpot(...tried);
+      return this.player ? underTheBar(spot, this.player.y) : spot;
+    }
+    protected override spotFault(spot: Vec, others: readonly Vec[]) {
+      return waveSpotFault(spot, others, this.player);
     }
 
     /** The stage is lost with its escort, whatever the floor says. */

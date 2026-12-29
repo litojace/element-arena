@@ -4,16 +4,22 @@
 // its call has run out or Snoozaku has woken, and never cuts.
 import type { Snapshot } from "@arena/shared";
 import type { DreamRune } from "../../../../packages/shared/src/raid";
+import {
+  dreamSigns,
+  type DreamSign,
+} from "../../../../packages/shared/src/raid-somnara";
 import { Lingering } from "../lingering";
 
 /** How long a plaque, called pad's light takes to go (s). */
 export const DREAM_MARK_GOES = 0.3;
 
+/** What a coin on the plaque shows. */
+export type PlaqueSign = DreamSign | "hidden";
 export interface Plaque {
   /** Whose head it is over. */
   playerId: string;
-  /** The runes as this raider may see them. */
-  runes: (DreamRune | "hidden")[];
+  /** The runes as this raider may see them, a story's mochi with them. */
+  signs: PlaqueSign[];
   backwards: boolean;
 }
 /**
@@ -39,8 +45,8 @@ export function plaqueNow(state: Snapshot): Plaque | undefined {
   if (!playerId) return;
   return {
     playerId,
-    runes: view.runes.map((rune, i) =>
-      view.hidden?.includes(i) ? "hidden" : rune,
+    signs: dreamSigns(view).map((sign, i) =>
+      view.hidden?.includes(i) ? "hidden" : sign,
     ),
     backwards: !!view.backwards,
   };

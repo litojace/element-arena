@@ -1315,27 +1315,215 @@ const GFX = (() => {
         g.fill();
       }),
     );
-  /** Reeds and cattails at the water's edge. */
+  /**
+   * One reed blade rooted at (x, y), `h` tall: widest above its foot, tapering
+   * to a point, its tip carried `lean` px to the side. Lit from the top left:
+   * a pale edge up its left, its foot in the clump's own shade.
+   */
+  function reedBlade(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    h: number,
+    lean: number,
+    half: number,
+    col: string,
+  ) {
+    const tx = x + lean,
+      ty = y - h + Math.abs(lean) * 0.3,
+      mx = x + lean * 0.25,
+      my = y - h * 0.62;
+    const path = () => {
+      g.beginPath();
+      g.moveTo(x - half * 0.45, y);
+      g.quadraticCurveTo(mx - half * 1.5, my, tx, ty);
+      g.quadraticCurveTo(mx + half * 1.5, my, x + half * 0.45, y);
+      g.closePath();
+    };
+    path();
+    g.strokeStyle = dk(col, 0.55);
+    g.lineWidth = 1.5;
+    g.stroke();
+    const fill = g.createLinearGradient(0, y - h, 0, y);
+    fill.addColorStop(0, lt(col, 0.22));
+    fill.addColorStop(0.5, col);
+    fill.addColorStop(1, dk(col, 0.42));
+    g.fillStyle = fill;
+    g.fill();
+    g.strokeStyle = rgba(lt(col, 0.6), 0.6);
+    g.lineWidth = 0.7;
+    g.beginPath();
+    g.moveTo(x - half * 0.2, y - h * 0.22);
+    g.quadraticCurveTo(mx - half * 0.55, my, tx, ty);
+    g.stroke();
+  }
+  /** A cattail: a round stalk, its brown velvet head and the dry spike over it. */
+  function cattail(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    h: number,
+    lean: number,
+    head: number,
+  ) {
+    const tx = x + lean,
+      ty = y - h,
+      stalk = "#7fa64c";
+    for (const [w, c] of [
+      [2.8, dk(stalk, 0.55)],
+      [1.5, stalk],
+    ] as const) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + lean * 0.2, y - h * 0.6, tx, ty);
+      g.stroke();
+    }
+    g.save();
+    g.translate(tx, ty);
+    g.rotate((lean / h) * 1.5);
+    // The spike first, so the head sits over its foot.
+    g.strokeStyle = "#8a6a3a";
+    g.lineWidth = 1.3;
+    g.beginPath();
+    g.moveTo(0, 1);
+    g.lineTo(0, -7);
+    g.stroke();
+    rr(g, -2.4, -1, 4.8, head, 2.4);
+    g.strokeStyle = "#3d2414";
+    g.lineWidth = 1.4;
+    g.stroke();
+    const velvet = g.createLinearGradient(-2.4, 0, 2.4, 0);
+    velvet.addColorStop(0, "#a9693a");
+    velvet.addColorStop(0.35, "#925630");
+    velvet.addColorStop(1, "#573018");
+    g.fillStyle = velvet;
+    g.fill();
+    g.strokeStyle = "rgba(255,222,170,.55)";
+    g.lineWidth = 0.9;
+    g.beginPath();
+    g.moveTo(-1.1, 1.6);
+    g.lineTo(-1.1, head * 0.55);
+    g.stroke();
+    g.restore();
+  }
+  /** The shallows round a clump's feet, laid in once its blades are drawn:
+   * the feet take the water's colour as they go under and are lost in it (no
+   * stem ends in a cut), over a soft shade deepest under the blades. The
+   * pond draws the ripples, live. */
+  function reedWater(g: CanvasRenderingContext2D) {
+    const below = (mode: GlobalCompositeOperation, rgb: string, a: number) => {
+      const depth = g.createLinearGradient(0, -7, 0, 6);
+      depth.addColorStop(0, `rgba(${rgb},0)`);
+      depth.addColorStop(1, `rgba(${rgb},${a})`);
+      g.globalCompositeOperation = mode;
+      g.fillStyle = depth;
+      g.fillRect(-42, -7, 84, 21);
+    };
+    g.save();
+    below("source-atop", "38,120,128", 0.75);
+    below("destination-out", "0,0,0", 1);
+    g.globalCompositeOperation = "destination-over";
+    for (const [x, y, r, a] of [
+      [0, 1, 25, 0.4],
+      [-8, 2.4, 17, 0.2],
+      [10, 0.6, 16, 0.2],
+    ]) {
+      g.save();
+      g.translate(x, y);
+      g.scale(1, 0.34);
+      const shade = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      shade.addColorStop(0, `rgba(12,62,72,${a})`);
+      shade.addColorStop(0.55, `rgba(12,62,72,${a * 0.7})`);
+      shade.addColorStop(1, "rgba(12,62,72,0)");
+      g.fillStyle = shade;
+      g.beginPath();
+      g.arc(0, 0, r, 0, 7);
+      g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+  /** Each clump's build (PLAZA_DECOR's seeds): its size, which way its taller
+   * side stands, and where across it the front cattails are, and their height. */
+  const REED_CLUMPS: Record<
+    number,
+    { size: number; flip: 1 | -1; front: readonly [number, number][] }
+  > = {
+    1: { size: 1, flip: 1, front: [[-0.22, 43]] },
+    2: { size: 0.78, flip: -1, front: [[-0.36, 36]] },
+    3: { size: 0.94, flip: 1, front: [[0.42, 36]] },
+  };
+  /** Reeds and cattails in a clump in the shallows: rooted close together,
+   * fanning out as they climb, the back ones first. */
   const reeds = (seed = 1) =>
     memo(`reeds:${seed}`, () =>
-      sprite(70, 80, 35, 74, (g: CanvasRenderingContext2D) => {
+      sprite(84, 92, 42, 78, (g: CanvasRenderingContext2D) => {
+        const { size, flip, front } = REED_CLUMPS[seed] ?? REED_CLUMPS[1];
         srand(seed * 97);
-        for (let i = 0; i < 9; i++) {
-          const x = -24 + i * 6 + (rnd() - 0.5) * 4,
-            h = 40 + rnd() * 26,
-            lean = (rnd() - 0.5) * 14;
-          g.strokeStyle = i % 2 ? "#4f9a3c" : "#6fbf4a";
-          g.lineWidth = 3;
-          g.beginPath();
-          g.moveTo(x, 0);
-          g.quadraticCurveTo(x, -h * 0.6, x + lean, -h);
-          g.stroke();
-          if (i % 3 === 1) {
-            g.fillStyle = "#7a4a2a";
-            rr(g, x + lean * 0.8 - 2.5, -h * 0.92, 5, 13, 2.5);
-            g.fill();
+        const greens = ["#4c8a3a", "#5c9c40", "#73ad4a", "#88b552"];
+        /** Back to front: each row's blades, then its cattails (where across
+         * the clump, how tall). */
+        const rows: {
+          n: number;
+          y: number;
+          tall: number;
+          wide: number;
+          half: number;
+          tails: readonly [number, number][];
+        }[] = [
+          {
+            n: 8,
+            y: -3,
+            tall: 64,
+            wide: 15,
+            half: 1.7,
+            tails: [
+              [-0.62, 47],
+              [0.1, 58],
+              [0.7, 52],
+            ],
+          },
+          { n: 7, y: 0, tall: 47, wide: 17, half: 1.8, tails: front },
+          { n: 9, y: 2.6, tall: 25, wide: 18, half: 1.5, tails: [] },
+        ];
+        rows.forEach((row, k) => {
+          for (let i = 0; i < row.n; i++) {
+            // -1..1 across the clump, never an even row.
+            const u = Math.max(
+                -1,
+                Math.min(1, ((i + 0.5) / row.n) * 2 - 1 + (rnd() - 0.5) * 0.35),
+              ),
+              y = row.y * (1 - u * u * 0.7) + (rnd() - 0.5) * 1.6,
+              h =
+                size *
+                row.tall *
+                (1 - Math.abs(u) * 0.35) *
+                (0.6 + rnd() * 0.4);
+            reedBlade(
+              g,
+              u * row.wide * size,
+              y,
+              h,
+              u * h * 0.36 + (rnd() - 0.5) * h * 0.24,
+              row.half,
+              greens[k + (rnd() < 0.45 ? 1 : 0)],
+            );
           }
-        }
+          for (const [at, h] of row.tails) {
+            const u = at * flip;
+            cattail(
+              g,
+              u * 14 * size,
+              row.y + 1,
+              h * size - rnd() * 7,
+              u * 11 + (rnd() - 0.5) * 6,
+              11 + rnd() * 4,
+            );
+          }
+        });
+        reedWater(g);
       }),
     );
 

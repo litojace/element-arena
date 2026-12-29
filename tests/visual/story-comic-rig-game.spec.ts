@@ -66,7 +66,7 @@ for (const comic of COMICS)
         /* @vite-ignore */ `/@fs${src}cast/index.ts`
       );
       const { rigGame } = window as unknown as { rigGame: RigGame };
-      return [...rigGame.paintStills()]
+      return [...(await rigGame.paintStills())]
         .filter(([key, { picture: box }]) => {
           // (A pose's key starts with who it is.)
           const room = roomOf({ who: key.split("|")[0] });
@@ -90,7 +90,7 @@ for (const comic of COMICS)
         const { rigGame } = window as unknown as { rigGame: RigGame };
         const orders: PoseOrder[] = ordersOf(comic, you);
         const sizes = paintedSizes(orders, full);
-        const stills = rigGame.paintStills();
+        const stills = await rigGame.paintStills();
         return orders.flatMap((o) => {
           const { figure } = stills.get(poseKey(o))!;
           const fills = (o.tall! * full * 100) / (figure.bottom - figure.top);
@@ -334,7 +334,7 @@ test("no still is caught in a head tilt", async ({ page }) => {
 // painted, and the comic opened with nobody in it (24 Dec).
 test("a 120 Hz screen paints the cast, then plays it", async ({ page }) => {
   await bootRigs(page, COMICS[0]);
-  const seen = await page.evaluate(() => {
+  const seen = await page.evaluate(async () => {
     const { rigGame } = window as unknown as { rigGame: RigGame };
     const { game } = rigGame as unknown as {
       game: { step(now: number, delta: number): void };
@@ -343,7 +343,7 @@ test("a 120 Hz screen paints the cast, then plays it", async ({ page }) => {
     // The loop has drawn its frames, the page open a minute: the poses' time
     // is long past.
     for (let i = 0; i < 10; i++) game.step(60_000 + i * refresh, refresh);
-    const painted = rigGame.paintStills().size;
+    const painted = (await rigGame.paintStills()).size;
     // On a page just opened, the poses' time is still to come.
     const host = document.createElement("div");
     host.style.cssText = "width:400px;height:200px";
@@ -384,13 +384,13 @@ test("a cast that comes out empty is painted once more", async ({ page }) => {
         const read = CanvasRenderingContext2D.prototype.getImageData;
         let paintings = 0,
           leftOver = 0;
-        ComicRigGame.prototype.paintStills = function () {
+        ComicRigGame.prototype.paintStills = async function (pace) {
           leftOver += this.scene.children.list.length;
           if (++paintings <= empty)
             CanvasRenderingContext2D.prototype.getImageData = (_x, _y, w, h) =>
               new ImageData(w, h);
           try {
-            return paintStills.call(this);
+            return await paintStills.call(this, pace);
           } finally {
             CanvasRenderingContext2D.prototype.getImageData = read;
           }

@@ -560,6 +560,18 @@ export class Fx {
     for (const draw of late) draw();
   }
 
+  /**
+   * The lights lit in `draw` stand at ground y among the fighters: over who
+   * is behind that line, under who is in front of it. Lights only: lines and
+   * fills keep their layer.
+   */
+  lightsStandingAt(y: number, draw: () => void) {
+    const before = this.current;
+    this.current = { ...before, glowDepth: this.depthOf(y) };
+    draw();
+    this.current = before;
+  }
+
   private end() {
     this.drawLate();
     // Births/trails follow wall time, so lifetimes must too. Phaser clamps

@@ -8,6 +8,9 @@ import type { Snapshot } from "@arena/shared";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import type { Fx } from "../../fx-engine";
 import { drawKeeperDust } from "./cragmuff-dust-fx";
+import { drawGrayIsAColor } from "./prismell-fx";
+import { drawPlaceToLand } from "./lumiwick-fx";
+import { drawOneBeat } from "./storm-twins-fx";
 import { drawRescue } from "./tidelotl-fx";
 
 /**
@@ -24,7 +27,10 @@ export type KeeperDrawing = (
 
 const KEEPER_DRAWINGS: Partial<Record<RaidBossId, KeeperDrawing>> = {
   grumblecrag: drawKeeperDust,
+  emberwing: drawPlaceToLand,
   tidewyrm: drawRescue,
+  prismatail: drawGrayIsAColor,
+  "storm-twins": drawOneBeat,
 };
 
 /** A story raid's drawing, for its Keeper (nothing for one without). */

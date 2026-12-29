@@ -69,7 +69,7 @@ for (const id of KEEPER_ART_IDS)
     );
     writeFileSync(
       inputsNote(id),
-      JSON.stringify({ inputs: inputsHash(id, rig) }) + "\n",
+      JSON.stringify({ inputs: inputsHash(rig) }) + "\n",
     );
     // About 20 s for the biggest: synchronous, nothing else runs meanwhile.
     execFileSync("python3", [PACK, id], { stdio: "inherit" });

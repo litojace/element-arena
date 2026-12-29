@@ -36,6 +36,45 @@ export const KEEPER_ART = {
     rig: "boss-inkpurr-rig",
     paint: ["prepaintAtlas"],
   },
+  // (Seen close, in a comic; their raids paint a smaller one.)
+  snoozaku: {
+    boss: "somnara",
+    key: "somnara:close",
+    rig: "boss-snoozaku-rig",
+    paint: ["prepaintCloseAtlas"],
+  },
+  // (Its close view: the raid paints a smaller one.)
+  prismell: {
+    boss: "prismatail",
+    key: "prismatail:close",
+    rig: "boss-prismell-rig",
+    paint: ["prepaintCloseAtlas"],
+  },
+  lumiwick: {
+    boss: "emberwing",
+    key: "emberwing",
+    rig: "boss-lumiwick-rig",
+    paint: ["prepaintLumiwick"],
+  },
+  // As in their raids: the Octave has them all in one room.
+  cragmuffRaid: {
+    boss: "grumblecrag",
+    key: "grumblecrag",
+    rig: "boss-cragmuff-rig",
+    paint: ["prepaintAtlas", "raid"],
+  },
+  snoozakuRaid: {
+    boss: "somnara",
+    key: "somnara",
+    rig: "boss-snoozaku-rig",
+    paint: ["prepaintAtlas"],
+  },
+  prismellRaid: {
+    boss: "prismatail",
+    key: "prismatail",
+    rig: "boss-prismell-rig",
+    paint: ["prepaintAtlas"],
+  },
 } satisfies Record<string, KeeperArt>;
 
 export type KeeperArtId = keyof typeof KEEPER_ART;

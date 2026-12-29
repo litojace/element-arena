@@ -67,9 +67,9 @@ export async function makeFilm(
     const { node } = nodes[i];
     node.classList.toggle(
       "is-rigged",
-      stage.play(panels[i], node, !stage.moving),
+      stage.play(panels[i], node, { still: !stage.moving, from: 0 }),
     );
-    cues?.play(panels[i], stage.moving);
+    cues?.play(panels[i], { moving: stage.moving });
     timer = setTimeout(
       () => (i + 1 < panels.length ? show(i + 1, ended) : ended()),
       panels[i].ms,
@@ -86,7 +86,10 @@ export async function makeFilm(
     },
     toTitle() {
       clearTimeout(timer);
-      cues?.play({ ...panels.at(-1)!, cues: titleCues }, stage.moving);
+      cues?.play(
+        { ...panels.at(-1)!, cues: titleCues },
+        { moving: stage.moving },
+      );
     },
     close() {
       clearTimeout(timer);

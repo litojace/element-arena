@@ -88,9 +88,21 @@ class OpenSheet {
 
 /** `parts` on as few sheets as hold them, in their order. */
 export function partSheets(parts: readonly SizedPart[]): PartSheet[] {
+  const work = partSheetsInSteps(parts);
+  for (;;) {
+    const { done, value } = work.next();
+    if (done) return value;
+  }
+}
+
+/** The same, a part at a time: it yields wherever it may pause. */
+export function* partSheetsInSteps(
+  parts: readonly SizedPart[],
+): Generator<void, PartSheet[]> {
   const sheets: OpenSheet[] = [];
   let open: OpenSheet | undefined;
   for (const { asset, scale } of parts) {
+    yield;
     const width = Math.round(asset.width * scale),
       height = Math.round(asset.height * scale);
     const text = sizedRigText(asset.url, width, height);
@@ -108,7 +120,12 @@ export function partSheets(parts: readonly SizedPart[]): PartSheet[] {
     sheet.parts.push({ key: asset.key, text, cell });
     open = alone ? undefined : sheet;
   }
-  return sheets.map((sheet) => sheetOf(sheet.parts));
+  const filled: PartSheet[] = [];
+  for (const sheet of sheets) {
+    yield;
+    filled.push(sheetOf(sheet.parts));
+  }
+  return filled;
 }
 
 /** A sheet, ready to be drawn from. */

@@ -1123,6 +1123,9 @@ export const shop = {
   "shop.pet.pet-sproutling-lotus.text": "Floats on a pond that isn't there.",
   "shop.pet.pet-sproutling-fairy": "Fairy Ring",
   "shop.pet.pet-sproutling-fairy.text": "Dances in a circle of falling leaves.",
+  "shop.pet.pet-sproutling-first-note": "First Note",
+  "shop.pet.pet-sproutling-first-note.text":
+    "A fork of twigs, a coat of new leaves and a tune stuck in its head.",
   "shop.pet.pet-sproutling-firefly": "Firefly Night",
   "shop.pet.pet-sproutling-firefly.text": "Glows softly after sundown.",
   "shop.pet.pet-sproutling-grove": "Ancient Grove",
@@ -1326,6 +1329,13 @@ export const shop = {
   "shop.title.partners-in-climb": "Partners in Climb",
   "shop.title.dream-team": "Dream Team",
   "shop.title.inseparable": "Inseparable",
+  "shop.title.eighth-note": "Eighth Note",
+  "shop.reward.eighth-note-aura": "Eighth Note aura",
+  "shop.reward.eighth-note-aura.text":
+    "A wreath of root where seven buds sing up the scale, and the eighth note has sprouted a leaf. Finish the story, and it grows round you",
+  "shop.reward.octave-entrance": "Octave entrance",
+  "shop.reward.octave-entrance.text":
+    "Eight tree stumps rise like stairs, a seed hops up them note by note, and the last one sprouts. Finish the story, and it plays you in",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",

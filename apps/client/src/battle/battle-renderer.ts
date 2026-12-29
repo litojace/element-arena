@@ -1,4 +1,5 @@
 import { storyScreensAllowed } from "../story/story-flag";
+import { lastPage } from "../story/finale/last-page";
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import {
   connected,
@@ -258,6 +259,10 @@ function matchWarm(s: Snapshot) {
   // Then every recorded sound it plays.
   const recorded = matchRecordings(audio, s);
   if (!scene.petsReady() || !scene.effectsReady(s)) return false;
+  if (!scene.bodiesReady(s) || scene.floorWaitsFor(s) > 0) return false;
+  // The page First Tussle's last press opens.
+  const you = s.players.find(({ id }) => id === myId)?.character;
+  if (!lastPage.readyFor(s, you, { audio, redraw: renderBattle })) return false;
   // The court and the fighters the match ends on (results/screen/).
   prepareStage(s, myId);
   if (!stageReady()) return false;

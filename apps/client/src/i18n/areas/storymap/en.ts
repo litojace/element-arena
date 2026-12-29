@@ -57,12 +57,15 @@ export const storymap = {
   "storymap.comic.line": "How it all starts. Grab a snack.",
   "storymap.comic.next": "What happened next. No fighting, just reading.",
   "storymap.comic.read": "Read",
+  "storymap.comic.opening": "Hold on, your comic's opening…",
   "storymap.kind.duel": "Duel",
   "storymap.kind.teams": "Team fight",
   "storymap.kind.ffa": "Free-for-all",
   "storymap.kind.waves": "Waves",
   "storymap.kind.elite": "Elite",
   "storymap.kind.keeper": "Keeper",
+  "storymap.kind.medley": "Seven notes",
+  "storymap.kind.first-tussle": "First tussle",
   "storymap.play": "Play",
   "storymap.locked.stage": "Clear the stage before it first",
   "storymap.goals": "Three stars",
@@ -79,16 +82,35 @@ export const storymap = {
   // The World Notebook: one spread a region.
   "storymap.book.sofar": "So far",
   "storymap.book.stamp": "Chapter stamp",
-  "storymap.book.stamp.got": "Yours. Shiny.",
+  "storymap.book.stamp.earned": "Yours! Get every star to turn it gold.",
+  "storymap.book.stamp.gold": "Yours. Shiny.",
   "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",
   // The stamps on a player's card (story/chapter-stamp.ts), read aloud.
   "storymap.stamp.list": "Story stamps",
   "storymap.stamp.earned": "{region}: Keeper beaten",
   "storymap.stamp.gold": "{region}: every star",
+  // The finale has no Keeper to beat.
+  "storymap.book.stamp.todoFinale": "Finish the story to stamp this page",
   "storymap.book.chests": "Star chests",
   "storymap.book.chest": "{n} stars",
   "storymap.book.chest.got": "Opened",
   "storymap.book.comics": "Comics",
+  // Friendship: the Notebook's block and the results sheet's card.
+  "storymap.friend.title": "Friendship",
+  "storymap.friend.pays": "3 hearts: Void Shards for them",
+  "storymap.friend.hearts": "{name}: {n} of 3 hearts",
+  "storymap.friend.stage": "Clear {stage}",
+  "storymap.friend.stageIn": "Clear {stage} in chapter {n}",
+  "storymap.friend.keeper": "Beat the Keeper",
+  "storymap.friend.keeperIn": "Beat the Keeper of chapter {n}",
+  "storymap.friend.as": "Beat any Keeper as {name}",
+  "storymap.friend.later": "More in a later chapter",
+  "storymap.friend.done": "Besties. It's official.",
+  "storymap.friend.up": "Friendship up",
+  "storymap.friend.avatarRule":
+    "{all} hearts from a champion in Story and it's yours.",
+  "storymap.friend.avatarLocked":
+    "{name} saves this one for friends: {n} of {all} hearts so far.",
   "storymap.book.empty":
     "Nothing here yet. Open this chapter to fill its pages.",
 

@@ -35,6 +35,18 @@ export const storystickers = {
   "storystickers.face.c4-mochi": "Astrabun: Mochi?",
   "storystickers.face.c4-surprise": "Mystowl: What?!",
   "storystickers.face.c4-help": "Astrabun: Help",
+  "storystickers.face.c5-shiny": "Lumoth: Ooh, shiny!",
+  "storystickers.face.c5-not-worried": "Sunbara: Not worried",
+  "storystickers.face.c5-iconic": "Halcyra: Iconic",
+  "storystickers.face.c5-no-photos": "Prismell: Darling. No photos",
+  "storystickers.face.c6-hah": "Lumiwick: HAH!",
+  "storystickers.face.c6-sorry": "Pyranda: Sorry! Sorry!",
+  "storystickers.face.c6-look-good": "Cindrake: I look really good, huh?",
+  "storystickers.face.c6-brave": "Pyranda: I was brave!",
+  "storystickers.face.c7-go": "Voltkit: Go, go, go!",
+  "storystickers.face.c7-stuck": "Coilemur and Voltkit: We're stuck",
+  "storystickers.face.c7-sigh": "Crackle: …Sigh",
+  "storystickers.face.c7-sock": "Coilemur: There's a sock on everything",
   "storystickers.face.finale-note": "Fawnfare: DO!",
   "storystickers.face.finale-hug": "Cragmuff and Fawnfare: Big hug",
   "storystickers.face.finale-hic": "Fawnfare: Hic",
@@ -52,6 +64,15 @@ export const storystickers = {
   "storystickers.pack.stickers-c4": "Dreamy stickers",
   "storystickers.pack.stickers-c4.text":
     "Four faces from chapter 4's comic, for chat, battles and the Plaza. Snack included, nap optional",
+  "storystickers.pack.stickers-c5": "Promenade stickers",
+  "storystickers.pack.stickers-c5.text":
+    "Four faces from chapter 5's comic, for chat, battles and the Plaza. No photos, darling. These are fine",
+  "storystickers.pack.stickers-c6": "Candlewax stickers",
+  "storystickers.pack.stickers-c6.text":
+    "Four faces from chapter 6's comic, for chat, battles and the Plaza. One of them is sorry. It said so twice",
+  "storystickers.pack.stickers-c7": "Coilworks stickers",
+  "storystickers.pack.stickers-c7.text":
+    "Four faces from chapter 7's comic, for chat, battles and the Plaza. Missing a sock? Check these first",
   "storystickers.pack.stickers-finale": "High Note stickers",
   "storystickers.pack.stickers-finale.text":
     "Four faces from the finale's comic, for chat, battles and the Plaza. You know who. No spoilers",

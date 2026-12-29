@@ -1,7 +1,9 @@
 import { STAR_SOUNDS } from "./files/stars";
 import { STORY_BED_SOUNDS } from "./files/story-beds";
 import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
+import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
+import { STORY_FINALE_SOUNDS } from "./files/story-finale";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
 import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
@@ -9,6 +11,8 @@ import { STORY_NOTE_SOUNDS } from "./files/story-notes";
 import { STORY_FOLEY_SOUNDS } from "./files/story-foley";
 import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
 import type { BedFile, SoundFile } from "./files/sound-file";
+import { STORY_PEAKS_SOUNDS } from "./files/story-peaks";
+import { STORY_PROMENADE_SOUNDS } from "./files/story-promenade";
 import { DECODES, type DecodeLine } from "../music/decode-line";
 import { decode, readSong } from "../music-files";
 import type { CueId } from "../sfx-recipes";
@@ -20,9 +24,10 @@ import type { CueId } from "../sfx-recipes";
  * through the effects bus like the synthesized effects (audio.ts `sfx`),
  * so the Effects slider and mute apply. None loads at launch: the screen
  * that plays some asks for them before it shows (audio.ts prepareSounds: a
- * comic its own, a story stage its stars'), so none loads when it is due;
- * a sound whose file can't be had plays its synthesized recipe instead. New
- * ones are a set of their own in files/ and one line here.
+ * comic its own, a story stage its stars', the Plaza its notes), so none
+ * loads when it is due; a sound whose file can't be had plays its
+ * synthesized recipe instead. New ones are a set of their own in files/ and
+ * one line here.
  */
 const ALL = {
   ...STORY_COMIC_SOUNDS,
@@ -35,6 +40,10 @@ const ALL = {
   ...STORY_PLAZA_SOUNDS,
   ...STORY_FOLEY_SOUNDS,
   ...STORY_BED_SOUNDS,
+  ...STORY_PROMENADE_SOUNDS,
+  ...STORY_PEAKS_SOUNDS,
+  ...STORY_COILWORKS_SOUNDS,
+  ...STORY_FINALE_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
@@ -46,9 +55,13 @@ export const SOUND_SETS = [
   STORY_GARDENS_SOUNDS,
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
+  STORY_PROMENADE_SOUNDS,
+  STORY_PEAKS_SOUNDS,
   STORY_CHAPTER_1_SOUNDS,
   STORY_FOLEY_SOUNDS,
   STORY_BED_SOUNDS,
+  STORY_COILWORKS_SOUNDS,
+  STORY_FINALE_SOUNDS,
 ] as const;
 
 export type SoundId = keyof typeof ALL;

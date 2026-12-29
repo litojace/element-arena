@@ -9,9 +9,11 @@
  *
  * Options: LANGS=en,vi (default en); SIZE=844x390; STRIP=1 for frames
  * 0.2 s apart on sheets instead of a clip (STRIP=0.1 for closer ones),
- * each frame cut to the comic's page; REPLY=2 picks the second answer to
- * each question, whose own page the first never shows; MOTION=reduced films
- * it as Reduce motion shows it; FFMPEG=<path>.
+ * each frame cut to the comic's page; YOU=<champion> for who the player is
+ * (somebody the panels don't already show); REPLY=2 picks the second answer
+ * to each question (the last one, where it has fewer), whose own page the
+ * first never shows; MOTION=reduced films it as Reduce motion shows it;
+ * FFMPEG=<path>.
  *
  * Time is stepped, never real: the page runs on Playwright's clock and its
  * CSS animations are moved with it, 1/30 s a frame, so a slow machine films
@@ -42,6 +44,8 @@ const [WIDTH, HEIGHT] = (process.env.SIZE ?? "844x390").split("x").map(Number);
 /** Seconds between a strip's frames, or 0 for a clip. */
 const STRIP =
   Number(process.env.STRIP ?? 0) === 1 ? 0.2 : Number(process.env.STRIP ?? 0);
+/** Who the player is; the harness's own if none is named. */
+const YOU = process.env.YOU;
 const OUT = resolve(process.env.OUT ?? "comic-clips");
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 /** Settings → Reduce motion, on. */
@@ -105,7 +109,7 @@ for (const id of COMICS)
         reduced: REDUCED,
       });
       page.on("pageerror", (e) => console.log(`[${id}] ${e.message}`));
-      await openStepped(page, id);
+      await openStepped(page, id, YOU);
 
       const from = await page.evaluate(() => performance.now());
       const frames = mkdtempSync(join(tmpdir(), "comic-clip-"));
@@ -143,13 +147,17 @@ for (const id of COMICS)
           resumeAt = frame + linger;
         }
         const reply = page.locator(".sc-replies:not([hidden]) .sc-reply");
+        const replies = await reply.count();
         if (
-          (await reply.count()) &&
+          replies &&
           // Hidden till the page's last bubble is up (story.css, sc-reply).
           (await reply.first().isVisible()) &&
           ++asked % REPLY_AFTER === 0
         )
-          await reply.nth(REPLY - 1).evaluate((b: HTMLElement) => b.click());
+          // Where a page has fewer answers than that, its last.
+          await reply
+            .nth(Math.min(REPLY, replies) - 1)
+            .evaluate((b: HTMLElement) => b.click());
       }
       expect(frame, `${id} never ended`).toBeLessThan(MOST_FRAMES);
       const lasted = (await page.evaluate(() => performance.now())) - from;
@@ -164,12 +172,8 @@ for (const id of COMICS)
         `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}${REDUCED ? "-reduced" : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
-      else {
-        const sound = await call(page, "soundtrack", from);
-        encodeClip(frames, `${name}.mp4`, sound);
-        // What plays when, to check against the frames.
-        writeFileSync(`${name}-sounds.json`, JSON.stringify(sound.heard));
-      }
+      else
+        encodeClip(frames, `${name}.mp4`, await call(page, "soundtrack", from));
       console.log(`${name}: ${(frame / FPS).toFixed(1)} s, ${shots} frames`);
       await context.close();
     });

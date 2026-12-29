@@ -24,6 +24,12 @@ import {
   type StoryPayout,
 } from "../../packages/shared/src/story/rewards";
 import { storyStage } from "../../packages/shared/src/story/catalog";
+import {
+  FRIENDSHIP_REWARDS,
+  FRIEND_LEVELS,
+  friendRef,
+} from "../../packages/shared/src/story/friendship";
+import { FINALE_T5 } from "../../packages/shared/src/story/chapters/finale";
 import { C1_LINES } from "../../packages/shared/src/story/lines/c1";
 import type { StoryResultMessage } from "../../packages/shared/src/story/result";
 import {
@@ -148,6 +154,13 @@ const firstPay = (stageId: string) =>
   payoutOf(stageRef(stageId), storyStage(stageId)!.stage.firstClear);
 const T2_PAY = firstPay("c1-t2");
 const KEEPER_PAY = firstPay("c1-t8");
+const FINALE_PAY = payoutOf(stageRef(FINALE_T5.id), FINALE_T5.firstClear);
+/** Both of chapter 1's leads, from no heart to three: the most at once. */
+const FRIEND_PAYS = (["wombolder", "terradon"] as const).flatMap((lead) =>
+  FRIEND_LEVELS.map((level) =>
+    payoutOf(friendRef(lead, level), FRIENDSHIP_REWARDS[level]),
+  ),
+);
 const FULLEST_PAY = payoutOf(stageRef("c1-t2"), FOUR_PRIZES);
 const CHEST_PAY = payoutOf(chestRef("c1", 6), {
   coins: 60,
@@ -436,6 +449,26 @@ export const ENDS: End[] = [
     room: { kind: "keeper", stage: "c1-t8" },
     end: KEEPER_WON,
     story: { ...told(true, 0b111, 0b111, [KEEPER_PAY]), stageId: "c1-t8" },
+  },
+  {
+    name: "keeper-friends",
+    what: "Story, qua màn Keeper, hai bạn đồng hành lên đủ ba tim",
+    room: { kind: "keeper", stage: "c1-t8" },
+    end: KEEPER_WON,
+    story: {
+      ...told(true, 0b011, 0b011, [KEEPER_PAY, ...FRIEND_PAYS]),
+      stageId: "c1-t8",
+    },
+  },
+  {
+    name: "story-finale",
+    what: "Story, màn cuối: danh hiệu, ba món đồ và nốt nhạc",
+    room: { kind: "story", stage: FINALE_T5.id, mode: "ffa" },
+    end: `s.phase = "finished"; s.winner = "me";`,
+    story: {
+      ...told(true, 0b111, 0b111, [FINALE_PAY]),
+      stageId: FINALE_T5.id,
+    },
   },
   {
     name: "keeper-again",

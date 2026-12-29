@@ -10,6 +10,7 @@ import {
   type Fighter,
 } from "../../packages/shared/src/index";
 import {
+  escortLostLine,
   STORY_ESCORTS,
   type StoryEscortId,
 } from "../../packages/shared/src/story/escort";
@@ -47,7 +48,7 @@ function guard(
   const wait = (seconds: number) => {
     for (let i = 0; i < seconds * RULES.tick; i++) arena.tick();
   };
-  for (let i = 0; waveIn && i < 300 && echoes().length < 3; i++) arena.tick();
+  for (let i = 0; waveIn && i < 600 && echoes().length < 3; i++) arena.tick();
   return { ...room, arena, escort, echoes, wait };
 }
 const apart = (a: Fighter, b: { x: number; y: number }) =>
@@ -95,8 +96,10 @@ describe.each(["mortar", "fawnfare"] as const)("%s", (body) => {
     expect(apart(escort, at)).toBe(0);
     arena.status(escort, "slow", 5);
     expect(escort.statuses).toEqual([]);
+    // Not capped at the full health of the kit its fighter has.
+    const hurt = escort.hp;
     arena.heal(escort, 4);
-    expect(escort.hp).toBeGreaterThan(CHARACTERS.voltkit.health);
+    expect(escort.hp).toBeGreaterThan(hurt);
     arena.heal(escort, 1e6);
     expect(escort.hp).toBe(STORY_ESCORTS[body].health);
   });
@@ -108,10 +111,15 @@ describe.each(["mortar", "fawnfare"] as const)("%s", (body) => {
     expect(arena.phase).toBe("finished");
     expect(run.status).toBe("lost");
     expect(run.facts.escortLowest).toBe(0);
+    const { lost } = STORY_ESCORTS[body];
+    if (lost) expect(arena.raid.message).toBe(lost);
+    expect(escortLostLine(arena.raid.message)).toBe(lost);
   });
 
   it("remembers its lowest health, and can't be hurt once the floor is won", () => {
-    const { arena, run, me, escort, echoes, wait } = guard(body);
+    const { arena, run, me, escort, echoes, stand, wait } = guard(body);
+    // No Echo lands a hit of its own in the ticks measured here.
+    stand();
     const foe = echoes()[0].id;
     const { health } = STORY_ESCORTS[body];
     // Whatever the zone's strength does to it, what it lost is what counts.

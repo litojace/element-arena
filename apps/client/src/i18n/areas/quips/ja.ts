@@ -278,7 +278,7 @@ const lines: Lines<typeof quips> = {
   "quips.astrabun.fullMoon": "満月！上見て。ほんとに、上！",
   "quips.astrabun.malletBop": "杵でポカッ！かわいくポカッ。",
   "quips.astrabun.fromMoon": "月から来たの。地球のおやつ最高。",
-  "quips.astrabun.blink": "まばたきしたら消えてる。文字どおり。",
+  "quips.astrabun.blink": "まばたきしたら消えてるよ。ほんとに。",
   "quips.astrabun.multitool": "この杵、もちもつけるし勝てる。万能。",
   "quips.astrabun.bruise": "ちょっと！月うさぎはデリケートなの！",
   "quips.astrabun.spotlight": "月の光はわたしのスポットライト。",

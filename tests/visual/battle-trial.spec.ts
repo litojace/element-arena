@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { closeContexts } from "./close-context";
 import { framePicture, watchFrameCost } from "./frame-cost";
 import { openHub, skipTour, snap } from "./helpers";
 import {
@@ -15,6 +16,8 @@ import {
  * drawing off in turn, for a slow phone to say what it is slow at.
  */
 const TICKS_A_SECOND = 30;
+
+test.afterEach(({ browser }) => closeContexts(browser));
 
 async function botMatch(page: Page, address: string) {
   await page.clock.install();
