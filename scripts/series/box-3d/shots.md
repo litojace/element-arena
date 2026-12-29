@@ -8,10 +8,11 @@ is: [README.md](README.md)). Nothing is in a film yet.
   bridge (900).
 - **`turn`** is how the box stands there and the little that the camera is off to
   one side. How it stands is chosen, by these rules:
-  - On a head that looks to the right −30, to the left +30, to us 0, away 180.
+  - On a head that looks to the right −58, to the left +58, to us 0, away 180.
   - Whoever reads it has the front turned to them.
   - Where a camera goes round to another side, the box does not turn with it.
-  - Its number stays easy to read, so never past 35 where the shot needs it.
+  - Its number stays easy to read, so never past 35 where the shot needs it; but
+    never on a head, where the box is turned as the head is (`HEAD_TURNS`).
 - A box in two shots in a row that stands still has the same numbers in both.
 - Whoever holds it, leans on it or listens at it: look at paws and ears again.
 - At the door, set the box back to y 562 (567 today): turned, its near corner else
@@ -33,15 +34,15 @@ place and pose, and has not been looked at.
 | 20     | 0:48.5–0:50.8 | The same                                      | The same, tipped by Voltkit (`tip` as today)                    | −17.5   | 0     | 15.2    | 930  | 0:49.8                               |
 | 21–28  | 0:54.5–1:15   | Treehouse, all three round the table          | Three-quarter, its right side                                   | 21.5    | 0     | 7.8     | 1210 | 0:57.0                               |
 | 29–32  | 1:20–1:33.9   | Treehouse, close, Voltkit's ear on the lid    | As in the cold open: it is the same listening                   | 11      | 0     | 7.8     | 1210 | 1:27.0                               |
-| 33a    | 1:37.3        | Long road, five champions up                  | On the head, which nobody sees from above: `heldView`           | −31→−38 | 0     | 14      | 1750 | [1:38.8](../renders/box-ep1-33a.jpg) |
-| 34     | 1:42.3        | Road, one champion up: level with the box     | On the head, to the right; its lid is a line                    | −30     | 0     | 2       | 900  | 1:43.0                               |
-| 35, 36 | 1:45.3–1:48.5 | The same                                      | The head looks left: its right side                             | 30      | 0     | 2       | 900  | 1:45.9                               |
-| 36→37  | as it turns   | The same                                      | Round with the head (`side`): 30 → −30                          | 30→−30  | 0     | 2       | 900  | no                                   |
-| 37, 38 | 1:48.5–1:50   | The same                                      | Thrown: it tumbles, lid to us (`tip`, `turn` as today)          | −30     | 0→35  | 0       | 900  | 1:49.2                               |
+| 33a    | 1:37.3        | Long road, five champions up                  | On the head, which nobody sees from above: `heldView`           | −59→−66 | 0     | 14      | 1750 | [1:38.8](../renders/box-ep1-33a.jpg) |
+| 34     | 1:42.3        | Road, one champion up: level with the box     | On the head, to the right; its lid is a line                    | −58     | 0     | 2       | 900  | 1:43.0                               |
+| 35, 36 | 1:45.3–1:48.5 | The same                                      | The head looks left: its right side                             | 58      | 0     | 2       | 900  | 1:45.9                               |
+| 36→37  | as it turns   | The same                                      | Round with the head (`side`): 58 → −58                          | 58→−58  | 0     | 2       | 900  | no                                   |
+| 37, 38 | 1:48.5–1:50   | The same                                      | Thrown: it tumbles, lid to us (`tip`, `turn` as today)          | −58     | 0→35  | 0       | 900  | 1:49.2                               |
 | 39     | 1:54.1        | Road; the bubble is over the eye line         | It hangs: its underside shows, no lid                           | 32      | −18   | −6      | 900  | 1:54.8                               |
 | 39→40  | as it sinks   | The same                                      | It levels as it comes down                                      | 32→16   | −18→0 | −6→12.5 | 900  | no                                   |
 | 40–44  | 1:56.6–2:08.7 | Road, 12.5° over it                           | On the road, its right side: the board springs out there        | 16      | 0     | 12.5    | 920  | 1:59.0, 2:04.3                       |
-| 45, 46 | 2:09.3–2:12.3 | Bridge, level with the box                    | On the head, to the right                                       | −30     | 0     | 1       | 900  | 2:11.2                               |
+| 45, 46 | 2:09.3–2:12.3 | Bridge, level with the box                    | On the head, to the right                                       | −58     | 0     | 1       | 900  | 2:11.2                               |
 | 47–55  | 2:12.3–2:35   | Camp by the road, 16° over it                 | By the sleepers, its left side; **10 and 9 the very same view** | −14     | 0     | 16      | 940  | 2:18.5, 2:24.6 (night: 2:15.6)       |
 | 56–63  | 2:35.4–end    | The same camp, from the trees                 | The same                                                        | −14     | 0     | 16      | 940  | no                                   |
 
@@ -59,10 +60,10 @@ B shows A its left side.
 | Shots      | Camera     | The box                                                     | stands | turn    | tilt  | above     | far  |
 | ---------- | ---------- | ----------------------------------------------------------- | ------ | ------- | ----- | --------- | ---- |
 | 1          | A, low     | Shoved left, Voltkit behind it: its right side              | 0      | 27      | 0     | 3         | 1700 |
-| 4, 6       | A, wide    | On the head, which looks left                               | 30     | 30→38   | 0     | −1        | 1700 |
+| 4, 6       | A, wide    | On the head, which looks left                               | 58     | 58→66   | 0     | −1        | 1700 |
 | 5          | A          | On the head, to us                                          | 0      | 2       | 0     | 6         | 1700 |
-| 7          | A          | On the head, which looks left                               | 30     | 32      | 0     | 6         | 1700 |
-| 8          | A, high    | The same, `heldView`                                        | 30     | 35      | 0     | 14        | 1700 |
+| 7          | A          | On the head, which looks left                               | 58     | 60      | 0     | 6         | 1700 |
+| 8          | A, high    | The same, `heldView`                                        | 58     | 63      | 0     | 14        | 1700 |
 | 9          | A          | On the head, to us                                          | 0      | 0       | 0     | 6         | 1700 |
 | 10, 12, 15 | A, low     | On the head, to us: only its front                          | 0      | 0, 6, 0 | 0     | −1        | 1700 |
 | 11         | A, high    | On the head, to us: `heldView`                              | 0      | 6       | 0     | 14        | 1700 |
