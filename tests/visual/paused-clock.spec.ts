@@ -48,3 +48,23 @@ test("a paused clock is not set back by a step begun before it", async ({
     await new Promise((done) => setTimeout(done, 30 + i));
   }
 });
+
+test("a page that answers after the moment has gone by is still paused", async ({
+  page,
+}) => {
+  await page.goto("about:blank");
+  await page.clock.install();
+  const pauseAt = page.clock.pauseAt.bind(page.clock);
+  let asked = 0;
+  page.clock.pauseAt = async (moment) => {
+    // The first answer comes a second too late.
+    if (!asked++) await page.waitForTimeout(6_000);
+    return pauseAt(moment);
+  };
+  await pauseClock(page);
+  const now = () => page.evaluate(() => Date.now()),
+    paused = await now();
+  await page.waitForTimeout(300);
+  expect(await now()).toBe(paused);
+  expect(asked).toBeGreaterThan(1);
+});
