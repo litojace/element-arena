@@ -93,10 +93,10 @@
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  overflow: hidden;
   border: 0;
-  border-radius: 0;
-  box-shadow: none;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--ink-3);
 }
 :root[data-ui="poster"] .choice-card .cc-badge {
   position: absolute;
@@ -180,6 +180,15 @@
   align-content: start;
   padding-top: 36px;
 }
+/* A card whose figure says it all: the figure takes the words' room too. */
+:root[data-ui="poster"] #arena-overlay .is-row > .choice-card.is-figure {
+  --figure: 46px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-content: stretch;
+}
+:root[data-ui="poster"] .choice-card.is-figure .cc-figure {
+  align-self: center;
+}
 /* The grid's small cards: the thing beside its name, the words under both. */
 :root[data-ui="poster"] #arena-overlay .is-grid > .choice-card {
   --art: 84px;
@@ -200,11 +209,14 @@
 }
 @media (max-height: 599px) {
   :root[data-ui="poster"] #arena-overlay .is-row > .choice-card {
-    --art: 92px;
+    --art: 100px;
     --name: 19px;
     --figure: 30px;
     gap: 5px;
     padding-top: 32px;
+  }
+  :root[data-ui="poster"] #arena-overlay .is-row > .choice-card.is-figure {
+    --figure: 42px;
   }
   /* No card has a line of words: its room goes to the picture. */
   :root[data-ui="poster"] #arena-overlay .is-row.is-brief > .choice-card {
@@ -216,4 +228,13 @@
     gap: 4px 9px;
     padding: 8px 10px;
   }
+}
+/* The cards stand in the middle of the safe area, under their heading: they
+   start below the chat button, so they need not leave it a column
+   (screens/raid-rites.css leaves one for tiles that reach up beside it). */
+:root[data-ui="poster"]
+  body
+  #arena-overlay#arena-overlay.is-rites
+  .rites-screen.is-choice {
+  --pad-l: max(16px, var(--safe-left, 0px));
 }

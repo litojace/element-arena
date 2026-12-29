@@ -2,7 +2,7 @@
  * The three screens a rite or a skill tile is seen on, in the real game on
  * the visual harness: the PvP rite pick, a raid's opening rite pick and the
  * fight's buttons. LOOK is a list of looks: "today" shows the screens as they
- * are, "a" and "b" put a proposed look on them (looks.ts).
+ * are, "new" puts the proposed look on them (looks.ts).
  */
 import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -115,10 +115,12 @@ test("raid rites", async ({ browser }) => {
   await page.locator("[data-raid-rite]").first().waitFor();
   await shoot(page, "raid");
   // One taken, as the screen shows it until the second is.
-  if (!LOOKS.includes("a")) return;
-  await wearLook(page, "a", 1);
+  if (!LOOKS.includes("new")) return;
+  await wearLook(page, "new", 1);
   await settle(page);
-  await page.screenshot({ path: join(OUT, `raid-picked-a-${size.width}.png`) });
+  await page.screenshot({
+    path: join(OUT, `raid-picked-new-${size.width}.png`),
+  });
 });
 
 test("the fight's buttons", async ({ browser }) => {

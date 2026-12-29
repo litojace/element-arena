@@ -36,7 +36,7 @@ export const at = (
   x: number,
   y: number,
   turn: number,
-  scale: number,
+  scale: number | string,
   art: string,
 ) =>
   `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${scale})">${art}</g>`;

@@ -35,6 +35,7 @@ export function choiceCard(card: ChoiceCard) {
   const marks = [
     "choice-card",
     card.ribbon && "is-major",
+    figure && !card.text && "is-figure",
     state === "picked" && "is-picked",
     state && "is-off",
   ].filter(Boolean);

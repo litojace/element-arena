@@ -1,169 +1,375 @@
-/** Voltkit's skills, each the thing its fight draws (skill-fx/voltkit). */
-import { INK, at, bolt, footShadow, ink, line, shape, type Thing } from "./kit";
+/** Voltkit's skills as things: gold lightning, copper and porcelain. */
+import type { Thing } from "./kit";
+import { champion } from "./champion";
+import {
+  at,
+  contact,
+  energy,
+  far,
+  glow,
+  lin,
+  oval,
+  path,
+  rad,
+  sky,
+  solid,
+  spark,
+  stroke,
+} from "./paint";
 
-const ARC = "#8fe4ff";
-const rain = (xs: number[], y: number) =>
-  xs
-    .map((x) => line(`M${x} ${y}l-5 14`, "#a9a4ff", 1.2, 'opacity=".45"'))
-    .join("");
+/** His evening: indigo, the light warm where the bolts are. */
+const evening = (light = "#8d7bff", x = 14, y = 4, strength = 0.65) =>
+  sky(["#3b3488", "#231d5c", "#120e33"], light, x, y, strength);
+const cloudBank = (y: number, top: string, foot: string) =>
+  far(
+    `M-2 ${y + 6}Q2 ${y - 3} 10 ${y}Q15 ${y - 7} 24 ${y - 2}Q31 ${y - 6} 37 ${y + 1}Q45 ${y - 6} 53 ${y - 1}Q61 ${y - 4} 66 ${y + 4}V66H-2Z`,
+    top,
+    foot,
+  );
+
+const GOLD = lin(["#fff3a6", "#ffcf3a@35", "#ffab1f@70", "#f07c12"]);
+const GOLD_EDGE = "#8a3f06";
+const COPPER = lin(
+  ["#ffd2a1", "#e08a4c@30", "#b0592a@68", "#d98a55"],
+  [0, 0, 1, 0],
+);
+const COPPER_EDGE = "#4d1f0c";
+
+/** The bolt he throws, its point to the right, cut like a gem. */
+const DART =
+  "M30 -6Q18 6 -8 13Q-5.500 8 -5 3Q-15 4 -29 7Q-17 -5 8 -13Q5.500 -8 5 -3Q15 -3.500 30 -6Z";
+const dart = (turn: number) =>
+  solid(DART, GOLD, {
+    edge: GOLD_EDGE,
+    turn,
+    on:
+      path("M-29 7Q-17 -5 8 -13Q5.500 -8 5 -3L-2 -1Q-14 1 -29 7Z", "#fff3b0") +
+      path(
+        "M30 -6Q18 6 -8 13Q-5.500 8 -5 3L2 1Q14 1 30 -6Z",
+        "#ee7412",
+        'opacity=".72"',
+      ) +
+      path(
+        "M26 -5Q14 -1.500 3 -.3Q-8 1 -24 5.300Q-11 -.8 1 -1.600Q13 -2.500 26 -5Z",
+        "#fffef2",
+      ),
+  });
+
+const insulator = (y: number) =>
+  solid(
+    oval(32, y, 8.6, 3.5),
+    lin(["#ffffff", "#e8f1fb@38", "#a9bfdd@75", "#dbe9f7"], [0, 0, 1, 0.5]),
+    {
+      edge: "#33456b",
+      w: 0.8,
+      on:
+        stroke(`M25.500 ${y - 1}Q28 ${y - 2.6} 32 ${y - 2.5}`, "#fff", 1.5) +
+        stroke(
+          `M36 ${y + 2}Q39 ${y + 1.4} 40 ${y}`,
+          "#ffd27a",
+          0.9,
+          'opacity=".8"',
+        ),
+    },
+  );
+
+const leg = (d: string) =>
+  solid(d, lin(["#f3ab70", "#b5602f@50", "#7d3a1a"]), {
+    edge: COPPER_EDGE,
+    w: 0.9,
+  });
+
+const puffs: readonly (readonly [number, number, number])[] = [
+  [15, 24, 9.5],
+  [49, 24, 10],
+  [25, 16, 10.5],
+  [39, 14.5, 11],
+  [32, 25, 11],
+];
+const CLOUD =
+  "M12 34Q4 33 4.500 25.500Q5 18 13 17Q14 8 23 7Q28 2 36 3.500Q46 4 49 13Q59 14 60 23.500Q60.500 32 52 34Q45 37 39 34.500Q32 38 25 34.500Q18 37 12 34Z";
+
+const quiet = {
+  halo: "#7fe9ff",
+  body: lin(["#e6fdff", "#7fe4ff", "#35a8e6"]),
+  edge: "#14567f",
+  crisp: false,
+};
 
 export const VOLTKIT: Record<string, Thing> = {
-  // A cut bolt flicked off the tail, its streak behind it.
+  // One bolt, cut like a gem, two sparks shed from it.
   "Spark Dart": {
     el: "electric",
-    draw: () =>
-      shape("M7 57L25 24L41 39Z", "#f59a1f", INK) +
-      shape("M10 54L27 30L36 38.500Z", "#fff0b0") +
-      shape("M3 40L18 23L22 29Z", "#f59a1f", ink(1.8)) +
-      shape("M24 61L36 45L42 48Z", "#f59a1f", ink(1.8)) +
-      bolt(40, 24, 208, 1, "right"),
     scene: () =>
-      `<g fill="none" stroke="#8f86ff" stroke-linecap="round" opacity=".55"><path d="M2 22L20 4" stroke-width="2"/><path d="M42 62L62 42" stroke-width="2"/><path d="M50 64L64 50" stroke-width="1.3"/><path d="M0 14L10 4" stroke-width="1.3"/></g>`,
+      evening("#8d7bff", 52, 6, 0.75) +
+      cloudBank(48, "#4a3f9e", "#231c5a") +
+      cloudBank(56, "#2f2870", "#150f3c"),
+    draw: () =>
+      glow(34, 30, 30, "#ffc94a", 0.55) +
+      at(34, 30, -40, 0.98, dart(-40)) +
+      spark([
+        [5, 40, 0.4],
+        [11, 36, 3],
+        [12.5, 38.5, 2.8],
+        [20, 33, 0.4],
+      ]) +
+      spark([
+        [30, 58, 0.4],
+        [35, 53, 2.8],
+        [36.5, 55.5, 2.6],
+        [43, 50, 0.4],
+      ]),
   },
-  // A barbed javelin of lightning, one blue arc wound round its shaft.
+  // A lance of light, brightest at its core, a quieter arc wound round it.
   "Static Lance": {
     el: "electric",
+    scene: () =>
+      evening("#9a86ff", 50, 8, 0.7) +
+      far(
+        "M-2 46L8 36L16 42L27 30L38 43L48 35L66 47V66H-2Z",
+        "#443a96",
+        "#221b58",
+      ) +
+      far("M-2 56Q16 47 34 54T66 52V66H-2Z", "#2b2468", "#130e38"),
     draw: () => {
-      const wound = (d: string) => line(d, "#0d0d0f", 5.4) + line(d, ARC, 2.8);
-      return at(
-        56.5,
-        7.5,
-        -45,
-        1,
-        wound("M-51 9.500C-45 9.500 -45 -9.500 -39 -9.500") +
-          shape(
-            "M0 0L-25 -13L-19 -5L-44 -5L-70 -1.500V1.500L-44 5L-19 5L-25 13Z",
-            "#ffc52e",
-            INK,
-          ) +
-          shape(
-            "M0 0L-25 13L-19 5L-44 5L-70 1.500V.5L-44 1.500L-14 2Z",
-            "#ee8a1c",
-          ) +
-          line("M-10 -1L-60 -.4", "#fff8dc", 3) +
-          line("M-6 -1.500L-19 -8", "#fff0b0", 1.8) +
-          wound(
-            "M-62 -7C-56 -9.500 -57 9.500 -51 9.500M-39 -9.500C-33 -9.500 -34 10 -27 10",
+      const behind =
+        energy(
+          [
+            [22, 33, 1.5],
+            [20.5, 39, 3],
+            [26, 40, 3],
+          ],
+          quiet,
+        ) +
+        energy(
+          [
+            [37, 17, 1.5],
+            [35, 23, 3],
+            [40, 25.5, 3],
+          ],
+          quiet,
+        );
+      const front =
+        energy(
+          [
+            [18.5, 34.5, 0.6],
+            [22, 33, 2.6],
+            [27, 36.5, 3.4],
+            [31, 41, 3],
+            [35.5, 41, 0.6],
+          ],
+          quiet,
+        ) +
+        energy(
+          [
+            [32, 19.5, 0.6],
+            [36, 17.5, 2.6],
+            [41.5, 21, 3.6],
+            [46, 26, 3],
+            [50.5, 25.5, 0.6],
+          ],
+          quiet,
+        );
+      return (
+        glow(36, 28, 30, "#ffd24a", 0.5) +
+        behind +
+        at(
+          32,
+          32,
+          -47,
+          1,
+          solid(
+            "M36 0Q27 -4 17 -9.500Q19 -5 18.500 -3.600Q-6 -3.800 -34 0Q-6 3.800 18.500 3.600Q19 5 17 9.500Q27 4 36 0Z",
+            GOLD,
+            {
+              edge: GOLD_EDGE,
+              turn: -47,
+              on:
+                path(
+                  "M36 0Q27 4 17 9.500Q19 5 18.500 3.600Q-6 3.800 -34 0Z",
+                  "#e8650e",
+                  'opacity=".62"',
+                ) +
+                path(
+                  "M36 0Q27 -4 17 -9.500Q19 -5 18.500 -3.600L21 -1.500Z",
+                  "#fff6bd",
+                ) +
+                path("M33 0Q12 -2.600 -31 0Q12 1.900 33 0Z", "#fffef2"),
+            },
           ),
+        ) +
+        front
       );
     },
-    scene: () =>
-      `<path d="M0 46L12 40L22 44L34 36L46 41L64 33V64H0Z" fill="#15123a"/><path d="M0 46L12 40L22 44L34 36L46 41L64 33" fill="none" stroke="#5a50b8" stroke-width="1.4"/><path d="M44 52L64 46M0 58L20 53" stroke="#5a50b8" stroke-width="1.2" opacity=".6"/><circle cx="54" cy="9" r="15" fill="#ffd84a" opacity=".22"/>`,
   },
-  // The copper rod on its three legs, ringed with china, its line caught.
+  // Copper and porcelain on three feet, an arc coming home to its ball.
   "Lightning Rod": {
     el: "electric",
-    draw: () => {
-      const ring = (y: number) =>
-        `<ellipse cx="39" cy="${y}" rx="8" ry="3.100" fill="#f4f7fb" ${ink(2)}/><path d="M39 ${y + 2.1}Q44.500 ${y + 1.9} 46 ${y}Q43 ${y + 0.4} 39 ${y + 0.4}Z" fill="#9db0ca"/>`;
-      return (
-        footShadow(39, 57, 19) +
-        line("M39 47V52", "#0d0d0f", 8) +
-        line("M39 47V52", "#82401f", 3.6) +
-        line("M39 45L24 56M39 45L54 56", "#0d0d0f", 8.4) +
-        line("M39 45L24 56", "#f6bd85", 4) +
-        line("M39 45L54 56", "#cf7a3e", 4) +
-        line("M39 46V16", "#0d0d0f", 10) +
-        line("M39 46V16", "#cf7a3e", 5.4) +
-        line("M37.500 45V17", "#f6bd85", 1.8) +
-        ring(41.5) +
-        ring(32) +
-        ring(22.5) +
-        shape("M34 16L22 27L20 18L3 34L15 12L19 19L31 8Z", "#ffc52e", INK) +
-        shape(
-          "M31 13L21 22.500L19 15L11 26L15.500 17L18.500 22L30 11Z",
-          "#fff8dc",
-        ) +
-        `<circle cx="39" cy="12" r="7.600" fill="#cf7a3e" ${INK}/><path d="M45 9A7 7 0 0 1 34 17A9 9 0 0 0 45 9Z" fill="#82401f"/><circle cx="36.800" cy="9.600" r="2.400" fill="#ffe9cf"/>` +
-        line("M50 5L54 1.500M52 12H58M49 19L54 23", ARC, 2.4)
-      );
-    },
     scene: () =>
-      `<path d="M0 12Q10 4 22 8Q34 0 46 6Q58 2 64 8V0H0Z" fill="#2f2b63"/>${rain([10, 24, 56], 26)}<path d="M0 54Q32 44 64 54V64H0Z" fill="#1b1744"/><path d="M0 54Q32 44 64 54" fill="none" stroke="#6a5fd0" stroke-width="1.400"/>`,
+      evening("#8d7bff", 12, 6, 0.8) +
+      cloudBank(20, "#4d43a3/.75", "#2a2368/.2") +
+      far("M-2 50Q14 43 32 46T66 45V66H-2Z", "#3f3690", "#17113f") +
+      glow(32, 55, 24, "#ffb84a", 0.4, 7),
+    draw: () =>
+      contact(33, 57.5, 20, 3.6) +
+      glow(32, 14, 22, "#ffcf5a", 0.6) +
+      leg("M31 44Q33 50 32.700 58.500Q31 60 30.300 58Q29.500 50 29 45Z") +
+      solid("M28.500 14H35.500L36.500 46H27.500Z", COPPER, {
+        edge: COPPER_EDGE,
+        w: 0.9,
+      }) +
+      leg(
+        "M28 41Q24 50 14 56.500Q11 59 13 60Q16 60.500 19 57.500Q29 52 33 44Z",
+      ) +
+      leg(
+        "M36 41Q40 50 50 56.500Q53 59 51 60Q48 60.500 45 57.500Q35 52 31 44Z",
+      ) +
+      solid("M26.500 40Q32 38 37.500 40L36.500 46Q32 48 27.500 46Z", COPPER, {
+        edge: COPPER_EDGE,
+        w: 0.8,
+      }) +
+      insulator(36.5) +
+      insulator(30) +
+      insulator(23.5) +
+      solid(
+        oval(32, 13, 7.6),
+        rad(["#ffe6c4", "#ee9a5a@30", "#b45a2a@66", "#6d2c10"]),
+        {
+          edge: COPPER_EDGE,
+          on:
+            `<ellipse cx="29.200" cy="9.600" rx="2.300" ry="1.600" transform="rotate(-30 29.200 9.600)" fill="#fffaf0"/>` +
+            stroke("M34 19Q38 17.500 38.700 13", "#ffd08a", 1.3),
+        },
+      ) +
+      spark([
+        [2, 38, 0.5],
+        [9, 25, 4],
+        [12, 29.5, 4.2],
+        [17, 14.5, 3.6],
+        [20, 18, 3.4],
+        [26, 11.5, 1.5],
+      ]) +
+      spark([
+        [39, 9, 1],
+        [44, 4, 2.2],
+        [45, 7, 2],
+        [50, 4.5, 0.3],
+      ]) +
+      spark([
+        [40.5, 15, 1],
+        [47, 15.5, 2.2],
+        [47, 18, 2],
+        [53, 20, 0.3],
+      ]),
   },
-  // Voltkit in the air on its spread cape of skin, static dropping off it.
+  // Himself, his membranes spread, riding the pop that threw him up.
   "Static Glide": {
     el: "electric",
-    draw: () =>
-      // Tail and its orb, membranes, feet, body, arms, scarf, head: far to near.
-      line("M34 47Q41 57 50 50", "#0d0d0f", 9.4) +
-      line("M34 47Q41 57 50 50", "#ffcf4f", 5.4) +
-      line("M40 50.500L38.500 54.500M45 51L46 55", "#a87a2c", 2) +
-      `<circle cx="53.500" cy="46" r="4.600" fill="#5fe0f2" ${ink(2)}/><circle cx="52.300" cy="44.800" r="1.500" fill="#fff"/>` +
-      shape(
-        "M28 32Q14 27 3.500 32Q5 37 10 38Q11 44 17 44Q20 49 27 50L32 44L37 50Q44 49 47 44Q53 44 54 38Q59 37 60.500 32Q50 27 36 32Z",
-        "#fff0c4",
-        INK,
-      ) +
-      shape(
-        "M3.500 32Q5 37 10 38Q11 44 17 44Q20 49 27 50L28 47Q21.500 46 20 41.500Q14.500 41.500 14 36Q9 35.500 7.500 31.500ZM60.500 32Q59 37 54 38Q53 44 47 44Q44 49 37 50L36 47Q42.500 46 44 41.500Q49.500 41.500 50 36Q55 35.500 56.500 31.500Z",
-        "#39b3cc",
-      ) +
-      line(
-        "M23 36H17L14 33.500M41 36H47L50 33.500M24 41H21M40 41H43",
-        "#39b3cc",
-        1.6,
-      ) +
-      shape(
-        "M26 34Q32 31 38 34Q40.500 42 37 48.500Q32 51.500 27 48.500Q23.500 42 26 34Z",
-        "#ffcf4f",
-        ink(2),
-      ) +
-      shape(
-        "M28.500 36Q32 34 35.500 36Q37 43 34.500 47Q32 48.500 29.500 47Q27 43 28.500 36Z",
-        "#fff4d2",
-      ) +
-      `<ellipse cx="27" cy="50.500" rx="3.400" ry="2.600" fill="#ffcf4f" ${ink(1.8)}/><ellipse cx="37" cy="50.500" rx="3.400" ry="2.600" fill="#eeb032" ${ink(1.8)}/><circle cx="5" cy="31.500" r="3" fill="#ffcf4f" ${ink(1.8)}/><circle cx="59" cy="31.500" r="3" fill="#eeb032" ${ink(1.8)}/>` +
-      shape("M25 32H39L36 35.500L32 40.500L28 35.500Z", "#2b93b5", ink(1.8)) +
-      `<circle cx="17" cy="11.500" r="7.600" fill="#ffcf4f" ${INK}/><circle cx="17.500" cy="12" r="4.400" fill="#a6f2f7"/><circle cx="47" cy="11.500" r="7.600" fill="#ffcf4f" ${INK}/><circle cx="46.500" cy="12" r="4.400" fill="#a6f2f7"/>` +
-      shape(
-        "M32 8Q48 8 48 21Q48 34 32 34Q16 34 16 21Q16 8 32 8Z",
-        "#ffcf4f",
-        INK,
-      ) +
-      shape(
-        "M46.700 21Q46.700 32.700 32 32.700Q25 32.700 21 30.500Q41 31 44 14Q46.700 16.500 46.700 21Z",
-        "#eeb032",
-      ) +
-      shape(
-        "M19.500 28Q25 23 32 25.500Q39 23 44.500 28Q40 32.700 32 32.700Q24 32.700 19.500 28Z",
-        "#fff8e2",
-      ) +
-      shape(
-        "M16.700 18.500Q18.500 11 25 9.500Q32 7.500 39 9.500Q45.500 11 47.300 18.500Q32 11 16.700 18.500Z",
-        "#2b7f9e",
-      ) +
-      `<circle cx="26.300" cy="12.600" r="4.300" fill="#a87a2c" ${ink(1.6)}/><circle cx="26.300" cy="12.600" r="2.500" fill="#a6f2f7"/><circle cx="37.700" cy="12.600" r="4.300" fill="#a87a2c" ${ink(1.6)}/><circle cx="37.700" cy="12.600" r="2.500" fill="#a6f2f7"/>` +
-      `<ellipse cx="25" cy="22.500" rx="3.300" ry="3.900" fill="#17132b"/><ellipse cx="39" cy="22.500" rx="3.300" ry="3.900" fill="#17132b"/><circle cx="26.100" cy="21" r="1.300" fill="#fff"/><circle cx="40.100" cy="21" r="1.300" fill="#fff"/><ellipse cx="20.500" cy="27.500" rx="2.200" ry="1.500" fill="#ff9d86"/><ellipse cx="43.500" cy="27.500" rx="2.200" ry="1.500" fill="#ff9d86"/><ellipse cx="32" cy="25.300" rx="2" ry="1.400" fill="#5b3a14"/>` +
-      shape("M29.500 28H34.500Q34 31 32 31Q30 31 29.500 28Z", "#8e2f3f") +
-      bolt(9, 50, 14, 0.2) +
-      bolt(20, 56, -8, 0.2),
     scene: () =>
-      `<circle cx="51" cy="10" r="8" fill="#e8e2ff" opacity=".85"/><circle cx="54.500" cy="8" r="7" fill="#2a2461"/><path d="M0 54Q6 47 14 50Q20 43 30 48Q40 42 48 49Q57 46 64 53V64H0Z" fill="#5f5f9a"/><path d="M0 59Q10 53 22 57Q34 51 46 57Q56 53 64 58V64H0Z" fill="#3c3a6c"/>`,
+      evening("#a99bff", 50, 8, 0.7) +
+      `<circle cx="50" cy="12" r="6.500" fill="${rad(["#fdf6ff", "#cfc4ff"])}" opacity=".75"/>` +
+      cloudBank(48, "#6a5fc4", "#2c2570") +
+      cloudBank(56, "#3b338a", "#17113f"),
+    draw: () =>
+      glow(32, 50, 24, "#ffd24a", 0.55, 11) +
+      at(
+        31,
+        31,
+        -7,
+        0.3,
+        at(
+          -100,
+          -92,
+          0,
+          1,
+          champion("voltkit", "down", [
+            { part: "tail", move: "rotate(40 126 164) translate(-8 0)" },
+            {
+              part: "wings",
+              move: "translate(100 130) scale(1.42 1.4) translate(-100 -143)",
+            },
+            { part: "legL", move: "rotate(16 84 165) translate(-3 3)" },
+            { part: "legR", move: "rotate(-16 116 165) translate(3 3)" },
+            { part: "body" },
+            { part: "armL", move: "translate(-3 0) rotate(66 82 140)" },
+            { part: "armR", move: "translate(3 0) rotate(-66 118 140)" },
+            { part: "earFar" },
+            { part: "scarf" },
+            { part: "head" },
+            { part: "ears" },
+            { part: "eyes" },
+            { part: "flame" },
+          ]),
+        ),
+      ) +
+      spark([
+        [10, 47, 0.4],
+        [13, 51, 2.6],
+        [15.5, 50, 2.4],
+        [17, 57, 0.4],
+      ]) +
+      spark([
+        [31, 55, 0.4],
+        [32.5, 58, 2.2],
+        [34.5, 57.5, 2],
+        [35, 62, 0.4],
+      ]) +
+      spark([
+        [53, 45, 0.4],
+        [51, 50, 2.6],
+        [48.5, 49, 2.4],
+        [47, 56, 0.4],
+      ]),
   },
-  // The one thundercloud, and a bolt on its way down.
+  // The cloud he calls, three bolts out of its lit belly.
   Thunderstorm: {
     el: "electric",
-    draw: () =>
-      bolt(17, 45, 8, 0.52) +
-      bolt(48, 44, -8, 0.52) +
-      bolt(33, 40, 3, 0.95) +
-      shape(
-        "M10 34Q2 33 3 25Q4 18 12 18Q13 9 23 9Q29 2 38 6Q47 5 49 14Q60 13 61 24Q61 33 52 34Q46 38 40 34Q32 39 25 34.500Q17 38 10 34Z",
-        "#5f5f9a",
-        INK,
-      ) +
-      shape(
-        "M4.500 27Q12 32 20 28Q29 33 38 27.500Q48 32 60 24.500Q60 32.500 51.500 32.700Q46 36.500 40 32.700Q32 37 25 33Q17 36.500 10.500 32.700Q5.500 32 4.500 27Z",
-        "#3c3a6c",
-      ) +
-      line(
-        "M7 22.500Q8.500 19.500 13.500 20Q15 11.500 23.500 12M28 10Q32 6.500 37.500 8.800M49.500 17Q55.500 16 58 20.500",
-        "#b9bbe8",
-        2.6,
-      ) +
-      line("M25 20Q28 16.500 32 19M40 19.500Q43 17 46 19.500", "#8386be", 2),
     scene: () =>
-      `<path d="M0 56L64 56V64H0Z" fill="#15123a"/><ellipse cx="32" cy="58" rx="27" ry="4.600" fill="#ffd84a" opacity=".55"/><ellipse cx="32" cy="58" rx="15" ry="2.500" fill="#fff8dc"/>${rain([10, 25, 42, 58], 36)}`,
+      evening("#8d7bff", 14, 4, 0.7) +
+      far("M-2 54Q18 48 34 51T66 50V66H-2Z", "#3f3690", "#140f3a") +
+      glow(32, 57, 27, "#ffc24a", 0.65, 7),
+    draw: () =>
+      spark([
+        [16, 32, 4.5],
+        [13, 41, 4],
+        [18, 42, 4],
+        [12, 55, 0.3],
+      ]) +
+      spark([
+        [49, 32, 4.5],
+        [46, 41, 4],
+        [51, 42, 4],
+        [47, 55, 0.3],
+      ]) +
+      spark([
+        [33, 32, 7],
+        [28, 44, 6],
+        [36, 45.5, 6],
+        [29.5, 62, 0.3],
+      ]) +
+      solid(CLOUD, "#5b549f", {
+        edge: "#1b1547",
+        rim: "#ffcf6a",
+        on:
+          puffs
+            .map(
+              ([x, y, r]) =>
+                `<circle cx="${x}" cy="${y}" r="${r}" fill="${rad(["#d9d3ff", "#a59de0@32", "#6f67b6@66", "#4a4390"])}"/>`,
+            )
+            .join("") +
+          path(
+            "M2 30Q12 26 20 31Q27 25 35 30Q44 25 50 29Q57 26 62 28V40H2Z",
+            lin(["#4a4390/0", "#2e276c"], [0, 0, 0, 1]),
+          ) +
+          glow(32, 37, 16, "#ffc24a", 0.75, 7) +
+          glow(14, 36, 8, "#ffc24a", 0.5, 5) +
+          glow(50, 36, 8, "#ffc24a", 0.5, 5) +
+          stroke(
+            "M9 21Q10.500 18.500 14 18.500M18.500 11.500Q20.500 9 24 8.700M33 6Q38 5 42 7.500",
+            "#fff",
+            1.3,
+            'opacity=".85"',
+          ),
+      }),
   },
 };

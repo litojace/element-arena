@@ -1,5 +1,18 @@
 /** Astrabun's skills, each the thing its fight draws (skill-fx/astrabun). */
 import { INK, at, footShadow, ink, line, puff, shape, type Thing } from "./kit";
+import { champion } from "./champion";
+import {
+  contact,
+  far,
+  glow,
+  lin,
+  oval,
+  path,
+  rad,
+  sky,
+  solid,
+  stroke,
+} from "./paint";
 
 const FLOUR = "#fffaf2",
   DOUGH_SHADE = "#dcc4e6",
@@ -26,11 +39,39 @@ const mallet = (long: number) =>
   shape("M-15 -11H-9.500V11H-15ZM4.500 -11H10V11H4.500Z", BAND, ink(1.6)) +
   shape("M-14 -9.500H-10.500V-5H-14ZM5.500 -9.500H9V-5H5.500Z", BAND_LIT) +
   `<ellipse cx="15.500" cy="0" rx="4.600" ry="10" fill="${WOOD_LIT}" ${ink(2)}/><ellipse cx="15.500" cy="0" rx="2" ry="5" fill="none" stroke="${WOOD_DARK}" stroke-width="1.300"/>`;
+/** Her night: plum above, rose where the moon is. */
+const night = (x = 14, y = 6, strength = 0.6) =>
+  sky(["#4b2a72", "#331a55", "#190c2f"], "#ff9ede", x, y, strength);
+const dune = (y: number, top: string, foot: string) =>
+  far(`M-2 ${y + 3}Q14 ${y - 4} 30 ${y + 1}T66 ${y}V66H-2Z`, top, foot);
+const MOON = rad(
+  ["#fffef2", "#fff0b8@34", "#f7cf74@68", "#d9923c"],
+  0.34,
+  0.28,
+  0.82,
+);
+const MOON_EDGE = "#7a4513";
+const MOCHI = rad(
+  ["#ffffff", "#fff7f2@36", "#f0dcf0@68", "#bd95cd"],
+  0.36,
+  0.26,
+  0.84,
+);
+const MOCHI_EDGE = "#6a4079";
+/** A crater: dark on the side of the light, lit on the far lip. */
+const crater = (x: number, y: number, r: number) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.86}" fill="${lin(["#cf8f3f", "#f0c06a"])}"/>` +
+  stroke(
+    `M${x - r * 0.5} ${y + r * 0.8}Q${x + r * 0.8} ${y + r * 0.9} ${x + r} ${y - r * 0.1}`,
+    "#fff3c4",
+    0.6,
+    'opacity=".9"',
+  );
+
 const stars = (points: [number, number, number][]) =>
   points
     .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe3f6"/>`)
     .join("");
-const FULL_MOON = "#ffe9a8";
 
 export const ASTRABUN: Record<string, Thing> = {
   // The mallet swung down, its flour still hanging in the air.
@@ -49,80 +90,70 @@ export const ASTRABUN: Record<string, Thing> = {
   "Moon Hop": {
     el: "psychic",
     draw: () =>
+      glow(32, 46, 30, "#ffd98a", 0.5, 16) +
       at(
-        2.6,
-        3.4,
-        0,
-        0.92,
-        at(
-          32,
-          34,
-          -14,
-          1,
-          shape(
-            "M-27 3Q-25 25 0 25Q25 25 27 3Q19 14 0 14Q-19 14 -27 3Z",
-            FULL_MOON,
-            INK,
-          ) +
-            shape(
-              "M-22 13Q-13 23.500 0 23.500Q21 23.500 26 6Q19 18.500 0 19Q-13 19 -22 13Z",
-              "#e0a94e",
-            ) +
-            line("M-20 11Q-12 16.300 -3 16.600", "#fffbe6", 2) +
-            `<circle cx="10" cy="19" r="1.700" fill="#c98d3c"/><circle cx="-6" cy="20.500" r="1.300" fill="#c98d3c"/>`,
-        ) +
-          // Far ear, tail, hind leg, body, near ear, head, fore paws.
-          at(
-            33,
-            14,
-            -62,
-            1,
-            `<ellipse rx="3.800" ry="10.500" fill="#a88fdb" ${ink(2)}/>`,
-          ) +
-          `<circle cx="17" cy="32" r="4" fill="#fffdff" ${ink(2)}/>` +
-          shape(
-            "M22 34Q16 41 10 41Q7.500 44.500 13 45Q22 45 29 38Z",
-            "#cbb2f5",
-            ink(2),
-          ) +
-          shape(
-            "M19 31Q20 22 32 21Q42 21 42 28Q41 37 30 38Q20 39 19 31Z",
-            "#cbb2f5",
-            ink(2),
-          ) +
-          shape(
-            "M21 33Q29 36 40.500 30Q38 36.500 30 36.800Q22.500 37.300 21 33Z",
-            "#a88fdb",
-          ) +
-          line("M40 32L48 35", "#0d0d0f", 7) +
-          line("M40 32L48 35", "#fffdff", 3.6) +
-          at(
-            36,
-            9.5,
-            -40,
-            1,
-            `<ellipse rx="4.200" ry="11" fill="#cbb2f5" ${ink(2)}/><ellipse cx=".4" cy="1" rx="2" ry="7" fill="#ffb0d8"/>`,
-          ) +
-          `<ellipse cx="44" cy="20.500" rx="11" ry="10" fill="#cbb2f5" ${INK}/>` +
-          shape(
-            "M34.500 25.500Q44 30.500 53.500 24Q50.500 29.300 44 29.300Q37.500 29.300 34.500 25.500Z",
-            "#a88fdb",
-          ) +
-          `<ellipse cx="48" cy="20.500" rx="2.500" ry="3.300" fill="#2b1746"/><circle cx="48.900" cy="19.200" r="1.100" fill="#fff"/><ellipse cx="42.500" cy="24.500" rx="2.300" ry="1.500" fill="#ff8fc4"/>` +
-          shape(
-            "M42 11.500Q46.500 12 47 15.500Q44 15.500 42 11.500Z",
-            "#ffdf7a",
+        32,
+        34,
+        -13,
+        1,
+        solid(
+          "M-27 2Q-24 25 1 25Q24 25 27 1Q19 13.500 0 13.500Q-18 13.500 -27 2Z",
+          lin(
+            ["#fffbe0", "#ffe08e@40", "#eba84a@80", "#c97a2c"],
+            [0.2, 0, 0.6, 1],
           ),
+          {
+            edge: MOON_EDGE,
+            turn: -13,
+            rim: "#ff9ede",
+            on:
+              crater(9, 19.5, 2.3) +
+              crater(-8, 20.5, 1.7) +
+              crater(17, 14.5, 1.3) +
+              stroke("M-23 8Q-14 16 0 15.500", "#fffef0", 1.5, 'opacity=".8"'),
+          },
+        ),
+      ) +
+      path(
+        "M8 41Q11 27 25 20Q15 29 13 42Z",
+        lin(["#ffd3f1/.55", "#ffd3f1/0"], [0, 0, 0, 1]),
+      ) +
+      // Herself, stepping off: the game's own drawing, turned to the right.
+      at(
+        31.5,
+        24.5,
+        -14,
+        "-0.25 0.25",
+        at(
+          -100,
+          -92,
+          0,
+          1,
+          champion("astrabun", "left", [
+            { part: "tail", move: "translate(-3 -4)" },
+            { part: "legL", move: "translate(20 -4) rotate(-58 104 162)" },
+            { part: "legR", move: "translate(4 -5) rotate(-42 104 162)" },
+            { part: "body", move: "rotate(-8 100 150)" },
+            { part: "armR", move: "translate(-3 0) rotate(38 98 140)" },
+            { part: "earFar", move: "rotate(24 100 62)" },
+            { part: "head" },
+            { part: "eyes" },
+            { part: "flame" },
+          ]),
+        ),
       ),
     scene: () =>
+      night(46, 10, 0.75) +
       stars([
-        [8, 12, 1.2],
-        [18, 6, 0.9],
-        [58, 40, 1.1],
-        [54, 7, 1],
-        [6, 30, 0.9],
+        [8, 12, 0.9],
+        [18, 6, 0.6],
+        [57, 38, 0.8],
+        [56, 8, 0.7],
+        [6, 30, 0.6],
+        [26, 14, 0.5],
       ]) +
-      `<path d="M0 58Q16 53 32 57Q48 53 64 58V64H0Z" fill="#8d4f88"/><path d="M0 58Q16 53 32 57Q48 53 64 58" fill="none" stroke="#e7a5d6" stroke-width="1.300"/>`,
+      dune(52, "#8a4a93", "#2f1547") +
+      dune(58, "#5d2d6e", "#1c0c30"),
   },
   // The barrel end-on in the dough: squashed wide, sticking in strings.
   "Mochi Pound": {
@@ -156,63 +187,113 @@ export const ASTRABUN: Record<string, Thing> = {
   "Sticky Mochi": {
     el: "psychic",
     draw: () =>
-      footShadow(32, 57, 29, 4) +
-      shape(
-        "M2.500 50Q2 44.500 9 44.500Q12 41 18 42H46Q52 41 55 44.500Q62 44.500 61.500 50Q61 55 54 54.500Q50 59.500 43 57Q36 61 30 57.500Q22 61 17.500 56.500Q10 58.500 8.500 54.500Q3 54.500 2.500 50Z",
-        DOUGH_SHADE,
-        INK,
+      contact(33, 57, 31, 5) +
+      solid(
+        "M3 50Q2.500 45 9 44.500Q13 41 19 42H45Q51 41 55 44.500Q61.500 45 61 50Q60.500 54.500 54 54.300Q50 59 43 56.800Q36 60.500 30 57.300Q22 60.500 17.500 56.300Q10 58 8.500 54.300Q3.500 54 3 50Z",
+        lin(["#fff8f4", "#ecd4ec@55", "#b48bc6"], [0.3, 0, 0.5, 1]),
+        {
+          edge: MOCHI_EDGE,
+          rim: "#ffb4e4",
+          on: stroke(
+            "M6.500 48.500Q10 46.500 15 47M18 53.500Q24 56 30 54",
+            "#fff",
+            1.3,
+          ),
+        },
       ) +
-      shape(
-        "M5 48.500Q6 46 11 46.300Q14 44 20 44H44Q50 44 53 46.300Q58 46 59 48.500Q52 50 46 49.500Q38 53 30 50Q20 52.500 15 49.500Q9 50.500 5 48.500Z",
-        FLOUR,
+      solid(
+        "M9.500 40Q8.500 25 20.500 21Q28.500 18 29 9.500Q29 6 26.500 5.500Q28 2.500 33 2.800Q39.500 3.200 38.500 9.500Q37.500 17.500 43.500 21Q55.500 26 54.500 40Q53.500 48 32 48Q10.500 48 9.500 40Z",
+        MOCHI,
+        {
+          edge: MOCHI_EDGE,
+          rim: "#ffb4e4",
+          on:
+            glow(23, 27, 11, "#ffffff", 0.95, 8) +
+            stroke("M15 32.500Q16.500 26.500 22 24.500", "#fff", 2.2) +
+            stroke("M31.500 6.500Q32.500 12 30.500 16.500", "#fff", 1.5) +
+            glow(20, 38.5, 5, "#ff7fbd", 0.75, 3.2) +
+            glow(44, 38.5, 5, "#ff7fbd", 0.75, 3.2) +
+            // Flour, dusted on.
+            `<g fill="#fff"><circle cx="38" cy="26" r=".8"/><circle cx="42" cy="29" r=".6"/><circle cx="35" cy="22" r=".6"/><circle cx="47" cy="33" r=".7"/><circle cx="17" cy="43.500" r=".7"/></g>`,
+        },
       ) +
-      shape(
-        "M9 40Q8 24 21 20.500Q28 18 28.500 9Q28.500 3.500 34 3Q40 3 39 9Q38 17 44 20.500Q56 25 55 40Q54 48.500 32 48.500Q10 48.500 9 40Z",
-        FLOUR,
-        INK,
-      ) +
-      shape(
-        "M36.500 4.800Q38.200 6 37.700 9Q36.500 17.500 43.300 21.700Q54.500 26 53.700 40Q52.500 47 32 47Q17 47 12 43.500Q36 45 43 37Q48 29 41 24Q33 18 36.500 4.800Z",
-        DOUGH_SHADE,
-      ) +
-      line("M15 31Q17 24 25 22.500", "#fff", 3.6) +
-      `<ellipse cx="25" cy="34" rx="2.300" ry="3" fill="#3c2350"/><ellipse cx="39" cy="34" rx="2.300" ry="3" fill="#3c2350"/><ellipse cx="19.500" cy="39" rx="3.200" ry="1.900" fill="#ff9fcd"/><ellipse cx="44.500" cy="39" rx="3.200" ry="1.900" fill="#ff9fcd"/>` +
-      line("M29.500 37.500Q32 40.500 34.500 37.500", "#3c2350", 1.8),
+      `<ellipse cx="25" cy="34" rx="2.500" ry="3.200" fill="${rad(["#7a4a9a", "#2b1540"], 0.5, 0.9, 0.8)}"/><ellipse cx="39" cy="34" rx="2.500" ry="3.200" fill="${rad(["#7a4a9a", "#2b1540"], 0.5, 0.9, 0.8)}"/><circle cx="24.200" cy="32.700" r="1" fill="#fff"/><circle cx="38.200" cy="32.700" r="1" fill="#fff"/>` +
+      stroke("M29.700 37.300Q32 40 34.300 37.300", "#4a2560", 1.2),
     scene: () =>
-      `<path d="M0 44H64V64H0Z" fill="#7b3f74"/><path d="M0 44H64" stroke="#d98cc6" stroke-width="1.400"/><path d="M10 44L0 56M54 44L64 56M32 44V64" stroke="#5a2b55" stroke-width="1.300"/>`,
+      night(12, 4, 0.75) +
+      far("M-2 40Q32 34 66 40V66H-2Z", "#9a5598", "#3a1a50") +
+      glow(20, 44, 26, "#ffc4ea", 0.35, 6),
   },
   // The moon itself, breaking the floor it lands on.
   "Full Moon": {
     el: "psychic",
     draw: () =>
-      `<ellipse cx="32" cy="50" rx="27" ry="8" fill="#5a2f66" ${INK}/>` +
-      `<circle cx="32" cy="27" r="23" fill="${FULL_MOON}" ${INK}/>` +
-      shape(
-        "M51.500 18.500A21.500 21.500 0 0 1 13.500 38Q25 45 38 39Q50 33 51.500 18.500Z",
-        "#dfa550",
-      ) +
-      line("M14 21Q17.500 11.500 27 8.500", "#fffdf0", 3.2) +
-      // Its rabbit, as the moon's own darker ground.
-      shape(
-        "M23 37Q20 29 27 26Q25 23 27 20L22 12Q23 8.500 26.500 10.500L30.500 17L31 8.500Q34 6.500 35.500 10L35 19Q40 21 38.500 26Q45 29 43 37Q33 42 23 37Z",
-        "#c98d3c",
-      ) +
-      `<circle cx="17" cy="28" r="3" fill="#ecc475"/><circle cx="46.500" cy="16.500" r="2.400" fill="#ecc475"/><circle cx="47" cy="28" r="1.700" fill="#b97a30"/>` +
-      // The floor breaking up in front of it, in stones of every size.
-      shape(
-        "M2 53L5 40L11 37L18 46L20 55L10 58ZM16 57L19 48L27 46L33 53L31 61L22 61ZM31 60L34 50L42 47L48 54L46 60L38 62ZM45 57L47 46L54 38L60 42L62 54L55 58Z",
-        "#8d6a99",
-        INK,
-      ) +
-      shape(
-        "M5 40L11 37L18 46L12 48.500ZM19 48L27 46L33 53L25 53.500ZM34 50L42 47L48 54L40 54.500ZM47 46L54 38L60 42L54 48.500Z",
-        "#cbaed3",
-      ) +
-      shape(
-        "M12 48.500L18 46L20 55L13 57ZM25 53.500L33 53L31 61L26 60.500ZM40 54.500L48 54L46 60L41 61ZM54 48.500L60 42L62 54L56 57Z",
-        "#644673",
-      ),
+      glow(32, 27, 34, "#ffe7a0", 0.7) +
+      contact(32, 52, 30, 7) +
+      solid(oval(32, 27, 22.5), MOON, {
+        edge: MOON_EDGE,
+        rim: "#ff9ede",
+        on:
+          crater(16.5, 30, 3) +
+          crater(46, 15, 2.4) +
+          crater(49, 28, 1.8) +
+          crater(20, 15, 1.7) +
+          crater(44, 42, 2) +
+          // Its rabbit, a shade of the moon's own ground.
+          path(
+            "M23 37.500Q20 29.500 26.500 26.300Q24.500 23 26.800 20Q23 17 21.700 12.500Q22 8.500 25.500 10Q29 12.500 30.200 17.300Q29.700 12 31.300 8.500Q34 6 35.300 10Q36 14.500 34.600 18.800Q39.500 21 38 26Q45 29 43 37.500Q33 42.500 23 37.500Z",
+            lin(["#e0a552", "#b9742c"]),
+          ) +
+          stroke(
+            "M23 37.500Q20 29.500 26.500 26.300Q24.500 23 26.800 20",
+            "#9a5a1e",
+            0.7,
+            'opacity=".6"',
+          ) +
+          stroke("M13.500 20Q17 11.500 25 8", "#fffef4", 1.9),
+      }) +
+      // The floor it breaks, in crisp facets.
+      [
+        [
+          "M2 54L5 41L11 38L18 46L20 55L10 59Z",
+          "M5 41L11 38L18 46L11.500 48.500Z",
+          "M11.500 48.500L18 46L20 55L10 59Z",
+        ],
+        [
+          "M45 57L47 46L54 38.500L60 42.500L62 54L55 58.500Z",
+          "M47 46L54 38.500L60 42.500L54 49Z",
+          "M54 49L60 42.500L62 54L55 58.500Z",
+        ],
+        [
+          "M16 58L19 48.500L27 46.500L33 53.500L31 61L22 61.500Z",
+          "M19 48.500L27 46.500L33 53.500L25 54Z",
+          "M25 54L33 53.500L31 61L22 61.500Z",
+        ],
+        [
+          "M31 61L34 50.500L42 47.500L48 54L46 60.500L38 62.500Z",
+          "M34 50.500L42 47.500L48 54L40 55Z",
+          "M40 55L48 54L46 60.500L38 62.500Z",
+        ],
+      ]
+        .map(([edge, top, shade]) =>
+          solid(edge!, lin(["#a07ab4", "#7a558f"]), {
+            edge: "#2c1440",
+            w: 0.9,
+            on:
+              path(top!, lin(["#ffe6bd", "#cba0d2"], [0.5, 0, 0.5, 1])) +
+              path(shade!, lin(["#6a4682", "#472a60"])),
+          }),
+        )
+        .join("") +
+      `<g fill="#cba0d2" stroke="#2c1440" stroke-width=".7"><path d="M4 33L7 32L8 35L5.500 36Z"/><path d="M57 33L60 31.500L61 35L58 36Z"/></g>`,
     scene: () =>
-      `<g stroke="#ffd3f1" stroke-width="2" stroke-linecap="round" opacity=".5"><path d="M6 2V14M14 0V7M50 0V7M58 2V14"/></g><path d="M0 52H64V64H0Z" fill="#4b2350"/><ellipse cx="32" cy="55" rx="31" ry="6" fill="none" stroke="#ffd3f1" stroke-width="2"/>`,
+      night(32, 22, 0.9) +
+      stars([
+        [6, 10, 0.8],
+        [58, 8, 0.8],
+        [10, 24, 0.5],
+        [57, 26, 0.6],
+      ]) +
+      far("M-2 47Q32 41 66 47V66H-2Z", "#7c4390", "#23103a"),
   },
 };

@@ -1,7 +1,7 @@
 /**
- * Runs in the page: puts a proposed look on the open screen, before the game
+ * Runs in the page: puts the proposed look on the open screen, before the game
  * itself draws it. Its words are the sample's own, in Vietnamese; the game's
- * go through t() once a look is chosen.
+ * go through t() once it is approved.
  */
 import { RITE_BY_ID } from "../../packages/shared/src/index";
 import type { RaidRite } from "../../packages/shared/src/raid";
@@ -24,7 +24,6 @@ import { choiceCards } from "../../apps/client/src/ui/choice-card";
 import "../../apps/client/src/themes/poster/choice-card.css";
 import "./sample.css";
 
-export type Direction = "a" | "b";
 const number = new Intl.NumberFormat("vi", { maximumFractionDigits: 1 });
 
 const RAID_WORDS: Partial<Record<RaidRite, string>> = {
@@ -43,9 +42,9 @@ const screen = (
   cards: string,
   foot: string,
 ) =>
-  `<div class="rites-screen" role="dialog"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${kicker}</span><h2 class="rites-title">${title}</h2></div><span class="raid-choice-timer"><span class="live-number">${seconds}</span><span class="live-unit">giây</span></span></header>${cards}<footer class="rites-foot">${foot}</footer></div>`;
+  `<div class="rites-screen is-choice" role="dialog"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${kicker}</span><h2 class="rites-title">${title}</h2></div><span class="raid-choice-timer"><span class="live-number">${seconds}</span><span class="live-unit">giây</span></span></header>${cards}<footer class="rites-foot">${foot}</footer></div>`;
 
-function dressPvp(overlay: HTMLElement, look: Direction) {
+function dressPvp(overlay: HTMLElement) {
   const ids = Array.from(
     overlay.querySelectorAll<HTMLElement>("[data-rite]"),
     (card) => card.dataset.rite!,
@@ -57,7 +56,7 @@ function dressPvp(overlay: HTMLElement, look: Direction) {
     const ability = riteAbility(rite)!;
     return {
       data: `data-rite="${id}"`,
-      art: skillTile(ability.name, look === "a" ? "alone" : "scene")!,
+      art: skillTile(ability.name)!,
       name: riteName(rite),
       of: `${skillName(ability)} · ${riteEffectLabel(effect)}`,
       badge: `<svg viewBox="0 0 16 16">${RITE_EFFECTS[effect].glyph}</svg>`,
@@ -78,7 +77,7 @@ function dressPvp(overlay: HTMLElement, look: Direction) {
   );
 }
 
-function dressRaid(overlay: HTMLElement, look: Direction, picked: number) {
+function dressRaid(overlay: HTMLElement, picked: number) {
   const options = overlay.querySelector<HTMLElement>(
     ".raid-rite-options, .choice-cards",
   )!;
@@ -89,7 +88,7 @@ function dressRaid(overlay: HTMLElement, look: Direction, picked: number) {
   options.outerHTML = choiceCards(
     ids.map((id, i) => ({
       data: `data-raid-rite="${id}"`,
-      art: raidRiteTile(id, look === "a" ? "alone" : "scene")!,
+      art: raidRiteTile(id)!,
       name: raidRiteName(id),
       text: RAID_WORDS[id],
       state:
@@ -101,30 +100,28 @@ function dressRaid(overlay: HTMLElement, look: Direction, picked: number) {
     })),
     "grid",
   );
+  overlay.querySelector(".rites-screen")!.classList.add("is-choice");
   overlay
     .querySelectorAll(".rites-pips > i")
     .forEach((pip, i) => pip.classList.toggle("on", i < picked));
 }
 
-function dressButtons(look: Direction) {
+function dressButtons() {
   document
     .querySelectorAll<SVGElement>(".touch-buttons svg[data-skill-art]")
     .forEach((icon) => {
-      const tile = skillTile(
-        icon.dataset.skillArt!,
-        look === "a" ? "plain" : "scene",
-      );
+      const tile = skillTile(icon.dataset.skillArt!);
       if (!tile) throw new Error(`no tile for ${icon.dataset.skillArt}`);
       icon.outerHTML = tile;
     });
 }
 
 /** Dresses whichever of the three screens is open. */
-export function dress(look: Direction, picked = 0) {
-  document.documentElement.dataset.sample = look;
+export function dress(picked = 0) {
+  document.documentElement.dataset.sample = "";
   const overlay = document.getElementById("arena-overlay")!;
-  if (overlay.querySelector("[data-rite]")) dressPvp(overlay, look);
+  if (overlay.querySelector("[data-rite]")) dressPvp(overlay);
   else if (overlay.querySelector("[data-raid-rite]"))
-    dressRaid(overlay, look, picked);
-  else dressButtons(look);
+    dressRaid(overlay, picked);
+  else dressButtons();
 }

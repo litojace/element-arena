@@ -4,7 +4,7 @@ Today's screens beside two directions for the new skill tiles and rites, on
 the game's own screens in the visual harness:
 
 ```bash
-LOOK=today,a,b OUT=/tmp/rites npx playwright test --config scripts/rites-2-0/playwright.config.ts --trace off
+LOOK=today,new OUT=/tmp/rites npx playwright test --config scripts/rites-2-0/playwright.config.ts --trace off
 ```
 
 - `WORDS` sets the language (default `vi`), `WIDTH` and `HEIGHT` the screen

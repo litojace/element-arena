@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { resolve } from "node:path";
 
-export type Look = "today" | "a" | "b";
+export type Look = "today" | "new";
 
 const SAMPLE = `/@fs${resolve("scripts/rites-2-0/sample.ts")}`;
 
@@ -9,10 +9,10 @@ const SAMPLE = `/@fs${resolve("scripts/rites-2-0/sample.ts")}`;
 export async function wearLook(page: Page, look: Look, picked = 0) {
   if (look === "today") return;
   await page.evaluate(
-    async ([path, look, picked]) => {
+    async ([path, picked]) => {
       const sample = await import(/* @vite-ignore */ path as string);
-      sample.dress(look, picked);
+      sample.dress(picked);
     },
-    [SAMPLE, look, picked] as const,
+    [SAMPLE, picked] as const,
   );
 }

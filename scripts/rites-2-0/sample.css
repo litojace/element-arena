@@ -1,9 +1,3 @@
-/* Direction B: the thing in its element's scene, as a framed picture. */
-:root[data-sample="b"] .choice-card .cc-art > svg {
-  overflow: hidden;
-  border-radius: 10px;
-  box-shadow: 0 0 0 2px var(--ink-3);
-}
 :root[data-sample] .sample-note {
   color: var(--paper);
   font: 600 13px/1.3 var(--font-body);
