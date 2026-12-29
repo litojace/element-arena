@@ -33,7 +33,7 @@ him by `tools/face-atlas-b.ts`.
 ## Two Voltkits
 
 Version A is the 2D drawing turned solid. Version B is his own design in 3D: a
-small animal about two and a half heads tall, with a neck, forearms, haunches
+small animal a little over two heads tall, with a neck, forearms, haunches
 and hocks, a real muzzle, and anime eyes and light. The page shows B, or A with
 `?hero=a`. `out/voltkit-2d-a-b.png` puts them side by side
 (`node tools/sheet.mjs`). B plays A's clips through its own arms and legs; only

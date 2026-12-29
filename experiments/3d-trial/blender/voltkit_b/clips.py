@@ -6,12 +6,12 @@ from scipy.spatial.transform import Rotation as R
 
 from voltkit import clips as first, shape as first_shape
 from voltkit.clips import FPS, Clip
-from . import shape
 from .rig import BONES, NAMES
 
-STRIDE = 1.75  # his legs are longer than version A's
+STRIDE = 1.55  # his legs are longer than version A's
 CROUCH = 0.95  # how far the hips sink where version A squashed
-WINGS = {"idle": 0.0, "run": 0.35, "hit": 0.6}  # how open the wings are held; 1 where nothing is said
+RAISED = -46  # arms go up beside his big head, not behind it
+WINGS = {"idle": 0.45, "run": 0.35, "hit": 0.6}  # how open the wings are held; 1 where nothing is said
 
 
 def _onto(a, b):
@@ -70,8 +70,9 @@ def _arm(put, get, p, s, tag):
     m = np.array([s, 1, 1])
     a, f = "arm" + tag, "fore" + tag
     straight = (first_shape.ELBOW - first_shape.SHOULDER) * m
-    upper, lower = _onto((shape.ELBOW - shape.SHOULDER) * m, straight), _onto((shape.WRIST - shape.ELBOW) * m, straight)
-    turn = first._about((0, 0, 1), get(a + ".yaw") * s) * first._about((1, 0, 0), get(a + ".swing")) * first._about((0, 1, 0), get(a + ".down") * s)
+    shoulder, elbow, wrist = (_joint(b + tag) for b in ("arm", "fore", "hand"))
+    upper, lower = _onto(elbow - shoulder, straight), _onto(wrist - elbow, straight)
+    turn = first._about((0, 0, 1), get(a + ".yaw") * s) * first._about((1, 0, 0), get(a + ".swing")) * first._about((0, 1, 0), np.maximum(get(a + ".down"), RAISED) * s)
     put(a, turn * upper, p(a))
     put(f, upper.inv() * first._about(first._bend_axis(s), get(f + ".bend")) * lower)
 

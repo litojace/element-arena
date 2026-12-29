@@ -1,6 +1,6 @@
 """Voltkit, version B: a real little glider that could run, leap and glide.
 
-About 2.4 heads tall: skull, muzzle, neck, chest, waist, haunches, hocks. His own
+Sculpted slim; proportions.py makes him just over two heads tall. Here: skull, muzzle, neck, chest, waist, haunches, hocks. His own
 design in 3D, not the 2D drawing turned solid. z up, front towards minus y.
 """
 import numpy as np
@@ -26,13 +26,13 @@ TAIL_LINE = mesh.smooth_line(np.column_stack([TAIL, TAIL_R]), 5, closed=False)
 CREASES = (-0.025, 0.025)  # across a mitt
 
 # ── his face ──
-EYE, EYE_R = (0.143, 1.012), (0.106, 0.122)
-MOUTH, MOUTH_R = (0.0, 0.872), (0.075, 0.055)
+EYE, EYE_R = (0.161, 1.008), (0.113, 0.129)
+MOUTH, MOUTH_R = (0.0, 0.87), (0.088, 0.064)
 NOSE = (0.0, 0.949)
 GOGGLE = (0.122, 1.243)
-EAR = vec(0.272, 0.055, 1.372)
-EAR_R = vec(0.19, 0.046, 0.235)
-EAR_TILT, EAR_TURN = 27, 26
+EAR = vec(0.276, 0.055, 1.335)
+EAR_R = vec(0.19, 0.044, 0.202)
+EAR_TILT, EAR_TURN = 34, 24
 
 
 def flip(v):
@@ -46,14 +46,17 @@ def ear_frame(P, s):
     return sdf.rotate(Q, EAR, (0, 1, 0), EAR_TILT) - EAR
 
 
+def ear_width(up):
+    """How wide an ear is at a height, -1 its root to 1 its tip: widest above its middle, drawn in to the root."""
+    return 1 - 0.3 * np.clip(-up, 0, 1) ** 1.4 - 0.08 * np.clip(up, 0, 1) ** 2
+
+
 def _ear(P, s):
     """Thin cartilage: a cupped leaf, its rim curling forward, narrow where it joins the head."""
     Q = ear_frame(P, s)
-    # Widest above its middle, drawn in to the root, and just off round at the tip.
-    narrow = 1 - 0.36 * np.clip(-Q[:, 2] / 0.22, 0, 1) ** 1.3 - 0.16 * np.clip(Q[:, 2] / 0.235, 0, 1) ** 2
-    Q = np.column_stack([Q[:, 0] / narrow, Q[:, 1], Q[:, 2]])
+    Q = np.column_stack([Q[:, 0] / ear_width(Q[:, 2] / EAR_R[2]), Q[:, 1], Q[:, 2]])
     d = sdf.superellipsoid(Q, vec(0, 0, 0), EAR_R, 2.15)
-    dish = sdf.superellipsoid(Q, vec(0, -0.09, -0.012), vec(0.158, 0.114, 0.2))
+    dish = sdf.superellipsoid(Q, vec(0, -0.09, -0.012), vec(0.159, 0.112, 0.171))
     d = sdf.carve(d, dish, 0.022)
     return d
 
@@ -61,7 +64,7 @@ def _ear(P, s):
 def skull(P):
     d = sdf.superellipsoid(P, vec(0, 0.025, 1.045), vec(0.308, 0.284, 0.262), 2.1)
     for s in (1, -1):  # cheeks, widest under the eyes
-        d = sdf.join(d, sdf.superellipsoid(P, vec(0.15 * s, -0.08, 0.94), vec(0.136, 0.158, 0.1)), 0.09)
+        d = sdf.join(d, sdf.superellipsoid(P, vec(0.156 * s, -0.082, 0.94), vec(0.145, 0.166, 0.108)), 0.09)
     return d
 
 
@@ -69,9 +72,9 @@ def face_form(P):
     """The head without its ears."""
     d = skull(P)
     # The muzzle: a bridge running down from between the eyes, two soft pads, a chin.
-    d = sdf.join(d, sdf.cone(P, vec(0, -0.19, 1.01), vec(0, -0.305, 0.94), 0.062, 0.043), 0.085)
+    d = sdf.join(d, sdf.cone(P, vec(0, -0.19, 1.01), vec(0, -0.305, 0.94), 0.054, 0.042), 0.07)
     for s in (1, -1):
-        d = sdf.join(d, sdf.superellipsoid(P, vec(0.033 * s, -0.272, 0.908), vec(0.055, 0.078, 0.046)), 0.04)
+        d = sdf.join(d, sdf.superellipsoid(P, vec(0.031 * s, -0.272, 0.905), vec(0.05, 0.078, 0.043)), 0.035)
         # Sockets, so the eyes sit in the skull and not on it.
         d = sdf.carve(d, sdf.superellipsoid(P, vec(0.168 * s, -0.39, 1.015), vec(0.1, 0.14, 0.12)), 0.07)
     return sdf.join(d, sdf.superellipsoid(P, vec(0, -0.235, 0.866), vec(0.052, 0.08, 0.04)), 0.035)
@@ -93,7 +96,7 @@ def ear(s, around=56):
     f = lambda Q: _ear(_ear_out(Q, s), s)
     rings = []
     for r, side in rows:
-        w = 1 - 0.36 * np.clip(-r * np.sin(a), 0, 1) ** 1.3 - 0.16 * np.clip(r * np.sin(a), 0, 1) ** 2
+        w = ear_width(r * np.sin(a))
         Q = np.column_stack([EAR_R[0] * r * np.cos(a) * w, np.full(around, 0.0), EAR_R[2] * r * np.sin(a)])
         if abs(side) == 1:  # straight on to the bowl or the back
             Q[:, 1] = 0.2 * side
@@ -123,18 +126,18 @@ def _ear_out(Q, s):
 
 
 def torso(P):
-    d = sdf.superellipsoid(P, vec(0, 0.02, 0.652), vec(0.155, 0.128, 0.125), 2.1)
-    d = sdf.join(d, sdf.superellipsoid(P, vec(0, 0.005, 0.53), vec(0.128, 0.116, 0.12)), 0.09)
+    d = sdf.superellipsoid(P, vec(0, 0.012, 0.652), vec(0.158, 0.138, 0.125), 2.1)
+    d = sdf.join(d, sdf.superellipsoid(P, vec(0, -0.008, 0.52), vec(0.146, 0.138, 0.13)), 0.09)
     d = sdf.join(d, sdf.superellipsoid(P, vec(0, 0.035, 0.425), vec(0.15, 0.135, 0.1)), 0.09)
     return sdf.join(d, sdf.cone(P, vec(0, 0.03, 0.74), vec(0, 0.02, 0.88), 0.1, 0.09), 0.06)
 
 
 def arm(P):
-    d = sdf.cone(P, SHOULDER, ELBOW, 0.064, 0.05)
-    d = sdf.join(d, sdf.cone(P, ELBOW, WRIST, 0.051, 0.05), 0.025)
+    d = sdf.cone(P, SHOULDER, ELBOW, 0.066, 0.056)
+    d = sdf.join(d, sdf.cone(P, ELBOW, WRIST, 0.057, 0.06), 0.025)
     along = (WRIST - ELBOW) / np.linalg.norm(WRIST - ELBOW)
     c = WRIST + along * 0.045
-    d = sdf.join(d, sdf.superellipsoid(P, c, vec(0.07, 0.08, 0.071), 2.2), 0.03)
+    d = sdf.join(d, sdf.superellipsoid(P, c, vec(0.077, 0.088, 0.078), 2.2), 0.03)
     # Two short creases between the mitt's soft toes, over its end.
     up = np.cross(along, vec(0, 1, 0))
     for off in CREASES:
@@ -144,9 +147,9 @@ def arm(P):
 
 
 def leg(P):
-    d = sdf.superellipsoid(P, vec(0.124, 0.03, 0.362), vec(0.102, 0.142, 0.132), 2.1)
-    d = sdf.join(d, sdf.cone(P, vec(0.13, -0.02, 0.33), KNEE, 0.088, 0.054), 0.07)
-    d = sdf.join(d, sdf.cone(P, KNEE, HOCK, 0.053, 0.039), 0.035)
+    d = sdf.superellipsoid(P, vec(0.124, 0.03, 0.362), vec(0.112, 0.152, 0.138), 2.1)
+    d = sdf.join(d, sdf.cone(P, vec(0.13, -0.02, 0.33), KNEE, 0.096, 0.062), 0.07)
+    d = sdf.join(d, sdf.cone(P, KNEE, HOCK, 0.06, 0.045), 0.035)
     d = sdf.join(d, sdf.cone(P, HOCK, BALL + vec(0, 0.03, 0.005), 0.042, 0.055), 0.03)
     paw = sdf.superellipsoid(P, BALL + vec(0, -0.02, 0.0), vec(0.088, 0.118, 0.06), 2.3)
     for off in (-0.027, 0.027):

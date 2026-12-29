@@ -6,6 +6,7 @@ voltkit is version A, voltkit_b version B. paint: again, though the shape is unc
 """
 import hashlib
 import importlib
+import importlib.util
 import pickle
 import sys
 import time
@@ -23,6 +24,22 @@ SIZE = next((int(a) for a in sys.argv[2:] if a.isdigit()), 2048)
 clips, finish, paint, rig, shape = (importlib.import_module(f"{NAME}.{m}") for m in ("clips", "finish", "paint", "rig", "shape"))
 MADE_OF = [p for p in ("shape", "coat", "gear") if Path(f"{NAME}/{p}.py").exists()]
 parts = importlib.import_module(f"{NAME}.{'model' if Path(f'{NAME}/model.py').exists() else 'shape'}")
+
+PROPORTIONS = importlib.util.find_spec(f"{NAME}.proportions") and importlib.import_module(f"{NAME}.proportions")
+
+
+def fitted(model):
+    """The painted model, or his face, at his real proportions."""
+    if PROPORTIONS:
+        at = np.cumsum([0] + [len(p.V) for p in model.parts])
+        for p, i, j in zip(model.parts, at, at[1:]):
+            model.N[i:j] = PROPORTIONS.fit_normals(model.V[i:j], model.N[i:j], p.name)
+            model.V[i:j] = PROPORTIONS.fit(model.V[i:j], p.name)
+        if model.ob:
+            model.ob.data.vertices.foreach_set("co", model.V.astype(np.float32).ravel())
+            model.ob.data.update()
+    return model
+
 
 def sculpted():
     """The model, and whether it changed: sculpting is kept until a file it comes from does."""
@@ -54,9 +71,10 @@ def main():
         paint.paint(canvas)
         canvas.save(OUT + ".webp", quality=92, alpha=True)
         said("painted")
+    weights = np.concatenate([rig.weights(p) for p in model.parts])
+    fitted(model)
     feel = np.array([finish.of(p.name) for p in model.parts])[model.pid]
     body = export.object_from(model, "voltkit", feel)
-    weights = np.concatenate([rig.weights(p) for p in model.parts])
 
     # The face: its own small mesh, one cell of a picture sheet each. uv is the
     # place in the cell; data says which piece it is (0 right eye, 1 left, 2 mouth).
@@ -67,6 +85,8 @@ def main():
     face.loc = np.concatenate([p.loc for p in decals])
     at = np.cumsum([0] + [len(p.V) for p in decals])
     face.F = [[i + at[k] for i in q] for k, p in enumerate(decals) for q in p.F]
+    face.ob = None
+    fitted(face)
     face.ob = mesh._object("face", face.V, face.F)
     layer = face.ob.data.uv_layers.new(name="UVMap")
     for l in face.ob.data.loops:

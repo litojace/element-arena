@@ -4,6 +4,7 @@ import numpy as np
 
 from kit.paint import step
 from . import gear, shape
+from .proportions import fit
 
 _f = shape.flip
 T = shape.TAIL
@@ -14,7 +15,7 @@ def _two(name, parent, at, own_side=True):
     return {name + t: (parent + (t if own_side else ""), tuple(at if t == "R" else _f(at))) for t in "RL"}
 
 
-BONES = {
+_SCULPTED = {
     "root": (None, (0, 0, 0)),
     "hips": ("root", (0, 0.03, 0.42)),
     "chest": ("hips", (0, 0.02, 0.56)),
@@ -38,6 +39,7 @@ BONES = {
     "tail4": ("tail3", tuple(T[3])),
     "tail5": ("tail4", tuple(T[4])),
 }
+BONES = {b: (up, tuple(fit(np.array(at, float), b))) for b, (up, at) in _SCULPTED.items()}
 NAMES = list(BONES)
 
 WHOLE = {"pad": "head", "rim": "head", "glass": "head", "screw": "head", "bridge": "head", "strap": "head", "buckle": "head",

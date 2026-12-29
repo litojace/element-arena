@@ -62,9 +62,6 @@ def gather(name, locks):
     return part
 
 
-def both(make):
-    """A lock and its mirror image: make(side) for side 1 and -1."""
-    return [make(1), make(-1)]
 
 
 def mirrored(v, s):

@@ -67,20 +67,18 @@ def head(P, N):
     return c
 
 
-def _ear_width(z):
-    return 1 - 0.36 * np.clip(-z / 0.22, 0, 1) ** 1.3 - 0.16 * np.clip(z / 0.235, 0, 1) ** 2
-
-
 def ear(c, P, N, s):
     Q = shape.ear_frame(P, s)
     x, y, z = Q.T
-    r = np.hypot(x / 0.15 / _ear_width(z), (z + 0.012) / 0.203)
+    width, tall = shape.ear_width(z / shape.EAR_R[2]), shape.EAR_R[2]
+    r = np.hypot(x / 0.152 / width, (z + 0.012) / 0.174)
     n = shape.ear_frame(P - N * 0.01, s) - Q  # inward, in the ear's own axes
     front = (n[:, 1] > 0.0) & (np.abs(x) < 0.22) & (np.abs(z) < 0.26) & (np.abs(y) < 0.1)
-    inner = ramp(np.clip(r, 0, 1), [(0, mix(PEACH, BLUSH, 0.35)), (0.55, PEACH), (0.88, mix(PEACH, CREAM, 0.6)), (1, CREAM)])
+    # Peach skin, with the charge glowing faintly in the hollow as in the 2D game.
+    inner = ramp(np.clip(r, 0, 1), [(0, mix(CYAN, CREAM, 0.15)), (0.24, mix(CYAN, CREAM, 0.4)), (0.5, mix(PEACH, CREAM, 0.25)), (0.7, PEACH), (0.88, mix(PEACH, CREAM, 0.6)), (1, CREAM)])
     c = mix(c, inner, step(1.02, 0.97, r) * front)
     # The rim and the back's top edge turn darker, as real ears do.
-    edge = step(0.93, 1.12, np.hypot(x / 0.19 / _ear_width(z), z / 0.235)) * step(-0.12, 0.08, z) * (np.abs(x) < 0.24) * (np.abs(y) < 0.1)
+    edge = step(0.93, 1.12, np.hypot(x / shape.EAR_R[0] / width, z / tall)) * step(-0.12, 0.08, z) * (np.abs(x) < 0.24) * (np.abs(y) < 0.1)
     dark = np.maximum(edge * 0.6, 0.5 * step(0.02, 0.24, z + 0.3 * np.abs(x)) * (n[:, 1] < -0.002) * (np.abs(x) < 0.24) * (np.abs(y) < 0.1))
     return mix(c, mix(MARK, DEEP, 0.45), dark)
 
@@ -219,9 +217,9 @@ def paint(canvas):
         elif name.startswith("pad"):
             c = leather(P, N, rgb("#7a4526"))
         elif name.startswith("strap"):
-            c = leather(P, N, rgb("#8a5230"))
+            c = leather(P, N, rgb("#1f8fb4"))
             stitch = step(0.0028, 0.0016, np.abs(np.abs(loc[:, 1]) - 0.0225)) * (np.sin(loc[:, 0] * 72) > -0.1)
-            c = mix(c, rgb("#f4cf95"), stitch * 0.9)
+            c = mix(c, rgb("#d9fbff"), stitch * 0.9)
         elif name.startswith("glass"):
             c, glow = glass(loc), glow + 0.12
         elif name == "buckleGem":

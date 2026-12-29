@@ -10,6 +10,8 @@ const WHITE =
 // The upper lash: thin at the nose, heavy over the pupil, a short flick outside.
 const UPPER =
   "M-88 14C-88 -30 -52 -72 4 -80C48 -86 76 -70 90 -44L98 -52L92 -14C90 -22 86 -26 80 -28C66 -48 42 -56 4 -54C-40 -50 -72 -28 -88 14Z";
+// The four-pointed sparkle his eyes have in the 2D game.
+const SPARK = "M0 -31Q5 -8 26 0Q5 8 0 31Q-5 8 -26 0Q-5 -8 0 -31Z";
 const LOWER = "M-60 62Q-6 100 58 60Q8 88 -60 62Z";
 const FOLD = "M-54 -76Q-10 -101 46 -95";
 
@@ -37,10 +39,11 @@ function eye(
       <ellipse cx="0" cy="8" rx="25" ry="32" fill="${o.pupil ?? "#0a1c33"}"/>
       <ellipse cx="0" cy="54" rx="29" ry="11" fill="#e4ffff" opacity=".6"/></g>
       <path d="M-90 -80H100V-40Q40 -52 0 -44Q-50 -36 -90 0Z" fill="#2c1b44" opacity=".34"/></g>
+    <path d="${WHITE}" fill="none" stroke="${LASH}" stroke-width="6" opacity=".8"/>
     <path d="${LOWER}" fill="${LASH}" opacity=".85"/>
     <path d="${UPPER}" fill="${LASH}"/>
     <path d="${FOLD}" fill="none" stroke="#a45a22" stroke-width="4" stroke-linecap="round" opacity=".8"/></g>
-  <ellipse cx="${-6 * side - 22}" cy="-25" rx="17" ry="20" fill="#fff" transform="rotate(-14 ${-6 * side - 22} -25)"/>
+  <path transform="translate(${-6 * side - 20} -22)" d="${SPARK}" fill="#fff"/>
   <circle cx="${-6 * side + 23}" cy="33" r="8.5" fill="#fff"/><circle cx="${-6 * side + 5}" cy="-37" r="5" fill="#fff" opacity=".9"/>`;
 }
 const line = (d: string, w = 13) =>
@@ -69,7 +72,7 @@ const cavity = (
 const tongue = (y: number) =>
   `<ellipse cx="4" cy="${y}" rx="34" ry="22" fill="#ff8c93"/><path d="M4 ${y - 14}V${y + 2}" stroke="#e0636f" stroke-width="5" stroke-linecap="round"/>`;
 const MOUTHS = [
-  `${philtrum}${line("M-68 -56Q-36 -34 0 -58Q38 -30 74 -66", 7).replace(LASH, LIP)}${cavity("M-32 -44Q0 -52 38 -45Q34 6 4 8Q-26 6 -32 -44Z", tongue(-4), "a")}`,
+  `${philtrum}${line("M-76 -62Q-42 -34 0 -58Q44 -28 82 -72", 7).replace(LASH, LIP)}${cavity("M-44 -46Q2 -56 54 -48Q50 26 8 30Q-36 26 -44 -46Z", tongue(14), "a")}`,
   `${philtrum}${line("M-62 -60Q-34 -44 0 -60Q36 -42 66 -62", 7).replace(LASH, LIP)}${cavity("M-46 -50Q0 -60 50 -51Q52 52 4 56Q-44 52 -46 -50Z", tongue(36), "b")}`, // a shout
   `${philtrum}<path d="M-52 -46Q0 -62 54 -48Q58 -14 46 -10Q2 -22 -44 -8Q-56 -12 -52 -46Z" fill="#fffaf0" stroke="${LIP}" stroke-width="7" stroke-linejoin="round"/>`, // one flat row of teeth
   `${philtrum}${line("M-40 -56Q-20 -48 0 -58Q22 -46 42 -58", 7).replace(LASH, LIP)}${cavity("M-20 -26Q-20 -46 2 -46Q24 -46 24 -24Q24 0 2 0Q-20 0 -20 -26Z", "", "d")}`, // oh

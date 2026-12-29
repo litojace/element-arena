@@ -21,6 +21,13 @@ def _lock(f, at, way, wide, thick, kind, curl=0.1, side=0.0):
     return fur.lock(root, root + np.asarray(way, float), n, wide, thick, curl, side, kind)
 
 
+def _lay(f, at, way, wide, thick, kind, lift=0.012, side=0.0):
+    """A broad lock lying close along the skin, so that only its tip stands off."""
+    root, n = _on(f, at)
+    tip, up = _on(f, root + np.asarray(way, float))
+    return fur.lock(root, tip + up * (0.012 + lift), n, wide, thick, 0.1, side, kind, soft=0.8)
+
+
 def _pair(out, f, at, way, *rest, side=0.0, **more):
     for s in (1, -1):
         out.append(_lock(f, fur.mirrored(at, s), fur.mirrored(way, s), *rest, side=side * s, **more))
@@ -42,8 +49,8 @@ def on_head():
     # Ears: down growing from their inner root, up across the bowl.
     for s in (1, -1):
         for x, up, wide in ((-0.09, 0.15, 0.03), (-0.055, 0.215, 0.036), (-0.01, 0.17, 0.034), (0.03, 0.11, 0.028)):
-            a, n = _ear_spot(x * 0.8, -0.17, s)
-            b, _ = _ear_spot(x * 1.35 - 0.012, -0.17 + up, s)
+            a, n = _ear_spot(x * 0.75, -0.15, s)
+            b, _ = _ear_spot(x * 1.35 - 0.012, -0.15 + up * 0.85, s)
             out.append(fur.lock(a, b + n * 0.03, n, wide, 0.011, 0.1, 0.0, CREAM))
     # The nape.
     for x, z, w in ((0.06, 0.93, 0.055), (-0.06, 0.93, 0.055), (0.15, 0.93, 0.05), (-0.15, 0.93, 0.05), (0.0, 0.88, 0.06), (0.1, 0.875, 0.05), (-0.1, 0.875, 0.05)):
@@ -71,6 +78,16 @@ def on_body():
         out.append(_lock(f, (x, -0.13, z), (dx, -0.018, dz), w, 0.022, CREAM, curl=0.2))
     # A wisp at each elbow, lying back along the upper arm's line.
     _pair(out, f, (0.225, 0.1, 0.645), (0.055, 0.045, -0.05), 0.032, 0.015, GOLD, curl=0.1)
+    # Forearms end in a cuff of fur over the mitts, and the haunches in three broad locks swept back.
+    for s in (1, -1):
+        m = lambda v: fur.mirrored(v, s)
+        for at, way, w in (((0.31, -0.02, 0.615), (0.055, -0.03, -0.05), 0.04), ((0.33, 0.045, 0.57), (0.05, 0.0, -0.06), 0.042)):
+            out.append(_lay(f, m(at), m(way), w, 0.015, GOLD, lift=0.004))
+        for at, way, w in (((0.235, 0.0, 0.37), (0.0, 0.085, -0.075), 0.05), ((0.23, 0.075, 0.42), (-0.01, 0.075, -0.09), 0.048), ((0.22, -0.02, 0.29), (-0.015, 0.08, -0.05), 0.042)):
+            out.append(_lay(f, m(at), m(way), w, 0.018, GOLD))
+        # The shoulder's, out from under the scarf.
+        for at, way, w in (((0.13, -0.05, 0.785), (0.085, -0.02, -0.09), 0.042), ((0.135, 0.03, 0.79), (0.095, 0.01, -0.085), 0.044)):
+            out.append(_lay(f, m(at), m(way), w, 0.018, GOLD))
     out += _tail()
     return fur.gather("locksBody", out)
 
@@ -99,7 +116,7 @@ def brows():
     """Short dark locks over the eyes: they say what he feels."""
     out = []
     for s in (1, -1):
-        a, n = _on(shape.head, fur.mirrored((0.08, -0.25, 1.14), s))
-        b, _ = _on(shape.head, fur.mirrored((0.2, -0.2, 1.182), s))
+        a, n = _on(shape.head, fur.mirrored((0.084, -0.25, 1.156), s))
+        b, _ = _on(shape.head, fur.mirrored((0.2, -0.2, 1.18), s))
         out.append(fur.lock(a + n * 0.016, b + n * 0.016, n, 0.02, 0.012, 0.1, 0.2 * s, MARK, blunt=0.42, rows=11, seg=8))
     return fur.gather("brows", out)
