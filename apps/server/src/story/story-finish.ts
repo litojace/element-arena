@@ -84,6 +84,7 @@ export function finishStoryStage(arena: Arena, deps: StoryFinishDeps) {
       seconds: run.facts.seconds,
       champion: run.facts.champion,
       encore: run.start.plan.encore,
+      early: run.start.early,
     })
     .then((recorded) => {
       run.recorded = recorded;
