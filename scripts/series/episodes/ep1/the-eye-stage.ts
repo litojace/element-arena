@@ -33,6 +33,7 @@ const SMEAR: Smear = {
   x: 690,
   y: 330,
   eye: 118,
+  bark: 0.13,
   // The first lies along the branch; the next two hang free, their tips curled;
   // the rest go round it.
   arms: [

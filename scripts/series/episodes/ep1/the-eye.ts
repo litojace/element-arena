@@ -13,6 +13,11 @@ export const EYE = {
   /** With the birds a cloud goes before the sun: from when to when. */
   clouds: [2.3, 4.3],
   soaks: 3.9,
+  /** Two drops let go, of the first and of the last run: before it looks. */
+  drops: [
+    { run: 0, at: 6.9 },
+    { run: 3, at: 8.4 },
+  ],
   /** Half open; then wide, once the arms are where they want to be. */
   opens: 4.9,
   arms: [5.8, 7.2, 7.32, 7.44, 7.56, 7.68, 7.8, 7.92],

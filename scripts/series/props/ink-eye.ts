@@ -1,11 +1,12 @@
 /**
- * Whoever watches from the branch: a smear of ink that opens an eye, then
- * lets down one arm, then seven more. In the game's own Shadopus colors
+ * Whoever watches from the branch: a smear of ink (ink-blot.ts) that opens an
+ * eye, then lets down one arm, then seven more. In the game's own Shadopus colors
  * (champion-redesign/shadopus.ts). Drawn in frame pixels, near the lens.
  */
 import { shadopusRedesign } from "../../../apps/client/src/champion-redesign/shadopus";
 import { mixHex } from "../../../apps/client/src/champion-markings";
 import { ease } from "../engine/time";
+import { drawBlot, type Blot, type Soaking } from "./ink-blot";
 
 const { light, mid, dark, glow, accent } = shadopusRedesign.palette!;
 const SKIN = mixHex(dark, mid, 0.42),
@@ -27,11 +28,7 @@ interface Arm {
   thick: number;
   curl: 1 | -1;
 }
-export interface Smear {
-  x: number;
-  y: number;
-  /** The eye's half width. */
-  eye: number;
+export interface Smear extends Blot {
   arms: readonly Arm[];
 }
 const at = (a: Arm, k: number): Pt => {
@@ -119,54 +116,6 @@ function drawArm(
   }
   c.restore();
 }
-/** The ink: a wet blot with runs, `shown` of the way soaked in. It grows out of a
- *  speck, dark from the start: faded in, its overlapping strokes would show. */
-function drawBlot(c: CanvasRenderingContext2D, s: Smear, shown: number) {
-  c.save();
-  c.translate(s.x, s.y);
-  c.globalAlpha = Math.min(1, shown * 20);
-  const grown = 0.04 + 0.96 * shown;
-  c.scale(grown, grown);
-  c.fillStyle = accent;
-  c.beginPath();
-  const N = 160;
-  for (let i = 0; i < N; i++) {
-    const a = (i / N) * Math.PI * 2;
-    const r =
-      s.eye * (1.7 + 0.14 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7));
-    const x = Math.cos(a) * r * 1.25,
-      y = Math.sin(a) * r * 0.82;
-    if (i) c.lineTo(x, y);
-    else c.moveTo(x, y);
-  }
-  c.closePath();
-  c.lineJoin = "round";
-  c.lineWidth = 16;
-  c.strokeStyle = accent;
-  c.stroke();
-  c.fill();
-  // Runs of ink down the bark.
-  for (const [x, long, w] of [
-    [-1.5, 1.6, 0.16],
-    [-0.5, 2.1, 0.2],
-    [0.7, 1.8, 0.15],
-    [1.6, 1.4, 0.13],
-  ]) {
-    const run = s.eye * long * shown;
-    c.beginPath();
-    c.roundRect((x - w / 2) * s.eye, 0, w * s.eye, run, w * s.eye * 0.5);
-    c.fill();
-    c.beginPath();
-    c.arc(x * s.eye, run, w * s.eye * 0.7, 0, 7);
-    c.fill();
-  }
-  c.fillStyle = mixHex(mid, light, 0.2);
-  c.globalAlpha *= 0.4;
-  c.beginPath();
-  c.ellipse(-s.eye * 0.8, -s.eye * 0.95, s.eye * 0.7, s.eye * 0.12, -0.3, 0, 7);
-  c.fill();
-  c.restore();
-}
 /** The sly eye, `open` of the way, and where it looks. */
 function drawEye(
   c: CanvasRenderingContext2D,
@@ -228,16 +177,15 @@ export function drawWatcher(
   c: CanvasRenderingContext2D,
   s: Smear,
   t: number,
-  when: { soaks: number; arms: readonly number[] },
+  when: Soaking & { arms: readonly number[] },
   look: Look,
 ) {
-  const soaked = ease(t, when.soaks, when.soaks + 1);
-  if (soaked <= 0) return;
+  if (t <= when.soaks) return;
   s.arms.forEach((arm, i) => {
     const from = when.arms[i];
     if (from === undefined) throw new Error(`Watcher: arm ${i} has no moment`);
     drawArm(c, arm, ease(t, from, from + 1.1), t);
   });
-  drawBlot(c, s, soaked);
+  drawBlot(c, s, t, when);
   drawEye(c, s, look);
 }
