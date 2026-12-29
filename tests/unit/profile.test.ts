@@ -295,7 +295,7 @@ describe("the rest of the profile", () => {
     ).toContain('data-profile-avatar="ea-avatar-052"');
   });
   it("calls a boss's avatar what 2.0 calls the boss", () => {
-    const page = html(phone, {
+    const page = html(data(), {
       ...profileView(),
       tab: "avatar",
       avatarStyle: "soft-3d",
