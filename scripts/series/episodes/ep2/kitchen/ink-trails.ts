@@ -127,8 +127,8 @@ function stampRings(c: Pen, spine: ReturnType<typeof spineOf>) {
  *  first two come long before the others: from along the bench they are seen
  *  between the two tall cakes on the cupboards. */
 const DOWN_THE_WALL = [
-  [1.15, 1.6],
-  [0.7, 1.75],
+  [-0.1, 1.4],
+  [0.35, 1.55],
   [3.42, 2.25],
   [3.98, 1.72],
   [4.78, 2.1],
@@ -137,7 +137,7 @@ const DOWN_THE_WALL = [
 ] as const;
 /** The one that reaches the box: down here, and over the bench's back edge. */
 const TO_THE_BOX = { x: 3.72, ends: BOX_LAST.y - 0.3 } as const;
-const WALL = { x: [0.4, 6], dense: 4 } as const;
+const WALL = { x: [-0.5, 6], dense: 4 } as const;
 const LAID = 0.004;
 
 function paintTrails() {

@@ -1,6 +1,6 @@
 /** The last door on the left, and the first knock: shots 15 to 23. */
 import type { Caption } from "../../../engine/captions";
-import { both, SIDE } from "../../../engine/arm-poses";
+import { both } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
@@ -13,7 +13,7 @@ import { turnedRound } from "../cast/turned-round";
 import { withBag } from "../cast/with-bag";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Ready } from "../clips/clip";
-import { alongBench, fromFront } from "../clips/lenses";
+import { alongBench, fromFront, skimming } from "../clips/lenses";
 import { BOX_FIRST, MOSSLOTH, floor, onBench } from "../kitchen-map";
 import { posed } from "./posed";
 
@@ -38,10 +38,10 @@ const mossloth = (shot: number): Actor => ({
 /** Four knocks, each a smaller word than the last, up from the plank. */
 const KNOCKS: readonly Caption[] = (
   [
-    ["KNOCK", 0.3, 610, 620, 132],
-    ["KNOCK", 0.75, 640, 745, 104],
-    ["knock", 1.2, 655, 850, 78],
-    ["knock", 1.65, 665, 935, 56],
+    ["KNOCK", 0.3, 600, 470, 136],
+    ["KNOCK", 0.75, 635, 600, 106],
+    ["knock", 1.2, 655, 708, 80],
+    ["knock", 1.65, 665, 795, 58],
   ] as const
 ).map(([text, from, x, y, size]) => ({
   ...{ text, from, to: 2.6, y },
@@ -50,24 +50,24 @@ const KNOCKS: readonly Caption[] = (
 
 export const LAST_DOOR = [
   posed(15, {
-    lens: fromFront(floor(2, 2.2), {
-      ...{ focal: 6000, on: { x: 540, y: 1330 } },
-    }),
+    lens: skimming(floor(1.55, 2.2), { focal: 4300, on: { x: 540, y: 1420 } }),
     who: [
       {
-        ...{ id: "voltkit", at: floor(2, 2.2) },
+        ...{ id: "voltkit", at: floor(1.55, 2.2) },
         ...poseIn(VOLTKIT_LINES, 15),
       },
     ],
   }),
   posed(16, {
     lens: fromFront(onBench(1.05), {
-      ...{ focal: 6200, on: { x: 580, y: 1290 } },
+      focal: 6400,
+      aside: 3,
+      on: { x: 640, y: 1330 },
     }),
     who: [cindrake(16, 1.1)],
   }),
   posed(17, {
-    lens: fromFront(floor(2, 2), { focal: 4300, on: { x: 540, y: 1300 } }),
+    lens: fromFront(floor(1.98, 2), { focal: 5300, on: { x: 540, y: 1320 } }),
     things: theBox,
     who: [
       {
@@ -97,9 +97,7 @@ export const LAST_DOOR = [
     ],
   }),
   posed(19, {
-    lens: fromFront(floor(3.35, 2.2), {
-      ...{ focal: 6600, on: { x: 540, y: 1320 } },
-    }),
+    lens: fromFront(floor(3.32, 2.2), { focal: 7800, on: { x: 540, y: 1550 } }),
     who: [
       {
         ...{ id: "pyranda", at: floor(3.3, 2.2) },
@@ -108,31 +106,30 @@ export const LAST_DOOR = [
     ],
   }),
   posed(20, {
-    lens: fromFront(onBench(1.15), {
-      ...{ focal: 6200, on: { x: 540, y: 1290 } },
-    }),
+    lens: skimming(onBench(1.15), { focal: 5000, on: { x: 540, y: 1330 } }),
     who: [cindrake(20, 1.15)],
   }),
   posed(21, {
-    lens: fromFront(onBench(2.1), { focal: 4700, on: { x: 540, y: 1235 } }),
+    lens: fromFront(onBench(2.13), { focal: 5300, on: { x: 540, y: 1240 } }),
     who: [atTheBox(21), mossloth(22)],
   }),
   posed(22, {
-    lens: fromFront(onBench(2.05), { focal: 2950, on: { x: 540, y: 1190 } }),
+    // (The plank is what it is about: the other two are in the next one.)
+    lens: fromFront(onBench(2.12), {
+      ...{ focal: 7600, aside: 0.8, on: { x: 540, y: 1235 } },
+    }),
     ...{ words: KNOCKS, still: 2.2 },
     who: [
-      { ...atTheBox(21), mood: "surprised", mouth: "small", flame: 0.8 },
+      {
+        // (Its jaw off the label: it has just stopped.)
+        ...{ ...atTheBox(21), at: onBench(BOX_FIRST.x - 0.55) },
+        act(s) {
+          atTheBox(21).act?.(s);
+          bows(s, -8);
+        },
+        ...{ mood: "surprised", mouth: "small", flame: 0.8 },
+      },
       mossloth(22),
-      {
-        ...{ id: "voltkit", facing: "right", at: floor(1, 2.5) },
-        ...{ mood: "surprised", mouth: "strained", tail: TAILS.stiff },
-        arms: both(SIDE.farHangs, SIDE.hangs),
-      },
-      {
-        ...{ id: "pyranda", facing: "left", at: floor(3.2, 2.5) },
-        ...{ mood: "surprised", mouth: "small", tail: TAILS.stiff },
-        ...{ bag: true, act: (s) => bows(s, -4) },
-      },
     ],
   }),
   posed(23, {

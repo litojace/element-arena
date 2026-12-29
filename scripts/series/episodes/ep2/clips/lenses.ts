@@ -8,6 +8,8 @@ interface Framed {
    *  us: the bench's front is seen. */
   aside?: number;
   focal: number;
+  /** How high the eye is, where a shot wants another height than usual. */
+  up?: number;
   /** Where in the picture that place is. */
   on: { x: number; y: number };
 }
@@ -24,10 +26,10 @@ export const lookingDown = (at: Place, framed: Framed) =>
   atTheWall(at, framed, HIGH);
 function atTheWall(
   at: Place,
-  { focal, on, aside = 0 }: Framed,
+  { focal, on, aside = 0, up }: Framed,
   stands: { y: number; up: number },
 ): Lens {
-  const eye = { x: at.x + aside, ...stands };
+  const eye = { x: at.x + aside, y: stands.y, up: up ?? stands.up };
   return {
     ...{ eye, looks: "wall", focal },
     middle: {
@@ -36,8 +38,11 @@ function atTheWall(
     },
   };
 }
-export function alongBench(at: Place, { focal, on, aside = 0 }: Framed): Lens {
-  const eye = { ...END_EYE, y: END_EYE.y + aside },
+export function alongBench(
+  at: Place,
+  { focal, on, aside = 0, up = END_EYE.up }: Framed,
+): Lens {
+  const eye = { x: END_EYE.x, y: END_EYE.y + aside, up },
     away = eye.x - at.x;
   return {
     ...{ eye, looks: "oven", focal },

@@ -8,6 +8,7 @@ import type { ChalkNumber } from "../cast/held-box";
 import type { FallenFlour } from "../kitchen/fallen-flour";
 import type { Ink } from "../kitchen/ink-trails";
 import type { FireBurst } from "../kitchen/fire-burst";
+import type { HeelWake } from "../kitchen/heel-wake";
 
 /** What of a clip is made ready once, before its first frame. */
 export interface Ready {
@@ -20,6 +21,8 @@ export interface Ready {
   ): void;
   /** The burning nut's blast, `age` seconds after it. */
   blast: FireBurst;
+  /** Thrown up behind heels that plow through the flour. */
+  wake: HeelWake;
   /** What the flour burst leaves lying everywhere. */
   flour: FallenFlour;
   /** Down the wall, and later along the bench. */

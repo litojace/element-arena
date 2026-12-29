@@ -153,7 +153,7 @@ function paintPrints(from: Spot, to: Spot): Surface {
 }
 
 /** What two heels plow: how far apart, how wide, in cm; and pixels a cm. */
-const TRACKS = { apart: 13, wide: 5, room: 6, dense: 6 } as const;
+const TRACKS = { apart: 16, wide: 8, room: 6, dense: 6 } as const;
 /** Along the bench, where somebody was dragged from `x0` to `x1`. */
 function paintTracks([x0, x1]: readonly [number, number], y: number): Surface {
   const { apart, wide, room, dense } = TRACKS,
@@ -170,7 +170,7 @@ function paintTracks([x0, x1]: readonly [number, number], y: number): Surface {
         c.strokeStyle = "rgba(255,255,253,.95)";
         c.lineWidth = 3;
         c.stroke(track);
-        hollow(c, track, 1);
+        hollow(c, track, 1.7);
       }
     }),
     spared: FLOUR_LYING,

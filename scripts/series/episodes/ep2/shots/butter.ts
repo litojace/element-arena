@@ -50,13 +50,13 @@ const firstLines =
 export const BUTTER = [
   posed(44, {
     ...SHUT,
-    lens: seenAt(COMES_UP.y, 6000, { feet: 1330 }),
+    lens: seenAt(COMES_UP.y, 6800, { feet: 1420, x: 540, up: 0.9 }),
     things: bagStays,
     who: [cindrake(44, { at: COMES_UP })],
   }),
   posed(45, {
     ...SHUT,
-    lens: seenAt(0.42, 6800, { feet: 1310 }),
+    lens: seenAt(0.42, 8200, { feet: 1330 }),
     things: bagStays,
     who: [
       {
@@ -67,7 +67,7 @@ export const BUTTER = [
   }),
   posed(46, {
     ...{ ...SHUT, covers: firstLines(1) },
-    lens: seenAt(0.4, 5200, { feet: 1320, x: 380 }),
+    lens: seenAt(0.4, 6000, { feet: 1400, x: 360 }),
     things: ({ nut, bag }) => [
       ...bagStays({ bag }),
       nut({ ...BARE_CAKE, up: BENCH.tall + BARE_CAKE.tall }),
@@ -76,31 +76,31 @@ export const BUTTER = [
   }),
   posed(47, {
     ...SHUT,
-    lens: seenAt(0.4, 6400),
+    lens: seenAt(0.4, 8600, { feet: 1540 }),
     things: bagStays,
     who: [voltkit(47)],
   }),
   posed(48, {
     ...{ ...SHUT, covers: firstLines(1) },
-    lens: seenAt(-0.3, 6200, { x: 500 }),
+    lens: seenAt(-0.3, 7800, { feet: 1530, x: 470 }),
     things: bagStays,
     who: [cindrake(48)],
   }),
   posed(49, {
     ...SHUT,
-    lens: seenAt(0.4, 8200, { feet: 1420 }),
+    lens: seenAt(0.4, 10000, { feet: 1640 }),
     things: bagStays,
     who: [voltkit(49)],
   }),
   posed(50, {
     ...SHUT,
-    lens: seenAt(2.4, 6400),
+    lens: seenAt(2.4, 8000, { feet: 1460 }),
     things: bagStays,
     who: [pyranda(50)],
   }),
   posed(51, {
     ...SHUT,
-    lens: seenAt(1.75, 4700),
+    lens: seenAt(1.78, 5100, { feet: 1370 }),
     things: boxAtTheEnd(9),
     who: [
       mossloth,
@@ -112,17 +112,17 @@ export const BUTTER = [
   }),
   posed(52, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(-0.3, 6200, { x: 500 }),
+    lens: seenAt(-0.3, 7800, { feet: 1530, x: 470 }),
     who: [cindrake(52)],
   }),
   posed(53, {
     ...SHUT,
-    lens: seenAt(2.4, 6800),
+    lens: seenAt(2.4, 8000, { feet: 1480, x: 540, up: 3.6 }),
     who: [{ ...pyranda(53), ...withBag(poseIn(PYRANDA_LINES, 53)) }],
   }),
   posed(54, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(-0.25, 6200, { x: 500 }),
+    lens: seenAt(-0.25, 8400, { feet: 1560, x: 480 }),
     who: [cindrake(54)],
   }),
   posed(55, {

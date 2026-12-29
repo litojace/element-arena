@@ -10,6 +10,7 @@ import { paintFallenFlour } from "../kitchen/fallen-flour";
 import { paintInk } from "../kitchen/ink-trails";
 import { createFireBurst } from "../kitchen/fire-burst";
 import { createFlourBurst } from "../kitchen/flour-burst";
+import { createHeelWake } from "../kitchen/heel-wake";
 import { once } from "../once";
 import { createKitchenStage } from "../kitchen-stage";
 import type { Clip, Ready } from "./clip";
@@ -32,6 +33,7 @@ const SCARF_EVERY = 0.2;
 const theThings = once(async () => ({
   burst: createFlourBurst(),
   blast: createFireBurst(),
+  wake: createHeelWake(),
   ...{ flour: paintFallenFlour(), ink: paintInk() },
   ...{ spoon: await paintThrownSpoon(), stuck: await paintStuckSpoon() },
   burningNut: await paintBurningNut(),

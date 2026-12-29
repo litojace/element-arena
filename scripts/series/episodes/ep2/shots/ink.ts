@@ -162,7 +162,7 @@ export const INK_SHOTS = [
   }),
   posed(61, {
     ...{ ...ONE_LAMP, covers: inked(true), things: boxAtTheEnd(8) },
-    lens: seenAt(1.75, 4500),
+    lens: seenAt(1.85, 5000, { feet: 1370 }),
     who: [
       {
         ...{ id: "pyranda", at: AT_THE_END.pyranda },
@@ -174,7 +174,7 @@ export const INK_SHOTS = [
   }),
   posed(62, {
     ...{ ...ONE_LAMP, covers: inked(true) },
-    lens: seenAt(-0.3, 6400, { x: 520 }),
+    lens: seenAt(-0.3, 8000, { feet: 1520, x: 500, up: 3 }),
     who: [
       {
         ...{ id: "cindrake", at: AT_THE_END.cindrake },

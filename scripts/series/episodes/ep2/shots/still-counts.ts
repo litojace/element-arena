@@ -66,7 +66,7 @@ export const STILL_COUNTS = [
   }),
   posed(39, {
     ...SHUT,
-    lens: seenAt(1.45, 2900, { feet: 1290 }),
+    lens: seenAt(1.5, 2950, { feet: 1300 }),
     things: bagStays,
     who: [
       {
@@ -78,13 +78,13 @@ export const STILL_COUNTS = [
   }),
   posed(40, {
     ...SHUT,
-    lens: seenAt(2.62, 6200),
+    lens: seenAt(2.55, 7300, { feet: 1480 }),
     things: bagStays,
     who: [withTheBox(40)],
   }),
   posed(41, {
     ...SHUT,
-    lens: seenAt(2.4, 4900),
+    lens: seenAt(2.35, 5600, { feet: 1370 }),
     things: bagStays,
     who: [
       {
@@ -96,7 +96,7 @@ export const STILL_COUNTS = [
   }),
   posed(42, {
     ...SHUT,
-    lens: seenAt(1.45, 5200, { feet: 1335 }),
+    lens: seenAt(1.35, 5600, { feet: 1350 }),
     things: ({ spoon, bag }) => [...bagStays({ bag }), spoon(CAUGHT, 150)],
     who: [
       {
@@ -108,7 +108,7 @@ export const STILL_COUNTS = [
   }),
   posed(43, {
     ...SHUT,
-    lens: seenAt(1, 3000, { feet: 1275 }),
+    lens: seenAt(1, 3150, { feet: 1290, x: 540, up: 3.4 }),
     things: ({ spoon, bag }) => [...bagStays({ bag }), spoon(LANDS, 104)],
     who: [
       {

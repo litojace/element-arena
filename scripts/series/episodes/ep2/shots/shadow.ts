@@ -8,7 +8,7 @@ import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import type { Ready } from "../clips/clip";
-import { fromFront } from "../clips/lenses";
+import { fromFront, lookingDown, skimming } from "../clips/lenses";
 import { BENCH, CINDRAKE_WORKS, floor } from "../kitchen-map";
 import { ALL_LIT, dimmed, lampsOut } from "../kitchen/evening";
 import { posed } from "./posed";
@@ -57,16 +57,15 @@ export const SHADOW = [
   posed(10, {
     evening: GLOOMY,
     things: putDown,
-    lens: fromFront(floor(1.95, 2.1), {
-      ...{ focal: 2700, on: { x: 540, y: 1310 } },
-    }),
+    lens: skimming(floor(1.95, 2.1), { focal: 1980, on: { x: 540, y: 1320 } }),
     who: [chops, ...linked()],
   }),
   posed(11, {
     evening: GLOOMY,
     things: putDown,
-    lens: fromFront(floor(2.6, 2.1), {
-      ...{ focal: 4650, on: { x: 540, y: 1315 } },
+    lens: lookingDown(floor(2.56, 2.1), {
+      focal: 3000,
+      on: { x: 540, y: 1380 },
     }),
     who: linked({
       pyranda: { ...poseIn(PYRANDA_LINES, 11), arms: both(OUT) },
@@ -75,9 +74,7 @@ export const SHADOW = [
   posed(12, {
     evening: GLOOMY,
     things: putDown,
-    lens: fromFront(floor(3.12, 2.2), {
-      ...{ focal: 6000, on: { x: 540, y: 1325 } },
-    }),
+    lens: fromFront(floor(2.92, 2.2), { focal: 6900, on: { x: 540, y: 1500 } }),
     who: linked({
       mossloth: {
         ...poseIn(MOSSLOTH_LINES, 12),
@@ -87,9 +84,9 @@ export const SHADOW = [
   }),
   posed(13, {
     evening: dimmed(ALL_LIT, 0.8),
-    lens: fromFront(
-      { x: 0.6, y: BENCH.lane, up: BENCH.tall },
-      { ...{ focal: 4300, on: { x: 540, y: 1235 } } },
+    lens: skimming(
+      { x: 0.55, y: BENCH.lane, up: BENCH.tall },
+      { focal: 3300, on: { x: 540, y: 1270 } },
     ),
     who: [
       {
@@ -104,7 +101,7 @@ export const SHADOW = [
   posed(14, {
     lens: fromFront(
       { x: 1.1, y: BENCH.lane, up: BENCH.tall },
-      { ...{ focal: 6200, on: { x: 540, y: 1290 } } },
+      { focal: 7600, on: { x: 560, y: 1420 } },
     ),
     who: [
       {

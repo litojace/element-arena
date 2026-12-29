@@ -50,8 +50,8 @@ export const AT_THE_END = {
 export const seenAt = (
   y: number,
   focal: number,
-  { feet = 1305, x = 540 } = {},
-) => alongBench(floor(4.4, y), { focal, on: { x, y: feet } });
+  { feet = 1305, x = 540, up }: { feet?: number; x?: number; up?: number } = {},
+) => alongBench(floor(4.4, y), { focal, up, on: { x, y: feet } });
 export const boxAtTheEnd =
   (number: 8 | 9) =>
   ({ box }: Ready) => [box(number, { ...BOX_LAST, up: BENCH.tall })];

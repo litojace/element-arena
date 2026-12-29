@@ -7,7 +7,7 @@ import { bows } from "../cast/leaning";
 import { poseIn } from "../cast/line-pose";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
-import { fromFront } from "../clips/lenses";
+import { fromFront, lookingDown, skimming } from "../clips/lenses";
 import { lampsOut } from "../kitchen/evening";
 import { posed } from "./posed";
 import { floor } from "../kitchen-map";
@@ -43,10 +43,8 @@ const tiptoeing = (x: number, apart: number): Actor[] => [
 
 export const AFTER_CLOSING = [
   posed(4, {
-    lens: fromFront(floor(3.4, 2.2), {
-      ...{ focal: 2450, on: { x: 540, y: 1290 } },
-    }),
-    who: tiptoeing(2.8, 0.68),
+    lens: skimming(floor(3.9, 2.2), { focal: 1900, on: { x: 540, y: 1290 } }),
+    who: tiptoeing(3.3, 0.68),
   }),
   posed(5, {
     lens: fromFront(floor(3.8, 2.2), { focal: 4600, on: { x: 540, y: 1310 } }),
@@ -54,9 +52,7 @@ export const AFTER_CLOSING = [
   }),
   posed(6, {
     evening: lampsOut(1.6),
-    lens: fromFront(floor(4.2, 2.2), {
-      ...{ focal: 3300, on: { x: 540, y: 1300 } },
-    }),
+    lens: skimming(floor(4.2, 2.2), { focal: 2450, on: { x: 540, y: 1310 } }),
     who: [
       {
         ...{ id: "voltkit", facing: "left", at: floor(3.4, 2.2) },
@@ -69,9 +65,7 @@ export const AFTER_CLOSING = [
   }),
   posed(7, {
     evening: lampsOut(2),
-    lens: fromFront(floor(3.25, 2.2), {
-      ...{ focal: 5100, on: { x: 540, y: 1310 } },
-    }),
+    lens: fromFront(floor(3.1, 2.2), { focal: 5800, on: { x: 540, y: 1420 } }),
     who: [
       {
         ...{ id: "voltkit", facing: "left", at: floor(2.8, 2.2) },
@@ -84,16 +78,15 @@ export const AFTER_CLOSING = [
   }),
   posed(8, {
     evening: lampsOut(2),
-    lens: fromFront(floor(2.8, 2.2), {
-      ...{ focal: 4700, on: { x: 540, y: 1310 } },
+    lens: lookingDown(floor(2.8, 2.2), {
+      focal: 3300,
+      on: { x: 540, y: 1330 },
     }),
     who: [voltkit(8, 2.35), pyranda(8, 3.15)],
   }),
   posed(9, {
     evening: lampsOut(2),
-    lens: fromFront(floor(2.3, 2.2), {
-      ...{ focal: 6000, on: { x: 540, y: 1335 } },
-    }),
+    lens: fromFront(floor(2.3, 2.2), { focal: 7400, on: { x: 540, y: 1580 } }),
     who: [voltkit(9, 2.3)],
   }),
 ];

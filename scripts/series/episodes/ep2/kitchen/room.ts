@@ -82,7 +82,7 @@ const ON_SHELF = [
   ["jars", -2.68],
   ["bowls", -1.72],
   ["tower1", -0.62],
-  ["tower0", 2.95],
+  ["tower0", 2.3],
   ["bread", 4.35],
 ] as const;
 
