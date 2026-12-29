@@ -7,13 +7,10 @@
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
-import { openFilm } from "./open-film";
-import { withFilmPage, withServer } from "./page";
+import { lookOver } from "./look-over";
 import { spellsOf, spellTold, type Seen } from "./spells";
 import { stretchesOf } from "./stretches";
 
-/** Pages looking side by side: no more, the machine is shared. */
-const PAGES = 3;
 /** Of 255: darker than this it is out; and this share of what it was a frame
  *  ago is the least that is a duck, not a light put out. */
 const OUT = 70,
@@ -32,43 +29,38 @@ const starts = EPISODE_1.parts.map((part) => Math.round(part.start * FPS));
 const seen: Seen[] = [];
 let lights = 0,
   dimmest = 255;
-const look = () =>
-  withFilmPage(async (page) => {
-    const film = await openFilm(page);
-    for (let s = waiting.shift(); s; s = waiting.shift()) {
-      const isNew = cuts.includes(s.from) || starts.includes(s.from),
-        // (One frame more, to know the last of the stretch before.)
-        first = isNew ? s.from : s.from - 1,
-        frames = Array.from({ length: s.to - first }, (_, i) => first + i);
-      const all = await film.lights(
-        frames.map((frame) => Number((frame / FPS).toFixed(5))),
-      );
-      for (const [i, now] of all.entries()) {
-        const frame = frames[i];
-        if (frame < s.from) continue;
-        lights += now.length;
-        for (const { who, bright } of now) {
-          dimmest = Math.min(dimmest, bright);
-          if (bright < OUT)
-            seen.push({
-              ...{ frame, much: OUT - bright, what: `${bright} of 255` },
-              name: `${who}'s light is out`,
-            });
-        }
-        if (cuts.includes(frame)) continue;
-        for (const { who, bright: was } of all[i - 1] ?? []) {
-          const left = (now.find((it) => it.who === who)?.bright ?? 0) / was;
-          if (was >= OUT && left < LEAST_LEFT)
-            seen.push({
-              ...{ frame, much: 1 - left },
-              what: `${Math.round(left * 100)}% left of it`,
-              name: `${who}'s light goes out from one frame to the next`,
-            });
-        }
-      }
+await lookOver(waiting, async (film, s) => {
+  const isNew = cuts.includes(s.from) || starts.includes(s.from),
+    // (One frame more, to know the last of the stretch before.)
+    first = isNew ? s.from : s.from - 1,
+    frames = Array.from({ length: s.to - first }, (_, i) => first + i);
+  const all = await film.lights(
+    frames.map((frame) => Number((frame / FPS).toFixed(5))),
+  );
+  for (const [i, now] of all.entries()) {
+    const frame = frames[i];
+    if (frame < s.from) continue;
+    lights += now.length;
+    for (const { who, bright } of now) {
+      dimmest = Math.min(dimmest, bright);
+      if (bright < OUT)
+        seen.push({
+          ...{ frame, much: OUT - bright, what: `${bright} of 255` },
+          name: `${who}'s light is out`,
+        });
     }
-  });
-await withServer(() => Promise.all(Array.from({ length: PAGES }, look)));
+    if (cuts.includes(frame)) continue;
+    for (const { who, bright: was } of all[i - 1] ?? []) {
+      const left = (now.find((it) => it.who === who)?.bright ?? 0) / was;
+      if (was >= OUT && left < LEAST_LEFT)
+        seen.push({
+          ...{ frame, much: 1 - left },
+          what: `${Math.round(left * 100)}% left of it`,
+          name: `${who}'s light goes out from one frame to the next`,
+        });
+    }
+  }
+});
 const spells = spellsOf(seen);
 for (const it of spells) console.log(spellTold(it));
 console.log(
