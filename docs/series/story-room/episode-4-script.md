@@ -1,5 +1,7 @@
 # DO NOT OPEN · Episode 4: "Thin Ice" (council's script, about 2:47)
 
+**Times and shots:** [episode-4-timing.md](episode-4-timing.md) holds where the two differ (the box no longer flies over the ramp; the boat stays).
+
 **Status:** written and decided by the council on December 28, 2026 (PT). American English is the master.
 
 **Looks checked** against version 2.0: `claude/game-2-0` at `00e884654`, tails from behind at `0353679d9`
