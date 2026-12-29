@@ -282,14 +282,14 @@ function hook({ pen, g, u, on, t, plain }: Laid) {
   if (pen.seen(star)) cutStar(g, star.x, star.y, 9 * u, STAR, 1, swing * 0.06);
 }
 
-/** The bubble at the corner of its mouth, as big as the breath it holds: it
- *  grows down past its chin, off its face. */
+/** The bubble at the corner of its mouth, as big as the breath it holds: its
+ *  edge stays at the corner, and it grows down past its chin. */
 function bubble({ pen, g, u, on }: Laid, breath: number, up: number) {
-  const from = leaning(on, FACE)({ x: -8, y: 11.5 });
+  const from = leaning(on, FACE)({ x: -4.8, y: 9 });
   if (!pen.seen(from)) return;
   const r = mix(2.4, 6, 0.5 + 0.5 * breath) * up * u,
-    x = from.x - r * 0.8,
-    y = from.y + r * 0.6;
+    x = from.x - r * 0.6,
+    y = from.y + r * 0.8;
   g.fillStyle(0xbfe6fb, 0.75);
   disc(g, x, y, r);
   g.lineStyle(1.5 * u, 0x7fb6de, 1).strokeEllipse(x, y, r * 2, r * 2, 20);
