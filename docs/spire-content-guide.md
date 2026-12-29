@@ -69,6 +69,34 @@ a room plays one with `playFloorSet(set, rule)`. Floors cleared in a set wait
 in the room's `pendingSet` and never count as climb progress. Wave floors may
 come from any zone; an elite or a boss only from the room's own.
 
+## The weekly challenge
+
+Five floors of the climb with one rule, new every Monday at midnight Pacific.
+Everyone gets the same week: it is worked out from the date
+(`spireWeekly(day)`), with nothing to schedule.
+
+- **What a week is** (`packages/shared/src/spire-weekly.ts`): the rules
+  (`SPIRE_WEEKLY_RULES`, numbers only), the week's zone and floors, what each
+  floor pays (`SPIRE_WEEKLY_REWARDS`) and the prizes for weeks finished
+  (`SPIRE_WEEKLY_PRIZES`, never in a row).
+- **The room** (`apps/server/src/spire-weekly.ts`, `spire-start.ts`): opened
+  with `create { mode: "raid", weekly: "normal" | "hard" }`. Hard needs floor
+  30 from every climber. A room left open over Monday can't start last week's.
+- **The prizes** (`arena_record_spire_weekly`): each floor is saved as it
+  falls, and pays an account once a week, on either difficulty. Hard adds a
+  mark, never coins. The database checks the coins and shards against its own
+  numbers: change `SPIRE_WEEKLY_REWARDS` and a new migration together.
+- **The screens** (`apps/client/src/spire/weekly/`): the tab, the briefing
+  and what a room says of its challenge; the results are
+  `results/end/weekly-end.ts`. Players see floors 1 to 5 (`shownFloor`), not
+  the climb's numbers.
+
+To add a rule: its numbers in `SPIRE_WEEKLY_RULES`, its name and line in the
+six languages (`i18n/areas/weekly/`), then measure it with
+`scripts/balance/spire-weekly.ts` (Normal about 75 to 80% of runs finished by
+the human-like bot, Hard about 40%). Adding one changes which rule later weeks
+get, so ship it on a Monday.
+
 ## The battle screen is shared
 
 Spire floors fight on the raid screen (`#raid-hud`, the quick-chat button,

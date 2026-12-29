@@ -209,9 +209,10 @@ test("the pick room names the week's rule", async ({ browser }, info) => {
     );
     await openPlayPanel(page);
     await createRoom(page);
-    const foe = page.locator(".pr-foe");
-    await expect(page.locator(".pr")).toContainText("Weekly challenge · Hard");
-    await expect(foe).toContainText("Glass Day");
+    await expect(page.locator(".pr-mode")).toHaveText(
+      "Weekly challenge · HardGlass Day",
+    );
+    await expect(page.locator(".pr-foe")).toContainText("Nobody blink");
     await settle(page);
     await snap(page, info, "weekly-pick-room");
   } finally {
