@@ -112,6 +112,8 @@ import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
+  PET_SKIN_BY_ID,
+  PET_SPECIES_IDS,
   petLook,
   petStateOf,
   type PetSpecies,
@@ -1842,6 +1844,13 @@ export class AccountUI {
   get spire() {
     return this.spireProgress;
   }
+  /** A climb's floor was saved: known here before the record is read again. */
+  noteSpireFloor(floor: number) {
+    const s = this.spireProgress;
+    if (!s || floor <= s.highestFloor) return;
+    this.spireProgress = { ...s, highestFloor: floor };
+    this.hooks.onChange();
+  }
   /** The Spire page is showing: its open zones are seen (spire-nudge.ts). */
   private noteSpireSeen() {
     if (markSpireSeen(this.account?.id, spireSeenKeys(this.spireProgress)))
@@ -2053,6 +2062,13 @@ export class AccountUI {
     if (!species || !this.pets?.pets[species]?.adopted) return null;
     return { species, skin: petLook(species, this.pets.wearing[species]).id };
   }
+  /** The pets you have woken, the one that follows you first. */
+  get petsWoken(): PetSpecies[] {
+    const { active, pets } = this.pets ?? {};
+    return PET_SPECIES_IDS.filter((s) => pets?.[s]?.adopted).sort(
+      (a, b) => Number(b === active) - Number(a === active),
+    );
+  }
   private petsAt = 0;
   private petsProblem = "";
   private fitRequest = 0;
@@ -2071,6 +2087,19 @@ export class AccountUI {
       ? raidLookOf(result.progress)
       : ({ ...(this.raidLook ?? {}), [slot]: item } as RaidLoadout);
     this.syncAvatar();
+    this.hooks.onChange();
+  }
+  /** A pet's look goes on, and that pet comes along (the reward reveal). */
+  async wearPetLook(skin: string) {
+    const account = this.account?.id;
+    const { species } = PET_SKIN_BY_ID[skin];
+    const result = (await this.api("/api/pets/choose", { species, skin })) as {
+      pets?: unknown;
+    };
+    if (this.account?.id !== account) return;
+    this.pets = petStateOf(result.pets);
+    this.petsAt = Date.now();
+    this.hooks.newItems?.looked([skin], true);
     this.hooks.onChange();
   }
   /**

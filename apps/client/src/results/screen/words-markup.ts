@@ -4,6 +4,7 @@
  * match; a slot with nothing in it isn't there.
  */
 import { t } from "../../i18n";
+import { nextPrizeMark } from "../../spire/prize/next";
 import { esc } from "../../ui/components";
 import type { EndView, Moment, Note, Status, StatusTone } from "../end/view";
 import { endButton } from "./button-markup";
@@ -64,7 +65,7 @@ export const noteMarkup = (n: Note | undefined) =>
 
 /** Everything above the buttons. */
 export const wordsMarkup = (v: EndView, moved: Moved = WHOLE) =>
-  `${head(v, moved)}<div class="rx-paid">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment(v.rewards)))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story, moved.keeperNote) : ""}${status(v.status)}${moved.note ? "" : noteMarkup(v.note)}</div>`;
+  `${head(v, moved)}<div class="rx-paid">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment(v.rewards)))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story, moved.keeperNote) : ""}${status(v.status)}${nextPrizeMark(v.prize, "rx-prize")}${moved.note ? "" : noteMarkup(v.note)}</div>`;
 
 /** Leave or a second thing to do, Details where there are any, and the one
  *  gold button. */

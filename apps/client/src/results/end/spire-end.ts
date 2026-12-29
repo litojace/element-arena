@@ -1,4 +1,5 @@
 /** The end of a climb: held, cleared, a zone conquered, or the summit. */
+import { nextPrizeIn } from "../../spire/prize/next";
 import { spirePrizes } from "../../spire/prizes";
 import type { Snapshot } from "@arena/shared";
 import {
@@ -31,6 +32,8 @@ export const GATE_BUTTON = "spire-gate-raid";
 export interface SpireFacts {
   state: Snapshot;
   myId: string;
+  /** Your highest floor before this climb, where the account knows it. */
+  highest?: number;
 }
 type Climb = NonNullable<NonNullable<Snapshot["raid"]>["spire"]>;
 
@@ -47,7 +50,15 @@ function outcome(
 } {
   const top = SPIRE_FLOORS[s.best],
     floor = SPIRE_FLOORS[s.floor],
-    climbed = `${t("spire.end.time")} ${clock(s.climbSeconds)}`;
+    climbed = `${t("spire.end.time")} ${clock(s.climbSeconds)}`,
+    // The boss that ended it, and how close it was: never "0% left".
+    left =
+      s.bossLeft && floor
+        ? t("spire.end.bossLeft", {
+            boss: ascendantOf(floor),
+            percent: Math.max(1, Math.round(s.bossLeft * 100)),
+          })
+        : undefined;
   // The zone's boss beaten: the zone is conquered (a climb ends there).
   if (won && top?.kind === "boss") {
     const next = SPIRE_FLOORS[s.best + 1],
@@ -75,7 +86,7 @@ function outcome(
       : floor?.kind === "boss"
         ? t("spire.end.bossHeld", { boss: ascendantOf(floor), floor: s.floor })
         : t("spire.end.echoesHeld", { floor: s.floor }),
-    line: climbed,
+    line: left ?? climbed,
     // Lost, the title has said it, and the button where the next one starts.
     note: won
       ? {
@@ -103,7 +114,7 @@ function saveStatus(s: Climb): Status | undefined {
       };
 }
 
-export function spireEnd({ state, myId }: SpireFacts): EndView {
+export function spireEnd({ state, myId, highest }: SpireFacts): EndView {
   const raid = state.raid,
     s = raid?.spire;
   if (!raid || !s)
@@ -139,12 +150,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
         }
       : undefined;
   // One line fits on the screen: the others are in Details.
-  const [note, ...later] = [
-    friends.note,
-    how.note,
-    // Over the button of a team stands who is ready: the floor is a note.
-    foot.ready ? { text: fromFloor } : undefined,
-  ].filter((n) => !!n);
+  const [note, ...later] = [friends.note, how.note].filter((n) => !!n);
   return {
     ...how,
     mood: won ? "win" : "loss",
@@ -175,7 +181,10 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     status: away ?? saveStatus(s),
     ...foot,
     ...(gate ? { main: gate } : {}),
-    ready: gate ? undefined : (foot.ready ?? fromFloor),
+    ready: gate
+      ? undefined
+      : [foot.ready, fromFloor].filter((w) => !!w).join(" · "),
+    prize: nextPrizeIn(s, highest),
     note,
     details: {
       facts: [

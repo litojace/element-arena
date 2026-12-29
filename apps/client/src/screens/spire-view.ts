@@ -37,6 +37,7 @@ import { fighterPortrait } from "../fighter-art";
 import { menuIcon } from "../menu-icons";
 import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
 import { weeklyModel, weeklyStart, weeklyTab } from "../spire/weekly/tab";
+import { nextPrizeInside } from "../spire/prize/next";
 import { raidMasthead } from "./raid-masthead";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { RAID_PORTRAIT } from "../raid-splash-art";
@@ -97,6 +98,17 @@ export function spireCard(d: SpireData) {
   return `<button type="button" class="rh-card rh-spire-card" style="--boss:${SPIRE_COLOR}" data-raid-spire aria-label="${esc(label)}"><span class="rh-card-art spire-card-art"><img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" /></span><span class="rh-card-top">${corner}<span class="rh-stars spire-floors" aria-hidden="true">${t("spire.card.floors", { n: SPIRE_BUILT_TOP })}</span></span><span class="rh-card-text"><b class="rh-card-name">${t("spire.name")}</b><small class="ui-note rh-card-line">${esc(line)}</small><span class="rh-card-foot"><span class="ui-note">${t("spire.card.foot")}</span></span></span></button>`;
 }
 
+/** The Spire's own prize on a floor, beside its coins and title. */
+const prizeTag = (name: string | undefined) =>
+  name
+    ? `<span class="ui-tag sp-title-tag">${menuIcon("wardrobe")}${esc(name)}</span>`
+    : "";
+/** The next prize, always in sight on the climb's tab: a tap shows it large. */
+const nextPrizeRow = ({ prize }: SpireModel) =>
+  prize
+    ? `<button type="button" class="sp-prize" data-spire-prize aria-haspopup="dialog" aria-label="${esc(t("spire.prize.open", { name: prize.name }))}">${nextPrizeInside(prize, "sp-page")}</button>`
+    : "";
+
 /* ------------------------------------------------------------- tabs */
 
 /**
@@ -148,6 +160,7 @@ export function spireFloorPreview(
     roster,
     description,
     title,
+    prize,
     coins,
     claimed,
   } = (floor !== undefined &&
@@ -163,6 +176,7 @@ export function spireFloorPreview(
   const reward = [
     coins ? price(coins) : "",
     title ? titleTag(title, titleColorOf(title)) : "",
+    prizeTag(prize),
   ]
     .filter(Boolean)
     .join("");
@@ -218,6 +232,7 @@ function floorPreview(model: SpireModel) {
     roster,
     description,
     title,
+    prize,
     coins,
     claimed,
   } = selected;
@@ -231,7 +246,7 @@ function floorPreview(model: SpireModel) {
               `<span class="sp-enemy">${chip(c, 24)}<span>${esc(CHARACTERS[c].name)}</span></span>`,
           )
           .join("");
-  return `<article class="sp-preview is-${state.key}" aria-label="${esc(t("spire.preview.label", { floor: f.floor }))}"><div class="sp-preview-heading"><div><small class="ui-kicker">${esc(t(selected === next ? "spire.preview.nextKicker" : "spire.preview.kicker", { floor: f.floor }))}</small><h3 class="ui-h">${esc(name)}</h3></div>${tag(selected.kind)}</div><p class="ui-note">${esc(spireZoneName(zone))} · ${esc(elementName(zone.element))} · ${esc(state.label)}</p><p class="ui-note sp-encounter-description${f.description ? " is-specific" : ""}">${esc(description)}</p><div class="sp-enemies">${enemies}</div><div class="sp-preview-reward"><small class="ui-note">${t(claimed ? "spire.preview.claimed" : "spire.preview.reward")}</small>${price(coins)}${title ? `<span class="ui-tag sp-preview-title">${esc(title)}</span>` : ""}</div></article>`;
+  return `<article class="sp-preview is-${state.key}" aria-label="${esc(t("spire.preview.label", { floor: f.floor }))}"><div class="sp-preview-heading"><div><small class="ui-kicker">${esc(t(selected === next ? "spire.preview.nextKicker" : "spire.preview.kicker", { floor: f.floor }))}</small><h3 class="ui-h">${esc(name)}</h3></div>${tag(selected.kind)}</div><p class="ui-note">${esc(spireZoneName(zone))} · ${esc(elementName(zone.element))} · ${esc(state.label)}</p><p class="ui-note sp-encounter-description${f.description ? " is-specific" : ""}">${esc(description)}</p><div class="sp-enemies">${enemies}</div><div class="sp-preview-reward"><small class="ui-note">${t(claimed ? "spire.preview.claimed" : "spire.preview.reward")}</small>${price(coins)}${title ? `<span class="ui-tag sp-preview-title">${esc(title)}</span>` : ""}${prizeTag(prize)}</div></article>`;
 }
 /**
  * The zone picker: the zone a climb starts in (zone 1 always, a later zone
@@ -367,19 +382,28 @@ function climbTab(model: SpireModel, d: SpireData) {
     { n: attempts, checkpoint },
   );
   // Every floor of the Spire cleared, its summit too: the whole Spire is yours.
-  return `${complete ? `<p class="sp-conquered" role="status"><b>${t("spire.climb.yours")}</b> ${t("spire.climb.yoursText", { zones: model.groups.length, floors: total })}</p>` : ""}${zonePicker(model)}${floorRoute(model)}${floorPreview(model)}<p class="ui-note sp-start-note">${note}</p>${playHow(play, d)}${how}`;
+  return `${complete ? `<p class="sp-conquered" role="status"><b>${t("spire.climb.yours")}</b> ${t("spire.climb.yoursText", { zones: model.groups.length, floors: total })}</p>` : ""}${zonePicker(model)}${floorRoute(model)}${nextPrizeRow(model)}${floorPreview(model)}<p class="ui-note sp-start-note">${note}</p>${playHow(play, d)}${how}`;
 }
 function floorsTab(model: SpireModel) {
   return `<p class="ui-note">${t("spire.floors.note")}</p>${model.groups
     .map(({ zone, floors }) => {
       const rows = floors
-        .map(({ floor: f, state, kind, roster, description, title, coins }) => {
+        .map((m) => {
+          const {
+            floor: f,
+            state,
+            kind,
+            roster,
+            description,
+            title,
+            coins,
+          } = m;
           const name = floorName(f, zone);
           const who =
             f.kind === "boss"
               ? `<small class="ui-note">${esc(name)} · ${esc(description)}</small>`
               : `<span class="rh-tricks">${roster.map((c) => chip(c, 24)).join("")}</span>`;
-          const reward = `<span class="sp-reward">${price(coins)}${title ? `<span class="ui-tag sp-title-tag">${menuIcon("leaderboard")}${esc(title)}</span>` : ""}</span>`;
+          const reward = `<span class="sp-reward">${price(coins)}${title ? `<span class="ui-tag sp-title-tag">${menuIcon("leaderboard")}${esc(title)}</span>` : ""}${prizeTag(m.prize)}</span>`;
           const mark =
             state.key === "done"
               ? `<span class="sp-check" role="img" aria-label="${t("spire.state.cleared")}">${menuIcon("check")}</span>`

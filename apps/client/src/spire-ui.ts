@@ -39,6 +39,7 @@ import {
   challengeTitle,
   shownFloor,
 } from "./spire/weekly/challenge";
+import { nextPrizeIn, nextPrizeMark } from "./spire/prize/next";
 import { challengeBriefing, challengeFloor } from "./spire/weekly/briefing";
 import { secondTryCountdown, secondTryRule } from "./spire/second-try";
 import { actions } from "./ui/components";
@@ -168,7 +169,7 @@ let offered: {
  * The overlay for a climb in this phase: its title, body and actions (the
  * same ids and data attributes as a raid's, so raid-ui.ts binds them).
  */
-export function spireOverlay(state: Snapshot, me: Fighter) {
+export function spireOverlay(state: Snapshot, me: Fighter, highest?: number) {
   const r = state.raid!,
     s = r.spire!;
   const floor = SPIRE_FLOORS[s.floor],
@@ -286,7 +287,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
         })
       : t("spire.pick.label", { heading, floor: n });
     const lockedLine = t("spire.pick.locked");
-    screen = `<div class="rites-screen is-spire" role="dialog" aria-label="${label}"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${t("spire.name")} · ${kicker}</span><h2 class="rites-title">${heading} <span class="rites-pips" aria-hidden="true">${pips}</span></h2><p class="rites-objective"><b>${escape(floorName(floor))}</b> · ${kind} · ${escape(spireFloorLine(floor))}</p></div><span class="raid-choice-timer" role="timer" aria-label="${t("spire.pick.timer")}">${LIVE_NUMBER}</span></header><div class="raid-rite-options spire-blessings">${cards || `<p>${lockedLine}</p>`}</div><footer class="rites-foot">${locked ? `<span class="raid-rite-locked">${lockedLine}</span>` : catchUp ? `<span>${t("spire.pick.skipped", { floor: spireZoneStart(s.zone) + catchUp.round })}</span>` : `<span>${t("spire.pick.stack")}</span>`}<details class="raid-team-summary"><summary>${t("spire.pick.yours")}</summary><div class="spire-team" aria-label="${t("spire.pick.team")}">${heroes.map((p) => `<div><b>${escape(p.name)}</b><span>${escape(held(state, p.id))}${s.offers[p.id]?.length ? ` · ${t("spire.pick.choosing")}` : ""}</span></div>`).join("")}</div></details></footer></div>`;
+    screen = `<div class="rites-screen is-spire" role="dialog" aria-label="${label}"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${t("spire.name")} · ${kicker}</span><h2 class="rites-title">${heading} <span class="rites-pips" aria-hidden="true">${pips}</span></h2><p class="rites-objective"><b>${escape(floorName(floor))}</b> · ${kind} · ${escape(spireFloorLine(floor))}</p></div><span class="raid-choice-timer" role="timer" aria-label="${t("spire.pick.timer")}">${LIVE_NUMBER}</span></header><div class="raid-rite-options spire-blessings">${cards || `<p>${lockedLine}</p>`}</div><footer class="rites-foot">${locked ? `<span class="raid-rite-locked">${lockedLine}</span>` : catchUp ? `<span>${t("spire.pick.skipped", { floor: spireZoneStart(s.zone) + catchUp.round })}</span>` : `<span>${t("spire.pick.stack")}</span>`}${nextPrizeMark(state.story ? undefined : nextPrizeIn(s, highest), "pick-prize")}<details class="raid-team-summary"><summary>${t("spire.pick.yours")}</summary><div class="spire-team" aria-label="${t("spire.pick.team")}">${heroes.map((p) => `<div><b>${escape(p.name)}</b><span>${escape(held(state, p.id))}${s.offers[p.id]?.length ? ` · ${t("spire.pick.choosing")}` : ""}</span></div>`).join("")}</div></details></footer></div>`;
   } else if (state.phase === "countdown") {
     ({ title, body, kicker } = secondTryCountdown(s, state.phase) ?? {
       kicker,

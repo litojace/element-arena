@@ -23,6 +23,13 @@ import {
   type SpireZone,
   type SpireReward,
 } from "../../../../packages/shared/src/spire";
+import {
+  drawnSpireItems,
+  spireItemsAt,
+  type SpireItem,
+} from "../../../../packages/shared/src/spire-items";
+import { nextPrize } from "../spire/prize/next";
+import { spirePrizes } from "../spire/prizes";
 import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import { t, type MessageKey } from "../i18n";
 import {
@@ -38,6 +45,8 @@ export interface SpireCatalogue {
   readonly rewards: readonly SpireReward[];
   readonly builtTop: number;
   readonly season: number;
+  /** The Spire's own prizes that are out (spire-items.ts). */
+  readonly items: readonly SpireItem[];
 }
 export const SPIRE_CATALOGUE: SpireCatalogue = {
   floors: SPIRE_FLOORS,
@@ -45,6 +54,7 @@ export const SPIRE_CATALOGUE: SpireCatalogue = {
   rewards: SPIRE_REWARDS,
   builtTop: SPIRE_BUILT_TOP,
   season: SPIRE_SEASON,
+  items: drawnSpireItems(),
 };
 export const builtFloors = (catalogue: SpireCatalogue = SPIRE_CATALOGUE) =>
   Object.values(catalogue.floors)
@@ -290,6 +300,8 @@ export interface SpireFloorModel {
   description: string;
   coins: number;
   title?: string;
+  /** The Spire's own prize on this floor, by name. */
+  prize?: string;
   claimed: boolean;
 }
 export function spireModel(
@@ -324,6 +336,10 @@ export function spireModel(
         .filter((r) => r.kind === "coins")
         .reduce((n, r) => n + r.amount, 0),
       title: rewards.find((r) => r.kind === "title")?.item,
+      prize: spirePrizes(
+        spireItemsAt(floor.floor, catalogue.items).map((i) => i.id),
+        catalogue.items,
+      )[0]?.name,
       claimed: standing.claimed.has(floor.floor),
     };
   });
@@ -338,6 +354,7 @@ export function spireModel(
   }));
   return {
     ...standing,
+    prize: nextPrize(standing.highest, catalogue.items),
     floors,
     next,
     selected,

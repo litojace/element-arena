@@ -12,6 +12,7 @@ import type { RaidBossId } from "../../../../../packages/shared/src/raid";
 import type { StoryPayout } from "../../../../../packages/shared/src/story/rewards";
 import type { StoryChapter } from "../../../../../packages/shared/src/story/types";
 import type { IconName } from "../../menu-icons";
+import type { NextPrize } from "../../spire/prize/next";
 import type { FriendUp } from "../../story/friend-ups";
 
 /** How it ended for you: a place in a free-for-all is neither. */
@@ -178,6 +179,8 @@ export interface EndView {
   /** The rewards row. */
   rewards: Progress[];
   status?: Status;
+  /** What the Spire gives next, and how far it is. */
+  prize?: NextPrize;
   note?: Note;
   /** Who is ready, over the main button. */
   ready?: string;

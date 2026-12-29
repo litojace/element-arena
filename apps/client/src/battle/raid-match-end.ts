@@ -14,6 +14,8 @@ export function renderRaidEnd(
   s: Snapshot,
   myId: string,
   journey: Journey | undefined,
+  /** Your highest Spire floor, where the account knows it. */
+  spireFloor?: number,
 ) {
   setOverlayMarks(overlay, {
     "is-results": true,
@@ -24,7 +26,7 @@ export function renderRaidEnd(
   const view = challengeOf(s.raid?.spire)
     ? weeklyEnd({ state: s, myId })
     : s.raid?.spire
-      ? spireEnd({ state: s, myId })
+      ? spireEnd({ state: s, myId, highest: spireFloor })
       : raidEnd({ state: s, myId, journey });
   showResults(overlay, view, {
     key: `${s.code}:${resultSerial}`,

@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import {
+  SPIRE_ITEMS,
+  type SpireItem,
+} from "../../packages/shared/src/spire-items";
+import { nextPrize, nextPrizeIn } from "../../apps/client/src/spire/prize/next";
+import { prizeCards, wonOn } from "../../apps/client/src/spire/prize/reveal";
+import {
+  spireModel,
+  SPIRE_CATALOGUE,
+} from "../../apps/client/src/screens/spire-model";
+import { spireMarkup } from "../../apps/client/src/screens/spire-view";
+
+/** Every prize as if its art were in the game. */
+const DRAWN: SpireItem[] = SPIRE_ITEMS.map((i) => ({ ...i, drawn: true }));
+const PETS = SPIRE_ITEMS.filter((i) => i.floor === 20).map((i) => i.id);
+
+describe("the next prize", () => {
+  it("counts the floors still to clear, its own included", () => {
+    expect(nextPrize(0, DRAWN)).toMatchObject({ floor: 10, toGo: 10 });
+    expect(nextPrize(9, DRAWN)).toMatchObject({ floor: 10, toGo: 1 });
+    expect(nextPrize(10, DRAWN)).toMatchObject({ floor: 20, toGo: 10 });
+    expect(nextPrize(70, DRAWN)).toBeUndefined();
+  });
+  it("skips a prize with no art, and says nothing when none has", () => {
+    const some = DRAWN.map((i) => ({ ...i, drawn: i.floor !== 10 }));
+    expect(nextPrize(3, some)).toMatchObject({ floor: 20, toGo: 17 });
+    expect(
+      nextPrize(
+        3,
+        DRAWN.map((i) => ({ ...i, drawn: false })),
+      ),
+    ).toBeUndefined();
+  });
+  it("follows the floors of the climb before the record is read again", () => {
+    expect(nextPrizeIn({ best: 8 }, 6, DRAWN)?.toGo).toBe(2);
+    // A lower zone climbed again takes nothing back.
+    expect(nextPrizeIn({ best: 8 }, 34, DRAWN)?.floor).toBe(40);
+  });
+  it("promises nothing where the record isn't known, nor in a floor set", () => {
+    expect(nextPrizeIn({ best: 3 }, undefined, DRAWN)).toBeUndefined();
+    expect(
+      nextPrizeIn({ best: 3, set: {} as never }, 6, DRAWN),
+    ).toBeUndefined();
+  });
+});
+
+describe("the Spire's page", () => {
+  const data = (highestFloor: number) =>
+    ({
+      progress: null,
+      spire: {
+        season: 0,
+        highestFloor,
+        checkpoint: 1,
+        attempts: 1,
+        claimed: [],
+        clears: { grumblecrag: 1 },
+      },
+      loading: false,
+      me: { name: "Kai", character: "voltkit" },
+      party: [],
+      leader: true,
+      inRoom: false,
+    }) as Parameters<typeof spireModel>[1];
+  const catalogue = { ...SPIRE_CATALOGUE, items: DRAWN };
+  const view = { play: "solo", status: "" } as const;
+  it("shows the prize on the climb's tab, and on its floor's row", () => {
+    const climb = spireMarkup(view, data(7), catalogue);
+    expect(climb).toContain("data-spire-prize");
+    expect(climb).toContain("3 floors to go");
+    const floors = spireMarkup(
+      { ...view, spireTab: "floors" },
+      data(7),
+      catalogue,
+    );
+    expect(floors.match(/Stairwell frame/g)).toHaveLength(1);
+    // Three pets' looks are one prize.
+    expect(floors.match(/Tiny Climber/g)).toHaveLength(1);
+  });
+  it("has no empty row once every prize is won", () => {
+    expect(spireMarkup(view, data(70), catalogue)).not.toContain(
+      "data-spire-prize",
+    );
+  });
+});
+
+describe("what a climb won", () => {
+  const saves = (status: "saving" | "saved") => ({
+    saves: [
+      {
+        floor: 10,
+        status,
+        claims: [
+          { playerId: "me", coins: 150, titles: [], items: ["mine"] },
+          { playerId: "p2", coins: 150, titles: [], items: ["theirs"] },
+        ],
+      },
+    ],
+  });
+  it("is yours alone, and waits for the saving to end", () => {
+    expect(wonOn(saves("saving"), "me")).toEqual([]);
+    expect(wonOn(saves("saved"), "me")).toEqual(["mine"]);
+  });
+  it("is one card for a look three pets get: the pet that follows you", () => {
+    const cards = prizeCards(PETS, ["shellkin", "sproutling"], DRAWN);
+    expect(cards.map((c) => c.id)).toEqual(["pet-shellkin-tiny-climber"]);
+    expect(cards[0].cantWear).toBeUndefined();
+  });
+  it("says how to wear it where no pet is awake", () => {
+    const [card] = prizeCards(PETS, [], DRAWN);
+    expect(card.cantWear).toContain("Sproutling");
+  });
+  it("leaves out an id this build has no art for", () => {
+    expect(prizeCards(["spire-floor-80-hat"], [], DRAWN)).toEqual([]);
+  });
+});

@@ -63,6 +63,7 @@ import {
 import { prismCourt } from "../prismatail-controls";
 import { queueRewardReveal, takeNewRewards } from "../reward-reveal";
 import { showPartyPrizes } from "../party/party-prizes";
+import { showSpirePrizes } from "../spire/prize/reveal";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { showEighthButton } from "../story/floor/eighth-button";
@@ -563,7 +564,25 @@ export function renderBattle() {
         progress: arenaProgress(state),
         auto: soloBriefing === state.code,
       },
+      accountsUI().spire?.highestFloor,
     );
+    const climb = state.raid.spire;
+    // Between floors: the Lobby hears of it, never in the middle of a fight.
+    if (climb && !climb.set && state.phase !== "playing")
+      accountsUI().noteSpireFloor(
+        Math.max(
+          0,
+          ...climb.saves
+            .filter((v) => v.status === "saved")
+            .map((v) => v.floor),
+        ),
+      );
+    if (climb && state.phase === "finished")
+      showSpirePrizes(climb, me, {
+        pets: accountsUI().petsWoken,
+        wearLook: (slot, id) => accountsUI().wearLook(slot, id),
+        wearPetLook: (id) => accountsUI().wearPetLook(id),
+      });
     if (state.phase === "finished")
       showPartyPrizes(state.raid.partyWin?.[myId], me.character, (r) =>
         accountsUI().wearLook(r.slot as RaidSlot, r.id),

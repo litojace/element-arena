@@ -119,10 +119,12 @@
 }
 /* A frame's ornaments hang outside its ring (a gem, a tassel): at the box's
    full size the Conqueror frame's gem sat in the middle of its name below.
-   The ring takes 80% of the box, so they stay inside it. */
+   The ring takes 80% of the box, so they stay inside it. It stays round where
+   the box is wider than it is tall (a phone). */
 .reveal-card[data-slot="frame"] .reveal-art .raid-cosmetic-preview {
-  width: 80%;
+  width: auto;
   height: 80%;
+  aspect-ratio: 1;
 }
 .reveal-title-art {
   color: #fff3d6;
