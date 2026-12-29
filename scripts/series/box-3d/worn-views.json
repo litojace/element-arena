@@ -1,0 +1,35 @@
+{
+  "side": { "facing": "left", "view": { "turn": 58, "above": 5, "far": 1400 } },
+  "front": { "facing": "down", "view": { "turn": 0, "above": 5, "far": 1400 } },
+  "behind": {
+    "facing": "up",
+    "view": { "turn": 180, "above": 5, "far": 1400 }
+  },
+  "turn-43": {
+    "facing": "left",
+    "view": { "turn": 43, "above": 5, "far": 1400 }
+  },
+  "turn-29": {
+    "facing": "down",
+    "view": { "turn": 28, "above": 5, "far": 1400 }
+  },
+  "turn-14": {
+    "facing": "down",
+    "view": { "turn": 14, "above": 5, "far": 1400 }
+  },
+  "rocks-right": {
+    "facing": "down",
+    "tip": 7,
+    "view": { "turn": 0, "above": 5, "far": 1400 }
+  },
+  "half-on": {
+    "facing": "down",
+    "by": 0.5,
+    "view": { "turn": 0, "above": 5, "far": 1400 }
+  },
+  "side-half-on": {
+    "facing": "left",
+    "by": 0.5,
+    "view": { "turn": 58, "above": 5, "far": 1400 }
+  }
+}

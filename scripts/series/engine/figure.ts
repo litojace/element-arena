@@ -5,6 +5,7 @@ import { clipToBelow, heightOn } from "./edge";
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
+import { drawEarsByBox } from "../props/ears-by-box";
 import { drawBentLeg, drawGrownLeg } from "../props/leg";
 import { drawSittingLeg, thighBegins } from "../props/sitting-leg";
 import {
@@ -325,11 +326,12 @@ export function drawFigure(
   // (From behind, it is what is nearest.)
   const tailIsNearest = studio.figures.facing(p.id) === "up";
   if (!tailIsNearest) drawBentTail(studio, p);
-  if (ears) drawEarsOut(studio, p, ears);
+  if (p.crowned) drawEarsByBox(studio, p);
+  else if (ears) drawEarsOut(studio, p, ears);
   const turned: readonly Part[] = [
     ...(tail || p.tail ? (["tail"] as const) : []),
     ...(flame ? (["flame"] as const) : []),
-    ...(ears ? EARS : []),
+    ...(ears || p.crowned ? EARS : []),
   ];
   drawBody(
     studio,
