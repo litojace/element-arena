@@ -20,6 +20,17 @@ class Body:
 
 
 @dataclass(frozen=True)
+class Lamp:
+    """A flame or a lantern that lights what is near it, in picture pixels."""
+
+    x: float
+    y: float
+    reach: float
+    color: Color
+    gain: float = 1
+
+
+@dataclass(frozen=True)
 class Avatar:
     champion: str
     scene: Callable[[], np.ndarray]  # what is behind it
@@ -33,3 +44,8 @@ class Avatar:
     front: Callable[[np.ndarray], np.ndarray] | None = None  # what is before it
     parts: str = ""  # its folder of cutouts, if not the avatar's number
     behind: "Avatar | None" = None  # one more in the picture, behind it
+    coat: Callable[[str, np.ndarray, np.ndarray, Color], np.ndarray] | None = None  # what it is made of (coat.py)
+    bare: tuple[str, ...] = ()  # parts that coat isn't on
+    modeled: tuple[str, ...] = ()  # parts painted flat elsewhere (paint.py, FLAT) that are solid here
+    painted_line: float = 0  # how far its thin ink takes the color beside it, 0 to 1
+    lamp: Lamp | None = None

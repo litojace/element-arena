@@ -23,10 +23,12 @@ from PIL import Image
 
 import scenes
 from brush import SIZE, Color, blur, disc, grid, lay, lighten
+from champions import AVATARS as CHAMPIONS, BODIES as CHAMPION_BODIES
+from coat import soft_line
 from faces import drained, laughing, scheming
+from form import by_lamp, moved, round_form
 from recipe import Avatar, Body, Layer
 
-LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
 FLAT = ("eyes", "flame", "mouth", "veins", "veins~1", "zap", "whole")  # parts with no form of their own, or that shine; a body modeled and lit in one piece
 
 
@@ -43,7 +45,9 @@ BODIES = {
     "tidelotl": Body(ink=(0.30, 0.05, 0.12), flesh=(1.0, 0.52, 0.42), shade=(0.66, 0.42, 0.56)),
     "inkpurr": Body(ink=(0.05, 0.02, 0.10), flesh=(0.22, 0.14, 0.48), shade=(0.50, 0.40, 0.80), glint=(0.74, 0.62, 1.0)),
     "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
-}
+} | CHAMPION_BODIES
+
+
 def ink_tail(number: int, scene: Callable[[], np.ndarray], outline: int = 0) -> Avatar:
     """Inkpurr's tail, brought in close behind its ear with its moon whole in the round frame."""
     return Avatar(
@@ -110,7 +114,7 @@ AVATARS = {
             outline=2, parts="51",
         ),
     ),
-}
+} | CHAMPIONS
 
 # --- Painting --------------------------------------------------------------
 
@@ -160,36 +164,23 @@ def placed(art: np.ndarray, avatar: Avatar) -> np.ndarray:
     return cv2.warpAffine(art.astype(np.float32), turn, (SIZE, SIZE), flags=cv2.INTER_CUBIC)
 
 
-def moved(mask: np.ndarray, dx: float, dy: float) -> np.ndarray:
-    return cv2.warpAffine(mask.astype(np.float32), np.float32([[1, 0, dx], [0, 1, dy]]), mask.shape[::-1])
-
-
-def round_form(color: np.ndarray, alpha: np.ndarray, body: Body) -> np.ndarray:
-    """One part as a round form under the light: its lit top, its shaded side."""
-    deep = cv2.distanceTransform((alpha > 0.12).astype(np.uint8), cv2.DIST_L2, 5)
-    reach = max(8.0, float(deep.max()) * 0.95)
-    height = np.sqrt(np.clip(1 - (1 - np.minimum(deep / reach, 1)) ** 2, 0, 1)) * reach
-    dy, dx = np.gradient(blur(height, max(3.0, reach * 0.10)))
-    facing = (-dx * LIGHT[0] - dy * LIGHT[1] + LIGHT[2]) / np.sqrt(dx**2 + dy**2 + 1)
-    dark = np.clip((0.52 - facing) / 0.85, 0, 1)[..., None]
-    color = color * (1 - 0.62 * dark * (1 - np.array(body.shade)))
-    # Light on the form, not on the ink: an outline stays dark all round.
-    skin = np.clip((color.mean(2) - 0.35) / 0.25, 0, 1)
-    glow = np.clip((facing - 0.72) / 0.28, 0, 1) ** 1.5 * skin
-    return 1 - (1 - color) * (1 - 0.30 * glow[..., None])
-
-
 def figure(avatar: Avatar, layers: list[Layer], body: Body) -> tuple[np.ndarray, np.ndarray]:
     """The whole champion, each part lit and shading the parts behind it."""
     color = np.zeros((SIZE, SIZE, 3), np.float32)
     mask, form = np.zeros((SIZE, SIZE), np.float32), np.zeros((SIZE, SIZE), np.float32)
     for part, art, alpha in layers:
-        flat = part in FLAT
+        flat = part in FLAT and part not in avatar.modeled
         over = placed(alpha, avatar).clip(0, 1)
         own = placed(art * alpha[..., None], avatar) / np.maximum(over, 1e-3)[..., None]
         own = own.clip(0, 1)
         if not flat:
-            own = round_form(own, over, body)
+            if avatar.coat and part not in avatar.bare:
+                own = avatar.coat(part, own, over, body.ink)
+            if avatar.painted_line:
+                own = soft_line(own, over, body.ink, avatar.painted_line)
+            own = round_form(own, over, body.shade)
+            if avatar.lamp:
+                own = by_lamp(own, over, avatar.lamp).clip(0, 1)
             form = np.maximum(form, over)
             fall = blur(moved(over, 5, 20), 11)[..., None] * (1 - np.array(body.shade))
             color = color * (1 - 0.75 * fall)
