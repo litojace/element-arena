@@ -46,6 +46,7 @@ import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
 import { grownBehind } from "./tail-behind";
+import { openingOf } from "./tail-openings";
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
@@ -75,6 +76,7 @@ function tonesOf({ palette: p, skin }: RedesignContext) {
     ink: p.dark,
   };
   return {
+    opening: openingOf("pyranda", skin, p.accent),
     p,
     fur,
     sock,
@@ -204,7 +206,7 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
       ? grownBehind(
           k,
           PYRANDA_TAIL_BEHIND,
-          { fur: fur.mid, ink: fur.ink, dark: t.p.dark },
+          { fur: fur.mid, ink: fur.ink, dark: t.p.dark, opening: t.opening },
           (shape) =>
             flat(shape, coat([0.79, fur.mid, 0])) +
             line(rings, fur.deep, 8, 0.3),

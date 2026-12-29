@@ -24,6 +24,7 @@ import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { castHandsWithWeapon } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { drawnBehind, type TailBehind } from "./tail-behind";
+import { openingOf } from "./tail-openings";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -34,6 +35,7 @@ const BLUSH = "#ff86ab";
 const SHELL = "#ffdfae";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
+  opening: openingOf("tidefin", skin, p.accent),
   p,
   fur: furOf(p, 0.3),
   belly: mixHex(p.light, "#ffffff", 0.35),
@@ -281,7 +283,12 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
       ? drawnBehind(
           k,
           BEHIND,
-          { fur: t.fur.mid, ink: t.fur.ink, dark: t.p.dark },
+          {
+            fur: t.fur.mid,
+            ink: t.fur.ink,
+            dark: t.p.dark,
+            opening: t.opening,
+          },
           (shape) =>
             flat(shape, coat(0)) +
             line("M118 157Q132 157 144 148", "#ffffff", 3, 0.6),

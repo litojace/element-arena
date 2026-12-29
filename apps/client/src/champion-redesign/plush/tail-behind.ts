@@ -10,6 +10,7 @@ import {
 } from "../kit";
 import type { Spine } from "./materials";
 import type { Kit } from "./soft";
+import { openingBand, roundEdge } from "./tail-openings";
 
 /**
  * A tail from behind. It starts in the middle of the lower back, comes down
@@ -31,6 +32,8 @@ interface Coat {
   fur: string;
   ink: string;
   dark: string;
+  /** Through cloth: the trim of its opening (`openingOf`). */
+  opening?: string | null;
 }
 const open = (points: readonly Pt[]) => smooth(points, false);
 
@@ -73,15 +76,16 @@ const fade = (before: Pt, end: Pt, turn: number) => {
 };
 
 /**
- * Drawn where something lies over the root: a soft shadow on the back, the tail with `inner` on it and,
- * unless `fades` is false, its two edges running out into the coat.
+ * Drawn where something lies over the root: a soft shadow on the back, the
+ * tail with `inner` on it and its two edges running out into the coat, unless
+ * `fades` is false or it comes through cloth.
  */
 export const drawnBehind = (
   k: Kit,
   tail: TailBehind,
-  { fur, ink, dark }: Coat,
+  { fur, ink, dark, opening }: Coat,
   inner: (shape: string) => string,
-  { fades = true } = {},
+  { fades = !opening } = {},
 ) => {
   const { outer, stays, inner: near } = tail,
     edge = [...outer, ...stays, ...near],
@@ -114,6 +118,17 @@ export const drawnBehind = (
     (fades
       ? flat(fade(outer[1], outer[0], 1), ink) +
         flat(fade(near.at(-2)!, right, -1), ink)
+      : "") +
+    (opening
+      ? openingBand(
+          roundEdge(
+            middle,
+            [wide + 1, wide * 0.6],
+            Math.atan2(left[0] - right[0], right[1] - left[1]),
+          ),
+          opening,
+          { dark, ink },
+        )
       : "")
   );
 };
@@ -154,19 +169,19 @@ const SOFT = 3;
  * The coat runs on into it with no line over its root; its two edges come in
  * softly from there, over a soft shadow (the LEAD's round of 28 Dec: a root that
  * came straight down hid a foot and drew a crease). `opens`: how far along the
- * coat has closed.
+ * coat has closed. Through cloth its root is whole, in an opening of its size.
  */
 export const grownBehind = (
   k: Kit,
   spine: Spine,
-  { fur, ink, dark }: Coat,
+  { fur, ink, dark, opening }: Coat,
   inner: (shape: string) => string,
   opens = 18,
 ) => {
   const places = closely(spine),
     sides = ribbonSides(places),
     shape = smooth(sides);
-  const [[x, y], [toX, toY]] = [spine[0]!, spine[1]!],
+  const [[x, y, half], [toX, toY]] = [spine[0]!, spine[1]!],
     long = Math.hypot(toX - x, toY - y);
   const coat = k.linear(
     "tailRoot",
@@ -176,14 +191,27 @@ export const grownBehind = (
       [1, fur],
     ],
   );
-  const softly = (edge: readonly Pt[]) =>
-    flat(swelling(edge.slice(0, SOFT + 2).reverse(), CHAMPION_OUTLINE), ink);
   const under = sides
     .slice(1, SOFT * 2)
     .map(([px, py], i, { length }): [number, number, number] => {
       const deep = 0.2 + 2 * Math.sin((i / (length - 1)) * Math.PI);
       return [px, py + deep, deep];
     });
+  if (opening) {
+    const rim = roundEdge(
+      [x, y],
+      [half + 1.6, half * 0.7 + 1],
+      Math.atan2(y - toY, x - toX),
+    );
+    return (
+      flat(ribbon(under), dark, 0.2) +
+      flat(`${open(rim)}Z`, fur) +
+      k.form(shape, fur, inner(shape), { outline: open(sides) }) +
+      openingBand(rim, opening, { dark, ink }, half < 6 ? 0.76 : 0.9)
+    );
+  }
+  const softly = (edge: readonly Pt[]) =>
+    flat(swelling(edge.slice(0, SOFT + 2).reverse(), CHAMPION_OUTLINE), ink);
   return (
     flat(ribbon(under), dark, 0.2) +
     k.form(shape, coat, inner(shape), {
@@ -193,3 +221,18 @@ export const grownBehind = (
     softly([...sides].reverse())
   );
 };
+
+/**
+ * Where a place on the tail seen from the front lies along the tail from
+ * behind: what a costume puts there stays where it was past the root.
+ */
+export const sameOnBehind =
+  (own: Spine, behind: Spine) =>
+  (at: number): number => {
+    const [place] = alongSpine(own, 1, [at, at]),
+      steps = 120;
+    const away = alongSpine(behind, steps + 1).map(({ x, y }) =>
+      Math.hypot(x - place!.x, y - place!.y),
+    );
+    return away.indexOf(Math.min(...away)) / steps;
+  };

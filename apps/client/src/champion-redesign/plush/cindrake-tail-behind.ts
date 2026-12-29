@@ -1,5 +1,4 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
-import { mixHex } from "../../champion-markings";
 import {
   alongSpine,
   flat,
@@ -12,6 +11,7 @@ import {
 import { rail, type Spine } from "./materials";
 import type { furOf } from "./base";
 import type { Kit } from "./soft";
+import { openingBand } from "./tail-openings";
 
 /**
  * Cindrake's tail from behind. It starts in the middle of the lower back,
@@ -193,18 +193,9 @@ export const tailBehind = (k: Kit, t: Tones, skin: string | null) => {
           flat(swelling(end, CHAMPION_OUTLINE), t.fur.ink),
         ).join("")
       : "") +
-    (exit && "trim" in exit ? arch(exit.trim, t.p.dark, t.fur.ink) : "")
-  );
-};
-/** A soft band round the opening, its shade on the tail under it. */
-const arch = (trim: string, dark: string, ink: string) => {
-  const under = ARCH.slice(1, -1).map(([x, y]) => [x, y + 3.6] as const),
-    lit = ARCH.slice(2, -2).map(([x, y]) => [x, y - 0.5] as const);
-  return (
-    line(open(under), dark, 4, 0.3) +
-    line(open(ARCH), ink, 5.6) +
-    line(open(ARCH), trim, 2.9) +
-    line(open(lit), mixHex(trim, "#ffffff", 0.5), 0.8, 0.7)
+    (exit && "trim" in exit
+      ? openingBand(ARCH, exit.trim, { dark: t.p.dark, ink: t.fur.ink })
+      : "")
   );
 };
 /**
@@ -225,6 +216,6 @@ export const armoredRoot = (
         line(rail(MIDDLE, -0.42, [0.24, 0.6]), "#ffffff", 3, 0.28),
       { outline: open(OUTER.slice(0, 7)) },
     ) +
-    arch(iron.trim, iron.dark, iron.ink)
+    openingBand(ARCH, iron.trim, iron)
   );
 };
