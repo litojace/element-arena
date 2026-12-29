@@ -212,7 +212,7 @@ for (const answer of ["decodes", "refuses"] as const)
     });
     await openTrail(page, { seen: BEFORE });
     const trail = page.locator(".wt-view");
-    const pictures = await trail.locator(".wt-layer > img").count();
+    const pictures = await trail.locator(".wt-layer > img, .wt-piece").count();
     expect(pictures).toBeGreaterThan(0);
     await expect
       .poll(() => page.evaluate(() => (window as any).__held.length), {
@@ -600,18 +600,28 @@ test.describe("the story trail with Reduce motion", () => {
     isMobile: true,
     hasTouch: true,
   });
-  test("moves while it shows: clouds, birds, token and pulse loop", async ({
-    page,
-  }) => {
-    await openTrail(page);
-    const loops = await page.locator(".wt-view").evaluate((v) =>
+  /** What never stops moving on the open trail. */
+  const loops = (page: Page) =>
+    page.locator(".wt-view").evaluate((v) =>
       v
         .getAnimations({ subtree: true })
         .filter((a) => a.effect?.getTiming().iterations === Infinity)
         .map((a) => (a as CSSAnimation).animationName)
         .sort(),
     );
-    expect(loops).toEqual(["wt-bob", "wt-drift", "wt-glide", "wt-pulse"]);
+
+  test("moves while it shows: birds, token and pulse loop", async ({
+    page,
+  }) => {
+    await openTrail(page);
+    expect(await loops(page)).toEqual(["wt-bob", "wt-glide", "wt-pulse"]);
+  });
+
+  // Chapter 1's clouds are modeled in its sky; chapter 2's drift over it.
+  test("a painted sky's clouds drift", async ({ page }) => {
+    await openWorld(page);
+    await goToTrail(page, 2);
+    expect(await loops(page)).toContain("wt-drift");
   });
 
   test("stands still: no win animation, no ambient motion", async ({
