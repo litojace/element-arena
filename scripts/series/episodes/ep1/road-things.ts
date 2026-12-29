@@ -1,7 +1,11 @@
 /** What stands by that road whoever is on it. */
 import { put } from "../../engine/paint";
 import type { Thing } from "../../places/woods";
-import { drawRainPuddle, type RainPuddle } from "../../props/rain-puddle";
+import {
+  drawRainPuddle,
+  type ByPuddle,
+  type RainPuddle,
+} from "../../props/rain-puddle";
 import { paintRoot } from "../../props/root";
 import { paintStump } from "../../props/stump";
 import { ROAD_Y, ROOT_X, STUMP } from "./the-road";
@@ -49,10 +53,15 @@ const PUDDLES: readonly RainPuddle[] = [
   { x: 1948, y: 786, wide: 24, turned: 5.2 },
   { x: 2098, y: 698, wide: 17, turned: 0.9 },
 ];
-/** As full as they are just then: under everything else on the road. */
-export const puddles = (c: CanvasRenderingContext2D, full: number): Thing => ({
+/** As full as they are just then, with what is `about` in them:
+ *  under everything else on the road. */
+export const puddles = (
+  c: CanvasRenderingContext2D,
+  full: number,
+  about: readonly ByPuddle[],
+): Thing => ({
   y: 0,
   draw() {
-    for (const it of PUDDLES) drawRainPuddle(c, it, full);
+    for (const it of PUDDLES) drawRainPuddle(c, it, full, about);
   },
 });

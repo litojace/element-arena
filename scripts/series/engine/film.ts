@@ -4,7 +4,7 @@
  * is asked for out of turn, they run up to it unseen first.
  */
 import type { CharacterId } from "@arena/shared";
-import { drawCaptions, type Caption } from "./captions";
+import { SAFE, drawCaptions, type Caption } from "./captions";
 import { drawConstructions } from "./construction";
 import { partAt, type Episode } from "./episode";
 import type { FigurePose } from "./figures";
@@ -12,14 +12,21 @@ import { loadFonts, type FontUrls } from "./fonts";
 import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
 import { measureOrder } from "./measure-order";
+import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
+import { piecesOf } from "./speech";
 import type { SceneFilm, ScenePicture } from "./stage";
+import { measureSubjects } from "./subjects";
+import { hasTail } from "./tail-art";
+import { tailSeen } from "./tail-faults";
+import { createTails } from "./tails";
+import { measureTips } from "./tip-lights";
 import { createStudio } from "./studio";
 
 /** Where a line's words stand, unless it says otherwise. */
-const CAPTION_Y = 330;
+const CAPTION_Y = SAFE.top;
 /** Whoever is not in the scene just stands, unseen. */
 const ELSEWHERE: FigurePose = {
   facing: "down",
@@ -42,6 +49,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   await loadFonts(fonts);
   const { script, parts } = film.episode;
   const studio = await createStudio(script.cast, script.faces);
+  studio.tails = await createTails(script.cast.filter(hasTail));
   const { canvas, c, figures } = studio;
   const opened = new Map<number, Promise<ScenePicture>>();
   const sceneOf = (index: number) => {
@@ -59,7 +67,9 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       text: l.text,
       from: l.at,
       to: l.until,
+      x: l.captionX,
       y: l.captionY ?? CAPTION_Y,
+      pieces: piecesOf(l).map(({ text, at }) => ({ text, from: l.at + at })),
     })),
     ...script.soundWords,
   ];
@@ -91,10 +101,12 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     const { scene, at, poseAt } = await comeTo(t);
     figures.draw(t, poseAt);
     studio.armsDrawn.length = 0;
+    if (studio.tails) studio.tails.drawn.length = 0;
     studio.limbsDrawn.length = 0;
     studio.goggles.length = 0;
     studio.lidsDrawn.length = 0;
     studio.stacked.length = 0;
+    studio.tips.length = 0;
     if (studio.built) studio.built = [];
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
@@ -104,6 +116,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** From now on, how each figure is built is drawn over it. */
   const showConstruction = () => void (studio.built = []);
+  /** From now on, each end that must be hidden is marked. */
+  const showEnds = () => void (studio.ends = []);
   /** Where each one's face parts sit on its head at `t`, nothing drawn. */
   async function faces(t: number) {
     const { poseAt } = await comeTo(t);
@@ -167,6 +181,20 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureRoots(studio, built, () => draw(t));
   }
+  /** The ends in the frame at `t` that must be hidden, and what shows. */
+  const ends = (t: number) => measureEnds(studio, () => draw(t));
+  /** What the frame at `t` may be about, and how much of each is seen. */
+  const subjects = (t: number) => measureSubjects(studio, () => draw(t));
+  /** What each tail that bends does wrong at `t`, and where its tip is. */
+  async function tails(t: number) {
+    await draw(t);
+    return (studio.tails?.drawn ?? []).map(tailSeen);
+  }
+  /** How bright what burns at each tail's tip is at `t`. */
+  async function lights(t: number) {
+    await draw(t);
+    return measureTips(studio);
+  }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -194,9 +222,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       arms,
       order,
       roots,
+      ends,
+      subjects,
       steps,
+      tails,
+      lights,
       build,
       showConstruction,
+      showEnds,
     },
     seconds: script.seconds,
   };

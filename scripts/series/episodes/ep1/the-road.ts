@@ -1,3 +1,5 @@
+import { AHEAD_X } from "../../places/brook-ground";
+
 /** The one stretch of road the day is spent on: numbers that its scenes, from
  *  the morning's step to the next morning, agree on. */
 /** The road's middle, where feet go, and the camera's height along it. */
@@ -5,6 +7,8 @@ export const ROAD_Y = 732;
 export const LOOK = 566;
 /** The root over the road, from the foot of a big pine further on. */
 export const ROOT_X = 2240;
+/** Where Voltkit's feet are when a toe goes in under it. */
+export const CAUGHT_X = ROOT_X - 20;
 /** The stump's foot, by the road's far edge, where the day ends. */
 export const STUMP = { x: 1742, y: 690 } as const;
 /** Mossloth's whole day: before its first step, after it, after its second. */
@@ -18,5 +22,15 @@ export const CAMP = {
   box: { x: 1590, y: ROAD_Y + 64 },
   bag: { x: 1694, y: ROAD_Y + 44 },
 } as const;
-/** The bend by the stump: the evening's picture, and the night's. */
-export const BEND_VIEW = { x: 1536, y: 538, zoom: 2.1 } as const;
+/** The evening's picture, on the bridge (places/brook-ground.ts). */
+export const BRIDGE_VIEW = { x: AHEAD_X, y: 560, zoom: 1.76 } as const;
+/** The box alone and its number: the night ends on it, and the morning begins
+ *  on it, so that what has changed is all that has: high enough in the picture
+ *  that nobody behind it shows half a face. */
+export const BOX_ALONE = {
+  x: CAMP.box.x,
+  y: CAMP.box.y + 21,
+  zoom: 8.2,
+} as const;
+/** The night's, by the stump. */
+export const BEND_VIEW = { x: 1536, y: 651, zoom: 2.1 } as const;

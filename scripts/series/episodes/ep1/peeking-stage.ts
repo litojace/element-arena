@@ -1,4 +1,5 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
+import { swaying } from "../../engine/tail-poses";
 import type { Part } from "../../../../apps/client/src/animation/assets";
 import { arm } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
@@ -22,9 +23,15 @@ const NUT = {
   pushed: { x: 694, y: 568 },
   to: { x: 663, y: 574 },
 } as const;
-/** Wound up right by the table, so that a paw gets over it; then a little
- *  back from it, its nose clear of the one up there. */
-const PYRANDA_X = { wound: 754, curled: 766 } as const;
+/** Wound up right by the table, so that a paw gets over it; a little back from
+ *  it with both in the picture; and out of those that are of the other one. */
+const PYRANDA_X = { pushes: 754, both: 776, away: 820 } as const;
+function pyrandaX(t: number) {
+  if (t < PEEK.toEar) return PYRANDA_X.pushes;
+  return t >= PEEK.toBoth && t < PEEK.toPupils
+    ? PYRANDA_X.both
+    : PYRANDA_X.away;
+}
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
@@ -40,7 +47,7 @@ function overLid(t: number): OverTheLid {
     pricked:
       0.07 * Math.sin(t * 1.7) +
       0.16 * (bump(t, 8.1, 8.4) + bump(t, 10.6, 10.9) + bump(t, 13.6, 13.9)),
-    tail: { sway: LISTENS.tail.sway + 0.07 * Math.sin(t * 1.9) },
+    tail: swaying(LISTENS.tail, t),
   };
 }
 function placedAt(t: number): Placed[] {
@@ -66,13 +73,17 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: t < PEEK.toBoth ? PYRANDA_X.wound : PYRANDA_X.curled,
+      x: pyrandaX(t),
       y: FEET,
       tall: tallAt(FEET),
       before: true,
       shadow: true,
       ...(t < PEEK.toBoth
-        ? { wound: true, ballAside: 11, arms: pushingArm(t) }
+        ? {
+            wound: true,
+            ballAside: t < PEEK.toEar ? 11 : 0,
+            arms: pushingArm(t),
+          }
         : { curled: true, sits: 1, arms: ON_ITS_TAIL }),
     },
   ];
@@ -126,8 +137,7 @@ const BUT_ITS_TAIL: readonly Part[] = ALL_PARTS.filter(
   (part) => part !== "tail",
 );
 const pyranda = (t: number, speaks: Speaks): Acting => {
-  const out = ease(t, ...PEEK.out),
-    says = effort(speaks, t, "pyranda");
+  const says = effort(speaks, t, "pyranda");
   if (t < PEEK.toBoth)
     return {
       facing: "down",
@@ -143,7 +153,7 @@ const pyranda = (t: number, speaks: Speaks): Acting => {
     mouth: speaks(t, "pyranda") ?? "flat",
     only: BUT_ITS_TAIL,
     act(s) {
-      s.p.head.y = mix(3, 0, out) - 2 * bump(t, 11.95, 12.3) - 0.8 * says;
+      s.p.head.y = -2 * bump(t, 11.95, 12.3) - 0.8 * says;
       s.p.head.rotation = 0.03 * Math.sin(t * 1.4);
       s.p.ears.rotation = 0.14;
       s.shut(blinks(t, [14.2]));
@@ -175,9 +185,6 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       snapsAt: (t) =>
         t < PEEK.toEar
           ? []
-          : [
-              { x: 560, y: 440 },
-              { x: 672, y: 420 },
-            ],
+          : [{ x: LISTENS.neck.x - 78, y: LISTENS.neck.y - 42 }],
     }),
 });

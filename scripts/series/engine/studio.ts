@@ -4,16 +4,20 @@
  */
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
-import { drawSideBoard, paintBox, type Box } from "../props/box";
+import { BOX, drawSideBoard, paintBox, type Box } from "../props/box";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { DrawnLimb } from "./limb-roots";
+import type { MarkedEnd } from "./hidden-ends";
+import { markBox, type MarkedSubject } from "./subjects";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
 import { createLighting } from "./light";
 import { newCanvas, put } from "./paint";
 import type { Placed } from "./stage";
+import type { Tails } from "./tails";
+import type { MarkedTip } from "./tip-lights";
 
 /** A champion's height in rig units. */
 export const RIG_TALL = 85;
@@ -109,6 +113,8 @@ export async function createStudio(
     sizeOf,
     drawCell,
     contactShadow,
+    /** Tails that bend, once a film has asked for them (engine/tails.ts). */
+    tails: undefined as Tails | undefined,
     /** Every arm a scene bent in this frame, for check-arms.mts. */
     armsDrawn: [] as (BentArm & { arm: ArmPart })[],
     /** Every pair of goggles a scene laid itself in this frame, for check-bands.mts. */
@@ -123,6 +129,14 @@ export async function createStudio(
     /** The one arm a frame is drawn without, to see what of it showed:
      *  for check-roots.mts. */
     leftOut: undefined as { who: string; arm: ArmPart } | undefined,
+    /** Every hidden end of this frame, once somebody asks for them
+     *  (engine/hidden-ends.ts). */
+    ends: undefined as MarkedEnd[] | undefined,
+    /** What this frame may be about, marked, once somebody asks
+     *  (engine/subjects.ts). */
+    subjects: undefined as MarkedSubject[] | undefined,
+    /** What burns at the tails' tips in this frame, for check-lights.mts. */
+    tips: [] as MarkedTip[],
     /** What this frame's place put down, from back to front, of those whose
      *  order it works out itself: for check-order.mts. */
     stacked: [] as Stacked[],
@@ -133,7 +147,15 @@ export async function createStudio(
       return box;
     },
     /** The box, its foot's middle at (x, y). Always drawn at one size. */
-    drawBox(box: Box, x: number, y: number, pose: BoxPose) {
+    /** `on`: what lies on its front, drawn in the place's own units. */
+    drawBox(
+      box: Box,
+      x: number,
+      y: number,
+      pose: BoxPose,
+      on?: (c: CanvasRenderingContext2D) => void,
+    ) {
+      const place = c.getTransform();
       c.save();
       c.translate(x, y - pose.hop);
       c.translate(0, -BOX_MIDDLE);
@@ -146,6 +168,20 @@ export async function createStudio(
       if (pose.side) drawSideBoard(c, pose.side);
       c.translate(0, -pose.lid);
       put(c, box.lid);
+      c.translate(0, pose.lid);
+      markBox(this);
+      if (on) {
+        c.beginPath();
+        c.rect(
+          -BOX.half,
+          -BOX.tall - BOX.lid,
+          2 * BOX.half,
+          BOX.tall + BOX.lid,
+        );
+        c.clip();
+        c.setTransform(place);
+        on(c);
+      }
       c.restore();
       this.lidsDrawn.push(pose.lid);
     },

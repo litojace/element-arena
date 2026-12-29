@@ -36,6 +36,10 @@ export const FRONT = {
   offers: { upper: 60, fore: 90 },
   /** Up beside the head, clear of it: a wave, a cheer, two clean paws. */
   up: { upper: 62, fore: 128 },
+  /** Both paws held out low at its sides, no higher than they must be. */
+  shows: { upper: 38, fore: 64 },
+  /** One paw up before its own shoulder, open: a small "who, me?". */
+  shrugs: { upper: 40, fore: 138 },
   /** A box on its head: both out for balance, none reaches it. */
   balances: { upper: 74, fore: 112 },
   /** Startled: both flung out. */

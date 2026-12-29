@@ -47,29 +47,14 @@ function sleepers(seconds: number) {
   ];
   return all[0].map((v, i) => (v + all[1][i] + all[2][i]) * 0.13);
 }
-/** A drop falls in water, and a low note comes up under it. */
+/** A drop falls in water. (What plays under it: suspense.ts.) */
 function ink() {
   let turns = 0;
-  return sound(3, (t) => {
-    turns += (t < 0.09 ? 340 + 6200 * t : 900) / RATE;
-    const drop = Math.sin(2 * Math.PI * turns) * envelope(t, 0.13, 0.005, 0.09);
-    const under =
-      Math.sin(2 * Math.PI * 110 * t) * 0.16 +
-      Math.sin(2 * Math.PI * 116.5 * t) * 0.12 +
-      Math.sin(2 * Math.PI * 220 * t) * 0.05;
-    return drop * 0.3 + under * envelope(t, 3, 0.9, 1.6);
+  return sound(0.13, (t) => {
+    turns += (340 + 6200 * Math.min(t, 0.09)) / RATE;
+    return Math.sin(2 * Math.PI * turns) * envelope(t, 0.13, 0.005, 0.09) * 0.3;
   });
 }
-/** The air when nothing in it makes a sound: a tone nobody notices until it
- *  stops. */
-const stillAir = (seconds: number) =>
-  breeze(
-    seconds,
-    260,
-    0.6,
-    98,
-    (t) => 0.028 * (1 + 0.25 * Math.sin(t * 0.9)) * Math.min(1, t / 1.2),
-  );
 /** A wet blink. */
 function eyeOpens() {
   const random = randomFrom(96);
@@ -96,8 +81,6 @@ export const campSounds: Makers = {
   fire: (s) => fire(s.for ?? 4),
   crickets: (s) => crickets(s.for ?? 4),
   "sleep-breath": (s) => sleepers(s.for ?? 6),
-  "far-breath": (s) => breaths(s.for ?? 8, 3.7, 520, 95).map((v) => v * 0.55),
-  "still-air": (s) => stillAir(s.for ?? 4),
   ink,
   "eye-opens": eyeOpens,
   "arm-down": armDown,

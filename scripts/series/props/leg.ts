@@ -14,9 +14,16 @@ import { mixHex } from "../../../apps/client/src/champion-markings";
 import type { Point } from "../engine/arms";
 import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
-import { drawFootsMarks, drawSole, footShape, type Toes } from "./foot";
+import { drawWithin, type Draw } from "../engine/within";
+import { drawFootsMarks, drawSole, FOOT, footShape, type Toes } from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
-import { drawAsOne, INSET, stretch } from "./one-line";
+import {
+  drawAsOne,
+  drawLineRound,
+  INSET,
+  stretch,
+  type Swells,
+} from "./one-line";
 import type { Lies } from "./limb-fur";
 
 export interface Leg {
@@ -34,6 +41,9 @@ export interface Leg {
   sole?: number;
   /** The way out of its body: down, unless that body lies or hangs. */
   out?: Point;
+  /** It stands under a body that leans or lifts: its sides run in one line from
+   *  the hip to where its foot is widest. */
+  oneLine?: boolean;
   /** Where its body looks, 1 to the picture's right, 0 at us: an open one has
    *  its line round the front of the thigh, so a pale belly ends at it. */
   ahead?: number;
@@ -42,10 +52,14 @@ const DOWN: Point = { x: 0, y: 1 };
 
 /** Half as wide as it is at the hip, the knee and the ankle. */
 const HALVES = [10, 10.8, 11.8] as const;
+/** One that has its sides in one line is a cone, down to a round one so wide
+ *  that sits on the same sole. */
+const CONE = 14.4;
 /** An open one comes out of its body along a slant, halfway between the
- *  way out of that body and its thigh: how far along that its fur is still the body's own,
- *  and its line comes from nothing. */
-const OPENS = { fur: [-5, 2], line: [-7.5, -4.5] } as const;
+ *  way out of that body and its thigh: how far along that its fur is still the
+ *  body's own, the body itself goes over into it, and its line swells from
+ *  nothing, as a sitter's does (sitting-leg.ts). */
+const OPENS = { fur: [-5, 2], body: [-7.5, 3], line: [-6.6, 2.4] } as const;
 /** How far from the hip its fur is the leg's own, and the foot's. */
 const TONES = { middle: 15, tip: 23 } as const;
 /** How much of that slant goes to the front. */
@@ -85,27 +99,15 @@ function coatOf(
   coat.addColorStop(1, fur.tip);
   return coat;
 }
-function lineOf(
-  c: CanvasRenderingContext2D,
-  ink: string,
-  way: Point,
-  open: boolean,
-) {
-  if (!open) return ink;
-  const line = between(c, way, ...OPENS.line);
-  line.addColorStop(0, `${ink}00`);
-  line.addColorStop(1, ink);
-  return line;
-}
+/** From nothing out of its own body; whole round one that is behind it. */
+const swellsOf = (way: Point, open: boolean): Swells | undefined =>
+  open ? { way, from: OPENS.line[0], to: OPENS.line[1] } : undefined;
 
-/** Before its line begins an open one is still its body: laid as paint there,
- *  from all of it to nothing where the line has its full weight. */
-export function drawStillBody(c: CanvasRenderingContext2D, leg: Leg) {
-  const { from, elbow, size } = leg,
-    unit = size * BODY_ART_IN_RIG,
-    knee = { x: (elbow.x - from.x) / unit, y: (elbow.y - from.y) / unit },
-    [starts, full] = OPENS.line,
-    fades = between(c, slantOf(knee, leg), starts, full),
+/** Where it grows out of its body an open one is still that body: laid as
+ *  paint there, from all of it to nothing. */
+function drawStillBody(c: CanvasRenderingContext2D, leg: Leg) {
+  const { from, unit, way } = builtOf(leg),
+    fades = between(c, way, ...OPENS.body),
     far = HALVES[0] * 3;
   fades.addColorStop(0, "#000");
   fades.addColorStop(1, "#0000");
@@ -116,44 +118,86 @@ export function drawStillBody(c: CanvasRenderingContext2D, leg: Leg) {
   c.fillRect(-far, -far, far * 2, far * 2);
   c.restore();
 }
-export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
-  const { who, from, elbow, paw, size, lies, toes } = leg,
-    unit = size * BODY_ART_IN_RIG,
-    fur = LIMB_FURS[who].leg,
-    open = lies === "across";
+/** Its joints in the body's own art units, from its hip; and its shapes. */
+function builtOf(leg: Leg) {
+  const { from, elbow, paw, size, toes } = leg,
+    unit = size * BODY_ART_IN_RIG;
   const local = (p: Point): Point => ({
     x: (p.x - from.x) / unit,
     y: (p.y - from.y) / unit,
   });
   const hip = { x: 0, y: 0 },
     knee = local(elbow),
-    ankle = local(paw),
-    way = slantOf(knee, leg);
+    ankle = local(paw);
+  const [atHip, atKnee, atAnkle] = HALVES.map((half) => half - INSET);
+  const foot = toes !== "up" && {
+      ...{ ...ankle, toes },
+      turn: leg.sole ?? Math.atan2(knee.x - ankle.x, ankle.y - knee.y),
+    },
+    sole = foot && footShape(foot, INSET);
+  const shapes = [
+    ...(leg.oneLine
+      ? [
+          stretch(
+            ...([hip, atHip] as const),
+            ...([
+              { x: ankle.x, y: ankle.y + FOOT.deep - CONE },
+              CONE - INSET,
+            ] as const),
+          ),
+        ]
+      : [
+          stretch(hip, atHip, knee, atKnee),
+          stretch(knee, atKnee, ankle, atAnkle),
+        ]),
+    ...(sole ? [sole] : []),
+  ];
+  const way = slantOf(knee, leg);
+  return { ...{ from, unit, ankle, way, shapes }, foot, sole };
+}
+export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
+  const { from, unit, ankle, way, shapes, foot, sole } = builtOf(leg),
+    fur = LIMB_FURS[leg.who].leg,
+    open = leg.lies === "across";
   c.save();
   c.translate(from.x, from.y);
   c.scale(unit, unit);
-  if (toes === "up") {
-    // Straight at us, a leg is all behind its foot.
+  // Straight at us, a leg is all behind its foot.
+  if (!foot || !sole)
     drawSole(c, fur, { ...ankle, turn: leg.sole ?? 0 }, CHAMPION_OUTLINE);
-    c.restore();
-    return;
+  else {
+    const coat = coatOf(c, fur, way, open);
+    drawAsOne(c, shapes, fur.ink, coat, swellsOf(way, open));
+    drawFootsMarks(c, fur, foot, sole);
   }
-  const at = {
-    ...{ ...ankle, toes },
-    turn: leg.sole ?? Math.atan2(knee.x - ankle.x, ankle.y - knee.y),
-  };
-  const [atHip, atKnee, atAnkle] = HALVES.map((half) => half - INSET);
-  const foot = footShape(at, INSET);
-  drawAsOne(
-    c,
-    [
-      stretch(hip, atHip, knee, atKnee),
-      stretch(knee, atKnee, ankle, atAnkle),
-      foot,
-    ],
-    lineOf(c, fur.ink, way, open),
-    coatOf(c, fur, way, open),
-  );
-  drawFootsMarks(c, fur, at, foot);
   c.restore();
+}
+/** Its line alone: over what `drawStillBody` lets through. */
+function drawItsLine(c: CanvasRenderingContext2D, leg: Leg) {
+  const { from, unit, way, shapes } = builtOf(leg);
+  c.save();
+  c.translate(from.x, from.y);
+  c.scale(unit, unit);
+  drawLineRound(
+    ...([c, shapes, LIMB_FURS[leg.who].leg.ink] as const),
+    swellsOf(way, leg.lies === "across"),
+  );
+  c.restore();
+}
+/** One over its own body, which goes over into it at the hip. */
+export function drawGrownLeg(
+  c: CanvasRenderingContext2D,
+  leg: Leg,
+  drawsTorso: Draw,
+) {
+  drawBentLeg(c, leg);
+  // (A sole toward us has its line all round: it grows out of nothing.)
+  if (leg.toes === "up") return;
+  drawWithin(
+    c,
+    drawsTorso,
+    (on) => drawBentLeg(on, leg),
+    (on) => drawStillBody(on, leg),
+  );
+  drawItsLine(c, leg);
 }

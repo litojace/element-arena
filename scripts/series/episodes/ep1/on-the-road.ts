@@ -1,7 +1,7 @@
 /** Episode 1, the road: one very slow step, and one very fast delivery. */
 import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
-import { LOOK, ROOT_X } from "./the-road";
+import { CAUGHT_X, LOOK, ROOT_X } from "./the-road";
 
 export const ROAD = {
   /** Mossloth's step, and what goes by its nose. */
@@ -11,27 +11,43 @@ export const ROAD = {
   /** Cuts: along with Voltkit, along with both. */
   glides: 2.6,
   backwards: 5.2,
-  sees: 6.95,
-  warns: 7.1,
-  /** Voltkit turns round to where it is going, by way of us. */
-  turns: 8.6,
-  turned: 8.8,
-  looksBack: 9.05,
-  /** A toe goes in under the root; a moment later the rest flies over it. */
+  sees: 7.45,
+  warns: 7.6,
+  /** Voltkit turns round to where it is going, by way of us: well before the
+   *  root, and laughing. */
+  turns: 8.55,
+  turned: 8.75,
+  /** A toe goes in under the root, at full speed (the-trip.ts); a moment later
+   *  the rest flies over it. */
   trip: 9.4,
-  flies: 9.62,
+  flies: 9.56,
   /** Down on its seat; and then it misses something. */
   ow: 10.6,
   asksWhere: 12,
   /** How fast the two of them go, looking at each other. */
   speed: 160,
+  /** And Voltkit by the time he meets the root: the way ahead looks clear. */
+  faster: 240,
   seconds: 13.6,
 } as const;
+/** How far Voltkit leans the way it goes, in radians. */
+export const RUNS_LEANING = 0.13;
 const along = (x: number, zoom: number) => ({ x, y: LOOK, zoom });
-/** The camera beside the two of them, when Voltkit turns round; and there it
- *  stays. */
-export const AT_TURN = ROOT_X - 158;
-const STAYS = { at: ROAD.flies + 0.45, x: ROOT_X - 36 } as const;
+/** The camera runs beside the two of them, Voltkit so far ahead of it. */
+const AHEAD = 58;
+/** So much farther he comes by going faster after his turn. */
+export const GAINS =
+  ((ROAD.faster - ROAD.speed) * (ROAD.trip - ROAD.turns)) / 2;
+const cameraThen = (t: number) =>
+  CAUGHT_X - GAINS - AHEAD - ROAD.speed * (ROAD.trip - t);
+export const AT_TURN = cameraThen(ROAD.turns);
+/** It slows down from here on, from that speed. */
+const SLOWS = ROAD.trip + 0.2;
+const STAYS_X = ROOT_X - 36;
+const STAYS = {
+  at: SLOWS + (2 * (STAYS_X - cameraThen(SLOWS))) / ROAD.speed,
+  x: STAYS_X,
+} as const;
 /** The camera runs along at one speed. */
 const run = (
   at: number,
@@ -58,7 +74,7 @@ export const ON_THE_ROAD: SceneScript = {
       who: "pyranda",
       text: "Volt! Root!",
       at: ROAD.warns,
-      until: 8.62,
+      until: ROAD.trip - 0.1,
       said: "shouted",
     },
     {
@@ -89,7 +105,8 @@ export const ON_THE_ROAD: SceneScript = {
   faces: {
     voltkit: [
       { from: 0, mood: "happy" },
-      { from: ROAD.looksBack, mood: "surprised", sudden: true },
+      // (Not before the toe: he doesn't see it coming.)
+      { from: ROAD.trip + 1 / 30, mood: "surprised", sudden: true },
     ],
     pyranda: [
       { from: 0, mood: "worried" },
@@ -106,12 +123,9 @@ export const ON_THE_ROAD: SceneScript = {
     { at: 0, until: ROAD.glides, view: along(1366, 2.85) },
     cut(ROAD.glides, along(1330, 2.62)),
     run(ROAD.glides, ROAD.backwards, along(1830, 2.62)),
-    cut(
-      ROAD.backwards,
-      along(AT_TURN - ROAD.speed * (ROAD.turns - ROAD.backwards), 2.14),
-    ),
-    run(ROAD.backwards, ROAD.turns, along(AT_TURN, 2.14)),
-    { ...run(ROAD.turns, STAYS.at, along(STAYS.x, 2.12)), stops: true },
+    cut(ROAD.backwards, along(cameraThen(ROAD.backwards), 2.14)),
+    run(ROAD.backwards, SLOWS, along(cameraThen(SLOWS), 2.14)),
+    { ...run(SLOWS, STAYS.at, along(STAYS.x, 2.12)), stops: true },
   ],
   soundWords: [],
   sounds: [

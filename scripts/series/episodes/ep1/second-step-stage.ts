@@ -1,9 +1,17 @@
 /** The walk that is one step long, and the night on the same spot. */
-import { alive, asleep, blinks, type Speaks } from "../../engine/acting";
-import { arm, atRest, both, SIDE, turning } from "../../engine/arm-poses";
+import { movedTail } from "../../engine/tail-moves";
+import { SECOND_STEP_TAILS } from "./tails";
+import {
+  alive,
+  asleep,
+  blinks,
+  onItsWay,
+  type Speaks,
+} from "../../engine/acting";
+import { atRest, both, SIDE, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
-import { gaitAt, STANDING, stepsOver } from "../../engine/gait";
-import type { ArmPose } from "../../engine/arms";
+import type { Point } from "../../engine/arms";
+import { gaitAt, runOver } from "../../engine/gait";
 import type { Light, Rgb } from "../../engine/light";
 import { HIPS, legsBetween, type LegPose } from "../../engine/legs";
 import { ALL_PARTS } from "../../engine/parts-shown";
@@ -13,41 +21,66 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
 import { ease, mix } from "../../engine/time";
+import { SUN } from "../../places/brook-ground";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import { BOX } from "../../props/box";
+import { nearEar, onCrown } from "../../props/on-crown";
 import { curledEmberOf } from "../../props/laid-tail";
+import { balancing } from "./balancing";
 import { stumpBy } from "./road-things";
-import { STEP } from "./second-step";
+import { drawFolkInBrook } from "../../places/brook-folk";
+import { SECOND_STEP, STEP } from "./second-step";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { dozes } from "./voltkit-asleep";
 
 const isNight = (t: number) => t >= STEP.night;
-/** The step all three take together, at the pace of the slowest. */
-const stepped = (t: number) => ease(t, STEP.lifts, STEP.down - 0.1);
-/** Mossloth's own: up, and there the foot hangs; then the rest of the way. */
-const HANGS = { from: 0.42, to: 0.54 } as const;
+/** Once the foot is down they roll on over it, slowly: so far, of a step. Any
+ *  further and the one behind would leave the ground. */
+const ROLLS = 0.2;
+const rollsOn = (t: number) =>
+  ROLLS * ease(t, STEP.down - 0.05, STEP.night + 0.3);
+/** The step all three take together, at the pace of the slowest: 1 is where
+ *  the foot comes down. */
+const stepped = (t: number) =>
+  ease(t, STEP.lifts, STEP.down - 0.1) + rollsOn(t);
+/** Mossloth's own: all of it goes over the foot that stays down, and there the
+ *  other one hangs; then the rest of the way. */
+const HANGS = { from: 0.72, to: 0.8 } as const,
+  HANGS_BY = STEP.lifts + 0.65;
+/** (It comes down off its tallest first: a leg so short doesn't reach the
+ *  ground far behind it.) */
+const goesOn = (t: number) => ease(t, STEP.hangs + 0.2, STEP.down);
 const slowlyStepped = (t: number) =>
   mix(
-    mix(0, HANGS.from, ease(t, STEP.lifts, STEP.lifts + 0.55)),
+    mix(0, HANGS.from, ease(t, STEP.lifts, HANGS_BY)),
     1,
     ((HANGS.to - HANGS.from) / (1 - HANGS.from)) *
-      ease(t, STEP.lifts + 0.55, STEP.hangs) *
-      (1 - ease(t, STEP.hangs, STEP.down)) +
-      ease(t, STEP.hangs, STEP.down),
-  );
+      ease(t, HANGS_BY, STEP.hangs) *
+      (1 - goesOn(t)) +
+      goesOn(t),
+  ) + rollsOn(t);
 const lifted = (t: number) =>
   ease(t, STEP.lifts, STEP.lifts + 0.5) *
-  (1 - ease(t, STEP.down - 0.65, STEP.down - 0.15));
+  (1 - ease(t, STEP.hangs, STEP.down - 0.2));
+
+/** How far it has stretched on the leg that bears it: not before it is over
+ *  that foot, or a leg so short lifts it off the ground. */
+const taller = (t: number) =>
+  ease(t, HANGS_BY - 0.3, HANGS_BY + 0.15) *
+  (1 - ease(t, STEP.hangs, STEP.down - 0.2));
 
 /** Pyranda, a little ahead: there is a box to carry behind it. */
 const AHEAD_X = CAMP.pyranda.x + 48;
-/** One step each, and it takes them on by just that. */
+/** A long step for legs so short, in rig units, and how far ahead of its body
+ *  a foot comes down: out from under the belly, where it is seen. */
+const STRIDE = { step: 18, reach: 11 } as const;
+/** One such step each, down with its near foot when it is at `to`. */
 const stepTo = (to: number, y: number) => {
-  const size = tallAt(y) / RIG_TALL;
+  const size = tallAt(y) / RIG_TALL,
+    from = to - STRIDE.step * size;
   return {
-    ...{ y, size, from: to - STANDING * size, to },
-    way: stepsOver({ from: to - STANDING * size, to, size, lifts: 3.6 }),
+    ...{ y, size, from, to },
+    way: runOver({ ...STRIDE, from, to, size, lifts: 3.6, rises: 0.7 }),
   };
 };
 const WALKS = {
@@ -91,27 +124,44 @@ const UP_AHEAD = {
   ...({ knee: -1, bends: 1 } as const),
 } as const;
 const TOES_UP = -0.16;
-/** The other one bears it: right under it, so that both are seen, apart. */
-const UNDER_IT = { x: -3 } as const;
+/** The other one bears it, its foot where it stands; its hip, on the body. */
+const BEARING_HIP = -2.5;
+/** So much taller it stands on that one leg, in rig units: straight, with its
+ *  foot seen under the belly, toes and all. */
+const TALLER = 3;
+/** The hip over the leg that bears it hangs that much lower (at most
+ *  build-rules.ts HIPS_APART): any higher and the short leg is off the road. */
+const LOWER_HIP = 0.78;
 const mosslothsLegs = (t: number): LegPose[] => {
   const { legs } = gaitOf("mossloth", t);
   const k = lifted(t),
     up = legs.map((leg) =>
       leg.near
         ? { ...leg, ...UP_AHEAD, sole: mix(leg.sole ?? 0, TOES_UP, k) }
-        : { ...leg, foot: { ...leg.foot, ...UNDER_IT } },
+        : { ...leg, hip: { x: BEARING_HIP, y: UP_AHEAD.hip.y + LOWER_HIP } },
     );
-  return legsBetween(legs, up, k);
+  const higher = TALLER * taller(t),
+    raised = ({ x, y }: Point) => ({ x, y: y - higher });
+  return legsBetween(legs, up, k).map((leg) => ({
+    ...leg,
+    hip: raised(leg.hip),
+    foot: leg.near ? raised(leg.foot) : leg.foot,
+  }));
 };
 /** On one foot, Mossloth has one arm out ahead and one back, both clear of the
  *  foot that is up. */
 const BACK = { upper: -78, fore: -40 } as const;
-const balances = (t: number) =>
+/** Its near arm stays back as the foot under it comes down ahead: clear of
+ *  both feet, claws and all. */
+const SWUNG_BACK = { upper: -58, fore: -20 } as const;
+const swings = (t: number) =>
   turning(
     atRest("mossloth", { fromUs: false }),
-    both(SIDE.farReaches, BACK),
-    lifted(t),
+    both(SIDE.farAhead, SWUNG_BACK),
+    ease(t, STEP.lifts, STEP.hangs),
   );
+const balances = (t: number) =>
+  turning(swings(t), both(SIDE.farReaches, BACK), lifted(t));
 const placedAt = (t: number): Placed[] => [
   {
     id: "mossloth",
@@ -131,8 +181,15 @@ const placedAt = (t: number): Placed[] => [
     tall: tallAt(CAMP.voltkit.y),
     shadow: true,
     ...stepping("voltkit", t),
-    arms: roundTheBox(t),
-    armsAt: CAMP.voltkit.y + 2,
+    arms: isNight(t) ? [] : balancing(gaitOf("voltkit", t).swing),
+    ...(!isNight(t) && { crowned: nearEar(gaitOf("voltkit", t).swing) }),
+    tail: movedTail(SECOND_STEP_TAILS.voltkit, t, {
+      sway: (then) =>
+        isNight(then)
+          ? 2 * Math.sin(then * 1.5)
+          : 6 * gaitOf("voltkit", then).swing + 3 * Math.sin(then * 2.2),
+      cuts: SECOND_STEP.cuts,
+    }),
   },
   isNight(t)
     ? SLEEPER
@@ -143,38 +200,36 @@ const placedAt = (t: number): Placed[] => [
         tall: tallAt(CAMP.pyranda.y),
         shadow: true,
         ...stepping("pyranda", t),
+        tail: movedTail(SECOND_STEP_TAILS.pyranda, t, {
+          sway: (then) =>
+            6 * gaitOf("pyranda", then).swing + 3 * Math.sin(then * 2.4),
+        }),
         holds: {
-          ...{ what: "chestnuts", ...HUGGED.side },
+          // (High enough for the foot ahead to be seen under it.)
+          ...{ what: "chestnuts", ...HUGGED.side, y: HUGGED.side.y - 3 },
           squeezed: 0.05,
           hugged: true,
         },
       },
 ];
 
-const BOX_AHEAD = 66;
-/** Carried in both arms, well away from any root; at night, on the road. */
+/** On Voltkit's head by day; at night, on the road. */
 function boxAt(t: number) {
   const still = { hop: 0, tip: 0, lid: 0 };
   if (isNight(t)) return { ...still, ...CAMP.box };
-  const { x, y } = carrier(t);
-  // (Before all of its carrier, however high that lifts a foot.)
-  const depth = CAMP.voltkit.y + 1;
-  return { ...still, x: x + BOX_AHEAD, y, depth, tip: -0.03 };
-}
-const carrier = (t: number) => ({
-  x: walkerX("voltkit", t),
-  y: CAMP.voltkit.y - gaitOf("voltkit", t).rise * WALKS.voltkit.size,
-});
-/** Held close: one arm round its front, the other behind it. */
-function roundTheBox(t: number): ArmPose[] {
-  if (isNight(t)) return [];
-  return [
-    arm("armL", SIDE.farHolds),
-    {
-      ...{ ...arm("armR", SIDE.holds), layer: "over" },
-      overAhead: carrier(t).x + BOX_AHEAD - BOX.half - 2.4,
-    },
-  ];
+  const { size, y } = WALKS.voltkit,
+    { rise, swing } = gaitOf("voltkit", t);
+  return {
+    ...still,
+    ...onCrown({
+      x: walkerX("voltkit", t),
+      y: y - rise * size,
+      tall: tallAt(y),
+    }),
+    // (Before all of its carrier.)
+    depth: y + 1,
+    tip: 0.02 * swing,
+  };
 }
 
 function voltkit(t: number, speaks: Speaks): Acting {
@@ -188,15 +243,10 @@ function voltkit(t: number, speaks: Speaks): Acting {
     facing: "right",
     mouth: speaks(t, "voltkit") ?? "own",
     act(s) {
-      alive(s, t, 2.2, 0.8);
-      // Chin up: that is today done.
-      const proud = ease(t, STEP.praises - 0.1, STEP.praises + 0.2);
-      s.p.head.rotation -= 0.05 + 0.13 * proud;
-      // (Over the lid, for its words to be seen.)
-      s.p.head.y -= 3 * proud;
-      s.p.ears.rotation += 0.1 * proud;
-      s.p.tail.rotation = 0.2 + 0.15 * proud;
-      s.move(0, -gaitOf("voltkit", t).rise);
+      // (Its head keeps still: the box is on it.)
+      onItsWay(s, gaitOf("voltkit", t));
+      s.p.ears.rotation +=
+        0.1 * ease(t, STEP.praises - 0.1, STEP.praises + 0.2);
       s.shut(blinks(t, [1.6, 3.2]));
     },
   };
@@ -220,8 +270,6 @@ function pyranda(t: number): Acting {
     mouth: "own",
     act(s) {
       alive(s, t, 2.7, 0.9);
-      // (Its tail is off the number behind it.)
-      s.p.tail.rotation = 0.34 + 0.06 * Math.sin(t * 2.4);
       s.move(0, -gaitOf("pyranda", t).rise);
       s.shut(blinks(t, [2.4]));
     },
@@ -235,13 +283,17 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1.1);
     // The second one today.
     const lifts = lifted(t);
-    s.move(0, -gaitOf("mossloth", t).rise);
+    s.move(0, -gaitOf("mossloth", t).rise - TALLER * taller(t));
     s.spin(0.05 * lifts);
     s.shut(blinks(t, [2.6], 0.42));
   },
 });
 
-const DUSK: Rgb = [0.96, 0.7, 0.6],
+const EVENING: Rgb = [0.94, 0.79, 0.74],
+  LOW_SUN: Light = {
+    ...{ x: SUN.x, y: SUN.y },
+    ...{ reach: 520, color: [1, 0.86, 0.62], power: 0.42 },
+  },
   NIGHT: Rgb = [0.15, 0.18, 0.36];
 
 export const secondStepFilm = (script: SceneScript): SceneFilm => ({
@@ -263,22 +315,29 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
-      things: (t) => [
-        stump,
-        ...(isNight(t)
+      // (Another place by day, plainly: they do get on. The owner, 28 Dec.)
+      where: (t) => (isNight(t) ? "bend" : "brookside"),
+      things: (t) =>
+        isNight(t)
           ? [
+              stump,
               {
                 y: CAMP.box.y - 0.5,
                 draw: () => studio.boxShadow(CAMP.box.x, CAMP.box.y),
               },
             ]
-          : []),
-      ],
+          : [
+              {
+                // (Over the water, under all that stands before it.)
+                y: 0,
+                draw: () => drawFolkInBrook(c, t, placedAt(t)),
+              },
+            ],
       sprigAt: () => ({ who: "mossloth", view: "right", shown: 1 }),
       lightAt: (t) =>
         isNight(t)
           ? { night: NIGHT, lights: [fireAt(t)] }
-          : { night: DUSK, lights: [] },
+          : { night: EVENING, lights: [LOW_SUN] },
       over(c, t) {
         const black = ease(t, STEP.black, STEP.seconds - 0.1);
         if (black <= 0) return;

@@ -6,26 +6,33 @@
 import { INK, K, thinInk } from "../../../apps/client/src/lobby-dens/kit";
 import { paintProp } from "../engine/paint";
 
-/** Half as wide as its top is, how high, and how much of its top is seen. */
-export const POST = { half: 33, tall: 14, depth: 8 } as const;
-
-/** The letters from the top down: how each sticks out, left and right, and
- *  its paper. */
+/** The letters from the top down: how far each sticks out, left and right,
+ *  how thick it is, and its paper. Nobody has put them straight. */
 const LETTERS = [
-  { left: 0, right: -1, paper: "#f4ead5" },
-  { left: 1.6, right: 1.4, paper: "#e7d3ab" },
-  { left: -0.6, right: 0.4, paper: "#f1e2c4" },
-  { left: 1, right: 2, paper: "#dcc393" },
+  { left: 0, right: -1, thick: 3.2, paper: "#f4ead5" },
+  { left: 2.4, right: -1.6, thick: 3.4, paper: "#e7d3ab" },
+  { left: -1.4, right: 1.8, thick: 3, paper: "#f1e2c4" },
+  { left: 0.6, right: 0.6, thick: 6, paper: "#cf9f68" },
+  { left: -2, right: 3, thick: 3.2, paper: "#f4ead5" },
+  { left: 1.6, right: 0.2, thick: 3, paper: "#dcc393" },
+  { left: 3, right: -1.4, thick: 3.2, paper: "#f1e2c4" },
+  { left: 0.8, right: 2.2, thick: 3, paper: "#e7d3ab" },
 ] as const;
-const EACH = POST.tall / LETTERS.length;
+/** Half as wide as its top is, how high, and how much of its top is seen. */
+export const POST = {
+  ...{ half: 33, depth: 8 },
+  tall: LETTERS.reduce((sum, { thick }) => sum + thick, 0),
+} as const;
 
 const letterArt = (
-  { left, right, paper }: (typeof LETTERS)[number],
+  { left, right, thick, paper }: (typeof LETTERS)[number],
   i: number,
 ) => {
-  const y = -POST.tall + i * EACH,
+  const y =
+      LETTERS.slice(0, i).reduce((sum, over) => sum + over.thick, 0) -
+      POST.tall,
     [from, to] = [-POST.half - left, POST.half + right];
-  return `<path d="M${from} ${y}H${to}L${to + 0.4} ${y + EACH}H${from + 0.4}Z" fill="${paper}" ${K} stroke-width="2.2" stroke-linejoin="round"/>
+  return `<path d="M${from} ${y}H${to}L${to + 0.4} ${y + thick}H${from + 0.4}Z" fill="${paper}" ${K} stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M${from + 2} ${y + 1.1}H${to - 2}" stroke="#fff" stroke-opacity=".45" stroke-width="0.9"/>`;
 };
 const topArt = () => {

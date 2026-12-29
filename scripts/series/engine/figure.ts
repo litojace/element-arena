@@ -4,7 +4,8 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
-import { drawBentLeg, drawStillBody } from "../props/leg";
+import { drawEarsBehind } from "../props/box-on-head";
+import { drawBentLeg, drawGrownLeg } from "../props/leg";
 import { drawSittingLeg, thighBegins } from "../props/sitting-leg";
 import {
   bendArm,
@@ -13,6 +14,7 @@ import {
   type ArmPose,
   type Point,
 } from "./arms";
+import { drawChinOverScarf } from "./chin";
 import type { FigurePose } from "./figures";
 import { drawWithin, type Draw } from "./within";
 import { shadeOnBag } from "./holding";
@@ -24,18 +26,21 @@ import {
   grown,
   opensTorso,
 } from "./front-arms";
+import { markLimb, markRigPart, markTail, tailOf } from "./figure-ends";
 import { drawsTorso, layArm, onItsTorso } from "./lay-arm";
 import { EARS, laySpreadEars } from "./lay-parts";
-import { liesWhen } from "./limb-roots";
+import { liesWhen, type DrawnLimb } from "./limb-roots";
 import { onTorso } from "./on-torso";
 import { ALL_PARTS } from "./parts-shown";
 import {
   bandsEdge,
   clipPastShoulder,
   drawBandsEdge,
+  raisedUnderBand,
   wearsScarf,
 } from "./past-the-shoulder";
 import type { Armed } from "./resting";
+import { markFace, markFeet } from "./subjects";
 import type { Placed, ScenePicture } from "./stage";
 import { clipToShown, type Studio } from "./studio";
 import { clamp } from "./time";
@@ -92,11 +97,13 @@ function drawWhole(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
     }),
     overBody = onItsTorso(studio, p, pose);
   studio.armsDrawn.push({ ...bent, arm: pose.arm });
-  studio.limbsDrawn.push({
+  const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.arm, long: bent.long },
     ...{ lies: liesWhen(overBody), overBody },
     joints: [bent.from, bent.elbow, bent.paw],
-  });
+  };
+  studio.limbsDrawn.push(limb);
+  markLimb(studio, p, limb);
   return bent;
 }
 /** The same arm again, past its shoulder, over all there is by now. */
@@ -127,6 +134,7 @@ function drawPast(
       scarf,
       (on) => layArm(studio, arms, p, pose, { on }),
     );
+  drawUnderScarf(studio, arms, p, pose);
 }
 /** The same arm again over an upright thing it goes round, from that thing's
  *  edge on: with its whole line there. */
@@ -173,7 +181,32 @@ function drawOverScarf(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
     scarf,
     (on) => layArm(studio, arms, p, pose, { on, inked: true }),
   );
+  drawUnderScarf(studio, arms, p, pose);
 }
+/** From the side, a near arm raised before its chest is under all of the scarf:
+ *  no shoulder shows over it, and no edge of it cuts that arm thin (the owner,
+ *  28 Dec). */
+function drawUnderScarf(studio: Studio, arms: Arms, p: Placed, pose: ArmPose) {
+  const raised = raisedUnderBand(studio, p, bendArm(studio, p, pose));
+  if (!raised) return;
+  const { c } = studio;
+  c.save();
+  c.globalAlpha *= raised;
+  drawWithin(
+    c,
+    drawsScarfOnce(studio, p),
+    wider((on) => layArm(studio, arms, p, pose, { on, inked: true })),
+  );
+  c.restore();
+}
+/** As it is, for the picture; `drawsScarf` is a little wider, for a mask. */
+const drawsScarfOnce =
+  (studio: Studio, p: Placed): Draw =>
+  (on) => {
+    studio.figures.drawOnly(["scarf"], { asPosed: true });
+    studio.drawCell(p, 0, undefined, on);
+    studio.figures.drawAgain();
+  };
 const drawsScarf =
   (studio: Studio, p: Placed) => (on: CanvasRenderingContext2D) => {
     studio.figures.drawOnly(["scarf"], { asPosed: true });
@@ -253,20 +286,16 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
     const facing = studio.figures.facing(p.id),
       ahead = facing === "right" ? 1 : facing === "left" ? -1 : 0,
       leg = { ...bent, lies, ahead };
-    drawBentLeg(studio.c, leg);
-    // (A sole toward us has its line all round: it grows out of nothing.)
-    if (overBody && pose.toes !== "up")
-      drawWithin(
-        studio.c,
-        drawsTorso(studio, p),
-        (on) => drawBentLeg(on, leg),
-        (on) => drawStillBody(on, leg),
-      );
+    if (overBody) drawGrownLeg(studio.c, leg, drawsTorso(studio, p));
+    else drawBentLeg(studio.c, leg);
   }
-  studio.limbsDrawn.push({
+  const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
     joints: [bent.from, bent.elbow, bent.paw],
-  });
+  };
+  studio.limbsDrawn.push(limb);
+  // (Of one with its sole to us only the sole is drawn.)
+  if (pose.toes !== "up") markLimb(studio, p, limb);
 }
 /** Its legs alone, the far one first, or only those over its body: for
  *  engine/measure-seats.ts. */
@@ -286,16 +315,23 @@ export function drawFigure(
   hugs?: Draw,
 ) {
   const { c } = studio,
-    { flame, tail, ears } = p.turned ?? {};
+    { flame, tail, ears } = p.turned ?? {},
+    crowned = p.crowned && !ears;
   c.save();
   clipToShown(c, p);
-  if (tail)
+  if (tail) {
     drawTurned(studio, p, "tail", studio.figures.joint(p.id, "tail"), tail);
+    markTail(studio, p, ...tailOf(studio, p));
+  }
+  // (From behind, it is what is nearest.)
+  const tailIsNearest = studio.figures.facing(p.id) === "up";
+  if (!tailIsNearest) drawBentTail(studio, p);
   if (ears) drawEarsOut(studio, p, ears);
+  if (crowned) drawEarsBehind(studio, p);
   const turned: readonly Part[] = [
-    ...(tail ? (["tail"] as const) : []),
+    ...(tail || p.tail ? (["tail"] as const) : []),
     ...(flame ? (["flame"] as const) : []),
-    ...(ears ? EARS : []),
+    ...(ears || crowned ? EARS : []),
   ];
   drawBody(
     studio,
@@ -307,8 +343,25 @@ export function drawFigure(
     hugs,
   );
   if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
+  if (tailIsNearest) drawBentTail(studio, p);
+  if (studio.subjects) markSubjects(studio, p);
   c.restore();
   studio.built?.push({ p, view: c.getTransform() });
+}
+/** Its face and its feet, for whoever asks what a shot shows. */
+function markSubjects(studio: Studio, p: Placed) {
+  const neck = studio.figures.joint(p.id, "head");
+  markFace(studio, p, {
+    ...placeOf(studio, p, neck),
+    turn: neck.turn + (p.turn ?? 0),
+  });
+  markFeet(studio, p, placeOf(studio, p, { x: 0, y: 0 }));
+}
+function drawBentTail(studio: Studio, p: Placed) {
+  if (!p.tail) return;
+  if (!studio.tails)
+    throw new Error(`${p.id}'s tail is to bend, and no film asked for tails`);
+  studio.tails.draw(studio, p, p.tail);
 }
 /** Behind its head, as they are. */
 function drawEarsOut(studio: Studio, p: Placed, by: number) {
@@ -366,8 +419,9 @@ function drawBody(
     own = (p.arms ?? []).filter((it) => it.layer !== "behind"),
     legs = legsOf(p, figures.facing(p.id));
   for (const pose of inLayer(p, "behind")) drawWhole(studio, arms, p, pose);
-  if (!own.length && !legs.length && parts === ALL_PARTS) {
+  if (!own.length && !legs.length && parts === ALL_PARTS && !studio.ends) {
     studio.drawCell(p);
+    drawChinOverScarf(studio, p, figures.order(p.id));
     return;
   }
   const order = figures.order(p.id).filter((part) => parts.includes(part)),
@@ -376,8 +430,12 @@ function drawBody(
   const upTo = (end: number) => {
     const next = order.slice(from, end);
     if (!next.length) return;
-    figures.drawOnly(next, { asPosed: true });
-    studio.drawCell(p);
+    // (One at a time only where each one's end is marked.)
+    for (const some of studio.ends ? next.map((part) => [part]) : [next]) {
+      figures.drawOnly(some, { asPosed: true });
+      studio.drawCell(p);
+      markRigPart(studio, p, some[0]);
+    }
     from = end;
   };
   const near = own.filter((pose) => onItsTorso(studio, p, pose)),
@@ -431,6 +489,7 @@ function drawBody(
   upTo(order.length);
   if (hugs) drawHugOverScarf(studio, arms, p, hugs, { forearms: before, near });
   for (const pose of near) drawOverScarf(studio, arms, p, pose);
+  drawChinOverScarf(studio, p, order);
   figures.drawAgain();
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table

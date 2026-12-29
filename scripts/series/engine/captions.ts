@@ -24,10 +24,15 @@ export interface Caption {
   to: number;
   /** The top of its first line's capitals, or the middle of a sound's word. */
   y: number;
+  /** The middle of a spoken line's words, if not the picture's. */
+  x?: number;
   /** A sound is drawn like a shout: where it stands, its size, its tilt. */
   sound?: { x: number; size: number; tilt: number };
   /** It never fades: the film ends with it on the screen. */
   stays?: boolean;
+  /** What is said piece by piece comes so too, each in the place it has in the
+   *  whole, from when: no joke is read before it is told. */
+  pieces?: readonly { text: string; from: number }[];
 }
 const SIZE = 78;
 const LEADING = 1.22;
@@ -82,6 +87,10 @@ function arrowPath(size: number) {
   path.closePath();
   return { path, long };
 }
+const setType = (c: CanvasRenderingContext2D, size: number) => {
+  c.font = `${size}px ${CAPTION_FONT}`;
+  c.letterSpacing = `${size * 0.02}px`;
+};
 function stroked(c: CanvasRenderingContext2D, text: string, size: number) {
   if (text.endsWith(ARROW)) {
     const { path, long } = arrowPath(size),
@@ -96,8 +105,7 @@ function stroked(c: CanvasRenderingContext2D, text: string, size: number) {
     c.restore();
     return;
   }
-  c.font = `${size}px ${CAPTION_FONT}`;
-  c.letterSpacing = `${size * 0.02}px`;
+  setType(c, size);
   c.lineJoin = "round";
   c.strokeStyle = "#0d0d0f";
   c.lineWidth = size * 0.2;
@@ -106,7 +114,64 @@ function stroked(c: CanvasRenderingContext2D, text: string, size: number) {
   c.fillText(text, 0, 0);
 }
 
-/** Draws the words due at `t`; says where they stood, for the checks. */
+const wordsOf = (text: string) => text.split(/\s+/);
+/** Which piece each word of the whole is in. */
+const pieceOfWords = ({ text, pieces }: Caption) =>
+  pieces?.flatMap((it, i) => wordsOf(it.text).map(() => i)) ??
+  wordsOf(text).map(() => 0);
+/** Neighbors with the same `key`, together. */
+function runsBy<T>(all: readonly T[], key: (it: T) => number) {
+  const runs: { key: number; of: T[] }[] = [];
+  for (const it of all) {
+    const last = runs.at(-1);
+    if (last?.key === key(it)) last.of.push(it);
+    else runs.push({ key: key(it), of: [it] });
+  }
+  return runs;
+}
+/** Where a line so `wide` begins, its middle at `x`. */
+function leftOf(wide: number, x = FRAME.width / 2) {
+  const left = x - wide / 2;
+  if (left < SAFE.left || left + wide > SAFE.right)
+    throw new Error(
+      `A caption round ${x} is ${wide.toFixed(0)} wide: it leaves the safe column`,
+    );
+  return left;
+}
+/** A caption's lines, each word in its place from the start, and there once
+ *  its piece is said. */
+function drawSpoken(c: CanvasRenderingContext2D, t: number, it: Caption) {
+  setType(c, SIZE);
+  const lines = linesOf(c, it.text),
+    size = sizeOf(c, lines),
+    pieceOf = pieceOfWords(it),
+    shown = c.globalAlpha;
+  let word = 0;
+  setType(c, size);
+  lines.forEach((line, i) => {
+    const words = wordsOf(line).map((text) => ({
+      text,
+      piece: pieceOf[word++],
+    }));
+    const wide = (text: string) => c.measureText(text).width,
+      left = leftOf(wide(line), it.x);
+    let before = "";
+    for (const { key, of } of runsBy(words, (w) => w.piece)) {
+      const text = of.map((w) => w.text).join(" "),
+        from = it.pieces?.[key].from ?? it.from,
+        x = left + wide(before) + wide(text) / 2;
+      before += `${text} `;
+      if (t < from) continue;
+      c.save();
+      c.globalAlpha = shown * clamp((t - from + 1 / 30) / FADE_S);
+      c.translate(x, it.y + SIZE * (0.86 + i * LEADING));
+      stroked(c, text, size);
+      c.restore();
+    }
+  });
+}
+
+/** Draws the words due at `t`. */
 export function drawCaptions(
   c: CanvasRenderingContext2D,
   t: number,
@@ -132,18 +197,7 @@ export function drawCaptions(
       c.rotate(tilt);
       c.scale(grow, grow);
       stroked(c, it.text, size);
-    } else {
-      c.font = `${SIZE}px ${CAPTION_FONT}`;
-      c.letterSpacing = `${SIZE * 0.02}px`;
-      const lines = linesOf(c, it.text),
-        size = sizeOf(c, lines);
-      lines.forEach((line, i) => {
-        c.save();
-        c.translate(FRAME.width / 2, it.y + SIZE * (0.86 + i * LEADING));
-        stroked(c, line, size);
-        c.restore();
-      });
-    }
+    } else drawSpoken(c, t, it);
     c.restore();
   }
   c.restore();

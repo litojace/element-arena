@@ -17,12 +17,16 @@ export function panOf(who: CharacterId): number {
 /** A phone's speaker plays little below this: a line is leveled above it. */
 const PHONE_FROM_HZ = 280;
 /** What a spoken line is brought to there; the others, in dB beside it. */
-const SPOKEN_RMS = 0.085;
+export const SPOKEN_RMS = 0.085;
 const BESIDE_SPOKEN: Record<Said, number> = {
   spoken: 0,
   whispered: -2.5,
   shouted: 3,
 };
+
+/** How much louder a line is than if it were simply spoken, in dB. */
+export const besideSpoken = ({ said = "spoken" }: { said?: Said }) =>
+  BESIDE_SPOKEN[said];
 
 /** The gain that makes `line` as loud as it is meant to be. */
 export function levelingOf(line: Float32Array, said: Said = "spoken") {
@@ -36,6 +40,6 @@ export function levelingOf(line: Float32Array, said: Said = "spoken") {
     counted++;
   }
   if (!counted) throw new Error("A line came out silent");
-  const wanted = SPOKEN_RMS * 10 ** (BESIDE_SPOKEN[said] / 20);
+  const wanted = SPOKEN_RMS * 10 ** (besideSpoken({ said }) / 20);
   return wanted / Math.sqrt(sum / counted);
 }

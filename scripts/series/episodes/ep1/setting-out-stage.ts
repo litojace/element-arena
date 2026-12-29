@@ -1,9 +1,11 @@
 /** Setting out: Mossloth has gone first, and has got one step ahead; then
  *  Voltkit, the box on its head; then Pyranda. */
+import { movedTail } from "../../engine/tail-moves";
+import { SETTING_OUT_TAILS } from "./tails";
 import { alive, onItsWay } from "../../engine/acting";
 import { atRest, strides, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
-import { onCrown } from "../../props/box-on-head";
+import { nearEar, onCrown } from "../../props/on-crown";
 import { gaitAt, runOver } from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -60,12 +62,18 @@ const walker = (id: Walker, t: number): Placed => ({
   ...{ id, ...spotOf(id, t), shadow: true },
   legs: gaitOf(id, t).legs,
 });
+const walkersTail = (id: Walker, t: number) =>
+  movedTail(SETTING_OUT_TAILS[id], t, {
+    sway: (then) => 9 * gaitOf(id, then).swing,
+  });
 /** How far Mossloth's foot is up. */
 const lifted = (t: number) => ease(t, 0.5, 2.1);
 const placedAt = (t: number): Placed[] => [
   {
     ...walker("voltkit", t),
     arms: balancing(gaitOf("voltkit", t).swing),
+    crowned: nearEar(gaitOf("voltkit", t).swing),
+    tail: walkersTail("voltkit", t),
   },
   {
     ...{ id: "mossloth", ...MOSSLOTH, tall: tallAt(MOSSLOTH.y), shadow: true },
@@ -78,6 +86,7 @@ const placedAt = (t: number): Placed[] => [
   {
     ...walker("pyranda", t),
     holds: { what: "chestnuts", ...HUGGED.side, squeezed: 0.05, hugged: true },
+    tail: walkersTail("pyranda", t),
   },
 ];
 
@@ -88,7 +97,6 @@ const voltkit = (t: number): Acting => {
     mouth: "open",
     act(s) {
       onItsWay(s, gait);
-      s.p.tail.rotation = 0.2 + 0.14 * gait.swing;
     },
   };
 };
@@ -99,7 +107,6 @@ const pyranda = (t: number): Acting => {
     mouth: "own",
     act(s) {
       onItsWay(s, gait);
-      s.p.tail.rotation = 0.12 + 0.1 * gait.swing;
       s.p.ears.rotation = 0.05 * gait.swing;
     },
   };

@@ -97,6 +97,27 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, roots: await film.roots(t) });
         return seen;
       }, times),
+    /** Which ends that must be hidden show, at each of `times`. */
+    ends: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; ends: Awaited<ReturnType<Film["ends"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, ends: await film.ends(t) });
+        return seen;
+      }, times),
+    /** What each frame may be about, and how much is seen, at `times`. */
+    subjects: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: {
+          t: number;
+          subjects: Awaited<ReturnType<Film["subjects"]>>;
+        }[] = [];
+        for (const t of times)
+          seen.push({ t, subjects: await film.subjects(t) });
+        return seen;
+      }, times),
     /** Where everybody's feet are on the ground, at each of `times`. */
     steps: (times: number[]) =>
       page.evaluate(async (times) => {
@@ -104,6 +125,23 @@ export async function openFilm(page: Page) {
         const seen: { t: number; who: Awaited<ReturnType<Film["steps"]>> }[] =
           [];
         for (const t of times) seen.push({ t, who: await film.steps(t) });
+        return seen;
+      }, times),
+    /** What each tail that bends does wrong, at each of `times`. */
+    tails: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; tails: Awaited<ReturnType<Film["tails"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, tails: await film.tails(t) });
+        return seen;
+      }, times),
+    /** How bright what burns at each tail's tip is, at each of `times`. */
+    lights: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["lights"]>>[] = [];
+        for (const t of times) seen.push(await film.lights(t));
         return seen;
       }, times),
     /** How everybody is built, at each of `times`. */
@@ -119,6 +157,11 @@ export async function openFilm(page: Page) {
     showConstruction: () =>
       page.evaluate(() =>
         (window as unknown as { film: Film }).film.showConstruction(),
+      ),
+    /** From now on, the ends that must be hidden are marked where they are. */
+    showEnds: () =>
+      page.evaluate(() =>
+        (window as unknown as { film: Film }).film.showEnds(),
       ),
     /** The frame at `t`, encoded. */
     async frame(t: number, type: "image/png" | "image/jpeg"): Promise<Buffer> {

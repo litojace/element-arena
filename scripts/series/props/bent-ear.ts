@@ -1,13 +1,16 @@
 /**
- * Voltkit's ear by the end of the lid it listens at: bent down to the wood, a
- * little flat there; what is past the lid's end hangs over it, round and soft.
+ * Voltkit's ear at the lid it listens at. Up it is round, as the rig has it;
+ * bent down onto the wood it gives way as a soft thing does: lower, wider and
+ * flat underneath, whole all round, and never cut by what it lies on.
  */
-import { EARS, lay, turnAbout } from "../engine/lay-parts";
-import { drawSagging } from "../engine/sag";
-import type { Placed } from "../engine/stage";
-import type { Studio } from "../engine/studio";
-import { clamp, ease, mix } from "../engine/time";
+import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
+import { mixHex } from "../../../apps/client/src/champion-markings";
+import { furOf } from "../../../apps/client/src/champion-redesign/plush/base";
+import { voltkitPolished } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import type { Point } from "../engine/arms";
+import { pathOf } from "./polyline";
+import type { Studio } from "../engine/studio";
+import { clamp, mix } from "../engine/time";
 import type { OverTheLid } from "./over-the-lid";
 
 /** Where the bent ear's base and middle are on the head, from its neck. */
@@ -17,107 +20,119 @@ const EAR = { x: -45, y: -50.6, round: 24.6 } as const;
 const BENDS = -2;
 /** The wood under that ear, about the middle of the lid's depth. */
 const WOOD = 494;
-/** The lid's end there, from the box's middle: past it that ear has nothing
- *  under it. */
-const LID_END = -52.5;
-/** How far down it hangs past that end, how far from the end it is lowest, how
- *  far on the wood its line leaves it, and how far on the wood its fur is
- *  drawn out by that. It begins to when so much of it is flat past the end,
- *  and does wholly with so much. */
-const HANGS = {
-  ...{ down: 5, lowest: 6, leaves: 3, pulls: 13 },
-  ...{ begins: 4, wholly: 8 },
-} as const;
-const PEN = { ink: "#64431b", wide: 2 } as const;
 
-/** Its line's middle, against that round. */
-const INK_IN = 0.35;
-/** How low its round edge is there, its line's middle. */
-const edgeOf = ({ x, y }: Point, at: number) =>
-  y + Math.sqrt(Math.max(0, (EAR.round + INK_IN) ** 2 - (at - x) ** 2));
+/** The game's own ear (plush/voltkit.ts) in art units: half as wide and as high,
+ *  then its pale inside, and the glow in that; each so far under its middle. */
+const ROUND = { half: 19, high: 19.95, under: 0 } as const,
+  INSIDE = { half: 12.54, high: 13.3, under: 1.6 } as const,
+  GLOW = { half: 9.5, high: 10.26, under: 3 } as const;
+/** Pressed: so much lower and wider; its widest line so far down it; and how
+ *  square its underside's corners are, 2 for a round one. */
+const PRESSED = { low: 0.63, wide: 1.17, widest: 0.6, square: 3.1 } as const;
+/** So far into the wood a round one would be when it is pressed all the way. */
+const WHOLLY = 7;
+
+/** The room's units one of that art is. */
+const UNIT = EAR.round / (ROUND.high + CHAMPION_OUTLINE / 2);
+
+type Ring = typeof ROUND | typeof INSIDE | typeof GLOW;
+const POINTS = 72;
+/** Where on the ear something is that is so far under its middle, with the ear
+ *  turned that far, pressed `k` of the way. */
+const underIt = (under: number, turn: number, k: number): Point => ({
+  x: -Math.sin(turn) * under * mix(1, PRESSED.wide, k),
+  y: Math.cos(turn) * under * mix(1, PRESSED.low, k),
+});
+/** One of those rings about the ear's middle, pressed `k` of the way. (All but
+ *  round, they show a turn only by where they are.) */
+function ringOf({ half, high, under }: Ring, turn: number, k: number): Path2D {
+  const wide = half * mix(1, PRESSED.wide, k),
+    tall = 2 * high * mix(1, PRESSED.low, k),
+    { x: aside, y: middle } = underIt(under, turn, k),
+    widest = middle - tall / 2 + tall * mix(0.5, PRESSED.widest, k),
+    over = widest - (middle - tall / 2),
+    below = tall - over;
+  const around = Array.from({ length: POINTS }, (_, i): Point => {
+    const angle = (i / POINTS) * 2 * Math.PI,
+      [cos, sin] = [Math.cos(angle), Math.sin(angle)],
+      power = 2 / (sin > 0 ? mix(2, PRESSED.square, k) : 2);
+    return {
+      x: aside + wide * Math.sign(cos) * Math.abs(cos) ** power,
+      y: widest + (sin > 0 ? below * sin ** power : over * sin),
+    };
+  });
+  const ring = pathOf(around);
+  ring.closePath();
+  return ring;
+}
+const { palette } = voltkitPolished,
+  FUR = furOf(palette!, 0.3),
+  CREAM = mixHex(palette!.light, "#ffffff", 0.4),
+  GLOWS = palette!.glow!;
+/** Lit from up and left, as the rest of it is. */
+function furLight(c: CanvasRenderingContext2D, turn: number) {
+  const { half } = ROUND,
+    [x, y] = [
+      half * (-0.24 * Math.cos(turn) + 0.5 * Math.sin(turn)),
+      half * (-0.24 * Math.sin(turn) - 0.5 * Math.cos(turn)),
+    ],
+    light = c.createRadialGradient(x, y, 0, x, y, 1.62 * half);
+  light.addColorStop(0, FUR.lit);
+  light.addColorStop(0.3, FUR.coat);
+  light.addColorStop(0.66, FUR.mid);
+  light.addColorStop(1, FUR.deep);
+  return light;
+}
+function glowLight(c: CanvasRenderingContext2D) {
+  const light = c.createRadialGradient(0, 0, 0, 0, 0, GLOW.high);
+  light.addColorStop(0, `${GLOWS}f2`);
+  light.addColorStop(1, `${GLOWS}1a`);
+  return light;
+}
+/** The ear about its middle, in art units. */
+function drawEar(c: CanvasRenderingContext2D, turn: number, k: number) {
+  const round = ringOf(ROUND, turn, k);
+  // (Light and glow are pressed with it.)
+  const fill = (ring: Path2D, under: number, light: CanvasGradient) => {
+    c.save();
+    c.clip(ring);
+    const { x, y } = underIt(under, turn, k);
+    c.translate(x, y);
+    c.scale(mix(1, PRESSED.wide, k), mix(1, PRESSED.low, k));
+    c.fillStyle = light;
+    c.fillRect(-60, -60, 120, 120);
+    c.restore();
+  };
+  fill(round, 0, furLight(c, turn));
+  c.fillStyle = CREAM;
+  c.fill(ringOf(INSIDE, turn, k));
+  fill(ringOf(GLOW, turn, k), GLOW.under, glowLight(c));
+  c.strokeStyle = FUR.ink;
+  c.lineWidth = CHAMPION_OUTLINE;
+  c.lineJoin = "round";
+  c.stroke(round);
+}
 
 /** `at.neck` says where its head is, in the room's units. */
-export function drawBentEar(studio: Studio, p: Placed, at: OverTheLid) {
+export function drawBentEar(studio: Studio, at: OverTheLid) {
   const { c } = studio,
-    { neck, bent } = at,
-    lidLeft = at.box + LID_END;
+    { neck, bent, onLid } = at,
+    turn = neck.turn + BENDS * bent;
   const middle = new DOMMatrix()
     .translate(neck.x, neck.y)
     .rotate((neck.turn * 180) / Math.PI)
     .translate(BASE.x, BASE.y)
     .rotate((BENDS * bent * 180) / Math.PI)
     .transformPoint({ x: EAR.x - BASE.x, y: EAR.y - BASE.y });
-  const layIt = (on: CanvasRenderingContext2D) => {
-    on.save();
-    on.translate(neck.x, neck.y);
-    on.rotate(neck.turn);
-    turnAbout(on, BASE, BENDS * bent);
-    lay({ ...studio, c: on }, p, EARS, "head", "left");
-    on.restore();
-  };
-  const deep = at.onLid ? middle.y + EAR.round - WOOD : -Infinity,
+  const reach = ROUND.high * UNIT,
+    deep = onLid ? middle.y + reach - WOOD : -Infinity,
+    k = clamp(deep / WHOLLY),
     near = clamp(1 + deep / 10);
-  if (near) shadeWood(studio, middle.x, near, lidLeft);
-  if (deep <= 0) return layIt(c);
-  const flat = Math.sqrt(EAR.round ** 2 - (EAR.round - deep) ** 2),
-    past = lidLeft - (middle.x - flat),
-    hangs = ease(past, HANGS.begins, HANGS.wholly),
-    left = middle.x - EAR.round,
-    lowest = lidLeft - HANGS.lowest,
-    low = mix(WOOD, edgeOf(middle, lowest) + HANGS.down, hangs);
-  /** Its lowest line, from the right end of what lies on the wood. */
-  const underside = new Path2D();
-  underside.moveTo(middle.x + flat - 2.2, WOOD);
-  if (!hangs) underside.lineTo(middle.x - flat + 1, WOOD);
-  else {
-    underside.lineTo(lidLeft + HANGS.leaves, WOOD);
-    underside.bezierCurveTo(
-      ...([lidLeft - 0.5, WOOD] as const),
-      ...([lidLeft - 1.5, low] as const),
-      ...([lowest, low] as const),
-    );
-  }
-  const seen = new Path2D(underside);
-  if (hangs) seen.lineTo(lowest, low + 40);
-  seen.lineTo(middle.x - 60, hangs ? low + 40 : WOOD);
-  seen.lineTo(middle.x - 60, WOOD - 120);
-  seen.lineTo(middle.x + 60, WOOD - 120);
-  seen.lineTo(middle.x + 60, WOOD);
+  if (near) studio.contactShadow(middle.x, WOOD + 0.8, 17 * near, 0.8 * near);
   c.save();
-  c.clip(seen);
-  if (hangs) {
-    /** Round as a full bag from its side to where it is lowest; from there it
-     *  is drawn out less and less. */
-    const longer = (x: number) => {
-      const was = edgeOf(middle, Math.max(x, left + 1.2)) - middle.y,
-        out = Math.min(1, (lowest - x) / (lowest - left - 1)),
-        hung = (low - middle.y) * Math.sqrt(Math.max(0, 1 - out * out));
-      return x < lowest
-        ? Math.max(0.2, hung / was)
-        : mix((low - middle.y) / was, 1, ease(x, lowest, lowest + HANGS.pulls));
-    };
-    drawSagging(c, layIt, {
-      ...{ from: left - 2, to: lowest + HANGS.pulls, under: middle.y },
-      longer,
-    });
-  } else layIt(c);
-  c.restore();
-  c.strokeStyle = PEN.ink;
-  c.lineWidth = PEN.wide;
-  c.lineCap = "round";
-  c.stroke(underside);
-}
-/** Its shadow gathers as it comes down on the wood, and is only there. */
-function shadeWood(
-  { c, contactShadow }: Studio,
-  x: number,
-  near: number,
-  lidLeft: number,
-) {
-  c.save();
-  c.beginPath();
-  c.rect(lidLeft, WOOD - 40, 120, 80);
-  c.clip();
-  contactShadow(x + 1, WOOD + 0.6, 15 * near, 0.8 * near);
+  // On the wood its underside is where the wood is, however low its head.
+  c.translate(middle.x, k ? WOOD - reach * mix(1, PRESSED.low, k) : middle.y);
+  c.scale(UNIT, UNIT);
+  drawEar(c, turn * (1 - k), k);
   c.restore();
 }

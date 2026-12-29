@@ -37,8 +37,9 @@ export async function withServer<T>(work: () => Promise<T>): Promise<T> {
     }
     return await work();
   } finally {
-    // The whole group: npx starts Vite as a child of its own.
-    process.kill(-server.pid!);
+    // The whole group: npx starts Vite as a child of its own. (It is gone
+    // already when another script took the port first, and served us both.)
+    if (server.exitCode === null) process.kill(-server.pid!);
   }
 }
 

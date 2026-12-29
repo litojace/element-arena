@@ -15,6 +15,7 @@ import {
   rigKey,
   toldFaceAssets,
   type Part,
+  type RigAsset,
 } from "../../../apps/client/src/animation/assets";
 import {
   ENTRANCES,
@@ -33,8 +34,10 @@ import {
   type Gaze,
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
-import { facesOf, type FaceTable } from "./faces";
+import { facesOf, plainFacesOf, type FaceTable } from "./faces";
+import { plainEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
+import { withPlainSide } from "./plain-side";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
@@ -50,6 +53,8 @@ export interface FigurePose extends TorsoWays {
   mood: AnyMood;
   /** Where its eyes look, as the viewer sees it, if not where its face does. */
   gaze?: Gaze;
+  /** Its eyes don't sparkle (engine/plain-eyes.ts). */
+  plain?: boolean;
   /** Its mouth, or its own as the game draws it. */
   mouth: Mouth | "own";
   /** Only these parts of it: the rest is hidden behind something. */
@@ -66,6 +71,14 @@ const ANGLE: Record<Facing, number> = {
 };
 /** The views that show a face. */
 const VIEWS = ["down", "left", "right"] as const;
+/** One's parts as the film has them: the game's, but for what only shows when
+ *  a scene bends its arms and legs. */
+const filmParts = (id: CharacterId): RigAsset[] => [
+  ...[withClosedPaws, withPlainSide].reduce(
+    (parts: readonly RigAsset[], change) => change(parts),
+    rigAssets(id, null),
+  ),
+];
 /** What a head carries on parts of their own. */
 const CARRIED: readonly Part[] = ["eyes", "ears", "earFar", "flame", "hat"];
 /**
@@ -139,29 +152,38 @@ export async function createFigures(
       // Art units are half a rig unit on the rig, so this is one to one.
       setRigTextureScale(this, CELL_SCALE / 2);
       for (const id of cast) {
-        const own = withClosedPaws(rigAssets(id, null));
+        const own = filmParts(id);
         const talking = talkingHeads(id, own);
         mouths.set(id, talking);
         const torsos = filmTorsos(own);
-        for (const head of [...talking.heads, ...torsos]) {
-          artWidths.set(head.key, head.width);
-          artOrigins.set(head.key, [head.originX, head.originY]);
-        }
         const told = VIEWS.flatMap((view) =>
           toldFaceAssets(id, null, view, facesOf(faces, id)),
         );
-        loadRigTextures(this, [...own, ...torsos, ...talking.heads, ...told]);
+        const plain = VIEWS.flatMap((view) => {
+          const which = plainFacesOf(faces, id);
+          const keys = which.map(({ mood, gaze }) =>
+            moodKey(id, view, mood, "", gaze),
+          );
+          return told.filter(({ key }) => keys.includes(key)).map(plainEyes);
+        });
+        for (const own of [...talking.heads, ...torsos, ...plain]) {
+          artWidths.set(own.key, own.width);
+          artOrigins.set(own.key, [own.originX, own.originY]);
+        }
+        loadRigTextures(this, [
+          ...own,
+          ...torsos,
+          ...talking.heads,
+          ...told,
+          ...plain,
+        ]);
       }
     }
     create() {
       seedRandom();
       this.time.now = START_MS;
       for (const id of cast) {
-        const rig = new FighterRig(
-          this,
-          id,
-          withClosedPaws(rigAssets(id, null)),
-        );
+        const rig = new FighterRig(this, id, filmParts(id));
         rig.root.setScale(CELL_SCALE);
         movesFromTheStart(rig);
         rigs.set(id, rig);
@@ -231,6 +253,17 @@ export async function createFigures(
     for (const it of sparks) it.visible = true;
     for (const image of hidden) image.setVisible(true);
   };
+  /** How much wider and higher than the game's own drawing a part is now. */
+  const stretched = (id: CharacterId, part: Part) => {
+    const image = imagesOf(id).get(part)!,
+      m = image.getWorldTransformMatrix(),
+      // The game's drawing is as wide as its art says, before any squash.
+      rest = (artWidths.get(image.texture.key)! * CELL_SCALE) / 2 / image.width;
+    return {
+      wide: Math.hypot(m.a, m.b) / rest,
+      high: Math.hypot(m.c, m.d) / rest,
+    };
+  };
   const unseen = (id: CharacterId, part: Part) =>
     poses.get(id)!.only?.includes(part) === false;
   let shown = 0;
@@ -289,6 +322,10 @@ export async function createFigures(
             throw new Error(
               `${id} has no face "${faceName(pose)}": the scene's table must name it`,
             );
+          // (Shut for a blink, they are another picture.)
+          const open = imagesOf(id).get("eyes")!;
+          if (pose.plain && open.texture.key === eyes)
+            open.setTexture(plainKey(eyes));
           // (Its head has come with its own mouth.)
           if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
         }
@@ -352,14 +389,8 @@ export async function createFigures(
     },
     /** Its torso just now. */
     torso(id: CharacterId): Torso {
-      const image = imagesOf(id).get("body")!,
-        m = image.getWorldTransformMatrix(),
-        { x, y, turn } = this.joint(id, "body"),
-        // The game's drawing is as wide as its art says, before any squash.
-        rest =
-          (artWidths.get(image.texture.key)! * CELL_SCALE) / 2 / image.width,
-        wide = Math.abs(m.scaleX) / rest,
-        high = Math.abs(m.scaleY) / rest,
+      const { x, y, turn } = this.joint(id, "body"),
+        { wide, high } = stretched(id, "body"),
         facing = poses.get(id)!.facing,
         { over, under, back, belly } =
           TORSO[facing === "left" || facing === "right" ? "side" : "front"];
@@ -374,6 +405,7 @@ export async function createFigures(
         turn,
       };
     },
+    stretched,
     /** Draw again all that stands, after `drawOnly`. */
     drawAgain() {
       drawWithout(unseen, shown, 0);

@@ -12,6 +12,8 @@ export function onPhone(ear: Float32Array) {
   ];
   return ear.map((v) => steep.reduce((x, f) => f.run(x), v));
 }
+/** Where speech lives, in Hz. */
+export const SPEECH = { from: 1000, to: 4000 } as const;
 /** One ear between two pitches, in Hz. */
 export function between(ear: Float32Array, from: number, to: number) {
   const steep = [

@@ -11,7 +11,6 @@ export const PEEK = {
   claims: 7.0,
   /** Right out of the tail, for this. */
   toBoth: 11.8,
-  out: [11.8, 12.05],
   tells: 12.25,
   toPupils: 16,
   slide: 16.35,
@@ -38,7 +37,6 @@ export const PEEKING: SceneScript = {
       text: "We’re professionals.\nWe deliver.\nWe don’t peek.",
       at: PEEK.claims,
       until: 11.6,
-      captionY: 280,
     },
     {
       id: "ear-dry",
@@ -67,10 +65,10 @@ export const PEEKING: SceneScript = {
     pyranda: [{ from: 0, mood: "gentle" }],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 700, y: 526, zoom: 3.32 } },
-    { at: 0, until: PEEK.toEar, view: { x: 700, y: 528, zoom: 3.42 } },
-    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 583, y: 463, zoom: 5 } },
-    { at: PEEK.toEar, until: 11.7, view: { x: 583, y: 463, zoom: 5.1 } },
+    { at: 0, until: 0, view: { x: 685, y: 526, zoom: 3.32 } },
+    { at: 0, until: PEEK.toEar, view: { x: 685, y: 528, zoom: 3.36 } },
+    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 610, y: 481, zoom: 3.62 } },
+    { at: PEEK.toEar, until: 11.7, view: { x: 610, y: 481, zoom: 3.7 } },
     {
       at: PEEK.toBoth,
       until: PEEK.toBoth,
@@ -79,9 +77,9 @@ export const PEEKING: SceneScript = {
     {
       at: PEEK.toPupils,
       until: PEEK.toPupils,
-      view: { x: 575, y: 480, zoom: 5.38 },
+      view: { x: 610, y: 500, zoom: 4.84 },
     },
-    { at: PEEK.toPupils, until: 18.4, view: { x: 575, y: 479, zoom: 5.46 } },
+    { at: PEEK.toPupils, until: 18.4, view: { x: 610, y: 500, zoom: 4.9 } },
   ],
   soundWords: [],
   sounds: [

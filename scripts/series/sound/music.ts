@@ -2,8 +2,9 @@
  * The series' tune: four notes in the rhythm the box knocks in, one, then
  * two close together, then one. Plucked wood and a small bell, made here.
  */
-import type { MusicCue } from "../engine/scene";
-import { envelope, samples, semitones, silence, sound } from "./dsp";
+import type { MusicCue, Stretch } from "../engine/scene";
+import { envelope, laidOver, samples, semitones, silence, sound } from "./dsp";
+import { playSuspense } from "./suspense";
 
 /** Where the four notes fall, in seconds from the first. */
 export const KNOCK_RHYTHM = [0, 0.5, 0.74, 1.24] as const;
@@ -58,22 +59,26 @@ function phrase(
   how: Playing,
 ) {
   const seconds = out.length / samples(1);
-  const add = (from: number, piece: Float32Array, k: number) =>
-    piece.forEach((v, i) => {
-      const to = samples(from) + i;
-      if (to < out.length) out[to] += v * k;
-    });
   KNOCK_RHYTHM.forEach((at, i) => {
-    const hz = A3 * semitones(notes[i]);
     const from = after + at * how.pace;
     const left = Math.min(how.rings, seconds - from);
-    if (left <= 0) return;
-    const { loud } = how;
-    if (how.string) add(from, pluck(hz, left, 2.4), 0.3 * loud * how.string);
-    if (how.bell) add(from, bell(hz * 4, left), 0.045 * loud * how.bell);
-    if (how.string && (i === 0 || i === 3))
-      add(from, pluck(hz / 4, left, 3.4), 0.34 * loud * how.string);
+    if (left > 0) note(out, from, notes[i], left, how, i === 0 || i === 3);
   });
+}
+/** One of them, `rings` seconds long; `low`: with the low string under it. */
+function note(
+  out: Float32Array,
+  from: number,
+  semis: number,
+  rings: number,
+  { loud, string, bell: rung }: Playing,
+  low: boolean,
+) {
+  const hz = A3 * semitones(semis);
+  if (string) laidOver(out, pluck(hz, rings, 2.4), from, 0.3 * loud * string);
+  if (rung) laidOver(out, bell(hz * 4, rings), from, 0.045 * loud * rung);
+  if (string && low)
+    laidOver(out, pluck(hz / 4, rings, 3.4), from, 0.34 * loud * string);
 }
 /** Nothing is left of it at its end. */
 function faded(out: Float32Array) {
@@ -92,6 +97,8 @@ export interface Played {
 interface Time {
   seconds: number;
   stops: boolean;
+  /** Where it holds its breath, in its own seconds. */
+  holds?: Stretch;
 }
 /** The last of the four notes, in seconds from the first. */
 const lastAt = (pace: number) => KNOCK_RHYTHM[3] * pace;
@@ -137,12 +144,22 @@ function song(
   }
   return { sound: faded(out), lastNote: ends + (count - 1) * bar };
 }
+/** Only the last of the tune's notes: the question it ends on. */
+function lastNote({ seconds }: Time): Played {
+  const out = silence(seconds);
+  note(out, 0, NOTES[3], seconds, { ...PLAIN, bell: 1.6 }, true);
+  return { sound: faded(out), lastNote: 0 };
+}
 /** The way home: down to the note the tune is about. */
 const HOME = [3, 7, 5, 0] as const;
 const PIECES: Record<string, (time: Time) => Played> = {
   "tune-ends": (time) => once(time, NOTES, {}),
   "tune-button": (time) => once(time, NOTES, { loud: 0.85 }),
-  "tune-asks": (time) => once(time, NOTES, { loud: 0.9 }),
+  "last-note": lastNote,
+  suspense: ({ seconds, holds }) => ({
+    sound: playSuspense(seconds, holds),
+    lastNote: seconds,
+  }),
   "slow-night": (time) =>
     song(time, 2.6, [NOTES, [5, 8, 7, 2]], HOME, { loud: 0.62 }),
   "a-customer": (time) =>
@@ -200,10 +217,15 @@ const PIECES: Record<string, (time: Time) => Played> = {
       bell: 1.7,
     }),
 };
-export function playMusic({ piece, from, to, stops = false }: MusicCue) {
+export function playMusic(cue: MusicCue) {
+  const { piece, from, to, stops = false, holds } = cue;
   const play = PIECES[piece];
   if (!play) throw new Error(`No piece of music called "${piece}"`);
-  const played = play({ seconds: to - from, stops }),
+  const played = play({
+      seconds: to - from,
+      stops,
+      holds: holds && { from: holds.from - from, to: holds.to - from },
+    }),
     ends = from + played.lastNote + RINGS_OUT;
   if (!stops && ends > to + 1e-6)
     throw new Error(

@@ -36,6 +36,7 @@ export const SLOTH_TIME: SceneScript = {
       text: "…Got it.",
       at: SLOTH.gotIt,
       until: 5.9,
+      lifted: 2,
     },
     {
       id: "is-it-okay",
@@ -67,25 +68,25 @@ export const SLOTH_TIME: SceneScript = {
     ],
   },
   camera: [
-    { at: 0, until: 0, view: { ...NEAR_IT, y: LOOK - 26, zoom: 2.5 } },
-    { at: 0.5, until: 3.6, view: { ...NEAR_IT, zoom: 2.72 } },
+    { at: 0, until: 0, view: { ...NEAR_IT, y: LOOK + 20, zoom: 2.5 } },
+    { at: 0.5, until: 3.6, view: { ...NEAR_IT, y: LOOK + 54, zoom: 2.72 } },
     {
       // (There before Pyranda is, whose nose goes furthest left.)
       at: SLOTH.gathers - 0.4,
       until: SLOTH.here - 0.65,
-      view: { x: 1246, y: LOOK, zoom: 2.215 },
+      view: { x: 1246, y: LOOK + 71, zoom: 2.215 },
     },
-    cut(SLOTH.toPyranda, { x: 1186, y: 589, zoom: 3.68 }),
+    cut(SLOTH.toPyranda, { x: 1186, y: 632, zoom: 2.9 }),
     {
       at: SLOTH.toPyranda,
       until: SLOTH.toVoltkit,
-      view: { x: 1186, y: 589, zoom: 3.76 },
+      view: { x: 1186, y: 632, zoom: 2.97 },
     },
-    cut(SLOTH.toVoltkit, { x: 1262, y: 574, zoom: 4.6 }),
+    cut(SLOTH.toVoltkit, { x: 1262, y: 645, zoom: 3.24 }),
     {
       at: SLOTH.toVoltkit,
       until: SLOTH.seconds,
-      view: { x: 1262, y: 574, zoom: 4.75 },
+      view: { x: 1262, y: 645, zoom: 3.3 },
     },
   ],
   soundWords: [
@@ -93,13 +94,14 @@ export const SLOTH_TIME: SceneScript = {
       text: "knock",
       from: SLOTH.knock,
       to: SLOTH.knock + 0.95,
-      // Under it, on the road: over it there is a face.
-      y: 1625,
-      sound: { x: 780, size: 104, tilt: -0.08 },
+      // Over the two of them: on the box there is a face, and so beside it.
+      y: 440,
+      sound: { x: 720, size: 104, tilt: -0.08 },
     },
   ],
   sounds: [
     { kind: "birds", at: 0, for: SLOTH.seconds, loud: 0.8 },
+    { kind: "trace-of-air", at: 0, for: SLOTH.seconds },
     { kind: "bubble", at: SLOTH.bubble, for: SLOTH.lands - SLOTH.bubble },
     { kind: "whistle-falling", at: 0, for: SLOTH.bubble },
     {
@@ -112,8 +114,8 @@ export const SLOTH_TIME: SceneScript = {
     // From the first of them in the picture until both have stopped.
     {
       kind: "steps",
-      at: SLOTH.gathers - 0.4,
-      for: SLOTH.here - SLOTH.gathers + 0.05,
+      at: SLOTH.gathers - 0.05,
+      for: SLOTH.here - SLOTH.gathers - 0.25,
     },
     { kind: "box-knock", at: SLOTH.knock, loud: 0.95 },
   ],

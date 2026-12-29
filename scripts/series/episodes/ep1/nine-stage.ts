@@ -21,7 +21,9 @@ import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
 import { drawScent } from "../../props/scent";
 import { MORNING, morningThings, SITS, sitting } from "./morning";
-import { NINE } from "./nine";
+import { movedTail } from "../../engine/tail-moves";
+import { NINE, NINE_IT_IS } from "./nine";
+import { NINE_TAILS } from "./tails";
 import { stumpBy } from "./road-things";
 import { CAMP } from "./the-road";
 import { dozes, drawItsDrool, drawItsNose, itsNose } from "./voltkit-asleep";
@@ -76,9 +78,14 @@ const BAG_BY_IT: Placed["holds"] = {
   ...{ what: "chestnuts", x: 0, y: 0 },
   rests: { x: CAMP.bag.x + 14, y: CAMP.bag.y + 6 },
 };
+const voltkitsTail = (t: number) =>
+  movedTail(NINE_TAILS.voltkit, t, {
+    sway: (then) => 3 * Math.sin(then * 1.9),
+    cuts: NINE_IT_IS.cuts,
+  });
 export const wakingCast = (t: number): Placed[] => [
   sitting("mossloth"),
-  SLEEPER,
+  { ...SLEEPER, tail: voltkitsTail(t) },
   {
     ...sitting("pyranda"),
     ...pyrandaAt(t),
@@ -87,6 +94,9 @@ export const wakingCast = (t: number): Placed[] => [
     rise: hops(t),
     holds: BAG_BY_IT,
     arms: offeringArms(t),
+    tail: movedTail(NINE_TAILS.pyranda, t, {
+      sway: (then) => 5 * Math.sin(then * 2.6),
+    }),
   },
 ];
 /** A chestnut on its open paw, held out under Voltkit's nose; and kept, a
@@ -132,13 +142,32 @@ const mosslothsUp = (t: number) => shown(t, NINE.mossloths, NINE.sinks);
 const otherUp = (t: number) =>
   shown(t, NINE.mossloths + 0.25, NINE.sinks, 0.55);
 
-/** An arm on the lap, or so far `up` beside its head; `side` is the picture's:
- *  -1 the left. */
-const arm = (side: 1 | -1, up: number): ArmPose => ({
+/** An arm on the lap, or so far `up` beside its head, or as high as `raised`
+ *  says; `side` is the picture's: -1 the left. */
+const arm = (
+  side: 1 | -1,
+  up: number,
+  raised: ArmPose["bones"] = FRONT.up,
+): ArmPose => ({
   arm: side < 0 ? "armL" : "armR",
-  bones: between(FRONT.hangs, FRONT.up, up),
+  bones: between(FRONT.hangs, raised, up),
 });
-/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth. */
+/** So much nearer to Mossloth it sits, from the cut to that one on: its whole
+ *  face is in the picture. */
+const CLOSER = 2;
+const isMossloths = (t: number) => t >= NINE.mossloths && t < NINE.silence;
+/** Voltkit's head goes with its eyes: to the second of them, to the third. */
+const looksAtMossloth = (t: number) =>
+  ease(t, NINE.toThird, NINE.toThird + 0.35);
+const looksAtPyranda = (t: number) =>
+  ease(t, NINE.turnsToSecond, NINE.turnsToSecond + 0.3) *
+  (1 - looksAtMossloth(t));
+/** Pyranda's too, a little after; and down again. */
+const pyrandaLooks = (t: number) =>
+  ease(t, NINE.toThird + 0.2, NINE.toThird + 0.45) *
+  (1 - ease(t, NINE.sinks, NINE.sinks + 0.3));
+/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth: one
+ *  paw stays low, under all that grows there, and one comes up a little. */
 function lookingCast(t: number): Placed[] {
   const own = ownUp(t),
     theirs = pyrandasUp(t);
@@ -146,12 +175,17 @@ function lookingCast(t: number): Placed[] {
     {
       ...sitting("mossloth"),
       arms: facesUs(t)
-        ? [arm(-1, otherUp(t)), arm(1, mosslothsUp(t))]
+        ? [
+            arm(-1, otherUp(t), FRONT.shows),
+            arm(1, mosslothsUp(t), FRONT.shrugs),
+          ]
         : undefined,
     },
     {
       ...sitting("voltkit"),
+      x: SITS.voltkit.x - (isMossloths(t) ? CLOSER : 0),
       turned: { flame: 0.08 },
+      tail: voltkitsTail(t),
       arms: [arm(-1, own), arm(1, own)],
     },
     { ...sitting("pyranda"), arms: [arm(-1, theirs), arm(1, theirs)] },
@@ -237,8 +271,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
         );
       },
     };
-  const looksRight = pyrandasUp(t) * (1 - mosslothsUp(t)),
-    looksLeft = mosslothsUp(t);
+  const looksLeft = looksAtMossloth(t),
+    looksRight = looksAtPyranda(t);
   return {
     facing: "down",
     mouth: speaks(t, "voltkit") ?? (t < NINE.sinks ? "eek" : "own"),
@@ -251,15 +285,16 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.spin(0.06 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       shakesHead(s, "voltkit", t);
-      s.shut(blinks(t, [9.6, 10.55, 12.2, 13.6]));
+      s.shut(blinks(t, [10.35, 12.4]));
     },
   };
 }
 /** Cut in on it, it has the number before it; and it looks up from it. */
 const reads = (t: number) =>
   t < NINE.reads[0] ? 0 : 1 - ease(t, NINE.reads[1], NINE.reads[1] + 0.35);
-/** The tail goes down, and there is hardly a flame on it. */
+/** Its courage sinks, and with it its tail: hardly a flame is left on it. */
 const sinks = (t: number) => ease(t, NINE.sinks, NINE.sinks + 0.8);
+const tailSinks = (t: number) => ease(t, ...NINE.tailSinks);
 function pyranda(t: number, speaks: Speaks): Acting {
   const says = effort(speaks, t, "pyranda");
   if (!together(t))
@@ -275,8 +310,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
         // Its face goes down to the number, and up to who may know.
         s.p.head.rotation -= mix(0.05, 0.11, atNumber(t));
         s.p.head.y += 1.6 * atNumber(t) - 0.8 * says;
-        // (Its flame is clear of its cheek.)
-        s.p.tail.rotation = 0.14 + 0.06 * Math.sin(t * 6);
         s.shut(blinks(t, [2.95, 4.6]));
       },
     };
@@ -291,11 +324,11 @@ function pyranda(t: number, speaks: Speaks): Acting {
       seated(s, "pyranda");
       alive(s, t, mix(4.6, 2.4, sunk), 1);
       s.p.head.rotation +=
-        -0.08 * mosslothsUp(t) - 0.05 * sunk - 0.1 * reads(t);
+        -0.08 * pyrandaLooks(t) - 0.05 * sunk - 0.1 * reads(t);
       s.p.head.y += 2.2 * sunk + 1.8 * reads(t) - 0.6 * says;
       shakesHead(s, "pyranda", t);
       s.p.ears.rotation = 0.16 * sunk;
-      s.shut(blinks(t, [9.3, 11.1, 14.2]));
+      s.shut(blinks(t, [8.7, 12.1, 14.9]));
     },
   };
 }
@@ -308,7 +341,7 @@ const mossloth = (t: number): Acting => ({
     alive(s, t, 1.3, 1);
     shakesHead(s, "mossloth", t);
     s.shut(
-      blinks(t, [9.2, 11.4, 13.4], 0.42) ||
+      blinks(t, [11.55, 13.15], 0.42) ||
         // Shut while it turns.
         bump(t, NINE.whispers, NINE.whispers + 0.5),
     );
@@ -327,7 +360,7 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0 }),
       things: (t) => [
         together(t) ? stump : stumpAside,
-        ...morningThings(studio, together(t) ? sinks(t) : undefined),
+        ...morningThings(studio, together(t) ? tailSinks(t) : undefined),
         ...(together(t)
           ? []
           : [

@@ -97,6 +97,9 @@ Every shot, from the stills on:
   game's shape, length and color. Over an edge they hook toward us, never into
   the thing. `check-paws.mts` measures feet, paws, creases and claws against
   the game's own drawings and fails if one is off or missing.
+- **No cut end shows** (28 Dec): no top of a leg, root of a tail, shoulder's end
+  of an arm or top of a torso out from under what covers it. `check-cut-ends.mts`
+  looks at every frame; your eye at 4x looks at hips, tail root and neck.
 - **Bodies, at 3x.** Face on the head; neck, shoulders, back, cape and tail
   join up; no cut ends; the right thing in front.
 - **Things** have thickness, material and a shadow where they stand. The words
@@ -107,7 +110,8 @@ Every shot, from the stills on:
 - **Captions** are clear of faces and can be read twice. Music ends on its
   last note.
 - **The scripts** are green on the final film: `check-faces.mts`,
-  `check-arms.mts`, `check-roots.mts`, `check-seats.mts`, `check-paws.mts`, `check-tunes.mts`, and no jump between
+  `check-arms.mts`, `check-roots.mts`, `check-seats.mts`, `check-paws.mts`, `check-cut-ends.mts`,
+  `check-voices.mts`, `check-tunes.mts`, and no jump between
   frames but the cuts.
 
 Then a fresh look: the final file from its first frame, as somebody who has
@@ -134,7 +138,7 @@ being made.** The coordinator's word of that hour, in short:
   down on the beam; the ear on the lid by the fire, fur full of static; one
   slow step, then the glide past; "Volt! Root!"; the box flying back; the two
   running back from in front; which part of the box moves on the road, and
-  which doesn't; the second step, dusk to night on the same bend with the same
+  which doesn't; the second step, dusk on the way to night by the
   stump; six clean paws; the forest stopping dead; three looks of the eye,
   about a second each.
 - End words, one at a time, each long enough to read twice: "Did you see it?",
@@ -152,24 +156,24 @@ being made.** The coordinator's word of that hour, in short:
 
 ## Scenes in the film as it is now
 
-2:52.6 in all, never over 2:55 (`LONGEST` in `check.mts`). `npx tsx` on
+2:52.5 in all, never over 2:55 (`LONGEST` in `check.mts`). `npx tsx` on
 `episodes/ep1/episode.ts` parts gives the exact times.
 
-| Starts | Ends   | Scene                                            | Files in `episodes/ep1/` |
-| ------ | ------ | ------------------------------------------------ | ------------------------ |
-| 0:00.0 | 0:04.8 | Cold open                                        | `cold-open*`             |
-| 0:04.8 | 0:05.9 | Name card                                        | `name-card`              |
-| 0:05.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)        | `slow-day*`              |
-| 0:21.0 | 0:50.8 | At the door (its knock, then from its 1.3)       | `at-the-door*`           |
-| 0:50.8 | 1:15.5 | The rain window (from its -1.3), the first knock | `first-knock*`           |
-| 1:15.5 | 1:33.9 | By the ember                                     | `peeking*`               |
-| 1:33.9 | 1:36.5 | The last drop                                    | `last-drop*`             |
-| 1:36.5 | 1:39.3 | Setting out (from its -0.6, inside the ring)     | `setting-out*`           |
-| 1:39.3 | 1:52.9 | On the road                                      | `on-the-road*`           |
-| 1:52.9 | 2:08.7 | Slow time                                        | `sloth-time*`            |
-| 2:08.7 | 2:16.3 | The second step, dusk to night                   | `second-step*`           |
-| 2:16.3 | 2:32.4 | Morning, the 9                                   | `nine*`, `morning.ts`    |
-| 2:32.4 | 2:52.6 | The eye                                          | `the-eye*`, `morning.ts` |
+| Starts | Ends   | Scene                                               | Files in `episodes/ep1/` |
+| ------ | ------ | --------------------------------------------------- | ------------------------ |
+| 0:00.0 | 0:03.8 | Cold open                                           | `cold-open*`             |
+| 0:03.8 | 0:04.9 | Name card                                           | `name-card`              |
+| 0:04.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)           | `slow-day*`              |
+| 0:21.0 | 0:50.8 | At the door (its knock, then from its 1.3)          | `at-the-door*`           |
+| 0:50.8 | 1:15.5 | The rain window (from its -1.3), the first knock    | `first-knock*`           |
+| 1:15.5 | 1:33.9 | By the ember                                        | `peeking*`               |
+| 1:33.9 | 1:36.5 | The last drop                                       | `last-drop*`             |
+| 1:36.5 | 1:39.3 | Setting out (from its -0.6, inside the ring)        | `setting-out*`           |
+| 1:39.3 | 1:52.9 | On the road                                         | `on-the-road*`           |
+| 1:52.9 | 2:08.7 | Slow time                                           | `sloth-time*`            |
+| 2:08.7 | 2:16.3 | The second step, a bridge at dusk; night by a stump | `second-step*`           |
+| 2:16.3 | 2:33.9 | Morning, the 9                                      | `nine*`, `morning.ts`    |
+| 2:33.9 | 2:52.5 | The eye                                             | `the-eye*`, `morning.ts` |
 
 `x.ts` is what happens and when; `x-stage.ts` is who stands and moves how.
 The road's places (stump, camp, where Mossloth has got to) are all in
@@ -214,9 +218,12 @@ the game.
 npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
 npx tsx scripts/series/check-mix.mts <work>
-npx tsx scripts/series/check-weather.mts <work>
+npx tsx scripts/series/check-nature.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/check-arms.mts
+npx tsx scripts/series/check-subjects.mts
+npx tsx scripts/series/check-film-tails.mts
+npx tsx scripts/series/check-lights.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
@@ -412,6 +419,56 @@ The owner: "động tác chạy hoặc đi trong phim nhớ là phải hợp lý
 one that is down drifts more than 5% of its owner's height, when a walk leaves
 the ground, or when a run never does.
 
+### The scarf (the owner, 28 Dec, every episode)
+
+- **Under the chin, always.** The rig draws it over the head; the film lays the
+  head over it again (`engine/chin.ts`).
+- **From the side, over a near arm that is raised** before its chest
+  (`raisedUnderBand`, `drawUnderScarf`): no shoulder shows, and no edge cuts that
+  arm thin. Keep the upper arm near 44 for a push, so that the arm shows below
+  the band. One that hangs still lies over the scarf's end.
+- `check-build.mts` has a rule for each; both were seen to fail without them.
+
+### Tails (28 Dec, every episode)
+
+A tail is flexible (owner, 28 Dec): it moves a little, and each action bends it
+so that it makes sense with the ground and what is round it. Give a figure's
+`Placed` a `tail` (engine/tails.ts, once the film has called `createTails`):
+the game's own drawing then bends along the headings you say, root, length and
+thickness as they were. Without one, the rig's own tail is drawn as before.
+
+- **Shared poses** are in engine/tail-poses.ts: `rests`, `low` (sad), `pleased`,
+  `stiff` (fright, anger), `counters` (a push, a lean, a throw), `streams` (a
+  run), `hangs` (over an edge: say where with `edge`).
+- **At ease** each has its own: ask `tailOf(id, "rests")`. Voltkit's stands up
+  in the game's curl, Pyranda's is a little more upright than Cindrake's.
+- **On things:** it lies along the ground by itself, with its contact shadow.
+  Past `edge` it hangs. Round a box, a cake or a friend, bend it yourself and
+  give `tailFaults` the thing.
+- **Late:** `following(told, t)` lets it come after the body, the tip last, three
+  frames behind. `swaying` is its slow sway at rest.
+- **As thick as the game draws it**, at the root too, from every side (owner,
+  28 Dec; it takes back that day's "as thick at the body as farther out").
+  `tailFaults` compares each with its drawing. When the body sits down the
+  root comes up with the ground, so no corner of it shows under the body.
+- **Fire stands upright and clear,** whichever way the tail goes, never behind a
+  head or a wing, never touching a cake, a box or a friend. Voltkit's bead turns
+  with its tail.
+- **In the dark it ducks, it never goes out** (owner, 29 Dec: a flame that burned
+  was gone a frame later, when the lamp died, and came back out of nothing). In 2
+  or 3 frames it shrinks to a small dull bead, fainter than the eyes, that lights
+  nothing; the bead goes where the tail goes (into the ball, up under the
+  ceiling), and grows from there when it is lit again
+  (`props/tail-lights.ts`, a place's `tailLightAt`). `check-lights.mts` looks at
+  every light in every frame.
+- **Small.** It never takes the look from a face or a line.
+- `check-tails.mts` holds every shared pose to this, for all three from every
+  side; `check-film-tails.mts` every tail in every frame of the film.
+- **An episode's own tails** are told in one place (`episodes/ep1/tails.ts`): for
+  each scene who changes to which pose, and when. `movedTail`
+  (`engine/tail-moves.ts`) turns one into the next, with a step's or a mood's
+  sway, the tip late.
+
 ### Asleep (28 Dec, every episode)
 
 The owner found the lying Voltkit wrong for the camera ("tư thế ngủ của
@@ -424,6 +481,229 @@ standing figure on its side to lay it down: a lying pose has to be drawn for
 its camera, all its weight on one ground line. What hangs, hangs straight
 down. Whoever wakes one holds something out: an arm is shorter than a head is
 wide, so a paw on the sleeper puts one face over the other.
+
+### Squash and stretch (28 Dec, every episode)
+
+The owner: it is a cartoon, so body parts may change shape to fit the moment.
+An ear pressed on the box is redrawn to suit, not a round ear cut by the box;
+and when a character stretches up, the body may stretch a little.
+
+- **What touches something hard squashes** and keeps its volume: lower and
+  wider. Its whole outline is drawn, never cropped (`props/bent-ear.ts`).
+- **A reach, a jump, a stretch:** torso, neck and arms lengthen together, in
+  one curve, up to about 1.25x at the peak, and thinner; they spring back
+  within a few frames. It is for the moment, not for a pose that is held: one
+  that is held is near its true size, its arms at most 1.1x.
+- `engine/give.ts` does it for a whole body: `drawnOut` along a flight,
+  `pressed` and `bounce` where it lands; ears, wings and tail come late.
+- Arms alone never stretch. Head, face and the words on the box keep their
+  shape.
+- A pose says when it squashes or stretches: which part, how much, from when to
+  when. The checks allow just that.
+
+### No cut end shows (28 Dec, every episode)
+
+The top of a leg, the root of a tail, the shoulder's end of an arm and the top
+of a torso stay inside what covers them, in every frame: a thigh begins at
+least a third of its width deep under the body. `check-cut-ends.mts` marks each
+end a little past where it is, and fails when a mark shows
+(`engine/hidden-ends.ts`; `stills.mts <folder> --ends <when>` shows the marks).
+Then look at hips, tail root and neck at 4x in each shot's still.
+
+### Sound (28 Dec, every episode)
+
+- **Weather, the standard:** the owner chose rain and wind number 1. That is
+  `rain` in `RECORDED` (`sound/nature.ts`) and `wind` in `sound/beds.ts`.
+  `check-mix.mts` holds every weather bed to it: at least 14 dB under the
+  voices alone, 14.5 under words.
+- **Voices** are 2 dB up against all the rest, in every line alike
+  (`LEVEL.voice` in `sound/mix.ts`). Only their own highest peaks are held
+  (`sound/hold-peaks.ts`). `check-voices.mts <work> [<before>]` tells of each
+  line how loud it is against its speaker's others, and how far over the rest
+  it is where speech is understood (1 to 4 kHz).
+- The owner likes the music and the sounds made here: they stay. **When a shot
+  needs a new sound of nature or of a real thing** (weather, animals, wood,
+  cloth, water, a crowd), don't make it in code. Send the coordinator one line
+  for each: what, how long, where. They have it recorded. In episode 1 the
+  birds are recordings too: many by day, one far off now and then in the morning.
+  How loud birds are is how loud their calls are, not the quiet between them. The
+  night has crickets and the fire, no wind. Cartoon sounds, and whatever
+  goes with Pip's rhythm, stay ours.
+
+### The sound script (the owner, 28 Dec, every episode)
+
+**A script isn't finished without its sound script**, as real films have one: a
+table by time of the picture, the line, the sounds (what, from when until when,
+how loud), what is heard all along, the music (which piece, how it enters and
+leaves) and the silence that is meant. It is made from the scene files, so it
+can't drift:
+
+- `npx tsx scripts/series/sound-script.mts` writes
+  `docs/series/episode-1-sound-script.md`. Never write in that page by hand.
+- The words for the picture are in `episodes/<episode>/shots.ts`, one for every
+  cut; those for each sound and piece in `sound/names.ts`.
+- `tests/unit/series-sound-script.test.ts` fails on a cut without words, and on a
+  page that no longer is what the film does.
+
+**The three end cards sound the same in every episode**
+(`engine/end-cards.ts`, `sound/foley-cards.ts`): each on its own exact frame.
+
+**A hush is never nothing.** Before a knock a trace of air is left (about
+-60 dB): sound that stops altogether is taken for a broken phone. Only the
+freeze at the end is true silence (`check-silence.mts`).
+
+### Words of the film (28 Dec, every episode)
+
+- **Nothing to be read, and no face, below y 1248 of 1920**: apps write there
+  (`SAFE` in `engine/captions.ts`; `check-subjects.mts` holds numbers, labels
+  and faces to it).
+- **A caption comes sentence by sentence, as it is said** (`piecesOf` in
+  `engine/speech.ts`).
+- **Two who say the same words:** the first caption goes before the second
+  speaks, and each stands toward its speaker (`captionX`). With the sound off,
+  one caption that stays is one person.
+
+### Mossloth from the side (28 Dec, every episode)
+
+Brown all over: the pale belly of the game's drawing is left out
+(`engine/plain-side.ts`), or it shows as a pale patch by the leg. A bent leg's
+line grows out of the coat from nothing (`drawGrownLeg` in `props/leg.ts`): it
+never stops short.
+
+### Each shot's subject (the owner, 28 Dec, every episode)
+
+The owner found a second of a close-up with neither the box nor anybody in it,
+and a first frame with a body cut at the belly. So:
+
+- **Every shot shows what it is about, whole, from its first frame.**
+  `episodes/<episode>/subjects.ts` says for each cut what that is (the box, its
+  label, a face, a pair of feet). `check-subjects.mts` fails where less than 90%
+  of it is seen for more than three frames, or in the first one; and where a cut
+  has no word on it. A new cut, or a camera that moves: run it.
+- **A shot whose subject is a thing it doesn't mark** (a latch, a leaf, one
+  foot) says so with `instead`: look at that one yourself.
+- **The first frame of an episode shows whole bodies, both feet on something.**
+  Every app shows it before the film plays: it is the cover. Nobody climbs,
+  falls or turns away in it.
+- **Look at the first frame of every shot,** not at one frame a second: cuts are
+  where such faults hide.
+- **A blank look has no stars in its eyes:** `plain` on a face mark
+  (`engine/plain-eyes.ts`), for eyes the game gives a sparkle.
+
+### Going into it (the owner, 28 Dec, every episode)
+
+Whoever is about to trip, bump or be hit doesn't slow down for it: they don't see
+it coming.
+
+- Full speed up to the frame of contact, never under 80% of what it was; eyes open
+  on contact, not before. A warning is over by then: warning, one breath, bang.
+- At contact one thing stops (the toe) and the rest goes on at that speed at once;
+  within 3 frames it leans past what stopped. Head, ears, wings and tail follow.
+- A turn is done while moving, well before.
+- `episodes/ep1/the-trip.ts` is one, in numbers only;
+  `tests/unit/series-the-trip.test.ts` holds it to this frame by frame.
+
+### Water (the owner, 28 Dec, every episode)
+
+- **What stands in water goes into it.** No foot, no neat oval drawn over it:
+  the wood ends at a ragged waterline with a thin wet band
+  (`trimAtWater`, `paintWetBand`, props/in-water.ts). The far half of a ring is
+  behind it, the near half before it (`drawRings`).
+- **Still water mirrors what stands over it**: upside down from its own
+  waterline, darker and softer than the thing, broken sideways by the ripples
+  and moving with them, fading downward (props/still-water.ts). The sky's color
+  and the sun's streak are in it too; under a bridge it is darkest. Puddles
+  too: `byPuddle` gives them whoever is near (props/rain-puddle.ts).
+- **Whoever is on a bridge is a faint suggestion** (places/brook-folk.ts), in
+  the same order as up there. No second face, label or number to be read.
+- Look at every waterline at 4x: the ring, the waterline, the mirror.
+
+### Something on a head (the owner, 28 Dec, every episode)
+
+- **It stands on the skull, BETWEEN the ears.** From the side, from the back to
+  the front: the far ear, the box, the skull's near side, the near ear whole
+  with its shade on the box, the goggles. From the front an ear at each side.
+- `crowned: nearEar(swing, left)` on whoever carries it, and `drawBoxOnHead`
+  (props/box-on-head.ts) after them; from the front `turned: { ears: EARS_OUT }`
+  too. An ear is pushed and gives with the steps; never squashed, never cut.
+- **An ear grows out of its head.** Where it meets the skull there is no line:
+  the fur runs on from one into the other, and the rim's line ends on the
+  skull's at both sides (`growFur`). About a fifth of the ear is in the head.
+- The number is never covered. To the left it is on the ear's side: the box is
+  further ahead there and the ear pushed out.
+- Say `"the near ear"` and `"the number"` in `subjects.ts` for such a shot:
+  `check-subjects.mts` fails where the ear isn't whole and before the box.
+- The same goes for whatever leans on a head or is worn on it: ask which ear is
+  nearer to us.
+
+### Two faces, one look (28 Dec, every episode)
+
+In a beat that lives on a look only that look moves: nobody else blinks, and
+never two together. Name the beat in the episode's `looks.ts`;
+`check-faces.mts` tells where eyes shut together in it.
+
+### Stuck in, worn or held (the owner, 28 Dec, every episode)
+
+Whatever is stuck in, worn or held shows where it is held: no loose ends.
+
+- `props/sprig.ts` grows out of the moss it is tucked in, in all four views: its
+  foot goes with the moss as the rig moves it, is hidden behind the moss (from
+  behind, under blades of it), and both leaves are clear of the head. It throws if
+  the foot is less than 3 rig units inside the moss's own outline;
+  `check-cut-ends.mts` looks for that foot in every frame.
+- A place is seen once: where a night is spent has something of its own (the
+  stump), and that isn't in the picture before they are there (the owner: "chừa
+  cho khúc ngủ thôi"). `where` in a `WoodsStage` picks the stretch of road
+  (`PLACES` in `places/woods.ts`).
+
+### Costumes (28 Dec, from episode 3 on)
+
+- Only where the place or the story asks for one: one an episode for each, put
+  on for a reason we can see. Episodes 1 and 2 keep the default looks.
+- The real 2.0 skin from the game, not a new drawing.
+- Face, tail and signature stay plain to see. The moss on Mossloth's back and
+  what lies in it are never covered.
+- No price, no shop, no "buy" in the film.
+- First to try: Rainy Day in episode 3, for all four. Open: Voltkit's rain hat
+  takes the goggles' place, and the script needs the goggles. The coordinator
+  settles that with the owner before episode 3's stills.
+
+### The puppet: try a pose in 3D first (from episode 2 on)
+
+On `claude/series-ep1-arms-1798453`, not on this branch yet.
+
+- **What it is:** `scripts/series/puppet/` poses plain 3D figures before the
+  film's own camera, to check reach, depth and what covers what before a pose
+  is drawn. It is a check, never the look.
+- **When to use it:** for a pose that touches or holds something (a paw or ear
+  on a thing, a thing in the arms, somebody behind or on a thing). Not for
+  standing, walking, talking or faces. It has no scarf, cape, cheeks or
+  fingers, and won't notice a part someone forgot to draw.
+- **How to add a pose:** copy the nearest file in `poses/`; set `place`,
+  `camera` (x, y, zoom at that second), `things`, then the figure's `neck`,
+  `body`, `head`, and `paws`, `feet`, `ears` as `film` + `depth` or `on` a side
+  (`lid.top`) `at` a spot; list in `touches` what must touch. End the name in
+  `-puppet` (must stand) or `-drawn` (must be refused): the test holds both. A
+  new room goes in `places.json`, a new thing in `things.py`, a new champion in
+  `builds.json`, each measured first.
+- **How to run it:** Blender's module (`pip install bpy pillow`, Python 3.13,
+  about 1 GB) in a venv in the scratchpad, never in the repo; then
+  `<venv>/bin/python scripts/series/puppet/puppet.py <pose.json> --out
+<folder>`, about a second a pose; `--no-pictures` while trying numbers. The
+  README there has the rest.
+- **How to read it:** "REFUSED" says which limb is short and by how much, what
+  passes through what, and what should touch and doesn't, in rig units (an arm
+  is about 14.5). Take the joints and the covering order from `<name>.json`,
+  then draw, and cheat on purpose. Stretch is named in `squash`: body, head,
+  ears up to 1.25, arms up to 1.1, peaks only. It is only as right as the
+  depths typed in, and its joints have not been tried in the 2D code yet.
+- **A leg's flat top out from under the torso** (when the body lifts or tilts):
+  the puppet refuses it only if the pose says where the drawing has its joints:
+  `"joints": {"hipL": {"film": [x, y]}, …}` in `figure` (hipL, hipR, shoulderL,
+  shoulderR). A joint over 1 rig unit less deep in the torso than the body's
+  own is refused. Without `joints` it is not checked, so look by eye: the
+  puppet's own hips always move with its body. It checks the joint, not the
+  drawn shape of the limb's top.
 
 ### Next, in the coordinator's order (27 Dec, 6:43 PM PT)
 
@@ -482,9 +762,10 @@ Push each finished part at once. Shot numbers are those of
   `puddle.ts`, `props/water-drop.ts`, `wet-leaf.ts`), the ring that opens the road
   shot (`props/ring-wipe.ts`, `ripple.ts`), and soft clouds
   (`props/soft-cloud.ts`, `places/vale-clouds.ts`), never heaps of balls.
-- **Thunder and rain are recordings** (`sound/recordings/`), cut, leveled and
-  looped by `sound/weather.ts`; its `TAKES` names the ones in use. The owner
-  picks the numbers: change `TAKES`, render the sound, run `check-weather.mts`
+- **Thunder, rain and birds are recordings** (`sound/recordings/`), cut, leveled and
+  looped by `sound/nature.ts`; its `RECORDED` names the ones in use, rain3 since
+  28 Dec (rain on leaves, the owner's choice). The owner picks the numbers:
+  change `RECORDED`, render the sound, run `check-nature.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
 - **Next:** the sound, every check over the whole film,
