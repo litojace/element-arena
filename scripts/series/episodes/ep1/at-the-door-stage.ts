@@ -302,7 +302,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       s.p.head.rotation += 0.09 * looksUp;
       // Ears back.
       s.p.ears.rotation = 0.2 + 0.04 * Math.sin(t * 2.2);
-      s.shut(blinks(t, [11, 12.6, 19.1, 24.9, 26.3]));
+      s.shut(blinks(t, [11, 12.6, 19.1, 25.2, 26.3]));
     },
   };
 }
@@ -320,7 +320,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
         s.p.head.y += 1.6 * (1 - looksOut);
       }
       s.p.head.y += 0.9 * effort(speaks, t, "mossloth");
-      s.shut(blinks(t, [11.2, 22.45, 25.6], 0.42));
+      s.shut(blinks(t, [11.2, 22.45, 26.6], 0.42));
     },
   };
 }
