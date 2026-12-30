@@ -86,6 +86,10 @@ const firstLines =
   ({ flour, ink }: Ready) =>
     flourLies(flour, { wall: ink.first(count) });
 
+/** 46 is seen from here, and 47 begins here: one take, that goes over to make
+ *  room for who comes in. */
+export const IS_PROUD_FROM = seenAt(0.4, 5000, { feet: 1370, x: 330 });
+
 /** From 46 on the nut is on the small cake; Pyranda's bag stays until 51. */
 const justTheNut = ({ nutOnCake }: Ready) => [nutOnCake()],
   withTheNut = (ready: Ready) => [...bagStays(ready), ...justTheNut(ready)];
@@ -113,7 +117,7 @@ export const BUTTER = [
   }),
   posed(46, {
     ...{ ...SHUT, covers: firstLines(1) },
-    lens: seenAt(0.4, 5000, { feet: 1370, x: 330 }),
+    lens: IS_PROUD_FROM,
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],
     who: [cindrake(46, { at: BY_THE_CAKE })],
   }),

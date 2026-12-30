@@ -65,8 +65,11 @@ const rages: Motion = {
           ...{ arms: both(SIDE.farHangs, SIDE.hangs), tail: TAILS.rests },
           ...{ spoon: { arm: "armR", turn: SPOON.side }, flame: 0.85 },
           act(s) {
+            // (It gathers itself for the leap that comes in 45.)
+            const sinks = ease(t, m.lasts - 0.16, m.lasts);
             way.act?.(s);
-            bows(s, -8);
+            bows(s, mix(-8, 2, sinks));
+            s.squash(1 + 0.08 * sinks, 1 - 0.14 * sinks);
             s.shut(shutFrom(t, FOLLOWS.turns, FOLLOWS.side));
           },
         },
@@ -102,7 +105,12 @@ const rages: Motion = {
           s.move(0, -2.4 * Math.abs(Math.sin(t * 7)) * (1 - up));
           // (Its brow opens behind a blink; its nose goes to where it comes
           //  from, sniffs twice, and its head goes along.)
-          s.shut(winksAt(t, [smells, FOLLOWS.turns]));
+          s.shut(
+            Math.max(
+              winksAt(t, [smells]),
+              shutFrom(t, FOLLOWS.turns, FOLLOWS.side),
+            ),
+          );
           s.p.head.y -= 1.8 * sniffs + 1.5 * calm;
           tilts(s, 7 * ease(t, smells + 0.1, smells + 0.7));
         },
@@ -259,7 +267,7 @@ function eats(t: number): Change {
         }),
         near(WAITS),
       ],
-      spoon: { arm: "armL", turn: mix(-38, -92, k) },
+      spoon: { arm: "armL", turn: mix(-118, -92, k) },
       act(s) {
         bows(s, 9 * k);
         s.squash(1 + 0.05 * landed, 1 - 0.08 * landed);

@@ -192,7 +192,9 @@ const nobodyMoves: Motion = {
         return {
           ...burns(still(id), 0),
           ...{ eyesShine: opens, stares: true, gaze: looksAt(id, t) },
-          act: (s: Parameters<typeof bows>[0]) => s.shut(1 - opens),
+          // (Not there at all yet, they are not shut.)
+          act: (s: Parameters<typeof bows>[0]) =>
+            s.shut(opens > 0 ? 1 - opens : 0),
         };
       return {
         ...{ ...burns(still(id), 0), eyesShine: 1, stares: true },

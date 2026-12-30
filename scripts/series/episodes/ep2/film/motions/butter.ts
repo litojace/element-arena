@@ -1,12 +1,13 @@
 /** Where the butter went, and who asked for a box: shots 44 to 55. */
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
 import { between } from "../../../../engine/skeleton";
+import { tailBetween } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { pawsRise } from "../../cast/box-on-paws";
 import { bows, tilts } from "../../cast/leaning";
-import { SHRUNK, SPOON_HANGS } from "../../cast/cindrake-poses";
+import { CINDRAKE_LINES, SHRUNK, SPOON_HANGS } from "../../cast/cindrake-poses";
 import { poseIn } from "../../cast/line-pose";
 import { PYRANDA_LINES } from "../../cast/pyranda-poses";
 import { PATTED, WHITE } from "../../cast/voltkit-poses";
@@ -18,17 +19,38 @@ import {
   floor,
 } from "../../kitchen-map";
 import { bagStays } from "../../shots/bag-stays";
-import { ASKS_FROM, HOPS_DOWN, spoonLies } from "../../shots/butter";
+import {
+  ASKS_FROM,
+  HOPS_DOWN,
+  IS_PROUD_FROM,
+  spoonLies,
+} from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
-import { armsThrough, shutFrom, wavers, walks, winksAt } from "../moves";
+import {
+  armsThrough,
+  lensBetween,
+  shutFrom,
+  wavers,
+  walks,
+  winksAt,
+} from "../moves";
 
+const IS_PROUD = poseIn(CINDRAKE_LINES, 46);
 const beams: Motion = {
   who(m) {
     const { t } = m,
       says = m.says(0);
     return {
       cindrake: {
+        // (Out to its sides, as 45 leaves them.)
+        arms: armsThrough(
+          [
+            { at: -1, arms: both(FRONT.out) },
+            { at: 0, arms: IS_PROUD.arms ?? [], over: 0.25 },
+          ],
+          t,
+        ),
         flame: 1.15 + 0.25 * bump(t, says, says + 0.7),
         act(s) {
           s.move(0, -5 * bump(t, says, says + 0.3));
@@ -58,12 +80,14 @@ const TAKES = { from: 0.74, has: 1 } as const,
     paw: { upper: 34, fore: 44 },
     spoon: { arm: "armL", turn: -150 },
   } as const;
+/** Still proud of its cake, until it notices who is there. */
+const NOTICES = 0.6;
 /** The first of its arms, as it comes from beaming, down to the spoon. */
 const freeArms = (t: number) =>
   armsThrough(
     [
-      { at: -1, arms: both(FRONT.out) },
-      { at: 0, arms: both(FRONT.hip), over: 0.3 },
+      { at: -1, arms: IS_PROUD.arms ?? [] },
+      { at: 0.3, arms: both(FRONT.hip), over: 0.3 },
       { at: TAKES.from, arms: both(DOWN_TO_IT, FRONT.hip), over: 0.2 },
       { at: TAKES.has, arms: both(HANGS_FROM.paw, FRONT.hip), over: 0.24 },
     ],
@@ -85,6 +109,9 @@ function hopsDown(t: number): Partial<Actor> {
       up: mix(from.up, to.up, k * k) + HOP.high * Math.sin(k * Math.PI),
     },
     stares: true,
+    tail: tailBetween(TAILS.pleased, TAILS.rests, ease(t, 0, 0.7)),
+    flame: mix(1.15, 1, ease(t, 0, 0.7)),
+    ...(t < NOTICES ? { mood: "happy", gaze: undefined, mouth: "own" } : {}),
     ...(t < HOP.sees ? {} : { mood: "surprised", gaze: "down-left" }),
     arms: k > 0 && k < 1 ? both(HANGS_FROM.paw, FRONT.out) : freeArms(t),
     ...(t > TAKES.has
@@ -102,7 +129,7 @@ function hopsDown(t: number): Partial<Actor> {
         1 - 0.09 * gives - 0.23 * stoops,
       );
       tilts(s, -7 * stoops);
-      s.shut(winksAt(t, [HOP.blinks]));
+      s.shut(winksAt(t, [NOTICES, HOP.blinks]));
     },
   };
 }
@@ -167,7 +194,8 @@ const patsItself: Motion = {
       },
     };
   },
-  scene: ({ t, lasts }, _, ready) => ({
+  scene: ({ t, lasts }, still, ready) => ({
+    lens: lensBetween(IS_PROUD_FROM, still.lens, ease(t, 0, WALKS_IN)),
     // (On from where it was in 46.)
     covers: flourLies(ready.flour, {
       wall: ready.ink.first(1, ease(t, -4, lasts)),
@@ -178,7 +206,9 @@ const patsItself: Motion = {
       ...(t < TAKES.has ? [spoonLies(ready)] : []),
     ],
   }),
-  faces: { cindrake: [{ mood: "surprised", gaze: "down-left" }] },
+  faces: {
+    cindrake: [{ mood: "happy" }, { mood: "surprised", gaze: "down-left" }],
+  },
   over(c, t, { poof }, { lens }) {
     const { x, y } = ASKS_FROM;
     PATS.forEach((at, i) =>
