@@ -14,6 +14,7 @@ import { openSoundPage } from "../render-sound";
 import { shownFrames } from "./edit-list";
 import { FPS, OUT, WARM_UP } from "./plan";
 import { reelOf } from "./reels";
+import { serveSong } from "./songs";
 
 type Heard = {
   events: { id: number }[];
@@ -23,7 +24,8 @@ const name = process.env.REEL ?? "";
 
 test(`sound ${name}`, async ({ page }) => {
   test.setTimeout(600_000);
-  const { edit, take, song } = reelOf(name);
+  const reel = reelOf(name);
+  const { edit, take } = reel;
   const file = `${OUT}/dumps/${name}-heard.json`;
   const snaps: Heard[] = JSON.parse(readFileSync(file, "utf8"));
   // The renderer plays each event id once; a blow shown twice is heard twice.
@@ -50,14 +52,13 @@ test(`sound ${name}`, async ({ page }) => {
     },
   );
   await openSoundPage(page);
+  const music = await serveSong(page, reel);
   const wav = await page.evaluate(renderGameSound, {
     root: path.resolve("."),
     timeline,
     tick: FPS,
     tail: 0,
-    song: song.track,
-    songFrom: song.from,
-    backgroundGain: 1,
+    ...music,
   });
   mkdirSync(`${OUT}/sound`, { recursive: true });
   writeFileSync(`${OUT}/sound/${name}.wav`, Buffer.from(wav, "base64"));

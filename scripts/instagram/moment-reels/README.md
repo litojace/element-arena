@@ -54,7 +54,12 @@ the end card.
 | `page.ts`, `end-card.ts`  | How that looks                                       |
 | `clear.ts`, `draw.ts`     | Draws the frames, and checks nothing covers fighters |
 | `sound.spec.ts`, `cut.ts` | The sound; the finished file                         |
+| `songs.ts`                | Each Reel's song, a bar of it on the knockout        |
 | `voice.ts`                | The narrator over the sound                          |
+
+Every Reel has its own song, never the last one's: `song` says which bar opens on
+which tick, best a bar where the band comes back, on the knockout. The recording
+is `$REEL_OUT/songs/<name>.m4a`, from the game's music folder.
 
 `voice` puts a recorded take's lines on the film's clock; the take is
 `$REEL_OUT/voice/<take>.mp3`. A Reel has to work without sound, so a line never

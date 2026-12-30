@@ -31,6 +31,7 @@ import {
 import { captionTop } from "../../scripts/instagram/moment-reels/page";
 import { REELS, reelOf } from "../../scripts/instagram/moment-reels/reels";
 import { saidBy, voiceGraph } from "../../scripts/instagram/moment-reels/voice";
+import { songFrom } from "../../scripts/instagram/moment-reels/songs";
 import { KEEP } from "../../scripts/instagram/reel-page";
 import type { Reel } from "../../scripts/instagram/moment-reels/reel";
 
@@ -204,6 +205,29 @@ describe("the client's patches for a film", () => {
     expect(Object.keys(filmPatches(plain))).toHaveLength(
       Object.keys(patches).length - 1,
     );
+  });
+});
+
+describe("the song", () => {
+  it("opens its bar on the knockout, to the frame", () => {
+    // Frames 0-9, back 10-12, 40-59 at 13-32, held 33-47, 60 at frame 48.
+    const from = songFrom({
+      ...reel,
+      song: { name: "pvp-hero", bar: 4, on: 60 },
+    });
+    expect(from + 48 / FPS).toBeCloseTo(6);
+  });
+  it("must have a bar that far in, and a tick that is played", () => {
+    const at = (bar: number, on: number) => () =>
+      songFrom({ ...reel, song: { name: "pvp-hero", bar, on } });
+    expect(at(0, 60)).toThrow("too early");
+    expect(at(4, 700)).toThrow("never played");
+  });
+  it("is another one in each Reel in a row", () => {
+    const names = Object.values(REELS).map(({ song }) => song.name);
+    names.forEach((name, i) => expect(name).not.toBe(names[i - 1]));
+    for (const each of Object.values(REELS))
+      expect(songFrom(each)).toBeGreaterThan(0);
   });
 });
 

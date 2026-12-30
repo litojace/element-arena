@@ -52,7 +52,7 @@ export const REELS: Record<string, Reel> = {
         { text: "Nature is beautiful.", take: [13.45, 15.2], at: 18.6 },
       ],
     },
-    song: { track: "pvp-alt", from: 0 },
+    song: { name: "lobby-stroll", bar: 24, on: 396 },
   },
   // "Goodbye, goodbye": it keeps leaving, and the lemur keeps pulling it back.
   goodbye: {
@@ -107,7 +107,7 @@ export const REELS: Record<string, Reel> = {
         { text: "Goodbye.", take: [13.5, 14.5], at: 18.7 },
       ],
     },
-    song: { track: "pvp-alt", from: 0 },
+    song: { name: "pvp-funk", bar: 32, on: 687 },
   },
   // "You're the ref": the film stops with both nearly out, goes back, and lets
   // the viewer call it before it plays on.
@@ -152,7 +152,7 @@ export const REELS: Record<string, Reel> = {
         { text: "Won, with TWO health!", take: [4.8, 6.84], at: 19.9 },
       ],
     },
-    song: { track: "pvp", from: 0 },
+    song: { name: "pvp-hero", bar: 88, on: 494 },
   },
 };
 

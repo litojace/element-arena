@@ -4,6 +4,7 @@
  * frame); every time on the Reel's own clock is in seconds.
  */
 import type { DuelOf } from "../../pvp-video/cast-moments";
+import type { SONGS } from "./songs";
 
 /** A round to film: one duel, played again from its seed. */
 export type Take = {
@@ -71,6 +72,7 @@ export type Reel = {
    * the game's own words beside a fighter are whole. */
   lean?: { from: number; to: number; px: number };
   voice?: Voice;
-  /** The song, and the second of it the Reel starts on. */
-  song: { track: "pvp" | "pvp-alt" | "lobby"; from: number };
+  /** The song (songs.ts): its bar `bar` (from 0) opens on the round's tick
+   * `on`, the knockout. No two Reels in a row share a song. */
+  song: { name: keyof typeof SONGS; bar: number; on: number };
 };
