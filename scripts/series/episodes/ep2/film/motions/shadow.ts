@@ -125,7 +125,7 @@ const chops: Motion = {
 };
 
 /** From the corner of its eye, over its shoulder, and ahead again. */
-const PEEPS = { from: 0.12, to: 0.34 } as const;
+const PEEPS = { from: 0.16, to: 0.5 } as const;
 const whispers: Motion = {
   who: ({ t }) => ({
     voltkit: {
