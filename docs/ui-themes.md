@@ -447,6 +447,14 @@ game was yellow):
   (`hub-art/icons.ts`) and its lucky coin orb (`plaza-gifts.ts`). A new
   coin uses one of these, never an emoji or a coin of its own. (A skin
   effect's coin-shaped particles are sparks, not this icon.)
+- **A notice of coins shows the coin** (owner, 30 Dec: "nên có thêm icon
+  coin vô cho sinh động"): a line that pays or names coins (a toast, a
+  catch's card, a result's medal) marks its amount and word in every
+  language, `[coins]+{coins} coins[/coins]`, and `coinWords()`
+  (`ui/coin-words.ts`; `toast()` calls it) draws the coin, then the amount
+  in the coins' gold. The word stays for screen readers. On a toast and a
+  catch's card the coin drops in with one turn; Reduce motion: still.
+  What you lack ("You need 300 more coins") stays in words.
 - **Tabs a finger can't miss:** a tab's box is its touch target, so a
   slanted or inset block draws inside the box rather than moving it. A tab
   row's 2 px between tabs is covered by each tab's invisible reach (a

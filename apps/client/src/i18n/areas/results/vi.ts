@@ -53,7 +53,7 @@ const lines: Lines<typeof results> = {
 
   "results.coins.label": "Xu",
   "results.coins": "{n} xu",
-  "results.coins.gain": "+{n} xu",
+  "results.coins.gain": "[coins]+{n} xu[/coins]",
 
   "results.levelup.title": "Cấp {level}",
   "results.levelup.unlocked": "Đã mở: {list}",

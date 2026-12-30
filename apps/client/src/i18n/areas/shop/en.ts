@@ -1396,7 +1396,8 @@ export const shop = {
   "shop.store.busy": "Talking to the store…",
   "shop.founder.pending":
     "Waiting for approval. It lands here once it's approved.",
-  "shop.founder.done": "Founder pack unlocked! {coins} coins just landed.",
+  "shop.founder.done":
+    "Founder pack unlocked! [coins]{coins} coins[/coins] just landed.",
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",
   "shop.store.failed": "Couldn't reach the store. Try again in a moment.",
@@ -1415,7 +1416,7 @@ export const shop = {
   "shop.coins.sum": "{base} coins plus {bonus} bonus, {total} in all",
   "shop.coins.back": "Back",
   "shop.coins.get": "Buy coins",
-  "shop.coins.landed": "{coins} coins just landed. Cha-ching!",
+  "shop.coins.landed": "[coins]{coins} coins[/coins] just landed. Cha-ching!",
   "shop.coins.guest": "Save your account first, so your coins never get lost.",
   "shop.coins.pending":
     "Waiting for approval. Your coins land here once it's approved.",

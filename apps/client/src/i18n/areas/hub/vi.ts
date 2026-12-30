@@ -299,7 +299,7 @@ const lines: Lines<typeof hub> = {
   "hub.gift.waiting": "Quà hôm nay đang chờ ở Sảnh: {gift}",
   "hub.honor": "👏 {from} nói GG: +1 lượt khen ({n})",
   "hub.honor.next":
-    "👏 {from} nói GG: +1 lượt khen ({n}) · thêm {left} nữa được {coins} xu",
+    "👏 {from} nói GG: +1 lượt khen ({n}) · thêm {left} nữa được [coins]{coins} xu[/coins]",
   "hub.honor.someone": "Một người chơi",
   "hub.achievement":
     "Mở khoá thành tựu: {name}. Danh hiệu này là của bạn, đeo thôi.",
