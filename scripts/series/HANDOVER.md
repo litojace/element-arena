@@ -427,7 +427,21 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       is data in `episodes/ep1/`: `drifts-meant.ts`, `flames-near.ts`,
       `quick-moves.ts`, `seams-accepted.ts`, `tails.ts` (lights). After a change
       run again what it touches, and look before adding to a list
-- [ ] Gate 3: the one render, after the coordinator's yes
+- [x] Gate 3: the one render (30 Dec), `renders/ep1-do-not-open-1080.mp4`,
+      175.0 s. Its last scene was filmed again after a seam in it was mended
+
+### Two scenes, one shot (30 Dec)
+
+Where a scene begins in the very picture the one before it ended in, its part
+in `episode.ts` says `goesOn`: that is no cut, and the rigs run on through it.
+The new scene must leave everybody as they were: pose, breath, tail, goggles
+and the camera's drift (`STILL` in `nine-stage.ts`, `goingOnFrom` in
+`engine/camera.ts`), and let go of it by and by. `check-seams.mts` compares
+them over every change of shot under one lens; one that is meant to be another
+picture is in `episodes/ep1/seams-meant.ts`.
+
+A part that was made longer after its film was agreed on says by how much
+(`putIn`): whoever comes later breathes as before, and their pictures stay.
 
 ### One order (28 Dec)
 
