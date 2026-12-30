@@ -96,15 +96,19 @@ async function openAt(
           }),
     };
   }, account);
-  const errors = await openLobby(page);
+  // There before the Lobby is: set on an open one, they move its den a moment
+  // later, on a slow machine between two looks at it (30 Dec 2026).
   if (size.inset)
-    await page.evaluate((inset) => {
-      for (const [key, value] of Object.entries(inset))
-        document.documentElement.style.setProperty(
-          `--safe-${key}`,
-          `${value}px`,
-        );
+    await page.addInitScript((inset) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(
+        `:root:root { ${Object.entries(inset)
+          .map(([key, value]) => `--safe-${key}: ${value}px;`)
+          .join(" ")} }`,
+      );
+      document.adoptedStyleSheets = [sheet];
     }, size.inset);
+  const errors = await openLobby(page);
   return { context, page, errors };
 }
 
