@@ -1584,10 +1584,10 @@ export const SPIRE_TUNING: Record<
   33: { difficulty: "normal", power: 0.7, armour: 2.19, limit: 180 },
   34: { difficulty: "normal", power: 0.67, armour: 2.6, limit: 180 },
   35: { difficulty: "normal", power: 0.62, armour: 0.57, limit: 240 },
-  36: { difficulty: "normal", power: 0.45, armour: 0.99, limit: 180 },
-  37: { difficulty: "normal", power: 0.92, armour: 1.84, limit: 180 },
-  38: { difficulty: "normal", power: 0.84, armour: 2.3, limit: 180 },
-  39: { difficulty: "normal", power: 0.83, armour: 1.55, limit: 180 },
+  36: { difficulty: "normal", power: 0.4, armour: 0.99, limit: 180 },
+  37: { difficulty: "normal", power: 0.8, armour: 1.84, limit: 180 },
+  38: { difficulty: "normal", power: 0.74, armour: 2.3, limit: 180 },
+  39: { difficulty: "normal", power: 0.74, armour: 1.55, limit: 180 },
   40: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 5: a climb starts at 41 with no blessings, against Light Echoes
   // (a sturdy support capybara, a versatile moth, a sky marksman) and one
@@ -1652,10 +1652,10 @@ export const SPIRE_TUNING: Record<
   63: { difficulty: "normal", power: 0.56, armour: 3.2, limit: 180 },
   64: { difficulty: "normal", power: 0.62, armour: 4.8, limit: 180 },
   65: { difficulty: "normal", power: 0.7, armour: 0.7, limit: 240 },
-  66: { difficulty: "normal", power: 0.86, armour: 3.0, limit: 180 },
-  67: { difficulty: "normal", power: 0.9, armour: 2.7, limit: 180 },
-  68: { difficulty: "normal", power: 0.94, armour: 2.95, limit: 180 },
-  69: { difficulty: "normal", power: 1.02, armour: 2.35, limit: 180 },
+  66: { difficulty: "normal", power: 0.72, armour: 3.0, limit: 180 },
+  67: { difficulty: "normal", power: 0.72, armour: 2.7, limit: 180 },
+  68: { difficulty: "normal", power: 0.75, armour: 2.95, limit: 180 },
+  69: { difficulty: "normal", power: 0.82, armour: 2.35, limit: 180 },
   70: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
 };
 /** Party scaling, and the cap on fighters on the court. */
@@ -1698,13 +1698,13 @@ export const SPIRE_BOSS_PARTY: Record<
   number,
   readonly [1, number, number, number]
 > = {
-  1: [1, 1, 1.3, 1.65],
-  2: [1, 1.05, 1.55, 2.05],
-  3: [1, 1.75, 2, 2.2],
-  4: [1, 1.45, 1.7, 1.9],
-  5: [1, 1.35, 1.8, 2.25],
-  6: [1, 1.25, 1.8, 2.35],
-  7: [1, 1.1, 1.5, 1.85],
+  1: [1, 1.15, 1.9, 2.65],
+  2: [1, 1.25, 1.9, 2.55],
+  3: [1, 1.85, 2.3, 2.8],
+  4: [1, 1.5, 2.2, 2.9],
+  5: [1, 1.35, 2.15, 2.95],
+  6: [1, 1.35, 2.4, 3.45],
+  7: [1, 1.35, 2.2, 3.1],
 };
 /** What a zone's boss keeps of its health against this party (1: all of it). */
 export const spireBossShare = (zone: number, partySize: number) =>

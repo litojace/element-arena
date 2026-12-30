@@ -1253,7 +1253,7 @@ export const ASCENDANT_STORM_TWINS = {
     // Reaches a raider wherever they stand.
     "static-field": 2,
     // Alone nobody shares it, at any range.
-    "short-circuit": 1.35,
+    "short-circuit": 1.9,
   } as Partial<Record<RaidAttack, number>>,
   /**
    * Alone: a raider this far (px) from both twins is out of these attacks'
