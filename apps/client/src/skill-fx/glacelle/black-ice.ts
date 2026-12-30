@@ -21,7 +21,7 @@ import { edgeLeft } from "../../ultimate-fx/floor-edge";
  * along them into plates that slide apart and melt.
  */
 /** Its tones, from her colour or the one her skin gives. */
-const tonesOf = (color: number) => ({
+export const tonesOf = (color: number) => ({
   ink: mixColour(color, 0x000d1e, 0.93),
   deep: mixColour(color, 0x0a1c36, 0.9),
   face: mixColour(color, 0x072040, 0.8),
@@ -50,7 +50,7 @@ const rim = (at: Pt, r: number, a0: number, a1: number, seed: number) => {
 };
 
 /** The sky on the polished sheet: slanting bands, ending at its edge. */
-function sky(
+export function sky(
   g: G,
   at: Pt,
   r: number,

@@ -15,13 +15,11 @@ const lines: Lines<typeof match> = {
   "match.keys.basic": "기본",
   "match.keys.mouse": "마우스",
   "match.nextRound": "다음 라운드까지 {seconds}",
-  "match.rite": "의식",
+  "match.rite.pick": "의식 1개 고르기",
+  "match.rite.keep":
+    "매치가 끝날 때까지 유지 · 시간이 다 되면 자동으로 골라 줘요",
+  "match.rite.comeback": "역전 찬스: 선택지 하나 더 · 매치가 끝날 때까지 유지",
   "match.rite.major": "상급 의식",
-  "match.rite.choose": "남은 매치 동안 쓸 강화를 골라요.",
-  "match.rite.chooseComeback":
-    "남은 매치 동안 쓸 강화를 골라요 · 역전 찬스: 선택지 하나 더.",
-  "match.rite.timer":
-    "다음 라운드까지 {seconds} · 시간이 다 되면 자동으로 골라 줘요",
   "match.rite.roulette":
     "캐릭터 룰렛: 다음 라운드에 모두 새 캐릭터를 무작위로 받아요.",
   "match.rite.yours": "내 의식",

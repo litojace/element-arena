@@ -37,7 +37,13 @@ const SODS = 9;
 const STREWN = 0.8;
 
 /** The hole itself: dark, its far wall in the light with cut roots in it. */
-function hole(fx: Fx, at: Pt, r: number, tones: StoneTones, alpha: number) {
+export function hole(
+  fx: Fx,
+  at: Pt,
+  r: number,
+  tones: StoneTones,
+  alpha: number,
+) {
   if (r < 2 || alpha <= 0) return;
   const g = fx.floorSolid,
     half = (from: number, size: number, drop: number) =>
@@ -101,7 +107,7 @@ function digs(
  * A flap of turf hinged at `r` out: `over` 0 lies as it grew, over the burrow,
  * 0.5 stands up, 1 lies thrown back, its earth side up.
  */
-function sod(
+export function sod(
   fx: Fx,
   at: Pt,
   r: number,

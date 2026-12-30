@@ -420,7 +420,7 @@ const lines: Lines<typeof skills> = {
     "Enfriamiento de Planeo Estático 12s → 8s.",
   "skills.rite.voltkit-high-voltage": "Alto Voltaje",
   "skills.rite.voltkit-high-voltage.text":
-    "La línea de Pararrayos hace 11 en vez de 8.",
+    "La línea de Pararrayos hace 11 en vez de 10.",
   "skills.rite.cindrake-long-breath": "Aliento Largo",
   "skills.rite.cindrake-long-breath.text":
     "Cresta Llameante dura 0.7s en vez de 0.5s.",

@@ -15,13 +15,12 @@ const lines: Lines<typeof match> = {
   "match.keys.basic": "Básico",
   "match.keys.mouse": "Mouse",
   "match.nextRound": "Siguiente ronda en {seconds}",
-  "match.rite": "RITO",
+  "match.rite.pick": "Elige 1 rito",
+  "match.rite.keep":
+    "Tuyo hasta el final de la partida · si se acaba el tiempo, se elige por ti",
+  "match.rite.comeback":
+    "Remontada: una opción extra · tuyo hasta el final de la partida",
   "match.rite.major": "RITO MAYOR",
-  "match.rite.choose": "Elige una mejora para el resto de la partida.",
-  "match.rite.chooseComeback":
-    "Elige una mejora para el resto de la partida · remontada: una opción extra.",
-  "match.rite.timer":
-    "Siguiente ronda en {seconds} · si se acaba el tiempo, se elige por ti",
   "match.rite.roulette":
     "Ruleta de luchadores: todos reciben un luchador al azar en la siguiente ronda.",
   "match.rite.yours": "Tus ritos",

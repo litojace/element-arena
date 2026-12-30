@@ -462,3 +462,16 @@ export async function askReducedMotion(page: Page, reduce: boolean) {
  *  checks it, so it can never pass by measuring a page without it. */
 export const lookShown = (page: Page) =>
   page.evaluate(() => document.documentElement.dataset.ui ?? "none");
+
+/** "It's yours!", after a purchase: its gold button puts the item on. */
+export async function wearBought(page: Page) {
+  await page.locator(".bought:not([data-held]) [data-bought-wear]").click();
+  await expect(page.locator(".bought")).toHaveCount(0);
+}
+/** The same popup, closed without wearing what was bought. */
+export async function dismissBought(page: Page) {
+  await page
+    .locator(".bought:not([data-held]) .bought-actions [data-bought-later]")
+    .click();
+  await expect(page.locator(".bought")).toHaveCount(0);
+}

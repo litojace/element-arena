@@ -73,7 +73,7 @@ function stone(
 }
 
 /** The paw, claws forward: a broad pad, four toes, four claws. */
-function paw(
+export function paw(
   g: G,
   place: Place,
   angle: number,

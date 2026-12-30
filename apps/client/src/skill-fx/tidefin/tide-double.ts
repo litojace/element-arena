@@ -120,7 +120,7 @@ function figure(
 }
 
 /** The puddle's outline at `share` of its size: uneven, never a ring. */
-const pool = (at: Pt, half: number, share: number) =>
+export const pool = (at: Pt, half: number, share: number) =>
   Array.from({ length: 28 }, (_, i) => {
     const a = (i / 28) * TAU,
       r =

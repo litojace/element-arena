@@ -43,7 +43,7 @@ interface Peak {
   lean: number;
 }
 /** Back to front: the tall one behind the head, one at each shoulder. */
-const RIDGE: Peak[] = [
+export const RIDGE: Peak[] = [
   { dx: 4, w: 84, h: 124, lean: 5 },
   { dx: -42, w: 58, h: 86, lean: -7 },
   { dx: 45, w: 54, h: 78, lean: 8 },
@@ -62,7 +62,7 @@ const SLABS = Array.from({ length: 10 }, (_, i) => {
 }).sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
 
 /** A snow-capped peak of flat facets, lit from the upper left. */
-function peak(
+export function peak(
   g: G,
   foot: Pt,
   p: Peak,

@@ -21,6 +21,8 @@
 @import "./missions.css";
 @import "./party-wins.css";
 @import "./sheets.css";
+@import "./choice-card.css";
+@import "./rite-chips.css";
 @import "./progress-screens.css";
 @import "./spire.css";
 @import "./spire-second-try.css";
@@ -106,4 +108,5 @@
 @import "./mastery.css";
 @import "./new-marks.css";
 @import "./keeper-notes.css";
+@import "./bought.css";
 @import "./vietnamese.css";
