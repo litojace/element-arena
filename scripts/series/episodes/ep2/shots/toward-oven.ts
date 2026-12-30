@@ -11,7 +11,6 @@ import {
   holds,
   holdsBehind,
   holdsAtTheFire,
-  heelOf,
   noseOf,
   onlyItsArms,
   pushes,
@@ -35,7 +34,7 @@ import { drawSnort } from "../kitchen/snort";
 import { bagStays } from "./bag-stays";
 import { AT_THE_CLUE } from "./chase";
 import { posed } from "./posed";
-import { overFlour } from "./over-flour";
+import { overFlour, pushedThings } from "./over-flour";
 import { lobbedNut, PUSHED } from "./pushed";
 import { SPARK } from "./spark";
 
@@ -62,12 +61,12 @@ export const IN_THE_AIR = 0.5;
 export const TOWARD_OVEN = [
   ...SPARK,
   posed(1, {
-    ...overFlour({ tracks: [heelOf(PUSHED[33]).x + 0.1, 1] }),
+    ...overFlour({ box: PUSHED[33] }),
     // (The picture's edge is where its arms begin: nothing says whose.)
     lens: fromFront(onBench(PUSHED[33]), {
       ...{ focal: 5000, aside: 1.4, on: { x: 852, y: 1220 } },
     }),
-    things: ({ ridge }) => [ridge(heelOf(PUSHED[33]))],
+    things: (ready) => pushedThings(ready, PUSHED[33]),
     who: [onlyItsArms(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
   }),
   posed(24, {
@@ -148,7 +147,7 @@ export const TOWARD_OVEN = [
     ],
   }),
   posed(30, {
-    ...overFlour(),
+    ...overFlour({ box: BOX_HALTS }),
     lens: fromFront(onBench(0.1), {
       focal: 5600,
       aside: 2.4,
@@ -157,11 +156,11 @@ export const TOWARD_OVEN = [
     who: [pushes(BOX_HALTS)],
   }),
   posed(31, {
-    ...overFlour({ tracks: [heelOf(PUSHED[31]).x + 0.1, 4] }),
+    ...overFlour({ box: PUSHED[31] }),
     lens: fromFront(onBench(PUSHED[31] + 0.05), {
       ...{ focal: 4000, on: { x: 540, y: 1220 } },
     }),
-    things: ({ ridge }) => [ridge(heelOf(PUSHED[31]))],
+    things: (ready) => pushedThings(ready, PUSHED[31]),
     who: [pushes(PUSHED[31], 1, true), holds(PUSHED[31])],
     over: (c) => drawFlourFalling(c, 0.4, 0.5),
   }),
@@ -175,11 +174,11 @@ export const TOWARD_OVEN = [
     who: [mossloth(32, 1, 1)],
   }),
   posed(33, {
-    ...overFlour({ tracks: [heelOf(PUSHED[33]).x + 0.1, 1] }),
+    ...overFlour({ box: PUSHED[33] }),
     lens: fromFront(onBench(PUSHED[33]), {
       ...{ focal: 4900, aside: 1.4, on: { x: 590, y: 1220 } },
     }),
-    things: ({ ridge }) => [ridge(heelOf(PUSHED[33]))],
+    things: (ready) => pushedThings(ready, PUSHED[33]),
     who: [snortsAt(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
     over: (c, _, __, { lens }) =>
       drawSnort(c, lens, 0.15, { nose: noseOf(PUSHED[33]), way: -1 }),
@@ -202,7 +201,7 @@ export const TOWARD_OVEN = [
     who: [pyranda(35, { ...PYRANDA_ALONE, up: 0 })],
   }),
   posed(36, {
-    ...overFlour(),
+    ...overFlour({ box: PUSHED[33] }),
     lens: overThem(onBench(PUSHED[33] + 0.2), {
       ...{ focal: 3000, on: { x: 610, y: 1170 } },
     }),

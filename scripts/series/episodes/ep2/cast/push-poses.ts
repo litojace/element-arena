@@ -9,15 +9,9 @@ import { TAILS } from "../../../engine/tail-poses";
 import { mix } from "../../../engine/time";
 import { BENCH, BOX, onBench } from "../kitchen-map";
 import type { Actor } from "./actors";
+import { CINDRAKE_BEHIND, VOLTKIT_BEFORE } from "./push-places";
 import { bows, leansBack } from "./leaning";
 
-/** From the middle of the box to its hips, in units. */
-const CINDRAKE_BEHIND = BOX.wide / 2 + 0.165,
-  VOLTKIT_BEFORE = BOX.wide / 2 + 0.192;
-
-/** How far the box goes with one shove, in units: as far as a planted foot
- *  goes back under its body. */
-export const ONE_SHOVE = 0.118;
 /** Its feet `k` shoves on: one stands where it is while the body goes over it,
  *  the other comes forward in the air, by turns. */
 const drives = (k: number): readonly LegPose[] => {
@@ -80,11 +74,6 @@ const DIGS_IN: readonly LegPose[] = [
     ...{ near: true, down: true },
   },
 ];
-/** From its hips to that heel, in units. */
-const HEEL_BEHIND = 0.15;
-/** Where the flour is pushed up behind it. */
-export const heelOf = (box: number) =>
-  onBench(box - VOLTKIT_BEFORE - HEEL_BEHIND, BENCH.lane + 0.03);
 /** Up behind its back, clear of its head and of any fire. */
 const TAIL_UP = { bends: [20, 34, 52, 74, 92, 98, 98] } as const;
 /** All its weight against the box's left end, its back to the fire. */

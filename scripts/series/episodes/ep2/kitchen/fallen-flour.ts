@@ -114,7 +114,7 @@ const DENT = 5.4,
 /** Round the prints, in cm, and pixels a cm. */
 const PATCH = { room: 14, dense: 14 } as const;
 /** Seen lying: a hollow, dark under its near rim's far side, lit on the near. */
-function hollow(c: Pen, shape: Path2D, deep: number) {
+export function hollow(c: Pen, shape: Path2D, deep: number) {
   c.save();
   c.translate(0, deep * 0.55);
   c.strokeStyle = "rgba(255,255,253,.95)";

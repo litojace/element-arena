@@ -10,7 +10,7 @@ import { BENCH, onBench } from "../kitchen-map";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
 import { drawIndraft } from "../kitchen/indraft";
 import type { Place } from "../kitchen/lens";
-import { floorMarks, flourLies } from "./over-flour";
+import { floorMarks, flourLies, pushedOver } from "./over-flour";
 import { lobbedNut, MOUTH, NUT_FLIES, PUSHED } from "./pushed";
 import type { KitchenShot } from "./shot";
 
@@ -151,7 +151,7 @@ const slam: KitchenShot = {
     ],
     voltkit: [{ from: 0, ...HORRIFIED }],
   },
-  shows(t, { blast, box, burningNut, tumblingBox, spoon, flour }) {
+  shows(t, { blast, box, burningNut, tumblingBox, spoon, flour, pushTrack }) {
     const age = t - GOES_OFF,
       hit = Math.max(0, age - PRESSED),
       burns = bump(age, 0, 1),
@@ -177,7 +177,11 @@ const slam: KitchenShot = {
       ovenOpen: 1 - ease(t, DOOR.from, DOOR.to) ** 2,
       ...{
         evening,
-        covers: flourLies(flour, { floor: floorMarks(flour) }),
+        covers: flourLies(flour, {
+          floor: floorMarks(flour),
+          // (Where the box was thrown up, its place is bare.)
+          ...pushedOver(pushTrack, PUSHED[33], hit > 0),
+        }),
         dusted: 0.9,
       },
       things: [

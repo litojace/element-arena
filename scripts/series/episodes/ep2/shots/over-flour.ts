@@ -1,24 +1,24 @@
 /** From the burst sack on, flour lies on the floor, the bench and everybody. */
 import type { Ready } from "../clips/clip";
+import { heelOf } from "../cast/push-places";
 import type { FallenFlour } from "../kitchen/fallen-flour";
+import type { PushTrack } from "../kitchen/push-track";
 import { mix } from "../../../engine/time";
 import {
-  BENCH,
   LONE_NUT,
   MOSSLOTH,
   VOLTKIT_FLOURED,
   VOLTKIT_SHOOTS,
 } from "../kitchen-map";
 import type { Covers } from "../kitchen/room";
+import { pushMarks } from "./push-marks";
 
 interface Pressed {
-  /** Two heel tracks along the bench, from one x to the other. */
-  tracks?: readonly [number, number];
+  /** The box has been pushed this far: its track lies on the bench. */
+  box?: number;
   /** What was pressed into the floor is gone: the blast blew flour over it. */
   blownOver?: boolean;
 }
-/** Where the heels went, across the bench: the way the box is pushed. */
-const HEELS_Y = BENCH.lane + 0.03;
 /** How much of it lies on whoever was near, before the blast shook it. */
 const FRESH = 0.9;
 
@@ -36,27 +36,40 @@ export const floorMarks = (flour: FallenFlour) => [
   flour.tracks([VOLTKIT_SHOOTS.x, VOLTKIT_FLOURED.x], VOLTKIT_FLOURED.y, 0),
 ];
 
+/** The one track of the box, pushed to `box`; `gone`: its own place shows. */
+export const pushedOver = (track: PushTrack, box: number, gone = false) => {
+  const marks = pushMarks(box),
+    { bench, beforeBench } = track(
+      gone ? { ...marks, to: marks.front } : marks,
+    );
+  return { bench: [bench], beforeBench: [beforeBench] };
+};
+/** What of it stands up: the heap before the box, the ridge at Voltkit's heels. */
+export function pushedThings({ pushTrack, ridge }: Ready, box: number) {
+  const marks = pushMarks(box);
+  return [
+    ...(marks.heap ? [pushTrack(marks).heap] : []),
+    ...(marks.heels ? [ridge(heelOf(box), marks.heels.big)] : []),
+  ];
+}
 /** All that lies about, with what else covers those places over it. */
-export const flourLies = (
-  flour: FallenFlour,
-  over: Omit<Covers, "beforeBench"> = {},
-): Covers => ({
+export const flourLies = (flour: FallenFlour, over: Covers = {}): Covers => ({
   ...{ wall: over.wall, ceiling: over.ceiling },
   cupboards: [flour.atTheWall, ...(over.cupboards ?? [])],
   floor: [flour.floor, ...(over.floor ?? [])],
   bench: [flour.bench, ...(over.bench ?? [])],
-  beforeBench: [flour.atTheBench],
+  beforeBench: [flour.atTheBench, ...(over.beforeBench ?? [])],
 });
 export const overFlour = (
-  { tracks, blownOver }: Pressed = {},
+  { box, blownOver }: Pressed = {},
   dusted = FRESH,
 ) => ({
   dusted,
   // (Torn to bits: its rags behind two heads looked like somebody's ears.)
   sack: "unseen" as const,
-  covers: ({ flour }: Ready): Covers =>
+  covers: ({ flour, pushTrack }: Ready): Covers =>
     flourLies(flour, {
       floor: blownOver ? [] : floorMarks(flour),
-      bench: tracks && [flour.tracks(tracks, HEELS_Y)],
+      ...(box === undefined ? {} : pushedOver(pushTrack, box)),
     }),
 });

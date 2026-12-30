@@ -144,8 +144,8 @@ const squints: Motion = {
 };
 
 /** The shadow shrinks, and slips in behind the cake before its owner is out. */
-const SHRINKS = 0.66,
-  SLIPS_IN = 0.48;
+const SHRINKS = 0.52,
+  SLIPS_IN = 0.36;
 /** Behind the cake until the whole of it is past the cake's edge, its tail's
  *  end last, at so far along; only then does it come forward: before, the cake
  *  would be behind it from one picture to the next. */
@@ -183,7 +183,7 @@ const marchesOut: Motion = {
         "cindrake",
         {
           ...{ from: -0.1, to: at.x, facing: "right" },
-          ...{ start: SHRINKS - 0.05, end: 1.55, ramp: 0.12 },
+          ...{ start: SHRINKS - 0.05, end: 1.3, ramp: 0.12 },
         },
         t,
       ),
@@ -210,7 +210,7 @@ const marchesOut: Motion = {
   }),
   faces: { cindrake: [{ mood: "determined" }] },
 };
-const LAMPS_BACK = 0.9;
+const LAMPS_BACK = 0.75;
 
 /** So long it is still turned to the door, as it came. */
 const TURNS_TO_US = 0.12;
