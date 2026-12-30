@@ -332,3 +332,17 @@ Looked at: the whole clip at 4 pictures a second; 50 and 51 at 10 to 12, the box
 
 - **55 to 56, Pyranda and Mossloth half a meter elsewhere:** no must, the view turns and the order stays. One condition, from our page: Mossloth leans against the box in both. If one of the two moves, then Pyranda.
 - **59 to 60, Voltkit gone when the lamp comes on:** one should see it go, and it costs nothing. The scratching starts right beside it, so at the first stroke (0.45) its eyes start and move a step to the right, with small quick feet, away from the sound. Then there is a black gap between Mossloth's eyes and Voltkit's, just where the box stands, and the second stroke comes out of that gap. When the lamp comes on, nobody is missing. Mossloth's eyes don't move.
+
+## Scene 4, round 4, `6c024f34f`, the master artist: no must
+
+Only Cindrake from 5.9 to 7.7 (clip) and the borders at 1.00 and 3.70. The leap and landing at 30 pictures a second, the push at 12, six pictures enlarged. Not heard. **Not compared with the model:** there is no puppet picture of the landing.
+
+- **Complete:** both horns, both wings, both arms with cuffs, both feet, tail with flame in every picture where they aren't covered; no open line at neck, shoulder or hip.
+- **The way:** crouch to 6.23, off at 6.26, highest about 6.40, over the box's end at 6.53, lowest at 6.65 behind Mossloth, up into the push by 6.75. Head and height go on without a jump through both changes of view (6.33 to 6.36, 6.43 to 6.46). The feet clear the lid.
+- **Turn:** right, front, left, by way of the camera; the tail goes round the other way, as it should.
+- **Push:** near paw at the box's end, feet and tail on the bench, the shadow under them. The box turns only once Cindrake is there.
+- **Borders 1.00 and 3.70:** one take, nothing jumps. The cut at 7.70: same pose, same box, same spoon.
+
+**Known, no must:** the spoon is in its right paw in the front view, and in the paw nearest to us, its left, from 6.46 on. Our side views are mirrored, and the push that follows, with the spoon in that paw, is approved. The spoon itself doesn't jump in the picture. The same happens in 45. For new shots: ask "which hand?" before a turn is drawn.
+
+**Could, for a next time:** knees tucked at 6.33, straight at 6.36, tucked at 6.46. A front view of the leap with bent knees would keep one body through the turn.
