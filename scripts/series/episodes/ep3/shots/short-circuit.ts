@@ -12,7 +12,7 @@ import { coalLight, hotCoals } from "../props/hot-coals";
 import { COALS, leftByTheDoor } from "../props/left-by-the-door";
 import { lanceArc } from "../props/lance-arc";
 import { liveWire, wireLight } from "../props/live-wire";
-import { hatOn } from "../props/hat-on";
+import { hatOn, SLIPPED } from "../props/hat-on";
 import { furBall, furSnaps } from "../props/puffball";
 import type { RoofThings } from "../props/roof-things";
 import { RAIL, SIGNS, SIGNS_Y } from "../roof-map";
@@ -253,7 +253,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
         }),
         puffball({
           ...{ at: { ...BY_THE_DOOR.voltkit, up: 0.16 }, mouth: "flat" },
-          before: [furSnaps(), hatOn(hat, { x: 1, turn: 8 })],
+          before: [furSnaps(), hatOn(hat)],
           act: (s) => tilts(s, -4),
         }),
       ],
@@ -272,7 +272,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
         }),
         puffball({
           ...{ at: BY_THE_DOOR.voltkit, mood: "determined" },
-          before: [hatOn(hat, { x: 1, turn: 8 })],
+          before: [hatOn(hat)],
           arms: [arm("armL", FRONT.hip), arm("armR", FRONT.out)],
         }),
       ],
@@ -316,7 +316,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
         puffball({
           ...{ at: BY_THE_DOOR.voltkit, mood: "worried" },
           ...{ says: "pucker", glows: 0.5, tail: TAILS.pleased },
-          before: [hatOn(hat, { x: 10, turn: 34 })],
+          before: [hatOn(hat, SLIPPED)],
           arms: both(FRONT.belly),
           act: (s) => tilts(s, 4),
         }),

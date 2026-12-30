@@ -1,0 +1,29 @@
+{
+  "about": "Episode 3's two iron doors, in champions' heights: hinged at the right, swung toward us. Where does the free edge land, and how wide is it seen? The eye is `facing` of episodes/ep3/roof/views.ts with its horizon at 700",
+  "eye": { "toward": 12, "up": 1.75, "horizon": 700 },
+  "thick": 0.07,
+  "wideOpen": 100.8,
+  "gap": 0.006,
+  "beforeWall": 0.01,
+  "opens": [0.2, 0.45, 0.75, 1],
+  "doors": [
+    {
+      "which": "stairs",
+      "hinge": -4.55,
+      "wide": 0.9,
+      "tall": 1.6,
+      "wall": -2.3,
+      "x": -4.75,
+      "sees": 2
+    },
+    {
+      "which": "house",
+      "hinge": 9.3,
+      "wide": 1.1,
+      "tall": 1.75,
+      "wall": -1.7,
+      "x": 8.6,
+      "sees": 2.2
+    }
+  ]
+}

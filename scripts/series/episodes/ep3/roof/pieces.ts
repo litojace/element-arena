@@ -1,5 +1,5 @@
 /** Where each painting stands, from roof-map.ts, for any lens and state. */
-import { type Lens, type Place } from "../../ep2/kitchen/lens";
+import { type Lens } from "../../ep2/kitchen/lens";
 import {
   CM,
   facingDoor,
@@ -27,9 +27,12 @@ import {
 import { ROOM_DEEP, type Art } from "./art";
 import { ROW_FOOT, ROW_TOP, rowWide } from "./city";
 import { SPILL } from "./neon";
+import { doorPieces, framePieces } from "./iron-door";
+import { nearOf, type Piece } from "./near";
 import { DOOR_LAMPS, PARAPET_LAMPS, type Night } from "./night";
+import { boxSeen, type Sides } from "./solid-box";
 import { stairsDown } from "./stairs-down";
-import { RAIL_TALL, TANK_AREA, WASHING_AREA } from "./things";
+import { PANE_THICK, RAIL_TALL, TANK_AREA, WASHING_AREA } from "./things";
 import { PIPE_AREA } from "./vent-pipe";
 
 export interface RoofState {
@@ -47,14 +50,6 @@ export interface RoofState {
   /** Without the washing: where our eye is right beside it. */
   washingIn?: boolean;
 }
-/** Something standing on the roof, and how near us it stands: in the lens's
- *  own direction, so that the cast can be put between. */
-export interface Piece extends Surface {
-  near: number;
-  /** Where it meets the floor, from 0, in units: its mirror hangs from there. */
-  foot?: number;
-}
-
 const CITY_MIDDLE = 1;
 
 interface Faces {
@@ -89,25 +84,6 @@ export function blockPieces(lens: Lens, it: Block, faces: Faces): Piece[] {
   });
   return pieces;
 }
-/** What is nearer covers what is further. Down the roof's length a block
- *  counts from its far edge: whoever is beside it stands in front of it. */
-export const nearOf = (lens: Lens, x: number, y: number) =>
-  lens.looks === "wall" ? y : x;
-
-/** A door leaf hung at the right of its doorway, turned out toward us. */
-function leaf(
-  door: { x0: number; x1: number; tall: number },
-  y: number,
-  open: number,
-): Corners {
-  const turn = open * Math.PI * 0.56,
-    wide = door.x1 - door.x0,
-    end = { x: door.x1 - Math.cos(turn) * wide, y: y + Math.sin(turn) * wide };
-  const at = (p: { x: number; y: number }, up: number): Place => ({ ...p, up });
-  const hinge = { x: door.x1, y };
-  return [at(end, door.tall), at(hinge, door.tall), at(hinge, 0), at(end, 0)];
-}
-
 /** The city, or what of it is seen down the roof's length. */
 export function cityBehind(lens: Lens, art: Art, night: Night): Surface[] {
   const up = [ROW_FOOT, ROW_TOP] as const;
@@ -242,11 +218,9 @@ function stairsPieces(lens: Lens, art: Art, open: number): Piece[] {
       ...it,
       near,
     })),
+    ...framePieces(lens, STAIRS_DOOR, STAIRS.front, art.stairs.door),
     ...blockPieces(lens, STAIRS, art.stairs),
-    {
-      ...{ art: art.stairs.door, near: near + 0.01 },
-      corners: leaf(STAIRS_DOOR, STAIRS.front + 0.01, open),
-    },
+    ...doorPieces(lens, STAIRS_DOOR, STAIRS.front, open, art.stairs.door),
   ];
 }
 function housePieces(lens: Lens, art: Art, open: number): Piece[] {
@@ -260,11 +234,9 @@ function housePieces(lens: Lens, art: Art, open: number): Piece[] {
       ...{ art: art.house.roomFloor, near },
       corners: lying(across, [back, HOUSE.front], 0.01),
     },
+    ...framePieces(lens, HOUSE_DOOR, HOUSE.front, art.house.door),
     ...blockPieces(lens, HOUSE, art.house),
-    {
-      ...{ art: art.house.door, near: near + 0.01 },
-      corners: leaf(HOUSE_DOOR, HOUSE.front + 0.01, open),
-    },
+    ...doorPieces(lens, HOUSE_DOOR, HOUSE.front, open, art.house.door),
   ];
 }
 function tankPieces(lens: Lens, art: Art, night: Night): Piece[] {
@@ -280,26 +252,36 @@ function tankPieces(lens: Lens, art: Art, night: Night): Piece[] {
     ...(night.open > 0.01 ? [layer(art.tank.rims.right, night.open)] : []),
   ];
 }
+
 /** The cab hangs outside the roof's edge: nothing on the roof is ever behind
  *  it, and the floor covers what has sunk. Whoever rides in it goes between
  *  its far and its near sides. */
 export function cabPieces(lens: Lens, art: Art, state: RoofState): Piece[] {
   const { x0, x1, back, front, tall } = ELEVATOR,
     up = [-state.sunk, tall - state.sunk] as const,
-    middle = (back + front) / 2,
     half = (front - back) / 2,
     slides = state.cabDoors * half * 0.86;
   const facing = lens.looks === "wall",
     far = facing ? back : x0,
     near = facing ? front : x1;
-  // (Each from where they meet outward: one is the other's mirror image.)
+  // Panes as thick as their frames; each hangs from its outer edge, and ends
+  // where the two meet.
   const doors = [
-    [back - slides, middle - slides],
-    [front + slides, middle + slides],
-  ].map(([from, to]) => ({
-    ...{ art: art.cab.door, near },
-    corners: facingDoor(x1 + 0.02, [from, to], [up[0] + 0.1, up[1] - 0.14]),
-  }));
+    { from: back - slides, way: 1, out: [0.02, 0.02 + PANE_THICK] },
+    { from: front + slides, way: -1, out: [-0.02 - PANE_THICK, -0.02] },
+  ].flatMap(({ from, way, out }) =>
+    boxSeen(
+      lens,
+      { x: x1, y: from, along: { x: 0, y: way } },
+      {
+        along: [0, half],
+        out: [out[0], out[1]],
+        up: [up[0] + 0.1, up[1] - 0.14],
+      },
+      art.cab.door satisfies Sides,
+      near,
+    ),
+  );
   const wall = (y: number, at: number): Piece => ({
       ...{ art: art.cab.wall, near: at },
       corners: facingUs([x0, x1], y, up),

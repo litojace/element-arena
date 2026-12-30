@@ -35,7 +35,7 @@ import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
 import { lands, type Lens, type Place } from "../../ep2/kitchen/lens";
 import { CM, type Lit } from "../../ep2/kitchen/surfaces";
-import type { Piece } from "../roof/pieces";
+import type { Piece } from "../roof/near";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import { filmLooks } from "./film-looks";
 import {

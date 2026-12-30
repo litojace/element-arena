@@ -5,7 +5,7 @@ import { INK_COLORS } from "../../../props/ink-colors";
 import { shoreOf } from "../../../props/shore";
 import { newCanvas } from "../../../engine/paint";
 import { CM, lying } from "../../ep2/kitchen/surfaces";
-import { nearOf } from "../roof/pieces";
+import { nearOf } from "../roof/near";
 import type { Thing } from "../roof/placed-art";
 
 const DENSE = 6,

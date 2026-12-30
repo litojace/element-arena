@@ -546,12 +546,14 @@ export const paintGlass = (w: number, mullions: number) =>
     bar(0, 0, 6, h);
     bar(w - 6, 0, 6, h);
   });
+/** Its sliding doors are so thick, in units. */
+export const PANE_THICK = 0.045;
 /** Of a door's frame, in cm; the two uprights that meet in the middle are thin,
  *  so that shut doors hide little of a face behind them. */
 const CAB_FRAME = { thick: 4, meets: 1.8 } as const;
 /** One of its two sliding doors; its left edge is the one that meets the
  *  other's. */
-export const paintCabDoor = (w: number) =>
+const paintPane = (w: number) =>
   painted(w, cabTall - 24, 5, (c) => {
     const h = cabTall - 24;
     c.fillStyle = "rgba(170,232,250,.16)";
@@ -573,6 +575,27 @@ export const paintCabDoor = (w: number) =>
     c.lineWidth = SEAM;
     c.strokeRect(0.3, 0.3, w - 0.6, h - 0.6);
   });
+/** An edge of it: the frame's own metal. */
+const paintPaneEdge = (w: number, h: number) =>
+  painted(w, h, 8, (c) => {
+    const g = c.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, "#dfe3f4");
+    g.addColorStop(0.35, "#a4aac6");
+    g.addColorStop(1, "#767c9c");
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = INK;
+    c.lineWidth = SEAM;
+    c.strokeRect(0.2, 0.2, w - 0.4, h - 0.4);
+  });
+export function paintCabDoor(w: number, thick: number) {
+  const pane = paintPane(w),
+    edge = paintPaneEdge(thick, cabTall - 24);
+  return {
+    ...{ outer: pane, inner: pane, start: edge, end: edge },
+    top: paintPaneEdge(w, thick),
+  };
+}
 /** Its floor or ceiling plate. */
 export const paintCabPlate = (w: number, h: number, shines: boolean) =>
   painted(w, h, 4, (c) => {

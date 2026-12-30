@@ -66,7 +66,24 @@ const WHOLE: Omit<View, "name"> = {
   lens: { ...facing(0.55, 4.25), middle: { x: 2700, y: 960 } },
   state: { ...RESTING, stairsDoor: 1, houseDoor: 1, cabDoors: 1 },
 };
+/** Both iron doors, from ajar to wide open: is each as thick as it is? */
+const DOORS: readonly View[] = [0.2, 0.45, 0.75, 1].flatMap((open) => {
+  const name = (door: string) => `${door}-door-${Math.round(open * 100)}`;
+  return [
+    {
+      name: name("stairs"),
+      lens: facing(-4.75, 2, { y: -2.3, horizon: 700 }),
+      state: { ...RESTING, stairsDoor: open },
+    },
+    {
+      name: name("house"),
+      lens: facing(8.6, 2.2, { y: -1.7, horizon: 700 }),
+      state: { ...RESTING, houseDoor: open },
+    },
+  ];
+});
 export const VIEWS: readonly View[] = [
+  ...DOORS,
   { name: "whole", ...WHOLE },
   { name: "open-floor", ...WHOLE, marked: true },
   {

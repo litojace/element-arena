@@ -184,7 +184,7 @@ const SCRATCHES: Clip = {
             arm("armL", FRONT.lap),
             arm("armR", { ...FRONT.up, fore: FRONT.up.fore + 7 * scratch }),
           ],
-          before: [hatOn(hat, { turn: 24 + 5 * scratch })],
+          before: [hatOn(hat, 2 * scratch)],
           act(s) {
             alive(s, t, 3.2, 0.6);
             tilts(s, 1.2 * scratch);

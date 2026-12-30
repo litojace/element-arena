@@ -6,11 +6,12 @@ import { cutShot } from "../plan/cut";
 export const LAST_SHOT = "62";
 /** Over the arms on the pipe, which are to be counted. */
 const Y = 350;
+/** The first two stand 1.7 s fully lit, not counting their fades. */
 export const THE_END = endCards(
   {
-    asks: { text: "Did you see it?", at: 0.95 },
-    no: { text: "Count again.", at: 2.05 },
-    goesOn: { text: "PART 4 →", at: 3.2 },
+    asks: { text: "Did you see it?", at: 0.93 },
+    no: { text: "Count again.", at: 2.945 },
+    goesOn: { text: "PART 4 →", at: 4.96 },
   },
   cutShot(LAST_SHOT).lasts,
   Y,

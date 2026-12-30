@@ -19,7 +19,7 @@ import {
 } from "../props/left-by-the-door";
 import { HUGGED } from "../shots/flies-backward";
 import { wireOn } from "../shots/runs-for-it";
-import { hatOn } from "../props/hat-on";
+import { hatOn, hatOnItsWay, type Hat } from "../props/hat-on";
 import { lanceArc } from "../props/lance-arc";
 import { liveWire, wireLight } from "../props/live-wire";
 import { furBall, furSnaps } from "../props/puffball";
@@ -293,12 +293,14 @@ const BOX_CLUNKS = 0.24,
   HAT_ON = [0.84, 1.12] as const;
 /** The hat on its way, `left` of that still to go: tossed from Coilemur's paw,
  *  over the box, in rig units about where it sits. */
-const tossed = (hat: Parameters<typeof hatOn>[0], left: number) =>
-  hatOn(hat, {
-    x: 1 + 72 * left,
-    up: 25.5 + 6 * left + 26 * Math.sin(Math.PI * left),
-    turn: 8 + 150 * left,
-  });
+const tossed = (hat: Hat, left: number) =>
+  left > 0
+    ? hatOnItsWay(hat, {
+        right: 72 * left,
+        over: 6 * left + 26 * Math.sin(Math.PI * left),
+        turn: 150 * left,
+      })
+    : hatOn(hat);
 const A_HAT: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 33),
   seconds: 1.4,

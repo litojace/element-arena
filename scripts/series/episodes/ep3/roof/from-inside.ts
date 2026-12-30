@@ -4,6 +4,9 @@
 import { FRAME } from "../../../engine/camera";
 import { newCanvas, put, type Picture } from "../../../engine/paint";
 import { rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
+import { CM } from "../../ep2/kitchen/surfaces";
+import { HOUSE_DOOR } from "../roof-map";
+import { THICK } from "./iron-door";
 import { drawJars } from "./lost-jars";
 import { paintRoom, paintRoomFloor } from "./walls";
 
@@ -25,6 +28,69 @@ export interface Flying {
   turn: number;
   /** Where it comes from, against its way: short streaks. */
   from: readonly [number, number];
+}
+
+/** The iron of the frame goes on through the wall, away from us: its two sides
+ *  and its head, each getting narrower to the roof's end. */
+const DEEP = 40;
+const upright = (
+  c: CanvasRenderingContext2D,
+  [near, nearTop, nearFoot]: readonly [number, number, number],
+  [far, farTop, farFoot]: readonly [number, number, number],
+) => {
+  c.beginPath();
+  c.moveTo(near, nearTop);
+  c.lineTo(far, farTop);
+  c.lineTo(far, farFoot);
+  c.lineTo(near, nearFoot);
+  c.closePath();
+  c.fill();
+  c.stroke();
+};
+function paintFrameDepth(c: CanvasRenderingContext2D) {
+  const { x0, x1, top } = DOORWAY,
+    foot = DOORWAY.foot - 16;
+  c.strokeStyle = INK;
+  c.lineWidth = 5;
+  c.fillStyle = "#33325a";
+  c.beginPath();
+  c.moveTo(x0, top);
+  c.lineTo(x1, top);
+  c.lineTo(x1 - DEEP, top + DEEP);
+  c.lineTo(x0 + DEEP, top + DEEP);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  c.fillStyle = "#3d3c66";
+  upright(c, [x0, top, foot], [x0 + DEEP, top + DEEP, foot - DEEP * 0.6]);
+  c.fillStyle = "#585785";
+  upright(c, [x1, top, foot], [x1 - DEEP, top + DEEP, foot - DEEP * 0.6]);
+}
+/** The door stands wide open outside, a little more than square to the wall:
+ *  from in here we see the edge it hangs by, as thick as the door is
+ *  (iron-door.ts), and its two hinges. */
+function paintLeafEdge(c: CanvasRenderingContext2D) {
+  const { x0, x1, top, foot } = DOORWAY,
+    cm = (x1 - x0) / ((HOUSE_DOOR.x1 - HOUSE_DOOR.x0) * CM),
+    from = x0 + DEEP,
+    until = from + THICK * CM * cm,
+    [head, sole] = [top + DEEP, foot - 16 - DEEP * 0.6];
+  const steel = c.createLinearGradient(from, 0, until, 0);
+  steel.addColorStop(0, "#4a4970");
+  steel.addColorStop(0.75, "#6f6e98");
+  steel.addColorStop(1, "#8d8cb8");
+  c.fillStyle = steel;
+  c.strokeStyle = INK;
+  c.lineWidth = 5;
+  upright(c, [from, head, sole], [until, head + 8, sole - 5]);
+  c.fillStyle = "#c9a24d";
+  c.lineWidth = 4;
+  for (const k of [0.14, 0.76]) {
+    c.beginPath();
+    c.roundRect(from - 9, head + (sole - head) * k, 22, 92, 7);
+    c.fill();
+    c.stroke();
+  }
 }
 
 function paintWalls() {
@@ -82,21 +148,8 @@ function paintWalls() {
   c.lineTo(x1 + 7, top - 7);
   c.lineTo(x1 + 7, foot - 20);
   c.stroke();
-  // The door itself, swung out: from here only its edge and a little more.
-  const leaf = c.createLinearGradient(x0, 0, x0 + 46, 0);
-  leaf.addColorStop(0, "#34345a");
-  leaf.addColorStop(1, "#55557e");
-  c.fillStyle = leaf;
-  c.strokeStyle = INK;
-  c.lineWidth = 5;
-  c.beginPath();
-  c.moveTo(x0 + 3, top + 3);
-  c.lineTo(x0 + 46, top + 74);
-  c.lineTo(x0 + 46, foot - 116);
-  c.lineTo(x0 + 3, foot - 18);
-  c.closePath();
-  c.fill();
-  c.stroke();
+  paintFrameDepth(c);
+  paintLeafEdge(c);
   return canvas;
 }
 

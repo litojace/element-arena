@@ -15,7 +15,7 @@ import {
   shadowOnBricks,
 } from "../roof-map";
 import { BOX, dressed, type Who } from "./dressed";
-import { partyHat } from "./party-hat";
+import { wornPartyHat } from "./party-hat";
 
 /** Pixels a unit of a drawing: a shadow's edge needs no more. */
 const DENSE = 4;
@@ -29,11 +29,6 @@ const POSES: Record<Who, { facing: Facing; sits: number; sways: number }> = {
   voltkit: { facing: "down", sits: 0.1, sways: 1.2 },
   coilemur: { facing: "down", sits: 0.1, sways: 1 },
   pyranda: { facing: "right", sits: 0.1, sways: 1.1 },
-};
-/** Where the birthday hat sits on Voltkit, a little crooked. */
-export const HAT: Record<"front" | "side", Parameters<typeof partyHat>[0]> = {
-  front: { x: 104, y: 44, turned: 9 },
-  side: { x: 90, y: 45, turned: -7 },
 };
 /** The Sproutling is this high, in units. */
 const PIP_TALL = 0.8,
@@ -109,7 +104,7 @@ export async function paintShadows(color: string) {
       name,
       ...outlineOf(
         await dressed(name, POSES[name].facing, DENSE, {
-          over: name === "voltkit" ? partyHat(HAT.front) : "",
+          over: name === "voltkit" ? wornPartyHat("front") : "",
         }),
         color,
       ),

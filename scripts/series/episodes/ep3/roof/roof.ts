@@ -22,8 +22,6 @@ import { drawSky } from "./city";
 import { drawGlow, farGlows, nightLight, roofGlows, type Glow } from "./night";
 import {
   type RoofState,
-  type Piece,
-  nearOf,
   cityBehind,
   signsBehind,
   undersides,
@@ -33,6 +31,7 @@ import {
   blockPieces,
   standingPieces,
 } from "./pieces";
+import { nearOf, type Piece } from "./near";
 
 /** Below the floor, upside down: what the wet roof mirrors. */
 type Seen = Surface & Pick<Piece, "foot">;

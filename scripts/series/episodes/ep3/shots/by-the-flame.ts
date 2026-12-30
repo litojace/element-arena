@@ -223,7 +223,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         volt: {
           ...{ mood: "ashamed", gaze: "left" },
           arms: [arm("armL", FRONT.lap), arm("armR", FRONT.up)],
-          before: [hatOn(ready.hat, { turn: 24 })],
+          before: [hatOn(ready.hat)],
           act: (s) => tilts(s, -4),
         },
         pyra: { facing: "left" },

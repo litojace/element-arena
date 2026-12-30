@@ -92,7 +92,7 @@ export const sleeping = (
           { art: metal.spoon, along: 0.9, off: [6, 0], turn: 30 },
         ]),
         forearmsOver,
-        hatOn(hat, { x: 3, turn: 12 }),
+        hatOn(hat),
       ],
     },
     {

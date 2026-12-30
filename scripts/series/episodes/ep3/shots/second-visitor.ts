@@ -8,7 +8,7 @@ import type { Actor } from "../cast/roof-actors";
 import { bagOnArm } from "../props/bag-on-arm";
 import { badgeOnTip } from "../props/badge-on-tip";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
-import { BACK_ON, hatOn } from "../props/hat-on";
+import { hatOn } from "../props/hat-on";
 import { inkOnFloor, type Spill } from "../props/ink-on-floor";
 import type { RoofThings } from "../props/roof-things";
 import { roundThePipe } from "../props/round-the-pipe";
@@ -48,7 +48,7 @@ export const riders = ({ hat, bag }: RoofThings, sunk: number): Actor[] => {
       ...{ at: { x: -8.6, y: -0.53, up }, mood: "gentle", mouth: "shut" },
       arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
       // (It put it back on in shot 53.)
-      before: [hatOn(hat, BACK_ON)],
+      before: [hatOn(hat)],
     },
   ];
 };

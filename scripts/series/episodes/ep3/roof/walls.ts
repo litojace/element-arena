@@ -17,7 +17,6 @@ import {
   boards,
   grain,
   iron,
-  rivet,
   shade,
   type Area,
   type Pen,
@@ -278,45 +277,6 @@ export const paintSide = (deep: number, tall: number, seed: number) =>
       h = tall * CM;
     wetBricks(c, { x: 0, y: 0, w, h }, seed);
     coping(c, { x: 0, y: 0, w, h: 12 });
-  });
-
-/** A leaf of iron with a keyhole big enough to look through. */
-export const paintIronDoor = (w: number, h: number, color: string) =>
-  painted(w, h, 5, (c) => {
-    iron(c, { x: 0, y: 0, w, h }, 81, color);
-    c.strokeStyle = INK;
-    c.lineWidth = EDGE;
-    c.strokeRect(0.5, 0.5, w - 1, h - 1);
-    for (const [y, tall] of [
-      [12, h * 0.36],
-      [h * 0.36 + 24, h * 0.64 - 36],
-    ]) {
-      c.fillStyle = "rgba(16,12,30,.28)";
-      c.fillRect(10, y, w - 20, tall);
-      c.fillStyle = "rgba(230,230,255,.2)";
-      c.fillRect(10, y + tall - 1.4, w - 20, 1.4);
-      c.lineWidth = SEAM;
-      c.strokeRect(10, y, w - 20, tall);
-    }
-    for (let y = 6; y < h; y += (h - 12) / 6)
-      for (const x of [5, w - 5]) rivet(c, x, y, 1.8);
-    // Lever and keyhole, on the side away from the hinges.
-    const x = 17,
-      y = h * 0.62;
-    c.fillStyle = "#c9a24d";
-    c.beginPath();
-    c.roundRect(x - 6, y - 14, 12, 34, 4);
-    c.fill();
-    c.stroke();
-    c.beginPath();
-    c.roundRect(x - 3, y - 9, 20, 5, 2.5);
-    c.fill();
-    c.stroke();
-    c.fillStyle = "#120c1a";
-    c.beginPath();
-    c.arc(x, y + 7, 2.6, 0, 7);
-    c.fill();
-    c.fillRect(x - 1.1, y + 7, 2.2, 7.5);
   });
 
 /** Coilemur's room behind the door: warm boards, shelves of lost metal. */

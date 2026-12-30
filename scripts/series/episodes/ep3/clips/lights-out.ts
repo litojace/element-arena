@@ -3,7 +3,7 @@
 import { alive, blinks } from "../../../engine/acting";
 import { clamp, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
-import { hatOn } from "../props/hat-on";
+import { hatOn, SLIPPED } from "../props/hat-on";
 import { furBall } from "../props/puffball";
 import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { SHINES_FROM_THE_DOOR, SHORT_CIRCUIT } from "../shots/short-circuit";
@@ -27,7 +27,7 @@ const nightAt = (t: number): Night => {
 const BEAD = 0.45;
 const ROW_BY_ROW: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 35),
-  seconds: 3,
+  seconds: 2.9,
   moves(t) {
     const dims = ease(t, GOES_OUT.open, 1.5);
     return {
@@ -68,9 +68,7 @@ const OOPS_IN_THE_DARK: Clip = {
           glows: 0.5 * comes,
           mouth: saying(OOPS, t, "small" as const, "worried"),
           behind: [furBall(0.2 + Math.min(t, HAT_SLIPS[0]) * 0.3)],
-          before: [
-            hatOn(hat, { x: mix(1, 10, slips), turn: mix(8, 34, slips) }),
-          ],
+          before: [hatOn(hat, SLIPPED * slips)],
           act(s) {
             alive(s, t, 3.2, 0.7 * stirs);
             tilts(s, 4 * ease(t, ...LOOKS_AT_IT));

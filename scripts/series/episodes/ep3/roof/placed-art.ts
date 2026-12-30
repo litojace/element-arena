@@ -2,7 +2,7 @@
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Lens, Place } from "../../ep2/kitchen/lens";
 import { CM, lying, standing } from "../../ep2/kitchen/surfaces";
-import { nearOf, type Piece } from "./pieces";
+import { nearOf, type Piece } from "./near";
 
 /** What is put on the roof, for whatever lens looks at it. */
 export type Thing = (lens: Lens) => Piece[];

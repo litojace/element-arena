@@ -6,7 +6,7 @@
 import { newCanvas } from "../../../engine/paint";
 import { facingUs } from "../../ep2/kitchen/surfaces";
 import { HOUSE } from "../roof-map";
-import type { Piece } from "../roof/pieces";
+import type { Piece } from "../roof/near";
 import type { Shadow } from "./five-shadows";
 
 /** Pixels a unit of the wall. */

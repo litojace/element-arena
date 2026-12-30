@@ -8,7 +8,7 @@ import type { Actor } from "../cast/roof-actors";
 import { changed } from "../clips/changed";
 import { coilTail, type CoilTail } from "../props/coil-tail";
 import { foldedQuilt } from "../props/folded-quilt";
-import { asWorn, BACK_ON, hatOn } from "../props/hat-on";
+import { asWorn, hatOn } from "../props/hat-on";
 import { oneEyeShut } from "../props/one-eye-shut";
 import type { RoofThings } from "../props/roof-things";
 import { DAWN } from "../roof/night";
@@ -263,7 +263,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
             arm("armL", FRONT.hangs),
             { ...arm("armR", { upper: 78, fore: 152 }), layer: "over" },
           ],
-          before: [hatOn(hat, BACK_ON)],
+          before: [hatOn(hat)],
           act: (s) => tilts(s, 4),
         },
         coilemur(SHAKEN, {
@@ -286,7 +286,7 @@ export const MORNING_SHOTS: readonly RoofShot[] = [
           ...{ id: "voltkit", facing: "down", tail: TAILS.low },
           ...{ at: UP.voltkit, mood: "gentle" },
           ...{ mouth: "shut", gaze: "right" },
-          before: [hatOn(hat, BACK_ON)],
+          before: [hatOn(hat)],
         },
         coilemur(BOLT_UPRIGHT, {
           ...{ mood: "surprised", mouth: "open" },

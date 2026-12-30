@@ -7,7 +7,7 @@ import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix, swings } from "../../../engine/time";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import { coilTail } from "../props/coil-tail";
-import { BACK_ON, hatOn } from "../props/hat-on";
+import { hatOn, hatOnItsWay } from "../props/hat-on";
 import type { RoofThings } from "../props/roof-things";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import {
@@ -154,12 +154,14 @@ const HANDS_IT_BACK: Clip = {
 const TEN_MINUTES = lineIn(53, "ep3-24-voltkit"),
   PUTS_ON = [0.3, 0.78] as const;
 /** From before its belly, past the side of its head, on to it. */
-const hatOnItsWay = (hat: RoofThings["hat"], k: number) =>
-  hatOn(hat, {
-    x: BACK_ON.x + 30 * Math.sin(Math.PI * k),
-    up: mix(-29, 25.5, k) + 8 * Math.sin(Math.PI * k),
-    turn: BACK_ON.turn + 26 * Math.sin(Math.PI * k),
-  });
+const putsOn = (hat: RoofThings["hat"], k: number) =>
+  k >= 1
+    ? hatOn(hat)
+    : hatOnItsWay(hat, {
+        right: 30 * Math.sin(Math.PI * k),
+        over: mix(-54.5, 0, k) + 8 * Math.sin(Math.PI * k),
+        turn: 26 * Math.sin(Math.PI * k),
+      });
 const HAT_BACK_ON: Clip = {
   shot: shotOf(MORNING_SHOTS, 53),
   seconds: 4,
@@ -180,7 +182,7 @@ const HAT_BACK_ON: Clip = {
           gaze: t < PUTS_ON[0] + 0.1 ? "down" : undefined,
           mouth: saying(TEN_MINUTES, t, "shut" as const, "gentle"),
           tail: swaying(TAILS.low, t, 5),
-          before: [hatOnItsWay(hat, k)],
+          before: [putsOn(hat, k)],
           arms: [
             arm(
               "armL",

@@ -424,7 +424,7 @@ export const SHOTS: readonly Shot[] = [
       light: "going-dark",
       sound:
         "No music. The neon hum slides down and dies; one clack a row, each farther and lower; then a whole second of rain alone, nearer than before",
-      quiet: 3,
+      quiet: 2.9,
     },
     {
       ...{ from: "close", at: 7, wide: 1.8 },
@@ -459,7 +459,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The still one",
       sound:
         "The low note goes on; the ink tune's second bow; the rain a little thinner; NO accent on the fifth shadow",
-      quiet: 2,
+      quiet: 1.8,
     },
     {
       ...{ key: "drop", from: "facing", at: 6.1, wide: 3.4 },
@@ -502,7 +502,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Mossloth settling",
       sound: "Slow steps; no music; the box set down",
       pose: "sits-box-between",
-      quiet: 2.2,
+      quiet: 2,
     },
     {
       ...{ key: "knock", from: "close", at: 6, wide: 1.7 },
@@ -550,7 +550,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "Pyranda's bubble",
       sound: "Music box; two snores that answer each other; drips",
       pose: "asleep-on-tail",
-      quiet: 2.4,
+      quiet: 2.2,
     },
   ]),
   ...inPart("Number seven", "dawn", [
@@ -708,7 +708,7 @@ export const SHOTS: readonly Shot[] = [
       subject: "The words, above y 1248",
       sound: "The dark note; one hit a phrase; the last note hangs",
       pose: "arms-round-pipe",
-      quiet: 6.7,
+      quiet: 8.47,
     },
   ]),
 ];

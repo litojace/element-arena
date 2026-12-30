@@ -40,7 +40,7 @@ const onItsWay = (a: Place, b: Place, k: number): Place => ({
 });
 const SITS_DOWN: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 42),
-  seconds: 2.2,
+  seconds: 2,
   moves(t, { who, lights }) {
     const placeOf = (id: Actor["id"]) => who.find((it) => it.id === id)!.at,
       to = placeOf("mossloth"),

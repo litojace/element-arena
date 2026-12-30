@@ -10,9 +10,9 @@ import { drawRain } from "../roof/rain";
 import { createRoof } from "../roof/roof";
 import { THE_WALL } from "../roof/views";
 import { BOX, LOOKS, dressed, type Who } from "./dressed";
-import { HAT, paintShadows, type Shadow } from "./five-shadows";
+import { paintShadows, type Shadow } from "./five-shadows";
 import { createShadowLayer } from "./shadows-on-bricks";
-import { partyHat } from "./party-hat";
+import { partyHat, WORN, wornPartyHat } from "./party-hat";
 import { takeOffVoltkitsHat } from "./voltkit-coat";
 
 const PAPER = "#b9c0d6",
@@ -52,6 +52,9 @@ function write(
   c.fillText(text, x, y);
 }
 
+/** The birthday hat on Voltkit; from the back no elastic shows. */
+const hatFrom = (label: (typeof VIEWS)[number][0]) =>
+  label === "back" ? partyHat(WORN.front) : wornPartyHat(label);
 /** One champion from front, side and back; small below, as in a wide shot. */
 async function sheetOf(who: Who, name: string, hatted = false): Promise<Drawn> {
   const w = BOX.w * DENSE,
@@ -59,7 +62,7 @@ async function sheetOf(who: Who, name: string, hatted = false): Promise<Drawn> {
     { canvas, c } = page(w * VIEWS.length, h + 330, PAPER);
   for (const [i, [label, side]] of VIEWS.entries()) {
     const picture = await dressed(who, side, DENSE, {
-      over: hatted ? partyHat(HAT[label === "side" ? "side" : "front"]) : "",
+      over: hatted ? hatFrom(label) : "",
     });
     c.save();
     c.translate(i * w, 50);

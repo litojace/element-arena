@@ -222,7 +222,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "45": [one("rustle", 0.17, "far", { for: 0.38 })],
   "46": all("pats", [0.1, 0.39, 0.69, 0.95], "under"),
   "47": [
-    one("sleep-breath", 0, "under", { for: 2.4 }),
+    one("sleep-breath", 0, "under", { for: 2.2 }),
     ...all("drip", [0.55, 1.7], "far"),
   ],
   "48": [
