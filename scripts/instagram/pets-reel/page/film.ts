@@ -24,6 +24,9 @@ export const frame = async (t: number) => {
 };
 /** The 9:16 story still: the last frame, its words lowered under the story's top bar. */
 export const story = async (t: number) => jpeg((await ready()).frame(t, 60));
+/** TikTok's cut: the same film with nothing of an ad at its end. */
+export const clean = async (t: number) =>
+  jpeg((await ready()).frame(t, 0, true));
 /** Moments side by side: `box` (x, y, w, h) of each frame at `scale`. */
 export async function strip(o: {
   times: number[];

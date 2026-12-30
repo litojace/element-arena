@@ -128,10 +128,19 @@ export async function makeGag5() {
     g.stroke();
   };
   let tNow = 0;
+  // Without the end card (TikTok's cut) the joke goes on: they hop together,
+  // twice, the pup on its pad and Tidefin beside it, and end on a cheer.
+  const TOGETHER = [G5.end + 0.3, G5.end + 1.02];
+  const cleanCue = (t: number): PetCue => {
+    const from = G5.end + 0.3;
+    if (t < from || t > from + 1.44) return cue(t);
+    const p = ((t - from) / 0.72) % 1;
+    return { speed: 0, flip: false, view: "front", trick: "cheer", trickP: p };
+  };
 
   return {
     length: G5.end,
-    frame(g: G, t: number) {
+    frame(g: G, t: number, clean = false) {
       tNow = t;
       plaza.ground(g, VIEW);
       // The pad's glow, pulsing as in the Plaza.
@@ -141,7 +150,16 @@ export async function makeGag5() {
       g.fill();
       ring(g, G5.launch);
       ring(g, G5.bounce + 0.05);
+      if (clean) for (const b of TOGETHER) ring(g, b + 0.05);
       const c = champ(t);
+      if (clean) {
+        hop(c.pose, t, TOGETHER, 15, 0.42);
+        // Its arms wave as it cheers.
+        const wave =
+          0.3 * Math.sin((t - G5.end) * 15) * ease(t, G5.end, G5.end + 0.3);
+        c.pose.armL += wave;
+        c.pose.armR += wave;
+      }
       const up = (pad.y - c.at.y) / rise;
       roundShadow(
         g,
@@ -152,13 +170,18 @@ export async function makeGag5() {
       );
       const px = pupX(t),
         py = pupY(t),
-        h = pupHop(t);
+        h =
+          pupHop(t) +
+          (clean
+            ? TOGETHER.reduce((a, b) => a + 120 * arc(t, b + 0.05, 0.5), 0)
+            : 0);
       roundShadow(g, px, py + 2, PET * 0.3 * (1 - h / 600), 1 - h / 500);
       // Whoever stands lower on the screen is nearer, drawn last.
       const drawChamp = () => {
         drawFilmRig(g, c.rig, c.pose, c.at);
       };
-      const drawPup = () => pup.draw(g, t, cue, px, py, PET, { hop: h });
+      const drawPup = () =>
+        pup.draw(g, t, clean ? cleanCue : cue, px, py, PET, { hop: h });
       if (py > c.at.y) {
         drawChamp();
         drawPup();

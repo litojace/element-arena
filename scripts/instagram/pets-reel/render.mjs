@@ -98,17 +98,21 @@ try {
     rmSync(frames, { recursive: true, force: true });
     mkdirSync(frames);
     const all = Math.round(FPS * LENGTH);
-    let next = 0;
+    // TIKTOK=<frame>: TikTok's cut, from the frame where it first differs.
+    let next = Number(process.env.TIKTOK ?? 0);
+    const what = process.env.TIKTOK ? "clean" : "frame";
     await Promise.all(
       Array.from({ length: HANDS }, async () => {
         const call = await open();
         for (let i = next++; i < all; i = next++)
           writeFileSync(
             join(frames, `${String(i).padStart(4, "0")}.jpg`),
-            await call("frame", i / FPS),
+            await call(what, i / FPS),
           );
       }),
     );
+    // Its earlier frames are the approved film's: put together by hand.
+    if (process.env.TIKTOK) process.exit(0);
     const sound = SONG
       ? [
           ...["-ss", String(SONG_FROM), "-t", String(LENGTH), "-i", SONG],
