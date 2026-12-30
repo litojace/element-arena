@@ -198,9 +198,13 @@ decides, merges and coordinates on its own, without waiting to be asked:
   Vietnamese, short, the state first, then the task, with its PR or issue
   number: ĐANG LÀM (working), CHỜ BẠN DUYỆT or CHỜ BẠN THỬ (the owner must
   answer), ĐÃ HẸN GIỜ (scheduled), CHỜ LƯỢT (waiting for its turn), CHỜ
-  2.0, HOÃN or TẠM DỪNG (parked), XONG (done), ĐANG RẢNH (free). The 🟣
+  2.0, HOÃN or TẠM DỪNG (parked), ĐANG RẢNH (free). The 🟣
   and 🔴 prefixes stay in front: "🟣 OPUS HIGH · CHỜ LƯỢT GỘP · Đòn kết
-  liễu theo boss (#1667)".
+  liễu theo boss (#1667)". A session whose work is finished and merged
+  starts its title with a green ✅ DONE (owner, 29 Dec: "session nào xong
+  thì m cho có icon DONE màu xanh lá cho t biết nha"), in place of any 🟣
+  or 🔴: "✅ DONE · Đổi tên 1.000 xu (#2085)". Never while a PR of its own
+  waits to merge, or it owes a check or an answer.
 
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
