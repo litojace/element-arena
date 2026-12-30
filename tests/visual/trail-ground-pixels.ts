@@ -1,6 +1,25 @@
+import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import cut from "../../apps/client/src/story/world/trail/painted/pieces.json";
 import { PAINTED_DIR } from "../../scripts/trail-paint/inputs.mjs";
+
+/** Where each modeled picture was cut: every piece's file, and its box in
+ *  percent of the picture. Read, not imported: Node wants an attribute on a
+ *  JSON import that the game's own code goes without. */
+const CUT = JSON.parse(
+  readFileSync(`${PAINTED_DIR}pieces.json`, "utf8"),
+) as Record<
+  string,
+  {
+    aspect: number;
+    pieces: {
+      file: string;
+      left: number;
+      width: number;
+      top: number;
+      height: number;
+    }[];
+  }
+>;
 
 /** A place on a trail's ground, in its layout's own units: its middle. */
 export interface Patch {
@@ -29,9 +48,7 @@ export async function lookAtGround(
   width: number,
   patches: readonly Patch[],
 ): Promise<PatchLook[]> {
-  const picture = (cut as Record<string, (typeof cut)["trail-c1-ground"]>)[
-    name
-  ];
+  const picture = CUT[name];
   if (!picture) throw new Error(`no modeled picture is named "${name}"`);
   const height = width / picture.aspect;
   // Every piece's box in the layout's units.
