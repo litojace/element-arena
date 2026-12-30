@@ -73,6 +73,8 @@ export const TAKE = {
   /** From one ultimate's cast to the next: about 1.3 s of show, 1.5 of fight. */
   betweenUlts: 2.8,
   betweenFalls: 2,
+  /** Share of the time somebody hurt stays in the healing spring they opened. */
+  inSpring: 0.85,
   /** Ticks into the ultimate that the film opens on. */
   intoUlt: 8,
 };

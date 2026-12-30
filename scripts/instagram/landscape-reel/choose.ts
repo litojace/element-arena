@@ -39,6 +39,12 @@ function stretch(round: CastRound, from: number): Stretch | null {
   const falls = Math.min(...gaps(kos.map(([t]) => t)));
   if (falls < TAKE.betweenFalls) return null;
 
+  // Nobody hurt walks out of their own healing spring (owner, 29 Dec).
+  const springs = round.springs.filter(([t]) => t >= from && t <= to);
+  const inside = springs.filter(([, , inside]) => inside).length;
+  const stayed = springs.length ? inside / springs.length : 1;
+  if (stayed < TAKE.inSpring) return null;
+
   const second = kos[2][1];
   const duel = kos[1][0];
   const low = Math.min(...hp.slice(from).map((now) => now[winner]));
@@ -66,6 +72,7 @@ function stretch(round: CastRound, from: number): Stretch | null {
     winnersUlt: ults.some(([t, i]) => i === winner && t > duel) ? 8 : 0,
     casters:
       4 * new Set(ults.filter(([t]) => t >= from).map(([, i]) => i)).size,
+    spring: Math.min(25, 4 * s(inside)),
     wide: -Math.max(0, wide - 450) / 15,
   };
   return {

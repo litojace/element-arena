@@ -3,8 +3,9 @@
  * with no drawing and writes down each deciding round where at least three of
  * the four needed only that round to win the match.
  *
- *   npx tsx scripts/instagram/landscape-reel/cast.ts <seed> <matches> <out.json>
+ *   npx tsx scripts/instagram/landscape-reel/cast.ts <seed> <matches> <out.json> [champion]
  *
+ * With a champion, every match has it.
  * choose.ts then finds the best stretch among them.
  */
 import { writeFileSync } from "node:fs";
@@ -22,7 +23,10 @@ const [seed, matches, out] = [
   Number(process.argv[3]),
   process.argv[4],
 ];
-if (!out) throw new Error("cast: <seed> <matches> <out.json>");
+if (!out) throw new Error("cast: <seed> <matches> <out.json> [champion]");
+const always = FIGHTER_IDS.find((id) => id === process.argv[5]);
+if (process.argv[5] && !always)
+  throw new Error(`cast: no champion "${process.argv[5]}"`);
 
 /** A match longer than this many ticks is not worth waiting for. */
 const LONGEST = RULES.tick * 60 * 15;
@@ -35,12 +39,14 @@ const rand = () => (lcg = (lcg * 1664525 + 1013904223) >>> 0) / 4294967296;
 const kept: CastRound[] = [];
 for (let match = 0; match < matches; match++) {
   const pool = [...FIGHTER_IDS];
+  if (always) pool.splice(pool.indexOf(always), 1);
   const of: Match = {
     seed,
     match,
-    picks: Array.from(
-      { length: 4 },
-      () => pool.splice(Math.floor(rand() * pool.length), 1)[0],
+    picks: Array.from({ length: 4 }, (_, seat) =>
+      always && seat === 1
+        ? always
+        : pool.splice(Math.floor(rand() * pool.length), 1)[0],
     ),
     arena: ARENA_ROTATION[Math.floor(rand() * ARENA_ROTATION.length)],
   };
