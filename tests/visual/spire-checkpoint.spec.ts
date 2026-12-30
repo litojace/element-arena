@@ -95,7 +95,7 @@ async function blessingsFit(page: Page, s: (typeof SIZES)[number]) {
   const cards = page.locator(".rites-screen [data-raid-rite]");
   await expect(cards).toHaveCount(3);
   inSafe(await boxOf(page, ".rites-screen .rites-head"), s, "heading");
-  inSafe(await boxOf(page, ".rites-screen .raid-rite-options"), s, "cards");
+  inSafe(await boxOf(page, ".rites-screen .choice-cards"), s, "cards");
   const title = await boxOf(page, ".rites-screen .rites-title");
   const pips = await boxOf(page, ".rites-screen .rites-pips");
   expect(inside(pips, title), "pips inside the title").toBe(true);
@@ -250,7 +250,7 @@ for (const s of SIZES)
           els.map((e) => Number(getComputedStyle(e).opacity)),
         ),
       ).toEqual([1, 1, 1]);
-      for (const part of [".raid-rite-icon", ".raid-rite-copy"])
+      for (const part of [".cc-art", ".cc-name", ".cc-text"])
         for (const o of await tiles.evaluateAll(
           (els, part) =>
             els.map((e) =>

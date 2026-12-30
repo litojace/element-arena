@@ -49,7 +49,7 @@ async function cards(page: Page, deal: (typeof DEALS)[keyof typeof DEALS]) {
     w.__spireArena.deadline = w.__spireArena.time + 20;
     w.__spireStep(0.04);
   }, deal);
-  await expect(page.locator(".spire-blessings > button")).toHaveCount(3);
+  await expect(page.locator(".is-spire .choice-card")).toHaveCount(3);
   await settle(page);
 }
 
@@ -83,24 +83,26 @@ for (const size of SIZES)
         for (const [name, deal] of Object.entries(DEALS)) {
           await cards(page, deal);
           await snap(page, info, `rares-${name}-${size.name}-${lang}`);
-          const options = await box(page, ".spire-blessings");
+          const options = await box(page, ".is-spire .choice-cards");
           for (const card of await page
-            .locator(".spire-blessings > button")
+            .locator(".is-spire .choice-card")
             .all()) {
             const edge = (await card.boundingBox())!;
             expect(inside(edge, options)).toBe(true);
             // Clear of the gold rim (3 px) and 8 px of air inside it.
-            const words = (await card
-              .locator(".raid-rite-copy")
-              .boundingBox())!;
-            expect(
-              Math.min(
-                words.x - edge.x,
-                edge.x + edge.width - words.x - words.width,
-                edge.y + edge.height - words.y - words.height,
-              ),
-              `${name}: the words' room on their card`,
-            ).toBeGreaterThanOrEqual(10.5);
+            for (const part of await card
+              .locator(".cc-name, .cc-text, .cc-note")
+              .all()) {
+              const words = (await part.boundingBox())!;
+              expect(
+                Math.min(
+                  words.x - edge.x,
+                  edge.x + edge.width - words.x - words.width,
+                  edge.y + edge.height - words.y - words.height,
+                ),
+                `${name}: the words' room on their card`,
+              ).toBeGreaterThanOrEqual(10.5);
+            }
           }
           await expectMarksWhole(page, `rares-${name}-${lang}-${size.name}`);
           expect(

@@ -470,59 +470,6 @@ body:has(.battle-chat:not([hidden]))
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-/* ---- The Spire's blessings (spire-ui.ts): three tiles in a row, each
-   the blessing's badge, its name (with its stack, ×2), the full effect and
-   its tag, in the Spire's violet (spire-battle.css sets --rite-color). ---- */
-/* Three tiles as tall as they need (with room to tap), centred: a single
-   row stretched to the screen's height left them mostly empty. */
-#arena-overlay#arena-overlay.is-rites .spire-blessings {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: auto;
-  align-self: center;
-  height: auto;
-}
-#arena-overlay#arena-overlay.is-rites .spire-blessings > button {
-  min-height: clamp(96px, 34vh, 300px);
-  padding-block: 14px;
-}
-#arena-overlay#arena-overlay.is-rites .spire-blessings .raid-rite-icon {
-  --art-w: 72px;
-  --art-h: 72px;
-}
-#arena-overlay#arena-overlay.is-rites .spire-blessings .raid-rite-icon > svg {
-  padding: 14px;
-  box-sizing: border-box;
-  color: #efe9ff;
-}
-#arena-overlay#arena-overlay.is-rites .spire-blessings .raid-rite-copy > b {
-  margin: 0;
-  color: var(--rite-color);
-  font: 800 calc(var(--name-size, 24px) * var(--text-scale, 1)) / 1.05
-    var(--font-display);
-  text-align: center;
-  text-transform: uppercase;
-  overflow-wrap: normal;
-}
-#arena-overlay#arena-overlay.is-rites .spire-blessings .spire-stack {
-  font-family: var(--font-body);
-  letter-spacing: 0;
-  vertical-align: middle;
-}
-#arena-overlay#arena-overlay.is-rites
-  .spire-blessings
-  .raid-rite-copy
-  > small:not(.spire-blessing-tag) {
-  min-height: 0;
-  max-width: 30ch;
-  color: #eaf1ff;
-  font: 600 calc(var(--trigger-size, 14px) * var(--text-scale, 1)) / 1.35
-    var(--font-body);
-  text-align: center;
-  overflow-wrap: normal;
-}
-#arena-overlay#arena-overlay.is-rites .spire-blessings .spire-blessing-tag {
-  text-align: center;
-}
 #arena-overlay#arena-overlay.is-rites .rites-foot > span:not([class]) {
   color: #c9d6ea;
   font: 700 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-body);
@@ -541,24 +488,6 @@ body:has(.battle-chat:not([hidden]))
   > :is(.raid-team-builds, .spire-team) {
   top: auto;
   max-height: calc(100% - var(--pad-t) - var(--pad-b) - 54px);
-}
-@media (max-height: 599px) {
-  #arena-overlay#arena-overlay.is-rites .spire-blessings .raid-rite-icon {
-    --art-w: 52px;
-    --art-h: 52px;
-  }
-  #arena-overlay#arena-overlay.is-rites .spire-blessings .raid-rite-icon > svg {
-    padding: 10px;
-  }
-}
-@media (max-height: 350px) {
-  #arena-overlay#arena-overlay.is-rites .spire-blessings .raid-rite-icon {
-    --art-w: 40px;
-    --art-h: 40px;
-  }
-  #arena-overlay#arena-overlay.is-rites .spire-blessings .raid-rite-icon > svg {
-    padding: 7px;
-  }
 }
 
 /* ---- Sizes. Tall screens get the biggest tiles and the chapter tip;

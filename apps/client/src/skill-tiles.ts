@@ -1,10 +1,11 @@
 /**
- * The skill and rite tiles as the game shows them: pictures painted once by
+ * The skill, rite and blessing tiles as the game shows them: pictures painted once by
  * scripts/skill-tiles from the drawings in skill-things/ (docs/skill-tiles.md).
  * The drawings themselves never reach the game.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { RaidRite } from "../../../packages/shared/src/raid";
+import type { SpireBlessingId } from "../../../packages/shared/src/spire";
 import { pictureReady } from "./art/picture-ready";
 
 const painted = import.meta.glob<string>("./skill-things/painted/*.webp", {
@@ -40,6 +41,9 @@ export function skillTile(name: string) {
 }
 export const raidRiteTile = (id: RaidRite) =>
   picture(`rite-${id}`, `data-rite-picture="${id}"`)!;
+
+export const blessingTile = (id: SpireBlessingId) =>
+  picture(`blessing-${id}`, `data-blessing-picture="${id}"`)!;
 
 /** Each picture asked for, and whether it has come (or can't be had). */
 const asked = new Map<string, { done: boolean }>();
