@@ -4,10 +4,11 @@
  *   npx tsx scripts/series/check-steps.mts [from to]
  * Every frame. Fails where a foot that is down drifts over the ground, or a
  * body does on feet that do not step; and where a walk leaves the ground, or
- * a run never does. It lists the slides that are meant.
+ * a run never does. It lists the slides that are meant (drifts-meant.ts).
  */
 import type { Feet } from "./engine/measure-steps";
 import { FPS } from "./engine/scene";
+import { driftMeant } from "./episodes/ep1/drifts-meant";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
@@ -58,9 +59,11 @@ function ends(name: string) {
     Math.hypot(down.x[1] - down.x[0], down.y[1] - down.y[0]) / down.tall;
   worst = Math.max(worst, drift);
   if (drift <= DRIFTS) return;
-  wrong++;
+  // (A name is whose foot, or whose body, it is.)
+  const meant = driftMeant(name.split("'s ")[0], down, drift);
+  if (!meant) wrong++;
   console.log(
-    `WRONG ${down.from.toFixed(2)}-${down.to.toFixed(2)} s, ${name}: drifts ${(drift * 100).toFixed(0)}% of its height while it is down`,
+    `${meant ? "meant" : "WRONG"} ${down.from.toFixed(2)}-${down.to.toFixed(2)} s, ${name}: drifts ${(drift * 100).toFixed(0)}% of its height while it is down${meant ? ` (${meant.why})` : ""}`,
   );
 }
 function goesOn(
