@@ -577,7 +577,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.grumblecrag": "山はまだそびえている",
   "raid.result.soloAgain": "同じキャラと挑戦 · 秘儀は選び直し",
   "raid.result.teamAgain": "{n}/{all} 準備OK · 全員そろったら再挑戦",
-  "raid.result.exit": "メニューへ",
   "raid.result.change": "設定を変える",
   "raid.result.changeLabel": "キャラか挑戦を変える",
   "raid.result.waiting": "待機中…",

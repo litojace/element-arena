@@ -52,7 +52,7 @@ const lines: Lines<typeof results> = {
 
   "results.coins.label": "コイン",
   "results.coins": "{n}コイン",
-  "results.coins.gain": "+{n}コイン",
+  "results.coins.gain": "[coins]+{n}コイン[/coins]",
 
   "results.levelup.title": "レベル{level}",
   "results.levelup.unlocked": "解放：{list}",
@@ -169,7 +169,7 @@ const lines: Lines<typeof results> = {
   "results.end.details": "詳細",
   "results.end.close": "閉じる",
   "results.end.room": "部屋へ",
-  "results.end.menu": "メニューへ",
+  "results.end.lobby": "ロビーへ",
   "results.end.waiting": "待機中…",
   "results.end.ready": "{n}/{total} 準備OK",
   "results.end.fromFloor": "{floor}階から",

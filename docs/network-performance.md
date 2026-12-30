@@ -2223,13 +2223,14 @@ only shares mean anything; main efc72df):
 | Goldmend III                      | 109 of 530   | halo bands 58, its turning ornaments 35, ground ring 48, particles 31              |
 | Void Knight III                   | 88 of 529    | ground rune circle 74, orbiting shards 45, rune seal 21, smoke and sparks about 20 |
 
-(The layers of one row are measured one at a time and need not add up.)
+(The layers of one row are measured one at a time and need not add up. The
+Void Knight's orbiting shards were taken out on 30 Dec 2026.)
 
 **What is painted once** (`skins/ring-bake.ts`): what never turns and keeps
 its size and colour. The halo's light and bands, one picture for each view
 it stands in (facing the camera, away from it, edge-on to either side); a
 still ring on the ground, its alpha the frame's. What turns (fleurons,
-gems, diamonds, spokes, studs, rune ticks, the seal's runes, shards) is
+gems, diamonds, spokes, studs, rune ticks, the seal's runes) is
 still drawn live, so its strokes keep their width at every angle. A ring
 that grows or moves (a shockwave) is never a picture.
 

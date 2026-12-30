@@ -171,15 +171,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.shards.gainedOne": "虚空のカケラ+1 · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "虚空のカケラ+{got} · {fighter} {have}/{need}：ミシック解放OK",
-  "welcome.rival.beat": "ライバルに勝った！+{coins}コイン",
+  "welcome.rival.beat": "ライバルに勝った！[coins]+{coins}コイン[/coins]",
   "welcome.cup.points": "+{got}カップpt · 今週末{points}pt",
-  "welcome.cup.prize": "週末カップ：{place}位 · +{coins}コイン",
+  "welcome.cup.prize": "週末カップ：{place}位 · [coins]+{coins}コイン[/coins]",
   "welcome.cup.prizeShards":
-    "週末カップ：{place}位 · +{coins}コイン、虚空のカケラ+{shards}",
+    "週末カップ：{place}位 · [coins]+{coins}コイン[/coins]、虚空のカケラ+{shards}",
   "welcome.cup.prizeChampion":
-    "週末カップ優勝！+{coins}コイン、虚空のカケラ+{shards}、カップのフレームもゲット！",
-  "welcome.bounty.claimed": "賞金ゲット：+{coins}コイン",
-  "welcome.bounty.onYou": "{wins}連勝！賞金首になったよ：{coins}コイン",
+    "週末カップ優勝！[coins]+{coins}コイン[/coins]、虚空のカケラ+{shards}、カップのフレームもゲット！",
+  "welcome.bounty.claimed": "賞金ゲット：[coins]+{coins}コイン[/coins]",
+  "welcome.bounty.onYou":
+    "{wins}連勝！賞金首になったよ：[coins]{coins}コイン[/coins]",
   "welcome.guide.title": "はじめてガイド",
   "welcome.guide.kicker": "{count}/{total}",
   "welcome.guide.cardKicker": "はじめてガイド · {count}/{total}",

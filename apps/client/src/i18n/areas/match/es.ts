@@ -98,7 +98,6 @@ const lines: Lines<typeof match> = {
   "match.result.rematch": "Revancha",
   "match.result.changeFighter": "Cambiar luchador",
   "match.result.share": "Compartir",
-  "match.result.backMenu": "Volver al menú",
   "match.result.backLobby": "Volver a la sala",
   "match.result.shareFailed":
     "No se pudo crear la tarjeta de resultado en este navegador.",

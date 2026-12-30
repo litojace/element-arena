@@ -10,10 +10,10 @@ import { trailNow } from "../../apps/client/src/story/world/trail/trail-seen";
 import { TRAIL_TURNS } from "../../apps/client/src/story/world/trail/trail-turns";
 import { placeScenes } from "../../apps/client/src/story/world/trail/paint/trail-placement";
 import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
-import { PAINTED_DIR } from "../../scripts/trail-paint/inputs.mjs";
 import { settle, snap } from "./helpers";
 import { ALL_READ, comicsRead } from "./story-comics-read";
 import { openStoryMap, openTrail, pickStop } from "./story-trail-open";
+import { lookAtGround } from "./trail-ground-pixels";
 
 // Some places turn when their Keeper is won (trail-turns.ts): the sea comes
 // back over chapter 2's Flats, chapter 3's lanterns catch, chapter 5's Glare
@@ -74,9 +74,7 @@ const grounds = (page: Page) =>
   page
     .locator(".wt-ground-pic")
     .evaluateAll((all) =>
-      all.map((e) =>
-        (e as HTMLImageElement).src.includes("-before") ? "dark" : "lit",
-      ),
+      all.map((e) => (e.innerHTML.includes("-before") ? "dark" : "lit")),
     );
 
 /** Which of the trail's two grounds were downloaded. */
@@ -156,7 +154,9 @@ test.describe("the first look after Inkpurr is won", () => {
     await page.addInitScript(() => {
       const shown: number[] = ((window as any).__dark = []);
       const look = () => {
-        const dark = document.querySelector('.wt-ground-pic[src*="-before"]');
+        const dark = document.querySelector(
+          '.wt-ground-pic:has([src*="-before"])',
+        );
         if (dark) shown.push(Number(getComputedStyle(dark).opacity));
         requestAnimationFrame(look);
       };
@@ -206,7 +206,7 @@ test.describe("the first look after Inkpurr is won", () => {
     await page.waitForFunction(() => (window as any).__held.length > 0);
     const layers = await page.evaluate(() => {
       const all = [
-        ...document.querySelectorAll<HTMLImageElement>(
+        ...document.querySelectorAll<HTMLElement>(
           ".wt-far-pic, .wt-ground-pic",
         ),
       ];
@@ -214,11 +214,11 @@ test.describe("the first look after Inkpurr is won", () => {
         const { x, y, width, height } = e.getBoundingClientRect();
         return [x, y, width, height].map(Math.round);
       };
-      const isBefore = (e: HTMLImageElement) => e.src.includes("-before");
+      const isBefore = (e: Element) => e.innerHTML.includes("-before");
       return all
         .filter((e) => !isBefore(e))
         .map((own) => {
-          const cover = own.nextElementSibling as HTMLImageElement;
+          const cover = own.nextElementSibling!;
           return {
             covered: isBefore(cover),
             own: box(own),
@@ -262,33 +262,17 @@ test("Inkpurr on the gate is solid in both pictures", async ({ page }) => {
     (p) => p.kind === "yardGate",
   )!;
   await page.goto("/");
+  // Its forehead between its ears, above its gem.
+  const forehead = {
+    x: gate.x,
+    y: gate.y - 235.5 * gate.k,
+    width: 28 * gate.k,
+    height: 19 * gate.k,
+  };
   for (const name of ["trail-c3-ground", "trail-c3-ground-before"]) {
-    const least = await page.evaluate(
-      async ({ dir, name, w, x, y, k }) => {
-        const img = new Image();
-        img.src = `/@fs${dir}${name}.webp`;
-        await img.decode();
-        const s = img.naturalWidth / w;
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const c = canvas.getContext("2d")!;
-        c.drawImage(img, 0, 0);
-        // Its forehead between its ears, above its gem.
-        const wide = 28 * k,
-          [top, foot] = [y - 245 * k, y - 226 * k];
-        const px = c.getImageData(
-          (x - wide / 2) * s,
-          top * s,
-          wide * s,
-          (foot - top) * s,
-        ).data;
-        let least = 255;
-        for (let i = 3; i < px.length; i += 4) least = Math.min(least, px[i]);
-        return least;
-      },
-      { dir: PAINTED_DIR, name, w: frame.w, x: gate.x, y: gate.y, k: gate.k },
-    );
-    expect(least, name).toBeGreaterThan(250);
+    const [{ leastAlpha }] = await lookAtGround(page, name, frame.w, [
+      forehead,
+    ]);
+    expect(leastAlpha, name).toBeGreaterThan(250);
   }
 });

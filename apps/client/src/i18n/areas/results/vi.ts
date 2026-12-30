@@ -53,7 +53,7 @@ const lines: Lines<typeof results> = {
 
   "results.coins.label": "Xu",
   "results.coins": "{n} xu",
-  "results.coins.gain": "+{n} xu",
+  "results.coins.gain": "[coins]+{n} xu[/coins]",
 
   "results.levelup.title": "Cấp {level}",
   "results.levelup.unlocked": "Đã mở: {list}",
@@ -172,7 +172,7 @@ const lines: Lines<typeof results> = {
   "results.end.details": "Chi tiết",
   "results.end.close": "Đóng",
   "results.end.room": "Phòng chờ",
-  "results.end.menu": "Về menu",
+  "results.end.lobby": "Về sảnh",
   "results.end.waiting": "Đang chờ…",
   "results.end.ready": "{n}/{total} sẵn sàng",
   "results.end.fromFloor": "Từ tầng {floor}",

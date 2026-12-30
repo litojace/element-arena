@@ -14,7 +14,6 @@ export function meIn(s: Snapshot, myId: string, what: string): Fighter {
 export interface PartyWords {
   again: string;
   waitingLabel: string;
-  menu: string;
   setup: string;
   setupLabel: string;
 }
@@ -39,8 +38,8 @@ export function partyFoot(s: Snapshot, me: Fighter, words: PartyWords) {
     },
     leave: {
       id: "raid-exit",
-      label: t("results.end.menu"),
-      aria: words.menu,
+      label: t("results.end.lobby"),
+      aria: t("lobby.ui.back"),
     },
   };
   const setup: EndButton = {

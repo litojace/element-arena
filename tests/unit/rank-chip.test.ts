@@ -93,7 +93,9 @@ describe("what a rated match says about your rank", () => {
       rankNews(
         after({ rating: 1215, rank: "Tempest III", previousRank: "Flare I" }),
       ),
-    ).toBe("New tier: Tempest! Its title, 250 coins and a shield are yours.");
+    ).toBe(
+      "New tier: Tempest! Its title, [coins]250 coins[/coins] and a shield are yours.",
+    );
   });
   it("a step up inside the tier", () => {
     expect(
