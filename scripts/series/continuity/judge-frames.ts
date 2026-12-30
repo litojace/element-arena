@@ -77,7 +77,7 @@ export async function judged(folder: string, shot: string) {
     ...byFrame(once).flatMap(frameTold),
     ...again.map(
       (pops) =>
-        `  again  ${placeTold(pops[0])}: frames ${spans(pops.map((it) => it.frame))}`,
+        `  again  up to ${(100 * Math.max(...pops.map((it) => it.share))).toFixed(1)}% of the picture, ${placeTold(pops[0])}: frames ${spans(pops.map((it) => it.frame))}`,
     ),
     ...Object.entries(bare).map(
       ([what, frames]) => `  EDGE   ${what}: frames ${spans(frames)}`,
