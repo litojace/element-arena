@@ -73,7 +73,7 @@ const PYRANDA = {
   gone: 654,
   stands: 574,
   ducks: 585,
-  startled: 687,
+  startled: 669,
 } as const;
 /** The bag's middle, where it stands on the table; and where he pulls it, to be
  *  behind it. */
