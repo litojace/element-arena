@@ -495,11 +495,11 @@ for (const size of SIZES.filter((s) => s.name !== "short-phone"))
       // The rites screen (the whole screen, like the countdown).
       const cards = page.locator(".rites-screen [data-raid-rite]");
       await expect(cards).toHaveCount(3);
-      const draft = await box(page, ".rites-screen .raid-rite-options");
+      const draft = await box(page, ".rites-screen .choice-cards");
       for (const c of await cards.all()) {
         const b = await c.boundingBox();
         expect(b && inside(b, draft)).toBe(true);
-        const copy = await c.locator(".raid-rite-copy").boundingBox();
+        const copy = await c.locator(".cc-text").boundingBox();
         expect(copy && b && inside(copy, b)).toBe(true);
       }
       await expect(page.locator(".rites-screen .rites-kicker")).toHaveText(

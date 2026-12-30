@@ -75,49 +75,10 @@ body.battle-raid
   color: #c9b2ff;
 }
 
-/* Blessing cards: the rite cards (their layout), in the Spire's violet. */
-.raid-rite-options > button.spire-blessing-card {
-  --rite-color: #c9b2ff;
-  --rite-rgb: 167, 139, 255;
-}
-.spire-blessing-badge {
-  justify-self: center;
-}
-@media (max-width: 559px) {
-  .spire-blessing-badge {
-    justify-self: start;
-  }
-}
-.spire-blessing-badge > svg.spire-blessing-icon {
-  color: #e6dcff;
-  stroke-width: 1.6;
-}
-.spire-stack {
-  font-style: normal;
-  margin-left: 4px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #a78bff44;
-  color: #efe9ff;
-  font-size: calc(11px * var(--text-scale, 1));
-}
-.raid-rite-copy small.spire-blessing-tag {
-  color: #c9b2ff;
-  font-size: calc(11px * var(--text-scale, 1));
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
 .spire-team > div {
   display: flex;
   gap: 8px;
   justify-content: space-between;
-}
-
-/* Phones sideways and short screens. */
-@media (max-height: 500px), (max-width: 700px) {
-  .raid-rite-copy small.spire-blessing-tag {
-    display: none;
-  }
 }
 
 /* The Spire's room banner (room-view.ts): the tower in place of a boss. */

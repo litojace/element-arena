@@ -68,8 +68,9 @@ Do not publish unfinished floors merely to preview their UI.
 - **Older apps** never get a golden id: an app says which ones it knows as it
   connects (`SPIRE_RARES_VERSION`, `raresKnown`), and a seat that didn't is
   dealt ordinary cards. Raise the version with every new golden id.
-- **The look:** the drawings in `apps/client/src/spire/rare-art.ts`, the card
-  in `rare-card.ts`, the effects in `apps/client/src/battle/spire-rare-fx.ts`.
+- **The look:** the drawings in `apps/client/src/skill-things/blessings.ts` and
+  `blessing-rares.ts` (painted once: [skill-tiles.md](skill-tiles.md)), the card
+  in `spire-ui.ts` with its pair line in `spire/rare-card.ts`, the effects in `apps/client/src/battle/spire-rare-fx.ts`.
 
 ## Measure a climb, not a floor
 
