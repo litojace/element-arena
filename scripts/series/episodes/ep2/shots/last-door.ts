@@ -43,7 +43,8 @@ const mossloth = (shot: number): Actor => ({
 });
 
 /** From the door along the bench: Voltkit ducks behind the box it has just put
- *  down, so that its two ears are over the lid, and Cindrake is by the cake. */
+ *  down, so that its ears and both its eyes are over the lid, and Cindrake is
+ *  by the cake. */
 const BEHIND_THE_BOX: readonly Actor[] = [
   {
     ...{ id: "cindrake", facing: "down", mood: "normal", mouth: "shut" },
@@ -56,8 +57,9 @@ const BEHIND_THE_BOX: readonly Actor[] = [
   },
   {
     ...{ id: "voltkit", facing: "down", mood: "happy", mouth: "shut" },
-    // (All else of it is behind the box.)
-    ...{ at: LEANS_FROM, lifted: -0.32, only: ["earFar", "head", "ears"] },
+    at: { ...LEANS_FROM, y: LEANS_FROM.y + 0.12 },
+    // (On the tips of its toes, which the box hides.)
+    ...{ lifted: 0.12, arms: both(FRONT.belly) },
   },
 ];
 /** At the picture's right edge, only its ear and one mitt in it. */

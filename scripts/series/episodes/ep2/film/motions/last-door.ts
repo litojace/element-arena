@@ -156,7 +156,7 @@ const isAnOven: Motion = {
       { y } = MAKES_ROOM,
       way = walks(
         "voltkit",
-        { ...MAKES_ROOM, facing: "right", pace: "run", ramp: 0.1 },
+        { ...MAKES_ROOM, facing: "right", pace: "march", ramp: 0.1 },
         t,
       );
     return {
@@ -177,7 +177,8 @@ const isAnOven: Motion = {
   faces: { pyranda: [{ mood: "worried" }] },
 };
 
-const BIG = { upper: 80, fore: 128 } as const;
+/** All the arm can: straight out, and the spoon with it. */
+const BIG = { upper: 88, fore: 106 } as const;
 const bakes: Motion = {
   who(m, still) {
     const { t } = m,
@@ -208,10 +209,14 @@ const bakes: Motion = {
               at: -1,
               arms: both({ upper: 74, fore: 104 + 9 * nods }, FRONT.belly),
             },
-            { at: baking - 0.1, arms: both(BIG, FRONT.up), over: 0.16 },
+            { at: baking - 0.1, arms: both(BIG), over: 0.16 },
           ],
           t,
         ),
+        spoon: {
+          arm: "armL",
+          turn: -40 - 18 * ease(t, baking - 0.1, baking + 0.06),
+        },
         act(s) {
           s.move(0, -3.4 * bump(t, baking, baking + 0.28));
           tilts(s, 3 * nods * (1 - ease(t, baking - 0.2, baking)));
