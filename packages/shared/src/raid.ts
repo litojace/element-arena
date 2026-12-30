@@ -725,6 +725,8 @@ export const GRUMBLECRAG = {
   charge: {
     damage: 28,
     width: 80,
+    /** How near the charging boss's middle still hits (px). */
+    reach: 100,
     delay: 1.6,
     lock: 0.95,
     speed: 700,
