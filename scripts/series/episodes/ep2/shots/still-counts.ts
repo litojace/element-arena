@@ -1,8 +1,7 @@
 /** After the slam: shots 38 to 43. */
 import { sittingLegsToUs } from "../../../engine/legs";
-import type { Ready } from "../clips/clip";
 import { both, FRONT, posesOf } from "../../../engine/arm-poses";
-import { TAILS, tailOf } from "../../../engine/tail-poses";
+import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
@@ -15,6 +14,7 @@ import {
   MOSSLOTH,
   PYRANDA_ALONE,
   SPOON_LANDS,
+  floor,
 } from "../kitchen-map";
 import type { Place } from "../kitchen/lens";
 import { drawBubbleRound } from "../kitchen/slow-bubble";
@@ -37,7 +37,7 @@ export const atTheBeam = {
   lens: alongBench(STUCK, { focal: 8200, on: { x: 540, y: 760 } }),
   who: [],
 };
-/** Four of them, the box put down, and all the ceiling over them. */
+/** Four of them, one with the box, and all the ceiling over them. */
 export const ALL_FOUR = { focal: 3000, feet: 1300 } as const;
 const inTheBubble =
   (at: Place): Clip["over"] =>
@@ -46,18 +46,6 @@ const inTheBubble =
 const withTheBox = (shot: number): Actor => ({
   ...{ id: "pyranda", at: { ...PYRANDA_ALONE, up: 0 } },
   ...poseIn(PYRANDA_LINES, shot),
-});
-/** Its head and its eyes follow the spoon. */
-const follows = (
-  id: Actor["id"],
-  gaze: Actor["gaze"],
-  way: "up" | "down",
-): Actor => ({
-  ...{ id, facing: "down", mood: "normal", mouth: "shut", gaze },
-  at: AT_THE_END[id as keyof typeof AT_THE_END],
-  act(s) {
-    s.p.head.y += way === "down" ? 3 : -2;
-  },
 });
 /** A palm to the left: its face and both its ears are beside the bubble. */
 const BY_THE_BUBBLE = {
@@ -73,26 +61,24 @@ const oneStepAway: Actor = {
   ...{ at: { ...MOSSLOTH[3], up: 0 } },
   ...{ arms: both(posesOf("mossloth").front.hangs), floured: STILL_DUSTED },
 };
-/** The blast threw Cindrake off the bench, on our side of it: there it sits,
- *  far behind; then it gets up, and three steps along the bench. */
-export const CINDRAKE_COMES = {
-  from: { x: 0.1, y: 3.35, up: 0 },
-  to: { x: 0.8, y: 3.35, up: 0 },
-} as const;
-const byTheOven: Actor = {
-  ...{ id: "cindrake", facing: "down", mood: "surprised", gaze: "up" },
-  ...{ mouth: "small", at: CINDRAKE_COMES.from, tail: TAILS.rests },
+/** The blast threw Cindrake back to the flour sacks, on our side of the bench:
+ *  there it sits, far behind, its eyes on its spoon, until that has fallen. */
+export const BY_THE_SACKS = floor(-1.3, 3.35);
+export const byTheSacks = (gaze: Actor["gaze"]): Actor => ({
+  ...{ id: "cindrake", facing: "down", mood: "surprised", gaze },
+  ...{ mouth: "small", at: BY_THE_SACKS, tail: TAILS.rests },
   ...{ arms: both(FRONT.lap), legs: sittingLegsToUs(), sits: 1 },
-};
-/** Pyranda has put the box down before itself, clear of its feet. */
-const BOX_ON_THE_FLOOR = {
-  ...AT_THE_END.pyranda,
-  x: AT_THE_END.pyranda.x + 0.55,
-};
-export const putDown = (ready: Pick<Ready, "bag" | "box">) => [
-  ...bagStays(ready),
-  ready.box(9, BOX_ON_THE_FLOOR, -90),
-];
+});
+/** Where it fell, white all over. */
+const inTheDrift = (gaze?: Actor["gaze"]): Actor => ({
+  ...{ id: "voltkit", at: { ...FLOUR_DRIFT, up: 0 } },
+  ...{ ...poseIn(VOLTKIT_LINES, 39), gaze },
+});
+/** Round to us, the box still on both its paws. */
+const hugsTheBox = (gaze: Actor["gaze"]): Actor => ({
+  ...{ id: "pyranda", at: { ...PYRANDA_ALONE, up: 0 } },
+  ...{ ...poseIn(PYRANDA_LINES, 42.5), gaze },
+});
 
 export const STILL_COUNTS = [
   posed(38, {
@@ -104,21 +90,13 @@ export const STILL_COUNTS = [
     // (The beam and the floor: the spoon hangs over them.)
     lens: seenAt(1.5, 2400, { feet: 1330 }),
     things: bagStays,
-    who: [
-      {
-        ...{ id: "voltkit", at: { ...FLOUR_DRIFT, up: 0 } },
-        ...poseIn(VOLTKIT_LINES, 39),
-      },
-      withTheBox(39),
-      oneStepAway,
-      byTheOven,
-    ],
+    who: [inTheDrift(), withTheBox(39), oneStepAway, byTheSacks("up-right")],
   }),
   posed(40, {
     ...SHUT,
     lens: seenAt(2.2, 5200, { feet: 1400, x: 640 }),
     things: bagStays,
-    who: [withTheBox(40), oneStepAway, byTheOven],
+    who: [withTheBox(40), oneStepAway, byTheSacks("up-right")],
   }),
   posed(41, {
     ...SHUT,
@@ -131,11 +109,7 @@ export const STILL_COUNTS = [
         ...{ ...poseIn(MOSSLOTH_LINES, 41), floured: STILL_DUSTED },
       },
       withTheBox(40),
-      {
-        ...{ id: "cindrake", facing: "down", mood: "surprised", gaze: "up" },
-        ...{ mouth: "small", at: CINDRAKE_COMES.to, tail: TAILS.rests },
-        arms: both(FRONT.hangs),
-      },
+      byTheSacks("up-right"),
     ],
   }),
   posed(42, {
@@ -144,44 +118,33 @@ export const STILL_COUNTS = [
   }),
   posed(42.5, {
     ...SHUT,
-    lens: seenAt(1.1, ALL_FOUR.focal, { feet: ALL_FOUR.feet }),
-    things: (ready) => [...putDown(ready), ready.spoon(CAUGHT, TURNS.caught)],
+    lens: seenAt(1.5, ALL_FOUR.focal, { feet: ALL_FOUR.feet }),
+    things: (ready) => [...bagStays(ready), ready.spoon(CAUGHT, TURNS.caught)],
     who: [
-      {
-        ...follows("pyranda", "up-right", "up"),
-        ...{ arms: both(FRONT.hangs), tail: TAILS.rests },
-      },
+      hugsTheBox("up-right"),
       {
         ...{ id: "mossloth", at: BY_THE_BUBBLE },
         ...{ ...poseIn(MOSSLOTH_LINES, 42.5), floured: STILL_DUSTED },
       },
-      {
-        ...follows("voltkit", "up-left", "up"),
-        ...{ floured: 1, tail: tailOf("voltkit", "rests") },
-      },
-      { ...follows("cindrake", "up-left", "up"), tail: TAILS.rests },
+      inTheDrift("up-left"),
+      byTheSacks("up-right"),
     ],
     over: inTheBubble(CAUGHT),
   }),
   posed(43, {
     ...SHUT,
-    lens: seenAt(0.93, 2760, { feet: 1290, x: 540, up: 3.4 }),
-    things: (ready) => [...putDown(ready), ready.spoon(HALF_DOWN, TURNS.last)],
+    lens: seenAt(1.5, 2760, { feet: 1290, x: 540, up: 3.4 }),
+    things: (ready) => [...bagStays(ready), ready.spoon(HALF_DOWN, TURNS.last)],
     who: [
+      hugsTheBox("down-right"),
       {
-        ...follows("pyranda", "down-right", "down"),
-        ...{ arms: both(FRONT.hangs), tail: TAILS.rests },
+        ...{ id: "mossloth", facing: "down", mood: "normal", mouth: "shut" },
+        ...{ gaze: "down-right", at: BY_THE_BUBBLE, floured: STILL_DUSTED },
+        arms: both(FRONT.hangs),
+        act: (s) => (s.p.head.y += 3),
       },
-      {
-        ...follows("mossloth", "down-right", "down"),
-        at: BY_THE_BUBBLE,
-        ...{ arms: both(FRONT.hangs), floured: STILL_DUSTED },
-      },
-      {
-        ...follows("voltkit", "down-left", "down"),
-        ...{ floured: 1, tail: tailOf("voltkit", "rests") },
-      },
-      { ...follows("cindrake", "down-left", "down"), tail: TAILS.rests },
+      inTheDrift("down-left"),
+      byTheSacks("right"),
     ],
     over: inTheBubble(HALF_DOWN),
   }),

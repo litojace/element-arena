@@ -28,13 +28,15 @@ import {
   setRigTextureScale,
 } from "../../../apps/client/src/animation/rig-textures";
 import {
+  type ToldFace,
   faceName,
   isEverydayFace,
   isStoryMood,
   type Gaze,
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
-import { facesOf, plainFacesOf, type FaceTable } from "./faces";
+import { facesOf, afraidFacesOf, plainFacesOf, type FaceTable } from "./faces";
+import { afraidEyes, afraidKey, hasBrow } from "./afraid-eyes";
 import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { withPlainSide } from "./plain-side";
@@ -42,10 +44,11 @@ import { withRootedWings as withRootedGliders } from "./film-wings";
 import { withRootedWings } from "./rooted-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { turnOf } from "./turned";
-import { heldFromTheSide } from "./held-mouths";
+import { heldForm } from "./held-mouths";
 import type { MouthForm } from "./lip-shapes";
 import type { SpokenMouth } from "./lip-sync";
 import { speakingHeads, type SpeakingHeads } from "./speaking-heads";
+import { resting } from "./mood-mouths";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
@@ -65,6 +68,8 @@ export interface FigurePose extends TorsoWays {
   gaze?: Gaze;
   /** Its eyes don't sparkle (engine/plain-eyes.ts). */
   plain?: number;
+  /** Its brows are drawn up in the middle (engine/afraid-eyes.ts). */
+  afraid?: boolean;
   /** Its mouth: one that rests, one that says a line, or its own as the game
    *  draws it. */
   mouth: Mouth | SpokenMouth | "own";
@@ -177,16 +182,17 @@ export async function createFigures(
         const told = VIEWS.flatMap((view) =>
           toldFaceAssets(id, null, view, facesOf(faces, id)),
         );
-        const plain = VIEWS.flatMap((view) => {
-          const which = plainFacesOf(faces, id);
-          const keys = which.map(({ mood, gaze }) =>
-            moodKey(id, view, mood, "", gaze),
+        const eyesOf = (which: readonly ToldFace[]) => {
+          const keys = VIEWS.flatMap((view) =>
+            which.map(({ mood, gaze }) => moodKey(id, view, mood, "", gaze)),
           );
-          return told
-            .filter(({ key }) => keys.includes(key))
-            .flatMap(dimmingEyes);
-        });
-        for (const own of [...talking.heads, ...torsos, ...plain]) {
+          return told.filter(({ key }) => keys.includes(key));
+        };
+        const changed = [
+          ...eyesOf(plainFacesOf(faces, id)).flatMap(dimmingEyes),
+          ...eyesOf(afraidFacesOf(faces, id)).filter(hasBrow).map(afraidEyes),
+        ];
+        for (const own of [...talking.heads, ...torsos, ...changed]) {
           artWidths.set(own.key, own.width);
           artOrigins.set(own.key, [own.originX, own.originY]);
         }
@@ -195,7 +201,7 @@ export async function createFigures(
           ...torsos,
           ...talking.heads,
           ...told,
-          ...plain,
+          ...changed,
         ]);
       }
     }
@@ -287,12 +293,16 @@ export async function createFigures(
     };
   };
   /** The head's picture with the mouth it makes in that pose. */
-  const headWith = (id: CharacterId, { mouth, facing }: FigurePose) => {
-    if (mouth === "own") return rigKey(id, facing, "head");
+  const headWith = (id: CharacterId, pose: FigurePose) => {
+    const { facing } = pose,
+      // (Whoever is afraid holds its mouth so, whatever its eyes do.)
+      mood = pose.afraid ? "worried" : pose.mood;
     const speak = (form: MouthForm) =>
       speakers.get(id)!.speak(textures(), id, facing, form);
-    if (typeof mouth !== "string") return speak(mouth.form);
-    const held = heldFromTheSide(mouth, facing);
+    if (typeof pose.mouth !== "string") return speak(pose.mouth.form);
+    const mouth = resting(pose.mouth, mood);
+    if (mouth === "own") return rigKey(id, facing, "head");
+    const held = heldForm(mouth, { facing, mood });
     return held ? speak(held) : mouths.get(id)!.keyOf(facing, mouth);
   };
   const unseen = (id: CharacterId, part: Part) =>
@@ -357,6 +367,11 @@ export async function createFigures(
           const open = imagesOf(id).get("eyes")!;
           if (pose.plain && open.texture.key === eyes)
             open.setTexture(plainKey(eyes, pose.plain));
+          else if (pose.afraid && open.texture.key === eyes) {
+            if (!textures().exists(afraidKey(eyes)))
+              throw new Error(`${eyes}: no brow to raise, or not in the table`);
+            open.setTexture(afraidKey(eyes));
+          }
           // (Its head has come with its own mouth.)
           if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
         }

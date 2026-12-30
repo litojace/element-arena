@@ -49,7 +49,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   9: [
     ["eyes left, right, up: three wood ticks", 0.2, 0.9, "under"],
-    ["stiff grin: a tiny ting", 2.1, 2.3, "under"],
+    ["stiff grin: a tiny ting", 2.2, 2.4, "under"],
   ],
   10: [
     ["chop", 0.3, 0.8, "front"],
@@ -85,18 +85,18 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   23: [["scaly feet shift", 0.1, 0.4, "far"]],
   24: [
-    ["box torn off the bench", 0.1, 0.4, "beside"],
-    ["Voltkit runs after it: soft paws", 0.29, 1.4, "far"],
-    ["Cindrake is off with the box: soft paws", 0.35, 1.43, -15],
+    ["box torn off the bench", 0.35, 0.65, "beside"],
+    ["Voltkit runs after it: soft paws", 0.4, 1.4, "far"],
+    ["Cindrake is off with the box: soft paws", 0.4, 1.4, -15],
   ],
   25.5: [
     ["Cindrake runs on: soft paws", 0, 1.6, "far"],
     ["one rap of the spoon on the lid", 1.82, 2, "beside"],
   ],
   26: [
-    ["paper bag drops", 0.2, 0.5, "beside"],
-    ["one chestnut rolls and stops", 0.4, 0.9, "beside"],
-    ["Pyranda's paws, off to the right", 0.9, 1.3, "under"],
+    ["paper bag drops", 0.48, 0.78, "beside"],
+    ["one chestnut rolls and stops", 0.5, 1.05, "beside"],
+    ["Pyranda backs away: soft paws", 0.3, 1.3, "far"],
   ],
   27: [
     ["the box slides, farther off", 0, 0.54, "far"],
@@ -105,11 +105,11 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["the bolt flies: one bright zip", 1.1, 1.52, "beside"],
     ["the bolt goes into the sack: zap, and a thud", 1.5, 1.7, "beside"],
     ["stitches jump: three small pops", 1.68, 1.9, "under"],
-    ["flour sack bursts: deep soft whump", 2.2, 2.7, "front"],
+    ["flour sack bursts: deep soft whump", 2.2, 2.7, -4],
   ],
   28: [
-    ["flour settles", 0.45, 2.2, "under"],
-    ["tiny steps under the white, quick", 0.7, 1.6, "far"],
+    ["flour settles", 0.45, 2.1, "under"],
+    ["one long skid under the white", 0.45, 0.95, "under"],
   ],
   29: [
     ["last flour trickles down", 0, 0.6, "far"],
@@ -145,26 +145,29 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   35: [
     ["knees knock", 0, 0.8, "under"],
     ["the chestnut catches fire", 1, 1.4, "under"],
-    ["throw: whoosh", 3.65, 4.05, "beside"],
+    ["throw: whoosh", 3.04, 3.44, "beside"],
   ],
   36: [
     ["burning chestnut flies past", 0, 1, "beside"],
     ["Mossloth's slow step, once, small, below", 0.4, 0.7, "under"],
   ],
   37: [
-    ["the oven blows: a deep fire burst that rolls out", 0.01, 0.9, "front"],
+    ["the oven blows: a deep fire burst that rolls out", 0.01, 0.9, -3.5],
     ["the oven draws its breath: one gulp", 0.62, 1, "under"],
     ["iron door slams and rings", 1, 1.7, "front"],
   ],
   38: [["spoon whirls up; thunk in the beam", 0, 0.5, "beside"]],
   39: [
+    ["the flour rolls over the floor and lies down", 0, 0.5, "far"],
     ["the box turns twice", 0, 1, "under"],
     ["Voltkit lands in the drift: poof", 0.5, 1, "beside"],
+    ["Mossloth's slow step", 0.9, 1.2, "far"],
     ["the box lands in two arms", 1.2, 1.5, "beside"],
   ],
   40: [
     ["one eye opens: a tiny pop", 0.3, 0.45, "under"],
     ["one eye opens: a tiny pop", 0.7, 0.85, "under"],
+    ["the iron ticks as it cools, further and further apart", 0, 3.9, "far"],
   ],
   41: [
     ["Mossloth's slow step, the last", 0.3, 0.6, "beside"],
@@ -178,6 +181,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   43: [
     ["the bubble hums lower and lower", 0, 2, "under"],
     ["spoon on tile: clonk, one small bounce", 2, 2.6, "front"],
+    ["Cindrake is up and off: soft paws", 2.4, 2.7, "far"],
   ],
   43.5: [["the chimney hiccups: a soft hollow pof", 0.4, 1, "beside"]],
   44: [
@@ -277,7 +281,7 @@ export const AMBIENCE: readonly Span[] = [
     to: 36,
     level: "under",
   },
-  { what: "iron ticks as it cools", from: 38, to: 41, level: "far" },
+  { what: "iron ticks as it cools", from: 38, to: 39, level: "far" },
   {
     what: "night street, one cricket far off",
     from: 43.5,

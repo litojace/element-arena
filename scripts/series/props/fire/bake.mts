@@ -10,11 +10,14 @@ import { Sculptor } from "../../../boss-skills/paint/sculptor";
 import { laySheet, type Loose } from "../../../boss-skills/paint/sheet";
 import { SHEETS } from "../../../fire/paint/manners";
 import { BAKED, PICTURES } from "./baked";
+import { oneBody } from "./one-body";
 
 const OUT = fileURLToPath(new URL(".", import.meta.url)),
   /** Texels a px of the game's; a tail comes near the lens. */
   FINE = 3.6,
-  LARGE: Readonly<Record<string, number>> = { breath: 2.4, tail: 6 },
+  LARGE: Readonly<Record<string, number>> = { tail: 6 },
+  /** Those that stand or fly alone. */
+  ALONE: ReadonlySet<string> = new Set(["tail", "lick"]),
   WIDEST = 8192;
 
 for (const [burns, names] of Object.entries(BAKED))
@@ -30,14 +33,17 @@ for (const [burns, names] of Object.entries(BAKED))
         frames = Array.from({ length: PICTURES }, (_, i) => ({
           ...{ t: i / PICTURES, seed },
         }));
-      (
-        await sculptor.frames({ ...shape, frames }, { density, samples: 2 })
-      ).forEach((png, i) =>
-        pieces.push({
-          ...{ name: `${name}-${i}`, png, density },
-          ...{ ax: shape.ax * density, ay: shape.ay * density },
-        }),
+      const painted = await sculptor.frames(
+        { ...shape, frames },
+        { density, samples: 2 },
       );
+      for (const [i, png] of painted.entries())
+        pieces.push({
+          name: `${name}-${i}`,
+          png: ALONE.has(name) ? await oneBody(sculptor.page, png) : png,
+          density,
+          ...{ ax: shape.ax * density, ay: shape.ay * density },
+        });
     }
     const { webp, width, height, cells } = await laySheet(
       ...([sculptor.page, pieces, WIDEST] as const),

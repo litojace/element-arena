@@ -45,7 +45,7 @@ const HELD_ON = [
 /** Dragged along by the box, both mitts on it. */
 const DRAGGED: LinePose["pose"] = {
   tail: TAILS.streams,
-  ...{ facing: "left", mood: "surprised", mouth: "agape" },
+  ...{ facing: "left", mood: "surprised", mouth: "agape", whenQuiet: "eek" },
   ...{ arms: HELD_ON, legs: PLOWING, floured: WHITE },
   box: { x: -43, up: 0 },
   act(s) {
@@ -103,7 +103,12 @@ export const VOLTKIT_LINES: readonly LinePose[] = [
     line: "That's NOT butter!",
     pose: {
       tail: TAILS.streams,
-      ...{ facing: "left", mood: "surprised", mouth: "agape" },
+      ...{
+        facing: "left",
+        mood: "surprised",
+        mouth: "agape",
+        whenQuiet: "eek",
+      },
       ...{ arms: both(SIDE.farReaches, SIDE.reaches), legs: LUNGING },
       act(s) {
         leansBack(s, -20);

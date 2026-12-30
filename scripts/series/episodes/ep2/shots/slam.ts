@@ -7,16 +7,23 @@ import { leansBack, tilts } from "../cast/leaning";
 import { holdsBehind, pushesFromBehind } from "../cast/push-poses";
 import { overThem } from "../clips/lenses";
 import { BENCH, onBench } from "../kitchen-map";
-import { drawBlastScatter } from "../kitchen/blast-scatter";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
+import { drawIndraft } from "../kitchen/indraft";
 import type { Place } from "../kitchen/lens";
-import { flourLies } from "./over-flour";
+import { floorMarks, flourLies } from "./over-flour";
 import { lobbedNut, MOUTH, NUT_FLIES, PUSHED } from "./pushed";
 import type { KitchenShot } from "./shot";
 
 /** Seconds: the nut is in the fire, it goes off; the door starts, and is shut. */
 const GOES_OFF = 0.01,
   DOOR = { from: 0.68, to: 1 } as const;
+/** First the light, from inside the mouth behind them; then all of it rolls out,
+ *  round them, so much later. */
+const ROLLS_OUT = 0.05;
+/** The fire has eaten its air: the oven draws in more, and the door with it. */
+const DRAWS = { from: 0.58 } as const;
+/** The push presses them together before it throws them: so many seconds. */
+const PRESSED = 0.075;
 /** Units a second, and what falling takes off again. (block-out/scenes/
  *  ep2-oven-throw.json: each has its own way out of the picture, Voltkit up to
  *  the right, the box up to the left, the spoon between them and last.) */
@@ -47,29 +54,43 @@ const GONE = { voltkit: 0.5, box: 0.86, spoon: 0.92 } as const,
   LETS_GO = 0.22;
 /** Cindrake backward off the bench, on our side of it, and down on the floor. */
 const OFF_THE_BENCH = {
-  ...{ to: { x: -1.3, y: 2.75 }, high: 0.42, takes: 0.65, turns: 0.3 },
+  ...{ to: { x: -1.3, y: 2.75 }, high: 0.42, takes: 0.65, turns: 0.22 },
+  /** On its seat it slides on, toward us. */
+  ...{ slides: { by: 0.6, takes: 0.65 } },
 } as const;
-/** The picture follows it down, so many pixels. */
-const TILTS = { from: 0.35, to: 0.7, by: 200 } as const;
+/** The picture follows it down and to the left, so many pixels. */
+const TILTS = { from: 0.35, to: 0.75, by: 200, left: 175 } as const,
+  /** And with it as it slides: all of it stays in the picture. */
+  FOLLOWS = { from: 0.6, to: 1.15, left: 250 } as const;
 /** Next to the fire the lamps are nothing. */
 const LAMPS_LEFT = 0.38;
 
+/** From under it as it lands: how many clouds, how wide each, how far out. */
+const FLOUR_RING = {
+  ...{ puffs: 9, wide: [0.42, 0.3, 0.48], lasts: 0.42 },
+  reach: [0.32, 0.62],
+} as const;
 /** Seconds after the bang: it looks at the paw the spoon was in, then up. */
 const ITS_PAW = { looks: 1.16, up: 1.41 } as const;
 function cindrakeAt(age: number): Actor {
   const still = pushesFromBehind(PUSHED[33]);
   if (age <= 0) return still;
-  const { to, high, takes, turns } = OFF_THE_BENCH,
-    k = clamp(age / takes),
-    lands = bump(age, takes - 0.02, takes + 0.3),
+  const away = Math.max(0, age - PRESSED),
+    { to, high, takes, turns, slides } = OFF_THE_BENCH,
+    k = clamp(away / (takes - PRESSED)),
+    slid = 1 - (1 - clamp((age - takes) / slides.takes)) ** 2,
+    lands = bump(age, takes - 0.03, takes + 0.17),
     looks = ease(age, ITS_PAW.looks, ITS_PAW.looks + 0.14),
     looksUp = ease(age, ITS_PAW.up, ITS_PAW.up + 0.14);
   return {
-    ...{ id: "cindrake", mood: "surprised", spoon: undefined },
+    ...{ id: "cindrake", mood: "surprised", afraid: true, spoon: undefined },
     facing: age < turns ? "left" : "down",
-    mouth: age < ITS_PAW.looks ? "agape" : "small",
+    mouth: "small",
     at: {
-      ...{ x: mix(still.at.x, to.x, k), y: mix(still.at.y, to.y, k) },
+      ...{
+        x: mix(still.at.x, to.x, k),
+        y: mix(still.at.y, to.y, k) + slides.by * slid,
+      },
       up: mix(still.at.up, 0, k),
     },
     // (Under its feet in the air, under its seat on the floor.)
@@ -86,8 +107,8 @@ function cindrakeAt(age: number): Actor {
               fore: mix(150, 14, ease(age, 0.6, 0.85)),
             }),
             arm("armR", {
-              upper: mix(mix(128, 40, ease(age, 0.6, 0.85)), 62, looks),
-              fore: mix(mix(150, 24, ease(age, 0.6, 0.85)), 148, looks),
+              upper: mix(mix(128, 40, ease(age, 0.6, 0.85)), 84, looks),
+              fore: mix(mix(150, 24, ease(age, 0.6, 0.85)), 166, looks),
             }),
           ],
     ...{ tail: k < 1 ? TAILS.streams : TAILS.low, flame: 0.85 },
@@ -95,41 +116,70 @@ function cindrakeAt(age: number): Actor {
     gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down-right" : undefined,
     rim: { from: 160, wide: 50, color: "#ffb347", power: bump(age, 0, 1) },
     act(s) {
-      s.squash(1 + 0.12 * lands, 1 - 0.16 * lands);
+      const down = 1.9 * lands + 0.9 * pressed(age);
+      s.squash(1 + 0.12 * down, 1 - 0.16 * down);
       if (age < turns) leansBack(s, mix(-13, 26, ease(age, 0, 0.16)));
-      else tilts(s, 9 * looks * (1 - looksUp) - 3 * looksUp);
+      else {
+        // Down at its paw; then its whole head goes back.
+        tilts(s, 9 * looks * (1 - looksUp) - 6 * looksUp);
+        s.p.head.y += 2 * looks - 6 * looksUp;
+      }
     },
   };
 }
+/** As at the end of 36. */
+const HORRIFIED = { mood: "worried", afraid: true } as const;
 const slam: KitchenShot = {
   ...{ shot: 37, seconds: 1.8, still: 0.24 },
   cast: ["cindrake", "voltkit"],
   faces: {
     cindrake: [
       { from: 0, mood: "determined" },
-      { from: GOES_OFF, mood: "surprised" },
-      { from: GOES_OFF + ITS_PAW.looks, mood: "surprised", gaze: "down-right" },
-      { from: GOES_OFF + ITS_PAW.up, mood: "surprised", gaze: "up" },
+      { from: GOES_OFF, mood: "surprised", afraid: true },
+      {
+        from: GOES_OFF + ITS_PAW.looks,
+        mood: "surprised",
+        afraid: true,
+        gaze: "down-right",
+      },
+      {
+        from: GOES_OFF + ITS_PAW.up,
+        mood: "surprised",
+        afraid: true,
+        gaze: "up",
+      },
     ],
-    voltkit: [{ from: 0, mood: "surprised" }],
+    voltkit: [{ from: 0, ...HORRIFIED }],
   },
   shows(t, { blast, box, burningNut, tumblingBox, spoon, flour }) {
     const age = t - GOES_OFF,
-      hit = Math.max(0, age - 0.03),
+      hit = Math.max(0, age - PRESSED),
       burns = bump(age, 0, 1),
       evening: Evening = {
         ...ALL_LIT,
         // It flares up, and is blown out by its own draft when the door falls.
-        fire: (1 + 0.35 * bump(age, 0, 0.6)) * (1 - ease(t, 0.6, DOOR.to)),
+        fire:
+          (1 + 0.35 * bump(age, 0, 0.6) + 1.1 * bump(age, -0.02, 0.2)) *
+          (1 - ease(t, 0.6, DOOR.to)),
         lamps: ALL_LIT.lamps.map((v) => v * (1 - (1 - LAMPS_LEFT) * burns)),
       },
-      tilted = TILTS.by * ease(age, TILTS.from, TILTS.to);
+      goes = ease(age, TILTS.from, TILTS.to),
+      tilted = {
+        down: TILTS.by * goes,
+        left:
+          TILTS.left * goes +
+          FOLLOWS.left * ease(age, FOLLOWS.from, FOLLOWS.to),
+      };
     return {
       lens: overThem(onBench(PUSHED[33] + 0.2), {
-        ...{ focal: 3200, on: { x: 610, y: 1170 - tilted } },
+        ...{ focal: 3200, on: { x: 610 + tilted.left, y: 1170 - tilted.down } },
       }),
       ovenOpen: 1 - ease(t, DOOR.from, DOOR.to) ** 2,
-      ...{ evening, covers: flourLies(flour), dusted: 0.9 },
+      ...{
+        evening,
+        covers: flourLies(flour, { floor: floorMarks(flour) }),
+        dusted: 0.9,
+      },
       things: [
         ...(age < 0 ? [burningNut(...lobbedNut(NUT_FLIES + age))] : []),
         {
@@ -157,22 +207,58 @@ const slam: KitchenShot = {
       ],
       actors: [
         cindrakeAt(age),
-        ...(hit < GONE.voltkit ? [voltkitAt(hit)] : []),
+        ...(hit < GONE.voltkit ? [voltkitAt(age, hit)] : []),
       ],
     };
   },
-  over(c, t, { blast }, { lens }) {
-    drawBlastScatter(c, lens, { ...MOUTH, y: 1.6 }, t - GOES_OFF);
-    blast.draw(c, lens, MOUTH, t - GOES_OFF);
+  over(c, t, { blast, poof }, { lens }) {
+    // A ring of flour from under it where it hits the floor.
+    const { to, takes } = OFF_THE_BENCH,
+      down = t - GOES_OFF - takes + 0.02;
+    c.save();
+    // (Soft: fine flour, no lumps.)
+    c.filter = "blur(14px)";
+    for (let i = 0; i < FLOUR_RING.puffs; i++) {
+      // (On its near side and beside it: what flies up behind it is hidden.)
+      const way = Math.PI * (i / (FLOUR_RING.puffs - 1) - 0.5) * 1.15,
+        out = mix(...FLOUR_RING.reach, ease(down, 0, FLOUR_RING.lasts));
+      poof(
+        ...([c, lens] as const),
+        {
+          ...{ x: to.x + 0.55 * out * Math.cos(way), up: 0.02 },
+          y: to.y + out * Math.sin(way),
+        },
+        down,
+        { wide: FLOUR_RING.wide[i % 3], lasts: FLOUR_RING.lasts, thick: 0.5 },
+      );
+    }
+    c.restore();
+    drawIndraft(c, lens, MOUTH, (t - DRAWS.from) / (DOOR.to - DRAWS.from));
+    blast.draw(c, lens, MOUTH, t - GOES_OFF - ROLLS_OUT);
   },
 };
-function voltkitAt(hit: number): Actor {
-  const still = holdsBehind(PUSHED[33]);
-  if (!hit) return still;
+/** How hard the push presses, and how far it stretches what flies off. */
+const pressed = (age: number) => bump(age, -0.02, PRESSED + 0.05);
+function voltkitAt(age: number, hit: number): Actor {
+  const still = holdsBehind(PUSHED[33]),
+    flat = pressed(age),
+    long = bump(hit, 0, 0.26);
+  if (!hit)
+    return {
+      ...{ ...still, ...HORRIFIED, mouth: "shout", stares: true },
+      act(s) {
+        still.act?.(s);
+        s.squash(1 + 0.16 * flat, 1 - 0.2 * flat);
+      },
+    };
   return {
     ...{ ...still, at: flown(VOLTKIT_FLIES, hit) },
+    ...{ ...HORRIFIED, mouth: "shout", stares: true },
     ...{ arms: both(FRONT.up), tail: TAILS.stiff },
-    act: (s) => s.spin(0.9 * hit),
+    act(s) {
+      s.squash(1 - 0.1 * long, 1 + 0.13 * long);
+      s.spin(0.9 * hit);
+    },
   };
 }
 export const SLAM: readonly KitchenShot[] = [slam];

@@ -13,6 +13,7 @@ import {
   ribbonEdge,
 } from "../../../apps/client/src/champion-redesign/kit";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
+import { ASLEEP, drawFlame } from "../engine/living-flame";
 import { markTip } from "../engine/tip-lights";
 import type { Placed } from "../engine/stage";
 import { ART_IN_RIG, type Studio } from "../engine/studio";
@@ -75,11 +76,6 @@ function curledSpine({ figures }: Studio, p: Placed): readonly Point[] {
   if (facing === "left") return ROUND_IT;
   throw new Error(`${p.id}: no tail is drawn round one who looks ${facing}`);
 }
-/** The flame about its foot, as `ember` in champion-redesign/pyranda.ts. */
-const FLAME = new Path2D(
-  "M0 6Q-10 3 -8 -6Q-7 -11 -3 -13Q-3 -9 0 -9Q-2 -17 4 -22Q4 -15 8 -9Q12 2 0 6Z",
-);
-const HEART = new Path2D("M.6 3Q-5 0 -3 -5Q0 -4 2 -10Q7 -1 .6 3Z");
 const SPARK = 0.42;
 
 /** Behind whoever stands at `p`, `sinks` of the way down. */
@@ -162,12 +158,35 @@ function drawTail(
   c.translate(tipX, tipY);
   c.rotate(-root.turn);
   c.scale(size, size);
-  c.fillStyle = glow;
-  c.lineWidth = 1.7 / size ** 0.5;
-  c.fill(FLAME);
-  c.stroke(FLAME);
-  c.fillStyle = "#fffbe6";
-  c.fill(HEART);
+  drawItsFire(c, studio, p, FLAME_PEN / size ** 0.5);
   markTip(studio, p.id, { x: 0, y: 0 }, 1);
   c.restore();
 }
+/** The weight of the line round that fire, at its full size. */
+const FLAME_PEN = 1.7;
+/** Its fire, the tail's end where the pen is: quieter round one who lies in it. */
+function drawItsFire(
+  c: CanvasRenderingContext2D,
+  studio: Studio,
+  { id, curled }: Placed,
+  pen: number,
+) {
+  if (!studio.tails)
+    throw new Error(`${id}: no film asked for its tail's fire`);
+  const flame = studio.tails.flameOf(id, "down"),
+    burning = {
+      t: studio.now,
+      leans:
+        curled && studio.figures.facing(id) === "down" ? FROM_HIS_CHEEK : 0,
+      lively: curled ? ASLEEP : 1,
+    };
+  c.save();
+  c.translate(-flame.foot.x, FOOT_UNDER - flame.foot.y);
+  drawFlame(c, flame, burning, { pen });
+  c.restore();
+}
+/** By the cheek of one who sleeps toward us it leans away from it. */
+const FROM_HIS_CHEEK = -0.28;
+/** How far that fire's foot is under its tail's end (`ember` in
+ *  champion-redesign/pyranda.ts). */
+const FOOT_UNDER = 6;

@@ -97,12 +97,12 @@ const veryAngry: Motion = {
         gaze: looksOver(m),
         arms: armsThrough(
           [
-            { at: -1, arms: [arm("armL", HANGS), arm("armR", FRONT.belly)] },
+            { at: -1, arms: [arm("armL", FRONT.belly), arm("armR", HANGS)] },
             { at: decides - 0.12, arms: raised, over: 0.24 },
           ],
           t,
         ),
-        spoon: spoon && { ...spoon, turn: mix(-150, spoon.turn, up) },
+        spoon: spoon && { ...spoon, turn: mix(150, spoon.turn, up) },
         flame:
           mix(0.7, 1, flame) +
           0.25 * bump(t, COMES_UP.flame, COMES_UP.flame + 0.24) +

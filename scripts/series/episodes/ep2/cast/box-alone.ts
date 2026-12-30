@@ -11,6 +11,7 @@ import {
 } from "../../../props/box-view";
 import { BOX } from "../kitchen-map";
 import { boxViewAt, turnedFor } from "../kitchen/box-seen";
+import { boxOutline, shapeShadow } from "../kitchen/shape-shadow";
 import type { Lens, Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { standing } from "../kitchen/surfaces";
@@ -87,12 +88,17 @@ export const boxInTheAir = (
   box: Box,
   at: Place,
   { roll, stands, tilt }: InTheAir,
-) =>
-  inRoom(at, (lens) =>
+): InRoom => ({
+  ...inRoom(at, (lens) =>
     pictured(
       ...([marking, box] as const),
       boxViewAt(lens, at, turnedFor(lens, stands), tilt),
       [0, MIDDLE, 0],
       roll,
     ),
-  );
+  ),
+  throws: (lens) =>
+    shapeShadow(lens, at, [
+      boxOutline({ roll, tilt, stands: turnedFor(lens, stands) }),
+    ]),
+});

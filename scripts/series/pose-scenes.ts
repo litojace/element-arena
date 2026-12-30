@@ -8,7 +8,7 @@ import { heightAt } from "./engine/set-treehouse";
 import type { Placed } from "./engine/stage";
 import type { Studio } from "./engine/studio";
 import type { FigurePose } from "./engine/figures";
-import { wakingCast } from "./episodes/ep1/nine-stage";
+import { placedAt } from "./episodes/ep1/nine-stage";
 import { dozes } from "./episodes/ep1/voltkit-asleep";
 import type { Shown } from "./pose-page";
 import { drawBoxOnHead } from "./props/box-on-head";
@@ -31,7 +31,7 @@ const WHERE: Record<Exclude<PoseScene, "offers">, { x: number; y: number }> = {
 };
 /** As in the shot (nine-stage.ts), before a word is said. */
 const [NOSES, OFFERS] = (["voltkit", "pyranda"] as const).map((id) => {
-  const { holds: _, ...placed } = wakingCast(0).find((it) => it.id === id)!;
+  const { holds: _, ...placed } = placedAt(0).find((it) => it.id === id)!;
   return placed;
 });
 /** The left top corner of what the sheet shows of the room, and its width. */

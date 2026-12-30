@@ -5,9 +5,9 @@ import type { Place } from "../kitchen/lens";
 
 /** The middle of the box on the bench. */
 export const PUSHED = { 27: -0.21, 31: -1.2, 33: OVEN.face + 0.9 } as const;
-/** In the fire, past Voltkit's ear: there the nut goes off. */
+/** In the fire, behind Voltkit's head: there the nut goes off. */
 export const NUT_GOES_OFF: Place = {
-  ...{ x: OVEN.face - 0.35, y: 1.36, up: BENCH.tall + 0.5 },
+  ...{ x: OVEN.face - 0.35, y: 0.95, up: BENCH.tall + 0.5 },
 };
 /** And here all of it rolls out: the middle of the oven's mouth. */
 export const MOUTH: Place = {
@@ -30,7 +30,10 @@ export const lobbedNut = (t: number) =>
     nutOverThem(t / NUT_FLIES),
     {
       t,
-      flies: { before: nutOverThem(t / NUT_FLIES - 0.05), since: 1 },
+      flies: {
+        was: (ago: number) => nutOverThem((t - ago) / NUT_FLIES),
+        since: 1,
+      },
       rolls: -420 * t,
     },
   ] as const;

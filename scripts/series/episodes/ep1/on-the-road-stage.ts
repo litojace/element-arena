@@ -1,5 +1,5 @@
 /** On the road: who steps, who glides, who runs, and who trips. */
-import { onHead, thrown, turnOnHead } from "./box-views";
+import { inWoods, onHead, thrown, turnOnHead } from "./box-views";
 import {
   alive,
   blinks,
@@ -32,7 +32,8 @@ import {
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { RIG_TALL, type BoxPose } from "../../engine/studio";
+import { RIG_TALL, type BoxPose, type Studio } from "../../engine/studio";
+import { drawFlyingShadow } from "../../props/flying-shadow";
 import { movedTail } from "../../engine/tail-moves";
 import { ON_THE_ROAD_TAILS } from "./tails";
 import { bounce, drawnOut, pressed } from "../../engine/give";
@@ -185,10 +186,8 @@ function voltkitsArms(t: number, swing: number): ArmPose[] {
   });
   return turning(sits, ASKS, ease(t, ROAD.asksWhere, ROAD.asksWhere + 0.2));
 }
-/** From here on both look for the box. */
-const SEEKS = 11.4;
 const VOLTKITS_TAIL = ON_THE_ROAD_TAILS.voltkit,
-  PYRANDAS_TAIL = ON_THE_ROAD_TAILS.pyranda(STOPS.at, SEEKS);
+  PYRANDAS_TAIL = ON_THE_ROAD_TAILS.pyranda(STOPS.at, ROAD.seeks);
 const voltkitsSway = (t: number) =>
   t < ROAD.trip ? 9 * gliderGait(t).swing : 5 * lands(t) * Math.sin(t * 2.1);
 const pyrandasSway = (t: number) =>
@@ -262,6 +261,7 @@ function placedAt(t: number): Placed[] {
     tail: movedTail(PYRANDAS_TAIL, t, {
       sway: pyrandasSway,
       cuts: ON_THE_ROAD.cuts,
+      stands: (then) => ({ x: runnerX(then), y: ROAD_Y - 1 }),
     }),
     // (Once it has stopped, the rig's own two stand.)
     ...(stillRuns(t) > 0 && { legs: runs.legs, rise: runs.rise }),
@@ -323,7 +323,7 @@ function pyrandasArms(t: number): ArmPose[] {
 
 /** Up, and slowly along the sky, each a little after the other. */
 const looksFor = (t: number, later: number) =>
-  0.24 + 0.1 * Math.sin((t - SEEKS - later) * 3.2);
+  0.24 + 0.1 * Math.sin((t - ROAD.seeks - later) * 3.2);
 function voltkit(t: number, speaks: Speaks): Acting {
   const shot = shotAt(t);
   const says = effort(speaks, t, "voltkit"),
@@ -344,7 +344,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
   return {
     // (It turns round while it is over its own head.)
     facing: twists(t) ? "down" : facesLeft(t) ? "left" : "right",
-    mouth: speaks(t, "voltkit") ?? (t < SEEKS ? "agape" : "eek"),
+    mouth: speaks(t, "voltkit") ?? (t < ROAD.seeks ? "agape" : "eek"),
     act(s) {
       // Its toe stops and it goes on as it was: its head a moment later, its
       // ears and wings later still.
@@ -373,7 +373,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.p.ears.rotation += 0.3 * late;
       s.p.wings.rotation += 0.24 * late;
       // Its head goes after the box; then up and about, where it might be.
-      const looks = ease(t, SEEKS, SEEKS + 0.3);
+      const looks = ease(t, ROAD.seeks, ROAD.seeks + 0.3);
       s.p.head.rotation += 0.24 * down * (1 - looks) + looksFor(t, 0) * looks;
       s.p.head.y -= 1.2 * bump(t, ROAD.asksWhere, ROAD.asksWhere + 0.5);
       s.p.ears.rotation -= 0.1 * down;
@@ -408,11 +408,11 @@ function pyranda(t: number, speaks: Speaks): Acting {
         s.p.head.rotation += mix(
           0.24 * ease(t, STOPS.at, STOPS.at + 0.4),
           looksFor(t, 0.5),
-          ease(t, SEEKS + 0.2, SEEKS + 0.6),
+          ease(t, ROAD.seeks + 0.2, ROAD.seeks + 0.6),
         );
       s.p.ears.rotation = -0.14 * runs + 0.08 * gait.swing * runs;
       s.p.head.y -= 0.8 * says;
-      s.shut(blinks(t, [6.1, 11.3]));
+      s.shut(blinks(t, [6.1]));
     },
   };
 }
@@ -472,6 +472,28 @@ function boxAt(
   );
 }
 
+/** How the camera sees the road there. */
+const onRoad = (x: number) => inWoods({ x, y: ROAD_Y }, 0);
+/** What nothing holds up has its shadow on the road under it: the box from the
+ *  moment that head throws it, and Voltkit from his toe to his seat. */
+function drawShadowsOfFlight(studio: Studio, t: number) {
+  const falls = tumble(t);
+  if (falls > 0 && falls < 1)
+    studio.contactShadow(
+      ...([goesOver(t, TALL, REACH).x, ROAD_Y] as const),
+      ...([SIZE * 34 * (1 - 0.3 * highest(falls))] as const),
+      0.5 * (1 - 0.5 * highest(falls)),
+    );
+  const box = t > TOSSED && boxAt(t);
+  if (box)
+    drawFlyingShadow(
+      ...([studio, box, { y: ROAD_Y, view: onRoad(box.x) }] as const),
+      ease(t, TOSSED, TOSSED + 0.16),
+    );
+}
+/** Up and down again, in the middle of it the highest. */
+const highest = (falls: number) => Math.sin(Math.PI * falls);
+
 export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
   script,
   async open(studio) {
@@ -481,6 +503,7 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
       const shot = shotAt(t);
       return [
         puddles(c, 1, placedAt(t).map(byPuddle)),
+        { y: 1.2, draw: () => drawShadowsOfFlight(studio, t) },
         ...(shot === "both" ? root : []),
         {
           y: 0,

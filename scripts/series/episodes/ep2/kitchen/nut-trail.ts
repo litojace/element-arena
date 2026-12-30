@@ -1,15 +1,17 @@
 /** What the burning chestnut leaves on its way: sparks that fall and go out,
- *  and thin gray smoke that stays on the path, widens and fades. */
+ *  and thin gray smoke that stays on the path once the fire is past. */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import { ease } from "../../../engine/time";
 import { lands, type Lens, type Place } from "./lens";
 import type { Pen } from "./materials";
 
 /** Seconds; sizes in units. */
-const SPARKS = { every: 0.035, lasts: 0.32, falls: 2.6, half: 0.016 } as const,
+const SPARKS = { every: 0.045, lasts: 0.2, falls: 2.6, half: 0.011 } as const,
   SMOKE = {
     every: 0.03,
-    lasts: 0.6,
+    lasts: 0.75,
+    /** By then the fire has burned out there, of `lasts`. */
+    after: 0.36,
     half: [0.035, 0.13],
     rises: 0.16,
   } as const;
@@ -55,24 +57,35 @@ export function drawNutTrail(c: Pen, lens: Lens, t: number, flight: Flight) {
         up: place.up + 0.1 + SMOKE.rises * k + 0.06 * (luck() - 0.5),
       }),
       [thin, wide] = SMOKE.half,
-      seen = 0.3 * ease(k, 0, 0.15) * (1 - k);
+      seen = 0.3 * ease(k, SMOKE.after, SMOKE.after + 0.2) * (1 - k);
     spot(c, x, y, size * (thin + (wide - thin) * k), [
       ...([`rgba(116,104,112,${seen})`, "rgba(116,104,112,0)"] as const),
     ]);
   });
-  c.globalCompositeOperation = "lighter";
   born(SPARKS, 733, (then, k, luck) => {
+    // (Not before it is clear of the nut.)
+    if (k < 0.3) return;
     const place = at(then),
+      [aside, up, big] = [(luck() - 0.5) * 2.4, 0.5 + luck(), luck()],
+      where = (age: number) =>
+        lands(lens, {
+          ...{ x: place.x + aside * age, y: place.y - aside * age },
+          up: place.up + up * age - SPARKS.falls * age ** 2,
+        }),
       age = k * SPARKS.lasts,
-      aside = (luck() - 0.5) * 0.9,
-      { x, y, size } = lands(lens, {
-        ...{ x: place.x + aside * age, y: place.y - aside * age },
-        up: place.up + (0.2 + 0.9 * luck()) * age - SPARKS.falls * age ** 2,
-      }),
-      r = size * SPARKS.half * (0.7 + 0.8 * luck()) * (1 - 0.5 * k);
-    spot(c, x, y, r * 2.2, [
-      ...([`rgba(255,214,120,${1 - k ** 2})`, "rgba(255,110,30,0)"] as const),
-    ]);
+      [head, tail] = [where(age), where(Math.max(0, age - 0.05))],
+      half = head.size * SPARKS.half * (0.7 + 0.6 * big) * (1 - 0.6 * k),
+      way = Math.atan2(head.y - tail.y, head.x - tail.x),
+      [cos, sin] = [Math.cos(way) * half, Math.sin(way) * half];
+    // Pointed at both ends, from yellow to orange as it goes out.
+    c.fillStyle = `rgba(255,${Math.round(226 - 90 * k)},${Math.round(120 - 80 * k)},${1 - k ** 3})`;
+    c.beginPath();
+    c.moveTo(head.x + 2 * cos, head.y + 2 * sin);
+    c.lineTo(head.x + sin, head.y - cos);
+    c.lineTo(tail.x, tail.y);
+    c.lineTo(head.x - sin, head.y + cos);
+    c.closePath();
+    c.fill();
   });
   c.restore();
 }

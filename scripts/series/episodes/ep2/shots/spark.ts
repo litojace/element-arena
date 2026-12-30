@@ -6,23 +6,21 @@ import { poseIn } from "../cast/line-pose";
 import { headDownOn } from "../cast/push-poses";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import { skimming } from "../clips/lenses";
-import { floor, type Spot } from "../kitchen-map";
+import { floor, VOLTKIT_SHOOTS } from "../kitchen-map";
 import type { Place } from "../kitchen/lens";
 import { posed } from "./posed";
 import { PUSHED } from "./pushed";
 
-const VOLTKIT_SHOOTS: Spot = { x: 0.92, y: 1.95 };
 /** Up behind its back and over its head. */
-export const TAIL_CHARGED: TailPose = { bends: [6, 20, 62, 92, 96, 98] };
+export const TAIL_CHARGED: TailPose = { bends: [4, 26, 70, 92, 96, 96] };
 /** Cindrake's: up, clear of the friend behind it. */
 export const OUT_OF_THE_WAY: TailPose = { bends: [24, 62, 88, 98, 100] };
 const from = (x: number, up: number): Place => ({
   ...{ x: VOLTKIT_SHOOTS.x + x, y: VOLTKIT_SHOOTS.y, up },
 });
-/** Along that tail to its bead, and up into the ball of lightning that hangs
- *  over its head. */
+/** Along that tail to the orb at its end, where the charge grows. */
 export const SHOOTS_FROM: readonly Place[] = [
-  ...[from(0.17, 0.16), from(0.3, 0.3), from(0.27, 0.55), from(0.12, 1.3)],
+  ...[from(0.17, 0.16), from(0.29, 0.3), from(0.31, 0.45), from(0.25, 0.63)],
 ];
 export const ORB_CHARGED = SHOOTS_FROM[SHOOTS_FROM.length - 1];
 
@@ -37,7 +35,9 @@ export const SPARK = [
       {
         ...{ id: "voltkit", at: floor(VOLTKIT_SHOOTS.x, VOLTKIT_SHOOTS.y) },
         ...{ ...poseIn(VOLTKIT_LINES, 27), tail: TAIL_CHARGED },
-        ...{ mouth: "forced", arms: both(SIDE.farBehind, SIDE.points) },
+        // (No brow shows under its goggles: "worried" would frown there.)
+        ...{ mood: "surprised", mouth: "shout" },
+        arms: both(SIDE.farReaches, SIDE.points),
       },
     ],
   }),

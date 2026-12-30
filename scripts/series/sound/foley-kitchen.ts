@@ -323,19 +323,17 @@ const thunk = () => {
   return out;
 };
 /** Iron that shrinks: a dry tick now and then, never at a beat. */
+/** One of them, `higher` from 0 to 1. */
+const ironTick = (higher: number) =>
+  hit(0.14, [
+    { hz: 1760 + 500 * higher, dies: 0.02, loud: 0.3 },
+    { hz: 3100, dies: 0.01, loud: 0.14 },
+  ]);
 function ironTicks(seconds: number) {
   const out = silence(seconds),
     random = randomFrom(212);
   for (let at = 0.25; at < seconds - 0.15; at += 0.35 + 0.75 * random())
-    laidOver(
-      out,
-      hit(0.14, [
-        { hz: 1760 + 500 * random(), dies: 0.02, loud: 0.3 },
-        { hz: 3100, dies: 0.01, loud: 0.14 },
-      ]),
-      at,
-      0.5 + 0.5 * random(),
-    );
+    laidOver(out, ironTick(random()), at, 0.5 + 0.5 * random());
   return out;
 }
 /** A lamp comes back: a tick, and its hum with it. */
@@ -419,6 +417,7 @@ export const kitchenSounds: Makers = {
     laidOver(out, pat(219), 0, 0.6);
     return out;
   },
+  "iron-tick": () => ironTick(0.4),
   "iron-ticks": (s) => ironTicks(s.for ?? 2),
   "bulb-on": bulbOn,
   "lamp-hum": (s) => lampHum(s.for ?? 2),

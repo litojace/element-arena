@@ -88,8 +88,9 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     pose: {
       ...{ facing: "down", mood: "determined", mouth: "open" },
       ...{ gaze: "up-left", stares: true, floured: 1, flame: 1.3 },
-      arms: both(RAISED, hip),
-      spoon: { arm: "armL", turn: -34 },
+      // (It has been in its left paw since the leap over the box.)
+      arms: both(hip, RAISED),
+      spoon: { arm: "armR", turn: 34 },
       tail: TAILS.stiff,
       act(s) {
         s.p.head.rotation -= 0.07;

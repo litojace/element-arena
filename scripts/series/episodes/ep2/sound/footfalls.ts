@@ -7,21 +7,36 @@
 import type { Part } from "./made-of";
 
 const LANDS = {
-  // From 0.35 of 24.
-  "Cindrake is off with the box: soft paws": [0.11, 0.36, 0.58, 0.79, 0.95],
-  "Voltkit runs after it: soft paws": [0, 0.28, 0.54, 0.77, 0.96, 1.1],
+  // From 0.4 of 24.
+  "Cindrake is off with the box: soft paws": [0.2, 0.45, 0.64, 0.79, 0.9],
+  "Voltkit runs after it: soft paws": [0.08, 0.33, 0.55, 0.73, 0.86, 0.96],
   "Cindrake runs on: soft paws": [0.1, 0.61, 1, 1.3],
-  "Pyranda's paws, off to the right": [0.02, 0.26],
+  // From 0.3 of 26, and from 2.4 of 43.
+  "Pyranda backs away: soft paws": [0.07, 0.44, 0.79],
+  "Cindrake is up and off: soft paws": [0.14, 0.28],
+} as const;
+/** Feet nobody sees, or too far off to tell: as uneven as somebody walking. */
+const UNSEEN = {
+  "steps on cobbles, three pairs": [0.02, 0.13, 0.31, 0.42, 0.66, 0.72, 0.93],
+  "one pair of steps stops": [0.03, 0.33, 0.6, 0.93, 1.33],
+  "one pair of steps goes on": [
+    ...[0.05, 0.44, 0.78, 1.17, 1.51, 1.92, 2.27, 2.66, 3.01, 3.42],
+  ],
+  "Cindrake's quick little steps": [0.02, 0.13, 0.28, 0.39, 0.55],
 } as const;
 /** No two as loud: the far foot is softer, and each a little otherwise. */
 const LOUD = [0, -3.4, -0.8, -4.6, -1.6, -2.7] as const;
 
 export const FOOTFALLS: Readonly<Record<string, readonly Part[]>> =
-  Object.fromEntries(
-    Object.entries(LANDS).map(([what, times]) => [
+  Object.fromEntries([
+    ...Object.entries(UNSEEN).map(([what, lands]) => [
+      what,
+      [{ kind: "steps", lands }],
+    ]),
+    ...Object.entries(LANDS).map(([what, times]) => [
       what,
       times.map((at, i) => ({
         ...{ kind: "soft-paw", at, db: LOUD[i % LOUD.length] },
       })),
     ]),
-  );
+  ]);

@@ -4,9 +4,15 @@ import { arm, both, SIDE } from "../../../../engine/arm-poses";
 import { newCanvas } from "../../../../engine/paint";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
-import { bows, leansBack } from "../../cast/leaning";
+import { bows, earsBack, leansBack } from "../../cast/leaning";
 import { GLARES, headDownOn } from "../../cast/push-poses";
-import { BENCH, onBench, SACK, VOLTKIT_FLOURED } from "../../kitchen-map";
+import {
+  BENCH,
+  onBench,
+  SACK,
+  VOLTKIT_FLOURED,
+  VOLTKIT_SHOOTS,
+} from "../../kitchen-map";
 import { drawFlourWall } from "../../kitchen/flour-wall";
 import {
   drawCharge,
@@ -31,21 +37,32 @@ import { walks, winksAt } from "../moves";
 const GATHERS = { from: 0, full: 0.9 } as const,
   CATCHES = 0.54,
   SQUEEZES = 0.6,
+  /** Against the box, which is stuck. */
+  SHOVES = [0.72, 1.62],
   // (Long enough after that to see that it sees nothing.)
   LEAVES = 1.1,
   // (Slow enough to be seen on its way over Cindrake.)
   HITS = 1.5,
+  /** Voltkit's shout, and when it sees what it has hit. */
+  SHOUTS = { from: 0.26, to: LEAVES + 0.16 },
+  SEES = HITS + 0.05,
   JUMPS = 1.7,
   /** The sack is as round as it gets, holds its breath, and bursts. */
   ROUND = 1.9,
   BURSTS = 2.2;
+/** So far back it goes when it sees that, in units. */
+const RECOILS = 0.12,
+  still27: Place = { ...VOLTKIT_SHOOTS, up: 0 };
 /** Where the sack is struck, and its foot. */
 const FOOT: Place = { ...SACK, up: BENCH.tall },
   MIDDLE: Place = { ...FOOT, up: BENCH.tall + 0.6 };
 const dartAt = (k: number): Place => ({
   x: mix(ORB_CHARGED.x, MIDDLE.x, k),
   y: mix(ORB_CHARGED.y, MIDDLE.y, k),
-  up: mix(ORB_CHARGED.up, MIDDLE.up, k),
+  // (Over Cindrake, clear of its flame, and down into the sack.)
+  up:
+    mix(ORB_CHARGED.up, MIDDLE.up, k) +
+    0.95 * Math.sin(Math.PI * Math.max(0, k) ** 0.9),
 });
 /** The box goes left with each step until it catches on a joint. */
 const boxAt = (t: number) =>
@@ -66,35 +83,47 @@ export const sparkDart: Motion = {
         (1 - ease(t, LEAVES, LEAVES + 0.09)),
       flicks = bump(t, LEAVES - 0.06, LEAVES + 0.24),
       kicks = jolt(t, LEAVES, 18, 8),
+      breath = bump(t, 0.04, SHOUTS.from + 0.12),
+      stops = ease(t, SHOUTS.from - 0.06, SHOUTS.from + 0.12),
+      ohNo = ease(t, SEES, SEES + 0.12),
       box = boxAt(t),
       drops = ease(t, CATCHES, CATCHES + 0.14),
+      shoves = SHOVES.reduce((sum, at) => sum + bump(t, at, at + 0.34), 0),
       thrown = clamp((t - BURSTS - 0.03) / 0.3),
       still = headDownOn(box),
       parted = bump(t, LEAVES + 0.07, HITS + 0.04);
     return {
       voltkit: {
         anew: true,
+        at: { ...still27, x: VOLTKIT_SHOOTS.x + RECOILS * ohNo },
         tail: {
           bends: TAIL_CHARGED.bends.map(
             (it, i) => it + (i / 5) * (34 * flicks - 12 * charge),
           ),
         },
         stares: true,
-        ...(t < LEAVES + 0.08
-          ? {}
-          : ({
-              mood: t < HITS + 0.1 ? "determined" : "surprised",
-              mouth: "small",
-            } as const)),
-        arms: both(SIDE.farBehind, {
-          upper: mix(70, 84, charge),
-          fore: mix(82, 90, charge),
-        }),
+        // "NO!", with no word of it heard; then it hopes; then it sees.
+        mouth: t >= SHOUTS.from && t < SHOUTS.to ? "shout" : "small",
+        gaze: t < LEAVES ? undefined : t < SEES ? "up-left" : "left",
+        arms: both(
+          {
+            upper: mix(mix(SIDE.farHangs.upper, 70, stops), 34, ohNo),
+            fore: mix(mix(SIDE.farHangs.fore, 104, stops), 118, ohNo),
+          },
+          {
+            upper: mix(mix(20, 62, stops), 14, ohNo),
+            fore: mix(mix(60, 88, stops), 122, ohNo),
+          },
+        ),
         act(s) {
-          leansBack(s, mix(-6, -14, charge) - 4 * kicks);
-          bows(s, 6 * charge);
-          s.p.ears.y += 5 * charge;
-          s.squash(1 + 0.03 * charge, 1 - 0.03 * charge);
+          // (A breath in, then all of it toward Cindrake, and the throw.)
+          leansBack(s, 5 * breath - 13 * stops + 17 * ohNo - 9 * flicks);
+          bows(s, -5 * breath + 3 * stops - 5 * ohNo);
+          earsBack(s, 0.5 * stops * (1 - ohNo) + 0.85 * ohNo);
+          s.squash(
+            1 - 0.03 * breath + 0.04 * ohNo + 0.004 * kicks,
+            1 + 0.04 * breath - 0.05 * ohNo,
+          );
         },
       },
       cindrake: {
@@ -126,7 +155,8 @@ export const sparkDart: Motion = {
           : {}),
         flame: mix(1.15, 0.72, parted),
         act(s) {
-          leansBack(s, thrown ? 24 * thrown : -15 - 4 * drops);
+          leansBack(s, thrown ? 24 * thrown : -15 - 4 * drops - 1.5 * shoves);
+          s.squash(1 + 0.03 * shoves, 1 - 0.03 * shoves);
           bows(s, thrown ? 0 : mix(-14, 12, drops));
           s.p.flame.rotation -= 0.35 * parted;
         },
@@ -154,7 +184,7 @@ export const sparkDart: Motion = {
             },
             {
               ...{ at: dartAt(k), color: [1.6, 1.25, 0.5], reach: 1.6 },
-              power: flies ? 0.9 : 0,
+              power: flies ? 0.6 : 0,
             },
             {
               at: { ...MIDDLE, y: MIDDLE.y + 0.5 },
@@ -187,19 +217,24 @@ export const sparkDart: Motion = {
     drawScraps(c, lens, MIDDLE, t - BURSTS);
   },
   faces: {
-    voltkit: [{ mood: "surprised" }],
+    voltkit: [
+      { mood: "surprised", gaze: "up-left" },
+      { mood: "surprised", gaze: "left" },
+    ],
     cindrake: [GLARES, { mood: "surprised" }],
   },
 };
 function flight(c: CanvasRenderingContext2D, lens: Lens, t: number) {
-  const from = lands(lens, dartAt(0)),
-    to = lands(lens, dartAt(1)),
-    k = clamp((t - LEAVES) / (HITS - LEAVES)),
-    head = lands(lens, dartAt(k)),
-    angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const k = clamp((t - LEAVES) / (HITS - LEAVES)),
+    way = Array.from({ length: 25 }, (_, i) =>
+      lands(lens, dartAt(k * (1 - i / 24))),
+    ),
+    [head] = way,
+    before = lands(lens, dartAt(k - 0.05));
   drawDart(
-    ...([c, head, angle, head.size * 0.5, t] as const),
-    Math.hypot(head.x - from.x, head.y - from.y),
+    ...([c, way] as const),
+    Math.atan2(head.y - before.y, head.x - before.x),
+    ...([head.size * 0.5, t] as const),
   );
 }
 /** The star, the current along the seams, and the stitches that jump. */
@@ -235,6 +270,16 @@ function struck(c: CanvasRenderingContext2D, lens: Lens, t: number) {
 const WHITE_OUT = {
   ...{ comes: 0.2, all: 0.45, rolls: 0.95, opens: 0.95, blinks: 1.6 },
 } as const;
+/** The wave takes it along while nothing but its shut eyes is seen. */
+const SWEPT = { from: 0.45, to: 0.9 } as const;
+const sweptTo = (t: number): Place => ({
+  ...{ ...VOLTKIT_FLOURED, up: 0 },
+  x: mix(
+    VOLTKIT_SHOOTS.x + RECOILS,
+    VOLTKIT_FLOURED.x,
+    1 - (1 - clamp((t - SWEPT.from) / (SWEPT.to - SWEPT.from))) ** 2,
+  ),
+});
 /** The burst as old as it is at the cut to the white one. */
 const CUT_AT = 0.5;
 export const allWhite: Motion = {
@@ -243,6 +288,7 @@ export const allWhite: Motion = {
     t < WHITE_OUT.all
       ? {
           voltkit: {
+            at: sweptTo(t),
             ...{ anew: true, inWhite: 0, floured: undefined, stares: true },
             ...{ mood: "surprised", mouth: "small", facing: "down" },
             tail: TAILS.low,
@@ -261,7 +307,7 @@ export const allWhite: Motion = {
         }
       : {
           voltkit: {
-            stares: true,
+            ...{ stares: true, at: sweptTo(t) },
             act: (s) =>
               s.shut(
                 Math.max(

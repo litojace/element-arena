@@ -149,7 +149,12 @@ export const pushesFromBehind = (box: number): Actor => {
 };
 /** From over Cindrake's back: behind the box, both mitts on its lid. */
 export const holdsBehind = (box: number): Actor => ({
-  ...{ id: "voltkit", facing: "down", mood: "surprised", mouth: "agape" },
+  ...{
+    id: "voltkit",
+    facing: "down",
+    mood: "surprised",
+    mouth: "agape",
+  },
   at: onBench(box - 0.55),
   arms: both(FRONT.hangs),
   ...{ tail: { bends: [-10, -4, 0, 8, 20] }, floured: 1 },

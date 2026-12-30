@@ -326,6 +326,10 @@ export interface InRoom {
   at: Place;
   /** How wide and deep its shadow is, in cm. */
   shadow: readonly [wide: number, deep: number];
+  /** Where that lies, if not right under it. */
+  shadowAt?: Place;
+  /** In the air: a shadow in its own shape, in place of the round one. */
+  throws?: (lens: Lens) => Surface;
   surfaces: (lens: Lens) => Surface[];
   /** What shines on it, of its own. */
   lights: readonly Lit[];
@@ -552,7 +556,7 @@ export async function paintKitchen(look = SWEET) {
     ];
   }
   const standsThere = (lens: Lens, it: InRoom) => [
-    shadowUnder(it.at, ...it.shadow),
+    it.throws?.(lens) ?? shadowUnder(it.shadowAt ?? it.at, ...it.shadow),
     ...it.surfaces(lens),
   ];
   const withSack = (goods: Goods, sack?: SackState): Goods =>
@@ -562,11 +566,11 @@ export async function paintKitchen(look = SWEET) {
           sack: sack === "burst" ? dusty.sack : swollen(goods.sack, sack),
         }
       : goods;
-  /** What stands on the bench and who is on it or before it, the furthest
-   *  first. */
+  /** What stands on the bench, who is on it or before it, and the lamps over
+   *  it, the furthest first. */
   function onBench(
     lens: Lens,
-    cast: readonly InRoom[],
+    { cast = [], evening }: Pick<KitchenState, "cast" | "evening">,
     goods: Goods,
     withoutSack: boolean,
   ): Surface[] {
@@ -594,7 +598,10 @@ export async function paintKitchen(look = SWEET) {
           ...cakeBox(lens),
         ],
       },
-      ...cast.map((it) => ({ it: it.at, draw: () => standsThere(lens, it) })),
+      ...cast
+        .filter((it) => !isBehindBench(it))
+        .map((it) => ({ it: it.at, draw: () => standsThere(lens, it) })),
+      ...lamps(lens, evening),
     ]
       .map((thing) => ({
         ...thing,
@@ -605,12 +612,14 @@ export async function paintKitchen(look = SWEET) {
   }
   const lamps = (lens: Lens, { lamps }: Evening) =>
     LAMPS.map((x, i) => ({ x, ...LAMP_HANGS, power: lamps[i] }))
-      .sort((a, b) => lands(lens, b).far - lands(lens, a).far)
       .filter((at) => lands(lens, at).far > 0.6)
-      .flatMap((at) => [
-        standing(lens, goods.cord, at),
-        { ...standing(lens, goods.lamp, at), own: at.power * 1.1 },
-      ]);
+      .map((at) => ({
+        it: at,
+        draw: (): Surface[] => [
+          standing(lens, goods.cord, at),
+          { ...standing(lens, goods.lamp, at), own: at.power * 1.1 },
+        ],
+      }));
   return {
     /** Everything and everyone, from back to front. */
     surfaces: (
@@ -627,12 +636,11 @@ export async function paintKitchen(look = SWEET) {
       ...bench(lens, state),
       ...onBench(
         lens,
-        cast.filter((it) => !isBehindBench(it)),
+        { cast, evening: state.evening },
         withSack(state.dusted ? dusty : goods, state.sack),
         // (Burst, it is a sliver past the cake from the bench's end.)
         state.sack === "unseen" || (!!state.dusted && lens.looks === "oven"),
       ),
-      ...lamps(lens, state.evening),
       ...(lens.looks === "wall" ? sacksInCorner(lens) : []),
     ],
   };

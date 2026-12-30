@@ -233,7 +233,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "A",
       shows:
-        "Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda takes one and runs right",
+        "Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda, afraid, backs away to the right, its eyes on the chase, one chestnut held to its chest",
       about: "the one chestnut that rolls away",
       quiet: 1.3,
     },
@@ -364,7 +364,7 @@ export const SHOTS: readonly Shot[] = [
       from: "B",
       key: "last-step",
       shows:
-        "Mossloth takes its last step up beside it, well past the bag, and nods",
+        "Mossloth takes its last step up beside it, well past the bag, and nods; Cindrake sits by the sacks, its eyes on its spoon up there",
       about: "Mossloth's nod",
       lines: ["ep2-19-mossloth"],
       quiet: 0.57,
@@ -387,7 +387,7 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "B",
       shows:
-        "The bubble sinks with the spoon in it, four heads with it; it goes a hand's width over the floor: clonk",
+        "The bubble sinks with the spoon in it, four heads with it; it goes a hand's width over the floor: clonk; Cindrake gets up and sets off to it, and Voltkit makes room",
       about: "the spoon in its bubble before four faces",
       quiet: 2.7,
     },

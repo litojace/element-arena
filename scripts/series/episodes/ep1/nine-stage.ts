@@ -21,7 +21,7 @@ import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
 import { drawScent } from "../../props/scent";
-import { MORNING, morningThings, sitting } from "./morning";
+import { MORNING, morningThings, sitting, SITS } from "./morning";
 import { movedTail } from "../../engine/tail-moves";
 import { NINE, NINE_IT_IS } from "./nine";
 import { NINE_TAILS } from "./tails";
@@ -29,8 +29,16 @@ import { stumpBy } from "./road-things";
 import { CAMP, CAMPS_PLACE } from "./the-road";
 import { dozes, drawItsDrool, drawItsNose, itsNose } from "./voltkit-asleep";
 
-/** All three sit up, from the cut to the box on. */
-const together = (t: number) => t >= NINE.toBox;
+/** Voltkit has turned round to us. Nobody does a thing while the picture is of
+ *  the box alone: who was where still is when it is back on them. */
+const turned = (t: number) => t >= NINE.turns;
+/** All three of them, awake and sitting. */
+const together = (t: number) => t >= NINE.mossloths;
+/** Pyranda sits down again: how far down. */
+const sitsDown = (t: number) => ease(t, ...NINE.sits);
+const seatedAgain = (t: number) => sitsDown(t) >= 1;
+/** From when its tail is drawn as it sinks (laid-tail.ts). */
+const sinking = (t: number) => t >= NINE.silence;
 
 /** Pyranda waves the nut a little, asks, and waves it again. */
 const waving = (t: number) =>
@@ -70,59 +78,73 @@ const PYRANDA_STANDS = { x: SLEEPER.x + 175, y: CAMP.pyranda.y } as const,
   HOPS = { from: NINE.wakes + 0.1, to: NINE.wakes + 0.42, back: 12, high: 5 };
 const hopped = (t: number) => ease(t, HOPS.from, HOPS.to);
 const hops = (t: number) => HOPS.high * bump(t, HOPS.from, HOPS.to);
+/** A little nearer to the others as it sits down. */
 const pyrandaAt = (t: number) => ({
-  x: PYRANDA_STANDS.x + HOPS.back * hopped(t),
+  x: mix(PYRANDA_STANDS.x + HOPS.back * hopped(t), SITS.pyranda.x, sitsDown(t)),
   y: PYRANDA_STANDS.y,
 });
-/** Its bag, nearer to us here: its feet are seen. */
-const BAG_BY_IT: Placed["holds"] = {
-  ...{ what: "chestnuts", x: 0, y: 0 },
-  rests: { x: CAMP.bag.x + 14, y: CAMP.bag.y + 6 },
-};
+const voltkitX = (t: number) =>
+  mix(SLEEPER.x, SITS.voltkit.x, ease(t, ...NINE.edges));
 const voltkitsTail = (t: number) =>
   movedTail(NINE_TAILS.voltkit, t, {
     sway: (then) => 3 * Math.sin(then * 1.9),
     cuts: NINE_IT_IS.cuts,
   });
 /** (Mossloth sleeps on, past the picture's edge.) */
-export const wakingCast = (t: number): Placed[] => [
-  { ...SLEEPER, tail: voltkitsTail(t) },
-  {
-    ...sitting("pyranda"),
+const wakingVoltkit = (t: number): Placed => ({
+  ...SLEEPER,
+  x: voltkitX(t),
+  tail: voltkitsTail(t),
+});
+/** Up, with its nut; until it has put that away and sat down. */
+const pyrandaUp = (t: number): Placed => {
+  const { holds, ...sits } = sitting("pyranda");
+  return {
+    ...sits,
     ...pyrandaAt(t),
-    sits: 0,
+    sits: sitsDown(t),
     tall: tallAt(PYRANDA_STANDS.y),
     rise: hops(t),
-    holds: BAG_BY_IT,
+    holds: holds && {
+      ...holds,
+      drops: { arm: "armL", k: clamp(along(t, NINE.drops)), nut: OFFERED_NUT },
+    },
     arms: offeringArms(t),
-    tail: movedTail(NINE_TAILS.pyranda, t, {
-      sway: (then) => 5 * Math.sin(then * 2.6),
-    }),
-  },
-];
+    tail: pyrandasTail(t),
+  };
+};
+const along = (t: number, [from, to]: readonly [number, number]) =>
+  (t - from) / (to - from);
+const pyrandasTail = (t: number) =>
+  movedTail(NINE_TAILS.pyranda, t, {
+    sway: (then) => 5 * Math.sin(then * 2.6),
+    stands: pyrandaAt,
+  });
 /** A chestnut on its open paw, held out under Voltkit's nose; and kept, a
  *  little lower, once it wakes. The other arm hangs. (An arm is shorter than a
  *  head is wide: a paw on Voltkit would put one face over the other.) */
 /** How far its forearm goes up and down with a wave, in degrees. */
 const WAVES = 5;
 function offeringArm(t: number): ArmPose {
-  const { upper, fore } = between(FRONT.offers, FRONT.out, woken(t));
+  const { upper, fore } = between(
+    between(FRONT.offers, FRONT.out, woken(t)),
+    FRONT.hangs,
+    ease(t, ...NINE.puts),
+  );
   return {
     arm: "armL",
     bones: { upper, fore: fore + WAVES * waving(t) * (1 - woken(t)) },
-    nut: OFFERED_NUT,
+    ...(t < NINE.drops[0] && { nut: OFFERED_NUT }),
   };
 }
 const offeringArms = (t: number): ArmPose[] => [
   offeringArm(t),
   { arm: "armR", bones: FRONT.hangs },
 ];
-/** The stump behind Pyranda while it stands there: clear of its belly. */
-const STUMP_ASIDE = 34;
 /** Where its smell starts, from that paw: off the top of the nut. */
 const SMELLS_FROM: Point = { x: -9, y: -17 };
 function drawItsSmell(studio: Studio, t: number) {
-  const offers = wakingCast(t).find(({ id }) => id === "pyranda")!,
+  const offers = pyrandaUp(t),
     { x, y } = bendArm(studio, offers, offeringArm(t)).paw;
   drawScent(
     studio.c,
@@ -153,7 +175,6 @@ const arm = (
   arm: side < 0 ? "armL" : "armR",
   bones: between(FRONT.hangs, raised, up),
 });
-const isMossloths = (t: number) => t >= NINE.mossloths && t < NINE.silence;
 /** Voltkit's head goes with its eyes: to the second of them, to the third. */
 const looksAtMossloth = (t: number) =>
   ease(t, NINE.toThird, NINE.toThird + 0.35);
@@ -164,43 +185,43 @@ const looksAtPyranda = (t: number) =>
 const pyrandaLooks = (t: number) =>
   ease(t, NINE.toThird + 0.2, NINE.toThird + 0.45) *
   (1 - ease(t, NINE.sinks, NINE.sinks + 0.3));
-/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth: one
- *  paw stays low, under all that grows there, and one comes up a little. */
-function lookingCast(t: number): Placed[] {
-  const own = ownUp(t),
-    theirs = pyrandasUp(t);
-  return [
-    {
-      ...sitting("mossloth"),
-      arms: facesUs(t)
-        ? [
-            arm(-1, otherUp(t), FRONT.shows),
-            arm(1, mosslothsUp(t), FRONT.shrugs),
-          ]
-        : undefined,
-    },
-    {
-      ...sitting("voltkit"),
-      turned: { flame: 0.08 },
-      tail: voltkitsTail(t),
-      arms: [arm(-1, own), arm(1, own)],
-    },
-    { ...sitting("pyranda"), arms: [arm(-1, theirs), arm(1, theirs)] },
-  ];
-}
 /** Mossloth is slow to turn to us, and as slow to turn away. */
 const facesUs = (t: number) => together(t) && t < NINE.whispers + 0.25;
-const placedAt = (t: number): Placed[] =>
-  (together(t) ? lookingCast(t) : wakingCast(t)).filter(
-    ({ id }) =>
-      // (In on that one.)
-      (t < NINE.toPyranda || id === "pyranda") &&
-      // (The first two answer, then the third, alone: whoever does not is past
-      // the picture's edge.)
-      (!together(t) ||
-        t >= NINE.silence ||
-        isMossloths(t) === (id === "mossloth")),
-  );
+/** Each holds up its own two: Voltkit, then Pyranda, then Mossloth: one
+ *  paw stays low, under all that grows there, and one comes up a little. */
+const lookingMossloth = (t: number): Placed => ({
+  ...sitting("mossloth"),
+  arms: facesUs(t)
+    ? [arm(-1, otherUp(t), FRONT.shows), arm(1, mosslothsUp(t), FRONT.shrugs)]
+    : undefined,
+});
+const lookingVoltkit = (t: number): Placed => ({
+  ...sitting("voltkit"),
+  x: voltkitX(t),
+  turned: { flame: 0.08 },
+  tail: voltkitsTail(t),
+  arms: bothUp(ownUp(t)),
+});
+const lookingPyranda = (t: number): Placed => ({
+  ...sitting("pyranda"),
+  arms: bothUp(pyrandasUp(t)),
+  ...(!sinking(t) && { tail: pyrandasTail(t) }),
+});
+const bothUp = (k: number) => [arm(-1, k), arm(1, k)];
+/** The first two answer, then the third, alone: whoever does not is past the
+ *  picture's edge. */
+export const placedAt = (t: number): Placed[] => {
+  const cast = [
+    lookingMossloth(t),
+    turned(t) ? lookingVoltkit(t) : wakingVoltkit(t),
+    seatedAgain(t) ? lookingPyranda(t) : pyrandaUp(t),
+  ];
+  // (In on that one.)
+  if (t >= NINE.toPyranda) return cast.filter(({ id }) => id === "pyranda");
+  return t >= NINE.silence
+    ? cast
+    : cast.filter(({ id }) => (id === "mossloth") === together(t));
+};
 
 /** Not a grain of chalk on any of them. */
 const GLINTS: readonly {
@@ -223,7 +244,7 @@ const PAST: Record<(typeof GLINTS)[number]["who"], number> = {
   mossloth: 2.5,
 };
 function drawGlints(c: CanvasRenderingContext2D, t: number, studio: Studio) {
-  if (!together(t)) return;
+  if (!turned(t)) return;
   for (const { who, arm, from, down = 0 } of GLINTS) {
     const bent = studio.armsDrawn.find(
       (it) => it.who === who && it.arm === arm,
@@ -255,7 +276,7 @@ const atNumber = (t: number) =>
   );
 
 function voltkit(t: number, speaks: Speaks): Acting {
-  if (!together(t))
+  if (!turned(t))
     return {
       facing: "right",
       mouth: speaks(t, "voltkit") ?? (t < NINE.wakes ? "small" : "own"),
@@ -267,7 +288,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
         s.shut(
           t < NINE.wakes
             ? 1
-            : Math.max(1 - 0.78 * woken(t), blinks(t, [4.85, 6.1])),
+            : Math.max(1 - 0.78 * woken(t), blinks(t, [4.85, 6.1, NINE.turns])),
         );
       },
     };
@@ -286,7 +307,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       s.spin(0.03 * looksRight - 0.06 * looksLeft);
       s.p.ears.rotation = 0.04 * Math.sin(t * 9);
       shakesHead(s, "voltkit", t);
-      s.shut(blinks(t, [10.35, 12.4]));
+      s.shut(blinks(t, [NINE.turns, 10.35, 12.4]));
     },
   };
 }
@@ -296,9 +317,11 @@ const reads = (t: number) =>
 /** Its courage sinks, and with it its tail: hardly a flame is left on it. */
 const sinks = (t: number) => ease(t, NINE.sinks, NINE.sinks + 0.8);
 const tailSinks = (t: number) => ease(t, ...NINE.tailSinks);
+/** (Its tail as it sinks: laid-tail.ts.) */
+const BUT_ITS_TAIL = ALL_PARTS.filter((part) => part !== "tail");
 function pyranda(t: number, speaks: Speaks): Acting {
   const says = effort(speaks, t, "pyranda");
-  if (!together(t))
+  if (!seatedAgain(t))
     return {
       // (From the side its paw would be under its own chin.)
       facing: "down",
@@ -307,6 +330,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       empty: true,
       act(s) {
         alive(s, t, 4, 0.8);
+        seated(s, "pyranda", sitsDown(t));
         s.move(0, -hops(t));
         // Its face goes down to the number, and up to who may know.
         s.p.head.rotation -= mix(0.05, 0.11, atNumber(t));
@@ -319,8 +343,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
     facing: "down",
     mouth: speaks(t, "pyranda") ?? "eek",
     empty: true,
-    // (Its tail: laid-tail.ts.)
-    only: ALL_PARTS.filter((part) => part !== "tail"),
+    only: sinking(t) ? BUT_ITS_TAIL : ALL_PARTS,
     act(s) {
       seated(s, "pyranda");
       alive(s, t, (at) => mix(4.6, 2.4, sinks(at)), 1);
@@ -352,8 +375,7 @@ const mossloth = (t: number): Acting => ({
 export const nineFilm = (script: SceneScript): SceneFilm => ({
   script,
   async open(studio) {
-    const stump = await stumpBy(studio.c),
-      stumpAside = await stumpBy(studio.c, STUMP_ASIDE);
+    const stump = await stumpBy(studio.c);
     return openWoods(studio, script, {
       where: () => CAMPS_PLACE,
       boxNumber: () => 9,
@@ -361,9 +383,9 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0, view: CAMPS_VIEW }),
       things: (t) => [
-        together(t) ? stump : stumpAside,
-        ...morningThings(studio, together(t) ? tailSinks(t) : undefined),
-        ...(together(t)
+        stump,
+        ...morningThings(studio, sinking(t) ? tailSinks(t) : undefined),
+        ...(turned(t)
           ? []
           : [
               {

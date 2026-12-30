@@ -160,8 +160,13 @@ function paintPrints(from: Spot, to: Spot): Surface {
 
 /** What two heels plow: how far apart, how wide, in cm; and pixels a cm. */
 const TRACKS = { apart: 16, wide: 8, room: 6, dense: 6 } as const;
-/** Along the bench, where somebody was dragged from `x0` to `x1`. */
-function paintTracks([x0, x1]: readonly [number, number], y: number): Surface {
+/** Along the bench, or on the floor, where somebody was dragged from `x0` to
+ *  `x1`. */
+function paintTracks(
+  [x0, x1]: readonly [number, number],
+  y: number,
+  up: number = BENCH.tall,
+): Surface {
   const { apart, wide, room, dense } = TRACKS,
     long = Math.abs(x1 - x0) * CM,
     deep = apart + wide + 2 * room;
@@ -183,7 +188,7 @@ function paintTracks([x0, x1]: readonly [number, number], y: number): Surface {
     corners: lying(
       [Math.min(x0, x1), Math.max(x0, x1)],
       [y - deep / CM / 2, y + deep / CM / 2],
-      BENCH.tall + 0.001,
+      up + 0.001,
     ),
   };
 }
@@ -205,6 +210,16 @@ const againstIt = (
   };
 };
 
+/** The same marks are in many pictures: each is painted once. */
+function onceEach<Asked extends unknown[]>(paint: (...of: Asked) => Surface) {
+  const done = new Map<string, Surface>();
+  return (...of: Asked) => {
+    const key = JSON.stringify(of),
+      it = done.get(key) ?? paint(...of);
+    done.set(key, it);
+    return it;
+  };
+}
 export function paintFallenFlour() {
   const [left, right] = FLOOR.x,
     [back, front] = FLOOR.y,
@@ -243,7 +258,7 @@ export function paintFallenFlour() {
       12,
       0.42,
     ),
-    ...{ prints: paintPrints, tracks: paintTracks },
+    ...{ prints: onceEach(paintPrints), tracks: onceEach(paintTracks) },
   };
 }
 export type FallenFlour = ReturnType<typeof paintFallenFlour>;
