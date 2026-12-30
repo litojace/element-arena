@@ -112,6 +112,11 @@ export interface Time {
 /** The last of the four notes, in seconds from the first. */
 export const lastAt = (pace: number) => KNOCK_RHYTHM[3] * pace;
 
+/** So long after its start a phrase played once begins. */
+const ONCE_AFTER = 0.02;
+/** The pace at which the last of four notes, played once, falls at `second`. */
+export const paceToEndAt = (second: number) =>
+  (second - ONCE_AFTER) / lastAt(PLAIN.pace);
 /** Four notes, once. */
 export function once(
   { seconds }: Time,
@@ -119,7 +124,7 @@ export function once(
   how: Partial<Playing>,
 ): Played {
   const out = silence(seconds),
-    after = 0.02;
+    after = ONCE_AFTER;
   phrase(out, after, notes, { ...PLAIN, ...how });
   return {
     sound: faded(out),
