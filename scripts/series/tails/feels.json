@@ -1,0 +1,11 @@
+{
+  "//": "How each tail behaves (Feel in soft_tail.py).",
+  "pyranda": {
+    "swings": 1.4,
+    "tip": 0.05,
+    "rooted": 8,
+    "settles": 0.3,
+    "fluff": 0.7,
+    "clear": 64
+  }
+}
