@@ -1145,7 +1145,7 @@ export const ASCENDANT_STORM_TWINS = {
    */
   chainAlone: { radius: 110, delay: 1.7, settles: 1.25 },
   /** Alone: the second Twin Rush lane runs this far beside the raider (px). */
-  soloOffset: 240,
+  soloOffset: 150,
   /** A twin rushed or pulled under the controls glides back this fast (px/s). */
   glide: 420,
   /**
@@ -1252,8 +1252,6 @@ export const ASCENDANT_STORM_TWINS = {
     thunderclap: 0.4,
     // Reaches a raider wherever they stand.
     "static-field": 2,
-    // Alone nobody shares it, at any range.
-    "short-circuit": 2,
   } as Partial<Record<RaidAttack, number>>,
   /**
    * Alone: a raider this far (px) from both twins is out of these attacks'
