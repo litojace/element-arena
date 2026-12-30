@@ -153,20 +153,63 @@ const each = <T>(told: (id: (typeof IDS)[number]) => T) =>
     T
   >;
 
+/** Seconds of 58: whose eyes open when (Mossloth's were never shut); where the
+ *  three look before anyone speaks, and again when Mossloth has. */
+const OPEN = { mossloth: 0, cindrake: 0.15, voltkit: 0.35, pyranda: 0.6 },
+  SLOW_BLINK = { from: 2.95, to: 3.45 },
+  LOOKS = {
+    left: 0.75,
+    right: 1.05,
+    others: 1.35,
+    mossloth: 5.25,
+    ahead: 5.52,
+  };
+/** Where the others stand in the row, and Mossloth in it. */
+type Looks = Record<"pyranda" | "voltkit" | "cindrake", Actor["gaze"]>;
+const EACH_OTHER: Looks = {
+    ...{ pyranda: "right", voltkit: "right", cindrake: "left" },
+  },
+  AT_MOSSLOTH: Looks = {
+    ...{ pyranda: "right", voltkit: "left", cindrake: "left" },
+  };
+function looksAt(id: keyof Looks, t: number): Actor["gaze"] {
+  if (t < LOOKS.left || t >= LOOKS.ahead) return undefined;
+  if (t < LOOKS.right) return "left";
+  if (t < LOOKS.others) return "right";
+  return (t < LOOKS.mossloth ? EACH_OTHER : AT_MOSSLOTH)[id];
+}
+const gazesOf = (mood: "worried" | "surprised") => [
+  { mood },
+  ...(["left", "right"] as const).map((gaze) => ({ mood, gaze })),
+];
 const nobodyMoves: Motion = {
   nears: 0,
   who(m, still) {
-    const { t } = m,
-      ducks = 1 - ease(t, 0, 0.5),
-      eyes = ease(t, 0.2, 0.42);
-    return each((id) => ({
-      ...{ ...burns(still(id), ducks), eyesShine: eyes, stares: true },
-      ...(id === "mossloth" && t < m.says(0, 1) - 0.35
-        ? { mouth: "shut" as const, gaze: undefined }
-        : {}),
-    }));
+    const { t } = m;
+    return each((id) => {
+      const opens = OPEN[id] === 0 ? 1 : ease(t, OPEN[id], OPEN[id] + 0.12);
+      if (id !== "mossloth")
+        return {
+          ...burns(still(id), 0),
+          ...{ eyesShine: opens, stares: true, gaze: looksAt(id, t) },
+          act: (s: Parameters<typeof bows>[0]) => s.shut(1 - opens),
+        };
+      return {
+        ...{ ...burns(still(id), 0), eyesShine: 1, stares: true },
+        ...(t < m.says(0, 1) - 0.35
+          ? { mouth: "shut" as const, gaze: undefined }
+          : {}),
+        act: (s: Parameters<typeof bows>[0]) =>
+          s.shut(bump(t, SLOW_BLINK.from, SLOW_BLINK.to)),
+      };
+    });
   },
-  faces: { mossloth: [{ mood: "normal" }] },
+  faces: {
+    mossloth: [{ mood: "normal" }],
+    pyranda: gazesOf("worried"),
+    voltkit: gazesOf("surprised"),
+    cindrake: gazesOf("worried"),
+  },
 };
 
 /** scritch: to the box. scritch: at each other. (As their sounds are placed in
@@ -183,9 +226,6 @@ const LATER = {
   cindrake: 0.38,
   mossloth: 0,
 } as const;
-const EACH_OTHER: Partial<Record<Actor["id"], Actor["gaze"]>> = {
-  ...{ pyranda: "right", voltkit: "right", cindrake: "left" },
-};
 const notYou: Motion = {
   nears: 0,
   who({ t }) {

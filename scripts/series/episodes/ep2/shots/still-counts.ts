@@ -4,7 +4,7 @@ import { both, FRONT, posesOf } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { poseIn } from "../cast/line-pose";
-import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
+import { MOSSLOTH_LINES, STILL_DUSTED } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
@@ -52,9 +52,6 @@ const BY_THE_BUBBLE = {
   ...AT_THE_END.mossloth,
   y: AT_THE_END.mossloth.y + 0.07,
 };
-/** The blast shook some of the flour off Mossloth too: so much is left, until
- *  we have been outside (43b). */
-const STILL_DUSTED = 0.55;
 /** One step short of its last one, as it has been since the nut flew over it. */
 const oneStepAway: Actor = {
   ...{ id: "mossloth", facing: "down", mood: "normal", mouth: "shut" },

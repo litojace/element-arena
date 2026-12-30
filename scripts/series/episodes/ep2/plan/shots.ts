@@ -556,7 +556,7 @@ export const SHOTS: readonly Shot[] = [
       key: "the-end",
       shows: "Still. Did you see it? → Not the ink. → PART 3 →",
       about: "the eye and the 8",
-      quiet: 7.9,
+      quiet: 7.98,
     },
   ]),
 ];

@@ -5,7 +5,7 @@ import { drawEye } from "../../../props/ink-eye";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_LINES, SHRUNK, SPOON_HANGS } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
-import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
+import { MOSSLOTH_LINES, STILL_DUSTED } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { turnedRound } from "../cast/turned-round";
 import { withBag } from "../cast/with-bag";
@@ -54,7 +54,7 @@ const turnedAway = (when: "first" | "then"): Actor[] => [
   { ...{ id: "pyranda", at: floor(4.86, 2.55) }, ...poseIn(PYRANDA_LINES, 56) },
   {
     ...{ id: "mossloth", at: floor(4.15, 1.43) },
-    ...poseIn(MOSSLOTH_LINES, 56),
+    ...{ ...poseIn(MOSSLOTH_LINES, 56), floured: STILL_DUSTED },
   },
   // (Its tail on the ground: the light at its end stays off Mossloth's back.)
   {
@@ -116,7 +116,7 @@ const theFour: Actor[] = [
     { id: "pyranda", mood: "worried", tail: tailOf("pyranda", "rests") },
     { bag: true },
   ),
-  standing({ id: "mossloth", mood: "normal" }),
+  standing({ id: "mossloth", mood: "normal", floured: STILL_DUSTED }),
   standing({
     ...{ id: "voltkit", mood: "surprised", floured: PATTED },
     tail: tailOf("voltkit", "rests"),
@@ -165,7 +165,7 @@ const theEnd = {
     },
     {
       ...{ id: "mossloth", at: floor(3.95, 1.86) },
-      ...poseIn(MOSSLOTH_LINES, 56),
+      ...{ ...poseIn(MOSSLOTH_LINES, 56), floured: STILL_DUSTED },
     },
     {
       // (Its tail up, wary: from 64's place nothing of it is seen.)

@@ -32,12 +32,17 @@ const SAID: Readonly<Record<string, Said>> = {
 const MIDDLE: Readonly<Record<string, number>> = {
   ...{ choo: 440, "my-oven": 484 },
 };
-/** Pieces no pause is heard between, each from its own sound on: a sneeze isn't
- *  read before it comes. */
+/** Pieces that don't come where a pause ends, each from its own sound on: a
+ *  sneeze isn't read before it comes. */
 const PIECES: Readonly<Record<string, readonly Piece[]>> = {
   choo: [
     { text: "Ah... ah...", at: 0 },
     { text: "CHOO!", at: 1.62 },
+  ],
+  // (A long s first, while Voltkit is still on its way in.)
+  "ep2-21-voltkit": [
+    { text: "So...", at: 0.35 },
+    { text: "you didn't order a box?", at: 1.54 },
   ],
 };
 /** How long words stay after the last of them is said. */

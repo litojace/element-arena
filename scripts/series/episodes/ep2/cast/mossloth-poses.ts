@@ -103,3 +103,7 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     },
   },
 ];
+
+/** The blast shook some of the flour off Mossloth, too: the rest stays. It is
+ *  the last to hurry and pat it off. */
+export const STILL_DUSTED = 0.55;

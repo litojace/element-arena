@@ -9,7 +9,7 @@ import { bows, tilts } from "../../cast/leaning";
 import { SHRUNK, SPOON_HANGS } from "../../cast/cindrake-poses";
 import { poseIn } from "../../cast/line-pose";
 import { PYRANDA_LINES } from "../../cast/pyranda-poses";
-import { PATTED } from "../../cast/voltkit-poses";
+import { PATTED, WHITE } from "../../cast/voltkit-poses";
 import {
   BAG,
   BENCH,
@@ -18,31 +18,16 @@ import {
   floor,
 } from "../../kitchen-map";
 import { bagStays } from "../../shots/bag-stays";
-import {
-  ASKS_FROM,
-  HALF_WHITE,
-  HOPS_DOWN,
-  LOOKS_IN,
-  spoonLies,
-} from "../../shots/butter";
+import { ASKS_FROM, HOPS_DOWN, spoonLies } from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
 import { armsThrough, shutFrom, wavers, walks, winksAt } from "../moves";
 
-/** An ear and a mitt come in at the picture's left edge. */
-const COMES_IN = { from: 1.6, by: 0.4 } as const;
 const beams: Motion = {
   who(m) {
     const { t } = m,
-      says = m.says(0),
-      comes = ease(t, COMES_IN.from, COMES_IN.from + 0.4);
+      says = m.says(0);
     return {
-      voltkit: {
-        at: { ...LOOKS_IN.at, y: LOOKS_IN.at.y - COMES_IN.by * comes },
-        arms: both(FRONT.hangs, FRONT.out),
-        // (Its head to that side: the ear first.)
-        act: (s) => tilts(s, 14 * comes),
-      },
       cindrake: {
         flame: 1.15 + 0.25 * bump(t, says, says + 0.7),
         act(s) {
@@ -62,7 +47,9 @@ const beams: Motion = {
 
 /** Two, in the pauses of what it says; and what is on it from before. */
 const PATS = [1.3, 1.95] as const,
-  WALKS_IN = 0.6;
+  WALKS_IN = 0.8,
+  /** From past the picture's left edge. */
+  COMES_FROM = ASKS_FROM.y + 1;
 /** Down off the bench's end, feet first, and it looks at the box: oh. */
 /** First it takes its spoon along: down to it, and it has it. */
 const TAKES = { from: 0.74, has: 1 } as const,
@@ -136,7 +123,7 @@ const patsItself: Motion = {
       const way = walks(
         "voltkit",
         {
-          ...{ from: -ASKS_FROM.y - 0.36, to: -ASKS_FROM.y },
+          ...{ from: -COMES_FROM, to: -ASKS_FROM.y },
           ...{ facing: "right", start: 0, end: WALKS_IN },
         },
         t,
@@ -147,7 +134,7 @@ const patsItself: Motion = {
           ...{ anew: true, facing: "right", mood: "gentle", mouth: "small" },
           ...{ at: { ...ASKS_FROM, y: -way.along }, legs: way.legs },
           // (Its tail up in its curl: lying, the picture's edge would cut it.)
-          ...{ floured: HALF_WHITE, tail: tailOf("voltkit", "rests") },
+          ...{ floured: WHITE, tail: tailOf("voltkit", "rests") },
           arms: both(SIDE.farHangs, SIDE.hangs),
           act(s) {
             way.act?.(s);
@@ -162,9 +149,8 @@ const patsItself: Motion = {
         floured: PATS.reduce<number>(
           (much, at) =>
             much -
-            ((HALF_WHITE - PATTED) / PATS.length) *
-              ease(t, at + 0.05, at + 0.3),
-          HALF_WHITE,
+            ((WHITE - PATTED) / PATS.length) * ease(t, at + 0.05, at + 0.3),
+          WHITE,
         ),
         arms: armsThrough(
           [
@@ -181,7 +167,11 @@ const patsItself: Motion = {
       },
     };
   },
-  scene: ({ t }, _, ready) => ({
+  scene: ({ t, lasts }, _, ready) => ({
+    // (On from where it was in 46.)
+    covers: flourLies(ready.flour, {
+      wall: ready.ink.first(1, ease(t, -4, lasts)),
+    }),
     things: [
       ...bagStays(ready),
       ready.nutOnCake(),

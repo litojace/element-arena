@@ -1,18 +1,19 @@
-/** Something writes in the dark: each stroke of the chalk as a small gray word
- *  low by the box, with a few specks of its dust sinking there. */
+/** Something writes in the dark: each stroke of the chalk as a small word in the
+ *  captions' hand, low by the box, with a few specks of its dust sinking there. */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
+import { drawCaptions } from "../../../engine/captions";
 import { ease } from "../../../engine/time";
 import { BENCH, BOX_LAST } from "../kitchen-map";
 import { lands, type Lens } from "../kitchen/lens";
 import type { Pen } from "../kitchen/materials";
 
-const WORD = { text: "scritch...", size: 50, color: "#a9a6b0" } as const;
+/** Fainter than what is said: it is barely heard. */
+const WORD = { text: "scritch...", size: 50, faint: 0.75 } as const;
 /** Where each stands from the box's side, in the picture's pixels. */
 const PLACES = [
   { x: -40, y: 118 },
   { x: 60, y: 166 },
 ] as const;
-const FADES = 0.14;
 const luck = rng(59),
   SPECKS = Array.from({ length: 16 }, (_, i) => ({
     ...{ stroke: i % 2, late: 0.08 + 0.5 * luck(), x: 150 * (luck() - 0.5) },
@@ -33,14 +34,19 @@ export function drawChalkInTheDark(
 ) {
   const { x, y } = theChalk(lens);
   c.save();
-  c.font = `300 ${WORD.size}px Archivo`;
-  c.textAlign = "center";
-  c.fillStyle = WORD.color;
-  strokes.forEach(([from, to], i) => {
-    c.globalAlpha = ease(t, from, from + FADES) * (1 - ease(t, to - FADES, to));
-    if (c.globalAlpha > 0)
-      c.fillText(WORD.text, x + PLACES[i].x, y + PLACES[i].y);
-  });
+  drawCaptions(
+    c,
+    t,
+    strokes.map(([from, to], i) => ({
+      ...{ text: WORD.text, from, to, y: y + PLACES[i].y },
+      sound: {
+        x: x + PLACES[i].x,
+        size: WORD.size,
+        tilt: 0,
+        faint: WORD.faint,
+      },
+    })),
+  );
   c.fillStyle = "#f4f1ea";
   for (const { stroke, late, x: aside, falls, big } of SPECKS) {
     const age = t - strokes[stroke][0] - late;

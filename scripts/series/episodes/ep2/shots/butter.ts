@@ -5,6 +5,7 @@ import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
+import { STILL_DUSTED } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
 import { withBag } from "../cast/with-bag";
@@ -42,7 +43,7 @@ const listens: Actor = {
 };
 const mossloth: Actor = {
   ...{ id: "mossloth", facing: "down", at: AT_THE_END.mossloth },
-  ...{ mood: "normal", mouth: "shut" },
+  ...{ mood: "normal", mouth: "shut", floured: STILL_DUSTED },
 };
 /** It comes up the middle with its spoon; the bag with the scorched chestnut
  *  stands on the bench beside its shoulder. */
@@ -52,13 +53,6 @@ export const BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
 } as const;
 
-/** What the blast left of the flour on Voltkit, until it pats it off. */
-export const HALF_WHITE = 0.6;
-/** Voltkit, still out of the picture to the left, on its way to ask. */
-export const LOOKS_IN = {
-  ...{ at: floor(4.5, 1.75), tail: TAILS.low, floured: HALF_WHITE },
-  ...({ facing: "down", mood: "gentle", mouth: "shut" } as const),
-};
 /** Voltkit asks from one step to the left, and Cindrake gets down off the
  *  bench's end beside it, at the picture's right edge. */
 export const ASKS_FROM = floor(4.4, 0.92),
@@ -121,10 +115,10 @@ export const BUTTER = [
     ...{ ...SHUT, covers: firstLines(1) },
     lens: seenAt(0.4, 5000, { feet: 1370, x: 330 }),
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],
-    who: [cindrake(46, { at: BY_THE_CAKE }), { ...voltkit(47), ...LOOKS_IN }],
+    who: [cindrake(46, { at: BY_THE_CAKE })],
   }),
   posed(47, {
-    ...SHUT,
+    ...{ ...SHUT, covers: firstLines(1) },
     // (Both whole, also when Cindrake is down on the floor.)
     lens: seenAt(0.4, 5500, { feet: 1480, up: 0.8 }),
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],

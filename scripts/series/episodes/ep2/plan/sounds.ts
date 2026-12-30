@@ -213,6 +213,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["the chestnut lands on the cake: a soft plop", 3.5, 3.75, "beside"],
   ],
   47: [
+    ["Voltkit trots past: soft paws", 0.05, 0.75, "far"],
     ["the spoon taken off marble: a small tap", 1, 1.2, "far"],
     ["a pat on the chest, and flour off it", 1.3, 1.6, "under"],
     ["down off the bench: soft paws", 1.62, 1.9, "far"],

@@ -34,6 +34,8 @@ export interface Caption {
     /** How wide its black edge is, if not as wide as its size asks: dots side
      *  by side would run together into a bar. */
     edge?: number;
+    /** How much of it is there, 0 to 1, for one that is barely heard. */
+    faint?: number;
   };
   /** It never fades: the film ends with it on the screen. */
   stays?: boolean;
@@ -245,12 +247,14 @@ export function drawCaptions(
   for (const it of shown) {
     if (t < it.from || t >= it.to) continue;
     c.save();
-    c.globalAlpha = clamp(
-      Math.min(
-        (t - it.from + 1 / 30) / FADE_S,
-        it.stays ? 1 : (it.to - t) / FADE_S,
-      ),
-    );
+    c.globalAlpha =
+      (it.sound?.faint ?? 1) *
+      clamp(
+        Math.min(
+          (t - it.from + 1 / 30) / FADE_S,
+          it.stays ? 1 : (it.to - t) / FADE_S,
+        ),
+      );
     if (it.sound) {
       const { x, size, tilt, edge } = it.sound;
       const grow = 0.8 + 0.2 * ease(t, it.from - 0.03, it.from + 0.1);
