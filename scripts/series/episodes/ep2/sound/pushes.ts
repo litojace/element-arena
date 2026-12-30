@@ -3,6 +3,7 @@
 import type { MusicCue } from "../../../engine/scene";
 import { fromDb } from "../../../sound/dsp";
 import type { FirstPush, SecondPush } from "../../../sound/score/marks";
+import { takeOf } from "../../../engine/speech";
 import { linesIn } from "../film/lines";
 import type { Moment } from "../plan/sounds";
 import { theShot, timedShots } from "../plan/timed";
@@ -21,6 +22,15 @@ const onTheClock = <Name extends string>(
     Object.entries<Moment>(moments).map(([name, at]) => [name, timeOf(at)]),
   ) as Record<Name, number>;
 
+/** Every phrase that is spoken, on the film's clock. */
+const WORDS = SHOTS.flatMap((shot) =>
+  linesIn(shot).flatMap((line) =>
+    takeOf(line).phrases.map(([from, to]) => ({
+      from: shot.at + line.at + from,
+      to: shot.at + line.at + to,
+    })),
+  ),
+);
 /** No sound at all before a bang, in seconds. */
 const BREATH = 0.25;
 
@@ -69,6 +79,7 @@ export const pushesAs = (direction: Direction): MusicCue[] => [
     ...{
       piece: `${direction}-first-push`,
       marks: firstPush,
+      words: WORDS,
       stops: true,
       loud: LOUD,
     },
@@ -78,6 +89,7 @@ export const pushesAs = (direction: Direction): MusicCue[] => [
     ...{
       piece: `${direction}-second-push`,
       marks: secondPush,
+      words: WORDS,
       stops: true,
       loud: LOUD,
     },

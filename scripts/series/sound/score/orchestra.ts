@@ -1,10 +1,11 @@
 /** The players by name, each in its seat: a score says who plays what, when. */
 import { block, bigDrum, brush, kettledrum, tick } from "./drums";
 import { hertz, type Note } from "./notes";
+import { overtonesOf } from "./overtones";
 import type { Seat, Stage } from "./stage";
 import { bowed, LONG, plucked, SHORT, trembled } from "./strings";
 import { brass, reed } from "./winds";
-import { envelope, sound } from "../dsp";
+import { envelope, fromDb, RATE, sound } from "../dsp";
 
 type Plays = (note: Note, seed: number) => Float32Array;
 /** The series' small bell (tune.ts), for one note alone. */
@@ -41,14 +42,40 @@ const PLAYERS = {
 export type Player = keyof typeof PLAYERS;
 export type Seats = Readonly<Partial<Record<Player, Seat>>>;
 
+/** Whose low notes get overtones for a phone's speaker: how loud, in dB beside
+ *  the low note; and how much room there is for them at a moment, 0 to 1. */
+export interface ForPhones {
+  db: Readonly<Partial<Record<Player, number>>>;
+  room: (t: number) => number;
+}
+function withOvertones(
+  low: Float32Array,
+  at: number,
+  db: number,
+  room: ForPhones["room"],
+) {
+  const loud = fromDb(db),
+    over = overtonesOf(low);
+  return low.map((v, i) => v + loud * room(at + i / RATE) * over[i]);
+}
+
 /** An orchestra of those who have a seat. */
-export function orchestraOn(stage: Stage, seats: Seats) {
+export function orchestraOn(stage: Stage, seats: Seats, phones?: ForPhones) {
   let seed = 1;
   function play(who: Player, notes: Note | readonly Note[]) {
     const seat = seats[who];
     if (!seat) throw new Error(`The ${who} has no seat in this score`);
-    for (const note of Array.isArray(notes) ? notes : [notes as Note])
-      stage.play(PLAYERS[who](note, (seed += 7)), note.at, seat);
+    const over = phones?.db[who];
+    for (const note of Array.isArray(notes) ? notes : [notes as Note]) {
+      const played = PLAYERS[who](note, (seed += 7));
+      stage.play(
+        phones && over !== undefined
+          ? withOvertones(played, note.at, over, phones.room)
+          : played,
+        note.at,
+        seat,
+      );
+    }
   }
   return {
     play,

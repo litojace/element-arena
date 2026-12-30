@@ -172,6 +172,25 @@ const share = (from: number, to: number) => {
 console.log(
   `music by pitch (dB): 40-200 Hz ${share(40, 200)}, 200-300 ${share(200, 300)}, 300-1000 ${share(300, 1000)}, 1-3 kHz ${share(1000, 3000)}, 3-8 kHz ${share(3000, 8000)}, over ${share(8000, 18000)}`,
 );
+/** What a phone has of its lows while nobody speaks. */
+const speaks = (t: number) =>
+  EPISODE_2.lines.some((line) =>
+    takeOf(line).phrases.some(
+      ([a, b]) =>
+        t + 0.1 > line.at - starts + a - 0.1 && t < line.at - starts + b + 0.1,
+    ),
+  );
+const alone = (from: number, to: number) =>
+  together(
+    windows(
+      onBoth(music, (ear) => between(ear, from, to)),
+      0,
+      music[0].length / RATE,
+    ).filter(({ t, db }) => !speaks(t) && db > -60),
+  ).toFixed(1);
+console.log(
+  `nobody speaks: music under 200 Hz ${alone(40, 200)}, 200-500 Hz ${alone(200, 500)}`,
+);
 const jumps = music.map((ear) =>
   ear.reduce(
     (top, v, i) => (i ? Math.max(top, Math.abs(v - ear[i - 1])) : 0),

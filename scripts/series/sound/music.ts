@@ -79,9 +79,9 @@ const PIECES: Record<string, (time: Time) => Played> = {
     }),
 };
 export function playMusic(cue: MusicCue) {
-  const { piece, from, to, stops = false, holds, climbs, marks } = cue;
-  const inItsOwn = (it?: Stretch) =>
-    it && { from: it.from - from, to: it.to - from };
+  const { piece, from, to, stops = false, holds, climbs, marks, words } = cue;
+  const moved = (it: Stretch) => ({ from: it.from - from, to: it.to - from }),
+    inItsOwn = (it?: Stretch) => it && moved(it);
   const play = PIECES[piece];
   if (!play) throw new Error(`No piece of music called "${piece}"`);
   const played = play({
@@ -94,6 +94,7 @@ export function playMusic(cue: MusicCue) {
         Object.fromEntries(
           Object.entries(marks).map(([name, at]) => [name, at - from]),
         ),
+      words: words?.map(moved),
     }),
     ends = from + played.lastNote + RINGS_OUT;
   if (!stops && ends > to + 1e-6)

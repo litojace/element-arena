@@ -106,6 +106,8 @@ export interface Time {
   climbs?: Stretch;
   /** And the moments it is scored to, in the same. */
   marks?: Readonly<Record<string, number>>;
+  /** And where somebody speaks over it, in the same. */
+  words?: readonly Stretch[];
 }
 /** The last of the four notes, in seconds from the first. */
 export const lastAt = (pace: number) => KNOCK_RHYTHM[3] * pace;

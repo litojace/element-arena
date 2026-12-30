@@ -16,6 +16,12 @@ import {
 import { hertz } from "../../scripts/series/sound/score/notes";
 import { SCORED_PIECES } from "../../scripts/series/sound/score/pieces";
 import { bowed, LONG, plucked } from "../../scripts/series/sound/score/strings";
+import { onPhone } from "../../scripts/series/sound/heard";
+import { kettledrum } from "../../scripts/series/sound/score/drums";
+import {
+  overtonesOf,
+  roomFrom,
+} from "../../scripts/series/sound/score/overtones";
 import { theStage } from "../../scripts/series/sound/score/stage";
 import { brass, reed } from "../../scripts/series/sound/score/winds";
 
@@ -99,3 +105,24 @@ test.each(Object.keys(SCORED_PIECES))(
   },
   60_000,
 );
+
+/** The power of a sound, in dB. */
+const power = (sound: Float32Array) =>
+  10 * Math.log10(sound.reduce((sum, v) => sum + v * v, 0) / sound.length);
+test.each([
+  ["kettledrum", kettledrum({ at: 0, high: -17, for: 0.5 }, 3)],
+  ["tuba", brass({ at: 0, high: -17, for: 0.5 }, { bright: 0.28 }, 3)],
+  ["low bow", bowed({ at: 0, high: -12, for: 0.5 }, LONG, 3)],
+] as const)("a phone gives more of a low %s with its overtones", (_, low) => {
+  const over = overtonesOf(low),
+    both = low.map((v, i) => v + over[i]);
+  expect(power(onPhone(both)) - power(onPhone(low))).toBeGreaterThan(3);
+});
+
+test("the overtones are gone under every word, and back after it", () => {
+  const room = roomFrom([
+    { from: 1, to: 2 },
+    { from: 2.05, to: 3 },
+  ]);
+  expect([0.5, 1, 1.5, 2.9, 3.5].map(room)).toEqual([1, 0, 0, 0, 1]);
+});

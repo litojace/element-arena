@@ -5,11 +5,18 @@
  * strokes. There is no tune to hum until the horns give it, and as the nut
  * flies nearly everything falls away: a few bells and strings that climb.
  */
+import type { Stretch } from "../../engine/scene";
 import type { Stereo } from "../mix";
 import { KNOCK_RHYTHM, NOTES } from "../tune";
 import { barsAt, beatOf, beatsIn, timeOf, type Bars } from "./beats";
 import { silencesOf, type FirstPush, type SecondPush } from "./marks";
-import { orchestraOn, type Orchestra, type Seats } from "./orchestra";
+import {
+  orchestraOn,
+  type ForPhones,
+  type Orchestra,
+  type Seats,
+} from "./orchestra";
+import { roomFrom } from "./overtones";
 import { theStage } from "./stage";
 
 const SEATS: Seats = {
@@ -24,6 +31,18 @@ const SEATS: Seats = {
   tuba: { pan: 0.1, db: -3 },
   bell: { pan: -0.15, db: -8 },
 };
+/** Its lows are most of it, and a phone has none: overtones where nobody
+ *  speaks, in dB beside each low note. */
+const OVERTONES: ForPhones["db"] = {
+  bigDrum: 4,
+  kettledrum: 4,
+  tuba: 0,
+  shortBow: 0,
+};
+const forPhones = (words: readonly Stretch[]): ForPhones => ({
+  db: OVERTONES,
+  room: roomFrom(words),
+});
 /** Beats a minute, four strokes in each. */
 const BURNS = 120,
   FASTER = 132;
@@ -91,9 +110,13 @@ function strikes(
   o.together("horns", at, [low + 12, low + 19], lasts, 0.7 * loud);
 }
 
-export function firstPushFuse(seconds: number, m: FirstPush): Stereo {
+export function firstPushFuse(
+  seconds: number,
+  m: FirstPush,
+  words: readonly Stretch[],
+): Stereo {
   const stage = theStage(seconds, [{ from: m.hush, to: m.bursts }]),
-    o = orchestraOn(stage, SEATS);
+    o = orchestraOn(stage, SEATS, forPhones(words));
   // One deep stroke, and the fuse is lit.
   const lit = barsAt(m.grabs, m.lunges, BURNS, 2),
     chased = barsAt(m.lunges, m.answers, BURNS, 2),
@@ -141,9 +164,13 @@ export function firstPushFuse(seconds: number, m: FirstPush): Stereo {
   return stage.heard();
 }
 
-export function secondPushFuse(seconds: number, m: SecondPush): Stereo {
+export function secondPushFuse(
+  seconds: number,
+  m: SecondPush,
+  words: readonly Stretch[],
+): Stereo {
   const stage = theStage(seconds, silencesOf(m)),
-    o = orchestraOn(stage, SEATS);
+    o = orchestraOn(stage, SEATS, forPhones(words));
   // The leap draws the air in; it lands, and the strokes are twice as many.
   o.play("longBow", {
     at: m.leaps,

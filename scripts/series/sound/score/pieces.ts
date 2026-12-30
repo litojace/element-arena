@@ -1,5 +1,6 @@
 /** The scored pieces by name, as music.ts plays them: the moments they need
  *  come with their cue. */
+import type { Stretch } from "../../engine/scene";
 import { fromDb, RATE } from "../dsp";
 import { onPhone, together, windows } from "../heard";
 import type { Stereo } from "../mix";
@@ -24,10 +25,14 @@ function leveled(ears: Stereo): Stereo {
 const scored =
   <Name extends string>(
     names: readonly Name[],
-    plays: (seconds: number, marks: Marks<Name>) => Stereo,
+    plays: (
+      seconds: number,
+      marks: Marks<Name>,
+      words: readonly Stretch[],
+    ) => Stereo,
   ) =>
-  ({ seconds, marks }: Time): Played => {
-    const ears = leveled(plays(seconds, inOrder(names, marks)));
+  ({ seconds, marks, words = [] }: Time): Played => {
+    const ears = leveled(plays(seconds, inOrder(names, marks), words));
     return { sound: ears[0], other: ears[1], lastNote: seconds };
   };
 

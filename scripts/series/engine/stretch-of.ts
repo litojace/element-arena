@@ -39,6 +39,7 @@ export function stretchOf(script: SceneScript, { from, to }: Stretch) {
       ...moved(it),
       ...(it.holds && { holds: moved(it.holds) }),
       ...(it.climbs && { climbs: moved(it.climbs) }),
+      ...(it.words && { words: it.words.map(moved) }),
       ...(it.marks && {
         marks: Object.fromEntries(
           Object.entries(it.marks).map(([name, at]) => [name, at - from]),
