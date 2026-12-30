@@ -2,7 +2,7 @@
 st={
 'Cindrake':dict(x=10.8,y=1.6,on='floor',face='sacks',pose='stands',paws='right: spoon; left: hangs',eyes='on Voltkit',mood='open'),
 'Mossloth':dict(x=10.6,y=-1.3,on='floor',face='cupboards',pose='stands',paws='both hang',eyes='half open, on Cindrake',mood='calm'),
-'Voltkit':dict(x=11.3,y=-.5,on='floor',face='cupboards',pose='stands, yellow again but for its ears',paws='left: at its chest; right: open',eyes='on Cindrake',mood='hopeful, brows up'),
+'Voltkit':dict(x=10.5,y=.5,on='floor',face='cupboards',pose='stands, yellow again but for its ears',paws='left: at its chest; right: open',eyes='on Cindrake',mood='hopeful, brows up'),
 'Pyranda':dict(x=11.5,y=-2.6,on='floor',face='cupboards',pose='stands',paws='both under the box',eyes='on Cindrake',mood='afraid, brows up in the middle'),
 'box':dict(x=11.5,y=-2.9,on="Pyranda's paws",face='number to the door side',pose='upright, 9, lid shut'),
 'bag':dict(x=9.3,y=-.1,on='bench',face='',pose='stands open, three nuts gone'),

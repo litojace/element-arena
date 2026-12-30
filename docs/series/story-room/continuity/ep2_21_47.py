@@ -43,7 +43,7 @@ shot('26',A+', from above, over the bench end','Mossloth, Pyranda, bag','Pyranda
  'box':('heard: wood grinding on marble, off left',dict(x=4.7)),'Cindrake':('heard, off left',dict(x=5.5,paws='both on the end, spoon in the left fist',eyes='on the oven',mood='set on it, brows down')),'spoon':dict(x=5.5),
  'Voltkit':('heard: quick feet, off left',dict(x=6.0,y=-1.6,pose='runs',paws='both forward, empty'))})
 shot('27',A+', level, all in one picture','flour sack, box, Cindrake, Voltkit','It can no longer reach the box, so it tries its spark.','"It wants to hit the box. Missed! Oh no, the sack..."',
- end={'Voltkit':('plants its feet 0 to 0.2; charge to 1.1',dict(pose='stands, feet planted, tail over its head, orb out',paws='right: points where the bolt went; left: hangs',eyes='on the sack',mood='oops: eyes round, mouth small')),
+ end={'Voltkit':('plants its feet 0 to 0.2; charge to 1.1',dict(pose='stands, feet planted, tail over its head, orb out',paws='right: points where the bolt went; left: hangs',eyes='on the sack',mood='oh no: eyes round, inner brows up, mouth small')),
  'Cindrake':('eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us',dict(x=5.2,y=-1.8,on='floor',face='sacks',pose='falls, on its back in the white',paws='left: spoon in its fist; right: open',eyes='shut',mood='surprised')),
  'box':('catches on a joint; the burst pushes it a little',dict(x=4.5,pose='still, 9, lid shut')),'spoon':dict(x=5.2,y=-1.8),
  'flour sack':('hit 1.5, swells, bursts 2.2',dict(pose='burst: two flaps and a heap')),
@@ -121,7 +121,7 @@ shot('46','the same as 45, wider','Cindrake, bag, cake, the wall behind; at the 
  end={'Cindrake':dict(face='door',paws='both open, out to the sides'),'light':dict(pose='lamps only, soft; one thin dark line runs down the wall behind, from 0.8'),
  'Voltkit':('NEW: from 1.6 its ear and one mitt come in at the left edge: it wants to ask something',dict(x=11.4,y=-1.2,pose='comes, half white',paws='right: half raised, asking; left: hangs',mood='shy, brows up'))})
 shot('47',B+', near','Voltkit; bag behind it; Cindrake at the right edge','Now, carefully, the question it came for.','"Right, the box! Whose is it then?"',
- end={'Voltkit':('walks in on "So..."; pats its chest 1.3 and 1.95',dict(x=11.3,y=-.5,face='cupboards',pose='stands, yellow again but for its ears',paws='left: at its chest; right: open',eyes='on Cindrake',mood='hopeful, brows up')),
+ end={'Voltkit':('walks in on "So..."; pats its chest 1.3 and 1.95',dict(x=10.5,y=.5,face='cupboards',pose='stands, yellow again but for its ears',paws='left: at its chest; right: open',eyes='on Cindrake',mood='hopeful, brows up')),
  'Cindrake':('takes the spoon 1.1, hops down to the right 1.3, at the right edge',dict(x=10.8,y=1.6,on='floor',face='sacks',pose='stands',paws='right: spoon; left: hangs',eyes='on Voltkit',mood='open')),'spoon':dict(x=10.8,y=1.6,on="Cindrake's right fist",pose='whole')})
 NAME='ep2-21-47'
 MAPS=[('21 to 26',['21','22','23','24','25','25b','26']),('27 to 34',['27','28','29','29b','30','31','32','33','34']),('35 to 43',['35','36','37','38','39','40','41','42','42b','43']),('44 to 47',['43b','44','45','46','47'])]

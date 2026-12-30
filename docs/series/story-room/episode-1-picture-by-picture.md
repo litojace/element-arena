@@ -56,6 +56,8 @@ All of it together costs no time.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Voltkit**, from 0 s, wants to sound like a professional, and to hear what is in the box. **Face:** innocent as in 30 and 32: no slanted brows, eyes to us, mouth small; at the knock eyes round, mouth open. **Body:** ear on the lid; the knock throws it up.
+
 ### 3 · 0:03.8 · 1.1 s
 
 **Camera** dark wood. **In the picture:** the stamp.  
@@ -103,6 +105,8 @@ Unchanged: leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Voltkit**, from 0 s, wants something to do. **Face:** bored: lids half down, mouth flat. **Body:** to and fro on the table, stops.
+
 ### 5 · 0:11.2 · 3.8 s
 
 **Camera** from the front, near. **In the picture:** Pyranda, bag.  
@@ -118,6 +122,8 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Pyranda**, from 0 s, wants to be exact, and not to be found out. **Face:** guilty: inner brows up, eyes away. **Body:** paw creeps to the bag at 3.2.
+
 ### 6 · 0:15.0 · 3.1 s
 
 **Camera** from the front, near. **In the picture:** Voltkit.  
@@ -132,6 +138,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (6, -0.6) outside, before the door; 10 to us; not there yet                                 | same                                                                  |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Voltkit**, from 0 s, wants to let it know that it knows. **Face:** dry: lids go down, mouth a line. **Body:** stands still, only the lids move.
 
 ### 7a · 0:18.1 · 1.0 s
 
@@ -163,6 +171,8 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Pyranda**, from 0 s, wants to make up for it. **Face:** very guilty: inner brows up, mouth small and uneven. **Body:** behind the bag, holds a chestnut out.
+
 ### 8 · 0:21.8 · 1.3 s
 
 **Camera** front, the door alone. **In the picture:** door, latch, knob.  
@@ -178,6 +188,8 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Pyranda**, from 0.3 s, wants not to be here. **Face:** afraid: eyes wide, inner brows up, mouth uneven. **Body:** the chestnut drops, ears down.
+
 ### 9 · 0:23.1 · 2.2 s
 
 **Camera** from the front, wide. **In the picture:** Mossloth, Voltkit, bag, Pyranda; the sign swings.  
@@ -192,6 +204,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (6, -0.6) outside, before the door; 10 to us; not there yet                                                                      | same                                                                                                              |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Pyranda**, from 0 s, wants to hide. **Face:** not seen. **Body:** goes down until one ear is left.
 
 ### 10 · 0:25.3 · 2.1 s
 
@@ -223,6 +237,8 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Voltkit**, from 4.2 s, wants the customer. **Face:** delighted. **Body:** shoots past over the threshold.
+
 ### 13 · 0:31.9 · 2.5 s
 
 **Camera** front. **In the picture:** Voltkit, box.  
@@ -237,6 +253,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (6, -0.6) threshold; 10 to us; not there yet                                                                                      | same                                                                                               |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Voltkit**, from 0 s, wants to be given the job. **Face:** delighted: open smile. **Body:** springs up behind the box.
 
 ### 14 · 0:34.4 · 2.7 s
 
@@ -253,6 +271,8 @@ Unchanged: bag, letters, leaves, light.
 | bag      | (0.6, 0.1) table, right; full                                                                                                     | In its arms. **to** (7.3, 0.2). **on:** Pyranda's paws.                                                                                                                                                                                                        |
 
 Unchanged: letters, leaves, light.
+
+- **Pyranda**, from 0 s, wants to be told that it is safe. **Face:** worried: inner brows up, eye round, lid not cut flat. **Body:** leans in to the label, then one step back.
 
 ### 15 · 0:37.1 · 0.9 s
 
@@ -285,6 +305,8 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: letters, leaves, light.
 
+- **Voltkit**, from 0 s, wants to have it easy. **Face:** very sure: eyes shut, smile. **Body:** paws on the lid.
+
 ### 17 · 0:41.6 · 3.2 s
 
 **Camera** front. **In the picture:** Voltkit, box, Pyranda, bag.  
@@ -300,6 +322,8 @@ Unchanged: letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Pyranda**, from 0 s, wants somebody to see the hole in the plan. **Face:** worried: inner brows up. **Body:** nose and paw at the 10, back again.
+
 ### 18 · 0:44.8 · 1.4 s
 
 **Camera** front, a little nearer. **In the picture:** Voltkit, box.  
@@ -314,6 +338,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (6, -0.6) threshold; 10 to us; not there yet                                                                               | same                                                                   |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Voltkit**, from 0.15 s, wants an answer. **Face:** empty: eyes without stars, mouth a line. **Body:** stock still.
 
 ### 19 · 0:46.2 · 2.1 s
 
@@ -344,6 +370,9 @@ Unchanged: bag, letters, leaves, light.
 | box      | (6, -0.6) threshold; 10 to us; not there yet                                                                                       | Tipped 2.4. **pose:** 10, lid shut, tipped.                                                                                         |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Voltkit**, from 0 s, wants not to have to think. **Face:** cool on top: smile a little too long. **Body:** tips the box toward the door.
+- **Pyranda**, from 0 s, wants to leave it outside. **Face:** worried: inner brows up, mouth uneven. **Body:** comes back to the box, both paws up.
 
 ### 20a · 0:51.6 · 7.5 s
 
@@ -378,6 +407,8 @@ Unchanged: leaves.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Voltkit**, from 1.0 s, wants to know if it heard right. **Face:** listens: lids narrow, mouth a short line, no smile. **Body:** ear bends to the lid, the rest still.
+
 ### 23 · 1:01.7 · 4.8 s
 
 **Camera** from the front, wide; dark; the light comes back. **In the picture:** all three, box, LETTERS, bag.  
@@ -395,6 +426,9 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: letters, leaves.
 
+- **Voltkit**, from 2.2 s, wants to be away from it. **Face:** shocked: eyes wide, mouth open. **Body:** shoots up to the beam, fur on end.
+- **Pyranda**, from 2.2 s, wants to be gone. **Face:** not seen. **Body:** rolls up into its tail.
+
 ### 26 · 1:06.5 · 2.4 s
 
 **Camera** from the front, up at the beam. **In the picture:** Voltkit.  
@@ -409,6 +443,8 @@ Unchanged: letters, leaves.
 | box      | (0, 0) table; 10 to us; 10, lid shut                                                                                                   | same                             |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Voltkit**, from 0 s, wants somebody to explain this. **Face:** shocked: inner brows up, mouth open. **Body:** clings to the beam.
 
 ### 27 · 1:08.9 · 6.8 s
 
@@ -425,6 +461,8 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Mossloth**, from 1.6 s, wants to be polite to the box. **Face:** content: half open eyes. **Body:** raps twice.
+
 ### 29 · 1:15.7 · 5.1 s
 
 **Camera** MEND: nearer and further right: only ball, chestnut, table's edge, tipped bag. No box, no letters. **In the picture:** the ball with its eye, a chestnut.  
@@ -439,6 +477,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (0, 0) table; 10 to us; 10, lid shut                                                                                        | same                                                                                                                                                                                                                                                                                                                 |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Pyranda**, from 0 s, wants the one in the box to be well. **Face:** uneasy: one eye, inner brow up. **Body:** a paw pushes a chestnut out.
 
 ### 30 · 1:20.8 · 4.4 s
 
@@ -455,6 +495,8 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Voltkit**, from 0 s, wants to peek without peeking. **Face:** innocent: eyes away, no brows. **Body:** ear on the lid.
+
 ### 31 · 1:25.2 · 2.9 s
 
 **Camera** the same picture goes on. **In the picture:** Mossloth, box, Voltkit, letters, chestnut, Pyranda, bag.  
@@ -470,6 +512,8 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Pyranda**, from 0.3 s, wants to say that it has seen it. **Face:** dry: lid half down, mouth a line. **Body:** unrolls, tail round it.
+
 ### 32 · 1:28.1 · 2.3 s
 
 **Camera** the same picture goes on. **In the picture:** Mossloth, box, Voltkit on the letters, chestnut, Pyranda, bag.  
@@ -484,6 +528,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (0, 0) table; 10 to us; 10, lid shut                                                                                                              | same                                                    |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Voltkit**, from 0 s, wants not to have been caught. **Face:** innocent: eyes left, right, to us. **Body:** nothing moves but the eyes.
 
 ### 32a · 1:30.4 · 2.6 s
 
@@ -535,6 +581,8 @@ Unchanged: letters, leaves, light.
 
 Unchanged: letters, leaves, light.
 
+- **Mossloth**, from 0 s, wants to come along. **Face:** set on it, then content: mouth corners up at 1.4. **Body:** one whole step.
+
 ### 34 · 1:38.4 · 2.6 s
 
 **Camera** from the side, goes along; MEND: starts further on, another tree. **In the picture:** Voltkit, box.  
@@ -551,6 +599,8 @@ Unchanged: letters, leaves, light.
 
 Unchanged: letters, leaves, light.
 
+- **Voltkit**, from 0 s, wants to be fast. **Face:** happy: eyes shut, smile. **Body:** glides with the box on its head.
+
 ### 35 · 1:41.0 · 8.4 s
 
 **Camera** from the side, goes along. **In the picture:** Pyranda, bag, Voltkit, box, root.  
@@ -566,6 +616,9 @@ Unchanged: letters, leaves, light.
 | bag      | (17.8, 0.2) Pyranda's paws; full                                                           | **to** (21.4, 0.2).                                                                                                                                                                                                                                           |
 
 Unchanged: letters, leaves, light.
+
+- **Pyranda**, from 2.2 s, wants Voltkit to look round. **Face:** horrified: inner brows UP, mouth round. **Body:** one paw out toward the root.
+- **Voltkit**, from 5.1 s, wants the box back. **Face:** alarmed, then sorry: inner brows up. **Body:** sits, turns after the box.
 
 ### 39 · 1:49.4 · 6.7 s
 
@@ -584,6 +637,10 @@ Unchanged: letters, leaves, light.
 
 Unchanged: letters, light.
 
+- **Mossloth**, from 0.6 s, wants the box not to break. **Face:** calm. **Body:** paw up, a bubble of slow time.
+- **Pyranda**, from 4.6 s, wants to see that it is whole. **Face:** worried: inner brows up. **Body:** comes running, down beside it.
+- **Voltkit**, from 5.1 s, wants to say sorry to the box. **Face:** sorry: inner brows up, mouth small. **Body:** kneels behind it.
+
 ### 42 · 1:56.1 · 5.3 s
 
 **Camera** MEND: the end of 39 goes on, no cut nearer: all three whole. **In the picture:** Pyranda, bag, box, Voltkit, Mossloth.  
@@ -599,6 +656,8 @@ Unchanged: letters, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Pyranda**, from 0 s, wants it not to be hurt. **Face:** worried, then relieved: breathes out at 5. **Body:** bends to the box, does not touch it.
+
 ### 44 · 2:01.4 · 3.8 s
 
 **Camera** MEND: the same picture goes on. **In the picture:** Voltkit, box, Pyranda, Mossloth.  
@@ -613,6 +672,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (11.8, 0) road; 10 to us; 10, lid shut                                                                    | same                                                                 |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Voltkit**, from 0 s, wants to be liked. **Face:** proud: eyes shut, smile. **Body:** hugs the lid.
 
 ### 45 · 2:05.2 · 3.6 s
 
@@ -630,6 +691,8 @@ Unchanged: bag, letters, leaves, light.
 | light    | day                                                                                                       | NAMED JUMP: dusk, another place, on a bridge; a whole day for one step. **pose:** sunset.                                                                                                            |
 
 Unchanged: letters, leaves.
+
+- **Mossloth**, from 0 s, wants to have arrived. **Face:** worn out, content. **Body:** the foot comes down, all of it.
 
 ### 47 · 2:08.8 · 4.0 s
 
@@ -679,6 +742,8 @@ Unchanged: bag, letters, leaves.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Pyranda**, from 0 s, wants the truth about the 9. **Face:** puzzled: one brow up. **Body:** holds the chestnut under Voltkit's nose.
+
 ### 51 · 2:20.4 · 1.1 s
 
 **Camera** the box alone. **In the picture:** box, 9; above it their feet.  
@@ -693,6 +758,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (45.9, 0.64) road; 9 to us; 9, lid shut                                                                       | same                                                                                                                                                                                                                |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Pyranda**, from 0.2 s, wants the number to be wrong. **Face:** mouth open, inner brows up. **Body:** plumps down on its seat.
 
 ### 52 · 2:21.5 · 3.4 s
 
@@ -709,6 +776,9 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Voltkit**, from 0.4 s, wants not to be blamed. **Face:** mouth open, eyes round. **Body:** both paws up, clean.
+- **Pyranda**, from 1.6 s, wants not to be blamed either. **Face:** rattled: inner brows up. **Body:** both paws up.
+
 ### 54 · 2:24.9 · 1.9 s
 
 **Camera** front, near; MEND: further left, until Voltkit is wholly outside. **In the picture:** Mossloth, the leaves.  
@@ -723,6 +793,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (45.9, 0.64) road; 9 to us; 9, lid shut                                                           | same                                                                                 |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Mossloth**, from 0.2 s, wants to be fair and show its own. **Face:** calm. **Body:** one paw, then the other.
 
 ### 54a · 2:26.8 · 0.9 s
 
@@ -739,6 +811,9 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
+- **Voltkit**, from 0 s, wants to know who it was. **Face:** worried: inner brows up, eyes OPEN, no blink in these 0.9 s. **Body:** looks at the box.
+- **Pyranda**, from 0 s, wants it to be nobody. **Face:** afraid. **Body:** paws and tail sink.
+
 ### 55 · 2:27.7 · 2.7 s
 
 **Camera** MEND: 54a goes on, slowly nearer, no further than all three stay whole. **In the picture:** Pyranda, box, bag, Voltkit, Mossloth.  
@@ -753,6 +828,8 @@ Unchanged: bag, letters, leaves, light.
 | box      | (45.9, 0.64) road; 9 to us; 9, lid shut                                                        | same                                                                                           |
 
 Unchanged: bag, letters, leaves, light.
+
+- **Pyranda**, from 1.7 s, wants somebody to tell it what comes at zero. **Face:** afraid: inner brows up, eyes to us. **Body:** drawn in, tail round it.
 
 ### 56 · 2:30.4 · 9.2 s
 
@@ -769,6 +846,8 @@ Unchanged: bag, letters, leaves, light.
 | light    | morning                                                                                        | A cloud's shade 2 to 4. **pose:** day, in a cloud's shade.                                                                                                                                                                                                                        |
 
 Unchanged: bag, letters, leaves.
+
+- **Shadopus**, from 4.6 s, wants the box. **Face:** calm, half shut. **Body:** one arm down, then seven.
 
 ### 59 · 2:39.6 · 1.2 s
 
@@ -800,3 +879,5 @@ Unchanged: bag, letters, leaves, light.
 | light    | day, in a cloud's shade                                                                                                                                                | Everything stands still from 2.3.                                         |
 
 Unchanged: bag, letters, leaves.
+
+- **Shadopus**, from 2.0 s, wants to find out if you will tell. **Face:** calm, wide, to us. **Body:** holds quite still.

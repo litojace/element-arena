@@ -249,143 +249,143 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 13	start	oven	0	0	wall	door	door open, fire high					
 13	start	floor					bare wood, clean					
 13	start	light					two lamps dark; Cindrake's light from behind the cake; on the cupboards behind them a huge shadow, arm up					
-13	end	Cindrake	5.2	-0.6	bench	door	stands	right: spoon, forward; left: hangs	on the three	cross, brows down	x,y,on,face,pose,paws,eyes,mood	steps out from behind the cake 0.9, stops 1.5
+13	end	Cindrake	5.7	-0.6	bench	door	stands	right: spoon, forward; left: hangs	on the three	cross, brows down	x,y,on,face,pose,paws,eyes,mood	steps out from behind the cake 0.9, stops 1.5
 13	end	Mossloth	8.9	-1.8	floor	cupboards	stands	left: in Pyranda's; right: hangs	squinting, on the shadow	calm		
-13	end	Voltkit	7	-2	floor	sacks	stands stiff	both hang, empty	from the corner toward the wall, then ahead	sure, and scared		
+13	end	Voltkit	7.4	-2	floor	sacks	stands stiff	both hang, empty	from the corner toward the wall, then ahead	sure, and scared	x	heard as it steps out, 1.0: one small step back, away from it
 13	end	Pyranda	8	-1.9	floor	sacks	pressed between the two	left: Voltkit's tail; right: Mossloth's left paw	straight ahead, wide	afraid, brows up in the middle		
-13	end	box	7	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
+13	end	box	7.4	-2	Voltkit's head	number to us	9, lid shut, tilted a little				x	in the picture
 13	end	bag	7.5	-2.5	floor		stands, full					
-13	end	spoon	5.2	-0.6	Cindrake's right fist		whole				x,y	in the picture
+13	end	spoon	5.7	-0.6	Cindrake's right fist		whole				x,y	in the picture
 13	end	oven	0	0	wall	door	door open, fire high					
 13	end	floor					bare wood, clean					
 13	end	light					lamps warm; fire from the oven				pose	the shadow shrinks 0 to 0.8; NEW: the two dark lamps come back with a small _tink_ 0.9, all seems well
-14	start	Cindrake	5.2	-0.6	bench	door	stands	right: spoon, forward; left: hangs	on the three	cross, brows down		
+14	start	Cindrake	5.7	-0.6	bench	door	stands	right: spoon, forward; left: hangs	on the three	cross, brows down		
 14	start	Mossloth	8.9	-1.8	floor	cupboards	stands	left: in Pyranda's; right: hangs	squinting, on the shadow	calm		
-14	start	Voltkit	7	-2	floor	sacks	stands stiff	both hang, empty	from the corner toward the wall, then ahead	sure, and scared		
+14	start	Voltkit	7.4	-2	floor	sacks	stands stiff	both hang, empty	from the corner toward the wall, then ahead	sure, and scared		
 14	start	Pyranda	8	-1.9	floor	sacks	pressed between the two	left: Voltkit's tail; right: Mossloth's left paw	straight ahead, wide	afraid, brows up in the middle		
-14	start	box	7	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
+14	start	box	7.4	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
 14	start	bag	7.5	-2.5	floor		stands, full					
-14	start	spoon	5.2	-0.6	Cindrake's right fist		whole					
+14	start	spoon	5.7	-0.6	Cindrake's right fist		whole					
 14	start	oven	0	0	wall	door	door open, fire high					
 14	start	floor					bare wood, clean					
 14	start	light					lamps warm; fire from the oven					
-14	end	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, pointing at the box; left: at its hip	on the box	cross, brows down	face,paws,eyes	turns to us; spoon stabs at "LATE", then points at the box
+14	end	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, pointing at the box; left: at its hip	on the box	cross, brows down	face,paws,eyes	turns to us; spoon stabs at "LATE", then points at the box
 14	end	Mossloth	8.9	-1.8	floor	cupboards	stands	left: in Pyranda's; right: hangs	squinting, on the shadow	calm		
-14	end	Voltkit	7	-2	floor	sacks	stands stiff	both hang, empty	from the corner toward the wall, then ahead	sure, and scared		
+14	end	Voltkit	7.4	-2	floor	sacks	stands stiff	both hang, empty	from the corner toward the wall, then ahead	sure, and scared		
 14	end	Pyranda	8	-1.9	floor	sacks	pressed between the two	left: Voltkit's tail; right: Mossloth's left paw	straight ahead, wide	afraid, brows up in the middle		
-14	end	box	7	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
+14	end	box	7.4	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
 14	end	bag	7.5	-2.5	floor		stands, full					
-14	end	spoon	5.2	-0.6	Cindrake's right fist		whole					
+14	end	spoon	5.7	-0.6	Cindrake's right fist		whole					
 14	end	oven	0	0	wall	door	door open, fire high					
 14	end	floor					bare wood, clean					
 14	end	light					lamps warm; fire from the oven					
-15	start	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, pointing at the box; left: at its hip	on the box	cross, brows down		
+15	start	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, pointing at the box; left: at its hip	on the box	cross, brows down		
 15	start	Mossloth	8.9	-1.8	floor	cupboards	stands	left: in Pyranda's; right: hangs	squinting, on the shadow	calm		
-15	start	Voltkit	7	-2	floor	sacks	stands stiff	both hang, empty	from the corner toward the wall, then ahead	sure, and scared		
+15	start	Voltkit	7.4	-2	floor	sacks	stands stiff	both hang, empty	from the corner toward the wall, then ahead	sure, and scared		
 15	start	Pyranda	8	-1.9	floor	sacks	pressed between the two	left: Voltkit's tail; right: Mossloth's left paw	straight ahead, wide	afraid, brows up in the middle		
-15	start	box	7	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
+15	start	box	7.4	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
 15	start	bag	7.5	-2.5	floor		stands, full					
-15	start	spoon	5.2	-0.6	Cindrake's right fist		whole					
+15	start	spoon	5.7	-0.6	Cindrake's right fist		whole					
 15	start	oven	0	0	wall	door	door open, fire high					
 15	start	floor					bare wood, clean					
 15	start	light					lamps warm; fire from the oven					
-15	end	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, pointing at the box; left: at its hip	on the box	cross, brows down		
+15	end	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, pointing at the box; left: at its hip	on the box	cross, brows down		
 15	end	Mossloth	9.6	-1.8	floor	oven	stands	both hang to the floor	half open, on Cindrake	calm	x,paws,face,eyes	its paw is free again
-15	end	Voltkit	7	-2	floor	oven	stands, chest out	both open	stars, on Cindrake, up left	proud	face,pose,paws,eyes,mood	chest out on "Delivery"
+15	end	Voltkit	7.4	-2	floor	oven	stands, chest out	both open	stars, on Cindrake, up left	proud	face,pose,paws,eyes,mood	chest out on "Delivery"
 15	end	Pyranda	8.8	-1.9	floor	sacks	stands	both round the bag	on Cindrake	a little calmer	x,pose,paws,eyes,mood	lets go of the tail at the cut; NEW: at the right edge a brown paw takes the bag off the floor, 1.0 to 1.5
-15	end	box	7	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
+15	end	box	7.4	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
 15	end	bag	8.8	-1.9	Pyranda's paws		full of nuts				x,y,on,pose	in the picture
-15	end	spoon	5.2	-0.6	Cindrake's right fist		whole					
+15	end	spoon	5.7	-0.6	Cindrake's right fist		whole					
 15	end	oven	0	0	wall	door	door open, fire high					
 15	end	floor					bare wood, clean					
 15	end	light					lamps warm; fire from the oven					
-16	start	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, pointing at the box; left: at its hip	on the box	cross, brows down		
+16	start	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, pointing at the box; left: at its hip	on the box	cross, brows down		
 16	start	Mossloth	9.6	-1.8	floor	oven	stands	both hang to the floor	half open, on Cindrake	calm		
-16	start	Voltkit	7	-2	floor	oven	stands, chest out	both open	stars, on Cindrake, up left	proud		
+16	start	Voltkit	7.4	-2	floor	oven	stands, chest out	both open	stars, on Cindrake, up left	proud		
 16	start	Pyranda	8.8	-1.9	floor	sacks	stands	both round the bag	on Cindrake	a little calmer		
-16	start	box	7	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
+16	start	box	7.4	-2	Voltkit's head	number to us	9, lid shut, tilted a little					
 16	start	bag	8.8	-1.9	Pyranda's paws		full of nuts					
-16	start	spoon	5.2	-0.6	Cindrake's right fist		whole					
+16	start	spoon	5.7	-0.6	Cindrake's right fist		whole					
 16	start	oven	0	0	wall	door	door open, fire high					
 16	start	floor					bare wood, clean					
 16	start	light					lamps warm; fire from the oven					
-16	end	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy	paws,mood	spoon out to the oven 0.2, stays; eyes never go there
+16	end	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy	paws,mood	spoon out to the oven 0.2, stays; eyes never go there
 16	end	Mossloth	9.6	-1.8	floor	oven	stands	both hang to the floor	half open, on Cindrake	calm		
 16	end	Voltkit	6.7	-0.6	bench	door	kneels behind the box's oven end	one at each end of the box, on its head	on the box	eager	x,y,on,face,pose,paws,eyes,mood	NEW, heard under "Gimme!": quick feet and a hop onto wood
 16	end	Pyranda	8.8	-1.9	floor	sacks	stands	both round the bag	on Cindrake	a little calmer		
 16	end	box	6.7	-0.6	Voltkit's head	number to us	9, lid shut, tilted a little				x,y	in the picture
 16	end	bag	8.8	-1.9	Pyranda's paws		full of nuts					
-16	end	spoon	5.2	-0.6	Cindrake's right fist		whole					
+16	end	spoon	5.7	-0.6	Cindrake's right fist		whole					
 16	end	oven	0	0	wall	door	door open, fire high					
 16	end	floor					bare wood, clean					
 16	end	light					lamps warm; fire from the oven					
-17	start	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
+17	start	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
 17	start	Mossloth	9.6	-1.8	floor	oven	stands	both hang to the floor	half open, on Cindrake	calm		
 17	start	Voltkit	6.7	-0.6	bench	door	kneels behind the box's oven end	one at each end of the box, on its head	on the box	eager		
 17	start	Pyranda	8.8	-1.9	floor	sacks	stands	both round the bag	on Cindrake	a little calmer		
 17	start	box	6.7	-0.6	Voltkit's head	number to us	9, lid shut, tilted a little					
 17	start	bag	8.8	-1.9	Pyranda's paws		full of nuts					
-17	start	spoon	5.2	-0.6	Cindrake's right fist		whole					
+17	start	spoon	5.7	-0.6	Cindrake's right fist		whole					
 17	start	oven	0	0	wall	door	door open, fire high					
 17	start	floor					bare wood, clean					
 17	start	light					lamps warm; fire from the oven					
-17	end	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
+17	end	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
 17	end	Mossloth	8.2	-1.3	floor	door	sits, back against the box's door end	both hang to the floor	half open, ahead	calm	x,y,face,pose,eyes	walks in from the right, turns, sits down 1.0
 17	end	Voltkit	6.7	-0.6	bench	door	kneels behind the box's oven end	both flat on the box	shut, smiling	eager	paws,eyes	in the picture
 17	end	Pyranda	8.8	-1.9	floor	sacks	stands	both round the bag	on Cindrake	a little calmer		
 17	end	box	7.5	-0.6	bench	number to the sacks side	still, 9, lid shut				x,on,face,pose	down on the bench in sight 0.4
 17	end	bag	8.8	-1.9	Pyranda's paws		full of nuts					
-17	end	spoon	5.2	-0.6	Cindrake's right fist		whole					
+17	end	spoon	5.7	-0.6	Cindrake's right fist		whole					
 17	end	oven	0	0	wall	door	door open, fire high					
 17	end	floor					bare wood, clean					
 17	end	light					lamps warm; fire from the oven					
-18	start	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
+18	start	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
 18	start	Mossloth	8.2	-1.3	floor	door	sits, back against the box's door end	both hang to the floor	half open, ahead	calm		
 18	start	Voltkit	6.7	-0.6	bench	door	kneels behind the box's oven end	both flat on the box	shut, smiling	eager		
 18	start	Pyranda	8.8	-1.9	floor	sacks	stands	both round the bag	on Cindrake	a little calmer		
 18	start	box	7.5	-0.6	bench	number to the sacks side	still, 9, lid shut					
 18	start	bag	8.8	-1.9	Pyranda's paws		full of nuts					
-18	start	spoon	5.2	-0.6	Cindrake's right fist		whole					
+18	start	spoon	5.7	-0.6	Cindrake's right fist		whole					
 18	start	oven	0	0	wall	door	door open, fire high					
 18	start	floor					bare wood, clean					
 18	start	light					lamps warm; fire from the oven					
-18	end	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
+18	end	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
 18	end	Mossloth	8.2	-1.3	floor	door	sits, back against the box's door end	both hang to the floor	half open, ahead	calm		
 18	end	Voltkit	6.7	-0.6	bench	door	kneels behind the box's oven end	both flat on the box	shut, smiling	eager		
 18	end	Pyranda	9.6	-2	floor	oven	stands	left: round the bag; right: pointing at the oven	on the oven	it dawns on it, brows up	x,y,face,paws,eyes,mood	counts 0.3, 0.7, 1.1, 1.5
 18	end	box	7.5	-0.6	bench	number to the sacks side	still, 9, lid shut					
 18	end	bag	9.6	-2	Pyranda's left arm		full of nuts				x,y,on	in the picture
-18	end	spoon	5.2	-0.6	Cindrake's right fist		whole					
+18	end	spoon	5.7	-0.6	Cindrake's right fist		whole					
 18	end	oven	0	0	wall	door	door open, fire high					
 18	end	floor					bare wood, clean					
 18	end	light					lamps warm; fire from the oven					
-19	start	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
+19	start	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
 19	start	Mossloth	8.2	-1.3	floor	door	sits, back against the box's door end	both hang to the floor	half open, ahead	calm		
 19	start	Voltkit	6.7	-0.6	bench	door	kneels behind the box's oven end	both flat on the box	shut, smiling	eager		
 19	start	Pyranda	9.6	-2	floor	oven	stands	left: round the bag; right: pointing at the oven	on the oven	it dawns on it, brows up		
 19	start	box	7.5	-0.6	bench	number to the sacks side	still, 9, lid shut					
 19	start	bag	9.6	-2	Pyranda's left arm		full of nuts					
-19	start	spoon	5.2	-0.6	Cindrake's right fist		whole					
+19	start	spoon	5.7	-0.6	Cindrake's right fist		whole					
 19	start	oven	0	0	wall	door	door open, fire high					
 19	start	floor					bare wood, clean					
 19	start	light					lamps warm; fire from the oven					
-19	end	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
+19	end	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
 19	end	Mossloth	8.2	-1.3	floor	door	sits, back against the box's door end	both hang to the floor	half open, ahead	calm		
 19	end	Voltkit	9.7	-1.4	floor	oven	stands	both hang, empty	on Cindrake	pleased	x,y,on,face,pose,paws,eyes,mood	NEW: hops down and trots past behind Pyranda from left to right, only ears and goggles, 1.2 to 2.2: it makes room for the baker
 19	end	Pyranda	10.6	-2.2	floor	sacks	stands	left: round the bag; right: on the bag	to us, then on the oven	uneasy, brows up in the middle	x,y,face,paws,eyes,mood	turns to us; the counting paw sinks on "Um"; NEW: takes a small step back at the end
 19	end	box	7.5	-0.6	bench	number to the sacks side	still, 9, lid shut					
 19	end	bag	10.6	-2.2	Pyranda's left arm		full of nuts				x,y	in the picture
-19	end	spoon	5.2	-0.6	Cindrake's right fist		whole					
+19	end	spoon	5.7	-0.6	Cindrake's right fist		whole					
 19	end	oven	0	0	wall	door	door open, fire high					
 19	end	floor					bare wood, clean					
 19	end	light					lamps warm; fire from the oven					
-20	start	Cindrake	5.2	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
+20	start	Cindrake	5.7	-0.6	bench	sacks	stands	right: spoon, out to the left, to the oven; left: at its hip	on the box	greedy		
 20	start	Mossloth	8.2	-1.3	floor	door	sits, back against the box's door end	both hang to the floor	half open, ahead	calm		
 20	start	Voltkit	9.7	-1.4	floor	oven	stands	both hang, empty	on Cindrake	pleased		
 20	start	Pyranda	10.6	-2.2	floor	sacks	stands	left: round the bag; right: on the bag	to us, then on the oven	uneasy, brows up in the middle		
 20	start	box	7.5	-0.6	bench	number to the sacks side	still, 9, lid shut					
 20	start	bag	10.6	-2.2	Pyranda's left arm		full of nuts					
-20	start	spoon	5.2	-0.6	Cindrake's right fist		whole					
+20	start	spoon	5.7	-0.6	Cindrake's right fist		whole					
 20	start	oven	0	0	wall	door	door open, fire high					
 20	start	floor					bare wood, clean					
 20	start	light					lamps warm; fire from the oven					
@@ -596,7 +596,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 27	start	light					lamps warm; fire from the oven					
 27	end	Cindrake	5.2	-1.8	floor	sacks	falls, on its back in the white	left: spoon in its fist; right: open	shut	surprised	x,y,on,face,pose,paws,eyes,mood	eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us
 27	end	Mossloth	8.2	-1.3	floor	door	sits, nothing behind its back	both hang to the floor	one wider than the other, ahead	puzzled		
-27	end	Voltkit	6	-1.6	floor	oven	stands, feet planted, tail over its head, orb out	right: points where the bolt went; left: hangs	on the sack	oops: eyes round, mouth small	pose,paws,eyes,mood	plants its feet 0 to 0.2; charge to 1.1
+27	end	Voltkit	6	-1.6	floor	oven	stands, feet planted, tail over its head, orb out	right: points where the bolt went; left: hangs	on the sack	oh no: eyes round, inner brows up, mouth small	pose,paws,eyes,mood	plants its feet 0 to 0.2; charge to 1.1
 27	end	Pyranda	9.9	-2.1	floor	oven	backs away, last step	both hold nut B to its chest	on the box, far left	afraid, brows up in the middle		
 27	end	box	4.5	-0.6	bench	number to the sacks side	still, 9, lid shut				x,pose	catches on a joint; the burst pushes it a little
 27	end	bag	9.3	-0.1	bench		stands open, two nuts gone					
@@ -609,7 +609,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 27	end	light					lamps warm; fire from the oven					
 28	start	Cindrake	5.2	-1.8	floor	sacks	falls, on its back in the white	left: spoon in its fist; right: open	shut	surprised		
 28	start	Mossloth	8.2	-1.3	floor	door	sits, nothing behind its back	both hang to the floor	one wider than the other, ahead	puzzled		
-28	start	Voltkit	6	-1.6	floor	oven	stands, feet planted, tail over its head, orb out	right: points where the bolt went; left: hangs	on the sack	oops: eyes round, mouth small		
+28	start	Voltkit	6	-1.6	floor	oven	stands, feet planted, tail over its head, orb out	right: points where the bolt went; left: hangs	on the sack	oh no: eyes round, inner brows up, mouth small		
 28	start	Pyranda	9.9	-2.1	floor	oven	backs away, last step	both hold nut B to its chest	on the box, far left	afraid, brows up in the middle		
 28	start	box	4.5	-0.6	bench	number to the sacks side	still, 9, lid shut					
 28	start	bag	9.3	-0.1	bench		stands open, two nuts gone					
@@ -1194,7 +1194,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 47	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 47	end	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon; left: hangs	on Voltkit	open	x,y,on,face,pose,paws,eyes,mood	takes the spoon 1.1, hops down to the right 1.3, at the right edge
 47	end	Mossloth	10.6	-1.3	floor	cupboards	stands	both hang	half open, on Cindrake	calm		
-47	end	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	left: at its chest; right: open	on Cindrake	hopeful, brows up	x,y,pose,paws,mood	walks in on "So..."; pats its chest 1.3 and 1.95
+47	end	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	left: at its chest; right: open	on Cindrake	hopeful, brows up	x,y,pose,paws,mood	walks in on "So..."; pats its chest 1.3 and 1.95
 47	end	Pyranda	11.5	-2.6	floor	cupboards	stands	both under the box	on Cindrake	afraid, brows up in the middle		
 47	end	box	11.5	-2.9	Pyranda's paws	number to the door side	upright, 9, lid shut					
 47	end	bag	9.3	-0.1	bench		stands open, three nuts gone					
@@ -1207,7 +1207,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 47	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 48	start	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon; left: hangs	on Voltkit	open		
 48	start	Mossloth	10.6	-1.3	floor	cupboards	stands	both hang	half open, on Cindrake	calm		
-48	start	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	left: at its chest; right: open	on Cindrake	hopeful, brows up		
+48	start	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	left: at its chest; right: open	on Cindrake	hopeful, brows up		
 48	start	Pyranda	11.5	-2.6	floor	cupboards	stands	both under the box	on Cindrake	afraid, brows up in the middle		
 48	start	box	11.5	-2.9	Pyranda's paws	number to the door side	upright, 9, lid shut					
 48	start	bag	9.3	-0.1	bench		stands open, three nuts gone					
@@ -1219,7 +1219,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 48	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 48	end	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon, up; left: fist	on Voltkit	offended, brows down	paws,mood	spoon up on "MONTH"
 48	end	Mossloth	10.6	-1.3	floor	cupboards	stands	both hang	half open, on Cindrake	calm		
-48	end	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	left: at its chest; right: open	on Cindrake	hopeful, brows up		
+48	end	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	left: at its chest; right: open	on Cindrake	hopeful, brows up		
 48	end	Pyranda	11.5	-2.6	floor	cupboards	stands	both under the box	on Cindrake	afraid, brows up in the middle		
 48	end	box	11.5	-2.9	Pyranda's paws	number to the door side	upright, 9, lid shut					
 48	end	bag	9.3	-0.1	bench		stands open, three nuts gone					
@@ -1231,7 +1231,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 48	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 49	start	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon, up; left: fist	on Voltkit	offended, brows down		
 49	start	Mossloth	10.6	-1.3	floor	cupboards	stands	both hang	half open, on Cindrake	calm		
-49	start	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	left: at its chest; right: open	on Cindrake	hopeful, brows up		
+49	start	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	left: at its chest; right: open	on Cindrake	hopeful, brows up		
 49	start	Pyranda	11.5	-2.6	floor	cupboards	stands	both under the box	on Cindrake	afraid, brows up in the middle		
 49	start	box	11.5	-2.9	Pyranda's paws	number to the door side	upright, 9, lid shut					
 49	start	bag	9.3	-0.1	bench		stands open, three nuts gone					
@@ -1243,7 +1243,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 49	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 49	end	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon, up; left: fist	on Voltkit	offended, brows down		
 49	end	Mossloth	10.6	-1.3	floor	cupboards	stands	both hang	half open, on Cindrake	calm		
-49	end	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up	face,paws,eyes,mood	eyes first 0.2, head follows 0.4 to 1.2, to the left
+49	end	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up	face,paws,eyes,mood	eyes first 0.2, head follows 0.4 to 1.2, to the left
 49	end	Pyranda	11.5	-2.6	floor	cupboards	stands	both under the box	on Cindrake	afraid, brows up in the middle		
 49	end	box	11.5	-2.9	Pyranda's paws	number to the door side	upright, 9, lid shut					
 49	end	bag	9.3	-0.1	bench		stands open, three nuts gone					
@@ -1255,7 +1255,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 49	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 50	start	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon, up; left: fist	on Voltkit	offended, brows down		
 50	start	Mossloth	10.6	-1.3	floor	cupboards	stands	both hang	half open, on Cindrake	calm		
-50	start	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+50	start	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 50	start	Pyranda	11.5	-2.6	floor	cupboards	stands	both under the box	on Cindrake	afraid, brows up in the middle		
 50	start	box	11.5	-2.9	Pyranda's paws	number to the door side	upright, 9, lid shut					
 50	start	bag	9.3	-0.1	bench		stands open, three nuts gone					
@@ -1267,7 +1267,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 50	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 50	end	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon, up; left: fist	on Voltkit	offended, brows down		
 50	end	Mossloth	10.6	-1.3	floor	cupboards	stands	both hang	half open, on Cindrake	calm		
-50	end	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+50	end	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 50	end	Pyranda	11.5	-2.6	floor	door	stands, face behind the box, only ears out	both under the box	behind the lid, on Voltkit	caught	face,pose,eyes,mood	box up 0.1 to 0.5, down to the ears 1.9
 50	end	box	11.5	-2.9	Pyranda's paws	number to the door side	held up before its face, 9, lid shut				pose	in the picture
 50	end	bag	9.3	-0.1	bench		stands open, three nuts gone					
@@ -1279,7 +1279,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 50	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 51	start	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon, up; left: fist	on Voltkit	offended, brows down		
 51	start	Mossloth	10.6	-1.3	floor	cupboards	stands	both hang	half open, on Cindrake	calm		
-51	start	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+51	start	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 51	start	Pyranda	11.5	-2.6	floor	door	stands, face behind the box, only ears out	both under the box	behind the lid, on Voltkit	caught		
 51	start	box	11.5	-2.9	Pyranda's paws	number to the door side	held up before its face, 9, lid shut					
 51	start	bag	9.3	-0.1	bench		stands open, three nuts gone					
@@ -1291,7 +1291,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 51	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 51	end	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon, up; left: fist	on Voltkit	offended, brows down		
 51	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm	x,y,face,pose,eyes	steps up to it 0.2 to 0.6 and stands with its back against it, as always
-51	end	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+51	end	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 51	end	Pyranda	11.2	-2.4	floor	sacks	stands	both round the bag	on the bag	relieved	x,y,face,pose,paws,eyes,mood	carries it two steps to the bench end, sets it down 0.6; takes the bag beside it 1.3
 51	end	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut				x,y,on,pose	set down on the bench end in sight, 9 to us from 0.8
 51	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone				x,y,on	taken from the bench in sight 1.3
@@ -1303,7 +1303,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 51	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 52	start	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon, up; left: fist	on Voltkit	offended, brows down		
 52	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-52	start	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+52	start	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 52	start	Pyranda	11.2	-2.4	floor	sacks	stands	both round the bag	on the bag	relieved		
 52	start	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 52	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1315,7 +1315,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 52	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 52	end	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon with cream; left: at its hip	on Pyranda	easy	paws,eyes,mood	NEW: the spoon comes in from the bench side at the cut, a thread of cream still hanging 0 to 0.15; bite 0.2
 52	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-52	end	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+52	end	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 52	end	Pyranda	11.2	-2.4	floor	sacks	stands	both round the bag	on the bag	relieved		
 52	end	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 52	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1327,7 +1327,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 52	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 53	start	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon with cream; left: at its hip	on Pyranda	easy		
 53	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-53	start	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+53	start	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 53	start	Pyranda	11.2	-2.4	floor	sacks	stands	both round the bag	on the bag	relieved		
 53	start	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 53	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1339,7 +1339,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 53	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 53	end	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon with cream; left: at its hip	on Pyranda	easy		
 53	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-53	end	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+53	end	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 53	end	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	wide, on Cindrake	afraid, brows up in the middle	face,eyes,mood	looks up from the bag, ears down on the pause
 53	end	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 53	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1351,7 +1351,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 53	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 54	start	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon with cream; left: at its hip	on Pyranda	easy		
 54	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-54	start	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+54	start	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 54	start	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	wide, on Cindrake	afraid, brows up in the middle		
 54	start	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 54	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1363,7 +1363,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 54	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 54	end	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon with cream; left: at its hip	on Pyranda	easy		one bite between the sentences
 54	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-54	end	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+54	end	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 54	end	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	wide, on Cindrake	afraid, brows up in the middle		
 54	end	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 54	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1375,7 +1375,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 54	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 55	start	Cindrake	10.8	1.6	floor	sacks	stands	right: spoon with cream; left: at its hip	on Pyranda	easy		
 55	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-55	start	Voltkit	11.3	-0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
+55	start	Voltkit	10.5	0.5	floor	sacks	stands, yellow again but for its ears	both hang, empty	on Pyranda	suspecting, one brow up		
 55	start	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	wide, on Cindrake	afraid, brows up in the middle		
 55	start	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 55	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1387,7 +1387,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 55	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 55	end	Cindrake	11.8	1.7	floor	cupboards	stands	right: spoon, pointing up to the wall by the ceiling; left: hangs	on the wall	it dawns on it	x,y,face,paws,eyes,mood	spoon points 0.2, chewing stops
 55	end	Mossloth	10.2	-0.9	floor	cupboards	stands, back against the box's sacks side corner	both hang	half open, on the wall	calm	face,eyes	head turns, last
-55	end	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the wall	afraid, brows up	face,eyes,mood	head turns
+55	end	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the wall	afraid, brows up	face,eyes,mood	head turns
 55	end	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	on the wall	afraid, brows up in the middle	eyes	head turns 0.5 to 1.0
 55	end	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 55	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1399,7 +1399,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 55	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 56	start	Cindrake	11.8	1.7	floor	cupboards	stands	right: spoon, pointing up to the wall by the ceiling; left: hangs	on the wall	it dawns on it		
 56	start	Mossloth	10.2	-0.9	floor	cupboards	stands, back against the box's sacks side corner	both hang	half open, on the wall	calm		
-56	start	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the wall	afraid, brows up		
+56	start	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the wall	afraid, brows up		
 56	start	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	on the wall	afraid, brows up in the middle		
 56	start	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 56	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1411,7 +1411,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 56	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 56	end	Cindrake	11.8	1.7	floor	cupboards	stands	right: spoon, pointing up to the wall by the ceiling; left: hangs	on the wall	it dawns on it		
 56	end	Mossloth	10.2	-0.9	floor	cupboards	stands, back against the box's sacks side corner	both hang	half open, on the wall	calm		must stand AT the box here (in the cut it stands two steps off, right of Pyranda: 51 and 60 show it against the box)
-56	end	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the wall	afraid, brows up		
+56	end	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the wall	afraid, brows up		
 56	end	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	on the wall	afraid, brows up in the middle		
 56	end	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 56	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1423,7 +1423,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 56	end	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 57	start	Cindrake	11.8	1.7	floor	cupboards	stands	right: spoon, pointing up to the wall by the ceiling; left: hangs	on the wall	it dawns on it		
 57	start	Mossloth	10.2	-0.9	floor	cupboards	stands, back against the box's sacks side corner	both hang	half open, on the wall	calm		
-57	start	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the wall	afraid, brows up		
+57	start	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the wall	afraid, brows up		
 57	start	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	on the wall	afraid, brows up in the middle		
 57	start	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 57	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1435,7 +1435,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 57	start	light					lamps only, soft; one thin dark line runs down the wall behind, from 0.8					
 57	end	Cindrake	11.8	1.7	floor	cupboards	stands, flame low	right: spoon, pointing up to the wall by the ceiling; left: hangs	on the last lamp	afraid, brows up in the middle	pose,eyes,mood	its flame shrinks with the last lamp
 57	end	Mossloth	10.2	-0.9	floor	cupboards	stands, back against the box's sacks side corner	both hang	half open, on the last lamp	calm	eyes	in the picture
-57	end	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the last lamp	afraid, brows up	eyes	in the picture
+57	end	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the last lamp	afraid, brows up	eyes	in the picture
 57	end	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	on the last lamp	afraid, brows up in the middle	eyes	in the picture
 57	end	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 57	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1447,7 +1447,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 57	end	light					dark; only Pyranda's tail and Cindrake's flame glow, very low				pose	lamps 0.2, 0.7, 1.2, the last 1.7
 58	start	Cindrake	11.8	1.7	floor	cupboards	stands, flame low	right: spoon, pointing up to the wall by the ceiling; left: hangs	on the last lamp	afraid, brows up in the middle		
 58	start	Mossloth	10.2	-0.9	floor	cupboards	stands, back against the box's sacks side corner	both hang	half open, on the last lamp	calm		
-58	start	Voltkit	11.3	-0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the last lamp	afraid, brows up		
+58	start	Voltkit	10.5	0.5	floor	cupboards	stands, yellow again but for its ears	both hang, empty	on the last lamp	afraid, brows up		
 58	start	Pyranda	11.2	-2.4	floor	cupboards	stands	both round the bag	on the last lamp	afraid, brows up in the middle		
 58	start	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 58	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1459,7 +1459,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 58	start	light					dark; only Pyranda's tail and Cindrake's flame glow, very low					
 58	end	Cindrake	11.8	1.7	floor	door	stands, flame low	right: spoon, hanging; left: hangs	open, to us, wide	afraid, brows up in the middle	face,paws,eyes	eyes open 0.2
 58	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm	face,eyes	its eyes were never shut
-58	end	Voltkit	11.3	-0.5	floor	door	stands, yellow again but for its ears	both hang, empty	open, to us, wide	afraid, brows up	face,eyes	eyes open 0.2
+58	end	Voltkit	10.5	0.5	floor	door	stands, yellow again but for its ears	both hang, empty	open, to us, wide	afraid, brows up	face,eyes	eyes open 0.2
 58	end	Pyranda	11.2	-2.4	floor	door	stands	both round the bag	open, to us, wide	afraid, brows up in the middle	face,eyes	NEW, heard 0 to 0.2: small feet turn round in the dark; eyes open 0.2
 58	end	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 58	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1471,7 +1471,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 58	end	light					dark; only Pyranda's tail and Cindrake's flame glow, very low					
 59	start	Cindrake	11.8	1.7	floor	door	stands, flame low	right: spoon, hanging; left: hangs	open, to us, wide	afraid, brows up in the middle		
 59	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-59	start	Voltkit	11.3	-0.5	floor	door	stands, yellow again but for its ears	both hang, empty	open, to us, wide	afraid, brows up		
+59	start	Voltkit	10.5	0.5	floor	door	stands, yellow again but for its ears	both hang, empty	open, to us, wide	afraid, brows up		
 59	start	Pyranda	11.2	-2.4	floor	door	stands	both round the bag	open, to us, wide	afraid, brows up in the middle		
 59	start	box	9.6	-0.3	bench	number to the door side	still, 9, lid shut					
 59	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1483,7 +1483,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 59	start	light					dark; only Pyranda's tail and Cindrake's flame glow, very low					
 59	end	Cindrake	11.8	1.7	floor	door	stands, flame low	right: spoon, hanging; left: hangs	on Voltkit	afraid, brows up in the middle	eyes	the same
 59	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-59	end	Voltkit	11.3	-0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up	eyes	the same
+59	end	Voltkit	10.5	0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up	eyes	the same
 59	end	Pyranda	11.2	-2.4	floor	door	stands	both round the bag	on Voltkit	afraid, brows up in the middle	eyes	eyes slide 0.7; at 2.6 they look at each other
 59	end	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut				pose	heard: chalk 0.45 to 1.25 and 1.65 to 2.45, from its place
 59	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1495,7 +1495,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 59	end	light					dark; only Pyranda's tail and Cindrake's flame glow, very low					
 60	start	Cindrake	11.8	1.7	floor	door	stands, flame low	right: spoon, hanging; left: hangs	on Voltkit	afraid, brows up in the middle		
 60	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-60	start	Voltkit	11.3	-0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
+60	start	Voltkit	10.5	0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
 60	start	Pyranda	11.2	-2.4	floor	door	stands	both round the bag	on Voltkit	afraid, brows up in the middle		
 60	start	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 60	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1507,7 +1507,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 60	start	light					dark; only Pyranda's tail and Cindrake's flame glow, very low					
 60	end	Cindrake	11.8	1.7	floor	door	stands, flame low	right: spoon, hanging; left: hangs	on Voltkit	afraid, brows up in the middle		
 60	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-60	end	Voltkit	11.3	-0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
+60	end	Voltkit	10.5	0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
 60	end	Pyranda	11.2	-2.4	floor	door	stands	both round the bag	on Voltkit	afraid, brows up in the middle		
 60	end	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 60	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1519,7 +1519,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 60	end	light					one lamp and two small flames, blue dark				pose	flames 0.2, one lamp 0.7 to 1.0
 61	start	Cindrake	11.8	1.7	floor	door	stands, flame low	right: spoon, hanging; left: hangs	on Voltkit	afraid, brows up in the middle		
 61	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-61	start	Voltkit	11.3	-0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
+61	start	Voltkit	10.5	0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
 61	start	Pyranda	11.2	-2.4	floor	door	stands	both round the bag	on Voltkit	afraid, brows up in the middle		
 61	start	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 61	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1531,7 +1531,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 61	start	light					one lamp and two small flames, blue dark					
 61	end	Cindrake	11.8	1.7	floor	door	stands, flame low	right: spoon, hanging; left: hangs	on Voltkit	afraid, brows up in the middle		
 61	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-61	end	Voltkit	11.3	-0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
+61	end	Voltkit	10.5	0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
 61	end	Pyranda	11.2	-2.4	floor	box	stands	both round the bag	on the 8	afraid, brows up in the middle	face,eyes	ears sink on "eight"; the BAG stays in its paws (in the cut it is gone)
 61	end	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 61	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1543,7 +1543,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 61	end	light					one lamp and two small flames, blue dark					
 62	start	Cindrake	11.8	1.7	floor	door	stands, flame low	right: spoon, hanging; left: hangs	on Voltkit	afraid, brows up in the middle		
 62	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-62	start	Voltkit	11.3	-0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
+62	start	Voltkit	10.5	0.5	floor	door	stands, yellow again but for its ears	both hang, empty	on Pyranda	afraid, brows up		
 62	start	Pyranda	11.2	-2.4	floor	box	stands	both round the bag	on the 8	afraid, brows up in the middle		
 62	start	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 62	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1555,7 +1555,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 62	start	light					one lamp and two small flames, blue dark					
 62	end	Cindrake	11.8	1.7	floor	box	stands, flame low	right: spoon, hanging; left: hangs	on the 8, then on Pyranda, then on the box	very small, brows up in the middle	face,eyes,mood	flame dips on "butter"; the SPOON hangs in its right paw (in the cut it is gone); NEW: after the line its head turns to the box
 62	end	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-62	end	Voltkit	11.3	-0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up	face,eyes	NEW, heard under it: a few small steps, all turn to the box
+62	end	Voltkit	10.5	0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up	face,eyes	NEW, heard under it: a few small steps, all turn to the box
 62	end	Pyranda	11.2	-2.4	floor	box	stands	both round the bag	on the 8	afraid, brows up in the middle		
 62	end	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 62	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1567,7 +1567,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 62	end	light					one lamp and two small flames, blue dark					
 63	start	Cindrake	11.8	1.7	floor	box	stands, flame low	right: spoon, hanging; left: hangs	on the 8, then on Pyranda, then on the box	very small, brows up in the middle		
 63	start	Mossloth	10.2	-0.9	floor	door	stands, back against the box's sacks side corner	both hang	half open, ahead	calm		
-63	start	Voltkit	11.3	-0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up		
+63	start	Voltkit	10.5	0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up		
 63	start	Pyranda	11.2	-2.4	floor	box	stands	both round the bag	on the 8	afraid, brows up in the middle		
 63	start	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 63	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1579,7 +1579,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 63	start	light					one lamp and two small flames, blue dark					
 63	end	Cindrake	11.8	1.7	floor	box	stands, flame low	right: spoon, hanging; left: hangs	on the 8, then on Pyranda, then on the box	very small, brows up in the middle		
 63	end	Mossloth	10.2	-0.9	floor	oven	stands, back against the box's sacks side corner	both hang	half open, on the oven	calm	face,eyes	last of all it finishes its turn, 0 to 0.6, slowly
-63	end	Voltkit	11.3	-0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up		
+63	end	Voltkit	10.5	0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up		
 63	end	Pyranda	11.2	-2.4	floor	box	stands	both round the bag	on the 8	afraid, brows up in the middle		
 63	end	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 63	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1591,7 +1591,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 63	end	light					lamps low, blue dark				pose	lamps come back to 2.4
 64	start	Cindrake	11.8	1.7	floor	box	stands, flame low	right: spoon, hanging; left: hangs	on the 8, then on Pyranda, then on the box	very small, brows up in the middle		
 64	start	Mossloth	10.2	-0.9	floor	oven	stands, back against the box's sacks side corner	both hang	half open, on the oven	calm		
-64	start	Voltkit	11.3	-0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up		
+64	start	Voltkit	10.5	0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up		
 64	start	Pyranda	11.2	-2.4	floor	box	stands	both round the bag	on the 8	afraid, brows up in the middle		
 64	start	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 64	start	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					
@@ -1603,7 +1603,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 64	start	light					lamps low, blue dark					
 64	end	Cindrake	11.8	1.7	floor	box	stands, flame low	right: spoon, hanging; left: hangs	on the 8, then on Pyranda, then on the box	very small, brows up in the middle		
 64	end	Mossloth	10.2	-0.9	floor	oven	stands, back against the box's sacks side corner	both hang	half open, on the oven	calm		
-64	end	Voltkit	11.3	-0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up		
+64	end	Voltkit	10.5	0.5	floor	box	stands, yellow again but for its ears	both hang, empty	on the box	afraid, brows up		
 64	end	Pyranda	11.2	-2.4	floor	box	stands	both round the bag	on the 8	afraid, brows up in the middle		
 64	end	box	9.6	-0.3	bench	number to the door side	still, 8, lid shut					
 64	end	bag	11.2	-2.4	Pyranda's paws		stands open, three nuts gone					

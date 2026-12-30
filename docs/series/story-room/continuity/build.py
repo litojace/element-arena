@@ -1,8 +1,11 @@
 """Builds an episode's table for programs, its map from above and its page for people from its sources.
 
+What each figure wants, and the face and body that show it, stands in <episode>-wants.tsv.
+
 Run: python3 build.py ep2 && python3 check.py ep2.tsv
 """
 import copy
+import csv
 import os
 import re
 import sys
@@ -38,6 +41,15 @@ def read_times(path):
     return times
 
 
+def read_wants(path):
+    """{shot: [one act each: from, who, wants, face, body]}"""
+    wants = {}
+    with open(HERE + path, newline='') as f:
+        for act in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            wants.setdefault(act['shot'], []).append(act)
+    return wants
+
+
 def apply_end(shot, cur):
     """Moves `cur` on to the shot's end; returns {who: (how seen, {changed fields})}."""
     changes = {}
@@ -68,7 +80,11 @@ def describe_change(how, new, now):
     return seen + ' '.join(parts)
 
 
-def page(shot, start, cur, changes, time, figures):
+def describe_wants(acts):
+    return [f"- **{a['who']}**, from {a['from']} s, wants {a['wants']}. **Face:** {a['face']}. **Body:** {a['body']}." for a in acts]
+
+
+def page(shot, start, cur, changes, time, figures, acts):
     out = [f"### {shot['n']} · {time[0]} · {time[1]} s", '',
            f"**Camera** {shot['cam']}. **In the picture:** {shot['seen']}.  ",
            f"**Why now:** {shot['why']} **A stranger thinks:** {shot['stranger']}", '',
@@ -82,7 +98,8 @@ def page(shot, start, cur, changes, time, figures):
             out.append(f"| {who} | {describe(who, start[who], figures)} | same |")
         else:
             unchanged.append(who)
-    return out + ['', f"Unchanged: {', '.join(unchanged) or 'nothing'}.", '']
+    out += ['', f"Unchanged: {', '.join(unchanged) or 'nothing'}.", '']
+    return out + [*describe_wants(acts), ''] if acts else out
 
 
 def way(rows, shots, who, plan, to_px):
@@ -137,7 +154,8 @@ def write_table(name, head, rows):
 
 def main(key):
     episode = EPISODES[key]
-    times, rows, shots, body, maps = read_times(episode['timing']), [], [], [], []
+    times, wants = read_times(episode['timing']), read_wants(f'{key}-wants.tsv')
+    rows, shots, body, maps = [], [], [], []
     for part in map(load, episode['parts']):
         cur = copy.deepcopy(part['st'])
         maps += part['MAPS']
@@ -149,7 +167,7 @@ def main(key):
                 how, new = changes.get(w, ('', {}))
                 rows.append(row(s['n'], 'end', w, cur[w], ','.join(new), how))
             shots.append([s['n'], *times[s['n']], s['cam'], s['seen'], s['why'], s['stranger']])
-            body += page(s, start, cur, changes, times[s['n']], episode['figures'])
+            body += page(s, start, cur, changes, times[s['n']], episode['figures'], wants.get(s['n'], []))
     write_table(f'{key}.tsv', ['shot', 'at', 'who', *FIELDS, 'changed', 'how_seen'], rows)
     write_table(f'{key}-shots.tsv', ['shot', 'starts', 'long', 'camera', 'in_picture', 'why', 'stranger_thinks'], shots)
     height = PANEL * len(maps)

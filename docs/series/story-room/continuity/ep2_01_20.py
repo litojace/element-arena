@@ -54,7 +54,8 @@ shot('11',A+', from above','all three, bag','It has heard enough to be sure.','"
 shot('12',A+", near",'Mossloth; Pyranda\'s ear and tail at the left edge','The only one that looks properly.','"A spoon?!"',
  {'Mossloth':('NEW: turns its head to the wall 0 to 0.35, squints, says it',dict(face='cupboards',eyes='squinting, on the shadow'))})
 shot('13',A+', the bench, the big cake','the shadow, then Cindrake','It heard whispering and comes to see.','"It is tiny!"',
- {'light':('the shadow shrinks 0 to 0.8; NEW: the two dark lamps come back with a small _tink_ 0.9, all seems well',dict(pose='lamps warm; fire from the oven')),'Cindrake':('steps out from behind the cake 0.9, stops 1.5',dict(x=5.2,y=-.6,on='bench',face='door',pose='stands',paws='right: spoon, forward; left: hangs',eyes='on the three',mood='cross, brows down')),'spoon':dict(x=5.2,y=-.6)})
+ {'light':('the shadow shrinks 0 to 0.8; NEW: the two dark lamps come back with a small _tink_ 0.9, all seems well',dict(pose='lamps warm; fire from the oven')),'Cindrake':('steps out from behind the cake 0.9, stops 1.5',dict(x=5.7,y=-.6,on='bench',face='door',pose='stands',paws='right: spoon, forward; left: hangs',eyes='on the three',mood='cross, brows down')),'spoon':dict(x=5.7,y=-.6),
+ 'Voltkit':('heard as it steps out, 1.0: one small step back, away from it',dict(x=7.4)),'box':dict(x=7.4)})
 shot('14',A+', near','Cindrake','It has waited a month for its butter.','"It is the baker!"',
  {'Cindrake':('turns to us; spoon stabs at "LATE", then points at the box',dict(face='sacks',paws='right: spoon, pointing at the box; left: at its hip',eyes='on the box'))})
 shot('15',A+', near','Voltkit, box','Work! It knows this one.','"They talk past each other."',

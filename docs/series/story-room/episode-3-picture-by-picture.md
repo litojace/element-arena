@@ -58,6 +58,8 @@ None of these costs time. **Jumps in time, all named:** the card (2), out of the
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Voltkit**, from 1.1 s, wants to get away. **Face:** flat: mouth a line, eyes to us. **Body:** hangs, feet off the ground.
+
 ### 2 · 0:03.0 · 1.00 s
 
 **Camera** the card. **In the picture:** words only.  
@@ -93,6 +95,8 @@ Unchanged: birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Voltkit**, from 1.5 s, wants to be up there. **Face:** exhausted: eyes shut, mouth open. **Body:** leans on the sill.
+
 ### 3 · 0:08.1 · 1.90 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, wide. **In the picture:** stairs, door, cat, tank; Voltkit.  
@@ -108,6 +112,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (-5, -3) Voltkit's head; 8 to us; 8, lid shut                                                                 | **to** (-4.75, -1.75).                                                                                                                                   |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Voltkit**, from 0.4 s, wants the last door. **Face:** cheerful again. **Body:** hops.
 
 ### 4 · 0:10.0 · 5.00 s
 
@@ -126,6 +132,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: on the tail, wire, birthday hat, leaves, light.
 
+- **Pyranda**, from 0 s, wants not to climb another step. **Face:** worn out: eyes squeezed shut. **Body:** four pulls on its belly.
+
 ### 5 · 0:15.0 · 4.00 s
 
 **Camera** near, turned a little to the stairwell. **In the picture:** Pyranda from behind, black doorway, bag.  
@@ -141,6 +149,8 @@ Unchanged: on the tail, wire, birthday hat, leaves, light.
 | box      | (-4.75, -1.75) Voltkit's head; 8 to us; 8, lid shut                                                            | same                                                                                                                                                                                         |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Pyranda**, from 0 s, wants to be sure that nothing came after them. **Face:** afraid: inner brows up. **Body:** looks past its shoulder into the dark.
 
 ### 6 · 0:19.0 · 4.70 s
 
@@ -158,6 +168,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Voltkit**, from 0 s, wants not to have to look. **Face:** sure: smile. **Body:** back to the doorway.
+
 ### 7 · 0:23.7 · 2.40 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** Pyranda, black doorway, bag.  
@@ -173,6 +185,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (-4.75, -1.75) Voltkit's head; 8 to us; 8, lid shut                                                                | same                                                                                                                                                                                                                       |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Pyranda**, from 0 s, wants Voltkit to think it through. **Face:** worried: inner brows up. **Body:** legs drawn in.
 
 ### 8 · 0:26.1 · 1.10 s
 
@@ -190,6 +204,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Voltkit**, from 0 s, wants that door shut, and nobody to notice why. **Face:** a grin held too long, all teeth; inner brows up. **Body:** hip against the door.
+
 ### 9 · 0:27.2 · 4.20 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** iron door, Voltkit, box; Pyranda, whole, at the left.  
@@ -205,6 +221,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (-4.75, -1.75) Voltkit's head; 8 to us; 8, lid shut                                                               | **to** (8.4, -1.35).                                                                                                                                                                                                                                         |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Voltkit**, from 0 s, wants to know what is in there. **Face:** curious: one eye at the keyhole. **Body:** leans in.
 
 ### 10 · 0:31.4 · 2.20 s
 
@@ -238,6 +256,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Pyranda**, from 0 s, wants forty floors back. **Face:** outraged: eyes squeezed shut, mouth wide. **Body:** both mitts down, whole body shakes.
+
 ### 12 · 0:35.8 · 2.40 s
 
 **Camera** L: from the right end along the roof. Our side = picture left, parapet = right, elevator far back, near. **In the picture:** Mossloth, elevator.  
@@ -253,6 +273,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (8.4, -1.35) Voltkit's head; 8 to us; 8, lid shut                                                                 | same                                  |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Mossloth**, from 0 s, wants only to answer. **Face:** calm. **Body:** blinks once.
 
 ### 13 · 0:38.2 · 2.00 s
 
@@ -270,6 +292,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Coilemur**, from 1.1 s, wants company. **Face:** beams. **Body:** bounces.
+
 ### 14 · 0:40.2 · 3.70 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** Coilemur, tail.  
@@ -285,6 +309,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (7.5, -0.9) Voltkit's head; 8 to us; 8, lid shut                                                                 | same                                      |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Coilemur**, from 0 s, wants them to stay. **Face:** beams; "nobody ever stays" a hair softer. **Body:** stands on tiptoe.
 
 ### 15 · 0:43.9 · 1.70 s
 
@@ -319,6 +345,8 @@ Unchanged: bag, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Pyranda**, from 0 s, wants to know what happened to the others. **Face:** worried: inner brows up. **Body:** swallows.
+
 ### 17 · 0:49.2 · 3.20 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, nearer and nearer. **In the picture:** Coilemur.  
@@ -334,6 +362,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (7.5, -0.9) Voltkit's head; 8 to us; 8, lid shut                                                                                 | same                                                                        |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Coilemur**, from 0 s, wants them nearer. **Face:** sweet, blank. **Body:** tilts its head.
 
 ### 18 · 0:52.4 · 1.80 s
 
@@ -352,6 +382,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, wire, birthday hat, leaves, light.
 
+- **Voltkit**, from 0.6 s, wants to keep the box. **Face:** alarmed: eyes round, mouth open. **Body:** holds on with both mitts, sails.
+
 ### 19 · 0:54.2 · 2.00 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** Voltkit, box, tail with its load.  
@@ -367,6 +399,8 @@ Unchanged: bag, wire, birthday hat, leaves, light.
 | box      | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs                                                                                         | same                                                                                      |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Voltkit**, from 0 s, wants to get loose. **Face:** straining, then alarmed: inner brows up. **Body:** pulls, feet kick.
 
 ### 20 · 0:56.2 · 3.70 s
 
@@ -384,6 +418,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Coilemur**, from 0 s, wants to be believed. **Face:** the sweetest smile. **Body:** mitts up, empty.
+
 ### 21 · 0:59.9 · 6.00 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** box with the tag, Voltkit, Coilemur.  
@@ -399,6 +435,9 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs                                                                                            | same                                                                                                      |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Coilemur**, from 0.2 s, wants a reason for them to stay. **Face:** happy, it dawns on it. **Body:** leans in to the tag.
+- **Voltkit**, from 0 s, wants to get loose without being rude. **Face:** a polite smile that goes at "...till I open it?": then inner brows up, mouth small. **Body:** turns its head away from Coilemur, one foot kicks.
 
 ### 22 · 1:05.9 · 2.50 s
 
@@ -416,6 +455,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Pyranda**, from 0 s, wants to end this, politely. **Face:** firm: mouth a line. **Body:** one step out to the front.
+
 ### 23 · 1:08.4 · 4.40 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** Coilemur.  
@@ -432,6 +473,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Coilemur**, from 1.4 s, wants forever. **Face:** shining. **Body:** lights up, slowly.
+
 ### 24 · 1:12.8 · 1.10 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right. **In the picture:** Pyranda, box, Voltkit, Coilemur.  
@@ -447,6 +490,9 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs                                                                                            | same                                                                                               |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Voltkit**, from 0 s, wants to be gone. **Face:** alarmed: eyes round, inner brows up; the mouth says "Run", no smile before or after. **Body:** feet already going.
+- **Pyranda**, from 0 s, wants to be gone too. **Face:** afraid: eye wide, inner brows up, mouth uneven, no smile. **Body:** one foot back, ears flat.
 
 ### 25 · 1:13.9 · 1.70 s
 
@@ -466,6 +512,9 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, birthday hat, leaves, light.
 
+- **Voltkit**, from 0 s, wants the stairs. **Face:** set on it: brows down, teeth together or mouth open for breath, no smile. **Body:** bent forward, both mitts on the box.
+- **Pyranda**, from 0 s, wants them all to be faster. **Face:** afraid: inner brows up. **Body:** waves "hurry".
+
 ### 26 · 1:15.6 · 1.20 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** stairs' door, Voltkit, box, wire.  
@@ -482,6 +531,8 @@ Unchanged: bag, birthday hat, leaves, light.
 | wire     | Coilemur's tail to Voltkit's back; blue, pays out                                                                              | **pose:** tight, sings.                                                                                                                                                                                                                                          |
 
 Unchanged: bag, on the tail, birthday hat, leaves, light.
+
+- **Voltkit**, from 0 s, wants the handle. **Face:** straining: teeth. **Body:** runs on the spot.
 
 ### 27 · 1:16.8 · 2.60 s
 
@@ -500,6 +551,8 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, birthday hat, leaves, light.
 
+- **Voltkit**, from 0.55 s, wants to be anywhere else. **Face:** flat: mouth a line. **Body:** hangs.
+
 ### 28 · 1:19.4 · 1.20 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, low, runs along. **In the picture:** tank, pipe, washing; Voltkit, box, wire.  
@@ -516,6 +569,8 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 | wire     | none                                                                                                                                | Snaps out again. **on:** Coilemur's tail to Voltkit's back. **pose:** tight, blue.                                                                                                                                                                   |
 
 Unchanged: bag, on the tail, birthday hat, leaves, light.
+
+- **Voltkit**, from 0 s, wants another way out. **Face:** set on it: brows down, mouth open for breath, no smile. **Body:** ducks under the washing.
 
 ### 29 · 1:20.6 · 3.00 s
 
@@ -534,6 +589,8 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, birthday hat, leaves, light.
 
+- **Coilemur**, from 0.8 s, wants its guest to be warm. **Face:** touched. **Body:** cocoa into the mitt.
+
 ### 30 · 1:23.6 · 6.20 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** ghost, wire, Coilemur, coals, Pyranda, box behind it.  
@@ -550,6 +607,9 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 | wire     | Coilemur's tail to Voltkit's back; slack                                                                                         | **pose:** blue, pays out.                                                                                                                                                                                                                                                                            |
 
 Unchanged: bag, on the tail, birthday hat, leaves, light.
+
+- **Coilemur**, from 0 s, wants this night never to end. **Face:** tears of joy; each "Ow" goes over the face. **Body:** hops from foot to foot.
+- **Pyranda**, from 0 s, wants it to let go of Voltkit. **Face:** desperate: inner brows up. **Body:** strews the coals, winces with every "Ow".
 
 ### 31 · 1:29.8 · 1.30 s
 
@@ -568,6 +628,8 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, birthday hat, leaves, light.
 
+- **Voltkit**, from 0.9 s, wants not to have stepped there. **Face:** uh-oh: eyes down, mouth small. **Body:** feet planted.
+
 ### 32 · 1:31.1 · 1.10 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** Voltkit, box, WIRE.  
@@ -584,6 +646,8 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 | wire     | Coilemur's tail to Voltkit's back; blue                                                                        | MEND: tight at the end, that is what pulls it back. **pose:** tight, sings.                                                       |
 
 Unchanged: bag, on the tail, birthday hat, leaves, light.
+
+- **Voltkit**, from 0.4 s, wants it to stop. **Face:** shocked: eyes round, inner brows up, mouth small and crooked, not an open smile. **Body:** limbs straight out, fur on end.
 
 ### 33 · 1:32.2 · 1.40 s
 
@@ -604,6 +668,8 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 Unchanged: bag, leaves, light.
 
+- **Voltkit**, from 0.6 s, wants to be spared the hat. **Face:** flat: mouth a line. **Body:** hangs, a round ball.
+
 ### 34 · 1:33.6 · 1.50 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, wide. **In the picture:** cat, tank, pipe; Voltkit, box, Coilemur, arc.  
@@ -620,6 +686,8 @@ Unchanged: bag, leaves, light.
 | wire     | Coilemur's tail to Voltkit's back; slack                                                                             | Burns off: arc into the cat 0.5 to 1.1. **pose:** gone.                                                                                                 |
 
 Unchanged: bag, on the tail, birthday hat, leaves, light.
+
+- **Voltkit**, from 0.2 s, wants that wire cut. **Face:** furious: brows down. **Body:** aims with the whole tail.
 
 ### 35 · 1:35.1 · 3.00 s
 
@@ -656,6 +724,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves.
 
 Unchanged: bag, wire, leaves, light.
 
+- **Voltkit**, from 0 s, wants it not to have been its fault. **Face:** very small: inner brows up. **Body:** fur goes down.
+
 ### 37 · 1:40.1 · 1.80 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right. **In the picture:** Mossloth, Voltkit, Coilemur, box, Pyranda.  
@@ -674,6 +744,8 @@ Unchanged: bag, wire, leaves, light.
 | light       | night, everything dark, rain                                                                               | 0 to 0.8. **pose:** dark, rain; Pyranda's flame, warm.                                                                                                                                                               |
 
 Unchanged: bag, wire, birthday hat.
+
+- **Coilemur**, from 0 s, wants them not to go. **Face:** sad: inner brows up. **Body:** chin on the lid.
 
 ### 38 · 1:41.9 · 2.00 s
 
@@ -707,6 +779,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Pyranda**, from 1.4 s, wants that to have been the rain. **Face:** afraid: inner brows up. **Body:** looks up, then to us.
+
 ### 40 · 1:45.7 · 4.00 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near, from a little above. **In the picture:** Coilemur, box, Pyranda, whole.  
@@ -722,6 +796,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (6.42, -0.5) floor; 8 to us; 8, lid shut, leans in the tail                                                                       | same                             |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Coilemur**, from 0 s, wants to be wrong for once. **Face:** sad: inner brows up. **Body:** both mitts on the box.
 
 ### 41 · 1:49.7 · 1.10 s
 
@@ -739,6 +815,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Voltkit**, from 0.2 s, wants to say something that is true. **Face:** awkward: eyes away. **Body:** scratches under the hat.
+
 ### 42 · 1:50.8 · 2.20 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right. **In the picture:** Voltkit, Mossloth, box, Coilemur, Pyranda.  
@@ -755,6 +833,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | leaves   | not there: only moss, flowers, snail                                                                                                       | There again, nobody says so. **on:** Mossloth's back. **pose:** two, in the moss.                                                                                                           |
 
 Unchanged: bag, on the tail, wire, birthday hat, light.
+
+- **Mossloth**, from 0.5 s, wants it not to sit alone. **Face:** calm. **Body:** walks past, sits down.
 
 ### 43 · 1:53.0 · 1.90 s
 
@@ -788,6 +868,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Coilemur**, from 0 s, wants somebody in there who stays. **Face:** in awe: mouth open. **Body:** leans in.
+
 ### 45 · 1:59.4 · 2.20 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** box, Coilemur, Pyranda.  
@@ -804,6 +886,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Pyranda**, from 0.6 s, wants it to have something nice. **Face:** gentle; one long look at the chestnut. **Body:** holds it out.
+
 ### 46 · 2:01.6 · 3.10 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right. **In the picture:** Voltkit, Mossloth, box, Coilemur, Pyranda.  
@@ -819,6 +903,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (6.02, -0.6) floor; 8 to us; 8, lid shut, leans in the tail                                                                                     | same                                                                                                   |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Voltkit**, from 0 s, wants to go on, and to stay. **Face:** torn, then gives in: a sigh. **Body:** foot taps, stops.
 
 ### 47 · 2:04.7 · 2.40 s
 
@@ -887,6 +973,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Pyranda**, from 0.5 s, wants it still to be an 8. **Face:** horrified: inner brows up. **Body:** bends over the lid.
+
 ### 50 · 2:12.2 · 6.60 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** Mossloth, box, Coilemur, Voltkit asleep behind, Pyranda.  
@@ -902,6 +990,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (5.66, -0.4) floor before them; 7 to us; 7, lid shut                                                                         | same                                                                                                                 |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Pyranda**, from 0 s, wants to be believed. **Face:** horrified; "once" smaller. **Body:** both mitts out.
 
 ### 51 · 2:18.8 · 1.40 s
 
@@ -921,6 +1011,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, wire, leaves, light.
 
+- **Coilemur**, from 0 s, wants to do it right this time. **Face:** brave: eyes shut, smile. **Body:** lets everything go.
+
 ### 52 · 2:20.2 · 3.30 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** Voltkit, hat, box, Coilemur.  
@@ -936,6 +1028,8 @@ Unchanged: bag, wire, leaves, light.
 | box      | (6.45, -0.8) floor; 7 to us; 7, lid shut                                                                   | **on:** Coilemur's paws.                                                                                                                         |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Coilemur**, from 0 s, wants them to come back. **Face:** smiles, eyes wet. **Body:** gives the box with both mitts.
 
 ### 53 · 2:23.5 · 4.00 s
 
@@ -954,6 +1048,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, leaves, light.
 
+- **Voltkit**, from 0 s, wants to give something back. **Face:** shy. **Body:** hat back on.
+
 ### 54 · 2:27.5 · 1.20 s
 
 **Camera** F: from the front. Stairs and elevator = picture left, iron door = right, near. **In the picture:** Voltkit, whole, at the left; Coilemur, tail.  
@@ -969,6 +1065,8 @@ Unchanged: bag, on the tail, wire, leaves, light.
 | box      | (6.45, -0.8) floor; 7 to us; 7, lid shut                                                                        | NEW, last 0.2: the elevator's ding, before the cut.                                                  |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Coilemur**, from 0.3 s, wants to be hugged, now. **Face:** bursting. **Body:** tail shoots up.
 
 ### 55 · 2:28.7 · 2.30 s
 
@@ -1020,6 +1118,8 @@ Unchanged: bag, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Coilemur**, from 0.4 s, wants to know who is there. **Face:** surprised, NOT afraid. **Body:** turns its head.
+
 ### 58 · 2:34.0 · 5.40 s
 
 **Camera** L: from the right end along the roof. Our side = picture left, parapet = right, elevator far back, from the floor. **In the picture:** heap, eye, arm, Coilemur.  
@@ -1035,6 +1135,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | box      | (-8.3, -0.53) Voltkit's arms; 7 to us; 7, lid shut                                                                                      | same                                                                                                                                               |
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
+
+- **Shadopus**, from 0.6 s, wants its badge, and no trouble. **Face:** calm, tired. **Body:** arm out, waits.
 
 ### 59 · 2:39.4 · 3.30 s
 
@@ -1052,6 +1154,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
+- **Coilemur**, from 1.1 s, wants a guest who stays. **Face:** the very same joy as in 14. **Body:** hops.
+
 ### 60 · 2:42.7 · 3.30 s
 
 **Camera** L: from the right end along the roof. Our side = picture left, parapet = right, elevator far back. **In the picture:** tank, pipe, Shadopus, Coilemur; the shaft EMPTY, only the cable runs.  
@@ -1068,6 +1172,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | on the tail | the staff badge                                                                                                                                                        | 0.4. **pose:** the staff badge, keys pulling.                                                                                                                                                                       |
 
 Unchanged: bag, wire, birthday hat, leaves, light.
+
+- **Shadopus**, from 0.9 s, wants to be let go. **Face:** embarrassed: eye wide. **Body:** eight arms round the pipe.
 
 ### 61 · 2:46.0 · 1.20 s
 

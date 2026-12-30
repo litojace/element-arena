@@ -14,12 +14,12 @@ Its notes on episodes 1 to 4: [visual-notes.md](visual-notes.md).
 
 **Four more, since December 29, 2026 (PT)**, after the owner asked who is missing. Each has a vote **and a gate only they can open**: they write down what they checked, shot by shot, with times. "Looks fine" doesn't count.
 
-| Who                                     | Asks                                                                                                                                                                                                   | Gate                                                                                                   |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| **Screenwriter**, story logic           | Of every action: what does this one want, what does it know, why now, what does its face say? Of the series: does each episode raise the stakes, does every clue pay?                                  | The script, before any drawing                                                                         |
-| **Director of photography**, storyboard | Angle, size, eye lines, the 180 degree line, which side everybody is on, what the eye finds first on a phone. Takes camera and staging over; the visual effects expert keeps effects, form and physics | A rough board of the whole episode, before the stills                                                  |
-| **Animation director**                  | Weight, wind-up, arcs, follow-through, walks, no stall, body and head going one way, acting without words                                                                                              | The moving cut, as strips of 12 pictures a second or finer at **every** action, never as single stills |
-| **Script supervisor**, continuity       | The picture-by-picture tables and their check, props, places, floor, light; the table against what is really drawn                                                                                     | Every cut between two shots, before it goes to the lead                                                |
+| Who                                     | Asks                                                                                                                                                                                                   | Gate                                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Screenwriter**, story logic           | Of every action: what does this one want, what does it know, why now, what does its face say? Of the series: does each episode raise the stakes, does every clue pay?                                  | The script, before any drawing                                                                                                                |
+| **Director of photography**, storyboard | Angle, size, eye lines, the 180 degree line, which side everybody is on, what the eye finds first on a phone. Takes camera and staging over; the visual effects expert keeps effects, form and physics | A rough board of the whole episode, before the stills                                                                                         |
+| **Animation director**                  | Weight, wind-up, arcs, follow-through, walks, no stall, body and head going one way, acting without words                                                                                              | The moving cut, as strips of 12 pictures a second or finer at **every** action, never as single stills; each face at 4x against what it wants |
+| **Script supervisor**, continuity       | The picture-by-picture tables and their check, props, places, floor, light; the table against what is really drawn                                                                                     | Every cut between two shots, before it goes to the lead                                                                                       |
 
 The **sound designer** works with the film composer on one plan: what leads at each second, voice, music or effect. A member speaks about its own gate only, unless it sees a real fault. From episode 5 on all gates, in this order.
 
@@ -123,6 +123,31 @@ The owner's rules (December 29, 2026, PT), after episode 2's oven stretch. For e
 
 **The stranger's question.** The council reads every sheet and watches every cut once as somebody who hasn't read the script, and asks at each move: **why does it go there, and what does its face say?** If only the script knows the answer, the picture is not finished. The answer has to be in the face or in the picture before, never in a note.
 
+## What does it want? Read it in the face
+
+The owner's rule (December 29, 2026, PT), after episode 2's shot 27: Voltkit throws its bolt to **stop** Cindrake, and grinned slyly while it did. Nobody in the council caught it. For every episode, at **every act**:
+
+1. **Ask what this one wants, right now.** One short answer: "Cindrake to stop." The face, the body and the hands must give the same answer **with the sound off**.
+2. **It stands in the table:** wants / face / body, one line for each act, with its second. If the want changes inside a shot, so does the line.
+3. **Before, during and after.** The face is on before the act begins, holds through it, and shows what came of it. The next shot starts with that face.
+4. **When a line ends, the feeling doesn't.** A frightened face doesn't fall back to a smile. "Shut" is a smile in our films: afraid, sorry and pained faces rest on an uneven or a straight mouth.
+5. **Brows:** inner ends up is afraid, sorry, pleading. Inner ends down is angry or set on something. Teeth in a row with one corner up is a plan. A shout of fear has its corners down.
+6. **A calm body makes any face a lie.** Who wants something badly leans toward it, or away.
+7. **The gate:** the animation director reads each face enlarged four times, before, during and after the act, against that line, and writes down what it reads **before** looking at the line.
+
+The four episodes, gone through: [faces-and-depth.md](faces-and-depth.md).
+
+## What flies has depth
+
+The owner's rule (December 29, 2026, PT). Whatever flies toward us or away from us, a nut, a bolt, a box, a hat, a flake of snow, breath, sparks:
+
+1. **Near is large, far is small,** worked out from its two places on the map, not by feel.
+2. **Its trail lies along its path in the room.** Sideways it is long. Toward us or away from us it is **foreshortened**: short, wide at the near end and narrow at the far end. Straight at us or straight away it is a round glow.
+3. **The path is a curve in the room,** so the trail bends with it. It never points where the thing hasn't been.
+4. **Speed on the screen** follows: near things race past, far ones creep.
+5. **Shadow and light on the floor** go along under it and change size with it.
+6. The script says for everything that flies: from where, to where, and whether it comes nearer.
+
 ## Picture by picture
 
 The owner's wish (December 29, 2026, PT): the script says for every picture what each one does and where it stands, so that the next picture fits and follows. For every episode; from episode 5 on it is part of the script **before anything is drawn**.
@@ -158,6 +183,12 @@ And one line per shot:
 shot  starts  long  camera  in_picture  why  stranger_thinks
 ```
 
+And one line per act (`continuity/epN-wants.tsv`; `check.py` holds it to the table):
+
+```text
+shot  from  who  wants  face  body
+```
+
 For people:
 
 ```text
@@ -170,6 +201,7 @@ Who      | Start: place, on, faces, pose, paws, eyes, mood | End, and how one se
 <thing>  |                                                 |
 floor    |                                                 |
 light    |                                                 |
+<figure>, from <second>: wants <what>. Face: <brows, eyes, mouth>. Body: <lean, paws, ears>.
 ```
 
 ## Who was there, and is missing?

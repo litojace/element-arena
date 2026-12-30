@@ -1,7 +1,10 @@
 """Compares every shot's end with the next shot's start, and asks how each change is seen.
+Also holds the wants beside the table (<episode>-wants.tsv) to its shots, figures and seconds.
 
 Run: python3 check.py <table.tsv>   (exit code 1 when something doesn't match)
 """
+import csv
+import os
 import sys
 
 PLACE_AND_POSE = ['x', 'y', 'on', 'face', 'pose', 'paws', 'eyes', 'mood']
@@ -41,9 +44,32 @@ def same_spot(rows, order, near):
     return notes
 
 
+def wants_faults(path, rows):
+    """An act whose shot or figure isn't in the table, that starts after its shot, or that says nothing."""
+    base = path.removesuffix('.tsv')
+    if not os.path.exists(base + '-wants.tsv'):
+        return [f'{base}-wants.tsv is missing: what does each one want?']
+
+    def lines(name):
+        with open(base + name, newline='') as f:
+            return list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
+
+    long = {s['shot']: float(s['long']) for s in lines('-shots.tsv')}
+    faults = []
+    for n, act in enumerate(lines('-wants.tsv'), 2):
+        where = f"{base}-wants.tsv:{n}, shot {act['shot']}, {act['who']}"
+        if act['who'] not in rows.get((act['shot'], 'start'), {}):
+            faults.append(f'{where}: not in the table')
+        elif float(act['from']) >= long[act['shot']]:
+            faults.append(f"{where}: starts at {act['from']}, the shot has {long[act['shot']]} s")
+        if not all(act[k] for k in ('wants', 'face', 'body')):
+            faults.append(f'{where}: wants, face or body is empty')
+    return faults
+
+
 def main(path):
     rows, order = read(path)
-    faults = []
+    faults = wants_faults(path, rows)
     for a, b in zip(order, order[1:]):
         for who, end in rows[a, 'end'].items():
             start = rows[b, 'start'].get(who)

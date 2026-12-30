@@ -52,6 +52,8 @@ None of these costs time. **Jumps in time, all named:** the card (2), night at t
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 
+- **Pyranda**, from 0.3 s, wants to be less afraid. **Face:** uneasy: inner brows up, a small try at a smile. **Body:** one mitt up.
+
 ### 2 · 0:03.6 · 1.00 s
 
 **Camera** the card. **In the picture:** words only.  
@@ -99,6 +101,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Voltkit**, from 0 s, wants to be seen arriving. **Face:** proud: open smile. **Body:** spins, stands as if it was meant.
+
 ### 5 · 0:11.1 · 3.60 s
 
 **Camera** the same. **In the picture:** Pyranda on the snow, Voltkit, box; Mossloth far back.  
@@ -114,6 +118,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | bag      | (-3, 0.3) Pyranda's left arm; full                                                                                                             | **to** (-0.6, 0.2).                                                                                                                                                                                              |
 
 Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Pyranda**, from 0.2 s, wants the ice to hold. **Face:** afraid: inner brows up. **Body:** toe down, back at the groan.
 
 ### 6 · 0:14.7 · 2.27 s
 
@@ -131,6 +137,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light
 
 Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Mossloth**, from 0.2 s, wants to give a true answer. **Face:** calm. **Body:** looks at the ice, then up.
+
 ### 7 · 0:17.0 · 3.33 s
 
 **Camera** from above, along the ice; heads at the upper edge. **In the picture:** Mossloth, Pyranda, Voltkit, box edge; the shape below.  
@@ -147,6 +155,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light
 | arms below | (8, 1) under the ice; not there                                                                                                | Goes with them, stops 1.5, a little late. **to** (7.6, 1.8). **pose:** one wide shape, as fast as they are. |
 
 Unchanged: birthday hat, bobble hat, block of ice, door, moss, light.
+
+- **Pyranda**, from 1.2 s, wants it not to be following them. **Face:** afraid: inner brows up. **Body:** stops, goes, stops.
 
 ### 8 · 0:20.3 · 2.07 s
 
@@ -180,6 +190,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 
+- **Voltkit**, from 0 s, wants to go on. **Face:** cheerful, never looks. **Body:** pushes.
+
 ### 10 · 0:24.3 · 3.80 s
 
 **Camera** the same as 1. **In the picture:** Pyranda, reflection, arms.  
@@ -196,6 +208,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 | arms below | (8.1, 1) under the ice; closed round the reflection                                                                | Open 0.5 to 1.7, close one by one 2.4 to 3.6. **pose:** closed.                                                                                                                                             |
 
 Unchanged: birthday hat, bobble hat, block of ice, door, moss, light.
+
+- **Pyranda**, from 0.1 s, wants Voltkit to be right. **Face:** hopes, then frozen. **Body:** mitt up, down; stiff.
 
 ### 11 · 0:28.1 · 3.30 s
 
@@ -214,6 +228,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, moss, light.
 
 Unchanged: birthday hat, bobble hat, block of ice, door, moss, light.
 
+- **Pyranda**, from 0 s, wants Voltkit to look. **Face:** afraid: inner brows up. **Body:** ears sink.
+
 ### 12 · 0:31.4 · 2.80 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right. **In the picture:** Voltkit, box at the right edge, Mossloth behind it.  
@@ -228,6 +244,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, moss, light.
 | box      | (10.9, 1) ice; 7 to us; gliding, 7                                                                                                                      | Stands where it let go of it. **to** (10.2, 0.9). **pose:** still, alone, 7.                                                                                                            |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Voltkit**, from 0.7 s, wants Pyranda to be quiet. **Face:** unworried. **Body:** one look, a shrug.
 
 ### 13 · 0:34.2 · 2.00 s
 
@@ -244,6 +262,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | bag      | (8.1, 1) Pyranda's paws; full                                                                                                                           | **to** (10, 1).                                                                                                                   |
 
 Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Pyranda**, from 0 s, wants not to be the last. **Face:** afraid: inner brows up. **Body:** runs close up to Voltkit.
 
 ### 14 · 0:36.2 · 1.80 s
 
@@ -293,6 +313,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, arms below, moss, light.
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Voltkit**, from 0 s, wants the house. **Face:** puzzled: one brow up, eyes past Glacelle. **Body:** head turns.
+
 ### 17 · 0:43.7 · 1.63 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** Glacelle.  
@@ -323,6 +345,9 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Voltkit**, from 0.2 s, wants the ice to hold. **Face:** it dawns on it: eyes down, inner brows up, mouth small, no smile. **Body:** heads down, stiff, one careful step.
+- **Pyranda**, from 0.2 s, wants to be on land. **Face:** afraid: eyes on its feet, inner brows up, mouth uneven, no smile. **Body:** toes drawn in.
+
 ### 19 · 0:46.5 · 4.47 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** Voltkit, box, Glacelle.  
@@ -338,6 +363,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Voltkit**, from 0 s, wants the number to stop. **Face:** desperate: inner brows up, mouth open. **Body:** bumps the box down on "STOP".
+
 ### 20 · 0:51.0 · 3.63 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** Voltkit, box, Glacelle.  
@@ -352,6 +379,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (13, -0.8) ice; 7 to us; still, 7, lid shut                                                                                       | same                                                                                                                                                            |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Glacelle**, from 0 s, wants to help, neatly. **Face:** kind, sure. **Body:** half a circle round the box.
 
 ### 21 · 0:54.6 · 4.83 s
 
@@ -369,6 +398,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, door, arms below, moss, light.
 
+- **Glacelle**, from 1.2 s, wants to show how well it keeps things. **Face:** proud. **Body:** one fin on the block.
+
 ### 22 · 0:59.4 · 0.93 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** Voltkit, box.  
@@ -383,6 +414,8 @@ Unchanged: bag, birthday hat, bobble hat, door, arms below, moss, light.
 | box      | (13, -0.8) ice; 7 to us; still, 7, lid shut                                                                                       | same                                                                                             |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Voltkit**, from 0 s, wants exactly that. **Face:** thrilled: open smile. **Body:** both mitts to the box.
 
 ### 23 · 1:00.4 · 1.80 s
 
@@ -415,6 +448,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Pyranda**, from 0 s, wants the one in the box not to freeze. **Face:** decided, brows still up. **Body:** shivers, bag down, off.
+
 ### 25 · 1:03.4 · 3.20 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, wide. **In the picture:** Voltkit, box, Pyranda, Glacelle; Mossloth at the right edge.  
@@ -429,6 +464,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light
 | box      | (13, -0.8) ice; 7 to us; still, 7, frost on the left half                                                                                  | same                                                                                                                                                                                                                                                                     |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Pyranda**, from 0.2 s, wants the cold to stop at itself. **Face:** brave by accident: surprised at 0.5. **Body:** back to the frost, arms out.
 
 ### 26 · 1:06.6 · 2.27 s
 
@@ -445,6 +482,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Glacelle**, from 0 s, wants to do no wrong. **Face:** kind, a little unsure. **Body:** head tilts.
+
 ### 27 · 1:08.8 · 2.20 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, wide. **In the picture:** box, Voltkit, Pyranda, Glacelle, Mossloth; the block in the doorway.  
@@ -459,6 +498,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (13, -0.8) ice; 7 to us; still, 7, frost on the left half                                                                                                    | Shoots off LEFT 0.6; in the fog 1.1. **to** (2, 0). **pose:** gliding away left, turning.                                                                                                           |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Pyranda**, from 0.5 s, wants to hold on to something. **Face:** horrified: inner brows up. **Body:** feet go right, falls flat.
 
 ### 28 · 1:11.0 · 0.90 s
 
@@ -475,6 +516,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Pyranda**, from 0 s, wants to get to the box. **Face:** horrified: inner brows UP, mouth open; now it reads cross. **Body:** scrabbles, goes nowhere.
+
 ### 29 · 1:11.9 · 2.37 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, runs along. **In the picture:** box, Voltkit.  
@@ -489,6 +532,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (0, 0) ice; 7 to us; gliding right, slower                                                                                            | Squirts out between the mitts 1.2, on to the right, twice as fast. **to** (8, 0).                                                                                                                    |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Voltkit**, from 0 s, wants to catch it. **Face:** sure of itself, then "uh-oh" at 1.6. **Body:** leans in, can't brake.
 
 ### 30 · 1:14.3 · 1.20 s
 
@@ -506,6 +551,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Voltkit**, from 0.4 s, wants now more than ever. **Face:** set on it, carrot and all. **Body:** out of the snow and off.
+
 ### 31 · 1:15.5 · 2.53 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, runs along. **In the picture:** boat, box, Voltkit, the door; Pyranda and Glacelle leaving.  
@@ -521,6 +568,8 @@ Unchanged: bag, bobble hat, block of ice, door, arms below, moss, light.
 | door     | (14, -1.6) ice; us; open; behind it only lake                                                                                         | Shut 1.8, bell 2.2. **pose:** shut.                                                                                                                                                                                                                  |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, arms below, moss, light.
+
+- **Voltkit**, from 0 s, wants the box. **Face:** set on it. **Body:** leaps from the boat.
 
 ### 32 · 1:18.0 · 1.80 s
 
@@ -553,6 +602,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Voltkit**, from 1.4 s, wants to stop, somehow. **Face:** not seen under the doormat. **Body:** shoulder on Mossloth.
+
 ### 34 · 1:22.5 · 4.20 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, stands still. **In the picture:** box, Mossloth, Glacelle, Pyranda.  
@@ -569,6 +620,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 
+- **Pyranda**, from 0 s, wants to get to the box. **Face:** desperate: inner brows up. **Body:** runs hard, goes backward.
+
 ### 35 · 1:26.7 · 3.77 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right. **In the picture:** box, Mossloth, Voltkit.  
@@ -583,6 +636,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 | box      | (24.3, 0) rough ice; 7 to us; still, 7                                                                                                  | same                                                                                                                                                                                                                              |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Voltkit**, from 0.8 s, wants to know how. **Face:** baffled: one brow up, mouth open. **Body:** reeds in its ears, stands.
 
 ### 36 · 1:30.4 · 2.80 s
 
@@ -599,6 +654,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Mossloth**, from 0.3 s, wants to sleep. **Face:** asleep. **Body:** one claw in the rope.
+
 ### 37 · 1:33.2 · 2.00 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right. **In the picture:** box, Mossloth, Voltkit.  
@@ -613,6 +670,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (24.3, 0) rough ice; 7 to us; still, 7                                                                                                                         | same                                                                                                                                                                                                         |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Voltkit**, from 0.2 s, wants the box. **Face:** straining at each pull: eye narrow, teeth; not calm. **Body:** feet on the belly, pulls three times.
 
 ### 38 · 1:35.2 · 2.00 s
 
@@ -629,6 +688,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Glacelle**, from 0 s, wants to finish the job. **Face:** busy, kind. **Body:** draws in a breath.
+
 ### 39 · 1:37.2 · 2.60 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right. **In the picture:** Glacelle, embers, Pyranda, box, Mossloth, Voltkit on the rope.  
@@ -643,6 +704,9 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (24.3, 0) rough ice; 7 to us; still, 7, one frost flower at the left end                                                                                       | same                                                                                                                                                                                                                                                                       |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Pyranda**, from 0 s, wants it to stop, whatever it costs. **Face:** afraid and firm: inner brows up, mouth firm. **Body:** between them, legs shake.
+- **Glacelle**, from 0.6 s, wants to understand. **Face:** astonished. **Body:** breath cut off.
 
 ### 40 · 1:39.8 · 2.33 s
 
@@ -659,6 +723,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Voltkit**, from 0.1 s, wants to say something, and can't. **Face:** quiet, touched. **Body:** lets the rope go.
+
 ### 41 · 1:42.2 · 3.43 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** Pyranda, embers low, the box edge.  
@@ -673,6 +739,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (24.3, 0) rough ice; 7 to us; still, 7, one frost flower at the left end                                                                                       | same                                                                                                                                                                           |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Pyranda**, from 0 s, wants to sit down. **Face:** very small: inner brows up. **Body:** knees, mitts to its belly.
 
 ### 42 · 1:45.6 · 4.13 s
 
@@ -690,6 +758,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss.
 
+- **Voltkit**, from 1.2 s, wants it not to be alone with that. **Face:** proud again. **Body:** sits, back to back.
+
 ### 43 · 1:49.7 · 2.50 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** Glacelle.  
@@ -704,6 +774,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss.
 | box      | (24.3, 0) rough ice; 7 to us; still, 7, one frost flower at the left end                                                                                       | same                                                                                                      |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Glacelle**, from 0 s, wants to be exact. **Face:** kind, honest. **Body:** one fin points.
 
 ### 44 · 1:52.2 · 2.00 s
 
@@ -738,6 +810,8 @@ Unchanged: birthday hat, bobble hat, door, arms below, moss.
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Pyranda**, from 0 s, wants to tell somebody. **Face:** uneasy: inner brows up. **Body:** tail out to the light.
+
 ### 46 · 1:59.9 · 2.37 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, nearer. **In the picture:** Pyranda, box, Voltkit.  
@@ -753,6 +827,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Pyranda**, from 0.2 s, wants an answer. **Face:** gentle: inner brows up. **Body:** eyes up to the box.
+
 ### 47 · 2:02.3 · 6.73 s
 
 **Camera** camera A: 40 degrees round to the box's front right corner, 8 down. **In the picture:** Pyranda, box with 7 and plank, Voltkit's ears, Mossloth's back.  
@@ -767,6 +843,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (24.3, 0) rough ice; 7 to us; still, 7, last frost melting                                                                                                     | Only the plank on Mossloth's side: 1.6, then 6.0 and 6.3. **pose:** still, 7, wet planks.                                                                                            |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Pyranda**, from 1.6 s, wants it not to be afraid in there. **Face:** brave, soft. **Body:** stands up, both mitts on the lid.
 
 ### 48 · 2:09.0 · 2.60 s
 
@@ -784,6 +862,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 Unchanged: bag, birthday hat, block of ice, door, arms below, moss, light.
 
+- **Pyranda**, from 0 s, wants it to be warm. **Face:** at peace. **Body:** hat on the lid, cheek down.
+
 ### 49 · 2:11.6 · 2.80 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right. **In the picture:** bag, block, Pyranda, box, Voltkit's ears, Mossloth; the window grows.  
@@ -800,6 +880,8 @@ Unchanged: bag, birthday hat, block of ice, door, arms below, moss, light.
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss.
 
+- **Pyranda**, from 1.8 s, wants the ice to hold. **Face:** terrified: eye wide, inner brows up, mouth uneven; the smile of 48 is gone in one frame. **Body:** stops breathing, nothing moves.
+
 ### 50 · 2:14.4 · 1.70 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** Pyranda, box, Voltkit's ears, Mossloth.  
@@ -815,6 +897,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss.
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Pyranda**, from 0 s, wants to thank somebody, and nobody is there. **Face:** breathes again. **Body:** shoulders sink.
+
 ### 51 · 2:16.1 · 3.67 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right. **In the picture:** Pyranda, box, Glacelle over it, Mossloth.  
@@ -829,6 +913,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (24.3, 0) rough ice; 7 to us; still, 7, wet planks                                                                                                             | same                                                                                                                                                                                            |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Glacelle**, from 0 s, wants to do its share. **Face:** warm. **Body:** comes down over the box.
 
 ### 52 · 2:19.8 · 4.60 s
 
@@ -896,6 +982,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss.
 
+- **Pyranda**, from 0 s, wants nothing, it sleeps. **Face:** at peace. **Body:** one mitt hangs down.
+
 ### 56 · 2:32.5 · 2.00 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right. **In the picture:** the door; nobody.  
@@ -930,6 +1018,8 @@ Unchanged: bag, birthday hat, bobble hat, door, moss.
 
 Unchanged: bag, birthday hat, block of ice, door, arms below, moss, light.
 
+- **Pyranda**, from 1.5 s, wants to let the box sleep. **Face:** brave, a little proud. **Body:** a breath up for a scream, out again; pats the hat.
+
 ### 58 · 2:38.8 · 3.40 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** Glacelle, puddle, sandwich, Voltkit; Pyranda at the right edge.  
@@ -946,6 +1036,8 @@ Unchanged: bag, birthday hat, block of ice, door, arms below, moss, light.
 
 Unchanged: bag, birthday hat, bobble hat, door, arms below, moss, light.
 
+- **Glacelle**, from 1.0 s, wants more of that. **Face:** a whole new world: eyes enormous. **Body:** heart lights up.
+
 ### 59 · 2:42.2 · 3.63 s
 
 **Camera** In front, their height: shore = picture left, dark middle = right, near. **In the picture:** box, Mossloth; the dust.  
@@ -961,6 +1053,8 @@ Unchanged: bag, birthday hat, bobble hat, door, arms below, moss, light.
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
 
+- **Mossloth**, from 0 s, wants five more minutes. **Face:** asleep again. **Body:** stretches.
+
 ### 60 · 2:45.9 · 5.67 s
 
 **Camera** a little from above, wide. **In the picture:** left to right: Glacelle with the sandwich, Voltkit, Pyranda, box with its 6, Mossloth with its back half to us; the print from the lower left to beside Pyranda.  
@@ -975,3 +1069,5 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | box      | (24.3, 0) rough ice; 6 to us; still, 6, wet planks                                                                                                        | same                                                                  |
 
 Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, light.
+
+- **Voltkit**, from 0 s, wants to laugh with them. **Face:** laughs. **Body:** stays where it is.
