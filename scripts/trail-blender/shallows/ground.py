@@ -134,7 +134,7 @@ def build(layout):
     lair = next(p for p in layout["placements"] if p["kind"] == "idolSteps")
     x, k = lair["x"] / UNIT, lair["k"]
     front = GROUND.y_at(lair["y"])
-    landing(terrain, x, front, WIDE * k + 0.75, ruin)
+    landing(terrain, x, front, WIDE * k + 0.75, ruin, steps=4)
     stand_landmark(idol(), (x, front + 1.40 * k, 0.05), k * 0.96, layout)
 
     before = layout["before"]

@@ -178,7 +178,8 @@ For any land:
   `cut.py` cuts the pictures into pieces.
 - The ground: `terrain.py`, `meadow.py` (grass, flowers in drifts),
   `terraces.py` (raised decks and benches), `rocks.py`, `farland.py`
-  (ranges and plains), `paving.py`, `decking.py` (boardwalks), `water.py`,
+  (ranges and plains), `paving.py`, `edges.py` (where paving ends in sand or
+  cinders), `decking.py` (boardwalks), `water.py`,
   `waterside.py`, `cloudsea.py`, `clouds.py`.
 - What stands on it: `placing.py` sets the layout's props, `nature.py`,
   `houses.py`, `things.py`, `marblework.py`, `lamps.py`.
@@ -206,7 +207,7 @@ While you work:
 A thing stands where the line of sight through its place in the layout meets
 the ground, so the land may roll without moving it in the picture.
 
-Three rules for every land (the first two from the lead, 29 Dec, on the Vale):
+Five rules for every land (the third from the owner, the others from the lead):
 
 - **Its tallest landmark stays under the star bar**, flags and all: at or
   below row 248 (`LANDMARK_TOP` in `layout.ts`). The bar ends at row 241 on
@@ -224,6 +225,13 @@ Three rules for every land (the first two from the lead, 29 Dec, on the Vale):
   houses and another for the trees. Only what is one mass, a wood or a town,
   overlaps. A tree the layout sets right behind another thing moves aside with
   `stand_apart` (`apart.py`).
+- **The road runs on before a landmark.** Its paved `landing` (`paving.py`)
+  ends at the road's far edge. Courses of stone laid over the road read as a
+  wall across the way.
+- **Two grounds never meet along one straight line.** Paving that ends in
+  sand or cinders is a `Stretch` (`edges.py`): its end wanders, the ground
+  drifts over it and stones lie loose beyond it. Paving that meets paving is
+  bonded into it (`quoins`), and bare grounds run into each other in tongues.
 
 To model another land: make its folder, name it in `inputs.ts` (`LAND_OF`,
 `TURNING`) and the canvas painter's `MODELED` (`paint/build.ts`), and run

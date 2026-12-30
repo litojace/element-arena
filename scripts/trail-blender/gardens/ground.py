@@ -129,7 +129,7 @@ def build(layout):
     lair = next(p for p in placements if p["kind"] == "yardGate")
     rest = [p for p in placements if p is not lair]
     x, y, k = lair["x"] / UNIT, GROUND.y_at(lair["y"]), lair["k"]
-    landing(terrain, x, y, 4.75 * k, stone, steps=1)
+    landing(terrain, x, y, 4.75 * k, stone)
     stand_landmark(gate.gate(lit), (x, y, 0.05), k, layout)
     place(terrain, rest, kinds, turns=TURNS, shapes=SHAPES, foot=foot)
     stand(props.fall(1), (lawns.brook[0][0], lawns.brook[0][1], -0.02), 0.9, 0, THING)

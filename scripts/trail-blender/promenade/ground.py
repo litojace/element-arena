@@ -8,7 +8,7 @@ import numpy as np
 import kit
 import lamps
 from camera import GROUND, UNIT
-from kinds import LITTLE, THING
+from kinds import THING
 from paving import landing
 from placing import place
 from terrain import Terrain, stand_landmark
@@ -16,6 +16,7 @@ from terrain import Terrain, stand_landmark
 from . import props
 from .atrium import atrium
 from .atrium import lamps as door_light
+from .garden import open_runs, plant
 from .gate import west_gate
 from .land import LAWN, Park, marble
 from .light import shine
@@ -93,8 +94,9 @@ def build(layout):
     kit.stand(west_gate(), (0, 0, 0), index=THING)
     lair = next(p for p in placements if p["kind"] == "sunAtrium")
     x, y, k = lair["x"] / UNIT, GROUND.y_at(lair["y"]), lair["k"]
-    far_side(park, noon, ((GATE_END, x - DOME_HALF * k), (x + DOME_HALF * k, terrain.width + 0.6)))
-    landing(terrain, x, y - 0.62, 2.95 * k, marble, steps=0, gap=0.014, index=LITTLE)
+    far_side(park, noon, [*open_runs(GATE_END, x - DOME_HALF * k), *open_runs(x + DOME_HALF * k, terrain.width + 0.6)])
+    plant(terrain)
+    landing(terrain, x, y - 0.62, 2.95 * k, marble, up=0.02)
     stand_landmark(atrium(noon), (x, y, 0.0), k, layout)
     place(terrain, placements, props.kinds(noon), turns=TURNS, shapes=SHAPES, skip=BUILT, foot=foot)
     lamps.light_props([lair], foot, {"sunAtrium": door_light(noon)})

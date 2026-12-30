@@ -4,10 +4,11 @@ import numpy as np
 
 import kit
 import meadow
+from edges import Stretch, loose
 from kinds import PAVING
 from kit import hue
 from noise import mix, rgb, smooth
-from paving import cobbles, flags
+from paving import cobbles, flags, quoins
 from terraces import Terrace, sink
 
 from . import palette as P
@@ -17,6 +18,8 @@ RING_DECK = Terrace(west=43.01, back=3.95, front=-2.67, under=-0.56)
 DECK = RING_DECK.west
 STREET, ROOF, DARK, WORKS = (-1.0, 7.45), (7.45, 12.45), (12.45, 17.55), (22.55, 27.65)
 FAR_EDGE = 4.9   # how far back the paving goes
+# The setts run on under the roof's two edges; what ends in the cinders wanders.
+PAVED = (Stretch(None, DARK[1], 821), Stretch(*WORKS, 831, 0.34))
 
 
 def tones(kind):
@@ -29,13 +32,19 @@ class Yard:
     def __init__(self, terrain):
         self.t = terrain
 
+    @staticmethod
+    def _paved(x, y):
+        """How far inside the paving a point lies."""
+        return np.maximum.reduce([v.depth(x, y) for v in PAVED])
+
     def heights(self):
         t = self.t
         x, y = t.grid()
         mid, fine = t.noise(x.shape, 1.2, 801), t.noise(x.shape, 0.28, 802, 4)
         gap = np.abs(y - t.road_y(x)) - t.road_half(x)
-        paved = np.maximum.reduce([smooth(a - 0.2, a + 0.2, x) * smooth(b + 0.2, b - 0.2, x) for a, b in (STREET, ROOF, DARK, WORKS)])
+        paved = smooth(-0.25, 0.15, self._paved(x, y))
         z = ((mid - 0.5) * 0.16 + (fine - 0.5) * 0.05) * smooth(0.05, 0.8, gap) * (1 - paved) - 0.02 * paved
+        z += np.maximum.reduce([v.drift(x, y, mid) for v in PAVED]) * (y < FAR_EDGE)
         t.z = sink(RING_DECK, z, x, y, mid).astype(F)
 
     def colours(self):
@@ -49,33 +58,34 @@ class Yard:
         rut = np.exp(-((np.abs(y - t.road_y(x)) - t.road_half(x) * 0.52) / 0.08) ** 2)
         way = rgb(P.ROAD) * (0.86 + 0.26 * fine[..., None]) * (1 - 0.18 * rut)[..., None]
         col = mix(col, way, road * 0.85)
-        paved = np.maximum.reduce([smooth(a - 0.3, a + 0.1, x + (fine - 0.5) * 0.8) * smooth(b + 0.3, b - 0.1, x + (fine - 0.5) * 0.8) for a, b in (STREET, ROOF, DARK, WORKS)]) * (y < FAR_EDGE)
+        paved = smooth(0.0, 0.25, self._paved(x, y) - 0.55 * smooth(0.46, 0.66, t.noise(x.shape, 1.2, 801))) * (y < FAR_EDGE)
         col = mix(col, rgb(P.JOINT), paved * 0.8) * (0.86 + 0.28 * grain[..., None])
         return np.dstack([np.clip(col, 0, 1), np.zeros(x.shape, F)]).astype(F)
 
     def open(self, x, y):
         gap = abs(y - float(self.t.road_y(x))) - float(self.t.road_half(x))
-        return gap > 0.12 and 17.8 < x < DECK - 0.2 and not WORKS[0] - 0.2 < x < WORKS[1] + 0.2 and y < 2.2
+        return gap > 0.12 and x < DECK - 0.2 and self._paved(x, y) < -0.05 and y < 2.2
 
     def pave(self):
         t = self.t
         r = np.random.default_rng(806)
         half, mid = lambda x: float(t.road_half(x)), lambda x: float(t.road_y(x))
-
-        def ragged(a, b):
-            return lambda x, y: r.random() < min(1.0, 1.2 * float(min(smooth(a - 0.25, a + 0.5, x) if a > 0 else 1, smooth(b + 0.25, b - 0.5, x))) + 0.02)
-
+        street, works = PAVED
         for i, (a, b) in enumerate((STREET, DARK)):
-            keep, x0, x1 = ragged(a, b if i else b + 5), max(t.x0, a), b + (0.25 if i else 0)
-            cobbles(t, x0, x1 - 0.1, tones("sett"), 811 + i, 0.17, 0.014, 0.025)
+            keep, x0, x1 = street.keeps(r) if i else None, max(t.x0, a), street.reach()[1] if i else b
+            cobbles(t, x0, x1, tones("sett"), 811 + i, 0.17, 0.014, 0.025, keep)
             flags(t, x0, x1, lambda x: half(x) + 0.03, lambda x: FAR_EDGE - mid(x), 17, 0.25, tones("sett"), 813 + i, 0.014, 0.0, 0.03, keep)
             flags(t, x0, x1, lambda x: -4.7 - mid(x), lambda x: -half(x) - 0.03, 17, 0.28, tones("sett"), 815 + i, 0.014, 0.0, 0.03, keep)
+        loose(t, street, -4.4, 2.4, tones("sett"), 40, 0.20)
         # the roof's slabs, and the works' plates, one floor under road and all
         flags(t, *ROOF, lambda x: -4.7 - mid(x), lambda x: 3.9 - mid(x), 14, 0.86, tones("slab"), 817, 0.018, 0.012, 0.03)
+        for x, side in zip(ROOF, (-1, 1)):
+            quoins(t, x, side, -4.7, 3.9, 16, tones("slab")[1:3])
         plates = [P.steel(0), P.steel(2), P.steel(1), P.steel(0)]
-        flags(t, *WORKS, lambda x: -4.7 - mid(x), lambda x: 4.2 - mid(x), 11, 1.15, plates, 818, 0.016, 0.012, 0.03, ragged(WORKS[0] - 0.2, WORKS[1] + 0.2))
+        flags(t, *works.reach(), lambda x: -4.7 - mid(x), lambda x: 4.2 - mid(x), 11, 1.15, plates, 818, 0.016, 0.012, 0.03, works.keeps(r))
+        loose(t, works, -4.4, 2.4, plates, 14, 0.34)
         s = kit.Shape("kerbs")  # a pale kerb each side of the street's setts
-        for a, b in ((t.x0, ROOF[0]), (DARK[0], DARK[1])):
+        for a, b in ((t.x0, ROOF[0]), DARK):
             x = a
             while x < b - 0.25:
                 for side in (-1, 1):

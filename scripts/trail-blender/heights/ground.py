@@ -95,7 +95,7 @@ def build(layout):
     placements = stand_apart(layout["placements"], TREES_APART)
     lair = next(p for p in placements if p["kind"] == "nest")
     x, y, k = lair["x"] / UNIT, GROUND.y_at(lair["y"]), lair["k"]
-    landing(terrain, x, y - 0.45, 2.75 * k, props.marble, steps=1)
+    landing(terrain, x, y - 0.45, 2.75 * k, props.marble, up=0.10)  # over the grass it stands in
     stand_landmark(nest.nest(), (x, y, 0.02), k, layout)
     place(terrain, placements, props.kinds(), turns=TURNS, shapes=SHAPES, skip=("nest", "lostDreams"), foot=foot)
     kit.stand(props.moorings(placements, foot), (0, 0, 0), index=THING)
