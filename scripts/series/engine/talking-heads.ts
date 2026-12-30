@@ -24,6 +24,7 @@ export const MOUTHS = [
   "open",
   "agape",
   "eek",
+  "sorry",
   "forced",
   "strained",
 ] as const;
@@ -51,6 +52,7 @@ const CLEAR_OF_THE_JAW: Partial<
 > = {
   eek: { mossloth: 5, coilemur: 4, shadopus: 6.5, glacelle: 8 },
   flat: { shadopus: 4, glacelle: 6 },
+  sorry: { mossloth: 5, coilemur: 2, shadopus: 6, glacelle: 7 },
 };
 /** Lines as thin as the champions' own. */
 const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
@@ -71,11 +73,13 @@ function drawMouthAt(
   const hole = (w: number, up: number, down: number) =>
     `<path d="M${n(x - w)} ${n(y - up * 0.4)}Q${x} ${n(y - up)} ${n(x + w)} ${n(y - up * 0.4)}Q${n(x + w * 0.95)} ${n(y + down)} ${x} ${n(y + down)}Q${n(x - w * 0.95)} ${n(y + down)} ${n(x - w)} ${n(y - up * 0.4)}Z" fill="${INSIDE}" stroke="${ink}" stroke-width="${thin(1.6)}" stroke-linejoin="round"/>` +
     `<ellipse cx="${x}" cy="${n(y + down * 0.62)}" rx="${n(w * 0.52)}" ry="${n(down * 0.26)}" fill="${TONGUE}" stroke="none"/>`;
-  /** Its fang, `lip` under the mouth's own height there. */
-  const withFang = (lip: number) => {
+  /** Its fang, its roots `lip` under the mouth's own height: everywhere, or
+   *  `across` its middle on a lip that isn't level. */
+  const withFang = (lip: number | ((across: number) => number)) => {
     if (fang === undefined) return "";
-    const at = (across: number, down: number) =>
-      `${n(x + fang + across)} ${n(y + lip + down)}`;
+    const under = typeof lip === "number" ? () => lip : lip,
+      at = (across: number, down: number) =>
+        `${n(x + fang + across)} ${n(y + under(fang + across) + down)}`;
     return `<path d="M${at(-FANG.half, 0)}L${at(-0.2, FANG.long)}L${at(FANG.half, 0)}Z" fill="#fff" stroke="${ink}" stroke-width="${thin(1.1)}" stroke-linejoin="round"/>`;
   };
   const w = Math.min(half, 9);
@@ -104,6 +108,17 @@ function drawMouthAt(
             .join(""),
       )
     );
+  if (mouth === "sorry") {
+    // A small arch: straight, it would be cross from the side.
+    const low = 2.4,
+      reach = w * 0.5;
+    return (
+      withFang((across) => low * Math.min(1, (across / reach) ** 2)) +
+      line(
+        `M${n(x - reach)} ${n(y + low)}Q${x} ${n(y - low)} ${n(x + reach)} ${n(y + low)}`,
+      )
+    );
+  }
   if (mouth === "small") return hole(w * 0.5, 2, 4.2) + withFang(-1.1);
   if (mouth === "open") return hole(w * 0.74, 2.4, 7) + withFang(-1.5);
   if (mouth === "agape") return hole(w * 0.72, 3, 11.5) + withFang(-1.9);
