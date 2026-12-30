@@ -81,7 +81,10 @@ const FLAME_SHINES = 1,
 export interface Actor
   extends
     Partial<
-      Pick<FigurePose, "mood" | "gaze" | "plain" | "mouth" | "only" | "act">
+      Pick<
+        FigurePose,
+        "mood" | "gaze" | "plain" | "afraid" | "mouth" | "only" | "act"
+      >
     >,
     Pick<Placed, "legs" | "turned" | "tail" | "sits"> {
   id: CharacterId;
@@ -145,13 +148,14 @@ const poseOf = ({
   facing,
   gaze,
   plain,
+  afraid,
   only,
   mood = "normal",
   mouth = "own",
   act = () => {},
   flame = 1,
 }: Actor): FigurePose => ({
-  ...{ facing, gaze, plain, only, mood, mouth },
+  ...{ facing, gaze, plain, afraid, only, mood, mouth },
   act(stage) {
     act(stage);
     // (A low one is narrower too, and a ducked one no more than a dot.)

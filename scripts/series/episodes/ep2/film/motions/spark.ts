@@ -4,7 +4,7 @@ import { arm, both, SIDE } from "../../../../engine/arm-poses";
 import { newCanvas } from "../../../../engine/paint";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
-import { bows, leansBack } from "../../cast/leaning";
+import { bows, earsBack, leansBack } from "../../cast/leaning";
 import { GLARES, headDownOn } from "../../cast/push-poses";
 import { BENCH, onBench, SACK, VOLTKIT_FLOURED } from "../../kitchen-map";
 import { drawFlourWall } from "../../kitchen/flour-wall";
@@ -22,6 +22,7 @@ import {
   ORB_CHARGED,
   OUT_OF_THE_WAY,
   SHOOTS_FROM,
+  SHOUTS_NO,
   TAIL_CHARGED,
 } from "../../shots/spark";
 import type { Motion } from "../motion";
@@ -31,10 +32,15 @@ import { walks, winksAt } from "../moves";
 const GATHERS = { from: 0, full: 0.9 } as const,
   CATCHES = 0.54,
   SQUEEZES = 0.6,
+  /** Against the box, which is stuck. */
+  SHOVES = [0.72, 1.62],
   // (Long enough after that to see that it sees nothing.)
   LEAVES = 1.1,
   // (Slow enough to be seen on its way over Cindrake.)
   HITS = 1.5,
+  /** Voltkit's shout, and when it sees what it has hit. */
+  SHOUTS = { from: 0.26, to: LEAVES + 0.16 },
+  SEES = HITS + 0.05,
   JUMPS = 1.7,
   /** The sack is as round as it gets, holds its breath, and bursts. */
   ROUND = 1.9,
@@ -48,7 +54,7 @@ const dartAt = (k: number): Place => ({
   // (Over Cindrake, clear of its flame, and down into the sack.)
   up:
     mix(ORB_CHARGED.up, MIDDLE.up, k) +
-    0.62 * Math.sin(Math.PI * Math.max(0, k) ** 0.9),
+    0.95 * Math.sin(Math.PI * Math.max(0, k) ** 0.9),
 });
 /** The box goes left with each step until it catches on a joint. */
 const boxAt = (t: number) =>
@@ -69,8 +75,12 @@ export const sparkDart: Motion = {
         (1 - ease(t, LEAVES, LEAVES + 0.09)),
       flicks = bump(t, LEAVES - 0.06, LEAVES + 0.24),
       kicks = jolt(t, LEAVES, 18, 8),
+      breath = bump(t, 0.04, SHOUTS.from + 0.12),
+      stops = ease(t, SHOUTS.from - 0.06, SHOUTS.from + 0.12),
+      ohNo = ease(t, SEES, SEES + 0.12),
       box = boxAt(t),
       drops = ease(t, CATCHES, CATCHES + 0.14),
+      shoves = SHOVES.reduce((sum, at) => sum + bump(t, at, at + 0.34), 0),
       thrown = clamp((t - BURSTS - 0.03) / 0.3),
       still = headDownOn(box),
       parted = bump(t, LEAVES + 0.07, HITS + 0.04);
@@ -83,21 +93,29 @@ export const sparkDart: Motion = {
           ),
         },
         stares: true,
-        ...(t < LEAVES + 0.08
-          ? {}
-          : ({
-              mood: t < HITS + 0.1 ? "determined" : "surprised",
-              mouth: "small",
-            } as const)),
-        arms: both(SIDE.farBehind, {
-          upper: mix(70, 84, charge),
-          fore: mix(82, 90, charge),
-        }),
+        ...(t < SEES ? {} : { mood: "surprised" as const, afraid: false }),
+        // "NO!", with no word of it heard; then it hopes; then it sees.
+        mouth: t < SHOUTS.from ? "small" : t < SHOUTS.to ? SHOUTS_NO : "small",
+        gaze: t < LEAVES ? undefined : t < SEES ? "up-left" : "left",
+        arms: both(
+          {
+            upper: mix(mix(SIDE.farHangs.upper, 70, stops), 48, ohNo),
+            fore: mix(mix(SIDE.farHangs.fore, 104, stops), 96, ohNo),
+          },
+          {
+            upper: mix(mix(20, 62, stops), 34, ohNo),
+            fore: mix(mix(60, 88, stops), 84, ohNo),
+          },
+        ),
         act(s) {
-          leansBack(s, mix(-6, -14, charge) - 4 * kicks);
-          bows(s, 6 * charge);
-          s.p.ears.y += 5 * charge;
-          s.squash(1 + 0.03 * charge, 1 - 0.03 * charge);
+          // (A breath in, then all of it toward Cindrake, and the throw.)
+          leansBack(s, 5 * breath - 13 * stops + 17 * ohNo - 9 * flicks);
+          bows(s, -5 * breath + 3 * stops - 5 * ohNo);
+          earsBack(s, 0.5 * stops * (1 - ohNo));
+          s.squash(
+            1 - 0.03 * breath + 0.04 * ohNo + 0.004 * kicks,
+            1 + 0.04 * breath - 0.05 * ohNo,
+          );
         },
       },
       cindrake: {
@@ -129,7 +147,8 @@ export const sparkDart: Motion = {
           : {}),
         flame: mix(1.15, 0.72, parted),
         act(s) {
-          leansBack(s, thrown ? 24 * thrown : -15 - 4 * drops);
+          leansBack(s, thrown ? 24 * thrown : -15 - 4 * drops - 1.5 * shoves);
+          s.squash(1 + 0.03 * shoves, 1 - 0.03 * shoves);
           bows(s, thrown ? 0 : mix(-14, 12, drops));
           s.p.flame.rotation -= 0.35 * parted;
         },
@@ -190,7 +209,10 @@ export const sparkDart: Motion = {
     drawScraps(c, lens, MIDDLE, t - BURSTS);
   },
   faces: {
-    voltkit: [{ mood: "surprised" }],
+    voltkit: [
+      { mood: "worried", afraid: true, gaze: "up-left" },
+      { mood: "surprised", gaze: "left" },
+    ],
     cindrake: [GLARES, { mood: "surprised" }],
   },
 };

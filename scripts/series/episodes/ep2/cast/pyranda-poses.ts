@@ -6,7 +6,7 @@
 import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
-import { bows, leansBack, tilts } from "./leaning";
+import { bows, leansBack, tilts, earsBack } from "./leaning";
 import type { LinePose } from "./line-pose";
 import { facingRight, LUNGING, PLANTED } from "./strides";
 
@@ -14,10 +14,6 @@ const AT_EASE = tailOf("pyranda", "rests");
 /** From the front: both ears pressed out and down, a little or flat. */
 const EARS_LOW = { ears: 0.35 } as const,
   EARS_FLAT = { ears: 0.75 } as const;
-/** From the side they lie back by so much, in radians. */
-const earsBack = (s: MoveStage, by: number) => {
-  s.p.ears.rotation += s.side * -by;
-};
 /** Small: its head in its shoulders. */
 const small = (s: MoveStage) => {
   s.squash(1.04, 0.94);

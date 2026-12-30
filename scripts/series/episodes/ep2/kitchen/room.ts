@@ -326,6 +326,8 @@ export interface InRoom {
   at: Place;
   /** How wide and deep its shadow is, in cm. */
   shadow: readonly [wide: number, deep: number];
+  /** Where that lies, if not right under it. */
+  shadowAt?: Place;
   surfaces: (lens: Lens) => Surface[];
   /** What shines on it, of its own. */
   lights: readonly Lit[];
@@ -552,7 +554,7 @@ export async function paintKitchen(look = SWEET) {
     ];
   }
   const standsThere = (lens: Lens, it: InRoom) => [
-    shadowUnder(it.at, ...it.shadow),
+    shadowUnder(it.shadowAt ?? it.at, ...it.shadow),
     ...it.surfaces(lens),
   ];
   const withSack = (goods: Goods, sack?: SackState): Goods =>

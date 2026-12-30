@@ -4,8 +4,8 @@
  * orange rim, tongues that lean the way it goes, and at last it tears.
  */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
-import { newCanvas } from "../../../engine/paint";
 import { clamp, ease, mix } from "../../../engine/time";
+import { cloudTile, paintHeat, patchRound } from "./heat";
 import { lands, type Lens, type Place } from "./lens";
 
 type C = CanvasRenderingContext2D;
@@ -24,76 +24,8 @@ const TONGUES = 0.3;
 const DRAWN = { from: 0.2, to: 0.42, back: 0.5, left: 0.34 } as const;
 /** Dots worked out for each of the picture's, along a side. */
 const DENSE = 0.6;
-/** From smoke to the heart: how hot, and its color. */
-const HEAT: readonly (readonly [number, number, number, number])[] = [
-  [0, 92, 70, 66],
-  [0.1, 150, 62, 34],
-  [0.22, 236, 84, 24],
-  [0.42, 255, 134, 34],
-  [0.64, 255, 194, 62],
-  [0.84, 255, 238, 150],
-  [1, 255, 252, 232],
-];
-const STEPS = 512;
-
-/** Every heat's color, `STEPS` of them. */
-function heatTable() {
-  return Uint8ClampedArray.from({ length: STEPS * 3 }, (_, i) => {
-    const heat = Math.floor(i / 3) / (STEPS - 1),
-      above = Math.max(
-        1,
-        HEAT.findIndex(([at]) => at >= heat),
-      ),
-      [low, high] = [HEAT[above - 1], HEAT[above]];
-    return mix(
-      low[1 + (i % 3)],
-      high[1 + (i % 3)],
-      (heat - low[0]) / (high[0] - low[0]),
-    );
-  });
-}
-const TILE = 256;
-/** Soft clouds from 0 to 1 on a tile that repeats. */
-function cloudTile(seed: number) {
-  const luck = rng(seed),
-    sum = new Float32Array(TILE * TILE);
-  for (const [cells, much] of [
-    [8, 0.55],
-    [16, 0.28],
-    [32, 0.17],
-  ] as const) {
-    const knots = Array.from({ length: cells * cells }, () => luck()),
-      knot = (x: number, y: number) => knots[(y % cells) * cells + (x % cells)],
-      soft = (k: number) => k * k * (3 - 2 * k);
-    for (let y = 0; y < TILE; y++)
-      for (let x = 0; x < TILE; x++) {
-        const [u, v] = [(x * cells) / TILE, (y * cells) / TILE],
-          [i, j] = [Math.floor(u), Math.floor(v)],
-          [p, q] = [soft(u - i), soft(v - j)];
-        sum[y * TILE + x] +=
-          much *
-          mix(
-            mix(knot(i, j), knot(i + 1, j), p),
-            mix(knot(i, j + 1), knot(i + 1, j + 1), p),
-            q,
-          );
-      }
-  }
-  const dot = (i: number, j: number) =>
-    sum[(j & (TILE - 1)) * TILE + (i & (TILE - 1))];
-  return (x: number, y: number) => {
-    const [i, j] = [Math.floor(x), Math.floor(y)],
-      [p, q] = [x - i, y - j];
-    return (
-      (dot(i, j) * (1 - p) + dot(i + 1, j) * p) * (1 - q) +
-      (dot(i, j + 1) * (1 - p) + dot(i + 1, j + 1) * p) * q
-    );
-  };
-}
-
 export function createFireball() {
   const luck = rng(BILLOWS.seed),
-    table = heatTable(),
     cloud = cloudTile(BILLOWS.seed + 1),
     billows = Array.from({ length: BILLOWS.count }, (_, i) => {
       const way = i * 2.39996,
@@ -143,91 +75,77 @@ export function createFireball() {
         unit = heart.size * DENSE,
         [hx, hy] = [heart.x * DENSE, (heart.y - 0.08 * heart.size) * DENSE],
         reach = TONGUES * unit * ease(age, 0, 0.12),
-        room = 1.8 * reach + 0.12 * unit + 4,
-        left = Math.floor(Math.min(...all.map((b) => b.x - b.r)) - room),
-        top = Math.floor(Math.min(...all.map((b) => b.y - b.r)) - room),
-        wide = Math.ceil(Math.max(...all.map((b) => b.x + b.r)) + room) - left,
-        tall = Math.ceil(Math.max(...all.map((b) => b.y + b.r)) + room) - top,
-        { canvas, c: own } = newCanvas(wide, tall),
-        dots = own.createImageData(wide, tall),
-        { data } = dots,
+        patch = patchRound(all, 1.8 * reach + 0.12 * unit + 4),
         grain = 95 / unit,
         torn = ease(age, LIVES.tears, LIVES.gone),
         white = 1 - ease(age, 0.1, 0.34);
-      for (let j = 0; j < tall; j++)
-        for (let i = 0; i < wide; i++) {
-          const [px, py] = [left + i, top + j],
-            [ox, oy] = [px - hx, py - hy],
-            away = Math.hypot(ox, oy) || 1,
-            // Tongues: here and there the rim is drawn out, away from the
-            // heart and up, as it goes.
-            pull =
-              reach *
-              Math.max(
-                0,
-                cloud(
-                  (ox / away) * 38 + 90 + age * 40,
-                  (oy / away) * 38 + away * grain * 0.22 - age * 130,
-                ) *
-                  2.5 -
-                  0.95,
+      const canvas = paintHeat(patch, (px, py) => {
+        const [ox, oy] = [px - hx, py - hy],
+          away = Math.hypot(ox, oy) || 1,
+          // Tongues: here and there the rim is drawn out, away from the
+          // heart and up, as it goes.
+          pull =
+            reach *
+            Math.max(
+              0,
+              cloud(
+                (ox / away) * 38 + 90 + age * 40,
+                (oy / away) * 38 + away * grain * 0.22 - age * 130,
               ) *
-              clamp((away / unit - 0.12) * 1.8),
-            curl = (cloud(px * grain, py * grain + age * 200) - 0.5) * unit,
-            qx = px - (ox / away) * pull * 0.75 + curl * 0.2,
-            qy = py - (oy / away - 0.55) * pull + curl * 0.12;
-          let [best, next] = [-1e9, -1e9],
-            [round, cool, inside] = [0, 0, -1e9];
-          for (const b of all) {
-            const [dx, dy] = [qx - b.x, qy - b.y],
-              d = (dx * dx + dy * dy) / (b.r * b.r);
-            inside = Math.max(inside, (1 - d) * b.r * 0.5);
-            if (d >= 1) continue;
-            const up = Math.sqrt(1 - d),
-              high = b.near + b.r * up;
-            if (high > best) {
-              next = best;
-              best = high;
-              round = up;
-              cool = b.cool;
-            } else if (high > next) next = high;
-          }
-          if (inside <= 0) continue;
-          const fine = cloud(
-              px * grain * 1.7 + 40,
-              py * grain * 1.7 + age * 260,
-            ),
-            seam = clamp((best - next) / (0.09 * unit)),
-            heat =
-              0.2 +
-              0.6 * round ** 0.9 * (0.82 + 0.18 * seam) +
-              0.7 * white * Math.exp(-((away / (0.42 * unit)) ** 2)) +
-              0.22 * (fine - 0.5) -
-              cool * (0.62 + 0.5 * fine) -
-              0.12 * clamp(away / unit - 0.4),
-            // It tears where the clouds are thin, from the rim inward.
-            holds = clamp(
-              (fine +
-                0.5 * round +
-                0.12 -
-                1.35 * torn -
-                (1.6 * torn * pull) / (reach || 1)) *
-                7,
-            ),
-            at = (j * wide + i) * 4,
-            tone = Math.round(clamp(heat) * (STEPS - 1)) * 3,
-            smokes = clamp(0.5 + heat * 4);
-          for (let k = 0; k < 3; k++) data[at + k] = table[tone + k];
-          data[at + 3] =
-            255 * clamp(inside / 1.6) * holds * smokes * (1 - torn ** 3);
+                2.5 -
+                0.95,
+            ) *
+            clamp((away / unit - 0.12) * 1.8),
+          curl = (cloud(px * grain, py * grain + age * 200) - 0.5) * unit,
+          qx = px - (ox / away) * pull * 0.75 + curl * 0.2,
+          qy = py - (oy / away - 0.55) * pull + curl * 0.12;
+        let [best, next] = [-1e9, -1e9],
+          [round, cool, inside] = [0, 0, -1e9];
+        for (const b of all) {
+          const [dx, dy] = [qx - b.x, qy - b.y],
+            d = (dx * dx + dy * dy) / (b.r * b.r);
+          inside = Math.max(inside, (1 - d) * b.r * 0.5);
+          if (d >= 1) continue;
+          const up = Math.sqrt(1 - d),
+            high = b.near + b.r * up;
+          if (high > best) {
+            next = best;
+            best = high;
+            round = up;
+            cool = b.cool;
+          } else if (high > next) next = high;
         }
-      own.putImageData(dots, 0, 0);
+        if (inside <= 0) return undefined;
+        const fine = cloud(px * grain * 1.7 + 40, py * grain * 1.7 + age * 260),
+          seam = clamp((best - next) / (0.09 * unit)),
+          heat =
+            0.2 +
+            0.6 * round ** 0.9 * (0.82 + 0.18 * seam) +
+            0.7 * white * Math.exp(-((away / (0.42 * unit)) ** 2)) +
+            0.22 * (fine - 0.5) -
+            cool * (0.62 + 0.5 * fine) -
+            0.12 * clamp(away / unit - 0.4),
+          // It tears where the clouds are thin, from the rim inward.
+          holds = clamp(
+            (fine +
+              0.5 * round +
+              0.12 -
+              1.35 * torn -
+              (1.6 * torn * pull) / (reach || 1)) *
+              7,
+          ),
+          smokes = clamp(0.5 + heat * 4);
+        return {
+          heat,
+          seen: clamp(inside / 1.6) * holds * smokes * (1 - torn ** 3),
+        };
+      });
       c.save();
       c.imageSmoothingQuality = "high";
       c.drawImage(
         canvas,
-        ...([left / DENSE, top / DENSE] as const),
-        ...([wide / DENSE, tall / DENSE] as const),
+        ...([patch.left / DENSE, patch.top / DENSE] as const),
+        ...([patch.wide / DENSE, patch.tall / DENSE] as const),
       );
       c.restore();
     },

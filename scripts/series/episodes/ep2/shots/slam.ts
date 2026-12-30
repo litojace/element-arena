@@ -48,12 +48,12 @@ const GONE = { voltkit: 0.5, box: 0.86, spoon: 0.92 } as const,
   LETS_GO = 0.22;
 /** Cindrake backward off the bench, on our side of it, and down on the floor. */
 const OFF_THE_BENCH = {
-  ...{ to: { x: -1.3, y: 2.75 }, high: 0.42, takes: 0.65, turns: 0.3 },
+  ...{ to: { x: -1.3, y: 2.75 }, high: 0.42, takes: 0.65, turns: 0.22 },
   /** On its seat it slides on, toward us. */
   ...{ slides: { by: 0.16, takes: 0.35 } },
 } as const;
-/** The picture follows it down, so many pixels. */
-const TILTS = { from: 0.35, to: 0.7, by: 200 } as const;
+/** The picture follows it down and to the left, so many pixels. */
+const TILTS = { from: 0.35, to: 0.75, by: 200, left: 175 } as const;
 /** Next to the fire the lamps are nothing. */
 const LAMPS_LEFT = 0.38;
 
@@ -66,7 +66,7 @@ function cindrakeAt(age: number): Actor {
     { to, high, takes, turns, slides } = OFF_THE_BENCH,
     k = clamp(away / (takes - PRESSED)),
     slid = 1 - (1 - clamp((age - takes) / slides.takes)) ** 2,
-    lands = bump(age, takes - 0.02, takes + 0.3),
+    lands = bump(age, takes - 0.03, takes + 0.17),
     looks = ease(age, ITS_PAW.looks, ITS_PAW.looks + 0.14),
     looksUp = ease(age, ITS_PAW.up, ITS_PAW.up + 0.14);
   return {
@@ -94,8 +94,8 @@ function cindrakeAt(age: number): Actor {
               fore: mix(150, 14, ease(age, 0.6, 0.85)),
             }),
             arm("armR", {
-              upper: mix(mix(128, 40, ease(age, 0.6, 0.85)), 62, looks),
-              fore: mix(mix(150, 24, ease(age, 0.6, 0.85)), 148, looks),
+              upper: mix(mix(128, 40, ease(age, 0.6, 0.85)), 84, looks),
+              fore: mix(mix(150, 24, ease(age, 0.6, 0.85)), 166, looks),
             }),
           ],
     ...{ tail: k < 1 ? TAILS.streams : TAILS.low, flame: 0.85 },
@@ -103,10 +103,14 @@ function cindrakeAt(age: number): Actor {
     gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down-right" : undefined,
     rim: { from: 160, wide: 50, color: "#ffb347", power: bump(age, 0, 1) },
     act(s) {
-      const down = lands + 0.9 * pressed(age);
+      const down = 1.9 * lands + 0.9 * pressed(age);
       s.squash(1 + 0.12 * down, 1 - 0.16 * down);
       if (age < turns) leansBack(s, mix(-13, 26, ease(age, 0, 0.16)));
-      else tilts(s, 9 * looks * (1 - looksUp) - 3 * looksUp);
+      else {
+        // Down at its paw; then its whole head goes back.
+        tilts(s, 9 * looks * (1 - looksUp) - 6 * looksUp);
+        s.p.head.y += 2 * looks - 6 * looksUp;
+      }
     },
   };
 }
@@ -132,10 +136,11 @@ const slam: KitchenShot = {
         fire: (1 + 0.35 * bump(age, 0, 0.6)) * (1 - ease(t, 0.6, DOOR.to)),
         lamps: ALL_LIT.lamps.map((v) => v * (1 - (1 - LAMPS_LEFT) * burns)),
       },
-      tilted = TILTS.by * ease(age, TILTS.from, TILTS.to);
+      goes = ease(age, TILTS.from, TILTS.to),
+      tilted = { down: TILTS.by * goes, left: TILTS.left * goes };
     return {
       lens: overThem(onBench(PUSHED[33] + 0.2), {
-        ...{ focal: 3200, on: { x: 610, y: 1170 - tilted } },
+        ...{ focal: 3200, on: { x: 610 + tilted.left, y: 1170 - tilted.down } },
       }),
       ovenOpen: 1 - ease(t, DOOR.from, DOOR.to) ** 2,
       ...{ evening, covers: flourLies(flour), dusted: 0.9 },
@@ -170,7 +175,14 @@ const slam: KitchenShot = {
       ],
     };
   },
-  over(c, t, { blast }, { lens }) {
+  over(c, t, { blast, poof }, { lens }) {
+    // A ring of flour from under it where it hits the floor.
+    const { to, takes } = OFF_THE_BENCH,
+      down = t - GOES_OFF - takes + 0.02;
+    for (const side of [-1, 1])
+      poof(c, lens, { x: to.x, y: to.y - 0.46 * side, up: 0.03 }, down, {
+        ...{ wide: 0.42, lasts: 0.5 },
+      });
     blast.draw(c, lens, MOUTH, t - GOES_OFF);
   },
 };

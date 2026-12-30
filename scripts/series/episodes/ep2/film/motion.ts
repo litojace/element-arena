@@ -35,6 +35,7 @@ export interface Motion {
         mood?: AnyMood;
         gaze?: Actor["gaze"];
         plain?: boolean;
+        afraid?: boolean;
       }[]
     >
   >;

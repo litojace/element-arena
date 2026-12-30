@@ -6,6 +6,8 @@ import { ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { mix } from "../../../engine/time";
 import { paintOneNut } from "../../../props/chestnuts";
 import { breathes } from "../../../props/fire/flames";
+import { BENCH } from "../kitchen-map";
+import { paintFireTrail, type TrailLook } from "../kitchen/fire-trail";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, standing } from "../kitchen/surfaces";
@@ -16,13 +18,57 @@ const UNIT = (ART_IN_RIG / RIG_TALL) * CM,
   WIDE = 230,
   /** So near the lens it is the one thing to look at; in the paw, less. */
   NUT_BIG = { held: 1.07, flies: 1.3 } as const;
-/** In cm: the flame that stands round it, and the trail of a flying one. */
+/** In cm: the flame that stands round it, and its light. */
 const STANDS = { wide: 27, tall: 56 } as const,
-  STREAMS = { wide: 31, long: 92 } as const,
   HALO = 62,
   HEART = { off: 9, reach: 24 } as const;
+/** Seconds its flame needs to stream. */
+const LEAVES_PAW = 0.12;
+/** In cm, on what it flies over. */
+const SHADOW = [24, 17] as const;
 /** What it throws on whatever it flies over. */
 const LIGHT = { color: [1.7, 0.95, 0.4], reach: 2.4, power: 0.85 } as const;
+
+/** The part of the trail that hides the nut: so much nearer than it, in units,
+ *  and how thick it is there. */
+const OVER_IT = { nearer: 0.22, much: 0.28 } as const;
+/** The trail as a picture that stands at the nut's place. */
+function trailArt(lens: Lens, at: Place, look: TrailLook) {
+  const made = paintFireTrail(lens, look);
+  if (!made) return [];
+  const { canvas, patch } = made,
+    { x, y, size } = lands(lens, at),
+    cm = CM / size;
+  return [
+    {
+      ...{ canvas, x: (patch.left - x) * cm, y: (patch.top - y) * cm },
+      ...{ w: patch.wide * cm, h: patch.tall * cm },
+    },
+  ];
+}
+/** What is right under a place: the bench's top, or the floor. */
+const under = ({ x, y }: Place): Place => ({
+  ...{ x, y },
+  up:
+    x > BENCH.left && x < BENCH.right && y > BENCH.back && y < BENCH.front
+      ? BENCH.tall
+      : 0,
+});
+/** Where it came from in the picture, as a turn from straight up. */
+function backAt(lens: Lens, at: Place, { flies }: Burning) {
+  if (!flies) return 0;
+  const [now, then] = [at, flies.was(0.03)].map((it) => lands(lens, it));
+  return Math.atan2(then.x - now.x, now.y - then.y);
+}
+function thinned<T extends { canvas: HTMLCanvasElement }>(
+  art: T,
+  much: number,
+) {
+  const { canvas, c } = newCanvas(art.canvas.width, art.canvas.height);
+  c.globalAlpha = much;
+  c.drawImage(art.canvas, 0, 0);
+  return { ...art, canvas };
+}
 
 /** How the nut burns at a moment. */
 export interface Burning {
@@ -32,16 +78,10 @@ export interface Burning {
   leans?: number;
   /** From not lit, 0, to a whole flame, 1. */
   caught?: number;
-  /** In the air: where it was a moment before, and since when it flies. */
-  flies?: { before: Place; since: number };
+  /** In the air: where it was so long ago, and since when it flies. */
+  flies?: Pick<TrailLook, "was" | "since">;
   /** The nut itself has turned so far, in degrees. */
   rolls?: number;
-}
-/** Where the flame of one that flies points in the picture, from up. */
-function streamsTo(lens: Lens, at: Place, before: Place) {
-  const now = lands(lens, at),
-    then = lands(lens, before);
-  return Math.atan2(then.x - now.x, now.y - then.y);
 }
 /** Light that is added to what is there. */
 function shine(
@@ -66,27 +106,40 @@ const inRadians = (deg: number) => (deg * Math.PI) / 180;
 export async function paintBurningNut() {
   const nut = await paintOneNut({ smallFoot: true }),
     { coals } = await theFire();
-  function paint(lens: Lens, at: Place, burns: Burning) {
-    const { t, leans = 0, caught = 1, flies, rolls = 0 } = burns,
-      { canvas, c } = newCanvas(WIDE * DENSE, WIDE * DENSE);
+  function sheet() {
+    const { canvas, c } = newCanvas(WIDE * DENSE, WIDE * DENSE);
     c.scale(DENSE, DENSE);
     c.translate(WIDE / 2, WIDE / 2);
+    return { canvas, c };
+  }
+  /** Behind all its fire: the light in the air round it. */
+  function paintHalo({ t, caught = 1 }: Burning) {
+    const { canvas, c } = sheet();
     shine(c, { x: 0, y: 0 }, HALO, "255,176,76", 0.8 * caught * breathes(t));
-    if (flies) {
-      const drawn = Math.min(1, 0.45 + flies.since / 0.16);
-      coals.tail(c, {
-        ...{ x: 0, y: 0, t, wide: STREAMS.wide, tall: STREAMS.long * drawn },
-        turn: streamsTo(lens, at, flies.before),
-      });
-    } else
-      // (Round under the nut, and up from there: what flies off is the same.)
+    return canvas;
+  }
+  function paint(burns: Burning, back: number) {
+    const { t, leans = 0, caught = 1, flies, rolls = 0 } = burns,
+      { canvas, c } = sheet();
+    if (!flies)
       coals.tail(c, {
         ...{ x: 0, y: 0, t, turn: inRadians(leans) },
         ...{ wide: STANDS.wide * caught, tall: STANDS.tall * caught },
       });
+    // (Off the paw, the flame it had there goes over into the one it trails.)
+    else if (flies.since < LEAVES_PAW) {
+      const left = 1 - flies.since / LEAVES_PAW;
+      c.globalAlpha = left;
+      coals.tail(c, {
+        ...{ x: 0, y: 0, t, turn: back, wide: STANDS.wide },
+        tall: STANDS.tall * (1.3 - 0.3 * left),
+      });
+      c.globalAlpha = 1;
+    }
     // White-hot round the nut: light over the flame, so its edge melts there.
-    const way = flies ? streamsTo(lens, at, flies.before) : inRadians(leans),
-      hot = { x: HEART.off * Math.sin(way), y: -HEART.off * Math.cos(way) };
+    const off = flies ? 0 : HEART.off,
+      way = inRadians(leans),
+      hot = { x: off * Math.sin(way), y: -off * Math.cos(way) };
     shine(c, hot, HEART.reach, "255,232,160", 0.8 * caught * breathes(t, 3));
     c.rotate(inRadians(rolls));
     const big =
@@ -98,7 +151,7 @@ export async function paintBurningNut() {
   }
   /** `aside`: its place in the picture, in cm from `at`, up and to the right. */
   return (at: Place, burns: Burning, aside = { x: 0, up: 0 }): InRoom => ({
-    ...{ at, shadow: [0, 0] },
+    ...{ at, shadow: burns.flies ? SHADOW : [0, 0], shadowAt: under(at) },
     lights: [
       {
         at: { ...at, up: at.up + aside.up / CM },
@@ -106,19 +159,28 @@ export async function paintBurningNut() {
         power: LIGHT.power * (burns.caught ?? 1) * breathes(burns.t),
       },
     ],
-    surfaces: (lens) => [
-      {
-        ...standing(
-          lens,
-          {
-            canvas: paint(lens, at, burns),
-            ...{ x: aside.x - WIDE / 2, y: -aside.up - WIDE / 2 },
-            ...{ w: WIDE, h: WIDE },
-          },
-          at,
-        ),
-        own: 0.95,
-      },
-    ],
+    surfaces: (lens) => {
+      const square = {
+          ...{ x: aside.x - WIDE / 2, y: -aside.up - WIDE / 2 },
+          ...{ w: WIDE, h: WIDE },
+        },
+        nut = { canvas: paint(burns, backAt(lens, at, burns)), ...square },
+        trail = (nearer?: number) =>
+          burns.flies
+            ? trailArt(lens, at, { ...burns.flies, t: burns.t, nearer })
+            : [];
+      // (What comes toward us from it lies over it, and it glows through.)
+      return [
+        { art: { canvas: paintHalo(burns), ...square }, own: 0.95, much: 1 },
+        ...trail().map((art) => ({ art, own: 0.97, much: 1 })),
+        { art: nut, own: 0.95, much: 1 },
+        ...trail(OVER_IT.nearer).map((art) => ({
+          ...{ art, own: 0.97, much: OVER_IT.much },
+        })),
+      ].map(({ art, own, much }) => ({
+        ...standing(lens, much < 1 ? thinned(art, much) : art, at),
+        own,
+      }));
+    },
   });
 }

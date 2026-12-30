@@ -275,10 +275,10 @@ const THROWS = { third: 1.82, goes: 2.02, swings: 0.07, off: 0.1 } as const,
 /** Its body once it has let go, in degrees (cast/pyranda-poses.ts). */
 const THROWN = { leans: -14, bows: -4 } as const;
 /** What its arm's swing still does to it, in seconds after the nut left and in
- *  degrees: the arm goes on past its knee and hangs, its trunk goes with it and
+ *  degrees: its arm stays straight out as the nut left it, then sinks; its trunk goes with it and
  *  comes back; then, its eyes still shut, its head ducks and waits. */
 const FOLLOWS = {
-  arm: { past: { upper: 28, fore: 52 }, at: 0.2, hangs: 0.62 },
+  arm: { past: { upper: 98, fore: 98 }, at: 0.1, sinks: 0.55, hangs: 0.95 },
   trunk: { on: -9, at: 0.2, back: 0.7, rests: -3 },
   ducks: { from: 0.42, to: 0.72, by: 34 },
   ears: { lag: 0.3, at: 0.14, back: 0.24, settle: 0.75 },
@@ -304,6 +304,11 @@ const burnsInPaw = (m: Moment) => {
     caught: ease(m.t, catchesAt(m), catchesAt(m) + 0.16),
   };
 };
+const TERRIFIED = { mood: "surprised", afraid: true } as const;
+/** Its eyes are on the nut, and from here on the oven. */
+const TO_THE_OVEN = 0.4;
+/** Its head, in degrees. */
+const AFRAID = -13;
 const throwsAt = (m: Moment) => m.says(0) + THROWS.goes;
 /** How far its arm is back, 0 to 1. */
 const woundUp = (m: Moment) => {
@@ -332,7 +337,7 @@ const thrownFrom = (flies: number): Place => ({
   y: PYRANDA_ALONE.y + 0.01,
   up: LETS_GO.up + 3.4 * flies,
 });
-/** The arm that threw, past its goal and down to its side. */
+/** The arm that threw, straight out and then down to its side. */
 const swungPast = (it: ArmPose, goesOn: number, hangs: number): ArmPose => {
   const { past } = FOLLOWS.arm,
     [from, rest] = [it.bones!, posesOf("pyranda").side.hangs],
@@ -349,7 +354,7 @@ const throwsIt: Motion = {
       swings = ease(t, goes - THROWS.swings, off),
       after = t - off,
       goesOn = ease(after, 0, FOLLOWS.arm.at),
-      hangs = ease(after, FOLLOWS.arm.at, FOLLOWS.arm.hangs),
+      hangs = ease(after, FOLLOWS.arm.sinks, FOLLOWS.arm.hangs),
       ducks = ease(after, FOLLOWS.ducks.from, FOLLOWS.ducks.to),
       k = woundUp(m),
       looks = t < m.says(0) - 0.1,
@@ -357,7 +362,7 @@ const throwsIt: Motion = {
     const [ahead, nut] = winds.arms!;
     return {
       pyranda: {
-        ...{ anew: true, mouth: looks ? "flat" : winds.mouth },
+        ...{ anew: true, mouth: looks ? "eek" : winds.mouth },
         whenQuiet: t > goes ? "grim" : "shut",
         fire:
           t < off
@@ -379,7 +384,9 @@ const throwsIt: Motion = {
           ],
           t,
         ),
-        mood: looks ? "worried" : winds.mood,
+        ...(looks
+          ? { ...TERRIFIED, gaze: t < TO_THE_OVEN ? "down" : "left" }
+          : { mood: winds.mood }),
         arms: turning(
           [
             {
@@ -408,7 +415,13 @@ const throwsIt: Motion = {
               (FOLLOWS.trunk.rests - THROWN.leans) *
                 ease(after, FOLLOWS.trunk.at, FOLLOWS.trunk.back),
           );
-          bows(s, mix(31 * k, THROWN.bows, swings) + FOLLOWS.ducks.by * ducks);
+          // (Its head drawn back in fear, until it dares.)
+          bows(
+            s,
+            AFRAID * (1 - ease(t, m.says(0) - 0.2, m.says(0) + 0.1)) +
+              mix(31 * k, THROWN.bows, swings) +
+              FOLLOWS.ducks.by * ducks,
+          );
           s.squash(1 + 0.03 * ducks, 1 - 0.05 * ducks);
           // (Back in the throw, forward past their place when it stops, then low.)
           const { lag, at, back, settle } = FOLLOWS.ears;
@@ -430,7 +443,10 @@ const throwsIt: Motion = {
       things: [
         burningNut(thrownFrom(m.t - off), {
           t: m.t,
-          flies: { before: thrownFrom(m.t - off - 0.03), since: m.t - off },
+          flies: {
+            was: (ago) => thrownFrom(m.t - off - ago),
+            since: m.t - off,
+          },
           rolls: -500 * (m.t - off),
         }),
       ],
@@ -444,12 +460,31 @@ const throwsIt: Motion = {
       ...{ from: off, until: 99 },
     });
   },
-  faces: { pyranda: [{ mood: "worried" }, { mood: "hurt" }] },
+  faces: {
+    pyranda: [
+      { ...TERRIFIED, gaze: "down" },
+      { ...TERRIFIED, gaze: "left" },
+      { mood: "hurt" },
+    ],
+  },
 };
 
+const NUT_IN_SIGHT = [
+  [-1, "right"],
+  [0.26, "up-right"],
+  [0.6, "up"],
+  [0.96, "up-left"],
+] as const;
 /** Over everybody's heads, into the fire. */
 const overThemAll: Motion = {
   nears: 0.1,
+  // Voltkit's eyes go with it, up and over.
+  who: ({ t }) => ({
+    voltkit: { stares: true, gaze: since(NUT_IN_SIGHT, t) },
+  }),
+  faces: {
+    voltkit: NUT_IN_SIGHT.map(([, gaze]) => ({ mood: "surprised", gaze })),
+  },
   scene: ({ t }, _, ready) => ({
     things: [
       ready.box(9, onBench(PUSHED[33])),

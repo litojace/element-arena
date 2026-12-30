@@ -19,12 +19,16 @@ import { bump, clamp, mix } from "./time";
 export interface FilmFace extends ToldFace {
   /** How far the stars in its eyes are gone, 0 to 1 (engine/plain-eyes.ts). */
   plain?: number;
+  /** Its brows are drawn up in the middle (engine/afraid-eyes.ts). */
+  afraid?: boolean;
 }
 export interface FaceMark extends ToldFace {
   /** From when it has this face, until its next one. */
   from: number;
   /** Its eyes don't sparkle. */
   plain?: boolean;
+  /** Its brows are drawn up in the middle. */
+  afraid?: boolean;
   /** Its stars go out, or come back, over so many seconds from there; else
    *  they are gone, or there, at once. */
   dims?: number;
@@ -51,9 +55,10 @@ export function faceAt(
   cuts: readonly number[] = [],
 ): { face: FilmFace; shut: number } {
   const now = marks.findLastIndex((m) => m.from <= t + 1e-6);
-  const { mood, gaze } = marks[now] ?? EVERYDAY;
+  const mark = marks[now],
+    { mood, gaze } = mark ?? EVERYDAY;
   const face: FilmFace = {
-    ...{ mood, gaze },
+    ...{ mood, gaze, afraid: mark?.afraid },
     plain: now < 0 ? 0 : starsGone(t, marks, now),
   };
   const shut = marks
@@ -70,5 +75,12 @@ export const plainFacesOf = (table: FaceTable | undefined, id: CharacterId) =>
   facesOnce(
     (table?.[id] ?? [])
       .filter(({ plain, dims }) => plain || dims)
+      .map(({ mood, gaze }) => ({ mood, gaze })),
+  );
+/** Those of them it has with its brows drawn up too. */
+export const afraidFacesOf = (table: FaceTable | undefined, id: CharacterId) =>
+  facesOnce(
+    (table?.[id] ?? [])
+      .filter(({ afraid }) => afraid)
       .map(({ mood, gaze }) => ({ mood, gaze })),
   );

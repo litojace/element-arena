@@ -4,12 +4,7 @@
  * oven's, `coals` Pyranda's. Sizes in the canvas's own units; turns in radians,
  * 0 burns up, clockwise.
  */
-import {
-  BEATS,
-  BREATH,
-  SHAPES,
-  TAIL,
-} from "../../../../apps/client/src/fire/shapes";
+import { BEATS, SHAPES, TAIL } from "../../../../apps/client/src/fire/shapes";
 import {
   COALS,
   FIRE,
@@ -126,14 +121,6 @@ async function loadBurns(burns: FilmBurns) {
           put(c, `clump-${"ab"[n]}${end}`, clumps[n], it);
         }
     },
-    /** Blown out of a mouth at its place; `wide` over its far end. */
-    breath: (c: C, it: Flame) =>
-      put(
-        c,
-        "breath",
-        [BREATH.reach * Math.sin(BREATH.spread), BREATH.reach],
-        it,
-      ),
   };
 }
 export async function loadFire() {
