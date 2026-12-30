@@ -18,4 +18,8 @@ export const QUICK_MOVES: readonly QuickMove[] = [
   { who: "mossloth", from: 70, to: 70.8, why: "raps on the box" },
   { who: "voltkit", from: 97.3, to: 106.4, why: "runs, and trips" },
   { who: "pyranda", from: 101, to: 106.4, why: "runs after him, and stops" },
+  { who: "voltkit", from: 145.1, to: 145.7, why: "shakes his head: not me" },
+  { who: "pyranda", from: 145, to: 145.4, why: "throws his nut into the bag" },
+  { who: "pyranda", from: 146.2, to: 146.7, why: "both paws up, to be seen" },
+  { who: "pyranda", from: 147.6, to: 148.2, why: "shakes his head: not me" },
 ];

@@ -414,7 +414,9 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       the picture is elsewhere (`heldUp`, `episodes/ep1/nine-stage.ts`). Its two
       bright tunes are the library's everyday theme (`sound/library-pieces.ts`);
       run `check-voices.mts` after any change of music. Pyranda throws the last
-      nut into its bag (`engine/tossed-nut.ts`), so nothing held just goes; and
+      nut into its bag (`engine/tossed-nut.ts`), so nothing held just goes; the
+      one he holds out at the knock falls on the table (`episodes/ep1/dropped-nut.ts`),
+      and he comes to the door with the bag and that one in it;
       its eyes go straight up at the end. Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 

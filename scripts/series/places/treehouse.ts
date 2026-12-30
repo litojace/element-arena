@@ -31,7 +31,7 @@ import { paintPostBundle, POST } from "../props/post-bundle";
 import { paintSign, SIGN } from "../props/sign";
 import { paintChestnuts } from "../props/chestnuts";
 import { drawDust } from "../props/dust";
-import { paintArms } from "../props/arms";
+import { paintArms, type NutThere } from "../props/arms";
 import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
 import { overTheLid } from "../props/over-the-lid";
 import { drawPuffs } from "../props/step-dust";
@@ -65,7 +65,7 @@ export interface TreehouseStage {
    *  it was shaken. */
   signAt?(t: number): { tilt: number; shaken: number };
   /** A chestnut left on the wood. */
-  nutAt?(t: number): { x: number; y: number } | undefined;
+  nutAt?(t: number): NutThere | undefined;
   /** How much lightning there is outside, 0 to 1. */
   flashAt?(t: number): number;
   /** A bundle of letters on the table, to stand on beside the box. */
@@ -280,14 +280,22 @@ export async function openTreehouse(
     if (letters) drawPost(letters);
     // (On the table with the box, behind it.)
     for (const p of placed) if (p.overLid) figure(p, t);
-    const nut = stage.nutAt?.(t);
-    if (nut) arms.nut(c, nut);
+    // (By a bag on the table it lies on that one's shadow, not under it.)
+    const nut = stage.nutAt?.(t),
+      bagThere =
+        nut &&
+        placed.find(
+          ({ before, holds }) =>
+            !before && holds?.rests && isOnTable(holds.rests),
+        );
+    if (nut && !bagThere) arms.nut(c, nut);
     drawBox(t);
     for (const p of placed) if (p.overLid) lid.before(studio, p, p.overLid);
     for (const p of placed)
       if (!p.before) {
         drawArmsRound(studio, arms, p);
         shadeOfBag(p);
+        if (nut && p === bagThere) arms.nut(c, nut);
         drawHeld(studio, chestnuts, p);
         drawArmsOver(studio, arms, p);
       }

@@ -16,6 +16,14 @@ export const onPaw = (paw: Point, wide: number, nut: HeldNut): Point => ({
   x: paw.x + (nut.out ?? 0),
   y: paw.y - wide * (0.5 - nut.sunk),
 });
+/** One that is on its own: where its foot stands, or is to stand. */
+export interface NutThere extends Point {
+  /** How high over that it still is. */
+  lifted?: number;
+  /** How big, and turned how far, in radians. */
+  big?: number;
+  turn?: number;
+}
 /** As big as those in the bag. */
 const NUT_SIZE = 1.2;
 export async function paintArms() {
@@ -46,15 +54,19 @@ export async function paintArms() {
   return {
     /** One in the air, turned so far. */
     flyingNut: drawNut,
-    /** A nut that lies about, on its own small shadow. */
-    nut(c: CanvasRenderingContext2D, at: Point) {
+    /** A nut that lies about, or comes down there, over its own small
+     *  shadow. */
+    nut(
+      c: CanvasRenderingContext2D,
+      { x, y, lifted = 0, big, turn }: NutThere,
+    ) {
       c.save();
-      c.fillStyle = "rgba(40,18,8,.4)";
+      c.fillStyle = `rgba(40,18,8,${0.4 / (1 + lifted / 8)})`;
       c.beginPath();
-      c.ellipse(at.x + 1, at.y - 0.6, 8.4, 2, 0, 0, 7);
+      c.ellipse(x + 1, y - 0.6, 8.4, 2, 0, 0, 7);
       c.fill();
       c.restore();
-      drawNut(c, at);
+      drawNut(c, { x, y: y - lifted }, big, turn);
     },
     /** The arm; what it holds stands on its paw. */
     draw(

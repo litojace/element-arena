@@ -22,6 +22,7 @@ import { bump, clamp, ease, mix, startle, unsure } from "../../engine/time";
 import { lightComesUp } from "../../places/time-card";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
+import { droppedNut } from "./dropped-nut";
 import { SLOW, SLOW_DAY } from "./slow-day";
 
 const FEET = 612;
@@ -335,6 +336,7 @@ export const slowDayFilm = (script: SceneScript): SceneFilm => ({
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => undefined,
+      nutAt: (t) => (t >= SLOW.knock ? droppedNut(t - SLOW.knock) : undefined),
       lampAt,
       signAt,
     });
