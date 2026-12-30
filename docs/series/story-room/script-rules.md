@@ -148,6 +148,7 @@ For every new pose, and for every finished scene at 3 to 4x and picture by pictu
 5. **From picture to picture.** The same body before and after, also over a seam between two takes: size, lengths, pose, place, tail. The seam guard (episode 1's session) helps, the eye decides. The owner found two such jumps on December 30: Voltkit at the end of episode 1, Cindrake landing by the box in episode 2.
 6. **What points where, and why.** At 4x, in each pose: which way does every flame, drop, leaf and strap point, and what makes it point there? Heat goes up, weight goes down, motion trails back. No cause, no direction: a must. ("A flame rises", in "What moves, burns and falls".)
 7. **A head tilts as one piece.** Ears, horns, goggles, hat and face turn by the same angle around the same point; each ear stays on its own spot of the skull. (Voltkit's ears slid around a level head at the end of episode 2's shot 43; we passed it in round 2.) An ear may twitch, but on its root.
+8. **What grows from the middle stands between near and far** (the owner on episode 3's crawl, December 30, 2026, PT, both hind feet lay in front of the tail; all of us had passed it; from episode 3 on). In profile, nearest to us first: near hind leg, tail, far hind leg. The far leg is hidden wherever the tail covers it; one near leg is enough. The same for a back fin, a crest, anything on the body's middle line: never behind both limbs, never in front of both. Ask in every side view: where does it grow, and what is nearer to us than that?
 
 **Style stays, and stands over realism:** no thumb, two creases, Mossloth's three claws, arms at most 1.1 times their length, the box and the looks as approved, the 18 locked looks. This member corrects a drawing, it never redesigns a character.
 
@@ -217,7 +218,7 @@ The fixed standard from episode 3 on (the LEAD, December 30, 2026, PT), measured
 
 **Two or three calm folds a pose** in the drawing, never all the model's wrinkles.
 
-**What lies over what,** in profile, nearest to us first: near mitt or paw, near cuff and sleeve, collar, coat, then feet, legs and tail. Wings and moss lie over the coat. A paw that is up brings its sleeve over the collar.
+**What lies over what,** in profile, nearest to us first: near mitt or paw, near cuff and sleeve, collar, coat, near leg and foot, tail, far leg and foot. Wings and moss lie over the coat. A paw that is up brings its sleeve over the collar.
 
 ## Marks grow with what makes them
 

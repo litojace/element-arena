@@ -284,3 +284,5 @@ The master artist and the animation director: the page beside the puppet, the st
 **Sitting, bare: no must.** Seat, both feet and the root of the tail on one line, like the puppet. In two seconds of breathing neither feet nor seat move.
 
 **Sitting in the coat, one must: the feet are gone.** The hem runs in front of them down to the floor; only a brown edge is left at the right. It reads as a short, standing bell, not as somebody who sits. Our own cloth rule 2 says the hem rides **on** the feet. Mend: the front hem lies over the shins and ends there; both feet stand out before it, toes up, as in the bare drawing beside it. Then the paw rests on the lap.
+
+**Correction, the same day:** the owner approved the crawl and found what we had passed: both hind feet lie in front of the tail. The order is near hind leg, tail, far hind leg ([script-rules.md](script-rules.md), the master artist's list, point 8). When the sitting in the coat comes back we look at this order there too.
