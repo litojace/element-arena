@@ -48,6 +48,8 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    Its tile in the Shop and the Wardrobe is that same moment, fitted to its
    outline and larger the higher its tier (`art/tile-fill.ts`,
    `tests/visual/shop-tile-ranks.spec.ts`): pick one that is full.
+   Medium draws all of a scene, but may leave out a furthest row that the
+   rows before it mostly hide (`noBackRow`: Guard of Honor's back pair).
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
