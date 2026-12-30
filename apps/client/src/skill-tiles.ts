@@ -9,7 +9,7 @@ import {
   SPIRE_BLESSING_IDS,
   type SpireBlessingId,
 } from "../../../packages/shared/src/spire";
-import { pictureReady } from "./art/picture-ready";
+import { decodedPicture } from "./art/decoded-picture";
 
 const painted = import.meta.glob<string>("./skill-things/painted/*.webp", {
   eager: true,
@@ -17,6 +17,33 @@ const painted = import.meta.glob<string>("./skill-things/painted/*.webp", {
   import: "default",
 });
 const urlOf = (id: string) => painted[`./skill-things/painted/tile-${id}.webp`];
+
+/**
+ * Each picture asked for, by its file: whether it has come (or can't be had),
+ * and its address in memory. The page holds the bytes itself: a card shown in
+ * a fight draws from them, whatever the browser's cache has let go. (An Image
+ * kept for the file's own address was not enough: Chromium 141 fetched it
+ * again for the card's `<image>`.)
+ */
+const held = new Map<string, { done: boolean; src?: string }>();
+async function hold(file: string) {
+  // Low, as a picture's own request: the first screen's come before it.
+  const response = await fetch(file, { priority: "low" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return decodedPicture(await response.blob(), file);
+}
+function ask(file: string) {
+  const known = held.get(file);
+  if (known) return known.done;
+  const tile: { done: boolean; src?: string } = { done: false };
+  held.set(file, tile);
+  hold(file)
+    .then((src) => (tile.src = src))
+    // One that can't be had must not hold a match back: shown by its file.
+    .catch((cause) => console.warn(`skill tile ${file} is not held:`, cause))
+    .finally(() => (tile.done = true));
+  return false;
+}
 
 /** A champion's basic attack and skills, by their English names. */
 export const movesOf = (champion: CharacterId) => {
@@ -30,7 +57,8 @@ const idByName = new Map(
 );
 
 const picture = (id: string, data: string) => {
-  const url = urlOf(id);
+  const file = urlOf(id);
+  const url = file && (held.get(file)?.src ?? file);
   return (
     url &&
     `<svg class="skill-icon skill-art" ${data} viewBox="0 0 64 64" aria-hidden="true" focusable="false"><image href="${url}" width="64" height="64"/></svg>`
@@ -48,30 +76,13 @@ export const raidRiteTile = (id: RaidRite) =>
 export const blessingTile = (id: SpireBlessingId) =>
   picture(`blessing-${id}`, `data-blessing-picture="${id}"`)!;
 
-/** Each picture asked for, and whether it has come (or can't be had). The
- * image is kept: the browser forgets one nobody holds, and a card shown in a
- * fight would fetch it again. */
-const asked = new Map<string, { image: HTMLImageElement; done: boolean }>();
-function ask(url: string) {
-  const known = asked.get(url);
-  if (known) return known.done;
-  const image = new Image();
-  const tile = { image, done: false };
-  asked.set(url, tile);
-  image.src = url;
-  // One that can't be had must not hold a match back.
-  void pictureReady(image)
-    .catch(() => undefined)
-    .then(() => (tile.done = true));
-  return false;
-}
 const ready = (ids: readonly string[]) =>
   ids
     .map(urlOf)
     .filter((url) => !!url)
     .map((url) => ask(url!))
     .every(Boolean);
-/** Whether these moves' tiles are here and decoded; asks for those that are
+/** Whether these moves' tiles are held and decoded; asks for those that are
  * not, so that a fight has none to load. */
 export const skillTilesReady = (names: readonly string[]) =>
   ready(names.map((name) => idByName.get(name) ?? ""));

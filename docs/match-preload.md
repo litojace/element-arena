@@ -27,7 +27,7 @@ not hold a match for good), and for a minute at most
 | **Each pet's picture and parts**                                 | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`                    |
 | **A story floor game's own art**                                 | `prepareFloor` (the Octave: a Keeper a frame)            | `matchWarm`: `scene.floorWaitsFor`                |
 | **First Tussle's last page**                                     | `lastPage.readyFor` (`story/finale/last-page.ts`)        | `matchWarm`: until it is made or failed           |
-| **Your move tiles, and a raid's rites or the Spire's blessings** | `skill-tiles.ts` (kept, so none is fetched twice)        | `matchWarm`: `skillTilesReady`, `dealtTilesReady` |
+| **Your move tiles, and a raid's rites or the Spire's blessings** | `skill-tiles.ts` (held in memory as object URLs)         | `matchWarm`: `skillTilesReady`, `dealtTilesReady` |
 | **The match's music, decoded**                                   | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most        |
 | **Every effect, played once**                                    | `rehearsal/`, a slice a frame                            | `matchWarm`: `scene.effectsReady`                 |
 
