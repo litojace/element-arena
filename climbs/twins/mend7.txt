@@ -1,0 +1,9 @@
+zone 7 won 81% | lost a minute, of it after the warning, of it stepped back in; median s after
+  short-circuit 41 / 3 / 0 | -1.00
+  twin-rush 23 / 20 / 13 | 0.10
+  static-field 6 / 6 / 5 | 2.40
+  link-beam 5 / 5 / 5 | 0.70
+  thunderclap 3 / 0 / 0 | -
+  chain-lightning 3 / 0 / 0 | -
+  polarity 1 / 1 / 0 | -1.00
+  mirror-charge 0 / 0 / 0 | -

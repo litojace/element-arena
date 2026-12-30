@@ -1,0 +1,4 @@
+{"ASCENDANT_STORM_TWINS.aloneHits.twin-rush":0.9}
+close 58 ranged 75 | sunbara 100, mossloth 100, pyranda 90, voltkit 85, lumoth 80, duskveil 75, cindrake* 70, tidefin 70, auralynx* 70, coilemur* 70, wombolder* 70, halcyra 65, pangrove* 65, terradon* 60, glacelle 55, shadopus* 50, mystowl 30, astrabun* 5
+close health a minute: twin-rush 42 (0.9 hits, near 100%), short-circuit 42 (1.5 hits, near 94%), link-beam 12 (0.8 hits, near 97%), chain-lightning 7 (0.5 hits, near 92%), static-field 6 (0.5 hits, near 88%), thunderclap 4 (0.3 hits, near 98%), polarity 1 (0.0 hits, near 50%), mirror-charge 0 (0.0 hits, near 100%) | time near 87% | s a fight 180
+ranged health a minute: twin-rush 44 (0.9 hits, near 100%), short-circuit 37 (1.5 hits, near 97%), static-field 7 (0.6 hits, near 52%), link-beam 2 (0.1 hits, near 64%), thunderclap 1 (0.1 hits, near 74%), polarity 0 (0.0 hits, near 75%), chain-lightning 0 (0.0 hits, near 42%) | time near 31% | s a fight 221

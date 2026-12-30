@@ -1,0 +1,22 @@
+{"ASCENDANT_STORM_TWINS.aloneHits.short-circuit":1.35,"ASCENDANT_STORM_TWINS.cadence":[0.38,0.32,0.265]}
+close 70 ranged 85 | pyranda 100, sunbara 100, wombolder* 100, mossloth 100, voltkit 90, cindrake* 90, tidefin 90, lumoth 90, terradon* 80, duskveil 80, glacelle 80, auralynx* 70, coilemur* 70, mystowl 60, halcyra 60, pangrove* 60, shadopus* 50, astrabun* 40
+close health a minute: short-circuit 53 (1.5 hits, near 94%), twin-rush 21 (0.3 hits, near 100%), link-beam 13 (0.9 hits, near 97%), chain-lightning 9 (0.6 hits, near 89%), static-field 6 (0.6 hits, near 82%), thunderclap 5 (0.3 hits, near 92%), polarity 1 (0.0 hits, near 50%) | time near 87% | s a fight 174
+ranged health a minute: short-circuit 56 (1.6 hits, near 96%), twin-rush 18 (0.3 hits, near 100%), static-field 5 (0.5 hits, near 52%), link-beam 2 (0.1 hits, near 76%), thunderclap 1 (0.1 hits, near 84%), chain-lightning 0 (0.0 hits, near 50%), polarity 0 (0.0 hits, near 50%) | time near 32% | s a fight 227
+pyranda    won 100 | s a fight 144 | health 158 | lost/min 46% healed/min 29% | boss left on a loss 0.00 | short-circuit 28%, twin-rush 11%, static-field 4%, link-beam 1%
+sunbara    won 100 | s a fight 250 | health 203 | lost/min 58% healed/min 56% | boss left on a loss 0.00 | short-circuit 38%, twin-rush 14%, static-field 4%, thunderclap 1%
+wombolder  won 100 | s a fight 149 | health 173 | lost/min 67% healed/min 32% | boss left on a loss 0.00 | short-circuit 30%, link-beam 13%, twin-rush 13%, chain-lightning 5%
+mossloth   won 100 | s a fight 221 | health 146 | lost/min 55% healed/min 48% | boss left on a loss 0.00 | short-circuit 36%, static-field 8%, twin-rush 7%, link-beam 2%
+voltkit    won  90 | s a fight 152 | health 135 | lost/min 51% healed/min 32% | boss left on a loss 0.18 | short-circuit 38%, twin-rush 10%, static-field 2%, link-beam 1%
+cindrake   won  90 | s a fight 162 | health 150 | lost/min 72% healed/min 26% | boss left on a loss 0.24 | short-circuit 41%, chain-lightning 9%, static-field 8%, link-beam 6%
+tidefin    won  90 | s a fight 220 | health 136 | lost/min 75% healed/min 59% | boss left on a loss 0.17 | short-circuit 52%, twin-rush 12%, static-field 4%, thunderclap 3%
+lumoth     won  90 | s a fight 184 | health 141 | lost/min 58% healed/min 30% | boss left on a loss 0.11 | short-circuit 37%, twin-rush 13%, static-field 5%, link-beam 2%
+terradon   won  80 | s a fight 235 | health 186 | lost/min 69% healed/min 43% | boss left on a loss 0.33 | short-circuit 31%, twin-rush 17%, link-beam 9%, chain-lightning 4%
+duskveil   won  80 | s a fight 230 | health 148 | lost/min 53% healed/min 30% | boss left on a loss 0.16 | short-circuit 40%, twin-rush 9%, link-beam 2%, thunderclap 1%
+glacelle   won  80 | s a fight 319 | health 158 | lost/min 47% healed/min 24% | boss left on a loss 0.06 | short-circuit 33%, twin-rush 10%, static-field 3%, link-beam 0%
+auralynx   won  70 | s a fight 192 | health 170 | lost/min 69% healed/min 25% | boss left on a loss 0.30 | short-circuit 30%, twin-rush 16%, link-beam 12%, chain-lightning 4%
+coilemur   won  70 | s a fight 163 | health 150 | lost/min 57% healed/min 23% | boss left on a loss 0.15 | short-circuit 33%, twin-rush 10%, link-beam 7%, chain-lightning 3%
+mystowl    won  60 | s a fight 259 | health 138 | lost/min 47% healed/min 21% | boss left on a loss 0.30 | short-circuit 24%, twin-rush 17%, static-field 2%, link-beam 1%
+halcyra    won  60 | s a fight 286 | health 141 | lost/min 62% healed/min 34% | boss left on a loss 0.37 | short-circuit 43%, twin-rush 13%, static-field 3%, thunderclap 1%
+pangrove   won  60 | s a fight 139 | health 137 | lost/min 79% healed/min 22% | boss left on a loss 0.40 | short-circuit 33%, twin-rush 18%, chain-lightning 13%, thunderclap 6%
+shadopus   won  50 | s a fight 175 | health 132 | lost/min 73% healed/min 23% | boss left on a loss 0.29 | short-circuit 42%, twin-rush 9%, static-field 6%, link-beam 6%
+astrabun   won  40 | s a fight 177 | health 132 | lost/min 81% healed/min 25% | boss left on a loss 0.32 | short-circuit 40%, twin-rush 16%, link-beam 9%, static-field 6%

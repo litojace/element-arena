@@ -1,0 +1,1 @@
+zone 5 won 10% | touch 57/min (after it ended, clear then: 0%), fan-display 36/min (after it ended, clear then: 0%), umbral-prism 7/min (after it ended, clear then: 0%), refraction 6/min (after it ended, clear then: 27%), halo-crush 2/min (after it ended, clear then: 4%), prism-lance 2/min (after it ended, clear then: 6%), eclipse 0/min (after it ended, clear then: 0%)

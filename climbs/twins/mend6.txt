@@ -1,0 +1,8 @@
+zone 6 won 48% | lost a minute, of it after the warning, of it stepped back in; median s after
+  ember-rain 44 / 0 / 0 | -
+  scorched-earth 40 / 39 / 0 | -1.00
+  heat-mark 25 / 0 / 0 | -
+  wing-gust 16 / 0 / 0 | -
+  dive-bomb 2 / 1 / 1 | 0.10
+  flame-ring 1 / 1 / 1 | 1.13
+  snuff-gale 0 / 0 / 0 | -

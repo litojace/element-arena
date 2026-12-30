@@ -1,0 +1,22 @@
+{"ASCENDANT_STORM_TWINS.short.alone.on":0.18,"ASCENDANT_STORM_TWINS.short.alone.arc":0.35}
+close 18 ranged 55 | sunbara 93, voltkit 80, pyranda 73, mossloth 73, lumoth 53, tidefin 47, halcyra 47, cindrake* 33, coilemur* 33, mystowl 27, duskveil 27, glacelle 27, pangrove* 27, astrabun* 20, auralynx* 13, wombolder* 13, terradon* 0, shadopus* 0
+close health a minute: short-circuit 84 (1.5 hits, near 93%), twin-rush 26 (0.4 hits, near 100%), link-beam 11 (0.7 hits, near 98%), chain-lightning 8 (0.5 hits, near 91%), static-field 3 (0.3 hits, near 79%), thunderclap 2 (0.1 hits, near 100%), polarity 1 (0.0 hits, near 50%) | time near 88% | s a fight 170
+ranged health a minute: short-circuit 92 (1.5 hits, near 96%), twin-rush 18 (0.3 hits, near 100%), static-field 5 (0.5 hits, near 61%), link-beam 2 (0.1 hits, near 62%), thunderclap 1 (0.1 hits, near 81%), chain-lightning 1 (0.0 hits, near 36%), polarity 1 (0.0 hits, near 60%) | time near 31% | s a fight 221
+sunbara    won  93 | s a fight 362 | health 203 | lost/min 97% healed/min 91% | boss left on a loss 0.08 | short-circuit 82%, twin-rush 9%, static-field 4%, link-beam 1%
+voltkit    won  80 | s a fight 144 | health 135 | lost/min 68% healed/min 33% | boss left on a loss 0.32 | short-circuit 48%, twin-rush 16%, static-field 2%, thunderclap 1%
+pyranda    won  73 | s a fight 170 | health 158 | lost/min 67% healed/min 28% | boss left on a loss 0.31 | short-circuit 53%, twin-rush 6%, static-field 4%, polarity 2%
+mossloth   won  73 | s a fight 189 | health 146 | lost/min 79% healed/min 53% | boss left on a loss 0.23 | short-circuit 61%, twin-rush 8%, static-field 6%, link-beam 3%
+lumoth     won  53 | s a fight 199 | health 141 | lost/min 68% healed/min 28% | boss left on a loss 0.26 | short-circuit 54%, twin-rush 8%, static-field 3%, polarity 2%
+tidefin    won  47 | s a fight 214 | health 136 | lost/min 96% healed/min 61% | boss left on a loss 0.20 | short-circuit 69%, twin-rush 18%, link-beam 3%, static-field 3%
+halcyra    won  47 | s a fight 229 | health 141 | lost/min 79% healed/min 44% | boss left on a loss 0.37 | short-circuit 63%, twin-rush 9%, static-field 4%, chain-lightning 1%
+cindrake   won  33 | s a fight 167 | health 150 | lost/min 81% healed/min 20% | boss left on a loss 0.34 | short-circuit 54%, twin-rush 13%, link-beam 7%, chain-lightning 3%
+coilemur   won  33 | s a fight 174 | health 150 | lost/min 78% healed/min 21% | boss left on a loss 0.29 | short-circuit 52%, twin-rush 14%, link-beam 7%, chain-lightning 4%
+mystowl    won  27 | s a fight 288 | health 138 | lost/min 58% healed/min 25% | boss left on a loss 0.31 | short-circuit 35%, twin-rush 19%, static-field 3%, link-beam 1%
+duskveil   won  27 | s a fight 192 | health 148 | lost/min 78% healed/min 27% | boss left on a loss 0.34 | short-circuit 56%, twin-rush 17%, static-field 4%, chain-lightning 1%
+glacelle   won  27 | s a fight 225 | health 158 | lost/min 69% healed/min 25% | boss left on a loss 0.42 | short-circuit 52%, twin-rush 13%, static-field 3%, link-beam 1%
+pangrove   won  27 | s a fight 148 | health 137 | lost/min 94% healed/min 21% | boss left on a loss 0.39 | short-circuit 56%, twin-rush 16%, chain-lightning 10%, link-beam 8%
+astrabun   won  20 | s a fight 173 | health 132 | lost/min 90% healed/min 25% | boss left on a loss 0.37 | short-circuit 46%, twin-rush 27%, chain-lightning 8%, link-beam 5%
+auralynx   won  13 | s a fight 151 | health 170 | lost/min 92% healed/min 20% | boss left on a loss 0.33 | short-circuit 59%, twin-rush 17%, link-beam 6%, chain-lightning 4%
+wombolder  won  13 | s a fight 155 | health 173 | lost/min 95% healed/min 22% | boss left on a loss 0.29 | short-circuit 60%, twin-rush 17%, link-beam 9%, chain-lightning 5%
+terradon   won   0 | s a fight 195 | health 186 | lost/min 98% healed/min 37% | boss left on a loss 0.43 | short-circuit 59%, twin-rush 18%, link-beam 8%, chain-lightning 6%
+shadopus   won   0 | s a fight 194 | health 132 | lost/min 77% healed/min 15% | boss left on a loss 0.37 | short-circuit 51%, twin-rush 11%, link-beam 6%, static-field 4%

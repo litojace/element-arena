@@ -1,0 +1,22 @@
+{"ASCENDANT_STORM_TWINS.aloneHits.thunderclap":1,"ASCENDANT_STORM_TWINS.aloneHits.chain-lightning":0.8}
+close 49 ranged 86 | tidefin 100, glacelle 100, sunbara 100, mossloth 100, voltkit 90, lumoth 90, pyranda 90, coilemur* 80, wombolder* 80, cindrake* 70, duskveil 70, mystowl 60, halcyra 60, shadopus* 50, pangrove* 50, auralynx* 30, terradon* 20, astrabun* 10
+close health a minute: short-circuit 42 (1.5 hits, near 93%), twin-rush 25 (0.4 hits, near 100%), chain-lightning 19 (0.5 hits, near 92%), link-beam 12 (0.8 hits, near 95%), thunderclap 10 (0.3 hits, near 97%), static-field 6 (0.6 hits, near 88%), polarity 2 (0.0 hits, near 57%) | time near 87% | s a fight 173
+ranged health a minute: short-circuit 39 (1.5 hits, near 96%), twin-rush 17 (0.3 hits, near 100%), static-field 7 (0.6 hits, near 49%), thunderclap 4 (0.1 hits, near 75%), link-beam 2 (0.1 hits, near 67%), chain-lightning 2 (0.0 hits, near 15%), polarity 1 (0.0 hits, near 75%) | time near 30% | s a fight 211
+tidefin    won 100 | s a fight 176 | health 136 | lost/min 64% healed/min 57% | boss left on a loss 0.00 | short-circuit 40%, twin-rush 13%, link-beam 4%, thunderclap 3%
+glacelle   won 100 | s a fight 215 | health 158 | lost/min 44% healed/min 37% | boss left on a loss 0.00 | short-circuit 29%, twin-rush 10%, thunderclap 2%, static-field 2%
+sunbara    won 100 | s a fight 236 | health 203 | lost/min 41% healed/min 39% | boss left on a loss 0.00 | short-circuit 21%, twin-rush 8%, thunderclap 5%, static-field 4%
+mossloth   won 100 | s a fight 202 | health 146 | lost/min 51% healed/min 45% | boss left on a loss 0.00 | short-circuit 24%, twin-rush 11%, static-field 9%, link-beam 4%
+voltkit    won  90 | s a fight 157 | health 135 | lost/min 45% healed/min 28% | boss left on a loss 0.10 | short-circuit 23%, twin-rush 15%, static-field 5%, thunderclap 2%
+lumoth     won  90 | s a fight 149 | health 141 | lost/min 53% healed/min 28% | boss left on a loss 0.24 | short-circuit 27%, twin-rush 20%, static-field 4%, thunderclap 1%
+pyranda    won  90 | s a fight 161 | health 158 | lost/min 48% healed/min 26% | boss left on a loss 0.18 | short-circuit 23%, twin-rush 17%, static-field 3%, thunderclap 3%
+coilemur   won  80 | s a fight 148 | health 150 | lost/min 66% healed/min 24% | boss left on a loss 0.52 | short-circuit 26%, twin-rush 17%, chain-lightning 8%, link-beam 7%
+wombolder  won  80 | s a fight 143 | health 173 | lost/min 74% healed/min 30% | boss left on a loss 0.06 | short-circuit 22%, twin-rush 21%, chain-lightning 13%, link-beam 9%
+cindrake   won  70 | s a fight 174 | health 150 | lost/min 67% healed/min 26% | boss left on a loss 0.36 | short-circuit 28%, twin-rush 17%, chain-lightning 13%, link-beam 5%
+duskveil   won  70 | s a fight 220 | health 148 | lost/min 57% healed/min 32% | boss left on a loss 0.33 | short-circuit 27%, twin-rush 13%, static-field 7%, thunderclap 6%
+mystowl    won  60 | s a fight 382 | health 138 | lost/min 34% healed/min 18% | boss left on a loss 0.19 | short-circuit 20%, twin-rush 8%, static-field 5%, thunderclap 1%
+halcyra    won  60 | s a fight 215 | health 141 | lost/min 55% healed/min 28% | boss left on a loss 0.24 | short-circuit 33%, static-field 9%, twin-rush 7%, thunderclap 2%
+shadopus   won  50 | s a fight 203 | health 132 | lost/min 72% healed/min 24% | boss left on a loss 0.30 | short-circuit 33%, link-beam 11%, twin-rush 11%, chain-lightning 7%
+pangrove   won  50 | s a fight 141 | health 137 | lost/min 75% healed/min 18% | boss left on a loss 0.18 | short-circuit 27%, chain-lightning 17%, twin-rush 10%, thunderclap 8%
+auralynx   won  30 | s a fight 164 | health 170 | lost/min 75% healed/min 14% | boss left on a loss 0.24 | short-circuit 19%, twin-rush 19%, chain-lightning 17%, link-beam 7%
+terradon   won  20 | s a fight 252 | health 186 | lost/min 78% healed/min 38% | boss left on a loss 0.25 | short-circuit 32%, twin-rush 13%, link-beam 10%, thunderclap 9%
+astrabun   won  10 | s a fight 162 | health 132 | lost/min 96% healed/min 24% | boss left on a loss 0.36 | short-circuit 29%, twin-rush 26%, chain-lightning 24%, static-field 9%

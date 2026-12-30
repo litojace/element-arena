@@ -1,0 +1,9 @@
+zone 2 won 72% | lost a minute, of it after the warning, of it stepped back in; median s after
+  dive 32 / 0 / 0 | -
+  geyser 23 / 0 / 0 | -
+  bubbles 16 / 16 / 14 | 1.30
+  wave 12 / 0 / 0 | 1.13
+  slam 12 / 0 / 0 | -
+  undertow 6 / 5 / 0 | 0.23
+  breaker 4 / 4 / 0 | 0.63
+  hightide 2 / 2 / 0 | 1.70

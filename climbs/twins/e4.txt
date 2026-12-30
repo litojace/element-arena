@@ -1,0 +1,22 @@
+{"ASCENDANT_STORM_TWINS.short.alone.on":0.21,"ASCENDANT_STORM_TWINS.short.alone.arc":0.4}
+close 19 ranged 38 | sunbara 87, voltkit 60, mossloth 60, tidefin 40, lumoth 40, coilemur* 40, auralynx* 33, halcyra 33, cindrake* 27, mystowl 27, wombolder* 27, pyranda 20, pangrove* 20, duskveil 7, glacelle 7, shadopus* 7, terradon* 0, astrabun* 0
+close health a minute: short-circuit 87 (1.3 hits, near 95%), twin-rush 24 (0.4 hits, near 100%), link-beam 11 (0.7 hits, near 99%), chain-lightning 10 (0.6 hits, near 95%), static-field 5 (0.4 hits, near 82%), polarity 2 (0.0 hits, near 50%), thunderclap 1 (0.1 hits, near 100%) | time near 88% | s a fight 157
+ranged health a minute: short-circuit 95 (1.5 hits, near 96%), twin-rush 17 (0.3 hits, near 100%), static-field 6 (0.5 hits, near 56%), link-beam 2 (0.1 hits, near 71%), chain-lightning 1 (0.0 hits, near 38%), polarity 1 (0.0 hits, near 86%), thunderclap 1 (0.0 hits, near 71%) | time near 30% | s a fight 229
+sunbara    won  87 | s a fight 338 | health 203 | lost/min 102% healed/min 93% | boss left on a loss 0.25 | short-circuit 89%, twin-rush 6%, static-field 5%, link-beam 2%
+voltkit    won  60 | s a fight 165 | health 135 | lost/min 71% healed/min 29% | boss left on a loss 0.36 | short-circuit 47%, twin-rush 19%, static-field 4%, polarity 1%
+mossloth   won  60 | s a fight 229 | health 146 | lost/min 78% healed/min 48% | boss left on a loss 0.34 | short-circuit 60%, twin-rush 7%, static-field 6%, link-beam 3%
+tidefin    won  40 | s a fight 194 | health 136 | lost/min 100% healed/min 53% | boss left on a loss 0.46 | short-circuit 72%, twin-rush 15%, static-field 6%, chain-lightning 3%
+lumoth     won  40 | s a fight 203 | health 141 | lost/min 77% healed/min 31% | boss left on a loss 0.38 | short-circuit 60%, twin-rush 12%, static-field 3%, link-beam 1%
+coilemur   won  40 | s a fight 161 | health 150 | lost/min 79% healed/min 16% | boss left on a loss 0.42 | short-circuit 50%, twin-rush 15%, link-beam 6%, chain-lightning 5%
+auralynx   won  33 | s a fight 134 | health 170 | lost/min 89% healed/min 16% | boss left on a loss 0.30 | short-circuit 63%, twin-rush 11%, link-beam 6%, chain-lightning 5%
+halcyra    won  33 | s a fight 218 | health 141 | lost/min 79% healed/min 38% | boss left on a loss 0.30 | short-circuit 62%, twin-rush 11%, static-field 3%, link-beam 1%
+cindrake   won  27 | s a fight 140 | health 150 | lost/min 94% healed/min 19% | boss left on a loss 0.37 | short-circuit 60%, twin-rush 15%, link-beam 9%, chain-lightning 8%
+mystowl    won  27 | s a fight 296 | health 138 | lost/min 55% healed/min 21% | boss left on a loss 0.31 | short-circuit 39%, twin-rush 13%, static-field 2%, chain-lightning 1%
+wombolder  won  27 | s a fight 154 | health 173 | lost/min 89% healed/min 24% | boss left on a loss 0.32 | short-circuit 58%, twin-rush 12%, link-beam 9%, chain-lightning 5%
+pyranda    won  20 | s a fight 192 | health 158 | lost/min 77% healed/min 24% | boss left on a loss 0.25 | short-circuit 59%, twin-rush 12%, static-field 3%, polarity 1%
+pangrove   won  20 | s a fight 159 | health 137 | lost/min 88% healed/min 17% | boss left on a loss 0.24 | short-circuit 49%, chain-lightning 14%, twin-rush 10%, link-beam 9%
+duskveil   won   7 | s a fight 213 | health 148 | lost/min 75% healed/min 23% | boss left on a loss 0.35 | short-circuit 59%, twin-rush 13%, static-field 3%, link-beam 1%
+glacelle   won   7 | s a fight 244 | health 158 | lost/min 63% healed/min 16% | boss left on a loss 0.32 | short-circuit 50%, twin-rush 9%, static-field 3%, link-beam 1%
+shadopus   won   7 | s a fight 175 | health 132 | lost/min 84% healed/min 15% | boss left on a loss 0.35 | short-circuit 49%, twin-rush 18%, link-beam 7%, chain-lightning 6%
+terradon   won   0 | s a fight 197 | health 186 | lost/min 94% healed/min 33% | boss left on a loss 0.38 | short-circuit 62%, twin-rush 13%, link-beam 6%, polarity 6%
+astrabun   won   0 | s a fight 139 | health 132 | lost/min 108% healed/min 22% | boss left on a loss 0.49 | short-circuit 57%, twin-rush 34%, chain-lightning 7%, link-beam 7%

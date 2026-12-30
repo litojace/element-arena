@@ -1,0 +1,22 @@
+{"ASCENDANT_STORM_TWINS.short.alone.on":0.12}
+close 55 ranged 83 | voltkit 100, lumoth 100, sunbara 100, mossloth 100, tidefin 93, cindrake* 80, pyranda 80, glacelle 73, pangrove* 73, mystowl 67, duskveil 67, wombolder* 67, coilemur* 60, shadopus* 53, halcyra 47, astrabun* 47, auralynx* 33, terradon* 27
+close health a minute: short-circuit 64 (1.5 hits, near 93%), twin-rush 22 (0.4 hits, near 100%), link-beam 11 (0.7 hits, near 99%), chain-lightning 7 (0.4 hits, near 97%), static-field 5 (0.5 hits, near 83%), thunderclap 4 (0.2 hits, near 98%), polarity 0 (0.0 hits, near 100%) | time near 87% | s a fight 169
+ranged health a minute: short-circuit 60 (1.6 hits, near 97%), twin-rush 18 (0.3 hits, near 100%), static-field 6 (0.6 hits, near 44%), link-beam 2 (0.1 hits, near 69%), thunderclap 1 (0.1 hits, near 74%), polarity 0 (0.0 hits, near 40%), chain-lightning 0 (0.0 hits, near 50%) | time near 32% | s a fight 230
+voltkit    won 100 | s a fight 172 | health 135 | lost/min 47% healed/min 36% | boss left on a loss 0.00 | short-circuit 30%, twin-rush 10%, static-field 4%, link-beam 2%
+lumoth     won 100 | s a fight 179 | health 141 | lost/min 53% healed/min 31% | boss left on a loss 0.00 | short-circuit 36%, twin-rush 10%, static-field 4%, link-beam 2%
+sunbara    won 100 | s a fight 274 | health 203 | lost/min 73% healed/min 71% | boss left on a loss 0.00 | short-circuit 51%, twin-rush 16%, static-field 5%, link-beam 1%
+mossloth   won 100 | s a fight 186 | health 146 | lost/min 51% healed/min 49% | boss left on a loss 0.00 | short-circuit 38%, static-field 6%, link-beam 3%, twin-rush 2%
+tidefin    won  93 | s a fight 202 | health 136 | lost/min 64% healed/min 50% | boss left on a loss 0.24 | short-circuit 49%, twin-rush 6%, link-beam 4%, static-field 4%
+cindrake   won  80 | s a fight 159 | health 150 | lost/min 69% healed/min 25% | boss left on a loss 0.26 | short-circuit 40%, twin-rush 12%, chain-lightning 6%, link-beam 6%
+pyranda    won  80 | s a fight 199 | health 158 | lost/min 60% healed/min 32% | boss left on a loss 0.18 | short-circuit 40%, twin-rush 13%, static-field 4%, polarity 1%
+glacelle   won  73 | s a fight 215 | health 158 | lost/min 55% healed/min 28% | boss left on a loss 0.25 | short-circuit 41%, twin-rush 12%, static-field 2%, link-beam 1%
+pangrove   won  73 | s a fight 146 | health 137 | lost/min 75% healed/min 24% | boss left on a loss 0.21 | short-circuit 36%, twin-rush 13%, link-beam 9%, chain-lightning 8%
+mystowl    won  67 | s a fight 391 | health 138 | lost/min 45% healed/min 21% | boss left on a loss 0.29 | short-circuit 28%, twin-rush 11%, static-field 5%, thunderclap 1%
+duskveil   won  67 | s a fight 218 | health 148 | lost/min 57% healed/min 27% | boss left on a loss 0.29 | short-circuit 37%, twin-rush 15%, static-field 4%, thunderclap 1%
+wombolder  won  67 | s a fight 145 | health 173 | lost/min 69% healed/min 23% | boss left on a loss 0.23 | short-circuit 38%, twin-rush 15%, link-beam 9%, chain-lightning 4%
+coilemur   won  60 | s a fight 176 | health 150 | lost/min 66% healed/min 21% | boss left on a loss 0.32 | short-circuit 40%, twin-rush 10%, link-beam 7%, static-field 4%
+shadopus   won  53 | s a fight 165 | health 132 | lost/min 70% healed/min 25% | boss left on a loss 0.23 | short-circuit 38%, twin-rush 18%, link-beam 7%, chain-lightning 4%
+halcyra    won  47 | s a fight 260 | health 141 | lost/min 68% healed/min 35% | boss left on a loss 0.31 | short-circuit 43%, twin-rush 18%, static-field 3%, polarity 1%
+astrabun   won  47 | s a fight 161 | health 132 | lost/min 79% healed/min 23% | boss left on a loss 0.33 | short-circuit 36%, twin-rush 23%, link-beam 8%, chain-lightning 7%
+auralynx   won  33 | s a fight 198 | health 170 | lost/min 68% healed/min 19% | boss left on a loss 0.24 | short-circuit 42%, twin-rush 8%, link-beam 7%, static-field 5%
+terradon   won  27 | s a fight 203 | health 186 | lost/min 86% healed/min 37% | boss left on a loss 0.44 | short-circuit 51%, twin-rush 18%, link-beam 7%, chain-lightning 4%

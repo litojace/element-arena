@@ -1,0 +1,7 @@
+zone 5 won 20% | lost a minute, of it after the warning, of it stepped back in; median s after
+  touch 58 / 58 / 0 | -1.00
+  fan-display 34 / 34 / 3 | -1.00
+  refraction 9 / 9 / 8 | 0.00
+  umbral-prism 6 / 0 / 0 | -
+  halo-crush 3 / 0 / 0 | 2.50
+  prism-lance 1 / 0 / 0 | -

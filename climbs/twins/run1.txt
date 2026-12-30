@@ -1,0 +1,9 @@
+zone 1 won 60% | lost a minute, of it after the warning, of it stepped back in; median s after
+  charge 67 / 60 / 26 | 0.40
+  eruption 35 / 0 / 0 | -
+  touch 24 / 24 / 0 | -1.00
+  debris 4 / 0 / 0 | -
+  volley 4 / 0 / 0 | -
+  fissure 1 / 0 / 0 | -
+  twin-slam 1 / 0 / 0 | -
+  slam 1 / 0 / 0 | -
