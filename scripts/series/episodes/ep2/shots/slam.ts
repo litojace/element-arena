@@ -1,5 +1,5 @@
 /** The burning nut and the oven's door: shot 37. */
-import { arm, both, FRONT } from "../../../engine/arm-poses";
+import { arm, both, FRONT, turning } from "../../../engine/arm-poses";
 import { tailBetween } from "../../../engine/tail-moves";
 import { TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
@@ -75,6 +75,11 @@ const FLOUR_RING = {
 } as const;
 /** Seconds after the bang: it looks at the paw the spoon was in, then up. */
 const ITS_PAW = { looks: 1.16, up: 1.41 } as const;
+const AT_REST = [
+    arm("armL", { upper: 30, fore: 14 }),
+    arm("armR", { upper: 40, fore: 24 }),
+  ],
+  EMPTY_PAW = FRONT.shrugs;
 function cindrakeAt(age: number): Actor {
   const still = pushesFromBehind(PUSHED[33]);
   if (age <= 0) return still;
@@ -100,20 +105,16 @@ function cindrakeAt(age: number): Actor {
     shadowOff: { x: -0.19 * k, y: -0.09 * k },
     lifted: 4 * high * k * (1 - k),
     ...(age < LETS_GO ? { spoon: { arm: "armR", turn: 98 } } : {}),
-    // Thrown up, then the one that held the spoon before its face.
+    // Flung out, before its wings; then the one that held the spoon comes up
+    // before its cheek, open and empty.
     arms:
       age < turns
         ? still.arms
-        : [
-            arm("armL", {
-              ...{ upper: mix(128, 30, ease(age, 0.6, 0.85)) },
-              fore: mix(150, 14, ease(age, 0.6, 0.85)),
-            }),
-            arm("armR", {
-              upper: mix(mix(128, 40, ease(age, 0.6, 0.85)), 84, looks),
-              fore: mix(mix(150, 24, ease(age, 0.6, 0.85)), 166, looks),
-            }),
-          ],
+        : turning(
+            turning(both(FRONT.startled), AT_REST, ease(age, 0.6, 0.85)),
+            [AT_REST[0], arm("armR", EMPTY_PAW)],
+            looks,
+          ),
     tail: tailBetween(TAILS.streams, TAILS.low, ease(k, 0.7, 1)),
     flame: 0.85,
     // (Its legs come forward before it lands on its seat.)
