@@ -30,7 +30,9 @@ export const MOUTHS = [
   "forced",
   "strained",
 ] as const;
-export type Mouth = (typeof MOUTHS)[number];
+/** And a shout of fear or pain, its corners down: it has no picture here, it is
+ *  drawn as speech is (held-mouths.ts), so its jaw goes down with it. */
+export type Mouth = (typeof MOUTHS)[number] | "shout";
 const SIDES = ["down", "left", "right"] as const;
 const SVG = "data:image/svg+xml;base64,";
 /** The pout, as art/mouths.ts writes it once its line is thinned
@@ -45,11 +47,19 @@ export const TONGUE = "#ff7d9c";
  *  draws it, in the head's own units: part of its face, so in every mouth. */
 const FANGS: Partial<Record<CharacterId, number>> = { cindrake: -2.6 };
 const FANG = { half: 1.9, long: 4.6 } as const;
+/** How far in from its smile's place a line that isn't one sits from the side,
+ *  in the head's own units, where it would run into the jaw's edge there. */
+const CLEAR_OF_THE_JAW: Partial<
+  Record<Mouth, Partial<Record<CharacterId, number>>>
+> = {
+  eek: { mossloth: 5, coilemur: 4, shadopus: 6.5, glacelle: 8 },
+  flat: { shadopus: 4, glacelle: 6 },
+};
 /** Lines as thin as the champions' own. */
 const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
 
 /** One mouth about (x, y), `half` as wide as the champion's own smile. */
-function drawMouth(
+function drawMouthAt(
   mouth: Mouth,
   x: number,
   y: number,
@@ -128,6 +138,14 @@ function drawMouth(
   );
 }
 
+/** How `id` seen from `dir` draws its mouths, given its smile's place. */
+const mouthsOf =
+  (id: CharacterId, dir: Facing) =>
+  (mouth: Mouth, x: number, ...as: [number, number, string, number?]) => {
+    const inward = dir === "down" ? 0 : (CLEAR_OF_THE_JAW[mouth]?.[id] ?? 0);
+    return drawMouthAt(mouth, x + inward, ...as);
+  };
+
 const textureKey = (id: CharacterId, dir: Facing, mouth: Mouth) =>
   `${rigKey(id, dir, "head")}~mouth-${mouth}`;
 
@@ -150,7 +168,8 @@ export function talkingHeads(
     const pout = POUT.exec(pouting);
     if (!pout) throw new Error(`${head.key}: no pout where its mouth would be`);
     const [left, end, x, bend] = pout.slice(1, 5).map(Number);
-    const ink = pout[7];
+    const ink = pout[7],
+      drawMouth = mouthsOf(id, dir);
     const y = end - 3.4;
     if (Math.abs(bend + 2.6 - y) > 0.1)
       throw new Error(`${head.key}: that line is not a pout: ${pout[0]}`);
