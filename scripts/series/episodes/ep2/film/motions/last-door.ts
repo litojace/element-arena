@@ -125,22 +125,53 @@ const setsItDown: Motion = {
   },
 };
 
-/** One door after the other, all the way to the last. */
-const COUNTS = [0.3, 0.7, 1.1, 1.5] as const;
+/** One door after the other, all the way to the last: the paw taps the air once
+ *  for each, every time a little further along, and stays on the fourth. */
+const COUNTS = [0.3, 0.7, 1.1, 1.5] as const,
+  TAPS = {
+    ...{ lifts: 0.2, drops: 0.1 },
+    low: { upper: 34, fore: 52 },
+    high: { upper: 62, fore: 124 },
+    /** Further with each door, in degrees. */
+    further: 7,
+  } as const,
+  /** Voltkit ducks behind the box, and the oven's mouth is free. */
+  DUCKS = { from: 1.02, to: 1.32, flat: 0.24 } as const;
 const counts: Motion = {
   nears: 0.15,
-  who({ t }) {
-    const nods = Math.max(...COUNTS.map((at) => bump(t, at, at + 0.28)));
-    const [hangs, points] = [FRONT.hangs, { upper: 70, fore: 108 }];
+  who({ t }, still) {
+    const lifted = Math.max(
+        ...COUNTS.map((at, i) => {
+          const last = i === COUNTS.length - 1,
+            up = ease(t, at - TAPS.lifts, at);
+          return last
+            ? up
+            : up * (1 - ease(t, at + 0.04, at + 0.04 + TAPS.drops));
+        }),
+      ),
+      doors = COUNTS.reduce((n, at) => n + ease(t, at - TAPS.lifts, at), 0),
+      stops = ease(t, COUNTS[3], COUNTS[3] + 0.14),
+      ducks = ease(t, DUCKS.from, DUCKS.to),
+      along = TAPS.further * (doors - 1);
     return {
+      voltkit: {
+        lifted: still("voltkit").lifted! * (1 - ducks),
+        ...(ducks > 0 ? { sits: ducks } : {}),
+        act: (s) =>
+          s.squash(1 + 0.5 * DUCKS.flat * ducks, 1 - DUCKS.flat * ducks),
+      },
       pyranda: {
-        arms: both(hangs, {
-          upper: points.upper + 6 * nods,
-          fore: points.fore - 20 * nods,
+        arms: both(FRONT.hangs, {
+          upper: mix(TAPS.low.upper, TAPS.high.upper + along, lifted),
+          fore: mix(TAPS.low.fore, TAPS.high.fore - along, lifted),
         }),
         act(s) {
-          const done = ease(t, 1.52, 1.68);
-          s.squash(1 - 0.02 * done, 1 + 0.04 * done);
+          tilts(s, 2.4 * doors);
+          s.move(0, -1.2 * lifted * (1 - stops));
+          // (There is no fifth.)
+          s.p.head.y += 1.6 * stops;
+          s.p.ears.rotation -= 0.12 * stops;
+          s.p.ears.y += 2.2 * stops;
         },
       },
     };
@@ -236,10 +267,13 @@ const bakes: Motion = {
 };
 
 const leansIn: Motion = {
+  nears: KNOCKS_NEAR,
   who: ({ t }) => ({
     cindrake: {
       act(s) {
         const far = 1 - ease(t, -0.05, 0.32);
+        // (As the first knock finds it.)
+        bows(s, -4);
         leansBack(s, 5 * far);
         bows(s, -7 * far);
         s.squash(1 + 0.03 * bump(t, 0.2, 0.5), 1 - 0.04 * bump(t, 0.2, 0.5));

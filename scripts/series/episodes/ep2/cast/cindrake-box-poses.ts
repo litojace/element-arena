@@ -86,8 +86,8 @@ export const CINDRAKE_WITH_THE_BOX: readonly LinePose[] = [
       // (A barrow: its far edge scrapes along, both paws lift the near one.
       //  Its head is back, so that the whole number is seen.)
       box: { x: -50, up: 0, tip: -1.5, on: "far", turned: 20 },
-      // (In its near fist, along the box's end: it never lets go of it.)
-      spoon: IN_ITS_FIST,
+      // (In its near fist, over the lid: the number under it is clear.)
+      spoon: { arm: "armR", turn: -72 },
       ...{ flame: 1.2, tail: TAILS.streams },
       act(s) {
         leansBack(s, -17);

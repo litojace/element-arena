@@ -1,7 +1,5 @@
 /** From Voltkit's lunge to the burning nut in the air: shots 1, 25 to 28 and
  *  30 to 36. */
-import { arm, SIDE } from "../../../engine/arm-poses";
-import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
@@ -34,6 +32,7 @@ import { drawFlourFalling } from "../kitchen/flour-burst";
 import { drawSnort } from "../kitchen/snort";
 import { bagStays } from "./bag-stays";
 import { AT_THE_CLUE } from "./chase";
+import { knocksAfter } from "./last-door";
 import { posed } from "./posed";
 import { overFlour, pushedThings } from "./over-flour";
 import { lobbedNut, PUSHED } from "./pushed";
@@ -71,25 +70,13 @@ export const TOWARD_OVEN = [
     who: [onlyItsArms(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
   }),
   posed(24, {
-    lens: fromFront(onBench(1.98), {
-      ...{ focal: 4100, on: { x: 540, y: 1130 } },
-    }),
+    lens: knocksAfter(3),
     who: [
       {
         ...{ id: "cindrake", at: onBench(1.75) },
         ...poseIn(CINDRAKE_WITH_THE_BOX, 24),
       },
       { ...mossloth(22, 0), floured: undefined },
-      {
-        ...{ id: "voltkit", facing: "left", at: floor(2.72, 2.05) },
-        ...{
-          mood: "surprised",
-          whenQuiet: "eek",
-          mouth: "agape",
-          tail: TAILS.stiff,
-        },
-        arms: [arm("armL", { upper: 78, fore: 88 }), arm("armR", SIDE.hangs)],
-      },
     ],
   }),
   posed(25, {
@@ -104,7 +91,7 @@ export const TOWARD_OVEN = [
     ],
   }),
   posed(25.5, {
-    lens: skimming(onBench(0.5), { focal: 5100, on: { x: 455, y: 1330 } }),
+    lens: skimming(onBench(0.5), { focal: 4650, on: { x: 462, y: 1330 } }),
     who: [
       {
         ...{ id: "cindrake", at: onBench(0.92) },
@@ -114,8 +101,8 @@ export const TOWARD_OVEN = [
   }),
   posed(26, {
     lens: lookingDown(floor(3.05, 2.2), {
-      focal: 2300,
-      on: { x: 540, y: 1080 },
+      focal: 2000,
+      on: { x: 461, y: 1080 },
     }),
     things: (ready) => [...bagStays(ready), ready.nut({ ...LONE_NUT, up: 0 })],
     who: [

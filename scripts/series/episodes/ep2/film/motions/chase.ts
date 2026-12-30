@@ -15,7 +15,9 @@ import { tuckedLegs } from "../../../../engine/legs";
 import { movedTail, tailThrough } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix, unsure } from "../../../../engine/time";
+import { CINDRAKE_WITH_THE_BOX } from "../../cast/cindrake-box-poses";
 import { poseIn } from "../../cast/line-pose";
+import { turnedRound } from "../../cast/turned-round";
 import { bows, leansBack, tilts } from "../../cast/leaning";
 import { ONE_NUT, PYRANDA_LINES } from "../../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../../cast/voltkit-poses";
@@ -28,7 +30,6 @@ import {
   MOSSLOTH,
   onBench,
   PYRANDA_ALONE,
-  VOLTKIT_FROZE,
 } from "../../kitchen-map";
 import type { Place } from "../../kitchen/lens";
 import { drawNutTrail } from "../../kitchen/nut-trail";
@@ -37,15 +38,18 @@ import { lobbedNut, NUT_FLIES, nutOverThem, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
 import { pushedThings } from "../../shots/over-flour";
-import type { Change, Motion } from "../motion";
+import { nearer, type Change, type Motion } from "../motion";
 import { armsThrough, wavers, since, trucked, walks, winksAt } from "../moves";
 
 /** Shot 24: from the box's oven side over its lid to the door side, a grab, and
  *  off. It turns round over the lid. */
-const LEAPS = { crouch: 0.07, lands: 0.35, from: 1.46, high: 0.62 } as const,
-  GRABS = { off: 0.4 } as const,
-  BOLTS = { from: 2.5, to: 1.52, end: 1.55 } as const,
-  SPRINGS = { from: VOLTKIT_FROZE.x, to: 2.44, start: 0.12, end: 1.6 } as const;
+const LEAPS = { crouch: 0.16, lands: 0.44, from: 1.46, high: 0.62 } as const,
+  GRABS = { off: 0.49 } as const,
+  BOLTS = { from: 2.5, to: 1.52, end: 1.6 } as const,
+  /** The picture goes back with it, so that the leap has room. */
+  GOES_BACK = { to: 0.88, by: 0.42 } as const,
+  /** Its arms as they lay over the box, and the spoon in its fist. */
+  LEANED = turnedRound(poseIn(CINDRAKE_WITH_THE_BOX, 23));
 /** In the middle of the leap, behind a blink. */
 const TURNS_OVER_IT = (LEAPS.crouch + LEAPS.lands) / 2;
 const bolts: Motion = {
@@ -60,13 +64,9 @@ const bolts: Motion = {
         },
         t,
       ),
-      chases = walks(
-        "voltkit",
-        { ...SPRINGS, facing: "left", pace: "run", ramp: 0.25 },
-        t,
-      ),
       over = clamp((t - LEAPS.crouch) / (LEAPS.lands - LEAPS.crouch)),
-      crouches = bump(t, -0.08, LEAPS.crouch + 0.04),
+      ready = ease(t, 0, LEAPS.crouch),
+      crouches = bump(t, 0, LEAPS.crouch + 0.06),
       grabs = bump(t, LEAPS.lands - 0.03, GRABS.off + 0.1);
     return {
       cindrake:
@@ -77,15 +77,27 @@ const bolts: Motion = {
               at: {
                 ...it.at,
                 x: mix(LEAPS.from, BOLTS.from, over),
-                y: it.at.y + 0.06,
+                y: it.at.y + 0.06 * ready,
               },
               lifted: LEAPS.high * 4 * over * (1 - over),
               legs: over > 0 ? tuckedLegs(over < 0.5 ? "right" : "left") : [],
-              arms: both(SIDE.farReaches, SIDE.reaches),
+              arms: armsThrough(
+                [
+                  { at: -1, arms: LEANED.arms! },
+                  {
+                    ...{ at: 0, over: LEAPS.crouch },
+                    arms: both(SIDE.farReaches, SIDE.reaches),
+                  },
+                ],
+                t,
+              ),
               // (In the paw toward us, whichever way it looks.)
-              spoon: { arm: "armR", turn: over < 0.5 ? 60 : -60 },
+              spoon: {
+                arm: "armR",
+                turn: over < 0.5 ? mix(LEANED.spoon!.turn, 60, ready) : -60,
+              },
               act(s) {
-                s.shut(winksAt(t, [TURNS_OVER_IT]));
+                s.shut(winksAt(t, [0.06, TURNS_OVER_IT]));
                 s.squash(1 + 0.1 * crouches, 1 - 0.14 * crouches);
                 leansBack(s, -16 * (1 - 2 * over) * (over > 0 ? 1 : 0));
               },
@@ -98,30 +110,30 @@ const bolts: Motion = {
                 s.move(0, -0.4 * Math.abs(Math.sin(t * 16)) * runs.goes);
               },
             },
-      voltkit: {
-        ...{ stares: true, at: floor(chases.along, 2.05) },
-        legs: chases.legs,
-        act(s) {
-          chases.act(s);
-          s.p.ears.rotation -= 0.12 * chases.goes;
-        },
-      },
     };
   },
   scene: ({ t }, still, { box }) => ({
-    lens: trucked(still.lens, mix(0.1, -0.5, ease(t, 0.3, 1.5))),
+    lens: nearer(
+      trucked(still.lens, -0.55 * ease(t, 0.3, 1.5)),
+      mix(1, GOES_BACK.to, ease(t, 0, GOES_BACK.by)),
+    ),
     things: t < LEAPS.lands ? [box(9, onBench(BOX_FIRST.x))] : [],
   }),
 };
 
-/** Runs with the box; behind it Voltkit runs, and leaps for the box, arms out:
+/** Runs with the box; Voltkit runs into the picture behind it, and leaps for the box, arms out:
  *  one short leap at life's speed. It is late: down on both feet, one stumbling
  *  step, and the box is gone. */
-const LUNGES = { crouches: 0.5, off: 0.6, down: 0.95, stumbles: 1.08 } as const,
-  STANDS = 1.4;
+const LUNGES = {
+    crouches: 0.56,
+    off: 0.66,
+    down: 1.0,
+    stumbles: 1.12,
+  } as const,
+  STANDS = 1.44;
 /** How far each goes in the shot, in units: the box is always just ahead. */
 const FLEES = { from: 1.55, to: 1.0 } as const,
-  CHASES = { from: 2.5, off: 2.08, down: 1.78, stands: 1.7 } as const,
+  CHASES = { from: 3.5, off: 2.08, down: 1.78, stands: 1.7 } as const,
   LEAP_HIGH = 0.15;
 /** The picture goes faster than they do, so that Mossloth, who sits where it
  *  sat, is out of it before the cut. */
@@ -200,23 +212,25 @@ const lunges: Motion = {
 /** Shot 26: afraid of where that box is going. Its face first; then backward,
  *  step by step, away from it, its eyes on it all the way and one nut held to
  *  its chest. Its hip knocks the bag, which drops, and one nut rolls on. */
-const FEARS = { from: 0.3, starts: 3.74, ends: 4, on: 0.35 } as const,
+const FEARS = { from: 0.34, starts: 3.74, ends: 3.94, on: 0.35 } as const,
   STEPS_BACK = { from: 1.72, to: 2.35 } as const,
   BAG_FALLS = {
     /** It starts, both paws fly up, and the bag out of them onto the bench. */
-    ...{ from: 0.14, to: 0.42, high: 0.12, aside: 0.17 },
+    ...{ starts: 0.1, from: 0.24, to: 0.52, high: 0.12, aside: 0.2 },
     /** Where they had it, ahead of its chest: past its face, never behind
      *  its head. */
-    chest: { x: 3.45, y: 1.7, up: 0.14 },
+    chest: { x: 3.47, y: 1.78, up: 0.13 },
+    /** So far up its paws take it before they let go, in rig units. */
+    raised: 6,
     /** Its paws are up, and at its chest with the nut it kept. */
-    ...{ flung: 0.24, chested: 0.52 },
+    ...{ flung: 0.34, chested: 0.62 },
   } as const,
   /** Mossloth notices that its back leans on nothing any more. */
   ROCKS = { from: 0.15, over: 0.4 } as const;
 /** The nut jumps out as the bag lands, goes over the bench's edge between the
  *  two of them, and rolls on along the floor. */
 const NUT_JUMPS = {
-  ...{ from: 0.42, floor: 0.74, stops: 1.24 },
+  ...{ from: 0.52, floor: 0.82, stops: 1.27 },
   top: { x: 3.4, y: 0.9, up: BENCH.tall + 0.24 },
   lands: { x: 3.02, y: 1.95, up: 0 },
   high: 0.13,
@@ -242,6 +256,11 @@ function jumpingNut(t: number): Place {
   };
 }
 const HUGS_IT = [arm("armL", SIDE.farHolds), arm("armR", SIDE.holds)],
+  /** Both paws under it, thrown up. */
+  UP_WITH_IT = [
+    arm("armL", { upper: 68, fore: 104 }),
+    arm("armR", { upper: 52, fore: 92 }),
+  ],
   LET_GO = [
     arm("armL", { upper: 82, fore: 118 }),
     { ...arm("armR", { upper: 60, fore: 100 }), nut: ONE_NUT },
@@ -266,7 +285,8 @@ const backsAway: Motion = {
           y: mix(STEPS_BACK.from, STEPS_BACK.to, k),
         };
       },
-      lets = bump(t, BAG_FALLS.from - 0.04, BAG_FALLS.from + 0.2);
+      throws = ease(t, BAG_FALLS.starts, BAG_FALLS.from),
+      lets = bump(t, BAG_FALLS.starts, BAG_FALLS.from + 0.24);
     return {
       pyranda: {
         at: { ...at, x: steps.along, y: stands(t).y },
@@ -276,13 +296,27 @@ const backsAway: Motion = {
           steps.act(s);
           leansBack(s, 5 * ease(t, 0.12, 0.45) + 3 * lets);
           s.squash(1 - 0.03 * lets, 1 + 0.05 * lets);
+          s.p.ears.y -= 1.6 * lets;
         },
         ...(t < BAG_FALLS.from
-          ? { bag: true, arms: HUGS_IT }
+          ? {
+              ...{ bag: true, bagLower: -BAG_FALLS.raised * throws },
+              arms: armsThrough(
+                [
+                  { at: -1, arms: HUGS_IT },
+                  {
+                    ...{ at: BAG_FALLS.starts, arms: UP_WITH_IT },
+                    over: BAG_FALLS.from - BAG_FALLS.starts,
+                  },
+                ],
+                t,
+              ),
+            }
           : {
               arms: armsThrough(
                 [
-                  { at: -1, arms: LET_GO },
+                  { at: -1, arms: UP_WITH_IT },
+                  { at: BAG_FALLS.from, arms: LET_GO, over: 0.08 },
                   {
                     ...{ at: BAG_FALLS.flung, arms: still("pyranda").arms! },
                     over: BAG_FALLS.chested - BAG_FALLS.flung,
@@ -310,7 +344,8 @@ const backsAway: Motion = {
           ? [
               ready.bag({
                 x: mix(chest.x, stays.x, k) - aside * 4 * k * (1 - k),
-                y: mix(chest.y, stays.y, k),
+                // (Before its paws until it is clear of its face.)
+                y: mix(chest.y, stays.y, ease(k, 0.3, 1)),
                 up:
                   mix(chest.up, stays.up, k) +
                   high * 4 * k * (1 - k) +

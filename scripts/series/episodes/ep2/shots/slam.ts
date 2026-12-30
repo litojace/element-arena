@@ -1,5 +1,6 @@
 /** The burning nut and the oven's door: shot 37. */
 import { arm, both, FRONT } from "../../../engine/arm-poses";
+import { tailBetween } from "../../../engine/tail-moves";
 import { TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import type { Actor } from "../cast/actors";
@@ -59,6 +60,7 @@ const OFF_THE_BENCH = {
   /** On its seat it slides on, toward us. */
   ...{ slides: { by: 0.6, takes: 0.65 } },
 } as const;
+const SITS_FROM = 0.72;
 /** The picture follows it down and to the left, so many pixels. */
 const TILTS = { from: 0.35, to: 0.75, by: 200, left: 175 } as const,
   /** And with it as it slides: all of it stays in the picture. */
@@ -112,8 +114,10 @@ function cindrakeAt(age: number): Actor {
               fore: mix(mix(150, 24, ease(age, 0.6, 0.85)), 166, looks),
             }),
           ],
-    ...{ tail: k < 1 ? TAILS.streams : TAILS.low, flame: 0.85 },
-    ...(k === 1 ? { sits: 1 } : {}),
+    tail: tailBetween(TAILS.streams, TAILS.low, ease(k, 0.7, 1)),
+    flame: 0.85,
+    // (Its legs come forward before it lands on its seat.)
+    ...(k > SITS_FROM ? { sits: ease(k, SITS_FROM, 1) } : {}),
     gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down-right" : undefined,
     rim: { from: 160, wide: 50, color: "#ffb347", power: bump(age, 0, 1) },
     act(s) {

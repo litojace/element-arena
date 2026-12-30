@@ -99,17 +99,17 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   23: [["scaly feet shift", 0.1, 0.4, "far"]],
   24: [
-    ["box torn off the bench", 0.35, 0.65, "beside"],
-    ["Voltkit runs after it: soft paws", 0.4, 1.4, "far"],
-    ["Cindrake is off with the box: soft paws", 0.4, 1.4, -15],
+    ["box torn off the bench", 0.44, 0.74, "beside"],
+    ["Cindrake is off with the box: soft paws", 0.49, 1.4, -15],
   ],
+  25: [["Voltkit runs after it: soft paws", 0, 0.6, "far"]],
   25.5: [
     ["Cindrake runs on: soft paws", 0, 1.6, "far"],
     ["one rap of the spoon on the lid", 1.82, 2, "beside"],
   ],
   26: [
-    ["paper bag drops", 0.42, 0.72, "beside"],
-    ["one chestnut rolls and stops", 0.74, 1.24, "beside"],
+    ["paper bag drops", 0.52, 0.82, "beside"],
+    ["one chestnut rolls and stops", 0.82, 1.27, "beside"],
     ["Pyranda backs away: soft paws", 0.3, 1.3, "far"],
   ],
   27: [

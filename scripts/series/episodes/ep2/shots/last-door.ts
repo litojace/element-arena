@@ -17,7 +17,6 @@ import { alongBench, fromFront, skimming } from "../clips/lenses";
 import {
   BOX_FIRST,
   CINDRAKE_STANDS,
-  VOLTKIT_FROZE,
   MOSSLOTH,
   floor,
   onBench,
@@ -64,20 +63,18 @@ const BEHIND_THE_BOX: readonly Actor[] = [
     ...{ lifted: 0.12, arms: both(FRONT.belly) },
   },
 ];
-/** The knocks, and "...Angry butter." in the same picture. The plank is what it
- *  is about, and whose moss is beside it: all of that face is in it. */
+/** From the lean on the box to the leap over it, 21 to 24, there is no cut:
+ *  the picture only comes a little nearer all the time. The plank is what it is
+ *  about, and whose moss is beside it: both of them are whole in it. */
 const AT_THE_KNOCKS = fromFront(onBench(2.27), {
-  ...{ focal: 4900, aside: 0.8, on: { x: 578, y: 1235 } },
+  ...{ focal: 4400, aside: 0.8, on: { x: 600, y: 1235 } },
 });
-/** So much nearer the picture comes in 22, and as much again in 23. */
+/** So much nearer the picture comes in each of these shots. */
 export const KNOCKS_NEAR = 0.02;
+/** The view so many of them have come to. */
+export const knocksAfter = (shots: number) =>
+  nearer(AT_THE_KNOCKS, (1 + KNOCKS_NEAR) ** shots);
 const STOPPED_AT = onBench(BOX_FIRST.x - 0.55);
-/** At the picture's right edge, only its ear and one mitt in it. */
-const FROZE_TOO: Actor = {
-  ...{ id: "voltkit", facing: "down", mood: "surprised", mouth: "small" },
-  ...{ gaze: "left", at: VOLTKIT_FROZE, tail: TAILS.low },
-  arms: both(FRONT.out, FRONT.hangs),
-};
 
 /** Four knocks, each a smaller word than the last, up from the plank. */
 export const KNOCKS_AT = [0.3, 0.8, 1.25, 1.55] as const;
@@ -162,11 +159,14 @@ export const LAST_DOOR = [
     who: [cindrake(20)],
   }),
   posed(21, {
-    lens: fromFront(onBench(2.13), { focal: 5300, on: { x: 540, y: 1240 } }),
-    who: [atTheBox(21), mossloth(22)],
+    lens: AT_THE_KNOCKS,
+    who: [
+      { ...atTheBox(21), at: STOPPED_AT },
+      { ...mossloth(22), mood: "gentle" },
+    ],
   }),
   posed(22, {
-    lens: AT_THE_KNOCKS,
+    lens: knocksAfter(1),
     ...{ words: KNOCKS, still: 2.2 },
     who: [
       {
@@ -179,12 +179,10 @@ export const LAST_DOOR = [
         ...{ mood: "surprised", mouth: "small", flame: 0.8 },
       },
       mossloth(22),
-      FROZE_TOO,
     ],
   }),
-  // (No cut: 22 goes on.)
   posed(23, {
-    lens: nearer(AT_THE_KNOCKS, 1 + KNOCKS_NEAR),
-    who: [{ ...atTheBox(23), at: STOPPED_AT }, mossloth(22), FROZE_TOO],
+    lens: knocksAfter(2),
+    who: [{ ...atTheBox(23), at: STOPPED_AT }, mossloth(22)],
   }),
 ];

@@ -94,7 +94,6 @@ export const BOX_SLIDES: Spot = { x: -0.45, y: BENCH.lane };
 export const BAG: Spot = { x: 3.45, y: 0.8 };
 /** Two steps behind Mossloth's heel, and before it. */
 export const LONE_NUT: Spot = { x: 2.08, y: 2.72 };
-/** Where the knocks stop Voltkit, and it runs from. */
 export const VOLTKIT_FROZE = { x: 3.5, y: 1.95, up: 0 } as const;
 /** Where its spark leaves it; and where the wave of flour then took it. */
 export const VOLTKIT_SHOOTS: Spot = { x: 0.92, y: 1.95 };
