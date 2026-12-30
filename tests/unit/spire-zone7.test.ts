@@ -1071,13 +1071,14 @@ describe("the boss floor (floor 70: the Ascendant Storm Twins, in the Conductor 
 });
 
 /**
- * Play-test by simulation, as the zones below: a Normal bot raider alone,
- * with the blessings it would hold by then on a climb from floor 61 (none
- * on 61).
+ * Play-test by simulation: the human-like hand the Spire is measured with
+ * (docs/spire-climbs.md), alone, with the blessings it would hold by then on
+ * a climb from floor 61 (none on 61).
  */
 function playFloor(floor: number, seed: number) {
   seeded(seed * 7919);
   const a = createSpireArena("SIM" + seed, 7);
+  a.standInLevel = "human";
   a.add("p0", "P0", "halcyra");
   a.configureSpire({ startFloor: floor, ceiling: floor });
   a.start();
@@ -1096,15 +1097,14 @@ function playFloor(floor: number, seed: number) {
   return a.raid.spire!.best >= floor;
 }
 describe("play-test (bot raiders vs zone 7)", () => {
-  it("floor 61 is often cleared solo with no blessings; floor 69 less often, but sometimes", () => {
+  it("floor 61 is cleared solo with no blessings nearly always; floor 69 far less often, but it is no wall", () => {
     const seeds = Array.from({ length: 24 }, (_, i) => i + 1);
     const rate = (floor: number) =>
       seeds.filter((s) => playFloor(floor, s)).length / seeds.length;
     const first = rate(61),
       last = rate(69);
-    expect(first).toBeGreaterThanOrEqual(0.5);
-    expect(first).toBeLessThan(1);
-    expect(last).toBeGreaterThan(0);
+    expect(first).toBeGreaterThanOrEqual(0.9);
+    expect(last).toBeGreaterThan(0.2);
     expect(last).toBeLessThan(first);
   }, 180_000);
 });

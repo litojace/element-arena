@@ -109,6 +109,17 @@ function fight(
   return { a, echo, me };
 }
 
+describe("apps 1.0 to 1.2", () => {
+  it("know every ordinary blessing there is: a seat without rares gets no other", () => {
+    // Their own list; Leeching Strikes left with 2.0 and is never dealt.
+    const known = [
+      ...["keen", "stoneskin", "leech", "fleet", "focus", "surge"],
+      ...["rally", "harvest", "bastion", "wake"],
+    ];
+    for (const id of SPIRE_COMMON_IDS) expect(known).toContain(id);
+  });
+});
+
 describe("blessing hooks", () => {
   it("Keen Edge: more damage to Echoes", () => {
     const plain = fight(),
@@ -123,14 +134,6 @@ describe("blessing hooks", () => {
     me.hp = 150;
     a.damage(me, 20, echo.id);
     expect(150 - me.hp).toBeCloseTo(20 * SPIRE_TUNING[1].power * 0.9, 5);
-  });
-  it("Leeching Strikes: heals for a share of the damage dealt", () => {
-    const { a, echo, me } = fight({ leech: 1 });
-    me.hp = 50;
-    echo.hp = 500;
-    a.damage(echo, 40, me.id);
-    const dealt = 500 - echo.hp;
-    expect(me.hp - 50).toBeCloseTo(dealt * 0.03, 5);
   });
   it("Harvest: heals when you finish an Echo", () => {
     const { a, echo, me } = fight({ harvest: 1 });

@@ -116,8 +116,6 @@ const ICONS: Record<SpireCommonId, string> = {
   keen: '<path d="M5 19 19 5M14 5h5v5M5 14l5 5"/>',
   stoneskin:
     '<path d="M12 3 19 6v6c0 4-3 7-7 9-4-2-7-5-7-9V6Z"/><path d="M9 12h6"/>',
-  leech:
-    '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/><path d="M10 14h4M12 12v4"/>',
   fleet: '<path d="M4 12h9M4 8h6M4 16h6M13 6l7 6-7 6"/>',
   focus: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M10 3h4"/>',
   surge: '<path d="M13 3 6 14h5l-1 7 7-11h-5Z"/>',

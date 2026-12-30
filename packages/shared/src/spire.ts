@@ -1742,7 +1742,6 @@ export const spireCourtCap = (partySize: number) =>
 export type SpireCommonId =
   | "keen"
   | "stoneskin"
-  | "leech"
   | "fleet"
   | "focus"
   | "surge"
@@ -1777,15 +1776,6 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
     text: "Take {v} less damage.",
     tag: "Defense",
     values: [0.1, 0.18, 0.25],
-    unit: "percent",
-  },
-  leech: {
-    name: "Leeching Strikes",
-    text: "Heal for {v} of the damage you deal.",
-    tag: "Healing",
-    // 5, 9 and 12% until 2.0, when it was worth +15 points of a climb, twice
-    // the next ordinary card: everybody's one right answer.
-    values: [0.03, 0.05, 0.07],
     unit: "percent",
   },
   fleet: {

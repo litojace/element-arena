@@ -995,7 +995,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         alone: this.heroes().length === 1,
         rares: this.raresKnown(p.id)
           ? spireRaresFor({
-              heal: kitHeals(this.kit(p)) || !!owned.leech || !!owned.harvest,
+              heal: kitHeals(this.kit(p)) || !!owned.harvest,
               pet: this.petAwake(p),
             })
           : [],
@@ -1141,8 +1141,6 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         // (A raid counts damage to its boss itself.)
         const mine = this.raid.contributions?.[source.id];
         if (mine && target.echo) mine.damage += dealt;
-        const leech = blessing(this, source, "leech");
-        if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
         if (harvest && before > 0 && target.hp <= 0 && source.hp > 0) {
           const healed = fullHealthOf(source, this.mode) * harvest;

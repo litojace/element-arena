@@ -945,7 +945,7 @@ describe("the boss floor (floor 10: the Ascendant Cragmuff)", () => {
     const before = last;
     const s = a.raid.spire!;
     // Blessings from earlier floors are still held.
-    s.blessings.p0 = { keen: 1, stoneskin: 1, leech: 1, focus: 1, fleet: 1 };
+    s.blessings.p0 = { keen: 1, stoneskin: 1, wake: 1, focus: 1, fleet: 1 };
     for (const id of heroes) a.acknowledgeInstructions(id);
     for (const id of heroes) a.pickRite(id, s.offers[id][0]);
     toPlaying(a);
@@ -977,12 +977,6 @@ describe("the boss floor (floor 10: the Ascendant Cragmuff)", () => {
     s.blessings.p0 = { keen: 1, stoneskin: 1 };
     expect(hit(boss, p.id)).toBeCloseTo(plain * 1.1, 4);
     expect(hit(p, boss.id)).toBeCloseTo(taken * 0.9, 4);
-    // Leeching Strikes heal on the boss too.
-    s.blessings.p0 = { leech: 1 };
-    boss.hp = 9999;
-    p.hp = 50;
-    a.damage(boss, 40, p.id);
-    expect(p.hp).toBeGreaterThan(50);
     // Focus (skill cooldowns) and Fleet Step (the dash, read by prediction).
     s.blessings.p0 = { focus: 1, fleet: 1 };
     expect(
