@@ -1,7 +1,9 @@
 /**
- * Voltkit under a pole, all four round it, like a frightened koala: the belly
- * pressed up against the wood, both arms from the shoulders and both legs from
- * the hips over its top, and the head hanging back to look at us. The rig has
+ * Voltkit under a pole, all four round it, like a frightened koala: the hips
+ * up against the wood, the neck a little lower under the weight of his head,
+ * which hangs back to look at us. The near arm and leg go up in front of the
+ * pole, the far two behind it (the Blender desk's pose, 30 Dec); each hand
+ * closes over its top (grip.ts). The rig has
  * no view of a body on its back, so that is drawn here in its own fur; the
  * head and the tail are the rig's.
  *
@@ -31,6 +33,9 @@ import type { Rooted } from "../engine/tails";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
+import { FOOT } from "./foot";
+import { POLE } from "./furniture";
+import { drawTipsOver, drawTouch, tipsOver, type Rod } from "./grip";
 import { drawBentLeg, drawGrownLeg } from "./leg";
 import { drawStaticFur } from "./static-fur";
 
@@ -43,7 +48,8 @@ export interface Cling {
 }
 /** Still: a scene lets it shiver from there. */
 export const CLINGS: Cling = {
-  neck: { x: -20.6, y: 25.8, turn: -1.95 },
+  // (As high as the wood lets it: a lamp hangs on the wall behind.)
+  neck: { x: -20.6, y: 23.2, turn: -1.95 },
   tail: { bends: [-14, -34, -30, 4, 50] },
 };
 
@@ -63,21 +69,36 @@ const HEAD: readonly Part[] = [
   ...(["earFar", "head", "ears", "eyes", "flame"] as const),
 ];
 
-/** Its arms, from one shoulder's height, and where they hold on: the far one
- *  comes up between the cheek and the near one, which leaves the body well
- *  past the scarf. */
+/** How he hangs, in radians round his hips: the neck lower than those. */
+const SLOPE = { turn: -0.07, x: 14, y: 4 } as const;
+/** Where a spot of his body is, as he hangs. */
+function hung<At extends Point>(at: At): At {
+  const cos = Math.cos(SLOPE.turn),
+    sin = Math.sin(SLOPE.turn),
+    x = at.x - SLOPE.x,
+    y = at.y - SLOPE.y;
+  return {
+    ...at,
+    x: SLOPE.x + x * cos - y * sin,
+    y: SLOPE.y + x * sin + y * cos,
+  };
+}
+
+/** Its arms, from their shoulders to where they hold on, pulled straight: the
+ *  far one comes up between the cheek and the near one, which leaves the body
+ *  well past the scarf. */
 const ARMS = {
   far: {
     arm: "armR",
-    from: { x: -10.4, y: 8.6 },
-    paw: { x: -12.6, y: -3.6 },
+    from: { x: -11.4, y: 9.2 },
+    paw: { x: -12.4, y: -3.7 },
     /** Out from behind its head, where it can be seen. */
     elbow: -1,
   },
   near: {
     arm: "armL",
-    from: { x: -7.4, y: 10.2 },
-    paw: { x: -3.6, y: -3.2 },
+    from: { x: -7.2, y: 9.3 },
+    paw: { x: -4.6, y: -3.3 },
     elbow: 1,
   },
 } as const satisfies Record<
@@ -96,19 +117,21 @@ interface Leg {
 const LEGS = {
   far: {
     leg: "legR",
-    from: { x: 16.6, y: 7.9 },
-    knee: { x: 19.2, y: 4.6 },
-    ankle: { x: 19.2, y: 0.4 },
+    from: { x: 16.6, y: 6.8 },
+    knee: { x: 18.8, y: 3 },
+    ankle: { x: 19.2, y: -1.2 },
     sole: Math.PI + 0.08,
   },
   near: {
     leg: "legL",
-    from: { x: 12.2, y: 10 },
-    knee: { x: 12.4, y: 5.8 },
-    ankle: { x: 11.4, y: 1.6 },
+    from: { x: 12.2, y: 7.2 },
+    knee: { x: 11.4, y: 3 },
+    ankle: { x: 11.8, y: -1.2 },
     sole: Math.PI - 0.12,
   },
 } as const satisfies Record<string, Leg>;
+/** Half as wide as a foot is, in rig units. */
+const HALF_FOOT = FOOT.half * BODY_ART_IN_RIG;
 /** A leg from its hip over its knee to its sole, against the game's. */
 const longOf = (...[hip, knee, ankle]: [Point, Point, Point]) =>
   (Math.hypot(knee.x - hip.x, knee.y - hip.y) +
@@ -119,11 +142,12 @@ const longOf = (...[hip, knee, ankle]: [Point, Point, Point]) =>
  *  bottom at the right. */
 const TORSO: Torso = {
   bottom: { x: 19, y: 15 },
-  ...{ high: 35.5, back: 12.4, belly: 12.4, turn: -Math.PI / 2 },
+  ...{ high: 35.5, back: 12.4, belly: 12.4 },
+  turn: -Math.PI / 2 + SLOPE.turn,
 };
 /** Its legs come out of it toward the beam. */
 const UP: Point = { x: 0, y: -1 };
-const TAIL_ROOT: Point = { x: 15.4, y: 17 };
+const TAIL_ROOT = hung({ x: 15.4, y: 17 });
 const DOWN: Point = { x: 0, y: 1 };
 /** From how it stands to how it hangs, in radians. */
 const TAIL_TURN = 0.9;
@@ -159,6 +183,10 @@ export async function paintCling() {
         x: p.x + x * s,
         y: p.y + y * s,
       });
+      const rod: Rod = {
+        top: p.y - POLE.thick / 2,
+        foot: p.y + POLE.thick / 2,
+      };
       const leg = (
         { leg, from, knee, ankle, sole }: Leg,
         lies: "across" | "behind",
@@ -194,6 +222,9 @@ export async function paintCling() {
         on.save();
         on.translate(p.x, p.y);
         on.scale(s, s);
+        on.translate(SLOPE.x, SLOPE.y);
+        on.rotate(SLOPE.turn);
+        on.translate(-SLOPE.x, -SLOPE.y);
         put(on, picture);
         on.restore();
       };
@@ -206,7 +237,7 @@ export async function paintCling() {
       const builtArm = (way: keyof typeof ARMS) => {
         const { arm, from, paw, elbow } = ARMS[way],
           { upper, fore, half } = BONES.voltkit,
-          joint = own(from),
+          joint = own(hung(from)),
           ends = twoBones(
             joint,
             own(paw),
@@ -228,20 +259,32 @@ export async function paintCling() {
         };
         studio.limbsDrawn.push(limb);
         if (!isLeftOut(studio, "voltkit", arm))
-          drawBuiltArm(c, { ...bent, lies, at: "side", lean: 0, bare: true });
+          drawBuiltArm(c, {
+            ...{ ...bent, lies, at: "side", lean: 0, bare: true },
+            bendsOver: way === "near",
+          });
         markLimb(studio, p, limb);
         return bent;
       };
-      // (The far ones come up on our side of the wood too: behind it, a paw
-      // over its top would lie there with no arm to it.)
-      put(c, pole);
-      builtArm("far");
+      const farArm = builtArm("far");
       leg(LEGS.far, "behind");
+      put(c, pole);
+      drawTouch(c, rod, s, tipsOver("voltkit", farArm.paw, rod, s));
+      drawTouch(c, rod, s, {
+        ...{ a: own(hung(ARMS.near.from)), b: own(ARMS.near.paw) },
+        half: farArm.wide / 2,
+      });
+      drawTouch(c, rod, s, {
+        ...{ a: own(LEGS.near.knee), b: own(LEGS.near.ankle) },
+        half: HALF_FOOT * s,
+      });
+      if (!isLeftOut(studio, "voltkit", ARMS.far.arm))
+        drawTipsOver(c, "voltkit", farArm.paw, rod, s);
       drawHangingTail(studio, p, at.tail);
       markTail(studio, p, own(TAIL_ROOT), DOWN);
       drawTorso(c);
       leg(LEGS.near, "across");
-      const neck = own(at.neck);
+      const neck = own(hung(at.neck));
       if (p.fluff) {
         const middle = {
           x: neck.x + Math.sin(at.neck.turn) * 15 * s,
@@ -251,7 +294,7 @@ export async function paintCling() {
       }
       builtArm("near");
       if (!studio.figures.necksAreBare()) onBody(scarf)(c);
-      laid(HEAD, "head", at.neck);
+      laid(HEAD, "head", hung(at.neck));
       markFace(studio, p, { ...neck, turn: at.neck.turn });
       studio.figures.drawAgain();
       studio.built?.push({ p, view: c.getTransform(), torso: TORSO });

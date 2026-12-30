@@ -31,6 +31,24 @@ export function drawCreases(
   c.restore();
 }
 
+/** One that bends over a thing, away from us: its round end is a knuckle, in
+ *  the shade past its bend, and its tips are out of sight. */
+const KNUCKLE = { from: 0, dark: 0.55 } as const;
+export function drawKnuckle(
+  c: CanvasRenderingContext2D,
+  { shade }: LimbFur,
+  half: number,
+) {
+  const turns = c.createLinearGradient(0, KNUCKLE.from, 0, half);
+  turns.addColorStop(0, `${shade}00`);
+  turns.addColorStop(1, shade);
+  c.save();
+  c.globalAlpha *= KNUCKLE.dark;
+  c.fillStyle = turns;
+  c.fillRect(-half * 2, KNUCKLE.from, half * 4, half * 2);
+  c.restore();
+}
+
 /** Mossloth's claws from the front, as the game writes them, about the end of
  *  the arm they grow from: they hook to the picture's right. */
 const CLAWS = new Path2D(

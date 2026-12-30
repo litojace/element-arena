@@ -23,7 +23,7 @@ import {
 import { crookOf } from "./crook";
 import { openShoulder } from "./open-shoulder";
 import { LIMB_FURS, type ShoulderAt } from "./furs";
-import { drawClaws, drawCreases, drawTufts } from "./paw-marks";
+import { drawClaws, drawCreases, drawKnuckle, drawTufts } from "./paw-marks";
 import { drawFadingIn, part, pathOf, runOf } from "./polyline";
 import { layFur, type Lies } from "./limb-fur";
 
@@ -50,6 +50,8 @@ export interface BuiltArm extends BentArm {
   only?: "forearm" | "crook" | "flank" | "root" | "line";
   /** Nothing it wears covers its shoulder, as a scarf else does. */
   bare?: boolean;
+  /** Its paw bends over a thing, away from us: no tips are seen, nor creases. */
+  bendsOver?: boolean;
   /** Its whole line, up to the shoulder too: over what is not its own fur. */
   inked?: boolean;
 }
@@ -142,7 +144,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
           : { who, at: arm.at, lean: arm.lean, root },
     });
     if (claws) drawTufts(c, fur, jointed);
-    else atPaw(() => drawCreases(c, fur, half));
+    else atPaw(() => (arm.bendsOver ? drawKnuckle : drawCreases)(c, fur, half));
     c.restore();
   };
   const ink = (line: readonly Point[]) => {
