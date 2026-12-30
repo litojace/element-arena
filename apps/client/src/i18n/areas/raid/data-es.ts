@@ -279,9 +279,9 @@ const lines: Lines<typeof raidData> = {
     "Fizz lleva la carga + y Crackle la −, y cada jugador queda marcado + o −. Solo los golpes del signo contrario descargan a un gemelo (el mismo signo rebota). Descarga a los dos antes de que se acabe: sepárense, o el gemelo cargado se sobrecarga.",
   "raid.attack.short-circuit": "Cortocircuito",
   "raid.attack.short-circuit.summary":
-    "Pónganse juntos sobre el rayo sobrecargado para repartir la descarga.",
+    "Súbete al rayo sobrecargado: la descarga se reparte entre quienes estén encima.",
   "raid.attack.short-circuit.tip":
-    "Los gemelos sobrecargan su enlace: un rayo grueso que no se puede saltar. Quienes estén encima cuando dispare reparten la descarga; si no hay nadie, el arco cruza toda la cancha. Pónganse encima juntos.",
+    "Los gemelos sobrecargan su enlace: un rayo grueso que no se puede saltar. Quienes estén encima cuando dispare reparten la descarga; si no hay nadie, el arco cruza toda la cancha. Pónganse encima juntos. (Sin equipo: súbete tú, la descarga es pequeña.)",
   "raid.attack.umbral-prism": "Prisma Umbrío",
   "raid.attack.umbral-prism.summary":
     "Pásale la luz al jugador marcado antes de que el prisma se rompa.",
@@ -522,7 +522,7 @@ const lines: Lines<typeof raidData> = {
     "La Carga Espejo marca a Fizz con + y a Crackle con −, y a cada jugador con + o −: solo el signo contrario descarga a un gemelo (el mismo signo rebota), así que sepárense y descarguen a los dos antes de que se acabe el tiempo, o el cargado se sobrecarga. En solitario, tu signo cambia a mitad. Salta el Rayo Enlace y sal de los dos carriles de carga.",
   "raid.chapter.ascendant.storm-twins.2": "Sobrecarga",
   "raid.chapter.ascendant.storm-twins.2.objective":
-    "Compartan el Cortocircuito. Ojo con la carga que cambia.",
+    "Aguanta el Cortocircuito sobre el rayo. Ojo con la carga que cambia.",
   "raid.chapter.ascendant.storm-twins.2.detail":
     "Un Cortocircuito sobrecarga el enlace: un rayo grueso que no se puede saltar. Pónganse encima juntos para repartir la descarga o el arco cruzará toda la cancha; el suelo donde la repartieron se vuelve estático, así que salgan. Con dos jugadores en pie, los ataques siguen durante una Carga Espejo; con tres, los dos gemelos lanzan cada cadena y trueno. Una Carga Gemela puede convertirse a medio camino en un Rayo Enlace: el nuevo aviso se muestra entero. Van por quien se agacha a reanimar.",
   "raid.chapter.ascendant.storm-twins.3": "Tormenta Ascendida",

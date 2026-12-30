@@ -580,6 +580,8 @@ export const raidUi = {
     "Short Circuit — hold on the beam! {on}/{all} sharing · {n}s",
   "raid.cue.short":
     "Short Circuit — stand on the thick beam together! {on}/{all} on it · {n}s",
+  "raid.cue.shortHoldAlone": "Short Circuit — hold on the beam! {n}s",
+  "raid.cue.shortAlone": "Short Circuit — get on the thick beam! {n}s",
   "raid.cue.mirrorDone":
     "Mirror Charge — your twin is discharged. Keep clear · {n}s",
   "raid.cue.mirror":

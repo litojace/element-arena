@@ -276,9 +276,9 @@ const lines: Lines<typeof raidData> = {
     "Fizz mang điện + và Crackle mang điện −, còn mỗi người raid được gắn + hoặc −. Chỉ đòn từ dấu ngược mới xả điện một đứa (dấu giống bị đẩy ra). Xả điện cả hai trước khi hết giờ: chia nhau ra, không thì đứa còn điện sẽ quá tải.",
   "raid.attack.short-circuit": "Đoản Mạch",
   "raid.attack.short-circuit.summary":
-    "Cùng đứng trên tia quá tải để chia cú giật.",
+    "Bước lên tia quá tải: ai đứng trên đó thì chia nhau cú giật.",
   "raid.attack.short-circuit.tip":
-    "Hai đứa nạp quá tải dải nối: một tia dày không nhảy qua được. Ai đứng trên tia khi nó phóng sẽ chia nhau cú giật; không ai đứng thì điện phóng khắp sân. Cùng nhau đứng lên đó.",
+    "Hai đứa nạp quá tải dải nối: một tia dày không nhảy qua được. Ai đứng trên tia khi nó phóng sẽ chia nhau cú giật; không ai đứng thì điện phóng khắp sân. Cùng nhau đứng lên đó. (Một mình: tự đứng lên tia, cú giật chỉ nhẹ thôi.)",
   "raid.attack.umbral-prism": "Lăng Kính Bóng Tối",
   "raid.attack.umbral-prism.summary":
     "Chuyền ánh sáng cho người bị đánh dấu trước khi lăng kính vỡ.",
@@ -513,7 +513,7 @@ const lines: Lines<typeof raidData> = {
     "Nạp Điện Gương gắn + cho Fizz và − cho Crackle, và + hoặc − cho mỗi người raid: chỉ dấu ngược mới xả điện một đứa (dấu giống bị đẩy ra), nên chia nhau ra và xả cả hai trước khi hết giờ, không thì đứa còn điện sẽ quá tải. Một mình thì dấu của bạn đổi giữa chừng. Nhảy qua Dải Sét Nối và rời cả hai làn lao.",
   "raid.chapter.ascendant.storm-twins.2": "Quá Tải",
   "raid.chapter.ascendant.storm-twins.2.objective":
-    "Cùng gánh Đoản Mạch. Coi chừng cú lao đổi hướng.",
+    "Đứng trên tia Đoản Mạch. Coi chừng cú lao đổi hướng.",
   "raid.chapter.ascendant.storm-twins.2.detail":
     "Đoản Mạch nạp quá tải dải nối: một tia dày không nhảy qua được. Cùng đứng lên đó để chia cú giật, không thì điện phóng khắp sân; chỗ đất vừa gánh điện sẽ thành tĩnh điện, nên bước ra. Còn hai người đứng thì đòn vẫn tới trong Nạp Điện Gương; còn ba người thì cả hai đứa cùng tung mỗi chuỗi sét và sấm vỗ. Song Sinh Lao Tới có thể giữa chừng đổi thành Dải Sét Nối: cảnh báo mới hiện đầy đủ. Chúng săn người đang quỳ hồi sinh.",
   "raid.chapter.ascendant.storm-twins.3": "Bão Thăng Hoa",

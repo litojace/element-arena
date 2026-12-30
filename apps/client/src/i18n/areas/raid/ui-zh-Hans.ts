@@ -491,6 +491,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.theTwin": "其中一只",
   "raid.cue.shortHold": "短路！站稳在光束上！{on}/{all} 分摊中 · {n} 秒",
   "raid.cue.short": "短路！一起站到粗光束上！{on}/{all} 已站上 · {n} 秒",
+  "raid.cue.shortHoldAlone": "短路！站稳在光束上！{n} 秒",
+  "raid.cue.shortAlone": "短路！快站到粗光束上！{n} 秒",
   "raid.cue.mirrorDone": "镜像充能：你要打的那只已放电。离远点 · {n} 秒",
   "raid.cue.mirror":
     "镜像充能：你是 {sign}，打 {twin}（{twinSign}）{hits}/{need} · {n} 秒",

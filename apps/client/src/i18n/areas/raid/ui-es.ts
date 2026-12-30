@@ -589,6 +589,8 @@ const lines: Lines<typeof raidUi> = {
     "¡Cortocircuito: aguanta en el rayo! {on}/{all} compartiendo · {n}s",
   "raid.cue.short":
     "¡Cortocircuito: pónganse juntos en el rayo grueso! {on}/{all} encima · {n}s",
+  "raid.cue.shortHoldAlone": "¡Cortocircuito: aguanta en el rayo! {n}s",
+  "raid.cue.shortAlone": "¡Cortocircuito: súbete al rayo grueso! {n}s",
   "raid.cue.mirrorDone":
     "Carga Espejo: tu gemelo está descargado. Apártate · {n}s",
   "raid.cue.mirror":
