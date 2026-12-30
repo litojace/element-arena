@@ -501,21 +501,21 @@ Business and Professions Code (AB 2426).
 
 On 2.0's branch, so that all of it goes up in the merge of 2.0, never before.
 
-1. Fill in the legal name, and put the fingerprint the test then prints in
-   `tests/unit/legal-drafts.test.ts`. Take out the draft notice, the questions,
-   `data-legal-draft` and the `noindex` line, and write the date.
-2. Move it to `apps/client/public/terms.html`. Add `terms` to `PAGES` and to
-   the link rule in `apps/site/tools/legal-pages.mjs`, run it, and add the page
-   to the sitemap.
-3. Link it from the footers of the website, the Privacy page and the Support
-   page, and beside the privacy policy in the game.
-4. Publish the privacy page's new words with it (section 4): the same date.
-   Its first lines get the legal name too ("TussleTails is run by {NAME}, an
-   independent developer in the United States"): a new line, which the owner
-   sees and approves that day.
-5. Set `TERMS_VERSION` in `packages/shared/src/terms.ts` to that date. From
-   that deploy on, the 2.0 app and the browser game ask, and the links show.
-   `tests/unit/legal-drafts.test.ts` fails if only one of the two is done.
+The Terms and the privacy page are live since December 31, 2026
+([terms-of-use.md](terms-of-use.md)), without the coin packs. So 2.0 changes
+two live pages; it doesn't publish new ones.
+
+1. Bring the live pages' newer words into the two drafts (they say so in their
+   notice), and show the owner what then differs from the live pages. Put the
+   fingerprints the test prints in `tests/unit/legal-drafts.test.ts`.
+2. Move the words into `apps/client/public/terms.html` and `privacy.html`,
+   without the draft notice, the marks, the questions, `data-legal-draft` and
+   the `noindex` line. The name stays `{{LEGAL_NAME}}`, never written out.
+3. Put 2.0's day in both pages (twice in each).
+4. Run `node apps/site/tools/legal-pages.mjs` for the website's copies, and
+   delete the two drafts.
+5. Set `TERMS_VERSION` in `packages/shared/src/terms.ts` to that day: everyone
+   is asked again.
 6. Only then build the app that goes to Apple: it carries that date. An older
    build would never ask, and would show no link to the page.
 
