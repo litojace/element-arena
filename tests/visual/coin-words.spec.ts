@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { askReducedMotion, openPlaza, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { NO_SHOWER, startDateAt } from "./plaza-time";
 import { ISLAND, setInsets } from "./ui-measure";
 
 // A notice of coins shows the game's coin before the amount (owner, 30 Dec
@@ -89,6 +90,7 @@ for (const size of SIZES)
           (lang) => localStorage.setItem("ea-locale", lang),
           lang,
         );
+        await startDateAt(page, NO_SHOWER);
         const errors = await openPlaza(page);
         if (size.inset) await setInsets(page, size.inset);
         const words = MESSAGES[lang],
