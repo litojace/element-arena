@@ -2,7 +2,10 @@
 import { expect, test } from "vitest";
 import { FPS } from "../../scripts/series/engine/scene";
 import { EPISODE_1 } from "../../scripts/series/episodes/ep1/episode";
-import { SUBJECTS } from "../../scripts/series/episodes/ep1/subjects";
+import {
+  leastShown,
+  SUBJECTS,
+} from "../../scripts/series/episodes/ep1/subjects";
 
 test("every cut of episode 1 says what the shot after it is about", () => {
   const marked = SUBJECTS.map(({ at }) => Math.round(at * FPS));
@@ -17,4 +20,10 @@ test("a shot with nothing marked says what is there instead", () => {
 test("the marks stand in the film's order", () => {
   const at = SUBJECTS.map((it) => it.at);
   expect(at).toEqual([...at].sort((a, b) => a - b));
+});
+
+it("lets the number be a hair less than whole in one place alone", () => {
+  expect(leastShown("the number", 50)).toBe(0.88);
+  expect(leastShown("the label", 50)).toBe(0.9);
+  expect(leastShown("the number", 60)).toBe(0.9);
 });

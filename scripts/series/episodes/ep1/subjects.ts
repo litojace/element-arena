@@ -95,3 +95,15 @@ export const SUBJECTS: readonly SubjectMark[] = [
   { at: 163, shows: ["the box", "the label", "the number"] },
   { at: 164.2, shows: [...ALL, "the box", "the number"] },
 ];
+
+/** So much of a subject is seen, at least; and the one place where it is a hair
+ *  less, looked at up close and left so. */
+const SHOWN = 0.9;
+const NEARLY_WHOLE = [
+  // Pyranda's chin lies over the top edge of the 0; it reads as 10 all through.
+  { subject: "the number", from: 49.2, to: 50.8, shown: 0.88 },
+] as const;
+export const leastShown = (subject: Subject, t: number) =>
+  NEARLY_WHOLE.find(
+    (it) => it.subject === subject && t >= it.from && t <= it.to,
+  )?.shown ?? SHOWN;

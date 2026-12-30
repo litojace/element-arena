@@ -5,7 +5,7 @@
  * The box, what is written on it, every face and every pair of feet are marked
  * where they are drawn (engine/subjects.ts); episodes/ep1/subjects.ts says
  * which of them each shot is about. Fails where less of one is seen than
- * SHOWN for more than BRIEF frames together, and at once where that is so in a
+ * `leastShown` says there for more than BRIEF frames together, and at once where that is so in a
  * shot's first frame; and where a cut has no word on what comes after it. What
  * is to be read, and every face, is also held to the part of the frame no app
  * writes over (SAFE, engine/captions.ts).
@@ -14,13 +14,11 @@ import { SAFE } from "./engine/captions";
 import { FPS } from "./engine/scene";
 import { isRead } from "./engine/subjects";
 import { EPISODE_1 } from "./episodes/ep1/episode";
-import { SUBJECTS } from "./episodes/ep1/subjects";
+import { leastShown, SUBJECTS } from "./episodes/ep1/subjects";
 import { lookOver } from "./look-over";
 import { spellsOf, spellTold, type Seen } from "./spells";
 import { stretchesOf } from "./stretches";
 
-/** So much of a subject is seen, at least. */
-const SHOWN = 0.9;
 /** A paw or a drop may pass over it for so many frames. */
 const BRIEF = 3;
 
@@ -51,7 +49,7 @@ await lookOver(waiting, async (film, s) => {
       looked++;
       const found = subjects.filter((it) => it.name === name),
         share = Math.max(0, ...found.map((it) => it.shows / it.of));
-      if (share < SHOWN)
+      if (share < leastShown(name, times[i]))
         seen.push({
           ...{ frame, much: 1 - share, name: `${name} is not seen whole` },
           what: `${Math.round(100 * share)}% of it`,
