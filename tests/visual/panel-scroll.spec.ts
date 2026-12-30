@@ -198,7 +198,7 @@ const HUB_SCREENS: Screen[] = [
     },
   })),
   // The Spire's page (the last tile of the raid list), each tab.
-  ...(["climb", "floors", "blessings"] as const).map((tab) => ({
+  ...(["climb", "weekly", "floors", "blessings"] as const).map((tab) => ({
     name: `spire ${tab}`,
     root: HUB,
     open: async (page: Page) => {
