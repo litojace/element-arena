@@ -136,7 +136,7 @@ const rages: Motion = {
 /** (From where its nose led it in 44, past the bag and the cake before them;
  *  behind its lids, as it lands, it turns back to them.) */
 const LEAPS_UP = {
-  ...{ from: { x: 4.62, y: 0.98, up: 0 }, lands: 0.34, high: 0.42 },
+  ...{ from: { x: 4.82, y: 1.2, up: 0 }, lands: 0.34, high: 0.42 },
   turns: 0.38,
 } as const;
 /** Behind the bag, whose rim hides its paw in there; and a step aside, behind
