@@ -18,7 +18,7 @@ import { posed } from "./posed";
 const GLOOMY = dimmed(lampsOut(2), 0.68);
 const OUT = FRONT.out;
 /** Voltkit's: its end comes up where Pyranda's paw is. */
-const IN_ITS_PAW = { bends: [-14, -2, 12, 30, 58] };
+const IN_ITS_PAW = { bends: [-16, -4, 14, 40, 76] };
 /** Its paws are taken: the bag stands at its feet. */
 export const BAG_DOWN = floor(LINKED.pyranda - 0.3, 2.6);
 export const putDown = ({ bag }: Ready, at: Place = BAG_DOWN) => {

@@ -6,7 +6,7 @@
  * The vault is a checkout of the branch the locked videos are kept on.
  */
 import { execFileSync } from "node:child_process";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { FPS } from "../../../engine/scene";
 import { openStamps } from "../../../frame-stamps";
 import { ROOT } from "../../../page";
