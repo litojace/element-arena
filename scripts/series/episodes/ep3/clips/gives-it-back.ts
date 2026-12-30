@@ -76,7 +76,7 @@ const SHAKES_IT_OFF: Clip = {
   seconds: 1.4,
   moves(t, { who }, { hat, metal }) {
     const breath = ease(t, ...BREATHES) * (1 - ease(t, SHAKES_AT, 0.55)),
-      shake = swings(t, SHAKES_AT, 24, 5.5),
+      shake = swings(t, SHAKES_AT, 13, 4),
       tail = swungTail(SHAKEN, { right: 0.16 * shake, up: 0.1 * breath });
     return {
       things: [QUILT, ...flying(metal, t, 0.16 * shake), hatOnFloor(hat)],
@@ -165,7 +165,7 @@ const HAT_BACK_ON: Clip = {
   faces: { voltkit: [{ from: 0, mood: "gentle", gaze: "down" }] },
   moves(t, { who }, { hat }) {
     const k = ease(t, ...PUTS_ON),
-      lands = bump(t, PUTS_ON[1] - 0.05, PUTS_ON[1] + 0.2),
+      lands = bump(t, PUTS_ON[1] - 0.05, PUTS_ON[1] + 0.4),
       hangs = ease(t, 0.95, 1.25);
     return {
       who: changed(who, {
@@ -210,7 +210,7 @@ const BOLT_UP: Clip = {
   faces: { coilemur: [{ from: 0, mood: "happy" }] },
   moves(t, { who }) {
     const up = ease(t, ...SHOOTS),
-      over = 0.1 * swings(t, SHOOTS[1] - 0.04, 22, 7);
+      over = 0.1 * swings(t, SHOOTS[1] - 0.04, 13, 5);
     return {
       who: changed(who, {
         voltkit: { act: (s) => alive(s, t, 3.2, 0.7) },
@@ -221,7 +221,7 @@ const BOLT_UP: Clip = {
           arms: turning(both(FRONT.hangs), both(FRONT.startled), up),
           act(s) {
             alive(s, t, 2, 0.6);
-            s.move(0, -5 * bump(t, SHOOTS[0], 0.5));
+            s.move(0, -5 * bump(t, SHOOTS[0], 0.62));
           },
         },
       }),

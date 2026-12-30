@@ -25,11 +25,11 @@ export const A_VISITOR: Clip = {
   moves(t, { who }) {
     const { face, shut } = faceAt(t, LOOKS),
       joy = ease(t, SMILES_AT + 0.16, SMILES_AT + 0.42),
-      ducks = bump(t, SMILES_AT, SMILES_AT + 0.24),
+      ducks = bump(t, SMILES_AT - 0.06, SMILES_AT + 0.3),
       hop =
-        bump(t, SMILES_AT + 0.2, SMILES_AT + 0.52) +
-        0.7 * bump(t, 2.1, 2.38) +
-        0.5 * bump(t, 2.42, 2.68);
+        bump(t, SMILES_AT + 0.2, SMILES_AT + 0.62) +
+        0.7 * bump(t, 2.04, 2.42) +
+        0.5 * bump(t, 2.42, 2.76);
     return {
       who: [
         {

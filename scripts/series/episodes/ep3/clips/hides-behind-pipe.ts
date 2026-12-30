@@ -96,7 +96,7 @@ export const HIDES_BEHIND_PIPE: Clip = {
             alive(s, t, 3, 1);
             bows(s, -3 - 5 * bump(t, 0.05, 0.6));
             // It hops with joy: somebody came.
-            const hop = bump(t, 1.35, 1.65) + bump(t, 1.75, 2.05);
+            const hop = bump(t, 1.35, 1.77) + bump(t, 1.77, 2.19);
             s.move(0, -4 * hop);
             s.squash(1 - 0.03 * hop, 1 + 0.05 * hop);
           },
