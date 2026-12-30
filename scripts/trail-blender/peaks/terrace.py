@@ -9,7 +9,7 @@ import kit
 from kinds import LITTLE, PAVING, THING
 from kit import Shape, hue
 from paving import flags, round_floor
-from terraces import climb
+from terraces import bed, climb
 
 from . import palette as P
 from .land import DECK, SKY_TERRACE, stone
@@ -44,6 +44,7 @@ def deck(terrain, stop):
     x1 = terrain.x1
     flags(terrain, DECK, x1, lambda x: DECK_FRONT + 0.2 - float(terrain.road_y(x)), lambda x: DECK_BACK - float(terrain.road_y(x)), 13, 0.92, tones, 720)
     s = Shape("terrace-wall", 2)
+    bed(s, SKY_TERRACE, x1, hue(P.JOINT, worn=0, vary=0), PARAPET)
     # its near wall, in three courses under a coping
     for j in range(3):
         x = DECK - s.rnd.uniform(0, 0.2)

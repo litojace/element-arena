@@ -30,6 +30,14 @@ def sink(t, z, x, y, rough):
     return np.where((x > t.west) & (y > t.back), -0.75 - (y - t.back) * 4, z)
 
 
+def bed(s, t, x1, joint, wall):
+    """What the terrace's slabs lie on, and the core of its far wall, `wall`
+    high: the sky would show through their joints."""
+    x0, y0, y1 = t.west + 0.05, t.front + 0.15, t.back + 0.20
+    s.use(joint).box(((x0 + x1) / 2, (y0 + y1) / 2, -0.17), (x1 - x0, y1 - y0, 0.30), 0.01)
+    s.box(((x0 + x1) / 2, t.back + 0.12, wall / 2 - 0.02), (x1 - x0, 0.08, wall), 0.01)
+
+
 def climb(s, t, y, half, stone):
     """Three steps up from the road between two low walls; `stone(n)` is what
     they are cut from, 2 the palest."""

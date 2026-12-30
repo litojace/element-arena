@@ -5,9 +5,9 @@ import math
 import kit
 import lamps
 from kinds import PAVING, THING
-from kit import Shape
+from kit import Shape, hue
 from paving import flags
-from terraces import climb
+from terraces import bed, climb
 
 from . import palette as P
 from .land import DECK, RING_DECK
@@ -103,6 +103,7 @@ def deck(terrain, stop):
     mid = lambda x: float(terrain.road_y(x))
     flags(terrain, DECK, x1, lambda x: RING_DECK.front + 0.10 - mid(x), lambda x: RING_DECK.back - mid(x), 9, 1.25, [P.steel(0), P.steel(2), P.steel(0), P.steel(1)], 830, 0.016)
     s = Shape("ringDeck", 5)
+    bed(s, RING_DECK, x1, hue(P.JOINT, worn=0, vary=0), 0.26)
     f = RING_DECK.front
     x = DECK
     while x < x1:

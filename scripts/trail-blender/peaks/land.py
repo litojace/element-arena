@@ -97,7 +97,7 @@ class Mount:
             x0, x1 = max(t.x0, a - 0.2), b + 0.2
             cobbles(t, x0 + (0.4 if a > 0 else 0), x1 - 0.4, tones, 711, 0.20, 0.016, 0.03)
             flags(t, x0, x1, lambda x: half(x) + 0.03, lambda x: 3.05 - float(t.road_y(x)), 7, 0.42, tones, 712, 0.016, 0.0, 0.03, whole)
-            flags(t, x0, x1, lambda x: -3.9 - float(t.road_y(x)), lambda x: -half(x) - 0.03, 8, 0.48, tones, 713, 0.018, 0.0, 0.03, whole)
+            flags(t, x0, x1, lambda x: -4.9 - float(t.road_y(x)), lambda x: -half(x) - 0.03, 11, 0.48, tones, 713, 0.018, 0.0, 0.03, whole)
 
     def litter(self, shapes, placements):
         meadow.drifts(self.t, shapes, placements, self.open, 34, seed=714, rows=((440, 520), (690, 765)), size=(0.5, 1.0))
