@@ -7,7 +7,7 @@ import { bows, leansBack } from "../../ep2/cast/leaning";
 import { SPARED, type Actor } from "../../ep3/cast/roof-actors";
 import { upright, type Thing } from "../../ep3/roof/placed-art";
 import { facing } from "../lake/views";
-import { curtainLight, emberCurtain } from "../props/ember-curtain";
+import { curtainLight } from "../props/ember-curtain";
 import { paintFrostBreath } from "../props/frost";
 import { milkIce } from "../props/milk-ice";
 import { REEDS_IN, reedsOnIce } from "../props/race-finds";
@@ -18,16 +18,16 @@ import type { LakeShot } from "./shot";
 import { dozes, HERE, leaning, MIDDLE } from "./stopped-trying";
 import { walks } from "./walking";
 
-const STANDS = { ...HERE, seen: { view: { above: ABOVE } } };
+export const STANDS = { ...HERE, seen: { view: { above: ABOVE } } };
 /** The eye is low when the sky is to be seen. */
-const LOW = 2.5;
+export const LOW = 2.5;
 /** Asleep from here to the morning. */
-const sleeps = (more: Partial<Actor> = {}) =>
+export const sleeps = (more: Partial<Actor> = {}) =>
   leaning({ act: dozes(1), ...more });
 
 /** Down on the ice, both soles flat on Mossloth's belly, all of it leaning away
  *  from there. (Facing left.) */
-const PUSHES_OFF: LegPose[] = [
+export const PUSHES_OFF: LegPose[] = [
   {
     ...{ leg: "legR", hip: { x: -4.5, y: HIPS.up - 1.7 } },
     foot: { x: -18, y: HIPS.up + 9 },
@@ -39,17 +39,25 @@ const PUSHES_OFF: LegPose[] = [
     ...{ knee: 1, toes: -1, sole: 1.15, near: true },
   },
 ];
-const HANGS = { x: MIDDLE.x + 1.2, up: -0.17, tilt: 64 } as const;
+export const HANGS = { x: MIDDLE.x + 1.2, up: -0.17, tilt: 64 } as const;
 /** From where it leaves the rope round the box to its mitts, in cm from the
  *  box: along its front, and under Mossloth's chin. */
 const ROPE = { from: [-26.5, -11], to: [80, -33] } as const;
 const FROSTED = [frostOn(STANDS, FROST_LEFT)];
-const rope: Thing = (lens) => [
-  upright(lens, tautRope(ROPE.from, ROPE.to), {
-    ...{ at: { ...HERE, y: MIDDLE.y + 0.02 }, layer: 170, spared: SPARED },
-  }),
-];
-const pulls = (more: Partial<Actor> = {}): Actor => ({
+/** Its other end so many cm further to the right and lower. */
+export const ropeTo =
+  (right = 0, lower = 0): Thing =>
+  (lens) => [
+    upright(
+      lens,
+      tautRope(ROPE.from, [ROPE.to[0] + right, ROPE.to[1] + lower]),
+      {
+        ...{ at: { ...HERE, y: MIDDLE.y + 0.02 }, layer: 170, spared: SPARED },
+      },
+    ),
+  ];
+const rope = ropeTo();
+export const pulls = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "voltkit", facing: "left", tilt: HANGS.tilt, legs: PUSHES_OFF },
   at: { x: HANGS.x, y: MIDDLE.y, up: HANGS.up },
   arms: both({ upper: 70, fore: 90 }, { upper: 62, fore: 90 }),
@@ -61,20 +69,26 @@ const pulls = (more: Partial<Actor> = {}): Actor => ({
 });
 
 /** Where Glacelle has breathed all round Mossloth and the box. */
-const MILK = milkIce({ x: MIDDLE.x + 0.3, y: MIDDLE.y, wide: 2.7, deep: 2.2 });
+const MILK_AT = { x: MIDDLE.x + 0.3, y: MIDDLE.y, wide: 2.7, deep: 2.2 };
+/** So much of it is laid, from the box out. */
+export const milkLaid = (k: number) =>
+  milkIce({ ...MILK_AT, wide: MILK_AT.wide * k, deep: MILK_AT.deep * k });
+const MILK = milkLaid(1);
 /** Before the box's left end, and Glacelle on the other side of the fire. */
-const P = { x: MIDDLE.x - 0.94, y: MIDDLE.y + 0.12, up: 0 } as const,
+export const P = { x: MIDDLE.x - 0.94, y: MIDDLE.y + 0.12, up: 0 } as const,
   FIRE = { x: P.x - 0.42, y: P.y + 0.16, up: 0 } as const,
   G = { x: P.x - 1.76, y: MIDDLE.y, up: 0.16 } as const;
+/** Voltkit's back is to Pyranda's. */
+export const BACK_TO_BACK = { ...P, x: P.x - 0.53, y: P.y - 0.08 } as const;
 /** Where Voltkit steps back to as it lets go of the rope. */
-const LET_GO = { x: MIDDLE.x + 1.75, y: MIDDLE.y, up: 0 } as const;
-const LOW_FIRE = { high: 0.3, seed: 7 } as const;
-const stands = (above = ABOVE) => {
+export const LET_GO = { x: MIDDLE.x + 1.75, y: MIDDLE.y, up: 0 } as const;
+export const LOW_FIRE = 0.3;
+export const stands = (above = ABOVE) => {
   const at = { ...HERE, seen: { view: { above } } },
     { box, things } = boxStands(at);
   return { box, things: [...things, frostOn(at, FROST_LEFT), MILK] };
 };
-const reaches = (more: Partial<Actor> = {}): Actor => ({
+export const reaches = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "pyranda", facing: "left", at: P, tail: TAILS.stiff },
   arms: both({ upper: 66, fore: 94 }, { upper: 84, fore: 108 }),
   ...more,
@@ -129,7 +143,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
   {
     shot: 39,
     lens: facing(25.55, 5.3, { y: MIDDLE.y, feet: 1110, down: ABOVE }),
-    staged: () => {
+    staged: ({ emberCurtain }) => {
       return {
         box: boxStands(STANDS).box,
         who: [
@@ -165,7 +179,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
   {
     shot: 41,
     lens: facing(P.x + 0.08, 1.5, { y: P.y, feet: 1180, down: ABOVE }),
-    staged: () => {
+    staged: ({ emberCurtain }) => {
       const { box, things } = stands();
       return {
         box,
@@ -177,7 +191,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
             act: (s) => bows(s, 7),
           }),
         ],
-        things: [...things, emberCurtain(FIRE, LOW_FIRE)],
+        things: [...things, emberCurtain(FIRE, { high: LOW_FIRE })],
         lights: [curtainLight(FIRE, 0.55)],
       };
     },
@@ -200,7 +214,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
           },
           {
             ...{ id: "voltkit", facing: "left", sits: 1, says: "half" },
-            at: { ...P, x: P.x - 0.53, y: P.y - 0.08 },
+            at: BACK_TO_BACK,
             tail: { bends: [-18, 0, 30, 70, 110] },
             arms: both({ upper: 14, fore: 52 }, { upper: 22, fore: 60 }),
           },

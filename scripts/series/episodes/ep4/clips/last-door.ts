@@ -20,6 +20,7 @@ import {
   DOORWAY,
   SET_DOWN,
   STEPPED_BACK,
+  PUSHED_BACK_TO,
 } from "../shots/last-door";
 import { shotOf, type LakeClip } from "./clip";
 import { floating } from "./floats";
@@ -284,7 +285,7 @@ const ROUND_IT: LakeClip = {
 const BLOCK = {
   behind: { x: DOOR.x + 0.02, y: DOOR.y - 0.5 },
   shown: { x: 13.88, y: BEFORE + 0.2 },
-  kept: { x: DOOR.x, y: DOOR.y - 0.1 },
+  kept: PUSHED_BACK_TO,
   ...{ out: 0.5, ting: 1.2, back: 3.55, there: 4.55 },
 } as const;
 const STILL_PERFECT: LakeClip = {

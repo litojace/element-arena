@@ -62,7 +62,7 @@ const IN_THE_AIR = { edge: 0 } as const;
  *  on its way down there. (A tail turns with the body.) */
 export const FLAT = {
   ...{ tilt: -78, up: -0.27, head: 62 },
-  tail: { bends: [-70, -70, -56, -20, 20], ...IN_THE_AIR },
+  tail: { bends: [-70, -72, -62, -30, 8], ...IN_THE_AIR },
 };
 export const FALLS = {
   tilt: -38,

@@ -4,6 +4,7 @@
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { toldMakers, type MadeThing } from "../../../continuity/told-maker";
 import { CLIPS } from "../clips/all";
+import { isPaintedClip } from "../clips/clip";
 import type { LakeShown } from "../lake-stage";
 import { createLakeProps, type LakeProps } from "../props/lake-props";
 import { LAKE_SHOTS } from "../shots/all";
@@ -50,6 +51,7 @@ export async function drawnEnds(
 ): Promise<[DrawnStill, DrawnStill] | undefined> {
   const props = await makeProps(),
     clip = CLIPS.find((it) => String(it.shot.shot) === name);
+  if (clip && isPaintedClip(clip)) return undefined;
   if (clip) {
     const { shot } = clip,
       still = shot.staged(props),

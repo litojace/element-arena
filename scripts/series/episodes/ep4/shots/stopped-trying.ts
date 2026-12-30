@@ -18,10 +18,10 @@ export const HERE = { ...MIDDLE, up: 0 } as const;
 /** Its near arm goes up and back, almost straight, the claws hung over the lid's
  *  end just right of the bow; the other arm on its belly. As the block-out
  *  measured it (block-out/scenes/ep4-asleep-on-the-box.json). */
-const CLAWS_OVER_THE_LID = both(
-  { upper: -14, fore: 74 },
-  { upper: -128, fore: -132 },
-);
+export const CLAWS_OVER_THE_LID = {
+  arms: both({ upper: -14, fore: 74 }, { upper: -128, fore: -132 }),
+  before: [armOver("armR", { solid: true })],
+};
 /** Its head sinks forward, its eyes shut so far. */
 export const dozes =
   (shut: number): Actor["act"] =>
@@ -35,7 +35,7 @@ export const leaning = (more: Partial<Actor> = {}): Actor => ({
   // (Drawn over that end, which it hides the back half of.)
   ...{ at: { x: MIDDLE.x + 0.55, y: MIDDLE.y - 0.14, up: 0 }, layer: 160 },
   mouth: "shut",
-  ...{ arms: CLAWS_OVER_THE_LID, before: [armOver("armR", { solid: true })] },
+  ...CLAWS_OVER_THE_LID,
   ...more,
 });
 /** It has sunk forward along that end, `far` of the way (0 to 1), its claws off

@@ -4,6 +4,7 @@ import { FRAME } from "../../../engine/camera";
 import { FPS } from "../../../engine/scene";
 import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
+import { createStudio } from "../../../engine/studio";
 import { tailSeen } from "../../../engine/tail-faults";
 import { everyFace, threeEars } from "../../ep3/clips/clip-faults";
 import { unnamedInClip } from "../../ep3/clips/named-faces";
@@ -16,7 +17,7 @@ import { cutShot } from "../plan/cut";
 import { createLakeProps } from "../props/lake-props";
 import { hourIn, numberIn } from "../shots/shot";
 import { CLIPS } from "./all";
-import type { LakeClip } from "./clip";
+import { isPaintedClip, type LakeClip, type PaintedClip } from "./clip";
 
 const jpeg = (canvas: HTMLCanvasElement) =>
   canvas.toDataURL("image/jpeg", 0.92);
@@ -99,6 +100,23 @@ async function openClip(fonts: FontUrls, name: string, clip: LakeClip) {
     },
   };
 }
+async function openPainted(
+  fonts: FontUrls,
+  name: string,
+  { shot, paints }: PaintedClip,
+) {
+  await loadFonts(fonts);
+  const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
+    studio = await createStudio([]),
+    box = await studio.box(numberIn(shot));
+  return {
+    seconds: cutShot(name).lasts,
+    frame(t: number) {
+      paints(t, { c, box, hour: hourIn(shot) });
+      return { url: jpeg(canvas), faults: [] as string[] };
+    },
+  };
+}
 /** A shot by its number. */
 export async function openMoving(fonts: FontUrls, name: string) {
   if (name === NAME_CARD) return openNameCard(fonts);
@@ -107,5 +125,7 @@ export async function openMoving(fonts: FontUrls, name: string) {
     throw new Error(
       `No clip of shot ${name}: ${CLIPS.map((it) => it.shot.shot).join(", ")}`,
     );
-  return openClip(fonts, name, clip);
+  return isPaintedClip(clip)
+    ? openPainted(fonts, name, clip)
+    : openClip(fonts, name, clip);
 }

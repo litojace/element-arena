@@ -5,17 +5,17 @@ import { TAILS } from "../../../engine/tail-poses";
 import { between } from "../../../engine/skeleton";
 import { clamp, ease, mix, swings } from "../../../engine/time";
 import { leansBack } from "../../ep2/cast/leaning";
-import type { Actor } from "../../ep3/cast/roof-actors";
+import type { Actor, DrawsOn } from "../../ep3/cast/roof-actors";
 import { raisedHead, withRaisedHead } from "../../ep3/props/raised-head";
 import { upright, type Thing } from "../../ep3/roof/placed-art";
 import { changed } from "../../ep3/clips/changed";
-import { SNOWMAN } from "../lake/map";
+import { DOOR, SNOWMAN } from "../lake/map";
 import { facing } from "../lake/views";
 import { glides } from "../props/glide";
 import { CARROT_ON } from "../props/race-finds";
 import { snowPuff } from "../props/snow-puff";
 import { frostedBox } from "../shots/box-stands";
-import { ABOVE, BEFORE, glacelle } from "../shots/last-door";
+import { ABOVE, BEFORE, blockInDoorway, glacelle } from "../shots/last-door";
 import {
   DIVES,
   GRABS,
@@ -104,7 +104,7 @@ const MISSES: LakeClip = {
       since = t - CLAP.at,
       clapped = since >= 0,
       down = ease(t, CLAP.dives, CLAP.at - 0.06),
-      into = ease(t, CLAP.at, CLAP.snow),
+      into = ease(t, CLAP.at + 0.3, CLAP.snow),
       claps = ease(t, 0.95, CLAP.at),
       box = frostedBox({
         x: MEETS.box + since * (clapped ? 1.95 : 0.95),
@@ -159,6 +159,14 @@ const MISSES: LakeClip = {
   },
 };
 
+/** Nothing of who comes up out of the snow shows lower than `up` over the
+ *  ground: the bank there is lower than a head is tall. */
+const hiddenBySnow =
+  (up: number, foot: number): DrawsOn =>
+  ({ c, p }) => {
+    const line = p.y - (up - foot) * p.tall;
+    c.clearRect(0, line, c.canvas.width, c.canvas.height);
+  };
 /** The hat comes down on the snowman; then Voltkit's head, then all of it. */
 const OUT = { hat: 0.1, head: 0.3, seen: 0.44, leaps: 0.94 } as const;
 const FINDS_A_CARROT: LakeClip = {
@@ -178,7 +186,8 @@ const FINDS_A_CARROT: LakeClip = {
         ...{ turn: HAT_ON_HAT.turn + 38 * (1 - falls) + 9 * rests, layer: 2 },
       }),
     ];
-    const comes = ease(t, OUT.head, OUT.seen);
+    const comes = ease(t, OUT.head, OUT.seen),
+      headUp = mix(-0.62, head.at.up, comes);
     const inSnow: Actor[] =
       t < OUT.head
         ? []
@@ -198,7 +207,8 @@ const FINDS_A_CARROT: LakeClip = {
           : [
               {
                 ...head,
-                at: { ...head.at, up: mix(-0.62, head.at.up, comes) },
+                at: { ...head.at, up: headUp },
+                before: [...(head.before ?? []), hiddenBySnow(0.04, headUp)],
                 act: (s) => {
                   s.shut(blinks(t, [0.5, 0.68], 0.14));
                   leansBack(s, 0);
@@ -232,6 +242,8 @@ const KICK = {
     bell: 2.2,
   } as const,
   ALONG = { fast: 2.3, box: 13.25, voltkit: 12.6 } as const;
+/** On our side of the bell and the post: neither hangs before a face. */
+const PAST_THE_BELL = -1.2;
 /** How high the boat's edge is there. */
 const boatAt = (x: number) => 0.5 + 0.26 * (x - 11);
 const IN_BY_THE_DOOR: LakeClip = {
@@ -240,13 +252,13 @@ const IN_BY_THE_DOOR: LakeClip = {
     voltkit: [{ from: 0, mood: "normal" }],
     pyranda: [{ from: 0, mood: "worried" }],
   },
-  moves(t, { who }) {
+  moves(t, { who }, { iceBlock }) {
     const [kicks] = who,
       since = t - KICK.touches;
     return {
       lens: facing(13.1, 2.9, { y: -2.6, feet: 1180, down: -1.4 }),
       doorOpen:
-        (0.45 + 0.4 * ease(t, KICK.in - 0.14, KICK.in)) *
+        (0.45 + 0.45 * ease(t, KICK.in - 0.3, KICK.in - 0.12)) *
         (1 - ease(t, KICK.in + 0.06, KICK.shut)),
       bellSwings: 12 * swings(t, KICK.bell, 21, 2.6),
       box: boxFlies(since),
@@ -256,7 +268,8 @@ const IN_BY_THE_DOOR: LakeClip = {
           : []),
         ...othersLeave(t),
       ],
-      things: [],
+      // (In by the door it goes over the block.)
+      things: [blockInDoorway(iceBlock)],
     };
   },
 };
@@ -266,7 +279,9 @@ function boxFlies(since: number) {
     before = since < 0;
   return {
     x,
-    y: before ? -3.9 + 1.3 * clamp(1 + since / 0.5) ** 2 : -2.6 + 4.4 * since,
+    y: before
+      ? mix(-3.9, PAST_THE_BELL, ease(since, -0.55, -0.12))
+      : PAST_THE_BELL + 2.6 * since,
     up: before
       ? onBoat + 0.18 * clamp(1 + since / 0.4) ** 2
       : Math.max(0, 1.19 + 1.1 * since - 5.4 * since ** 2),
@@ -283,22 +298,22 @@ function boxFlies(since: number) {
 function voltkitLeaps(t: number): Partial<Actor> {
   const flies = t - KICK.leaps,
     kicks = ease(t, 0.78, 1.04),
-    goesIn = ease(t, KICK.touches, KICK.in),
+    goesIn = ease(t, KICK.in - 0.18, KICK.in),
     x =
       t < KICK.touches
         ? ALONG.voltkit + ALONG.fast * (t - KICK.touches)
-        : mix(ALONG.voltkit, 14, (t - KICK.touches) / 0.5);
+        : mix(ALONG.voltkit, DOOR.x, (t - KICK.touches) / 0.36);
   return {
     at: {
-      x: Math.min(x, 14 + 0.5 * Math.max(0, t - KICK.in)),
+      x: Math.min(x, DOOR.x),
       y:
         t < KICK.touches
-          ? mix(-3.9, -2.6, ease(t, KICK.leaps, KICK.touches))
-          : mix(-2.6, -1.78, goesIn),
+          ? mix(-3.9, PAST_THE_BELL, ease(t, KICK.leaps, KICK.touches))
+          : mix(PAST_THE_BELL, DOOR.y - 0.36, goesIn),
       up:
         flies < 0
           ? boatAt(x)
-          : Math.max(0.05, 0.63 + 1.21 * flies - 1.74 * flies ** 2),
+          : Math.max(0.05, 0.63 + 1 * flies - 1.12 * flies ** 2),
     },
     tilt: -24 * kicks * (1 - 0.7 * goesIn),
     legs: legsBetween(walks("voltkit", GLIDES).legs, KICKS, kicks),

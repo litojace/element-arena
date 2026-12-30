@@ -89,9 +89,11 @@ export const blockStands =
     shadowUnder(lens, at, [66, 24]),
     upright(lens, iceBlock, { at, spared: SPARED }),
   ];
-/** Where Glacelle has pushed it back to, from the end of shot 21 on. */
+/** Where Glacelle has pushed it back to, from the end of shot 21 on: on our
+ *  side of the sill, so that the door shuts behind it. */
+export const PUSHED_BACK_TO = { x: DOOR.x, y: DOOR.y + 0.14 } as const;
 export const blockInDoorway = (iceBlock: LakeProps["iceBlock"]) =>
-  blockStands(iceBlock, { x: DOOR.x, y: DOOR.y - 0.1, up: 0 });
+  blockStands(iceBlock, { ...PUSHED_BACK_TO, up: 0 });
 /** Clear of whoever stands at the box: outside the nearer pictures. */
 export const PYRANDA = { x: 11.25, y: BEFORE, up: 0 } as const;
 const inLine = (

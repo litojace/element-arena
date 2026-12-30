@@ -6,7 +6,12 @@ import type { Hour } from "../lake/hours";
 import type { LakeShown } from "../lake-stage";
 import type { LakeProps } from "../props/lake-props";
 import { LAKE_SHOTS } from "../shots/all";
-import { isPainted, keyOf, type LakeShot } from "../shots/shot";
+import {
+  isPainted,
+  keyOf,
+  type LakeShot,
+  type PaintedShot,
+} from "../shots/shot";
 
 export type Still = ReturnType<LakeShot["staged"]>;
 export interface LakeClip {
@@ -22,10 +27,25 @@ export interface LakeClip {
     props: LakeProps,
   ): Partial<Omit<LakeShown, "actors">> & { who: readonly Actor[] };
 }
+/** One with nobody in it, painted straight into the picture. */
+export interface PaintedClip {
+  shot: PaintedShot;
+  paints(t: number, on: Parameters<PaintedShot["paints"]>[0]): void;
+}
+export type AnyClip = LakeClip | PaintedClip;
+export const isPaintedClip = (clip: AnyClip): clip is PaintedClip =>
+  "paints" in clip;
 /** The staged shot of that key: "04", "04a". */
 export function shotOf(key: string): LakeShot {
   const shot = LAKE_SHOTS.find((it) => keyOf(it) === key);
   if (!shot || isPainted(shot))
     throw new Error(`Clip: no cast is staged in shot ${key}`);
+  return shot;
+}
+/** And one that is painted. */
+export function paintedShotOf(key: string): PaintedShot {
+  const shot = LAKE_SHOTS.find((it) => keyOf(it) === key);
+  if (!shot || !isPainted(shot))
+    throw new Error(`Clip: shot ${key} is not a painted one`);
   return shot;
 }
