@@ -38,9 +38,10 @@ export const STAIRS: Block = {
   ...{ x0: -5.9, x1: -4.1, back: -3.7, front: -2.3, tall: 2.35 },
 };
 export const STAIRS_DOOR = { x0: -5.45, x1: -4.55, tall: 1.6 } as const;
-/** Glass all round, outside the left edge; its doors face the roof. */
+/** Glass all round, outside the left edge; its doors face the roof. As wide as
+ *  three heads side by side, ears and all. */
 export const ELEVATOR: Block = {
-  ...{ x0: -9.3, x1: -8.05, back: -1.2, front: 0.15, tall: 2.1 },
+  ...{ x0: -9.3, x1: -8.05, back: -1.2, front: 0.6, tall: 2.1 },
 };
 /** Coilemur's brick house: its front carries the five shadows. */
 export const HOUSE: Block = {

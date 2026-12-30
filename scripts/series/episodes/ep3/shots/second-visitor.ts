@@ -22,9 +22,8 @@ import type { RoofShot } from "./shot";
 const MORNING = { night: DAWN } as const;
 /** The cab's floor is so far over its foot. */
 const CAB_FLOOR = 0.1;
-/** Where Pyranda stands across the cab, so that its ear stays behind the
- *  glass. */
-const PYRANDA_AT = -0.205;
+/** Where each stands across the cab: ears and leaves clear of its frame. */
+const ACROSS = { mossloth: -0.67, voltkit: -0.3, pyranda: 0.04 } as const;
 /** The three in the glass cab: Voltkit in the middle, the 7 to us. (Pyranda's
  *  tail goes to the right: from the left its flame stays in the cab.) The two
  *  beside it wave with the paw that the box doesn't hide. */
@@ -33,19 +32,31 @@ export const riders = ({ hat, bag }: RoofThings, sunk: number): Actor[] => {
   return [
     {
       ...{ id: "mossloth", facing: "down", leaves: true, rides: true },
-      ...{ at: { x: -8.95, y: -0.89, up }, mood: "happy", mouth: "shut" },
+      ...{
+        at: { x: -8.95, y: ACROSS.mossloth, up },
+        mood: "happy",
+        mouth: "shut",
+      },
       arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
     },
     {
       ...{ id: "pyranda", facing: "down", rides: true, tail: TAILS.pleased },
-      ...{ at: { x: -8.85, y: PYRANDA_AT, up }, mood: "happy", mouth: "open" },
+      ...{
+        at: { x: -8.85, y: ACROSS.pyranda, up },
+        mood: "happy",
+        mouth: "open",
+      },
       arms: [arm("armL", FRONT.nut), arm("armR", FRONT.up)],
       // (Picked up again by the stairs, next to the elevator.)
       before: [bagOnArm(bag, "armL")],
     },
     {
       ...{ id: "voltkit", facing: "down", rides: true, tail: TAILS.pleased },
-      ...{ at: { x: -8.6, y: -0.53, up }, mood: "gentle", mouth: "shut" },
+      ...{
+        at: { x: -8.6, y: ACROSS.voltkit, up },
+        mood: "gentle",
+        mouth: "shut",
+      },
       arms: [arm("armL", FRONT.hangs), arm("armR", FRONT.up)],
       // (It put it back on in shot 53.)
       before: [hatOn(hat)],
@@ -59,7 +70,7 @@ const BOX_UNIT = 0.00594,
 /** On the cab's floor before Voltkit, whole behind the glass, square to the
  *  roof and drawn as that lens's eye sees it. */
 export const boxInCab = (sunk: number, { eye }: Lens) => {
-  const at = { x: -8.2, y: -0.53, up: CAB_FLOOR - sunk },
+  const at = { x: -8.2, y: ACROSS.voltkit, up: CAB_FLOOR - sunk },
     away = eye.x - at.x,
     degrees = (up: number) => (Math.atan2(up, away) * 180) / Math.PI;
   return {
