@@ -23,9 +23,10 @@ is an older one, before these mends.
 
 ## Filmed
 
-`film/filmed/shot-<shot>.mp4`, 47 clips, without words and sound. The join takes
-the single frames, which were too big to keep: to join, film again, or take the
-frames out of these clips (a second loss of quality).
+`film/filmed/shot-<shot>.mp4`, 47 clips, without words and sound, 720 x 1280:
+good for a draft. The join takes the single frames at full size, which were too
+big to keep (they are in the session's scratchpad, `k/`, as long as its container
+lives), so a final cut films these shots again.
 
 | Shots                                              | Filmed on                                                |
 | -------------------------------------------------- | -------------------------------------------------------- |
