@@ -5,7 +5,7 @@
  * hopping on the spot are reasons: a person decides, this only lists.
  */
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
-import { orItDies } from "./or-it-dies";
+import { orItDies } from "../../../or-it-dies";
 
 const found = await withServer(() =>
   withFilmPage((page) =>

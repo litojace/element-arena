@@ -6,7 +6,7 @@
  */
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
-import { orItDies } from "./or-it-dies";
+import { orItDies } from "../../../or-it-dies";
 
 /** So many looks a second. */
 const LOOKS = 4;

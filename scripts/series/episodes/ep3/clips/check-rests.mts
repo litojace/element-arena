@@ -9,7 +9,7 @@
 import { parseArgs } from "node:util";
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
-import { orItDies } from "./or-it-dies";
+import { orItDies } from "../../../or-it-dies";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,

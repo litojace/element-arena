@@ -8,7 +8,7 @@
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { spellsOf, spellTold } from "../../../spells";
-import { orItDies } from "./or-it-dies";
+import { orItDies } from "../../../or-it-dies";
 
 const module = moduleUrl("scripts/series/episodes/ep3/clips/trembles-page.ts");
 let [spots, wrong] = [0, 0];

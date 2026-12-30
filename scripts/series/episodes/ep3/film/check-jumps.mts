@@ -8,20 +8,8 @@
  * frame of each shot and paints nothing: who hides behind something is named
  * too. The wire, the tail's load, the towel and the sheet are not in it.
  */
-import { readFileSync, writeFileSync } from "node:fs";
-import { readRows } from "../../../continuity/council-table";
-import { drawnTable } from "../../../continuity/drawn-table";
-import { optionIn } from "../../../continuity/options";
-import { reportCuts } from "../../../continuity/report";
-import { COUNCIL_MAP as map } from "../council-map";
+import { checkCuts } from "../../../continuity/check-cuts";
+import { COUNCIL_MAP } from "../council-map";
 import { readStaged } from "./read-staged";
 
-const args = process.argv.slice(2),
-  table = optionIn(args, "--table"),
-  drawn = optionIn(args, "--drawn"),
-  stretches = await readStaged();
-if (drawn) writeFileSync(drawn, drawnTable(stretches.flat(), map));
-const plan = table
-  ? { rows: readRows(readFileSync(table, "utf8")), map }
-  : undefined;
-if (!reportCuts(stretches, { plan })) process.exitCode = 1;
+await checkCuts(readStaged, COUNCIL_MAP);

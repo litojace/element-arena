@@ -1,7 +1,5 @@
 /** In the page: a clip, moment by moment. For film-clip.mts. */
-import type { CharacterId } from "@arena/shared";
 import { FRAME } from "../../../engine/camera";
-import type { FaceTable } from "../../../engine/faces";
 import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
 import { tailSeen } from "../../../engine/tail-faults";
@@ -11,17 +9,10 @@ import { createRoofStage } from "../roof-stage";
 import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
 import { SCENERY } from "../scenery/all";
 import { CLIPS } from "./all";
+import { everyFace, threeEars } from "./clip-faults";
 import { unnamedInClip } from "./named-faces";
 import { withPaces } from "./paces";
 
-/** What its still needs and what the clip adds. */
-const everyFace = (still: FaceTable, more: FaceTable): FaceTable =>
-  Object.fromEntries(
-    (Object.keys(still) as CharacterId[]).map((id) => [
-      id,
-      [...(still[id] ?? []), ...(more[id] ?? [])],
-    ]),
-  );
 /** A scenery shot (scenery/), as a clip: nobody is in it to have a fault. */
 async function openScenery(fonts: FontUrls, name: string) {
   await loadFonts(fonts);
@@ -48,16 +39,6 @@ export const openMoving = (fonts: FontUrls, which: string) =>
   /^\d+$/.test(which)
     ? openClip(fonts, Number(which))
     : openScenery(fonts, which);
-
-/** An ear may be turned outward only from the front or behind, where each half
- *  of the drawing has one: from the side that makes three of two. */
-const threeEars = (who: readonly Actor[]) =>
-  who
-    .filter(
-      ({ facing, turned }) =>
-        turned?.ears && (facing === "left" || facing === "right"),
-    )
-    .map(({ id }) => `${id} has three ears: \`turned.ears\` from the side`);
 
 export async function openClip(fonts: FontUrls, number: number) {
   const clip = CLIPS.find((it) => it.shot.shot === number);
