@@ -33,15 +33,22 @@ for (const size of [
     await expect(
       page.locator(".welcome-gate canvas, [data-gate-champion], .gate-motes"),
     ).toHaveCount(0);
-    // Behind the form the sky and the ship stand still; only the crew beside
-    // it moves (docs/welcome-deck.md).
-    expect(
-      await page
-        .locator(".deck-sky, .deck-clouds, .deck-ship")
+    // Behind the form the sky and the ship move; nobody aboard does
+    // (docs/welcome-deck.md).
+    const motions = (selector: string) =>
+      page
+        .locator(selector)
         .evaluateAll((layers) =>
           layers.map((layer) => getComputedStyle(layer).animationName),
-        ),
-    ).toEqual(["none", "none", "none"]);
+        );
+    expect(await motions(".deck-sky, .deck-clouds, .deck-ship")).toEqual([
+      "deck-sky",
+      "deck-clouds",
+      "deck-ship",
+    ]);
+    expect(new Set(await motions(".deck-crew, .deck-crew img"))).toEqual(
+      new Set(["none"]),
+    );
     const card = await box(page, ".gate-card");
     expect(inside(card, { x: 0, y: 0, ...size })).toBe(true);
     expect(
