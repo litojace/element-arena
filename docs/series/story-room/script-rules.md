@@ -146,6 +146,7 @@ For every new pose, and for every finished scene at 3 to 4x and picture by pictu
 3. **Beside the model.** For each new pose or unusual angle, the picture beside the Blender puppet from the same camera. Each difference is named and measured (place of the joint, angle, length, contact) and called a must, a could, or meant as style. No puppet beside it: the note says "not compared".
 4. **Beside life.** How a real red panda, sloth, mouse, octopus sits, crawls, lands, holds; for a small dragon, a lizard's body. The cute style may simplify, never contradict.
 5. **From picture to picture.** The same body before and after, also over a seam between two takes: size, lengths, pose, place, tail. The seam guard (episode 1's session) helps, the eye decides. The owner found two such jumps on December 30: Voltkit at the end of episode 1, Cindrake landing by the box in episode 2.
+6. **What points where, and why.** At 4x, in each pose: which way does every flame, drop, leaf and strap point, and what makes it point there? Heat goes up, weight goes down, motion trails back. No cause, no direction: a must. ("A flame rises", in "What moves, burns and falls".)
 
 **Style stays, and stands over realism:** no thumb, two creases, Mossloth's three claws, arms at most 1.1 times their length, the box and the looks as approved, the 18 locked looks. This member corrects a drawing, it never redesigns a character.
 
@@ -241,6 +242,7 @@ The owner's rules (December 29, 2026, PT), after episode 2's oven stretch. For e
 
 1. **Fire, lightning and every skill** are the game's own 2.0 effects, alive, streaming back along the motion. No still, painted fire anywhere in the picture, not in a lamp or a hearth either.
    - **A flame starts small and grows** (the owner on episode 2, December 30, 2026, PT): spark, lick, hold, blaze; about a second for a nut, longer for something bigger. Its light on floor and faces and its sound grow with it, in the same steps. Nothing burns from one picture to the next, except in a blast. **The look:** a strip of 12 pictures a second from the spark to the blaze, with the loudness beside it.
+   - **A flame rises** (the owner on episode 3's crawl, December 30, 2026, PT; all of us had passed it). Its root sits on the very end of what burns; its tips go up in the picture whatever the angle of the tail, torch or nut. When its bearer moves, they lean away from the motion, a little late, and stand up again at the stop. Never over the bearer's own fur, never toward the way of travel.
 2. **What flies doesn't stop before it hits.**
    - **What falls gets faster until something stops it**, at life's speed (the owner, December 30, 2026, PT, on episode 1's box before Sloth Time). Each picture's step is longer than the last; over a cut it goes on at the speed it had, never from rest again. No slow motion for the drama of it.
    - **Slow begins when the skill begins, not before.** Full speed up to the picture in which the bubble closes, slow from the next one: only so one sees what the skill does. Checked in a strip of every picture, 30 a second.
