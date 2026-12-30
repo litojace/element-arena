@@ -390,6 +390,19 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       of every shot: `renders/ep1-cut-8e-first-last-1.jpg` to `-7.jpg`; the
       frames on both sides of every cut: `renders/ep1-cut-8e-cuts-1.jpg` to
       `-8.jpg`. Nobody has listened to it
+- [x] Gate 2, cut 8f: `renders/ep1-gate2-moving-cut-8f.mp4` (29 Dec, 2:50.8):
+      8e, mended. When the camera goes nearer, whoever stood beside the subject
+      is still there: 0:11.2 to 0:21.8 is one picture of two. Pyranda's flame is
+      alive (`engine/living-flame.ts`). A face says what its owner wants, and the
+      one who doesn't speak listens (the `faces` of each scene). The trip has its
+      own trees (`places/pine-bend.ts`); the box in the air has its own shade. A
+      figure clipped behind the table has to be hidden by the table, or
+      `places/treehouse.ts` throws: past its edge Pyranda was once cut flat. A
+      caption in two sentences breaks between them (`engine/captions.ts`, from
+      episode 3). The first and last frame of every shot:
+      `renders/ep1-cut-8f-first-last-1.jpg` and on; twelve pictures a second of
+      what the story room asked for: `renders/ep1-cut-8f-strip-*.jpg`. Nobody has
+      listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)

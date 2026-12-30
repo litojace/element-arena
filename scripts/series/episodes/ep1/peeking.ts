@@ -75,9 +75,10 @@ export const PEEKING: SceneScript = {
     pyranda: [{ from: 0, mood: "gentle" }],
   },
   camera: [
-    // The ball, a nut, the table's edge: what goes on at the box is not seen.
-    { at: 0, until: 0, view: { x: 773, y: 521, zoom: 5.5 } },
-    { at: 0, until: PEEK.toEar, view: { x: 773, y: 522, zoom: 5.6 } },
+    // The ball, a nut, the table's edge: what goes on at the box is not seen;
+    // nor is the dark floor below the rug.
+    { at: 0, until: 0, view: { x: 773, y: 516, zoom: 5.5 } },
+    { at: 0, until: PEEK.toEar, view: { x: 773, y: 517, zoom: 5.6 } },
     // And back out, all of them whole: it stays so to the end.
     cut(PEEK.toEar, { x: 642, y: 462, zoom: 2.4 }),
   ],
