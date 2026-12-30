@@ -86,7 +86,7 @@
   height: 20px;
   margin-right: 5px;
   vertical-align: -5px;
-  color: #c9b2ff;
+  color: var(--mode-spire);
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-rites
