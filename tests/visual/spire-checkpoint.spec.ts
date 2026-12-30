@@ -240,7 +240,8 @@ for (const s of SIZES)
         "Blessing locked in",
       );
       // Locked in, every tile disabled: each stays opaque (the arena never
-      // shows through it) and only its badge and words dim.
+      // shows through it). What is on the two left behind dims; the one
+      // picked stays bright.
       const tiles = page.locator(".rites-screen [data-raid-rite]");
       await expect(
         page.locator(".rites-screen [data-raid-rite]:enabled"),
@@ -250,15 +251,20 @@ for (const s of SIZES)
           els.map((e) => Number(getComputedStyle(e).opacity)),
         ),
       ).toEqual([1, 1, 1]);
-      for (const part of [".cc-art", ".cc-name", ".cc-text"])
-        for (const o of await tiles.evaluateAll(
+      await expect(tiles.and(page.locator(".is-picked"))).toHaveCount(1);
+      for (const part of [".cc-art", ".cc-name", ".cc-text"]) {
+        const shown = await tiles.evaluateAll(
           (els, part) =>
-            els.map((e) =>
-              Number(getComputedStyle(e.querySelector(part)!).opacity),
-            ),
+            els.map((e) => ({
+              picked: e.classList.contains("is-picked"),
+              opacity: Number(getComputedStyle(e.querySelector(part)!).opacity),
+            })),
           part,
-        ))
-          expect(o, `${part} dimmed`).toBeLessThan(0.7);
+        );
+        for (const { picked, opacity } of shown)
+          if (picked) expect(opacity, `${part} of the one picked`).toBe(1);
+          else expect(opacity, `${part} dimmed`).toBeLessThan(0.7);
+      }
       await snap(page, info, `spire-checkpoint-chosen-${s.name}`);
       await step(page, 1.2);
       await expect(page.locator(".rites-screen .rites-kicker")).toHaveText(
