@@ -1,37 +1,11 @@
-// Every story page with a villager (a pet's body) on it, by comic.
+// Every story page with a villager on it, and what each has, stands on or may
+// touch there (by its spots: look at the page to know).
 //   npx tsx scripts/pets/redesign/comic-pages.ts
-import { COILWORKS_RESIDENTS } from "../../../apps/client/src/story/comic/cast/coilworks-residents";
-import { DRIFTDOCK } from "../../../apps/client/src/story/comic/cast/driftdock";
-import { GARDENS_PEOPLE } from "../../../apps/client/src/story/comic/cast/gardens-people";
-import { HEARTHHOLLOW_PEOPLE } from "../../../apps/client/src/story/comic/cast/hearthhollow-people";
-import { HEIGHTS_RESIDENTS } from "../../../apps/client/src/story/comic/cast/heights-residents";
-import { PROMENADE_PEOPLE } from "../../../apps/client/src/story/comic/cast/promenade-people";
-import { VILLAGERS } from "../../../apps/client/src/story/comic/cast/villagers";
-import { COMICS } from "../../../apps/client/src/story/comic/comics";
+import { contactsOn, VILLAGER_PAGES } from "./villager-pages";
 
-const villagers = new Set(
-  [
-    VILLAGERS,
-    DRIFTDOCK,
-    GARDENS_PEOPLE,
-    HEIGHTS_RESIDENTS,
-    PROMENADE_PEOPLE,
-    HEARTHHOLLOW_PEOPLE,
-    COILWORKS_RESIDENTS,
-  ].flatMap((cast) => Object.keys(cast)),
-);
-let comics = 0,
-  pages = 0;
-for (const comic of COMICS) {
-  const found = comic.pages.flatMap((page, i) => {
-    const here = [...JSON.stringify(page).matchAll(/"who":"([^"]+)"/g)]
-      .map(([, who]) => who!)
-      .filter((who) => villagers.has(who));
-    return here.length ? [`${i + 1} (${[...new Set(here)].join(", ")})`] : [];
-  });
-  if (!found.length) continue;
-  comics++;
-  pages += found.length;
-  console.log(`${comic.id}: ${found.join(" · ")}`);
-}
-console.log(`${pages} pages in ${comics} of ${COMICS.length} comics`);
+for (const p of VILLAGER_PAGES)
+  console.log(
+    `${p.comic.id} ${p.number} ${p.page.id} (${p.villagers.join(", ")}): ${contactsOn(p).join("; ") || "alone"}`,
+  );
+const comics = new Set(VILLAGER_PAGES.map((p) => p.comic.id));
+console.log(`${VILLAGER_PAGES.length} pages in ${comics.size} comics`);

@@ -146,9 +146,11 @@ The owner chose B for all three on 30 Dec 2026, with Shellkin's shell too high
 and too narrow. Each rarity's batch is shown in the real screens and checked
 before the next one starts.
 
-- **Shellkin's proportions:** B1 (today's width, 5% taller than today) and B2
-  (today's width and height, its head 8% smaller) wait for the owner. `Build` in
-  `b/shellkin.ts` holds the numbers. No Shellkin skins until then.
+- **Shellkin's proportions:** the owner chose B2 (30 Dec 2026): version 1's
+  width and height, its head 8% smaller (`SHELL` and `HEAD_SIZE` in
+  `pet-redesign/shellkin.ts`). A, the first B shell and B1 are gone from the
+  code; "new" is the one new drawing per pet (`PetCast`).
+- **Common, Shellkin (7):** color only too; Moss Stone keeps its garden.
 - **Common, Sproutling and Quillpup (14):** color only, plain on purpose, so the
   rarer ones stand out. Mossy's moss moved onto the new quiff and coat
   (`PetDesign.moss`). All are under today's heaviest Common: from behind,
@@ -156,5 +158,5 @@ before the next one starts.
 - **Still over their rarity's limit, to trim in their own batch:** Little Knight
   1.8%, DJ Spike 2.1%, Tiny Climber (Quillpup) 1.3%, Inferno Mane 1.6%, Comet King
   3.7%, Void Howler 0.5%, Aurora Bloom 1.5%.
-- **For account 1, when the three bodies are final:** the comic pages where two
-  figures touch or hold something. Nothing in the comics changes before that.
+- **For account 1:** the comic pages where figures touch or hold something, and
+  the 15 to adjust: [pets-2-0-comics.md](pets-2-0-comics.md).
