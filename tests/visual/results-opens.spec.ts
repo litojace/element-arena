@@ -11,6 +11,15 @@ import {
   playOut,
   settled,
 } from "../../scripts/results-2-0/ends";
+import { hearSheets, sheetsIn } from "./sheets-heard";
+
+/** Its rooms get fighters no briefing loaded, and end seconds later: a real
+ *  match has their sounds long before its end, so here it waits for them. */
+const READY_LOOK = {
+  inset: NO_INSET,
+  lang: "en",
+  beforeEnd: sheetsIn,
+} as const;
 
 test.use({ viewport: SIZE, isMobile: true, hasTouch: true });
 
@@ -103,10 +112,11 @@ for (const name of [
 ])
   test(`${name} opens on what is ready`, async ({ page }) => {
     await watch(page);
+    await hearSheets(page);
     await playOut(
       page,
       ENDS.find((e) => e.name === name)!,
-      { inset: NO_INSET, lang: "en" },
+      READY_LOOK,
     );
     await settled(page);
     const seen = await since(page);
