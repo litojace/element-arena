@@ -1,12 +1,14 @@
-// The Support and Privacy pages on the website (tussletails.com/support/
-// and /privacy/), made from the game's own pages so there is one text to
-// keep: apps/client/public/support.html and privacy.html stay the source
+// The Support, Privacy and Terms pages on the website
+// (tussletails.com/support/, /privacy/ and /terms/), made from the game's own
+// pages so there is one text to keep: the ones in apps/client/public stay the
+// source
 // (the app and the store listings link to them on play.tussletails.com).
 //
 //   node apps/site/tools/legal-pages.mjs
 //
-// Writes apps/site/support/index.html, privacy/index.html and legal.css, and
-// copies a font they use that the website doesn't have yet. tests/unit/site.test.ts
+// Writes <page>/index.html and legal.css, copies a font they use that the
+// website doesn't have yet, and scripts/legal-name.mjs, which puts the name on
+// the pages when Render builds the website (it builds from apps/site alone). tests/unit/site.test.ts
 // fails when the website's copies no longer match their source.
 import {
   copyFileSync,
@@ -34,7 +36,10 @@ export function sitePage(html) {
         '<a class="brand" href="' + GAME + '">',
         '<a class="brand" href="/">',
       )
-      .replaceAll(/href="\/(support|privacy)\.html(#[^"]*)?"/g, 'href="/$1/$2"')
+      .replaceAll(
+        /href="\/(support|privacy|terms)\.html(#[^"]*)?"/g,
+        'href="/$1/$2"',
+      )
       .replaceAll("/icons/arena-192.png", "/icon-192.png")
       .replaceAll("/icons/apple-touch-icon.png", "/apple-touch-icon.png")
       // The website counts its page views (visit.js); the game's copies don't.
@@ -56,9 +61,17 @@ export function siteCss(css) {
     );
 }
 
-export const PAGES = ["support", "privacy"];
+export const PAGES = ["support", "privacy", "terms"];
+
+/** The step that fills the name in, and its copy for the website's build. */
+export const LEGAL_NAME_SOURCE = path.resolve(
+  site,
+  "../../scripts/legal-name.mjs",
+);
+export const LEGAL_NAME_COPY = path.join(site, "tools/legal-name.mjs");
 
 function write() {
+  copyFileSync(LEGAL_NAME_SOURCE, LEGAL_NAME_COPY);
   for (const name of PAGES) {
     const html = readFileSync(path.join(game, `${name}.html`), "utf8");
     mkdirSync(path.join(site, name), { recursive: true });
@@ -76,7 +89,7 @@ function write() {
         path.join(game, "assets/fonts", file),
         path.join(site, "fonts", file),
       );
-  console.log("wrote /support/, /privacy/ and legal.css");
+  console.log(`wrote /${PAGES.join("/, /")}/, legal.css and legal-name.mjs`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) write();

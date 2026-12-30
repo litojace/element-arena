@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 import { avatarUrl } from "../../../packages/shared/src/avatars";
 import { FRIEND_AVATARS } from "../../../packages/shared/src/story/friend-avatars";
 import { STORY_MODE_ON } from "../src/story/story-flag";
+import { isPhoneApp } from "./phone-app";
 
 /**
  * Leaves story mode's content (its painted pictures, recorded sounds and
@@ -81,7 +82,7 @@ export function storyLeftIn(files: readonly string[]) {
  * tests/unit/story-cut.test.ts holds the two together.
  */
 export const leavesStoryOut = (mode: string) =>
-  !STORY_MODE_ON && (mode === "ios" || mode === "android");
+  !STORY_MODE_ON && isPhoneApp(mode);
 
 export function storyCut(): Plugin {
   let root = "";
