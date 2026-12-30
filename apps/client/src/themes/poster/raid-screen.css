@@ -104,12 +104,6 @@
   gap: 14px;
   min-width: 0;
 }
-:root[data-ui="poster"] .rs-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  min-width: 0;
-}
 :root[data-ui="poster"] .rs-back {
   flex: none;
   display: grid;
@@ -131,8 +125,6 @@
   outline-offset: 2px;
 }
 :root[data-ui="poster"] .rs-title {
-  /* The kicker stands on the title's baseline; marks over the capitals
-     (Vietnamese) keep room above (vietnamese.css). */
   min-width: 0;
 }
 /* The list's totals (bosses, rewards, clears) beside the title, where a

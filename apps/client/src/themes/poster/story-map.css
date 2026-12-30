@@ -132,6 +132,8 @@
 :root[data-ui="poster"] .wm-lock svg {
   width: 22px;
   height: 22px;
+  /* The padlock is drawn half a unit low in its 24. */
+  translate: 0 -2%;
   filter: drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
 }
 /* The Keeper's note: a small tag in its colour, ink words (a second sign

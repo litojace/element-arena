@@ -285,11 +285,16 @@
   :root[data-ui="poster"] .ww-core .wm-disc {
     border-width: 3px;
   }
-  /* The lock stands clear of the note's tag. */
+  /* The lock in the middle of its small ring, the note's tag clear of it:
+     hung from the middle, so a long note (PHA, SON) grows outward. */
   :root[data-ui="poster"] .ww-core .wm-lock svg {
-    width: 20px;
-    height: 20px;
-    translate: -4px -5px;
+    width: 18px;
+    height: 18px;
+  }
+  :root[data-ui="poster"] .ww-core .wm-note {
+    right: auto;
+    left: calc(50% + 8px);
+    bottom: -9px;
   }
   :root[data-ui="poster"] .ww-core .wm-mark.is-start {
     transform: translate(-50%, -50%);
