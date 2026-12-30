@@ -42,7 +42,7 @@ const MILK = { x: MIDDLE.x + 0.1, y: MIDDLE.y, wide: 4.4, deep: 3.2 };
 /** Of the flowers on the planks this much is left by now. */
 const MELTS = 0.13;
 
-interface Set {
+export interface Set {
   above?: number;
   turn?: number;
   plank?: KnockedPlank;
@@ -54,7 +54,7 @@ interface Set {
   /** How far from the box's middle somebody stands at its end. */
   off?: number;
 }
-const setOf = (
+export const setOf = (
   { iceBlock, bagOnIce }: Pick<LakeProps, "iceBlock" | "bagOnIce">,
   { above = ABOVE, turn = 0, plank, frost = MELTS, melted, sunk = 0 }: Set = {},
 ) => {
@@ -76,7 +76,7 @@ const setOf = (
   };
 };
 /** Asleep with its back against the right end. */
-const mossloth = (more: Partial<Actor> = {}) =>
+export const mossloth = (more: Partial<Actor> = {}) =>
   leaning({ act: dozes(1), ...more });
 /** Asleep behind the box: its head and its ears look over the lid. */
 export const voltkitAsleep = (more: Partial<Actor> = {}): Actor => ({
@@ -89,22 +89,22 @@ export const voltkitAsleep = (more: Partial<Actor> = {}): Actor => ({
   },
   ...more,
 });
-const sits = (more: Partial<Actor> = {}): Actor => ({
+export const sits = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "pyranda", facing: "right", sits: 1, at: P, tail: NIGHT_LIGHT },
   ...{ mood: "worried", mouth: "shut" },
   arms: both({ upper: 14, fore: 74 }, { upper: 18, fore: 68 }),
   ...more,
 });
-const MITTS_ON_THE_LID = both(
+export const MITTS_ON_THE_LID = both(
   { upper: 100, fore: 104 },
   { upper: 92, fore: 98 },
 );
 /** On its feet at the box's left end: the box is on its sheet, before its body
  *  and under its mitts. */
-const AT_ITS_END = 0.62;
+export const AT_ITS_END = 0.62;
 /** So far from it that, seen from the corner, all of the notice shows. */
 export const AT_ITS_CORNER = 0.75;
-const stands = (
+export const stands = (
   { above = ABOVE, turn = 0, plank, sunk = 0, off = AT_ITS_END }: Set,
   more: Partial<Actor> = {},
 ): Actor => ({
@@ -119,7 +119,7 @@ const stands = (
   ...more,
 });
 /** The rest of that set: the box is in its mitts. */
-const setOfStanding = (...it: Parameters<typeof setOf>) => ({
+export const setOfStanding = (...it: Parameters<typeof setOf>) => ({
   ...setOf(...it),
   box: undefined,
 });
@@ -136,7 +136,7 @@ export const WINDOW = {
   rx: 1.15,
   ry: 0.8,
 };
-const CRACK = { x: MIDDLE.x + 0.26, y: MIDDLE.y + 0.5 };
+export const CRACK = { x: MIDDLE.x + 0.26, y: MIDDLE.y + 0.5 };
 
 const KNOCKED: KnockedPlank = { side: "right", out: 1 };
 /** Shots 49 and 50, from high enough to see the ice clear. */

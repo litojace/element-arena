@@ -128,7 +128,11 @@ export const both = (left: Bones, right = left): ArmPose[] => [
   arm("armR", right),
 ];
 /** Both on the way from one pair to another. */
-export const turning = (from: ArmPose[], to: ArmPose[], k: number): ArmPose[] =>
+export const turning = (
+  from: readonly ArmPose[],
+  to: readonly ArmPose[],
+  k: number,
+): ArmPose[] =>
   from.map((it, i) => {
     const [a, b] = [it.bones, to[i].bones];
     if (!a || !b || it.arm !== to[i].arm)

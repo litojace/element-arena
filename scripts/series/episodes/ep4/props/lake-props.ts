@@ -7,6 +7,7 @@ import { partyHat } from "../../ep3/cast/party-hat";
 import type { DrawsOn } from "../../ep3/cast/roof-actors";
 import { bagOnIce, bagUnderArm } from "./bag-under-arm";
 import { paintBobbleHat } from "./bobble-hat";
+import { paintRewrittenBox } from "../../../props/box-rewritten";
 import { emberCurtain } from "./ember-curtain";
 import { HAT_SIZE, hatRests } from "./hat-rests";
 import { paintIceBlock, paintSandwich } from "./ice-block";
@@ -29,7 +30,7 @@ const leftOff = <T extends Record<string, DrawsOn>>(worn: T): T =>
 
 /** `plain`: what they wear or hug is left off, to see the arms under it. */
 export async function createLakeProps({ plain = false } = {}) {
-  const [bag, hat, bobbleHat, fire] = await Promise.all([
+  const [bag, hat, bobbleHat, fire, rewrittenBox] = await Promise.all([
     paintChestnuts(),
     rasterize(
       "birthday hat",
@@ -39,6 +40,7 @@ export async function createLakeProps({ plain = false } = {}) {
     ),
     paintBobbleHat(),
     loadFire(),
+    paintRewrittenBox(7, 6),
   ]);
   const worn = plain ? leftOff : <T>(it: T) => it;
   /** That hat where nobody wears it, in cm. */
@@ -47,7 +49,9 @@ export async function createLakeProps({ plain = false } = {}) {
     ...{ canvas, x: x * HAT_CM, y: y * HAT_CM },
     ...{ w: w * HAT_CM, h: h * HAT_CM },
   };
-  let iceBlock: Picture | undefined, sandwich: Picture | undefined;
+  let iceBlock: Picture | undefined,
+    sandwich: Picture | undefined,
+    sandwichBitten: Picture | undefined;
   return {
     bag: worn(bagUnderArm(bag)),
     bagOnIce: bagOnIce(bag),
@@ -58,8 +62,14 @@ export async function createLakeProps({ plain = false } = {}) {
     get sandwich() {
       return (sandwich ??= paintSandwich());
     },
+    /** With Glacelle's second bite out of it. */
+    get sandwichBitten() {
+      return (sandwichBitten ??= paintSandwich(2));
+    },
     hatArt,
     bobbleHat,
+    /** While its number goes down by one. */
+    rewrittenBox,
     emberCurtain: emberCurtain(fire),
     hat: worn({
       front: hatRests(hat, FROM_US),

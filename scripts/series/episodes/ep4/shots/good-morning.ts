@@ -39,12 +39,12 @@ import { HERE, leaningSunk, MIDDLE } from "./stopped-trying";
 
 /** Asleep, its cheek against the box, its far mitt flat on the ice
  *  before it. */
-const MITT_ON_ICE = { x: P.x + 0.08, y: P.y - 0.08 } as const;
+export const MITT_ON_ICE = { x: P.x + 0.08, y: P.y - 0.08 } as const;
 /** So low that its short arm reaches the ice, in degrees; its tail lies flat
  *  all the same. */
-const SLUMPS = 9;
+export const SLUMPS = 9;
 const SLEEPS_TAIL = { bends: NIGHT_LIGHT.bends.map((it) => it + SLUMPS) };
-const sleepsSitting = (more: Partial<Actor> = {}): Actor => ({
+export const sleepsSitting = (more: Partial<Actor> = {}): Actor => ({
   tilt: SLUMPS,
   ...{ id: "pyranda", facing: "right", sits: 1, tail: SLEEPS_TAIL },
   ...{
@@ -63,12 +63,12 @@ const sleepsSitting = (more: Partial<Actor> = {}): Actor => ({
   ...more,
 });
 /** All the way down along the box's end, the chalk on its back. */
-const mosslothSunk = (more: Partial<Actor> = {}) =>
+export const mosslothSunk = (more: Partial<Actor> = {}) =>
   leaningSunk(1, { before: [chalkOnMoss], ...more });
 const stands = (above: number, turn = 0) =>
   boxStands({ ...HERE, seen: { view: { above, turn } } });
 /** A spot on the box's front as the block-out's camera A sees it. */
-const onFront = (across: number, up: number) => {
+export const onFront = (across: number, up: number) => {
   const [x, y] = spotOnBox({ view: CORNER }, [across, up, -31]);
   return { x: MIDDLE.x + x / 100, y: MIDDLE.y + 0.02, up: -y / 100 };
 };
@@ -89,30 +89,30 @@ const chalkShot = (moment: "a" | "b", things: readonly Thing[]): LakeShot => ({
       who: [
         voltkitAsleep(),
         // (All of it out of the picture; its flame lights the box.)
-        sleepsSitting({ at: { ...P, x: P.x - 0.27 } }),
+        sleepsSitting({ at: { ...P, x: P.x - 0.42 } }),
         mosslothSunk(),
       ],
       things: [...set.things, hatLies(props.bobbleHat)(HAT_AT), ...things],
     };
   },
 });
-const BLOCK_WAS = { x: P.x - 1.08, y: P.y - 0.12 } as const;
+export const BLOCK_WAS = { x: P.x - 1.08, y: P.y - 0.12 } as const;
 /** The box without its hat, the ice clear round it, a puddle by the tail. */
-const morning = (above: number, turn = 0) => {
+export const morning = (above: number, turn = 0) => {
   const set = stands(above, turn);
   return {
     ...{ ...set, melted: WINDOW },
     things: [...set.things, wetRim(WINDOW), puddle(BLOCK_WAS)],
   };
 };
-const inItsHat = (more: Partial<Actor> = {}): Actor => ({
+export const inItsHat = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "pyranda", facing: "right", at: P, tail: NIGHT_LIGHT },
   ...{ mood: "gentle", mouth: "shut" },
   ...more,
 });
 /** Up at the box's end, turned to us: only so its short arm gets past its own
  *  cheek, out to the hat's cuff. */
-const takesItsHat = (): Actor =>
+export const takesItsHat = (): Actor =>
   inItsHat({
     ...{ facing: "down", gaze: "right", without: ["flame"] },
     at: { ...P, x: P.x - 0.11, y: P.y - 0.15 },
@@ -121,25 +121,29 @@ const takesItsHat = (): Actor =>
     act: (s) => tilts(s, -8),
   });
 /** With its hat on, clear of the box: outside the picture in 59. */
-const STEPS_BACK = { ...P, x: P.x - 0.19 } as const;
+export const STEPS_BACK = { ...P, x: P.x - 0.19 } as const;
 /** Glacelle hangs so high over the ice. */
-const FLOATS = 0.2;
+export const FLOATS = 0.2;
 
-const overTheSandwich = (more: Partial<Actor>) =>
+export const overTheSandwich = (more: Partial<Actor>) =>
   glacelle({
     ...{ facing: "right", ...more },
     at: { x: BLOCK_WAS.x - 0.46, y: BLOCK_WAS.y, up: FLOATS + 0.14 },
   });
 /** Voltkit, up, both arms in the air. (Its tail is behind it, clear of
  *  Pyranda's nose.) */
-const stretches = (more: Partial<Actor>): Actor => ({
+export const stretches = (more: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "down" },
   at: { x: P.x - 0.82, y: P.y - 1.1, up: 0 },
   ...{ arms: both(FRONT.up), without: ["tail"] },
   ...more,
 });
 /** The morning, and what lies about from the night. */
-const afterwards = ({ bagOnIce }: LakeProps, above: number, turn = 0) => {
+export const afterwards = (
+  { bagOnIce }: LakeProps,
+  above: number,
+  turn = 0,
+) => {
   const set = morning(above, turn);
   return { ...set, things: [...set.things, bagOnIce(BAG), REEDS_LIE] };
 };
@@ -284,7 +288,7 @@ export const GOOD_MORNING: readonly LakeShot[] = [
           mosslothSunk(),
           overTheSandwich({
             says: "wide",
-            before: [holdsSandwich(props.sandwich)],
+            before: [holdsSandwich(props.sandwichBitten)],
           }),
         ],
         things: [...set.things, armPrint(MITT_ON_ICE)],

@@ -45,7 +45,7 @@ const rim = () => {
   path.closePath();
   return path;
 };
-function drawPane(c: Pen) {
+function drawPane(c: Pen, t: number) {
   const pane = rim(),
     { x, y, r } = WINDOW,
     flame = FLAME;
@@ -69,7 +69,7 @@ function drawPane(c: Pen) {
         y -
           r +
           (k + 0.6) * ((r * 2) / 9) +
-          (fbm(i / 6, k * 3, 4, 3) - 0.5) * 90,
+          (fbm(i / 6 + t * 0.25, k * 3 + t * 0.1, 4, 3) - 0.5) * 90,
       );
     c.stroke();
   }
@@ -170,52 +170,58 @@ function drawSleepers(c: Pen, pane: Path2D) {
   c.restore();
 }
 /** Low and red. */
-function drawLowFlame(c: Pen, x: number, y: number) {
-  const g = c.createRadialGradient(x, y, 2, x, y, 78);
+function drawLowFlame(c: Pen, { x, y }: { x: number; y: number }, t: number) {
+  const r = 78 * (1 + 0.1 * Math.sin(t * 7.3) + 0.06 * Math.sin(t * 12.1)),
+    g = c.createRadialGradient(x, y, 2, x, y, r);
   g.addColorStop(0, "rgba(255,240,190,.95)");
   g.addColorStop(0.25, "rgba(255,120,60,.8)");
   g.addColorStop(1, "rgba(255,70,40,0)");
   c.fillStyle = g;
-  c.fillRect(x - 78, y - 78, 156, 156);
+  c.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/** The window from the deep: how far the arms have come, how far its eye is
+ *  open, 0 to 1. */
+export function paintWindow(
+  c: Pen,
+  {
+    t = 0,
+    arms = 1,
+    eye = 1,
+  }: { t?: number; arms?: number; eye?: number } = {},
+) {
+  drawDeep(c, WINDOW);
+  drawSleepers(c, drawPane(c, t));
+  drawLowFlame(c, FLAME, t);
+  drawArmsRound(c, arms);
+  if (eye > 0.02)
+    drawPinkEye(c, { x: 540, y: 1150, r: 74 }, { open: eye, x: 0, y: -1 });
+}
+/** Its eye alone, very near, `open` wide; the window mirrored in it. */
+export function paintItsEye(c: Pen, open = 1.45) {
+  drawDeep(c, { x: 540, y: -120, r: 420 });
+  const skin = c.createRadialGradient(540, 700, 200, 540, 900, 1000);
+  skin.addColorStop(0, "#2c2560");
+  skin.addColorStop(0.6, "#171338");
+  skin.addColorStop(1, "rgba(10,10,32,0)");
+  c.save();
+  c.filter = "blur(60px)";
+  c.fillStyle = skin;
+  c.beginPath();
+  c.ellipse(540, 1010, 800, 760, 0, 0, 7);
+  c.fill();
+  c.restore();
+  drawPinkEye(c, { x: 540, y: 740, r: 330 }, { open, x: 0, y: -0.5 });
+  c.save();
+  c.filter = "blur(2px)";
+  c.fillStyle = "rgba(255,150,80,.9)";
+  c.beginPath();
+  c.ellipse(610, 640, 30, 22, -0.2, 0, 7);
+  c.fill();
+  c.restore();
 }
 
 export const FROM_BELOW: readonly PaintedShot[] = [
-  {
-    shot: 52,
-    paints({ c }) {
-      drawDeep(c, WINDOW);
-      const pane = drawPane(c);
-      drawSleepers(c, pane);
-      drawLowFlame(c, FLAME.x, FLAME.y);
-      drawArmsRound(c);
-      drawPinkEye(c, { x: 540, y: 1150, r: 74 }, { open: 1, x: 0, y: -1 });
-    },
-  },
-  {
-    // It has seen the chalk too.
-    shot: 54,
-    paints({ c }) {
-      drawDeep(c, { x: 540, y: -120, r: 420 });
-      const skin = c.createRadialGradient(540, 700, 200, 540, 900, 1000);
-      skin.addColorStop(0, "#2c2560");
-      skin.addColorStop(0.6, "#171338");
-      skin.addColorStop(1, "rgba(10,10,32,0)");
-      c.save();
-      c.filter = "blur(60px)";
-      c.fillStyle = skin;
-      c.beginPath();
-      c.ellipse(540, 1010, 800, 760, 0, 0, 7);
-      c.fill();
-      c.restore();
-      drawPinkEye(c, { x: 540, y: 740, r: 330 }, { open: 1.45, x: 0, y: -0.5 });
-      // The window, small and orange, mirrored in it.
-      c.save();
-      c.filter = "blur(2px)";
-      c.fillStyle = "rgba(255,150,80,.9)";
-      c.beginPath();
-      c.ellipse(610, 640, 30, 22, -0.2, 0, 7);
-      c.fill();
-      c.restore();
-    },
-  },
+  { shot: 52, paints: ({ c }) => paintWindow(c) },
+  // It has seen the chalk too.
+  { shot: 54, paints: ({ c }) => paintItsEye(c) },
 ];

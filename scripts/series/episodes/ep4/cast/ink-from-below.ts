@@ -5,6 +5,7 @@ import { css, hex } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { FRAME } from "../../../engine/camera";
 import { newCanvas } from "../../../engine/paint";
 import { RIG_TALL } from "../../../engine/studio";
+import { mix } from "../../../engine/time";
 import { drawEye, type Look } from "../../../props/ink-eye";
 import type { Spot } from "../../ep2/kitchen-map";
 import {
@@ -24,8 +25,9 @@ const tapered = (spine: Pt[], root: number, tip: number): Tube => ({
     (root + (tip - root) * k ** 0.8) *
     Math.sqrt(1 - Math.max(0, (k - 0.97) / 0.03) ** 2 * 0.9),
 });
-const along = (bow: Bow) =>
-  Array.from({ length: 60 }, (_, i) => bezier(...bow)(i / 59));
+/** The first `share` of it. */
+const along = (bow: Bow, share = 1) =>
+  Array.from({ length: 60 }, (_, i) => bezier(...bow)((share * i) / 59));
 
 /** From every side toward the window, two each: they stop at its rim. */
 const ROUND_THE_WINDOW: readonly Bow[] = [
@@ -78,11 +80,15 @@ const ROUND_THE_WINDOW: readonly Bow[] = [
     [736, 1030],
   ],
 ];
-export function drawArmsRound(c: Pen) {
+/** `come`: how far of their way, 0 to 1. */
+export function drawArmsRound(c: Pen, come = 1) {
+  if (come <= 0.02) return;
   const sheet = newCanvas(FRAME.width, FRAME.height);
   drawArms(
     sheet.c,
-    ROUND_THE_WINDOW.map((bow) => tapered(along(bow), 78, 13)),
+    ROUND_THE_WINDOW.map((bow) =>
+      tapered(along(bow, come), 78, mix(40, 13, come)),
+    ),
     7,
     0.3,
   );
@@ -99,7 +105,7 @@ export function drawPinkEye(
 ) {
   c.save();
   const g = c.createRadialGradient(x, y, r * 0.5, x, y, r * 2.4);
-  g.addColorStop(0, "rgba(255,107,208,.26)");
+  g.addColorStop(0, `rgba(255,107,208,${0.26 * Math.min(1, look.open)})`);
   g.addColorStop(1, "rgba(255,107,208,0)");
   c.fillStyle = g;
   c.fillRect(x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8);
@@ -107,13 +113,17 @@ export function drawPinkEye(
   drawEye(c, { x, y, eye: r, bark: 0, arms: [] }, look);
 }
 
-/** It comes up from the deep and lies against the ice, its suckers to us, its
+/** It comes up from the deep, `risen` of the way (0 to 1), and lies against the ice, its suckers to us, its
  *  tip right under `spot`. */
-export const armAgainstIce = (spot: Spot) =>
+export const armAgainstIce = (spot: Spot, { risen = 1 } = {}) =>
   sunk((c, lens) => {
     const unit = inWater(lens, spot, [0, 0, 0]).size / RIG_TALL,
       seen = (across: number, toward: number, deep: number): Pt => {
-        const { x, y } = inWater(lens, spot, [across, toward, deep]);
+        const { x, y } = inWater(lens, spot, [
+          across - 34 * (1 - risen),
+          toward + 26 * (1 - risen),
+          deep - 62 * (1 - risen),
+        ]);
         return [x, y];
       },
       tube = tapered(

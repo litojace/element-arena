@@ -1,7 +1,7 @@
 /** The white ice turns clear from Pyranda's flame to under the box: a round
  *  window with a melting rim, and the crack that runs out of it. */
 import { fbm, rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
-import type { Picture } from "../../../engine/paint";
+import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Spot } from "../../ep2/kitchen-map";
 import { lying, painted } from "../../ep2/kitchen/surfaces";
 import { nearOf } from "../../ep3/roof/pieces";
@@ -75,6 +75,32 @@ export const wetRim = ({ x, y, rx, ry }: Clearing): Thing =>
     paintWetRim(rx * 220, ry * 220),
     ...([{ x, y }, [rx * 2.2, ry * 2.2], 1] as const),
   );
+/** Only its left part, so much of it. */
+const upTo = (share: number, whole: Picture["canvas"]) => {
+  if (share >= 1) return whole;
+  const { canvas, c } = newCanvas(whole.width, whole.height);
+  c.beginPath();
+  c.rect(0, 0, whole.width * share, whole.height);
+  c.clip();
+  c.drawImage(whole, 0, 0);
+  return canvas;
+};
+/** Cold breath that lies over the ice for a moment, `strong` from 0 to 1. */
+export const mistOnIce = (at: Spot, wide: number, strong: number): Thing =>
+  onTheIce(
+    painted(wide * 100, wide * 60, DENSE, (c) => {
+      c.scale(1, 0.6);
+      const r = wide * 50,
+        cloud = c.createRadialGradient(r, r, 0, r, r, r);
+      cloud.addColorStop(0, `rgba(240,250,255,${0.8 * strong})`);
+      cloud.addColorStop(0.5, `rgba(232,246,255,${0.4 * strong})`);
+      cloud.addColorStop(1, "rgba(226,243,255,0)");
+      c.fillStyle = cloud;
+      c.fillRect(0, 0, r * 2, r * 2);
+    }),
+    at,
+    ...([[wide, wide * 0.6], 4] as const),
+  );
 /** From the left to the right, bright, with short side cracks; `healed` from
  *  its far end, 0 to 1: young white ice, like a zipper. */
 const paintCrack = (W: number, H: number, healed: number) =>
@@ -141,16 +167,18 @@ const paintCrack = (W: number, H: number, healed: number) =>
       }
     }
   });
+/** `runs`: how far it has run so far, 0 to 1. */
 export const crackFrom = (
   from: Spot,
   {
     long,
     deep = 0.7,
     healed = 0,
-  }: { long: number; deep?: number; healed?: number },
+    runs = 1,
+  }: { long: number; deep?: number; healed?: number; runs?: number },
 ): Thing =>
   onTheIce(
-    paintCrack(long * 100, deep * 100, healed),
+    upTo(runs, paintCrack(long * 100, deep * 100, healed)),
     { x: from.x + long / 2, y: from.y },
     ...([[long, deep], 2] as const),
   );

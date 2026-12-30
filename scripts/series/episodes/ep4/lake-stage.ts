@@ -6,13 +6,14 @@ import type { FaceTable } from "../../engine/faces";
 import { loadFonts, type FontUrls } from "../../engine/fonts";
 import { createLighting } from "../../engine/light";
 import { newCanvas } from "../../engine/paint";
-import type { Lens } from "../ep2/kitchen/lens";
+import { lands, type Lens, type Place } from "../ep2/kitchen/lens";
 import { CM, type Lit } from "../ep2/kitchen/surfaces";
 import { createRoofActors, type Actor } from "../ep3/cast/roof-actors";
 import { standingBox, type StandingBox } from "../ep3/cast/standing-box";
 import { BOX_SHADOW } from "../ep3/cast/the-box";
 import { shadowUnder, type Thing } from "../ep3/roof/placed-art";
 import { lakeLooks } from "./cast/film-looks";
+import type { Box } from "../../props/box";
 import { hazed } from "./lake/fog";
 import type { Lake, OnTheLake } from "./lake/lake";
 
@@ -22,9 +23,26 @@ export interface LakeShown extends Omit<OnTheLake, "on" | "carried"> {
   things?: readonly Thing[];
   /** Where the box stands, if nobody has a paw on it. */
   box?: StandingBox;
+  /** That box while its number changes, instead of the one of its shot. */
+  rewritten?: Box;
   /** How much of that box the fog has taken, 0 to 1. */
   boxInFog?: number;
   lights?: readonly Lit[];
+  /** All goes dark but round that light, `k` from 0 to 1. */
+  onlyLight?: { at: Place; k: number };
+}
+function drawOnlyLight(
+  c: CanvasRenderingContext2D,
+  lens: Lens,
+  { at, k }: NonNullable<LakeShown["onlyLight"]>,
+) {
+  if (k <= 0) return;
+  const { x, y } = lands(lens, at),
+    dark = c.createRadialGradient(x, y, 30, x, y, 260);
+  dark.addColorStop(0, "rgba(4,7,22,0)");
+  dark.addColorStop(1, `rgba(4,7,22,${k})`);
+  c.fillStyle = dark;
+  c.fillRect(0, 0, FRAME.width, FRAME.height);
 }
 /** Under a box that somebody holds over the ice, or has a paw on. */
 const underItsBox =
@@ -74,8 +92,10 @@ export async function createLakeStage(
         actors: seen,
         things = [],
         box,
+        rewritten,
         boxInFog = 0,
         lights = [],
+        onlyLight,
         ...shown
       }: LakeShown,
       since = 0,
@@ -88,10 +108,13 @@ export async function createLakeStage(
           ...seen.map(underItsBox),
           on,
           ...things,
-          ...(box ? [inFog(standingBox(actors.box, box), boxInFog)] : []),
+          ...(box
+            ? [inFog(standingBox(rewritten ?? actors.box, box), boxInFog)]
+            : []),
         ].flatMap((it) => it(lens)),
         carried: [...carried, ...lights],
       });
+      if (onlyLight) drawOnlyLight(c, lens, onlyLight);
       return { canvas, c };
     },
   };

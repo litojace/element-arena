@@ -61,7 +61,7 @@ function wear(
   c.restore();
 }
 /** One layer in the box's own units, over the same piece of it as `like`. */
-function layerLike(like: Picture) {
+export function layerLike(like: Picture) {
   const { canvas, c } = newCanvas(like.canvas.width, like.canvas.height);
   c.scale(canvas.width / like.w, canvas.height / like.h);
   c.translate(-like.x, -like.y);
@@ -203,7 +203,7 @@ function addressOn(c: CanvasRenderingContext2D) {
   c.restore();
 }
 /** The chalk's strokes for each digit, in a box 1 wide and 1 tall. */
-const CHALK: Record<string, string> = {
+export const CHALK: Record<string, string> = {
   "0": "M.55 .03C.1 .02 .02 .98 .5 .98C.98 .96 .96 .04 .5 .05",
   "1": "M.2 .24L.55 .02L.52 .99",
   "2": "M.1 .24C.2 -.08 .94 0 .82 .36C.76 .56 .3 .74 .1 .97L.92 .93",
@@ -215,16 +215,25 @@ const CHALK: Record<string, string> = {
   "8": "M.8 .16C.6 -.08 .12 .04 .2 .3C.32 .54 .9 .56 .84 .82C.7 1.08 .12 1.02 .16 .76C.24 .52 .82 .46 .8 .16",
   "9": "M.84 .3C.8 -.06 .16 -.04 .16 .28C.2 .58 .78 .54 .84 .22C.86 .5 .8 .8 .66 .99",
 };
-function chalkOn(body: Picture, number: number) {
+/** Where each digit of that number stands, between the label and the right
+ *  rope: the corner of its box and how large that is. */
+export function digitsOf(number: number) {
+  const digits = String(number).split(""),
+    tall = 25,
+    wide = digits.length > 1 ? 9 : 12,
+    span = digits.length * wide + (digits.length - 1) * 2;
+  return digits.map((digit, i) => ({
+    ...{ digit, wide, tall },
+    x: 26.6 - span / 2 + i * (wide + 2),
+    y: -33 + i * -0.8,
+  }));
+}
+/** The number alone, on a sheet like the front's. */
+export function chalkOn(body: Picture, number: number) {
   const { c, picture } = layerLike(body);
-  const digits = String(number).split("");
-  const tall = 25,
-    wide = digits.length > 1 ? 9 : 12;
-  const span = digits.length * wide + (digits.length - 1) * 2;
-  digits.forEach((digit, i) => {
+  digitsOf(number).forEach(({ digit, x, y, wide, tall }) => {
     c.save();
-    // Between the label and the right rope.
-    c.translate(26.6 - span / 2 + i * (wide + 2), -33 + i * -0.8);
+    c.translate(x, y);
     c.scale(wide, tall);
     const stroke = new Path2D(CHALK[digit]);
     c.lineCap = c.lineJoin = "round";
@@ -244,13 +253,13 @@ function chalkOn(body: Picture, number: number) {
 }
 
 /** Everything on its front, on its planks. */
-async function paintFront(number: number): Promise<Picture> {
+async function paintFront(number?: number): Promise<Picture> {
   const wood = await frontWood();
   const paper = await paintProp("box label", thinInk(paperArt), DENSE);
   const tag = await paintProp("box tag", thinInk(tagArt), DENSE);
   const { c, picture } = layerLike(wood);
   put(c, wood);
-  put(c, chalkOn(wood, number));
+  if (number !== undefined) put(c, chalkOn(wood, number));
   put(c, tag);
   addressOn(c);
   put(c, paper);
@@ -270,8 +279,9 @@ async function paintFront(number: number): Promise<Picture> {
   put(c, stampOn(wood));
   return picture;
 }
-/** The box with its number: each of its sides flat, and one bow. */
-export async function paintBox(number: number) {
+/** The box with its number, or with none yet: each of its sides flat, and one
+ *  bow. */
+export async function paintBox(number?: number) {
   return {
     sides: { ...(await paintWood()), front: await paintFront(number) },
     bow: await paintBow(),

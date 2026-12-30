@@ -103,6 +103,8 @@ const MIRROR = {
 const lies = ({ corners }: Surface) =>
   corners.every(({ up }) => up === corners[0].up);
 
+/** So many grounds stay painted. */
+const GROUNDS_KEPT = 2;
 export function createLake(hour: Hour) {
   const art = paintLake(hour),
     surfaces = createSurfaces(),
@@ -121,6 +123,10 @@ export function createLake(hour: Hour) {
           },
           ...layOfSnow(part, melted),
         ]);
+      // (A camera on its way, or a window that grows, asks for a new one each
+      // time: kept all, they fill the page's memory.)
+      if (grounds.size >= GROUNDS_KEPT)
+        grounds.delete(grounds.keys().next().value!);
       grounds.set(key, ground);
     }
     return ground;

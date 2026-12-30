@@ -22,7 +22,7 @@ const inkedIn = (c: Pen, path: Path2D, color: string, wide = LINE) => {
   c.stroke(path);
 };
 /** From low to high: each layer's outline over the one under it. */
-function drawSandwich(c: Pen) {
+function drawSandwich(c: Pen, bites: number) {
   const crust = [
     [0, "#d99a52"],
     [0.5, "#c07a37"],
@@ -55,13 +55,15 @@ function drawSandwich(c: Pen) {
     inkedIn(c, path, FOOD_INK);
   };
   c.save();
-  // One bite out of its upper right corner: three teeth's arcs.
-  const kept = new Path2D();
+  // A bite out of its upper right corner, and then out of its left one too:
+  // three teeth's arcs each.
+  const sides = bites > 1 ? [1, -1] : [1],
+    bite =
+      "M24 -33H9.5A4.6 4.6 0 0 0 10.6 -25A4.8 4.8 0 0 0 14 -17.6A4.4 4.4 0 0 0 20 -14.4L24 -13Z",
+    kept = new Path2D();
   kept.rect(-40, -60, 80, 70);
-  kept.moveTo(23, -32);
-  const bite =
-    "M24 -33H9.5A4.6 4.6 0 0 0 10.6 -25A4.8 4.8 0 0 0 14 -17.6A4.4 4.4 0 0 0 20 -14.4L24 -13Z";
-  kept.addPath(new Path2D(bite));
+  for (const side of sides)
+    kept.addPath(new Path2D(bite), new DOMMatrix([side, 0, 0, 1, 0, 0]));
   c.clip(kept, "evenodd");
   slice(
     -6,
@@ -99,20 +101,25 @@ function drawSandwich(c: Pen) {
     "M-19 -22.4V-23.6Q-18.6 -30.4 -11 -30.6Q0 -32 11 -30.6Q18.6 -30.4 19 -23.6V-22.4Q19 -20.6 16 -20.6H-16Q-19 -20.6 -19 -22.4Z",
   );
   c.restore();
-  c.save();
-  c.beginPath();
-  c.rect(8.4, -31, 11.2, 20);
-  c.clip();
-  inkedIn(
-    c,
-    new Path2D(bite.replace("M24 -33H9.5", "M9.5 -33").replace("L24 -13Z", "")),
-    FOOD_INK,
-  );
-  c.restore();
+  for (const side of sides) {
+    c.save();
+    c.scale(side, 1);
+    c.beginPath();
+    c.rect(8.4, -31, 11.2, 20);
+    c.clip();
+    inkedIn(
+      c,
+      new Path2D(
+        bite.replace("M24 -33H9.5", "M9.5 -33").replace("L24 -13Z", ""),
+      ),
+      FOOD_INK,
+    );
+    c.restore();
+  }
 }
 /** Without its ice, in cm about its foot's middle. */
-export const paintSandwich = (): Picture =>
-  drawnAt({ x: -26, y: -36, w: 52, h: 40 }, 12, drawSandwich);
+export const paintSandwich = (bites = 1): Picture =>
+  drawnAt({ x: -26, y: -36, w: 52, h: 40 }, 12, (c) => drawSandwich(c, bites));
 const face = (points: readonly (readonly [number, number])[]) => {
   const path = new Path2D();
   points.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
@@ -159,7 +166,7 @@ export const paintIceBlock = (): Picture =>
       0.9,
     );
     c.translate(-1, -4.6);
-    drawSandwich(c);
+    drawSandwich(c, 1);
     c.translate(1, 4.6);
     // The ice before it: a cold veil, thick at the edges, bubbles, a crack.
     c.fillStyle = "rgba(168,218,244,.2)";
