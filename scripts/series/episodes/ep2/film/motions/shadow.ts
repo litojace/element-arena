@@ -38,7 +38,8 @@ const HOLDS_IT = {
   mood: "worried",
   arms: both(FRONT.hangs),
 } as const;
-const HANGS = FRONT.hangs,
+const HUGS = FRONT.belly,
+  HANGS = FRONT.hangs,
   OUT = FRONT.out;
 const chops: Motion = {
   who({ t }, still) {
@@ -59,6 +60,7 @@ const chops: Motion = {
         };
     const claws = posesOf("mossloth").front.hangs,
       comes = 1 - ease(t, PULLED.from, PULLED.to),
+      letsGo = ease(t, PUTS_DOWN.from, PUTS_DOWN.stands),
       stoops = bump(t, PUTS_DOWN.from - 0.1, PUTS_DOWN.stands + 0.2);
     return {
       cindrake: {
@@ -81,8 +83,9 @@ const chops: Motion = {
       pyranda: {
         arms: both(
           {
-            upper: mix(HANGS.upper, OUT.upper, first),
-            fore: mix(HANGS.fore, OUT.fore, first),
+            // (From round the bag down to its side, and only then out.)
+            upper: mix(mix(HUGS.upper, HANGS.upper, letsGo), OUT.upper, first),
+            fore: mix(mix(HUGS.fore, HANGS.fore, letsGo), OUT.fore, first),
           },
           {
             upper: mix(HANGS.upper, OUT.upper, second),
