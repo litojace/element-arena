@@ -26,6 +26,7 @@ import {
   spoonLies,
 } from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
+import { CM } from "../../kitchen/surfaces";
 import type { Motion } from "../motion";
 import {
   armsThrough,
@@ -82,6 +83,15 @@ const TAKES = { from: 0.74, has: 1 } as const,
   } as const;
 /** Still proud of its cake, until it notices who is there. */
 const NOTICES = 0.6;
+const HOP = { from: 1.3, lands: 1.64, high: 0.16, sees: 2.75, blinks: 3.1 };
+/** Its free arm goes out as it hops, and back to its hip when it has landed. */
+const offItsHip = (t: number) =>
+  between(
+    FRONT.hip,
+    FRONT.out,
+    ease(t, HOP.from - 0.1, HOP.from + 0.08) *
+      (1 - ease(t, HOP.lands - 0.04, HOP.lands + 0.2)),
+  );
 /** The first of its arms, as it comes from beaming, down to the spoon. */
 const freeArms = (t: number) =>
   armsThrough(
@@ -89,11 +99,10 @@ const freeArms = (t: number) =>
       { at: -1, arms: IS_PROUD.arms ?? [] },
       { at: 0.3, arms: both(FRONT.hip), over: 0.3 },
       { at: TAKES.from, arms: both(DOWN_TO_IT, FRONT.hip), over: 0.2 },
-      { at: TAKES.has, arms: both(HANGS_FROM.paw, FRONT.hip), over: 0.24 },
+      { at: TAKES.has, arms: both(HANGS_FROM.paw, offItsHip(t)), over: 0.24 },
     ],
     t,
   );
-const HOP = { from: 1.3, lands: 1.64, high: 0.16, sees: 2.75, blinks: 3.1 };
 function hopsDown(t: number): Partial<Actor> {
   const { from, to } = HOPS_DOWN,
     k = clamp((t - HOP.from) / (HOP.lands - HOP.from)),
@@ -113,7 +122,7 @@ function hopsDown(t: number): Partial<Actor> {
     flame: mix(1.15, 1, ease(t, 0, 0.7)),
     ...(t < NOTICES ? { mood: "happy", gaze: undefined, mouth: "own" } : {}),
     ...(t < HOP.sees ? {} : { mood: "surprised", gaze: "down-left" }),
-    arms: k > 0 && k < 1 ? both(HANGS_FROM.paw, FRONT.out) : freeArms(t),
+    arms: freeArms(t),
     ...(t > TAKES.has
       ? {
           // (Up off the marble as it lay there.)
@@ -321,44 +330,57 @@ const hides: Motion = {
  *  it, and goes back with it. */
 const FETCH = {
     /** From where 50 left it, to the bench; it turns to it behind its lids. */
-    sets: 0.14,
-    turns: 0.6,
-    down: 0.78,
-    off: 0.88,
+    sets: 0.2,
+    turns: 0.62,
+    down: 0.96,
+    off: 1,
     /** One small step to the bag's side, a paw on it, and it has it. */
-    beside: 1.08,
-    has: 1.16,
-    leaves: 1.36,
-    home: 1.98,
+    beside: 1.17,
+    has: 1.23,
+    leaves: 1.5,
+    home: 2.1,
   } as const,
   /** How far along the room it stands for the box, and for the bag. */
   BOX_SIDE = 1.5,
   BAG_SIDE = 1.21,
   NEAR_BENCH = 4.42,
   /** In its arms, and lifted on the last step. */
-  CARRIES = { x: 40, up: 6, lifts: 20 } as const,
+  CARRIES = { x: 40, up: 6, lifts: 28 } as const,
   LIFTED = { upper: 84, fore: 100 },
   /** From behind: on the box, and out to the bag. */
   ON_THE_BOX = { upper: 78, fore: 96 },
   TO_THE_BAG = { upper: 122, fore: 128 };
-/** The box from its paws up onto the marble. */
+/** The box from where its paws had it, up, over the bench's edge, and down on
+ *  the marble. */
 const boxGoesDown = (t: number) => {
-  const k = ease(t, FETCH.turns - 0.03, FETCH.down - 0.06);
+  const { turns, down } = FETCH,
+    over = ease(t, turns + 0.05, down - 0.06),
+    clears = BENCH.tall + 0.1;
   return {
-    x: mix(4.15, BOX_LAST.x, k),
-    y: BOX_LAST.y,
-    up: BENCH.tall + 0.14 * (1 - ease(t, FETCH.turns + 0.04, FETCH.down)),
+    x: mix(NEAR_BENCH, BOX_LAST.x, over),
+    y: mix(BOX_SIDE - CARRIES.x / CM, BOX_LAST.y, over),
+    up: mix(
+      mix(CARRIES.lifts / CM, clears, ease(t, turns - 0.05, turns + 0.16)),
+      BENCH.tall,
+      ease(t, down - 0.12, down),
+    ),
   };
 };
-/** The bag from beside the box into its arm. */
+/** The bag off the bench and before its chest, where its back hides it: when it
+ *  turns, it has it there. */
 const bagComes = (t: number) => {
-  const k = ease(t, FETCH.has, FETCH.leaves);
+  const { has, leaves } = FETCH,
+    k = ease(t, has + 0.04, leaves - 0.04);
   return {
-    x: mix(BAG.x, 4.1, k),
-    y: mix(BAG.y, BAG_SIDE - 0.36, k),
-    up: BENCH.tall + 0.06 * bump(t, FETCH.has, FETCH.leaves),
+    x: mix(BAG.x, NEAR_BENCH - 0.2, k),
+    y: mix(BAG.y, BAG_SIDE, k),
+    up:
+      mix(BENCH.tall, 0.2, ease(t, leaves - 0.16, leaves)) +
+      0.1 * bump(t, has, leaves),
   };
 };
+/** Down from before its face, whose shut eyes come out over it. */
+const BEFORE_ITS_BELLY = { upper: 6, fore: 62 } as const;
 /** Before its face, as in 50. */
 const HELD_UP = poseIn(PYRANDA_LINES, 50).box as Extract<
   Actor["box"],
@@ -371,19 +393,18 @@ const setsItThere: Motion = {
         shutFrom(t, 0, FETCH.sets + 0.04),
         shutFrom(t, FETCH.turns - 0.05, FETCH.turns + 0.05),
         shutFrom(t, FETCH.leaves - 0.05, FETCH.leaves + 0.05),
-        shutFrom(t, FETCH.home - 0.05, FETCH.home + 0.05),
       );
     // (As 50 left it: the box comes down from before its face first.)
     if (t < FETCH.sets) {
-      const k = ease(t, -0.06, FETCH.sets),
-        bones = between(LIFTS.to, LIFTS.from, k);
+      const k = ease(t, -0.04, FETCH.sets),
+        bones = between(LIFTS.to, BEFORE_ITS_BELLY, k);
       return {
         pyranda: {
           ...{ bag: undefined, mood: "worried", tail: TAILS.low },
           arms: both(bones),
           box: {
             ...HELD_UP,
-            up: HELD_UP.up - pawsRise("pyranda", bones, LIFTS.to) - 1.4,
+            up: mix(HELD_UP.up - 1.4, CARRIES.up, k),
           },
           act: (s) => s.shut(shutFrom(t, 0.02, 9)),
         },
@@ -418,7 +439,10 @@ const setsItThere: Motion = {
     }
     if (t < FETCH.leaves) {
       const aside = ease(t, FETCH.off, FETCH.beside),
-        reaches = ease(t, FETCH.off, FETCH.has),
+        reaches =
+          ease(t, FETCH.off, FETCH.has) *
+          (1 - ease(t, FETCH.has + 0.06, FETCH.leaves - 0.04)),
+        takes = ease(t, FETCH.has + 0.06, FETCH.leaves - 0.04),
         sinks = bump(t, FETCH.turns + 0.05, FETCH.off);
       return {
         pyranda: {
@@ -431,15 +455,24 @@ const setsItThere: Motion = {
               between(ON_THE_BOX, FRONT.hangs, ease(t, FETCH.down, FETCH.off)),
             ),
             {
-              ...arm("armR", between(ON_THE_BOX, TO_THE_BAG, reaches)),
-              // (Out past its head, not behind it.)
-              ...(t > FETCH.off ? { layer: "over" as const } : {}),
+              ...arm(
+                "armR",
+                between(
+                  between(ON_THE_BOX, FRONT.belly, takes),
+                  TO_THE_BAG,
+                  reaches,
+                ),
+              ),
+              // (Out past its head, not behind it; and in again to its chest.)
+              ...(t > FETCH.off && takes < 0.5
+                ? { layer: "over" as const }
+                : {}),
             },
           ],
           act(s) {
             s.squash(1 + 0.03 * sinks, 1 - 0.05 * sinks);
             // (On its toes, to the bag.)
-            const tiptoes = reaches * (1 - ease(t, FETCH.has, FETCH.leaves));
+            const tiptoes = reaches;
             s.squash(1 - 0.04 * tiptoes, 1 + 0.08 * tiptoes);
             tilts(s, 13 * tiptoes);
           },
@@ -449,6 +482,8 @@ const setsItThere: Motion = {
     if (t >= FETCH.home)
       return {
         pyranda: {
+          // (Its worry is the joke: no blink into the cut.)
+          stares: true,
           act(s) {
             s.shut(lids);
             s.move(0, -1.2 * bump(t, FETCH.home, FETCH.home + 0.2));
@@ -494,15 +529,61 @@ const setsItThere: Motion = {
 const chews = (t: number, k: number) => (s: Parameters<typeof bows>[0]) => {
   s.p.head.y += 0.9 * k * Math.sin(t * 15);
 };
+/** To its mouth and back with the spoon, 0 to 1. */
+const eatsAt = (t: number, at: { up: number; has: number; out: number }) =>
+  ease(t, at.up, at.has - 0.04) * (1 - ease(t, at.out, at.out + 0.2));
+const TO_ITS_MOUTH = { paw: { upper: 54, fore: 98 }, turn: 54 };
+/** Seconds of 52: the spoon comes from the bench beside it with cream on it,
+ *  and it takes a bite before it says anything. */
+const FIRST_BITE = { up: 0.02, opens: 0.1, has: 0.26, out: 0.3 } as const,
+  THREAD_BREAKS = 0.15,
+  FROM_THE_CAKE = { paw: { upper: 48, fore: 52 }, turn: -44 };
+/** An ear goes over to Cindrake as it speaks, and it blinks. */
+const listensIn = (t: number, says: number): Partial<Actor> => ({
+  act(s) {
+    s.p.ears.rotation += 0.12 * ease(t, says, says + 0.3);
+    tilts(s, 3 * ease(t, says + 0.1, says + 0.5));
+    s.shut(winksAt(t, [says + 0.9]));
+  },
+});
 const munches: Motion = {
-  who: (m) => ({
-    cindrake: {
-      act(s) {
-        chews(m.t, 1 - Math.min(1, 2 * m.effort("cindrake")))(s);
-        tilts(s, 3 * ease(m.t, m.says(1), m.says(1) + 0.4));
+  who(m, still) {
+    const { t } = m,
+      at = FIRST_BITE,
+      { arms = [], spoon } = still("cindrake"),
+      eats = eatsAt(t, at),
+      from = t < at.has ? FROM_THE_CAKE.turn : spoon!.turn;
+    return {
+      voltkit: listensIn(t, m.says(0)),
+      cindrake: {
+        ...(t < at.out
+          ? { mouth: t > at.opens && t < at.has ? "agape" : "shut" }
+          : {}),
+        arms: armsThrough(
+          [
+            { at: -1, arms: both(FROM_THE_CAKE.paw, FRONT.belly) },
+            {
+              at: at.up,
+              arms: both(TO_ITS_MOUTH.paw, FRONT.belly),
+              over: at.has - 0.04 - at.up,
+            },
+            { at: at.out, arms, over: 0.2 },
+          ],
+          t,
+        ),
+        spoon: {
+          arm: "armL",
+          turn: mix(from, TO_ITS_MOUTH.turn, eats),
+          cake: t < THREAD_BREAKS ? "scooped" : t < at.has ? "whole" : "bitten",
+        },
+        act(s) {
+          if (t > at.out)
+            chews(t, 1 - Math.min(1, 2 * m.effort("cindrake")))(s);
+          tilts(s, -4 * eats + 3 * ease(t, m.says(1), m.says(1) + 0.4));
+        },
       },
-    },
-  }),
+    };
+  },
 };
 const small: Motion = {
   nears: 0.07,
@@ -512,15 +593,14 @@ const small: Motion = {
  *  and up · the chewing stops half way, its brows go up, its head follows and
  *  its spoon sinks. */
 const LAST_BITE = {
-    ...{ up: 3.1, opens: 3.16, has: 3.32, out: 3.36 },
-    chews: [
-      [3.5, 0.26],
-      [3.78, 0.26],
-      [4.05, 0.56],
-    ],
-    ...{ right: 3.8, high: 4.06, stops: 4.35, still: 4.75 },
-  } as const,
-  TO_ITS_MOUTH = { paw: { upper: 54, fore: 98 }, turn: 54 };
+  ...{ up: 3.1, opens: 3.16, has: 3.32, out: 3.36 },
+  chews: [
+    [3.5, 0.26],
+    [3.78, 0.26],
+    [4.05, 0.56],
+  ],
+  ...{ right: 3.8, high: 4.06, stops: 4.35, still: 4.75 },
+} as const;
 const wayTooMany: Motion = {
   // (Slowly nearer, until it has stopped chewing.)
   nears: 0.09,
@@ -529,8 +609,7 @@ const wayTooMany: Motion = {
       at = LAST_BITE,
       { arms = [], spoon } = still("cindrake"),
       rest = spoon!.turn,
-      eats =
-        ease(t, at.up, at.has - 0.04) * (1 - ease(t, at.out, at.out + 0.2)),
+      eats = eatsAt(t, at),
       sinks = ease(t, at.stops + 0.08, at.still),
       stunned = t > at.stops,
       jaw = Math.max(
@@ -539,6 +618,7 @@ const wayTooMany: Motion = {
         ),
       );
     return {
+      voltkit: listensIn(t, m.says(0)),
       cindrake: {
         ...(t > at.right ? { gaze: t > at.high ? "up-right" : "right" } : {}),
         ...(stunned ? { mood: "surprised", mouth: "small" } : {}),

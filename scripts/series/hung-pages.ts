@@ -1,10 +1,11 @@
-/** Pages that hang: a browser that does too much at once sometimes never
- *  answers again. What waited for it is asked again on a new page. */
+/** Pages that hang or die: one that takes too much memory is killed, and what
+ *  waits for it is never told. It is asked again on a new page. */
+import type { Page } from "playwright";
 
 /** Longer than any one answer takes, in ms. */
 const HUNG = 240_000,
   TRIES = 3;
-class Hung extends Error {}
+export class Hung extends Error {}
 
 /** What a page tells, or an error that `againIfHung` knows. */
 export function inTime<T>(told: Promise<T>, what: string): Promise<T> {
@@ -14,6 +15,13 @@ export function inTime<T>(told: Promise<T>, what: string): Promise<T> {
   });
   return Promise.race([told, late]).finally(() => clearTimeout(timer));
 }
+/** The canvases of the pictures so far, thrown away: by itself a page lets
+ *  gigabytes of them pile up. */
+export const tidied = async <T>(page: Page, told: Promise<T>): Promise<T> => {
+  const it = await told;
+  await page.requestGC();
+  return it;
+};
 /** `run` opens a page of its own each time. */
 export async function againIfHung<T>(name: string, run: () => Promise<T>) {
   for (let tries = 1; ; tries++)

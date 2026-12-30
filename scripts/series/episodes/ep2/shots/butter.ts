@@ -1,6 +1,6 @@
 /** Where the butter went, and who asked for a box: shots 44 to 55. */
 import { both, FRONT } from "../../../engine/arm-poses";
-import { TAILS } from "../../../engine/tail-poses";
+import { tailOf, TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { CINDRAKE_WITH_THE_BOX } from "../cast/cindrake-box-poses";
 import { CINDRAKE_LINES } from "../cast/cindrake-poses";
@@ -16,9 +16,11 @@ import { bagStays } from "./bag-stays";
 import { flourLies } from "./over-flour";
 import { posed } from "./posed";
 
+/** As far from Voltkit as in 48 and 49: both have made room for the box. */
+const STILL_BESIDE = floor(4.5, AT_THE_END.voltkit.y - 1);
 const cindrake = (
   shot: number,
-  { at = AT_THE_END.cindrake as Actor["at"], nth = 0 } = {},
+  { at = STILL_BESIDE as Actor["at"], nth = 0 } = {},
 ): Actor => ({
   ...{ id: "cindrake", at },
   ...poseIn(CINDRAKE_LINES, shot, nth),
@@ -39,7 +41,9 @@ const waits = (): Actor => ({
 const listens: Actor = {
   ...{ id: "voltkit", facing: "down", at: AT_THE_END.voltkit },
   ...{ mood: "surprised", mouth: "small", floured: PATTED },
-  ...{ arms: both(FRONT.hangs), tail: TAILS.low },
+  // (Its tail up in its curl, as in 49: lying, its orb would shine out between
+  //  Cindrake's arm and body.)
+  ...{ arms: both(FRONT.hangs), tail: tailOf("voltkit", "rests") },
 };
 const mossloth: Actor = {
   ...{ id: "mossloth", facing: "down", at: AT_THE_END.mossloth },
@@ -144,7 +148,8 @@ export const BUTTER = [
   }),
   posed(49, {
     ...SHUT,
-    lens: seenAt(0.46, 5900, { feet: 1440 }),
+    // (Wide enough for the flame of Cindrake's tail.)
+    lens: seenAt(0.4, 5550, { feet: 1440 }),
     things: withTheNut,
     // (Cindrake waits beside it for the answer, as 48 left it.)
     who: [{ ...voltkit(49), at: ASKS_FROM }, waits()],
@@ -162,7 +167,7 @@ export const BUTTER = [
     things: boxAtTheEnd(9),
     who: [
       mossloth,
-      // (Out of its way to the bag, and out of the picture.)
+      // (Out of its way to the bag.)
       listens,
       {
         ...{ id: "pyranda", facing: "down", at: AT_THE_END.pyranda },
@@ -172,7 +177,7 @@ export const BUTTER = [
   }),
   posed(52, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(-0.3, 10000, { feet: 1600, x: 405 }),
+    lens: seenAt(-0.55, 10000, { feet: 1600, x: 405 }),
     things: justTheNut,
     who: [listens, cindrake(52)],
   }),
@@ -187,13 +192,13 @@ export const BUTTER = [
   }),
   posed(54, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(-0.25, 11000, { feet: 1500, x: 425 }),
+    lens: seenAt(-0.5, 11000, { feet: 1500, x: 425 }),
     things: justTheNut,
     who: [listens, cindrake(54)],
   }),
   posed(55, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(0.93, 2900, { feet: 1285 }),
+    lens: seenAt(0.85, 2750, { feet: 1285 }),
     things: boxAtTheEnd(9),
     who: [
       {

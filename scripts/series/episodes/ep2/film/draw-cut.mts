@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { openStamps } from "../../../frame-stamps";
 import { FONT_URLS } from "../../../open-film";
-import { againIfHung, inTime } from "../../../hung-pages";
+import { againIfHung, inTime, tidied } from "../../../hung-pages";
 import { moduleUrl, ROOT, withFilmPage, withServer } from "../../../page";
 import { sceneOf, theScene } from "../plan/scenes";
 import { labelOf, numberFrom } from "../plan/shots";
@@ -98,7 +98,13 @@ const filmShot = (shot: TimedShot) =>
     for (const frame of framesOf(shot, fps)) {
       const t = Math.max(0, frame / fps - at),
         drawn = await inTime(
-          page.evaluate((t) => (window as unknown as Opened).shot.frame(t), t),
+          tidied(
+            page,
+            page.evaluate(
+              (t) => (window as unknown as Opened).shot.frame(t),
+              t,
+            ),
+          ),
           `${t.toFixed(2)} s`,
         );
       writeFileSync(

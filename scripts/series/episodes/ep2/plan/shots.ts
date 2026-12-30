@@ -442,7 +442,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Voltkit's head turns to Pyranda, very slowly: the sandwich glare",
       about: "Voltkit's glare",
       lines: ["did-you-eat"],
-      quiet: 1,
+      quiet: 0.85,
       opens: 0.9,
     },
     {
@@ -450,7 +450,7 @@ export const SHOTS: readonly Shot[] = [
       shows: "Pyranda lifts the box and sinks behind it: only flat ears",
       about: "two flat ears over the box",
       lines: ["ep2-23-pyranda"],
-      quiet: 0.66,
+      quiet: 0.51,
       opens: 0.38,
     },
     {
@@ -462,10 +462,12 @@ export const SHOTS: readonly Shot[] = [
     },
     {
       from: "B",
-      shows: "Cindrake munches; behind it there are two lines now",
+      shows:
+        "Cindrake's spoon comes from the small cake, a bite, and it munches; behind it there are two lines now",
       about: "Cindrake munching",
       lines: ["ep2-24-cindrake"],
       quiet: 0.16,
+      opens: 0.4,
     },
     {
       from: "B",

@@ -6,7 +6,7 @@
  */
 import { FPS } from "../../../engine/scene";
 import { FONT_URLS } from "../../../open-film";
-import { againIfHung, inTime } from "../../../hung-pages";
+import { againIfHung, inTime, tidied } from "../../../hung-pages";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { spellsOf, spellTold, type Spell } from "../../../spells";
 import { secondsOf, tremblesIn, type SpotAt } from "../../../trembles";
@@ -16,7 +16,7 @@ import { QUICK_MOVES } from "./quick-moves";
 
 const PAGES = 2,
   /** One picture's lines take about a second. */
-  AT_ONCE = 12;
+  AT_ONCE = 4;
 const asked = process.argv.slice(2).map(numberFrom),
   waiting = timedShots().filter(
     ({ number }) => !asked.length || asked.includes(number),
@@ -43,19 +43,22 @@ async function tracksOf({ number, at, lasts }: TimedShot) {
           (_, i) => Math.max(0, secondsOf(first + from + i) - at),
         );
         const seen = await inTime(
-          page.evaluate(
-            async ({ module, fonts, number, times }) => {
-              const { linesAt } = (await import(
-                /* @vite-ignore */ module
-              )) as typeof import("./lines-of-shot");
-              return linesAt(fonts, number, times);
-            },
-            {
-              module: moduleUrl(
-                "scripts/series/episodes/ep2/film/lines-of-shot.ts",
-              ),
-              ...{ fonts: FONT_URLS, number, times },
-            },
+          tidied(
+            page,
+            page.evaluate(
+              async ({ module, fonts, number, times }) => {
+                const { linesAt } = (await import(
+                  /* @vite-ignore */ module
+                )) as typeof import("./lines-of-shot");
+                return linesAt(fonts, number, times);
+              },
+              {
+                module: moduleUrl(
+                  "scripts/series/episodes/ep2/film/lines-of-shot.ts",
+                ),
+                ...{ fonts: FONT_URLS, number, times },
+              },
+            ),
           ),
           `frame ${from}`,
         );
