@@ -20,21 +20,23 @@ export type Take = {
 
 export const TAKES: Record<string, Take> = {
   /**
-   * All four are on two wins. Duskveil's reaper hunts sunbara, who drops to
-   * 5 % and hangs on while mystowl's 93 % melts: 13 % against 12 % in the
-   * last seconds, and mystowl's ultimate ends it.
+   * Three are on two wins. Sunbara opens its spring four times and fights from
+   * inside it; it and lumoth wear each other down to 2 % against 1 %, and
+   * lumoth has the last blow. (The first take, on the canyon, was played
+   * before bots learned to stay in their spring, #1950: owner, 29 Dec, "tại
+   * sao sunbara vẫn ngốc".)
    */
-  canyon: {
+  pools: {
     of: {
-      seed: 12,
-      match: 470,
-      picks: ["mystowl", "sunbara", "duskveil", "glacelle"],
-      arena: "sandstorm-canyon",
+      seed: 23,
+      match: 485,
+      picks: ["pyranda", "sunbara", "lumoth", "terradon"],
+      arena: "tide-pools",
     },
-    from: 9502 + 160 + 8,
-    to: 9502 + 967,
-    names: ["kairo_22", "tofu_tank", "sleepyfox", "ghostie_"],
+    from: 6637,
+    to: 7554,
+    names: ["lil_ember", "tofu_tank", "moonpie_", "noodlecat"],
     opensOn: [1, 2],
-    line: ["One round left.", "Run, tofu_tank!"],
+    line: ["One round left.", "Go, tofu_tank!"],
   },
 };
