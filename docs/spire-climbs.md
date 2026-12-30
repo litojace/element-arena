@@ -19,8 +19,10 @@ to the boss, and beat it.
   them no fair answer.
 - Half of the climbs lost to a boss end with less than about 35% of its health
   left.
-- No ordinary blessing is worth more than about 8 points of a climb, and no pair
-  more than about 15.
+- An ordinary blessing is worth about 2 to 10 points of a climb, a golden one
+  with the pair it brings about 10 to 16: a choice, never one right answer.
+  (Leeching Strikes left for that reason: +19 points, and still +10 with a third
+  of its numbers.)
 
 ## How it is measured
 
@@ -56,3 +58,9 @@ and look at what hit them (`scripts/balance/spire-climb-why.ts`).
 the story's stages fight at those numbers (`tests/unit/story-spire-tuning.test.ts`).
 Floors 2 to 4 of zone 1 are a new player's first minutes and stay as they are
 too.
+
+## Open
+
+- **The stand-in for a climber who lost the connection** plays at Normal, which
+  is now clearly weaker than the later floors ask for. A Hard one would carry
+  the party better, but could also climb for somebody who walked away.

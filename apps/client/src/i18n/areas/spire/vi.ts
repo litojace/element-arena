@@ -467,11 +467,11 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.dancer.tag": "Lướt",
   "spire.blessing.finish.name": "Chốt Hạ",
   "spire.blessing.finish.text":
-    "Tung Tuyệt chiêu là có khiên bằng {v} máu của bạn trong 5 giây.",
+    "Tung Tuyệt chiêu là có khiên bằng {v} máu của bạn trong 4 giây.",
   "spire.blessing.finish.tag": "Tuyệt chiêu",
   "spire.blessing.overflow.name": "Tràn Ly",
   "spire.blessing.overflow.text":
-    "Máu hồi dư khi đã đầy thành khiên, tối đa {v} máu của bạn.",
+    "Máu hồi dư khi đã đầy thành khiên chớp nhoáng, tối đa {v} máu của bạn.",
   "spire.blessing.overflow.tag": "Hồi máu",
   "spire.blessing.buddy.name": "Bạn Đồng Hành",
   "spire.blessing.buddy.text":
@@ -481,7 +481,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "Vệt điện lâu gấp đôi, làm chậm kẻ địch.",
   "spire.pair.feast.name": "Ăn Buffet",
   "spire.pair.feast.text":
-    "Thu Hoạch nạp luôn khiên to hơn. Với boss, cứ 30 đòn trúng nạp một lần.",
+    "Thu Hoạch nạp luôn khiên to hơn. Với boss, cứ 60 đòn trúng nạp một lần.",
   "spire.pair.encore.name": "Diễn Lại Đi",
   "spire.pair.encore.text": "Khiên vỡ thì hồi lại một phần Tuyệt chiêu.",
   "spire.mechanic.eruption.borrowed": "phun trào của Cragmuff",

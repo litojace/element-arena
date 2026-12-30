@@ -454,11 +454,11 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.dancer.tag": "대시",
   "spire.blessing.finish.name": "화려한 피날레",
   "spire.blessing.finish.text":
-    "궁극기를 쓰면 5초 동안 체력 {v}만큼의 보호막이 생겨요.",
+    "궁극기를 쓰면 4초 동안 체력 {v}만큼의 보호막이 생겨요.",
   "spire.blessing.finish.tag": "궁극기",
   "spire.blessing.overflow.name": "넘치는 기운",
   "spire.blessing.overflow.text":
-    "가득 찬 뒤의 회복량이 보호막이 돼요. 최대 체력의 {v}.",
+    "가득 찬 뒤의 회복량이 잠깐 보호막이 돼요. 최대 체력의 {v}.",
   "spire.blessing.overflow.tag": "회복",
   "spire.blessing.buddy.name": "단짝 파워",
   "spire.blessing.buddy.text": "펫 능력이 더 자주 터지고 {v} 덜 쉬어요.",
@@ -467,7 +467,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "자국이 두 배 오래 남고 적이 느려져요.",
   "spire.pair.feast.name": "무한 리필",
   "spire.pair.feast.text":
-    "수확도 더 큰 보호막을 채워요. 보스는 30번 맞힐 때마다 채워요.",
+    "수확도 더 큰 보호막을 채워요. 보스는 60번 맞힐 때마다 채워요.",
   "spire.pair.encore.name": "앙코르",
   "spire.pair.encore.text": "보호막이 깨지면 궁극기가 일부 돌아와요.",
   "spire.mechanic.eruption.borrowed": "Cragmuff의 추격 분화",

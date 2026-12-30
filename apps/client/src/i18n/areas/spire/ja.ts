@@ -454,11 +454,11 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.dancer.tag": "ダッシュ",
   "spire.blessing.finish.name": "グランドフィナーレ",
   "spire.blessing.finish.text":
-    "必殺技を使うと、HPの{v}ぶんのシールドを5秒間もらえる。",
+    "必殺技を使うと、HPの{v}ぶんのシールドを4秒間もらえる。",
   "spire.blessing.finish.tag": "必殺技",
   "spire.blessing.overflow.name": "あふれる元気",
   "spire.blessing.overflow.text":
-    "満タンをこえた回復がシールドに。最大でHPの{v}。",
+    "満タンをこえた回復がつかの間のシールドに。最大でHPの{v}。",
   "spire.blessing.overflow.tag": "回復",
   "spire.blessing.buddy.name": "相棒パワー",
   "spire.blessing.buddy.text": "ペットの力がもっと発動し、休みが{v}短くなる。",
@@ -467,7 +467,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "軌跡が2倍残り、敵を遅くする。",
   "spire.pair.feast.name": "食べ放題",
   "spire.pair.feast.text":
-    "収穫でもシールドがたまり、上限アップ。ボスには30ヒットごと。",
+    "収穫でもシールドがたまり、上限アップ。ボスには60ヒットごと。",
   "spire.pair.encore.name": "アンコール",
   "spire.pair.encore.text": "シールドが割れると必殺技ゲージが少し戻る。",
   "spire.mechanic.eruption.borrowed": "Cragmuffの噴火",

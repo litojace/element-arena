@@ -470,11 +470,11 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.dancer.tag": "Impulso",
   "spire.blessing.finish.name": "Gran Final",
   "spire.blessing.finish.text":
-    "Tu definitiva te da un escudo del {v} de tu vida durante 5 s.",
+    "Tu definitiva te da un escudo del {v} de tu vida durante 4 s.",
   "spire.blessing.finish.tag": "Definitiva",
   "spire.blessing.overflow.name": "Hasta el Borde",
   "spire.blessing.overflow.text":
-    "La curación que te sobra se vuelve escudo, hasta el {v} de tu vida.",
+    "La curación que te sobra se vuelve un escudo breve, hasta el {v} de tu vida.",
   "spire.blessing.overflow.tag": "Curación",
   "spire.blessing.buddy.name": "Mejores Amigos",
   "spire.blessing.buddy.text":
@@ -484,7 +484,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "La estela dura el doble y ralentiza.",
   "spire.pair.feast.name": "Bufé Libre",
   "spire.pair.feast.text":
-    "Cosecha también llena un escudo mayor. Contra un jefe, cada 30 golpes.",
+    "Cosecha también llena un escudo mayor. Contra un jefe, cada 60 golpes.",
   "spire.pair.encore.name": "¡Otra, Otra!",
   "spire.pair.encore.text": "Un escudo roto devuelve parte de la definitiva.",
   "spire.mechanic.eruption.borrowed": "las erupciones de Cragmuff",

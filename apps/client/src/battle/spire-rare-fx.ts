@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import {
+  SPIRE_PAIR,
   SPIRE_RARE,
   type SpireRareState,
 } from "../../../../packages/shared/src/spire-rares";
@@ -36,7 +37,11 @@ interface Wearer extends CounterAt {
 
 /** The shield: this many plates round the fighter, together a full one. */
 const PLATES = 8,
-  FULL_WARD = 0.3,
+  FULL_WARD = Math.max(
+    SPIRE_RARE.finish.share,
+    SPIRE_RARE.overflow.share,
+    SPIRE_PAIR.feast.share,
+  ),
   WARD_RADIUS = 47;
 /** Plates still up: at least one while any of the shield is left. */
 export const wardPlates = (ward: number) =>

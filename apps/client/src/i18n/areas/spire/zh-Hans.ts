@@ -448,11 +448,11 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.dancer.tag": "冲刺",
   "spire.blessing.finish.name": "华丽收场",
   "spire.blessing.finish.text":
-    "放大招时获得护盾，相当于你生命的 {v}，持续 5 秒。",
+    "放大招时获得护盾，相当于你生命的 {v}，持续 4 秒。",
   "spire.blessing.finish.tag": "大招",
   "spire.blessing.overflow.name": "满到溢出",
   "spire.blessing.overflow.text":
-    "满血后多出的治疗变成护盾，最多为你生命的 {v}。",
+    "满血后多出的治疗变成短暂护盾，最多为你生命的 {v}。",
   "spire.blessing.overflow.tag": "治疗",
   "spire.blessing.buddy.name": "最佳拍档",
   "spire.blessing.buddy.text": "宠物能力触发更频繁，休息时间减少 {v}。",
@@ -461,7 +461,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.text": "尾迹时间翻倍，还能减速。",
   "spire.pair.feast.name": "自助畅吃",
   "spire.pair.feast.text":
-    "收割也能充护盾，上限更高。打首领时，每命中 30 次充一次。",
+    "收割也能充护盾，上限更高。打首领时，每命中 60 次充一次。",
   "spire.pair.encore.name": "安可",
   "spire.pair.encore.text": "护盾破碎时返还部分大招能量。",
   "spire.mechanic.eruption.borrowed": "Cragmuff 的喷发",

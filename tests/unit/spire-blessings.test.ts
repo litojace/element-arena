@@ -178,7 +178,7 @@ describe("blessing hooks", () => {
       f.me.ult = 0;
       f.a.chargeUlt(f.me, 10);
     }
-    expect(surge.me.ult).toBeCloseTo(plain.me.ult * 1.25, 5);
+    expect(surge.me.ult).toBeCloseTo(plain.me.ult * 1.4, 5);
     expect(surge.me.ult).toBeLessThanOrEqual(RULES.ultMax);
     void ULT_SLOT;
   });

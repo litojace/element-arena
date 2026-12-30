@@ -529,11 +529,11 @@ export const spire = {
   "spire.blessing.dancer.tag": "Dash",
   "spire.blessing.finish.name": "Big Finish",
   "spire.blessing.finish.text":
-    "Your ultimate gives you a shield worth {v} of your health for 5 s.",
+    "Your ultimate gives you a shield worth {v} of your health for 4 s.",
   "spire.blessing.finish.tag": "Ultimate",
   "spire.blessing.overflow.name": "Overflow",
   "spire.blessing.overflow.text":
-    "Healing past full health becomes a shield, up to {v} of your health.",
+    "Healing past full health becomes a quick shield, up to {v} of your health.",
   "spire.blessing.overflow.tag": "Healing",
   "spire.blessing.buddy.name": "Buddy System",
   "spire.blessing.buddy.text":
@@ -543,7 +543,7 @@ export const spire = {
   "spire.pair.livewire.text": "Your trail lasts twice as long and slows foes.",
   "spire.pair.feast.name": "All You Can Eat",
   "spire.pair.feast.text":
-    "Harvest fills a bigger shield too. On a boss, every 30th hit does.",
+    "Harvest fills a bigger shield too. On a boss, every 60th hit does.",
   "spire.pair.encore.name": "Encore",
   "spire.pair.encore.text": "A broken shield gives back part of your ultimate.",
 

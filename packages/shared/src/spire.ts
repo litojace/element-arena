@@ -1796,7 +1796,7 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
     name: "Surge",
     text: "Charge your ultimate {v} faster.",
     tag: "Ultimate",
-    values: [0.25, 0.4, 0.5],
+    values: [0.4, 0.6, 0.75],
     unit: "percent",
   },
   rally: {
@@ -1824,7 +1824,7 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
     name: "Static Wake",
     text: "Dashing leaves a crackling trail: Echoes touching it take {v} damage.",
     tag: "Damage",
-    values: [6, 9, 12],
+    values: [12, 18, 24],
     unit: "flat",
   },
   ...SPIRE_RARE_BLESSINGS,

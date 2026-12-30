@@ -16,15 +16,15 @@ export type SpireRareId =
   "domino" | "streak" | "dancer" | "finish" | "overflow" | "buddy";
 
 export const SPIRE_RARE = {
-  domino: { damage: 16, radius: 150, delay: 0.25, bossEvery: 8 },
+  domino: { damage: 22, radius: 150, delay: 0.25, bossEvery: 8 },
   /** Each hit adds `step`, up to `most` hits; one count per `beat` seconds. */
   streak: { step: 0.05, most: 6, beat: 0.25 },
   /** The first skill within `window` seconds of a dash deals `bonus` more. */
-  dancer: { bonus: 0.4, window: 2, lasts: 4 },
+  dancer: { bonus: 0.8, window: 2, lasts: 4 },
   /** A shield worth this share of your health, for `seconds`. */
-  finish: { share: 0.25, seconds: 5 },
+  finish: { share: 0.12, seconds: 4 },
   /** Healing past full fills a shield up to `share`, gone `seconds` after. */
-  overflow: { share: 0.2, seconds: 6 },
+  overflow: { share: 0.15, seconds: 2.5 },
   /** The pet's power goes off `chance` times as often and rests `rest` as long. */
   buddy: { chance: 1.6, rest: 0.6 },
 } as const;
@@ -76,7 +76,7 @@ export const SPIRE_RARE_BLESSINGS: Record<SpireRareId, SpireBlessing> = {
   overflow: rare(
     "Overflow",
     "Healing",
-    "Healing past full health becomes a shield, up to {v} of your health.",
+    "Healing past full health becomes a quick shield, up to {v} of your health.",
     SPIRE_RARE.overflow.share,
   ),
   buddy: rare(
@@ -106,13 +106,12 @@ export const SPIRE_PAIR = {
   livewire: { fade: 2.4, slow: 0.8 },
   /**
    * What Harvest heals goes to the shield too, which holds more. A boss has
-   * no Echoes to finish: every `bossEvery`-th hit on it counts as one. That
-   * is what the pair is worth at a boss: +3 points of a climb without it,
-   * +11 at every 25th hit, +19 at every 10th (the other rares: 0 to +6).
+   * no Echoes to finish: every `bossEvery`-th hit on it counts as one.
+   * What each card is worth to a climb: docs/spire-climbs.md.
    */
-  feast: { share: 0.3, bossEvery: 30 },
+  feast: { share: 0.2, bossEvery: 60 },
   /** Ultimate charge a broken shield gives back (of 1). */
-  encore: { refund: 0.25 },
+  encore: { refund: 0.15 },
 } as const;
 export const SPIRE_PAIRS: readonly SpirePair[] = [
   {
