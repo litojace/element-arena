@@ -458,8 +458,8 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 29	start	letters	0.5	-0.1	table		a tied stack, right of the box					
 29	start	leaves			not to be seen		not mentioned					
 29	start	light					dark; the light of the tail					
-29	end	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, on us	innocent	x,y,on,face,pose,paws,eyes,mood	MEND: heard 0 to 0.5: claws along the beam, a soft _fump_ on paper: it has jumped down
-29	end	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	one out of the tail	one, on the box	uneasy	paws	a paw pushes a chestnut along the table toward the box 0.3 to 1.5
+29	end	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, on us	innocent	x,y,on,face,pose,paws,eyes,mood	MEND: the bead of its tail comes down at the right edge 3.7 to 4.5; heard, two soft pats 4.8: it has jumped down
+29	end	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	one out of the tail	one, on the box	uneasy	paws	a paw pushes a chestnut along the table toward the box 0.3 to 1.5; at the pats its near ear turns, the eye stays on the box
 29	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
 29	end	Shadopus					not there, not mentioned					
 29	end	box	0	0	table	10 to us	10, lid shut					
