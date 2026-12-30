@@ -47,6 +47,8 @@ def small_stones():
 def build(layout):
     width = layout["farWidth"] / UNIT
     cloudsea.spread(-1.5, width + 1.5, 6.0, 16.0, -1.55, seed=740, size=0.62, swell=0.42, every=2.4)
+    # its edge closes low behind the last heaps, or the sky shows under them
+    cloudsea.bank(-1.5, width + 1.5, 16.2, -1.12, seed=760, size=0.5, broken=0.10)
     small_stones()
     s = Shape("moon")
     s.use(hue("#fff6dc", second="#ffe6b0", glow=1.0, mottle=0.06, worn=0))

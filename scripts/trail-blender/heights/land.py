@@ -81,7 +81,7 @@ class Islands:
         inside = cv2.resize(self.inside, x.shape[::-1])
         gap = np.abs(y - t.road_y(x)) - t.road_half(x)
         # past the lookout the road ends, worn round
-        gap = np.maximum(gap, np.hypot(np.clip(x - self.road_end + 0.6, 0, None), y - t.road_y(x)) - 0.75 - (mid - 0.5) * 0.4)
+        gap = np.maximum(gap, np.hypot(np.clip(x - self.road_end + 0.9, 0, None), y - t.road_y(x)) - 0.75 - (mid - 0.5) * 0.4)
         col = mix(rgb(P.GRASS_LOW), rgb(P.GRASS), smooth(0.32, 0.54, mid * 0.6 + fine * 0.4))
         col = mix(col, rgb(P.GRASS_LIT), smooth(0.54, 0.76, mid * 0.5 + fine * 0.5) * 0.75)
         col = mix(col, rgb(P.MOSS), smooth(0.54, 0.70, wide) * 0.5)

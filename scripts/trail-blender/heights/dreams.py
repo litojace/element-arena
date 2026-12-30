@@ -38,11 +38,12 @@ def lost_dreams(at, k):
         s = Shape("bubble", i)
         s.use(glass()).ball((0, 0, 0), r, n=4)
         kit.stand(s.mesh(), middle, index=GLASS)
+        # Its rim is light too: the pen breaks a line this thin into dashes.
         rim = Shape("bubble-rim", i)
-        rim.use(hue("#efe6ff", rough=0.15, glow=0.15, worn=0, vary=0)).tube([(r * math.cos(a), 0, r * math.sin(a)) for a in [m * TAU / 60 for m in range(61)]], 0.012, 7)
-        rim.use(hue("#ffffff", glow=0.5, worn=0, vary=0)).tube([(r * 0.80 * math.cos(a), -r * 0.45, r * 0.80 * math.sin(a)) for a in [math.radians(118 + 5 * m) for m in range(9)]], [0.004 + 0.014 * math.sin(math.pi * m / 8) for m in range(9)], 7)
-        rim.ball((r * 0.80 * math.cos(math.radians(172)), -r * 0.45, r * 0.80 * math.sin(math.radians(172))), 0.014, n=2)
-        kit.stand(rim.mesh(), middle, index=THING)
+        rim.use(hue(P.RIM, rough=0.15, glow=0.12, worn=0, vary=0)).tube([(r * math.cos(a), 0, r * math.sin(a)) for a in [m * TAU / 60 for m in range(61)]], 0.021, 9)
+        rim.use(hue("#ffffff", glow=1.6, worn=0, vary=0)).tube([(r * 0.80 * math.cos(a), -r * 0.45, r * 0.80 * math.sin(a)) for a in [math.radians(118 + 5 * m) for m in range(9)]], [0.006 + 0.022 * math.sin(math.pi * m / 8) for m in range(9)], 7)
+        rim.ball((r * 0.80 * math.cos(math.radians(172)), -r * 0.45, r * 0.80 * math.sin(math.radians(172))), 0.021, n=2)
+        kit.stand(rim.mesh(), middle, index=GLASS)
         inside(of, middle, r)
 
 

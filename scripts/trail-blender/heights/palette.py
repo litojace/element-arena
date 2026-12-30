@@ -14,5 +14,6 @@ TEAL_LEAF = ("#468a88", "#62a79c", "#9cd0b4")
 VIOLET_LEAF = ("#6c58b4", "#8c78d0", "#b9a4ee")
 BARK, WOOD, WOOD_DARK = "#6b4a5c", "#96677a", "#553a54"
 CRYSTAL = "#c6a8ff"
+RIM = "#7a5fc4"  # a bubble's edge
 GLOW = "#ffd88a"
 BLOSSOM = ("#fffaf0", "#f4c6e2", "#cdb6ff")
