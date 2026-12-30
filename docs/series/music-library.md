@@ -141,7 +141,7 @@ prompt: only the pace, the tune and who plays loudest change.
 
 ## Episode 2: the cues
 
-Seconds of the new times (`8f42eee95`, 178.9 s), as they are cut in
+Seconds of the new times (`6ab6feef6`, 178.9 s), as they are cut in
 `scripts/series/episodes/ep2/sound/library-cues.ts`; `with-library.mts` beside it makes
 the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 
@@ -156,7 +156,7 @@ the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 | 82.6–91.2   | Chase, 20.92                                   | "THERE'S ONLY ONE!", the throw                                             | its end hit at 90.1, the chestnut at its highest      |
 | 102.1–104.2 | ours                                           | Sloth Time                                                                 | the clonk, in its last note's place                   |
 | 109.6–124.1 | Everyday, 1.5                                  | After the sniff; a beat on the plop (114.6)                                | dead on "A MONTH ago!", where the tune would enter    |
-| 130.3–136.3 | Everyday, 24, softer                           | A shady guy                                                                | sinks like a stopping tape, 1.5 s                     |
+| 130.0–136.3 | Everyday, 24, softer                           | A shady guy                                                                | sinks like a stopping tape, 1.5 s                     |
 | 144.4–149.0 | our ink tune; under it, to 150.3, the dread    | Ink on the wall, the lamps die                                             | with the lamps                                        |
 | 160.0–162.0 | our box tune                                   | The 8                                                                      | its last note is missing                              |
 | 166.7–171.0 | our suspense                                   | The eye                                                                    | dead on the freeze                                    |
@@ -176,7 +176,7 @@ are out, and the steps lie lower, since the figure is those steps.
 - 66.8–74.8 the flour, the footprints: a clue; the sneeze.
 - 91.2–102.1 "Was I brave?" and "...Still counts."
 - 104.2–109.6 the clonk, the chimney, "My OVEN!"
-- **124.1–130.3 shots 49 and 50:** the question and "...It was melting."
+- **124.1–130.0 shots 49 and 50:** the question and "...It was melting."
 - 136.3–144.4 "Way too many arms.", and Cindrake sees something.
 - **150.3–160.0 the lamps are out:** two whispers, the chalk.
 - 162.0–166.7 "...Number eight."

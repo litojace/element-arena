@@ -60,7 +60,7 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
   },
   // "A shady guy": the tune goes sour.
   {
-    ...{ theme: "everyday", from: 130.33, to: 136.3, starts: 24, sinks: 1.5 },
+    ...{ theme: "everyday", from: 130, to: 136.27, starts: 24, sinks: 1.5 },
     levels: [[0, -9.5]],
   },
 ];
