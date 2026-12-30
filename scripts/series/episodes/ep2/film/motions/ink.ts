@@ -1,13 +1,18 @@
 /** The wall, the dark, the eight and the eye: shots 56 to 64. */
+import { both, SIDE } from "../../../../engine/arm-poses";
+import { TAILS } from "../../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
+import { SHRUNK } from "../../cast/cindrake-poses";
 import { bows, tilts } from "../../cast/leaning";
+import { PATTED } from "../../cast/voltkit-poses";
 import { LAMPS } from "../../kitchen-map";
 import { ALL_LIT, dimmed, type Evening } from "../../kitchen/evening";
 import { backAgain, PITCH_DARK } from "../../shots/after-slam";
 import {
   stillRunning,
   AT_THE_EYE,
+  AT_THE_WALL,
   BEAD,
   showsTheEye,
   TINY,
@@ -15,32 +20,118 @@ import {
 import { drawChalkInTheDark } from "../chalk-in-the-dark";
 import type { Motion } from "../motion";
 import { THE_END } from "../the-end";
-import { evenly, lensBetween, wavers, trucked, winksAt } from "../moves";
+import {
+  evenly,
+  lensBetween,
+  shutFrom,
+  trucked,
+  walks,
+  wavers,
+  winksAt,
+} from "../moves";
 
+/** Seconds of 56: Cindrake, and then Voltkit, come out from behind the others. */
+const COMES_OUT = {
+  cindrake: { start: 0.2, end: 0.9 },
+  voltkit: { start: 0.6, end: 1.3 },
+} as const;
+/** Along the wall to the right, and then its back to us again. */
+function comesOut(id: keyof typeof COMES_OUT, t: number): Partial<Actor> {
+  const { start, end } = COMES_OUT[id],
+    { first, then } = AT_THE_WALL[id];
+  if (t < start || t >= end) return { at: t < start ? first : then };
+  const way = walks(
+    id,
+    { from: first.x, to: then.x, facing: "right", start, end },
+    t,
+  );
+  return {
+    ...{ anew: true, facing: "right", mood: "surprised", mouth: "small" },
+    ...{ at: { ...first, x: way.along }, legs: way.legs, tail: TAILS.low },
+    arms: both(SIDE.farHangs, SIDE.hangs),
+    act(s) {
+      way.act?.(s);
+      s.shut(
+        Math.max(shutFrom(t, 0, start + 0.05), shutFrom(t, end - 0.05, 9)),
+      );
+    },
+  };
+}
 const alongTheWall: Motion = {
   nears: 0,
+  who: ({ t }) => ({
+    cindrake: {
+      ...comesOut("cindrake", t),
+      ...(t >= COMES_OUT.cindrake.start && t < COMES_OUT.cindrake.end
+        ? { flame: SHRUNK, spoon: { arm: "armR", turn: 118 } }
+        : {}),
+    },
+    voltkit: { ...comesOut("voltkit", t), floured: PATTED },
+  }),
   // (The one that comes to the box is still on its way.)
   scene: ({ t, lasts }, still, ready) => ({
     lens: trucked(still.lens, mix(0.2, 0, evenly(t, 0, lasts, 0.6))),
     covers: stillRunning(ready, mix(0.12, 1, evenly(t, 0, lasts - 0.1, 0.1))),
   }),
+  faces: {
+    cindrake: [{ mood: "surprised" }],
+    voltkit: [{ mood: "surprised" }],
+  },
 };
 
-/** Two by two toward the one right over them; then that one. */
+/** Toward the one right over them: the farthest, the second, the third sooner
+ *  than one expects. That one sinks, comes back once, and sinks. */
 const GO_OUT: Readonly<Record<number, number>> = {
-  ...{ [-3]: 0.2, [-1.5]: 0.2, 0: 0.8, 1.5: 0.8, 6: 1.3, 3: 1.3, 4.5: 1.8 },
+    ...{ [-3]: 0.3, [-1.5]: 0.3, 0: 0.3, 1.5: 0.3, 3: 0.95, 6: 1.35 },
+  },
+  FADES = 0.15,
+  LAST = { sinks: 1.95, back: 2.13, again: 2.3, out: 2.6 },
+  /** The two nearest the door take a small step to the others. */
+  TO_THE_OTHERS = { from: 1.45, to: 1.9 };
+const lastLamp = (t: number) =>
+  1 -
+  0.6 * ease(t, LAST.sinks, LAST.back) +
+  0.35 * ease(t, LAST.back, LAST.again) -
+  0.75 * ease(t, LAST.again, LAST.out);
+/** Its back to us, one small step to the left. */
+const stepsNearer = (id: keyof typeof AT_THE_WALL, t: number) => {
+  const { then, near } = AT_THE_WALL[id],
+    { from, to } = TO_THE_OTHERS;
+  return {
+    ...then,
+    x: mix(then.x, near, ease(t, from, to)),
+    up: 0.03 * bump(t, from, to),
+  };
 };
-const FADES = 0.36;
 const lampsFade: Motion = {
   nears: 0,
+  who({ t }, still) {
+    const k = ease(t, 2.45, LAST.out),
+      tailOf = (id: "pyranda" | "cindrake") => {
+        const { tail } = still(id);
+        return (
+          tail && { ...tail, fire: mix(tail.fire ?? 1, Math.sqrt(BEAD), k) }
+        );
+      };
+    return {
+      pyranda: { tail: tailOf("pyranda") },
+      voltkit: { at: stepsNearer("voltkit", t) },
+      cindrake: {
+        ...{ at: stepsNearer("cindrake", t), tail: tailOf("cindrake") },
+        flame: mix(SHRUNK, BEAD, k),
+      },
+    };
+  },
   scene({ t }) {
-    const day = ease(t, 0.2, 1.6),
-      last = ease(t, GO_OUT[4.5], GO_OUT[4.5] + FADES);
+    const day = ease(t, 0.3, 1.5),
+      last = 1 - lastLamp(t);
     return {
       evening: {
         ...dimmed(ALL_LIT, mix(mix(1, 0.45, day), 0, last)),
         ...{ fire: 0, workLamp: 1 - day },
-        lamps: LAMPS.map((x) => 1 - ease(t, GO_OUT[x], GO_OUT[x] + FADES)),
+        lamps: LAMPS.map((x) =>
+          x in GO_OUT ? 1 - ease(t, GO_OUT[x], GO_OUT[x] + FADES) : 1 - last,
+        ),
       },
     };
   },

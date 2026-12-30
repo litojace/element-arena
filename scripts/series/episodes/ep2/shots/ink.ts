@@ -3,7 +3,7 @@ import { both, FRONT } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { drawEye } from "../../../props/ink-eye";
 import type { Actor } from "../cast/actors";
-import { CINDRAKE_LINES, SPOON_HANGS } from "../cast/cindrake-poses";
+import { CINDRAKE_LINES, SHRUNK, SPOON_HANGS } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
@@ -42,31 +42,39 @@ const inked =
 export const stillRunning = ({ flour, ink }: Ready, far: number): Covers =>
   flourLies(flour, ink.running(far));
 
+/** Where the two on the far side stand as 56 begins, when it ends, and after
+ *  a small step to the others in 57: nobody ever behind anybody for long. */
+export const AT_THE_WALL = {
+  voltkit: { first: floor(4.39, 0.38), then: floor(5.56, 0.38), near: 5.36 },
+  cindrake: { first: floor(5.39, -0.53), then: floor(6.5, -0.53), near: 6.24 },
+} as const;
 /** Their backs to us, at the wall: Mossloth right at the box, on its door side,
- *  Pyranda to the right of it, and Voltkit's ears between the two. */
-const turnedAway: Actor[] = [
-  { ...{ id: "pyranda", at: floor(5.12, 2.45) }, ...poseIn(PYRANDA_LINES, 56) },
+ *  Pyranda to the right of it, and the other two past them. */
+const turnedAway = (when: "first" | "then"): Actor[] => [
+  { ...{ id: "pyranda", at: floor(4.86, 2.55) }, ...poseIn(PYRANDA_LINES, 56) },
   {
-    ...{ id: "mossloth", at: floor(4.4, 1.6) },
+    ...{ id: "mossloth", at: floor(4.15, 1.43) },
     ...poseIn(MOSSLOTH_LINES, 56),
   },
   // (Its tail on the ground: the light at its end stays off Mossloth's back.)
   {
-    ...{ id: "voltkit", at: floor(4.86, 0.4) },
+    ...{ id: "voltkit", at: AT_THE_WALL.voltkit[when] },
     ...{ ...poseIn(VOLTKIT_LINES, 56), tail: TAILS.low },
   },
   {
     ...{ id: "cindrake", facing: "up", mood: "normal" },
-    ...{ at: floor(5.62, -0.35), tail: TAILS.low },
+    ...{ at: AT_THE_WALL.cindrake[when], tail: TAILS.low, flame: SHRUNK },
+    // (From behind, its right paw is on our right.)
+    arms: both(FRONT.hangs, SPOON_HANGS.arms[0].bones),
+    spoon: { arm: "armR", turn: -SPOON_HANGS.spoon.turn },
   },
 ];
 /** (Wide enough for all eight to be counted.) */
 const theWall = {
   ...{ ...SHUT, covers: inked(), things: boxAtTheEnd(9) },
   lens: fromFront(floor(4.2, 2.4), {
-    ...{ focal: 1950, up: 3, on: { x: 620, y: 1330 } },
+    ...{ focal: 1950, up: 3, on: { x: 580, y: 1330 } },
   }),
-  who: turnedAway,
 };
 
 /** The one lamp's pool lies on the box's front: the 8 is the brightest thing in
@@ -191,9 +199,9 @@ export const AT_THE_EYE = alongBench(DOOR_GLASS, {
 });
 
 export const INK_SHOTS = [
-  posed(56, theWall),
+  posed(56, { ...theWall, who: turnedAway("first") }),
   posed(57, {
-    ...theWall,
+    ...{ ...theWall, who: turnedAway("then") },
     evening: {
       ...{ ...dimmed(ALL_LIT, 0.45), fire: 0, workLamp: 0 },
       // (The last one, right over them.)
