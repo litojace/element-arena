@@ -166,8 +166,9 @@
 <circle cx="628" cy="199" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="647" cy="209" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="679" cy="206" r="7" fill="#7a8a4e"/><text x="657" y="228" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="459,175 471,216 408,175 345,175 289,175 232,175" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="459,175 440,216 471,216 408,175 345,175 289,175 232,175" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="459" cy="175" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="440" cy="216" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
 <circle cx="471" cy="216" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
 <circle cx="408" cy="175" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
 <circle cx="345" cy="175" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>

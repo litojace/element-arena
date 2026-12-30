@@ -44,12 +44,13 @@ shot('26',A+', from above, over the bench end','Mossloth, Pyranda, bag','Pyranda
  'Voltkit':('heard: quick feet, off left',dict(x=6.0,y=-1.6,pose='runs',paws='both forward, empty'))})
 shot('27',A+', level, all in one picture','flour sack, box, Cindrake, Voltkit','It can no longer reach the box, so it tries its spark.','"It wants to hit the box. Missed! Oh no, the sack..."',
  end={'Voltkit':('plants its feet 0 to 0.2; charge to 1.1',dict(pose='stands, feet planted, tail over its head, orb out',paws='right: points where the bolt went; left: hangs',eyes='on the sack',mood='oops: eyes round, mouth small')),
- 'Cindrake':('eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us',dict(x=5.7,y=-1.8,on='floor',face='sacks',pose='falls, on its back in the white',paws='left: spoon in its fist; right: open',eyes='shut',mood='surprised')),
- 'box':('catches on a joint; the burst pushes it a little',dict(x=4.5,pose='still, 9, lid shut')),'spoon':dict(x=5.7,y=-1.8),
+ 'Cindrake':('eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us',dict(x=5.2,y=-1.8,on='floor',face='sacks',pose='falls, on its back in the white',paws='left: spoon in its fist; right: open',eyes='shut',mood='surprised')),
+ 'box':('catches on a joint; the burst pushes it a little',dict(x=4.5,pose='still, 9, lid shut')),'spoon':dict(x=5.2,y=-1.8),
  'flour sack':('hit 1.5, swells, bursts 2.2',dict(pose='burst: two flaps and a heap')),
  'floor':('the white comes out of the sack at us',dict(pose='flour rushing over it, from left to right'))})
 shot('28',A+", near, on Voltkit's face",'Voltkit, then only its two eyes','It knows whose fault this is.','"It did that itself!"',
  end={'Voltkit':("NEW sign: the wave takes it along. In the white the two eyes, shut, slide a little to the right, with one long skid (0.45 to 0.9). (Today it stands two box lengths further right in 29, unseen.)",dict(x=6.9,y=-1.5,face='sacks',pose='stands, white all over',paws='both hang, empty',eyes='open, to us',mood='dazed')),
+ 'Cindrake':('hidden by the white: the wave takes it along too, half a step',dict(x=5.7)),'spoon':('with it',dict(x=5.7)),
  'Mossloth':('hidden by the white',dict(pose='sits, white all over',eyes='half open, ahead',mood='calm')),
  'bag':('hidden by the white',dict(pose='stands open, two nuts gone, a little flour')),
  'nut A':('heard under the white: quick tiny steps; it is taken',dict(x=8.2,y=-1.3,on="Mossloth's moss",pose='not seen (for the film makers only)')),

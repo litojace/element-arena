@@ -179,8 +179,8 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 7	start	birthday hat					not there yet					
 7	start	leaves			Mossloth's back		two, in the moss					
 7	start	light					night, neon, rain					
-7	end	Voltkit	-3.98	-1.3	floor	us	stands	one up, one on its hip	stars, to us	sure		
-7	end	Pyranda	-3.92	-1.3	floor	left	sits, out of the doorway	both on its knees	on Voltkit	worried	x,face,pose,mood	eyes: stairs, Voltkit, legs, us; at the end hops up and aside to the right
+7	end	Voltkit	-4.82	-2.05	floor	us	stands	one up, one on its hip	stars, to us	sure	x,y	MEND: last 0.4: comes in from the right and goes behind Pyranda into the doorway
+7	end	Pyranda	-3.92	-1.3	floor	left	sits, out of the doorway	both on its knees	on Voltkit	worried	x,face,pose,mood	eyes: stairs, Voltkit, legs, us; MEND: last 0.4: hops up and to the right, before Voltkit: they change places in the picture
 7	end	Mossloth	-8.7	-0.6	elevator, below	right	not mentioned	both hang	half open	calm		
 7	end	Coilemur	9	-2.6	behind the iron door	left	not there yet	both open	on Voltkit	beams		
 7	end	Shadopus					not there, not mentioned					
@@ -191,7 +191,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 7	end	birthday hat					not there yet					
 7	end	leaves			Mossloth's back		two, in the moss					
 7	end	light					night, neon, rain					
-8	start	Voltkit	-3.98	-1.3	floor	us	stands	one up, one on its hip	stars, to us	sure		
+8	start	Voltkit	-4.82	-2.05	floor	us	stands	one up, one on its hip	stars, to us	sure		
 8	start	Pyranda	-3.92	-1.3	floor	left	sits, out of the doorway	both on its knees	on Voltkit	worried		
 8	start	Mossloth	-8.7	-0.6	elevator, below	right	not mentioned	both hang	half open	calm		
 8	start	Coilemur	9	-2.6	behind the iron door	left	not there yet	both open	on Voltkit	beams		
@@ -203,7 +203,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 8	start	birthday hat					not there yet					
 8	start	leaves			Mossloth's back		two, in the moss					
 8	start	light					night, neon, rain					
-8	end	Voltkit	-4.82	-2.05	floor	us	stands	on hip and belly	stars, to the right	grin held too long	x,y,paws,eyes,mood	in the doorway at the cut; hip shuts the door 0.5; NEW, last 0.2: both look to the right, to where the last door is
+8	end	Voltkit	-4.82	-2.05	floor	us	stands	on hip and belly	stars, to the right	grin held too long	paws,eyes,mood	hip shuts the door 0.5; NEW, last 0.2: both look to the right, to where the last door is
 8	end	Pyranda	-3.92	-1.3	floor	right	sits, out of the doorway	both on its knees	to the right	worried	face,eyes	in the picture
 8	end	Mossloth	-8.7	-0.6	elevator, below	right	not mentioned	both hang	half open	calm		
 8	end	Coilemur	9	-2.6	behind the iron door	left	not there yet	both open	on Voltkit	beams		
@@ -1140,7 +1140,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 47	start	leaves			Mossloth's back		two, in the moss					
 47	start	light					dark, rain; Pyranda's flame, warm					
 47	end	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores	x,y,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
-47	end	Pyranda	7.13	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard	x,face,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
+47	end	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard	x,face,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
 47	end	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm	x,pose,eyes	NAMED JUMP, the smash cut: deep in the night. 
 47	end	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles	x,on,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
 47	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
@@ -1152,7 +1152,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 47	end	leaves			Mossloth's back		two, in the moss					
 47	end	light					dark, no rain, drips; the flame				pose	NAMED JUMP, the smash cut: deep in the night. 
 47b	start	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-47b	start	Pyranda	7.13	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
+47b	start	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
 47b	start	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
 47b	start	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 47b	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
@@ -1164,7 +1164,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 47b	start	leaves			Mossloth's back		two, in the moss					
 47b	start	light					dark, no rain, drips; the flame					
 47b	end	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-47b	end	Pyranda	7.13	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
+47b	end	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
 47b	end	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
 47b	end	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 47b	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
@@ -1176,7 +1176,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 47b	end	leaves			Mossloth's back		two, in the moss					
 47b	end	light					dark, moon				pose	clouds drift off
 48	start	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-48	start	Pyranda	7.13	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
+48	start	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
 48	start	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
 48	start	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 48	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
@@ -1188,7 +1188,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 48	start	leaves			Mossloth's back		two, in the moss					
 48	start	light					dark, moon					
 48	end	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-48	end	Pyranda	7.13	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
+48	end	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
 48	end	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
 48	end	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 48	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
@@ -1200,7 +1200,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 48	end	leaves			Mossloth's back		two, in the moss					
 48	end	light					pale dawn, city lights on				pose	row by row
 49	start	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-49	start	Pyranda	7.13	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
+49	start	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
 49	start	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
 49	start	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 49	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					

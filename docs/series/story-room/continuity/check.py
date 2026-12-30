@@ -24,6 +24,23 @@ def differing(a, b):
     return [k for k in PLACE_AND_POSE if a[k] != b[k]]
 
 
+# Half a body, in the table's units.
+NEAR = 0.5
+FIGURES = ['Voltkit', 'Pyranda', 'Mossloth', 'Cindrake', 'Glacelle', 'Coilemur', 'Shadopus']
+
+
+def same_spot(rows, order, near):
+    """Two figures nearer to each other than a body is wide: meant (a hug, back to back), or a slip."""
+    notes = []
+    for s in order:
+        there = [d for w, d in rows[s, 'end'].items() if w in FIGURES and d['x'] and d['y']]
+        for i, a in enumerate(there):
+            for b in there[i + 1:]:
+                if abs(float(a['x']) - float(b['x'])) < near and abs(float(a['y']) - float(b['y'])) < near / 2:
+                    notes.append(f'{s}: {a["who"]} and {b["who"]} in one spot: {a["x"]}, {a["y"]} and {b["x"]}, {b["y"]}')
+    return notes
+
+
 def main(path):
     rows, order = read(path)
     faults = []
@@ -36,7 +53,8 @@ def main(path):
         for who, end in rows[s, 'end'].items():
             if differing(rows[s, 'start'][who], end) and not end['how_seen']:
                 faults.append(f'{s}, {who}: changes, but nobody says how one sees it')
-    print('\n'.join(faults + [f'{len(order)} shots, {len(faults)} faults']))
+    notes = same_spot(rows, order, NEAR)
+    print('\n'.join(faults + ['Look: ' + n for n in notes] + [f'{len(order)} shots, {len(faults)} faults']))
     return 1 if faults else 0
 
 

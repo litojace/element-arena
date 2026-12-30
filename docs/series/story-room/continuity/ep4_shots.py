@@ -60,19 +60,19 @@ JN='NAMED JUMP, with the scenery shot: night has come, they have arrived. '
 shot('14',P,'the door, the bell at its left, the bow of the boat; nobody','There is the last door.','"A door without a house!"',
  {'light':('night, the fog opens 0 to 0.7',dict(pose='night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)')),
  'Voltkit':(JN,dict(x=13,y=-1.3,face='us',pose='stands behind the box, on its far side',paws="left: on the lid's back half; right: at the bell's cord",eyes='stars, on the door',mood='eager')),'box':(JN,dict(x=13,y=-.8,pose='still, 7, lid shut')),
- 'Pyranda':(JN,dict(x=11.9,y=-.8,pose='stands',eyes='on the door')),'bag':(JN,dict(x=11.9,y=-.8)),'Mossloth':(JN,dict(x=10.8,y=-.8,pose='stands, last again',eyes='half open'))})
+ 'Pyranda':(JN,dict(x=11.25,y=-.8,pose='stands',eyes='on the door')),'bag':(JN,dict(x=11.25,y=-.8)),'Mossloth':(JN,dict(x=10.4,y=-.8,pose='stands, last again',eyes='half open'))})
 shot('15',P+', wide','Mossloth, Pyranda, Voltkit behind the box, door, Glacelle','You ring, even here.','"Who LIVES there?"',
  {'Voltkit':('rings 0.3',dict(paws="both on the lid's back edge")),'door':('latch 0.8, opens 0.9 to 1.5',dict(pose='open; behind it only lake')),'Glacelle':('floats in the doorway',dict(y=-1.6,on='air, in the doorway',face='left',pose='floats',eyes='on Voltkit'))})
 shot('16',P+', near','Voltkit behind the box, Glacelle','It is delivering to a house, and looks for the house.','"Right! Where IS it?"',
  {'Voltkit':('head turns; between the two halves its eyes go past Glacelle',dict(face='right',eyes='past Glacelle, on the lake',mood='puzzled'))})
 shot('17',P+', near','Glacelle','For it that is long ago and not bad.','"How can it smile at that?"')
 shot('18',P+', wide','Pyranda, Voltkit, Glacelle','They understand what "sank" means, for them.','"They are standing on it!"',
- {'Voltkit':("heads down 0.2; one careful step to the box's left end 0.6 to 1.0",dict(x=12.2,y=-.8,pose="stands at the box's left end, stiff",paws='both off the ice, out for balance',eyes='on its feet',mood='afraid of moving')),
+ {'Voltkit':("heads down 0.2; one careful step to the box's left end 0.6 to 1.0",dict(x=12.5,y=-.8,pose="stands at the box's left end, stiff",paws='both off the ice, out for balance',eyes='on its feet',mood='afraid of moving')),
  'Pyranda':('looks at its feet 0.2',dict(eyes='on its feet')),'Mossloth':('looks at its feet, last',dict(eyes='half open, on its feet'))})
 shot('19',P+', near','Voltkit, box, Glacelle','That is why they are here: somebody must stop the number.','"Not so hard, the ice!"',
  {'Voltkit':('under the rim, up a hand 0 to 0.4, bumps it down on "STOP"',dict(pose="stands at the box's left end",paws='both just off the rim',eyes='stars, on Glacelle',mood='desperate'))})
 shot('20',P+', near','Voltkit, box, Glacelle','The box is pretty, the number is untidy.','"It doesn\'t find it scary at all."',
- {'Voltkit':('one step back, so that nobody stands in the way of 27',dict(x=11.9,pose='stands, a step from the box',paws='both hang, empty')),'Glacelle':('half a circle 0 to 1.2, before the box and back',dict(x=14,y=-1.3,on='air, before the doorway',eyes='on the 7, then on Voltkit',mood='kind, sure'))})
+ {'Voltkit':('one step back, so that nobody stands in the way of 27',dict(x=12.1,pose='stands, a step from the box',paws='both hang, empty')),'Glacelle':('half a circle 0 to 1.2, before the box and back',dict(x=14,y=-1.3,on='air, before the doorway',eyes='on the 7, then on Voltkit',mood='kind, sure'))})
 shot('21',P+', near','box, Glacelle, block of ice','It shows its proof.','"NINE winters? Ew. Cool."',
  {'block of ice':('slides out 0 to 0.5; NEW: under "Still perfect" it is pushed back into the doorway, very carefully, and STAYS to be seen there in 25, 27 and 28',dict(x=14.1,y=-1.6,on='ice, in the doorway',pose='sandwich in it, one bite missing')),'Glacelle':('one fin on it, _ting_ 1.2',dict(x=14.4,y=-1.2,mood='proud'))})
 shot('22',P+', near','Voltkit, box','It hasn\'t thought for a second.','"Wait, what?"',
@@ -105,10 +105,10 @@ shot('32','straight down','box, the shape under it','It is alone out there. Not 
  {'box':('slides, slower and slower',dict(x=19)),'arms below':('a hand behind it, all through',dict(x=18.7,y=0,pose='eight arms, sliding with the box'))})
 shot('33',P,'box, Glacelle, Mossloth, Voltkit','Three helpers, and one that happens to stand there.','"Not Mossloth!"',
  {'Glacelle':('lays the Black Ice 0 to 0.6',dict(face='right',eyes='on the ice before it')),'Voltkit':('comes from the left, doormat on its head; past the box, shoulder on Mossloth 1.4; out right; _pof_ 2.3 and NEW: a rustle of reeds, far right',dict(x=30,y=0,on='far off right, in the reeds of the other shore',pose='not seen',paws='not seen',eyes='not seen',mood='not seen')),
- 'box':dict(x=19.8,pose='gliding right, slow'),'Mossloth':('was turned to what is coming; grazed',dict(face='left',pose='stands stock still, begins to turn',eyes='half open, ahead'))})
+ 'Pyranda':('off right: it has run on ahead, past Mossloth; heard, its feet on the ice',dict(x=23.8,y=-1.9)),'box':dict(x=19.8,pose='gliding right, slow'),'Mossloth':('was turned to what is coming; grazed',dict(face='left',pose='stands stock still, begins to turn',eyes='half open, ahead'))})
 shot('34',P+', stands still','box, Mossloth, Glacelle, Pyranda','It does nothing. That is why it works.','"The slowest one gets it!"',
  {'Mossloth':('turns one and a half times, past Glacelle 1.2, past Pyranda 2.2, stops 3.9',dict(x=25,y=0,on='rough ice',face='right',pose="sits, back against the back half of the box's right end",paws='both hang')),
- 'box':('comes after it, bump 3.3, stops 3.9',dict(x=24.3,y=0,on='rough ice',pose='still, 7')),'Pyranda':('runs hard, stays where it is',dict(x=22.6,y=0)),'Glacelle':('stays',dict(x=21.8)),'arms below':('off',dict(pose='not there'))})
+ 'box':('comes after it, bump 3.3, stops 3.9',dict(x=24.3,y=0,on='rough ice',pose='still, 7')),'Pyranda':('runs hard toward the box, and its feet carry it backward, out to the left',dict(x=22.6,y=-1)),'Glacelle':('stays',dict(x=21.8)),'arms below':('off',dict(pose='not there'))})
 shot('35',P,'box, Mossloth, Voltkit','It has lost to somebody who did nothing.','"Reeds in its ears!"',
  {'Voltkit':('walks in from the right 0 to 0.8, stops',dict(x=26,y=0,on='rough ice',face='left',pose='stands, reeds in its ears, no doormat',paws='both hang',eyes='stars, on Mossloth',mood='out of breath, baffled'))})
 shot('36',P+', near','box, Mossloth','That is its whole secret.','"I want to be like that."',
@@ -116,9 +116,9 @@ shot('36',P+', near','box, Mossloth','That is its whole secret.','"I want to be 
 shot('37',P,'box, Mossloth, Voltkit','It pulls the box against the one that leans on it.','"It is pulling at the wrong end."',
  {'Voltkit':('feet on the belly 0.2; pulls 0.5, 1.1, 1.6',dict(x=25.6,pose="hangs on the rope, both feet against Mossloth's belly",paws='both on the rope',eyes='stars, on the box',mood='straining'))})
 shot('38',P,'Glacelle, box, Mossloth, Voltkit','At last something that holds still.','"Not now! Somebody stop it!"',
- {'Glacelle':('floats in from the left',dict(x=23,y=0,face='right',eyes='on the box',mood='busy, kind')),'box':('breath 0.2, first frost flower 1.7',dict(pose='still, 7, one frost flower at the left end')),'Pyranda':('NEW, heard from 1.5: quick feet from the left',dict(x=23.4,pose='runs, nearly there'))})
+ {'Glacelle':('floats in from the left',dict(x=23,y=0,face='right',eyes='on the box',mood='busy, kind')),'box':('breath 0.2, first frost flower 1.7',dict(pose='still, 7, one frost flower at the left end')),'Pyranda':('NEW, heard from 1.5: quick feet from the left',dict(x=22,y=.5,pose='runs, nearly there'))})
 shot('39',P,'Glacelle, embers, Pyranda, box, Mossloth, Voltkit on the rope','It is afraid, and does it anyway.','"YES! Go, Pyranda!"',
- {'Pyranda':('embers up 0 to 0.6, it stands behind them; they sink from 1.9',dict(x=23.6,y=0,on='ice',face='left',pose='stands, legs shaking',paws='both out, empty',eyes='open, on Glacelle',mood='afraid and firm: inner brows up, mouth firm')),
+ {'Pyranda':('past Glacelle on our side, embers up 0 to 0.6, it stands behind them; they sink from 1.9',dict(x=23.6,y=0,on='ice',face='left',pose='stands, legs shaking',paws='both out, empty',eyes='open, on Glacelle',mood='afraid and firm: inner brows up, mouth firm')),
  'Glacelle':('breath cut off, blinks',dict(x=22.4,eyes='on Pyranda',mood='astonished')),'Voltkit':('still hangs there, stock still, rope tight (in the still it is missing)',dict(eyes='stars, on Pyranda',mood='mouth open'))})
 shot('40',P+', near','Voltkit','It has never heard that word from it.','"True. It never does."',
  {'Voltkit':('lets the rope go 0.1, stands',dict(x=25.9,pose='stands, reeds in its ears',paws='both hang, empty',mood='quiet, touched'))})
@@ -126,7 +126,7 @@ shot('41',P+', near','Pyranda, embers low, the box edge','Now that it is over, i
  {'Pyranda':('eyes from Glacelle to Voltkit; mitts to its belly on "sick"',dict(face='right',paws='both on its belly',eyes='on Voltkit',mood='very small, brows up in the middle'))})
 shot('42',P,'Voltkit, Pyranda, box, Mossloth','It doesn\'t know what to say, so it sits down with it.','"That is a real friend."',
  {'Pyranda':('has sat down at the cut; the knees',dict(x=23.5,pose='sits')),'Voltkit':('goes over before the box 0.3, sits 1.2, pulls the reeds out and lays them down',dict(x=23,y=0,on='ice',face='left',pose='sits, back to back with Pyranda, nothing on its head',paws='both in its lap',eyes='stars, on Glacelle',mood='proud again')),
- 'light':('the fog lifts behind them, the first stars',dict(pose='night, clear, stars, no moon'))})
+ 'Glacelle':('makes room, floats back 1.0 to 1.4',dict(x=21.8)),'light':('the fog lifts behind them, the first stars',dict(pose='night, clear, stars, no moon'))})
 shot('43',P+', near','Glacelle','It is only being exact.','"BURN."',
  {'Glacelle':('one fin points left 0.4',dict(face='right',paws='one fin out to the left',eyes='on Voltkit',mood='kind, honest'))})
 JL='NAMED JUMP, with the very wide shot: late at night. '
@@ -150,15 +150,15 @@ shot('49',P,'bag, block, Pyranda, box, Voltkit\'s ears, Mossloth; the window gro
 shot('50',P+', near','Pyranda, box, Voltkit\'s ears, Mossloth','Somebody is looking after them.','"Phew. Who did that?"',
  {'box':('lifted by new ice 1.2',dict(pose='still, 7, wet planks')),'Voltkit':('at the crack its mitts clap on nothing; sleeps on',dict()),'Pyranda':dict(eyes='on the closed crack',mood='breathes again')})
 shot('51',P,'Pyranda, box, Glacelle over it, Mossloth','It has understood what Pyranda is doing, and does its share.','"So it was Glacelle. Nice one."',
- {'Glacelle':('down 0 to 0.8, behind the box',dict(x=24.7,y=-.9,on='air, low, behind the box',face='left',eyes='on Pyranda',mood='warm')),'Pyranda':('sits down against the box 1.8 to 2.8',dict(x=23.6,pose="sits, cheek against the box's left end",paws='one flat on the ice, one on the box',eyes='shut',mood='at peace')),
+ {'Glacelle':('down 0 to 0.8, over the box, behind it; head and fins stay above the lid',dict(x=24.7,y=-.9,on='air, over the lid, behind the box',face='left',eyes='on Pyranda',mood='warm')),'Pyranda':('sits down against the box 1.8 to 2.8',dict(x=23.6,pose="sits, cheek against the box's left end",paws='one flat on the ice, one on the box',eyes='shut',mood='at peace')),
  'Mossloth':("sinks forward along the box, very slowly, all through",dict(x=24.95,y=.2,pose="asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side"))})
 shot('52','from below, our side at the top of the picture','the window; box, four sleepers as shadows; arms, one eye','Now they are all asleep, and it has waited for that.','"They are all asleep. WAKE UP!"',
- {'arms below':('from every side to 2.6; stop; the eye opens 3.2',dict(x=24.2,y=.5,pose='eight arms round the window, one pink eye, looking up')),'Glacelle':('turned away with the wind, asleep',dict(x=25.2,y=-1,face='right',eyes='shut',mood='asleep')),'light':dict(pose='the flame low and red')})
+ {'arms below':('from every side to 2.6; stop; the eye opens 3.2',dict(x=24.2,y=.5,pose='eight arms round the window, one pink eye, looking up')),'Glacelle':('has turned away with the wind, to the right, behind Mossloth, asleep; so no fin is near the 6 in 53',dict(x=25.2,y=-1,face='right',eyes='shut',mood='asleep')),'light':dict(pose='the flame low and red')})
 shot('53','camera A, very close','box, hat, moss at the right corner, Voltkit\'s ears; the chalk','Somebody keeps count.','"There is no hand! WHO is doing that?"',
  {'box':('chalk 0.8, rub 1.3 to 1.8, the 6 in 2.0 to 3.1',dict(face='6 to us',pose='still, 6, wet planks')),'moss':('dust sinks on it, in the red light, nobody points at it',dict(pose='two leaves, snail, fine white dust'))})
 shot('54','from below, very close','the eye','It has seen it, and it wasn\'t him.','"It wasn\'t the monster!!"',
  {'arms below':('eye very wide 0.2',dict(pose='eight arms, the eye very wide'))})
-shot('55',P+', near, half under the ice','Pyranda asleep, one arm below its mitt','It is alone down there.','"Wait. Is it... sad?"',
+shot('55',P+', near, half under the ice','Pyranda asleep, one arm below its mitt; the box\'s left end with the hat, Voltkit\'s ears','It is alone down there.','"Wait. Is it... sad?"',
  {'arms below':("one rises 0 to 1.1, lies flat 1.4 exactly under the mitt",dict(x=23.4,y=.3,pose="one arm flat against the ice under Pyranda's mitt")),'light':('fades to the flame',dict(pose='only the flame'))})
 JM='NAMED JUMP, with the scenery shot: morning. '
 shot('56',P,'the door; nobody','It is over, nobody sank.','"Are they still there?"',

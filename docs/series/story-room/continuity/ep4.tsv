@@ -351,11 +351,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 14	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 14	start	light					blue dusk, shore lamps warm at the far left					
 14	end	Voltkit	13	-1.3	ice	us	stands behind the box, on its far side	left: on the lid's back half; right: at the bell's cord	stars, on the door	eager	x,y,face,pose,paws,eyes,mood	NAMED JUMP, with the scenery shot: night has come, they have arrived. 
-14	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle	x,y,pose,eyes	NAMED JUMP, with the scenery shot: night has come, they have arrived. 
-14	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open	calm	x,y,pose,eyes	NAMED JUMP, with the scenery shot: night has come, they have arrived. 
+14	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle	x,y,pose,eyes	NAMED JUMP, with the scenery shot: night has come, they have arrived. 
+14	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open	calm	x,y,pose,eyes	NAMED JUMP, with the scenery shot: night has come, they have arrived. 
 14	end	Glacelle	14	-1.9	behind its door	us	not in the picture, not mentioned	fins down	open	smiles		
 14	end	box	13	-0.8	ice	7 to us	still, 7, lid shut				x,y,pose	NAMED JUMP, with the scenery shot: night has come, they have arrived. 
-14	end	bag	11.9	-0.8	Pyranda's paws		full				x,y	NAMED JUMP, with the scenery shot: night has come, they have arrived. 
+14	end	bag	11.25	-0.8	Pyranda's paws		full				x,y	NAMED JUMP, with the scenery shot: night has come, they have arrived. 
 14	end	birthday hat			Voltkit's head		on the crown					
 14	end	bobble hat			Pyranda's head		pulled down					
 14	end	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -364,11 +364,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 14	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 14	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)				pose	night, the fog opens 0 to 0.7
 15	start	Voltkit	13	-1.3	ice	us	stands behind the box, on its far side	left: on the lid's back half; right: at the bell's cord	stars, on the door	eager		
-15	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
-15	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
+15	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
+15	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
 15	start	Glacelle	14	-1.9	behind its door	us	not in the picture, not mentioned	fins down	open	smiles		
 15	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-15	start	bag	11.9	-0.8	Pyranda's paws		full					
+15	start	bag	11.25	-0.8	Pyranda's paws		full					
 15	start	birthday hat			Voltkit's head		on the crown					
 15	start	bobble hat			Pyranda's head		pulled down					
 15	start	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -377,11 +377,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 15	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 15	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 15	end	Voltkit	13	-1.3	ice	us	stands behind the box, on its far side	both on the lid's back edge	stars, on the door	eager	paws	rings 0.3
-15	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
-15	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
+15	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
+15	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
 15	end	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles	y,on,face,pose,eyes	floats in the doorway
 15	end	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-15	end	bag	11.9	-0.8	Pyranda's paws		full					
+15	end	bag	11.25	-0.8	Pyranda's paws		full					
 15	end	birthday hat			Voltkit's head		on the crown					
 15	end	bobble hat			Pyranda's head		pulled down					
 15	end	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -390,11 +390,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 15	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 15	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 16	start	Voltkit	13	-1.3	ice	us	stands behind the box, on its far side	both on the lid's back edge	stars, on the door	eager		
-16	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
-16	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
+16	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
+16	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
 16	start	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 16	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-16	start	bag	11.9	-0.8	Pyranda's paws		full					
+16	start	bag	11.25	-0.8	Pyranda's paws		full					
 16	start	birthday hat			Voltkit's head		on the crown					
 16	start	bobble hat			Pyranda's head		pulled down					
 16	start	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -403,11 +403,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 16	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 16	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 16	end	Voltkit	13	-1.3	ice	right	stands behind the box, on its far side	both on the lid's back edge	past Glacelle, on the lake	puzzled	face,eyes,mood	head turns; between the two halves its eyes go past Glacelle
-16	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
-16	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
+16	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
+16	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
 16	end	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 16	end	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-16	end	bag	11.9	-0.8	Pyranda's paws		full					
+16	end	bag	11.25	-0.8	Pyranda's paws		full					
 16	end	birthday hat			Voltkit's head		on the crown					
 16	end	bobble hat			Pyranda's head		pulled down					
 16	end	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -416,11 +416,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 16	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 16	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 17	start	Voltkit	13	-1.3	ice	right	stands behind the box, on its far side	both on the lid's back edge	past Glacelle, on the lake	puzzled		
-17	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
-17	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
+17	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
+17	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
 17	start	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 17	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-17	start	bag	11.9	-0.8	Pyranda's paws		full					
+17	start	bag	11.25	-0.8	Pyranda's paws		full					
 17	start	birthday hat			Voltkit's head		on the crown					
 17	start	bobble hat			Pyranda's head		pulled down					
 17	start	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -429,11 +429,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 17	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 17	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 17	end	Voltkit	13	-1.3	ice	right	stands behind the box, on its far side	both on the lid's back edge	past Glacelle, on the lake	puzzled		
-17	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
-17	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
+17	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
+17	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
 17	end	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 17	end	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-17	end	bag	11.9	-0.8	Pyranda's paws		full					
+17	end	bag	11.25	-0.8	Pyranda's paws		full					
 17	end	birthday hat			Voltkit's head		on the crown					
 17	end	bobble hat			Pyranda's head		pulled down					
 17	end	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -442,11 +442,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 17	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 17	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 18	start	Voltkit	13	-1.3	ice	right	stands behind the box, on its far side	both on the lid's back edge	past Glacelle, on the lake	puzzled		
-18	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
-18	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
+18	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on the door	afraid, brows up in the middle		
+18	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open	calm		
 18	start	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 18	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-18	start	bag	11.9	-0.8	Pyranda's paws		full					
+18	start	bag	11.25	-0.8	Pyranda's paws		full					
 18	start	birthday hat			Voltkit's head		on the crown					
 18	start	bobble hat			Pyranda's head		pulled down					
 18	start	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -454,12 +454,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 18	start	arms below	8.1	1	under the ice		not there					
 18	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 18	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-18	end	Voltkit	12.2	-0.8	ice	right	stands at the box's left end, stiff	both off the ice, out for balance	on its feet	afraid of moving	x,y,pose,paws,eyes,mood	heads down 0.2; one careful step to the box's left end 0.6 to 1.0
-18	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle	eyes	looks at its feet 0.2
-18	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm	eyes	looks at its feet, last
+18	end	Voltkit	12.5	-0.8	ice	right	stands at the box's left end, stiff	both off the ice, out for balance	on its feet	afraid of moving	x,y,pose,paws,eyes,mood	heads down 0.2; one careful step to the box's left end 0.6 to 1.0
+18	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle	eyes	looks at its feet 0.2
+18	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm	eyes	looks at its feet, last
 18	end	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 18	end	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-18	end	bag	11.9	-0.8	Pyranda's paws		full					
+18	end	bag	11.25	-0.8	Pyranda's paws		full					
 18	end	birthday hat			Voltkit's head		on the crown					
 18	end	bobble hat			Pyranda's head		pulled down					
 18	end	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -467,12 +467,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 18	end	arms below	8.1	1	under the ice		not there					
 18	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 18	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-19	start	Voltkit	12.2	-0.8	ice	right	stands at the box's left end, stiff	both off the ice, out for balance	on its feet	afraid of moving		
-19	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-19	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+19	start	Voltkit	12.5	-0.8	ice	right	stands at the box's left end, stiff	both off the ice, out for balance	on its feet	afraid of moving		
+19	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+19	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 19	start	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 19	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-19	start	bag	11.9	-0.8	Pyranda's paws		full					
+19	start	bag	11.25	-0.8	Pyranda's paws		full					
 19	start	birthday hat			Voltkit's head		on the crown					
 19	start	bobble hat			Pyranda's head		pulled down					
 19	start	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -480,12 +480,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 19	start	arms below	8.1	1	under the ice		not there					
 19	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 19	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-19	end	Voltkit	12.2	-0.8	ice	right	stands at the box's left end	both just off the rim	stars, on Glacelle	desperate	pose,paws,eyes,mood	under the rim, up a hand 0 to 0.4, bumps it down on "STOP"
-19	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-19	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+19	end	Voltkit	12.5	-0.8	ice	right	stands at the box's left end	both just off the rim	stars, on Glacelle	desperate	pose,paws,eyes,mood	under the rim, up a hand 0 to 0.4, bumps it down on "STOP"
+19	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+19	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 19	end	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 19	end	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-19	end	bag	11.9	-0.8	Pyranda's paws		full					
+19	end	bag	11.25	-0.8	Pyranda's paws		full					
 19	end	birthday hat			Voltkit's head		on the crown					
 19	end	bobble hat			Pyranda's head		pulled down					
 19	end	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -493,12 +493,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 19	end	arms below	8.1	1	under the ice		not there					
 19	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 19	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-20	start	Voltkit	12.2	-0.8	ice	right	stands at the box's left end	both just off the rim	stars, on Glacelle	desperate		
-20	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-20	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+20	start	Voltkit	12.5	-0.8	ice	right	stands at the box's left end	both just off the rim	stars, on Glacelle	desperate		
+20	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+20	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 20	start	Glacelle	14	-1.6	air, in the doorway	left	floats	fins down	on Voltkit	smiles		
 20	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-20	start	bag	11.9	-0.8	Pyranda's paws		full					
+20	start	bag	11.25	-0.8	Pyranda's paws		full					
 20	start	birthday hat			Voltkit's head		on the crown					
 20	start	bobble hat			Pyranda's head		pulled down					
 20	start	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -506,12 +506,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 20	start	arms below	8.1	1	under the ice		not there					
 20	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 20	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-20	end	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both hang, empty	stars, on Glacelle	desperate	x,pose,paws	one step back, so that nobody stands in the way of 27
-20	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-20	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+20	end	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both hang, empty	stars, on Glacelle	desperate	x,pose,paws	one step back, so that nobody stands in the way of 27
+20	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+20	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 20	end	Glacelle	14	-1.3	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	kind, sure	y,on,eyes,mood	half a circle 0 to 1.2, before the box and back
 20	end	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-20	end	bag	11.9	-0.8	Pyranda's paws		full					
+20	end	bag	11.25	-0.8	Pyranda's paws		full					
 20	end	birthday hat			Voltkit's head		on the crown					
 20	end	bobble hat			Pyranda's head		pulled down					
 20	end	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -519,12 +519,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 20	end	arms below	8.1	1	under the ice		not there					
 20	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 20	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-21	start	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both hang, empty	stars, on Glacelle	desperate		
-21	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-21	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+21	start	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both hang, empty	stars, on Glacelle	desperate		
+21	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+21	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 21	start	Glacelle	14	-1.3	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	kind, sure		
 21	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-21	start	bag	11.9	-0.8	Pyranda's paws		full					
+21	start	bag	11.25	-0.8	Pyranda's paws		full					
 21	start	birthday hat			Voltkit's head		on the crown					
 21	start	bobble hat			Pyranda's head		pulled down					
 21	start	block of ice	14.6	-2.2	behind the door		not seen yet					
@@ -532,12 +532,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 21	start	arms below	8.1	1	under the ice		not there					
 21	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 21	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-21	end	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both hang, empty	stars, on Glacelle	desperate		
-21	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-21	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+21	end	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both hang, empty	stars, on Glacelle	desperate		
+21	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+21	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 21	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud	x,y,mood	one fin on it, _ting_ 1.2
 21	end	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-21	end	bag	11.9	-0.8	Pyranda's paws		full					
+21	end	bag	11.25	-0.8	Pyranda's paws		full					
 21	end	birthday hat			Voltkit's head		on the crown					
 21	end	bobble hat			Pyranda's head		pulled down					
 21	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing				x,y,on,pose	slides out 0 to 0.5; NEW: under "Still perfect" it is pushed back into the doorway, very carefully, and STAYS to be seen there in 25, 27 and 28
@@ -545,12 +545,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 21	end	arms below	8.1	1	under the ice		not there					
 21	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 21	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-22	start	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both hang, empty	stars, on Glacelle	desperate		
-22	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-22	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+22	start	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both hang, empty	stars, on Glacelle	desperate		
+22	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+22	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 22	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 22	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-22	start	bag	11.9	-0.8	Pyranda's paws		full					
+22	start	bag	11.25	-0.8	Pyranda's paws		full					
 22	start	birthday hat			Voltkit's head		on the crown					
 22	start	bobble hat			Pyranda's head		pulled down					
 22	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -558,12 +558,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 22	start	arms below	8.1	1	under the ice		not there					
 22	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 22	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-22	end	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled	paws,eyes,mood	in the picture
-22	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-22	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+22	end	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled	paws,eyes,mood	in the picture
+22	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+22	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 22	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 22	end	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-22	end	bag	11.9	-0.8	Pyranda's paws		full					
+22	end	bag	11.25	-0.8	Pyranda's paws		full					
 22	end	birthday hat			Voltkit's head		on the crown					
 22	end	bobble hat			Pyranda's head		pulled down					
 22	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -571,12 +571,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 22	end	arms below	8.1	1	under the ice		not there					
 22	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 22	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-23	start	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
-23	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-23	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+23	start	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
+23	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+23	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 23	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 23	start	box	13	-0.8	ice	7 to us	still, 7, lid shut					
-23	start	bag	11.9	-0.8	Pyranda's paws		full					
+23	start	bag	11.25	-0.8	Pyranda's paws		full					
 23	start	birthday hat			Voltkit's head		on the crown					
 23	start	bobble hat			Pyranda's head		pulled down					
 23	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -584,12 +584,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 23	start	arms below	8.1	1	under the ice		not there					
 23	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 23	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-23	end	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
-23	end	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-23	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+23	end	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
+23	end	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+23	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 23	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 23	end	box	13	-0.8	ice	7 to us	still, 7, frost on the left half				pose	frost climbs from the far end, corner, plank, plank; the 7 stays free
-23	end	bag	11.9	-0.8	Pyranda's paws		full					
+23	end	bag	11.25	-0.8	Pyranda's paws		full					
 23	end	birthday hat			Voltkit's head		on the crown					
 23	end	bobble hat			Pyranda's head		pulled down					
 23	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -597,12 +597,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 23	end	arms below	8.1	1	under the ice		not there					
 23	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 23	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-24	start	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
-24	start	Pyranda	11.9	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
-24	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+24	start	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
+24	start	Pyranda	11.25	-0.8	ice	right	stands	both round the bag at its chest	on its feet	afraid, brows up in the middle		
+24	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 24	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 24	start	box	13	-0.8	ice	7 to us	still, 7, frost on the left half					
-24	start	bag	11.9	-0.8	Pyranda's paws		full					
+24	start	bag	11.25	-0.8	Pyranda's paws		full					
 24	start	birthday hat			Voltkit's head		on the crown					
 24	start	bobble hat			Pyranda's head		pulled down					
 24	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -610,12 +610,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 24	start	arms below	8.1	1	under the ice		not there					
 24	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 24	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-24	end	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
-24	end	Pyranda	11.9	-0.8	ice	right	leaps off	both empty, out	on the box	decided, brows still up	pose,paws,eyes,mood	shivers 0.2; bag down 0.4; off to the RIGHT 1.1, past Voltkit
-24	end	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+24	end	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
+24	end	Pyranda	11.25	-0.8	ice	right	leaps off	both empty, out	on the box	decided, brows still up	pose,paws,eyes,mood	shivers 0.2; bag down 0.4; off to the RIGHT 1.1, past Voltkit
+24	end	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 24	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 24	end	box	13	-0.8	ice	7 to us	still, 7, frost on the left half					
-24	end	bag	11.9	-0.8	ice		stands, full				on,pose	put down in sight
+24	end	bag	11.25	-0.8	ice		stands, full				on,pose	put down in sight
 24	end	birthday hat			Voltkit's head		on the crown					
 24	end	bobble hat			Pyranda's head		pulled down					
 24	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -623,12 +623,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 24	end	arms below	8.1	1	under the ice		not there					
 24	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 24	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-25	start	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
-25	start	Pyranda	11.9	-0.8	ice	right	leaps off	both empty, out	on the box	decided, brows still up		
-25	start	Mossloth	10.8	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
+25	start	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both point at the box	stars, from the block to the box	thrilled		
+25	start	Pyranda	11.25	-0.8	ice	right	leaps off	both empty, out	on the box	decided, brows still up		
+25	start	Mossloth	10.4	-0.8	ice, already	right	stands, last again	both hang	half open, on its feet	calm		
 25	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 25	start	box	13	-0.8	ice	7 to us	still, 7, frost on the left half					
-25	start	bag	11.9	-0.8	ice		stands, full					
+25	start	bag	11.25	-0.8	ice		stands, full					
 25	start	birthday hat			Voltkit's head		on the crown					
 25	start	bobble hat			Pyranda's head		pulled down					
 25	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -636,12 +636,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 25	start	arms below	8.1	1	under the ice		not there					
 25	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 25	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-25	end	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both sink	stars, on Pyranda	baffled	paws,eyes,mood	in the picture
+25	end	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both sink	stars, on Pyranda	baffled	paws,eyes,mood	in the picture
 25	end	Pyranda	13.7	-0.8	ice	left	stands, back to the frost	both flat on the box's right end	on the box, then on us, surprised	brave by accident	x,face,pose,paws,eyes,mood	NEW: comes over the lid from the left, lands at the box's right end 0.2
 25	end	Mossloth	15.8	-0.8	ice, already	right	stands, last again	both hang	shut	calm	x,eyes	stands there already, eyes shut: nobody saw it go (the joke)
 25	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 25	end	box	13	-0.8	ice	7 to us	still, 7, frost on the left half					
-25	end	bag	11.9	-0.8	ice		stands, full					
+25	end	bag	11.25	-0.8	ice		stands, full					
 25	end	birthday hat			Voltkit's head		on the crown					
 25	end	bobble hat			Pyranda's head		pulled down					
 25	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -649,12 +649,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 25	end	arms below	8.1	1	under the ice		not there					
 25	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 25	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-26	start	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both sink	stars, on Pyranda	baffled		
+26	start	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both sink	stars, on Pyranda	baffled		
 26	start	Pyranda	13.7	-0.8	ice	left	stands, back to the frost	both flat on the box's right end	on the box, then on us, surprised	brave by accident		
 26	start	Mossloth	15.8	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 26	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on the 7, then on Voltkit	proud		
 26	start	box	13	-0.8	ice	7 to us	still, 7, frost on the left half					
-26	start	bag	11.9	-0.8	ice		stands, full					
+26	start	bag	11.25	-0.8	ice		stands, full					
 26	start	birthday hat			Voltkit's head		on the crown					
 26	start	bobble hat			Pyranda's head		pulled down					
 26	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -662,12 +662,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 26	start	arms below	8.1	1	under the ice		not there					
 26	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 26	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-26	end	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both sink	stars, on Pyranda	baffled		
+26	end	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both sink	stars, on Pyranda	baffled		
 26	end	Pyranda	13.7	-0.8	ice	left	stands, back to the frost	both flat on the box's right end	on the box, then on us, surprised	brave by accident		
 26	end	Mossloth	15.8	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 26	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure	eyes,mood	head tilts 0.1
 26	end	box	13	-0.8	ice	7 to us	still, 7, frost on the left half					
-26	end	bag	11.9	-0.8	ice		stands, full					
+26	end	bag	11.25	-0.8	ice		stands, full					
 26	end	birthday hat			Voltkit's head		on the crown					
 26	end	bobble hat			Pyranda's head		pulled down					
 26	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -675,12 +675,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 26	end	arms below	8.1	1	under the ice		not there					
 26	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 26	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-27	start	Voltkit	11.9	-0.8	ice	right	stands, a step from the box	both sink	stars, on Pyranda	baffled		
+27	start	Voltkit	12.1	-0.8	ice	right	stands, a step from the box	both sink	stars, on Pyranda	baffled		
 27	start	Pyranda	13.7	-0.8	ice	left	stands, back to the frost	both flat on the box's right end	on the box, then on us, surprised	brave by accident		
 27	start	Mossloth	15.8	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 27	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 27	start	box	13	-0.8	ice	7 to us	still, 7, frost on the left half					
-27	start	bag	11.9	-0.8	ice		stands, full					
+27	start	bag	11.25	-0.8	ice		stands, full					
 27	start	birthday hat			Voltkit's head		on the crown					
 27	start	bobble hat			Pyranda's head		pulled down					
 27	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -688,12 +688,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 27	start	arms below	8.1	1	under the ice		not there					
 27	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 27	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-27	end	Voltkit	11.9	-0.8	ice	left	lands again, turned after the box	both sink	stars, after the box	thrilled	face,pose,eyes,mood	hops up, the box goes through under it 0.7
+27	end	Voltkit	12.1	-0.8	ice	left	lands again, turned after the box	both sink	stars, after the box	thrilled	face,pose,eyes,mood	hops up, the box goes through under it 0.7
 27	end	Pyranda	13.4	-0.8	ice	left	lies flat on its belly	both out toward where the box was	after the box, left	horrified	x,pose,paws,eyes,mood	presses 0.1, feet go right 0.5, falls flat
 27	end	Mossloth	15.8	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 27	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 27	end	box	2	0	ice	7 to us	gliding away left, turning				x,y,pose	shoots off LEFT 0.6; in the fog 1.1
-27	end	bag	11.9	-0.8	ice		stands, full					
+27	end	bag	11.25	-0.8	ice		stands, full					
 27	end	birthday hat			Voltkit's head		on the crown					
 27	end	bobble hat			Pyranda's head		pulled down					
 27	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -701,12 +701,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 27	end	arms below	8.1	1	under the ice		not there					
 27	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 27	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
-28	start	Voltkit	11.9	-0.8	ice	left	lands again, turned after the box	both sink	stars, after the box	thrilled		
+28	start	Voltkit	12.1	-0.8	ice	left	lands again, turned after the box	both sink	stars, after the box	thrilled		
 28	start	Pyranda	13.4	-0.8	ice	left	lies flat on its belly	both out toward where the box was	after the box, left	horrified		
 28	start	Mossloth	15.8	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 28	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 28	start	box	2	0	ice	7 to us	gliding away left, turning					
-28	start	bag	11.9	-0.8	ice		stands, full					
+28	start	bag	11.25	-0.8	ice		stands, full					
 28	start	birthday hat			Voltkit's head		on the crown					
 28	start	bobble hat			Pyranda's head		pulled down					
 28	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -719,7 +719,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 28	end	Mossloth	16.4	-0.8	ice, already	right	stands, last again	both hang	shut	calm	x	one step to the right
 28	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 28	end	box	0	0	ice	7 to us	gliding right, slower				x,pose	heard: _pof_, the snowbank throws it back
-28	end	bag	11.9	-0.8	ice		stands, full					
+28	end	bag	11.25	-0.8	ice		stands, full					
 28	end	birthday hat			Voltkit's head		on the crown					
 28	end	bobble hat			Pyranda's head		pulled down					
 28	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -732,7 +732,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 29	start	Mossloth	16.4	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 29	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 29	start	box	0	0	ice	7 to us	gliding right, slower					
-29	start	bag	11.9	-0.8	ice		stands, full					
+29	start	bag	11.25	-0.8	ice		stands, full					
 29	start	birthday hat			Voltkit's head		on the crown					
 29	start	bobble hat			Pyranda's head		pulled down					
 29	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -745,7 +745,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 29	end	Mossloth	16.4	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 29	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 29	end	box	8	0	ice	7 to us	gliding right, slower				x	squirts out between the mitts 1.2, on to the right, twice as fast
-29	end	bag	11.9	-0.8	ice		stands, full					
+29	end	bag	11.25	-0.8	ice		stands, full					
 29	end	birthday hat			Voltkit's head		on the crown					
 29	end	bobble hat			Pyranda's head		pulled down					
 29	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -758,7 +758,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 30	start	Mossloth	16.4	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 30	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 30	start	box	8	0	ice	7 to us	gliding right, slower					
-30	start	bag	11.9	-0.8	ice		stands, full					
+30	start	bag	11.25	-0.8	ice		stands, full					
 30	start	birthday hat			Voltkit's head		on the crown					
 30	start	bobble hat			Pyranda's head		pulled down					
 30	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -771,7 +771,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 30	end	Mossloth	16.4	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 30	end	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 30	end	box	8	0	ice	7 to us	gliding right, slower					
-30	end	bag	11.9	-0.8	ice		stands, full					
+30	end	bag	11.25	-0.8	ice		stands, full					
 30	end	birthday hat	-2.65	-1.7	the snowman		on the crown				x,y,on	lands on the top hat 0.1
 30	end	bobble hat			Pyranda's head		pulled down					
 30	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -784,7 +784,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 31	start	Mossloth	16.4	-0.8	ice, already	right	stands, last again	both hang	shut	calm		
 31	start	Glacelle	14.4	-1.2	air, before the doorway	left	floats	fins down	on Pyranda	kind, a little unsure		
 31	start	box	8	0	ice	7 to us	gliding right, slower					
-31	start	bag	11.9	-0.8	ice		stands, full					
+31	start	bag	11.25	-0.8	ice		stands, full					
 31	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 31	start	bobble hat			Pyranda's head		pulled down					
 31	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -797,7 +797,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 31	end	Mossloth	22	0.3	ice, already	right	stands, last again	both hang	shut	calm	x,y	off, further on already: nobody saw it go
 31	end	Glacelle	20.2	-0.4	air	right	floats quickly	fins down	on the box	busy	x,y,on,face,pose,eyes,mood	the same
 31	end	box	17.5	0	ice	7 to us	gliding right, fast				x,pose	foot catches it 1.1; on to the right
-31	end	bag	11.9	-0.8	ice		stands, full					
+31	end	bag	11.25	-0.8	ice		stands, full					
 31	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 31	end	bobble hat			Pyranda's head		pulled down					
 31	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -810,7 +810,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 32	start	Mossloth	22	0.3	ice, already	right	stands, last again	both hang	shut	calm		
 32	start	Glacelle	20.2	-0.4	air	right	floats quickly	fins down	on the box	busy		
 32	start	box	17.5	0	ice	7 to us	gliding right, fast					
-32	start	bag	11.9	-0.8	ice		stands, full					
+32	start	bag	11.25	-0.8	ice		stands, full					
 32	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 32	start	bobble hat			Pyranda's head		pulled down					
 32	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -823,7 +823,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 32	end	Mossloth	22	0.3	ice, already	right	stands, last again	both hang	shut	calm		
 32	end	Glacelle	20.2	-0.4	air	right	floats quickly	fins down	on the box	busy		
 32	end	box	19	0	ice	7 to us	gliding right, fast				x	slides, slower and slower
-32	end	bag	11.9	-0.8	ice		stands, full					
+32	end	bag	11.25	-0.8	ice		stands, full					
 32	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 32	end	bobble hat			Pyranda's head		pulled down					
 32	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -836,7 +836,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 33	start	Mossloth	22	0.3	ice, already	right	stands, last again	both hang	shut	calm		
 33	start	Glacelle	20.2	-0.4	air	right	floats quickly	fins down	on the box	busy		
 33	start	box	19	0	ice	7 to us	gliding right, fast					
-33	start	bag	11.9	-0.8	ice		stands, full					
+33	start	bag	11.25	-0.8	ice		stands, full					
 33	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 33	start	bobble hat			Pyranda's head		pulled down					
 33	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -845,11 +845,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 33	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 33	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 33	end	Voltkit	30	0	far off right, in the reeds of the other shore	right	not seen	not seen	not seen	not seen	x,y,on,paws,eyes,mood	comes from the left, doormat on its head; past the box, shoulder on Mossloth 1.4; out right; _pof_ 2.3 and NEW: a rustle of reeds, far right
-33	end	Pyranda	19.5	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+33	end	Pyranda	23.8	-1.9	ice	right	runs	both forward, empty	back, on the box	desperate	x,y	off right: it has run on ahead, past Mossloth; heard, its feet on the ice
 33	end	Mossloth	22	0.3	ice, already	left	stands stock still, begins to turn	both hang	half open, ahead	calm	face,pose,eyes	was turned to what is coming; grazed
 33	end	Glacelle	20.2	-0.4	air	right	floats quickly	fins down	on the ice before it	busy	eyes	lays the Black Ice 0 to 0.6
 33	end	box	19.8	0	ice	7 to us	gliding right, slow				x,pose	in the picture
-33	end	bag	11.9	-0.8	ice		stands, full					
+33	end	bag	11.25	-0.8	ice		stands, full					
 33	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 33	end	bobble hat			Pyranda's head		pulled down					
 33	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -858,11 +858,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 33	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 33	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 34	start	Voltkit	30	0	far off right, in the reeds of the other shore	right	not seen	not seen	not seen	not seen		
-34	start	Pyranda	19.5	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+34	start	Pyranda	23.8	-1.9	ice	right	runs	both forward, empty	back, on the box	desperate		
 34	start	Mossloth	22	0.3	ice, already	left	stands stock still, begins to turn	both hang	half open, ahead	calm		
 34	start	Glacelle	20.2	-0.4	air	right	floats quickly	fins down	on the ice before it	busy		
 34	start	box	19.8	0	ice	7 to us	gliding right, slow					
-34	start	bag	11.9	-0.8	ice		stands, full					
+34	start	bag	11.25	-0.8	ice		stands, full					
 34	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 34	start	bobble hat			Pyranda's head		pulled down					
 34	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -871,11 +871,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 34	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 34	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 34	end	Voltkit	30	0	far off right, in the reeds of the other shore	right	not seen	not seen	not seen	not seen		
-34	end	Pyranda	22.6	0	ice	right	runs	both forward, empty	back, on the box	desperate	x	runs hard, stays where it is
+34	end	Pyranda	22.6	-1	ice	right	runs	both forward, empty	back, on the box	desperate	x,y	runs hard toward the box, and its feet carry it backward, out to the left
 34	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	both hang	half open, ahead	calm	x,y,on,face,pose	turns one and a half times, past Glacelle 1.2, past Pyranda 2.2, stops 3.9
 34	end	Glacelle	21.8	-0.4	air	right	floats quickly	fins down	on the ice before it	busy	x	stays
 34	end	box	24.3	0	rough ice	7 to us	still, 7				x,on,pose	comes after it, bump 3.3, stops 3.9
-34	end	bag	11.9	-0.8	ice		stands, full					
+34	end	bag	11.25	-0.8	ice		stands, full					
 34	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 34	end	bobble hat			Pyranda's head		pulled down					
 34	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -884,11 +884,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 34	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 34	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 35	start	Voltkit	30	0	far off right, in the reeds of the other shore	right	not seen	not seen	not seen	not seen		
-35	start	Pyranda	22.6	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+35	start	Pyranda	22.6	-1	ice	right	runs	both forward, empty	back, on the box	desperate		
 35	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	both hang	half open, ahead	calm		
 35	start	Glacelle	21.8	-0.4	air	right	floats quickly	fins down	on the ice before it	busy		
 35	start	box	24.3	0	rough ice	7 to us	still, 7					
-35	start	bag	11.9	-0.8	ice		stands, full					
+35	start	bag	11.25	-0.8	ice		stands, full					
 35	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 35	start	bobble hat			Pyranda's head		pulled down					
 35	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -897,11 +897,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 35	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 35	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 35	end	Voltkit	26	0	rough ice	left	stands, reeds in its ears, no doormat	both hang	stars, on Mossloth	out of breath, baffled	x,on,face,pose,paws,eyes,mood	walks in from the right 0 to 0.8, stops
-35	end	Pyranda	22.6	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+35	end	Pyranda	22.6	-1	ice	right	runs	both forward, empty	back, on the box	desperate		
 35	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	both hang	half open, ahead	calm		
 35	end	Glacelle	21.8	-0.4	air	right	floats quickly	fins down	on the ice before it	busy		
 35	end	box	24.3	0	rough ice	7 to us	still, 7					
-35	end	bag	11.9	-0.8	ice		stands, full					
+35	end	bag	11.25	-0.8	ice		stands, full					
 35	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 35	end	bobble hat			Pyranda's head		pulled down					
 35	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -910,11 +910,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 35	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 35	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 36	start	Voltkit	26	0	rough ice	left	stands, reeds in its ears, no doormat	both hang	stars, on Mossloth	out of breath, baffled		
-36	start	Pyranda	22.6	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+36	start	Pyranda	22.6	-1	ice	right	runs	both forward, empty	back, on the box	desperate		
 36	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	both hang	half open, ahead	calm		
 36	start	Glacelle	21.8	-0.4	air	right	floats quickly	fins down	on the ice before it	busy		
 36	start	box	24.3	0	rough ice	7 to us	still, 7					
-36	start	bag	11.9	-0.8	ice		stands, full					
+36	start	bag	11.25	-0.8	ice		stands, full					
 36	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 36	start	bobble hat			Pyranda's head		pulled down					
 36	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -923,11 +923,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 36	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 36	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 36	end	Voltkit	26	0	rough ice	left	stands, reeds in its ears, no doormat	both hang	stars, on Mossloth	out of breath, baffled		
-36	end	Pyranda	22.6	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+36	end	Pyranda	22.6	-1	ice	right	runs	both forward, empty	back, on the box	desperate		
 36	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep	paws,eyes,mood	eyes to Voltkit 0.3; shut 0.2 after the line; one claw hooks into the rope
 36	end	Glacelle	21.8	-0.4	air	right	floats quickly	fins down	on the ice before it	busy		
 36	end	box	24.3	0	rough ice	7 to us	still, 7					
-36	end	bag	11.9	-0.8	ice		stands, full					
+36	end	bag	11.25	-0.8	ice		stands, full					
 36	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 36	end	bobble hat			Pyranda's head		pulled down					
 36	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -936,11 +936,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 36	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 36	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 37	start	Voltkit	26	0	rough ice	left	stands, reeds in its ears, no doormat	both hang	stars, on Mossloth	out of breath, baffled		
-37	start	Pyranda	22.6	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+37	start	Pyranda	22.6	-1	ice	right	runs	both forward, empty	back, on the box	desperate		
 37	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 37	start	Glacelle	21.8	-0.4	air	right	floats quickly	fins down	on the ice before it	busy		
 37	start	box	24.3	0	rough ice	7 to us	still, 7					
-37	start	bag	11.9	-0.8	ice		stands, full					
+37	start	bag	11.25	-0.8	ice		stands, full					
 37	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 37	start	bobble hat			Pyranda's head		pulled down					
 37	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -949,11 +949,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 37	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 37	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 37	end	Voltkit	25.6	0	rough ice	left	hangs on the rope, both feet against Mossloth's belly	both on the rope	stars, on the box	straining	x,pose,paws,eyes,mood	feet on the belly 0.2; pulls 0.5, 1.1, 1.6
-37	end	Pyranda	22.6	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+37	end	Pyranda	22.6	-1	ice	right	runs	both forward, empty	back, on the box	desperate		
 37	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 37	end	Glacelle	21.8	-0.4	air	right	floats quickly	fins down	on the ice before it	busy		
 37	end	box	24.3	0	rough ice	7 to us	still, 7					
-37	end	bag	11.9	-0.8	ice		stands, full					
+37	end	bag	11.25	-0.8	ice		stands, full					
 37	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 37	end	bobble hat			Pyranda's head		pulled down					
 37	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -962,11 +962,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 37	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 37	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 38	start	Voltkit	25.6	0	rough ice	left	hangs on the rope, both feet against Mossloth's belly	both on the rope	stars, on the box	straining		
-38	start	Pyranda	22.6	0	ice	right	runs	both forward, empty	back, on the box	desperate		
+38	start	Pyranda	22.6	-1	ice	right	runs	both forward, empty	back, on the box	desperate		
 38	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 38	start	Glacelle	21.8	-0.4	air	right	floats quickly	fins down	on the ice before it	busy		
 38	start	box	24.3	0	rough ice	7 to us	still, 7					
-38	start	bag	11.9	-0.8	ice		stands, full					
+38	start	bag	11.25	-0.8	ice		stands, full					
 38	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 38	start	bobble hat			Pyranda's head		pulled down					
 38	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -975,11 +975,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 38	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 38	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 38	end	Voltkit	25.6	0	rough ice	left	hangs on the rope, both feet against Mossloth's belly	both on the rope	stars, on the box	straining		
-38	end	Pyranda	23.4	0	ice	right	runs, nearly there	both forward, empty	back, on the box	desperate	x,pose	NEW, heard from 1.5: quick feet from the left
+38	end	Pyranda	22	0.5	ice	right	runs, nearly there	both forward, empty	back, on the box	desperate	x,y,pose	NEW, heard from 1.5: quick feet from the left
 38	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 38	end	Glacelle	23	0	air	right	floats quickly	fins down	on the box	busy, kind	x,y,eyes,mood	floats in from the left
 38	end	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end				pose	breath 0.2, first frost flower 1.7
-38	end	bag	11.9	-0.8	ice		stands, full					
+38	end	bag	11.25	-0.8	ice		stands, full					
 38	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 38	end	bobble hat			Pyranda's head		pulled down					
 38	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -988,11 +988,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 38	end	moss			Mossloth's back		green, two leaves, snail, no dust					
 38	end	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 39	start	Voltkit	25.6	0	rough ice	left	hangs on the rope, both feet against Mossloth's belly	both on the rope	stars, on the box	straining		
-39	start	Pyranda	23.4	0	ice	right	runs, nearly there	both forward, empty	back, on the box	desperate		
+39	start	Pyranda	22	0.5	ice	right	runs, nearly there	both forward, empty	back, on the box	desperate		
 39	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 39	start	Glacelle	23	0	air	right	floats quickly	fins down	on the box	busy, kind		
 39	start	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-39	start	bag	11.9	-0.8	ice		stands, full					
+39	start	bag	11.25	-0.8	ice		stands, full					
 39	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 39	start	bobble hat			Pyranda's head		pulled down					
 39	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1001,11 +1001,11 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 39	start	moss			Mossloth's back		green, two leaves, snail, no dust					
 39	start	light					night, fog; NO stars and no peaks yet (in 15, 18, 20 and 31 there are some)					
 39	end	Voltkit	25.6	0	rough ice	left	hangs on the rope, both feet against Mossloth's belly	both on the rope	stars, on Pyranda	mouth open	eyes,mood	still hangs there, stock still, rope tight (in the still it is missing)
-39	end	Pyranda	23.6	0	ice	left	stands, legs shaking	both out, empty	open, on Glacelle	afraid and firm: inner brows up, mouth firm	x,face,pose,paws,eyes,mood	embers up 0 to 0.6, it stands behind them; they sink from 1.9
+39	end	Pyranda	23.6	0	ice	left	stands, legs shaking	both out, empty	open, on Glacelle	afraid and firm: inner brows up, mouth firm	x,y,face,pose,paws,eyes,mood	past Glacelle on our side, embers up 0 to 0.6, it stands behind them; they sink from 1.9
 39	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 39	end	Glacelle	22.4	0	air	right	floats quickly	fins down	on Pyranda	astonished	x,eyes,mood	breath cut off, blinks
 39	end	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-39	end	bag	11.9	-0.8	ice		stands, full					
+39	end	bag	11.25	-0.8	ice		stands, full					
 39	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 39	end	bobble hat			Pyranda's head		pulled down					
 39	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1018,7 +1018,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 40	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 40	start	Glacelle	22.4	0	air	right	floats quickly	fins down	on Pyranda	astonished		
 40	start	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-40	start	bag	11.9	-0.8	ice		stands, full					
+40	start	bag	11.25	-0.8	ice		stands, full					
 40	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 40	start	bobble hat			Pyranda's head		pulled down					
 40	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1031,7 +1031,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 40	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 40	end	Glacelle	22.4	0	air	right	floats quickly	fins down	on Pyranda	astonished		
 40	end	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-40	end	bag	11.9	-0.8	ice		stands, full					
+40	end	bag	11.25	-0.8	ice		stands, full					
 40	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 40	end	bobble hat			Pyranda's head		pulled down					
 40	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1044,7 +1044,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 41	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 41	start	Glacelle	22.4	0	air	right	floats quickly	fins down	on Pyranda	astonished		
 41	start	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-41	start	bag	11.9	-0.8	ice		stands, full					
+41	start	bag	11.25	-0.8	ice		stands, full					
 41	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 41	start	bobble hat			Pyranda's head		pulled down					
 41	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1057,7 +1057,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 41	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 41	end	Glacelle	22.4	0	air	right	floats quickly	fins down	on Pyranda	astonished		
 41	end	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-41	end	bag	11.9	-0.8	ice		stands, full					
+41	end	bag	11.25	-0.8	ice		stands, full					
 41	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 41	end	bobble hat			Pyranda's head		pulled down					
 41	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1070,7 +1070,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 42	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
 42	start	Glacelle	22.4	0	air	right	floats quickly	fins down	on Pyranda	astonished		
 42	start	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-42	start	bag	11.9	-0.8	ice		stands, full					
+42	start	bag	11.25	-0.8	ice		stands, full					
 42	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 42	start	bobble hat			Pyranda's head		pulled down					
 42	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1081,9 +1081,9 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 42	end	Voltkit	23	0	ice	left	sits, back to back with Pyranda, nothing on its head	both in its lap	stars, on Glacelle	proud again	x,on,pose,paws,eyes,mood	goes over before the box 0.3, sits 1.2, pulls the reeds out and lays them down
 42	end	Pyranda	23.5	0	ice	right	sits	both on its belly	on Voltkit	very small, brows up in the middle	x,pose	has sat down at the cut; the knees
 42	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
-42	end	Glacelle	22.4	0	air	right	floats quickly	fins down	on Pyranda	astonished		
+42	end	Glacelle	21.8	0	air	right	floats quickly	fins down	on Pyranda	astonished	x	makes room, floats back 1.0 to 1.4
 42	end	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-42	end	bag	11.9	-0.8	ice		stands, full					
+42	end	bag	11.25	-0.8	ice		stands, full					
 42	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 42	end	bobble hat			Pyranda's head		pulled down					
 42	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1094,9 +1094,9 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 43	start	Voltkit	23	0	ice	left	sits, back to back with Pyranda, nothing on its head	both in its lap	stars, on Glacelle	proud again		
 43	start	Pyranda	23.5	0	ice	right	sits	both on its belly	on Voltkit	very small, brows up in the middle		
 43	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
-43	start	Glacelle	22.4	0	air	right	floats quickly	fins down	on Pyranda	astonished		
+43	start	Glacelle	21.8	0	air	right	floats quickly	fins down	on Pyranda	astonished		
 43	start	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-43	start	bag	11.9	-0.8	ice		stands, full					
+43	start	bag	11.25	-0.8	ice		stands, full					
 43	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 43	start	bobble hat			Pyranda's head		pulled down					
 43	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1107,9 +1107,9 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 43	end	Voltkit	23	0	ice	left	sits, back to back with Pyranda, nothing on its head	both in its lap	stars, on Glacelle	proud again		
 43	end	Pyranda	23.5	0	ice	right	sits	both on its belly	on Voltkit	very small, brows up in the middle		
 43	end	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
-43	end	Glacelle	22.4	0	air	right	floats quickly	one fin out to the left	on Voltkit	kind, honest	paws,eyes,mood	one fin points left 0.4
+43	end	Glacelle	21.8	0	air	right	floats quickly	one fin out to the left	on Voltkit	kind, honest	paws,eyes,mood	one fin points left 0.4
 43	end	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-43	end	bag	11.9	-0.8	ice		stands, full					
+43	end	bag	11.25	-0.8	ice		stands, full					
 43	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
 43	end	bobble hat			Pyranda's head		pulled down					
 43	end	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1120,9 +1120,9 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 44	start	Voltkit	23	0	ice	left	sits, back to back with Pyranda, nothing on its head	both in its lap	stars, on Glacelle	proud again		
 44	start	Pyranda	23.5	0	ice	right	sits	both on its belly	on Voltkit	very small, brows up in the middle		
 44	start	Mossloth	25	0	rough ice	right	sits, back against the back half of the box's right end	left: claw in the box's rope; right: hangs	shut	asleep		
-44	start	Glacelle	22.4	0	air	right	floats quickly	one fin out to the left	on Voltkit	kind, honest		
+44	start	Glacelle	21.8	0	air	right	floats quickly	one fin out to the left	on Voltkit	kind, honest		
 44	start	box	24.3	0	rough ice	7 to us	still, 7, one frost flower at the left end					
-44	start	bag	11.9	-0.8	ice		stands, full					
+44	start	bag	11.25	-0.8	ice		stands, full					
 44	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
 44	start	bobble hat			Pyranda's head		pulled down					
 44	start	block of ice	14.1	-1.6	ice, in the doorway		sandwich in it, one bite missing					
@@ -1315,7 +1315,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 51	end	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 51	end	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace	x,pose,paws,eyes,mood	sits down against the box 1.8 to 2.8
 51	end	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep	x,y,pose	sinks forward along the box, very slowly, all through
-51	end	Glacelle	24.7	-0.9	air, low, behind the box	left	floats	fins down	on Pyranda	warm	x,y,on,face,eyes,mood	down 0 to 0.8, behind the box
+51	end	Glacelle	24.7	-0.9	air, over the lid, behind the box	left	floats	fins down	on Pyranda	warm	x,y,on,face,eyes,mood	down 0 to 0.8, over the box, behind it; head and fins stay above the lid
 51	end	box	24.3	0	rough ice	7 to us	still, 7, wet planks					
 51	end	bag	22.3	0	ice, by the flame		stands, full					
 51	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1328,7 +1328,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 52	start	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 52	start	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 52	start	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-52	start	Glacelle	24.7	-0.9	air, low, behind the box	left	floats	fins down	on Pyranda	warm		
+52	start	Glacelle	24.7	-0.9	air, over the lid, behind the box	left	floats	fins down	on Pyranda	warm		
 52	start	box	24.3	0	rough ice	7 to us	still, 7, wet planks					
 52	start	bag	22.3	0	ice, by the flame		stands, full					
 52	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1341,7 +1341,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 52	end	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 52	end	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 52	end	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-52	end	Glacelle	25.2	-1	air, low, behind the box	right	floats	fins down	shut	asleep	x,y,face,eyes,mood	turned away with the wind, asleep
+52	end	Glacelle	25.2	-1	air, over the lid, behind the box	right	floats	fins down	shut	asleep	x,y,face,eyes,mood	has turned away with the wind, to the right, behind Mossloth, asleep; so no fin is near the 6 in 53
 52	end	box	24.3	0	rough ice	7 to us	still, 7, wet planks					
 52	end	bag	22.3	0	ice, by the flame		stands, full					
 52	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1354,7 +1354,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 53	start	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 53	start	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 53	start	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-53	start	Glacelle	25.2	-1	air, low, behind the box	right	floats	fins down	shut	asleep		
+53	start	Glacelle	25.2	-1	air, over the lid, behind the box	right	floats	fins down	shut	asleep		
 53	start	box	24.3	0	rough ice	7 to us	still, 7, wet planks					
 53	start	bag	22.3	0	ice, by the flame		stands, full					
 53	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1367,7 +1367,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 53	end	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 53	end	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 53	end	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-53	end	Glacelle	25.2	-1	air, low, behind the box	right	floats	fins down	shut	asleep		
+53	end	Glacelle	25.2	-1	air, over the lid, behind the box	right	floats	fins down	shut	asleep		
 53	end	box	24.3	0	rough ice	6 to us	still, 6, wet planks				face,pose	chalk 0.8, rub 1.3 to 1.8, the 6 in 2.0 to 3.1
 53	end	bag	22.3	0	ice, by the flame		stands, full					
 53	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1380,7 +1380,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 54	start	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 54	start	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 54	start	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-54	start	Glacelle	25.2	-1	air, low, behind the box	right	floats	fins down	shut	asleep		
+54	start	Glacelle	25.2	-1	air, over the lid, behind the box	right	floats	fins down	shut	asleep		
 54	start	box	24.3	0	rough ice	6 to us	still, 6, wet planks					
 54	start	bag	22.3	0	ice, by the flame		stands, full					
 54	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1393,7 +1393,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 54	end	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 54	end	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 54	end	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-54	end	Glacelle	25.2	-1	air, low, behind the box	right	floats	fins down	shut	asleep		
+54	end	Glacelle	25.2	-1	air, over the lid, behind the box	right	floats	fins down	shut	asleep		
 54	end	box	24.3	0	rough ice	6 to us	still, 6, wet planks					
 54	end	bag	22.3	0	ice, by the flame		stands, full					
 54	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1406,7 +1406,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 55	start	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 55	start	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 55	start	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-55	start	Glacelle	25.2	-1	air, low, behind the box	right	floats	fins down	shut	asleep		
+55	start	Glacelle	25.2	-1	air, over the lid, behind the box	right	floats	fins down	shut	asleep		
 55	start	box	24.3	0	rough ice	6 to us	still, 6, wet planks					
 55	start	bag	22.3	0	ice, by the flame		stands, full					
 55	start	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1419,7 +1419,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 55	end	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 55	end	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 55	end	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-55	end	Glacelle	25.2	-1	air, low, behind the box	right	floats	fins down	shut	asleep		
+55	end	Glacelle	25.2	-1	air, over the lid, behind the box	right	floats	fins down	shut	asleep		
 55	end	box	24.3	0	rough ice	6 to us	still, 6, wet planks					
 55	end	bag	22.3	0	ice, by the flame		stands, full					
 55	end	birthday hat	-2.65	-1.7	the snowman		on the crown					
@@ -1432,7 +1432,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 56	start	Voltkit	24.3	-0.6	rough ice	us	sits asleep behind the box, ears over the lid	on the lid's back edge	shut	asleep		
 56	start	Pyranda	23.6	0	ice	right	sits, cheek against the box's left end	one flat on the ice, one on the box	shut	at peace		
 56	start	Mossloth	24.95	0.2	rough ice	right	asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side	left: claw in the box's rope; right: hangs	shut	asleep		
-56	start	Glacelle	25.2	-1	air, low, behind the box	right	floats	fins down	shut	asleep		
+56	start	Glacelle	25.2	-1	air, over the lid, behind the box	right	floats	fins down	shut	asleep		
 56	start	box	24.3	0	rough ice	6 to us	still, 6, wet planks					
 56	start	bag	22.3	0	ice, by the flame		stands, full					
 56	start	birthday hat	-2.65	-1.7	the snowman		on the crown					

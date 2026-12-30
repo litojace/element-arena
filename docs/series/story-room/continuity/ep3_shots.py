@@ -41,9 +41,9 @@ shot('5','near, turned a little to the stairwell','Pyranda from behind, black do
 shot('6',F+', near','Pyranda, Voltkit, box, bag','It doesn\'t even look.','"It should look."',
  {'Voltkit':dict(x=-3.98,face='us',paws='one up, one on its hip',eyes='stars, to us',mood='sure'),'Pyranda':dict(x=-4.98,face='right')})
 shot('7',F+', near','Pyranda, black doorway, bag','It has counted: they climbed them.','"HA. True."',
- {'Pyranda':('eyes: stairs, Voltkit, legs, us; at the end hops up and aside to the right',dict(x=-3.92,face='left',pose='sits, out of the doorway',mood='worried'))})
+ {'Pyranda':('eyes: stairs, Voltkit, legs, us; MEND: last 0.4: hops up and to the right, before Voltkit: they change places in the picture',dict(x=-3.92,face='left',pose='sits, out of the doorway',mood='worried')),'Voltkit':('MEND: last 0.4: comes in from the right and goes behind Pyranda into the doorway',dict(x=-4.82,y=-2.05))})
 shot('8',F+', near','Voltkit, box, door, Pyranda, bag','It isn\'t so sure any more.','"Now it is scared too!"',
- {'Voltkit':('in the doorway at the cut; hip shuts the door 0.5; NEW, last 0.2: both look to the right, to where the last door is',dict(x=-4.82,y=-2.05,paws='on hip and belly',eyes='stars, to the right',mood='grin held too long')),'Pyranda':dict(face='right',eyes='to the right')})
+ {'Voltkit':('hip shuts the door 0.5; NEW, last 0.2: both look to the right, to where the last door is',dict(x=-4.82,y=-2.05,paws='on hip and belly',eyes='stars, to the right',mood='grin held too long')),'Pyranda':dict(face='right',eyes='to the right')})
 shot('9',F+', near','iron door, Voltkit, box; Pyranda at the left edge','The last door in the building.','"What is in there?"',
  {'Voltkit':('across the roof during the cut: their look at the end of 8 leads there; wet steps heard over the cut',dict(x=8.4,y=-1.35,face='left',pose='leans to the keyhole',paws='both on the door',eyes='one star at the keyhole',mood='curious')),'box':dict(x=8.4,y=-1.35),
  'Pyranda':('the same steps',dict(x=6.95,y=-1.3,face='us',pose='stands',paws='both at its chest',eyes='on Voltkit'))})
@@ -114,7 +114,7 @@ shot('46',F,'Voltkit, Mossloth, box, Coilemur, Pyranda','Three are sitting.','"S
 JS='NAMED JUMP, the smash cut: deep in the night. '
 shot('47',F,'Mossloth, box, Coilemur, Voltkit, Pyranda, quilt','Five minutes.','"FIVE minutes, sure!"',
  {'light':(JS,dict(pose='dark, no rain, drips; the flame')),'Voltkit':(JS,dict(x=6.75,y=-.9,pose='asleep, hugs the tail',paws='both round the tail',eyes='shut',mood='snores')),'Coilemur':(JS,dict(x=6.2,on='floor, under the quilt',pose='asleep',paws='under the quilt',eyes='shut',mood='smiles')),
- 'Mossloth':(JS,dict(x=5.5,pose="asleep behind the box's left end",eyes='shut')),'Pyranda':(JS,dict(x=7.13,y=-.9,face='us',pose='sits bolt upright',paws='both on its knees',eyes='shut',mood='on guard')),'box':(JS,dict(x=5.66,y=-.4,on='floor before them'))})
+ 'Mossloth':(JS,dict(x=5.5,pose="asleep behind the box's left end",eyes='shut')),'Pyranda':(JS,dict(x=7.5,y=-.9,face='us',pose='sits bolt upright',paws='both on its knees',eyes='shut',mood='on guard')),'box':(JS,dict(x=5.66,y=-.4,on='floor before them'))})
 shot('47b','up past the dark cat','nobody','The night goes by.','"The moon!"',{'light':('clouds drift off',dict(pose='dark, moon'))})
 shot('48',F+', wide','sleepers small at the right, city','Morning.','"It is all still there."',{'light':('row by row',dict(pose='pale dawn, city lights on')),'box':('nobody saw it happen',dict(face='7 to us',pose='7, lid shut'))})
 shot('49',F+', near','box, Mossloth, Coilemur; then Pyranda','It has kept watch, it thinks.','"SEVEN!"',{'Pyranda':('bubble pops 0.2; comes in from the right behind the lid 0.5',dict(x=5.9,y=-.3,pose='bends over the box',paws='both on the floor',eyes='wide, on the 7',mood='horrified'))})

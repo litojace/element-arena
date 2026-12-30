@@ -154,12 +154,12 @@
 <circle cx="189" cy="140" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="258" cy="157" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="270" cy="157" r="7" fill="#7a8a4e"/><text x="248" y="191" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="769,170 552,164 549,164 534,157 509,157" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="769,170 552,164 549,164 534,157 563,157" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="769" cy="170" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="552" cy="164" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="549" cy="164" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="534" cy="157" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="509" cy="157" r="7" fill="#a03a1c"/><text x="487" y="179" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<circle cx="563" cy="157" r="7" fill="#a03a1c"/><text x="541" y="179" fill="#a03a1c" font-weight="bold">Pyranda</text>
 <polyline points="434,157 288,157 153,149 453,157" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="434" cy="157" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
 <circle cx="288" cy="157" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
@@ -187,8 +187,8 @@
 <polyline points="270,157 241,136" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="270" cy="157" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="241" cy="136" r="7" fill="#7a8a4e"/><text x="219" y="170" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="509,157 329,182 411,195 640,153" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
-<circle cx="509" cy="157" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<polyline points="563,157 329,182 411,195 640,153" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="563" cy="157" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="329" cy="182" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="411" cy="195" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="640" cy="153" r="7" fill="#a03a1c"/><text x="618" y="175" fill="#a03a1c" font-weight="bold">Pyranda</text>

@@ -594,7 +594,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 27	start	oven	0	0	wall	door	door open, fire high					
 27	start	floor					bare wood, clean					
 27	start	light					lamps warm; fire from the oven					
-27	end	Cindrake	5.7	-1.8	floor	sacks	falls, on its back in the white	left: spoon in its fist; right: open	shut	surprised	x,y,on,face,pose,paws,eyes,mood	eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us
+27	end	Cindrake	5.2	-1.8	floor	sacks	falls, on its back in the white	left: spoon in its fist; right: open	shut	surprised	x,y,on,face,pose,paws,eyes,mood	eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us
 27	end	Mossloth	8.2	-1.3	floor	door	sits, nothing behind its back	both hang to the floor	one wider than the other, ahead	puzzled		
 27	end	Voltkit	6	-1.6	floor	oven	stands, feet planted, tail over its head, orb out	right: points where the bolt went; left: hangs	on the sack	oops: eyes round, mouth small	pose,paws,eyes,mood	plants its feet 0 to 0.2; charge to 1.1
 27	end	Pyranda	9.9	-2.1	floor	oven	backs away, last step	both hold nut B to its chest	on the box, far left	afraid, brows up in the middle		
@@ -602,12 +602,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 27	end	bag	9.3	-0.1	bench		stands open, two nuts gone					
 27	end	nut A	7.3	-3	floor		lies still, two steps from Mossloth's foot					
 27	end	nut B	9.9	-2.1	Pyranda's paws		whole, cold					
-27	end	spoon	5.7	-1.8	Cindrake's left fist		whole				x,y	in the picture
+27	end	spoon	5.2	-1.8	Cindrake's left fist		whole				x,y	in the picture
 27	end	flour sack	3.5	0.4	bench		burst: two flaps and a heap				pose	hit 1.5, swells, bursts 2.2
 27	end	oven	0	0	wall	door	door open, fire high					
 27	end	floor					flour rushing over it, from left to right				pose	the white comes out of the sack at us
 27	end	light					lamps warm; fire from the oven					
-28	start	Cindrake	5.7	-1.8	floor	sacks	falls, on its back in the white	left: spoon in its fist; right: open	shut	surprised		
+28	start	Cindrake	5.2	-1.8	floor	sacks	falls, on its back in the white	left: spoon in its fist; right: open	shut	surprised		
 28	start	Mossloth	8.2	-1.3	floor	door	sits, nothing behind its back	both hang to the floor	one wider than the other, ahead	puzzled		
 28	start	Voltkit	6	-1.6	floor	oven	stands, feet planted, tail over its head, orb out	right: points where the bolt went; left: hangs	on the sack	oops: eyes round, mouth small		
 28	start	Pyranda	9.9	-2.1	floor	oven	backs away, last step	both hold nut B to its chest	on the box, far left	afraid, brows up in the middle		
@@ -615,12 +615,12 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 28	start	bag	9.3	-0.1	bench		stands open, two nuts gone					
 28	start	nut A	7.3	-3	floor		lies still, two steps from Mossloth's foot					
 28	start	nut B	9.9	-2.1	Pyranda's paws		whole, cold					
-28	start	spoon	5.7	-1.8	Cindrake's left fist		whole					
+28	start	spoon	5.2	-1.8	Cindrake's left fist		whole					
 28	start	flour sack	3.5	0.4	bench		burst: two flaps and a heap					
 28	start	oven	0	0	wall	door	door open, fire high					
 28	start	floor					flour rushing over it, from left to right					
 28	start	light					lamps warm; fire from the oven					
-28	end	Cindrake	5.7	-1.8	floor	sacks	falls, on its back in the white	left: spoon in its fist; right: open	shut	surprised		
+28	end	Cindrake	5.7	-1.8	floor	sacks	falls, on its back in the white	left: spoon in its fist; right: open	shut	surprised	x	hidden by the white: the wave takes it along too, half a step
 28	end	Mossloth	8.2	-1.3	floor	door	sits, white all over	both hang to the floor	half open, ahead	calm	pose,eyes,mood	hidden by the white
 28	end	Voltkit	6.9	-1.5	floor	sacks	stands, white all over	both hang, empty	open, to us	dazed	x,y,face,pose,paws,eyes,mood	NEW sign: the wave takes it along. In the white the two eyes, shut, slide a little to the right, with one long skid (0.45 to 0.9). (Today it stands two box lengths further right in 29, unseen.)
 28	end	Pyranda	9.9	-2.1	floor	oven	backs away, last step	both hold nut B to its chest	on the box, far left	afraid, brows up in the middle		
@@ -628,7 +628,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 28	end	bag	9.3	-0.1	bench		stands open, two nuts gone, a little flour				pose	hidden by the white
 28	end	nut A	8.2	-1.3	Mossloth's moss		not seen (for the film makers only)				x,y,on,pose	heard under the white: quick tiny steps; it is taken
 28	end	nut B	9.9	-2.1	Pyranda's paws		whole, cold					
-28	end	spoon	5.7	-1.8	Cindrake's left fist		whole					
+28	end	spoon	5.7	-1.8	Cindrake's left fist		whole				x	with it
 28	end	flour sack	3.5	0.4	bench		burst: two flaps and a heap					
 28	end	oven	0	0	wall	door	door open, fire high					
 28	end	floor					white. A dent where nut A lay (7.3, -3.0); one line of tiny prints from it to Mossloth's heel (8.2, -1.6), none back; Voltkit's skid from the left, ends under its feet				pose	hidden by the white

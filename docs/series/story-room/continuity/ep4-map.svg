@@ -72,8 +72,8 @@
 <text x="927" y="276" font-size="10" fill="#aaa">17</text>
 <polyline points="565,93" fill="none" stroke="#7fb6d8" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
 <circle cx="565" cy="93" r="7" fill="#7fb6d8"/><text x="543" y="69" fill="#7fb6d8" font-weight="bold">block of ice</text>
-<polyline points="289,129" fill="none" stroke="#c08a4a" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
-<circle cx="289" cy="129" r="7" fill="#c08a4a"/><text x="267" y="163" fill="#c08a4a" font-weight="bold">bag</text>
+<polyline points="207,129" fill="none" stroke="#c08a4a" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="207" cy="129" r="7" fill="#c08a4a"/><text x="185" y="163" fill="#c08a4a" font-weight="bold">bag</text>
 <polyline points="427,129" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
 <circle cx="427" cy="129" r="7" fill="#6b4423"/><text x="405" y="117" fill="#6b4423" font-weight="bold">box</text>
 <polyline points="553,80 553,93 553,106 603,111" fill="none" stroke="#3f8fc9" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
@@ -81,16 +81,16 @@
 <circle cx="553" cy="93" r="4" fill="#fff" stroke="#3f8fc9" stroke-width="2"/>
 <circle cx="553" cy="106" r="4" fill="#fff" stroke="#3f8fc9" stroke-width="2"/>
 <circle cx="603" cy="111" r="7" fill="#3f8fc9"/><text x="581" y="99" fill="#3f8fc9" font-weight="bold">Glacelle</text>
-<polyline points="151,129 779,129" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
-<circle cx="151" cy="129" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<polyline points="100,129 779,129" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="100" cy="129" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="779" cy="129" r="7" fill="#7a8a4e"/><text x="757" y="163" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="289,129 515,129" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
-<circle cx="289" cy="129" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<polyline points="207,129 515,129" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="207" cy="129" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="515" cy="129" r="7" fill="#a03a1c"/><text x="493" y="151" fill="#a03a1c" font-weight="bold">Pyranda</text>
-<polyline points="427,106 327,129 289,129" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="427,106 364,129 314,129" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="427" cy="106" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
-<circle cx="327" cy="129" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
-<circle cx="289" cy="129" r="7" fill="#e0a800"/><text x="267" y="151" fill="#e0a800" font-weight="bold">Voltkit</text>
+<circle cx="364" cy="129" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="314" cy="129" r="7" fill="#e0a800"/><text x="292" y="151" fill="#e0a800" font-weight="bold">Voltkit</text>
 </g>
 <g transform="translate(0,600)"><text x="12" y="20" font-size="17" font-weight="bold">27 to 31: the race</text><text x="430" y="20" fill="#777">far side (-y)</text><text x="430" y="292" fill="#777">our side (+y): the camera stands here</text><rect y="299" width="980" height="1" fill="#ddd"/>
 <rect x="50" y="48" width="117" height="207" fill="#eef1f7"/><text x="53" y="61" font-size="11" fill="#666">snow</text>
@@ -130,8 +130,8 @@
 <text x="927" y="276" font-size="10" fill="#aaa">24</text>
 <polyline points="619,93" fill="none" stroke="#7fb6d8" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
 <circle cx="619" cy="93" r="7" fill="#7fb6d8"/><text x="597" y="69" fill="#7fb6d8" font-weight="bold">block of ice</text>
-<polyline points="550,129" fill="none" stroke="#c08a4a" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
-<circle cx="550" cy="129" r="7" fill="#c08a4a"/><text x="528" y="163" fill="#c08a4a" font-weight="bold">bag</text>
+<polyline points="529,129" fill="none" stroke="#c08a4a" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="529" cy="129" r="7" fill="#c08a4a"/><text x="507" y="163" fill="#c08a4a" font-weight="bold">bag</text>
 <polyline points="584,129 239,165 176,165 427,165 726,165" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
 <circle cx="584" cy="129" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="239" cy="165" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
@@ -149,8 +149,8 @@
 <circle cx="606" cy="129" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="597" cy="129" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="789" cy="165" r="7" fill="#a03a1c"/><text x="767" y="187" fill="#a03a1c" font-weight="bold">Pyranda</text>
-<polyline points="550,129 286,165 116,93 176,165 616,80" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
-<circle cx="550" cy="129" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<polyline points="556,129 286,165 116,93 176,165 616,80" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="556" cy="129" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
 <circle cx="286" cy="165" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
 <circle cx="116" cy="93" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
 <circle cx="176" cy="165" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
@@ -175,25 +175,27 @@
 <text x="927" y="276" font-size="10" fill="#aaa">31</text>
 <polyline points="-214,93" fill="none" stroke="#7fb6d8" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
 <circle cx="-214" cy="93" r="7" fill="#7fb6d8"/><text x="-236" y="69" fill="#7fb6d8" font-weight="bold">block of ice</text>
-<polyline points="-363,129" fill="none" stroke="#c08a4a" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
-<circle cx="-363" cy="129" r="7" fill="#c08a4a"/><text x="-385" y="163" fill="#c08a4a" font-weight="bold">bag</text>
+<polyline points="-407,129" fill="none" stroke="#c08a4a" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="-407" cy="129" r="7" fill="#c08a4a"/><text x="-429" y="163" fill="#c08a4a" font-weight="bold">bag</text>
 <polyline points="16,165 118,165 172,165 476,165" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
 <circle cx="16" cy="165" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="118" cy="165" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="172" cy="165" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="476" cy="165" r="7" fill="#6b4423"/><text x="454" y="153" fill="#6b4423" font-weight="bold">box</text>
-<polyline points="199,147 307,147 388,165 348,165" fill="none" stroke="#3f8fc9" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="199,147 307,147 388,165 348,165 307,165" fill="none" stroke="#3f8fc9" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="199" cy="147" r="4" fill="#fff" stroke="#3f8fc9" stroke-width="2"/>
 <circle cx="307" cy="147" r="4" fill="#fff" stroke="#3f8fc9" stroke-width="2"/>
 <circle cx="388" cy="165" r="4" fill="#fff" stroke="#3f8fc9" stroke-width="2"/>
-<circle cx="348" cy="165" r="7" fill="#3f8fc9"/><text x="326" y="153" fill="#3f8fc9" font-weight="bold">Glacelle</text>
+<circle cx="348" cy="165" r="4" fill="#fff" stroke="#3f8fc9" stroke-width="2"/>
+<circle cx="307" cy="165" r="7" fill="#3f8fc9"/><text x="285" y="153" fill="#3f8fc9" font-weight="bold">Glacelle</text>
 <polyline points="321,178 524,165" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="321" cy="178" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="524" cy="165" r="7" fill="#7a8a4e"/><text x="502" y="199" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="152,165 361,165 416,165 429,165 422,165" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="152,165 443,80 361,120 321,188 429,165 422,165" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="152" cy="165" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="361" cy="165" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="416" cy="165" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="443" cy="80" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="361" cy="120" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="321" cy="188" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="429" cy="165" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="422" cy="165" r="7" fill="#a03a1c"/><text x="400" y="187" fill="#a03a1c" font-weight="bold">Pyranda</text>
 <polyline points="-221,80 862,165 592,165 564,165 585,165 388,165" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
