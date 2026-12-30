@@ -124,7 +124,7 @@ The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out
 
 1. **Plain.** Drawn and checked without scarf, collar, hood, coat, hat or bag: shoulders, elbows, paws, hips, neck; unusual angles against Blender. Each arm grows from the body's outer corner, never from the neck.
 2. **Dressed.** The clothes follow the body. They never hide a wrong joint.
-3. **Checked again, dressed.** Cuffs closed, nothing smeared.
+3. **Checked again, dressed.** Each cuff has its whole edge, nothing smeared. (With a paw up one sees into the cuff: "Cloth has weight", rule 5, below.)
 
 **The council:** the visual effects and staging expert asks for the plain picture beside the dressed one whenever it judges stills or a cut, episodes 1 to 4 too. A pose seen only dressed counts as not checked, and the note says so.
 
@@ -167,6 +167,24 @@ The owner's rule (December 30, 2026, PT): the game is called TussleTails, so tai
 8. **It is written down first:** a column "Tail" in the picture by picture table, from `continuity/epN-tails.tsv`: on the floor or in the air, what it does, and which feeling that shows. `check.py` asks for every tail in the picture.
 
 **The look, at every scene:** a strip of 8 pictures a second beside a strip of episode 2. In no strip of a second may a tail or the flame have the same drawing from first to last picture, unless the table says so. Then every tail from root to tip at 4x where it comes down, where it lifts and where it crosses an edge: does it touch, does it float, does it sink in? Every episode, episode 2's scenes too.
+
+## Cloth has weight
+
+The fixed standard from episode 3 on (the LEAD, December 30, 2026, PT), measured by the Blender desk with real cloth on our puppets: light, rubbery rain cloth. The sheet: `scripts/series/renders/cloth/rules.png`, its words in `scripts/series/puppet/cloth/rules.json` (`af0f10157` on `claude/series-ep1-arms-1798453`). A coat's length is from collar to hem; 30 pictures a second.
+
+1. **Standing, a bell from the shoulders.** The hem hangs level and clear of the legs. A few upright folds start under the collar and end before the hem.
+2. **Sitting makes it too long in front.** Folds turn level, round the belly. The hem rides on the feet in front and on the tail behind, and never cuts through either.
+3. **The tail opens the hem.** It comes out of a slit; the hem climbs over its root on both sides and leaves a small gap there.
+4. **Crawling, it falls to the belly.** Folds run from the nape down across the side; the lowest cloth is just off the floor; the back edge stands open and shows the legs. The back hem lies down on both sides of the tail.
+5. **A sleeve hangs under its arm.** The arm lies against the top of the sleeve, all the room is below. With a paw up, the cuff hangs open below it and one sees into it. The coat hardly moves.
+6. **Held by its back:** one peak where it is held, folds from there round to the chest. The hem behind goes up with it, the front stays down on the feet.
+7. **Down, the front is pushed up.** In a crouch or a landing the front hem goes up by 1/8 of the coat, at the body's lowest picture; flat again 5 pictures later, no second bounce.
+8. **In the air, nearly no folds.** The coat goes up and down with the body; the front hem swings forward by 1/10 of the coat, slowly. Never open like an umbrella.
+9. **Running, once for every step.** Setting off, the front falls back by 1/7 of the coat; then it swings with each step, highest as a foot lands, lowest as the legs pass.
+
+**Two or three calm folds a pose** in the drawing, never all the model's wrinkles.
+
+**What lies over what,** in profile, nearest to us first: near mitt or paw, near cuff and sleeve, collar, coat, then feet, legs and tail. Wings and moss lie over the coat. A paw that is up brings its sleeve over the collar.
 
 ## Marks grow with what makes them
 
