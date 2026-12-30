@@ -15,3 +15,17 @@ export function heelBegins(ankle: Point, out: Point = DOWN) {
   const atAnkle = ankle.x * out.x + ankle.y * out.y;
   return [atAnkle + HEEL.from, atAnkle + HEEL.to] as const;
 }
+
+/** How far ahead of its ankle a foot is toes: from nothing there to all. */
+const TOES = { from: 0, to: 4 } as const;
+/** The way a foot points, one long, and where along it from the hip its toes
+ *  are. They keep their edge however a leg is drawn up: with its ankle beside
+ *  its hip they are behind the middle of that leg, and lost their line. */
+export function toesBegin(ankle: Point, turn: number, toes: -1 | 1) {
+  const way = { x: Math.cos(turn) * toes, y: Math.sin(turn) * toes },
+    atAnkle = ankle.x * way.x + ankle.y * way.y;
+  return {
+    way,
+    span: [atAnkle + TOES.from, atAnkle + TOES.to] as const,
+  };
+}
