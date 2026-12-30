@@ -22,6 +22,8 @@ const CHOO = { from: 2.08, to: 2.62 } as const,
 const blows = (t: number) =>
   ease(t, CHOO.from + 0.12, CHOO.from + 0.26) *
   (1 - ease(t, CHOO.from + 0.42, CHOO.from + 0.8));
+/** Eyes that 28 left in the white, until the rest of them is seen. */
+const outOfTheWhite = (t: number) => 1 - ease(t, 0, 0.6);
 /** Where the flour in its nose comes out, in units. */
 const ITS_NOSE = {
   ...{ x: VOLTKIT_FLOURED.x, y: VOLTKIT_FLOURED.y + 0.3, up: 0.42 },
@@ -54,7 +56,7 @@ const clue: KitchenShot = {
         {
           ...{ id: "voltkit", facing: "down", floured: 1 },
           // (Out of the white of the shot before: its eyes are there already.)
-          inWhite: 1 - ease(t, 0, 0.6),
+          inWhite: outOfTheWhite(t),
           at: { ...VOLTKIT_FLOURED, up: 0 },
           ...{
             mood: "surprised",
@@ -86,6 +88,8 @@ const clue: KitchenShot = {
         },
         {
           ...{ id: "mossloth", facing: "right", mood: "normal" },
+          // (Its eye is there too, open since the shot before.)
+          inWhite: outOfTheWhite(t),
           ...{ at: { ...MOSSLOTH[0], up: 0 }, mouth: "shut", floured: 1 },
           act(s) {
             alive(s, t, 3, 0.8);
