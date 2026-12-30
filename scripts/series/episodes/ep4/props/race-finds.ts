@@ -83,7 +83,7 @@ const reedsInEar = (seed: 0 | 1) =>
         lean: 0.85,
       },
     ] as const;
-    const leaf = new Path2D("M0 4C-6 -8 -8 -18 -15 -23C-11 -12 -7 -2 3 4Z");
+    const leaf = new Path2D("M0 4C-3 -8 -4 -16 -7 -24C-2 -15 -1 -4 3 4Z");
     c.fillStyle = "#cfae6c";
     c.fill(leaf);
     inked(c, leaf, SEAM);

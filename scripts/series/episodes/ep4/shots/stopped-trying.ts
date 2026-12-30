@@ -21,7 +21,7 @@ const CLAW_IN_THE_ROPE = [
 const leaning = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "mossloth", facing: "right", leaves: true, sits: 1 },
   // (Drawn over that end, which it hides the back half of.)
-  ...{ at: { x: MIDDLE.x + 0.51, y: MIDDLE.y - 0.14, up: 0 }, layer: 160 },
+  ...{ at: { x: MIDDLE.x + 0.46, y: MIDDLE.y - 0.14, up: 0 }, layer: 160 },
   mouth: "shut",
   arms: CLAW_IN_THE_ROPE,
   ...more,
@@ -58,7 +58,7 @@ export const STOPPED_TRYING: readonly LakeShot[] = [
     shot: 36,
     lens: facing(26.26, 1.5, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
     staged: () => ({
-      ...boxStands({ ...HERE, seen: { view: { above: ABOVE, turn: 20 } } }),
+      ...boxStands({ ...HERE, seen: { view: { above: ABOVE, turn: 13 } } }),
       who: [leaning({ says: "half", act: (s) => s.shut(0.5) })],
     }),
   },

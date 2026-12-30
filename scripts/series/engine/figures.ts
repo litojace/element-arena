@@ -456,6 +456,7 @@ export async function createFigures(
     /** Take off what hangs round every neck, or put it on again: no root of an
      *  arm may need it (HANDOVER.md, "Under the scarf"). */
     bareNecks: (bare: boolean) => void (neckwearOff = bare),
+    necksAreBare: () => neckwearOff,
     /** Whether its torso has no line up its sides just now. */
     torsoIsOpen: (id: CharacterId) =>
       !!poses.get(id)!.open && poses.get(id)!.facing === "down",

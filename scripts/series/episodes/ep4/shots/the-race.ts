@@ -47,7 +47,7 @@ const paintBank = () =>
     heapAt(c, 38, 0, 44, 18);
     heapAt(c, 0, 3, 60, 20);
   });
-const inTheDrift = { x: -1.2, y: -1.5 } as const;
+const inTheDrift = { x: -1.1, y: -1.5 } as const;
 const snowbank: Thing = (lens) => [
   upright(lens, paintBank(), { at: { ...inTheDrift, up: 0 }, layer: 9 }),
 ];
