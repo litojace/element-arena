@@ -239,7 +239,7 @@ export const AT_THE_DOOR: SceneScript = {
     })),
     { kind: "latch-slip", at: AT_DOOR.slips },
     { kind: "door-creak", at: AT_DOOR.opens[0] },
-    // (A roar, 5.3 dB over any other: the owner, 30 Dec. Under the words after it
+    // (A roar, 5.3 dB over what it was: the owner, 30 Dec. Under the words after it
     // it is as low as it was.)
     { kind: "thunder-near", at: AT_DOOR.thunder, loud: 1.84, under: 8.3 },
     { kind: "zip", at: AT_DOOR.dashes[0], loud: 0.5 },
