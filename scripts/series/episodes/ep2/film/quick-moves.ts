@@ -7,6 +7,7 @@
 import type { QuickMove } from "../../ep1/quick-moves";
 
 export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
+  { shot: 27, who: "cindrake", from: 0.3, to: 0.6, why: "digs in, eyes shut" },
   { shot: 24, who: "cindrake", from: 0, to: 0.4, why: "grabs the box" },
   { shot: 24, who: "voltkit", from: 0, to: 1.3, why: "runs in, hop by hop" },
   { shot: 25, who: "voltkit", from: 1.1, to: 1.5, why: "lands" },
