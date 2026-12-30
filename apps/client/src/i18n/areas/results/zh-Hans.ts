@@ -63,6 +63,7 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "光环",
   "results.slot.entrance": "登场特效",
   "results.slot.victory": "胜利特效",
+  "results.slot.pet-look": "宠物外观",
   "results.slot.coins": "金币",
   "results.slot.shards": "虚空碎片",
   "results.reveal.bossRaids": "首领团本",

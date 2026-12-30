@@ -66,6 +66,7 @@ const lines: Lines<typeof results> = {
   "results.slot.aura": "오라",
   "results.slot.entrance": "등장",
   "results.slot.victory": "피날레",
+  "results.slot.pet-look": "펫 외형",
   "results.slot.coins": "코인",
   "results.slot.shards": "공허의 조각",
   "results.reveal.bossRaids": "보스 레이드",
