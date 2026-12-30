@@ -4,6 +4,7 @@ import type { LakeClip } from "./clip";
 import { EIGHT_ARMS_CLIPS } from "./eight-arms";
 import { FIRST_STEPS_CLIPS } from "./first-steps";
 import { LAST_DOOR_CLIPS } from "./last-door";
+import { RACE_CLIPS } from "./the-race";
 import { WHAT_IF_COLD_CLIPS } from "./what-if-cold";
 
 export const CLIPS: readonly LakeClip[] = [
@@ -11,4 +12,5 @@ export const CLIPS: readonly LakeClip[] = [
   ...EIGHT_ARMS_CLIPS,
   ...LAST_DOOR_CLIPS,
   ...WHAT_IF_COLD_CLIPS,
+  ...RACE_CLIPS,
 ];

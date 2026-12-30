@@ -29,7 +29,7 @@ const seen = (turn: number, above: number = ABOVE) => ({
   view: { turn, above },
 });
 /** Both mitts out at the box, one a little over the other. */
-const GRABS = both({ upper: 74, fore: 92 }, { upper: 88, fore: 104 });
+export const GRABS = both({ upper: 74, fore: 92 }, { upper: 88, fore: 104 });
 /** The same of one flat on its belly: the near mitt round the corner on the
  *  box's front, the far one on its end. */
 const CLAPS = both({ upper: 128, fore: 142 }, { upper: 96, fore: 112 });
@@ -37,7 +37,7 @@ const CLAPS = both({ upper: 128, fore: 142 }, { upper: 96, fore: 112 });
 /** It squirts out between them, turned by the clap. */
 const OFF_AGAIN = { x: 0.4, y: 0.1, up: 0, seen: seen(12) };
 /** Along the ice on its belly: one leg behind it, the other foot in the air. */
-const DIVES = {
+export const DIVES = {
   ...{ tilt: -64, head: 82 },
   tail: { bends: [-52, -50, -40, -16, 14], edge: 0 },
   legs: [
@@ -55,10 +55,10 @@ const DIVES = {
 };
 
 /** Out in the dark middle, all at one depth and what is behind them. */
-const DARK = { y: -1.35, behind: -2.2 } as const;
+export const DARK = { y: -1.35, behind: -2.2 } as const;
 /** Mossloth, its arms hanging, not quite asleep: so it slides, whichever way
  *  it is turned. */
-const statue = (more: Pick<Actor, "facing" | "at">): Actor => ({
+export const statue = (more: Pick<Actor, "facing" | "at">): Actor => ({
   ...{ id: "mossloth", leaves: true, mouth: "shut" },
   act: (s) => s.shut(0.5),
   ...more,
@@ -71,18 +71,18 @@ const paintBank = () =>
     heapAt(c, 38, 0, 44, 18);
     heapAt(c, 0, 3, 60, 20);
   });
-const inTheDrift = { x: -1.1, y: -1.5 } as const;
-const snowbank: Thing = (lens) => [
+export const inTheDrift = { x: -1.1, y: -1.5 } as const;
+export const snowbank: Thing = (lens) => [
   upright(lens, paintBank(), { at: { ...inTheDrift, up: 0 }, layer: 9 }),
 ];
 /** The birthday hat came down on the snowman's top hat, askew. */
-const HAT_ON_HAT = { up: 1.655, turn: -9, x: -0.02 } as const;
+export const HAT_ON_HAT = { up: 1.655, turn: -9, x: -0.02 } as const;
 
 /** Its underside is in its own shade: light enough to see bare boards. */
-const UNDERSIDE = { share: 0.95, by: [1.5, 1.4, 1.5] } as const;
+export const UNDERSIDE = { share: 0.95, by: [1.5, 1.4, 1.5] } as const;
 
 /** One foot far out before it, the other drawn up: a kick in the air. */
-const KICKS: LegPose[] = [
+export const KICKS: LegPose[] = [
   {
     ...{ leg: "legL", hip: { x: -2.4, y: HIPS.up } },
     foot: { x: -9, y: ANKLE_FLAT + 1 },

@@ -70,7 +70,7 @@ export const FALLS = {
 };
 /** On all fours, feet slipping: the near leg behind it on the ice, the other
  *  kicked up. (Its own down is behind it, its own left is the ice.) */
-const SLIPS: LegPose[] = [
+export const SLIPS: LegPose[] = [
   {
     ...{ leg: "legR", hip: { x: 4.6, y: HIPS.up } },
     foot: { x: 12.5, y: HIPS.up + 8.6 },
