@@ -11,9 +11,10 @@ import type { CharacterId } from "@arena/shared";
 import { RESTING, type Armed } from "./resting";
 import type { ShoulderAt } from "../props/furs";
 import { shoulderOn } from "./shoulder";
-import { boneEnd, bonesTo, type Side } from "./reach";
+import { boneEnd, bonesOnto, bonesTo, type Side } from "./reach";
 import { between, BONES, type Bones } from "./skeleton";
 import type { Placed } from "./stage";
+import { mix } from "./time";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 
 export interface Point {
@@ -133,7 +134,7 @@ function builtArm(
   studio: Studio,
   p: Placed,
   id: Armed,
-  { arm, bones, rests }: ArmPose,
+  { arm, bones, rests, overEdge }: ArmPose,
 ): BentArm {
   const { figures } = studio,
     from = placeOf(studio, p, shoulderOn(figures, id, arm)),
@@ -145,17 +146,20 @@ function builtArm(
     { half, ...long } = BONES[id],
     unit = size * BODY_ART_IN_RIG,
     on = { lean, out },
-    drawn = { upper: long.upper * unit, fore: long.fore * unit },
-    [x, y] = rests?.on ?? [0, 0],
-    there = rests && bonesTo(from, { x, y }, drawn, on),
+    whole = { upper: long.upper * unit, fore: long.fore * unit },
+    spot = { x: rests?.on[0] ?? 0, y: rests?.on[1] ?? 0 },
+    there = rests && (overEdge ? bonesOnto : bonesTo)(from, spot, whole, on),
     { upper, fore } = there ? between(bones, there.bones, rests.much) : bones,
+    looks = there ? mix(1, there.looks, rests.much) : 1,
+    drawn = { upper: whole.upper * looks, fore: whole.fore * looks },
     elbow = boneEnd(from, upper, drawn.upper, on),
     paw = boneEnd(elbow, fore, drawn.fore, on);
   return {
     ...{ who: id, from, elbow, paw, size },
     wide: 2 * half * unit,
     long:
-      ((long.upper + long.fore + half) * BODY_ART_IN_RIG) / RESTING[id].long,
+      (((long.upper + long.fore) * looks + half) * BODY_ART_IN_RIG) /
+      RESTING[id].long,
     curls: out,
     short: there ? (there.short * rests.much) / size : 0,
   };

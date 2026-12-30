@@ -89,6 +89,8 @@ const filmParts = (id: CharacterId, looks?: Looks): RigAsset[] => [
     partsInLook(id, looks?.[id]),
   ),
 ];
+/** What hangs round a neck, and over the shoulders. */
+const NECKWEAR: readonly Part[] = ["scarf", "shoulder"];
 /** What a head carries on parts of their own. */
 const CARRIED: readonly Part[] = ["eyes", "ears", "earFar", "flame", "hat"];
 /**
@@ -249,6 +251,8 @@ export async function createFigures(
     walk(game.scene.scenes[0].children.list);
     return found;
   };
+  let neckwearOff = false;
+  const isOff = (part: Part) => neckwearOff && NECKWEAR.includes(part);
   /**
    * Runs the scene to `now` with some parts out of sight, and without the
    * rigs' own sparks and glints: those come and go by chance, and a scene
@@ -262,7 +266,7 @@ export async function createFigures(
     const hidden: Phaser.GameObjects.Image[] = [];
     for (const id of cast)
       for (const [part, image] of imagesOf(id))
-        if (image.visible && hides(id, part)) {
+        if (image.visible && (isOff(part) || hides(id, part))) {
           image.setVisible(false);
           hidden.push(image);
         }
@@ -446,6 +450,10 @@ export async function createFigures(
         0,
       );
     },
+    /** Take off what hangs round every neck, or put it on again: no root of an
+     *  arm may need it (HANDOVER.md, "Under the scarf"). */
+    bareNecks: (bare: boolean) => void (neckwearOff = bare),
+    necksAreBare: () => neckwearOff,
     /** Whether its torso has no line up its sides just now. */
     torsoIsOpen: (id: CharacterId) =>
       !!poses.get(id)!.open && poses.get(id)!.facing === "down",

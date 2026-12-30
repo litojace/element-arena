@@ -35,6 +35,9 @@ export const raisedArmFault = (spots: number) =>
 const OFF_JOINT = 0.6;
 /** So much of an arm's breadth is outside the torso at the elbow, at least. */
 const ELBOW_OUT = 0.35;
+/** One that reaches toward us has it before its own side: its outer line is the
+ *  body's there, so some of it must still be past the torso. */
+const ELBOW_OUT_REACHING = 0.08;
 /** So much of the torso's side line shows where the upper arm is, at least. */
 const SIDE_LINE = 0.6;
 /** So many spots are more than an edge that touches. */
@@ -56,7 +59,8 @@ function brokenByArm(who: string, it: ArmSeen): Broken[] {
       void broken.push({ rule, what: `${who} ${it.arm}: ${what}` });
   if (it.offJoint > OFF_JOINT)
     tell("root on the joint", `${it.offJoint.toFixed(1)} off its joint`);
-  if (it.elbowOut !== undefined && it.elbowOut < ELBOW_OUT)
+  const out = it.reaches ? ELBOW_OUT_REACHING : ELBOW_OUT;
+  if (it.elbowOut !== undefined && it.elbowOut < out)
     tell(
       "elbow outside",
       `${(it.elbowOut * 100).toFixed(0)}% of its elbow is past the torso`,
@@ -74,17 +78,23 @@ function brokenByArm(who: string, it: ArmSeen): Broken[] {
     tell("far arm behind its body", `${it.overBody} spots over the torso`);
   return broken;
 }
+/** The same body a moment ago and a moment later, in the same shot. */
+export interface Around {
+  before?: BuildSeen;
+  after?: BuildSeen;
+}
 /** How far one leans the way it goes, if it goes anywhere fast. */
-function leansOn(seen: BuildSeen, before: BuildSeen | undefined) {
+function leansOn(seen: BuildSeen, { before, after }: Around) {
   // (Going over from a run into a skid, it is on its way from one to the other.)
   if (!seen.lean || seen.lean.way !== before?.lean?.way) return undefined;
+  // (Nor is one judged who stands still a moment later: it stops, upright.)
+  if (after && !after.lean) return undefined;
   const gone = seen.x - before.x;
   return Math.abs(gone) < FAST
     ? undefined
     : seen.lean.toRight * Math.sign(gone);
 }
-/** `before` is the same body a moment ago, in the same shot. */
-export function brokenRules(seen: BuildSeen, before?: BuildSeen): Broken[] {
+export function brokenRules(seen: BuildSeen, around: Around = {}): Broken[] {
   const { who, arms, scarfOverBag, scarfOverChin, legs, shadow, lean } = seen,
     broken = arms.flatMap((arm) => brokenByArm(who, arm)),
     tell = (rule: Rule, what: string) =>
@@ -102,7 +112,7 @@ export function brokenRules(seen: BuildSeen, before?: BuildSeen): Broken[] {
       "shadow on the floor",
       `${shadow.offFloor.toFixed(1)} off it, ${(shadow.wide * 100).toFixed(0)}% as wide as standing`,
     );
-  const on = leansOn(seen, before);
+  const on = leansOn(seen, around);
   if (lean && on !== undefined && on * (lean.way === "runs" ? 1 : -1) < LEANS)
     tell("leans", `${lean.way}, and leans ${on.toFixed(2)} the way it goes`);
   return broken;

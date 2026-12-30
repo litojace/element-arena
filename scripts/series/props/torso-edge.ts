@@ -31,23 +31,22 @@ const SHOULDER: Record<Armed, Curve> = {
 /** Along it, 0 to 1 the shoulder and on to 2 the flank: where the line round
  *  the belly ends in the film's torsos. */
 const LINED = 1.55;
-/** And how near the neck it may go: gone well before the chin; under a scarf
- *  on to under the chin, so no end of it shows as its head nods. */
-const TIP: Record<Armed, number> = {
-  voltkit: 0.3,
-  pyranda: 0.74,
-  mossloth: 0.74,
-  // (As high as theirs, on a shorter curve.)
-  cindrake: 0.54,
-  coilemur: 0.74,
-};
+/** And how near the neck it goes: beside an arm that hangs or folds in it is gone
+ *  at the armpit, so that arm is open to the chest, whatever a scarf covers; as
+ *  a shoulder's own line it comes from under the chin (open-shoulder.ts). */
+const ENDS = { armpit: 0.74, chin: 0.3 } as const;
+export type UpTo = keyof typeof ENDS;
+/** As high as theirs, on Cindrake's shorter curve. */
+const ENDS_ON_SHORT: Record<UpTo, number> = { armpit: 0.54, chin: 0 };
+const endOf = (who: Armed, end: UpTo) =>
+  (who === "cindrake" ? ENDS_ON_SHORT : ENDS)[end];
 const at = (who: Armed, k: number): Point =>
   k < 1 ? curveAt(...SHOULDER[who], k) : curveAt(...FLANK, k - 1);
 const STEPS = 60;
-/** The side of one of them from the flank's line up to where it is gone. */
-export const sideOf = (who: Armed): Point[] =>
+/** The side of one's torso from the flank's line up to there. */
+export const sideUpTo = (who: Armed, end: UpTo): Point[] =>
   Array.from({ length: STEPS + 1 }, (_, i) =>
-    at(who, LINED + ((TIP[who] - LINED) * i) / STEPS),
+    at(who, LINED + ((endOf(who, end) - LINED) * i) / STEPS),
   );
 /** The outline that is left to a torso: round the belly, from flank to flank. */
 export const BELLY_LINE = (() => {
