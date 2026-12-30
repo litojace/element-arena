@@ -41,6 +41,11 @@ const BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
 } as const;
 
+/** Voltkit, still out of the picture to the left, on its way to ask. */
+export const LOOKS_IN = {
+  ...{ at: floor(4.5, 1.75), tail: TAILS.low },
+  ...({ facing: "down", mood: "gentle", mouth: "shut" } as const),
+};
 /** Voltkit asks from one step to the left, and Cindrake gets down off the
  *  bench's end beside it, at the picture's right edge. */
 export const ASKS_FROM = floor(4.4, 0.86),
@@ -49,15 +54,16 @@ export const ASKS_FROM = floor(4.4, 0.86),
     to: floor(4.45, -0.08),
   } as const;
 
-/** Both its paws are busy with the nut: its spoon lies on the bench, before the
- *  cake, where its paw reaches. */
+/** Its paw is busy with the nut: its spoon lies on the bench between the cake
+ *  and its feet. */
 export const spoonLies = ({ spoon }: Pick<Ready, "spoon">) => ({
   ...spoon(
-    { x: BARE_CAKE.x + 0.17, y: BARE_CAKE.y, up: BENCH.tall + 0.03 },
+    { x: BARE_CAKE.x + 0.17, y: BARE_CAKE.y - 0.17, up: BENCH.tall + 0.03 },
     -90,
     0.5,
   ),
-  shadow: [27, 4] as const,
+  // (It lies on the bench, and its shadow with it.)
+  ...{ throws: undefined, shadow: [27, 4] as const },
 });
 
 /** Nobody looks round: behind them so many dark lines are down the wall. */
@@ -95,11 +101,12 @@ export const BUTTER = [
     ...{ ...SHUT, covers: firstLines(1) },
     lens: seenAt(0.4, 5000, { feet: 1370, x: 330 }),
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],
-    who: [cindrake(46, { at: BY_THE_CAKE })],
+    who: [cindrake(46, { at: BY_THE_CAKE }), { ...voltkit(47), ...LOOKS_IN }],
   }),
   posed(47, {
     ...SHUT,
-    lens: seenAt(0.47, 7400, { feet: 1500, up: 0.8 }),
+    // (Both whole, also when Cindrake is down on the floor.)
+    lens: seenAt(0.39, 6100, { feet: 1480, up: 0.8 }),
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],
     who: [
       {

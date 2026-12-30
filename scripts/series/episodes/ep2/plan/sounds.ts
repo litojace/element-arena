@@ -190,12 +190,16 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["one sniff", 2.7, 3.1, "beside"],
   ],
   45: [
+    ["up onto the bench: soft paws", 0.15, 0.4, "far"],
+    ["the spoon laid on marble: one small tap", 0.28, 0.5, "under"],
     ["one crunch of roasted chestnut", 0.4, 0.9, "beside"],
     ["star eyes: two high tings", 1, 1.3, "under"],
     ["the chestnut lands on the cake: a soft plop", 1.7, 1.95, "beside"],
   ],
   47: [
+    ["the spoon taken off marble: a small tap", 1, 1.2, "far"],
     ["a pat on the chest, and flour off it", 1.3, 1.6, "under"],
+    ["down off the bench: soft paws", 1.62, 1.9, "far"],
     ["a pat on the chest, and flour off it", 1.95, 2.25, "under"],
   ],
   48: [["spoon goes up", 0, 0.3, "far"]],
@@ -267,12 +271,17 @@ export const AMBIENCE: readonly Span[] = [
     ...{ from: 1, to: 1, level: "barely" },
   },
   {
+    // (Only where no music plays; and back before they die, to be missed.)
     what: "the lamps hum on the tune's last note",
-    ...{ from: 4, to: 43, level: "barely" },
+    ...{ from: 21, to: 23, level: "barely" },
   },
   {
     what: "the lamps hum on the tune's last note",
-    ...{ from: 44, to: 56, level: "barely" },
+    ...{ from: 28, to: 29.5, level: "barely" },
+  },
+  {
+    what: "the lamps hum on the tune's last note",
+    ...{ from: 53, to: 56, level: "barely" },
   },
   { what: "room tone; oven fire, nearer", from: 18, to: 29, level: "far" },
   {
