@@ -1,0 +1,49 @@
+/tmp/claude-0/s/293020343615/scratchpad/wt-cards/scripts/balance/spire-climb.ts:79
+  throw new Error(
+        ^
+
+Error: SPIRE_CLIMB_HOLD is one of keen, stoneskin, leech, fleet, focus, surge, rally, harvest, bastion, wake, domino, streak, dancer, finish, overflow, buddy
+    at <anonymous> (/tmp/claude-0/s/293020343615/scratchpad/wt-cards/scripts/balance/spire-climb.ts:79:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async <anonymous> (/tmp/claude-0/s/293020343615/scratchpad/tweak.mts:10:1)
+
+Node.js v22.24.0
+FAILED n1-pair 2
+/tmp/claude-0/s/293020343615/scratchpad/wt-cards/scripts/balance/spire-climb.ts:79
+  throw new Error(
+        ^
+
+Error: SPIRE_CLIMB_HOLD is one of keen, stoneskin, leech, fleet, focus, surge, rally, harvest, bastion, wake, domino, streak, dancer, finish, overflow, buddy
+    at <anonymous> (/tmp/claude-0/s/293020343615/scratchpad/wt-cards/scripts/balance/spire-climb.ts:79:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async <anonymous> (/tmp/claude-0/s/293020343615/scratchpad/tweak.mts:10:1)
+
+Node.js v22.24.0
+FAILED n1-pair 3
+/tmp/claude-0/s/293020343615/scratchpad/wt-cards/scripts/balance/spire-climb.ts:79
+  throw new Error(
+        ^
+
+Error: SPIRE_CLIMB_HOLD is one of keen, stoneskin, leech, fleet, focus, surge, rally, harvest, bastion, wake, domino, streak, dancer, finish, overflow, buddy
+    at <anonymous> (/tmp/claude-0/s/293020343615/scratchpad/wt-cards/scripts/balance/spire-climb.ts:79:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async <anonymous> (/tmp/claude-0/s/293020343615/scratchpad/tweak.mts:10:1)
+
+Node.js v22.24.0
+FAILED n1-pair 4
+/tmp/claude-0/s/293020343615/scratchpad/wt-cards/scripts/balance/spire-climb.ts:79
+  throw new Error(
+        ^
+
+Error: SPIRE_CLIMB_HOLD is one of keen, stoneskin, leech, fleet, focus, surge, rally, harvest, bastion, wake, domino, streak, dancer, finish, overflow, buddy
+    at <anonymous> (/tmp/claude-0/s/293020343615/scratchpad/wt-cards/scripts/balance/spire-climb.ts:79:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async <anonymous> (/tmp/claude-0/s/293020343615/scratchpad/tweak.mts:10:1)
+
+Node.js v22.24.0
+FAILED n1-pair 5
+ALL DONE
