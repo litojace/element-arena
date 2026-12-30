@@ -15,6 +15,7 @@ import type { Point } from "../engine/arms";
 import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import { drawBut, drawWithin, type Draw } from "../engine/within";
+import { DOWN, heelBegins } from "./heel";
 import { drawFootsMarks, drawSole, FOOT, footShape, type Toes } from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
 import {
@@ -48,7 +49,6 @@ export interface Leg {
    *  its line round the front of the thigh, so a pale belly ends at it. */
   ahead?: number;
 }
-const DOWN: Point = { x: 0, y: 1 };
 
 /** Half as wide as it is at the hip, the knee and the ankle. */
 const HALVES = [10, 10.8, 11.8] as const;
@@ -200,15 +200,12 @@ function drawItsLine(c: CanvasRenderingContext2D, leg: Leg) {
   } else drawLineRound(c, shapes, ink, swellsOf(way, open));
   c.restore();
 }
-/** The way from the hip to the ankle, and how far that is. */
-function downOf({ ankle }: Built) {
-  const long = Math.hypot(ankle.x, ankle.y) || 1;
-  return { long, down: { x: ankle.x / long, y: ankle.y / long } };
-}
 /** Everything on one side of the middle of a leg: 1 to the picture's right of
  *  one that hangs. */
 function halfOf(built: Built, side: number) {
-  const { down } = downOf(built),
+  const { ankle } = built,
+    long = Math.hypot(ankle.x, ankle.y) || 1,
+    down = { x: ankle.x / long, y: ankle.y / long },
     path = new Path2D(),
     half = new Path2D();
   half.rect(0, -WIDE, WIDE, WIDE * 2);
@@ -220,15 +217,11 @@ function halfOf(built: Built, side: number) {
 }
 /** Further than any leg goes. */
 const WIDE = 200;
-/** How far over its ankle the back of a leg is thigh and calf, no more its
- *  heel: from there up to there. */
-const HEEL = { from: 1, to: 5 } as const;
 /** Behind the middle of its leg, from the hip down to its heel. */
 function drawBehindIt(c: CanvasRenderingContext2D, leg: Leg) {
   const built = builtOf(leg),
-    { from, unit } = built,
-    { long, down } = downOf(built),
-    ends = between(c, down, long - HEEL.to, long - HEEL.from);
+    { from, unit, ankle } = built,
+    ends = between(c, leg.out ?? DOWN, ...heelBegins(ankle, leg.out));
   ends.addColorStop(0, "#000");
   ends.addColorStop(1, "#0000");
   c.save();
