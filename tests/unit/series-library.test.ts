@@ -11,8 +11,8 @@ const ON_BEAT_S = 0.012;
 /** The chase's own end hit: its cue runs on past it, and rings out. */
 const END_HIT = 28.4;
 /** The box's four knocks begin here; music is out half a second before. */
-const FIRST_KNOCK = 54.87,
-  LAST_KNOCK_OVER = 56.6;
+const FIRST_KNOCK = 53.97,
+  LAST_KNOCK_OVER = 55.7;
 
 describe("episode 2's cues from the library", () => {
   it.each(LIBRARY_CUES)("$theme at $from s is cut on the beat", (cue) => {

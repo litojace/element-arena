@@ -25,7 +25,7 @@ import { soundOf } from "../../sound-of";
 import { dreadUnder, LIBRARY_CUES, OWN_PIECES, THINNER } from "./library-cues";
 
 /** The knocks, and the breath before them. */
-const KNOCKS = { from: 54.37, to: 56.6 } as const;
+const KNOCKS = { from: 53.47, to: 55.7 } as const;
 const ON_BEAT_S = 0.012;
 
 const folder = process.argv[2];

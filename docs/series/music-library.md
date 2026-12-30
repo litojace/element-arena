@@ -141,7 +141,7 @@ prompt: only the pace, the tune and who plays loudest change.
 
 ## Episode 2: the cues
 
-Seconds of draft 1 (`5b55ffb11`, 174.9 s), as they are cut in
+Seconds of the new times (`8f42eee95`, 178.9 s), as they are cut in
 `scripts/series/episodes/ep2/sound/library-cues.ts`; `with-library.mts` beside it makes
 the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 
@@ -150,17 +150,17 @@ the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 | 0.0–3.2     | Chase, 12.63                                   | A glimpse of the race                                                      | dead, two bars, before the stamp                      |
 | 6.3–12.5    | Sneaking, 0.62: the plain figure               | Into the dark bakery, after the shop bell                                  | out with the lamps; its rest falls on "Last one's it" |
 | 18.4–22.2   | Sneaking, 15.62: the figure again              | After "We'll be done by eight.", under "Eight o'clock... or number eight?" | on a beat at the cut; "...Yes." is bare               |
-| 33.8–52.3   | Everyday, 6; its tune enters by itself at 43.8 | Cindrake marches out; the talk                                             | dead, a beat before "BAKING!"                         |
-| 59.9–68.2   | Chase, 0                                       | The box torn off, the first race                                           | dead; the flour bursts at 68.4                        |
-| 76.3–82.6   | Chase, 12.63                                   | The second race                                                            | dead; "...Which one?" is bare                         |
-| 84.6–93.2   | Chase, 20.92                                   | "THERE'S ONLY ONE!", the throw                                             | its end hit at 92.1, the chestnut at its highest      |
-| 104.8–107.7 | ours                                           | Sloth Time                                                                 | the clonk                                             |
-| 112.9–125.4 | Everyday, 3.5                                  | After the sniff; a beat on the plop (115.9)                                | dead on "A MONTH ago!", where the tune would enter    |
-| 132.1–138.1 | Everyday, 24, softer                           | A shady guy                                                                | sinks like a stopping tape, 1.5 s                     |
-| 143.8–149.6 | our ink tune                                   | Ink on the wall, the lamps die                                             | with the lamps                                        |
-| 157.8–159.8 | our box tune                                   | The 8                                                                      | its last note is missing                              |
-| 164.6–169.2 | our suspense                                   | The eye                                                                    | dead on the freeze                                    |
-| 172.1–174.9 | our signature                                  | The last card                                                              |                                                       |
+| 33.9–51.4   | Everyday, 6; its tune enters by itself at 43.9 | Cindrake marches out; the talk                                             | dead, a beat before "BAKING!"                         |
+| 58.9–66.8   | Chase, 0                                       | The box torn off, the first race                                           | dead; the flour bursts at 67.2                        |
+| 74.8–80.7   | Chase, 12.63                                   | The second race                                                            | dead; "...Which one?" is bare                         |
+| 82.6–91.2   | Chase, 20.92                                   | "THERE'S ONLY ONE!", the throw                                             | its end hit at 90.1, the chestnut at its highest      |
+| 102.1–104.6 | ours                                           | Sloth Time                                                                 | the clonk                                             |
+| 109.6–124.1 | Everyday, 1.5                                  | After the sniff; a beat on the plop (114.6)                                | dead on "A MONTH ago!", where the tune would enter    |
+| 130.3–136.3 | Everyday, 24, softer                           | A shady guy                                                                | sinks like a stopping tape, 1.5 s                     |
+| 144.4–149.0 | our ink tune; under it, to 150.3, the dread    | Ink on the wall, the lamps die                                             | with the lamps                                        |
+| 160.0–162.0 | our box tune                                   | The 8                                                                      | its last note is missing                              |
+| 166.7–171.0 | our suspense                                   | The eye                                                                    | dead on the freeze                                    |
+| 176.1–178.9 | our signature                                  | The last card                                                              |                                                       |
 
 The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. Dread sounds once: one high violin under the ink tune, for 5.9 s, three half steps down and without its lows. It falls from C to B as the third lamp takes the tune, and dies with the last lamp. The dark has no music. Our suspense stays in 63.
 
@@ -171,15 +171,15 @@ are out, and the steps lie lower, since the figure is those steps.
 
 - 3.2–5.8 the stamp, and the street.
 - 12.5–18.4 the lamps go out, "What happens when it gets to zero?"
-- 22.2–33.8 "...Yes.", the chops, "...Spoon.", and the shadow shrinks.
-- **52.3–59.9 the knocks** (54.9, 55.4, 55.8, 56.1), "...Angry butter."
-- 68.2–76.3 the flour, the footprints: a clue; the sneeze.
-- 93.2–104.8 "Was I brave?" and "...Still counts."
-- 107.7–112.9 the clonk, the chimney, "My OVEN!"
-- **125.4–132.1 shots 49 and 50:** the question and "...It was melting."
-- 138.1–143.8 "Way too many arms."
-- **149.6–157.8 the lamps are out:** two whispers, the chalk.
-- 159.8–164.6 "...Number eight."
+- 22.2–33.9 "...Yes.", the chops, "...Spoon.", and the shadow shrinks.
+- **51.4–58.9 the knocks** (54.0, 54.5, 54.9, 55.2), "...Angry butter."
+- 66.8–74.8 the flour, the footprints: a clue; the sneeze.
+- 91.2–102.1 "Was I brave?" and "...Still counts."
+- 104.6–109.6 the clonk, the chimney, "My OVEN!"
+- **124.1–130.3 shots 49 and 50:** the question and "...It was melting."
+- 136.3–144.4 "Way too many arms.", and Cindrake sees something.
+- **150.3–160.0 the lamps are out:** two whispers, the chalk.
+- 162.0–166.7 "...Number eight."
 
 ## In the mix
 

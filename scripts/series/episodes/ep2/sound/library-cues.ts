@@ -1,5 +1,5 @@
 /** Episode 2's music since the library: its cues, and what stays our own.
- *  Seconds of draft 1. Why each is where it is: docs/series/music-library.md. */
+ *  Seconds of the film. Why each is where it is: docs/series/music-library.md. */
 import type { LibraryCue } from "../../../sound/library";
 
 export const LIBRARY_CUES: readonly LibraryCue[] = [
@@ -20,10 +20,10 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
     ...{ theme: "sneaking", from: 18.42, to: 22.17, starts: 15.62 },
     levels: [[0, 5]],
   },
-  // Cindrake marches out. The tune comes in by itself at 43.8, and stops a
+  // Cindrake marches out. The tune comes in by itself at 43.9, and stops a
   // beat before "BAKING!"
   {
-    ...{ theme: "everyday", from: 33.8, to: 52.3, starts: 6 },
+    ...{ theme: "everyday", from: 33.9, to: 51.4, starts: 6 },
     levels: [
       [0, -2.5],
       [9.99, -6],
@@ -31,28 +31,28 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
   },
   // The first race, strings alone. (This one and the next two: as chosen.)
   {
-    ...{ theme: "chase", from: 59.93, to: 68.22, starts: 0 },
+    ...{ theme: "chase", from: 58.93, to: 66.825, starts: 0 },
     levels: [[0, -4]],
   },
   // The second, until "...Which one?"
   {
-    ...{ theme: "chase", from: 76.31, to: 82.63, starts: 12.63 },
+    ...{ theme: "chase", from: 74.81, to: 80.73, starts: 12.63 },
     levels: [[0, -7]],
   },
   // Its end hit falls where the chestnut is highest.
   {
-    ...{ theme: "chase", from: 84.6, to: 93.2, starts: 20.92 },
+    ...{ theme: "chase", from: 82.6, to: 91.2, starts: 20.92 },
     levels: [[0, -7]],
   },
-  // After the sniff: light again. A beat falls on the plop (115.9), and it
+  // After the sniff: light again. A beat falls on the plop (114.57), and it
   // stops on "A MONTH ago!", where the tune would have come in.
   {
-    ...{ theme: "everyday", from: 112.9, to: 125.4, starts: 3.5 },
+    ...{ theme: "everyday", from: 109.57, to: 124.07, starts: 1.5 },
     levels: [[0, -2]],
   },
   // "A shady guy": the tune goes sour.
   {
-    ...{ theme: "everyday", from: 132.13, to: 138.1, starts: 24, sinks: 1.5 },
+    ...{ theme: "everyday", from: 130.33, to: 136.3, starts: 24, sinks: 1.5 },
     levels: [[0, -9]],
   },
 ];
