@@ -301,8 +301,8 @@ function guard(
 }
 
 /** A star at a raised sword's tip as the light reaches it. */
-function tips(g: G, s: Stage, t: number, plain: boolean) {
-  for (let i = plain ? NEAR : 0; i <= NEAR; i++)
+function tips(g: G, s: Stage, t: number, first: number) {
+  for (let i = first; i <= NEAR; i++)
     for (const way of [-1, 1]) {
       const k = span(t, 1.02 + i * 0.05, 1.42 + i * 0.05);
       if (k <= 0 || k >= 1) continue;
@@ -325,7 +325,16 @@ export const HONOR_GUARD: DrawnVictory = {
   length: LENGTH,
   still: 1,
   reach: { w: 296, h: 170, feet: 0.74 },
-  draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
+  draw(
+    under,
+    x,
+    y,
+    sc,
+    t,
+    flat = BATTLE_GROUND_FLAT,
+    plain = false,
+    noBackRow = false,
+  ) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
       here = easeOut(span(t, 0.05, 0.4)) * (1 - smoothstep(2.5, 2.96, t));
@@ -338,9 +347,10 @@ export const HONOR_GUARD: DrawnVictory = {
       plain ? 3 : 6,
     );
     runner(under, s, t, plain);
-    // Low keeps the two nearest pairs: still two rows.
-    for (let i = plain ? 1 : 0; i <= NEAR; i++)
+    // Medium and Low keep the two nearest pairs: still two rows.
+    const first = plain || noBackRow ? 1 : 0;
+    for (let i = first; i <= NEAR; i++)
       for (const way of [-1, 1]) guard(under, s, t, i, way, plain);
-    tips(under, s, t, plain);
+    tips(under, s, t, plain ? NEAR : first);
   },
 };

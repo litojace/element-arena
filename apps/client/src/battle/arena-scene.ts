@@ -2770,6 +2770,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         // Yours at every level, as the rest of what you wear.
         livingLights: p.id === myId || battleQuality.knobs().livingLights,
         plain: !kit.fxFor(this).lavish,
+        noBackRow: !battleQuality.knobs().backRows,
         // Pushed, it slides on still feet, whatever its thumb says.
         speed: pushed ? 0 : speed,
         angle: p.angle,

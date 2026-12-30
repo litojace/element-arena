@@ -117,7 +117,17 @@ export async function openMatch(
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await page.addInitScript(
     ([graphics, reduced]) => {
-      localStorage.setItem("ea-graphics", graphics as string);
+      // Medium is only ever Auto's choice: let it have learned it, as a phone
+      // that settled there keeps it.
+      if (graphics === "medium") {
+        (window as any).__graphicsAuto = true;
+        localStorage.setItem("ea-battle-learned", "2");
+        localStorage.setItem("ea-battle-quality", "medium");
+        localStorage.setItem(
+          "ea-battle-ceiling",
+          JSON.stringify({ level: "medium", at: Date.now() }),
+        );
+      } else localStorage.setItem("ea-graphics", graphics as string);
       if (reduced) localStorage.setItem("ea-reduce-motion", "on");
     },
     [process.env.GRAPHICS ?? "high", process.env.MOTION === "reduced"] as const,
