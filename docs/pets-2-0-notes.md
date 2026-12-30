@@ -139,3 +139,9 @@ from `scripts/pets/redesign/comic-pages.ts`.
 
 **Also checked:** no story sticker is drawn from a pet, the results screen's
 stage draws none, and `docs/pictures-2-0.md` lists `img/pets` as pets alone.
+
+## First in round two
+
+- **If Quillpup A is chosen:** in profile at battle size its face reads busy, as
+  the pale tips of the locks round the ear speckle the cheek (LEAD, 30 Dec). Thin
+  them: fewer, larger, none over the cheek. Show before and after in the fight.
