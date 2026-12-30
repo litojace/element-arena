@@ -4,7 +4,7 @@ Made by `print-plan.mts` from `shots.ts` and the recorded lines; don't edit it h
 
 68 shots, 2:54.9 in all: 91.3 s of speech and 83.5 s without words. Longest allowed 2:55.0.
 
-Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last door on the left 0:37.5 · The chase and the clue 0:59.9 · Toward the oven 1:16.1 · Still counts 1:36.8 · Where's the butter? 1:49.6 · Eight ink trails 2:23.8
+Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last door on the left 0:37.5 · The chase and the clue 0:59.9 · Toward the oven 1:16.5 · Still counts 1:36.8 · Where's the butter? 1:49.6 · Eight ink trails 2:23.8
 
 "About" is what one sees first, whole and above y 1248: apps write over what is below.
 
@@ -37,20 +37,20 @@ Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last doo
 | 25 | 1:01.3 | 1.6 | A | Voltkit lunges after it; Cindrake's back to it | Voltkit's lunge | Voltkit: That's NOT butter! |
 | 25b | 1:02.9 | 2.0 | A | Near, running on: Cindrake never looks round; one eye goes to the lid, brows down; it answers the box and raps the lid once with its spoon | Cindrake's eye on the lid, and its spoon | Cindrake: That's what butter WOULD say! |
 | 26 | 1:04.9 | 1.3 | A | Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda takes one and runs right | the one chestnut that rolls away |  |
-| 27 | 1:06.2 | 2.0 | A | The box catches on a joint: Cindrake puts its head down behind it, eyes shut, and so misses the Spark Dart; the flour sack takes it: BOOM | Voltkit's spark on its way to the flour sack |  |
-| 28 | 1:08.2 | 2.2 | A | All white; then two eyes open in it, alone, and blink once | two eyes in the white |  |
-| 29 | 1:10.4 | 3.3 | A | Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints right to Mossloth's heel; Mossloth whole, as white as Voltkit, its two leaves fresh green | the dent and the tiny prints; Voltkit white behind | Voltkit: Ah... ah... CHOO! |
-| 29b | 1:13.8 | 2.4 | A | Low, on the floor before the bench: Cindrake's flame pops out of a flour drift, then its white head; it looks over its white kitchen, then at the box on the bench's edge: the culprit. No prints in this picture | Cindrake's eyes, white all over, and the box above it | Cindrake: VERY angry butter! |
-| 30 | 1:16.1 | 1.4 | A | Magma Leap from the floor to the bench's middle, flour flying off it; it shoves the box left | Cindrake in its leap |  |
-| 31 | 1:17.5 | 3.7 | A | Voltkit glides round to the box's left end and holds against it, heels plowing; the box nearly stops. On "Stop the box!" Cindrake opens one eye, scowls at the lid, shuts it and pushes harder | Voltkit's heels plowing behind the box | Voltkit: Mossloth! Stop the box! |
-| 32 | 1:21.3 | 2.9 | A | Mossloth looks left at the box, right at the cake box, and back | Mossloth's eyes between two boxes | Mossloth: ...Which one? |
-| 33 | 1:24.2 | 2.1 | A | Voltkit's heels meet the bench's end, the fire at its back, shrill; two more shoves, the second with a snort of sparks at the lid | Voltkit's shriek, red with the glow | Voltkit: THERE'S ONLY ONE! |
-| 34 | 1:26.3 | 0.8 | A | Mossloth, now level with the chestnut bag; its arm starts up, far too late | Mossloth's arm, a hand's width up |  |
-| 35 | 1:27.1 | 4.2 | A | Pyranda alone at the right end, one chestnut; looks, shuts its eyes; its arm goes further back with each "sorry", and lets go on the third | Pyranda alone, its last chestnut | Pyranda: Sorry, sorry, SORRY! |
-| 36 | 1:31.2 | 1.1 | A | The burning chestnut arcs over everyone toward the oven: Voltkit in its mouth, the box, Cindrake's bent back | the burning chestnut in the air |  |
-| 37 | 1:32.3 | 2.0 | B | The box half in the oven's mouth, Voltkit at it; the chestnut bursts and throws both up; the air rushes back in and the iron door SLAMS; dark | the blast and the door that slams; Cindrake blown back |  |
-| 38 | 1:34.3 | 0.8 | B | Looking up: the spoon spins into a ceiling beam and sticks, thunk | the spoon stuck in the beam |  |
-| 39 | 1:35.1 | 1.7 | B | Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms; Mossloth one step behind | the box in Pyranda's arms |  |
+| 27 | 1:06.2 | 2.7 | A | The box catches on a joint: Cindrake puts its head down behind it, eyes shut, and so misses the Spark Dart; the flour sack takes it: BOOM | Voltkit's spark on its way to the flour sack |  |
+| 28 | 1:08.9 | 2.1 | A | All white; then two eyes open in it, alone, and blink once | two eyes in the white |  |
+| 29 | 1:11.0 | 3.1 | A | Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints right to Mossloth's heel; Mossloth whole, as white as Voltkit, its two leaves fresh green | the dent and the tiny prints; Voltkit white behind | Voltkit: Ah... ah... CHOO! |
+| 29b | 1:14.2 | 2.4 | A | Low, on the floor before the bench: Cindrake's flame pops out of a flour drift, then its white head; it looks over its white kitchen, then at the box on the bench's edge: the culprit. No prints in this picture | Cindrake's eyes, white all over, and the box above it | Cindrake: VERY angry butter! |
+| 30 | 1:16.5 | 1.4 | A | Magma Leap from the floor to the bench's middle, flour flying off it; it shoves the box left | Cindrake in its leap |  |
+| 31 | 1:17.9 | 3.7 | A | Voltkit glides round to the box's left end and holds against it, heels plowing; the box nearly stops. On "Stop the box!" Cindrake opens one eye, scowls at the lid, shuts it and pushes harder | Voltkit's heels plowing behind the box | Voltkit: Mossloth! Stop the box! |
+| 32 | 1:21.7 | 2.9 | A | Mossloth looks left at the box, right at the cake box, and back | Mossloth's eyes between two boxes | Mossloth: ...Which one? |
+| 33 | 1:24.6 | 2.1 | A | Voltkit's heels meet the bench's end, the fire at its back, shrill; two more shoves, the second with a snort of sparks at the lid | Voltkit's shriek, red with the glow | Voltkit: THERE'S ONLY ONE! |
+| 34 | 1:26.7 | 0.8 | A | Mossloth, now level with the chestnut bag; its arm starts up, far too late | Mossloth's arm, a hand's width up |  |
+| 35 | 1:27.5 | 4.2 | A | Pyranda alone at the right end, one chestnut; looks, shuts its eyes; its arm goes further back with each "sorry", and lets go on the third | Pyranda alone, its last chestnut | Pyranda: Sorry, sorry, SORRY! |
+| 36 | 1:31.6 | 1.1 | A | The burning chestnut arcs over everyone toward the oven: Voltkit in its mouth, the box, Cindrake's bent back | the burning chestnut in the air |  |
+| 37 | 1:32.7 | 1.7 | B | The box half in the oven's mouth, Voltkit at it; the chestnut bursts and throws both up; the air rushes back in and the iron door SLAMS; dark | the blast and the door that slams; Cindrake blown back |  |
+| 38 | 1:34.4 | 0.8 | B | Looking up: the spoon spins into a ceiling beam and sticks, thunk | the spoon stuck in the beam |  |
+| 39 | 1:35.2 | 1.6 | B | Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms; Mossloth one step behind | the box in Pyranda's arms |  |
 | 40 | 1:36.8 | 3.9 | B | Pyranda opens one eye, then the other; its tail glows; Mossloth still one step off | Pyranda's one open eye | Pyranda: Was I brave? My eyes were closed. |
 | 41 | 1:40.8 | 2.5 | B | Mossloth takes its last step up beside it, well past the bag, and nods | Mossloth's nod | Mossloth: ...Still counts. |
 | 42 | 1:43.3 | 0.9 | B | Up at the beam: the spoon rocks twice, slides out and falls out of the picture; a dark, splintered hole stays | the spoon that comes out of its hole |  |

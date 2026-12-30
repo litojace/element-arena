@@ -7,7 +7,7 @@
 import type { QuickMove } from "../../ep1/quick-moves";
 
 export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
-  { shot: 27, who: "cindrake", from: 0.3, to: 0.6, why: "digs in, eyes shut" },
+  { shot: 27, who: "cindrake", from: 0.44, to: 0.8, why: "digs in, eyes shut" },
   { shot: 24, who: "cindrake", from: 0, to: 0.4, why: "grabs the box" },
   { shot: 24, who: "voltkit", from: 0, to: 1.3, why: "runs in, hop by hop" },
   { shot: 25, who: "voltkit", from: 1.1, to: 1.5, why: "lands" },
@@ -15,15 +15,15 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
   {
     shot: 27,
     who: "cindrake",
-    from: 1.6,
-    to: 1.85,
+    from: 2.15,
+    to: 2.7,
     why: "the sack bursts on it",
   },
   {
     shot: 27,
     who: "voltkit",
-    from: 0.95,
-    to: 1.25,
+    from: 1,
+    to: 1.35,
     why: "its lightning leaves",
   },
   { shot: 28, who: "voltkit", from: 0.4, to: 0.5, why: "the flour hides it" },

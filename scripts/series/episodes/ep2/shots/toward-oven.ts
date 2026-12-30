@@ -36,7 +36,7 @@ import { bagStays } from "./bag-stays";
 import { AT_THE_CLUE } from "./chase";
 import { posed } from "./posed";
 import { overFlour } from "./over-flour";
-import { PUSHED } from "./pushed";
+import { lobbedNut, PUSHED } from "./pushed";
 import { SPARK } from "./spark";
 
 const voltkit = (shot: number, at: Actor["at"]): Actor => ({
@@ -58,7 +58,7 @@ export const BOX_HALTS = PUSHED[27],
   AT_THE_HALT = BOX_HALTS + 0.51;
 
 /** The nut at the top of its way, right before the lens. */
-export const IN_THE_AIR = { x: 0.1, y: 3, up: 2.05 } as const;
+export const IN_THE_AIR = 0.5;
 export const TOWARD_OVEN = [
   ...SPARK,
   posed(1, {
@@ -203,7 +203,7 @@ export const TOWARD_OVEN = [
     }),
     things: ({ box, burningNut }) => [
       box(9, onBench(PUSHED[33])),
-      burningNut(IN_THE_AIR, { t: 0, turn: 28, fast: 1 }),
+      burningNut(...lobbedNut(IN_THE_AIR)),
     ],
     who: [holdsBehind(PUSHED[33]), pushesFromBehind(PUSHED[33])],
   }),

@@ -37,9 +37,11 @@ import {
 import type { Evening } from "./evening";
 import { lands, type Lens, type Place } from "./lens";
 import { SWEET, type KitchenLook } from "./look";
+import { theFire } from "../the-fire";
 import { EDGE, INK, shade, type Pen } from "./materials";
 import { shopDoor, windowFrame, windowView } from "./openings";
-import { paintFace, paintFire, paintLeaf, paintSide } from "./oven";
+import { paintFace, paintLeaf, paintSide } from "./oven";
+import { createOvenFire } from "./oven-fire";
 import {
   CM,
   facingDoor,
@@ -287,7 +289,6 @@ function paintRoomSurfaces(look: KitchenLook) {
   return {
     windowView: windowArt((c) => windowView(c, pane, 3)),
     windowFrame: windowArt((c) => windowFrame(c, pane, look.wood)),
-    fire: paintFire(),
     ...{ floor, backWall, frontWall, endWall, cabinets, benchTop },
     ceiling: painted(wide, deep, 2, (c) =>
       look.ceiling(c, { x: 0, y: 0, w: wide, h: deep }),
@@ -352,6 +353,8 @@ export interface KitchenState {
   /** The sack, from the spark until it is empty. */
   sack?: SackState;
   evening: Evening;
+  /** Seconds into the shot: what the oven's fire lives by. */
+  t?: number;
   cast?: readonly InRoom[];
 }
 /** From shut to all open, in radians. */
@@ -362,7 +365,8 @@ export async function paintKitchen(look = SWEET) {
   const flat = paintRoomSurfaces(look),
     goods = await paintGoods(look),
     dusty = await underDust(goods),
-    tied = await paintProp("Kitchen bow", bow(), 8);
+    tied = await paintProp("Kitchen bow", bow(), 8),
+    ovenFire = createOvenFire(await theFire());
   const surface = (art: HTMLCanvasElement, corners: Corners): Surface => ({
     art,
     corners,
@@ -466,7 +470,10 @@ export async function paintKitchen(look = SWEET) {
       lying([x - w, x + w], [y - d, y + d], up + 0.002),
     );
   }
-  function oven(lens: Lens, { ovenOpen, evening }: KitchenState): Surface[] {
+  function oven(
+    lens: Lens,
+    { ovenOpen, evening, t = 0 }: KitchenState,
+  ): Surface[] {
     const { left, face, back, front, mouth, door } = OVEN,
       up = [BENCH.tall, BENCH.tall + mouth.tall] as const;
     // It turns on its hinge at the mouth's back edge; all open, it stands out
@@ -491,7 +498,7 @@ export async function paintKitchen(look = SWEET) {
       ...(ovenOpen
         ? [
             {
-              art: flat.fire,
+              ...{ art: ovenFire(t), moves: true },
               corners: facingDoor(face, [back, front], [0, OVEN.tall]),
               own: evening.fire * 1.05,
             },
