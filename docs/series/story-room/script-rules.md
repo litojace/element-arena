@@ -16,7 +16,7 @@ What follows for us:
 - **Must** means: a viewer misunderstands the story, somebody is missing or cut, a face says the opposite, or a rule of the owner is broken. Everything else is a **could**, and the film session decides about it alone.
 - **One answer to each piece.** No second list while the first is being worked on. The next look only ticks off the musts.
 - **The gates of the four below** all open at these two steps: script supervisor, screenwriter and director of photography at the draft; animation director, effects and sound at the scene.
-- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below).
+- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below), and each mark from its cause to the end of the scene ("Marks grow with what makes them", below).
 - **Rules found while working** go into this file for the next episode. They don't reopen a locked scene.
 
 ## The council
@@ -126,6 +126,16 @@ The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out
 - Each shot has a line **Arms:** for every figure in it, what each arm does and what each paw rests on, holds or pushes. "Left" and "right" are the figure's own. "Hang" is an answer; silence isn't.
 - **Reach is counted.** The box is deeper than Voltkit's arm is long. Whoever stands **behind** the box lays its paws on the **back half** of the lid, each under its own shoulder. Nobody reaches the front edge, the number or the rim in front from there. To lift, push or carry the box, a figure stands at its **end**.
 - **The costume is chosen after the actions.** Read the shots first: if a coat, a mitten or a bag hides the one gesture that tells the story, the costume changes, not the gesture.
+
+## Marks grow with what makes them
+
+The owner's rule (December 30, 2026, PT), after the box's track in episode 2's draft 1 (30, 31, 33, 36), which the lead and this council had both missed. It goes for every track, print, skid, crumb, drip and pushed heap, on table, floor, wall and snow:
+
+1. **It starts at its cause** and touches it: the track ends at the box, the last print under the foot.
+2. **It grows with it, picture by picture.** Nothing of it is there before, nothing is gone after, unless one sees it wiped away. A heap that is pushed along gets bigger.
+3. **It lies behind the movement,** never in front of it, and runs the way the thing went.
+4. **It has the same length and place on both sides of a cut, and in every camera.** It is one mark in the room, not one drawing a shot.
+5. **Whoever checks the grips follows the marks too,** from the first picture with the cause to the end of the scene, and compares the pictures on both sides of each cut.
 
 ## Holding and hanging: follow every line to its end
 

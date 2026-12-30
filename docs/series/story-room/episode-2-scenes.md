@@ -15,6 +15,12 @@ Looked at: the whole scene in strips of 6 to 12 pictures a second, 3's door and
   stops at it. The arm lies in front of the bag, so the nuts end behind it, and
   the arm's line goes on up under the chin.
 
+**Second look, for the marks** (the owner's new rule; the lead sent the flour ridge, the track and 7's wedge, which is our must above):
+
+- 1: the track lies on the right side, behind the box, and touches it; the skid of Voltkit's heels lies between its feet and the box, right too. The heap of flour behind Voltkit has the same size from 0:00.0 to 0:03.2, though it is pushed along all the while: it should grow. Goes with the lead's note on the ridge.
+- 1 shows a moment of 33, so track, skid and heap must be 33's.
+- Cindrake's two paws alone at the edge: **we keep the riddle.** "Who is pushing?" is what holds the viewer, and more forearm would answer it.
+
 **Could:**
 
 - 7, 0:14.33 to 0:14.37: the paw is on the tail from one picture to the next.
