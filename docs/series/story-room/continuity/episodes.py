@@ -1,0 +1,36 @@
+"""What build.py has to know about each episode: its sources, its figures and what stands on its floor."""
+
+EPISODES = {
+    'ep2': {
+        'parts': ['ep2_01_20.py', 'ep2_21_47.py', 'ep2_48_64.py'],
+        'timing': '../episode-2-timing.md',
+        'page': '../episode-2-picture-by-picture.md',
+        'figures': ['Cindrake', 'Mossloth', 'Voltkit', 'Pyranda'],
+        'map': {
+            'span': (-1, 13), 'middle': 155, 'down': -34,
+            'far_side': 'cupboards (+y)', 'near_side': 'sacks side (-y): camera A stands here',
+            # label, from x, y, to x, y, color
+            'marks': [('oven', -1, 1.2, -.1, -1.2, '#c9c4bd'), ('bench', 0, 1, 10, -1, '#f4ecdf'), ('camera B', 12.2, .4, 13, -.4, '#eee')],
+            # name: color, label's distance below the dot
+            'who': {'Cindrake': ('#e8501e', -12), 'Mossloth': ('#7a8a4e', 22), 'Voltkit': ('#e0a800', 22), 'Pyranda': ('#a03a1c', 22),
+                    'box': ('#6b4423', -12), 'spoon': ('#b07a3a', -24), 'nut A': ('#3a1c10', 20)},
+            'loose': ['spoon', 'nut A'],
+        },
+    },
+    'ep4': {
+        'parts': ['ep4_shots.py'],
+        'timing': '../episode-4-timing.md',
+        'page': '../episode-4-picture-by-picture.md',
+        'figures': ['Voltkit', 'Pyranda', 'Mossloth', 'Glacelle'],
+        'map': {
+            'span': (-4, 31), 'middle': 165, 'down': 45,
+            'far_side': 'far side (-y)', 'near_side': 'our side (+y): the camera stands here',
+            'marks': [('snow', -4, -2.6, -.28, 2, '#eef1f7'), ('black ice', 5.9, -1.5, 11.3, 2, '#d5deef'), ('dark middle', 16.5, -2.6, 25, 2, '#d5deef'),
+                      ('rough ice', 25, -2.6, 31, 2, '#eef1f7'), ('hole', 5.2, -1, 5.45, -.8, '#8899bb'), ('door', 13.55, -1.7, 14.45, -1.5, '#4d74c9'),
+                      ('snowman', -2.85, -1.8, -2.45, -1.6, '#c33')],
+            'who': {'Voltkit': ('#e0a800', 22), 'Pyranda': ('#a03a1c', 22), 'Mossloth': ('#7a8a4e', 34), 'Glacelle': ('#3f8fc9', -12),
+                    'box': ('#6b4423', -12), 'bag': ('#c08a4a', 34), 'block of ice': ('#7fb6d8', -24)},
+            'loose': ['bag', 'block of ice'],
+        },
+    },
+}

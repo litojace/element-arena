@@ -17,7 +17,7 @@ Looked at: `0c09c3395` on `claude/series-do-not-open-ep4`, shots 23 to 60, singl
 8. **23, 25 to 38: the frost.** It begins on the 7 and hides it; begin at the other end. From 29 on it is gone, until 38 brings the first flower. A little of it stays on the planks.
 9. **53: the light** is the night's blue. The flame has burned low: a last red from the left, on the chalk and the number.
 10. **57b:** Voltkit still sleeps. At the breath its ears go up.
-11. **58 and 60: the sandwich** lies left of the box, then at its right, with nobody seen carrying it. In 60 Glacelle holds it before its mouth. Pyranda's bag still stands by the puddle.
+11. **58 and 60: the sandwich** lies left of the box, then at its right, with nobody seen carrying it. In 60 Glacelle holds it before its mouth, at the left, where 58 leaves it (since December 29: [nobody moves before 60](episode-4-picture-by-picture.md)). Pyranda's bag still stands by the puddle.
 12. **59: the dust** is round white dots, like the small white flowers. Finer, a powder with a smear, also on the two leaves.
 13. **60: the print** keeps its width to the end and looks like a strip of film. Let it taper to a tip, as the arm in 55 does.
 

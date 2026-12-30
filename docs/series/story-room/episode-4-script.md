@@ -246,7 +246,7 @@ the two green leaves, lies fine **white chalk dust**. The snail that lives there
 
 ## 2:38 · The end (5 s)
 
-**FREEZE FRAME:** A little from above (15 to 20 degrees), wide, the box's front easy to read: the box with its **6** in the middle, **nobody in front of it**. Voltkit at the left, Pyranda in its hat behind the box, Glacelle at the right, all three laughing at the sandwich. Mossloth, behind the box too, sits turned away from them: it has gone back to sleep.
+**FREEZE FRAME:** A little from above (15 to 20 degrees), wide, the box's front easy to read: the box with its **6** in the middle, **nobody in front of it**. Everybody is where the last two shots left them: Glacelle at the left with the sandwich, Voltkit, Pyranda in its hat at the box's left end, all three laughing at the sandwich. Mossloth, at the box's right end, sits half turned away: it has gone back to sleep.
 In the ice under them, white in the frost, the print of one enormous arm: two rows of round rings. It ends beside the box, where Pyranda's mitt lay in the night. They haven't seen it yet. Mossloth's back, with the leaves and the dust, is in the upper half.
 **ON SCREEN, one at a time:** **Did you see it?** → **Not the arm.** → **PART 5 →**
 

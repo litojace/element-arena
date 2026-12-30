@@ -161,7 +161,7 @@ Left and right are the picture's. "Its right mitt" is the figure's own. **Voltki
 | 57   | Sitting at the left, cheek against the box's end, one mitt flat on the ice, as it fell asleep (55); hat on the box; 6; tail's flame small. Voltkit's ears over the lid still; at the breath they go up: it wakes                                                                                                                  |
 | 58   | Block of ice gone, puddle where it stood, at the left by the tail; sandwich, one bite missing, a second one after this. At the edge Voltkit, up, stretching                                                                                                                                                                       |
 | 59   | Eyes shut, then half open; box without the hat; Pyranda has its hat on                                                                                                                                                                                                                                                            |
-| 60   | Left to right: Voltkit, Pyranda behind the box, box 6, Glacelle; Mossloth behind, turned away, asleep again; the print beside the box                                                                                                                                                                                             |
+| 60   | **Nobody has moved since 58 and 59.** Left to right: Glacelle with the sandwich, Voltkit, Pyranda, box 6, Mossloth asleep again, its back with the dust half to us; the print from the lower left, ending beside Pyranda                                                                                                          |
 
 ## Who moves the box
 
