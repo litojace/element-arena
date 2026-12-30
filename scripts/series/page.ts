@@ -62,14 +62,19 @@ const denserPaint = (page: Page) =>
     await route.fulfill({ response, body: denser });
   });
 
+/** Fails at an error in the page, and when it crashes: of one that ran out of
+ *  memory nothing else tells, and work in it never ends. */
+export const whenBroken = (page: Pick<Page, "on">) =>
+  new Promise<never>((_, reject) => {
+    page.on("pageerror", (e) => reject(new Error(`In the page: ${e.message}`)));
+    page.on("crash", () =>
+      reject(new Error("The page crashed: out of memory?")),
+    );
+  });
 /** A blank page on that server; an error in it fails the work at once. */
 export const withFilmPage = <T>(work: (page: Page) => Promise<T>) =>
   withPage({ width: 1080, height: 1920 }, async (page) => {
-    let fail!: (e: Error) => void;
-    const broken = new Promise<never>((_, reject) => (fail = reject));
-    page.on("pageerror", (e) => fail(new Error(`In the page: ${e.message}`)));
-    // (Of a page that ran out of memory nothing else tells: its work never ends.)
-    page.on("crash", () => fail(new Error("The page crashed: out of memory?")));
+    const broken = whenBroken(page);
     page.on("console", (m) => {
       if (m.type() === "error") console.log(`[page] ${m.text()}`);
     });
