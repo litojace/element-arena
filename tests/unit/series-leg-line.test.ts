@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heelBegins } from "../../scripts/series/props/leg";
+import { heelBegins } from "../../scripts/series/props/heel";
 
 /** Of a thigh's line the top is so far over its hip, at least. */
 const THIGH_TOP = -6;

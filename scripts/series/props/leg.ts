@@ -15,6 +15,7 @@ import type { Point } from "../engine/arms";
 import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import { drawBut, drawWithin, type Draw } from "../engine/within";
+import { DOWN, heelBegins } from "./heel";
 import { drawFootsMarks, drawSole, FOOT, footShape, type Toes } from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
 import {
@@ -48,7 +49,6 @@ export interface Leg {
    *  its line round the front of the thigh, so a pale belly ends at it. */
   ahead?: number;
 }
-const DOWN: Point = { x: 0, y: 1 };
 
 /** Half as wide as it is at the hip, the knee and the ankle. */
 const HALVES = [10, 10.8, 11.8] as const;
@@ -217,15 +217,6 @@ function halfOf(built: Built, side: number) {
 }
 /** Further than any leg goes. */
 const WIDE = 200;
-/** How far over its ankle the back of a leg is thigh and calf, no more its
- *  heel: from there up to there, the way out of its body. (Not along the leg:
- *  in a run an ankle comes beside its hip, and the thigh would be a heel.) */
-const HEEL = { from: 1, to: 5 } as const;
-/** Where that is, along that way from the hip. */
-export function heelBegins(ankle: Point, out: Point = DOWN) {
-  const atAnkle = ankle.x * out.x + ankle.y * out.y;
-  return [atAnkle - HEEL.to, atAnkle - HEEL.from] as const;
-}
 /** Behind the middle of its leg, from the hip down to its heel. */
 function drawBehindIt(c: CanvasRenderingContext2D, leg: Leg) {
   const built = builtOf(leg),
