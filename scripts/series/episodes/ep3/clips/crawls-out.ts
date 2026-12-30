@@ -8,6 +8,7 @@ import type { TailPose } from "../../../engine/tail-chain";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import { bows } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
+import { cord } from "../props/cord";
 import { nearArmOver } from "../props/near-arm-over";
 import { raisedHead } from "../props/raised-head";
 import { BAG, FORTY_FLOORS } from "../shots/forty-floors";
@@ -29,6 +30,12 @@ const GIVES_WAY = [3.6, 4.2] as const;
  *  moment later. */
 const BAG_AT = { x: BAG.x + 0.12, nearer: 0.3 } as const;
 const BAG_LATE = 0.14;
+/** Its cord: from the bag's neck, from the middle of its foot, to the coat's
+ *  back, from where its owner is; in heights. */
+const CORD = {
+  bag: { x: 0.06, up: 0.19 },
+  coat: { x: -0.3, up: 0.2 },
+} as const;
 /** Its weight, from its picture's middle: on its belly, not under its chin. */
 const BELLY_AT = -0.24;
 /** The first pull brings it out of the dark. */
@@ -124,20 +131,28 @@ export const CRAWLS_OUT: Clip = {
     voltkit: [{ from: SORRY_AT, mood: "worried" }],
   },
   moves: (t, { who: [pyranda, voltkit] }, { bagOnFloor }) => {
-    const late = t - BAG_LATE;
+    const late = t - BAG_LATE,
+      bag = {
+        x: BAG_AT.x - COMES + comeBy(late),
+        y: outOfTheDark(BAG.y, t) + BAG_AT.nearer,
+        up: 0,
+      },
+      its = crawler(pyranda, t);
     return {
       things: [
+        cord(
+          { ...bag, x: bag.x + CORD.bag.x, up: CORD.bag.up },
+          { x: its.at.x + CORD.coat.x, y: bag.y, up: CORD.coat.up },
+          1,
+        ),
         bagOnFloor(
-          {
-            ...{ x: BAG_AT.x - COMES + comeBy(late) },
-            ...{ y: outOfTheDark(BAG.y, t) + BAG_AT.nearer, up: 0 },
-          },
+          bag,
           -12 +
             5 * bump(late, PULLS[0].at, PULLS[0].at + 0.6) +
             4 * bump(late, PULLS[1].at, PULLS[1].at + 0.6),
         ),
       ],
-      who: [crawler(pyranda, t), waiting(voltkit, t)],
+      who: [its, waiting(voltkit, t)],
     };
   },
 };

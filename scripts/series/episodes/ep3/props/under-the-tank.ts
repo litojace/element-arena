@@ -5,7 +5,9 @@ import { FRAME } from "../../../engine/camera";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import { INK_COLORS } from "../../../props/ink-colors";
 import { drawEye } from "../../../props/ink-eye";
+import { mix } from "../../../engine/time";
 import { drawLump, type Lump } from "./ink-lump";
+import { bezier, evenly, TUBE_COLORS, tubePath } from "./ink-tube";
 import { drawPalmArm, type PalmArm, type PalmMoment } from "./open-palm";
 
 const LUMP: Lump = { x: 150, foot: 1025, half: 400, tall: 395, runsOut: 1.1 },
@@ -60,13 +62,32 @@ const ARMS = {
 } as const satisfies Record<string, PalmArm>;
 export type ArmEnds = keyof typeof ARMS;
 
-/** Its ring of keys, at its side by its eye: how many pixels to a cm; and the
- *  fold of ink that holds the ring. */
+/** The thin arm that has the ring on its hooked tip, from the ring. */
+const HOOK: {
+  way: PalmArm["way"];
+  half: { arm: number; end: number };
+} = {
+  way: [
+    [
+      [-120, 40],
+      [-86, -56],
+      [-20, -72],
+      [14, -36],
+    ],
+    [
+      [14, -36],
+      [30, -14],
+      [16, 8],
+      [-4, 2],
+    ],
+  ],
+  half: { arm: 26, end: 7 },
+};
+/** Its ring of keys, at its side by its eye: how many pixels to a cm. */
 const KEYS = {
   x: 418,
   y: 800,
   size: 12,
-  fold: { long: 40, half: 17 },
 } as const;
 export interface HeldKeys {
   art: Picture;
@@ -75,23 +96,34 @@ export interface HeldKeys {
   /** From 0, still in the ink, to 1. */
   out: number;
 }
+/** Violet at its tip, and as black as the ink it comes from. */
+function drawHook(c: CanvasRenderingContext2D, { way, half }: typeof HOOK) {
+  const spine = evenly(
+      way.flatMap((curve) =>
+        Array.from({ length: 30 }, (_, i) => bezier(...curve)(i / 29)),
+      ),
+      80,
+    ),
+    tube = { spine, half: (k: number) => mix(half.arm, half.end, k ** 0.8) },
+    skin = c.createLinearGradient(...([...spine[0], ...spine[45]] as const));
+  skin.addColorStop(0.35, INK_COLORS.accent);
+  skin.addColorStop(1, TUBE_COLORS.skin);
+  c.fillStyle = TUBE_COLORS.line;
+  c.fill(tubePath(tube, { more: 5 }));
+  c.fillStyle = skin;
+  c.fill(tubePath(tube));
+}
 function drawKeys(c: CanvasRenderingContext2D, { art, swings, out }: HeldKeys) {
   if (out <= 0) return;
-  const { x, y, size, fold } = KEYS;
+  const { x, y, size } = KEYS;
   c.save();
-  c.translate(x - (1 - out) * 70, y);
+  c.translate(x - (1 - out) * 110, y + (1 - out) * 30);
   c.save();
   c.rotate((swings * Math.PI) / 180);
   c.scale(size, size);
   c.drawImage(art.canvas, art.x, art.y, art.w, art.h);
   c.restore();
-  c.strokeStyle = INK_COLORS.accent;
-  c.lineWidth = fold.half * 2;
-  c.lineCap = "round";
-  c.beginPath();
-  c.moveTo(-fold.long * 1.6, 6);
-  c.quadraticCurveTo(-fold.long * 0.6, -fold.long * 0.7, 0, -20);
-  c.stroke();
+  drawHook(c, HOOK);
   c.restore();
 }
 
