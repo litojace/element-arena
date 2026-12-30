@@ -24,6 +24,10 @@ const SIZES = [
 ];
 const calls = (page: Page) =>
   page.evaluate(() => (window as any).__shop.calls as unknown[]);
+/** The pets' own calls: what was looked at ("seen") is saved a moment later,
+ *  so it can land between any two of them. */
+const petCalls = async (page: Page) =>
+  ((await calls(page)) as unknown[][]).filter(([call]) => call === "pets");
 
 async function openPets(page: Page, island = false) {
   const errors = await openLobby(page);
@@ -140,7 +144,7 @@ for (const size of SIZES)
       await expect(
         page.locator("[data-pet-hide], [data-pet-wear]"),
       ).toHaveCount(0);
-      expect(await calls(page)).toEqual([
+      expect(await petCalls(page)).toEqual([
         ["pets", "try", { species: "sproutling" }],
         ["pets", "skin", { skin }],
         ["pets", "choose", { species: "sproutling", skin }],
@@ -156,7 +160,7 @@ for (const size of SIZES)
       );
       await page.click("[data-pet-hide]");
       await expect(page.locator(`[data-pet-wear="${skin}"]`)).toBeVisible();
-      expect((await calls(page)).at(-1)).toEqual([
+      expect((await petCalls(page)).at(-1)).toEqual([
         "pets",
         "choose",
         { species: null, skin: null },
