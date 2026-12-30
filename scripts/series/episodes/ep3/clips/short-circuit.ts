@@ -36,13 +36,14 @@ import {
   withWire,
 } from "../shots/short-circuit";
 import { RUNS, strideAt } from "../plan/gallop-lands";
+import { HOT_HOPS, RUNS_OFF } from "../plan/moments";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
 import { lineIn, saying } from "./lines";
 
 const BEST_NIGHT_EVER = lineIn(30, "ep3-15-coilemur");
 /** From foot to foot, so many hops a second; it is off the ground between. */
-const HOPS = { from: 0.36, pace: 1.7, high: 0.17, aside: 0.045 } as const;
+const HOPS = { ...HOT_HOPS, high: 0.17, aside: 0.045 } as const;
 /** Pyranda comes running from the front left, past the two, and strews its
  *  coals out of the run. */
 const RUNS_IN = { until: 0.35, from: { x: 4.9, y: 0.5 } } as const,
@@ -56,6 +57,21 @@ function comesRunning({ at }: Actor, t: number): Partial<Actor> {
     at: {
       x: mix(RUNS_IN.from.x, at.x, k),
       y: mix(RUNS_IN.from.y, at.y, k),
+      up,
+    },
+  };
+}
+/** Where it is then: past the picture's right edge, on its way to the stairs. */
+const RUNS_OFF_TO = { x: 10.4, y: 0.1 } as const;
+function runsOff({ at }: Actor, t: number): Partial<Actor> {
+  if (t < RUNS_OFF.from) return {};
+  const k = (t - RUNS_OFF.from) / (RUNS_OFF.until - RUNS_OFF.from),
+    { legs, up } = gallop(strideAt(RUNS.offTheCoals, t - RUNS_OFF.from));
+  return {
+    ...{ facing: "right", legs: facingRight(legs), tail: TAILS.streams },
+    at: {
+      x: mix(at.x, RUNS_OFF_TO.x, k ** 1.3),
+      y: mix(at.y, RUNS_OFF_TO.y, k),
       up,
     },
   };
@@ -146,6 +162,7 @@ const HOT_FEET: Clip = {
         {
           ...pyranda,
           ...comesRunning(pyranda, t),
+          ...runsOff(pyranda, t),
           act(s) {
             alive(s, t, 5, 0.9);
             leansBack(s, -6 * stamps);

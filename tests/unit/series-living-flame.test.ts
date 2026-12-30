@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { strokesOf } from "../../scripts/series/engine/flame-art";
+import { onItsTail, strokesOf } from "../../scripts/series/engine/flame-art";
 import {
   ASLEEP,
   burnt,
@@ -83,5 +83,18 @@ describe("an outline as strokes", () => {
   it("knows the game's own, and says what it does not know", () => {
     expect(strokesOf("M168 104Q158 101 160 92Q161 87 165 85Z")).toHaveLength(4);
     expect(() => strokesOf("M0 0a4 4 0 0 0 1 1")).toThrow(/"a"/);
+  });
+});
+
+describe("a flame from behind", () => {
+  const flame = { shapes: [], foot: { x: 168, y: 104 }, tall: 19 };
+  it("stands on its tail's end", () => {
+    expect(onItsTail("pyranda up", flame, { x: 166, y: 107 })).toBe(flame);
+  });
+  it("is told of on the body's other side", () => {
+    const mirrored = { ...flame, foot: { x: 32, y: 104 } };
+    expect(() => onItsTail("pyranda up", mirrored, { x: 166, y: 107 })).toThrow(
+      /pyranda up: its fire is 134 units off/,
+    );
   });
 });

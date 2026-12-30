@@ -25,6 +25,19 @@ export const BOX_SET_DOWN = [0.1, 0.5] as const;
 export const HAT_SLIPS = [1.52, 1.86] as const;
 /** Shot 29: the box comes to rest at Voltkit's side. */
 export const BOX_LEFT_BEHIND = 0.4;
+/** Shot 30: on the hot coals, from foot to foot, so many hops a second. */
+export const HOT_HOPS = { from: 0.36, pace: 1.7 } as const;
+/** When it comes down from each of them, up to `until`. */
+export function hotHopLands(until: number): number[] {
+  const { from, pace } = HOT_HOPS,
+    many = Math.floor((until - from) * pace);
+  return Array.from({ length: many }, (_, i) => from + (i + 1) / pace);
+}
+/** Shot 30: its coals are out: Pyranda runs on to the stairs, out of the
+ *  picture. */
+export const RUNS_OFF = { from: 5.2, until: 5.8 } as const;
+/** Shot 28: Coilemur is out of the picture by then. */
+export const TROTS_UNTIL = 0.5;
 /** Shot 30: the mug, let go of, meets the roof. */
 export const MUG_CLINKS_AT = 6;
 /** Shot 15: the bucket, the umbrella and the spoon meet the tail. */

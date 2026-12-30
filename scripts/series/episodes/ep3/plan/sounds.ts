@@ -7,6 +7,7 @@ import {
   THICK_DROP,
   BOX_SET_DOWN,
   BOX_LEFT_BEHIND,
+  hotHopLands,
   MUG_CLINKS_AT,
   KEYS_FLY,
   HEAP_FOLLOWS,
@@ -15,6 +16,8 @@ import {
   GOES_OUT,
   KNOCKS,
   LANDINGS,
+  RUNS_OFF,
+  TROTS_UNTIL,
   ROWS_COME_BACK,
   BREATHS,
   STAIR_STEPS,
@@ -133,6 +136,10 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "26": [
     one("wire-climbs", 0, "beside", { for: 1.18 }),
     one("steps", 0, "under", { lands: gallopLands(RUNS.onTheSpot, 1.15) }),
+    // (Coilemur, not yet seen.)
+    one("steps", 0.6, "far", {
+      lands: gallopLands(RUNS.coilemurTrots, 0.55),
+    }),
   ],
   "27": [
     one("twang", 0, "front"),
@@ -140,6 +147,10 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ...all("pats", [0.68, 1.36, 1.68, 2], "under"),
   ],
   "28": [
+    one("tiny-pop", 0, "beside"),
+    one("steps", 0, "far", {
+      lands: gallopLands(RUNS.coilemurTrots, TROTS_UNTIL),
+    }),
     one("steps", 0, "under", { lands: gallopLands(RUNS.roundTank, 0.8) }),
     one("squeak", 0.08, "under", { for: 0.18 }),
     one("wet-flap", 0.82, "beside"),
@@ -152,7 +163,10 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   ],
   "30": [
     one("hot-coals", 0, "far", { for: 6.1 }),
-    ...all("pats", [0.4, 0.8, 1.2, 1.6, 2, 2.4, 3.2, 3.6, 4], "far"),
+    ...all("pats", hotHopLands(RUNS_OFF.from), "far"),
+    one("steps", RUNS_OFF.from, "under", {
+      lands: gallopLands(RUNS.offTheCoals, RUNS_OFF.until - RUNS_OFF.from),
+    }),
     one("cup", MUG_CLINKS_AT, "beside"),
   ],
   "31": [
