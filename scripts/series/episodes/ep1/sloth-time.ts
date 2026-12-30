@@ -60,7 +60,7 @@ export const SLOTH_TIME: SceneScript = {
     ],
     // (It hears it coming, and looks up; its own slow blink ends that.)
     mossloth: [
-      { from: 0, mood: "listening", gaze: "up" },
+      { from: 0, mood: "listening", gaze: "up", lifted: true },
       { from: 2.6, mood: "normal" },
     ],
     pyranda: [

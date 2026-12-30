@@ -30,7 +30,12 @@ import {
   rock,
 } from "../../../apps/client/src/story/comic/scenery/paint/vale-props";
 import { put } from "../engine/paint";
-import { BRIDGE_AT, paintFootbridge } from "../props/footbridge";
+import {
+  BRIDGE_AT,
+  NEAR_POSTS_FOOT,
+  nearPosts,
+  paintFootbridge,
+} from "../props/footbridge";
 import { trimAtWater } from "../props/in-water";
 import { upsideDown } from "../props/still-water";
 import { withClaws } from "../props/road-prints";
@@ -401,6 +406,10 @@ export function paintBrookside(): Land {
     far: paintFar(evening),
     dusk: { far: sinkingSun(evening, DENSE.far), above: topAfter },
     land: paintLand(),
+    nearer: {
+      y: NEAR_POSTS_FOOT,
+      picture: painting(BRIDGE_AT, DENSE.bridge, nearPosts),
+    },
     alive: wakeBrook(paintFront(), (c) => layStones(c, true), CORNERS),
   };
 }

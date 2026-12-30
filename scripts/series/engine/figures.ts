@@ -34,7 +34,8 @@ import {
   type Gaze,
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
-import { facesOf, plainFacesOf, type FaceTable } from "./faces";
+import { facesOf, liftedFacesOf, plainFacesOf, type FaceTable } from "./faces";
+import { liftedEyes, liftedKey } from "./lifted-lids";
 import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { withPlainSide } from "./plain-side";
@@ -61,6 +62,8 @@ export interface FigurePose extends TorsoWays {
   gaze?: Gaze;
   /** Its eyes don't sparkle (engine/plain-eyes.ts). */
   plain?: number;
+  /** Its heavy lids are up some way (engine/lifted-lids.ts). */
+  lifted?: boolean;
   /** Its mouth: one that rests, one that says a line, or its own as the game
    *  draws it. */
   mouth: Mouth | SpokenMouth | "own";
@@ -77,7 +80,8 @@ const ANGLE: Record<Facing, number> = {
   right: 0,
 };
 /** The views that show a face. */
-const VIEWS = ["down", "left", "right"] as const;
+const SIDES = ["left", "right"] as const;
+const VIEWS = ["down", ...SIDES] as const;
 /** One's parts as the film has them: the game's, but for what only shows when
  *  a scene bends its arms and legs. */
 const filmParts = (id: CharacterId): RigAsset[] => [
@@ -142,6 +146,21 @@ const blinksWhenTold = (rig: FighterRig) =>
  *  (check-stretches.mts). */
 const movesFromTheStart = (rig: FighterRig) =>
   Object.assign(rig.controller, { state: "wave", started: START_MS });
+/** The eyes with lifted lids in the faces that ask for them, from one side
+ *  (from the front there are two to a picture: nobody has needed them yet). */
+const liftedOf = (
+  id: CharacterId,
+  view: (typeof SIDES)[number],
+  told: readonly RigAsset[],
+  faces?: FaceTable,
+) =>
+  liftedFacesOf(faces, id).flatMap(({ mood, gaze }) => {
+    const wide = toldFaceAssets(id, null, view, [{ mood: "surprised", gaze }]),
+      keyOf = (mood: AnyMood) => moodKey(id, view, mood, "", gaze),
+      eyes = told.find(({ key }) => key === keyOf(mood)),
+      open = wide.find(({ key }) => key === keyOf("surprised"));
+    return eyes && open ? [liftedEyes(eyes, open)] : [];
+  });
 /** The same luck in every take, so a part filmed again matches the rest. */
 function seedRandom(seed = 1) {
   Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -179,7 +198,8 @@ export async function createFigures(
             .filter(({ key }) => keys.includes(key))
             .flatMap(dimmingEyes);
         });
-        for (const own of [...talking.heads, ...torsos, ...plain]) {
+        const lifted = SIDES.flatMap((view) => liftedOf(id, view, told, faces));
+        for (const own of [...talking.heads, ...torsos, ...plain, ...lifted]) {
           artWidths.set(own.key, own.width);
           artOrigins.set(own.key, [own.originX, own.originY]);
         }
@@ -189,6 +209,7 @@ export async function createFigures(
           ...talking.heads,
           ...told,
           ...plain,
+          ...lifted,
         ]);
       }
     }
@@ -350,6 +371,8 @@ export async function createFigures(
           const open = imagesOf(id).get("eyes")!;
           if (pose.plain && open.texture.key === eyes)
             open.setTexture(plainKey(eyes, pose.plain));
+          if (pose.lifted && open.texture.key === eyes)
+            open.setTexture(liftedKey(eyes));
           // (Its head has come with its own mouth.)
           if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
         }

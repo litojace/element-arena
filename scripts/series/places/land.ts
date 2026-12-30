@@ -13,6 +13,9 @@ export interface Land {
   land: Picture;
   /** What on it never keeps still, and what stands before that. */
   alive?: (c: CanvasRenderingContext2D, t: number, gone: number) => void;
+  /** What stands nearer to us than whoever is on its road: each covers them
+   *  as far as its foot is lower (`y`) than theirs. */
+  nearer?: { y: number; picture: Picture };
 }
 /** How far down the ground goes on under the comic pictures' own foot, for a
  *  frame this tall. */

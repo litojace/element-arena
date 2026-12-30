@@ -318,7 +318,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
   };
 }
 /** It has heard it coming: up at it from the first, then with it as it sinks. */
-const LOOKS_UP = 0.3;
+const LOOKS_UP = 0.38;
 const looksUp = (t: number) =>
   1 - ease(t, SLOTH.lands - 0.1, SLOTH.lands + 0.9);
 const mossloth = (t: number): Acting => ({

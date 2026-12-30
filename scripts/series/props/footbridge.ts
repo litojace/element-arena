@@ -218,10 +218,15 @@ export function paintBridgeFront(c: C) {
   for (let i = 0; i < PLANKS; i++) sawnEnd(c, i);
   nearPosts(c);
 }
-const nearPosts = (c: C) => {
+/** Its two short posts on our side stand there: whoever goes over it passes
+ *  behind them. */
+const POSTS_AT = DECK.near - 6;
+export const NEAR_POSTS_FOOT = spot(0, POSTS_AT)[1];
+export const nearPosts = (c: C) => {
   for (const side of [-1, 1])
-    post(c, side * (DECK.half - 0.03), DECK.near - 6, 0.34, 0.075, 60 + side);
+    post(c, side * (DECK.half - 0.03), POSTS_AT, 0.34, 0.075, 60 + side);
 };
+/** All of it but the posts nearest to us (nearPosts). */
 export function paintFootbridge(c: C) {
   // The rail's posts and the planks' far ends stand on the road's far edge.
   castShade(
@@ -257,5 +262,4 @@ export function paintFootbridge(c: C) {
   c.fillStyle = g;
   c.fillRect(x, y, wide * 2 * DECK.near, 14);
   rail(c);
-  nearPosts(c);
 }

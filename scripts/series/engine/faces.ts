@@ -19,6 +19,8 @@ import { bump, clamp, mix } from "./time";
 export interface FilmFace extends ToldFace {
   /** How far the stars in its eyes are gone, 0 to 1 (engine/plain-eyes.ts). */
   plain?: number;
+  /** Its heavy lids are up some way (engine/lifted-lids.ts). */
+  lifted?: boolean;
 }
 export interface FaceMark extends ToldFace {
   /** From when it has this face, until its next one. */
@@ -30,6 +32,9 @@ export interface FaceMark extends ToldFace {
   dims?: number;
   /** A shock: it is there at once, with no blink before it. */
   sudden?: boolean;
+  /** Eyes that are half shut every day are open further: they look at
+   *  something up there (engine/lifted-lids.ts). */
+  lifted?: boolean;
 }
 export type FaceTable = Partial<Record<CharacterId, readonly FaceMark[]>>;
 
@@ -51,9 +56,10 @@ export function faceAt(
   cuts: readonly number[] = [],
 ): { face: FilmFace; shut: number } {
   const now = marks.findLastIndex((m) => m.from <= t + 1e-6);
-  const { mood, gaze } = marks[now] ?? EVERYDAY;
+  const { mood, gaze, lifted }: Omit<FilmFace, "plain"> =
+    marks[now] ?? EVERYDAY;
   const face: FilmFace = {
-    ...{ mood, gaze },
+    ...{ mood, gaze, lifted },
     plain: now < 0 ? 0 : starsGone(t, marks, now),
   };
   const shut = marks
@@ -70,5 +76,12 @@ export const plainFacesOf = (table: FaceTable | undefined, id: CharacterId) =>
   facesOnce(
     (table?.[id] ?? [])
       .filter(({ plain, dims }) => plain || dims)
+      .map(({ mood, gaze }) => ({ mood, gaze })),
+  );
+/** Those of them that lift its lids. */
+export const liftedFacesOf = (table: FaceTable | undefined, id: CharacterId) =>
+  facesOnce(
+    (table?.[id] ?? [])
+      .filter(({ lifted }) => lifted)
       .map(({ mood, gaze }) => ({ mood, gaze })),
   );

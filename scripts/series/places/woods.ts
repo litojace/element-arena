@@ -109,7 +109,7 @@ export async function openWoods(
     c.save();
     // The far hills go along with the camera, most of the way.
     c.translate((view.x - LAND_MIDDLE) * FAR_SLIDES, 0);
-    const { far, skyAbove, dusk, land, alive } = picturesOf(
+    const { far, skyAbove, dusk, land, alive, nearer } = picturesOf(
         stage.where?.(t) ?? "bend",
       ),
       gone = stage.duskAt?.(t) ?? 0;
@@ -136,6 +136,7 @@ export async function openWoods(
           draw: () => drawArmsOver(studio, arms, p),
         },
       ]),
+      ...(nearer ? [{ y: nearer.y, draw: () => put(c, nearer.picture) }] : []),
       ...(stage.things?.(t) ?? []),
     ];
     const b = stage.boxAt(t);
