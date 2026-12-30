@@ -79,7 +79,7 @@ function getsAway(ghost: Actor, t: number): Actor {
   return {
     ...{ id: "voltkit", facing: "left", layer: 3, legs, box: HUGGED },
     at: { ...ghost.at, x: ghost.at.x - far, up },
-    ...{ mood: "determined", mouth: "strained", tail: TAILS.streams },
+    ...{ mood: "determined", mouth: "shout", tail: TAILS.streams },
     arms: [
       arm("armL", SIDE.farHolds),
       { ...arm("armR", SIDE.points), layer: "over" },
@@ -207,7 +207,7 @@ const ON_THE_RAIL: Clip = {
                 arms,
                 tail: TAILS.streams,
                 mood: "determined" as const,
-                mouth: "strained" as const,
+                mouth: "shout" as const,
               }
             : t >= LOOKS_DOWN
               ? { gaze: "down-left" as const }
