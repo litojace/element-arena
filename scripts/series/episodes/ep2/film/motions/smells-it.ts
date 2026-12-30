@@ -181,10 +181,7 @@ function eatsAt(t: number): Place {
   return {
     x: mix(BY_THE_CAKE.x, x, clamp(k * 1.7)),
     y: mix(BY_THE_CAKE.y, y, clamp(k * 1.7 - 0.7)),
-    up:
-      BY_THE_CAKE.up +
-      0.1 * bump(t, hops, home) +
-      0.03 * bump(t, EATS.out, EATS.aside),
+    up: BY_THE_CAKE.up + 0.1 * bump(t, hops, home),
   };
 }
 const stepsAside = (t: number) => ({
