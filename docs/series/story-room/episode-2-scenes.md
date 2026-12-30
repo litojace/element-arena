@@ -3,6 +3,9 @@
 One table a scene. "Must" holds the lock back; "could" doesn't. Nobody here can
 hear the sound.
 
+**Locked: scenes 1 to 5** (the owner's yes, 30 Dec). Nothing more is raised there;
+new wishes go into the notes for the next episode.
+
 ## Scene 1 (0:00 to 0:17, shots 1 to 7), round 1, `1a1e42b8f`
 
 Looked at: the whole scene in strips of 6 to 12 pictures a second, 3's door and
