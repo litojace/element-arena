@@ -110,17 +110,22 @@ const TRAILS: readonly Pt[] = [
   [-104, 8],
   [-116, 6],
 ];
+/** Its first stretch goes up with the box, the rest stays on the ice. */
+const liftedBy = (rope: readonly Pt[], by: number): Pt[] =>
+  rope.map(([x, down], i) => [x, down - by * Math.max(0, 1 - i / 2)]);
 let lying: Picture | undefined;
 /** The loose end of a box that somebody has at `x`, over all of them: it is on
- *  our side of the box. */
+ *  our side of the box, whose left end is `lifted` so many cm. */
 export const looseRope =
-  (x: number, how: "lies" | "trails" = "lies"): DrawsOn =>
+  (x: number, how: "lies" | "trails" = "lies", lifted = 0): DrawsOn =>
   ({ c, p }) => {
     c.save();
     penAt(c, p, { x, up: 0 });
     put(
       c,
-      how === "lies" ? (lying ??= paintRopeEnd(LIES)) : paintRopeEnd(TRAILS),
+      how === "lies" && !lifted
+        ? ropeAtRest()
+        : paintRopeEnd(liftedBy(how === "lies" ? LIES : TRAILS, lifted)),
     );
     c.restore();
   };

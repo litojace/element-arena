@@ -323,7 +323,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
     only: ALL_PARTS.filter((part) => part !== "tail"),
     act(s) {
       seated(s, "pyranda");
-      alive(s, t, mix(4.6, 2.4, sunk), 1);
+      alive(s, t, (at) => mix(4.6, 2.4, sinks(at)), 1);
       s.p.head.rotation +=
         -0.08 * pyrandaLooks(t) - 0.05 * sunk - 0.1 * reads(t);
       s.p.head.y += 2.2 * sunk + 1.8 * reads(t) - 0.6 * says;

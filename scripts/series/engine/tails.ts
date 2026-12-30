@@ -9,6 +9,7 @@ import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
 import type { Looks } from "./looks";
 import { put, type Picture } from "./paint";
+import { mix } from "./time";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { paintTails } from "./tail-art";
@@ -100,6 +101,9 @@ export interface Tails {
   /** Where its tip is, in rig units from its figure's foot. */
   tipOf(studio: Studio, p: Placed, pose: TailPose): { x: number; y: number };
 }
+/** A bead with so much of its light left: darker, and nearly gray. */
+const dulled = (lit: number) =>
+  `brightness(${mix(0.4, 1, lit)}) saturate(${mix(0.35, 1, lit)})`;
 export async function createTails(
   cast: readonly CharacterId[],
   looks?: Looks,
@@ -175,7 +179,14 @@ export async function createTails(
     if (tip === "bead") c.rotate(((was.heading - is.heading) * Math.PI) / 180);
     c.scale(fire, fire);
     c.translate(-was.x - root.x, -was.y - root.y);
-    put(c, which === "glow" ? glow : end);
+    const lit = tip === "bead" ? (pose.lit ?? 1) : 1;
+    if (which === "glow") {
+      c.globalAlpha *= lit;
+      put(c, glow);
+    } else {
+      if (lit < 1) c.filter = dulled(lit);
+      put(c, end);
+    }
     c.restore();
   }
   /** Dark right under what lies on something. */

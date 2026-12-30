@@ -14,7 +14,8 @@ import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
 import type { FigurePose } from "../../../engine/figures";
 import { armsOverFeet } from "../props/arms-over-feet";
 import { armsThatEnd } from "./arm-ends";
-import { armsOnLid, pawsOverLid } from "../props/arms-on-lid";
+import { pawsOverEdge } from "../props/paws-over-edge";
+import { armsOnLid } from "../props/arms-on-lid";
 import { layArm } from "../../../engine/lay-arm";
 import type { Looks } from "../../../engine/looks";
 import { FORMS, type LipShape } from "../../../engine/lip-shapes";
@@ -35,6 +36,7 @@ import { CM, type Lit } from "../../ep2/kitchen/surfaces";
 import type { Piece } from "../roof/pieces";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import { filmLooks } from "./film-looks";
+import { lightItsRim, type Rim } from "./rim-light";
 import {
   drawsHeldBox,
   drawsHungBox,
@@ -116,7 +118,7 @@ const poseOf = ({
   without,
   plain,
 }: Actor): FigurePose => ({
-  ...{ facing, gaze, mood, act, plain, empty: true },
+  ...{ facing, gaze, mood, act, plain: plain ? 1 : 0, empty: true },
   mouth: says ? inMood({ shape: says, form: FORMS[says] }, mood) : mouth,
   ...(without ? { only: ALL_PARTS.filter((it) => !without.includes(it)) } : {}),
 });
@@ -146,6 +148,7 @@ export async function createRoofActors(
   faces?: FaceTable,
   number: number = NUMBER,
   looks: Looks = filmLooks(),
+  rim?: Rim,
 ) {
   const studio = await createStudio(cast, faces, looks),
     arms = await paintArms(),
@@ -203,8 +206,7 @@ export async function createRoofActors(
     drawFigure(studio, arms, p, held?.before ? undefined : hugs);
     if (hugs && held?.before) {
       hugs(c);
-      if (held.reachedOver === undefined) armsOnLid({ c, studio, arms, p });
-      else pawsOverLid(held.reachedOver)({ c, studio, arms, p });
+      (held.paws ? pawsOverEdge(held) : armsOnLid)({ c, studio, arms, p });
     } else armsOverFeet({ c, studio, arms, p });
     drawArmsOver(studio, arms, p);
     leaves(false);
@@ -270,6 +272,7 @@ export async function createRoofActors(
         const p = placed(it),
           { figure, flame } = sheets.get(it.id)!;
         keep(figure, () => drawFigureOf(it, p, t));
+        if (rim) lightItsRim(figure, rim);
         const burns = firesOf(it.id).length > 0;
         if (burns) keep(flame, () => drawFlameOf(p));
         const lights = burns

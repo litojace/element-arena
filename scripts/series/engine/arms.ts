@@ -11,8 +11,10 @@ import type { CharacterId } from "@arena/shared";
 import { RESTING, type Armed } from "./resting";
 import type { ShoulderAt } from "../props/furs";
 import { shoulderOn } from "./shoulder";
-import { BONES, type Bones } from "./skeleton";
+import { boneEnd, bonesTo, type Side } from "./reach";
+import { between, BONES, type Bones } from "./skeleton";
 import type { Placed } from "./stage";
+import { mix } from "./time";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 
 export interface Point {
@@ -39,9 +41,13 @@ export interface ArmPose {
   arm: ArmPart;
   /** How its two bones are turned (arm-poses.ts has the ways there are). */
   bones: Bones;
+  /** Or its paw stays on this spot of the place, whatever its body does: all of
+   *  it at 1, and on the way there from `bones` below that. */
+  rests?: { on: EdgePoint; much: number };
   layer?: ArmLayer;
-  /** From this edge down (edge.ts), in the place's units, it also lies over what
-   *  its body stands behind: a lid. (With an arm of its own body's order.) */
+  /** From this edge down (edge.ts), in the place's units, all of it also lies
+   *  over what its body stands behind: a lid. (With an arm of its own body's
+   *  order.) */
   overEdge?: readonly EdgePoint[];
   /** From the side, an arm round something with an upright edge, a box: all of
    *  it that is ahead of this line, in the place's units, lies over that. */
@@ -123,39 +129,58 @@ export type BentArm = ReturnType<typeof bend>;
 const reachOf = (who: Armed, size: number) =>
   (RESTING[who].long - RESTING[who].wide / 2) * size;
 
+/** An arm that reaches toward us onto a lid is seen from its end: it looks as
+ *  much shorter as it must for its elbow to stay so little bent, `bent` of its
+ *  length from shoulder to paw; but no shorter than that share of it. */
+const TOWARD_US = { bent: 0.955, least: 0.76 } as const;
+const looksLong = (far: number, long: number) =>
+  Math.min(1, Math.max(TOWARD_US.least, far / (long * TOWARD_US.bent)));
+
 /** An arm from its one shoulder, whatever the shot. */
 function builtArm(
   studio: Studio,
   p: Placed,
   id: Armed,
-  arm: ArmPart,
-  { upper, fore }: Bones,
+  { arm, bones, rests, overEdge }: ArmPose,
 ): BentArm {
   const { figures } = studio,
     from = placeOf(studio, p, shoulderOn(figures, id, arm)),
     size = studio.sizeOf(p),
     facing = figures.facing(p.id),
     fromUs = isAcross(facing),
-    out = (fromUs ? arm === "armR" : facing === "right") ? 1 : -1,
+    out: Side = (fromUs ? arm === "armR" : facing === "right") ? 1 : -1,
     lean = figures.joint(id, "body").turn + (p.turn ?? 0),
     { half, ...long } = BONES[id],
-    unit = size * BODY_ART_IN_RIG;
-  const along = (from: Point, turned: number, bone: number): Point => {
-    const turn = lean - (out * turned * Math.PI) / 180;
-    return {
-      x: from.x - Math.sin(turn) * bone * unit,
-      y: from.y + Math.cos(turn) * bone * unit,
-    };
-  };
-  const elbow = along(from, upper, long.upper),
-    paw = along(elbow, fore, long.fore);
+    unit = size * BODY_ART_IN_RIG,
+    on = { lean, out },
+    [x, y] = rests?.on ?? [0, 0],
+    looks =
+      rests && overEdge
+        ? mix(
+            1,
+            looksLong(
+              Math.hypot(x - from.x, y - from.y),
+              (long.upper + long.fore) * unit,
+            ),
+            rests.much,
+          )
+        : 1,
+    drawn = {
+      upper: long.upper * unit * looks,
+      fore: long.fore * unit * looks,
+    },
+    there = rests && bonesTo(from, { x, y }, drawn, on),
+    { upper, fore } = there ? between(bones, there.bones, rests.much) : bones,
+    elbow = boneEnd(from, upper, drawn.upper, on),
+    paw = boneEnd(elbow, fore, drawn.fore, on);
   return {
     ...{ who: id, from, elbow, paw, size },
     wide: 2 * half * unit,
     long:
-      ((long.upper + long.fore + half) * BODY_ART_IN_RIG) / RESTING[id].long,
+      (((long.upper + long.fore) * looks + half) * BODY_ART_IN_RIG) /
+      RESTING[id].long,
     curls: out,
-    short: 0,
+    short: there ? (there.short * rests.much) / size : 0,
   };
 }
 /** Bends one arm of whoever stands at `p`, posed already. */
@@ -172,5 +197,5 @@ export function bendArm(studio: Studio, p: Placed, pose: ArmPose) {
 }
 function bentArm(studio: Studio, p: Placed, pose: ArmPose): BentArm {
   if (!isArmed(p.id)) throw new Error(`${p.id}: no arm of its own is measured`);
-  return builtArm(studio, p, p.id, pose.arm, pose.bones);
+  return builtArm(studio, p, p.id, pose);
 }

@@ -151,7 +151,7 @@ export function createLake(hour: Hour) {
     overMirror?.(c, lens, lit);
   }
   return {
-    fog: hour.fog,
+    hour,
     draw(
       c: Pen,
       lighting: ReturnType<typeof createLighting>,

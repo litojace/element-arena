@@ -67,6 +67,9 @@ const bonesOf = ({ shoulder, elbow, paw }: Jointed) => {
     bend: Math.acos(Math.max(-1, Math.min(1, dot(upper, fore)))),
   };
 };
+/** Which way round its forearm turns from its upper arm: 1 is clockwise. */
+export const bendsTo = (arm: Jointed): 1 | -1 =>
+  bonesOf(arm).turns === 1 ? 1 : -1;
 /** Square to a bone, toward that side. */
 const across = (way: Point, turns: number, side: Side): Point => {
   const k = side === "inner" ? turns : -turns;

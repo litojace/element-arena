@@ -20,14 +20,28 @@ const lightIn = (x: number, y: number, r: number) =>
     ? ""
     : `<circle cx="${x}" cy="${y}" r="${(r * LIGHT).toFixed(2)}" fill="#ffffff" opacity=".8" stroke="none"/>`;
 
-/** What the same eyes without their stars are called. */
-export const plainKey = (eyes: string) => `${eyes}~plain`;
-/** The same eyes without their stars. */
-export function plainEyes(eyes: RigAsset): RigAsset {
+/** The stars go out in so many steps, each a picture of its own. */
+const STEPS = 6;
+/** What the same eyes are called with their stars so far `gone`, 0 to 1. */
+export function plainKey(eyes: string, gone = 1) {
+  const step = Math.round(gone * STEPS);
+  return step ? `${eyes}~plain${step}` : eyes;
+}
+/** A star that is so far gone: still white, and thinner. */
+const fading = (star: string, gone: number) =>
+  gone < 1 ? star.replace(/\/>$/, ` opacity="${(1 - gone).toFixed(2)}"/>`) : "";
+/** The same eyes with their stars going out, from the first step to the last. */
+export const dimmingEyes = (eyes: RigAsset) =>
+  Array.from({ length: STEPS }, (_, i) => plainEyes(eyes, (i + 1) / STEPS));
+/** The same eyes with their stars so far `gone`. */
+export function plainEyes(eyes: RigAsset, gone = 1): RigAsset {
   const drawn = atob(eyes.url.slice(SVG.length)),
-    plain = drawn.replace(STAR, (_, x, right, y) =>
-      lightIn(Number(x), Number(y), Number(right) - Number(x)),
+    plain = drawn.replace(
+      STAR,
+      (star, x, right, y) =>
+        lightIn(Number(x), Number(y), Number(right) - Number(x)) +
+        fading(star, gone),
     );
   if (plain === drawn) throw new Error(`${eyes.key}: no star in these eyes`);
-  return { ...eyes, key: plainKey(eyes.key), url: SVG + btoa(plain) };
+  return { ...eyes, key: plainKey(eyes.key, gone), url: SVG + btoa(plain) };
 }

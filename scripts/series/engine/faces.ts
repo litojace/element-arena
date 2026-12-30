@@ -13,16 +13,21 @@ import {
   facesOnce,
   type ToldFace,
 } from "../../../apps/client/src/art/story-faces";
-import { bump } from "./time";
+import { bump, clamp, mix } from "./time";
 
 /** A story's face, as the film has it. */
 export interface FilmFace extends ToldFace {
-  /** Its eyes don't sparkle (engine/plain-eyes.ts). */
-  plain?: boolean;
+  /** How far the stars in its eyes are gone, 0 to 1 (engine/plain-eyes.ts). */
+  plain?: number;
 }
-export interface FaceMark extends FilmFace {
+export interface FaceMark extends ToldFace {
   /** From when it has this face, until its next one. */
   from: number;
+  /** Its eyes don't sparkle. */
+  plain?: boolean;
+  /** Its stars go out, or come back, over so many seconds from there; else
+   *  they are gone, or there, at once. */
+  dims?: number;
   /** A shock: it is there at once, with no blink before it. */
   sudden?: boolean;
 }
@@ -33,13 +38,24 @@ const EVERYDAY: FilmFace = { mood: "normal" };
 const BLINK = 0.18;
 const AT_CUT = 0.05;
 
+/** How far the stars of the mark `i` are gone at `t`. */
+function starsGone(t: number, marks: readonly FaceMark[], i: number) {
+  const { from, plain, dims = 0 } = marks[i],
+    before = marks[i - 1]?.plain ? 1 : 0;
+  return mix(before, plain ? 1 : 0, dims ? clamp((t - from) / dims) : 1);
+}
 /** The face `marks` give at `t`, and how shut its eyes are in changing. */
 export function faceAt(
   t: number,
   marks: readonly FaceMark[] = [],
   cuts: readonly number[] = [],
 ): { face: FilmFace; shut: number } {
-  const face = marks.findLast((m) => m.from <= t + 1e-6) ?? EVERYDAY;
+  const now = marks.findLastIndex((m) => m.from <= t + 1e-6);
+  const { mood, gaze } = marks[now] ?? EVERYDAY;
+  const face: FilmFace = {
+    ...{ mood, gaze },
+    plain: now < 0 ? 0 : starsGone(t, marks, now),
+  };
   const shut = marks
     .filter((m) => m.from > 0 && !m.sudden)
     .filter((m) => !cuts.some((cut) => Math.abs(cut - m.from) < AT_CUT))
@@ -53,6 +69,6 @@ export const facesOf = (table: FaceTable | undefined, id: CharacterId) =>
 export const plainFacesOf = (table: FaceTable | undefined, id: CharacterId) =>
   facesOnce(
     (table?.[id] ?? [])
-      .filter(({ plain }) => plain)
+      .filter(({ plain, dims }) => plain || dims)
       .map(({ mood, gaze }) => ({ mood, gaze })),
   );

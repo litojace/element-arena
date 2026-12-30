@@ -56,22 +56,15 @@ const inARow = (
   pushes(hat, x + ahead),
 ];
 
-const overTheShape: LakeShot["staged"] = (props) => ({
-  under: shapeUnder({ x: 7.62, y: 0 }),
-  who: inARow(props, 7.55),
-});
 export const EIGHT_ARMS: readonly LakeShot[] = [
   {
-    // The danger is below: only feet over the ice, faces in it.
+    // Whole heads over the ice, faces in it, and it is larger than all of them.
     shot: 7,
-    lens: facing(7.8, 3.36, { feet: 40, down: 15 }),
-    staged: overTheShape,
-  },
-  {
-    // The other way to frame it, all heads whole; one of the two stays.
-    ...{ shot: 7, moment: "b" },
-    lens: facing(7.8, 3.36, { feet: 660, down: 15 }),
-    staged: (props) => ({ ...overTheShape(props), mirrors: 0.6 }),
+    lens: facing(7.8, 3.3, { feet: 660, down: 15 }),
+    staged: (props) => ({
+      under: shapeUnder({ x: 7.62, y: 0 }),
+      ...{ who: inARow(props, 7.55), mirrors: 0.6 },
+    }),
   },
   {
     shot: 8,

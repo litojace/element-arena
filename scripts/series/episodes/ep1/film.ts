@@ -3,6 +3,7 @@ import type { EpisodeFilm } from "../../engine/film";
 import type { SceneScript } from "../../engine/scene";
 import type { SceneFilm } from "../../engine/stage";
 import { nameCardFilm } from "../../places/name-card";
+import { timeCardFilm } from "../../places/time-card";
 import { atTheDoorFilm } from "./at-the-door-stage";
 import { coldOpenFilm } from "./cold-open-stage";
 import { EPISODE_1 } from "./episode";
@@ -17,6 +18,7 @@ import { settingOutFilm } from "./setting-out-stage";
 import { slothTimeFilm } from "./sloth-time-stage";
 import { slowDayFilm } from "./slow-day-stage";
 import { theEyeFilm } from "./the-eye-stage";
+import { EARLIER } from "./time-card";
 
 const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
   "ep1-cold-open": coldOpenFilm,
@@ -26,6 +28,7 @@ const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
       episode: "EPISODE 1",
       stampedAt: STAMPED,
     }),
+  "ep1-time-card": (script) => timeCardFilm(script, EARLIER),
   "ep1-slow-day": slowDayFilm,
   "ep1-at-the-door": atTheDoorFilm,
   "ep1-first-knock": firstKnockFilm,

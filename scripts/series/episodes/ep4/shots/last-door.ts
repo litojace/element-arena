@@ -1,8 +1,10 @@
 /** Shots 14 to 22: the last door, and who lives behind it. */
-import { arm, both } from "../../../engine/arm-poses";
+import { arm, both, FRONT } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
-import { leansBack } from "../../ep2/cast/leaning";
+import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import { SPARED, type Actor } from "../../ep3/cast/roof-actors";
+import type { HeldBox } from "../../ep3/cast/the-box";
+import { BOX } from "../../ep2/kitchen-map";
 import { shadowUnder, upright } from "../../ep3/roof/placed-art";
 import { DOOR } from "../lake/map";
 import { bellBy } from "../lake/pieces";
@@ -16,32 +18,60 @@ import { HUGS_BAG } from "./walking";
 
 /** Everybody before the door stands at this depth, a step nearer than it. */
 export const BEFORE = DOOR.y + 0.22;
-const V = { x: 12.64, y: BEFORE, up: 0 } as const;
-/** Voltkit stands behind the box on the tips of its feet, its chin over the
- *  lid; the box from there, nearer to us, so lower in the picture. */
+const V = { x: 12.98, y: BEFORE, up: 0 } as const;
+/** How high our eye is, in degrees: close by enough to see the lid, and further
+ *  off low, or the ice fills the picture. The box is seen from there too. */
+export const ABOVE = 10;
+const FAR_OFF = 3;
+const from = (above: number) => ({ view: { above } });
+/** Voltkit stands behind the box on the tips of its feet, its mitts over the
+ *  lid's far edge: further it doesn't reach. */
 const ON_TIPTOE = 0.07;
-const BEFORE_IT = { x: 16, up: -14, before: true, reachedOver: 26.5 } as const;
-/** Half a box further, before Glacelle, on "STOP". */
-export const SET_DOWN = { x: 13.16, y: BEFORE + 0.1, up: 0 } as const;
+/** From the middle of its feet to the box's front, in cm. */
+const TO_ITS_FRONT = 46;
+const itsBox = (above: number) =>
+  ({
+    ...{ x: 6, before: true, ...from(above) },
+    up: 1 - Math.sin((above * Math.PI) / 180) * TO_ITS_FRONT - ON_TIPTOE * 100,
+    paws: { armL: [-32, -16], armR: [12, -16] },
+  }) as const satisfies HeldBox;
+/** Where the box stands, before Glacelle, until it is off over the ice. */
+export const SET_DOWN = {
+  ...{ x: V.x + 0.06, y: BEFORE + 0.1, up: 0, seen: from(ABOVE) },
+} as const;
+/** At its left end, where Voltkit can lift it: both mitts under the rim. */
+const AT_ITS_END = { ...V, x: SET_DOWN.x - 0.5 } as const;
 const DOORWAY = { x: DOOR.x, y: DOOR.y - 0.12, up: 0.16 } as const;
 export const OPEN = { doorOpen: 1 } as const;
 
-/** Both mitts over it, their fingers down its front. */
-const OVER_THE_LID = both({ upper: 74, fore: 26 }, { upper: 40, fore: 14 });
-/** Behind the box, seen over its lid, the near mitt on that. */
-const overTheBox = (
+/** Behind the box, facing us, both mitts on its lid, its eyes on the doorway. */
+const behindTheBox = (
   hat: LakeProps["hat"],
   more: Partial<Actor> = {},
+  above = ABOVE,
 ): Actor => ({
-  ...{ id: "voltkit", facing: "right", tail: TAILS.pleased },
-  ...{ at: { ...V, up: ON_TIPTOE }, arms: OVER_THE_LID },
-  ...{
-    box: BEFORE_IT,
-    before: [looseRope(BEFORE_IT.x), hat.right],
-  },
-  act: (s) => leansBack(s, 8),
+  ...{ id: "voltkit", facing: "down", gaze: "right", tail: TAILS.pleased },
+  ...{ at: { ...V, up: ON_TIPTOE }, arms: both(FRONT.lid), box: itsBox(above) },
+  before: [looseRope(6), hat.front],
+  act: (s) => tilts(s, 4),
   ...more,
 });
+/** At the box's left end, the box `lifted` so many degrees by it. */
+const atItsEnd = (
+  hat: LakeProps["hat"],
+  lifted: number,
+  more: Partial<Actor>,
+): Actor => {
+  const x = (SET_DOWN.x - AT_ITS_END.x) * 100,
+    high = BOX.wide * 100 * Math.sin((lifted * Math.PI) / 180);
+  return {
+    ...{ id: "voltkit", facing: "right", at: AT_ITS_END },
+    ...{ tail: TAILS.counters },
+    box: { x, up: -2, tip: lifted, standsOn: "right", ...from(ABOVE) },
+    before: [looseRope(x, "lies", high), hat.right],
+    ...more,
+  };
+};
 /** It has no legs: it floats, a little more or less high. */
 export const glacelle = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "glacelle", facing: "left", at: DOORWAY, mouth: "shut" },
@@ -53,24 +83,30 @@ const inLine = (
 ): readonly Actor[] => [
   {
     ...{ id: "mossloth", facing: "right", leaves: true, mouth: "shut" },
-    at: { x: 10.74, y: BEFORE - 0.05, up: 0 },
+    at: { x: 11.1, y: BEFORE - 0.05, up: 0 },
     gaze: looksDown ? "down" : undefined,
     act: (s) => leansBack(s, looksDown ? -9 : 0),
   },
   {
     ...{ id: "pyranda", facing: "right", arms: HUGS_BAG, hugs: bag.walking },
-    ...{ at: { x: 11.67, y: BEFORE, up: 0 }, tail: TAILS.stiff },
+    ...{ at: { x: 12.02, y: BEFORE, up: 0 }, tail: TAILS.stiff },
     ...{ mood: looksDown ? "ashamed" : "worried", mouth: "shut" },
     gaze: looksDown ? "down" : undefined,
     act: (s) => leansBack(s, looksDown ? -9 : 0),
   },
 ];
 /** All of them, the door at the right. */
-const ALL = facing(12.47, 4.4, { y: BEFORE, feet: 1080, down: 5 });
-/** Voltkit, the box and the doorway, low enough that the dip in the mountains, a dark corner of sky, is out. */
-const DOOR_FEET = { y: BEFORE, feet: 985, down: 5 };
-const AT_THE_DOOR = facing(13.12, 3.06, DOOR_FEET);
+const ALL = facing(12.6, 3.95, { y: BEFORE, feet: 1235, down: FAR_OFF });
+/** Voltkit, the box and the doorway. */
+const AT_THE_DOOR = facing(13.38, 2.3, {
+  ...{ y: BEFORE, feet: 1170, down: ABOVE },
+});
 
+const LIFTS_IT = facing(13.24, 2.3, {
+  ...{ y: BEFORE, feet: 1170, down: ABOVE },
+});
+
+const FAR_BOX = itsBox(FAR_OFF);
 const bell = bellBy(DOOR);
 
 export const LAST_DOOR: readonly LakeShot[] = [
@@ -87,12 +123,12 @@ export const LAST_DOOR: readonly LakeShot[] = [
       who: [
         ...inLine(props),
         glacelle(),
-        overTheBox(props.hat, {
-          ...{ facing: "down", gaze: "right", mouth: "open" },
-          before: [looseRope(BEFORE_IT.x), props.hat.front],
+        behindTheBox(props.hat, {
+          mouth: "open",
+          box: { ...FAR_BOX, paws: { armL: FAR_BOX.paws.armL } },
           arms: [
-            arm("armL", { upper: 4, fore: -34 }),
-            arm("armR", { upper: 106, fore: 122 }),
+            arm("armL", FRONT.lid),
+            arm("armR", { upper: 90, fore: 112 }),
           ],
           behind: [
             holdsCord("armR", {
@@ -112,7 +148,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
     lens: AT_THE_DOOR,
     staged: ({ hat }) => ({
       ...OPEN,
-      who: [glacelle(), overTheBox(hat, { says: "wide" })],
+      who: [glacelle(), behindTheBox(hat, { says: "wide" })],
     }),
   },
   {
@@ -128,59 +164,60 @@ export const LAST_DOOR: readonly LakeShot[] = [
       who: [
         ...inLine(props, { looksDown: true }),
         glacelle(),
-        overTheBox(props.hat, {
-          ...{ gaze: "down", mouth: "shut" },
-          act: (s) => leansBack(s, -9),
-        }),
+        behindTheBox(
+          props.hat,
+          {
+            ...{ gaze: "down", mouth: "shut" },
+            act: (s) => bows(s, 6),
+          },
+          FAR_OFF,
+        ),
       ],
     }),
   },
   {
-    // It lifts the box a hand high,
+    // It lifts the box by its end, a hand high,
     ...{ shot: 19, moment: "a" },
-    lens: AT_THE_DOOR,
+    lens: LIFTS_IT,
     staged: ({ hat }) => ({
       ...OPEN,
       who: [
         glacelle(),
-        overTheBox(hat, {
-          ...{ says: "half", tail: TAILS.counters },
-          box: { ...BEFORE_IT, up: BEFORE_IT.up + 6, tip: -3, reachedOver: 32 },
-          arms: both({ upper: 82, fore: 44 }, { upper: 52, fore: 34 }),
-          act: (s) => leansBack(s, 14),
+        atItsEnd(hat, 9, {
+          says: "half",
+          arms: both({ upper: 88, fore: 112 }, { upper: 80, fore: 108 }),
+          act: (s) => leansBack(s, 8),
         }),
       ],
     }),
   },
   {
-    // and bumps it down half a box further on, before Glacelle.
+    // and bumps it down on "STOP".
     shot: 19,
-    lens: AT_THE_DOOR,
+    lens: LIFTS_IT,
     staged: ({ hat }) => ({
       ...OPEN,
       who: [
         glacelle(),
-        overTheBox(hat, {
-          ...{ says: "wide", tail: TAILS.counters },
+        atItsEnd(hat, 0, {
+          ...{ says: "wide", tail: TAILS.stiff },
           arms: both({ upper: 74, fore: 100 }, { upper: 62, fore: 96 }),
-          at: V,
-          box: { x: (SET_DOWN.x - V.x) * 100, up: -2 },
-          before: [looseRope((SET_DOWN.x - V.x) * 100), hat.right],
-          act: (s) => leansBack(s, -4),
+          act: (s) => leansBack(s, 5),
         }),
       ],
     }),
   },
   {
     shot: 20,
-    lens: facing(13.12, 2.86, DOOR_FEET),
+    // (From low by the box, all of them against the mountains.)
+    lens: facing(13.2, 2.4, { y: BEFORE, feet: 1215, down: 1 }),
     staged: ({ hat }) => ({
       ...OPEN,
-      ...boxStands(SET_DOWN),
+      ...boxStands({ ...SET_DOWN, seen: { view: { above: 1 } } }),
       who: [
         {
           ...{ id: "voltkit", facing: "right", tail: TAILS.pleased },
-          ...{ at: { ...V, x: 12.3 }, mouth: "shut" },
+          ...{ at: { ...V, x: 12.44 }, mouth: "shut" },
           before: [hat.right],
         },
         glacelle({
@@ -193,7 +230,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
   },
   {
     shot: 21,
-    lens: facing(13.6, 2.3, { y: BEFORE, feet: 1090, down: 5 }),
+    lens: facing(13.6, 2.3, { y: BEFORE, feet: 1140, down: ABOVE }),
     staged: ({ iceBlock }) => {
       const at = { x: 13.88, y: BEFORE + 0.2, up: 0 },
         stands = boxStands(SET_DOWN);
@@ -218,7 +255,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
     shot: 22,
     lens: facing(12.675, 1.95, { y: BEFORE, feet: 1130, down: 5 }),
     staged: ({ hat }) => ({
-      ...{ ...OPEN, ...boxStands(SET_DOWN) },
+      ...{ ...OPEN, ...boxStands({ ...SET_DOWN, seen: {} }) },
       who: [
         {
           ...{ id: "voltkit", facing: "right", tail: TAILS.counters },

@@ -2,7 +2,7 @@
 import { both } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import { leansBack } from "../../ep2/cast/leaning";
-import { SPARED, type Actor } from "../../ep3/cast/roof-actors";
+import type { Actor } from "../../ep3/cast/roof-actors";
 import { HEAD_PARTS, raisedHead } from "../../ep3/props/raised-head";
 import { upright, type Thing } from "../../ep3/roof/placed-art";
 import type { Place } from "../../ep2/kitchen/lens";
@@ -11,7 +11,7 @@ import { facing } from "../lake/views";
 import { paintFrostBreath } from "../props/frost";
 import type { LakeProps } from "../props/lake-props";
 import { boxStands, frostOn } from "./box-stands";
-import { BEFORE, OPEN, SET_DOWN, glacelle } from "./last-door";
+import { ABOVE, BEFORE, OPEN, SET_DOWN, glacelle } from "./last-door";
 import type { LakeShot } from "./shot";
 import { walks } from "./walking";
 
@@ -28,7 +28,7 @@ const breath =
   ];
 /** From 25 on: Voltkit, the box, Pyranda, Glacelle, and Mossloth, who has
  *  come round behind them and sleeps on its feet. */
-const ROW = { voltkit: 12.5, pyranda: 13.86, glacelle: 14.72, mossloth: 15.62 };
+const ROW = { voltkit: 12.5, pyranda: 13.6, glacelle: 14.72, mossloth: 15.62 };
 const AT_THE_BOX = { ...boxStands(SET_DOWN), ...OPEN };
 const looksOn = (hat: LakeProps["hat"], more: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "right", tail: TAILS.stiff, mouth: "small" },
@@ -44,19 +44,24 @@ const asleep = (more: Partial<Actor> = {}): Actor => ({
   act: (s) => s.shut(1),
   ...more,
 });
+/** A tail knows the ice under feet that stand on it, no other. */
+const IN_THE_AIR = { edge: 0 } as const;
 /** Flat on its belly, its head to the left and up, its tail along the ice; and
  *  on its way down there. (A tail turns with the body.) */
 const FLAT = {
   ...{ tilt: -78, up: -0.27, head: 62 },
-  tail: { bends: [-72, -70, -66, -46, -14] },
+  tail: { bends: [-70, -70, -56, -20, 20], ...IN_THE_AIR },
 };
-const FALLS = { tilt: -38, tail: { bends: [-44, -36, -34, -12, 22] } };
-const THE_ROW = facing(13.95, 4.3, { y: BEFORE, feet: 1060, down: 5 });
+const FALLS = {
+  tilt: -38,
+  tail: { bends: [-44, -36, -34, -20, 4], ...IN_THE_AIR },
+};
+const THE_ROW = facing(13.95, 4.3, { y: BEFORE, feet: 1060, down: ABOVE });
 
 export const WHAT_IF_COLD: readonly LakeShot[] = [
   {
     shot: 23,
-    lens: facing(13.2, 1.32, { y: BEFORE, feet: 1000, down: 5 }),
+    lens: facing(13.2, 1.32, { y: BEFORE, feet: 1000, down: ABOVE }),
     staged: () => ({
       ...AT_THE_BOX,
       who: [],
@@ -69,19 +74,19 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   },
   {
     shot: 24,
-    lens: facing(11.12, 1.32, { y: BEFORE, feet: 1090, down: 5 }),
+    lens: facing(12.06, 1.32, { y: BEFORE, feet: 1090, down: ABOVE }),
     staged: ({ bagOnIce }) => ({
       ...OPEN,
       who: [
         {
           ...{ id: "pyranda", facing: "right", tail: TAILS.stiff },
-          ...{ at: { x: 11.18, y: BEFORE, up: 0 } },
+          ...{ at: { x: 12.02, y: BEFORE, up: 0 } },
           ...{ mood: "worried", mouth: "small" },
           arms: both({ upper: 40, fore: 96 }, { upper: 14, fore: 92 }),
           act: (s) => leansBack(s, -3),
         },
       ],
-      things: [bagOnIce({ x: 11.5, y: BEFORE + 0.14, up: 0 }, 3)],
+      things: [bagOnIce({ x: 12.36, y: BEFORE + 0.14, up: 0 }, 3)],
     }),
   },
   {
@@ -93,7 +98,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
         looksOn(hat, {}),
         {
           ...{ id: "pyranda", facing: "left", tail: TAILS.stiff },
-          ...{ at: { x: ROW.pyranda, y: BEFORE + 0.06, up: 0 } },
+          ...{ at: { x: ROW.pyranda, y: BEFORE + 0.3, up: 0 } },
           ...{ mood: "surprised", says: "wide" },
           arms: both({ upper: 70, fore: 92 }, { upper: 82, fore: 96 }),
           act: (s) => leansBack(s, -8),
@@ -106,26 +111,25 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   },
   {
     shot: 26,
-    lens: facing(14.68, 1.16, { y: BEFORE, feet: 1130, down: 5 }),
+    lens: facing(14.68, 1.16, { y: BEFORE, feet: 1130, down: ABOVE }),
     staged: () => ({
       ...OPEN,
       who: [beside({ says: "half", act: (s) => leansBack(s, 9) })],
       things: [
         breath(
-          { x: ROW.glacelle - 0.27, y: BEFORE + 0.05, up: 0.52 },
-          [-15, 5],
-          0.8,
+          { x: ROW.glacelle - 0.23, y: BEFORE + 0.05, up: 0.58 },
+          [-26, 7],
         ),
       ],
     }),
   },
   {
     shot: 27,
-    lens: facing(13.52, 4.9, { y: BEFORE, feet: 1060, down: 5 }),
+    lens: facing(13.52, 4.9, { y: BEFORE, feet: 1060, down: ABOVE }),
     staged: ({ hat }) => {
       const away = {
         ...{ x: 11.72, y: BEFORE + 0.5, up: 0 },
-        ...{ seen: { view: { turn: 38 } } },
+        ...{ seen: { view: { turn: 38, above: ABOVE } } },
       };
       return {
         ...OPEN,
@@ -136,13 +140,8 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
             before: [hat.left],
           },
           {
-            ...{
-              id: "pyranda",
-              facing: "left",
-              tail: TAILS.streams,
-              tilt: -38,
-            },
-            ...{ at: { x: ROW.pyranda - 0.06, y: BEFORE + 0.06, up: 0.02 } },
+            ...{ id: "pyranda", facing: "left", ...FALLS },
+            ...{ at: { x: ROW.pyranda + 0.08, y: BEFORE + 0.3, up: 0.02 } },
             ...{ mood: "surprised", mouth: "agape" },
             arms: both({ upper: 84, fore: 104 }, { upper: 96, fore: 112 }),
           },
@@ -154,7 +153,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   },
   {
     shot: 28,
-    lens: facing(14.62, 2.9, { y: BEFORE, feet: 1090, down: 5 }),
+    lens: facing(14.62, 2.9, { y: BEFORE, feet: 1090, down: ABOVE }),
     staged: () => ({
       ...OPEN,
       who: [

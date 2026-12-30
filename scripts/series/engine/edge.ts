@@ -11,8 +11,8 @@ export function heightOn(edge: readonly Point[], x: number) {
   return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
 }
 
-/** Two that met on it would leave a hairline there. */
-const ABOVE = 1.5,
+/** So far over it a rope that is tied round the thing still shows. */
+const ABOVE = 5,
   FAR = 8000;
 /** Draws only what is lower than that edge from here on. */
 export function clipToBelow(

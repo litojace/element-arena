@@ -22,7 +22,7 @@ const draws =
   };
 /** Where nobody holds it: how wide its shade is, in cm, and how high the middle
  *  of its paper, in units. */
-const STANDS = { shade: [36, 20], middle: 0.105 } as const;
+const STANDS = { shade: [36, 20], middle: 0.075 } as const;
 export const bagOnIce = (bag: Picture) => {
   const { canvas, x, y, w, h } = inCm(bag),
     small = {
@@ -48,6 +48,6 @@ export const bagUnderArm = (bag: Picture) => {
       mitt(on);
     }) satisfies DrawsOn,
     walking: draws(bag, { x: 15.5, up: 15 }, 4),
-    chest: draws(bag, { x: 0, up: 19 }),
+    chest: draws(bag, { x: 0, up: 12 }),
   };
 };

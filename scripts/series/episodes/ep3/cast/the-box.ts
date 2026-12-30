@@ -9,6 +9,7 @@ import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import type { Draw } from "../../../engine/within";
 import type { Box } from "../../../props/box";
+import { spotOnLid } from "../../../props/box-panels";
 import type { KnockedPlank } from "../../../props/box-knocked-plank";
 import { drawBoxFrom } from "../../../props/box-picture";
 import { BOX as DRAWN, ROPE } from "../../../props/box-size";
@@ -43,9 +44,12 @@ export interface HeldBox extends Seen {
   tip?: number;
   /** From the front, held up before its face: only its paws are before it. */
   before?: boolean;
-  /** And its holder's arms come over the lid's far edge, which is so high over
-   *  its holder's feet, in cm: only what is below that lies on the box. */
-  reachedOver?: number;
+  /** Where its holder's paws lie on its lid: across from its middle, and toward
+   *  its label, in the box's units. From behind it that is its back half. */
+  paws?: Partial<Record<ArmPart, Point>>;
+  /** Which end stays down when it is tipped; without, the end nearer to its
+   *  holder. */
+  standsOn?: "left" | "right";
 }
 
 /** It hangs from one paw of its holder, the fingers over the lid's edge where
@@ -113,19 +117,38 @@ export function putOnCrown(
   drawTheBox(c, box, HEAD_TURNS[figures.facing(p.id)], held, roll);
   c.restore();
 }
+/** From its own picture, in its units about its foot's near edge, to its
+ *  holder's sheet. */
+function heldAt(p: Placed, { x, up, tip = 0, standsOn }: HeldBox) {
+  const cm = p.tall / CM,
+    end = standsOn ?? (x < 0 ? "right" : "left"),
+    edge = end === "right" ? DRAWN.half : -DRAWN.half;
+  return new DOMMatrix()
+    .translate(p.x + x * cm, p.y + (FRONT_IS_LOWER - up) * cm)
+    .scale(UNIT * cm)
+    .translate(edge, 0)
+    .rotate(tip)
+    .translate(-edge, 0);
+}
+/** The top of its lid on that sheet: any spot of it, and how far down its far
+ *  edge is, at the middle. */
+export function heldTop(p: Placed, held: HeldBox) {
+  const at = heldAt(p, held),
+    view = viewOf(0, held),
+    spot = (on: Point): Point => {
+      const [x, y] = spotOnLid({ x: 0, y: 0 }, view, on),
+        it = at.transformPoint({ x, y });
+      return [it.x, it.y];
+    };
+  return { spot, edge: spot([0, -(DRAWN.deep / 2 + DRAWN.over)])[1] };
+}
 export const drawsHeldBox =
   (box: Box, p: Placed, held: HeldBox): Draw =>
   (c) => {
-    const { x, up, tip = 0 } = held,
-      cm = p.tall / CM,
-      edge = x < 0 ? DRAWN.half : -DRAWN.half;
+    const { a, b, c: skew, d, e, f } = heldAt(p, held);
     c.save();
-    c.translate(p.x + x * cm, p.y + (FRONT_IS_LOWER - up) * cm);
-    c.scale(UNIT * cm, UNIT * cm);
-    c.translate(edge, 0);
-    c.rotate(radians(tip));
-    c.translate(-edge, 0);
-    drawTheBox(c, box, 0, held, radians(tip));
+    c.transform(a, b, skew, d, e, f);
+    drawTheBox(c, box, 0, held, radians(held.tip ?? 0));
     c.restore();
   };
 

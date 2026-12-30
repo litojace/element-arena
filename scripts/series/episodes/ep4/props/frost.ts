@@ -44,8 +44,9 @@ function feather(
     if (fine < 2 && i > 0 && (i + seed) % (fine ? 1 : 2) === 0)
       for (const side of [-1, 1])
         feather(
-          ...([c, [qx, qy], a + side * 0.98] as const),
-          long * 0.42 * Math.sin(Math.PI * (0.18 + 0.82 * k)) + 0.5,
+          ...([c, [qx, qy], a + side * 0.8] as const),
+          long * (fine ? 0.3 : 0.36) * Math.sin(Math.PI * (0.18 + 0.82 * k)) +
+            0.5,
           ...([seed + i * 2 + side, fine + 1] as const),
         );
     [px, py] = [qx, qy];
@@ -101,7 +102,7 @@ export function paintFrostOnBox(grown: number): Picture {
 /** From (0, 0), its mouth, `to` cm away: a soft cloud that opens as it goes,
  *  small ice stars in it. */
 export function paintFrostBreath([dx, dy]: Pt, out = 1): Picture {
-  const WIDE = 17,
+  const WIDE = Math.min(17, Math.hypot(dx, dy) * 0.42),
     pad = WIDE * 2,
     area: Area = {
       ...{ x: Math.min(0, dx) - pad, y: Math.min(0, dy) - pad },

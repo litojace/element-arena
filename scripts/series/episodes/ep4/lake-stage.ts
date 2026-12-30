@@ -43,15 +43,28 @@ const underItsBox =
 export async function createLakeStage(
   fonts: FontUrls,
   cast: readonly CharacterId[],
-  { lake, number, faces }: { lake: Lake; number: number; faces?: FaceTable },
+  {
+    lake,
+    number,
+    faces,
+    plain = false,
+  }: {
+    lake: Lake;
+    number: number;
+    faces?: FaceTable;
+    /** In their fur alone, to see what the clothes hide. */
+    plain?: boolean;
+  },
 ) {
   await loadFonts(fonts);
-  const actors = await createRoofActors(cast, faces, number, lakeLooks()),
+  const looks = plain ? {} : lakeLooks(),
+    actors = await createRoofActors(cast, faces, number, looks, lake.hour.rim),
     lighting = createLighting();
+  actors.studio.figures.bareNecks(plain);
   const inFog =
     (thing: Thing, k: number): Thing =>
     (lens) =>
-      thing(lens).flatMap((it) => hazed(it, lake.fog, k));
+      thing(lens).flatMap((it) => hazed(it, lake.hour.fog, k));
   return {
     actors,
     /** `since` seconds after the cast last settled or went on. */

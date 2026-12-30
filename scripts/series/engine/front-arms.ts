@@ -11,7 +11,7 @@ import { LIMB_FURS } from "../props/furs";
 import { drawFadingIn, runOf } from "../props/polyline";
 import { bendArm, type ArmPart, type ArmPose } from "./arms";
 import { layArm } from "./lay-arm";
-import { wearsCoat } from "./on-its-torso";
+import { onItsTorso, wearsCoat } from "./on-its-torso";
 import type { Armed } from "./resting";
 import { liesBefore } from "./skeleton";
 import type { Placed } from "./stage";
@@ -25,7 +25,14 @@ export const opensTorso = (p: Placed) =>
 export const foldsIn = ({ bones }: ArmPose) => !!bones && liesBefore(bones);
 
 /** Of the torso's side, from the neck down, so much is thin: as the game's. */
-const THINS = 0.34;
+const THINS: Record<Armed, number> = {
+  // (Under its scarf nothing of that end shows.)
+  voltkit: 0,
+  pyranda: 0.34,
+  mossloth: 0.34,
+  cindrake: 0.34,
+  coilemur: 0.34,
+};
 const SIDES: readonly ArmPart[] = ["armL", "armR"];
 /** The line up both sides of an open torso; of one an arm folds in before, the
  *  crook goes on with it (props/crook.ts). */
@@ -43,12 +50,13 @@ export function drawTorsoSides(
   };
   for (const arm of SIDES) {
     const pose = p.arms?.find((it) => it.arm === arm);
-    if (pose && foldsIn(pose)) {
-      layArm(studio, arms, p, pose, { on: c, only: "flank", crook: true });
+    if (pose && (foldsIn(pose) || onItsTorso(studio, p, pose))) {
+      const crook = foldsIn(pose);
+      layArm(studio, arms, p, pose, { on: c, only: "flank", crook });
       continue;
     }
     const side = torsoSide(studio, p, arm).reverse();
-    drawFadingIn(c, side, runOf(side).at(-1)! * THINS, pen);
+    drawFadingIn(c, side, runOf(side).at(-1)! * THINS[p.id as Armed], pen);
   }
 }
 /** A picture a little larger all round: two edges as soft as each other, one

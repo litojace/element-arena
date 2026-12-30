@@ -2,7 +2,6 @@
 import { FRAME } from "../../../engine/camera";
 import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
-import type { Actor } from "../../ep3/cast/roof-actors";
 import { nameCard } from "../../ep3/scenery/name-card";
 import { facesOf } from "../../ep3/shots/shot";
 import type { Hour } from "../lake/hours";
@@ -29,29 +28,23 @@ async function drawName(fonts: FontUrls) {
   (await card.opens())(c, card.seconds * 0.8);
   return jpeg(canvas);
 }
-/** Whose arms have to be seen from their roots: the scarf is off. */
-const bareNecked = (it: Actor): Actor => ({
-  ...it,
-  without: [...(it.without ?? []), "scarf"],
-});
 export async function drawStill(
   fonts: FontUrls,
   key: string,
-  { noScarf = false } = {},
+  { plain = false } = {},
 ) {
   if (key === NAME_SHOT) return drawName(fonts);
   const shot = LAKE_SHOTS.find((it) => keyOf(it) === key);
   if (!shot)
     throw new Error(`Shot ${key} is not staged: ${stagedShots().join(", ")}`);
-  const { who: cast, ...rest } = shot.staged(await createLakeProps()),
-    who = noScarf ? cast.map(bareNecked) : cast,
+  const { who, ...rest } = shot.staged(await createLakeProps({ plain })),
     stage = await createLakeStage(
       fonts,
       who.map(({ id }) => id),
       {
         lake: lakeAt(hourIn(shot)),
         number: numberIn(shot),
-        faces: facesOf(who),
+        ...{ faces: facesOf(who), plain },
       },
     );
   stage.actors.settle(who);

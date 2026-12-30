@@ -2,6 +2,7 @@
  *  What is painted is painted in daylight; these say what is left of it. */
 import type { Light, Lit, RoomLight } from "../../ep2/kitchen/surfaces";
 import type { Glow } from "../../ep3/roof/night";
+import type { Rim } from "../../ep3/cast/rim-light";
 import { LAMP, LAMPS } from "./map";
 
 export interface Hour {
@@ -16,6 +17,8 @@ export interface Hour {
   /** The haze over the ice: its color, where it begins, and how many units
    *  behind that two thirds of everything are gone. */
   fog: { color: string; from: number; deep: number; banks: number };
+  /** Along the upper edges of the cast, where it is dark (ep3/cast/rim-light.ts). */
+  rim?: Rim;
   /** Each lamp of the shore, 0 to 1. */
   lamps: readonly number[];
 }
@@ -34,6 +37,7 @@ export const NIGHT: Hour = {
   stars: 1,
   light: [0.32, 0.41, 0.64],
   bright: 0.86,
+  rim: { color: "#d6ecff", much: 0.7 },
   fog: { color: "#2c4470", from: -3.5, deep: 20, banks: 0.35 },
   lamps: [1, 1, 1],
 };

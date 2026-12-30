@@ -35,6 +35,47 @@ export function runOf(line: readonly Point[]) {
   return run;
 }
 
+/** Where `line` crosses `other`, the first or the last time: the spot, and the
+ *  first point of `line` after it. */
+export function crossingOf(
+  line: readonly Point[],
+  other: readonly Point[],
+  which: "first" | "last" = "first",
+): { at: Point; next: number } | undefined {
+  const last = line.length - 1;
+  for (let n = 1; n <= last; n++) {
+    const next = which === "first" ? n : last + 1 - n,
+      a = line[next - 1],
+      along = add(line[next], a, -1);
+    for (let j = 1; j < other.length; j++) {
+      const c = other[j - 1],
+        its = add(other[j], c, -1),
+        apart = add(c, a, -1),
+        cross = along.x * its.y - along.y * its.x;
+      if (!cross) continue;
+      const k = (apart.x * its.y - apart.y * its.x) / cross,
+        m = (apart.x * along.y - apart.y * along.x) / cross;
+      if (k >= 0 && k <= 1 && m >= 0 && m <= 1)
+        return { at: add(a, along, k), next };
+    }
+  }
+  return undefined;
+}
+
+/** Whether a point is inside that closed shape. */
+export function isWithin({ x, y }: Point, shape: readonly Point[]) {
+  let is = false;
+  shape.forEach((a, i) => {
+    const b = shape[(i + 1) % shape.length];
+    if (
+      a.y > y !== b.y > y &&
+      x < a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y)
+    )
+      is = !is;
+  });
+  return is;
+}
+
 /** Steps a curve between two lines is drawn in. */
 const ROUND_STEPS = 14;
 /** From the end of one line into the start of another, both going on the way
@@ -56,6 +97,23 @@ export function roundInto(
   );
 }
 
+/** Each end holds its way for so much of the distance between the two. */
+const HOLDS = 0.36;
+/** The same however the two ways meet, or if they never do: it holds each a
+ *  little, so it never runs past where it is going. */
+export function easedInto(
+  from: { at: Point; way: Point },
+  to: { at: Point; way: Point },
+): Point[] {
+  const held = HOLDS * Math.hypot(to.at.x - from.at.x, to.at.y - from.at.y),
+    one = add(from.at, from.way, held),
+    two = add(to.at, to.way, -held);
+  return Array.from({ length: ROUND_STEPS + 1 }, (_, i) => {
+    const k = i / ROUND_STEPS;
+    return part(curveAt(from.at, one, two, k), curveAt(one, two, to.at, k), k);
+  });
+}
+
 /**
  * A line in that ink that comes from nothing: over its first `thins` it grows
  * both wider and darker, softly, up to its full width; then on to its end.
@@ -66,6 +124,7 @@ export function drawFadingIn(
   thins: number,
   { ink, wide }: { ink: string; wide: number },
 ) {
+  if (line.length < 2) return;
   const run = runOf(line),
     grown = (at: number) => {
       const k = Math.min(1, at / (thins || 1e-6));

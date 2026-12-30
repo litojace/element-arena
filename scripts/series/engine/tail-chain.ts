@@ -25,6 +25,8 @@ export interface TailPose {
   edge?: number;
   /** Its flame's size against the game's: 0 is out. (A bead's is always 1.) */
   fire?: number;
+  /** How much of its light a bead has, 1 if not told: it never goes out. */
+  lit?: number;
 }
 /** What it lies on, in the chain's own units: how far under the root, and
  *  how far out that ends. */
