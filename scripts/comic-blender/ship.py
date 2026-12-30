@@ -28,6 +28,12 @@ def stacked(paths, size):
     return out
 
 
+def cut(im, x, y, w, h):
+    """The part of a whole frame's picture in this box (units of 3600 x 900)."""
+    k = im.width / 3600
+    return im.crop((round(x * k), round(y * k), round((x + w) * k), round((y + h) * k)))
+
+
 def on_its_shadow(im, across, down, half, high):
     """A prop's picture with the soft shadow it lays under itself."""
     w, h = im.size
@@ -57,6 +63,8 @@ def main():
             print(f"{name}: no {', '.join(missing)}, left out")
             continue
         im = stacked(paths, size)
+        if name in getattr(place, "CUT", {}):
+            im = cut(im, *place.CUT[name])
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
     for name, shadow in getattr(place, "SHADOW", {}).items():
         if name in made:

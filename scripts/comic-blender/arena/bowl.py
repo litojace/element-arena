@@ -46,6 +46,7 @@ def seats():
         courses(s, WEST, EAST, low, top - 0.075, at, block=(0.62, 0.30), old=lambda x, z: 0.3, deep=0.2)
         coping(s, WEST, EAST, top - 0.075, at, tall=0.075, out=0.05, long=0.9, deep=DEEP + 0.1)
         if rim:  # a parapet round the top
+            backing(s, top, top + 0.17, back + 0.34)
             courses(s, WEST, EAST, top, top + 0.13, lambda x: at(x) + 0.34, block=(0.5, 0.13), old=lambda x, z: 0.3)
             coping(s, WEST, EAST, top + 0.13, lambda x: at(x) + 0.34, tall=0.07, out=0.06, deep=0.4)
         s.use(trim())
@@ -87,7 +88,8 @@ def ruins(p):
     p.stand(stump, 0, 1026, away(690), 0.74, 0.5)
     p.stand(props.drum, 1, 2646, away(706), 1.30, 0.25)
     p.stand(stump, 1, 2880, away(724), 0.70, 0.9)
-    for i, (u, row, k) in enumerate(((900, 774, 0.24), (2484, 712, 0.2), (2772, 800, 0.26), (3260, 730, 0.4), (330, 700, 0.42), (3420, 760, 0.3))):
+    # None lower than where the cast stands, for it is drawn over them.
+    for i, (u, row, k) in enumerate(((560, 698, 0.24), (2484, 700, 0.2), (2230, 694, 0.26), (3190, 698, 0.4), (330, 690, 0.42), (3420, 700, 0.3))):
         p.stand(props.rock, i % 5 + 1, u, away(row), k, i * 0.9)
 
 
