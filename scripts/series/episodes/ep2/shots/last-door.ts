@@ -104,7 +104,7 @@ export const LAST_DOOR = [
     who: [cindrake(16)],
   }),
   posed(17, {
-    lens: fromFront(onBench(2.25), { focal: 4300, on: { x: 540, y: 1270 } }),
+    lens: fromFront(onBench(2.25), { focal: 4300, on: { x: 540, y: 1244 } }),
     who: [
       {
         ...{ id: "voltkit", at: LEANS_FROM },

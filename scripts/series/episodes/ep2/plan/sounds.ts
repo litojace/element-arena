@@ -73,12 +73,11 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   16: [
     ["spoon cuts the air", 0.05, 0.3, "under"],
-    ["quick feet, and a hop onto wood", 1.65, 2.2, "far"],
+    ["quick feet, and a hop onto wood", 1.5, 2.05, "far"],
+    // (It stands when the cut shows it.)
+    ["box set down on marble", 2.12, 2.52, "beside"],
   ],
-  17: [
-    ["box set down on marble", 0.4, 0.8, "beside"],
-    ["Mossloth's slow step", 0.8, 1.1, "under"],
-  ],
+  17: [["Mossloth's slow step", 0.8, 1.1, "under"]],
   18: [
     ["one wood tick a door as the paw counts", 0.3, 1.4, "under"],
     ["fire rolls up as we reach it", 1.2, 2, "beside"],

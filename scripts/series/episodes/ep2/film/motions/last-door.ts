@@ -133,7 +133,7 @@ const counts: Motion = {
           fore: points.fore - 20 * nods,
         }),
         act(s) {
-          const done = ease(t, 1.75, 1.95);
+          const done = ease(t, 1.52, 1.68);
           s.squash(1 - 0.02 * done, 1 + 0.04 * done);
         },
       },
