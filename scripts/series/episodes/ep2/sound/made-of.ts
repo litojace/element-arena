@@ -147,7 +147,6 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "spoon cuts the air, twice": at("swish", [0, 0.5]),
   "spoon cuts the air": one("swish"),
   "spoon goes up": one("swish"),
-  "the spoon points: no swish": one("rustle", { for: 0.2 }),
   "spoon whirls up; thunk in the beam": [
     ...one("swish", { for: 0.17, db: -4 }),
     ...one("thunk", { at: 0.17 }),
@@ -174,6 +173,7 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "one crunch of roasted chestnut": one("crunch"),
   crunch: one("crunch"),
   chews: one("chews"),
+  "one small gulp": one("plop", { db: -7 }),
   "the chestnut lands on the cake: a soft plop": one("plop"),
   // Fire.
   "fire rolls up as we reach it": one("fire-swells", { for: all }),

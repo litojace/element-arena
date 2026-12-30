@@ -48,8 +48,8 @@ scene is shown for a yes.
 | 4     | 21–26  | shown       | 2.7   | 3      |     |
 | 5     | 27–31  | shown       | 2.7   | 2      |     |
 | 6     | 32–39  | shown       | 1.5   | 2      |     |
-| 7     | 40–43b | shown       | 1     | 1      |     |
-| 8     | 44–47  | small mends | 0     | 0      |     |
+| 7     | 40–43b | shown       | 2     | 2      |     |
+| 8     | 44–47  | shown       | 2.5   | 1      |     |
 | 9     | 48–52  | small mends | 0     | 0      |     |
 | 10    | 53–57  | small mends | 0     | 0      |     |
 | 11    | 58–62  | small mends | 0     | 0      |     |
@@ -61,13 +61,6 @@ Seen while the first draft was made; not mended yet.
 
 - **6:** 37, Cindrake sits in one frame; 39, the box's last frame before the
   arms.
-- **7:** 43, Cindrake stands in one frame; the spoon has to keep its speed over
-  the cut from 42 to 43 until the bubble holds it.
-- **8:** 44 at 3.13 s, arm, spoon and face change in one frame; 47 at 1.03 s,
-  the spoon is in the paw and nobody reached for it.
-- **9:** 50, the paws are up to 1.6 cm off the box; 51, Pyranda is cut by the
-  picture's right edge, and has the bag at once.
-- **10:** 56 and 57, Pyranda and Voltkit are hidden behind Cindrake.
 
 ## Actions there are
 
