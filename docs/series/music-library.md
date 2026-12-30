@@ -6,7 +6,8 @@ Ours stay: the knock rhythm, the box tune, the ink tune, Sloth Time and the sign
 Where music plays, and where not, still follows the score plans
 ([2](episode-2-score-plan.md), [3 and 4](episodes-3-and-4-score-plan.md)).
 
-On paper: nothing is generated, nothing has been heard.
+**The sound is chosen (30 Dec): the cartoon orchestra of the first sample, which is now
+theme 3.** The keys here follow it. The other themes are on paper until they are made.
 
 ## What must be better than our own score
 
@@ -24,8 +25,11 @@ The same small orchestra everywhere: plucked strings, clarinet and bassoon, mute
 brass, double bass, celesta and glockenspiel, light hand percussion. **No wood
 block, claves or anything that knocks:** knocking is the box's. No voices.
 
-All in **E minor or its sister G major**, so that any theme can follow any other,
-and our signature's notes (E, G, F sharp, C) fit all of them.
+The chase is in **A** (measured: A major strongest, A minor behind it), so the rest is
+in A major, A minor, C major or E minor. Everyday came out round C major. Two keys never
+touch: between two themes there is always a rest.
+Our signature (E, G, F sharp, C) belongs to E minor and rubs against A major, so there
+are always some seconds without music between the last library piece and it.
 
 ## The list, checked against the season
 
@@ -47,13 +51,12 @@ One too many was "on the road" as a theme of its own.
 
 | When                                    | Themes        | Seconds | Credits |
 | --------------------------------------- | ------------- | ------- | ------- |
-| **First, as a test in episode 2**       | 3, 2          | 136.8   | 1,026   |
+| **Bought** (the chase is a 32 s sample) | 3, 2          | 108     | 810     |
 | If they please: the rest for 2, 3 and 4 | 1, 4, 5, 6, 8 | 311.4   | 2,336   |
 | With episodes 5 and 7                   | 9, 7          | 132.8   | 996     |
-| **All**                                 |               | 581.0   | 4,358   |
+| **All**                                 |               | 552.2   | 4,142   |
 
-The two of the test fill about two thirds of episode 2's cues, so the sound is known before the other
-three quarters are spent. A second take of a theme costs that theme again.
+A second take of a theme costs that theme again.
 
 ## Which theme serves which shots
 
@@ -77,17 +80,17 @@ three quarters are spent. A second take of a theme costs that theme again.
 Sections are whole bars and change on a bar line. Each can loop by itself; every
 theme closes with one short hit that rings out.
 
-| #   | Tempo and key                    | Calm                       | Middle    | Full                             | End hit   | Long |
-| --- | -------------------------------- | -------------------------- | --------- | -------------------------------- | --------- | ---- |
-| 1   | 96 BPM, 4/4, E minor, bar 2.5 s  | 0–20                       | 20–40     | 40–60                            | 60–65     | 65   |
-| 2   | 120 BPM, 4/4, G major, bar 2 s   | 0–16                       | 16–32     | 32–56; the road, marching: 56–72 | 72–76     | 76   |
-| 3   | 150 BPM, 4/4, E minor, bar 1.6 s | 0–12.8                     | 12.8–25.6 | 25.6–51.2; climbing: 51.2–57.6   | 57.6–60.8 | 60.8 |
-| 4   | 60 BPM, 4/4, E minor, bar 4 s    | 0–16                       | 16–32     | 32–48                            | 48–52     | 52   |
-| 5   | 80 BPM, 4/4, G major, bar 3 s    | 0–24                       | 24–48     | 48–66                            | 66–72     | 72   |
-| 6   | 150 BPM, 3/4, G major, bar 1.2 s | 0–19.2                     | 19.2–38.4 | 38.4–57.6                        | 57.6–62.4 | 62.4 |
-| 7   | 60 BPM, 4/4, E minor, bar 4 s    | 0–24                       | 24–48     | 48–64                            | 64–72     | 72   |
-| 8   | free, E minor and G major        | twelve hits, one every 5 s | –         | –                                | –         | 60   |
-| 9   | 150 BPM, 4/4, E minor, bar 1.6 s | 0–12.8                     | 12.8–25.6 | 25.6–51.2; climbing: 51.2–57.6   | 57.6–60.8 | 60.8 |
+| #   | Tempo and key                                    | Calm                       | Middle                    | Full                              | End hit                 | Long |
+| --- | ------------------------------------------------ | -------------------------- | ------------------------- | --------------------------------- | ----------------------- | ---- |
+| 1   | 96 BPM, 4/4, A minor, bar 2.5 s                  | 0–20                       | 20–40                     | 40–60                             | 60–65                   | 65   |
+| 2   | 120 BPM, 4/4, round C major, bar 2 s             | 0–16 light                 | 16–32 clarinet tune       | 32–48 full; 48–74 fuller          | 74.3                    | 76   |
+| 3   | 152 BPM, 4/4, A, bar 1.579 s, first beat at 0.00 | 0–12.63 strings alone      | 12.63–25.26 bass and tune | climbing, full brass: 25.26–28.42 | 28.35–28.5, rings to 30 | 32   |
+| 4   | 60 BPM, 4/4, E minor, bar 4 s                    | 0–16                       | 16–32                     | 32–48                             | 48–52                   | 52   |
+| 5   | 80 BPM, 4/4, C major, bar 3 s                    | 0–24                       | 24–48                     | 48–66                             | 66–72                   | 72   |
+| 6   | 150 BPM, 3/4, C major, bar 1.2 s                 | 0–19.2                     | 19.2–38.4                 | 38.4–57.6                         | 57.6–62.4               | 62.4 |
+| 7   | 60 BPM, 4/4, A minor, bar 4 s                    | 0–24                       | 24–48                     | 48–64                             | 64–72                   | 72   |
+| 8   | free, A major and A minor                        | twelve hits, one every 5 s | –                         | –                                 | –                       | 60   |
+| 9   | 152 BPM, 4/4, A minor to A major, bar 1.579 s    | 0–12.6                     | 12.6–25.3                 | 25.3–50.5; climbing: 50.5–56.8    | 56.8–60.8               | 60.8 |
 
 If a composition plan can be used instead of a single prompt, give it these sections
 with these lengths: the maker's documentation says its newer models keep them. With a
@@ -99,15 +102,11 @@ Ask for instrumental only.
 
 **1 Sneaking and curious**
 
-> Playful tiptoe music for a small orchestra, instrumental, 96 BPM, E minor. A sly, hummable clarinet melody over plucked strings and soft bassoon, with celesta answers and brushed cymbal, dry and close, lots of space between the notes. It starts with plucked strings alone, adds clarinet and bassoon after 20 seconds, brings in everybody quietly after 40 seconds, and ends on one short plucked chord. Steady tempo, clean section changes on the bar, no vocals, no wood block, no knocking sounds, no reverb wash.
+> Playful tiptoe music for a small orchestra, instrumental, 96 BPM, A minor. A sly, hummable clarinet melody over plucked strings and soft bassoon, with celesta answers and brushed cymbal, dry and close, lots of space between the notes. It starts with plucked strings alone, adds clarinet and bassoon after 20 seconds, brings in everybody quietly after 40 seconds, and ends on one short plucked chord. Steady tempo, clean section changes on the bar, no vocals, no wood block, no knocking sounds, no reverb wash.
 
-**2 Everyday fun, and the road**
+**2 Everyday fun, and the road**: made. Its files and measures: `docs/art/story-voices/film-elevenlabs/music/`.
 
-> Bouncy, cheerful cartoon comedy music for a small orchestra, instrumental, 120 BPM, G major. A catchy, whistleable clarinet and muted trumpet melody over plucked strings, light double bass and brushed snare, with glockenspiel sparkles. It starts light with plucked strings and bass only, adds the melody after 16 seconds, plays it full and happy after 32 seconds, turns into a brisk little walking march with bassoon and strings after 56 seconds, and ends on one crisp chord at 72 seconds. Steady tempo, clear and dry, no vocals, no wood block, no knocking sounds.
-
-**3 Chase**
-
-> Fast, funny and exciting cartoon chase music for a small orchestra, instrumental, 150 BPM, E minor. Racing staccato strings and a bold, catchy muted brass melody that is easy to hum, with scurrying clarinet runs, snare drum on brushes and timpani accents. It starts with nervous staccato strings alone, adds clarinet and drums after 13 seconds, bursts into the full brass melody after 26 seconds, climbs higher and higher from 51 seconds, and stops dead on one big orchestral hit at 58 seconds. Steady tempo, clear and punchy, no vocals, no wood block, no knocking sounds, no synthesizers.
+**3 Chase**: made and chosen; its file is the measure for all the others.
 
 **4 Dread under the lamp**
 
@@ -115,15 +114,15 @@ Ask for instrumental only.
 
 **5 Warm friends**
 
-> Tender, warm and gently hopeful music for a small orchestra, instrumental, 80 BPM, G major. A simple, singable clarinet melody over fingerpicked plucked strings, answered by solo cello and soft celesta, intimate and close. It starts with plucked strings alone, adds the clarinet melody after 24 seconds, opens into warm full strings after 48 seconds, and settles on one soft held chord at 66 seconds. Steady tempo, never sugary or grand, no vocals, no drums, no knocking sounds.
+> Tender, warm and gently hopeful music for a small orchestra, instrumental, 80 BPM, C major. A simple, singable clarinet melody over fingerpicked plucked strings, answered by solo cello and soft celesta, intimate and close. It starts with plucked strings alone, adds the clarinet melody after 24 seconds, opens into warm full strings after 48 seconds, and settles on one soft held chord at 66 seconds. Steady tempo, never sugary or grand, no vocals, no drums, no knocking sounds.
 
 **6 Odd little hosts**
 
-> A quirky, too-tidy music-box waltz for toy piano, celesta and glockenspiel with plucked strings and bassoon, instrumental, 150 BPM in three-four time, G major. A sweet, catchy little tune that repeats very exactly, slightly strange, like a wind-up toy that smiles too much. It starts with celesta alone, adds toy piano and plucked strings after 19 seconds, is joined by bassoon and glockenspiel, merry and a bit too eager, after 38 seconds, and ends on one tiny bright chord at 58 seconds. Strict steady tempo, dry, no vocals, no drums, no knocking sounds.
+> A quirky, too-tidy music-box waltz for toy piano, celesta and glockenspiel with plucked strings and bassoon, instrumental, 150 BPM in three-four time, C major. A sweet, catchy little tune that repeats very exactly, slightly strange, like a wind-up toy that smiles too much. It starts with celesta alone, adds toy piano and plucked strings after 19 seconds, is joined by bassoon and glockenspiel, merry and a bit too eager, after 38 seconds, and ends on one tiny bright chord at 58 seconds. Strict steady tempo, dry, no vocals, no drums, no knocking sounds.
 
 **7 Sad or tender** (with episode 7)
 
-> Sad, slow and very simple music for a small orchestra, instrumental, 60 BPM, E minor. A lonely clarinet melody with long pauses over a few soft plucked strings, answered by solo cello, with single celesta notes like dust in the light. It starts with the clarinet almost alone, adds the cello after 24 seconds, warms with quiet strings after 48 seconds, and fades to one last celesta note at 64 seconds. Honest and small, not dramatic, no vocals, no drums, no piano.
+> Sad, slow and very simple music for a small orchestra, instrumental, 60 BPM, A minor. A lonely clarinet melody with long pauses over a few soft plucked strings, answered by solo cello, with single celesta notes like dust in the light. It starts with the clarinet almost alone, adds the cello after 24 seconds, warms with quiet strings after 48 seconds, and fades to one last celesta note at 64 seconds. Honest and small, not dramatic, no vocals, no drums, no piano.
 
 **8 Hits and stings**
 
@@ -131,45 +130,49 @@ Ask for instrumental only.
 
 **9 Storm and courage** (with episode 5)
 
-> Stirring adventure music for a small orchestra, instrumental, 150 BPM, E minor turning to G major at the end. Driving staccato strings and rolling timpani under a brave, hummable French horn melody, with rushing clarinet and violin runs like wind. It starts tense with strings and timpani, adds the horn after 13 seconds, plays the melody full and brave after 26 seconds, climbs from 51 seconds, and lands on one bright victorious hit at 58 seconds. Steady tempo, clear and close, no choir, no vocals, no synthesizers, no knocking sounds.
+> Stirring adventure music for a small orchestra, instrumental, 152 BPM, A minor turning to A major at the end. Driving staccato strings and rolling timpani under a brave, hummable French horn melody, with rushing clarinet and violin runs like wind. It starts tense with strings and timpani, adds the horn after 13 seconds, plays the melody full and brave after 25 seconds, climbs from 50 seconds, and lands on one bright victorious hit at 57 seconds. Steady tempo, clear and close, no choir, no vocals, no synthesizers, no knocking sounds.
 
 ## Episode 2: the cues
 
-Seconds of draft 1 (`5b55ffb11`, 174.9 s). Nine cues from four themes and the stings.
-"Dead" is a hard stop, faded over 0.03 s; nothing may ring on.
+Seconds of draft 1 (`5b55ffb11`, 174.9 s), as they are cut in
+`scripts/series/episodes/ep2/sound/library-cues.ts`; `with-library.mts` beside it makes
+the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 
-| Cue | From–to     | Theme, section                                      | What happens, and what must be hit                                                                                                                                               | Mood                          | How it ends                                                                 |
-| --- | ----------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------- |
-| 1   | 0.0–3.2     | 3 Chase, full                                       | A glimpse of the race, Voltkit shouting; in on the first frame                                                                                                                   | wild                          | dead, before the stamp (3.3)                                                |
-| 2   | 5.8–22.1    | 1 Sneaking: calm; middle from 12.4                  | Into the dark bakery; 12.4 two lamps die behind them                                                                                                                             | curious, brave on the outside | with its last note on the cut (22.2); "...Yes." is bare                     |
-| 3   | 25.6–31.2   | 4 Dread, calm, very soft                            | A shadow chops: 25.1, 26.2, 27.3. The first note comes after the first chop                                                                                                      | mock horror                   | dead, before "...Spoon." (31.3)                                             |
-| 4   | 33.8–52.5   | 2 Everyday: calm; middle from 44.1                  | 33.8 Cindrake marches out; the talk; 45.3 the oven comes into view; 46.1 Pyranda understands: back to calm                                                                       | busy, cheerful                | dead, just before "BAKING!" (52.6)                                          |
-| 5   | 60.3–68.1   | 3 Chase: middle; full from 64.9                     | 60.3 Cindrake tears the box off; 61.3 Voltkit after it; 66.8 the box caught; 67.7 the bolt strikes the sack                                                                      | off we go                     | dead at 68.1; a breath; **68.4** the flour bursts: hit from 8 laid on it    |
-| 6   | 76.5–92.1   | 3 Chase: full; middle from 84.6; climbing from 87.5 | 77.0 Cindrake lands; 81.4 Voltkit holds the box. **Out 81.6–84.6**, "...Which one?" is bare. 85.5 and 86.3 the shoves. **Out 86.7–87.5**, Mossloth's arm. 90.6 the nut is thrown | the danger grows, funny       | dead at 92.1, only the sizzle; **92.8** the oven blows: the theme's end hit |
-| 7   | 110.8–125.4 | sting (short angry chord), then 2 Everyday, calm    | 110.8 the chord after "My OVEN!"; then nothing until 112.7, where the show comes back small; 115.9 the nut lands on the cake                                                     | cross, then won over          | dead on "A MONTH ago!" (125.4), as if caught                                |
-| 8   | 132.1–138.4 | 2 Everyday, calm, 3 dB softer                       | A shady guy was looking for a box, too                                                                                                                                           | the fun goes sour             | slows and sinks (tape stop over the last 1.5 s), gone by 138.4              |
-| 9   | 164.6–169.2 | 4 Dread, full                                       | 164.6 the oven's glass; the eye opens at 167.5                                                                                                                                   | it is here                    | dead on the freeze (169.2)                                                  |
+| From–to     | Piece, from where in it                        | What happens                                | How it ends                                        |
+| ----------- | ---------------------------------------------- | ------------------------------------------- | -------------------------------------------------- |
+| 0.0–3.2     | Chase, 12.63                                   | A glimpse of the race                       | dead, two bars, before the stamp                   |
+| 5.8–22.2    | our tiptoe                                     | Into the dark bakery                        | on the cut; "...Yes." is bare                      |
+| 33.8–52.3   | Everyday, 6; its tune enters by itself at 43.8 | Cindrake marches out; the talk              | dead, a beat before "BAKING!"                      |
+| 59.9–68.2   | Chase, 0                                       | The box torn off, the first race            | dead; the flour bursts at 68.4                     |
+| 76.3–82.6   | Chase, 12.63                                   | The second race                             | dead; "...Which one?" is bare                      |
+| 84.6–93.2   | Chase, 20.92                                   | "THERE'S ONLY ONE!", the throw              | its end hit at 92.1, the chestnut at its highest   |
+| 104.8–107.7 | ours                                           | Sloth Time                                  | the clonk                                          |
+| 112.9–125.4 | Everyday, 3.5                                  | After the sniff; a beat on the plop (115.9) | dead on "A MONTH ago!", where the tune would enter |
+| 132.1–138.1 | Everyday, 24, softer                           | A shady guy                                 | sinks like a stopping tape, 1.5 s                  |
+| 143.8–149.6 | our ink tune                                   | Ink on the wall, the lamps die              | with the lamps                                     |
+| 157.8–159.8 | our box tune                                   | The 8                                       | its last note is missing                           |
+| 164.6–169.2 | our suspense                                   | The eye                                     | dead on the freeze                                 |
+| 172.1–174.9 | our signature                                  | The last card                               |                                                    |
 
-**Ours, already in the sound without music:** Sloth Time, 104.8–107.7. **Ours, to be
-laid on:** the ink tune 143.8–149.6, the box tune 157.8–159.8, the signature 172.1 to the end.
+The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. When themes 1
+and 4 are made, they can take the tiptoe's and the suspense's places.
 
 **No music on purpose:**
 
 - 3.2–5.8 the stamp, and the street.
-- 22.2–25.6 "...Yes.", and the first chop.
-- 31.2–33.8 "...Spoon.", and the shadow shrinks.
-- **52.5–60.3 the knocks** (54.9, 55.4, 55.8, 56.1), "...Angry butter.", "Into the oven!"
-- 68.9–76.5 the footprints: a clue; the sneeze.
-- 94.0–104.8 "Was I brave?" and "...Still counts."
-- 107.7–110.8 the clonk, the chimney, "My OVEN!"
+- 22.2–33.8 "...Yes.", the chops, "...Spoon.", and the shadow shrinks.
+- **52.3–59.9 the knocks** (54.9, 55.4, 55.8, 56.1), "...Angry butter.", "Into the oven!"
+- 68.2–76.3 the flour, the footprints: a clue; the sneeze.
+- 93.2–104.8 "Was I brave?" and "...Still counts."
+- 107.7–112.9 the clonk, the chimney, "My OVEN!"
 - **125.4–132.1 shots 49 and 50:** the question and "...It was melting."
-- 138.4–143.8 "Way too many arms."
+- 138.1–143.8 "Way too many arms."
 - **149.6–157.8 the lamps are out:** two whispers, the chalk.
 - 159.8–164.6 "...Number eight."
 
 ## In the mix
 
-- Each piece at about -25 LUFS first, then 5 dB down under every phrase, then by ear.
-  Between 300 and 3000 Hz at least 12 dB under a voice, better 18.
+- Free, music is at about -23 dB RMS, under talk 6 dB lower, and between 300 and 3000 Hz
+  at least 12 dB under every phrase. (Our first score was some 7 dB lower and could hardly be heard.)
 - No tune's best bar under a line: slide the section so that its melody falls in a pause.
 - The bar follows the picture: cut on a bar line, and move the piece, not the film.
