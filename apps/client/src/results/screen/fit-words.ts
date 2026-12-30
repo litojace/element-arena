@@ -98,7 +98,7 @@ export function fitWords(
       () => view.story && put({ ...moved, goals: true }),
       () => view.story?.firstClearOf && put({ ...moved, keeperNote: true }),
       () => view.story && words.classList.add("is-tightest"),
-      () => view.story && words.classList.add("is-saved-quiet"),
+      () => words.classList.add("is-saved-quiet"),
       () => paid(words).classList.add("is-long"),
     ];
   words.classList.remove("is-tight", "is-tightest", "is-saved-quiet");
