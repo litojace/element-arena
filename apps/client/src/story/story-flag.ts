@@ -13,7 +13,8 @@ export const STORY_MODE_ON = false;
 /**
  * The server may open the story to one account before it opens to players
  * (an admin's: apps/server/src/story/access.ts). On the website only: the
- * apps are built without the story's content (build-tools/story-cut.ts).
+ * apps are built without the story's content (build-tools/story-cut.ts,
+ * leavesStoryOut). Spelled out here so the build drops the story's screens.
  */
 export const storyMayOpenEarly = () =>
   import.meta.env.MODE !== "ios" && import.meta.env.MODE !== "android";

@@ -3,14 +3,15 @@ import { basename, dirname, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { avatarUrl } from "../../../packages/shared/src/avatars";
 import { FRIEND_AVATARS } from "../../../packages/shared/src/story/friend-avatars";
+import { STORY_MODE_ON } from "../src/story/story-flag";
 
 /**
  * Leaves story mode's content (its painted pictures, recorded sounds and
  * words) out of a build while the mode is switched off (STORY_MODE_ON,
- * src/story/story-flag.ts). The iPhone app is built with it (vite.config.ts,
- * mode "ios"; docs/ios-app.md, "Story mode stays out of the app"): Apple
- * reviews what is inside an app, and a picture no screen can open has no
- * business there. The website's build and every test keep the content.
+ * src/story/story-flag.ts). Both phone apps are built with it (docs/ios-app.md,
+ * "Story mode stays out of the apps"): anyone can unpack an app, Apple reviews
+ * what is inside, and a picture no screen can open has no business there. The
+ * website's build and every test keep the content.
  *
  * Content is known by where it lives, so a new chapter is left out with no
  * change here. The mode's code stays: the game imports a few pieces of it
@@ -72,6 +73,15 @@ export const FRIEND_AVATAR_FILES = FRIEND_AVATARS.map(([id]) =>
 export function storyLeftIn(files: readonly string[]) {
   return files.filter((file) => storyContent(`/${file}`));
 }
+
+/**
+ * Whether this build leaves the story out: the one rule for both apps.
+ * STORY_MODE_ON puts it back in both. In those builds storyMayOpenEarly()
+ * (story-flag.ts) is false, so an admin's app doesn't ask for it either;
+ * tests/unit/story-cut.test.ts holds the two together.
+ */
+export const leavesStoryOut = (mode: string) =>
+  !STORY_MODE_ON && (mode === "ios" || mode === "android");
 
 export function storyCut(): Plugin {
   let root = "";
