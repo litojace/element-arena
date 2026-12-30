@@ -112,6 +112,44 @@ The owner's rules (December 29, 2026, PT), after episode 2's oven stretch. For e
 
 **The stranger's question.** The council reads every sheet and watches every cut once as somebody who hasn't read the script, and asks at each move: **why does it go there, and what does its face say?** If only the script knows the answer, the picture is not finished. The answer has to be in the face or in the picture before, never in a note.
 
+## Picture by picture
+
+The owner's wish (December 29, 2026, PT): the script says for every picture what each one does and where it stands, so that the next picture fits and follows. For every episode; from episode 5 on it is part of the script **before anything is drawn**.
+
+1. **One map from above for each scene:** oven, bench, doors, everybody's places and ways, and where each camera stands. Places are two numbers on that map, never only "left".
+2. **Every shot has a start and an end** for every figure of the scene, also those outside the picture, and for every thing that matters: place, on what, facing, pose, paws, eyes, mood with brows. Floor and light have their own row.
+3. **The next start is this end.** What has changed says how one **sees** it: in the picture, or by a sound and a sign. "During the cut" is allowed only with a black card or a jump in time that is named.
+4. **Why now,** in one sentence, and **what a stranger thinks** at that picture. If the stranger thinks something else than we want, the picture changes, not the sentence.
+5. **A program compares** each end with the next start: `python3 continuity/check.py <table>`. It finds gaps in the script. Whether the film does what the table says, only eyes can tell.
+
+The first one: [episode 2, 21 to 47](episode-2-picture-by-picture.md).
+
+**The empty form.** One line per shot, `start` or `end`, and figure or thing, with tabs between:
+
+```text
+shot  at  who  x  y  on  face  pose  paws  eyes  mood  changed  how_seen
+```
+
+And one line per shot:
+
+```text
+shot  starts  long  camera  in_picture  why  stranger_thinks
+```
+
+For people:
+
+```text
+### <shot> · <starts> · <long> s
+Camera: <where it stands, looks where, how near; what is picture left and right>
+In the picture: <who and what>
+Why now: <one sentence>          A stranger thinks: "<one sentence>"
+Who      | Start: place, on, faces, pose, paws, eyes, mood | End, and how one sees the change
+<figure> |                                                 |
+<thing>  |                                                 |
+floor    |                                                 |
+light    |                                                 |
+```
+
 ## Who was there, and is missing?
 
 At every cut inside a scene: list who and what was in the place, with left and right. In the next picture each of them is **there**, or **outside its edge** (work it out from the distance, not by feel), or was
