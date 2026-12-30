@@ -502,43 +502,10 @@ test("stranded Tidewyrm is one complete grounded creature in both directions", a
   expect(errors).toEqual([]);
 });
 
-// Gloomshade still lands its casts with the shared impacts and flipbook
-// (Grumblecrag and Lumiwick draw their own; see their attack-fx specs).
-test("confirmed casts have flipbook impacts, interrupted casts do not, and pause freezes the effect", async ({
-  page,
-}) => {
+// (An interrupted cast has no effect: tests/unit/boss-performance.test.ts.)
+test("a pause freezes a landed cast's effect", async ({ page }) => {
   const errors = await openBossReview(page);
   await drawAttacksAnew(page, "gloomshade", false);
-  await page.evaluate(() => {
-    const r = (window as any).__bossReview,
-      row = r.rows.find((o: any) => o.id === "gloomshade");
-    row.state.raid.warnings = [
-      {
-        id: 1,
-        kind: "pulse",
-        startedAt: 0,
-        at: 1,
-        x: 0,
-        y: 0,
-        tx: 0,
-        ty: 0,
-        radius: 90,
-      },
-    ];
-    r.frame(1, 0, false);
-    r.frame(1, 0.7, false);
-    row.state.raid.warnings = [];
-    r.frame(1, 0.75, false);
-    r.frame(1, 1.05, false);
-  });
-  const count = () =>
-    page.evaluate(
-      () =>
-        (window as any).__bossReview.rows[0].g.scene.children.list.filter(
-          (o: any) => o.name === "boss-spell-flipbook" && o.visible,
-        ).length,
-    );
-  expect(await count()).toBe(0);
   await page.evaluate(() => {
     const r = (window as any).__bossReview,
       row = r.rows.find((o: any) => o.id === "gloomshade");
@@ -560,7 +527,6 @@ test("confirmed casts have flipbook impacts, interrupted casts do not, and pause
     r.frame(1, 2.05, false);
     r.frame(1, 2.1, false);
   });
-  expect(await count()).toBeGreaterThan(0);
   await page.evaluate(() => {
     const r = (window as any).__bossReview;
     for (const row of r.rows) row.state.phase = "paused";
@@ -569,12 +535,6 @@ test("confirmed casts have flipbook impacts, interrupted casts do not, and pause
   const before = await page.screenshot();
   await page.evaluate(() => (window as any).__bossReview.frame(1, 30, false));
   expect((await page.screenshot()).equals(before)).toBe(true);
-  await page.evaluate(() => {
-    const r = (window as any).__bossReview;
-    for (const row of r.rows) row.state.phase = "playing";
-    r.frame(1, 30.05, true);
-  });
-  expect(await count()).toBe(0);
   expect(errors).toEqual([]);
 });
 

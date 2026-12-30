@@ -15,11 +15,10 @@ const COURT = process.env.COURT ?? "classic";
 const CHAMPION = process.env.CHAMPION ?? "voltkit";
 const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 /** Seconds into the effect. */
+const AT = process.env.AT?.split(",").map(Number);
 const MOMENTS = {
-  entrance: process.env.AT?.split(",").map(Number) ?? [
-    0.1, 0.3, 0.55, 0.9, 1.4,
-  ],
-  victory: [0.2, 0.6, 1.0, 1.7, 2.5],
+  entrance: AT ?? [0.1, 0.3, 0.55, 0.9, 1.4],
+  victory: AT ?? [0.2, 0.6, 1.0, 1.7, 2.5],
 };
 const PHASE = { entrance: "countdown", victory: "intermission" } as const;
 /** The crop round the feet, in world units. */

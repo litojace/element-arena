@@ -133,6 +133,10 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
 | Legendary | a two-colour body, a glow and a trail                                               |
 | Mythical  | a shimmer over all of it                                                            |
 
+- **Tiny Climber** (floor 20 of the Spire, Epic, never sold) is one look for
+  all three: a felt hat, a canvas pack and a coil of rope bigger than the pet,
+  each cut to the species' measures (`apps/client/src/pets/tiny-climber.ts`,
+  `packages/shared/src/spire-pet-skins.ts`).
 - Accessories belong to one species each, ten per species
   (`PET_ACCESSORIES`):
   - Sproutling: flower crown, acorn cap, bee wings, lotus crown and more.
@@ -1014,7 +1018,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
   - or a note to wake the pet first.
 - On a pet you have already, the power panel says how long it has and
   that it is renewed in My Pets, with no plans of its own.
-- Buying a skin asks to confirm, with a "Take it along now" box.
+- Buying a skin asks to confirm. Then "It's yours!" shows the pet in it,
+  with a gold "Take it along" (`screens/bought/`); a pet not yet awake can't
+  wear it, so there it says to wake it first.
 - On phones the cards stack their name under the art, the plans become
   two-line buttons, and "Mythic Hall" shortens to "Mythic" so five tabs
   fit at 667 px.

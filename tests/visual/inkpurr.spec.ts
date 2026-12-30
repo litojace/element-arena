@@ -399,11 +399,10 @@ test("its snuff reaches a tendril to the lantern and its lunge leaves an ink str
       }
       return {
         commands: row.g.commandBuffer.length,
-        // the lunge's existing wind-up art draws from shared pools (the
-        // spell flipbook and fx-engine glows); anything else is new
+        // the lunge's existing wind-up art draws from a shared pool (the
+        // fx-engine glows); anything else is new
         objects: scene.children.list.filter(
-          (c: any) =>
-            c.name !== "boss-spell-flipbook" && c.texture?.key !== "fx-glow",
+          (c: any) => c.texture?.key !== "fx-glow",
         ).length,
       };
     }, o);

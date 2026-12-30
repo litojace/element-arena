@@ -45,7 +45,7 @@ test("rite icons", async ({ browser }) => {
         const cell = document.createElement("div");
         cell.dataset.rite = id;
         cell.style.cssText = "padding:8px;display:inline-block";
-        cell.innerHTML = icons.riteIcon(rite, "large");
+        cell.innerHTML = icons.riteIcon(rite);
         box.append(cell);
       }
       document.body.replaceChildren(box);

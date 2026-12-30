@@ -5,13 +5,11 @@
  * back.
  *
  *   npx tsx scripts/loading-art/references.ts            # all of them
- *   npx tsx scripts/loading-art/references.ts skins      # or: welcome
+ *   npx tsx scripts/loading-art/references.ts skins
  *   npx tsx scripts/loading-art/references.ts skins tidefin-hon-viet ...
  *
  * - skins: every Legendary and Mythical skin the scenes in
  *   apps/client/src/loading-art.ts use, to docs/loading-art-references/.
- * - welcome: the champions in the title and sign-up pictures, in the look
- *   they start with, to the same folder.
  */
 import { mkdirSync, readFileSync } from "node:fs";
 import type { CharacterId } from "@arena/shared";
@@ -22,15 +20,6 @@ import { withPage } from "../boss-redesign/browser";
 const SKINS_OUT = "docs/loading-art-references";
 /** Clear of the art's crests, wings and halos (art units). */
 const FRAME = "-8 -38 216 224";
-/** Who is in public/assets/welcome's pictures. */
-const WELCOME: CharacterId[] = [
-  "terradon",
-  "pyranda",
-  "shadopus",
-  "voltkit",
-  "tidefin",
-  "mossloth",
-];
 const VIEWS: Facing[] = ["down", "left", "up"];
 /** Plain and pale, so ChatGPT takes nothing of it for the creature. */
 const PAPER = "#e9edf0";
@@ -80,5 +69,3 @@ if (!only || only === "skins")
       .filter(([skin]) => !names.length || names.includes(skin))
       .map(([skin, champion]) => [champion, skin]),
   );
-if (!only || only === "welcome")
-  await drawLooks(WELCOME.map((champion) => [champion]));

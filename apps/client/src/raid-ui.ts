@@ -266,7 +266,7 @@ export function renderRaidUI(
   const previousScroller =
     overlay.querySelector<HTMLElement>(".rc-body") ??
     overlay.querySelector<HTMLElement>(".panel-scroll") ??
-    overlay.querySelector<HTMLElement>(".rites-screen > .raid-rite-options") ??
+    overlay.querySelector<HTMLElement>(".rites-screen > .choice-cards") ??
     previousCard;
   const scrollTop =
     overlay.dataset.raidPhase === state.phase
@@ -313,7 +313,7 @@ export function renderRaidUI(
   const scroller =
     overlay.querySelector<HTMLElement>(".rc-body") ??
     overlay.querySelector<HTMLElement>(".panel-scroll") ??
-    overlay.querySelector<HTMLElement>(".rites-screen > .raid-rite-options") ??
+    overlay.querySelector<HTMLElement>(".rites-screen > .choice-cards") ??
     card;
   if (replaced && guideExpanded) {
     const extra = overlay.querySelector<HTMLDetailsElement>(
@@ -388,7 +388,7 @@ function ritesScreen(state: Snapshot, me: Fighter, kicker: string) {
     (_, i) => `<i${i < picked ? ' class="on"' : ""}></i>`,
   ).join("");
   const team = escape(t("raid.rites.team"));
-  return `<div class="rites-screen" role="dialog" aria-label="${escape(t("raid.rites.label", { n: RAID_RITE_PICKS, picked }))}"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${escape(t("raid.rites.kicker", { kicker, n: r.phase }))}</span><h2 class="rites-title">${escape(t("raid.rites.choose", { n: RAID_RITE_PICKS }))} <span class="rites-pips" aria-hidden="true">${pips}</span></h2><p class="rites-objective">${escape(raidChapterLine(r).detail)}</p></div><span class="raid-choice-timer" role="timer" aria-label="${escape(t("raid.rites.timer"))}">${LIVE_NUMBER}</span></header><div class="raid-rite-options">${raidRiteChoices(order, mine, !offers.length)}</div><footer class="rites-foot">${offers.length ? "" : `<span class="raid-rite-locked">${escape(t("raid.rites.locked"))}</span>`}${raidRiteDetails(order)}<details class="raid-team-summary"><summary>${team}</summary><div class="raid-team-builds" aria-label="${team}"></div></details></footer></div>`;
+  return `<div class="rites-screen is-choice" role="dialog" aria-label="${escape(t("raid.rites.label", { n: RAID_RITE_PICKS, picked }))}"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${escape(t("raid.rites.kicker", { kicker, n: r.phase }))}</span><h2 class="rites-title">${escape(t("raid.rites.choose", { n: RAID_RITE_PICKS }))} <span class="rites-pips" aria-hidden="true">${pips}</span></h2><p class="rites-objective">${escape(raidChapterLine(r).detail)}</p></div><span class="raid-choice-timer" role="timer" aria-label="${escape(t("raid.rites.timer"))}">${LIVE_NUMBER}</span></header>${raidRiteChoices(order, mine, !offers.length)}<footer class="rites-foot">${offers.length ? "" : `<span class="raid-rite-locked">${escape(t("raid.rites.locked"))}</span>`}${raidRiteDetails(order)}<details class="raid-team-summary"><summary>${team}</summary><div class="raid-team-builds" aria-label="${team}"></div></details></footer></div>`;
 }
 /** A small magma vent on the floor (a triangle in a dark notch). */
 function drawVent(

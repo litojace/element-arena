@@ -248,7 +248,7 @@ function roll(g: G, p: Pt, r: number, turn: number, alpha: number) {
 }
 
 /** A small sun: a face of light and eight rays, turned by `turn`. */
-function littleSun(g: G, p: Pt, r: number, turn: number, alpha: number) {
+export function littleSun(g: G, p: Pt, r: number, turn: number, alpha: number) {
   if (r < 1 || alpha <= 0) return;
   const star = (d: number, dent: number) =>
     Array.from({ length: 16 }, (_, i) => {

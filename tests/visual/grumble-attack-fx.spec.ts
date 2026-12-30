@@ -10,7 +10,7 @@ import {
 import { drawAttacksAnew } from "./boss-attacks";
 
 // Cragmuff's attacks in the real raid scene use the vector boss demo's
-// effects (grumble-attack-fx.ts), not the shared rings and spell flipbook:
+// effects (grumble-attack-fx.ts), not the shared rings:
 // stones and the meteor in the air before they land, then dust, cracks,
 // debris, geysers. The server's own combat runs in the page
 // (boss-combat-demo.ts); each 1/30 s server step waits for a drawn frame,
@@ -65,9 +65,6 @@ const drawn = (page: Page) =>
       .getScenes(true)
       .flatMap((s: any) => s.children.list);
     return {
-      flipbook: list.filter(
-        (o: any) => o.name === "boss-spell-flipbook" && o.visible,
-      ).length,
       sprites: list.filter(
         (o: any) =>
           o.type === "Image" &&
@@ -117,7 +114,6 @@ test("Cragmuff's attacks use the demo's effects, before and as they land", async
       // As it lands, and a little after.
       await run(page, 0.45);
       const hit = await drawn(page);
-      expect(hit.flipbook, kind).toBe(0);
       expect(hit.sprites, kind).toBeGreaterThan(0);
       const after = await seen(page);
       if (kind === "eruption") expect(after.spikes, kind).toBeGreaterThan(0);
@@ -131,8 +127,6 @@ test("Cragmuff's attacks use the demo's effects, before and as they land", async
         await snap(page, info, "grumble-charge-stop");
       }
       await run(page, kind === "charge" ? 0.6 : 1.2);
-      // The old shared flipbook never shows for this boss.
-      expect((await drawn(page)).flipbook, kind).toBe(0);
     }
     // A raider behind the middle pillar: the stones that fly at it stop at its footprint.
     await page.evaluate(() => {
@@ -163,7 +157,6 @@ test("Cragmuff's attacks use the demo's effects, before and as they land", async
       (window as any).__combat.cast("slam");
     });
     await run(page, (await untilHit(page)) + 0.2);
-    expect((await drawn(page)).flipbook).toBe(0);
     await snap(page, info, "grumble-slam-phase3");
     expect(errors).toEqual([]);
   } finally {
@@ -195,7 +188,6 @@ test("Cragmuff's own moments: the roar, a hit's tufts, the stagger and its death
       }, change);
       await run(page, wait);
       const now = await drawn(page);
-      expect(now.flipbook, name).toBe(0);
       // A hit's chips are drawn shapes only; the others raise dust or glow.
       if (name !== "hurt") expect(now.sprites, name).toBeGreaterThan(0);
       await snap(page, info, `grumble-moment-${name}`);

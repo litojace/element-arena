@@ -1905,7 +1905,7 @@ test("a tap on the Lobby's background closes the open screen", async ({
 
 // The Spire's news (spire-nudge.ts): since 6 Dec 2026 the Lobby has no
 // Spire card and no Raids on the rail; raids and the Spire open from PLAY.
-// While something is new (here: the Spire just opened by a Cragmuff clear)
+// While something is new (here: a Spire nobody has climbed yet)
 // PLAY's Spire tile says New; opening the Spire's page puts the news out,
 // on this device and after a reload.
 const SPIRE_OPEN = {

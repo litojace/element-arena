@@ -33,6 +33,7 @@
  * and tests only: clients can't ask for a variant). The dream and the
  * awake pad stay secrets: only `dreamFor` hands a raider what they may see.
  */
+import { aloneHit } from "./ascendant-alone-hits.js";
 import { raidJitter } from "./raid.js";
 import { SomnaraArena } from "./raid-somnara.js";
 import {
@@ -225,6 +226,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
       return (
         base *
         A.damage[size - 1] *
+        aloneHit(A.aloneHits, this.raid.partySize, this.hitBy) *
         (1 + A.partyDamage * Math.max(0, this.raid.partySize - 1))
       );
     }

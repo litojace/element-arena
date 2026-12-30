@@ -48,7 +48,7 @@ test("a purchase begun at the old price is refused, and the Shop shows the new o
   await expect(page.locator("[data-fit-buy]")).toContainText(AFTER);
   await snap(page, info, "price-start-refused");
   await buy(page, AFTER);
-  await expect(page.locator("#toast")).toContainText("Blue Flame is yours");
+  await expect(page.locator(".bought-name")).toHaveText("Blue Flame");
   expect(await bought(page)).toEqual([
     ["buy", "cindrake-blue-flame", 1200],
     ["buy", "cindrake-blue-flame", 1360],

@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { openPlaza, settle, snap } from "./helpers";
+import { dismissBought, openPlaza, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { shopServer } from "./shop-server";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
@@ -312,7 +312,10 @@ for (const size of SIZES.filter((s) => !isTablet(s)))
     await expect(page.locator("#account-coins")).toContainText("1,140");
     await snap(page, info, `plaza-shop-${size.name}-bought`);
 
-    // Escape closes it; the Plaza's buttons come back.
+    // Escape closes the Shop, once the bought popup is gone; the Plaza's
+    // buttons come back.
+    await dismissBought(page);
+    await expect(shop).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator(".plaza-layer .ui-panel")).toHaveCount(0);
     await expect(page.locator(".plaza-layer .pz-left")).toBeVisible();
@@ -375,6 +378,13 @@ for (const size of SIZES.filter(isTablet))
           await wordsInside(page, id),
           `${id}: its words inside it`,
         ).toBeGreaterThanOrEqual(4);
+      // The next shower's "where" is as low as its letters: a box that cut
+      // there took the foot of their ink edge. Read from the style, since the
+      // scene moving behind it keeps marksCut from judging it most times.
+      await expect(page.locator(".pz-event.soon small")).toHaveCSS(
+        "overflow",
+        "visible",
+      );
       const name = `plaza-words-${size.name}-${lang}`;
       await snap(page, info, name);
       await expectMarksWhole(page, name);

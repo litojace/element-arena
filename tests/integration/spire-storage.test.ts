@@ -1,5 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
+import { spireItemsAt } from "../../packages/shared/src/spire-items";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import {
   spireStartFrom,
@@ -16,6 +17,11 @@ const ana = "00000000-0000-4000-8000-0000000051a1";
 const bo = "00000000-0000-4000-8000-0000000051a2";
 const run = (n: number) =>
   `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+/** What a floor's first clear gives, as the game's own list says. */
+const prizes = (floor: number) =>
+  spireItemsAt(floor)
+    .map((i) => i.id)
+    .sort();
 const as = (id: string) =>
   db.exec(
     `reset role;select set_config('request.jwt.claim.sub','${id}',false);set role authenticated;`,
@@ -179,7 +185,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 10,
       coins: 120,
       titles: ["Earthshaker of the Spire"],
-      items: [],
+      items: prizes(10),
     },
   ]);
   // A second clear of the Ascendant pays nothing more.
@@ -207,7 +213,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 20,
       coins: 200,
       titles: ["Tidecaller of the Spire"],
-      items: [],
+      items: prizes(20),
     },
   ]);
   expect(await balance(ana)).toBe(
@@ -234,7 +240,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 30,
       coins: 250,
       titles: ["Lanternbane of the Spire"],
-      items: [],
+      items: prizes(30),
     },
   ]);
   // A second clear of the Ascendant Inkpurr pays nothing more.
@@ -265,7 +271,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 40,
       coins: 300,
       titles: ["Dreambreaker of the Spire"],
-      items: [],
+      items: prizes(40),
     },
   ]);
   // A second clear of the Ascendant Snoozaku pays nothing more.
@@ -296,7 +302,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 50,
       coins: 350,
       titles: ["Sunbreaker of the Spire"],
-      items: [],
+      items: prizes(50),
     },
   ]);
   // A second clear of the Ascendant Prismell pays nothing more.
@@ -327,7 +333,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 60,
       coins: 400,
       titles: ["Flamebreaker of the Spire"],
-      items: [],
+      items: prizes(60),
     },
   ]);
   // A second clear of the Ascendant Lumiwick pays nothing more.
@@ -358,7 +364,7 @@ it("pays floor 10's title once, and opens checkpoint 11 (zone 2)", async () => {
       floor: 70,
       coins: 500,
       titles: ["Stormbreaker of the Spire"],
-      items: [],
+      items: prizes(70),
     },
   ]);
   // A second clear of the Ascendant Storm Twins pays nothing more.

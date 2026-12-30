@@ -55,7 +55,7 @@ function petals(
 }
 
 /** The half of the sun that is up, a crown of short rays round it. */
-function sun(
+export function sun(
   fx: Fx,
   x: number,
   floor: number,

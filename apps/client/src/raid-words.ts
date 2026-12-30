@@ -146,6 +146,9 @@ export const riteName = (id: RaidRite) =>
   translated(`raid.rite.${id}`, RAID_RITES[id].name);
 export const riteText = (id: RaidRite) =>
   translated(`raid.rite.${id}.text`, RAID_RITES[id].text);
+/** What it does in one breath, for its card; the details have it in full. */
+export const riteShort = (id: RaidRite) =>
+  translated(`raid.rites.short.${id}`, RAID_RITES[id].text);
 
 /** A team signal's words (the third one is each boss's own). */
 export function raidPing(kind: RaidPingKind, boss: RaidBossId = "grumblecrag") {

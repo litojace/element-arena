@@ -13,6 +13,7 @@ import { drawLance, LANCE_LIFE, lanceWarning } from "./lance";
 import { drawMoment, MOMENT_LIFE } from "./moments";
 import { drawRelay } from "./relay";
 import { drawScramble } from "./scramble";
+import { drawSinge } from "./singe";
 import {
   cagesOf,
   CLEARED_LIFE,
@@ -71,6 +72,7 @@ export function drawPrismellSkills(
   clock: number,
 ) {
   drawRelay(stage, clock);
+  drawSinge(stage, clock);
   drawScramble(stage);
   drawAttacks(stage, ATTACKS, landings, casts, clock);
   for (const g of vanished.follow(

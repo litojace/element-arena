@@ -105,7 +105,7 @@ it.each(["briefing", "intermission"])(
               // large text size).
               selector === ".rc-body" && phase !== "intermission"
               ? scroller
-              : selector === ".rites-screen > .raid-rite-options" &&
+              : selector === ".rites-screen > .choice-cards" &&
                   phase === "intermission"
                 ? scroller
                 : null,

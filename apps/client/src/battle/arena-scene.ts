@@ -146,6 +146,7 @@ import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { BATTLE_SHADOW_FLAT, SHADOW_HALF } from "./fighter-shadow";
 import { FighterShadows } from "./fighter-shadow-layer";
 import { MossRing } from "./moss-ring";
+import { SpireRareMarks } from "./spire-rare-fx";
 import { SteadyFacing } from "./steady-facing";
 import { drawPassiveCount } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
@@ -1034,6 +1035,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Rooted, frozen and confused, drawn on whoever is. */
   private statusMarks!: StatusMarks;
   private mossRing = new MossRing();
+  private rareMarks = new SpireRareMarks();
   private steadyFacing = new SteadyFacing();
   /** Orbs grow in when they appear and fade where they were when taken. */
   private orbFades = new PresenceFades(150, 150);
@@ -1445,7 +1447,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (state?.raid) {
       kit.queueBossArt(this, state.raid.boss);
       kit.queueBossPage(this, state.raid.boss, kit.bossLookOf(state.raid));
-      kit.queueBossSpellArt(this);
       kit.queueBossSkillSheet(this, state.raid.boss, battleQuality.current());
     }
     // Only the fighters in this room: the rest load if they ever appear.
@@ -2670,6 +2671,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Marks of fighters no longer drawn (gone, or a new match) are dropped.
     this.statusFades.prune(_time - 3000);
     this.mossRing.prune(_time - 3000);
+    this.rareMarks.prune(_time - 3000);
     this.statusMarks.begin(_time);
     // Everyone first: a line to another fighter ends where that one is now.
     for (const p of state.players)
@@ -2771,6 +2773,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         // Yours at every level, as the rest of what you wear.
         livingLights: p.id === myId || battleQuality.knobs().livingLights,
         plain: !kit.fxFor(this).lavish,
+        noBackRow: !battleQuality.knobs().backRows,
         // Pushed, it slides on still feet, whatever its thumb says.
         speed: pushed ? 0 : speed,
         angle: p.angle,
@@ -3448,6 +3451,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         });
         drawPassiveCount(fx, counter, { moss: stacks });
       }
+      const wearer = { ...counter, id: p.id, y: y - jump, angle: p.angle };
+      const rares = state.raid?.spire?.rares?.[p.id];
+      this.rareMarks.draw(fx, { ...wearer, passive, now: _time }, rares);
       if (state.gems && serverPlayer.hp > 0)
         drawCarriedGems(g, viewer, serverPlayer, counter, state.story?.stageId);
       let label = this.labels.get(p.id);

@@ -173,6 +173,7 @@ import {
   startStartupCurtain,
   type StartupStage,
 } from "./startup-curtain";
+import { welcomeDeckPainted } from "./welcome-deck/deck";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";
@@ -313,7 +314,6 @@ import {
   pressAction,
   refreshControlLabels,
   releaseAction,
-  riteMarkup,
   setLabelState,
   skillsText,
   stopControls,
@@ -1565,7 +1565,6 @@ const battleHudDeps = {
   toast,
   request,
   cooldownLeft,
-  riteMarkup,
   keyText,
   briefKeys,
   refreshControlLabels,
@@ -1621,7 +1620,9 @@ function startupStage(): StartupStage {
     const status = screen.split(":")[1];
     if (status === "loading")
       return accountsUI?.account ? "profile" : "account";
-    return status === "connecting" ? "connecting" : "gate";
+    if (status === "connecting") return "connecting";
+    // Never a front door with half its scene.
+    return welcomeDeckPainted() ? "gate" : "account";
   }
   if (screen || document.body.classList.contains("battle-active"))
     return accountsUI?.fromCopy ? "provisional" : "scene";

@@ -4,7 +4,6 @@ import {
   abilityArtwork,
   abilityIcon,
 } from "../../apps/client/src/ability-icons";
-import { SKILL_ART_NAMES } from "../../apps/client/src/skill-art";
 it("gives all ninety basic attacks and skills explicit artwork", () => {
   const names = Object.values(CHARACTERS).flatMap((c) =>
     [c.basic, ...c.skills].map((a) => a.name),
@@ -15,8 +14,9 @@ it("gives all ninety basic attacks and skills explicit artwork", () => {
   expect(
     new Set(names.map((name) => abilityArtwork[name].art)).size,
   ).toBeGreaterThan(30);
-  // Every move has its own illustrated scene.
-  for (const name of names) expect(SKILL_ART_NAMES, name).toContain(name);
+  // Every move has its own painted tile.
+  for (const name of names)
+    expect(abilityIcon(name), name).toContain(`data-skill-art="${name}"`);
   expect(new Set(names.map((name) => abilityIcon(name))).size).toBe(
     names.length,
   );

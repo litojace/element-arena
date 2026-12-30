@@ -278,7 +278,9 @@ describe("the Ascendant tier", () => {
       const a = arena(size);
       for (const [kind, base] of Object.entries(kit))
         expect(
-          base * a.bossDamage(),
+          base *
+            a.bossDamage() *
+            ((size === 1 && A.aloneHits[kind as RaidAttack]) || 1),
           `${kind} with ${size}`,
         ).toBeLessThanOrEqual(0.6 * frail);
     }
@@ -989,10 +991,10 @@ describe("Twin Rush alone", () => {
 });
 
 describe("overlap and the safe-spot rule", () => {
-  it("chapter 1 (or alone): nothing starts while a Mirror Charge runs", () => {
+  it("chapter 1: nothing starts while a Mirror Charge runs", () => {
     for (const [size, phase] of [
       [2, 1],
-      [1, 3],
+      [1, 1],
     ]) {
       const a = arena(size, phase);
       cast(a, "mirror-charge", a.heroes()[0]);
@@ -1000,23 +1002,46 @@ describe("overlap and the safe-spot rule", () => {
         expect(a.allows(kind), `${size} ${phase} ${kind}`).toBe(false);
     }
   });
-  it("from chapter 2 with two raiders up: anything but Polarity, Short Circuit or another charge", () => {
-    const a = arena(2, 2);
+  it.each([
+    ["from chapter 2 with two raiders up", 2, 2],
+    ["from chapter 2 alone", 1, 2],
+  ])(
+    "%s: anything but Polarity, Short Circuit or another charge",
+    (_, size, phase) => {
+      const a = arena(size, phase);
+      cast(a, "mirror-charge", a.heroes()[0]);
+      for (const kind of [
+        "chain-lightning",
+        "static-field",
+        "thunderclap",
+        "link-beam",
+        "twin-rush",
+      ] as RaidAttack[])
+        expect(a.allows(kind), kind).toBe(true);
+      for (const kind of [
+        "polarity",
+        "short-circuit",
+        "mirror-charge",
+      ] as RaidAttack[])
+        expect(a.allows(kind), kind).toBe(false);
+    },
+  );
+  it("the last raider standing of a party meets what they did before", () => {
+    const a = arena(2, 3);
     cast(a, "mirror-charge", a.heroes()[0]);
-    for (const kind of [
-      "chain-lightning",
-      "static-field",
-      "thunderclap",
-      "link-beam",
-      "twin-rush",
-    ] as RaidAttack[])
-      expect(a.allows(kind), kind).toBe(true);
-    for (const kind of [
-      "polarity",
-      "short-circuit",
-      "mirror-charge",
-    ] as RaidAttack[])
-      expect(a.allows(kind), kind).toBe(false);
+    a.heroes()[1].hp = 0;
+    expect(a.allows("thunderclap")).toBe(false);
+  });
+  it("alone, both twins clap from chapter 2", () => {
+    const claps = (phase: number) => {
+      const a = arena(1, phase),
+        [fizz] = a.pair(),
+        p = a.heroes()[0];
+      place(p, fizz.x - 90, fizz.y);
+      return cast(a, "thunderclap", p).map((w) => w.casterId);
+    };
+    expect(new Set(claps(1)).size).toBe(1);
+    expect(new Set(claps(2)).size).toBe(2);
   });
   it("an attack that would leave no safe spot with what is live waits until it landed", () => {
     const a = arena(1, 2);
@@ -1104,4 +1129,82 @@ describe("whole raids keep the honesty rules", () => {
       // knocked or pulled under the controls, a twin is back out at once
       expect(under / ticks).toBeLessThan(0.01);
     });
+});
+
+describe("a lone raider's heavier hits (aloneHits)", () => {
+  const rush = (size: number, form: "ascendant" | "raid") => {
+    const a = arena(size, 1, form),
+      inside = a as unknown as { hitBy?: RaidAttack };
+    inside.hitBy = "twin-rush";
+    const hit = a.bossDamage();
+    inside.hitBy = "polarity";
+    return hit / a.bossDamage();
+  };
+  it("are for what can be dodged, alone, in the Spire only", () => {
+    expect(rush(1, "ascendant")).toBeCloseTo(A.aloneHits["twin-rush"]!, 5);
+    expect(rush(2, "ascendant")).toBe(1);
+    expect(rush(1, "raid")).toBe(1);
+  });
+});
+
+describe("an attack that reaches nobody", () => {
+  /** What is drawn when `kind` is called with the raider `away` px off. */
+  const drawn = (
+    kind: RaidAttack,
+    size: number,
+    form: "ascendant" | "raid",
+    away: number,
+  ) => {
+    const a = arena(size, 1, form),
+      [fizz, crackle] = a.twins(),
+      p = a.heroes()[0];
+    place(fizz, 900, 400);
+    place(crackle, 900, 500);
+    place(p, 900 - away, 450);
+    cast(a, kind, p);
+    return new Set(a.raid.warnings.map((w: RaidWarning) => w.kind));
+  };
+  for (const kind of ["thunderclap", "link-beam"] as const) {
+    it(`${kind} is a Twin Rush for a climber alone who stands off`, () => {
+      expect(drawn(kind, 1, "ascendant", 450)).toEqual(new Set(["twin-rush"]));
+    });
+    it(`${kind} stays itself up close, for a party and in the raid`, () => {
+      expect(drawn(kind, 1, "ascendant", 90).has(kind)).toBe(true);
+      expect(drawn(kind, 2, "ascendant", 450).has(kind)).toBe(true);
+      expect(drawn(kind, 1, "raid", 450).has(kind)).toBe(true);
+    });
+  }
+});
+
+describe("Chain Lightning", () => {
+  /** The marked raider, the slowest, walks straight out once the ring stops. */
+  const struck = (size: number, form: "ascendant" | "raid", walks = true) => {
+    const a = arena(size, 1, form),
+      p = a.heroes()[0];
+    p.character = "terradon"; // (Voltkit drinks it.)
+    p.hp = CHARACTERS.terradon.health;
+    place(p, 740, 300);
+    const [ring] = cast(a, "chain-lightning", p),
+      stops = ring.at - A.chainAlone.settles + RAID_REACTION;
+    while (a.raid.warnings.includes(ring)) {
+      if (walks && a.time >= stops) p.x += RAID_SLOWEST_SPEED * DT;
+      run(a, DT / 2);
+    }
+    return p.hp < CHARACTERS.terradon.health;
+  };
+  it("alone, can be walked out of once its ring stops, by the slowest", () => {
+    expect(struck(1, "ascendant")).toBe(false);
+    expect(struck(1, "ascendant", false)).toBe(true);
+  });
+  it("in a party, and in the raid, strikes whoever it marked, as it did", () => {
+    expect(struck(2, "ascendant")).toBe(true);
+    expect(struck(1, "raid")).toBe(true);
+  });
+  it("alone, both twins throw one from chapter 2", () => {
+    const thrown = (phase: number) => {
+      const a = arena(1, phase);
+      return cast(a, "chain-lightning", a.heroes()[0]).length;
+    };
+    expect([thrown(1), thrown(2)]).toEqual([1, 2]);
+  });
 });

@@ -24,8 +24,9 @@ points are in `apps/client/src/boss-frames.ts`.
 
 The former painted combat atlases and unused articulated/directional/whole
 source PNGs have been removed, along with their obsolete exporters. Their
-history remains in Git. Spell flipbooks, floor artwork, frame metadata and
-active procedural renderers are retained because they are still used.
+history remains in Git, as does the shared spell flipbook's (29 Dec: every
+attack is drawn anew, and no fight showed it). Floor artwork, frame metadata
+and active procedural renderers are retained because they are still used.
 
 ## Combat renderer status
 

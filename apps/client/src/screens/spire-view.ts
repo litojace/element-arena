@@ -3,15 +3,16 @@
  * its page (Climb · Floors · Blessings). Markup only: spire-model.ts derives
  * floor data, raid-hall.ts handles interaction, and spire.css handles layout.
  *
- * The Spire opens with a Cragmuff clear (the server checks it again before
- * a climb starts). One climb is one zone: you pick the zone on the Climb tab
- * (zone 1 always, a later zone once you reached its first floor), the climb
- * starts at its first floor and saves each floor as it is cleared.
+ * The Spire's first floors are open to everyone; those above need a Cragmuff
+ * clear (spire-gate.ts; the server checks it again before a climb starts).
+ * One climb is one zone: you pick the zone on the Climb tab (zone 1 always, a
+ * later zone once you reached its first floor), the climb starts at its first
+ * floor and saves each floor as it is cleared.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   SPIRE_BLESSINGS,
-  SPIRE_BLESSING_IDS,
+  SPIRE_COMMON_IDS,
   SPIRE_BUILT_TOP,
   SPIRE_ROLES,
   SPIRE_SEATS,
@@ -25,6 +26,8 @@ import {
   spireBlessingAmount,
   spireBlessingLine,
   spireBlessingName,
+  spirePairName,
+  spirePairText,
   spireBlessingTag,
   spireFloorName,
   spireRoleName,
@@ -33,7 +36,12 @@ import {
 import { elementIcon } from "../element-icons";
 import { fighterPortrait } from "../fighter-art";
 import { menuIcon } from "../menu-icons";
-import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
+import { blessingTile } from "../skill-tiles";
+import { SPIRE_COLOR } from "../spire-art";
+import {
+  SPIRE_PAIRS,
+  SPIRE_RARE_IDS,
+} from "../../../../packages/shared/src/spire-rares";
 import { raidMasthead } from "./raid-masthead";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { RAID_PORTRAIT } from "../raid-splash-art";
@@ -396,18 +404,35 @@ function floorsTab(model: SpireModel) {
     })
     .join("")}`;
 }
+/** A codex row: a blessing's picture, name, what it does and how it stacks. */
+const codexRow = (picture: string, name: string, text: string, foot: string) =>
+  `<span class="sp-blessing-icon">${picture}</span><span class="sp-blessing-text"><b>${esc(name)}</b><small class="ui-note">${esc(text)}</small><small class="sp-stacks">${esc(foot)}</small></span>`;
 function blessingsTab() {
-  const cards = SPIRE_BLESSING_IDS.map((id) => {
+  const cards = SPIRE_COMMON_IDS.map((id) => {
     const b = SPIRE_BLESSINGS[id];
-    const values = b.values.map((v) => spireBlessingAmount(id, v)).join(" → ");
+    // Its steps stay on one line ("10% → 17% → 22%").
+    const values = b.values
+      .map((v) => spireBlessingAmount(id, v))
+      .join(" → ")
+      .replaceAll(" ", "\u00a0");
     const stacks = t("spire.blessings.stacks", {
       tag: spireBlessingTag(id),
       n: b.values.length,
       values,
     });
-    return `<div class="sp-blessing" data-spire-blessing-info="${id}"><span class="sp-blessing-icon">${spireBlessingIcon(id)}</span><span class="sp-blessing-text"><b>${esc(spireBlessingName(id))}</b><small class="ui-note">${esc(spireBlessingLine(id, 0))}</small><small class="sp-stacks">${esc(stacks)}</small></span></div>`;
+    return `<div class="sp-blessing" data-spire-blessing-info="${id}">${codexRow(blessingTile(id), spireBlessingName(id), spireBlessingLine(id), stacks)}</div>`;
   }).join("");
-  return `<p class="ui-note">${t("spire.blessings.note")}</p><div class="sp-blessings">${cards}</div>`;
+  const rares = SPIRE_RARE_IDS.map(
+    (id) =>
+      `<div class="sp-blessing is-rare" data-spire-blessing-info="${id}">${codexRow(blessingTile(id), spireBlessingName(id), spireBlessingLine(id), spireBlessingTag(id))}</div>`,
+  ).join("");
+  const pairs = SPIRE_PAIRS.map(
+    (p) =>
+      `<div class="sp-blessing is-pair" data-spire-pair="${p.id}">${codexRow(`${blessingTile(p.common)}${blessingTile(p.rare)}`, spirePairName(p.id), spirePairText(p.id), `${spireBlessingName(p.common)} + ${spireBlessingName(p.rare)}`)}</div>`,
+  ).join("");
+  const part = (title: string, note: string, rows: string) =>
+    `<h3 class="ui-h sp-zone-head">${esc(title)}</h3><p class="ui-note">${esc(note)}</p><div class="sp-blessings">${rows}</div>`;
+  return `<p class="ui-note">${t("spire.blessings.note")}</p><div class="sp-blessings">${cards}</div>${part(t("spire.blessings.rares"), t("spire.blessings.raresNote"), rares)}${part(t("spire.blessings.combos"), t("spire.blessings.combosNote"), pairs)}`;
 }
 function stage(model: SpireModel) {
   const { highest, checkpoint, cleared, next, total, activeGroup } = model;
@@ -475,7 +500,7 @@ export function spireMarkup(
   );
   const foot = actionBar(
     s.ok
-      ? `${mode}<small class="ui-note rh-foot-note">${esc(s.note)}</small>`
+      ? `${mode}<small class="ui-note rh-foot-note${s.gated ? " is-gate" : ""}">${esc(s.note)}</small>`
       : `<small class="ui-note rh-foot-note is-reason" role="status">${esc(s.reason)}</small>`,
     actions(
       button(

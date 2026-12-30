@@ -1,13 +1,11 @@
 import { expect, test, type Page, type Locator } from "@playwright/test";
-import { askReducedMotion, snap } from "./helpers";
+import { snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /**
- * Poster's title screen (owner, 27 Nov 2026): one compact MENU keeps the five tools, and the cover's sunburst turns once in 100 s. That turn is the
- * one animation in Poster that runs for ever (docs/ui-themes.md), so these
- * tests say where it runs and where it stops: on the title screen only, on
- * a layer of its own that only turns, still with Reduce motion and on Low
- * graphics, and gone with the title screen.
+ * Poster's front door (owner, 27 Nov 2026): one compact MENU keeps the five
+ * tools, on the title and beside the sign-in form. The scene behind them:
+ * welcome-deck.spec.ts.
  */
 async function openTitle(page: Page, graphics = "high") {
   const errors: string[] = [];
@@ -46,7 +44,7 @@ async function connect(page: Page) {
     .toBe(true);
 }
 /**
- * MENU is the front door's settings: a bare gear and word on the cover
+ * MENU is the front door's settings: a bare gear and word on the sky
  * (docs/ui-themes.md, "Bare icons"; owner, 28 Nov), no block behind it,
  * still a 44 px box to tap.
  */
@@ -74,38 +72,7 @@ async function expectBareMenu(menu: Locator) {
     wordEdge: true,
   });
 }
-/** The rays' layer: how it is animated, and whether it covers the screen. */
-const rays = (page: Page) =>
-  page.evaluate(() => {
-    const backdrop = document.querySelector(".welcome-gate .gate-backdrop")!;
-    const layer = getComputedStyle(backdrop, "::before");
-    const gate = backdrop.getBoundingClientRect();
-    const cs = getComputedStyle(backdrop.closest(".welcome-gate")!);
-    const x = parseFloat(cs.getPropertyValue("--cover-x")) * gate.width;
-    const y = parseFloat(cs.getPropertyValue("--cover-y")) * gate.height;
-    const scale = layer.scale === "none" ? 1 : parseFloat(layer.scale);
-    return {
-      there: layer.content !== "none",
-      name: layer.animationName,
-      seconds: parseFloat(layer.animationDuration),
-      count: layer.animationIterationCount,
-      // A circle of this radius, round where the rays meet, is covered at
-      // every angle; the farthest corner must lie inside it.
-      radius: (parseFloat(layer.width) * scale) / 2,
-      farthest: Math.max(
-        Math.hypot(x, y),
-        Math.hypot(gate.width - x, y),
-        Math.hypot(x, gate.height - y),
-        Math.hypot(gate.width - x, gate.height - y),
-      ),
-      // What moves is the layer alone: no animation on the page's colours.
-      moves: document
-        .getAnimations()
-        .map((a) => (a as CSSAnimation).animationName),
-    };
-  });
-
-/** The tool text must read against its own tile, not inherit the yellow cover's ink. */
+/** The tool text must read against its own tile, not inherit the scene's cream outline. */
 const toolContrast = (tool: Locator) =>
   tool.evaluate((button) => {
     const canvas = document.createElement("canvas");
@@ -147,7 +114,7 @@ const SIZES = [
 ];
 
 for (const size of SIZES)
-  test(`Poster title at ${size.name}: compact MENU, the sunburst turns`, async ({
+  test(`Poster title at ${size.name}: compact MENU`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
@@ -179,70 +146,15 @@ for (const size of SIZES)
       await snap(page, info, `poster-tools-${size.name}`);
       await page.keyboard.press("Escape");
 
-      // The sunburst: one turn in 100 s, for ever, on a layer that reaches
-      // every corner at any angle.
-      const turning = await rays(page);
-      expect(turning.there).toBe(true);
-      expect(turning.name).toBe("poster-cover-turn");
-      expect(turning.seconds).toBe(100);
-      expect(turning.count).toBe("infinite");
-      expect(turning.radius).toBeGreaterThanOrEqual(turning.farthest);
-      expect(turning.moves.filter((n) => n === "poster-cover-turn")).toEqual([
-        "poster-cover-turn",
-      ]);
       await snap(page, info, `poster-title-${size.name}`);
-
-      // Reduce motion (Settings): it stands still.
-      await askReducedMotion(page, true);
-      await expect.poll(async () => (await rays(page)).name).toBe("none");
-      await askReducedMotion(page, false);
-      await expect
-        .poll(async () => (await rays(page)).name)
-        .toBe("poster-cover-turn");
-
-      // Into the game: the title screen leaves the page, and its turn with it.
-      await page.locator("#title-start").click();
-      await expect(page.locator("[data-title-card]")).toHaveCount(0);
-      expect(
-        await page.evaluate(() =>
-          document
-            .getAnimations()
-            .some(
-              (a) => (a as CSSAnimation).animationName === "poster-cover-turn",
-            ),
-        ),
-      ).toBe(false);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
     }
   });
 
-test("Poster title on Low graphics: the sunburst stands still", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    viewport: { width: 844, height: 390 },
-    isMobile: true,
-    hasTouch: true,
-  });
-  try {
-    const page = await context.newPage();
-    await openTitle(page, "low");
-    await expect(page.locator("html")).toHaveAttribute(
-      "data-ui-effects",
-      "light",
-    );
-    const still = await rays(page);
-    expect(still.there).toBe(true);
-    expect(still.name).toBe("none");
-  } finally {
-    await context.close();
-  }
-});
-
 for (const size of SIZES)
-  test(`Poster sign-in at ${size.name}: compact MENU on the slab, a still cover`, async ({
+  test(`Poster sign-in at ${size.name}: compact MENU`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
@@ -279,10 +191,6 @@ for (const size of SIZES)
         expect(await toolContrast(tool)).toBeGreaterThanOrEqual(4.5);
       }
       await page.keyboard.press("Escape");
-      // Behind the form the rays never move: no turning layer at all.
-      const cover = await rays(page);
-      expect(cover.there).toBe(false);
-      expect(cover.moves).not.toContain("poster-cover-turn");
       await snap(page, info, `poster-signin-${size.name}`);
     } finally {
       await context.close();

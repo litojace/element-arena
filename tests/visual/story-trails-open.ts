@@ -59,9 +59,11 @@ export async function openWorld(page: Page, lang = "en", still = true) {
 export async function goToTrail(page: Page, order: number) {
   const trail = page.locator(".wt-view");
   if (await trail.count()) await page.locator("[data-wm-back]").click();
-  await page.locator(`.wm-region[data-wm-region="${order}"]`).click();
-  // The region already picked opens at once; another shows its card.
-  if (!(await trail.count())) await page.locator("[data-wm-trail]").click();
+  const land = page.locator(`.wm-region[data-wm-region="${order}"]`);
+  // The region already picked flies off at once; another shows its card.
+  const picked = await land.evaluate((r) => r.classList.contains("is-picked"));
+  await land.click();
+  if (!picked) await page.locator("[data-wm-trail]").click();
   await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
     timeout: 15000,
   });

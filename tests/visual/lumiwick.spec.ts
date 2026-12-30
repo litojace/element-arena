@@ -323,9 +323,7 @@ test("reduced motion holds a still pose, windups included", async ({
   expect(errors).toEqual([]);
 });
 
-test("each attack lands with Lumiwick's own effects, never the shared flipbook", async ({
-  page,
-}) => {
+test("each attack lands with Lumiwick's own effects", async ({ page }) => {
   const errors = await openBossReview(page);
   await drawAttacksAnew(page, "emberwing", false);
   /** Run one attack: its warning for `dur` seconds, then its cast; collect what the floor effects drew. */
@@ -354,16 +352,9 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
         ];
         if (extra) new Function("row", "boss", extra)(row, boss);
         const seen = new Set<string>();
-        let flipbook = 0;
         const look = () => {
           for (const k of Object.keys(r.game.registry.get("lumiwick-fx") ?? {}))
             seen.add(k);
-          flipbook = Math.max(
-            flipbook,
-            row.g.scene.children.list.filter(
-              (o: any) => o.name === "boss-spell-flipbook" && o.visible,
-            ).length,
-          );
         };
         let t = t0;
         for (; t < t0 + dur - 0.02; t += 0.05) {
@@ -375,7 +366,7 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
           r.frame(1, (t += 0.05), false, ["emberwing"]);
           look();
         }
-        return { seen: [...seen].sort(), flipbook };
+        return { seen: [...seen].sort() };
       },
       { kind, dur, extra },
     );
@@ -398,7 +389,5 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
     "row.state.raid.flameRings = [{ id: 1, x: boss.x, y: boss.y, radius: 220, startedAt: 0 }]",
   );
   expect(ring.seen).toContain("shimmer");
-  for (const a of [rain, mark, gust, dive, wax, ring])
-    expect(a.flipbook).toBe(0);
   expect(errors).toEqual([]);
 });

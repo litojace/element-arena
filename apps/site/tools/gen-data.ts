@@ -62,8 +62,8 @@ mkdirSync(path.join(site, "img/skills"), { recursive: true });
 for (const c of champions)
   for (const m of [c.basic, ...c.skills, c.ultimate])
     writeFileSync(
-      path.join(site, `img/skills/${m.icon}.svg`),
-      skillIconFile(m.name)!,
+      path.join(site, `img/skills/${m.icon}.webp`),
+      skillIconFile(m.name),
     );
 
 console.log(

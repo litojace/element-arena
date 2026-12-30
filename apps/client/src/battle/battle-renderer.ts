@@ -44,6 +44,7 @@ import {
   stageMark,
   stageReady,
 } from "../results/screen/stage-keeper";
+import { dealtTilesReady, movesOf, skillTilesReady } from "../skill-tiles";
 import type Phaser from "phaser";
 import { lastPing } from "../app/app-state";
 import type { BattleRendererDeps as Deps } from "../main";
@@ -260,8 +261,12 @@ function matchWarm(s: Snapshot) {
   const recorded = matchRecordings(audio, s);
   if (!scene.petsReady() || !scene.effectsReady(s)) return false;
   if (!scene.bodiesReady(s) || scene.floorWaitsFor(s) > 0) return false;
-  // The page First Tussle's last press opens.
   const you = s.players.find(({ id }) => id === myId)?.character;
+  // The pictures on your own buttons.
+  if (you && !skillTilesReady(movesOf(you))) return false;
+  // And those on the cards a raid or the Spire deals between fights.
+  if (s.raid && !dealtTilesReady(!!s.raid.spire)) return false;
+  // The page First Tussle's last press opens.
   if (!lastPage.readyFor(s, you, { audio, redraw: renderBattle })) return false;
   // The court and the fighters the match ends on (results/screen/).
   prepareStage(s, myId);

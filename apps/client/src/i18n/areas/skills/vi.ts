@@ -418,7 +418,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.voltkit-tailwind.text": "Hồi chiêu Lượn Tĩnh Điện 12s → 8s.",
   "skills.rite.voltkit-high-voltage": "Cao Thế",
   "skills.rite.voltkit-high-voltage.text":
-    "Đường nối của Cột Thu Lôi gây 11 sát thương thay vì 8.",
+    "Đường nối của Cột Thu Lôi gây 11 sát thương thay vì 10.",
   "skills.rite.cindrake-long-breath": "Hơi Dài",
   "skills.rite.cindrake-long-breath.text":
     "Mào Lửa Bùng kéo dài 0,7s thay vì 0,5s.",

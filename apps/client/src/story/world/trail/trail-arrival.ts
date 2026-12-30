@@ -153,10 +153,16 @@ async function hop(s: ArrivalScene, i: number, ms: number) {
   setSpot(el, bend[3]);
 }
 
+/** The stop the news starts at (its index): where the view opens. */
+export function arrivalStart(s: ArrivalScene) {
+  const from = tokenFrom(s);
+  return from >= 0 ? from : Math.max(0, s.news.from);
+}
+
 /** Play the news. Resolves when it is over. */
 export async function playArrival(s: ArrivalScene) {
   const from = tokenFrom(s);
-  const start = from >= 0 ? from : Math.max(0, s.news.from);
+  const start = arrivalStart(s);
   s.pan.jump(
     centredOffset(
       s.layout.spots[start][0],

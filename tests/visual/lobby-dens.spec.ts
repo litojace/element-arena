@@ -10,6 +10,7 @@ import {
   snap,
   startPractice,
   waitHubCoverGone,
+  wearBought,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
@@ -95,15 +96,19 @@ async function openAt(
           }),
     };
   }, account);
-  const errors = await openLobby(page);
+  // There before the Lobby is: set on an open one, they move its den a moment
+  // later, on a slow machine between two looks at it (30 Dec 2026).
   if (size.inset)
-    await page.evaluate((inset) => {
-      for (const [key, value] of Object.entries(inset))
-        document.documentElement.style.setProperty(
-          `--safe-${key}`,
-          `${value}px`,
-        );
+    await page.addInitScript((inset) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(
+        `:root:root { ${Object.entries(inset)
+          .map(([key, value]) => `--safe-${key}: ${value}px;`)
+          .join(" ")} }`,
+      );
+      document.adoptedStyleSheets = [sheet];
     }, size.inset);
+  const errors = await openLobby(page);
   return { context, page, errors };
 }
 
@@ -307,6 +312,10 @@ for (const size of SIZES) {
       await expect(confirm).toContainText("840");
       await snap(page, info, `lobby-den-buy-${name}`);
       await confirm.locator("[data-ui-confirm-ok]").click();
+      // Yours, and still in the old one until you say so.
+      await expect(page.locator(".bought")).toBeVisible();
+      expect(await shownDen(page)).toBe("tree");
+      await wearBought(page);
       await expect.poll(() => shownDen(page)).toBe("roof");
       await expect(sheet.locator('[data-den="roof"]')).toHaveClass(/is-use/);
       expect(await page.evaluate(() => (window as any).__denCalls)).toEqual([

@@ -367,6 +367,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.linkBeam":
     "Dải Sét Nối — nhảy qua dải sáng; coi chừng chỗ bẻ ở cột đồng!",
   "raid.cue.chain": "Sét Chuyền — tản ra, cách nhau {distance}!",
+  "raid.cue.chainAlone": "Sét Chuyền! Vòng dừng lại là bước ra ngay!",
   "raid.cue.twinRush": "Song Sinh Lao Tới — rời cả hai làn chéo!",
   "raid.cue.thunderclap": "Sấm Vỗ — nhảy qua vòng đánh dấu hoặc bước ra!",
   "raid.cue.staticField": "Vùng Tĩnh Điện — ra khỏi vòng hoặc nhảy qua!",
@@ -378,6 +379,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.wingsBroken": "Gãy cánh rồi — trái tim lộ luôn!",
   "raid.cue.grounded": "Rơi xuống rồi — xả Tuyệt chiêu! Vũng lửa đã nhỏ lại.",
   "raid.cue.heatMark": "Dấu Nhiệt — tản xa mọi đồng đội bị đánh dấu!",
+  "raid.cue.heatMarkAlone":
+    "Dấu Nhiệt! Nó bám theo bạn, dắt nó ra chỗ trống đi.",
+  "raid.cue.heatMarkSettled": "Dấu Nhiệt dừng rồi! Ra khỏi vòng ngay!",
   "raid.cue.diveLocked":
     "Bổ nhào đã khóa — né khỏi làn và tránh vệt lửa của nó!",
   "raid.cue.hotGust": "Gió Nóng — rời khỏi hình quạt hoặc lướt ngược gió!",
@@ -548,6 +552,26 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.timer": "Thời gian chọn còn lại",
   "raid.rites.second": "giây",
   "raid.rites.seconds": "giây",
+  "raid.rites.short.grounded":
+    "Sét Chuyền dừng ở bạn. Sai Phân Cực chỉ ăn sát thương thường.",
+  "raid.rites.short.fireproof":
+    "Sàn cháy: −50% sát thương. Thắp lư nhanh gấp đôi.",
+  "raid.rites.short.polished": "Mang nắng không bị bỏng. Tầm chuyền +1,2 m.",
+  "raid.rites.short.lucid":
+    "Bong Bóng Mơ hết làm Buồn Ngủ. Luôn thấy rune đầu tiên.",
+  "raid.rites.short.shelter":
+    "Lướt để lại vòng che: đội ở gần bớt 25% sát thương, 3 giây.",
+  "raid.rites.short.sharing":
+    "Nhặt năng lượng: bạn ở gần cũng được +12 năng lượng.",
+  "raid.rites.short.core":
+    "Đánh trúng lõi lộ: +8 sát thương, mỗi giây một lần.",
+  "raid.rites.short.rescue": "Cứu bạn nhanh hơn 35%, dậy có thêm 15% máu.",
+  "raid.rites.short.courage": "Còn dưới nửa máu: +20% sát thương.",
+  "raid.rites.short.mending": "Dùng Tuyệt chiêu: đội ở gần hồi 12% máu.",
+  "raid.rites.short.footing":
+    "Bong bóng không giữ chân được bạn. Dưới nước nhanh +15%.",
+  "raid.rites.short.lamplighter":
+    "Một đòn là thắp lại đèn. Dưới ánh đèn: hồi 1% máu/giây.",
   "raid.rites.locked": "Đã chốt phù chú · đang chờ đồng đội",
   "raid.rites.team": "Phù chú của đội",
   "raid.rites.choosing": "Đang chọn phù chú",
@@ -557,34 +581,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.close": "Đóng chi tiết",
   "raid.rites.full": "Toàn bộ hiệu ứng phù chú",
   "raid.rites.growth": "Theo chương: {growth}",
-  "raid.buff.shelter.unit": "sát thương · 3s",
-  "raid.buff.shelter.trigger": "Lướt → che chắn đồng đội gần",
-  "raid.buff.sharing.unit": "năng lượng Tuyệt chiêu / người",
-  "raid.buff.sharing.trigger": "Nhặt năng lượng → chia cho đội",
-  "raid.buff.core.unit": "sát thương · 1 lần/s",
-  "raid.buff.core.trigger": "Đánh vào lõi lộ",
-  "raid.buff.rescue.unit": "máu khi hồi sinh",
-  "raid.buff.rescue.trigger": "Hồi sinh đồng đội",
-  "raid.buff.rescue.second": "tốc độ hồi sinh",
-  "raid.buff.courage.unit": "sát thương",
-  "raid.buff.courage.trigger": "Khi còn dưới 50% máu",
-  "raid.buff.mending.unit": "máu đồng đội được hồi",
-  "raid.buff.mending.trigger": "Dùng Tuyệt chiêu → hồi máu đồng đội",
-  "raid.buff.grounded.value": "KHÔNG",
-  "raid.buff.grounded.unit": "sét chuyền",
-  "raid.buff.grounded.trigger": "Sai cực: sát thương thường",
-  "raid.buff.fireproof.unit": "tốc độ thắp lư",
-  "raid.buff.fireproof.trigger": "Kháng lửa · thắp lư nhanh hơn",
-  "raid.buff.fireproof.second": "sát thương nền lửa",
-  "raid.buff.polished.unit": "tầm chuyền",
-  "raid.buff.polished.trigger": "Mang nắng không bị bỏng",
-  "raid.buff.lucid.value": "Rune 1",
-  "raid.buff.lucid.unit": "được hé lộ",
-  "raid.buff.lucid.trigger": "Bong Bóng Mơ: không Buồn Ngủ",
-  "raid.buff.footing.unit": "tốc độ dưới nước",
-  "raid.buff.footing.trigger": "Bong bóng không giữ chân được bạn",
-  "raid.buff.lamplighter.unit": "máu / giây",
-  "raid.buff.lamplighter.trigger": "1 đòn thắp đèn · hồi máu trong ánh đèn",
 
   "raid.paused.title": "Một đồng đội bị mất kết nối",
   "raid.paused.text": "Raid tạm dừng trong lúc họ kết nối lại.",

@@ -378,6 +378,19 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
 }
 
 /**
+ * What takes the focus when a sheet that asks something opens: its answer, for
+ * Enter. On a touch screen the sheet itself:
+ * after typing (a name), the browser shows the keyboard's focus ring on a
+ * button focused by code, to a player who only taps. Tab still goes to the
+ * buttons from there.
+ */
+export function focusSheet(sheet: HTMLElement, answer: HTMLElement | null) {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (touch) sheet.tabIndex = -1;
+  (touch ? sheet : answer)?.focus({ preventScroll: true });
+}
+
+/**
  * Ask before spending. Resolves true on the confirm button, false on Cancel,
  * Escape or a tap outside. The amounts shown are a preview: the server sets
  * the price and checks the balance when the purchase is sent.
@@ -396,10 +409,11 @@ export function askConfirm(
     const scrim = wrap.firstElementChild as HTMLElement;
     const done = (answer: boolean) => {
       document.removeEventListener("keydown", onKey, true);
-      // The answer counts at once; the dialog then fades and sinks away.
+      // The answer counts at once; the dialog then fades and sinks away. It
+      // still takes taps until it is gone: a double tap's second one landed
+      // on whatever the button had covered (a tile behind it opened).
       scrim.removeAttribute("data-ui-confirm");
       scrim.dataset.uiLeaving = "";
-      scrim.style.pointerEvents = "none";
       scrim
         .querySelectorAll("[data-ui-confirm-ok], [data-ui-cancel]")
         .forEach((el) => {
@@ -426,7 +440,7 @@ export function askConfirm(
       } else if (event.key === "Tab") {
         // Keep focus inside the dialog.
         const stops = Array.from(
-          scrim.querySelectorAll<HTMLElement>("button, input"),
+          scrim.querySelectorAll<HTMLElement>("button:enabled, input"),
         );
         const i = stops.indexOf(document.activeElement as HTMLElement);
         const next = event.shiftKey ? i - 1 : i + 1;
@@ -435,6 +449,7 @@ export function askConfirm(
       }
     };
     scrim.addEventListener("click", (event) => {
+      if ("uiLeaving" in scrim.dataset) return;
       const t = event.target as Element;
       if (t === scrim || t.closest("[data-ui-cancel]")) done(false);
       else if (t.closest("[data-ui-confirm-ok]")) done(true);
@@ -443,9 +458,15 @@ export function askConfirm(
     host.append(scrim);
     // The backdrop fades in and the dialog pops up from just below.
     fadeIn([scrim]);
-    const modal = scrim.querySelector(".ui-modal");
-    if (modal)
-      enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
-    scrim.querySelector<HTMLElement>("[data-ui-confirm-ok]")?.focus();
+    const modal = scrim.querySelector<HTMLElement>(".ui-modal");
+    if (!modal) return;
+    enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
+    // Cancel, when the other can't be pressed.
+    focusSheet(
+      modal,
+      scrim.querySelector(
+        o.blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
+      ),
+    );
   });
 }

@@ -51,6 +51,44 @@ Do not publish unfinished floors merely to preview their UI.
 - **The highest floor's badge** (`apps/client/src/spire/badge.ts`): the
   Lobby, your card and a friend's card, in `--mode-spire`.
 
+## Blessings, golden ones and pairs
+
+- **Data:** the ordinary ones in `packages/shared/src/spire.ts`
+  (`SPIRE_BLESSINGS`); the six golden ones ("rare" in the code), their
+  numbers and the three pairs in `packages/shared/src/spire-rares.ts`. A
+  golden one is held once, and everything ends with the climb.
+- **Who is dealt what** (`packages/shared/src/spire-offers.ts`): one card in
+  each choice fits what the climber holds; a pair's missing half is dealt
+  until it is taken; after a zone's elite all three are golden (or every
+  golden one left, for whoever already holds most of them). No card that
+  would do nothing is dealt: Rally to someone climbing alone, Overflow to a
+  kit that never heals, Buddy System without a pet.
+- **What they do in a fight:** `apps/server/src/spire-rares.ts`. The buddy
+  stays inside the pets' own rule: never against people.
+- **Older apps** never get a golden id: an app says which ones it knows as it
+  connects (`SPIRE_RARES_VERSION`, `raresKnown`), and a seat that didn't is
+  dealt ordinary cards. Raise the version with every new golden id.
+- **The look:** the drawings in `apps/client/src/skill-things/blessings.ts` and
+  `blessing-rares.ts` (painted once: [skill-tiles.md](skill-tiles.md)), the card
+  in `spire-ui.ts` with its pair line in `spire/rare-card.ts`, the effects in `apps/client/src/battle/spire-rare-fx.ts`.
+
+## Measure a climb, not a floor
+
+The goals, the method and which number to turn: [spire-climbs.md](spire-climbs.md).
+
+`scripts/balance/spire-climb.ts <level> <sizes> <climbs> [zones]` plays whole
+climbs with the bots, from a zone's first floor to its boss, with the second
+try and the cards. `SPIRE_CLIMB_PICKS=person` picks cards as a person would,
+`random` shows what each card is worth. `spire-climb-report.ts` compares two
+sets of runs; `spire-climb-why.ts` names the attacks behind the falls and the
+boss's health left. Read those before turning a number: mend an attack that
+can't be dodged first, change health last.
+
+What one card is worth: play the same climbs without it and with it held from
+the start (`SPIRE_CLIMB_HOLD=<blessing>`, same seeds, `random` picks), then
+`spire-card-worth.ts <without> <with>...`. A half of a pair makes the dealer
+offer its other half, so a rare card is measured with what it brings along.
+
 ## Prizes only the Spire gives
 
 `packages/shared/src/spire-items.ts` lists them, with the floor each belongs
@@ -59,6 +97,19 @@ to. One stays hidden and is not given until its art is in: draw it, set
 `public.arena_spire_open_item('<id>')`, all in one pull request. The
 migration also gives it to everyone already past its floor.
 `nextSpirePrize(highestFloor)` answers which one comes next.
+
+All seven are out. They share the tower on the Spire's poster (cream and
+violet stone, gold rails, lit windows, clouds below) and grow with the climb:
+
+| Floor | Prize                            | Rarity    | Drawn in                                           |
+| ----- | -------------------------------- | --------- | -------------------------------------------------- |
+| 10    | Stairwell frame                  | Rare      | `scripts/spire-frames/stairwell.mjs`               |
+| 20    | Tiny Climber, for all three pets | Epic      | `apps/client/src/pets/tiny-climber.ts`             |
+| 30    | Going Up entrance                | Epic      | `apps/client/src/skins/signature/going-up.ts`      |
+| 40    | Rooftop aura                     | Epic      | `apps/client/src/skins/auras/rooftop.ts`           |
+| 50    | Guard of Honor victory           | Legendary | `skins/signature/honor-guard.ts`, `honor-armor.ts` |
+| 60    | Top Floor frame                  | Legendary | `scripts/spire-frames/top-floor.mjs`               |
+| 70    | The Summit victory               | Mythical  | `skins/signature/summit.ts`, `lighthouse.ts`       |
 
 ## A set of floors with its own rule
 

@@ -59,6 +59,14 @@ const OPTIONAL = [
     type: "image/",
     max: 320,
   },
+  // The skill and rite tiles (skill-things/painted/, about 100): their own
+  // too, so that every button has its picture offline.
+  {
+    cache: "arena-tiles-v1",
+    test: /^\/assets\/tile-[^/]+\.webp$/,
+    type: "image/",
+    max: 160,
+  },
   {
     cache: "arena-art-v1",
     test: /^\/assets\/[^/]+\.webp$/,

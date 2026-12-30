@@ -133,19 +133,24 @@ export function bubbleProblems(page: Page) {
       const middle = (left + right) / 2,
         half = ((right - left) / 2) * 0.6;
       const points = all.filter((p) => p.x >= left && p.x <= right);
+      // The tips of its ears, antennae or crest, or a Keeper's crown.
+      const tips = worn
+        ? inSpot(JSON.parse(worn))
+        : face || over
+          ? []
+          : points.filter((p) => p.y <= from + (to - from) * 0.2);
       return {
         who: figure.dataset.who!,
         actor: figure.dataset.actor,
         echo: figure.dataset.echo !== undefined,
         points,
+        // Where a tail to it stops (panel-map.ts): at a Keeper's marked face,
+        // to its very edge, or its crown. (Measured to the points alone, a
+        // tail beside a lantern's lid was already at the limit: 29 Dec 2026.)
+        meets: face ? [...all, ...tips] : points,
         // Those of it, without a spark beside it.
         solid: points.filter(bodyIn(data, width, height)),
-        // The tips of its ears, antennae or crest, or a Keeper's crown.
-        tips: worn
-          ? inSpot(JSON.parse(worn))
-          : face || over
-            ? []
-            : points.filter((p) => p.y <= from + (to - from) * 0.2),
+        tips,
         // What stands over its face: a turtle's shell.
         above: from - crown,
         // Its eyes and mouth are here, whatever it wears on top.
@@ -424,7 +429,7 @@ export function bubbleProblems(page: Page) {
             const away = Math.hypot(p.x - b.middle.x, p.y - b.middle.y);
             const mouth = speakers[t];
             // The point nearest its speaker, or furthest out.
-            const reach = mouth ? -awayFrom(p, mouth.points) : away;
+            const reach = mouth ? -awayFrom(p, mouth.meets) : away;
             if (!far || reach > far) [far, tip] = [reach, p];
           }
           const own = speakers[t];
@@ -455,13 +460,13 @@ export function bubbleProblems(page: Page) {
           );
           if (crossed)
             problem(`has its tail across the tail of "${crossed.text}"`);
-          const near = awayFrom(tip, own.points);
+          const near = awayFrom(tip, own.meets);
           // How far off it speaks from, its tail's way over itself left out.
           const reach = (length / 2 - own.above) / b.unit;
           if (reach > 95) problem(`has a tail ${Math.round(reach)} px long`);
           for (const h of heads) {
             if (h === own) continue;
-            const theirs = awayFrom(tip, h.points);
+            const theirs = awayFrom(tip, h.meets);
             if (theirs < near && !b.name)
               problem(
                 `points at ${h.who} (${Math.round(theirs)} px) before ${own.who} (${Math.round(near)} px), with no name`,
