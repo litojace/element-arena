@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { openPlaza, settle, snap } from "./helpers";
+import { dismissBought, openPlaza, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { shopServer } from "./shop-server";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
@@ -312,7 +312,10 @@ for (const size of SIZES.filter((s) => !isTablet(s)))
     await expect(page.locator("#account-coins")).toContainText("1,140");
     await snap(page, info, `plaza-shop-${size.name}-bought`);
 
-    // Escape closes it; the Plaza's buttons come back.
+    // Escape closes the Shop, once the bought popup is gone; the Plaza's
+    // buttons come back.
+    await dismissBought(page);
+    await expect(shop).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator(".plaza-layer .ui-panel")).toHaveCount(0);
     await expect(page.locator(".plaza-layer .pz-left")).toBeVisible();
