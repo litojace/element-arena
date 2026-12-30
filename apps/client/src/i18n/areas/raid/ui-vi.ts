@@ -554,7 +554,7 @@ const lines: Lines<typeof raidUi> = {
     "Sàn cháy: −50% sát thương. Thắp lư nhanh gấp đôi.",
   "raid.rites.short.polished": "Mang nắng không bị bỏng. Tầm chuyền +1,2 m.",
   "raid.rites.short.lucid":
-    "Bong Bóng Mơ không làm bạn Buồn Ngủ. Luôn thấy rune đầu tiên.",
+    "Bong Bóng Mơ hết làm Buồn Ngủ. Luôn thấy rune đầu tiên.",
   "raid.rites.short.shelter":
     "Lướt để lại vòng che: đội ở gần bớt 25% sát thương, 3 giây.",
   "raid.rites.short.sharing":
@@ -567,7 +567,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.short.footing":
     "Bong bóng không giữ chân được bạn. Dưới nước nhanh +15%.",
   "raid.rites.short.lamplighter":
-    "Một đòn là thắp lại đèn. Đứng trong ánh đèn hồi 1% máu mỗi giây.",
+    "Một đòn là thắp lại đèn. Dưới ánh đèn: hồi 1% máu/giây.",
   "raid.rites.locked": "Đã chốt phù chú · đang chờ đồng đội",
   "raid.rites.team": "Phù chú của đội",
   "raid.rites.choosing": "Đang chọn phù chú",

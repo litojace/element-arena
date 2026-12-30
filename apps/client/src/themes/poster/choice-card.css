@@ -1,6 +1,7 @@
 /* Poster: the card of every "pick one" screen (ui/choice-card.ts). An ink
    card with the thing itself, as the Spire's golden blessings: gold only on
-   the ones that count most, green only on what is picked, words in cream. */
+   the ones that count most, a cream rim and tick on what is picked, words in
+   cream. */
 :root[data-ui="poster"] .choice-cards {
   display: grid;
   gap: 10px 12px;
@@ -45,15 +46,16 @@
 }
 :root[data-ui="poster"] #arena-overlay .choice-card.is-picked {
   box-shadow:
-    inset 0 0 0 3px #3ee07a,
+    inset 0 0 0 3px var(--paper),
     5px 5px 0 rgba(0, 0, 0, 0.4);
 }
 :root[data-ui="poster"] #arena-overlay .choice-card:disabled {
-  /* Solid, so the court never shows through its words; what is on it dims. */
+  /* Solid, so the court never shows through its words; what is on it dims,
+     unless it is the one picked. */
   opacity: 1;
 }
 :root[data-ui="poster"]
-  .choice-card:disabled
+  .choice-card:disabled:not(.is-picked)
   > :is(.cc-art, .cc-name, .cc-figure, .cc-text, .cc-ribbon) {
   opacity: 0.45;
 }
@@ -172,7 +174,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  background: #3ee07a;
+  background: var(--paper);
   color: var(--ink);
 }
 :root[data-ui="poster"] .choice-card .cc-check > svg {

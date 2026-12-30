@@ -278,13 +278,13 @@ for (const size of [
 }
 
 // The server drops a picked rite from the offers; the card stays where it was,
-// checked and greyed out, and once both picks are made the rest grey out too.
+// checked and at full strength, and once both picks are made the rest dim.
 for (const size of [
   { width: 1440, height: 900 },
   { width: 1366, height: 640 },
   { width: 844, height: 390 },
 ])
-  test(`a picked rite stays in place, checked and greyed out (${size.width}x${size.height})`, async ({
+  test(`a picked rite stays in place, checked and bright (${size.width}x${size.height})`, async ({
     browser,
   }, info) => {
     const mobile = size.width < 1000;
@@ -393,13 +393,12 @@ for (const size of [
       expect(await places()).toEqual(before);
       for (const id of offer.filter((id) => id !== "core"))
         await expect(page.locator(`[data-raid-rite="${id}"]`)).toBeEnabled();
-      // Greyed out: the picked card's text is faded.
-      expect(
-        await core
-          .locator(".cc-name")
-          .evaluate((e) => Number(getComputedStyle(e).opacity)),
-      ).toBeLessThan(0.7);
-      // …the tile itself not: it stays opaque.
+      const strength = (id: string) =>
+        page
+          .locator(`[data-raid-rite="${id}"] .cc-name`)
+          .evaluate((e) => Number(getComputedStyle(e).opacity));
+      // What is chosen never looks like what can't be had.
+      expect(await strength("core")).toBe(1);
       expect(await tileOpacity()).toEqual(Array(6).fill(1));
       await snap(page, info, `rite-picked-${size.width}x${size.height}`);
       // Second pick: every card stays, two checked, all disabled.
@@ -412,7 +411,9 @@ for (const size of [
       ).toHaveCount(2);
       expect(await popping()).toBe(0);
       expect(await places()).toEqual(before);
-      // Locked: every tile still opaque, only its content greyed.
+      // Locked: every tile still opaque, only what was not picked dims.
+      expect(await strength("courage")).toBe(1);
+      expect(await strength("mending")).toBeLessThan(0.7);
       expect(await tileOpacity()).toEqual(Array(6).fill(1));
       await snap(page, info, `rite-locked-${size.width}x${size.height}`);
       expect(errors).toEqual([]);

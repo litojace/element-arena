@@ -14,9 +14,9 @@ const withFigures = (line: string) =>
 
 /**
  * The rite cards. `list` is the order they were offered in; a picked rite
- * stays in its place, checked and dimmed, instead of vanishing (the server
+ * stays in its place, checked, instead of vanishing (the server
  * drops it from the offers). Once every pick is made (`locked`), the rest
- * are dimmed too, and the heading says the rites are locked in.
+ * are dimmed, and the heading says the rites are locked in.
  */
 export const raidRiteChoices = (
   list: readonly RaidRite[],

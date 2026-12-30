@@ -166,9 +166,19 @@
   color: var(--el);
   font-weight: 800;
 }
+/* Words that are only read: bare on the darkened court. */
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-rites .rites-objective {
-  border-radius: 0;
-  background: var(--ink);
+  background: none;
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}
+/* A pick made is chosen: cream, as its card's rim. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-rites
+  .rites-pips
+  > i.on {
+  border-color: var(--paper);
+  background: var(--paper);
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-rites

@@ -81,6 +81,14 @@ const problems = (page: Page) =>
       const boxes = parts.map((el) =>
         el.matches(".cc-art") ? el.getBoundingClientRect() : words(el),
       );
+      // Two lines at most under a small card's picture: a third reaches it.
+      const text =
+        card.matches(".is-grid > *") && card.querySelector(".cc-text");
+      if (text && text.checkVisibility()) {
+        const line = parseFloat(getComputedStyle(text).lineHeight);
+        if (words(text).height > line * 2.6)
+          out.push(`${name}: over two lines of words`);
+      }
       boxes.forEach((box, i) => {
         if (!inside(box, card.getBoundingClientRect()))
           out.push(`${name}: ${parts[i].className} leaves its card`);
