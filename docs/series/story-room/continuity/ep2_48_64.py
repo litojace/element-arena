@@ -5,7 +5,7 @@ st={
 'Voltkit':dict(x=11.3,y=-.5,on='floor',face='cupboards',pose='stands, yellow again but for its ears',paws='left: at its chest; right: open',eyes='on Cindrake',mood='hopeful, brows up'),
 'Pyranda':dict(x=11.5,y=-2.6,on='floor',face='cupboards',pose='stands',paws='both under the box',eyes='on Cindrake',mood='afraid, brows up in the middle'),
 'box':dict(x=11.5,y=-2.9,on="Pyranda's paws",face='number to the door side',pose='upright, 9, lid shut'),
-'bag':dict(x=9.3,y=-.6,on='bench',face='',pose='stands open, three nuts gone'),
+'bag':dict(x=9.3,y=-.1,on='bench',face='',pose='stands open, three nuts gone'),
 'spoon':dict(x=10.8,y=1.6,on="Cindrake's right fist",face='',pose='whole'),
 'small cake':dict(x=9.6,y=.4,on='bench',face='',pose='whole, a piece of nut on it'),
 'oven':dict(x=0,y=0,on='wall',face='door',pose='door shut, dark window'),

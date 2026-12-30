@@ -1,15 +1,15 @@
 # Episode 2, shots 21 to 47. Every shot starts where the last one ended; `end` names what changes and how one sees it.
 st={
-'Cindrake':dict(x=6.2,y=0,on='bench',face='door',pose="kneels at the box's oven end",paws='right: spoon in its fist, resting on the end; left: flat on the end',eyes='shut',mood='joy'),
+'Cindrake':dict(x=6.7,y=-.6,on='bench',face='door',pose="kneels at the box's oven end",paws='right: spoon in its fist, resting on the end; left: flat on the end',eyes='shut',mood='joy'),
 'Mossloth':dict(x=8.2,y=-1.3,on='floor',face='door',pose="sits, back against the box's door end",paws='both hang to the floor',eyes='half open, ahead',mood='calm'),
 'Voltkit':dict(x=9.7,y=-1.4,on='floor',face='oven',pose='stands',paws='both hang, empty',eyes='on Cindrake',mood='pleased'),
 'Pyranda':dict(x=10.6,y=-2.2,on='floor',face='oven',pose='stands',paws='left: round the bag; right: on the bag',eyes='on the oven',mood='uneasy, brows up in the middle'),
-'box':dict(x=7,y=0,on='bench',face='number to the sacks side',pose='still, 9, lid shut'),
+'box':dict(x=7.5,y=-.6,on='bench',face='number to the sacks side',pose='still, 9, lid shut'),
 'bag':dict(x=10.6,y=-2.2,on="Pyranda's left arm",face='',pose='full of nuts'),
 'nut A':dict(x=10.6,y=-2.2,on='bag',face='',pose='not seen yet (the one that is stolen)'),
 'nut B':dict(x=10.6,y=-2.2,on='bag',face='',pose='not seen yet (the one that is thrown)'),
-'spoon':dict(x=6.2,y=0,on="Cindrake's right fist",face='',pose='whole'),
-'flour sack':dict(x=2.2,y=0,on='bench',face='',pose='full, tied, ear of wheat on it'),
+'spoon':dict(x=6.7,y=-.6,on="Cindrake's right fist",face='',pose='whole'),
+'flour sack':dict(x=3.5,y=.4,on='bench',face='',pose='full, tied, ear of wheat on it'),
 'oven':dict(x=0,y=0,on='wall',face='door',pose='door open, fire high'),
 'floor':dict(x='',y='',on='',face='',pose='bare wood, clean'),
 'light':dict(x='',y='',on='',face='',pose='lamps warm; fire from the oven'),
@@ -26,25 +26,25 @@ shot('22',A+', the same, drawn back a little','Cindrake, box, Mossloth; Voltkit 
 shot('23',A+', near','Cindrake, box, Mossloth','It has its own explanation.','"It thinks the box is butter. Wrong!"',
  end={'Cindrake':dict(pose="leans over the box, nose a finger from the 9",eyes='on the 9',mood='stern, brows down'),'Mossloth':dict(eyes='half open, ahead',mood='calm')})
 shot('24',A+', wider','Cindrake, box, Mossloth; Voltkit from the right edge','Angry butter belongs in the oven, at once.','"Oh no, the oven! Stop it!"',
- end={'Cindrake':("NEW, in the picture: leaps over the lid 0 to 0.35, lands behind the box at its door end, off 0.4. (Today it changes ends unseen between 23 and 24.)",dict(x=7.0,face='oven',pose="runs, bent, behind the box's door end",paws='both on the end, spoon in the right fist, outside',eyes='on the oven',mood='set on it, brows down')),
+ end={'Cindrake':("NEW, in the picture: leaps over the lid 0 to 0.35, lands behind the box at its door end, off 0.4. (Today it changes ends unseen between 23 and 24.)",dict(x=7.0,face='oven',pose="runs, bent, behind the box's door end",paws='both on the end, spoon in the left fist, the one toward us: it changes over in the leap',eyes='on the oven',mood='set on it, brows down')),
  'box':('pushed, slides on the bench',dict(x=6.2,pose='sliding toward the oven, 9, lid shut')),
- 'spoon':dict(x=7.0),
+ 'spoon':('changes over in the leap',dict(x=7.0,on="Cindrake's left fist")),
  'Voltkit':('springs in from the right edge, passes before Mossloth',dict(x=7.8,y=-2.0,pose='runs',paws='both forward, empty',eyes='on the box',mood='alarmed, brows up')),
  'Mossloth':('the box is pulled away behind its back: it rocks back a finger',dict(pose='sits, nothing behind its back',eyes='one wider than the other, ahead',mood='puzzled'))})
 shot('25',A+', runs along','box (left edge), Cindrake, Voltkit','It must reach the box before the fire does.','"Voltkit is right, but too slow."',
  end={'box':dict(x=4.6),'Cindrake':dict(x=5.4),'spoon':dict(x=5.4),'Voltkit':("lunges, peak 0.9, lands with nothing",dict(x=6.6,y=-1.5,pose='on all fours, just landed',paws='both out, empty',eyes='on the box',mood='alarmed'))})
 shot('25b',A+', near, runs along','box, Cindrake','It heard a voice and believes it came out of the box.','"It is talking to the box, not to Voltkit!"',
- end={'box':dict(x=3.6),'spoon':dict(x=4.4),'Cindrake':('raps the lid once with the spoon at the very end',dict(x=4.4,paws='left: on the end; right: spoon, just off the lid',eyes='on the lid',mood='stern, brows down'))})
+ end={'box':dict(x=3.6),'spoon':dict(x=4.4),'Cindrake':('raps the lid once with the spoon at the very end',dict(x=4.4,paws='right: on the end; left: spoon, just off the lid',eyes='on the lid',mood='stern, brows down'))})
 shot('26',A+', from above, over the bench end','Mossloth, Pyranda, bag','Pyranda is afraid of ovens: it backs away. The nut in its paw is a comfort, not yet a plan.','"Poor thing, it is scared. Oh, a nut rolls off."',
  end={'Pyranda':('in the picture: face first 0 to 0.3, then steps backward, face to the chase',dict(x=11.5,y=-2.6,pose='backs away, last step',paws='both hold nut B to its chest',eyes='on the box, far left',mood='afraid, brows up in the middle')),
- 'bag':('slips from its arm onto the bench, 0.2',dict(x=9.3,y=-.6,on='bench',pose='stands open, two nuts gone')),
+ 'bag':('slips from its arm onto the bench, 0.2',dict(x=9.3,y=-.1,on='bench',pose='stands open, two nuts gone')),
  'nut A':('falls out 0.3, rolls past before Mossloth, lies still 0.9',dict(x=7.3,y=-3.0,on='floor',pose='lies still, two steps from Mossloth\'s foot')),
  'nut B':('Pyranda clutches it as the bag slips',dict(x=11.5,y=-2.6,on="Pyranda's paws",pose='whole, cold')),
- 'box':('heard: wood grinding on marble, off left',dict(x=3.3)),'Cindrake':('heard, off left',dict(x=4.1,paws='both on the end, spoon in the right fist',eyes='on the oven',mood='set on it, brows down')),'spoon':dict(x=4.1),
+ 'box':('heard: wood grinding on marble, off left',dict(x=3.3)),'Cindrake':('heard, off left',dict(x=4.1,paws='both on the end, spoon in the left fist',eyes='on the oven',mood='set on it, brows down')),'spoon':dict(x=4.1),
  'Voltkit':('heard: quick feet, off left',dict(x=4.9,y=-1.5,pose='runs',paws='both forward, empty'))})
 shot('27',A+', level, all in one picture','flour sack, box, Cindrake, Voltkit','It can no longer reach the box, so it tries its spark.','"It wants to hit the box. Missed! Oh no, the sack..."',
  end={'Voltkit':('plants its feet 0 to 0.2; charge to 1.1',dict(x=4.8,pose='stands, feet planted, tail over its head, orb out',paws='right: points where the bolt went; left: hangs',eyes='on the sack',mood='oops: eyes round, mouth small')),
- 'Cindrake':('eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us',dict(x=3.8,y=-1.5,on='floor',face='sacks',pose='falls, on its back in the white',paws='right: spoon in its fist; left: open',eyes='shut',mood='surprised')),
+ 'Cindrake':('eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us',dict(x=3.8,y=-1.5,on='floor',face='sacks',pose='falls, on its back in the white',paws='left: spoon in its fist; right: open',eyes='shut',mood='surprised')),
  'box':('catches on a joint; the burst pushes it a little',dict(x=3.0,pose='still, 9, lid shut')),'spoon':dict(x=3.8,y=-1.5),
  'flour sack':('hit 1.4, swells, bursts 2.2',dict(pose='burst: two flaps and a heap')),
  'floor':('the white comes out of the sack at us',dict(pose='flour rushing over it, from left to right'))})
@@ -58,11 +58,11 @@ shot('29',A+', down on the floor','Voltkit, Mossloth, the prints','Flour in its 
  end={'light':('the white thins, 0 to 0.5',dict(pose='lamps, soft white haze; fire from the left')),
  'Voltkit':('sneezes 2.1, flour off its nose',dict(pose='stands, white but for its nose',mood='relieved'))})
 shot('29b',A+', low, on the floor before the bench','Cindrake, box above it','Its kitchen is white, and it knows who did it: the butter.','"Still butter? Oh dear."',
- end={'Cindrake':('head comes up out of the flour 0.05 to 0.2',dict(pose='sits up in the flour, white, only eyes and flame in color',paws='right: spoon in its fist; left: on the floor',eyes='on the box',mood='set on it, brows down'))})
+ end={'Cindrake':('head comes up out of the flour 0.05 to 0.2',dict(pose='sits up in the flour, white, only eyes and flame in color',paws='left: spoon in its fist; right: on the floor',eyes='on the box',mood='set on it, brows down'))})
 shot('30',A+', near','box, Cindrake','Now all the more: into the oven.','"It does not give up."',
- end={'Cindrake':('leaps 0, the flour flies off it, lands 0.45',dict(x=3.4,y=0,on='bench',face='oven',pose="bent, pushes behind the box's door end",paws='both fists on the end, spoon in the right',eyes='squeezed shut',mood='strain')),'box':dict(x=2.6,pose='sliding toward the oven, 9, lid shut'),'spoon':dict(x=3.4,y=0)})
+ end={'Cindrake':('leaps 0, the flour flies off it, lands 0.45',dict(x=3.4,y=-.6,on='bench',face='oven',pose="bent, pushes behind the box's door end",paws='both fists on the end, spoon in the left',eyes='squeezed shut',mood='strain')),'box':dict(x=2.6,pose='sliding toward the oven, 9, lid shut'),'spoon':dict(x=3.4,y=-.6)})
 shot('31',A,'Voltkit, box, Cindrake','It gets before the box and pushes back. It needs one more: Mossloth.','"It holds! Quick, Mossloth!"',
- end={'Voltkit':('Static Glide from the right edge along the bench, past Cindrake, up on the bench, 0 to 0.6',dict(x=1.2,y=0,on='bench',face='door',pose="feet planted, leans against the box's oven end",paws='both flat on the end',eyes='on Mossloth, off right',mood='pleading, brows up')),
+ end={'Voltkit':('Static Glide from the right edge along the bench, past Cindrake, up on the bench, 0 to 0.6',dict(x=1.2,y=-.6,on='bench',face='door',pose="feet planted, leans against the box's oven end",paws='both flat on the end',eyes='on Mossloth, off right',mood='pleading, brows up')),
  'box':dict(x=2.0),'Cindrake':('one eye open, scowls at the lid, shut again',dict(x=2.8)),'spoon':dict(x=2.8)})
 shot('32',A+', near','Mossloth; behind it bag and cake box; on the floor the prints','It is asked to hurry. It thinks.','"There is ONLY one box!"',
  end={'Mossloth':('comes down from one step and turns to us, 0 to 0.35; eyes left 0.4, right 0.75, back 1.1',dict(x=8.5,y=-1.6,face='sacks',pose='stands, white',paws='both hang',eyes='half open, to the left, where the call came from',mood='wondering')),
@@ -77,12 +77,12 @@ shot('35',A+', past the end of the bench','Pyranda, the end of the bench','Its f
  end={'Pyranda':('looks at the nut 0 to 0.4, at the oven 0.7, eyes shut 0.8; throws on the last word',dict(face='oven',pose='stands, bent forward after the throw',paws='right: out, empty; left: at its chest',eyes='shut',mood='afraid, brows up in the middle')),
  'nut B':('lit by its tail on the first "sorry", thrown on the last',dict(x=10.8,y=-2.0,on='air',pose='burning, flies toward the oven'))})
 shot('36',"B, near, along the bench to the oven mouth. Sacks = picture left, cupboards = right",'oven mouth, Voltkit, box, Cindrake; the nut','They see it coming and cannot leave.','"It flies between its ears, into the fire!"',
- end={'nut B':('one unbroken arc over all three',dict(x=.1,y=0,pose="burning, between Voltkit's ears, still flying")),'Voltkit':dict(eyes='on the nut',mood='mouth open'),'Mossloth':('off, behind the camera',dict(paws='both hang'))})
+ end={'nut B':('one unbroken arc over all three',dict(x=.1,y=-.6,pose="burning, between Voltkit's ears, still flying")),'Voltkit':dict(eyes='on the nut',mood='mouth open'),'Mossloth':('off, behind the camera',dict(paws='both hang'))})
 shot('37','the same as 36','oven mouth, Voltkit, box, Cindrake, spoon','The nut bursts in the fire, and the fire throws them all out.','"Boom! And where is its spoon?"',
- end={'nut B':('bursts on the first frame',dict(x=0,y=0,on='oven',pose='gone')),
+ end={'nut B':('bursts on the first frame',dict(x=0,y=-.6,on='oven',pose='gone')),
  'Voltkit':('thrown high to the right, out of the picture',dict(x=6,y=1.5,on='air',face='door',pose='flies on its back',paws='both open',eyes='wide',mood='astonished')),
  'box':('thrown high to the left, turning, lid shut',dict(x=6,y=-2.5,on='air',pose='flies, turning, lid shut')),
- 'Cindrake':('thrown backward off the bench, sits down on the floor 1.0; looks at its paw 1.2, up 1.45',dict(x=2.0,y=-3.0,on='floor',face='door',pose='sits, legs out',paws='right: open, empty, before its face; left: on the floor',eyes='on the ceiling, where the spoon went',mood='baffled')),
+ 'Cindrake':('thrown backward off the bench, sits down on the floor 1.0; looks at its paw 1.2, up 1.45',dict(x=2.0,y=-3.0,on='floor',face='door',pose='sits, legs out',paws='left: open, empty, before its face; right: on the floor',eyes='on the ceiling, where the spoon went',mood='baffled')),
  'spoon':('flies up out of the picture',dict(x=9,y=-.5,on='air',pose='spins upward')),
  'oven':('door slams 1.0',dict(pose='door shut, dark window')),'light':('the fire is shut in',dict(pose='lamps only, soft')),
  'floor':('the blast blows over it, out of the picture toward us',dict(pose='flour rolling over it toward the door side'))})
