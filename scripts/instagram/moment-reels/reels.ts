@@ -23,9 +23,9 @@ export const REELS: Record<string, Reel> = {
     edit: [
       { play: [415, 460] },
       { rewind: [460, 72], by: 12 },
-      { play: [72, 292] },
-      { freeze: 292, seconds: 1 },
-      { play: [292, 590] },
+      { play: [72, 290] },
+      { freeze: 290, seconds: 1 },
+      { play: [290, 590] },
     ],
     captions: [
       { text: "How did the sloth win?", at: 0, until: 2.4 },
