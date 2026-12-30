@@ -109,7 +109,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 5 · 0:11.2 · 3.8 s
 
-**Camera** from the front, near. **In the picture:** Pyranda, bag.  
+**Camera** from the front, one picture for 5 to 7: Voltkit, the bag and Pyranda whole, Mossloth really past the left edge; very slowly nearer, still again before 7a. **In the picture:** Voltkit, bag, Pyranda.  
 **Why now:** It wants to be exact. **A stranger thinks:** "A sandwich!"
 
 | Who      | Start                                                                                      | End, and how one sees the change                                                |
@@ -126,7 +126,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 6 · 0:15.0 · 3.1 s
 
-**Camera** from the front, near. **In the picture:** Voltkit.  
+**Camera** the same picture goes on. **In the picture:** Voltkit, bag, Pyranda.  
 **Why now:** It knows exactly who ate it. **A stranger thinks:** "Busted."
 
 | Who      | Start                                                                                       | End, and how one sees the change                                      |
@@ -143,7 +143,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 7a · 0:18.1 · 1.0 s
 
-**Camera** from the front. **In the picture:** Voltkit, bag, Pyranda.  
+**Camera** the same picture goes on, still. **In the picture:** Voltkit, bag, Pyranda.  
 **Why now:** Nothing left to say, so it hides. **A stranger thinks:** "It is hiding behind the chestnuts!"
 
 | Who      | Start                                                                                       | End, and how one sees the change                                                                                                                                                                 |
@@ -158,7 +158,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 7 · 0:19.1 · 2.7 s
 
-**Camera** MEND: no cut here, 7a runs on. **In the picture:** the same.  
+**Camera** the same picture goes on, still. **In the picture:** the same.  
 **Why now:** It offers something in return. **A stranger thinks:** "It was getting COLD, ha."
 
 | Who      | Start                                                                                                                         | End, and how one sees the change                                                           |
@@ -585,7 +585,7 @@ Unchanged: letters, leaves, light.
 
 ### 34 · 1:38.4 · 2.6 s
 
-**Camera** from the side, goes along; MEND: starts further on, another tree. **In the picture:** Voltkit, box.  
+**Camera** from the side, goes along; starts further on, past Mossloth, other trees. **In the picture:** Voltkit, box.  
 **Why now:** Now it is really going. **A stranger thinks:** "The box is going to fall."
 
 | Who      | Start                                                                                      | End, and how one sees the change                          |
@@ -603,7 +603,7 @@ Unchanged: letters, leaves, light.
 
 ### 35 · 1:41.0 · 8.4 s
 
-**Camera** from the side, goes along. **In the picture:** Pyranda, bag, Voltkit, box, root.  
+**Camera** from the side, goes along; a stretch of road of its own, other trees than where Mossloth stood. **In the picture:** Pyranda, bag, Voltkit, box, root.  
 **Why now:** It looks the wrong way. **A stranger thinks:** "ROOT!"
 
 | Who      | Start                                                                                      | End, and how one sees the change                                                                                                                                                                                                                              |
@@ -617,7 +617,7 @@ Unchanged: letters, leaves, light.
 
 Unchanged: letters, leaves, light.
 
-- **Pyranda**, from 2.2 s, wants Voltkit to look round. **Face:** horrified: inner brows UP, mouth round. **Body:** one paw out toward the root.
+- **Pyranda**, from 2.2 s, wants Voltkit to look round. **Face:** horrified: inner brows UP, mouth open and small, its corners not up. **Body:** one paw out toward the root.
 - **Voltkit**, from 5.1 s, wants the box back. **Face:** alarmed, then sorry: inner brows up. **Body:** sits, turns after the box.
 
 ### 39 · 1:49.4 · 6.7 s
@@ -811,7 +811,7 @@ Unchanged: bag, letters, leaves, light.
 
 Unchanged: bag, letters, leaves, light.
 
-- **Voltkit**, from 0 s, wants to know who it was. **Face:** worried: inner brows up, eyes OPEN, no blink in these 0.9 s. **Body:** looks at the box.
+- **Voltkit**, from 0 s, wants to know who it was. **Face:** worried: inner brows up, eyes OPEN, nobody blinks in these 0.9 s. **Body:** looks at the box.
 - **Pyranda**, from 0 s, wants it to be nobody. **Face:** afraid. **Body:** paws and tail sink.
 
 ### 55 · 2:27.7 · 2.7 s
