@@ -177,5 +177,5 @@ export const ON_THE_ROAD: SceneScript = {
     },
   ],
   outdoors: [{ from: 0, to: ROAD.seconds }],
-  music: [{ from: 0, to: ROAD.trip, piece: "off-we-go", stops: true }],
+  music: [{ from: 0, to: ROAD.trip, piece: "everyday-off", stops: true }],
 };

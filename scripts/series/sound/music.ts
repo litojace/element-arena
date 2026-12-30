@@ -162,22 +162,6 @@ const PIECES: Record<string, (time: Time) => Played> = {
   }),
   "slow-night": (time) =>
     song(time, 2.6, [NOTES, [5, 8, 7, 2]], HOME, { loud: 0.62 }),
-  "a-customer": (time) =>
-    song(
-      time,
-      1.75,
-      [
-        [7, 12, 10, 15],
-        [5, 10, 8, 12],
-        [7, 12, 10, 7],
-      ],
-      [7, 12, 10, 12],
-      {
-        pace: 0.8,
-        loud: 0.62,
-        rings: 1.6,
-      },
-    ),
   whispers: (time) =>
     song(
       time,
@@ -193,19 +177,6 @@ const PIECES: Record<string, (time: Time) => Played> = {
         rings: 1.2,
         bell: 0.4,
       },
-    ),
-  "off-we-go": (time) =>
-    song(
-      time,
-      1.08,
-      [
-        [12, 15, 14, 19],
-        [10, 14, 12, 17],
-        [12, 15, 14, 8],
-        [7, 12, 10, 15],
-      ],
-      [12, 15, 14, 12],
-      { pace: 0.6, loud: 0.7, rings: 1.1 },
     ),
   "slow-fall": (time) =>
     once(time, [15, 12, 10, 3], { pace: 2.16, string: 0, bell: 3 }),
