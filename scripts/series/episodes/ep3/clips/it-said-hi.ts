@@ -196,6 +196,7 @@ const POCKET = { upper: -14, fore: 62 } as const,
   TAKES_OUT = [0.6, 0.86] as const,
   HUGS = { upper: 22, fore: 112 } as const,
   GIVES = [1.45, 1.8] as const,
+  SEES_NUT = 1.6,
   LOOKS_AT_BOX = 0.3,
   SCOOTS = [0.2, 0.55] as const;
 const LONG_GOODBYE: readonly FaceMark[] = [
@@ -203,6 +204,11 @@ const LONG_GOODBYE: readonly FaceMark[] = [
   { from: 0, mood: "worried", gaze: "down-left" },
   { from: LOOKS_AT_BOX, mood: "worried", gaze: "down" },
   { from: GIVES[0], mood: "gentle" },
+];
+/** Coilemur's eyes go down to the chestnut as it is held out, and stay on it. */
+const IS_GIVEN: readonly FaceMark[] = [
+  { from: 0, mood: "normal", gaze: "right" },
+  { from: SEES_NUT, mood: "normal", gaze: "down-right" },
 ];
 const nutArm = (t: number, gives: number) =>
   between(
@@ -217,7 +223,7 @@ const nutArm = (t: number, gives: number) =>
 const HOLDS_OUT_NUT: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 45),
   seconds: 2.2,
-  faces: { pyranda: LONG_GOODBYE },
+  faces: { pyranda: LONG_GOODBYE, coilemur: IS_GIVEN },
   moves(t, { who, lights }) {
     const { face, shut } = faceAt(t, LONG_GOODBYE),
       gives = ease(t, ...GIVES),
@@ -226,10 +232,11 @@ const HOLDS_OUT_NUT: Clip = {
       lights: byFlame(lights, t),
       who: changed(who, {
         coilemur: {
+          gaze: faceAt(t, IS_GIVEN).face.gaze,
           act(s) {
             alive(s, t, 2, 0.7);
-            tilts(s, 5 * ease(t, 1.6, 1.9));
-            s.shut(blinks(t, [0.5, 1.75]));
+            tilts(s, 8 * ease(t, SEES_NUT - 0.05, SEES_NUT + 0.25));
+            s.shut(blinks(t, [0.5, SEES_NUT - 0.02]));
           },
         },
         pyranda: {
