@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "실시간 크리처 배틀",
   "front.tap": "탭해서 시작",
   "front.click": "클릭해서 시작",
   "front.connecting": "연결 중…",
@@ -43,8 +42,6 @@ const lines: Lines<typeof front> = {
   "front.unavailable": "지금은 로그인할 수 없어요. 잠시 후 다시 시도해 주세요.",
   "front.invite":
     "{room} 방에 초대받았어요. 로그인하거나 계정을 만들면 들어갈 수 있어요.",
-  "front.lead":
-    "원소 캐릭터 18명. 살아 숨 쉬는 광장. 다음 라이벌이 벌써 와 있어요.",
   "front.guest.kicker": "게스트 패스",
   "front.guest.title": "게스트로 플레이 중이에요",
   "front.guest.ok.title": "전부 플레이 가능",

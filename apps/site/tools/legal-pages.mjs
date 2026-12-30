@@ -48,12 +48,7 @@ export function sitePage(html) {
 }
 /** The website's copy of the pages' stylesheet: the same, with this site's paths. */
 export function siteCss(css) {
-  return css
-    .replaceAll("/assets/fonts/", "/fonts/")
-    .replaceAll(
-      "/assets/backgrounds/elemental-horizon-small.webp",
-      "/img/elemental-horizon-small.webp",
-    );
+  return css.replaceAll("/assets/fonts/", "/fonts/");
 }
 
 export const PAGES = ["support", "privacy"];

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   createRoom,
   exposeBattleGame,
@@ -12,9 +12,12 @@ import {
 // later (style.css, raid-victory-reveal). The fight's loop rests under them,
 // but it fell asleep 0.6 s after the win: the fall stood still, or the court
 // went dark, for as long as nothing covered it.
-test("a beaten boss's court is drawn until the results cover it", async ({
-  page,
-}) => {
+/**
+ * Beats a raid boss with `css` on the page, and waits until the loop rests
+ * under the results: the frames seen before they covered the court, and how
+ * many of those had the loop asleep.
+ */
+async function beatBoss(page: Page, css = "") {
   await exposeBattleGame(page, "__game");
   await skipTour(page);
   await openHub(page);
@@ -24,6 +27,7 @@ test("a beaten boss's court is drawn until the results cover it", async ({
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
+  if (css) await page.addStyleTag({ content: css });
   await page.evaluate(() => {
     const w = window as any;
     const overlay = document.querySelector("#arena-overlay")!;
@@ -54,10 +58,42 @@ test("a beaten boss's court is drawn until the results cover it", async ({
       timeout: 30_000,
     })
     .toBe(true);
-  const frames = await page.evaluate(() => {
+  return page.evaluate(() => {
     const w = window as any;
     return { uncovered: w.__uncovered, asleep: w.__asleepUncovered };
   });
+}
+
+test("a beaten boss's court is drawn until the results cover it", async ({
+  page,
+}) => {
+  const frames = await beatBoss(page);
   expect(frames.uncovered, "frames seen before the results").toBeGreaterThan(5);
   expect(frames.asleep, "of them with the court asleep").toBe(0);
+});
+
+// Where drawing is slow, the results' animation starts late while the clock
+// runs on: the court slept up to 0.3 s before they covered it (CI, 30 Dec).
+test("a beaten boss's court is drawn until results that start late cover it", async ({
+  page,
+}) => {
+  const frames = await beatBoss(
+    page,
+    "#arena-overlay.raid-victory-reveal { animation-delay: 1s !important }",
+  );
+  expect(frames.uncovered, "frames seen before the results").toBeGreaterThan(5);
+  expect(frames.asleep, "of them with the court asleep").toBe(0);
+});
+
+// Reduce motion shows the results at once: no animation to wait for the end of.
+test("the court rests under a beaten boss's results with Reduce motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const frames = await beatBoss(page);
+  expect(frames.asleep, "frames with the court asleep and seen").toBe(0);
+  const animation = await page
+    .locator("#arena-overlay")
+    .evaluate((overlay) => getComputedStyle(overlay).animationName);
+  expect(animation, "the switch reached the results").toBe("none");
 });

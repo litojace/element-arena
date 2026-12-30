@@ -38,6 +38,7 @@ const REPORT = `
   };
   w.__sheetReady = (name) =>
     [...w.__sheets.libraries].some((l) => !!ready.call(l, name));
+  w.__sheetsBusy = () => [...w.__sheets.libraries].some((l) => l.busy);
 }
 `;
 
@@ -74,6 +75,14 @@ export async function hearSheets(page: Page) {
     }
   });
 }
+/** Every sheet asked for so far is in, or not coming (after hearSheets). */
+export const sheetsIn = (page: Page) =>
+  expect
+    .poll(
+      () => page.evaluate(() => (window as any).__sheetsBusy()),
+      "sheets of sounds still on their way",
+    )
+    .toBe(false);
 /** What was reached for since the last call (or since launch). */
 export const sheetsHeard = (page: Page): Promise<SheetsHeard> =>
   page.evaluate(() => {

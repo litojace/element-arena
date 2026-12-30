@@ -87,19 +87,17 @@ for (const size of SIZES) {
       const tap = await box(page, "#title-start");
       expect(Math.abs(tap.width - size.width)).toBeLessThanOrEqual(1);
       expect(Math.abs(tap.height - size.height)).toBeLessThanOrEqual(1);
-      // The prompt sits under the name, and they don't touch: centred on
-      // the screen, or in Poster (its cover) lined up with the name on the
-      // ink slab at the left.
+      // The prompt sits under the name, both in the middle of the screen's
+      // safe part, and they don't touch.
       const prompt = await box(page, ".title-prompt");
       const brand = await box(page, ".title-brand");
       const poster = await page.evaluate(
         () => document.documentElement.dataset.ui === "poster",
       );
-      expect(
-        poster
-          ? Math.abs(prompt.x - brand.x)
-          : Math.abs(prompt.x + prompt.width / 2 - size.width / 2),
-      ).toBeLessThanOrEqual(2);
+      for (const one of [prompt, brand])
+        expect(
+          Math.abs(one.x + one.width / 2 - size.width / 2),
+        ).toBeLessThanOrEqual(2);
       expect(brand.y + brand.height).toBeLessThan(prompt.y);
       // The corners: inside the safe areas, clear of each other and the name.
       const who = await box(page, "#title-switch");
@@ -125,6 +123,8 @@ for (const size of SIZES) {
       expect(apart(who, brand)).toBe(true);
       expect(apart(quick, brand)).toBe(true);
       expect(apart(status, prompt)).toBe(true);
+      expect(apart(status, quick)).toBe(true);
+      expect(apart(status, brand)).toBe(true);
       // One round shape: the box around the avatar is a circle, like the
       // round portrait in it (no square box around a round picture).
       expect(

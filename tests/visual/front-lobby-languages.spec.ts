@@ -20,7 +20,7 @@ import { expectMarksWhole } from "./marks-cut";
 // title-screen.spec, feature-unlocks.spec, lobby.spec and battle-settings
 // .spec hold in English: no word cut or spilling out of its box, nothing
 // outside the screen or its safe area. English runs too, as the baseline
-// the others are held to (the title's words on its ink slab).
+// the others are held to.
 const LANGS: Locale[] = ["en", "vi", "es", "zh-Hans", "ja", "ko"];
 const SIZES = [
   { width: 667, height: 375, phone: true, island: false },
@@ -156,49 +156,13 @@ for (const lang of LANGS)
         await expect(
           page.locator(`.title-prompt .for-${size.phone ? "touch" : "mouse"}`),
         ).toHaveText(m[size.phone ? "front.tap" : "front.click"]);
-        await expect(page.locator(".title-brand .gate-kicker")).toHaveText(
-          m["front.kicker"],
-        );
         await expect(page.locator(".title-who small")).toContainText(
           m["front.switch"],
         );
         await settle(page);
         const words =
-          ".title-prompt > span, .title-hint > span, .title-brand .gate-kicker, .title-who small, .title-name, .title-status, .title-build, .title-quick-btn > span:last-child";
+          ".title-prompt > span, .title-hint > span, .title-who small, .title-name, .title-status, .title-build, .title-quick-btn > span:last-child";
         expect(await cut(page, words), "title words cut").toEqual([]);
-        // The words on the ink slab stay on it: the slab ends in a diagonal
-        // (onboarding.css, the cover's clip-path), and a longer kicker ran
-        // under the picture ("DUELOS DE CRIATURAS EN TIEM").
-        expect(
-          await page.evaluate(() => {
-            const gate = document.querySelector(".welcome-gate.is-title")!;
-            const g = gate.getBoundingClientRect();
-            const clip = getComputedStyle(gate, "::before").clipPath;
-            const pct = [...clip.matchAll(/([\d.]+)% ([\d.]+)(%|px)/g)].map(
-              (m) => Number(m[1]) / 100,
-            );
-            // polygon(0 0, top% 0, bottom% 100%, 0 100%)
-            const [top, bottom] = pct;
-            const edge = (y: number) =>
-              g.left +
-              g.width * (top + ((bottom - top) * (y - g.top)) / g.height);
-            return Array.from(
-              document.querySelectorAll<HTMLElement>(
-                ".title-brand .gate-kicker, .title-brand h1, .title-hint > span",
-              ),
-            )
-              .filter((e) => e.getBoundingClientRect().width > 0)
-              .filter((e) => {
-                const r = e.getBoundingClientRect();
-                const range = document.createRange();
-                range.selectNodeContents(e);
-                const words = range.getBoundingClientRect();
-                return Math.min(r.right, words.right) > edge(r.bottom) - 2;
-              })
-              .map((e) => e.textContent);
-          }),
-          "title words past the slab",
-        ).toEqual([]);
         expect(
           await outside(
             page,
