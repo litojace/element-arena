@@ -14,12 +14,12 @@ import { mixHex } from "../../../apps/client/src/champion-markings";
 import type { Point } from "../engine/arms";
 import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
-import { drawWithin, type Draw } from "../engine/within";
+import { drawBut, drawWithin, type Draw } from "../engine/within";
 import { drawFootsMarks, drawSole, FOOT, footShape, type Toes } from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
 import {
-  drawAsOne,
   drawLineRound,
+  fillAsOne,
   INSET,
   stretch,
   type Swells,
@@ -118,6 +118,7 @@ function drawStillBody(c: CanvasRenderingContext2D, leg: Leg) {
   c.fillRect(-far, -far, far * 2, far * 2);
   c.restore();
 }
+type Built = ReturnType<typeof builtOf>;
 /** Its joints in the body's own art units, from its hip; and its shapes. */
 function builtOf(leg: Leg) {
   const { from, elbow, paw, size, toes } = leg,
@@ -156,6 +157,11 @@ function builtOf(leg: Leg) {
   return { ...{ from, unit, ankle, way, shapes }, foot, sole };
 }
 export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
+  drawItsLine(c, leg);
+  drawItsFur(c, leg);
+}
+/** All of it but its line; a sole toward us is all there is of a leg. */
+function drawItsFur(c: CanvasRenderingContext2D, leg: Leg) {
   const { from, unit, ankle, way, shapes, foot, sole } = builtOf(leg),
     fur = LIMB_FURS[leg.who].leg,
     open = leg.lies === "across";
@@ -166,38 +172,109 @@ export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
   if (!foot || !sole)
     drawSole(c, fur, { ...ankle, turn: leg.sole ?? 0 }, CHAMPION_OUTLINE);
   else {
-    const coat = coatOf(c, fur, way, open);
-    drawAsOne(c, shapes, fur.ink, coat, swellsOf(way, open));
+    fillAsOne(c, shapes, coatOf(c, fur, way, open));
     drawFootsMarks(c, fur, foot, sole);
   }
   c.restore();
 }
-/** Its line alone: over what `drawStillBody` lets through. */
+/** Its line alone. Out of its own body it comes from nothing in front; the one
+ *  behind is whole, up to where `drawGrownLeg` ends it at the rump's. */
 function drawItsLine(c: CanvasRenderingContext2D, leg: Leg) {
-  const { from, unit, way, shapes } = builtOf(leg);
+  if (leg.toes === "up") return;
+  const built = builtOf(leg),
+    { from, unit, way, shapes } = built,
+    { ink } = LIMB_FURS[leg.who].leg,
+    open = leg.lies === "across";
   c.save();
   c.translate(from.x, from.y);
   c.scale(unit, unit);
-  drawLineRound(
-    ...([c, shapes, LIMB_FURS[leg.who].leg.ink] as const),
-    swellsOf(way, leg.lies === "across"),
-  );
+  if (open && leg.ahead) {
+    const half = (side: 1 | -1, swells?: Swells) => {
+      c.save();
+      c.clip(halfOf(built, side * leg.ahead!));
+      drawLineRound(c, shapes, ink, swells);
+      c.restore();
+    };
+    half(1, swellsOf(way, open));
+    half(-1);
+  } else drawLineRound(c, shapes, ink, swellsOf(way, open));
   c.restore();
 }
-/** One over its own body, which goes over into it at the hip. */
+/** Everything on one side of the middle of a leg: 1 to the picture's right of
+ *  one that hangs. */
+function halfOf(built: Built, side: number) {
+  const { ankle } = built,
+    long = Math.hypot(ankle.x, ankle.y) || 1,
+    down = { x: ankle.x / long, y: ankle.y / long },
+    path = new Path2D(),
+    half = new Path2D();
+  half.rect(0, -WIDE, WIDE, WIDE * 2);
+  path.addPath(
+    half,
+    new DOMMatrix([down.y * side, -down.x * side, down.x, down.y, 0, 0]),
+  );
+  return path;
+}
+/** Further than any leg goes. */
+const WIDE = 200;
+/** How far over its ankle the back of a leg is thigh and calf, no more its
+ *  heel: from there up to there, the way out of its body. (Not along the leg:
+ *  in a run an ankle comes beside its hip, and the thigh would be a heel.) */
+const HEEL = { from: 1, to: 5 } as const;
+/** Where that is, along that way from the hip. */
+export function heelBegins(ankle: Point, out: Point = DOWN) {
+  const atAnkle = ankle.x * out.x + ankle.y * out.y;
+  return [atAnkle - HEEL.to, atAnkle - HEEL.from] as const;
+}
+/** Behind the middle of its leg, from the hip down to its heel. */
+function drawBehindIt(c: CanvasRenderingContext2D, leg: Leg) {
+  const built = builtOf(leg),
+    { from, unit, ankle } = built,
+    ends = between(c, leg.out ?? DOWN, ...heelBegins(ankle, leg.out));
+  ends.addColorStop(0, "#000");
+  ends.addColorStop(1, "#0000");
+  c.save();
+  c.translate(from.x, from.y);
+  c.scale(unit, unit);
+  c.fillStyle = ends;
+  c.fill(halfOf(built, -(leg.ahead ?? 0)));
+  c.restore();
+}
+/** Its body a line's width ahead and up: what is in both is inside the line
+ *  round its rump. */
+const aheadOfItsRump =
+  (drawsTorso: Draw, { size, ahead = 0 }: Leg): Draw =>
+  (c) => {
+    const line = CHAMPION_OUTLINE * 1.5 * size * BODY_ART_IN_RIG;
+    c.translate(line * ahead, -line / 2);
+    drawsTorso(c);
+  };
+/**
+ * One over its own body, which goes over into it at the hip. Behind, the two
+ * are one outline: the rump's line ends where the leg's begins, and neither
+ * goes on inside the other (the owner, 29 Dec: lines that stick together).
+ */
 export function drawGrownLeg(
   c: CanvasRenderingContext2D,
   leg: Leg,
   drawsTorso: Draw,
 ) {
-  drawBentLeg(c, leg);
   // (A sole toward us has its line all round: it grows out of nothing.)
-  if (leg.toes === "up") return;
+  if (leg.toes === "up") return drawBentLeg(c, leg);
+  const fromTheSide = !!leg.ahead,
+    itsLine: Draw = (on) => drawItsLine(on, leg),
+    line = () =>
+      fromTheSide
+        ? drawBut(c, itsLine, drawsTorso, (on) => drawBehindIt(on, leg))
+        : itsLine(c);
+  line();
+  drawItsFur(c, leg);
   drawWithin(
     c,
     drawsTorso,
-    (on) => drawBentLeg(on, leg),
+    (on) => drawItsFur(on, leg),
     (on) => drawStillBody(on, leg),
+    ...(fromTheSide ? [aheadOfItsRump(drawsTorso, leg)] : []),
   );
-  drawItsLine(c, leg);
+  line();
 }
