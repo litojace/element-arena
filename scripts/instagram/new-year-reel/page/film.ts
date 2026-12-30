@@ -24,6 +24,9 @@ export const story = async (t: number) => jpeg((await ready()).frame(t, 60));
 /** The cover: the last frame without the App Store badge. */
 export const cover = async (t: number) =>
   jpeg((await ready()).frame(t, 0, true));
+/** TikTok's cut: the same film with nothing of an ad at its end. */
+export const clean = async (t: number) =>
+  jpeg((await ready()).frame(t, 0, false, true));
 /** Moments side by side: `box` (x, y, w, h) of each frame at `scale`. */
 export async function strip(o: {
   times: number[];

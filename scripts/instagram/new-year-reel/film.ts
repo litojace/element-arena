@@ -223,6 +223,14 @@ export async function makeFilm() {
     snow: 0,
     lightIn: true,
   });
+  /** TikTok's cut: the greeting alone. */
+  const greeting = makeTitles({
+    words: WORDS,
+    title: TITLE,
+    mark: LENGTH + 1,
+    snow: 0,
+    lightIn: true,
+  });
   // The App Store badge in the clear sky under the wordmark, between the last
   // fireworks; its credit at the very bottom (owner, 28 Dec).
   const archivo = await new FontFace(
@@ -254,7 +262,7 @@ export async function makeFilm() {
   const fuseEnd = tailTip(cindrake(TOUCH));
 
   /** `drop` lowers the words, for a story still clear of Instagram's top bar. */
-  function frame(t: number, drop = 0, still = drop > 0) {
+  function frame(t: number, drop = 0, still = drop > 0, clean = false) {
     const au = auralynx(t);
     const paw = spot(au, "armL", 0.5, 0.92);
     // The sparkler's tip, for Lumoth to circle (drawn later, over everyone).
@@ -554,9 +562,9 @@ export async function makeFilm() {
     flakes(g, t);
 
     g.setTransform(1, 0, 0, 1, 0, drop);
-    titles(g, t);
+    (clean ? greeting : titles)(g, t);
     // It shares the wordmark's fade (titles.ts), and is not on the stills.
-    const shown = still ? 0 : ease(t, MARK, MARK + 0.4);
+    const shown = still || clean ? 0 : ease(t, MARK, MARK + 0.4);
     if (shown) {
       g.globalAlpha = shown;
       badge(g);
