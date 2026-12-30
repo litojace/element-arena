@@ -103,6 +103,23 @@ const furBall = ({ x, y, tall, overLid }: Placed) =>
 /** A champion's height with its feet at `y` on this floor. */
 export const tallAt = heightAt;
 
+/** Whether what has its middle there stands on the table's top. */
+const isOnTable = ({ x, y }: Point) =>
+  Math.abs(x - TABLE.x) < TABLE.rx && y < TABLE.top;
+
+/** Half as wide as somebody is low down, of his height. */
+const HALF_WIDE = 0.29;
+/** What hides whoever is down behind the table is the table: past its edge he
+ *  would end in a flat cut. */
+function mustBeBehindTable({ id, x, tall, hiddenBelow }: Placed) {
+  if (hiddenBelow === undefined) return;
+  const past = Math.abs(x - TABLE.x) + HALF_WIDE * tall - TABLE.rx;
+  if (past > 0)
+    throw new Error(
+      `${id}, down behind the table at x ${x.toFixed(0)}, is ${past.toFixed(0)} past its edge: he would be cut flat there`,
+    );
+}
+
 const paintRoom = async () => ({
   room: await paintTreehouse(),
   furniture: await paintFurniture(),
@@ -130,6 +147,7 @@ export async function openTreehouse(
   const box = await studio.box(stage.boxNumber);
 
   function figure(p: Placed, t: number) {
+    mustBeBehindTable(p);
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
     if (p.clings) return cling.draw(studio, p, p.clings, t, furniture.pole);
     if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
@@ -146,6 +164,18 @@ export async function openTreehouse(
     drawTailBall(c, tailBall, t, studio, p, {
       ...{ peek: stage.peekAt?.(t), flame: stage.tailLightAt?.(t, p.id)?.size },
     });
+  }
+  /** Under a bag on the table it falls on the table's top, not past it. */
+  function shadeOfBag(p: Placed) {
+    const at = p.holds?.rests;
+    c.save();
+    if (at && isOnTable(at)) {
+      c.beginPath();
+      c.ellipse(TABLE.x, TABLE.top, TABLE.rx, TABLE.ry, 0, 0, 7);
+      c.clip();
+    }
+    shadeUnderBag(studio, p);
+    c.restore();
   }
   function drawPost({ x, y }: Point) {
     studio.contactShadow(x + 2, y, POST.half * 2.1, 0.6);
@@ -257,14 +287,14 @@ export async function openTreehouse(
     for (const p of placed)
       if (!p.before) {
         drawArmsRound(studio, arms, p);
-        shadeUnderBag(studio, p);
+        shadeOfBag(p);
         drawHeld(studio, chestnuts, p);
         drawArmsOver(studio, arms, p);
       }
     for (const p of placed) if (p.before) figure(p, t);
     for (const p of placed)
       if (p.before) {
-        shadeUnderBag(studio, p);
+        shadeOfBag(p);
         drawHeld(studio, chestnuts, p);
         drawArmsOver(studio, arms, p);
       }

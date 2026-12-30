@@ -63,16 +63,17 @@ function paceAt(t: number): {
   return { x, facing: "down" };
 }
 
-/** Behind the table's right end: standing there; ducked behind the bag, eyes
- *  over it, its shoulders just over the table's edge, or no arm of its could
- *  come round the bag; and at the knock all the way down, but for its ears. */
+/** Behind the table's right end: standing there; ducked close behind the bag,
+ *  eyes over it, both feet still on the floor, for the table doesn't hide its
+ *  right one; and at the knock all the way down, one ear out beside the bag:
+ *  past the table's edge it goes on to where it grows. */
 const PYRANDA = {
   x: 718,
   hides: 688,
-  gone: 667,
+  gone: 654,
   stands: 574,
-  ducks: 588,
-  startled: 690,
+  ducks: 585,
+  startled: 687,
 } as const;
 /** The bag's middle, where it stands on the table; and where he pulls it, to be
  *  behind it. */
@@ -91,7 +92,9 @@ const MOSSLOTH_X = 430;
 const sidles = (t: number) => ease(t, SLOW.sinks - 0.25, SLOW.sinks + 0.2);
 /** One hop sideways, and how high it is off the floor, in rig units. */
 const hops = (t: number) => 26 * sidles(t) * (1 - sidles(t));
-/** How far Pyranda has ducked behind the bag, 0 to 1. */
+/** How far Pyranda has ducked behind the bag, 0 to 1; and how much shorter he
+ *  is for it. */
+const DUCKED = 0.07;
 const sunk = (t: number) => ease(t, SLOW.sinks + 0.1, SLOW.sinks + 0.68);
 /** All three stop breathing at the knock. */
 const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
@@ -154,13 +157,12 @@ function voltkitsSway(t: number) {
     ? 9 * gait.swing
     : 9 * Math.sin(t * 3.6) * (1 - held(t)) * (1 - 0.9 * stares(t));
 }
-/** He sidles behind the bag, and ducks. */
+/** He sidles up behind the bag. */
 const pyrandaAt = (t: number) => ({
-  x:
-    mix(PYRANDA.x, PYRANDA.hides, sidles(t)) +
-    (PYRANDA.gone - PYRANDA.hides) * held(t),
+  // (On the cut: all of him that is hidden is behind the table.)
+  x: t >= SLOW.knock ? PYRANDA.gone : mix(PYRANDA.x, PYRANDA.hides, sidles(t)),
   y:
-    mix(PYRANDA.stands, PYRANDA.ducks, sunk(t)) +
+    mix(PYRANDA.stands, PYRANDA.ducks, sidles(t)) +
     (PYRANDA.startled - PYRANDA.ducks) * held(t),
 });
 const placedAt = (t: number): Placed[] => [
@@ -192,7 +194,7 @@ const placedAt = (t: number): Placed[] => [
     ...pyrandaAt(t),
     tall: tallAt(590),
     rise: hops(t),
-    hiddenBelow: sunk(t) > 0 ? TABLE.top : undefined,
+    hiddenBelow: t >= SLOW.knock ? TABLE.foot - 12 : undefined,
     holds: {
       ...{ what: "chestnuts", x: 0, y: 9 },
       rests: bagAt(t),
@@ -245,7 +247,7 @@ const CHIN_UP = 3;
 /** One paw up beside its cheek, like a pupil who isn't sure. */
 const asking = (t: number) =>
   ease(t, SLOW.asks, SLOW.asks + 0.35) * (1 - ease(t, 8.7, 9.1));
-/** Gone at the knock: two ears over the table's edge, not quite still. */
+/** Gone at the knock, but for its ears, not quite still. */
 const hidden = (t: number): Acting => ({
   facing: "down",
   mouth: "eek",
@@ -275,7 +277,10 @@ function pyranda(t: number, speaks: Speaks): Acting {
         SHAMED * ease(t, SLOW.sinks + 0.3, SLOW.isDown);
       const start = startle(t, SLOW.thunder);
       s.move(0, -4 * Math.max(0, start) - hops(t));
-      s.squash(1 - 0.04 * start, 1 + 0.06 * start);
+      s.squash(
+        1 - 0.04 * start + 0.5 * DUCKED * sunk(t),
+        1 + 0.06 * start - DUCKED * sunk(t),
+      );
       // (And as its eyes go to and from Voltkit: slow-day.ts.)
       s.shut(blinks(t, [1.9, 10.9]));
     },
