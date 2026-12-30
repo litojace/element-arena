@@ -175,6 +175,14 @@ const poseOf = ({
 });
 const shadowOf = ({ at, shadowOff }: Actor): Place =>
   shadowOff ? { ...at, x: at.x + shadowOff.x, y: at.y + shadowOff.y } : at;
+/** Clears what the other picture covers, pixel on pixel. */
+function cutOut(c: CanvasRenderingContext2D, by: HTMLCanvasElement) {
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = "destination-out";
+  c.drawImage(by, 0, 0);
+  c.restore();
+}
 /** Whether flames of its own are laid over it: not as the game draws it. */
 const shines = (it: Actor) =>
   !it.asInGame && !inPartsAlone(it) && firesOf(it.id).length > 0;
@@ -253,6 +261,8 @@ export async function createActors(
   );
   /** What flour doesn't cover on whoever is under it. */
   const clean = newCanvas(size.width, size.height),
+    /** Its arms and what they hold: before its flames. */
+    before = newCanvas(size.width, size.height),
     /** The lumps of it on somebody's shoulders. */
     crumbs = newCanvas(size.width, size.height),
     /** Where flour is hard to pat off. */
@@ -480,16 +490,18 @@ export async function createActors(
           figures.drawAgain();
         }
         if (it.rim) rimLit(figure, it.rim);
+        if (shines(it))
+          keep(before, () => {
+            for (const pose of p.arms ?? []) layArm(studio, arms, p, pose);
+            if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
+          });
         keep(flame, () => {
           if (it.id === "voltkit" && it.eyesShine)
             return drawDullBead(studio, p);
           if (!shines(it)) return;
           drawFlames(studio, p);
-          // Its arms and what they hold are before its flames.
-          c.globalCompositeOperation = "destination-out";
-          for (const pose of p.arms ?? []) layArm(studio, arms, p, pose);
-          if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
-          c.globalCompositeOperation = "source-over";
+          // (Cut out as one picture: drawn here, the paw would stay, and shine.)
+          cutOut(c, before.canvas);
         });
         const lying = it.shadowOff ? [] : shadowOfTail(studio, p, it.at);
         if (it.inWhite)

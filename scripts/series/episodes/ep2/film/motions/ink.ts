@@ -89,6 +89,8 @@ const GO_OUT: Readonly<Record<number, number>> = {
   },
   FADES = 0.4,
   LAST = { sinks: 1.95, back: 2.13, again: 2.3, out: 2.6 },
+  /** Low, with its tips still over the head as we see it from behind. */
+  DUCKED = { at: 2.8, flame: 0.4 },
   /** The two nearest the door take a small step to the others. */
   TO_THE_OTHERS = { from: 1.45, to: 1.9 };
 const lastLamp = (t: number) =>
@@ -109,7 +111,7 @@ const stepsNearer = (id: keyof typeof AT_THE_WALL, t: number) => {
 const lampsFade: Motion = {
   nears: 0,
   who({ t }, still) {
-    const k = ease(t, 2.45, LAST.out),
+    const k = ease(t, LAST.sinks, DUCKED.at),
       tailOf = (id: "pyranda" | "cindrake") => {
         const { tail } = still(id);
         return (
@@ -121,7 +123,7 @@ const lampsFade: Motion = {
       voltkit: { at: stepsNearer("voltkit", t) },
       cindrake: {
         ...{ at: stepsNearer("cindrake", t), tail: tailOf("cindrake") },
-        flame: mix(SHRUNK, BEAD, k),
+        flame: mix(SHRUNK, DUCKED.flame, k),
       },
     };
   },
