@@ -10,6 +10,8 @@ import { FILM } from "../film";
 
 export interface DrawnAt extends Marks {
   scene: string;
+  /** The scene's own second. */
+  local: number;
   camera: View;
 }
 /** The film, and the studio it draws in, which it hands to each scene. */
@@ -34,7 +36,7 @@ export async function drawnAt(fonts: FontUrls, t: number): Promise<DrawnAt> {
     marks = await marksOf(studio, () => film.draw(t));
   return {
     ...marks,
-    scene: part.scene.name,
+    ...{ scene: part.scene.name, local },
     camera: part.scene.camera.length
       ? cameraAt(local, part.scene.camera)
       : { x: 0, y: 0, zoom: 1 },

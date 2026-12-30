@@ -30,8 +30,8 @@ export const stagedIn = ({ figures, boxes, camera }: DrawnAt): Standing[] => [
     },
   })),
 ];
-export const viewOf = ({ scene, camera }: DrawnAt): View => ({
-  place: placeOf(scene),
+export const viewOf = ({ scene, local, camera }: DrawnAt): View => ({
+  place: placeOf(scene, local),
   lands: ({ x, up }) => ({
     x: MIDDLE.x + (x * TALL - camera.x) * camera.zoom,
     y: MIDDLE.y + (-up * TALL - camera.y) * camera.zoom,
