@@ -32,3 +32,12 @@ test("what leaves the floor leaves its line", () => {
   expect(touching(-0.3)).toBe(1);
   expect(touching(0.1)).toBe(0);
 });
+test("a told floor is where it is told: a belly that hangs lower moves no floor", () => {
+  const mittAndBelly = picture("####", "#.##", "..##", "..##", "....");
+  expect(solesOf(mittAndBelly, 1, 2)).toEqual([
+    { x: 0, y: 2, touches: 1 },
+    { x: 2, y: 4, touches: 1 },
+    { x: 3, y: 4, touches: 1 },
+  ]);
+  expect(solesOf(mittAndBelly, 1).map(({ x }) => x)).toEqual([2, 3]);
+});

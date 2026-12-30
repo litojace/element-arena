@@ -144,18 +144,36 @@ export async function createTails(
       under: upright ? GROUND + (p.rise ?? 0) - root.y : Infinity,
     };
   }
+  /** What it lies on, in its chain's own units. */
+  function groundOf(
+    studio: Studio,
+    on: Rooted,
+    { edge, laidOver }: TailPose,
+  ): Ground {
+    const side = tailSide(studio.figures.facing(on.id));
+    if (laidOver) {
+      const root = rootOf(studio, on.id),
+        turn = (laidOver.turn * Math.PI) / 180,
+        down = root.x * Math.sin(turn) + root.y * Math.cos(turn);
+      return {
+        under: (laidOver.under - down) / BODY_ART_IN_RIG,
+        turn: -side * laidOver.turn,
+      };
+    }
+    return {
+      under: on.under / BODY_ART_IN_RIG,
+      ends:
+        edge === undefined
+          ? undefined
+          : (edge - on.out * side) / BODY_ART_IN_RIG,
+    };
+  }
   /** Its links, in art units about its root. */
-  function held({ figures }: Studio, on: Rooted, pose: TailPose) {
-    const facing = figures.facing(on.id),
+  function held(studio: Studio, on: Rooted, pose: TailPose) {
+    const facing = studio.figures.facing(on.id),
       { rest, still } = artOf(on.id, facing),
       side = tailSide(facing),
-      ground: Ground = {
-        under: on.under / BODY_ART_IN_RIG,
-        ends:
-          pose.edge === undefined
-            ? undefined
-            : (pose.edge - on.out * side) / BODY_ART_IN_RIG,
-      };
+      ground = groundOf(studio, on, pose);
     return { rest, side, ground, chain: posed(rest, pose, ground, still) };
   }
   /** The pen at its root, in art units, the tail to the right. */
@@ -222,8 +240,10 @@ export async function createTails(
   function drawContact(
     { c }: Studio,
     chain: readonly Station[],
-    { under, ends = Infinity }: Ground,
+    { under, ends = Infinity, turn }: Ground,
   ) {
+    // (A floor its sheet is turned on is dark where the scene has it.)
+    if (turn) return;
     c.save();
     for (const { x, y, half } of chain) {
       const off = under - y - half;

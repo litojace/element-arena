@@ -23,10 +23,14 @@ export interface Sole {
   y: number;
   touches: number;
 }
-/** The lowest solid pixel of each column, those near the lowest of all. */
+/** The lowest solid pixel of each column, those near the floor. Where that is
+ *  nobody tells, it is the lowest of all: right for one who stands, but of one
+ *  on all fours a belly hangs or a knee gives, and then its mitts would hang
+ *  over a floor that is too low (the owner, 30 Dec). */
 export function solesOf(
   { data, width, height }: Pick<ImageData, "data" | "width" | "height">,
   band: number,
+  floor?: number,
 ): Sole[] {
   const lows = Array.from({ length: width }, (_, x) => {
     for (let y = height - 1; y >= 0; y--)
@@ -35,8 +39,9 @@ export function solesOf(
   });
   const lowest = lows.reduce((a, b) => Math.max(a, b), -Infinity);
   if (lowest === -Infinity) return [];
+  const ground = floor ?? lowest;
   return lows.flatMap((y, x) => {
-    const touches = 1 - (lowest - y) / band;
+    const touches = Math.min(1, 1 - (ground - y) / band);
     return touches > 0 ? [{ x, y, touches }] : [];
   });
 }
@@ -47,6 +52,8 @@ export interface Contact {
   line: Picture;
   /** How far under the picture's (0, 0) its lowest edge is, in heights. */
   lowest: number;
+  /** How far under it the floor is, where it was told. */
+  floor?: number;
 }
 type Sheet = ReturnType<typeof newCanvas>;
 interface Sheets {
@@ -65,10 +72,15 @@ const sheetsFor = (art: Picture): Sheets => {
 /** Of what is painted anew for every frame: a sheet a frame fills the page's
  *  memory within one shot. */
 const kept = new WeakMap<HTMLCanvasElement, Sheets>();
-export function contactNow(art: Picture, turn: number, strong: number) {
+export function contactNow(
+  art: Picture,
+  turn: number,
+  strong: number,
+  floor?: number,
+) {
   const sheets = kept.get(art.canvas) ?? sheetsFor(art);
   kept.set(art.canvas, sheets);
-  return contactUnder(art, turn, strong, sheets);
+  return contactUnder(art, turn, strong, sheets, floor);
 }
 /** For a picture in cm, turned about its (0, 0) by so many degrees. */
 export function contactUnder(
@@ -76,6 +88,8 @@ export function contactUnder(
   turn = 0,
   strong = 1,
   { small, line } = sheetsFor(art),
+  /** How far under its (0, 0) the floor is, in heights, if that is told. */
+  floor?: number,
 ): Contact {
   const reach = reachOf(art),
     size = small.canvas.width,
@@ -93,6 +107,7 @@ export function contactUnder(
   const soles = solesOf(
     small.c.getImageData(0, 0, size, size),
     TOUCHES * DENSE,
+    floor === undefined ? undefined : size / 2 + floor * DENSE,
   );
   small.c.setTransform(1, 0, 0, 1, 0, 0);
   small.c.clearRect(0, 0, size, size);
@@ -109,6 +124,7 @@ export function contactUnder(
   return {
     line: { canvas, x: -reach, y: -reach, w: 2 * reach, h: 2 * reach },
     lowest: (lowest - size / 2) / DENSE,
+    floor,
   };
 }
 /** Off the floor its dark line is gone at once. */

@@ -32,12 +32,18 @@ export interface TailPose {
    *  the tail, in lengths of it (x out from the body, y down), and with the
    *  body, in the place's own units. */
   goes?: { own: Point; body: Point };
+  /** Its figure is laid over, by so many degrees to the picture's right, on a
+   *  floor so many rig units under its foot, which its tail lies on. */
+  laidOver?: { turn: number; under: number };
 }
 /** What it lies on, in the chain's own units: how far under the root, and
  *  how far out that ends. */
 export interface Ground {
   under: number;
   ends?: number;
+  /** How far the chain's own picture is turned on it, in degrees, the way its
+   *  headings are counted. */
+  turn?: number;
 }
 
 const LINKS = 40;
@@ -117,11 +123,37 @@ const GIVES = { times: 60, degrees: 1.1, along: 12 } as const;
 /** Past a root that stays as drawn it comes free over so much of its length. */
 const FREES = 0.25;
 
+/** The same links with their picture turned by so many degrees. */
+function turned(chain: readonly Station[], by: number): Station[] {
+  const [cos, sin] = [Math.cos(by / DEGREES), Math.sin(by / DEGREES)];
+  return chain.map(({ x, y, half, heading }) => ({
+    ...{ half, heading: heading + by },
+    ...{ x: x * cos + y * sin, y: y * cos - x * sin },
+  }));
+}
+
 /** The same tail held as `pose` says. What would go through the ground lies
  *  along it instead. */
 export function posed(
   rest: readonly Station[],
   { bends }: Pick<TailPose, "bends">,
+  ground?: Ground,
+  still = 0,
+): Station[] {
+  const { turn = 0 } = ground ?? {};
+  if (!turn) return posedUpright(rest, bends, ground, still);
+  // (With its floor level, then back as its figure is turned.)
+  const level = posedUpright(
+    turned(rest, turn),
+    bends.map((it) => it + turn),
+    ground,
+    still,
+  );
+  return turned(level, -turn);
+}
+function posedUpright(
+  rest: readonly Station[],
+  bends: readonly number[],
   ground?: Ground,
   /** This share of it, from the root, stays as it is drawn: it lies on the
    *  body there. */

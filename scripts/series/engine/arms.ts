@@ -11,7 +11,7 @@ import type { CharacterId } from "@arena/shared";
 import { RESTING, type Armed } from "./resting";
 import type { ShoulderAt } from "../props/furs";
 import { shoulderOn } from "./shoulder";
-import { boneEnd, bonesOnto, bonesTo, type Side } from "./reach";
+import { boneEnd, bonesOnto, bonesTo, foldedBack, type Side } from "./reach";
 import { between, BONES, type Bones } from "./skeleton";
 import type { Placed } from "./stage";
 import { mix } from "./time";
@@ -43,7 +43,12 @@ export interface ArmPose {
   bones: Bones;
   /** Or its paw stays on this spot of the place, whatever its body does: all of
    *  it at 1, and on the way there from `bones` below that. */
-  rests?: { on: EdgePoint; much: number };
+  rests?: {
+    on: EdgePoint;
+    much: number;
+    /** Its elbow is behind it, not ahead: it carries its body. */
+    elbowBack?: boolean;
+  };
   layer?: ArmLayer;
   /** From this edge down (edge.ts), in the place's units, all of it also lies
    *  over what its body stands behind: a lid. (With an arm of its own body's
@@ -129,6 +134,18 @@ export type BentArm = ReturnType<typeof bend>;
 const reachOf = (who: Armed, size: number) =>
   (RESTING[who].long - RESTING[who].wide / 2) * size;
 
+/** How its bones go to a spot it rests on. */
+function reachFor(
+  from: Point,
+  spot: Point,
+  whole: Bones,
+  on: { lean: number; out: Side },
+  { overEdge, elbowBack }: Pick<ArmPose, "overEdge"> & { elbowBack?: boolean },
+) {
+  const reach = (overEdge ? bonesOnto : bonesTo)(from, spot, whole, on);
+  return elbowBack ? foldedBack(from, spot, reach, on) : reach;
+}
+
 /** An arm from its one shoulder, whatever the shot. */
 function builtArm(
   studio: Studio,
@@ -148,7 +165,7 @@ function builtArm(
     on = { lean, out },
     whole = { upper: long.upper * unit, fore: long.fore * unit },
     spot = { x: rests?.on[0] ?? 0, y: rests?.on[1] ?? 0 },
-    there = rests && (overEdge ? bonesOnto : bonesTo)(from, spot, whole, on),
+    there = rests && reachFor(from, spot, whole, on, { ...rests, overEdge }),
     { upper, fore } = there ? between(bones, there.bones, rests.much) : bones,
     looks = there ? mix(1, there.looks, rests.much) : 1,
     drawn = { upper: whole.upper * looks, fore: whole.fore * looks },

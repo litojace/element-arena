@@ -18,7 +18,7 @@ import {
 } from "../roof-map";
 import { flameLeans } from "../clips/flickers";
 import type { Who } from "./dressed";
-import { FIGURE_MIDDLE } from "./roof-actors";
+import { FIGURE_MIDDLE } from "./figure-sheet";
 import { openFriends } from "./shadow-friends";
 
 /** Pixels a unit of a drawing: a shadow's edge needs no more. */

@@ -1,5 +1,5 @@
-/** Shot 4: Pyranda comes out of the stairs on its belly: two pulls, a third
- *  that slips, and it lies down for good. Voltkit makes room, and waits. */
+/** Shot 4: Pyranda comes out of the stairs on mitts and knees: three pulls, a
+ *  fourth that slips, and it lies down for good. Voltkit makes room, and waits. */
 import { alive } from "../../../engine/acting";
 import { both, SIDE, strides } from "../../../engine/arm-poses";
 import { gaitAt, stepsOver } from "../../../engine/gait";
@@ -9,23 +9,22 @@ import { bump, clamp, ease, mix } from "../../../engine/time";
 import { bows } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { cord } from "../props/cord";
-import { nearArmOver } from "../props/near-arm-over";
-import { raisedHead } from "../props/raised-head";
 import { BAG, FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
-import { crawling, type Pull } from "./crawl";
+import { comeBy, crawling, type Pull } from "./crawl";
 import { lineIn, saying } from "./lines";
 
 const LINE = lineIn(4, "ep3-02-pyranda");
-/** Each with how far it brings it, in heights. The third paw slips. */
-const PULLS = [
-  { at: 0.8, long: 0.75, reaches: 1, brings: 0.17 },
-  { at: 2.1, long: 0.7, reaches: 0.85, brings: 0.11 },
-  { at: 3.3, long: 0.25, reaches: 0.55, brings: 0.015 },
-] as const satisfies readonly (Pull & { brings: number })[];
+/** The last mitt slips, and hardly brings it on. */
+const PULLS: readonly Pull[] = [
+  { at: 0.8, long: 0.6, brings: 0.085 },
+  { at: 1.75, long: 0.6, brings: 0.085 },
+  { at: 2.7, long: 0.5, brings: 0.07 },
+  { at: 3.5, long: 0.25, brings: 0.015 },
+];
 const COMES = PULLS.reduce((all, { brings }) => all + brings, 0);
 /** Its arms give way, and it lies there. */
-const GIVES_WAY = [3.6, 4.2] as const;
+const GIVES_WAY = [3.75, 4.3] as const;
 /** Dragged along on our side of its tail, its nuts in sight, it follows a pull a
  *  moment later. */
 const BAG_AT = { x: BAG.x + 0.12, nearer: 0.3 } as const;
@@ -36,24 +35,16 @@ const CORD = {
   bag: { x: 0.06, up: 0.19 },
   coat: { x: -0.3, up: 0.2 },
 } as const;
-/** Its weight, from its picture's middle: on its belly, not under its chin. */
-const BELLY_AT = -0.24;
 /** The first pull brings it out of the dark. */
 const IN_THE_DARK = { back: -2.3 } as const;
 
-/** How far it has come at `t`. */
-const comeBy = (t: number) =>
-  PULLS.reduce(
-    (all, { at, long, brings }) => all + brings * ease(t, at, at + long),
-    0,
-  );
 const outOfTheDark = (y: number, t: number) =>
   mix(IN_THE_DARK.back, y, ease(t, PULLS[0].at, PULLS[0].at + PULLS[0].long));
 
 /** Its tail drags behind it, and sinks last. (Its headings turn with a body
  *  laid over: less than 0 is down to the floor.) */
-const SINKS = [4.2, 4.9] as const;
-export const DRAGS = [-46, -56, -54, -36, 0],
+const SINKS = [4.3, 4.9] as const;
+export const DRAGS = [-104, -104, -84, -64, -40],
   SUNK = [-62, -82, -86, -76, -44];
 const dragging = (t: number): TailPose => {
   const sunk = ease(t, ...SINKS);
@@ -62,27 +53,19 @@ const dragging = (t: number): TailPose => {
 
 function crawler(pyranda: Actor, t: number): Actor {
   const lies = ease(t, ...GIVES_WAY),
-    reaches = PULLS.reduce(
-      (all, { at, reaches }) => all + reaches * bump(t, at - 0.55, at + 0.3),
-      0,
-    ),
+    { up, ...crawls } = crawling(t, PULLS, lies),
     // Fast while it works, one long breath at the end.
     breath = mix(Math.sin(t * 8), Math.sin((t - GIVES_WAY[1]) * 3.4), lies);
   return {
     ...{ ...pyranda, says: undefined },
     at: {
-      x: pyranda.at.x - COMES + comeBy(t),
+      x: pyranda.at.x - COMES + comeBy(t, PULLS),
       y: outOfTheDark(pyranda.at.y, t),
-      up: pyranda.at.up,
+      up,
     },
-    aside: BELLY_AT,
     mouth: saying(LINE, t, "small" as const, "hurt"),
-    ...crawling(t, PULLS, lies),
+    ...crawls,
     tail: dragging(t),
-    before: [
-      raisedHead(-84 + 12 * lies - 6 * reaches, -10 + 4 * lies, 17),
-      nearArmOver,
-    ],
     // Long along the floor, for a body so short.
     act: (s) => s.squash(0.94 - 0.02 * breath, 1.3 + 0.02 * breath),
   };
@@ -133,7 +116,7 @@ export const CRAWLS_OUT: Clip = {
   moves: (t, { who: [pyranda, voltkit] }, { bagOnFloor }) => {
     const late = t - BAG_LATE,
       bag = {
-        x: BAG_AT.x - COMES + comeBy(late),
+        x: BAG_AT.x - COMES + comeBy(late, PULLS),
         y: outOfTheDark(BAG.y, t) + BAG_AT.nearer,
         up: 0,
       },

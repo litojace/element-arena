@@ -39,4 +39,19 @@ describe("the film's tails", () => {
     expect(held.at(-1)!.y).not.toBeCloseTo(rest.at(-1)!.y, 0);
     expect(long(held)).toBeCloseTo(long(rest), 6);
   });
+  it("lie along the floor of one who is laid over, whatever they are told", () => {
+    const rest = chainOf(SPINE),
+      [turn, under] = [74, 12],
+      by = (turn * Math.PI) / 180,
+      deepest = (chain: typeof rest) =>
+        Math.max(
+          ...chain.map(
+            ({ x, y, half }) => y * Math.cos(by) - x * Math.sin(by) + half,
+          ),
+        ),
+      bends = [-150, -130, -100];
+    expect(deepest(posed(rest, { bends }))).toBeGreaterThan(under + 10);
+    const lies = posed(rest, { bends }, { under, turn });
+    expect(deepest(lies)).toBeLessThan(under + 1.5);
+  });
 });

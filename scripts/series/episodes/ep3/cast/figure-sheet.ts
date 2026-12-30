@@ -1,0 +1,12 @@
+/** The sheet each figure is drawn on, in champion's heights but for `dense`,
+ *  the pixels of one, as fine as the closest shot; and where its foot is there. */
+export const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 800 } as const;
+export const FOOT = {
+  x: (SHEET.wide / 2) * SHEET.dense,
+  y: SHEET.foot * SHEET.dense,
+} as const;
+/** A sheet is turned about a figure's middle, so high over its foot. */
+export const FIGURE_MIDDLE = 0.5;
+/** How far under a figure's own line its soles and its seat are drawn, in rig
+ *  units: there is the floor that is seen, for whoever lies on it too. */
+export const FLOOR_UNDER = 3;

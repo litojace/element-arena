@@ -1,7 +1,7 @@
 /** Shot 47, the laugh: all of them asleep under one blanket, Voltkit with the
  *  tail in its arms, and Pyranda bolt upright on guard, eyes shut. */
 import { both } from "../../../engine/arm-poses";
-import { alive, asleep, seated } from "../../../engine/acting";
+import { alive, asleep } from "../../../engine/acting";
 import { layArm } from "../../../engine/lay-arm";
 import { sittingLegsToUs } from "../../../engine/legs";
 import { tilts } from "../../ep2/cast/leaning";
@@ -105,7 +105,6 @@ export const sleeping = (
         legs: sittingLegsToUs(),
       },
       act(s) {
-        seated(s, "pyranda");
         alive(s, t, 1.6, t ? 0.8 : 0);
         s.shut(1);
       },

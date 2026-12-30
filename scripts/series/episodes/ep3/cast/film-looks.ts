@@ -3,6 +3,9 @@
 import type { CharacterId } from "@arena/shared";
 import { rubber } from "../../../../../apps/client/src/skins/tailored/rainy-day/props/rubber";
 import type { Looks } from "../../../engine/looks";
+import { wearsCoat } from "../../../engine/on-its-torso";
+import type { Placed } from "../../../engine/stage";
+import type { Studio } from "../../../engine/studio";
 import type { Sleeve } from "../../../props/sleeve";
 import type { CoatCloth } from "../props/soft-coat";
 import { LOOKS } from "./dressed";
@@ -17,13 +20,17 @@ const SLEEVES: Partial<Record<CharacterId, Sleeve>> = {
 };
 
 /** The coats the film draws itself (props/soft-coat.ts). */
-export const SOFT_COATS: Partial<Record<CharacterId, CoatCloth>> = {
+const SOFT_COATS: Partial<Record<CharacterId, CoatCloth>> = {
   pyranda: {
     cloth: rubber("#e8443a", "#961c26"),
     lining: YELLOW,
     ink: "#4a1410",
   },
 };
+
+/** The one it has on just now, if any. */
+export const coatOn = (studio: Studio, p: Placed) =>
+  wearsCoat(studio, p) ? SOFT_COATS[p.id] : undefined;
 
 let hatless = false;
 export function filmLooks(): Looks {

@@ -7,6 +7,7 @@ import { FRAME } from "../../engine/camera";
 import type { FaceTable } from "../../engine/faces";
 import { loadFonts, type FontUrls } from "../../engine/fonts";
 import { createLighting } from "../../engine/light";
+import type { Looks } from "../../engine/looks";
 import { newCanvas } from "../../engine/paint";
 import type { Lens, Place } from "../ep2/kitchen/lens";
 import type { Lit } from "../ep2/kitchen/surfaces";
@@ -47,9 +48,10 @@ export async function createRoofStage(
   cast: readonly CharacterId[],
   faces?: FaceTable,
   number?: number,
+  looks?: Looks,
 ) {
   await loadFonts(fonts);
-  const actors = await createRoofActors(cast, faces, number),
+  const actors = await createRoofActors(cast, faces, number, looks),
     roof = createRoof(),
     lighting = createLighting();
   const standingBox =

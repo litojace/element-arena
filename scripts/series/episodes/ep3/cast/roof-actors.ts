@@ -21,7 +21,7 @@ import { inMood } from "../../../engine/mood-mouths";
 import { armSpots, measureLines } from "../../../engine/measure-tremble";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
-import { createStudio, type Studio } from "../../../engine/studio";
+import { createStudio, type Studio, RIG_TALL } from "../../../engine/studio";
 import { drawWithin } from "../../../engine/within";
 import { hasTail } from "../../../engine/tail-art";
 import type { TailPose } from "../../../engine/tail-chain";
@@ -40,8 +40,11 @@ import type { Piece } from "../roof/near";
 import { contactNow, touching } from "../roof/contact";
 import { onGround } from "../roof/on-ground";
 import { upright, type Thing } from "../roof/placed-art";
+import { FIGURE_MIDDLE, FLOOR_UNDER, FOOT, SHEET } from "./figure-sheet";
 import { coatFor, type HemLate } from "./coat-shapes";
-import { filmLooks, SOFT_COATS } from "./film-looks";
+import { coatOn, filmLooks } from "./film-looks";
+import { actSeated } from "./sits-down";
+import type { Looks } from "../../../engine/looks";
 import { softCoat } from "../props/soft-coat";
 import {
   drawsHeldBox,
@@ -52,13 +55,6 @@ import {
   type HungBox,
 } from "./the-box";
 
-/** A sheet, in champion's heights, where its foot is on it, and pixels a
- *  height: as fine as the closest shot. */
-export const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 800 } as const;
-const FOOT = {
-  x: (SHEET.wide / 2) * SHEET.dense,
-  y: SHEET.foot * SHEET.dense,
-} as const;
 const SIZE = [SHEET.wide * SHEET.dense, SHEET.high * SHEET.dense] as const;
 /** Frames a rig needs to come to rest in a new pose, and how many a second. */
 const RUN_UP = 45,
@@ -108,6 +104,9 @@ export interface Actor
   /** Behind it and before it, on its own sheet, in this order. */
   behind?: readonly DrawsOn[];
   before?: readonly DrawsOn[];
+  /** Laid over on the floor itself, not falling or hung: its tail lies there
+   *  too. */
+  lies?: boolean;
   /** Before other things too, up to `layer`: a tail round the box. */
   nearer?: { layer: number; draws: readonly DrawsOn[] };
   layer?: number;
@@ -131,12 +130,13 @@ const poseOf = ({
   gaze,
   mood = "normal",
   mouth = "own",
-  act = () => {},
   says,
   without,
   plain,
+  ...it
 }: Actor): FigurePose => ({
-  ...{ facing, gaze, mood, act, plain: plain ? 1 : 0, empty: true },
+  ...{ facing, gaze, mood, act: actSeated(it), plain: plain ? 1 : 0 },
+  empty: true,
   mouth: says ? inMood({ shape: says, form: FORMS[says] }, mood) : mouth,
   ...(without ? { only: ALL_PARTS.filter((it) => !without.includes(it)) } : {}),
 });
@@ -146,10 +146,23 @@ const LAID_OVER = 18,
   NO_FLOOR = 200;
 export const isLaidOver = ({ tilt = 0 }: Pick<Actor, "tilt">) =>
   Math.abs(tilt) > LAID_OVER;
+/** Its tail, and the floor that one of who lies there lies on too. */
+function tailOf({ tail, tilt = 0, at, lies }: Actor): TailPose | undefined {
+  if (!tail || !lies) return tail;
+  const middle = FIGURE_MIDDLE * RIG_TALL,
+    down = middle * Math.cos((tilt * Math.PI) / 180);
+  return {
+    ...tail,
+    laidOver: {
+      turn: tilt,
+      under: at.up * RIG_TALL + middle - down + FLOOR_UNDER,
+    },
+  };
+}
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
-    ...{ legs: it.legs, turned: it.turned, tail: it.tail },
+    ...{ legs: it.legs, turned: it.turned, tail: tailOf(it) },
     ...{
       sits: it.sits,
       rise: isLaidOver(it) ? NO_FLOOR : it.rise,
@@ -191,7 +204,6 @@ const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
   ...{ down: "front", up: "back", left: "left", right: "right" },
 };
 /** A whole sheet as a drawing in cm, about the figure's middle. */
-export const FIGURE_MIDDLE = 0.5;
 const asArt = (canvas: HTMLCanvasElement): Picture => ({
   ...{
     canvas,
@@ -205,9 +217,10 @@ export async function createRoofActors(
   cast: readonly CharacterId[],
   faces?: FaceTable,
   number: number = NUMBER,
+  /** Without what they wear, to see how a body itself stands. */
+  looks: Looks = filmLooks(),
 ) {
-  const looks = filmLooks(),
-    studio = await createStudio(cast, faces, looks),
+  const studio = await createStudio(cast, faces, looks),
     arms = await paintArms(),
     sprig = cast.includes("mossloth") ? await paintSprig() : undefined,
     box = await studio.box(number),
@@ -268,7 +281,7 @@ export async function createRoofActors(
       },
       held = heldBy(it),
       hugs = held && drawsBox(p, held),
-      coat = SOFT_COATS[it.id];
+      coat = coatOn(studio, p);
     for (const draw of it.behind ?? []) draw({ c, studio, arms, p });
     leaves(true);
     drawFigure(
@@ -305,6 +318,14 @@ export async function createRoofActors(
   /** Its feet's line and, where its tail or its box is on the floor nearer to
    *  us than they are, the line of that. */
   function linesOf(it: Actor, lifted: number) {
+    if (it.lies)
+      return {
+        contact: contactNow(
+          asArt(sheets.get(it.id)!.figure.canvas),
+          ...([it.tilt ?? 0, 1] as const),
+          it.at.up + FIGURE_MIDDLE + FLOOR_UNDER / RIG_TALL,
+        ),
+      };
     if (!hasMore(it)) return {};
     const { feet, more } = sheets.get(it.id)!,
       turn = it.tilt ?? 0,

@@ -21,7 +21,18 @@ Drawn since, all in `proofs/pictures/`:
   shapes are `cast/coat-shapes.ts`, its drawing `props/soft-coat.ts`; every shot
   of this film has it by default.
 
-Waiting for the owner: Shadopus' small arm A (leaf palm) or B (curled tip).
+- Pyranda sits and crawls on the floor: both poses bare and in the coat
+  (`on-the-floor.jpg`, `on-the-floor-line.jpg` with the floor's line), 4 s moving
+  (`sits-crawls-4s.mp4`), other sitters' last frames (`sitters-elsewhere.jpg`).
+  Waiting for the LEAD and the owner. Why it floated: a sitter's body was never
+  brought down (`cast/sits-down.ts` does it for all now), and the floor was taken
+  from the lowest pixel of the whole figure. Whoever `lies` now has one told
+  floor (`FLOOR_UNDER`, `cast/figure-sheet.ts`), and `clips/crawl.ts` puts each
+  mitt and foot on it by its own edge. Shot 4's still (`shots/forty-floors.ts`)
+  still has its own pose: give it `crawling` when it is filmed.
+
+Shadopus' small arm: the owner chose **B, the curled tip** (30 Dec). The curl
+loosens toward the key and closes softly round it, never a flat palm.
 
 Open, in the LEAD's order:
 

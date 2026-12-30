@@ -52,7 +52,8 @@ export function onGround(
 ) {
   const { at, layer = 0 } = laid,
     sole = at.up - contact.lowest,
-    ground = sole - lifted,
+    // (Its shadow and its mirror start from the floor it is told to lie on.)
+    ground = at.up - (contact.floor ?? contact.lowest) - lifted,
     mirrorsFrom = foot ?? ground,
     under = floorSeenAt(lens, { ...at, x: at.x + aside, up: ground }, floor);
   const pieces: Piece[] = [

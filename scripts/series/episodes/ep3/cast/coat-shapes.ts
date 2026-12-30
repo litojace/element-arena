@@ -16,6 +16,8 @@ export interface CoatShape {
   last: readonly At[];
   /** Two or three calm folds, each from where it is deepest. */
   folds: readonly (readonly At[])[];
+  /** Its hood lies on the nape, out of sight behind the head. */
+  hoodless?: boolean;
 }
 
 /** 1. A bell from the shoulders, its folds upright. */
@@ -100,16 +102,17 @@ const SITS: CoatShape = {
 /** 4. On all fours: it falls to the belly, just off the floor, with folds from
  *  the nape down across the side; the back hem lies down by the tail. */
 const CRAWLS: CoatShape = {
+  hoodless: true,
   first: [
-    [84, 107],
-    [68, 119],
-    [62.5, 137],
-    [68, 157],
+    [86, 107],
+    [75, 119],
+    [72, 136],
+    [77, 153.5],
   ],
   hem: [
-    [68, 157],
-    [81, 164],
-    [98, 165],
+    [77, 153.5],
+    [86, 161.5],
+    [100, 164.5],
     [114, 160],
     [126, 150],
   ],
@@ -256,11 +259,14 @@ const between = (
   k: number,
 ): readonly At[] =>
   a.map(([x, y], i): At => [mix(x, b[i][0], k), mix(y, b[i][1], k)]);
+/** Laid over by a tenth of the way, its hood is behind its head. */
+const HOOD_FALLS = 0.1;
 const blended = (a: CoatShape, b: CoatShape, k: number): CoatShape => ({
   first: between(a.first, b.first, k),
   hem: between(a.hem, b.hem, k),
   last: between(a.last, b.last, k),
   folds: a.folds.map((it, i) => between(it, b.folds[i], k)),
+  hoodless: k < HOOD_FALLS ? a.hoodless : b.hoodless,
 });
 
 /** What of the cloth comes late, as lives.ts has it: its hem from where the
@@ -278,6 +284,7 @@ const swung = (shape: CoatShape, { ahead, down }: HemLate): CoatShape => {
     return [x - ahead * k, y + down * k];
   };
   return {
+    ...shape,
     first: shape.first.map(at),
     hem: shape.hem.map(at),
     last: shape.last.map(at),

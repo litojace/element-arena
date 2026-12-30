@@ -271,7 +271,7 @@ export const softCoat =
       const u = fromUs ? 0.5 : FLAP.side - 0.09;
       for (const v of TOGGLES[fromUs ? "front" : "side"])
         drawToggle(c, on(shape, u, v), coat.lining);
-      drawHood(c, coat, fromUs);
+      if (!shape.hoodless) drawHood(c, coat, fromUs);
     }
     c.restore();
   };

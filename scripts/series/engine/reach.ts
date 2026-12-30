@@ -62,6 +62,22 @@ export function bonesTo(
   };
 }
 
+/** The same reach with its elbow on the other side of the line to the spot: of
+ *  an arm that carries its body, on all fours. */
+export function foldedBack(
+  shoulder: Point,
+  spot: Point,
+  reach: Reach,
+  on: { lean: number; out: Side },
+): Reach {
+  const straight = turnedTo(shoulder, spot, on),
+    { upper, fore } = reach.bones;
+  return {
+    ...reach,
+    bones: { upper: 2 * straight - upper, fore: 2 * straight - fore },
+  };
+}
+
 /** An arm that reaches toward us onto a lid is seen from its end. It looks as
  *  much shorter as it must for its elbow to stay bent: from shoulder to paw it
  *  goes `bent` of its length; but it looks no shorter than `least` of itself.

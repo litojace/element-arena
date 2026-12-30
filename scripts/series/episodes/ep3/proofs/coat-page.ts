@@ -13,13 +13,19 @@ import { RIG_TALL } from "../../../engine/studio";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
-import { crawling, type Pull } from "../clips/crawl";
+import {
+  comeBy,
+  crawling,
+  goingOver,
+  goneAhead,
+  type Pull,
+} from "../clips/crawl";
 import { DRAGS } from "../clips/crawls-out";
 import { withLife } from "../clips/lives";
 import { withPaces } from "../clips/paces";
-import { nearArmOver } from "../props/near-arm-over";
-import { HEAD_PARTS, raisedHead } from "../props/raised-head";
+import { bump, ease, mix } from "../../../engine/time";
 import { NEON_NIGHT } from "../roof/night";
+import type { Ground } from "../roof/on-ground";
 import { facing } from "../roof/views";
 import { createRoofStage } from "../roof-stage";
 import { NUT_HELD_OUT } from "../shots/by-the-flame";
@@ -37,17 +43,11 @@ const pyranda = (look: Partial<Actor>): Actor => ({
   ...look,
 });
 const PULLS: readonly Pull[] = [
-  { at: 0.6, long: 0.5, reaches: 1 },
-  { at: 1.6, long: 0.5, reaches: 1 },
-  { at: 2.6, long: 0.5, reaches: 1 },
+  { at: 0.6, long: 0.5, brings: 0.08 },
+  { at: 1.6, long: 0.5, brings: 0.08 },
+  { at: 2.6, long: 0.5, brings: 0.08 },
 ];
 const GOES = 0.42;
-const comeBy = (t: number) =>
-  PULLS.reduce(
-    (all, { at, long }) =>
-      all + 0.2 * Math.max(0, Math.min(1, (t - at) / long)),
-    0,
-  );
 type Told = (t: number) => Actor;
 const sits: Told = (t) =>
     pyranda({
@@ -58,15 +58,15 @@ const sits: Told = (t) =>
         bows(s, 7 * Math.sin(t * 2.4));
       },
     }),
-  crawls: Told = (t) =>
-    pyranda({
-      at: { ...AT, x: comeBy(t) - 0.2 },
-      ...{ aside: -0.24, mouth: "small", mood: "hurt", tail: { bends: DRAGS } },
-      ...crawling(t, PULLS),
-      without: HEAD_PARTS,
-      before: [raisedHead(-84, -10, 17), nearArmOver],
+  crawls: Told = (t) => {
+    const { up, ...pose } = crawling(t, PULLS);
+    return pyranda({
+      at: { ...AT, x: comeBy(t, PULLS) - 0.02, up },
+      ...{ mouth: "small", mood: "hurt", tail: { bends: DRAGS } },
+      ...pose,
       act: (s) => s.squash(0.94, 1.3),
-    }),
+    });
+  },
   givesNut: Told = (t) =>
     pyranda({
       ...{ sits: 1, arms: NUT_HELD_OUT, mouth: "open" },
@@ -110,16 +110,14 @@ const LOOK = {
   state: { ...ALL_SHUT, night: NEON_NIGHT, openSide: true },
 };
 /** Of the whole picture: around the figure. */
-const CROP = { y: 960, high: 900 } as const,
-  /** How long each goes on in the clip, in seconds. */
-  LASTS = 1;
+const CROP = { y: 960, high: 900 } as const;
 
 type Stage = Awaited<ReturnType<typeof createRoofStage>>;
 /** One for all of them: each holds many large sheets. */
-const stageForAll = (fonts: FontUrls) =>
-  createRoofStage(fonts, ["pyranda"], FACES);
+const stageForAll = (fonts: FontUrls, bare = false) =>
+  createRoofStage(fonts, ["pyranda"], FACES, undefined, bare ? {} : undefined);
 /** One pose by itself: it comes to rest there before its first picture. */
-function openPose(stage: Stage, told: Told) {
+function openPose(stage: Stage, told: Told, lens = LOOK.lens) {
   const tails = stage.actors.studio.tails!;
   const living = (t: number) =>
     withPaces(
@@ -139,29 +137,71 @@ function openPose(stage: Stage, told: Told) {
       since = t - (last ?? t);
     if (last === undefined) stage.actors.settle(actors);
     last = t;
-    const { canvas: whole } = stage.picture({ ...LOOK, actors }, since);
+    const { canvas: whole } = stage.picture({ ...LOOK, lens, actors }, since);
     stage.goesOn(since);
     const { canvas, c } = newCanvas(1080, CROP.high);
     c.drawImage(whole, 0, -CROP.y);
     return canvas.toDataURL("image/jpeg", 0.92);
   };
 }
-export async function drawCoats(fonts: FontUrls) {
-  const stage = await stageForAll(fonts);
+/** `bare`: without coat and cap, to see how the body itself is. */
+export async function drawCoats(fonts: FontUrls, bare = false) {
+  const stage = await stageForAll(fonts, bare);
   return Object.entries(POSES).map(([name, [told, at]]) => ({
     name,
     url: openPose(stage, told)(at),
   }));
 }
-/** Sitting, crawling and running, a second or so of each. */
-export async function openCoat(fonts: FontUrls) {
-  const stage = await stageForAll(fonts),
-    parts = [sits, crawls, runs].map((told) => openPose(stage, told));
+/** It sits, goes over onto mitts and knees, crawls three steps and stops:
+ *  told as one. */
+const GOES_OVER = [0.7, 1.35] as const,
+  STEPS: readonly Pull[] = [
+    { at: 1.75, long: 0.42, brings: 0.08 },
+    { at: 2.4, long: 0.42, brings: 0.08 },
+    { at: 3.05, long: 0.42, brings: 0.05 },
+  ],
+  SEAT_AT = -0.52;
+const goesOff: Told = (t) => {
+  const over = ease(t, ...GOES_OVER),
+    { up, ...pose } = over < 1 ? goingOver(over, t, STEPS) : crawling(t, STEPS),
+    waits = 0.06 * bump(t, 0.35, 0.8);
+  return pyranda({
+    ...{ mood: over > 0.6 ? "hurt" : "normal", mouth: "shut" },
+    tail: {
+      bends: TAILS.pleased.bends.map((it, i) =>
+        mix(it, bendAt(DRAGS, i, TAILS.pleased.bends.length), over),
+      ),
+    },
+    ...pose,
+    at: { ...AT, x: SEAT_AT + goneAhead(over) + comeBy(t, STEPS), up },
+    act(s) {
+      s.squash(mix(1, 0.94, over), mix(1, 1.3, over));
+      alive(s, t, 4, 0.8 * (1 - over));
+      s.spin(-waits);
+    },
+  });
+};
+const bendAt = (bends: readonly number[], i: number, of: number) => {
+  const at = (i / (of - 1)) * (bends.length - 1),
+    low = Math.min(bends.length - 2, Math.floor(at));
+  return mix(bends[low], bends[low + 1], at - low);
+};
+/** Its lowest edge is this near the floor, in heights (clips/check-ground.mts):
+ *  soles are drawn a little under the line a figure stands on. */
+const NEAR_FLOOR = [-0.06, 0.005] as const;
+const offFloor = ({ who, sole, floor }: Ground) =>
+  sole - floor < NEAR_FLOOR[0] || sole - floor > NEAR_FLOOR[1]
+    ? [`${who}: ${(sole - floor).toFixed(3)} over the floor`]
+    : [];
+const WIDE = facing(0, 2.1, { horizon: 420, y: AT.y });
+export async function openCoat(fonts: FontUrls, bare = false) {
+  const stage = await stageForAll(fonts, bare),
+    draw = openPose(stage, goesOff, WIDE);
   return {
-    seconds: LASTS * parts.length,
+    seconds: 4,
     frame(t: number) {
-      const i = Math.min(parts.length - 1, Math.floor(t / LASTS + 1e-6));
-      return { url: parts[i](t - i * LASTS), faults: [] };
+      const url = draw(t);
+      return { url, faults: stage.grounds().flatMap(offFloor) };
     },
   };
 }
