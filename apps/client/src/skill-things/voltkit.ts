@@ -152,7 +152,7 @@ export const VOLTKIT: Record<string, Thing> = {
     draw: () =>
       glow(36, 30, 26, "#ffd65b", 0.3) +
       cut(8, 38, 10, 9) +
-      cut(14, 50, -30, 9) +
+      cut(7.5, 50, -30, 9) +
       cut(40, 57, -70, 9) +
       at(34, 28, 24, 0.7, glider()),
   },
