@@ -97,6 +97,21 @@ The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out
 - **Reach is counted.** The box is deeper than Voltkit's arm is long. Whoever stands **behind** the box lays its paws on the **back half** of the lid, each under its own shoulder. Nobody reaches the front edge, the number or the rim in front from there. To lift, push or carry the box, a figure stands at its **end**.
 - **The costume is chosen after the actions.** Read the shots first: if a coat, a mitten or a bag hides the one gesture that tells the story, the costume changes, not the gesture.
 
+## What moves, burns and falls
+
+The owner's rules (December 29, 2026, PT), after episode 2's oven stretch. For every episode.
+
+1. **Fire, lightning and every skill** are the game's own 2.0 effects, alive, streaming back along the motion. No still, painted fire anywhere in the picture, not in a lamp or a hearth either.
+2. **What flies doesn't stop before it hits.**
+3. **A shadow** has the shape of its thing and turns with it.
+4. **Footsteps** belong to feet that land. They are uneven, never a rattle.
+5. **An eye points at the real place** of what it looks at.
+6. **Whoever has changed places was seen going.** Body, head and path go the same way.
+7. **What lies on a floor stays there** until one sees something take it away.
+8. **What hangs behind a falling thing** is never drawn over it.
+
+**The stranger's question.** The council reads every sheet and watches every cut once as somebody who hasn't read the script, and asks at each move: **why does it go there, and what does its face say?** If only the script knows the answer, the picture is not finished. The answer has to be in the face or in the picture before, never in a note.
+
 ## Who was there, and is missing?
 
 At every cut inside a scene: list who and what was in the place, with left and right. In the next picture each of them is **there**, or **outside its edge** (work it out from the distance, not by feel), or was
