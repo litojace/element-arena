@@ -51,29 +51,38 @@ const looksAt = ({ frames }: ByFrame): Look[] =>
 /** So many looks to a page: one that hangs costs no more than these. */
 const AT_ONCE = 8;
 const seenOnPage = (number: number, looks: readonly Look[]) =>
-  withFilmPage((page) =>
-    inTime(
-      page.evaluate(
-        async ({ module, fonts, number, looks }) => {
-          const { openSubjects } = (await import(
+  withFilmPage(async (page) => {
+    // (Each answer has its own time: all of them together may well take long.)
+    const looker = await inTime(
+        page.evaluateHandle(
+          async ({ module, fonts, number }) => {
+            const { openSubjects } = (await import(
               /* @vite-ignore */ module
-            )) as typeof import("./subjects-page"),
-            look = await openSubjects(fonts, number),
-            all = [];
-          for (const { t, names } of looks) all.push(await look(t, names));
-          return all;
-        },
-        {
-          module: moduleUrl(
-            "scripts/series/episodes/ep2/film/subjects-page.ts",
-          ),
-          ...{ fonts: FONT_URLS, number },
-          looks: looks.map(({ frame, names }) => ({ t: frame / FPS, names })),
-        },
+            )) as typeof import("./subjects-page");
+            return openSubjects(fonts, number);
+          },
+          {
+            module: moduleUrl(
+              "scripts/series/episodes/ep2/film/subjects-page.ts",
+            ),
+            ...{ fonts: FONT_URLS, number },
+          },
+        ),
+        "its start",
       ),
-      `frame ${looks[0].frame}`,
-    ),
-  );
+      all = [];
+    for (const { frame, names } of looks)
+      all.push(
+        await inTime(
+          looker.evaluate((look, { t, names }) => look(t, names), {
+            t: frame / FPS,
+            names,
+          }),
+          `frame ${frame}`,
+        ),
+      );
+    return all;
+  });
 async function seenIn(number: number, looks: readonly Look[]) {
   const all = [];
   for (let i = 0; i < looks.length; i += AT_ONCE)
