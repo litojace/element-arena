@@ -69,6 +69,15 @@ Nobody has watched any at speed or on a phone.
    cuts where somebody is far off or up from its seat, 23 empty spots). It is
    read from the code, not the pictures: look at each before mending it.
 
+8. Take episode 2's mend of Pyranda's lowered ears (71ccd1953 on
+   `claude/series-do-not-open-ep2`, `EAR_ROOTS` in `engine/lay-parts.ts`: from the
+   front both roots crossed on top of the head like a bow; the owner saw it
+   there). Then look again at every shot where Pyranda's ears are `turned`:
+   clips/down-the-stairs, it-said-hi and why-nobody-stays, and the stills they
+   start from. The same branch gives each port its own package cache in
+   `page.ts` (two servers at once spoiled each other's), which our two filming
+   pages want too.
+
 Known: 15 has part of Mossloth's face behind the door's frame.
 `tests/unit/series-sound-script.test.ts` fails here on episode 1's sound script,
 which is episode 1's to renew.
