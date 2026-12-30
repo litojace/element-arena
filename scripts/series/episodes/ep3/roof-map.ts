@@ -99,20 +99,25 @@ export const FLAME = { x: 6.15, y: 0.85, up: 0.42 } as const;
  *  Only for the shot of the wall alone: from here Pyranda's own tail could not
  *  reach the flame, so the huddle itself is staged closer round it. */
 export const HUDDLE = {
-  mossloth: { x: 4.85, y: -1.43 },
-  voltkit: { x: 5.74, y: -1.43 },
-  coilemur: { x: 6.66, y: -1.43 },
-  pyranda: { x: 7.47, y: -1.43 },
+  mossloth: { x: 4.97, y: -1.33 },
+  voltkit: { x: 5.77, y: -1.33 },
+  coilemur: { x: 6.62, y: -1.33 },
+  pyranda: { x: 7.38, y: -1.33 },
 } satisfies Record<string, Spot>;
 /** Never in the picture: only its shadow is. */
 export const FIFTH = { x: 4.25, y: -1.15, up: AIR_CONDITIONERS.house.tall };
 
-/** Where the flame throws a point on the bricks, and how much bigger. */
-export function shadowOnBricks({ x, y, up }: Spot & { up: number }) {
-  const times = (FLAME.y - HOUSE.front) / (FLAME.y - y);
+/** Where the flame throws a point on the bricks, and how much bigger; with the
+ *  flame's middle so far off its place, if it leans. */
+export function shadowOnBricks(
+  { x, y, up }: Spot & { up: number },
+  leans = { right: 0, up: 0 },
+) {
+  const times = (FLAME.y - HOUSE.front) / (FLAME.y - y),
+    from = { x: FLAME.x + leans.right, up: FLAME.up + leans.up };
   return {
     times,
-    x: FLAME.x + (x - FLAME.x) * times,
-    up: FLAME.up + (up - FLAME.up) * times,
+    x: from.x + (x - from.x) * times,
+    up: from.up + (up - from.up) * times,
   };
 }

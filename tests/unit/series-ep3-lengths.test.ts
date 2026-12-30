@@ -15,6 +15,8 @@ vi.hoisted(() => {
   globalThis.Path2D ??= class {} as unknown as typeof Path2D;
 });
 vi.mock("phaser", () => ({ default: {} }));
+/** (Its shadows are cast by living figures, who need a browser: not asked for.) */
+vi.mock("../../scripts/series/episodes/ep3/cast/five-shadows", () => ({}));
 vi.mock("../../scripts/series/engine/studio", () => ({
   ...{ BODY_ART_IN_RIG: 0.5, RIG_TALL: 85 },
   createStudio: undefined,

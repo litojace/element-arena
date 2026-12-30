@@ -1,8 +1,9 @@
 /**
  * Films a shot that moves (clips/), without sound, at two thirds of its size:
- *   npx tsx scripts/series/episodes/ep3/clips/film-clip.mts <folder> <shot, or scenery's name> [frames a second]
+ *   npx tsx scripts/series/episodes/ep3/clips/film-clip.mts <folder> <shot, or scenery's name> [frames a second] [seconds]
  * Its frames stay in <folder>/shot-<shot>/; the clip is beside them. With fewer
- * frames than 30 a second it is a first look.
+ * frames than 30 a second it is a first look; told how many seconds, it may go on past
+ * its cut.
  */
 import type { Page } from "playwright";
 import { filmFrames } from "../../../film-frames";
@@ -11,7 +12,7 @@ import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import type { openMoving } from "./clip-page";
 import { orItDies } from "./or-it-dies";
 
-const [folder, shot, fps = "30"] = process.argv.slice(2);
+const [folder, shot, fps = "30", lasts] = process.argv.slice(2);
 if (!folder || !shot)
   throw new Error("Say a folder, and a shot's number or a scenery's name");
 type Opened = { clip: Awaited<ReturnType<typeof openMoving>> };
@@ -37,7 +38,8 @@ async function films(page: Page) {
     },
   );
   return filmFrames({
-    ...{ folder, name, seconds, fps: Number(fps) },
+    ...{ folder, name, fps: Number(fps) },
+    seconds: lasts ? Number(lasts) : seconds,
     frame: (t) =>
       page.evaluate((t) => (window as unknown as Opened).clip.frame(t), t),
   });

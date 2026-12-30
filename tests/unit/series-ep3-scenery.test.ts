@@ -4,7 +4,7 @@ import {
   onTheFlight,
   turnedToUs,
 } from "../../scripts/series/episodes/ep3/scenery/up-the-flight";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import {
   BREATHS,
   LANDINGS_AT,
@@ -15,6 +15,9 @@ import { SHOTS } from "../../scripts/series/episodes/ep3/plan/shots";
 import { timedShots } from "../../scripts/series/episodes/ep3/plan/timing";
 import { FORTY_FLOORS } from "../../scripts/series/episodes/ep3/scenery/forty-floors";
 import { SCENERY } from "../../scripts/series/episodes/ep3/scenery/all";
+
+/** (Its shadows are cast by living figures, who need a browser: not asked for.) */
+vi.mock("../../scripts/series/episodes/ep3/cast/five-shadows", () => ({}));
 
 test("the plan has each scenery shot, in order and as long as it is", () => {
   const keys = SCENERY.map(({ key }) => key),

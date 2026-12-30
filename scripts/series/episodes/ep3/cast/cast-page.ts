@@ -155,7 +155,7 @@ async function fiveShadows(): Promise<Drawn[]> {
       night: THE_WALL_ALONE,
       ...{ stairsDoor: 0, houseDoor: 0, cabDoors: 0, sunk: 0 },
     },
-    { on: [createShadowLayer()(onWall(0.4))] },
+    { on: [createShadowLayer()(onWall(0))] },
   );
   drawRain(c, THE_WALL, 3.2, 1);
   return [
