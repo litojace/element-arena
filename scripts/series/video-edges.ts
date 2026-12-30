@@ -1,12 +1,8 @@
 /** Looks along all four sides of every frame of a finished video for a picture
  *  that stops before its frame does (edge-strips.ts). */
 import { execFileSync, spawn } from "node:child_process";
-import { stripAt, type Band } from "./edge-strips";
+import { bandOf, SIDES, stripAt, type Side, type Size } from "./edge-strips";
 
-/** How far in from an edge it looks, in pixels. */
-const DEEP = 64;
-const SIDES = ["top", "bottom", "left", "right"] as const;
-type Side = (typeof SIDES)[number];
 /** Seconds of one side with such a strip, and how deep it gets, in pixels. */
 export interface EmptyStretch {
   side: Side;
@@ -21,10 +17,6 @@ const THIN = 2,
   STAYS = 0.4;
 export const isGap = ({ from, to, deepest }: EmptyStretch) =>
   deepest > THIN || to - from >= STAYS;
-interface Size {
-  width: number;
-  height: number;
-}
 
 function sizeOf(video: string): Size & { fps: number } {
   const probe = execFileSync(
@@ -67,22 +59,6 @@ async function* framesOf(video: string, { width, height }: Size) {
       filled = 0;
     }
 }
-/** What lies along that side, the outermost line first. */
-function bandOf(frame: Uint8Array, side: Side, { width, height }: Size): Band {
-  const flat = side === "top" || side === "bottom",
-    length = flat ? width : height,
-    gray = new Uint8Array(length * DEEP);
-  // The outermost spot of the first line, and the ways along and in.
-  const start =
-    side === "bottom" ? (height - 1) * width : side === "right" ? width - 1 : 0;
-  const along = flat ? 1 : width,
-    inward = { top: width, bottom: -width, left: 1, right: -1 }[side];
-  for (let deep = 0; deep < DEEP; deep++)
-    for (let i = 0; i < length; i++)
-      gray[deep * length + i] = frame[start + i * along + deep * inward];
-  return { gray, length, depth: DEEP };
-}
-
 export async function emptyEdges(video: string) {
   const { fps, ...size } = sizeOf(video);
   const stretches: EmptyStretch[] = [];

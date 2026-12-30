@@ -52,3 +52,27 @@ npx tsx scripts/series/episodes/ep2/plan/draw-ways.mts ways.svg 21-26 27-34
 - **Look at the picture before you mend.** A mirrored camera, a named jump in
   time or someone far off reads as a fault here and may be none.
 - Places are in each episode's own map: 1 is a champion's height.
+
+## And inside a shot?
+
+| File                                             | Its job                                                                                              |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `by-frame.ts`                                    | Asks the film's code: who is elsewhere, in other paws or gone from one frame to the next             |
+| `pops.ts`, `judge-frames.ts`                     | Looks at the pictures: a patch that changes at once, still before and after; where the picture stops |
+| `look-through.ts`, `judge.mts`                   | Draws every frame small into a folder and judges it; judges such a folder again, in seconds          |
+| `each-shot.ts`, `film-shot.ts`, `glance-page.ts` | Open any film's shot in a page; an episode only names its shots (`film-shots.ts`)                    |
+
+```bash
+npx tsx scripts/series/episodes/ep2/film/check-leaps.mts 21 47          # a minute
+npx tsx scripts/series/episodes/ep2/film/check-middles.mts frames 26 27 # 1 to 3 s a frame
+npx tsx scripts/series/continuity/judge.mts frames
+```
+
+- **POP** and **LEAP** are places to look at, not faults: a startle, a flash and
+  an eye that opens change at once too. Look at the frame, the one before and the
+  one after (`frames/26/0030.jpg`).
+- **again**: the same place, over and over: a mouth that speaks, or a blink.
+- **EDGE** finds a flat dark strip or black in the picture. Where another
+  painting shows past the end of one, no check sees it: look at the frames.
+- What moves fast can hide a jump of its own from `pops.ts`; `check-leaps.mts`
+  still names it, for everybody and everything it is told of.
