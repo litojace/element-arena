@@ -11,8 +11,8 @@ import type { Pen } from "../kitchen/materials";
 const WORD = { text: "scritch...", size: 50, faint: 0.75 } as const;
 /** Where each stands from the box's side, in the picture's pixels. */
 const PLACES = [
-  { x: -40, y: 118 },
-  { x: 60, y: 166 },
+  { x: -40, y: 134 },
+  { x: 60, y: 178 },
 ] as const;
 const luck = rng(59),
   SPECKS = Array.from({ length: 16 }, (_, i) => ({

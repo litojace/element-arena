@@ -170,7 +170,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   37: [
     ["the oven blows: a deep fire burst that rolls out", 0.01, 0.9, -3.5],
     ["the oven draws its breath: one gulp", 0.62, 1, "under"],
-    ["iron door slams and rings", 1, 1.7, "front"],
+    ["iron door slams and rings", 1, 1.4, "front"],
   ],
   38: [["spoon whirls up; thunk in the beam", 0, 0.5, "beside"]],
   39: [
