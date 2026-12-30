@@ -36,6 +36,7 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
     { kind: "box-slides", at: 0.24, for: 0.5, quick: 1.35, db: 1.5 },
   ],
   // (Away from us: each stretch softer than the one before, one into the next.)
+  "the box slides, farther off": one("box-slides", { for: all }),
   "the box slides away, quick, farther and farther off": [
     { kind: "box-slides", for: 0.8, quick: 1.4, db: 6 },
     { kind: "box-slides", at: 0.7, for: 0.9, quick: 1.45, db: 2.5 },
@@ -73,6 +74,7 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "Mossloth's slow step, once, small, below": one("slow-step"),
   "Mossloth's slow step, the last": one("slow-step"),
   "one long skid under the white": one("flour-plowed", { for: all }),
+  "a soft bump under the white": one("soft-thud", { db: -8 }),
   "scaly feet shift": at("pats", [0, 0.17]),
   "heels hit iron": one("lid-rap", { db: -4 }),
   "paw takes hold of the tail: small squeak": one("squeak", { for: 0.12 }),

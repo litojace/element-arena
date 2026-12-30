@@ -118,7 +118,6 @@ const chops: Motion = {
       mossloth: {
         ...{ at: { ...at, x: comes.along }, legs: comes.legs },
         act(s) {
-          s.move(0, -0.9 * comes.steps);
           tilts(s, -8 * bump(t, PULLED.start, PULLED.end + 0.2));
         },
         arms: both(
