@@ -8,7 +8,7 @@
  *
  * Options: PAINTED=<folder> (default scripts/comic-blender/painted);
  * MOMENTS=ch1.planA:3.4,ch1.opening:2 (a comic and the seconds into it);
- * SIZES=844x390,667x375; FILM=6.5 also films that many seconds of the first
+ * SIZES=844x390,667x375; WHICH=new leaves today's out; FILM=6.5 also films that many seconds of the first
  * moment's comic from its start; FFMPEG=<path>.
  */
 import { test, type Page } from "@playwright/test";
@@ -37,6 +37,10 @@ const SIZES = (process.env.SIZES ?? "844x390,667x375").split(",").map((s) => {
   return { width, height };
 });
 
+const WHICH = (["today", "new"] as const).filter((which) =>
+  (process.env.WHICH ?? "today,new").split(",").includes(which),
+);
+
 /** Hands the page every picture PAINTED has under a name the game asks for. */
 async function dressAnew(page: Page) {
   await page.route(/\/scenery\/painted\/[\w-]+\.webp/, (route) => {
@@ -50,7 +54,7 @@ async function dressAnew(page: Page) {
 }
 
 for (const { width, height } of SIZES)
-  for (const which of ["today", "new"] as const)
+  for (const which of WHICH)
     for (const [i, { comic, seconds }] of MOMENTS.entries())
       test(`${comic} at ${seconds} s, ${which}, ${width}x${height}`, async ({
         browser,
