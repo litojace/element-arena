@@ -241,12 +241,12 @@ iOS 26 SDK) and Node 22.
    - swiping up from the bottom during a match needs a second swipe to go
      Home, and there is no Split View or Slide Over window from the dock.
 
-## Story mode stays out of the app
+## Story mode stays out of the apps
 
 Story mode is being built behind `STORY_MODE_ON` (`src/story/story-flag.ts`).
-While it is off, the "ios" build leaves out its pictures, recorded sounds and
+While it is off, the "ios" and "android" builds leave out its pictures, recorded sounds and
 words (`apps/client/build-tools/story-cut.ts`, used by `vite.config.ts`):
-about 850 KB on 22 Dec 2026, and more with each chapter. They are known by
+about 56 MB of a zipped build on 29 Dec 2026, and more with each chapter. They are known by
 where they live (`src/story/`, `src/sounds/**/story-*`,
 `src/i18n/areas/story*/`, and the lines a story room sends,
 `packages/shared/src/story/lines/c<n>.ts`), so a new chapter needs no change; story content
@@ -261,8 +261,10 @@ descriptions and artwork, because the game's own files import them. No screen
 reaches it. The reviewer's notes say so
 ([app-store-listing.md](app-store-listing.md), sections 3b and 3c).
 
-Turning `STORY_MODE_ON` on puts everything back in the next build. The website
-and the Android app are built with the content, as before.
+Turning `STORY_MODE_ON` on puts everything back in the next build of both apps
+(`leavesStoryOut` in `story-cut.ts` is the one rule). The website is always
+built with the content: an admin account can try the story early there. In the
+apps an admin gets the same answer as any player: nothing, and no request.
 
 ## Xcode Cloud
 

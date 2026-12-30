@@ -3,9 +3,8 @@ import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { storyCut } from "./build-tools/story-cut";
+import { leavesStoryOut, storyCut } from "./build-tools/story-cut";
 import { LEGACY_AUTH_PATHS } from "./src/auth-paths";
-import { STORY_MODE_ON } from "./src/story/story-flag";
 import { fillLegalPages } from "../../scripts/legal-name.mjs";
 
 /**
@@ -267,8 +266,8 @@ function buildIdMeta(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   plugins: [
-    // The iPhone app, while story mode is off: none of its content.
-    mode === "ios" && !STORY_MODE_ON && storyCut(),
+    // The phone apps, while story mode is off: none of its content.
+    leavesStoryOut(mode) && storyCut(),
     buildIdMeta(),
     legacyAuthPages(),
     legalPages(mode),
