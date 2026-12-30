@@ -1066,28 +1066,28 @@ Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 
 | Who | Start | End, and how one sees the change |
 | --- | --- | --- |
-| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon with cream; left: at its hip. Eyes on Pyranda. _Easy_ | One bite between the sentences.  |
+| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon with cream; left: at its hip. Eyes on Pyranda. _Easy_ | After the line the last bite 3.1; chews slower and slower; its eyes climb to the upper right 3.8; it stops 4.35, cheek full; head follows, flame sinks. **face:** cupboards. **paws:** right: spoon, sinking; left: at its hip. **eyes:** on the wall, up. **mood:** it has seen something, brows up. |
 | Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
 | Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same |
 | Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes wide, on Cindrake. _Afraid, brows up in the middle_ | same |
 | box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
-| spoon | (10.8, 1.6) Cindrake's right fist; with a scoop of cream | Seen: smaller than in 52. **pose:** with a scoop of cream, one bite smaller. |
+| spoon | (10.8, 1.6) Cindrake's right fist; with a scoop of cream | Licked empty in sight 3.1 to 3.45. **pose:** empty. |
 
 Unchanged: bag, small cake, oven, floor, ink, light.
 
 ### 55 · 2:23.8 · 1.20 s
 
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, wide. **In the picture:** all, left to right: Pyranda, Mossloth, box, Voltkit, Cindrake.  
-**Why now:** It points to where he went. **A stranger thinks:** "They are looking at something. What?"
+**Why now:** They read it in its face. **A stranger thinks:** "They are looking at something. What?"
 
 | Who | Start | End, and how one sees the change |
 | --- | --- | --- |
-| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon with cream; left: at its hip. Eyes on Pyranda. _Easy_ | Spoon points 0.2, chewing stops. **to** (11.8, 1.7). **face:** cupboards. **paws:** right: spoon, pointing up to the wall by the ceiling; left: hangs. **eyes:** on the wall. **mood:** it dawns on it. |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | Head turns, last. **face:** cupboards. **eyes:** half open, on the wall. |
-| Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | Head turns. **face:** cupboards. **eyes:** on the wall. **mood:** afraid, brows up. |
-| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes wide, on Cindrake. _Afraid, brows up in the middle_ | Head turns 0.5 to 1.0. **eyes:** on the wall. |
+| Cindrake | (10.8, 1.6) floor, faces cupboards. Stands. Paws: right: spoon, sinking; left: at its hip. Eyes on the wall, up. _It has seen something, brows up_ | Head a quarter turned, spoon down; swallows 1.6. **to** (11.8, 1.7). **paws:** right: spoon, hanging; left: hangs. **eyes:** on the wall. **mood:** it dawns on it. |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | Head turns, last, 1.05 to 1.55. **face:** cupboards. **eyes:** half open, on the wall. |
+| Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | Looks at Cindrake, follows its eyes 0.25 to 0.6. **face:** cupboards. **eyes:** on the wall. **mood:** afraid, brows up. |
+| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes wide, on Cindrake. _Afraid, brows up in the middle_ | Sees Voltkit turn, turns 0.65 to 1.0. **eyes:** on the wall. |
 | box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
-| spoon | (10.8, 1.6) Cindrake's right fist; with a scoop of cream, one bite smaller | **to** (11.8, 1.7). |
+| spoon | (10.8, 1.6) Cindrake's right fist; empty | **to** (11.8, 1.7). |
 
 Unchanged: bag, small cake, oven, floor, ink, light.
 
@@ -1100,12 +1100,12 @@ Unchanged: bag, small cake, oven, floor, ink, light.
 
 | Who | Start | End, and how one sees the change |
 | --- | --- | --- |
-| Cindrake | (11.8, 1.7) floor, faces cupboards. Stands. Paws: right: spoon, pointing up to the wall by the ceiling; left: hangs. Eyes on the wall. _It dawns on it_ | MEND: goes on toward the trail, two steps to the right, 0 to 0.5. **to** (13.2, 1.7). |
+| Cindrake | (11.8, 1.7) floor, faces cupboards. Stands. Paws: right: spoon, hanging; left: hangs. Eyes on the wall. _It dawns on it_ | MEND: goes on toward the trail, two steps to the right, 0 to 0.5. **to** (13.2, 1.7). |
 | Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the wall. _Calm_ | Must stand AT the box here (in the cut it stands two steps off, right of Pyranda: 51 and 60 show it against the box)  |
 | Voltkit | (10.5, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the wall. _Afraid, brows up_ | MEND: follows it, 0.1 to 0.6, and stands clear of Pyranda. **to** (12.2, 0.5). |
 | Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the wall. _Afraid, brows up in the middle_ | same |
 | box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
-| spoon | (11.8, 1.7) Cindrake's right fist; with a scoop of cream, one bite smaller | **to** (13.2, 1.7). |
+| spoon | (11.8, 1.7) Cindrake's right fist; empty | **to** (13.2, 1.7). |
 | ink | wall; one line, down to the counter | One trail still runs, to 2.2, and its tip points at the bench. **on:** ceiling, wall, cupboards. **pose:** many trails from a hole in the beam; the longest ends a hand above the bench. |
 
 Unchanged: bag, small cake, oven, floor, light.
@@ -1117,15 +1117,16 @@ Unchanged: bag, small cake, oven, floor, light.
 
 | Who | Start | End, and how one sees the change |
 | --- | --- | --- |
-| Cindrake | (13.2, 1.7) floor, faces cupboards. Stands. Paws: right: spoon, pointing up to the wall by the ceiling; left: hangs. Eyes on the wall. _It dawns on it_ | Its flame shrinks with the last lamp. **pose:** stands, flame low. **eyes:** on the last lamp. **mood:** afraid, brows up in the middle. |
+| Cindrake | (13.2, 1.7) floor, faces cupboards. Stands. Paws: right: spoon, hanging; left: hangs. Eyes on the wall. _It dawns on it_ | One small step to the others 1.5; its flame shrinks with the last lamp. **to** (12.8, 1.7). **pose:** stands, flame low. **eyes:** on the last lamp. **mood:** afraid, brows up in the middle. |
 | Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the wall. _Calm_ | **eyes:** half open, on the last lamp. |
-| Voltkit | (12.2, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the wall. _Afraid, brows up_ | **eyes:** on the last lamp. |
+| Voltkit | (12.2, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the wall. _Afraid, brows up_ | One small step to Pyranda 1.5. **to** (12, 0.5). **eyes:** on the last lamp. |
 | Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the wall. _Afraid, brows up in the middle_ | **eyes:** on the last lamp. |
 | box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
+| spoon | (13.2, 1.7) Cindrake's right fist; empty | **to** (12.8, 1.7). |
 | ink | ceiling, wall, cupboards; many trails from a hole in the beam; the longest ends a hand above the bench | NEW, heard as the last lamp goes: something wet slides over marble, and stops. **on:** ceiling, wall, cupboards, bench. **pose:** many trails; one now lies along the bench from the oven to the box. |
-| light | lamps only, soft; one thin dark line runs down the wall behind, from 0.8 | Lamps 0.2, 0.7, 1.2, the last 1.7. **pose:** dark; only Pyranda's tail and Cindrake's flame glow, very low. |
+| light | lamps only, soft; one thin dark line runs down the wall behind, from 0.8 | Lamps 0.3, 0.95, 1.35, the last dips twice from 1.95 and is out 2.6. **pose:** dark; only Pyranda's tail and Cindrake's flame glow, very low. |
 
-Unchanged: bag, spoon, small cake, oven, floor.
+Unchanged: bag, small cake, oven, floor.
 
 - **Pyranda**, from 0 s, wants the last lamp to stay on. **Face:** afraid: inner brows up. **Body:** close to Mossloth.
 
@@ -1136,12 +1137,12 @@ Unchanged: bag, spoon, small cake, oven, floor.
 
 | Who | Start | End, and how one sees the change |
 | --- | --- | --- |
-| Cindrake | (13.2, 1.7) floor, faces cupboards. Stands, flame low. Paws: right: spoon, pointing up to the wall by the ceiling; left: hangs. Eyes on the last lamp. _Afraid, brows up in the middle_ | MEND, heard: the same; eyes open 0.2. **to** (11.8, 1.7). **face:** door. **paws:** right: spoon, hanging; left: hangs. **eyes:** open, to us, wide. |
+| Cindrake | (12.8, 1.7) floor, faces cupboards. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on the last lamp. _Afraid, brows up in the middle_ | MEND, heard: the same; eyes open 0.15. **to** (11.8, 1.7). **face:** door. **eyes:** open, to us, wide. |
 | Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the last lamp. _Calm_ | Its eyes were never shut. **face:** door. **eyes:** half open, ahead. |
-| Voltkit | (12.2, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the last lamp. _Afraid, brows up_ | MEND, heard: back to the others in the dark, 0 to 0.2; eyes open 0.2. **to** (10.5, 0.5). **face:** door. **eyes:** open, to us, wide. |
-| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the last lamp. _Afraid, brows up in the middle_ | NEW, heard 0 to 0.2: small feet turn round in the dark; eyes open 0.2. **face:** door. **eyes:** open, to us, wide. |
+| Voltkit | (12, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the last lamp. _Afraid, brows up_ | MEND, heard: back to the others in the dark, 0 to 0.2; eyes open 0.35. **to** (10.5, 0.5). **face:** door. **eyes:** open, to us, wide. |
+| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the last lamp. _Afraid, brows up in the middle_ | NEW, heard 0 to 0.2: small feet turn round in the dark; eyes open 0.6. **face:** door. **eyes:** open, to us, wide. |
 | box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
-| spoon | (13.2, 1.7) Cindrake's right fist; with a scoop of cream, one bite smaller | **to** (11.8, 1.7). |
+| spoon | (12.8, 1.7) Cindrake's right fist; empty | **to** (11.8, 1.7). |
 
 Unchanged: bag, small cake, oven, floor, ink, light.
 

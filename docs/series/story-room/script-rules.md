@@ -80,6 +80,10 @@ touches it.
 
 **A feeling gets its rest** (the same note). A tired breath, a look, a reaction: when it has ended, the picture stays about 0.4 s before the cut. A script counts that time in. Only a cut that is itself the joke or the shock may come sooner, and the script says so.
 
+**Whoever notices first is seen noticing; the others follow that face** (the owner on episode 2's ending, December 30, 2026, PT). First the one: what it was doing gets slower and stops, the eyes go, then the head, then the paws. We see **that** it has seen something before we see **what**. Then the others, one after another, each because of the one before, never together; the slowest last. Only then the thing itself. The eyes go to where the thing really is, on both sides of the cut.
+
+**After the dark, a full second before anybody speaks** (the same note). What goes out goes out piece by piece, unevenly, with a rest before the last. In the dark the eyes open one pair after another, look, find each other. Only then the first word, and after it a beat before the answer.
+
 **Words that tell a time or a place** ("Earlier that night") stand on black by themselves for about 2 s, then the scene opens (the owner, Dec 29). Never over a scene in which something happens. Better still, a script needs none: the light, the place and the clothes say it. Episodes 2 to 4 have none.
 
 ## Time is written too
@@ -90,7 +94,7 @@ scene is rushed. So each episode has a **timing script**, `episode-N-timing.md`,
 1. **Each shot:** its length; each line's start and end, from the real take; the pause before and after it with **one word why** (joke, fear, breath, read, answer, action, none); each action's start, peak and rest.
 2. **A pause without a reason** gets the shortest natural length.
 3. **The pause is what the ear hears:** from the last sound of one line to the first of the next, over the cut, with the quiet end of the recording in it. Most pauses that felt too long were three short ones in a row: the end of the take, the end of the shot, the start of the next.
-4. **A budget:** five or six scenes that matter most get their time first; the shots that only carry pay. The whole film stays under 2:55 with the signature tune.
+4. **A budget:** five or six scenes that matter most get their time first; the shots that only carry pay. The whole film stays under 2:55 with the signature tune (episode 2: up to 2:58, the LEAD, for its ending).
 
 | Pause                                | Seconds    | What lives in it                                                       |
 | ------------------------------------ | ---------- | ---------------------------------------------------------------------- |
