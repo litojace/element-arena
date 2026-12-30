@@ -383,3 +383,9 @@ The whole clip at three pictures a second, 43 closer, every picture at the borde
 **No must:** the border 42b to 43: measured on a patch of each of the four heads, the movement from picture to picture stays under half a pixel; the hop is gone. Pyranda, box and tail in 40 and 41; Mossloth's paws, three claws each, from the front and from both sides (in front of the tail flame its far paw is covered, not missing); Voltkit's seat and tail on the floor; the spoon and its shadow; the house.
 
 When it comes back we look at 10.35 to 10.77 only.
+
+## Scene 7, round 4, `93a76f1fa`: no must left
+
+Only 43, 10.35 to 10.72, picture by picture. Head, ears, goggles, band and face lean together; each ear stays on its spot. Not heard, not compared with the model.
+
+**Shot 18 (locked):** its session says the same code turns Pyranda's ears there, by 7 degrees, seen from behind. Seen in the round 2 clip at 5.50 to 7.90, five enlarged: both ears stay on their roots, wide on the head, and it reads as pricking up. No must; the scene stays locked.
