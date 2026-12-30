@@ -1,5 +1,6 @@
-"""Cuts PvP's third and fourth songs, pvp-funk and pvp-hero, to loop
-(docs/music.md, "PvP's four songs"). Both were made with ElevenLabs Music.
+"""Cuts the songs made with ElevenLabs Music to loop: pvp-funk, pvp-hero,
+lobby-stroll, raid-charge and spire-climb (docs/music.md, "The ElevenLabs
+songs").
 
     python3 scripts/music/loop-generated.py <song> <its .mp3> <folder>
 
@@ -47,6 +48,33 @@ CUTS = {
         bars=120,
         gain_db=-5.5,
         ring=True,
+    ),
+    # Sixteen rounds of its four chords, from the bass's entry to the bar
+    # before the ending. The quiet eight-bar intro is left out.
+    "lobby-stroll": Cut(
+        "ecc69ea53d55d266fd221a0e1fcc6ddfb19f83ab15c8a949649f7b6a385e0ce9",
+        bpm=100,
+        first_bar=8,
+        bars=64,
+        gain_db=-2.6,
+    ),
+    # Twelve phrases of 8 bars, from the first full one to the bar before the
+    # last hit. The peak falls back to a lighter phrase, as it does at bar 40.
+    "raid-charge": Cut(
+        "c81ede5821297912062a0c4a0ee7cf038d1ce53b060a13883cb6efc5928b79be",
+        bpm=144,
+        first_bar=8,
+        bars=96,
+        gain_db=-4.5,
+    ),
+    # The whole song but its last hit. Bar 80 is a one-bar break, so the 97
+    # bars still end on the last chord of a round of four.
+    "spire-climb": Cut(
+        "f0615e459f48cccaf9a17ff6f4feea5316d8fa88a82daf40bba080ed54203ae4",
+        bpm=132,
+        first_bar=0,
+        bars=97,
+        gain_db=-4.0,
     ),
 }
 # The cut sits this long before the downbeat, clear of its attack.

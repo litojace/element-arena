@@ -1,10 +1,13 @@
 import lobbyUrl from "./music/lobby.m4a";
+import lobbyStrollUrl from "./music/lobby-stroll.m4a";
 import pvpUrl from "./music/pvp.m4a";
 import pvpAltUrl from "./music/pvp-alt.m4a";
 import pvpFunkUrl from "./music/pvp-funk.m4a";
 import pvpHeroUrl from "./music/pvp-hero.m4a";
 import raidUrl from "./music/raid.m4a";
+import raidChargeUrl from "./music/raid-charge.m4a";
 import spireUrl from "./music/spire.m4a";
+import spireClimbUrl from "./music/spire-climb.m4a";
 import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
@@ -37,18 +40,22 @@ export interface MusicTrack {
 }
 /**
  * Backgrounds: lobby 171.4 s (75 whole bars, its ending ringing into its
- * intro; owner, 22 Dec), pvp 178.7 s, pvp-alt 166.0 s, pvp-funk 165.0 s,
- * pvp-hero 180.0 s, raid 176.2 s, spire 179.6 s.
+ * intro; owner, 22 Dec), lobby-stroll 153.6 s, pvp 178.7 s, pvp-alt 166.0 s,
+ * pvp-funk 165.0 s, pvp-hero 180.0 s, raid 176.2 s, raid-charge 160.0 s,
+ * spire 179.6 s, spire-climb 176.4 s.
  * Results: victory 7.5 s, defeat 9.6 s, draw 5.4 s.
  */
 export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
   lobby: { url: lobbyUrl, loop: true, gain: 0.294 },
+  "lobby-stroll": { url: lobbyStrollUrl, loop: true, gain: 0.221 },
   pvp: { url: pvpUrl, loop: true, gain: 0.363 },
   "pvp-alt": { url: pvpAltUrl, loop: true, gain: 0.458 },
   "pvp-funk": { url: pvpFunkUrl, loop: true, gain: 0.346 },
   "pvp-hero": { url: pvpHeroUrl, loop: true, gain: 0.338 },
   raid: { url: raidUrl, loop: true, gain: 0.38 },
+  "raid-charge": { url: raidChargeUrl, loop: true, gain: 0.266 },
   spire: { url: spireUrl, loop: true, gain: 0.355 },
+  "spire-climb": { url: spireClimbUrl, loop: true, gain: 0.331 },
   victory: { url: victoryUrl, loop: false, gain: 0.351 },
   defeat: { url: defeatUrl, loop: false, gain: 0.249 },
   draw: { url: drawUrl, loop: false, gain: 0.343 },
@@ -67,7 +74,7 @@ export const warmOrder = (): MusicTheme[] => [
   "defeat",
   "draw",
 ];
-/** A PvP song, raid or spire: one of them is kept decoded at a time. */
+/** A PvP, raid or Spire song: one of them is kept decoded at a time. */
 function isBattleTheme(theme: MusicTheme) {
   return !!placeOf(theme) && !isHubSong(theme);
 }
@@ -94,10 +101,10 @@ export async function readSong(response: Response) {
 /**
  * The recordings, decoded ahead (audio.ts warm, prepare; owner, 9 Dec: the
  * new music ready at once) at 32 kHz (DECODE_RATE). Kept: the Lobby's and
- * the three endings always (about 50 MB), and one battle track (a PvP song,
- * the raid's or the Spire's, about 46 MB): the one asked for last. A battle track asked for
- * earlier that finishes decoding later is not kept, and keeping one drops
- * the last. All of them would take about 317 MB: too much for an older
+ * the three endings always (about 50 MB), and one battle track (a PvP, raid
+ * or Spire song, about 46 MB): the one asked for last. A battle track asked
+ * for earlier that finishes decoding later is not kept, and keeping one drops
+ * the last. All of them would take about 443 MB: too much for an older
  * iPhone (docs/music.md, "Loading and memory").
  *
  * One song decodes at a time (music/decode-line.ts), and a room asks for four. A decode

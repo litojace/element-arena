@@ -11,7 +11,6 @@ import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 import { matchMusic } from "../../apps/client/src/battle-music";
 import {
   forgetTurns,
-  placeOf,
   songOf,
   SONGS,
 } from "../../apps/client/src/music/song-turns";
@@ -524,49 +523,59 @@ describe("playing the recordings", () => {
     const round = ["pvp", "pvp-alt", "pvp-funk", "pvp-hero"];
     expect(heard).toEqual([...round, ...round]);
   });
-  it("takes the turns of any place given a second song: the Lobby's each visit, a raid's each raid", async () => {
-    // As a second song in the list would make them.
-    const songs = SONGS as unknown as Record<string, string[]>;
-    const before = { lobby: songs.lobby, raid: songs.raid };
-    // Files the test already has, so that they load.
-    songs.lobby = ["lobby", "spire"];
-    songs.raid = ["raid", "pvp-hero"];
-    songs.spire = [];
-    songs.pvp = ["pvp"];
-    const all = {
-      spire: ["spire"],
-      pvp: [...BACKGROUNDS].filter((s) => /^pvp/.test(s)),
-    };
-    try {
-      const saved = new Map<string, string>();
-      vi.stubGlobal("localStorage", {
-        getItem: (key: string) => saved.get(key) ?? null,
-        setItem: (key: string, value: string) => void saved.set(key, value),
-      });
-      const { audio, net } = manager();
-      const raid = () => matchMusic({ raid: {} } as unknown as Snapshot)[0];
-      for (const theme of warmOrder()) await net.finish(theme);
-      expect(raid()).toBe("raid");
-      audio.setTheme(raid());
-      audio.setTheme("victory");
-      audio.setTheme(songOf("lobby"));
-      expect(raid()).toBe("pvp-hero");
-      // PvP's turn is its own.
-      expect(songOf("pvp")).toBe("pvp");
-      // The Lobby keeps its song all visit, also after a result opened
-      // straight from the hub; the next visit has the other.
-      audio.setTheme("draw");
-      audio.setTheme(songOf("lobby"));
-      expect(songOf("lobby")).toBe("lobby");
+  it("takes turns in raids and in the Spire, one song a fight or a climb, each place on its own", async () => {
+    const { audio, net } = manager();
+    for (const theme of warmOrder()) await net.finish(theme);
+    const raid = { raid: {} } as unknown as Snapshot;
+    const spire = { raid: { spire: {} } } as unknown as Snapshot;
+    for (const [room, round] of [
+      [raid, ["raid", "raid-charge"]],
+      [spire, ["spire", "spire-climb"]],
+    ] as const) {
+      const heard: string[] = [];
+      for (let fight = 0; fight < 4; fight++) {
+        const song = matchMusic(room)[0];
+        heard.push(song);
+        audio.prepare([song]);
+        await net.finish(song);
+        audio.setTheme(song);
+        // A climb's next floor, and the result, still ask for this one.
+        expect(matchMusic(room)[0]).toBe(song);
+        audio.setTheme("victory");
+        expect(matchMusic(room)[0]).toBe(song);
+        expect(audio.decoded().sort()).toEqual(
+          [songOf("lobby"), song, ...RESULTS].sort(),
+        );
+        audio.setTheme(songOf("lobby"));
+      }
+      expect(heard).toEqual([...round, ...round]);
+    }
+    // PvP's turn is its own.
+    expect(songOf("pvp")).toBe("pvp");
+  });
+  it("plays one Lobby song a visit, whatever is played in it, and the other the next", async () => {
+    const saved = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => void saved.set(key, value),
+    });
+    for (const [song, other] of [
+      ["lobby", "lobby-stroll"],
+      ["lobby-stroll", "lobby"],
+      ["lobby", "lobby-stroll"],
+    ] as const) {
       forgetTurns();
-      expect(songOf("lobby")).toBe("spire");
-      expect(placeOf("spire")).toBe("lobby");
-      expect(raid()).toBe("pvp-hero");
-      const next = manager();
-      expect(next.net.fetched("spire")).toBe(1);
-      expect(next.net.fetched("lobby")).toBe(0);
-    } finally {
-      Object.assign(songs, before, all);
+      const { audio, net } = manager();
+      expect(songOf("lobby")).toBe(song);
+      for (const theme of warmOrder()) await net.finish(theme);
+      // After a match, and after a result opened straight from the hub.
+      for (const theme of [matchMusic({} as Snapshot)[0], "victory", "draw"]) {
+        audio.setTheme(theme as MusicTheme);
+        audio.setTheme(songOf("lobby"));
+        expect(songOf("lobby")).toBe(song);
+      }
+      expect(net.fetched(song)).toBe(1);
+      expect(net.fetched(other)).toBe(0);
     }
   });
   it("carries on from the turn a device saved, and starts the round again from a song it doesn't know", () => {

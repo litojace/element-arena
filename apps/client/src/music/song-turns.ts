@@ -1,18 +1,20 @@
 /**
  * Which songs each place plays. Where a place has more than one they take
  * turns, in this order: each plays once before any comes round again (owner,
- * 22 Dec: "luân phiên thay đổi cho đỡ nhàm chán pvp"; four PvP songs since
+ * 22 Dec: "luân phiên thay đổi cho đỡ nhàm chán pvp"; every place since
  * 30 Dec). Another song is its name here, and TypeScript then asks for its
  * file (music-files.ts, MUSIC_TRACKS). A name is its place's, or its place's
- * and a word ("raid-storm"): sounds/audio-caches.ts knows songs by that.
+ * and a word ("raid-charge"): sounds/audio-caches.ts knows songs by that.
  */
 export const SONGS = {
   /** The Lobby, the Plaza and every menu. */
-  lobby: ["lobby"],
+  lobby: ["lobby", "lobby-stroll"],
   /** Every match against players or bots, and a story stage with no boss. */
   pvp: ["pvp", "pvp-alt", "pvp-funk", "pvp-hero"],
-  raid: ["raid"],
-  spire: ["spire"],
+  /** Every raid boss, the whole fight. */
+  raid: ["raid", "raid-charge"],
+  /** The Spire: one song a climb, however many floors. */
+  spire: ["spire", "spire-climb"],
 } as const;
 export type SongPlace = keyof typeof SONGS;
 export type Song = (typeof SONGS)[SongPlace][number];

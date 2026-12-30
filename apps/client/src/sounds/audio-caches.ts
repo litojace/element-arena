@@ -14,8 +14,8 @@ export const SONG_FILE =
  * (tests/unit/audio-caches.test.ts).
  */
 export const AUDIO_CACHES = [
-  // Ten songs, each fetched as it is about to play: 20 MB in all today.
-  { cache: "arena-music-v1", test: SONG_FILE, type: "audio/", max: 12 },
+  // Thirteen songs, each fetched as it is about to play: 28 MB in all today.
+  { cache: "arena-music-v1", test: SONG_FILE, type: "audio/", max: 16 },
   // The recorded sounds (sounds/): about 220 files, 4 MB in all.
   {
     cache: "arena-sounds-v1",
