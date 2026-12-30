@@ -99,6 +99,9 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
   and Pyranda's flame move with episode 2's own code, not a copy or a likeness,
   and what the council's "Tail:" column says holds for each shot. Its bodies'
   movement comes over too: the owner praised it, and finds episode 3 stiff.
+- **Tails keep the ground:** one that rests on snow, ice or a floor touches it,
+  with a contact shadow, and leaves a mark in snow. It never floats and never
+  sinks through.
 - **In every clip:** no mouth speaks without a line; a shadow moves with whoever
   it belongs to.
 
