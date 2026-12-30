@@ -5,6 +5,7 @@
  * deck. Each scene is made once and kept: a screen drawn again (the server
  * answers, a form changes) gets the same pictures back, already painted.
  */
+import { pictureReady } from "../art/picture-ready";
 import { type CrewMember, SCENE } from "./crew";
 import { crewPicture, FEET, FIGURE_BOX } from "./figure";
 import {
@@ -66,7 +67,7 @@ function deckFor(screen: DeckScreen): Deck {
 
 async function paint(screen: DeckScreen, deck: Deck) {
   const pictures = Array.from(deck.scene.querySelectorAll("img")).map((image) =>
-    image.decode().catch(() => {
+    pictureReady(image).catch(() => {
       const who = image.closest<HTMLElement>("[data-crew]")?.dataset.crew;
       console.warn(
         `welcome-deck: ${screen}, ${who ?? image.className} did not load`,
