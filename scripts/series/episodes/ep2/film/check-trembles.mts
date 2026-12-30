@@ -6,6 +6,7 @@
  */
 import { FPS } from "../../../engine/scene";
 import { FONT_URLS } from "../../../open-film";
+import { againIfHung, inTime } from "../../../hung-pages";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { spellsOf, spellTold, type Spell } from "../../../spells";
 import { secondsOf, tremblesIn, type SpotAt } from "../../../trembles";
@@ -28,34 +29,41 @@ async function tracksOf({ number, at, lasts }: TimedShot) {
   const first = Math.ceil(at * FPS - 1e-6),
     count = Math.ceil((at + lasts) * FPS - 1e-6) - first,
     tracks = new Map<string, SpotAt[]>();
-  await withFilmPage(async (page) => {
-    for (let from = 0; from < count; from += AT_ONCE) {
-      const times = Array.from(
-        { length: Math.min(AT_ONCE, count - from) },
-        (_, i) => Math.max(0, secondsOf(first + from + i) - at),
-      );
-      const seen = await page.evaluate(
-        async ({ module, fonts, number, times }) => {
-          const { linesAt } = (await import(
-            /* @vite-ignore */ module
-          )) as typeof import("./lines-of-shot");
-          return linesAt(fonts, number, times);
-        },
-        {
-          module: moduleUrl(
-            "scripts/series/episodes/ep2/film/lines-of-shot.ts",
+  // (Outside of the page: a new one goes on where one hung.)
+  let from = 0;
+  const follow = () =>
+    withFilmPage(async (page) => {
+      for (; from < count; from += AT_ONCE) {
+        const times = Array.from(
+          { length: Math.min(AT_ONCE, count - from) },
+          (_, i) => Math.max(0, secondsOf(first + from + i) - at),
+        );
+        const seen = await inTime(
+          page.evaluate(
+            async ({ module, fonts, number, times }) => {
+              const { linesAt } = (await import(
+                /* @vite-ignore */ module
+              )) as typeof import("./lines-of-shot");
+              return linesAt(fonts, number, times);
+            },
+            {
+              module: moduleUrl(
+                "scripts/series/episodes/ep2/film/lines-of-shot.ts",
+              ),
+              ...{ fonts: FONT_URLS, number, times },
+            },
           ),
-          ...{ fonts: FONT_URLS, number, times },
-        },
-      );
-      for (const [i, spots] of seen.entries())
-        for (const { who, facing, spot, x, y } of spots) {
-          const name = `${who} ${facing}'s ${spot}`;
-          if (!tracks.has(name)) tracks.set(name, []);
-          tracks.get(name)!.push({ frame: from + i, x, y });
-        }
-    }
-  });
+          `frame ${from}`,
+        );
+        for (const [i, spots] of seen.entries())
+          for (const { who, facing, spot, x, y } of spots) {
+            const name = `${who} ${facing}'s ${spot}`;
+            if (!tracks.has(name)) tracks.set(name, []);
+            tracks.get(name)!.push({ frame: from + i, x, y });
+          }
+      }
+    });
+  await againIfHung(`shot ${labelOf(number)}`, follow);
   return tracks;
 }
 const meant = (shot: number, { name, from, to }: Spell) =>

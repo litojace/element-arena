@@ -13,6 +13,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { openStamps } from "../../../frame-stamps";
 import { FONT_URLS } from "../../../open-film";
+import { againIfHung, inTime } from "../../../hung-pages";
 import { moduleUrl, ROOT, withFilmPage, withServer } from "../../../page";
 import { sceneOf, theScene } from "../plan/scenes";
 import { labelOf, numberFrom } from "../plan/shots";
@@ -66,29 +67,13 @@ function askedFor() {
 const queue = askedFor();
 let wrong = 0;
 type Opened = { shot: Awaited<ReturnType<typeof openShot>> };
-/** No picture takes so long, in ms: a page that is this slow has hung. */
-const HUNG = 240_000,
-  TRIES = 3;
-class Hung extends Error {}
-const inTime = async <T,>(told: Promise<T>, what: string): Promise<T> => {
-  let timer: NodeJS.Timeout | undefined;
-  const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Hung(what)), HUNG);
-  });
-  return Promise.race([told, late]).finally(() => clearTimeout(timer));
-};
 /** A page for each shot: one that went on through them all would fill up. A
  *  shot whose page hangs is drawn again on a new one. */
 async function film() {
-  for (let shot = queue.shift(); shot; shot = queue.shift())
-    for (let tries = 1; ; tries++)
-      try {
-        await filmShot(shot);
-        break;
-      } catch (e) {
-        if (!(e instanceof Hung) || tries === TRIES) throw e;
-        console.log(`shot ${labelOf(shot.number)} hung at ${e.message}: again`);
-      }
+  for (let shot = queue.shift(); shot; shot = queue.shift()) {
+    const now = shot;
+    await againIfHung(`shot ${labelOf(now.number)}`, () => filmShot(now));
+  }
 }
 const filmShot = (shot: TimedShot) =>
   withFilmPage(async (page) => {

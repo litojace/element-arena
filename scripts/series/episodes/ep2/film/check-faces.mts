@@ -15,6 +15,7 @@ import {
 import { FPS } from "../../../engine/scene";
 import type { Subject } from "../../../engine/subjects";
 import { FONT_URLS } from "../../../open-film";
+import { againIfHung, inTime } from "../../../hung-pages";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { numberFrom } from "../plan/shots";
 import { theShot } from "../plan/timed";
@@ -47,25 +48,42 @@ const looksAt = ({ frames }: ByFrame): Look[] =>
     .filter(({ frame, names }) => frame % STEP === 0 && names.length)
     .map(({ frame, names }) => ({ frame, names }));
 
-const seenIn = (number: number, looks: readonly Look[]) =>
+/** So many looks to a page: one that hangs costs no more than these. */
+const AT_ONCE = 8;
+const seenOnPage = (number: number, looks: readonly Look[]) =>
   withFilmPage((page) =>
-    page.evaluate(
-      async ({ module, fonts, number, looks }) => {
-        const { openSubjects } = (await import(
-            /* @vite-ignore */ module
-          )) as typeof import("./subjects-page"),
-          look = await openSubjects(fonts, number),
-          all = [];
-        for (const { t, names } of looks) all.push(await look(t, names));
-        return all;
-      },
-      {
-        module: moduleUrl("scripts/series/episodes/ep2/film/subjects-page.ts"),
-        ...{ fonts: FONT_URLS, number },
-        looks: looks.map(({ frame, names }) => ({ t: frame / FPS, names })),
-      },
+    inTime(
+      page.evaluate(
+        async ({ module, fonts, number, looks }) => {
+          const { openSubjects } = (await import(
+              /* @vite-ignore */ module
+            )) as typeof import("./subjects-page"),
+            look = await openSubjects(fonts, number),
+            all = [];
+          for (const { t, names } of looks) all.push(await look(t, names));
+          return all;
+        },
+        {
+          module: moduleUrl(
+            "scripts/series/episodes/ep2/film/subjects-page.ts",
+          ),
+          ...{ fonts: FONT_URLS, number },
+          looks: looks.map(({ frame, names }) => ({ t: frame / FPS, names })),
+        },
+      ),
+      `frame ${looks[0].frame}`,
     ),
   );
+async function seenIn(number: number, looks: readonly Look[]) {
+  const all = [];
+  for (let i = 0; i < looks.length; i += AT_ONCE)
+    all.push(
+      ...(await againIfHung(`shot ${number}`, () =>
+        seenOnPage(number, looks.slice(i, i + AT_ONCE)),
+      )),
+    );
+  return all;
+}
 
 const waiting = (await readFrames(...askedNumbers(process.argv.slice(2))))
     .map((it) => ({ number: numberFrom(it.shot), looks: looksAt(it) }))
