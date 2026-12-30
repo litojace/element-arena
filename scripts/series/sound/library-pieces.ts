@@ -10,11 +10,7 @@ import { playLibrary, type LibraryCue } from "./library";
 import type { Stereo } from "./mix";
 import { keepUnderPhrases, LIBRARY_GIVES_WAY } from "./under-phrases";
 
-interface Cut extends Omit<LibraryCue, "from" | "to"> {
-  /** How far it steps back while somebody talks, in dB, where that is more
-   *  than the library's usual. */
-  givesWay?: number;
-}
+type Cut = Omit<LibraryCue, "from" | "to">;
 export const LIBRARY_PIECES: Readonly<Record<string, Cut>> = {
   // "A customer!" It comes in on the half beat, as a pickup, light; the
   // clarinet's tune enters by itself after 6.25 s, with "The last door."
@@ -22,10 +18,8 @@ export const LIBRARY_PIECES: Readonly<Record<string, Cut>> = {
     ...{ theme: "everyday", starts: 9.75 },
     levels: [
       [0, -2.5],
-      [6.24, -8],
+      [6.24, -6],
     ],
-    // (Its clarinet plays as high as Pyranda talks: check-voices.mts.)
-    givesWay: 13.5,
   },
   // Off they go: its liveliest part.
   "everyday-off": { theme: "everyday", starts: 48, levels: [[0, -6.5]] },
@@ -44,14 +38,10 @@ export function layLibrary(
   talks: readonly Talk[],
   voice: Stereo,
 ) {
-  const played = script.music.filter(isFromLibrary);
-  if (!played.length) return;
-  const music = playLibrary(played.map(libraryCueOf), script.seconds);
-  for (const cue of played) {
-    const { givesWay = LIBRARY_GIVES_WAY } = LIBRARY_PIECES[cue.piece],
-      under = talks.filter((it) => it.to > cue.from && it.from < cue.to);
-    for (const ear of music) stepBack(ear, dipsUnder(under, givesWay));
-  }
+  const cues = script.music.filter(isFromLibrary).map(libraryCueOf);
+  if (!cues.length) return;
+  const music = playLibrary(cues, script.seconds);
+  for (const ear of music) stepBack(ear, dipsUnder(talks, LIBRARY_GIVES_WAY));
   const phrases = script.lines.flatMap((line) =>
     takeOf(line).phrases.map(([a, b]) => ({
       ...{ id: line.id, from: line.at + a, to: line.at + b },
