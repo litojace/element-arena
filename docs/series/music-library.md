@@ -51,14 +51,19 @@ One too many was "on the road" as a theme of its own.
 
 ### Cost, at about 7.5 credits a second, one take each
 
-| When                                         | Themes     | Seconds | Credits |
-| -------------------------------------------- | ---------- | ------- | ------- |
-| **Bought** (the chase is a 32 s sample)      | 3, 2, 1    | 173     | 1,298   |
-| The rest for 3 and 4 (4, dread: not for now) | 4, 5, 6, 8 | 246.4   | 1,848   |
-| With episodes 5 and 7                        | 9, 7       | 132.8   | 996     |
-| **All**                                      |            | 552.2   | 4,142   |
+| When                                    | Themes     | Seconds | Credits |
+| --------------------------------------- | ---------- | ------- | ------- |
+| **Bought** (the chase is a 32 s sample) | 3, 2, 1, 4 | 225     | 1,688   |
+| The rest for 3 and 4                    | 5, 6, 8    | 194.4   | 1,458   |
+| With episodes 5 and 7                   | 9, 7       | 132.8   | 996     |
+| **All**                                 |            | 552.2   | 4,142   |
 
 A second take of a theme costs that theme again.
+
+**Dread, measured:** a low plucked G on every second and a drum every fourth, all through.
+Alone (0–16) it reads as a clock, or as knocking: never use that part. The violins from
+16 on lie above 450 Hz and the pulse mostly below: with the lows filtered out the beat is about as
+loud as what is between two beats, so only the violins stay.
 
 ## Which theme serves which shots
 
@@ -67,7 +72,7 @@ A second take of a theme costs that theme again.
 | 1 Sneaking  | 4–5, 8 · 0:06.3–0:12.5, 0:18.4–0:22.2 | 9 · 0:27.2–0:31.5                                                | none                                                                                 | 5 the cave, 8 the search                |
 | 2 Everyday  | 13–20, 44–48, 51–52 · 37.5 s          | road, slowed a tenth: 2b–4 · 0:04.0–0:10.3                       | road: 4 · 0:06.6–0:11.4                                                              | 6 Plaza, 7 the beach, 10 the way home   |
 | 3 Chase     | 1, 24–27, 30–37 · about 24 s          | 25–26, 28, 31 · 1:13.9–1:16.8, 1:19.4–1:20.6, 1:29.8–1:31.1      | 28–33 · 1:11.0–1:21.2                                                                | 6 through the Plaza                     |
-| 4 Dread     | none: ours stays (10–12, 63)          | none: 37–39 and 57–58 are the ink's                              | none: 7, 10, 52, 55 are the ink's                                                    | 5, the most frightening                 |
+| 4 Dread     | 10–12: ours; 54–58: to come           | none: 37–39 and 57–58 are the ink's                              | none: 7, 10, 52, 55 are the ink's                                                    | 5, the most frightening                 |
 | 5 Warm      | none: 38–42 stay bare                 | 45–46 · 1:59.5–2:02.5; 55–56 · 2:28.7–2:31.2                     | 42 · 1:46.8–1:47.4; 44 · 1:52.2–1:54.5                                               | 7, 9, 10                                |
 | 6 Odd hosts | none                                  | 13–18 · 0:39.1–0:53.5; 52 · 2:20.3–2:23.5; 59–60 · 2:42.5–2:43.5 | 20–25 · 0:51.0–1:03.7; 34 · 1:22.5–1:26.7; 38 · 1:35.4–1:37.2; 58–60 · 2:39.8–2:45.9 | 8, the toy box                          |
 | 7 Tender    | none                                  | none                                                             | none                                                                                 | 7 the end, 8 all through                |
@@ -83,17 +88,17 @@ A second take of a theme costs that theme again.
 Sections are whole bars and change on a bar line. Each can loop by itself; every
 theme closes with one short hit that rings out.
 
-| #   | Tempo and key                                       | Calm                                                 | Middle                    | Full                              | End hit                 | Long |
-| --- | --------------------------------------------------- | ---------------------------------------------------- | ------------------------- | --------------------------------- | ----------------------- | ---- |
-| 1   | 96 BPM, 4/4, A minor, bar 2.5 s, first note at 0.62 | 0.62–19.4 plain figure, rests at 4.5, 9.5–10.4, 19.5 | 20.6–40 clarinet tune     | 40.6–60                           | 60.6                    | 65   |
-| 2   | 120 BPM, 4/4, round C major, bar 2 s                | 0–16 light                                           | 16–32 clarinet tune       | 32–48 full; 48–74 fuller          | 74.3                    | 76   |
-| 3   | 152 BPM, 4/4, A, bar 1.579 s, first beat at 0.00    | 0–12.63 strings alone                                | 12.63–25.26 bass and tune | climbing, full brass: 25.26–28.42 | 28.35–28.5, rings to 30 | 32   |
-| 4   | 60 BPM, 4/4, E minor, bar 4 s                       | 0–16                                                 | 16–32                     | 32–48                             | 48–52                   | 52   |
-| 5   | 80 BPM, 4/4, C major, bar 3 s                       | 0–24                                                 | 24–48                     | 48–66                             | 66–72                   | 72   |
-| 6   | 150 BPM, 3/4, C major, bar 1.2 s                    | 0–19.2                                               | 19.2–38.4                 | 38.4–57.6                         | 57.6–62.4               | 62.4 |
-| 7   | 60 BPM, 4/4, A minor, bar 4 s                       | 0–24                                                 | 24–48                     | 48–64                             | 64–72                   | 72   |
-| 8   | free, A major and A minor                           | twelve hits, one every 5 s                           | –                         | –                                 | –                       | 60   |
-| 9   | 152 BPM, 4/4, A minor to A major, bar 1.579 s       | 0–12.6                                               | 12.6–25.3                 | 25.3–50.5; climbing: 50.5–56.8    | 56.8–60.8               | 60.8 |
+| #   | Tempo and key                                           | Calm                                                 | Middle                               | Full                              | End hit                 | Long |
+| --- | ------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------ | --------------------------------- | ----------------------- | ---- |
+| 1   | 96 BPM, 4/4, A minor, bar 2.5 s, first note at 0.62     | 0.62–19.4 plain figure, rests at 4.5, 9.5–10.4, 19.5 | 20.6–40 clarinet tune                | 40.6–60                           | 60.6                    | 65   |
+| 2   | 120 BPM, 4/4, round C major, bar 2 s                    | 0–16 light                                           | 16–32 clarinet tune                  | 32–48 full; 48–74 fuller          | 74.3                    | 76   |
+| 3   | 152 BPM, 4/4, A, bar 1.579 s, first beat at 0.00        | 0–12.63 strings alone                                | 12.63–25.26 bass and tune            | climbing, full brass: 25.26–28.42 | 28.35–28.5, rings to 30 | 32   |
+| 4   | 60 BPM, 4/4, measured G minor (asked: E minor), bar 4 s | 0–16 low plucks and a drum, nothing else             | 16–32 high violins, one note for 4 s | 32–47 tighter                     | 48, rings to 50         | 52   |
+| 5   | 80 BPM, 4/4, C major, bar 3 s                           | 0–24                                                 | 24–48                                | 48–66                             | 66–72                   | 72   |
+| 6   | 150 BPM, 3/4, C major, bar 1.2 s                        | 0–19.2                                               | 19.2–38.4                            | 38.4–57.6                         | 57.6–62.4               | 62.4 |
+| 7   | 60 BPM, 4/4, A minor, bar 4 s                           | 0–24                                                 | 24–48                                | 48–64                             | 64–72                   | 72   |
+| 8   | free, A major and A minor                               | twelve hits, one every 5 s                           | –                                    | –                                 | –                       | 60   |
+| 9   | 152 BPM, 4/4, A minor to A major, bar 1.579 s           | 0–12.6                                               | 12.6–25.3                            | 25.3–50.5; climbing: 50.5–56.8    | 56.8–60.8               | 60.8 |
 
 If a composition plan can be used instead of a single prompt, give it these sections
 with these lengths: the maker's documentation says its newer models keep them. With a
@@ -158,7 +163,7 @@ the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 | 172.1–174.9 | our signature                                  | The last card                                                              |                                                       |
 
 The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. Our
-suspense stays: dread is not bought.
+suspense stays until the new timing of the ending is written; then dread is placed.
 
 One thing at a time from 6 to 22 s: the plucks of wood on every step and the ears' whistle
 are out, and the steps lie lower, since the figure is those steps.
