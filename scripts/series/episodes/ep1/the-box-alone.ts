@@ -31,11 +31,11 @@ export const BOX_ALONE = {
 
 /** How much louder that clap is than one is made, in dB: the owner's choice, by
  *  ear (30 Dec). Under words it is no louder than any other. */
-export const ROARS_DB = 10.8;
+export const ROARS_DB = 13.4;
 const ROARS = {
   loud: fromDb(ROARS_DB),
   underMore: ROARS_DB,
-  peaks: -2.4,
+  peaks: -0.2,
   // It rolls out over the rest that follows, evenly, and is gone by the words.
   rolls: [
     { after: 0.7, db: 0 },
