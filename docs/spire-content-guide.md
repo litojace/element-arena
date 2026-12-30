@@ -106,6 +106,19 @@ The Floors tab has a tag on its floor. A
 prize won comes up on the "It's yours!" popup after the results, with Equip now (a
 pet's look for the pet you have). A new prize needs no screen of its own.
 
+All seven are out. They share the tower on the Spire's poster (cream and
+violet stone, gold rails, lit windows, clouds below) and grow with the climb:
+
+| Floor | Prize                            | Rarity    | Drawn in                                           |
+| ----- | -------------------------------- | --------- | -------------------------------------------------- |
+| 10    | Stairwell frame                  | Rare      | `scripts/spire-frames/stairwell.mjs`               |
+| 20    | Tiny Climber, for all three pets | Epic      | `apps/client/src/pets/tiny-climber.ts`             |
+| 30    | Going Up entrance                | Epic      | `apps/client/src/skins/signature/going-up.ts`      |
+| 40    | Rooftop aura                     | Epic      | `apps/client/src/skins/auras/rooftop.ts`           |
+| 50    | Guard of Honor victory           | Legendary | `skins/signature/honor-guard.ts`, `honor-armor.ts` |
+| 60    | Top Floor frame                  | Legendary | `scripts/spire-frames/top-floor.mjs`               |
+| 70    | The Summit victory               | Mythical  | `skins/signature/summit.ts`, `lighthouse.ts`       |
+
 ## A set of floors with its own rule
 
 `packages/shared/src/spire-floor-set.ts` describes a short list of floors
