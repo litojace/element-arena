@@ -74,8 +74,9 @@ export const PEEKING: SceneScript = {
     pyranda: [{ from: 0, mood: "gentle" }],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 672, y: 524, zoom: 3.06 } },
-    { at: 0, until: PEEK.toEar, view: { x: 672, y: 526, zoom: 3.1 } },
+    // The ball, a nut, the table's edge: what goes on at the box is not seen.
+    { at: 0, until: 0, view: { x: 778, y: 521, zoom: 6.1 } },
+    { at: 0, until: PEEK.toEar, view: { x: 778, y: 522, zoom: 6.2 } },
     { at: PEEK.toEar, until: PEEK.toEar, view: { x: 603, y: 481, zoom: 3.62 } },
     {
       at: PEEK.toEar,
@@ -103,7 +104,7 @@ export const PEEKING: SceneScript = {
     { kind: "rain", at: 0, for: PEEK.seconds, loud: 0.9 },
     { kind: "fire", at: 0, for: PEEK.seconds, loud: 0.35 },
     // Two soft paws on the rug, close together: no knock at all.
-    { kind: "steps", at: PEEK.pats, lands: [0, 0.14], loud: 0.8 },
+    { kind: "steps", at: PEEK.pats, lands: [0, 0.14], unseen: true, loud: 0.8 },
     { kind: "static", at: PEEK.toEar, for: 4.2, loud: 0.35 },
   ],
   music: [{ from: 0.3, to: PEEK.slide, piece: "whispers" }],

@@ -3,7 +3,7 @@
  *   npx tsx scripts/series/check-step-sounds.mts [--list]
  * Fails where one sounds and no foot comes down, where a foot of the same
  * walker comes down without one, and where they are even as a clock. Feet are
- * measured as drawn (engine/measure-steps.ts). `--list` prints when each one's
+ * measured as drawn (engine/measure-steps.ts); those marked `unseen` have none. `--list` prints when each one's
  * feet come down round each of those sounds, in seconds from where it starts:
  * what its `lands` is written from.
  */
@@ -30,7 +30,7 @@ interface Heard {
 /** Every sound of steps. */
 const heard: Heard[] = EPISODE_1.parts.flatMap((part) =>
   part.scene.sounds
-    .filter((it) => it.kind === "steps")
+    .filter((it) => it.kind === "steps" && !it.unseen)
     .filter(
       (it) => it.at < part.to && it.at + (it.lands?.at(-1) ?? 0) > part.from,
     )

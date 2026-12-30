@@ -33,7 +33,8 @@ const BOX = { x: 630, y: 562, half: 50 } as const;
 const BOX_SEEN = onStep(BOX),
   onTheLid = pawsOnLid(BOX, BOX_SEEN, PAWS_ON_LID.door);
 const FEET = 628;
-const points = (t: number) => ease(t, 17.7, 18.35);
+const points = (t: number) =>
+  ease(t, 17.95, 18.5) * (1 - ease(t, 20.15, 20.45));
 /** Pyranda's far paw goes out to the ten, not daring to, and stops short of it. */
 function toTheTen(t: number): ArmPose {
   const { upper, fore } = between(SIDE.farHangs, SIDE.points, points(t));
@@ -126,27 +127,48 @@ const atTheLabel = (t: number) => during(t, AT_DOOR.toLabel, AT_DOOR.toTag);
 /** Close on Mossloth: Pyranda is further off, out of the picture. */
 const onMossloth = (t: number) => during(t, AT_DOOR.toMossloth, AT_DOOR.toLift);
 
-/** The two that come right up to it: from when to when, and where to; Pyranda
- *  in two small steps, Mossloth in one of its own. */
-const COMING_SIZE = tallAt(622) / RIG_TALL;
-const coming = (from: number, to: number, x: number, start: number) => ({
-  ...{ from, to, x, start },
-  way: stepsOver({ from: start, to: x, size: COMING_SIZE, lifts: 1.8 }),
+/** The ways the two others go: from when to when, from where and where to. */
+const COMING_SIZE = tallAt(622) / RIG_TALL,
+  CLOSE_BY = { y: 588, size: tallAt(588) / RIG_TALL } as const;
+const going = (
+  [from, to]: readonly [number, number],
+  [start, x]: readonly [number, number],
+  { y, size } = { y: FEET, size: COMING_SIZE },
+) => ({
+  ...{ from, to, x, start, y, size },
+  way: stepsOver({ from: start, to: x, size, lifts: 1.8 }),
 });
-const COMES = {
-  pyranda: coming(8, 10.1, 765, 765 + 2 * STANDING * COMING_SIZE),
-  mossloth: coming(8.6, 12.4, 512, 512 - STANDING * COMING_SIZE),
+/** Pyranda up to the label in two small steps; then he keeps his distance: back
+ *  out of the picture before it goes nearer without him, and in from there. */
+const LABELS = 765,
+  TENS = 750,
+  TO_LIFT = 732,
+  OUT = 860,
+  OUT_BACK_THERE = 840;
+const GOES = {
+  pyranda: [
+    going([8, 10.1], [LABELS + 2 * STANDING * COMING_SIZE, LABELS]),
+    going(AT_DOOR.backsOff[0], [LABELS, OUT]),
+    going(AT_DOOR.leansIn[0], [OUT + 10, TENS], CLOSE_BY),
+    going(AT_DOOR.backsOff[1], [TENS, OUT_BACK_THERE], CLOSE_BY),
+    going(AT_DOOR.leansIn[1], [OUT_BACK_THERE, TO_LIFT], CLOSE_BY),
+  ],
+  // In one step of its own.
+  mossloth: [going([8.6, 12.4], [512 - STANDING * COMING_SIZE, 512])],
 } as const;
-type Comer = keyof typeof COMES;
+type Comer = keyof typeof GOES;
+/** The way it is on, or went last. */
+const wayOf = (id: Comer, t: number) =>
+  GOES[id].findLast(({ from }) => t >= from) ?? GOES[id][0];
 const comerX = (id: Comer, t: number) => {
-  const { from, to, x, start } = COMES[id];
+  const { from, to, x, start } = wayOf(id, t);
   return mix(start, x, ease(t, from, to));
 };
 /** Its steps while it is on its way. */
 function comerGait(id: Comer, t: number): Gait | undefined {
-  const { from, to, way } = COMES[id];
+  const { from, to, way, y, size } = wayOf(id, t);
   if (!during(t, from, to)) return undefined;
-  const at = { x: comerX(id, t), y: FEET, size: COMING_SIZE };
+  const at = { x: comerX(id, t), y, size };
   return gaitAt(way, at, id === "pyranda" ? "left" : "right");
 }
 /** Voltkit's wags for joy, and again once he has his word. */
@@ -165,8 +187,13 @@ const pyrandasTail = (t: number) =>
     sway: (then) =>
       2.5 * unsure(then) + 7 * (comerGait("pyranda", then)?.swing ?? 0),
     cuts: AT_THE_DOOR.cuts,
-    stands: (then) => ({ x: comerX("pyranda", then), y: FEET }),
+    stands: (then) => ({
+      x: comerX("pyranda", then),
+      y: wayOf("pyranda", then).y,
+    }),
   });
+/** Nearer to us than he goes by it. */
+const BAG_STANDS = { x: 804, y: 596 } as const;
 /** Pyranda creeps up on the right; for the ten, right up beside it, and there
  *  he still is when it is to be lifted. */
 function pyrandaAt(t: number): Placed {
@@ -175,19 +202,20 @@ function pyrandaAt(t: number): Placed {
     return {
       id: "pyranda",
       // (Nearer to lend a paw, and all of him leans away from it.)
-      x: lifts(t) ? 732 : 750,
-      y: 588,
-      tall: tallAt(588),
+      x: comerX("pyranda", t),
+      y: CLOSE_BY.y,
+      tall: tallAt(CLOSE_BY.y),
       before: true,
       shadow: true,
-      // Set down behind it: both paws are free.
-      holds: { ...bag, rests: { x: 797, y: 573 } },
+      // Set down by the wall: both paws are free.
+      holds: { ...bag, rests: BAG_STANDS },
+      legs: comerGait("pyranda", t)?.legs,
       arms: lifts(t) ? helpsLift(t) : [toTheTen(t)],
       tail: pyrandasTail(t),
     };
   return {
     id: "pyranda",
-    x: onMossloth(t) ? 792 : comerX("pyranda", t),
+    x: comerX("pyranda", t),
     y: FEET,
     tall: tallAt(622),
     before: true,

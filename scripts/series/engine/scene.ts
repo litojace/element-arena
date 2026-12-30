@@ -20,6 +20,8 @@ export interface Sound<Kind extends string = string> {
   /** Steps: when each foot comes down, in seconds from `at`, as the picture has
    *  it (check-step-sounds.mts reads them off it). */
   lands?: readonly number[];
+  /** Those of somebody past the picture's edge: no foot of theirs is seen. */
+  unseen?: boolean;
   /** A knock: so long after it the weather still holds its breath, where that
    *  is longer than after any other. */
   quietFor?: number;
