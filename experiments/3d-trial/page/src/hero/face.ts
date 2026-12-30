@@ -100,8 +100,10 @@ export class Face {
 			float shut = max( smoothstep( top - w, top + w, p.y ), smoothstep( low + w, low - w, p.y ) );
 			if ( bareLids > 0.5 ) diffuseColor.a *= 1.0 - shut;
 			else diffuseColor.rgb = mix( diffuseColor.rgb, mix( lidLow, lidHigh, p.y * 0.5 + 0.5 ), shut );
-			float inEye = smoothstep( 1.0, 0.9, length( p * vec2( 1.02, 0.8 ) ) );
-			float line = smoothstep( 0.1 + w, 0.1 - w, abs( p.y - top ) );
+			// The line is a lash: it thins to a point where the lids meet.
+			float out_ = length( p * vec2( 1.0, 0.8 ) ), thick = 0.1 * ( 1.0 - 0.8 * smoothstep( 0.6, 1.06, out_ ) );
+			float inEye = smoothstep( 1.06 + w, 1.06 - w, out_ );
+			float line = smoothstep( thick + w, thick - w, abs( p.y - top ) );
 			line = max( line, smoothstep( 0.035 + w, 0.035 - w, abs( p.y - low ) ) * smoothstep( 0.05, 0.12, lids.y ) * 0.8 ) * inEye;
 			diffuseColor.rgb = mix( diffuseColor.rgb, lidLine, line );
 			diffuseColor.a = max( diffuseColor.a, line );

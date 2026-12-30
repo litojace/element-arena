@@ -4,6 +4,8 @@ import type { Sound } from "../sound";
 /** The two tones that make a vowel that vowel, for a very small animal. */
 const VOWELS: Partial<Record<SoundShape, [number, number]>> = { ah: [1150, 1900], ee: [520, 3100], oh: [700, 1250], oo: [460, 950] };
 const PITCH = 510;
+/** Clear over the garden, under his thunder. */
+const LOUD = 0.6;
 
 /** A squeaky little voice: a chirp for each vowel, made here, not recorded. */
 export class Voice {
@@ -22,8 +24,8 @@ export class Voice {
       cord.frequency.linearRampToValueAtTime(PITCH * tune * 1.05, now + (end - now) * 0.4);
       cord.frequency.linearRampToValueAtTime(PITCH * tune * 0.97, end);
       breath.gain.setValueAtTime(0, now);
-      breath.gain.linearRampToValueAtTime(0.16, now + 0.014);
-      breath.gain.setValueAtTime(0.16, end - 0.035);
+      breath.gain.linearRampToValueAtTime(LOUD, now + 0.014);
+      breath.gain.setValueAtTime(LOUD, end - 0.035);
       breath.gain.linearRampToValueAtTime(0, end);
       for (const tone of tones) {
         const throat = context.createBiquadFilter();

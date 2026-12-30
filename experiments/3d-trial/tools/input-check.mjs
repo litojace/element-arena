@@ -26,6 +26,21 @@ const state = (page) =>
 const until = (page, test, was) => page.waitForFunction(test, was, { timeout: 12000, polling: 50 }).then(() => true, () => false);
 const moved = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
+async function voice() {
+  // The chat button is the first thing touched: his voice must be on already.
+  const page = await open({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  await page.evaluate(() => {
+    window.chirps = 0;
+    const make = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      window.chirps++;
+      return make.call(this);
+    };
+  });
+  await page.locator("#chat").tap();
+  say("he can be heard when Chat is the first touch", await until(page, () => window.chirps > 3), await page.evaluate(() => `${window.chirps} chirps`));
+}
+
 async function touch() {
   const page = await open({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
   const cdp = await page.context().newCDPSession(page);
@@ -104,7 +119,8 @@ async function desk() {
   console.log("game code per frame, ms:", JSON.stringify(cost));
 }
 
-await Promise.all([touch(), desk()]).catch((e) => say("finished", false, e.message));
+// One at a time: three pages at once starve each other of frames here.
+for (const part of [touch, desk, voice]) await part().catch((e) => say(`${part.name} finished`, false, e.message));
 await browser.close();
 web.close();
 process.exit(failed ? 1 : 0);

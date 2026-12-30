@@ -66,5 +66,7 @@ export function spoken(feeling: MouthShape, sound: SoundShape): MouthShape {
   const s = SOUNDS[sound];
   // A wide feeling speaks a little wider, a small one a little smaller.
   const wide = s.wide * (0.7 + 0.3 * (feeling.wide / REST.wide));
-  return { ...s, wide, curl: feeling.curl * 0.9, skew: feeling.skew * 0.8, square: 0 };
+  // Rounded lips have no corners to lift.
+  const corners = s.peak < 0 ? 0.15 : 0.9;
+  return { ...s, wide, curl: feeling.curl * corners, skew: feeling.skew * corners, square: 0 };
 }

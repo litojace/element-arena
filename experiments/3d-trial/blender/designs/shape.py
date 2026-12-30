@@ -203,16 +203,6 @@ class Shape:
         t = (k + 2 * np.einsum("ij,ij->i", P - line[k, :3], way) / np.sum(way * way, axis=1)) / (len(line) - 1)
         return t, (D[np.arange(len(P)), k] < line[k, 3] * 1.15) & (P[:, 1] > 0.17) & (t > 0.12)
 
-    def _calm(self, head):
-        """The face's normals leaned towards a ball's whose middle sits low: one clean edge of shade under the cheeks."""
-        h, (_, y, z) = self.d.head, head.V.T
-        ball = (head.V - vec(0, 0, h.at - 0.14)) / vec(h.wide, h.deep, h.up) ** 2
-        ball /= np.linalg.norm(ball, axis=1)[:, None]
-        k = h.calm * np.clip((0.05 - y) / 0.2, 0, 1) * np.clip((h.at + 0.3 - z) / 0.2, 0, 1)
-        N = head.N + (ball - head.N) * k[:, None]
-        head.N = N / np.linalg.norm(N, axis=1)[:, None]
-        return head
-
     def _even(self, part):
         if self.d.even:
             N = soften(part, part.N, self.d.even)
@@ -221,6 +211,6 @@ class Shape:
 
     def sculpted(self):
         return [
-            self._calm(self._even(mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), self.d.head_faces, 0.0095, mirror=True, feel=self.d.feel))),
+            self._even(mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), self.d.head_faces, 0.0095, mirror=True, feel=self.d.feel)),
             self._even(mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), self.d.body_faces, self.d.grain, feel=self.d.feel, lens=self._lens())),
         ]

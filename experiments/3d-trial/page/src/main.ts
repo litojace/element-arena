@@ -28,6 +28,8 @@ async function start() {
   if (asked.get("view") === "usual") game.view.stand("usual");
   game.view.snap(game.hero.at);
 
+  // Any first touch, on a button too: phones let a page sound only from there.
+  for (const touch of ["pointerdown", "pointerup", "keydown"]) addEventListener(touch, () => void sound.wake(), true);
   const quality = new Quality(() => resize());
   const hud = new Hud({
     level: () => (quality.next(), hud.reading(quality.fps, quality.level, quality.auto)),
@@ -50,7 +52,6 @@ async function start() {
     },
     zoom: (k) => (game.view.zoom(k), hud.turned(true)),
     press: (what) => void (early = game.use(what) ? null : { what, left: 0.35 }),
-    wake: () => void sound.wake(),
   });
 
   function resize() {

@@ -7,8 +7,6 @@ export interface ControlEvents {
   turn(dx: number, dy: number): void;
   zoom(k: number): void;
   press(what: Attack): void;
-  /** The first touch or key of all: sound may start. */
-  wake(): void;
 }
 
 /** Stick, buttons, drags and keys, as one wish: where to go, what to do. */
@@ -44,7 +42,6 @@ export class Controls {
       b.setPointerCapture(e.pointerId);
       b.classList.add("pressed");
       this.held = what;
-      this.tell.wake();
       this.tell.press(what);
     });
     for (const e of ["pointerup", "pointercancel", "lostpointercapture"] as const)
@@ -62,7 +59,6 @@ export class Controls {
       walk = /^(Key[WASD]|Arrow)/.test(e.code);
     if (!what && !walk) return;
     e.preventDefault();
-    this.tell.wake();
     if (what) {
       if (on && !e.repeat) this.tell.press(what);
       if (on) this.held = what;
@@ -83,7 +79,6 @@ export class Controls {
 
   private down = (e: PointerEvent) => {
     this.view.setPointerCapture(e.pointerId);
-    this.tell.wake();
     const low = e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.28;
     if (e.pointerType !== "mouse" && !this.thumb && low) {
       this.thumb = { id: e.pointerId, x: e.clientX, y: e.clientY };

@@ -5,6 +5,34 @@ one corner of Lily Marsh, three attacks and training dummies, seen from a
 slanted camera. It is apart from the game: nothing here is built, tested or
 shipped with it.
 
+## Where we stopped (29 Dec 2026, Pacific)
+
+The owner paused the 3D trial to keep tokens for 2.0. Nobody continues it until
+they say so.
+
+**Done and looked at:** Anime's eyes; fingers and toes; the rounder, shorter
+muzzle; shut eyes that are bare skin with a line, no disc; smooth cheeks (the
+fluff is gone); a soft elbow when he throws. His mouth is numbers, not pictures
+(`page/src/hero/mouth-shape.ts`): 14 moods and 8 speech sounds. The body is
+34,782 triangles.
+
+**Built, not finished:**
+
+- He talks (`page/src/talk/`): a line becomes timed sounds, with lips, words in a
+  bubble, a voice made in the page, and a Chat button. `tools/speech-check.ts`
+  passed. Nobody has listened to the voice; it was made louder in the last change.
+- The page's code now starts with Anime and the lower camera, and has a camera
+  button. **The private page is not updated: it still shows version B.**
+- `tools/input-check.mjs`: in its last run "D walks him right", "L calls the
+  storm" and "the storm hurts a dummy" failed. A separate probe saw D walk him,
+  so it may be the check's own timing here, but the cause is not found. Start
+  with this one.
+- `tools/clip.mjs` and `clip-sound.mjs` share `film.mjs`; since that split no new
+  clip was made. `out/anime-play.mp4` is older than the nose, mouth and talking.
+
+**Still open:** plumper hands, if the owner wants them; the clip with sound; the
+private page; any real phone.
+
 ## Run it
 
 ```bash
@@ -12,7 +40,10 @@ npm install                    # three, esbuild
 node build.mjs --minify        # the page, into dist/
 node tools/input-check.mjs     # plays it with real touches, keys and a mouse
 node tools/play.mjs shots 844x390@2 "slam=wait:0.5+use:storm+wait:1.4"
-node tools/clip.mjs frames 0 1 # films a short fight, frame by frame
+node tools/clip.mjs frames 0 1 # films a chat and a short fight, frame by frame
+node tools/clip-sound.mjs a.wav # and what the page plays meanwhile
+node tools/face-sheet.mjs m.png moods  # every mood, or sounds, side by side
+npx tsx tools/speech-check.ts  # his lips fit his lines
 ```
 
 The models are made by Python in Blender (`bpy` 5.3.1, numpy, scikit-image,
@@ -35,8 +66,8 @@ him by `tools/face-atlas-b.ts`.
 
 Version A is the 2D drawing turned solid. Version B is his own design in 3D: a
 small animal a little over two heads tall, with a neck, forearms, haunches
-and hocks, a real muzzle, and anime eyes and light. The page shows B, or A with
-`?hero=a`. `out/voltkit-2d-a-b.png` puts them side by side
+and hocks, a real muzzle, and anime eyes and light. The page shows them with
+`?hero=b` and `?hero=a`. `out/voltkit-2d-a-b.png` puts them side by side
 (`node tools/sheet.mjs`). B plays A's clips through its own arms and legs; only
 its stride is its own (`blender/voltkit_b/clips.py`).
 
@@ -47,9 +78,9 @@ start from the 2D drawing. `blender/designs/table.py` holds all four as numbers
 (1 Mochi, 2 Anime, 3 Plush, 4 Little pilot); one set of modules sculpts, dresses
 and paints them. The owner chose number 2, Anime (29 Dec 2026). He has bones and
 version A's clips, fitted to short arms under a big head
-(`blender/designs/rig.py`, `clips.py`), and is played with `?hero=anime`. The
-other three stand still. `?view=low` tries a lower camera (34° instead of 43°),
-which shows more of his face. The pictures:
+(`blender/designs/rig.py`, `clips.py`), and is who the page shows. The other
+three stand still. The camera is low (34°), which shows more of his face;
+`?view=usual` starts with the game's 43°. The pictures:
 
 ```bash
 npx tsx tools/face-atlas-designs.ts            # their eyes and mouths
@@ -71,14 +102,14 @@ before modeling, plan from the side and the three-quarter view:
    eye, so the eye is never his outline; past the side the cheek hides it
    (`Eye.temple`, `Shape._orbits` and `_temples`).
 2. **Muzzle and nose** stand in front of the eyes in profile.
-3. **Cheeks** are part of the head: fluff grows out of the curve, broad at its
-   root, soft at its tips (`coat._fluff`).
+3. **Cheeks** are part of the head: one round curve. Fluff on them
+   read as a small hand in profile, so he has none.
 4. **How each part attaches:** ears, arms, legs, tail, wings.
 5. **Light.** Flat anime tones show every dent, so the skin's normals are evened
    (`Design.even`, `Head.calm`).
 6. **The mouth rests closed** and opens for a throw, a call, a hit or a cheer
-   (the owner, 29 Dec 2026). It closes before it changes shape
-   (`page/src/hero/mouth.ts`).
+   (the owner, 29 Dec 2026). Any mouth turns into any other
+   (`page/src/hero/mouth-shape.ts`).
 
 Then look at the profile first, and at the front last: `tools/turn.mjs`.
 
@@ -111,7 +142,7 @@ hairy part of the body again for every layer, on top of that:
 | Design         | Body   | Hair, drawn every frame |
 | -------------- | ------ | ----------------------- |
 | 1 Mochi        | 31,124 | none                    |
-| 2 Anime        | 36,960 | none                    |
+| 2 Anime        | 34,782 | none                    |
 | 3 Plush        | 34,170 | 347,264 (16 layers)     |
 | 4 Little pilot | 36,960 | 90,064 (26 layers)      |
 

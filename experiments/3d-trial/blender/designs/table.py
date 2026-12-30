@@ -104,7 +104,6 @@ class Fur:
     edge: float = 0.008  # how softly one colour turns into the next
     velvet: float = 0.0  # length of real hair standing on the skin
     brush: float = 0.0  # and on the tail, if longer
-    cheeks: float = 0.0  # size of the fluff on his cheeks
     tuft: float = 0.0  # and of the swirl on his crown
     socket: float = 0.4  # how much the skin darkens towards the eyes
     brows: tuple = ()  # one height for his right brow, one for his left
@@ -166,7 +165,7 @@ ANIME = Design(
     even=4,
     bones=True,
     cloth="twill",
-    fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.04, cheeks=1.1, tuft=0.95, brows=(1.072, 1.072)),
+    fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.04, tuft=0.95, brows=(1.072, 1.072)),
 )
 
 PLUSH = Design(

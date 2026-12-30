@@ -27,7 +27,7 @@ def main():
     sh = Shape(DESIGNS[NAME])
     src = [f"designs/{m}.py" for m in ("shape", "hand", "coat", "gear")] + ["voltkit_b/gear.py", "voltkit_b/coat.py", *keep.KIT]
     # Colours and materials may change without sculpting again.
-    form = repr([v for k, v in vars(sh.d).items() if k not in ("fur", "bones")]) + repr((sh.d.fur.cheeks, sh.d.fur.tuft, sh.d.fur.brows, finish.CLOSE))
+    form = repr([v for k, v in vars(sh.d).items() if k not in ("fur", "bones")]) + repr((sh.d.fur.tuft, sh.d.fur.brows, finish.CLOSE))
 
     def make():
         parts = sh.sculpted() + coat.locks(sh) + gear.parts(sh)
@@ -43,6 +43,7 @@ def main():
     model.N[skin] = sdf.normals(sh.smooth_head, model.V[skin], 4e-3)
     if sh.d.bones:
         finish.shut_lids(model, skin, sh)
+        finish.calm_face(model, skin, sh)
     said(f"sculpted, {sum(len(f) - 2 for f in model.F)} triangles")
     if fresh or "paint" in sys.argv:
         canvas = Canvas(model, SIZE)

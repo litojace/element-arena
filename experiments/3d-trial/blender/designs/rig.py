@@ -8,7 +8,7 @@ from kit.skin import by_distance, limb, soften
 MIRROR = np.array([-1, 1, 1])
 # By the first letters of a part's name; brows, wings, body and head are worked out below.
 WHOLE = {"pad": "head", "rim": "head", "glass": "head", "screw": "head", "bridge": "head", "strap": "head", "buckle": "head", "nose": "head",
-         "tuft": "head", "fluff": "head", "eye": "head", "collar": "chest", "cap": "tail5", "orb": "tail5"}
+         "tuft": "head", "eye": "head", "collar": "chest", "cap": "tail5", "orb": "tail5"}
 
 
 BALL = -0.125  # how far in front a foot bends at its ball

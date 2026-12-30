@@ -241,8 +241,6 @@ def paint(canvas, sh):
             if sh.d.bones:  # arms and legs move away from what they shade
                 open_ = 0.6 + 0.4 * open_
             c = coat.settle(coat.body(P, N), open_ * (0.55 + 0.45 * clear))
-        elif name.startswith("fluff"):
-            c = coat.head(P, N)
         elif name.startswith(("tuft", "brow")):
             c = coat.lock(name, P, N, loc)
         else:
