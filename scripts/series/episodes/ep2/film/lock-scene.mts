@@ -12,7 +12,7 @@ import { ROOT } from "../../../page";
 import { addLock } from "../../../scene-locks";
 import { theScene } from "../plan/scenes";
 import { labelOf } from "../plan/shots";
-import { frameList, framesOf, isThere } from "./frame-files";
+import { countOf, frameList, framesOf, isThere } from "./frame-files";
 import { LOCKS, planOf } from "./scene-lock";
 import { sceneVideo } from "./scene-video";
 
@@ -33,14 +33,21 @@ for (const shot of scene.shots) {
   if (framesOf(shot, FPS).some((it) => !stamps.isBy(it, code)))
     throw new Error(`Shot ${label} was filmed by other code: film it again`);
 }
-const video = `scene-${String(scene.number).padStart(2, "0")}.mp4`;
+const frames = countOf(scene.shots, FPS),
+  video = `scene-${String(scene.number).padStart(2, "0")}.mp4`;
 sceneVideo(
   frameList(scene.shots.map((shot) => ({ shot, work, fps: FPS }))),
+  frames,
   resolve(vault, video),
 );
 addLock(join(ROOT, LOCKS), resolve(vault), {
-  ...{ scene: scene.number, commit: git("rev-parse", "HEAD"), video, yes },
-  frames: scene.shots.reduce((sum, it) => sum + framesOf(it, FPS).length, 0),
+  ...{
+    scene: scene.number,
+    commit: git("rev-parse", "HEAD"),
+    video,
+    frames,
+    yes,
+  },
   plan: planOf(scene),
 });
 console.log(`Scene ${scene.number}, "${scene.name}", is locked: ${video}`);

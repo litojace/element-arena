@@ -16,6 +16,9 @@ export const frameFile = (work: string, shot: TimedShot, frame: number) =>
   join(folderOf(work, shot), `${String(frame).padStart(5, "0")}.jpg`);
 export const isThere = (work: string, shot: TimedShot, fps: number) =>
   framesOf(shot, fps).every((it) => existsSync(frameFile(work, shot, it)));
+/** How many frames some shots are. */
+export const countOf = (shots: readonly TimedShot[], fps: number) =>
+  shots.reduce((sum, it) => sum + framesOf(it, fps).length, 0);
 /** What ffmpeg's concat reads: every frame, and how long it stays. */
 export const frameList = (
   shots: readonly { shot: TimedShot; work: string; fps: number }[],

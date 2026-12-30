@@ -7,8 +7,9 @@ import { FPS } from "../../../engine/scene";
 
 /** So fine that the film, joined from it, loses nothing one could see. */
 const FINE = "12";
-/** `frames` as `frameList` tells them. */
-export function sceneVideo(frames: string, out: string) {
+/** `frames` as `frameList` tells them, and how many they are: the list alone
+ *  would hold the last one twice. */
+export function sceneVideo(frames: string, count: number, out: string) {
   const folder = mkdtempSync(join(tmpdir(), "scene-video-")),
     list = join(folder, "frames.txt");
   writeFileSync(list, frames);
@@ -17,6 +18,7 @@ export function sceneVideo(frames: string, out: string) {
     ...["-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709"],
     ...["-pix_fmt", "yuv420p", "-r", String(FPS), "-c:v", "libx264"],
     ...["-preset", "slow", "-tune", "animation", "-crf", FINE],
+    ...["-frames:v", String(count)],
     ...["-colorspace", "bt709", "-color_primaries", "bt709"],
     ...["-color_trc", "bt709", out],
   ]);
