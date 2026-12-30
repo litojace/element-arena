@@ -47,7 +47,7 @@ def plant(p):
     small_woods(p, taken, CAST)
     for i, (u, away, k) in enumerate(((130, 9.5, 0.9), (1290, 14.5, 0.8), (2370, 15.5, 0.9), (3480, 9.4, 0.9), (1790, 27, 1.4))):
         p.stand(props.bush, i % 3 + 1, u, away, k, float(r.uniform(-3, 3)))
-    for i, (u, away, k) in enumerate(((2660, 5.7, 0.34), (260, 8.4, 0.5), (3400, 8.2, 0.4), (900, 5.3, 0.3))):
+    for i, (u, away, k) in enumerate(((2545, 10.1, 0.36), (260, 8.4, 0.5), (3400, 8.2, 0.4), (1120, 10.3, 0.34))):
         p.stand(props.rock, i % 5 + 1, u, away, k, float(r.uniform(-0.9, 0.9)))
     for i in range(170):
         if i % 9 == 0:

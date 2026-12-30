@@ -18,6 +18,10 @@ from vale import props
 
 F = np.float32
 COLUMNS, ROWS = 2300, 1100
+# The cast's feet are 13 to 17 % up the panel. Whoever's foot is lower in the
+# picture is nearer, and figures are drawn over the backdrop: so whatever is
+# tall enough to be covered by one stands at least this far away.
+BEHIND_CAST = 9.6
 
 
 class Place:

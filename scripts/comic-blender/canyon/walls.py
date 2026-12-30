@@ -32,9 +32,23 @@ def foot(side, y):
     return middle(y) + side * (HALF + 0.35 - out)
 
 
+def weathering(y, z, side):
+    """What rain and frost have cut into the rock, as how far back it goes:
+    thin beds with a groove under each, and cracks that run down through a few
+    of them. It is there from the foot up, where the cast stands before it."""
+    n = lambda across, tall, seed, octaves=4: wn.at(y / across, z / tall + side * 9, 1.0, seed, octaves)
+    bed = z / 0.46 + (n(5.0, 9.0, 331) - 0.5) * 2.2
+    part = bed - np.floor(bed)
+    groove = np.exp(-(((part - 0.12) / 0.07) ** 2)) * smooth(0.36, 0.60, n(1.3, 0.8, 332))
+    shelf = 0.10 * (part - 0.5) * smooth(0.40, 0.62, n(1.8, 1.2, 333))
+    split = np.exp(-(((n(1.1, 4.5, 334, 3) - 0.5) / 0.012) ** 2)) * smooth(0.44, 0.58, n(1.6, 1.8, 335))
+    chips = (n(0.16, 0.22, 336) - 0.5) * 0.05
+    return 0.10 * groove + shelf + 0.13 * split + chips
+
+
 def wall(side):
     y = np.geomspace(NEAR, FAR, 1500)[None].astype(F)
-    up = np.linspace(-0.02, 1, 260)[:, None].astype(F)
+    up = (-0.02 + 1.02 * np.linspace(0, 1, 480)[:, None] ** 1.5).astype(F)
     y, up = np.broadcast_arrays(y, up)
     high = TALL * (0.86 + 0.30 * wn.at(y, y * 0 + side * 3, 6.0, 301))
     z = up * high
@@ -42,11 +56,11 @@ def wall(side):
     ribs = (n(1.5, 9.0, 302) - 0.5) * 1.5 + np.abs(np.sin(y * 2.3 + n(2.0, 6.0, 303) * 7)) * 0.16 + (n(0.35, 1.2, 304, 4) - 0.5) * 0.26
     sway = n(7.0, 50.0, 305) - 0.5
     ledges = sum(k * smooth(at - 0.10, at + 0.10, up + sway * 0.10) for at, k in ((0.24, 0.38), (0.50, 0.55), (0.74, 0.45)))
-    skirt = 0.75 * smooth(0.16, -0.02, up) ** 1.5 * (0.6 + 0.8 * n(1.1, 3.0, 306))
-    back = 0.10 * z + ledges + ribs * smooth(-0.02, 0.10, up) - skirt
+    skirt = 0.42 * smooth(0.07, -0.02, up) ** 1.5 * (0.6 + 0.8 * n(1.1, 3.0, 306))
+    back = 0.10 * z + ledges + ribs * smooth(-0.02, 0.05, up) + weathering(y, z, side) * smooth(0.0, 0.035, up) - skirt
     x = foot(side, y) + side * back
     stone = mix(rgb("#cf9160"), rgb(P.ROAD_LIT), n(0.8, 0.8, 307))
-    bare = smooth(0.05, 0.16, up + (n(0.6, 0.6, 308) - 0.5) * 0.12)
+    bare = smooth(0.005, 0.045, up + (n(0.6, 0.6, 308) - 0.5) * 0.045)
     tint = np.concatenate([to_linear(stone), bare[..., None]], -1).reshape(-1, 4)
     co = np.stack([x, y, z], -1).reshape(-1, 3) * SMALL
     faces = faces_of(x.shape)

@@ -11,7 +11,7 @@ from vale import palette as P
 from vale import props
 
 import world_noise as wn
-from standing import earth, faces_of
+from standing import BEHIND_CAST, earth, faces_of
 
 from .views import PANEL
 from .walls import FAR, NEAR, SMALL, foot, let_the_sun_in, middle, wall
@@ -48,7 +48,7 @@ def fallen(r):
     pale = kit.hue("#c79a78", second="#a87456", grain=20, bump=0.5, worn=0.4, vary=0)
     for i in range(230):
         side = -1 if i % 2 else 1
-        y = float(5.5 + 44 * r.random() ** 1.7)
+        y = BEHIND_CAST + 0.3 + float(40 * r.random() ** 1.7)
         x = float(foot(side, y)) - side * (0.72 + float(abs(r.normal(0, 0.4))))
         if abs(x - float(middle(y))) < (2.9 if y < 13 else 1.75):
             continue
@@ -71,7 +71,7 @@ def build(camera, look_only=False):
     let_the_sun_in(*west)
     lay_bed()
     fallen(r)
-    for i, (x, y, k) in enumerate(((-2.75, 9.4, 0.8), (2.65, 10.2, 0.75), (-2.3, 17, 0.9), (2.6, 21, 0.9))):
+    for i, (x, y, k) in enumerate(((-2.75, 10.3, 0.8), (2.65, 10.8, 0.75), (-2.3, 17, 0.9), (2.6, 21, 0.9))):
         kit.stand(props.bush(i % 3 + 1), on(x, y), k * SMALL, i * 1.3, THING)
     model.sun()
     model.sky()
