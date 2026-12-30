@@ -4,8 +4,8 @@
  * their masthead's classes (raid-screen.css, play-modes.css), its red Back
  * and the Map | Notebook switch in the middle.
  *
- * - Map, the world: the eight regions round the Spire (spire-landmark.ts),
- *   each a medallion in its Keeper's roster colour with its note, and the
+ * - Map, the world: the painted world (world-painting.ts) and the eight
+ *   regions round the Spire, each a medallion in its Keeper's roster colour with its note, and the
  *   picked region's card (Continue in gold).
  * - Map, a chapter's trail: its comic and its stages as stops in order,
  *   each with its three stars, and the picked stop's card (Play in gold).
@@ -31,7 +31,6 @@ import { fighterAvatar } from "../../fighter-art";
 import { locale, t } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
 import { RAID_SPLASH } from "../../raid-splash-art";
-import { spireLandmarkArt } from "./spire-landmark";
 import { esc } from "../../ui/components";
 import { elementToken } from "../../ui/element-token";
 import { comicById } from "../comic/comics";
@@ -58,7 +57,12 @@ import {
   startsStory,
 } from "./world-model";
 import { keeperToken, regionColor } from "./region-look";
-import { WORLD_SPIRE, WORLD_START } from "./world-regions";
+import {
+  markSpot,
+  regionSpot,
+  worldPainting,
+  type LandState,
+} from "./world-painting";
 import {
   encoreBlock,
   encoreMark,
@@ -160,6 +164,14 @@ function masthead(view: WorldView, leave: WorldLeave) {
 
 /* ------------------------------------------------------------ the world */
 
+/** Each region as the painting shows it: closed, open or won. */
+export const landStates = (cards: readonly RegionCard[]): LandState[] =>
+  cards.map((c) => ({
+    order: c.region.order,
+    open: c.status.kind === "open",
+    won: isWon(c),
+  }));
+
 /** A medallion's inside: its Keeper's art (or the finale's "?", its note once
  *  it is won), a lock, its note. */
 function discArt(c: RegionCard, open: boolean) {
@@ -178,21 +190,7 @@ function discArt(c: RegionCard, open: boolean) {
 
 function medallion(c: RegionCard, picked: boolean) {
   const open = c.status.kind === "open";
-  return `<button type="button" class="wm-region${open ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="left:${c.region.at[0]}%;top:${c.region.at[1]}%;--k:${colorOf(c)}" aria-pressed="${picked}"><span class="wm-disc">${discArt(c, open)}</span><span class="wm-name">${esc(nameOf(c))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
-}
-
-/** The trail from the Plaza through the regions. */
-function worldArt(cards: readonly RegionCard[]) {
-  const points = [WORLD_START, ...cards.map((c) => c.region.at)]
-    .map(([x, y]) => `${x},${y}`)
-    .join(" ");
-  return `<svg class="wm-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="wm-road" points="${points}"/><polyline class="wm-road-dash" points="${points}"/></svg>`;
-}
-
-/** The Spire in the middle, standing from its tip down to its foot. */
-function spireLandmark() {
-  const { x, foot, top } = WORLD_SPIRE;
-  return `<div class="wm-spire" style="left:${x}%;top:${top}%;height:${foot - top}%">${spireLandmarkArt("wm-spire-art", "wm-spire")}</div>`;
+  return `<button type="button" class="wm-region${open ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="${regionSpot(c.region.order)};--k:${colorOf(c)}" aria-pressed="${picked}"><span class="wm-disc">${discArt(c, open)}</span><span class="wm-name">${esc(nameOf(c))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
 }
 
 function worldMap(cards: readonly RegionCard[], view: WorldView) {
@@ -203,7 +201,10 @@ function worldMap(cards: readonly RegionCard[], view: WorldView) {
     opened > 1
       ? `<div class="wm-total"><span>${esc(t("storymap.allStars"))}</span>${count(all.stars, all.most)}</div>`
       : "";
-  return `<div class="wm-map" data-wm-place="world">${worldArt(cards)}${spireLandmark()}<span class="wm-mark" style="left:${WORLD_SPIRE.x}%;top:calc(${WORLD_SPIRE.foot}% + 14px)">${esc(t("hub.modes.spire"))}</span><span class="wm-mark is-start" style="left:${WORLD_START[0]}%;top:${WORLD_START[1]}%">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}${total}</div>`;
+  const lands = landStates(cards);
+  // What repickWorld compares: the same lands, the same painting.
+  const drawn = lands.map((l) => (l.won ? "w" : l.open ? "o" : "c")).join("");
+  return `<div class="wm-map is-world" data-wm-place="world" data-ww-lands="${drawn}"><div class="ww-core">${worldPainting(lands)}<div class="ww-pins"><span class="wm-mark" style="${markSpot("spire")}">${esc(t("hub.modes.spire"))}</span><span class="wm-mark is-start" style="${markSpot("plaza")}">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}</div></div>${total}</div>`;
 }
 
 /** The picked region's card: its chapter, its leads, its stars, Continue. */
@@ -403,6 +404,7 @@ export function worldMarkup(
 ) {
   const picked = cards.find((c) => c.region.order === view.region) ?? cards[0];
   let body: string;
+  let shown = "";
   if (view.tab === "notebook") body = notebook(cards, view, o);
   else if (view.place === "trail" && picked.status.kind === "open") {
     const stops = trailStops(
@@ -428,10 +430,12 @@ export function worldMarkup(
         ? stopCard(stop, chapter)
         : "";
     body = `<div class="wm-body">${trailMarkup({ stops, picked: chest ? null : stop ? stopId(stop) : null, token: nextStop(stops), chapter, champion: o.champion ?? chapter.leads[0], stop: stopMarkup })}${card}${chestBarMarkup(chapter, picked.status.state, view.stop)}</div>`;
-  } else
+  } else {
+    shown = " is-on-world";
     body = `<div class="wm-body">${worldMap(cards, view)}${regionCardMarkup(picked, o.read)}</div>`;
+  }
   const offline = o.offline
     ? `<p class="wm-offline" role="status">${esc(t("storymap.offline"))}</p>`
     : "";
-  return `<div class="wm-page" data-wm-tab-shown="${view.tab}">${masthead(view, o.leave)}${body}${offline}</div>`;
+  return `<div class="wm-page${shown}" data-wm-tab-shown="${view.tab}">${masthead(view, o.leave)}${body}${offline}</div>`;
 }
