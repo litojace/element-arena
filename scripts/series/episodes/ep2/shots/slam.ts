@@ -60,7 +60,7 @@ const OFF_THE_BENCH = {
   /** On its seat it slides on, toward us. */
   ...{ slides: { by: 0.6, takes: 0.65 } },
 } as const;
-const SITS_FROM = 0.72;
+const SITS_FROM = 0.4;
 /** The picture follows it down and to the left, so many pixels. */
 const TILTS = { from: 0.35, to: 0.75, by: 200, left: 175 } as const,
   /** And with it as it slides: all of it stays in the picture. */
@@ -226,7 +226,7 @@ const slam: KitchenShot = {
   over(c, t, { blast, poof }, { lens }) {
     // A ring of flour from under it where it hits the floor.
     const { to, takes } = OFF_THE_BENCH,
-      down = t - GOES_OFF - takes + 0.02;
+      down = t - GOES_OFF - takes + 0.07;
     c.save();
     // (Soft: fine flour, no lumps.)
     c.filter = "blur(14px)";

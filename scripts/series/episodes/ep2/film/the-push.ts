@@ -76,10 +76,17 @@ export const boxAgainst = (m: Moment, t = m.t) =>
 export const heavesAny = (m: Moment) =>
   strainsOf(m).some((it) => heaves(m.t, it) > 0);
 
-/** Shot 33: Voltkit's heels meet the bench's end and the box stops. */
-export const HEELS_HIT = 0.1;
+/** Shot 33: two jerks, and with the second Voltkit's heels meet the bench's
+ *  end: behind them is the fire. */
+export const LAST_SHOVES = { at: [0.9, 1.75], take: 0.2 } as const;
+export const HEELS_HIT = LAST_SHOVES.at[1] + LAST_SHOVES.take;
+/** How many of the two it has made at `t`, the one it is at in part. */
+export const lastShovesAt = (t: number) =>
+  LAST_SHOVES.at.reduce((n, at) => n + ease(t, at, at + LAST_SHOVES.take), 0);
+export const heavesLast = (t: number) =>
+  LAST_SHOVES.at.some((at) => t > at && t < at + LAST_SHOVES.take + 0.05);
 export const lastBitAt = (t: number) =>
-  PUSHED[33] + 0.09 * (1 - clamp(t / HEELS_HIT));
+  PUSHED[33] + ONE_SHOVE * (LAST_SHOVES.at.length - lastShovesAt(t));
 
 /** Where the box is in the shots that move it: for the check of its track. */
 export const BOX_AT: Readonly<Record<number, (m: Moment) => number>> = {

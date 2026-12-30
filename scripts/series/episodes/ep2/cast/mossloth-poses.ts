@@ -68,7 +68,7 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     shot: 34,
     line: "(its arm starts up)",
     pose: {
-      ...{ facing: "down", mood: "determined", gaze: "left", mouth: "shut" },
+      ...{ facing: "down", mood: "worried", gaze: "left", mouth: "small" },
       arms: both({ upper: 52, fore: 44 }, front.hangs),
     },
   },

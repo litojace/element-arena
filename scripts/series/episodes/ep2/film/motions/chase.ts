@@ -392,7 +392,8 @@ const LOOKS_AT = { call: 0.2, cake: 0.7, back: 1.1 } as const;
 const whichOne: Motion = {
   who({ t }, still) {
     const { act } = still("mossloth"),
-      turns = Object.values(LOOKS_AT),
+      // (One blink, or they hide its looks.)
+      blinks = [LOOKS_AT.back],
       asks = ease(t, LOOKS_AT.back, LOOKS_AT.back + 0.4);
     return {
       mossloth: {
@@ -419,7 +420,7 @@ const whichOne: Motion = {
         act(s) {
           if (asks > 0.02) act?.(s);
           tilts(s, -5 * (1 - asks) * (asks > 0.02 ? 1 : 0));
-          s.shut(0.9 * winksAt(t, turns));
+          s.shut(0.9 * winksAt(t, blinks));
         },
       },
     };
@@ -438,7 +439,7 @@ const tooLate: Motion = {
         arms: armsThrough(
           [
             { at: -1, arms: both(hangs) },
-            { at: 0.2, arms: still("mossloth").arms ?? [], over: 0.55 },
+            { at: 0, arms: still("mossloth").arms ?? [], over: 0.75 },
           ],
           t,
         ),
@@ -659,9 +660,9 @@ const throwsIt: Motion = {
 
 const NUT_IN_SIGHT = [
   [-1, "right"],
-  [0.26, "up-right"],
-  [0.6, "up"],
-  [0.96, "up-left"],
+  [0.16, "up-right"],
+  [0.42, "up"],
+  [0.84, "up-left"],
 ] as const;
 /** Over everybody's heads, into the fire. */
 const overThemAll: Motion = {

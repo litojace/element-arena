@@ -70,6 +70,8 @@ const comeDown: Motion = {
           ],
           t,
         ),
+        // (Dazed.)
+        mouth: "eek",
         act: (s) => s.squash(1 + 0.14 * lands, 1 - 0.18 * lands),
       },
       // (One slow step more, while all that comes down.)
@@ -144,7 +146,7 @@ const comeDown: Motion = {
       );
     c.restore();
     poof(c, lens, { ...FLOUR_DRIFT, up: 0.12 }, t - DOWN.voltkit, {
-      ...{ wide: 1.3, lasts: 1.3 },
+      ...{ wide: 1.3, lasts: 0.9, thick: 0.6 },
     });
   },
 };

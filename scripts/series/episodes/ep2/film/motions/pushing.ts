@@ -6,7 +6,7 @@ import { tuckedLegs } from "../../../../engine/legs";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix, unsure } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
-import { bows, leansBack } from "../../cast/leaning";
+import { bows, earsBack, leansBack } from "../../cast/leaning";
 import { heelOf } from "../../cast/push-places";
 import {
   GLARES,
@@ -47,6 +47,9 @@ import {
   boxAgainst,
   heavesAny,
   HEELS_HIT,
+  heavesLast,
+  LAST_SHOVES,
+  lastShovesAt,
   lastBitAt,
 } from "../the-push";
 
@@ -323,21 +326,26 @@ const stopTheBox: Motion = {
   },
   faces: { voltkit: [{ mood: "determined" }], cindrake: [GLARES, SQUEEZED] },
 };
-/** Shot 33: its heels meet the bench's end and the box stops. Two more shoves,
- *  and all that gives way is its knees. */
-const STILL_SHOVES = [0.9, 1.75] as const,
-  SNORTS = { comes: 1.42, from: 1.72 } as const;
+/** Shot 33: two more shoves, each a jerk toward the fire, until its heels meet
+ *  the bench's end. */
+const SNORTS = { comes: 1.42, from: 1.72 } as const;
 const onlyOne: Motion = {
   nears: 0.05,
   who({ t }) {
     const box = lastBitAt(t),
-      heave = Math.max(...STILL_SHOVES.map((at) => bump(t, at, at + 0.34))),
+      heave = Math.max(...LAST_SHOVES.at.map((at) => bump(t, at, at + 0.34))),
+      // (Its ears go after it.)
+      lags = Math.max(
+        ...LAST_SHOVES.at.map((at) => bump(t, at + 0.05, at + 0.42)),
+      ),
       stops = bump(t, HEELS_HIT, HEELS_HIT + 0.2),
-      folds =
-        0.5 * ease(t, STILL_SHOVES[0], STILL_SHOVES[0] + 0.2) +
-        0.5 * ease(t, STILL_SHOVES[1], STILL_SHOVES[1] + 0.2),
+      folds = lastShovesAt(t) / LAST_SHOVES.at.length,
       resists = givesWay(t, heave),
-      snorts = snortsAt(box, 1, ease(t, SNORTS.comes, SNORTS.from)),
+      snorts = snortsAt(
+        box,
+        1 + lastShovesAt(t),
+        ease(t, SNORTS.comes, SNORTS.from),
+      ),
       pushesOn = leansIn(1.4 * heave);
     return {
       cindrake: {
@@ -351,6 +359,7 @@ const onlyOne: Motion = {
         ...{ ...posed(holdsAtTheFire(box)), sways: tailSways(t) },
         act(s) {
           resists?.(s);
+          earsBack(s, -0.5 * lags);
           s.squash(
             1 + 0.05 * folds + 0.05 * stops,
             1 - 0.06 * folds - 0.05 * stops,
@@ -360,9 +369,12 @@ const onlyOne: Motion = {
     };
   },
   scene: ({ t }, _, ready) =>
-    underThem(ready, lastBitAt(t), { t, slides: t < HEELS_HIT + 0.05 }),
+    underThem(ready, lastBitAt(t), { t, slides: heavesLast(t) }),
   over: (c, t, _, { lens }) =>
-    drawSnort(c, lens, t - SNORTS.from, { nose: noseOf(PUSHED[33]), way: -1 }),
+    drawSnort(c, lens, t - SNORTS.from, {
+      nose: noseOf(lastBitAt(SNORTS.from)),
+      way: -1,
+    }),
   faces: { cindrake: [GLARES, SQUEEZED] },
 };
 

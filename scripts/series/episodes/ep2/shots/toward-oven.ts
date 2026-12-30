@@ -167,7 +167,7 @@ export const TOWARD_OVEN = [
   posed(33, {
     ...overFlour({ box: PUSHED[33] }),
     lens: fromFront(onBench(PUSHED[33]), {
-      ...{ focal: 4900, aside: 1.4, on: { x: 590, y: 1220 } },
+      ...{ focal: 4000, aside: 1.4, on: { x: 500, y: 1200 } },
     }),
     things: (ready) => pushedThings(ready, PUSHED[33]),
     who: [snortsAt(PUSHED[33]), holdsAtTheFire(PUSHED[33])],
