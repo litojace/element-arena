@@ -47,9 +47,11 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.back": "← Quay lại đăng nhập",
   "welcome.auth.appleReveal": "Đăng ký bằng Apple?",
   "welcome.auth.apple": "Tiếp tục với Apple",
+  "welcome.auth.google": "Tiếp tục với Google",
   "welcome.auth.unavailable": "Hiện chưa đăng nhập được. Thử lại sau xíu nha.",
   "welcome.auth.signingIn": "Đang đăng nhập…",
   "welcome.auth.appleFailed": "Đăng nhập bằng Apple không thành công.",
+  "welcome.auth.googleFailed": "Đăng nhập bằng Google không thành công.",
   "welcome.auth.guest.wait": "Đang chuẩn bị vé khách cho bạn…",
   "welcome.auth.guest.off":
     "Chế độ khách chưa mở. Bạn đăng ký hoặc đăng nhập nha.",

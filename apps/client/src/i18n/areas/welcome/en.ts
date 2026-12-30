@@ -58,10 +58,12 @@ export const welcome = {
   "welcome.auth.back": "← Back to log in",
   "welcome.auth.appleReveal": "Signed up with Apple?",
   "welcome.auth.apple": "Continue with Apple",
+  "welcome.auth.google": "Continue with Google",
   "welcome.auth.unavailable":
     "Sign-in isn't available right now. Try again in a bit.",
   "welcome.auth.signingIn": "Signing you in…",
   "welcome.auth.appleFailed": "Sign in with Apple didn't work.",
+  "welcome.auth.googleFailed": "Sign in with Google didn't work.",
   "welcome.auth.guest.wait": "Setting up your guest pass…",
   "welcome.auth.guest.off":
     "Guest play isn't on yet. Sign up or log in to jump in.",

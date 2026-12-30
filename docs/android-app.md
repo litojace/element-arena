@@ -22,7 +22,7 @@ game server on Render and the same Supabase project.
 | `apps/client/android/app/src/main/java/.../MainActivity.java` | Full screen (immersive), the game drawn beside the camera hole, the screen kept on.                                                                                                                                                                       |
 | `apps/client/android/app/src/main/AndroidManifest.xml`        | Landscape (`sensorLandscape`), a game (`appCategory`, so Android 16 keeps the landscape lock on tablets), no backup (the sign-in stays off Google's backup and the next phone: `res/xml/data_extraction_rules.xml`); the only permission is the internet. |
 | `apps/client/android/app/build.gradle`                        | `versionCode` (from CI), `versionName` (`1.2`), and release signing read from the environment only.                                                                                                                                                       |
-| `apps/client/src/native-app/app-platform.ts`                  | What each build offers: only the iPhone app sells; the Android app has no Apple sign-in.                                                                                                                                                                  |
+| `apps/client/src/native-app/app-platform.ts`                  | What each build offers: only the iPhone app sells; the Android app has Google's sign-in in the place of Apple's.                                                                                                                                          |
 | `apps/client/src/native-app/android-back.ts`                  | Android's Back.                                                                                                                                                                                                                                           |
 | `apps/server/src/api-cors.ts`                                 | The server accepts the Android app's origin, `https://localhost`, next to the iPhone app's `capacitor://localhost`.                                                                                                                                       |
 | `scripts/check-native-env.mjs android`                        | Stops the build if the app's settings are missing.                                                                                                                                                                                                        |
@@ -52,7 +52,7 @@ changed, `npm run ios:build` runs as before, and `capacitor.config.ts`'s
   any game. (Without this, Capacitor would do nothing on Back at the Lobby
   and step back through the page's history elsewhere.)
 - **No purchases at all** (see Purchases below).
-- **No Sign in with Apple** (see Signing in).
+- **Google instead of Apple** on the log-in panel (see Signing in).
 - **No notifications** yet (see Notifications).
 - **No service worker, update banner or "Want fullscreen?"**, as on iPhone.
 - **Haptics:** hits use the phone's vibration motor (`@capacitor/haptics`).
@@ -121,7 +121,14 @@ leave it as is.
   set a password, then they log in with email and password. Not checked
   with a real Apple-made account: try it before telling players. Making Apple's web sign-in come back into the app
   (a browser tab and an App Link back) is a follow-up.
-- There is no Google sign-in on any platform today.
+- **Sign in with Google** stands in the place of Apple's button, in this app
+  only (`googleSignInHere`). It opens Android's own account sheet
+  (`GoogleSignInPlugin.java`, Credential Manager), and Supabase checks the
+  token and its nonce (`native-app/google-sign-in.ts`). The button is hidden
+  until the repository variable `VITE_GOOGLE_CLIENT_ID` is set: the steps are
+  in [accounts-setup.md](accounts-setup.md), "Google sign-in". It needs
+  Google Play services on the phone. Such a player gets in on an iPhone or
+  the website through **Forgot password**.
 
 ### Email links
 
@@ -213,7 +220,8 @@ Android SDK), with Node 22 and Java 21:
    set; otherwise the production addresses the website uses and the
    **publishable** Supabase key the live website hands every visitor, read
    from its scripts and checked with Supabase. Never the service-role or a
-   secret key: anyone can unpack an app.
+   secret key: anyone can unpack an app. `VITE_GOOGLE_CLIENT_ID` is passed
+   on when set (Signing in, above).
 2. `npm run android:build`: checks the settings, builds the game in
    "android" mode, copies it into the Android project (`cap sync android`).
 3. `./gradlew assembleDebug`: the test APK (artifact

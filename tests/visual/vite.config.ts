@@ -28,6 +28,10 @@ export default defineConfig({
     "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify("offline"),
     "import.meta.env.VITE_SERVER_URL": JSON.stringify(""),
     "import.meta.env.VITE_SITE_URL": JSON.stringify(""),
+    // Only a page standing in for the Android app shows Google's button.
+    "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(
+      "test.apps.googleusercontent.com",
+    ),
   },
   server: {
     port: Number(process.env.VISUAL_PORT) || 4179,
