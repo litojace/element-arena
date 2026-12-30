@@ -13,7 +13,7 @@ import {
   SIGNATURE_ENTRANCES,
   SIGNATURE_VICTORIES,
 } from "../../apps/client/src/skins/signature";
-import { openMatch, seat, startPhase, step } from "./stage";
+import { learnedLevel, openMatch, seat, startPhase, step } from "./stage";
 
 const OLD_URL = process.env.OLD_URL;
 const ROUNDS = Number(process.env.ROUNDS) || 3;
@@ -135,7 +135,12 @@ test("four fighters' own scenes at once", async ({ browser }) => {
         );
       }
     }
-    for (const page of Object.values(pages)) await page.context().close();
+    for (const page of Object.values(pages)) {
+      const level = await learnedLevel(page);
+      if (process.env.GRAPHICS === "medium" && level !== "medium")
+        throw new Error(`${id}: asked for medium, Auto went to ${level}`);
+      await page.context().close();
+    }
   }
   console.log(
     [

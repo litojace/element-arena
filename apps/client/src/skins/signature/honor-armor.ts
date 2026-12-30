@@ -1,5 +1,5 @@
 import { mix } from "../fx-timing";
-import { above, arc, limb, roundOff, TAU, type Pen, type Pt } from "./shapes";
+import { arc, limb, roundOff, TAU, type Pen, type Pt } from "./shapes";
 
 /**
  * A suit of the Spire's armor with nobody in it (honor-guard.ts): cream steel,
@@ -72,24 +72,34 @@ export interface Suit {
   plain: boolean;
 }
 
-const turnXY = (pts: Pt[]) => pts.map((p) => ({ x: p.y, y: p.x }));
-/** The part of a shape left of the upright line at `x` on the screen. */
-const leftOf = (pts: Pt[], x: number) => turnXY(above(turnXY(pts), x));
-/** The part right of it: turned a quarter the other way. */
-const rightOf = (pts: Pt[], x: number) =>
-  above(
-    pts.map((p) => ({ x: p.y, y: -p.x })),
-    -x,
-  ).map((p) => ({ x: -p.y, y: p.x }));
+/** The part of a closed shape left (`way` 1) or right (-1) of the upright line
+ *  at `x` on the screen. Each piece asks twice a frame, so in one pass. */
+function beside(pts: Pt[], x: number, way: 1 | -1): Pt[] {
+  const cut: Pt[] = [];
+  let p = pts[pts.length - 1],
+    pIn = (x - p.x) * way >= 0;
+  for (const q of pts) {
+    const qIn = (x - q.x) * way >= 0;
+    if (pIn !== qIn)
+      cut.push({ x, y: p.y + ((q.y - p.y) * (x - p.x)) / (q.x - p.x) });
+    if (qIn) cut.push(q);
+    p = q;
+    pIn = qIn;
+  }
+  return cut;
+}
 
 /** A solid piece, lit along its left and shaded along its right. */
 function piece({ pen, u }: Suit, pts: Pt[], tone: Tone, light = 0.26) {
-  const xs = pts.map((p) => p.x),
-    x0 = Math.min(...xs),
-    x1 = Math.max(...xs);
+  let x0 = Infinity,
+    x1 = -Infinity;
+  for (const { x } of pts) {
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+  }
   pen.solid(pts, tone.base, tone.ink, 1.5 * u);
-  pen.fill(leftOf(pts, mix(x0, x1, light)), tone.lit);
-  pen.fill(rightOf(pts, mix(x1, x0, 0.3)), tone.shade);
+  pen.fill(beside(pts, mix(x0, x1, light), 1), tone.lit);
+  pen.fill(beside(pts, mix(x1, x0, 0.3), -1), tone.shade);
 }
 /** A small mark (a joint, a grip): on Low, too small there for light and shade. */
 const stud = (suit: Suit, pts: Pt[], tone: Tone, light: number) =>

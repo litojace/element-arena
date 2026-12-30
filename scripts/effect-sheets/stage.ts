@@ -101,6 +101,25 @@ export function castSeats(
   ];
 }
 
+/**
+ * Auto stays at the level it learned. It judges a device by its frame times,
+ * and `step` moves the page's clock 30 frames a second: slow to Auto, which
+ * left Medium for Low part way through a long measurement.
+ */
+async function holdLevel(page: Page) {
+  await page.evaluate(async () => {
+    const url = (window as any)
+      .__loaded()
+      .find((name: string) => /\/battle-quality\.ts(\?|$)/.test(name));
+    if (!url) throw new Error("holdLevel: battle-quality.ts was not loaded");
+    const { BattleQualityGovernor } = await import(url);
+    BattleQualityGovernor.prototype.frame = () => undefined;
+  });
+}
+/** The level Auto last settled on in this page (it writes each change). */
+export const learnedLevel = (page: Page) =>
+  page.evaluate(() => localStorage.getItem("ea-battle-quality"));
+
 /** `baseURL`: another checkout's harness (default: this one's). */
 export async function openMatch(
   browser: Browser,
@@ -151,6 +170,7 @@ export async function openMatch(
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
+  if (process.env.GRAPHICS === "medium") await holdLevel(page);
   if (!process.env.HUD) await page.addStyleTag({ content: HIDE_HUD });
   return page;
 }
