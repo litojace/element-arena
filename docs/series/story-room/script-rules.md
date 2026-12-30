@@ -2,15 +2,26 @@
 
 ## The council
 
-Seven, each with one vote: a 12-year-old with the sound off · a horror fan · a comedy writer · a film editor · a sound designer · somebody who has only
+Eleven, each with one vote. The first seven: a 12-year-old with the sound off · a horror fan · a comedy writer · a film editor · a sound designer · somebody who has only
 seen the previous episode · and, since December 28, 2026 (PT), at the owner's wish, a **visual effects and staging expert**, who answers for:
 
-- **Camera and staging:** lens, height, angle, move and why; the 180 degree line, eyelines, depth, shapes that read at 300 px, faces big enough and above y 1248.
+- **Camera and staging** (since December 29 with the director of photography, below): lens, height, angle, move and why; the 180 degree line, eyelines, depth, shapes that read at 300 px, faces big enough and above y 1248.
 - **Form and physics:** perspective, weight, contact, falls, cloth, water, shadow, mirror; orders Blender models.
 - **Effects:** each serves a beat, fades in and out, at most 3 flashes a second, never over a face or the clue.
 - **Editing by eye:** sizes that vary, cuts on movement, no hitch before a hit.
 
 Its notes on episodes 1 to 4: [visual-notes.md](visual-notes.md).
+
+**Four more, since December 29, 2026 (PT)**, after the owner asked who is missing. Each has a vote **and a gate only they can open**: they write down what they checked, shot by shot, with times. "Looks fine" doesn't count.
+
+| Who                                     | Asks                                                                                                                                                                                                   | Gate                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| **Screenwriter**, story logic           | Of every action: what does this one want, what does it know, why now, what does its face say? Of the series: does each episode raise the stakes, does every clue pay?                                  | The script, before any drawing                                                                         |
+| **Director of photography**, storyboard | Angle, size, eye lines, the 180 degree line, which side everybody is on, what the eye finds first on a phone. Takes camera and staging over; the visual effects expert keeps effects, form and physics | A rough board of the whole episode, before the stills                                                  |
+| **Animation director**                  | Weight, wind-up, arcs, follow-through, walks, no stall, body and head going one way, acting without words                                                                                              | The moving cut, as strips of 12 pictures a second or finer at **every** action, never as single stills |
+| **Script supervisor**, continuity       | The picture-by-picture tables and their check, props, places, floor, light; the table against what is really drawn                                                                                     | Every cut between two shots, before it goes to the lead                                                |
+
+The **sound designer** works with the film composer on one plan: what leads at each second, voice, music or effect. A member speaks about its own gate only, unless it sees a real fault. From episode 5 on all gates, in this order.
 
 For the council, from episode 5 on. Approved scripts keep their lines.
 

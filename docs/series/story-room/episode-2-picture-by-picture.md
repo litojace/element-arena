@@ -4,7 +4,7 @@ By the council, December 29, 2026 (PT). The owner's wish: the script says for ev
 
 **How to read it.** Every shot starts exactly where the last one ended. "End" names only what has changed, and how one sees it. "Unchanged" is still there, in the picture or outside it. This is the plan for the mended film. Times are those of [the timing sheet](episode-2-timing.md); where an older note says something else, this page counts.
 
-**The floor map.** One step = one length of the box. First number: from the oven mouth (0) toward the door; the bench ends at 10. Second number: + toward the cupboards, - toward the flour sacks; the bench's middle is 0, its edges are +1 and -1. The places are read off the cut by eye, not measured: the distances may move a little in the film, **the order and the sides may not.**
+**The floor map.** One step = a tenth of the bench. First number: from the oven mouth (0) toward the door; the bench ends at 10. Second number: + toward the cupboards, - toward the flour sacks; the bench's middle is 0, its edges are +1 and -1. The places are read off the cut by eye, not measured: the distances may move a little in the film, **the order and the sides may not.** In the units of the film's own `kitchen-map.ts` that is x = 0.77 · first - 3.7 and y = 0.75 - 0.75 · second. When the Blender desk has read the drawn places out of the film, its numbers replace these; the flour sack is the first to check: the film has it at about 3.5, this page at 2.2.
 
 The numbers count inside the shop only; in the street (3) there are words instead.
 
