@@ -13,6 +13,8 @@ export interface Burning {
   t: number;
   /** The air against it, its own art's units a second: x to its right. */
   air?: Point;
+  /** Which way it leans in still air, in radians at its top. */
+  leans?: number;
   /** How lively it is: 1 awake, less asleep, 0 the still drawing. */
   lively?: number;
 }
@@ -37,9 +39,11 @@ const SWAYS: readonly Wave[] = [
   { beats: 2.23, climbs: 3.6, aside: 2.2, far: 0.05 },
 ];
 const LICKS: readonly Wave[] = [
-  { beats: 1.71, climbs: 1.1, aside: 6, far: 0.11 },
+  { beats: 1.71, climbs: 1.1, aside: 8.6, far: 0.11 },
   { beats: 2.47, climbs: 2, aside: 9, far: 0.052 },
 ];
+/** What burns further in comes so much after what is round it, seconds. */
+const INNER_LATER = 0.05;
 /** Air that bends it halfway to the most it bends, and that most, in radians
  *  at its top; and how much longer fast air draws it. */
 const BLOWN = { by: 75, most: 1.15, drawn: 0.16 } as const;
@@ -59,7 +63,7 @@ export const leanIn = (air: number) =>
 export function burnt(
   { foot, tall }: Pick<FlameArt, "foot" | "tall">,
   { x, y }: Point,
-  { t, air = { x: 0, y: 0 }, lively = 1 }: Burning,
+  { t, air = { x: 0, y: 0 }, leans = 0, lively = 1 }: Burning,
 ): Point {
   const up = Math.max(0, (foot.y - y) / tall),
     aside = (x - foot.x) / tall,
@@ -70,7 +74,7 @@ export function burnt(
     high = (up * drawn + loose * sum(LICKS, t, up, aside)) * tall,
     out = (aside + loose * sum(SWAYS, t, up, aside)) * tall,
     // Bent along an arc, its top the furthest over.
-    lean = leanIn(air.x),
+    lean = leans + leanIn(air.x),
     turn = lean * up,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     along = Math.abs(turn) < 1e-4 ? 1 : sin / turn,
@@ -111,8 +115,9 @@ export function drawFlame(
   const alpha = c.globalAlpha;
   c.save();
   c.lineCap = c.lineJoin = "round";
-  for (const shape of art.shapes) {
-    const path = outline(shape, (p) => burnt(art, p, burning));
+  for (const [inner, shape] of art.shapes.entries()) {
+    const then = { ...burning, t: burning.t - INNER_LATER * inner },
+      path = outline(shape, (p) => burnt(art, p, then));
     c.globalAlpha = alpha * shape.alpha;
     if (shape.fill !== "none") {
       c.fillStyle = styleOf(c, shape.fill);
