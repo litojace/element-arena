@@ -10,6 +10,7 @@ import { BENCH, onBench } from "../kitchen-map";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
 import { drawIndraft } from "../kitchen/indraft";
 import type { Place } from "../kitchen/lens";
+import { shutFrom } from "../film/moves";
 import { floorMarks, flourLies, pushedOver } from "./over-flour";
 import { lobbedNut, MOUTH, NUT_FLIES, PUSHED } from "./pushed";
 import type { KitchenShot } from "./shot";
@@ -116,6 +117,9 @@ function cindrakeAt(age: number): Actor {
     gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down-right" : undefined,
     rim: { from: 160, wide: 50, color: "#ffb347", power: bump(age, 0, 1) },
     act(s) {
+      // (The flash and the push squeeze its eyes shut: it turns in the air
+      // behind that.)
+      s.shut(shutFrom(age, PRESSED, turns + 0.05));
       const down = 1.9 * lands + 0.9 * pressed(age);
       s.squash(1 + 0.12 * down, 1 - 0.16 * down);
       if (age < turns) leansBack(s, mix(-13, 26, ease(age, 0, 0.16)));

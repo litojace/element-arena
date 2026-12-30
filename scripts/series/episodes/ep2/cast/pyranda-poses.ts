@@ -29,12 +29,13 @@ const TO_ITS_CHEST = {
 /** Under the box's near end, from below (puppet/poses/ep2-5-catch). */
 const UNDER_THE_END = [
   arm("armL", { upper: 66, fore: 90 }),
-  arm("armR", { upper: 74, fore: 96 }),
+  // (The near one is seen: it takes the raised corner from below.)
+  { ...arm("armR", { upper: 68, fore: 76 }), layer: "over" as const },
 ];
 /** It has landed: its far edge is on the floor, the near one on both paws. */
 /** (Its right side shows a little: it is a box, not a picture of one.) */
 export const IN_ITS_ARMS = {
-  x: -40,
+  x: -37,
   up: 0,
   tip: -24,
   on: "far",
