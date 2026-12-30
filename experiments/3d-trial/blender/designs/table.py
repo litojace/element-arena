@@ -60,6 +60,7 @@ class Limbs:
     seam: float = 0.03  # how softly an arm runs into the body
     fingers: tuple = ()  # three and a thumb that can move (hand.py): (how thick, how far apart, how long)
     toes: tuple = ()  # three round ones on each foot: (how thick, how far apart, how far out)
+    finer: float = 1.0  # how many times finer the mesh of his fingers and toes is
 
 
 @dataclass(frozen=True)
@@ -151,15 +152,15 @@ ANIME = Design(
     ),
     eye=Eye(x=0.222, z=0.872, wide=0.17, tall=0.17, bulge=0.028, sink=0.0, turn=31, y=-0.38, temple=(0.297, -0.157, 0.85, 0.19, 0.17, 0.225)),
     ear=Ear(at=(0.42, 0.03, 1.285), size=(0.215, 0.1, 0.235), turn=20, dish=0.8, light=0.6, shallow=1.6),
-    limbs=Limbs(shoulder=(0.228, -0.02, 0.4), hang=60, spread=30, ahead=0.18, seam=0.05, mitt=0.08, fingers=(0.031, 0.043, 0.066), foot=(0.118, 0.13, 0.085), toes=(0.043, 0.07, 0.05)),
+    limbs=Limbs(shoulder=(0.228, -0.02, 0.4), hang=60, spread=30, ahead=0.18, seam=0.05, mitt=0.08, fingers=(0.031, 0.043, 0.066), foot=(0.118, 0.13, 0.085), toes=(0.041, 0.077, 0.052), finer=2.4),
     goggles=Goggles(size=0.86, z=1.2, x=0.165, pad=0.014, strap=0.036),
     scarf=Scarf(turns=((0.462, 0.05, 0.054),)),
     wings="ribbed",
     wing_size=0.9,
     wing_sweep=52,
-    head_faces=5400,
-    body_faces=5600,
-    grain=0.008,
+    head_faces=5000,
+    body_faces=5500,
+    grain=0.0065,
     feel=9e-3,
     even=4,
     bones=True,

@@ -2,6 +2,7 @@
 import numpy as np
 
 from kit import mesh, sdf, wear
+from kit.lens import Lens
 from kit.sdf import vec
 from kit.skin import soften
 
@@ -162,7 +163,7 @@ class Shape:
         d = sdf.join(heel, sdf.superellipsoid(P, vec(l.apart * s, -0.05 - long * 0.42, high * 0.68), vec(w, long * 0.66, high * 0.8)), 0.06)
         for i in (-1, 0, 1):
             tip = self.toe(i) * [s, 1, 1]
-            d = sdf.join(d, sdf.cone(P, tip + vec(0, 0.06, 0.006), tip, l.toes[0], l.toes[0]), 0.012)
+            d = sdf.join(d, sdf.cone(P, tip + vec(0, 0.06, 0.006), tip, l.toes[0], l.toes[0]), 0.008)
         return d
 
     def leg(self, P, s):
@@ -176,6 +177,13 @@ class Shape:
         for s in (1, -1):
             d = sdf.join(sdf.join(d, self.leg(P, s), 0.055), self._arm(P, s), self.d.limbs.seam)
         return sdf.join(d, sdf.tube(P, self.tail[:, :3], self.tail[:, 3], 0.03), 0.08)
+
+    def _lens(self):
+        """Hands and forefeet get finer skin than the rest of him, for their fingers and toes."""
+        if not self.hand:
+            return None
+        palm, toes = self.from_hand(vec(0, 0.07, 0)), self.toe(0) + vec(0, 0.02, 0)
+        return Lens([(at * [s, 1, 1], 0.075, self.d.limbs.finer) for at in (palm, toes) for s in (1, -1)])
 
     def along_tail(self, P):
         """How far along the tail each point is, 0..1, and whether it is on it."""
@@ -205,5 +213,5 @@ class Shape:
     def sculpted(self):
         return [
             self._calm(self._even(mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), self.d.head_faces, 0.0095, mirror=True, feel=self.d.feel))),
-            self._even(mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), self.d.body_faces, self.d.grain, feel=self.d.feel)),
+            self._even(mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), self.d.body_faces, self.d.grain, feel=self.d.feel, lens=self._lens())),
         ]

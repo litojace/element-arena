@@ -94,6 +94,8 @@ Object.assign(window, {
       grasp?: Grasp;
       zoom?: number;
       y?: number;
+      /** A bone to look at, rather than his middle. */
+      at?: string;
     } = {},
   ) {
     mixer.stopAllAction();
@@ -112,6 +114,12 @@ Object.assign(window, {
     ];
     const cam = new THREE.PerspectiveCamera(20 / (o.zoom ?? 1), 1, 0.1, 50);
     const mid = new THREE.Vector3(0, o.y ?? 0.78, 0);
+    if (o.at && hero.clips) {
+      const b = hero.bones.get(o.at);
+      if (!b) throw new Error(`studio: there is no bone called ${o.at}`);
+      hero.root.updateMatrixWorld(true);
+      b.getWorldPosition(mid);
+    }
     cam.position
       .set(
         Math.sin(yaw) * Math.cos(pitch),

@@ -108,7 +108,7 @@ class Coat:
         x, y, z = P.T
         if l.toes:
             foot = P * [s, 1, 1] - [l.apart, 0, 0]
-            c = self.soles(self.toe_lines(c, foot), foot)
+            c = self.soles(c, foot)
         for off in () if l.toes else (-0.045, 0.045):
             toe = step(0.009, 0.0045, np.abs(x - (l.apart + off) * s)) * step(-0.15, -0.175, y) * step(0.085, 0.07, z)
             c = mix(c, line, toe * 0.8)
@@ -122,17 +122,6 @@ class Coat:
             u = Q[:, 0] - off - 0.01
             crease = step(0.0085, 0.004, np.abs(u)) * step(0.03, 0.05, a) * step(0.02, 0.045, b)
             c = mix(c, line, crease * on * 0.75)
-        return c
-
-    def toe_lines(self, c, Q):
-        """The grooves between his toes: a pen stroke each, wide in front and running out on top of the foot. Q: from his right foot's middle line."""
-        x, y, z = Q.T
-        front = self.sh.toe(0)[1]
-        end = np.clip((0.088 - z) / 0.04, 0, 1) * np.clip((front + 0.052 - y) / 0.045, 0, 1)
-        half = self.sh.d.limbs.toes[1] / 2 + 0.002
-        for off in (-half, half):
-            wide = 0.0055 * end**0.7
-            c = mix(c, self.mark * 0.7, step(wide + 0.0015, wide - 0.0015, np.abs(x - off)) * (end > 0.02) * 0.7)
         return c
 
     def soles(self, c, Q):

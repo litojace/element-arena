@@ -25,6 +25,8 @@ def of(part, sh):
     F = np.tile(np.array(feel, float), (len(part.V), 1))
     if part.name.startswith(("head", "body", "tuft", "fluff")):
         F[:, 0] = sh.d.fur.gloss
+    if part.name == "body" and sh.hand:
+        F[:, 1] *= step(0.002, 0.016, part.V[:, 2])  # ink under a sole would show as splinters on the ground
     if part.name == "head":
         # The bowls of the ears are thin: the sun comes through them.
         for s in (1, -1):

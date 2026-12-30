@@ -7,7 +7,7 @@ import numpy as np
 
 from . import mesh
 
-KIT = [f"kit/{m}.py" for m in ("mesh", "sdf", "fur", "wear")]
+KIT = [f"kit/{m}.py" for m in ("mesh", "sdf", "lens", "fur", "wear")]
 
 
 def kept(at, sources, more, make):

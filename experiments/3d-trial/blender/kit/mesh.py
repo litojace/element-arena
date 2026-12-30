@@ -40,9 +40,13 @@ def only(o):
     bpy.context.view_layer.objects.active = o
 
 
-def sculpt(name, f, lo, hi, faces, step=0.01, mirror=False, feel=2e-3):
+# QuadriFlow calls any edge under 0.0001 broken and refuses the whole skin: it is given everything this much bigger.
+BIG = 100
+
+
+def sculpt(name, f, lo, hi, faces, step=0.01, mirror=False, feel=2e-3, lens=None):
     """A distance shape as an even mesh of quads lying exactly on its surface. feel: how wide a
-    patch its normals are taken over; wider: calmer light over small dents."""
+    patch its normals are taken over; wider: calmer light over small dents. lens: where its mesh is finer (kit/lens.py)."""
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     axes = [np.arange(a, b + step, step) for a, b in zip(lo, hi)]
     n = [len(a) for a in axes]
@@ -54,11 +58,12 @@ def sculpt(name, f, lo, hi, faces, step=0.01, mirror=False, feel=2e-3):
     for side in (0, -1):  # closed where the box cuts it: QuadriFlow runs wild on an open skin
         grid[side], grid[:, side], grid[:, :, side] = step, step, step
     V, F, _, _ = marching_cubes(grid, 0.0, spacing=(step,) * 3)
+    V = V + lo if lens is None else lens.enlarge(V + lo)
     for coarser in (1.0, 1.15, 1.33, 1.5, 1.7):
-        # QuadriFlow refuses some skins for no reason it names; another voxel size gets through.
-        o = _object(name, V + lo, F[:, ::-1])
+        # Should it still refuse a skin, another voxel size may get through.
+        o = _object(name, V * BIG, F[:, ::-1])
         only(o)
-        o.data.remesh_voxel_size = step * coarser
+        o.data.remesh_voxel_size = step * coarser * BIG
         bpy.ops.object.voxel_remesh()
         bpy.ops.object.quadriflow_remesh(
             target_faces=faces, use_mesh_symmetry=mirror, use_preserve_sharp=False, seed=3
@@ -69,10 +74,10 @@ def sculpt(name, f, lo, hi, faces, step=0.01, mirror=False, feel=2e-3):
     else:
         raise RuntimeError(f"sculpt {name}: QuadriFlow refused every voxel size from {step}")
     m = o.data
-    V = np.array([v.co[:] for v in m.vertices])
+    V = np.array([v.co[:] for v in m.vertices]) / BIG
     F = [list(p.vertices) for p in m.polygons]
     bpy.data.objects.remove(o, do_unlink=True)
-    V = sdf.snap(f, V, 5)
+    V = sdf.snap(f, V if lens is None else lens.shrink(V), 5)
     N = sdf.normals(f, V, feel)
     F = _facing(V, F, N)
     return Part(name, V, F, N, V.copy(), f)
