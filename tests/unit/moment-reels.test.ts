@@ -188,12 +188,16 @@ describe("the camera", () => {
 });
 
 describe("the client's patches for a film", () => {
+  // The served code has its line breaks elsewhere.
+  const squeezed = (code: string) => code.replace(/\s+/g, "");
   it("find their line in the client, and drop combo words only when asked", () => {
     const patches = filmPatches({ ...reel, noComboWords: true });
     for (const [file, edits] of Object.entries(patches))
       for (const [from, , what] of edits)
         expect(
-          readFileSync(`apps/client/src/${file}`, "utf8").split(from),
+          squeezed(readFileSync(`apps/client/src/${file}`, "utf8")).split(
+            squeezed(from),
+          ),
           what,
         ).toHaveLength(2);
     const { noComboWords: _, ...plain } = reel;
