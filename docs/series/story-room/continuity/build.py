@@ -1,6 +1,7 @@
 """Builds an episode's table for programs, its map from above and its page for people from its sources.
 
-What each figure wants, and the face and body that show it, stands in <episode>-wants.tsv.
+What each figure wants, and the face and body that show it, stands in <episode>-wants.tsv;
+what its tail does, shot by shot, in <episode>-tails.tsv.
 
 Run: python3 build.py ep2 && python3 check.py ep2.tsv
 """
@@ -50,6 +51,15 @@ def read_wants(path):
     return wants
 
 
+def read_tails(path):
+    """{(shot, who): what its tail does, and what that shows}; an episode finished before the rule has none."""
+    if not os.path.exists(HERE + path):
+        return {}
+    with open(HERE + path, newline='') as f:
+        return {(r['shot'], r['who']): f"{cap(r['tail'])}. _{cap(r['shows'])}_"
+                for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)}
+
+
 def apply_end(shot, cur):
     """Moves `cur` on to the shot's end; returns {who: (how seen, {changed fields})}."""
     changes = {}
@@ -84,18 +94,24 @@ def describe_wants(acts):
     return [f"- **{a['who']}**, from {a['from']} s, wants {a['wants']}. **Face:** {a['face']}. **Body:** {a['body']}." for a in acts]
 
 
-def page(shot, start, cur, changes, time, figures, acts):
+def page(shot, start, cur, changes, time, figures, acts, tails):
+    head = ['Who', 'Start', 'End, and how one sees the change', *(['Tail'] if tails else [])]
+
+    def line(who, end):
+        tail = [tails.get((shot['n'], who), '')] if tails else []
+        return '| ' + ' | '.join([who, describe(who, start[who], figures), end, *tail]) + ' |'
+
     out = [f"### {shot['n']} · {time[0]} · {time[1]} s", '',
            f"**Camera** {shot['cam']}. **In the picture:** {shot['seen']}.  ",
            f"**Why now:** {shot['why']} **A stranger thinks:** {shot['stranger']}", '',
-           '| Who | Start | End, and how one sees the change |', '| --- | --- | --- |']
+           *['| ' + ' | '.join(cells) + ' |' for cells in (head, ['---'] * len(head))]]
     unchanged = []
     for who in cur:
         how, new = changes.get(who, ('', {}))
         if new or (how and how != 'in the picture'):
-            out.append(f"| {who} | {describe(who, start[who], figures)} | {describe_change(how, new, cur[who])} |")
+            out.append(line(who, describe_change(how, new, cur[who])))
         elif who in figures or who == 'box':
-            out.append(f"| {who} | {describe(who, start[who], figures)} | same |")
+            out.append(line(who, 'same'))
         else:
             unchanged.append(who)
     out += ['', f"Unchanged: {', '.join(unchanged) or 'nothing'}.", '']
@@ -154,7 +170,7 @@ def write_table(name, head, rows):
 
 def main(key):
     episode = EPISODES[key]
-    times, wants = read_times(episode['timing']), read_wants(f'{key}-wants.tsv')
+    times, wants, tails = read_times(episode['timing']), read_wants(f'{key}-wants.tsv'), read_tails(f'{key}-tails.tsv')
     rows, shots, body, maps = [], [], [], []
     for part in map(load, episode['parts']):
         cur = copy.deepcopy(part['st'])
@@ -167,7 +183,7 @@ def main(key):
                 how, new = changes.get(w, ('', {}))
                 rows.append(row(s['n'], 'end', w, cur[w], ','.join(new), how))
             shots.append([s['n'], *times[s['n']], s['cam'], s['seen'], s['why'], s['stranger']])
-            body += page(s, start, cur, changes, times[s['n']], episode['figures'], wants.get(s['n'], []))
+            body += page(s, start, cur, changes, times[s['n']], episode['figures'], wants.get(s['n'], []), tails)
     write_table(f'{key}.tsv', ['shot', 'at', 'who', *FIELDS, 'changed', 'how_seen'], rows)
     write_table(f'{key}-shots.tsv', ['shot', 'starts', 'long', 'camera', 'in_picture', 'why', 'stranger_thinks'], shots)
     height = PANEL * len(maps)

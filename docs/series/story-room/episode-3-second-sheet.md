@@ -24,6 +24,16 @@ asked: "can one see what does it?"
 4. **One sign, always the same: the tail spins, and you come.** First the tip turns, then the stripes run,
    then something moves. The blue wire comes out of the tip, and the spinning winds it in like a reel. No pull without the spin seen first.
 
+## All tails, and Pyranda's flame
+
+The owner, December 30: the tails of episode 3 are stiff, and Pyranda's flame, good in episodes 1 and 2, is lost. True, and one sees it beside episode 2 at 8 pictures a second: in 5, 7, 11, 16 and 45 of the first cut tail and flame keep nearly one drawing for a whole second.
+
+What the film's own files say (`389ca6ef3`), for whoever mends it: the tools that make episode 2's tails live, are there, but not used. In `episodes/ep3`, `movedTail`, `lateTail` and `tailThrough` stand nowhere; 19 places have `swaying`, one swing of 4 to 9 degrees, mostly in the same time for everybody; some, as `TAILS.streams` in `short-circuit.ts`, not even that; a figure told nothing holds the game's still tail (`roof-actors.ts`, `withItsTail`). `fire`, the flame's height, is never told, so it is as high when Pyranda is afraid as when it is glad.
+
+**What every tail does, shot by shot:** the column "Tail" in [the table](episode-3-picture-by-picture.md), for programs [ep3-tails.tsv](continuity/ep3-tails.tsv). The numbers there are the flame's height against its own. The rule: [script-rules.md](script-rules.md), "Tails are the signature". Where the bodies' table below says something else about a tail, the column counts.
+
+Five where the tail tells it: **38**, the flame is the light, so all shadows sway with it, but one. **46**, Coilemur asks, and holds its own tail down with its foot. **49**, the flame sees the 7 before Pyranda does. **54**, up, wave after wave, no spin. **55**, Voltkit's mitts are round the box, so its tail waves.
+
 ## The new and changed lines
 
 | #   | Shot | Who      | Words                                       | How                                                                                  | At most |

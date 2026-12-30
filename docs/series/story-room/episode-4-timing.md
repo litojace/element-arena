@@ -102,6 +102,7 @@ Asked on December 30, 2026 (PT); [the answers](episode-4-twelve-questions.md). T
 - **1, 10:** the reflection is Pyranda itself, at every picture: breath, blink, the lifted mitt. The arms move by themselves. **52:** each of the four breathes at its own speed.
 - **1, 10, 52, 55:** episode 3's new arm (its [second sheet](episode-3-second-sheet.md), "The arm").
 - **16, 37, 52:** ears, fins and box inside the door's frame, the picture and the round window, with room on every side.
+- **Tails and flame:** the column "Tail" in [the table](episode-4-picture-by-picture.md), for programs [ep4-tails.tsv](continuity/ep4-tails.tsv); the rule: [script-rules.md](script-rules.md), "Tails are the signature". In 44 to 55 Pyranda's flame is the smallest light on the lake, and the only one that tells what it feels.
 - **28, 34:** Pyranda's legs work: opposite arm and leg, each slips back.
 
 ## At each cut

@@ -1,5 +1,6 @@
 """Compares every shot's end with the next shot's start, and asks how each change is seen.
-Also holds the wants beside the table (<episode>-wants.tsv) to its shots, figures and seconds.
+Also holds the wants beside the table (<episode>-wants.tsv) to its shots, figures and seconds,
+and asks for every tail in the picture what it does (<episode>-tails.tsv).
 
 Run: python3 check.py <table.tsv>   (exit code 1 when something doesn't match)
 """
@@ -44,19 +45,39 @@ def same_spot(rows, order, near):
     return notes
 
 
+# Mossloth, Glacelle and Shadopus have none.
+TAILED = ['Voltkit', 'Pyranda', 'Coilemur', 'Cindrake']
+
+
+def lines(path):
+    with open(path, newline='') as f:
+        return list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
+
+
+def tail_faults(path):
+    """A tail in the picture nobody has told what to do, or a row for a shot that isn't there."""
+    base = path.removesuffix('.tsv')
+    if not os.path.exists(base + '-tails.tsv'):
+        return []
+    shots, rows = lines(base + '-shots.tsv'), lines(base + '-tails.tsv')
+    told, known = {(r['shot'], r['who']) for r in rows}, {s['shot'] for s in shots}
+    faults = [f"{s['shot']}, {who}: in the picture, and no word on its tail" for s in shots for who in TAILED
+              if who in s['in_picture'] and (s['shot'], who) not in told]
+    faults += [f"{r['shot']}, {r['who']}: a tail told twice" for i, r in enumerate(rows)
+               if (r['shot'], r['who']) in {(q['shot'], q['who']) for q in rows[:i]}]
+    return faults + [f"{base}-tails.tsv, shot {r['shot']}, {r['who']}: no such shot or figure, or nothing said" for r in rows
+                     if r['shot'] not in known or r['who'] not in TAILED or not (r['tail'] and r['shows'])]
+
+
 def wants_faults(path, rows):
     """An act whose shot or figure isn't in the table, that starts after its shot, or that says nothing."""
     base = path.removesuffix('.tsv')
     if not os.path.exists(base + '-wants.tsv'):
         return [f'{base}-wants.tsv is missing: what does each one want?']
 
-    def lines(name):
-        with open(base + name, newline='') as f:
-            return list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
-
-    long = {s['shot']: float(s['long']) for s in lines('-shots.tsv')}
+    long = {s['shot']: float(s['long']) for s in lines(base + '-shots.tsv')}
     faults = []
-    for n, act in enumerate(lines('-wants.tsv'), 2):
+    for n, act in enumerate(lines(base + '-wants.tsv'), 2):
         where = f"{base}-wants.tsv:{n}, shot {act['shot']}, {act['who']}"
         if act['who'] not in rows.get((act['shot'], 'start'), {}):
             faults.append(f'{where}: not in the table')
@@ -69,7 +90,7 @@ def wants_faults(path, rows):
 
 def main(path):
     rows, order = read(path)
-    faults = wants_faults(path, rows)
+    faults = wants_faults(path, rows) + tail_faults(path)
     for a, b in zip(order, order[1:]):
         for who, end in rows[a, 'end'].items():
             start = rows[b, 'start'].get(who)

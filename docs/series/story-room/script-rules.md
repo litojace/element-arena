@@ -16,7 +16,7 @@ What follows for us:
 - **Must** means: a viewer misunderstands the story, somebody is missing or cut, a face says the opposite, or a rule of the owner is broken. Everything else is a **could**, and the film session decides about it alone.
 - **One answer to each piece.** No second list while the first is being worked on. The next look only ticks off the musts.
 - **The gates of the four below** all open at these two steps: script supervisor, screenwriter and director of photography at the draft; animation director, effects and sound at the scene.
-- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below), and each mark from its cause to the end of the scene ("Marks grow with what makes them", below), and the five questions "which hand?", "does the order flip?", "does it hang in the air?", "whose place is empty after the cut?", "can one see what does it?" ("Every action has its steps", below).
+- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below), and each mark from its cause to the end of the scene ("Marks grow with what makes them", below), and the six questions "which hand?", "does the order flip?", "does it hang in the air?", "whose place is empty after the cut?", "can one see what does it?" ("Every action has its steps", below), "are the tails alive?" ("Tails are the signature", below).
 - **Two fixed looks more, from episode 3:** an open door, lid or window has its thickness in every shot, seen from every side. A hat is whole at its brim, in every view, and clear of the goggles.
 - **Rules found while working** go into this file for the next episode. They don't reopen a locked scene.
 
@@ -152,6 +152,20 @@ One named member, the animation director, goes through every draft at 8 pictures
 9. **A shadow or a reflection is the living figure's own:** it breathes, turns and blinks with it, and it follows its light. One that stands still says something.
 10. **Whoever finds something out takes the time:** looks past it, stops, looks back, understands, makes sure, looks at the others, speaks.
 11. **For every shot, one line on what the body does beside the talking:** weight, breath, tail, ears. For those who listen, too.
+
+## Tails are the signature
+
+The owner's rule (December 30, 2026, PT): the game is called TussleTails, so tails are the signature of the season. Episodes 1 and 2 had living tails and a living flame, episode 3 lost both, and this council had not said so. For every episode, every shot, every tail in the picture:
+
+1. **Base, body, tip follow one another,** the tip latest. Never the whole tail turning in one piece.
+2. **At rest it is a curve,** never a straight stick, and never quite still: it breathes with its owner. Two tails never swing in time, unless that is the joke. A tail pulled straight by something is tight, and trembles.
+3. **It answers** steps, stops, breath and mood: goes along with each step, swings on after a stop and comes to rest in 0.3 to 0.6 s.
+4. **Each has its own way:** **Pyranda's** lies low, close to its leg, when afraid, goes up when startled or glad. **Voltkit's** stands in its curl and flicks, the orb trails behind; it says what the grin won't. **Coilemur's** wags in long waves, spins only when it pulls, and does what its owner doesn't know. **Cindrake's** beats when it is cross, its fire with it. **Mossloth and Glacelle have none** (as in the game): Mossloth's leaf and moss follow late, Glacelle's crest and scarf do.
+5. **Pyranda's flame is alive in every picture:** it flickers, leans back against the way it goes, lights what is near it, floor and faces. Afraid: small, 0.4 to 0.6 of its height. Startled or glad: 1.3 to 2 for a moment. Asleep: half as lively. Out: never.
+6. **Where a tail can tell the joke or the fear, let it.** It may know something before its owner does, or give away what the face hides. One idea in a shot; it never takes the look from a face that speaks, and it never moves only to move.
+7. **It is written down first:** a column "Tail" in the picture by picture table, from `continuity/epN-tails.tsv`: what it does, and which feeling that shows. `check.py` asks for every tail in the picture.
+
+**The look, at every scene:** a strip of 8 pictures a second beside a strip of episode 2. In no strip of a second may a tail or the flame have the same drawing from first to last picture, unless the table says so.
 
 ## Marks grow with what makes them
 
