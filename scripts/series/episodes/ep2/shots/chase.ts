@@ -1,10 +1,12 @@
 /** The clue in the flour: shot 29. */
+import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, turning } from "../../../engine/arm-poses";
 import { movedTail } from "../../../engine/tail-moves";
 import { tailOf } from "../../../engine/tail-poses";
 
 import { bump, ease } from "../../../engine/time";
+import { tilts } from "../cast/leaning";
 import { lookingDown } from "../clips/lenses";
 
 import { MOSSLOTH, VOLTKIT_FLOURED, floor } from "../kitchen-map";
@@ -24,6 +26,18 @@ const blows = (t: number) =>
   (1 - ease(t, CHOO.from + 0.42, CHOO.from + 0.8));
 /** Eyes that 28 left in the white, until the rest of them is seen. */
 const outOfTheWhite = (t: number) => 1 - ease(t, 0, 0.6);
+/** They stand as 28 left them, and come to how they breathe here before more
+ *  than their eyes is clearly seen. */
+const AS_IN_28 = {
+  voltkit: { tilt: -3.9, x: 0, y: -0.2 },
+  mossloth: { tilt: 0.6, x: 0.5, y: -0.65 },
+} as const;
+function goesOnFrom28(s: MoveStage, who: keyof typeof AS_IN_28, t: number) {
+  const { tilt, x, y } = AS_IN_28[who],
+    left = 1 - ease(t, 0, 0.3);
+  tilts(s, tilt * left);
+  s.move(x * left, y * left);
+}
 /** Where the flour in its nose comes out, in units. */
 const ITS_NOSE = {
   ...{ x: VOLTKIT_FLOURED.x, y: VOLTKIT_FLOURED.y + 0.3, up: 0.42 },
@@ -72,6 +86,7 @@ const clue: KitchenShot = {
           }),
           act(s) {
             alive(s, t, 2, 0.8);
+            goesOnFrom28(s, "voltkit", t);
             s.squash(
               1 + 0.1 * sneezes - 0.03 * breath,
               1 - 0.13 * sneezes + 0.05 * breath,
@@ -93,6 +108,7 @@ const clue: KitchenShot = {
           ...{ at: { ...MOSSLOTH[0], up: 0 }, mouth: "shut", floured: 1 },
           act(s) {
             alive(s, t, 3, 0.8);
+            goesOnFrom28(s, "mossloth", t);
             s.p.flame.rotation += 0.5 * blows(t);
             s.p.flame.scaleY *= 1 - 0.35 * blows(t);
           },
