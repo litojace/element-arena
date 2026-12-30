@@ -50,21 +50,65 @@ const WIDE = SAFE.right - SAFE.left - 24;
 /** As small as a caption gets, for a line that is a little too long. */
 const SMALLEST = 0.85;
 
-/** Lines no wider than the safe column: where the text itself breaks, or
- *  as even as they can be. */
-function linesOf(c: CanvasRenderingContext2D, text: string) {
-  const written = text.split("\n");
-  if (written.length > 1 || c.measureText(text).width <= WIDE) return written;
-  const words = text.split(" ");
+/** How wide words are, in px at their full size. */
+type Measure = (text: string) => number;
+/** The words in two, at each place they may be broken. */
+const cutsOf = (words: readonly string[]) =>
+  words
+    .slice(1)
+    .map((_, i) => [
+      words.slice(0, i + 1).join(" "),
+      words.slice(i + 1).join(" "),
+    ]);
+/** Of these pairs of lines, the one as even as they can be. */
+function evenest(wide: Measure, pairs: readonly string[][]) {
   let best: string[] | undefined,
     least = Infinity;
-  for (let cut = 1; cut < words.length; cut++) {
-    const pair = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
-    const widest = Math.max(...pair.map((l) => c.measureText(l).width));
+  for (const pair of pairs) {
+    const widest = Math.max(...pair.map(wide));
     if (widest < least) [best, least] = [pair, widest];
   }
-  if (!best) throw new Error(`Caption of one word too wide: "${text}"`);
-  return best;
+  return best && { lines: best, widest: least };
+}
+/** Two lines with a whole number of pieces each, if both sides fit. */
+function betweenPieces(wide: Measure, { pieces }: Pick<Caption, "pieces">) {
+  const pair = evenest(wide, cutsOf((pieces ?? []).map((it) => it.text)));
+  return pair && pair.widest * SMALLEST <= WIDE ? pair.lines : undefined;
+}
+/** Lines no wider than the safe column: where the text itself breaks, or
+ *  between two of its pieces, or as even as they can be. */
+export function linesOf(
+  wide: Measure,
+  it: Pick<Caption, "text" | "pieces">,
+): string[] {
+  const written = it.text.split("\n");
+  if (written.length > 1 || wide(it.text) <= WIDE) return written;
+  const lines =
+    betweenPieces(wide, it) ?? evenest(wide, cutsOf(it.text.split(" ")))?.lines;
+  if (!lines) throw new Error(`Caption of one word too wide: "${it.text}"`);
+  return lines;
+}
+/**
+ * The captions as they are shown. One whose lines would break inside a piece
+ * comes piece by piece, each alone in the middle: "now." once stood far left
+ * under "You're gonna leave" until the rest was said.
+ */
+export function shownAs(wide: Measure, it: Caption): Caption[] {
+  const { pieces = [], ...whole } = it;
+  if (
+    pieces.length < 2 ||
+    it.text.includes("\n") ||
+    wide(it.text) <= WIDE ||
+    betweenPieces(wide, it)
+  )
+    return [it];
+  return pieces.map(({ text, from }, i) => {
+    const next = pieces.at(i + 1);
+    return {
+      ...{ ...whole, text, from },
+      ...(next && { to: next.from, stays: undefined }),
+    };
+  });
 }
 /** The size at which every line fits. */
 function sizeOf(c: CanvasRenderingContext2D, lines: readonly string[]) {
@@ -154,7 +198,7 @@ function leftOf(wide: number, x = FRAME.width / 2) {
  *  its piece is said. */
 function drawSpoken(c: CanvasRenderingContext2D, t: number, it: Caption) {
   setType(c, SIZE);
-  const lines = linesOf(c, it.text),
+  const lines = linesOf((text) => c.measureText(text).width, it),
     size = sizeOf(c, lines),
     pieceOf = pieceOfWords(it),
     shown = c.globalAlpha;
@@ -193,7 +237,12 @@ export function drawCaptions(
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.textAlign = "center";
   c.textBaseline = "alphabetic";
-  for (const it of captions) {
+  setType(c, SIZE);
+  const wide: Measure = (text) => c.measureText(text).width;
+  const shown = captions
+    .filter(({ from, to }) => t >= from && t < to)
+    .flatMap((it) => (it.sound ? [it] : shownAs(wide, it)));
+  for (const it of shown) {
     if (t < it.from || t >= it.to) continue;
     c.save();
     c.globalAlpha = clamp(
