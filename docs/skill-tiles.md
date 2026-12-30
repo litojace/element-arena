@@ -1,16 +1,17 @@
-# Skill and rite tiles
+# Skill, rite and blessing tiles
 
-Every skill (18 champions × 5) and every raid rite has one square tile. It is
-drawn in code, painted once by a script, and shipped as a picture.
+Every skill (18 champions × 5), every raid rite and every blessing of the
+Spire has one square tile. It is drawn in code, painted once by a script, and shipped as a picture.
 
-| What                     | Where                                                    |
-| ------------------------ | -------------------------------------------------------- |
-| The drawings             | `apps/client/src/skill-things/<champion>.ts`             |
-| The raid rites' drawings | `apps/client/src/skill-things/raid-rites.ts`             |
-| The painted pictures     | `apps/client/src/skill-things/painted/`                  |
-| The painter              | `scripts/skill-tiles/paint.mts`                          |
-| What the game loads      | `apps/client/src/skill-tiles.ts`                         |
-| How to draw one          | [rites-2-0/drawing-tiles.md](rites-2-0/drawing-tiles.md) |
+| What                     | Where                                                            |
+| ------------------------ | ---------------------------------------------------------------- |
+| The drawings             | `apps/client/src/skill-things/<champion>.ts`                     |
+| The raid rites' drawings | `apps/client/src/skill-things/raid-rites.ts`                     |
+| The Spire's blessings'   | `apps/client/src/skill-things/blessings.ts`, `blessing-rares.ts` |
+| The painted pictures     | `apps/client/src/skill-things/painted/`                          |
+| The painter              | `scripts/skill-tiles/paint.mts`                                  |
+| What the game loads      | `apps/client/src/skill-tiles.ts`                                 |
+| How to draw one          | [rites-2-0/drawing-tiles.md](rites-2-0/drawing-tiles.md)         |
 
 ## After changing a drawing
 
@@ -35,7 +36,7 @@ fight's own effect code, so a change to an effect can change its tile too:
 
 ## Picking a rite
 
-PvP (`battle/pvp-rites.ts`) and raids (`raid-rite-cards.ts`) show the same
-card, `ui/choice-card.ts`, styled in `themes/poster/choice-card.css`. A PvP
+PvP (`battle/pvp-rites.ts`), raids (`raid-rite-cards.ts`) and the Spire
+(`spire-ui.ts`) show the same card, `ui/choice-card.ts`, styled in `themes/poster/choice-card.css`. A PvP
 rite shows the tile of the skill it changes, a badge for the kind of change,
 and the number before and after (`rite-change.ts`, read from the rite's data).

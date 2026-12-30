@@ -292,6 +292,8 @@ export const arc = (
 
 /** The part of a closed shape above the level line at `y` on the screen. */
 export function above(pts: Pt[], y: number): Pt[] {
+  // Most frames nothing is cut, and this runs for every piece drawn.
+  if (pts.every((p) => p.y <= y)) return pts;
   return pts.flatMap((p, i) => {
     const q = pts[(i + 1) % pts.length],
       cross = { x: p.x + ((q.x - p.x) * (y - p.y)) / (q.y - p.y || 1), y };

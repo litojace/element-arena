@@ -266,9 +266,7 @@ export function renderRaidUI(
   const previousScroller =
     overlay.querySelector<HTMLElement>(".rc-body") ??
     overlay.querySelector<HTMLElement>(".panel-scroll") ??
-    overlay.querySelector<HTMLElement>(
-      ".rites-screen > :is(.choice-cards, .raid-rite-options)",
-    ) ??
+    overlay.querySelector<HTMLElement>(".rites-screen > .choice-cards") ??
     previousCard;
   const scrollTop =
     overlay.dataset.raidPhase === state.phase
@@ -315,9 +313,7 @@ export function renderRaidUI(
   const scroller =
     overlay.querySelector<HTMLElement>(".rc-body") ??
     overlay.querySelector<HTMLElement>(".panel-scroll") ??
-    overlay.querySelector<HTMLElement>(
-      ".rites-screen > :is(.choice-cards, .raid-rite-options)",
-    ) ??
+    overlay.querySelector<HTMLElement>(".rites-screen > .choice-cards") ??
     card;
   if (replaced && guideExpanded) {
     const extra = overlay.querySelector<HTMLDetailsElement>(

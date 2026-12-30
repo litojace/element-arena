@@ -242,11 +242,12 @@ export function drawCollectionEntrance(under: G, id: string, x: number, y: numbe
  * Draw a victory finale, `t` seconds in: a signature scene, all of it on
  * `under`, behind the champion, so it never covers its face. False if the id
  * is unknown. `flat`: how flat the ground is seen, where the caller knows it.
- * `plain`: Low graphics (the scene without its extras).
+ * `plain`: Low graphics (the scene without its extras). `noBackRow`: without
+ * its furthest row (Medium).
  */
-export function drawCollectionVictory(under: G, id: string, x: number, y: number, sc: number, t: number, flat?: number, plain = false) {
+export function drawCollectionVictory(under: G, id: string, x: number, y: number, sc: number, t: number, flat?: number, plain = false, noBackRow = false) {
   const scene = SIGNATURE_VICTORIES[id];
   if (!scene) return false;
-  if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain);
+  if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain, noBackRow);
   return true;
 }

@@ -191,11 +191,26 @@ async function collisions(page: Page, where: string) {
           x = x.parentElement;
         return x;
       };
+      // A picture that slid under a solid box over it (a shelf's heading that
+      // stays while its list scrolls) is out of sight where the two meet.
+      const solid = (e: Element) => {
+        const { backgroundColor, opacity } = getComputedStyle(e);
+        return /^rgb\(/.test(backgroundColor) && +opacity === 1;
+      };
+      const hiddenAt = (g: Element, a: DOMRect, b: DOMRect) => {
+        const over = document.elementsFromPoint(
+          (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2,
+          (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2,
+        );
+        const at = over.indexOf(g);
+        return at > 0 && over.slice(0, at).some(solid);
+      };
       for (const t of texts)
         for (const g of pictures) {
           if (g.el.contains(t.el) || t.el.contains(g.el)) continue;
           if (g.el.closest(overArt) || t.el.closest(overArt)) continue;
-          if (hit(t.r, g.r)) out.push(`${where}: an icon over "${t.t}"`);
+          if (hit(t.r, g.r) && !hiddenAt(g.el, t.r, g.r))
+            out.push(`${where}: an icon over "${t.t}"`);
         }
       for (let i = 0; i < texts.length; i++)
         for (let j = i + 1; j < texts.length; j++) {
