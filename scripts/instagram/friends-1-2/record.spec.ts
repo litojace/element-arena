@@ -8,8 +8,7 @@
  *
  * Seconds are the take's own. TO may pass the take's end: its last snapshot
  * is held while the winners' victory plays. STILLS takes PNGs only. SWAP=1
- * films it as the other friend. AFTER_CUT=<s> starts the filmed part there
- * with the clip's own warm-up before it.
+ * films it as the other friend.
  */
 import { test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -38,7 +37,10 @@ const FILM_CSS = `
   #rotate-gate, #mobile-controls, #abilities, #battle-menu, .ping-badge,
   #toast, #spectate, #chat-button, #battle-chat, .beta-tag, #raid-hud,
   #raid-party, #arena-overlay, .raid-down, #raid-down,
-  .mobile-howto, .brief-keys { display: none !important; }
+  .enemy-bearing, .mobile-howto, .brief-keys,
+  /* The Echoes' names pile up over the friends; their health bars stay. */
+  .battle-nameplate.team-enemy .player-name,
+  .battle-nameplate.team-enemy .player-title { display: none !important; }
 `;
 
 const read = (path: string) => {
@@ -63,6 +65,8 @@ test("film", async ({ browser }) => {
     for (const p of s.players)
       if (p.id === "me")
         p.raidLook = { ...p.raidLook, victory: "high-five-finale" };
+  // Shots and fires still going when the climb was won would hang there.
+  Object.assign(snaps[snaps.length - 1], { projectiles: [], zones: [] });
   // The last snapshot is held for the victory: so is where everyone stands.
   const won = where.length - 1;
   const held = Array.from({ length: 6 * FPS }, () => where[won]);

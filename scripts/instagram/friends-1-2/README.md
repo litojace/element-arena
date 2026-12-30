@@ -1,9 +1,10 @@
 # The 1.2 Reel: "Your friend is down. Now what?"
 
-A real two-player Spire climb (floor 9), found by `cast.ts`, replayed by
+A real two-player Spire climb (floor 19), found by `cast.ts`, replayed by
 `record.spec.ts` in a tall frame. Run it in a worktree at 1.2's commit
 (`2e6ad5439`), with this folder copied in, so the film shows the game players
-have. The chosen take is in `reel-1-2/take/` (`z1-24-2400604`).
+have. The chosen take is in `reel-1-2/take/` (`z2-31-3102801`; `z1-24-2400604` on floor 9
+is the spare).
 
 - The daily bonus, titles, Besties frame and High Five count raids and Spire
   floors won with a friend (`packages/shared/src/party-wins.ts`), not PvP.

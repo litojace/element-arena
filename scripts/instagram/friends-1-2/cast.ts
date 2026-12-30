@@ -40,6 +40,8 @@ export type Take = {
   falls: string[];
   /** Where the rescue is: from the court's middle, in world units. */
   offCentre: number;
+  /** World units between the friends when the climb is won. */
+  gap: number;
   ults: number;
 };
 
@@ -156,6 +158,7 @@ function climb() {
   const length = cleared - fall.t;
   const saver = SEATS[1 - fall.who];
   const favor = near.some((f) => f.who !== fall.who && f.t > revive.t);
+  const gap = Math.hypot(heroes[0].x - heroes[1].x, heroes[0].y - heroes[1].y);
   const score =
     (favor ? 60 : 0) +
     (lastBlowBy === SEATS[fall.who] ? 25 : 0) +
@@ -165,7 +168,10 @@ function climb() {
     6 * Math.max(0, 8 - length) -
     6 * Math.max(0, revive.t - fall.t - 6) -
     15 * Math.max(0, near.length - 2) -
-    0.08 * Math.max(0, fall.off - 300);
+    0.08 * Math.max(0, fall.off - 300) -
+    // The High Five needs the two side by side, neither on the other.
+    0.3 * Math.max(0, 100 - gap) -
+    0.1 * Math.max(0, gap - 220);
   const id = `z${zone}-${shard}-${seed}`;
   const take: Take = {
     id,
@@ -181,6 +187,7 @@ function climb() {
       (f) => `${SEATS[f.who]}@-${(cleared - f.t).toFixed(1)} (saver ${saver})`,
     ),
     offCentre: Math.round(fall.off),
+    gap: Math.round(gap),
     ults: ults.filter((t) => t > fall.t).length,
   };
   return { take, ring, where };
@@ -198,7 +205,7 @@ while (Date.now() < until) {
   takes.push(r.take);
   // Dump only what could be chosen: the best few of the shard.
   const rank = takes.filter((t) => t.score > r.take.score).length;
-  if (rank < 3) {
+  if (rank < 5) {
     writeFileSync(`${out}/${r.take.id}-take.json`, JSON.stringify(r.take));
     writeFileSync(`${out}/${r.take.id}.json`, `[${r.ring.join(",")}]`);
     writeFileSync(`${out}/${r.take.id}-spots.json`, JSON.stringify(r.where));
