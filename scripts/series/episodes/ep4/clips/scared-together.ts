@@ -8,7 +8,7 @@ import { bows, leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { changed } from "../../ep3/clips/changed";
 import type { Clearing } from "../lake/ground";
-import { hatLies } from "../props/bobble-hat";
+import { HAT_WORN, hatLies } from "../props/bobble-hat";
 import { crackFrom, mistOnIce, wetRim } from "../props/clear-window";
 import { glacelle } from "../shots/last-door";
 import {
@@ -186,30 +186,28 @@ const IT_KNOCKS: LakeClip = {
   },
 };
 
-/** Off its head, a look at it, on the lid, a tug to make it straight. */
-const UP_TO_THE_HAT = both(
-  { upper: 118, fore: 132 },
-  { upper: 112, fore: 128 },
-);
-const HAT = { off: 0.4, there: 1.2, straight: 1.6, cheek: 2.1 } as const;
-/** Its crown bows forward, and into its mitts it comes. */
-const CROWN = { x: P.x + 0.13, up: 0.8 } as const,
-  IN_ITS_MITTS = { x: P.x + 0.52, up: 0.56 } as const;
+/** It bows so deep that the hat slides off its crown and down on the lid; its
+ *  nose pushes it straight. (Its arms are too short for its own crown.) */
+const HAT = { slips: 0.42, lands: 0.72, nudge: 1.5, cheek: 2.1 } as const,
+  BOWS = 34;
+/** The middle of its cuff as the hat leaves its bowed head. */
+const OFF_ITS_CROWN = { x: P.x + 0.3, up: 0.68 } as const;
+/** It lands askew and short of its place: so far the nose pushes it. */
+const PUSHED = { by: 0.07, turn: -9 } as const;
 /** Bent low over the lid, its cheek on the lid's edge. */
 export const CHEEK_DOWN = -13;
 const A_HAT: LakeClip = {
   shot: shotOf("48"),
   faces: { pyranda: [{ from: 0, mood: "gentle" }] },
   moves(t, _, props) {
-    const off = ease(t, 0.12, HAT.off),
-      down = ease(t, 0.85, HAT.there),
-      tug = bump(t, HAT.straight - 0.22, HAT.straight + 0.12),
+    const slid = clamp((t - HAT.slips) / (HAT.lands - HAT.slips)),
+      // (It falls: slow off the crown, faster and faster down.)
+      fallen = slid ** 1.8,
+      bow = ease(t, 0.02, HAT.slips) * (1 - ease(t, HAT.lands, 1.12)),
+      nudge = bump(t, HAT.nudge - 0.24, HAT.nudge + 0.3),
+      straight = ease(t, HAT.nudge - 0.1, HAT.nudge + 0.06),
       cheek = ease(t, HAT.cheek - 0.35, HAT.cheek + 0.05),
-      reach = ease(t, 0, 0.16) * (1 - ease(t, 0.95, HAT.there)),
-      held = {
-        x: mix(CROWN.x, IN_ITS_MITTS.x, off),
-        up: mix(CROWN.up, IN_ITS_MITTS.up, off) + 0.05 * bump(t, 0.85, 1.2),
-      },
+      off = t >= HAT.slips,
       { things, ...set } = setOfStanding(props, { frost: 0 });
     return {
       ...set,
@@ -219,35 +217,39 @@ const A_HAT: LakeClip = {
           {},
           {
             ...{ mood: "gentle", mouth: "shut", tail: itsLight(t) },
-            without: t < 0.12 ? [] : ["flame"],
-            arms: turning(MITTS_ON_THE_LID, UP_TO_THE_HAT, reach),
+            without: off ? ["flame"] : [],
+            arms: MITTS_ON_THE_LID,
             act: (s) => {
-              leansBack(s, mix(-4, CHEEK_DOWN, cheek) - 2 * tug);
-              bows(s, 13 * bump(t, 0, 0.42) + 4 * bump(t, 0.5, 1.5));
+              leansBack(s, mix(-4, CHEEK_DOWN, cheek) - 9 * bow - 5 * nudge);
+              bows(s, BOWS * bow + 5 * nudge);
               alive(s, t, 1.6, 0.6);
-              s.shut(Math.max(blinks(t, [0.6], 0.18), 0.5 * cheek));
+              s.shut(Math.max(blinks(t, [1.2], 0.18), 0.5 * cheek));
             },
           },
         ),
       ],
       things: [
         ...things,
-        ...(t < 0.12
-          ? []
-          : [
+        ...(off
+          ? [
               hatLies(props.bobbleHat)(
                 {
-                  x: mix(held.x, HAT_AT.x, down),
-                  // (Off its head on our side of it, then behind its mitts.)
-                  y: mix(MIDDLE.y + 0.02, HAT_AT.y, ease(t, 0.3, 0.45)),
-                  up: mix(held.up, HAT_AT.up, down),
+                  x:
+                    mix(OFF_ITS_CROWN.x, HAT_AT.x - PUSHED.by, slid) +
+                    PUSHED.by * straight,
+                  y: slid < 0.5 ? MIDDLE.y + 0.02 : HAT_AT.y,
+                  up:
+                    mix(OFF_ITS_CROWN.up, HAT_AT.up, fallen) +
+                    0.02 * bump(t, HAT.lands, HAT.lands + 0.16),
                 },
                 {
-                  turn: mix(18 * off, -8, down) + 8 * ease(t, 1.38, 1.6),
-                  layer: t < 0.36 ? 190 : 3,
+                  turn: mix(BOWS + 13, PUSHED.turn, slid) * (1 - straight),
+                  layer: slid < 0.5 ? 190 : 3,
+                  big: mix(HAT_WORN.side, 1, slid),
                 },
               ),
-            ]),
+            ]
+          : []),
       ],
     };
   },

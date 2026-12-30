@@ -11,7 +11,7 @@ import { changed } from "../../ep3/clips/changed";
 import { armAgainstIce } from "../cast/ink-from-below";
 import { DOOR } from "../lake/map";
 import { facing } from "../lake/views";
-import { hatLies } from "../props/bobble-hat";
+import { HAT_WORN, hatLies } from "../props/bobble-hat";
 import { chalkDust, chalkOnMoss, chalkStub } from "../props/chalk";
 import { heartLights } from "../props/heart-lights";
 import { holdsSandwich, sandwichAt, snowCap } from "../props/morning-things";
@@ -319,6 +319,7 @@ const GOOD_MORNING: LakeClip = {
                 {
                   turn: mix(-29 * tug, -6, lifts),
                   layer: lifts > 0.35 ? 190 : tug > 0 ? 0 : 3,
+                  big: mix(1, HAT_WORN.front, lifts),
                 },
               ),
             ]
