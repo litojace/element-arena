@@ -1,4 +1,4 @@
-// Every look of a species on today's body, A and B, to see which pieces a
+// Every look of a species on version 1's body and the new one, to see which pieces a
 // new body leaves in the wrong place:
 //   npx tsx scripts/pets/redesign/skins-sheet.ts <species> <out.png>
 // SIZE=150 a picture's width, FROM=0 TO=99 or ONLY=cape,bandit some of its

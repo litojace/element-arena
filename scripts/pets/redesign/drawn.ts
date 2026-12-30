@@ -14,16 +14,12 @@ import {
 } from "../../../apps/client/src/pet-redesign/in-use";
 import { usePetDesign } from "../../../apps/client/src/pet-redesign/registry";
 
-/** What each drawing is called on a sheet. */
+/** Version 1's drawing beside the new one: CASTS=new for one alone. */
 const NAMES: Readonly<Record<PetCast, string>> = {
   classic: "Today",
-  A: "A",
-  B: "B",
-  B1: "B1",
-  B2: "B2",
+  new: "2.0",
 };
-/** The drawings beside each other: CASTS=classic,B,B1,B2 (today, A and B). */
-export const CASTS = (process.env.CASTS ?? "classic,A,B")
+export const CASTS = (process.env.CASTS ?? "classic,new")
   .split(",")
   .map((cast) => [cast as PetCast, NAMES[cast as PetCast]] as const);
 export const CLASSICS = PET_SPECIES_IDS.map((s) => PET_CLASSIC_SKINS[s]);

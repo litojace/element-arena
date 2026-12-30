@@ -1,4 +1,4 @@
-// The three Classics in today's drawing, A and B, one row each:
+// The three Classics in version 1's drawing and the new one, a row each:
 //   npx tsx scripts/pets/redesign/sheet.ts <out.png>
 // SPECIES=quillpup one of them, SIZE=330 a picture's width, ALL=1 with the
 // three-quarters back too.

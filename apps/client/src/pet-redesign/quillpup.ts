@@ -1,5 +1,5 @@
-import type { BodyPaint } from "../../pets/pet-bodies";
-import { mix } from "../../pets/pet-colour";
+import type { BodyPaint } from "../pets/pet-bodies";
+import { mix } from "../pets/pet-colour";
 import {
   cheek,
   deep,
@@ -15,10 +15,10 @@ import {
   shade,
   stroke,
   url,
-} from "../kit";
-import { coat, fan, quillTip, type Row } from "../quills";
-import { button, ear, snout, tooth } from "../quillpup-face";
-import type { MossClump, PetDesign } from "../registry";
+} from "./kit";
+import { coat, fan, quillTip, type Row } from "./quills";
+import { button, ear, snout, tooth } from "./quillpup-face";
+import type { MossClump, PetDesign } from "./registry";
 
 /**
  * Quillpup, bolder: one round burr. Its quills are a single coat from the brow
@@ -111,7 +111,7 @@ const BACK_MOSS: readonly MossClump[] = [
 ];
 const EYES = { y: 58.4, rx: 4.5, ry: 5.4 };
 
-export const quillpupB: PetDesign = {
+export const quillpupNew: PetDesign = {
   line: (c) => inkOf(mix(c.body, c.accent, 0.5)),
   defs: (c, id) => familyDefs(c, id, c.accent),
   shape: {

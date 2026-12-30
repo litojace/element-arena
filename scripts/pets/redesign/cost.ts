@@ -1,4 +1,4 @@
-// What each pet costs to draw today, in A and in B: its parts' texture area
+// What each pet costs to draw in version 1 and in 2.0: its parts' texture area
 // (trimmed as pet-paint.ts trims them, five views, in the art's square units)
 // and its svg's size. Each look is held against today's heaviest of its rarity:
 //   npx tsx scripts/pets/redesign/cost.ts

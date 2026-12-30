@@ -1,4 +1,4 @@
-// Where each Classic's drawing stands today, in A and in B (art units): its
+// Where each Classic's drawing stands in version 1 and in 2.0 (art units): its
 // top, its feet, its sides and its eyes. The comics size a villager and aim its
 // bubble from these.
 //   npx tsx scripts/pets/redesign/stance.ts

@@ -1,5 +1,5 @@
-// The Classics in one real screen, today, A and B beside each other, from the
-// pictures places.spec.ts took into <folder>/{classic,A,B}:
+// The Classics in one real screen, version 1's and the new ones beside each other, from the
+// pictures places.spec.ts took into <folder>/{classic,new}:
 //   npx tsx scripts/pets/redesign/places-sheet.ts <folder> <place> <out.png>
 // <place> is lobby, battle or shop. FULL=1 the whole screens, not the crops;
 // FRAME=1 which crop, SPECIES=shellkin one of them, CASTS as in drawn.ts,

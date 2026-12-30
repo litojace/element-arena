@@ -24,24 +24,20 @@ describe("the pets' 2.0 drawings", () => {
       usePetDesign(species, designOf(species, PET_CAST[species]) ?? null);
   });
 
-  it("the game draws version 1's until the owner has chosen", () => {
+  it("the game draws version 1's until every skin is fitted", () => {
     expect(new Set(Object.values(PET_CAST))).toEqual(new Set(["classic"]));
   });
 
-  it.each(
-    PET_SPECIES_IDS.flatMap((s) =>
-      (["A", "B", "B1", "B2"] as const).map((cast) => [s, cast] as const),
-    ),
-  )(
-    "%s in %s keeps the named parts and draws every look whole",
-    (species, cast) => {
+  it.each(PET_SPECIES_IDS)(
+    "%s keeps the named parts and draws every look whole",
+    (species) => {
       const looks = Object.values(PET_SKIN_BY_ID).filter(
         (skin) => skin.species === species,
       );
       for (const skin of looks) {
         usePetDesign(species, null);
         const known = new Set(VIEWS.flatMap((v) => partsOf(skin.id, v)));
-        usePetDesign(species, designOf(species, cast)!);
+        usePetDesign(species, designOf(species, "new")!);
         for (const view of VIEWS) {
           const { defs, layers } = petLayers(skin, "t", view);
           for (const [part, svg] of layers) {
