@@ -1,8 +1,9 @@
 /* Continue with Google (auth/google-button.ts): Google's white button, as
-   their branding rules ask, squared like everything else in Poster. */
+   their branding rules ask (pure white behind the "G", not Poster's cream),
+   squared like everything else in Poster. */
 :root[data-ui="poster"] .auth-secondary.auth-google {
   border-color: #fff;
-  background: var(--paper);
+  background: #fff;
   color: #000;
 }
 :root[data-ui="poster"] .auth-secondary.auth-google:hover {

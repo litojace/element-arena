@@ -53,9 +53,13 @@ for (const size of [
         await settle(page);
         const google = (await button.boundingBox())!;
         const submit = (await page.locator(".auth-submit").boundingBox())!;
-        // One size with the log-in button above it; on a phone a finger's
-        // 44 px reaches past both (ui/phone-fit.css).
-        expect(Math.abs(google.height - submit.height)).toBeLessThan(1);
+        // As wide as the log-in button and as tall as the panel's other
+        // second button; on a phone a finger's 44 px reaches past them
+        // (ui/phone-fit.css).
+        const guest = page.locator(".auth-guest .auth-secondary");
+        expect(
+          Math.abs(google.height - (await guest.boundingBox())!.height),
+        ).toBeLessThan(1);
         const reach = await button.evaluate((b) => {
           const own = b.getBoundingClientRect().height;
           const around = parseFloat(getComputedStyle(b, "::after").height);
