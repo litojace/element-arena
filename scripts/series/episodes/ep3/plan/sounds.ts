@@ -7,6 +7,7 @@ import {
   THICK_DROP,
   BOX_SET_DOWN,
   BOX_LEFT_BEHIND,
+  hotHopLands,
   MUG_CLINKS_AT,
   KEYS_FLY,
   HEAP_FOLLOWS,
@@ -152,7 +153,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   ],
   "30": [
     one("hot-coals", 0, "far", { for: 6.1 }),
-    ...all("pats", [0.4, 0.8, 1.2, 1.6, 2, 2.4, 3.2, 3.6, 4], "far"),
+    ...all("pats", hotHopLands(5.9), "far"),
     one("cup", MUG_CLINKS_AT, "beside"),
   ],
   "31": [
