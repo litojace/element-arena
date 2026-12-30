@@ -44,16 +44,10 @@ Who has seen that needs no note, with the sound off too.
 
 ## What goes, and why
 
-- **Run 2 (28, 29): the washing, the ghost, the cocoa. 4.2 s.** The approved script names it as the
+- **Run 2 (28, 29): the washing, the ghost, the cocoa. 4.2 s.** The owner agreed on December 30: out for good. The approved script names it as the
   first thing to cut. The ghost also hid Voltkit in exactly the shots where one has to see it stuck. Three pulls stay: box, towel, hat.
 - **61, the cab further down. 1.2 s.** After "…Oh, no." nobody wants to look away, and 55 has shown the 7.
 - **41 and 48 go into their neighbors:** the scratching happens in 42, the morning comes in 47b.
-
-### If the owner wants the ghost back
-
-It costs 2.2 s, not 4, because the line goes home with it: **28 in 0.9** (under the washing, the sheet comes along), **29 in 2.5** (the ghost, stuck on the
-tail **in sight**, the mug in its mitt, "You came BACK!"), and 33 goes back to 1.6 without a line. Paid by 8 (1.1; the door is heard at 9), 26b (0.9; the spin
-then opens 27 and 29) and 2b (0.2). The hop home at the end of 27 falls away. Length the same, 178.93 s.
 
 ## Length: 178.93 s, limit 179.0
 
