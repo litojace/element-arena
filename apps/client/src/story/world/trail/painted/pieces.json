@@ -320,5 +320,95 @@
         "height": 85.7881
       }
     ]
+  },
+  "trail-finale-far": {
+    "aspect": 4.65116,
+    "pieces": [
+      {
+        "file": "trail-finale-far-1",
+        "left": 0.0,
+        "width": 50.0729,
+        "top": 0.0,
+        "height": 54.2636
+      },
+      {
+        "file": "trail-finale-far-2",
+        "left": 50.0,
+        "width": 50.0,
+        "top": 0.0,
+        "height": 54.2636
+      }
+    ]
+  },
+  "trail-finale-far-before": {
+    "aspect": 4.65116,
+    "pieces": [
+      {
+        "file": "trail-finale-far-before-1",
+        "left": 0.0,
+        "width": 50.0729,
+        "top": 0.0,
+        "height": 54.2636
+      },
+      {
+        "file": "trail-finale-far-before-2",
+        "left": 50.0,
+        "width": 50.0,
+        "top": 0.0,
+        "height": 54.2636
+      }
+    ]
+  },
+  "trail-finale-ground": {
+    "aspect": 5.63953,
+    "pieces": [
+      {
+        "file": "trail-finale-ground-1",
+        "left": 0.0,
+        "width": 33.3934,
+        "top": 0.0,
+        "height": 100.0
+      },
+      {
+        "file": "trail-finale-ground-2",
+        "left": 33.3333,
+        "width": 33.3934,
+        "top": 0.0,
+        "height": 100.0
+      },
+      {
+        "file": "trail-finale-ground-3",
+        "left": 66.6667,
+        "width": 33.3333,
+        "top": 0.0,
+        "height": 100.0
+      }
+    ]
+  },
+  "trail-finale-ground-before": {
+    "aspect": 5.63953,
+    "pieces": [
+      {
+        "file": "trail-finale-ground-before-1",
+        "left": 0.0,
+        "width": 33.3934,
+        "top": 0.0,
+        "height": 100.0
+      },
+      {
+        "file": "trail-finale-ground-before-2",
+        "left": 33.3333,
+        "width": 33.3934,
+        "top": 0.0,
+        "height": 100.0
+      },
+      {
+        "file": "trail-finale-ground-before-3",
+        "left": 66.6667,
+        "width": 33.3333,
+        "top": 0.0,
+        "height": 100.0
+      }
+    ]
   }
 }
