@@ -46,7 +46,7 @@ function played(): Snap[] {
     if (tick >= take.from - WARM_UP) keep();
     promoTick(arena);
   }
-  if (arena.phase === "finished") {
+  if ((arena.phase as string) === "finished") {
     // A match's last round has no break after it: promoTimeline holds it.
     keep();
     return snaps;

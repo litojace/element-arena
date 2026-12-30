@@ -25,7 +25,9 @@ import {
   PICTURE,
   WARM_UP,
 } from "../../scripts/instagram/moment-reels/plan";
+import { captionTop } from "../../scripts/instagram/moment-reels/page";
 import { REELS, reelOf } from "../../scripts/instagram/moment-reels/reels";
+import { KEEP } from "../../scripts/instagram/reel-page";
 import type { Reel } from "../../scripts/instagram/moment-reels/reel";
 
 const WHOLE = 1600;
@@ -223,6 +225,13 @@ describe.each(Object.keys(REELS))("the Reel %s", (name) => {
             `${c.text} / ${o.text}`,
           ).toBe(true);
     }
+  });
+  it("puts no line on the count, and none under it before it shows", () => {
+    const first = it_.counter && playedOn(shown, it_.counter.ticks[0])[0] / FPS;
+    for (const c of it_.captions.filter((c) => c.place !== "low"))
+      expect(captionTop(it_, c) > KEEP.top, c.text).toBe(
+        first !== undefined && c.until > first,
+      );
   });
   it("counts and marks only what the film plays", () => {
     for (const tick of it_.counter?.ticks ?? [])

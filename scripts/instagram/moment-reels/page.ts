@@ -7,8 +7,9 @@ import { FONT_FACES } from "../../app-store/fonts";
 import { KEEP } from "../reel-page";
 import { LOGO, PARTS, endCard, type Part, type Store } from "./end-card";
 import type { Overlay } from "./overlay";
-import { PICTURE } from "./plan";
-import type { Reel } from "./reel";
+import { FPS, PICTURE } from "./plan";
+import { playedOn, shownFrames } from "./edit-list";
+import type { Caption, Reel } from "./reel";
 
 const INK = "#1b1530";
 const CREAM = "#fff8e6";
@@ -18,7 +19,7 @@ const REACH = Math.min(
   PICTURE.width / 2 - KEEP.left,
 );
 const WORDS = { size: 92, count: 76, low: 1330, underCount: 104 };
-const LOGO_SIZE = { width: 250, top: 1410 };
+const LOGO_SIZE = { width: 250, top: 1410, aside: 225 };
 
 const words = (size: number) =>
   `font:400 ${size}px/1.18 Anton;text-transform:uppercase;letter-spacing:.01em;color:${CREAM};-webkit-text-stroke:${Math.round(size * 0.16)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}`;
@@ -28,16 +29,22 @@ const middle = `position:absolute;left:${PICTURE.width / 2 - REACH}px;width:${2 
 const MARK = `<path d="M0 0 L-46 -50 H-19 V-104 H19 V-50 H46 Z" fill="${CREAM}" stroke="${INK}" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>`;
 const BACK = `<path d="M0 -44 V44 L-70 0 Z M74 -44 V44 L4 0 Z" fill="${CREAM}" stroke="${INK}" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>`;
 
-const captionTop = (reel: Reel, place = "top") =>
-  place === "low"
-    ? WORDS.low
-    : KEEP.top + (reel.counter ? WORDS.underCount : 0);
+/** Top words stand under the count, or in its place before it first shows. */
+export function captionTop(reel: Reel, { place, until }: Caption) {
+  if (place === "low") return WORDS.low;
+  const first =
+    reel.counter &&
+    playedOn(shownFrames(reel.edit), reel.counter.ticks[0])[0] / FPS;
+  return (
+    KEEP.top + (first !== undefined && until > first ? WORDS.underCount : 0)
+  );
+}
 
 export function reelPage(reel: Reel, store: Store) {
   const captions = reel.captions
     .map(
-      ({ text, place }, i) =>
-        `<div data-caption="${i}" style="${middle};top:${captionTop(reel, place)}px;opacity:0"><span data-keep="${text}" data-over style="display:inline-block;padding:0 8px;text-wrap:balance;${words(WORDS.size)}">${text}</span></div>`,
+      (caption, i) =>
+        `<div data-caption="${i}" style="${middle};top:${captionTop(reel, caption)}px;opacity:0"><span data-keep="${caption.text}" data-over style="display:inline-block;padding:0 8px;text-wrap:balance;${words(WORDS.size)}">${caption.text}</span></div>`,
     )
     .join("\n");
   const counter = reel.counter
@@ -54,7 +61,7 @@ html, body { margin: 0; overflow: hidden; background: #000; width: ${PICTURE.wid
 <svg width="${PICTURE.width}" height="${PICTURE.height}" style="position:absolute;inset:0">
 <g id="mark" opacity="0">${MARK}</g>
 <g id="back" opacity="0" transform="translate(${PICTURE.width / 2} ${PICTURE.height / 2})">${BACK}</g></svg>
-<img id="logo" data-keep="logo" data-over src="${LOGO.src}" style="position:absolute;left:${(PICTURE.width - LOGO_SIZE.width) / 2}px;top:${LOGO_SIZE.top}px;width:${LOGO_SIZE.width}px;opacity:0">
+<img id="logo" data-keep="logo" data-over src="${LOGO.src}" style="position:absolute;left:${(PICTURE.width - LOGO_SIZE.width) / 2 + (reel.logoSide ? LOGO_SIZE.aside : 0)}px;top:${LOGO_SIZE.top}px;width:${LOGO_SIZE.width}px;opacity:0">
 ${counter}
 ${captions}
 ${endCard(store)}`;

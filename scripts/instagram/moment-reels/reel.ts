@@ -49,6 +49,8 @@ export type Reel = {
   mark?: Mark;
   /** The logo is over the first action until this second. */
   logoUntil: number;
+  /** The logo stands in the middle, or right of it when a fighter is there. */
+  logoSide?: "right";
   /** The end card starts here and lasts to the Reel's end. */
   endCard: number;
   /** World units across the picture: at the film's start and at its end. */
