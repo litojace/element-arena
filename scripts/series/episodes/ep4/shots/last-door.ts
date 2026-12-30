@@ -41,10 +41,10 @@ export const SET_DOWN = {
   ...{ x: V.x + 0.06, y: BEFORE + 0.1, up: 0, seen: from(ABOVE) },
 } as const;
 /** At its left end, where Voltkit can lift it: both mitts under the rim. */
-const AT_ITS_END = { ...V, x: SET_DOWN.x - 0.5 } as const;
+export const AT_ITS_END = { ...V, x: SET_DOWN.x - 0.5 } as const;
 /** And a step back from it, from shot 20 on. */
 export const STEPPED_BACK = { ...V, x: 12.1 } as const;
-const DOORWAY = { x: DOOR.x, y: DOOR.y - 0.12, up: 0.16 } as const;
+export const DOORWAY = { x: DOOR.x, y: DOOR.y - 0.12, up: 0.16 } as const;
 /** A picture that begins a tenth of a box left of it: nothing says that
  *  Voltkit, who is just out of it there, is gone. */
 export const FROM_ITS_END = SET_DOWN.x - BOX.wide * 0.6;
@@ -63,7 +63,7 @@ const behindTheBox = (
   ...more,
 });
 /** At the box's left end, the box `lifted` so many degrees by it. */
-const atItsEnd = (
+export const atItsEnd = (
   hat: LakeProps["hat"],
   lifted: number,
   more: Partial<Actor>,
@@ -83,7 +83,7 @@ export const glacelle = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "glacelle", facing: "left", at: DOORWAY, mouth: "shut" },
   ...more,
 });
-const blockStands =
+export const blockStands =
   (iceBlock: LakeProps["iceBlock"], at: Place): Thing =>
   (lens) => [
     shadowUnder(lens, at, [66, 24]),

@@ -174,17 +174,21 @@ const ARM = { root: 9.4, tip: 2.6, hook: 2.5, soft: 7 } as const;
  *  right at the back: 0 is folded away under whoever it is. */
 export type Opened = readonly number[];
 export const ALL_OPEN: Opened = Array(8).fill(1);
-const FOLDED = 0.12;
+const FOLDED = 0.12,
+  /** It has its whole thickness from here on. */
+  THICK_BY = 0.25;
 
 /** The eight round `spot`. */
 export const armsUnder = (spot: Spot, opened: Opened = ALL_OPEN) =>
   sunk((c, lens) => {
     const unit = inWater(lens, spot, [0, 0, -16]).size / RIG_TALL;
     const tubes = (["left", "right"] as const).flatMap((which) =>
-      SIDE.map((arm, i): Tube => {
+      SIDE.flatMap((arm, i): Tube[] => {
         const goes = which === "left" ? -1 : 1,
           open = opened[which === "left" ? i : 7 - i],
+          thick = Math.min(1, open / THICK_BY),
           long = LONGER[which][i] * (FOLDED + (1 - FOLDED) * open);
+        if (thick < 0.02) return [];
         const seen = arm.map(([across, toward, deep]): Pt => {
           const { x, y } = inWater(lens, spot, [
             ...([goes * across * long, toward * long, deep] as const),
@@ -198,13 +202,16 @@ export const armsUnder = (spot: Spot, opened: Opened = ALL_OPEN) =>
           ),
           14,
         );
-        return {
-          spine: evenly(spine),
-          half: (k) =>
-            unit *
-            (ARM.root + (ARM.tip - ARM.root) * k ** 0.8) *
-            Math.sqrt(1 - Math.max(0, (k - 0.97) / 0.03) ** 2 * 0.9),
-        };
+        return [
+          {
+            spine: evenly(spine),
+            half: (k) =>
+              unit *
+              thick *
+              (ARM.root + (ARM.tip - ARM.root) * k ** 0.8) *
+              Math.sqrt(1 - Math.max(0, (k - 0.97) / 0.03) ** 2 * 0.9),
+          },
+        ];
       }),
     );
     drawArms(c, tubes, unit, 0.16);

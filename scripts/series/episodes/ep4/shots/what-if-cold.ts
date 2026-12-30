@@ -28,7 +28,7 @@ import { walks } from "./walking";
 
 /** As white as the night lets it be. */
 const COLD_LIGHT = { share: 1, by: [0.74, 0.88, 1.12] } as const;
-const breath =
+export const frostBreath =
   (from: Place, to: Pt, out = 1): Thing =>
   (lens) => [
     upright(lens, paintFrostBreath(to, out), {
@@ -60,11 +60,11 @@ const asleep = (more: Partial<Actor> = {}): Actor => ({
 const IN_THE_AIR = { edge: 0 } as const;
 /** Flat on its belly, its head to the left and up, its tail along the ice; and
  *  on its way down there. (A tail turns with the body.) */
-const FLAT = {
+export const FLAT = {
   ...{ tilt: -78, up: -0.27, head: 62 },
   tail: { bends: [-70, -70, -56, -20, 20], ...IN_THE_AIR },
 };
-const FALLS = {
+export const FALLS = {
   tilt: -38,
   tail: { bends: [-44, -36, -34, -20, 4], ...IN_THE_AIR },
 };
@@ -98,7 +98,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
         ...AT_THE_BOX.things,
         blockInDoorway(iceBlock),
         frostOn(SET_DOWN, 0.62),
-        breath({ x: 14.02, y: SET_DOWN.y, up: 0.62 }, [-56, 30]),
+        frostBreath({ x: 14.02, y: SET_DOWN.y, up: 0.62 }, [-56, 30]),
       ],
     }),
   },
@@ -152,7 +152,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
       ...OPEN,
       who: [beside({ says: "half", act: (s) => leansBack(s, 9) })],
       things: [
-        breath(
+        frostBreath(
           { x: ROW.glacelle - 0.23, y: BEFORE + 0.05, up: 0.58 },
           [-26, 7],
         ),

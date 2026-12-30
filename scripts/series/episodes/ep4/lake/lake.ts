@@ -54,6 +54,8 @@ export interface OnTheLake {
   bellPulled?: boolean;
   /** The snowman's carrot is on somebody else. */
   noNose?: boolean;
+  /** The small red flag, turned about its foot, in degrees, clockwise. */
+  flagTurn?: number;
   /** More light in the air: a small flame. */
   glows?: readonly Glow[];
 }

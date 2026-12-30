@@ -9,8 +9,8 @@ import { castStaged } from "../../ep3/film/staged-cast";
 import type { DrawnStill } from "./drawn-at";
 
 /** Before these it has become another hour: nothing has to go on. */
-const NEW_HOUR = new Set([3, 44, 56]);
-const PLACE = "the lake";
+export const NEW_HOUR = new Set([3, 44, 56]);
+export const PLACE = "the lake";
 /** No clip says yet how long its shots are, so nobody has time to walk: the
  *  check names all that is elsewhere in the next still. */
 const NO_TIME = 0;
@@ -18,7 +18,12 @@ const NO_TIME = 0;
 /** The things that stay what they are from shot to shot, by who makes them. */
 const THINGS: Readonly<Record<string, string>> = { "ready.bagOnIce": "bag" };
 
-const stagedIn = ({ actors, lens, box, things }: DrawnStill): Standing[] => [
+export const stagedIn = ({
+  actors,
+  lens,
+  box,
+  things,
+}: DrawnStill): Standing[] => [
   ...actors.flatMap((it) => castStaged(it as Actor, lens)),
   ...actors.flatMap(({ id, hugs }) =>
     hugs?.made?.startsWith("ready.bag") ? [{ who: "bag", heldBy: id }] : [],

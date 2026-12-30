@@ -37,6 +37,8 @@ interface Standing extends DoorNow {
   doorAt?: Spot;
   /** The snowman's carrot is on somebody else. */
   noNose?: boolean;
+  /** The small red flag, turned about its foot, in degrees, clockwise. */
+  flagTurn?: number;
 }
 interface DoorNow {
   doorOpen?: number;
@@ -105,7 +107,7 @@ export const standingThings = (
   lens: Lens,
   art: LakeArt,
   { lamps }: Hour,
-  { doorAt = DOOR, noNose = false, ...now }: Standing = {},
+  { doorAt = DOOR, noNose = false, flagTurn = 0, ...now }: Standing = {},
 ): Piece[] => [
   ...PINES.flatMap((it, i) => stood(lens, art.pines[i], it, [260, 90])),
   ...DRIFTS.map(({ x, y, size }, i) =>
@@ -125,7 +127,8 @@ export const standingThings = (
   ...REEDS.flatMap((it, i) =>
     stood(lens, scaled(art.reeds[i], it.size), it, [90, 34]),
   ),
-  ...stood(lens, art.flag, FLAG, [26, 12]),
+  shadowUnder(lens, { ...FLAG, up: 0 }, [26, 12]),
+  upright(lens, art.flag, { at: { ...FLAG, up: 0 }, turn: flagTurn }),
   ...stood(lens, art.boat, BOAT, [290, 70]),
   ...doorPieces(lens, art, doorAt, now),
 ];
