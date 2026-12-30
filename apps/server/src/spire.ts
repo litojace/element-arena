@@ -69,14 +69,15 @@ import {
 } from "../../../packages/shared/src/raid.js";
 import {
   SPIRE_BASTION_AT,
+  SPIRE_BLESSINGS,
   SPIRE_BUILT_TOP,
   SPIRE_CHOICE_SECONDS,
   SPIRE_ELITE_MECHANICS,
   SPIRE_FLOORS,
+  spireBossShare,
   SPIRE_PARTY,
   SPIRE_SEASON,
   SPIRE_ZONES,
-  spireBlessingOffer,
   spireBlessingValue,
   spireBorrowed,
   spireCatchUpPicks,
@@ -110,13 +111,29 @@ import {
 } from "../../../packages/shared/src/spire-second-try.js";
 import {
   floorAfter,
+  floorBeforePlace,
   floorPlace,
   floorSetProblem,
   setFloors,
   type SpireFloorSet,
   type SpireSetReceipt,
 } from "../../../packages/shared/src/spire-floor-set.js";
+import {
+  kitHeals,
+  spireOffer,
+  spireRaresFor,
+} from "../../../packages/shared/src/spire-offers.js";
+import { PET_RULES } from "../../../packages/shared/src/pets.js";
 import type { SpireFloorRule } from "./spire-floor-rule.js";
+import { SpireRares } from "./spire-rares.js";
+import { raidShapeOf } from "./raid-ai.js";
+import {
+  drawnDangers,
+  fightClose,
+  keptOutOfDanger,
+  type Danger,
+} from "./spire-stand-in.js";
+import { beamDanger, linkBeamLine } from "./twins-beam-side.js";
 import { BotBrain, type BotDifficulty } from "./bot.js";
 import { RaidArena, raidJitter } from "./raid.js";
 import { AscendantCragmuffRules } from "./raid-ascendant-cragmuff.js";
@@ -164,6 +181,11 @@ export function blessing(
   return spireBlessingValue(id, arena.spire.state.blessings[p.id]?.[id]);
 }
 
+/** Basic attacks up to this far are close range (px). */
+const CLOSE_RANGE = 300;
+/** Attacks answered by standing (or jumping) clear of what is drawn. */
+const STAND_CLEAR = new Set(["circle", "line", "cone", "ring"]);
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type RaidClass = new (...args: any[]) => RaidArena;
 
@@ -176,6 +198,56 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      * the play-tests are tuned on Normal stand-ins (raids use FILL_BOT_LEVEL).
      */
     override standInLevel: BotDifficulty = "normal";
+    /** What a stand-in never dashes, charges or leaps into (spire-stand-in.ts). */
+    protected standInDangers(): Danger[] {
+      return drawnDangers(this.raid.warnings);
+    }
+    override botInput(bot: Fighter, input: Input) {
+      const played = super.botInput(bot, input);
+      if (this.ownFloor || bot.echo) return played;
+      const dangers = this.standInDangers(),
+        step = this.closeStep(bot, dangers);
+      return keptOutOfDanger(
+        bot,
+        step ? { ...played, dx: step.x, dy: step.y } : played,
+        this.kit(bot).skills,
+        dangers,
+      );
+    }
+    /**
+     * Is every attack of this boss answered by leaving (or jumping) what is
+     * drawn? Then a close-range stand-in fights beside it. The others ask for
+     * more (a light, a rune, a safe pocket), and their own hints know what.
+     */
+    protected fightsBeside = false;
+    /**
+     * A close-range stand-in's own walk at the boss (fightClose), while
+     * nothing but drawn shapes is asked of it. A friend to pick up comes first.
+     */
+    protected closeStep(bot: Fighter, dangers: Danger[]): Vec | undefined {
+      const boss = this.boss(),
+        reach = this.kit(bot).basic.range,
+        live = this.raid.warnings;
+      if (
+        !this.fightsBeside ||
+        !this.bossFloor() ||
+        !boss ||
+        boss.hp <= 0 ||
+        reach > CLOSE_RANGE
+      )
+        return undefined;
+      if (this.heroes().some((p) => p.hp <= 0)) return undefined;
+      if (!live.every((w) => STAND_CLEAR.has(raidShapeOf(w.kind))))
+        return undefined;
+      const lands = Math.min(...live.map((w) => w.at)) - this.time;
+      return fightClose(
+        bot,
+        boss,
+        reach * 0.8,
+        dangers,
+        Math.max(0, lands) * CHARACTERS[bot.character].speed,
+      );
+    }
     private echoSerial = 0;
     /** The floor's waves (a big party has one more). */
     private waveList: SpireEcho[][] = [];
@@ -190,6 +262,13 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     private floorStarted = false;
     private escortsCalled = false;
     private bastionUsed = new Set<string>();
+    /** The rare blessings' effects (spire-rares.ts). */
+    private readonly rares = new SpireRares(
+      this,
+      (id) => this.spire.state.blessings[id],
+    );
+    /** Does the build in this seat know the rare blessings? (The server's to say.) */
+    raresKnown: (id: string) => boolean = () => true;
     private wasStaggered = false;
     /** This floor is lost, and why: settled at the end of the tick (settleLoss). */
     private lost?: SpireFloorLoss;
@@ -457,6 +536,8 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.spawning.clear();
       this.fallenAt.clear();
       this.bastionUsed.clear();
+      this.rares.reset();
+      s.rares = undefined;
       this.queue = [];
       this.waveList = this.floorWaves(floor, Math.max(1, r.partySize));
       this.waveIndex = -1;
@@ -542,7 +623,9 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const r = this.raid,
         name = this.zoneDef().ascendant;
       r.gilded = false;
-      r.maxHp = this.bossMaxHp();
+      r.maxHp = Math.round(
+        this.bossMaxHp() * spireBossShare(this.zoneDef().id, r.partySize),
+      );
       super.spawnBoss();
       this.placeAscendant(name);
       r.message = `Floor ${this.spire.state.floor}: ${name} waits at the top.`;
@@ -898,12 +981,39 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.phase = "intermission";
       this.deadline = this.time + SPIRE_CHOICE_SECONDS;
       for (const [seat, p] of this.heroes().entries())
-        s.offers[p.id] = spireBlessingOffer(
-          this.spire.seed,
-          deal,
-          seat,
-          s.blessings[p.id],
-        );
+        s.offers[p.id] = this.dealCards(p, seat);
+    }
+    /** This choice's cards for one climber (spire-offers.ts). */
+    private dealCards(p: Fighter, seat: number) {
+      const owned = this.spire.state.blessings[p.id] ?? {},
+        before = floorBeforePlace(this.floorSet, this.dealt);
+      return spireOffer({
+        seed: this.spire.seed,
+        deal: this.dealt,
+        seat,
+        owned,
+        alone: this.heroes().length === 1,
+        rares: this.raresKnown(p.id)
+          ? spireRaresFor({
+              heal: kitHeals(this.kit(p)) || !!owned.harvest,
+              pet: this.petAwake(p),
+            })
+          : [],
+        allRare:
+          before !== undefined && this.floorDef(before)?.kind === "elite",
+      });
+    }
+    /** Someone is back, maybe on a build that can't show the cards on offer. */
+    dealAgain(id: string) {
+      const s = this.spire.state,
+        heroes = this.heroes(),
+        seat = heroes.findIndex((p) => p.id === id);
+      if (
+        seat >= 0 &&
+        s.offers[id]?.some((b) => SPIRE_BLESSINGS[b].rare) &&
+        !this.raresKnown(id)
+      )
+        s.offers[id] = this.dealCards(heroes[seat], seat);
     }
     override pickRite(id: string, blessingId: string) {
       const s = this.spire.state;
@@ -945,13 +1055,15 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     /** Static Wake: a dash lays a short crackling trail (Spark Trail's own). */
     private layWake(p: Fighter, damage: number) {
       if (this.zones.length >= RULES.maxZones) return;
+      const livewire = this.rares.trail(p),
+        fade = livewire?.fade ?? 1.2;
       const a: Ability = {
         ...SPARK_TRAIL,
         damage,
-        status: undefined,
-        statusDuration: undefined,
+        status: livewire && "slow",
+        statusDuration: livewire?.slow,
         duration: RULES.dashDuration + 0.05,
-        trail: { fade: 1.2 },
+        trail: { fade },
       };
       this.zones.push({
         id: ++this.serial,
@@ -959,13 +1071,30 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         x: p.x,
         y: p.y,
         radius: a.radius,
-        until: this.time + a.duration + 1.2,
+        until: this.time + a.duration + fade,
         nextTick: this.time,
         ability: a,
         color: CHARACTERS.coilemur.color,
         born: this.time,
         points: [{ x: p.x, y: p.y, t: this.time }],
       });
+    }
+
+    // -------------------------------------------------------- Rare blessings
+    override cast(p: Fighter, a: Ability, ex = false) {
+      super.cast(p, a, ex);
+      if (isRaider(p) && p.hp > 0) this.rares.cast(p, a);
+    }
+    override heal(p: Fighter, amount: number, abilityId?: string) {
+      const before = p.hp;
+      super.heal(p, amount, abilityId);
+      if (isRaider(p)) this.rares.spilled(p, amount - (p.hp - before));
+    }
+    protected override soak(target: Fighter, dealt: number) {
+      return isRaider(target) ? this.rares.soak(target, dealt) : dealt;
+    }
+    protected override petScale(p: Fighter) {
+      return this.rares.pet(p);
     }
 
     // ------------------------------------------------------------ Combat
@@ -990,12 +1119,15 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         amount *=
           scale.armour *
           (this.floorSet?.scale?.armour ?? 1) *
-          (1 + blessing(this, source, "keen"));
+          (1 + blessing(this, source, "keen")) *
+          this.rares.power(source, ability);
       // The boss floor: the boss's tier sets its numbers; blessings still count.
       if (source?.raidBoss && isRaider(target))
         amount *= 1 - blessing(this, target, "stoneskin");
       if (target.raidBoss && source && isRaider(source))
-        amount *= 1 + blessing(this, source, "keen");
+        amount *=
+          (1 + blessing(this, source, "keen")) *
+          this.rares.power(source, ability);
       amount = this.floorRule?.damage?.({ target, source, amount }) ?? amount;
       const before = target.hp;
       super.damage(target, amount, owner, ability);
@@ -1009,12 +1141,21 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         // (A raid counts damage to its boss itself.)
         const mine = this.raid.contributions?.[source.id];
         if (mine && target.echo) mine.damage += dealt;
-        const leech = blessing(this, source, "leech");
-        if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
-        if (harvest && before > 0 && target.hp <= 0 && source.hp > 0)
-          this.heal(source, fullHealthOf(source, this.mode) * harvest);
+        if (harvest && before > 0 && target.hp <= 0 && source.hp > 0) {
+          const healed = fullHealthOf(source, this.mode) * harvest;
+          this.heal(source, healed);
+          this.rares.harvested(source, healed);
+        }
+        this.rares.landed(source, target, ability, target.hp <= 0);
       }
+      if (
+        isRaider(target) &&
+        source &&
+        !isRaider(source) &&
+        dealt >= fullHealthOf(target, this.mode) * PET_RULES.minHit
+      )
+        this.rares.hurt(target);
       if (isRaider(target) && target.hp > 0 && dealt > 0) {
         const guard = blessing(this, target, "bastion");
         if (
@@ -1087,10 +1228,13 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       s.climbSeconds += dt;
       this.deadline = this.time + Math.max(0, s.limit - this.raid.elapsed);
       for (const p of this.heroes()) {
+        if (p.dashUntil <= (dashes.get(p.id) ?? 0)) continue;
+        this.rares.dash(p);
         const wake = blessing(this, p, "wake");
-        if (wake && p.dashUntil > (dashes.get(p.id) ?? 0))
-          this.layWake(p, wake);
+        if (wake) this.layWake(p, wake);
       }
+      this.rares.step();
+      s.rares = this.rares.shown();
     }
     protected override stepOutcome() {
       const s = this.spire.state,
@@ -1159,6 +1303,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
 
 /** Zone 1's climb: Echo floors 1–9 and the Ascendant Cragmuff on floor 10. */
 export class SpireArena extends SpireRules(AscendantCragmuffRules(RaidArena)) {
+  protected override fightsBeside = true;
   constructor(code: string) {
     super(code, "grumblecrag");
   }
@@ -1187,6 +1332,7 @@ export class SpireTideArena extends SpireRules(
 export class SpireGloomArena extends SpireRules(
   AscendantInkpurrRules(GloomshadeArena),
 ) {
+  protected override fightsBeside = true;
   constructor(code: string) {
     super(code, "gloomshade");
   }
@@ -2106,6 +2252,11 @@ export class SpireStormArena extends SpireRules(
   /** So do their revivals, fields, beams and the raid's polarity. */
   protected override worldStep(dt: number, boss: Fighter) {
     if (this.bossFloor()) super.worldStep(dt, boss);
+  }
+  /** The twins' burning beam as well: it is no warning any more. */
+  protected override standInDangers() {
+    const beam = beamDanger(linkBeamLine(this.raid, this.beamPosts()));
+    return beam ? [...super.standInDangers(), beam] : super.standInDangers();
   }
   /**
    * A stand-in's twin-balancing and dodging are the twins' floor's; on the
