@@ -47,11 +47,11 @@ export const hushesOf = (sounds: readonly Sound[]): Stretch[] =>
     }));
 
 const dipsOf = (
-  kind: Bed,
+  { kind, under = BEDS[kind].under }: Run,
   script: SceneScript,
   lines: readonly Talk[],
 ): Dip[] => [
-  ...dipsUnder(lines, BEDS[kind].under),
+  ...dipsUnder(lines, under),
   ...hushesOf(script.sounds).map((it) => ({ ...it, db: BEDS[kind].hush })),
 ];
 
@@ -63,6 +63,8 @@ interface Run {
   to?: number;
   /** So long until it is all there, in seconds. */
   risesFor: number;
+  /** So much lower under a voice, in dB, if not as its kind is. */
+  under?: number;
   /** How loud it is from when. */
   loud: { from: number; k: number }[];
 }
@@ -79,6 +81,7 @@ function runsOf(sounds: readonly Sound[]): Run[] {
     for: lasts,
     loud: k = 1,
     risesFor = EDGE_S,
+    under,
   } of sounds) {
     // A scene cut off right at its bed's end leaves nothing of it.
     if (!isBed(kind) || lasts === 0) continue;
@@ -89,7 +92,8 @@ function runsOf(sounds: readonly Sound[]): Run[] {
     if (goesOn && to !== undefined) {
       goesOn.to = Math.max(goesOn.to!, to);
       goesOn.loud.push({ from: at, k });
-    } else runs.push({ kind, at, to, risesFor, loud: [{ from: at, k }] });
+    } else
+      runs.push({ kind, at, to, risesFor, under, loud: [{ from: at, k }] });
   }
   return runs;
 }
@@ -117,7 +121,7 @@ export function layBeds(
 ) {
   for (const run of runsOf(script.sounds)) {
     const { kind, at, to } = run;
-    const dips = dipsOf(kind, script, lines);
+    const dips = dipsOf(run, script, lines);
     const ears = soundOf(kind, at, to === undefined ? undefined : to - at);
     const start = samples(at),
       made = fromDb(BEDS[kind].loud);

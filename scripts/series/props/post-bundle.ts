@@ -24,6 +24,9 @@ export const POST = {
   tall: LETTERS.reduce((sum, { thick }) => sum + thick, 0),
 } as const;
 
+/** Each letter's right end, so much of it, turns from the lamp. */
+const TURNS_FROM_LAMP = 9;
+
 const letterArt = (
   { left, right, thick, paper }: (typeof LETTERS)[number],
   i: number,
@@ -33,7 +36,8 @@ const letterArt = (
       POST.tall,
     [from, to] = [-POST.half - left, POST.half + right];
   return `<path d="M${from} ${y}H${to}L${to + 0.4} ${y + thick}H${from + 0.4}Z" fill="${paper}" ${K} stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M${from + 2} ${y + 1.1}H${to - 2}" stroke="#fff" stroke-opacity=".45" stroke-width="0.9"/>`;
+<path d="M${from + 2} ${y + 1.1}H${to - 2}" stroke="#fff" stroke-opacity=".45" stroke-width="0.9"/>
+<path d="M${POST.half - TURNS_FROM_LAMP} ${y}H${to}L${to + 0.4} ${y + thick}H${POST.half - TURNS_FROM_LAMP}Z" fill="${INK}" opacity=".12"/>`;
 };
 const topArt = () => {
   const { half, tall, depth } = POST,
@@ -48,17 +52,9 @@ const stringArt = () => {
   return `${cord(`M17 0V${-tall}L15 ${-tall - depth}`)}
 <g transform="translate(17 ${-tall + 5})"><path d="M0 0c-7-6-10-1-7 2s5 0 7-2c7-6 10-1 7 2s-5 0-7-2Z" fill="#c98a5a" ${K} stroke-width="1.8" stroke-linejoin="round"/>${cord("M0 1l-3 6M0 1l4 5")}</g>`;
 };
-/** Its right end turns from the lamp. */
-const shadeArt = `<path d="M${POST.half - 9} ${-POST.tall}H${POST.half}V0H${POST.half - 9}Z" fill="${INK}" opacity=".12"/>`;
-
 export const paintPostBundle = () =>
   paintProp(
     "post-bundle",
-    thinInk(
-      LETTERS.map(letterArt).reverse().join("") +
-        shadeArt +
-        topArt() +
-        stringArt(),
-    ),
+    thinInk(LETTERS.map(letterArt).reverse().join("") + topArt() + stringArt()),
     10,
   );

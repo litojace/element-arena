@@ -1,4 +1,5 @@
 /** Where everyone stands in the first knock, and what they do. */
+import { POST_BY_BOX } from "./letters-on-table";
 import { onTable } from "./box-views";
 import { PAWS_ON_LID, pawsOnLid } from "./paws-on-lid";
 import { movedTail, swung } from "../../engine/tail-moves";
@@ -60,9 +61,6 @@ const shrinksGait = (t: number) =>
         "left",
       )
     : undefined;
-/** The bundle that a short courier stands on later: behind the box,
- *  its right end past it. */
-const POST_BY_BOX = { x: 670, y: 557 } as const;
 const BOX_SEEN = onTable(BOX_AT, 12),
   onTheLid = pawsOnLid(BOX_AT, BOX_SEEN, PAWS_ON_LID.table);
 /** Voltkit's paws are on the lid, till it jumps under them. */

@@ -14,10 +14,11 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import { LISTENS, POST_AT } from "../../props/lid-poses";
+import { LISTENS } from "../../props/lid-poses";
 import type { OverTheLid } from "../../props/over-the-lid";
 import { bagBeside } from "./dropped-bag";
 import { MOSSLOTH } from "./first-knock-stage";
+import { ALONG, lettersAt } from "./letters-on-table";
 import { PEEK } from "./peeking";
 
 const FEET = 612;
@@ -39,9 +40,6 @@ const pyrandaX = (t: number) =>
 /** Its flame, never quite still. */
 const flickers = (t: number) =>
   1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7);
-/** All that is on the table is so much nearer to where the last scene had it than
- *  he first listened (lid-poses.ts). */
-const ALONG = 15;
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
   const stops = bump(t, 8, 8.6);
@@ -251,9 +249,7 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       peekAt: (t) =>
         1 - ease(t, PEEK.unrolls[0] - 0.13, PEEK.unrolls[0] - 0.02),
       nutAt,
-      // (Just past the edge of the first picture, not a sliver of them in it.)
-      postAt: (t) =>
-        t < PEEK.toEar ? undefined : { ...POST_AT, x: POST_AT.x + ALONG },
+      postAt: lettersAt,
       snapsAt: (t) =>
         t < PEEK.toEar
           ? []
