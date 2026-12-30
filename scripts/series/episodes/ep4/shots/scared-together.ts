@@ -208,7 +208,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
   },
   {
     shot: 48,
-    lens: facing(25.78, 2.2, { y: MIDDLE.y, feet: 1160, down: ABOVE }),
+    lens: facing(25.83, 2.4, { y: MIDDLE.y, feet: 1160, down: ABOVE }),
     staged: (props) => {
       const { things, ...set } = setOfStanding(props, { frost: 0 });
       return {
@@ -225,19 +225,19 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
   {
     // Its cheek on the lid's edge; the ice clears, cracks, and a corner sinks.
     shot: 49,
-    lens: facing(25.55, 3.3, { y: MIDDLE.y, feet: 1080, down: 14 }),
+    lens: facing(25.4, 3.44, { y: MIDDLE.y, feet: 1080, down: 14 }),
     staged: (props) => onTheWindow(props, { sunk: 5, glows: 1.6 }),
   },
   {
     // The crack closes like a zipper.
     shot: 50,
-    lens: facing(25.8, 2.6, { y: MIDDLE.y, feet: 1060, down: 14 }),
+    lens: facing(25.86, 2.44, { y: MIDDLE.y, feet: 1060, down: 14 }),
     staged: (props) => onTheWindow(props, { healed: 0.6, glows: 1.4 }),
   },
   {
     // Glacelle never left; Mossloth sinks forward behind them.
     shot: 51,
-    lens: facing(25.75, 2.8, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
+    lens: facing(25.86, 2.44, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
     staged: (props) => {
       const set = setOf(props, { frost: 0, melted: WINDOW });
       return {

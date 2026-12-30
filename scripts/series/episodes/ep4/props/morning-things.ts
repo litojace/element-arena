@@ -60,11 +60,16 @@ export const puddle =
       near: nearOf(lens, x, y) - 0.4,
     },
   ];
+/** In its block it hung a little over the foot: on the ice, it lies. */
+const IN_ITS_BLOCK = 0.048;
 export const sandwichAt =
   (sandwich: Picture, spot: Spot): Thing =>
   (lens) => [
     shadowUnder(lens, { ...spot, up: 0 }, [46, 14]),
-    upright(lens, sandwich, { at: { ...spot, up: 0 }, spared: SPARED }),
+    upright(lens, sandwich, {
+      at: { ...spot, up: -IN_ITS_BLOCK },
+      spared: SPARED,
+    }),
   ];
 
 /** One enormous arm, white in the frost, two rows of rings along it: from the

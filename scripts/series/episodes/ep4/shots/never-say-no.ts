@@ -144,7 +144,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
   },
   {
     shot: 41,
-    lens: facing(P.x + 0.02, 1.4, { y: P.y, feet: 1180, down: ABOVE }),
+    lens: facing(P.x + 0.08, 1.5, { y: P.y, feet: 1180, down: ABOVE }),
     staged: () => {
       const { box, things } = stands();
       return {
@@ -165,7 +165,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
   {
     // Back to back; the fog lifts, and there are the stars.
     shot: 42,
-    lens: facing(25.2, 3, { y: MIDDLE.y, feet: 1130, down: LOW }),
+    lens: facing(25.43, 3.3, { y: MIDDLE.y, feet: 1130, down: LOW }),
     staged: () => {
       const { box, things } = stands(LOW);
       return {

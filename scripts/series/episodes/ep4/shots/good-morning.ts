@@ -150,14 +150,14 @@ export const GOOD_MORNING: readonly LakeShot[] = [
   {
     // One tiny bite after nine winters.
     shot: 58,
-    lens: facing(24.5, 2.44, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
+    lens: facing(24.44, 2.42, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
     staged: ({ sandwich }) => ({
       ...morning(ABOVE),
       who: [
         {
           // Up, and stretching.
           ...{ id: "voltkit", facing: "down", mouth: "shut" },
-          at: { x: P.x - 0.62, y: P.y - 1.1, up: 0 },
+          at: { x: P.x - 0.67, y: P.y - 1.1, up: 0 },
           // (Its tail is behind it, clear of Pyranda's nose.)
           ...{ arms: both(FRONT.up), without: ["tail"] },
           act: (s) => s.shut(1),

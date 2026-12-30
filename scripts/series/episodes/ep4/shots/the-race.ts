@@ -126,7 +126,7 @@ export const THE_RACE: readonly LakeShot[] = [
   },
   {
     shot: 30,
-    lens: facing(-1.98, 2.3, { y: -1.6, feet: 1120, down: 5 }),
+    lens: facing(-1.88, 2.6, { y: -1.6, feet: 1120, down: 5 }),
     staged: ({ hatArt }) => ({
       noNose: true,
       who: [

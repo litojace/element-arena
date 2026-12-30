@@ -72,7 +72,7 @@ export const chalkOnMoss: DrawsOn = ({ c, p }) => {
       y = Math.sin(a) * far * MOSS.high,
       size = 0.22 + r() * 0.62;
     // (The snail is to be seen.)
-    if (Math.hypot(x + MOSS.x - SHELL.x, y - MOSS.up + SHELL.up - 3) < 6.4)
+    if (Math.hypot(x + MOSS.x - SHELL.x - 3, y - MOSS.up + SHELL.up - 3) < 8.4)
       continue;
     c.fillStyle = `rgba(255,255,255,${0.45 + r() * 0.5})`;
     c.beginPath();
