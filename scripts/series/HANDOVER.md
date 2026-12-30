@@ -135,6 +135,15 @@ Then a fresh look: the final file from its first frame, as somebody who has
 never seen it. List everything odd before sending it on, with the shots looked
 at and what could not be checked.
 
+## Scene by scene (the owner's way of working from 30 December)
+
+A small draft of the whole film first, for story, places, pace and faces. Then
+one scene of 10 to 20 s at a time: finished, checked, seen, and locked after
+the owner's yes. A locked scene is never filmed again, whatever changes in the
+engine. Episode 2 is the first made so: steps, tools, log and the actions
+there are in [docs/series/episode-2-scenes.md](../../docs/series/episode-2-scenes.md);
+locks in `scene-locks.ts`.
+
 ## State
 
 **27 Dec 2026, 2:44 PM PT: the script and the voices are approved. The film is
