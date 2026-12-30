@@ -47,8 +47,12 @@ export interface ArmSeen {
    *  torso, 0 to 1. */
   elbowOut?: number;
   /** From the front: of the spots where the torso's side crosses the upper
-   *  arm, how many show that side's line, 0 to 1. None if none can be seen. */
+   *  arm, how many show that side's line, 0 to 1. None if none can be seen, and
+   *  none of an arm that reaches: it covers that side. */
   sideLine?: number;
+  /** From the front, one that reaches toward us onto a lid: it grows out of the
+   *  shoulder before its body (props/open-shoulder.ts). */
+  reaches?: boolean;
   /** Spots of it that lie over the head. */
   overFace: number;
   /** From the side, the far one: spots of it that lie over the torso. */
@@ -275,12 +279,14 @@ export async function measureBuild(
         overScarf: armOverScarf(studio, p, { pose, alone, whole }),
         offJoint: Math.hypot(arm.from.x - joint.x, arm.from.y - joint.y) / size,
         elbowOut: fromUs ? elbowOut(arm, torso) : undefined,
-        sideLine: fromUs
-          ? sideLine(arm, middle, {
-              ...{ torso, alone, whole },
-              hidden: [head, bag, scarf].filter((look) => !!look),
-            })
-          : undefined,
+        reaches: fromUs && !!pose.overEdge,
+        sideLine:
+          fromUs && !pose.overEdge
+            ? sideLine(arm, middle, {
+                ...{ torso, alone, whole },
+                hidden: [head, bag, scarf].filter((look) => !!look),
+              })
+            : undefined,
         overFace: forearmSpots(arm).filter((spot) =>
           liesOver(alone, spot, head, whole),
         ).length,
