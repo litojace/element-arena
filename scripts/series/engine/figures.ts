@@ -41,10 +41,11 @@ import { withPlainSide } from "./plain-side";
 import { withRootedWings } from "./film-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { turnOf } from "./turned";
-import { heldFromTheSide } from "./held-mouths";
+import { heldForm } from "./held-mouths";
 import type { MouthForm } from "./lip-shapes";
 import type { SpokenMouth } from "./lip-sync";
 import { speakingHeads, type SpeakingHeads } from "./speaking-heads";
+import { resting } from "./mood-mouths";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
@@ -280,12 +281,14 @@ export async function createFigures(
     };
   };
   /** The head's picture with the mouth it makes in that pose. */
-  const headWith = (id: CharacterId, { mouth, facing }: FigurePose) => {
-    if (mouth === "own") return rigKey(id, facing, "head");
+  const headWith = (id: CharacterId, pose: FigurePose) => {
+    const { facing, mood } = pose;
     const speak = (form: MouthForm) =>
       speakers.get(id)!.speak(textures(), id, facing, form);
-    if (typeof mouth !== "string") return speak(mouth.form);
-    const held = heldFromTheSide(mouth, facing);
+    if (typeof pose.mouth !== "string") return speak(pose.mouth.form);
+    const mouth = resting(pose.mouth, mood);
+    if (mouth === "own") return rigKey(id, facing, "head");
+    const held = heldForm(mouth, { facing, mood });
     return held ? speak(held) : mouths.get(id)!.keyOf(facing, mouth);
   };
   const unseen = (id: CharacterId, part: Part) =>
