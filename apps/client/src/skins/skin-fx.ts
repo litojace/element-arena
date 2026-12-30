@@ -3,7 +3,6 @@ import {
   fxGroundY as groundY,
   groundFlat,
   groundRing,
-  orbit,
   quietRing,
 } from "./fx-ground";
 import { drawEpicSignature } from "./epic-signature-fx";
@@ -17,7 +16,7 @@ import { drawGoldmendFx } from "./goldmend-fx";
 import { crowdBurst } from "./crowd-burst";
 import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
-import { backLayer, runeSeal, sealSide } from "./rune-seal";
+import { runeSeal, sealSide } from "./rune-seal";
 import { sealLift } from "./seal-lift";
 import { voidMoments, voidPlaying } from "./void-moments-fx";
 import { lerpColor } from "./fx-timing";
@@ -434,15 +433,13 @@ function detail(ctx: FxContext, art: SkinArt) {
   }
 }
 
-/** How high the rune shards orbit: under the chin of every champion. */
-const SHARDS_UP = -3;
-
 /**
  * The Void Knights' effects, in each knight's rune colour. Behind the
  * fighter they are drawn from far to near: the rune circle on the floor, the
  * scene of its moment (a gate, a greatsword, a strike), then what its back
- * wears, which no scene covers (tests/unit/mythic-back-light.test.ts). In
- * front of it a strike rises further out than its shards, so over them.
+ * wears at Stage III, a turning rune seal, which no scene covers
+ * (tests/unit/mythic-back-light.test.ts). Nothing orbits the knight: it hid
+ * the wings and the weapon's grip (owner, 30 Dec).
  */
 function voidKnight(ctx: FxContext, art: SkinArt, stage: number) {
   const knight = art.mythic ? VOID_KNIGHTS[art.mythic] : undefined;
@@ -452,9 +449,12 @@ function voidKnight(ctx: FxContext, art: SkinArt, stage: number) {
   const playing = voidPlaying(ctx, stage),
     lift = stage >= 3 ? sealLift(ctx, playing.any) : 0;
   knightFloor(ctx, stage, color, hot);
-  if (stage >= 3) sealAndShards(ctx, "front", color, hot, lift);
+  const seal = (side: "behind" | "front") => {
+    if (stage >= 3 && sealSide(ctx) === side) runeSeal(ctx, color, hot, lift);
+  };
+  seal("front");
   voidMoments(ctx, art, playing);
-  if (stage >= 3) sealAndShards(ctx, "behind", color, hot, lift);
+  seal("behind");
 }
 
 /**
@@ -522,38 +522,6 @@ function knightFloor(
           cy + Math.sin(a) * r1 * flat,
         );
     }
-  }
-}
-
-/**
- * Stage III: a rune seal turns behind its shoulders and rune shards orbit it.
- * One side of the fighter at a time, `behind` it or in `front`: its moments
- * are drawn between the two (voidKnight).
- */
-function sealAndShards(
-  ctx: FxContext,
-  side: "behind" | "front",
-  color: number,
-  hot: number,
-  lift: number,
-) {
-  const { sc } = ctx,
-    layer = side === "front" ? ctx.g : backLayer(ctx);
-  if (sealSide(ctx) === side) runeSeal(ctx, color, hot, lift);
-  // Three rune shards orbit at the hips, clear of the chin.
-  for (let i = 0; i < 3; i++) {
-    const o = orbit(ctx, i, 3, 1100, 32, 6, SHARDS_UP);
-    if (o.front !== (side === "front")) continue;
-    const s = 3.4 * sc;
-    layer.fillStyle(color, 0.3).fillCircle(o.x, o.y, s * 1.8);
-    layer
-      .fillStyle(0x1a1028, 1)
-      .fillTriangle(o.x, o.y - s * 1.5, o.x + s, o.y, o.x - s, o.y)
-      .fillTriangle(o.x, o.y + s * 1.5, o.x + s, o.y, o.x - s, o.y);
-    layer
-      .lineStyle(1.1 * sc, hot, 0.95)
-      .strokeTriangle(o.x, o.y - s * 1.5, o.x + s, o.y, o.x - s, o.y)
-      .strokeTriangle(o.x, o.y + s * 1.5, o.x + s, o.y, o.x - s, o.y);
   }
 }
 

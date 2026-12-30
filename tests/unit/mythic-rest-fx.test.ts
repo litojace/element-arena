@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { drawGoldmendFx } from "../../apps/client/src/skins/goldmend-fx";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
 import { RUNES, runeSeal } from "../../apps/client/src/skins/rune-seal";
@@ -13,7 +14,7 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 /**
  * What a Mythical wears in light at rest (owner, 26 Dec): a ring at its feet
  * from Stage I, a plain ring of runes on a Void Knight's back, motes that
- * never cross a face, and shards clear of the chin.
+ * never cross a face, and nothing that orbits a knight (owner, 30 Dec).
  */
 type Call = { name: string; args: unknown[] };
 function recorder() {
@@ -101,16 +102,19 @@ describe("a Mythical's light at rest", () => {
     ).toEqual([2, 4]);
   });
 
-  it("keeps a Void Knight's shards at the hips, under every chin", () => {
-    const tops: number[] = [];
-    for (let now = 0; now < 7_000; now += 100) {
-      const r = rest({ now, ambient: false });
-      drawSkinFx(r.ctx, SKIN_ART["voltkit-stormcrown"], 3);
-      for (const c of [...r.front, ...r.behind])
-        if (c.name === "strokeTriangle") tops.push(c.args[1] as number);
-    }
-    expect(tops.length).toBeGreaterThan(0);
-    expect(Math.min(...tops)).toBeGreaterThan(FEET_Y - 16);
+  it.each(
+    CHAMPION_SKINS.filter((s) => s.collection === "void").map((s) => s.id),
+  )("has nothing orbit %s at Stage III, from any side", (skin) => {
+    for (const angle of [Math.PI / 2, -Math.PI / 2, 0, Math.PI])
+      for (let now = 0; now < 7_000; now += 100) {
+        const r = rest({ now, angle, ambient: false });
+        drawSkinFx(r.ctx, SKIN_ART[skin], 3);
+        // Only the shards were outlined triangles: the armor's glints are
+        // filled ones, the seal and the floor lines and ellipses.
+        expect(
+          [...r.front, ...r.behind].filter((c) => c.name === "strokeTriangle"),
+        ).toEqual([]);
+      }
   });
 
   it("draws the seal of runes only: no closed shape, no triangle", () => {
