@@ -1,0 +1,87 @@
+# Episode 4, "Thin Ice": where it stands
+
+Paused on 29 Dec 2026, about 11 PM PT, on the lead's word: films are now made
+as a moving draft first, then in scenes of 15 to 20 s that are approved and
+locked one by one. Episode 2 tries it first. The rules for every episode are in
+[the series' handover](../../HANDOVER.md); this page is episode 4's alone.
+
+## What there is
+
+- **Code:** a clip for every shot but the name card (2), in `clips/`; a test
+  holds them against the cut (`tests/unit/series-ep4-clips.test.ts`).
+- **Pictures:** `shots/*.jpg`, a still for every shot, drawn 8:45 to 9:05 PM PT.
+  Later changes aren't in them: 24, 27, 28, 48, 52, 53, 57. `film/pictures/`:
+  first and last frames of 1 to 27 (`first-and-last-1` to `-3`), and newer ones
+  of 25, 27, 28, 29, 52, 53, 58 (`first-and-last-again`).
+- **Tables:** `plan/shots.md` (who, where, paws, eyes), `plan/cut.ts` (times).
+- **Approved by the lead:** first and last frames of 1 to 23 and 26; the deep
+  bow of 48.
+
+## Clips: looked at or not
+
+Looked at as strips, 5 frames a second, never at full speed with sound.
+
+| Shots                                    | State                                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| 1, 3 to 13, 16, 18, 19, 22, 23, 26       | Filmed in part or whole; their first and last frames approved                        |
+| 14, 15, 17, 20, 21                       | Only their first and last frames were seen, approved                                 |
+| 29 to 33, 36 to 44, 46, 48, 54 to 56, 59 | Whole clip seen, good                                                                |
+| 45, 47, 60                               | Seen as small strips, good; 47 has a brown speck in the lower left corner to look at |
+| 24, 25, 27, 28, 52, 53, 57, 58           | Changed after they were filmed (below)                                               |
+| 34, 49                                   | Only their first few frames were drawn, not looked at                                |
+| 35, 50, 51                               | Never filmed                                                                         |
+
+## The lead's three points on 24 to 27
+
+1. **The chestnut bag** stands where Pyranda left it in 24 (`BAG_LEFT` in
+   `shots/what-if-cold.ts`), and is drawn in 27, the only later shot of the race
+   known to show that place (25 and 28 end right of it). The council's table has
+   it stay there until 44, where Pyranda has fetched it, unseen, late at night.
+   Not told to the council yet.
+2. **25:** Pyranda comes over the lid facing the way it flies, lands at 0.2 s
+   and turns to the box by way of us until 0.36 s. First and last frame seen,
+   the turn itself not.
+3. **27:** the box goes out to the left before the bag and Voltkit, who hops,
+   turns after it and keeps looking there. Glacelle and Pyranda look left too;
+   Mossloth sleeps. First and last frame seen, the way out not.
+
+## Changed, not drawn since
+
+- **28:** Voltkit's start is moved left, so that only its tail leaves the
+  picture and the edge no longer cuts its face.
+- **53:** the chalk was measured in the wrong unit and wrote beside the number.
+  It touches it now (seen in the last frame, and tested), but covered the
+  finished 6: so it goes away behind the leaves from 3.25 to 3.8 s, with the
+  very dark shape of the script behind it (`chalkShade`). See that this can't be
+  made out at normal brightness, and that the 6 reads.
+- **57:** the hat floated onto the head with no paw near it. Now a flick from
+  below throws it, and it lands there.
+
+## Open
+
+- **The hat keeps one size (48):** as drawn now (`DRAWN_IN` 0.6 in
+  `props/bobble-hat.ts`) it still grows by a tenth from the head to the lid, and
+  in 57 from the lid to the head by two thirds, because its worn front is that
+  much larger than its worn side. 48 was last looked at with the older 0.74.
+- **27 and 28, the tail light:** the check called Pyranda's 4.8 behind its
+  body in 5 to 6 frames. The tail's bends were changed after that; 28 now has 0
+  wrong, 27 hasn't been checked again.
+- **58** turns Pyranda from the box to Glacelle by way of us; only its first and
+  last frames were seen. **52** lets Glacelle drift off to the right.
+- **Print in the ice:** it is there from 56 on, but 57 to 59 don't show it. A
+  question for the council.
+- **Jumps:** `film/check-jumps.mts` against the council's table last ran before
+  these changes. What it still names from 28 on is by design in the race; not
+  judged: Pyranda 0.4 further off in 53 than in 51 and 55, out of the picture.
+- **A test that isn't ours:** `tests/unit/series-sound-script.test.ts` had one
+  failure when this branch was made from episode 3's. The other `series-` tests
+  were not run again after the last merge.
+- **Memory:** a filming run takes about 5 GB; with more than two at once, or
+  with a type check beside them, the page is killed ("its page crashed").
+
+## Next step
+
+Wait for the lead. Then, in the new way: a moving draft of the whole cut from
+these clips, and its scenes one by one. Before that, draw the shots under
+"Changed, not drawn since" and the five that weren't looked at, one run at a
+time, then the jumps again.

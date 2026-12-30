@@ -37,7 +37,8 @@ import { onWay, stepOver } from "./on-its-way";
 const GLIDES = 0.25;
 
 /** All fours at once, and it gets nowhere. Voltkit is off already. */
-const PADDLES = 21;
+const PADDLES = 21,
+  OUT_OF_IT = 12.1;
 const SCRABBLES: LakeClip = {
   shot: shotOf("28"),
   faces: { voltkit: [{ from: 0, mood: "normal" }] },
@@ -47,15 +48,18 @@ const SCRABBLES: LakeClip = {
       from = mossloth.at.x,
       x = mix(from, from + 0.25, steps),
       swap = 0.5 - 0.5 * Math.cos(t * PADDLES),
-      off = { x: 13 - 8 * t, y: BEFORE - 0.3, up: 0 };
+      // (Only its tail is left in the picture.)
+      off = { x: 12.55 - 8 * t, y: BEFORE - 0.3, up: 0 };
     return {
       lens: facing(14.62, 3.4, { y: BEFORE, feet: 1090, down: ABOVE }),
       things: [
         ...things,
-        ...(off.x > 11.6 ? [glides({ ...off, x: off.x + 0.28 }, "left")] : []),
+        ...(off.x > OUT_OF_IT
+          ? [glides({ ...off, x: off.x + 0.28 }, "left")]
+          : []),
       ],
       who: [
-        ...(off.x > 11.6
+        ...(off.x > OUT_OF_IT
           ? [
               {
                 ...{ id: "voltkit", facing: "left", at: off },

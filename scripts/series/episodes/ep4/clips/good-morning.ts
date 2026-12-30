@@ -12,7 +12,7 @@ import { armAgainstIce } from "../cast/ink-from-below";
 import { DOOR } from "../lake/map";
 import { facing } from "../lake/views";
 import { HAT_WORN, hatLies } from "../props/bobble-hat";
-import { chalkDust, chalkOnMoss, chalkStub } from "../props/chalk";
+import { chalkDust, chalkOnMoss, chalkShade, chalkStub } from "../props/chalk";
 import { heartLights } from "../props/heart-lights";
 import { holdsSandwich, sandwichAt, snowCap } from "../props/morning-things";
 import { snowHeap } from "../props/snow-heap";
@@ -49,11 +49,13 @@ import { onWay, walkOver } from "./on-its-way";
 import { breathesAsleep } from "./scared-together";
 
 /** It lies on the lid's edge, stands up, comes down on the wood, rubs, writes,
- *  and stands still at the end of the line. */
+ *  and is gone behind the leaves: the new number stands there alone. */
 const CHALK = {
-  ...{ stands: 0.8, up: 1.05, there: 1.3 },
-  ...{ rubs: 1.3, rubbed: 1.8, writes: 2, written: 3.1 },
-} as const;
+    ...{ stands: 0.8, up: 1.05, there: 1.3 },
+    ...{ rubs: 1.3, rubbed: 1.8, writes: 2, written: 3.1 },
+    ...{ leaves: 3.25, gone: 3.8 },
+  } as const,
+  UNDER_THE_LEAVES = onFront(54, 24);
 const NOBODY: LakeClip = {
   shot: shotOf("53"),
   rewrites: true,
@@ -74,12 +76,18 @@ const NOBODY: LakeClip = {
               return { x: mix(from.x, to.x, k), y: mix(from.y, to.y, k) };
             })(),
       wood = onFront(on.x, -on.y),
-      at = {
+      back = ease(t, CHALK.leaves, CHALK.gone),
+      writes = {
         ...wood,
         x: mix(ON_THE_LID.x, wood.x, there),
         up:
           mix(ON_THE_LID.up, wood.up, there) +
           0.05 * bump(t, CHALK.up, CHALK.there),
+      },
+      at = {
+        ...writes,
+        x: mix(writes.x, UNDER_THE_LEAVES.x, back),
+        up: mix(writes.up, UNDER_THE_LEAVES.up, back),
       },
       turn = mix(mix(84, 16, up), 28, there),
       dust = ease(t, CHALK.rubs, CHALK.rubs + 0.3),
@@ -96,7 +104,12 @@ const NOBODY: LakeClip = {
       }),
       things: [
         ...(still.things ?? []).slice(0, -1),
-        chalkStub(at, turn),
+        ...(back < 1
+          ? [
+              chalkShade(UNDER_THE_LEAVES, at, up * (1 - back)),
+              chalkStub(at, turn),
+            ]
+          : []),
         ...(dust > 0.05
           ? [chalkDust(onFront(24, mix(24, 13, falls)), 6 + 8 * falls)]
           : []),

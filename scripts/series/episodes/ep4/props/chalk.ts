@@ -31,6 +31,8 @@ const paintStub = () =>
     c.ellipse(0, -9.7, 1.5, 0.55, 0, 0, 7);
     c.fill();
   });
+/** Its upper end from its worn one, as it leans when it writes. */
+const STUB_TOP = { x: 4, y: -7.5 } as const;
 export const chalkStub =
   (at: Place, turn: number): Thing =>
   (lens) => [
@@ -38,6 +40,25 @@ export const chalkStub =
       ...{ at, turn, layer: 190, spared: { share: 0.9, by: [1.05, 1, 1] } },
     }),
   ];
+/** The dark under the leaves reaches from `from` as far as the stub that stands
+ *  at `to`, `deep` of it: a shade on the wood, no more. */
+export const chalkShade = (from: Place, to: Place, deep: number): Thing => {
+  const x = (to.x - from.x) * 100 + STUB_TOP.x,
+    y = -((to.up ?? 0) - (from.up ?? 0)) * 100 + STUB_TOP.y,
+    art = drawnAt({ x: -40, y: -40, w: 60, h: 70 }, 12, (c) => {
+      c.filter = "blur(9px)";
+      c.fillStyle = c.strokeStyle = `rgba(24,14,22,${0.62 * deep})`;
+      c.lineWidth = 3.4;
+      c.lineCap = "round";
+      c.beginPath();
+      c.ellipse(0, 0, 6.5, 8, 0.2, 0, 7);
+      c.moveTo(-3, 0);
+      c.quadraticCurveTo(x * 0.6, y - 2, x, y);
+      c.fill();
+      c.stroke();
+    });
+  return (lens) => [upright(lens, art, { at: from, layer: 188 })];
+};
 /** White dust that sinks from there, `tall` cm of it. */
 export const chalkDust = (at: Place, tall: number): Thing => {
   const art = drawnAt({ x: -14, y: -2, w: 28, h: tall + 4 }, 16, (c) => {
