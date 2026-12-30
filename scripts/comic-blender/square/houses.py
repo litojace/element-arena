@@ -9,6 +9,7 @@ import houses
 import kit
 from vale.props import dark, stone, wood
 
+from roofing import tiled_roof
 from stonework import courses, mortar, trim
 from trails_end.things import field_stone
 
@@ -76,8 +77,8 @@ def doorway(s, o, open_, y):
             w = 0.085 if j % 2 else 0.105
             s.use(stone(1) if j % 2 else trim()).box((side * (DOOR_HALF + w / 2), y + 0.045, DOOR_SPRING * (j + 0.5) / 3), (w, 0.19, DOOR_SPRING / 3 - 0.008), 0.010)
     s.use(field_stone()).box((0, y - 0.10, 0.012), (0.50, 0.26, 0.05), 0.014)  # its step
-    if open_:  # swung right back against the wall
-        s.move((-DOOR_HALF, y - 0.055, 0.03), (0, 0, -math.pi + 0.42))
+    if open_:  # swung out, short of the window's flowers
+        s.move((-DOOR_HALF, y - 0.055, 0.03), (0, 0, -math.pi + 1.2))
     else:
         s.move((-DOOR_HALF, y + 0.05, 0.03))
     leaf(s, o.paint)
@@ -138,8 +139,8 @@ def build(o, awake):
     doorway(s, o, awake and o.open, y)
     for u in (-1, 1):
         window(s, o, u * (DOOR_HALF + w / 2) / 2 * 1.06, 0.50, awake, y - 0.03)
-    make = houses.Make(wall=field_stone(), trim=wood(2), roof=kit.hue(o.tiles, second="#cf7a50", mottle=0.24, grain=18, worn=0.3), ridge=kit.hue("#96452f", worn=0.3), door=wood(), glass=dark(), tile=(0.10, 0.082))
-    houses.gable_roof(s, houses.Size(wide=w, deep=d + 0.06, wall=o.wall, roof=o.roof, eaves=0.10), make)
+    make = houses.Make(wall=field_stone(), trim=wood(2), roof=kit.hue(o.tiles, second="#cf7a50", mottle=0.24, grain=18, worn=0.3), ridge=kit.hue("#96452f", worn=0.3), door=wood(), glass=dark(), tile=(0.125, 0.105))
+    tiled_roof(s, houses.Size(wide=w, deep=d + 0.06, wall=o.wall, roof=o.roof, eaves=0.10), make, older=kit.hue("#8f4634", second=o.tiles, mottle=0.3, grain=18, worn=0.2))
     houses.chimney(s, w * (0.27 if o.unit > 1800 else -0.27), 0.10, o.wall + o.roof * 0.55, 0.46, field_stone(), trim(), thick=0.17)
     return s.mesh()
 

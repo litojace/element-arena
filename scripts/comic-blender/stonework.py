@@ -152,3 +152,28 @@ def broken_column(seed):
     s.use(stone()).ball((0.33, -0.18, 0.03), 0.085, (1.3, 1, 0.8), 2, 0.5)
     s.ball((-0.32, -0.12, 0.02), 0.055, (1.3, 1, 0.8), 2, 0.5)
     return s.mesh()
+
+
+def fallen_drum(seed, end):
+    """A drum of a column lying along x, sunk in the ground to its middle, one
+    flute broken off at the `end` that is seen (1 its right, -1 its left)."""
+    s = kit.Shape(f"fallen-drum{end}", seed)
+    half, r, up = 0.27, 0.185, 0.085
+    s.move((0, 0, up), (0, math.pi / 2, 0))
+    props.shaft(s, -half, half, r, r * 0.97)
+    turns = [i * math.tau / 56 for i in range(57)]
+    for side in (-1, 1):  # its flat ends, fluted round the edge, and the hole its pin sat in
+        rows = []
+        for size, z in ((0.955, 1.0), (0.90, 1.02), (0.17, 1.02), (0.14, 0.78)):
+            flute = [size * r * (1 - (0.10 * abs(math.sin(t * 7)) ** 0.6 if size > 0.5 else 0)) for t in turns]
+            rows.append([(k * math.cos(t), k * math.sin(t), side * half * z) for k, t in zip(flute, turns)])
+        s.use(props.stone(1)).sheet(rows if side > 0 else rows[::-1], smooth=False)
+    s.move()
+    mesh = s.mesh()
+    for v in mesh.vertices:
+        off = math.atan2(-v.co.y, v.co.z - up) - 0.55  # round from its top, toward us
+        near = max(0.0, 1 - abs(off) / 0.34)
+        if near and v.co.x * end > half * 0.9 and math.hypot(v.co.y, v.co.z - up) > r * 0.8:
+            v.co.x -= end * 0.075 * near ** 0.5
+            v.co.y, v.co.z = v.co.y * (1 - 0.13 * near), up + (v.co.z - up) * (1 - 0.13 * near)
+    return mesh

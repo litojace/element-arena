@@ -12,7 +12,7 @@ from kinds import LITTLE, THING
 from vale import props
 
 from standing import Place, lay_ground, pebbles, pine_half, small_woods, sow, under_the_cast
-from stonework import column, ivy, paving
+from stonework import column, fallen_drum, ivy, paving
 from trails_end.ground import END
 
 from .ground import GROUND, HALF, way_x
@@ -22,7 +22,8 @@ CAST = (1000, 2540)
 # The near colonnade: what, across the picture, how far away, its size.
 WHOLE = ((738, 8.05, 0.73), (2520, 8.4, 0.70))
 SNAPPED = ((1116, 8.75, 0.70), (2880, 8.05, 0.66))
-DRUMS = ((907, 8.15, 0.62, 0.35), (2268, 8.6, 0.80, -0.30))
+# (Which end is toward us, 1 its right, and its turn.)
+DRUMS = ((907, 8.15, 0.80, 1, -0.42), (2268, 8.6, 1.02, -1, 0.46))
 # The far row, clear of the near ones, which would leave a sliver of it.
 FAR_ROW = ((1310, 25.0, 0.80, False), (1455, 26.0, 0.80, True), (2190, 26.0, 0.72, True), (2345, 25.0, 0.80, False), (2700, 25.5, 0.80, False))
 
@@ -47,8 +48,8 @@ def colonnade(p):
         p.stand(column, i + 1, u, away, k, 0.10 - 0.2 * i, sink=0.02)
     for i, (u, away, k) in enumerate(SNAPPED):
         p.stand(snapped, i + 1, u, away, k, 0.3 * i, sink=0.02)
-    for i, (u, away, k, turn) in enumerate(DRUMS):
-        p.stand(props.drum, i + 1, u, away, k * 1.25, turn)
+    for i, (u, away, k, end, turn) in enumerate(DRUMS):
+        p.stand(lambda seed, end=end: fallen_drum(seed, end), i + 1, u, away, k, turn)
     for i, (u, away, k, broken) in enumerate(FAR_ROW):
         p.stand(snapped if broken else column, i % 2 + 1, u, away, k, 0.2 * i, sink=0.02)
 
