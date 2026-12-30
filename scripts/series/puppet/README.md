@@ -36,7 +36,8 @@ behind the place's plane it is (below 0: nearer to us).
   rig units instead (`room`: right of the eye, away from us, up): `ground`,
   `bench`, `step` and `cake` have a `size` there, a `tank` is `wide` (half) and
   `up`, and `box` a `tilt`, how
-  high its `lid` is and how far that stands `over` its ends.
+  high its `lid` is and how far that stands `over` its ends, both in the box's
+  own units, two to a rig unit. It is always as deep as the film's (45 rig units).
 - `figure`: `who` (`voltkit`, `pyranda`, `cindrake`, `mossloth`, `coilemur`, `shadopus`), how big it is `drawn`, its `neck`, how `body` and `head`
   `lean`, `bow` and `turn`, which way it `faces`.
 - `paws`, `feet`, `ears`: a `film` spot, a `body` spot (rig units from the

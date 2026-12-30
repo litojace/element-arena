@@ -15,6 +15,7 @@ from mathutils import Matrix, Vector
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import checks
+import things
 from body import BUILDS, Figure
 from chain import SHARPEST as SHARPEST_JOINT
 from chain import through_itself, wind
@@ -156,6 +157,16 @@ class ATentacle(unittest.TestCase):
         rude["figures"][0]["paws"]["R"] = {"body": [0, -36, -2], "elbow": [1, -1, 0]}
         found = work_out(rude)[3]["crosses"]
         self.assertIn({"arm": "forearmR", "face": "snout"}, found)
+
+
+class TheBox(unittest.TestCase):
+    def test_is_as_deep_as_the_films_and_never_told_otherwise(self):
+        view = FilmView("room", {"middle": [0, 45], "wide": 100})
+        parts = things.box(view, {"room": [0, -22.5, 0]})[0]
+        wood = next(part for part in parts if part.name == "box").points / view.true
+        self.assertAlmostEqual(np.ptp(wood[:, 1]), 45, delta=0.1)
+        with self.assertRaisesRegex(ValueError, "leave out `deep`"):
+            things.box(view, {"room": [0, 0, 0], "deep": 45})
 
 
 class PassingThrough(unittest.TestCase):

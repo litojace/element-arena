@@ -106,8 +106,11 @@ def floor(view, it):
 
 
 def box(view, it):
-    """`lid` is how high the lid is, `over` how far it stands out before and behind."""
-    half, tall, deep = 50, 58, it.get("deep", 90)
+    """In the box's own units, two to a rig unit: `lid` is how high the lid is,
+    `over` how far it stands out before and behind."""
+    if "deep" in it:
+        raise ValueError(f"A box is always as deep as the film's: leave out `deep`, {it['deep']}")
+    half, tall, deep = 50, 58, 90
     lid, over = it.get("lid", 12), it.get("over", 0.5)
     parts, faces = _block("box", WOOD, (-half, 0, 0), (half, deep, tall))
     low, high = (-half - 3, -over, tall), (half + 3, deep + over, tall + lid)

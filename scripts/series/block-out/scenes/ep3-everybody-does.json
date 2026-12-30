@@ -1,8 +1,17 @@
 {
   "about": "Episode 3, 40: Coilemur on a low seat (18 of its 85 high), the box against it, its tail limp on the wet floor. In rig units",
-  "eye": { "to": [6, 22, 26], "off": 260, "aside": 0, "far": 1500 },
+  "eye": {
+    "to": [6, 22, 26],
+    "off": 260,
+    "aside": 0,
+    "far": 1500
+  },
   "air": 0.6,
-  "light": { "aside": -150, "up": 50, "power": 2 },
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
   "things": [
     {
       "name": "floor",
@@ -25,12 +34,15 @@
       "pose": "scenes/coilemur-seated.json",
       "at": [0, 0, 0],
       "without": ["tail"],
-      "onHead": { "left eye": [-13, -21.5, 3.4], "right eye": [13, -21.5, 3.4] }
+      "onHead": {
+        "left eye": [-13, -21.5, 3.4],
+        "right eye": [13, -21.5, 3.4]
+      }
     },
     {
       "name": "box",
       "shape": "the box",
-      "at": [0, 31.5, 0],
+      "at": [0, 36.5, 0],
       "times": 0.5,
       "spots": {
         "number top": [25.6, 37, 55],
@@ -62,10 +74,30 @@
     "tail": ["tail root", "tail tip"]
   },
   "tries": {
-    "05": { "eye": { "above": 5 } },
-    "15": { "eye": { "above": 15 } },
-    "25": { "eye": { "above": 25 } },
-    "35": { "eye": { "above": 35 } },
-    "45": { "eye": { "above": 45 } }
+    "05": {
+      "eye": {
+        "above": 5
+      }
+    },
+    "15": {
+      "eye": {
+        "above": 15
+      }
+    },
+    "25": {
+      "eye": {
+        "above": 25
+      }
+    },
+    "35": {
+      "eye": {
+        "above": 35
+      }
+    },
+    "45": {
+      "eye": {
+        "above": 45
+      }
+    }
   }
 }
