@@ -198,7 +198,8 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("box-knock", KNOCKS[1], 1),
     one("box-knock", KNOCKS[2], 2),
   ],
-  "45": [one("rustle", 0.05, "far", { for: 0.35 })],
+  // (As Pyranda scoots back from it.)
+  "45": [one("rustle", 0.17, "far", { for: 0.38 })],
   "46": all("pats", [0.1, 0.39, 0.69, 0.95], "under"),
   "47": [
     one("sleep-breath", 0, "under", { for: 2.4 }),
