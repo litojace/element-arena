@@ -1,29 +1,40 @@
 /** Shots 35 and 36: the one who didn't try has it. From here on the box stands
  *  in the exact middle of the lake, Mossloth at its right end. */
-import { arm, both } from "../../../engine/arm-poses";
+import { both } from "../../../engine/arm-poses";
 import { bows, leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { facing } from "../lake/views";
+import { armOver } from "../props/arm-over";
 import { REEDS_IN } from "../props/race-finds";
 import { boxStands } from "./box-stands";
 import { ABOVE } from "./last-door";
 import type { LakeShot } from "./shot";
 import { walks } from "./walking";
 
-const MIDDLE = { x: 26, y: -1.35 } as const;
-const HERE = { ...MIDDLE, up: 0 } as const;
-/** Its near claw behind it, hooked in the rope round the box. */
-const CLAW_IN_THE_ROPE = [
-  arm("armL", { upper: -14, fore: 74 }),
-  arm("armR", { upper: -80, fore: -94 }),
-];
-/** Against the back half of its end: a little further from us than the box. */
-const leaning = (more: Partial<Actor> = {}): Actor => ({
+/** Where the box comes to rest, and stays until the end. */
+export const MIDDLE = { x: 26, y: -1.35 } as const;
+export const HERE = { ...MIDDLE, up: 0 } as const;
+/** Its near elbow up on the lid's end, the forearm along the lid, the claws
+ *  hooked in the rope there; the other arm on its belly. */
+const ELBOW_ON_THE_LID = both(
+  { upper: -14, fore: 74 },
+  { upper: -142, fore: -118 },
+);
+/** Its head sinks forward, its eyes shut so far. */
+export const dozes =
+  (shut: number): Actor["act"] =>
+  (s) => {
+    s.shut(shut);
+    bows(s, 12);
+  };
+/** Its back against the back half of the box's end. */
+export const leaning = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "mossloth", facing: "right", leaves: true, sits: 1 },
   // (Drawn over that end, which it hides the back half of.)
-  ...{ at: { x: MIDDLE.x + 0.46, y: MIDDLE.y - 0.14, up: 0 }, layer: 160 },
+  ...{ at: { x: MIDDLE.x + 0.43, y: MIDDLE.y - 0.14, up: 0 }, layer: 160 },
   mouth: "shut",
-  arms: CLAW_IN_THE_ROPE,
+  ...{ arms: ELBOW_ON_THE_LID, before: [armOver("armR", { solid: true })] },
+  tilt: -10,
   ...more,
 });
 
@@ -34,7 +45,7 @@ export const STOPPED_TRYING: readonly LakeShot[] = [
     staged: () => ({
       ...boxStands({ ...HERE, seen: { view: { above: ABOVE } } }),
       who: [
-        leaning({ act: (s) => s.shut(0.5) }),
+        leaning({ act: dozes(0.5) }),
         {
           ...{
             id: "voltkit",
@@ -59,7 +70,7 @@ export const STOPPED_TRYING: readonly LakeShot[] = [
     lens: facing(26.26, 1.5, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
     staged: () => ({
       ...boxStands({ ...HERE, seen: { view: { above: ABOVE, turn: 13 } } }),
-      who: [leaning({ says: "half", act: (s) => s.shut(0.5) })],
+      who: [leaning({ says: "half", act: dozes(0.5) })],
     }),
   },
 ];

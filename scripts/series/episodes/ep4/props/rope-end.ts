@@ -129,5 +129,15 @@ export const looseRope =
     );
     c.restore();
   };
+/** Pulled taut from the box's right bow to the paws of somebody who hangs on
+ *  it, in cm from the middle of the box's foot. */
+export const tautRope = (from: Pt, to: Pt): Picture =>
+  paintRopeEnd([
+    from,
+    [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 0.8],
+    to,
+    [to[0] + 5, to[1] + 7],
+    [to[0] + 3, to[1] + 15],
+  ]);
 /** And of one that stands alone. */
 export const ropeAtRest = () => (lying ??= paintRopeEnd(LIES));

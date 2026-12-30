@@ -1,5 +1,8 @@
 /** What Voltkit comes back with each time it has flown into something: the
  *  snowman's carrot, a doormat, dry reeds. Drawn in cm on its own head. */
+import type { Place } from "../../ep2/kitchen/lens";
+import { SPARED } from "../../ep3/cast/roof-actors";
+import { upright, type Thing } from "../../ep3/roof/placed-art";
 import type { Pen } from "../../ep2/kitchen/materials";
 import { INK, SEAM } from "../../ep2/kitchen/materials";
 import type { Picture } from "../../../engine/paint";
@@ -153,6 +156,16 @@ export const MAT_ON = {
   right: worn(ART.mat, { x: -1, up: 37, turn: 5 }),
 } as const;
 /** Before its head: they stick out of the ears' openings. */
+/** Pulled out again and dropped: they lie on the ice. */
+export const reedsOnIce =
+  (at: Place): Thing =>
+  (lens) =>
+    ([-86, -98] as const).map((turn, i) =>
+      upright(lens, i ? ART.reedsLeft() : ART.reedsRight(), {
+        ...{ at: { ...at, x: at.x + i * 0.04, y: at.y + i * 0.07 }, turn },
+        spared: SPARED,
+      }),
+    );
 export const REEDS_IN = {
   left: [
     worn(ART.reedsLeft, { x: -10, up: 42, turn: 6 }),

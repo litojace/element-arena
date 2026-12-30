@@ -1,6 +1,7 @@
 /** Every shot that is staged so far, in the film's order. */
 import { EIGHT_ARMS } from "./eight-arms";
 import { LAST_DOOR } from "./last-door";
+import { NEVER_SAY_NO } from "./never-say-no";
 import { SHORE } from "./shore";
 import { FROM_ABOVE } from "./from-above";
 import type { AnyShot } from "./shot";
@@ -16,6 +17,7 @@ export const LAKE_SHOTS: readonly AnyShot[] = [
   ...THE_RACE,
   FROM_ABOVE,
   ...STOPPED_TRYING,
+  ...NEVER_SAY_NO,
 ];
 /** Shot 2 is the series' name, stamped: no scene. */
 export const NAME_SHOT = "02";

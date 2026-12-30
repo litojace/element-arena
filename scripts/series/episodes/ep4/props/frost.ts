@@ -75,6 +75,8 @@ export function paintFrostOnBox(grown: number): Picture {
       ...([FRONT.w + LID.over * 2, LID.tall] as const),
     );
     c.clip(box);
+    // (They are drawn from the right; the breath comes from the left.)
+    c.scale(-1, 1);
     // A white breath on the wood under them, thickest at the corner.
     const reach = 14 + 46 * grown,
       veil = c.createRadialGradient(31, -3, 2, 31, -3, reach);
