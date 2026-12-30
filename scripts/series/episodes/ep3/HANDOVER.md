@@ -16,7 +16,8 @@ Drawn since, all in `proofs/pictures/`:
 
 - Voltkit hugs the box on the upright tail, 3 s (03a2700a41): passed by the LEAD.
 - Pyranda's raincoat as soft cloth: five poses today beside new
-  (`coat-today-new.jpg`) and 3 s moving (`coat-3s.mp4`). Not judged yet. Its
+  (`coat-today-new.jpg`) and 3 s moving (`coat-3s.mp4`). Passed by the LEAD, with
+  the owner now. Its
   shapes are `cast/coat-shapes.ts`, its drawing `props/soft-coat.ts`; every shot
   of this film has it by default.
 
@@ -38,7 +39,10 @@ Open, in the LEAD's order:
    has it.
 5. **The roof floor's reflection** starts a little under what touches it: mend it
    once for the whole floor.
-6. **Coats** the same way for Voltkit (4, 6, 27, 41) and Mossloth (41, 44), and
+6. **Coats**: Pyranda's hem, running, swings about twice as far at each step (it
+   reads as standing open: `HEM_LATE` in `clips/lives.ts`, `RUNS` in
+   `cast/coat-shapes.ts`); look at the coat from behind before a shot uses it.
+   Once the owner says yes, the same way for Voltkit (4, 6, 27, 41) and Mossloth (41, 44), and
    the towel (27).
 7. Coilemur's hat asleep (47) and on the floor.
 8. The story room's tail sample: Pyranda in 5 and 11, Voltkit in 25; then all
