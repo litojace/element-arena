@@ -174,3 +174,25 @@ Looked at: the whole clip at 5 pictures a second, the knocks at 15, the leap, th
 **Good, leave it:** the knocks: word, sound (1.30, 1.80, 2.23, 2.53) and the plank at Mossloth's side all come together, and whoever looks closely can see which side it is; 24, the leap over the box, and the spoon changes paws in the air; 25, mouth open, no smile, lands with nothing; 26, the nut drops from the bag, and Mossloth's eye opens for it.
 
 **Borders:** 20 to 21 and 26 to 27 are right.
+
+## Scene 3, round 2, `be633a3b7`: no must left
+
+Only 18 was filmed again, and only 18 was looked at, at 10 and 15 pictures a second. The paw goes up at 6.5, 6.9, 7.3 and 7.7, down between, and the fourth stays; the ears sink a little. Voltkit ducks behind the box from 7.45, and the flames stand free above it just as the fourth points there. Now one gets from "last one on the left" to the oven without sound. The other "coulds" stay as they are. Not heard. From us it can be locked, once the owner says yes.
+
+## Scene 4, round 2, `be633a3b7`: no must left
+
+Looked at: 21 to 26 at 5 to 12 pictures a second, the bag at 30, the edges enlarged. Not heard.
+
+| Shot   | The three musts                                                                                                                                       |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 22, 23 | One take from 21 to 24, without Voltkit. Cindrake whole, tail and flame, from the first picture to the last. Better than what we asked for: it's calm |
+| 25b    | Flame whole to the last picture                                                                                                                       |
+| 26     | Paws lift the bag from 11.22, it leaves them at 11.35 before its belly, in sight, and flies in a curve to the bench. Tail and flame whole to the end  |
+
+The 9 is free from the landing on, through 24, 25 and 25b. Mossloth's eye now goes from half shut to wide only once, at the first knock.
+
+**Could, new:** 24 to 25, 7.65: nearly the same picture twice, a hand's breadth apart, and it looks like a small jerk. Go on without a cut, or cut a clear step wider.
+
+**Could, as before:** 25b, the handle before the mouth; 25, the end of Voltkit's tail at the edge from 8.8.
+
+**Borders:** 20 to 21 is right (Cindrake shuts its eyes for joy on its way to the box, and has them open on it). 26 to 27 is right, and Voltkit, last seen landing at the end of 25, is where 27 has it. From us it can be locked, once the owner says yes.

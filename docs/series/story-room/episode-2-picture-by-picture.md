@@ -412,7 +412,7 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
 ### 22 · 0:54.6 · 2.70 s
 
-**Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, the same, drawn back a little. **In the picture:** Cindrake, box, Mossloth; Voltkit, whole, at the right.  
+**Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, the same, drawn back a little. **In the picture:** Cindrake, box, Mossloth; Voltkit is off, to the right.  
 **Why now:** It knocks. Everybody freezes. **A stranger thinks:** "It answers! And nobody dares to move."
 
 | Who | Start | End, and how one sees the change |
@@ -429,7 +429,7 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
 ### 23 · 0:57.3 · 2.63 s
 
-**Camera** MEND: the same picture as 22 goes on, no cut nearer. **In the picture:** Cindrake, box, Mossloth; Voltkit, whole, at the right, not a hair moves.  
+**Camera** MEND: the same picture as 22 goes on, no cut nearer. **In the picture:** Cindrake, box, Mossloth; Voltkit is off, to the right.  
 **Why now:** It has its own explanation. **A stranger thinks:** "It thinks the box is butter. Wrong!"
 
 | Who | Start | End, and how one sees the change |
