@@ -7,5 +7,5 @@ PICTURES = {
     "column-top": ("column_top", (1520, 512), 84), "arena-pillar": ("arena_pillar", (1440, 590), 84), "square-door": ("door", (416, 720), 82),
 }
 SOFT = {}
-SHADOW = {"square-pillar": (0.66, 0.955, 0.32, 0.020), "vale-boulder": (0.60, 0.925, 0.38, 0.045), "arena-pillar": (0.875, 0.945, 0.10, 0.022)}
+SHADOW = {"square-pillar": (0.66, 0.955, 0.32, 0.020), "camp-dummy": (0.60, 0.966, 0.27, 0.018), "vale-boulder": (0.60, 0.925, 0.38, 0.045), "arena-pillar": (0.875, 0.945, 0.10, 0.022)}
 OPAQUE = ()
