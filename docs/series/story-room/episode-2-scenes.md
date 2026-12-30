@@ -346,3 +346,13 @@ Only Cindrake from 5.9 to 7.7 (clip) and the borders at 1.00 and 3.70. The leap 
 **Known, no must:** the spoon is in its right paw in the front view, and in the paw nearest to us, its left, from 6.46 on. Our side views are mirrored, and the push that follows, with the spoon in that paw, is approved. The spoon itself doesn't jump in the picture. The same happens in 45. For new shots: ask "which hand?" before a turn is drawn.
 
 **Could, for a next time:** knees tucked at 6.33, straight at 6.36, tucked at 6.46. A front view of the leap with bent knees would keep one body through the turn.
+
+## Scene 6, round 3, `c69c65958`: one must, from the master artist
+
+Looked at: the whole clip at 3 pictures a second; 35 at 13 to 15; 33 and 39 at 7 to 8; the slam (36 to 37), the blast and the landing at 30; bodies enlarged. Not heard, only measured. Not compared with the model.
+
+**The flame in 35: right, the owner's rule is met.** Spark between tail and nut at 7.00, a lick to 7.4, it holds to 7.6, blaze from 7.8: about 0.9 seconds, and the light on floor and body grows with it. In the sound the start is quieter than in round 2 (6.8 to 7.1), and it swells from 7.6.
+
+**Must, 37: Cindrake has no paws.** From 11.19 to 11.63 (film 1:30.96 to 1:31.40), about 14 pictures, both arms go up behind its head, and only the stubs at the shoulders are left. It is the biggest figure in the picture, alone, seen from the front, and it looks as if it had only wings. It is thrown: arms out to the sides, a bit up, cuffs and paws whole beside the head, in front of the wings. The arms at 11.70, in the cloud, are nearly that. **The same at 12.23 to the end of the shot:** the empty paw goes up behind the cheek; in front of it, open, so that one sees that the spoon is gone. We had called that one a "could" twice; it is the same fault, so mend both together.
+
+**No must anywhere else.** Pyranda in 35: arms, legs, both ears, tail with its flame clear of the body, and the arm comes back after the throw. Border 36 to 37 (10.93 to 10.97): the view jumps a little wider just as the nut goes in, and reads as the push of the slam.
