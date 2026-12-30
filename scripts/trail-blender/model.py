@@ -27,6 +27,7 @@ import numpy as np
 from mathutils import Vector
 
 import kit
+from kinds import GLASS
 from camera import UNIT
 
 # How far back the camera stands from what it looks at.
@@ -108,6 +109,8 @@ def passes(stem):
     s.cycles.pixel_filter_type, s.cycles.filter_width = "BLACKMAN_HARRIS", 0.01
     s.render.film_transparent = True
     layer = s.view_layers[0]
+    for o in s.objects:
+        o.hide_render = o.pass_index == GLASS
     for name in ("normal", "ids"):
         m = bpy.data.materials.new("pass-" + name)
         m.use_nodes = True

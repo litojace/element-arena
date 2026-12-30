@@ -101,8 +101,8 @@ class Lawns:
         meadow.sow(self.t, self._paint, self._bare, self._bare, 520_000, tall=0.80, clumps=(0.16, 0.56))
 
     def open(self, x, y):
-        """Whether a point is lawn: no road, water, maze or yard there."""
-        return float(meadow.painted_at(self.t, self._bare, np.array([x]), np.array([y]))[0]) < 0.1
+        """Whether a point is lawn: no road, water, quay, maze or yard there."""
+        return x > quay_x(GROUND.row(y)) + 0.34 and float(meadow.painted_at(self.t, self._bare, np.array([x]), np.array([y]))[0]) < 0.1
 
     def pour(self, spots):
         t = self.t

@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 import lamps
+import meadow
 from camera import GROUND, UNIT
 from decking import boardwalk
 from kinds import LITTLE, THING
@@ -25,6 +26,7 @@ TOP = 110
 TURNS = {"cherry": math.pi, "maple": math.pi, "evergreen": math.pi, "shrub": 0.5, "topiaryCat": 0.25, "stoneLantern": 0.3}
 SHAPES = {"cherry": 5, "maple": 4, "evergreen": 4, "shrub": 3, "rowHouse": 2}
 AFLOAT = ("mooredBoat",)
+FAR_EDGE = 80  # how many rows below its own a thing may stand, where the lawns end
 
 
 def garden_edge(terrain, kinds, width):
@@ -39,24 +41,13 @@ def garden_edge(terrain, kinds, width):
         x = 268.0
         while x < width + 40:
             kind = ("evergreen", "cherry", "evergreen", "maple", "cherry")[int(r.integers(5))]
-            at = seen(terrain, x, row + float(r.uniform(-4, 4)))
+            at = terrain.foot(x, row + float(r.uniform(-4, 4)), FAR_EDGE)
             stand(made[kind][int(r.integers(3))], at, size * float(r.uniform(0.75, 1.2)), float(r.uniform(-3, 3)), THING)
             x += step * float(r.uniform(0.6, 1.5))
     x = 330.0
     while x < width + 90:
-        stand(hedge, seen(terrain, x, 356), (0.62, 0.62, 0.62), 0, THING)
+        stand(hedge, terrain.foot(x, 356, FAR_EDGE), (0.62, 0.62, 0.62), 0, THING)
         x += 110 * float(r.choice((1, 1, 1, 1.35)))
-
-
-def seen(terrain, x, row):
-    """The ground at a place of the picture, or, over the last ground we see,
-    the nearest below it."""
-    for lower in range(0, 80):
-        try:
-            return terrain.foot(min(max(x, 0), terrain.width * UNIT), row + lower)
-        except ValueError:
-            continue
-    raise ValueError(f"gardens: no ground at ({x:.0f}, {row:.0f}) nor 80 rows below")
 
 
 def petals(terrain, lawns, placements):
@@ -71,7 +62,7 @@ def petals(terrain, lawns, placements):
             x, row = float(r.normal(cx, a * 0.6)), float(r.normal(cy, b * 0.7))
             if not (quay_x(row) * UNIT + 30 < x < terrain.width * UNIT and 345 < row < 772):
                 continue
-            px, py, z = seen(terrain, x, row)
+            px, py, z = terrain.foot(x, row, FAR_EDGE)
             if z < LEVEL + 0.03:
                 continue
             q = float(r.uniform(0.014, 0.024))
@@ -81,19 +72,9 @@ def petals(terrain, lawns, placements):
 
 def blooms(terrain, lawns, placements):
     """Moonflowers in drifts over the open lawns, thicker round the ponds."""
-    r = np.random.default_rng(484)
     shapes = [flowers(60 + i, tones, "#4f8068") for i, tones in enumerate((P.MOONFLOWERS, P.MOONFLOWERS[:2], P.MOONFLOWERS[1:]))]
-    drifts = [(float(r.uniform(300, terrain.width * UNIT)), float(r.choice((r.uniform(385, 505), r.uniform(690, 762))))) for _ in range(54)]
-    drifts += [(p["x"] + side * 66 * p["k"], p["y"] - 14) for p in placements if p["kind"] == "lilyPond" for side in (-1, 1)]
-    taken = [(p["x"], p["y"], p["w"] * p["k"] / 2, p["h"] * p["k"]) for p in placements]
-    for cx, cy in drifts:
-        for _ in range(int(r.integers(5, 11))):
-            x, row = float(r.normal(cx, 34)), float(r.normal(cy, 9))
-            if any(abs(x - px) < half + 4 and py - tall < row < py + 5 for px, py, half, tall in taken):
-                continue
-            px, py, z = seen(terrain, x, row)
-            if x > quay_x(row) * UNIT + 34 and lawns.open(px, py):
-                stand(shapes[int(r.integers(3))], (px, py, z), float(r.uniform(0.55, 0.9)), float(r.uniform(-0.5, 0.5)), LITTLE)
+    by_ponds = [(p["x"] + side * 66 * p["k"], p["y"] - 14) for p in placements if p["kind"] == "lilyPond" for side in (-1, 1)]
+    meadow.drifts(terrain, shapes, placements, lawns.open, 54, by_ponds, seed=484)
 
 
 def pads(terrain, lawns):
@@ -129,7 +110,7 @@ def build(layout):
         if p["kind"] == "yardEnd":
             x += props.YARD_PAST * p["k"]
             return x, GROUND.y_at(p["y"]), float(terrain.ground(min(x, terrain.width), GROUND.y_at(p["y"])))
-        return seen(terrain, p["x"], p["y"])
+        return terrain.foot(p["x"], p["y"], FAR_EDGE)
 
     placements = layout["placements"]
     lair = next(p for p in placements if p["kind"] == "yardGate")

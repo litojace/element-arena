@@ -1,7 +1,9 @@
 """Grass over a land: clumps of blades wherever its ground isn't bare."""
 import numpy as np
 
-from camera import GROUND
+from camera import GROUND, UNIT
+from kinds import LITTLE
+from kit import stand
 from noise import smooth, to_linear
 from terrain import NORTH, SOUTH, grass
 
@@ -35,3 +37,20 @@ def sow(terrain, paint, bare, worn, count=330_000, tall=1.0, top=336, seed=31, c
     x, y, near, clump = x[keep], y[keep], near[keep], clump[keep]
     long = (0.035 + 0.115 * near) * (0.6 + 0.9 * clump) * r.uniform(0.7, 1.35, len(x)) * tall
     grass("grass", np.stack([x, y], -1), terrain.ground(x, y), long, to_linear(at(paint, x, y)), seed + 1)
+
+
+def drifts(terrain, shapes, placements, is_open, many, more=(), seed=484, rows=((385, 505), (690, 762)), size=(0.55, 0.9)):
+    """Small flowers (`shapes`) in drifts: `many` of them anywhere on the
+    picture's `rows` before and behind the road, and `more` at given places
+    (x, row). None where `is_open(x, y)` says no, nor under a placed thing."""
+    r = np.random.default_rng(seed)
+    places = [(float(r.uniform(0, terrain.width * UNIT)), float(r.uniform(*rows[int(r.integers(len(rows)))]))) for _ in range(many)]
+    taken = [(p["x"], p["y"], p["w"] * p["k"] / 2, p["h"] * p["k"]) for p in placements]
+    for cx, cy in [*places, *more]:
+        for _ in range(int(r.integers(5, 11))):
+            x, row = float(r.normal(cx, 34)), float(r.normal(cy, 9))
+            if not 0 < x < terrain.width * UNIT or any(abs(x - px) < half + 4 and py - tall < row < py + 5 for px, py, half, tall in taken):
+                continue
+            at = terrain.foot(x, row, 80)
+            if is_open(at[0], at[1]):
+                stand(shapes[int(r.integers(len(shapes)))], at, float(r.uniform(*size)), float(r.uniform(-0.5, 0.5)), LITTLE)

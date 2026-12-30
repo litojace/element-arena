@@ -61,3 +61,30 @@ def boardwalk(terrain, until, bed=BED):
         x += POST_EVERY
     kit.stand(p.mesh(), (0, 0, 0), index=THING)
     return spots
+
+
+def rope_bridge(terrain, x0, x1, sag=0.10, high=0.27):
+    """Planks hung on ropes along the road from x0 to x1, a rope to hold on
+    each side between two posts."""
+    s = kit.Shape("rope-bridge", round(x0 * 10))
+    dip = lambda x: -sag * 4 * (x - x0) * (x1 - x) / (x1 - x0) ** 2
+    n = max(4, round((x1 - x0) / PLANK))
+    for i in range(n):
+        x = x0 + (i + 0.5) * (x1 - x0) / n
+        long = 2 * float(terrain.road_half(x)) * 0.90 + s.rnd.uniform(-0.02, 0.03)
+        s.use(plank(s.rnd.randrange(4))).box((x, float(terrain.road_y(x)), dip(x) + 0.012), ((x1 - x0) / n - 0.012, long, 0.045), 0.007, (s.rnd.uniform(-0.02, 0.02), s.rnd.uniform(-0.02, 0.02), s.rnd.uniform(-0.012, 0.012)))
+    for side in (-1, 1):
+        edge = lambda x: float(terrain.road_y(x)) + side * float(terrain.road_half(x)) * 0.90
+        xs = [x0 + (x1 - x0) * i / 14 for i in range(15)]
+        droop = lambda x: high - 0.10 * 4 * (x - x0) * (x1 - x) / (x1 - x0) ** 2
+        s.use(rope())
+        s.tube([(x, edge(x), dip(x) - 0.012) for x in xs], 0.020, 8)
+        s.tube([(x, edge(x), dip(x) + droop(x)) for x in xs], 0.017, 8)
+        for x in xs[1:-1:2]:
+            s.tube([(x, edge(x), dip(x)), (x, edge(x), dip(x) + droop(x))], 0.008, 6)
+        for x in (x0, x1):
+            s.use(weathered(2)).tube([(x, edge(x), -0.25), (x, edge(x), 0.42)], [0.058, 0.050], 12)
+            s.use(rope())
+            for z in (high - 0.02, high + 0.012, 0.0):
+                s.lathe([(0.056, z - 0.012), (0.068, z), (0.056, z + 0.012)], 14, (x, edge(x), 0), close=False)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)

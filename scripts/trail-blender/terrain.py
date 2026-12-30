@@ -61,13 +61,14 @@ class Terrain:
         u, v, z = i - i0, j - j0, self.z
         return (z[i0, j0] * (1 - u) + z[i0 + 1, j0] * u) * (1 - v) + (z[i0, j0 + 1] * (1 - u) + z[i0 + 1, j0 + 1] * u) * v
 
-    def foot(self, px, row):
+    def foot(self, px, row, lower=0):
         """The point of the ground we see at a place of the picture: where a
-        thing the layout sets there has to stand, whatever the land does."""
-        x = px / UNIT
+        thing the layout sets there has to stand, whatever the land does.
+        Over the last ground we see, the nearest up to `lower` rows below."""
+        x = min(max(px / UNIT, 0), self.width)
         ys = np.arange(SOUTH, NORTH, 0.01, F)
         rows = GROUND.row(ys, self.ground(np.full_like(ys, x), ys))
-        hit = np.nonzero(rows <= row)[0]
+        hit = next((h for h in (np.nonzero(rows <= row + k)[0] for k in range(lower + 1)) if len(h)), ())
         if not len(hit):
             raise ValueError(f"terrain: no ground is seen at ({px:.0f}, {row:.0f})")
         y = float(ys[hit[0]])
@@ -81,19 +82,23 @@ class Terrain:
         return GROUND.row(np.asarray(y), self.z[i, j]) <= crest[i, j] + 1.5
 
     # ---- making it
-    def mesh(self, colours, rock):
+    def mesh(self, colours, rock, *, at=None, floor=None, cliffs=None):
         """The ground in the scene, wearing its picture. The picture's fourth
         channel says where bare rock shows: there its beds are drawn, `rock` =
-        (colour, second colour, how many to a unit)."""
-        x, y = self.grid()
+        (colour, second colour, how many to a unit). `at` moves its points
+        sideways (x, y), `floor` leaves out what lies lower, and under
+        `cliffs` it is all bare rock."""
+        x, y = at or self.grid()
         co = np.stack([x, y, self.z], -1).reshape(-1, 3)
         h, w = self.shape
         i = np.arange(h * w).reshape(h, w)
         faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
-        me = kit.raw_mesh("ground", co, faces, self._material(colours, rock))
+        if floor is not None:
+            faces = faces[self.z.reshape(-1)[faces].min(1) > floor]
+        me = kit.raw_mesh("ground", co, faces, self._material(colours, rock, cliffs))
         return kit.stand(me, (0, 0, 0), index=kinds.GROUND)
 
-    def _material(self, colours, rock):
+    def _material(self, colours, rock, cliffs):
         m = bpy.data.materials.new("ground")
         n = kit.Nodes(m)
         h, w, _ = colours.shape
@@ -106,14 +111,18 @@ class Terrain:
         uv = n.add("VectorMath", {0: at, 1: size, 2: (-self.x0 * size[0], -SOUTH * size[1], 0)}, operation="MULTIPLY_ADD").outputs[0]
         picture = n.add("TexImage", {0: uv}, image=im, extension="EXTEND")
         big = n.add("TexNoise", {"Vector": at, "Scale": 1.1, "Detail": 6}).outputs[0]
-        bed = n.strata(n.add("SeparateXYZ", {0: at}).outputs[2], big, rock[2])
+        high = n.add("SeparateXYZ", {0: at}).outputs[2]
+        bare = picture.outputs[1]
+        if cliffs is not None:
+            bare = n.math("MAXIMUM", bare, n.ramp(high, cliffs - 0.05, cliffs, 1, 0))
+        bed = n.strata(high, big, rock[2])
         stone = n.blend(kit.linear(rock[0]), kit.linear(rock[1]), n.ramp(bed, 0.42, 0.60, 0, 1))
-        col = n.blend(picture.outputs[0], stone, picture.outputs[1])
+        col = n.blend(picture.outputs[0], stone, bare)
         grit = n.add("TexNoise", {"Vector": at, "Scale": 11, "Detail": 7}).outputs[0]
         col = n.add("HueSaturation", {"Color": col, "Value": n.ramp(grit, 0.3, 0.7, 0.92, 1.08)}).outputs[0]
         ao = n.add("AmbientOcclusion", {"Distance": 0.5}, samples=8).outputs["AO"]
         n.set("Base Color", n.blend(col, kit.linear("#3f2a2c"), n.ramp(ao, 0.82, 0.25, 0, 0.6)))
-        rough = n.math("ADD", grit, n.math("MULTIPLY", n.math("MULTIPLY", bed, picture.outputs[1]), 2.4))
+        rough = n.math("ADD", grit, n.math("MULTIPLY", n.math("MULTIPLY", bed, bare), 2.4))
         n.set("Normal", n.add("Bump", {"Height": rough, "Strength": 0.35, "Distance": 0.05}).outputs[0])
         n.set("Roughness", 0.95)
         n.set("Specular IOR Level", 0.12)

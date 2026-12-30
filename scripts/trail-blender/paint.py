@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-from kinds import GRASS, GROUND, LAMP, PAVING, SOFT, THING, WATER
+from kinds import CLOUDSEA, GRASS, GROUND, LAMP, PAVING, SOFT, THING, WATER
 from noise import fbm, mix, rgb, smooth, to_screen
 
 F = np.float32
@@ -41,6 +41,7 @@ class Air:
     bloom: float = 0.0                 # how far lamps shine into the air
     ink: tuple = (0.135, 0.075, 0.075)  # the pen, over a little of what it crosses
     under: float = 0.22
+    sea: tuple = ()  # a sea of cloud: its shade, its body and its light
     melt: tuple = ()  # the rows over which the ground's far edge melts away
 
 
@@ -154,7 +155,7 @@ def melted(layer, air, alpha):
         return alpha
     rows = np.arange(layer.shape[0], dtype=F)[:, None] / layer.scale + layer.meta["window"][2]
     wander = (layer.cloudy(90, 97, 3) - 0.5) * 14
-    soft = np.isin(layer.kind, (GROUND, WATER))
+    soft = np.isin(layer.kind, (0, GROUND, WATER, CLOUDSEA))
     return np.where(soft, alpha * smooth(air.melt[0], air.melt[1], rows + wander), alpha)
 
 
@@ -222,6 +223,32 @@ def paint_clouds(layer, sky, img):
     return mix(img, body, a * 0.94)
 
 
+def paint_sea(layer, air, img):
+    """A sea of cloud: the render's puffs in the painter's three colours, their
+    edges teased out over what stands behind them. Returns it with how much
+    of each point it covers."""
+    mask = (layer.kind == CLOUDSEA).astype(F)
+    if not mask.any():
+        return img, mask
+    spread = lambda a, units: layer.blur(a * mask, units) / np.maximum(layer.blur(mask, units), 0.02)
+    lum = layer.colour.mean(-1)
+    t = 0.65 * spread(lum, 0.9) + 0.35 * spread(lum, 6.0)
+    body = np.stack([np.interp(t, (0.48, 0.73, 0.90), [rgb(c)[i] for c in air.sea]) for i in range(3)], -1).astype(F)
+    edge = smooth(0.24, 0.72, layer.blur(mask, 1.8) + (layer.cloudy(11, 98, 4) - 0.5) * 0.7)
+    behind = layer.depth > spread(np.minimum(layer.depth, 100), 1.8) - 0.1
+    cover = np.where(mask > 0, edge, edge * (behind | (layer.alpha < 0.5)))
+    return mix(img, body, np.maximum(cover, mask * (layer.blur(mask, 1.8) > 0.8))), cover
+
+
+def covered(layer, sea):
+    """How much of each point the layer hides: all of it, but soft where its
+    clouds end against the open sky."""
+    hard = layer.alpha * (layer.kind != SOFT)
+    open_ = layer.blur(1 - hard, 1.8) > 0.02
+    edge = np.maximum(layer.alpha * layer.blur((~np.isin(layer.kind, (SOFT, CLOUDSEA))).astype(F), 0.2), sea)
+    return np.where(open_, edge, hard)
+
+
 # ------------------------------------------------------------------- done
 def main(work, name):
     layer = Layer(work, name)
@@ -230,9 +257,10 @@ def main(work, name):
     turned = lambda table, key: table.get(key + "-before", table[key]) if before else table[key]
     air, camera, sky = turned(land.AIR, which), land.CAMERAS[which], turned(land.SKY, "sky")
     away = haze(layer, air, camera)
-    img = mix(light(layer, air), rgb(air.haze), away)
-    ink = pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
-    solid = layer.alpha * layer.blur((layer.kind != SOFT).astype(F), 0.2)
+    img, sea = paint_sea(layer, air, light(layer, air))
+    img = mix(img, rgb(air.haze), away)
+    ink = pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8)) * (1 - sea)
+    solid = covered(layer, sea)
     if which == "far":
         img = mix(paint_clouds(layer, sky, paint_sky(layer, sky)), img, solid)
         out = finish(layer, air, bloom(layer, air, img), ink)
