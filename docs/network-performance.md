@@ -3406,7 +3406,32 @@ with an answer 80 ms away (`tests/visual/net-server.ts` says what the real
 server says after a change). "1.x server" is the new app on a server that
 doesn't know `/api/wear`:
 
-@@TABLE@@
+| Action                                | Before | After | After, 1.x server |
+| ------------------------------------- | -----: | ----: | ----------------: |
+| An avatar                             |      9 |     1 |                 7 |
+| 10 avatars, each waiting for the last |     27 |    10 |                15 |
+| A title                               |     11 |     2 |                 7 |
+| An aura                               |     11 |     3 |                 8 |
+| A pet's look                          |     10 |     2 |                 7 |
+| A den                                 |      3 |     1 |                 1 |
+| A skin                                |     10 |     1 |                 6 |
+| Put on 5 pieces just bought           |     30 |     2 |                13 |
+| Dress 18 fighters in a set            |    137 |     2 |                26 |
+| Buy a cart (2 purchases)              |     18 |    10 |                14 |
+| Buy the set of 18                     |     15 |     8 |                12 |
+| Starting the game                     |     27 |    26 |                26 |
+| Open the Shop                         |      3 |     5 |                 3 |
+| Open the Wardrobe                     |      3 |     3 |                 3 |
+| Open Fighters                         |      0 |     0 |                 0 |
+| Open Friends                          |      1 |     1 |                 1 |
+| Open Ranks                            |      1 |     1 |                 1 |
+| Open Missions                         |      2 |     2 |                 2 |
+| Open the Journey                      |      0 |     0 |                 0 |
+| Open your profile                     |      7 |     7 |                 7 |
+| A minute in the Lobby                 |      2 |     2 |                 3 |
+| A match's end                         |      9 |     6 |                 6 |
+
+40 avatar taps in about 2.4 s: at most 3 requests in all (`request-budget.spec.ts`). The harness has no daily gift, so the old numbers for an aura, a pet's look, a den and a skin hold one or two asks for it (18 of the 137).
 
 **What you put on goes through one place**, `apps/client/src/wearing/`:
 
