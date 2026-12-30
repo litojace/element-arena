@@ -2,13 +2,14 @@
  *  29b. Where it looks tells whom it means. */
 import type { ArmPose } from "../../../../engine/arms";
 import { arm, FRONT } from "../../../../engine/arm-poses";
+import { tailBetween } from "../../../../engine/tail-moves";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../../engine/time";
 import { leansBack, tilts } from "../../cast/leaning";
 import { CINDRAKE_DRIFTED, floor } from "../../kitchen-map";
 import type { Moment } from "../moment";
 import type { Motion } from "../motion";
-import { armsThrough, since, trucked, walks } from "../moves";
+import { armsThrough, since, trucked, walks, winksAt } from "../moves";
 
 /** Seconds of 25b: the spoon goes up, down on the lid, and stays there. */
 const RAPS = { up: 1.52, high: 1.7, hits: 1.82 } as const;
@@ -85,20 +86,20 @@ const veryAngry: Motion = {
       head = ease(t, COMES_UP.head, COMES_UP.all),
       turns = m.says() + SAYS.angry,
       decides = m.says() + SAYS.butter,
-      sure = t >= decides - 0.05,
-      up = ease(t, decides - 0.1, decides + 0.14);
+      knows = decides - 0.05,
+      sure = t >= knows,
+      up = ease(t, decides - 0.12, decides + 0.18);
     return {
       cindrake: {
         ...{ anew: true, within: DRIFT },
         lifted: -DEEP * (1 - 0.32 * flame - 0.68 * head),
-        ...(sure
-          ? {}
-          : ({ mood: "surprised", mouth: "small", tail: TAILS.low } as const)),
+        ...(sure ? {} : ({ mood: "surprised", mouth: "small" } as const)),
+        tail: tailBetween(TAILS.low, TAILS.stiff, up),
         gaze: looksOver(m),
         arms: armsThrough(
           [
             { at: -1, arms: [arm("armL", FRONT.belly), arm("armR", HANGS)] },
-            { at: decides - 0.12, arms: raised, over: 0.24 },
+            { at: decides - 0.12, arms: raised, over: 0.3 },
           ],
           t,
         ),
@@ -114,6 +115,8 @@ const veryAngry: Motion = {
             round = ease(t, turns - 0.08, turns + 0.2);
           leansBack(s, 9 * round - 5 * over);
           tilts(s, 5 * over - 6 * round);
+          // (Its other face comes behind a blink.)
+          s.shut(winksAt(t, [knows]));
           s.squash(
             1 - 0.05 * bump(t, COMES_UP.head, COMES_UP.all + 0.1),
             1 + 0.07 * bump(t, COMES_UP.head, COMES_UP.all + 0.1),

@@ -40,11 +40,11 @@ scene is shown for a yes.
 
 | Scene | Shots  | State       | Hours | Rounds | Yes |
 | ----- | ------ | ----------- | ----- | ------ | --- |
-| 1     | 1–7    | shown       | 1.0   | 1      |     |
-| 2     | 8–14   | shown       | 1.5   | 1      |     |
-| 3     | 15–20  | small mends | 0     | 0      |     |
+| 1     | 1–7    | shown       | 1.3   | 2      |     |
+| 2     | 8–14   | shown       | 3.5   | 2      |     |
+| 3     | 15–20  | small mends | 0.4   | 0      |     |
 | 4     | 21–26  | small mends | 0     | 0      |     |
-| 5     | 27–31  | small mends | 0     | 0      |     |
+| 5     | 27–31  | shown       | 1.5   | 1      |     |
 | 6     | 32–39  | small mends | 0     | 0      |     |
 | 7     | 40–43b | small mends | 0     | 0      |     |
 | 8     | 44–47  | small mends | 0     | 0      |     |
@@ -57,10 +57,8 @@ scene is shown for a yes.
 
 Seen while the first draft was made; not mended yet.
 
-- **3:** 19, Voltkit bobs up and down much as it trots past; 20, Cindrake's paw
-  trembles at the end.
-- **5 and 6:** the box's track in the flour has to grow with the push, one track
-  through 30, 31, 33 and 36.
+- **3:** 17, the 9 is so low that an app writes over it; the box's thud comes
+  after it stands.
 - **6:** 37, Cindrake sits in one frame; 39, the box's last frame before the
   arms.
 - **7:** 43, Cindrake stands in one frame; the spoon has to keep its speed over
@@ -77,18 +75,19 @@ None has the owner's own yes yet: that comes with the first scene that shows
 it, and is written down here then. No new one is built unless a scene needs
 it. Paths are under `scripts/series/episodes/ep2/`.
 
-| Action                                  | Where                                                     | Seen in          | Yes |
-| --------------------------------------- | --------------------------------------------------------- | ---------------- | --- |
-| Walk, at any pace, from place to place  | `film/moves.ts` `walks`                                   | 6, 8, 13, 43, 47 |     |
-| Run in, hop by hop, and lunge           | `film/motions/chase.ts`, `cast/strides.ts` `LUNGING`      | 24, 25           |     |
-| Push the box along the bench            | `cast/push-poses.ts` `pushes`, `film/motions/pushing.ts`  | 24, 30, 31, 33   |     |
-| Hold against the box, heels planted     | `cast/push-poses.ts` `holds`, `cast/strides.ts` `PLANTED` | 31, 33, 36       |     |
-| Head down behind the box, eyes shut     | `cast/push-poses.ts` `headDownOn`                         | 27, 36           |     |
-| Carry the box on its head               | `film/motions/arriving.ts`, `cast/on-the-head-check.ts`   | 3–12             |     |
-| Carry the box in both arms, set it down | `cast/box-on-paws.ts`, `film/motions/butter.ts` (51)      | 50, 51           |     |
-| Bag under one arm                       | `cast/with-bag.ts` `withBag`                              | 4–10, 51, 61     |     |
-| Lean, bow, tilt the head, ears back     | `cast/leaning.ts`                                         | most             |     |
-| Arms from one pose into the next        | `film/moves.ts` `armsThrough`                             | most             |     |
-| Blink, breathe, speak                   | `film/life.ts` `lives`                                    | all              |     |
+| Action                                   | Where                                                     | Seen in          | Yes |
+| ---------------------------------------- | --------------------------------------------------------- | ---------------- | --- |
+| Walk, at any pace, from place to place   | `film/moves.ts` `walks`                                   | 6, 8, 13, 43, 47 |     |
+| Step aside while facing us, or be pulled | `film/side-steps.ts` `sideSteps`                          | 10               |     |
+| Run in, hop by hop, and lunge            | `film/motions/chase.ts`, `cast/strides.ts` `LUNGING`      | 24, 25           |     |
+| Push the box along the bench             | `cast/push-poses.ts` `pushes`, `film/motions/pushing.ts`  | 24, 30, 31, 33   |     |
+| Hold against the box, heels planted      | `cast/push-poses.ts` `holds`, `cast/strides.ts` `PLANTED` | 31, 33, 36       |     |
+| Head down behind the box, eyes shut      | `cast/push-poses.ts` `headDownOn`                         | 27, 36           |     |
+| Carry the box on its head                | `film/motions/arriving.ts`, `cast/on-the-head-check.ts`   | 3–12             |     |
+| Carry the box in both arms, set it down  | `cast/box-on-paws.ts`, `film/motions/butter.ts` (51)      | 50, 51           |     |
+| Bag under one arm                        | `cast/with-bag.ts` `withBag`                              | 4–10, 51, 61     |     |
+| Lean, bow, tilt the head, ears back      | `cast/leaning.ts`                                         | most             |     |
+| Arms from one pose into the next         | `film/moves.ts` `armsThrough`                             | most             |     |
+| Blink, breathe, speak                    | `film/life.ts` `lives`                                    | all              |     |
 
 Leaning on the lid is not there: no shot of episode 2 has it.

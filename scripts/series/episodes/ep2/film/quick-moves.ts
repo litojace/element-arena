@@ -11,6 +11,10 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
   { shot: 7, who: "voltkit", from: 0.05, to: 0.35, why: "tugged by its tail" },
   { shot: 9, who: "voltkit", from: 1, to: 1.5, why: "its foot comes down" },
   { shot: 10, who: "cindrake", from: 0.1, to: 2.8, why: "chops, three times" },
+  {
+    ...{ shot: 10, who: "mossloth", from: 0.65, to: 1.15 },
+    why: "is pulled in, two stumbling steps",
+  },
   { shot: 10, who: "pyranda", from: 0.15, to: 0.4, why: "puts its bag down" },
   {
     ...{ shot: 14, who: "cindrake", from: 0.3, to: 0.7 },
