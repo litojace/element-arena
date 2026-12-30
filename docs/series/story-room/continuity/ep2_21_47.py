@@ -46,7 +46,7 @@ shot('27',A+', level, all in one picture','flour sack, box, Cindrake, Voltkit','
  end={'Voltkit':('plants its feet 0 to 0.2; charge to 1.1',dict(x=4.8,pose='stands, feet planted, tail over its head, orb out',paws='right: points where the bolt went; left: hangs',eyes='on the sack',mood='oops: eyes round, mouth small')),
  'Cindrake':('eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us',dict(x=3.8,y=-1.5,on='floor',face='sacks',pose='falls, on its back in the white',paws='left: spoon in its fist; right: open',eyes='shut',mood='surprised')),
  'box':('catches on a joint; the burst pushes it a little',dict(x=3.0,pose='still, 9, lid shut')),'spoon':dict(x=3.8,y=-1.5),
- 'flour sack':('hit 1.4, swells, bursts 2.2',dict(pose='burst: two flaps and a heap')),
+ 'flour sack':('hit 1.5, swells, bursts 2.2',dict(pose='burst: two flaps and a heap')),
  'floor':('the white comes out of the sack at us',dict(pose='flour rushing over it, from left to right'))})
 shot('28',A+", near, on Voltkit's face",'Voltkit, then only its two eyes','It knows whose fault this is.','"It did that itself!"',
  end={'Voltkit':("NEW sign: the wave takes it along. In the white the two eyes, shut, slide a little to the right, with one long skid (0.45 to 0.9). (Today it stands two box lengths further right in 29, unseen.)",dict(x=6.9,y=-1.5,face='sacks',pose='stands, white all over',paws='both hang, empty',eyes='open, to us',mood='dazed')),
