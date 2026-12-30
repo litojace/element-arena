@@ -55,6 +55,10 @@ scene is shown for a yes.
 | 11    | 58–62  | small mends | 0     | 0      |        |
 | 12    | 63–64  | small mends | 0     | 0      |        |
 
+The files of scenes 1 to 6 were encoded once more on 30 December from the same
+frames, in the frames' own levels (scripts/series/video-levels.ts); before that
+they were 1 to 2 of 255 darker. The older files are at the vault's c4f38cff4.
+
 ## Faults known, by scene
 
 Seen while the first draft was made; not mended yet.
