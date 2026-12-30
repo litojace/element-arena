@@ -153,13 +153,16 @@ const squints: Motion = {
   }),
 };
 
-const SHRINKS = 0.8;
+/** The shadow shrinks, and slips in behind the cake before its owner is out. */
+const SHRINKS = 0.8,
+  SLIPS_IN = 0.6;
 /** The shadow is small all at once, and out comes who threw it. */
 const marchesOut: Motion = {
   who({ t }, still) {
     const { at } = still("cindrake");
     if (t < SHRINKS) {
-      const k = ease(t, 0, SHRINKS);
+      const k = ease(t, 0, SHRINKS),
+        gone = ease(t, SLIPS_IN, SHRINKS);
       return {
         cindrake: {
           ...{
@@ -172,7 +175,10 @@ const marchesOut: Motion = {
           arms: both(FRONT.hip, { upper: 80, fore: 112 }),
           spoon: { arm: "armR", turn: 46 },
           onWall: {
-            ...{ x: mix(0.95, 0.42, k), times: mix(2.6, 0.95, k) },
+            ...{
+              x: mix(mix(0.95, 0.42, k), -0.15, gone),
+              times: mix(2.6, 0.95, k),
+            },
             lampUp: BENCH.tall + 0.08,
           },
         },
@@ -181,8 +187,8 @@ const marchesOut: Motion = {
     const { along, act, legs } = walks(
         "cindrake",
         {
-          ...{ from: 0.2, to: at.x, facing: "right" },
-          ...{ start: SHRINKS - 0.15, end: 1.45, ramp: 0.12 },
+          ...{ from: -0.1, to: at.x, facing: "right" },
+          ...{ start: SHRINKS - 0.05, end: 1.45, ramp: 0.12 },
         },
         t,
       ),
