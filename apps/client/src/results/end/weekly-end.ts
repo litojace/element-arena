@@ -111,6 +111,16 @@ export function weeklyEnd({
     friends.note,
     again?.note,
   ].filter((n) => !!n);
+  const moments = momentsOf({
+      items: spirePrizes(claims.flatMap((claim) => claim.items)),
+      titles: claims
+        .flatMap((claim) => claim.titles)
+        .map((name) => ({ name, note: t("results.slot.title") })),
+    }),
+    saving = saveStatus(c.set),
+    // A prize over the numbers and a note under them fill a phone: only what
+    // went wrong, or isn't done yet, is said as well.
+    full = moments.length > 0 && !!note;
   return {
     mood: won ? "win" : "loss",
     title: won
@@ -123,12 +133,7 @@ export function weeklyEnd({
       place: challengeTitle(c),
     },
     cast: raidCast(state, myId),
-    moments: momentsOf({
-      items: spirePrizes(claims.flatMap((claim) => claim.items)),
-      titles: claims
-        .flatMap((claim) => claim.titles)
-        .map((name) => ({ name, note: t("results.slot.title") })),
-    }),
+    moments,
     rewards: [
       ...(coins ? [coinsProgress(coins, t("weekly.end.prize"))] : []),
       ...(shards
@@ -144,7 +149,7 @@ export function weeklyEnd({
       ...(won ? [] : [floorsProgress(c)]),
       ...weeks,
     ],
-    status: away ?? saveStatus(c.set),
+    status: away ?? (full && saving?.tone === "saved" ? undefined : saving),
     ...foot,
     ready: [foot.ready, again?.ready].filter((w) => !!w).join(" · "),
     note,

@@ -46,7 +46,7 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "Thường",
   "weekly.hard": "Khó",
   "weekly.hard.how":
-    "Khó có Echo mạnh hơn, thưởng vẫn vậy, kèm dấu chứng nhận cho bạn khoe.",
+    "Khó có Echo mạnh hơn, thưởng vẫn vậy, kèm một dấu ghi vào thành tích của bạn.",
   "weekly.hard.locked": "Leo qua tầng {floor} để mở Khó.",
   "weekly.hard.done": "Tuần này đã thắng Khó",
   "weekly.hard.weeks": "{n} tuần Khó",

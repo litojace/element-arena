@@ -65,7 +65,7 @@ climb, pictured on the player (a frame round their avatar, a look on their own
 pet); a tap on the first and the last shows it large. The Climb tab counts
 floors to go from the record; a climb counts floors up from where it stands.
 The Floors tab has a tag on its floor. A
-prize won comes up on the reward card after the results, with Equip now (a
+prize won comes up on the "It's yours!" popup after the results, with Equip now (a
 pet's look for the pet you have). A new prize needs no screen of its own.
 
 ## A set of floors with its own rule

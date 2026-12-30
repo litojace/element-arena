@@ -12,6 +12,7 @@ const lines: Lines<typeof spire> = {
   "spire.prize.up.other": "Lên thêm {n} tầng",
   "spire.prize.source": "Spire · tầng {floor}",
   "spire.prize.what": "Món này là gì",
+  "spire.prize.whatText": "{text}.",
   "spire.prize.yourFloor": "Tầng cao nhất của bạn",
   "spire.prize.open": "Xem {name}, quà kế tiếp",
   "spire.kicker": "Spire · Tầng {floor}",

@@ -25,7 +25,12 @@ function nextPrizePreview(p: NextPrize, champion: CharacterId): ItemPreview {
     rarity,
     facts: [
       ...(description
-        ? [{ label: t("spire.prize.what"), text: description }]
+        ? [
+            {
+              label: t("spire.prize.what"),
+              text: t("spire.prize.whatText", { text: description }),
+            },
+          ]
         : []),
     ],
     progress: {

@@ -34,6 +34,7 @@ export const spire = {
   "spire.prize.up.other": "{n} floors up",
   "spire.prize.source": "The Spire · floor {floor}",
   "spire.prize.what": "What it is",
+  "spire.prize.whatText": "{text}.",
   "spire.prize.yourFloor": "Your highest floor",
   "spire.prize.open": "See {name}, the next prize",
   "spire.kicker": "The Spire · Floor {floor}",
@@ -229,7 +230,7 @@ export const spire = {
   "spire.again.markReady": "Second try ready",
   "spire.again.markUsed": "Second try used",
   "spire.brief.secondTry":
-    "One second try per climb: the first floor you lose starts over, blessings and all.",
+    "One second try per climb: lose a floor once and you replay it with your blessings.",
   "spire.brief.secondTryRestart":
     "Lose again and the climb ends; you start again from floor {floor}.",
   "spire.brief.secondTryUsed": "Second try used: lose this and the climb ends.",

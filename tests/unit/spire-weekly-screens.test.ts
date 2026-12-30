@@ -173,6 +173,17 @@ describe("the challenge's results", () => {
   const end = (state: Snapshot, weekly?: SpireWeeklyProgress) =>
     weeklyEnd({ state, myId: "me", viewer: { weekly } });
 
+  it('leaves "saved" out only where a title and a note fill the screen', () => {
+    const pay = { coins: 80, shards: 15, weeks: 4 };
+    const full = () =>
+      finished(true, 5, { ...pay, titles: ["Rule Bender"], mark: true });
+    expect(end(full()).status).toBeUndefined();
+    expect(end(finished(true, 5, pay)).status?.tone).toBe("saved");
+    // What went wrong is always said.
+    const lost = full();
+    lost.raid!.spire!.set!.saves!.push({ place: 4, status: "unavailable" });
+    expect(end(lost).status?.tone).toBe("error");
+  });
   it("won: the coins, the shards, the title and the weeks", () => {
     const v = end(
       finished(true, 5, {

@@ -12,6 +12,7 @@ const lines: Lines<typeof spire> = {
   "spire.prize.up.other": "再往上 {n} 层",
   "spire.prize.source": "尖塔 · 第 {floor} 层",
   "spire.prize.what": "这是什么",
+  "spire.prize.whatText": "{text}。",
   "spire.prize.yourFloor": "你的最高层数",
   "spire.prize.open": "查看下个奖励：{name}",
   "spire.kicker": "尖塔 · 第 {floor} 层",

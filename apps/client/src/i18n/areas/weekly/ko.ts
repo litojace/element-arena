@@ -45,7 +45,7 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "보통",
   "weekly.hard": "어려움",
   "weekly.hard.how":
-    "어려움은 에코가 더 강하고 보상은 같아요. 자랑할 만한 표시도 하나 생겨요.",
+    "어려움은 에코가 더 강하고 보상은 같아요. 내 기록에 표시도 하나 남아요.",
   "weekly.hard.locked": "등반에서 {floor}층을 클리어하면 어려움이 열려요.",
   "weekly.hard.done": "이번 주 어려움 클리어",
   "weekly.hard.weeks": "어려움 {n}주",

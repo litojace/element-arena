@@ -12,6 +12,7 @@ const lines: Lines<typeof spire> = {
   "spire.prize.up.other": "{n} pisos más arriba",
   "spire.prize.source": "La Spire · piso {floor}",
   "spire.prize.what": "Qué es",
+  "spire.prize.whatText": "{text}.",
   "spire.prize.yourFloor": "Tu piso más alto",
   "spire.prize.open": "Ver {name}, el próximo premio",
   "spire.kicker": "La Spire · Piso {floor}",

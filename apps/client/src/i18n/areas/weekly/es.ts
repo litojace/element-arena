@@ -45,7 +45,7 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "Normal",
   "weekly.hard": "Difícil",
   "weekly.hard.how":
-    "Difícil trae Ecos más duros, los mismos premios y una marca para presumir.",
+    "Difícil trae Ecos más duros, los mismos premios y una marca en tu historial.",
   "weekly.hard.locked":
     "Supera el piso {floor} de la escalada para abrir Difícil.",
   "weekly.hard.done": "Superado en Difícil esta semana",

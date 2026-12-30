@@ -43,7 +43,7 @@ const lines: Lines<typeof weekly> = {
   "weekly.normal": "ノーマル",
   "weekly.hard": "ハード",
   "weekly.hard.how":
-    "ハードはエコーが強くなって、報酬は同じ。自慢できるマークがつくよ。",
+    "ハードはエコーが強くなって、報酬は同じ。きみの記録にマークが残るよ。",
   "weekly.hard.locked": "挑戦で{floor}階をクリアするとハードが開くよ。",
   "weekly.hard.done": "今週はハードもクリア",
   "weekly.hard.weeks": "ハード{n}週",

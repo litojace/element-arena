@@ -38,8 +38,7 @@ const lines: Lines<typeof weekly> = {
   "weekly.level": "难度",
   "weekly.normal": "普通",
   "weekly.hard": "困难",
-  "weekly.hard.how":
-    "困难难度的回响更强，奖励一样，外加一枚可以拿来炫耀的印记。",
+  "weekly.hard.how": "困难难度的回响更强，奖励一样，战绩上还会多一枚印记。",
   "weekly.hard.locked": "登塔通过第 {floor} 层后开放困难。",
   "weekly.hard.done": "本周已通过困难",
   "weekly.hard.weeks": "困难 {n} 周",
