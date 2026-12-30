@@ -29,7 +29,7 @@ import { posed } from "./posed";
 const BOX_AT = onBench(BOX_FIRST.x);
 const theBox = ({ box }: Ready) => [box(9, BOX_AT)];
 /** It leans over the box's left end, so that Mossloth has the other. */
-const LEANS_FROM = onBench(BOX_FIRST.x - 0.43);
+export const LEANS_FROM = onBench(BOX_FIRST.x - 0.43);
 const cindrake = (shot: number): Actor => ({
   ...{ id: "cindrake", at: CINDRAKE_STANDS },
   ...poseIn(CINDRAKE_LINES, shot),
@@ -74,7 +74,6 @@ export const KNOCKS_NEAR = 0.02;
 /** The view so many of them have come to. */
 export const knocksAfter = (shots: number) =>
   nearer(AT_THE_KNOCKS, (1 + KNOCKS_NEAR) ** shots);
-const STOPPED_AT = onBench(BOX_FIRST.x - 0.55);
 
 /** Four knocks, each a smaller word than the last, up from the plank. */
 export const KNOCKS_AT = [0.3, 0.8, 1.25, 1.55] as const;
@@ -160,10 +159,7 @@ export const LAST_DOOR = [
   }),
   posed(21, {
     lens: AT_THE_KNOCKS,
-    who: [
-      { ...atTheBox(21), at: STOPPED_AT },
-      { ...mossloth(22), mood: "gentle" },
-    ],
+    who: [atTheBox(21), { ...mossloth(22), mood: "gentle" }],
   }),
   posed(22, {
     lens: knocksAfter(1),
@@ -171,7 +167,7 @@ export const LAST_DOOR = [
     who: [
       {
         // (Its jaw off the label: it has just stopped.)
-        ...{ ...atTheBox(21), at: STOPPED_AT },
+        ...atTheBox(21),
         act(s) {
           atTheBox(21).act?.(s);
           bows(s, -8);
@@ -183,6 +179,6 @@ export const LAST_DOOR = [
   }),
   posed(23, {
     lens: knocksAfter(2),
-    who: [{ ...atTheBox(23), at: STOPPED_AT }, mossloth(22)],
+    who: [atTheBox(23), mossloth(22)],
   }),
 ];

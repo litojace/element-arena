@@ -80,7 +80,7 @@ export const TOWARD_OVEN = [
     ],
   }),
   posed(25, {
-    lens: skimming(floor(1.5, 2.1), { focal: 3020, on: { x: 540, y: 1320 } }),
+    lens: skimming(floor(1.5, 2.1), { focal: 2200, on: { x: 540, y: 1320 } }),
     who: [
       voltkit(25, floor(2.05, 2.1)),
       {

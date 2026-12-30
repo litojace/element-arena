@@ -38,6 +38,7 @@ import {
 import type { Place } from "../../kitchen/lens";
 import { drawNutTrail } from "../../kitchen/nut-trail";
 import { theShot } from "../../plan/timed";
+import { LEANS_FROM } from "../../shots/last-door";
 import { lobbedNut, NUT_FLIES, nutOverThem, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
@@ -47,13 +48,15 @@ import { armsThrough, wavers, since, trucked, walks, winksAt } from "../moves";
 
 /** Shot 24: from the box's oven side over its lid to the door side, a grab, and
  *  off. It turns round over the lid. */
-const LEAPS = { crouch: 0.16, lands: 0.44, from: 1.46, high: 0.62 } as const,
+const LEAPS = { crouch: 0.16, lands: 0.44, high: 0.62 } as const,
   GRABS = { off: 0.49 } as const,
   BOLTS = { from: 2.5, to: 1.52, end: 1.6 } as const,
   /** The picture goes back with it, so that the leap has room. */
   GOES_BACK = { to: 0.88, by: 0.42 } as const,
   /** Its arms as they lay over the box, and the spoon in its fist. */
   LEANED = turnedRound(poseIn(CINDRAKE_WITH_THE_BOX, 23));
+/** One blink, and it isn't afraid any more. */
+const WAKES = 0.06;
 /** In the middle of the leap, behind a blink. */
 const TURNS_OVER_IT = (LEAPS.crouch + LEAPS.lands) / 2;
 const bolts: Motion = {
@@ -77,6 +80,9 @@ const bolts: Motion = {
         t < LEAPS.lands
           ? {
               ...{ anew: true, stares: true, box: undefined },
+              flame: mix(LEANED.flame!, it.flame!, ready),
+              // (It is angry again when its eyes open.)
+              ...(t < WAKES ? { mood: LEANED.mood, mouth: LEANED.mouth } : {}),
               tail: tailBetween(
                 tailOf("cindrake", "rests"),
                 TAILS.streams,
@@ -85,7 +91,7 @@ const bolts: Motion = {
               facing: over < 0.5 ? "right" : "left",
               at: {
                 ...it.at,
-                x: mix(LEAPS.from, BOLTS.from, over),
+                x: mix(LEANS_FROM.x, BOLTS.from, over),
                 y: it.at.y + 0.06 * ready,
               },
               lifted: LEAPS.high * 4 * over * (1 - over),
@@ -108,7 +114,7 @@ const bolts: Motion = {
                   over < 0.5 ? mix(LEANED.spoon!.turn, 60 - 360, ready) : -60,
               },
               act(s) {
-                s.shut(winksAt(t, [0.06, TURNS_OVER_IT]));
+                s.shut(winksAt(t, [WAKES, TURNS_OVER_IT]));
                 // (From how 23 left it: there is no cut.)
                 s.squash(
                   1 + 0.03 * (1 - ready) + 0.1 * crouches,
@@ -138,6 +144,7 @@ const bolts: Motion = {
     ),
     things: t < LEAPS.lands ? [box(9, onBench(BOX_FIRST.x))] : [],
   }),
+  faces: { cindrake: [{ mood: LEANED.mood! }] },
 };
 
 /** Runs with the box; Voltkit runs into the picture behind it, and leaps for the box, arms out:
@@ -152,11 +159,11 @@ const LUNGES = {
   STANDS = 1.44;
 /** How far each goes in the shot, in units: the box is always just ahead. */
 const FLEES = { from: 1.55, to: 1.0 } as const,
-  CHASES = { from: 3.5, off: 2.08, down: 1.78, stands: 1.7 } as const,
+  CHASES = { from: 2.7, off: 2.08, down: 1.78, stands: 1.7 } as const,
   LEAP_HIGH = 0.15;
 /** The picture goes faster than they do, so that Mossloth, who sits where it
  *  sat, is out of it before the cut. */
-const LEAVES_IT = { from: 0.22, to: -0.42 } as const;
+const LEAVES_IT = { from: 0.35, to: -0.85 } as const;
 const onItsFeet = poseIn(VOLTKIT_LINES, 27);
 function lunging(t: number): Change {
   const at = (x: number) => floor(x, 2.1),
@@ -238,7 +245,7 @@ const FEARS = { from: 0.34, starts: 3.74, ends: 3.94, on: 0.35 } as const,
     ...{ starts: 0.1, from: 0.24, to: 0.52, high: 0.12, aside: 0.2 },
     /** Where they had it, ahead of its chest: past its face, never behind
      *  its head. */
-    chest: { x: 3.47, y: 1.78, up: 0.13 },
+    chest: { x: 3.5, y: 1.78, up: 0.1 },
     /** So far up its paws take it before they let go, in rig units. */
     raised: 6,
     /** Its paws are up, and at its chest with the nut it kept. */
