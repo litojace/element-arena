@@ -4,13 +4,16 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import type { AnyMood } from "../../apps/client/src/creature-design";
 import { CELL, CELL_SCALE, createFigures } from "./engine/figures";
-import { FORMS, LIP_SHAPES } from "./engine/lip-shapes";
+import { FORMS, LIP_SHAPES, type LipShape } from "./engine/lip-shapes";
 import { inMood } from "./engine/mood-mouths";
+import { MOUTHS, type Mouth } from "./engine/talking-heads";
 
 export interface MouthSheet {
   cast: readonly CharacterId[];
   views: readonly Facing[];
   mood: AnyMood;
+  /** Only these, held with nothing said, in place of the mouths of speech. */
+  held?: readonly Mouth[];
   /** How large a head is drawn: pixels a rig unit. */
   scale: number;
 }
@@ -18,7 +21,16 @@ export interface MouthSheet {
 const HEAD = { x: -37, y: -72, width: 74, height: 54 } as const;
 const LABEL = 22;
 
-export async function drawMouthSheet({ cast, views, mood, scale }: MouthSheet) {
+const isHeld = (name: string): name is Mouth =>
+  name === "shout" || (MOUTHS as readonly string[]).includes(name);
+/** A sheet's column as a figure wears it in `mood`. */
+function worn(name: Mouth | LipShape, mood: AnyMood) {
+  if (isHeld(name)) return name;
+  return inMood({ shape: name, form: FORMS[name] }, mood);
+}
+
+export async function drawMouthSheet(sheet: MouthSheet) {
+  const { cast, views, mood, held, scale } = sheet;
   const figures = await createFigures(
     cast,
     Object.fromEntries(cast.map((id) => [id, [{ from: 0, mood }]])),
@@ -28,7 +40,7 @@ export async function drawMouthSheet({ cast, views, mood, scale }: MouthSheet) {
     canvas = document.createElement("canvas"),
     c = canvas.getContext("2d")!;
   // (Its own mouth first, as it rests.)
-  const mouths = ["own", ...LIP_SHAPES] as const;
+  const mouths = held ?? (["own", ...LIP_SHAPES] as const);
   canvas.width = wide * mouths.length;
   canvas.height = high * cast.length * views.length;
   c.fillStyle = "#b9cfc4";
@@ -39,8 +51,7 @@ export async function drawMouthSheet({ cast, views, mood, scale }: MouthSheet) {
       figures.draw(column / 30 + v, () => ({
         facing,
         mood,
-        mouth:
-          shape === "own" ? "own" : inMood({ shape, form: FORMS[shape] }, mood),
+        mouth: shape === "own" ? "own" : worn(shape, mood),
         act: () => undefined,
       }));
       cast.forEach((id, i) => {
