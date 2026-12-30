@@ -64,20 +64,18 @@ export async function makeEndCard() {
     g.fillStyle = fill;
     g.fillText(text, W / 2, y);
   };
-  /** `storeless`: the wordmark alone, no line that sells (TikTok's cut), over
-   *  only as much shade as it needs. `dy` moves the words down (the story still sets them under the fighters). */
-  return (g: G, t: number, dy = 0, storeless = false) => {
+  /** `dy` moves the words down (the story still sets them under the fighters). */
+  return (g: G, t: number, dy = 0) => {
     g.save();
     g.translate(0, dy);
     // A soft shade behind the words so they read over any scene (the film's
     // top; the story's words, low on the paving, read on their ink edge).
     const s = dy ? 0 : ease(t, 0, 0.4);
-    const low = storeless ? 560 : 760;
-    const shade = g.createLinearGradient(0, 180, 0, low);
-    shade.addColorStop(0, `rgba(20,14,40,${(storeless ? 0.36 : 0.55) * s})`);
+    const shade = g.createLinearGradient(0, 180, 0, 760);
+    shade.addColorStop(0, `rgba(20,14,40,${0.55 * s})`);
     shade.addColorStop(1, "rgba(20,14,40,0)");
     g.fillStyle = shade;
-    g.fillRect(0, 0, W, low);
+    g.fillRect(0, 0, W, 760);
     const a = ease(t, 0.1, 0.5),
       b = ease(t, 0.45, 0.85),
       c = ease(t, 0.75, 1.1);
@@ -105,8 +103,8 @@ export async function makeEndCard() {
       }
     }
     // (Not on the story still: it has the wordmark and PLAY FREE alone.)
-    if (a && !dy && !storeless) badge(g);
-    if (b && !storeless) {
+    if (a && !dy) badge(g);
+    if (b) {
       g.globalAlpha = b;
       const k = 0.92 + 0.08 * b;
       g.save();
@@ -119,7 +117,7 @@ export async function makeEndCard() {
       words(g, "PLAY FREE", 505, 132, gold, 14);
       g.restore();
     }
-    if (c && !storeless) {
+    if (c) {
       g.globalAlpha = c;
       g.font = "600 38px Archivo";
       g.textAlign = "center";

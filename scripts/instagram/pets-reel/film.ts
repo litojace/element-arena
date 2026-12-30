@@ -10,6 +10,7 @@ import { makeGag2 } from "./gag2";
 import { makeGag3 } from "./gag3";
 import { makeGag4 } from "./gag4";
 import { makeGag5 } from "./gag5";
+import { makeGameLogo } from "../game-logo";
 import { makeEndCard } from "./endcard";
 import { GAGS, ORDER } from "./story";
 
@@ -22,9 +23,11 @@ export type Gag = {
 };
 
 export async function makeFilm() {
-  const [made, endCard] = await Promise.all([
+  const [made, endCard, logo] = await Promise.all([
     Promise.all([makeGag1(), makeGag2(), makeGag3(), makeGag4(), makeGag5()]),
     makeEndCard(),
+    // TikTok's cut: where the words and the badge were.
+    makeGameLogo({ top: 240, width: 600 }),
   ]);
   const byName = {
     G1: made[0],
@@ -38,7 +41,7 @@ export async function makeFilm() {
   const out = canvas(W, H);
   /** A moment of the film; with `story`, the story still: that moment with
    *  the end card's words whole, set low under the fighters; `clean`, the
-   *  wordmark alone over the last two as they play on (TikTok's cut). */
+   *  game's logo alone over the last two as they play on (TikTok's cut). */
   function frame(t: number, story?: number, clean = false) {
     let start = 0;
     for (const gag of all) {
@@ -47,7 +50,8 @@ export async function makeFilm() {
         gag.frame(out.g, t - start, clean);
         // The end card over the last scene as it plays on.
         if (story) endCard(out.g, 9, STORY_WORDS);
-        else if (t >= gagsEnd) endCard(out.g, t - gagsEnd, 0, clean);
+        else if (t >= gagsEnd)
+          (clean ? logo : endCard)(out.g, t - gagsEnd - (clean ? 0.05 : 0));
         break;
       }
       start += gag.length;
