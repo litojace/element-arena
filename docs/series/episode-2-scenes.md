@@ -41,7 +41,7 @@ scene is shown for a yes.
 | Scene | Shots  | State       | Hours | Rounds | Yes |
 | ----- | ------ | ----------- | ----- | ------ | --- |
 | 1     | 1–7    | shown       | 1.0   | 1      |     |
-| 2     | 8–14   | small mends | 0     | 0      |     |
+| 2     | 8–14   | shown       | 1.5   | 1      |     |
 | 3     | 15–20  | small mends | 0     | 0      |     |
 | 4     | 21–26  | small mends | 0     | 0      |     |
 | 5     | 27–31  | small mends | 0     | 0      |     |
@@ -59,7 +59,6 @@ Seen while the first draft was made; not mended yet.
 
 - **3:** 19, Voltkit bobs up and down much as it trots past; 20, Cindrake's paw
   trembles at the end.
-- **2:** a small step of a paw in 10 when a pose changes.
 - **5 and 6:** the box's track in the flour has to grow with the push, one track
   through 30, 31, 33 and 36.
 - **6:** 37, Cindrake sits in one frame; 39, the box's last frame before the
