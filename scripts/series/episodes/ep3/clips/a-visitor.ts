@@ -3,10 +3,11 @@
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, turning } from "../../../engine/arm-poses";
 import { faceAt, type FaceMark } from "../../../engine/faces";
-import { bump, ease } from "../../../engine/time";
+import { ease } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import { SECOND_VISITOR } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
+import { hop } from "./hop";
 import { lineIn, saying } from "./lines";
 
 const LINE = lineIn(59, "ep3-26-coilemur");
@@ -25,11 +26,11 @@ export const A_VISITOR: Clip = {
   moves(t, { who }) {
     const { face, shut } = faceAt(t, LOOKS),
       joy = ease(t, SMILES_AT + 0.16, SMILES_AT + 0.42),
-      ducks = bump(t, SMILES_AT - 0.06, SMILES_AT + 0.3),
-      hop =
-        bump(t, SMILES_AT + 0.2, SMILES_AT + 0.62) +
-        0.7 * bump(t, 2.04, 2.42) +
-        0.5 * bump(t, 2.42, 2.76);
+      ducks = hop(t, SMILES_AT, SMILES_AT + 0.24),
+      hops =
+        hop(t, SMILES_AT + 0.2, SMILES_AT + 0.52) +
+        0.7 * hop(t, 2.1, 2.38) +
+        0.5 * hop(t, 2.42, 2.68);
     return {
       who: [
         {
@@ -40,9 +41,9 @@ export const A_VISITOR: Clip = {
           act(s) {
             alive(s, t, 2.4, 0.8 + 0.4 * joy);
             tilts(s, -5 * ease(t, 0.2, 0.6) * (1 - joy) - 4 * joy);
-            const long = 0.05 * hop - 0.06 * ducks;
+            const long = 0.05 * hops - 0.06 * ducks;
             s.squash(1 - 0.7 * long, 1 + long);
-            s.move(0, -6 * hop);
+            s.move(0, -6 * hops);
             s.shut(Math.max(shut, blinks(t, [0.78], 0.2)));
           },
         },

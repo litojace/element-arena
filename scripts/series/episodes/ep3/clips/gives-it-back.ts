@@ -21,6 +21,7 @@ import {
 } from "../shots/morning";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
+import { hop } from "./hop";
 import { lineIn, saying } from "./lines";
 import { swungTail } from "./swinging";
 import { tailBetween } from "./tail-between";
@@ -165,7 +166,7 @@ const HAT_BACK_ON: Clip = {
   faces: { voltkit: [{ from: 0, mood: "gentle", gaze: "down" }] },
   moves(t, { who }, { hat }) {
     const k = ease(t, ...PUTS_ON),
-      lands = bump(t, PUTS_ON[1] - 0.05, PUTS_ON[1] + 0.4),
+      lands = hop(t, PUTS_ON[1] - 0.05, PUTS_ON[1] + 0.2),
       hangs = ease(t, 0.95, 1.25);
     return {
       who: changed(who, {
@@ -221,7 +222,9 @@ const BOLT_UP: Clip = {
           arms: turning(both(FRONT.hangs), both(FRONT.startled), up),
           act(s) {
             alive(s, t, 2, 0.6);
-            s.move(0, -5 * bump(t, SHOOTS[0], 0.62));
+            const leaps = hop(t, SHOOTS[0], 0.5);
+            s.move(0, -5 * leaps);
+            s.squash(1 - 0.02 * leaps, 1 + 0.03 * leaps);
           },
         },
       }),
