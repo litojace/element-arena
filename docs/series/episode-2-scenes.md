@@ -45,9 +45,9 @@ scene is shown for a yes.
 | 1     | 1–7    | locked      | 1.8   | 3      | 30 Dec |
 | 2     | 8–14   | locked      | 3.7   | 3      | 30 Dec |
 | 3     | 15–20  | locked      | 1.5   | 2      | 30 Dec |
-| 4     | 21–26  | LOCKED      | 3.7   | 4      | 30 Dec |
-| 5     | 27–31  | locked      | 2.7   | 2      | 30 Dec |
-| 6     | 32–39  | shown       | 1.5   | 2      |        |
+| 4     | 21–26  | locked      | 3.7   | 4      | 30 Dec |
+| 5     | 27–31  | locked      | 3.2   | 3      | 30 Dec |
+| 6     | 32–39  | shown       | 2.5   | 4      |        |
 | 7     | 40–43b | shown       | 2     | 2      |        |
 | 8     | 44–47  | shown       | 2.5   | 1      |        |
 | 9     | 48–52  | small mends | 0     | 0      |        |
