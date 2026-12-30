@@ -5,7 +5,7 @@ import type { FaceTable } from "../../../engine/faces";
 import { loadFonts, type FontUrls } from "../../../engine/fonts";
 import { newCanvas } from "../../../engine/paint";
 import { tailSeen } from "../../../engine/tail-faults";
-import type { Actor } from "../cast/roof-actors";
+import { isLaidOver, type Actor } from "../cast/roof-actors";
 import { createRoofThings } from "../props/roof-things";
 import { createRoofStage } from "../roof-stage";
 import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
@@ -124,7 +124,10 @@ export async function openClip(fonts: FontUrls, number: number) {
     frame(t: number) {
       const { state, ...moved } = moves(t, still, ready),
         who = livingAt(t),
-        { tails } = stage.actors.studio;
+        { tails } = stage.actors.studio,
+        // (Its tail is behind one who lies, never under its body.)
+        lies = (id: CharacterId) =>
+          who.some((it) => it.id === id && isLaidOver(it));
       if (last === undefined) stage.actors.settle(who);
       const since = t - (last ?? t);
       last = t;
@@ -143,7 +146,9 @@ export async function openClip(fonts: FontUrls, number: number) {
         faults: [
           ...threeEars(who),
           ...tails!.drawn.flatMap((it) =>
-            tailSeen(it).faults.map((fault) => `${it.who}'s tail: ${fault}`),
+            tailSeen({ ...it, lit: it.lit && !lies(it.who) }).faults.map(
+              (fault) => `${it.who}'s tail: ${fault}`,
+            ),
           ),
         ],
       };

@@ -111,6 +111,9 @@ export interface Actor
   layer?: number;
   /** Where what lies over its feet meets the floor (roof/placed-art.ts). */
   foot?: number;
+  /** Where its weight is on the floor, in heights to the right of its middle:
+   *  of one who lies. */
+  aside?: number;
   /** In the elevator's cab, on its floor (`at.up`), not on the roof. */
   rides?: boolean;
   /** How fast it goes just now, in champion's heights a second to the
@@ -133,11 +136,20 @@ const poseOf = ({
   mouth: says ? inMood({ shape: says, form: FORMS[says] }, mood) : mouth,
   ...(without ? { only: ALL_PARTS.filter((it) => !without.includes(it)) } : {}),
 });
+/** Turned over by more, in degrees, its own sheet's ground is no floor: what
+ *  its tail lies on, its pose tells. */
+const LAID_OVER = 18,
+  NO_FLOOR = 200;
+export const isLaidOver = ({ tilt = 0 }: Pick<Actor, "tilt">) =>
+  Math.abs(tilt) > LAID_OVER;
 const placed = (it: Actor): Placed => {
   const p: Placed = {
     ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
     ...{ legs: it.legs, turned: it.turned, tail: it.tail },
-    ...{ sits: it.sits, rise: it.rise },
+    ...{
+      sits: it.sits,
+      rise: isLaidOver(it) ? NO_FLOOR : it.rise,
+    },
     crowned: it.box?.onHead && {
       ...{ by: 1, tip: it.box.tip ?? 0, turn: it.box.view?.turn },
     },
@@ -312,6 +324,7 @@ export async function createRoofActors(
         asArt(figure.canvas),
         {
           ...{ ...placedAs, who: it.id, foot: it.foot, spared: SPARED },
+          ...{ aside: it.aside },
           ...{ floor, lifted, shadow: SHADOW },
         },
         contact,

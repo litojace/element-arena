@@ -55,6 +55,10 @@ describe("a tail in a clip that says nothing of it", () => {
     // Its body goes up and leaves it behind; once that is down, it is up yet.
     expect(flung(1.2)).toBeLessThan(-4);
     expect(flung(1.5)).toBeGreaterThan(4);
+    // Not so far that the head hides what its tip bears.
+    expect(
+      Math.max(...Array.from({ length: 40 }, (_, i) => flung(1 + i / 40))),
+    ).toBeLessThan(12);
     // Never held at an end: that would look like a stop.
     expect(flung(1.6)).not.toBeCloseTo(flung(1.55), 1);
   });

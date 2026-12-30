@@ -60,8 +60,16 @@ const EAR = { turn: 1, side: 0.022, down: 0.022, most: 0.2, long: 0.09 },
   /** With the box between them they can't. */
   EAR_BY_BOX = 0.35,
   HANGS = { turn: 0.9, side: 0.03, down: 0.018, most: 0.22 };
-/** A tail's tip, in degrees up. */
-const TIP = { side: 1.6, down: 2.2, turn: 55, most: 30, sways: 5 };
+/** A tail's tip, in degrees up. (Up is toward its own head, which would hide
+ *  what it bears: it goes so much less of that way.) */
+const TIP = {
+  side: 1.6,
+  down: 2.2,
+  turn: 55,
+  most: 30,
+  upShare: 0.4,
+  sways: 5,
+};
 
 /** How high its fire burns for how it feels, against the game's own; and over so
  *  long it gets there, in seconds. */
@@ -182,7 +190,7 @@ function tailOfIt(
           TIP.turn * ahead * lag((m) => m.leans);
       return swung(
         poseAt(then),
-        givesWay(flung, TIP.most) +
+        givesWay(flung, TIP.most) * (flung > 0 ? TIP.upShare : 1) +
           TIP.sways * Math.sin(1.7 * then + from) +
           0.4 * TIP.sways * Math.sin(3.1 * then + 2 * from),
       );

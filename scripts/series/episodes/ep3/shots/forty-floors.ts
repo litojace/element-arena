@@ -50,7 +50,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "pyranda", facing: "right", tilt: 78 },
-          ...{ at: { x: -4.75, y: Y + 0.2, up: -0.27 }, layer: 2 },
+          ...{ at: { x: -4.75, y: Y + 0.2, up: -0.32 } },
           ...{ mood: "hurt", says: "round", tail: TAILS.low },
           arms: [
             arm("armL", { upper: 96, fore: 128 }),
