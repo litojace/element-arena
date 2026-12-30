@@ -181,7 +181,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     if (claws) drawTufts(c, fur, jointed);
     else onForearm(1, () => drawCreases(c, fur, half));
     c.restore();
-    drawSleevesShade(c, jointed, fur.shade, shape);
+    drawSleevesShade(c, jointed, fur.shade, shape, sleeve);
     ink(line);
     drawSleeve(c, jointed, sleeve, {
       lies: solid ? "behind" : lies,

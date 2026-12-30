@@ -7,13 +7,7 @@
  */
 import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import type { ArmPose, Point } from "../../../engine/arms";
-import { SIDE } from "../../../engine/arm-poses";
-import {
-  GROUND,
-  legsBetween,
-  sittingLegs,
-  type LegPose,
-} from "../../../engine/legs";
+import type { LegPose } from "../../../engine/legs";
 import { bump, ease, mix } from "../../../engine/time";
 import { FIGURE_MIDDLE, FLOOR_UNDER, FOOT, SHEET } from "../cast/figure-sheet";
 import { lowestOf } from "../../../props/foot";
@@ -50,20 +44,22 @@ const MITT = 3.3,
 /** The nearer to us a limb is on the floor, the lower its own edge is in the
  *  picture: so much under and over the middle of the body. */
 const NEARER = 0.3;
-/** Right under shoulder and hip, where a limb is half way through its work. A
- *  leg this short is a shin on the floor: its knee, and its foot behind. Each
- *  touches the floor with its own lowest edge. */
+/** Right under shoulder and hip, where a limb is half way through its work.
+ *  Each touches the floor with its own lowest edge. */
 const PAW = {
     armL: { ahead: -11, over: MITT + NEARER },
     armR: { ahead: -16, over: MITT - NEARER },
   } as const satisfies Record<string, Spot>,
   /** (Of the edge of its foot, whichever way that is turned.) */
   FOOT_AT = {
-    legL: { ahead: -43, over: NEARER },
-    legR: { ahead: -46, over: -NEARER },
+    legL: { ahead: -37, over: NEARER },
+    legR: { ahead: -38, over: -NEARER },
   } as const satisfies Record<string, Spot>,
-  /** From the foot. */
-  KNEE = { ahead: 6.6, over: 1.8 } as const;
+  /** Its hips, on its own sheet: in its body, wherever its feet are. */
+  HIP = { legL: { x: 1.3, y: -8 }, legR: { x: -3, y: -8 } } as const;
+/** Arms and legs are soft: at the end of a pull they stretch a little, so that
+ *  what is down stays down and nothing comes off its body (the owner, 30 Dec). */
+const GIVES = { arm: 0.1, leg: 0.34 } as const;
 const LIFTS = { paw: 5, foot: 2.2 } as const;
 /** On its toes and its instep: turned over by so many degrees from flat. */
 const SOLE = { down: 128, up: 150 } as const;
@@ -119,6 +115,9 @@ const moved = ({ ahead, over }: Spot, by: Spot): Spot => ({
   ahead: ahead + by.ahead,
   over: over + by.over,
 });
+/** On an arm that carries it the sleeve has slid down to the wrist, narrow: the
+ *  far one is seen between the coat and its cuff. */
+const SLEEVE = { ends: 0.78, flares: 0.12 } as const;
 /** A mitt that carries it, from its spot on the floor up. */
 function pawAt(
   arm: "armL" | "armR",
@@ -133,34 +132,17 @@ function pawAt(
   return {
     arm,
     bones: { upper: 90, fore: 90 },
+    sleeve: SLEEVE,
     rests: {
       on: [FOOT.x + x * dense, FOOT.y + y * dense],
       // (The far shoulder is so low that an elbow behind it would be in the
       //  floor.)
-      ...{ much: 1, elbowBack: arm === "armR" },
+      ...{ much: 1, elbowBack: arm === "armR", gives: GIVES.arm },
     },
   };
 }
 /** How far under its ankle a foot's edge is, its sole turned so. */
-const footUnder = (turn: number, toes = TOES) =>
-  lowestOf(turn) * BODY_ART_IN_RIG + toes;
-/** The same leg with its foot out of the floor, if it was in it; its toes come
- *  down to it only as it kneels. */
-function outOfFloor(
-  leg: LegPose,
-  { turn, middle }: Carried,
-  kneels: number,
-): LegPose {
-  const { foot, sole = 0 } = leg,
-    [cos, sin] = [Math.cos(turn * RADIANS), Math.sin(turn * RADIANS)],
-    over = middle - foot.x * sin - (foot.y + FIGURE_MIDDLE * RIG_TALL) * cos,
-    edge = over - footUnder(sole + turn * RADIANS, TOES * kneels ** 2),
-    rises = Math.max(0, FOOT_AT[leg.leg].over - edge);
-  return {
-    ...leg,
-    foot: { x: foot.x - rises * sin, y: foot.y - rises * cos },
-  };
-}
+const footUnder = (turn: number) => lowestOf(turn) * BODY_ART_IN_RIG + TOES;
 function footAt(
   leg: "legL" | "legR",
   body: Carried,
@@ -173,7 +155,8 @@ function footAt(
     });
   return {
     ...{ leg, knee: -1, near: leg === "legR", toes: 1 },
-    hip: onSheet(body, moved(foot, KNEE)),
+    hip: HIP[leg],
+    gives: GIVES.leg,
     foot: onSheet(body, foot),
     sole: turn - body.turn * RADIANS,
   };
@@ -186,12 +169,11 @@ const HEAD = {
   lying: { ahead: 9, up: -9, turn: 6 },
   dips: { up: -2, turn: 5 },
 } as const;
-/** `onLimbs`: 0 for one who sits, whose head is where its neck has it. */
-function headAt({ turn }: Carried, lies: number, pulling: number, onLimbs = 1) {
+function headAt({ turn }: Carried, lies: number, pulling: number) {
   const { carried, lying, dips } = HEAD,
-    ahead = onLimbs * mix(carried.ahead, lying.ahead, lies),
+    ahead = mix(carried.ahead, lying.ahead, lies),
     up = mix(carried.up, lying.up, lies) + dips.up * pulling,
-    by = onLimbs * mix(carried.turn, lying.turn, lies) + dips.turn * pulling,
+    by = mix(carried.turn, lying.turn, lies) + dips.turn * pulling,
     [cos, sin] = [Math.cos(turn * RADIANS), Math.sin(turn * RADIANS)];
   return raisedHead(by - turn, -ahead * sin - up * cos, ahead * cos - up * sin);
 }
@@ -231,64 +213,5 @@ export function crawling(t: number, pulls: readonly Pull[], lies = 0): OnFours {
     ...carriedBy(body, [limbsAt(t, pulls, 0), limbsAt(t, pulls, 1)]),
     aside: WEIGHT_AT,
     before: [headAt(body, lies, pulling), nearArmOver],
-  };
-}
-
-/** From a sitter's middle to the spot of the floor it sits on, in rig units. */
-const SEAT_UNDER = FIGURE_MIDDLE * RIG_TALL + GROUND,
-  /** That spot over the floor that is seen. */
-  SEAT_RESTS = FLOOR_UNDER - GROUND;
-/** How far ahead of its seat a sitter's middle is, `over` onto its limbs. */
-export const goneAhead = (over: number) =>
-  (SEAT_UNDER * Math.sin(CARRIED.turn * over * RADIANS)) / RIG_TALL;
-/** So much higher half way, for its legs to come under it. */
-const LEGS_UNDER = 3;
-/** Past this its near arm is before its head. */
-const ARM_BEFORE_HEAD = 0.5;
-/** From sitting, facing right, onto mitts and knees: it goes over round its
- *  seat, which comes up last, its mitts to the floor ahead, its legs under it. */
-export function goingOver(
-  over: number,
-  t: number,
-  pulls: readonly Pull[],
-): OnFours {
-  const turn = CARRIED.turn * over,
-    onSeat = SEAT_UNDER * Math.cos(turn * RADIANS) + SEAT_RESTS,
-    last = SEAT_UNDER * Math.cos(CARRIED.turn * RADIANS) + SEAT_RESTS,
-    body = {
-      turn,
-      middle:
-        onSeat +
-        (CARRIED.middle - last) * over ** 2 +
-        LEGS_UNDER * bump(over, 0, 1),
-    },
-    // (Its mitts go to where they will stand, not along with its middle.)
-    yetToCome = goneAhead(1) - goneAhead(over),
-    there = (turn: 0 | 1): Limbs => {
-      const { ahead, lifted } = limbsAt(t, pulls, turn);
-      return { ahead: ahead + yetToCome, lifted };
-    },
-    { arms, legs, ...rest } = carriedBy(body, [there(0), there(1)]),
-    sat = sittingLegs("right", 1),
-    lap = [SIDE.farHangs, SIDE.hangs];
-  return {
-    ...rest,
-    ...{ sits: 1 - over, aside: WEIGHT_AT * over },
-    arms: arms.map((it, i) => ({
-      ...it,
-      bones: lap[i],
-      rests: it.rests && { ...it.rests, much: ease(over, 0, 0.45) },
-    })),
-    legs: legsBetween(sat, legs, over).map((leg, i) => {
-      const goes = {
-        ...{ ...leg, seated: over <= 0 },
-        sole: mix(sat[i].sole!, legs[i].sole!, over),
-      };
-      return goes.seated ? goes : outOfFloor(goes, body, over);
-    }),
-    before: [
-      headAt(body, 0, 0, over),
-      ...(over > ARM_BEFORE_HEAD ? [nearArmOver] : []),
-    ],
   };
 }

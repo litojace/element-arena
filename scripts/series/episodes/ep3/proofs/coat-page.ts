@@ -13,17 +13,10 @@ import { RIG_TALL } from "../../../engine/studio";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
-import {
-  comeBy,
-  crawling,
-  goingOver,
-  goneAhead,
-  type Pull,
-} from "../clips/crawl";
+import { comeBy, crawling, type Pull } from "../clips/crawl";
 import { DRAGS } from "../clips/crawls-out";
 import { withLife } from "../clips/lives";
 import { withPaces } from "../clips/paces";
-import { bump, ease, mix } from "../../../engine/time";
 import { NEON_NIGHT } from "../roof/night";
 import type { Ground } from "../roof/on-ground";
 import { facing } from "../roof/views";
@@ -152,40 +145,32 @@ export async function drawCoats(fonts: FontUrls, bare = false) {
     url: openPose(stage, told)(at),
   }));
 }
-/** It sits, goes over onto mitts and knees, crawls three steps and stops:
- *  told as one. */
-const GOES_OVER = [0.7, 1.35] as const,
-  STEPS: readonly Pull[] = [
-    { at: 1.75, long: 0.42, brings: 0.08 },
-    { at: 2.4, long: 0.42, brings: 0.08 },
-    { at: 3.05, long: 0.42, brings: 0.05 },
-  ],
-  SEAT_AT = -0.52;
-const goesOff: Told = (t) => {
-  const over = ease(t, ...GOES_OVER),
-    { up, ...pose } = over < 1 ? goingOver(over, t, STEPS) : crawling(t, STEPS),
-    waits = 0.06 * bump(t, 0.35, 0.8);
-  return pyranda({
-    ...{ mood: over > 0.6 ? "hurt" : "normal", mouth: "shut" },
-    tail: {
-      bends: TAILS.pleased.bends.map((it, i) =>
-        mix(it, bendAt(DRAGS, i, TAILS.pleased.bends.length), over),
-      ),
-    },
-    ...pose,
-    at: { ...AT, x: SEAT_AT + goneAhead(over) + comeBy(t, STEPS), up },
-    act(s) {
-      s.squash(mix(1, 0.94, over), mix(1, 1.3, over));
-      alive(s, t, 4, 0.8 * (1 - over));
-      s.spin(-waits);
-    },
-  });
-};
-const bendAt = (bends: readonly number[], i: number, of: number) => {
-  const at = (i / (of - 1)) * (bends.length - 1),
-    low = Math.min(bends.length - 2, Math.floor(at));
-  return mix(bends[low], bends[low + 1], at - low);
-};
+/** Moving: sitting and breathing, and three steps on all fours with a stop. */
+const STEPS: readonly Pull[] = [
+  { at: 0.5, long: 0.42, brings: 0.08 },
+  { at: 1.15, long: 0.42, brings: 0.08 },
+  { at: 1.8, long: 0.42, brings: 0.05 },
+];
+const breathes: Told = (t) =>
+    pyranda({
+      ...{ sits: 1, at: { ...AT, x: -0.25 } },
+      arms: both(SIDE.farHangs, SIDE.hangs),
+      act: (s) => alive(s, t, 4, 0.8),
+    }),
+  crawlsOn: Told = (t) => {
+    const { up, ...pose } = crawling(t, STEPS);
+    return pyranda({
+      at: { ...AT, x: comeBy(t, STEPS) - 0.13, up },
+      ...{ mood: "hurt", tail: { bends: DRAGS } },
+      ...pose,
+      act: (s) => s.squash(0.94, 1.3),
+    });
+  };
+const MOVES = {
+  sits: { told: breathes, seconds: 2 },
+  crawls: { told: crawlsOn, seconds: 3 },
+} as const satisfies Record<string, { told: Told; seconds: number }>;
+export type Move = keyof typeof MOVES;
 /** Its lowest edge is this near the floor, in heights (clips/check-ground.mts):
  *  soles are drawn a little under the line a figure stands on. */
 const NEAR_FLOOR = [-0.06, 0.005] as const;
@@ -194,11 +179,12 @@ const offFloor = ({ who, sole, floor }: Ground) =>
     ? [`${who}: ${(sole - floor).toFixed(3)} over the floor`]
     : [];
 const WIDE = facing(0, 2.1, { horizon: 420, y: AT.y });
-export async function openCoat(fonts: FontUrls, bare = false) {
+export async function openCoat(fonts: FontUrls, move: Move, bare = false) {
   const stage = await stageForAll(fonts, bare),
-    draw = openPose(stage, goesOff, WIDE);
+    { told, seconds } = MOVES[move],
+    draw = openPose(stage, told, WIDE);
   return {
-    seconds: 4,
+    seconds,
     frame(t: number) {
       const url = draw(t);
       return { url, faults: stage.grounds().flatMap(offFloor) };

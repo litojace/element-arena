@@ -22,14 +22,20 @@ Drawn since, all in `proofs/pictures/`:
   of this film has it by default.
 
 - Pyranda sits and crawls on the floor: both poses bare and in the coat
-  (`on-the-floor.jpg`, `on-the-floor-line.jpg` with the floor's line), 4 s moving
-  (`sits-crawls-4s.mp4`), other sitters' last frames (`sitters-elsewhere.jpg`).
+  (`on-the-floor.jpg`, `on-the-floor-line.jpg` with the floor's line), moving
+  (`sits-2s.mp4`, `crawls-3s.mp4`; the film never shows the change between them), other sitters' last frames (`sitters-elsewhere.jpg`).
   Waiting for the LEAD and the owner. Why it floated: a sitter's body was never
   brought down (`cast/sits-down.ts` does it for all now), and the floor was taken
   from the lowest pixel of the whole figure. Whoever `lies` now has one told
   floor (`FLOOR_UNDER`, `cast/figure-sheet.ts`), and `clips/crawl.ts` puts each
   mitt and foot on it by its own edge. Shot 4's still (`shots/forty-floors.ts`)
   still has its own pose: give it `crawling` when it is filmed.
+  The owner, 30 Dec: at the end of a pull the leg came off the body; limbs may
+  stretch a little instead. So a crawler's hips stay in its body, its feet where
+  they are planted, and `gives` (`engine/legs.ts`, `engine/arms.ts`) says by how
+  much a limb may stretch.
+- When shot 47 is filmed: the blanket's hem hangs over the floor at the right;
+  bring it down.
 
 Shadopus' small arm: the owner chose **B, the curled tip** (30 Dec). The curl
 loosens toward the key and closes softly round it, never a flat palm.

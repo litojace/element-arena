@@ -59,43 +59,44 @@ const HANGS: CoatShape = {
     ],
   ],
 };
-/** 2. Too long in front: level folds round the belly, the hem on the feet in
- *  front and on the tail's root behind. */
+/** 2. It drapes over the lap and the shins and ends on the feet; behind, it
+ *  lies on the tail's root and falls to both its sides. No corner stands off:
+ *  the hem goes round into both edges. */
 const SITS: CoatShape = {
   first: [
     [86, 107],
-    [74, 120],
-    [66, 135],
-    [59, 150],
+    [75, 120],
+    [65, 135],
+    [62.5, 151],
   ],
   hem: [
-    [59, 150],
-    [78, 162],
-    [101, 168],
-    [124, 166],
-    [145, 156],
+    [62.5, 151],
+    [67, 160.5],
+    [100, 167.5],
+    [134.5, 162.5],
+    [139.5, 150],
   ],
   last: [
     [117, 107],
-    [127, 120],
-    [132, 136],
-    [145, 156],
+    [127, 119],
+    [136.5, 136],
+    [139.5, 150],
   ],
   folds: [
     [
-      [72, 133],
-      [90, 141],
-      [112, 139],
+      [121, 117],
+      [127, 134],
+      [129, 152],
     ],
     [
-      [69, 144],
-      [94, 153],
-      [120, 150],
+      [106, 144],
+      [91, 141],
+      [73, 147],
     ],
     [
-      [130, 139],
-      [126, 146],
-      [112, 150],
+      [112, 126],
+      [114, 142],
+      [110, 158],
     ],
   ],
 };

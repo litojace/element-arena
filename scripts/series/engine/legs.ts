@@ -39,6 +39,9 @@ export interface LegPose {
   /** How much lower the ground is under this foot than under its body, in rig
    *  units: on a way that comes nearer. */
   slopes?: number;
+  /** It may stretch by such a share of its length, for its foot to stay where
+   *  it is while its body goes on; its hip stays in that body. */
+  gives?: number;
   /** Down on its seat: it goes where the body's bottom goes. */
   seated?: boolean;
 }
@@ -49,7 +52,7 @@ export const LEG = { long: 12.25, ankle: FOOT.deep * BODY_ART_IN_RIG } as const;
 /** As long as one may be, against that, from the hip to its sole. */
 const LONGEST = 1.08;
 /** As far as an ankle may be from its hip: no leg grows. */
-const REACH = LEG.long * LONGEST - LEG.ankle;
+export const REACH = LEG.long * LONGEST - LEG.ankle;
 
 /** How much of the bend between its two bones shows. */
 const BENDS = 0.45;
@@ -69,7 +72,12 @@ export function bendLeg(studio: Studio, p: Placed, pose: LegPose) {
   const size = studio.sizeOf(p),
     from = at(pose.hip),
     sent = at(pose.foot);
-  const { elbow, paw, goes } = twoBones(from, sent, REACH * size, pose.knee);
+  const { elbow, paw, goes } = twoBones(
+    from,
+    sent,
+    REACH * (1 + (pose.gives ?? 0)) * size,
+    pose.knee,
+  );
   const middle = { x: (from.x + paw.x) / 2, y: (from.y + paw.y) / 2 },
     bends = pose.bends ?? BENDS;
   return {

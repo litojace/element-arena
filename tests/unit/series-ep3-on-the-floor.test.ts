@@ -5,6 +5,7 @@ import {
   boneEnd,
   foldedBack,
 } from "../../scripts/series/engine/reach";
+import { REACH } from "../../scripts/series/engine/legs";
 import {
   FIGURE_MIDDLE,
   FLOOR_UNDER,
@@ -108,6 +109,17 @@ describe("episode 3: whoever sits or crawls is on the floor", () => {
     // Each mitt is on the floor that is seen with its own edge.
     for (const over of down.mitts)
       expect(Math.abs(over + FLOOR_UNDER - MITT)).toBeLessThan(1);
+  });
+  it("a leg never comes off its body: it reaches its foot from one hip", () => {
+    const hips = new Set<string>();
+    for (const t of MOMENTS)
+      for (const { leg, hip, foot, gives = 0 } of crawling(t, PULLS).legs!) {
+        hips.add(`${leg} ${hip.x} ${hip.y}`);
+        expect(Math.hypot(foot.x - hip.x, foot.y - hip.y)).toBeLessThan(
+          REACH * (1 + gives),
+        );
+      }
+    expect(hips.size).toBe(2);
   });
   it("an elbow folded back still brings the paw to its spot", () => {
     const long = { upper: 16, fore: 16 },

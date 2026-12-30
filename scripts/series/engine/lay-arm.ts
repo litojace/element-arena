@@ -40,11 +40,12 @@ export function layArm(
   const bent = bendArm(studio, p, pose);
   if (isLeftOut(studio, p.id, pose.arm)) return bent;
   const lies = liesWhen(onItsTorso(studio, p, pose)),
+    worn = studio.figures.lookOf(p.id)?.sleeve,
     side = (end: UpTo) => torsoSide(studio, p, pose.arm, end);
   arms.draw(on, bent, {
     ...{ nut: only ? undefined : pose.nut, inked, only },
     ...{ at: bent.at, lean: bent.lean },
-    sleeve: studio.figures.lookOf(p.id)?.sleeve,
+    sleeve: worn && { ...worn, ...pose.sleeve },
     lies,
     side: crook ? side("armpit") : undefined,
     under: lies === "across" && bent.at !== "side" ? side("chin") : undefined,

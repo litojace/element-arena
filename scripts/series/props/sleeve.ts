@@ -30,6 +30,10 @@ export interface Sleeve {
   cloth: Cloth;
   /** The turned cuff's, if not the coat's own. */
   turned?: Cloth;
+  /** How far down the forearm it ends, a share of that, and how much wider it
+   *  is there: if not as one that hangs. */
+  ends?: number;
+  flares?: number;
 }
 
 /** How much wider than the arm it is, and at its end. */
@@ -53,7 +57,12 @@ const SHADE = { wide: 3.2, dark: 0.8 } as const,
   } as const;
 
 /** An edge as far as the sleeve goes, drawn wider and wider to its end. */
-function hemmed(line: Point[], arm: Jointed, out: Point, ends: number) {
+function hemmed(
+  line: Point[],
+  arm: Jointed,
+  out: Point,
+  { ends, flares }: { ends: number; flares: number },
+) {
   const fore = toward(arm.elbow, arm.paw),
     along = (at: Point) => dot(add(at, arm.elbow, -1), fore);
   let last = line.length - 1;
@@ -64,7 +73,7 @@ function hemmed(line: Point[], arm: Jointed, out: Point, ends: number) {
       add(
         at,
         out,
-        arm.half * FLARES * Math.max(0, Math.min(1, along(at) / ends)) ** 1.4,
+        arm.half * flares * Math.max(0, Math.min(1, along(at) / ends)) ** 1.4,
       ),
     );
 }
@@ -77,7 +86,11 @@ const lip = (from: Point, to: Point, fore: Point) => {
   );
 };
 /** Its two edges from the shoulder down, and its cuff. */
-export function cutFor(bare: Jointed, root: number) {
+export function cutFor(
+  bare: Jointed,
+  root: number,
+  { ends: goes = ENDS, flares = FLARES }: Pick<Sleeve, "ends" | "flares"> = {},
+) {
   const arm = { ...bare, half: bare.half * WIDER },
     upper = toward(arm.shoulder, arm.elbow),
     fore = toward(arm.elbow, arm.paw),
@@ -85,13 +98,13 @@ export function cutFor(bare: Jointed, root: number) {
     inward = { x: -fore.y * turns, y: fore.x * turns },
     outward = { x: -inward.x, y: -inward.y },
     long = Math.hypot(arm.paw.x - arm.elbow.x, arm.paw.y - arm.elbow.y),
-    ends = long * ENDS;
-  const inner = hemmed(edgeOf(arm, "inner", root), arm, inward, ends),
-    outer = hemmed(edgeOf(arm, "outer", root), arm, outward, ends),
+    end = { ends: long * goes, flares };
+  const inner = hemmed(edgeOf(arm, "inner", root), arm, inward, end),
+    outer = hemmed(edgeOf(arm, "outer", root), arm, outward, end),
     /** Where an edge comes to the cuff. */
     cuffAt = (edge: Point[]) => add(edge.at(-1)!, fore, -CUFF);
   return {
-    ...{ arm, upper, fore, inward, inner, outer },
+    ...{ arm, upper, fore, inward, inner, outer, flares },
     end: lip(inner.at(-1)!, outer.at(-1)!, fore),
     rim: lip(cuffAt(inner), cuffAt(outer), fore),
     bend: Math.acos(Math.max(-1, Math.min(1, dot(upper, fore)))),
@@ -102,9 +115,9 @@ type Cut = ReturnType<typeof cutFor>;
  *  Folded back up, that lies as near the shoulder as the cloth sewn on there,
  *  and is whole all the same; its inner side goes straight from the elbow to
  *  the cuff's corner, so that what lies at the neck still covers the rest. */
-export const pastElbow = ({ arm, fore, inward, end }: Cut): Point[] => {
+export const pastElbow = ({ arm, fore, inward, end, flares }: Cut): Point[] => {
   const SPARE = 0.5,
-    wide = arm.half * (1 + FLARES),
+    wide = arm.half * (1 + flares),
     inner = add(end[0], inward, SPARE),
     outer = add(end.at(-1)!, inward, -SPARE);
   return [
@@ -188,8 +201,9 @@ export function drawSleevesShade(
   /** Of the arm's own fur. */
   shade: string,
   within: Path2D,
+  sleeve: Sleeve,
 ) {
-  const { end, fore } = cutFor(arm, 0);
+  const { end, fore } = cutFor(arm, 0, sleeve);
   c.save();
   c.clip(within);
   stroke(
@@ -204,7 +218,7 @@ export function drawSleevesShade(
 export function drawSleeve(
   c: CanvasRenderingContext2D,
   bare: Jointed,
-  { cloth, turned = cloth }: Sleeve,
+  sleeve: Sleeve,
   {
     lies,
     root,
@@ -216,8 +230,9 @@ export function drawSleeve(
     ink: string;
   },
 ) {
-  const open = lies === "across",
-    cut = cutFor(bare, root),
+  const { cloth, turned = cloth } = sleeve,
+    open = lies === "across",
+    cut = cutFor(bare, root, sleeve),
     { inner, outer, end, rim, arm, upper } = cut,
     shape = pathOf([...inner, ...end, ...[...outer].reverse()]);
   shape.closePath();
