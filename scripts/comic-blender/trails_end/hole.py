@@ -50,7 +50,7 @@ def build(camera, look_only=False):
     sand = mix(rgb(P.ROAD), rgb(P.ROAD_LIT), fine)
     dug = mix(rgb("#a87c52"), rgb("#8a6040"), smooth(0.35, 0.65, mid))
     col = mix(sand, dug, smooth(1.42, 1.12, d + (mid - 0.5) * 0.5))
-    col = mix(col, rgb("#2a1a17"), smooth(-0.03, -0.17, z))
+    col = mix(col, rgb("#2a1a17"), smooth(0.0, -0.09, z))
     i = np.arange(x.size).reshape(x.shape)
     faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
     from .mid import earth
