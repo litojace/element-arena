@@ -1,14 +1,20 @@
 /** Shots 47 to 50: all asleep, the lights come back, the 8 is a 7, and the one
  *  on guard blinked once. */
-import { alive, asleep, blinks } from "../../../engine/acting";
+import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
+import { alive, blinks } from "../../../engine/acting";
 import { both, turning } from "../../../engine/arm-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor, DrawsOn } from "../cast/roof-actors";
-import { oneEyeShut } from "../props/one-eye-shut";
 import { BY_THE_FLAME, DAWN } from "../roof/night";
 import { ASLEEP_ON_TAIL, sleeping } from "../shots/asleep-on-tail";
-import { MORNING_SHOTS, sleepsOn } from "../shots/morning";
+import {
+  BEHIND_LID,
+  IN_THE_ROW,
+  LEFT_EYE_SHUT,
+  MORNING_SHOTS,
+  sleepsOn,
+} from "../shots/morning";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { flickers } from "./flickers";
@@ -56,6 +62,9 @@ const ROW_BY_ROW: Clip = {
 
 /** The bubble pops, and two eyes come up behind the lid. */
 const COMES_UP = [0.72, 1.06] as const,
+  /** Up from its place at the row's end, and round out of the picture. */
+  LEAVES_ROW = [0.2, 0.45] as const,
+  OUT_OF_ROW = 7.13,
   /** Its head is behind the box until then, in rig units. */
   HID = 40;
 /** What is under the floor it stands on is not there. */
@@ -65,12 +74,24 @@ const SEVEN: Clip = {
   shot: shotOf(MORNING_SHOTS, 49),
   seconds: 1.4,
   moves(t, { who, ...rest }, ready) {
-    const { sleepers } = sleepsOn(ready, ["mossloth", "coilemur"], 5 + t),
+    const { sleepers } = sleepsOn(
+        ready,
+        t < LEAVES_ROW[1] ? [...IN_THE_ROW, "pyranda"] : IN_THE_ROW,
+        5 + t,
+      ),
       up = ease(t, ...COMES_UP);
     return {
       ...rest,
       who: [
-        ...sleepers,
+        ...changed(sleepers, {
+          pyranda: {
+            at: {
+              x: OUT_OF_ROW + 0.7 * ease(t, ...LEAVES_ROW),
+              y: -0.95,
+              up: 0,
+            },
+          },
+        }),
         ...(up > 0
           ? who
               .filter(({ id }) => id === "pyranda")
@@ -91,11 +112,28 @@ const SEVEN: Clip = {
 
 const ALL_NIGHT = lineIn(50, "ep3-21-pyranda"),
   LONG_BLINK = lineIn(50, "ep3-22-mossloth");
+/** Its sunk head comes up for a word, `k` of the way, in rig units and radians:
+ *  against what `asleep` (engine/acting.ts) has let sink. */
+const headUp = (s: MoveStage, k: number) => {
+  s.p.head.y -= 2.2 * k;
+  s.p.head.rotation -= 0.08 * s.side * k;
+  s.p.ears.rotation -= 0.07 * k;
+};
 /** One eye, slowly, and only one. */
 const OPENS = [3.65, 4.05] as const,
   SHUTS = [6.13, 6.38] as const,
   /** Pyranda hears it, and looks. */
   HEARS = 4;
+/** One step back to the right, from where shot 49 left it. */
+function stepsBack(who: readonly Actor[], t: number): Actor["at"] {
+  const { at } = who.find(({ id }) => id === "pyranda")!,
+    k = ease(t, 0, 0.35);
+  return {
+    x: mix(BEHIND_LID.x, at.x, k),
+    y: mix(BEHIND_LID.y, at.y, k),
+    up: 0.06 * bump(t, 0, 0.35),
+  };
+}
 const BLINKED_ONCE: Clip = {
   shot: shotOf(MORNING_SHOTS, 50),
   seconds: 6.6,
@@ -104,36 +142,33 @@ const BLINKED_ONCE: Clip = {
     pyranda: [{ from: 0, mood: "worried", gaze: "left" }],
   },
   moves(t, { who, ...rest }, ready) {
-    const { sleepers } = sleepsOn(ready, ["mossloth"], 6 + t),
+    const { sleepers } = sleepsOn(ready, IN_THE_ROW, 6 + t),
       open = ease(t, ...OPENS) * (1 - ease(t, ...SHUTS)),
       hears = ease(t, HEARS, HEARS + 0.3);
-    const mossloth = sleepers.map((it): Actor =>
+    const oneAwake =
       open <= 0
-        ? it
-        : {
-            ...it,
-            without: ["eyes"],
-            mouth: saying(LONG_BLINK, t, "shut" as const),
-            act(s) {
-              asleep(s, "mossloth", 6.6 + t, 0.8, 1 - 0.7 * open);
-              tilts(s, 5);
-              s.shut(1 - open);
+        ? sleepers
+        : changed(sleepers, {
+            mossloth: {
+              without: ["eyes"],
+              mouth: saying(LONG_BLINK, t, "shut" as const),
+              act(s) {
+                // (It sleeps on as the still has it: only its head comes up.)
+                headUp(s, open);
+                s.shut(1 - open);
+              },
+              before: [LEFT_EYE_SHUT],
             },
-            before: [
-              oneEyeShut({
-                ...{ side: "left", aside: 13, up: 4.6, half: 6.4 },
-              }),
-            ],
-          },
-    );
+          });
     return {
       ...rest,
       who: [
-        ...mossloth,
+        ...oneAwake,
         ...changed(
           who.filter(({ id }) => id === "pyranda"),
           {
             pyranda: {
+              at: stepsBack(who, t),
               mood: t < HEARS ? "surprised" : "worried",
               mouth: saying(ALL_NIGHT, t, "small" as const, "surprised"),
               gaze: t < HEARS ? undefined : "left",

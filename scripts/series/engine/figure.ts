@@ -427,13 +427,17 @@ function drawBody(
           inkOver(studio, arms, p, pose, wider(hugs));
       },
     })),
-    // (From the front a shoulder stands out past the torso's side: fur under that
-    // too. A sleeve that is open into its coat is whole there, from under it.)
+    // (Its shoulder stands out past the torso's side: fur under that too; and a
+    // sleeve that is open into its coat goes past that coat's edge there: it is
+    // whole, from under it.)
     ...(fromUs ? near : []).map((pose) => ({
       at: torso - 0.4,
       draw: () =>
         void layArm(
-          ...([studio, arms, p, pose] as const),
+          studio,
+          arms,
+          p,
+          pose,
           wearsCoat(studio, p) ? { inked: true } : { only: "root" },
         ),
     })),

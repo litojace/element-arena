@@ -15,7 +15,7 @@ export const torsoSide = (
   arm: ArmPart,
   end: UpTo,
 ): Point[] =>
-  sideUpTo(end, p.id as Armed).map(({ x, y }) =>
+  sideUpTo(p.id as Armed, end).map(({ x, y }) =>
     placeOf(
       studio,
       p,

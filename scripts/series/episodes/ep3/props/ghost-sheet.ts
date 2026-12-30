@@ -4,10 +4,13 @@
  * the feet of whoever is under it.
  */
 import { bendArm, type ArmPose } from "../../../engine/arms";
+import { newCanvas } from "../../../engine/paint";
 import { layArm } from "../../../engine/lay-arm";
+import type { Place } from "../../ep2/kitchen/lens";
 import { CM } from "../../ep2/kitchen/surfaces";
+import { upright, type Thing } from "../roof/placed-art";
 import type { DrawsOn } from "../cast/roof-actors";
-import { penAt } from "./on-sheet";
+import { penAt, type OnFeet } from "./on-sheet";
 
 const INK = "#3b2f57";
 /** Over the ears and the head, and down to its hem, which hangs in waves. */
@@ -24,7 +27,13 @@ const EYES = [
   { x: 13.5, y: -60 },
 ] as const;
 
-export const ghostSheet: DrawsOn = ({ c, p }) => {
+export const ghostSheet = ({
+  c,
+  p,
+}: {
+  c: CanvasRenderingContext2D;
+  p: OnFeet;
+}) => {
   const shape = new Path2D(SHEET);
   c.save();
   penAt(c, p, { x: 0, up: 0 });
@@ -123,3 +132,21 @@ export const barePaw =
   };
 /** Beyond all of it, in cm. */
 const FAR = 200;
+
+/** Its picture alone, in cm, with nobody under it: pixels a cm. */
+const ALONE = { wide: 100, high: 116, foot: 6, dense: 8 } as const;
+/** Flown off whoever was under it: `at` is its hem's middle, turned about that
+ *  by `turn` degrees. */
+export function sheetInAir({ turn, ...at }: Place & { turn: number }): Thing {
+  const { wide, high, foot, dense } = ALONE,
+    { canvas, c } = newCanvas(wide * dense, high * dense);
+  ghostSheet({
+    c,
+    p: {
+      ...{ x: (wide / 2) * dense, y: (high - foot) * dense },
+      tall: CM * dense,
+    },
+  });
+  const picture = { canvas, x: -wide / 2, y: foot - high, w: wide, h: high };
+  return (lens) => [upright(lens, picture, { at, turn, moves: true })];
+}

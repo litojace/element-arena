@@ -20,18 +20,22 @@ import { layArm } from "../../../engine/lay-arm";
 import type { Looks } from "../../../engine/looks";
 import { FORMS, type LipShape } from "../../../engine/lip-shapes";
 import { inMood } from "../../../engine/mood-mouths";
+import { armSpots, measureLines } from "../../../engine/measure-tremble";
 import { newCanvas, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import { createStudio, type Studio } from "../../../engine/studio";
 import { drawWithin, type Draw } from "../../../engine/within";
 import { hasTail } from "../../../engine/tail-art";
+import type { TailPose } from "../../../engine/tail-chain";
 import { createTails } from "../../../engine/tails";
 import { mix } from "../../../engine/time";
 import { paintArms, type Arms } from "../../../props/arms";
 import { drawBoxOnHead } from "../../../props/box-on-head";
+import { restsOnHead } from "../../../props/rests-on";
+import { isWornHat } from "../props/hat-on";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
-import type { Lens, Place } from "../../ep2/kitchen/lens";
+import { lands, type Lens, type Place } from "../../ep2/kitchen/lens";
 import { CM, type Lit } from "../../ep2/kitchen/surfaces";
 import type { Piece } from "../roof/pieces";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
@@ -66,6 +70,10 @@ export const SPARED = { share: 0.6, by: [0.98, 0.9, 1.02] } as const;
 /** A flame that has shrunk to a bead is dim, never out. */
 const DULL = 0.5;
 
+/** Where the feet are while its lines are measured, in a picture. */
+const MEASURED = { x: 540, y: 1400 } as const;
+
+type Pen = CanvasRenderingContext2D;
 /** Draws more on somebody's own sheet, in the picture its figure is in. */
 export type DrawsOn = (on: {
   c: CanvasRenderingContext2D;
@@ -100,11 +108,16 @@ export interface Actor
   /** Behind it and before it, on its own sheet, in this order. */
   behind?: readonly DrawsOn[];
   before?: readonly DrawsOn[];
+  /** Before other things too, up to `layer`: a tail round the box. */
+  nearer?: { layer: number; draws: readonly DrawsOn[] };
   layer?: number;
   /** Where what lies over its feet meets the floor (roof/placed-art.ts). */
   foot?: number;
   /** In the elevator's cab, on its floor (`at.up`), not on the roof. */
   rides?: boolean;
+  /** How fast it goes just now, in champion's heights a second to the
+   *  picture's right and up: its fire streams back from that. */
+  pace?: { right: number; up: number };
   /** How bright its flame is, against the game's. */
   glows?: number;
 }
@@ -133,6 +146,16 @@ const placed = (it: Actor): Placed => {
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };
+/** On its own sheet, in pixels a second, y down. */
+const streamsBack = (pace: Actor["pace"]): Pick<TailPose, "goes"> =>
+  pace
+    ? {
+        goes: {
+          own: { x: 0, y: 0 },
+          body: { x: pace.right * SHEET.dense, y: -pace.up * SHEET.dense },
+        },
+      }
+    : {};
 const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
   ...{ down: "front", up: "back", left: "left", right: "right" },
 };
@@ -160,7 +183,11 @@ export async function createRoofActors(
   const sheets = new Map(
     cast.map((id) => [
       id,
-      { figure: newCanvas(...SIZE), flame: newCanvas(...SIZE) },
+      {
+        figure: newCanvas(...SIZE),
+        flame: newCanvas(...SIZE),
+        nearer: newCanvas(...SIZE),
+      },
     ]),
   );
   /** What the studio draws, kept on `sheet`. */
@@ -182,10 +209,13 @@ export async function createRoofActors(
     return (id: CharacterId) => poseAt(0, id);
   };
   /** Whoever a scene tells nothing of its tail holds it as the game does. */
-  const withItsTail = (it: Actor): Actor =>
-    it.tail || !hasTail(it.id) || it.without?.includes("tail")
-      ? it
-      : { ...it, tail: { bends: studio.tails!.ownBends(it.id, it.facing) } };
+  const withItsTail = (it: Actor): Actor => {
+    if (!hasTail(it.id) || it.without?.includes("tail")) return it;
+    const tail = it.tail ?? {
+      bends: studio.tails!.ownBends(it.id, it.facing),
+    };
+    return { ...it, tail: { ...tail, ...streamsBack(it.pace) } };
+  };
 
   function drawFigureOf(it: Actor, p: Placed, t: number) {
     const view = SPRIG_VIEWS[it.facing],
@@ -231,7 +261,7 @@ export async function createRoofActors(
     c.globalCompositeOperation = "source-over";
   }
   function pieces(it: Actor, lens: Lens): Piece[] {
-    const { figure, flame } = sheets.get(it.id)!,
+    const { figure, flame, nearer } = sheets.get(it.id)!,
       middle = { ...it.at, up: it.at.up + MIDDLE },
       laid = {
         ...{ at: middle, layer: it.layer, turn: it.tilt, foot: it.foot },
@@ -243,6 +273,13 @@ export async function createRoofActors(
       shadowUnder(lens, it.at, SHADOW, it.rides ? it.at.up : 0),
       upright(lens, asArt(figure.canvas), { ...laid, spared: SPARED }),
       ...(burns ? [upright(lens, asArt(flame.canvas), { ...laid, own })] : []),
+      ...(it.nearer
+        ? [
+            upright(lens, asArt(nearer.canvas), {
+              ...{ ...laid, layer: it.nearer.layer, spared: SPARED },
+            }),
+          ]
+        : []),
     ];
   }
   let clock = 5;
@@ -266,12 +303,17 @@ export async function createRoofActors(
     ): { on: Thing; riding: Thing; carried: Lit[] } {
       const t = clock + since,
         all = actors.map(withItsTail);
+      studio.now = t;
       studio.armsDrawn.length = 0;
       figures.draw(t, posing(all));
       const carried = all.flatMap((it) => {
         const p = placed(it),
-          { figure, flame } = sheets.get(it.id)!;
+          { figure, flame, nearer } = sheets.get(it.id)!;
         keep(figure, () => drawFigureOf(it, p, t));
+        if (it.nearer)
+          keep(nearer, () => {
+            for (const draw of it.nearer!.draws) draw({ c, studio, arms, p });
+          });
         if (rim) lightItsRim(figure, rim);
         const burns = firesOf(it.id).length > 0;
         if (burns) keep(flame, () => drawFlameOf(p));
@@ -299,6 +341,54 @@ export async function createRoofActors(
           });
         figures.drawAgain();
         return ends;
+      }),
+    /** Of those just stood there: spots on their outlines and arms, where the
+     *  lens has them in the picture (check-trembles.mts). */
+    lines: (actors: readonly Actor[], lens: Lens) =>
+      actors.flatMap((it) => {
+        const p = placed(it),
+          foot = lands(lens, it.at),
+          size = foot.size / SHEET.dense,
+          // (Whole in the picture it is measured in, then put where it is.)
+          view = new DOMMatrix([
+            ...[size, 0, 0, size],
+            ...[MEASURED.x - p.x * size, MEASURED.y - p.y * size],
+          ]),
+          built = [{ p, view }];
+        figures.drawAgain();
+        return [...measureLines(studio, built), ...armSpots(built, studio)].map(
+          (spot) => ({
+            ...spot,
+            x: spot.x - MEASURED.x + foot.x,
+            y: spot.y - MEASURED.y + foot.y,
+          }),
+        );
+      }),
+    /** Of those just stood there: how far the box or the hat on a head reaches
+     *  into it, in rig units; below 0 there is air between them. */
+    onHeads: (actors: readonly Actor[]) =>
+      actors.flatMap((it) => {
+        const p = placed(it),
+          { box: held } = it;
+        figures.drawAgain();
+        const worn: { what: "box" | "hat"; draw: (on: Pen) => void }[] = (
+          it.before ?? []
+        )
+          .filter(isWornHat)
+          .map((draw) => ({
+            what: "hat",
+            draw: (on) => draw({ c: on, studio, arms, p }),
+          }));
+        if (held?.onHead)
+          worn.push({
+            what: "box",
+            draw: (on) => putOnCrown(on, studio, box, p, held),
+          });
+        return worn.map(({ what, draw }) => ({
+          who: it.id,
+          what,
+          into: restsOnHead(studio, p, draw),
+        }));
       }),
   };
 }

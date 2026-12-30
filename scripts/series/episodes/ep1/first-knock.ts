@@ -20,6 +20,8 @@ export const BEATS = {
   smiles: [5.7, 6.4],
   /** Cut: in on Mossloth; and back out before the knock. */
   toMossloth: 6.2,
+  /** Pyranda shrinks back from what he has said, before that cut. */
+  shrinks: [5.82, 6.2],
   toWide: 8.8,
   /** Mossloth's paw, up at the box, and down. */
   points: [6.35, 7],
@@ -149,11 +151,13 @@ export const FIRST_KNOCK: SceneScript = {
       view: { x: 614, y: 461, zoom: 2.5 },
     },
     { at: BEATS.asks, until: 6.1, view: { x: 617, y: 452, zoom: 2.55 } },
-    cut(BEATS.toMossloth, { x: 553, y: 485, zoom: 3.6 }),
+    // (Pyranda's nose stays out of the picture, on the right.)
+    cut(BEATS.toMossloth, { x: 548, y: 485, zoom: 3.6 }),
     {
       at: BEATS.toMossloth,
       until: BEATS.toWide,
-      view: { x: 553, y: 485, zoom: 3.68 },
+      // (And he is still beyond it as he creeps back.)
+      view: { x: 535, y: 485, zoom: 3.68 },
     },
     // Wide again, and nothing moves: then it knocks.
     cut(BEATS.toWide, { x: 627, y: 446, zoom: 2.64 }),

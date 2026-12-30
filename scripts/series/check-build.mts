@@ -5,13 +5,16 @@
  *   npx tsx scripts/series/check-build.mts [from to | --poses]
  * A few times a second, each figure is drawn alone and measured
  * (engine/measure-build.ts). Fails where a rule of engine/build-rules.ts is
- * broken, and lists where. Not measured: a body round the pole or over the lid,
+ * broken, and lists where; what was looked at and let stand is told apart
+ * (engine/build-accepted.ts). Not measured: a body round the pole or over the lid,
  * an arm whose scene places its shoulder. No figure is ever seen from three
  * quarters, so nothing holds a near foot lower.
  */
+import { acceptedAs } from "./engine/build-accepted";
 import { brokenRules, type Rule } from "./engine/build-rules";
 import type { BuildSeen } from "./engine/measure-build";
 import { FPS } from "./engine/scene";
+import { BUILD_ACCEPTED } from "./episodes/ep1/build-accepted";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
@@ -74,8 +77,13 @@ seen.forEach(({ where, t, build }, i) => {
     bodies++;
     const same = ({ who }: BuildSeen) => who === body.who,
       around = { before: before.find(same), after: after.find(same) };
-    for (const { rule, what } of brokenRules(body, around))
-      broken.set(rule, [...(broken.get(rule) ?? []), `${where}, ${what}`]);
+    for (const found of brokenRules(body, around)) {
+      const { rule, what } = found,
+        accepted = acceptedAs(found, t, BUILD_ACCEPTED);
+      if (accepted)
+        console.log(`let stand: ${where}, ${what} (${accepted.why})`);
+      else broken.set(rule, [...(broken.get(rule) ?? []), `${where}, ${what}`]);
+    }
   }
 });
 for (const [rule, places] of broken) {

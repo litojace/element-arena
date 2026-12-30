@@ -4,7 +4,7 @@ import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { bump, ease, swings } from "../../../engine/time";
-import { bows, tilts } from "../../ep2/cast/leaning";
+import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import type { RoofThings } from "../props/roof-things";
 import {
@@ -143,7 +143,10 @@ const EMPTY_MITTS: Clip = {
 const THE_TAG = lineIn(21, "ep3-11-coilemur"),
   /** Its paw is on the tag until "That's me". */
   READS_UNTIL = 2.2,
-  ME = 2.65;
+  ME = 2.65,
+  OPEN_IT = 4.9,
+  /** As shot 20 has it, it still faces us; and shot 22 finds it turned. */
+  TURNS = 0.14;
 const READS_THE_TAG: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 21),
   seconds: 6,
@@ -168,24 +171,30 @@ const READS_THE_TAG: Clip = {
         },
         kicks: kicks + 1.2 * comesAt(t),
         coilemur: {
-          ...{ facing: "left", gaze: undefined },
+          ...{ facing: t < TURNS ? "down" : "left", gaze: undefined },
           mouth: saying(THE_TAG, t, "shut" as const),
-          arms: turning(
-            both(SIDE.farHangs, SIDE.hangs),
-            both(SIDE.farReaches, SIDE.points),
-            ease(t, 0.25, 0.55) * Math.max(0.45, reads),
-          ),
+          arms:
+            t < TURNS
+              ? both(FRONT.hangs)
+              : turning(
+                  both(SIDE.farHangs, SIDE.hangs),
+                  both(SIDE.farReaches, SIDE.points),
+                  ease(t, 0.25, 0.55) * Math.max(0.45, reads),
+                ),
           act(s) {
             alive(s, t, 2.1, 0.8);
             // (Along the tag, word by word.)
-            bows(s, reads * (7 + 2 * Math.sin(t * 5)) - 5 * asks);
-            s.move(0, -3.5 * hop);
+            if (t >= TURNS)
+              bows(s, reads * (7 + 2 * Math.sin(t * 5)) - 5 * asks);
+            s.move(0, -3.5 * hop - 2.5 * bump(t, 0.02, 0.28));
             s.squash(1 - 0.03 * hop, 1 + 0.05 * hop);
             s.shut(blinks(t, [2.25, 4.1]));
           },
         },
         voltkit: {
-          ...{ mouth: "shut", gaze: "right", tail: still.tail },
+          ...{ gaze: "right", tail: still.tail },
+          // Polite, up to "...till I open it".
+          mouth: t < OPEN_IT ? "shut" : "small",
           act(s) {
             tilts(s, 5 - 6 * ease(t, 4.9, 5.3));
             s.shut(blinks(t, [1.6, 5.1], 0.22));
@@ -212,10 +221,14 @@ const IT_SAYS: Clip = {
         ...stuck(metal, t, {
           ...idles(t),
           coilemur: {
-            gaze: undefined,
-            act: (s) => alive(s, t, 2.1, 0.8),
+            ...{ gaze: undefined, facing: t < TURNS ? "left" : "down" },
+            arms: t < TURNS ? both(SIDE.farHangs, SIDE.hangs) : REST,
+            act(s) {
+              alive(s, t, 2.1, 0.8);
+              s.move(0, -2.5 * bump(t, 0.02, 0.28));
+            },
           },
-          voltkit: { mouth: "shut", gaze: "left" },
+          voltkit: { mouth: "small", gaze: "left" },
         }),
         ...who.flatMap((it): Actor[] => {
           if (it.id === "mossloth")
@@ -252,6 +265,8 @@ const RUN: readonly MouthMark[] = [
   { at: 0.68, shape: "teeth" },
   { at: 0.84, shape: "closed" },
 ];
+const SAID = 0.88;
+const STEPS_BACK = [0.82, 1.02] as const;
 const MOUTHS_RUN: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 24),
   seconds: 1.1,
@@ -265,7 +280,10 @@ const MOUTHS_RUN: Clip = {
             act: (s) => alive(s, t, 2.1, 0.8),
           },
           voltkit: {
-            ...{ gaze: "left", mouth: namedMouth(RUN, t) ?? "shut" },
+            ...{
+              gaze: "left",
+              mouth: (t < SAID ? namedMouth(RUN, t) : undefined) ?? "eek",
+            },
             act: (s) => tilts(s, -6 + 3 * bump(t, 0.4, 0.85)),
           },
         }),
@@ -275,9 +293,11 @@ const MOUTHS_RUN: Clip = {
             ...it,
             act(s) {
               alive(s, t, 3, 1);
-              // It has understood.
-              s.move(0, -1.6 * bump(t, 0.82, 1.02));
+              // It has understood: one foot back.
+              s.move(0, -1.6 * bump(t, ...STEPS_BACK));
+              leansBack(s, 5 * ease(t, ...STEPS_BACK));
             },
+            at: { ...it.at, x: it.at.x - 0.1 * ease(t, ...STEPS_BACK) },
           })),
       ],
     };

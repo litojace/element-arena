@@ -15,6 +15,8 @@ const LANDS_AT = 0.16,
   /** The mitt out, and the mug from paw to mitt. */
   OUT = [0.5, 0.72] as const,
   GIVEN_AT = 0.86,
+  /** The box comes sliding over the floor after it, and stops at its side. */
+  SLIDE = { at: [0.1, 0.42], far: 1.2 } as const,
   YOU_CAME_BACK = lineIn(29, "ep3-14-coilemur");
 /** Far enough out that the steam goes up past its face. */
 const OFFERS = arm("armL", FRONT.out);
@@ -22,7 +24,7 @@ const OFFERS = arm("armL", FRONT.out);
 export const BACK_AS_A_GHOST: Clip = {
   shot: GHOST_COCOA,
   seconds: 3,
-  moves(t, { who: [coilemur, ghost] }, { mug }) {
+  moves(t, { who: [coilemur, ghost], box }, { mug }) {
     const out = ease(t, ...OUT),
       lands = bump(t, LANDS_AT, LANDS_AT + 0.24),
       sways = swings(t, LANDS_AT, 11, 3.4),
@@ -34,6 +36,11 @@ export const BACK_AS_A_GHOST: Clip = {
       }),
       given = t >= GIVEN_AT;
     return {
+      box: box && {
+        ...box,
+        x: box.x - SLIDE.far * (1 - ease(t, ...SLIDE.at)),
+        tilt: 3 * swings(t, SLIDE.at[1], 16, 7),
+      },
       who: [
         {
           ...{ ...coilemur, says: undefined },

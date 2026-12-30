@@ -8,7 +8,7 @@ import type { RoofShot } from "./shot";
 
 export const KEYHOLE: RoofShot = {
   shot: 9,
-  lens: facing(8.42, 2.4, { y: -1.3, horizon: 470 }),
+  lens: facing(7.88, 3, { y: -1.3, horizon: 590 }),
   staged: ({ bellOnWall }) => ({
     who: [
       {
@@ -20,6 +20,11 @@ export const KEYHOLE: RoofShot = {
           leansBack(s, -5);
           bows(s, -2);
         },
+      },
+      // Beside it all the time, from shot 8 to shot 10.
+      {
+        ...{ id: "pyranda", facing: "down", tail: TAILS.pleased, layer: -1 },
+        ...{ at: { x: 6.95, y: -1.3, up: 0 }, mood: "worried", mouth: "shut" },
       },
     ],
     things: [bellOnWall()],

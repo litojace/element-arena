@@ -10,9 +10,9 @@ import type { Studio } from "./studio";
 /** Whether it wears a coat, whose cloth is over its body and its hips. */
 export const wearsCoat = ({ figures }: Studio, { id }: Placed) =>
   !!figures.lookOf(id)?.sleeve;
-/** Whether an arm lies on its own torso: from the side the near one does; from
- *  the front one that reaches forward onto a lid, and one that folds in before
- *  its coat (a sleeve is sewn on at the shoulder); from behind none. */
+/** Whether an arm lies on its own torso: from the side the near one does,
+ *  from behind none, and from the front one that reaches forward onto a lid, or
+ *  folds in before its coat: a sleeve is sewn on at the shoulder. */
 export function onItsTorso(studio: Studio, p: Placed, pose: ArmPose) {
   if (pose.layer === "behind") return false;
   const facing = studio.figures.facing(p.id);

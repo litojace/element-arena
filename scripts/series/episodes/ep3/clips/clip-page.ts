@@ -12,6 +12,7 @@ import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
 import { SCENERY } from "../scenery/all";
 import { CLIPS } from "./all";
 import { unnamedInClip } from "./named-faces";
+import { withPaces } from "./paces";
 
 /** What its still needs and what the clip adds. */
 const everyFace = (still: FaceTable, more: FaceTable): FaceTable =>
@@ -82,14 +83,31 @@ export async function openClip(fonts: FontUrls, number: number) {
   );
   stage.goesOn(goesOnAfter);
   let last: number | undefined,
-    present: readonly Actor[] = still.who;
+    present: readonly Actor[] = still.who,
+    seenBy = shot.lens;
   return {
     seconds,
     /** Whose arm ends in sight in the picture drawn last. */
     ends: () => stage.actors.armsThatEnd(present),
+    /** Where its lines were when it last stood there. */
+    lines: () => stage.actors.lines(present, seenBy),
+    /** What rests on a head in the picture drawn last, and how deep. */
+    onHeads: () => stage.actors.onHeads(present),
+    /** Only stands them there at `t`, with no picture: for checks. */
+    stands(t: number) {
+      const { who = still.who, lens = shot.lens } = moves(t, still, ready);
+      seenBy = lens;
+      if (last === undefined) stage.actors.settle(who);
+      const since = t - (last ?? t);
+      last = t;
+      present = who;
+      stage.actors.stand(who, since);
+      stage.goesOn(since);
+    },
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
-      const { who, state, ...moved } = moves(t, still, ready),
+      const { state, ...moved } = moves(t, still, ready),
+        who = withPaces((at) => moves(at, still, ready).who, t),
         { tails } = stage.actors.studio;
       if (last === undefined) stage.actors.settle(who);
       const since = t - (last ?? t);

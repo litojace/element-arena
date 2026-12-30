@@ -37,14 +37,15 @@ import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { facesInLook, partsInLook, type Looks } from "./looks";
 import { withPlainSide } from "./plain-side";
-import { withRootedWings as withCindrakesWings } from "./rooted-wings";
-import { withRootedWings as withVoltkitsWings } from "./film-wings";
+import { withRootedWings } from "./rooted-wings";
+import { withRootedWings as withRootedGliders } from "./film-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { turnOf } from "./turned";
-import { heldFromTheSide } from "./held-mouths";
+import { heldForm } from "./held-mouths";
 import type { MouthForm } from "./lip-shapes";
 import type { SpokenMouth } from "./lip-sync";
 import { speakingHeads, type SpeakingHeads } from "./speaking-heads";
+import { resting } from "./mood-mouths";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
@@ -84,10 +85,7 @@ const VIEWS = ["down", "left", "right"] as const;
 /** One's parts as the film has them: the game's, but for what only shows when
  *  a scene bends its arms and legs. */
 const filmParts = (id: CharacterId, looks?: Looks): RigAsset[] => [
-  ...[
-    ...[withClosedPaws, withCindrakesWings, withPlainSide],
-    withVoltkitsWings,
-  ].reduce(
+  ...[withClosedPaws, withRootedWings, withPlainSide, withRootedGliders].reduce(
     (parts: readonly RigAsset[], change) => change(parts),
     partsInLook(id, looks?.[id]),
   ),
@@ -291,12 +289,14 @@ export async function createFigures(
     };
   };
   /** The head's picture with the mouth it makes in that pose. */
-  const headWith = (id: CharacterId, { mouth, facing }: FigurePose) => {
-    if (mouth === "own") return rigKey(id, facing, "head");
+  const headWith = (id: CharacterId, pose: FigurePose) => {
+    const { facing, mood } = pose;
     const speak = (form: MouthForm) =>
       speakers.get(id)!.speak(textures(), id, facing, form);
-    if (typeof mouth !== "string") return speak(mouth.form);
-    const held = heldFromTheSide(mouth, facing);
+    if (typeof pose.mouth !== "string") return speak(pose.mouth.form);
+    const mouth = resting(pose.mouth, mood);
+    if (mouth === "own") return rigKey(id, facing, "head");
+    const held = heldForm(mouth, { facing, mood });
     return held ? speak(held) : mouths.get(id)!.keyOf(facing, mouth);
   };
   const unseen = (id: CharacterId, part: Part) =>

@@ -6,7 +6,10 @@ import { FIRST_KNOCK_TAILS } from "./tails";
 import type { CharacterId } from "@arena/shared";
 import type { ArmPose } from "../../engine/arms";
 import { arm, both, FRONT, posesOf } from "../../engine/arm-poses";
+import { gaitAt, stepsOver } from "../../engine/gait";
 import { HUGGED } from "../../engine/holding";
+import { RIG_TALL } from "../../engine/studio";
+import { bagBeside } from "./dropped-bag";
 import { between } from "../../engine/skeleton";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, mix, startle, unsure } from "../../engine/time";
@@ -31,11 +34,35 @@ const [reply1, reply2] = BEATS.replies;
  *  of the box, whose side is in reach when it leans in. */
 const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
 /** While we are close and it speaks, it is a little further from the box, so
- *  that its whole mouth is clear; and Pyranda is past the picture's edge.
- *  (Between two cuts; from there its paw would not reach.) */
+ *  that its whole mouth is clear. (Between two cuts; from there its paw would not
+ *  reach.) */
 const isClose = (t: number) => t >= BEATS.toMossloth && t < BEATS.toWide;
 const mosslothsX = (t: number) => MOSSLOTH.x - (isClose(t) ? 20 : 0);
-const pyrandasX = (t: number) => 738 + (isClose(t) ? 34 : 0);
+/** Pyranda, a step back from the box, and near it again before the wide picture
+ *  shows him. */
+const PYRANDA = { x: 738, back: 34 } as const;
+const pyrandasX = (t: number) =>
+  PYRANDA.x +
+  PYRANDA.back *
+    ease(t, ...BEATS.shrinks) *
+    (1 - ease(t, BEATS.toMossloth + 0.1, BEATS.toWide));
+const SHRINKS = stepsOver({
+  from: PYRANDA.x,
+  to: PYRANDA.x + PYRANDA.back,
+  size: tallAt(FEET) / RIG_TALL,
+  lifts: 1.8,
+});
+const shrinksGait = (t: number) =>
+  t >= BEATS.shrinks[0] && t < BEATS.shrinks[1]
+    ? gaitAt(
+        SHRINKS,
+        { x: pyrandasX(t), y: FEET, size: tallAt(FEET) / RIG_TALL },
+        "left",
+      )
+    : undefined;
+/** The bundle that a short courier stands on later: by the wall's side of the
+ *  box, its right end past it. */
+const POST_BY_BOX = { x: 676, y: 562 } as const;
 const BOX_SEEN = onTable(BOX_AT, 12),
   onTheLid = pawsOnLid(BOX_AT, BOX_SEEN, PAWS_ON_LID.table);
 /** Voltkit's paws are on the lid, till it jumps under them. */
@@ -65,6 +92,7 @@ const WOUND: Placed = {
   wound: true,
   before: true,
   shadow: true,
+  holds: bagBeside(714),
 };
 function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
@@ -101,6 +129,7 @@ function placedAt(t: number): Placed[] {
           tall: tallAt(FEET),
           before: true,
           shadow: true,
+          legs: shrinksGait(t)?.legs,
           holds: {
             ...{ what: "chestnuts", ...HUGGED.side },
             squeezed: 0.06 + 0.06 * Math.max(0, Math.sin(t * 2.3)),
@@ -110,6 +139,7 @@ function placedAt(t: number): Placed[] {
             ...movedTail(FIRST_KNOCK_TAILS.pyranda, t, {
               sway: (then) => 5 * Math.sin(then * 1.9),
               cuts: FIRST_KNOCK.cuts,
+              stands: (then) => ({ x: pyrandasX(then), y: FEET }),
             }),
             fire: tailLightAt(t, "pyranda")?.size,
           },
@@ -342,6 +372,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt,
       emberAt,
+      postAt: POST_BY_BOX,
       tailLightAt,
       flashAt,
       staticAt,

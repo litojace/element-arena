@@ -1,12 +1,14 @@
 /** Shots 25, 26 and 28: the box back on its head, Voltkit runs as far as the wire
  *  lets it: along the roof, to the stairs' door, round the tank. */
-import { arm, SIDE } from "../../../engine/arm-poses";
+import { arm, both, SIDE } from "../../../engine/arm-poses";
 import type { LegPose } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import { leansBack } from "../../ep2/cast/leaning";
+import { facingRight } from "../../ep2/cast/strides";
 import type { Actor } from "../cast/roof-actors";
 import { liveWire, wireLight } from "../props/live-wire";
 import { facing, lowBy } from "../roof/views";
+import { coilemurPulls } from "./hangs-on-tail";
 import type { RoofShot } from "./shot";
 
 /** One great stride to the left, both feet off the ground: one far out ahead,
@@ -24,7 +26,8 @@ export const RUNNING: readonly LegPose[] = [
 const ON_HEAD = { onHead: true, tip: 4 } as const;
 const runner = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
   ...{ id: "voltkit", facing: "left", legs: RUNNING, tail: TAILS.streams },
-  ...{ mood: "determined", mouth: "shut", box: ON_HEAD, layer: 3 },
+  // (Out of breath, and it wants away.)
+  ...{ mood: "determined", mouth: "shout", box: ON_HEAD, layer: 3 },
   arms: [arm("armL", SIDE.farReaches), arm("armR", SIDE.behind)],
   act: (s) => leansBack(s, -9),
   ...look,
@@ -43,7 +46,8 @@ export function wireOn({ at }: Pick<Actor, "at">, long: number, rises = 0) {
 
 const ALONG = { at: { x: 0.8, y: 0.4, up: 0.09 } },
   AT_DOOR = { at: { x: -4.62, y: -1.75, up: 0.2 } },
-  ROUND_TANK = { at: { x: 0.12, y: -1.75, up: 0.08 } };
+  ROUND_TANK = { at: { x: 0.12, y: -1.75, up: 0.08 } },
+  TROTS_OFF = { x: 1.55, y: 0.4, up: 0 };
 export const RUNS_FOR_IT: readonly RoofShot[] = [
   {
     shot: 25,
@@ -54,13 +58,13 @@ export const RUNS_FOR_IT: readonly RoofShot[] = [
         runner(ALONG),
         {
           ...{ id: "pyranda", facing: "left", tail: TAILS.stiff },
-          ...{ at: { x: 2.34, y: 1.2, up: 0 } },
+          ...{ at: { x: 2.88, y: 1.2, up: 0 } },
           ...{ mood: "surprised", mouth: "agape" },
           arms: [arm("armL", SIDE.farReaches), arm("armR", SIDE.reaches)],
         },
         {
           ...{ id: "mossloth", facing: "left", leaves: true },
-          ...{ at: { x: 2.86, y: 1.1, up: 0 } },
+          ...{ at: { x: 2.3, y: 1.1, up: 0 } },
           ...{ mood: "gentle", mouth: "shut" },
         },
       ],
@@ -73,8 +77,7 @@ export const RUNS_FOR_IT: readonly RoofShot[] = [
       ...wireOn(AT_DOOR, 1.6, -0.05),
       who: [
         runner({
-          ...AT_DOOR,
-          mouth: "strained",
+          ...{ ...AT_DOOR, mouth: "strained" },
           arms: [
             arm("armL", SIDE.farBehind),
             { ...arm("armR", { upper: 84, fore: 128 }), layer: "over" },
@@ -87,9 +90,17 @@ export const RUNS_FOR_IT: readonly RoofShot[] = [
   {
     shot: 28,
     lens: lowBy({ x: 0.75, y: 3.4, up: 0.5 }, 2.9, -1.75, 1000),
-    staged: () => ({
+    staged: ({ metal }) => ({
       ...wireOn(ROUND_TANK, 3, 0.04),
-      who: [runner(ROUND_TANK)],
+      who: [
+        runner(ROUND_TANK),
+        // Off to its door, to make cocoa.
+        coilemurPulls(metal, {
+          ...{ facing: "right", at: TROTS_OFF, gaze: undefined },
+          ...{ mood: "happy", legs: facingRight(RUNNING), layer: 4 },
+          arms: both(SIDE.farHangs, SIDE.hangs),
+        }),
+      ],
     }),
   },
 ];

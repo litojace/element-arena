@@ -105,22 +105,27 @@ function atTheWindow(t: number): Actor {
 const ON_SILL = { upper: 50, fore: -78 } as const,
   LEANS_ON_IT = [TURNS_TO_US.until - 0.06, BREATHS[0].in + 0.2] as const;
 
+/** How it is on the `k`th landing at `t`. */
+export const climberAt = (t: number, k: number): Actor =>
+  turnedToUs(t, k) < 0.5 ? climbing(t, k, onTheFlight(t, k)) : atTheWindow(t);
+/** Every way it is seen, and all its faces: for whoever has it stand. */
+export const climberActors = () =>
+  createRoofActors(["voltkit"], {
+    voltkit: [climberAt(0, 0), atTheWindow(BREATHS[0].from)].flatMap(
+      (it) => facesOf([it]).voltkit ?? [],
+    ),
+  });
+
 export async function paintClimber(): Promise<Climber> {
-  const looks = [
-      climbing(0, 0, onTheFlight(0, 0)),
-      atTheWindow(BREATHS[0].from),
-    ],
-    actors = await createRoofActors(["voltkit"], {
-      voltkit: looks.flatMap((it) => facesOf([it]).voltkit ?? []),
-    }),
+  const actors = await climberActors(),
     lens = facing(0, 4);
-  actors.settle([looks[0]]);
+  actors.settle([climberAt(0, 0)]);
   return (c, t, k) => {
     const on = onTheFlight(t, k),
       turns = turnedToUs(t, k),
-      it = turns < 0.5 ? climbing(t, k, on) : atTheWindow(t),
       // (The sheet is drawn once a call: it is this landing's now.)
-      figure = actors.stand([it], t).on(lens)[1].art as CanvasImageSource,
+      figure = actors.stand([climberAt(t, k)], t).on(lens)[1]
+        .art as CanvasImageSource,
       wall = c.getTransform(),
       size = TALL / SHEET.dense,
       narrow = 1 - NARROW * bump(turns, 0, 1),

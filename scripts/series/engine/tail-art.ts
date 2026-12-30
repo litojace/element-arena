@@ -24,6 +24,7 @@ import {
   VOLTKIT_TAIL_BEHIND,
 } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { drawingOf, mirrored } from "./drawn-on";
+import { flameFrom, flameMirrored, type FlameArt } from "./flame-art";
 import { partsInLook, type Looks } from "./looks";
 import { rasterize, type Picture } from "./paint";
 import { clipsItsShade, joinsTheBack, piecesOf } from "./tail-pieces";
@@ -71,6 +72,8 @@ export interface TailArt {
   length: Picture;
   glow: Picture;
   end: Picture;
+  /** Fire at its tip, which burns: in place of `end`. */
+  flame?: FlameArt;
 }
 /** Pixels an art unit: fine enough for a figure 1100 pixels tall. */
 const DENSE = 6;
@@ -123,10 +126,19 @@ function takenApart(key: string, drawing: string, joins: boolean) {
     for (const it of copy.querySelectorAll("[data-out]")) it.remove();
     return copy.innerHTML;
   };
+  const end = atTip.filter((it) => !isLight(it));
   return {
     length: only(length),
     glow: only(atTip.filter(isLight)),
-    end: only(atTip.filter((it) => !isLight(it))),
+    end: only(end),
+    /** The outlines of the end: its fire, if that is what it bears. */
+    flame: () =>
+      flameFrom(
+        svg.documentElement,
+        end
+          .flatMap((it) => [it, ...it.querySelectorAll("path")])
+          .filter((it) => it.tagName === "path" && !isLight(it)),
+      ),
     under: only(under),
     over: only(cloth ? [...over, cloth] : over),
   };
@@ -146,6 +158,7 @@ async function paintTail(
     spine = fromBack?.spine ?? (view === "left" ? side : front),
     joins = joinsTheBack(id, view, look),
     parts = takenApart(key, drawingOf(asset), joins),
+    asSeen = (it: FlameArt) => (view === "up" ? flameMirrored(it) : it),
     paint = (name: string, art: string) => {
       const own = `<g transform="${UNFRAME}">${art}</g>`;
       return rasterize(
@@ -168,6 +181,7 @@ async function paintTail(
     length: await paint("length", parts.length),
     glow: await paint("glow", parts.glow),
     end: await paint("tip", parts.end),
+    flame: tip === "fire" ? asSeen(parts.flame()) : undefined,
   };
 }
 

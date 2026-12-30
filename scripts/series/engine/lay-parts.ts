@@ -1,6 +1,6 @@
 /** Some of a rig's parts, laid wherever the pen is: for a pose the rig itself
  *  can't take, like a head over a lid or upside down under a beam. */
-import type { CharacterId } from "@arena/shared";
+import { EAR_ROOTS } from "./ear-roots";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { CELL, CELL_SCALE } from "./figures";
 import type { Placed } from "./stage";
@@ -63,20 +63,12 @@ export interface EarTurn {
 /** Both ears from the front, as the viewer has them; or both by so much. */
 export type EarsTurned =
   number | { readonly left?: EarTurn; readonly right?: EarTurn };
-/** Where the ears bend from the front, from the neck, in rig units, and how far
- *  out they lean. */
-const EAR_ROOTS: Partial<
-  Record<CharacterId, { x: number; y: number; leans: number }>
-> = {
-  voltkit: { x: 21.4, y: -13.7, leans: 0 },
-  pyranda: { x: 22, y: -36, leans: 0.42 },
-};
 /** Both ears from the front, turned as told. The pen is at the neck. */
 export function layTurnedEars(studio: Studio, p: Placed, turned: EarsTurned) {
   const { c } = studio,
     size = studio.sizeOf(p),
     root = EAR_ROOTS[p.id];
-  if (!root) throw new Error(`${p.id}: lay-parts.ts doesn't know its ears`);
+  if (!root) throw new Error(`${p.id}: ear-roots.ts doesn't know its ears`);
   const told =
     typeof turned === "number"
       ? { left: { by: turned }, right: { by: turned } }

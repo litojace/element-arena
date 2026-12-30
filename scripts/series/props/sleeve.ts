@@ -77,7 +77,7 @@ const lip = (from: Point, to: Point, fore: Point) => {
   );
 };
 /** Its two edges from the shoulder down, and its cuff. */
-function cutFor(bare: Jointed, root: number) {
+export function cutFor(bare: Jointed, root: number) {
   const arm = { ...bare, half: bare.half * WIDER },
     upper = toward(arm.shoulder, arm.elbow),
     fore = toward(arm.elbow, arm.paw),
@@ -98,6 +98,24 @@ function cutFor(bare: Jointed, root: number) {
   };
 }
 type Cut = ReturnType<typeof cutFor>;
+/** Its forearm's part, corner by corner, from the elbow to past its end.
+ *  Folded back up, that lies as near the shoulder as the cloth sewn on there,
+ *  and is whole all the same; its inner side goes straight from the elbow to
+ *  the cuff's corner, so that what lies at the neck still covers the rest. */
+export const pastElbow = ({ arm, fore, inward, end }: Cut): Point[] => {
+  const SPARE = 0.5,
+    wide = arm.half * (1 + FLARES),
+    inner = add(end[0], inward, SPARE),
+    outer = add(end.at(-1)!, inward, -SPARE);
+  return [
+    add(arm.elbow, inward, wide),
+    inner,
+    add(inner, fore, BOWS * 2),
+    add(outer, fore, BOWS * 2),
+    outer,
+    add(arm.elbow, inward, -wide),
+  ];
+};
 
 /** The light is from above, on the viewer's left. */
 const LIGHT: Point = { x: -0.55, y: -0.84 };
@@ -217,7 +235,11 @@ export function drawSleeve(
     stroke(on, rim, turned.light, 1.2, 0.95);
     on.restore();
   };
-  if (open) fadingIn(c, paint, arm.shoulder, upper, OPENS.cloth);
+  if (open)
+    fadingIn(c, paint, {
+      ...{ from: arm.shoulder, way: upper, over: OPENS.cloth },
+      whole: pathOf(pastElbow(cut)),
+    });
   else paint(c);
   const pen = { ink, wide: CHAMPION_OUTLINE },
     thins = open ? OPENS.line : 0;
@@ -228,13 +250,16 @@ export function drawSleeve(
 /** Its own: whoever asks for an arm may be drawing on within.ts's. */
 let sheet: ReturnType<typeof newCanvas> | undefined;
 /** All that `paint` draws, from nothing at `from` to whole `over` further on,
- *  that way. */
+ *  that way; within `whole` nothing of it fades. */
 function fadingIn(
   c: CanvasRenderingContext2D,
   paint: (c: CanvasRenderingContext2D) => void,
-  from: Point,
-  way: Point,
-  over: number,
+  {
+    from,
+    way,
+    over,
+    whole,
+  }: { from: Point; way: Point; over: number; whole: Path2D },
 ) {
   const { width, height } = c.canvas;
   if (sheet?.canvas.width !== width || sheet.canvas.height !== height)
@@ -253,6 +278,10 @@ function fadingIn(
   on.fillStyle = fades;
   on.fillRect(from.x - FAR, from.y - FAR, FAR * 2, FAR * 2);
   on.globalCompositeOperation = "source-over";
+  on.save();
+  on.clip(whole);
+  paint(on);
+  on.restore();
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.drawImage(sheet.canvas, 0, 0);

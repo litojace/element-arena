@@ -14,6 +14,15 @@ const OPEN = { stairsDoor: 1 } as const;
 /** Where Pyranda let go of it, from its crawl to the shut door. */
 export const BAG = { x: -5.5, y: Y + 0.12, up: 0 } as const;
 const ON_HEAD = { onHead: true } as const;
+/** Where the two are from shot 4 until they change places at the end of 7, and
+ *  where they are then. */
+const FIRST = { pyranda: -4.75, voltkit: -3.6 } as const;
+export const SWAPPED = {
+  pyranda: { x: -3.92, y: Y, up: 0 },
+  voltkit: { x: -4.82, y: -2.05, up: 0 },
+} as const;
+/** The camera of shot 8, which 7 ends with. */
+export const BOTH_AT_THE_DOOR = facing(-4.42, 2.6, { y: Y, horizon: 560 });
 /** From the front, its ears down, in radians. */
 const EARS_LOW = { ears: 0.4 } as const;
 
@@ -51,7 +60,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
         },
         {
           ...{ id: "voltkit", facing: "left" },
-          ...{ at: { x: -3.72, y: Y, up: 0.14 } },
+          ...{ at: { x: FIRST.voltkit, y: Y, up: 0.14 } },
           ...{ mood: "happy", mouth: "open", tail: TAILS.pleased },
           ...{ arms: both(SIDE.farReaches, SIDE.reaches), box: ON_HEAD },
         },
@@ -60,12 +69,11 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
     }),
   },
   {
-    // From above, or the landing's edge hides the steps; Pyranda is beside the
-    // doorway, so that the dark stays open.
+    // From above, or the landing's edge hides the steps.
     shot: 5,
     lens: {
       ...lowBy({ x: -4.36, y: 0.7, up: 2.1 }, 2.55, Y, 330),
-      middle: { x: 600, y: 330 },
+      middle: { x: 525, y: 330 },
     },
     state: OPEN,
     staged: ({ bagOnFloor }) => ({
@@ -73,29 +81,35 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "pyranda", facing: "up", sits: 1 },
-          ...{ at: { x: -3.99, y: Y + 0.05, up: 0 }, tail: TAILS.low },
+          ...{ at: { x: FIRST.pyranda, y: Y + 0.05, up: 0 }, tail: TAILS.low },
           ...{ arms: both(FRONT.lap), turned: EARS_LOW },
           act: (s) => tilts(s, -5),
+        },
+        {
+          ...{ id: "voltkit", facing: "left" },
+          ...{ at: { x: FIRST.voltkit, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{ mood: "happy", mouth: "shut", box: ON_HEAD },
+          arms: both(SIDE.farHangs, SIDE.hangs),
         },
       ],
     }),
   },
   {
     shot: 6,
-    lens: facing(-4.55, 2.6, { y: Y, horizon: 560 }),
+    lens: facing(-4.36, 2.95, { y: Y, horizon: 560 }),
     state: OPEN,
     staged: ({ bagOnFloor }) => ({
       things: [bagOnFloor(BAG, -12)],
       who: [
         {
           ...{ id: "pyranda", facing: "right", sits: 1 },
-          ...{ at: { x: -4.98, y: Y, up: 0 }, tail: TAILS.low },
+          ...{ at: { x: FIRST.pyranda, y: Y, up: 0 }, tail: TAILS.low },
           ...{ mood: "worried", gaze: "up", mouth: "small" },
           act: (s) => bows(s, -8),
         },
         {
           ...{ id: "voltkit", facing: "down" },
-          ...{ at: { x: -3.98, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{ at: { x: FIRST.voltkit, y: Y, up: 0 }, tail: TAILS.pleased },
           ...{ mood: "happy", says: "wide" },
           ...{ arms: both(FRONT.up, FRONT.hip), box: ON_HEAD },
         },
@@ -111,24 +125,31 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "pyranda", facing: "down", sits: 1 },
-          ...{ at: { x: -4.95, y: Y, up: 0 }, tail: TAILS.low },
+          ...{ at: { x: FIRST.pyranda, y: Y, up: 0 }, tail: TAILS.low },
           ...{ mood: "worried", gaze: "left", says: "half" },
           ...{ arms: both(FRONT.lap), turned: EARS_LOW },
           act: (s) => tilts(s, -4),
+        },
+        // Out of the picture until it comes to shut the door.
+        {
+          ...{ id: "voltkit", facing: "left" },
+          ...{ at: { x: FIRST.voltkit, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{ mood: "happy", mouth: "shut", box: ON_HEAD },
+          arms: both(SIDE.farHangs, SIDE.hangs),
         },
       ],
     }),
   },
   {
     shot: 8,
-    lens: facing(-4.42, 2.6, { y: Y, horizon: 560 }),
+    lens: BOTH_AT_THE_DOOR,
     state: { stairsDoor: 0.22 },
     staged: ({ bagOnFloor }) => ({
       things: [bagOnFloor(BAG, -12)],
       who: [
         {
           ...{ id: "voltkit", facing: "down" },
-          ...{ at: { x: -4.82, y: -2.05, up: 0 }, tail: TAILS.pleased },
+          ...{ at: SWAPPED.voltkit, tail: TAILS.pleased },
           ...{ mood: "happy", mouth: "forced" },
           ...{ arms: both(FRONT.hip, FRONT.belly), box: ON_HEAD },
           act(s) {
@@ -138,7 +159,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
         },
         {
           ...{ id: "pyranda", facing: "left", sits: 1 },
-          ...{ at: { x: -3.92, y: Y, up: 0 }, tail: TAILS.low },
+          ...{ at: SWAPPED.pyranda, tail: TAILS.low },
           ...{ mood: "worried", mouth: "shut" },
           act: (s) => bows(s, -4),
         },

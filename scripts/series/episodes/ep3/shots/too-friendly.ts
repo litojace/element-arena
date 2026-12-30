@@ -6,12 +6,13 @@ import { tilts } from "../../ep2/cast/leaning";
 import { coilTail, CURLED, stuckOn } from "../props/coil-tail";
 import type { RoofThings } from "../props/roof-things";
 import { facing } from "../roof/views";
+import { BEFORE_COILEMUR, COILEMUR_AT } from "./before-coilemur";
 import { FROM_THE_SHELF } from "./from-the-shelf";
 import type { RoofShot } from "./shot";
 
 const Y = -1.35;
 const HOUSE_OPEN = { houseDoor: 1 } as const;
-const ALONE = { x: 8.75, y: Y, up: 0 } as const;
+const ALONE = { x: COILEMUR_AT, y: Y, up: 0 } as const;
 
 /** What clinked onto it in shot 15; the bell comes with Voltkit, in 18. */
 const withFirstThree = (metal: RoofThings["metal"]) => [
@@ -26,7 +27,7 @@ const withFirstThree = (metal: RoofThings["metal"]) => [
 export const TOO_FRIENDLY: readonly RoofShot[] = [
   {
     shot: 14,
-    lens: facing(8.75, 1.6, { y: Y, horizon: 380 }),
+    lens: facing(COILEMUR_AT, 1.6, { y: Y, horizon: 380 }),
     state: HOUSE_OPEN,
     staged: () => ({
       who: [
@@ -41,21 +42,32 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
   FROM_THE_SHELF,
   {
     shot: 16,
-    lens: facing(7.5, 2.5, { y: Y, horizon: 530 }),
+    lens: facing(6.62, 3.2, { y: Y, horizon: 600 }),
     state: HOUSE_OPEN,
     staged: () => ({
       who: [
         {
           ...{ id: "pyranda", facing: "down" },
-          ...{ at: { x: 6.8, y: Y + 0.2, up: 0 }, tail: TAILS.low },
+          ...{
+            at: { x: BEFORE_COILEMUR.pyranda, y: Y + 0.2, up: 0 },
+            tail: TAILS.low,
+          },
           ...{ mood: "worried", gaze: "right", says: "wide" },
           ...{ arms: both(FRONT.belly), turned: { ears: 0.4 } },
         },
         {
           ...{ id: "voltkit", facing: "down" },
-          ...{ at: { x: 7.8, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{
+            at: { x: BEFORE_COILEMUR.voltkit, y: Y, up: 0 },
+            tail: TAILS.pleased,
+          },
           ...{ mood: "happy", mouth: "shut", box: { onHead: true } },
           arms: both(FRONT.balances),
+        },
+        {
+          ...{ id: "mossloth", facing: "right", leaves: true },
+          ...{ at: { x: BEFORE_COILEMUR.mossloth, y: Y - 0.1, up: 0 } },
+          ...{ mood: "gentle", mouth: "shut" },
         },
       ],
     }),
@@ -63,7 +75,7 @@ export const TOO_FRIENDLY: readonly RoofShot[] = [
   {
     shot: 17,
     // Halfway through its slow way in, 1.8 to 1.3.
-    lens: facing(8.75, 1.55, { y: Y, horizon: 370 }),
+    lens: facing(COILEMUR_AT, 1.55, { y: Y, horizon: 370 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [

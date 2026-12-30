@@ -1,11 +1,14 @@
 /** Shot 56: a badge flies out of the dark on to the tail's tip. Clink. */
-import { swings } from "../../../engine/time";
+import { ease, swings } from "../../../engine/time";
 import { badgeOnTip } from "../props/badge-on-tip";
-import { SECOND_VISITOR } from "../shots/second-visitor";
+import { alongParapet, SECOND_VISITOR } from "../shots/second-visitor";
 import { shotOf, type Clip } from "./clip";
 import { BADGE_CLINKS_AT } from "../plan/moments";
 
 const FLIES = [0, BADGE_CLINKS_AT] as const;
+
+/** Coilemur is on its way: what is behind its tail goes by, and stops with it. */
+const PASSES = { from: 0.2, far: 0.7, during: [-0.5, 0.5] } as const;
 
 export const BADGE_CLINKS: Clip = {
   shot: shotOf(SECOND_VISITOR, 56),
@@ -15,6 +18,7 @@ export const BADGE_CLINKS: Clip = {
       // Pulled quicker and quicker.
       way = Math.min(1, Math.max(0, (t - from) / (until - from))) ** 2;
     return {
+      lens: alongParapet(PASSES.from + PASSES.far * ease(t, ...PASSES.during)),
       who: [],
       before: badgeOnTip(staff.badge, {
         away: 1 - way,

@@ -23,22 +23,22 @@ export const TAIL: CoilTail = {
   turns: 10,
 };
 
-/** It slid off the ghost's head as that landed, and stands by the door until
- *  Voltkit runs again: its 8 to us. */
-const BOX_BY_DOOR = {
-  ...{ x: 8.4, y: Y + 0.1, up: 0 },
-  seen: { view: { turn: -14, above: 6 } },
+/** It comes sliding after the ghost and stands at its side, where a paw can
+ *  take it along when Voltkit runs again: its 8 to us. */
+export const BOX_AT_SIDE = {
+  ...{ x: 5.84, y: Y + 0.1, up: 0 },
+  seen: { view: { turn: 14, above: 6 } },
 } as const;
 
 export const GHOST_COCOA: RoofShot = {
   shot: 29,
-  lens: facing(7.6, 2.4, { y: Y, horizon: 440 }),
+  lens: facing(6.92, 3.05, { y: Y, horizon: 590 }),
   state: { houseDoor: 1 },
   staged: ({ mug, metal }) => ({
     who: [
       {
         ...{ id: "coilemur", facing: "down", without: ["tail"] },
-        ...{ at: { x: 7.72, y: Y, up: 0 }, says: "wide", gaze: "left" },
+        ...{ at: { x: 7.52, y: Y, up: 0 }, says: "wide", gaze: "left" },
         arms: [arm("armL", FRONT.offers), arm("armR", FRONT.up)],
         behind: [
           coilTail(TAIL),
@@ -52,11 +52,11 @@ export const GHOST_COCOA: RoofShot = {
       },
       {
         ...{ id: "voltkit", facing: "down" },
-        ...{ at: { x: 6.86, y: Y, up: 0 }, layer: 3 },
+        ...{ at: { x: 6.6, y: Y, up: 0 }, layer: 3 },
         before: [ghostSheet, throughSlit(HOLDS, mugInMitt(mug, HOLDS))],
         arms: [HOLDS],
       },
     ],
-    box: BOX_BY_DOOR,
+    box: BOX_AT_SIDE,
   }),
 };

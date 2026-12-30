@@ -19,11 +19,14 @@ export const BREATHS = [
   { in: 3.3, from: 3.42, until: 3.68 },
 ] as const;
 
+/** Shot 36: in the dark the tail sets the box down, a soft tock. */
+export const BOX_SET_DOWN = [0.1, 0.5] as const;
 /** Shot 36: after "...Oops." the hat slips, and nothing else moves. */
 export const HAT_SLIPS = [1.52, 1.86] as const;
-/** Shot 37: the box comes the last hand's width from the tail, under the two
- *  mitts: when, and how far, in cm. */
-export const BOX_SLIDES = { from: 0.08, until: 0.42, far: 13 } as const;
+/** Shot 29: the box comes to rest at Voltkit's side. */
+export const BOX_LEFT_BEHIND = 0.4;
+/** Shot 30: the mug, let go of, meets the roof. */
+export const MUG_CLINKS_AT = 6;
 /** Shot 15: the bucket, the umbrella and the spoon meet the tail. */
 export const CLINKS = { bucket: 0.42, umbrella: 0.86, spoon: 1.28 } as const;
 
@@ -52,3 +55,9 @@ export const LANDINGS = {
 
 /** Shot 56: the badge meets the tail's tip. */
 export const BADGE_CLINKS_AT = 0.27;
+
+/** Shot 60: the keys fly to the tail; a beat with nothing; the heap of ink
+ *  comes after them, and its arms close round the pipe. */
+export const KEYS_FLY = [0.42, 0.72] as const,
+  HEAP_FOLLOWS = [0.92, 1.4] as const,
+  HEAP_CLASPS = [1.34, 1.83] as const;

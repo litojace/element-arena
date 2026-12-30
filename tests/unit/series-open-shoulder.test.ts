@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Point } from "../../scripts/series/engine/arms";
 import { boneEnd } from "../../scripts/series/engine/reach";
+import type { Armed } from "../../scripts/series/engine/resting";
 import {
   BONES,
   SHOULDERS,
@@ -21,7 +22,7 @@ function shoulderOf(bones: Bones, out: 1 | -1) {
     shoulder = { x: 0, y: 0 },
     elbow = boneEnd(shoulder, bones.upper, upper, on),
     paw = boneEnd(elbow, bones.fore, fore, on),
-    torso = sideUpTo("chin").map(({ x, y }) => ({
+    torso = sideUpTo("voltkit", "chin").map(({ x, y }) => ({
       x: (x - front.x) * out,
       y: y - front.y,
     }));
@@ -97,9 +98,12 @@ describe("a shoulder an arm grows out of, from the front", () => {
 });
 
 describe("the line between an arm and its torso, from the front", () => {
-  it("ends well below the chin: no scarf may have to hide it", () => {
-    const armpit = sideUpTo("armpit").at(-1)!,
-      chin = sideUpTo("chin").at(-1)!;
-    expect(armpit.y - chin.y).toBeGreaterThan(5);
-  });
+  it.each(Object.keys(BONES) as Armed[])(
+    "ends well below %s's chin: no scarf may have to hide it",
+    (who) => {
+      const armpit = sideUpTo(who, "armpit").at(-1)!,
+        chin = sideUpTo(who, "chin").at(-1)!;
+      expect(armpit.y - chin.y).toBeGreaterThan(5);
+    },
+  );
 });

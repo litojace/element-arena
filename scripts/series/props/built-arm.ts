@@ -121,7 +121,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     { elbow, paw } = jointed,
     crook = arm.side && crookOf(jointed, arm.side.map(local)),
     shoulder =
-      arm.under && !arm.inked
+      arm.under && !arm.inked && !arm.sleeve
         ? openShoulder(
             jointed,
             arm.under.map(local),
@@ -174,7 +174,9 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     c.save();
     c.clip(shape);
     layFur(c, evenly(middleOf(jointed, runsOn)), half * FUR_WIDE, {
-      ...{ fur, lies: "behind", joint: 0 },
+      fur,
+      lies: "behind",
+      joint: 0,
     });
     if (claws) drawTufts(c, fur, jointed);
     else onForearm(1, () => drawCreases(c, fur, half));

@@ -255,20 +255,25 @@ export function boxPath(seen: SeenBox) {
 /** Its foot's shape, a little wider and round at the corners: for its shadow. */
 const SPREADS = 1.1,
   ROUND = 0.16;
-export function footPath(seen: SeenBox) {
+export const footPath = (seen: SeenBox) =>
+  shadePath(corners(BODY.under).map(seen.at), seen.at([0, 0, 0]));
+/** The same of any such shape round (x, y), told by its corners. */
+export function shadePath(shape: readonly Point[], [x, y]: Point) {
   const path = new Path2D(),
-    [x, y] = seen.at([0, 0, 0]),
-    foot = corners(BODY.under).map((spot): Point => {
-      const at = seen.at(spot);
-      return [x + (at[0] - x) * SPREADS, y + (at[1] - y) * SPREADS];
-    }),
+    foot = shape.map((at): Point => [
+      x + (at[0] - x) * SPREADS,
+      y + (at[1] - y) * SPREADS,
+    ]),
     toward = (from: Point, to: Point): Point => [
       from[0] + (to[0] - from[0]) * ROUND,
       from[1] + (to[1] - from[1]) * ROUND,
     ];
   foot.forEach((corner, i) => {
-    path[i ? "lineTo" : "moveTo"](...toward(corner, foot[(i + 3) % 4]));
-    path.quadraticCurveTo(...corner, ...toward(corner, foot[(i + 1) % 4]));
+    path[i ? "lineTo" : "moveTo"](...toward(corner, foot.at(i - 1)!));
+    path.quadraticCurveTo(
+      ...corner,
+      ...toward(corner, foot[(i + 1) % foot.length]),
+    );
   });
   path.closePath();
   return path;

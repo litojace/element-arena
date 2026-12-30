@@ -38,6 +38,15 @@ export const AT_DOOR = {
   dotsGo: 22.15,
   toMossloth: 22.2,
   toLift: 24.3,
+  /** Pyranda is seen to go before a picture without him, and to come back. */
+  backsOff: [
+    [12.66, 13.1],
+    [20.42, 20.8],
+  ],
+  leansIn: [
+    [17.52, 17.98],
+    [24.24, 24.72],
+  ],
   /** And with his own word they are back. */
   shines: 24.45,
   seconds: 27.6,

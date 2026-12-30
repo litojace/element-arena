@@ -8,11 +8,22 @@ import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 
 const COAL = { ink: "#170d10", dark: [44, 32, 37], lit: [138, 116, 120] },
   FIRE = { deep: "#e0431a", body: "#ff8a2a", pale: "#ffe08a" };
+/** In its cracks, from below up: color, how wide and how far out. */
+const FIRE_IN_CRACKS = [
+  [FIRE.deep, 0.3, 0.94],
+  [FIRE.body, 0.18, 0.88],
+  [FIRE.pale, 0.08, 0.72],
+] as const;
+/** The same cracks once it is out. */
+const ASH = [
+  [COAL.ink, 0.16, 0.94],
+  ["#8d7f86", 0.05, 0.7],
+] as const;
 const FACES = 7;
 /** All of one lump's picture, in cm about its middle, and pixels a cm. */
 const SHEET = { wide: 44, high: 60, foot: 14, dense: 8 } as const;
 
-function paintLump(size: number, seed: number): Picture {
+function paintLump(size: number, seed: number, out: boolean): Picture {
   const { wide, high, foot, dense } = SHEET,
     { canvas, c } = newCanvas(wide * dense, high * dense),
     luck = rng(seed);
@@ -22,7 +33,7 @@ function paintLump(size: number, seed: number): Picture {
   glow.addColorStop(0, "rgba(255, 122, 40, .55)");
   glow.addColorStop(1, "rgba(255, 122, 40, 0)");
   c.fillStyle = glow;
-  c.fillRect(-wide / 2, -high + foot, wide, high);
+  if (!out) c.fillRect(-wide / 2, -high + foot, wide, high);
   const turn = luck() * 7,
     corners = Array.from({ length: FACES }, (_, i) => {
       const a = turn + ((i + 0.5 * luck()) / FACES) * Math.PI * 2,
@@ -47,11 +58,7 @@ function paintLump(size: number, seed: number): Picture {
     c.fillStyle = `rgb(${COAL.dark.map((v, n) => v + (COAL.lit[n] - v) * k).join(" ")})`;
     c.fill();
   });
-  for (const [color, wide, far] of [
-    [FIRE.deep, 0.3, 0.94],
-    [FIRE.body, 0.18, 0.88],
-    [FIRE.pale, 0.08, 0.72],
-  ] as const) {
+  for (const [color, wide, far] of out ? ASH : FIRE_IN_CRACKS) {
     c.strokeStyle = color;
     c.lineWidth = size * wide;
     for (let i = 0; i < FACES; i += 2) {
@@ -88,13 +95,13 @@ export interface Coal extends Place {
 }
 /** (Each one's middle is over the floor by half its height.) */
 export const hotCoals =
-  (coals: readonly Coal[]): Thing =>
+  (coals: readonly Coal[], { out = false } = {}): Thing =>
   (lens) =>
     coals.flatMap(({ size, ...at }, i) => [
       shadowUnder(lens, at, [size * 2.6, size * 1.6]),
-      upright(lens, paintLump(size, i * 13 + 5), {
+      upright(lens, paintLump(size, i * 13 + 5, out), {
         at: { ...at, up: at.up + (size * 0.7) / 100 },
-        own: 0.75,
+        own: out ? 0 : 0.75,
       }),
     ]);
 export const coalLight = ({ x, y, up }: Place): Lit => ({

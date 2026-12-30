@@ -6,6 +6,7 @@ import { bump, ease, mix, swings } from "../../../engine/time";
 import { leansBack, tilts } from "../../ep2/cast/leaning";
 import { coilTail, stuckOn } from "../props/coil-tail";
 import { liveWire, wireLight } from "../props/live-wire";
+import { RUNS, strideAt } from "../plan/gallop-lands";
 import { facing } from "../roof/views";
 import {
   CATCHES,
@@ -41,7 +42,7 @@ export const COLD_OPEN: Clip = {
   moves(t, { who: [voltkit, coilemur] }, { metal }) {
     const flown = Math.min(1, Math.max(0, (t - YANKED) / (CAUGHT - YANKED))),
       runs = t < YANKED,
-      { legs, up: leaps } = gallop(3.2 * t),
+      { legs, up: leaps } = gallop(strideAt(RUNS.coldOpen, t)),
       gives = swings(t, CAUGHT, 11, 3.2),
       x = mix(RUNS_AT, CAUGHT_AT.x, flown ** 1.3) + 0.08 * gives,
       up = runs

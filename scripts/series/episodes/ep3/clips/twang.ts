@@ -1,26 +1,38 @@
 /** Shots 18 and 27: what the tail wants, it gets. */
 import { alive, blinks } from "../../../engine/acting";
-import { arm, SIDE } from "../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import { bump, ease, mix, swings } from "../../../engine/time";
 import { bows, leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
+import type { HeldBox } from "../cast/the-box";
 import { onItsHead } from "../props/on-sheet";
 import { slippedGoggles } from "../props/slipped-goggles";
+import { STUCK_AT } from "../shots/before-coilemur";
+import { HUGGED } from "../shots/flies-backward";
 import { HANGS_ON_TAIL } from "../shots/hangs-on-tail";
-import { PLANTED, facingRight } from "../../ep2/cast/strides";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
 import { stuck } from "./stuck";
 import { toAndFro, together } from "./swinging";
 
-/** Its feet hold for a moment; then it goes by the back, and sticks. */
-const LIFTS_AT = 0.45,
+/** Its feet hold for a moment while it takes the box down into its arms; then
+ *  it goes by the back, and sticks. */
+const TAKES_DOWN = [0.12, 0.36] as const,
+  LIFTS_AT = 0.45,
   CLUNK_AT = 1.12;
+/** The box, from the crown to where it is hugged, a little out on the way. */
+const ON_ITS_HEAD = { x: 2, up: 84 } as const;
+const takenDown = (k: number): HeldBox => ({
+  ...HUGGED,
+  x: mix(ON_ITS_HEAD.x, HUGGED.x, k) - 8 * Math.sin(k * Math.PI),
+  up: mix(ON_ITS_HEAD.up, HUGGED.up, k),
+});
 const TAKEN_BY_THE_TAIL: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 18),
   seconds: 1.8,
   moves(t, { who: [coilemur, voltkit, pyranda, mossloth] }) {
     const slides = ease(t, 0.05, LIFTS_AT),
+      takes = ease(t, ...TAKES_DOWN),
       flies = ease(t, LIFTS_AT, CLUNK_AT),
       flung = t > LIFTS_AT,
       sticks = 0.05 * swings(t, CLUNK_AT, 14, 4),
@@ -38,11 +50,20 @@ const TAKEN_BY_THE_TAIL: Clip = {
           ...voltkit,
           at: {
             ...voltkit.at,
-            x: mix(7.36 + 0.1 * slides, 7.98, flies) + sticks,
-            up: 0.4 * flies + 0.4 * bump(t, LIFTS_AT, CLUNK_AT + 0.1),
+            x: mix(voltkit.at.x + 0.06 * slides, STUCK_AT, flies) + sticks,
+            up: 0.3 * flies + 0.4 * bump(t, LIFTS_AT, CLUNK_AT + 0.1),
           },
-          tilt: 16 * flies + 120 * sticks,
-          legs: flung ? voltkit.legs : facingRight(PLANTED),
+          tilt: 14 * flies + 120 * sticks,
+          box: t < TAKES_DOWN[0] ? { onHead: true } : takenDown(takes),
+          arms: turning(
+            both(FRONT.up),
+            [arm("armL", SIDE.farHolds), arm("armR", SIDE.points)],
+            takes,
+          ).map((it) => ({
+            ...it,
+            layer: it.arm === "armR" ? "over" : it.layer,
+          })),
+          legs: flung ? voltkit.legs : undefined,
           act: (s) => leansBack(s, 9 * slides * (1 - flies)),
         },
         ...[pyranda, mossloth].map((it, i): Actor => ({

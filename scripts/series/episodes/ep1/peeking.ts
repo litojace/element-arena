@@ -6,6 +6,11 @@ export const PEEK = {
   slides: [0.35, 1.65],
   leaves: [1.7, 2.4],
   asks: 1.8,
+  /** Voltkit comes down again on the far side of Pyranda, out of the picture
+   *  but for his tail: from when until when; and is down, one paw
+   *  right after the other. */
+  comesDown: [3.7, 4.5],
+  pats: 4.78,
   /** Whose ear is on the lid. */
   toEar: 5.1,
   claims: 5.4,
@@ -69,8 +74,9 @@ export const PEEKING: SceneScript = {
     pyranda: [{ from: 0, mood: "gentle" }],
   },
   camera: [
-    { at: 0, until: 0, view: { x: 672, y: 524, zoom: 3.06 } },
-    { at: 0, until: PEEK.toEar, view: { x: 672, y: 526, zoom: 3.1 } },
+    // The ball, a nut, the table's edge: what goes on at the box is not seen.
+    { at: 0, until: 0, view: { x: 778, y: 521, zoom: 6.1 } },
+    { at: 0, until: PEEK.toEar, view: { x: 778, y: 522, zoom: 6.2 } },
     { at: PEEK.toEar, until: PEEK.toEar, view: { x: 603, y: 481, zoom: 3.62 } },
     {
       at: PEEK.toEar,
@@ -97,6 +103,8 @@ export const PEEKING: SceneScript = {
   sounds: [
     { kind: "rain", at: 0, for: PEEK.seconds, loud: 0.9 },
     { kind: "fire", at: 0, for: PEEK.seconds, loud: 0.35 },
+    // Two soft paws on the rug, close together: no knock at all.
+    { kind: "steps", at: PEEK.pats, lands: [0, 0.14], unseen: true, loud: 0.8 },
     { kind: "static", at: PEEK.toEar, for: 4.2, loud: 0.35 },
   ],
   music: [{ from: 0.3, to: PEEK.slide, piece: "whispers" }],

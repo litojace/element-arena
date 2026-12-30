@@ -36,14 +36,15 @@ const LINED = 1.55;
  *  a shoulder's own line it comes from under the chin (open-shoulder.ts). */
 const ENDS = { armpit: 0.74, chin: 0.3 } as const;
 export type UpTo = keyof typeof ENDS;
-/** (Cindrake's armpit is as high as theirs, on a shorter curve.) */
+/** As high as theirs, on Cindrake's shorter curve. */
+const ENDS_ON_SHORT: Record<UpTo, number> = { armpit: 0.54, chin: 0 };
 const endOf = (who: Armed, end: UpTo) =>
-  who === "cindrake" && end === "armpit" ? 0.54 : ENDS[end];
+  (who === "cindrake" ? ENDS_ON_SHORT : ENDS)[end];
 const at = (who: Armed, k: number): Point =>
   k < 1 ? curveAt(...SHOULDER[who], k) : curveAt(...FLANK, k - 1);
 const STEPS = 60;
-/** The side of its torso from the flank's line up to there; most are Voltkit's. */
-export const sideUpTo = (end: UpTo, who: Armed = "voltkit"): Point[] =>
+/** The side of one's torso from the flank's line up to there. */
+export const sideUpTo = (who: Armed, end: UpTo): Point[] =>
   Array.from({ length: STEPS + 1 }, (_, i) =>
     at(who, LINED + ((endOf(who, end) - LINED) * i) / STEPS),
   );

@@ -1,6 +1,6 @@
 /** Shots 3, 4, 6 and 8: out of the stairs. Voltkit bounces, Pyranda crawls. */
 import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, turning } from "../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
@@ -60,6 +60,10 @@ const FORTY_FLOORS_LINE = lineIn(4, "ep3-02-pyranda");
 /** Four pulls on its belly, and how far each brings it. */
 const PULLS = [0.15, 0.95, 1.75, 2.9] as const,
   PULL = { long: 0.55, far: 0.035 } as const;
+/** The first two bring it out of the dark. */
+const IN_THE_DARK = { bag: -5.2, back: -2.8 } as const;
+/** Voltkit hops aside for it, from where shot 3 left it. */
+const ASIDE = { from: { x: -4.75, y: -1.75 }, until: 0.4, high: 0.2 } as const;
 const CRAWLS_OUT: Clip = {
   shot: shotOf(FORTY_FLOORS, 4),
   seconds: 5,
@@ -71,19 +75,36 @@ const CRAWLS_OUT: Clip = {
       reaches = sumOf((at) => bump(t, at - 0.35, at + PULL.long * 0.7)),
       // After its last word it lies down for good.
       done = ease(t, 4.55, 4.9),
+      inside =
+        1 -
+        0.6 * ease(t, 0.1, PULLS[0] + PULL.long) -
+        0.4 * ease(t, PULLS[1], PULLS[1] + PULL.long),
+      outOf = (at: number) => mix(at, IN_THE_DARK.back, inside),
+      aside = ease(t, 0, ASIDE.until),
+      still = t < ASIDE.until / 2,
       beat = (t * 1.9) % 1,
-      up = 0.15 * bump(beat, 0, 0.72);
+      up =
+        t < ASIDE.until
+          ? ASIDE.high * bump(t, -0.12, ASIDE.until)
+          : 0.15 * bump(beat, 0, 0.72);
     return {
       things: [
         bagOnFloor(
-          { ...BAG, x: BAG.x - left },
+          {
+            ...{ x: mix(BAG.x, IN_THE_DARK.bag, inside) - left },
+            ...{ y: outOf(BAG.y), up: 0 },
+          },
           -12 + 5 * Math.sin(pulled * Math.PI),
         ),
       ],
       who: [
         {
           ...{ ...pyranda, says: undefined },
-          at: { ...pyranda.at, x: pyranda.at.x - left },
+          at: {
+            x: pyranda.at.x - left,
+            y: outOf(pyranda.at.y),
+            up: pyranda.at.up,
+          },
           mouth: saying(FORTY_FLOORS_LINE, t, "small" as const, "hurt"),
           arms: [
             arm("armL", { upper: 96 + 10 * reaches, fore: 128 + 14 * reaches }),
@@ -97,7 +118,14 @@ const CRAWLS_OUT: Clip = {
         },
         {
           ...{ ...voltkit, ...legsAt(up) },
-          at: { ...voltkit.at, up },
+          ...(still
+            ? { facing: "down" as const, arms: both(FRONT.balances) }
+            : {}),
+          at: {
+            x: mix(ASIDE.from.x, voltkit.at.x, aside),
+            y: mix(ASIDE.from.y, voltkit.at.y, aside),
+            up,
+          },
           act(s) {
             alive(s, t, 5, 0.6);
             const lands = bump(beat, 0.7, 0.98);
@@ -156,17 +184,31 @@ const NEVER_LOOKS_ROUND: Clip = {
 };
 
 /** The grin stays; the hip goes. */
-const HIP_AT = 0.5;
+const HIP_AT = 0.5,
+  /** To where the last door is. */
+  LOOK_AT = 0.9;
 const HIP_SHUTS_IT: Clip = {
   shot: shotOf(FORTY_FLOORS, 8),
   seconds: 1.1,
   moves(t, { who: [voltkit, pyranda] }) {
-    const bumps = bump(t, HIP_AT - 0.16, HIP_AT + 0.3);
+    const bumps = bump(t, HIP_AT - 0.16, HIP_AT + 0.3),
+      looks = t >= LOOK_AT;
     return {
-      state: { stairsDoor: 0.4 * (1 - clamp((t - HIP_AT + 0.06) / 0.12)) },
+      // (Open as it was, brought round by its back, and shut by the hip.)
+      state: {
+        stairsDoor:
+          mix(1, 0.4, ease(t, 0.05, HIP_AT - 0.1)) *
+          (1 - clamp((t - HIP_AT + 0.06) / 0.12)),
+      },
       who: [
         {
           ...voltkit,
+          ...(looks
+            ? {
+                facing: "right" as const,
+                arms: both(SIDE.farHangs, SIDE.hangs),
+              }
+            : {}),
           act(s) {
             leansBack(s, 5 * bumps);
             s.move(-5 * bumps, 0);
@@ -175,6 +217,7 @@ const HIP_SHUTS_IT: Clip = {
         },
         {
           ...pyranda,
+          facing: looks ? "right" : pyranda.facing,
           act(s) {
             alive(s, t, 6, 0.8);
             bows(s, -4);

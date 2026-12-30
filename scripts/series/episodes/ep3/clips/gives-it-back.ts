@@ -21,6 +21,7 @@ import {
 } from "../shots/morning";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
+import { hop } from "./hop";
 import { lineIn, saying } from "./lines";
 import { swungTail } from "./swinging";
 import { tailBetween } from "./tail-between";
@@ -34,16 +35,16 @@ const FLIGHTS: Record<
   keyof Metal,
   { x: number; up: number; turn: number; leaves: number; lands: number }
 > = {
-  bucket: { x: 7.34, up: 0.2, turn: 14, leaves: 0.46, lands: LANDINGS.bucket },
+  bucket: { x: 7.44, up: 0.2, turn: 14, leaves: 0.46, lands: LANDINGS.bucket },
   umbrella: {
-    x: 7.28,
+    x: 7.38,
     up: 0.36,
     turn: 16,
     leaves: 0.5,
     lands: LANDINGS.umbrella,
   },
-  spoon: { x: 7.46, up: 0.26, turn: 38, leaves: 0.54, lands: LANDINGS.spoon },
-  bell: { x: 7.5, up: 0.18, turn: 12, leaves: 0.5, lands: LANDINGS.bell },
+  spoon: { x: 7.56, up: 0.26, turn: 38, leaves: 0.54, lands: LANDINGS.spoon },
+  bell: { x: 7.6, up: 0.18, turn: 12, leaves: 0.5, lands: LANDINGS.bell },
 };
 const flying = (metal: Metal, t: number, sways: number): Thing[] =>
   LET_GO.map(({ thing, falls, lies, ...to }) => {
@@ -76,11 +77,12 @@ const SHAKES_IT_OFF: Clip = {
   seconds: 1.4,
   moves(t, { who }, { hat, metal }) {
     const breath = ease(t, ...BREATHES) * (1 - ease(t, SHAKES_AT, 0.55)),
-      shake = swings(t, SHAKES_AT, 24, 5.5),
+      shake = swings(t, SHAKES_AT, 13, 4),
       tail = swungTail(SHAKEN, { right: 0.16 * shake, up: 0.1 * breath });
     return {
       things: [QUILT, ...flying(metal, t, 0.16 * shake), hatOnFloor(hat)],
       who: changed(who, {
+        mossloth: { act: (s) => alive(s, t, 1.1, 0.9) },
         voltkit: {
           tail: swaying(TAILS.pleased, t, 6),
           act: (s) => alive(s, t, 3.2, 0.8),
@@ -164,10 +166,16 @@ const HAT_BACK_ON: Clip = {
   faces: { voltkit: [{ from: 0, mood: "gentle", gaze: "down" }] },
   moves(t, { who }, { hat }) {
     const k = ease(t, ...PUTS_ON),
-      lands = bump(t, PUTS_ON[1] - 0.05, PUTS_ON[1] + 0.2),
+      lands = hop(t, PUTS_ON[1] - 0.05, PUTS_ON[1] + 0.2),
       hangs = ease(t, 0.95, 1.25);
     return {
       who: changed(who, {
+        coilemur: {
+          act(s) {
+            alive(s, t, 2, 0.6);
+            s.shut(blinks(t, [1.1, 2.9]));
+          },
+        },
         voltkit: {
           gaze: t < PUTS_ON[0] + 0.1 ? "down" : undefined,
           mouth: saying(TEN_MINUTES, t, "shut" as const, "gentle"),
@@ -209,9 +217,10 @@ const BOLT_UP: Clip = {
   faces: { coilemur: [{ from: 0, mood: "happy" }] },
   moves(t, { who }) {
     const up = ease(t, ...SHOOTS),
-      over = 0.1 * swings(t, SHOOTS[1] - 0.04, 22, 7);
+      over = 0.1 * swings(t, SHOOTS[1] - 0.04, 13, 5);
     return {
       who: changed(who, {
+        voltkit: { act: (s) => alive(s, t, 3.2, 0.7) },
         coilemur: {
           behind: [coilTail(tailBetween(SHAKEN, BOLT_UPRIGHT, up + over))],
           mood: t < SHOOTS[0] ? "happy" : "surprised",
@@ -219,7 +228,9 @@ const BOLT_UP: Clip = {
           arms: turning(both(FRONT.hangs), both(FRONT.startled), up),
           act(s) {
             alive(s, t, 2, 0.6);
-            s.move(0, -5 * bump(t, SHOOTS[0], 0.5));
+            const leaps = hop(t, SHOOTS[0], 0.5);
+            s.move(0, -5 * leaps);
+            s.squash(1 - 0.02 * leaps, 1 + 0.03 * leaps);
           },
         },
       }),

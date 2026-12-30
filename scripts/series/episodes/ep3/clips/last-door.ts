@@ -18,7 +18,7 @@ const LAST_DOOR = lineIn(9, "ep3-03-voltkit"),
 const AT_THE_KEYHOLE: Clip = {
   shot: KEYHOLE,
   seconds: 4.2,
-  moves(t, { who: [voltkit] }) {
+  moves(t, { who: [voltkit, pyranda] }) {
     const glad = ease(t, NOT_AN_OVEN, NOT_AN_OVEN + 0.3),
       peeks = ease(t, ...PEEKS) * (1 - glad),
       hop = bump(t, NOT_AN_OVEN + 0.05, NOT_AN_OVEN + 0.4);
@@ -40,6 +40,11 @@ const AT_THE_KEYHOLE: Clip = {
             bows(s, -3 * peeks - 3 * glad);
             s.move(0, -4 * hop);
           },
+        },
+        {
+          ...pyranda,
+          tail: swaying(TAILS.pleased, t, 5),
+          act: (s) => alive(s, t, 4, 0.8),
         },
       ],
     };
@@ -117,7 +122,7 @@ const THERE_WAS_ONE: Clip = {
           arms: turning(both(FRONT.shows), both(FRONT.startled), flung),
           act(s) {
             alive(s, t, 7, 0.8);
-            tilts(s, -5 + 3 * beats + 2.5 * swings(t, ELEVATOR_AT, 30, 4));
+            tilts(s, -5 + 3 * beats + 2.5 * swings(t, ELEVATOR_AT, 13, 4));
             s.move(0, -3 * beats);
             s.squash(1 - 0.03 * beats, 1 + 0.045 * beats);
           },
@@ -129,7 +134,10 @@ const THERE_WAS_ONE: Clip = {
 
 const TAPS_AT = 0.2,
   OPENS = [0.82, 1.02] as const,
-  OUT = [0.92, 1.36] as const;
+  OUT = [0.92, 1.36] as const,
+  /** Voltkit makes room for it. */
+  AT_THE_BELL = 8.1,
+  HOPS_BACK = [0.98, 1.4] as const;
 /** Out of the door in one leap, and one more for joy. */
 const leapsOut = (coilemur: Actor, t: number): Actor => {
   const up =
@@ -148,7 +156,8 @@ const VISITORS_CALL: Clip = {
   shot: shotOf(VISITORS, 13),
   seconds: 2,
   moves(t, { who: [coilemur, voltkit, pyranda, mossloth] }) {
-    const taps = bump(t, TAPS_AT - 0.16, TAPS_AT + 0.24),
+    const back = ease(t, ...HOPS_BACK),
+      taps = bump(t, TAPS_AT - 0.16, TAPS_AT + 0.24),
       startled = bump(t, OPENS[0], OPENS[0] + 0.5);
     return {
       state: {
@@ -158,6 +167,11 @@ const VISITORS_CALL: Clip = {
         ...(t > OPENS[0] + 0.05 ? [leapsOut(coilemur, t)] : []),
         {
           ...voltkit,
+          at: {
+            ...voltkit.at,
+            x: mix(AT_THE_BELL, voltkit.at.x, back),
+            up: 0.13 * bump(t, ...HOPS_BACK),
+          },
           arms: turning(
             both(SIDE.farHangs, SIDE.hangs),
             both(SIDE.farReaches, SIDE.points),

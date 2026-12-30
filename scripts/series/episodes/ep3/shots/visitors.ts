@@ -4,17 +4,22 @@ import { hangingLegs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import { along, BEFORE_THE_ELEVATOR, facing } from "../roof/views";
+import { BEFORE_COILEMUR, COILEMUR_AT } from "./before-coilemur";
 import type { RoofShot } from "./shot";
 
 const Y = -1;
 const ON_HEAD = { onHead: true } as const;
 
+/** From far behind the two at the iron door, along the whole roof: they are at
+ *  the lower edge, and between them the elevator is small and lit. */
+const OVER_THEIR_HEADS = along(-8, 5.4, {
+  ...{ y: -0.53, horizon: 640, eye: { x: 20, y: 1.87, up: 2.6 } },
+});
+
 export const VISITORS: readonly RoofShot[] = [
   {
     shot: 10,
-    lens: along(-7.6, 3.6, {
-      ...{ y: -0.6, horizon: 640, eye: BEFORE_THE_ELEVATOR },
-    }),
+    lens: OVER_THEIR_HEADS,
     state: { cabDoors: 1 },
     staged: () => ({
       who: [
@@ -25,12 +30,12 @@ export const VISITORS: readonly RoofShot[] = [
         },
         {
           ...{ id: "voltkit", facing: "up", box: ON_HEAD },
-          ...{ at: { x: -6.7, y: 0.45, up: 0.14 }, tail: TAILS.stiff },
+          ...{ at: { x: 8.24, y: 1.42, up: 0.14 }, tail: TAILS.stiff },
           ...{ arms: both(FRONT.startled), legs: hangingLegs(1, 3) },
         },
         {
           ...{ id: "pyranda", facing: "up" },
-          ...{ at: { x: -6.7, y: -1.5, up: 0.14 }, tail: TAILS.stiff },
+          ...{ at: { x: 7.3, y: 0.24, up: 0.14 }, tail: TAILS.stiff },
           ...{ arms: both(FRONT.startled), legs: hangingLegs(1, 4) },
         },
       ],
@@ -75,31 +80,40 @@ export const VISITORS: readonly RoofShot[] = [
   },
   {
     shot: 13,
-    lens: facing(7.84, 3.5, { y: Y, horizon: 620 }),
+    lens: facing(7.32, 4.2, { y: Y, horizon: 660 }),
     state: { houseDoor: 1 },
     staged: ({ bellOnWall }) => ({
       who: [
         {
           ...{ id: "coilemur", facing: "down" },
-          ...{ at: { x: 9, y: -1.45, up: 0.14 }, legs: hangingLegs(1, 4) },
+          ...{
+            at: { x: COILEMUR_AT, y: -1.35, up: 0.14 },
+            legs: hangingLegs(1, 4),
+          },
           ...{ mood: "happy", mouth: "agape", arms: both(FRONT.up) },
         },
         {
           ...{ id: "voltkit", facing: "right" },
-          ...{ at: { x: 8.02, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{
+            at: { x: BEFORE_COILEMUR.voltkit, y: Y, up: 0 },
+            tail: TAILS.pleased,
+          },
           ...{ mood: "happy", mouth: "open", box: ON_HEAD },
           arms: both(SIDE.farReaches, SIDE.reaches),
         },
         {
           ...{ id: "pyranda", facing: "right" },
-          ...{ at: { x: 7.36, y: Y + 0.1, up: 0 }, tail: TAILS.low },
+          ...{
+            at: { x: BEFORE_COILEMUR.pyranda, y: Y + 0.1, up: 0 },
+            tail: TAILS.low,
+          },
           ...{ mood: "worried", mouth: "small" },
           arms: both(SIDE.farHangs, SIDE.hangs),
           act: (s) => bows(s, 4),
         },
         {
           ...{ id: "mossloth", facing: "right", leaves: true },
-          ...{ at: { x: 6.54, y: Y - 0.3, up: 0 } },
+          ...{ at: { x: BEFORE_COILEMUR.mossloth, y: Y - 0.3, up: 0 } },
           ...{ mood: "gentle", mouth: "shut" },
         },
       ],

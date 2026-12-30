@@ -124,6 +124,8 @@ export function drawFadingIn(
   thins: number,
   { ink, wide }: { ink: string; wide: number },
 ) {
+  if (Number.isNaN(thins))
+    throw new Error("polyline.ts: a line fades in over NaN: who is not known?");
   if (line.length < 2) return;
   const run = runOf(line),
     grown = (at: number) => {
