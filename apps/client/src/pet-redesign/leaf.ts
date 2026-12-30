@@ -1,6 +1,6 @@
 import type { BodyPaint } from "../pets/pet-bodies";
 import { mix } from "../pets/pet-colour";
-import { deep, f, fill, lit, oval, stroke } from "./kit";
+import { deep, f, fill, lit, stroke } from "./kit";
 
 export interface LeafCut {
   /** Its length and half width. */
@@ -50,6 +50,14 @@ export const stem = (p: BodyPaint, x: number, y: number, top: number) => {
   const d = `M${x} ${y}Q${f(x - 0.9)} ${f((y + top) / 2)} ${x} ${top}`;
   return stroke(d, p.line, 4) + stroke(d, lit(p.c.accent, 0.12), 2.4);
 };
+/** The same from behind: it curls up toward you, its end in the middle. */
+export const rootCurl = (p: BodyPaint, x: number, y: number) =>
+  `<circle cx="${x}" cy="${y}" r="5" fill="${mix(lit(p.c.body, 0.35), p.c.belly, 0.4)}" stroke="${p.line}" stroke-width="1.7"/>` +
+  stroke(
+    `M${f(x - 3.4)} ${f(y + 3.2)}C${f(x + 1)} ${f(y + 5)} ${f(x + 3.4)} ${f(y + 1)} ${f(x + 2)} ${f(y - 1.2)}C${f(x + 0.4)} ${f(y - 3)} ${f(x - 2.4)} ${f(y - 1.4)} ${f(x - 1)} ${f(y + 0.6)}`,
+    p.line,
+    1.3,
+  );
 /** The little root curled behind it: its tail. `dir` 1 curls to the right. */
 export const rootTail = (
   p: BodyPaint,
@@ -61,8 +69,6 @@ export const rootTail = (
   const d = `M${s(-5)} ${f(y - 1)}C${s(1)} ${f(y + 2.4)} ${s(8.6)} ${f(y + 1)} ${s(8.4)} ${f(y - 4.6)}C${s(8.2)} ${f(y - 8.8)} ${s(3)} ${f(y - 8.4)} ${s(3.8)} ${f(y - 5)}`;
   return (
     stroke(d, p.line, 5) +
-    stroke(d, mix(lit(p.c.body, 0.35), p.c.belly, 0.4), 3) +
-    // Its root melts into the body.
-    oval(s(-5.4), y - 1.2, 3.1, 2.9, p.c.body)
+    stroke(d, mix(lit(p.c.body, 0.35), p.c.belly, 0.4), 3)
   );
 };

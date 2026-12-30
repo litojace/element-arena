@@ -18,7 +18,7 @@ import {
   stroke,
   url,
 } from "../kit";
-import { leaf, rootTail, stem } from "../leaf";
+import { leaf, rootCurl, rootTail, stem } from "../leaf";
 import type { PetDesign } from "../registry";
 
 /**
@@ -174,10 +174,7 @@ export const sproutlingA: PetDesign = {
       return [
         ["armR", arm(p, 73.4, 66, -28, true)],
         ["footR", foot(p, 55.4, 89, 5.6, 8, { far: true })],
-        [
-          "body",
-          seed(p, view, ROUND, back(p, 56, 13)) + rootTail(p, 63.6, 81.4),
-        ],
+        ["body", seed(p, view, ROUND, back(p, 56, 13)) + rootCurl(p, 60, 78.4)],
         ["footL", foot(p, 41, 89.6, 6.4, 8.4)],
         ["armL", arm(p, 30.4, 67, 16)],
         ["top", top],
@@ -191,7 +188,7 @@ export const sproutlingA: PetDesign = {
       [
         "body",
         isBack
-          ? seed(p, view, ROUND, back(p, 50, 0)) + rootTail(p, 49, 82)
+          ? seed(p, view, ROUND, back(p, 50, 0)) + rootCurl(p, 50, 79)
           : seed(p, view, ROUND, belly(p, 50, 17.6)) +
             cheek(p, 35.6, 67.2) +
             cheek(p, 64.4, 67.2) +

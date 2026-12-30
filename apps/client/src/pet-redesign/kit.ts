@@ -21,7 +21,7 @@ const deepen = (c: string, by: number, power: number) => {
 };
 /** Toward the light by `t`: brighter in its own hue first, then creamy. */
 export const lit = (c: string, t = 0.5) =>
-  mix(deepen(c, 1, 1 - 0.6 * t), "#fffbe8", t * 0.55);
+  mix(deepen(c, 1, 1 - 0.95 * t), "#fffbe8", t * 0.32);
 export const deep = (c: string) => deepen(c, 0.88, 1.35);
 /** The line of a pet whose coat is `c`. */
 export const inkOf = (c: string) => mix(deepen(c, 0.52, 1.3), "#1b1030", 0.16);

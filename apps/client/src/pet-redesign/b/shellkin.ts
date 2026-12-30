@@ -27,14 +27,20 @@ import { leg, plates } from "../shell";
  */
 type Pts = readonly (readonly [number, number])[];
 const FLANK: Pts = [
-  [40.4, 34],
-  [35, 46],
-  [40.6, 58.4],
-  [37, 69],
-  [20.6, 67],
-  [20, 52],
-  [25, 39.4],
-  [33, 32.6],
+  [40.2, 33.4],
+  [35, 45.4],
+  [37.4, 51],
+  [20.4, 54],
+  [21.4, 46],
+  [26, 38],
+  [33, 32],
+];
+const LOW_FLANK: Pts = [
+  [38.4, 53.8],
+  [41, 58.8],
+  [37.6, 71],
+  [19.8, 69],
+  [19.8, 57],
 ];
 const FRONT: readonly Pts[] = [
   [
@@ -47,6 +53,8 @@ const FRONT: readonly Pts[] = [
   ],
   FLANK,
   flip(FLANK),
+  LOW_FLANK,
+  flip(LOW_FLANK),
   [
     [43.4, 60],
     [56.6, 60],
@@ -64,7 +72,6 @@ interface Shell {
   dome: string;
   rim: string;
   plates: readonly Pts[];
-  light: readonly [number, number];
   shade: readonly [number, number, number, number];
 }
 /** The same cushion, its middle at x, `half` wide. */
@@ -74,7 +81,6 @@ const cushion = (x: number, half: number, pads: readonly Pts[]): Shell => {
     dome: `M${at(-1)} 74C${at(-1.1)} 44 ${at(-0.62)} 28 ${x} 28C${at(0.62)} 28 ${at(1.1)} 44 ${at(1)} 74Z`,
     rim: `M${at(-1.02)} 69.4Q${x} 76.4 ${at(1.02)} 69.4C${at(1.13)} 71.6 ${at(1.12)} 77 ${at(1)} 78.6Q${x} 85.6 ${at(-1)} 78.6C${at(-1.12)} 77 ${at(-1.13)} 71.6 ${at(-1.02)} 69.4Z`,
     plates: pads,
-    light: [at(-0.42), 39],
     shade: [at(-0.26), 44, half * 1.06, 31],
   };
 };
@@ -92,9 +98,8 @@ function shell(p: BodyPaint, view: string, s: Shell, under = "") {
       `shell-${view}`,
       s.dome,
       mix(a, deep(a), 0.8),
-      plates(p, s.plates, 5.4, 0.16) +
+      plates(p, s.plates, 5.4) +
         shade(s.shade, deep(a), 0.34) +
-        sheen(p, s.light[0], s.light[1], 10, 5.4) +
         (p.onShell ?? ""),
     ) +
     form(
@@ -149,7 +154,7 @@ const cast = (p: BodyPaint, x: number) =>
 
 export const shellkinB: PetDesign = {
   line: (c) => inkOf(mix(c.body, c.accent, 0.6)),
-  defs: (c, id) => familyDefs(c, id, c.accent),
+  defs: (c, id) => familyDefs(c, id, lit(c.accent, 0.16)),
   shape: {
     front: {
       crown: { x: 50, y: 28, w: 0 },

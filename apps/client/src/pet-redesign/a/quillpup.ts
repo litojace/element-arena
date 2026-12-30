@@ -10,7 +10,6 @@ import {
   foot,
   form,
   inkOf,
-  lit,
   mitt,
   oval,
   shade,
@@ -33,9 +32,6 @@ const HEAD_SIDE =
   "M52.4 33C63.8 33 70.6 41.4 70.6 51.8C70.6 63 62.6 70.6 51.6 70.6C44.6 70.6 38 70 33 67.4C28.6 65.2 26.4 62 27 59C27.6 56 30.4 55 32 52.4C33.6 41 41 33 52.4 33Z";
 const HEAD_BACK =
   "M50 33C62.8 33 72 41 72 52C72 64.6 62.6 71.6 50 71.6C37.4 71.6 28 64.6 28 52C28 41 37.2 33 50 33Z";
-/** In profile, the hairline: soft locks from the brow down behind the ear. */
-const LOCKS_SIDE =
-  "M30 20H92V72H72Q67.6 67.6 68.4 62.4Q62.4 63.4 62 57.4Q56.4 58 56.6 52Q50.6 52.6 50.4 46.8Q45 47.4 44.4 42.4Q39.6 43.6 38.6 39.6Q35 41 30 40Z";
 /** Its fringe from the front: two rows of the quills that cover its back. */
 const fringe = (p: BodyPaint, x: number) =>
   quillRows(
@@ -46,14 +42,17 @@ const fringe = (p: BodyPaint, x: number) =>
     ],
     9.4,
   );
-/** What the locks catch of the light. */
-const strands = (p: BodyPaint, at: readonly (readonly number[])[]) =>
-  stroke(
-    at.map(([x, y, dx, dy]) => `M${x} ${y}l${dx} ${dy}`).join(""),
-    lit(p.c.accent, 0.42),
-    1,
-    0.75,
-  );
+/** The same in profile: from the brow down behind the ear. */
+const sideFringe = (p: BodyPaint) =>
+  `<g transform="rotate(42 54 50)">${quillRows(
+    p,
+    [
+      { x: 54, y: 42.4, half: 25, n: 5, rise: 0 },
+      { x: 55, y: 35.4, half: 25, n: 5, rise: 0 },
+      { x: 54, y: 28.4, half: 25, n: 5, rise: 0 },
+    ],
+    9.4,
+  )}</g>`;
 function head(
   p: BodyPaint,
   view: string,
@@ -152,16 +151,7 @@ export const quillpupA: PetDesign = {
               "M26 56C31 53.6 34.6 46.4 41 46C47.4 46 50.4 51.4 49 58C47.6 65 42 69.4 36 70L24 66Z",
               pale,
             ) + oval(32.6, 63.4, 9, 5, url(p, "n-belly")),
-            hat
-              ? ""
-              : fill(LOCKS_SIDE, url(p, "n-tint")) +
-                  stroke(LOCKS_SIDE, p.line, 1.3) +
-                  strands(p, [
-                    [44, 37.4, 3, 3.6],
-                    [51, 40, 3, 4],
-                    [57.4, 45, 2.6, 4],
-                    [62.6, 51, 1.8, 4],
-                  ]),
+            hat ? "" : sideFringe(p),
           ) +
             snout(p, 28.6, 58, 0.9) +
             stroke("M29.6 62.8Q32.4 65.6 36.4 64.2", p.ink, 1.3) +

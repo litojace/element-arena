@@ -27,14 +27,20 @@ import { leg, plates } from "../shell";
  */
 type Pts = readonly (readonly [number, number])[];
 const FLANK: Pts = [
-  [39.4, 40.6],
-  [33.8, 51.4],
-  [39.4, 62.4],
-  [36.4, 69],
-  [17, 66.6],
-  [18.4, 55],
-  [25.6, 45],
-  [33.6, 40],
+  [39.4, 40.4],
+  [33.8, 51],
+  [35.8, 55.4],
+  [18.4, 58.4],
+  [20, 52],
+  [26, 45],
+  [33.6, 39.8],
+];
+const LOW_FLANK: Pts = [
+  [37, 58],
+  [39.6, 62.6],
+  [36.6, 71],
+  [16.6, 69],
+  [17.6, 61.2],
 ];
 const FRONT: readonly Pts[] = [
   [
@@ -47,6 +53,8 @@ const FRONT: readonly Pts[] = [
   ],
   FLANK,
   flip(FLANK),
+  LOW_FLANK,
+  flip(LOW_FLANK),
   [
     [42.6, 64],
     [57.4, 64],
@@ -59,12 +67,18 @@ const TURNED = FRONT.map((pts) =>
 );
 const SIDE_FLANK: Pts = [
   [46, 46.4],
-  [40.4, 57.6],
-  [46, 69.4],
-  [44, 72.6],
-  [30, 70.4],
-  [31.6, 58.6],
-  [38, 49],
+  [40.6, 57],
+  [42.4, 60.8],
+  [30.8, 62.8],
+  [32.6, 56],
+  [38.4, 49],
+];
+const LOW_SIDE_FLANK: Pts = [
+  [43.6, 63.2],
+  [46.4, 69],
+  [44, 75],
+  [28.6, 73],
+  [30, 65.6],
 ];
 const SIDE: readonly Pts[] = [
   [
@@ -77,13 +91,14 @@ const SIDE: readonly Pts[] = [
   ],
   SIDE_FLANK,
   flip(SIDE_FLANK, 58.5),
+  LOW_SIDE_FLANK,
+  flip(LOW_SIDE_FLANK, 58.5),
 ];
 interface Shell {
   dome: string;
   rim: string;
   ticks: string;
   plates: readonly Pts[];
-  light: [number, number];
   shade: [number, number, number, number];
 }
 const SHELL: Record<"front" | "turned" | "side", Shell> = {
@@ -92,7 +107,6 @@ const SHELL: Record<"front" | "turned" | "side", Shell> = {
     rim: "M13.2 70.4Q50 77.4 86.8 70.4Q89.8 74.4 87 78.8Q50 85.4 13 78.8Q10.2 74.4 13.2 70.4Z",
     ticks: "M22.6 73.6v5.4M36 75.2v5.8M50 75.6v6M64 75.2v5.8M77.4 73.6v5.4",
     plates: FRONT,
-    light: [35, 45],
     shade: [41, 48, 41, 30],
   },
   turned: {
@@ -100,7 +114,6 @@ const SHELL: Record<"front" | "turned" | "side", Shell> = {
     rim: "M20.2 71Q54 77.8 87.8 71Q90.6 75 88 79.2Q54 85.6 20 79.2Q17.4 75 20.2 71Z",
     ticks: "M32 74.4v5.4M43 75.8v5.8M54 76.2v6M65 75.8v5.8M76.6 74.4v5.4",
     plates: TURNED,
-    light: [42, 48],
     shade: [46, 51, 38, 28],
   },
   side: {
@@ -108,7 +121,6 @@ const SHELL: Record<"front" | "turned" | "side", Shell> = {
     rim: "M26 73Q58.5 79.4 91 73Q93.6 77 91.2 81.2Q58.5 87.4 25.8 81.2Q23.4 77 26 73Z",
     ticks: "M36.4 75.6v5.6M50.6 77.2v5.8M65.6 77.2v5.8M80 75.6v5.6",
     plates: SIDE,
-    light: [45, 51],
     shade: [51, 53, 37, 28],
   },
 };
@@ -122,7 +134,6 @@ function shell(p: BodyPaint, view: string, s: Shell, under = "") {
       mix(a, deep(a), 0.7),
       plates(p, s.plates, 2.6) +
         shade(s.shade, deep(a), 0.36) +
-        sheen(p, s.light[0], s.light[1], 13, 6) +
         (p.onShell ?? ""),
     ) +
     form(

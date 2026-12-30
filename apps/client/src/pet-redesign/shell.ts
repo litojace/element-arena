@@ -4,31 +4,30 @@ import { f, fill, form, lit, oval, soft, stroke, url } from "./kit";
 /** What Shellkin's shell and legs are made of, in both directions. */
 
 /**
- * The shell's plates: soft pads on its darker seams, each with its own light
- * along the top edge. `r` rounds their corners.
+ * The shell's plates: soft pads on its darker seams, each lit on its own
+ * upper left. `r` rounds their corners.
  */
 export const plates = (
   p: BodyPaint,
   all: readonly (readonly (readonly [number, number])[])[],
   r: number,
-  puff = 0,
 ) =>
   all
     .map((pts) => {
-      const d = soft(pts, r);
-      const x = pts.reduce((s, q) => s + q[0], 0) / pts.length,
-        y = pts.reduce((s, q) => s + q[1], 0) / pts.length;
-      const inner = soft(
-        // Nearer the light than the plate's middle.
-        pts.map(
-          ([a, b]) =>
-            [x - 0.9 + (a - x) * 0.6, y - 1.3 + (b - y) * 0.6] as const,
-        ),
-        r,
-      );
+      const [xs, ys] = [pts.map((q) => q[0]), pts.map((q) => q[1])];
+      const [x0, x1] = [Math.min(...xs), Math.max(...xs)],
+        [y0, y1] = [Math.min(...ys), Math.max(...ys)];
       return (
-        fill(d, url(p, "n-tint")) +
-        fill(inner, lit(p.c.accent, 0.4), 0.5 + puff)
+        fill(soft(pts, r), url(p, "n-tint")) +
+        oval(
+          x0 + (x1 - x0) * 0.42,
+          y0 + (y1 - y0) * 0.27,
+          (x1 - x0) * 0.24,
+          (y1 - y0) * 0.13,
+          "#fff",
+          0.3,
+          -12,
+        )
       );
     })
     .join("");
