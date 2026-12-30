@@ -55,6 +55,8 @@ class Standing:
             z = self.flats.level + (0.0 if p["kind"] != "rowboat" else -0.045 * p["k"])
             return x, GROUND.y_at(p["y"], z), z
         x, y, z = self.t.foot(p["x"], p["y"])
+        if p["kind"] == "reef":  # its head stays out of the highest tide
+            z = max(z, self.flats.level - 0.15 * p["k"])
         return x, y, z - (0.02 if p["kind"] in ("rowboat", "reef") else 0)
 
     def in_water(self, placements):
@@ -129,8 +131,8 @@ def build(layout):
     before = layout["before"]
     kinds = props.kinds(before)
     where = Standing(terrain, flats)
-    rest = [p for p in layout["placements"] if p is not lair]
-    place(terrain, rest, kinds, turns=TURNS, shapes=SHAPES, little=SOFT_EDGED, skip=() if before else UNDER, foot=where)
+    rest = [p for p in layout["placements"] if p is not lair and (before or p["kind"] not in UNDER)]
+    place(terrain, rest, kinds, turns=TURNS, shapes=SHAPES, little=SOFT_EDGED, foot=where)
     spots += where.in_water(rest)
     if before:
         leavings(terrain, flats, layout, kinds)
