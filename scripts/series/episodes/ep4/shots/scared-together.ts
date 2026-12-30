@@ -264,9 +264,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
       return {
         ...set,
         who: [
-          voltkitAsleep({
-            at: { x: MIDDLE.x + 0.02, y: MIDDLE.y - 0.42, up: -0.12 },
-          }),
+          voltkitAsleep(),
           glacelle({
             ...{ facing: "left", says: "half", gaze: "down" },
             at: { x: MIDDLE.x - 0.12, y: MIDDLE.y - 0.75, up: 1.2 },

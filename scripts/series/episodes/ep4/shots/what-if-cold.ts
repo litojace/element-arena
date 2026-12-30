@@ -86,7 +86,7 @@ const SLIPS: LegPose[] = [
 export const WHAT_IF_COLD: readonly LakeShot[] = [
   {
     shot: 23,
-    lens: facing(FROM_ITS_END + 0.66, 1.32, {
+    lens: facing(FROM_ITS_END + 0.6, 1.2, {
       y: BEFORE,
       feet: 1000,
       down: ABOVE,
@@ -104,7 +104,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   },
   {
     shot: 24,
-    lens: facing(11.65, 2.05, { y: BEFORE, feet: 1090, down: ABOVE }),
+    lens: facing(11.73, 2.05, { y: BEFORE, feet: 1090, down: ABOVE }),
     staged: ({ bagOnIce, hat }) => ({
       ...OPEN,
       who: [
@@ -121,10 +121,10 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
     }),
   },
   {
-    // (Only the three of them: Glacelle and Mossloth are out of it to the
-    // right.)
+    // (Wide enough for Glacelle, who is there from 21 to 28; Mossloth is out of
+    // it to the right.)
     shot: 25,
-    lens: facing(12.9, 2.75, { y: BEFORE, feet: 1100, down: ABOVE }),
+    lens: facing(13.38, 3.46, { y: BEFORE, feet: 1100, down: ABOVE }),
     staged: ({ hat, iceBlock }) => ({
       ...AT_THE_BOX,
       who: [
@@ -136,6 +136,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
           arms: both({ upper: 70, fore: 92 }, { upper: 82, fore: 96 }),
           act: (s) => leansBack(s, -8),
         },
+        beside({ mouth: "small" }),
       ],
       things: [
         ...AT_THE_BOX.things,

@@ -48,6 +48,13 @@ const insideAt = (x: number, y: number) =>
   (fbm(x * 1.5, (y * 1.5) / SLANT, 83, 3) - 0.5) * 1.1 +
   (fbm(x * 5.5, (y * 5.5) / SLANT, 29, 3) - 0.5) * 0.3;
 
+/** Right before the box none lies: it would hang in the box's mirror. */
+const BARE = { across: [24.6, 26.7], deep: [-2.2, 0.6] } as const;
+const isBare = (x: number, y: number) =>
+  x > BARE.across[0] &&
+  x < BARE.across[1] &&
+  y > BARE.deep[0] &&
+  y < BARE.deep[1];
 interface Clump {
   x: number;
   y: number;
@@ -72,10 +79,10 @@ function clumpsIn({ across, deep }: Part): Clump[] {
       const x = (col + hash01(col, row)) * CELL,
         y = (row + hash01(row, col + 91)) * tall,
         before = -insideAt(x, y);
-      if (before < 0 || before > LOOSE) continue;
+      if (before < 0 || before > LOOSE || isBare(x, y)) continue;
       const rare = 0.42 * (1 - before / LOOSE) ** 1.6;
       if (hash01(col + 17, row + 5) < rare)
-        found.push({ x, y, size: 0.02 + 0.045 * hash01(col, row + 33) ** 2 });
+        found.push({ x, y, size: 0.012 + 0.03 * hash01(col, row + 33) ** 2 });
     }
   return found;
 }

@@ -68,8 +68,10 @@ export const EIGHT_ARMS: readonly LakeShot[] = [
   },
   {
     shot: 8,
-    lens: facing(7.6, 2.5, { feet: 1130, down: 5 }),
-    staged: (props) => ({ who: inARow(props, 7.8, { ...ROW, ahead: 1.5 }) }),
+    lens: facing(7.5, 2.65, { feet: 1130, down: 5 }),
+    staged: (props) => ({
+      who: inARow(props, 7.8, { behind: 1.2, ahead: 1.5 }),
+    }),
   },
   {
     shot: 9,

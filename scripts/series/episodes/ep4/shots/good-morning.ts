@@ -35,7 +35,7 @@ import {
   WINDOW,
 } from "./scared-together";
 import type { LakeShot } from "./shot";
-import { HERE, leaning, leaningSunk, MIDDLE } from "./stopped-trying";
+import { HERE, leaningSunk, MIDDLE } from "./stopped-trying";
 
 /** Asleep, its cheek against the box, its far mitt flat on the ice
  *  before it. */
@@ -89,7 +89,7 @@ const chalkShot = (moment: "a" | "b", things: readonly Thing[]): LakeShot => ({
       who: [
         voltkitAsleep(),
         // (All of it out of the picture; its flame lights the box.)
-        sleepsSitting({ at: { ...P, x: P.x - 0.16 } }),
+        sleepsSitting({ at: { ...P, x: P.x - 0.27 } }),
         mosslothSunk(),
       ],
       things: [...set.things, hatLies(props.bobbleHat)(HAT_AT), ...things],
@@ -256,7 +256,7 @@ export const GOOD_MORNING: readonly LakeShot[] = [
     staged: () => ({
       ...morning(ABOVE, CORNER.turn),
       who: [
-        leaning({
+        leaningSunk(1, {
           ...{ says: "wide", mood: "happy" },
           before: [chalkOnMoss],
           arms: both({ upper: 84, fore: 90 }, { upper: 72, fore: 80 }),
