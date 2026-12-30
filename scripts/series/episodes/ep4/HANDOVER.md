@@ -79,6 +79,18 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
 - **Memory:** a filming run takes about 5 GB; with more than two at once, or
   with a type check beside them, the page is killed ("its page crashed").
 
+## New while it rests (30 Dec), not in the code yet
+
+- **Shot 60, the end cards:** the owner finds them too quick; in every episode
+  the first two now stand at least 1.7 s each. Shot 60 becomes 7.90 s, its words
+  at 0.50, 2.45 and 4.40 s, the tune whole from 5.10 s, and the film 173.7 s
+  (the council's sheet, 8dc74091f on `claude/series-story-room`). `plan/cut.ts`
+  still has the old times. Episode 3 puts a check for it into
+  `engine/end-cards.ts`: take that over first.
+- **Two more fixed looks at every scene:** doors, lids and windows have
+  thickness; hats have a whole brim. Here: the lone door, the box's lid, the
+  window in the ice, the birthday hat and the bobble hat.
+
 ## Next step
 
 Wait for the lead. Then, in the new way: a moving draft of the whole cut from
