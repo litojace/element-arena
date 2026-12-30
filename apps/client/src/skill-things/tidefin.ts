@@ -5,7 +5,7 @@ import { pool } from "../skill-fx/tidefin/tide-double";
 import { egg, pair, sign } from "./emblems";
 import { fought } from "./fight-pen";
 import type { Thing } from "./kit";
-import { at, band, far, lin, oval, path, sky, solid, stroke } from "./paint";
+import { at, band, far, lin, path, sky, solid, stroke } from "./paint";
 
 /** His water: a deep blue-green, lit from the surface above. */
 const water = (x = 14, y = 4, strength = 0.6) =>
@@ -78,48 +78,85 @@ const foam = (heads: readonly (readonly [number, number, number])[]) =>
     ),
   );
 
-/** One of his gills, a pink frond out of (0, 0) to the right, 30 long. */
-const GILL =
-  "M0 -2C4 -4 6 -6.500 9.500 -6C12 -8 16 -8 18 -6C22 -7.500 26 -5.500 26 -2.500C29.500 -2 29.500 2 26 2.500C26 5.500 22 7.500 18 6C16 8 12 8 9.500 6C6 6.500 4 4 0 2Z";
-const gill = (x: number, y: number, turn: number, scale: number) =>
-  at(
-    x,
-    y,
-    turn,
-    scale,
-    solid(GILL, lin(["#ffb8d0", "#ff8fb4", "#e8668f"]), {
-      edge: "#8c2752",
-      turn,
-      on: stroke(
-        "M0 0H22M7 0L11 -3.500M7 0L11 3.500M14 0L19 -3.500M14 0L19 3.500",
-        "#d9527f",
-        1.5,
-      ),
-    }),
-  );
-
-/** The hose from his gills down to what it drinks from, half its width at each
- * spot: gulps on their way along it, its mouth opening wide. */
-const HOSE = Array.from({ length: 49 }, (_, i) => {
-  const t = i / 48,
-    [a, b, c, d] = [
-      (1 - t) ** 3,
-      3 * t * (1 - t) ** 2,
-      3 * t * t * (1 - t),
-      t ** 3,
-    ] as const;
+/** A spot on his gill's stem, `t` 0 at its foot to 1 at its tip, and the way
+ * the stem runs there. */
+function stem(t: number) {
+  const u = 1 - t,
+    on = (a: number, b: number, c: number, d: number) =>
+      a * u ** 3 + 3 * b * t * u * u + 3 * c * t * t * u + d * t ** 3,
+    way = (a: number, b: number, c: number, d: number) =>
+      (b - a) * u * u + 2 * (c - b) * t * u + (d - c) * t * t,
+    dx = way(31, 29, 27, 34),
+    dy = way(57, 42, 28, 16),
+    long = Math.hypot(dx, dy);
   return {
-    x: -5 * a + 38 * b + 18 * c + 43 * d,
-    y: 11 * a + 12 * b + 44 * c + 46 * d,
-    w:
-      4 +
-      6 * Math.max(0, (t - 0.8) / 0.2) ** 1.6 +
-      [0.16, 0.5].reduce(
-        (w, gulp) => w + 2.4 * Math.exp(-(((t - gulp) / 0.07) ** 2)),
-        0,
-      ),
+    x: on(31, 29, 27, 34),
+    y: on(57, 42, 28, 16),
+    dx: dx / long,
+    dy: dy / long,
   };
-});
+}
+/** Its plumes: how far up the stem each pair leaves it, and how long it is. */
+const PLUMES = [
+  [0.24, 17],
+  [0.52, 22],
+  [0.8, 19],
+] as const;
+/** Each plume of it, the lowest first: rounded, leaning toward the tip. */
+const FROND = [
+  ...PLUMES.flatMap(([t, long]) =>
+    [-1, 1].map((side) => {
+      const { x, y, dx, dy } = stem(t),
+        a = Math.atan2(dy, dx) + side * 1.05,
+        // The inner side of the bend has less room.
+        half = (side < 0 ? long : long * 0.95) / 2;
+      return [
+        x + Math.cos(a) * half,
+        y + Math.sin(a) * half,
+        half,
+        5,
+        (a * 180) / Math.PI,
+      ] as const;
+    }),
+  ),
+  [36.5, 11, 7, 4.6, -66] as const,
+]
+  .map(([x, y, long, wide, turn]) =>
+    sign(
+      egg(x, y, long, wide, turn),
+      lin(["#ffb0cb", "#ff8fb4", "#ee6f98"], [0.2, 0, 0.6, 1]),
+      "#8c2752",
+      path(egg(x, y, long * 0.66, wide * 0.55, turn), "#ffcbdd"),
+    ),
+  )
+  .join("");
+const STEM = `M${Array.from({ length: 13 }, (_, i) => {
+  const { x, y } = stem(i / 12);
+  return `${x.toFixed(2)} ${y.toFixed(2)}`;
+}).join("L")}`;
+
+/** The stream winding up it: half turns, behind the gill and before it. */
+const HALF_TURNS = 5;
+function halfTurn(i: number) {
+  const d = `M${Array.from({ length: 17 }, (_, k) => {
+      const turn = i + k / 16,
+        t = 0.03 + (0.94 * turn) / HALF_TURNS,
+        wide = 7.6 - 2.2 * t,
+        { x, y, dx, dy } = stem(t),
+        across = Math.cos(turn * Math.PI) * wide,
+        near = Math.sin(turn * Math.PI) * 2.4;
+      return `${(x + dy * across - dx * near).toFixed(2)} ${(y - dx * across - dy * near).toFixed(2)}`;
+    }).join("L")}`,
+    wide = 5.2 - i * 0.2,
+    before = i % 2 === 0;
+  return (
+    stroke(d, WATER_EDGE, wide + 2.2) +
+    stroke(d, before ? "#3fc8e4" : "#1f93bb", wide) +
+    (before
+      ? stroke(d, "#dcfbff", wide * 0.24, 'transform="translate(-.3 -1.100)"')
+      : "")
+  );
+}
 
 /** The wave from its end: a steep back, a crest curling over a hollow. */
 const WAVE =
@@ -154,42 +191,23 @@ export const TIDEFIN: Record<string, Thing> = {
         }),
       ),
   },
-  // His gill drinks: a hose of water from a mouth of foam, gulps along it.
+  // One of his gills, the water it drinks winding up it to its tip.
   "Gill Siphon": {
     el: "water",
     scene: () =>
       water(50, 4, 0.55) +
       far("M-2 52Q12 45 26 50T66 47V66H-2Z", "#17607e", "#08304c"),
     draw: () =>
-      gill(4, 10, 74, 0.86) +
-      gill(8, 6, -4, 0.86) +
-      foam([
-        [41.5, 35.5, 4],
-        [47, 35.5, 3.6],
-        [52, 38, 4.2],
-        [55, 43, 3.4],
-      ]) +
-      fought(WATER_EDGE, (g) => waterRope(g, HOSE, COLOR)) +
-      // Its open mouth, the water turning in it.
-      at(
-        44,
-        46,
-        4,
-        1,
-        solid(oval(0, 0, 5.4, 10.4), "#0b5f86", { edge: WATER_EDGE }) +
-          stroke(
-            "M1 -7C5 -3 4 5 0 6C-3 5 -3 -2 0 -3C2 -2 2 2 .5 2.500",
-            "#7fe6ea",
-            1.5,
-          ),
-      ) +
-      foam([
-        [36.5, 53.5, 3],
-        [40.5, 56.5, 3.8],
-        [46, 57.5, 3.4],
-        [51, 54.5, 4],
-        [54.5, 49.5, 3.4],
-      ]),
+      FROND +
+      [1, 3].map(halfTurn).join("") +
+      stroke(STEM, "#8c2752", 6.6) +
+      stroke(STEM, "#dd5a86", 4.4) +
+      [0, 2, 4].map(halfTurn).join("") +
+      fought(WATER_EDGE, (g) => {
+        bead(g, 47.6, 12.4, 2.5, COLOR);
+        bead(g, 53.4, 19, 2, COLOR);
+        bead(g, 56.5, 25.6, 1.5, COLOR);
+      }),
   },
   // An axolotl at full swim, the river it brings running out behind it.
   "River Dash": {

@@ -11,19 +11,14 @@ import {
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
-const buffValues: Record<string, string[]> = {
-  shelter: ["−25%"],
+/** The figures each card sets in bold, in English. */
+const boldFigures: Record<string, string[]> = {
+  shelter: ["25%"],
   sharing: ["+12"],
   core: ["+8"],
-  rescue: ["+15%", "+35%"],
+  rescue: ["35%", "15%"],
   courage: ["+20%"],
   mending: ["12%"],
-  grounded: ["NO"],
-  fireproof: ["×2", "−50%"],
-  polished: ["+1.2 m"],
-  lucid: ["1st"],
-  footing: ["+15%"],
-  lamplighter: ["1%"],
 };
 
 for (const size of [
@@ -32,7 +27,7 @@ for (const size of [
   { width: 844, height: 390 },
   { width: 844, height: 280 },
 ]) {
-  test(`rite pictograms and tap-safe details fit at ${size.width}x${size.height}`, async ({
+  test(`rite cards and tap-safe details fit at ${size.width}x${size.height}`, async ({
     browser,
     browserName,
   }, info) => {
@@ -104,55 +99,21 @@ for (const size of [
         // tile spills out of it (nor the grid scroll) at the normal text size.
         const head = await box(page, ".rites-head"),
           foot = await box(page, ".rites-foot"),
-          grid = await box(page, ".raid-rite-options");
+          grid = await box(page, ".choice-cards");
         expect(grid.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
         expect(grid.y + grid.height).toBeLessThanOrEqual(foot.y + 1);
         expect(
           await page
-            .locator(".raid-rite-options")
+            .locator(".choice-cards")
             .evaluate((e) => [
               e.scrollHeight - e.clientHeight,
               ...[...e.children].map((b) => b.scrollHeight - b.clientHeight),
             ]),
         ).toEqual([0, 0, 0, 0, 0, 0, 0]);
-        // The figures sit beside each rite's picture, never on it (owner).
-        // One pass for all six: a round trip per figure is too slow here.
-        expect(
-          await page.evaluate(() =>
-            [...document.querySelectorAll(".raid-rite-icon--buff")].flatMap(
-              (emblem) => {
-                const art = emblem
-                  .querySelector("svg")!
-                  .getBoundingClientRect();
-                return [...emblem.querySelectorAll(".raid-rite-buff-stat")]
-                  .map((stat) => stat.getBoundingClientRect())
-                  .filter(
-                    (b) =>
-                      b.left < art.right - 1 &&
-                      b.right > art.left + 1 &&
-                      b.top < art.bottom - 1 &&
-                      b.bottom > art.top + 1,
-                  )
-                  .map(() =>
-                    emblem
-                      .closest("[data-raid-rite]")!
-                      .getAttribute("data-raid-rite"),
-                  );
-              },
-            ),
-          ),
-          "figures covering their picture",
-        ).toEqual([]);
         // Every tile measured in one pass, then checked here: a round trip
         // per part and figure (about 15 a tile) ran past the time limit at
         // 1440x900 on software rendering.
-        // Very short screens keep the one-line description in Rite details.
-        const partNames = [
-          ".raid-rite-icon",
-          "b",
-          ...(size.height > 350 ? [".raid-rite-trigger"] : []),
-          ".raid-rite-buff-stat",
-        ];
+        const partNames = [".cc-art", ".cc-name", ".cc-text"];
         const tiles = await page.evaluate(
           ([offers, partNames]) => {
             const rect = (e: Element) => {
@@ -164,98 +125,32 @@ for (const size of [
                 `[data-raid-rite="${id}"]`,
               )!;
               const svg = button.querySelector("svg") as SVGGraphicsElement;
-              const ink = svg.getBBox();
               return {
                 id,
                 button: rect(button),
-                content: rect(button.querySelector(".raid-rite-copy")!),
                 parts: partNames.map((p) => rect(button.querySelector(p)!)),
-                emblem: rect(button.querySelector(".raid-rite-icon--buff")!),
-                stats: [...button.querySelectorAll(".raid-rite-buff-stat")].map(
-                  (stat) => {
-                    const value = stat.querySelector(".raid-rite-buff-value")!,
-                      unit = stat.querySelector(".raid-rite-buff-unit")!;
-                    return {
-                      box: rect(stat),
-                      labels: [value, unit].map((l) => ({
-                        text: l.textContent,
-                        box: rect(l),
-                      })),
-                      valueSize: parseFloat(getComputedStyle(value).fontSize),
-                      unitSize: parseFloat(getComputedStyle(unit).fontSize),
-                      value: value.textContent,
-                    };
-                  },
+                bold: [...button.querySelectorAll(".cc-text b")].map(
+                  (b) => b.textContent,
                 ),
                 picture: svg.getAttribute("data-rite-picture"),
-                // The tile's tint and the name's colour come from the rite.
-                look: [
-                  getComputedStyle(button).backgroundImage.includes("gradient"),
-                  getComputedStyle(button.querySelector("b")!).color,
-                  getComputedStyle(button).getPropertyValue("--rite-color"),
-                ],
-                ink: {
-                  x: ink.x,
-                  y: ink.y,
-                  right: ink.x + ink.width,
-                  bottom: ink.y + ink.height,
-                },
               };
             });
           },
           [offers, partNames] as const,
         );
         for (const t of tiles) {
-          const { id, button, content, emblem } = t;
+          const { id, button } = t;
           expect(inside(button, card)).toBe(true);
-          expect(inside(content, button)).toBe(true);
-          expect(
-            Math.abs(
-              content.x + content.width / 2 - button.x - button.width / 2,
-            ),
-          ).toBeLessThanOrEqual(2);
-          expect(
-            Math.abs(
-              content.y + content.height / 2 - button.y - button.height / 2,
-            ),
-          ).toBeLessThanOrEqual(2);
           for (const [i, part] of t.parts.entries())
             expect(inside(part, button), `${id} ${partNames[i]}`).toBe(true);
-          for (const stat of t.stats) {
-            expect(inside(stat.box, emblem)).toBe(true);
-            for (const label of stat.labels)
-              expect(
-                inside(label.box, emblem),
-                `${id}: ${label.text} must stay in its emblem`,
-              ).toBe(true);
-            expect(stat.valueSize).toBeGreaterThanOrEqual(
-              size.height > 350 ? 22 : 20,
-            );
-            expect(stat.unitSize).toBeGreaterThanOrEqual(10);
-          }
-          expect(t.stats.map((s) => s.value)).toEqual(buffValues[id]);
+          const [art, name, text] = t.parts;
+          // The picture beside the name, the words under both.
+          expect(name.x).toBeGreaterThanOrEqual(art.x + art.width);
+          expect(text.y).toBeGreaterThanOrEqual(art.y + art.height);
+          expect(text.y).toBeGreaterThanOrEqual(name.y + name.height);
           expect(t.picture).toBe(id);
-          // Every rite has its colour (six of the twelve once lost theirs
-          // outside the old card: no tint, white names).
-          const [tinted, nameColor, riteColor] = t.look as [
-            boolean,
-            string,
-            string,
-          ];
-          expect(tinted, `${id} tile tint`).toBe(true);
-          expect(riteColor.trim(), `${id} colour`).toMatch(/^#[0-9a-f]{6}$/i);
-          const hex = riteColor.trim().slice(1);
-          expect(nameColor, `${id} name colour`).toBe(
-            `rgb(${[0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`,
-          );
-          expect(t.ink.x).toBeGreaterThanOrEqual(1);
-          expect(t.ink.y).toBeGreaterThanOrEqual(1);
-          expect(t.ink.right).toBeLessThanOrEqual(159);
-          expect(t.ink.bottom).toBeLessThanOrEqual(115);
+          if (boldFigures[id]) expect(t.bold).toEqual(boldFigures[id]);
         }
-        await expect(
-          page.locator("[data-raid-rite] .raid-rite-effect"),
-        ).toHaveCount(0);
         const more = page.locator(".raid-rite-more"),
           summary = more.locator("summary");
         expect(inside(await box(page, ".raid-rite-more > summary"), card)).toBe(
@@ -263,7 +158,7 @@ for (const size of [
         );
         await summary.click();
         await expect(more).toHaveAttribute("open", "");
-        await expect(page.locator(".raid-rite-options")).toHaveJSProperty(
+        await expect(page.locator(".choice-cards")).toHaveJSProperty(
           "inert",
           true,
         );
@@ -339,7 +234,7 @@ for (const size of [
           await client.detach();
         }
         await summary.click();
-        await expect(page.locator(".raid-rite-options")).toHaveJSProperty(
+        await expect(page.locator(".choice-cards")).toHaveJSProperty(
           "inert",
           false,
         );
@@ -358,7 +253,7 @@ for (const size of [
         "open",
         "",
       );
-      await expect(page.locator(".raid-rite-options")).toHaveJSProperty(
+      await expect(page.locator(".choice-cards")).toHaveJSProperty(
         "inert",
         false,
       );
@@ -463,10 +358,10 @@ for (const size of [
       // The six tiles end above the links (Rite details, Team rites) and
       // start below the heading, the chapter tip included on tall screens.
       const tilesTop = await page
-        .locator(".raid-rite-options")
+        .locator(".choice-cards")
         .evaluate((e) => e.getBoundingClientRect().top);
       const tilesEnd = await page
-        .locator(".raid-rite-options")
+        .locator(".choice-cards")
         .evaluate((e) => e.getBoundingClientRect().bottom);
       const headEnd = await page
         .locator(".rites-head")
@@ -484,7 +379,7 @@ for (const size of [
       const core = page.locator('[data-raid-rite="core"]');
       await expect(core).toBeDisabled();
       await expect(core).toHaveAttribute("aria-pressed", "true");
-      await expect(core.locator(".raid-rite-check")).toBeVisible();
+      await expect(core.locator(".cc-check")).toBeVisible();
       await expect(cards).toHaveCount(6);
       expect(await popping()).toBe(0);
       expect(await places()).toEqual(before);
@@ -493,7 +388,7 @@ for (const size of [
       // Greyed out: the picked card's text is faded.
       expect(
         await core
-          .locator(".raid-rite-copy")
+          .locator(".cc-name")
           .evaluate((e) => Number(getComputedStyle(e).opacity)),
       ).toBeLessThan(0.7);
       // …the tile itself not: it stays opaque.
@@ -625,17 +520,13 @@ for (const size of [
         expect(b.x + b.width).toBeLessThanOrEqual(size.width - inset.right);
         expect(b.y + b.height).toBeLessThanOrEqual(size.height - inset.bottom);
       }
-      // Each tile's picture and figures stay inside it: on a 667 px phone
-      // Helping Paws's two figures ran to its edge and pushed the picture
-      // out past the other (audit B17).
+      // Each tile's picture and words stay inside it.
       const spill = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>("[data-raid-rite]")].flatMap(
           (tile) => {
             const t = tile.getBoundingClientRect();
             return [
-              ...tile.querySelectorAll(
-                ".raid-rite-icon > svg, .raid-rite-buff-stat",
-              ),
+              ...tile.querySelectorAll(".cc-art > svg, .cc-name, .cc-text"),
             ]
               .map((e) => e.getBoundingClientRect())
               .filter((b) => b.left < t.left - 0.5 || b.right > t.right + 0.5)
@@ -643,7 +534,7 @@ for (const size of [
           },
         ),
       );
-      expect(spill, "pictures or figures past their tile").toEqual([]);
+      expect(spill, "pictures or words past their tile").toEqual([]);
       await snap(page, info, `rites-whole-screen-${size.width}x${size.height}`);
       // Rite details: the six in columns, not long lines across the screen.
       await page.locator(".raid-rite-more > summary").click();

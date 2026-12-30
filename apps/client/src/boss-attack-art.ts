@@ -1,7 +1,7 @@
 /**
  * Illustrated boss attack icons for the raid pages: one small painted scene
- * per attack, in the same 128 × 128 style as the champions' skill icons
- * (skill-art.ts: dark element-lit backdrop, glowing subject, sparks).
+ * per attack, 128 × 128, with the brushes of
+ * skill-art.ts (dark element-lit backdrop, glowing subject, sparks).
  *
  * Each scene shows how the attack is beaten, the way the raid shows it:
  * the red dashed warning on the floor, a small pale raider, and a white

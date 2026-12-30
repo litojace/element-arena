@@ -3,8 +3,7 @@
  * (screens/raid-hall-view.ts, raid-hall.ts), the briefing (raid-briefing.ts,
  * briefing-ready.ts, raid-guide-art.ts), the battle's callouts and HUD
  * (raid-presentation.ts, raid-hud.ts, raid-party.ts, the bosses' controls and
- * the Ascendant forms' callouts), the rites (raid-rite-cards.ts,
- * raid-rite-art.ts, rite-icons.ts) and the results (raid-ui.ts).
+ * the Ascendant forms' callouts), the rites (raid-rite-cards.ts) and the results (raid-ui.ts).
  * The data's lines (attacks, chapters, rewards…) are in data-en.ts.
  */
 export const raidUi = {
@@ -591,6 +590,27 @@ export const raidUi = {
   "raid.rites.timer": "Time left to choose",
   "raid.rites.second": "second",
   "raid.rites.seconds": "seconds",
+  // What each does, in one breath, for its card (raid-rite-cards.ts).
+  "raid.rites.short.grounded":
+    "Chain Lightning stops with you. Wrong polarity: only normal damage.",
+  "raid.rites.short.fireproof":
+    "Fire patches: −50% damage. Light braziers twice as fast.",
+  "raid.rites.short.polished":
+    "Carry sunlight without a burn. Relay range: +1.2 m.",
+  "raid.rites.short.lucid":
+    "Dream Bubbles don’t make you Drowsy. You see every first rune.",
+  "raid.rites.short.shelter":
+    "Your dash leaves a ward: allies nearby take 25% less damage for 3 seconds.",
+  "raid.rites.short.sharing":
+    "Pick up energy: allies nearby get +12 ultimate charge.",
+  "raid.rites.short.core": "Hit the exposed core: +8 damage, once a second.",
+  "raid.rites.short.rescue": "Revive 35% faster, with 15% more health.",
+  "raid.rites.short.courage": "Below half health: +20% damage.",
+  "raid.rites.short.mending":
+    "Use your ultimate: allies nearby heal 12% health.",
+  "raid.rites.short.footing": "Bubbles can’t root you. +15% speed in water.",
+  "raid.rites.short.lamplighter":
+    "One hit relights a lantern. Its light heals 1% health a second.",
   "raid.rites.locked": "Rites locked in · waiting for the team",
   "raid.rites.team": "Team rites",
   "raid.rites.choosing": "Choosing rites",
@@ -600,34 +620,6 @@ export const raidUi = {
   "raid.rites.close": "Close details",
   "raid.rites.full": "Full rite effects",
   "raid.rites.growth": "By chapter: {growth}",
-  "raid.buff.shelter.unit": "damage · 3s",
-  "raid.buff.shelter.trigger": "Dash → ward nearby allies",
-  "raid.buff.sharing.unit": "ult charge / ally",
-  "raid.buff.sharing.trigger": "Pick up energy → share charge",
-  "raid.buff.core.unit": "damage · 1×/s",
-  "raid.buff.core.trigger": "Hit an exposed core",
-  "raid.buff.rescue.unit": "revived HP",
-  "raid.buff.rescue.trigger": "Revive an ally",
-  "raid.buff.rescue.second": "revive speed",
-  "raid.buff.courage.unit": "damage",
-  "raid.buff.courage.trigger": "While below 50% HP",
-  "raid.buff.mending.unit": "ally HP healed",
-  "raid.buff.mending.trigger": "Use ultimate → heal nearby allies",
-  "raid.buff.grounded.value": "NO",
-  "raid.buff.grounded.unit": "chain jumps",
-  "raid.buff.grounded.trigger": "Wrong polarity: normal damage",
-  "raid.buff.fireproof.unit": "brazier speed",
-  "raid.buff.fireproof.trigger": "Resist fire · light braziers faster",
-  "raid.buff.fireproof.second": "ground dmg",
-  "raid.buff.polished.unit": "relay range",
-  "raid.buff.polished.trigger": "Carry sunlight without burning",
-  "raid.buff.lucid.value": "1st",
-  "raid.buff.lucid.unit": "rune revealed",
-  "raid.buff.lucid.trigger": "Dream Bubbles: no Drowsy",
-  "raid.buff.footing.unit": "water speed",
-  "raid.buff.footing.trigger": "Bubbles can't root you",
-  "raid.buff.lamplighter.unit": "HP / second",
-  "raid.buff.lamplighter.trigger": "1 hit relights · heal in lantern light",
 
   // Between fights, downed, and the results.
   "raid.paused.title": "A teammate disconnected",

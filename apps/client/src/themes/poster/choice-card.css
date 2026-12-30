@@ -205,6 +205,8 @@
   grid-column: 1 / -1;
   justify-self: start;
   max-width: none;
+  /* Two lines' room, so that the pictures of a row stand level. */
+  min-height: 2.7em;
   text-wrap: pretty;
 }
 @media (max-height: 599px) {
@@ -225,6 +227,43 @@
     --name: 16px;
     gap: 4px 9px;
     padding: 8px 10px;
+  }
+}
+/* A tall screen: everything larger, and the heading, the cards and the line
+   under them stand together in the middle. */
+@media (min-height: 600px) and (min-width: 1000px) {
+  :root[data-ui="poster"]
+    #arena-overlay#arena-overlay.is-rites
+    .rites-screen.is-choice {
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 22px;
+  }
+  :root[data-ui="poster"] .choice-cards {
+    height: auto;
+  }
+  :root[data-ui="poster"] #arena-overlay .choice-card {
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .choice-card .cc-text b {
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] #arena-overlay .is-row > .choice-card,
+  :root[data-ui="poster"] #arena-overlay .is-row.is-brief > .choice-card {
+    --art: 160px;
+    --name: 32px;
+    --figure: 52px;
+    gap: 10px;
+    padding: 44px 16px 22px;
+  }
+  :root[data-ui="poster"] .choice-cards.is-row {
+    max-height: none;
+  }
+  :root[data-ui="poster"] #arena-overlay .is-grid > .choice-card {
+    --art: 112px;
+    --name: 27px;
+    gap: 12px 16px;
+    padding: 18px;
   }
 }
 /* The cards stand in the middle of the safe area, under their heading: they

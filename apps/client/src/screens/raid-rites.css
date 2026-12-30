@@ -43,7 +43,8 @@ body.raid-rites-open
     .battle-footer,
     #raid-prism-controls,
     #raid-dream-panel,
-    #raid-storm-targets
+    #raid-storm-targets,
+    .battle-nameplate
   ) {
   visibility: hidden;
 }
@@ -98,7 +99,7 @@ body:has(.battle-chat:not([hidden]))
   grid-column: 2;
   display: grid;
   justify-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 #arena-overlay#arena-overlay.is-rites .rites-kicker {
   display: block;
@@ -145,7 +146,7 @@ body:has(.battle-chat:not([hidden]))
   grid-template-columns: none;
   justify-items: center;
   align-content: center;
-  gap: 0;
+  gap: 2px;
   min-height: 0;
   border: 0;
   border-radius: 0;
@@ -242,44 +243,6 @@ body:has(.battle-chat:not([hidden]))
   padding: 0;
   text-align: center;
 }
-#arena-overlay#arena-overlay.is-rites .raid-rite-heading {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-#arena-overlay#arena-overlay.is-rites .raid-rite-heading > b {
-  margin: 0;
-  color: var(--rite-color);
-  font: 800 calc(var(--name-size, 24px) * var(--text-scale, 1)) / 1
-    var(--font-display);
-  text-transform: uppercase;
-  text-align: center;
-  overflow-wrap: normal;
-  word-break: normal;
-}
-#arena-overlay#arena-overlay.is-rites .raid-rite-trigger {
-  min-height: 0;
-  margin: 0;
-  color: #eaf1ff;
-  font: 600 calc(var(--trigger-size, 14px) * var(--text-scale, 1)) / 1.3
-    var(--font-body);
-  text-align: center;
-  overflow-wrap: normal;
-  word-break: normal;
-}
-/* The full effect, where the tile has room for it (Rite details always
-   has it). */
-#arena-overlay#arena-overlay.is-rites .raid-rite-full {
-  display: none;
-  max-width: 34ch;
-  margin: 0;
-  color: #b9c8de;
-  font: 500 calc(var(--full-size, 13px) * var(--text-scale, 1)) / 1.35
-    var(--font-body);
-  text-align: center;
-  overflow-wrap: normal;
-}
-
 /* The picture and its figures side by side: a figure never covers the
    picture. Each figure is a dark chip with its value and unit. */
 #arena-overlay#arena-overlay.is-rites .raid-rite-icon {
@@ -309,41 +272,6 @@ body:has(.battle-chat:not([hidden]))
     transparent
   );
   filter: drop-shadow(0 2px 6px #000a);
-}
-#arena-overlay#arena-overlay.is-rites .raid-rite-stats {
-  position: static;
-  display: flex;
-  /* Two figures side by side (the card stacks them). */
-  flex-direction: row;
-  flex-wrap: nowrap;
-  gap: 6px;
-  margin: 0;
-  transform: none;
-}
-#arena-overlay#arena-overlay.is-rites .raid-rite-buff-stat {
-  position: static;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  min-width: 0;
-  padding: 4px 8px;
-  border: 0;
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--rite-color) 50%, transparent);
-  line-height: 1;
-  text-shadow: none;
-}
-#arena-overlay#arena-overlay.is-rites .raid-rite-buff-value {
-  color: #fff;
-  font: 800 calc(var(--stat-size, 24px) * var(--text-scale, 1)) / 1
-    var(--font-display);
-}
-#arena-overlay#arena-overlay.is-rites .raid-rite-buff-unit {
-  display: block;
-  color: #c9d6ea;
-  font: 700 calc(var(--unit-size, 11px) * var(--text-scale, 1)) / 1.1
-    var(--font-body);
-  white-space: nowrap;
 }
 
 /* Picked: checked, dimmed in place. Locked (all picks made): the rest grey.
@@ -541,29 +469,6 @@ body:has(.battle-chat:not([hidden]))
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-#arena-overlay#arena-overlay.is-rites .raid-rite-heading {
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  max-width: 100%;
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  #arena-overlay#arena-overlay.is-rites .raid-rite-heading {
-    width: 100%;
-  }
-}
-#arena-overlay#arena-overlay.is-rites .raid-rite-stats {
-  justify-content: center;
-}
-/* Two figures share their row equally. */
-#arena-overlay#arena-overlay.is-rites .raid-rite-buff-stat {
-  flex: 1 1 0%;
-  align-items: center;
-}
-#arena-overlay#arena-overlay.is-rites .raid-rite-buff-value {
-  letter-spacing: -0.5px;
-}
-
 /* ---- The Spire's blessings (spire-ui.ts): three tiles in a row, each
    the blessing's badge, its name (with its stack, ×2), the full effect and
    its tag, in the Spire's violet (spire-battle.css sets --rite-color). ---- */
@@ -694,11 +599,6 @@ body:has(.battle-chat:not([hidden]))
     --full-size: 13px;
   }
 }
-@media (min-height: 430px) {
-  #arena-overlay#arena-overlay.is-rites .raid-rite-full {
-    display: block;
-  }
-}
 @media (max-height: 599px) {
   #arena-overlay#arena-overlay.is-rites .rites-screen {
     --name-size: 20px;
@@ -723,9 +623,6 @@ body:has(.battle-chat:not([hidden]))
     --unit-size: 10px;
     gap: 6px;
   }
-  #arena-overlay#arena-overlay.is-rites .raid-rite-buff-stat {
-    padding: 3px 6px;
-  }
   #arena-overlay#arena-overlay.is-rites
     :is(.raid-rite-more, .raid-team-summary)
     > summary {
@@ -741,17 +638,6 @@ body:has(.battle-chat:not([hidden]))
     --art-w: 44px;
     --art-h: 34px;
     gap: 4px;
-  }
-  #arena-overlay#arena-overlay.is-rites
-    .raid-rite-icon--dual
-    .raid-rite-buff-stat {
-    padding: 3px 4px;
-  }
-  #arena-overlay#arena-overlay.is-rites
-    .raid-rite-icon--dual
-    .raid-rite-buff-unit {
-    white-space: normal;
-    text-align: center;
   }
 }
 @media (max-height: 429px) {
@@ -770,9 +656,6 @@ body:has(.battle-chat:not([hidden]))
   }
   #arena-overlay#arena-overlay.is-rites .raid-choice-timer > .live-number {
     font-size: 40px;
-  }
-  #arena-overlay#arena-overlay.is-rites .raid-rite-trigger {
-    display: none;
   }
   #arena-overlay#arena-overlay.is-rites .raid-rite-icon {
     --art-w: 44px;

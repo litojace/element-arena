@@ -15,12 +15,11 @@ const lines: Lines<typeof match> = {
   "match.keys.basic": "通常",
   "match.keys.mouse": "マウス",
   "match.nextRound": "次のラウンドまで{seconds}",
-  "match.rite": "秘儀",
+  "match.rite.pick": "秘儀を1つ選ぼう",
+  "match.rite.keep": "試合の終わりまで効くよ · 時間切れなら自動で選ぶよ",
+  "match.rite.comeback":
+    "逆転チャンス:選択肢がひとつ多いよ · 試合の終わりまで効くよ",
   "match.rite.major": "大秘儀",
-  "match.rite.choose": "試合の残りずっと効く強化を選んでね。",
-  "match.rite.chooseComeback":
-    "試合の残りずっと効く強化を選んでね · 逆転チャンス:選択肢がひとつ多いよ。",
-  "match.rite.timer": "次のラウンドまで{seconds} · 時間切れなら自動で選ぶよ",
   "match.rite.roulette":
     "キャラルーレット:次のラウンドは全員ランダムな別キャラに!",
   "match.rite.yours": "あなたの秘儀",
