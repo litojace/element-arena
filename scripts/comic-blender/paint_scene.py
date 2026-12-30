@@ -67,7 +67,7 @@ def painted(layer, name, air, sky):
     if name == "far":
         return trail.finish(layer, air, mix(trail.paint_sky(layer, sky), img, solid), ink)
     if name == "hole":
-        solid = solid * settled(layer)
+        solid, ink = solid * settled(layer), ink * settled(layer)
     return np.dstack([trail.finish(layer, air, img, ink), np.maximum(solid, ink * (solid > 0))])
 
 

@@ -49,9 +49,10 @@ def ear(seed, tall):
     line = lambda u: (lean * u * u, 0, tall * u)
     s.use(kit.hue("#a8994a", worn=0)).tube([line(u) for u in (0, 0.3, 0.6, 0.85, 1.0)], [0.004, 0.0036, 0.003, 0.0026, 0.0015], 5)
     s.use(kit.hue("#dcc06a", second="#b8963f", grain=40, worn=0))
-    for i in range(13):
-        x, y, z = line(0.72 + 0.28 * i / 12)
-        s.ball((x + (0.007 if i % 2 else -0.007), y - 0.003, z), 0.009, (0.62, 0.6, 1.45), 2)
+    for i in range(21):
+        x, y, z = line(0.72 + 0.28 * i / 20)
+        side = (-1, 0, 1)[i % 3] * 0.0052 * (1.15 - i / 26)
+        s.ball((x + side, y - 0.003 * (i % 2), z), 0.0058 * s.rnd.uniform(0.85, 1.15), (0.6, 0.6, 1.9), 2)
     return s.mesh()
 
 

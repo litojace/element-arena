@@ -18,6 +18,8 @@ from vale.props import ambers, pine, red_rock
 
 import world_noise as wn
 
+from .views import PANEL
+
 F = np.float32
 SMALL = 0.1
 SOUTH, NORTH, HALF = 9.0, 62.0, 34.0
@@ -33,8 +35,8 @@ GATE_TO_US = 0.62              # turned until the gate shows
 
 
 class Land:
-    def __init__(self, camera):
-        self.camera = camera
+    def __init__(self, camera, view):
+        self.camera, self.view = camera, view
         self.rocks = [(*camera.spot(u, away), a, b, h) for u, away, a, b, h in MESAS]
         self.lair = camera.spot(*COLISEUM[:2])
 
@@ -61,14 +63,16 @@ class Land:
         return z.astype(F), dict(wide=wide, mid=mid, fine=fine, rock=rock, skirt=skirt, level=level)
 
     def lay(self):
-        ys = np.geomspace(SOUTH, NORTH, 1100)
+        # a view turned aside needs a longer sheet to reach the last range
+        turn = abs(self.view.turn)
+        ys = np.geomspace(SOUTH, NORTH / (math.cos(turn) - 0.78 * math.sin(turn)), 1100)
         side = np.linspace(-0.78, 0.78, 2600)
         away = ys[:, None]
-        x, y = self.camera.spot(1800 + side[None] * self.camera.focal, away * np.ones_like(side)[None])
+        x, y = self.view.spot(1800 + side[None] * self.view.focal, away * np.ones_like(side)[None])
         x, y = np.asarray(x, F), np.asarray(y, F)
         z, k = self.heights(x, y)
         gy, gx = np.gradient(z)
-        dx, dy = np.gradient(x, axis=1), np.gradient(ys)[:, None]
+        dx, dy = np.gradient(side)[None] * away, np.gradient(ys)[:, None]
         steep = smooth(0.7, 1.5, np.hypot(gx / dx, gy / dy)) * smooth(0.02, 0.2, k["rock"])
         grass = mix(rgb(P.GRASS), rgb(P.GRASS_LIT), smooth(0.4, 0.65, k["mid"]))
         grass = mix(grass, rgb(P.GREEN), smooth(0.50, 0.66, k["wide"]) * 0.6)
@@ -116,7 +120,7 @@ def furnish(land):
 
 def build(camera, look_only=False):
     small = camera.small(SMALL)
-    land = Land(small)
+    land = Land(PANEL.small(SMALL), small)
     land.lay()
     furnish(land)
     model.sun()

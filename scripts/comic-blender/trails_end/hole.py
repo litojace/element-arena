@@ -16,7 +16,7 @@ from vale import palette as P
 import world_noise as wn
 
 F = np.float32
-UNIT, AWAY = 1800, 7.45
+UNIT, AWAY = 1800, 7.7
 HALF_WIDE, HALF_LONG, DEEP = 0.52, 1.25, 1.3
 
 
@@ -50,7 +50,7 @@ def build(camera, look_only=False):
     sand = mix(rgb(P.ROAD), rgb(P.ROAD_LIT), fine)
     dug = mix(rgb("#a87c52"), rgb("#8a6040"), smooth(0.35, 0.65, mid))
     col = mix(sand, dug, smooth(1.42, 1.12, d + (mid - 0.5) * 0.5))
-    col = mix(col, rgb("#4a2f25"), smooth(-0.02, -0.38, z))
+    col = mix(col, rgb("#2a1a17"), smooth(-0.03, -0.17, z))
     i = np.arange(x.size).reshape(x.shape)
     faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
     from .mid import earth

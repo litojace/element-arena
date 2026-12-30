@@ -16,7 +16,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { call, FPS, openAsAPhone, openStepped, step } from "../../comic-clip/stepped";
+import {
+  call,
+  FPS,
+  openAsAPhone,
+  openStepped,
+  step,
+} from "../../comic-clip/stepped";
 
 const OUT = resolve(process.env.OUT ?? "test-results/comic-blender-look");
 const PAINTED = resolve(process.env.PAINTED ?? "scripts/comic-blender/painted");

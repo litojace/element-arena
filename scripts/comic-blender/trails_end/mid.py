@@ -16,6 +16,7 @@ from vale import props
 
 from . import things
 from .ground import END, FAR_EDGE, NEAR_EDGE, Lie, colours, heights, path_half, path_x, road_y
+from .views import PANEL
 
 F = np.float32
 CAST = (1000, 2540)  # units across the picture
@@ -35,12 +36,15 @@ class Place:
     def at(self, unit, away):
         return on(*self.camera.spot(unit, away))
 
-    def stand(self, make, seed, unit, away, size=1.0, turn=0.0, index=THING, mirror=False, sink=0.0):
+    def mesh(self, make, seed):
         key = make.__name__, seed
         if key not in self.meshes:
             self.meshes[key] = make(seed)
+        return self.meshes[key]
+
+    def stand(self, make, seed, unit, away, size=1.0, turn=0.0, index=THING, mirror=False, sink=0.0):
         x, y, z = self.at(unit, away)
-        return kit.stand(self.meshes[key], (x, y, z - sink), size, turn, index, mirror)
+        return kit.stand(self.mesh(make, seed), (x, y, z - sink), size, turn, index, mirror)
 
 
 def lay_ground(camera, reach):
@@ -82,12 +86,12 @@ def earth():
 SHORT = ((1350, 18.5, 0.9), (1215, 20.0, 0.9), (2085, 19.0, 0.9), (1470, 23.0, 0.9), (1960, 22, 0.9), (2945, 12.4, 0.9), (895, 12.0, 0.35), (2395, 48, 1.6))
 
 
-def nibbled(camera, x, y):
+def nibbled(x, y):
     """How much of its height the grass keeps, 0 to 1. It is short in front of
     a thing too, so that its feet show."""
     left = np.ones_like(x)
     for unit, away, room in SHORT:
-        cx, cy = camera.spot(unit, away - room * 0.8)
+        cx, cy = PANEL.spot(unit, away - room * 0.8)
         left = np.minimum(left, 0.12 + 0.88 * smooth(0.6, 1.2, np.hypot((x - cx) / room, (y - cy) / (room * 1.9))))
     return left
 
@@ -106,8 +110,8 @@ def sow(camera, seed=31, count=420_000):
     keep |= verge & (r.random((1, count)) < 0.6)
     keep &= bare < 0.6
     tall = 0.095 * (0.6 + 0.9 * clump) * r.uniform(0.7, 1.35, (1, count))
-    tall *= np.where(y < road_y(x), smooth(0.0, 0.9, k.gap) * 0.45 + 0.55, 1.0)
-    tall *= nibbled(camera, x, y)
+    tall *= np.where(y < road_y(x), smooth(0.0, 0.9, k.gap) * 0.62 + 0.26, 1.0)
+    tall *= nibbled(x, y)
     z = heights(x, y, k)
     xy = np.stack([x, y], -1)[keep]
     grass("grass", xy, z[keep], tall[keep], to_linear(paint[keep]), seed + 1)
@@ -136,6 +140,8 @@ def plant(p):
     )
     for i, (u, away, k) in enumerate(pines):
         p.stand(props.pine, i % 5 + 1, u, away, k, float(r.uniform(-3, 3)), sink=0.02)
+    for i, (x, y, k) in enumerate(((-9.6, 14.0, 1.1), (-11.2, 13.1, 1.0), (-12.6, 15.2, 1.25), (-14.6, 13.6, 1.05), (-16.5, 15.5, 1.2), (-12.0, 19.0, 1.3))):
+        kit.stand(p.mesh(props.pine, i % 5 + 1), on(x, y), k, i * 1.7, THING)  # the wood goes on past the picture's west edge
     for i in range(46):  # small woods on the hills, off to both sides
         west = i % 2
         u = float(r.normal(430, 330) if west else r.normal(3180, 330))
@@ -146,7 +152,7 @@ def plant(p):
     p.stand(things.oak, 4, 3190, 15.4, 1.0, 0.6)
     for i, (u, away, k) in enumerate(((790, 12.7, 1.0), (965, 13.6, 0.7), (2790, 13.5, 0.9), (3095, 12.7, 0.9), (350, 12.4, 0.9), (1210, 24, 1.5), (1690, 31, 1.6), (2080, 26, 1.5), (2330, 21, 1.3), (1480, 19, 0.8), (2400, 33, 1.7), (1010, 34, 2.0))):
         p.stand(props.bush, i % 3 + 1, u, away, k, float(r.uniform(-3, 3)))
-    for i, (u, away, k) in enumerate(((840, 12.15, 0.6), (730, 12.2, 0.4), (1575, 14.2, 0.42), (2060, 15.0, 0.5), (2115, 15.2, 0.3), (2840, 12.6, 0.55), (560, 12.3, 0.6), (3380, 12.3, 0.62), (1300, 5.55, 0.42), (2925, 5.6, 0.5), (420, 5.5, 0.5))):
+    for i, (u, away, k) in enumerate(((840, 12.15, 0.6), (730, 12.2, 0.4), (1575, 14.2, 0.42), (2060, 15.0, 0.5), (2115, 15.2, 0.3), (2840, 12.6, 0.55), (560, 12.3, 0.6), (3380, 12.3, 0.62), (2960, 5.3, 0.36), (420, 5.3, 0.4))):
         p.stand(props.rock, i % 5 + 1, u, away, k, float(r.uniform(-0.9, 0.9)))
     for i in range(150):  # flowers in drifts
         if i % 9 == 0:
@@ -191,8 +197,8 @@ def grazing_sheep(seed):
 def build(camera, look_only=False):
     lay_ground(camera, (3.6, END))
     sow(camera, count=120_000 if look_only else 420_000)
-    pebbles(camera)
-    p = Place(camera)
+    pebbles(PANEL)
+    p = Place(PANEL)
     build_up(p)
     plant(p)
     model.sun()
