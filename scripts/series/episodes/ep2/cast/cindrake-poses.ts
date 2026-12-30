@@ -19,7 +19,8 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     shot: 13,
     line: "(marches out from behind the cake)",
     pose: {
-      tail: TAILS.counters,
+      // (Up behind its back, as proud as the rest of it: past the cake sooner.)
+      tail: { bends: [-6, 4, 14, 46, 84] },
       ...{ facing: "right", mood: "determined", mouth: "flat" },
       arms: [arm("armL", SIDE.farBehind), arm("armR", SIDE.raps)],
       spoon: { arm: "armR", turn: 80 },

@@ -11,7 +11,7 @@ import { fromFront, lookingDown, skimming } from "../clips/lenses";
 import { lampsOut } from "../kitchen/evening";
 import { posed } from "./posed";
 import { floor } from "../kitchen-map";
-import { HALTS, LINKED } from "./linked";
+import { HALTS, HELD_TAIL, LINKED } from "./linked";
 
 const voltkit = (shot: number, x: number): Actor => ({
   ...{ id: "voltkit", at: floor(x, 2.2) },
@@ -79,11 +79,10 @@ export const AFTER_CLOSING = [
       {
         ...{ id: "voltkit", facing: "left", at: floor(2.785, 2.2) },
         ...{ mood: "normal", mouth: "own", box: { onHead: true, tip: 2 } },
-        // (Its end is as far back as it goes: in the other's paw.)
-        tail: { bends: [-22, -17, -6, 22, 84] },
+        tail: HELD_TAIL,
         arms: strides("voltkit", 0),
       },
-      { ...pyranda(7, 3.52, 2.4), bagCloser: 6.5 },
+      pyranda(7, 3.52, 2.4),
     ],
   }),
   posed(8, {

@@ -116,7 +116,7 @@ export const SHADOW = [
   posed(13, {
     evening: dimmed(ALL_LIT, 0.8),
     lens: skimming(
-      { x: 0.4, y: BENCH.lane, up: BENCH.tall },
+      { x: 0.5, y: BENCH.lane, up: BENCH.tall },
       { focal: 3300, on: { x: 540, y: 1270 } },
     ),
     who: [

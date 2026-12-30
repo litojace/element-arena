@@ -4,7 +4,7 @@ import { TAILS } from "../../../../engine/tail-poses";
 import { bump, ease, mix, swings } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { bows, tilts } from "../../cast/leaning";
-import { BENCH } from "../../kitchen-map";
+import { BENCH, CAKE } from "../../kitchen-map";
 import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
 import { poseIn } from "../../cast/line-pose";
 import { withBag } from "../../cast/with-bag";
@@ -157,8 +157,13 @@ const squints: Motion = {
 };
 
 /** The shadow shrinks, and slips in behind the cake before its owner is out. */
-const SHRINKS = 0.8,
-  SLIPS_IN = 0.6;
+const SHRINKS = 0.66,
+  SLIPS_IN = 0.48;
+/** Behind the cake until the whole of it is past the cake's edge, its tail's
+ *  end last, at so far along; only then does it come forward: before, the cake
+ *  would be behind it from one picture to the next. */
+const PAST_THE_CAKE = CAKE.x + CAKE.wide / 2 + 0.44,
+  BEHIND_THE_CAKE = [-0.12, CAKE.y - 0.1] as const;
 /** The shadow is small all at once, and out comes who threw it. */
 const marchesOut: Motion = {
   who({ t }, still) {
@@ -191,15 +196,20 @@ const marchesOut: Motion = {
         "cindrake",
         {
           ...{ from: -0.1, to: at.x, facing: "right" },
-          ...{ start: SHRINKS - 0.05, end: 1.45, ramp: 0.12 },
+          ...{ start: SHRINKS - 0.05, end: 1.55, ramp: 0.12 },
         },
         t,
       ),
-      forward = ease(along, 0.3, at.x);
+      aside = ease(along, 0.3, PAST_THE_CAKE),
+      forward = ease(along, PAST_THE_CAKE, at.x);
     return {
       cindrake: {
         ...{ legs, act },
-        at: { ...at, x: along, y: mix(-0.12, at.y, forward) },
+        at: {
+          ...at,
+          x: along,
+          y: mix(mix(...BEHIND_THE_CAKE, aside), at.y, forward),
+        },
       },
     };
   },

@@ -111,6 +111,8 @@ export interface Actor
   /** From the side, the bag so much nearer its body than usual, in rig units:
    *  its far paw is seen past it. */
   bagCloser?: number;
+  /** And so much lower: its nuts end behind the near arm. */
+  bagLower?: number;
   /** How much of it is under flour, 0 to 1. */
   floured?: number;
   /** The whole picture is white but for its eyes, so far, 0 to 1. */
@@ -181,11 +183,15 @@ const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
     nut: { ...nut, big: nut.big * k, out: (nut.out ?? 0) * k },
   };
 };
-const bagOf = ({ facing, bagCloser = 0 }: Actor): Placed["holds"] => {
+const bagOf = ({
+  facing,
+  bagCloser = 0,
+  bagLower = 0,
+}: Actor): Placed["holds"] => {
   const at = facing === "down" ? HUGGED.front : HUGGED.side;
   return {
     ...{ what: "chestnuts", squeezed: 0.05, hugged: true },
-    ...{ ...at, x: at.x - bagCloser },
+    ...{ x: at.x - bagCloser, y: at.y + bagLower },
   };
 };
 const placed = (it: Actor): Placed => {

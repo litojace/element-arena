@@ -63,13 +63,18 @@ export interface EarTurn {
 /** Both ears from the front, as the viewer has them; or both by so much. */
 export type EarsTurned =
   number | { readonly left?: EarTurn; readonly right?: EarTurn };
-/** Where the ears bend from the front, from the neck, in rig units, and how far
- *  out they lean. */
+/** Where the ears bend from the front, from the neck, in rig units; how far out
+ *  they lean; and how much of their inside turns away with each radian. A long
+ *  ear bends at the inner end of its root: turned about the root's middle, the
+ *  two inner ends rise and meet over the head like a bow. */
 const EAR_ROOTS: Partial<
-  Record<CharacterId, { x: number; y: number; leans: number }>
+  Record<
+    CharacterId,
+    { x: number; y: number; leans: number; turnsAway?: number }
+  >
 > = {
   voltkit: { x: 21.4, y: -13.7, leans: 0 },
-  pyranda: { x: 22, y: -36, leans: 0.42 },
+  pyranda: { x: 12.5, y: -24.5, leans: 0.42, turnsAway: 0.25 },
 };
 /** Both ears from the front, turned as told. The pen is at the neck. */
 export function layTurnedEars(studio: Studio, p: Placed, turned: EarsTurned) {
@@ -85,7 +90,9 @@ export function layTurnedEars(studio: Studio, p: Placed, turned: EarsTurned) {
     ["left", -1],
     ["right", 1],
   ] as const) {
-    const { by, narrower = 0 }: EarTurn = told[half] ?? { by: 0 };
+    const { by, narrower = by * (root.turnsAway ?? 0) }: EarTurn = told[
+      half
+    ] ?? { by: 0 };
     c.save();
     c.translate(side * root.x * size, root.y * size);
     c.rotate(side * (by + root.leans));
