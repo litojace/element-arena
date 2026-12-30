@@ -19,6 +19,7 @@ export const LAND_OF: Readonly<Record<string, string>> = {
   c2: "shallows",
   c3: "gardens",
   c4: "heights",
+  c5: "promenade",
 };
 
 /** The layers that look otherwise until the chapter's place turns

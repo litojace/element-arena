@@ -6,7 +6,7 @@ from functools import partial
 import nature
 import things
 from kit import TAU, Shape, hue
-from nature import leafy, leaves
+from nature import hedge, leafy, leaves
 
 
 from . import palette as P
@@ -218,31 +218,15 @@ def cat_eyes(s, x, y, z, k=1.0):
         s.use(hue("#1b2a24", worn=0, vary=0)).ball((x + sx * 0.085 * k, y - 0.017 * k, z), 0.026 * k, (0.42, 0.45, 1.25), 2)
 
 
-def hedge(s, x0, x1, y0, y1, h):
-    """A clipped hedge: leaves all over a block with soft edges."""
-    leaf = leaves(P.HEDGE)
-    s.use(leaf[1]).box(((x0 + x1) / 2, (y0 + y1) / 2, h / 2 - 0.02), (x1 - x0, y1 - y0, h), 0.05)
-    r = s.rnd
-    faces = (((x1 - x0) * h, lambda: ((r.uniform(x0, x1), y0, r.uniform(0, h)), (0, -1, 0.2))),
-             ((x1 - x0) * (y1 - y0) * 0.7, lambda: ((r.uniform(x0, x1), r.uniform(y0, y1), h - 0.02), (0, 0, 1))),
-             ((y1 - y0) * h * 0.6, lambda: ((x0, r.uniform(y0, y1), r.uniform(0, h)), (-1, 0, 0.2))),
-             ((y1 - y0) * h * 0.6, lambda: ((x1, r.uniform(y0, y1), r.uniform(0, h)), (1, 0, 0.2))))
-    for i, (area, spot) in enumerate(faces):
-        for _ in range(int(area * 1500)):
-            at, out = spot()
-            s.use(leaf[2] if i == 1 and r.random() < 0.7 else leaf[r.randrange(2)])
-            nature.leaflet(s, at, out, r.uniform(0.030, 0.050))
-
-
 def maze(cat, seed):
     """An S of hedges, open to us at its foot; eyes in two of them."""
     s = Shape("mazeCopy" if cat else "hedgeMaze", 7)
     H = 0.42
-    hedge(s, -0.56, 0.12, 0.0, 0.42, H)
-    hedge(s, 0.32, 0.56, 0.95, 2.15, H)
-    hedge(s, -0.24, 0.56, 2.05, 2.45, H)
-    hedge(s, -0.56, -0.31, 1.60, 4.10, H)
-    hedge(s, -0.36, 0.56, 3.75, 4.20, H)
+    hedge(s, P.HEDGE, -0.56, 0.12, 0.0, 0.42, H)
+    hedge(s, P.HEDGE, 0.32, 0.56, 0.95, 2.15, H)
+    hedge(s, P.HEDGE, -0.24, 0.56, 2.05, 2.45, H)
+    hedge(s, P.HEDGE, -0.56, -0.31, 1.60, 4.10, H)
+    hedge(s, P.HEDGE, -0.36, 0.56, 3.75, 4.20, H)
     cat_eyes(s, -0.22, -0.025, 0.24)
     cat_eyes(s, 0.14, 3.725, 0.24, 0.9)
     if cat:
@@ -252,7 +236,7 @@ def maze(cat, seed):
 
 def hedge_copy(seed):
     s = Shape("hedgeCopy", seed)
-    hedge(s, -0.56, 0.56, 0.0, 0.40, 0.46)
+    hedge(s, P.HEDGE, -0.56, 0.56, 0.0, 0.40, 0.46)
     cat_eyes(s, 0.20, -0.025, 0.26)
     inkpurr(s, (-0.18, 0.18, 0.46), 0.36, 1, False)
     return s.mesh()

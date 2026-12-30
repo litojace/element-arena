@@ -41,6 +41,7 @@ class Air:
     bloom: float = 0.0                 # how far lamps shine into the air
     ink: tuple = (0.135, 0.075, 0.075)  # the pen, over a little of what it crosses
     under: float = 0.22
+    west: tuple = ()  # night still lies in the west: until x, day from x, what it leaves of each colour
     sea: tuple = ()  # a sea of cloud: its shade, its body and its light
     melt: tuple = ()  # the rows over which the ground's far edge melts away
 
@@ -56,6 +57,7 @@ class Sky:
     cloud: tuple
     veil: str = "#ffffff"
     stars: int = 0  # how many
+    west: tuple = ()  # another sky in the west: until x, all this one from x, that sky
 
 
 class Layer:
@@ -161,7 +163,21 @@ def melted(layer, air, alpha):
 
 def haze(layer, air, camera):
     far = layer.away(camera)
-    return air.least + (air.most - air.least) * smooth(air.near, air.far, far)
+    return (air.least + (air.most - air.least) * smooth(air.near, air.far, far)) * (layer.depth > 0)
+
+
+def daybreak(layer, until, whole):
+    """How far into the day each column lies, between two places across."""
+    cols = np.arange(layer.shape[1], dtype=F) / layer.scale + layer.meta["window"][0]
+    return np.broadcast_to(smooth(until, whole, cols)[None, :, None], (*layer.shape, 1))
+
+
+def western_night(layer, air, img):
+    """Dims what still lies in the night."""
+    if not air.west:
+        return img
+    until, whole, left = air.west
+    return img * mix(np.array(left, F), np.ones(3, F), daybreak(layer, until, whole))
 
 
 def finish(layer, air, img, ink):
@@ -193,6 +209,15 @@ def paint_sky(layer, sky):
     gx, gy, reach = sky.glow_at
     d = np.hypot((cols[None] - gx) / 1.6, rows[:, None] - gy) / reach
     return mix(img, rgb(sky.glow), np.exp(-(d ** 2) * 2.2) * 0.75)
+
+
+def paint_skies(layer, sky):
+    """The sky, and the other one it gives way to in the west."""
+    img = paint_sky(layer, sky)
+    if not sky.west:
+        return img
+    until, whole, other = sky.west
+    return mix(paint_sky(layer, other), img, daybreak(layer, until, whole))
 
 
 def paint_stars(layer, sky, img, rows, cols):
@@ -258,11 +283,11 @@ def main(work, name):
     air, camera, sky = turned(land.AIR, which), land.CAMERAS[which], turned(land.SKY, "sky")
     away = haze(layer, air, camera)
     img, sea = paint_sea(layer, air, light(layer, air))
-    img = mix(img, rgb(air.haze), away)
+    img = western_night(layer, air, mix(img, rgb(air.haze), away))
     ink = pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8)) * (1 - sea)
     solid = covered(layer, sea)
     if which == "far":
-        img = mix(paint_clouds(layer, sky, paint_sky(layer, sky)), img, solid)
+        img = mix(paint_clouds(layer, sky, paint_skies(layer, sky)), img, solid)
         out = finish(layer, air, bloom(layer, air, img), ink)
     else:
         out = np.dstack([finish(layer, air, bloom(layer, air, img), ink), melted(layer, air, np.maximum(solid, ink))])

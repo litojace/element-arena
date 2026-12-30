@@ -11,12 +11,13 @@ F = np.float32
 STEP_X, STEP_Y, SOUTH, NORTH, MARGIN = 0.022, 0.03, -2.4, 22.0, 1.0
 
 
-def ranges(width, hills, colour, seed, plain=6.0, rolling=0.4, rough=0.9):
+def ranges(width, hills, colour, seed, plain=6.0, rolling=0.4, rough=0.9, summits=()):
     """`hills` run from side to side, one behind the other: (how far off, how
     tall, how thick, how long from crest to crest, how jagged). From `plain`
     on the land falls away as fast as we look down on it. `colour(x, y, noise,
     height, which)` paints it, `which` being the range a point belongs to (-1
-    before the first). Returns the height at a point."""
+    before the first). `summits` are single mountains: (across, how far off,
+    how tall, how wide at the foot). Returns the height at a point."""
     xs, ys = np.arange(-MARGIN, width + MARGIN, STEP_X, F), np.arange(SOUTH, NORTH, STEP_Y, F)
     x, y = np.meshgrid(xs, ys)
     n = lambda size, s, octaves=5: fbm(x.shape, ((NORTH - SOUTH) / size, (xs[-1] - xs[0]) / size), seed + s, octaves)
@@ -30,6 +31,12 @@ def ranges(width, hills, colour, seed, plain=6.0, rolling=0.4, rough=0.9):
         body = np.exp(-np.abs((y - crest[None]) / thick) ** 1.5)
         z += peak[None] * body * (1 + jag * 0.5 * (noise["mid"] - 0.5))
         which[y > crest[None] - thick * 1.25] = i
+    ridge = 1 - np.abs(noise["mid"] * 2 - 1)
+    # each with a lower shoulder on both sides, never two alike
+    shoulders = [(sx + side * foot * (0.42 + 0.06 * (i % 3)), sy - 0.5, tall * (0.52 + 0.07 * ((i + side) % 3)), foot * 0.62) for i, (sx, sy, tall, foot) in enumerate(summits) for side in (-1, 1)]
+    for sx, sy, tall, foot in (*summits, *shoulders):
+        d = np.hypot((x - sx) / foot, (y - sy) / (foot * 0.8)) * (1 + 0.75 * (noise["mid"] - 0.5) + 0.35 * (noise["wide"] - 0.5) + 0.22 * (noise["fine"] - 0.5))
+        z = np.maximum(z, z * 0.3 + tall * np.clip(1 - d, 0, None) ** 1.15 * (0.66 + 0.50 * ridge) - np.clip(sy - plain, 0, None) * FAR.sin / FAR.cos * 0.96)
     z = cv2.GaussianBlur(z.astype(F), (0, 0), 0.8)
     col = colour(x, y, noise, z, which)
     h, w = x.shape

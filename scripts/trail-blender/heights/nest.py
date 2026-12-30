@@ -3,6 +3,7 @@ its balustrade, and the great heap of pillows under a gilded crescent."""
 import math
 
 from kit import Shape, hue
+from marblework import balustrade
 from things import gold
 
 from . import palette as P
@@ -19,15 +20,6 @@ HEAP = (
     (-0.74, 0.72, 0.60, 0.88, 0.46, P.LILAC, 0.09), (0.02, 0.62, 0.64, 0.92, 0.50, P.ROSE, -0.03), (0.78, 0.72, 0.60, 0.88, 0.46, P.BUTTER, -0.10),
     (0.06, 0.74, 1.05, 0.80, 0.46, P.SKY, 0.05),
 )
-
-
-def balustrade(s, x0, x1, y, z):
-    s.use(marble(0)).box(((x0 + x1) / 2, y, z + 0.30), (x1 - x0, 0.10, 0.05), 0.012)
-    s.use(marble(1)).box(((x0 + x1) / 2, y, z + 0.03), (x1 - x0, 0.09, 0.05), 0.010)
-    n = max(2, round((x1 - x0) / 0.115))
-    for i in range(n):
-        x = x0 + (i + 0.5) * (x1 - x0) / n
-        s.use(marble(0)).lathe([(0.026, 0.05), (0.036, 0.11), (0.017, 0.18), (0.024, 0.25), (0.030, 0.285)], 10, (x, y, z))
 
 
 def lamp_post(s, x, y, z, h, half=0.070):
@@ -54,7 +46,7 @@ def nest():
     top = HIGH + 0.03
     for side in (-1, 1):
         a, b = sorted((side * (FLIGHT + 0.10), side * (HALF - 0.02)))
-        balustrade(s, a, b, 0.10, top)
+        balustrade(s, a, b, 0.10, top, marble)
         lamp_post(s, side * (FLIGHT + 0.08), 0.10, top, 0.40)
         lamp_post(s, side * (HALF - 0.03), 0.10, top, 0.40)
         s.use(marble(0)).box((side * (FLIGHT + HALF) / 2 + side * 0.03, 0.10, top + 0.18), (0.11, 0.11, 0.36), 0.014)

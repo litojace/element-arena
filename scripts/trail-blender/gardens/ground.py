@@ -11,6 +11,7 @@ from decking import boardwalk
 from kinds import LITTLE, THING
 from kit import Shape, hue, stand
 from nature import flowers
+from nature import hedge as clipped
 from paving import cobbles, landing
 from placing import place
 from terrain import Terrain, stand_landmark
@@ -35,7 +36,7 @@ def garden_edge(terrain, kinds, width):
     r = np.random.default_rng(480)
     made = {k: [kinds[k](50 + i) for i in range(3)] for k in ("cherry", "maple", "evergreen")}
     hedge = Shape("edge", 3)
-    props.hedge(hedge, -0.9, 0.9, 0.0, 0.3, 0.26)
+    clipped(hedge, P.HEDGE, -0.9, 0.9, 0.0, 0.3, 0.26)
     hedge = hedge.mesh()
     for row, step, size in ((322, 34, 0.50), (334, 48, 0.62), (348, 88, 0.72)):
         x = 268.0

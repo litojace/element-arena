@@ -6,6 +6,7 @@ from functools import partial
 import nature
 import things
 from kit import TAU, Shape, hue, timber
+from marblework import arch
 from nature import leafy, leaves
 from things import gold, rope
 
@@ -43,11 +44,6 @@ def pillow_house(name, col, spots, nightcap, seed):
         s.use(cloth(P.CREAM)).lathe([(0.088, 1.055), (0.112, 1.07), (0.112, 1.095), (0.09, 1.11)], 22, (0.22, 0.10, 0), close=False)
         s.ball((0.415, 0.06, 1.075), 0.036, n=2)
     return s.mesh()
-
-
-def arch(x, z, half, tall, n=12):
-    """The outline of a round-headed opening."""
-    return [(x - half, z), (x + half, z)] + [(x + half * math.cos(a), z + tall - half + half * math.sin(a)) for a in [math.pi * i / n for i in range(n + 1)]]
 
 
 def door(s, x, y, z, half=0.10, tall=0.31):

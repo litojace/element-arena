@@ -1,15 +1,15 @@
 """Stone underfoot: a landing of flags before a landmark, and cobbles along
-the road."""
+the road, and slabs in courses."""
 import numpy as np
 from scipy.spatial import Voronoi
 
 import kit
-from kinds import PAVING, THING
+from kinds import LITTLE, PAVING, THING
 
 F = np.float32
 
 
-def landing(terrain, x, back, wide, stone, steps=4):
+def landing(terrain, x, back, wide, stone, steps=4, gap=0.02, index=PAVING):
     """A paved landing round x, from a landmark's foot (`back`) to the road's
     near edge, and the steps down from it. `stone(n)` gives its materials."""
     front = float(terrain.road_y(x)) - float(terrain.road_half(x)) - 0.12
@@ -21,8 +21,8 @@ def landing(terrain, x, back, wide, stone, steps=4):
         for i in range(cols + j % 2):
             u0, u1 = max(0, i - 0.5 * (j % 2)) / cols, min(cols, i + 1 - 0.5 * (j % 2)) / cols
             s.use(stone(s.rnd.randrange(2)))
-            s.box((x - wide / 2 + wide * (u0 + u1) / 2, front + deep * (j + 0.5), 0.012 + s.rnd.uniform(-0.008, 0.006)), (wide * (u1 - u0) - 0.02, deep - 0.02, 0.10), 0.016, (s.rnd.uniform(-0.006, 0.006), s.rnd.uniform(-0.006, 0.006), 0))
-    kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
+            s.box((x - wide / 2 + wide * (u0 + u1) / 2, front + deep * (j + 0.5), 0.012 + s.rnd.uniform(-0.008, 0.006)), (wide * (u1 - u0) - gap, deep - gap, 0.10), 0.016, (s.rnd.uniform(-0.006, 0.006), s.rnd.uniform(-0.006, 0.006), 0))
+    kit.stand(s.mesh(), (0, 0, 0), index=index)
     f = kit.Shape("landing-steps")
     for k in range(steps):
         n = round((wide + k * 0.3) / 0.6)
@@ -68,3 +68,29 @@ def cobbles(terrain, x0, x1, stones, seed=41, size=0.215, gap=0.016, up=0.035):
         rows = [lay(k0, ground - 0.03), lay(k0, top - 0.018), lay(k0 * 0.90, top - 0.003), lay(k0 * 0.5, top + 0.004), lay(0.02, top + 0.005)]
         s.use(stones[int(r.integers(len(stones)))]).sheet([row + row[:1] for row in rows])
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
+
+
+def flags(terrain, x0, x1, low, high, courses, long, stones, seed=43, gap=0.010, up=0.0, deep=0.05):
+    """Cut slabs in courses that follow the road, from `low` to `high` across
+    it: each `f(x)`, measured from the road's middle. Every course breaks its
+    joints over the one before. No pen on them: their joints are colour."""
+    r = np.random.default_rng(seed)
+    s = kit.Shape("flags", seed)
+    across = lambda x, v: float(terrain.road_y(x)) + low(x) + (high(x) - low(x)) * v
+    for j in range(courses):
+        a = x0 - long * float(r.uniform(0, 0.9))
+        while a < x1:
+            b = a + long * float(r.uniform(0.75, 1.3))
+            u0, u1 = max(a, x0) + gap / 2, min(b, x1) - gap / 2
+            a = b
+            if u1 - u0 < 0.05:
+                continue
+            v0, v1 = j / courses, (j + 1) / courses
+            top = up + float(r.uniform(-0.005, 0.005))
+            edge = 0.010
+            ring = lambda k, z: [(u, y, z) for u, y in ((u0 + k, across(u0, v0) + gap / 2 + k), (u1 - k, across(u1, v0) + gap / 2 + k), (u1 - k, across(u1, v1) - gap / 2 - k), (u0 + k, across(u0, v1) - gap / 2 - k))]
+            low_, mid, high_ = ring(0, top - deep), ring(0, top - edge), ring(edge, top)
+            s.use(stones[int(r.integers(len(stones)))])
+            faces = [(8, 9, 10, 11)] + [(k + i, k + (i + 1) % 4, k + 4 + (i + 1) % 4, k + 4 + i) for k in (0, 4) for i in range(4)]
+            s.add(low_ + mid + high_, faces)
+    kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)

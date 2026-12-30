@@ -147,3 +147,19 @@ def flowers(seed, petals, stem="#6f8f45"):
             s.ball((x + 0.008 + 0.020 * math.cos(a), y - 0.008 + 0.012 * math.sin(a), h + 0.016 * math.sin(a)), 0.0165, (1, 0.6, 1), 1)
         s.use(painted("flower-heart", "#ffcf4a", worn=0)).ball((x + 0.008, y - 0.022, h), 0.0115, (1, 1, 1), 1)
     return s.mesh()
+
+
+def hedge(s, tones, x0, x1, y0, y1, h):
+    """A clipped hedge: leaves all over a block with soft edges."""
+    leaf = leaves(tones)
+    s.use(leaf[1]).box(((x0 + x1) / 2, (y0 + y1) / 2, h / 2 - 0.02), (x1 - x0, y1 - y0, h), 0.05)
+    r = s.rnd
+    faces = (((x1 - x0) * h, lambda: ((r.uniform(x0, x1), y0, r.uniform(0, h)), (0, -1, 0.2))),
+             ((x1 - x0) * (y1 - y0) * 0.7, lambda: ((r.uniform(x0, x1), r.uniform(y0, y1), h - 0.02), (0, 0, 1))),
+             ((y1 - y0) * h * 0.6, lambda: ((x0, r.uniform(y0, y1), r.uniform(0, h)), (-1, 0, 0.2))),
+             ((y1 - y0) * h * 0.6, lambda: ((x1, r.uniform(y0, y1), r.uniform(0, h)), (1, 0, 0.2))))
+    for i, (area, spot) in enumerate(faces):
+        for _ in range(int(area * 1500)):
+            at, out = spot()
+            s.use(leaf[2] if i == 1 and r.random() < 0.7 else leaf[r.randrange(2)])
+            leaflet(s, at, out, r.uniform(0.030, 0.050))

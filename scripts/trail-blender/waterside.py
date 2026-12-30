@@ -49,11 +49,13 @@ def lily_pan(seed):
     return s.mesh()
 
 
-def palm(seed):
-    """A leaning palm, its fronds feathered."""
+def palm(seed, lean=(0.12, 0.38), tall=(1.0, 1.3), pot=None):
+    """A leaning palm, its fronds feathered. `pot(s)` builds what it is
+    planted in, if anything, and returns how high its earth is."""
     s = Shape("palm", seed)
     r = s.rnd
-    lean, tall = r.uniform(0.12, 0.38), r.uniform(1.0, 1.3)
+    s.move((0, 0, pot(s) if pot else 0))
+    lean, tall = r.uniform(*lean), r.uniform(*tall)
     s.use(hue("#b08a5e", second="#8a6843", strata=("#7c5c3b", 26), grain=30, bump=0.6, worn=0.2))
     top = (lean, 0, tall)
     s.tube([(lean * u ** 1.8, 0, tall * u - 0.06) for u in [i / 8 for i in range(9)]] + [top], [0.075 - 0.030 * i / 9 for i in range(10)], 10)
