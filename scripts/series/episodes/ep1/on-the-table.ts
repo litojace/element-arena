@@ -22,6 +22,9 @@ export const NUT_LIES = { x: 691, y: 573 } as const;
 export const MOSSLOTHS_X = 485;
 /** Where Pyranda winds himself into a ball, his bag by him. */
 export const BALLS_X = 756;
+/** The ball is so far to his side, in rig units: the letters and the chestnut
+ *  show past it. */
+export const BALL_ASIDE = 11;
 /** All of it, and all three of them: the one wide lens before and after the near
  *  one, so that each thing is as large, and at the same place in the picture. */
 export const TABLE_SEEN: View = { x: 642, y: 462, zoom: 2.4 };

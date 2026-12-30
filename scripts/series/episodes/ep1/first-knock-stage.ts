@@ -1,5 +1,6 @@
 /** Where everyone stands in the first knock, and what they do. */
 import {
+  BALL_ASIDE,
   BALLS_X,
   BOX_SEEN,
   BOX_STANDS,
@@ -96,6 +97,7 @@ const WOUND: Placed = {
   y: FEET,
   tall: tallAt(FEET),
   wound: true,
+  ballAside: BALL_ASIDE,
   before: true,
   shadow: true,
   holds: bagBeside(BALLS_X),

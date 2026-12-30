@@ -18,6 +18,7 @@ import { bagBeside } from "./dropped-bag";
 import { MOSSLOTH } from "./first-knock-stage";
 import {
   ALONG,
+  BALL_ASIDE,
   BALLS_X,
   BOX_SEEN,
   BOX_STANDS,
@@ -27,9 +28,11 @@ import {
 import { PEEK } from "./peeking";
 
 const FEET = 612;
-/** The nut's way over the table: a paw starts it, and it slides on a little
- *  to the foot of the letters. */
+/** The nut's way over the table: a paw brings it out from behind the ball, where
+ *  none of it was seen, starts it, and it slides on a little to the foot of the
+ *  letters. */
 const NUT = {
+  hidden: 16,
   from: { x: 710, y: 567 },
   pushed: { x: 703, y: 568 },
   to: NUT_LIES,
@@ -126,7 +129,7 @@ function placedAt(t: number): Placed[] {
         : {
             wound: true,
             opens: unrolls(t),
-            ballAside: mix(11, -14, unrolls(t)),
+            ballAside: mix(BALL_ASIDE, -14, unrolls(t)),
             ...(t < PEEK.unrolls[0]
               ? { arms: pushingArm(t), turned: { ears: hearsHim(t) } }
               : { sits: 1, arms: ON_ITS_TAIL }),
@@ -158,12 +161,14 @@ function nutAt(t: number) {
       NUT.to[axis],
       slides * slides,
     );
-  return { x: along("x"), y: along("y") };
+  return { x: along("x") + NUT.hidden * (1 - comesOut(t)), y: along("y") };
 }
+/** How far the paw is out of the fur. */
+const comesOut = (t: number) => ease(t, 0, 0.3);
 /** Pyranda's paw gives the nut a push, and goes home. The arm is on its own
  *  shoulder inside the fur; only the paw is long enough to get out. */
 function pushingArm(t: number): ArmPose[] {
-  const out = ease(t, 0, 0.3) * (1 - ease(t, ...PEEK.leaves)),
+  const out = comesOut(t) * (1 - ease(t, ...PEEK.leaves)),
     pushed = ease(t, PEEK.slides[0], mix(...PEEK.slides, PUSHED));
   return [
     {
