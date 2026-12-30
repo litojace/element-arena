@@ -33,9 +33,9 @@ const TALL = 134;
  *  bigger: a Mythical's victory has to stay a quarter grander than this.
  *  Their swords go up past the ends of the winner's health bar. */
 const PAIRS = [
-  { x: 78, y: -34, size: 0.7 },
-  { x: 92, y: -15, size: 0.82 },
-  { x: 106, y: 4, size: 0.95 },
+  { x: 92, y: -31, size: 0.7 },
+  { x: 102, y: -13, size: 0.81 },
+  { x: 112, y: 5, size: 0.93 },
 ];
 const NEAR = PAIRS.length - 1;
 /** The clumsy one stands at the right. */
@@ -324,7 +324,7 @@ function tips(g: G, s: Stage, t: number, plain: boolean) {
 export const HONOR_GUARD: DrawnVictory = {
   length: LENGTH,
   still: 1,
-  reach: { w: 284, h: 170, feet: 0.74 },
+  reach: { w: 296, h: 170, feet: 0.74 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),

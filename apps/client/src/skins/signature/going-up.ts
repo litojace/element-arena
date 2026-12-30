@@ -30,9 +30,9 @@ import {
 const LENGTH = 2.5;
 const DING = 0.7;
 
-/** Where the whole of it stands, and its size: past the end of the health bar,
- *  under the name, and far enough back that the fighter is plainly in front. */
-const SPOT = { x: 92, y: -10, size: 0.86 };
+/** Where the whole of it stands, and its size: past the end of the health bar
+ *  and no higher than its foot, with the camera pulled back too, and far enough back that the fighter is plainly in front. */
+const SPOT = { x: 104, y: -8, size: 0.81 };
 /** Its middle, to the fighter's right, and its floor. */
 const AT = 64;
 const SILL = -3;
@@ -49,7 +49,7 @@ const placed = (s: Stage): Stage => ({
 /** Half its width, inside the rails; how high the car and the frame stand. */
 const HALF = 33;
 const CAR = 106;
-const FRAME = 142;
+const FRAME = 136;
 const RAIL = 41;
 /** The gate: its opening's foot and head. */
 const GATE = { foot: 7, head: 69 };
@@ -452,7 +452,7 @@ function floor(g: G, s: Stage, st: State, flat: number, plain: boolean) {
 export const GOING_UP: DrawnEntrance = {
   length: LENGTH,
   still: 1.25,
-  reach: { w: 308, h: 178, feet: 0.8 },
+  reach: { w: 326, h: 182, feet: 0.8 },
   draw(
     under,
     x,
