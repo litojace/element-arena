@@ -116,3 +116,61 @@ Looked at: the whole clip at 5 pictures a second, every action at 7 to 30, mouth
 - 28, 3.6: the eyes shut as at a bump, with nothing there. If it bumps into Mossloth, Mossloth's eye opens in the same moment, not 0.4 later.
 
 **Good, leave it:** the bolt goes over Cindrake, one sees its whole way; Cindrake puts its head down just in time and never knows; the moment of silence as the sack swells; 28 has the nut on the floor, 29 only its dent and the prints, right to Mossloth, and nobody says a word; 29b, the flame first out of the drift; 30, the flour burns off in the leap; 31, round the front, a turn in the air, and both feet land behind the box.
+
+## Scene 5, round 2, `2145fbb3e`: no must left
+
+Only the five musts, the new mound and the two borders looked at closely.
+
+| Shot | The five musts                                                                                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 27   | Sack and Voltkit both whole to the last picture                                                                                 |
+| 28   | The eyes open where its head was swallowed                                                                                      |
+| 29   | Mouth wide 6.63 to 6.67, puff from 6.73, the word from 6.8, the bang (measured) 6.83 to 7.0. Mossloth's leaves go with the bang |
+| 29b  | Spoon, tail and flame whole; the shut mouth turns down                                                                          |
+| 30   | Heap and torn cloth lie left of the box. 31: until Voltkit stands before them                                                   |
+
+**The mound:** in it at 9.97, torn open by the leap, two humps with a hole from 10.6, still there at the right in 31. Good.
+
+**Borders:** 26 to 27 is right. 32 isn't filmed yet, so 31 to 32 was not seen: look at it with scene 6. From us scene 5 can be locked, once the owner says yes. The brow in 31 stays a "could".
+
+## Scene 3 (0:37.23 to 0:52.67, shots 15 to 20), round 1, `2145fbb3e`
+
+Looked at: the whole clip at 5 pictures a second, 17, 18, the walk past in 19 and the turn in 20 at 8 to 30, faces, paws and tails enlarged. Not heard. Border 14 to 15 against scene 2, round 3.
+
+**Must, one:**
+
+- **18, the whole shot:** Pyranda doesn't count. Its paw is stretched out in the first picture and stays so to the last; it only bobs with the breath. Counting is all that happens in this shot, and it is how one gets from "last one on the left" to the oven. Four points, 0.3, 0.7, 1.1 and 1.5: the paw goes down and up again each time, a bit further to the oven, and the head goes along. On the fourth it stops dead, the ears sink. At that moment the mouth of the oven should be free: now Voltkit's head is before it.
+
+**Could:**
+
+- 17: at 5.0 the box already stands on the bench. The page has it put down in sight at 0.4. Without sound it changes from the head to the bench behind our back: the last hand's breadth down, and a small jolt, is enough.
+- 17, 5.95 to 6.05: Mossloth turns from left to right nearly at once. Slower is more like it.
+- 17, 5.0 to 5.2: the left edge cuts Voltkit's tail and orb.
+- 15 and 18: nobody sees Pyranda get the bag, and from behind there is none. In 19 it has it. The brown paw at the right edge in 15 is missing; or let a corner of the bag show in 18.
+- 19: the right paw is stretched out to the side all the time and holds nothing. After "Um" it belongs on the bag.
+
+**Good, leave it:** 15, the box tips with the head, and the 9 and the tag can be read; 16, spoon to the oven, eyes on the box; 19, Voltkit walks by, pleased, just as somebody says the truth; the sweat drop; 20, eyes shut in joy, arms wide on "BAKING".
+
+**Tails:** Voltkit's, Pyranda's and Cindrake's lie on floor or bench, their shadow under them, tips up; the flames flicker. **Border 14 to 15:** right.
+
+## Scene 4 (0:52.67 to 1:05.03, shots 21 to 26), round 1, `2145fbb3e`
+
+Looked at: the whole clip at 5 pictures a second, the knocks at 15, the leap, the lunge, the spoon and the bag at 10 to 30, faces, paws and edges enlarged. Not heard, the knocks measured.
+
+**Must, three:**
+
+- **22 and 23, 1.0 to 6.2:** at the right edge, for five seconds, there is half an ear, a strip of face and one mitt. It looks like a plate, not like Voltkit. That was our own page ("ear, one mitt"), and it was wrong. At the left the edge cuts Cindrake's back, tail and flame. Go back until both are whole: then one sees Voltkit stand stock still, and that is the joke.
+- **25b, 10.2 to the end:** the right edge cuts Cindrake's flame at the tail. As in 29b: a little back, or let the camera go along.
+- **26:** two things. **The bag throws itself:** at 11.20 it is before Pyranda's belly, at 11.23 behind its head, and no paw has moved. Pyranda starts first (paws and ears fly up, two or three pictures), and the bag leaves the paws where one sees it. **And from 11.7 on** the right edge cuts its tail and the flame, to the end. It backs away: go along with it, or start further left.
+
+**The two known points:** neither is a must. 24, Voltkit before Mossloth's face: it runs by, nearer to us, and is past in half a second; right as it is. The spoon over the 9: a "could", but it is longer than you say, all of 24 after the leap and all of 25 (6.6 to 9.2). In 25b the spoon lies higher and the 9 is free: hold it so from the start.
+
+**Could:**
+
+- 25b: the handle runs across the mouth on nearly every word. A finger lower at the grip, and one sees it speak.
+- 21 to 22: Mossloth's eye is wide open in 21, half shut at the start of 22, wide again at the knock. Either half shut in 21, or wide from there on.
+- 25: from 8.8 on the right edge cuts the end of Voltkit's tail.
+
+**Good, leave it:** the knocks: word, sound (1.30, 1.80, 2.23, 2.53) and the plank at Mossloth's side all come together, and whoever looks closely can see which side it is; 24, the leap over the box, and the spoon changes paws in the air; 25, mouth open, no smile, lands with nothing; 26, the nut drops from the bag, and Mossloth's eye opens for it.
+
+**Borders:** 20 to 21 and 26 to 27 are right.
