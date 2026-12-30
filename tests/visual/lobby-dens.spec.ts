@@ -1042,8 +1042,11 @@ test("the den's motion costs one layout and one restyle a frame, no more", async
   // page's layout for it. Counted, not timed: a script that drove a piece,
   // or a read of its box each frame, would show here as more than one a
   // frame (panel-open-budget.spec.ts counts the screens' own layouts with
-  // the den stilled).
-  test.setTimeout(120_000);
+  // the den stilled). Over a number of frames, not of seconds: a busy CI
+  // runner drew 5 in two seconds with the den moving and 69 with it still
+  // (#2073, 30 Dec), too few to judge.
+  test.setTimeout(180_000);
+  const FRAMES = 30;
   for (const den of ["club", "roof"] as const) {
     const { context, page, errors } = await openAt(browser, SIZES[1], {
       den,
@@ -1061,8 +1064,8 @@ test("the den's motion costs one layout and one restyle a frame, no more", async
           metrics.find((m) => m.name === name)!.value;
         return { layouts: of("LayoutCount"), restyles: of("RecalcStyleCount") };
       };
-      /** Frames, layouts and restyles over two seconds of the Lobby at rest. */
-      const twoSeconds = async () => {
+      /** Layouts and restyles over FRAMES frames of the Lobby at rest. */
+      const overFrames = async () => {
         await page.evaluate(() => {
           const w = window as any;
           w.__frames = 0;
@@ -1073,7 +1076,11 @@ test("the den's motion costs one layout and one restyle a frame, no more", async
           w.__frameLoop = requestAnimationFrame(tick);
         });
         const before = await counts();
-        await page.waitForTimeout(2000);
+        await page.waitForFunction(
+          (enough) => (window as any).__frames >= enough,
+          FRAMES,
+          { polling: 100, timeout: 40_000 },
+        );
         const after = await counts();
         const frames = await page.evaluate(() => {
           const w = window as any;
@@ -1086,16 +1093,15 @@ test("the den's motion costs one layout and one restyle a frame, no more", async
           restyles: after.restyles - before.restyles,
         };
       };
-      const moving = await twoSeconds();
+      const moving = await overFrames();
       // Stilled, for what the rest of the Lobby does on its own.
       await page.addStyleTag({
         content:
           "#lobby-den .den-m { animation-play-state: paused !important; }",
       });
       await page.waitForTimeout(300);
-      const still = await twoSeconds();
+      const still = await overFrames();
       const said = `${den}: ${JSON.stringify({ moving, still })}`;
-      expect(moving.frames, said).toBeGreaterThan(10);
       // One a frame at most (a few frames' slack for the reads' own timing).
       expect(moving.layouts - still.layouts, said).toBeLessThanOrEqual(
         moving.frames + 6,
