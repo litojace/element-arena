@@ -230,6 +230,8 @@ Looked at: the whole clip at 5 pictures a second; the lighting of the nut, the t
 
 ## Scene 6, round 2, `6ef8bc794`: no must left
 
+**Open again (the owner, December 30): the flame on the nut has to start small and grow.** We had passed it. When it comes: only that, picture by picture, with light and sound.
+
 The whole clip at 3 pictures a second, what was changed at 8 to 30. Not heard.
 
 | Shot | The musts                                                                                                              |

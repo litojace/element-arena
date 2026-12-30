@@ -224,6 +224,7 @@ The owner found both in episode 1's cut 8f (December 29, 2026, PT), after the le
 The owner's rules (December 29, 2026, PT), after episode 2's oven stretch. For every episode.
 
 1. **Fire, lightning and every skill** are the game's own 2.0 effects, alive, streaming back along the motion. No still, painted fire anywhere in the picture, not in a lamp or a hearth either.
+   - **A flame starts small and grows** (the owner on episode 2, December 30, 2026, PT): spark, lick, hold, blaze; about a second for a nut, longer for something bigger. Its light on floor and faces and its sound grow with it, in the same steps. Nothing burns from one picture to the next, except in a blast. **The look:** a strip of 12 pictures a second from the spark to the blaze, with the loudness beside it.
 2. **What flies doesn't stop before it hits.**
    - **What falls gets faster until something stops it**, at life's speed (the owner, December 30, 2026, PT, on episode 1's box before Sloth Time). Each picture's step is longer than the last; over a cut it goes on at the speed it had, never from rest again. No slow motion for the drama of it.
    - **Slow begins when the skill begins, not before.** Full speed up to the picture in which the bubble closes, slow from the next one: only so one sees what the skill does. Checked in a strip of every picture, 30 a second.
