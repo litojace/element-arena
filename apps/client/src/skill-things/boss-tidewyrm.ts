@@ -13,7 +13,6 @@ import {
   at,
   band,
   far,
-  glow,
   lin,
   oval,
   path,
