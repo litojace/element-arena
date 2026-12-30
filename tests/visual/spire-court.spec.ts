@@ -1525,13 +1525,15 @@ for (const size of [
         // (The hero, a pale champion here, is about as light as the marble
         // on average: it reads by its outlines and its white ring, so only
         // its share of clearly different pixels is held. The 2.0 Voltkit is
-        // one even gold, less cream and brown: 0.58–0.59 by lightness, where
-        // today's reads 0.77 and today's Sunbara 0.54–0.64 (zone 5's note).
-        // It reads by hue, gold on lavender: 0.96 of it by colour, today's
-        // 0.98.)
+        // one even gold, less cream and brown, and on floor 31 it reads by
+        // hue, gold on lavender. CI's three full runs of 29–30 Dec 2026:
+        // 0.539–0.559 of it by lightness (0.56–0.58 in the cloud container),
+        // 0.965–0.976 by colour. So that floor holds colour harder and
+        // lightness less; floors 35 and 39 read 0.78–0.80 by lightness.)
+        const byLightness = CLASSIC ? 0.65 : floor === 31 ? 0.5 : 0.55;
         for (const f of summary.filter((f) => !f.id.startsWith("echo"))) {
-          expect(f.seen).toBeGreaterThan(CLASSIC ? 0.65 : 0.55);
-          expect(f.apart).toBeGreaterThan(0.9);
+          expect(f.seen).toBeGreaterThan(byLightness);
+          expect(f.apart).toBeGreaterThan(CLASSIC ? 0.9 : 0.94);
         }
         await snap(
           page,

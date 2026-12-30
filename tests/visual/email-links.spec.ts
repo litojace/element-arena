@@ -167,9 +167,11 @@ test("a confirm link is verified on its page, with the game left unloaded", asyn
   expect(new URL(page.url()).search).toBe("");
   await expect(page.locator("#app-boot")).toHaveCount(0);
   await expect(page.locator(".auth-panel, #server-startup")).toHaveCount(0);
-  // Play on the web opens the game.
+  // Play on the web opens the game, all the way: ending on its address left
+  // its first script on the way as the page closed (30 Dec 2026).
   await page.click("[data-link-play]");
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".auth-panel")).toBeVisible();
 });
 
 test("a reset link spends its token only when the new password is saved", async ({
