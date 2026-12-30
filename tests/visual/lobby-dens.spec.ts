@@ -10,6 +10,7 @@ import {
   snap,
   startPractice,
   waitHubCoverGone,
+  wearBought,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
@@ -307,6 +308,10 @@ for (const size of SIZES) {
       await expect(confirm).toContainText("840");
       await snap(page, info, `lobby-den-buy-${name}`);
       await confirm.locator("[data-ui-confirm-ok]").click();
+      // Yours, and still in the old one until you say so.
+      await expect(page.locator(".bought")).toBeVisible();
+      expect(await shownDen(page)).toBe("tree");
+      await wearBought(page);
       await expect.poll(() => shownDen(page)).toBe("roof");
       await expect(sheet.locator('[data-den="roof"]')).toHaveClass(/is-use/);
       expect(await page.evaluate(() => (window as any).__denCalls)).toEqual([

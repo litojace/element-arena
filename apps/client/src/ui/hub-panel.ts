@@ -378,20 +378,16 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
 }
 
 /**
- * What takes the focus when a confirmation opens: its answer (Cancel when the
- * other can't be pressed), for Enter. On a touch screen the sheet itself:
+ * What takes the focus when a sheet that asks something opens: its answer, for
+ * Enter. On a touch screen the sheet itself:
  * after typing (a name), the browser shows the keyboard's focus ring on a
  * button focused by code, to a player who only taps. Tab still goes to the
  * buttons from there.
  */
-function confirmFocus(scrim: HTMLElement, blocked: boolean) {
-  if (!matchMedia("(pointer: coarse)").matches)
-    return scrim.querySelector<HTMLElement>(
-      blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
-    );
-  const sheet = scrim.querySelector<HTMLElement>(".ui-modal");
-  if (sheet) sheet.tabIndex = -1;
-  return sheet;
+export function focusSheet(sheet: HTMLElement, answer: HTMLElement | null) {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (touch) sheet.tabIndex = -1;
+  (touch ? sheet : answer)?.focus({ preventScroll: true });
 }
 
 /**
@@ -463,8 +459,14 @@ export function askConfirm(
     // The backdrop fades in and the dialog pops up from just below.
     fadeIn([scrim]);
     const modal = scrim.querySelector<HTMLElement>(".ui-modal");
-    if (modal)
-      enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
-    confirmFocus(scrim, !!o.blocked)?.focus();
+    if (!modal) return;
+    enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
+    // Cancel, when the other can't be pressed.
+    focusSheet(
+      modal,
+      scrim.querySelector(
+        o.blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
+      ),
+    );
   });
 }
