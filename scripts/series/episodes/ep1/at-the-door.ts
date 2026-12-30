@@ -173,7 +173,8 @@ export const AT_THE_DOOR: SceneScript = {
       kind: "rain",
       at: AT_DOOR.together,
       for: AT_DOOR.seconds - AT_DOOR.together,
-      loud: 1.25,
+      // (A hair under the rain of the box alone: "the ten" is said over it.)
+      loud: 1.18,
     },
     { kind: "wind", at: AT_DOOR.together, for: 0.4 },
     { kind: "jump", at: AT_DOOR.together, loud: 0.8 },

@@ -12,12 +12,17 @@ export interface Part {
   scene: SceneScript;
   from: number;
   to: number;
+  /** So many seconds of it were put in later: whoever comes after breathes as
+   *  if they were not there, so that a picture agreed on stays that picture. */
+  putIn?: number;
 }
 /** That part's place in the episode. */
 export interface PlacedPart extends Part {
   /** The film's second its first frame falls on. */
   start: number;
   end: number;
+  /** How far behind the film's clock its cast's breath is. */
+  breathLate: number;
 }
 export interface Episode {
   /** The whole of it as one scene, in the film's own seconds. */
@@ -74,11 +79,15 @@ export function joined(
   parts: readonly Part[],
   takes: Readonly<Record<string, Take>>,
 ): Episode {
-  let at = 0;
-  const placed = parts.map(({ scene, from, to }) => {
-    const start = at;
-    at = tidy(at + to - from);
-    return { scene: spoken(scene, takes), from, to, start, end: at };
+  let at = 0,
+    putIn = 0;
+  const placed = parts.map((part): PlacedPart => {
+    const start = at,
+      breathLate = putIn;
+    at = tidy(at + part.to - part.from);
+    putIn = tidy(putIn + (part.putIn ?? 0));
+    const scene = spoken(part.scene, takes);
+    return { ...part, scene, start, end: at, breathLate };
   });
   /** What a scene holds, in the film's seconds; only what the part shows. */
   const all = <T>(

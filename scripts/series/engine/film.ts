@@ -95,15 +95,19 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       for (let i = RUN_UP; i > 0; i--) {
         const clock = t - i / FPS;
         const seen = at + Math.max(clock, cut) - t;
-        figures.pose(clock, (id) => poseAt(seen, id));
+        figures.pose(clock - parts[index].breathLate, (id) => poseAt(seen, id));
       }
     last = t;
-    return { index, scene, at, poseAt: (id: CharacterId) => poseAt(at, id) };
+    return {
+      ...{ index, scene, at },
+      breath: t - parts[index].breathLate,
+      poseAt: (id: CharacterId) => poseAt(at, id),
+    };
   }
   /** Draws the frame at `t` seconds. */
   async function draw(t: number) {
-    const { scene, at, poseAt } = await comeTo(t);
-    figures.draw(t, poseAt);
+    const { scene, at, breath, poseAt } = await comeTo(t);
+    figures.draw(breath, poseAt);
     studio.armsDrawn.length = 0;
     if (studio.tails) studio.tails.drawn.length = 0;
     studio.limbsDrawn.length = 0;
@@ -127,8 +131,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   const showEnds = () => void (studio.ends = []);
   /** Where each one's face parts sit on its head at `t`, nothing drawn. */
   async function faces(t: number) {
-    const { poseAt } = await comeTo(t);
-    figures.pose(t, poseAt);
+    const { breath, poseAt } = await comeTo(t);
+    figures.pose(breath, poseAt);
     return script.cast.map((id) => ({
       id,
       facing: poseAt(id).facing,
@@ -137,8 +141,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** Where each part of each one turns at `t`, nothing drawn. */
   async function joints(t: number) {
-    const { index, poseAt } = await comeTo(t);
-    figures.pose(t, poseAt);
+    const { index, breath, poseAt } = await comeTo(t);
+    figures.pose(breath, poseAt);
     return film.scenes[index].script.cast.flatMap((id) =>
       figures.joints(id).map((joint) => ({ id, ...joint })),
     );

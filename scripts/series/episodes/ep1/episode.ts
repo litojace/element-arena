@@ -33,7 +33,12 @@ const PARTS: readonly Part[] = [
   { scene: SLOW_DAY, from: SLOW.opens, to: SLOW.knock },
   { scene: THE_BOX_ALONE, from: 0, to: BOX_ALONE.toLatch },
   { scene: SLOW_DAY, from: SLOW.knock, to: SLOW.seconds },
-  { scene: THE_BOX_ALONE, from: BOX_ALONE.toLatch, to: BOX_ALONE.seconds },
+  {
+    ...{ scene: THE_BOX_ALONE, from: BOX_ALONE.toLatch, to: BOX_ALONE.seconds },
+    // The rest after the clap (30 Dec): every picture after it was agreed on
+    // before it.
+    putIn: 0.8,
+  },
   { scene: AT_THE_DOOR, from: AT_DOOR.together, to: AT_DOOR.seconds },
   // It begins at the window, before its own first second.
   { scene: FIRST_KNOCK, from: BEATS.opens, to: BEATS.seconds },
