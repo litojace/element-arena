@@ -11,6 +11,8 @@ const CHAPTER = Number(process.env.CHAPTER ?? 1);
 const STEPS = Number(process.env.STEPS ?? 4);
 
 const SIZES = [
+  // The smallest phone the game is checked on.
+  { width: 667, height: 375, scale: 2, inset: null },
   // A 3x iPhone with its Dynamic Island.
   { width: 852, height: 393, scale: 3, inset: ISLAND },
   { width: 1650, height: 1050, scale: 1, inset: null },
