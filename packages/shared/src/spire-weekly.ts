@@ -22,6 +22,7 @@ import {
   spireZoneStart,
   spireZoneTop,
 } from "./spire.js";
+import { SPIRE_WEEKLY_HARD_PARTY, weeklyScale } from "./spire-weekly-tuning.js";
 import type {
   SpireFloorSet,
   SpireSetClaim,
@@ -139,72 +140,20 @@ export function spireWeekly(day = pacificDate()): SpireWeekly {
   };
 }
 
-type Scale = NonNullable<SpireFloorSet["scale"]>;
-const EVEN: Scale = { power: 1, armour: 1 };
-/** Sturdier, softer Echoes than the climb's: five floors fill 8 to 10 minutes. */
-const BASE_SCALE: Scale = { power: 0.82, armour: 0.58 };
-/**
- * What keeps every week about as hard as the next (`power`: Echoes' damage;
- * `armour`: how much of a climber's gets through, more is easier): the
- * zones' own floors differ, and so do the rules. Measured with
- * scripts/balance/spire-weekly.ts.
- */
-const ZONE_SCALE: Partial<Record<number, Scale>> = {
-  1: { power: 0.71, armour: 1 },
-  2: { power: 0.78, armour: 1.15 },
-  3: { power: 0.73, armour: 1 },
-  4: { power: 0.72, armour: 1 },
-  5: { power: 0.84, armour: 0.8 },
-  6: { power: 0.84, armour: 0.75 },
-  7: { power: 0.51, armour: 0.8 },
-};
-/** On Hard, what a zone's own floors ask on top of that: Echoes that play
- *  well are far harder on some floors than on others. */
-const HARD_ZONE_SCALE: Partial<Record<number, Scale>> = {
-  2: { power: 0.9, armour: 1.045 },
-  4: { power: 0.96, armour: 1.015 },
-  5: { power: 0.97, armour: 1.01 },
-};
-const RULE_SCALE: Partial<Record<SpireWeeklyRule, Scale>> = {
-  zoomies: { power: 0.53, armour: 1 },
-  "big-friends": { power: 0.76, armour: 1.1 },
-  "ult-oclock": { power: 0.92, armour: 1 },
-  "glass-day": { power: 0.68, armour: 0.75 },
-  "snack-attack": { power: 1.16, armour: 1 },
-  "button-mash": { power: 0.86, armour: 1 },
-  "bubble-wrap": { power: 0.96, armour: 0.95 },
-  "rush-hour": { power: 0.98, armour: 0.85 },
-};
-const DIFFICULTY_SCALE: Record<SpireSetDifficulty, Scale> = {
-  normal: EVEN,
-  hard: { power: 0.605, armour: 1 },
-};
-/** Hard against a party: three and four cover for each other too well. */
-const HARD_PARTY_POWER = [1, 1.14, 1.24, 1.65] as const;
 /** The week as the room plays it (`playFloorSet`). */
 export function spireWeeklySet(
   { week, zone, rule, floors }: SpireWeekly,
   difficulty: SpireSetDifficulty,
 ): SpireFloorSet {
-  const scales = [
-    BASE_SCALE,
-    ZONE_SCALE[zone] ?? EVEN,
-    RULE_SCALE[rule] ?? EVEN,
-    DIFFICULTY_SCALE[difficulty],
-    (difficulty === "hard" && HARD_ZONE_SCALE[zone]) || EVEN,
-  ];
   return {
     id: week,
     floors,
     rule,
     difficulty,
     extraWave: true,
-    scale: {
-      power: scales.reduce((n, s) => n * s.power, 1),
-      armour: scales.reduce((n, s) => n * s.armour, 1),
-    },
+    scale: weeklyScale(zone, rule, difficulty),
     ...(difficulty === "hard"
-      ? { level: "hard" as const, partyPower: HARD_PARTY_POWER }
+      ? { level: "hard" as const, partyPower: SPIRE_WEEKLY_HARD_PARTY }
       : {}),
   };
 }

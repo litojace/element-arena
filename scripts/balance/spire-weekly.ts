@@ -2,7 +2,7 @@
  * The Spire's weekly challenges, played whole: how often a party finishes the
  * five floors, how long that takes and where the others end. One line per
  * climb; spire-weekly-report.ts adds them up by rule and by zone, which is
- * what ZONE_SCALE and RULE_SCALE (packages/shared/src/spire-weekly.ts) are
+ * what ZONE_SCALE and RULE_SCALE (packages/shared/src/spire-weekly-tuning.ts) are
  * set from. No gameplay is changed.
  *
  *   npx tsx scripts/balance/spire-weekly.ts <level> <sizes> <climbs> [weeks=0-55] [normal|hard] [first seed=1]

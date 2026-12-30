@@ -139,8 +139,11 @@ Everyone gets the same week: it is worked out from the date
 
 To add a rule: its numbers in `SPIRE_WEEKLY_RULES`, its name and line in the
 six languages (`i18n/areas/weekly/`), then measure it with
-`scripts/balance/spire-weekly.ts` (Normal about 75 to 80% of runs finished by
-the human-like bot, Hard about 40%). Adding one changes which rule later weeks
+`scripts/balance/spire-weekly.ts` (`SPIRE_WEEKLY_PICKS=person`: the human-like
+bot alone finishes Normal 65 to 75 times in 100, Hard 35 to 45) and put what it
+needs in `packages/shared/src/spire-weekly-tuning.ts`, which holds every
+difficulty number of the challenge. Measure again after any change to the
+Spire's Echoes, floors or blessings. Adding one changes which rule later weeks
 get, so ship it on a Monday.
 
 ## The battle screen is shared
