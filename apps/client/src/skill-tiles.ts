@@ -5,6 +5,7 @@
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { RaidRite } from "../../../packages/shared/src/raid";
+import { pictureReady } from "./art/picture-ready";
 
 const painted = import.meta.glob<string>("./skill-things/painted/*.webp", {
   eager: true,
@@ -50,8 +51,7 @@ function ask(url: string) {
   const image = new Image();
   image.src = url;
   // One that can't be had must not hold a match back.
-  image
-    .decode()
+  pictureReady(image)
     .catch(() => undefined)
     .then(() => (tile.done = true));
   return false;

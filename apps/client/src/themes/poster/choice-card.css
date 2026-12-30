@@ -265,10 +265,7 @@
   :root[data-ui="poster"]
     #arena-overlay#arena-overlay.is-rites
     .is-choice
-    :is(
-      .raid-rite-reference,
-      .raid-team-summary[open] > :is(.raid-team-builds, .spire-team)
-    ) {
+    :is(.raid-rite-reference, .raid-team-builds, .spire-team) {
     inset: auto 0 calc(100% + 12px);
     /* Over both rows of cards, never cutting one in half. */
     min-height: 430px;

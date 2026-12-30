@@ -599,9 +599,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.second": "segundo",
   "raid.rites.seconds": "segundos",
   "raid.rites.short.grounded":
-    "El Rayo en Cadena se detiene en ti. Fallar la Polaridad: solo daño normal.",
+    "El Rayo en Cadena para en ti. Fallar la Polaridad: solo daño normal.",
   "raid.rites.short.fireproof":
-    "Suelo en llamas: −50% de daño. Enciendes braseros el doble de rápido.",
+    "El suelo en llamas te hace −50%. Braseros: el doble de rápido.",
   "raid.rites.short.polished":
     "Llevas la luz del sol sin quemarte. Alcance de relevo: +1.2 m.",
   "raid.rites.short.lucid":
