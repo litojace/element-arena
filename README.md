@@ -40,6 +40,8 @@ The approved Reels (1, 3, 4, 5 and 6) stay as they are.
 ## To film again before 2.0 is out
 
 From their kept fights (`kept-fights/`, `retake.ts`); each needs the owner's yes again. Nothing starts until the lead says so.
+The lead gives the go once the Spire, the world map and the welcome screen are in `claude/game-2-0` too, so that all is filmed
+once. It needs 6e59a47cb or later: the new skill and rite tiles (#2090).
 
 - **Reel 1**: the same recorded round on the final head, with the new tiles and the new end card (the lead, 29 Dec).
 - **The Plaza, the fishing shot only** (about 12 to 16 s): it shows the pond's old reeds. They were redrawn and moved on
