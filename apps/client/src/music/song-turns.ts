@@ -4,7 +4,7 @@
  * 22 Dec: "luân phiên thay đổi cho đỡ nhàm chán pvp"; four PvP songs since
  * 30 Dec). Another song is its name here, and TypeScript then asks for its
  * file (music-files.ts, MUSIC_TRACKS). A name is its place's, or its place's
- * and a word ("raid-storm"): song-cache.ts knows songs by that.
+ * and a word ("raid-storm"): sounds/audio-caches.ts knows songs by that.
  */
 export const SONGS = {
   /** The Lobby, the Plaza and every menu. */

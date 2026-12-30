@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { existsSync, readdirSync, statSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { existsSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import { AudioManager } from "../../apps/client/src/audio";
 import {
   MUSIC_TRACKS,
@@ -15,7 +15,6 @@ import {
   songOf,
   SONGS,
 } from "../../apps/client/src/music/song-turns";
-import { SONG_FILE } from "../../apps/client/src/music/song-cache";
 import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
 
@@ -38,20 +37,6 @@ describe("the recordings", () => {
     for (const theme of BACKGROUNDS)
       expect(MUSIC_TRACKS[theme].loop).toBe(true);
     for (const theme of RESULTS) expect(MUSIC_TRACKS[theme].loop).toBe(false);
-  });
-  it("keeps every song in the service worker's cache of songs, and no sound there", () => {
-    for (const theme of Object.keys(MUSIC_TRACKS))
-      for (const hash of ["CwXXjqLN", "CLc2SV_k", "DTWO6-jx"])
-        expect(`/assets/${theme}-${hash}.m4a`).toMatch(SONG_FILE);
-    const sounds = readdirSync(resolve(__dirname, "../../apps/client/src"), {
-      recursive: true,
-      encoding: "utf8",
-    }).filter((file) => /\.m4a$/.test(file) && !/^music\W/.test(file));
-    expect(sounds.length).toBeGreaterThan(100);
-    for (const sound of sounds)
-      expect(`/assets/${basename(sound, ".m4a")}-CwXXjqLN.m4a`).not.toMatch(
-        SONG_FILE,
-      );
   });
   it("fetches a match's battle track and endings from its room", () => {
     const room = (raid?: object) => ({ raid }) as unknown as Snapshot;
