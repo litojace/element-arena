@@ -108,10 +108,13 @@ test("an icon's shadow takes nothing off the words under it", async ({
   );
   await settled(page);
   const words = page.locator(".rx-reward.is-coins small");
-  /** How many of the words' pixels are as light as they are written. */
-  const light = async () =>
+  /** How many pixels are the words' own color, whole. A letter's soft edge is
+   *  part ground, darker over the shadow though the word lies on top: with
+   *  every pixel over 170 counted, one edge pixel (173 bare, 170 over the
+   *  shadow) failed the test on some machines (29 Dec 2026). */
+  const inked = async () =>
     page.evaluate(
-      async (png) => {
+      async ([png, color]) => {
         const picture = await createImageBitmap(
             await (await fetch(`data:image/png;base64,${png}`)).blob(),
           ),
@@ -120,17 +123,26 @@ test("an icon's shadow takes nothing off the words under it", async ({
           )!;
         c.drawImage(picture, 0, 0);
         const { data } = c.getImageData(0, 0, picture.width, picture.height);
+        // (Its color as it is painted: a theme's can come as oklch.)
+        c.fillStyle = color!;
+        c.fillRect(0, 0, 1, 1);
+        const own = c.getImageData(0, 0, 1, 1).data;
+        const isOwn = (i: number) =>
+          [0, 1, 2].every((n) => Math.abs(data[i + n]! - own[n]!) <= 2);
         let count = 0;
-        for (let i = 0; i < data.length; i += 4) if (data[i]! > 170) count++;
+        for (let i = 0; i < data.length; i += 4) if (isOwn(i)) count++;
         return count;
       },
-      (await words.screenshot()).toString("base64"),
+      [
+        (await words.screenshot()).toString("base64"),
+        await words.evaluate((el) => getComputedStyle(el).color),
+      ],
     );
-  const drawn = await light();
+  const drawn = await inked();
   await page.addStyleTag({
     content: ".rx-icon { filter: none !important; }",
   });
-  const bare = await light();
+  const bare = await inked();
   expect(bare).toBeGreaterThan(200);
   expect(drawn).toBe(bare);
   await context.close();
