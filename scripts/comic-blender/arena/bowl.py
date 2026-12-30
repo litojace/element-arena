@@ -11,7 +11,7 @@ from vale import palette as P
 from vale import props
 
 from standing import Place, lay_ground, pebbles
-from stonework import coping, courses, mortar, trim
+from stonework import column, coping, courses, mortar, trim
 
 from .ground import FOREGROUND, GROUND
 from .plan import DEEP, ROWS, TOP, bend, seat
@@ -83,7 +83,7 @@ def stump(seed):
 def ruins(p):
     """Where the floor in backdrops/arena.ts says each one's foot is."""
     away = PANEL.away_at
-    p.stand(props.column, 1, 720, away(716), 0.68, 0.1)
+    p.stand(column, 1, 720, away(716), 0.68, 0.1)
     p.stand(stump, 0, 1026, away(690), 0.74, 0.5)
     p.stand(props.drum, 1, 2646, away(706), 1.30, 0.25)
     p.stand(stump, 1, 2880, away(724), 0.70, 0.9)

@@ -8,6 +8,7 @@ import kit
 from kinds import PAVING
 from kit import painted
 from vale import palette as P
+from vale import props
 from vale.props import stone
 
 from trails_end.things import field_stone
@@ -119,3 +120,35 @@ def paving(p, name, seed, reach, half, middle, lost, size=((0.26, 0.52), (0.25, 
             x += wide
         y += deep
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
+
+
+def ivy(s, points):
+    """A vine up a stone's face through these points, flat leaves along it,
+    each its own way and hanging a little."""
+    s.use(kit.hue("#6b5236", worn=0)).tube(points, 0.006, 5)
+    greens = [kit.hue(c, worn=0, mottle=0.2) for c in ("#6f8f45", "#5c7f3c", "#86a04e")]
+    for x, y, z in points:
+        for _ in range(4):
+            across, up = s.rnd.gauss(0, 0.030), s.rnd.gauss(0, 0.040)
+            big = s.rnd.uniform(0.018, 0.030)
+            s.use(s.rnd.choice(greens)).move((x + across, y - 0.008, z + up), (s.rnd.uniform(-0.5, 0.1), s.rnd.uniform(-0.7, 0.7), 0))
+            s.slab([(0, -1.25 * big), (0.55 * big, -0.45 * big), (0.95 * big, 0.25 * big), (0.35 * big, 0.55 * big), (0, 0.42 * big), (-0.35 * big, 0.55 * big), (-0.95 * big, 0.25 * big), (-0.55 * big, -0.45 * big)], -0.004, 0.002)
+    s.move()
+
+
+def column(seed):
+    """The trail map's whole column, this vine on its shade side."""
+    s = kit.Shape("column", seed)
+    props.pillar(s, 2.44)
+    ivy(s, [(-0.10 + 0.05 * math.sin(i * 1.3), -0.205, 0.22 + i * 0.09) for i in range(9)])
+    return s.mesh()
+
+
+def broken_column(seed):
+    """Its broken one, two of its pieces beside it."""
+    s = kit.Shape("brokenColumn", seed)
+    props.pillar(s, 1.60, broken=True)
+    ivy(s, [(0.09 + 0.05 * math.sin(i * 1.7), -0.205, 0.2 + i * 0.08) for i in range(6)])
+    s.use(stone()).ball((0.33, -0.18, 0.03), 0.085, (1.3, 1, 0.8), 2, 0.5)
+    s.ball((-0.32, -0.12, 0.02), 0.055, (1.3, 1, 0.8), 2, 0.5)
+    return s.mesh()

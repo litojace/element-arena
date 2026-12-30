@@ -2,7 +2,7 @@
 points, and the WebP quality. A layer `far+mid`
 is both in one picture (scenery/paint/vale.ts says what each is)."""
 
-PICTURES = {"vale-far": ("far", (2880, 720), 82), "vale-clouds": ("clouds", (2880, 360), 80), "vale-mid": ("mid", (2880, 720), 82),
+PICTURES = {"vale-far": ("far", (2880, 720), 68), "vale-clouds": ("clouds", (2880, 360), 80), "vale-mid": ("mid", (2880, 720), 68),
             "vale-near": ("near", (640, 720), 82), "vale-hole": ("hole", (960, 304), 84)}
 # A close panel's copies, out of focus: from which, and how far (in the frame's units).
 SOFT = {"vale-far-soft": ("vale-far", 14), "vale-mid-soft": ("vale-mid", 9)}

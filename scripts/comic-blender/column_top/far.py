@@ -10,6 +10,7 @@ from vale import props
 
 from camp.things import CAMP_BLUE, CAMP_RED, tent
 from far_land import Horizon, Land, daylight, furnish
+from stonework import broken_column, column
 from trails_end.things import farmhouse, windmill
 
 from .views import PANEL
@@ -50,7 +51,7 @@ def small_things(land):
     for name, make, spots in (
         ("farm", farmhouse, ((560, 14.6, 0.62), (760, 16.4, 0.60), (3020, 15.6, 0.60), (3420, 14.8, 0.64), (1330, 19.5, 0.6))),
         ("camp", tent(CAMP_RED), ((3050, 13.0, 0.36), (3290, 13.6, 0.36))), ("camp-blue", tent(CAMP_BLUE), ((3180, 12.4, 0.36),)),
-        ("columns", props.column, ((950, 12.0, 0.36), (1130, 13.0, 0.36), (1010, 14.2, 0.36))), ("broken", props.broken_column, ((1240, 12.2, 0.36), (830, 13.2, 0.36))),
+        ("columns", column, ((950, 12.0, 0.36), (1130, 13.0, 0.36), (1010, 14.2, 0.36))), ("broken", broken_column, ((1240, 12.2, 0.36), (830, 13.2, 0.36))),
         ("mill", windmill, ((330, 17.5, 0.8),)),
     ):
         for i, (u, away, k) in enumerate(spots):

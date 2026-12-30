@@ -3,7 +3,7 @@ to read this)."""
 
 PICTURES = {}
 for _name in ("dry", "full", "night"):
-    PICTURES[f"well-{_name}"] = (_name, (2880, 720), 78)
-    PICTURES[f"well-{_name}-lip"] = (f"{_name}-lip", (2880, 720), 80)
+    PICTURES[f"well-{_name}"] = (_name, (2880, 720), 68)
+    PICTURES[f"well-{_name}-lip"] = (f"{_name}-lip", (2880, 720), 68)
 SOFT = {}
 OPAQUE = ("well-dry", "well-full", "well-night")

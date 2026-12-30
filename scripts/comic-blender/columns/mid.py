@@ -12,7 +12,7 @@ from kinds import LITTLE, THING
 from vale import props
 
 from standing import Place, lay_ground, pebbles, pine_half, small_woods, sow
-from stonework import paving
+from stonework import column, ivy, paving
 from trails_end.ground import END
 
 from .ground import GROUND, HALF, way_x
@@ -37,20 +37,20 @@ def snapped(seed):
     """A column snapped off at a champion's height, ivy on its foot."""
     s = kit.Shape("snapped", seed)
     props.pillar(s, 1.18 + 0.14 * (seed % 2), broken=True)
-    props.ivy(s, [(0.09 + 0.05 * math.sin(i * 1.7 + seed), -0.195, 0.2 + i * 0.08) for i in range(6)])
+    ivy(s, [(0.09 + 0.05 * math.sin(i * 1.7 + seed), -0.195, 0.2 + i * 0.08) for i in range(6)])
     s.use(props.stone()).ball((0.36, -0.16, 0.03), 0.075, (1.3, 1, 0.8), 2, 0.5)
     return s.mesh()
 
 
 def colonnade(p):
     for i, (u, away, k) in enumerate(WHOLE):
-        p.stand(props.column, i + 1, u, away, k, 0.10 - 0.2 * i, sink=0.02)
+        p.stand(column, i + 1, u, away, k, 0.10 - 0.2 * i, sink=0.02)
     for i, (u, away, k) in enumerate(SNAPPED):
         p.stand(snapped, i + 1, u, away, k, 0.3 * i, sink=0.02)
     for i, (u, away, k, turn) in enumerate(DRUMS):
         p.stand(props.drum, i + 1, u, away, k * 1.25, turn)
     for i, (u, away, k, broken) in enumerate(FAR_ROW):
-        p.stand(snapped if broken else props.column, i % 2 + 1, u, away, k, 0.2 * i, sink=0.02)
+        p.stand(snapped if broken else column, i % 2 + 1, u, away, k, 0.2 * i, sink=0.02)
 
 
 def plant(p):
