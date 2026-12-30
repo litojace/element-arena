@@ -1653,10 +1653,10 @@ export const SPIRE_TUNING: Record<
   63: { difficulty: "normal", power: 0.56, armour: 3.2, limit: 180 },
   64: { difficulty: "normal", power: 0.62, armour: 4.8, limit: 180 },
   65: { difficulty: "normal", power: 0.7, armour: 0.7, limit: 240 },
-  66: { difficulty: "normal", power: 0.86, armour: 3.0, limit: 180 },
-  67: { difficulty: "normal", power: 0.9, armour: 2.7, limit: 180 },
-  68: { difficulty: "normal", power: 0.94, armour: 2.95, limit: 180 },
-  69: { difficulty: "normal", power: 1.02, armour: 2.35, limit: 180 },
+  66: { difficulty: "normal", power: 0.64, armour: 3.0, limit: 180 },
+  67: { difficulty: "normal", power: 0.64, armour: 2.7, limit: 180 },
+  68: { difficulty: "normal", power: 0.67, armour: 2.95, limit: 180 },
+  69: { difficulty: "normal", power: 0.74, armour: 2.35, limit: 180 },
   70: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
 };
 /** Party scaling, and the cap on fighters on the court. */
@@ -1707,7 +1707,7 @@ export const SPIRE_BOSS_PARTY: Record<
   4: [1, 1.6, 1.4, 3.4],
   5: [1, 1.35, 1.8, 2.95],
   6: [1, 1.4, 1.9, 3.4],
-  7: [1, 1.1, 1.5, 1.85],
+  7: [1, 1.3, 1.7, 4],
 };
 /** What a zone's boss keeps of its health against this party (1: all of it). */
 export const spireBossShare = (zone: number, partySize: number) =>
