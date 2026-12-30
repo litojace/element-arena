@@ -11,6 +11,7 @@ import {
   seconds,
   share,
   tooWide,
+  ultBetween,
   viewOf,
   type Finder,
   type Found,
@@ -19,7 +20,6 @@ import {
 
 const HERO = "wombolder";
 const LAST = ["rump-bump", "burrow-rush"];
-const ULT = "landslide";
 /** An ultimate that lands this soon before the end won it, not the rump (s). */
 const ULT_NEAR = 4;
 const LOW = 0.3;
@@ -58,12 +58,11 @@ function find(round: Round): Found | null {
   const comes =
     apart(round.ticks[Math.max(0, blow.tick - seconds(COMES))]) -
     apart(round.ticks[blow.tick]);
-  const ultWon = eventsOf(round).some(
-    (e) =>
-      e.kind === "hit" &&
-      e.abilityId === ULT &&
-      e.source === round.ids[womb] &&
-      e.tick >= blow.tick - seconds(ULT_NEAR),
+  const ultWon = ultBetween(
+    round,
+    blow.tick - seconds(ULT_NEAR),
+    blow.tick,
+    womb,
   );
   const view = viewOf(round, blow.tick - seconds(16), blow.tick);
   const length = round.ticks.length / seconds(1);

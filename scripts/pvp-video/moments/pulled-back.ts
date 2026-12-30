@@ -3,7 +3,6 @@
  * ("Goodbye, goodbye"). Only real pulls count: the skill lands and the runner
  * is carried toward Coilemur.
  */
-import { CHARACTERS, ULT_SLOT } from "../../../packages/shared/src/index.ts";
 import {
   apart,
   eventsOf,
@@ -13,6 +12,7 @@ import {
   seconds,
   share,
   tooWide,
+  ultBetween,
   viewOf,
   type Finder,
   type Found,
@@ -29,6 +29,8 @@ const CARRIED = 110;
 const WITHIN = 0.5;
 /** Two pulls nearer than this in time read as one (s). */
 const APART = 1.5;
+/** An ultimate this soon before the end takes the win from the turn (s). */
+const ULT_NEAR = 2.5;
 
 type Pull = { tick: number; away: number; carried: number; by: string };
 
@@ -65,19 +67,14 @@ export function pullsOf(round: Round): Pull[] {
 /** How much else happens round a pull: other blows, and an ultimate counts as
  * three. A pull under flashes and big words reads as nothing. */
 export function clutterAt(round: Round, pull: number) {
-  const ults = round.picks.map((id) => CHARACTERS[id].skills[ULT_SLOT].id);
-  return eventsOf(round)
-    .filter((e) => {
-      const since = e.tick - pull;
-      if (e.kind === "hit") return since !== 0 && since > -6 && since < 15;
-      return (
-        e.kind === "cast" &&
-        ults.includes(e.abilityId ?? "") &&
-        since > -30 &&
-        since < 20
-      );
-    })
-    .reduce((sum, e) => sum + (e.kind === "hit" ? 1 : 3), 0);
+  const blows = eventsOf(round).filter(
+    (e) =>
+      e.kind === "hit" &&
+      e.tick !== pull &&
+      e.tick > pull - 6 &&
+      e.tick < pull + 15,
+  ).length;
+  return blows + (ultBetween(round, pull - 30, pull + 20) ? 3 : 0);
 }
 
 function find(round: Round): Found | null {
@@ -95,6 +92,7 @@ function find(round: Round): Found | null {
     );
   const farther = pulls.every((p, i) => !i || p.away > pulls[i - 1].away);
   const clutter = pulls.map((p) => clutterAt(round, p.tick));
+  const ultWon = ultBetween(round, blow.tick - seconds(ULT_NEAR), blow.tick);
   const film = (blow.tick - first) / seconds(1);
   // The turn: it stops running, and wins without being pulled again.
   const turn = (blow.tick - last) / seconds(1);
@@ -110,6 +108,7 @@ function find(round: Round): Found | null {
       Math.max(0, film - 24) * 2 -
       Math.max(0, 8 - film) * 2 -
       5 * Math.max(...clutter) -
+      (ultWon ? 30 : 0) -
       tooWide(view) -
       tooWide(viewAtPulls),
     marks: {
@@ -129,6 +128,7 @@ function find(round: Round): Found | null {
       lastBlow: blow.abilityId ?? "?",
       film: +film.toFixed(1),
       clutter,
+      ultWon: ultWon ? 1 : 0,
       view,
       viewAtPulls,
     },

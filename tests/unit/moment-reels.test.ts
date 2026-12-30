@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   filmed,
   inPicture,
+  leaning,
   underEndCard,
 } from "../../scripts/instagram/moment-reels/camera";
 import {
@@ -151,6 +152,14 @@ describe("the camera", () => {
     const top = { x: 0, y: -280 };
     for (const [f, shot] of underEndCard(camera, 100, WHOLE).entries())
       expect(inPicture(top, shot, WHOLE).y, `frame ${f}`).toBeLessThan(0.001);
+  });
+  it("leans aside for a while, and comes back", () => {
+    const lean = leaning(camera, { from: 80, to: 90, px: 110 }, WHOLE);
+    const x = (shots: typeof camera, f: number) =>
+      inPicture(where[f][0], shots[f], WHOLE).x;
+    expect(x(camera, 85) - x(lean, 85)).toBeCloseTo(110);
+    expect(lean[50]).toEqual(camera[50]);
+    expect(lean[130]).toEqual(camera[130]);
   });
   it("says when a stretch is past the film", () => {
     expect(() =>

@@ -6,6 +6,7 @@ import { REELS } from "../../scripts/instagram/moment-reels/reels";
 import { eachRound } from "../../scripts/pvp-video/cast-moments";
 import { holds } from "../../scripts/pvp-video/moments/portrait";
 import {
+  clutterAt,
   pullsOf,
   pulledBack,
 } from "../../scripts/pvp-video/moments/pulled-back";
@@ -68,6 +69,15 @@ describe("a pull", () => {
     expect(pullsOf(pulled({ 0: 260 }, [20]))).toEqual([]);
     expect(pullsOf(pulled({ 0: 260, 21: 90 }, [20], "live-wire"))).toEqual([]);
   });
+});
+
+it("a pull under an ultimate is cluttered, and one alone is not", () => {
+  const round = pulled({ 0: 260, 21: 90 }, [20]);
+  expect(clutterAt(round, 20)).toBe(0);
+  const ult = { id: 900, kind: "cast", abilityId: "electromagnet" };
+  round.ticks[30].events.push(ult as unknown as GameEvent);
+  expect(clutterAt(round, 20)).toBe(3);
+  expect(clutterAt(round, 90)).toBe(0);
 });
 
 it("an upright picture of two side by side is as wide as they are apart", () => {

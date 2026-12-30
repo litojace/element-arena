@@ -53,6 +53,9 @@ export type Reel = {
   endCard: number;
   /** World units across the picture: at the film's start and at its end. */
   camera: { wide: number; close: number };
+  /** Between two ticks the camera looks this far right (px; left below 0), so
+   * the game's own words beside a fighter are whole. */
+  lean?: { from: number; to: number; px: number };
   /** The song, and the second of it the Reel starts on. */
   song: { track: "pvp" | "pvp-alt" | "lobby"; from: number };
 };

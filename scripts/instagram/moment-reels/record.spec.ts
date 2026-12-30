@@ -15,7 +15,7 @@ import { showSteered } from "../../app-store/preview/battles";
 import { film, step } from "../../app-store/preview/film";
 import { openFight } from "../launch-reel/open-fight";
 import { LOADS, dealAgain, stopClockAfter } from "../reels-2-0/repeatable";
-import { filmed, underEndCard } from "./camera";
+import { filmed, leaning, underEndCard } from "./camera";
 import { playedRuns, shownFrames } from "./edit-list";
 import { heroBar } from "./hero-bar";
 import { FPS, OPENS_ON, OUT, WARM_UP } from "./plan";
@@ -51,7 +51,13 @@ test(`film ${name} ${part}/${parts}`, async ({ browser }) => {
       whole,
     );
     const card = shownFrames(reel.edit)[Math.round(reel.endCard * FPS)].tick;
-    const camera = underEndCard(fight, WARM_UP + card - first, whole);
+    const at = (tick: number) => WARM_UP + tick - first;
+    const lean = reel.lean ?? { from: first, to: first, px: 0 };
+    const camera = leaning(
+      underEndCard(fight, at(card), whole),
+      { from: at(lean.from), to: at(lean.to), px: lean.px },
+      whole,
+    );
     const frames = where.length - WARM_UP;
     const [from, to] = [part - 1, part].map((k) =>
       Math.round((k * frames) / parts),

@@ -5,7 +5,9 @@
  */
 import type { Arena } from "../../../apps/server/src/simulation.ts";
 import {
+  CHARACTERS,
   RULES,
+  ULT_SLOT,
   type CharacterId,
   type GameEvent,
 } from "../../../packages/shared/src/index.ts";
@@ -65,6 +67,21 @@ export const eventsOf = (round: Round) =>
 /** The blow that knocked the loser out, or null (a hazard, a draw). */
 export const lastBlow = (round: Round) =>
   eventsOf(round).find((e) => e.kind === "hit" && e.ko) ?? null;
+
+/** Whether an ultimate is cast or lands between two ticks. */
+export function ultBetween(round: Round, from: number, to: number, by?: Seat) {
+  const seats: Seat[] = by === undefined ? [0, 1] : [by];
+  return seats.some((seat) => {
+    const ult = CHARACTERS[round.picks[seat]].skills[ULT_SLOT].id;
+    return eventsOf(round).some(
+      (e) =>
+        (e.kind === "cast" || e.kind === "hit") &&
+        e.abilityId === ult &&
+        e.tick >= from &&
+        e.tick <= to,
+    );
+  });
+}
 
 /** World units across an upright picture of both (portrait.ts): on average
  * between two ticks. */

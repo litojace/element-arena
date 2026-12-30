@@ -112,15 +112,35 @@ export function filmed(
   return shots;
 }
 
+const eased = (t: number) => {
+  const k = Math.max(0, Math.min(1, t));
+  return k * k * (3 - 2 * k);
+};
+
 /** The same camera, its fighters let down under the end card, which starts at
  * frame `from`: as far as the painted world goes. */
 export function underEndCard(shots: Shot[], from: number, whole: number) {
   return shots.map((shot, f): Shot => {
-    const t = Math.max(0, Math.min(1, (f - from) / (END_MOVES * FPS)));
     const scale = whole / shot.z / PICTURE.width;
     const highest = WORLD.top + (PICTURE.height * scale) / 2;
-    const lower = shot.y - END_LOWER * scale * t * t * (3 - 2 * t);
+    const down = END_LOWER * eased((f - from) / (END_MOVES * FPS));
+    const lower = shot.y - down * scale;
     return { ...shot, y: Math.max(Math.min(highest, shot.y), lower) };
+  });
+}
+
+/** The same camera, looking `px` further right (left below 0) from frame
+ * `from` to `to`: room for the game's own words beside a fighter. */
+export function leaning(
+  shots: Shot[],
+  { from, to, px }: { from: number; to: number; px: number },
+  whole: number,
+) {
+  const n = LOOK * FPS;
+  return shots.map((shot, f): Shot => {
+    const k = Math.min(eased((f - from) / n + 1), eased((to - f) / n + 1));
+    const scale = whole / shot.z / PICTURE.width;
+    return { ...shot, x: shot.x + px * k * scale };
   });
 }
 
