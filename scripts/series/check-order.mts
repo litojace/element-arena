@@ -13,6 +13,10 @@
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import {
+  coveredOnPurpose,
+  type CoveredOnPurpose,
+} from "./episodes/ep1/order-accepted";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
@@ -47,6 +51,7 @@ type Limb = (typeof seen)[number]["order"]["limbs"][number];
 const OWN_LINES = 0.01;
 const isCovered = ({ limb, spots, covered }: Limb) =>
   covered > (limb.endsWith("folded in") ? spots * OWN_LINES : 0);
+const meant = new Set<CoveredOnPurpose>();
 let limbs = 0,
   wrong = 0;
 for (const { t, order } of seen)
@@ -54,7 +59,14 @@ for (const { t, order } of seen)
     const { who, limb, spots, covered, seenThrough } = limbSeen,
       { unlined, outOfTheBag } = limbSeen;
     limbs++;
-    if (!isCovered(limbSeen) && !seenThrough && unlined < 2 && !outOfTheBag)
+    const onPurpose = isCovered(limbSeen) && coveredOnPurpose(t, who, limb);
+    if (onPurpose) meant.add(onPurpose);
+    if (
+      (!isCovered(limbSeen) || onPurpose) &&
+      !seenThrough &&
+      unlined < 2 &&
+      !outOfTheBag
+    )
       continue;
     wrong++;
     console.log(
@@ -99,5 +111,7 @@ for (const { t, order } of seen)
     wrong++;
     console.log(`WRONG ${t.toFixed(2)} s: ${who} is not right on ${round}`);
   }
+for (const { from, to, who, limb, why } of meant)
+  console.log(`meant ${from} to ${to} s, ${who} ${limb}: ${why}`);
 console.log(`${seen.length} frames, ${limbs} limbs, ${wrong} wrong`);
 if (wrong || !limbs) process.exitCode = 1;
