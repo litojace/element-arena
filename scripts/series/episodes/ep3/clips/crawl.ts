@@ -55,11 +55,12 @@ const PAW = {
     legL: { ahead: -37, over: NEARER },
     legR: { ahead: -38, over: -NEARER },
   } as const satisfies Record<string, Spot>,
-  /** Its hips, on its own sheet: in its body, wherever its feet are. */
-  HIP = { legL: { x: 1.3, y: -8 }, legR: { x: -3, y: -8 } } as const;
+  /** Its hips, on its own sheet: in its body, wherever its feet are. (It lies
+   *  along its sheet: more y is further back.) */
+  HIP = { legL: { x: 2, y: -7.2 }, legR: { x: -2, y: -7.2 } } as const;
 /** Arms and legs are soft: at the end of a pull they stretch a little, so that
  *  what is down stays down and nothing comes off its body (the owner, 30 Dec). */
-const GIVES = { arm: 0.1, leg: 0.34 } as const;
+const GIVES = { arm: 0.1, leg: 0.32 } as const;
 const LIFTS = { paw: 5, foot: 2.2 } as const;
 /** On its toes and its instep: turned over by so many degrees from flat. */
 const SOLE = { down: 128, up: 150 } as const;
