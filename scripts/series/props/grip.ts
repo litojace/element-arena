@@ -41,20 +41,26 @@ export function drawTouch(
   c.restore();
 }
 
-/** How far down that rod the tips reach, of its thickness. */
-const TIPS = 0.56;
-/** Where they lie: from the paw's middle to theirs; and how wide a paw is. */
-export function tipsOver(
+/** How far down that rod the tips reach, of its thickness: a hand seen from the
+ *  side of its fingers, broader than it is high. */
+const TIPS = 0.34;
+const BOTTOM = { flat: 0.3, round: 0.62 } as const;
+/** A crease comes up so far from the tips, in the body's own art units. */
+const CREASE = 3.4;
+/** Where the tips end, `down` from the paw's middle, in the place's units. */
+const tipsEnd = (paw: Point, { top, foot }: Rod) =>
+  top + (foot - top) * TIPS - paw.y;
+/** The shadow of those. */
+export function drawTipsTouch(
+  c: CanvasRenderingContext2D,
   who: Armed,
   paw: Point,
-  { top, foot }: Rod,
+  rod: Rod,
   size: number,
 ) {
-  const half = BONES[who].half * BODY_ART_IN_RIG * size;
-  return {
-    ...{ a: paw, half },
-    b: { x: paw.x, y: top + (foot - top) * TIPS - half },
-  };
+  const half = BONES[who].half * BODY_ART_IN_RIG * size,
+    middle = { x: paw.x, y: paw.y + tipsEnd(paw, rod) - half };
+  drawTouch(c, rod, size, { a: middle, b: middle, half });
 }
 /** The end of a paw whose arm is behind that rod, over the top of it. */
 export function drawTipsOver(
@@ -67,21 +73,23 @@ export function drawTipsOver(
   const unit = size * BODY_ART_IN_RIG,
     fur = LIMB_FURS[who].arm,
     { half } = BONES[who],
-    long = (tipsOver(who, paw, rod, size).b.y - paw.y) / unit,
-    shape = stretch({ x: 0, y: 0 }, half, { x: 0, y: long }, half);
+    end = tipsEnd(paw, rod) / unit,
+    { flat, round } = BOTTOM;
+  const shape = new Path2D(
+    `M${-half} 0A${half} ${half} 0 0 1 ${half} 0C${half} ${end * round} ${half * 0.75} ${end} ${half * flat} ${end}H${-half * flat}C${-half * 0.75} ${end} ${-half} ${end * round} ${-half} 0Z`,
+  );
   c.save();
   c.translate(paw.x, paw.y);
   c.scale(unit, unit);
   // Light on its knuckle; the tips turn down, away from it.
-  const light = c.createLinearGradient(0, -half, 0, long + half);
-  light.addColorStop(0, fur.tip);
-  light.addColorStop(0.6, fur.tip);
+  const light = c.createLinearGradient(0, -half, 0, end);
+  light.addColorStop(0.5, fur.tip);
   light.addColorStop(1, fur.middle);
   c.fillStyle = light;
   c.fill(shape);
   c.save();
   c.clip(shape);
-  c.translate(0, long);
+  c.translate(0, end - CREASE);
   drawCreases(c, fur, half);
   c.restore();
   c.strokeStyle = fur.ink;

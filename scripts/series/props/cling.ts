@@ -35,7 +35,7 @@ import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
 import { FOOT } from "./foot";
 import { POLE } from "./furniture";
-import { drawTipsOver, drawTouch, tipsOver, type Rod } from "./grip";
+import { drawTipsOver, drawTouch, drawTipsTouch, type Rod } from "./grip";
 import { drawBentLeg, drawGrownLeg } from "./leg";
 import { drawStaticFur } from "./static-fur";
 
@@ -56,12 +56,15 @@ export const CLINGS: Cling = {
 const { mid, dark } = voltkitPolished.palette!;
 const BELLY = "#fff6da";
 const PEN = `stroke="${dark}" stroke-width=".68" stroke-linejoin="round" stroke-linecap="round"`;
-/** From the side, belly up: flat where the wood presses it. */
-const bodyArt = `<defs><linearGradient id="cling-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc78"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="#d49a33"/></linearGradient></defs><path d="M-16 9C-15 4.6 -10 2.8 -4 2.7C3 2.6 10 2.6 14.5 4.6C20 7.4 20.6 16 17 21.6C13 27.4 3 28.6 -5 27C-13 25.4 -17.6 17 -16 9Z" fill="url(#cling-coat)" ${PEN}/><path d="M-7 3C-6.6 9.4 -2.8 13.4 2.2 13.4C7.2 13.4 11 9.6 11.4 3.6C7 2.7 -1 2.7 -7 3Z" fill="${BELLY}"/>`;
+/** From the side, belly up: his hips against the wood, his chest hanging off it
+ *  from both arms. */
+const BODY =
+  "M-16 13C-15.4 9.4 -12 7.6 -7.4 6C-2.6 4.2 2 2.8 7 2.8C10.4 2.8 12.6 3.6 14.5 4.6C20 7.4 20.6 16 17 21.6C13 27.4 3 28.6 -5 27C-13 25.4 -17 19.4 -16 13Z";
+const bodyArt = `<defs><clipPath id="cling-body"><path d="${BODY}"/></clipPath><linearGradient id="cling-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc78"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="#d49a33"/></linearGradient></defs><path d="${BODY}" fill="url(#cling-coat)"/><path d="M-7 2C-6.6 10.4 -2.8 14 2.2 14C7.2 14 11 9.6 11.4 2Z" fill="${BELLY}" clip-path="url(#cling-body)"/><path d="${BODY}" fill="none" ${PEN}/>`;
 /** The scarf round a neck that lies along the wood: its
  *  end hangs straight down, as the tail does. Its own cloth and bolt. */
 const { accent } = voltkitPolished.palette!;
-const scarfArt = `<defs><linearGradient id="cling-cloth" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="31"><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="${mixHex(accent, dark, 0.5)}"/></linearGradient></defs><path d="M-14.3 3.4L-10.3 2.6C-9.4 11 -7 18.6 -3.6 24.4L-7 25.6C-10.8 19 -13.4 11.4 -14.3 3.4Z" fill="url(#cling-cloth)" ${PEN}/><path d="M-9.4 11.4C-3 12.6 2.2 20 -.4 33.4C-4.6 31 -8 27.4 -9.6 22Z" fill="url(#cling-cloth)" ${PEN}/><path d="M3 -8.5L-4.4 .5H-.6L-3 8.5L4.8 -1.5H1Z" transform="translate(-3.5 22.4) scale(.36)" fill="#ffd24a" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+const scarfArt = `<defs><linearGradient id="cling-cloth" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="31"><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="${mixHex(accent, dark, 0.5)}"/></linearGradient></defs><path d="M-9.4 11.4C-3 12.6 2.2 20 -.4 33.4C-4.6 31 -8 27.4 -9.6 22Z" fill="url(#cling-cloth)" ${PEN}/><path d="M3 -8.5L-4.4 .5H-.6L-3 8.5L4.8 -1.5H1Z" transform="translate(-3.5 22.4) scale(.36)" fill="#ffd24a" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
 const BODY_PAPER = { x: -19, y: 0, w: 42, h: 32 } as const;
 /** Its scarf hangs lower than its belly. */
 const SCARF_PAPER = { ...BODY_PAPER, h: 37 } as const;
@@ -84,14 +87,13 @@ function hung<At extends Point>(at: At): At {
   };
 }
 
-/** Its arms, from their shoulders to where they hold on, pulled straight: the
- *  far one comes up between the cheek and the near one, which leaves the body
- *  well past the scarf. */
+/** Its arms, from their shoulders to where they hold on, pulled straight, side
+ *  by side past the scarf: the near one covers a third of the far one's paw. */
 const ARMS = {
   far: {
     arm: "armR",
-    from: { x: -11.4, y: 9.2 },
-    paw: { x: -12.4, y: -3.7 },
+    from: { x: -11, y: 9.4 },
+    paw: { x: -8.9, y: -3.4 },
     /** Out from behind its head, where it can be seen. */
     elbow: -1,
   },
@@ -269,7 +271,7 @@ export async function paintCling() {
       const farArm = builtArm("far");
       leg(LEGS.far, "behind");
       put(c, pole);
-      drawTouch(c, rod, s, tipsOver("voltkit", farArm.paw, rod, s));
+      drawTipsTouch(c, "voltkit", farArm.paw, rod, s);
       drawTouch(c, rod, s, {
         ...{ a: own(hung(ARMS.near.from)), b: own(ARMS.near.paw) },
         half: farArm.wide / 2,
