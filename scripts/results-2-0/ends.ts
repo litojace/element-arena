@@ -539,6 +539,8 @@ export interface Look {
   skins?: Partial<Record<CharacterId, ChampionLook>>;
   /** The match's court, when not the harness's own. */
   court?: ArenaId;
+  /** Waited for once everyone is seated, before the match ends. */
+  beforeEnd?: (page: Page) => Promise<void>;
 }
 /** An iPhone with the Dynamic Island, SIZE wide. */
 export const PHONE: Look = { inset: ISLAND, lang: "en" };
@@ -633,6 +635,7 @@ export async function playOut(page: Page, end: End, look: Look = PHONE) {
   await setInsets(page, look.inset);
   await answerReports(page, end);
   await countIn(page, end.seats);
+  await look.beforeEnd?.(page);
   await finish(page, end);
   await saved(page, end);
   return errors;
