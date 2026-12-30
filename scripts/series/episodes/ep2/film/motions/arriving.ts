@@ -1,7 +1,7 @@
 /** How they come in: shots 4 to 9. */
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
 import { ANKLE_FLAT, HIPS, type LegPose } from "../../../../engine/legs";
-import { tailBetween } from "../../../../engine/tail-moves";
+import { tailBetween, tailThrough } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, ease } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
@@ -14,7 +14,15 @@ import { HELD_APART, HELD_TAIL } from "../../shots/linked";
 import { linesIn } from "../lines";
 import { momentAt } from "../moment";
 import { nearer, type Motion } from "../motion";
-import { armsThrough, evenly, wavers, since, trucked, walks } from "../moves";
+import {
+  armsThrough,
+  evenly,
+  wavers,
+  since,
+  trucked,
+  walks,
+  shutFrom,
+} from "../moves";
 
 /** The box on a head that is never quite still. */
 const ROCKS_EVERY = 1.9;
@@ -83,8 +91,12 @@ const explains: Motion = {
 };
 
 const LAMPS_GO = [0.3, 1.1] as const,
-  /** It hears the first one tick. */
-  LOOKS_BACK = 0.86;
+  /** It hears the first one tick, and looks back. */
+  LOOKS_BACK = 0.86,
+  /** Round by the front, its eyes shut from one side to the other; its tail and
+   *  its bag come after. */
+  TURNS = { front: LOOKS_BACK - 0.12, side: LOOKS_BACK, after: 0.34 } as const;
+const shutInTurn = (t: number) => shutFrom(t, TURNS.front, TURNS.side);
 const lampsGo: Motion = {
   who({ t, lasts }, still) {
     const on = (id: "voltkit" | "mossloth", end: number) => {
@@ -104,28 +116,50 @@ const lampsGo: Motion = {
         "pyranda",
         {
           ...{ from: x + 0.35, to: x, facing: "left" },
-          ...{ start: -0.4, end: LOOKS_BACK - 0.05 },
+          ...{ start: -0.4, end: TURNS.front },
         },
         t,
       ),
-      turned = t >= LOOKS_BACK,
+      turned = t >= TURNS.side,
+      settles = ease(t, TURNS.side, TURNS.side + TURNS.after),
       drops = ease(t, 0.9, 1.2);
     return {
       voltkit: { ...on("voltkit", lasts + 0.4), box: onItsHead(4 * rocks(t)) },
       mossloth: on("mossloth", lasts + 0.6),
       pyranda: turned
         ? {
+            // (No other blink right after that one.)
+            stares: true,
+            tail: tailThrough(
+              [
+                { at: -1, pose: TAILS.streams },
+                { at: TURNS.side, pose: TAILS.low, over: TURNS.after },
+              ],
+              t,
+            ),
+            bagCloser: -2.4 * (1 - settles),
             act(s) {
+              s.shut(shutInTurn(t));
               s.move(0, -2.2 * bump(t, LOOKS_BACK, LOOKS_BACK + 0.2));
               s.p.ears.rotation -= s.side * 0.25 * (drops - 0.6);
               s.squash(1 + 0.03 * drops, 1 - 0.04 * drops);
             },
           }
-        : {
-            ...{ anew: true, facing: "left", at: floor(stops.along, y) },
-            ...{ legs: stops.legs, act: stops.act },
-            arms: [arm("armL", SIDE.farHangs)],
-          },
+        : t >= TURNS.front
+          ? {
+              ...{ anew: true, facing: "down" },
+              arms: [arm("armR", FRONT.hangs)],
+              act: (s) => s.shut(shutInTurn(t)),
+            }
+          : {
+              ...{ anew: true, facing: "left", at: floor(stops.along, y) },
+              legs: stops.legs,
+              arms: [arm("armL", SIDE.farHangs)],
+              act(s) {
+                stops.act(s);
+                s.shut(shutInTurn(t));
+              },
+            },
     };
   },
   scene: ({ t }) => ({
@@ -136,7 +170,9 @@ const lampsGo: Motion = {
 };
 
 /** Pyranda's head comes round from the dark lamp. */
-const COMES_BACK = { side: 0.1, front: 0.2 } as const;
+const COMES_BACK = { side: 0.12, front: 0.22 } as const;
+const shutComingBack = (t: number) =>
+  shutFrom(t, COMES_BACK.side, COMES_BACK.front);
 const takesTheTail: Motion = {
   who({ t }) {
     const takes = ease(t, 0, 0.3);
@@ -153,6 +189,7 @@ const takesTheTail: Motion = {
               : arm("armR", FRONT.hangs),
           ],
           ...{ bagCloser: undefined, bagLower: undefined },
+          act: (s) => s.shut(shutComingBack(t)),
         },
       };
     return {
@@ -162,6 +199,7 @@ const takesTheTail: Motion = {
       },
       pyranda: {
         act(s) {
+          s.shut(shutComingBack(t));
           s.move(1.6 * (1 - takes), 0);
           bows(s, -2 * bump(t, 0.4, 2.4));
           wavers(s, t, 0.18);

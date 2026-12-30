@@ -99,11 +99,14 @@ export function leapsIn({ shot, frames }: ByFrame): Leap[] {
 }
 const leapTold = ({ shot, frame, who, what }: Leap) =>
   `LEAP   ${shot} frame ${frame} (${(frame / FPS).toFixed(2)} s), ${who}: ${what}`;
-/** Prints them for a film's shots; true if there are none. */
-export function reportLeaps(shots: readonly ByFrame[]) {
+/** Prints what `leapsOf` finds in a film's shots; true if there is none. */
+export function reportLeaps(
+  shots: readonly ByFrame[],
+  leapsOf: (shot: ByFrame) => Leap[] = leapsIn,
+) {
   if (!shots.some(({ frames }) => frames.some((it) => it.staged.length)))
     throw new Error("Nobody was staged in any shot: the check read nothing");
-  const leaps = shots.flatMap(leapsIn);
+  const leaps = shots.flatMap(leapsOf);
   for (const it of leaps) console.log(leapTold(it));
   console.log(
     `${shots.length} shots, ${shots.reduce((n, it) => n + it.frames.length, 0)} frames: ${leaps.length} leaps`,

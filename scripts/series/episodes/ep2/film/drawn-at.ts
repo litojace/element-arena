@@ -8,12 +8,13 @@ import type { Shown } from "../kitchen-stage";
 import { once } from "../once";
 import { theShot } from "../plan/timed";
 import { KITCHEN_SHOTS } from "../shots/all";
+import { eyesShut } from "./eyes-shut";
 import { MOTIONS } from "./motions";
 import { played } from "./played";
 
 export interface DrawnAt {
   lens: Shown["lens"];
-  actors: Shown["actors"];
+  actors: readonly (Shown["actors"][number] & { shut: number })[];
   things: readonly MadeThing[];
   rest: Omit<Shown, "lens" | "actors" | "things" | "covers">;
 }
@@ -36,7 +37,10 @@ export function drawnAt(number: number, times: readonly number[]): DrawnAt[] {
       { lens, actors, things = [], ...rest } = shown;
     // (Out of the page goes only what JSON has: what no maker told is null.)
     const told: DrawnAt = JSON.parse(
-      JSON.stringify({ lens, actors, things, rest }),
+      JSON.stringify({
+        ...{ lens, things, rest },
+        actors: actors.map((it) => ({ ...it, shut: eyesShut(it) })),
+      }),
     );
     return { ...told, things: told.things.filter(Boolean) };
   });

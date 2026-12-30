@@ -64,6 +64,11 @@ export function since<T>(
 export const winksAt = (t: number, at: readonly number[]) =>
   Math.max(0, ...at.map((it) => 1 - Math.abs(t - it) / 0.09));
 
+/** Eyes shut from `from` to `to`, down and up again as in a wink: behind them
+ *  somebody turns. */
+export const shutFrom = (t: number, from: number, to: number) =>
+  t > from && t < to ? 1 : winksAt(t, [from, to]);
+
 /** Uneasy on its feet, so many rig units to each side: slow, since an outline
  *  that shivers reads as a fault of the drawing (time.ts, `unsure`). */
 export const wavers = (s: MoveStage, t: number, far: number) =>
@@ -105,6 +110,8 @@ const PACES = {
   /** Quick, and few steps all the same, its knees high: in a hurry, and cross. */
   march: { step: 26, reach: 7.6, rises: 0.9, lifts: 4.4, leans: -3 },
   run: { step: 25, reach: 6.8, rises: 4.2, lifts: 4.4, leans: -11 },
+  /** Short quick steps after what is just ahead, each foot set down. */
+  scurry: { step: 14, reach: 6.6, rises: 1.6, lifts: 4, leans: -9 },
 } as const;
 /** One on its way at `t`: where along, and what its body does. */
 export function walks(id: Armed, walk: Walk, t: number) {

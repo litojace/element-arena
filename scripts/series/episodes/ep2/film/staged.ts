@@ -37,6 +37,7 @@ function figure(it: Actor, lens: DrawnAt["lens"]): Standing[] {
         much: { flour: floured },
         arms: armsBent(it.arms),
         eyes: eyesTold(it),
+        ...{ side: it.facing, shut: it.shut },
       },
     },
     ...heldBox(it, lens),
