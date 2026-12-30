@@ -1580,9 +1580,9 @@ export const SPIRE_TUNING: Record<
   // floor 31 is cleared about two times in three, falling smoothly to
   // about one in three on floors 38 and 39.
   31: { difficulty: "normal", power: 0.56, armour: 1.5, limit: 180 },
-  32: { difficulty: "normal", power: 0.57, armour: 1.49, limit: 180 },
+  32: { difficulty: "normal", power: 0.54, armour: 1.49, limit: 180 },
   33: { difficulty: "normal", power: 0.7, armour: 2.19, limit: 180 },
-  34: { difficulty: "normal", power: 0.74, armour: 2.6, limit: 180 },
+  34: { difficulty: "normal", power: 0.67, armour: 2.6, limit: 180 },
   35: { difficulty: "normal", power: 0.62, armour: 0.57, limit: 240 },
   36: { difficulty: "normal", power: 0.45, armour: 0.99, limit: 180 },
   37: { difficulty: "normal", power: 0.92, armour: 1.84, limit: 180 },
@@ -1652,10 +1652,10 @@ export const SPIRE_TUNING: Record<
   63: { difficulty: "normal", power: 0.56, armour: 3.2, limit: 180 },
   64: { difficulty: "normal", power: 0.62, armour: 4.8, limit: 180 },
   65: { difficulty: "normal", power: 0.7, armour: 0.7, limit: 240 },
-  66: { difficulty: "normal", power: 0.88, armour: 3.0, limit: 180 },
-  67: { difficulty: "normal", power: 0.92, armour: 2.7, limit: 180 },
+  66: { difficulty: "normal", power: 0.86, armour: 3.0, limit: 180 },
+  67: { difficulty: "normal", power: 0.9, armour: 2.7, limit: 180 },
   68: { difficulty: "normal", power: 0.94, armour: 2.95, limit: 180 },
-  69: { difficulty: "normal", power: 1.05, armour: 2.35, limit: 180 },
+  69: { difficulty: "normal", power: 1.02, armour: 2.35, limit: 180 },
   70: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
 };
 /** Party scaling, and the cap on fighters on the court. */

@@ -86,8 +86,8 @@ export const ASCENDANT_CRAGMUFF = {
   reviverBonus: 2.4,
   /** Openings: pillar pause, and the stagger window (× the tier's windows). */
   pillarPause: 1.2,
-  /** Chapter 3's cracked core: no bonus (normal Cragmuff: 1.2). */
-  crackedCore: 1,
+  /** Chapter 3's cracked core: hits on it count this much, as in the raid. */
+  crackedCore: 1.2,
 } as const;
 
 /** Ascendant Cragmuff's attack order for a chapter. */
@@ -590,7 +590,7 @@ export const ASCENDANT_SNOOZAKU = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.7, 0.63, 0.55],
+  cadence: [0.82, 0.75, 0.65],
   /**
    * Alone: seconds between attacks × this as well (the raid's own solo
    * rhythm applies first), and a dream lasts this long (the raid: 13 s).
@@ -1004,7 +1004,7 @@ export const ASCENDANT_LUMIWICK = {
    * then a storm: with an even beat most lone climbs ended in the middle
    * chapter, over half its health left (29 Dec 2026).
    */
-  cadence: [1.3, 1.27, 0.78],
+  cadence: [1.44, 1.42, 0.82],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
