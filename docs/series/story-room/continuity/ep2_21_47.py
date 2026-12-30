@@ -23,7 +23,7 @@ shot('21',A+', level, near','Cindrake, box, Mossloth','It hears something in the
  end={'Cindrake':dict(pose="kneels, leans over the box's end, one ear low",eyes='open, on the box',mood='listening, brows level'),'Mossloth':dict(eyes='wide open, ahead',mood='listening')})
 shot('22',A+', the same, drawn back a little','Cindrake, box, Mossloth; Voltkit at the right edge (ear, one mitt)','It knocks. Everybody freezes.','"It answers! And nobody dares to move."',
  end={'Voltkit':dict(pose='stands stock still, one foot forward',paws='right: half raised; left: hangs',eyes='on the box',mood='frozen'),'Pyranda':dict(eyes='on the box',mood='afraid, brows up in the middle')})
-shot('23',A+', near','Cindrake, box, Mossloth','It has its own explanation.','"It thinks the box is butter. Wrong!"',
+shot('23','MEND: the same picture as 22 goes on, no cut nearer','Cindrake, box, Mossloth; Voltkit at the right edge (ear, one mitt), not a hair moves','It has its own explanation.','"It thinks the box is butter. Wrong!"',
  end={'Cindrake':dict(pose="leans over the box, nose a finger from the 9",eyes='on the 9',mood='stern, brows down'),'Mossloth':dict(eyes='half open, ahead',mood='calm')})
 shot('24',A+', wider','Cindrake, box, Mossloth; Voltkit from the right edge','Angry butter belongs in the oven, at once.','"Oh no, the oven! Stop it!"',
  end={'Cindrake':("NEW, in the picture: leaps over the lid 0 to 0.35, lands behind the box at its door end, off 0.4. (Today it changes ends unseen between 23 and 24.)",dict(x=7.0,face='oven',pose="runs, bent, behind the box's door end",paws='both on the end, spoon in the left fist, the one toward us: it changes over in the leap',eyes='on the oven',mood='set on it, brows down')),

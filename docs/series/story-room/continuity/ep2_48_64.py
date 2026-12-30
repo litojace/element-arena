@@ -24,7 +24,7 @@ shot('49',B+', near','Voltkit; bag and small cake behind it','A month ago... it 
 shot('50',B+', near','Pyranda, box','Caught. And its paws are full, so it hides behind them.','"It DID eat it!"',
  {'Pyranda':('box up 0.1 to 0.5, down to the ears 1.9',dict(face='door',pose='stands, face behind the box, only ears out',paws='both under the box',eyes='behind the lid, on Voltkit',mood='caught')),'box':dict(pose='held up before its face, 9, lid shut')})
 shot('51',B+', a little wider','Pyranda from behind, Mossloth, box, bag','Its arms are tired. The box goes back to the one that leans on it.','"Still 9."',
- {'Pyranda':('carries it two steps to the bench end, sets it down 0.6; takes the bag beside it 1.3',dict(x=11.2,y=-2.4,face='sacks',pose='stands',paws='both round the bag',eyes='on the bag',mood='relieved')),
+ {'Pyranda':('carries it two steps to the bench end, sets it down 0.6; takes the bag right beside it 1.3; MEND: never goes past the box to the right, whole all the time; two steps back to the left by 1.9',dict(x=11.2,y=-2.4,face='sacks',pose='stands',paws='both round the bag',eyes='on the bag',mood='relieved')),
  'box':('set down on the bench end in sight, 9 to us from 0.8',dict(x=9.6,y=-.3,on='bench',face='number to the door side',pose='still, 9, lid shut')),
  'bag':('taken from the bench in sight 1.3',dict(x=11.2,y=-2.4,on="Pyranda's paws")),
  'Mossloth':("steps up to it 0.2 to 0.6 and stands with its back against it, as always",dict(x=10.2,y=-.9,face='door',pose="stands, back against the box's sacks side corner",eyes='half open, ahead')),
@@ -38,15 +38,17 @@ shot('54',B+', nearer','Cindrake','It liked him, he was polite.','"TOO MANY ARMS
 shot('55',B+', wide','all, left to right: Pyranda, Mossloth, box, Voltkit, Cindrake','It points to where he went.','"They are looking at something. What?"',
  {'Cindrake':('spoon points 0.2, chewing stops',dict(x=11.8,y=1.7,face='cupboards',paws='right: spoon, pointing up to the wall by the ceiling; left: hangs',eyes='on the wall',mood='it dawns on it')),'spoon':dict(x=11.8,y=1.7),
  'Pyranda':('head turns 0.5 to 1.0',dict(eyes='on the wall')),'Mossloth':('head turns, last',dict(face='cupboards',eyes='half open, on the wall')),'Voltkit':('head turns',dict(face='cupboards',eyes='on the wall',mood='afraid, brows up'))})
-shot('56',A+', wide, from behind them','from left to right: box on the bench end, Mossloth right against it, Voltkit behind, Pyranda near us, Cindrake furthest right; wall and ceiling full of ink','They see it now: too many trails for one.','"How many arms does it HAVE?"',
+shot('56',A+', wide, from behind them','from left to right: box on the bench end, Mossloth right against it, Pyranda, Voltkit, Cindrake furthest right, a step between them, nobody behind anybody; wall and ceiling full of ink','They see it now: too many trails for one.','"How many arms does it HAVE?"',
  {'ink':('one trail still runs, to 2.2, and its tip points at the bench',dict(on='ceiling, wall, cupboards',pose='many trails from a hole in the beam; the longest ends a hand above the bench')),
- 'Mossloth':("must stand AT the box here (in the cut it stands two steps off, right of Pyranda: 51 and 60 show it against the box)",dict())})
+ 'Mossloth':("must stand AT the box here (in the cut it stands two steps off, right of Pyranda: 51 and 60 show it against the box)",dict()),
+ 'Cindrake':('MEND: goes on toward the trail, two steps to the right, 0 to 0.5',dict(x=13.2)),'spoon':dict(x=13.2),
+ 'Voltkit':('MEND: follows it, 0.1 to 0.6, and stands clear of Pyranda',dict(x=12.2))})
 shot('57','the same as 56','the same','Somebody puts the lights out, one after the other, toward them.','"Not the last one. Please."',
  {'light':('lamps 0.2, 0.7, 1.2, the last 1.7',dict(pose="dark; only Pyranda's tail and Cindrake's flame glow, very low")),'Cindrake':('its flame shrinks with the last lamp',dict(pose='stands, flame low',eyes='on the last lamp',mood='afraid, brows up in the middle')),
  'ink':('NEW, heard as the last lamp goes: something wet slides over marble, and stops',dict(on='ceiling, wall, cupboards, bench',pose='many trails; one now lies along the bench from the oven to the box')),
  'Pyranda':dict(eyes='on the last lamp'),'Voltkit':dict(eyes='on the last lamp'),'Mossloth':dict(eyes='half open, on the last lamp')})
 shot('58',B+', dark','only eyes, left to right: Pyranda, Mossloth, Voltkit, Cindrake','They huddle and turn their backs to the bench.','"Of course not, Mossloth!"',
- {'Pyranda':('NEW, heard 0 to 0.2: small feet turn round in the dark; eyes open 0.2',dict(face='door',eyes='open, to us, wide')),'Mossloth':('its eyes were never shut',dict(face='door',eyes='half open, ahead')),'Voltkit':('eyes open 0.2',dict(face='door',eyes='open, to us, wide')),'Cindrake':('eyes open 0.2',dict(face='door',paws='right: spoon, hanging; left: hangs',eyes='open, to us, wide'))})
+ {'Pyranda':('NEW, heard 0 to 0.2: small feet turn round in the dark; eyes open 0.2',dict(face='door',eyes='open, to us, wide')),'Mossloth':('its eyes were never shut',dict(face='door',eyes='half open, ahead')),'Voltkit':('MEND, heard: back to the others in the dark, 0 to 0.2; eyes open 0.2',dict(x=10.5,face='door',eyes='open, to us, wide')),'spoon':dict(x=11.8),'Cindrake':('MEND, heard: the same; eyes open 0.2',dict(x=11.8,face='door',paws='right: spoon, hanging; left: hangs',eyes='open, to us, wide'))})
 shot('59','the same as 58','only eyes; the place of the box, between Mossloth and Voltkit, is black','Somebody writes, right between them.','"Who is that? They are all looking!"',
  {'box':('heard: chalk 0.45 to 1.25 and 1.65 to 2.45, from its place',dict(pose='still, 8, lid shut')),'Pyranda':('eyes slide 0.7; at 2.6 they look at each other',dict(eyes='on Voltkit')),'Voltkit':('the same',dict(eyes='on Pyranda')),'Cindrake':('the same',dict(eyes='on Voltkit'))})
 shot('60',B+', near','Mossloth, box, the ink on the bench','A little light, and one new thing.','"EIGHT!"',

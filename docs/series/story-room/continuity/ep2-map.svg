@@ -318,10 +318,14 @@
 <circle cx="716" cy="165" r="7" fill="#6b4423"/><text x="694" y="153" fill="#6b4423" font-weight="bold">box</text>
 <polyline points="817,237" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="817" cy="237" r="7" fill="#a03a1c"/><text x="795" y="259" fill="#a03a1c" font-weight="bold">Pyranda</text>
-<polyline points="773,138" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="773,138 880,138 773,138" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="773" cy="138" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="880" cy="138" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
 <circle cx="773" cy="138" r="7" fill="#e0a800"/><text x="751" y="160" fill="#e0a800" font-weight="bold">Voltkit</text>
 <polyline points="754,186" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="754" cy="186" r="7" fill="#7a8a4e"/><text x="732" y="208" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="855,97" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="855,97 943,97 855,97" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="855" cy="97" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="943" cy="97" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
 <circle cx="855" cy="97" r="7" fill="#e8501e"/><text x="833" y="85" fill="#e8501e" font-weight="bold">Cindrake</text>
 </g></svg>
