@@ -222,7 +222,8 @@ Three rules for every land (the first two from the lead, 29 Dec, on the Vale):
   each: no crown comes out of a roof, none is cut by a dome. One loop places
   the whole row (`far_row` in `promenade/ground.py`), never one loop for the
   houses and another for the trees. Only what is one mass, a wood or a town,
-  overlaps.
+  overlaps. A tree the layout sets right behind another thing moves aside with
+  `stand_apart` (`apart.py`).
 
 To model another land: make its folder, name it in `inputs.ts` (`LAND_OF`,
 `TURNING`) and the canvas painter's `MODELED` (`paint/build.ts`), and run
