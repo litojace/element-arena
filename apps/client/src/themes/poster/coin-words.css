@@ -25,7 +25,9 @@
   margin: -0.2em 0.3em -0.2em 0;
   vertical-align: -0.115em;
 }
-/* (Smaller on the tag, clear of its edges.) */
+/* (Smaller where room is tight: on the tag, clear of its edges, and under a
+   medal's title in the results, clear of its letters.) */
+:root[data-ui="poster"] .rx-moments .coin-words .ui-coin,
 :root[data-ui="poster"] .plaza-layer .pz-catch-card em .coin-words .ui-coin {
   width: 1.1em;
   height: 1.1em;
