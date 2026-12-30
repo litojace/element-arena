@@ -1,8 +1,8 @@
 shot	from	who	wants	face	body
-1	1.1	Voltkit	to get away	flat: mouth a line, eyes to us	hangs, feet off the ground
+1	0.45	Voltkit	to get off that tail	eyes shut, teeth, then flat: mouth a line, eyes to us	feet run on the air, springs back
 2b	1.5	Voltkit	to be up there	exhausted: eyes shut, mouth open	leans on the sill
-3	0.4	Voltkit	the last door	cheerful again	hops
-4	0	Pyranda	not to climb another step	worn out: eyes squeezed shut	four pulls on its belly
+3	0.15	Voltkit	the last door	overjoyed: open mouth with its line	leaps, lands in the knees, both mitts up
+4	0	Pyranda	not to climb another step	worn out: eyes squeezed shut	opposite arm and leg, belly on the floor, gives way
 5	0	Pyranda	to be sure that nothing came after them	afraid: inner brows up	looks past its shoulder into the dark
 6	0	Voltkit	not to have to look	sure: smile	back to the doorway
 7	0	Pyranda	Voltkit to think it through	worried: inner brows up	legs drawn in
@@ -14,21 +14,21 @@ shot	from	who	wants	face	body
 14	0	Coilemur	them to stay	beams; "nobody ever stays" a hair softer	stands on tiptoe
 16	0	Pyranda	to know what happened to the others	worried: inner brows up	swallows
 17	0	Coilemur	them nearer	sweet, blank	tilts its head
-18	0.6	Voltkit	to keep the box	alarmed: eyes round, mouth open	holds on with both mitts, sails
+18a	0.6	Voltkit	that not to be true	uneasy: eyes up, then right, mouth small	stands stiff, goggles creep
+18	0	Voltkit	to keep the box	alarmed: eyes round, mouth open	heels dug in, slides, sails
 19	0	Voltkit	to get loose	straining, then alarmed: inner brows up	pulls, feet kick
 20	0	Coilemur	to be believed	the sweetest smile	mitts up, empty
 21	0.2	Coilemur	a reason for them to stay	happy, it dawns on it	leans in to the tag
 21	0	Voltkit	to get loose without being rude	a polite smile that goes at "...till I open it?": then inner brows up, mouth small	turns its head away from Coilemur, one foot kicks
 22	0	Pyranda	to end this, politely	firm: mouth a line	one step out to the front
 23	1.4	Coilemur	forever	shining	lights up, slowly
-24	0	Voltkit	to be gone	alarmed: eyes round, inner brows up; the mouth says "Run", no smile before or after	feet already going
+24	0	Voltkit	to be gone	alarmed: eyes round, inner brows up; whispers "Run", no smile before or after	feet already going
 24	0	Pyranda	to be gone too	afraid: eye wide, inner brows up, mouth uneven, no smile	one foot back, ears flat
 25	0	Voltkit	the stairs	set on it: brows down, teeth together or mouth open for breath, no smile	bent forward, both mitts on the box
 25	0	Pyranda	them all to be faster	afraid: inner brows up	waves "hurry"
 26	0	Voltkit	the handle	straining: teeth	runs on the spot
+26b	0.3	Coilemur	to know what its tail is doing	surprised, then a smile	half its face at the edge, tail spins
 27	0.55	Voltkit	to be anywhere else	flat: mouth a line	hangs
-28	0	Voltkit	another way out	set on it: brows down, mouth open for breath, no smile	ducks under the washing
-29	0.8	Coilemur	its guest to be warm	touched	cocoa into the mitt
 30	0	Coilemur	this night never to end	tears of joy; each "Ow" goes over the face	hops from foot to foot
 30	0	Pyranda	it to let go of Voltkit	desperate: inner brows up	strews the coals, winces with every "Ow"
 31	0.9	Voltkit	not to have stepped there	uh-oh: eyes down, mouth small	feet planted
@@ -39,18 +39,22 @@ shot	from	who	wants	face	body
 37	0	Coilemur	them not to go	sad: inner brows up	chin on the lid
 39	1.4	Pyranda	that to have been the rain	afraid: inner brows up	looks up, then to us
 40	0	Coilemur	to be wrong for once	sad: inner brows up	both mitts on the box
-41	0.2	Voltkit	to say something that is true	awkward: eyes away	scratches under the hat
+42	0	Voltkit	to say something that is true	awkward: eyes away	scratches under the hat
 42	0.5	Mossloth	it not to sit alone	calm	walks past, sits down
 44	0	Coilemur	somebody in there who stays	in awe: mouth open	leans in
 45	0.6	Pyranda	it to have something nice	gentle; one long look at the chestnut	holds it out
-46	0	Voltkit	to go on, and to stay	torn, then gives in: a sigh	foot taps, stops
-49	0.5	Pyranda	it still to be an 8	horrified: inner brows up	bends over the lid
+46	0.4	Coilemur	one more minute with them	hopeful: inner brows up, eyes up only at the end	shoulders narrow, tail quite still
+46	2.4	Voltkit	to go on, and to stay	torn, then gives in: a sigh	foot stops, shoulders down, sits
+49	0.5	Pyranda	to have watched well	drowsy: lids heavy, content	sits upright, yawns
+49	1.7	Pyranda	it still to be an 8	horrified, slowly: lids up, inner brows up	ears stand, to the box, bends over the lid, looks round
 50	0	Pyranda	to be believed	horrified; "once" smaller	both mitts out
 51	0	Coilemur	to do it right this time	brave: eyes shut, smile	lets everything go
+51	1.05	Voltkit	its five minutes	sleepy, quite serious: one eye	sits where it dropped
 52	0	Coilemur	them to come back	smiles, eyes wet	gives the box with both mitts
-53	0	Voltkit	to give something back	shy	hat back on
+53	0.6	Voltkit	to give something back	warm, then proud: chin up	hat back on, pulled straight
 54	0.3	Coilemur	to be hugged, now	bursting	tail shoots up
 57	0.4	Coilemur	to know who is there	surprised, NOT afraid	turns its head
 58	0.6	Shadopus	its badge, and no trouble	calm, tired	arm out, waits
 59	1.1	Coilemur	a guest who stays	the very same joy as in 14	hops
-60	0.9	Shadopus	to be let go	embarrassed: eye wide	eight arms round the pipe
+59b	1.0	Shadopus	its keys	eye down to them, begins to widen	heap still, keys stand out
+60	0.6	Shadopus	to keep its keys, politely	worried, then embarrassed: eye wide	slides, seven arms round the pipe, one round the keys

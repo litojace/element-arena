@@ -1,7 +1,7 @@
 # Episode 4, asked the twelve questions of episode 3
 
 By the council, December 30, 2026 (PT), from the [script](episode-4-script.md), the [timing](episode-4-timing.md) and the
-[picture sheet](episode-4-picture-by-picture.md). No picture has been judged. Episode 4 is on hold; nothing here is urgent.
+[picture sheet](episode-4-picture-by-picture.md). No picture has been judged. Episode 4 is on hold; it takes this when it goes on. Written into the [timing](episode-4-timing.md) since.
 The questions are in [script-rules.md](script-rules.md), "Every action has its steps". 5.2 s are free under 179.0; this uses 2.6: **176.4 s.**
 
 | Asked of episode 3                 | Episode 4                                                                                                                                                                                                                                                                       | Must or could |

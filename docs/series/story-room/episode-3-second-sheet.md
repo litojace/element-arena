@@ -49,21 +49,27 @@ Who has seen that needs no note, with the sound off too.
 - **61, the cab further down. 1.2 s.** After "…Oh, no." nobody wants to look away, and 55 has shown the 7.
 - **41 and 48 go into their neighbors:** the scratching happens in 42, the morning comes in 47b.
 
-## Length: 178.83 s, limit 179.0
+### If the owner wants the ghost back
+
+It costs 2.2 s, not 4, because the line goes home with it: **28 in 0.9** (under the washing, the sheet comes along), **29 in 2.5** (the ghost, stuck on the
+tail **in sight**, the mug in its mitt, "You came BACK!"), and 33 goes back to 1.6 without a line. Paid by 8 (1.1; the door is heard at 9), 26b (0.9; the spin
+then opens 27 and 29) and 2b (0.2). The hop home at the end of 27 falls away. Length the same, 178.93 s.
+
+## Length: 178.93 s, limit 179.0
 
 | Shot | Was  | New     |     | Shot | Was | New     |     | Shot | Was  | New     |
 | ---- | ---- | ------- | --- | ---- | --- | ------- | --- | ---- | ---- | ------- |
-| 1    | 3.00 | **3.7** |     | 18a  | new | **1.2** |     | 44   | 4.50 | 4.1     |
+| 1    | 3.00 | **3.7** |     | 18a  | new | **1.2** |     | 44   | 4.50 | 4.0     |
 | 2b   | 4.10 | 3.3     |     | 18   | 1.8 | **2.2** |     | 45   | 2.20 | 2.0     |
-| 3    | 1.90 | **2.2** |     | 20   | 3.7 | 3.6     |     | 46   | 3.10 | **4.7** |
+| 3    | 1.90 | **2.0** |     | 20   | 3.7 | 3.6     |     | 46   | 3.10 | **5.1** |
 | 5    | 4.00 | 3.9     |     | 24   | 1.1 | **1.6** |     | 47   | 2.20 | 2.1     |
 | 6    | 4.70 | 4.5     |     | 26b  | new | **0.9** |     | 47b  | 2.20 | **2.4** |
 | 7    | 2.40 | 2.3     |     | 28   | 1.2 | out     |     | 48   | 1.50 | out     |
 | 9    | 4.20 | 4.1     |     | 29   | 3.0 | out     |     | 49   | 1.40 | **3.6** |
-| 10   | 2.20 | 2.1     |     | 30   | 6.2 | 6.1     |     | 50   | 6.60 | 5.9     |
-| 12   | 2.40 | 2.2     |     | 33   | 1.4 | **2.8** |     | 51   | 1.40 | **3.0** |
-| 13   | 2.00 | 1.9     |     | 35   | 2.9 | 2.4     |     | 52   | 3.30 | 3.1     |
-| 14   | 3.70 | 3.6     |     | 36   | 2.0 | 1.9     |     | 53   | 4.00 | **4.5** |
+| 10   | 2.20 | 2.1     |     | 30   | 6.2 | **6.3** |     | 50   | 6.60 | 5.9     |
+| 12   | 2.40 | 2.2     |     | 33   | 1.4 | **2.8** |     | 51   | 1.40 | **3.2** |
+| 13   | 2.00 | 1.9     |     | 35   | 2.9 | 2.3     |     | 52   | 3.30 | 3.1     |
+| 14   | 3.70 | 3.6     |     | 36   | 2.0 | 1.9     |     | 53   | 4.00 | **4.2** |
 | 15   | 1.70 | **2.4** |     | 37   | 1.8 | **1.9** |     | 54   | 1.20 | **1.3** |
 | 16   | 3.60 | 3.5     |     | 38   | 1.8 | **2.3** |     | 56   | 1.50 | 1.4     |
 | 17   | 3.20 | 3.1     |     | 39   | 1.8 | 1.7     |     | 58   | 5.40 | **5.9** |
@@ -73,11 +79,11 @@ Who has seen that needs no note, with the sound off too.
 |      |      |         |     |      |     |         |     | 61   | 1.20 | out     |
 |      |      |         |     |      |     |         |     | 62   | 8.47 | 8.03    |
 
-All others as they are in `plan/cut.ts`. The seven new takes are counted at the longest they may be; what they leave
-over goes to 49 first. If they run longer: 8 goes (1.1 s), and its door is heard at the start of 9.
+All others as they are in `plan/cut.ts`. **The seven takes are recorded** (December 30, chosen by measure, not heard by us) and counted
+as they are: 0.90 (3), 0.56 (24), 2.08 and 2.09 (46), 1.97 (51), 3.06 (53), 1.27 (60). They start at 3 0.55 · 24 0.6 · 46 0.4 and 2.75 · 51 1.1 · 53 0.6 · 60 1.35.
 
 **Line starts that move:** 5 0.15 · 6 0.15 · 12 0.45 · 14 0.1 · 17 0.25 · 33 0.85 ("You came BACK!") · 40 0.25 ·
-44 0.15 and 2.3 · 50 0.2 and 3.65 · 52 0.35 · 58 2.2 · 59 1.15 · 60 1.35 and 3.6.
+30 0.3 · 44 0.15 and 2.2 · 50 0.2 and 3.65 · 52 0.35 · 58 2.2 · 59 1.15 · 60 1.35 and 3.6.
 
 ## The twelve places
 
@@ -99,10 +105,10 @@ to us. Its tail comes out in front, straight to the left, across half the pictur
 
 27 is the same place, seen by the same camera: whoever remembers 1 says "that is the beginning!"
 
-### 3 · 2.2 s and 4 · 5.0 s. Arrival, and the crawl
+### 3 · 2.0 s and 4 · 5.0 s. Arrival, and the crawl
 
 **3:** nearer than now (Voltkit a quarter of the picture wide). 0 the door bangs; 0.15 it leaps out over the sill; lands 0.45,
-knees bend, the box on its head hops once and settles; 0.55 both mitts up, **"We made it!"**; 1.7 to 2.2 it stands, breathes hard, looks back for the others.
+knees bend, the box on its head hops once and settles; 0.55 both mitts up, **"We made it!"**; 1.5 to 2.0 it stands, breathes hard, looks back for the others.
 
 **4:** Voltkit doesn't bounce on the spot any more. It walks two steps, turns, waits, one foot tapping, and at "floors" its smile gets smaller. The picture belongs to Pyranda:
 
@@ -146,7 +152,7 @@ We take "Run." and not "Forever?": it is what its mouth already said, and it is 
 - **26:** as it is: the handle, a hair's breadth.
 - **26b · 0.9, new, near:** the tail alone against the bricks, the tight wire from its tip out to the left. 0.15 the tip begins to turn, 0.3 the stripes run, the wire gets shorter. At the right edge half of Coilemur's face, surprised: it didn't do that. 0.7 it smiles.
 - **27 · 2.6:** the camera of 1. In from the left, thunk 0.35 with everything as in 1, only shorter. Then the towel, both mitts, ruffling the head; the ears bend under it. "You're back!"
-- **30 · 6.1:** without ghost and mug. Voltkit hangs on the tail with box and towel, and **every hop of Coilemur's shakes it up and down**, a moment later than the hop. Pyranda as before. After the last "Ow!", 5.7: feet against the tail, pop, off with the box; the towel stays in the air and falls.
+- **30 · 6.3:** without ghost and mug. The last 0.2 of 27: Coilemur turns to its door and hops off, its guest on its tail; 30 begins inside that hop, at the door. Pyranda strews the coals from the first frame, 0 to 0.25; the line starts at 0.3. Voltkit hangs on the tail with box and towel, and **every hop of Coilemur's shakes it up and down**, a moment later than the hop. Pyranda as before. After the last "Ow!", 6.0: feet against the tail, pop, off with the box; the towel stays in the air and falls.
 - **31, 32:** as they are, the wire seen in both.
 - **33 · 2.8:** 0 to 0.3 the tail spins, the box comes and sticks, clunk; 0.3 to 0.6 the ball comes, soft: the fur squashes and swells again. 0.75 the hat, from above, carefully. 0.85 **"You came BACK!"** 2.5 the hat slips a finger's width. Voltkit: flat, a line.
 - **34:** the bolt runs along the wire into the tip, along the stripes, and out into the sign: one sees the way it takes.
@@ -161,15 +167,15 @@ The four are cast by the four, from the same drawing at the same moment. Never a
 
 38 is 2.3 long: four that move need a second to be seen moving before one is seen that doesn't. It is dark violet brown on brick now; the flame's side a little lighter, so that the hat, the ears and the two tips read at 300 px.
 
-### 46 · 4.7 s. Five minutes
+### 46 · 5.1 s. Five minutes
 
-| Time       | What                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 0 to 0.7   | Three sit, one stands. Voltkit's foot taps; it looks at the stairs                                                        |
-| 0.5 to 2.2 | Coilemur, chestnut in both mitts, doesn't look up: **"Stay? Just a little?"** At the end the eyes come up, and stay there |
-| 2.2 to 2.7 | The foot stops. Voltkit looks at the tail: it lies still. It doesn't pull                                                 |
-| 2.6 to 4.4 | It breathes out, shoulders down. **"…Fine. Five minutes."** On "Five" it is already sitting down                          |
-| 4.4 to 4.7 | The tail lays itself round it, slowly, like a blanket                                                                     |
+| Time         | What                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| 0 to 0.6     | Three sit, one stands. Voltkit's foot taps; it looks at the stairs                                                        |
+| 0.4 to 2.48  | Coilemur, chestnut in both mitts, doesn't look up: **"Stay? Just a little?"** At the end the eyes come up, and stay there |
+| 2.4 to 2.8   | The foot stops. Voltkit looks at the tail: it lies still. It doesn't pull                                                 |
+| 2.75 to 4.84 | It breathes out, shoulders down. **"…Fine. Five minutes."** On "Five" it is already sitting down                          |
+| 4.6 to 5.1   | The tail's tip comes along the floor, in front of box and Mossloth, and lies down on its feet, slowly, like a blanket     |
 
 47: all asleep at once, that stays the laugh. **Breath:** four at four speeds, Mossloth slowest; Voltkit's snore lifts the hat's ball. Pyranda sits upright, eyes shut, the bubble grows and shrinks.
 
@@ -179,23 +185,24 @@ The four are cast by the four, from the same drawing at the same moment. Never a
 
 **49 · 3.6:** near. Box and 7 in the picture from the first frame, sharp, the 7 clear of everybody.
 
-| Time       | Pyranda                                                                                   | Wants              |
-| ---------- | ----------------------------------------------------------------------------------------- | ------------------ |
-| 0 to 0.5   | Asleep, upright. The bubble pops                                                          | to sleep           |
-| 0.5 to 1.0 | One eye half open, then the other. They fall shut again. A yawn, its mouth small          | five more minutes  |
-| 1.0 to 1.4 | Its eyes pass over the box, content, and away: all as it should be                        | to have done well  |
-| 1.4 to 1.7 | They stop. The head stays where it is                                                     |                    |
-| 1.7 to 2.1 | Back to the box. Lids go up, slowly, then all at once. The ears stand. The flame jumps up | not to be right    |
-| 2.1 to 2.7 | It leans in, nose almost at the 7; one mitt taps the air, once, twice: it counts          | to have miscounted |
-| 2.7 to 3.3 | It looks round: Mossloth, Coilemur, Voltkit. All asleep. Nobody can have done it          | somebody to blame  |
-| 3.3 to 3.6 | To us. Inner brows up, breath in                                                          |                    |
+| Time         | Pyranda                                                                                   | Wants              |
+| ------------ | ----------------------------------------------------------------------------------------- | ------------------ |
+| 0 to 0.5     | Asleep, upright. The bubble pops                                                          | to sleep           |
+| 0.5 to 1.0   | One eye half open, then the other. They fall shut again. A yawn, its mouth small          | five more minutes  |
+| 1.0 to 1.4   | Its eyes pass over the box, content, and away: all as it should be                        | to have done well  |
+| 1.4 to 1.7   | They stop. The head stays where it is                                                     |                    |
+| 1.7 to 2.1   | Back to the box. Lids go up, slowly, then all at once. The ears stand. The flame jumps up | not to be right    |
+| 2.1 to 2.5   | On all fours, quickly and softly, behind the box, so that the 7 stays free                |                    |
+| 2.5 to 2.85  | It bends over the lid, down to the 7; one mitt taps the air, once, twice: it counts       | to have miscounted |
+| 2.85 to 3.35 | It looks round: Mossloth, Coilemur, Voltkit. All asleep. Nobody can have done it          | somebody to blame  |
+| 3.35 to 3.6  | To us. Inner brows up, breath in                                                          |                    |
 
-**50:** the voice from 0.2, both mitts out, on "ONCE" they come together, small. **51 · 3.0:** Coilemur takes a breath and shakes its tail once, 0.4; spoon, umbrella, bucket, bell fall, 0.5 to 0.9; last of all Voltkit, who has slept on it, 1.0, plop, on its seat; the hat falls beside it. It opens one eye: 1.15 **"Is it… five minutes yet?"** Behind it the sun stands over the city. Nobody answers. Mossloth blinks.
+**50:** the voice from 0.2, both mitts out, on "ONCE" they come together, small. **51 · 3.2:** a small jump: all are up but Voltkit, which still sleeps on the tail; the quilt is folded. Coilemur takes a breath and shakes its tail once, 0.4; spoon, umbrella, bucket, bell fall, 0.5 to 0.9; last of all Voltkit, who has slept on it, 1.0, plop, on its seat; the hat falls beside it. It opens one eye: 1.1 **"Is it… five minutes yet?"** Behind it the sun stands over the city. Nobody answers. Mossloth blinks.
 
 ### 52 to 54. Ten minutes
 
 52: the tail lies flat on the floor, **still**, and Coilemur's eyes are on it: it takes care. "Come back," it holds the box out. "okay?" its mitts don't quite let go; then they do.
-53 · 4.5: 0 to 0.5 Voltkit has the box, looks at the hat on the floor, picks it up. 0.6 **"Next time, we'll stay longer."** It puts the hat on, 1.9 to 2.4, pulls it straight. "…**TEN** minutes!", chin up.
+53 · 4.2: 0 to 0.5 Voltkit has the box, looks at the hat on the floor, picks it up. 0.6 **"Next time, we'll stay longer."** It puts the hat on, 1.9 to 2.4, pulls it straight. "…**TEN** minutes!", chin up.
 54: Coilemur breathes in; the tail lifts from its root, wave after wave, and stands straight up, higher than the picture showed it all morning; the tip trembles. Voltkit is **not** pulled: the tail doesn't spin.
 
 ### 55. The cab

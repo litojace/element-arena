@@ -2,6 +2,8 @@
 
 By the council, December 29, 2026 (PT). How to read it, and the rule: [script-rules.md](script-rules.md), "Picture by picture". Every shot starts exactly where the last one ended; "End" names only what has changed, and how one sees it. Times: [the film's own list](continuity/ep3-times.md). Looked at: the stills and clips at `33cdc96b3`, and the places written in the film's own shot files. No newer whole cut than `9f1a5e270` exists; the notes in [episode-3-notes.md](episode-3-notes.md) that the film has mended since are not repeated here.
 
+**Renewed on December 30, 2026 (PT)** after the owner's notes: shots and times are those of [the second sheet](episode-3-second-sheet.md), which holds where the two differ. 28, 29, 41, 48 and 61 are gone, 18a, 26b and 59b are new. The lists of faults below are from the day before and name the old shots.
+
 **The map** is the film's own, `roof-map.ts`: first number along the roof to the right, second toward us, 1 = a champion's height. **The order and the sides count,** the distances may move.
 
 - **Camera F** looks from the front to the parapet: stairs and elevator = picture left, iron door = right.

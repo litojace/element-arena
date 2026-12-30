@@ -16,7 +16,7 @@ What follows for us:
 - **Must** means: a viewer misunderstands the story, somebody is missing or cut, a face says the opposite, or a rule of the owner is broken. Everything else is a **could**, and the film session decides about it alone.
 - **One answer to each piece.** No second list while the first is being worked on. The next look only ticks off the musts.
 - **The gates of the four below** all open at these two steps: script supervisor, screenwriter and director of photography at the draft; animation director, effects and sound at the scene.
-- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below), and each mark from its cause to the end of the scene ("Marks grow with what makes them", below), and the four questions "which hand?", "does the order flip?", "does it hang in the air?", "whose place is empty after the cut?" ("Every action has its steps", below).
+- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below), and each mark from its cause to the end of the scene ("Marks grow with what makes them", below), and the five questions "which hand?", "does the order flip?", "does it hang in the air?", "whose place is empty after the cut?", "can one see what does it?" ("Every action has its steps", below).
 - **Two fixed looks more, from episode 3:** an open door, lid or window has its thickness in every shot, seen from every side. A hat is whole at its brim, in every view, and clear of the goggles.
 - **Rules found while working** go into this file for the next episode. They don't reopen a locked scene.
 
