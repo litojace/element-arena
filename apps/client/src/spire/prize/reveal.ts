@@ -14,7 +14,7 @@ import { queueReveal } from "../../reward-reveal";
 import { petFollowsLine } from "../../screens/pets-view";
 import { openBought } from "../../screens/bought/bought-popup";
 import { playFighter, playPet } from "../../screens/bought/bought-stages";
-import { mountShopPreview } from "../../shop-preview";
+import type { ShopPreviewHandle } from "../../shop-preview";
 import { prizeMoment, type PrizeOwner } from "./moment";
 import { wonOn, wonPrizes } from "./won";
 
@@ -27,16 +27,36 @@ export interface PrizeWearer extends PrizeOwner {
   wearPetLook(id: string): Promise<void>;
 }
 
-/** Its drawing comes alive; Low graphics keeps the still one it opens with. */
-function play(modal: HTMLElement, item: SpireItem, low?: boolean) {
-  if (item.slot === "pet-look") return playPet(modal);
-  const fighter =
-      low || item.slot === "frame" ? undefined : mountShopPreview(modal),
-    stop = playFighter(modal, fighter);
+/**
+ * The live fighter over its still one. Loaded here, never with the page: it
+ * brings Phaser (scripts/verify-pwa.mjs), which a fight has loaded already.
+ */
+function playLive(modal: HTMLElement) {
+  let fighter: ShopPreviewHandle | undefined,
+    stop = playFighter(modal, undefined),
+    closed = false;
+  void import("../../shop-preview")
+    .then(({ mountShopPreview }) => {
+      if (closed) return;
+      fighter = mountShopPreview(modal);
+      stop();
+      stop = playFighter(modal, fighter);
+    })
+    .catch(() => {
+      // The still fighter stays: the prize can be worn without the live one.
+    });
   return () => {
+    closed = true;
     stop();
     fighter?.();
   };
+}
+
+/** Its drawing comes alive; Low graphics keeps the still one it opens with. */
+function play(modal: HTMLElement, item: SpireItem, low?: boolean) {
+  if (item.slot === "pet-look") return playPet(modal);
+  if (low || item.slot === "frame") return playFighter(modal, undefined);
+  return playLive(modal);
 }
 
 /** Puts it on; what to say once it is. */

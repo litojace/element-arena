@@ -354,6 +354,10 @@ test("several prizes are handed over one by one", async ({ browser }, info) => {
       await expect(
         page.locator(`.bought [data-preview-item="${id}"]`),
       ).toHaveCount(1);
+      // The live fighter came, loaded once the popup opened (reveal.ts).
+      await expect(
+        page.locator(".bought .shop-live-stage.is-ready"),
+      ).toHaveCount(1);
       await drawn(page);
       await expectTidy(page, id);
       await expectMarksWhole(page, id);
