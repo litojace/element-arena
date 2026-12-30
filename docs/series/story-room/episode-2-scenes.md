@@ -260,3 +260,39 @@ Looked at: the whole clip at 5 pictures a second; the opening eye, the cut 40 to
 **Good, leave it:** 40, the eye that opens in two goes; the pause between the two lines; the cut 40 to 41, clearly wider; 42, the spoon rocks twice, slides out, splinters after it; it falls on in 42b, faster and faster, until the bubble closes; 42b runs into 43 without a jerk; the paws go down when the spoon is let go; the clonk with the picture (10.2); 43b, a quiet breath, and the smoke comes late.
 
 **Tails:** Pyranda's lies on the floor, the flame moves; Cindrake's and Voltkit's lie. **Border 39 to 40:** places, box, floor and light agree. **Border 43b to 44:** works if the second must is mended; we look again with scene 8.
+
+## Scene 7, round 2, `6bb44cc40`: no must left
+
+Only 42b and 43 looked at, 5 to 14 pictures a second. Not heard.
+
+- **The box** stands flat on the floor, Pyranda's paw before it. It is set down while we look at the ceiling (42): fine. In 44 to 47 it isn't in the picture; when it is next seen it has to be where Pyranda is.
+- **Cindrake** looks at the spoon, gets up, brows down, first step. Now 44 follows.
+- The arms go up in time, the eyes go down with the bubble, 42b and 43 are one picture.
+
+**Could:** in the last 0.2 seconds the right edge cuts the ball at Voltkit's tail. Scoot a bit less, or start a bit further left.
+
+From us it can be locked, once the owner says yes.
+
+## Scene 8 (1:46.10 to 2:01.53, shots 44 to 47), round 1, `6bb44cc40`
+
+Looked at: the whole clip at 4 pictures a second; the leap at 20, Voltkit coming in at 7 to 8, the ink at 5; paws, spoon, nut and edges enlarged. Not heard, only measured. Times: clip, then film.
+
+**Must, one:**
+
+- **46, 10.77 to 11.33 (1:56.9 to 1:57.4): Voltkit's tail comes in first.** A white ball on a stalk slides in at the bottom left, then an ear; no face, no mitt. One doesn't see who that is. And the tail points at Cindrake; in 47 Voltkit looks at Cindrake and the tail is behind it. Simplest: leave Voltkit out of 46, it walks in at the start of 47 anyway, and there one sees its face at once. That also gives the ink its moment.
+
+**To check, a must if so:** 47, the ink. In 46 it runs down to the right of the window. In 47 the wall to the right of the window is seen up to the edge, and there is no ink. If its place is in the picture there, it has to be on it, longer than in 46.
+
+**Could:**
+
+- 44 to 45: the leap comes from nowhere: at 4.93 it walks, at 4.97 it flies, cut by the left edge. Bend its knees in the last 0.15 of 44, then one takes the leap along over the cut.
+- 45, 5.32 to 5.37: it turns round in one picture. Shut eyes and landing help; two pictures of front view between would be softer.
+- 45: the bag is as full after the bite as before. One nut less.
+- 47, 11.5: "So..." stands there about 0.4 before the voice (12.0). Together with the mouth.
+- 47: Cindrake only listens for two seconds. Head to one side at "box?".
+
+**Good, leave it:** 44, the flame shoots up on "OVEN" and goes down when the smell reaches the nose, first one sees the smell, then the face changes; the spoon in the same paw all the time; 45, the spoon lies in sight, the bite, the half nut on the cake; 46, wide and quiet, the ink grows and nobody looks; 47, the flour puffs up at each pat, and it gets yellow from it; the hop down with the spoon.
+
+**Tails:** Cindrake's lies on floor and bench and turns along; Voltkit's stands up beside it in 47. **Border 43b to 44:** right now.
+
+**The question on 55 to 56** (Cindrake 0.9 further to the right at the cut): yes. The view turns by a quarter, nobody can measure that. Three conditions: the order from left to right stays; the empty spoon stays in the same paw, hanging; and it is already walking in the first picture of 56, so that the way belongs to its steps. Nobody else moves at that cut.
