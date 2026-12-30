@@ -15,6 +15,7 @@ import { armSpots, measureLines } from "./measure-tremble";
 import { measureOrder } from "./measure-order";
 import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
+import { measureStands } from "./measure-stands";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
 import { captionFrom, piecesOf } from "./speech";
@@ -93,9 +94,13 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       next = Math.abs(t - last - 1 / FPS) < SAME && cut < last + SAME;
     if (!here && !next)
       for (let i = RUN_UP; i > 0; i--) {
-        const clock = t - i / FPS;
-        const seen = at + Math.max(clock, cut) - t;
-        figures.pose(clock - parts[index].breathLate, (id) => poseAt(seen, id));
+        const clock = t - i / FPS,
+          // (In a shot that goes on over two scenes, still in the first.)
+          then = partAt(parts, Math.max(clock, cut)),
+          poseThen = poseIn(then.index, await sceneOf(then.index));
+        figures.pose(clock - parts[index].breathLate, (id) =>
+          poseThen(then.local, id),
+        );
       }
     last = t;
     return {
@@ -230,6 +235,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureBuild(studio, built);
   }
+  /** How everybody in the frame at `t` holds themselves. */
+  async function stands(t: number) {
+    studio.built = [];
+    await draw(t);
+    const { built } = studio;
+    studio.built = undefined;
+    return measureStands(studio, built);
+  }
   /** Where the lines of everybody in the frame at `t` are. */
   async function lines(t: number) {
     studio.built = [];
@@ -244,6 +257,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       canvas,
       draw,
       lines,
+      stands,
       faces,
       joints,
       bands,

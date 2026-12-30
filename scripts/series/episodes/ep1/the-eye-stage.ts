@@ -1,10 +1,11 @@
 /** The camera backs away through the trees, and who looks down from them. */
 import { CAMPS_VIEW } from "./box-views";
-import { movedTail } from "../../engine/tail-moves";
+import { movedTail, tailBetween } from "../../engine/tail-moves";
 import { THE_EYE_TAILS } from "./tails";
 import { alive, blinks, seated } from "../../engine/acting";
 import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
+import type { MoveStage } from "../../../../apps/client/src/animation/champion-moves";
 import type { SceneScript } from "../../engine/scene";
 import type { SceneFilm, ScenePicture } from "../../engine/stage";
 import { bump, ease, mix } from "../../engine/time";
@@ -14,6 +15,8 @@ import { drawWatcher, type Look, type Smear } from "../../props/ink-eye";
 import { drawCloudShade } from "../../props/cloud-shade";
 import { MORNING, morningCast, morningThings } from "./morning";
 import { stumpBy } from "./road-things";
+import { NINE } from "./nine";
+import { GOGGLES_TURNED, STILL, voltkitsTail } from "./nine-stage";
 import { EYE } from "./the-eye";
 import { CAMP, CAMPS_PLACE } from "./the-road";
 
@@ -100,12 +103,25 @@ function lookAt(t: number): Look {
   };
 }
 
+/** How far each has let go of how the last scene left them. */
+const letsGo = (t: number) => ease(t, ...EYE.comesUp);
+/** Each breathes on as they did, and by and by at this scene's own pace. */
+function breathesOn(
+  s: MoveStage,
+  id: keyof typeof STILL,
+  t: number,
+  pace: number,
+) {
+  STILL[id](s, NINE.seconds + t, 1 - letsGo(t));
+  alive(s, t, pace, letsGo(t));
+}
+
 const voltkit = (t: number): Acting => ({
   facing: "down",
   mouth: "own",
   act(s) {
     seated(s, "voltkit");
-    alive(s, t, 3, 1);
+    breathesOn(s, "voltkit", t, 3);
     s.p.head.rotation += 0.1 * bump(t, 0.4, 2.4) - 0.1 * bump(t, 2.6, 4.6);
     s.shut(blinks(t, [0.9, 3, 6.4, 8.6, 12]));
   },
@@ -119,7 +135,7 @@ const pyranda = (t: number): Acting => ({
   only: ALL_PARTS.filter((part) => part !== "tail"),
   act(s) {
     seated(s, "pyranda");
-    alive(s, t, 2.4, 1);
+    breathesOn(s, "pyranda", t, 2.4);
     s.p.head.y += 2.2;
     s.p.head.rotation -= 0.05;
     s.p.ears.rotation = 0.16;
@@ -131,7 +147,7 @@ const mossloth = (t: number): Acting => ({
   mouth: "own",
   act(s) {
     seated(s, "mossloth");
-    alive(s, t, 1.3, 1);
+    breathesOn(s, "mossloth", t, 1.3);
     s.shut(blinks(t, [2.2, 6, 10.6], 0.42));
   },
 });
@@ -151,9 +167,14 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
             : p.id === "voltkit"
               ? {
                   ...p,
-                  tail: movedTail(THE_EYE_TAILS.voltkit, t, {
-                    sway: (then) => 3 * Math.sin(then * 1.9),
-                  }),
+                  turned: { flame: GOGGLES_TURNED * (1 - letsGo(t)) },
+                  tail: tailBetween(
+                    voltkitsTail(NINE.seconds + t),
+                    movedTail(THE_EYE_TAILS.voltkit, t, {
+                      sway: (then) => 3 * Math.sin(then * 1.9),
+                    }),
+                    letsGo(t),
+                  ),
                 }
               : p,
         ),

@@ -1,11 +1,17 @@
 /** Episode 1, the end: everything stops, and something looks. */
 import { endCards } from "../../engine/end-cards";
 import type { SceneScript } from "../../engine/scene";
-import { cut } from "../../engine/camera";
-import { NEARER } from "./nine";
+import { cut, goingOnFrom } from "../../engine/camera";
+import { NINE, NINE_IT_IS } from "./nine";
 import { BOX_ALONE } from "./the-road";
 
 export const EYE = {
+  /** They sit as the last scene left them (it was the same picture); Voltkit
+   *  has heard that whisper: his eyes go to the box, and he comes upright. */
+  looksDown: 0.2,
+  comesUp: [0.25, 0.8],
+  /** Until he looks up again. */
+  looksUp: 3.08,
   backs: 0.2,
   farBack: 3.7,
   /** Not a bird, not a leaf. */
@@ -61,7 +67,11 @@ export const THE_EYE: SceneScript = {
   lines: [],
   screams: [],
   faces: {
-    voltkit: [{ from: 0, mood: "worried" }],
+    voltkit: [
+      { from: 0, mood: "worried" },
+      { from: EYE.looksDown, mood: "worried", gaze: "down-right" },
+      { from: EYE.looksUp, mood: "worried" },
+    ],
     // (Its eyes go up to it, right over its head, and no further: it doesn't
     // dare lift that.)
     pyranda: [
@@ -74,7 +84,10 @@ export const THE_EYE: SceneScript = {
     ],
   },
   camera: [
-    { at: 0, until: 0, view: NEARER },
+    {
+      ...{ at: 0, until: 0 },
+      view: goingOnFrom(NINE.seconds, NINE_IT_IS.camera),
+    },
     { at: EYE.backs, until: EYE.farBack, view: FAR },
     cut(EYE.seesBox[0], BOX_ALONE),
     {

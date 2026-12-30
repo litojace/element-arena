@@ -28,6 +28,11 @@ export const cut = (at: number, view: View): CameraMark => ({
 
 /** A held camera still breathes by a pixel or two. */
 const DRIFT_PX = 3;
+/** By how much at `t`, in the set's units at that zoom. */
+const driftAt = (t: number, zoom: number) => ({
+  x: (wander(t, 1) * DRIFT_PX) / zoom,
+  y: (wander(t, 2) * DRIFT_PX) / zoom,
+});
 
 /** How much of the way to that mark is behind it, 0 to 1. */
 function shareGone(t: number, { at, until, steady, stops }: CameraMark) {
@@ -48,11 +53,15 @@ export function cameraAt(t: number, marks: readonly CameraMark[]): View {
       zoom: view.zoom * (mark.view.zoom / view.zoom) ** k,
     };
   }
-  return {
-    x: view.x + (wander(t, 1) * DRIFT_PX) / view.zoom,
-    y: view.y + (wander(t, 2) * DRIFT_PX) / view.zoom,
-    zoom: view.zoom,
-  };
+  const drift = driftAt(t, view.zoom);
+  return { x: view.x + drift.x, y: view.y + drift.y, zoom: view.zoom };
+}
+/** Where a scene's camera begins that goes on, on a clock of its own, in the
+ *  very picture `marks` have come to at `t`: not even a pixel aside. */
+export function goingOnFrom(t: number, marks: readonly CameraMark[]): View {
+  const { x, y, zoom } = cameraAt(t, marks),
+    drift = driftAt(0, zoom);
+  return { x: x - drift.x, y: y - drift.y, zoom };
 }
 /** Draw in the set's units from here on. */
 export function lookThrough(c: CanvasRenderingContext2D, v: View) {

@@ -71,16 +71,18 @@ const EAR_ROOTS: Partial<
   voltkit: { x: 21.4, y: -13.7, leans: 0 },
   pyranda: { x: 22, y: -36, leans: 0.42 },
 };
+/** What that says of each of the two. */
+export const eachEar = (turned: EarsTurned) =>
+  typeof turned === "number"
+    ? { left: { by: turned }, right: { by: turned } }
+    : turned;
 /** Both ears from the front, turned as told. The pen is at the neck. */
 export function layTurnedEars(studio: Studio, p: Placed, turned: EarsTurned) {
   const { c } = studio,
     size = studio.sizeOf(p),
     root = EAR_ROOTS[p.id];
   if (!root) throw new Error(`${p.id}: lay-parts.ts doesn't know its ears`);
-  const told =
-    typeof turned === "number"
-      ? { left: { by: turned }, right: { by: turned } }
-      : turned;
+  const told = eachEar(turned);
   for (const [half, side] of [
     ["left", -1],
     ["right", 1],

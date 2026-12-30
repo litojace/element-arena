@@ -85,7 +85,7 @@ const pyrandaAt = (t: number) => ({
 });
 const voltkitX = (t: number) =>
   mix(SLEEPER.x, SITS.voltkit.x, ease(t, ...NINE.edges));
-const voltkitsTail = (t: number) =>
+export const voltkitsTail = (t: number) =>
   movedTail(NINE_TAILS.voltkit, t, {
     sway: (then) => 3 * Math.sin(then * 1.9),
     cuts: NINE_IT_IS.cuts,
@@ -205,10 +205,12 @@ const lookingMossloth = (t: number): Placed => ({
     ? [arm(-1, otherUp(t), FRONT.shows), arm(1, mosslothsUp(t), FRONT.shrugs)]
     : undefined,
 });
+/** So far his goggles are askew, in radians, from his fright on. */
+export const GOGGLES_TURNED = 0.08;
 const lookingVoltkit = (t: number): Placed => ({
   ...sitting("voltkit"),
   x: voltkitX(t),
-  turned: { flame: 0.08 },
+  turned: { flame: GOGGLES_TURNED },
   tail: voltkitsTail(t),
   arms: heldUp(t, ownUp(t)),
 });
@@ -285,6 +287,36 @@ const atNumber = (t: number) =>
     1,
   );
 
+/** How each breathes here, awake. */
+const PACES = {
+  voltkit: 5,
+  pyranda: (t: number) => mix(4.6, 2.4, sinks(t)),
+  mossloth: 1.3,
+} as const;
+/** Voltkit breathes, and looks from one of them to the other. */
+function voltkitLooks(s: MoveStage, t: number, much = 1) {
+  // (His eyes go there first; the rest of him once that one has answered.)
+  const left = looksAtMossloth(t) * leansToSee(t) * much,
+    right = looksAtPyranda(t) * much;
+  alive(s, t, PACES.voltkit, much);
+  s.p.head.rotation += 0.05 * right - 0.1 * left;
+  // The whole of it leans over to lift a paw. (Less to Pyranda's side: an
+  // ear of its own is there.)
+  s.move(-4 * left, 0);
+  s.spin(0.03 * right - 0.06 * left);
+  s.p.ears.rotation = mix(s.p.ears.rotation, 0.04 * Math.sin(t * 9), much);
+}
+/** The next scene goes on in the same picture (the-eye-stage.ts): how each
+ *  still holds himself at `t` of this one's clock, `much` of it. */
+export const STILL: Record<
+  keyof typeof PACES,
+  (s: MoveStage, t: number, much: number) => void
+> = {
+  voltkit: voltkitLooks,
+  pyranda: (s, t, much) => alive(s, t, PACES.pyranda, much),
+  mossloth: (s, t, much) => alive(s, t, PACES.mossloth, much),
+};
+
 function voltkit(t: number, speaks: Speaks): Acting {
   if (!turned(t))
     return {
@@ -302,21 +334,12 @@ function voltkit(t: number, speaks: Speaks): Acting {
         );
       },
     };
-  // (His eyes go there first; the rest of him once that one has answered.)
-  const looksLeft = looksAtMossloth(t) * leansToSee(t),
-    looksRight = looksAtPyranda(t);
   return {
     facing: "down",
     mouth: speaks(t, "voltkit") ?? (t < NINE.sinks ? "eek" : "own"),
     act(s) {
       seated(s, "voltkit");
-      alive(s, t, 5, 1);
-      s.p.head.rotation += 0.05 * looksRight - 0.1 * looksLeft;
-      // The whole of it leans over to lift a paw. (Less to Pyranda's side: an
-      // ear of its own is there.)
-      s.move(-4 * looksLeft, 0);
-      s.spin(0.03 * looksRight - 0.06 * looksLeft);
-      s.p.ears.rotation = 0.04 * Math.sin(t * 9);
+      voltkitLooks(s, t);
       shakesHead(s, "voltkit", t);
       s.shut(blinks(t, [NINE.turns, 10.35, 12.4]));
     },
@@ -361,7 +384,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
     only: sinking(t) ? BUT_ITS_TAIL : ALL_PARTS,
     act(s) {
       seated(s, "pyranda");
-      alive(s, t, (at) => mix(4.6, 2.4, sinks(at)), 1);
+      alive(s, t, PACES.pyranda, 1);
       s.p.head.rotation +=
         -0.08 * pyrandaLooks(t) - 0.05 * sunk - 0.1 * reads(t);
       s.p.head.y += 2.2 * sunk + 1.8 * reads(t) - 0.6 * says;
@@ -377,7 +400,7 @@ const mossloth = (t: number): Acting => ({
   act(s) {
     if (!together(t)) return asleep(s, "mossloth", t, 0.9);
     seated(s, "mossloth");
-    alive(s, t, 1.3, 1);
+    alive(s, t, PACES.mossloth, 1);
     shakesHead(s, "mossloth", t);
     s.shut(
       blinks(t, [11.55, 12.65], 0.42) ||

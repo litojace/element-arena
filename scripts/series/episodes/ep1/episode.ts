@@ -49,7 +49,8 @@ const PARTS: readonly Part[] = [
   whole(SLOTH_TIME),
   whole(SECOND_STEP),
   { scene: NINE_IT_IS, from: NINE.opens, to: NINE.seconds },
-  whole(THE_EYE),
+  // (The same picture: it goes on from there.)
+  { ...whole(THE_EYE), goesOn: true },
 ];
 export const EPISODE_1 = joined(
   "ep1",

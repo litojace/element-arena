@@ -160,6 +160,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push(await film.lines(t));
         return seen;
       }, times),
+    /** How everybody in the picture holds themselves, at each of `times`. */
+    stands: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["stands"]>>[] = [];
+        for (const t of times) seen.push(await film.stands(t));
+        return seen;
+      }, times),
     /** How everybody is built, at each of `times`. */
     build: (times: number[]) =>
       page.evaluate(async (times) => {

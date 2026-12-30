@@ -71,7 +71,7 @@ const SAYS_X = { voltkit: 505, pyranda: 750, mossloth: 540 } as const;
  *  whole, where the last scene goes on from; and the one that answers last,
  *  alone, Voltkit past that picture's edge. */
 const ALL_THREE = { x: 1528, y: 656, zoom: 1.78 } as const;
-export const NEARER = { x: 1527, y: 664, zoom: 1.9 } as const;
+const NEARER = { x: 1527, y: 664, zoom: 1.9 } as const;
 const THIRD_PAIR = { x: 1318, y: 633, zoom: 5 } as const;
 
 export const NINE_IT_IS: SceneScript = {

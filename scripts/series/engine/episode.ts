@@ -15,6 +15,9 @@ export interface Part {
   /** So many seconds of it were put in later: whoever comes after breathes as
    *  if they were not there, so that a picture agreed on stays that picture. */
   putIn?: number;
+  /** The shot before goes on: there is no cut to the eye, so whoever is in the
+   *  picture comes out of that scene as it leaves them (check-seams.mts). */
+  goesOn?: boolean;
 }
 /** That part's place in the episode. */
 export interface PlacedPart extends Part {
@@ -121,7 +124,7 @@ export function joined(
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);
   if (twice) throw new Error(`${name}: two lines are called "${twice}"`);
   const cuts = placed.flatMap((p) => [
-    p.start,
+    ...(p.goesOn ? [] : [p.start]),
     ...(p.scene.cuts ?? [])
       .filter((t) => t > p.from && t < p.to)
       .map((t) => tidy(t + p.start - p.from)),
