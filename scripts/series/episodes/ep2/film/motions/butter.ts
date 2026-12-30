@@ -1,7 +1,7 @@
 /** Where the butter went, and who asked for a box: shots 44 to 55. */
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
 import { between } from "../../../../engine/skeleton";
-import { TAILS } from "../../../../engine/tail-poses";
+import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { pawsRise } from "../../cast/box-on-paws";
@@ -137,7 +137,8 @@ const patsItself: Motion = {
         voltkit: {
           ...{ anew: true, facing: "right", mood: "gentle", mouth: "small" },
           ...{ at: { ...ASKS_FROM, y: -way.along }, legs: way.legs },
-          ...{ floured: HALF_WHITE, tail: TAILS.low },
+          // (Its tail up in its curl: lying, the picture's edge would cut it.)
+          ...{ floured: HALF_WHITE, tail: tailOf("voltkit", "rests") },
           arms: both(SIDE.farHangs, SIDE.hangs),
           act(s) {
             way.act?.(s);

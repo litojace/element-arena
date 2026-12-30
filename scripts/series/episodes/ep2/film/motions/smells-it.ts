@@ -53,6 +53,9 @@ const rages: Motion = {
       up = ease(t, 0, 0.45),
       calm = ease(t, smells - 0.25, smells + 0.4),
       sinks = ease(t, smells, smells + SMELLS.sinks),
+      // (The paw is down before the spoon tips: wide of the body it would leave
+      // the picture.)
+      tips = ease(t, smells + 0.12, smells + 0.12 + SMELLS.sinks),
       opens = t > smells;
     if (t > FOLLOWS.side) {
       const way = goesAfterIt(t);
@@ -92,7 +95,7 @@ const rages: Motion = {
         spoon: {
           arm: "armL",
           turn:
-            mix(SPOON.up, SPOON.hangs, sinks) +
+            mix(SPOON.up, SPOON.hangs, tips) +
             7 * Math.sin(t * 11) * (1 - calm),
         },
         act(s) {

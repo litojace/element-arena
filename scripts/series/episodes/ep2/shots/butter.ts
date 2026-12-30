@@ -91,7 +91,7 @@ export const BUTTER = [
     ...SHUT,
     // (From further right: the cake stands beside what is said, not under it.)
     lens: seenAt(COMES_UP.y, 6800, {
-      ...{ feet: 1450, x: 410, up: 0.9, aside: -1.5 },
+      ...{ feet: 1450, x: 445, up: 0.9, aside: -1.5 },
     }),
     things: bagStays,
     who: [cindrake(44, { at: COMES_UP })],
