@@ -1,6 +1,6 @@
 /** The two against each other over the box: shots 1, 30, 31 and 33. The box
  *  goes on by one shove at a time, and only while Cindrake's legs push. */
-import { both, SIDE } from "../../../../engine/arm-poses";
+import { both, FRONT, SIDE } from "../../../../engine/arm-poses";
 import type { LegPose } from "../../../../engine/legs";
 import { tuckedLegs } from "../../../../engine/legs";
 import { TAILS } from "../../../../engine/tail-poses";
@@ -225,6 +225,8 @@ const againstAt = (m: Moment, t = m.t) => allOf(t, [LIGHT, HELD, harder(m)]);
 const boxAgainst = (m: Moment, t = m.t) =>
   AFTER_30 - ONE_SHOVE * againstAt(m, t);
 const GLIDE = { from: 0.02, turns: 0.42, until: 0.56, floor: 2.05 } as const;
+/** Three pictures of its way are its landing: half turned, low. */
+const COMES_ROUND = GLIDE.until - 0.11;
 /** Along the bench's front, past Cindrake, then up and round to the box's
  *  other end. */
 const glidesTo =
@@ -280,11 +282,21 @@ const stopTheBox: Motion = {
         t < GLIDE.until
           ? {
               ...{ anew: true, facing: "left", mood: "determined" },
+              // (It comes down turning in to the box, by way of us.)
+              ...(t > COMES_ROUND ? { facing: "down" as const } : {}),
               ...{ mouth: "flat", at: { ...now, up: ground } },
               lifted: Math.max(0, now.up - ground),
-              ...{ legs: tuckedLegs("left"), tail: TAILS.streams },
-              arms: both(SIDE.farReaches, SIDE.reaches),
+              ...(t > COMES_ROUND
+                ? { arms: both(FRONT.out), tail: TAILS.low }
+                : {
+                    ...{ legs: tuckedLegs("left"), tail: TAILS.streams },
+                    arms: both(SIDE.farReaches, SIDE.reaches),
+                  }),
               act(s) {
+                if (t > COMES_ROUND) {
+                  s.squash(1.08, 0.88);
+                  return;
+                }
                 leansBack(s, -20);
                 bows(s, -12);
                 s.squash(1.1, 0.92);

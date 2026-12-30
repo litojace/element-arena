@@ -14,7 +14,14 @@ import { withBag } from "../cast/with-bag";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Ready } from "../clips/clip";
 import { alongBench, fromFront, skimming } from "../clips/lenses";
-import { BOX_FIRST, MOSSLOTH, floor, onBench } from "../kitchen-map";
+import {
+  BOX_FIRST,
+  CINDRAKE_STANDS,
+  MOSSLOTH,
+  floor,
+  onBench,
+} from "../kitchen-map";
+import { STEPPED_BACK } from "./linked";
 import { posed } from "./posed";
 
 /** From here to the end the box is at Mossloth's back when it knocks. */
@@ -22,8 +29,8 @@ const BOX_AT = onBench(BOX_FIRST.x);
 const theBox = ({ box }: Ready) => [box(9, BOX_AT)];
 /** It leans over the box's left end, so that Mossloth has the other. */
 const LEANS_FROM = onBench(BOX_FIRST.x - 0.43);
-const cindrake = (shot: number, x: number): Actor => ({
-  ...{ id: "cindrake", at: onBench(x) },
+const cindrake = (shot: number): Actor => ({
+  ...{ id: "cindrake", at: CINDRAKE_STANDS },
   ...poseIn(CINDRAKE_LINES, shot),
 });
 const atTheBox = (shot: number): Actor => ({
@@ -40,7 +47,12 @@ const mossloth = (shot: number): Actor => ({
 const BEHIND_THE_BOX: readonly Actor[] = [
   {
     ...{ id: "cindrake", facing: "down", mood: "normal", mouth: "shut" },
-    ...{ at: onBench(0.95, 0.7), arms: both(FRONT.hip), tail: TAILS.rests },
+    // (Back to the cake, so that the oven's mouth is seen past it.)
+    ...{
+      at: onBench(CINDRAKE_STANDS.x, 0.72),
+      arms: both(FRONT.hip),
+      tail: TAILS.rests,
+    },
   },
   {
     ...{ id: "voltkit", facing: "down", mood: "happy", mouth: "shut" },
@@ -71,24 +83,26 @@ const KNOCKS: readonly Caption[] = (
 
 export const LAST_DOOR = [
   posed(15, {
-    lens: skimming(floor(1.55, 2.2), { focal: 4300, on: { x: 540, y: 1420 } }),
+    lens: skimming(floor(STEPPED_BACK, 2.2), {
+      ...{ focal: 4300, on: { x: 540, y: 1420 } },
+    }),
     who: [
       {
-        ...{ id: "voltkit", at: floor(1.55, 2.2) },
+        ...{ id: "voltkit", at: floor(STEPPED_BACK, 2.2) },
         ...poseIn(VOLTKIT_LINES, 15),
       },
     ],
   }),
   posed(16, {
-    lens: fromFront(onBench(1.05), {
+    lens: fromFront(onBench(CINDRAKE_STANDS.x - 0.05), {
       focal: 6400,
       aside: 3,
       on: { x: 640, y: 1330 },
     }),
-    who: [cindrake(16, 1.1)],
+    who: [cindrake(16)],
   }),
   posed(17, {
-    lens: fromFront(onBench(2.13), { focal: 5000, on: { x: 540, y: 1250 } }),
+    lens: fromFront(onBench(2.25), { focal: 4300, on: { x: 540, y: 1270 } }),
     who: [
       {
         ...{ id: "voltkit", at: LEANS_FROM },
@@ -105,7 +119,7 @@ export const LAST_DOOR = [
   }),
   posed(18, {
     lens: alongBench(floor(3.4, 2.1), {
-      ...{ focal: 6000, on: { x: 460, y: 1330 } },
+      ...{ focal: 4600, on: { x: 425, y: 1300 } },
     }),
     things: theBox,
     who: [
@@ -121,14 +135,19 @@ export const LAST_DOOR = [
     lens: fromFront(floor(3.32, 2.2), { focal: 7800, on: { x: 540, y: 1550 } }),
     who: [
       {
+        // (Out of the picture, until it trots past.)
+        ...{ id: "voltkit", facing: "right", mood: "gentle", mouth: "shut" },
+        ...{ at: floor(2.2, 1.8), tail: TAILS.streams },
+      },
+      {
         ...{ id: "pyranda", at: floor(3.3, 2.2) },
         ...withBag(poseIn(PYRANDA_LINES, 19)),
       },
     ],
   }),
   posed(20, {
-    lens: skimming(onBench(1.15), { focal: 5000, on: { x: 540, y: 1330 } }),
-    who: [cindrake(20, 1.15)],
+    lens: skimming(CINDRAKE_STANDS, { focal: 5000, on: { x: 540, y: 1330 } }),
+    who: [cindrake(20)],
   }),
   posed(21, {
     lens: fromFront(onBench(2.13), { focal: 5300, on: { x: 540, y: 1240 } }),

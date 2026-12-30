@@ -89,7 +89,7 @@ const lampsGo: Motion = {
         { along, act, legs, arms } = walks(
           id,
           {
-            ...{ from: x + 0.4, to: x - 0.12, facing: "left" },
+            ...{ from: x + 0.32, to: x - 0.12, facing: "left" },
             ...{ start: -0.3, end },
           },
           t,
@@ -132,9 +132,26 @@ const lampsGo: Motion = {
   }),
 };
 
+/** Pyranda's head comes round from the dark lamp. */
+const COMES_BACK = { side: 0.1, front: 0.2 } as const;
 const takesTheTail: Motion = {
   who({ t }) {
     const takes = ease(t, 0, 0.3);
+    if (t < COMES_BACK.front)
+      return {
+        voltkit: { box: onItsHead(2 + 2.5 * rocks(t)) },
+        pyranda: {
+          facing: t < COMES_BACK.side ? "right" : "down",
+          ...{ anew: true, mouth: "small" },
+          // (Its other paw is on the bag.)
+          arms: [
+            t < COMES_BACK.side
+              ? arm("armL", SIDE.farHangs)
+              : arm("armR", FRONT.hangs),
+          ],
+          bagCloser: undefined,
+        },
+      };
     return {
       voltkit: {
         box: onItsHead(2 + 2.5 * rocks(t)),
@@ -152,7 +169,7 @@ const takesTheTail: Motion = {
 };
 
 /** So far Voltkit goes in that shot, in units, and we with it. */
-const GO_ALONG = 0.95;
+const GO_ALONG = 0.6;
 /** Before its first second and after its last, in seconds: they come walking
  *  and go on walking. */
 const ROUND = 0.3;

@@ -326,8 +326,8 @@ export interface InRoom {
   at: Place;
   /** How wide and deep its shadow is, in cm. */
   shadow: readonly [wide: number, deep: number];
-  /** Where that lies, if not right under it. */
-  shadowAt?: Place;
+  /** Where that lies, if not right under it; or how the view has it. */
+  shadowAt?: Place | ((lens: Lens) => Place);
   /** In the air: a shadow in its own shape, in place of the round one. */
   throws?: (lens: Lens) => Surface;
   surfaces: (lens: Lens) => Surface[];
@@ -555,8 +555,10 @@ export async function paintKitchen(look = SWEET) {
       standing(lens, tied, { x, y, up: up[1] + 0.02 }),
     ];
   }
+  const shadowPlace = (lens: Lens, { at, shadowAt = at }: InRoom) =>
+    typeof shadowAt === "function" ? shadowAt(lens) : shadowAt;
   const standsThere = (lens: Lens, it: InRoom) => [
-    it.throws?.(lens) ?? shadowUnder(it.shadowAt ?? it.at, ...it.shadow),
+    it.throws?.(lens) ?? shadowUnder(shadowPlace(lens, it), ...it.shadow),
     ...it.surfaces(lens),
   ];
   const withSack = (goods: Goods, sack?: SackState): Goods =>

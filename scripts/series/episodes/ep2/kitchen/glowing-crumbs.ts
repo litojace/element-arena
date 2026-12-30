@@ -71,11 +71,8 @@ export function drawGlowingCrumbs(c: C, lens: Lens, from: Place, age: number) {
     ])
       c.lineTo(px * r, py * r);
     c.closePath();
-    c.lineJoin = "round";
-    c.lineWidth = r * 0.4;
-    c.strokeStyle = "#4a1c10";
+    // (No dark line: it is fire until it goes out, then a crumb of coal.)
     c.fillStyle = "#5a3020";
-    c.stroke();
     c.fill();
     c.globalAlpha = hot;
     c.fillStyle = "#ffb03c";

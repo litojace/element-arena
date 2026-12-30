@@ -43,7 +43,6 @@ import {
   drawsHeldBox,
   drawsScrape,
   type HeldBox,
-  BOX_SHADOW,
   type ChalkNumber,
 } from "./held-box";
 import { holdingFaults } from "./holding-check";
@@ -51,6 +50,7 @@ import { armSpots, measureLines } from "../../../engine/measure-tremble";
 import { onHeadFaults } from "./on-the-head-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
 import { createWallShadow, type ThrownShadow } from "./wall-shadow";
+import { shadowOfBox } from "./box-shadow";
 import { boxViewOf } from "./box-where";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
@@ -206,10 +206,6 @@ const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
 const ON_THE_PAW = 5;
 /** How much of the floor's shade a figure is spared. */
 export const SPARED = { share: 0.5, by: ON_THE_BENCH };
-const shadowOfBox = (at: Place, box: HeldBox): InRoom => ({
-  ...{ at: { ...at, x: at.x + box.x / CM }, shadow: BOX_SHADOW },
-  ...{ surfaces: () => [], lights: [] },
-});
 
 export async function createActors(
   cast: readonly CharacterId[],

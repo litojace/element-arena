@@ -1,5 +1,5 @@
 /** The wall, the dark, the eight and the eye: shots 56 to 64. */
-import { both, SIDE } from "../../../engine/arm-poses";
+import { both, FRONT } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { drawEye } from "../../../props/ink-eye";
 import type { Actor } from "../cast/actors";
@@ -8,6 +8,7 @@ import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { turnedRound } from "../cast/turned-round";
+import { withBag } from "../cast/with-bag";
 import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
 import { alongBench, fromFront } from "../clips/lenses";
@@ -41,23 +42,22 @@ const inked =
 export const stillRunning = ({ flour, ink }: Ready, far: number): Covers =>
   flourLies(flour, ink.running(far));
 
-/** Their backs to us, at the wall: past the bench's end, as in 55, Cindrake and
- *  Voltkit nearest the cupboards, so that the ink runs to the box in the
- *  clear. */
+/** Their backs to us, at the wall: Mossloth right at the box, on its door side,
+ *  Pyranda to the right of it, and Voltkit's ears between the two. */
 const turnedAway: Actor[] = [
-  { ...{ id: "pyranda", at: floor(4.6, 2.6) }, ...poseIn(PYRANDA_LINES, 56) },
+  { ...{ id: "pyranda", at: floor(5.12, 2.45) }, ...poseIn(PYRANDA_LINES, 56) },
   {
-    ...{ id: "mossloth", at: floor(5.28, 2.2) },
+    ...{ id: "mossloth", at: floor(4.4, 1.6) },
     ...poseIn(MOSSLOTH_LINES, 56),
   },
   // (Its tail on the ground: the light at its end stays off Mossloth's back.)
   {
-    ...{ id: "voltkit", at: floor(4.98, 0.5) },
+    ...{ id: "voltkit", at: floor(4.86, 0.4) },
     ...{ ...poseIn(VOLTKIT_LINES, 56), tail: TAILS.low },
   },
   {
     ...{ id: "cindrake", facing: "up", mood: "normal" },
-    ...{ at: floor(6.38, -0.25), tail: TAILS.low },
+    ...{ at: floor(5.62, -0.35), tail: TAILS.low },
   },
 ];
 /** (Wide enough for all eight to be counted.) */
@@ -81,6 +81,12 @@ const poolOnTheBox = {
     },
   ],
 };
+
+/** Its paw has no strength left: the spoon hangs from it. */
+const SPOON_HANGS = {
+  arms: both({ upper: 34, fore: 30 }, FRONT.belly),
+  spoon: { arm: "armL", turn: -158 },
+} satisfies Partial<Actor>;
 
 /** So small a bead is all that is left of each flame. */
 export const BEAD = 0.13,
@@ -153,7 +159,7 @@ const theEnd = {
   who: [
     {
       ...{ id: "pyranda", at: floor(4.35, 2.7) },
-      ...poseIn(PYRANDA_LINES, 56),
+      ...withBag({ ...poseIn(PYRANDA_LINES, 56), arms: both(FRONT.hangs) }),
     },
     {
       ...{ id: "mossloth", at: floor(3.95, 1.86) },
@@ -171,6 +177,9 @@ const theEnd = {
     {
       ...{ id: "cindrake", facing: "up", mood: "normal" },
       ...{ at: floor(4.5, -0.65), tail: { bends: [-22, -6, 14, 44, 70] } },
+      // (Its right paw: from behind, the one on the right.)
+      arms: both(FRONT.hangs, SPOON_HANGS.arms[0].bones),
+      spoon: { arm: "armR", turn: 150 },
     },
   ].map((it) => burning(TINY, 1.4)(it as Actor)),
   over: theEye,
@@ -234,8 +243,7 @@ export const INK_SHOTS = [
     who: [
       {
         ...{ id: "pyranda", at: AT_THE_END.pyranda },
-        ...turnedRound(poseIn(PYRANDA_LINES, 61)),
-        arms: both(SIDE.farHangs, SIDE.hangs),
+        ...withBag(turnedRound(poseIn(PYRANDA_LINES, 61))),
       },
       theFour[1],
     ].map((it) => burning(TINY, 1.4)(it as Actor)),
@@ -249,6 +257,7 @@ export const INK_SHOTS = [
       {
         ...{ id: "cindrake", at: AT_THE_END.cindrake },
         ...poseIn(CINDRAKE_LINES, 62),
+        ...SPOON_HANGS,
       },
     ],
   }),

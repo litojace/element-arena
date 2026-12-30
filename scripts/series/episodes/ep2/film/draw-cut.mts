@@ -1,31 +1,38 @@
 /**
  * Draws the moving cut, some shots or all of them, and joins it:
  *   npx tsx scripts/series/episodes/ep2/film/draw-cut.mts <work folder> [--fps 15] [--sound file.wav] [shot…]
- * Every shot's frames stay in <work folder>/shot-NN; shots that are named are
- * drawn again, and without any name those whose frames aren't all there. Then
- * all that is there of the film is <work folder>/cut.mp4.
+ * or with --scene N the shots of one scene (plan/scenes.ts). Every shot's
+ * frames stay in <work folder>/shot-NN; shots that are named are drawn again,
+ * and of a scene or the whole film those that aren't all there or that other
+ * code drew. A locked scene (locked-scenes.json) is never drawn. Then all that
+ * is there of the film is <work folder>/cut.mp4.
  */
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { codeStamp, openStamps } from "../../../frame-stamps";
 import { FONT_URLS } from "../../../open-film";
-import { moduleUrl, withFilmPage, withServer } from "../../../page";
+import { moduleUrl, ROOT, withFilmPage, withServer } from "../../../page";
+import { sceneOf, theScene } from "../plan/scenes";
 import { labelOf, numberFrom } from "../plan/shots";
 import { theShot, timedShots, type TimedShot } from "../plan/timed";
 import type { openShot } from "./film-page";
+import {
+  folderOf,
+  frameFile,
+  frameList,
+  framesOf,
+  isThere,
+} from "./frame-files";
+import { locksIn } from "./scene-lock";
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     fps: { type: "string", default: "15" },
     sound: { type: "string" },
+    scene: { type: "string" },
     pages: { type: "string", default: "3" },
   },
 });
@@ -34,35 +41,60 @@ if (!folder) throw new Error("Say a work folder");
 const work = resolve(folder),
   fps = Number(values.fps),
   shots = timedShots(),
-  /** On the film's own clock, so that voices stay with their mouths. */
-  framesOf = ({ at, lasts }: TimedShot) => {
-    const first = Math.ceil(at * fps - 1e-6),
-      end = Math.ceil((at + lasts) * fps - 1e-6);
-    return Array.from({ length: end - first }, (_, i) => first + i);
-  },
-  folderOf = ({ number }: TimedShot) =>
-    join(work, `shot-${labelOf(number).padStart(2, "0")}`),
-  fileOf = (shot: TimedShot, frame: number) =>
-    join(folderOf(shot), `${String(frame).padStart(5, "0")}.jpg`),
+  // (As fast as asked, too: the same frame has another time then.)
+  code = `${codeStamp(ROOT)}@${fps}`,
+  stamps = openStamps(work),
   isDrawn = (shot: TimedShot) =>
-    framesOf(shot).every((frame) => existsSync(fileOf(shot, frame)));
+    isThere(work, shot, fps) &&
+    framesOf(shot, fps).every((it) => stamps.isBy(it, code));
+const locked = new Set(locksIn(ROOT).map(({ scene }) => scene)),
+  isLocked = ({ number }: TimedShot) => locked.has(sceneOf(number).number);
 
-const queue = asked.length
-  ? asked.map((number) => theShot(numberFrom(number), shots))
-  : shots.filter((shot) => !isDrawn(shot));
+/** What is to be drawn. */
+function askedFor() {
+  if (asked.length) {
+    const named = asked.map((it) => theShot(numberFrom(it), shots)),
+      kept = named.find(isLocked);
+    if (kept)
+      throw new Error(`Shot ${labelOf(kept.number)} is in a locked scene`);
+    return named;
+  }
+  const from = values.scene ? theScene(Number(values.scene)).shots : shots;
+  return from.filter((shot) => !isLocked(shot) && !isDrawn(shot));
+}
+const queue = askedFor();
 let wrong = 0;
 type Opened = { shot: Awaited<ReturnType<typeof openShot>> };
-/** A page for each shot: one that went on through them all would fill up. */
+/** No picture takes so long, in ms: a page that is this slow has hung. */
+const HUNG = 90_000,
+  TRIES = 3;
+class Hung extends Error {}
+const inTime = async <T,>(told: Promise<T>, what: string): Promise<T> => {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Hung(what)), HUNG);
+  });
+  return Promise.race([told, late]).finally(() => clearTimeout(timer));
+};
+/** A page for each shot: one that went on through them all would fill up. A
+ *  shot whose page hangs is drawn again on a new one. */
 async function film() {
   for (let shot = queue.shift(); shot; shot = queue.shift())
-    await filmShot(shot);
+    for (let tries = 1; ; tries++)
+      try {
+        await filmShot(shot);
+        break;
+      } catch (e) {
+        if (!(e instanceof Hung) || tries === TRIES) throw e;
+        console.log(`shot ${labelOf(shot.number)} hung at ${e.message}: again`);
+      }
 }
 const filmShot = (shot: TimedShot) =>
   withFilmPage(async (page) => {
     const started = Date.now(),
       { number, at } = shot;
-    rmSync(folderOf(shot), { recursive: true, force: true });
-    mkdirSync(folderOf(shot), { recursive: true });
+    rmSync(folderOf(work, shot), { recursive: true, force: true });
+    mkdirSync(folderOf(work, shot), { recursive: true });
     await page.evaluate(
       async ({ module, fonts, number }) => {
         const { openShot } = (await import(
@@ -77,25 +109,27 @@ const filmShot = (shot: TimedShot) =>
       },
     );
     const faults = new Map<string, string>();
-    for (const frame of framesOf(shot)) {
+    for (const frame of framesOf(shot, fps)) {
       const t = Math.max(0, frame / fps - at),
-        drawn = await page.evaluate(
-          (t) => (window as unknown as Opened).shot.frame(t),
-          t,
+        drawn = await inTime(
+          page.evaluate((t) => (window as unknown as Opened).shot.frame(t), t),
+          `${t.toFixed(2)} s`,
         );
       writeFileSync(
-        fileOf(shot, frame),
+        frameFile(work, shot, frame),
         Buffer.from(drawn.url.split(",")[1], "base64"),
       );
+      stamps.mark(frame, code);
       for (const it of drawn.faults)
         if (!faults.has(it)) faults.set(it, t.toFixed(2));
     }
+    stamps.save();
     wrong += faults.size;
     for (const [it, t] of faults)
       console.log(`WRONG shot ${labelOf(number)} at ${t} s: ${it}`);
     const took = ((Date.now() - started) / 1000).toFixed(0);
     console.log(
-      `shot ${labelOf(number)}: ${framesOf(shot).length} frames, ${took} s`,
+      `shot ${labelOf(number)}: ${framesOf(shot, fps).length} frames, ${took} s`,
     );
   });
 if (queue.length)
@@ -103,18 +137,9 @@ if (queue.length)
     Promise.all(Array.from({ length: Number(values.pages) }, film)),
   );
 
-const there = shots.filter(isDrawn),
+const there = shots.filter((shot) => isThere(work, shot, fps)),
   list = join(work, "frames.txt");
-writeFileSync(
-  list,
-  there
-    .flatMap((shot) => readdirSync(folderOf(shot)).map((it) => [shot, it]))
-    .map(
-      ([shot, it]) =>
-        `file '${join(folderOf(shot as TimedShot), it as string)}'\nduration ${1 / fps}`,
-    )
-    .join("\n"),
-);
+writeFileSync(list, frameList(there.map((shot) => ({ shot, work, fps }))));
 /** Only a whole film has its sound. */
 const heard = values.sound && there.length === shots.length;
 execFileSync("ffmpeg", [

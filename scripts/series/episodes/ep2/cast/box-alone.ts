@@ -17,7 +17,7 @@ import type { InRoom } from "../kitchen/room";
 import { standing } from "../kitchen/surfaces";
 import { drawTheBox } from "./box-drawing";
 import { UNIT } from "./box-unit";
-import { BOX_SHADOW } from "./held-box";
+import { BOX_SHADOW } from "./box-shadow";
 
 /** Pixels a cm, and as much room as it needs whichever way it is turned. */
 const DENSE = 9,

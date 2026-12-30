@@ -17,12 +17,14 @@ type Forms = Partial<Record<Mouth, MouthForm>>;
 /** An arch over a dark, round mouth: no teeth, or it is a grin. */
 const SHOUT: MouthForm = {
   ...FORMS.wide,
-  ...{ wide: 1.1, open: 12, round: 0.72, teeth: 0, corners: -4 },
+  ...{ wide: 1.1, open: 16, round: 0.72, teeth: 0, corners: -4 },
 };
-/** Whatever the mood. (From the side its low corner would run into the jaw.) */
+/** Whatever the mood. From the front it is less round, or so tall a mouth would
+ *  go up into the nose; from the side it is smaller, or its low corner and its
+ *  tongue would run into the jaw. */
 const SHOUTS = {
-  front: SHOUT,
-  side: { ...SHOUT, wide: 0.88, corners: -2.4 },
+  front: { ...SHOUT, round: 0.45, corners: -4.8 },
+  side: { ...SHOUT, wide: 0.88, open: 14, corners: -2.8 },
 } as const;
 const FROM_THE_SIDE: Forms = {
   small: { ...FORMS.round, open: 4.2 },

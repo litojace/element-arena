@@ -9,7 +9,7 @@ import {
   currentLine,
 } from "../../../../../apps/client/src/fx-bits/current";
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
-import { clamp, ease } from "../../../engine/time";
+import { clamp, ease, mix } from "../../../engine/time";
 
 export interface Point {
   x: number;
@@ -182,12 +182,16 @@ export function drawCutBolt(
 }
 /** So much of its own length the streak reaches back. */
 const STREAK = 4.2;
+/** Where it has been, and how large a unit is there. */
+export interface OnItsWay extends Point {
+  size: number;
+}
 /** The dart on its way, `long` its own length: a streak to a point along where
  *  it has been, thin branches off it, and light. `way`: its places so far, the
  *  newest first. */
 export function drawDart(
   c: C,
-  way: readonly Point[],
+  way: readonly OnItsWay[],
   angle: number,
   long: number,
   t: number,
@@ -202,7 +206,7 @@ export function drawDart(
   const flown = far[far.length - 1],
     streak = Math.min(flown, long * STREAK);
   /** On its way, so many pixels behind it; `aside`: off to one side. */
-  const back = (behind: number, aside = 0): Point => {
+  const back = (behind: number, side = 0): Point => {
     const i = Math.max(
         1,
         far.findIndex((it) => it >= behind),
@@ -210,7 +214,9 @@ export function drawDart(
       [a, b] = [way[i - 1], way[i] ?? way[i - 1]],
       long = (far[i] ?? 0) - far[i - 1] || 1,
       k = clamp((behind - far[i - 1]) / long),
-      [dx, dy] = [(b.x - a.x) / long, (b.y - a.y) / long];
+      [dx, dy] = [(b.x - a.x) / long, (b.y - a.y) / long],
+      // (Broader where it was nearer to us.)
+      aside = (side * mix(a.size, b.size, k)) / head.size;
     return {
       x: a.x + (b.x - a.x) * k + dy * aside,
       y: a.y + (b.y - a.y) * k - dx * aside,

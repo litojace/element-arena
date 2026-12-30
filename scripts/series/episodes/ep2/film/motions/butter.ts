@@ -18,12 +18,19 @@ import {
   floor,
 } from "../../kitchen-map";
 import { bagStays } from "../../shots/bag-stays";
-import { ASKS_FROM, HOPS_DOWN, spoonLies } from "../../shots/butter";
+import {
+  ASKS_FROM,
+  HALF_WHITE,
+  HOPS_DOWN,
+  LOOKS_IN,
+  spoonLies,
+} from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, walks, winksAt } from "../moves";
 
 const ooh = poseIn(CINDRAKE_LINES, 44, 1);
+const NOSE_PULLS = 4.1;
 const rages: Motion = {
   who(m) {
     const { t } = m,
@@ -45,6 +52,29 @@ const rages: Motion = {
           },
         },
       };
+    // (Its nose pulls it along, to the bench: one step before the cut.)
+    if (t > NOSE_PULLS) {
+      const way = walks(
+        "cindrake",
+        {
+          ...{ from: -0.9, to: -0.1, facing: "right" },
+          ...{ start: NOSE_PULLS, end: NOSE_PULLS + 1.1 },
+        },
+        t,
+      );
+      return {
+        cindrake: {
+          ...{ anew: true, facing: "right", mood: "surprised", mouth: "small" },
+          ...{ at: { x: 4.9, y: -way.along, up: 0 }, legs: way.legs },
+          ...{ arms: both(SIDE.farHangs, SIDE.hangs), tail: TAILS.rests },
+          ...{ spoon: { arm: "armR", turn: 150 }, flame: 0.85 },
+          act(s) {
+            way.act?.(s);
+            bows(s, -8);
+          },
+        },
+      };
+    }
     const sniff = bump(t, sniffs + 0.08, sniffs + 0.26);
     return {
       cindrake: {
@@ -60,28 +90,59 @@ const rages: Motion = {
   faces: {
     cindrake: [
       { mood: "surprised", gaze: "up-right" },
+      { mood: "surprised" },
       { mood: "determined", gaze: "right" },
     ],
   },
 };
 
-const PUTS_DOWN = 0.3,
+/** Up onto the bench's end from the floor before it, in the first pictures. */
+const COMES_UP = { from: { x: 4.45, y: 0.36, up: 0 }, lands: 0.2 } as const;
+/** The paw goes all the way down with the spoon, and draws back. */
+const PUTS_DOWN = 0.34,
+  LIES = PUTS_DOWN + 0.09,
+  LOW = { upper: 34, fore: 44 },
+  /** When it turns to us, all beams. */
+  TURNS_ROUND = 2,
   TOSS = { off: 1.2, lands: 1.7 } as const,
-  BITES = [0.46, 0.74] as const;
+  BITES = [0.5, 0.76] as const;
 const likeACherry: Motion = {
   who({ t }, still) {
     const it = still("cindrake"),
       [far, near] = it.arms!;
     if (t < PUTS_DOWN) {
-      const k = ease(t, 0, PUTS_DOWN - 0.04);
+      const k = ease(t, 0.08, PUTS_DOWN - 0.02),
+        up = clamp((t + 0.03) / COMES_UP.lands),
+        lands = bump(t, COMES_UP.lands - 0.03, COMES_UP.lands + 0.12);
       return {
         cindrake: {
+          at: {
+            x: mix(COMES_UP.from.x, it.at.x, up),
+            y: mix(COMES_UP.from.y, it.at.y, up),
+            up: mix(0, it.at.up, up) + 0.5 * up * (1 - up),
+          },
+          // (Its far paw is the one that had the spoon.)
           arms: [
-            far,
-            arm("armR", { upper: mix(64, 56, k), fore: mix(112, 66, k) }),
+            arm("armL", {
+              upper: mix(74, LOW.upper, k),
+              fore: mix(112, LOW.fore, k),
+            }),
+            { ...near, bones: { upper: 50, fore: 118 } },
           ],
-          spoon: { arm: "armR", turn: mix(-38, -92, k) },
-          act: (s) => bows(s, 6 * k),
+          spoon: { arm: "armL", turn: mix(-38, -92, k) },
+          act(s) {
+            bows(s, 9 * k);
+            s.squash(1 + 0.05 * lands, 1 - 0.08 * lands);
+          },
+        },
+      };
+    }
+    if (t > TURNS_ROUND) {
+      const { act, ...round } = poseIn(CINDRAKE_LINES, 46);
+      return {
+        cindrake: {
+          ...{ anew: true, ...round, mouth: "own", arms: both(FRONT.out) },
+          act,
         },
       };
     }
@@ -90,7 +151,14 @@ const likeACherry: Motion = {
       tosses = bump(t, TOSS.off - 0.2, TOSS.off + 0.1);
     const arms = armsThrough(
       [
-        { at: -1, arms: [far, eats] },
+        {
+          at: -1,
+          arms: [
+            arm("armL", LOW),
+            { ...near, bones: { upper: 50, fore: 118 } },
+          ],
+        },
+        { at: PUTS_DOWN, arms: [far, eats], over: 0.16 },
         { at: 0.92, arms: [far, near], over: 0.2 },
         {
           ...{ at: TOSS.off - 0.08, over: 0.1 },
@@ -106,7 +174,7 @@ const likeACherry: Motion = {
         arms,
         act(s) {
           s.p.head.y += 1.6 * chews;
-          bows(s, -3 * chews);
+          bows(s, 9 * (1 - ease(t, PUTS_DOWN, 0.55)) - 3 * chews);
           s.move(0, -1.6 * tosses);
           s.move(0, -2 * bump(t, TOSS.lands + 0.05, TOSS.lands + 0.3));
         },
@@ -118,7 +186,9 @@ const likeACherry: Motion = {
     return {
       things: [
         ...bagStays(ready),
-        ...(t < PUTS_DOWN ? [] : [spoonLies(ready)]),
+        ...(t < PUTS_DOWN
+          ? []
+          : [spoonLies(ready, 1 - ease(t, PUTS_DOWN, LIES))]),
         ...(t < TOSS.off
           ? []
           : k < 1
@@ -141,11 +211,20 @@ const likeACherry: Motion = {
   },
 };
 
+/** An ear and a mitt come in at the picture's left edge. */
+const COMES_IN = { from: 1.6, by: 0.4 } as const;
 const beams: Motion = {
   who(m) {
     const { t } = m,
-      says = m.says(0);
+      says = m.says(0),
+      comes = ease(t, COMES_IN.from, COMES_IN.from + 0.4);
     return {
+      voltkit: {
+        at: { ...LOOKS_IN.at, y: LOOKS_IN.at.y - COMES_IN.by * comes },
+        arms: both(FRONT.hangs, FRONT.out),
+        // (Its head to that side: the ear first.)
+        act: (s) => tilts(s, 14 * comes),
+      },
       cindrake: {
         flame: 1.15 + 0.25 * bump(t, says, says + 0.7),
         act(s) {
@@ -165,14 +244,32 @@ const beams: Motion = {
 
 /** Two, in the pauses of what it says; and what is on it from before. */
 const PATS = [1.3, 1.95] as const,
-  HALF_WHITE = 0.6;
+  WALKS_IN = 0.6;
 /** Down off the bench's end, feet first, and it looks at the box: oh. */
+/** First it takes its spoon along: down to it, and it has it. */
+const TAKES = { from: 0.78, has: 1.02 } as const,
+  HANGS_FROM = {
+    paw: { upper: 34, fore: 44 },
+    spoon: { arm: "armL", turn: -150 },
+  } as const;
+/** The first of its arms, as it comes from beaming, down to the spoon. */
+const freeArms = (t: number) =>
+  armsThrough(
+    [
+      { at: -1, arms: both(FRONT.out) },
+      { at: 0, arms: both(FRONT.hip), over: 0.3 },
+      { at: TAKES.from, arms: both({ upper: 26, fore: 20 }, FRONT.hip) },
+      { at: TAKES.has, arms: both(HANGS_FROM.paw, FRONT.hip) },
+    ],
+    t,
+  );
 const HOP = { from: 1.3, lands: 1.64, high: 0.16, sees: 2.75, blinks: 3.1 };
 function hopsDown(t: number): Partial<Actor> {
   const { from, to } = HOPS_DOWN,
     k = clamp((t - HOP.from) / (HOP.lands - HOP.from)),
     gives =
-      bump(t, HOP.from - 0.2, HOP.from) + bump(t, HOP.lands, HOP.lands + 0.26);
+      bump(t, HOP.from - 0.2, HOP.from) + bump(t, HOP.lands, HOP.lands + 0.26),
+    stoops = bump(t, TAKES.from, TAKES.has + 0.2);
   return {
     at: {
       x: mix(from.x, to.x, k),
@@ -181,9 +278,14 @@ function hopsDown(t: number): Partial<Actor> {
     },
     stares: true,
     ...(t < HOP.sees ? {} : { mood: "surprised", gaze: "down-left" }),
-    ...(k > 0 && k < 1 ? { arms: both(FRONT.out) } : {}),
+    arms: k > 0 && k < 1 ? both(HANGS_FROM.paw, FRONT.out) : freeArms(t),
+    ...(t > TAKES.has ? { spoon: HANGS_FROM.spoon } : {}),
     act(s) {
-      s.squash(1 + 0.05 * gives, 1 - 0.09 * gives);
+      s.squash(
+        1 + 0.05 * gives + 0.05 * stoops,
+        1 - 0.09 * gives - 0.12 * stoops,
+      );
+      tilts(s, -7 * stoops);
       s.shut(winksAt(t, [HOP.blinks]));
     },
   };
@@ -199,6 +301,25 @@ const patsItself: Motion = {
         upper: mix(wide.upper, belly.upper, k),
         fore: mix(wide.fore, belly.fore, k),
       });
+    if (t < WALKS_IN) {
+      const way = walks(
+        "voltkit",
+        {
+          ...{ from: -ASKS_FROM.y - 0.55, to: -ASKS_FROM.y },
+          ...{ facing: "right", start: 0, end: WALKS_IN },
+        },
+        t,
+      );
+      return {
+        cindrake: hopsDown(t),
+        voltkit: {
+          ...{ anew: true, facing: "right", mood: "gentle", mouth: "small" },
+          ...{ at: { ...ASKS_FROM, y: -way.along }, legs: way.legs },
+          ...{ floured: HALF_WHITE, tail: TAILS.low },
+          ...{ arms: both(SIDE.farHangs, SIDE.hangs), act: way.act },
+        },
+      };
+    }
     return {
       cindrake: hopsDown(t),
       voltkit: {
@@ -223,6 +344,13 @@ const patsItself: Motion = {
       },
     };
   },
+  scene: ({ t }, _, ready) => ({
+    things: [
+      ...bagStays(ready),
+      ready.nutOnCake(),
+      ...(t < TAKES.has ? [spoonLies(ready)] : []),
+    ],
+  }),
   faces: { cindrake: [{ mood: "surprised", gaze: "down-left" }] },
   over(c, t, { poof }, { lens }) {
     const { x, y } = ASKS_FROM;
@@ -250,12 +378,15 @@ const ordered: Motion = {
       cindrake: {
         arms: armsThrough(
           [
-            { at: -1, arms: both({ upper: 82, fore: 78 }, FRONT.hip) },
+            { at: -1, arms: both(HANGS_FROM.paw, FRONT.hip) },
             { at: 0.02, arms: still("cindrake").arms ?? [], over: 0.34 },
           ],
           t,
         ),
-        spoon: { arm: "armL", turn: mix(-98, -34, lifts) + 16 * shakes },
+        spoon: {
+          arm: "armL",
+          turn: mix(HANGS_FROM.spoon.turn, -34, lifts) + 16 * shakes,
+        },
         flame: 1 + 0.35 * shakes,
         act: (s) => s.move(0, -2.5 * shakes),
       },
@@ -326,6 +457,8 @@ const hides: Motion = {
 
 /** Sets the box down, goes for its bag, and comes back with it. */
 const FETCH = {
+    /** It comes with the box from where it hid behind it. */
+    comes: 0.38,
     down: 0.58,
     off: 0.66,
     there: 1.02,
@@ -333,11 +466,30 @@ const FETCH = {
     home: 1.92,
   } as const,
   BAG_SIDE = 0.85,
-  BOX_SIDE = 1.3;
+  BOX_SIDE = 1.3,
+  CARRIES = { from: 2.05, box: { x: 40, up: 6 } } as const;
 const setsItThere: Motion = {
   who({ t }, still) {
     const it = still("pyranda"),
       near = 4.42;
+    if (t < FETCH.comes) {
+      const way = walks(
+        "pyranda",
+        {
+          ...{ from: -CARRIES.from, to: -BOX_SIDE, facing: "right" },
+          ...{ start: -0.15, end: FETCH.comes, ramp: 0.08 },
+        },
+        t,
+      );
+      return {
+        pyranda: {
+          ...{ anew: true, bag: undefined, facing: "right", mood: "worried" },
+          ...{ at: floor(near, -way.along), tail: TAILS.low, legs: way.legs },
+          ...{ arms: both(SIDE.farAhead, SIDE.reaches), act: way.act },
+          box: CARRIES.box,
+        },
+      };
+    }
     if (t < FETCH.off)
       return {
         pyranda: {
@@ -390,11 +542,19 @@ const setsItThere: Motion = {
     };
   },
   scene({ t }, _, ready) {
-    const lower = 0.14 * (1 - ease(t, 0, FETCH.down));
+    const lower = 0.14 * (1 - ease(t, FETCH.comes, FETCH.down));
     return {
       things: [
         ready.nutOnCake(),
-        ready.box(9, { ...BOX_LAST, up: BENCH.tall + lower }, BOX_LAST_STANDS),
+        ...(t < FETCH.comes
+          ? []
+          : [
+              ready.box(
+                9,
+                { ...BOX_LAST, up: BENCH.tall + lower },
+                BOX_LAST_STANDS,
+              ),
+            ]),
         ...(t < FETCH.back ? bagStays(ready) : []),
       ],
     };

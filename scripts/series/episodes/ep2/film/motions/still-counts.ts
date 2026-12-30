@@ -89,7 +89,7 @@ const comeDown: Motion = {
         box: caught
           ? { ...IN_ITS_ARMS, tip: IN_ITS_ARMS.tip + 4 * weighs }
           : undefined,
-        act: (s) => s.squash(1 + 0.05 * weighs, 1 - 0.07 * weighs),
+        act: (s) => s.squash(1 + 0.08 * weighs, 1 - 0.12 * weighs),
       },
     };
   },
