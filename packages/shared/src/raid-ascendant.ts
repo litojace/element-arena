@@ -1145,7 +1145,7 @@ export const ASCENDANT_STORM_TWINS = {
    */
   chainAlone: { radius: 110, delay: 1.7, settles: 1.25 },
   /** Alone: the second Twin Rush lane runs this far beside the raider (px). */
-  soloOffset: 150,
+  soloOffset: 240,
   /** A twin rushed or pulled under the controls glides back this fast (px/s). */
   glide: 420,
   /**

@@ -1703,7 +1703,7 @@ export const SPIRE_BOSS_PARTY: Record<
   3: [1, 1.85, 2.3, 2.8],
   4: [1, 1.5, 2.2, 2.9],
   5: [1, 1.35, 2.15, 2.95],
-  6: [1, 1.3, 2.2, 3.1],
+  6: [1, 1.3, 2.3, 3.4],
   7: [1, 1.7, 2.85, 4],
 };
 /** What a zone's boss keeps of its health against this party (1: all of it). */
