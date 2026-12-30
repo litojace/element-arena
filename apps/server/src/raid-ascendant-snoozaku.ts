@@ -925,7 +925,6 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
      */
     protected override worldStep(dt: number, boss: Fighter) {
       if (this.snoozeAscendant()) {
-        if (this.smart()) this.spaceLullabies();
         const r = this.raid,
           d = r.dream;
         // Its shorter opening brings the woken thrash sooner: it still lands

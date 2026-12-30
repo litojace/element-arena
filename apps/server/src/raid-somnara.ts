@@ -723,6 +723,7 @@ export class SomnaraArena extends RaidArena {
   }
   protected override worldStep(dt: number, boss: Fighter) {
     const r = this.raid;
+    this.spaceLullabies();
     this.stepDream();
     if (this.time >= this.thrashAt) {
       this.thrashAt = Infinity;
@@ -997,8 +998,13 @@ export class SomnaraArena extends RaidArena {
   protected ringReached(p: Fighter) {
     this.ringSpacer.heard(p.id, this.time);
   }
-  /** Two songs at once still leave everyone their jump (snoozaku-ring-gaps.ts). */
-  protected spaceLullabies() {
+  /**
+   * Two songs at once still leave everyone their jump (snoozaku-ring-gaps.ts).
+   * Peril 1-2 keep their quick rhythm, and a story's stage (`partyRule`) the
+   * fight it was tuned with.
+   */
+  private spaceLullabies() {
+    if (!this.smart() || this.partyRule) return;
     this.ringSpacer.space(
       this.raid.dreamRings ?? [],
       this.time,
