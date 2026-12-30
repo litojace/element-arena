@@ -8,18 +8,22 @@ has been changed. The game still draws version 1's pets.
 A villager is sized by its own box to its spot's height, so heights and feet
 stay where they are. What moves is the face: heads are bigger and sit lower.
 
-## To adjust when the new pets go in: 15 pages
+## To adjust when the new pets go in: 7 pages
 
-| Page (id)                                                      | What touches or is held               | With the new body                            | Suggested                                     |
-| -------------------------------------------------------------- | ------------------------------------- | -------------------------------------------- | --------------------------------------------- |
-| `c8.evening` 12 (its-manners)                                  | The newcomer and Fawnfare touch heads | The newcomer's mouth meets Fawnfare's cheek  | Move the touch (`reach`, `deep`) to the brows |
-| `c8.evening` 13 (hm)                                           | Stars round the newcomer's head       | Two stars lie on its forehead                | Raise and widen `dizzy-stars`                 |
-| `ch3.gardener` 3, 4, 5                                         | Bramble holds shears                  | The blades cover its mouth                   | Lower the shears (`cast/gardens-people.ts`)   |
-| `ch5.photo` 1, 2 (autograph, ta-daa)                           | Gilt holds a pen in its mouth         | The pen lies on its neck and shell           | Move `photo-pen` forward to the mouth         |
-| `ch5.dusk` 3 (ive-got-you)                                     | Waltz lies in the hammock             | The hammock hides its mouth                  | Raise Waltz a little                          |
-| `ch3.teahouse` 3, 4, 5 and `ch3.hint` 1                        | Old Plum sits at the tea table        | The table hides its mouth                    | Raise Old Plum a little                       |
-| `ch2.pearls` 1 (land-creature)                                 | Snowball stands behind the buns       | The buns cover the lower half of its eyes    | Raise Snowball a little                       |
-| `ch1.oneNight` 7 (royal-order) and `ch2.opening` 2 (the recap) | Mayor Plod looks over the well's rim  | The rim hides its smile (half hidden before) | Raise Plod a little, or leave it              |
+| Page (id)                      | What touches or is held               | With the new body                           | Suggested                                     |
+| ------------------------------ | ------------------------------------- | ------------------------------------------- | --------------------------------------------- |
+| `c8.evening` 12 (its-manners)  | The newcomer and Fawnfare touch heads | The newcomer's mouth meets Fawnfare's cheek | Move the touch (`reach`, `deep`) to the brows |
+| `c8.evening` 13 (hm)           | Stars round the newcomer's head       | Two stars lie on its forehead               | Raise and widen `dizzy-stars`                 |
+| `ch3.gardener` 3, 4, 5         | Bramble holds shears                  | The blades' tips cover its mouth            | Lower the shears (`cast/gardens-people.ts`)   |
+| `ch5.dusk` 3 (ive-got-you)     | Waltz lies in the hammock             | The hammock hides its mouth                 | Raise Waltz a little                          |
+| `ch2.pearls` 1 (land-creature) | Snowball stands behind the buns       | The buns cover the lower half of its eyes   | Raise Snowball a little                       |
+
+## Could be better, not wrong: 4 pages
+
+- `ch5.photo` 1, 2: Gilt's pen is in its mouth, its far end over the neck and shell,
+  as before. A little further forward would read better.
+- `ch1.oneNight` 7 and `ch2.opening` 2: the well's rim cuts Mayor Plod's smile, a
+  little more than before.
 
 ## Touching or holding, and right as they are
 
@@ -31,7 +35,8 @@ Compared up close, nothing to change:
   Gilt's and Trinket's sunglasses (`ch5.picture` 1, `ch5.doorstep` 1,
   `ch5.window` 1), Auntie Ladle's bowl (`ch6.square` 2, `ch6.festival` 1), Auntie
   Rinse's socks (`ch7.opening` 7, `ch7.answer` 8).
-- **On or against a thing:** Barnacle in its boat (`ch2.ending` 8), Skye at the
+- **On or against a thing:** Old Plum at the tea table (`ch3.teahouse` 3 to 5,
+  `ch3.hint` 1), Barnacle in its boat (`ch2.ending` 8), Skye at the
   wheel (`ch4.opening` 5, `ch4.morning` 8), Granny Maple's chair (`ch6.wishes` 2,
   `ch6.festival` 2), Old Ampere on its back (`ch7.tram` 1), Superpup at the lamp
   (`ch7.yard` 3).

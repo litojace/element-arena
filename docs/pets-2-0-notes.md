@@ -159,4 +159,4 @@ before the next one starts.
   1.8%, DJ Spike 2.1%, Tiny Climber (Quillpup) 1.3%, Inferno Mane 1.6%, Comet King
   3.7%, Void Howler 0.5%, Aurora Bloom 1.5%.
 - **For account 1:** the comic pages where figures touch or hold something, and
-  the 15 to adjust: [pets-2-0-comics.md](pets-2-0-comics.md).
+  the 7 to adjust: [pets-2-0-comics.md](pets-2-0-comics.md).
