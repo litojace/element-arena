@@ -26,7 +26,12 @@ from .masonry import stone
 TOP = 110
 TURNS = {"cherry": math.pi, "maple": math.pi, "evergreen": math.pi, "shrub": 0.5, "topiaryCat": 0.25, "stoneLantern": 0.3}
 SHAPES = {"cherry": 5, "maple": 4, "evergreen": 4, "shrub": 3, "rowHouse": 2}
+TREES = ("cherry", "maple", "evergreen")
 AFLOAT = ("mooredBoat",)
+# Trees the layout stands right behind another thing, seen through it or cut by
+# it: how far each moves along the lawn (painting units).
+TREES_APART = {("jetty", "cherry", 364): -92, ("teahouseRow", "cherry", 462): -104, ("teahouse", "cherry", 465): -118, ("yardWall", "maple", 363): 104}
+YARD_TREES = 0.80  # the row behind the yard's wall, so crown stands clear of crown
 FAR_EDGE = 80  # how many rows below its own a thing may stand, where the lawns end
 
 
@@ -34,7 +39,7 @@ def garden_edge(terrain, kinds, width):
     """The rest of the garden along the horizon: tree behind tree, and a
     clipped hedge before them."""
     r = np.random.default_rng(480)
-    made = {k: [kinds[k](50 + i) for i in range(3)] for k in ("cherry", "maple", "evergreen")}
+    made = {k: [kinds[k](50 + i) for i in range(3)] for k in TREES}
     hedge = Shape("edge", 3)
     clipped(hedge, P.HEDGE, -0.9, 0.9, 0.0, 0.3, 0.26)
     hedge = hedge.mesh()
@@ -49,6 +54,19 @@ def garden_edge(terrain, kinds, width):
     while x < width + 90:
         stand(hedge, terrain.foot(x, 356, FAR_EDGE), (0.62, 0.62, 0.62), 0, THING)
         x += 110 * float(r.choice((1, 1, 1, 1.35)))
+
+
+def trees_apart(placements):
+    """The placements, with no tree right behind another thing."""
+    met, out = set(), []
+    for p in placements:
+        key = (p["scene"], p["kind"], round(p["y"]))
+        size = YARD_TREES if p["scene"] == "lanternYard" and p["kind"] in TREES else 1
+        met.add(key)
+        out.append({**p, "x": p["x"] + TREES_APART.get(key, 0), "k": p["k"] * size})
+    if missing := TREES_APART.keys() - met:
+        raise SystemExit(f"gardens/ground.py: the layout has no longer {sorted(missing)}; look at the trees again")
+    return out
 
 
 def petals(terrain, lawns, placements):
@@ -113,7 +131,7 @@ def build(layout):
             return x, GROUND.y_at(p["y"]), float(terrain.ground(min(x, terrain.width), GROUND.y_at(p["y"])))
         return terrain.foot(p["x"], p["y"], FAR_EDGE)
 
-    placements = layout["placements"]
+    placements = trees_apart(layout["placements"])
     lair = next(p for p in placements if p["kind"] == "yardGate")
     rest = [p for p in placements if p is not lair]
     x, y, k = lair["x"] / UNIT, GROUND.y_at(lair["y"]), lair["k"]

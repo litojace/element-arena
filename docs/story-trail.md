@@ -206,7 +206,7 @@ While you work:
 A thing stands where the line of sight through its place in the layout meets
 the ground, so the land may roll without moving it in the picture.
 
-Two rules for every land (the lead, 29 Dec, on the Vale):
+Three rules for every land (the first two from the lead, 29 Dec, on the Vale):
 
 - **Its tallest landmark stays under the star bar**, flags and all: at or
   below row 248 (`LANDMARK_TOP` in `layout.ts`). The bar ends at row 241 on
@@ -217,6 +217,12 @@ Two rules for every land (the lead, 29 Dec, on the Vale):
   that leads out of its mine, a fence closes a yard. What joins or surrounds
   the layout's props is made from their places (`vale/built.py`), so it
   follows them when the layout moves.
+- **What stands apart is seen apart** (the owner, 30 Dec, on the Promenade's
+  far houses and cypresses). Houses and trees in a row get open air round
+  each: no crown comes out of a roof, none is cut by a dome. One loop places
+  the whole row (`far_row` in `promenade/ground.py`), never one loop for the
+  houses and another for the trees. Only what is one mass, a wood or a town,
+  overlaps.
 
 To model another land: make its folder, name it in `inputs.ts` (`LAND_OF`,
 `TURNING`) and the canvas painter's `MODELED` (`paint/build.ts`), and run
