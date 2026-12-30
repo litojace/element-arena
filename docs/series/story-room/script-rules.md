@@ -274,14 +274,14 @@ The owner's wish (December 29, 2026, PT): the script says for every picture what
 
 **When the camera goes nearer, whoever stood beside the subject is still there** (the LEAD made this a rule for every film desk, December 29, 2026). Either they are in the picture, or one sees them step out first. The same for things: a box, a bag, a wire. The commonest fault in episodes 1, 3 and 4.
 
-**And nobody is cut by the picture's edge:** that stays, the owner wants it. Both rules together leave four ways. Take the first that works:
+**A neighbor may reach into a close shot** (the owner to this council, December 30, 2026, PT; it replaces "nobody is cut by the picture's edge"). An upright picture is narrow. Where several stand side by side and the camera goes to one, a bit of the one beside it in the picture is normal, and it helps: one knows who stands there. Not everybody has to be whole. What has to be right:
 
-1. **Don't cut nearer.** The picture before goes on, and all are whole in it. Mostly the cheapest, and often the better joke: one sees who listens.
-2. **Go nearer slowly inside the shot,** no further than all stay whole.
-3. **Put the camera where the other one really is outside:** further to the side, or much nearer, on one face. Worked out from the places, not by feel.
-4. **It leaves, and one sees it:** a step, a lean, a roll. Only when it has a reason to.
+1. **The distance between them stays the same** from picture to picture and from scene to scene: the same places on the map, the same side, the same gap, allowing for the camera's angle. Same pose, same tail.
+2. **The neighbor plays along:** it breathes, looks, listens, reacts. It is no cardboard.
+3. **Who the shot is about is whole** in what counts: face, eyes, the paw that does something, the number on the box.
+4. **The edge doesn't go through a neighbor's eye or the middle of its face,** and a neighbor doesn't take the look from the one who speaks. Enough of it to know who it is, or nothing: a lone sliver looks like a mistake.
 
-Only what isn't a face may touch the edge, and only so that it looks meant: the tip of a tail, an ear, a shoulder from behind. Never through a face, an eye, a paw that does something, or a number.
+In a shot that is about the whole group, all are in the picture.
 
 Written so far: [episode 2](episode-2-picture-by-picture.md), [episode 1](episode-1-picture-by-picture.md), [episode 3](episode-3-picture-by-picture.md), [episode 4](episode-4-picture-by-picture.md). `continuity/build.py <episode>` makes the table, the map and the page from one source; what it has to know about an episode stands in `continuity/episodes.py`.
 

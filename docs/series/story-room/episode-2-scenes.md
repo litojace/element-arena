@@ -160,7 +160,7 @@ Looked at: the whole clip at 5 pictures a second, 17, 18, the walk past in 19 an
 
 Looked at: the whole clip at 5 pictures a second, the knocks at 15, the leap, the lunge, the spoon and the bag at 10 to 30, faces, paws and edges enlarged. Not heard, the knocks measured.
 
-**Must, three:**
+**Must, two:**
 
 - **22 and 23, 1.0 to 6.2:** at the right edge, for five seconds, there is half an ear, a strip of face and one mitt. It looks like a plate, not like Voltkit. That was our own page ("ear, one mitt"), and it was wrong. At the left the edge cuts Cindrake's back, tail and flame. Go back until both are whole: then one sees Voltkit stand stock still, and that is the joke.
 - **25b, 10.2 to the end:** the right edge cuts Cindrake's flame at the tail. As in 29b: a little back, or let the camera go along.
@@ -315,11 +315,11 @@ Looked at: the whole clip at 4 pictures a second; 50 and 51 at 10 to 12, the box
 **Must, three:**
 
 - **52, cream nobody saw taken** (the LEAD's; we had it too low, as a could). In 49 the spoon is empty, in 52 it is full, and our own rule says one sees what is taken, and from where. The first picture of 52: the spoon comes in from the bench side, a thread of cream still hanging (0 to 0.15), then the bite (0.2), then it chews before "Funny."; leave enough for the last bite in 54. From then on the small cake has a hole wherever one sees it. In 51 only the sound of the spoon going in.
-- **Somebody cut by the edge in three shots.** 49, 2.98 to 6.6 (2:04.5 to 2:08.1): Cindrake's tail flame at the right, at last half of it. 51, 8.8 to 10.85 (2:10.3 to 2:12.4): a white ear and the tip of a wing at the right, one can't see whose. 52, 10.87 to the end (2:12.4 to 2:16.3): an ear, a wing tip and Voltkit's tail at the left, for almost four seconds beside the most important line. Whole or out: 49 a bit wider or Cindrake a bit further left; in 51 and 52 Voltkit out of the picture.
 - **51, box and bag jump.** At 9.40 (2:10.9) the box hangs in its arms beside it, at 9.44 it stands on the bench, further back, and in the same picture Pyranda shows its back. At 10.15 (2:11.7) the bag is on the bench, at 10.18 in its paws, again with the turn. Both are the point of the shot. The box: three or four pictures up and over the edge, paws on it until it stands. The bag: lifted off the bench first, then the turn, bag in the paws. There is time: from 9.5 to 10.0 it only stands there.
 
 **Could:**
 
+- **49, 51, 52, a neighbor at the edge: no fault any more** (the owner, December 30: "A neighbor may reach into a close shot" in the [rules](script-rules.md)). What stays to check is the distance. From 49 to 52 Voltkit seems to come nearer to Cindrake: in 49 there is about half a head between its ear and Cindrake's horn, in 52 none, and its tail, curled up in 49, lies flat behind Cindrake's leg. The camera has turned, so measure it on the map; if the places are the same, only the tail. In 51 only a slice of ear and a wing tip are left: a little more of Voltkit, or nothing.
 - 48: the spoon is up from 0.25. Down on "I ordered butter.", up on "A MONTH ago!". And at 1.75, on that word, the eyes are shut: keep them open.
 - 49: Cindrake smiles with its brows down, behind Voltkit's question. A straight mouth: it is offended and waits.
 - 49: the eyes go first (3.34), that is right; but then the head goes round in one step, during the blink at 3.49. A little lean or a slower follow-through would make it more of a suspicion.
