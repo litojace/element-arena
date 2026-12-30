@@ -30,6 +30,8 @@ export type DirectorOptions = {
   wholeParty?: boolean;
   /** The court in world units, and how far past its edge the view may go. */
   court?: { width: number; height: number; beyond: number };
+  /** World units kept round the fighters (default MARGIN). */
+  margin?: { side: number; top: number; bottom: number };
   /** Where ultimates' names stand, and what they keep clear of. */
   keepClear?: KeepClear | null;
 };
@@ -42,6 +44,7 @@ const EASE = { centre: 0.1, zoom: 0.07 }; // share of the gap closed a frame
 export function direct(frames: Spot[][], o: DirectorOptions): Shot[] {
   const court = o.court ?? { width: 1600, height: 900, beyond: 60 };
   const { width: W, height: H } = o.view;
+  const margin = o.margin ?? MARGIN;
   const raw = frames.map((_, f) => {
     const me = frames[f].find((s) => s.id === "me");
     const near = (s: Spot) =>
@@ -70,12 +73,12 @@ export function direct(frames: Spot[][], o: DirectorOptions): Shot[] {
         y: me?.y ?? court.height / 2,
         z: 1,
       };
-    const bw = x1 - x0 + 2 * MARGIN.side;
-    const bh = y1 - y0 + MARGIN.top + MARGIN.bottom;
+    const bw = x1 - x0 + 2 * margin.side;
+    const bh = y1 - y0 + margin.top + margin.bottom;
     const z = Math.max(1, Math.min(o.maxZoom, W / bw, H / bh));
     return {
       x: (x0 + x1) / 2,
-      y: (y0 + y1) / 2 + (MARGIN.bottom - MARGIN.top) / 2,
+      y: (y0 + y1) / 2 + (margin.bottom - margin.top) / 2,
       z,
     };
   });
