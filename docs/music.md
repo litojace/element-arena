@@ -60,7 +60,7 @@ A recording is much denser than a synthesized tune: at the same LUFS it sits 7 t
 | Defeat   | −34.9                       | −29.4                              | −30.0 (−24.5)              | −33.9 (−29.1)               |
 | Draw     | −34.8                       | −27.2                              | −29.8 (−22.2)              | −33.1 (−26.4)               |
 
-(PvP funk and hero, 30 Dec: rendered the same way next to `pvp`, whose reading in that run was 0.5 dB over its row here for the average and 0.8 dB for the loudest 50 ms; theirs are given less the same.)
+(PvP funk and hero, 30 Dec: rendered the same way next to `pvp`, whose reading in that run was 0.5 dB over its row here for the average and 0.8 dB for the loudest 50 ms; theirs are given less the same. `scripts/music/measure-levels.mjs` measures.)
 
 A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −16 ("Volume"): the music's loudest moments now sit 6 to 9 dB under a skill.
 
