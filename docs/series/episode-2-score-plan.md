@@ -113,6 +113,9 @@ fifth, under the third the series allows.
 - 26 is a clue: today both scores bring the tune in on its first frame. The figure
   goes straight on through it, and the tune waits for 27.
 - 36: music out at 0.45.
+- The question for whoever listens to 13 to 27: do the talk at the stove and the
+  chase sound like the same music? If not, the figure gets plainer in 14 to 17,
+  not louder.
 
 ## What has to be written
 
