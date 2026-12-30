@@ -7,6 +7,8 @@ import type { Actor } from "../../cast/actors";
 import { pawsRise } from "../../cast/box-on-paws";
 import { bows, tilts } from "../../cast/leaning";
 import { SHRUNK, SPOON_HANGS } from "../../cast/cindrake-poses";
+import { poseIn } from "../../cast/line-pose";
+import { PYRANDA_LINES } from "../../cast/pyranda-poses";
 import { PATTED } from "../../cast/voltkit-poses";
 import {
   BAG,
@@ -299,14 +301,15 @@ const hides: Motion = {
  *  it, and goes back with it. */
 const FETCH = {
     /** From where 50 left it, to the bench; it turns to it behind its lids. */
-    turns: 0.5,
-    down: 0.68,
-    off: 0.78,
+    sets: 0.14,
+    turns: 0.6,
+    down: 0.78,
+    off: 0.88,
     /** One small step to the bag's side, a paw on it, and it has it. */
-    beside: 1,
-    has: 1.08,
-    leaves: 1.3,
-    home: 1.95,
+    beside: 1.08,
+    has: 1.16,
+    leaves: 1.36,
+    home: 1.98,
   } as const,
   /** How far along the room it stands for the box, and for the bag. */
   BOX_SIDE = 1.5,
@@ -336,20 +339,42 @@ const bagComes = (t: number) => {
     up: BENCH.tall + 0.06 * bump(t, FETCH.has, FETCH.leaves),
   };
 };
+/** Before its face, as in 50. */
+const HELD_UP = poseIn(PYRANDA_LINES, 50).box as Extract<
+  Actor["box"],
+  { x: number }
+>;
 const setsItThere: Motion = {
   who({ t }, still) {
     const it = still("pyranda"),
       lids = Math.max(
+        shutFrom(t, 0, FETCH.sets + 0.04),
         shutFrom(t, FETCH.turns - 0.05, FETCH.turns + 0.05),
         shutFrom(t, FETCH.leaves - 0.05, FETCH.leaves + 0.05),
         shutFrom(t, FETCH.home - 0.05, FETCH.home + 0.05),
       );
+    // (As 50 left it: the box comes down from before its face first.)
+    if (t < FETCH.sets) {
+      const k = ease(t, -0.06, FETCH.sets),
+        bones = between(LIFTS.to, LIFTS.from, k);
+      return {
+        pyranda: {
+          ...{ bag: undefined, mood: "worried", tail: TAILS.low },
+          arms: both(bones),
+          box: {
+            ...HELD_UP,
+            up: HELD_UP.up - pawsRise("pyranda", bones, LIFTS.to) - 1.4,
+          },
+          act: (s) => s.shut(shutFrom(t, 0.02, 9)),
+        },
+      };
+    }
     if (t < FETCH.turns) {
       const way = walks(
         "pyranda",
         {
           ...{ from: -it.at.y, to: -BOX_SIDE, facing: "right" },
-          ...{ start: 0, end: FETCH.turns, ramp: 0.08 },
+          ...{ start: FETCH.sets, end: FETCH.turns, ramp: 0.06 },
         },
         t,
       );

@@ -30,6 +30,16 @@ const voltkit = (shot: number): Actor => ({
   ...{ id: "voltkit", at: AT_THE_END.voltkit },
   ...poseIn(VOLTKIT_LINES, shot),
 });
+const waits = (): Actor => ({
+  ...{ ...cindrake(48, { at: HOPS_DOWN.to }), gaze: "left", mouth: "shut" },
+});
+/** Beside Cindrake as it tells of the shady guy: no more of it is in the
+ *  picture than what it has on that side. */
+const listens: Actor = {
+  ...{ id: "voltkit", facing: "down", at: AT_THE_END.voltkit },
+  ...{ mood: "surprised", mouth: "small", floured: PATTED },
+  ...{ arms: both(FRONT.hangs), tail: TAILS.low },
+};
 const mossloth: Actor = {
   ...{ id: "mossloth", facing: "down", at: AT_THE_END.mossloth },
   ...{ mood: "normal", mouth: "shut" },
@@ -136,14 +146,15 @@ export const BUTTER = [
   }),
   posed(49, {
     ...SHUT,
-    lens: seenAt(0.4, 10000, { feet: 1625 }),
+    lens: seenAt(0.46, 5900, { feet: 1440 }),
     things: withTheNut,
-    who: [voltkit(49)],
+    // (Cindrake waits beside it for the answer, as 48 left it.)
+    who: [{ ...voltkit(49), at: ASKS_FROM }, waits()],
   }),
   posed(50, {
     ...SHUT,
     // (Mossloth is where it was: beside it, and not in the least worried.)
-    lens: seenAt(2.07, 6300, { feet: 1450 }),
+    lens: seenAt(2.07, 6300, { feet: 1450, x: 590 }),
     things: withTheNut,
     who: [pyranda(50), { ...mossloth, gaze: "left" }],
   }),
@@ -153,6 +164,8 @@ export const BUTTER = [
     things: boxAtTheEnd(9),
     who: [
       mossloth,
+      // (Out of its way to the bag, and out of the picture.)
+      listens,
       {
         ...{ id: "pyranda", facing: "down", at: AT_THE_END.pyranda },
         ...{ mood: "gentle", mouth: "small", tail: TAILS.rests, bag: true },
@@ -161,10 +174,9 @@ export const BUTTER = [
   }),
   posed(52, {
     ...{ ...SHUT, covers: firstLines(2) },
-    // (Voltkit, at the bench's end, is just past the left edge.)
     lens: seenAt(-0.3, 10000, { feet: 1600, x: 405 }),
     things: justTheNut,
-    who: [cindrake(52)],
+    who: [listens, cindrake(52)],
   }),
   posed(53, {
     ...SHUT,
@@ -179,7 +191,7 @@ export const BUTTER = [
     ...{ ...SHUT, covers: firstLines(2) },
     lens: seenAt(-0.25, 11000, { feet: 1500, x: 425 }),
     things: justTheNut,
-    who: [cindrake(54)],
+    who: [listens, cindrake(54)],
   }),
   posed(55, {
     ...{ ...SHUT, covers: firstLines(2) },

@@ -225,8 +225,8 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["sinks behind the box: a slow slide whistle down", 1.7, 2.15, "under"],
   ],
   51: [
-    ["box set down on marble", 0.66, 1.05, "beside"],
-    ["paper bag taken up", 1.08, 1.5, "under"],
+    ["box set down on marble", 0.76, 1.1, "beside"],
+    ["paper bag taken up", 1.16, 1.55, "under"],
     ["cream onto a spoon, off: one soft splat", 1.95, 2.1, "far"],
   ],
   52: [
