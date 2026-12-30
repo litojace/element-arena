@@ -50,9 +50,8 @@ The owner noticed a bot Sunbara walk out of its Warm Spring; #1950 mends the bot
 fight with Sunbara from before it is **played again** on the final `claude/game-2-0` head, not only filmed again. Nothing
 starts until the lead says so. Measured in the kept fights (29 Dec):
 
-- **Reel 1 (`1-roster-8/`) is affected.** Its round between four bots was played on 27 Dec, 2:15 AM PT. At 2.7 s Sunbara,
-  nearly out, opens a spring, and from about 3.2 s walks away from it. The spring is never in the picture: Sunbara comes in at
-  about 4.9 s, already away from it. Played again it is another round, with another story and perhaps another winner, so
+- **Reel 1 (`1-roster-8/`) is affected.** Its round between four bots was played on 27 Dec, 2:15 AM PT. At 3.0 s Sunbara,
+  nearly out, opens a spring, and from 3.8 s walks away from it. The spring is never in the picture: Sunbara comes in at about 4.5 s, already away from it. Played again it is another round, with another story and perhaps another winner, so
   it needs a new pick and the owner's yes.
 - **Sunbara's own (`6-sunbara-7/`) is not.** Its four fights are scripted, not played by bots. One has a spring, and Sunbara
   stays inside it to the end, close to its rim.
