@@ -20,7 +20,7 @@ export async function figure(name: DesignName): Promise<Figure> {
     dressed = dress(root, skin, faces, look);
   if (look.velvet)
     velvet(dressed.body, { map: skin, rim: look.rim * 1.6, warm: 0.7 }, look.velvet);
-  dressed.face.show("open", "rest");
+  dressed.face.feel("calm");
   dressed.face.update(1); // settled
   const idle = THREE.AnimationClip.findByName(shape.animations, "idle");
   if (idle) {

@@ -24,6 +24,8 @@ export interface CombatEvents {
   damage(at: THREE.Vector3, amount: number, big: boolean): void;
   sound(name: string, volume?: number): void;
   punch(strength: number): void;
+  /** He calls the storm. */
+  storm(): void;
   /** Brightness of the sky's flash, 0 to 1. */
   flash(k: number): void;
 }
@@ -92,7 +94,7 @@ export class Combat {
     hero.grasp(side, "hold", KIT.dart.fires);
     this.after(KIT.dart.fires, () => {
       hero.grasp(side, "open", 0.22);
-      hero.feel("open", "ajar", 0.26);
+      hero.feel("throwing", 0.26);
       this.fire("dart", side, foe, spot);
       this.tell.sound(`dart-${1 + Math.floor(Math.random() * 3)}`, 0.75);
       this.tell.punch(0.05);
@@ -105,7 +107,7 @@ export class Combat {
     hero.held = 0.6;
     hero.face(spot, 0.9);
     hero.motion.play("lance");
-    hero.feel("charged", "teeth", 0.9);
+    hero.feel("straining", 0.9);
     // His right hand closes round the light, the other balls up; then it lets go.
     hero.grasp("R", "hold", KIT.lance.fires);
     hero.grasp("L", "fist", 0.8);
@@ -118,7 +120,7 @@ export class Combat {
         fx.bolt(() => far, () => hero.hand("R"), { wide: 0.05, stray: 0.16, life: 0.2, halvings: 3 });
       });
     this.after(KIT.lance.fires, () => {
-      hero.feel("charged", "shout", 0.5);
+      hero.feel("shouting", 0.5);
       hero.grasp("R", "open", 0.35);
       this.fire("lance", "R", foe, spot);
       const hand = hero.hand("R");
@@ -145,14 +147,15 @@ export class Combat {
     hero.face(spot, 1.75);
     hero.motion.play("storm");
     // Lips together while it gathers, then the call.
-    hero.feel("charged", "firm", 0.5);
+    hero.feel("gathering", 0.5);
     hero.grasp("both", "fist", 0.4);
     this.after(0.3, () => {
-      hero.feel("charged", "shout", 1.4);
+      hero.feel("shouting", 1.4);
       hero.grasp("both", "open", 1.3);
     });
     this.storm = 1.55;
     this.tell.sound("storm-call");
+    this.tell.storm();
     this.after(0.32, () => {
       this.tell.sound("storm-open", 0.9);
       fx.ring(hero.at, 1.6, 0.4);
@@ -218,7 +221,7 @@ export class Combat {
 
   private cheer() {
     this.hero.motion.play("victory", 1.95);
-    this.hero.feel("happy", "glad", 1.8);
+    this.hero.feel("cheering", 1.8);
     this.hero.grasp("both", "fist", 1.7);
   }
 

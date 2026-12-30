@@ -1,6 +1,6 @@
-// Anime's face: his eyes and mouths in every mood, in the order the page keeps them
-// (eyes: open, happy, hurt, charged; mouths: page/src/hero/mouth.ts).
-import { lip, open, shades, spark, turned } from "./pen";
+// Anime's face: his eyes in every mood, in the order the page keeps them: open, happy, hurt,
+// charged. His mouth is drawn by the page (page/src/hero/mouth-ink.ts).
+import { shades, spark, turned } from "./pen";
 
 const LASH = "#43241a";
 const CALM: [number, string][] = [
@@ -63,23 +63,4 @@ export const eyes = (side: 1 | -1) => [
   happy(side),
   hurt(side),
   awake(side, true),
-];
-
-/** The nose's own line and the two curves of the lip. */
-const muzzle = (reach: number, dip: number) =>
-  `${lip("M0 -92V-62", 8)}${lip(`M-${reach} -66Q-40 ${dip} 0 -62Q40 ${dip} ${reach} -66`, 8)}`;
-export const MOUTHS = [
-  `${muzzle(74, -36)}${open("M-46 -46Q0 -58 46 -46Q46 30 0 34Q-46 30 -46 -46Z", `<ellipse cy="16" rx="34" ry="24" fill="#ff8c9b"/>`)}`,
-  `${muzzle(66, -40)}${open("M-52 -48Q0 -60 52 -48Q58 62 0 68Q-58 62 -52 -48Z", `<ellipse cy="50" rx="38" ry="30" fill="#ff8c9b"/>`, "shout")}`,
-  // One flat row, its corners round.
-  `${lip("M0 -92V-52", 8)}<rect x="-58" y="-50" width="116" height="48" rx="17" fill="#fffaf0"/><path d="M-20 -48V-4M20 -48V-4" stroke="#e3cfc0" stroke-width="4"/><rect x="-58" y="-50" width="116" height="48" rx="17" fill="none" stroke="#5b2f1c" stroke-width="8"/>`,
-  `${muzzle(50, -44)}<ellipse cy="-14" rx="25" ry="29" fill="#571c24" stroke="#5b2f1c" stroke-width="8"/>`,
-  // At rest: lips together, both corners up.
-  `${lip("M0 -92V-58", 9)}${lip("M-70 -64Q-62 -30 -34 -30Q-6 -30 0 -58Q6 -30 34 -30Q62 -30 70 -64", 9)}`,
-  // A breath, a short cry.
-  `${muzzle(62, -38)}${open("M-28 -46Q0 -54 28 -46Q28 2 0 5Q-28 2 -28 -46Z", `<ellipse cy="0" rx="20" ry="17" fill="#ff8c9b"/>`, "ajar")}`,
-  // The widest: joy.
-  `${muzzle(86, -40)}${open("M-62 -50Q0 -62 62 -50Q62 38 0 46Q-62 38 -62 -50Z", `<path d="M-70 -66H70V-40Q0 -50 -70 -40Z" fill="#fffaf0"/><ellipse cy="32" rx="42" ry="26" fill="#ff8c9b"/>`, "glad")}`,
-  // Lips pressed together, set on something.
-  `${lip("M0 -92V-56", 9)}${lip("M-44 -52Q-22 -42 0 -52Q22 -42 44 -52", 9)}`,
 ];

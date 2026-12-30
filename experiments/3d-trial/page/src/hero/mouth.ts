@@ -1,38 +1,95 @@
-/** The drawings of a mouth, in the order of the sheet's cells. */
-/** From the fifth on only a sheet of four rows has them; elsewhere he smiles. */
-export const MOUTHS = { smile: 0, shout: 1, teeth: 2, oh: 3, rest: 4, ajar: 5, glad: 6, firm: 7 } as const;
-export type Mouth = keyof typeof MOUTHS;
+import * as THREE from "three";
+import { FEELINGS, type MouthShape, type SoundShape, spoken } from "./mouth-shape";
+import type { Mood } from "./moods";
 
-/** Drawn with the lips together: nothing to open. */
-const SHUT = new Set<Mouth>(["rest", "firm", "teeth"]);
+/** What a face needs of a mouth. */
+export interface MouthMoves {
+  feel(mood: Mood): void;
+  /** Speaks this sound until the next; null: silent. */
+  say(sound: SoundShape | null): void;
+  update(dt: number): void;
+  /** How far his jaw is down, 0..1. */
+  readonly jaw: number;
+}
+
+/** The drawings of a mouth, in the order of a sheet's cells. */
+const SHEET = { smile: 0, shout: 1, teeth: 2, oh: 3 } as const;
+export type SheetMouth = keyof typeof SHEET;
+
 const NEARLY_SHUT = 0.12;
 /** How fast a mouth closes and opens, per second. */
 const CLOSING = 16,
   OPENING = 11;
 
-/** A mouth that closes before it changes its shape, and opens into the next. */
-export class MouthMoves {
-  readonly drawn = { value: MOUTHS.smile as number };
-  /** How far open the drawn mouth is, 0..1. */
-  readonly gape = { value: 1 };
-  private now: Mouth = "smile";
-  private next: Mouth = "smile";
+/** Mouths from a sheet of pictures: one closes before the next opens. They do not speak. */
+export class PictureMouth implements MouthMoves {
+  readonly uniforms = { mouth: { value: 0 }, gape: { value: 1 } };
+  readonly jaw = 0;
+  private now: SheetMouth = "smile";
+  private next: SheetMouth = "smile";
 
-  /** all: the sheet has every mouth; else those it lacks are smiles. */
-  constructor(private all: boolean) {}
+  feel(mood: Mood) {
+    this.next = mood.drawn;
+  }
 
-  to(mouth: Mouth) {
-    this.next = this.all || MOUTHS[mouth] < 4 ? mouth : "smile";
+  say() {}
+
+  update(dt: number) {
+    const { mouth, gape } = this.uniforms;
+    if (this.now !== this.next) {
+      if (this.now !== "teeth") gape.value -= dt * CLOSING;
+      if (this.now !== "teeth" && gape.value > NEARLY_SHUT) return;
+      this.now = this.next;
+      mouth.value = SHEET[this.now];
+      gape.value = this.now === "teeth" ? 1 : NEARLY_SHUT;
+    }
+    gape.value = Math.min(1, Math.max(NEARLY_SHUT, gape.value + dt * OPENING));
+  }
+}
+
+const NUMBERS = Object.keys(FEELINGS.rest) as (keyof MouthShape)[];
+/** How fast it takes a new shape, per second: a feeling, a sound. */
+const FEELS = 17,
+  SPEAKS = 30;
+
+/** A mouth drawn from numbers (mouth-ink.ts): it moves through every shape between, and speaks. */
+export class DrawnMouth implements MouthMoves {
+  readonly uniforms = {
+    lips: { value: new THREE.Vector4() },
+    inside: { value: new THREE.Vector4() },
+    square: { value: 0 },
+  };
+  private feeling: MouthShape = FEELINGS.rest;
+  private sound: SoundShape | null = null;
+  private now: MouthShape = { ...FEELINGS.rest };
+
+  constructor() {
+    this.draw();
+  }
+
+  get jaw() {
+    return Math.min(1, this.now.open);
+  }
+
+  feel(mood: Mood) {
+    this.feeling = mood.mouth;
+  }
+
+  say(sound: SoundShape | null) {
+    this.sound = sound;
   }
 
   update(dt: number) {
-    if (this.now !== this.next) {
-      if (!SHUT.has(this.now)) this.gape.value -= dt * CLOSING;
-      if (!SHUT.has(this.now) && this.gape.value > NEARLY_SHUT) return;
-      this.now = this.next;
-      this.drawn.value = MOUTHS[this.now];
-      this.gape.value = SHUT.has(this.now) ? 1 : NEARLY_SHUT;
-    }
-    this.gape.value = Math.min(1, Math.max(NEARLY_SHUT, this.gape.value + dt * OPENING));
+    const want = this.sound ? spoken(this.feeling, this.sound) : this.feeling,
+      k = 1 - Math.exp(-dt * (this.sound ? SPEAKS : FEELS));
+    for (const n of NUMBERS) this.now[n] += (want[n] - this.now[n]) * k;
+    this.draw();
+  }
+
+  private draw() {
+    const m = this.now;
+    this.uniforms.lips.value.set(m.wide, m.curl, m.peak, m.skew);
+    this.uniforms.inside.value.set(m.open, m.gap, m.teeth, m.tongue);
+    this.uniforms.square.value = m.square;
   }
 }

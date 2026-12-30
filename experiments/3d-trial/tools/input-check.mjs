@@ -59,6 +59,14 @@ async function touch() {
   say("the center button turns it back", Math.abs((await state(page)).yaw) < 0.15, (await state(page)).yaw.toFixed(2));
   const sizes = await page.evaluate(() => [...document.querySelectorAll("#hud button")].filter((b) => !b.hidden && b.offsetWidth).map((b) => [b.id || b.dataset.attack, b.offsetWidth, b.offsetHeight]));
   say("every button is at least 44 px", sizes.every(([, w, h]) => w >= 44 && h >= 44), JSON.stringify(sizes));
+  await page.locator("#height").tap();
+  say("the height button lifts the camera", await until(page, () => trial.game.view.pitch > 0.7), "");
+  await page.locator("#chat").tap();
+  say("he talks: lips, words and a camera close by", await until(page, () => trial.game.hero.model.face.mouth.jaw > 0.25 && document.querySelector("#bubble.shown") && trial.game.view.far < 7), await page.locator("#bubble").textContent());
+  await send("touchStart", [5, 100, 280]);
+  await send("touchMove", [5, 150, 280]);
+  say("walking off ends the chat", await until(page, () => !trial.game.talk.now && trial.game.view.far > 10), "");
+  await send("touchEnd");
   await page.setViewportSize({ width: 375, height: 667 });
   await page.waitForTimeout(500);
   const fit = await page.evaluate(() => { const c = document.querySelector("#view").getBoundingClientRect(); return [c.width, c.height, trial.game.view.camera.aspect.toFixed(2)]; });

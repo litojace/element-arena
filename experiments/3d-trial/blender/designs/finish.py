@@ -41,6 +41,14 @@ def of(part, sh):
     return F
 
 
+def shut_lids(model, skin, sh):
+    """Under his eyes lies the skin of a shut lid: lit as a soft ball, not as the socket it covers."""
+    for far, lid in sh.lids(model.V[skin]):
+        k = step(1.2, 0.8, far)[:, None]
+        N = model.N[skin] * (1 - k) + lid * k
+        model.N[skin] = N / np.linalg.norm(N, axis=1)[:, None]
+
+
 def hair(part, sh):
     """How long the velvet stands on each vertex: none where eyes, nose, mouth and ear bowls are."""
     long = np.zeros(len(part.V))

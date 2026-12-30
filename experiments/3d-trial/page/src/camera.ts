@@ -5,15 +5,18 @@ const TAU = Math.PI / 180;
 /** Degrees the camera looks down: as today, or lower, so that more of his face shows. */
 export const HEIGHTS = { usual: 43, low: 34 } as const;
 export type Height = keyof typeof HEIGHTS;
+const FAR = 11.6;
+/** For a chat: near, and almost level with his eyes. */
+const CLOSE = { far: 5, pitch: 13 * TAU };
 
 /** The slanted view over his shoulder: follows, turns with a drag, feels a blow. */
 export class View {
   readonly camera = new THREE.PerspectiveCamera(30, 1, 0.5, 220);
   yaw = 0;
-  pitch = HEIGHTS.usual * TAU;
-  private home: number = HEIGHTS.usual * TAU;
-  far = 11.6;
-  private want = { yaw: 0, pitch: HEIGHTS.usual * TAU, far: 11.6 };
+  pitch = HEIGHTS.low * TAU;
+  height: Height = "low";
+  far = FAR;
+  private want = { yaw: 0, pitch: HEIGHTS.low * TAU, far: FAR };
   private at = new THREE.Vector3();
   private shake = 0;
   private kick = 0;
@@ -37,14 +40,19 @@ export class View {
 
   /** From now on it stands this high, and comes back here. */
   stand(height: Height) {
-    this.home = HEIGHTS[height] * TAU;
-    this.pitch = this.want.pitch = this.home;
+    this.height = height;
+    this.want.pitch = HEIGHTS[height] * TAU;
+  }
+
+  /** Near him for a chat, or back where it stood. */
+  close(yes: boolean) {
+    this.want.far = yes ? CLOSE.far : FAR;
+    this.want.pitch = yes ? CLOSE.pitch : HEIGHTS[this.height] * TAU;
   }
 
   reset() {
     this.want.yaw = Math.round(this.want.yaw / (Math.PI * 2)) * Math.PI * 2;
-    this.want.pitch = this.home;
-    this.want.far = 11.6;
+    this.close(false);
   }
 
   punch(k: number) {

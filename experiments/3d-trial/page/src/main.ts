@@ -5,14 +5,15 @@ import { Controls } from "./hud/controls";
 import { LOOKS, type Version } from "./hero/look";
 import { Hud, loading, trouble } from "./hud/hud";
 import { Quality } from "./render/quality";
+import { LINES } from "./talk/lines";
 import { Sound } from "./sound";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view")!;
 const asked = new URLSearchParams(location.search);
 /** The tests move time themselves. */
 const byHand = asked.has("by-hand");
-/** Version B unless the address asks for another: ?hero=a, ?hero=anime. */
-const look = LOOKS[(asked.get("hero") ?? "b") as Version] ?? LOOKS.b;
+/** The design the owner chose, unless the address asks for another: ?hero=a, ?hero=b. */
+const look = LOOKS[(asked.get("hero") ?? "anime") as Version] ?? LOOKS.anime;
 
 async function start() {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: byHand });
@@ -23,14 +24,17 @@ async function start() {
   loading(0.06);
   const game = await Game.load(gl, sound, look, () => loading(++done / 5));
 
-  // ?view=low tries the lower camera.
-  if (asked.get("view") === "low") game.view.stand("low");
+  // ?view=usual starts with the game's higher camera.
+  if (asked.get("view") === "usual") game.view.stand("usual");
+  game.view.snap(game.hero.at);
 
   const quality = new Quality(() => resize());
   const hud = new Hud({
     level: () => (quality.next(), hud.reading(quality.fps, quality.level, quality.auto)),
     sound: () => (sound.on = !sound.on),
     center: () => (game.view.reset(), (turned = 0), hud.turned(false)),
+    height: () => (game.view.stand(game.view.height === "low" ? "usual" : "low"), game.view.height),
+    chat: () => (hud.seenHint(), game.chat.ask()),
   });
   let turned = 0;
   /** An attack tapped a moment too early: it goes off as soon as it can. */
@@ -66,9 +70,10 @@ async function start() {
   await gl.compileAsync(game.scene, game.view.camera);
   game.render();
   loading(1);
-  hud.show();
+  hud.show(game.view.height);
   Object.assign(window, { trial: { game, step, draw: () => game.render(), push: controls.push, quality, ready: true } });
   if (byHand) return;
+  setTimeout(() => game.talk.now || game.talk.say(LINES.hello), 900);
 
   let last = performance.now();
   gl.setAnimationLoop((now: number) => {

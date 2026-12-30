@@ -8,7 +8,7 @@ from kit.skin import by_distance, limb, soften
 MIRROR = np.array([-1, 1, 1])
 # By the first letters of a part's name; brows, wings, body and head are worked out below.
 WHOLE = {"pad": "head", "rim": "head", "glass": "head", "screw": "head", "bridge": "head", "strap": "head", "buckle": "head", "nose": "head",
-         "tuft": "head", "fluff": "head", "eye": "head", "mouth": "head", "collar": "chest", "cap": "tail5", "orb": "tail5"}
+         "tuft": "head", "fluff": "head", "eye": "head", "collar": "chest", "cap": "tail5", "orb": "tail5"}
 
 
 BALL = -0.125  # how far in front a foot bends at its ball
@@ -40,6 +40,7 @@ def bones(sh):
         "head": ("chest", (0, 0.03, 0.53)),
         **_pair("ear", "head", _ear_root(sh)[0]),
         **_pair("brow", "head", brow),
+        "jaw": ("head", (0, -0.3, 0.7)),
         **_pair("arm", "chest", sh.shoulder),
         **_pair("fore", "arm", elbow, True),
         **_pair("hand", "fore", sh.wrist, True),
@@ -88,6 +89,12 @@ def _with_digits(V, sh, names, W):
     return W
 
 
+def _jaw(V, sh):
+    """How far his chin and lower lip follow the jaw: all below his lips, less towards the cheeks."""
+    _, z, wide, tall = sh.d.head.mouth
+    return step(z + tall * 0.3, z - tall * 0.5, V[:, 2]) * step(-0.2, -0.42, V[:, 1]) * step(wide * 2.6, wide * 0.8, np.abs(V[:, 0]))
+
+
 def weights(part, sh, names):
     """(vertices, bones): how much each vertex of a part follows each bone."""
     V, name = part.V, part.name
@@ -103,11 +110,17 @@ def weights(part, sh, names):
             w = step(-0.02, 0.12, (Q - root) @ way) * (Q[:, 0] > 0.1)
             put("ear" + t, w)
             rest -= w
-        put("head", rest)
+        jaw = _jaw(V, sh)
+        put("jaw", jaw)
+        put("head", rest - jaw)
     elif name == "body":
         by_distance(V, _segments(sh), put)
         W = soften(part, W / W.sum(axis=1, keepdims=True), 9)
         return _with_digits(V, sh, names, W) if sh.hand else W
+    elif name == "mouth":
+        jaw = _jaw(V, sh)
+        put("jaw", jaw)
+        put("head", 1 - jaw)
     elif name in ("kerchief", "bolt"):
         w = step(0.43, 0.3, V[:, 2])
         put("scarf", w)

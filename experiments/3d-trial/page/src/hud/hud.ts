@@ -1,4 +1,5 @@
 import { ATTACKS, KIT, type Attack } from "../combat/kit";
+import type { Height } from "../camera";
 import type { Level } from "../render/quality";
 
 const $ = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!;
@@ -8,10 +9,12 @@ export class Hud {
   private buttons = new Map(ATTACKS.map((a) => [a, document.querySelector<HTMLElement>(`[data-attack="${a}"]`)!]));
   private said = new Map<string, string>();
 
-  constructor(o: { level(): void; sound(): boolean; center(): void }) {
+  constructor(o: { level(): void; sound(): boolean; center(): void; height(): Height; chat(): void }) {
     $("level").addEventListener("click", o.level);
     $("center").addEventListener("click", o.center);
     $("sound").addEventListener("click", () => $("sound").setAttribute("aria-pressed", String(o.sound())));
+    $("height").addEventListener("click", () => this.stands(o.height()));
+    $("chat").addEventListener("click", o.chat);
     setTimeout(() => this.seenHint(), 9000);
   }
 
@@ -21,7 +24,12 @@ export class Hud {
     write();
   }
 
-  show() {
+  private stands(height: Height) {
+    $("height").dataset.height = height;
+  }
+
+  show(height: Height) {
+    this.stands(height);
     $("hud").hidden = false;
     $("loading").classList.add("gone");
     setTimeout(() => $("loading").remove(), 600);

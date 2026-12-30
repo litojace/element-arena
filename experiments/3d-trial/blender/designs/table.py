@@ -15,6 +15,7 @@ class Head:
     power: float = 2.03
     cheek: tuple = (0.235, -0.18, 0.75, 0.19, 0.21, 0.15)  # where (x, y, z), how big
     muzzle: tuple = (0.72, 0.17, 0.1, 0.108)  # height, half its width, depth and height
+    blunt: float = 2.0  # the muzzle's own roundness: 2 an egg, more a soft button
     nose: float = 0.795
     nose_size: float = 1.0
     mouth: tuple = (0.0, 0.672, 0.1, 0.08)  # x, z, half its width and height
@@ -146,7 +147,7 @@ ANIME = Design(
     "anime",
     head=Head(
         wide=0.49, deep=0.455, up=0.445, down=0.385, power=2.0, cheek=(0.23, -0.17, 0.755, 0.18, 0.21, 0.15),
-        muzzle=(0.72, 0.15, 0.15, 0.1), nose=0.79, nose_size=0.72, mouth=(0.0, 0.685, 0.088, 0.088), dent=0.005,
+        muzzle=(0.718, 0.16, 0.115, 0.107), blunt=2.2, nose=0.79, nose_size=0.72, mouth=(0.0, 0.687, 0.1, 0.09), dent=0.005,
         bridge=(-0.3, 0.86, 0.115, 0.2, 0.25),
         calm=0.6,
     ),
@@ -165,7 +166,7 @@ ANIME = Design(
     even=4,
     bones=True,
     cloth="twill",
-    fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.12, cheeks=1.1, tuft=0.95, brows=(1.072, 1.072)),
+    fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.04, cheeks=1.1, tuft=0.95, brows=(1.072, 1.072)),
 )
 
 PLUSH = Design(

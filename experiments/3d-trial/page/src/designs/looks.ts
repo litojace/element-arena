@@ -1,7 +1,8 @@
 import { type Look, LOOKS, linear } from "../hero/look";
 
 const lids: Look["face"] = {
-  rows: 3,
+  eyeRows: 2,
+  mouth: "pictures",
   lid: [linear(1, 0.6, 0.1), linear(1, 0.68, 0.16)],
   line: linear(0.127, 0.056, 0.011),
   cel: false,

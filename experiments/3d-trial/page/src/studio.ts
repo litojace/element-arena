@@ -4,9 +4,9 @@ import { model, picture } from "./assets";
 import { figure } from "./designs/figure";
 import { DESIGN_LOOKS, type DesignName } from "./designs/looks";
 import { type ClipName, heroModel } from "./hero/model";
-import type { Eyes } from "./hero/face";
 import type { Grasp } from "./hero/hands";
-import type { Mouth } from "./hero/mouth";
+import type { MoodName } from "./hero/moods";
+import type { SoundShape } from "./hero/mouth-shape";
 import { LOOKS, type Version } from "./hero/look";
 import { Pipeline } from "./render/pipeline";
 import { lightRig } from "./render/toon";
@@ -88,8 +88,8 @@ Object.assign(window, {
     at: number,
     size: number,
     o: {
-      eyes?: Eyes;
-      mouth?: Mouth;
+      mood?: MoodName;
+      says?: SoundShape;
       lids?: number;
       grasp?: Grasp;
       zoom?: number;
@@ -104,7 +104,8 @@ Object.assign(window, {
       a.play();
       mixer.setTime(at);
     }
-    hero.face.show(o.eyes ?? "open", o.mouth ?? "rest");
+    hero.face.feel(o.mood ?? "calm");
+    hero.face.say(o.says ?? null);
     hero.face.update(1); // settled
     hero.hands?.pose(o.grasp ?? (clip === "run" ? "fist" : "rest"));
     if (o.lids !== undefined) hero.face.shut(o.lids);

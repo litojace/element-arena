@@ -43,7 +43,8 @@ export const LOOKS = {
     rim: 0.62,
     ink: { width: 0.0017, tint: linear(0.2, 0.14, 0.12) },
     face: {
-      rows: 2,
+      eyeRows: 1,
+      mouth: "pictures",
       lid: [linear(1, 0.6, 0.1), linear(1, 0.68, 0.16)],
       line: linear(0.127, 0.056, 0.011),
       cel: false,
@@ -57,7 +58,8 @@ export const LOOKS = {
     rim: 0.5,
     ink: { width: 0.00115, tint: linear(0.42, 0.2, 0.16) },
     face: {
-      rows: 3,
+      eyeRows: 2,
+      mouth: "pictures",
       lid: [linear(1, 0.66, 0.17), linear(1, 0.74, 0.25)],
       line: linear(0.07, 0.025, 0.012),
       cel: true,
@@ -77,10 +79,11 @@ export const LOOKS = {
     rim: 0.5,
     ink: { width: 0.0013, tint: linear(0.36, 0.17, 0.14) },
     face: {
-      rows: 4,
+      eyeRows: 2,
+      mouth: { wider: 1.11 },
       lid: [linear(1, 0.68, 0.17), linear(1, 0.76, 0.26)],
       line: linear(0.07, 0.018, 0.016),
-      furBehindLines: true,
+      bareLids: true,
       cel: true,
     },
     swings: [...EARS_AND_TAIL, ...SCARF_AND_WINGS],

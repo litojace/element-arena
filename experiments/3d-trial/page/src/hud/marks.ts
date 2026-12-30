@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Dummy } from "../combat/dummy";
+import { onScreen } from "./place";
 
 interface Number3D {
   el: HTMLElement;
@@ -15,8 +16,8 @@ export class Marks {
   private numbers: Number3D[];
   private next = 0;
   private bars: { el: HTMLElement; fill: HTMLElement; shown: number }[];
-  private width = 1;
-  private height = 1;
+  width = 1;
+  height = 1;
 
   constructor(private dummies: Dummy[]) {
     this.bars = dummies.map((d) => {
@@ -54,10 +55,9 @@ export class Marks {
   }
 
   private place(el: HTMLElement, p: THREE.Vector3, camera: THREE.Camera, dx: number, dy: number, scale: number, alpha: number) {
-    const s = p.clone().project(camera);
-    const on = s.z < 1 && alpha > 0.01;
+    const on = alpha > 0.01 ? onScreen(p, camera, this) : null;
     el.style.opacity = on ? alpha.toFixed(2) : "0";
-    if (on) el.style.transform = `translate(${((s.x * 0.5 + 0.5) * this.width + dx).toFixed(1)}px, ${((0.5 - s.y * 0.5) * this.height + dy).toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+    if (on) el.style.transform = `translate(${(on.x + dx).toFixed(1)}px, ${(on.y + dy).toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
   }
 
   update(dt: number, camera: THREE.Camera) {

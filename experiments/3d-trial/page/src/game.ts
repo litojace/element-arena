@@ -15,6 +15,11 @@ import type { Sound } from "./sound";
 import { layout } from "./world/layout";
 import { lilyMarsh, type Marsh } from "./world/marsh";
 import { moment } from "./world/moment";
+import { Bubble } from "./hud/bubble";
+import { Chat } from "./talk/chat";
+import { LINES } from "./talk/lines";
+import { Talk } from "./talk/talk";
+import { Voice } from "./talk/voice";
 
 /** The whole trial, one step at a time. */
 export class Game {
@@ -37,6 +42,9 @@ export class Game {
   readonly combat: Combat;
   readonly marks: Marks;
   private fx: Effects;
+  readonly talk: Talk;
+  readonly chat: Chat;
+  private bubble = new Bubble();
   private step: THREE.Mesh;
 
   private constructor(
@@ -57,14 +65,18 @@ export class Game {
       damage: (at, n, big) => this.marks.damage(at, n, big),
       sound: (name, volume) => sound.play(name, volume),
       punch: (k) => this.view.punch(k),
+      storm: () => this.talk.now || this.talk.say(LINES.storm),
       flash: (k) => (this.flash = Math.max(this.flash, k)),
     });
+    this.talk = new Talk(this.hero, new Voice(sound));
+    this.chat = new Chat(this.hero, this.view, this.talk);
     this.step = foothold();
     scene.add(shape.root, this.step, ...this.dummies.map((d) => d.root));
     this.view.snap(this.hero.at);
   }
 
   use(what: Attack) {
+    this.chat.leave();
     return this.combat.use(what);
   }
 
@@ -89,10 +101,13 @@ export class Game {
     if (foot) this.fx.dust(this.hero.at, 2, 0.5, 0.17);
     moment.hero.value.copy(this.hero.at);
     this.combat.update(dt);
+    this.talk.update(dt);
+    this.chat.update(push.x !== 0 || push.y !== 0);
     this.view.update(dt, this.hero.at, this.want);
     this.fx.update(dt, this.view.camera, this.combat.draw);
     this.marsh.light.follow(this.hero.at);
     this.marks.update(dt, this.view.camera);
+    this.bubble.update(this.talk.now, this.hero.mouthpiece(this.view.yaw), this.view.camera, this.marks);
     this.step.position.set(this.hero.at.x, this.hero.at.y + 0.05, this.hero.at.z);
     this.flash *= Math.exp(-dt * 11);
     this.pipe.flash.value = this.flash;

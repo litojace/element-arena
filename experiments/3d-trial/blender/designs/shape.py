@@ -70,7 +70,7 @@ class Shape:
         for s in (1, -1):
             d = sdf.join(d, sdf.superellipsoid(P, vec(h.cheek[0] * s, *h.cheek[1:3]), vec(*h.cheek[3:])), 0.12)
         z, *r = h.muzzle
-        d = sdf.join(d, sdf.superellipsoid(P, vec(0, -h.deep * 0.9, z), vec(*r)), 0.13 if not h.bridge else 0.09)
+        d = sdf.join(d, sdf.superellipsoid(P, vec(0, -h.deep * 0.9, z), vec(*r), h.blunt), 0.13 if not h.bridge else 0.09)
         return self._temples(P, self._orbits(P, d))
 
     def _socket(self, s):
@@ -130,6 +130,15 @@ class Shape:
     def smooth_head(self, P):
         """The same before eyes and mouth are let in: what light falls on, so their sockets leave no stains."""
         return self._with_ears(P, self._face(P))
+
+    def lids(self, P):
+        """For each eye: how far a point lies from its middle (1 its rim), and the way skin over it would face."""
+        e = self.d.eye
+        for o, X, Y, Z in self.sockets:
+            q = np.column_stack([(P - o) @ X / e.wide, (P - o) @ Y / e.tall])
+            far = np.where(np.abs((P - o) @ Z) < 0.15, np.hypot(*q.T), 9)
+            N = Z + 0.2 * (np.clip(q[:, :1], -1, 1) * X + np.clip(q[:, 1:], -1, 1) * Y)
+            yield far, N / np.linalg.norm(N, axis=1)[:, None]
 
     def _with_ears(self, P, d):
         for s in (1, -1):

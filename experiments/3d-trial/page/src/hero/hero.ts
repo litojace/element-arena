@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { stayClear } from "../world/collide";
 import { layout } from "../world/layout";
-import type { Eyes } from "./face";
 import type { Grasp, Side } from "./hands";
 import type { HeroModel } from "./model";
-import type { Mouth } from "./mouth";
+import type { MoodName } from "./moods";
 import { Motion } from "./motion";
+import type { SoundShape } from "./mouth-shape";
 import { Springs } from "./springs";
 
 const SPEED = 4.3,
@@ -35,7 +35,7 @@ export class Hero {
   ) {
     this.motion = new Motion(model);
     this.springs = new Springs(model, model.look.swings);
-    model.face.show("open", "rest");
+    model.face.feel("calm");
   }
 
   get pace() {
@@ -45,6 +45,15 @@ export class Hero {
   /** Turns to a spot and keeps to it while an attack lasts. */
   face(to: THREE.Vector3, seconds: number) {
     this.aim = { to, left: seconds };
+  }
+
+  /** Where his words go: beside his cheek, on the right of whoever looks from this yaw, or over his crown. */
+  mouthpiece(yaw: number) {
+    const head = this.model.bones.get("head")!.getWorldPosition(new THREE.Vector3());
+    return {
+      cheek: head.clone().add(new THREE.Vector3(Math.cos(yaw) * 0.56, 0.5, -Math.sin(yaw) * 0.56)),
+      crown: head.setY(head.y + 1),
+    };
   }
 
   hand(side: "R" | "L", into = new THREE.Vector3()) {
@@ -60,13 +69,14 @@ export class Hero {
     this.charge = Math.max(this.charge, k);
   }
 
-  feel(
-    eyes: Eyes,
-    mouth: Mouth,
-    seconds: number,
-  ) {
-    this.model.face.show(eyes, mouth);
+  feel(mood: MoodName, seconds: number) {
+    this.model.face.feel(mood);
     this.mood = seconds;
+  }
+
+  /** His lips make this sound until the next; null: silent. */
+  say(sound: SoundShape | null) {
+    this.model.face.say(sound);
   }
 
   /** What his fingers do, on top of the clip; then they go back to resting, or to fists as he runs. */
@@ -82,7 +92,7 @@ export class Hero {
       .multiplyScalar(speed);
     this.held = 0.32;
     this.motion.play("hit");
-    this.feel("hurt", "oh", 0.55);
+    this.feel("hurt", 0.55);
     this.grasp("both", "open", 0.45);
     this.model.flash.setRGB(0.9, 0.35, 0.25);
   }
@@ -126,7 +136,7 @@ export class Hero {
     root.updateMatrixWorld(true);
     this.springs.update(Math.max(dt, 0.001), this.facing, twist);
 
-    if (this.mood > 0 && (this.mood -= dt) <= 0) face.show("open", "rest");
+    if (this.mood > 0 && (this.mood -= dt) <= 0) face.feel("calm");
     face.update(dt);
     this.model.hands?.update(dt, this.pace);
     flash.multiplyScalar(Math.exp(-dt * 10));

@@ -1,6 +1,6 @@
 // Stills of the hero on the studio's plain stage.
 // HERO=a for version A.
-//   node tools/stills.mjs <out.png> <size> <view:clip:time[:eyes:mouth[:zoom:y]]> ...
+//   node tools/stills.mjs <out.png> <size> <view:clip:time[:mood[:zoom:y]]> ...
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
@@ -84,10 +84,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       sheet.height = size * Math.ceil(shots.length / cols);
       const x = sheet.getContext("2d");
       shots.forEach((s, i) => {
-        const [view, clip, at, eyes, mouth, zoom, y] = s.split(":");
+        const [view, clip, at, mood, zoom, y] = s.split(":");
         window.studio(view, clip, +at, size, {
-          eyes: eyes || undefined,
-          mouth: mouth || undefined,
+          mood: mood || undefined,
           zoom: zoom ? +zoom : undefined,
           y: y ? +y : undefined,
         });

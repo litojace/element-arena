@@ -53,7 +53,7 @@ class Coat:
             # Skin turning in towards the eye: a soft warm shade, the same all round.
             o, X, Y, Z = self.sh.sockets[0 if s > 0 else 1]
             q = np.hypot((P - o) @ X / e.wide, (P - o) @ Y / e.tall)
-            c = mix(c, c * mix(np.ones(3), self.shade, 0.85), step(1.2, 0.99, q) * (y < -0.1) * self.sh.d.fur.socket)
+            c = mix(c, c * mix(np.ones(3), self.shade, 0.85), step(1.2, 0.99, q) * step(0.82, 1.0, q) * (y < -0.1) * self.sh.d.fur.socket)
         for s in (1, -1):
             c = self.ear(c, P, N, s)
         return c
@@ -228,6 +228,9 @@ def paint(canvas, sh):
         glow, open_ = np.zeros(len(P)), canvas.light[m][:, 0]
         if name == "head":
             under = np.clip((P[:, 2] - 0.5) / 0.1, 0, 1)
+            if sh.d.bones:
+                for far, _ in sh.lids(P):
+                    open_ = np.maximum(open_, step(1.4, 1.15, far))
             c = coat.settle(coat.head(P, N), open_ * (0.75 + 0.25 * under))
             for s in (1, -1):
                 r, near = coat.bowl(P, N, s)

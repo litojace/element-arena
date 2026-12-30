@@ -45,6 +45,11 @@ export class Sound {
     if (raw) this.sheet = await this.context.decodeAudioData(raw.slice(0));
   }
 
+  /** For a sound made on the spot rather than played from the sheet. */
+  make(build: (context: AudioContext, out: AudioNode) => void) {
+    if (this.on && this.context?.state === "running") build(this.context, this.context.destination);
+  }
+
   play(name: string, volume = 1) {
     const clip = SHEET[name];
     if (!clip) throw new Error(`sound: no clip ${name}`);

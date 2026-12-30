@@ -1,6 +1,7 @@
 // The faces of the four Voltkits to choose from: 512 px cells, laid out as the
 // page reads a face (right eyes, left eyes, mouths). Only the chosen one,
-// Anime, has every mood; the others hold the open eye and the smile in every column.
+// Anime, has every mood, and no mouths: the page draws his. The others hold the open eye and the
+// smile in every column.
 //   npx tsx experiments/3d-trial/tools/face-atlas-designs.ts
 import * as flat from "./faces/flat";
 import * as anime from "./faces/anime";
@@ -49,10 +50,10 @@ const MOUTHS = {
 const SIZE = 512;
 /** One drawing for all four columns, or a drawing for each cell. */
 type Row = [string | string[], Box];
-const face = (name: string, right: Row, left: Row, mouth: Row) =>
+const face = (name: string, ...rows: Row[]) =>
   sheet(
     `design_${name}-face.png`,
-    [right, left, mouth].flatMap(([d, box]) =>
+    rows.flatMap(([d, box]) =>
       (typeof d === "string" ? Array<string>(4).fill(d) : d).map((one) =>
         cell(one, box, SIZE),
       ),
@@ -66,7 +67,6 @@ await face(
   "anime",
   [anime.eyes(1), ROUND],
   [anime.eyes(-1), ROUND],
-  [anime.MOUTHS, ROUND],
 );
 await face("plush", [bead(), ROUND], [bead(), ROUND], [MOUTHS.plush, ROUND]);
 await face(

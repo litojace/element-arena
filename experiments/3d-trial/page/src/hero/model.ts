@@ -58,7 +58,7 @@ export function dress(
     );
   const ink = { value: look.ink.width },
     glow = { value: 1 },
-    face = new Face(faces, look.face, Brows.on(bones));
+    face = new Face(faces, look.face, Brows.on(bones), bones.get("jaw"));
   body.material = toonMaterial({
     map: skin,
     finish: true,

@@ -1,30 +1,12 @@
 import * as THREE from "three";
-import type { Eyes } from "./face";
-import type { Mouth } from "./mouth";
+import { MOODS, type Mood } from "./moods";
 
-/** How far the inner ends go down (radians) and both brows go up (his units). */
-interface Set {
-  frown: number;
-  lift: number;
-}
-const CALM: Set = { frown: 0, lift: 0 };
-const BY_EYES: Partial<Record<Eyes, Set>> = {
-  happy: { frown: -0.22, lift: 0.016 },
-  hurt: { frown: -0.42, lift: 0.008 },
-  charged: { frown: 0.24, lift: -0.008 },
-};
-const BY_MOUTH: Partial<Record<Mouth, Set>> = {
-  shout: { frown: 0.2, lift: -0.004 },
-  teeth: { frown: 0.26, lift: -0.01 },
-  firm: { frown: 0.2, lift: -0.008 },
-  ajar: { frown: 0.12, lift: 0 },
-};
 const AWAY = new THREE.Vector3(0, 1, 0);
 
 /** Brows that take the mood of the face, a moment after it. */
 export class Brows {
-  private want = CALM;
-  private now = { ...CALM };
+  private want: Mood["brows"] = MOODS.calm.brows;
+  private now = { ...MOODS.calm.brows };
   private home: number;
 
   private constructor(
@@ -41,8 +23,8 @@ export class Brows {
     return right && left ? new Brows(right, left) : null;
   }
 
-  show(eyes: Eyes, mouth: Mouth) {
-    this.want = BY_EYES[eyes] ?? BY_MOUTH[mouth] ?? CALM;
+  feel(mood: Mood) {
+    this.want = mood.brows;
   }
 
   update(dt: number) {

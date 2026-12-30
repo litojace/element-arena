@@ -41,6 +41,8 @@ def main():
         p.shape = {"head": sh.smooth_head, "body": sh.body}.get(p.shape)
     skin = model.pid == next(i for i, p in enumerate(model.parts) if p.name == "head")
     model.N[skin] = sdf.normals(sh.smooth_head, model.V[skin], 4e-3)
+    if sh.d.bones:
+        finish.shut_lids(model, skin, sh)
     said(f"sculpted, {sum(len(f) - 2 for f in model.F)} triangles")
     if fresh or "paint" in sys.argv:
         canvas = Canvas(model, SIZE)
