@@ -17,6 +17,7 @@ import {
 import { expectMarksWhole } from "./marks-cut";
 import { detailsText } from "./results-read";
 import { resultsProblems } from "./results-check";
+import { SPIRE_WEEKLY_RULE_IDS } from "../../packages/shared/src/spire-weekly";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // The Spire's weekly challenge: its tab on the Spire's page, the start, and
@@ -329,7 +330,20 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"]) {
       await fight(page, { stage: "briefing", weekly });
       await expect(page.locator("#arena-overlay .rc-body")).toBeVisible();
       await look(page, info, "briefing");
-      expect(await briefingHidden(page)).toBeLessThanOrEqual(1);
+      // Every rule, alone and with friends (their revive line is the longer).
+      const hidden: string[] = [];
+      for (const seats of [1, 4])
+        for (const rule of SPIRE_WEEKLY_RULE_IDS) {
+          await show(page, {
+            stage: "briefing",
+            seats,
+            weekly: { ...weekly, rule },
+          });
+          await settle(page);
+          const px = await briefingHidden(page);
+          if (px > 1) hidden.push(`${rule}, party of ${seats}: ${px} px`);
+        }
+      expect(hidden, "briefings with words out of sight").toEqual([]);
       await show(page, { stage: "finished", weekly });
       await expect(page.locator("#arena-overlay .rx h2")).toBeVisible();
       await page.waitForTimeout(1500);

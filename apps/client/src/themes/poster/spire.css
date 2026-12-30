@@ -29,6 +29,10 @@
   :root[data-ui="poster"] #arena-overlay .spire-waves li {
     padding: 2px 0;
   }
+  :root[data-ui="poster"] #arena-overlay .spire-rules {
+    gap: 4px;
+    margin-top: 2px;
+  }
 }
 /* The lead and the rules sit straight on the sheet: ink, as its title. */
 :root[data-ui="poster"]
