@@ -47,7 +47,7 @@ scene is shown for a yes.
 | 3     | 15–20  | shown       | 1.5   | 2      |     |
 | 4     | 21–26  | shown       | 2.7   | 3      |     |
 | 5     | 27–31  | shown       | 2.7   | 2      |     |
-| 6     | 32–39  | shown       | 0.9   | 1      |     |
+| 6     | 32–39  | shown       | 1.5   | 2      |     |
 | 7     | 40–43b | small mends | 0     | 0      |     |
 | 8     | 44–47  | small mends | 0     | 0      |     |
 | 9     | 48–52  | small mends | 0     | 0      |     |

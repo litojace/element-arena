@@ -120,7 +120,11 @@ const rages: Motion = {
     });
   },
   faces: {
-    cindrake: [{ mood: "surprised", gaze: "right" }, { mood: "surprised" }],
+    cindrake: [
+      { mood: "determined", gaze: "right" },
+      { mood: "surprised", gaze: "right" },
+      { mood: "surprised" },
+    ],
   },
 };
 
