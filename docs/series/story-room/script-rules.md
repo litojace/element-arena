@@ -2,7 +2,7 @@
 
 ## The council
 
-Eleven, each with one vote. The first seven: a 12-year-old with the sound off · a horror fan · a comedy writer · a film editor · a sound designer · somebody who has only
+Eleven, each with one vote. The first seven: a 14-year-old girl with the sound off (quick, critical, bored by anything babyish, and still able to follow every scene without a sound) · a horror fan · a comedy writer · a film editor · a sound designer · somebody who has only
 seen the previous episode · and, since December 28, 2026 (PT), at the owner's wish, a **visual effects and staging expert**, who answers for:
 
 - **Camera and staging** (since December 29 with the director of photography, below): lens, height, angle, move and why; the 180 degree line, eyelines, depth, shapes that read at 300 px, faces big enough and above y 1248.

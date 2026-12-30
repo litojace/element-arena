@@ -291,7 +291,7 @@ The lake is the quietest file of all (it peaks at -28 dB), and it is the most im
 
 ## The council's discussion
 
-- **12-year-old, sound off:** I get it without a word: arms under the ice, a door with no house, a sandwich in ice, Voltkit
+- **14-year-old, sound off:** I get it without a word: arms under the ice, a door with no house, a sandwich in ice, Voltkit
   missing three times, chalk with nobody. My favorite is Mossloth going round like a music box.
 - **Horror fan:** the shadow waits when they wait. And the chalk scene has two watchers, us and the eye. We are on the same
   side as the monster for a second, and that is new.
