@@ -22,6 +22,8 @@ export interface Broken {
   rule: Rule;
   /** Whose, and which limb, and what was measured. */
   what: string;
+  /** The same, to look an accepted one up by (build-accepted.ts). */
+  by?: { who: string; arm: string; much: number };
 }
 
 /** What a rule says of a scarf over its wearer's chin, if it is. */
@@ -36,7 +38,7 @@ const OFF_JOINT = 0.6;
 /** So much of an arm's breadth is outside the torso at the elbow, at least. */
 const ELBOW_OUT = 0.35;
 /** Only for an arm that rests on a lid: it reaches toward us, its elbow before
- * *  its own side, so less of it is past the torso (mostly 14% to 33%). */
+ *  its own side, so less of it is past the torso (mostly 14% to 33%). */
 const ELBOW_OUT_ON_LID = 0.12;
 /** So much of the torso's side line shows where the upper arm is, at least. */
 const SIDE_LINE = 0.6;
@@ -55,8 +57,11 @@ const OFF_FLOOR = 0.6,
 
 function brokenByArm(who: string, it: ArmSeen): Broken[] {
   const broken: Broken[] = [],
-    tell = (rule: Rule, what: string) =>
-      void broken.push({ rule, what: `${who} ${it.arm}: ${what}` });
+    tell = (rule: Rule, what: string, much?: number) =>
+      void broken.push({
+        ...{ rule, what: `${who} ${it.arm}: ${what}` },
+        by: much === undefined ? undefined : { who, arm: it.arm, much },
+      });
   if (it.offJoint > OFF_JOINT)
     tell("root on the joint", `${it.offJoint.toFixed(1)} off its joint`);
   const out = it.reaches ? ELBOW_OUT_ON_LID : ELBOW_OUT;
@@ -64,6 +69,7 @@ function brokenByArm(who: string, it: ArmSeen): Broken[] {
     tell(
       "elbow outside",
       `${(it.elbowOut * 100).toFixed(0)}% of its elbow is past the torso`,
+      it.elbowOut,
     );
   if (it.sideLine !== undefined && it.sideLine < SIDE_LINE)
     tell(
