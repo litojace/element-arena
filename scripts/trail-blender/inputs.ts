@@ -65,6 +65,14 @@ function imported(file: string): string[] {
   return found.map((f) => f + ".py").filter((f) => existsSync(ROOT + HERE + f));
 }
 
+/** These scripts and every one they import, in turn. */
+function reached(from: readonly string[]): string[] {
+  const files = new Set(from);
+  // A Set hands out what is added while it is walked.
+  for (const file of files) imported(file).forEach((f) => files.add(f));
+  return [...files].sort();
+}
+
 /** The scripts a chapter is modeled by, relative to the repository: its own
  *  land's and the others they reach. A script only another land uses
  *  doesn't make this one's pictures old. */
@@ -72,15 +80,10 @@ export function modelFiles(chapter: string): string[] {
   const land = LAND_OF[chapter];
   if (!land)
     throw new Error(`trail-blender: chapter "${chapter}" has no modeled land`);
-  const files = new Set([
-    ...MAKERS,
-    ...readdirSync(ROOT + HERE + land)
-      .filter((f) => f.endsWith(".py"))
-      .map((f) => `${land}/${f}`),
-  ]);
-  // A Set hands out what is added while it is walked.
-  for (const file of files) imported(file).forEach((f) => files.add(f));
-  return [...files].sort().map((f) => HERE + f);
+  const own = readdirSync(ROOT + HERE + land)
+    .filter((f) => f.endsWith(".py"))
+    .map((f) => `${land}/${f}`);
+  return reached([...MAKERS, ...own]).map((f) => HERE + f);
 }
 
 const hashWith = (chapter: string, files: string[]): string =>
@@ -92,15 +95,15 @@ const hashWith = (chapter: string, files: string[]): string =>
 export const modelHash = (chapter: string): string =>
   hashWith(chapter, modelFiles(chapter));
 
-/** What a chapter's render alone is made from: not what paints over it or
- *  cuts it (a land's `air.py` is only read by the painter). */
-export const renderHash = (chapter: string): string => {
-  const after = ["paint.py", "cut.py", `${LAND_OF[chapter]}/air.py`];
-  return hashWith(
+/** What the render of one of a chapter's layers ("far", "ground") is made
+ *  from: neither the other layer's scripts nor what paints over it. */
+export const renderHash = (chapter: string, layer: string): string =>
+  hashWith(
     chapter,
-    modelFiles(chapter).filter((f) => !after.includes(f.slice(HERE.length))),
+    reached(["model.py", `${LAND_OF[chapter]}/${layer}.py`]).map(
+      (f) => HERE + f,
+    ),
   );
-};
 
 /** The hash each chapter's pictures were made with. */
 export const HASHES = PAINTED_DIR + "modeled.json";

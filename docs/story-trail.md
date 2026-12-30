@@ -164,7 +164,8 @@ PYTHON=<venv>/bin/python npx tsx scripts/trail-blender/make.mts c1
 changing a script it uses, the layout or its scenes, and commit
 `trail/painted/`: `tests/unit/story-trail-modeled.test.ts` fails when a
 hash is stale (`inputs.ts` follows each land's imports, so a script only
-another land uses makes nothing old). The layout stays the canvas painter's
+another land uses makes nothing old). A layer whose own models haven't
+changed is only painted again, in seconds. The layout stays the canvas painter's
 own (`layout.ts` reads `placeScenes`), so the stops, the road and every
 placement test hold for both.
 

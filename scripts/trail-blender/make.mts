@@ -28,7 +28,6 @@ const [chapter] = process.argv.slice(2);
 if (!chapter) throw new Error("make.mts <chapter>");
 const work = process.env.WORK ?? `${tmpdir()}/trail-blender-${chapter}`;
 const hash = modelHash(chapter);
-const models = renderHash(chapter);
 
 const python = (script: string, ...args: string[]) =>
   execFileSync(
@@ -44,11 +43,12 @@ writeFileSync(
 );
 for (const layer of layersOf(chapter)) {
   const own = layer.replace(BEFORE, "");
+  const models = renderHash(chapter, own);
   const note = `${work}/${layer}-models.txt`;
   if (!existsSync(note) || readFileSync(note, "utf8") !== models) {
     const look = own === layer ? [] : ["--before"];
     python("model.py", work, "--layer", own, ...look);
-    if (renderHash(chapter) === models) writeFileSync(note, models);
+    if (renderHash(chapter, own) === models) writeFileSync(note, models);
   }
   python("paint.py", work, layer);
 }

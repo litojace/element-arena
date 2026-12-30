@@ -287,15 +287,20 @@ def paint_sea(layer, air, img):
     edge = smooth(0.24, 0.72, layer.blur(mask, 1.8) + (layer.cloudy(11, 98, 4) - 0.5) * 0.7)
     behind = layer.depth > spread(np.minimum(layer.depth, 100), 1.8) - 0.1
     cover = np.where(mask > 0, edge, edge * (behind | (layer.alpha < 0.5)))
-    return mix(img, body, np.maximum(cover, mask * (layer.blur(mask, 1.8) > 0.8))), cover
+    # over the open sky it is all cloud, only thinner: there is nothing dark under it
+    whole = (mask * (layer.blur(mask, 1.8) > 0.8) > 0) | (layer.kind == 0)
+    return mix(img, body, np.maximum(cover, whole)), cover
 
 
 def covered(layer, sea):
     """How much of each point the layer hides: all of it, but soft where its
     clouds end against the open sky."""
-    hard = layer.alpha * (layer.kind != SOFT)
+    cloudy = np.isin(layer.kind, (SOFT, CLOUDSEA))
+    # the sky's own points a cloud still brushes: they would ring it with dots
+    brushed = cv2.dilate(cloudy.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & (layer.kind == 0)
+    hard = layer.alpha * ~((layer.kind == SOFT) | brushed)
     open_ = layer.blur(1 - hard, 1.8) > 0.02
-    edge = np.maximum(layer.alpha * layer.blur((~np.isin(layer.kind, (SOFT, CLOUDSEA))).astype(F), 0.2), sea)
+    edge = np.maximum(layer.alpha * layer.blur((~(cloudy | brushed)).astype(F), 0.2), sea)
     return np.where(open_, edge, hard)
 
 
