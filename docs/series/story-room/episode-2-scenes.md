@@ -406,3 +406,13 @@ The whole clip at three pictures a second; the bite, the turns, the steps, the l
 - 54: the tip of the flame touches the second line of the words. They can still be read.
 
 **No must:** the cream (there through 53 and 54, gone at 5.33 as the spoon is at the mouth); the spoon in the same paw all through; the looks in 55, one after the other, Mossloth last; everybody's place from 55 to 56; Mossloth against the box in 53, 55, 56 and 57; the border 56 to 57; the lamps one after the other, with one dip of the last. The hole in the small cake is not seen in this scene: Voltkit stands in front of it.
+
+## Scene 10, round 2, `58c3ed233`: no must left
+
+57 from 13.30 to the end, picture by picture, close on Cindrake; 56 at three pictures a second; the rest compared with round 1 by machine: the same to 8 s, only small differences after.
+
+- The paw on the spoon goes dark together with its arm.
+- The head flame gets lower from 13.4 on, without a jump, and three small tips stand above the head to the last picture (14.27); the head's glow has its fire again. The tail's flame shrinks with it.
+- 56: paw, cuff and spoon whole in the pictures looked at.
+
+The coulds of round 1 were left as they are; they stop nothing. Not heard.
