@@ -40,6 +40,9 @@ export interface MusicCue extends Stretch {
   holds?: Stretch;
   /** Its highest voice goes up a half step there, and stays. */
   climbs?: Stretch;
+  /** The moments of the picture it is scored to, by their names in its score
+   *  (sound/score/marks.ts), in the film's seconds. */
+  marks?: Readonly<Record<string, number>>;
 }
 /** A scene's data: read by the picture (a page) and by the sound (node). */
 export interface SceneScript {

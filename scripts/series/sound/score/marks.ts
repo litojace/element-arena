@@ -1,0 +1,55 @@
+/** The moments of the picture the two pushes are scored to: from the grab to
+ *  the flour, and from the leap to the blast. In seconds of the piece. */
+
+/** Every danger comes with one of these; the score never counts seconds. */
+export const FIRST_PUSH = [
+  "grabs", // Cindrake has the box, and is off
+  "lunges", // Voltkit after it
+  "answers", // it talks to the box
+  "backsAway", // Pyranda; nobody speaks from here on
+  "caught", // the box, on a joint
+  "leaves", // the lightning
+  "hits", // the sack
+  "hush", // all hold their breath
+  "bursts",
+] as const;
+export const SECOND_PUSH = [
+  "leaps",
+  "lands",
+  "held", // Voltkit is before the box
+  "harder", // it pushes harder, and the box goes again
+  "whichOne", // nothing is played until the heels
+  "heels", // on the iron
+  "shoves",
+  "shovesAgain",
+  "tooLate", // Mossloth's arm
+  "alone", // Pyranda
+  "sorry",
+  "sorryAgain",
+  "sorryLoud",
+  "throws",
+  "hush",
+  "bursts",
+] as const;
+export type Marks<Name extends string = string> = Readonly<
+  Record<Name, number>
+>;
+export type FirstPush = Marks<(typeof FIRST_PUSH)[number]>;
+export type SecondPush = Marks<(typeof SECOND_PUSH)[number]>;
+
+/** The same marks, if every one is there and each comes after the last. */
+export function inOrder<Name extends string>(
+  names: readonly Name[],
+  marks: Marks | undefined,
+): Marks<Name> {
+  names.forEach((name, i) => {
+    const at = marks?.[name];
+    if (at === undefined || !Number.isFinite(at))
+      throw new Error(`The score has no moment "${name}"`);
+    if (i && at <= marks![names[i - 1]])
+      throw new Error(
+        `The score's "${name}" (${at.toFixed(2)} s) isn't after "${names[i - 1]}" (${marks![names[i - 1]].toFixed(2)} s)`,
+      );
+  });
+  return marks as Marks<Name>;
+}

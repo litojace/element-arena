@@ -1,6 +1,7 @@
 /** The pieces of the series, by name, and how one is played for its cue. */
 import type { MusicCue, Stretch } from "../engine/scene";
 import { KITCHEN_PIECES } from "./music-kitchen";
+import { SCORED_PIECES } from "./score/pieces";
 import { playSuspense } from "./suspense";
 import { NOTES, once, RINGS_OUT, song, type Played, type Time } from "./tune";
 
@@ -13,6 +14,7 @@ const NOT_HOME = [3, 7, 5, 1] as const;
 const SIGNATURE = { loud: 1.15, bell: 1.6 } as const;
 const PIECES: Record<string, (time: Time) => Played> = {
   ...KITCHEN_PIECES,
+  ...SCORED_PIECES,
   "tune-ends": (time) => once(time, NOTES, SIGNATURE),
   "tune-button": (time) => once(time, NOTES, { loud: 0.85 }),
   suspense: ({ seconds, holds, climbs }) => ({
@@ -77,7 +79,7 @@ const PIECES: Record<string, (time: Time) => Played> = {
     }),
 };
 export function playMusic(cue: MusicCue) {
-  const { piece, from, to, stops = false, holds, climbs } = cue;
+  const { piece, from, to, stops = false, holds, climbs, marks } = cue;
   const inItsOwn = (it?: Stretch) =>
     it && { from: it.from - from, to: it.to - from };
   const play = PIECES[piece];
@@ -87,6 +89,11 @@ export function playMusic(cue: MusicCue) {
       stops,
       holds: inItsOwn(holds),
       climbs: inItsOwn(climbs),
+      marks:
+        marks &&
+        Object.fromEntries(
+          Object.entries(marks).map(([name, at]) => [name, at - from]),
+        ),
     }),
     ends = from + played.lastNote + RINGS_OUT;
   if (!stops && ends > to + 1e-6)
