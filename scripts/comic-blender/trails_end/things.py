@@ -12,7 +12,7 @@ from kit import TAU, Shape, hue, painted
 from vale import palette as P
 from vale.props import dark, grey, iron, rope, stone, wood
 
-OAK_LEAVES = ("#5f8a3a", "#7ba544", "#9dc058")
+OAK_LEAVES = ("#587f38", "#7fa646", "#a6c65e")
 
 
 def field_stone():
@@ -73,16 +73,20 @@ def oak(seed=4, tall=2.7):
     for i in range(7):
         a = i * TAU / 7 + r.uniform(-0.2, 0.2)
         s.tube([(0.10 * math.cos(a), 0.10 * math.sin(a), 0.20), (0.24 * math.cos(a), 0.24 * math.sin(a), 0.04), (0.40 * math.cos(a), 0.40 * math.sin(a), -0.05)], [0.075, 0.050, 0.015], 7)
-    crown = [(0.0, 0.0, 2.32, 0.46)]
-    for i in range(7):
-        a = i * TAU / 7 + r.uniform(-0.2, 0.2)
-        crown.append((0.62 * math.cos(a), 0.52 * math.sin(a), 1.98 + r.uniform(-0.08, 0.12), r.uniform(0.34, 0.42)))
-    for i in range(8):
-        a = (i + 0.5) * TAU / 8 + r.uniform(-0.2, 0.2)
-        crown.append((0.86 * math.cos(a), 0.68 * math.sin(a), 1.60 + r.uniform(-0.10, 0.10), r.uniform(0.27, 0.35)))
-    for x, y, z, q in crown:
-        s.use(bark).tube([(0.0, 0, 1.0 + 0.1 * (z - 1.6)), (x * 0.45, y * 0.45, (1.15 + z) / 2 - 0.02), (x * 0.9, y * 0.9, z - q * 0.2)], [0.065, 0.045, 0.018], 7)
-        nature.leafy(s, (x, y, z), q, leaf, (1.08, 1.0, 0.78), int(9000 * q * q), (0.034, 0.056), -0.6)
+    bough = lambda x, y, z, thick: s.use(bark).tube([(0.0, 0, 1.0 + 0.1 * (z - 1.6)), (x * 0.45, y * 0.45, (1.15 + z) / 2 - 0.02), (x * 0.9, y * 0.9, z)], [thick, thick * 0.65, thick * 0.3], 7)
+    middle, room = 1.93, (0.98, 0.84, 0.74)
+    s.use(leaf[0]).ball((0, 0, middle), 0.66, (1.0, 0.85, 0.72), 4, 0.35)  # the shade within
+    for i in range(9):
+        a = i * TAU / 9 + r.uniform(-0.2, 0.2)
+        bough(0.72 * math.cos(a), 0.60 * math.sin(a), 1.62 + 0.3 * (i % 3), 0.06)
+    for i in range(74):  # cushions of leaves all round it, evenly spread
+        up = 1 - 1.62 * (i + 0.5) / 74
+        a, flat = i * 2.39996 + r.uniform(-0.25, 0.25), math.sqrt(1 - up * up)
+        out = r.uniform(0.78, 1.0)
+        at = (room[0] * out * flat * math.cos(a), room[1] * out * flat * math.sin(a), middle + room[2] * out * up)
+        q = r.uniform(0.15, 0.24)
+        light = leaf if up > -0.1 else (leaf[0], leaf[0], leaf[1])
+        nature.leafy(s, at, q, light, (1.1, 1.0, 0.72), int(5200 * q * q), (0.050, 0.080), -0.5)
     return s.mesh()
 
 

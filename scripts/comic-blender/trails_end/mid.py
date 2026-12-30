@@ -78,6 +78,20 @@ def earth():
     return m
 
 
+# Where the grass is nibbled or trodden short: across, away, how far round.
+SHORT = ((1350, 18.5, 0.9), (1215, 20.0, 0.9), (2085, 19.0, 0.9), (1470, 23.0, 0.9), (1960, 22, 0.9), (2945, 12.4, 0.9), (895, 12.0, 0.35), (2395, 48, 1.6))
+
+
+def nibbled(camera, x, y):
+    """How much of its height the grass keeps, 0 to 1. It is short in front of
+    a thing too, so that its feet show."""
+    left = np.ones_like(x)
+    for unit, away, room in SHORT:
+        cx, cy = camera.spot(unit, away - room * 0.8)
+        left = np.minimum(left, 0.12 + 0.88 * smooth(0.6, 1.2, np.hypot((x - cx) / room, (y - cy) / (room * 1.9))))
+    return left
+
+
 def sow(camera, seed=31, count=420_000):
     """Clumps of grass off the road, long beside it and shorter far away;
     before the road it stays under the feet of whoever stands on it."""
@@ -93,6 +107,7 @@ def sow(camera, seed=31, count=420_000):
     keep &= bare < 0.6
     tall = 0.095 * (0.6 + 0.9 * clump) * r.uniform(0.7, 1.35, (1, count))
     tall *= np.where(y < road_y(x), smooth(0.0, 0.9, k.gap) * 0.45 + 0.55, 1.0)
+    tall *= nibbled(camera, x, y)
     z = heights(x, y, k)
     xy = np.stack([x, y], -1)[keep]
     grass("grass", xy, z[keep], tall[keep], to_linear(paint[keep]), seed + 1)
@@ -117,7 +132,7 @@ def plant(p):
     r = p.r
     pines = (  # across, away, size
         (70, 13.0, 1.02), (262, 14.4, 1.22), (455, 13.2, 0.94), (640, 15.2, 1.02), (775, 17.6, 0.94), (150, 18.5, 1.25), (560, 20.5, 1.2), (-60, 15.5, 1.2),
-        (3210, 13.6, 0.98), (3370, 14.8, 1.20), (3520, 13.2, 1.05), (3420, 19.0, 1.3), (3190, 20.0, 1.05), (3640, 17.0, 1.2),
+        (3400, 13.6, 0.98), (3540, 14.8, 1.20), (3420, 19.0, 1.3), (3060, 21.0, 1.15), (2960, 23.0, 1.1), (3640, 17.0, 1.2),
     )
     for i, (u, away, k) in enumerate(pines):
         p.stand(props.pine, i % 5 + 1, u, away, k, float(r.uniform(-3, 3)), sink=0.02)
@@ -128,10 +143,10 @@ def plant(p):
         if CAST[0] - 60 < u < CAST[1] + 60:
             continue
         p.stand(props.pine, i % 5 + 1, u, away, float(r.uniform(0.95, 1.55)), float(r.uniform(-3, 3)), sink=0.04)
-    p.stand(things.oak, 4, 2985, 15.0, 1.0, 0.6)
-    for i, (u, away, k) in enumerate(((845, 12.6, 1.0), (905, 13.3, 0.8), (2545, 13.3, 0.9), (3010, 12.6, 0.9), (350, 12.4, 0.9), (1210, 24, 1.5), (1690, 31, 1.6), (2080, 26, 1.5), (2330, 21, 1.3), (1480, 19, 0.8), (2400, 33, 1.7), (1010, 34, 2.0))):
+    p.stand(things.oak, 4, 3190, 15.4, 1.0, 0.6)
+    for i, (u, away, k) in enumerate(((790, 12.7, 1.0), (965, 13.6, 0.7), (2790, 13.5, 0.9), (3095, 12.7, 0.9), (350, 12.4, 0.9), (1210, 24, 1.5), (1690, 31, 1.6), (2080, 26, 1.5), (2330, 21, 1.3), (1480, 19, 0.8), (2400, 33, 1.7), (1010, 34, 2.0))):
         p.stand(props.bush, i % 3 + 1, u, away, k, float(r.uniform(-3, 3)))
-    for i, (u, away, k) in enumerate(((880, 12.15, 0.62), (800, 12.2, 0.4), (1575, 14.2, 0.42), (2060, 15.0, 0.5), (2115, 15.2, 0.3), (2490, 12.5, 0.55), (560, 12.3, 0.6), (3380, 12.3, 0.62), (1300, 5.55, 0.42), (2925, 5.6, 0.5), (420, 5.5, 0.5))):
+    for i, (u, away, k) in enumerate(((840, 12.15, 0.6), (730, 12.2, 0.4), (1575, 14.2, 0.42), (2060, 15.0, 0.5), (2115, 15.2, 0.3), (2840, 12.6, 0.55), (560, 12.3, 0.6), (3380, 12.3, 0.62), (1300, 5.55, 0.42), (2925, 5.6, 0.5), (420, 5.5, 0.5))):
         p.stand(props.rock, i % 5 + 1, u, away, k, float(r.uniform(-0.9, 0.9)))
     for i in range(150):  # flowers in drifts
         if i % 9 == 0:
@@ -147,25 +162,25 @@ def plant(p):
 
 def build_up(p):
     """The signpost and the well by the road, walls and a gate, the farms."""
-    p.stand(props.signpost, 1, 950, 12.05, 0.98, 0.05)
-    p.stand(things.well, 1, 2735, 12.7, 0.86, -0.12)
+    p.stand(props.signpost, 1, 895, 12.05, 0.94, 0.05)
+    p.stand(things.well, 1, 2945, 12.8, 0.84, -0.12)
     line = lambda pts: [p.at(u, a) for u, a in pts]
     steps = lambda u0, u1, a0, a1, n: [(u0 + (u1 - u0) * i / n, a0 + (a1 - a0) * i / n + 0.10 * math.sin(i * 0.9)) for i in range(n + 1)]
     walls = {
-        "wall-east-1": (steps(2560, 2945, 14.4, 13.7, 5), 0.40), "wall-east-2": (steps(3125, 3800, 13.8, 14.6, 9), 0.40),
+        "wall-east-1": (steps(2790, 3090, 14.3, 13.9, 4), 0.40), "wall-east-2": (steps(3270, 3800, 13.9, 14.6, 7), 0.40),
         "wall-west": (steps(-150, 640, 15.8, 17.0, 11), 0.40),
-        "wall-hill-1": (steps(1110, 1560, 33, 27, 16), 0.42), "wall-hill-2": (steps(1960, 2400, 25, 32, 16), 0.42),
+        "wall-hill-1": (steps(1090, 1600, 38, 32, 18), 0.40), "wall-hill-2": (steps(1960, 2330, 31, 37, 16), 0.40),
     }
     for i, (name, (pts, tall)) in enumerate(walls.items()):
         far = "hill" in name
         kit.stand(things.wall(name, line(pts), tall, size=0.20 if far else 0.15, seed=i), (0, 0, 0), index=THING)
-    a, b = p.at(2945, 13.7), p.at(3125, 13.8)
+    a, b = p.at(3090, 13.9), p.at(3270, 13.9)
     gate = things.field_gate(math.hypot(b[0] - a[0], b[1] - a[1]) - 0.04)
     kit.stand(gate, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), 1.0, math.atan2(b[1] - a[1], b[0] - a[0]), THING)
-    for i, (u, away, k, mirror) in enumerate(((1390, 20.5, 0.95, True), (1500, 23.0, 0.95, False), (2175, 22.5, 0.95, True), (1290, 25.5, 0.95, False), (2270, 26, 1.0, False))):
+    for i, (u, away, k, mirror) in enumerate(((1350, 18.5, 0.95, True), (1215, 20.0, 1.0, False), (2085, 19.0, 0.95, True), (1470, 23.0, 1.0, False), (1960, 22, 1.0, False))):
         p.stand(things.sheep, 2, u, away, k, float(p.r.uniform(-0.35, 0.35)), mirror=mirror) if i % 2 else p.stand(grazing_sheep, 1, u, away, k, float(p.r.uniform(-0.35, 0.35)), mirror=mirror)
-    p.stand(things.windmill, 1, 2475, 50, 2.0, 0.25)
-    for i, (u, away, k) in enumerate(((2375, 38, 1.35), (2550, 36, 1.4), (2290, 44, 1.3))):
+    p.stand(things.windmill, 1, 2395, 50, 2.0, 0.25)
+    for i, (u, away, k) in enumerate(((2300, 40, 1.35), (2465, 38, 1.35), (2215, 46, 1.3))):
         p.stand(things.farmhouse, i, u, away, k, (-0.35, 0.2, 0.4)[i])
 
 
