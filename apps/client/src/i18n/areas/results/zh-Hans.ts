@@ -166,7 +166,7 @@ const lines: Lines<typeof results> = {
   "results.end.details": "详情",
   "results.end.close": "关闭",
   "results.end.room": "回房间",
-  "results.end.menu": "回菜单",
+  "results.end.lobby": "回大厅",
   "results.end.waiting": "等待中…",
   "results.end.ready": "{n}/{total} 已准备",
   "results.end.fromFloor": "从第 {floor} 层开始",
