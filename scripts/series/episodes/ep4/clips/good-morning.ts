@@ -24,6 +24,7 @@ import {
   MITT_ON_ICE,
   morning,
   mosslothSunk,
+  ON_THE_LID,
   onFront,
   overTheSandwich,
   sleepsSitting,
@@ -53,7 +54,6 @@ const CHALK = {
   ...{ stands: 0.8, up: 1.05, there: 1.3 },
   ...{ rubs: 1.3, rubbed: 1.8, writes: 2, written: 3.1 },
 } as const;
-const ON_THE_LID = { x: 12, up: 63 } as const;
 const NOBODY: LakeClip = {
   shot: shotOf("53"),
   rewrites: true,
@@ -73,10 +73,14 @@ const NOBODY: LakeClip = {
                 k = ease(t, CHALK.rubbed, CHALK.writes);
               return { x: mix(from.x, to.x, k), y: mix(from.y, to.y, k) };
             })(),
-      at = onFront(
-        mix(ON_THE_LID.x, on.x, there),
-        mix(ON_THE_LID.up, -on.y, there) + 5 * bump(t, CHALK.up, CHALK.there),
-      ),
+      wood = onFront(on.x, -on.y),
+      at = {
+        ...wood,
+        x: mix(ON_THE_LID.x, wood.x, there),
+        up:
+          mix(ON_THE_LID.up, wood.up, there) +
+          0.05 * bump(t, CHALK.up, CHALK.there),
+      },
       turn = mix(mix(84, 16, up), 28, there),
       dust = ease(t, CHALK.rubs, CHALK.rubs + 0.3),
       falls = ease(t, CHALK.rubs, 4.2);

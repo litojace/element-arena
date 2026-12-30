@@ -99,7 +99,7 @@ const LOOKS_DOWN: LakeClip = {
     const k = t / LONG.eighth,
       [mossloth, pyranda, voltkit] = who;
     return {
-      lens: facing(mix(7.32, 7.6, k), 2.5, { feet: 1130, down: 5 }),
+      lens: facing(mix(7.36, 7.6, k), 2.42, { feet: 1130, down: 5 }),
       who: [
         { ...mossloth, ...walking("mossloth", M.goes, M.on, k) },
         {

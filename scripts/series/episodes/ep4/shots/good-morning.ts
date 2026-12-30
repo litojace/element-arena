@@ -2,7 +2,8 @@
 import { arm, both, FRONT } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Lit } from "../../ep2/kitchen/surfaces";
-import { spotOnBox } from "../../ep3/cast/the-box";
+import { BOX } from "../../../props/box-size";
+import { spotOnBox, UNIT } from "../../ep3/cast/the-box";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import type { Thing } from "../../ep3/roof/placed-art";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
@@ -67,11 +68,16 @@ export const mosslothSunk = (more: Partial<Actor> = {}) =>
   leaningSunk(1, { before: [chalkOnMoss], ...more });
 const stands = (above: number, turn = 0) =>
   boxStands({ ...HERE, seen: { view: { above, turn } } });
-/** A spot on the box's front as the block-out's camera A sees it. */
-export const onFront = (across: number, up: number) => {
-  const [x, y] = spotOnBox({ view: CORNER }, [across, up, -31]);
+const onBox = (spot: readonly [number, number, number]) => {
+  const [x, y] = spotOnBox({ view: CORNER }, spot);
   return { x: MIDDLE.x + x / 100, y: MIDDLE.y + 0.02, up: -y / 100 };
 };
+/** A spot on the box's front as the block-out's camera A sees it, in the
+ *  units its label and its number are drawn in. */
+export const onFront = (across: number, up: number) =>
+  onBox([across / UNIT, up / UNIT, -BOX.deep / 2]);
+/** Where the chalk lies on the lid, near its front edge. */
+export const ON_THE_LID = onBox([12, 63, -31]);
 /** Its flame has burned low: a last red from the left. */
 const LAST_RED: Lit = {
   at: { x: MIDDLE.x - 0.75, y: MIDDLE.y + 0.75, up: 0.3 },
@@ -149,10 +155,10 @@ export const afterwards = (
 };
 
 export const GOOD_MORNING: readonly LakeShot[] = [
-  chalkShot("a", [chalkStub(onFront(12, 63), 16)]),
+  chalkShot("a", [chalkStub(ON_THE_LID, 16)]),
   chalkShot("b", [
-    chalkStub(onFront(26, 17), 28),
-    chalkDust(onFront(28, 16), 20),
+    chalkStub(onFront(30, 20), 28),
+    chalkDust(onFront(27, 16), 20),
   ]),
   {
     // Mitt, ice, sucker.
