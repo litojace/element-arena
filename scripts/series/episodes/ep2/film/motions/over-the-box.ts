@@ -13,7 +13,7 @@ import type { HeldBox } from "../../cast/held-box";
 import { bows, leansBack } from "../../cast/leaning";
 import { poseIn } from "../../cast/line-pose";
 import { turnedRound } from "../../cast/turned-round";
-import { BOX_FIRST, onBench } from "../../kitchen-map";
+import { BENCH, BOX_FIRST, onBench } from "../../kitchen-map";
 import { LEANS_FROM } from "../../shots/last-door";
 import { nearer, type Change, type Motion } from "../motion";
 import { armsThrough, shutFrom, trucked, walks, winksAt } from "../moves";
@@ -144,7 +144,9 @@ function landsAndBolts(t: number): Change {
     },
   };
 }
-/** The box stands on the bench by itself while nobody has it. */
+/** The box stands on the bench by itself while nobody has it, just where it is
+ *  drawn at its paws: that one's foot is a hair higher in the picture. */
+const ALONE = { ...onBench(BOX_FIRST.x), up: BENCH.tall + 0.0055 };
 const nobodyHasIt = (t: number) => t >= LEAPS.crouches && t < GRABS.has;
 
 /** The end of 23, `t` seconds before its last: none before it crouches. */
@@ -155,7 +157,7 @@ export const standsAlone: NonNullable<Motion["scene"]> = (
   _,
   { box },
 ) => ({
-  things: nobodyHasIt(t - lasts) ? [box(9, onBench(BOX_FIRST.x))] : [],
+  things: nobodyHasIt(t - lasts) ? [box(9, ALONE)] : [],
 });
 
 export const bolts: Motion = {
@@ -168,7 +170,7 @@ export const bolts: Motion = {
       trucked(still.lens, -0.55 * ease(t, 0.3, 1.5)),
       mix(1, GOES_BACK.to, ease(t, 0, GOES_BACK.by)),
     ),
-    things: nobodyHasIt(t) ? [box(9, onBench(BOX_FIRST.x))] : [],
+    things: nobodyHasIt(t) ? [box(9, ALONE)] : [],
   }),
   faces: { cindrake: [{ mood: LEANED.mood! }] },
 };
