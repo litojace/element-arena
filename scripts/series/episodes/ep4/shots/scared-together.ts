@@ -17,7 +17,12 @@ import { dozes, HERE, leaning, MIDDLE } from "./stopped-trying";
 
 /** Camera A of the block-out: from low at the box's front right corner, so that
  *  the plank, the 7 and Pyranda's face are in one picture. */
-export const CORNER = { above: 8, turn: 40 } as const;
+export const CORNER = { above: ABOVE, turn: 40 } as const;
+export const CAMERA_A = facing(25.93, 2.64, {
+  y: MIDDLE.y,
+  feet: 1150,
+  down: ABOVE,
+});
 /** At the box's left end. */
 export const P = { x: MIDDLE.x - 0.66, y: MIDDLE.y, up: 0 } as const;
 /** Its tail lies out on its free side; the flame stands at the end of it. */
@@ -65,7 +70,7 @@ const mossloth = (more: Partial<Actor> = {}) =>
 /** Asleep behind the box: its head and its ears look over the lid. */
 export const voltkitAsleep = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "voltkit", facing: "right", sits: 1, mouth: "shut" },
-  without: ["tail"],
+  without: ["tail", "wings"],
   at: { x: MIDDLE.x + 0.02, y: MIDDLE.y - 0.66, up: -0.03 },
   act: (s) => {
     s.shut(1);
@@ -80,12 +85,12 @@ const sits = (more: Partial<Actor> = {}): Actor => ({
   ...more,
 });
 const MITTS_ON_THE_LID = both(
-  { upper: 86, fore: 106 },
-  { upper: 76, fore: 102 },
+  { upper: 100, fore: 104 },
+  { upper: 92, fore: 98 },
 );
 /** On its feet at the box's left end: the box is on its sheet, before its body
  *  and under its mitts. */
-const AT_ITS_END = 0.54;
+const AT_ITS_END = 0.62;
 const stands = (
   { above = ABOVE, turn = 0, plank, sunk = 0 }: Set,
   more: Partial<Actor> = {},
@@ -106,9 +111,18 @@ const setOfStanding = (...it: Parameters<typeof setOf>) => ({
   box: undefined,
 });
 /** On the back half of the lid, over nothing that is written on the box. */
-const HAT_AT = { x: MIDDLE.x + 0.09, y: MIDDLE.y - 0.12, up: 0.47 } as const;
+export const HAT_AT = {
+  x: MIDDLE.x + 0.09,
+  y: MIDDLE.y - 0.12,
+  up: 0.47,
+} as const;
 /** Clear ice from the flame to under the box. */
-const WINDOW = { x: MIDDLE.x - 0.35, y: MIDDLE.y + 0.1, rx: 1.15, ry: 0.8 };
+export const WINDOW = {
+  x: MIDDLE.x - 0.35,
+  y: MIDDLE.y + 0.1,
+  rx: 1.15,
+  ry: 0.8,
+};
 const CRACK = { x: MIDDLE.x + 0.26, y: MIDDLE.y + 0.5 };
 
 const KNOCKED: KnockedPlank = { side: "right", out: 1 };
@@ -178,7 +192,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
   {
     // The knock, and Pyranda on its feet.
     shot: 47,
-    lens: facing(26.0, 2.2, { y: MIDDLE.y, feet: 1150, down: 8 }),
+    lens: CAMERA_A,
     staged: (props) => {
       const set = { ...CORNER, plank: KNOCKED };
       return {

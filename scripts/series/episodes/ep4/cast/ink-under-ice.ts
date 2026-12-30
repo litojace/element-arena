@@ -20,10 +20,10 @@ import {
 import type { UnderIce } from "../lake/lake";
 
 export type ArmPoint = readonly [across: number, toward: number, deep: number];
-type Pen = CanvasRenderingContext2D;
+export type Pen = CanvasRenderingContext2D;
 /** Its skin down there, what light still reaches its upper side, and its
  *  suckers. */
-const DEEP = {
+export const DEEP = {
   skin: "#10132f",
   lit: "#3a3570",
   dots: "#8a90c0",
@@ -32,7 +32,7 @@ const DEEP = {
 
 /** What `paint` draws, sunk in the water: as dark as the hour, with soft
  *  edges. */
-function sink(
+export function sink(
   c: Pen,
   paint: (c: Pen) => void,
   soft: number,
@@ -59,7 +59,7 @@ function sink(
   c.drawImage(sheet.canvas, 0, 0);
   c.restore();
 }
-const sunk =
+export const sunk =
   (paint: (c: Pen, lens: Lens) => void, soft: number): UnderIce =>
   (c, lens, { dusk }) =>
     sink(c, (on) => paint(on, lens), soft, dusk);
@@ -88,7 +88,12 @@ function drawDots(c: Pen, { spine, half }: Tube, strong: number) {
   }
 }
 /** Its arms as one body, a little light along the upper side of each. */
-function drawArms(c: Pen, tubes: readonly Tube[], unit: number, dots: number) {
+export function drawArms(
+  c: Pen,
+  tubes: readonly Tube[],
+  unit: number,
+  dots: number,
+) {
   for (const tube of tubes) {
     const path = tubePath(tube);
     c.fillStyle = DEEP.skin;
@@ -103,7 +108,11 @@ function drawArms(c: Pen, tubes: readonly Tube[], unit: number, dots: number) {
   }
 }
 
-const at = (lens: Lens, { x, y }: Spot, [across, toward, deep]: ArmPoint) =>
+export const inWater = (
+  lens: Lens,
+  { x, y }: Spot,
+  [across, toward, deep]: ArmPoint,
+) =>
   lands(lens, {
     x: x + across / RIG_TALL,
     y: y + toward / RIG_TALL,
@@ -111,7 +120,7 @@ const at = (lens: Lens, { x, y }: Spot, [across, toward, deep]: ArmPoint) =>
   });
 /** `line` with a small hook at its end: up for the two at the back, down for
  *  the two in front, so that each of the eight tips is seen alone. */
-function hooked(line: readonly Pt[], unit: number, curls: 1 | -1): Pt[] {
+export function hooked(line: readonly Pt[], unit: number, curls: 1 | -1): Pt[] {
   const [last, before] = [line[line.length - 1], line[line.length - 2]];
   let turn = Math.atan2(last[1] - before[1], last[0] - before[0]),
     [x, y] = last;
@@ -170,14 +179,14 @@ const FOLDED = 0.12;
 /** The eight round `spot`. */
 export const armsUnder = (spot: Spot, opened: Opened = ALL_OPEN) =>
   sunk((c, lens) => {
-    const unit = at(lens, spot, [0, 0, -16]).size / RIG_TALL;
+    const unit = inWater(lens, spot, [0, 0, -16]).size / RIG_TALL;
     const tubes = (["left", "right"] as const).flatMap((which) =>
       SIDE.map((arm, i): Tube => {
         const goes = which === "left" ? -1 : 1,
           open = opened[which === "left" ? i : 7 - i],
           long = LONGER[which][i] * (FOLDED + (1 - FOLDED) * open);
         const seen = arm.map(([across, toward, deep]): Pt => {
-          const { x, y } = at(lens, spot, [
+          const { x, y } = inWater(lens, spot, [
             ...([goes * across * long, toward * long, deep] as const),
           ]);
           return [x, y];
@@ -268,7 +277,7 @@ export const shapeUnder = (
   { deep = 72, toward = 150, wide = 108, sways = 0 } = {},
 ) =>
   sunk((c, lens) => {
-    const { x, y, size } = at(lens, spot, [0, toward, -deep]),
+    const { x, y, size } = inWater(lens, spot, [0, toward, -deep]),
       unit = size / RIG_TALL;
     c.save();
     c.translate(x, y);

@@ -35,4 +35,5 @@ export const hourIn = ({ shot, hour }: AnyShot): Hour =>
   hour ??
   (shot < 14 ? DUSK : shot < 42 ? NIGHT : shot < 56 ? CLEAR_NIGHT : MORNING);
 /** The box's number: it goes down by one in shot 53, at its end. */
-export const numberIn = ({ shot }: AnyShot) => (shot < 54 ? 7 : 6);
+export const numberIn = ({ shot, moment }: AnyShot) =>
+  shot < 53 || (shot === 53 && !moment) ? 7 : 6;

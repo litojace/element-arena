@@ -110,6 +110,9 @@ function drawSandwich(c: Pen) {
   );
   c.restore();
 }
+/** Without its ice, in cm about its foot's middle. */
+export const paintSandwich = (): Picture =>
+  drawnAt({ x: -26, y: -36, w: 52, h: 40 }, 12, drawSandwich);
 const face = (points: readonly (readonly [number, number])[]) => {
   const path = new Path2D();
   points.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));

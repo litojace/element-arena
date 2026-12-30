@@ -1,0 +1,227 @@
+/** Shots 53 and 55 to 60: the chalk that nobody holds, and the morning after. */
+import { both, FRONT } from "../../../engine/arm-poses";
+import { TAILS } from "../../../engine/tail-poses";
+import { spotOnBox } from "../../ep3/cast/the-box";
+import type { Actor } from "../../ep3/cast/roof-actors";
+import type { Thing } from "../../ep3/roof/placed-art";
+import { bows, leansBack } from "../../ep2/cast/leaning";
+import { armAgainstIce } from "../cast/ink-from-below";
+import { DOOR } from "../lake/map";
+import { facing } from "../lake/views";
+import { hatLies } from "../props/bobble-hat";
+import { chalkDust, chalkOnMoss, chalkStub } from "../props/chalk";
+import { wetRim } from "../props/clear-window";
+import { armPrint, puddle, sandwichAt, snowCap } from "../props/morning-things";
+import { boxStands } from "./box-stands";
+import { ABOVE, glacelle } from "./last-door";
+import {
+  CAMERA_A,
+  CORNER,
+  HAT_AT,
+  NIGHT_LIGHT,
+  P,
+  voltkitAsleep,
+  WINDOW,
+} from "./scared-together";
+import type { LakeShot } from "./shot";
+import { dozes, HERE, leaning, MIDDLE } from "./stopped-trying";
+
+/** Asleep, its cheek against the box, one mitt flat on the ice. */
+const MITT_ON_ICE = { x: P.x + 0.04, y: P.y + 0.16 } as const;
+const sleepsSitting = (more: Partial<Actor> = {}): Actor => ({
+  ...{ id: "pyranda", facing: "right", sits: 1, at: P, tail: NIGHT_LIGHT },
+  ...{ mouth: "shut", without: ["flame"], glows: 0.45 },
+  arms: both({ upper: 14, fore: 74 }, { upper: 2, fore: 3 }),
+  act: (s) => {
+    s.shut(1);
+    bows(s, 9);
+  },
+  ...more,
+});
+/** Sunk forward along the box, its moss round the corner on the number's side. */
+const mosslothSunk = (more: Partial<Actor> = {}) =>
+  leaning({
+    ...{ before: [], arms: both({ upper: 18, fore: 40 }) },
+    act: (s) => {
+      dozes(1)?.(s);
+      leansBack(s, -14);
+    },
+    at: { x: MIDDLE.x + 0.5, y: MIDDLE.y + 0.1, up: 0 },
+    ...more,
+  });
+const stands = (above: number, turn = 0) =>
+  boxStands({ ...HERE, seen: { view: { above, turn } } });
+/** A spot on the box's front as the block-out's camera A sees it. */
+const onFront = (across: number, up: number) => {
+  const [x, y] = spotOnBox({ view: CORNER }, [across, up, -31]);
+  return { x: MIDDLE.x + x / 100, y: MIDDLE.y + 0.02, up: -y / 100 };
+};
+const chalkShot = (moment: "a" | "b", things: readonly Thing[]): LakeShot => ({
+  ...(moment === "b" ? { shot: 53, moment } : { shot: 53 }),
+  lens: facing(26.06, 0.88, { y: MIDDLE.y, feet: 1130, down: ABOVE }),
+  staged: (props) => {
+    const set = stands(CORNER.above, CORNER.turn);
+    return {
+      ...set,
+      melted: WINDOW,
+      who: [
+        voltkitAsleep(),
+        // (All of it out of the picture; its flame lights the box.)
+        sleepsSitting({ at: { ...P, x: P.x - 0.09 } }),
+        mosslothSunk({ at: { x: MIDDLE.x + 0.6, y: MIDDLE.y + 0.02, up: 0 } }),
+      ],
+      things: [...set.things, hatLies(props.bobbleHat)(HAT_AT), ...things],
+    };
+  },
+});
+const BLOCK_WAS = { x: P.x - 1.08, y: P.y - 0.12 } as const;
+/** The box without its hat, the ice clear round it, a puddle by the tail. */
+const morning = (above: number, turn = 0) => {
+  const set = stands(above, turn);
+  return {
+    ...{ ...set, melted: WINDOW },
+    things: [...set.things, wetRim(WINDOW), puddle(BLOCK_WAS)],
+  };
+};
+const inItsHat = (more: Partial<Actor> = {}): Actor => ({
+  ...{ id: "pyranda", facing: "right", at: P, tail: NIGHT_LIGHT },
+  ...{ mood: "gentle", mouth: "shut" },
+  ...more,
+});
+/** Glacelle hangs so high over the ice. */
+const FLOATS = 0.2;
+
+export const GOOD_MORNING: readonly LakeShot[] = [
+  chalkShot("a", [chalkStub(onFront(12, 63), 16)]),
+  chalkShot("b", [
+    chalkStub(onFront(26, 17), 28),
+    chalkDust(onFront(28, 16), 20),
+  ]),
+  {
+    // Mitt, ice, sucker.
+    shot: 55,
+    lens: facing(25.32, 1.5, { y: MIDDLE.y, feet: 960, down: 20 }),
+    staged: () => {
+      const set = stands(20);
+      return {
+        ...set,
+        melted: WINDOW,
+        under: armAgainstIce(MITT_ON_ICE),
+        who: [sleepsSitting()],
+        things: set.things,
+        mirrors: 0.3,
+      };
+    },
+  },
+  {
+    // Nobody. The door, white and still; its cap of snow slides.
+    shot: 56,
+    lens: facing(DOOR.x, 2.9, { y: DOOR.y, feet: 1130, down: 2.5 }),
+    staged: () => ({ who: [], things: [snowCap(24)] }),
+  },
+  {
+    // Asleep still, its cheek against the box,
+    shot: 57,
+    lens: CAMERA_A,
+    staged: (props) => {
+      const set = morning(CORNER.above, CORNER.turn);
+      return {
+        ...set,
+        who: [voltkitAsleep(), sleepsSitting(), mosslothSunk()],
+        things: [...set.things, hatLies(props.bobbleHat)(HAT_AT)],
+      };
+    },
+  },
+  {
+    // then up, its hat back on, and the box is bare again.
+    ...{ shot: 57, moment: "b" },
+    lens: CAMERA_A,
+    staged: () => ({
+      ...morning(CORNER.above, CORNER.turn),
+      who: [
+        voltkitAsleep(),
+        inItsHat({
+          ...{ says: "half", at: { ...P, x: P.x - 0.06 } },
+        }),
+        mosslothSunk(),
+      ],
+    }),
+  },
+  {
+    // One tiny bite after nine winters.
+    shot: 58,
+    lens: facing(24.5, 2.44, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
+    staged: ({ sandwich }) => ({
+      ...morning(ABOVE),
+      who: [
+        {
+          // Up, and stretching.
+          ...{ id: "voltkit", facing: "down", mouth: "shut" },
+          at: { x: P.x - 0.62, y: P.y - 1.1, up: 0 },
+          arms: both(FRONT.up),
+          act: (s) => s.shut(1),
+        },
+        inItsHat({ facing: "left", tail: TAILS.pleased }),
+        glacelle({
+          ...{ facing: "right", says: "half" },
+          at: { x: BLOCK_WAS.x - 0.46, y: BLOCK_WAS.y, up: FLOATS },
+        }),
+      ],
+      things: [...morning(ABOVE).things, sandwichAt(sandwich, BLOCK_WAS)],
+    }),
+  },
+  {
+    // THE CLUE: nobody looks at it.
+    shot: 59,
+    lens: facing(26.38, 1.75, { y: MIDDLE.y, feet: 1150, down: ABOVE }),
+    staged: () => ({
+      ...morning(ABOVE),
+      who: [
+        leaning({
+          ...{ says: "wide", mood: "happy" },
+          before: [chalkOnMoss],
+          arms: both({ upper: 84, fore: 90 }, { upper: 72, fore: 80 }),
+          act: (s) => leansBack(s, 5),
+        }),
+      ],
+    }),
+  },
+  {
+    // The last picture: they haven't seen the print yet.
+    shot: 60,
+    lens: facing(26.05, 3.7, { y: MIDDLE.y, feet: 830, down: 15 }),
+    staged: ({ sandwich }) => {
+      const set = stands(15);
+      return {
+        ...{ ...set, melted: { ...WINDOW, rx: 1.7, ry: 1.5 } },
+        who: [
+          {
+            ...{ id: "mossloth", facing: "up", sits: 1, leaves: true },
+            at: { x: MIDDLE.x + 0.62, y: MIDDLE.y - 1.5, up: 0 },
+            act: (s) => bows(s, 6),
+          },
+          inItsHat({
+            ...{ facing: "down", mood: "happy", says: "wide" },
+            ...{ at: { x: MIDDLE.x, y: MIDDLE.y - 0.62, up: 0.06 } },
+            ...{ arms: both(FRONT.lid), tail: TAILS.stiff },
+          }),
+          {
+            ...{ id: "voltkit", facing: "right", says: "wide" },
+            at: { x: MIDDLE.x - 1.12, y: MIDDLE.y - 0.1, up: 0 },
+            ...{ tail: TAILS.pleased },
+            act: (s) => leansBack(s, 5),
+          },
+          glacelle({
+            ...{ facing: "left", says: "wide" },
+            at: { x: MIDDLE.x + 1.36, y: MIDDLE.y - 0.1, up: FLOATS },
+          }),
+        ],
+        things: [
+          ...set.things,
+          sandwichAt(sandwich, { x: MIDDLE.x + 0.82, y: MIDDLE.y + 0.05 }),
+          armPrint({ x: MIDDLE.x - 0.52, y: MIDDLE.y + 0.22 }),
+        ],
+      };
+    },
+  },
+];

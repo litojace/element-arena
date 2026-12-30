@@ -7,7 +7,7 @@ import type { DrawsOn } from "../../ep3/cast/roof-actors";
 import { bagOnIce, bagUnderArm } from "./bag-under-arm";
 import { paintBobbleHat } from "./bobble-hat";
 import { HAT_SIZE, hatRests } from "./hat-rests";
-import { paintIceBlock } from "./ice-block";
+import { paintIceBlock, paintSandwich } from "./ice-block";
 
 /** All of the hat, in a champion's own art units about its brim's middle. */
 const HAT = { x: -24, y: -50, w: 48, h: 62 } as const;
@@ -44,13 +44,16 @@ export async function createLakeProps({ plain = false } = {}) {
     ...{ canvas, x: x * HAT_CM, y: y * HAT_CM },
     ...{ w: w * HAT_CM, h: h * HAT_CM },
   };
-  let iceBlock: Picture | undefined;
+  let iceBlock: Picture | undefined, sandwich: Picture | undefined;
   return {
     bag: worn(bagUnderArm(bag)),
     bagOnIce: bagOnIce(bag),
     /** Painted when a shot first asks for it. */
     get iceBlock() {
       return (iceBlock ??= paintIceBlock());
+    },
+    get sandwich() {
+      return (sandwich ??= paintSandwich());
     },
     hatArt,
     bobbleHat,
