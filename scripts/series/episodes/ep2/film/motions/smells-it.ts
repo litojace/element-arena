@@ -145,7 +145,7 @@ const EATS = {
   ...{ down: 0.34, lies: 0.43, goes: 0.42, there: 0.66 },
   ...{ dips: 0.6, in: 0.8, out: 0.86, aside: 1.06 },
   ...{ opens: 1.1, bites: 1.3, gone: 1.42 },
-  chews: [1.56, 1.82, 2.08],
+  chews: [1.6, 1.92],
   ...{ stars: 2.3, over: 2.8, lands: 3.5 },
   ...{ hops: 3.6, turns: 3.64, round: 3.74, home: 3.88 },
 } as const;
@@ -267,15 +267,17 @@ function eats(t: number): Change {
       },
     };
   }
-  const chews = Math.max(...EATS.chews.map((it) => bump(t, it, it + 0.22))),
+  const chews = Math.max(...EATS.chews.map((it) => bump(t, it, it + 0.3))),
     hears = t < stars,
-    dips = bump(t, EATS.dips, EATS.out + 0.1),
+    // (It stays bent from the spoon to the bag, and comes up once.)
+    dips = ease(t, EATS.dips, EATS.in),
+    comesUp = ease(t, EATS.out, EATS.opens),
     bitesInto =
       ease(t, EATS.opens, EATS.bites - 0.02) *
       (1 - ease(t, EATS.gone, EATS.gone + 0.2)),
     opens = t > EATS.opens && t < bites,
     hop = bump(t, stars, stars + 0.26),
-    lays = ease(t, over, EATS.lands - 0.1) * (1 - ease(t, EATS.lands, turns));
+    lays = ease(t, over, EATS.lands - 0.1);
   return {
     at,
     ...(hears ? { mood: "surprised" } : {}),
@@ -284,11 +286,8 @@ function eats(t: number): Change {
     arms: eatsArms(t),
     flame: 1 + 0.35 * bump(t, stars, over),
     act(s) {
-      bows(
-        s,
-        9 * (1 - ease(t, down, 0.55)) + 7 * dips + 27 * bitesInto + 8 * lays,
-      );
-      leansBack(s, 4 - 9 * dips - 6 * bitesInto - 7 * lays);
+      bows(s, (9 + 5 * dips) * (1 - comesUp) + 27 * bitesInto + 8 * lays);
+      leansBack(s, mix(-4 * dips, 4, comesUp) - 6 * bitesInto - 7 * lays);
       s.p.head.y += 1.6 * chews;
       s.squash(1 + 0.03 * chews, 1 - 0.03 * chews);
       s.shut(

@@ -211,16 +211,11 @@ export const PYRANDA_LINES: readonly LinePose[] = [
   },
   {
     shot: 42.5,
-    line: "(looks round, the box still in its paws)",
+    line: "(the box set down beside it, a paw on its lid)",
     pose: {
       tail: TAILS.pleased,
       ...{ facing: "down", mood: "surprised", mouth: "small" },
-      // (The box stays where it is caught; only it turns, one paw under it.)
-      arms: [
-        arm("armL", { upper: 74, fore: 92 }),
-        arm("armR", { upper: 20, fore: 96 }),
-      ],
-      box: { ...IN_ITS_ARMS, by: ["armL"] },
+      arms: [arm("armL", { upper: 112, fore: 88 }), arm("armR", FRONT.hangs)],
     },
   },
   {

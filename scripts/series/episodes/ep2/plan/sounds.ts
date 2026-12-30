@@ -195,9 +195,9 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["a whistle sinks with it", 0.35, 1.5, "under"],
   ],
   43: [
-    ["the bubble hums lower and lower", 0, 2, "under"],
-    ["spoon on tile: clonk, one small bounce", 2, 2.6, "front"],
-    ["Cindrake is up and off: soft paws", 2.4, 2.7, "far"],
+    ["the bubble hums lower and lower", 0, 1.6, "under"],
+    ["spoon on tile: clonk, one small bounce", 1.6, 2.1, "front"],
+    ["Cindrake is up and off: soft paws", 2.05, 2.5, "far"],
   ],
   43.5: [["the chimney hiccups: a soft hollow pof", 0.3, 0.9, "beside"]],
   44: [
@@ -456,7 +456,7 @@ export const SILENCE: Readonly<Record<number, string>> = {
   29: "no music: the clue gets the quiet, the sneeze the noise",
   32: "the chase drops to a hush for 1.2 s before …Which one?",
   40: "no music under Was I brave?: only the iron ticks",
-  43: "0.4 s of nothing after the clonk: nobody moves",
+  43: "0.4 s after the clonk with nothing but its bounce: only eyes move",
   43.5: "the clonk is cut dead; nothing but the night before and after the pof",
   49: "the tune holds its breath for 1.2 s before Pyranda?",
   50: "0.6 s after …It was melting.",

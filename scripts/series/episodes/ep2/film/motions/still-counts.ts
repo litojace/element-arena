@@ -6,6 +6,7 @@ import { both, FRONT, posesOf, SIDE } from "../../../../engine/arm-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
 import { bows, earsBack, leansBack, tilts } from "../../cast/leaning";
 import { FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
+import type { Bones } from "../../../../engine/skeleton";
 import type { Place } from "../../kitchen/lens";
 import { drawBubbleRound } from "../../kitchen/slow-bubble";
 import { drawSplinters } from "../../kitchen/splinters";
@@ -14,6 +15,7 @@ import { bagStays } from "../../shots/bag-stays";
 import { floorMarks, flourLies } from "../../shots/over-flour";
 import {
   CAUGHT,
+  boxBesideIt,
   BY_THE_SACKS,
   SINKS_TO,
   TURNS,
@@ -300,16 +302,23 @@ function spoonCaught(t: number): { at: Place; turn: number } {
     turn: mix(TURNS.caught, TURNS.on, round),
   };
 }
+/** Its paws toward the bubble while that is over it. */
+const higher = ({ upper, fore }: Bones): Bones => ({
+    upper: upper + 34,
+    fore: fore + 40,
+  }),
+  { farReaches, reaches } = posesOf("mossloth").side,
+  UP_TO_IT = both(higher(farReaches), higher(reaches));
+/** (43 goes on in the same picture: the camera stands still in both.) */
 const catchesIt: Motion = {
-  nears: 0.05,
-  who({ t }, still) {
+  nears: 0,
+  who({ t }) {
     return {
       mossloth: {
-        // (It has been at it since 34.)
         arms: armsThrough(
           [
             { at: -1, arms: both(SIDE.farHangs, SIDE.hangs) },
-            { at: -0.4, over: 0.8, arms: still("mossloth").arms ?? [] },
+            { at: 0.1, over: 0.45, arms: UP_TO_IT },
           ],
           t,
         ),
@@ -318,7 +327,9 @@ const catchesIt: Motion = {
   },
   scene({ t }, _, ready) {
     const { at, turn } = spoonCaught(t);
-    return { things: [...bagStays(ready), ready.spoon(at, turn)] };
+    return {
+      things: [...bagStays(ready), boxBesideIt(ready), ready.spoon(at, turn)],
+    };
   },
   over: (c, t, _, { lens }) =>
     drawBubbleRound(c, lens, t, spoonCaught(t).at, { caught: FALLS.caught }),
@@ -327,8 +338,8 @@ const catchesIt: Motion = {
 /** So far to the side the bubble goes on its way down, in units. */
 const PASSES = 0.09;
 /** The bubble lets go a hand's width over the floor. */
-const LETS_GO = 1.88,
-  CLONK = 2;
+const LETS_GO = 1.48,
+  CLONK = 1.6;
 /** On its way down in the bubble, and out of it, until it lies. */
 function spoonSinks(t: number): { at: Place; turn: number } {
   const k = clamp(t / LETS_GO),
@@ -347,16 +358,36 @@ function spoonSinks(t: number): { at: Place; turn: number } {
       4 * jolt(t, CLONK, 40, 12),
   };
 }
+/** Eyes that go down with the spoon, from either side of it. */
+const FOLLOWS = {
+  right: [
+    [0, "up-right"],
+    [0.55, "right"],
+    [1.05, "down-right"],
+  ],
+  left: [
+    [0, "up-left"],
+    [0.55, "left"],
+    [1.05, "down-left"],
+  ],
+} as const;
+const gazeAt = <Side extends keyof typeof FOLLOWS>(side: Side, t: number) =>
+  FOLLOWS[side].findLast(([from]) => t >= from)![1];
+const followsWith = (side: keyof typeof FOLLOWS) =>
+  FOLLOWS[side].map(([, gaze]) => ({ mood: "surprised" as const, gaze }));
 /** Once it lies there Cindrake is up, and off to it; Voltkit, who sits by it,
  *  sees that. */
 const SETS_OFF = {
-    turns: 2.3,
-    up: 2.4,
-    goes: 2.5,
+    /** It sees its spoon lie there, and its brows come down. */
+    sees: 1.74,
+    turns: 1.95,
+    up: 2.05,
+    goes: 2.1,
     to: { x: 0.2, y: 3.1 },
   } as const,
-  SEES_IT = 2.46;
-const CROSS = { mood: "determined", gaze: undefined } as const;
+  SEES_IT = 2.12;
+const GLARES = { mood: "determined", gaze: "down-right" } as const,
+  CROSS = { mood: "determined", gaze: undefined } as const;
 function setsOff(t: number, lasts: number): Change {
   const { goes, up, to } = SETS_OFF,
     from = BY_THE_SACKS,
@@ -364,7 +395,7 @@ function setsOff(t: number, lasts: number): Change {
       "cindrake",
       {
         ...{ from: from.x, to: to.x, facing: "right", pace: "walk" },
-        ...{ start: goes, end: lasts + 0.9, ramp: 0.15 },
+        ...{ start: goes, end: lasts + 0.6, ramp: 0.1 },
       },
       t,
     );
@@ -385,6 +416,7 @@ function setsOff(t: number, lasts: number): Change {
 /** It gets up and turns behind shut eyes. */
 const shutInTurn = (t: number) => shutFrom(t, SETS_OFF.turns, SETS_OFF.up);
 const sinks: Motion = {
+  nears: 0,
   who({ t, lasts }, still) {
     const k = clamp(t / CLONK),
       follows = (late: number) => mix(-5, 1.5, clamp(k - late)),
@@ -401,19 +433,21 @@ const sinks: Motion = {
     const waits = looks(0.05),
       turnsAway = (at: number): Change => ({
         ...waits,
+        ...(at < SETS_OFF.sees ? { gaze: gazeAt("right", at) } : GLARES),
         act(s) {
           waits.act(s);
           s.shut(shutInTurn(at));
         },
       });
     return {
-      pyranda: looks(0),
+      pyranda: { ...looks(0), gaze: gazeAt("right", t) },
       mossloth: {
         ...looks(0.09),
         // (Its paws let go with the bubble.)
         arms: armsThrough(
           [
-            { at: -1, arms: still("mossloth").arms ?? [] },
+            { at: -1, arms: UP_TO_IT },
+            { at: 0.1, over: 1, arms: still("mossloth").arms ?? [] },
             {
               ...{ at: LETS_GO, over: 0.45 },
               arms: both(SIDE.farHangs, SIDE.hangs),
@@ -424,14 +458,17 @@ const sinks: Motion = {
       },
       voltkit:
         t < SEES_IT
-          ? looks(0.03)
+          ? { ...looks(0.03), gaze: gazeAt("left", t) }
           : {
               // (Whose fault was it again? It shrinks and makes room.)
               ...{ mood: "worried", afraid: true, gaze: "left" },
               ...{ mouth: "flat", stares: true },
               at: {
                 ...FLOUR_DRIFT,
-                ...{ y: FLOUR_DRIFT.y - 0.1 * ease(t, 2.5, 2.7), up: 0 },
+                ...{
+                  y: FLOUR_DRIFT.y - 0.1 * ease(t, SEES_IT, SEES_IT + 0.25),
+                  up: 0,
+                },
               },
               act(s) {
                 s.p.head.y += 4 * ease(t, SEES_IT, SEES_IT + 0.14);
@@ -444,12 +481,16 @@ const sinks: Motion = {
   scene({ t }, _, ready) {
     const { at, turn } = spoonSinks(t);
     return {
-      things: [...bagStays(ready), ready.spoon(at, turn)],
+      things: [...bagStays(ready), boxBesideIt(ready), ready.spoon(at, turn)],
     };
   },
   faces: {
-    cindrake: [CROSS],
-    voltkit: [{ mood: "worried", afraid: true, gaze: "left" }],
+    pyranda: followsWith("right"),
+    cindrake: [...followsWith("right"), ...[GLARES, CROSS]],
+    voltkit: [
+      ...followsWith("left"),
+      { mood: "worried", afraid: true, gaze: "left" },
+    ],
   },
   over: (c, t, _, { lens }) =>
     drawBubbleRound(c, lens, t, spoonSinks(t).at, { ends: LETS_GO }),
