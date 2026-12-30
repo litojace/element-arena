@@ -71,13 +71,18 @@ def _segments(sh):
 
 
 def _with_digits(V, sh, names, W):
-    """Toes go with the front of a foot, and each finger's skin goes with its own bone: the softening above would web them together."""
+    """A sole goes with its foot, toes with the front of it, and each finger's skin goes with its own bone: the softening above would web them together."""
     for s, t in ((1, "R"), (-1, "L")):
         for n, k in sh.hand.follows(sh.in_hand(V * [s, 1, 1])).items():
             k = k * (V[:, 0] * s > 0)
             W = W * (1 - k[:, None])
             W[:, names.index(n + t)] += k
-        foot, front = names.index("foot" + t), step(BALL + 0.022, BALL - 0.022, V[:, 1])
+        # The inner edge of a foot is as near his belly as its own bone, yet it is all foot.
+        hips, foot = names.index("hips"), names.index("foot" + t)
+        own = step(0.09, 0.04, V[:, 2]) * step(0.012, 0.045, V[:, 0] * s) * step(0.14, 0.1, V[:, 1])
+        W[:, foot] += W[:, hips] * own
+        W[:, hips] *= 1 - own
+        front = step(BALL + 0.022, BALL - 0.022, V[:, 1])
         W[:, names.index("toes" + t)] = W[:, foot] * front
         W[:, foot] *= 1 - front
     return W

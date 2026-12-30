@@ -73,9 +73,7 @@ before modeling, plan from the side and the three-quarter view:
 2. **Muzzle and nose** stand in front of the eyes in profile.
 3. **Cheeks** are part of the head: fluff grows out of the curve, broad at its
    root, soft at its tips (`coat._fluff`).
-4. **How each part attaches:** ears, arms, legs, tail, wings, and three soft
-   fingers and three toes (no thumb) that are grooves in the mitt, not lines on
-   a ball.
+4. **How each part attaches:** ears, arms, legs, tail, wings.
 5. **Light.** Flat anime tones show every dent, so the skin's normals are evened
    (`Design.even`, `Head.calm`).
 6. **The mouth rests closed** and opens for a throw, a call, a hit or a cheer
@@ -83,6 +81,26 @@ before modeling, plan from the side and the three-quarter view:
    (`page/src/hero/mouth.ts`).
 
 Then look at the profile first, and at the front last: `tools/turn.mjs`.
+
+### Hands and feet
+
+The owner asked for hands and feet redesigned to suit him, "bàn tay với những
+ngón tay tương tác hợp lý luôn" (29 Dec 2026). Each hand has a soft palm, three
+plump fingers and a short thumb, each with a bone (`blender/designs/hand.py`).
+The game's 2D mitts have no thumb; he has one because a hand without it cannot
+hold anything. The clips stop at the wrist, and `page/src/hero/hands.ts` does the
+rest: at ease while he stands, fists while he runs, closed round the light as he
+winds up, wide open as he lets go, fists in the air when he wins.
+
+Each foot is a heel, a ball and three round toes, with pink pads underneath. When
+the heel rises the toes bend and stay flat (`blender/designs/stance.py`);
+`python check_feet.py anime` fails if a sole sinks. Hands and forefeet are meshed
+finer than the rest, in one unbroken skin (`blender/kit/lens.py`).
+`out/anime-hands-feet.jpg` shows them.
+
+`kit/mesh.py` now enlarges what it gives QuadriFlow, which refused small shapes.
+Versions A and B and the other three designs were built before that: their
+files are as they were, and a new build of them may mesh a little differently.
 
 The budget is about 37,000 triangles for a fighter's body, what B has. The owner
 played the page with B on a Galaxy S26 Ultra and found it smooth (29 Dec 2026);
@@ -93,7 +111,7 @@ hairy part of the body again for every layer, on top of that:
 | Design         | Body   | Hair, drawn every frame |
 | -------------- | ------ | ----------------------- |
 | 1 Mochi        | 31,124 | none                    |
-| 2 Anime        | 36,968 | none                    |
+| 2 Anime        | 36,960 | none                    |
 | 3 Plush        | 34,170 | 347,264 (16 layers)     |
 | 4 Little pilot | 36,960 | 90,064 (26 layers)      |
 
