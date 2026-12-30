@@ -2,7 +2,7 @@
  *  32 to 36. (25b and 29b are in angry-butter.ts; 30, 31 and 33 in pushing.ts;
  *  29 and 37 move by themselves: shots/chase.ts, slam.ts.) */
 import { allWhite, sparkDart } from "./spark";
-import { both, posesOf } from "../../../../engine/arm-poses";
+import { both, posesOf, turning } from "../../../../engine/arm-poses";
 import type { ArmPose } from "../../../../engine/arms";
 import type { TailPose } from "../../../../engine/tail-chain";
 import { tuckedLegs } from "../../../../engine/legs";
@@ -270,8 +270,10 @@ const tooLate: Motion = {
 /** Where the nut leaves its paw, from its feet, in units: before its chest. */
 const LETS_GO = { x: -0.36, up: 0.5 } as const;
 /** Further back with each "sorry"; in the middle of the third it goes. */
-const THROWS = { third: 1.82, goes: 2.02, off: 0.1 } as const,
+const THROWS = { third: 1.82, goes: 2.02, swings: 0.07, off: 0.1 } as const,
   FURTHER = [0.42, 0.74, 1] as const;
+/** Its body once it has let go, in degrees (cast/pyranda-poses.ts). */
+const THROWN = { leans: -14, bows: -4 } as const;
 const winds = poseIn(PYRANDA_LINES, 35),
   letsGo = poseIn(PYRANDA_LINES, 35, 1);
 /** On the first "sorry" its arm goes straight back to its own tail's flame,
@@ -324,55 +326,57 @@ const thrownFrom = (flies: number): Place => ({
 const throwsIt: Motion = {
   who(m) {
     const { t } = m,
-      goes = throwsAt(m);
-    if (t >= goes + 0.06)
-      return {
-        pyranda: {
-          ...{ anew: true, ...letsGo },
-          fire:
-            t < goes + THROWS.off
-              ? { ...burnsInPaw(m), arm: "armR", turn: FLAME_LIES.flies }
-              : undefined,
-          act(s) {
-            letsGo.act?.(s);
-            leansBack(s, -4 * bump(t, goes, goes + 0.4));
-          },
-        },
-      };
-    const k = woundUp(m),
+      goes = throwsAt(m),
+      off = goes + THROWS.off,
+      // (Its arm comes through under its shoulder, and the nut leaves it.)
+      swings = ease(t, goes - THROWS.swings, off),
+      k = woundUp(m),
       looks = t < m.says(0) - 0.1,
       far = { upper: 55, fore: 40 };
     const [ahead, nut] = winds.arms!;
     return {
       pyranda: {
         ...{ anew: true, mouth: looks ? "flat" : winds.mouth },
-        fire: { ...burnsInPaw(m), arm: "armR" },
+        fire:
+          t < off
+            ? {
+                ...burnsInPaw(m),
+                arm: "armR",
+                turn: mix(FLAME_LIES.held, FLAME_LIES.flies, swings),
+              }
+            : undefined,
         tail: tailThrough(
           [
             { at: -1, pose: tailOf("pyranda", "rests") },
             { at: m.says(0) - 0.25, over: 0.4, pose: LIGHTS_IT },
             { at: catchesAt(m) + 0.14, over: 0.4, pose: TAILS.counters },
+            { at: goes, over: 0.3, pose: TAILS.streams },
           ],
           t,
         ),
         mood: looks ? "worried" : winds.mood,
-        arms: [
-          {
-            ...ahead,
-            bones: {
-              upper: mix(far.upper, ahead.bones.upper, k),
-              fore: mix(far.fore, ahead.bones.fore, k),
+        arms: turning(
+          [
+            {
+              ...ahead,
+              bones: {
+                upper: mix(far.upper, ahead.bones.upper, k),
+                fore: mix(far.fore, ahead.bones.fore, k),
+              },
             },
-          },
-          {
-            ...{ ...nut, bones: nutArm(k) },
-            nut: undefined,
-          },
-        ],
+            { ...nut, bones: nutArm(k), nut: undefined },
+          ],
+          [...letsGo.arms!],
+          swings,
+        ),
         act(s) {
           s.shut(ease(t, m.says(0) - 0.25, m.says(0) - 0.1));
-          leansBack(s, 2 * k + 1.5 * unsure(t) * k);
-          bows(s, 31 * k);
+          leansBack(
+            s,
+            mix(2 * k + 1.5 * unsure(t) * k, THROWN.leans, swings) -
+              4 * bump(t, goes, goes + 0.4),
+          );
+          bows(s, mix(31 * k, THROWN.bows, swings));
           s.p.ears.rotation -= s.side * 0.42;
           wavers(s, t, looks ? 0.5 : 0.25);
         },

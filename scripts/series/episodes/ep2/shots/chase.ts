@@ -1,6 +1,6 @@
 /** The clue in the flour: shot 29. */
 import { alive, blinks } from "../../../engine/acting";
-import { both, FRONT } from "../../../engine/arm-poses";
+import { both, FRONT, turning } from "../../../engine/arm-poses";
 import { movedTail } from "../../../engine/tail-moves";
 import { tailOf } from "../../../engine/tail-poses";
 
@@ -62,7 +62,11 @@ const clue: KitchenShot = {
             mood: "surprised",
             mouth: sneezes > 0.3 ? "agape" : firstAh > 0.25 ? "small" : "flat",
           },
-          arms: both(sneezes > 0.3 ? FRONT.belly : FRONT.hangs),
+          arms: turning(
+            both(FRONT.hangs),
+            both(FRONT.belly),
+            ease(sneezes, 0.05, 0.75),
+          ),
           tail: movedTail([{ at: -1, pose: tailOf("voltkit", "rests") }], t, {
             sway: (then) => 4 * Math.sin(then * 1.7),
           }),
