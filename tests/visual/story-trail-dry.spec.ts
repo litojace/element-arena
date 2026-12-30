@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import {
@@ -7,6 +5,7 @@ import {
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
 import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
+import { lookAtGround } from "./trail-ground-pixels";
 
 // Every stop needs road under it in its trail's painting. Chapter 2's
 // causeway once ended at the Keeper, and the comic after it hung over open
@@ -33,48 +32,16 @@ for (const [id, isRoad] of Object.entries(ROADS))
     const [state] = freshStoryState([chapter]).chapters;
     const layout = wayLayout(trailStops(chapter, state, new Set()), chapter.id);
     expect(layout.spots.length).toBeGreaterThan(layout.keeper + 1);
-    const picture = readFileSync(
-      fileURLToPath(
-        new URL(
-          `../../apps/client/src/story/world/trail/painted/trail-${id}-ground.webp`,
-          import.meta.url,
-        ),
-      ),
-    );
-    const colours = await page.evaluate(
-      async ({ src, spots, width }) => {
-        const image = new Image();
-        image.src = src;
-        await image.decode();
-        const canvas = document.createElement("canvas");
-        canvas.width = image.width;
-        canvas.height = image.height;
-        const c = canvas.getContext("2d", { willReadFrequently: true })!;
-        c.drawImage(image, 0, 0);
-        const scale = image.width / width;
-        const side = 24;
-        return spots.map(([x, y]) => {
-          const { data } = c.getImageData(
-            Math.round(x * scale) - side / 2,
-            Math.round(y * scale) - side / 2,
-            side,
-            side,
-          );
-          const sum = [0, 0, 0];
-          data.forEach((value, p) => {
-            if (p % 4 < 3) sum[p % 4] += value;
-          });
-          return sum.map((n) => Math.round(n / side ** 2));
-        });
-      },
-      {
-        src: `data:image/webp;base64,${picture.toString("base64")}`,
-        spots: layout.spots.map(([x, y]) => [x, y] as const),
-        width: layout.width,
-      },
+    await page.goto("/");
+    const side = 28;
+    const looks = await lookAtGround(
+      page,
+      `trail-${id}-ground`,
+      layout.width,
+      layout.spots.map(([x, y]) => ({ x, y, width: side, height: side })),
     );
     expect(
-      colours.flatMap(([red, green, blue], i) =>
+      looks.flatMap(({ mean: [red, green, blue] }, i) =>
         isRoad(red, green, blue) ? [] : [`stop ${i}: ${red},${green},${blue}`],
       ),
     ).toEqual([]);

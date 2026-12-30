@@ -638,13 +638,6 @@ test.describe("the story trail with Reduce motion", () => {
     expect(await loops(page)).toEqual(["wt-bob", "wt-glide", "wt-pulse"]);
   });
 
-  // Chapter 1's clouds are modeled in its sky; chapter 2's drift over it.
-  test("a painted sky's clouds drift", async ({ page }) => {
-    await openWorld(page, "en", false);
-    await goToTrail(page, 2);
-    expect(await loops(page)).toContain("wt-drift");
-  });
-
   test("stands still: no win animation, no ambient motion", async ({
     page,
   }) => {

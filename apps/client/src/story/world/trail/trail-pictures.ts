@@ -1,11 +1,10 @@
 /**
  * The trails' painted pictures, as the game loads them (docs/story-trail.md):
  * WebP made by scripts/trail-paint from trail/paint/, or modeled in Blender
- * by scripts/trail-blender and cut into pieces, never painted in the game. `loadTrailPictures` downloads and decodes a chapter's pictures, and
- * the comic's clouds and birds its sky borrows (its place's own; none by
- * night), before its trail shows
- * (so no ink flashes before the painting), and keeps them for the next
- * look.
+ * by scripts/trail-blender and cut into pieces, never painted in the game.
+ * `loadTrailPictures` downloads and decodes a chapter's pictures, and the
+ * comic's birds its sky borrows (none by night), before its trail shows (so
+ * no ink flashes before the painting), and keeps them for the next look.
  */
 import { pictureReady } from "../../../art/picture-ready";
 import { pictureUrl as comicPictureUrl } from "../../comic/scenery/pictures";
@@ -36,30 +35,17 @@ export interface PicturePiece {
 export interface TrailPictures {
   far: LayerPicture;
   ground: LayerPicture;
-  /** What drifts over the sky; none by night. */
-  clouds?: string;
+  /** What glides over the sky; none by night. */
   birds?: string;
 }
 
-/** The comic's pictures that move over each chapter's sky. */
-const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
-  {
-    // Its clouds are painted with the sky (scripts/trail-blender).
-    c1: { birds: "vale-birds" },
-    c2: { clouds: "shallows-clouds", birds: "vale-birds" },
-    // Night: its moonlit clouds are painted with the sky, no bird is up.
-    c3: {},
-    // Dusk: its clouds are painted with the sky and the sea, no bird is up.
-    c4: {},
-    // The Glare: its clouds are washed into the sky, every bird indoors.
-    c5: {},
-    // Dusk: its smoke is painted with the sky.
-    c6: {},
-    // Night: the storm is painted with the sky.
-    c7: {},
-    // Under the ground: no sky at all.
-    finale: {},
-  };
+/** The comic's birds that glide over a chapter's sky. Every other sky is one
+ *  no bird is up in: night, dusk, the Glare, a storm. The clouds are painted
+ *  with the sky (scripts/trail-blender). */
+const BIRDS: Readonly<Record<string, string>> = {
+  c1: "vale-birds",
+  c2: "vale-birds",
+};
 
 /** Where the pieces of each modeled picture lie (scripts/trail-blender). */
 const CUT: Readonly<
@@ -124,11 +110,10 @@ export function trailPictureUrls(
   const far = layer("far");
   const ground = layer("ground");
   if (!far || !ground) return null;
-  const { clouds, birds } = OVERHEAD[chapter] ?? {};
+  const birds = BIRDS[chapter];
   return {
     far,
     ground,
-    ...(clouds && { clouds: comicPictureUrl(clouds) }),
     ...(birds && { birds: comicPictureUrl(birds) }),
   };
 }
@@ -164,9 +149,7 @@ export async function loadTrailPictures(
     );
     return;
   }
-  const files = [urls.far, urls.ground, urls.clouds, urls.birds].flatMap(
-    filesOf,
-  );
+  const files = [urls.far, urls.ground, urls.birds].flatMap(filesOf);
   const settled = await Promise.allSettled(files.map(decode));
   settled.forEach((result, i) => {
     if (result.status === "rejected")

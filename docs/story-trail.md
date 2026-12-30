@@ -150,34 +150,56 @@ before the painting, never the road before its land.
 
 ## Modeled in Blender
 
-Chapter 1's land is modeled and lit in Blender and painted over by script
-(owner, 29 Dec: sharper, truer and more beautiful, "nhờ sự trợ giúp của
-blender"), in the look of the story's world map. Everything is our own: the
-models are written in Python, no picture is generated or bought.
+Every chapter's land is modeled and lit in Blender and painted over by
+script (owner, 29 Dec: sharper, truer and more beautiful, "nhờ sự trợ giúp
+của blender"; chapter 1 first, then "Vẽ tiếp 7 chương"), in the look of the
+story's world map. Everything is our own: the models are written in Python,
+no picture is generated or bought.
 
 ```bash
 PYTHON=<venv>/bin/python npx tsx scripts/trail-blender/make.mts c1
 ```
 
-`make.mts`'s header says what the Python needs. Run it after changing a
-script there, the layout or chapter 1's scenes, and commit `trail/painted/`:
-`tests/unit/story-trail-modeled.test.ts` fails when the hash is stale. The
-layout stays the canvas painter's own (`layout.ts` reads `placeScenes`), so
-the stops, the road and every placement test hold for both.
+`make.mts`'s header says what the Python needs. Run it for a chapter after
+changing a script it uses, the layout or its scenes, and commit
+`trail/painted/`: `tests/unit/story-trail-modeled.test.ts` fails when a
+hash is stale (`inputs.ts` follows each land's imports, so a script only
+another land uses makes nothing old). The layout stays the canvas painter's
+own (`layout.ts` reads `placeScenes`), so the stops, the road and every
+placement test hold for both.
 
-- `camera.py`, `terrain.py`, `noise.py`, `kit.py`, `nature.py`: the camera,
-  the ground, materials and shapes, plants. For any land.
+For any land:
+
+- `camera.py`, `noise.py`, `kinds.py` (what the painter does with a thing:
+  ground, water, a lamp, fire, light alone), `kit.py` (materials, shapes).
 - `model.py` renders a layer and what the pen needs; `paint.py` is the
   painter (light, haze by distance, the thin warm pen, sky, clouds, paper);
-  `cut.py` cuts the pictures into pieces. For any land.
-- `vale/`: Stonefleece Vale's own: `land.py` the ground, `props.py` a
-  builder for each kind of its layout, `coliseum.py`, `built.py` the mine's
-  track and the gladiators' yards, `dressing.py` what
-  grows between the scenes, `far.py` the mesas, ranges and clouds, `air.py`
-  its light, haze and sky.
-- A quick look at one place, in painting units:
-  `python model.py <work> --layer ground --samples 20 --window 4250,4800,150,700 --name look`,
-  then `python paint.py <work> look`.
+  `cut.py` cuts the pictures into pieces.
+- The ground: `terrain.py`, `meadow.py` (grass, flowers in drifts),
+  `terraces.py` (raised decks and benches), `rocks.py`, `farland.py`
+  (ranges and plains), `paving.py`, `decking.py` (boardwalks), `water.py`,
+  `waterside.py`, `cloudsea.py`, `clouds.py`.
+- What stands on it: `placing.py` sets the layout's props, `nature.py`,
+  `houses.py`, `things.py`, `marblework.py`, `lamps.py`.
+
+A land's own folder (`vale`, `shallows`, `gardens`, `heights`, `promenade`,
+`peaks`, `coilworks`, `roots`: `LAND_OF` in `inputs.ts`) has `ground.py` and
+`far.py`, each a `build(layout)`, `air.py` (its light, haze and sky),
+`palette.py`, `props.py` (a builder for each kind of its layout) and what
+only it has (`vale/coliseum.py`, `roots/growth.py`). The finale's land looks
+out over the Vale, so it borrows the Vale's (`from vale import far`).
+
+`layout["before"]` asks a land for its look until its place turns; which
+layers have one is `TURNING` in `inputs.ts`.
+
+While you work:
+
+- One place, in painting units:
+  `python model.py <work> --layer ground --samples 20 --window 4250,4800,150,700 --name look`
+  (`--before` for that look), then `python paint.py <work> look`.
+- **Look at both layers together, whole and small, before the long render.**
+  A fault between them shows nowhere else: chapter 3's lake ran on up into
+  the sky, and no crop of the ground alone showed it.
 - `look/` photographs a trail in the real screen (its config says how).
 
 A thing stands where the line of sight through its place in the layout meets
@@ -195,11 +217,10 @@ Two rules for every land (the lead, 29 Dec, on the Vale):
   the layout's props is made from their places (`vale/built.py`), so it
   follows them when the layout moves.
 
-To model another land: make its folder with `ground.py`, `far.py` (each a
-`build(layout)`) and `air.py`, name it in `kinds.py` (`LANDS`), `inputs.ts`
-(`LAND_OF`) and the canvas painter's `MODELED` (`paint/build.ts`), and run
-`make.mts`. The canvas painters stay for the lands still painted there (the
-finale borrows the Vale's).
+To model another land: make its folder, name it in `inputs.ts` (`LAND_OF`,
+`TURNING`) and the canvas painter's `MODELED` (`paint/build.ts`), and run
+`make.mts`. The canvas painters (`trail/paint/<place>/`) still say what each
+kind is and how big, which the layout reads; what they draw ships no more.
 
 ## A place that turns with its story
 
@@ -234,32 +255,21 @@ cold, as in the comic.
 
 ## The pictures
 
-| Picture            | Saved at (619 px tall)  | What                                                            |
-| ------------------ | ----------------------- | --------------------------------------------------------------- |
-| `trail-<c>-far`    | 2880 × 619              | sky with the low western sun, far range, red mesas (opaque)     |
-| `trail-<c>-ground` | the trail's width × 619 | hills, plain, every stop's scene, the road, grass along the cut |
+Each layer is 1.525 times the painting units (1,180 px for the shown height:
+one to one on a phone 393 px tall at 3x), cut into pieces across and without
+its empty rows (`painted/pieces.json` says where each lies). The far layer
+(5490 px wide, opaque) is the sky and what lies far off; the ground, as wide
+as the trail (8962 px; the finale 6657), the land with every stop's scene and
+the road. A phone shows one or two of a layer's pieces at a time.
 
-A modeled land's pictures are 1.525 times the painting units (1,180 px for
-the shown height: one to one on a phone 393 px tall at 3x), cut into pieces
-across and without their empty rows (`painted/pieces.json` says where each
-lies):
-
-| Picture               | Whole layer, px | Pieces |
-| --------------------- | --------------- | ------ |
-| `trail-c1-far-<n>`    | 5490 × 640      | 2      |
-| `trail-c1-ground-<n>` | 8962 × 1013     | 3      |
+@SIZES@
 
 A window far wider than tall (1920×500, 3840×1080) sees past the far
 picture's end: the view shows the same picture again there, mirrored
 (`.wt-far-pic.is-past`), so its edge meets itself with no seam.
 
-The sky of a trail painted on canvas by day also shows its comic's clouds
-(drifting, 97 s, fading at its loop's ends), and `vale-birds` glide across
-every 23 s; chapter 1's own clouds are in its sky, still. Decoded size
-(width × height × 4, not measured in a memory dump): on canvas, a far layer
-is 7.1 MB and an eight-stage ground 11.2 MB. Chapter 1's far land is 14 MB
-in two pieces and its ground 36 MB in three of 12 MB, of which a phone shows
-one or two at a time.
+The clouds are painted in the sky, still; by day (chapters 1 and 2)
+`vale-birds` glide across every 23 s.
 
 ## Adding a chapter
 
@@ -269,7 +279,6 @@ one or two at a time.
    scenes `scene-specs.ts`, one line each; no kind may share a name
    with another place's. A comic prop is painted at its
    own size and drawn down (`comic-prop.ts`).
-3. Name what moves over its sky in `trail-pictures.ts` (`OVERHEAD`): its
-   comic's clouds, birds by day.
-4. Paint, and run the test: an item that finds no room clear of the stops
-   is listed there.
+3. By day, give its sky birds in `trail-pictures.ts` (`BIRDS`).
+4. Run the placement test: an item that finds no room clear of the stops is
+   listed there. Then model its land ("Modeled in Blender").

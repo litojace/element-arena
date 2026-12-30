@@ -1,0 +1,94 @@
+import type { Page } from "@playwright/test";
+import cut from "../../apps/client/src/story/world/trail/painted/pieces.json";
+import { PAINTED_DIR } from "../../scripts/trail-paint/inputs.mjs";
+
+/** A place on a trail's ground, in its layout's own units: its middle. */
+export interface Patch {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** What a patch of the shipped picture holds. */
+export interface PatchLook {
+  /** Its mean colour, 0 to 255. */
+  mean: [red: number, green: number, blue: number];
+  /** Its most see-through point, 0 to 255. */
+  leastAlpha: number;
+}
+
+/**
+ * Looks at places of a trail's shipped picture (`trail-c3-ground`), which
+ * comes in pieces (painted/pieces.json): each patch is read from the piece
+ * that holds all of it. `width`: how wide its layout is.
+ */
+export async function lookAtGround(
+  page: Page,
+  name: string,
+  width: number,
+  patches: readonly Patch[],
+): Promise<PatchLook[]> {
+  const picture = (cut as Record<string, (typeof cut)["trail-c1-ground"]>)[
+    name
+  ];
+  if (!picture) throw new Error(`no modeled picture is named "${name}"`);
+  const height = width / picture.aspect;
+  // Every piece's box in the layout's units.
+  const pieces = picture.pieces.map((p) => ({
+    url: `/@fs${PAINTED_DIR}${p.file}.webp`,
+    left: (p.left / 100) * width,
+    top: (p.top / 100) * height,
+    width: (p.width / 100) * width,
+    height: (p.height / 100) * height,
+  }));
+  return page.evaluate(
+    async ({ name, pieces, patches }) => {
+      const drawn = new Map<string, CanvasRenderingContext2D>();
+      const read = async (url: string) => {
+        const known = drawn.get(url);
+        if (known) return known;
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const c = canvas.getContext("2d", { willReadFrequently: true })!;
+        c.drawImage(image, 0, 0);
+        drawn.set(url, c);
+        return c;
+      };
+      const looks = [];
+      for (const { x, y, width, height } of patches) {
+        const [left, top] = [x - width / 2, y - height / 2];
+        const piece = pieces.find(
+          (p) =>
+            left >= p.left &&
+            top >= p.top &&
+            left + width <= p.left + p.width &&
+            top + height <= p.top + p.height,
+        );
+        if (!piece) throw new Error(`${name}: no piece holds (${x}, ${y})`);
+        const c = await read(piece.url);
+        const scale = c.canvas.width / piece.width;
+        const { data } = c.getImageData(
+          Math.round((left - piece.left) * scale),
+          Math.round((top - piece.top) * scale),
+          Math.max(1, Math.round(width * scale)),
+          Math.max(1, Math.round(height * scale)),
+        );
+        const sum = [0, 0, 0];
+        let leastAlpha = 255;
+        data.forEach((value, i) => {
+          if (i % 4 < 3) sum[i % 4] += value;
+          else leastAlpha = Math.min(leastAlpha, value);
+        });
+        const mean = sum.map((n) => Math.round((n * 4) / data.length));
+        looks.push({ mean: mean as [number, number, number], leastAlpha });
+      }
+      return looks;
+    },
+    { name, pieces, patches: [...patches] },
+  );
+}

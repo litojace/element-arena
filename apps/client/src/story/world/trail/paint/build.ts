@@ -49,7 +49,16 @@ export function chapterPictures(
 }
 
 /** Chapters whose land is modeled in Blender instead (scripts/trail-blender). */
-export const MODELED: readonly string[] = ["c1"];
+export const MODELED: readonly string[] = [
+  "c1",
+  "c2",
+  "c3",
+  "c4",
+  "c5",
+  "c6",
+  "c7",
+  "finale",
+];
 
 /** Every trail picture painted here, by name. */
 export const trailPictures = (): Record<string, ScenePicture> =>

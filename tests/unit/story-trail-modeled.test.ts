@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   HASHES,
   LAND_OF,
+  layersOf,
   madeWith,
   modelFiles,
   modelHash,
@@ -52,12 +53,12 @@ describe("the trails modeled in Blender", () => {
       ).toBe(modelHash(chapter));
     });
 
-    it.each(["far", "ground"])(
+    it.each(layersOf(chapter))(
       "covers its whole %s layer, each piece running under the next",
       (layer) => {
         const { aspect, pieces } = PIECES[`trail-${chapter}-${layer}`];
         const { width, farWidth, height } = layoutOf(chapter);
-        const wide = layer === "far" ? farWidth : width;
+        const wide = layer.startsWith("far") ? farWidth : width;
         expect(aspect).toBeCloseTo(wide / height, 3);
         expect(pieces[0].left).toBe(0);
         const last = pieces.at(-1)!;
@@ -69,8 +70,8 @@ describe("the trails modeled in Blender", () => {
         }
         // The ground reaches the picture's foot, the sky its top.
         for (const { top, height } of pieces)
-          expect(layer === "far" ? top : top + height).toBeCloseTo(
-            layer === "far" ? 0 : 100,
+          expect(layer.startsWith("far") ? top : top + height).toBeCloseTo(
+            layer.startsWith("far") ? 0 : 100,
             2,
           );
       },
