@@ -36,7 +36,7 @@ const OFF_JOINT = 0.6;
 /** So much of an arm's breadth is outside the torso at the elbow, at least. */
 const ELBOW_OUT = 0.35;
 /** Only for an arm that rests on a lid: it reaches toward us, its elbow before
- *  its own side, so less of it is past the torso (14% at least, in episode 1). */
+ * *  its own side, so less of it is past the torso (mostly 14% to 33%). */
 const ELBOW_OUT_ON_LID = 0.12;
 /** So much of the torso's side line shows where the upper arm is, at least. */
 const SIDE_LINE = 0.6;
