@@ -56,7 +56,7 @@ const FOR_THE_BOX: LakeClip = {
       bends = ease(t, 0.26, GOES.bag) * (1 - ease(t, GOES.bag + 0.05, 0.68)),
       down = t >= GOES.bag,
       runs = Math.max(0, t - GOES.runs),
-      x = PYRANDA.x + 7.5 * runs ** 1.35,
+      x = PYRANDA.x + 6.2 * runs ** 1.35,
       [voltkit, pyranda] = who;
     const holds: Partial<Actor> = { arms: HUGS_BAG, hugs: bag.walking },
       off: Partial<Actor> =
@@ -79,8 +79,10 @@ const FOR_THE_BOX: LakeClip = {
           ...{ ...pyranda, ...(down ? {} : holds), ...off },
           mood: t >= GOES.decides ? "determined" : "worried",
           act: (s) => {
-            leansBack(s, -3 - 24 * bends - 12 * clamp(runs * 8));
-            s.p.body.x += 0.5 * shivers;
+            leansBack(
+              s,
+              -3 - 24 * bends - 12 * clamp(runs * 8) + 1.4 * shivers,
+            );
           },
         },
       ],

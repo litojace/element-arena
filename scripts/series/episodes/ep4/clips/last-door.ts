@@ -107,10 +107,7 @@ const DELIVERY: LakeClip = {
           ),
           tail: swaying(puzzled ? TAILS.rests : TAILS.pleased, t, 8),
           act: (s) => {
-            // (Up and to the side: past them, at nothing but lake.)
             tilts(s, 7 * looks);
-            s.p.head.x += 0.9 * looks;
-            s.p.head.y -= 0.6 * looks;
             s.shut(blinks(t, [HALVES.ends + 0.2, 3.3], 0.18));
             alive(s, t, 2.6, 0.7);
           },
