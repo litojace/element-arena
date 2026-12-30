@@ -539,7 +539,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.grumblecrag": "大山依然屹立",
   "raid.result.soloAgain": "同样的英雄和挑战 · 重新选秘仪",
   "raid.result.teamAgain": "{n}/{all} 已准备 · 全员确认后再战",
-  "raid.result.exit": "返回菜单",
   "raid.result.change": "更改设置",
   "raid.result.changeLabel": "更换英雄或挑战",
   "raid.result.waiting": "等待中…",

@@ -270,7 +270,6 @@ const lines: Lines<typeof spire> = {
   "spire.end.again": "Nueva escalada desde el piso {floor} · {owed}",
   "spire.end.owed": "{n} bendiciones por elegir primero",
   "spire.end.noBlessings": "sin bendiciones",
-  "spire.end.menu": "Volver al menú",
   "spire.end.setup": "Cambiar equipo",
   "spire.end.setupLabel": "Cambiar luchador",
   "spire.end.waitingLabel": "Esperando al equipo",

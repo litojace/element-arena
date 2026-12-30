@@ -262,7 +262,6 @@ const lines: Lines<typeof spire> = {
   "spire.end.again": "新一轮从第 {floor} 层开始 · {owed}",
   "spire.end.owed": "先选 {n} 个祝福",
   "spire.end.noBlessings": "没有祝福",
-  "spire.end.menu": "返回菜单",
   "spire.end.setup": "更改配置",
   "spire.end.setupLabel": "更换英雄",
   "spire.end.waitingLabel": "等待队友",

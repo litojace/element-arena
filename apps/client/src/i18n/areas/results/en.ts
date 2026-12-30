@@ -177,7 +177,7 @@ export const results = {
   "results.end.details": "Details",
   "results.end.close": "Close",
   "results.end.room": "Room",
-  "results.end.menu": "Menu",
+  "results.end.lobby": "Lobby",
   "results.end.waiting": "Waiting…",
   "results.end.ready": "{n}/{total} ready",
   "results.end.fromFloor": "From floor {floor}",

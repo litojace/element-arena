@@ -3,8 +3,11 @@
  * in once clear, as the name tags do (plaza-hud-cover.ts). The Trailhead's
  * name over the south gate's arch is one: standing at the gate, the arch's
  * top reaches the top of a phone, under the Orb Shower line (the lead,
- * 21 Dec 2026). The scene only calls this; the fade lives here.
+ * 21 Dec 2026). It fades the same way while somebody's head is under it:
+ * no words on a face (`overHeads`). The scene only calls this; the fade
+ * lives here.
  */
+import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 import { stepTagAlpha, underCover, type CoverRect } from "./plaza-hud-cover";
 
 /** The camera now (its centre in the world, its zoom, the canvas's CSS
@@ -31,6 +34,41 @@ export function screenBox(
     y0: (y0 - v.cam.y) * v.Z + v.NH / 2,
     y1: (y1 - v.cam.y) * v.Z + v.NH / 2,
   };
+}
+
+/** Somebody in the Plaza: where their feet are, and how high off the ground. */
+export interface Standing {
+  x: number;
+  y: number;
+  z?: number;
+}
+/** How much of a figure's height its head takes (ears to chin), and half
+ *  the head's width in world px: the champions are mostly head. */
+const HEAD = { tall: 0.6, half: 26 } as const;
+
+/**
+ * The view for words over a thing standing at `foot` (a world y): they are
+ * covered by the HUD, and by the head of anyone behind that thing, whom
+ * the words would be drawn over.
+ */
+export function overHeads(
+  view: PlazaView,
+  figures: readonly Standing[],
+  foot: number,
+): PlazaView {
+  const heads = figures
+    .filter((f) => f.y < foot)
+    .map(({ x, y, z = 0 }) => {
+      const top = y - z - PLAZA_SPRITE_PX;
+      return screenBox(
+        view,
+        x - HEAD.half,
+        top,
+        x + HEAD.half,
+        top + PLAZA_SPRITE_PX * HEAD.tall,
+      );
+    });
+  return { ...view, covers: [...view.covers, ...heads] };
 }
 
 /** A baked picture with its anchor (hub-art/gfx.ts's sprites). */

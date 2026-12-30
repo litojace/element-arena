@@ -211,7 +211,7 @@ describe("a match", () => {
     expect(pvp(easy, { botLosses: 3 }).note?.offers).toHaveLength(1);
     // A bot room has nobody to wait for, and no lobby.
     expect(pvp(s).ready).toBeUndefined();
-    expect(pvp(s).leave?.label).toBe("Menu");
+    expect(pvp(s).leave?.label).toBe("Lobby");
   });
   it("names the room when you are not in it", () => {
     expect(() =>
