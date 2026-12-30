@@ -67,7 +67,7 @@ const queue = askedFor();
 let wrong = 0;
 type Opened = { shot: Awaited<ReturnType<typeof openShot>> };
 /** No picture takes so long, in ms: a page that is this slow has hung. */
-const HUNG = 90_000,
+const HUNG = 240_000,
   TRIES = 3;
 class Hung extends Error {}
 const inTime = async <T,>(told: Promise<T>, what: string): Promise<T> => {

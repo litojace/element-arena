@@ -4,6 +4,7 @@
  */
 import { FRONT, SIDE, arm, both } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
+import type { Actor } from "./actors";
 import type { LinePose } from "./line-pose";
 
 const { hip, out, up, belly, hangs } = {
@@ -13,6 +14,13 @@ const { hip, out, up, belly, hangs } = {
 /** The spoon up and out, clear of the horn on that side. It is always in the
  *  same paw, its own right one: the one away from the tail and its flame. */
 const RAISED = { upper: 74, fore: 118 } as const;
+/** Its paw has no strength left: the spoon hangs from it. */
+export const SPOON_HANGS = {
+  arms: both({ upper: 34, fore: 30 }, belly),
+  spoon: { arm: "armL", turn: -158 },
+} satisfies Partial<Actor>;
+/** What it has seen up there takes the wind out of its flame. */
+export const SHRUNK = 0.67;
 
 export const CINDRAKE_LINES: readonly LinePose[] = [
   {
@@ -167,12 +175,11 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
   },
   {
     shot: 55,
-    line: "(points at the wall)",
+    line: "(stares up at the wall)",
     pose: {
-      tail: TAILS.low,
-      ...{ facing: "right", mood: "gentle", mouth: "small" },
-      arms: both(SIDE.farHangs, SIDE.points),
-      spoon: { arm: "armR", turn: 78, cake: "bitten" },
+      tail: TAILS.rests,
+      ...{ facing: "down", mood: "surprised", gaze: "up-right" },
+      ...{ mouth: "small", flame: SHRUNK, ...SPOON_HANGS },
     },
   },
   {

@@ -3,7 +3,7 @@ import { both, FRONT } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { drawEye } from "../../../props/ink-eye";
 import type { Actor } from "../cast/actors";
-import { CINDRAKE_LINES } from "../cast/cindrake-poses";
+import { CINDRAKE_LINES, SPOON_HANGS } from "../cast/cindrake-poses";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
@@ -81,12 +81,6 @@ const poolOnTheBox = {
     },
   ],
 };
-
-/** Its paw has no strength left: the spoon hangs from it. */
-const SPOON_HANGS = {
-  arms: both({ upper: 34, fore: 30 }, FRONT.belly),
-  spoon: { arm: "armL", turn: -158 },
-} satisfies Partial<Actor>;
 
 /** So small a bead is all that is left of each flame. */
 export const BEAD = 0.13,

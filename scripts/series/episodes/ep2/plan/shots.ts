@@ -486,8 +486,9 @@ export const SHOTS: readonly Shot[] = [
   ...inPart("Eight ink trails", [
     {
       from: "B",
-      shows: "The spoon points past us; three heads turn",
-      about: "the spoon pointing past us",
+      shows:
+        "Cindrake stares up past us, a cheek full; one after the other three heads turn",
+      about: "Cindrake's stare",
       quiet: 1.75,
     },
     {

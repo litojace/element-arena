@@ -6,6 +6,7 @@ import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { pawsRise } from "../../cast/box-on-paws";
 import { bows, tilts } from "../../cast/leaning";
+import { SHRUNK, SPOON_HANGS } from "../../cast/cindrake-poses";
 import { PATTED } from "../../cast/voltkit-poses";
 import {
   BAG,
@@ -462,45 +463,119 @@ const small: Motion = {
   nears: 0.07,
   who: ({ t }) => ({ pyranda: { act: (s) => wavers(s, t, 0.35) } }),
 };
-/** (Slowly nearer, until it has stopped chewing.) */
+/** Seconds of 54: the last bite · it chews · its eyes leave Pyranda, go right
+ *  and up · the chewing stops half way, its brows go up, its head follows and
+ *  its spoon sinks. */
+const LAST_BITE = {
+    ...{ up: 3.1, opens: 3.16, has: 3.32, out: 3.36 },
+    chews: [
+      [3.5, 0.26],
+      [3.78, 0.26],
+      [4.05, 0.56],
+    ],
+    ...{ right: 3.8, high: 4.06, stops: 4.35, still: 4.75 },
+  } as const,
+  TO_ITS_MOUTH = { paw: { upper: 54, fore: 98 }, turn: 54 };
 const wayTooMany: Motion = {
+  // (Slowly nearer, until it has stopped chewing.)
   nears: 0.09,
-  who: (m) => ({
-    cindrake: {
-      act: chews(m.t, 1 - Math.min(1, 2 * m.effort("cindrake"))),
-      spoon: {
-        arm: "armL",
-        cake: "bitten",
-        turn: -24 + 12 * bump(m.t, m.says(1), m.says(1) + 0.4),
+  who(m, still) {
+    const { t } = m,
+      at = LAST_BITE,
+      { arms = [], spoon } = still("cindrake"),
+      rest = spoon!.turn,
+      eats =
+        ease(t, at.up, at.has - 0.04) * (1 - ease(t, at.out, at.out + 0.2)),
+      sinks = ease(t, at.stops + 0.08, at.still),
+      stunned = t > at.stops,
+      jaw = Math.max(
+        ...at.chews.map(([from, lasts]) =>
+          bump(Math.min(t, at.stops), from, from + lasts),
+        ),
+      );
+    return {
+      cindrake: {
+        ...(t > at.right ? { gaze: t > at.high ? "up-right" : "right" } : {}),
+        ...(stunned ? { mood: "surprised", mouth: "small" } : {}),
+        ...(t > at.up && !stunned
+          ? { mouth: t > at.opens && t < at.has ? "agape" : "shut" }
+          : {}),
+        flame: mix(1, SHRUNK, sinks),
+        arms: armsThrough(
+          [
+            { at: -1, arms },
+            {
+              at: at.up,
+              arms: both(TO_ITS_MOUTH.paw, FRONT.belly),
+              over: at.has - 0.04 - at.up,
+            },
+            { at: at.out, arms, over: 0.2 },
+            {
+              ...{ at: at.stops + 0.08, arms: SPOON_HANGS.arms },
+              over: at.still - at.stops - 0.08,
+            },
+          ],
+          t,
+        ),
+        spoon: {
+          arm: "armL",
+          cake: t < at.has ? "bitten" : undefined,
+          turn: mix(
+            mix(rest, TO_ITS_MOUTH.turn, eats) +
+              12 * bump(t, m.says(1), m.says(1) + 0.4),
+            SPOON_HANGS.spoon.turn,
+            sinks,
+          ),
+        },
+        act(s) {
+          if (t < at.up) chews(t, 1 - Math.min(1, 2 * m.effort("cindrake")))(s);
+          s.p.head.y += 1.6 * jaw;
+          tilts(s, -4 * eats + 6 * sinks);
+          s.shut(winksAt(t, [at.stops]));
+        },
       },
-    },
-  }),
+    };
+  },
+  faces: {
+    cindrake: [
+      { mood: "gentle", gaze: "right" },
+      { mood: "gentle", gaze: "up-right" },
+      { mood: "surprised", gaze: "up-right" },
+    ],
+  },
 };
 
-const POINTS = 0.14,
-  TURN = { voltkit: 0.5, pyranda: 0.64, mossloth: 0.86 } as const;
+/** They read it in its face: each turns when it has seen the one before turn.
+ *  Then it gulps. */
+const TURN = { voltkit: 0.3, pyranda: 0.7, mossloth: 1.05 } as const,
+  GULPS = 1.6;
 const threeHeads: Motion = {
   who({ t }) {
-    const waits = (id: keyof typeof TURN) => ({
-      ...(t < TURN[id] ? ({ facing: "down" } as const) : {}),
+    const waits = (id: keyof typeof TURN, slow = 1) => ({
+      ...(t < TURN[id] ? ({ facing: "down", gaze: "right" } as const) : {}),
+      stares: true,
       act(s: Parameters<typeof bows>[0]) {
         s.shut(winksAt(t, [TURN[id]]));
-        s.move(0, -1.5 * bump(t, TURN[id], TURN[id] + 0.18));
+        // (Up to what is up there.)
+        bows(s, -9 * ease(t, TURN[id] + 0.05, TURN[id] + 0.3 * slow));
       },
     });
     return {
       cindrake: {
-        arms: armsThrough(
-          [
-            { at: -1, arms: both(SIDE.farHangs, { upper: 30, fore: 60 }) },
-            { at: POINTS, arms: both(SIDE.farHangs, SIDE.points), over: 0.2 },
-          ],
-          t,
-        ),
+        act(s) {
+          const gulps = bump(t, GULPS - 0.1, GULPS + 0.14);
+          s.p.head.y += 1.8 * gulps;
+          tilts(s, 6);
+        },
       },
       ...{ voltkit: waits("voltkit"), pyranda: waits("pyranda") },
-      mossloth: waits("mossloth"),
+      mossloth: waits("mossloth", 1.6),
     };
+  },
+  faces: {
+    voltkit: [{ mood: "surprised", gaze: "right" }],
+    pyranda: [{ mood: "worried", gaze: "right" }],
+    mossloth: [{ mood: "normal", gaze: "right" }],
   },
 };
 

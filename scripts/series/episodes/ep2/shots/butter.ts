@@ -183,7 +183,7 @@ export const BUTTER = [
   }),
   posed(55, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(0.82, 2900, { feet: 1285 }),
+    lens: seenAt(0.93, 2900, { feet: 1285 }),
     things: boxAtTheEnd(9),
     who: [
       {
