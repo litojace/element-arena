@@ -75,11 +75,12 @@ export interface Suit {
 const turnXY = (pts: Pt[]) => pts.map((p) => ({ x: p.y, y: p.x }));
 /** The part of a shape left of the upright line at `x` on the screen. */
 const leftOf = (pts: Pt[], x: number) => turnXY(above(turnXY(pts), x));
+/** The part right of it: turned a quarter the other way. */
 const rightOf = (pts: Pt[], x: number) =>
-  leftOf(
-    pts.map((p) => ({ x: -p.x, y: p.y })),
+  above(
+    pts.map((p) => ({ x: p.y, y: -p.x })),
     -x,
-  ).map((p) => ({ x: -p.x, y: p.y }));
+  ).map((p) => ({ x: -p.y, y: p.x }));
 
 /** A solid piece, lit along its left and shaded along its right. */
 function piece({ pen, u }: Suit, pts: Pt[], tone: Tone, light = 0.26) {
@@ -90,6 +91,11 @@ function piece({ pen, u }: Suit, pts: Pt[], tone: Tone, light = 0.26) {
   pen.fill(leftOf(pts, mix(x0, x1, light)), tone.lit);
   pen.fill(rightOf(pts, mix(x1, x0, 0.3)), tone.shade);
 }
+/** A small mark (a joint, a grip): on Low, too small there for light and shade. */
+const stud = (suit: Suit, pts: Pt[], tone: Tone, light: number) =>
+  suit.plain
+    ? suit.pen.solid(pts, tone.base, tone.ink, 1.5 * suit.u)
+    : piece(suit, pts, tone, light);
 /** As many corners as its size needs: a suit has a dozen of these. */
 const oval = (at: Place, x: number, up: number, w: number, h: number) =>
   arc({ x: 0, y: 0 }, w, h, 0, TAU, Math.round(6 + 0.55 * (w + h) * 0.5))
@@ -119,7 +125,7 @@ function arm(suit: Suit, shoulder: Pt, hand: Pt, way: number, steel: Tone) {
     steel,
     0.3,
   );
-  piece(suit, oval(at, bend.x, bend.y, 4.6, 4.6), GOLD, 0.4);
+  stud(suit, oval(at, bend.x, bend.y, 4.6, 4.6), GOLD, 0.4);
 }
 const gauntlet = (suit: Suit, hand: Pt, steel: Tone) =>
   piece(suit, oval(suit.at, hand.x, hand.y, 5.4, 5.2), steel, 0.34);
@@ -149,7 +155,7 @@ function legs(suit: Suit, steel: Tone) {
       steel,
       0.3,
     );
-    piece(suit, oval(at, x + 0.6, 17, 4.6, 4.8), GOLD, 0.4);
+    stud(suit, oval(at, x + 0.6, 17, 4.6, 4.8), GOLD, 0.4);
   }
   if (!suit.plain)
     pen.fill([at(-15, 22), at(-15, 26), at(15, 26), at(15, 22)], steel.ink);
@@ -230,8 +236,8 @@ function sword(suit: Suit, hand: Pt, a: number, glint: number) {
         hand.y + Math.cos(a) * along - Math.sin(a) * side,
       ),
     LONG = 60;
-  piece(suit, [p(-1.8, -8), p(-1.8, 5), p(1.8, 5), p(1.8, -8)], CLOTH, 0.3);
-  piece(
+  stud(suit, [p(-1.8, -8), p(-1.8, 5), p(1.8, 5), p(1.8, -8)], CLOTH, 0.3);
+  stud(
     suit,
     oval((x, y) => p(x, y), 0, -9.4, 3.4, 3.4),
     GOLD,
@@ -310,7 +316,7 @@ export function helmet(suit: Suit, steel = suit.far ? FAR_STEEL : STEEL) {
     GOLD,
     0.26,
   );
-  piece(suit, [at(2.8, 7), at(2.4, 17.6), at(6, 16.8), at(6.6, 7)], GOLD, 0.4);
+  stud(suit, [at(2.8, 7), at(2.4, 17.6), at(6, 16.8), at(6.6, 7)], GOLD, 0.4);
   if (plain) return;
   pen.fill(
     [at(3.4, -13.6), at(3.2, -1.6), at(5.8, -1.6), at(5.6, -13)],
