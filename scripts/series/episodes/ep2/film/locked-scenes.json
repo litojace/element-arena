@@ -43,5 +43,14 @@
     "plan": "43d059471da00b58",
     "sha256": "2db2565f7860c57d2bb123dcc634012396f9dd7bd0d4ba3c34be90f736bf6d74",
     "yes": "2026-12-30"
+  },
+  {
+    "scene": 6,
+    "commit": "2ced20ccbad42b455674f8b1b02f195b5cc54e2c",
+    "video": "scene-06.mp4",
+    "frames": 437,
+    "plan": "3243862d6cdbea34",
+    "sha256": "84065f61b3d945d550c4613d6dfe27191bd1b8b24339510095c745b73c09f641",
+    "yes": "2026-12-30"
   }
 ]
