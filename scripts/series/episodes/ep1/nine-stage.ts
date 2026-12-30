@@ -3,7 +3,7 @@ import { CAMPS_VIEW } from "./box-views";
 import type { MoveStage } from "../../../../apps/client/src/animation/champion-moves";
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
-import { both, FRONT, OFFERED_NUT, turning } from "../../engine/arm-poses";
+import { FRONT, OFFERED_NUT } from "../../engine/arm-poses";
 import {
   bendArm,
   type ArmPart,
@@ -159,7 +159,7 @@ function drawItsSmell(studio: Studio, t: number) {
 const shown = (t: number, from: number, to: number, takes = 0.22) =>
   ease(t, from, from + takes) * (1 - ease(t, to, to + 0.3));
 const ownUp = (t: number) => shown(t, NINE.own, NINE.pyrandas - 0.1);
-const pyrandasUp = (t: number) => shown(t, NINE.pyrandas, NINE.sinks);
+const pyrandasUp = (t: number) => shown(t, NINE.pyrandas, NINE.silence);
 const mosslothsUp = (t: number) => shown(t, NINE.mossloths, NINE.sinks);
 /** Mossloth's other one comes up by itself, in its own time. */
 const otherUp = (t: number) =>
@@ -201,18 +201,18 @@ const lookingVoltkit = (t: number): Placed => ({
   x: voltkitX(t),
   turned: { flame: 0.08 },
   tail: voltkitsTail(t),
-  arms: upThenOnTheLap(t, ownUp(t)),
+  arms: heldUp(t, ownUp(t)),
 });
 const lookingPyranda = (t: number): Placed => ({
   ...sitting("pyranda"),
-  arms: upThenOnTheLap(t, pyrandasUp(t)),
+  arms: heldUp(t, pyrandasUp(t)),
   ...(!sinking(t) && { tail: pyrandasTail(t) }),
 });
 const bothUp = (k: number) => [arm(-1, k), arm(1, k)];
-/** Two paws held up to be looked at; and as their courage `sinks` they come to
- *  lie on the lap, empty, as the next scene has them. */
-const upThenOnTheLap = (t: number, up: number) =>
-  turning(bothUp(up), both(FRONT.lap), sinks(t));
+/** Two paws, held up to be looked at. While the picture is on the third they
+ *  come down on the lap (every-arm.ts), and lie there in the next scene too. */
+const heldUp = (t: number, up: number) =>
+  t < NINE.silence ? bothUp(up) : undefined;
 /** The first two answer, then the third, alone: whoever does not is past the
  *  picture's edge. */
 export const placedAt = (t: number): Placed[] => {

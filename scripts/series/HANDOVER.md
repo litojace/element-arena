@@ -403,6 +403,17 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       `renders/ep1-cut-8f-first-last-1.jpg` and on; twelve pictures a second of
       what the story room asked for: `renders/ep1-cut-8f-strip-*.jpg`. Nobody has
       listened to it
+- [x] Gate 2, cut 8g: `renders/ep1-8g-small.mp4` (30 Dec, 2:54.2, 720x1280):
+      8f with a box that falls faster and faster until the bubble brakes it
+      (`episodes/ep1/the-fall.ts`), an evener dusk, a slower night with the
+      camera on the 10. Mossloth's eyes go up under a lid lifted for it
+      (`engine/lifted-lids.ts`); the bridge's near posts stand before whoever
+      walks behind them. A chestnut stays on Pyranda's belly only while both
+      paws are there, or `engine/every-arm.ts` throws. A paw that goes from
+      behind a foot to the lap jumps over it in one frame: let it happen while
+      the picture is elsewhere (`heldUp`, `episodes/ep1/nine-stage.ts`). Its two
+      bright tunes are the library's everyday theme (`sound/library-pieces.ts`);
+      run `check-voices.mts` after any change of music. Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
