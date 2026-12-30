@@ -8,6 +8,8 @@ export const DROP = {
   stretches: 1.1,
   letsGo: 1.35,
   lands: 1.7,
+  /** The road's music: a bar that ends on its beat where they fall. */
+  tune: 1.8,
   seconds: 2.6,
 } as const;
 
@@ -27,8 +29,8 @@ export const LAST_DROP: SceneScript = {
     { kind: "birds", at: DROP.lands, for: DROP.seconds - DROP.lands },
   ],
   outdoors: [{ from: 0, to: DROP.seconds }],
-  // The road's own piece: it starts with the drop, and goes on over the cuts.
+  // The road's own piece: it starts just after the drop, and goes on over the cuts.
   music: [
-    { from: DROP.lands, to: DROP.seconds, piece: "off-we-go", stops: true },
+    { from: DROP.tune, to: DROP.seconds, piece: "everyday-off", stops: true },
   ],
 };

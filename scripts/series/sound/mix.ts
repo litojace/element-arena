@@ -7,6 +7,7 @@ import { filter, RATE, samples } from "./dsp";
 import { makeSound } from "./foley";
 import { holdPeaks } from "./hold-peaks";
 import { dipsUnder, stepBack, type Talk } from "./give-way";
+import { isFromLibrary, layLibrary } from "./library-pieces";
 import { playMusic } from "./music";
 import { panOf } from "./voices";
 
@@ -112,7 +113,8 @@ export function mixScene(script: SceneScript, speak: Speaker) {
       faint: line.faint,
     });
   }
-  for (const cue of script.music) {
+  const own = script.music.filter((cue) => !isFromLibrary(cue));
+  for (const cue of own) {
     const hides = script.sounds.some(
       (s) => isBed(s.kind) && s.at < cue.to && s.at + (s.for ?? 0) > cue.from,
     );
@@ -133,9 +135,11 @@ export function mixScene(script: SceneScript, speak: Speaker) {
         if (i % 480 === 0) walls = isOutdoors(script, i / RATE) ? OUTDOORS : 1;
         ear[i] = (ear[i] + (wet ? wet[i] * wetness * walls : 0)) * LEVEL[stem];
       }
-      if (stem === "music") onlyWhereItPlays(ear, script.music);
+      if (stem === "music") onlyWhereItPlays(ear, own);
     });
     if (stem === "voice") holdPeaks(stems.voice, VOICE_PEAKS);
+    // (The voices are done by then: they come first.)
+    if (stem === "music") layLibrary(stems.music, script, talks, stems.voice);
     stems[stem].forEach((ear, side) => {
       for (let i = 0; i < ear.length; i++) whole[side][i] += ear[i];
     });

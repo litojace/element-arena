@@ -71,9 +71,15 @@ export interface PieceName {
 }
 export const PIECE_NAMES: Record<string, PieceName> = {
   "slow-night": { name: "the slow tune", enters: "on its first note" },
-  "a-customer": { name: "the bouncy tune", enters: "on its first note" },
+  "everyday-visitor": {
+    name: "the everyday theme, light, then its clarinet's tune",
+    enters: "on a pickup",
+  },
   whispers: { name: "low plucks", enters: "on its first note" },
-  "off-we-go": { name: "the traveling tune", enters: "on its first note" },
+  "everyday-off": {
+    name: "the everyday theme at its liveliest",
+    enters: "on a bar",
+  },
   "slow-fall": { name: "the tune, falling slowly", enters: "with the bubble" },
   lullaby: { name: "the lullaby", enters: "on its first note" },
   suspense: { name: "the suspense piece", enters: "from almost nothing" },

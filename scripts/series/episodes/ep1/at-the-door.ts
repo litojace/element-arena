@@ -243,5 +243,7 @@ export const AT_THE_DOOR: SceneScript = {
     { kind: "zip", at: AT_DOOR.dashes[0], loud: 0.5 },
     { kind: "jump", at: AT_DOOR.together, loud: 0.8 },
   ],
-  music: [{ from: 8.05, to: AT_DOOR.toLift, piece: "a-customer", stops: true }],
+  music: [
+    { from: 8.05, to: AT_DOOR.toLift, piece: "everyday-visitor", stops: true },
+  ],
 };

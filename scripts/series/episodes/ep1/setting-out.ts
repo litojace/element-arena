@@ -39,5 +39,5 @@ export const SETTING_OUT: SceneScript = {
   ],
   outdoors: [{ from: OPENS, to: SECONDS }],
   // The road's own piece: it goes on over the cut (on-the-road.ts).
-  music: [{ from: OPENS, to: SECONDS, piece: "off-we-go", stops: true }],
+  music: [{ from: OPENS, to: SECONDS, piece: "everyday-off", stops: true }],
 };

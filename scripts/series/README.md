@@ -2,7 +2,8 @@
 
 Makes the vertical episodes (1080x1920, 30 fps) from the game's own rigs and
 rooms. Nothing here is part of the game, and nothing in the game is changed.
-The sounds and music are made by code, but for the thunder and the rain, which
+The bright music is cut from the season's library (`sound/library-pieces.ts`).
+The sounds and all other music are made by code, but for the thunder and the rain, which
 are recordings (`sound/recordings/`). The voices are finished files the owner
 chose ([VOICES.md](VOICES.md)).
 
