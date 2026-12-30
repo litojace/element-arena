@@ -67,7 +67,7 @@ def main():
     for name, (im, quality) in made.items():
         file = os.path.join(o.out, name + ".webp")
         im = im.convert("RGB") if name in place.OPAQUE else im
-        im.save(file, quality=quality, method=6)
+        im.save(file, quality=quality, method=6, alpha_quality=60)  # its edges look the same as at 100, a tenth lighter
         print(f"{name}.webp  {im.size[0]}x{im.size[1]}  {os.path.getsize(file) / 1024:.0f} KB")
 
 

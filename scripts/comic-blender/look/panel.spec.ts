@@ -8,8 +8,8 @@
  *
  * Options: PAINTED=<folder> (default scripts/comic-blender/painted);
  * MOMENTS=ch1.planA:3.4,ch1.opening:2 (a comic and the seconds into it);
- * SIZES=844x390,667x375; WHICH=new leaves today's out; FILM=6.5 also films that many seconds of the first
- * moment's comic from its start; FFMPEG=<path>.
+ * SIZES=844x390,667x375; WHICH=new leaves today's out; FILM=6.5 also films
+ * that many seconds of the first moment's comic from its start; FFMPEG=<path>.
  */
 import { test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -53,6 +53,17 @@ async function dressAnew(page: Page) {
   });
 }
 
+/** Where the story waits for the player's reply, the first one is given. */
+const reply = (page: Page) =>
+  page.evaluate(() => {
+    const replies = [...document.querySelectorAll<HTMLElement>(".sc-reply")];
+    const shown = replies.filter((b) => b.offsetParent !== null);
+    if (shown.length && !shown.some((b) => b.dataset.picked)) {
+      shown[0].dataset.picked = "yes";
+      shown[0].click();
+    }
+  });
+
 for (const { width, height } of SIZES)
   for (const which of WHICH)
     for (const [i, { comic, seconds }] of MOMENTS.entries())
@@ -87,6 +98,7 @@ for (const { width, height } of SIZES)
               animations: "allow",
             });
           await step(page, frame);
+          await reply(page);
         }
         if (film)
           execFileSync(FFMPEG, [
