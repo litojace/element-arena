@@ -93,7 +93,7 @@ class Mount:
         half = lambda x: float(t.road_half(x))
         tones = [kit.hue(c, second=s, mottle=0.16, grain=12, bump=0.35, worn=0.45, vary=0) for c, s in ((P.STONE, P.STONE_LIT), (P.STONE_DARK, P.STONE), (P.STONE_LIT, P.STONE), ("#a48c98", P.STONE_LIT))]
         for a, b in VILLAGES:
-            whole = lambda x, y: rnd.random() < min(1.0, 1.15 * float(min(smooth(a - 0.25, a + 0.8, x) if a > 0 else 1, smooth(b + 0.25, b - 0.8, x))) + 0.02)
+            whole = lambda x, y: rnd.random() < min(1.0, 1.15 * float(min(smooth(a - 0.25, a + 0.8, x) if a > 0 else 1, smooth(b + 0.25, b - 0.8, x))) - 0.12)
             x0, x1 = max(t.x0, a - 0.2), b + 0.2
             cobbles(t, x0 + (0.4 if a > 0 else 0), x1 - 0.4, tones, 711, 0.20, 0.016, 0.03)
             flags(t, x0, x1, lambda x: half(x) + 0.03, lambda x: 3.05 - float(t.road_y(x)), 7, 0.42, tones, 712, 0.016, 0.0, 0.03, whole)
