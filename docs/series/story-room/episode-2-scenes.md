@@ -239,3 +239,24 @@ Of the "coulds": 32 blinks once, and one sees both looks; 37 lands on its feet a
 **Could:** 33, the second jerk ends on the last picture before the cut (4.85). Start it 0.1 earlier, so that one sees for a moment how near the fire is. The heels aren't quite on the iron yet, about a foot's length is missing: another small bit would do. 37, the empty paw, as before.
 
 From us it can be locked, once the owner says yes. The border 39 to 40 waits for scene 7.
+
+## Scene 7 (1:34.33 to 1:46.10, shots 40 to 43b), round 1, `2a4ba98d7`
+
+Looked at: the whole clip at 5 pictures a second; the opening eye, the cut 40 to 41, the spoon coming loose, the bubble and the last pictures of 43 at 12 to 30; paws, box and faces enlarged. The border 43b to 44 only against draft 1, scene 8 isn't there yet. Not heard, only measured. Times: clip, then film.
+
+**Must, two:**
+
+- **42b and 43, 7.13 to 10.73 (1:41.5 to 1:45.1): the box hangs in the air.** Pyranda now faces us, one paw is empty beside its tail, the other is behind its back, and the box still stands on one edge beside it, tilted, as it did in its arms. Nobody holds it. Either it stays turned to the box with both paws under it, as in 41, and only head and eyes go up; or the box is set down flat on the floor. We'd take the first: 44 needs the box in its paws.
+- **43, 10.53 to 10.73 (1:44.9 to 1:45.1): Cindrake doesn't set off.** It shuts its eyes, and for the last three pictures it sits in profile, eyes shut. That looks like sulking or dozing off. But this is what carries the jump in time: in 44 it stands at the front with the spoon. The page: gets up, brows down, eyes on the spoon, first step. The spoon lands at 10.2, that leaves half a second. Let the bubble come down about 0.4 faster and give that time to Cindrake; the length stays.
+
+**Could:**
+
+- 41, from about 5.6 (1:39.9): "Still counts" is the kindest line in the film, and Pyranda's face stays as worried as before. A small smile after it, ears up: then one sees that it has arrived.
+- 42b, first picture (7.13): Mossloth's arms are out already. Down in the first picture, then up: "slow, but in time" is the joke. And paws and nose should point to the bubble, up at first, then down with it; until 9.5 they point under it.
+- 42b and 43: Pyranda and Voltkit look at us, not at the spoon. Eyes up, then down with the bubble.
+- 43, the end: Voltkit scoots a bit to the side when Cindrake comes, as on the page. In 44 its place is empty.
+- 39 to 40: wavy mouth before the cut, a small smile after it. Keep it wavy until the eye opens.
+
+**Good, leave it:** 40, the eye that opens in two goes; the pause between the two lines; the cut 40 to 41, clearly wider; 42, the spoon rocks twice, slides out, splinters after it; it falls on in 42b, faster and faster, until the bubble closes; 42b runs into 43 without a jerk; the paws go down when the spoon is let go; the clonk with the picture (10.2); 43b, a quiet breath, and the smoke comes late.
+
+**Tails:** Pyranda's lies on the floor, the flame moves; Cindrake's and Voltkit's lie. **Border 39 to 40:** places, box, floor and light agree. **Border 43b to 44:** works if the second must is mended; we look again with scene 8.
