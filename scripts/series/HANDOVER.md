@@ -375,7 +375,7 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       finds one that is cut (`engine/measure-laps.ts`). It ends on the whole
       tune. `renders/cut-8d-first-last/`, `renders/ep1-cut-8d-*.jpg`. Of its
       sound the owner has heard and approved the end.
-- [ ] Gate 2, cut 8e: `renders/ep1-gate2-moving-cut-8e.mp4` (29 Dec, 2:50.8):
+- [x] Gate 2, cut 8e: `renders/ep1-gate2-moving-cut-8e.mp4` (29 Dec, 2:50.8):
       8d, mended. "Earlier that night" on black. A paw that rests on the box has
       one place on it for all shots (`episodes/ep1/paws-on-lid.ts`; the arm gets
       there by `engine/reach.ts`). Stars in eyes fade (`engine/plain-eyes.ts`).
@@ -383,7 +383,13 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       before its voice (`early` in `engine/speech.ts`). A mouth held open from
       the side takes its jaw along (`engine/held-mouths.ts`). A frozen worktree
       that moves to another commit needs its Vite server started anew: the old
-      one went on serving the old files
+      one went on serving the old files. No line trembles (`check-trembles.mts`);
+      Voltkit's shoulders at the box as the owner approved them; a leg's back and
+      the rump are one outline (`props/one-line.ts`), and a foot drawn up under
+      the belly keeps its sole only (`props/heel.ts`). The first and last frame
+      of every shot: `renders/ep1-cut-8e-first-last-1.jpg` to `-7.jpg`; the
+      frames on both sides of every cut: `renders/ep1-cut-8e-cuts-1.jpg` to
+      `-8.jpg`. Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
