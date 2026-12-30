@@ -23,9 +23,9 @@ export const REELS: Record<string, Reel> = {
     edit: [
       { play: [415, 460] },
       { rewind: [460, 72], by: 12 },
-      { play: [72, 286] },
-      { freeze: 286, seconds: 1 },
-      { play: [286, 590] },
+      { play: [72, 292] },
+      { freeze: 292, seconds: 1 },
+      { play: [292, 590] },
     ],
     captions: [
       { text: "How did the sloth win?", at: 0, until: 2.4 },
@@ -94,6 +94,9 @@ export const REELS: Record<string, Reel> = {
     edit: [{ play: [62, 672] }],
     captions: [
       { text: "This wombat fights with its butt.", at: 0, until: 2.8 },
+      { text: "Real ones block the door with it.", at: 3.2, until: 6.2 },
+      { text: "Bad idea.", at: 12.2, until: 13.8 },
+      { text: "Science.", at: 15.6, until: 17 },
     ],
     logoUntil: 1.5,
     endCard: 17,
