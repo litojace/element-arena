@@ -6,18 +6,21 @@ import numpy as np
 
 import model
 from camera import GROUND, UNIT
+from decking import boardwalk
 from kinds import LITTLE, THING
 from kit import stand
+from paving import landing
 from placing import place
 from terrain import Terrain, stand_landmark
 from things import rowboat
+from waterside import palm
 
 from . import palette as P
 from . import props
-from .deck import boardwalk, causeway, landing
 from .idol import WIDE, idol
 from .land import Flats
 from .light import SKYLIGHT, SUN
+from .stonework import causeway, ruin
 
 TOP = 110
 TURNS = {"reeds": 1.2, "reedBed": 0.5, "reef": 0.5, "crate": 0.25, "crabPot": 0.3, "seaStar": math.pi, "scallop": 0.7, "weed": math.pi, "rowboat": 0.16,
@@ -98,7 +101,7 @@ def leavings(terrain, flats, layout, kinds):
 def islets(terrain, flats):
     """Palms and stones on the sandy islets out in the shallows."""
     r = np.random.default_rng(150)
-    palms, rocks = [props.palm(i) for i in range(1, 5)], [props.reef(i) for i in range(11, 14)]
+    palms, rocks = [palm(i) for i in range(1, 5)], [props.reef(i) for i in range(11, 14)]
     for cx, cy, a, b in flats.islets:
         for i in range(int(r.integers(3, 6))):
             x, y = cx + float(r.normal(0, a * 0.33)), cy + float(r.normal(0, b * 0.28))
@@ -120,7 +123,7 @@ def build(layout):
     lair = next(p for p in layout["placements"] if p["kind"] == "idolSteps")
     x, k = lair["x"] / UNIT, lair["k"]
     front = GROUND.y_at(lair["y"])
-    landing(terrain, x, front, WIDE * k + 0.75)
+    landing(terrain, x, front, WIDE * k + 0.75, ruin)
     stand_landmark(idol(), (x, front + 1.40 * k, 0.05), k * 0.96, layout)
 
     before = layout["before"]

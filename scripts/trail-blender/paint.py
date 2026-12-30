@@ -111,7 +111,7 @@ def pen(layer, weight):
         bend = 1 - (layer.normal[a] * layer.normal[b]).sum(-1)
         put = lambda m, on: m[a].__ior__(on)
         put(outline, thing & (nearer != PAVING) & other & (np.abs(jump) > 0.05))
-        put(inner, thing & (np.abs(jump) > np.where(nearer == PAVING, 0.03, 0.055)))
+        put(inner, thing & (np.abs(jump) > np.where(nearer == PAVING, 0.03, 0.055) * max(1, 1.3 / layer.scale)))
         put(fold, thing & (bend > 0.6) & ~other)
         put(crest, (nearer == GROUND) & ~np.isin(further, (GRASS, WATER)) & (np.abs(jump) > 0.6))
     inner &= ~outline

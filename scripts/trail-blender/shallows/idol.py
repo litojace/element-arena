@@ -5,7 +5,7 @@ import math
 from kit import TAU, Shape, hue
 
 from . import palette as P
-from .deck import ruin
+from .stonework import ruin
 
 TIERS, RISE = 6, 0.165
 WIDE, DEEP = 4.55, 3.0

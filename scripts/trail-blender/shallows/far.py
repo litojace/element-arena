@@ -12,10 +12,11 @@ from clouds import cloud
 from kinds import THING
 from kit import Shape, hue
 from noise import fbm, mix, rgb, smooth
+from waterside import palm
 
 from . import palette as P
 from .light import SKYLIGHT, SUN
-from .props import palm, sea_rock
+from .props import sea_rock
 
 F = np.float32
 BOTTOM = 420
