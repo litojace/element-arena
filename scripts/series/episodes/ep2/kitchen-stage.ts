@@ -8,6 +8,7 @@ import type { FaceTable } from "../../engine/faces";
 import { loadFonts, type FontUrls } from "../../engine/fonts";
 import { createLighting } from "../../engine/light";
 import { newCanvas } from "../../engine/paint";
+import { breathes } from "../../props/fire/flames";
 import { createActors, type Actor } from "./cast/actors";
 import { drawGlows, roomLight, type Evening } from "./kitchen/evening";
 import type { Lens } from "./kitchen/lens";
@@ -56,12 +57,21 @@ export async function createKitchenStage(
     { kitchen, surfaces, lighting } = await theRoom();
   return {
     actors,
-    /** `since` seconds after the cast last settled. */
+    /** `since` seconds after the cast last settled, `t` into the shot. */
     picture(
-      { lens, evening, actors: seen, things = [], dusted = 0, ...room }: Shown,
+      {
+        lens,
+        evening: lit,
+        actors: seen,
+        things = [],
+        dusted = 0,
+        ...room
+      }: Shown,
       since = 0,
+      t = 0,
     ) {
-      const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
+      const evening = { ...lit, fire: lit.fire * breathes(t) },
+        { canvas, c } = newCanvas(FRAME.width, FRAME.height),
         inRoom = [
           ...things,
           ...actors.stand(seen.map(underDust(dusted)), since, lens),
@@ -70,7 +80,7 @@ export async function createKitchenStage(
         c,
         lens,
         kitchen.surfaces(lens, {
-          ...{ ...room, evening, cast: inRoom },
+          ...{ ...room, evening, t, cast: inRoom },
           dusted: dusted > 0,
         }),
         roomLight(

@@ -28,14 +28,17 @@ import type { Motion } from "../motion";
 import { walks, winksAt } from "../moves";
 
 /** Seconds of 27. */
-const GATHERS = { from: 0, full: 1 } as const,
-  CATCHES = 0.4,
-  SQUEEZES = 0.44,
+const GATHERS = { from: 0, full: 0.9 } as const,
+  CATCHES = 0.54,
+  SQUEEZES = 0.6,
   // (Long enough after that to see that it sees nothing.)
-  LEAVES = 1.05,
-  HITS = 1.3,
-  JUMPS = 1.44,
-  BURSTS = 1.7;
+  LEAVES = 1.1,
+  // (Slow enough to be seen on its way over Cindrake.)
+  HITS = 1.5,
+  JUMPS = 1.7,
+  /** The sack is as round as it gets, holds its breath, and bursts. */
+  ROUND = 1.9,
+  BURSTS = 2.2;
 /** Where the sack is struck, and its foot. */
 const FOOT: Place = { ...SACK, up: BENCH.tall },
   MIDDLE: Place = { ...FOOT, up: BENCH.tall + 0.6 };
@@ -51,8 +54,8 @@ const boxAt = (t: number) =>
   0.03 * ease(t, BURSTS + 0.01, BURSTS + 0.2);
 /** How round the sack is. */
 const roundAt = (t: number) =>
-  clamp((t - HITS - 0.05) / (BURSTS - HITS - 0.05)) ** 1.5 *
-  (1 + 0.05 * Math.sin(t * 46));
+  clamp((t - HITS - 0.05) / (ROUND - HITS - 0.05)) ** 1.5 *
+  (1 + 0.06 * ease(t, BURSTS - 0.08, BURSTS));
 
 export const sparkDart: Motion = {
   nears: 0,
@@ -195,7 +198,7 @@ function flight(c: CanvasRenderingContext2D, lens: Lens, t: number) {
     head = lands(lens, dartAt(k)),
     angle = Math.atan2(to.y - from.y, to.x - from.x);
   drawDart(
-    ...([c, head, angle, head.size * 0.33, t] as const),
+    ...([c, head, angle, head.size * 0.5, t] as const),
     Math.hypot(head.x - from.x, head.y - from.y),
   );
 }
@@ -233,7 +236,7 @@ const WHITE_OUT = {
   ...{ comes: 0.2, all: 0.45, rolls: 0.95, opens: 0.95, blinks: 1.6 },
 } as const;
 /** The burst as old as it is at the cut to the white one. */
-const CUT_AT = 0.3;
+const CUT_AT = 0.5;
 export const allWhite: Motion = {
   nears: 0,
   who: ({ t }) =>

@@ -14,7 +14,7 @@ export const FACE = {
   tall: OVEN.tall * CM,
 } as const;
 export const SIDE = { wide: (OVEN.face - OVEN.left) * CM } as const;
-const HOLE: Area = {
+export const HOLE: Area = {
   x: (OVEN.front - mouth.front) * CM,
   y: FACE.tall - (0.24 + mouth.tall) * CM,
   w: (mouth.front - mouth.back) * CM,
@@ -163,7 +163,9 @@ export const paintLeaf = () =>
     c.strokeRect(0.5, 0.5, w - 1, h - 1);
   });
 
-function fire(c: Pen) {
+/** The way into it, to clip to. */
+export const mouthShape = (c: Pen) => arch(c, HOLE);
+function vault(c: Pen) {
   const { x, y, w, h } = HOLE;
   c.save();
   arch(c, HOLE);
@@ -182,7 +184,7 @@ function fire(c: Pen) {
   deep.addColorStop(1, "#4a0f12");
   c.fillStyle = deep;
   c.fillRect(x, y, w, h);
-  // The vault inside, brick on brick, and the shade its rim throws in.
+  // Its lining, brick on brick, and the shade its rim throws in.
   c.strokeStyle = "rgba(54,8,10,.5)";
   c.lineWidth = 1.2;
   for (let i = 1; i < 5; i++) {
@@ -190,63 +192,11 @@ function fire(c: Pen) {
     arch(c, { x: x + k, y: y + k * 0.9, w: w - k * 2, h: h - k * 0.9 });
     c.stroke();
   }
-  const tongue = (at: number, wide: number, tall: number, color: string) => {
-    const foot = y + h + 2;
-    c.fillStyle = color;
-    c.beginPath();
-    c.moveTo(at - wide, foot);
-    c.bezierCurveTo(
-      at - wide * 1.2,
-      foot - tall * 0.5,
-      at - wide * 0.1,
-      foot - tall * 0.5,
-      at + wide * 0.16,
-      foot - tall,
-    );
-    c.bezierCurveTo(
-      at + wide * 0.3,
-      foot - tall * 0.6,
-      at + wide * 1.3,
-      foot - tall * 0.42,
-      at + wide,
-      foot,
-    );
-    c.fill();
-  };
-  c.filter = `blur(${0.7 * DENSE}px)`;
-  for (const [k, wide, tall] of [
-    [0.13, 11, 34],
-    [0.32, 13, 52],
-    [0.52, 15, 62],
-    [0.72, 13, 47],
-    [0.89, 11, 36],
-  ] as const) {
-    tongue(x + w * k, wide, tall, "rgba(255,104,28,.85)");
-    tongue(x + w * k + 1, wide * 0.68, tall * 0.68, "rgba(255,186,62,.92)");
-    tongue(x + w * k + 1, wide * 0.36, tall * 0.4, "rgba(255,246,198,.95)");
-  }
-  c.filter = "none";
-  // Logs, black against it.
-  for (const [lx, turn] of [
-    [0.33, 0.12],
-    [0.66, -0.15],
-  ] as const) {
-    c.save();
-    c.translate(x + w * lx, y + h - 5);
-    c.rotate(turn);
-    c.fillStyle = "#3a150f";
-    c.beginPath();
-    c.roundRect(-20, -4.6, 40, 9, 4);
-    c.fill();
-    c.fillStyle = "#ff7a2a";
-    for (let i = -14; i < 18; i += 7) c.fillRect(i, -4.6, 3, 1.2);
-    c.restore();
-  }
   c.restore();
 }
 
-/** The fire alone, as big as the face: it shines by itself. */
-export const paintFire = () => painted(FACE.wide, FACE.tall, DENSE, fire);
+/** What glows behind the fire, as big as the face (oven-fire.ts). */
+export const paintVault = () => painted(FACE.wide, FACE.tall, DENSE, vault);
 
 /** The face along the bench. */
 export const paintFace = (open: boolean) =>

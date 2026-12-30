@@ -17,6 +17,7 @@ import { createFlourDrift } from "../kitchen/flour-drift";
 import { createHeelRidge } from "../kitchen/heel-ridge";
 import { createPoof } from "../kitchen/poof";
 import { once } from "../once";
+import { theFire } from "../the-fire";
 import { createKitchenStage } from "../kitchen-stage";
 import type { Clip, Ready } from "./clip";
 
@@ -37,7 +38,7 @@ const SCARF_EVERY = 0.2;
 /** What lies or flies about in the kitchen, the same in every shot. */
 const theThings = once(async () => ({
   burst: createFlourBurst(),
-  blast: createFireBurst(),
+  blast: createFireBurst(await theFire()),
   ...{
     wake: createHeelWake(),
     ridge: createHeelRidge(),
@@ -74,7 +75,7 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     const since = last === undefined || cut ? 0 : t - last;
     last = t;
     tails!.drawn.length = 0;
-    const picture = stage.picture(shown, since);
+    const picture = stage.picture(shown, since, t);
     actors.goesOn(since);
     return { ...picture, shown };
   }

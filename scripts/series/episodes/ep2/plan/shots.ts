@@ -243,13 +243,13 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "The box catches on a joint: Cindrake puts its head down behind it, eyes shut, and so misses the Spark Dart; the flour sack takes it: BOOM",
       about: "Voltkit's spark on its way to the flour sack",
-      quiet: 2,
+      quiet: 2.7,
     },
     {
       from: "A",
       shows: "All white; then two eyes open in it, alone, and blink once",
       about: "two eyes in the white",
-      quiet: 2.2,
+      quiet: 2.1,
     },
     {
       from: "A",
@@ -257,7 +257,7 @@ export const SHOTS: readonly Shot[] = [
         "Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints right to Mossloth's heel; Mossloth whole, as white as Voltkit, its two leaves fresh green",
       about: "the dent and the tiny prints; Voltkit white behind",
       lines: ["choo"],
-      quiet: 1.16,
+      quiet: 0.96,
       opens: 0.6,
     },
     {
@@ -332,7 +332,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "The box half in the oven's mouth, Voltkit at it; the chestnut bursts and throws both up; the air rushes back in and the iron door SLAMS; dark",
       about: "the blast and the door that slams; Cindrake blown back",
-      quiet: 2,
+      quiet: 1.7,
     },
     {
       from: "B",
@@ -347,7 +347,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms; Mossloth one step behind",
       about: "the box in Pyranda's arms",
-      quiet: 1.7,
+      quiet: 1.6,
     },
   ]),
   ...inPart("Still counts", [

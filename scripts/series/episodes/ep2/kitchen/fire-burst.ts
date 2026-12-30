@@ -1,94 +1,209 @@
 /**
- * The burning chestnut goes off before the oven: a round, soft ball of fire
- * that comes at us, opens, and is torn to smoke that the oven draws in. It
- * grows and fades, and never flashes.
+ * The burning chestnut goes off in the oven: the game's molten fire rolls out
+ * of the mouth, licks up, throws sparks and turns to smoke, which the oven
+ * draws in again. Light and fire swell and fade; nothing flashes.
  */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
-import { bump, ease, mix } from "../../../engine/time";
-import { BENCH, OVEN } from "../kitchen-map";
+import { bump, clamp, ease, mix } from "../../../engine/time";
+import type { Fire, Flame } from "../../../props/fire/flames";
 import { lands, type Lens, type Place } from "./lens";
-import { paintPuffs, type PuffTones } from "./puffs";
+import { paintPuffs } from "./puffs";
 import type { Lit } from "./surfaces";
 
-const SMOKE: PuffTones = { shade: "92,62,66", lit: "176,132,120", firm: 0.93 },
-  FLAME: PuffTones = { shade: "236,92,28", lit: "255,196,84", firm: 0.93 },
-  CORE: PuffTones = { shade: "255,206,96", lit: "255,250,220", firm: 0.93 };
-/** Seconds: it has come at us; it opens and tears; nothing of it is left. */
-const BLAST = { full: 0.16, opens: 0.12, gone: 0.52 } as const;
-/** In through the mouth: where the air goes. */
-const MOUTH: Place = {
-  x: OVEN.face - 0.5,
-  y: (OVEN.mouth.back + OVEN.mouth.front) / 2,
-  up: BENCH.tall + 0.35,
-};
-/** From the outside in. Each puff has its own way, speed and end, so that no
- *  two drawings of it are alike: `far` and `size` in units, `leaves` when the
- *  first of the layer begins to go. */
-const LAYERS = [
-  { tones: SMOKE, count: 13, far: 0.62, size: 0.24, leaves: 0.3, seed: 5 },
-  { tones: FLAME, count: 12, far: 0.46, size: 0.23, leaves: 0.17, seed: 23 },
-  { tones: CORE, count: 7, far: 0.2, size: 0.22, leaves: 0.09, seed: 41 },
+type C = CanvasRenderingContext2D;
+/** Seconds: it has rolled out; the fire is out; the last smoke is in again. */
+const BLAST = { full: 0.17, out: 0.5, gone: 0.86 } as const;
+/** Blown out of the mouth: which way, in radians from up, and how far, in
+ *  units. */
+const BREATHS = [
+  { turn: -0.75, far: 0.95, wide: 1.25, late: 0.02 },
+  { turn: 0.95, far: 0.85, wide: 1.1, late: 0.03 },
+  { turn: 0.2, far: 1.3, wide: 1.45, late: 0 },
 ] as const;
-/** Hot air goes up, and the oven draws it in. */
-const RISES = 0.34,
-  DRAWN_IN = 0.45;
+/** How tall they are, downward and upward, in units. */
+const FLAMES = { count: 13, low: 0.42, high: 1.05, seed: 61 } as const,
+  LOOSE = { count: 7, lasts: 0.36, seed: 23 } as const,
+  SPARKS = { count: 34, falls: 3.4, seed: 17 } as const,
+  SMOKE = {
+    count: 16,
+    far: 0.5,
+    size: 0.34,
+    rises: 0.62,
+    aside: -0.16,
+    seed: 5,
+  } as const;
+const SOOT = { shade: "62,52,56", lit: "138,118,112", firm: 0.3 } as const;
 
-export function createFireBurst() {
-  const layers = LAYERS.map((layer) => {
-    const luck = rng(layer.seed),
-      art = paintPuffs(layer.tones, layer.seed);
-    return Array.from({ length: layer.count }, (_, i) => ({
-      way: (i / layer.count + luck() * 0.16) * Math.PI * 2,
-      far: layer.far * (0.35 + 0.95 * luck()),
-      size: layer.size * (0.55 + 0.85 * luck()),
-      starts: 0.05 * luck(),
-      leaves: layer.leaves + 0.1 * luck(),
-      turns: 5 * (luck() - 0.5),
-      art: art[i % art.length],
+function glow(c: C, x: number, y: number, r: number, power: number) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(255,236,170,${0.95 * power})`);
+  g.addColorStop(0.3, `rgba(255,176,70,${0.55 * power})`);
+  g.addColorStop(1, "rgba(255,90,30,0)");
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  c.fillStyle = g;
+  c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  c.restore();
+}
+export function createFireBurst({ molten }: Fire) {
+  const some = <T>(
+    count: number,
+    seed: number,
+    make: (i: number, luck: () => number) => T,
+  ) => {
+    const luck = rng(seed);
+    return Array.from({ length: count }, (_, i) => make(i, luck));
+  };
+  const puffs = paintPuffs(SOOT, SMOKE.seed),
+    smoke = some(SMOKE.count, SMOKE.seed, (i, luck) => ({
+      way: (i / SMOKE.count + 0.1 * luck()) * Math.PI * 2,
+      far: SMOKE.far * (0.3 + 0.9 * luck()),
+      size: SMOKE.size * (0.7 + 0.6 * luck()),
+      starts: 0.1 + 0.1 * luck(),
+      turns: 2.4 * (luck() - 0.5),
+      art: puffs[i % puffs.length],
+    })),
+    // Out of one heart to all sides, highest upward: their feet meet in it,
+    // under the ones before them.
+    flames = some(FLAMES.count, FLAMES.seed, (i, luck) => {
+      const way = (((i * 7) % FLAMES.count) / FLAMES.count - 0.5) * 2 * Math.PI,
+        up = (1 + Math.cos(way)) / 2;
+      return {
+        way: way + 0.25 * (luck() - 0.5),
+        tall: mix(FLAMES.low, FLAMES.high, up) * (0.75 + 0.5 * luck()),
+        starts: 0.045 * luck(),
+        lasts: 0.36 + 0.16 * luck(),
+        seed: 100 + i * 5,
+      };
+    }),
+    // Then flames of their own let go, and rise.
+    loose = some(LOOSE.count, LOOSE.seed, (i, luck) => ({
+      x: (i / (LOOSE.count - 1) - 0.5) * 1.3 + 0.2 * (luck() - 0.5),
+      up: 0.1 + 0.45 * luck(),
+      tall: 0.24 + 0.22 * luck(),
+      starts: 0.16 + 0.14 * luck(),
+      seed: 300 + i * 3,
+    })),
+    sparks = some(SPARKS.count, SPARKS.seed, (_, luck) => ({
+      way: (luck() - 0.42) * 3.6,
+      fast: 1.2 + 2.6 * luck(),
+      lasts: 0.35 + 0.45 * luck(),
+      big: 0.009 + 0.011 * luck(),
     }));
-  });
+  function drawSmoke(c: C, x: number, y: number, size: number, age: number) {
+    const drawn = ease(age, BLAST.out - 0.08, BLAST.gone) ** 2;
+    for (const it of smoke) {
+      const own = age - it.starts;
+      if (own <= 0) continue;
+      const out = it.far * (1 - (1 - clamp(own / 0.4)) ** 2),
+        r =
+          it.size *
+          size *
+          (0.4 + 0.75 * ease(own, 0, 0.45)) *
+          (1 - 0.75 * drawn);
+      c.save();
+      c.globalAlpha =
+        0.62 *
+        ease(own, 0, 0.14) *
+        (1 - ease(age, BLAST.gone - 0.16, BLAST.gone));
+      c.translate(
+        x +
+          (Math.cos(it.way) * out + SMOKE.aside * ease(own, 0, 0.2)) *
+            size *
+            (1 - drawn),
+        y +
+          (Math.sin(it.way) * out * 0.8 - SMOKE.rises * ease(own, 0, 0.6)) *
+            size *
+            (1 - drawn),
+      );
+      c.rotate(it.turns * age);
+      c.drawImage(it.art, -r, -r, 2 * r, 2 * r);
+      c.restore();
+    }
+  }
+  function drawFire(c: C, x: number, y: number, size: number, age: number) {
+    for (const { turn, far, wide, late } of BREATHS) {
+      const own = age - late,
+        goes = 1 - (1 - clamp(own / BLAST.full)) ** 2;
+      if (own <= 0) continue;
+      molten.breath(c, {
+        ...{ x, y: y + 0.12 * size, t: age, turn, seed: turn * 9 },
+        ...{ wide: wide * goes * size * 0.5, tall: far * goes * size },
+        alpha: 1 - ease(own, 0.14, 0.28),
+      });
+    }
+    const burning = flames.flatMap((it): Flame[] => {
+      const k = clamp((age - it.starts) / it.lasts);
+      if (k <= 0 || k >= 1) return [];
+      const lives =
+        (1 - (1 - clamp(k / 0.3)) ** 2.5) * (1 - ease(k, 0.45, 1) ** 1.5);
+      return [
+        {
+          ...{ x, y: y - 0.25 * k * size, t: age, seed: it.seed },
+          // (They are blown out, and then only rise.)
+          turn: it.way * (1 - 0.45 * ease(k, 0.2, 1)),
+          wide: 0.62 * size * (0.3 + 0.7 * lives),
+          tall: it.tall * size * lives,
+        },
+      ];
+    });
+    molten.together(c, burning);
+    for (const it of loose) {
+      const k = clamp((age - it.starts) / LOOSE.lasts),
+        lives = Math.sin(Math.PI * k ** 0.7);
+      // (Round below: nothing holds them.)
+      molten.tail(c, {
+        ...{ t: age, seed: it.seed, turn: 0.35 * it.x },
+        x: x + it.x * (1 + 0.3 * k) * size,
+        y: y - (it.up + 0.5 * k) * size,
+        wide: 0.36 * it.tall * size * lives,
+        tall: it.tall * size * lives,
+      });
+    }
+  }
+  function drawSparks(c: C, x: number, y: number, size: number, age: number) {
+    const at = (it: (typeof sparks)[number], t: number) => ({
+      x: x + Math.sin(it.way) * it.fast * size * t * (1 - 0.35 * t),
+      y: y - (Math.cos(it.way) * it.fast * t - SPARKS.falls * t ** 2) * size,
+    });
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    c.lineCap = "round";
+    for (const it of sparks) {
+      const k = age / it.lasts;
+      if (k >= 1) continue;
+      const head = at(it, age),
+        end = at(it, Math.max(0, age - 0.045));
+      for (const [wide, color] of [
+        [2.6, `rgba(255,120,30,${0.5 * (1 - k)})`],
+        [1, `rgba(255,232,160,${1 - k ** 2})`],
+      ] as const) {
+        c.lineWidth = it.big * size * wide * (1 - 0.5 * k);
+        c.strokeStyle = color;
+        c.beginPath();
+        c.moveTo(end.x, end.y);
+        c.lineTo(head.x, head.y);
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
   return {
     /** What it throws on everything about it. */
     light: (at: Place, age: number): Lit => ({
       ...{ at, color: [1.9, 0.95, 0.35], reach: 6.4 },
-      power: bump(age, 0, BLAST.gone + 0.12) * 1.2,
+      power: bump(age, 0, BLAST.out + 0.14) * 1.2,
     }),
-    draw(c: CanvasRenderingContext2D, lens: Lens, at: Place, age: number) {
+    /** `from`: where it rolls out of the mouth. */
+    draw(c: C, lens: Lens, from: Place, age: number) {
       if (age <= 0 || age >= BLAST.gone) return;
-      const from = lands(lens, at),
-        to = lands(lens, MOUTH),
-        opens = ease(age, BLAST.opens, BLAST.gone),
-        drawn = DRAWN_IN * opens ** 2;
-      c.save();
-      for (const puffs of layers)
-        for (const it of puffs) {
-          const own = age - it.starts;
-          if (own <= 0) continue;
-          // Out with a jerk, then on by itself; what is hot is gone first, from
-          // the middle: the ball opens and tears.
-          const out = it.far * (ease(own, 0, BLAST.full) + 0.55 * opens),
-            goes = ease(age, it.leaves, it.leaves + 0.13),
-            r =
-              it.size *
-              (0.35 + 0.65 * ease(own, 0, BLAST.full)) *
-              (1 + 0.35 * opens) *
-              (1 - 0.6 * goes) *
-              from.size;
-          c.globalAlpha = 1 - goes;
-          c.save();
-          c.translate(
-            mix(from.x + Math.cos(it.way) * out * from.size, to.x, drawn),
-            mix(
-              from.y +
-                (Math.sin(it.way) * out - RISES * opens ** 1.5) * from.size,
-              ...([to.y, drawn] as const),
-            ),
-          );
-          c.rotate(it.turns * age);
-          c.drawImage(it.art, -r, -r, 2 * r, 2 * r);
-          c.restore();
-        }
-      c.restore();
+      const { x, y, size } = lands(lens, from),
+        shines = ease(age, 0, 0.08) * (1 - ease(age, 0.12, BLAST.out));
+      drawSmoke(c, x, y, size, age);
+      glow(c, x, y, mix(0.7, 1.7, ease(age, 0, 0.15)) * size, 0.8 * shines);
+      drawFire(c, x, y, size, age);
+      glow(c, x, y, 0.55 * size, 0.75 * shines);
+      drawSparks(c, x, y, size, age);
     },
   };
 }

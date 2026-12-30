@@ -1,5 +1,6 @@
 /** What each sound of the plan (plan/sounds.ts) is made of: by the plan's own
  *  words, so that what is written there is what is heard. */
+import { FOOTFALLS } from "./footfalls";
 
 /** One of the makers of sound/foley.ts or a bed, from `at` on in the sound's
  *  own seconds. */
@@ -21,6 +22,7 @@ const at = (kind: string, times: readonly number[], db = 0): Part[] =>
 const all = true;
 
 export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
+  ...FOOTFALLS,
   // The box.
   "the box slides on marble and flour": one("box-slides", { for: all }),
   "the box slides, farther off": one("box-slides", { for: all }),
@@ -52,9 +54,6 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "Mossloth's slow step, once, small, below": one("slow-step"),
   "Mossloth's slow step, the last": one("slow-step"),
   "Cindrake's quick little steps": one("steps", { for: all, every: 0.13 }),
-  "Cindrake's feet on marble": one("steps", { for: all, every: 0.12 }),
-  "Voltkit's feet, fast": one("steps", { for: all, every: 0.12 }),
-  "Pyranda's feet run off right": one("steps", { for: all, every: 0.12 }),
   "tiny steps under the white, quick": one("steps", {
     ...{ for: all, every: 0.16 },
   }),
@@ -151,14 +150,24 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "a flame pops out of the flour: fwp": one("flame-pop"),
   "the flames come back: a tiny breath": one("flame-pop", { db: -4 }),
   "snort: a spit of sparks": one("spark", { for: all }),
-  "spark charges and flies": one("spark", { for: all }),
+  "the orb charges: a hum that climbs": one("orb-hums", { for: all }),
+  "the bolt flies: one bright zip": one("bolt-flies", { for: all }),
+  "the bolt goes into the sack: zap, and a thud": [
+    ...one("zap"),
+    ...one("soft-thud", { db: -3 }),
+  ],
+  "the box catches on a joint: one soft bump": one("soft-thud"),
   "leap: whoosh up": one("jump"),
   "lands on marble, the bench hums": one("bench-hums"),
   "the chestnut catches fire": one("flame-pop"),
   "throw: whoosh": one("jump"),
   "burning chestnut flies past": one("fire-flies", { for: all }),
-  "fire burst, dull": one("fire-burst"),
-  "the fire ducks: one gulp": one("fire-gulp"),
+  "the oven blows: a deep fire burst that rolls out": [
+    ...one("fire-burst"),
+    ...one("flour-whump", { db: -7 }),
+    ...one("fire-swells", { for: 0.75, db: -5 }),
+  ],
+  "the oven draws its breath: one gulp": one("fire-gulp"),
   "iron door slams and rings": one("iron-door"),
   "flame roars up twice as tall": one("fire-swells", { for: all }),
   "Cindrake's flame gutters": one("flame-gutters", { for: all }),

@@ -86,22 +86,26 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   23: [["scaly feet shift", 0.1, 0.4, "far"]],
   24: [
     ["box torn off the bench", 0.1, 0.4, "beside"],
-    ["Cindrake's feet on marble", 0.35, 1.43, "under"],
+    ["Voltkit runs after it: soft paws", 0.29, 1.4, "far"],
+    ["Cindrake is off with the box: soft paws", 0.35, 1.43, -15],
   ],
-  25: [["Voltkit's feet, fast", 0, 1.6, "under"]],
   25.5: [
-    ["Cindrake's feet on marble", 0, 1.6, "far"],
+    ["Cindrake runs on: soft paws", 0, 1.6, "far"],
     ["one rap of the spoon on the lid", 1.82, 2, "beside"],
   ],
   26: [
     ["paper bag drops", 0.2, 0.5, "beside"],
     ["one chestnut rolls and stops", 0.4, 0.9, "beside"],
-    ["Pyranda's feet run off right", 0.9, 1.3, "under"],
+    ["Pyranda's paws, off to the right", 0.9, 1.3, "under"],
   ],
   27: [
-    ["spark charges and flies", 0.7, 1.3, "beside"],
-    ["stitches jump: three small pops", 1.35, 1.7, "beside"],
-    ["flour sack bursts: deep soft whump", 1.7, 2, "front"],
+    ["the box slides, farther off", 0, 0.54, "far"],
+    ["the box catches on a joint: one soft bump", 0.54, 0.7, "far"],
+    ["the orb charges: a hum that climbs", 0.1, 1.1, "under"],
+    ["the bolt flies: one bright zip", 1.1, 1.52, "beside"],
+    ["the bolt goes into the sack: zap, and a thud", 1.5, 1.7, "beside"],
+    ["stitches jump: three small pops", 1.68, 1.9, "under"],
+    ["flour sack bursts: deep soft whump", 2.2, 2.7, "front"],
   ],
   28: [
     ["flour settles", 0.45, 2.2, "under"],
@@ -148,9 +152,9 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["Mossloth's slow step, once, small, below", 0.4, 0.7, "under"],
   ],
   37: [
-    ["the fire ducks: one gulp", 0, 0.2, "beside"],
-    ["fire burst, dull", 0.2, 0.9, "front"],
-    ["iron door slams and rings", 1.3, 2, "front"],
+    ["the oven blows: a deep fire burst that rolls out", 0.01, 0.9, "front"],
+    ["the oven draws its breath: one gulp", 0.62, 1, "under"],
+    ["iron door slams and rings", 1, 1.7, "front"],
   ],
   38: [["spoon whirls up; thunk in the beam", 0, 0.5, "beside"]],
   39: [
@@ -336,7 +340,7 @@ export const MUSIC: readonly Music[] = [
   {
     what: "the chase",
     ...{ piece: "kitchen-chase", from: 24, to: 27, level: "under" },
-    ...{ ends: [27, 1.7] },
+    ...{ ends: [27, 1.9] },
     ...{ comes: "on Into the oven!", goes: "cut by the flour's whump" },
   },
   {

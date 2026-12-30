@@ -11,12 +11,12 @@ import { drawBlastScatter } from "../kitchen/blast-scatter";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
 import type { Place } from "../kitchen/lens";
 import { flourLies } from "./over-flour";
-import { NUT_GOES_OFF, PUSHED } from "./pushed";
+import { lobbedNut, MOUTH, NUT_FLIES, PUSHED } from "./pushed";
 import type { KitchenShot } from "./shot";
 
-/** Seconds: the fire ducks, it goes off; the door starts, and is shut. */
-const GOES_OFF = 0.16,
-  DOOR = { from: 0.9, to: 1.24 } as const;
+/** Seconds: the nut is in the fire, it goes off; the door starts, and is shut. */
+const GOES_OFF = 0.01,
+  DOOR = { from: 0.68, to: 1 } as const;
 /** Units a second, and what falling takes off again. (block-out/scenes/
  *  ep2-oven-throw.json: each has its own way out of the picture, Voltkit up to
  *  the right, the box up to the left, the spoon between them and last.) */
@@ -55,7 +55,7 @@ const TILTS = { from: 0.35, to: 0.7, by: 200 } as const;
 const LAMPS_LEFT = 0.38;
 
 /** Seconds after the bang: it looks at the paw the spoon was in, then up. */
-const ITS_PAW = { looks: 1.15, up: 1.5 } as const;
+const ITS_PAW = { looks: 1.16, up: 1.41 } as const;
 function cindrakeAt(age: number): Actor {
   const still = pushesFromBehind(PUSHED[33]);
   if (age <= 0) return still;
@@ -102,7 +102,7 @@ function cindrakeAt(age: number): Actor {
   };
 }
 const slam: KitchenShot = {
-  ...{ shot: 37, seconds: 1.8, still: 0.38 },
+  ...{ shot: 37, seconds: 1.8, still: 0.24 },
   cast: ["cindrake", "voltkit"],
   faces: {
     cindrake: [
@@ -119,8 +119,8 @@ const slam: KitchenShot = {
       burns = bump(age, 0, 1),
       evening: Evening = {
         ...ALL_LIT,
-        // It ducks, and is blown out by its own draft when the door falls.
-        fire: (1 - 0.55 * bump(t, 0, 0.3)) * (1 - ease(t, 0.7, DOOR.to)),
+        // It flares up, and is blown out by its own draft when the door falls.
+        fire: (1 + 0.35 * bump(age, 0, 0.6)) * (1 - ease(t, 0.6, DOOR.to)),
         lamps: ALL_LIT.lamps.map((v) => v * (1 - (1 - LAMPS_LEFT) * burns)),
       },
       tilted = TILTS.by * ease(age, TILTS.from, TILTS.to);
@@ -131,13 +131,11 @@ const slam: KitchenShot = {
       ovenOpen: 1 - ease(t, DOOR.from, DOOR.to) ** 2,
       ...{ evening, covers: flourLies(flour), dusted: 0.9 },
       things: [
-        ...(age < 0
-          ? [burningNut(NUT_GOES_OFF, { t, turn: 20, fast: 0.6 })]
-          : []),
+        ...(age < 0 ? [burningNut(...lobbedNut(NUT_FLIES + age))] : []),
         {
-          ...{ at: NUT_GOES_OFF, shadow: [0, 0] },
+          ...{ at: MOUTH, shadow: [0, 0] },
           surfaces: () => [],
-          lights: [blast.light(NUT_GOES_OFF, age)],
+          lights: [blast.light(MOUTH, age)],
         },
         ...(hit === 0
           ? [box(9, onBench(PUSHED[33]))]
@@ -164,8 +162,8 @@ const slam: KitchenShot = {
     };
   },
   over(c, t, { blast }, { lens }) {
-    drawBlastScatter(c, lens, { ...NUT_GOES_OFF, y: 1.6 }, t - GOES_OFF);
-    blast.draw(c, lens, NUT_GOES_OFF, t - GOES_OFF);
+    drawBlastScatter(c, lens, { ...MOUTH, y: 1.6 }, t - GOES_OFF);
+    blast.draw(c, lens, MOUTH, t - GOES_OFF);
   },
 };
 function voltkitAt(hit: number): Actor {
