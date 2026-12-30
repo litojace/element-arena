@@ -26,6 +26,7 @@ def main() -> int:
     asked.add_argument("poses", nargs="+", type=Path)
     asked.add_argument("--out", type=Path, required=True)
     asked.add_argument("--no-pictures", action="store_true")
+    asked.add_argument("--through", help="a thing that one more picture shows as if of glass")
     it = asked.parse_args()
     it.out.mkdir(parents=True, exist_ok=True)
     wrong = 0
@@ -35,7 +36,7 @@ def main() -> int:
         view, figures, parts, report = work_out(pose)
         (it.out / f"{name}.json").write_text(json.dumps(report, indent=1))
         if not it.no_pictures:
-            render(view, figures, parts, it.out, name)
+            render(view, figures, parts, it.out, name, it.through)
         bad = faults(report)
         wrong += bool(bad)
         print(f"{'REFUSED' if bad else 'ok     '} {name} ({time.time() - begun:.0f} s)")

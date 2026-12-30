@@ -118,6 +118,21 @@ class Figure:
             )
         return self.faces[it["on"]].touched(it["at"], thick * self.unit)
 
+    def _wrapped(self, it: dict, thick: float) -> list[Vector]:
+        """The middle line of a soft end that goes on round a round thing by
+        `wraps` degrees; `heel`, so many the other way."""
+        if not isinstance(round := self.faces.get(it.get("on")), things.Round):
+            raise ValueError(f"wraps: {it.get('on')!r} is nothing round")
+        heel = it.get("heel", 0)
+        begins = (it["at"][0] - heel, it["at"][1])
+        return round.round_it(begins, thick * self.unit, it["wraps"] + heel)
+
+    def _root(self, joint: str, side: str) -> Vector:
+        """A shoulder or a hip: its own, or where the pose has it drawn up or
+        forward (`roots`, from the neck, as on its right)."""
+        own = self.pose.get("roots", {}).get(joint, self.build[joint])
+        return self.at(self._own(side, own))
+
     def at(self, own) -> Vector:
         """A spot on its body, given from the neck in rig units."""
         return self.neck + self.turned @ (Vector(own) * self.scale) * self.unit
@@ -227,7 +242,7 @@ class Figure:
         long = self.squash.get(f"arm{side}", 1)
         upper, fore = (arm[k] * self.unit * long for k in ("upper", "fore"))
         half = arm["half"] * self.unit / np.sqrt(long)
-        root = self.at(self._own(side, self.build["shoulder"]))
+        root = self._root("shoulder", side)
         it = self.pose["paws"][side]
         end = self.touch(it, arm["half"])
         toward = self.turned @ Vector(it.get("elbow", (SIDES[side] * 0.8, 0.3, -0.6)))
@@ -235,7 +250,9 @@ class Figure:
         self._reach(f"arm{side}", bent, upper + fore)
         a, b, c = bent.joints
         self._add(f"upperArm{side}", "limb", tube([a, b], half))
-        self._add(f"forearm{side}", "limb", tube([b, c], half * 1.02))
+        # (A mitt that closes over something round is that arm's own end.)
+        mitt = self._wrapped(it, arm["half"])[1:] if "wraps" in it else []
+        self._add(f"forearm{side}", "limb", tube([b, c, *mitt], half * 1.02))
         if "claws" in arm:
             tip = c + (c - b).normalized() * (half + arm["claws"] * self.unit)
             self._add(f"claws{side}", "claws", tube([c, tip], half * 0.6))
@@ -262,13 +279,19 @@ class Figure:
     def _leg(self, side: str):
         leg, foot = self.build["leg"], self.build["foot"]
         upper, fore = (leg[k] * self.unit * leg["longest"] for k in ("upper", "fore"))
-        root = self.at(self._own(side, self.build["hip"]))
+        root = self._root("hip", side)
         it = self.pose["feet"][side]
         ankle = self.touch(it, foot["half"][2])
         bent = bend(root, ankle, upper, fore, self.turned @ Vector((0, -1, 0)))
         self._reach(f"leg{side}", bent, upper + fore)
         a, b, c = bent.joints
         self._add(f"leg{side}", "limb", tube([a, b, c], leg["half"] * self.unit))
+        if "wraps" in it:
+            # (A soft foot, its sole all along what it holds: heel, ankle, toes.)
+            line = self._wrapped(it, foot["half"][2])
+            thick = foot["half"][2] * self.unit
+            self._add(f"foot{side}", "limb", tube(line, thick))
+            return
         flat = self.turned if it.get("hangs") else _upright(self.turned)
         own = Vector((SIDES[side] * foot.get("out", 0), -foot["ahead"], 0))
         middle = c + flat @ own * self.unit

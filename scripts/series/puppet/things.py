@@ -48,6 +48,12 @@ class Round(Face):
         up = self.along * at[1] * self.unit
         return self.at + up + way * (self.wide * self.unit + thick)
 
+    def round_it(self, at, thick: float, degrees: float, steps: int = 6) -> list[Vector]:
+        """The middle line of what is `thick` round and lies on it from there on,
+        so many degrees round."""
+        along = (at[0] + degrees * k / steps for k in range(steps + 1))
+        return [self.touched((turned, at[1]), thick) for turned in along]
+
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 STILL = Matrix.Identity(3)
@@ -144,6 +150,20 @@ def tank(view, it):
     return _placed(parts, sides, view, it)
 
 
+def rod(view, it):
+    """Round and level, from the viewer's left to right, its middle at the spot:
+    `thick` through and `long`. Spots on it are degrees round from its front over
+    its top, and along it to the right, in rig units."""
+    half, long = it["thick"] / 2, it["long"]
+    line = [Vector((x, 0, 0)) for x in (-long / 2, long / 2)]
+    parts = [Part("rod", "thing", WOOD, *tube(line, half))]
+    counts = view.true / view.unit_at(it["depth"])
+    side = Round(Vector((0, 0, 0)), -Y, Z, X, wide=half / counts)
+    parts, sides = _placed(parts, {"rod": side}, view, it)
+    side.unit = view.true
+    return parts, sides
+
+
 def ground(view, it):
     """The floor of a room, its top at `room`. It is thick: through a thin one a
     tail comes out below, and is never found deep in it."""
@@ -198,5 +218,6 @@ STANDING = {
     "step": _sized("step", STUMP),
     "cake": _sized("cake", CAKE),
     "tank": tank,
+    "rod": rod,
 }
 IN_PAW = {"chestnut": chestnut, "spoon": spoon}

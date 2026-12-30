@@ -111,11 +111,11 @@ def _placed(data, at: Vector, looks: Vector, up: Vector):
     return camera
 
 
-def leave_out(names: set[str]):
-    """From here on those parts are not seen."""
+def leave_out(names: set[str], out: bool = True):
+    """From here on those parts are not seen; or are again."""
     for it in bpy.context.scene.objects:
         if it.name.split(".")[-1] in names:
-            it.hide_render = True
+            it.hide_render = out
 
 
 def open_scene(parts):

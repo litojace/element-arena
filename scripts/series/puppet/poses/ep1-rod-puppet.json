@@ -1,0 +1,81 @@
+{
+  "about": "Voltkit under the ceiling's rod (episode 1, 1:05 to 1:20): near limbs up on our side of it, far ones behind it, the mitts over its top; the head hangs back",
+  "place": "treehouse",
+  "camera": {
+    "x": 705,
+    "y": 223,
+    "zoom": 4.14
+  },
+  "things": [
+    {
+      "is": "rod",
+      "film": [717, 133.05],
+      "depth": -80,
+      "thick": 13,
+      "long": 242
+    }
+  ],
+  "touches": [
+    ["forearmL", "rod"],
+    ["forearmR", "rod"],
+    ["footL", "rod"],
+    ["footR", "rod"],
+    ["torso", "rod"]
+  ],
+  "figure": {
+    "who": "voltkit",
+    "neck": {
+      "film": [666.8, 165.3],
+      "depth": -80
+    },
+    "drawn": 2.0162,
+    "body": {
+      "lean": -94.0,
+      "turn": 90
+    },
+    "head": {
+      "at": {
+        "body": [0, 11.0, 0.0]
+      },
+      "lean": -112.0,
+      "bow": 0,
+      "turn": 0
+    },
+    "roots": {
+      "shoulder": [8.0, -6.0, -17.5],
+      "hip": [7.3, -6.0, -29.5]
+    },
+    "paws": {
+      "L": {
+        "on": "rod",
+        "at": [54.0, -5.2],
+        "wraps": 13.5,
+        "elbow": [-1, -0.2, 0.2]
+      },
+      "R": {
+        "on": "rod",
+        "at": [126.0, -10.0],
+        "wraps": -13.5,
+        "elbow": [1, -0.2, 0.2]
+      }
+    },
+    "feet": {
+      "L": {
+        "on": "rod",
+        "at": [-14.0, 5.2],
+        "heel": 20,
+        "wraps": 45.0
+      },
+      "R": {
+        "on": "rod",
+        "at": [194.0, 9.0],
+        "heel": -20,
+        "wraps": -45.0
+      }
+    },
+    "tail": {
+      "turn": 90,
+      "lift": -45
+    }
+  }
+}

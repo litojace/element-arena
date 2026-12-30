@@ -24,7 +24,8 @@ stretch of it. It ends with 1 if a pose is refused: a limb or ear
 that can't reach (and by how much), parts that pass through each other, parts
 the pose says touch and don't, a drawn hip or shoulder that comes out of the
 torso, or a stretch past its limit. `--no-pictures`
-is for trying numbers.
+is for trying numbers. `--through rod` adds `-through.png`, that thing as if of
+glass, and prints how much of each part it covers.
 
 ## A pose
 
@@ -38,11 +39,18 @@ behind the place's plane it is (below 0: nearer to us).
   `up`, and `box` a `tilt`, how
   high its `lid` is and how far that stands `over` its ends, both in the box's
   own units, two to a rig unit. It is always as deep as the film's (45 rig units).
+  A `rod` is round and level, `thick` and `long` in drawing units with its
+  middle at `film`; `at` on it is degrees round from its front over its top (90),
+  and rig units along it to the right.
 - `figure`: `who` (`voltkit`, `pyranda`, `cindrake`, `mossloth`, `coilemur`, `shadopus`), how big it is `drawn`, its `neck`, how `body` and `head`
   `lean`, `bow` and `turn`, which way it `faces`.
 - `paws`, `feet`, `ears`: a `film` spot, a `body` spot (rig units from the
   neck), or `on` a side of a thing (`lid.top`, `box.front`) `at` so far across
-  and along it. `elbow` is the way an elbow points.
+  and along it. `elbow` is the way an elbow points. On something round, `wraps`
+  is how many degrees further the mitt or foot lies on it (below 0: the other
+  way), and `heel` how many back.
+- `roots`: its `shoulder` and `hip` (from the neck, as on its right) where a pose
+  draws them forward or up, as hanging does.
 - `figures`: more than one, in place of `figure`; their parts are then called
   `pyranda.earL`. In a `room` a figure has its `hips` there, not a `neck`, and
   a foot may have its `sole` there.

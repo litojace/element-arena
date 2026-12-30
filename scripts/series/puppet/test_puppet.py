@@ -227,6 +227,36 @@ class Squash(unittest.TestCase):
         self.assertIn("nose", too_much({"nose": 1.1})[0])
 
 
+class TheRod(unittest.TestCase):
+    """Voltkit under it: near limbs on our side of it, far ones behind it."""
+
+    def test_near_limbs_cover_it_and_it_covers_the_far_ones(self):
+        order = work_out(pose("ep1-rod-puppet"))[3]["order"]
+        over = {(it["over"], it["under"]) for it in order if it["share"] == 1}
+        for part in ("forearm", "foot"):
+            self.assertIn((f"{part}L", "rod"), over)
+            self.assertIn(("rod", f"{part}R"), over)
+
+    def test_a_mitt_ends_over_its_top_and_touches_it_all_along(self):
+        asked = pose("ep1-rod-puppet")
+        view = FilmView(asked["place"], asked["camera"])
+        _, sides = things.STANDING["rod"](view, asked["things"][0])
+        rod = sides["rod"]
+        line = rod.round_it((54, -5), 3, 36)
+        self.assertGreater((line[-1] - rod.at).z, 0)
+        self.assertAlmostEqual((line[-1] - rod.at).y, 0, places=3)
+        for spot in line:
+            away = spot - rod.at
+            self.assertAlmostEqual(np.hypot(away.y, away.z), rod.wide * rod.unit + 3, places=3)
+
+    def test_nothing_wraps_round_what_is_flat(self):
+        asked = pose("ep1-rod-puppet")
+        asked["things"].append({"is": "ground", "room": [0, 0, 0], "size": [100, 100]})
+        asked["figure"]["paws"]["L"]["on"] = "floor.top"
+        with self.assertRaisesRegex(ValueError, "wraps: 'floor.top' is nothing round"):
+            work_out(asked)
+
+
 class Poses(unittest.TestCase):
     def test_what_was_drawn_or_asked_is_refused_and_the_worked_out_ones_stand(self):
         for path in sorted((HERE / "poses").glob("*.json")):

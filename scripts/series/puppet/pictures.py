@@ -22,7 +22,27 @@ def save(which, parts, path: Path, joints=()):
     picture.save(path)
 
 
-def render(view, figures, parts, out: Path, name: str):
+def see_through(seen, behind, parts, thing: str, path: Path):
+    """The film's picture with one thing as if of glass: what it covers shows,
+    under its color and its outline. `behind` is the picture without it."""
+    number = next((n for n, part in enumerate(parts, 1) if part.name == thing), None)
+    if number is None:
+        raise ValueError(f"through: there is no {thing!r}; there are {', '.join(p.name for p in parts)}")
+    own = seen == number
+    picture = film_view.painted(behind, parts).astype(float)
+    picture[own] = 0.72 * picture[own] + 0.28 * np.array(parts[number - 1].color) * 255
+    edge = np.zeros(own.shape, bool)
+    edge[1:] |= own[1:] != own[:-1]
+    edge[:, 1:] |= own[:, 1:] != own[:, :-1]
+    picture[edge] = 0
+    Image.fromarray(picture.astype(np.uint8)).save(path)
+    for n in np.unique(behind[own]):
+        if n:
+            covered, whole = int((behind[own] == n).sum()), int((behind == n).sum())
+            print(f"  {thing} covers {covered / whole:.0%} of what is seen of {parts[n - 1].called}")
+
+
+def render(view, figures, parts, out: Path, name: str, through: str | None = None):
     film_view.open_scene(parts)
     scratch = out / f"{name}.exr"
     size = tuple(n // film_view.SMALLER for n in film_view.FRAME)
@@ -34,6 +54,11 @@ def render(view, figures, parts, out: Path, name: str):
     seen = film_view.which_parts(view.camera(), size, scratch)
     save(seen, parts, out / f"{name}.png")
     save(seen, parts, out / f"{name}-joints.png", lines)
+    if through:
+        film_view.leave_out({through})
+        behind = film_view.which_parts(view.camera(), size, scratch)
+        see_through(seen, behind, parts, through, out / f"{name}-through.png")
+        film_view.leave_out({through}, False)
     middles = np.array([p.points.mean(0) for figure in figures for p in figure.parts])
     middle, spread = middles.mean(0), np.ptp(middles, axis=0).max()
     wide = max(110 * figures[0].unit, spread + 60 * figures[0].unit)
