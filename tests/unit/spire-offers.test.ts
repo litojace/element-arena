@@ -89,6 +89,20 @@ describe("the Spire's cards", () => {
           }),
         ).toContain(pair.rare);
   });
+  it("after an elite, offer every rare still left to one who holds most of them", () => {
+    for (let held = 1; held <= all.length; held++)
+      for (const seed of SEEDS.slice(0, 100)) {
+        const owned = Object.fromEntries(
+          all.slice(0, held).map((id) => [id, 1]),
+        );
+        const deal = { seed, deal: 6, seat: 0, rares: all, owned };
+        const three = spireOffer({ ...deal, allRare: true });
+        expect(new Set(three).size).toBe(3);
+        expect(three.filter(isRare)).toHaveLength(
+          Math.min(3, all.length - held),
+        );
+      }
+  });
   it("keep offering a pair's missing half until it is taken", () => {
     for (const pair of SPIRE_PAIRS)
       for (const seed of SEEDS)

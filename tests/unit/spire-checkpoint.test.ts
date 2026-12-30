@@ -160,7 +160,8 @@ describe("a climb resumed past the elite (the server)", () => {
       const golden = offer.filter((id) => SPIRE_BLESSINGS[id].rare);
       if (round === 5) expect(golden).toHaveLength(3);
       else expect(golden.length, `round ${round}`).toBeLessThan(2);
-      a.pickRite("p0", offer[0]);
+      // Ordinary ones until then: whoever holds two rares has fewer left.
+      a.pickRite("p0", offer.find((id) => !golden.includes(id)) ?? offer[0]);
       until(a, () => a.phase !== "intermission", 3);
     }
   });

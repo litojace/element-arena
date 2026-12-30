@@ -43,7 +43,10 @@ export interface SpireDeal {
    * doesn't know them.
    */
   rares?: readonly SpireRareId[];
-  /** Three rares: the choice after a zone's elite, or a set's own rule. */
+  /**
+   * Rares only: the choice after a zone's elite, or a set's own rule. One who
+   * holds too many for three gets every one left, and ordinary cards.
+   */
   allRare?: boolean;
 }
 
@@ -90,7 +93,17 @@ function rareChoice(d: SpireDeal, open: readonly SpireRareId[]) {
 export function spireOffer(d: SpireDeal): SpireBlessingId[] {
   const owned = d.owned ?? {},
     open = (d.rares ?? []).filter((id) => canStack(id, owned));
-  if (d.allRare && open.length >= SPIRE_OFFER) return rareChoice(d, open);
+  if (d.allRare && open.length) {
+    const golden = rareChoice(d, open);
+    if (golden.length === SPIRE_OFFER) return golden;
+    // Fewer left than a choice holds: every one of them, then ordinary cards.
+    return [
+      ...golden,
+      ...spireOffer({ ...d, allRare: false, rares: [] })
+        .sort((a, b) => +spireCardFits(b, owned) - +spireCardFits(a, owned))
+        .slice(0, SPIRE_OFFER - golden.length),
+    ];
+  }
   const commons = spireCommonsFor(d.alone),
     three = spireBlessingOffer(d.seed, d.deal, d.seat, owned, commons);
   // The missing half of a pair is dealt until it is taken; short of that,
