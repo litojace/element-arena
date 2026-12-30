@@ -1,10 +1,11 @@
 /** What the cast carries over the lake, painted once. */
 import { rasterize, type Picture } from "../../../engine/paint";
+import { RIG_TALL } from "../../../engine/studio";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { partyHat } from "../../ep3/cast/party-hat";
 import type { DrawsOn } from "../../ep3/cast/roof-actors";
 import { bagOnIce, bagUnderArm } from "./bag-under-arm";
-import { hatRests } from "./hat-rests";
+import { HAT_SIZE, hatRests } from "./hat-rests";
 import { paintIceBlock } from "./ice-block";
 
 /** All of the hat, in a champion's own art units about its brim's middle. */
@@ -14,6 +15,9 @@ const FROM_SIDE = { x: 1, up: 30.5, turn: -2 } as const;
 
 /** From us above the goggles, between its ears. */
 const FROM_US = { x: 2, up: 28.5, turn: 7 } as const;
+
+/** One of its units in cm, as large as on Voltkit's head. */
+const HAT_CM = (HAT_SIZE * 100) / RIG_TALL;
 
 const NOTHING: DrawsOn = () => {};
 /** The same names, and nothing drawn. */
@@ -32,6 +36,12 @@ export async function createLakeProps({ plain = false } = {}) {
     ),
   ]);
   const worn = plain ? leftOff : <T>(it: T) => it;
+  /** That hat where nobody wears it, in cm. */
+  const { canvas, x, y, w, h } = hat;
+  const hatArt: Picture = {
+    ...{ canvas, x: x * HAT_CM, y: y * HAT_CM },
+    ...{ w: w * HAT_CM, h: h * HAT_CM },
+  };
   let iceBlock: Picture | undefined;
   return {
     bag: worn(bagUnderArm(bag)),
@@ -40,6 +50,7 @@ export async function createLakeProps({ plain = false } = {}) {
     get iceBlock() {
       return (iceBlock ??= paintIceBlock());
     },
+    hatArt,
     hat: worn({
       front: hatRests(hat, FROM_US),
       right: hatRests(hat, FROM_SIDE),

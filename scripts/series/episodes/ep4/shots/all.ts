@@ -2,14 +2,20 @@
 import { EIGHT_ARMS } from "./eight-arms";
 import { LAST_DOOR } from "./last-door";
 import { SHORE } from "./shore";
-import type { LakeShot } from "./shot";
+import { FROM_ABOVE } from "./from-above";
+import type { AnyShot } from "./shot";
+import { STOPPED_TRYING } from "./stopped-trying";
+import { THE_RACE } from "./the-race";
 import { WHAT_IF_COLD } from "./what-if-cold";
 
-export const LAKE_SHOTS: readonly LakeShot[] = [
+export const LAKE_SHOTS: readonly AnyShot[] = [
   ...SHORE,
   ...EIGHT_ARMS,
   ...LAST_DOOR,
   ...WHAT_IF_COLD,
+  ...THE_RACE,
+  FROM_ABOVE,
+  ...STOPPED_TRYING,
 ];
 /** Shot 2 is the series' name, stamped: no scene. */
 export const NAME_SHOT = "02";

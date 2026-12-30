@@ -5,6 +5,7 @@ import type { Lens } from "../../ep2/kitchen/lens";
 import { DUSK, MORNING, NIGHT, type Hour } from "../lake/hours";
 import type { LakeShown } from "../lake-stage";
 import type { LakeProps } from "../props/lake-props";
+import type { Box } from "../../../props/box";
 
 export interface LakeShot {
   shot: number;
@@ -17,10 +18,20 @@ export interface LakeShot {
     props: LakeProps,
   ): { who: readonly Actor[] } & Omit<LakeShown, "lens" | "actors">;
 }
-export const keyOf = ({ shot, moment = "" }: LakeShot) =>
+/** One with nobody in it, painted straight into the picture. */
+export interface PaintedShot extends Pick<
+  LakeShot,
+  "shot" | "moment" | "hour"
+> {
+  paints(on: { c: CanvasRenderingContext2D; box: Box; hour: Hour }): void;
+}
+export type AnyShot = LakeShot | PaintedShot;
+export const isPainted = (shot: AnyShot): shot is PaintedShot =>
+  "paints" in shot;
+export const keyOf = ({ shot, moment = "" }: AnyShot) =>
   `${String(shot).padStart(2, "0")}${moment}`;
 /** Blue dusk until the door comes out of the fog; the last scene is morning. */
-export const hourIn = ({ shot, hour }: LakeShot): Hour =>
+export const hourIn = ({ shot, hour }: AnyShot): Hour =>
   hour ?? (shot < 14 ? DUSK : shot < 56 ? NIGHT : MORNING);
 /** The box's number: it goes down by one in shot 53, at its end. */
-export const numberIn = ({ shot }: LakeShot) => (shot < 54 ? 7 : 6);
+export const numberIn = ({ shot }: AnyShot) => (shot < 54 ? 7 : 6);

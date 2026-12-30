@@ -102,7 +102,7 @@ const AT_THE_DOOR = facing(13.38, 2.3, {
   ...{ y: BEFORE, feet: 1170, down: ABOVE },
 });
 
-const LIFTS_IT = facing(13.24, 2.3, {
+const LIFTS_IT = facing(13.23, 2.56, {
   ...{ y: BEFORE, feet: 1170, down: ABOVE },
 });
 
@@ -126,10 +126,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
         behindTheBox(props.hat, {
           mouth: "open",
           box: { ...FAR_BOX, paws: { armL: FAR_BOX.paws.armL } },
-          arms: [
-            arm("armL", FRONT.lid),
-            arm("armR", { upper: 90, fore: 112 }),
-          ],
+          arms: [arm("armL", FRONT.lid), arm("armR", { upper: 90, fore: 112 })],
           behind: [
             holdsCord("armR", {
               ...{
@@ -210,7 +207,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
   {
     shot: 20,
     // (From low by the box, all of them against the mountains.)
-    lens: facing(13.2, 2.4, { y: BEFORE, feet: 1215, down: 1 }),
+    lens: facing(13.2, 2.62, { y: BEFORE, feet: 1215, down: 1 }),
     staged: ({ hat }) => ({
       ...OPEN,
       ...boxStands({ ...SET_DOWN, seen: { view: { above: 1 } } }),

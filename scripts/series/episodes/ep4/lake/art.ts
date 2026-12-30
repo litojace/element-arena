@@ -20,6 +20,8 @@ export const paintLake = (hour: Hour) => ({
   banks: paintBanks(hour),
   lamp: paintLamp(),
   snowman: paintSnowman(),
+  /** Somebody else wears its carrot. */
+  noNose: paintSnowman(false),
   pines: PINES.map(({ tall, seed }) => paintPine(tall, seed)),
   drifts: DRIFTS.map((_, i) => paintDrift(i * 7 + 3)),
   reeds: REEDS.map(({ seed }) => paintReeds(seed)),

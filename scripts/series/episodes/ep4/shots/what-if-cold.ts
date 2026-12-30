@@ -28,7 +28,7 @@ const breath =
   ];
 /** From 25 on: Voltkit, the box, Pyranda, Glacelle, and Mossloth, who has
  *  come round behind them and sleeps on its feet. */
-const ROW = { voltkit: 12.5, pyranda: 13.6, glacelle: 14.72, mossloth: 15.62 };
+const ROW = { voltkit: 12.5, pyranda: 13.55, glacelle: 14.72, mossloth: 15.62 };
 const AT_THE_BOX = { ...boxStands(SET_DOWN), ...OPEN };
 const looksOn = (hat: LakeProps["hat"], more: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "right", tail: TAILS.stiff, mouth: "small" },
@@ -153,13 +153,13 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   },
   {
     shot: 28,
-    lens: facing(14.62, 2.9, { y: BEFORE, feet: 1090, down: ABOVE }),
+    lens: facing(14.5, 3, { y: BEFORE, feet: 1090, down: ABOVE }),
     staged: () => ({
       ...OPEN,
       who: [
         {
           ...{ id: "pyranda", facing: "left", tilt: FLAT.tilt },
-          at: { x: 13.85, y: BEFORE + 0.24, up: FLAT.up },
+          at: { x: 13.64, y: BEFORE + 0.24, up: FLAT.up },
           ...{ mood: "determined", mouth: "open", tail: FLAT.tail },
           arms: both({ upper: 96, fore: 128 }, { upper: 60, fore: 100 }),
           ...{ without: HEAD_PARTS, before: [raisedHead(FLAT.head)] },

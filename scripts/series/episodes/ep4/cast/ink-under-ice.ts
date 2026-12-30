@@ -32,28 +32,37 @@ const DEEP = {
 
 /** What `paint` draws, sunk in the water: as dark as the hour, with soft
  *  edges. */
+function sink(
+  c: Pen,
+  paint: (c: Pen) => void,
+  soft: number,
+  dusk: readonly number[],
+) {
+  const sheet = newCanvas(FRAME.width, FRAME.height),
+    by = newCanvas(FRAME.width, FRAME.height);
+  sheet.c.save();
+  paint(sheet.c);
+  sheet.c.restore();
+  by.c.drawImage(sheet.canvas, 0, 0);
+  by.c.globalCompositeOperation = "source-in";
+  by.c.fillStyle = css([
+    Math.min(255, dusk[0] * 255),
+    Math.min(255, dusk[1] * 255),
+    Math.min(255, dusk[2] * 255),
+  ]);
+  by.c.fillRect(0, 0, FRAME.width, FRAME.height);
+  sheet.c.globalCompositeOperation = "multiply";
+  sheet.c.drawImage(by.canvas, 0, 0);
+  c.save();
+  c.globalAlpha = DEEP.strong;
+  c.filter = `blur(${soft}px)`;
+  c.drawImage(sheet.canvas, 0, 0);
+  c.restore();
+}
 const sunk =
   (paint: (c: Pen, lens: Lens) => void, soft: number): UnderIce =>
-  (c, lens, { dusk }) => {
-    const sheet = newCanvas(FRAME.width, FRAME.height),
-      by = newCanvas(FRAME.width, FRAME.height);
-    paint(sheet.c, lens);
-    by.c.drawImage(sheet.canvas, 0, 0);
-    by.c.globalCompositeOperation = "source-in";
-    by.c.fillStyle = css([
-      Math.min(255, dusk[0] * 255),
-      Math.min(255, dusk[1] * 255),
-      Math.min(255, dusk[2] * 255),
-    ]);
-    by.c.fillRect(0, 0, FRAME.width, FRAME.height);
-    sheet.c.globalCompositeOperation = "multiply";
-    sheet.c.drawImage(by.canvas, 0, 0);
-    c.save();
-    c.globalAlpha = DEEP.strong;
-    c.filter = `blur(${soft}px)`;
-    c.drawImage(sheet.canvas, 0, 0);
-    c.restore();
-  };
+  (c, lens, { dusk }) =>
+    sink(c, (on) => paint(on, lens), soft, dusk);
 /** One row of suckers along an arm, barely there. */
 function drawDots(c: Pen, { spine, half }: Tube, strong: number) {
   const last = spine.length - 1;
@@ -201,9 +210,14 @@ const GLIDES = {
   thick: [0.085, 0.017],
   soft: 7,
 } as const;
-function trailingArm(i: number, w: number, sways: number): Tube {
+function trailingArm(
+  i: number,
+  w: number,
+  sways: number,
+  longest: number = GLIDES.long,
+): Tube {
   const aside = (i - 3.5) / 3.5,
-    long = GLIDES.long + 0.2 * Math.cos(i * 2.1);
+    long = longest + 0.2 * Math.cos(i * 2.1);
   const spine = Array.from({ length: 60 }, (_, n): Pt => {
     const k = n / 59;
     return [
@@ -220,6 +234,40 @@ function trailingArm(i: number, w: number, sways: number): Tube {
     half: (k) => w * (from + (to - from) * k ** 0.75),
   };
 }
+/** All of it as it glides to the right, its arms' root at (0, 0), `w` from
+ *  there to the end of its head. */
+function drawGliding(
+  c: Pen,
+  w: number,
+  { unit, sways, long }: { unit: number; sways: number; long?: number },
+) {
+  const h = w * GLIDES.flat;
+  const body = new Path2D(
+    // The web its arms grow from, a narrow neck, then the round mantle.
+    `M${-w * 0.12} ${-h * 0.19}C${w * 0.08} ${-h * 0.25} ${w * 0.16} ${-h * 0.2} ${w * 0.24} ${-h * 0.23}` +
+      `C${w * 0.34} ${-h * 0.4} ${w * 0.96} ${-h * 0.46} ${w * 1.02} 0` +
+      `C${w * 0.96} ${h * 0.46} ${w * 0.34} ${h * 0.4} ${w * 0.24} ${h * 0.23}` +
+      `C${w * 0.16} ${h * 0.2} ${w * 0.08} ${h * 0.25} ${-w * 0.12} ${h * 0.19}Z`,
+  );
+  c.fillStyle = DEEP.skin;
+  c.fill(body);
+  const arms = Array.from({ length: 8 }, (_, i) =>
+    trailingArm(i, w, sways, long),
+  );
+  drawArms(c, arms, unit * 1.6, 0.13);
+  // Round: a dim light on its back.
+  c.save();
+  c.clip(body);
+  const back = c.createRadialGradient(
+    ...([w * 0.62, -h * 0.16, 0] as const),
+    ...([w * 0.62, -h * 0.08, w * 0.42] as const),
+  );
+  back.addColorStop(0, css(hex(DEEP.lit), 0.5));
+  back.addColorStop(1, css(hex(DEEP.lit), 0));
+  c.fillStyle = back;
+  c.fillRect(-w, -h, w * 3, h * 2);
+  c.restore();
+}
 /** Gliding along under `spot`: `deep` rig units down and `toward` us of it,
  *  `wide` from the arms' root to the end of its head. */
 export const shapeUnder = (
@@ -228,36 +276,38 @@ export const shapeUnder = (
 ) =>
   sunk((c, lens) => {
     const { x, y, size } = at(lens, spot, [0, toward, -deep]),
-      unit = size / RIG_TALL,
-      w = wide * unit,
-      h = w * GLIDES.flat;
-    const body = new Path2D(
-      // The web its arms grow from, a narrow neck, then the round mantle.
-      `M${-w * 0.12} ${-h * 0.19}C${w * 0.08} ${-h * 0.25} ${w * 0.16} ${-h * 0.2} ${w * 0.24} ${-h * 0.23}` +
-        `C${w * 0.34} ${-h * 0.4} ${w * 0.96} ${-h * 0.46} ${w * 1.02} 0` +
-        `C${w * 0.96} ${h * 0.46} ${w * 0.34} ${h * 0.4} ${w * 0.24} ${h * 0.23}` +
-        `C${w * 0.16} ${h * 0.2} ${w * 0.08} ${h * 0.25} ${-w * 0.12} ${h * 0.19}Z`,
-    );
+      unit = size / RIG_TALL;
     c.save();
     c.translate(x, y);
-    c.fillStyle = DEEP.skin;
-    c.fill(body);
-    drawArms(
-      ...([
-        c,
-        Array.from({ length: 8 }, (_, i) => trailingArm(i, w, sways)),
-      ] as const),
-      ...([unit * 1.6, 0.13] as const),
-    );
-    // Round: a dim light on its back.
-    c.clip(body);
-    const back = c.createRadialGradient(
-      ...([w * 0.62, -h * 0.16, 0] as const),
-      ...([w * 0.62, -h * 0.08, w * 0.42] as const),
-    );
-    back.addColorStop(0, css(hex(DEEP.lit), 0.5));
-    back.addColorStop(1, css(hex(DEEP.lit), 0));
-    c.fillStyle = back;
-    c.fillRect(-w, -h, w * 3, h * 2);
+    drawGliding(c, wide * unit, { unit, sways });
     c.restore();
   }, GLIDES.soft);
+/** The same from straight above, in the picture's own pixels: the middle of
+ *  its head at (`x`, `y`), on its way `turn` degrees clockwise of right. Its
+ *  arms hang down from us, so they look short. */
+export function drawShapeFromAbove(
+  c: Pen,
+  dusk: readonly number[],
+  {
+    x,
+    y,
+    w,
+    turn = 0,
+    sways = 0,
+  }: Record<"x" | "y" | "w", number> & {
+    turn?: number;
+    sways?: number;
+  },
+) {
+  sink(
+    c,
+    (on) => {
+      on.translate(x, y);
+      on.rotate((turn * Math.PI) / 180);
+      on.translate(-w * 0.62, 0);
+      drawGliding(on, w, { unit: w / 108, sways, long: 0.72 });
+    },
+    GLIDES.soft,
+    dusk,
+  );
+}

@@ -33,6 +33,11 @@ const stood = (
 ];
 
 /** What the door does, and its bell. */
+interface Standing extends DoorNow {
+  doorAt?: Spot;
+  /** The snowman's carrot is on somebody else. */
+  noNose?: boolean;
+}
 interface DoorNow {
   doorOpen?: number;
   bellSwings?: number;
@@ -100,7 +105,7 @@ export const standingThings = (
   lens: Lens,
   art: LakeArt,
   { lamps }: Hour,
-  { doorAt = DOOR, ...now }: { doorAt?: Spot } & DoorNow = {},
+  { doorAt = DOOR, noNose = false, ...now }: Standing = {},
 ): Piece[] => [
   ...PINES.flatMap((it, i) => stood(lens, art.pines[i], it, [260, 90])),
   ...DRIFTS.map(({ x, y, size }, i) =>
@@ -116,7 +121,7 @@ export const standingThings = (
         ]
       : []),
   ]),
-  ...stood(lens, art.snowman, SNOWMAN, [130, 46]),
+  ...stood(lens, noNose ? art.noNose : art.snowman, SNOWMAN, [130, 46]),
   ...REEDS.flatMap((it, i) =>
     stood(lens, scaled(art.reeds[i], it.size), it, [90, 34]),
   ),

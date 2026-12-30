@@ -9,7 +9,7 @@ export interface HatPlace {
   up: number;
   turn: number;
 }
-const SIZE = 0.56;
+export const HAT_SIZE = 0.56;
 export const hatRests =
   (hat: Picture, { x, up, turn }: HatPlace): DrawsOn =>
   ({ c, studio, p }) => {
@@ -20,7 +20,7 @@ export const hatRests =
     c.rotate(neck.turn + (p.turn ?? 0));
     c.translate(x * unit, -up * unit);
     c.rotate((turn * Math.PI) / 180);
-    c.scale(unit * SIZE, unit * SIZE);
+    c.scale(unit * HAT_SIZE, unit * HAT_SIZE);
     c.save();
     // (Only on what is drawn already: its head.)
     c.globalCompositeOperation = "source-atop";

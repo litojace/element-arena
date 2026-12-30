@@ -14,7 +14,7 @@ import {
 } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { newCanvas } from "../../../engine/paint";
 import { CM } from "../../ep2/kitchen/surfaces";
-import { BLACK_ICE, DARK_FROM, shoreAt } from "./map";
+import { BLACK_ICE, DARK_FROM, ROUGH_FROM, shoreAt } from "./map";
 import { drawInIce } from "./in-ice";
 
 /** A part of the floor, in units, and pixels a cm. */
@@ -26,7 +26,7 @@ export interface Part {
 const smooth = (k: number) => k * k * (3 - 2 * k);
 /** How clear the ice is there: 0 white with frost, 1 black. */
 export function clearAt(x: number, y: number) {
-  let most = clamp01((x - DARK_FROM) / 3);
+  let most = clamp01((x - DARK_FROM) / 3) * (1 - clamp01(x - ROUGH_FROM));
   for (const it of BLACK_ICE) {
     const off = Math.hypot((x - it.x) / it.rx, (y - it.y) / it.ry);
     if (off < 1.6) most = Math.max(most, it.clear * clamp01((1.25 - off) * 2));

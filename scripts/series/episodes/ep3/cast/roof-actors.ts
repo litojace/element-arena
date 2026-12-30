@@ -183,7 +183,7 @@ export async function createRoofActors(
   };
   /** Whoever a scene tells nothing of its tail holds it as the game does. */
   const withItsTail = (it: Actor): Actor =>
-    it.tail || !hasTail(it.id)
+    it.tail || !hasTail(it.id) || it.without?.includes("tail")
       ? it
       : { ...it, tail: { bends: studio.tails!.ownBends(it.id, it.facing) } };
 

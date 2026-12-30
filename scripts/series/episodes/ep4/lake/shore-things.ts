@@ -251,7 +251,23 @@ function paintTopHat(c: Pen) {
   c.fill(brim);
   inked(c, brim);
 }
-export const paintSnowman = () =>
+/** The snowman's nose, pointing to our right. (props/race-finds.ts wears it.) */
+export const CARROT =
+  "M-3 -121C2 -122.5 14 -119.5 21 -116C13 -114.5 1 -114 -3 -115.5Q-5 -118 -3 -121Z";
+export function paintCarrot(c: Pen) {
+  const nose = shape(CARROT);
+  c.fillStyle = across(
+    c,
+    [-4, 21],
+    [
+      [0, "#ffb055"],
+      [1, "#e0701f"],
+    ],
+  );
+  c.fill(nose);
+  inked(c, nose, SEAM);
+}
+export const paintSnowman = (nose = true) =>
   drawnAt(SNOWMAN_AREA, 7, (c) => {
     heapAt(c, 0, 2, 58, 13);
     twig(
@@ -281,19 +297,8 @@ export const paintSnowman = () =>
       [10, -112.4],
     ] as const)
       coal(c, x, y, 1.5);
-    const nose = shape(
-      "M-3 -121C2 -122.5 14 -119.5 21 -116C13 -114.5 1 -114 -3 -115.5Q-5 -118 -3 -121Z",
-    );
-    c.fillStyle = across(
-      c,
-      [-4, 21],
-      [
-        [0, "#ffb055"],
-        [1, "#e0701f"],
-      ],
-    );
-    c.fill(nose);
-    inked(c, nose, SEAM);
+    if (nose) paintCarrot(c);
+    else coal(c, 3, -118, 1.8);
     paintTopHat(c);
     snowOn(c, [-15, 15], -167, 5, { hangs: 1 });
   });
