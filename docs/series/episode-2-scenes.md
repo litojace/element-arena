@@ -11,7 +11,7 @@ in `scripts/series/episodes/ep2/film/`:
 | Step                        | Tool                                                     |
 | --------------------------- | -------------------------------------------------------- |
 | The small draft             | `draft-cut.mts <out.mp4> <sound.wav> <folder>[@fps]…`    |
-| Film one scene              | `draw-cut.mts <folder> --fps 24 --scene 3`               |
+| Film one scene              | `draw-cut.mts <folder> --fps 30 --scene 3`               |
 | Its cuts, from shot to shot | `check-jumps.mts 14 21` (one shot more at each border)   |
 | Lock it, after the yes      | `lock-scene.mts 3 <folder> <vault> 2026-12-30`           |
 | Join the film               | `join-scenes.mts <out.mp4> <sound.wav> <vault> <folder>` |
@@ -20,6 +20,9 @@ The locks are in `locked-scenes.json`: scene, commit, video, its SHA-256, what
 was planned in it, the day of the yes. The join stops when a locked video was
 swapped, or when a shot's length, a line or a sound in it was changed. Music
 and room tone go on over the borders, so a lock does not hold them.
+
+The film has 30 pictures a second, so a scene to be locked is filmed at 30.
+Tests may be slower.
 
 ## The log
 
@@ -31,15 +34,31 @@ scene is shown for a yes.
 | 1     | 1–7    | small mends | 0     | 0      |     |
 | 2     | 8–14   | small mends | 0     | 0      |     |
 | 3     | 15–20  | small mends | 0     | 0      |     |
-| 4     | 21–26  | drawn       | 0     | 0      |     |
-| 5     | 27–31  | drawn       | 0     | 0      |     |
-| 6     | 32–39  | drawn       | 0     | 0      |     |
-| 7     | 40–43b | drawn       | 0     | 0      |     |
+| 4     | 21–26  | small mends | 0     | 0      |     |
+| 5     | 27–31  | small mends | 0     | 0      |     |
+| 6     | 32–39  | small mends | 0     | 0      |     |
+| 7     | 40–43b | small mends | 0     | 0      |     |
 | 8     | 44–47  | small mends | 0     | 0      |     |
 | 9     | 48–52  | small mends | 0     | 0      |     |
 | 10    | 53–57  | small mends | 0     | 0      |     |
 | 11    | 58–62  | small mends | 0     | 0      |     |
 | 12    | 63–64  | small mends | 0     | 0      |     |
+
+## Faults known, by scene
+
+Seen while the first draft was made; not mended yet.
+
+- **3:** 19, Voltkit bobs up and down much as it trots past; 20, Cindrake's paw
+  trembles at the end.
+- **1 and 2:** small steps of a paw in 5, 7 and 10 when a pose changes.
+- **6:** 37, Cindrake sits in one frame; 39, the box's last frame before the
+  arms.
+- **7:** 43, Cindrake stands in one frame.
+- **8:** 44 at 3.13 s, arm, spoon and face change in one frame; 47 at 1.03 s,
+  the spoon is in the paw and nobody reached for it.
+- **9:** 50, the paws are up to 1.6 cm off the box; 51, Pyranda is cut by the
+  picture's right edge, and has the bag at once.
+- **10:** 56 and 57, Pyranda and Voltkit are hidden behind Cindrake.
 
 ## Actions there are
 

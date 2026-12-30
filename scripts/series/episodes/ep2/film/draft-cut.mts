@@ -2,8 +2,8 @@
  * The whole film small, with scene, shot and time in a corner, to judge its
  * story, places, pace and faces:
  *   npx tsx scripts/series/episodes/ep2/film/draft-cut.mts <out.mp4> <sound.wav> <work folder>[@fps]…
- * Each shot comes from the first folder that has it whole, at 24 pictures a
- * second or as said.
+ * Each shot comes from the first folder that has it whole, at the film's own
+ * pace or at as many pictures a second as said.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
