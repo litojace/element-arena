@@ -31,6 +31,8 @@ interface Seen {
   moved: string[];
   /** How whole the haze was when the page changed, each time. */
   hazeAtChange: number[];
+  /** How much of the new page's card showed over the clouds then. */
+  cardAtChange: number[];
   /** Nothing went anywhere: every animation only faded. */
   resting: boolean;
 }
@@ -38,7 +40,12 @@ interface Seen {
  *  the clouds are whenever the world and the trail change places. */
 const recordFlights = (page: Page) =>
   page.evaluate(() => {
-    const seen: Seen = { moved: [], hazeAtChange: [], resting: true };
+    const seen: Seen = {
+      moved: [],
+      hazeAtChange: [],
+      cardAtChange: [],
+      resting: true,
+    };
     (window as any).__flight = seen;
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (frames, options) {
@@ -71,6 +78,8 @@ const recordFlights = (page: Page) =>
               Number(getComputedStyle(clouds!).opacity)
           : 0,
       );
+      const card = layer.querySelector(".wm-card");
+      seen.cardAtChange.push(card ? Number(getComputedStyle(card).opacity) : 1);
     }).observe(layer, { childList: true });
   });
 const seenFlights = (page: Page) =>
@@ -118,8 +127,9 @@ test("the way in and the way out change the page behind the clouds", async ({
   await press(page, "[data-wm-back]");
   await landed(page, "world");
   expect(await leftOver(page)).toBe(0);
-  const { moved, hazeAtChange } = await seenFlights(page);
+  const { moved, hazeAtChange, cardAtChange } = await seenFlights(page);
   expect(hazeAtChange).toEqual([1, 1]);
+  expect(cardAtChange).toEqual([0, 0]);
   expect(new Set(moved)).toEqual(
     new Set(["opacity", "transform", "translate"]),
   );
@@ -166,7 +176,8 @@ test("Reduce motion only fades, through the same clouds", async ({ page }) => {
   await landed(page, "trail");
   await press(page, "[data-wm-back]");
   await landed(page, "world");
-  const { hazeAtChange, resting } = await seenFlights(page);
+  const { hazeAtChange, cardAtChange, resting } = await seenFlights(page);
   expect(hazeAtChange).toEqual([1, 1]);
+  expect(cardAtChange).toEqual([0, 0]);
   expect(resting).toBe(true);
 });

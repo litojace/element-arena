@@ -223,6 +223,15 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     });
   }
 
+  /** What `start` sets going, waiting at its first frame. */
+  function held(start: () => void) {
+    const before = running.length;
+    start();
+    const waiting = running.slice(before);
+    for (const a of waiting) a.pause();
+    return waiting;
+  }
+
   /** Reduce motion: the clouds as they are half way, fading in and out. */
   function hold() {
     clouds.haze.style.opacity = "1";
@@ -249,6 +258,12 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     leaving = false;
     // Clouds over the new page (a redraw empties the layer).
     layer.append(clouds.root);
+    // What lands is held where it comes from: over the clouds it would show
+    // whole while the paintings load, then start again from nothing.
+    const landing = held(() => {
+      if (still) panels(false, STILL.landing);
+      else page(HALF, end, LANDING.ms, LANDING.easing);
+    });
     await Promise.race([
       ready,
       new Promise((r) => setTimeout(r, READY_WAIT_MS)),
@@ -257,13 +272,9 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     await frame();
     await frame();
     if (over) return;
-    if (still) {
-      panels(false, STILL.landing);
-      await fade(1, 0, STILL.landing);
-    } else {
-      page(HALF, end, LANDING.ms, LANDING.easing);
-      await through(HALF, end, LANDING.ms, LANDING.easing);
-    }
+    for (const a of landing) a.play();
+    if (still) await fade(1, 0, STILL.landing);
+    else await through(HALF, end, LANDING.ms, LANDING.easing);
     cancel();
   }
   // A cancelled animation's `finished` rejects: the flight was called off.
