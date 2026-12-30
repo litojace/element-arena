@@ -299,3 +299,5 @@ Looked at: the whole clip at 4 pictures a second; the leap at 20, Voltkit coming
 **Tails:** Cindrake's lies on floor and bench and turns along; Voltkit's stands up beside it in 47. **Border 43b to 44:** right now.
 
 **The question on 55 to 56** (Cindrake 0.9 further to the right at the cut): yes. The view turns by a quarter, nobody can measure that. Three conditions: the order from left to right stays; the empty spoon stays in the same paw, hanging; and it is already walking in the first picture of 56, so that the way belongs to its steps. Nobody else moves at that cut.
+
+**The new rule, looked at once more for scenes 6 to 8** (everything on the bench is there in the close shot too): 32, 34, 39, 41, 42b, 43 and 44 to 47 side by side. Bag, small cake and cake box are in every one of them that shows this end of the bench, in the same order; in 47 the bag goes behind Voltkit. The spoon lies where it was put, and the half nut stays on the cake. Nothing is missing.
