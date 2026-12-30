@@ -20,6 +20,7 @@ WHITE = "#f3ecdc"
 SPOTS = (
     (4.35, "bed"), (6.05, "arbor"), (7.75, "bed"), (9.55, "sun"), (11.25, "bed"), (13.05, "bird"), (14.50, "bed"),
     (16.00, "arbor"), (18.55, "bed"), (22.40, "sun"), (25.30, "bed"), (28.40, "arbor"), (34.90, "bed"), (39.60, "bird"),
+    (51.30, "bed"), (53.20, "arbor"), (55.10, "bed"), (57.00, "sun"),
 )
 # Half the room a tall one takes from the park's far row, which stands behind it.
 ROOM = {"arbor": 0.68, "sun": 0.40, "bird": 0.42}
