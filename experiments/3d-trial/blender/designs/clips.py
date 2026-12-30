@@ -5,7 +5,7 @@ from scipy.spatial.transform import Rotation as R
 from voltkit import clips as first, shape as first_shape
 from voltkit.clips import FPS, Clip, Skeleton
 
-from . import rig
+from . import rig, stance
 
 # (version A's value, his) by channel, straight lines between: arms hang nearer his sides, never up into
 # his cheeks, his short forearms fold less, his short legs swing less far under a low
@@ -46,5 +46,8 @@ def clips():
     return [_own(c) for c in first.clips()]
 
 
-def sampler(body):
-    return lambda clip: first.sample(clip, body)
+def sampler(body, sh):
+    """A clip's frames on his bones; one with toes also stands and pushes off on them."""
+    if "toesR" not in body.bones:
+        return lambda clip: first.sample(clip, body)
+    return lambda clip: stance.plant(first.sample(clip, body), sh, body.bones)

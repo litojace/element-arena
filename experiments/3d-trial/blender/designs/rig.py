@@ -11,6 +11,9 @@ WHOLE = {"pad": "head", "rim": "head", "glass": "head", "screw": "head", "bridge
          "tuft": "head", "fluff": "head", "eye": "head", "mouth": "head", "collar": "chest", "cap": "tail5", "orb": "tail5"}
 
 
+BALL = -0.125  # how far in front a foot bends at its ball
+
+
 def _pair(name, parent, at, own_side=False):
     """A bone and its mirror image; own_side: its parent has a side too."""
     at = np.asarray(at, float)
@@ -43,6 +46,7 @@ def bones(sh):
         **{k: v for n, (root, _, _) in (sh.hand.digits if sh.hand else {}).items() for k, v in _pair(n, "hand", sh.from_hand(root), True).items()},
         **_pair("leg", "hips", hip),
         **_pair("foot", "leg", (l.apart, 0.02, 0.085), True),
+        **(_pair("toes", "foot", (l.apart, BALL, 0.045), True) if l.toes else {}),
         **_pair("wing", "chest", (0.15, 0.17, 0.4)),
         "scarf": ("chest", (0, -0.2, d.scarf.turns[0][0] - 0.03)),
         "tail1": ("hips", (0.05, 0.19, 0.16)),
@@ -55,7 +59,8 @@ def _segments(sh):
     l, (w, _, _) = sh.d.limbs, sh.d.belly
     out = [("hips", np.array([0, 0, 0.18]), np.array([0, 0, 0.27]), w * 0.92), ("chest", np.array([0, 0, 0.37]), np.array([0, 0.01, 0.46]), w * 0.8)]
     elbow, tip = (sh.shoulder + sh.wrist) / 2, sh.wrist + sh.arm_way * 0.05
-    foot = [l.apart, 0.03, 0.07], [l.apart, -0.12, 0.06]
+    # To the tips of his toes: beyond its bone's end they would follow his hips.
+    foot = [l.apart, 0.03, 0.07], (sh.toe(0) if l.toes else [l.apart, -0.12, 0.06])
     for t in "RL":
         side = lambda *ps, t=t: [np.asarray(p, float) * (1 if t == "R" else MIRROR) for p in ps]
         out += limb([b + t for b in ("arm", "fore", "hand")], *side(sh.shoulder + sh.arm_way * 0.03, elbow, sh.wrist, tip), radii=(l.arm, l.arm * 1.02, l.mitt))
@@ -65,13 +70,16 @@ def _segments(sh):
     return out + limb(["tail1", "tail1", "tail2", "tail3", "tail4", "tail5"][: len(line) - 1], *line, radii=fat[1:])
 
 
-def _with_fingers(V, sh, names, W):
-    """Each finger's skin goes with its own bone: the softening above would web them together."""
+def _with_digits(V, sh, names, W):
+    """Toes go with the front of a foot, and each finger's skin goes with its own bone: the softening above would web them together."""
     for s, t in ((1, "R"), (-1, "L")):
         for n, k in sh.hand.follows(sh.in_hand(V * [s, 1, 1])).items():
             k = k * (V[:, 0] * s > 0)
             W = W * (1 - k[:, None])
             W[:, names.index(n + t)] += k
+        foot, front = names.index("foot" + t), step(BALL + 0.022, BALL - 0.022, V[:, 1])
+        W[:, names.index("toes" + t)] = W[:, foot] * front
+        W[:, foot] *= 1 - front
     return W
 
 
@@ -94,7 +102,7 @@ def weights(part, sh, names):
     elif name == "body":
         by_distance(V, _segments(sh), put)
         W = soften(part, W / W.sum(axis=1, keepdims=True), 9)
-        return _with_fingers(V, sh, names, W) if sh.hand else W
+        return _with_digits(V, sh, names, W) if sh.hand else W
     elif name in ("kerchief", "bolt"):
         w = step(0.43, 0.3, V[:, 2])
         put("scarf", w)

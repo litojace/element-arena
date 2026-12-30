@@ -57,7 +57,7 @@ def main():
         bones, names = export.armature(skeleton.bones), skeleton.names
         for ob, parts in ((body, model.parts), (face, decals)):
             export.skin(ob, bones, np.concatenate([rig.weights(p, sh, names) for p in parts]), names)
-        export.animate(bones, clips.clips(), clips.sampler(skeleton), names, clips.FPS)
+        export.animate(bones, clips.clips(), clips.sampler(skeleton, sh), names, clips.FPS)
         export.glb(OUT + ".glb", [bones, body, face], animated=True)
     else:
         export.glb(OUT + ".glb", [body, face])

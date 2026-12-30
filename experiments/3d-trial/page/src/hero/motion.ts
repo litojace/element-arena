@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { ClipName, HeroModel } from "./model";
 
-const LOWER = /^(root|hips|leg|foot|tail)/;
+const LOWER = /^(root|hips|leg|foot|toes|tail)/;
 /** Clips that need the whole body, legs too, whatever he was doing. */
 const WHOLE = new Set<ClipName>(["storm", "victory", "hit"]);
 
