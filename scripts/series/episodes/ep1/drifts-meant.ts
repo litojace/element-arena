@@ -13,23 +13,23 @@ export interface DriftMeant {
 }
 const DRIFTS_MEANT: readonly DriftMeant[] = [
   {
-    ...{ who: "pyranda", from: 59, to: 61.7, most: 0.09 },
+    ...{ who: "pyranda", from: 59.8, to: 62.5, most: 0.09 },
     why: "out of the picture, on his way to where he is seen next",
   },
   {
-    ...{ who: "voltkit", from: 79.3, to: 80.2, most: 0.86 },
+    ...{ who: "voltkit", from: 80.1, to: 81, most: 0.86 },
     why: "in the air: down from the beam, only his tail to be seen",
   },
   {
-    ...{ who: "voltkit", from: 101, to: 101.2, most: 0.13 },
+    ...{ who: "voltkit", from: 101.8, to: 102, most: 0.13 },
     why: "turns round at full speed, facing us for five frames",
   },
   {
-    ...{ who: "voltkit", from: 144.9, to: 148.3, most: 0.15 },
+    ...{ who: "voltkit", from: 145.7, to: 149.1, most: 0.15 },
     why: "edges away from that box on his seat",
   },
   {
-    ...{ who: "pyranda", from: 144.9, to: 148.3, most: 0.22 },
+    ...{ who: "pyranda", from: 145.7, to: 149.1, most: 0.22 },
     why: "sits down, a little nearer to the others",
   },
 ];

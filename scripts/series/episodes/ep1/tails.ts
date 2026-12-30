@@ -215,5 +215,5 @@ export const TIPS_COVERED = [
  *  out of the picture on the left, and its bead comes half into it. (Let stand
  *  by the coordinator: a tail, and no more of anybody, may run out there.) */
 export const TIPS_AT_EDGE = [
-  { who: "voltkit", from: 142.1, to: 143.8 },
+  { who: "voltkit", from: 142.9, to: 144.6 },
 ] as const;

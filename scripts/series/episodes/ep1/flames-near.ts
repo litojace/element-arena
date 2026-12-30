@@ -17,11 +17,11 @@ const FLAMES_NEAR: readonly FlameNear[] = [
     why: "he pulls his tail in behind his back before he ducks",
   },
   {
-    ...{ who: "pyranda", from: 34.4, to: 37.1, most: 12.5 },
+    ...{ who: "pyranda", from: 35.2, to: 37.9, most: 12.5 },
     why: "whole beside his head, and out of the picture as he steps off",
   },
   {
-    ...{ who: "pyranda", from: 127.1, to: 130.5, most: 36 },
+    ...{ who: "pyranda", from: 127.9, to: 131.3, most: 36 },
     why: "off the number behind him; held out as a lamp once it gets dark",
   },
 ];

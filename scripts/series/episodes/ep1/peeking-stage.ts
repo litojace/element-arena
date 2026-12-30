@@ -1,6 +1,4 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
-import { BOX_AT } from "../../props/furniture";
-import { onTable } from "./box-views";
 import type { TailPose } from "../../engine/tail-chain";
 import { swaying } from "../../engine/tail-poses";
 import type { Part } from "../../../../apps/client/src/animation/assets";
@@ -18,20 +16,27 @@ import { LISTENS } from "../../props/lid-poses";
 import type { OverTheLid } from "../../props/over-the-lid";
 import { bagBeside } from "./dropped-bag";
 import { MOSSLOTH } from "./first-knock-stage";
-import { ALONG, lettersAt } from "./letters-on-table";
+import {
+  ALONG,
+  BALLS_X,
+  BOX_SEEN,
+  BOX_STANDS,
+  LETTERS_STAND,
+  NUT_LIES,
+} from "./on-the-table";
 import { PEEK } from "./peeking";
 
 const FEET = 612;
-/** The nut's way over the table: a paw starts it, and it slides on alone to
- *  the foot of the box. */
+/** The nut's way over the table: a paw starts it, and it slides on a little
+ *  to the foot of the letters. */
 const NUT = {
   from: { x: 710, y: 567 },
   pushed: { x: 703, y: 568 },
-  to: { x: 663, y: 574 },
+  to: NUT_LIES,
 } as const;
 /** Wound up right by the table, so that a paw gets over it; and as it sits
  *  there, once it is out of its tail. */
-const PYRANDA_X = { wound: 756, sits: 772 } as const;
+const PYRANDA_X = { wound: BALLS_X, sits: 772 } as const;
 /** How far it has come out of the ball. */
 const unrolls = (t: number) => ease(t, ...PEEK.unrolls);
 const isOut = (t: number) => t >= PEEK.unrolls[1];
@@ -45,7 +50,7 @@ function overLid(t: number): OverTheLid {
   const stops = bump(t, 8, 8.6);
   return {
     ...LISTENS,
-    box: LISTENS.box + ALONG,
+    box: BOX_STANDS.x,
     body: {
       ...LISTENS.body,
       soles: { ...LISTENS.body.soles, x: LISTENS.body.soles.x + ALONG },
@@ -92,7 +97,7 @@ function comingDown(t: number): Placed {
 function placedAt(t: number): Placed[] {
   const found: Placed = {
     id: "voltkit",
-    x: 600 + ALONG,
+    x: 615,
     y: 578,
     tall: tallAt(578),
     shadow: false,
@@ -104,7 +109,6 @@ function placedAt(t: number): Placed[] {
     {
       id: "mossloth",
       ...MOSSLOTH,
-      x: MOSSLOTH.x - ALONG,
       before: false,
       shadow: true,
       arms: [arm("armL", posesOf("mossloth").side.farHangs)],
@@ -228,8 +232,6 @@ const mossloth = (t: number): Acting => ({
   },
 });
 
-const BOX_SEEN = onTable({ x: LISTENS.box + ALONG, y: BOX_AT.y }, 0);
-
 export const peekingFilm = (script: SceneScript): SceneFilm => ({
   script,
   open: (studio) =>
@@ -241,7 +243,7 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
         hop: 0,
         tip: 0,
         lid: 0,
-        x: LISTENS.box + ALONG,
+        x: BOX_STANDS.x,
         view: BOX_SEEN,
       }),
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
@@ -249,7 +251,7 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       peekAt: (t) =>
         1 - ease(t, PEEK.unrolls[0] - 0.13, PEEK.unrolls[0] - 0.02),
       nutAt,
-      postAt: lettersAt,
+      postAt: () => LETTERS_STAND,
       snapsAt: (t) =>
         t < PEEK.toEar
           ? []

@@ -17,6 +17,7 @@ import { secondStepFilm } from "./second-step-stage";
 import { settingOutFilm } from "./setting-out-stage";
 import { slothTimeFilm } from "./sloth-time-stage";
 import { slowDayFilm } from "./slow-day-stage";
+import { theBoxAloneFilm } from "./the-box-alone-stage";
 import { theEyeFilm } from "./the-eye-stage";
 import { EARLIER } from "./time-card";
 
@@ -30,6 +31,7 @@ const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
     }),
   "ep1-time-card": (script) => timeCardFilm(script, EARLIER),
   "ep1-slow-day": slowDayFilm,
+  "ep1-the-box-alone": theBoxAloneFilm,
   "ep1-at-the-door": atTheDoorFilm,
   "ep1-first-knock": firstKnockFilm,
   "ep1-peeking": peekingFilm,

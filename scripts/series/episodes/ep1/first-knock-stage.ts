@@ -1,6 +1,11 @@
 /** Where everyone stands in the first knock, and what they do. */
-import { POST_BY_BOX } from "./letters-on-table";
-import { onTable } from "./box-views";
+import {
+  BALLS_X,
+  BOX_SEEN,
+  BOX_STANDS,
+  LETTERS_STAND,
+  MOSSLOTHS_X,
+} from "./on-the-table";
 import { PAWS_ON_LID, pawsOnLid } from "./paws-on-lid";
 import { movedTail, swung } from "../../engine/tail-moves";
 import { FIRST_KNOCK_TAILS } from "./tails";
@@ -17,7 +22,7 @@ import { bump, ease, mix, startle, unsure } from "../../engine/time";
 import type { TailLight } from "../../props/tail-lights";
 import { jumpDust, jumping, type Jump } from "../../props/box-jump";
 import { CLINGS, type Cling } from "../../props/cling";
-import { BOX_AT, POLE, TABLE } from "../../props/furniture";
+import { POLE, TABLE } from "../../props/furniture";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { BEATS, FIRST_KNOCK } from "./first-knock";
@@ -33,15 +38,15 @@ const [reply1, reply2] = BEATS.replies;
 
 /** Mossloth, on the floor behind the table's left end: its mouth is clear
  *  of the box, whose side is in reach when it leans in. */
-export const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
+export const MOSSLOTH = { x: MOSSLOTHS_X, y: 563, tall: tallAt(566) } as const;
 /** While we are close and it speaks, it is a little further from the box, so
  *  that its whole mouth is clear. (Between two cuts; from there its paw would not
  *  reach.) */
 const isClose = (t: number) => t >= BEATS.toMossloth && t < BEATS.toWide;
-const mosslothsX = (t: number) => MOSSLOTH.x - (isClose(t) ? 20 : 0);
+const mosslothsX = (t: number) => MOSSLOTH.x - (isClose(t) ? 26 : 0);
 /** Pyranda, a step back from the box, and half of it nearer again before the
  *  wide picture shows him. */
-const PYRANDA = { x: 738, back: 34, stays: 18 } as const;
+const PYRANDA = { x: 738, back: 34, stays: BALLS_X - 738 } as const;
 const pyrandasX = (t: number) =>
   PYRANDA.x +
   PYRANDA.back * ease(t, ...BEATS.shrinks) -
@@ -61,8 +66,7 @@ const shrinksGait = (t: number) =>
         "left",
       )
     : undefined;
-const BOX_SEEN = onTable(BOX_AT, 12),
-  onTheLid = pawsOnLid(BOX_AT, BOX_SEEN, PAWS_ON_LID.table);
+const onTheLid = pawsOnLid(BOX_STANDS, BOX_SEEN, PAWS_ON_LID.table);
 /** Voltkit's paws are on the lid, till it jumps under them. */
 function voltkitsArms(t: number): ArmPose[] {
   if (t < BEATS.knock) return onTheLid();
@@ -85,17 +89,16 @@ const hungAt = (t: number): Placed => ({
   before: false,
   shadow: false,
 });
-/** (Where he stood when it went dark.) */
-const WOUND_X = PYRANDA.x + PYRANDA.stays;
 const WOUND: Placed = {
   id: "pyranda",
-  x: WOUND_X,
+  // (Where he stood when it went dark.)
+  x: BALLS_X,
   y: FEET,
   tall: tallAt(FEET),
   wound: true,
   before: true,
   shadow: true,
-  holds: bagBeside(WOUND_X),
+  holds: bagBeside(BALLS_X),
 };
 function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
@@ -105,7 +108,7 @@ function placedAt(t: number): Placed[] {
       : {
           // On a stump behind the table, to see over the box.
           id: "voltkit",
-          x: 604,
+          x: BOX_STANDS.x + 4,
           y: TABLE.top - 50,
           tall: tallAt(578),
           before: false,
@@ -380,11 +383,11 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: (t) => ({ ...jumping(t, JUMPS), view: BOX_SEEN }),
+      boxAt: (t) => ({ ...jumping(t, JUMPS), x: BOX_STANDS.x, view: BOX_SEEN }),
       dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt,
       emberAt,
-      postAt: () => POST_BY_BOX,
+      postAt: () => LETTERS_STAND,
       tailLightAt,
       flashAt,
       staticAt,

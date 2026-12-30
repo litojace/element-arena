@@ -15,7 +15,7 @@ const COVERED: readonly CoveredOnPurpose[] = [
     why: "that arm is behind the nut bag; only its outer line is to be seen",
   },
   {
-    ...{ from: 77.9, to: 85.2, who: "pyranda", limb: "armL folded in" },
+    ...{ from: 78.7, to: 86, who: "pyranda", limb: "armL folded in" },
     why: "he is a ball: his tail is wound round all of him but eye and feet",
   },
 ];

@@ -13,6 +13,7 @@ import { OPENS, SETTING_OUT } from "./setting-out";
 import { SLOTH_TIME } from "./sloth-time";
 import { SLOW, SLOW_DAY } from "./slow-day";
 import { TIME_CARD } from "./time-card";
+import { BOX_ALONE, THE_BOX_ALONE } from "./the-box-alone";
 import { THE_EYE } from "./the-eye";
 import type { SpokenWords } from "../../engine/lip-sync";
 import { withSounds, type Take } from "../../engine/speech";
@@ -30,9 +31,10 @@ const PARTS: readonly Part[] = [
   whole(TIME_CARD),
   // The knock is seen at the door, then in the three of them.
   { scene: SLOW_DAY, from: SLOW.opens, to: SLOW.knock },
-  { scene: AT_THE_DOOR, from: 0, to: AT_DOOR.toLatch },
+  { scene: THE_BOX_ALONE, from: 0, to: BOX_ALONE.toLatch },
   { scene: SLOW_DAY, from: SLOW.knock, to: SLOW.seconds },
-  { scene: AT_THE_DOOR, from: AT_DOOR.toLatch, to: AT_DOOR.seconds },
+  { scene: THE_BOX_ALONE, from: BOX_ALONE.toLatch, to: BOX_ALONE.seconds },
+  { scene: AT_THE_DOOR, from: AT_DOOR.together, to: AT_DOOR.seconds },
   // It begins at the window, before its own first second.
   { scene: FIRST_KNOCK, from: BEATS.opens, to: BEATS.seconds },
   whole(PEEKING),

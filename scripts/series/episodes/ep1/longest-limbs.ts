@@ -3,7 +3,7 @@
 const LONGEST = 1.1;
 const A_HAIR_LONGER = [
   {
-    ...{ who: "voltkit", limb: "legR", from: 64.6, to: 75.7, longest: 1.11 },
+    ...{ who: "voltkit", limb: "legR", from: 65.4, to: 76.5, longest: 1.11 },
     // Not how he is meant to hang: an older film of this scene had 1.089, and
     // what made it 1.107 was not traced. Looked at up close, and nobody can see
     // it; let stand by the coordinator (30 Dec). Every arm keeps to LONGEST.

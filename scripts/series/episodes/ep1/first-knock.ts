@@ -6,6 +6,7 @@ import type { CharacterId } from "@arena/shared";
 import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 import type { Line } from "../../engine/speech";
+import { TABLE_SEEN } from "./on-the-table";
 
 /** The moments the scene turns on, in seconds. */
 export const BEATS = {
@@ -13,7 +14,7 @@ export const BEATS = {
    *  Then the camera comes down to the three round the box. */
   opens: -1.3,
   flash: -0.65,
-  thunder: 0.05,
+  thunder: -0.47,
   comesDown: [0.25, 2.05],
   asks: 2.2,
   /** Pyranda's smile, once it has said so: nobody believes it. */
@@ -154,12 +155,12 @@ export const FIRST_KNOCK: SceneScript = {
     },
     { at: BEATS.asks, until: 6.1, view: { x: 617, y: 452, zoom: 2.55 } },
     // (Pyranda's nose stays out of the picture, on the right.)
-    cut(BEATS.toMossloth, { x: 548, y: 485, zoom: 3.6 }),
+    cut(BEATS.toMossloth, { x: 533, y: 485, zoom: 3.6 }),
     {
       at: BEATS.toMossloth,
       until: BEATS.toWide,
       // (And he is still beyond it as he creeps back.)
-      view: { x: 535, y: 485, zoom: 3.68 },
+      view: { x: 520, y: 485, zoom: 3.68 },
     },
     // Wide again, and nothing moves: then it knocks.
     cut(BEATS.toWide, { x: 640, y: 446, zoom: 2.6 }),
@@ -175,12 +176,9 @@ export const FIRST_KNOCK: SceneScript = {
       until: BEATS.toTable,
       view: { x: 705, y: 223, zoom: 4.14 },
     },
-    {
-      at: BEATS.toTable,
-      until: BEATS.toTable,
-      view: { x: 640, y: 462, zoom: 2.58 },
-    },
-    { at: 17, until: 21, view: { x: 640, y: 460, zoom: 2.62 } },
+    // Still, and the same as after the next scene's close one: what stands on the
+    // table is then as large, and at the same place in the picture.
+    cut(BEATS.toTable, TABLE_SEEN),
   ],
   soundWords: [
     {

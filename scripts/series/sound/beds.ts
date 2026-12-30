@@ -7,6 +7,7 @@ import type { SceneScript, Sound, Stretch } from "../engine/scene";
 import { fromDb, samples } from "./dsp";
 import { makeSound } from "./foley";
 import { dipsUnder, eachGain, lowerAt, type Dip, type Talk } from "./give-way";
+import { holdPeaks } from "./hold-peaks";
 import { isNature, natureSound } from "./nature";
 
 interface Level {
@@ -65,6 +66,9 @@ interface Run {
   risesFor: number;
   /** So much lower under a voice, in dB, if not as its kind is. */
   under?: number;
+  rolls?: Sound["rolls"];
+  /** No peak of it over this, in dBFS. */
+  peaks?: number;
   /** How loud it is from when. */
   loud: { from: number; k: number }[];
 }
@@ -82,6 +86,8 @@ function runsOf(sounds: readonly Sound[]): Run[] {
     loud: k = 1,
     risesFor = EDGE_S,
     under,
+    peaks,
+    rolls,
   } of sounds) {
     // A scene cut off right at its bed's end leaves nothing of it.
     if (!isBed(kind) || lasts === 0) continue;
@@ -93,7 +99,16 @@ function runsOf(sounds: readonly Sound[]): Run[] {
       goesOn.to = Math.max(goesOn.to!, to);
       goesOn.loud.push({ from: at, k });
     } else
-      runs.push({ kind, at, to, risesFor, under, loud: [{ from: at, k }] });
+      runs.push({
+        kind,
+        at,
+        to,
+        risesFor,
+        under,
+        peaks,
+        rolls,
+        loud: [{ from: at, k }],
+      });
   }
   return runs;
 }
@@ -106,6 +121,15 @@ function loudAt({ at, to, risesFor, loud }: Run, t: number) {
     to === undefined ? Infinity : (to - t) / EDGE_S,
   );
   return k * Math.max(0, Math.min(1, edge));
+}
+/** How much louder it is made so long after its start, in dB. */
+function rolledAt(rolls: Run["rolls"], after: number) {
+  if (!rolls) return 0;
+  const next = rolls.findIndex((mark) => mark.after > after);
+  if (next < 0) return rolls.at(-1)!.db;
+  if (next === 0) return rolls[0].db;
+  const [a, b] = [rolls[next - 1], rolls[next]];
+  return a.db + ((b.db - a.db) * (after - a.after)) / (b.after - a.after);
 }
 /** A bed as it is, for each ear. */
 function soundOf(kind: Bed, at: number, lasts?: number) {
@@ -126,12 +150,19 @@ export function layBeds(
     const start = samples(at),
       made = fromDb(BEDS[kind].loud);
     const gainAt = (t: number) =>
-      made * loudAt(run, at + t) * fromDb(-lowerAt(dips, at + t));
-    ears.forEach((ear, side) =>
-      eachGain(ear.length, gainAt, (i, gain) => {
-        if (start + i < into[side].length)
-          into[side][start + i] += ear[i] * gain;
-      }),
-    );
+      made *
+      loudAt(run, at + t) *
+      fromDb(rolledAt(run.rolls, t) - lowerAt(dips, at + t));
+    const heard = ears.map((ear) => {
+      const as = new Float32Array(ear.length);
+      eachGain(ear.length, gainAt, (i, gain) => (as[i] = ear[i] * gain));
+      return as;
+    });
+    if (run.peaks !== undefined) holdPeaks(heard, run.peaks);
+    heard.forEach((ear, side) => {
+      const rest = into[side].length - start;
+      for (let i = 0; i < ear.length && i < rest; i++)
+        into[side][start + i] += ear[i];
+    });
   }
 }

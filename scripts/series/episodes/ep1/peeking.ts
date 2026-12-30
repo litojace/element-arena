@@ -1,6 +1,7 @@
 /** Episode 1, by the ember: nobody opens it, and nobody leaves it alone. */
 import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
+import { TABLE_SEEN } from "./on-the-table";
 
 export const PEEK = {
   /** One chestnut over the table, and the paw back into the fur. */
@@ -80,7 +81,7 @@ export const PEEKING: SceneScript = {
     { at: 0, until: 0, view: { x: 773, y: 516, zoom: 5.5 } },
     { at: 0, until: PEEK.toEar, view: { x: 773, y: 517, zoom: 5.6 } },
     // And back out, all of them whole: it stays so to the end.
-    cut(PEEK.toEar, { x: 642, y: 462, zoom: 2.4 }),
+    cut(PEEK.toEar, TABLE_SEEN),
   ],
   soundWords: [],
   sounds: [

@@ -20,6 +20,11 @@ export interface Sound<Kind extends string = string> {
   /** One behind the picture: so much lower under a voice, in dB, where it is
    *  louder than its kind and the words are not to be. */
   under?: number;
+  /** So much louder than it is made, in dB, so long after its start, and evenly
+   *  from one of these to the next: thunder that rolls on. */
+  rolls?: readonly { after: number; db: number }[];
+  /** And no peak of it is over this, in dBFS: those few are held down. */
+  peaks?: number;
   /** Steps: when each foot comes down, in seconds from `at`, as the picture has
    *  it (check-step-sounds.mts reads them off it). */
   lands?: readonly number[];

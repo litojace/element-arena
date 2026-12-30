@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  AT_THE_DOOR,
-  AT_DOOR,
-} from "../../scripts/series/episodes/ep1/at-the-door";
+  BOX_ALONE,
+  THE_BOX_ALONE,
+} from "../../scripts/series/episodes/ep1/the-box-alone";
 import { NINE, NINE_IT_IS } from "../../scripts/series/episodes/ep1/nine";
 import { SITS } from "../../scripts/series/episodes/ep1/the-road";
 import { PEEK, PEEKING } from "../../scripts/series/episodes/ep1/peeking";
@@ -35,8 +35,8 @@ describe("whoever was there stays, or is seen to go", () => {
 
 describe("the streak out of the door", () => {
   const dash: Dash = {
-    from: AT_DOOR.dashes[0],
-    to: AT_DOOR.dashes[1],
+    from: BOX_ALONE.dashes[0],
+    to: BOX_ALONE.dashes[1],
     by: [
       { x: 0, y: 100 },
       { x: 10, y: 70 },
@@ -47,7 +47,7 @@ describe("the streak out of the door", () => {
     ...{ color: "#fff", shine: "#fff", ink: "#000" },
   };
   it("is gone by the cut, and none is there before it", () => {
-    expect(AT_THE_DOOR.cuts).toContain(dash.to);
+    expect(THE_BOX_ALONE.seconds).toBe(dash.to);
     expect(streakAt(dash, dash.from)).toEqual([]);
     expect(streakAt(dash, dash.to)).toEqual([]);
   });

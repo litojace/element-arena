@@ -4,26 +4,9 @@ import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 
 export const AT_DOOR = {
-  /** The one knock: the whole door shakes. The film then shows the three of
-   *  them, and comes back at `toLatch`. */
-  knock: 0.2,
-  toLatch: 1.3,
-  /** The wind shakes it, twice; the second time the old latch jumps out. */
-  gusts: [
-    [1.4, 2],
-    [2.25, 3.05],
-  ],
-  slips: 2.85,
-  /** Cuts: to the whole door, back to it with all three, in on the tag, to
-   *  Voltkit and Mossloth, to the ten, to the wet step, and to all three. */
-  wide: 3.4,
-  opens: [3.55, 5.55],
-  /** The picture goes down to the box, and stays with it. */
-  down: [5.35, 6.35],
-  lightning: 6.55,
-  thunder: 7.15,
-  /** Voltkit is off the table and out past the box: a streak, no more. */
-  dashes: [7.6, 7.9],
+  /** It begins on the cut from the box alone (the-box-alone.ts). The next cuts: in
+   *  on the tag, to Voltkit and Mossloth, to the ten, to the wet step, and to all
+   *  three. */
   together: 7.9,
   toLabel: 10.4,
   toTag: 13.1,
@@ -70,9 +53,6 @@ export const AT_THE_DOOR: SceneScript = {
   seconds: AT_DOOR.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
   cuts: [
-    AT_DOOR.toLatch,
-    AT_DOOR.wide,
-    AT_DOOR.together,
     AT_DOOR.toLabel,
     AT_DOOR.toTag,
     AT_DOOR.toVoltkit,
@@ -133,7 +113,7 @@ export const AT_THE_DOOR: SceneScript = {
   faces: {
     voltkit: [
       // Eyes like stars; then very sure of itself.
-      { from: 0, mood: "normal" },
+      { from: AT_DOOR.together, mood: "normal" },
       { from: AT_DOOR.toVoltkit, mood: "determined", gaze: "down" },
       { from: 15.15, mood: "normal" },
       { from: 16.6, mood: "happy" },
@@ -152,26 +132,11 @@ export const AT_THE_DOOR: SceneScript = {
       { from: 24.85, mood: "normal" },
     ],
     pyranda: [
-      { from: 0, mood: "surprised" },
+      { from: AT_DOOR.together, mood: "surprised" },
       { from: 10.2, mood: "worried" },
     ],
   },
   camera: [
-    cut(0, { x: 606, y: 452, zoom: 3 }),
-    cut(AT_DOOR.toLatch, { x: 684, y: 436, zoom: 7 }),
-    {
-      at: AT_DOOR.toLatch,
-      until: AT_DOOR.wide - 0.1,
-      view: { x: 688, y: 434, zoom: 7.7 },
-    },
-    cut(AT_DOOR.wide, { x: 600, y: 474, zoom: 2.75 }),
-    { at: AT_DOOR.wide, until: 5.3, view: { x: 600, y: 486, zoom: 2.9 } },
-    {
-      at: AT_DOOR.down[0],
-      until: AT_DOOR.down[1],
-      view: { x: 625, y: 535, zoom: 6 },
-    },
-    { at: 6.4, until: 7.8, view: { x: 625, y: 537, zoom: 6.2 } },
     cut(AT_DOOR.together, { ...CUSTOMER, zoom: 3.64 }),
     { at: AT_DOOR.together, until: AT_DOOR.toLabel, view: CUSTOMER },
     cut(AT_DOOR.toLabel, { ...LABEL, zoom: 3.34 }),
@@ -198,51 +163,19 @@ export const AT_THE_DOOR: SceneScript = {
     { at: AT_DOOR.toLift + 0.7, until: AT_DOOR.toLift + 2.3, view: GRAB },
   ],
   soundWords: [
-    {
-      text: "KNOCK",
-      from: AT_DOOR.knock,
-      to: AT_DOOR.toLatch,
-      y: 700,
-      sound: { x: 540, size: 176, tilt: -0.06 },
-    },
-    {
-      text: "clack",
-      from: AT_DOOR.slips,
-      to: AT_DOOR.wide,
-      y: 560,
-      sound: { x: 470, size: 96, tilt: -0.1 },
-    },
-    {
-      text: "creeeak",
-      from: 3.85,
-      to: 5.35,
-      y: 430,
-      sound: { x: 560, size: 100, tilt: -0.08 },
-    },
     ...AT_DOOR.dots.map((from, i) => ({
       ...{ text: ".", from, to: AT_DOOR.dotsGo, y: 352 },
       sound: { x: 552 + (i - 1) * 64, size: 180, tilt: 0, edge: 18 },
     })),
   ],
   sounds: [
-    { kind: "rain", at: 0, for: AT_DOOR.toLatch, loud: 0.9 },
-    { kind: "door-knock", at: AT_DOOR.knock, loud: 1.2 },
-    { kind: "rain", at: AT_DOOR.toLatch, for: 2.3, loud: 0.9 },
-    { kind: "rain", at: 3.55, for: AT_DOOR.seconds - 3.55, loud: 1.25 },
-    { kind: "wind", at: 1.3, for: 7 },
-    // Nobody is there; until somebody springs up.
-    { kind: "thin-note", at: 1.4, for: AT_DOOR.together - 0.1 - 1.4 },
-    ...AT_DOOR.gusts.map(([from, to]) => ({
-      kind: "door-rattle",
-      at: from,
-      for: to - from,
-    })),
-    { kind: "latch-slip", at: AT_DOOR.slips },
-    { kind: "door-creak", at: AT_DOOR.opens[0] },
-    // (A roar, 5.3 dB over what it was: the owner, 30 Dec. Under the words after it
-    // it is as low as it was.)
-    { kind: "thunder-near", at: AT_DOOR.thunder, loud: 1.84, under: 8.3 },
-    { kind: "zip", at: AT_DOOR.dashes[0], loud: 0.5 },
+    {
+      kind: "rain",
+      at: AT_DOOR.together,
+      for: AT_DOOR.seconds - AT_DOOR.together,
+      loud: 1.25,
+    },
+    { kind: "wind", at: AT_DOOR.together, for: 0.4 },
     { kind: "jump", at: AT_DOOR.together, loud: 0.8 },
   ],
   music: [

@@ -8,8 +8,12 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { AT_DOOR, AT_THE_DOOR } from "./episodes/ep1/at-the-door";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import {
+  BOX_ALONE,
+  ROARS_DB,
+  THE_BOX_ALONE,
+} from "./episodes/ep1/the-box-alone";
 import { BEATS, FIRST_KNOCK } from "./episodes/ep1/first-knock";
 import type { SceneScript } from "./engine/scene";
 import { takeOf } from "./engine/speech";
@@ -81,14 +85,20 @@ function inFilm(scene: SceneScript, t: number) {
   return part.start + t - part.from;
 }
 const FLASHES = [
-  inFilm(AT_THE_DOOR, AT_DOOR.lightning),
+  inFilm(THE_BOX_ALONE, BOX_ALONE.lightning),
   inFilm(FIRST_KNOCK, BEATS.flash),
 ];
-/** From a flash to its clap, in seconds. */
-const LAG = { least: 0.5, most: 1 } as const;
+/** From a flash to its clap, in seconds: a near strike is heard with its light
+ *  (the owner, 30 Dec). */
+const LAG = { least: 0.1, most: 0.3 } as const;
 /** A clap's loudest against the voices, in dB on a phone: it came down with the
  *  beds (28 Dec), and is still a moment of the story. */
 const CLAP = { least: -9, most: -1 } as const;
+/** But for the one at the door, which the owner wants to be a roar (30 Dec). */
+const ROAR = {
+  at: inFilm(THE_BOX_ALONE, BOX_ALONE.thunder),
+  most: CLAP.most + ROARS_DB,
+};
 /** How long the clap itself lasts, before it rolls away. */
 const CLAPS_S = 0.4;
 const raised = RAISED_DB;
@@ -128,6 +138,7 @@ for (const { kind, at } of script.sounds.filter((s) =>
   const top =
     Math.max(...heard.map((w) => w.db)) + toDb(BEDS_LEVEL) + raised - voices;
   const near = kind === "thunder-near";
+  const most = Math.abs(at - ROAR.at) < 0.001 ? ROAR.most : CLAP.most;
   const lag = Math.min(...FLASHES.map((f) => at - f).filter((s) => s >= 0));
   const onWord = words.some((w) => at < w.to && at + CLAPS_S > w.from);
   report(
@@ -136,7 +147,7 @@ for (const { kind, at } of script.sounds.filter((s) =>
       near && (lag < LAG.least || lag > LAG.most) && "not with its flash",
       near && onWord && "on a word",
       near && top < CLAP.least && "not heard",
-      top > CLAP.most && "somebody jumps",
+      top > most && "somebody jumps",
     ],
   );
 }

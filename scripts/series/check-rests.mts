@@ -12,7 +12,7 @@ import { spellsOf, spellTold, type Seen } from "./spells";
 import { stretchesOf } from "./stretches";
 
 /** Where it is thrown off that head: the trip, in the film's seconds. */
-const THROWN = [105.2, 105.6] as const;
+const THROWN = [106, 106.4] as const;
 const [from = 0, to = EPISODE_1.script.seconds] = process.argv
   .slice(2)
   .map(Number);

@@ -1,5 +1,5 @@
-/** At the door: nobody, then the three of them round the box. */
-import { onStep } from "./box-views";
+/** At the door: the three of them round the box. */
+import { DRIFTS, ON_STEP, ON_STEP_SEEN, roomsLamp } from "./on-the-step";
 import { LIFTS_BY, PAWS_ON_LID, pawsOnLid, type OffLid } from "./paws-on-lid";
 import { tippedUp } from "../../props/box-view";
 import { farEdge, spotOnBox } from "../../props/box-panels";
@@ -23,17 +23,16 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
-import { bump, clamp, ease, jolt, mix, unsure } from "../../engine/time";
+import { bump, ease, mix, unsure } from "../../engine/time";
 import { BOX as BOX_SIZE } from "../../props/box-size";
 import { HUGGED } from "../../engine/holding";
-import { drawStreak, type Dash } from "../../props/streak";
 import { openDoorway, tallAt } from "../../places/doorway";
 import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 
-const BOX = { x: 630, y: 562, half: 50 } as const;
-/** How it stands there, and Voltkit's paws on it. */
-const BOX_SEEN = onStep(BOX),
-  onTheLid = pawsOnLid(BOX, BOX_SEEN, PAWS_ON_LID.door);
+const BOX = ON_STEP,
+  BOX_SEEN = ON_STEP_SEEN;
+/** Voltkit's paws on it. */
+const onTheLid = pawsOnLid(BOX, BOX_SEEN, PAWS_ON_LID.door);
 const FEET = 628;
 const points = (t: number) =>
   ease(t, 17.95, 18.5) * (1 - ease(t, 20.15, 20.45));
@@ -273,7 +272,6 @@ function voltkitAt(t: number): Placed {
   };
 }
 function placedAt(t: number): Placed[] {
-  if (t < AT_DOOR.together) return [];
   // (It stands behind the box in every shot, at the picture's edge or past it.)
   if (alone(t)) return [voltkitAt(t)];
   // (Mossloth is past the picture's edge.)
@@ -365,58 +363,8 @@ function mossloth(t: number, speaks: Speaks): Acting {
     },
   };
 }
-/** One flash: it swells in a tenth of a second and is a second dying. */
-const lightningAt = (t: number) => {
-  const age = t - AT_DOOR.lightning;
-  return age < 0
-    ? 0
-    : clamp(age / 0.1) * Math.exp(-Math.max(0, age - 0.3) * 2.2);
-};
-/** How much further the door drifts, as a share of its swing. */
-const DRIFTS = 0.12;
-/** How the wind shakes the door: a run of knocks in each gust. */
-const gustAt = (t: number) =>
-  AT_DOOR.gusts.reduce(
-    (sum, [from, to]) =>
-      sum +
-      Math.sin((t - from) * 62) *
-        ease(t, from, from + 0.08) *
-        (1 - ease(t, to - 0.25, to)),
-    0,
-  );
-/** The latch rides the shaking, higher each time, till it is over the lip
- *  and stands; with the door moving it drops back level. */
-function latchAt(t: number) {
-  const [[a], [b]] = AT_DOOR.gusts;
-  const hops =
-    0.05 * bump(t, a + 0.12, a + 0.27) +
-    0.07 * bump(t, a + 0.33, a + 0.5) +
-    0.09 * bump(t, b + 0.08, b + 0.24) +
-    0.115 * bump(t, b + 0.32, b + 0.52);
-  const up = ease(t, AT_DOOR.slips, AT_DOOR.slips + 0.12);
-  const drops = ease(t, 3.95, 4.15);
-  return (
-    hops +
-    up * (0.52 + 0.1 * jolt(t, AT_DOOR.slips + 0.12, 40, 9)) * (1 - drops) +
-    0.08 * bump(t, 4.15, 4.32)
-  );
-}
-
-/** From the table behind us, over the step and round behind the box. */
-const DASH: Dash = {
-  from: AT_DOOR.dashes[0],
-  to: AT_DOOR.dashes[1],
-  by: [
-    { x: 688, y: 716 },
-    { x: 712, y: 640 },
-    { x: 712, y: 560 },
-    { x: 672, y: 538 },
-  ],
-  wide: [28, 13],
-  color: "#ffc63a",
-  shine: "#fff0a8",
-  ink: "#6b3d12",
-};
+/** The door stands as the wind has left it. */
+const DOOR = { open: 1 + DRIFTS, latch: 0, shakes: 0 } as const;
 
 export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
   script,
@@ -426,21 +374,8 @@ export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
-      doorAt: (t) => ({
-        // It drifts on while the box is looked at: with all three in the
-        // picture, no half of a knob is left at its edge.
-        open:
-          ease(t, ...AT_DOOR.opens) +
-          DRIFTS * ease(t, AT_DOOR.down[1], AT_DOOR.together),
-        latch: latchAt(t),
-        shakes: gustAt(t) + 1.5 * jolt(t, AT_DOOR.knock, 52, 5),
-      }),
-      dustAt: (t) => t - AT_DOOR.knock,
-      lampAt: (t) =>
-        (during(t, AT_DOOR.down[1], AT_DOOR.together) ? 0.5 : 0.92) -
-        0.42 * (ease(t, ...AT_DOOR.down) * (t < AT_DOOR.down[1] ? 1 : 0)) -
-        0.05 * Math.max(0, Math.sin(t * 5.3) * Math.sin(t * 1.9)),
-      lightningAt,
-      crossing: (c, t) => drawStreak(c, t, DASH),
+      doorAt: () => DOOR,
+      lampAt: roomsLamp,
+      lightningAt: () => 0,
     }),
 });
