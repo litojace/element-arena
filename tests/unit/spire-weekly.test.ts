@@ -84,10 +84,10 @@ describe("the weeks", () => {
     });
     expect(normal.level).toBeUndefined();
   });
-  it("hit a big party harder on Hard, and only there", () => {
+  it("hit each bigger party harder on Hard, and only there", () => {
     const power = (difficulty: "normal" | "hard", size: number) =>
       setScale(spireWeeklySet(weeks[3], difficulty), size).power;
-    expect(power("hard", 2)).toBe(power("hard", 1));
+    expect(power("hard", 2)).toBeGreaterThan(power("hard", 1));
     expect(power("hard", 3)).toBeGreaterThan(power("hard", 2));
     expect(power("hard", 4)).toBeGreaterThan(power("hard", 3));
     expect(power("normal", 4)).toBe(power("normal", 1));

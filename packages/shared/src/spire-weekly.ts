@@ -170,7 +170,7 @@ const DIFFICULTY_SCALE: Record<SpireSetDifficulty, Scale> = {
   hard: { power: 1.35, armour: 0.85 },
 };
 /** Hard against a party: three and four cover for each other too well. */
-const HARD_PARTY_POWER = [1, 1, 1.15, 1.27] as const;
+const HARD_PARTY_POWER = [1, 1.05, 1.2, 1.33] as const;
 /** The week as the room plays it (`playFloorSet`). */
 export function spireWeeklySet(
   { week, zone, rule, floors }: SpireWeekly,
