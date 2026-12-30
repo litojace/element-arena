@@ -10,14 +10,13 @@
 import type { Feet } from "./engine/measure-steps";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { isNewStep } from "./one-step";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
 /** How far a step may sound from its foot, in seconds: a frame, and what its
  *  own unevenness is (sound/footsteps.ts). */
 const OFF_TIME = 0.05;
-/** Two feet down closer than this are one step (toes, then the heel). */
-const ONE_STEP = 0.1;
 /** Round a sound of steps, so much more of the picture is looked at. */
 const ROUND = 0.5;
 
@@ -57,7 +56,7 @@ function landings(seen: readonly { t: number; who: Feet[] }[]) {
         const key = `${id} ${foot.leg}`,
           own = of.get(id) ?? [];
         if (foot.touches && touching.get(key) === false)
-          if (t - (own.at(-1) ?? -1) > ONE_STEP) of.set(id, [...own, t]);
+          if (isNewStep(t, own.at(-1))) of.set(id, [...own, t]);
         touching.set(key, foot.touches);
       }
   return of;
