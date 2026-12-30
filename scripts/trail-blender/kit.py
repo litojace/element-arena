@@ -79,16 +79,16 @@ class Nodes:
 
 
 def painted(name, col, *, second=None, rough=0.85, metal=0.0, glow=0.0, mottle=0.16, grain=14.0, bump=0.25,
-            blocks=None, wood=False, strata=None, moss=None, tips=None, worn=0.35, vary=0.10):
+            blocks=None, wood=False, strata=None, moss=None, mossy=1.0, tips=None, worn=0.35, vary=0.10):
     """A material as a painter would lay it: mottled, worn paler on its edges,
     darker where things meet.
 
     second  a second colour the mottling drifts to
     blocks  (width, height, joint colour, round): courses of cut stone;
             `round` wraps them round the thing's own axis
-    wood    grain and knots along the thing's longest side
+    wood    grain and knots along x, or along y with "y"
     strata  (colour, how many to a unit): bands of rock, level
-    moss    a colour that settles on what faces up
+    moss    a colour that settles on what faces up, `mossy` how much of it
     tips    (colour, from, to): a paler colour that far out from the middle
     vary    how much one standing thing differs from the next
     """
@@ -114,7 +114,7 @@ def painted(name, col, *, second=None, rough=0.85, metal=0.0, glow=0.0, mottle=0
         colour = n.blend(colour, linear(band), n.ramp(w, 0.42, 0.60, 0, 1))
         height = n.math("ADD", fine, n.math("MULTIPLY", w, 1.4))
     if wood:
-        grainy = n.add("Mapping", {"Vector": tex, "Scale": (1.2, 9, 9)}).outputs[0]
+        grainy = n.add("Mapping", {"Vector": tex, "Scale": (9, 1.2, 9) if wood == "y" else (1.2, 9, 9)}).outputs[0]
         g = n.add("TexNoise", {"Vector": grainy, "Scale": 3.2, "Detail": 6, "Distortion": 0.8}).outputs[0]
         colour = n.blend(colour, linear(second or "#4f3524"), n.ramp(g, 0.45, 0.66, 0, 0.85))
         height = g
@@ -138,7 +138,7 @@ def painted(name, col, *, second=None, rough=0.85, metal=0.0, glow=0.0, mottle=0
     out = n.add("HueSaturation", {"Color": speck, "Hue": n.ramp(one, 0, 1, 0.5 - vary * 0.12, 0.5 + vary * 0.12), "Value": n.ramp(one, 0, 1, 1 - vary, 1 + vary)}).outputs[0]
     if moss:
         up = n.add("SeparateXYZ", {0: geo.outputs["Normal"]}).outputs[2]
-        lay = n.math("ADD", up, n.math("MULTIPLY", n.math("SUBTRACT", big, 0.5), 1.6))
+        lay = n.math("ADD", n.math("SUBTRACT", up, 1.1 * (1 - mossy)), n.math("MULTIPLY", n.math("SUBTRACT", big, 0.5), 1.6 + 1.4 * (1 - mossy)))
         out = n.blend(out, linear(moss), n.ramp(lay, 0.62, 0.86, 0, 0.9))
     if worn:
         bevel = n.add("Bevel", {"Radius": 0.018}, samples=4).outputs[0]

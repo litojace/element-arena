@@ -18,13 +18,29 @@ def depths(deep, colours):
     return out
 
 
-def ring(x, y, cx, cy, a, b, thick=0.05):
-    """Foam round something that stands in the water: an oval's edge."""
-    d = np.hypot((x - cx) / a, (y - cy) / b)
-    return np.exp(-(((d - 1) * min(a, b) / thick) ** 2)) + (d < 1) * 0.0
+def froth(xs, ys, spots, thick=0.05):
+    """Foam round what stands in the water: `spots` are ovals (x, y, half its
+    width, half its depth), each broken here and there."""
+    foam = np.zeros((len(ys), len(xs)), F)
+    for k, (cx, cy, a, b) in enumerate(spots):
+        reach = 1.0 + 5 * thick / min(a, b)
+        i = np.nonzero(np.abs(ys - cy) < b * reach)[0]
+        j = np.nonzero(np.abs(xs - cx) < a * reach)[0]
+        if not len(i) or not len(j):
+            continue
+        window = np.ix_(i, j)
+        x, y = np.meshgrid(xs[j], ys[i])
+        d = np.hypot((x - cx) / a, (y - cy) / b)
+        turn = np.arctan2(y - cy, x - cx)
+        torn = 0.72 + 0.28 * np.sin(turn * 5 + k * 2.1) * np.sin(turn * 3 - k)
+        near = np.exp(-(((d - 1) * min(a, b) / thick) ** 2)) * torn
+        # a thin ripple runs out from it
+        out = np.exp(-(((d - 1) * min(a, b) / thick - 3.2) ** 2) * 2.0) * 0.42 * torn
+        foam[window] = np.maximum(foam[window], np.maximum(near, out))
+    return foam
 
 
-def pour(xs, ys, level, colour, foam, *, nets=(3.4, 7.5), net="#dffaf0", name="water", rough=0.16, still=0.0):
+def pour(xs, ys, level, colour, foam, *, nets=(2.6, 6.0), net="#dffaf0", name="water", rough=0.16, still=0.0):
     """The sheet over a grid of points. `colour` is what the depth gives it,
     `foam` 0 to 1; `nets` is how many meshes of light to a unit (across,
     away), `still` calms its waves."""
@@ -45,9 +61,9 @@ def _material(name, nets, net, rough, still):
     drift = n.add("TexNoise", {"Vector": at, "Scale": 1.6, "Detail": 3})
     bent = n.add("VectorMath", {0: at, 1: n.add("VectorMath", {0: drift.outputs[1], 1: (0.35, 0.5, 0)}, operation="MULTIPLY").outputs[0]}, operation="ADD").outputs[0]
     spread = n.add("Mapping", {"Vector": bent, "Scale": (nets[0], nets[1], 0.0)}).outputs[0]
-    cell = n.add("TexVoronoi", {"Vector": spread, "Scale": 1.0}, feature="DISTANCE_TO_EDGE", voronoi_dimensions="2D").outputs["Distance"]
+    fold = n.add("TexNoise", {"Vector": spread, "Scale": 1.0, "Detail": 1.5, "Distortion": 0.6}).outputs[0]
     where = n.add("TexNoise", {"Vector": at, "Scale": 0.9, "Detail": 4}).outputs[0]
-    line = n.math("MULTIPLY", n.ramp(cell, 0.055, 0.0, 0, 1), n.ramp(where, 0.42, 0.66, 0, 0.75))
+    line = n.math("MULTIPLY", n.ramp(n.math("ABSOLUTE", n.math("SUBTRACT", fold, 0.5)), 0.045, 0.0, 0, 1), n.ramp(where, 0.40, 0.66, 0, 0.42))
     col = n.blend(tint.outputs["Color"], kit.linear(net), n.math("MULTIPLY", line, 1 - still))
     froth = n.add("TexNoise", {"Vector": at, "Scale": 13, "Detail": 5}).outputs[0]
     foam = n.ramp(n.math("ADD", tint.outputs["Alpha"], n.math("MULTIPLY", n.math("SUBTRACT", froth, 0.5), 0.9)), 0.42, 0.62, 0, 0.95)

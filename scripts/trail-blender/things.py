@@ -53,7 +53,7 @@ def barrel(seed, wood="#a9744a", tall=0.36, r=0.135):
     return s.mesh()
 
 
-def hull(s, long, wide, deep, band, wood="#b98a58", planks=5, at=(0, 0, 0)):
+def hull(s, long, wide, deep, band, wood="#cda271", planks=5, at=(0, 0, 0)):
     """A clinker boat along x, its keel at `at`: laid planks, a painted top
     strake, ribs and thwarts."""
     N = 25
@@ -73,14 +73,14 @@ def hull(s, long, wide, deep, band, wood="#b98a58", planks=5, at=(0, 0, 0)):
     for side in (-1, 1):
         for p in range(planks):
             v0, v1 = p / planks, (p + 1) / planks + 0.03
-            s.use(hue(band, second="#e9d9bd", mottle=0.12, worn=0.5) if p == planks - 1 else timber((wood, "#a3754a")[p % 2]))
+            s.use(hue(band, second="#e9d9bd", mottle=0.12, worn=0.5) if p == planks - 1 else timber((wood, "#b98b5c")[p % 2], "#8d6844"))
             rows = [[point(u, v0, side, 0.010) for u in us], [point(u, min(1, v1), side, 0.018) for u in us]]
             s.sheet(rows if side < 0 else rows[::-1], smooth=False)
-        s.use(timber("#8f6440"))
+        s.use(timber("#b88c60", "#8d6844"))
         inner = [[point(u, v, side, -0.012) for u in us] for v in (0, 0.35, 0.7, 1)]
         s.sheet(inner[::-1] if side < 0 else inner, smooth=False)
         s.tube([point(u, 1, side, 0.004) for u in us], 0.014, 6)
-    s.use(timber("#c99a66"))
+    s.use(timber("#d8b080", "#a77d52"))
     for u in (-0.45, 0.0, 0.45):
         s.box((at[0] + u * long / 2, at[1], at[2] + deep * 0.72), (0.07, half(u) * 1.86, 0.016), 0.004)
     s.use(timber("#8f6440"))
