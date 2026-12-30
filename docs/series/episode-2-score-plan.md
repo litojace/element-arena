@@ -103,7 +103,7 @@ fifth, under the third the series allows.
 - The lowered effects stay, whichever score wins: box, plowing heels and steps 6 dB
   down; fire 4 dB down, but still louder with each shot. Not lowered: the heels on
   iron (33) and the rap on the lid (25b).
-- No lamp hum under music, but it is back from 53 and stays, barely, under the ink
+- No lamp hum under music nor in 38 to 43, but it is back from 53 and stays, barely, under the ink
   tune: what was never there can't be missed when the lamps die in 57.
 - No music from 0.5 s before a knock.
 - Whole film: about -16 LUFS, peak at most -1.5 dBTP.

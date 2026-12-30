@@ -51,14 +51,14 @@ const kitchen: Kitchen = onTheClock({
   dead: [20, 3.05],
 });
 const firstPush: FirstPush = onTheClock({
-  grabs: [24, 0.12],
+  grabs: [24, 0.4],
   lunges: [25, 0],
   answers: [25.5, 0],
   backsAway: [26, 0],
   caught: [27, 0.54],
   leaves: [27, 1.1],
   hits: [27, 1.5],
-  hush: [27, 1.9],
+  hush: [27, 1.86],
   bursts: [27, 2.2],
 });
 const blast = timeOf([37, 0.04]);
