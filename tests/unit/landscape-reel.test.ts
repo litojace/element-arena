@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { endCard } from "../../scripts/instagram/landscape-reel/end-card";
-import { track } from "../../scripts/instagram/landscape-reel/camera";
+import { WIDEST, track } from "../../scripts/instagram/landscape-reel/camera";
+import { WARM_UP } from "../../scripts/instagram/reels-2-0/scene";
 import { AFTER, FPS } from "../../scripts/instagram/landscape-reel/plan";
 import {
   COVERED,
@@ -93,4 +94,25 @@ it("ends on one App Store badge, the purchases line and Apple's credit", () => {
   expect(card).toContain(
     "Apple, the Apple logo and App Store are trademarks of Apple Inc.",
   );
+});
+
+it("keeps everybody in the picture when they run far apart", () => {
+  // Three together, then two of them run to the court's far ends.
+  const where = Array.from({ length: 400 }, (_, i) => {
+    const run = Math.min(1, Math.max(0, (i - 150) / 90));
+    return [700 - 630 * run, 750, 800 + 650 * run].map((x, seat) => ({
+      id: `p${seat + 1}`,
+      x,
+      y: 450,
+      alive: true,
+      boss: false,
+    }));
+  });
+  track(where, [0, 1]).forEach((shot, i) => {
+    // From the turn's end on: half the picture's width, less half a name.
+    if (i < WARM_UP + OPENING_FRAMES) return;
+    const half = ((WIDEST / shot.z) * MATCH.width) / MATCH.height / 2 - 60;
+    for (const { x } of where[i])
+      expect(Math.abs(x - shot.x), `frame ${i}`).toBeLessThan(half);
+  });
 });
