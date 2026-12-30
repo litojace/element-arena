@@ -1,0 +1,48 @@
+{
+  "about": "Mossloth beside the box's right end with its near elbow on the lid: its seat must be 21 high, 14 over the ice. (Its moss gives, so the box is left out here: the block-out has it)",
+  "place": "room",
+  "camera": {
+    "middle": [40, 35],
+    "wide": 140
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    }
+  ],
+  "figure": {
+    "who": "mossloth",
+    "hips": [39.82, 13.89, 20.91],
+    "body": {
+      "faces": 49.54,
+      "bow": -0.98,
+      "lean": 1.85
+    },
+    "head": {
+      "bow": 0
+    },
+    "paws": {
+      "L": {
+        "room": [22.51, -2.12, 38.53],
+        "elbow": [-1.02, 0.34, 0.45]
+      },
+      "R": {
+        "body": [13, -10, -24]
+      }
+    },
+    "squash": {
+      "armL": 1.1,
+      "armR": 1.0
+    },
+    "feet": {
+      "L": {
+        "body": [-8, -6, -33]
+      },
+      "R": {
+        "body": [8, -6, -33]
+      }
+    }
+  }
+}

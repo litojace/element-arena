@@ -1,0 +1,121 @@
+{
+  "about": "Episode 4, 35 and 36: Mossloth asleep against the box's right end, one near claw at the rope. Its elbow is on the lid only when it sits 14 over the ice",
+  "eye": {
+    "to": [24, 0, 30],
+    "off": 700,
+    "above": 12,
+    "far": 1700
+  },
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 4
+  },
+  "air": 0.8,
+  "light": {
+    "aside": -150,
+    "up": 50,
+    "power": 2
+  },
+  "things": [
+    {
+      "name": "ice",
+      "shape": "block",
+      "at": [0, 0, -4],
+      "size": [1600, 1600, 4],
+      "color": "#dfe8f0",
+      "mirror": 0.15
+    },
+    {
+      "name": "mossloth",
+      "shape": "puppet",
+      "pose": "scenes/mossloth-claws-on-the-lid.json",
+      "at": [0, 0, 0]
+    },
+    {
+      "name": "plank",
+      "shape": "block",
+      "size": [1.6, 43, 8],
+      "color": "#c98f55",
+      "at": [25.4, 0, 10.5],
+      "spots": {
+        "loose end": [0.9, 21, 4],
+        "middle": [0.9, 8, 4]
+      }
+    },
+    {
+      "name": "box",
+      "shape": "the box",
+      "times": 0.5,
+      "number": 7,
+      "at": [0, 0, 0],
+      "spots": {
+        "number top": [25.6, 46, 55],
+        "number foot": [25.6, 46, 8],
+        "right bow": [43, 47, 64]
+      }
+    }
+  ],
+  "tries": {
+    "1 claws over the lid's end, 35, from the front": {
+      "eye": {
+        "aside": 0
+      },
+      "things": {
+        "mossloth": {
+          "pose": "scenes/mossloth-claws-on-the-lid.json"
+        }
+      }
+    },
+    "1 claws over the lid's end, 36, from the right": {
+      "eye": {
+        "aside": 13
+      },
+      "things": {
+        "mossloth": {
+          "pose": "scenes/mossloth-claws-on-the-lid.json"
+        }
+      }
+    },
+    "2 claws round the front rope, 35, from the front": {
+      "eye": {
+        "aside": 0
+      },
+      "things": {
+        "mossloth": {
+          "pose": "scenes/mossloth-claws-round-the-rope.json"
+        }
+      }
+    },
+    "2 claws round the front rope, 36, from the right": {
+      "eye": {
+        "aside": 13
+      },
+      "things": {
+        "mossloth": {
+          "pose": "scenes/mossloth-claws-round-the-rope.json"
+        }
+      }
+    },
+    "3 elbow on the lid, seat 14 up, 35, from the front": {
+      "eye": {
+        "aside": 0
+      },
+      "things": {
+        "mossloth": {
+          "pose": "scenes/mossloth-elbow-on-the-lid.json"
+        }
+      }
+    },
+    "3 elbow on the lid, seat 14 up, 36, from the right": {
+      "eye": {
+        "aside": 13
+      },
+      "things": {
+        "mossloth": {
+          "pose": "scenes/mossloth-elbow-on-the-lid.json"
+        }
+      }
+    }
+  }
+}

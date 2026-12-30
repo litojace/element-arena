@@ -1,0 +1,48 @@
+{
+  "about": "Mossloth sitting on the ice, its back to the box's right end, its near claws over the lid's end. (Its moss gives, so the box is left out here: the block-out has it)",
+  "place": "room",
+  "camera": {
+    "middle": [40, 35],
+    "wide": 140
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -100, 0],
+      "size": [400, 300]
+    }
+  ],
+  "figure": {
+    "who": "mossloth",
+    "hips": [45.2, 8.99, 7],
+    "body": {
+      "faces": 62.51,
+      "bow": 10.28,
+      "lean": 0.28
+    },
+    "head": {
+      "bow": 0
+    },
+    "paws": {
+      "L": {
+        "room": [29.53, -4.16, 31.35],
+        "elbow": [-3.24, -0.47, 0.27]
+      },
+      "R": {
+        "body": [13, -10, -24]
+      }
+    },
+    "squash": {
+      "armL": 1.1,
+      "armR": 1.0
+    },
+    "feet": {
+      "L": {
+        "body": [-8, -7, -31]
+      },
+      "R": {
+        "body": [8, -7, -31]
+      }
+    }
+  }
+}
