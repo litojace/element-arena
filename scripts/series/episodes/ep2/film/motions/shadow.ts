@@ -3,8 +3,14 @@ import { both, FRONT, posesOf } from "../../../../engine/arm-poses";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, ease, mix, swings } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
-import { tilts } from "../../cast/leaning";
+import { bows, tilts } from "../../cast/leaning";
 import { BENCH } from "../../kitchen-map";
+import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
+import { poseIn } from "../../cast/line-pose";
+import { withBag } from "../../cast/with-bag";
+import { dimmed, lampsOut } from "../../kitchen/evening";
+import { LINKED } from "../../shots/linked";
+import { BAG_DOWN, putDown } from "../../shots/shadow";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, walks } from "../moves";
 
@@ -20,12 +26,24 @@ const armUp = (t: number) => {
 };
 /** The shadow is so many times as big after each. */
 const GROWS = [2.3, 2.6, 2.9, 3.25] as const;
-const LINKS = { voltkit: 1.95, mossloth: 2.45 } as const;
+/** Pyranda puts its bag down, and has them both by what it can get. */
+const PUTS_DOWN = { from: 0.3, stands: 0.52 } as const;
+const LINKS = { voltkit: 0.55, mossloth: 0.65 } as const;
+/** Mossloth is pulled in by the paw. */
+const PULLED = { from: 0.42, to: 0.75, far: 0.42 } as const;
+/** Until here Voltkit still has its grin. */
+const GRINS = 0.2;
+const HOLDS_IT = {
+  facing: "down",
+  mood: "worried",
+  arms: both(FRONT.hangs),
+} as const;
 const HANGS = FRONT.hangs,
   OUT = FRONT.out;
 const chops: Motion = {
-  who({ t }) {
-    const flinch = Math.max(...CHOPS.map((at) => bump(t, at, at + 0.28))),
+  who({ t }, still) {
+    const { at } = still("mossloth"),
+      flinch = Math.max(...CHOPS.map((at) => bump(t, at, at + 0.28))),
       grown = CHOPS.reduce<number>(
         (times, at, i) =>
           times + (GROWS[i + 1] - GROWS[i]) * ease(t, at, at + 0.5),
@@ -39,7 +57,9 @@ const chops: Motion = {
           s.squash(1 + 0.05 * flinch * far, 1 - 0.07 * flinch * far);
           wavers(s, t, 0.25 * far);
         };
-    const claws = posesOf("mossloth").front.hangs;
+    const claws = posesOf("mossloth").front.hangs,
+      comes = 1 - ease(t, PULLED.from, PULLED.to),
+      stoops = bump(t, PUTS_DOWN.from - 0.1, PUTS_DOWN.stands + 0.2);
     return {
       cindrake: {
         arms: both(FRONT.hip, {
@@ -50,6 +70,7 @@ const chops: Motion = {
         onWall: { x: 1.2, times: grown, lampUp: BENCH.tall + 0.08 },
       },
       voltkit: {
+        ...(t < GRINS ? ({ mood: "normal", mouth: "own" } as const) : {}),
         arms: both(FRONT.up, {
           upper: mix(HANGS.upper, OUT.upper, first),
           fore: mix(HANGS.fore, OUT.fore, first),
@@ -68,9 +89,15 @@ const chops: Motion = {
             fore: mix(HANGS.fore, OUT.fore, second),
           },
         ),
-        act: shrinks(1.3),
+        act(s) {
+          shrinks(1.3)(s);
+          s.squash(1 + 0.08 * stoops, 1 - 0.14 * stoops);
+        },
+        ...(t < PUTS_DOWN.from ? withBag(HOLDS_IT) : {}),
       },
       mossloth: {
+        at: { ...at, x: at.x + PULLED.far * comes },
+        act: (s) => tilts(s, -7 * bump(t, PULLED.from, PULLED.to + 0.2)),
         arms: both(
           {
             upper: mix(claws.upper, OUT.upper, second),
@@ -81,19 +108,47 @@ const chops: Motion = {
       },
     };
   },
+  scene({ t }, _, ready) {
+    const k = ease(t, PUTS_DOWN.from, PUTS_DOWN.stands);
+    return {
+      things:
+        t < PUTS_DOWN.from
+          ? []
+          : putDown(ready, {
+              x: mix(LINKED.pyranda, BAG_DOWN.x, k),
+              y: mix(2.3, BAG_DOWN.y, k),
+              up: 0.2 * (1 - k),
+            }),
+    };
+  },
+  faces: { voltkit: [{ mood: "normal" }] },
 };
 
+/** From the corner of its eye, over its shoulder, and ahead again. */
+const PEEPS = { from: 0.12, to: 0.34 } as const;
 const whispers: Motion = {
   who: ({ t }) => ({
-    voltkit: { act: (s) => wavers(s, t, 0.35) },
+    voltkit: {
+      gaze: t > PEEPS.from && t < PEEPS.to ? "up-left" : undefined,
+      act: (s) => wavers(s, t, 0.35),
+    },
     pyranda: { act: (s) => wavers(s, t + 1, 0.5) },
   }),
+  faces: { voltkit: [{ mood: "surprised", gaze: "up-left" }] },
 };
 
-/** Its head goes over to one side, and it knows. */
+/** It turns to the wall, slowly, and it knows. */
+const TURNS_TO_IT = 0.22;
 const squints: Motion = {
   who: ({ t }) => ({
-    mossloth: { act: (s) => tilts(s, 11 * (1 - ease(t, 0.35, 0.6))) },
+    mossloth:
+      t < TURNS_TO_IT
+        ? {
+            ...{ anew: true, facing: "down", mouth: "shut" },
+            arms: both(posesOf("mossloth").front.hangs),
+            act: (s) => tilts(s, -9 * ease(t, 0.02, TURNS_TO_IT)),
+          }
+        : { act: (s) => bows(s, 9 * (1 - ease(t, TURNS_TO_IT, 0.5))) },
     pyranda: { act: (s) => wavers(s, t, 0.25) },
   }),
 };
@@ -127,11 +182,11 @@ const marchesOut: Motion = {
         "cindrake",
         {
           ...{ from: 0.2, to: at.x, facing: "right" },
-          ...{ start: SHRINKS - 0.15, end: 1.5, ramp: 0.12 },
+          ...{ start: SHRINKS - 0.15, end: 1.45, ramp: 0.12 },
         },
         t,
       ),
-      forward = ease(along, 0.45, at.x);
+      forward = ease(along, 0.3, at.x);
     return {
       cindrake: {
         ...{ legs, act },
@@ -139,9 +194,20 @@ const marchesOut: Motion = {
       },
     };
   },
+  scene: ({ t }, still) => ({
+    // (All seems well: the two by the door are back.)
+    evening: dimmed(
+      lampsOut(2 * (1 - ease(t, LAMPS_BACK, LAMPS_BACK + 0.35))),
+      mix(0.68, 0.8, ease(t, 0, SHRINKS)),
+    ),
+    lens: still.lens,
+  }),
   faces: { cindrake: [{ mood: "determined" }] },
 };
+const LAMPS_BACK = 0.9;
 
+/** So long it is still turned to the door, as it came. */
+const TURNS_TO_US = 0.12;
 const RAISED = { upper: 74, fore: 118 } as const,
   LOWER = { upper: 66, fore: 92 } as const;
 const waves: Motion = {
@@ -150,6 +216,10 @@ const waves: Motion = {
       late = m.says(0) + 0.45,
       asks = m.says(1),
       k = 1 - bump(t, 0.05, 0.35) - bump(t, late - 0.1, late + 0.2);
+    if (t < TURNS_TO_US) {
+      const { act, ...came } = poseIn(CINDRAKE_LINES, 13);
+      return { cindrake: { anew: true, ...came, flame: 1.1, act } };
+    }
     return {
       cindrake: {
         arms: armsThrough(

@@ -437,6 +437,8 @@ const hides: Motion = {
 
 /** Sets the box down, goes for its bag, and comes back with it. */
 const FETCH = {
+    /** It comes with the box from where it hid behind it. */
+    comes: 0.38,
     down: 0.58,
     off: 0.66,
     there: 1.02,
@@ -444,11 +446,30 @@ const FETCH = {
     home: 1.92,
   } as const,
   BAG_SIDE = 0.85,
-  BOX_SIDE = 1.3;
+  BOX_SIDE = 1.3,
+  CARRIES = { from: 2.05, box: { x: 40, up: 6 } } as const;
 const setsItThere: Motion = {
   who({ t }, still) {
     const it = still("pyranda"),
       near = 4.42;
+    if (t < FETCH.comes) {
+      const way = walks(
+        "pyranda",
+        {
+          ...{ from: -CARRIES.from, to: -BOX_SIDE, facing: "right" },
+          ...{ start: -0.15, end: FETCH.comes, ramp: 0.08 },
+        },
+        t,
+      );
+      return {
+        pyranda: {
+          ...{ anew: true, bag: undefined, facing: "right", mood: "worried" },
+          ...{ at: floor(near, -way.along), tail: TAILS.low, legs: way.legs },
+          ...{ arms: both(SIDE.farAhead, SIDE.reaches), act: way.act },
+          box: CARRIES.box,
+        },
+      };
+    }
     if (t < FETCH.off)
       return {
         pyranda: {
@@ -501,11 +522,19 @@ const setsItThere: Motion = {
     };
   },
   scene({ t }, _, ready) {
-    const lower = 0.14 * (1 - ease(t, 0, FETCH.down));
+    const lower = 0.14 * (1 - ease(t, FETCH.comes, FETCH.down));
     return {
       things: [
         ready.nutOnCake(),
-        ready.box(9, { ...BOX_LAST, up: BENCH.tall + lower }, BOX_LAST_STANDS),
+        ...(t < FETCH.comes
+          ? []
+          : [
+              ready.box(
+                9,
+                { ...BOX_LAST, up: BENCH.tall + lower },
+                BOX_LAST_STANDS,
+              ),
+            ]),
         ...(t < FETCH.back ? bagStays(ready) : []),
       ],
     };

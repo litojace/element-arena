@@ -11,6 +11,7 @@ import { fromFront, lookingDown, skimming } from "../clips/lenses";
 import { lampsOut } from "../kitchen/evening";
 import { posed } from "./posed";
 import { floor } from "../kitchen-map";
+import { HALTS, LINKED } from "./linked";
 
 const voltkit = (shot: number, x: number): Actor => ({
   ...{ id: "voltkit", at: floor(x, 2.2) },
@@ -48,15 +49,15 @@ export const AFTER_CLOSING = [
   }),
   posed(5, {
     // (From knee height, the floor right before us: the box towers over them.)
-    lens: skimming(floor(3.84, 2.2), {
+    lens: skimming(floor(3.64, 2.2), {
       // (From the right, so that no cake stands on the box.)
       ...{ focal: 3300, up: 0.4, aside: 1.15, on: { x: 556, y: 1395 } },
     }),
-    who: [voltkit(5, 3.42), pyranda(7, 4.29, 1.9)],
+    who: [voltkit(5, 3.27), pyranda(7, 4.14, 1.9)],
   }),
   posed(6, {
     evening: lampsOut(1.6),
-    lens: skimming(floor(4.2, 2.2), { focal: 2450, on: { x: 540, y: 1310 } }),
+    lens: skimming(floor(4.25, 2.2), { focal: 2150, on: { x: 540, y: 1310 } }),
     who: [
       {
         ...{ id: "voltkit", facing: "left", at: floor(3.4, 2.2) },
@@ -87,15 +88,17 @@ export const AFTER_CLOSING = [
   }),
   posed(8, {
     evening: lampsOut(2),
-    lens: lookingDown(floor(2.8, 2.2), {
+    lens: lookingDown(floor(2.33, 2.2), {
       focal: 2780,
       on: { x: 540, y: 1345 },
     }),
-    who: [voltkit(8, 2.22), pyranda(8, 3.27)],
+    who: [voltkit(8, LINKED.voltkit), pyranda(8, HALTS)],
   }),
   posed(9, {
     evening: lampsOut(2),
-    lens: fromFront(floor(2.3, 2.2), { focal: 7400, on: { x: 540, y: 1580 } }),
-    who: [voltkit(9, 2.3)],
+    lens: fromFront(floor(LINKED.voltkit, 2.2), {
+      ...{ focal: 7400, on: { x: 540, y: 1580 } },
+    }),
+    who: [voltkit(9, LINKED.voltkit)],
   }),
 ];

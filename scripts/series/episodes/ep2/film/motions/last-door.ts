@@ -1,5 +1,6 @@
 /** The last door on the left, and the first knock: shots 15 to 23. */
-import { arm, both, FRONT } from "../../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
+import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import type { HeldBox } from "../../cast/held-box";
@@ -71,7 +72,7 @@ const jabs: Motion = {
 
 /** Voltkit pushes the box to where it knocks, Mossloth comes and turns its
  *  back on it. */
-const SETS = { far: 0.32, by: 0.4, turns: 1 } as const;
+const SETS = { far: 0.2, by: 0.4, turns: 1 } as const;
 const setsItDown: Motion = {
   who({ t }, still) {
     const { at } = still("voltkit"),
@@ -86,7 +87,7 @@ const setsItDown: Motion = {
       comes = walks(
         "mossloth",
         {
-          ...{ from: MOSSLOTH[0].x + 0.36, to: MOSSLOTH[0].x, facing: "left" },
+          ...{ from: MOSSLOTH[0].x + 0.32, to: MOSSLOTH[0].x, facing: "left" },
           ...{ start: 0, end: SETS.turns - 0.05 },
         },
         t,
@@ -121,7 +122,7 @@ const setsItDown: Motion = {
 /** One door after the other, all the way to the last. */
 const COUNTS = [0.3, 0.7, 1.1, 1.5] as const;
 const counts: Motion = {
-  nears: 0.22,
+  nears: 0.15,
   who({ t }) {
     const nods = Math.max(...COUNTS.map((at) => bump(t, at, at + 0.28)));
     const [hangs, points] = [FRONT.hangs, { upper: 70, fore: 108 }];
@@ -140,11 +141,29 @@ const counts: Motion = {
   },
 };
 
+/** Voltkit makes room for the baker: past behind Pyranda, from left to right. */
+const MAKES_ROOM = {
+  start: 1.2,
+  end: 2.2,
+  from: 2.2,
+  to: 4.9,
+  y: 1.8,
+} as const;
 const isAnOven: Motion = {
   who(m) {
     const { t } = m,
-      says = m.says(1);
+      says = m.says(1),
+      { y } = MAKES_ROOM,
+      way = walks(
+        "voltkit",
+        { ...MAKES_ROOM, facing: "right", pace: "run", ramp: 0.1 },
+        t,
+      );
     return {
+      voltkit: {
+        ...{ at: floor(way.along, y), legs: way.legs },
+        ...{ arms: way.arms, act: way.act },
+      },
       pyranda: {
         gaze: t < says - 0.3 ? undefined : "right",
         act(s) {
@@ -160,10 +179,27 @@ const isAnOven: Motion = {
 
 const BIG = { upper: 80, fore: 128 } as const;
 const bakes: Motion = {
-  who(m) {
+  who(m, still) {
     const { t } = m,
       baking = m.says(2),
-      nods = Math.sin(clamp(t / baking) * Math.PI * 4);
+      kneels = m.lasts - 0.3;
+    if (t > kneels) {
+      const k = ease(t, kneels, m.lasts),
+        { at } = still("cindrake");
+      return {
+        cindrake: {
+          ...{ anew: true, facing: "right", mood: "happy", mouth: "shut" },
+          at: { ...at, x: at.x + 0.22 * k },
+          arms: both(SIDE.farReaches, SIDE.reaches),
+          ...{ spoon: { arm: "armR", turn: 96 }, tail: TAILS.streams },
+          act(s) {
+            leansBack(s, -14 * k);
+            s.squash(1 + 0.08 * k, 1 - 0.16 * k);
+          },
+        },
+      };
+    }
+    const nods = Math.sin(clamp(t / baking) * Math.PI * 4);
     return {
       cindrake: {
         arms: armsThrough(

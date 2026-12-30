@@ -14,9 +14,13 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     shot: 12,
     line: "...Spoon.",
     pose: {
-      ...{ facing: "down", mood: "listening", gaze: "up-left" },
-      mouth: "small",
-      act: (s) => tilts(s, -9),
+      // (Round to the wall and up, where the shadow is.)
+      ...{ facing: "left", mood: "listening", mouth: "small" },
+      arms: both(side.farHangs, side.hangs),
+      act(s) {
+        leansBack(s, 5);
+        bows(s, -12);
+      },
     },
   },
   {

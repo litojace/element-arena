@@ -53,6 +53,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   10: [
     ["chop", 0.3, 0.8, "front"],
+    ["the bag put down: paper", 0.45, 0.8, "far"],
     ["paw takes paw, twice", 0.6, 1.4, "far"],
     ["chop", 1.4, 1.9, "front"],
     ["chop, the hardest", 2.5, 3, "front"],
@@ -62,10 +63,18 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   13: [
     ["shadow shrinks: a slide whistle down", 0, 0.8, "beside"],
     ["Cindrake's quick little steps", 0.9, 1.5, "under"],
+    ["two lamps come back: a tiny tink", 0.92, 1.1, "far"],
+    ["one small step back", 1.05, 1.25, "far"],
   ],
   14: [["spoon cuts the air, twice", 0, 1, "under"]],
-  15: [["star eyes: two high tings", 0, 0.4, "under"]],
-  16: [["spoon cuts the air", 0.05, 0.3, "under"]],
+  15: [
+    ["star eyes: two high tings", 0, 0.4, "under"],
+    ["the bag taken off the floor: paper", 1, 1.4, "far"],
+  ],
+  16: [
+    ["spoon cuts the air", 0.05, 0.3, "under"],
+    ["quick feet, and a hop onto wood", 1.65, 2.2, "far"],
+  ],
   17: [
     ["box set down on marble", 0.4, 0.8, "beside"],
     ["Mossloth's slow step", 0.8, 1.1, "under"],
@@ -74,8 +83,14 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["one wood tick a door as the paw counts", 0.3, 1.4, "under"],
     ["fire rolls up as we reach it", 1.2, 2, "beside"],
   ],
-  19: [["a sweat drop: one plink", 0, 0.3, "under"]],
-  20: [["spoon cuts the air", 0, 0.3, "under"]],
+  19: [
+    ["a sweat drop: one plink", 0, 0.3, "under"],
+    ["Voltkit trots past: soft paws", 1.3, 2, "far"],
+  ],
+  20: [
+    ["spoon cuts the air", 0, 0.3, "under"],
+    ["down on its knees: scales on marble", 3.86, 4.05, "far"],
+  ],
   21: [["paws and scales on the box's wood", 0.55, 1, "under"]],
   22: [
     ["KNOCK", 0.3, 0.6, 3],
@@ -211,6 +226,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   51: [
     ["box set down on marble", 0.6, 1, "beside"],
     ["paper bag taken up", 1.6, 2.1, "under"],
+    ["cream onto a spoon, off: one soft splat", 1.95, 2.1, "far"],
   ],
   52: [
     ["crunch", 0, 0.3, "under"],
@@ -228,6 +244,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["a lamp's power falls, lower and nearer", 1.3, 1.7, -10],
     ["a lamp's power falls, the lowest, right over them", 1.8, 2, -7],
   ],
+  58: [["small feet turn round in the dark", 0, 0.3, "under"]],
   59: [
     ["scritch: chalk on wood, very close", 0.45, 1.25, -3],
     ["scritch: chalk on wood, the second stroke", 1.65, 2.55, -3],
@@ -422,9 +439,9 @@ export const MUSIC: readonly Music[] = [
     },
   },
   {
-    what: "the tune's last note, left hanging",
+    what: "the whole signature tune, its last note rung out",
     ...{ from: 64, to: 64, level: "under" },
-    ...{ comes: "after PART 3", goes: "hangs to the end" },
+    ...{ comes: "after PART 3", goes: "to the film's end" },
   },
 ];
 
