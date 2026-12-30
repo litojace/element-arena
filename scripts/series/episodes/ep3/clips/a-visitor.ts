@@ -21,7 +21,7 @@ const LOOKS: readonly FaceMark[] = [
 ];
 
 /** After its line it hops off past us, on our right: round the tank. */
-const OFF = { from: 2.84, until: 3.3, to: { x: 2.45, y: -2.95 } } as const;
+const OFF = { from: 2.8, until: 3.1, to: { x: 2.45, y: -2.95 } } as const;
 function hopsOff(at: Actor["at"], t: number): Actor["at"] {
   const k = clamp((t - OFF.from) / (OFF.until - OFF.from));
   return {

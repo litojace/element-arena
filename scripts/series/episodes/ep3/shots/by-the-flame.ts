@@ -1,6 +1,6 @@
 /** Shots 37 and 39 to 46: the whole city is dark, and four friends sit round
  *  Pyranda's tail. (38, the wall alone, is cast/cast-page.ts.) */
-import { arm, both, FRONT, OFFERED_NUT, SIDE } from "../../../engine/arm-poses";
+import { arm, both, FRONT, OFFERED_NUT } from "../../../engine/arm-poses";
 import { sittingLegsToUs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Place } from "../../ep2/kitchen/lens";
@@ -36,19 +36,24 @@ const TUCKED: CoilTail = {
   ],
   turns: 7,
 };
-/** Its biggest one, on top of the paw. */
+/** Its biggest one, on both its paws, clear of its chin and its coat. */
 export const HELD_OUT = {
   ...OFFERED_NUT,
-  big: 3.6,
-  sunk: -0.3,
-  out: 1,
+  big: 5.4,
+  sunk: 0,
+  out: -18,
+} as const;
+/** Its two arms then, side by side, past the bell on Coilemur's tail. */
+export const HOLDS_OUT = {
+  far: { upper: 66, fore: 84 },
+  near: { upper: 66, fore: 78 },
 } as const;
 const NUT_HELD_OUT: Actor["arms"] = [
-  arm("armL", SIDE.farReaches),
-  { ...arm("armR", { upper: 52, fore: 74 }), nut: HELD_OUT, layer: "over" },
+  arm("armL", HOLDS_OUT.far),
+  { ...arm("armR", HOLDS_OUT.near), nut: HELD_OUT, layer: "over" },
 ];
 /** Where Pyranda is once it has scooted up to hold it out. */
-export const GIVES_FROM = 7.3;
+export const GIVES_FROM = 7.46;
 type Look = Partial<Actor> & Pick<Actor, "at">;
 const sitting = (id: Actor["id"], look: Look): Actor => ({
   ...{ id, facing: "down", sits: 1, legs: sittingLegsToUs() },

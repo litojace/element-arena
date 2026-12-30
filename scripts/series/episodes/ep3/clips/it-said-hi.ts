@@ -16,6 +16,7 @@ import {
   boxBetween,
   CAMP,
   HELD_OUT,
+  HOLDS_OUT,
   PAIR,
   quiltUnder,
 } from "../shots/by-the-flame";
@@ -210,7 +211,7 @@ const nutArm = (t: number, gives: number) =>
       HUGS,
       ease(t, ...TAKES_OUT),
     ),
-    { upper: 52, fore: 74 },
+    HOLDS_OUT.near,
     gives,
   );
 const HOLDS_OUT_NUT: Clip = {
@@ -239,7 +240,7 @@ const HOLDS_OUT_NUT: Clip = {
           ...{ mood: face.mood, gaze: face.gaze },
           tail: swaying(TAILS.pleased, t, 5),
           arms: [
-            arm("armL", between(SIDE.farHangs, SIDE.farReaches, gives)),
+            arm("armL", between(SIDE.farHangs, HOLDS_OUT.far, gives)),
             {
               ...arm("armR", nutArm(t, gives)),
               ...(t >= TAKES_OUT[0] ? { nut: HELD_OUT } : {}),
@@ -252,7 +253,7 @@ const HOLDS_OUT_NUT: Clip = {
             // It shrinks from that a little.
             s.squash(1, 1 - 0.03 * bump(t, 0, SCOOTS[1]));
             // Its head on it once more before it goes.
-            bows(s, 7 * bump(t, 0.8, 1.45) - 3 * gives);
+            bows(s, 7 * bump(t, 0.8, 1.45) - 9 * gives);
             s.shut(
               Math.max(shut, ease(t, 0.92, 1.02) * (1 - ease(t, 1.25, 1.36))),
             );
