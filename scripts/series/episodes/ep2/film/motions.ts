@@ -8,6 +8,7 @@ import { PUSHING_MOVES } from "./motions/pushing";
 import { INK_MOVES } from "./motions/ink";
 import { LAST_DOOR_MOVES } from "./motions/last-door";
 import { SHADOW_MOVES } from "./motions/shadow";
+import { SMELLS_IT_MOVES } from "./motions/smells-it";
 import { STILL_COUNTS_MOVES } from "./motions/still-counts";
 
 export const MOTIONS: Readonly<Record<number, Motion>> = {
@@ -18,6 +19,7 @@ export const MOTIONS: Readonly<Record<number, Motion>> = {
   ...CHASE_MOVES,
   ...PUSHING_MOVES,
   ...STILL_COUNTS_MOVES,
+  ...SMELLS_IT_MOVES,
   ...BUTTER_MOVES,
   ...INK_MOVES,
 };

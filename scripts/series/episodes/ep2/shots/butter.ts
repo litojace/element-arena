@@ -34,10 +34,11 @@ const mossloth: Actor = {
   ...{ id: "mossloth", facing: "down", at: AT_THE_END.mossloth },
   ...{ mood: "normal", mouth: "shut" },
 };
-/** It comes up the middle with its spoon; the scorched piece is at its feet. */
-const COMES_UP = { x: 4.9, y: 0.9, up: 0 } as const;
+/** It comes up the middle with its spoon; the bag with the scorched chestnut
+ *  stands on the bench beside its shoulder. */
+export const COMES_UP = { x: 4.9, y: 1.3, up: 0 } as const;
 /** On the bench, beside the cake that gets the nut. */
-const BY_THE_CAKE = {
+export const BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
 } as const;
 
@@ -90,7 +91,7 @@ export const BUTTER = [
     ...SHUT,
     // (From further right: the cake stands beside what is said, not under it.)
     lens: seenAt(COMES_UP.y, 6800, {
-      ...{ feet: 1450, x: 560, up: 0.9, aside: -1.5 },
+      ...{ feet: 1450, x: 440, up: 0.9, aside: -1.5 },
     }),
     things: bagStays,
     who: [cindrake(44, { at: COMES_UP })],

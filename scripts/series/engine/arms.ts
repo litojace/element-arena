@@ -36,6 +36,8 @@ export interface HeldNut {
   out?: number;
   /** On the open paw, before it: all of the nut is seen. */
   before?: boolean;
+  /** A bite of it is gone. */
+  bitten?: boolean;
 }
 export interface ArmPose {
   arm: ArmPart;

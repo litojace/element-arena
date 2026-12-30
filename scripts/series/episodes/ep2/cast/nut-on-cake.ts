@@ -1,4 +1,4 @@
-/** The chestnut on the small cake: pressed into the icing, which has swelled up
+/** The chestnut on the small cake, one bite of it gone: pressed into the icing, which has swelled up
  *  round its foot. */
 import { ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { newCanvas, put, rasterize } from "../../../engine/paint";
@@ -28,7 +28,7 @@ const lipArt = `
 <path d="M-5 1.200C-2.500 2.500 2.600 2.500 5 1.100" fill="none" stroke="#dccabd" stroke-width=".55" stroke-linecap="round"/>`;
 
 export async function paintNutOnCake() {
-  const nut = await paintOneNut(),
+  const nut = await paintOneNut({ bitten: true }),
     lip = await rasterize("the icing round the nut", lipArt, ART, DENSE);
   /** `sunk` of the way in, 0 to 1. */
   return (sunk = 1): InRoom => {

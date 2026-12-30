@@ -5,18 +5,9 @@ import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { pawsRise } from "../../cast/box-on-paws";
-import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
 import { bows, tilts } from "../../cast/leaning";
-import { ON_THE_ICING } from "../../cast/nut-on-cake";
 import { PATTED } from "../../cast/voltkit-poses";
-import { poseIn } from "../../cast/line-pose";
-import {
-  BARE_CAKE,
-  BENCH,
-  BOX_LAST,
-  BOX_LAST_STANDS,
-  floor,
-} from "../../kitchen-map";
+import { BENCH, BOX_LAST, BOX_LAST_STANDS, floor } from "../../kitchen-map";
 import { bagStays } from "../../shots/bag-stays";
 import {
   ASKS_FROM,
@@ -28,188 +19,6 @@ import {
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, walks, winksAt } from "../moves";
-
-const ooh = poseIn(CINDRAKE_LINES, 44, 1);
-const NOSE_PULLS = 4.1;
-const rages: Motion = {
-  who(m) {
-    const { t } = m,
-      guys = m.says(1) - 0.1,
-      sniffs = m.says(3) - 0.35,
-      up = ease(t, 0, 0.45),
-      angry = 1 - ease(t, sniffs - 0.15, sniffs);
-    if (t < sniffs)
-      return {
-        cindrake: {
-          at: { x: mix(4.5, 4.9, up), y: 0.9, up: 0 },
-          // (Whoever it means sits there, all white.)
-          ...(t > guys && t < guys + 0.75 ? { gaze: "right" } : {}),
-          flame: mix(0.8, 2 + 0.12 * Math.sin(t * 23), Math.min(up, angry)),
-          spoon: { arm: "armL", turn: -30 + 9 * Math.sin(t * 16) * angry },
-          act(s) {
-            wavers(s, t, 0.7 * m.effort("cindrake") * angry);
-            s.move(0, -2.4 * Math.abs(Math.sin(t * 7)) * (1 - up));
-          },
-        },
-      };
-    // (Its nose pulls it along, to the bench: one step before the cut.)
-    if (t > NOSE_PULLS) {
-      const way = walks(
-        "cindrake",
-        {
-          ...{ from: -0.9, to: -0.1, facing: "right" },
-          ...{ start: NOSE_PULLS, end: NOSE_PULLS + 1.1 },
-        },
-        t,
-      );
-      return {
-        cindrake: {
-          ...{ anew: true, facing: "right", mood: "surprised", mouth: "small" },
-          ...{ at: { x: 4.9, y: -way.along, up: 0 }, legs: way.legs },
-          ...{ arms: both(SIDE.farHangs, SIDE.hangs), tail: TAILS.rests },
-          ...{ spoon: { arm: "armR", turn: 150 }, flame: 0.85 },
-          act(s) {
-            way.act?.(s);
-            bows(s, -8);
-          },
-        },
-      };
-    }
-    const sniff = bump(t, sniffs + 0.08, sniffs + 0.26);
-    return {
-      cindrake: {
-        ...{ anew: true, ...ooh },
-        spoon: { arm: "armL", turn: 150 },
-        act(s) {
-          ooh.act?.(s);
-          s.p.head.y -= 2.2 * sniff + 1.5 * ease(t, sniffs, sniffs + 0.4);
-        },
-      },
-    };
-  },
-  faces: {
-    cindrake: [
-      { mood: "surprised", gaze: "up-right" },
-      { mood: "surprised" },
-      { mood: "determined", gaze: "right" },
-    ],
-  },
-};
-
-/** Up onto the bench's end from the floor before it, in the first pictures. */
-const COMES_UP = { from: { x: 4.45, y: 0.36, up: 0 }, lands: 0.2 } as const;
-/** The paw goes all the way down with the spoon, and draws back. */
-const PUTS_DOWN = 0.34,
-  LIES = PUTS_DOWN + 0.09,
-  LOW = { upper: 34, fore: 44 },
-  /** When it turns to us, all beams. */
-  TURNS_ROUND = 2,
-  TOSS = { off: 1.2, lands: 1.7 } as const,
-  BITES = [0.5, 0.76] as const;
-const likeACherry: Motion = {
-  who({ t }, still) {
-    const it = still("cindrake"),
-      [far, near] = it.arms!;
-    if (t < PUTS_DOWN) {
-      const k = ease(t, 0.08, PUTS_DOWN - 0.02),
-        up = clamp((t + 0.03) / COMES_UP.lands),
-        lands = bump(t, COMES_UP.lands - 0.03, COMES_UP.lands + 0.12);
-      return {
-        cindrake: {
-          at: {
-            x: mix(COMES_UP.from.x, it.at.x, up),
-            y: mix(COMES_UP.from.y, it.at.y, up),
-            up: mix(0, it.at.up, up) + 0.5 * up * (1 - up),
-          },
-          // (Its far paw is the one that had the spoon.)
-          arms: [
-            arm("armL", {
-              upper: mix(74, LOW.upper, k),
-              fore: mix(112, LOW.fore, k),
-            }),
-            { ...near, bones: { upper: 50, fore: 118 } },
-          ],
-          spoon: { arm: "armL", turn: mix(-38, -92, k) },
-          act(s) {
-            bows(s, 9 * k);
-            s.squash(1 + 0.05 * lands, 1 - 0.08 * lands);
-          },
-        },
-      };
-    }
-    if (t > TURNS_ROUND) {
-      const { act, ...round } = poseIn(CINDRAKE_LINES, 46);
-      return {
-        cindrake: {
-          ...{ anew: true, ...round, mouth: "own", arms: both(FRONT.out) },
-          act,
-        },
-      };
-    }
-    const chews = Math.max(...BITES.map((at) => bump(t, at, at + 0.24))),
-      eats = { ...near, bones: { upper: 62, fore: 142 } },
-      tosses = bump(t, TOSS.off - 0.2, TOSS.off + 0.1);
-    const arms = armsThrough(
-      [
-        {
-          at: -1,
-          arms: [
-            arm("armL", LOW),
-            { ...near, bones: { upper: 50, fore: 118 } },
-          ],
-        },
-        { at: PUTS_DOWN, arms: [far, eats], over: 0.16 },
-        { at: 0.92, arms: [far, near], over: 0.2 },
-        {
-          ...{ at: TOSS.off - 0.08, over: 0.1 },
-          arms: [far, { ...near, bones: { upper: 58, fore: 96 } }],
-        },
-      ],
-      t,
-    ).map((own, i) =>
-      i ? { ...own, nut: t < TOSS.off ? near.nut : undefined } : own,
-    );
-    return {
-      cindrake: {
-        arms,
-        act(s) {
-          s.p.head.y += 1.6 * chews;
-          bows(s, 9 * (1 - ease(t, PUTS_DOWN, 0.55)) - 3 * chews);
-          s.move(0, -1.6 * tosses);
-          s.move(0, -2 * bump(t, TOSS.lands + 0.05, TOSS.lands + 0.3));
-        },
-      },
-    };
-  },
-  scene({ t }, _, ready) {
-    const k = clamp((t - TOSS.off) / (TOSS.lands - TOSS.off));
-    return {
-      things: [
-        ...bagStays(ready),
-        ...(t < PUTS_DOWN
-          ? []
-          : [spoonLies(ready, 1 - ease(t, PUTS_DOWN, LIES))]),
-        ...(t < TOSS.off
-          ? []
-          : k < 1
-            ? [
-                ready.nut({
-                  x: BARE_CAKE.x,
-                  y: mix(BARE_CAKE.y - 0.08, BARE_CAKE.y, k),
-                  up: mix(0.62, ON_THE_ICING.up, k) + 1.2 * k * (1 - k),
-                }),
-              ]
-            : // (In, a little too deep, and up again: icing gives.)
-              [
-                ready.nutOnCake(
-                  ease(t, TOSS.lands - 0.02, TOSS.lands + 0.09) +
-                    0.35 * bump(t, TOSS.lands + 0.04, TOSS.lands + 0.24),
-                ),
-              ]),
-      ],
-    };
-  },
-};
 
 /** An ear and a mitt come in at the picture's left edge. */
 const COMES_IN = { from: 1.6, by: 0.4 } as const;
@@ -628,7 +437,7 @@ const threeHeads: Motion = {
 };
 
 export const BUTTER_MOVES: Readonly<Record<number, Motion>> = {
-  ...{ 44: rages, 45: likeACherry, 46: beams, 47: patsItself, 48: ordered },
+  ...{ 46: beams, 47: patsItself, 48: ordered },
   ...{ 49: glares, 50: hides, 51: setsItThere, 52: munches, 53: small },
   ...{ 54: wayTooMany, 55: threeHeads },
 };
