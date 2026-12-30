@@ -71,6 +71,7 @@ const HEADED = HEAD.join("\t"),
   MAP: CouncilMap = {
     place: (x, y) => ({ x: x / 2, y }),
     under: ({ up }) => (up ? "bench" : "floor"),
+    leftEnd: "the oven",
     ways: { door: 0, oven: 180 },
   };
 const differs = (rows: string[], start: Standing[]) =>

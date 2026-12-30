@@ -4,13 +4,26 @@ The story council writes where everybody is at the start and the end of each
 shot (`docs/series/story-room/continuity/<episode>.tsv`; its `check.py` holds
 that table to itself). Here is the other half: what the film really **draws**.
 
-| File                                   | Its job                                                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `jumps.ts`                             | Everybody and everything when last seen, against where they are when seen again                   |
-| `council-table.ts`, `against-table.ts` | Reads the council's table; tells where the film has another place, order, ground, side or paw     |
-| `drawn-table.ts`                       | Writes what is drawn as such a table (`ep2-drawn.tsv`)                                            |
-| `episodes/ep2/film/check-jumps.mts`    | Episode 2: asks the film's code for the first and last frame of each shot, and holds them to both |
-| `episodes/ep2/plan/draw-ways.mts`      | Episode 2: the same as maps from above, to scale (`ep2-drawn-map.svg`)                            |
+| File                                    | Its job                                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `jumps.ts`                              | Everybody and everything when last seen, against where they are when seen again                 |
+| `holes.ts`                              | Who was there and isn't, though the next picture shows that spot; how wide it takes to show all |
+| `council-table.ts`, `against-table.ts`  | Reads the council's table; tells where the film has another place, order, ground, side or paw   |
+| `drawn-table.ts`                        | Writes what is drawn as such a table (`ep2-drawn.tsv`)                                          |
+| `report.ts`                             | Prints all of these for one film                                                                |
+| `on-map.ts`, `lens-view.ts`, `sizes.ts` | A figure seen by a lens, back on the map; where a lens shows a spot; how big each one is        |
+| `marks-of.ts`, `told-maker.ts`          | Read what is staged without painting it                                                         |
+| `episodes/ep2/plan/draw-ways.mts`       | Episode 2: the same as maps from above, to scale (`ep2-drawn-map.svg`)                          |
+
+Each episode has its own reader and its check. It needs that episode's film
+code, so it runs on that episode's branch, and only adds files there:
+
+| Episode | Check                                | What it reads                                                             |
+| ------- | ------------------------------------ | ------------------------------------------------------------------------- |
+| 1       | `episodes/ep1/cuts/check-cuts.mts`   | Draws both ends of each shot (minutes); `--pictures <folder>`             |
+| 2       | `episodes/ep2/film/check-jumps.mts`  | Asks the film's code; `[from] [to] --table --drawn`                       |
+| 3       | `episodes/ep3/film/check-jumps.mts`  | The same, `--table --drawn`; `picture-ends.mts <folder>` paints both ends |
+| 4       | `episodes/ep4/cuts/check-stills.mts` | One still a shot, `--table --drawn`: names what a shot will move too      |
 
 ```bash
 npx tsx scripts/series/episodes/ep2/film/check-jumps.mts 21 47 \
@@ -18,14 +31,18 @@ npx tsx scripts/series/episodes/ep2/film/check-jumps.mts 21 47 \
 npx tsx scripts/series/episodes/ep2/plan/draw-ways.mts ways.svg 21-26 27-34
 ```
 
-Both need episode 2's film code, so they run on its branch; they only add
-files. `tests/unit/series-jumps.test.ts` runs anywhere.
+`tests/unit/series-{jumps,holes,told-maker}.test.ts` run anywhere.
 
 - **JUMP**: at a cut, or farther than anybody runs (1.2 heights a second) in the
   time it was out of the shots. **untold**: possible, but nobody saw it.
+- **HOLE**: the spot is in the next picture and nobody stands there. The mend, by
+  the council's order: don't cut nearer; go nearer inside the shot; a camera that
+  has the other one really outside; or one sees it leave.
 - Under a jump, `the plan:` is how the council's table has it seen.
 - The checks read the first and last frame only. Who is staged outside the
   picture counts as seen, and what hides behind flour or another figure too. A
   jump that is there on purpose (a throw, a match on action) is named as well:
   look at it before mending.
-- Places are in the kitchen map's units: 1 is a champion's height.
+- **Look at the picture before you mend.** A mirrored camera, a named jump in
+  time or someone far off reads as a fault here and may be none.
+- Places are in each episode's own map: 1 is a champion's height.

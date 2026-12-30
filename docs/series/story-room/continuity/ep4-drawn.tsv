@@ -1,0 +1,395 @@
+shot	at	who	x	y	on	face	eyes
+01	start	pyranda	8.10	0.00	ice	us	ashamed, looks down in the picture
+01	start	bag			pyranda		
+01	end	pyranda	8.10	0.00	ice	us	ashamed, looks down in the picture
+01	end	bag			pyranda		
+04	start	mossloth	2.05	-5.40	ice	right	
+04	start	voltkit	0.62	0.00	ice	us	
+04	start	box	1.12	0.00	ice		
+04	end	mossloth	2.05	-5.40	ice	right	
+04	end	voltkit	0.62	0.00	ice	us	
+04	end	box	1.12	0.00	ice		
+04a	start	mossloth	1.90	-5.20	ice	right	
+04a	start	voltkit	0.20	0.00	ice	right	
+04a	start	box	0.70	0.00	ice		
+04a	end	mossloth	1.90	-5.20	ice	right	
+04a	end	voltkit	0.20	0.00	ice	right	
+04a	end	box	0.70	0.00	ice		
+05	start	mossloth	2.36	-6.60	ice	right	
+05	start	pyranda	-0.30	0.00	ice	right	ashamed, looks down in the picture
+05	start	voltkit	0.62	0.00	ice	left	
+05	start	box	1.12	0.00	ice		
+05	start	bag			pyranda		
+05	end	mossloth	2.36	-6.60	ice	right	
+05	end	pyranda	-0.30	0.00	ice	right	ashamed, looks down in the picture
+05	end	voltkit	0.62	0.00	ice	left	
+05	end	box	1.12	0.00	ice		
+05	end	bag			pyranda		
+06	start	mossloth	2.45	-1.40	ice	us	looks left in the picture
+06	end	mossloth	2.45	-1.40	ice	us	looks left in the picture
+07	start	mossloth	6.57	-0.05	ice	right	
+07	start	pyranda	7.55	0.00	ice	right	ashamed, looks down in the picture
+07	start	voltkit	8.39	-0.02	ice	right	
+07	start	box	8.86	-0.02	ice		
+07	start	bag			pyranda		
+07	end	mossloth	6.57	-0.05	ice	right	
+07	end	pyranda	7.55	0.00	ice	right	ashamed, looks down in the picture
+07	end	voltkit	8.39	-0.02	ice	right	
+07	end	box	8.86	-0.02	ice		
+07	end	bag			pyranda		
+08	start	mossloth	7.04	-0.05	ice	right	
+08	start	pyranda	8.02	0.00	ice	right	ashamed, looks down in the picture
+08	start	voltkit	9.24	-0.02	ice	right	
+08	start	box	9.71	-0.02	ice		
+08	start	bag			pyranda		
+08	end	mossloth	7.04	-0.05	ice	right	
+08	end	pyranda	8.02	0.00	ice	right	ashamed, looks down in the picture
+08	end	voltkit	9.24	-0.02	ice	right	
+08	end	box	9.71	-0.02	ice		
+08	end	bag			pyranda		
+09	start	voltkit	8.56	-0.02	ice	right	
+09	start	box	9.03	-0.02	ice		
+09	end	voltkit	8.56	-0.02	ice	right	
+09	end	box	9.03	-0.02	ice		
+10	start	pyranda	8.10	0.00	ice	us	ashamed, looks down in the picture
+10	start	bag			pyranda		
+10	end	pyranda	8.10	0.00	ice	us	ashamed, looks down in the picture
+10	end	bag			pyranda		
+10b	start	pyranda	8.10	0.00	ice	us	ashamed, looks down in the picture
+10b	start	bag			pyranda		
+10b	end	pyranda	8.10	0.00	ice	us	ashamed, looks down in the picture
+10b	end	bag			pyranda		
+11	start	mossloth	8.78	-2.60	ice	right	
+11	start	pyranda	8.10	0.00	ice	us	worried, looks right in the picture
+11	start	bag			pyranda		
+11	end	mossloth	8.78	-2.60	ice	right	
+11	end	pyranda	8.10	0.00	ice	us	worried, looks right in the picture
+11	end	bag			pyranda		
+12	start	mossloth	9.52	-1.30	ice	right	
+12	start	voltkit	8.45	0.00	ice	us	
+12	start	box	9.42	0.00	ice		
+12	end	mossloth	9.52	-1.30	ice	right	
+12	end	voltkit	8.45	0.00	ice	us	
+12	end	box	9.42	0.00	ice		
+13	start	pyranda	6.62	-1.75	air	right	worried
+13	start	bag			pyranda		
+13	end	pyranda	6.62	-1.75	air	right	worried
+13	end	bag			pyranda		
+15	start	mossloth	11.10	-1.43	ice	right	
+15	start	pyranda	12.02	-1.38	ice	right	worried
+15	start	glacelle	14.00	-1.72	air	left	
+15	start	voltkit	12.98	-1.38	air	us	looks right in the picture
+15	start	box	13.04	-1.38	ice		
+15	start	bag			pyranda		
+15	end	mossloth	11.10	-1.43	ice	right	
+15	end	pyranda	12.02	-1.38	ice	right	worried
+15	end	glacelle	14.00	-1.72	air	left	
+15	end	voltkit	12.98	-1.38	air	us	looks right in the picture
+15	end	box	13.04	-1.38	ice		
+15	end	bag			pyranda		
+16	start	glacelle	14.00	-1.72	air	left	
+16	start	voltkit	12.98	-1.38	air	us	looks right in the picture
+16	start	box	13.04	-1.38	ice		
+16	end	glacelle	14.00	-1.72	air	left	
+16	end	voltkit	12.98	-1.38	air	us	looks right in the picture
+16	end	box	13.04	-1.38	ice		
+17	start	glacelle	14.00	-1.72	air	left	
+17	end	glacelle	14.00	-1.72	air	left	
+18	start	mossloth	11.10	-1.43	ice	right	looks down in the picture
+18	start	pyranda	12.02	-1.38	ice	right	ashamed, looks down in the picture
+18	start	glacelle	14.00	-1.72	air	left	
+18	start	voltkit	12.98	-1.38	air	us	looks down in the picture
+18	start	box	13.04	-1.38	ice		
+18	start	bag			pyranda		
+18	end	mossloth	11.10	-1.43	ice	right	looks down in the picture
+18	end	pyranda	12.02	-1.38	ice	right	ashamed, looks down in the picture
+18	end	glacelle	14.00	-1.72	air	left	
+18	end	voltkit	12.98	-1.38	air	us	looks down in the picture
+18	end	box	13.04	-1.38	ice		
+18	end	bag			pyranda		
+19	start	glacelle	14.00	-1.72	air	left	
+19	start	voltkit	12.54	-1.38	ice	right	
+19	start	box	13.04	-1.38	ice		
+19	end	glacelle	14.00	-1.72	air	left	
+19	end	voltkit	12.54	-1.38	ice	right	
+19	end	box	13.04	-1.38	ice		
+19a	start	glacelle	14.00	-1.72	air	left	
+19a	start	voltkit	12.54	-1.38	ice	right	
+19a	start	box	13.04	-1.38	ice		
+19a	end	glacelle	14.00	-1.72	air	left	
+19a	end	voltkit	12.54	-1.38	ice	right	
+19a	end	box	13.04	-1.38	ice		
+20	start	voltkit	12.44	-1.38	ice	right	
+20	start	glacelle	13.92	-1.03	air	left	looks down in the picture
+20	start	box	13.04	-1.28	ice		
+20	end	voltkit	12.44	-1.38	ice	right	
+20	end	glacelle	13.92	-1.03	air	left	looks down in the picture
+20	end	box	13.04	-1.28	ice		
+21	start	glacelle	14.24	-1.33	air	left	
+21	start	box	13.04	-1.28	ice		
+21	end	glacelle	14.24	-1.33	air	left	
+21	end	box	13.04	-1.28	ice		
+22	start	voltkit	12.36	-1.38	ice	right	
+22	start	box	13.04	-1.28	ice		
+22	end	voltkit	12.36	-1.38	ice	right	
+22	end	box	13.04	-1.28	ice		
+23	start	box	13.04	-1.28	ice		
+23	end	box	13.04	-1.28	ice		
+24	start	pyranda	12.02	-1.38	ice	right	worried
+24	start	bag	12.36	-1.24	ice		
+24	end	pyranda	12.02	-1.38	ice	right	worried
+24	end	bag	12.36	-1.24	ice		
+25	start	voltkit	12.50	-1.88	ice	right	
+25	start	pyranda	13.55	-1.08	ice	left	surprised
+25	start	glacelle	14.72	-1.38	air	left	
+25	start	mossloth	15.62	-1.88	ice	right	
+25	start	box	13.04	-1.28	ice		
+25	end	voltkit	12.50	-1.88	ice	right	
+25	end	pyranda	13.55	-1.08	ice	left	surprised
+25	end	glacelle	14.72	-1.38	air	left	
+25	end	mossloth	15.62	-1.88	ice	right	
+25	end	box	13.04	-1.28	ice		
+26	start	glacelle	14.72	-1.38	air	left	
+26	end	glacelle	14.72	-1.38	air	left	
+27	start	voltkit	12.50	-1.88	ice	left	
+27	start	pyranda	13.63	-1.08	ice	left	surprised
+27	start	glacelle	14.72	-1.38	air	left	
+27	start	mossloth	15.62	-1.88	ice	right	
+27	start	box	11.72	-0.88	ice		
+27	end	voltkit	12.50	-1.88	ice	left	
+27	end	pyranda	13.63	-1.08	ice	left	surprised
+27	end	glacelle	14.72	-1.38	air	left	
+27	end	mossloth	15.62	-1.88	ice	right	
+27	end	box	11.72	-0.88	ice		
+28	start	pyranda	13.64	-1.14	ice	left	determined
+28	start	glacelle	14.72	-1.38	air	left	
+28	start	mossloth	15.62	-1.88	ice	right	
+28	end	pyranda	13.64	-1.14	ice	left	determined
+28	end	glacelle	14.72	-1.38	air	left	
+28	end	mossloth	15.62	-1.88	ice	right	
+29	start	voltkit	0.60	0.16	ice	left	
+29	start	box	0.40	0.10	ice		
+29	end	voltkit	0.60	0.16	ice	left	
+29	end	box	0.40	0.10	ice		
+30	start	voltkit	-1.10	-1.50	ice	us	
+30	end	voltkit	-1.10	-1.50	ice	us	
+31	start	voltkit	12.52	0.40	air	right	
+31	start	box	13.17	0.40	air		
+31	end	voltkit	12.52	0.40	air	right	
+31	end	box	13.17	0.40	air		
+33	start	glacelle	21.02	-2.20	air	right	
+33	start	mossloth	21.98	-1.35	ice	left	
+33	start	voltkit	22.46	-1.65	ice	right	
+33	start	box	20.30	-1.35	ice		
+33	end	glacelle	21.02	-2.20	air	right	
+33	end	mossloth	21.98	-1.35	ice	left	
+33	end	voltkit	22.46	-1.65	ice	right	
+33	end	box	20.30	-1.35	ice		
+34	start	glacelle	21.92	-2.20	air	right	
+34	start	mossloth	22.72	-1.35	ice	us	
+34	start	pyranda	23.82	-1.95	air	right	determined
+34	start	box	21.12	-1.35	ice		
+34	end	glacelle	21.92	-2.20	air	right	
+34	end	mossloth	22.72	-1.35	ice	us	
+34	end	pyranda	23.82	-1.95	air	right	determined
+34	end	box	21.12	-1.35	ice		
+35	start	mossloth	26.55	-1.49	ice	right	
+35	start	voltkit	27.42	-1.35	ice	left	
+35	start	box	26.00	-1.35	ice		
+35	end	mossloth	26.55	-1.49	ice	right	
+35	end	voltkit	27.42	-1.35	ice	left	
+35	end	box	26.00	-1.35	ice		
+36	start	mossloth	26.55	-1.49	ice	right	
+36	start	box	26.00	-1.35	ice		
+36	end	mossloth	26.55	-1.49	ice	right	
+36	end	box	26.00	-1.35	ice		
+37	start	mossloth	26.55	-1.49	ice	right	
+37	start	voltkit	27.18	-1.35	ice	left	
+37	start	box	26.00	-1.35	ice		
+37	end	mossloth	26.55	-1.49	ice	right	
+37	end	voltkit	27.18	-1.35	ice	left	
+37	end	box	26.00	-1.35	ice		
+38	start	mossloth	26.55	-1.49	ice	right	
+38	start	voltkit	27.18	-1.35	ice	left	
+38	start	glacelle	24.98	-1.30	air	right	
+38	start	box	26.00	-1.35	ice		
+38	end	mossloth	26.55	-1.49	ice	right	
+38	end	voltkit	27.18	-1.35	ice	left	
+38	end	glacelle	24.98	-1.30	air	right	
+38	end	box	26.00	-1.35	ice		
+39	start	mossloth	26.55	-1.49	ice	right	
+39	start	voltkit	27.18	-1.35	ice	left	
+39	start	pyranda	25.06	-1.23	ice	left	determined
+39	start	glacelle	23.98	-1.35	air	right	
+39	start	box	26.00	-1.35	ice		
+39	end	mossloth	26.55	-1.49	ice	right	
+39	end	voltkit	27.18	-1.35	ice	left	
+39	end	pyranda	25.06	-1.23	ice	left	determined
+39	end	glacelle	23.98	-1.35	air	right	
+39	end	box	26.00	-1.35	ice		
+40	start	voltkit	27.14	-1.35	ice	left	
+40	end	voltkit	27.14	-1.35	ice	left	
+41	start	pyranda	25.06	-1.23	ice	right	worried
+41	start	box	26.00	-1.35	ice		
+41	end	pyranda	25.06	-1.23	ice	right	worried
+41	end	box	26.00	-1.35	ice		
+42	start	mossloth	26.55	-1.49	ice	right	
+42	start	pyranda	25.08	-1.23	ice	right	worried
+42	start	voltkit	24.53	-1.31	ice	left	
+42	start	box	26.00	-1.35	ice		
+42	end	mossloth	26.55	-1.49	ice	right	
+42	end	pyranda	25.08	-1.23	ice	right	worried
+42	end	voltkit	24.53	-1.31	ice	left	
+42	end	box	26.00	-1.35	ice		
+43	start	glacelle	23.98	-1.35	air	right	
+43	end	glacelle	23.98	-1.35	air	right	
+44	start	voltkit	26.02	-2.01	ice	right	
+44	start	pyranda	25.34	-1.35	ice	right	worried
+44	start	mossloth	26.55	-1.49	ice	right	
+44	start	box	26.00	-1.35	ice		
+44	start	bag	23.84	-1.65	ice		
+44	end	voltkit	26.02	-2.01	ice	right	
+44	end	pyranda	25.34	-1.35	ice	right	worried
+44	end	mossloth	26.55	-1.49	ice	right	
+44	end	box	26.00	-1.35	ice		
+44	end	bag	23.84	-1.65	ice		
+45	start	voltkit	26.02	-2.01	ice	right	
+45	start	pyranda	25.34	-1.35	ice	right	worried
+45	start	mossloth	26.55	-1.49	ice	right	
+45	start	box	26.00	-1.35	ice		
+45	start	bag	23.84	-1.65	ice		
+45	end	voltkit	26.02	-2.01	ice	right	
+45	end	pyranda	25.34	-1.35	ice	right	worried
+45	end	mossloth	26.55	-1.49	ice	right	
+45	end	box	26.00	-1.35	ice		
+45	end	bag	23.84	-1.65	ice		
+46	start	voltkit	26.02	-2.01	ice	right	
+46	start	pyranda	25.34	-1.35	ice	right	worried, looks down in the picture
+46	start	mossloth	26.55	-1.49	ice	right	
+46	start	box	26.00	-1.35	ice		
+46	start	bag	23.84	-1.65	ice		
+46	end	voltkit	26.02	-2.01	ice	right	
+46	end	pyranda	25.34	-1.35	ice	right	worried, looks down in the picture
+46	end	mossloth	26.55	-1.49	ice	right	
+46	end	box	26.00	-1.35	ice		
+46	end	bag	23.84	-1.65	ice		
+47	start	voltkit	26.02	-2.01	ice	right	
+47	start	pyranda	25.25	-1.35	ice	right	worried
+47	start	box	26.00	-1.35	ice		
+47	start	mossloth	26.62	-1.49	ice	right	
+47	start	bag	23.84	-1.65	ice		
+47	end	voltkit	26.02	-2.01	ice	right	
+47	end	pyranda	25.25	-1.35	ice	right	worried
+47	end	box	26.00	-1.35	ice		
+47	end	mossloth	26.62	-1.49	ice	right	
+47	end	bag	23.84	-1.65	ice		
+48	start	voltkit	26.02	-2.01	ice	right	
+48	start	pyranda	25.38	-1.35	ice	right	gentle
+48	start	box	26.00	-1.35	ice		
+48	start	mossloth	26.55	-1.49	ice	right	
+48	start	bag	23.84	-1.65	ice		
+48	end	voltkit	26.02	-2.01	ice	right	
+48	end	pyranda	25.38	-1.35	ice	right	gentle
+48	end	box	26.00	-1.35	ice		
+48	end	mossloth	26.55	-1.49	ice	right	
+48	end	bag	23.84	-1.65	ice		
+49	start	voltkit	26.02	-2.01	ice	right	
+49	start	pyranda	25.38	-1.35	ice	right	surprised
+49	start	box	26.00	-1.35	ice		
+49	start	mossloth	26.55	-1.49	ice	right	
+49	start	bag	23.84	-1.65	ice		
+49	end	voltkit	26.02	-2.01	ice	right	
+49	end	pyranda	25.38	-1.35	ice	right	surprised
+49	end	box	26.00	-1.35	ice		
+49	end	mossloth	26.55	-1.49	ice	right	
+49	end	bag	23.84	-1.65	ice		
+50	start	voltkit	26.02	-2.01	ice	right	
+50	start	pyranda	25.38	-1.35	ice	right	surprised
+50	start	box	26.00	-1.35	ice		
+50	start	mossloth	26.55	-1.49	ice	right	
+50	start	bag	23.84	-1.65	ice		
+50	end	voltkit	26.02	-2.01	ice	right	
+50	end	pyranda	25.38	-1.35	ice	right	surprised
+50	end	box	26.00	-1.35	ice		
+50	end	mossloth	26.55	-1.49	ice	right	
+50	end	bag	23.84	-1.65	ice		
+51	start	voltkit	26.02	-1.77	ice	right	
+51	start	glacelle	25.88	-2.10	air	left	looks down in the picture
+51	start	pyranda	25.34	-1.35	ice	right	gentle, looks up in the picture
+51	start	mossloth	26.46	-1.27	ice	right	
+51	start	box	26.00	-1.35	ice		
+51	start	bag	23.84	-1.65	ice		
+51	end	voltkit	26.02	-1.77	ice	right	
+51	end	glacelle	25.88	-2.10	air	left	looks down in the picture
+51	end	pyranda	25.34	-1.35	ice	right	gentle, looks up in the picture
+51	end	mossloth	26.46	-1.27	ice	right	
+51	end	box	26.00	-1.35	ice		
+51	end	bag	23.84	-1.65	ice		
+53	start	voltkit	26.02	-2.01	ice	right	
+53	start	pyranda	25.18	-1.35	ice	right	
+53	start	mossloth	26.38	-1.05	ice	right	
+53	start	box	26.00	-1.35	ice		
+53	end	voltkit	26.02	-2.01	ice	right	
+53	end	pyranda	25.18	-1.35	ice	right	
+53	end	mossloth	26.38	-1.05	ice	right	
+53	end	box	26.00	-1.35	ice		
+53b	start	voltkit	26.02	-2.01	ice	right	
+53b	start	pyranda	25.18	-1.35	ice	right	
+53b	start	mossloth	26.38	-1.05	ice	right	
+53b	start	box	26.00	-1.35	ice		
+53b	end	voltkit	26.02	-2.01	ice	right	
+53b	end	pyranda	25.18	-1.35	ice	right	
+53b	end	mossloth	26.38	-1.05	ice	right	
+53b	end	box	26.00	-1.35	ice		
+55	start	pyranda	25.32	-1.35	ice	right	
+55	start	box	26.00	-1.35	ice		
+55	end	pyranda	25.32	-1.35	ice	right	
+55	end	box	26.00	-1.35	ice		
+57	start	voltkit	26.02	-2.01	ice	right	
+57	start	pyranda	25.21	-1.35	ice	right	
+57	start	mossloth	26.38	-1.05	ice	right	
+57	start	box	26.00	-1.35	ice		
+57	end	voltkit	26.02	-2.01	ice	right	
+57	end	pyranda	25.21	-1.35	ice	right	
+57	end	mossloth	26.38	-1.05	ice	right	
+57	end	box	26.00	-1.35	ice		
+57b	start	voltkit	26.02	-2.01	ice	right	
+57b	start	pyranda	25.28	-1.35	ice	right	gentle
+57b	start	mossloth	26.38	-1.05	ice	right	
+57b	start	box	26.00	-1.35	ice		
+57b	end	voltkit	26.02	-2.01	ice	right	
+57b	end	pyranda	25.28	-1.35	ice	right	gentle
+57b	end	mossloth	26.38	-1.05	ice	right	
+57b	end	box	26.00	-1.35	ice		
+57c	start	voltkit	26.02	-2.01	ice	right	
+57c	start	pyranda	25.23	-1.50	ice	us	gentle, looks right in the picture
+57c	start	mossloth	26.38	-1.05	ice	right	
+57c	start	box	26.00	-1.35	ice		
+57c	end	voltkit	26.02	-2.01	ice	right	
+57c	end	pyranda	25.23	-1.50	ice	us	gentle, looks right in the picture
+57c	end	mossloth	26.38	-1.05	ice	right	
+57c	end	box	26.00	-1.35	ice		
+58	start	voltkit	24.67	-2.45	ice	us	
+58	start	pyranda	25.34	-1.35	ice	left	gentle
+58	start	glacelle	23.80	-1.47	air	right	
+58	start	box	26.00	-1.35	ice		
+58	start	bag	23.84	-1.65	ice		
+58	end	voltkit	24.67	-2.45	ice	us	
+58	end	pyranda	25.34	-1.35	ice	left	gentle
+58	end	glacelle	23.80	-1.47	air	right	
+58	end	box	26.00	-1.35	ice		
+58	end	bag	23.84	-1.65	ice		
+59	start	mossloth	26.55	-1.49	ice	right	happy
+59	start	box	26.00	-1.35	ice		
+59	end	mossloth	26.55	-1.49	ice	right	happy
+59	end	box	26.00	-1.35	ice		
+60	start	mossloth	26.62	-2.85	ice	away	
+60	start	pyranda	26.00	-1.97	ice	us	happy
+60	start	voltkit	24.88	-1.45	ice	right	
+60	start	glacelle	27.36	-1.45	air	left	
+60	start	box	26.00	-1.35	ice		
+60	end	mossloth	26.62	-2.85	ice	away	
+60	end	pyranda	26.00	-1.97	ice	us	happy
+60	end	voltkit	24.88	-1.45	ice	right	
+60	end	glacelle	27.36	-1.45	air	left	
+60	end	box	26.00	-1.35	ice		

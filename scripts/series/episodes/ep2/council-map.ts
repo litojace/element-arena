@@ -17,5 +17,6 @@ export const COUNCIL_MAP: CouncilMap = {
   }),
   under: ({ up }) =>
     up <= OFF ? "floor" : Math.abs(up - BENCH.tall) <= OFF ? "bench" : "air",
+  leftEnd: "the oven",
   ways: { door: 0, sacks: 90, oven: 180, cupboards: -90 },
 };

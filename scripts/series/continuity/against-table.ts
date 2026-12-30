@@ -14,6 +14,8 @@ export interface CouncilMap {
   under(at: Spot): string;
   /** What the council calls each way of ours: right, us, left, away. */
   ways: Readonly<Record<string, number>>;
+  /** What stands at its left end. */
+  leftEnd: string;
 }
 export interface Differs {
   shot: string;
@@ -59,7 +61,7 @@ function orderOf(
       return [
         {
           who: `${a.who} and ${b.who}`,
-          what: `the table has ${nearer(told)} nearer the oven, the film ${nearer(drawn)}`,
+          what: `the table has ${nearer(told)} nearer ${map.leftEnd}, the film ${nearer(drawn)}`,
         },
       ];
     }),

@@ -1,0 +1,402 @@
+shot	at	who	x	y	on	face	eyes
+1	start	voltkit	-1.14	0.40	floor	left	worried
+1	start	box	-1.63	0.40	air		
+1	start	coilemur	0.62	0.40	floor	us	normal, looks left in the picture
+1	end	voltkit	-0.32	0.40	air	left	worried
+1	end	box	-0.81	0.40	air		
+1	end	coilemur	0.62	0.40	floor	us	happy, looks left in the picture
+3	end	voltkit	-4.75	-1.75	floor	us	happy
+3	end	box	-4.75	-1.75	air		
+4	start	pyranda	-4.89	-1.50	floor	right	hurt
+4	start	voltkit	-3.72	-1.70	floor	left	happy
+4	start	box	-3.72	-1.70	air		
+4	start	bag	-5.64	-1.58	floor		
+4	end	pyranda	-4.75	-1.50	floor	right	hurt
+4	end	voltkit	-3.72	-1.70	air	left	happy
+4	end	box	-3.72	-1.70	air		
+4	end	bag	-5.50	-1.58	floor		
+5	start	pyranda	-3.99	-1.65	floor	away	normal
+5	start	bag	-5.50	-1.58	floor		
+5	end	pyranda	-3.90	-1.65	floor	left	surprised, looks left in the picture
+5	end	bag	-5.50	-1.58	floor		
+6	start	pyranda	-4.98	-1.70	floor	right	worried, looks up in the picture
+6	start	voltkit	-3.98	-1.70	floor	us	happy
+6	start	box	-3.98	-1.70	air		
+6	start	bag	-5.50	-1.58	floor		
+6	end	pyranda	-4.98	-1.70	floor	right	worried, looks up in the picture
+6	end	voltkit	-3.98	-1.70	floor	us	happy
+6	end	box	-3.98	-1.70	air		
+6	end	bag	-5.50	-1.58	floor		
+7	start	pyranda	-4.95	-1.70	floor	us	worried, looks left in the picture
+7	start	bag	-5.50	-1.58	floor		
+7	end	pyranda	-4.95	-1.70	floor	us	worried
+7	end	bag	-5.50	-1.58	floor		
+8	start	voltkit	-4.82	-2.05	floor	us	happy
+8	start	box	-4.82	-2.05	air		
+8	start	pyranda	-3.92	-1.70	floor	left	worried
+8	start	bag	-5.50	-1.58	floor		
+8	end	voltkit	-4.82	-2.05	floor	us	happy
+8	end	box	-4.82	-2.05	air		
+8	end	pyranda	-3.92	-1.70	floor	left	worried
+8	end	bag	-5.50	-1.58	floor		
+9	start	voltkit	8.85	-1.35	floor	left	happy
+9	start	box	8.85	-1.35	air		
+9	start	pyranda	6.95	-1.30	floor	us	worried
+9	end	voltkit	8.85	-1.35	floor	left	happy
+9	end	box	8.85	-1.35	air		
+9	end	pyranda	6.95	-1.30	floor	us	worried
+10	start	mossloth	-8.10	-0.62	floor	right	gentle
+10	start	voltkit	-6.70	0.45	floor	left	
+10	start	box	-6.70	0.45	air		
+10	start	pyranda	-6.70	-1.50	floor	left	
+10	end	mossloth	-7.94	-0.62	floor	right	gentle
+10	end	voltkit	-6.70	0.45	floor	left	
+10	end	box	-6.70	0.45	air		
+10	end	pyranda	-6.70	-1.50	floor	left	
+11	start	voltkit	8.24	-1.40	floor	left	surprised
+11	start	box	8.24	-1.40	air		
+11	start	pyranda	7.30	-1.00	floor	us	hurt
+11	end	voltkit	8.24	-1.40	floor	left	surprised
+11	end	box	8.24	-1.40	air		
+11	end	pyranda	7.30	-1.00	floor	us	hurt
+12	start	mossloth	-7.30	-0.50	floor	right	gentle
+12	end	mossloth	-7.30	-0.50	floor	right	gentle
+13	start	voltkit	8.02	-1.00	floor	right	happy
+13	start	box	8.02	-1.00	air		
+13	start	pyranda	7.36	-0.90	floor	right	worried
+13	start	mossloth	6.54	-1.30	floor	right	gentle
+13	end	coilemur	9.00	-1.45	floor	us	happy
+13	end	voltkit	8.02	-1.00	floor	right	happy
+13	end	box	8.02	-1.00	air		
+13	end	pyranda	7.36	-0.90	floor	right	worried
+13	end	mossloth	6.54	-1.30	floor	right	gentle
+14	start	coilemur	8.75	-1.35	floor	us	
+14	end	coilemur	8.75	-1.35	floor	us	
+15	start	pyranda	1.33	-1.70	floor	us	worried, looks left in the picture
+15	start	voltkit	0.73	-1.70	floor	us	worried, looks left in the picture
+15	start	box	0.73	-1.70	air		
+15	start	mossloth	1.74	-1.70	floor	us	worried, looks left in the picture
+15	start	coilemur	0.20	-0.15	floor	away	
+15	end	pyranda	1.33	-1.70	floor	us	worried, looks left in the picture
+15	end	voltkit	0.73	-1.70	floor	us	worried, looks left in the picture
+15	end	box	0.73	-1.70	air		
+15	end	mossloth	1.74	-1.70	floor	us	worried, looks left in the picture
+15	end	coilemur	0.20	-0.15	floor	away	
+16	start	pyranda	6.80	-1.15	floor	us	worried, looks right in the picture
+16	start	voltkit	7.80	-1.35	floor	us	happy
+16	start	box	7.80	-1.35	air		
+16	end	pyranda	6.80	-1.15	floor	us	worried, looks right in the picture
+16	end	voltkit	7.80	-1.35	floor	us	happy
+16	end	box	7.80	-1.35	air		
+17	start	coilemur	8.75	-1.35	floor	us	
+17	end	coilemur	8.75	-1.35	floor	us	
+18	start	coilemur	8.86	-0.90	floor	us	happy
+18	start	voltkit	7.36	-0.90	floor	right	surprised
+18	start	box	7.36	-0.90	floor		
+18	start	pyranda	6.86	-1.20	floor	right	worried
+18	start	mossloth	6.32	-1.35	floor	right	gentle
+18	end	coilemur	8.86	-0.90	floor	us	happy
+18	end	voltkit	7.98	-0.90	air	right	surprised
+18	end	box	7.98	-0.90	air		
+18	end	pyranda	6.86	-1.20	floor	right	worried
+18	end	mossloth	6.32	-1.35	floor	right	gentle
+19	start	coilemur	8.86	-0.90	floor	us	looks left in the picture
+19	start	voltkit	7.98	-0.90	air	us	worried, looks up-right in the picture
+19	start	box	7.98	-0.90	air		
+19	end	coilemur	8.86	-0.90	floor	us	looks left in the picture
+19	end	voltkit	7.96	-0.90	air	us	worried, looks up-right in the picture
+19	end	box	7.96	-0.90	air		
+20	start	coilemur	8.86	-0.90	floor	us	
+20	start	voltkit	7.98	-0.90	air	us	worried, looks right in the picture
+20	start	box	7.98	-0.90	air		
+20	end	coilemur	8.86	-0.90	floor	us	
+20	end	voltkit	7.96	-0.90	air	us	worried, looks right in the picture
+20	end	box	7.96	-0.90	air		
+21	start	coilemur	8.86	-0.90	floor	left	
+21	start	voltkit	7.96	-0.90	air	us	worried, looks right in the picture
+21	start	box	7.96	-0.90	air		
+21	end	coilemur	8.86	-0.90	floor	left	
+21	end	voltkit	7.98	-0.90	air	us	worried, looks right in the picture
+21	end	box	7.98	-0.90	air		
+22	start	coilemur	8.86	-0.90	floor	us	
+22	start	voltkit	7.98	-0.90	air	us	worried, looks left in the picture
+22	start	box	7.98	-0.90	air		
+22	start	pyranda	6.72	-0.20	floor	us	worried, looks right in the picture
+22	start	mossloth	5.96	-0.90	floor	right	listening
+22	end	coilemur	8.86	-0.90	floor	us	
+22	end	voltkit	8.00	-0.90	air	us	worried, looks left in the picture
+22	end	box	8.00	-0.90	air		
+22	end	pyranda	6.72	-0.20	floor	us	worried, looks right in the picture
+22	end	mossloth	5.96	-0.90	floor	right	listening
+23	start	coilemur	8.86	-0.90	floor	us	looks up-right in the picture
+23	start	voltkit	7.72	-0.90	air	us	worried, looks right in the picture
+23	start	box	7.72	-0.90	air		
+23	end	coilemur	8.86	-0.90	floor	us	
+23	end	voltkit	7.74	-0.90	air	us	worried, looks right in the picture
+23	end	box	7.74	-0.90	air		
+24	start	coilemur	8.86	-0.90	floor	us	happy
+24	start	voltkit	7.98	-0.90	air	us	worried, looks left in the picture
+24	start	box	7.98	-0.90	air		
+24	start	pyranda	6.70	-0.90	floor	right	worried
+24	end	coilemur	8.86	-0.90	floor	us	happy
+24	end	voltkit	7.98	-0.90	air	us	worried, looks left in the picture
+24	end	box	7.98	-0.90	air		
+24	end	pyranda	6.70	-0.90	floor	right	worried
+25	start	voltkit	1.62	0.40	air	left	determined
+25	start	box	1.62	0.40	air		
+25	start	pyranda	2.88	1.20	floor	left	surprised
+25	start	mossloth	2.30	1.10	floor	left	gentle
+25	end	voltkit	-1.90	0.40	floor	left	determined
+25	end	box	-1.90	0.40	air		
+25	end	pyranda	2.88	1.20	floor	left	surprised
+25	end	mossloth	2.30	1.10	floor	left	gentle
+26	start	voltkit	-4.57	-1.75	air	left	determined
+26	start	box	-4.57	-1.75	air		
+26	end	voltkit	-4.53	-1.75	air	left	determined
+26	end	box	-4.53	-1.75	air		
+27	start	coilemur	0.62	0.40	floor	left	
+27	start	voltkit	-0.44	0.40	air	us	normal
+27	start	box	-0.44	0.40	air		
+27	end	coilemur	0.62	0.40	floor	left	
+27	end	voltkit	-0.19	0.40	air	us	normal
+27	end	box	-0.19	0.40	air		
+28	start	voltkit	0.36	-1.75	floor	left	determined
+28	start	box	0.36	-1.75	air		
+28	end	voltkit	-1.21	-1.75	floor	left	determined
+28	end	box	-1.21	-1.75	air		
+29	start	coilemur	7.72	-0.50	floor	us	looks left in the picture
+29	start	voltkit	6.86	-0.50	air	us	
+29	start	box	8.40	-0.40	floor		
+29	end	coilemur	7.72	-0.50	floor	us	looks left in the picture
+29	end	voltkit	6.86	-0.50	floor	us	
+29	end	box	8.40	-0.40	floor		
+30	start	coilemur	7.17	-0.40	floor	us	happy
+30	start	voltkit	6.08	-0.40	floor	us	
+30	start	pyranda	7.92	-0.20	floor	left	determined
+30	start	box	8.40	-0.40	floor		
+30	end	coilemur	7.12	-0.40	air	us	happy
+30	end	voltkit	6.08	-0.40	floor	us	
+30	end	pyranda	7.92	-0.20	floor	left	determined
+30	end	box	8.40	-0.40	floor		
+31	start	voltkit	-0.12	-3.10	air	left	determined
+31	start	box	-0.12	-3.10	air		
+31	end	voltkit	-0.95	-3.10	air	left	surprised, looks down-left in the picture
+31	end	box	-0.95	-3.10	air		
+32	start	voltkit	-0.95	-3.10	air	us	surprised
+32	start	box	-0.95	-2.20	air		
+32	end	voltkit	-0.95	-3.10	air	us	surprised
+32	end	box	1.55	-2.20	air		
+33	start	coilemur	7.86	-0.90	floor	us	happy
+33	start	box	6.45	-0.90	air		
+33	end	coilemur	7.86	-0.90	floor	us	happy
+33	end	voltkit	6.62	-0.90	air	us	surprised
+33	end	birthday hat			voltkit		
+33	end	box	7.20	-0.90	air		
+34	start	coilemur	4.95	0.50	floor	us	surprised
+34	start	voltkit	3.72	0.50	floor	us	determined
+34	start	birthday hat			voltkit		
+34	start	box	4.29	0.50	air		
+34	end	coilemur	4.95	0.50	floor	us	surprised
+34	end	voltkit	3.72	0.50	floor	us	determined
+34	end	birthday hat			voltkit		
+34	end	box	4.29	0.50	air		
+35	start	coilemur	0.62	2.20	floor	us	surprised, looks left in the picture
+35	start	voltkit	-0.61	2.20	floor	us	surprised
+35	start	pyranda	1.40	2.15	floor	left	surprised
+35	start	birthday hat			voltkit		
+35	start	box	-0.04	2.20	air		
+35	end	coilemur	0.62	2.20	floor	us	surprised, looks left in the picture
+35	end	voltkit	-0.61	2.20	floor	us	surprised
+35	end	pyranda	1.40	2.15	floor	left	surprised
+35	end	birthday hat			voltkit		
+35	end	box	-0.04	2.20	air		
+36	start	coilemur	7.70	-1.10	floor	us	surprised
+36	start	voltkit	6.43	-1.10	floor	us	worried
+36	start	birthday hat			voltkit		
+36	start	box	7.04	-1.10	air		
+36	end	coilemur	7.70	-1.10	floor	us	surprised
+36	end	voltkit	6.43	-1.10	floor	us	worried
+36	end	birthday hat			voltkit		
+36	end	box	7.04	-1.10	air		
+37	start	mossloth	4.95	-0.35	floor	right	gentle
+37	start	voltkit	5.62	0.00	floor	us	worried
+37	start	coilemur	6.42	0.00	air	us	sad
+37	start	box	6.55	0.00	floor		
+37	start	pyranda	7.42	0.15	floor	right	
+37	start	birthday hat			voltkit		
+37	end	mossloth	4.95	-0.35	floor	right	gentle
+37	end	voltkit	5.62	0.00	floor	us	worried
+37	end	coilemur	6.42	0.00	air	us	sad
+37	end	box	6.42	0.00	floor		
+37	end	pyranda	7.42	0.15	floor	right	
+37	end	birthday hat			voltkit		
+39	start	mossloth	4.95	-0.35	floor	right	gentle
+39	start	voltkit	5.62	0.00	floor	us	
+39	start	coilemur	6.42	0.00	air	us	normal
+39	start	box	6.42	0.00	floor		
+39	start	pyranda	7.42	0.15	floor	us	
+39	start	birthday hat			voltkit		
+39	end	mossloth	4.95	-0.35	floor	right	gentle
+39	end	voltkit	5.62	0.00	floor	us	looks up-left in the picture
+39	end	coilemur	6.42	0.00	air	us	normal, looks up-left in the picture
+39	end	box	6.42	0.00	floor		
+39	end	pyranda	7.42	0.15	floor	left	looks up-left in the picture
+39	end	birthday hat			voltkit		
+40	start	coilemur	6.42	0.00	air	us	sad, looks down in the picture
+40	start	box	6.42	0.00	floor		
+40	start	pyranda	8.36	0.15	floor	right	
+40	end	coilemur	6.42	0.00	air	us	sad, looks down in the picture
+40	end	box	6.42	0.00	floor		
+40	end	pyranda	8.36	0.15	floor	right	
+41	start	mossloth	4.95	-0.35	floor	right	gentle
+41	start	voltkit	5.62	0.00	floor	us	ashamed
+41	start	coilemur	6.42	0.00	air	us	sad
+41	start	box	6.42	0.00	floor		
+41	start	pyranda	7.42	0.15	floor	right	
+41	start	birthday hat			voltkit		
+41	end	mossloth	4.95	-0.35	floor	right	gentle
+41	end	voltkit	5.62	0.00	floor	us	ashamed, looks left in the picture
+41	end	coilemur	6.42	0.00	air	us	sad
+41	end	box	6.42	0.00	floor		
+41	end	pyranda	7.42	0.15	floor	right	
+41	end	birthday hat			voltkit		
+42	start	mossloth	4.98	0.30	floor	right	gentle
+42	start	voltkit	4.55	-0.30	floor	us	looks right in the picture
+42	start	coilemur	6.62	0.00	air	us	sad, looks left in the picture
+42	start	pyranda	7.30	0.00	floor	left	
+42	start	birthday hat			voltkit		
+42	start	box	6.44	0.25	floor		
+42	end	mossloth	5.32	0.30	floor	away	gentle
+42	end	voltkit	4.55	-0.30	floor	us	looks right in the picture
+42	end	coilemur	6.62	0.00	air	us	sad, looks left in the picture
+42	end	pyranda	7.30	0.00	floor	left	
+42	end	birthday hat			voltkit		
+42	end	box	6.02	0.25	floor		
+43	start	mossloth	5.42	0.00	floor	us	gentle, looks right in the picture
+43	start	coilemur	6.62	0.00	air	us	sad, looks left in the picture
+43	start	box	6.02	0.25	floor		
+43	end	mossloth	5.42	0.00	floor	us	gentle, looks right in the picture
+43	end	coilemur	6.62	0.00	air	us	normal, looks left in the picture
+43	end	box	6.02	0.25	floor		
+44	start	mossloth	5.42	0.00	floor	us	gentle, looks right in the picture
+44	start	coilemur	6.62	0.00	air	us	normal, looks left in the picture
+44	start	box	6.02	0.25	floor		
+44	end	mossloth	5.42	0.00	floor	us	gentle, looks right in the picture
+44	end	coilemur	6.62	0.00	air	us	normal, looks left in the picture
+44	end	box	6.02	0.25	floor		
+45	start	coilemur	6.62	0.00	air	us	normal, looks right in the picture
+45	start	pyranda	7.57	0.00	floor	left	worried, looks down-left in the picture
+45	start	box	6.02	0.25	floor		
+45	end	coilemur	6.62	0.00	air	us	normal, looks right in the picture
+45	end	pyranda	7.41	0.00	floor	left	gentle
+45	end	box	6.02	0.25	floor		
+46	start	voltkit	4.85	0.10	floor	us	normal, looks left in the picture
+46	start	mossloth	5.68	0.00	floor	us	gentle, looks left in the picture
+46	start	coilemur	6.50	0.00	air	us	worried, looks left in the picture
+46	start	pyranda	7.18	0.00	floor	left	
+46	start	birthday hat			voltkit		
+46	start	box	6.08	0.30	floor		
+46	end	voltkit	4.85	0.10	floor	us	normal, looks right in the picture
+46	end	mossloth	5.68	0.00	floor	us	gentle, looks left in the picture
+46	end	coilemur	6.50	0.00	air	us	normal, looks left in the picture
+46	end	pyranda	7.18	0.00	floor	left	
+46	end	birthday hat			voltkit		
+46	end	box	6.08	0.30	floor		
+47	start	mossloth	5.27	-0.95	floor	us	
+47	start	coilemur	6.00	-0.95	floor	us	
+47	start	voltkit	6.55	-0.95	floor	us	
+47	start	pyranda	7.13	-0.95	floor	us	
+47	start	birthday hat			voltkit		
+47	start	box	5.66	1.55	floor		
+47	end	mossloth	5.27	-0.95	floor	us	
+47	end	coilemur	6.00	-0.95	floor	us	
+47	end	voltkit	6.55	-0.95	floor	us	
+47	end	pyranda	7.13	-0.95	floor	us	
+47	end	birthday hat			voltkit		
+47	end	box	5.66	1.55	floor		
+48	start	mossloth	5.27	-0.95	floor	us	
+48	start	coilemur	6.00	-0.95	floor	us	
+48	start	voltkit	6.55	-0.95	floor	us	
+48	start	pyranda	7.13	-0.95	floor	us	
+48	start	birthday hat			voltkit		
+48	start	box	5.66	1.55	floor		
+48	end	mossloth	5.27	-0.95	floor	us	
+48	end	coilemur	6.00	-0.95	floor	us	
+48	end	voltkit	6.55	-0.95	floor	us	
+48	end	pyranda	7.13	-0.95	floor	us	
+48	end	birthday hat			voltkit		
+48	end	box	5.66	1.55	floor		
+49	start	mossloth	5.27	-0.95	floor	us	
+49	start	coilemur	6.00	-0.95	floor	us	
+49	start	box	5.66	1.55	floor		
+49	end	mossloth	5.27	-0.95	floor	us	
+49	end	coilemur	6.00	-0.95	floor	us	
+49	end	pyranda	5.72	1.20	floor	us	worried, looks down in the picture
+49	end	box	5.66	1.55	floor		
+50	start	mossloth	5.27	-0.95	floor	us	
+50	start	coilemur	6.00	-0.95	floor	us	
+50	start	pyranda	6.46	1.60	floor	us	surprised
+50	start	box	5.66	1.55	floor		
+50	end	mossloth	5.27	-0.95	floor	us	
+50	end	coilemur	6.00	-0.95	floor	us	
+50	end	pyranda	6.46	1.60	floor	us	worried, looks left in the picture
+50	end	box	5.66	1.55	floor		
+51	start	mossloth	5.62	-1.10	floor	us	
+51	start	voltkit	6.30	-0.10	floor	right	happy
+51	start	coilemur	7.00	0.00	floor	us	happy
+51	start	pyranda	8.02	-0.10	floor	left	gentle
+51	start	box	5.78	0.10	floor		
+51	end	mossloth	5.62	-1.10	floor	us	
+51	end	voltkit	6.30	-0.10	floor	right	happy
+51	end	coilemur	7.00	0.00	floor	us	happy
+51	end	pyranda	8.02	-0.10	floor	left	gentle
+51	end	box	5.78	0.10	floor		
+52	start	voltkit	6.36	-0.05	floor	right	gentle, looks right in the picture
+52	start	coilemur	7.56	0.00	floor	left	gentle, looks left in the picture
+52	start	box	7.17	0.00	floor		
+52	end	voltkit	6.36	-0.05	floor	right	gentle, looks right in the picture
+52	end	coilemur	7.56	0.00	floor	left	gentle, looks left in the picture
+52	end	box	7.17	0.00	floor		
+53	start	voltkit	6.95	0.00	floor	us	gentle, looks down in the picture
+53	start	box	6.30	0.30	floor		
+53	end	voltkit	6.95	0.00	floor	us	gentle
+53	end	birthday hat			voltkit		
+53	end	box	6.30	0.30	floor		
+54	start	voltkit	5.87	-0.05	floor	us	gentle, looks right in the picture
+54	start	coilemur	7.00	0.00	floor	us	happy
+54	start	birthday hat			voltkit		
+54	end	voltkit	5.87	-0.05	floor	us	gentle, looks right in the picture
+54	end	coilemur	7.00	0.00	floor	us	surprised
+54	end	birthday hat			voltkit		
+55	start	mossloth	-8.95	-0.89	air	right	happy
+55	start	pyranda	-8.85	-0.20	air	right	happy
+55	start	voltkit	-8.60	-0.53	air	right	gentle
+55	start	coilemur	-6.60	-1.35	floor	left	
+55	start	birthday hat			voltkit		
+55	start	box	-8.20	-0.53	air		
+55	end	mossloth	-8.95	-0.89	floor	right	happy
+55	end	pyranda	-8.85	-0.20	floor	right	happy
+55	end	voltkit	-8.60	-0.53	floor	right	gentle
+55	end	coilemur	-6.60	-1.35	floor	left	
+55	end	birthday hat			voltkit		
+55	end	box	-8.20	-0.53	floor		
+57	start	coilemur	0.90	-2.52	floor	right	happy
+57	end	coilemur	0.90	-2.52	floor	us	surprised
+58	start	coilemur	0.90	-2.52	floor	right	surprised
+58	end	coilemur	0.90	-2.52	floor	right	surprised
+59	start	coilemur	3.40	-0.40	floor	us	normal, looks down in the picture
+59	end	coilemur	3.40	-0.40	floor	us	happy
+60	start	coilemur	5.00	-0.85	floor	us	happy
+60	end	coilemur	5.00	-0.85	floor	us	happy
+61	start	mossloth	-8.95	-0.89	floor	right	happy
+61	start	pyranda	-8.85	-0.20	floor	right	happy
+61	start	voltkit	-8.60	-0.53	floor	right	gentle
+61	start	birthday hat			voltkit		
+61	start	box	-8.20	-0.53	floor		
+61	end	mossloth	-8.95	-0.89	floor	right	happy
+61	end	pyranda	-8.85	-0.20	floor	right	happy
+61	end	voltkit	-8.60	-0.53	floor	right	gentle
+61	end	birthday hat			voltkit		
+61	end	box	-8.20	-0.53	floor		
+62	start	coilemur	5.00	-0.85	floor	right	happy
+62	end	coilemur	5.00	-0.85	floor	right	happy
