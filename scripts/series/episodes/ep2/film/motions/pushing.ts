@@ -319,7 +319,9 @@ const stopTheBox: Motion = {
     const shot = theShot(31);
     drawGlideStreak(c, lens, t, {
       at: glides(momentAt(shot, linesIn(shot), t)),
-      ...{ from: GLIDE.from, until: GLIDE.until },
+      // (Along the floor alone: up and round to the box it would cross
+      //  Cindrake's face, as if the lightning struck it.)
+      ...{ from: GLIDE.from, until: GLIDE.turns - 0.1 },
     });
     drawFlourFalling(c, t, 0.5);
   },

@@ -4,7 +4,7 @@ Made by `print-plan.mts` from `shots.ts` and the recorded lines; don't edit it h
 
 68 shots, 2:54.9 in all: 91.3 s of speech and 83.5 s without words. Longest allowed 2:55.0.
 
-Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last door on the left 0:37.5 · The chase and the clue 1:00.2 · Toward the oven 1:16.1 · Still counts 1:36.8 · Where's the butter? 1:49.6 · Eight ink trails 2:23.8
+Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last door on the left 0:37.5 · The chase and the clue 0:59.9 · Toward the oven 1:16.1 · Still counts 1:36.8 · Where's the butter? 1:49.6 · Eight ink trails 2:23.8
 
 "About" is what one sees first, whole and above y 1248: apps write over what is below.
 
@@ -32,12 +32,12 @@ Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last doo
 | 20 | 0:49.5 | 4.1 | A | Cindrake, spoon wide | Cindrake, spoon wide | Cindrake: Butter goes in the oven. It's called BAKING! |
 | 21 | 0:53.6 | 1.0 | A | It leans in, both arms on the box's end; music dead | Cindrake's arms round the box's end |  |
 | 22 | 0:54.6 | 2.7 | A | KNOCK KNOCK knock knock, each word on the plank smaller than the last: only the plank at Mossloth's back; all four freeze | the knocking plank |  |
-| 23 | 0:57.3 | 2.9 | A | Cindrake's face sinks to the box | Cindrake's face an inch from the 9 | Cindrake: ...Angry butter. |
-| 24 | 1:00.2 | 1.4 | A | Cindrake snatches the box and bolts left along the bench | Cindrake with the box and its 9; Voltkit too late | Cindrake: Into the oven! |
-| 25 | 1:01.6 | 1.6 | A | Voltkit lunges after it; Cindrake's back to it | Voltkit's lunge | Voltkit: That's NOT butter! |
-| 25b | 1:03.2 | 2.0 | A | Near, running on: Cindrake never looks round; one eye goes to the lid, brows down; it answers the box and raps the lid once with its spoon | Cindrake's eye on the lid, and its spoon | Cindrake: That's what butter WOULD say! |
-| 26 | 1:05.2 | 1.3 | A | Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda takes one and runs right | the one chestnut that rolls away |  |
-| 27 | 1:06.5 | 1.7 | A | The box catches on a joint: Cindrake puts its head down behind it, eyes shut, and so misses the Spark Dart; the flour sack takes it: BOOM | Voltkit's spark on its way to the flour sack |  |
+| 23 | 0:57.3 | 2.6 | A | Cindrake's face sinks to the box | Cindrake's face an inch from the 9 | Cindrake: ...Angry butter. |
+| 24 | 0:59.9 | 1.4 | A | Cindrake snatches the box and bolts left along the bench | Cindrake with the box and its 9; Voltkit too late | Cindrake: Into the oven! |
+| 25 | 1:01.3 | 1.6 | A | Voltkit lunges after it; Cindrake's back to it | Voltkit's lunge | Voltkit: That's NOT butter! |
+| 25b | 1:02.9 | 2.0 | A | Near, running on: Cindrake never looks round; one eye goes to the lid, brows down; it answers the box and raps the lid once with its spoon | Cindrake's eye on the lid, and its spoon | Cindrake: That's what butter WOULD say! |
+| 26 | 1:04.9 | 1.3 | A | Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda takes one and runs right | the one chestnut that rolls away |  |
+| 27 | 1:06.2 | 2.0 | A | The box catches on a joint: Cindrake puts its head down behind it, eyes shut, and so misses the Spark Dart; the flour sack takes it: BOOM | Voltkit's spark on its way to the flour sack |  |
 | 28 | 1:08.2 | 2.2 | A | All white; then two eyes open in it, alone, and blink once | two eyes in the white |  |
 | 29 | 1:10.4 | 3.3 | A | Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints right to Mossloth's heel; Mossloth whole, as white as Voltkit, its two leaves fresh green | the dent and the tiny prints; Voltkit white behind | Voltkit: Ah... ah... CHOO! |
 | 29b | 1:13.8 | 2.4 | A | Low, on the floor before the bench: Cindrake's flame pops out of a flour drift, then its white head; it looks over its white kitchen, then at the box on the bench's edge: the culprit. No prints in this picture | Cindrake's eyes, white all over, and the box above it | Cindrake: VERY angry butter! |

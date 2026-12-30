@@ -201,8 +201,8 @@ export const SHOTS: readonly Shot[] = [
       shows: "Cindrake's face sinks to the box",
       about: "Cindrake's face an inch from the 9",
       lines: ["ep2-14-cindrake"],
-      quiet: 0.89,
-      opens: 0.8,
+      quiet: 0.59,
+      opens: 0.5,
     },
   ]),
   ...inPart("The chase and the clue", [
@@ -243,7 +243,7 @@ export const SHOTS: readonly Shot[] = [
       shows:
         "The box catches on a joint: Cindrake puts its head down behind it, eyes shut, and so misses the Spark Dart; the flour sack takes it: BOOM",
       about: "Voltkit's spark on its way to the flour sack",
-      quiet: 1.7,
+      quiet: 2,
     },
     {
       from: "A",

@@ -74,10 +74,10 @@ const oneStepAway: Actor = {
   ...{ arms: both(posesOf("mossloth").front.hangs), floured: STILL_DUSTED },
 };
 /** The blast threw Cindrake off the bench, on our side of it: there it sits,
- *  far behind, and then it comes along the bench. */
+ *  far behind; then it gets up, and three steps along the bench. */
 export const CINDRAKE_COMES = {
   from: { x: 0.1, y: 3.35, up: 0 },
-  to: { x: 1.9, y: 3.35, up: 0 },
+  to: { x: 0.66, y: 3.35, up: 0 },
 } as const;
 const byTheOven: Actor = {
   ...{ id: "cindrake", facing: "down", mood: "surprised", gaze: "up" },

@@ -99,9 +99,9 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["Pyranda's feet run off right", 0.9, 1.3, "under"],
   ],
   27: [
-    ["spark charges and flies", 0.4, 1, "beside"],
-    ["stitches jump: three small pops", 1.05, 1.4, "beside"],
-    ["flour sack bursts: deep soft whump", 1.4, 1.7, "front"],
+    ["spark charges and flies", 0.7, 1.3, "beside"],
+    ["stitches jump: three small pops", 1.35, 1.7, "beside"],
+    ["flour sack bursts: deep soft whump", 1.7, 2, "front"],
   ],
   28: [
     ["flour settles", 0.45, 2.2, "under"],
@@ -336,7 +336,7 @@ export const MUSIC: readonly Music[] = [
   {
     what: "the chase",
     ...{ piece: "kitchen-chase", from: 24, to: 27, level: "under" },
-    ...{ ends: [27, 1.4] },
+    ...{ ends: [27, 1.7] },
     ...{ comes: "on Into the oven!", goes: "cut by the flour's whump" },
   },
   {

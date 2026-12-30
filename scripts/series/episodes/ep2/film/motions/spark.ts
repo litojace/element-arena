@@ -28,13 +28,14 @@ import type { Motion } from "../motion";
 import { walks, winksAt } from "../moves";
 
 /** Seconds of 27. */
-const GATHERS = { from: 0, full: 0.7 } as const,
+const GATHERS = { from: 0, full: 1 } as const,
   CATCHES = 0.4,
   SQUEEZES = 0.44,
-  LEAVES = 0.75,
-  HITS = 1,
-  JUMPS = 1.14,
-  BURSTS = 1.4;
+  // (Long enough after that to see that it sees nothing.)
+  LEAVES = 1.05,
+  HITS = 1.3,
+  JUMPS = 1.44,
+  BURSTS = 1.7;
 /** Where the sack is struck, and its foot. */
 const FOOT: Place = { ...SACK, up: BENCH.tall },
   MIDDLE: Place = { ...FOOT, up: BENCH.tall + 0.6 };
@@ -45,7 +46,9 @@ const dartAt = (k: number): Place => ({
 });
 /** The box goes left with each step until it catches on a joint. */
 const boxAt = (t: number) =>
-  PUSHED[27] + 0.5 * Math.max(0, CATCHES - t) - 0.03 * ease(t, 1.41, 1.6);
+  PUSHED[27] +
+  0.5 * Math.max(0, CATCHES - t) -
+  0.03 * ease(t, BURSTS + 0.01, BURSTS + 0.2);
 /** How round the sack is. */
 const roundAt = (t: number) =>
   clamp((t - HITS - 0.05) / (BURSTS - HITS - 0.05)) ** 1.5 *
@@ -56,14 +59,15 @@ export const sparkDart: Motion = {
   who(m) {
     const { t } = m,
       charge =
-        ease(t, GATHERS.from, GATHERS.full) * (1 - ease(t, LEAVES, 0.84)),
+        ease(t, GATHERS.from, GATHERS.full) *
+        (1 - ease(t, LEAVES, LEAVES + 0.09)),
       flicks = bump(t, LEAVES - 0.06, LEAVES + 0.24),
       kicks = jolt(t, LEAVES, 18, 8),
       box = boxAt(t),
       drops = ease(t, CATCHES, CATCHES + 0.14),
       thrown = clamp((t - BURSTS - 0.03) / 0.3),
       still = headDownOn(box),
-      parted = bump(t, 0.82, 1.04);
+      parted = bump(t, LEAVES + 0.07, HITS + 0.04);
     return {
       voltkit: {
         anew: true,
@@ -130,7 +134,8 @@ export const sparkDart: Motion = {
     const k = clamp((t - LEAVES) / (HITS - LEAVES)),
       flies = t >= LEAVES && t < HITS,
       charge =
-        ease(t, GATHERS.from, GATHERS.full) * (1 - ease(t, LEAVES, 0.86)),
+        ease(t, GATHERS.from, GATHERS.full) *
+        (1 - ease(t, LEAVES, LEAVES + 0.11)),
       cracks =
         ease(t, HITS, HITS + 0.03) * (1 - ease(t, BURSTS, BURSTS + 0.05));
     return {

@@ -132,7 +132,9 @@ const opensItsEye: Motion = {
 };
 
 const STEP = { from: 0.08, to: 0.42, turns: 0.46 } as const,
-  NODS = { from: 1.7, to: 2.05 } as const;
+  NODS = { from: 1.7, to: 2.05 } as const,
+  /** Cindrake far behind, on its way before we look. */
+  COMES = { from: -0.1, to: 1.6 } as const;
 const lastStep: Motion = {
   who(m) {
     const { t } = m,
@@ -143,7 +145,7 @@ const lastStep: Motion = {
         "cindrake",
         {
           ...{ from: comes.from.x, to: comes.to.x, facing: "right" },
-          ...{ start: 0, end: m.lasts },
+          ...{ start: COMES.from, end: COMES.to, pace: "plod" },
         },
         t,
       ),
