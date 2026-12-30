@@ -224,6 +224,7 @@ Newest report: 2026-12-28 20:51 UTC. From the game server's log (`scripts/perf/e
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 | 0 | 0 | – | – | – | – | – | – | – | 1 client namespace disconnect |
 | 2026-12-28 | 1 | 1 | 107 ms | 107 ms | 122 ms | 23.1 | 131 ms | 58.8 | 0.2% | 0 |
 | 2026-12-26 | 2 | 2 | 54 ms | 55 ms | 52 ms | 16.7 | 65 ms | 58.8 | 0.0% | 0 |
 | 2026-12-25 | 7 | 7 | 88 ms | 93 ms | 89 ms | 30.5 | 128 ms | 57.8 | 11.0% | 2 client namespace disconnect |
