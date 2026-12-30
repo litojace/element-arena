@@ -256,10 +256,12 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "56": [one("spoon-clinks", BADGE_CLINKS_AT, "front")],
   "57": [one("ink-creeps", 0, "under", { for: 1.5 })],
   "58": [
-    one("eye-string", 0.2, "beside"),
-    one("ink-creeps", 0.7, "far", { for: 0.7 }),
-    one("arm-down", 1.38, "under"),
-    ...all("drip", [4.7, 5.2], "far"),
+    one("eye-string", 0.1, "beside"),
+    one("ink-creeps", 0.6, "far", { for: 0.7 }),
+    one("spoon-clinks", 0.9, "beside"),
+    one("ink-creeps", 1.55, "far", { for: 0.5 }),
+    one("arm-down", 2.1, "under"),
+    ...all("drip", [5.3, 5.7], "far"),
   ],
   "59": [one("wood-ticks", 0.48, "far")],
   "60": [

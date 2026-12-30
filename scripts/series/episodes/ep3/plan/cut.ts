@@ -69,7 +69,7 @@ const CUT = [
   ["56", shot(1.5)],
   ["57", shot(1.5)],
   // (Whoever says these two is not seen to speak: no clip has their mouth.)
-  ["58", shot(5.4, { "ep3-25-shadopus": 1.6 })],
+  ["58", shot(5.9, { "ep3-25-shadopus": 2.2 })],
   ["59", shot(3.3, { "ep3-26-coilemur": 1.3 })],
   ["60", shot(3.3, { "ep3-27-shadopus": 1.45 })],
   ["61", shot(1.2)],

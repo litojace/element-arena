@@ -244,7 +244,10 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
         }),
       ],
       things: [inkOnFloor(SPILLS)],
-      before: underTheTank({ open: 0.85, palm: { out: 1, turned: 1 } }),
+      before: underTheTank({
+        ...{ open: 0.85, palm: { out: 1, turned: 1 } },
+        keys: { art: ready.staff.keys, swings: 0, out: 1 },
+      }),
     }),
   },
   {
@@ -262,6 +265,7 @@ export const SECOND_VISITOR: readonly RoofShot[] = [
       ],
       before: underTheTank({
         ...{ open: 0.85, palm: { out: 1, turned: 1 }, nearer: ARM_NEARER },
+        keys: { art: ready.staff.keys, swings: 0, out: 1 },
       }),
     }),
   },

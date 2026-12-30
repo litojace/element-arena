@@ -668,7 +668,7 @@ export const SHOTS: readonly Shot[] = [
         "The eye's sliding string as it opens, the ink tune's last bow; from the open palm on only drips",
       pose: "arm-palm-up",
       lines: ["ep3-25-shadopus"],
-      quiet: 2,
+      quiet: 2.5,
     },
     {
       ...{ from: "close", at: 3.4, wide: 1.6 },

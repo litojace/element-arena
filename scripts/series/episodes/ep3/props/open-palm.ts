@@ -1,7 +1,10 @@
-/** Shadopus' arm on the floor toward our eye: its dark back up, until at its
- *  last bend it turns its pale side with the suckers up, cupped, and asks. Its
- *  tip ends in a small curl. In frame pixels. */
+/** Shadopus' arm on the floor toward our eye. It gets thinner evenly from its
+ *  root to its end, and two rows of suckers run along its underside all the
+ *  way. That side is down while it slides out; then the end turns over: a soft
+ *  open palm that asks. In frame pixels. */
 import { mixHex } from "../../../../../apps/client/src/champion-markings";
+import { FRAME } from "../../../engine/camera";
+import { newCanvas } from "../../../engine/paint";
 import { mix } from "../../../engine/time";
 import { sinkInLump } from "./ink-lump";
 import {
@@ -17,78 +20,181 @@ import {
 export interface PalmArm {
   /** From its shoulder in the dark to its tip, curve after curve. */
   way: readonly (readonly [Pt, Pt, Pt, Pt])[];
-  /** Half its thickness at the shoulder, across the palm and at the tip. */
-  half: { arm: number; palm: number; tip: number };
+  /** Half its thickness at the shoulder, at its end, and across the leaf that
+   *  the end opens into. (As wide as the end itself: no leaf.) */
+  half: { arm: number; end: number; leaf: number };
 }
 /** How much of the arm is out of the dark, and how far its palm is up; both
  *  from 0 to 1. */
 export interface PalmMoment {
   out: number;
-  /** It broadens into a palm as it turns. */
+  /** It opens into a palm as it turns. */
   turned: number;
 }
-/** Shares of its whole length: where it broadens and where it narrows again,
- *  where its pale side begins, and where its suckers end. */
-const BROADENS = [0.18, 0.48] as const,
-  NARROWS = [0.52, 0.86] as const,
-  LEAVES = [0.06, 0.4] as const,
-  PALE = { from: 0.36, suckers: [0.38, 0.95] },
-  POINTS = 220;
-/** The pale side, in shares of the arm's half: how broad, how far off its
- *  middle, and its two rows of suckers, each so far off and so large. */
-const PALM = { broad: 0.7, off: 0.44, rim: 0.06 } as const,
-  ROWS = [
-    { off: 0.02, size: 0.158 },
-    { off: 0.72, size: 0.142 },
-  ] as const,
-  APART = 0.46;
-
-/** Its line, a share of the palm's half; how far its root is dark, of the
- *  arm's. */
-const OUTLINE = 0.07,
-  MELTS = 2.7;
-
-/** Over 1 it keeps its thickness longer from its root. */
-const TAPERS = 1.25;
+const POINTS = 260,
+  /** Its line, in pixels. */
+  OUTLINE = 7,
+  /** Over how much of its thickness at the root it comes out of the ink. */
+  MELTS = { from: 0.75, to: 1.5 } as const,
+  DARK_TO = 2.6,
+  /** Below 1 it gets thinner sooner. */
+  TAPERS = 0.7;
+/** Shares of its length: where the leaf begins, where it is widest. */
+const LEAF = { from: 0.74, widest: 0.87 } as const;
+/** Which way its underside looks, round the arm, from us: 0 is at us, a quarter
+ *  turn is straight down. Over which share of it the end turns over. */
+const DOWN = 1.42,
+  AT_ROOT = 1.12,
+  TURNS_OVER = [0.22, 0.8] as const;
+/** The two rows: so far round the arm from the middle of its underside, in
+ *  radians, so large and so far apart, of its half. */
+const ROWS = [-0.44, 0.44] as const,
+  SUCKER = { size: 0.2, apart: 0.52, from: 0.05, to: 0.965 } as const,
+  /** Turned away further than this, none is seen. */
+  SEEN = 0.14,
+  /** Clear of the arm's own line. */
+  WITHIN = 0.88;
+/** The light side, of the arm's half: how broad while it looks away from us and
+ *  at us, and how soft its edge. */
+const LIGHT = { away: 0.42, atUs: 0.74, soft: 0.2 } as const;
 
 const smooth = ([from, to]: readonly [number, number], at: number) => {
   const s = Math.min(1, Math.max(0, (at - from) / (to - from)));
   return s * s * (3 - 2 * s);
 };
-/** To the inner side of its bend, one long. */
-function inward(spine: readonly Pt[], i: number): Pt {
-  const [ax, ay] = spine[Math.max(0, i - 1)],
-    [bx, by] = spine[Math.min(spine.length - 1, i + 1)],
-    long = Math.hypot(bx - ax, by - ay) || 1;
-  return [(by - ay) / long, (ax - bx) / long];
+/** Its half at a share of its length, its leaf so far open. */
+function halfOf({ arm, end, leaf }: PalmArm["half"], open: number) {
+  return (at: number) => {
+    const evenly = mix(arm, end, at ** TAPERS);
+    if (at < LEAF.from || leaf <= end) return evenly;
+    const wide = mix(evenly, leaf, smooth([LEAF.from, LEAF.widest], at)),
+      past = Math.max(0, (at - LEAF.widest) / (1 - LEAF.widest)),
+      round = Math.max(0, 1 - past ** 1.9) ** 0.7;
+    return mix(evenly, Math.max(end * 0.35, wide * round), open);
+  };
 }
-/** Dark, with light along its top. */
+/** Along it at a spot, and to the side its underside is on while it is down;
+ *  each one long. */
+function waysAt(spine: readonly Pt[], i: number) {
+  const [ax, ay] = spine[Math.max(0, i - 3)],
+    [bx, by] = spine[Math.min(spine.length - 1, i + 3)],
+    long = Math.hypot(bx - ax, by - ay) || 1,
+    along: Pt = [(bx - ax) / long, (by - ay) / long];
+  return { along, down: [-along[1], along[0]] as Pt };
+}
+/** Dark, with light along its top and a shadow on the floor under it. */
 function drawBack(c: CanvasRenderingContext2D, tube: Tube, wide: number) {
   c.save();
-  c.filter = `blur(${wide * 0.12}px)`;
-  c.translate(wide * 0.05, wide * 0.22);
+  c.filter = `blur(${wide * 0.16}px)`;
+  c.translate(wide * 0.05, wide * 0.24);
   c.fillStyle = "rgba(14, 8, 34, 0.5)";
-  c.fill(tubePath(tube, { share: 0.9 }));
+  c.fill(tubePath(tube, { share: 0.92 }));
   c.restore();
   c.fillStyle = TUBE_COLORS.line;
-  c.fill(tubePath(tube, { more: wide * OUTLINE }));
+  c.fill(tubePath(tube, { more: OUTLINE }));
   const whole = tubePath(tube);
   c.save();
   c.clip(whole);
-  c.fillStyle = mixHex(TUBE_COLORS.skin, TUBE_COLORS.line, 0.25);
+  c.fillStyle = mixHex(TUBE_COLORS.skin, TUBE_COLORS.line, 0.3);
   c.fill(whole);
-  for (const [color, down, share, soft, alpha] of [
-    [TUBE_COLORS.lit, -0.19, 0.62, 0.043, 0.75],
-    [TUBE_COLORS.skin, 0.017, 0.66, 0.078, 1],
+  for (const [color, up, share, soft, alpha] of [
+    [TUBE_COLORS.skin, 0.12, 0.8, 0.12, 0.8],
+    [TUBE_COLORS.lit, 0.4, 0.38, 0.12, 0.7],
   ] as const) {
     c.save();
-    c.translate(0, down * wide);
     c.filter = `blur(${soft * wide}px)`;
     c.globalAlpha = alpha;
     c.fillStyle = color;
-    c.fill(tubePath(tube, { share }));
+    const { spine, half } = tube,
+      last = spine.length - 1;
+    c.fill(
+      tubePath(
+        {
+          ...tube,
+          spine: spine.map(([x, y], i) => [x, y - up * half(i / last)]),
+        },
+        { share },
+      ),
+    );
     c.restore();
   }
+  c.restore();
+}
+/** The light side, softly: the skin gets lighter toward the palm, with no edge.
+ *  (`looks`: which way it is turned, spot by spot.) */
+function drawLightSide(
+  c: CanvasRenderingContext2D,
+  { spine, half }: Tube,
+  looks: (i: number) => number,
+) {
+  const last = spine.length - 1,
+    side = new Path2D();
+  spine.forEach(([x, y], i) => {
+    const r = half(i / last),
+      turn = looks(i),
+      { down } = waysAt(spine, i),
+      by = r * Math.sin(turn),
+      size = r * mix(LIGHT.away, LIGHT.atUs, Math.cos(turn)),
+      [sx, sy] = [x + down[0] * by, y + down[1] * by];
+    side.moveTo(sx + size, sy);
+    side.arc(sx, sy, size, 0, Math.PI * 2);
+  });
+  const skin = c.createLinearGradient(...spine[0], ...spine[last]);
+  skin.addColorStop(0, `${TUBE_COLORS.underDeep}00`);
+  skin.addColorStop(0.45, `${TUBE_COLORS.underDeep}70`);
+  skin.addColorStop(1, TUBE_COLORS.under);
+  c.save();
+  c.filter = `blur(${half(0.5) * LIGHT.soft}px)`;
+  c.fillStyle = skin;
+  c.fill(side);
+  c.restore();
+}
+/** The two rows, each sucker as round as its side is turned to us. */
+function drawRows(
+  c: CanvasRenderingContext2D,
+  { spine, half }: Tube,
+  looks: (i: number) => number,
+  along: (i: number) => number,
+) {
+  const last = spine.length - 1;
+  let since = 0;
+  // (From its tip back, so that they come along as it slides out.)
+  for (let i = last; i > 0; i--) {
+    const at = along(i),
+      [x, y] = spine[i],
+      r = half(i / last);
+    since += Math.hypot(x - spine[i - 1][0], y - spine[i - 1][1]);
+    if (at < SUCKER.from || at > SUCKER.to || since < r * SUCKER.apart)
+      continue;
+    since = 0;
+    const { along: ahead, down } = waysAt(spine, i);
+    for (const row of ROWS) {
+      const round = looks(i) + row,
+        flat = Math.cos(round);
+      if (flat < SEEN) continue;
+      const by = r * Math.sin(round) * WITHIN;
+      c.save();
+      c.translate(x + down[0] * by, y + down[1] * by);
+      c.rotate(Math.atan2(ahead[1], ahead[0]));
+      drawSucker(c, [0, 0], r * SUCKER.size, { flat, deep: true });
+      c.restore();
+    }
+  }
+}
+/** Its root comes out of the ink: dark there, and without an edge of its own. */
+function meltRoot(c: CanvasRenderingContext2D, [x, y]: Pt, arm: number) {
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  sinkInLump(c, [x, y], arm * DARK_TO);
+  c.globalCompositeOperation = "destination-out";
+  const gone = c.createRadialGradient(
+    ...([x, y, arm * MELTS.from] as const),
+    ...([x, y, arm * MELTS.to] as const),
+  );
+  gone.addColorStop(0, "#000");
+  gone.addColorStop(1, "#0000");
+  c.fillStyle = gone;
+  c.fillRect(0, 0, c.canvas.width, c.canvas.height);
   c.restore();
 }
 export function drawPalmArm(
@@ -106,71 +212,23 @@ export function drawPalmArm(
     spine = whole.slice(0, Math.max(3, Math.ceil(whole.length * out))),
     last = spine.length - 1,
     // (Its tip comes out first: what counts is how far from that a spot is.)
-    along = (k: number) => 1 - out * (1 - k),
-    // On its way out it only tapers.
-    tapers = (k: number) => mix(half.arm, half.tip, k ** TAPERS),
-    // (Where it leaves the ink it is never broader than its arm.)
-    open = (k: number) =>
-      Math.min(
-        half.arm +
-          (half.palm - half.arm) * smooth(BROADENS, along(k)) -
-          (half.palm - half.tip) * smooth(NARROWS, along(k)),
-        half.arm + (half.palm - half.arm) * smooth(LEAVES, k * out),
+    along = (i: number) => 1 - out * (1 - i / last),
+    wideAt = halfOf(half, turned),
+    tube: Tube = { spine, half: (k) => wideAt(along(k * last)) },
+    looks = (i: number) =>
+      mix(
+        mix(AT_ROOT, DOWN, along(i)),
+        0,
+        turned * smooth(TURNS_OVER, along(i)),
       ),
-    halfAt = (k: number) => mix(tapers(k), open(k), turned),
-    tube: Tube = { spine, half: halfAt };
-  drawBack(c, tube, half.palm);
-  // Its root melts into the ink: only the arm grows dark, not the floor.
-  c.save();
-  c.clip(tubePath(tube, { more: half.palm * OUTLINE }));
-  sinkInLump(c, spine[0], half.arm * MELTS);
-  c.restore();
-  if (turned <= 0) return;
-  // The pale side comes round from the inner edge as the arm turns.
-  const off = mix(1.25, PALM.off, turned),
-    pale = (more: number) => {
-      const path = new Path2D();
-      spine.forEach(([x, y], i) => {
-        if (along(i / last) < PALE.from) return;
-        const r = halfAt(i / last),
-          [nx, ny] = inward(spine, i),
-          size = r * (PALM.broad + more);
-        path.moveTo(x + nx * r * off + size, y + ny * r * off);
-        path.arc(x + nx * r * off, y + ny * r * off, size, 0, Math.PI * 2);
-      });
-      return path;
-    };
-  const [x0, y0] = whole[Math.round(POINTS * PALE.from)],
-    [x1, y1] = whole[Math.round(POINTS * 0.78)],
-    skin = c.createLinearGradient(x0, y0, x1, y1);
-  skin.addColorStop(0, TUBE_COLORS.underDeep);
-  skin.addColorStop(0.5, TUBE_COLORS.under);
-  skin.addColorStop(1, TUBE_COLORS.underDeep);
-  c.save();
-  c.clip(tubePath(tube));
-  c.globalAlpha = 0.55;
-  c.fillStyle = TUBE_COLORS.line;
-  c.fill(pale(PALM.rim));
-  c.globalAlpha = 1;
-  c.fillStyle = skin;
-  const side = pale(0);
-  c.fill(side);
-  c.clip(side);
-  let since = 0;
-  // (From its tip back, so that they come along as it slides out.)
-  for (let i = last; i > 0; i--) {
-    const at = along(i / last);
-    if (at < PALE.suckers[0] || at > PALE.suckers[1]) continue;
-    const [x, y] = spine[i],
-      r = halfAt(i / last),
-      [nx, ny] = inward(spine, i);
-    since += Math.hypot(x - spine[i - 1][0], y - spine[i - 1][1]);
-    if (since < r * APART) continue;
-    since = 0;
-    for (const row of ROWS) {
-      const by = r * (row.off + off - PALM.off);
-      drawSucker(c, [x + nx * by, y + ny * by], r * row.size, { deep: true });
-    }
-  }
-  c.restore();
+    // (By itself first, so that its root can melt and the floor stays.)
+    layer = newCanvas(FRAME.width, FRAME.height);
+  drawBack(layer.c, tube, half.arm * 0.6);
+  layer.c.save();
+  layer.c.clip(tubePath(tube));
+  drawLightSide(layer.c, tube, looks);
+  drawRows(layer.c, tube, looks, along);
+  layer.c.restore();
+  meltRoot(layer.c, spine[0], half.arm);
+  c.drawImage(layer.canvas, 0, 0);
 }
