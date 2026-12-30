@@ -1,0 +1,27 @@
+{
+  "about": "Pyranda stands and looks at us",
+  "wears": "raincoat",
+  "place": "room",
+  "camera": { "middle": [0, 42], "wide": 105 },
+  "things": [{ "is": "ground", "room": [0, -60, 0], "size": [300, 120] }],
+  "shows": [0],
+  "keys": [
+    {
+      "at": 0,
+      "figure": {
+        "who": "pyranda",
+        "hips": [0, 0, 13],
+        "body": { "faces": "camera" },
+        "paws": {
+          "L": { "body": [-15.5, -3, -30] },
+          "R": { "body": [15.5, -3, -30] }
+        },
+        "feet": {
+          "L": { "sole": [-7.3, 0, 0] },
+          "R": { "sole": [7.3, 0, 0] }
+        },
+        "tail": { "turn": 45 }
+      }
+    }
+  ]
+}

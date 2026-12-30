@@ -1,0 +1,34 @@
+{
+  "//": "Rig units from the neck. body: rows down the piece as [height, half across, half deep, middle's depth]. sleeve.line: [along the arm from root, half thick]. collar.line: [height, half across]. armhole: [top, foot, half as wide in degrees]. slit.top: how far up the hem is cut open for the tail.",
+  "raincoat": {
+    "step": 0.95,
+    "around": 100,
+    "hem": 1.6,
+    "body": [
+      [-14.3, 8.8, 8.4, 0.3],
+      [-15.6, 11.6, 10.6, 0.3],
+      [-18.2, 13.9, 12.7, 0.3],
+      [-22.5, 14.9, 13.9, 0.3],
+      [-28, 15.8, 14.9, 0.3],
+      [-33, 16.6, 15.8, 0.3],
+      [-37.4, 17.4, 16.6, 0.3]
+    ],
+    "armhole": [-16.2, -24.6, 17],
+    "sleeve": { "root": [12.6, 0, -20.2], "way": [0.78, 0, -0.62], "line": [[1, 4.7], [5, 4.9], [9.6, 5.3]], "cuff": 1.9 },
+    "collar": { "line": [[-14.3, 8.8], [-13.7, 10], [-14.4, 12], [-16.4, 14.2]], "deep": 0.94, "back": 0.3, "open": 2 },
+    "slit": { "top": -25.5 }
+  },
+  "cape": {
+    "step": 0.95,
+    "around": 100,
+    "hem": 1.6,
+    "body": [
+      [-14.3, 8.8, 8.4, 0.3],
+      [-15.8, 12, 11, 0.3],
+      [-19, 16, 14.2, 0.3],
+      [-24, 19, 16.4, 0.3],
+      [-30, 21.6, 18.4, 0.3]
+    ],
+    "collar": { "line": [[-14.3, 8.8], [-13.7, 10], [-14.4, 12], [-16.4, 14.2]], "deep": 0.94, "back": 0.3, "open": 2 }
+  }
+}
