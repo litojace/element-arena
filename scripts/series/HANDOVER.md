@@ -418,6 +418,11 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       one he holds out at the knock falls on the table (`episodes/ep1/dropped-nut.ts`),
       and he comes to the door with the bag and that one in it;
       its eyes go straight up at the end. Nobody has listened to it
+      Let stand by name after the checks over the whole film (30 Dec): the 10 at
+      0:49.3 (`subjects.ts`), an arm behind the bag and one in a wound tail
+      (`order-accepted.ts`), and Voltkit's right leg on the beam at 1.107 times
+      its length (`longest-limbs.ts`): an older film had 1.089 there and the
+      cause was not traced, so don't copy that pose as the normal one
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)

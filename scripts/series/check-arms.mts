@@ -14,11 +14,10 @@ import { RESTING } from "./engine/resting";
 import { closedOnItsBody } from "./engine/limb-roots";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { longestAllowed } from "./episodes/ep1/longest-limbs";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
-/** As long as an arm may ever be, against its own length at rest. */
-const LONGEST = 1.1;
 /** A paw that goes further than this in one frame jumps, in rig units. */
 const JUMPS = 6;
 /** Sent this much too far, a paw hangs in the air instead, in rig units. */
@@ -52,10 +51,14 @@ const middle = (values: number[]) =>
 const push = <T,>(to: Map<string, T[]>, name: string, it: T) =>
   void (to.get(name)?.push(it) ?? to.set(name, [it]));
 
-/** Every arm's length against its rest, by whose it is and who draws it. */
-const lengths = new Map<string, { t: number; long: number }[]>();
+/** Every limb's length against its rest, and how long it may be there, by whose
+ *  it is and who draws it. */
+const lengths = new Map<
+  string,
+  { t: number; long: number; allowed: number }[]
+>();
 /** The rig's own: against what that arm mostly is, seen from that side. */
-const rigs = new Map<string, { t: number; scale: number }[]>();
+const rigs = new Map<string, { t: number; scale: number; allowed: number }[]>();
 const jumps = new Map<string, { t: number }[]>();
 const tooFar = new Map<string, { t: number }[]>();
 const closed = new Map<string, { t: number }[]>();
@@ -66,7 +69,9 @@ for (const { t, arms } of seen) {
   for (const it of arms.bent) {
     const name = `${it.who} ${it.arm}`,
       size = it.wide / RESTING[it.who].wide;
-    push(lengths, `${name}, bent by the scene`, { t, long: it.long });
+    push(lengths, `${name}, bent by the scene`, {
+      ...{ t, long: it.long, allowed: longestAllowed(it.who, it.arm, t) },
+    });
     if (it.short > TOO_FAR) push(tooFar, name, { t });
     const paw = {
       x: (it.paw.x - it.from.x) / size,
@@ -82,19 +87,23 @@ for (const { t, arms } of seen) {
     const name = `${limb.who} ${limb.part}`;
     if (closedOnItsBody(limb)) push(closed, name, { t });
     if (limb.part === "legL" || limb.part === "legR")
-      push(lengths, `${name}, bent by the scene`, { t, long: limb.long });
+      push(lengths, `${name}, bent by the scene`, {
+        ...{ t, long: limb.long },
+        allowed: longestAllowed(limb.who, limb.part, t),
+      });
   }
   for (const it of arms.own)
     push(rigs, `${it.id} ${it.arm}, the rig's own, ${it.facing}`, {
       t,
       scale: it.scale,
+      allowed: longestAllowed(it.id, it.arm, t),
     });
 }
 for (const [name, at] of rigs) {
   const rest = middle(at.map((it) => it.scale));
   lengths.set(
     name,
-    at.map(({ t, scale }) => ({ t, long: scale / rest })),
+    at.map(({ t, scale, allowed }) => ({ t, long: scale / rest, allowed })),
   );
 }
 
@@ -111,7 +120,7 @@ function tell(times: readonly { t: number }[]) {
 }
 let stretched = 0;
 for (const [name, at] of [...lengths].sort()) {
-  const over = at.filter((it) => it.long > LONGEST);
+  const over = at.filter((it) => it.long > it.allowed);
   stretched += over.length;
   const most = at.reduce((a, b) => (b.long > a.long ? b : a));
   console.log(
