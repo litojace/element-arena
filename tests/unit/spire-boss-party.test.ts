@@ -25,7 +25,7 @@ describe("the Spire's bosses against a party", () => {
       expect(spireBossShare(zone, 1)).toBe(1);
       for (const size of [2, 3, 4]) {
         expect(spireBossShare(zone, size)).toBeGreaterThan(0.6);
-        expect(spireBossShare(zone, size)).toBeLessThan(1.8);
+        expect(spireBossShare(zone, size)).toBeLessThan(2.4);
       }
     }
   });

@@ -1698,13 +1698,13 @@ export const SPIRE_BOSS_PARTY: Record<
   number,
   readonly [1, number, number, number]
 > = {
-  1: [1, 1.15, 1.35, 1.5],
-  2: [1, 1.1, 1.4, 1.7],
-  3: [1, 1.35, 1.45, 1.5],
-  4: [1, 1.45, 1.3, 1.15],
-  5: [1, 1.12, 1.45, 1.79],
-  6: [1, 1.05, 1.25, 1.45],
-  7: [1, 1.1, 1.1, 1.1],
+  1: [1, 1, 1.25, 1.5],
+  2: [1, 1.25, 1.6, 1.95],
+  3: [1, 1.75, 1.83, 1.9],
+  4: [1, 1.45, 1.53, 1.6],
+  5: [1, 1.35, 1.8, 2.25],
+  6: [1, 1.05, 1.55, 2.05],
+  7: [1, 1.1, 1.35, 1.6],
 };
 /** What a zone's boss keeps of its health against this party (1: all of it). */
 export const spireBossShare = (zone: number, partySize: number) =>
