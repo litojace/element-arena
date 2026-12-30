@@ -18,7 +18,7 @@ import {
 } from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
-import { armsThrough, wavers, walks, winksAt } from "../moves";
+import { armsThrough, shutFrom, wavers, walks, winksAt } from "../moves";
 
 /** An ear and a mitt come in at the picture's left edge. */
 const COMES_IN = { from: 1.6, by: 0.4 } as const;
@@ -56,7 +56,8 @@ const PATS = [1.3, 1.95] as const,
   WALKS_IN = 0.6;
 /** Down off the bench's end, feet first, and it looks at the box: oh. */
 /** First it takes its spoon along: down to it, and it has it. */
-const TAKES = { from: 0.78, has: 1.02 } as const,
+const TAKES = { from: 0.74, has: 1 } as const,
+  DOWN_TO_IT = { upper: 24, fore: 8 },
   HANGS_FROM = {
     paw: { upper: 34, fore: 44 },
     spoon: { arm: "armL", turn: -150 },
@@ -67,8 +68,8 @@ const freeArms = (t: number) =>
     [
       { at: -1, arms: both(FRONT.out) },
       { at: 0, arms: both(FRONT.hip), over: 0.3 },
-      { at: TAKES.from, arms: both({ upper: 26, fore: 20 }, FRONT.hip) },
-      { at: TAKES.has, arms: both(HANGS_FROM.paw, FRONT.hip) },
+      { at: TAKES.from, arms: both(DOWN_TO_IT, FRONT.hip), over: 0.2 },
+      { at: TAKES.has, arms: both(HANGS_FROM.paw, FRONT.hip), over: 0.24 },
     ],
     t,
   );
@@ -78,7 +79,9 @@ function hopsDown(t: number): Partial<Actor> {
     k = clamp((t - HOP.from) / (HOP.lands - HOP.from)),
     gives =
       bump(t, HOP.from - 0.2, HOP.from) + bump(t, HOP.lands, HOP.lands + 0.26),
-    stoops = bump(t, TAKES.from, TAKES.has + 0.2);
+    stoops =
+      ease(t, TAKES.from, TAKES.has - 0.04) *
+      (1 - ease(t, TAKES.has + 0.02, HOP.from - 0.04));
   return {
     at: {
       x: mix(from.x, to.x, k),
@@ -88,17 +91,27 @@ function hopsDown(t: number): Partial<Actor> {
     stares: true,
     ...(t < HOP.sees ? {} : { mood: "surprised", gaze: "down-left" }),
     arms: k > 0 && k < 1 ? both(HANGS_FROM.paw, FRONT.out) : freeArms(t),
-    ...(t > TAKES.has ? { spoon: HANGS_FROM.spoon } : {}),
+    ...(t > TAKES.has
+      ? {
+          // (Up off the marble as it lay there.)
+          spoon: {
+            ...HANGS_FROM.spoon,
+            turn: mix(-96, HANGS_FROM.spoon.turn, ease(t, TAKES.has, HOP.from)),
+          },
+        }
+      : {}),
     act(s) {
       s.squash(
-        1 + 0.05 * gives + 0.05 * stoops,
-        1 - 0.09 * gives - 0.12 * stoops,
+        1 + 0.05 * gives + 0.13 * stoops,
+        1 - 0.09 * gives - 0.23 * stoops,
       );
       tilts(s, -7 * stoops);
       s.shut(winksAt(t, [HOP.blinks]));
     },
   };
 }
+/** Voltkit turns from it to us behind its lids. */
+const turnsRound = (t: number) => shutFrom(t, WALKS_IN - 0.05, WALKS_IN + 0.05);
 const patsItself: Motion = {
   who(m, still) {
     const { t } = m,
@@ -114,7 +127,7 @@ const patsItself: Motion = {
       const way = walks(
         "voltkit",
         {
-          ...{ from: -ASKS_FROM.y - 0.55, to: -ASKS_FROM.y },
+          ...{ from: -ASKS_FROM.y - 0.12, to: -ASKS_FROM.y },
           ...{ facing: "right", start: 0, end: WALKS_IN },
         },
         t,
@@ -125,7 +138,11 @@ const patsItself: Motion = {
           ...{ anew: true, facing: "right", mood: "gentle", mouth: "small" },
           ...{ at: { ...ASKS_FROM, y: -way.along }, legs: way.legs },
           ...{ floured: HALF_WHITE, tail: TAILS.low },
-          ...{ arms: both(SIDE.farHangs, SIDE.hangs), act: way.act },
+          arms: both(SIDE.farHangs, SIDE.hangs),
+          act(s) {
+            way.act?.(s);
+            s.shut(turnsRound(t));
+          },
         },
       };
     }
@@ -147,6 +164,7 @@ const patsItself: Motion = {
           t,
         ),
         act(s) {
+          s.shut(turnsRound(t));
           s.move(1.1 * (right - left), 0);
           tilts(s, 5 * ease(t, m.says(2) - 0.1, m.says(2) + 0.3));
         },

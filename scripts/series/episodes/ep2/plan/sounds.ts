@@ -150,9 +150,9 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   33: [
     ["the box slides, one shove", 0.9, 1.3, "under"],
-    ["the box slides, one shove", 1.75, 2.1, "beside"],
-    ["snort: a spit of sparks", 1.75, 2.1, "under"],
-    ["heels hit iron", 1.93, 2.2, "beside"],
+    ["the box slides, one shove", 1.65, 2, "beside"],
+    ["snort: a spit of sparks", 1.65, 2, "under"],
+    ["heels hit iron", 1.83, 2.1, "beside"],
   ],
   34: [
     ["Mossloth's slow step, once", 0, 0.3, "beside"],
@@ -203,14 +203,14 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   44: [
     ["spoon snatched off the tile", 0, 0.2, "under"],
     ["flame roars up twice as tall", 0.3, 2.6, "under"],
-    ["one sniff", 2.7, 3.1, "beside"],
+    ["one sniff", 3.2, 3.6, "beside"],
   ],
   45: [
     ["up onto the bench: soft paws", 0.15, 0.4, "far"],
-    ["the spoon laid on marble: one small tap", 0.4, 0.6, "under"],
-    ["one crunch of roasted chestnut", 0.45, 0.95, "beside"],
-    ["star eyes: two high tings", 1, 1.3, "under"],
-    ["the chestnut lands on the cake: a soft plop", 1.7, 1.95, "beside"],
+    ["the spoon laid on marble: one small tap", 0.38, 0.58, "under"],
+    ["one crunch of roasted chestnut", 1.3, 1.8, "beside"],
+    ["star eyes: two high tings", 2.3, 2.6, "under"],
+    ["the chestnut lands on the cake: a soft plop", 3.5, 3.75, "beside"],
   ],
   47: [
     ["the spoon taken off marble: a small tap", 1, 1.2, "far"],

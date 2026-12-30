@@ -36,7 +36,7 @@ const mossloth: Actor = {
 };
 /** It comes up the middle with its spoon; the bag with the scorched chestnut
  *  stands on the bench beside its shoulder. */
-export const COMES_UP = { x: 4.9, y: 1.3, up: 0 } as const;
+export const COMES_UP = { x: 4.9, y: 1.5, up: 0 } as const;
 /** On the bench, beside the cake that gets the nut. */
 export const BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
@@ -51,7 +51,7 @@ export const LOOKS_IN = {
 };
 /** Voltkit asks from one step to the left, and Cindrake gets down off the
  *  bench's end beside it, at the picture's right edge. */
-export const ASKS_FROM = floor(4.4, 0.86),
+export const ASKS_FROM = floor(4.4, 0.92),
   HOPS_DOWN = {
     from: { x: 3.86, y: 0.1, up: BENCH.tall },
     to: floor(4.45, -0.08),
@@ -91,7 +91,7 @@ export const BUTTER = [
     ...SHUT,
     // (From further right: the cake stands beside what is said, not under it.)
     lens: seenAt(COMES_UP.y, 6800, {
-      ...{ feet: 1450, x: 440, up: 0.9, aside: -1.5 },
+      ...{ feet: 1450, x: 410, up: 0.9, aside: -1.5 },
     }),
     things: bagStays,
     who: [cindrake(44, { at: COMES_UP })],
@@ -116,7 +116,7 @@ export const BUTTER = [
   posed(47, {
     ...SHUT,
     // (Both whole, also when Cindrake is down on the floor.)
-    lens: seenAt(0.39, 6100, { feet: 1480, up: 0.8 }),
+    lens: seenAt(0.4, 5500, { feet: 1480, up: 0.8 }),
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],
     who: [
       {
@@ -129,9 +129,10 @@ export const BUTTER = [
   }),
   posed(48, {
     ...{ ...SHUT, covers: firstLines(1) },
-    lens: seenAt(-0.3, 6900, { feet: 1450, x: 440 }),
+    lens: seenAt(HOPS_DOWN.to.y, 8200, { feet: 1450, x: 480 }),
     things: withTheNut,
-    who: [cindrake(48)],
+    // (Voltkit is a step to its left, out of the picture.)
+    who: [cindrake(48, { at: HOPS_DOWN.to })],
   }),
   posed(49, {
     ...SHUT,

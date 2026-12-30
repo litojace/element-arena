@@ -364,7 +364,8 @@ export interface KitchenState {
 /** From shut to all open, in radians. */
 const DOOR_TURNS = 1.77;
 /** On the floor between the wall and the bench: the bench hides its feet. */
-const isBehindBench = ({ at }: InRoom) => at.up < BENCH.tall && at.y < 0;
+const isBehindBench = ({ at }: InRoom) =>
+  at.up < BENCH.tall && at.y < 0 && at.x < BENCH.right;
 export async function paintKitchen(look = SWEET) {
   const flat = paintRoomSurfaces(look),
     goods = await paintGoods(look),

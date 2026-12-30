@@ -20,18 +20,21 @@ import { armsThrough, shutFrom, walks, wavers, winksAt } from "../moves";
 import { theShot } from "../../plan/timed";
 
 /** Over the bag: there the smell comes from. */
-const OUT_OF_THE_BAG: Place = { ...BAG, up: BENCH.tall + 0.34 };
+const OUT_OF_THE_BAG: Place = { ...BAG, up: BENCH.tall + 0.29 };
 
 const RAGES = poseIn(CINDRAKE_LINES, 44),
   OOH = poseIn(CINDRAKE_LINES, 44, 1);
 /** Seconds of 44 about the "...ooh", and the turn: its nose pulls it along. */
 const SMELLS = { rises: 0.75, sinks: 0.3 } as const,
-  FOLLOWS = { turns: 4, side: 4.1, by: 0.62, lasts: 1 } as const;
+  FOLLOWS = { turns: 4, side: 4.1, by: 0.28, lasts: 0.75 } as const;
 /** It turns outward as its arm comes down: never over its face. */
-const SPOON = { up: -30, hangs: 150 - 360 } as const;
+const SPOON = { up: -30, hangs: -125, side: 118 } as const;
 const smellsAt = (m: Moment) => m.says(3) - 0.35;
 /** Its nose from its feet, in units: to us, and to the side. */
-const NOSE = { front: { y: -0.03, up: 0.47 }, side: { y: -0.27, up: 0.5 } };
+const NOSE = {
+  front: { away: 0.35, up: 0.36 },
+  side: { away: 0.37, up: 0.42 },
+} as const;
 /** Where it goes, along the picture. */
 const goesAfterIt = (t: number) =>
   walks(
@@ -58,7 +61,7 @@ const rages: Motion = {
           ...{ anew: true, facing: "right", mood: "surprised", mouth: "small" },
           ...{ at: { ...COMES_UP, y: -way.along }, legs: way.legs },
           ...{ arms: both(SIDE.farHangs, SIDE.hangs), tail: TAILS.rests },
-          ...{ spoon: { arm: "armR", turn: 150 }, flame: 0.85 },
+          ...{ spoon: { arm: "armR", turn: SPOON.side }, flame: 0.85 },
           act(s) {
             way.act?.(s);
             bows(s, -8);
@@ -90,7 +93,7 @@ const rages: Motion = {
           arm: "armL",
           turn:
             mix(SPOON.up, SPOON.hangs, sinks) +
-            9 * Math.sin(t * 16) * (1 - calm),
+            7 * Math.sin(t * 11) * (1 - calm),
         },
         act(s) {
           wavers(s, t, 0.7 * m.effort("cindrake") * (1 - calm));
@@ -100,7 +103,6 @@ const rages: Motion = {
           s.shut(winksAt(t, [smells, FOLLOWS.turns]));
           s.p.head.y -= 1.8 * sniffs + 1.5 * calm;
           tilts(s, 7 * ease(t, smells + 0.1, smells + 0.7));
-          s.p.head.x += 1.5 * calm;
         },
       },
     };
@@ -109,12 +111,12 @@ const rages: Motion = {
     const shot = theShot(44),
       smells = smellsAt(momentAt(shot, linesIn(shot), t)),
       side = t > FOLLOWS.side,
-      { y, up } = side ? NOSE.side : NOSE.front;
+      { away, up } = side ? NOSE.side : NOSE.front;
     drawSweetSmell(c, lens, t, {
       from: OUT_OF_THE_BAG,
       nose: {
         ...{ x: COMES_UP.x, up },
-        y: (side ? -goesAfterIt(t).along : COMES_UP.y) + y,
+        y: (side ? -goesAfterIt(t).along : COMES_UP.y) - away,
       },
       tip: ease(t, smells - SMELLS.rises, smells),
     });
@@ -130,29 +132,34 @@ const rages: Motion = {
 
 /** Up onto the bench's end from the floor before it, in the first pictures. */
 const LEAPS_UP = { from: { x: 4.45, y: 0.36, up: 0 }, lands: 0.2 } as const;
-/** Behind the small cake: from there it gets into the bag. */
-const BY_THE_BAG = { x: 3.61, y: 0.5, up: BENCH.tall } as const;
+/** Behind the bag, whose rim hides its paw in there; and a step aside, behind
+ *  the small cake: from there its paw reaches down onto it. */
+const BY_THE_BAG = { x: 3.4, y: 0.56, up: BENCH.tall } as const,
+  BEHIND_THE_CAKE = { x: 3.4, y: 0.39, up: BENCH.tall } as const;
 /** Seconds of 45: the spoon down · over to the bag, a paw in it, the nut out ·
- *  the bite · it chews · stars: a hop back to its place · with its paw the nut
- *  goes onto the cake · and it is proud of it. */
+ *  the bite · it chews · stars · from behind, with its paw, the nut goes onto
+ *  the cake · a hop back to its place, and it is proud of it. */
 const EATS = {
   ...{ down: 0.34, lies: 0.43, goes: 0.42, there: 0.66 },
-  ...{ dips: 0.6, in: 0.8, out: 0.86, smells: 1.04 },
-  ...{ opens: 1.12, bites: 1.3, gone: 1.42 },
+  ...{ dips: 0.6, in: 0.8, out: 0.86, aside: 1.06 },
+  ...{ opens: 1.1, bites: 1.3, gone: 1.42 },
   chews: [1.56, 1.82, 2.08],
-  ...{ stars: 2.3, hops: 2.34, home: 2.64 },
-  ...{ over: 2.84, lands: 3.5, turns: 3.66, round: 3.74 },
+  ...{ stars: 2.3, over: 2.8, lands: 3.5 },
+  ...{ hops: 3.6, turns: 3.64, round: 3.74, home: 3.88 },
 } as const;
 const LOW = { upper: 34, fore: 44 },
   WAITS = { upper: 50, fore: 118 },
   ON_THE_WAY = { upper: 84, fore: 118 },
-  INTO_THE_BAG = { upper: 88, fore: 58 },
-  /** Before its nose, and at its mouth. */
-  SMELLED = { upper: 58, fore: 118 },
-  AT_THE_MOUTH = { upper: 62, fore: 142 },
-  SHOWN = { upper: 52, fore: 100 },
-  ONTO_THE_CAKE = { upper: 58, fore: 40 };
-const NUT = { big: 1, sunk: 0.3 } as const;
+  INTO_THE_BAG = { upper: 80, fore: 52 },
+  /** Before its nose, and at its mouth: its head comes down to the nut. */
+  SMELLED = { upper: 46, fore: 92 },
+  AT_THE_MOUTH = { upper: 84, fore: 108 },
+  SHOWN = { upper: 40, fore: 92 },
+  ONTO_THE_CAKE = { upper: -4, fore: 96 };
+/** Before its fingers, so that all of it is seen. */
+const NUT = { big: 1, before: true, out: -7 } as const;
+/** On the paw, and let down from it: so deep. */
+const SUNK = { held: 0.5, let: 1.25 } as const;
 const near = (bones: ArmPose["bones"]): ArmPose => arm("armR", bones),
   far = arm("armL", SIDE.farBehind);
 /** Its feet, at `t`: never through the cake, which it goes round. */
@@ -167,16 +174,21 @@ function eatsAt(t: number): Place {
       up: mix(0, BY_THE_CAKE.up, k) + 0.5 * k * (1 - k),
     };
   }
-  const [k, up] =
-    t < hops
-      ? [ease(t, goes, there), 0]
-      : [1 - clamp((t - hops) / (home - hops)), 0.2 * bump(t, hops, home)];
+  const k = clamp(ease(t, goes, there) - clamp((t - hops) / (home - hops))),
+    { x, y } = t < there ? BY_THE_BAG : stepsAside(t);
   return {
-    x: mix(BY_THE_CAKE.x, BY_THE_BAG.x, clamp(k * 1.7)),
-    y: mix(BY_THE_CAKE.y, BY_THE_BAG.y, clamp(k * 1.7 - 0.7)),
-    up: BY_THE_CAKE.up + up,
+    x: mix(BY_THE_CAKE.x, x, clamp(k * 1.7)),
+    y: mix(BY_THE_CAKE.y, y, clamp(k * 1.7 - 0.7)),
+    up:
+      BY_THE_CAKE.up +
+      0.1 * bump(t, hops, home) +
+      0.03 * bump(t, EATS.out, EATS.aside),
   };
 }
+const stepsAside = (t: number) => ({
+  x: BY_THE_BAG.x,
+  y: mix(BY_THE_BAG.y, BEHIND_THE_CAKE.y, ease(t, EATS.out, EATS.aside)),
+});
 const eatsArms = (t: number) =>
   armsThrough(
     [
@@ -190,22 +202,37 @@ const eatsArms = (t: number) =>
         ...{ at: EATS.over, over: EATS.lands - EATS.over - 0.06 },
         arms: [far, near(ONTO_THE_CAKE)],
       },
-      { at: EATS.lands + 0.04, arms: [far, near(SIDE.hangs)], over: 0.2 },
+      { at: EATS.lands + 0.02, arms: [far, near(SIDE.hangs)], over: 0.16 },
     ],
     t,
   ).map((it) =>
-    it.arm === "armR" && t > EATS.in && t < EATS.lands
-      ? { ...it, nut: { ...NUT, bitten: t > EATS.bites } }
+    it.arm === "armR"
+      ? {
+          ...it,
+          // (Before its chin, up at its mouth.)
+          layer: t > EATS.there && t < EATS.hops ? "over" : it.layer,
+          nut:
+            t > EATS.in && t < EATS.lands
+              ? {
+                  ...{ ...NUT, bitten: t > EATS.bites },
+                  sunk: mix(
+                    SUNK.held,
+                    SUNK.let,
+                    ease(t, EATS.over, EATS.lands - 0.1),
+                  ),
+                }
+              : undefined,
+        }
       : it,
   );
 function eats(t: number): Change {
   const at = eatsAt(t),
-    { down, bites, stars, home, over, turns } = EATS;
+    { down, bites, stars, over, turns } = EATS;
   if (t < down) {
     const k = ease(t, 0.08, down - 0.02),
       landed = bump(t, LEAPS_UP.lands - 0.03, LEAPS_UP.lands + 0.12);
     return {
-      at,
+      ...{ at, mood: "surprised", mouth: "small" },
       // (Its far paw is the one that had the spoon.)
       arms: [
         arm("armL", {
@@ -241,10 +268,12 @@ function eats(t: number): Change {
   const chews = Math.max(...EATS.chews.map((it) => bump(t, it, it + 0.22))),
     hears = t < stars,
     dips = bump(t, EATS.dips, EATS.out + 0.1),
+    bitesInto =
+      ease(t, EATS.opens, EATS.bites - 0.02) *
+      (1 - ease(t, EATS.gone, EATS.gone + 0.2)),
     opens = t > EATS.opens && t < bites,
-    lands = bump(t, home - 0.03, home + 0.18),
-    lays = ease(t, over, EATS.lands - 0.1) * (1 - ease(t, EATS.lands, turns)),
-    beams = ease(t, stars, stars + 0.12);
+    hop = bump(t, stars, stars + 0.26),
+    lays = ease(t, over, EATS.lands - 0.1) * (1 - ease(t, EATS.lands, turns));
   return {
     at,
     ...(hears ? { mood: "surprised" } : {}),
@@ -255,14 +284,11 @@ function eats(t: number): Change {
     act(s) {
       bows(
         s,
-        9 * (1 - ease(t, down, 0.55)) +
-          7 * dips -
-          5 * bump(t, EATS.opens, EATS.gone) +
-          7 * lays,
+        9 * (1 - ease(t, down, 0.55)) + 7 * dips + 27 * bitesInto + 8 * lays,
       );
-      leansBack(s, 4 - 9 * dips - 13 * lays);
+      leansBack(s, 4 - 9 * dips - 6 * bitesInto - 7 * lays);
       s.p.head.y += 1.6 * chews;
-      s.squash(1 + 0.03 * chews + 0.08 * lands, 1 - 0.03 * chews - 0.1 * lands);
+      s.squash(1 + 0.03 * chews, 1 - 0.03 * chews);
       s.shut(
         Math.max(
           0.55 * bump(t, EATS.chews[0] - 0.1, stars),
@@ -270,7 +296,7 @@ function eats(t: number): Change {
           shutFrom(t, turns, EATS.round),
         ),
       );
-      s.move(0, -1.4 * beams * bump(t, EATS.lands, EATS.lands + 0.2));
+      s.move(0, -4 * hop);
     },
   };
 }
@@ -298,12 +324,21 @@ const oneBite: Motion = {
   },
   over(c, t, _, { lens }) {
     const at = eatsAt(t);
-    // (Out of the bag until the nut is, and then from that.)
+    const nose = {
+      x: at.x,
+      y: at.y + NOSE.side.away,
+      up: at.up + NOSE.side.up,
+    };
+    // (Out of the bag until its nose is there, and then from the nut.)
     drawSweetSmell(c, lens, t, {
-      from: OUT_OF_THE_BAG,
-      nose: { x: at.x, y: at.y + 0.27, up: at.up + 0.5 },
-      tip: 1,
-      leaves: ease(t, EATS.out - 0.1, EATS.out + 0.3),
+      ...{ from: OUT_OF_THE_BAG, nose, tip: 1 },
+      leaves: ease(t, EATS.goes, EATS.there),
+    });
+    drawSweetSmell(c, lens, t, {
+      from: { x: at.x, y: at.y + 0.3, up: at.up + 0.3 },
+      nose: { ...nose, y: nose.y + 0.04 },
+      tip: ease(t, EATS.out, EATS.aside),
+      leaves: ease(t, EATS.aside, EATS.bites),
     });
     const { x, y, size } = lands(lens, { ...at, up: at.up + 0.6 });
     for (const [late, away, up] of [
