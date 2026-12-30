@@ -12,7 +12,7 @@ import { upright, type Thing } from "../../ep3/roof/placed-art";
 import { lakeLooks } from "../cast/film-looks";
 
 /** How far its wool draws in with no head in it. */
-const DRAWN_IN = 0.74;
+const DRAWN_IN = 0.6;
 /** One rig unit of it in cm. */
 const UNIT = (100 / RIG_TALL) * DRAWN_IN;
 /** How large it is drawn on Pyranda's head, against how it lies: a head from

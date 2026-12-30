@@ -37,6 +37,11 @@ export const frostBreath =
       spared: COLD_LIGHT,
     }),
   ];
+/** There Pyranda sets it down in 24, and there it stands until the night, when
+ *  Pyranda has fetched it (44). */
+export const BAG_LEFT = {
+  ...{ x: PYRANDA.x + 0.28, y: BEFORE + 0.14, up: 0 },
+} as const;
 /** From 25 on: Voltkit, the box, Pyranda, Glacelle, and Mossloth, who has
  *  come round behind them and sleeps on its feet. */
 const ROW = { pyranda: 13.55, glacelle: 14.72, mossloth: 15.62 };
@@ -68,6 +73,8 @@ export const FALLS = {
   tilt: -38,
   tail: { bends: [-44, -36, -34, -20, 4], ...IN_THE_AIR },
 };
+/** So far before the bag the box goes by it. */
+export const BY_THE_BAG = BEFORE + 0.75;
 /** On all fours, feet slipping: the near leg behind it on the ice, the other
  *  kicked up. (Its own down is behind it, its own left is the ice.) */
 export const SLIPS: LegPose[] = [
@@ -117,7 +124,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
           act: (s) => leansBack(s, -3),
         },
       ],
-      things: [bagOnIce({ x: PYRANDA.x + 0.34, y: BEFORE + 0.14, up: 0 }, 3)],
+      things: [bagOnIce(BAG_LEFT, 3)],
     }),
   },
   {
@@ -162,16 +169,20 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   {
     shot: 27,
     lens: facing(13.25, 5.75, { y: BEFORE, feet: 1060, down: ABOVE }),
-    staged: ({ hat, iceBlock }) => {
+    staged: ({ hat, iceBlock, bagOnIce }) => {
       const away = {
-        ...{ x: 11.15, y: BEFORE + 0.5, up: 0 },
+        ...{ x: 11.15, y: BY_THE_BAG, up: 0 },
         ...{ seen: { view: { turn: 38, above: ABOVE } } },
       };
       const far = frostedBox(away, 0.4);
       return {
         ...OPEN,
         ...{ box: far.box, boxInFog: 0.35 },
-        things: [...far.things, blockInDoorway(iceBlock)],
+        things: [
+          ...far.things,
+          blockInDoorway(iceBlock),
+          bagOnIce(BAG_LEFT, 3),
+        ],
         who: [
           {
             ...looksOn(hat, { mouth: "agape", facing: "left" }),

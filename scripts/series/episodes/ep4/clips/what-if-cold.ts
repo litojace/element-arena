@@ -1,21 +1,26 @@
 /** Shots 23 to 27: frost on the box, somebody between, and away it goes. */
 import { alive, blinks } from "../../../engine/acting";
-import { both } from "../../../engine/arm-poses";
+import { both, FRONT } from "../../../engine/arm-poses";
 import { between } from "../../../engine/skeleton";
 import { TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix, startle } from "../../../engine/time";
-import { leansBack } from "../../ep2/cast/leaning";
+import { leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { changed } from "../../ep3/clips/changed";
 import { boxStands, frostedBox, frostOn } from "../shots/box-stands";
 import {
   ABOVE,
-  BEFORE,
   blockInDoorway,
   PYRANDA,
   SET_DOWN,
 } from "../shots/last-door";
-import { FALLS, FLAT, frostBreath } from "../shots/what-if-cold";
+import {
+  BAG_LEFT,
+  BY_THE_BAG,
+  FALLS,
+  FLAT,
+  frostBreath,
+} from "../shots/what-if-cold";
 import { HUGS_BAG } from "../shots/walking";
 import { HEAD_PARTS, raisedHead } from "../../ep3/props/raised-head";
 import { shotOf, type LakeClip } from "./clip";
@@ -90,8 +95,22 @@ const FOR_THE_BOX: LakeClip = {
   },
 };
 
-/** Over the lid it comes, and stands between them before it has thought. */
-const LANDS = { at: 0.2, thinks: 2.62 } as const;
+/** Over the lid it comes, face first, turns to the box as it lands, and stands
+ *  between them before it has thought. */
+const LANDS = { at: 0.2, half: 0.24, turned: 0.36, thinks: 2.62 } as const;
+/** Which way it is on its way there. (A figure turns by way of its front.) */
+const comesOver = (t: number, x: number): Partial<Actor> =>
+  t < LANDS.at
+    ? {
+        ...onWay("pyranda", LEAPS_OFF, x),
+        arms: both({ upper: 84, fore: 100 }, { upper: 70, fore: 96 }),
+        tail: { ...TAILS.streams, edge: 0 },
+      }
+    : t < LANDS.half
+      ? { facing: "right", tail: TAILS.stiff }
+      : t < LANDS.turned
+        ? { facing: "down", tail: undefined, arms: both(FRONT.hangs) }
+        : {};
 const BETWEEN_THEM: LakeClip = {
   shot: shotOf("25"),
   faces: { pyranda: [{ from: 0, mood: "determined" }] },
@@ -138,9 +157,12 @@ const BETWEEN_THEM: LakeClip = {
             t,
             thinks ? "small" : "open",
           ),
-          tail: flies < 1 ? { ...TAILS.streams, edge: 0 } : TAILS.stiff,
+          tail: TAILS.stiff,
+          ...comesOver(t, at.x),
           act: (s) => {
-            leansBack(s, -14 * (1 - flies) - 7 * lands);
+            if (t < LANDS.half || t >= LANDS.turned)
+              leansBack(s, -14 * (1 - flies) - 7 * lands);
+            else tilts(s, -5);
             if (thinks) leansBack(s, 6 * ease(t, LANDS.thinks, 2.85));
             alive(s, t, 2.8, 0.7);
           },
@@ -187,7 +209,7 @@ const COLD_IS_NICE: LakeClip = {
 /** It presses, its feet go, and the box is off along the ice, turning. */
 const OFF = {
   ...{ presses: 0.1, slips: 0.5, goes: 0.56, fog: 1.12 },
-  ...{ halfDown: 0.78, flat: 1.02, looks: 1.4 },
+  ...{ halfDown: 0.78, flat: 1.02 },
 } as const;
 const OFF_IT_GOES: LakeClip = {
   shot: shotOf("27"),
@@ -198,7 +220,7 @@ const OFF_IT_GOES: LakeClip = {
       { from: 0, mood: "worried" },
     ],
   },
-  moves(t, { who }, { hat, iceBlock }) {
+  moves(t, { who }, { hat, iceBlock, bagOnIce }) {
     const [voltkit, pyranda, glacelle, mossloth] = who,
       gone = Math.max(0, t - OFF.goes),
       far = 5.2 * gone + 3.4 * gone ** 2,
@@ -207,17 +229,21 @@ const OFF_IT_GOES: LakeClip = {
       box = frostedBox(
         {
           x: SET_DOWN.x - far,
-          y: mix(SET_DOWN.y, BEFORE + 0.5, clamp(gone * 6)),
+          y: mix(SET_DOWN.y, BY_THE_BAG, clamp(gone * 6)),
           ...{ up: 0, seen },
         },
         FROST.later * (1 - 0.6 * clamp(gone * 2)),
       );
-    // It hops, and the box goes by under it.
+    // It hops, the box goes by before it, and it looks after that.
     const hops = bump(t, 0.62, 1),
-      turned = t >= 0.74 && t < OFF.looks;
+      turned = t >= 0.74;
     return {
       ...{ boxInFog: inFog, box: inFog < 1 ? box.box : undefined },
-      things: [...(inFog < 0.5 ? box.things : []), blockInDoorway(iceBlock)],
+      things: [
+        ...(inFog < 0.5 ? box.things : []),
+        blockInDoorway(iceBlock),
+        bagOnIce(BAG_LEFT, 3),
+      ],
       who: [
         {
           ...voltkit,

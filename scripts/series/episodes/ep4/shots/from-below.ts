@@ -3,6 +3,7 @@
 import { fbm, rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { FRAME } from "../../../engine/camera";
 import { newCanvas } from "../../../engine/paint";
+import { ease } from "../../../engine/time";
 import type { Pen } from "../cast/ink-under-ice";
 import { drawArmsRound, drawPinkEye } from "../cast/ink-from-below";
 import type { PaintedShot } from "./shot";
@@ -88,6 +89,9 @@ function drawPane(c: Pen, t: number) {
 interface Sleeper {
   over: readonly string[];
   touches: readonly string[];
+  /** How far the wind has taken it, and turned it about `about`. */
+  drifts?: (t: number) => { x: number; y: number; turn: number };
+  about?: { x: number; y: number };
 }
 const oval = (x: number, y: number, rx: number, ry = rx) =>
   `M${x - rx} ${y}A${rx} ${ry} 0 1 1 ${x + rx} ${y}A${rx} ${ry} 0 1 1 ${x - rx} ${y}Z`;
@@ -113,6 +117,11 @@ const SLEEPERS: readonly Sleeper[] = [
       "M136 226L164 226L160 268L188 304L150 292L114 306L140 268Z",
     ],
     touches: [],
+    about: { x: 150, y: 190 },
+    drifts: (t) => {
+      const k = ease(t, 0.1, 3);
+      return { x: 72 * k, y: 6 * k, turn: 0.42 * k };
+    },
   },
   {
     // Pyranda at the box's left end: pointed ears, a thick ringed tail.
@@ -138,7 +147,7 @@ const SLEEPERS: readonly Sleeper[] = [
 ];
 /** The box's foot, its planks running across, the two ropes round it. */
 const BOX_FOOT = { x: -102, y: -166, w: 260, h: 236 } as const;
-function drawSleepers(c: Pen, pane: Path2D) {
+function drawSleepers(c: Pen, pane: Path2D, t: number) {
   const sheet = newCanvas(FRAME.width, FRAME.height),
     on = sheet.c,
     { x, y, w, h } = BOX_FOOT;
@@ -153,10 +162,18 @@ function drawSleepers(c: Pen, pane: Path2D) {
     on.fillStyle = DARK;
     for (const part of parts) on.fill(part);
   };
-  for (const { over, touches } of SLEEPERS) {
+  for (const { over, touches, drifts, about } of SLEEPERS) {
+    on.save();
+    if (drifts && about) {
+      const gone = drifts(t);
+      on.translate(about.x + gone.x, about.y + gone.y);
+      on.rotate(gone.turn);
+      on.translate(-about.x, -about.y);
+    }
     shape(over.map((it) => new Path2D(it)));
     on.fillStyle = "#050208";
     for (const it of touches) on.fill(new Path2D(it));
+    on.restore();
   }
   const foot = new Path2D();
   foot.rect(x, y, w, h);
@@ -190,7 +207,7 @@ export function paintWindow(
   }: { t?: number; arms?: number; eye?: number } = {},
 ) {
   drawDeep(c, WINDOW);
-  drawSleepers(c, drawPane(c, t));
+  drawSleepers(c, drawPane(c, t), t);
   drawLowFlame(c, FLAME, t);
   drawArmsRound(c, arms);
   if (eye > 0.02)
