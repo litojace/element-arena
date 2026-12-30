@@ -36,16 +36,17 @@ const ALL_OPEN = (() => {
   };
 })();
 
-/** The story's world map, every chapter open, standing still. */
-export async function openWorld(page: Page, lang = "en") {
+/** The story's world map, every chapter open, still (Reduce motion) unless a
+ *  test is about what moves. */
+export async function openWorld(page: Page, lang = "en", still = true) {
   await skipTour(page);
   await page.addInitScript(
-    ({ state, lang }) => {
+    ({ state, lang, still }) => {
       (window as any).__story = state;
       localStorage.setItem("ea-locale", lang);
-      localStorage.setItem("ea-reduce-motion", "on");
+      if (still) localStorage.setItem("ea-reduce-motion", "on");
     },
-    { state: ALL_OPEN, lang },
+    { state: ALL_OPEN, lang, still },
   );
   // None opens itself over the trail.
   await comicsRead(page);

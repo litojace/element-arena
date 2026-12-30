@@ -105,12 +105,15 @@
   pointer-events: none;
 }
 /* The painted pictures: the far land and the ground, both painted down to
-   the shown share of the trail's height; the clouds over the sky. */
-:root[data-ui="poster"] .wt-layer > img {
+   the shown share of the trail's height, the clouds with the sky. A modeled
+   one is a box with its pieces in it, each at its own place. */
+:root[data-ui="poster"] .wt-layer > :is(img, .wt-far-pic, .wt-ground-pic),
+:root[data-ui="poster"] .wt-piece {
   position: absolute;
   top: 0;
   left: 0;
   display: block;
+  max-width: none;
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
@@ -123,6 +126,10 @@
   height: calc(var(--trail-h) * var(--trail-shown));
   width: auto;
 }
+:root[data-ui="poster"] .wt-layer > div.wt-far-pic {
+  position: relative;
+  aspect-ratio: var(--aspect);
+}
 /* A window far wider than tall sees past the far picture's end: the same
    picture again, mirrored, so the land meets itself with no seam. */
 :root[data-ui="poster"] .wt-layer > .wt-far-pic.is-past {
@@ -133,26 +140,6 @@
 :root[data-ui="poster"] .wt-ground-pic {
   width: 100%;
   height: calc(var(--trail-h) * var(--trail-shown));
-}
-:root[data-ui="poster"] .wt-clouds {
-  height: 46%;
-  width: auto;
-  opacity: 0.95;
-  animation: wt-drift 97s linear;
-}
-@keyframes wt-drift {
-  0% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  8%,
-  90% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateX(calc(var(--trail-h) * -0.9));
-    opacity: 0;
-  }
 }
 /* A few birds glide across now and then, fading in and out. */
 :root[data-ui="poster"] .wt-birds {
@@ -428,7 +415,7 @@
 }
 
 /* Low graphics and Reduce motion: the trail stands still. */
-:root[data-ui="poster"] .wt-view.is-still :is(.wt-clouds, .wt-token-pin) {
+:root[data-ui="poster"] .wt-view.is-still .wt-token-pin {
   animation: none;
 }
 :root[data-ui="poster"] .wt-view.is-still :is(.wm-stop, .wt-token) {
@@ -475,11 +462,11 @@
 }
 
 /* The trail's ambient motion loops for as long as it shows (owner, 21 Dec:
-   "có hiệu ứng animation"; docs/ui-themes.md): the clouds, the birds, the
+   "có hiệu ứng animation"; docs/ui-themes.md): the birds, the
    token's bob, the next stop's pulse and a ready chest's glow and lift
    (story-chests.css), all fading, only transform and opacity. The one endless rule tests/unit/ui-theme.test.ts allows here;
    .is-still (Low graphics, Reduce motion) stops them all above. */
-:root[data-ui="poster"] .wt-view :is(.wt-clouds, .wt-birds, .wt-token-pin),
+:root[data-ui="poster"] .wt-view :is(.wt-birds, .wt-token-pin),
 :root[data-ui="poster"] .wt-view .wm-stop.is-next .wm-dot::after,
 :root[data-ui="poster"] .wt-chests .chest-art.is-ready > svg {
   animation-iteration-count: infinite;
