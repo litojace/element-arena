@@ -22,7 +22,7 @@ const villagers = new Set(
 );
 let comics = 0,
   pages = 0;
-for (const [id, comic] of Object.entries(COMICS)) {
+for (const comic of COMICS) {
   const found = comic.pages.flatMap((page, i) => {
     const here = [...JSON.stringify(page).matchAll(/"who":"([^"]+)"/g)]
       .map(([, who]) => who!)
@@ -32,8 +32,6 @@ for (const [id, comic] of Object.entries(COMICS)) {
   if (!found.length) continue;
   comics++;
   pages += found.length;
-  console.log(`${id}: ${found.join(" · ")}`);
+  console.log(`${comic.id}: ${found.join(" · ")}`);
 }
-console.log(
-  `${pages} pages in ${comics} of ${Object.keys(COMICS).length} comics`,
-);
+console.log(`${pages} pages in ${comics} of ${COMICS.length} comics`);
