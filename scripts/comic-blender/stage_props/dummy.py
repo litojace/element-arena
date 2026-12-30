@@ -30,16 +30,16 @@ def mound(x0, y0):
     """The earth its pole and struts are stamped into."""
     s = kit.Shape("mound", 4)
     s.use(kit.painted("mound", P.ROAD_LIT, second="#a87c56", mottle=0.25, grain=16, bump=0.7, worn=0.1, vary=0))
-    s.ball((0, 0, 0), 1, (0.25, 0.15, 0.06), 4, 0.16)
-    for x, y, q in ((-0.20, -0.10, 0.022), (0.13, -0.14, 0.018), (0.23, -0.05, 0.026)):
+    s.ball((0, 0, 0), 1, (0.25, 0.21, 0.065), 4, 0.16)
+    for x, y, q in ((-0.20, -0.13, 0.022), (0.13, -0.18, 0.018), (0.23, -0.05, 0.026)):
         s.ball((x, y, 0.01), q, (1.3, 1, 0.8), 2, 0.4)
     kit.stand(flat_foot(s.mesh()), (x0, y0, 0), index=THING)
-    tufts([(x0 + 0.25 * math.cos(a), y0 + 0.13 * math.sin(a)) for a in (3.3, 3.7, 5.9, 6.2)], 0.07)
+    tufts([(x0 + 0.25 * math.cos(a), y0 + 0.19 * math.sin(a)) for a in (3.3, 3.7, 5.9, 6.2)], 0.07)
 
 
 def build(camera, look_only=False):
     x0, y0 = camera.spot(1800, AWAY)
-    kit.stand(props.dummy(1), (x0, y0, 0), index=THING)
+    kit.stand(flat_foot(props.dummy(1)), (x0, y0, 0), index=THING)
     mound(x0, y0)
     s = kit.Shape("dummy-face", 2)
     face(s)
