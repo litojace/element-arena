@@ -16,7 +16,7 @@ What follows for us:
 - **Must** means: a viewer misunderstands the story, somebody is missing or cut, a face says the opposite, or a rule of the owner is broken. Everything else is a **could**, and the film session decides about it alone.
 - **One answer to each piece.** No second list while the first is being worked on. The next look only ticks off the musts.
 - **The gates of the four below** all open at these two steps: script supervisor, screenwriter and director of photography at the draft; animation director, effects and sound at the scene.
-- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below), and each mark from its cause to the end of the scene ("Marks grow with what makes them", below).
+- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below), and each mark from its cause to the end of the scene ("Marks grow with what makes them", below), and the three questions "which hand?", "does the order flip?", "does it hang in the air?" ("Every action has its steps", below).
 - **Rules found while working** go into this file for the next episode. They don't reopen a locked scene.
 
 ## The council
@@ -126,6 +126,18 @@ The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out
 - Each shot has a line **Arms:** for every figure in it, what each arm does and what each paw rests on, holds or pushes. "Left" and "right" are the figure's own. "Hang" is an answer; silence isn't.
 - **Reach is counted.** The box is deeper than Voltkit's arm is long. Whoever stands **behind** the box lays its paws on the **back half** of the lid, each under its own shoulder. Nobody reaches the front edge, the number or the rim in front from there. To lift, push or carry the box, a figure stands at its **end**.
 - **The costume is chosen after the actions.** Read the shots first: if a coat, a mitten or a bag hides the one gesture that tells the story, the costume changes, not the gesture.
+
+## Every action has its steps, every movement its cause
+
+From what the owner found in episode 2's draft 1 (December 30, 2026, PT). For every film:
+
+1. **Eating and drinking are drawn step by step:** what is taken, and from where; how the paw brings it to the mouth; the mouth opens; a piece is gone; it is chewed, cheek full; swallowed. What is eaten gets less from shot to shot, and a sip leaves less in the cup.
+2. **What can't be seen is shown in the air.** Whatever somebody smells, hears from far off or feels as heat or cold has a sign: a ribbon of scent, a trembling, a shimmer, a breath. It starts at its source, the source is in the picture, and it arrives before the face answers.
+3. **Nothing moves without a hand or a cause.** Ask of everything that changes its place: which paw? The paw is on it from the first picture of the movement to the last. What falls was let go in sight.
+4. **The draw order never flips while two things touch.** Who is in front stays in front. It changes only when there is air between them, or when somebody is seen going round.
+5. **Nobody stays in the air longer than gravity allows:** a hop about 0.3 s, a leap over a head about 0.5 s, rising slower and slower, falling faster and faster, and the body changes on the way: stretched, gathered, landing. One fixed pose in the air is a picture hung on a wall.
+
+One named member, the animation director, goes through every draft at 8 pictures a second with only these questions, scene by scene, before anybody else judges it.
 
 ## Marks grow with what makes them
 
