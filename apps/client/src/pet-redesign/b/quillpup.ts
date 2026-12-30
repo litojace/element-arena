@@ -27,6 +27,8 @@ import type { PetDesign } from "../registry";
  */
 const HEAD =
   "M50 36.6C64 36.6 74 45.4 74 57C74 69.4 64 77 50 77C36 77 26 69.4 26 57C26 45.4 36 36.6 50 36.6Z";
+/** From behind only what the coat leaves bare: the nape. */
+const HEAD_BACK = "M27 63H73C69.6 72 61 77 50 77C39 77 30.4 72 27 63Z";
 const HEAD_SIDE =
   "M50 36.6C61 36.6 68 45 68 56.4C68 69 60 76.6 48.6 76.6C40.4 76.6 33.4 75.4 28 72.4C24 70 22.6 66.4 23.6 63.4C24.4 61 27 60 28.4 57C30.4 45 38.6 36.6 50 36.6Z";
 const FACE =
@@ -36,23 +38,30 @@ const FACE_TURNED =
 const FACE_SIDE =
   "M20 60C27 57 31 48.6 39 48.4C46.6 48.4 50.6 55 49 63C47.4 71 40.6 75.6 33 76.4L20 72Z";
 
-const head = (p: BodyPaint, view: string, d: string, face: string) =>
+const head = (
+  p: BodyPaint,
+  view: string,
+  d: string,
+  face: string,
+  blush = "",
+) =>
   form(
     p,
     `head-${view}`,
     d,
     url(p, "n-coat"),
     fill(face, url(p, "n-belly")) +
+      blush +
       shade([45, 52, 30, 26], deep(p.c.body), 0.26),
   );
 /** Three locks of quills swept up over the brow. */
 function quiff(p: BodyPaint, dx: number, k: number) {
   const x = (n: number) => f(50 + dx + n * k);
-  const d = `M${x(-21)} 46.6C${x(-23)} 39 ${x(-17)} 32 ${x(-10)} 30.6C${x(-9)} 27 ${x(-4)} 23.4 ${x(3)} 23C${x(1.4)} 25.4 ${x(1.8)} 27 ${x(3.4)} 28.4C${x(8)} 26.6 ${x(13)} 27 ${x(17)} 30C${x(14.6)} 31.2 ${x(14)} 32.8 ${x(14.8)} 34.4C${x(19.6)} 36.6 ${x(22.6)} 41 ${x(21)} 46.6C${x(18)} 42.6 ${x(14)} 42.4 ${x(11)} 44.6Q${x(8)} 48.6 ${x(5)} 44.4Q${x(1)} 50.6 ${x(-4)} 44.4Q${x(-8)} 48.8 ${x(-11)} 44.4C${x(-15)} 42.4 ${x(-19)} 42.8 ${x(-21)} 46.6Z`;
+  const d = `M${x(-21)} 46.6C${x(-23)} 40.2 ${x(-17)} 34.3 ${x(-10)} 33.2C${x(-9)} 30.1 ${x(-4)} 27.1 ${x(3)} 26.8C${x(1.4)} 28.8 ${x(1.8)} 30.1 ${x(3.4)} 31.3C${x(8)} 29.8 ${x(13)} 30.1 ${x(17)} 32.7C${x(14.6)} 33.7 ${x(14)} 35.0 ${x(14.8)} 36.4C${x(19.6)} 38.2 ${x(22.6)} 41.9 ${x(21)} 46.6C${x(18)} 43.2 ${x(14)} 43.1 ${x(11)} 44.9Q${x(8)} 48.6 ${x(5)} 44.8Q${x(1)} 50.6 ${x(-4)} 44.8Q${x(-8)} 48.8 ${x(-11)} 44.8C${x(-15)} 43.1 ${x(-19)} 43.4 ${x(-21)} 46.6Z`;
   return (
     fill(d, url(p, "n-tint")) +
     stroke(
-      `M${x(-12)} 40.4Q${x(-10)} 35 ${x(-5)} 32.4M${x(-2)} 40.4Q${x(-1)} 35.6 ${x(3)} 33M${x(8)} 40Q${x(8.6)} 36.6 ${x(11)} 35`,
+      `M${x(-12)} 41.4Q${x(-10)} 36.9 ${x(-5)} 34.7M${x(-2)} 41.4Q${x(-1)} 37.4 ${x(3)} 35.2M${x(8)} 41.1Q${x(8.6)} 38.2 ${x(11)} 36.9`,
       quillTip(p),
       1.5,
       0.9,
@@ -60,11 +69,18 @@ function quiff(p: BodyPaint, dx: number, k: number) {
     stroke(d, p.line, 1.7)
   );
 }
-const torso = (p: BodyPaint, view: string, x: number, belly: number | null) =>
+/** Its body, from just under the chin (the coat, from behind) down. */
+const torso = (
+  p: BodyPaint,
+  view: string,
+  x: number,
+  belly: number | null,
+  top = 70.6,
+) =>
   form(
     p,
     `body-${view}`,
-    `M${x} 66C${x + 12} 66 ${x + 17.4} 72 ${x + 17.4} 79C${x + 17.4} 86.6 ${x + 10} 90.6 ${x} 90.6C${x - 10} 90.6 ${x - 17.4} 86.6 ${x - 17.4} 79C${x - 17.4} 72 ${x - 12} 66 ${x} 66Z`,
+    `M${x} ${top}C${x + 12} ${top} ${x + 17.4} ${top + 4} ${x + 17.4} 79C${x + 17.4} 86.6 ${x + 10} 90.6 ${x} 90.6C${x - 10} 90.6 ${x - 17.4} 86.6 ${x - 17.4} 79C${x - 17.4} ${top + 4} ${x - 12} ${top} ${x} ${top}Z`,
     url(p, "n-coat"),
     (belly === null ? "" : oval(belly, 84, 10, 8.4, url(p, "n-belly"))) +
       fill("M20 60H80V75Q50 82 20 75Z", deep(p.c.body), 0.32),
@@ -129,8 +145,8 @@ export const quillpupB: PetDesign = {
             from: -128,
             to: 74,
             n: 11,
-            root: 26,
-            tip: 38,
+            root: 24.6,
+            tip: 32.6,
             sweep: 7,
             tone: 0.45,
             taper: 0.3,
@@ -142,7 +158,7 @@ export const quillpupB: PetDesign = {
               to: 66,
               n: 9,
               root: 19,
-              tip: 30.6,
+              tip: 28.6,
               sweep: 7,
               taper: 0.3,
             }),
@@ -154,11 +170,10 @@ export const quillpupB: PetDesign = {
         ["armL", mitt(p, 47, 81, 24)],
         [
           "head",
-          head(p, view, HEAD_SIDE, FACE_SIDE) +
+          head(p, view, HEAD_SIDE, FACE_SIDE, cheek(p, 42.4, 67)) +
             quiff(p, 1, 0.86) +
             snout(p, 24.8, 63.4, 0.95) +
-            stroke("M26.4 68.4Q29.4 71.4 33.4 69.8", p.ink, 1.3) +
-            cheek(p, 42.4, 67),
+            stroke("M26.4 68.4Q29.4 71.4 33.4 69.8", p.ink, 1.3),
         ],
         ["earL", ear(p, 57.6, 47.4, 18, 0.92)],
         ["eyes", eyes(button(p, 36.4, y, 4, 5.2, 1))],
@@ -174,7 +189,7 @@ export const quillpupB: PetDesign = {
             to: 58,
             n: 12,
             root: 25,
-            tip: 38,
+            tip: 32.6,
             sweep: 4,
             tone: 0.45,
             taper: 0.3,
@@ -186,7 +201,7 @@ export const quillpupB: PetDesign = {
               to: 46,
               n: 10,
               root: 22,
-              tip: 31,
+              tip: 29,
               sweep: 4,
             }),
         ],
@@ -199,12 +214,16 @@ export const quillpupB: PetDesign = {
         ["earR", ear(p, 69.6, 43.6, 32)],
         [
           "head",
-          head(p, view, HEAD, FACE_TURNED) +
+          head(
+            p,
+            view,
+            HEAD,
+            FACE_TURNED,
+            cheek(p, 53, 66.4) + cheek(p, 29, 66.2, 0.6),
+          ) +
             quiff(p, -3.4, 0.95) +
             snout(p, 38.6, 65) +
-            tooth(p, 38.6, 67.6) +
-            cheek(p, 53, 66.4) +
-            cheek(p, 29, 66.2, 0.6),
+            tooth(p, 38.6, 67.6),
         ],
         [
           "eyes",
@@ -224,21 +243,8 @@ export const quillpupB: PetDesign = {
             far: turned,
           }),
         ],
-        ["body", torso(p, view, 50, null)],
-        ["head", head(p, view, HEAD, "M0 0Z")],
-        ["earL", ear(p, turned ? 28.4 : 29.4, 42.4, -36, 1, false, false)],
-        [
-          "earR",
-          ear(
-            p,
-            turned ? 68 : 70.6,
-            turned ? 40 : 42.4,
-            turned ? 28 : 36,
-            turned ? 0.8 : 1,
-            turned,
-            false,
-          ),
-        ],
+        ["body", torso(p, view, 50, null, 73)],
+        ["head", head(p, view, HEAD_BACK, "M0 0Z")],
         [
           "quills",
           fan(p, {
@@ -247,11 +253,11 @@ export const quillpupB: PetDesign = {
             from: -214,
             to: 34,
             n: 14,
-            root: 27,
-            tip: 38,
+            root: 25.4,
+            tip: 32.6,
             tone: 0.45,
             taper: 0.12,
-          }) + coat(p, view, [x, 54, 29], backCoat(x), 11.4),
+          }) + coat(p, view, [x, 55, 27], backCoat(x), 11.4),
         ],
         ["tail", nub(p, turned ? 55 : 50)],
       ];
@@ -266,7 +272,7 @@ export const quillpupB: PetDesign = {
           to: 32,
           n: 13,
           root: 25,
-          tip: 38,
+          tip: 32.6,
           tone: 0.45,
           taper: 0.3,
         }) +
@@ -277,7 +283,7 @@ export const quillpupB: PetDesign = {
             to: 16,
             n: 11,
             root: 22,
-            tip: 31,
+            tip: 29,
           }),
       ],
       ["body", torso(p, view, 50, 50)],
@@ -289,12 +295,10 @@ export const quillpupB: PetDesign = {
       ["earR", ear(p, 70.4, 43, 34)],
       [
         "head",
-        head(p, view, HEAD, FACE) +
+        head(p, view, HEAD, FACE, cheek(p, 34.8, 66.4) + cheek(p, 65.2, 66.4)) +
           quiff(p, 0, 1) +
           snout(p, 50, 65) +
-          tooth(p, 50, 67.6) +
-          cheek(p, 34.8, 66.4) +
-          cheek(p, 65.2, 66.4),
+          tooth(p, 50, 67.6),
       ],
       ["eyes", eyes(button(p, 40, y, rx, ry, -1), button(p, 60, y, rx, ry, 1))],
     ];

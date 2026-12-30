@@ -44,6 +44,8 @@ const VIEW = { width: 844, height: 390 };
 // strip (a motion check: 40 at 100 is 4 s at 10 fps).
 const FRAMES = Number(process.env.PETS_FRAMES) || 8;
 const GAP = Number(process.env.PETS_GAP) || 300;
+/** PETS_CAST=A (B, classic): the pets in that 2.0 drawing (harness/pet-redesign.ts). */
+const CAST = process.env.PETS_CAST;
 /** PETS_BATTLE_WAIT=1: in a fight the champion stands, its pet waiting by it. */
 const BATTLE_WAIT = process.env.PETS_BATTLE_WAIT === "1";
 /**
@@ -98,6 +100,10 @@ async function phone(browser: Browser) {
     isMobile: true,
     hasTouch: true,
   });
+  if (CAST)
+    await context.addInitScript((cast) => {
+      (window as { __petCast?: string }).__petCast = cast;
+    }, CAST);
   return { context, page: await context.newPage() };
 }
 

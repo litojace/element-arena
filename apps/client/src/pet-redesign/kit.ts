@@ -179,13 +179,13 @@ export function eye(
     oval(x + rx * 0.36, y + ry * 0.42, rx * 0.17, ry * 0.15, "#fff", 0.9) +
     (lid
       ? fill(
-          `M${f(x - half - 0.3)} ${f(top)}A${f(rx + 0.3)} ${f(ry + 0.3)} 0 0 1 ${f(x + half + 0.3)} ${f(top)}Q${x} ${f(top - ry * 0.26)} ${f(x - half - 0.3)} ${f(top)}Z`,
+          `M${f(x - half - 0.3)} ${f(top)}A${f(rx + 0.3)} ${f(ry + 0.3)} 0 0 1 ${f(x + half + 0.3)} ${f(top)}Q${x} ${f(top - ry * 0.46)} ${f(x - half - 0.3)} ${f(top)}Z`,
           coat,
         ) +
         stroke(
-          `M${f(x - half - 0.5)} ${f(top)}Q${x} ${f(top - ry * 0.26)} ${f(x + half + 0.5)} ${f(top)}`,
+          `M${f(x - half)} ${f(top)}Q${x} ${f(top - ry * 0.46)} ${f(x + half)} ${f(top)}`,
           p.ink,
-          1.7,
+          0.9,
         )
       : "")
   );

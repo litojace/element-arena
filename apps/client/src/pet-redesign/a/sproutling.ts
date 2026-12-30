@@ -157,9 +157,14 @@ export const sproutlingA: PetDesign = {
         [
           "body",
           rootTail(p, 71.4, 77.6) +
-            seed(p, view, ROUND, belly(p, 41, 15)) +
-            cheek(p, 51.6, 67.2) +
-            cheek(p, 28.6, 67, 0.62) +
+            seed(
+              p,
+              view,
+              ROUND,
+              belly(p, 41, 15) +
+                cheek(p, 51.6, 67.2) +
+                cheek(p, 28.6, 67, 0.62),
+            ) +
             smile(p, 38.6, 66.4, 2.3),
         ],
         ["footR", foot(p, 54, 89.6, 6.6, 8.4, { crease: -0.8 })],

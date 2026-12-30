@@ -30,8 +30,9 @@ const HEAD =
   "M50 33C62.8 33 72 41 72 52C72 54.6 71.6 57 70.8 59.2Q72.4 60.6 73 62.4Q70.6 63.4 68.6 63.4Q68 65.4 67.4 66.6Q65.6 66.8 64.2 66.4C60.4 69.6 55.6 71.4 50 71.4C44.4 71.4 39.6 69.6 35.8 66.4Q34.4 66.8 32.6 66.6Q32 65.4 31.4 63.4Q29.4 63.4 27 62.4Q27.6 60.6 29.2 59.2C28.4 57 28 54.6 28 52C28 41 37.2 33 50 33Z";
 const HEAD_SIDE =
   "M52.4 33C63.8 33 70.6 41.4 70.6 51.8C70.6 63 62.6 70.6 51.6 70.6C44.6 70.6 38 70 33 67.4C28.6 65.2 26.4 62 27 59C27.6 56 30.4 55 32 52.4C33.6 41 41 33 52.4 33Z";
+/** From behind only what the coat leaves bare: the nape. */
 const HEAD_BACK =
-  "M50 33C62.8 33 72 41 72 52C72 64.6 62.6 71.6 50 71.6C37.4 71.6 28 64.6 28 52C28 41 37.2 33 50 33Z";
+  "M28.4 55H71.6C69.6 65.6 61.2 71.6 50 71.6C38.8 71.6 30.4 65.6 28.4 55Z";
 /** Its fringe from the front: two rows of the quills that cover its back. */
 const fringe = (p: BodyPaint, x: number) =>
   quillRows(
@@ -42,17 +43,10 @@ const fringe = (p: BodyPaint, x: number) =>
     ],
     9.4,
   );
-/** The same in profile: from the brow down behind the ear. */
+/** The same in profile: locks combed forward from the crown and the nape. */
 const sideFringe = (p: BodyPaint) =>
-  `<g transform="rotate(42 54 50)">${quillRows(
-    p,
-    [
-      { x: 54, y: 42.4, half: 25, n: 5, rise: 0 },
-      { x: 55, y: 35.4, half: 25, n: 5, rise: 0 },
-      { x: 54, y: 28.4, half: 25, n: 5, rise: 0 },
-    ],
-    9.4,
-  )}</g>`;
+  fan(p, { x: 69, y: 39, from: 84, to: 214, n: 6, root: 18, tip: 28 }) +
+  fan(p, { x: 69, y: 39, from: 96, to: 206, n: 5, root: 9, tip: 18.6 });
 function head(
   p: BodyPaint,
   view: string,
@@ -82,18 +76,14 @@ const torso = (p: BodyPaint, view: string, x: number, belly: number | null) =>
       fill("M20 60H80V70Q50 77.6 20 70Z", deep(p.c.body), 0.34) +
       shade([x - 5, 74, 19, 16], deep(p.c.body), 0.26),
   );
-const tail = (p: BodyPaint, x: number, y: number, from: number, to: number) =>
-  fan(p, { x, y, from, to, n: 3, root: 5, tip: 12.4, tone: 0.2 });
-/** From behind: its own small tail, low on its back. */
-const nub = (p: BodyPaint, x: number) =>
-  form(
-    p,
-    "nub",
-    `M${x - 4} 85.4C${x - 4.6} 81.4 ${x - 2} 79.4 ${x} 79.4C${x + 2} 79.4 ${x + 4.6} 81.4 ${x + 4} 85.4C${x + 2.4} 87.8 ${x - 2.4} 87.8 ${x - 4} 85.4Z`,
-    url(p, "n-coat"),
-    "",
-    { w: 1.6 },
-  );
+const tail = (
+  p: BodyPaint,
+  x: number,
+  y: number,
+  from: number,
+  to: number,
+  tip = 12.4,
+) => fan(p, { x, y, from, to, n: 3, root: tip * 0.46, tip, tone: 0.2 });
 /** The coat down its back, over the nape. */
 const backCoat = (x: number): Row[] => [
   { x, y: 58, half: 21.6, n: 5 },
@@ -120,7 +110,7 @@ export const quillpupA: PetDesign = {
             to: 54,
             n: 9,
             root: 23,
-            tip: 35,
+            tip: 32.8,
             sweep: 5,
             tone: 0.45,
           }) +
@@ -150,12 +140,13 @@ export const quillpupA: PetDesign = {
             fill(
               "M26 56C31 53.6 34.6 46.4 41 46C47.4 46 50.4 51.4 49 58C47.6 65 42 69.4 36 70L24 66Z",
               pale,
-            ) + oval(32.6, 63.4, 9, 5, url(p, "n-belly")),
+            ) +
+              oval(32.6, 63.4, 9, 5, url(p, "n-belly")) +
+              cheek(p, 44, 61.8),
             hat ? "" : sideFringe(p),
           ) +
             snout(p, 28.6, 58, 0.9) +
-            stroke("M29.6 62.8Q32.4 65.6 36.4 64.2", p.ink, 1.3) +
-            cheek(p, 44, 61.8),
+            stroke("M29.6 62.8Q32.4 65.6 36.4 64.2", p.ink, 1.3),
         ],
         ["earL", ear(p, 55.6, 44, 16, 0.94)],
         ["eyes", eyes(button(p, 39, 53, 3.6, 4.5, 1))],
@@ -171,7 +162,7 @@ export const quillpupA: PetDesign = {
             to: 38,
             n: 11,
             root: 24,
-            tip: 35,
+            tip: 32.8,
             sweep: 3,
             tone: 0.45,
           }) +
@@ -203,13 +194,14 @@ export const quillpupA: PetDesign = {
             fill(
               "M41.6 50C45.4 44.4 56 45.4 57 55C57.8 63.4 50.4 69.6 41 69.6C33 69.6 28.4 63 28.8 55.4C29.2 47.6 37.6 45.6 41.6 50Z",
               pale,
-            ) + oval(40, 62.6, 9.4, 6.4, url(p, "n-belly")),
+            ) +
+              oval(40, 62.6, 9.4, 6.4, url(p, "n-belly")) +
+              cheek(p, 52.6, 60.6) +
+              cheek(p, 30.4, 60.4, 0.5),
             hat ? "" : fringe(p, 46),
           ) +
             snout(p, 39, 59.4) +
-            tooth(p, 39, 61.8) +
-            cheek(p, 52.6, 60.6) +
-            cheek(p, 30.4, 60.4, 0.5),
+            tooth(p, 39, 61.8),
         ],
         [
           "eyes",
@@ -242,24 +234,7 @@ export const quillpupA: PetDesign = {
         ...(turned ? [feet[1]!] : feet),
         ["body", torso(p, view, turned ? 50.5 : 50, null)],
         ...(turned ? [feet[0]!] : []),
-        [
-          "head",
-          head(p, view, HEAD_BACK, sheen(p, 50, 66.4, 11, 3, 0), "") +
-            (turned ? cheek(p, 29.8, 60, 0.5) : ""),
-        ],
-        ["earL", ear(p, turned ? 30.6 : 31.4, 40, -30, 1, false, false)],
-        [
-          "earR",
-          ear(
-            p,
-            turned ? 64.4 : 68.6,
-            turned ? 37 : 40,
-            turned ? 20 : 30,
-            turned ? 0.8 : 1,
-            turned,
-            false,
-          ),
-        ],
+        ["head", head(p, view, HEAD_BACK, sheen(p, 50, 66.4, 11, 3, 0), "")],
         [
           "quills",
           fan(p, {
@@ -269,12 +244,12 @@ export const quillpupA: PetDesign = {
             to: 16,
             n: 12,
             root: 24,
-            tip: 35,
+            tip: 32.8,
             tone: 0.45,
             taper: 0.1,
           }) + coat(p, view, [x, 50, 26], backCoat(x), 9.6),
         ],
-        ["tail", nub(p, turned ? 56.4 : 50)],
+        ["tail", tail(p, turned ? 56.4 : 50, 76.6, 26, 154, 11.6)],
       ];
     }
     return [
@@ -287,7 +262,7 @@ export const quillpupA: PetDesign = {
           to: 10,
           n: 11,
           root: 24,
-          tip: 35,
+          tip: 32.8,
           tone: 0.45,
         }) +
           fan(p, {
@@ -317,13 +292,14 @@ export const quillpupA: PetDesign = {
           fill(
             "M50 50C54 44.4 66 45 67 55C67.8 64 59.4 70 50 70C40.6 70 32.2 64 33 55C34 45 46 44.4 50 50Z",
             pale,
-          ) + oval(50, 62.6, 10.4, 6.6, url(p, "n-belly")),
+          ) +
+            oval(50, 62.6, 10.4, 6.6, url(p, "n-belly")) +
+            cheek(p, 36, 60.6) +
+            cheek(p, 64, 60.6),
           hat ? "" : fringe(p, 50),
         ) +
           snout(p, 50, 59.4) +
-          tooth(p, 50, 61.8) +
-          cheek(p, 36, 60.6) +
-          cheek(p, 64, 60.6),
+          tooth(p, 50, 61.8),
       ],
       [
         "eyes",

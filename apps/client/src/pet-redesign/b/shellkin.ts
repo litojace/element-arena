@@ -66,7 +66,7 @@ const TURNED = FRONT.map((pts) =>
   pts.map(([x, y]) => [f(x * 0.96 + 7.6), y] as const),
 );
 const SIDE = FRONT.map((pts) =>
-  pts.map(([x, y]) => [f(x * 0.98 + 13.4), y] as const),
+  pts.map(([x, y]) => [f(x * 0.95 + 16.1), y] as const),
 );
 interface Shell {
   dome: string;
@@ -87,7 +87,7 @@ const cushion = (x: number, half: number, pads: readonly Pts[]): Shell => {
 const SHELL = {
   front: cushion(50, 31.4, FRONT),
   turned: cushion(56, 30, TURNED),
-  side: cushion(62.4, 30.4, SIDE),
+  side: cushion(63.6, 29.4, SIDE),
 };
 function shell(p: BodyPaint, view: string, s: Shell, under = "") {
   const a = p.c.accent;
@@ -119,7 +119,7 @@ const HEAD =
 const HEAD_TURNED =
   "M36 47.4C47.6 47.4 54.8 54.4 55.2 64C55.8 75.4 48 83 36 83C24 83 16.2 75.4 16.8 64C17.2 54.4 24.4 47.4 36 47.4Z";
 const HEAD_SIDE =
-  "M23.4 41.6C34 41.6 40.6 49 40.6 58.6C40.6 69.6 33.4 77 22.6 77C14.4 77 7 75.4 4 70.6C2.2 67.4 2.8 64 5 61.4C4.6 49.6 11.6 41.6 23.4 41.6Z";
+  "M21 38.3C30.3 38.3 36.1 44.9 36.1 53.3C36.1 63 29.8 69.5 20.2 69.5C13 69.5 6.5 68.1 3.9 63.9C2.3 61.1 2.8 58.1 4.8 55.8C4.4 45.4 10.6 38.3 21 38.3Z";
 const head = (
   p: BodyPaint,
   view: string,
@@ -132,8 +132,8 @@ const head = (
     `head-${view}`,
     d,
     url(p, "n-coat"),
-    chin +
-      shade([x - 3.4, y - 3, 21, 18], deep(p.c.body), 0.28) +
+    shade([x - 3.4, y - 3, 21, 18], deep(p.c.body), 0.28) +
+      chin +
       [
         [-1.6, -13.4, 3.4, 2.1],
         [5.6, -12.4, 2.1, 1.5],
@@ -168,9 +168,9 @@ export const shellkinB: PetDesign = {
       eyes: { x: 32, y: 63.6, w: 18 },
     },
     side: {
-      crown: { x: 62.4, y: 28, w: 0 },
-      head: { x: 23.4, y: 39, w: 31 },
-      eyes: { x: 16, y: 59, w: 12 },
+      crown: { x: 63.6, y: 28, w: 0 },
+      head: { x: 21.0, y: 36.1, w: 27.4 },
+      eyes: { x: 14.4, y: 53.7, w: 10.6 },
     },
     back3q: {
       crown: { x: 56, y: 28, w: 0 },
@@ -187,7 +187,12 @@ export const shellkinB: PetDesign = {
       footR: [64, 70],
     },
     front3q: { head: [36, 81], eyes: [31.6, 63.6] },
-    side: { head: [27, 68], eyes: [16, 59], footL: [44, 73], legBL: [79, 73] },
+    side: {
+      head: [26, 63],
+      eyes: [14.4, 53.7],
+      footL: [44, 73],
+      legBL: [79, 73],
+    },
   },
   shadow: {
     front: { cx: 0, rx: 38 },
@@ -198,8 +203,7 @@ export const shellkinB: PetDesign = {
   },
   draw(p, view) {
     const c = p.c;
-    const lids = { lid: 0.16, coat: mix(c.body, deep(c.body), 0.25) };
-    const pale = mix(c.body, c.belly, 0.66);
+    const pale = mix(c.body, c.belly, 0.76);
     if (view === "side")
       return [
         [
@@ -213,18 +217,22 @@ export const shellkinB: PetDesign = {
         ["legBR", leg(p, 84, 72, 90, 10.6, { far: true })],
         [
           "neck",
-          `<path d="M42 64C36 62 30 60 24 59V74C30 77 36 80 42 80.6Z" fill="${url(p, "n-far")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>`,
+          `<path d="M44 62C36 60 29 57 22 54V66C27 71 34 79 44 81Z" fill="${url(p, "n-far")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>`,
         ],
         ["footL", leg(p, 43, 70, 91.8, 13.4, { lean: -2 })],
         ["legBL", leg(p, 77, 70, 91.8, 13.4)],
         ["body", shell(p, view, SHELL.side)],
         [
           "head",
-          head(p, view, HEAD_SIDE, oval(9, 73, 15, 9, pale), [23, 58.6]) +
-            stroke("M4.6 69.4Q8.4 72.8 13.4 70.8", p.ink, 1.4) +
-            cheek(p, 25, 68, 1.05),
+          head(
+            p,
+            view,
+            HEAD_SIDE,
+            oval(8.3, 66.0, 13.2, 8, pale) + cheek(p, 22.4, 61.6, 0.95),
+            [20.6, 53.3],
+          ) + stroke("M4.4 62.8Q7.8 65.8 12.2 64.0", p.ink, 1.4),
         ],
-        ["eyes", eyes(eye(p, 16.4, 59.4, 4.7, 6, lids))],
+        ["eyes", eyes(eye(p, 14.8, 54.0, 4.3, 5.5))],
       ];
     if (view === "front3q")
       return [
@@ -235,17 +243,19 @@ export const shellkinB: PetDesign = {
         ["body", shell(p, view, SHELL.turned, cast(p, 38))],
         [
           "head",
-          head(p, view, HEAD_TURNED, oval(31, 78, 13.4, 8.4, pale), [36, 64]) +
-            smile(p, 29.8, 73, 3.1) +
-            cheek(p, 44.4, 72, 1.05) +
-            cheek(p, 20.4, 71.8, 0.6),
+          head(
+            p,
+            view,
+            HEAD_TURNED,
+            oval(31, 78, 13.4, 8.4, pale) +
+              cheek(p, 44.4, 72, 1.05) +
+              cheek(p, 20.4, 71.8, 0.6),
+            [36, 64],
+          ) + smile(p, 29.8, 73, 3.1),
         ],
         [
           "eyes",
-          eyes(
-            eye(p, 38.6, 63.8, 4.9, 6, lids),
-            eye(p, 23.2, 63.8, 3.4, 5.8, lids),
-          ),
+          eyes(eye(p, 38.6, 63.8, 4.9, 6), eye(p, 23.2, 63.8, 3.4, 5.8)),
         ],
       ];
     if (view === "back3q")
@@ -286,18 +296,17 @@ export const shellkinB: PetDesign = {
       ["body", shell(p, view, SHELL.front, cast(p, 51))],
       [
         "head",
-        head(p, view, HEAD, oval(50, 77.6, 15, 8.6, pale), [50, 63]) +
-          smile(p, 50, 72.4) +
-          cheek(p, 36.6, 71.6, 1.05) +
-          cheek(p, 63.4, 71.6, 1.05),
+        head(
+          p,
+          view,
+          HEAD,
+          oval(50, 77.6, 15, 8.6, pale) +
+            cheek(p, 36.6, 71.6, 1.05) +
+            cheek(p, 63.4, 71.6, 1.05),
+          [50, 63],
+        ) + smile(p, 50, 72.4),
       ],
-      [
-        "eyes",
-        eyes(
-          eye(p, 41, 63.2, 5.1, 6.2, lids),
-          eye(p, 59, 63.2, 5.1, 6.2, lids),
-        ),
-      ],
+      ["eyes", eyes(eye(p, 41, 63.2, 5.1, 6.2), eye(p, 59, 63.2, 5.1, 6.2))],
     ];
   },
 };

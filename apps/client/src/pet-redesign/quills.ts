@@ -78,8 +78,8 @@ export function quillRows(p: BodyPaint, rows: readonly Row[], long: number) {
         const y0 = r.y - Math.abs(out) ** 2 * long * (r.rise ?? 0.28);
         const tx = mid + out * w * 0.35,
           ty = y0 + long;
-        d += `C${f(x0)} ${f(y0 + long * 0.5)} ${f(tx - w * 0.24)} ${f(ty - long * 0.06)} ${f(tx)} ${f(ty)}C${f(tx + w * 0.24)} ${f(ty - long * 0.06)} ${f(x0 + w)} ${f(y0 + long * 0.5)} ${f(x0 + w)} ${f(r.y)}`;
-        tips += `M${f(tx - w * 0.24)} ${f(ty - long * 0.36)}Q${f(tx)} ${f(ty - long * 0.54)} ${f(tx + w * 0.24)} ${f(ty - long * 0.36)}Q${f(tx + w * 0.16)} ${f(ty - long * 0.12)} ${f(tx)} ${f(ty - long * 0.07)}Q${f(tx - w * 0.16)} ${f(ty - long * 0.12)} ${f(tx - w * 0.24)} ${f(ty - long * 0.36)}Z`;
+        d += `C${f(x0 + w * 0.06)} ${f(y0 + long * 0.34)} ${f(tx - w * 0.2)} ${f(ty)} ${f(tx)} ${f(ty)}C${f(tx + w * 0.2)} ${f(ty)} ${f(x0 + w * 0.94)} ${f(y0 + long * 0.34)} ${f(x0 + w)} ${f(r.y)}`;
+        tips += `M${f(tx - w * 0.2)} ${f(ty - long * 0.34)}Q${f(tx)} ${f(ty - long * 0.5)} ${f(tx + w * 0.2)} ${f(ty - long * 0.34)}Q${f(tx + w * 0.12)} ${f(ty - long * 0.05)} ${f(tx)} ${f(ty - long * 0.05)}Q${f(tx - w * 0.12)} ${f(ty - long * 0.05)} ${f(tx - w * 0.2)} ${f(ty - long * 0.34)}Z`;
       }
       const up = i / Math.max(1, all.length - 1);
       return (

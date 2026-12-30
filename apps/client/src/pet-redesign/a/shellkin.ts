@@ -168,8 +168,8 @@ const head = (
     `head-${view}`,
     d,
     url(p, "n-coat"),
-    chin +
-      shade([x - 3, y - 2, 17, 15], deep(p.c.body), 0.3) +
+    shade([x - 3, y - 2, 17, 15], deep(p.c.body), 0.3) +
+      chin +
       // Three scales on its crown.
       [
         [0, -11.4, 3, 1.9],
@@ -219,7 +219,7 @@ export const shellkinA: PetDesign = {
   draw(p, view) {
     const c = p.c;
     const lids = { lid: 0.2, coat: mix(c.body, deep(c.body), 0.25) };
-    const pale = mix(c.body, c.belly, 0.6);
+    const pale = mix(c.body, c.belly, 0.76);
     if (view === "side")
       return [
         [
@@ -246,9 +246,13 @@ export const shellkinA: PetDesign = {
         ["body", shell(p, view, SHELL.side)],
         [
           "head",
-          head(p, view, HEAD_SIDE, oval(9, 70, 12, 7.4, pale), [18, 57.4]) +
-            stroke("M4.4 66Q7.8 69 12 67.2", p.ink, 1.4) +
-            cheek(p, 19.6, 65.4, 0.95),
+          head(
+            p,
+            view,
+            HEAD_SIDE,
+            oval(9, 70, 12, 7.4, pale) + cheek(p, 19.6, 65.4, 0.95),
+            [18, 57.4],
+          ) + stroke("M4.4 66Q7.8 69 12 67.2", p.ink, 1.4),
         ],
         ["eyes", eyes(eye(p, 12.6, 57.8, 3.8, 4.9, lids))],
       ];
@@ -261,10 +265,15 @@ export const shellkinA: PetDesign = {
         ["body", shell(p, view, SHELL.turned, cast(p, 34))],
         [
           "head",
-          head(p, view, HEAD_TURNED, oval(28.4, 77.6, 11, 7, pale), [32, 66]) +
-            smile(p, 27.4, 74.4, 3) +
-            cheek(p, 40, 74, 0.9) +
-            cheek(p, 19.4, 73.6, 0.5),
+          head(
+            p,
+            view,
+            HEAD_TURNED,
+            oval(28.4, 77.6, 11, 7, pale) +
+              cheek(p, 40, 74, 0.9) +
+              cheek(p, 19.4, 73.6, 0.5),
+            [32, 66],
+          ) + smile(p, 27.4, 74.4, 3),
         ],
         [
           "eyes",
@@ -309,10 +318,15 @@ export const shellkinA: PetDesign = {
       ["body", shell(p, view, SHELL.front, cast(p, 51))],
       [
         "head",
-        head(p, view, HEAD, oval(50, 77.4, 12, 7.2, pale), [50, 65]) +
-          smile(p, 50, 74) +
-          cheek(p, 38.6, 73.4, 0.9) +
-          cheek(p, 61.4, 73.4, 0.9),
+        head(
+          p,
+          view,
+          HEAD,
+          oval(50, 77.4, 12, 7.2, pale) +
+            cheek(p, 38.6, 73.4, 0.9) +
+            cheek(p, 61.4, 73.4, 0.9),
+          [50, 65],
+        ) + smile(p, 50, 74),
       ],
       [
         "eyes",
