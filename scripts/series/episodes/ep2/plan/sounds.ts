@@ -150,9 +150,9 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   33: [
     ["the box slides, one shove", 0.9, 1.3, "under"],
-    ["the box slides, one shove", 1.65, 2, "beside"],
-    ["snort: a spit of sparks", 1.65, 2, "under"],
-    ["heels hit iron", 1.83, 2.1, "beside"],
+    ["the box slides, one shove", 1.75, 2.1, "beside"],
+    ["snort: a spit of sparks", 1.75, 2.1, "under"],
+    ["heels hit iron", 1.93, 2.2, "beside"],
   ],
   34: [
     ["Mossloth's slow step, once", 0, 0.3, "beside"],

@@ -324,6 +324,8 @@ const catchesIt: Motion = {
     drawBubbleRound(c, lens, t, spoonCaught(t).at, { caught: FALLS.caught }),
 };
 
+/** So far to the side the bubble goes on its way down, in units. */
+const PASSES = 0.09;
 /** The bubble lets go a hand's width over the floor. */
 const LETS_GO = 1.88,
   CLONK = 2;
@@ -336,6 +338,8 @@ function spoonSinks(t: number): { at: Place; turn: number } {
   return {
     at: {
       ...SINKS_TO,
+      // (Past Mossloth's nose and paws, not over them.)
+      y: SINKS_TO.y - PASSES * ease(k, 0, 0.7),
       up: mix(mix(starts, SINKS_TO.up, k), 0.05, drops) + hops,
     },
     turn:
@@ -381,7 +385,7 @@ function setsOff(t: number, lasts: number): Change {
 /** It gets up and turns behind shut eyes. */
 const shutInTurn = (t: number) => shutFrom(t, SETS_OFF.turns, SETS_OFF.up);
 const sinks: Motion = {
-  who({ t, lasts }) {
+  who({ t, lasts }, still) {
     const k = clamp(t / CLONK),
       follows = (late: number) => mix(-5, 1.5, clamp(k - late)),
       jumps = bump(t, CLONK, CLONK + 0.22);
@@ -403,7 +407,21 @@ const sinks: Motion = {
         },
       });
     return {
-      ...{ pyranda: looks(0), mossloth: looks(0.09) },
+      pyranda: looks(0),
+      mossloth: {
+        ...looks(0.09),
+        // (Its paws let go with the bubble.)
+        arms: armsThrough(
+          [
+            { at: -1, arms: still("mossloth").arms ?? [] },
+            {
+              ...{ at: LETS_GO, over: 0.45 },
+              arms: both(SIDE.farHangs, SIDE.hangs),
+            },
+          ],
+          t,
+        ),
+      },
       voltkit:
         t < SEES_IT
           ? looks(0.03)

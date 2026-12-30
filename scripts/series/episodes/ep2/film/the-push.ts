@@ -78,7 +78,7 @@ export const heavesAny = (m: Moment) =>
 
 /** Shot 33: two jerks, and with the second Voltkit's heels meet the bench's
  *  end: behind them is the fire. */
-export const LAST_SHOVES = { at: [0.9, 1.65], take: 0.2 } as const;
+export const LAST_SHOVES = { at: [0.9, 1.75], take: 0.2 } as const;
 export const HEELS_HIT = LAST_SHOVES.at[1] + LAST_SHOVES.take;
 /** How many of the two it has made at `t`, the one it is at in part. */
 export const lastShovesAt = (t: number) =>

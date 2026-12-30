@@ -138,10 +138,9 @@ export const STILL_COUNTS = [
     who: [
       hugsTheBox("down-right"),
       {
-        ...{ id: "mossloth", facing: "down", mood: "normal", mouth: "shut" },
-        ...{ gaze: "down-right", at: BY_THE_BUBBLE, floured: STILL_DUSTED },
-        arms: both(FRONT.hangs),
-        act: (s) => (s.p.head.y += 3),
+        // (Still at it, as in 42b, until the spoon is down.)
+        ...{ id: "mossloth", at: BY_THE_BUBBLE },
+        ...{ ...poseIn(MOSSLOTH_LINES, 42.5), floured: STILL_DUSTED },
       },
       inTheDrift("down-left"),
       byTheSacks("right"),
