@@ -3,8 +3,8 @@
  * lowest edge is on the floor, neither over it nor sunk in it. Its dark line,
  * its shadow and its mirror start from that very edge (roof/on-ground.ts).
  *   npx tsx scripts/series/episodes/ep3/clips/check-ground.mts [--every n] [shot…]
- * All shots if none is named. What a clip lifts (a hop, a fall) is told and
- * not judged. In hundredths of a champion's height.
+ * All shots if none is named. What a clip lifts (a hop, a fall) may be turned
+ * any way up there, and only not sink. In hundredths of a champion's height.
  */
 import { parseArgs } from "node:util";
 import { FONT_URLS } from "../../../open-film";
@@ -43,10 +43,16 @@ const groundIn = (shot: string) =>
     ),
   );
 const over = (it: Stands) => (it.sole - it.floor - it.lifted) * 100;
+/** Up there by less than this it still has a foot on the floor. */
+const HARDLY = 0.02;
+const isOff = (it: Stands) =>
+  it.lifted > HARDLY
+    ? (it.sole - it.floor) * 100 < LOWEST
+    : over(it) > HIGHEST || over(it) < LOWEST;
 let [looks, wrong] = [0, 0];
 function tell(shot: string, who: string, its: readonly Stands[]) {
   const all = its.map(over),
-    off = its.filter((it) => over(it) > HIGHEST || over(it) < LOWEST),
+    off = its.filter(isOff),
     high = Math.max(...its.map((it) => it.lifted)) * 100;
   looks += its.length;
   wrong += off.length;

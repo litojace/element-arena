@@ -93,6 +93,14 @@ function drawSpark(
     c.stroke(bolt);
   }
 }
+/** What goes along behind somebody: their feet are on the floor by themselves,
+ *  wherever it lies (cast/roof-actors.ts). */
+const trails = new WeakSet<DrawsOn>();
+function trailing(draw: DrawsOn) {
+  trails.add(draw);
+  return draw;
+}
+export const isTrailing = (draw: DrawsOn) => trails.has(draw);
 /** The pen at its root, in the body's own art units. */
 function toRoot(
   { c, studio, p }: Parameters<DrawsOn>[0],
@@ -118,9 +126,11 @@ export interface Stuck {
 }
 /** Art units a cm. */
 const PER_CM = RIG_TALL / CM / BODY_ART_IN_RIG;
-export const stuckOn =
-  ({ spine, root }: CoilTail, things: readonly Stuck[]): DrawsOn =>
-  (on) => {
+export const stuckOn = (
+  { spine, root }: CoilTail,
+  things: readonly Stuck[],
+): DrawsOn =>
+  trailing((on) => {
     const { c } = on;
     for (const { art, along, off: [right, down] = [0, 0], turn } of things) {
       const [{ x, y }] = alongSpine(spine, 1, [along, along]);
@@ -132,16 +142,15 @@ export const stuckOn =
       put(c, art);
       c.restore();
     }
-  };
+  });
 /** On its owner's sheet: as `behind` or `before` of an Actor (`noTail`). */
-export const coilTail =
-  (tail: CoilTail): DrawsOn =>
-  (on) => {
+export const coilTail = (tail: CoilTail): DrawsOn =>
+  trailing((on) => {
     on.c.save();
     toRoot(on, tail.root);
     drawCoil(on.c, tail);
     on.c.restore();
-  };
+  });
 /** The same tail past its owner's left flank, in art units from its root: what
  *  of it lies before a thing it holds, over the rest of it. */
 export const coilPast =

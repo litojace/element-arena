@@ -30,12 +30,14 @@ import { mix } from "../../../engine/time";
 import { paintArms, type Arms } from "../../../props/arms";
 import { drawBoxOnHead } from "../../../props/box-on-head";
 import { restsOnHead } from "../../../props/rests-on";
+import { isTrailing } from "../props/coil-tail";
 import { isWornHat } from "../props/hat-on";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
 import { lands, type Lens, type Place } from "../../ep2/kitchen/lens";
 import { CM, type Lit } from "../../ep2/kitchen/surfaces";
 import type { Piece } from "../roof/near";
+import { contactNow, touching } from "../roof/contact";
 import { onGround } from "../roof/on-ground";
 import { upright, type Thing } from "../roof/placed-art";
 import { filmLooks } from "./film-looks";
@@ -152,6 +154,13 @@ const streamsBack = (pace: Actor["pace"]): Pick<TailPose, "goes"> =>
         },
       }
     : {};
+const trailOf = ({ behind = [], before = [] }: Actor) =>
+  [...behind, ...before].filter(isTrailing);
+const withoutTrail = ({ behind = [], before = [], ...it }: Actor): Actor => ({
+  ...it,
+  behind: behind.filter((draw) => !isTrailing(draw)),
+  before: before.filter((draw) => !isTrailing(draw)),
+});
 const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
   ...{ down: "front", up: "back", left: "left", right: "right" },
 };
@@ -182,6 +191,8 @@ export async function createRoofActors(
         figure: newCanvas(...SIZE),
         flame: newCanvas(...SIZE),
         nearer: newCanvas(...SIZE),
+        feet: newCanvas(...SIZE),
+        trail: newCanvas(...SIZE),
       },
     ]),
   );
@@ -253,19 +264,44 @@ export async function createRoofActors(
     for (const pose of p.arms ?? []) layArm(studio, arms, p, pose);
     c.globalCompositeOperation = "source-over";
   }
+  /** Its feet's line and, where its tail lies nearer to us on the floor than
+   *  they are, the tail's own. */
+  function linesOf(it: Actor, lifted: number) {
+    if (!trailOf(it).length) return {};
+    const { feet, trail } = sheets.get(it.id)!,
+      lineOf = ({ canvas }: typeof feet) =>
+        contactNow(asArt(canvas), it.tilt ?? 0, touching(lifted)),
+      [contact, lies] = [lineOf(feet), lineOf(trail)];
+    return { contact, lies: lies.lowest > contact.lowest ? lies : undefined };
+  }
   function pieces(it: Actor, lens: Lens): Piece[] {
     const { figure, flame, nearer } = sheets.get(it.id)!,
       middle = { ...it.at, up: it.at.up + MIDDLE },
       burns = firesOf(it.id).length > 0,
       own = mix(DULL, 1, Math.min(1, it.glows ?? 1)),
       floor = it.rides ? it.at.up : 0,
-      placedAs = { at: middle, layer: it.layer, turn: it.tilt, moves: true };
-    const { pieces, foot } = onGround(lens, asArt(figure.canvas), {
-        ...{ ...placedAs, who: it.id, foot: it.foot, spared: SPARED },
-        ...{ floor, lifted: Math.max(0, it.at.up - floor), shadow: SHADOW },
-      }),
+      placedAs = { at: middle, layer: it.layer, turn: it.tilt, moves: true },
+      lifted = Math.max(0, it.at.up - floor),
+      { contact, lies } = linesOf(it, lifted);
+    const { pieces, foot } = onGround(
+        lens,
+        asArt(figure.canvas),
+        {
+          ...{ ...placedAs, who: it.id, foot: it.foot, spared: SPARED },
+          ...{ floor, lifted, shadow: SHADOW },
+        },
+        contact,
+      ),
       laid = { ...placedAs, foot };
     return [
+      ...(lies
+        ? [
+            upright(lens, lies.line, {
+              ...{ at: middle, layer: (it.layer ?? 0) - 0.5, foot },
+              moves: true,
+            }),
+          ]
+        : []),
       ...pieces,
       ...(burns ? [upright(lens, asArt(flame.canvas), { ...laid, own })] : []),
       ...(it.nearer
@@ -303,8 +339,15 @@ export async function createRoofActors(
       figures.draw(t, posing(all));
       const carried = all.flatMap((it) => {
         const p = placed(it),
-          { figure, flame, nearer } = sheets.get(it.id)!;
+          { figure, flame, nearer, feet, trail } = sheets.get(it.id)!;
         keep(figure, () => drawFigureOf(it, p, t));
+        const trails = trailOf(it);
+        if (trails.length) {
+          keep(feet, () => drawFigureOf(withoutTrail(it), p, t));
+          keep(trail, () => {
+            for (const draw of trails) draw({ c, studio, arms, p });
+          });
+        }
         if (it.nearer)
           keep(nearer, () => {
             for (const draw of it.nearer!.draws) draw({ c, studio, arms, p });

@@ -139,7 +139,8 @@ const SHADERS = {
       vec4 paint = texture2D(art, on);
       vec3 light = dusk;
       for (int i = 0; i < ${MOST_LIGHTS}; i++) {
-        if (i >= count) break;
+        // (Where a picture is empty there is nothing to light.)
+        if (i >= count || paint.a == 0.0) break;
         vec3 to = at[i].xyz - here;
         float far = length(to);
         float k = clamp(1.0 - far / at[i].w, 0.0, 1.0);
@@ -158,6 +159,19 @@ const NEAREST = 0.15;
 const ORDER = [0, 1, 3, 2] as const;
 const OF = [0, 0, 1, 0, 1, 1, 0, 1] as const;
 
+/** The lights that get to any of it: the others would only be reckoned with at
+ *  every pixel, for nothing. */
+export function reaching(corners: Corners, lights: readonly Lit[]) {
+  const beyond = (axis: keyof Place, at: number) => {
+    const all = corners.map((it) => it[axis]);
+    return Math.max(0, Math.min(...all) - at, at - Math.max(...all));
+  };
+  return lights.filter(
+    ({ at, reach }) =>
+      Math.hypot(beyond("x", at.x), beyond("y", at.y), beyond("up", at.up)) <
+      reach,
+  );
+}
 /** Which way it faces: of its two sides, the one we see. */
 function towardEye([a, b, , d]: Corners, eye: Place) {
   const from = (p: Place) => [p.x - a.x, p.y - a.y, p.up - a.up];
@@ -266,10 +280,10 @@ export function createSurfaces() {
       surfaces: readonly Surface[],
       lit: RoomLight,
     ) {
-      light(lit);
       gl.clear(gl.COLOR_BUFFER_BIT);
       for (const surface of surfaces) {
         const { corners, own = 0, spared } = surface;
+        light({ ...lit, lights: reaching(corners, lit.lights) });
         gl.uniform1f(asks.own, own);
         gl.uniform1f(asks.spared, (spared?.share ?? 0) * lit.bright);
         gl.uniform3fv(asks.spares, spared?.by ?? ON_THE_BENCH);
