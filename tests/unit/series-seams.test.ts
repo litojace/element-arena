@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Stand } from "../../scripts/series/engine/measure-stands";
+import { measureThings } from "../../scripts/series/engine/measure-things";
 import { FPS } from "../../scripts/series/engine/scene";
 import { EPISODE_1 } from "../../scripts/series/episodes/ep1/episode";
 import { THE_EYE } from "../../scripts/series/episodes/ep1/the-eye";
@@ -31,6 +32,52 @@ describe("a change of shots under one lens", () => {
       { ...it, facing: "left" },
     ]);
     expect(jumpsOver(before, turned, 2)[0].what).toContain("then left");
+  });
+});
+
+/** A box under one lens, turned so many degrees, its lid so far up. */
+const boxLies = (degrees: number, lid = 0): Stand[] => {
+  const turn = (degrees * Math.PI) / 180,
+    corners = [
+      [-50, 0],
+      [50, 0],
+      [50, -60],
+      [-50, -60],
+    ].map(([x, y]) => ({
+      x: 540 + x * Math.cos(turn) - y * Math.sin(turn),
+      y: 960 + x * Math.sin(turn) + y * Math.cos(turn),
+    }));
+  return measureThings([{ name: "the box", corners, lid }], {
+    ...{ x: 1500, y: 600, zoom: 2 },
+  });
+};
+const still = [0, 1, 2, 3].map(() => boxLies(0));
+
+describe("things over a change of shots", () => {
+  it("lets a box be that lies as it did", () => {
+    expect(jumpsOver(still, still, 2)).toEqual([]);
+  });
+  it("sees a box that is tilted at once, and a lid that is up at once", () => {
+    const over = (after: Stand[]) =>
+      jumpsOver(still, [after, after, after, after], 2).map(({ name }) => name);
+    expect(over(boxLies(6))).toContain("the box's middle");
+    expect(over(boxLies(6))).toContain("the box's corner 3");
+    expect(over(boxLies(0, 8))).toEqual(["the box's lid"]);
+  });
+  it("tells in the set's units, whatever the lens", () => {
+    const [middle] = measureThings(
+      [
+        {
+          name: "a bag",
+          corners: [
+            { x: 530, y: 950 },
+            { x: 550, y: 970 },
+          ],
+        },
+      ],
+      { x: 1500, y: 600, zoom: 2 },
+    );
+    expect(middle).toMatchObject({ who: "a bag", x: 1500, y: 600 });
   });
 });
 

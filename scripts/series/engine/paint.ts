@@ -7,6 +7,8 @@ import { bakeMarkups } from "../../../apps/client/src/lobby-dens/paint-kit";
 
 /** A picture and the piece of its drawing's space it covers. */
 export interface Picture {
+  /** What it is of, if it is one thing: for whoever watches (watchPut). */
+  name?: string;
   canvas: HTMLCanvasElement;
   x: number;
   y: number;
@@ -66,7 +68,7 @@ export async function rasterize(
   } finally {
     URL.revokeObjectURL(url);
   }
-  return { canvas, ...at };
+  return { name: what, canvas, ...at };
 }
 
 /** An ink-drawn prop in the dens' painted look. */
@@ -89,9 +91,15 @@ export async function paintProp(
     canvas.height,
   );
   URL.revokeObjectURL(baked.url);
-  return { canvas, x: baked.x, y: baked.y, w: baked.w, h: baked.h };
+  return { name: what, canvas, x: baked.x, y: baked.y, w: baked.w, h: baked.h };
 }
 
+type Watcher = (c: CanvasRenderingContext2D, p: Picture) => void;
+let watcher: Watcher | undefined;
+/** From now on `seen` hears of every picture that is put down; or nobody. */
+export const watchPut = (seen?: Watcher) => void (watcher = seen);
 /** A picture put where its drawing says, in the context's own units. */
-export const put = (c: CanvasRenderingContext2D, p: Picture) =>
+export function put(c: CanvasRenderingContext2D, p: Picture) {
+  watcher?.(c, p);
   c.drawImage(p.canvas, p.x, p.y, p.w, p.h);
+}

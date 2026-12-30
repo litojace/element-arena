@@ -15,7 +15,11 @@ import { armSpots, measureLines } from "./measure-tremble";
 import { measureOrder } from "./measure-order";
 import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
+import { layPicture } from "./laid-things";
 import { measureStands } from "./measure-stands";
+import { measureThings } from "./measure-things";
+import { watchPut } from "./paint";
+import { cameraAt } from "./camera";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
 import { captionFrom, piecesOf } from "./speech";
@@ -235,13 +239,29 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureBuild(studio, built);
   }
-  /** How everybody in the frame at `t` holds themselves. */
+  /** How everybody in the frame at `t` holds themselves, and how its things
+   *  lie. */
   async function stands(t: number) {
     studio.built = [];
-    await draw(t);
-    const { built } = studio;
+    studio.laid = [];
+    watchPut((on, picture) => on === c && layPicture(studio, picture));
+    try {
+      await draw(t);
+    } finally {
+      watchPut();
+    }
+    const { built, laid } = studio;
     studio.built = undefined;
-    return measureStands(studio, built);
+    studio.laid = undefined;
+    const { index, local } = partAt(parts, t),
+      { camera } = film.scenes[index].script;
+    return [
+      ...measureStands(studio, built),
+      ...measureThings(
+        laid,
+        camera.length ? cameraAt(local, camera) : undefined,
+      ),
+    ];
   }
   /** Where the lines of everybody in the frame at `t` are. */
   async function lines(t: number) {

@@ -2,6 +2,7 @@
  * What every scene draws with, whatever its place: the canvas, the cast on
  * its rigs, the light, and how a figure, a shadow and the box are put down.
  */
+import { layBox, type LaidThing } from "./laid-things";
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
 import { paintBox, type Box } from "../props/box";
@@ -145,6 +146,9 @@ export async function createStudio(
     /** What this frame may be about, marked, once somebody asks
      *  (engine/subjects.ts). */
     subjects: undefined as MarkedSubject[] | undefined,
+    /** Where this frame put its things, once somebody asks
+     *  (engine/laid-things.ts). */
+    laid: undefined as LaidThing[] | undefined,
     /** How far what lies on a head reaches into it in this frame, in rig units,
      *  once somebody asks (props/rests-on.ts): for check-rests.mts. */
     rests: undefined as { who: string; into: number }[] | undefined,
@@ -184,7 +188,10 @@ export async function createStudio(
         plank: pose.plank,
         roll: pose.tip + (pose.turn ?? 0),
       });
-      if (on === c) markBox(this, seen);
+      if (on === c) {
+        markBox(this, seen);
+        layBox(this, seen, pose.lid);
+      }
       if (over) {
         on.clip(boxPath(seen));
         on.setTransform(place);

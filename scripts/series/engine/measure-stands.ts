@@ -1,7 +1,7 @@
 /** How everybody in the picture holds themselves: where each part turns, each
  *  joint of each limb and the tip of a tail, for check-seams.mts. */
-import { placeOf, type Point } from "./arms";
-import { FRAME } from "./camera";
+import { placeOf } from "./arms";
+import { isInPicture } from "./camera";
 import type { Built } from "./construction";
 import { eachEar } from "./lay-parts";
 import type { Studio } from "./studio";
@@ -17,8 +17,6 @@ export interface Stand {
   turn?: number;
 }
 const DEGREES = 180 / Math.PI;
-const isInPicture = ({ x, y }: Point) =>
-  x > 0 && y > 0 && x < FRAME.width && y < FRAME.height;
 
 export function measureStands(
   studio: Studio,

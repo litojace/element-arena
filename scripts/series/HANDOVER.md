@@ -437,8 +437,11 @@ in `episode.ts` says `goesOn`: that is no cut, and the rigs run on through it.
 The new scene must leave everybody as they were: pose, breath, tail, goggles
 and the camera's drift (`STILL` in `nine-stage.ts`, `goingOnFrom` in
 `engine/camera.ts`), and let go of it by and by. `check-seams.mts` compares
-them over every change of shot under one lens; one that is meant to be another
-picture is in `episodes/ep1/seams-meant.ts`.
+them over every change of shot under one lens, and every box and painted thing
+too (`engine/laid-things.ts`: whatever `put` or `drawBox` puts down); one that
+is meant to be another picture is in `episodes/ep1/seams-meant.ts`. Another
+episode calls `tellSeams(EPISODE, itsMeantAt)` from `tell-seams.ts`. Not seen by
+it: what a scene draws stroke by stroke itself, such as ink, rain or shadows.
 
 A part that was made longer after its film was agreed on says by how much
 (`putIn`): whoever comes later breathes as before, and their pictures stay.

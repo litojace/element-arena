@@ -63,6 +63,10 @@ export function goingOnFrom(t: number, marks: readonly CameraMark[]): View {
     drift = driftAt(0, zoom);
   return { x: x - drift.x, y: y - drift.y, zoom };
 }
+/** Is that spot, in the frame's own pixels, in the picture? */
+export const isInPicture = ({ x, y }: { x: number; y: number }) =>
+  x > 0 && y > 0 && x < FRAME.width && y < FRAME.height;
+
 /** Draw in the set's units from here on. */
 export function lookThrough(c: CanvasRenderingContext2D, v: View) {
   c.setTransform(v.zoom, 0, 0, v.zoom, FRAME.width / 2, FRAME.height / 2);
