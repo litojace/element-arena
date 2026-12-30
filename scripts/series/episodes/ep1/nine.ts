@@ -20,7 +20,15 @@ export const NINE = {
   toBox: 6.8,
   /** Cut: all three awake; then whose paws are looked at from when. */
   all: 7.9,
-  own: 8.05,
+  /** Voltkit, from the side as he was, turns round to us behind a blink and
+   *  edges away from that box: from when until when. */
+  turns: 8.06,
+  edges: [8, 8.4],
+  own: 8.1,
+  /** The nut goes back over the bag, drops in, and Pyranda sits down. */
+  puts: [7.95, 8.4],
+  drops: [8.42, 8.58],
+  sits: [8.66, 9.08],
   /** The first has said so, and its eyes go to the second; then that one's
    *  paws are up; and both look at the third. */
   toSecond: 9.1,
@@ -34,7 +42,7 @@ export const NINE = {
   silence: 13.2,
   /** Each shakes its head: from when, how many times, and for how long. */
   shakes: {
-    voltkit: { at: 7.9, times: 2, takes: 0.5 },
+    voltkit: { at: 8.1, times: 2, takes: 0.5 },
     pyranda: { at: 10.62, times: 3, takes: 0.5 },
     mossloth: { at: 13.25, times: 1, takes: 0.8 },
   },
@@ -123,7 +131,7 @@ export const NINE_IT_IS: SceneScript = {
     voltkit: [
       { from: 0, mood: "normal" },
       { from: NINE.wakes, mood: "gentle" },
-      { from: NINE.all, mood: "surprised" },
+      { from: NINE.turns, mood: "surprised" },
       { from: NINE.turnsToSecond, mood: "surprised", gaze: "right" },
       { from: NINE.toThird, mood: "surprised", gaze: "left" },
       // (Not with Pyranda: two faces shut at once tell nothing.)
@@ -136,7 +144,9 @@ export const NINE_IT_IS: SceneScript = {
         { from: across, mood: "surprised", gaze: "left" } as const,
         { from: down, mood: "surprised", gaze: "down" } as const,
       ]),
-      { from: NINE.toBox, mood: "surprised" },
+      // (After the nut it puts away.)
+      { from: NINE.toBox, mood: "surprised", gaze: "down" },
+      { from: NINE.sits[0], mood: "surprised" },
       {
         from: NINE.toSecond + 0.1,
         mood: "surprised",
@@ -180,7 +190,10 @@ export const NINE_IT_IS: SceneScript = {
     { kind: "shake-rattle", at: NINE.shakes.pyranda.at },
     { kind: "shake-creak", at: NINE.shakes.mossloth.at, loud: 0.6 },
     // Pyranda's hop back, as it lands (nine-stage.ts, `HOPS`).
-    { kind: "steps", at: NINE.wakes + 0.4, for: 0.1, loud: 0.6 },
+    {
+      ...{ kind: "steps", at: NINE.wakes + 0.4, loud: 0.6 },
+      lands: [0],
+    },
   ],
   outdoors: [{ from: NINE.opens, to: NINE.seconds }],
   // From under the end of the last line, and on through the next scene.

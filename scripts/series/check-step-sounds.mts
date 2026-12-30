@@ -1,41 +1,49 @@
 /**
  * Do steps sound when feet come down? For each sound of steps in the film:
- *   npx tsx scripts/series/check-step-sounds.mts
- * Fails where it is not at the pace of anybody's feet in the picture, or goes
- * on when they do not. Feet are measured as drawn (engine/measure-steps.ts).
+ *   npx tsx scripts/series/check-step-sounds.mts [--list]
+ * Fails where one sounds and no foot comes down, where a foot of the same
+ * walker comes down without one, and where they are even as a clock. Feet are
+ * measured as drawn (engine/measure-steps.ts); those marked `unseen` have none. `--list` prints when each one's
+ * feet come down round each of those sounds, in seconds from where it starts:
+ * what its `lands` is written from.
  */
 import type { Feet } from "./engine/measure-steps";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
-import { STEPS_EVERY } from "./sound/foley-road";
 
-/** How far a pace may be off, as a share; and how far, in seconds, a step may
- *  sound from the nearest foot that comes down. */
-const OFF_PACE = 0.2;
-const OFF_TIME = 0.22;
+/** How far a step may sound from its foot, in seconds: a frame, and what its
+ *  own unevenness is (sound/footsteps.ts). */
+const OFF_TIME = 0.05;
 /** Two feet down closer than this are one step (toes, then the heel). */
 const ONE_STEP = 0.1;
+/** Round a sound of steps, so much more of the picture is looked at. */
+const ROUND = 0.5;
 
 interface Heard {
   scene: string;
-  from: number;
-  to: number;
-  every: number;
+  /** Where the sound begins, in the film's seconds, as all the rest here. */
+  at: number;
+  lands: number[];
 }
-/** Every sound of steps, in the film's seconds. */
+/** Every sound of steps. */
 const heard: Heard[] = EPISODE_1.parts.flatMap((part) =>
   part.scene.sounds
-    .filter((it) => it.kind === "steps")
-    .filter((it) => it.at < part.to && it.at + (it.for ?? 1) > part.from)
-    .map((it) => ({
-      scene: part.scene.name,
-      from: part.start - part.from + it.at,
-      to: part.start - part.from + it.at + (it.for ?? 1),
-      every: it.every ?? STEPS_EVERY,
-    })),
+    .filter((it) => it.kind === "steps" && !it.unseen)
+    .filter(
+      (it) => it.at < part.to && it.at + (it.lands?.at(-1) ?? 0) > part.from,
+    )
+    .map((it) => {
+      const opens = part.start - part.from;
+      return {
+        ...{ scene: part.scene.name },
+        at: opens + it.at,
+        lands: (it.lands ?? [0]).map((after) => opens + it.at + after),
+      };
+    }),
 );
+const listed = process.argv.includes("--list");
 
 /** When each one's feet come down, in what was seen frame by frame. */
 function landings(seen: readonly { t: number; who: Feet[] }[]) {
@@ -54,39 +62,44 @@ function landings(seen: readonly { t: number; who: Feet[] }[]) {
       }
   return of;
 }
-const paceOf = (times: readonly number[]) =>
-  (times.at(-1)! - times[0]) / (times.length - 1);
+const near = (times: readonly number[], at: number) =>
+  times.some((it) => Math.abs(it - at) <= OFF_TIME);
 
 let wrong = 0;
 await withServer(() =>
   withFilmPage(async (page) => {
     const film = await openFilm(page);
-    for (const { scene, from, to, every } of heard) {
-      const times: number[] = [];
+    for (const { scene, at: starts, lands } of heard) {
+      const [from, to] = [lands[0], lands.at(-1)!],
+        times: number[] = [];
       for (
-        let frame = Math.round((from - 0.5) * FPS);
-        frame < (to + 0.5) * FPS;
+        let frame = Math.round((from - ROUND) * FPS);
+        frame < (to + ROUND) * FPS;
         frame++
       )
         times.push(Number((frame / FPS).toFixed(5)));
       const down = landings(await film.steps(times)),
-        all = [...down.values()].flat(),
-        faults: string[] = [];
-      for (let at = from; at < to; at += every)
-        if (!all.some((it) => Math.abs(it - at) <= OFF_TIME))
+        faults: string[] = [],
+        all = [...down.values()].flat();
+      for (const at of lands)
+        if (!near(all, at))
           faults.push(`one at ${at.toFixed(2)} s when no foot comes down`);
-      const paces = [...down].flatMap(([id, own]) => {
-        const during = own.filter((it) => it >= from - 0.2 && it <= to + 0.2);
-        return during.length > 2 ? [{ id, pace: paceOf(during) }] : [];
-      });
-      if (
-        paces.length &&
-        !paces.some(({ pace }) => Math.abs(every / pace - 1) <= OFF_PACE)
-      )
-        faults.push("at nobody's pace");
-      console.log(
-        `${faults.length ? "WRONG" : "ok   "} ${scene} ${from.toFixed(2)} to ${to.toFixed(2)} s, every ${every} s; feet: ${paces.map(({ id, pace }) => `${id} ${pace.toFixed(2)}`).join(", ") || "one landing"}${faults.map((it) => `\n      ${it}`).join("")}`,
+      // Whoever most of them are: none of their feet is left out.
+      const walks = [...down].filter(
+        ([, own]) => own.filter((at) => near(lands, at)).length > 1,
       );
+      for (const [id, own] of walks)
+        for (const at of own)
+          if (at > from && at < to && !near(lands, at))
+            faults.push(`${id}'s foot at ${at.toFixed(2)} s is not heard`);
+      console.log(
+        `${faults.length ? "WRONG" : "ok   "} ${scene} ${from.toFixed(2)} to ${to.toFixed(2)} s, ${lands.length} steps of ${walks.map(([id]) => id).join(" and ") || "one landing"}${faults.map((it) => `\n      ${it}`).join("")}`,
+      );
+      if (listed)
+        for (const [id, own] of down)
+          console.log(
+            `      ${id}: ${own.map((it) => (it - starts).toFixed(2)).join(", ")}`,
+          );
       wrong += faults.length;
     }
   }),

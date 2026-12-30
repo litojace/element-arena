@@ -16,6 +16,8 @@ export const STUMP = { x: 1742, y: 690 } as const;
 export const MOSSLOTH_AT = { first: 1342, then: 1370, second: 1398 } as const;
 /** Where the box comes down, right behind Mossloth's back. */
 export const LANDING = { x: 1221, y: ROAD_Y + 6 } as const;
+/** So far back from there Voltkit pulls it, clear of Mossloth. */
+export const PULLED_BACK = 100;
 /** Where the day ends: they sleep there, and wake there. (A place of its own,
  *  past the bridge: they do get on.) */
 export const CAMPS_PLACE: Place = "farBank";

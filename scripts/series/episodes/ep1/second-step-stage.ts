@@ -206,6 +206,10 @@ const placedAt = (t: number): Placed[] => [
         tail: movedTail(SECOND_STEP_TAILS.pyranda, t, {
           sway: (then) =>
             6 * gaitOf("pyranda", then).swing + 3 * Math.sin(then * 2.4),
+          stands: (then) => ({
+            x: walkerX("pyranda", then),
+            y: CAMP.pyranda.y,
+          }),
         }),
         holds: {
           // (High enough for the foot ahead to be seen under it.)

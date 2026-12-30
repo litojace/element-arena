@@ -172,7 +172,7 @@ export const NINE_TAILS = {
       pose: { bends: [2, 28, 61, 84, 92] },
       over: 0.9,
     },
-    { at: NINE.all, pose: BOLT_UPRIGHT, over: 0 },
+    { at: NINE.turns, pose: BOLT_UPRIGHT, over: 0 },
     { at: NINE.sinks, pose: volt("rests"), over: 1 },
   ],
   /** It goes up as he hops back. */
