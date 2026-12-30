@@ -373,3 +373,13 @@ Not heard, loudness not measured, not compared with the model. Only what was fil
 - 51, the bag: her paw reaches for the bench, the bag goes, she turns and has it in both paws. _Could:_ at 9.82 to 9.92 (film 2:11.35 to 2:11.45) her right paw comes down empty while the bag is already gone from the bench. It is a tenth of a second and it still reads as taken. Only if 51 is filmed again anyway: the bag goes with the paw.
 - 52, the cream: a full spoon with a thread in the first picture, up to the mouth, a bite gone, enough left for 54. The small cake must have its hole from 53 on.
 - Tail flame: stands up, and leans away from her walk to the left.
+
+## Scene 7, round 3, `a299fc851`: one must left
+
+The whole clip at three pictures a second, 43 closer, every picture at the border with 42b, and the master artist's first look at 40, 41 and 43 at 3 to 4x. Not heard, not compared with the model.
+
+**Must, 43, clip 10.48 to 10.73 (film 1:44.8 to 1:45.1): Voltkit's ears slide around its head.** As it leans away, both ears turn to the right together, but the head, the goggles and the face stay level. By the last picture the right ear stands on top of the head on one point beside the goggles, and the left one hangs at eye height. It is the last thing seen before the cut to the house. Mend: ears, goggles and face tilt together, or none of them does. It was there in round 2 already, and we passed it.
+
+**No must:** the border 42b to 43: measured on a patch of each of the four heads, the movement from picture to picture stays under half a pixel; the hop is gone. Pyranda, box and tail in 40 and 41; Mossloth's paws, three claws each, from the front and from both sides (in front of the tail flame its far paw is covered, not missing); Voltkit's seat and tail on the floor; the spoon and its shadow; the house.
+
+When it comes back we look at 10.35 to 10.77 only.
