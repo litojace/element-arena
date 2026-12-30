@@ -462,14 +462,14 @@ const lines: Lines<typeof fighters> = {
   // "It's yours!", after a purchase (screens/bought/).
   "fighters.bought.heading": "ゲットしたよ！",
   "fighters.bought.wear": "いま着る",
-  "fighters.bought.wearAll": "全部着る",
+  "fighters.bought.use": "いま装備",
+  "fighters.bought.useAll": "全部装備",
   "fighters.bought.wearEach": "{n}キャラで着る",
   "fighters.bought.wornEach": "{n}キャラ全員お着替え完了。最高のチーム！",
-  "fighters.bought.stopped":
-    "{total}キャラ中{n}キャラだけ着替えたよ。全部キミのもの。",
+  "fighters.bought.stopped": "{total}個中{n}個だけ装備したよ。全部キミのもの。",
   "fighters.bought.ok": "オッケー",
   "fighters.bought.count": "新アイテム{n}個",
-  "fighters.bought.worn": "全部着たよ。主役の見た目！",
+  "fighters.bought.worn": "全部装備したよ。主役の見た目！",
   "fighters.bought.failed":
     "ちゃんとキミのものだけど、うまくいかなかった。もう一回？",
   "fighters.bought.wakePet": "先に{pet}を起こすと、この姿でついてくるよ。",

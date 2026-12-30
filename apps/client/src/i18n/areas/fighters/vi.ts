@@ -464,15 +464,16 @@ const lines: Lines<typeof fighters> = {
   // "It's yours!", after a purchase (screens/bought/).
   "fighters.bought.heading": "Của bạn rồi nè!",
   "fighters.bought.wear": "Mặc luôn",
-  "fighters.bought.wearAll": "Mặc cả bộ",
+  "fighters.bought.use": "Dùng luôn",
+  "fighters.bought.useAll": "Dùng cả bộ",
   "fighters.bought.wearEach": "Mặc cả {n} tướng",
   "fighters.bought.wornEach": "Cả {n} tướng lên đồ rồi, xịn quá nè!",
-  "fighters.bought.stopped": "Mới mặc được {n}/{total}, đồ vẫn là của bạn nha.",
+  "fighters.bought.stopped": "Mới xong {n}/{total}, đồ vẫn là của bạn nha.",
   "fighters.bought.ok": "Ok nha",
   "fighters.bought.count": "{n} món mới",
-  "fighters.bought.worn": "Mặc đủ bộ rồi, xịn quá nè!",
+  "fighters.bought.worn": "Đủ bộ rồi, xịn quá nè!",
   "fighters.bought.failed":
-    "Đồ vẫn là của bạn, mà chưa mặc lên được. Thử lại nha?",
+    "Đồ vẫn là của bạn, mà chưa dùng được. Thử lại nha?",
   "fighters.bought.wakePet":
     "Đánh thức {pet} trước, rồi bé diện đồ này đi theo bạn nha.",
 };

@@ -451,14 +451,15 @@ const lines: Lines<typeof fighters> = {
   // "It's yours!", after a purchase (screens/bought/).
   "fighters.bought.heading": "到手啦！",
   "fighters.bought.wear": "马上穿上",
-  "fighters.bought.wearAll": "全部穿上",
+  "fighters.bought.use": "马上装备",
+  "fighters.bought.useAll": "全部装备",
   "fighters.bought.wearEach": "{n}位英雄全换",
   "fighters.bought.wornEach": "{n} 位英雄全换好啦，太有排面了！",
-  "fighters.bought.stopped": "换好了 {n}/{total} 位，东西都还是你的。",
+  "fighters.bought.stopped": "已装备 {n}/{total}，东西都还是你的。",
   "fighters.bought.ok": "知道啦",
   "fighters.bought.count": "{n} 件新品",
-  "fighters.bought.worn": "整套穿好啦，主角就是你！",
-  "fighters.bought.failed": "东西已经是你的了，但这次没换上。再试一次？",
+  "fighters.bought.worn": "整套装备好啦，主角就是你！",
+  "fighters.bought.failed": "东西已经是你的了，但这次没装备上。再试一次？",
   "fighters.bought.wakePet": "先唤醒{pet}，它就能穿着这身跟你走啦。",
 };
 export default lines;
