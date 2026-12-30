@@ -32,6 +32,7 @@ import { firesOf, inPartsAlone } from "./who-burns";
 import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
 import { paintBurningNut } from "./burning-nut";
+import { pawInFire } from "./paw-in-fire";
 import { drawHardToPat, KEEPS_ITS_FLOUR } from "./hard-to-pat";
 import { nearestInWhite, whiteOverAll } from "./in-the-white";
 import { softenBrows } from "./brows-in-the-dark";
@@ -255,7 +256,9 @@ export async function createActors(
     /** The lumps of it on somebody's shoulders. */
     crumbs = newCanvas(size.width, size.height),
     /** Where flour is hard to pat off. */
-    hard = newCanvas(size.width, size.height);
+    hard = newCanvas(size.width, size.height),
+    /** The arm that holds fire. */
+    armAlone = newCanvas(size.width, size.height);
   const wallShadow = createWallShadow(SHEET);
   /** How the last `stand` saw each one's box. */
   const boxViews = new Map<CharacterId, BoxView>();
@@ -299,11 +302,21 @@ export async function createActors(
   ) => {
     const pose = p.arms?.find((it) => it.arm === arm);
     if (!pose) throw new Error(`${p.id}: no ${arm} to hold the fire`);
-    const { paw } = bendArm(studio, p, pose);
-    return burningNut(at, burns, {
-      x: (paw.x / SHEET.dense - SHEET.wide / 2) * CM,
-      up: (SHEET.foot - paw.y / SHEET.dense) * CM + ON_THE_PAW,
+    const { paw } = bendArm(studio, p, pose),
+      dots = SHEET.dense / CM,
+      nut = { x: paw.x, y: paw.y - ON_THE_PAW * dots };
+    keep(armAlone, () => {
+      layArm(studio, arms, p, pose, { only: "forearm" });
     });
+    const heldBy = pawInFire(armAlone.canvas, nut, dots);
+    return burningNut(
+      at,
+      { ...burns, heldBy },
+      {
+        x: (paw.x / SHEET.dense - SHEET.wide / 2) * CM,
+        up: (SHEET.foot - paw.y / SHEET.dense) * CM + ON_THE_PAW,
+      },
+    );
   };
   let clock = 5;
   /** From its sheet, in the lens's picture. */

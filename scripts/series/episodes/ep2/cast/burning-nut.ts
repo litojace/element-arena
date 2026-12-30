@@ -12,6 +12,7 @@ import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, standing } from "../kitchen/surfaces";
 import { theFire } from "../the-fire";
+import type { HeldBy } from "./paw-in-fire";
 
 const UNIT = (ART_IN_RIG / RIG_TALL) * CM,
   DENSE = 8,
@@ -82,6 +83,8 @@ export interface Burning {
   flies?: Pick<TrailLook, "was" | "since">;
   /** The nut itself has turned so far, in degrees. */
   rolls?: number;
+  /** The paw under it, before the flame. */
+  heldBy?: HeldBy;
 }
 /** Light that is added to what is there. */
 function shine(
@@ -140,6 +143,7 @@ export async function paintBurningNut() {
       way = inRadians(leans),
       hot = { x: off * Math.sin(way), y: -off * Math.cos(way) };
     shine(c, hot, HEART.reach, "255,232,160", 0.8 * caught * breathes(t, 3));
+    burns.heldBy?.(c);
     c.rotate(inRadians(rolls));
     const big =
       UNIT *
