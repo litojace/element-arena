@@ -18,11 +18,11 @@ const WIDE = 1600,
 const panels = [];
 let down = 120;
 for (const group of groups) {
-  const [from, to] = group.split("-").map(numberFrom),
+  const [from, to = from] = group.split("-").map(numberFrom),
     shots = (await readStaged(from, to)).flat(),
     drawn = panel(shots, WIDE, down + HEAD);
   panels.push(
-    `<text x="14" y="${down + 28}" font-size="24" font-weight="700">Shots ${group.replace("-", " to ")}</text>${drawn.svg}`,
+    `<text x="14" y="${down + 28}" font-size="24" font-weight="700">${group.includes("-") ? "Shots" : "Shot"} ${group.replace("-", " to ")}</text>${drawn.svg}`,
   );
   down += drawn.tall + HEAD;
 }
