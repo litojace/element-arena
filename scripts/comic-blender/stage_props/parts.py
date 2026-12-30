@@ -16,7 +16,7 @@ def tufts(spots, tall=0.10, seed=3):
             a, lean, high = r.uniform(0, math.tau), r.uniform(0.1, 0.5), tall * r.uniform(0.5, 1.1)
             x0, y0 = x + r.uniform(-0.03, 0.03), y + r.uniform(-0.02, 0.02)
             dx, dy = lean * high * math.cos(a), lean * high * math.sin(a)
-            s.use(r.choice(greens)).tube([(x0, y0, -0.02), (x0 + dx * 0.35, y0 + dy * 0.35, high * 0.6), (x0 + dx, y0 + dy, high)], [0.008, 0.006, 0.001], 5)
+            s.use(r.choice(greens)).tube([(x0, y0, -0.02), (x0 + dx * 0.35, y0 + dy * 0.35, high * 0.6), (x0 + dx, y0 + dy, high)], [0.006, 0.005, 0.001], 5)
     kit.stand(s.mesh(), (0, 0, 0), index=GRASS)
 
 

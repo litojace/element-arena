@@ -41,7 +41,7 @@ def build(sea_in):
     p = Place(frame, GROUND)
     lay_ground(frame, (3.0, 16.0), GROUND)
     paving(p, "well-paving", 61, (-1.6, 10.5), 4.6, lambda y: 0.0, lambda x, y: 1.0 if np.hypot(x, y) < RADIUS + stones.RIM + 0.06 else 0.04, size=((0.13, 0.24), (0.17, 0.26)), corner=0.024, gap=0.016)
-    sow(frame, GROUND, count=160_000, reach=13.0)
+    sow(frame, GROUND, count=420_000, reach=13.0)
     r = np.random.default_rng(64)
     for i in range(90):
         u, away = float(r.uniform(300, 3300)), float(r.uniform(3.9, 10))

@@ -22,7 +22,7 @@ from .views import PANEL
 
 F = np.float32
 BACK, HIGH, FRONT = 15.6, 2.75, 5.0           # how far the back wall is, how high the roof, how near it comes
-DARK, DIM, LIT = rgb("#5a3338"), rgb("#94574a"), rgb("#c98a62")
+DARK, DIM, LIT = rgb("#46344e"), rgb("#7a5464"), rgb("#b98472")
 POOL = PANEL.spot(1640, 10.6)                 # where the daylight lands
 # The amber near us: across, foot's row, how tall in units (backdrops/hollow.ts).
 NEAR = ((738, 688, 318, 11), (943, 697, 155, 12), (2844, 685, 288, 13), (3040, 697, 350, 14), (2707, 697, 115, 15))
@@ -44,7 +44,7 @@ class Floor:
         k = lie or self.Lie(x, y)
         slabs = np.floor(k.wide * 9 + k.mid * 1.2) / 9
         side = smooth(2.6, 6.0, np.abs(k.x) * 9 / np.maximum(k.y, 1))
-        return (slabs - 0.5) * 0.16 * smooth(5.5, 8.5, k.y) + (k.mid - 0.5) * 0.05 + (k.fine - 0.5) * 0.03 + 0.25 * side + 0.35 * smooth(12.5, BACK, k.y) * k.mid
+        return (slabs - 0.5) * 0.16 * smooth(5.5, 8.5, k.y) + (k.mid - 0.5) * 0.05 + (k.fine - 0.5) * 0.03 + 0.12 * side + 0.35 * smooth(12.5, BACK, k.y) * k.mid
 
     def colours(self, x, y, lie=None):
         k = lie or self.Lie(x, y)
@@ -90,7 +90,7 @@ def stalactites(seen):
     """Dripped down from the roof, in two rows, none under the hole in it."""
     r = np.random.default_rng(15)
     s = kit.Shape("stalactites", 15)
-    for row, (away, step, most) in enumerate(((13.0, 105, 0.75), (9.6, 230, 0.85))):
+    for row, (away, step, most) in enumerate(((9.8, 120, 0.55), (8.6, 260, 0.95))):
         u = float(r.uniform(-60, 60))
         while u < 3660:
             long = 0.20 + float(r.random()) ** 2 * most
@@ -99,8 +99,8 @@ def stalactites(seen):
                 x, y = PANEL.spot(u, a)
                 top = PANEL.eye + PANEL.horizon * a / PANEL.focal + 0.35
                 foot = top - 0.45 - long
-                wide = 0.055 + 0.085 * long
-                s.use(kit.hue("#7c4a4b", second="#553238", mottle=0.25, grain=10, bump=0.6, worn=0.25))
+                wide = 0.040 + 0.080 * long
+                s.use(kit.hue("#6d4a58", second="#46303f", mottle=0.25, grain=10, bump=0.6, worn=0.25))
                 ts = np.linspace(0, 1, 15)
                 s.lathe([(max(0.004, wide * ((1 - t) ** 3 * 3.4 + 0.34 * (1 - t) ** 1.2 + 0.16 * (1 - t ** 4)) * (1 + 0.10 * math.sin(t * 21 + u))), top + (foot - top) * t) for t in ts], 14, (x, y, 0), wobble=0.05)
             u += step * float(r.uniform(0.55, 1.45))
@@ -166,7 +166,7 @@ def daylight():
 def build(near):
     p = Place(PANEL, GROUND)
     if near:
-        lay_ground(PANEL, (3.6, 14.6), GROUND)
+        lay_ground(PANEL, (2.8, 14.6), GROUND)
         rubble(p)
     rock_wall(not near)
     stalactites(not near)

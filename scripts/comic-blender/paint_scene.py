@@ -79,6 +79,17 @@ def before(layer, other):
     return (layer.depth < theirs + 0.12).astype(F)  # what a thing sits on doesn't cut into it
 
 
+def with_sun(layer, sky, sun):
+    """A sky with the sun's own disc in it: across, row, how big, colour."""
+    unit, row, big, colour = sun
+    left, _, top, _ = layer.meta["window"]
+    rows = np.arange(layer.shape[0], dtype=F)[:, None] / layer.scale + top - row
+    cols = np.arange(layer.shape[1], dtype=F)[None] / layer.scale + left - unit
+    off = np.hypot(rows, cols) - big
+    disc = np.clip(0.5 - off * layer.scale / 2, 0, 1) + 0.45 * np.exp(-np.clip(off, 0, None) / (0.45 * big))
+    return mix(sky, rgb(colour), np.clip(disc, 0, 1))
+
+
 def changed(new, old, scale):
     """Where one picture of a place is not the same as another, a little past
     it, its edge soft: what is laid over the other to make it this one."""
@@ -105,7 +116,10 @@ def painted(layer, name, place, other=None):
     solid = trail.covered(layer, np.zeros(layer.shape, F)) * seen
     ink = ink * seen
     if name == "far":
-        return trail.finish(layer, air, mix(trail.paint_sky(layer, sky), img, solid), ink)
+        behind = trail.paint_sky(layer, sky)
+        if getattr(place, "SUN", None):
+            behind = with_sun(layer, behind, place.SUN)
+        return trail.finish(layer, air, mix(behind, img, solid), ink)
     if name in getattr(place, "SKIED", {}):
         img, shown = skied(layer, sky, img, solid, place.SKIED[name])
         return np.dstack([trail.finish(layer, air, img, ink), np.maximum(shown, ink * (solid > 0))])

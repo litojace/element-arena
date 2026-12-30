@@ -46,7 +46,7 @@ def round_wall():
 def rim():
     """One ring of big worn stones, smooth on the side the ropes ran over."""
     s = kit.Shape("well-rim", 81)
-    n = 20
+    n = 28
     for i in range(n):
         a = (i + 0.5) * math.tau / n
         wide = math.tau * (RADIUS + RIM / 2) / n - 0.012
@@ -115,9 +115,9 @@ def sea():
     x, y = round_sheet(RADIUS + 0.03)
     d = np.hypot(x, y) / RADIUS
     wx, wy = x + (wn.at(x, y, 0.35, 73, 3) - 0.5) * 0.26, y + (wn.at(x, y, 0.35, 74, 3) - 0.5) * 0.26
-    net = 1 - np.abs(2 * wn.at(wx, wy, 0.26, 75, 2) - 1)
+    net = 1 - np.abs(2 * wn.at(wx, wy, 0.17, 75, 2) - 1)
     col = mix(rgb("#2f9fae"), rgb("#17637f"), smooth(0.1, 0.95, d))
-    col = mix(col, rgb("#8fe0d6"), smooth(0.86, 0.97, net) * 0.7)
+    col = mix(col, rgb("#8fe0d6"), smooth(0.88, 0.98, net) * 0.55)
     lap = 0.955 + (wn.at(x, y, 0.10, 76, 3) - 0.5) * 0.09
     col = mix(col, rgb("#f4f8ee"), smooth(0, 0.03, d - lap) * 0.9)
     z = BRIM + 0.006 * (net - 0.6) + 0.012 * smooth(0, 0.03, d - lap)
