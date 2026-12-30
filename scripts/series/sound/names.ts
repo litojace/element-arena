@@ -40,6 +40,7 @@ export const SOUND_NAMES: Record<string, string> = {
   startled: "a start",
   "shake-quick": "a quick shake of the head",
   "shake-rattle": "a rattling shake of the head",
+  "nut-lands": "a chestnut lands in the bag: a soft tap",
   "shake-creak": "a creaking shake of the head",
   "sleep-breath": "sleepers' breath",
   "whistle-thrown": "a whistle, thrown up",

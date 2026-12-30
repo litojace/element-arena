@@ -413,7 +413,9 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       behind a foot to the lap jumps over it in one frame: let it happen while
       the picture is elsewhere (`heldUp`, `episodes/ep1/nine-stage.ts`). Its two
       bright tunes are the library's everyday theme (`sound/library-pieces.ts`);
-      run `check-voices.mts` after any change of music. Nobody has listened to it
+      run `check-voices.mts` after any change of music. Pyranda throws the last
+      nut into its bag (`engine/tossed-nut.ts`), so nothing held just goes; and
+      its eyes go straight up at the end. Nobody has listened to it
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)

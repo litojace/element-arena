@@ -1,12 +1,13 @@
 /** What someone hugs, in front of their body and under their near arm. The
  *  same in every place. */
 import type { Chestnuts } from "../props/chestnuts";
-import type { Arms } from "../props/arms";
+import { onPaw, type Arms } from "../props/arms";
 import { bendArm, type BentArm, type Point } from "./arms";
 import { put } from "./paint";
 import type { Placed } from "./stage";
 import { ART_IN_RIG, type Studio } from "./studio";
 import { mix } from "./time";
+import { givesBy, tossedAt } from "./tossed-nut";
 
 const FRONT_LOWER = 3.6;
 /** Where one that is hugged is, from its body: from the side far enough ahead
@@ -45,29 +46,25 @@ export function bagAt(studio: Studio, p: Placed): Point & { turn: number } {
 export function drawHeld(studio: Studio, chestnuts: Chestnuts, p: Placed) {
   if (p.holds && !p.holds.hugged) drawBag(studio, chestnuts, p);
 }
-/** How far over the middle of its paper the heap is that a nut drops behind,
- *  in its art's units; and how it falls: slowly at first. */
-const HEAP = 21;
-/** What an arm lets go of, on its way into the bag that stands under it: draw
- *  it before that bag. */
-export function drawDropped(studio: Studio, arms: Arms, p: Placed) {
-  const { drops } = p.holds ?? {};
-  if (!drops || drops.k <= 0 || drops.k >= 1) return;
-  const pose = p.arms?.find(({ arm }) => arm === drops.arm);
-  if (!pose) throw new Error(`${p.id} drops a nut from no ${drops.arm}`);
-  const { k, nut } = drops,
-    { paw, wide } = bendArm(studio, p, pose),
+/** How far over the middle of its paper a nut's foot is on top of the heap,
+ *  and in among the others, in its art's units. */
+const HEAP = { top: 28, inside: 10.5 } as const;
+/** One that is thrown into the bag that stands there: draw it before that
+ *  bag, whose nearer nuts then hide it. */
+export function drawTossed(studio: Studio, arms: Arms, p: Placed) {
+  const { tossed } = p.holds ?? {};
+  if (!tossed || tossed.settles >= 1) return;
+  const { from, nut, flies } = tossed,
+    { paw, wide } = bendArm(studio, p, from),
     bag = bagAt(studio, p),
-    // (In there its foot is as low as the others' are.)
-    into = bag.y - (HEAP / 2) * studio.sizeOf(p) * ART_IN_RIG;
-  arms.fallingNut(
-    studio.c,
-    {
-      x: mix(paw.x + (nut.out ?? 0), bag.x, k),
-      y: mix(paw.y - wide * (0.5 - nut.sunk), into, k * k),
-    },
-    mix(nut.big, 1, k),
+    s = studio.sizeOf(p) * ART_IN_RIG;
+  const { turn, ...at } = tossedAt(
+    tossed,
+    onPaw(paw, wide, nut),
+    { x: bag.x, y: bag.y - HEAP.top * s },
+    bag.y - HEAP.inside * s,
   );
+  arms.flyingNut(studio.c, at, mix(nut.big, 1, flies), turn);
 }
 /** Hugged, it is between its torso and its arms, under its chin: what
  *  figure.ts draws there, if there is anything. */
@@ -86,14 +83,23 @@ function drawBag(
   c.save();
   c.translate(x, y);
   c.rotate(turn);
-  // It gives a little when it is squeezed.
-  c.scale(s * (1 - (p.holds?.squeezed ?? 0)), s);
+  // It gives a little when it is squeezed, and when a nut lands in it: its
+  // foot stays on the ground.
+  const gives = givesBy(p.holds?.tossed?.settles ?? 0);
+  c.translate(0, PAPER_FOOT * s * gives);
+  c.scale(
+    s * (1 - (p.holds?.squeezed ?? 0)) * (1 + gives / 2),
+    s * (1 - gives),
+  );
   put(c, chestnuts);
   c.restore();
 }
 
 /** Canvas points the place's units, about: what a blur is given in. */
 const SHARP = 3;
+/** How far under its middle the paper stands on the ground, in its art's
+ *  units. */
+const PAPER_FOOT = 14;
 /** The paper's own edges, from its middle in its art's units. */
 const PAPER = { x: -19.4, y: -13, w: 38.8, h: 26 } as const;
 /** An arm's soft shadow on the paper, before the arm: that sets it off. */

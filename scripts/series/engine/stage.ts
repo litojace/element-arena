@@ -1,6 +1,6 @@
 /** What a scene hands the film: its script, and the picture of any moment. */
 import type { CharacterId } from "@arena/shared";
-import type { ArmPart, ArmPose, HeldNut } from "./arms";
+import type { ArmPose } from "./arms";
 import type { LegPose } from "./legs";
 import type { FigurePose } from "./figures";
 import type { Cling } from "../props/cling";
@@ -10,6 +10,7 @@ import type { SceneScript } from "./scene";
 import type { Studio } from "./studio";
 import type { EarsTurned } from "./lay-parts";
 import type { TailPose } from "./tail-chain";
+import type { TossedNut } from "./tossed-nut";
 
 /** A figure in a place: its feet, its size, and how it is drawn. */
 export interface Placed {
@@ -54,8 +55,8 @@ export interface Placed {
     /** Set down there, its middle on this spot, not held up by the body; or
      *  so far on its way `down` from its arms, 0 to 1. */
     rests?: { x: number; y: number; down?: number };
-    /** What that arm held up drops back into it: so far on its way, 0 to 1. */
-    drops?: { arm: ArmPart; k: number; nut: HeldNut };
+    /** One more on its way into it (engine/tossed-nut.ts). */
+    tossed?: TossedNut;
   };
   /** Parts turned further than the rig lets them, in radians: goggles that
    *  have slipped (headwear never moves there), a tail that lies about, the

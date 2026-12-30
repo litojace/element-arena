@@ -1,5 +1,15 @@
-/** The morning after the rain: last drips, a drop in a puddle, one bird. */
-import { envelope, laidOver, RATE, silence, sound } from "./dsp";
+/** The morning after the rain: last drips, a drop in a puddle, one bird, a chestnut
+ *  put away. */
+import {
+  envelope,
+  filter,
+  laidOver,
+  randomFrom,
+  RATE,
+  silence,
+  sound,
+  struck,
+} from "./dsp";
 import type { Makers } from "./foley";
 
 /** A drop goes under and shuts a bubble in: a clear note that slides up. */
@@ -41,7 +51,24 @@ function firstBird() {
   return out;
 }
 
+/** One chestnut onto the others, in a paper bag. */
+function nutLands() {
+  const random = randomFrom(119),
+    paper = filter("band", 1700, 0.7);
+  return sound(
+    0.2,
+    (t) =>
+      struck(t, [
+        { hz: 410, dies: 0.03, loud: 0.5 },
+        { hz: 860, dies: 0.014, loud: 0.3 },
+      ]) *
+        Math.min(1, t / 0.002) +
+      0.5 * paper.run(random() * 2 - 1) * envelope(t, 0.2, 0.004, 0.17),
+  );
+}
+
 export const morningSounds: Makers = {
+  "nut-lands": nutLands,
   drip: () => plop(1480, 0.35, 0.05),
   plink,
   "first-bird": firstBird,

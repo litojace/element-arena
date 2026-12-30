@@ -25,10 +25,15 @@ export const NINE = {
   turns: 8.06,
   edges: [8, 8.4],
   own: 8.1,
-  /** The nut goes back over the bag, drops in, and Pyranda sits down. */
-  puts: [7.95, 8.4],
-  drops: [8.42, 8.58],
-  sits: [8.66, 9.08],
+  /** Pyranda's paw dips, throws its nut into the bag, and goes down; the nut
+   *  flies, lands and sinks in; and Pyranda sits down. */
+  dips: [8, 8.18],
+  throws: [8.18, 8.3],
+  flies: [8.3, 8.7],
+  eyesFollow: 8.46,
+  settles: [8.7, 9],
+  lowers: [8.52, 8.86],
+  sits: [8.8, 9.18],
   /** The first has said so, and its eyes go to the second; then that one's
    *  paws are up; and both look at the third. */
   toSecond: 9.1,
@@ -143,8 +148,16 @@ export const NINE_IT_IS: SceneScript = {
         { from: across, mood: "surprised", gaze: "left" } as const,
         { from: down, mood: "surprised", gaze: "down" } as const,
       ]),
-      // (After the nut it puts away.)
       { from: NINE.toBox, mood: "surprised", gaze: "down" },
+      // After the nut: on its paw, and down into the bag.
+      {
+        ...{ from: NINE.dips[0], mood: "surprised", gaze: "down-left" },
+        sudden: true,
+      },
+      {
+        ...{ from: NINE.eyesFollow, mood: "surprised", gaze: "down" },
+        sudden: true,
+      },
       { from: NINE.sits[0], mood: "surprised" },
       {
         from: NINE.toSecond + 0.1,
@@ -187,6 +200,7 @@ export const NINE_IT_IS: SceneScript = {
     { kind: "shake-quick", at: NINE.shakes.voltkit.at - 0.13 },
     { kind: "shake-rattle", at: NINE.shakes.pyranda.at },
     { kind: "shake-creak", at: NINE.shakes.mossloth.at, loud: 0.6 },
+    { kind: "nut-lands", at: NINE.flies[1], loud: 0.5 },
     // Pyranda's hop back, as it lands (nine-stage.ts, `HOPS`).
     {
       ...{ kind: "steps", at: NINE.wakes + 0.4, loud: 0.6 },

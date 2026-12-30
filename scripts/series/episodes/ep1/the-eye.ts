@@ -62,10 +62,11 @@ export const THE_EYE: SceneScript = {
   screams: [],
   faces: {
     voltkit: [{ from: 0, mood: "worried" }],
-    // (Its eyes go to that side, and no further: it doesn't dare.)
+    // (Its eyes go up to it, right over its head, and no further: it doesn't
+    // dare lift that.)
     pyranda: [
       { from: 0, mood: "worried" },
-      { from: EYE.heard + 0.4, mood: "worried", gaze: "up-left", sudden: true },
+      { from: EYE.heard + 0.4, mood: "worried", gaze: "up", sudden: true },
     ],
     mossloth: [
       { from: 0, mood: "normal" },

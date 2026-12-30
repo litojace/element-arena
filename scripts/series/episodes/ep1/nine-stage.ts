@@ -107,7 +107,14 @@ const pyrandaUp = (t: number): Placed => {
     rise: hops(t),
     holds: holds && {
       ...holds,
-      drops: { arm: "armL", k: clamp(along(t, NINE.drops)), nut: OFFERED_NUT },
+      ...(t >= NINE.flies[0] && {
+        tossed: {
+          from: { arm: "armL", bones: LETS_GO },
+          nut: OFFERED_NUT,
+          flies: clamp(along(t, NINE.flies)),
+          settles: clamp(along(t, NINE.settles)),
+        },
+      }),
     },
     arms: offeringArms(t),
     tail: pyrandasTail(t),
@@ -125,16 +132,18 @@ const pyrandasTail = (t: number) =>
  *  head is wide: a paw on Voltkit would put one face over the other.) */
 /** How far its forearm goes up and down with a wave, in degrees. */
 const WAVES = 5;
+/** Its paw dips before it throws; and how its arm is as the nut leaves it. */
+const DIPPED = { upper: 62, fore: 66 } as const;
+const LETS_GO = { upper: 66, fore: 106 } as const;
 function offeringArm(t: number): ArmPose {
-  const { upper, fore } = between(
-    between(FRONT.offers, FRONT.out, woken(t)),
-    FRONT.hangs,
-    ease(t, ...NINE.puts),
-  );
+  const offers = between(FRONT.offers, FRONT.out, woken(t)),
+    dips = between(offers, DIPPED, ease(t, ...NINE.dips)),
+    throws = between(dips, LETS_GO, ease(t, ...NINE.throws)),
+    { upper, fore } = between(throws, FRONT.hangs, ease(t, ...NINE.lowers));
   return {
     arm: "armL",
     bones: { upper, fore: fore + WAVES * waving(t) * (1 - woken(t)) },
-    ...(t < NINE.drops[0] && { nut: OFFERED_NUT }),
+    ...(t < NINE.flies[0] && { nut: OFFERED_NUT }),
   };
 }
 const offeringArms = (t: number): ArmPose[] => [
@@ -336,8 +345,11 @@ function pyranda(t: number, speaks: Speaks): Acting {
         seated(s, "pyranda", sitsDown(t));
         s.move(0, -hops(t));
         // Its face goes down to the number, and up to who may know.
-        s.p.head.rotation -= mix(0.05, 0.11, atNumber(t));
-        s.p.head.y += 1.6 * atNumber(t) - 0.8 * says;
+        // And with the nut it throws, into the bag and up again.
+        const follows = ease(t, ...NINE.flies);
+        s.p.head.rotation -= mix(0.05, 0.11, atNumber(t)) * (1 - follows);
+        s.p.head.y +=
+          (1.6 * atNumber(t) + 0.8 * follows) * (1 - sitsDown(t)) - 0.8 * says;
         s.shut(blinks(t, [2.95, 4.6]));
       },
     };
