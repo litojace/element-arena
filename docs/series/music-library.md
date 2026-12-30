@@ -21,9 +21,11 @@ Our own two tries were found hard to make anything out in. So:
 
 ## One family
 
-The same small orchestra everywhere: plucked strings, clarinet and bassoon, muted
-brass, double bass, celesta and glockenspiel, light hand percussion. **No wood
-block, claves or anything that knocks:** knocking is the box's. No voices.
+The same cartoon orchestra everywhere, the one of the chosen sample: pizzicato and short
+spiccato strings, bouncing bassoon and bass clarinet, clarinet and violins for the tune,
+French horns and trombone stabs, brushed snare, timpani, xylophone runs. Celesta and toy
+piano only for the odd hosts. **No wood block or anything that knocks:** knocking is the
+box's. No voices.
 
 The chase is in **A** (measured: A major strongest, A minor behind it), so the rest is
 in A major, A minor, C major or E minor. Everyday came out round C major. Two keys never
@@ -98,11 +100,12 @@ prompt alone they are only a wish, so the cuts are then set by ear and by the ba
 
 ### Prompts
 
-Ask for instrumental only.
+Ask for instrumental only. The words for the orchestra are those of the chosen sample, the same in every
+prompt: only the pace, the tune and who plays loudest change.
 
 **1 Sneaking and curious**
 
-> Playful tiptoe music for a small orchestra, instrumental, 96 BPM, A minor. A sly, hummable clarinet melody over plucked strings and soft bassoon, with celesta answers and brushed cymbal, dry and close, lots of space between the notes. It starts with plucked strings alone, adds clarinet and bassoon after 20 seconds, brings in everybody quietly after 40 seconds, and ends on one short plucked chord. Steady tempo, clean section changes on the bar, no vocals, no wood block, no knocking sounds, no reverb wash.
+> Instrumental orchestral cartoon tiptoe music, like a classic animated comedy film score, 96 BPM, A minor. Soft pizzicato strings, bouncing bassoon and bass clarinet, snare with brushes, a few light xylophone notes, lots of space between them. It starts with pizzicato strings alone; after 20 seconds a clear, catchy, hummable little melody in clarinet and violins; after 40 seconds more players join, quietly: muted French horns and soft cymbal swells; at 60 seconds one short plucked chord. Crisp modern film-score recording, clean and punchy on phone speakers. No vocals, no wood blocks, no knocking sounds.
 
 **2 Everyday fun, and the road**: made. Its files and measures: `docs/art/story-voices/film-elevenlabs/music/`.
 
@@ -110,27 +113,27 @@ Ask for instrumental only.
 
 **4 Dread under the lamp**
 
-> Quiet, creepy but child-friendly suspense for a small orchestra, instrumental, 60 BPM, E minor. Slow single notes on low clarinet and bowed cello that keep moving by half steps, answered by a few cold celesta notes and very soft high violins, with real silences in between. It starts almost empty, adds the violins after 16 seconds, tightens and rises after 32 seconds, and cuts off on one short low chord at 48 seconds. No drone, no pad, no heartbeat, no jump scares, no vocals, no knocking sounds.
+> Instrumental orchestral cartoon suspense, like a classic animated comedy film score in its spooky scene, creepy but friendly, 60 BPM, E minor. Slow single notes on bass clarinet, bassoon and bowed cello that keep moving by half steps, a few cold pizzicato answers, real silences in between. It starts almost empty; after 16 seconds very soft high violins join; after 32 seconds it tightens and rises with a low French horn and cymbal swells; at 48 seconds one short low chord cuts it off. Crisp modern film-score recording, clean and punchy on phone speakers. No vocals, no wood blocks, no knocking sounds, no drone, no heartbeat, no jump scares.
 
 **5 Warm friends**
 
-> Tender, warm and gently hopeful music for a small orchestra, instrumental, 80 BPM, C major. A simple, singable clarinet melody over fingerpicked plucked strings, answered by solo cello and soft celesta, intimate and close. It starts with plucked strings alone, adds the clarinet melody after 24 seconds, opens into warm full strings after 48 seconds, and settles on one soft held chord at 66 seconds. Steady tempo, never sugary or grand, no vocals, no drums, no knocking sounds.
+> Instrumental orchestral cartoon music for a tender moment between friends, like a classic animated comedy film score, 80 BPM, C major. Gentle pizzicato strings and warm bassoon. It starts with pizzicato strings alone; after 24 seconds a clear, simple, hummable little melody in clarinet and violins; after 48 seconds more players join, warm and soft: French horns and full strings; at 66 seconds one soft held chord. Never sugary or grand. Crisp modern film-score recording, clean and punchy on phone speakers. No vocals, no wood blocks, no knocking sounds, no drums.
 
 **6 Odd little hosts**
 
-> A quirky, too-tidy music-box waltz for toy piano, celesta and glockenspiel with plucked strings and bassoon, instrumental, 150 BPM in three-four time, C major. A sweet, catchy little tune that repeats very exactly, slightly strange, like a wind-up toy that smiles too much. It starts with celesta alone, adds toy piano and plucked strings after 19 seconds, is joined by bassoon and glockenspiel, merry and a bit too eager, after 38 seconds, and ends on one tiny bright chord at 58 seconds. Strict steady tempo, dry, no vocals, no drums, no knocking sounds.
+> Instrumental orchestral cartoon waltz, like a classic animated comedy film score, 150 BPM in three-four time, C major, a little too neat and too eager, like a wind-up toy that smiles too much. Toy piano and celesta over pizzicato strings and bouncing bassoon. It starts with celesta alone; after 19 seconds a clear, catchy, hummable little melody on toy piano that repeats very exactly; after 38 seconds more players join: clarinet, violins and bright xylophone runs; at 58 seconds one tiny bright chord. Crisp modern film-score recording, clean and punchy on phone speakers. No vocals, no wood blocks, no knocking sounds.
 
 **7 Sad or tender** (with episode 7)
 
-> Sad, slow and very simple music for a small orchestra, instrumental, 60 BPM, A minor. A lonely clarinet melody with long pauses over a few soft plucked strings, answered by solo cello, with single celesta notes like dust in the light. It starts with the clarinet almost alone, adds the cello after 24 seconds, warms with quiet strings after 48 seconds, and fades to one last celesta note at 64 seconds. Honest and small, not dramatic, no vocals, no drums, no piano.
+> Instrumental orchestral cartoon music for its saddest, quietest scene, like a classic animated comedy film score, 60 BPM, A minor. A lonely, simple, hummable clarinet melody with long pauses over a few soft pizzicato notes. It starts with the clarinet almost alone; after 24 seconds a solo cello answers; after 48 seconds quiet violins and one French horn join; at 64 seconds one last soft note rings out. Honest and small, not dramatic. Crisp modern film-score recording, clean and punchy on phone speakers. No vocals, no wood blocks, no knocking sounds, no drums.
 
 **8 Hits and stings**
 
-> Twelve separate short orchestral stings for a cartoon, instrumental, each about two seconds long and followed by about three seconds of complete silence. Small orchestra: plucked strings, clarinet, bassoon, muted brass, timpani, celesta. In order: a big surprised brass hit, a short angry chord, a comic falling bassoon slide, a tiny plucked question, a bright celesta sparkle, a happy ta-da, a cold high string shiver, a low ominous chord, a deflating muted trombone, a quick upward clarinet run, a warm soft chord, a huge final hit. Dry and clear, no vocals, no beat, no knocking sounds.
+> Twelve separate short instrumental orchestral cartoon stings, like a classic animated comedy film score, each about two seconds long and followed by about three seconds of complete silence. Pizzicato and spiccato strings, bassoon, bass clarinet, clarinet, French horns, trombone stabs, timpani, cymbals, xylophone. In order: a big surprised brass hit, a short angry chord, a comic falling bassoon slide, a tiny plucked question, a bright xylophone sparkle, a happy ta-da, a cold high string shiver, a low ominous chord, a deflating trombone, a quick upward clarinet run, a warm soft chord, a huge final hit. Crisp modern film-score recording, clean and punchy on phone speakers. No vocals, no wood blocks, no knocking sounds, no beat.
 
 **9 Storm and courage** (with episode 5)
 
-> Stirring adventure music for a small orchestra, instrumental, 152 BPM, A minor turning to A major at the end. Driving staccato strings and rolling timpani under a brave, hummable French horn melody, with rushing clarinet and violin runs like wind. It starts tense with strings and timpani, adds the horn after 13 seconds, plays the melody full and brave after 25 seconds, climbs from 50 seconds, and lands on one bright victorious hit at 57 seconds. Steady tempo, clear and close, no choir, no vocals, no synthesizers, no knocking sounds.
+> Instrumental orchestral cartoon adventure music, like a classic animated comedy film score at its bravest, 152 BPM, A minor turning to A major at the end. Racing pizzicato and short spiccato strings, bouncing bassoon and bass clarinet, rolling timpani, clarinet and violin runs like wind. It starts tense with strings and timpani; after 13 seconds a clear, brave, hummable melody in French horns; after 25 seconds more players join: trombone stabs, full violins, cymbal swells; it climbs from 50 seconds and lands on one bright victorious hit at 57 seconds. Crisp modern film-score recording, clean and punchy on phone speakers. No vocals, no wood blocks, no knocking sounds, no choir.
 
 ## Episode 2: the cues
 
@@ -161,7 +164,7 @@ and 4 are made, they can take the tiptoe's and the suspense's places.
 
 - 3.2–5.8 the stamp, and the street.
 - 22.2–33.8 "...Yes.", the chops, "...Spoon.", and the shadow shrinks.
-- **52.3–59.9 the knocks** (54.9, 55.4, 55.8, 56.1), "...Angry butter.", "Into the oven!"
+- **52.3–59.9 the knocks** (54.9, 55.4, 55.8, 56.1), "...Angry butter."
 - 68.2–76.3 the flour, the footprints: a clue; the sneeze.
 - 93.2–104.8 "Was I brave?" and "...Still counts."
 - 107.7–112.9 the clonk, the chimney, "My OVEN!"
