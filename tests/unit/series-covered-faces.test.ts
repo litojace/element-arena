@@ -34,8 +34,17 @@ describe("a face that is covered", () => {
     expect(coveredFaces(seenBetween, LIMIT)).toEqual([]);
     expect(coveredFaces(cutBetween, LIMIT)).toEqual([]);
   });
-  it("isn't one that the frame ends, nor one of which an eye is seen", () => {
+  it("is one of which only the brow is seen over a box", () => {
+    // (Episode 2, shot 18: Voltkit behind the box, ears and brow above it.)
+    const seen = [2, 2, 1, 4, 5, 5].flatMap((shows, i) =>
+      face(30 + i * 3, 30 + i * 3, { shows }),
+    );
+    expect(coveredFaces(seen, LIMIT)).toEqual([
+      { who: "voltkit", from: 30, to: 45 },
+    ]);
+  });
+  it("isn't one that the frame ends, nor one that is half seen", () => {
     expect(coveredFaces(face(30, 60, { inPicture: 6 }), LIMIT)).toEqual([]);
-    expect(coveredFaces(face(30, 60, { shows: 4 }), LIMIT)).toEqual([]);
+    expect(coveredFaces(face(30, 60, { shows: 7 }), LIMIT)).toEqual([]);
   });
 });

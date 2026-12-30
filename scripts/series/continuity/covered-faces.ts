@@ -22,8 +22,8 @@ export interface Covered {
 }
 /** Less of a face than this in the frame, and it is the frame that ends it. */
 const THERE = 0.6,
-  /** One mark may still show: an eyebrow is no face. */
-  SEEN = 0.07;
+  /** A third of its marks may still show: a brow over a box is no face. */
+  SEEN = 1 / 3;
 
 /** Faces covered for longer than `most` frames. `seen` may leave out up to
  *  `step - 1` frames between two. */
