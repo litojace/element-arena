@@ -1,0 +1,73 @@
+{
+  "about": "Episode 3: Voltkit hangs by its back on Coilemur's upright tail and holds the box by the outer edges of its near end, chin on the lid, the far end 9 degrees low",
+  "place": "roof",
+  "camera": {
+    "middle": [-52, 62],
+    "wide": 130
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -150, 0],
+      "size": [600, 300]
+    },
+    {
+      "is": "box",
+      "room": [-66.81, -22.5, 18.02],
+      "tilt": [-9, 0, 0]
+    },
+    {
+      "is": "tank",
+      "room": [-9, 0, 0],
+      "wide": 5,
+      "up": 128
+    }
+  ],
+  "touches": [
+    ["torso", "box"],
+    ["head", "lid"],
+    ["forearmL", "box"],
+    ["forearmR", "box"]
+  ],
+  "figures": [
+    {
+      "who": "voltkit",
+      "hips": [-33.0, 0, 43.0],
+      "body": {
+        "faces": "left",
+        "bow": 18
+      },
+      "head": {
+        "bow": 9
+      },
+      "paws": {
+        "R": {
+          "on": "box.right",
+          "at": [1.5, 24]
+        },
+        "L": {
+          "on": "box.right",
+          "at": [43.5, 24]
+        }
+      },
+      "feet": {
+        "L": {
+          "body": [-7.3, 1.5, -36.6],
+          "hangs": true
+        },
+        "R": {
+          "body": [7.3, 3, -36.4],
+          "hangs": true
+        }
+      },
+      "tail": {
+        "turn": 40,
+        "lift": -20
+      },
+      "squash": {
+        "armL": 1.08,
+        "armR": 1.08
+      }
+    }
+  ]
+}
