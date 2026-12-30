@@ -205,4 +205,15 @@ export const THE_EYE_TAILS = {
 
 /** Where a tail's tip is behind something, so that its own light can't be seen
  *  (check-lights.mts), in the film's seconds: he has ducked behind the stump. */
-export const TIPS_COVERED = [{ who: "pyranda", from: 23.4, to: 23.7 }] as const;
+export const TIPS_COVERED = [
+  { who: "pyranda", from: 23.4, to: 23.7 },
+  // The house comes out of the black, and they with it.
+  { who: "pyranda", from: 6.9, to: 7.05 },
+  { who: "voltkit", from: 6.9, to: 7.05 },
+] as const;
+/** Where the picture's edge stays in one: as he asks what number, his tail runs
+ *  out of the picture on the left, and its bead comes half into it. (Let stand
+ *  by the coordinator: a tail, and no more of anybody, may run out there.) */
+export const TIPS_AT_EDGE = [
+  { who: "voltkit", from: 142.1, to: 143.8 },
+] as const;

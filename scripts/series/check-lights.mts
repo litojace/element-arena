@@ -9,7 +9,7 @@
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
-import { TIPS_COVERED } from "./episodes/ep1/tails";
+import { TIPS_AT_EDGE, TIPS_COVERED } from "./episodes/ep1/tails";
 import { lookOver } from "./look-over";
 import { spellsOf, spellTold, type Seen } from "./spells";
 import { stretchesOf } from "./stretches";
@@ -30,10 +30,16 @@ const waiting = stretchesOf(
   Math.round(to * FPS),
 );
 const cuts = (EPISODE_1.script.cuts ?? []).map((cut) => Math.round(cut * FPS));
-const isCovered = (who: string, frame: number) =>
-  TIPS_COVERED.some(
+const isIn = (
+  list: readonly { who: string; from: number; to: number }[],
+  who: string,
+  frame: number,
+) =>
+  list.some(
     (it) => it.who === who && frame >= it.from * FPS && frame <= it.to * FPS,
   );
+const isCovered = (who: string, frame: number) =>
+  isIn(TIPS_COVERED, who, frame);
 const starts = EPISODE_1.parts.map((part) => Math.round(part.start * FPS));
 const seen: Seen[] = [],
   cutThrough: Seen[] = [];
@@ -52,7 +58,7 @@ await lookOver(waiting, async (film, s) => {
     if (frame < s.from) continue;
     lights += now.length;
     for (const { who, bright, cut } of now) {
-      if (cut)
+      if (cut && !isIn(TIPS_AT_EDGE, who, frame))
         cutThrough.push({
           ...{ frame, much: 0, what: "it stays there" },
           name: `the picture's edge goes through ${who}'s light`,
