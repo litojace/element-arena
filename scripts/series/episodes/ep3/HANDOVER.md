@@ -6,6 +6,55 @@ approved and locked). Episode 2 tries it first. The LEAD wakes this session.
 There is no joined cut of this version; `shots/pictures/whole-cut/episode-3.mp4`
 is an older one, before these mends.
 
+## Resting since 30 Dec 2026, 5:35 AM PT: read this first
+
+The LEAD asked this session to rest (usage) until it writes. Everything is
+pushed. What stands below this part is from 29 Dec: where the two differ, this
+part holds. **No scene is filmed for the episode before the LEAD's word.**
+
+Drawn since, all in `proofs/pictures/`:
+
+- Voltkit hugs the box on the upright tail, 3 s (03a2700a41): passed by the LEAD.
+- Pyranda's raincoat as soft cloth: five poses today beside new
+  (`coat-today-new.jpg`) and 3 s moving (`coat-3s.mp4`). Not judged yet. Its
+  shapes are `cast/coat-shapes.ts`, its drawing `props/soft-coat.ts`; every shot
+  of this film has it by default.
+
+Waiting for the owner: Shadopus' small arm A (leaf palm) or B (curled tip).
+
+Open, in the LEAD's order:
+
+1. **Keys** (`props/under-the-tank.ts`, shot 58): the small arm grows out of the
+   corner of the eye and lies over it. Root it lower right in the dark body, a
+   clear gap from the eye all through, and uncurl it from there.
+2. **Crawl** (`clips/crawls-out.ts`, shot 4): in the rests the near paw lies flat
+   on the floor in front of the chin, and each pull starts from that paw planted,
+   the body coming up to it; the bag leans toward the pull and scrapes after.
+   (The sleeve's cut top is mended with the coat.)
+3. **The tail shot, when it is filmed**: Coilemur's eyes go once to Voltkit at the
+   hitch (2.05 s).
+4. **Lying tails**: mark `lies` (`props/coil-tail.ts`) in every other shot where
+   Coilemur's tail lies on the floor, and list them. So far only the hanging clip
+   has it.
+5. **The roof floor's reflection** starts a little under what touches it: mend it
+   once for the whole floor.
+6. **Coats** the same way for Voltkit (4, 6, 27, 41) and Mossloth (41, 44), and
+   the towel (27).
+7. Coilemur's hat asleep (47) and on the floor.
+8. The story room's tail sample: Pyranda in 5 and 11, Voltkit in 25; then all
+   tails by `ep3-tails.tsv`. Measure whether `p.rise` is counted twice in
+   `engine/tails.ts`.
+9. Feet: `clips/check-ground.mts --every 1 40`; a sheet of 12 feet at 4x.
+10. The cab in 12 and 62: ears inside the glass; its width once in Blender.
+11. Shadows to shot 38's timing; shot 3 with "We made it!"; 59b and 60, the keys
+    pulled away, slower and clearer; the keys' own clink.
+12. The plan and the cut to the second sheet (178.93 s, limit 179.0), then film.
+
+Tell episode 1's session: `engine/figure.ts` `drawFigure` has a last, optional
+parameter `wears`, and `props/sleeve.ts` exports `clothOver`. Neither changes a
+picture that doesn't use them. `tsc -p scripts/series` has 10 lines of errors in
+`episodes/ep2` on this branch; they were there before.
+
 ## What stands
 
 - **Places and stills are approved.** The LEAD and the story room looked at the
