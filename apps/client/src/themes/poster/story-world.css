@@ -299,6 +299,10 @@
   :root[data-ui="poster"] .ww-core .wm-mark.is-start {
     transform: translate(-50%, -50%);
   }
+  /* The Inkwell's long names leave the medallion on their left its room. */
+  :root[data-ui="poster"] .ww-core [data-wm-region="3"].is-picked .wm-name {
+    translate: 5px 0;
+  }
 }
 /* A tablet, then a desktop: room for words that read at arm's length. */
 @media (min-height: 640px) {

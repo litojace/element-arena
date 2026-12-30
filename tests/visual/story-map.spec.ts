@@ -487,7 +487,7 @@ const nameNeighbours = (page: Page) =>
       a = name.getBoundingClientRect();
     return [
       ...document.querySelectorAll<HTMLElement>(
-        ".wm-region:not(.is-picked) :is(.wm-count, .wm-note)",
+        ".wm-region:not(.is-picked) :is(.wm-disc, .wm-count, .wm-note)",
       ),
     ].flatMap((e) => {
       const b = e.getBoundingClientRect(),
