@@ -1,0 +1,28 @@
+/* The clouds between the world map and a land's trail (story/world/
+   world-flight.ts, which moves them): over the painting, under the masthead
+   and the card. */
+:root[data-ui="poster"] .wm-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Whole when the page changes behind it: the shade between the banks, in
+   their own painted blue-white (scripts/world-map-paint/flight.py). */
+:root[data-ui="poster"] .wm-haze {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #eceffb 10%, #c6d1ee 90%);
+  opacity: 0;
+  will-change: opacity;
+}
+:root[data-ui="poster"] .wm-clouds > img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64vmax;
+  translate: -50% -50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}

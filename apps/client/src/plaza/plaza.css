@@ -692,10 +692,11 @@
   min-width: 3ch;
   text-align: left;
 }
+/* Never cut by its own box: that is as low as its letters, and took the foot
+   of their ink edge ("quanh đài phun nước", 30 Dec 2026). The pill is as wide
+   as its words. */
 .plaza-layer .pz-event small {
   margin-left: auto;
-  min-width: 0;
-  overflow: hidden;
   white-space: nowrap;
 }
 .plaza-layer .pz-clock {

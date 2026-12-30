@@ -269,7 +269,7 @@ export class RaidPlayer {
           scene = w.__game.scene.getScene("arena"),
           { zoom } = scene.cameras.main,
           screen = scene.scale.width * scene.scale.height;
-        const pictures = s.pictureCover ?? 0;
+        let pictures = s.pictureCover ?? 0;
         const sight = scene.cameras.main.worldView,
           wide: number[] = [];
         for (const o of scene.children.list) {

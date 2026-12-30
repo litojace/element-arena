@@ -12,7 +12,12 @@
 import { lowGraphics } from "../../../graphics-quality";
 import { reducedMotion } from "../../../reduced-motion";
 import { stopId, type TrailStop } from "../world-model";
-import { playArrival, stageBefore, type ArrivalScene } from "./trail-arrival";
+import {
+  arrivalStart,
+  playArrival,
+  stageBefore,
+  type ArrivalScene,
+} from "./trail-arrival";
 import {
   centredOffset,
   fitTrailHeight,
@@ -26,6 +31,10 @@ import { hasTurned } from "./trail-turns";
 import { coverWithBefore } from "./trail-turning";
 import { TRAIL_RATES } from "./trail-view";
 import { wayLayout } from "./trail-way";
+
+/** Coming down on the trail (world-flight.ts), the view glides on to its stop
+ *  from this much of a screen off, in this long. */
+const APPROACH = { share: 0.3, ms: 1100 };
 
 export interface TrailMount {
   readonly chapter: string;
@@ -49,6 +58,9 @@ export function mountTrail(
     /** How much of the view's right side the card covers (read on a
      *  resize only, never in a frame). */
     cover?: () => number;
+    /** The player is still on the way here, through the clouds: resolves once
+     *  they part. The news waits for it. */
+    arrive?: Promise<void>;
   },
 ): TrailMount {
   const layout = wayLayout(o.stops, o.chapter);
@@ -103,27 +115,37 @@ export function mountTrail(
         markUnder(pan.offset);
         if (measured) return;
         measured = true;
-        const at = Math.max(0, ids.indexOf(o.picked ?? ""));
-        pan.jump(
-          centredOffset(
-            layout.spots[at]?.[0] ?? 0,
-            h,
-            pan.viewW,
-            layout.width,
-            pan.fullW,
-          ),
+        const at = scene
+          ? arrivalStart(scene)
+          : Math.max(0, ids.indexOf(o.picked ?? ""));
+        const opensAt = centredOffset(
+          layout.spots[at]?.[0] ?? 0,
+          h,
+          pan.viewW,
+          layout.width,
+          pan.fullW,
         );
+        pan.jump(o.arrive && !still() ? approachFrom(opensAt) : opensAt);
         // The painting shows once decoded (never ink before it), then the
         // news plays.
-        void pictures.then(() => {
+        void pictures.then(async () => {
           root.classList.remove("is-loading");
           draw();
+          if (o.arrive) {
+            void pan.glide(opensAt, APPROACH.ms);
+            await o.arrive;
+          }
           if (scene) void playArrival(scene).finally(settle);
           else settle();
         });
       },
     },
   );
+  /** From further back along the road, or from ahead where it starts. */
+  function approachFrom(offset: number) {
+    const run = APPROACH.share * pan.viewW;
+    return offset + run <= 0 ? offset + run : offset - run;
+  }
   /**
    * How far each stop's box (disc and stars) reaches below its spot, in
    * pixels at the current size: from layout boxes, not the screen, since
