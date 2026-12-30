@@ -90,28 +90,17 @@ export function paceOf(
   return { x: (b.x - a.x) / (to - from), y: (b.y - a.y) / (to - from) };
 }
 
-/** A tail that goes through `moves`, its tip `sway(t)` degrees up with a step
- *  or a mood, all of it a moment late. `stands`: where its bearer is, if it
- *  goes about. */
-export function movedTail(
-  moves: readonly TailMove[],
+/** What `told` says, its tip a moment late, and how that tip goes, for its
+ *  fire to feel. `stands`: where its bearer is, if it goes about. */
+export function livingTail(
+  told: (t: number) => TailPose,
   t: number,
   {
-    sway,
     cuts,
     stands,
-  }: {
-    sway?: (t: number) => number;
-    cuts?: readonly number[];
-    stands?: (t: number) => Point;
-  } = {},
+  }: { cuts?: readonly number[]; stands?: (t: number) => Point } = {},
 ): TailPose {
-  const held = (at: number) =>
-    lateTail(
-      (then) => swung(tailThrough(moves, then), sway?.(then) ?? 0),
-      at,
-      cuts,
-    );
+  const held = (at: number) => lateTail(told, at, cuts);
   return {
     ...held(t),
     goes: {
@@ -120,3 +109,22 @@ export function movedTail(
     },
   };
 }
+/** A tail that goes through `moves`, its tip `sway(t)` degrees up with a step
+ *  or a mood, as `livingTail` has it. */
+export const movedTail = (
+  moves: readonly TailMove[],
+  t: number,
+  {
+    sway,
+    ...where
+  }: {
+    sway?: (t: number) => number;
+    cuts?: readonly number[];
+    stands?: (t: number) => Point;
+  } = {},
+): TailPose =>
+  livingTail(
+    (then) => swung(tailThrough(moves, then), sway?.(then) ?? 0),
+    t,
+    where,
+  );

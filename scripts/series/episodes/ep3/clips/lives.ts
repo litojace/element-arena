@@ -1,0 +1,174 @@
+/**
+ * Nobody stands like a cut-out: over whatever a clip has somebody do, its
+ * weight goes slowly from foot to foot, and all that is soft on it comes
+ * after: ears, scarf, wings and tail, a moment late and a little too far. Its
+ * fire feels how its tail goes. For every clip alike, from the clip's own
+ * poses, so that no shot has to ask for it (the owner, 30 Dec: "cứng").
+ */
+import type { CharacterId } from "@arena/shared";
+import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
+import { acted, type Acted } from "../../../engine/acted";
+import { lagsBehind, type Spring } from "../../../engine/spring-lag";
+import { RIG_TALL } from "../../../engine/studio";
+import { hasTail } from "../../../engine/tail-art";
+import type { TailPose } from "../../../engine/tail-chain";
+import { livingTail, swung } from "../../../engine/tail-moves";
+import type { Actor } from "../cast/roof-actors";
+
+type Who = readonly Actor[];
+/** How a tail that nobody tells anything is held. */
+export type OwnBends = (
+  id: CharacterId,
+  facing: Actor["facing"],
+) => readonly number[];
+
+const EARS: Spring = { swings: 13, dies: 0.32 },
+  CLOTH: Spring = { swings: 9, dies: 0.38 },
+  TAIL: Spring = { swings: 6.5, dies: 0.4 };
+
+/** Each to its own time, or four side by side go like one. */
+const OWN_TIME: Partial<Record<CharacterId, { pace: number; from: number }>> = {
+  voltkit: { pace: 0.41, from: 0 },
+  pyranda: { pace: 0.27, from: 1.9 },
+  mossloth: { pace: 0.16, from: 3.1 },
+  coilemur: { pace: 0.33, from: 4.4 },
+};
+const TURN = 2 * Math.PI;
+/** Its weight, from -1 on one foot to 1 on the other, never at a beat. */
+function weightOf(id: CharacterId, t: number) {
+  const { pace, from } = OWN_TIME[id] ?? { pace: 0.3, from: 0 };
+  return (
+    0.72 * Math.sin(TURN * pace * t + from) +
+    0.28 * Math.sin(TURN * pace * 1.63 * t + 2 * from)
+  );
+}
+/** How far it leans over that foot, in radians; the head stays behind by so much
+ *  of it. Sitting, less. */
+const LEANS = 0.028,
+  HEAD_STAYS = 0.75,
+  SITTING = 0.55;
+/** Off the floor nobody stands on a foot. */
+const IN_THE_AIR = 0.05;
+const steady = (it: Actor) => {
+  if (!it.rides && it.at.up > IN_THE_AIR) return 0;
+  return it.tilt ? 0 : it.sits ? SITTING : 1;
+};
+
+/** So far ears and cloth give, in radians for each radian and each rig unit of
+ *  what carries them, and at most. */
+const EAR = { turn: 1, side: 0.022, down: 0.022, most: 0.2, long: 0.09 },
+  /** With the box between them they can't. */
+  EAR_BY_BOX = 0.35,
+  HANGS = { turn: 0.9, side: 0.03, down: 0.018, most: 0.22 };
+/** A tail's tip, in degrees up. */
+const TIP = { side: 1.6, down: 2.2, turn: 55, most: 30, sways: 5 };
+
+/** Less and less the nearer to `most`: nothing soft stops dead. */
+const givesWay = (by: number, most: number) => most * Math.tanh(by / most);
+
+type Moment = Acted & { it: Actor };
+function momentOf(it: Actor): Moment {
+  const own = acted(it.act, it.facing);
+  return {
+    ...own,
+    it,
+    x: own.x + it.at.x * RIG_TALL,
+    y: own.y - it.at.up * RIG_TALL,
+    leans: own.leans + ((it.tilt ?? 0) * Math.PI) / 180,
+  };
+}
+
+/** `whoAt` tells who is there at any moment, as the clip has it. */
+export function withLife(
+  whoAt: (t: number) => Who,
+  t: number,
+  ownBends: OwnBends,
+): Who {
+  const told = new Map<number, Map<CharacterId, Moment>>(),
+    /** (Nothing is known from before the clip.) */
+    all = (then: number) => {
+      const at = Math.max(0, Math.round(then * 240) / 240),
+        known = told.get(at);
+      if (known) return known;
+      const made = new Map(whoAt(at).map((it) => [it.id, momentOf(it)]));
+      told.set(at, made);
+      return made;
+    };
+  return whoAt(t).map((it) => {
+    const now = momentOf(it),
+      // (One who comes in, or turns round, brings nothing along.)
+      at = (then: number) => {
+        const was = all(then).get(it.id);
+        return was && was.it.facing === it.facing ? was : now;
+      };
+    return { ...it, act: actOf(it, t, at), ...tailOfIt(it, t, at, ownBends) };
+  });
+}
+
+function actOf(it: Actor, t: number, at: (t: number) => Moment) {
+  const lag = (what: (m: Moment) => number, spring: Spring) =>
+      lagsBehind((then) => what(at(then)), t, spring),
+    weight = weightOf(it.id, t) * steady(it),
+    late = weightOf(it.id, t - 0.22) * steady(it),
+    ears = {
+      turn: lag((m) => m.leans + m.nods, EARS),
+      side: lag((m) => m.x, EARS),
+      down: lag((m) => m.y, EARS),
+    },
+    cloth = {
+      turn: lag((m) => m.leans, CLOTH),
+      side: lag((m) => m.x, CLOTH),
+      down: lag((m) => m.y, CLOTH),
+    };
+  return (s: MoveStage) => {
+    it.act?.(s);
+    s.spin(LEANS * weight);
+    s.p.head.rotation -= HEAD_STAYS * LEANS * late;
+    const loose = it.box?.onHead ? EAR_BY_BOX : 1;
+    s.p.ears.rotation +=
+      loose * givesWay(EAR.turn * ears.turn + EAR.side * ears.side, EAR.most);
+    // (Down goes the head, and the ears are still up there: longer.)
+    s.p.ears.scaleY *= 1 - loose * givesWay(EAR.down * ears.down, EAR.long);
+    // What hangs from the neck swings the other way than what stands up.
+    const swings = givesWay(
+      HANGS.turn * cloth.turn - HANGS.side * cloth.side,
+      HANGS.most,
+    );
+    s.p.scarf.rotation += swings;
+    s.p.wings.rotation += 0.6 * swings;
+    s.p.wings.scaleY *= 1 + givesWay(HANGS.down * cloth.down, EAR.long);
+  };
+}
+
+function tailOfIt(
+  it: Actor,
+  t: number,
+  at: (t: number) => Moment,
+  ownBends: OwnBends,
+): Pick<Actor, "tail"> {
+  if (!hasTail(it.id) || it.without?.includes("tail")) return {};
+  const poseAt = (then: number): TailPose => {
+      const { tail } = at(then).it;
+      // (Poses told in other numbers of bends can't follow each other.)
+      return tail && tail.bends.length === (it.tail ?? tail).bends.length
+        ? tail
+        : (it.tail ?? { bends: ownBends(it.id, it.facing) });
+    },
+    { from } = OWN_TIME[it.id] ?? { from: 0 },
+    ahead = it.facing === "right" ? 1 : -1,
+    toldAt = (then: number): TailPose => {
+      const lag = (what: (m: Moment) => number) =>
+          lagsBehind((s) => what(at(s)), then, TAIL),
+        flung =
+          TIP.side * ahead * lag((m) => m.x) -
+          TIP.down * lag((m) => m.y) +
+          TIP.turn * ahead * lag((m) => m.leans);
+      return swung(
+        poseAt(then),
+        givesWay(flung, TIP.most) +
+          TIP.sways * Math.sin(1.7 * then + from) +
+          0.4 * TIP.sways * Math.sin(3.1 * then + 2 * from),
+      );
+    };
+  return { tail: livingTail(toldAt, t) };
+}

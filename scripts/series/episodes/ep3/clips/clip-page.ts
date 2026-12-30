@@ -12,6 +12,7 @@ import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
 import { SCENERY } from "../scenery/all";
 import { CLIPS } from "./all";
 import { unnamedInClip } from "./named-faces";
+import { withLife } from "./lives";
 import { withPaces } from "./paces";
 
 /** What its still needs and what the clip adds. */
@@ -85,6 +86,18 @@ export async function openClip(fonts: FontUrls, number: number) {
   let last: number | undefined,
     present: readonly Actor[] = still.who,
     seenBy = shot.lens;
+  /** As the clip has them, with the life that all have alike. */
+  const livingAt = (t: number) => {
+    const tails = stage.actors.studio.tails!,
+      told = (at: number) => moves(at, still, ready).who;
+    return withPaces(
+      (at) =>
+        at === t
+          ? withLife(told, t, (id, facing) => tails.ownBends(id, facing))
+          : told(at),
+      t,
+    );
+  };
   return {
     seconds,
     /** Whose arm ends in sight in the picture drawn last. */
@@ -97,7 +110,8 @@ export async function openClip(fonts: FontUrls, number: number) {
     onHeads: () => stage.actors.onHeads(present),
     /** Only stands them there at `t`, with no picture: for checks. */
     stands(t: number) {
-      const { who = still.who, lens = shot.lens } = moves(t, still, ready);
+      const { lens = shot.lens } = moves(t, still, ready),
+        who = livingAt(t);
       seenBy = lens;
       if (last === undefined) stage.actors.settle(who);
       const since = t - (last ?? t);
@@ -109,7 +123,7 @@ export async function openClip(fonts: FontUrls, number: number) {
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
       const { state, ...moved } = moves(t, still, ready),
-        who = withPaces((at) => moves(at, still, ready).who, t),
+        who = livingAt(t),
         { tails } = stage.actors.studio;
       if (last === undefined) stage.actors.settle(who);
       const since = t - (last ?? t);

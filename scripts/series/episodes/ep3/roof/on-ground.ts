@@ -63,7 +63,8 @@ export function onGround(
     }),
     {
       ...upright(lens, art, { ...laid, foot: mirrorsFrom }),
-      ground: { who, sole, floor, lifted },
+      // (Under a blanket nobody sees how it stands.)
+      ground: foot === undefined ? { who, sole, floor, lifted } : undefined,
     },
   ];
   return { pieces, foot: mirrorsFrom };

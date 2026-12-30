@@ -145,29 +145,43 @@ const placed = (it: Actor): Placed => {
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };
 /** On its own sheet, in pixels a second, y down. */
-const streamsBack = (pace: Actor["pace"]): Pick<TailPose, "goes"> =>
+const streamsBack = (
+  pace: Actor["pace"],
+  own = { x: 0, y: 0 },
+): Pick<TailPose, "goes"> =>
   pace
     ? {
         goes: {
-          own: { x: 0, y: 0 },
+          own,
           body: { x: pace.right * SHEET.dense, y: -pace.up * SHEET.dense },
         },
       }
     : {};
+/** What is on its sheet and stands or lies on the floor by itself, maybe nearer
+ *  to us than its feet: its tail, and a box that isn't on its head. */
 const trailOf = ({ behind = [], before = [] }: Actor) =>
   [...behind, ...before].filter(isTrailing);
-const withoutTrail = ({ behind = [], before = [], ...it }: Actor): Actor => ({
+const heldBy = ({ box }: Actor) => (box && !box.onHead ? box : undefined);
+const hasMore = (it: Actor) => !!heldBy(it) || trailOf(it).length > 0;
+const itselfAlone = ({ behind = [], before = [], ...it }: Actor): Actor => ({
   ...it,
+  box: heldBy(it) ? undefined : it.box,
   behind: behind.filter((draw) => !isTrailing(draw)),
   before: before.filter((draw) => !isTrailing(draw)),
 });
+/** So near the floor, in heights, that lies or stands on it. */
+const ON_FLOOR = 0.09;
 const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
   ...{ down: "front", up: "back", left: "left", right: "right" },
 };
 /** A whole sheet as a drawing in cm, about the figure's middle. */
-const MIDDLE = 0.5;
+export const FIGURE_MIDDLE = 0.5;
 const asArt = (canvas: HTMLCanvasElement): Picture => ({
-  ...{ canvas, x: (-SHEET.wide / 2) * CM, y: (MIDDLE - SHEET.foot) * CM },
+  ...{
+    canvas,
+    x: (-SHEET.wide / 2) * CM,
+    y: (FIGURE_MIDDLE - SHEET.foot) * CM,
+  },
   ...{ w: SHEET.wide * CM, h: SHEET.high * CM },
 });
 
@@ -192,7 +206,7 @@ export async function createRoofActors(
         flame: newCanvas(...SIZE),
         nearer: newCanvas(...SIZE),
         feet: newCanvas(...SIZE),
-        trail: newCanvas(...SIZE),
+        more: newCanvas(...SIZE),
       },
     ]),
   );
@@ -217,24 +231,27 @@ export async function createRoofActors(
   /** Whoever a scene tells nothing of its tail holds it as the game does. */
   const withItsTail = (it: Actor): Actor => {
     if (!hasTail(it.id)) return it;
-    const tail = it.tail ?? {
+    const tail: TailPose = it.tail ?? {
       bends: studio.tails!.ownBends(it.id, it.facing),
     };
-    return { ...it, tail: { ...tail, ...streamsBack(it.pace) } };
+    return {
+      ...it,
+      tail: { ...tail, ...streamsBack(it.pace, tail.goes?.own) },
+    };
   };
 
+  const drawsBox = (p: Placed, held: HeldBox | HungBox) =>
+    "from" in held
+      ? drawsHungBox(box, studio, p, held)
+      : drawsHeldBox(box, p, held);
   function drawFigureOf(it: Actor, p: Placed, t: number) {
     const view = SPRIG_VIEWS[it.facing],
       leaves = (behind: boolean) => {
         if (it.leaves && sprig?.behind(view) === behind)
           sprig.draw(c, t, studio, p, view, 1);
       },
-      held = it.box && !it.box.onHead ? it.box : undefined,
-      hugs =
-        held &&
-        ("from" in held
-          ? drawsHungBox(box, studio, p, held)
-          : drawsHeldBox(box, p, held));
+      held = heldBy(it),
+      hugs = held && drawsBox(p, held);
     for (const draw of it.behind ?? []) draw({ c, studio, arms, p });
     leaves(true);
     drawFigure(studio, arms, p, held?.before ? undefined : hugs);
@@ -264,19 +281,26 @@ export async function createRoofActors(
     for (const pose of p.arms ?? []) layArm(studio, arms, p, pose);
     c.globalCompositeOperation = "source-over";
   }
-  /** Its feet's line and, where its tail lies nearer to us on the floor than
-   *  they are, the tail's own. */
+  /** Its feet's line and, where its tail or its box is on the floor nearer to
+   *  us than they are, the line of that. */
   function linesOf(it: Actor, lifted: number) {
-    if (!trailOf(it).length) return {};
-    const { feet, trail } = sheets.get(it.id)!,
-      lineOf = ({ canvas }: typeof feet) =>
-        contactNow(asArt(canvas), it.tilt ?? 0, touching(lifted)),
-      [contact, lies] = [lineOf(feet), lineOf(trail)];
-    return { contact, lies: lies.lowest > contact.lowest ? lies : undefined };
+    if (!hasMore(it)) return {};
+    const { feet, more } = sheets.get(it.id)!,
+      turn = it.tilt ?? 0,
+      contact = contactNow(asArt(feet.canvas), turn, touching(lifted)),
+      lies = contactNow(asArt(more.canvas), turn, 1),
+      up = lifted + FIGURE_MIDDLE - lies.lowest;
+    return {
+      contact,
+      lies:
+        lies.lowest > contact.lowest && Math.abs(up) < ON_FLOOR
+          ? lies
+          : undefined,
+    };
   }
   function pieces(it: Actor, lens: Lens): Piece[] {
     const { figure, flame, nearer } = sheets.get(it.id)!,
-      middle = { ...it.at, up: it.at.up + MIDDLE },
+      middle = { ...it.at, up: it.at.up + FIGURE_MIDDLE },
       burns = firesOf(it.id).length > 0,
       own = mix(DULL, 1, Math.min(1, it.glows ?? 1)),
       floor = it.rides ? it.at.up : 0,
@@ -339,13 +363,14 @@ export async function createRoofActors(
       figures.draw(t, posing(all));
       const carried = all.flatMap((it) => {
         const p = placed(it),
-          { figure, flame, nearer, feet, trail } = sheets.get(it.id)!;
+          { figure, flame, nearer, feet, more } = sheets.get(it.id)!;
         keep(figure, () => drawFigureOf(it, p, t));
-        const trails = trailOf(it);
-        if (trails.length) {
-          keep(feet, () => drawFigureOf(withoutTrail(it), p, t));
-          keep(trail, () => {
-            for (const draw of trails) draw({ c, studio, arms, p });
+        if (hasMore(it)) {
+          keep(feet, () => drawFigureOf(itselfAlone(it), p, t));
+          keep(more, () => {
+            const held = heldBy(it);
+            if (held) drawsBox(p, held)(c);
+            for (const draw of trailOf(it)) draw({ c, studio, arms, p });
           });
         }
         if (it.nearer)
@@ -368,6 +393,9 @@ export async function createRoofActors(
             .flatMap((it) => pieces(it, lens));
       return { on: where(false), riding: where(true), carried };
     },
+    /** Of those just stood there: one as it is on its own, in cm about its
+     *  middle, that `FIGURE_MIDDLE` over its feet: for what throws a shadow. */
+    pictureOf: (id: CharacterId) => asArt(sheets.get(id)!.figure.canvas),
     /** Of those just stood there: whose arm ends in sight, away from it. */
     armsThatEnd: (actors: readonly Actor[]) =>
       actors.map(withItsTail).flatMap((it) => {
