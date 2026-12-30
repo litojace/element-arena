@@ -62,26 +62,15 @@ const goOn = (
     w.__push();
   }, next);
 
-/** The camera has come to rest: it moves in as a fight opens, and the same
- * picture has another share of the screen's pixels at each zoom on the way. */
-const cameraRests = async (page: Page) => {
-  const zoom = () =>
-    page.evaluate(
-      () => (window as any).__battle.scene.getScene("arena").cameras.main.zoom,
-    );
-  await expect
-    .poll(async () => {
-      const before = await zoom();
-      await page.waitForTimeout(250);
-      return Math.abs((await zoom()) - before);
-    }, "the camera still moves")
-    .toBeLessThan(0.0005);
-};
+/** The zoom every look is taken at. The camera moves in as a fight opens, and
+ * the same picture has another share of the screen's pixels at each zoom on
+ * the way: waiting for it to rest was not enough on a slow machine, which can
+ * draw no frame between two readings (30 Dec 2026). */
+const LOOK_ZOOM = 1;
 /** A clump of the hedge put on the court, as it comes out on the screen. */
-const clump = async (page: Page) => {
-  await cameraRests(page);
-  return page.evaluate(
-    async ({ root }) => {
+const clump = (page: Page) =>
+  page.evaluate(
+    async ({ root, zoom }) => {
       const { gardenPictures } = await import(
           `/@fs${root}/apps/client/src/ultimate-fx/garden-pictures.ts`
         ),
@@ -89,10 +78,12 @@ const clump = async (page: Page) => {
         scene = game.scene.getScene("arena"),
         { renderer } = game,
         { gl } = renderer,
-        { midPoint, zoom } = scene.cameras.main,
+        camera = scene.cameras.main,
+        { midPoint, zoom: before } = camera,
         made: string[] = [],
         note = (key: string) => made.push(key);
       game.textures.on("addtexture", note);
+      camera.setZoom(zoom).preRender();
       const g = scene.add.graphics().setDepth(1000);
       // Nothing of the court behind it, which may have moved on.
       g.fillStyle(0xffffff, 1).fillRect(
@@ -117,6 +108,7 @@ const clump = async (page: Page) => {
         pixels,
       );
       g.destroy();
+      camera.setZoom(before);
       game.textures.off("addtexture", note);
       let green = 0;
       for (let i = 0; i < pixels.length; i += 4)
@@ -127,9 +119,8 @@ const clump = async (page: Page) => {
           green++;
       return { green: green / (side * side), made };
     },
-    { root: process.cwd() },
+    { root: process.cwd(), zoom: LOOK_ZOOM },
   );
-};
 
 test("a garden's pictures are there from the start, in the next match, and after the graphics card has lost them", async ({
   page,
