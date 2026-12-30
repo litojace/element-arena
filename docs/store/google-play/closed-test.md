@@ -6,8 +6,8 @@ may differ a little.
 
 ## Before you start
 
-- The Terms and privacy pull request (#2074) is merged, and these two pages open
-  with the right name and date:
+- Done on December 30, 2026: the Terms and privacy pull request (#2074) is
+  merged, and these two pages are live:
   <https://play.tussletails.com/terms.html> and
   <https://play.tussletails.com/privacy.html>.
 - Play Console's **Dashboard** shows the app's setup finished
@@ -18,12 +18,13 @@ may differ a little.
 
 ## The build
 
-GitHub builds it after the merge. Its version code is the number of that Android
-run, so it isn't known yet: **higher than 200**, and higher than any code
-uploaded before. The session gives you the exact run and code, after checking
-that the run includes #2074. Below, `CODE` stands for that number.
+**Version 1.2, version code 205:**
+[Android run 205](https://github.com/litojace/element-arena/actions/runs/52822431831),
+built from #2074's merge (d8a124c79) and signed with the upload key. It asks for
+the Terms and leaves the unopened story out. GitHub keeps the file until
+March 30, 2027.
 
-Code 200 has no Terms panel: don't use it for this test.
+Codes 204 and lower have no Terms panel: don't use them for this test.
 
 1. Open the run's link → **Artifacts** → download `tussletails-release-aab`.
 2. Unzip it. You need the file ending in `.aab`, not `.apk`.
@@ -33,7 +34,7 @@ Code 200 has no Terms panel: don't use it for this test.
 **Release name** (only you see it; 50 characters at most):
 
 ```
-1.2 (CODE) closed test 1
+1.2 (205) closed test 1
 ```
 
 **Release notes** (keep both tag lines):
@@ -59,7 +60,7 @@ Welcome to the TussleTails test!
    20 Google account emails, **Save**, and tick the list. Add a feedback email
    or web address if it asks, then **Save**.
 5. **Releases** tab → **Create new release** → **Upload** the `.aab`. Check that
-   it shows `CODE` and version 1.2.
+   it shows 205 and version 1.2.
 6. Paste the release name and notes → **Next**.
 7. Read what it lists. An **error** stops you: send a screenshot. Send a
    **warning** too, before you go on.
