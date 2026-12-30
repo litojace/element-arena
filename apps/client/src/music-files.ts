@@ -9,18 +9,17 @@ import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
 import { DECODES, type DecodeLine } from "./music/decode-line";
-import { pvpSong, type PvpSong } from "./music/pvp-song";
+import { isHubSong, placeOf, songOf, type Song } from "./music/song-turns";
 
 /**
  * The soundtrack: ten recordings, one file per theme
- * (PvP has four, taking turns: music/pvp-song.ts),
+ * (a place with several takes turns: music/song-turns.ts),
  * played through Web Audio (audio.ts). There is no other music: until a
  * theme's recording is decoded, the music is quiet (owner, 9 Dec: the
  * synthesized tunes that stood in are gone). docs/music.md, "The
  * recordings", has how each was cut and levelled.
  */
-/** The Lobby's song plays across the hub, the Plaza included. */
-export type BackgroundTheme = "lobby" | PvpSong | "raid" | "spire";
+export type BackgroundTheme = Song;
 export type ResultTheme = "victory" | "defeat" | "draw";
 export type MusicTheme = BackgroundTheme | ResultTheme;
 export function isResultTheme(theme: MusicTheme): theme is ResultTheme {
@@ -62,15 +61,15 @@ export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
  * behind its loading screen.
  */
 export const warmOrder = (): MusicTheme[] => [
-  "lobby",
-  pvpSong(),
+  songOf("lobby"),
+  songOf("pvp"),
   "victory",
   "defeat",
   "draw",
 ];
 /** A PvP song, raid or spire: one of them is kept decoded at a time. */
 function isBattleTheme(theme: MusicTheme) {
-  return theme !== "lobby" && !isResultTheme(theme);
+  return !!placeOf(theme) && !isHubSong(theme);
 }
 /** Downloads a recording; null turns the recordings off (no music). */
 export type MusicFetcher = ((url: string) => Promise<ArrayBuffer>) | null;

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { existsSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { basename, resolve } from "node:path";
 import { AudioManager } from "../../apps/client/src/audio";
 import {
   MUSIC_TRACKS,
@@ -10,15 +10,16 @@ import {
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 import { matchMusic } from "../../apps/client/src/battle-music";
 import {
-  forgetPvpTurn,
-  PVP_SONGS,
-  pvpSong,
-} from "../../apps/client/src/music/pvp-song";
+  forgetTurns,
+  placeOf,
+  songOf,
+  SONGS,
+} from "../../apps/client/src/music/song-turns";
 import { SONG_FILE } from "../../apps/client/src/music/song-cache";
 import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
 
-const BACKGROUNDS = ["lobby", ...PVP_SONGS, "raid", "spire"] as const;
+const BACKGROUNDS = Object.values(SONGS).flat();
 const RESULTS = ["victory", "defeat", "draw"] as const;
 
 describe("the recordings", () => {
@@ -42,8 +43,15 @@ describe("the recordings", () => {
     for (const theme of Object.keys(MUSIC_TRACKS))
       for (const hash of ["CwXXjqLN", "CLc2SV_k", "DTWO6-jx"])
         expect(`/assets/${theme}-${hash}.m4a`).toMatch(SONG_FILE);
-    for (const sound of ["story-lap-Dp_duIyh", "match-CBSDfXo3", "raider-x"])
-      expect(`/assets/${sound}.m4a`).not.toMatch(SONG_FILE);
+    const sounds = readdirSync(resolve(__dirname, "../../apps/client/src"), {
+      recursive: true,
+      encoding: "utf8",
+    }).filter((file) => /\.m4a$/.test(file) && !/^music\W/.test(file));
+    expect(sounds.length).toBeGreaterThan(100);
+    for (const sound of sounds)
+      expect(`/assets/${basename(sound, ".m4a")}-CwXXjqLN.m4a`).not.toMatch(
+        SONG_FILE,
+      );
   });
   it("fetches a match's battle track and endings from its room", () => {
     const room = (raid?: object) => ({ raid }) as unknown as Snapshot;
@@ -160,7 +168,7 @@ async function flush() {
 }
 let page: EventTarget & { hidden: boolean };
 beforeEach(() => {
-  forgetPvpTurn();
+  forgetTurns();
   vi.useFakeTimers();
   contexts = [];
   decodable = true;
@@ -500,8 +508,8 @@ describe("playing the recordings", () => {
     audio.setTheme(duel());
     expect(playing(ctx)).toContain("pvp-alt");
     // The next visit goes on from there.
-    forgetPvpTurn();
-    expect(pvpSong()).toBe("pvp-alt");
+    forgetTurns();
+    expect(songOf("pvp")).toBe("pvp-alt");
     audio.setTheme("draw");
     audio.setTheme("lobby");
     expect(duel()).toBe("pvp-funk");
@@ -526,10 +534,55 @@ describe("playing the recordings", () => {
       audio.setTheme(song);
       audio.setTheme("victory");
       audio.setTheme("lobby");
-      await net.finish(pvpSong());
+      await net.finish(songOf("pvp"));
     }
     const round = ["pvp", "pvp-alt", "pvp-funk", "pvp-hero"];
     expect(heard).toEqual([...round, ...round]);
+  });
+  it("takes the turns of any place given a second song: the Lobby's each visit, a raid's each raid", async () => {
+    // As a second song in the list would make them.
+    const songs = SONGS as unknown as Record<string, string[]>;
+    const before = { lobby: songs.lobby, raid: songs.raid };
+    // Files the test already has, so that they load.
+    songs.lobby = ["lobby", "spire"];
+    songs.raid = ["raid", "pvp-hero"];
+    songs.spire = [];
+    songs.pvp = ["pvp"];
+    const all = {
+      spire: ["spire"],
+      pvp: [...BACKGROUNDS].filter((s) => /^pvp/.test(s)),
+    };
+    try {
+      const saved = new Map<string, string>();
+      vi.stubGlobal("localStorage", {
+        getItem: (key: string) => saved.get(key) ?? null,
+        setItem: (key: string, value: string) => void saved.set(key, value),
+      });
+      const { audio, net } = manager();
+      const raid = () => matchMusic({ raid: {} } as unknown as Snapshot)[0];
+      for (const theme of warmOrder()) await net.finish(theme);
+      expect(raid()).toBe("raid");
+      audio.setTheme(raid());
+      audio.setTheme("victory");
+      audio.setTheme(songOf("lobby"));
+      expect(raid()).toBe("pvp-hero");
+      // PvP's turn is its own.
+      expect(songOf("pvp")).toBe("pvp");
+      // The Lobby keeps its song all visit, also after a result opened
+      // straight from the hub; the next visit has the other.
+      audio.setTheme("draw");
+      audio.setTheme(songOf("lobby"));
+      expect(songOf("lobby")).toBe("lobby");
+      forgetTurns();
+      expect(songOf("lobby")).toBe("spire");
+      expect(placeOf("spire")).toBe("lobby");
+      expect(raid()).toBe("pvp-hero");
+      const next = manager();
+      expect(next.net.fetched("spire")).toBe(1);
+      expect(next.net.fetched("lobby")).toBe(0);
+    } finally {
+      Object.assign(songs, before, all);
+    }
   });
   it("carries on from the turn a device saved, and starts the round again from a song it doesn't know", () => {
     const saved = (song: string | null) => {
@@ -537,8 +590,8 @@ describe("playing the recordings", () => {
         getItem: (key: string) => (key === "arena-pvp-song" ? song : null),
         setItem: vi.fn(),
       });
-      forgetPvpTurn();
-      return pvpSong();
+      forgetTurns();
+      return songOf("pvp");
     };
     // What the two-song builds saved.
     expect(saved("pvp")).toBe("pvp");

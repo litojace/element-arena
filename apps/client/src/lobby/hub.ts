@@ -1,3 +1,4 @@
+import { songOf } from "../music/song-turns";
 import { dismissToast, toastBox } from "../app/toast";
 import { maybeShowPremiere, premiereUp } from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
@@ -361,7 +362,7 @@ export function renderGate() {
   const key = `gate:${status}:${invite ?? ""}:${title ?? ""}`;
   if (screen === key) return;
   setScreen(key);
-  audio.setTheme("lobby");
+  audio.setTheme(songOf("lobby"));
   pwa.sync();
   touch.reset();
   document.body.classList.remove(
