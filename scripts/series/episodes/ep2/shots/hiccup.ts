@@ -9,7 +9,7 @@ import { createStreet, LATER, type StreetView } from "../bakery/street";
  *  writes. */
 const ROOF: StreetView = { x: 270, y: 646, zoom: 2.02 };
 /** When it comes, in seconds of the shot. */
-export const HICCUPS_AT = 0.5;
+export const HICCUPS_AT = 0.3;
 /** The lamp by the door feels it: a hair, and it comes to rest. */
 const lampAt = (age: number) =>
   age <= 0 ? 0 : 0.07 * Math.exp(-age * 1.6) * Math.sin(age * 9);

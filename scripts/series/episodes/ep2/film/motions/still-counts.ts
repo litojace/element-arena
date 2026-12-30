@@ -20,7 +20,8 @@ import {
 } from "../../shots/still-counts";
 import { HANGS, SLIPS, STUCK, warmLight } from "../../shots/spoon-in-beam";
 import type { Change, Motion } from "../motion";
-import { armsThrough, walks } from "../moves";
+import { armsThrough, shutFrom, walks } from "../moves";
+import { theShot } from "../../plan/timed";
 
 const STICKS = 0.17;
 const sticks: Motion = {
@@ -235,6 +236,25 @@ const lastStep: Motion = {
 const ROCKS = { from: 0.05, slides: 0.42, out: 0.6 } as const,
   /** Units a second, every second. */
   GRAVITY = 9;
+/** The bubble has it: how high over where it hangs then, and in how many
+ *  seconds the honey takes its speed. */
+const SOAKS = { by: 0.15, in: 0.05 } as const;
+const OUT_OF = middleOfStuck(STUCK, HANGS, IN_THE_WOOD);
+/** From the beam to the bubble, in seconds. */
+const FALLS_FOR = Math.sqrt((2 * (OUT_OF.up - CAUGHT.up - SOAKS.by)) / GRAVITY);
+/** Free in the air, `age` seconds after it is out: faster and faster, over 42
+ *  and 42b alike, once round on its way. */
+const spoonFalls = (age: number): { at: Place; turn: number } => {
+  const k = age / FALLS_FOR;
+  return {
+    at: {
+      x: mix(OUT_OF.x, CAUGHT.x, k),
+      y: mix(OUT_OF.y, CAUGHT.y, k),
+      up: OUT_OF.up - (GRAVITY / 2) * age ** 2,
+    },
+    turn: mix(HANGS, TURNS.caught - 360, k),
+  };
+};
 const comesOut: Motion = {
   nears: 0,
   scene({ t }, _, { stuck, spoon, hole }) {
@@ -244,17 +264,11 @@ const comesOut: Motion = {
         SLIPS.by +
         (IN_THE_WOOD - SLIPS.by) * ease(t, ROCKS.slides, ROCKS.out) ** 2,
       falls = Math.max(0, t - ROCKS.out),
-      middle = middleOfStuck(STUCK, HANGS, IN_THE_WOOD);
+      { at, turn: turned } = spoonFalls(falls);
     return {
       things: [
         ...(falls
-          ? [
-              hole(STUCK),
-              spoon(
-                { ...middle, up: middle.up - (GRAVITY / 2) * falls ** 2 },
-                HANGS - 160 * falls,
-              ),
-            ]
+          ? [hole(STUCK), spoon(at, turned)]
           : [stuck(STUCK, turn, pulled)]),
         warmLight(),
       ],
@@ -266,20 +280,21 @@ const comesOut: Motion = {
   },
 };
 
-/** Down past the lamps, and into the bubble. */
-const FALLS = { high: 1.9, caught: 0.5, ends: 1.5 } as const;
+/** On from where 42 left it, down past the lamps, and into the bubble. */
+const BEFORE_42B = theShot(42).lasts - ROCKS.out;
+const FALLS = { caught: FALLS_FOR - BEFORE_42B, ends: 1.5 } as const;
 /** How far it still sinks in a second, once it is caught. */
 const CREEPS = 0.12;
 function spoonCaught(t: number): { at: Place; turn: number } {
-  const k = clamp(t / FALLS.caught),
-    slow = Math.max(0, t - FALLS.caught),
+  if (t < FALLS.caught) return spoonFalls(BEFORE_42B + t);
+  const slow = t - FALLS.caught,
     round = slow / (FALLS.ends - FALLS.caught);
   return {
     at: {
       ...CAUGHT,
-      up: CAUGHT.up + FALLS.high * (1 - k ** 1.6) - CREEPS * slow,
+      up: CAUGHT.up + SOAKS.by * Math.exp(-slow / SOAKS.in) - CREEPS * slow,
     },
-    turn: mix(TURNS.caught, TURNS.on, round) + 130 * (1 - k),
+    turn: mix(TURNS.caught, TURNS.on, round),
   };
 }
 const catchesIt: Motion = {
@@ -327,7 +342,12 @@ function spoonSinks(t: number): { at: Place; turn: number } {
 }
 /** Once it lies there Cindrake is up, and off to it; Voltkit, who sits by it,
  *  sees that. */
-const SETS_OFF = { up: 2.4, goes: 2.5, to: { x: 0.2, y: 3.1 } } as const,
+const SETS_OFF = {
+    turns: 2.3,
+    up: 2.4,
+    goes: 2.5,
+    to: { x: 0.2, y: 3.1 },
+  } as const,
   SEES_IT = 2.46;
 const CROSS = { mood: "determined", gaze: undefined } as const;
 function setsOff(t: number, lasts: number): Change {
@@ -351,9 +371,12 @@ function setsOff(t: number, lasts: number): Change {
       const low = 1 - ease(t, up, up + 0.16);
       s.squash(1 + 0.08 * low, 1 - 0.2 * low);
       leansBack(s, -8);
+      s.shut(shutInTurn(t));
     },
   };
 }
+/** It gets up and turns behind shut eyes. */
+const shutInTurn = (t: number) => shutFrom(t, SETS_OFF.turns, SETS_OFF.up);
 const sinks: Motion = {
   who({ t, lasts }) {
     const k = clamp(t / CLONK),
@@ -368,6 +391,14 @@ const sinks: Motion = {
         s.shut(0.05 * bump(t, CLONK + 0.02, CLONK + 0.2));
       },
     });
+    const waits = looks(0.05),
+      turnsAway = (at: number): Change => ({
+        ...waits,
+        act(s) {
+          waits.act(s);
+          s.shut(shutInTurn(at));
+        },
+      });
     return {
       ...{ pyranda: looks(0), mossloth: looks(0.09) },
       voltkit:
@@ -386,7 +417,7 @@ const sinks: Motion = {
                 earsBack(s, 0.5 * ease(t, SEES_IT, SEES_IT + 0.14));
               },
             },
-      cindrake: t < SETS_OFF.up ? looks(0.05) : setsOff(t, lasts),
+      cindrake: t < SETS_OFF.up ? turnsAway(t) : setsOff(t, lasts),
     };
   },
   scene({ t }, _, ready) {

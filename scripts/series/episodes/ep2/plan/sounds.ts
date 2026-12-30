@@ -191,15 +191,15 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   42: [["the spoon creaks loose", 0.05, 0.6, "beside"]],
   42.5: [
-    ["Sloth Time: a bubble swells", 0.1, 1.5, "beside"],
-    ["a whistle sinks with it", 0.2, 1.5, "under"],
+    ["Sloth Time: a bubble swells", 0.25, 1.5, "beside"],
+    ["a whistle sinks with it", 0.35, 1.5, "under"],
   ],
   43: [
     ["the bubble hums lower and lower", 0, 2, "under"],
     ["spoon on tile: clonk, one small bounce", 2, 2.6, "front"],
     ["Cindrake is up and off: soft paws", 2.4, 2.7, "far"],
   ],
-  43.5: [["the chimney hiccups: a soft hollow pof", 0.4, 1, "beside"]],
+  43.5: [["the chimney hiccups: a soft hollow pof", 0.3, 0.9, "beside"]],
   44: [
     ["spoon snatched off the tile", 0, 0.2, "under"],
     ["flame roars up twice as tall", 0.3, 2.6, "under"],
@@ -457,7 +457,7 @@ export const SILENCE: Readonly<Record<number, string>> = {
   32: "the chase drops to a hush for 1.2 s before …Which one?",
   40: "no music under Was I brave?: only the iron ticks",
   43: "0.4 s of nothing after the clonk: nobody moves",
-  43.5: "the clonk is cut dead; nothing but the night for half a second, before and after the pof",
+  43.5: "the clonk is cut dead; nothing but the night before and after the pof",
   49: "the tune holds its breath for 1.2 s before Pyranda?",
   50: "0.6 s after …It was melting.",
   53: "bare room tone from here",

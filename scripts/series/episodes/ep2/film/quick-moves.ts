@@ -29,8 +29,8 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
     to: 0.7,
     why: "leaps over the box, and grabs it",
   },
-  { shot: 25, who: "voltkit", from: 0, to: 0.7, why: "runs in, hop by hop" },
-  { shot: 25, who: "voltkit", from: 1.1, to: 1.5, why: "lands" },
+  { shot: 25, who: "voltkit", from: 0, to: 1, why: "runs in, and leaps" },
+  { shot: 25, who: "voltkit", from: 0.9, to: 1.35, why: "lands" },
   {
     shot: 27,
     who: "cindrake",
@@ -45,6 +45,7 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
     to: 1.35,
     why: "its lightning leaves",
   },
+  { shot: 26, who: "pyranda", from: 0.1, to: 0.35, why: "throws the bag" },
   { shot: 27, who: "voltkit", from: 0.15, to: 0.45, why: "breathes in" },
   {
     ...{ shot: 15, who: "voltkit", from: 1.3, to: 1.8 },
