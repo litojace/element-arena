@@ -18,6 +18,8 @@ The owner's two checks (December 29, 2026, PT), gone through for episodes 1 to 4
 - **Fine:** Mossloth's small shout. It never shouts in these four films, and a sloth that opens its mouth two thirds is in character.
 - "Beaten" has no brows and is deadpan: for jokes only, not for grief.
 
+**Second round** (`d3d99c1c9`): the taller shout is a shout now, also on a phone: yes. Sad and ashamed with the small arch: from the front very good. From the side it is sulky rather than cross; the lowered lid does that, not the mouth. Nothing more to draw. The rule for the films: **who is sad or pleading in profile wears "worried" (the open eye), or turns its face to us.**
+
 "Surprised", "gentle" and "normal" still smile: a frightened face must not wear them.
 
 ## Episode 1
