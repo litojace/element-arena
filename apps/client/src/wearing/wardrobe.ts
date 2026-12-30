@@ -169,5 +169,5 @@ export class Wardrobe {
 }
 
 /** Why a piece didn't go on, for the player. */
-export const wearLine = (error: unknown) =>
+const wearLine = (error: unknown) =>
   problemLine(error, "wearing", t("fighters.toast.failed"));

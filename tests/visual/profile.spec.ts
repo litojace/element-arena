@@ -605,6 +605,10 @@ test("titles wear on a tap, a refusal says why; a guest can save their account",
     await panel.locator('.pf-title-chip[data-profile-title=""]').click();
     await expect(panel.locator(".pf-title-chip.is-on")).toHaveText("No title");
     await expect(panel.locator(".pf-card-title")).toHaveCount(0);
+    // Saved, so it is what a refusal goes back to.
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__titleCalls.at(-1)))
+      .toBe("");
     await page.evaluate(() => ((window as any).__refuseTitle = true));
     await panel.locator(".pf-title-chip", { hasText: "Pupil" }).click();
     await expect(panel.locator(".pf-status")).toHaveText(

@@ -85,7 +85,7 @@ import {
 import { focusForTyping } from "./screen-pin";
 import type { WearPiece } from "../../../packages/shared/src/wearing";
 import { AccountNews } from "./wearing/account-news";
-import { Wardrobe, wearLine } from "./wearing/wardrobe";
+import { Wardrobe } from "./wearing/wardrobe";
 import { isQuietRefresh } from "./session-refresh";
 import { curtainCovers, waitForServer } from "./server-connection";
 import {
@@ -1270,7 +1270,7 @@ export class AccountUI {
    */
   private async wearOne(piece: WearPiece, now = false) {
     const [refused] = await this.wardrobe.wear([piece], { now });
-    if (refused) throw new Error(wearLine(refused.error));
+    if (refused) throw refused.error;
   }
   private async loadSavedFighter(version: number) {
     const picks = this.fighterPicks;
