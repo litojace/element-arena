@@ -3,7 +3,15 @@ import type { MusicCue, Stretch } from "../engine/scene";
 import { KITCHEN_PIECES } from "./music-kitchen";
 import { SCORED_PIECES } from "./score/pieces";
 import { playSuspense } from "./suspense";
-import { NOTES, once, RINGS_OUT, song, type Played, type Time } from "./tune";
+import {
+  NOTES,
+  once,
+  paceToEndAt,
+  RINGS_OUT,
+  song,
+  type Played,
+  type Time,
+} from "./tune";
 
 /** The way home: down to the note the tune is about. */
 const HOME = [3, 7, 5, 0] as const;
@@ -68,8 +76,12 @@ const PIECES: Record<string, (time: Time) => Played> = {
       [12, 15, 14, 12],
       { pace: 0.6, loud: 0.7, rings: 1.1 },
     ),
+  // Its last note falls where the picture says (`lands`), if it says so.
   "slow-fall": (time) =>
-    once(time, [15, 12, 10, 3], { pace: 2.16, string: 0, bell: 3 }),
+    once(time, [15, 12, 10, 3], {
+      pace: time.marks?.lands ? paceToEndAt(time.marks.lands) : 2.16,
+      ...{ string: 0, bell: 3 },
+    }),
   lullaby: (time) =>
     song(time, 2.9, [NOTES], NOT_HOME, {
       pace: 1.35,

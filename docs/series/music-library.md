@@ -154,7 +154,7 @@ the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 | 58.9–66.8   | Chase, 0                                       | The box torn off, the first race                                           | dead; the flour bursts at 67.2                        |
 | 74.8–80.7   | Chase, 12.63                                   | The second race                                                            | dead; "...Which one?" is bare                         |
 | 82.6–91.2   | Chase, 20.92                                   | "THERE'S ONLY ONE!", the throw                                             | its end hit at 90.1, the chestnut at its highest      |
-| 102.1–104.6 | ours                                           | Sloth Time                                                                 | the clonk                                             |
+| 102.1–104.2 | ours                                           | Sloth Time                                                                 | the clonk, in its last note's place                   |
 | 109.6–124.1 | Everyday, 1.5                                  | After the sniff; a beat on the plop (114.6)                                | dead on "A MONTH ago!", where the tune would enter    |
 | 130.3–136.3 | Everyday, 24, softer                           | A shady guy                                                                | sinks like a stopping tape, 1.5 s                     |
 | 144.4–149.0 | our ink tune; under it, to 150.3, the dread    | Ink on the wall, the lamps die                                             | with the lamps                                        |
@@ -175,7 +175,7 @@ are out, and the steps lie lower, since the figure is those steps.
 - **51.4–58.9 the knocks** (54.0, 54.5, 54.9, 55.2), "...Angry butter."
 - 66.8–74.8 the flour, the footprints: a clue; the sneeze.
 - 91.2–102.1 "Was I brave?" and "...Still counts."
-- 104.6–109.6 the clonk, the chimney, "My OVEN!"
+- 104.2–109.6 the clonk, the chimney, "My OVEN!"
 - **124.1–130.3 shots 49 and 50:** the question and "...It was melting."
 - 136.3–144.4 "Way too many arms.", and Cindrake sees something.
 - **150.3–160.0 the lamps are out:** two whispers, the chalk.

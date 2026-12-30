@@ -90,6 +90,7 @@ function cueOf({ piece, from, to, ...it }: Music): MusicCue[] {
       ...(it.holds && {
         holds: { from: timeOf(it.holds[0]), to: timeOf(it.holds[1]) },
       }),
+      ...(it.lands && { marks: { lands: timeOf(it.lands) } }),
     },
   ];
 }

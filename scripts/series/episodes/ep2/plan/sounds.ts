@@ -336,6 +336,8 @@ export interface Music extends Span {
   ringsOut?: true;
   /** It drops to almost nothing for so long. */
   holds?: readonly [Moment, Moment];
+  /** Where a falling tune lands: its last note's place. */
+  lands?: Moment;
   comes: string;
   goes: string;
 }
@@ -387,7 +389,7 @@ export const MUSIC: readonly Music[] = [
   {
     what: "Sloth Time: the tune, falling slowly, as in episode 1",
     ...{ piece: "slow-fall", from: 42.5, to: 43, level: "under" },
-    ...{ starts: [42.5, 0.6], ends: [43, 2] },
+    ...{ starts: [42.5, 0.6], ends: [43, 1.6], lands: [43, 1.6] },
     ...{
       comes: "with the bubble",
       goes: "the clonk comes where its last note would",
