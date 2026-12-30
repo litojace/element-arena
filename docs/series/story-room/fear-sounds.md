@@ -116,15 +116,15 @@ middle of a call at 2:36.5, and **nothing low under it**.
 
 ## Episode 2
 
-| Time          | Music                                                                                                                                  | Begins                                | Grows                                                           | Cut by                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------ |
-| 0:04.6–0:25.8 | The tune on tiptoe, as planned. Its last note, under "…Yes.", a half step low                                                          | as planned                            |                                                                 | nothing                                          |
-| 0:25.8–0:32.5 | Instead of one held note for 9 s: **two low bows, the second a half step up**, a new one after each chop                               | after the first chop                  | a little nearer each time                                       | dead just before "…Spoon.": the joke stands bare |
-| 2:12.8–2:16.7 | **The cooking show sickens:** it slows to half, sinks a whole step like a music box running down, the band drops out, the bell is last | unnoticed, with the second ink line   | by getting less                                                 | it doesn't finish; the last note is missing      |
-| 2:22.5–2:28.8 | **The ink tune**, four bows, about 1.5 s each                                                                                          | as the spoon points past us           | the thin string joins with the ink; each lamp takes a part away | the last lamp                                    |
-| 2:28.8–2:35.6 | **None**                                                                                                                               |                                       |                                                                 |                                                  |
-| 2:35.6–2:38.0 | **The box tune, once**, pace 1.7, music box alone, **the fourth note missing**                                                         | with the lamp over the 8              |                                                                 | "…Number eight." comes where the note should be  |
-| 2:42.6–2:47.2 | Low strings under a still thinner bell; they make room for the eye at 2:45.6                                                           | after the butter line, never under it | to the fullest of the film                                      | the freeze                                       |
+| Time          | Music                                                                                                                                                                   | Begins                                | Grows                                                           | Cut by                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 0:04.6–0:25.8 | The tune on tiptoe, as planned. It stops as Voltkit stops, at the cut to shot 9: the three ticks of its eyes are alone. One low pluck, a half step wrong, after "…Yes." | as planned                            |                                                                 | nothing                                                                                                     |
+| 0:25.8–0:32.5 | Instead of one held note for 9 s: **two low bows, the second a half step up**, a new one after each chop                                                                | after the first chop                  | a little nearer each time                                       | dead just before "…Spoon.": the joke stands bare                                                            |
+| 2:12.8–2:16.7 | **The cooking show sickens:** it slows to half, sinks a whole step like a music box running down, the band drops out, the bell is last                                  | unnoticed, with the second ink line   | by getting less                                                 | it doesn't finish: it ends on the tune's second note (one note short is the box's sign, and only the box's) |
+| 2:22.5–2:28.8 | **The ink tune**, four bows, about 1.5 s each                                                                                                                           | as the spoon points past us           | the thin string joins with the ink; each lamp takes a part away | the last lamp                                                                                               |
+| 2:28.8–2:35.6 | **None**                                                                                                                                                                |                                       |                                                                 |                                                                                                             |
+| 2:35.6–2:38.0 | **The box tune, once**, pace 1.7, music box alone, **the fourth note missing**                                                                                          | with the lamp over the 8              |                                                                 | "…Number eight." comes where the note should be                                                             |
+| 2:42.6–2:47.2 | Low strings under a still thinner bell; they make room for the eye at 2:45.6                                                                                            | after the butter line, never under it | to the fullest of the film                                      | the freeze                                                                                                  |
 
 **Room.** From the first second the lamps hum, very faintly, **on the tune's last note** (about 262 Hz). Nobody notices. Each lamp that dies takes its share, and
 at 2:28.8 everybody notices. While Cindrake jokes, the oven's iron ticks as it cools.
@@ -175,3 +175,36 @@ Seconds of dread, without the end cards, planned:
 
 Always under a third. The first three have about the same amount and differ in how deep it goes; the fourth has
 about ten seconds more.
+
+## Episode 2: the composer's score plan, checked (December 29, 2026, PT)
+
+Read: `docs/series/episode-2-score-plan.md` at `943929036`, against the sounds on ep 2's branch and [the timing](episode-2-timing.md). Nothing heard. Times are seconds inside the shot. **The plan holds.** What the council adds or changes:
+
+| Shot       | Must or should | What                                                                                                                                                                                                     |
+| ---------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| all        | **must**       | The clock must never be taken for the box. No wood block, no wooden stick on something hollow: high, dry, small, a rim or metal. Never four strokes alone, never in the knocks' rhythm                   |
+| 53 to 57   | **must**       | The lamps' hum is back from 53 and stays, barely, under the ink tune. In 57 the lamps' power falls one by one: what was never there can't be missed. Everywhere else under music it may go               |
+| 52         | **must**       | The tune doesn't play under words, and Cindrake speaks from 0.1 to 3.45. First note in the pause between its two sentences, second at 3.5, low, gone by 0.4 of 53. Between them only the figure, limping |
+| 17, 26, 46 | **must**       | Clues: Mossloth's back at the box, the lone chestnut, the line on the wall. No accent, no new player, no stop on them                                                                                    |
+| 9          | agreed         | Music ends at the cut, with the foot. Ticks 0.2, 0.5, 0.8. The grin's _ting_ 2.2, the pluck 2.35, dead before the first chop                                                                             |
+| 36         | should         | The breath before the blast: music out at 0.45, the top of the arc. Then only the nut's sizzle, up to the burst on 37's first frame                                                                      |
+| 38 to 42   | no hole        | See below                                                                                                                                                                                                |
+| 42b, 43    | fine           | The _clonk_ is the tune's fourth note: the spoon plays it, so nothing is missing. It has to fall exactly there                                                                                           |
+| 44         | agreed         | One chord on "OVEN". Flame alone. One sniff at 2.7. The show comes back after it, at 3.1, not on it                                                                                                      |
+| 45         | should         | The whole tune fits: from about 0.9, its last note with the nut's _plop_ on the cake, 1.7                                                                                                                |
+| 48 to 50   | agreed         | The show stops on "A MONTH ago!", as if caught. So 49 opens with the head's creak alone                                                                                                                  |
+| 51         | should         | Back from the first frame, not from the box's set-down: it must be known again before it sickens in 52                                                                                                   |
+| 30 to 36   | should         | Fire 4 dB down, but still louder with each shot. The heels on iron in 33 are not lowered: they are the danger. Nor is the one rap on the lid in 25b                                                      |
+
+**38 to 42, ten seconds without music.** Something small happens all the time, and two lines fill half of it. What makes it a rest and not a hole is that it gets quieter in order:
+
+| Shot     | Sound                                                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 37 to 39 | The iron door's ring dies away over the cuts, gone by 0.4 of 39                                                                          |
+| 38       | _Thunk_ 0.2, the spoon trembles after it, shorter and shorter                                                                            |
+| 39       | Flour rolls in like a breath, 0 to 0.5. _Poof_ 0.5. Mossloth's step 0.9, far. The box in two arms 1.2                                    |
+| 40       | Two small pops, 0.3 and 0.7. Iron ticks: three or four, further and further apart, none on a word. The last at 3.7, after "closed."      |
+| 41       | The last step 0.3. After "...Still counts." nothing at all, 1.8 to 2.1: the film's quietest place outside the dark. Then the spoon slips |
+| 42       | _Crrk_                                                                                                                                   |
+
+No lamps' hum here, and no room tone louder than "barely".
