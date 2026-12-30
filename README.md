@@ -44,6 +44,21 @@ From its kept fight (`kept-fights/`, `retake.ts`); it needs the owner's yes agai
 - **The Plaza, the fishing shot only** (about 12 to 16 s): it shows the pond's old reeds. They were redrawn and moved on
   main (#1982). When 2.0's look is final: the same events, camera and cut; everything else stays as approved.
 
+## Sunbara leaving its bath (#1950, 27 Dec, 9:07 AM PT)
+
+The owner noticed a bot Sunbara walk out of its Warm Spring; #1950 mends the bots. The lead's rule for the refilm: a bots'
+fight with Sunbara from before it is **played again** on the final `claude/game-2-0` head, not only filmed again. Nothing
+starts until the lead says so. Measured in the kept fights (29 Dec):
+
+- **Reel 1 (`1-roster-8/`) is affected.** Its round between four bots was played on 27 Dec, 2:15 AM PT. At 2.7 s Sunbara,
+  nearly out, opens a spring, and from about 3.2 s walks away from it. The spring is never in the picture: Sunbara comes in at
+  about 4.9 s, already away from it. Played again it is another round, with another story and perhaps another winner, so
+  it needs a new pick and the owner's yes.
+- **Sunbara's own (`6-sunbara-7/`) is not.** Its four fights are scripted, not played by bots. One has a spring, and Sunbara
+  stays inside it to the end, close to its rim.
+- **Storm Twins (`storm-twins-3/`) is not:** scripted, played after #1950, and it opens no spring. No other current Reel
+  has a fight with Sunbara.
+
 ## Words changed after the owner said yes
 
 - `tidelotl-5/caption.txt` and `youtube.txt` (28 Dec): the boss is Crabalot in 2.0 (the owner). Ids, folders and file names
