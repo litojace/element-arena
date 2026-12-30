@@ -19,7 +19,7 @@ import {
   SQUEEZED,
 } from "../../cast/push-poses";
 import type { Ready } from "../../clips/clip";
-import { BENCH, CINDRAKE_DRIFTED, onBench } from "../../kitchen-map";
+import { BENCH, CINDRAKE_DRIFTED, DRIFT, onBench } from "../../kitchen-map";
 import { drawEmbers } from "../../kitchen/embers";
 import { drawFlourFalling } from "../../kitchen/flour-burst";
 import { drawGlideStreak } from "../../kitchen/glide-streak";
@@ -31,7 +31,7 @@ import { PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
 import { nearer, type Change, type Motion } from "../motion";
-import { wavers, trucked } from "../moves";
+import { shutFrom, wavers, trucked } from "../moves";
 import {
   shovesAt,
   heaves,
@@ -173,13 +173,17 @@ const magmaLeap: Motion = {
     covers: overFlour({ box: aloneAt(t) }).covers(ready),
     things: [
       ...(t < LEAP.lands ? [ready.box(9, onBench(PUSHED[27]))] : []),
-      ...pushedThings(ready, aloneAt(t)),
+      ...pushedThings(ready, aloneAt(t), t < LEAP.off ? "whole" : "torn"),
     ],
   }),
   over(c, t, { poof }, { lens }) {
     drawEmbers(c, lens, t, {
       at: leapsAt,
       ...{ from: LEAP.off, until: LEAP.lands },
+    });
+    // (Out of the drift: all that lay on its feet goes up with it.)
+    poof(c, lens, { ...DRIFT, up: 0.2 }, t - LEAP.off, {
+      ...{ wide: 1.1, lasts: 0.7 },
     });
     for (const at of COMES_OFF) {
       const was = leapsAt(at);
@@ -204,6 +208,7 @@ const GLIDE = {
 } as const;
 /** Three pictures of its way are its landing: half turned, low. */
 const COMES_ROUND = GLIDE.until - 0.11;
+const shutComingRound = (t: number) => shutFrom(t, COMES_ROUND, GLIDE.until);
 /** Along the bench's front, past Cindrake, then up and round to the box's
  *  other end. */
 const glidesTo =
@@ -270,6 +275,7 @@ const stopTheBox: Motion = {
                     arms: both(SIDE.farReaches, SIDE.reaches),
                   }),
               act(s) {
+                s.shut(shutComingRound(t));
                 if (t > COMES_ROUND) {
                   s.squash(1.08, 0.88);
                   return;
@@ -283,6 +289,7 @@ const stopTheBox: Motion = {
               ...{ ...posed(pose), sways: tailSways(t) },
               legs: trampling(t, pose.legs),
               act(s) {
+                s.shut(shutComingRound(t));
                 s.squash(1 - 0.08 * lands, 1 + 0.06 * lands);
                 resists?.(s);
               },

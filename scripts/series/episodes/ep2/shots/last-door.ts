@@ -17,11 +17,13 @@ import { alongBench, fromFront, skimming } from "../clips/lenses";
 import {
   BOX_FIRST,
   CINDRAKE_STANDS,
+  VOLTKIT_FROZE,
   MOSSLOTH,
   floor,
   onBench,
 } from "../kitchen-map";
 import { STEPPED_BACK } from "./linked";
+import { nearer } from "../film/motion";
 import { posed } from "./posed";
 
 /** From here to the end the box is at Mossloth's back when it knocks. */
@@ -62,10 +64,18 @@ const BEHIND_THE_BOX: readonly Actor[] = [
     ...{ lifted: 0.12, arms: both(FRONT.belly) },
   },
 ];
+/** The knocks, and "...Angry butter." in the same picture. The plank is what it
+ *  is about, and whose moss is beside it: all of that face is in it. */
+const AT_THE_KNOCKS = fromFront(onBench(2.27), {
+  ...{ focal: 4900, aside: 0.8, on: { x: 578, y: 1235 } },
+});
+/** So much nearer the picture comes in 22, and as much again in 23. */
+export const KNOCKS_NEAR = 0.02;
+const STOPPED_AT = onBench(BOX_FIRST.x - 0.55);
 /** At the picture's right edge, only its ear and one mitt in it. */
 const FROZE_TOO: Actor = {
   ...{ id: "voltkit", facing: "down", mood: "surprised", mouth: "small" },
-  ...{ gaze: "left", at: floor(3.5, 1.95), tail: TAILS.low },
+  ...{ gaze: "left", at: VOLTKIT_FROZE, tail: TAILS.low },
   arms: both(FRONT.out, FRONT.hangs),
 };
 
@@ -156,16 +166,12 @@ export const LAST_DOOR = [
     who: [atTheBox(21), mossloth(22)],
   }),
   posed(22, {
-    // (The plank is what it is about, and whose moss is beside it: all of that
-    //  face is in the picture.)
-    lens: fromFront(onBench(2.27), {
-      ...{ focal: 4900, aside: 0.8, on: { x: 578, y: 1235 } },
-    }),
+    lens: AT_THE_KNOCKS,
     ...{ words: KNOCKS, still: 2.2 },
     who: [
       {
         // (Its jaw off the label: it has just stopped.)
-        ...{ ...atTheBox(21), at: onBench(BOX_FIRST.x - 0.55) },
+        ...{ ...atTheBox(21), at: STOPPED_AT },
         act(s) {
           atTheBox(21).act?.(s);
           bows(s, -8);
@@ -176,8 +182,9 @@ export const LAST_DOOR = [
       FROZE_TOO,
     ],
   }),
+  // (No cut: 22 goes on.)
   posed(23, {
-    lens: fromFront(onBench(2.2), { focal: 4650, on: { x: 540, y: 1220 } }),
-    who: [atTheBox(23), mossloth(22)],
+    lens: nearer(AT_THE_KNOCKS, 1 + KNOCKS_NEAR),
+    who: [{ ...atTheBox(23), at: STOPPED_AT }, mossloth(22), FROZE_TOO],
   }),
 ];

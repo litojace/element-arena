@@ -28,7 +28,7 @@ export const SPARK = [
   posed(27, {
     // (As near as sack, bolt and all three go in whole: its shut eyes are read.)
     lens: skimming(floor(0.1, 1.9), {
-      ...{ focal: 2600, on: { x: 550, y: 1240 } },
+      ...{ focal: 2280, on: { x: 524, y: 1240 } },
     }),
     who: [
       { ...headDownOn(PUSHED[27]), tail: OUT_OF_THE_WAY },

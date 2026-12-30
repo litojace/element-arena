@@ -108,8 +108,8 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["one rap of the spoon on the lid", 1.82, 2, "beside"],
   ],
   26: [
-    ["paper bag drops", 0.48, 0.78, "beside"],
-    ["one chestnut rolls and stops", 0.5, 1.05, "beside"],
+    ["paper bag drops", 0.42, 0.72, "beside"],
+    ["one chestnut rolls and stops", 0.74, 1.24, "beside"],
     ["Pyranda backs away: soft paws", 0.3, 1.3, "far"],
   ],
   27: [
@@ -128,7 +128,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   29: [
     ["last flour trickles down", 0, 0.6, "far"],
-    ["sneeze: a puff of flour", 2.1, 2.6, "beside"],
+    ["sneeze: a puff of flour", 2.23, 2.73, "beside"],
   ],
   29.5: [
     ["a flame pops out of the flour: fwp", 0.05, 0.5, "beside"],

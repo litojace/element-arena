@@ -2,6 +2,7 @@
  *  27 and 28. */
 import { arm, both, SIDE } from "../../../../engine/arm-poses";
 import { newCanvas } from "../../../../engine/paint";
+import { tailBetween } from "../../../../engine/tail-moves";
 import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
 import { bows, earsBack, leansBack } from "../../cast/leaning";
@@ -147,7 +148,12 @@ export const sparkDart: Motion = {
           ? {
               // Tipped off the bench, toward us.
               at: { ...onBench(box + 0.5, mix(BENCH.lane, 2.1, thrown)) },
-              ...{ box: undefined, mouth: "eek" as const, tail: TAILS.streams },
+              ...{ box: undefined, mouth: "eek" as const },
+              tail: tailBetween(
+                OUT_OF_THE_WAY,
+                TAILS.streams,
+                clamp(3 * thrown),
+              ),
               mood: "surprised" as const,
               lifted: 0.35 * Math.sin(Math.PI * 0.8 * thrown),
               arms: both(SIDE.farReaches, SIDE.reaches),
@@ -283,8 +289,14 @@ const sweptTo = (t: number): Place => ({
     ) -
     SWEPT.bumps * bump(t, SWEPT.to, SWEPT.to + 0.24),
 });
-/** So far off that both are in the picture until they are swallowed. */
-const seesBoth = (lens: Lens): Lens => trucked(nearer(lens, 0.72), -0.27);
+/** So far off that both are in the picture until they are swallowed; and in the
+ *  white, with the wave, to where the clue is seen from: the eyes are where its
+ *  head was. */
+const GOES_NEAR = { from: 0.5, to: 1.16 } as const;
+function seesBoth(lens: Lens, t: number): Lens {
+  const far = 1 - ease(t, GOES_NEAR.from, GOES_NEAR.to);
+  return trucked(nearer(lens, 1 - 0.28 * far), -0.27 * far);
+}
 /** The burst as old as it is at the cut to the white one. */
 const CUT_AT = 0.5;
 export const allWhite: Motion = {
@@ -296,7 +308,7 @@ export const allWhite: Motion = {
           voltkit: {
             at: sweptTo(t),
             ...{ anew: true, inWhite: 0, floured: undefined, stares: true },
-            ...{ mood: "surprised", mouth: "small", facing: "down" },
+            ...{ mood: "surprised", mouth: "eek", facing: "down" },
             tail: TAILS.low,
             // (Its mitt still says where the sack was.)
             arms: [
@@ -323,8 +335,10 @@ export const allWhite: Motion = {
             act: (s) => s.shut(winksAt(t, [SWEPT.to + 0.04])),
           },
         },
-  scene: ({ t }, still) =>
-    t < WHITE_OUT.all ? { lens: seesBoth(still.lens) } : { things: [] },
+  scene: ({ t }, still) => ({
+    lens: seesBoth(still.lens, t),
+    ...(t < WHITE_OUT.all ? {} : { things: [] }),
+  }),
   over(c, t, { burst }, { lens }) {
     const { comes, all, rolls } = WHITE_OUT;
     if (t < all) {

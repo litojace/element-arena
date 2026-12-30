@@ -32,6 +32,14 @@ const SAID: Readonly<Record<string, Said>> = {
 const MIDDLE: Readonly<Record<string, number>> = {
   ...{ choo: 440, "my-oven": 484 },
 };
+/** Pieces no pause is heard between, each from its own sound on: a sneeze isn't
+ *  read before it comes. */
+const PIECES: Readonly<Record<string, readonly Piece[]>> = {
+  choo: [
+    { text: "Ah... ah...", at: 0 },
+    { text: "CHOO!", at: 1.62 },
+  ],
+};
 /** How long words stay after the last of them is said. */
 const LINGERS = 0.35;
 
@@ -75,16 +83,18 @@ function pagesOf(pieces: readonly Piece[]) {
 }
 export const captionsOf = (lines: readonly Line[]): Caption[] =>
   lines.flatMap((line) =>
-    pagesOf(piecesOf(line)).map((page, i, pages): Caption => {
-      const next = pages[i + 1];
-      return {
-        text: page.map(({ text }) => text).join(" "),
-        from: line.at + page[0].at,
-        to: next
-          ? line.at + next[0].at - (turnsTo(next[0]) ? TURN : 0)
-          : line.until,
-        ...{ y: SAFE.top, x: line.captionX },
-        pieces: page.map(({ text, at }) => ({ text, from: line.at + at })),
-      };
-    }),
+    pagesOf(PIECES[line.id ?? ""] ?? piecesOf(line)).map(
+      (page, i, pages): Caption => {
+        const next = pages[i + 1];
+        return {
+          text: page.map(({ text }) => text).join(" "),
+          from: line.at + page[0].at,
+          to: next
+            ? line.at + next[0].at - (turnsTo(next[0]) ? TURN : 0)
+            : line.until,
+          ...{ y: SAFE.top, x: line.captionX },
+          pieces: page.map(({ text, at }) => ({ text, from: line.at + at })),
+        };
+      },
+    ),
   );

@@ -22,6 +22,7 @@ import { VOLTKIT_LINES, WHITE } from "../cast/voltkit-poses";
 import { fromFront, lookingDown, overThem, skimming } from "../clips/lenses";
 import {
   CINDRAKE_DRIFTED,
+  DRIFT,
   LONE_NUT,
   MOSSLOTH,
   PYRANDA_ALONE,
@@ -99,6 +100,7 @@ export const TOWARD_OVEN = [
         ...{ id: "cindrake", at: onBench(1.28) },
         ...poseIn(CINDRAKE_WITH_THE_BOX, 24),
       },
+      { ...mossloth(22, 0), floured: undefined },
     ],
   }),
   posed(25.5, {
@@ -135,11 +137,11 @@ export const TOWARD_OVEN = [
   posed(29.5, {
     ...overFlour(),
     lens: skimming(floor(0.36, CINDRAKE_DRIFTED.y), {
-      ...{ focal: 3750, up: 0.5, on: { x: 540, y: 1270 } },
+      ...{ focal: 3300, up: 0.5, on: { x: 522, y: 1270 } },
     }),
     things: ({ box, drift }) => [
       box(9, onBench(BOX_HALTS)),
-      drift(floor(CINDRAKE_DRIFTED.x, CINDRAKE_DRIFTED.y + 0.45)),
+      drift(floor(DRIFT.x, DRIFT.y)),
     ],
     who: [
       {

@@ -5,6 +5,7 @@ import type { FallenFlour } from "../kitchen/fallen-flour";
 import type { PushTrack } from "../kitchen/push-track";
 import { mix } from "../../../engine/time";
 import {
+  DRIFT,
   LONE_NUT,
   MOSSLOTH,
   VOLTKIT_FLOURED,
@@ -49,10 +50,16 @@ export const pushedOver = (track: PushTrack, box: number, gone = false) => {
     );
   return { bench: [bench], beforeBench: [beforeBench] };
 };
-/** What of it stands up: the heap before the box, the ridge at Voltkit's heels. */
-export function pushedThings({ pushTrack, ridge }: Ready, box: number) {
+/** What of it stands up: the heap before the box, the ridge at Voltkit's heels,
+ *  and the drift Cindrake leapt out of. */
+export function pushedThings(
+  { pushTrack, ridge, drift }: Ready,
+  box: number,
+  left: "whole" | "torn" = "torn",
+) {
   const marks = pushMarks(box);
   return [
+    drift({ ...DRIFT, up: 0 }, left),
     ...(marks.heap ? [pushTrack(marks).heap] : []),
     ...(marks.heels ? [ridge(heelOf(box), marks.heels.big)] : []),
   ];
@@ -70,8 +77,7 @@ export const overFlour = (
   dusted = FRESH,
 ) => ({
   dusted,
-  // (Torn to bits: its rags behind two heads looked like somebody's ears.)
-  sack: "unseen" as const,
+  sack: "burst" as const,
   covers: ({ flour, pushTrack }: Ready): Covers =>
     flourLies(flour, {
       floor: blownOver ? [] : floorMarks(flour),

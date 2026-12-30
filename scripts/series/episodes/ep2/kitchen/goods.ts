@@ -28,18 +28,20 @@ ${wheatSign(-44)}
 <path d="M-34 -91C-18 -82 18 -82 34 -91" fill="none" stroke="#9c7647" stroke-width="1.1"/>
 <g transform="translate(24 -16) rotate(8)"><path d="M-7 -7H7V6H-7Z" fill="#c79a62" ${ink(1.1)}/><path d="M-9 -4H-5M-9 1H-5M5 -4H9M5 1H9M-3 -9V-5M3 -9V-5M-3 4V8M3 4V8" ${ink(0.9)}/></g>`;
 
-/** The same one when it has burst: its cloth still stands, half empty and
- *  leaning, torn open from its mouth down, in the flour that was in it. */
+/** The same one when it has burst: two flaps of its cloth, fallen open, and the
+ *  heap of flour that was in it. (Low: standing, its rags looked like the ears of
+ *  whoever was before it.) */
 export const burstSack = () => `
-<path d="M-56 0C-48 -13 -34 -18 -18 -20C-4 -24 12 -24 26 -18C40 -14 50 -9 57 0Z" fill="#fbfaf6" ${ink(1.3)}/>
-<path d="M-37 -2C-43 -22 -41 -44 -38 -62L-31 -73L-25 -65L-19 -79L-12 -68L-6 -74L-2 -58L4 -52L7 -66L14 -60L19 -76L25 -63L31 -67L35 -55C40 -36 42 -18 36 -2C20 3 -20 3 -37 -2Z" fill="#d9bd8c" ${ink(1.8)}/>
-<path d="M-38 -62L-31 -73L-25 -65L-19 -79L-12 -68L-6 -74L-2 -58L4 -52L7 -66L14 -60L19 -76L25 -63L31 -67L35 -55C20 -46 12 -45 4 -43C-10 -48 -24 -52 -38 -62Z" fill="#6f4d2c" ${ink(1.3)}/>
-<path d="M-28 -57C-18 -61 -10 -58 -4 -54L4 -47C12 -51 20 -54 28 -55C18 -46 10 -44 4 -41C-8 -46 -18 -50 -28 -57Z" fill="#fffdf6"/>
-<path d="M-37 -2C-43 -22 -41 -44 -38 -62C-33 -42 -34 -18 -26 -.5Z" fill="#f4deb4" opacity=".7"/>
-<path d="M36 -2C42 -18 40 -36 35 -55C29 -38 33 -18 22 0Z" fill="#8a6238" opacity=".4"/>
-<g fill="none" ${ink(1.1)} opacity=".5"><path d="M-27 -50C-30 -34 -25 -20 -28 -5M27 -46C24 -32 29 -18 26 -5"/></g>
-${wheatSign(-23)}
-<path d="M-54 -1C-42 -9 -30 -6 -20 -5C-6 -3 8 -4 22 -5C34 -7 46 -6 55 -1L52 4H-50Z" fill="#fbfaf6"/>`;
+<path d="M-62 0C-54 -12 -40 -21 -24 -26C-8 -33 10 -33 25 -25C42 -19 54 -10 62 0Z" fill="#fbfaf6" ${ink(1.3)}/>
+<path d="M-24 -24C-14 -28 2 -30 14 -27M20 -20C28 -18 36 -13 42 -8" fill="none" stroke="#e2dbe6" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M-52 0C-60 -9 -58 -22 -48 -27C-44 -35 -36 -33 -32 -27C-26 -31 -21 -25 -22 -19C-15 -13 -14 -5 -18 0C-29 3 -41 3 -52 0Z" fill="#d9bd8c" ${ink(1.8)}/>
+<path d="M-48 -27C-44 -35 -36 -33 -32 -27C-26 -31 -21 -25 -22 -19C-29 -22 -39 -23 -48 -27Z" fill="#6f4d2c" ${ink(1.2)}/>
+<path d="M-52 0C-60 -9 -58 -22 -48 -27C-50 -17 -49 -8 -42 1Z" fill="#f4deb4" opacity=".7"/>
+<path d="M-38 -17C-41 -11 -40 -5 -36 -1M-29 -15C-28 -9 -30 -5 -27 -1" fill="none" ${ink(1)} opacity=".5"/>
+<path d="M20 0C15 -7 17 -16 25 -18C28 -25 36 -24 39 -19C46 -21 52 -15 50 -9C54 -6 54 -2 52 0C42 3 30 3 20 0Z" fill="#d9bd8c" ${ink(1.8)}/>
+<path d="M25 -18C28 -25 36 -24 39 -19C46 -21 52 -15 50 -9C42 -13 33 -15 25 -18Z" fill="#6f4d2c" ${ink(1.2)}/>
+<path d="M52 0C54 -2 54 -6 50 -9C46 -5 44 -2 38 1.500Z" fill="#8a6238" opacity=".4"/>
+<path d="M-60 -1C-46 -8 -32 -4 -20 -5C-6 -10 8 -9 20 -5C34 -4 50 -6 62 -1L58 3H-56Z" fill="#fbfaf6"/>`;
 
 /** One of the bench's feet: a square post under a collar, on a block. Whatever
  *  part of it shows past somebody still reads as furniture. */

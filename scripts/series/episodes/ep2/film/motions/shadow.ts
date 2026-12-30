@@ -219,6 +219,8 @@ const marchesOut: Motion = {
             },
             lampUp: BENCH.tall + 0.08,
           },
+          // (It turns behind the cake: nobody sees that.)
+          act: (s) => s.shut(winksAt(t, [SHRINKS])),
         },
       };
     }
@@ -270,7 +272,15 @@ const waves: Motion = {
       k = 1 - ease(t, late - 0.08, late + 0.03) + ease(t, late + 0.2, asks);
     if (t < TURNS_TO_US) {
       const { act, ...came } = poseIn(CINDRAKE_LINES, 13);
-      return { cindrake: { anew: true, ...came, flame: 1.1, act } };
+      return {
+        cindrake: {
+          ...{ anew: true, ...came, flame: 1.1 },
+          act(s) {
+            act?.(s);
+            s.shut(winksAt(t, [TURNS_TO_US]));
+          },
+        },
+      };
     }
     return {
       cindrake: {
@@ -294,6 +304,7 @@ const waves: Motion = {
         // (Its spoon goes with it: over its shoulder, and at us.)
         spoon: { arm: "armL", turn: -34 + 22 * up - 40 * (1 - k) },
         act(s) {
+          s.shut(winksAt(t, [TURNS_TO_US]));
           s.move(0, -2.6 * bump(t, late - 0.04, late + 0.38));
           tilts(s, 6 * ease(t, asks - 0.1, asks + 0.2));
         },

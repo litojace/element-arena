@@ -47,6 +47,20 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
   },
   { shot: 27, who: "voltkit", from: 0.15, to: 0.45, why: "breathes in" },
   {
+    ...{ shot: 15, who: "voltkit", from: 1.3, to: 1.8 },
+    why: "one arm comes down as the other goes out",
+  },
+  {
+    ...{ shot: 16, who: "cindrake", from: 1.35, to: 1.8 },
+    why: "holds its paw out for the box",
+  },
+  { shot: 17, who: "mossloth", from: 0, to: 1.05, why: "walks to its place" },
+  { shot: 19, who: "voltkit", from: 1.05, to: 2.55, why: "trots past" },
+  {
+    ...{ shot: 20, who: "cindrake", from: 2.85, to: 3.45 },
+    why: "throws both arms wide",
+  },
+  {
     ...{ shot: 27, who: "voltkit", from: 1.3, to: 1.75 },
     why: "is thrown back by its own lightning",
   },
@@ -59,8 +73,8 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
   {
     shot: 29,
     who: "voltkit",
-    from: 1.85,
-    to: 2.5,
+    from: 2,
+    to: 2.65,
     why: "sneezes, paws on its belly",
   },
   {

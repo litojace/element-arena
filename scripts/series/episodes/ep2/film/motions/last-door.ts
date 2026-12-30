@@ -6,7 +6,7 @@ import type { Actor } from "../../cast/actors";
 import type { HeldBox } from "../../cast/held-box";
 import { bows, leansBack, tilts } from "../../cast/leaning";
 import { floor, MOSSLOTH } from "../../kitchen-map";
-import { KNOCKS_AT } from "../../shots/last-door";
+import { KNOCKS_AT, KNOCKS_NEAR } from "../../shots/last-door";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, walks, winksAt } from "../moves";
 
@@ -109,11 +109,17 @@ const setsItDown: Motion = {
                 facing: "left",
                 at: floor(comes.along, MOSSLOTH[0].y),
               },
-              ...{ arms: comes.arms, legs: comes.legs, act: comes.act },
+              ...{ arms: comes.arms, legs: comes.legs },
+              act(s) {
+                comes.act(s);
+                s.shut(winksAt(t, [SETS.turns]));
+              },
             }
           : {
-              act: (s) =>
-                s.move(0, -1.2 * bump(t, SETS.turns, SETS.turns + 0.25)),
+              act(s) {
+                s.shut(winksAt(t, [SETS.turns]));
+                s.move(0, -1.2 * bump(t, SETS.turns, SETS.turns + 0.25));
+              },
             },
     };
   },
@@ -143,8 +149,8 @@ const counts: Motion = {
 
 /** Voltkit makes room for the baker: past behind Pyranda, from left to right. */
 const MAKES_ROOM = {
-  start: 1.2,
-  end: 2.2,
+  start: 1.1,
+  end: 2.5,
   from: 2.2,
   to: 4.9,
   y: 1.8,
@@ -156,7 +162,10 @@ const isAnOven: Motion = {
       { y } = MAKES_ROOM,
       way = walks(
         "voltkit",
-        { ...MAKES_ROOM, facing: "right", pace: "march", ramp: 0.1 },
+        {
+          ...{ ...MAKES_ROOM, facing: "right" },
+          ...{ pace: "march", ramp: 0.1, swings: 0.5 },
+        },
         t,
       );
     return {
@@ -242,7 +251,7 @@ const leansIn: Motion = {
 /** Each knock drives the plank out, the next one less. */
 const HARD = [1, 0.8, 0.5, 0.32] as const;
 const knocks: Motion = {
-  nears: 0.05,
+  nears: KNOCKS_NEAR,
   who({ t }, still) {
     const out = KNOCKS_AT.reduce(
         (sum, at, i) => sum + HARD[i] * bump(t, at - 0.02, at + 0.2),
@@ -276,16 +285,19 @@ const knocks: Motion = {
   },
 };
 
+/** (From where 22 leaves it: there is no cut.) */
 const sinksToIt: Motion = {
-  nears: 0.08,
+  nears: KNOCKS_NEAR,
   who: ({ t }) => ({
     cindrake: {
       act(s) {
         const far = 1 - ease(t, 0.1, 0.6);
-        bows(s, -17 * far);
-        leansBack(s, 3 * far);
+        bows(s, -16 * far);
+        s.squash(1 - 0.03 * far, 1 + 0.053 * far);
       },
     },
+    mossloth: { stares: true },
+    voltkit: { stares: true },
   }),
 };
 

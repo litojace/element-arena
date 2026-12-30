@@ -94,6 +94,8 @@ export const BOX_SLIDES: Spot = { x: -0.45, y: BENCH.lane };
 export const BAG: Spot = { x: 3.45, y: 0.8 };
 /** Two steps behind Mossloth's heel, and before it. */
 export const LONE_NUT: Spot = { x: 2.08, y: 2.72 };
+/** Where the knocks stop Voltkit, and it runs from. */
+export const VOLTKIT_FROZE = { x: 3.5, y: 1.95, up: 0 } as const;
 /** Where its spark leaves it; and where the wave of flour then took it. */
 export const VOLTKIT_SHOOTS: Spot = { x: 0.92, y: 1.95 };
 /** And so far back as the sack goes up: the wave finds it there. */
@@ -104,6 +106,8 @@ export const SPOON_LANDS: Spot = { x: LAMPS[5] + 0.12, y: 1.13 };
 export const FLOUR_DRIFT: Spot = { x: 4.6, y: 0.3 };
 /** Where the burst threw Cindrake: on the floor before the bench. */
 export const CINDRAKE_DRIFTED: Spot = { x: 0.72, y: 2.1 };
+/** The drift it is in stands before it. */
+export const DRIFT: Spot = { x: CINDRAKE_DRIFTED.x, y: 2.55 };
 export const PYRANDA_ALONE: Spot = { x: 4.6, y: 2.4 };
 
 /** The ink: along the wall in units, how low each comes, up from the floor, and

@@ -89,6 +89,7 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "...angry butter!",
     pose: {
       ...{ facing: "down", mood: "determined", mouth: "open" },
+      whenQuiet: "grim",
       ...{ gaze: "up-left", stares: true, floured: 1, flame: 1.3 },
       // (It has been in its left paw since the leap over the box.)
       arms: both(hip, RAISED),

@@ -15,13 +15,17 @@ import type { KitchenShot } from "./shot";
 
 /** The sneeze, between a breath in and the still floor. */
 /** (On the sound of it: twice in, then out.) */
-const CHOO = { from: 1.92, to: 2.5 } as const,
+const CHOO = { from: 2.08, to: 2.62 } as const,
   BREATHES_IN = [0.6, 1.4] as const;
 /** The sneeze lays the two leaves on Mossloth's head flat, away from it, and
  *  they come up again; its moss stays as it is. */
 const blows = (t: number) =>
   ease(t, CHOO.from + 0.12, CHOO.from + 0.26) *
   (1 - ease(t, CHOO.from + 0.42, CHOO.from + 0.8));
+/** Where the flour in its nose comes out, in units. */
+const ITS_NOSE = {
+  ...{ x: VOLTKIT_FLOURED.x, y: VOLTKIT_FLOURED.y + 0.3, up: 0.42 },
+} as const;
 /** (The white before it is seen from here too.) */
 export const AT_THE_CLUE = lookingDown(floor(2.1, VOLTKIT_FLOURED.y), {
   ...{ focal: 3130, on: { x: 552, y: 885 } },
@@ -92,8 +96,9 @@ const clue: KitchenShot = {
       ],
     };
   },
-  over(c, t) {
+  over(c, t, { poof }, { lens }) {
     drawFlourFalling(c, t, ease(t, 0.1, 0.6) * (1 - ease(t, 0.7, 2.2)));
+    poof(c, lens, ITS_NOSE, t - CHOO.from - 0.13, { wide: 0.75, lasts: 0.7 });
   },
 };
 export const CHASE: readonly KitchenShot[] = [clue];
