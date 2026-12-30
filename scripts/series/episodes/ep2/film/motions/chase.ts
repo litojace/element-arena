@@ -12,7 +12,11 @@ import {
 import type { ArmPose } from "../../../../engine/arms";
 import type { TailPose } from "../../../../engine/tail-chain";
 import { tuckedLegs } from "../../../../engine/legs";
-import { movedTail, tailThrough } from "../../../../engine/tail-moves";
+import {
+  movedTail,
+  tailBetween,
+  tailThrough,
+} from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix, unsure } from "../../../../engine/time";
 import { CINDRAKE_WITH_THE_BOX } from "../../cast/cindrake-box-poses";
@@ -73,6 +77,11 @@ const bolts: Motion = {
         t < LEAPS.lands
           ? {
               ...{ anew: true, stares: true, box: undefined },
+              tail: tailBetween(
+                tailOf("cindrake", "rests"),
+                TAILS.streams,
+                ready,
+              ),
               facing: over < 0.5 ? "right" : "left",
               at: {
                 ...it.at,
@@ -91,15 +100,25 @@ const bolts: Motion = {
                 ],
                 t,
               ),
-              // (In the paw toward us, whichever way it looks.)
+              // (In the paw toward us, whichever way it looks; it swings round
+              //  under its paw, not past its face.)
               spoon: {
                 arm: "armR",
-                turn: over < 0.5 ? mix(LEANED.spoon!.turn, 60, ready) : -60,
+                turn:
+                  over < 0.5 ? mix(LEANED.spoon!.turn, 60 - 360, ready) : -60,
               },
               act(s) {
                 s.shut(winksAt(t, [0.06, TURNS_OVER_IT]));
-                s.squash(1 + 0.1 * crouches, 1 - 0.14 * crouches);
-                leansBack(s, -16 * (1 - 2 * over) * (over > 0 ? 1 : 0));
+                // (From how 23 left it: there is no cut.)
+                s.squash(
+                  1 + 0.03 * (1 - ready) + 0.1 * crouches,
+                  1 - 0.05 * (1 - ready) - 0.14 * crouches,
+                );
+                bows(s, 12 * (1 - ready));
+                leansBack(
+                  s,
+                  over > 0 ? -16 * (1 - 2 * over) : mix(-4, -16, ready),
+                );
               },
             }
           : {

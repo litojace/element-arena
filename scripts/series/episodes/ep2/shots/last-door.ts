@@ -67,7 +67,7 @@ const BEHIND_THE_BOX: readonly Actor[] = [
  *  the picture only comes a little nearer all the time. The plank is what it is
  *  about, and whose moss is beside it: both of them are whole in it. */
 const AT_THE_KNOCKS = fromFront(onBench(2.27), {
-  ...{ focal: 4400, aside: 0.8, on: { x: 600, y: 1235 } },
+  ...{ focal: 4400, aside: 0.8, on: { x: 618, y: 1235 } },
 });
 /** So much nearer the picture comes in each of these shots. */
 export const KNOCKS_NEAR = 0.02;
