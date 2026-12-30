@@ -36,7 +36,8 @@ import { drawFlames, firesOf, flameLights } from "../../ep2/cast/flames";
 import { lands, type Lens, type Place } from "../../ep2/kitchen/lens";
 import { CM, type Lit } from "../../ep2/kitchen/surfaces";
 import type { Piece } from "../roof/near";
-import { shadowUnder, upright, type Thing } from "../roof/placed-art";
+import { onGround } from "../roof/on-ground";
+import { upright, type Thing } from "../roof/placed-art";
 import { filmLooks } from "./film-looks";
 import {
   drawsHeldBox,
@@ -255,15 +256,17 @@ export async function createRoofActors(
   function pieces(it: Actor, lens: Lens): Piece[] {
     const { figure, flame, nearer } = sheets.get(it.id)!,
       middle = { ...it.at, up: it.at.up + MIDDLE },
-      laid = {
-        ...{ at: middle, layer: it.layer, turn: it.tilt, foot: it.foot },
-        moves: true,
-      },
       burns = firesOf(it.id).length > 0,
-      own = mix(DULL, 1, Math.min(1, it.glows ?? 1));
+      own = mix(DULL, 1, Math.min(1, it.glows ?? 1)),
+      floor = it.rides ? it.at.up : 0,
+      placedAs = { at: middle, layer: it.layer, turn: it.tilt, moves: true };
+    const { pieces, foot } = onGround(lens, asArt(figure.canvas), {
+        ...{ ...placedAs, who: it.id, foot: it.foot, spared: SPARED },
+        ...{ floor, lifted: Math.max(0, it.at.up - floor), shadow: SHADOW },
+      }),
+      laid = { ...placedAs, foot };
     return [
-      shadowUnder(lens, it.at, SHADOW, it.rides ? it.at.up : 0),
-      upright(lens, asArt(figure.canvas), { ...laid, spared: SPARED }),
+      ...pieces,
       ...(burns ? [upright(lens, asArt(flame.canvas), { ...laid, own })] : []),
       ...(it.nearer
         ? [

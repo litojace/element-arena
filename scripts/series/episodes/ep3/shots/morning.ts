@@ -12,6 +12,7 @@ import { asWorn, hatOn } from "../props/hat-on";
 import { oneEyeShut } from "../props/one-eye-shut";
 import type { RoofThings } from "../props/roof-things";
 import { DAWN } from "../roof/night";
+import { resting } from "../roof/on-ground";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import { facing } from "../roof/views";
 import { sleeping } from "./asleep-on-tail";
@@ -102,39 +103,49 @@ export const LET_GO: readonly {
   x: number;
   y: number;
   falls: { up: number; turn: number };
-  lies: { up: number; turn: number };
+  lies: { turn: number };
 }[] = [
   {
     ...{ thing: "bucket", x: 7.62, y: -0.5 },
-    ...{ falls: { up: 0.42, turn: 28 }, lies: { up: 0.15, turn: 97 } },
+    ...{ falls: { up: 0.42, turn: 28 }, lies: { turn: 97 } },
   },
   {
     ...{ thing: "umbrella", x: 7.3, y: -0.6 },
-    ...{ falls: { up: 1.12, turn: -38 }, lies: { up: 0.06, turn: -84 } },
+    ...{ falls: { up: 1.12, turn: -38 }, lies: { turn: -84 } },
   },
   {
     ...{ thing: "spoon", x: 7.72, y: -0.4 },
-    ...{ falls: { up: 0.86, turn: 52 }, lies: { up: 0.03, turn: 84 } },
+    ...{ falls: { up: 0.86, turn: 52 }, lies: { turn: 84 } },
   },
   {
     ...{ thing: "bell", x: 6.72, y: -0.5 },
-    ...{ falls: { up: 1.12, turn: -20 }, lies: { up: 0.07, turn: 12 } },
+    ...{ falls: { up: 1.12, turn: -20 }, lies: { turn: 12 } },
   },
 ];
+/** Under each of them, in cm. */
+export const LET_GO_SHADOW = [40, 24] as const;
 const letGo = (metal: Metal, now: "falls" | "lies"): Thing[] =>
-  LET_GO.map(({ thing, x, y, [now]: { up, turn } }) => (lens) => [
-    shadowUnder(lens, { x, y, up: now === "falls" ? up : 0 }, [40, 24]),
-    upright(lens, metal[thing], { at: { x, y, up }, turn }),
-  ]);
+  LET_GO.map(({ thing, x, y, falls, lies }) => (lens) => {
+    const { [thing]: art } = metal,
+      spot = { x, y };
+    if (now === "lies")
+      return resting(lens, art, {
+        ...{ who: thing, spot, turn: lies.turn, shadow: LET_GO_SHADOW },
+      });
+    const at = { ...spot, up: falls.up };
+    return [
+      shadowUnder(lens, at, LET_GO_SHADOW),
+      upright(lens, art, { at, turn: falls.turn }),
+    ];
+  });
 /** Where it fell as all jumped up, until Voltkit bends for it. */
 export const hatOnFloor =
   (hat: RoofThings["hat"]): Thing =>
-  (lens) => [
-    shadowUnder(lens, { x: 6.1, y: Y + 0.42, up: 0 }, [40, 20]),
-    upright(lens, asWorn(hat), {
-      ...{ at: { x: 6.1, y: Y + 0.45, up: 0.05 }, turn: 78, layer: 3 },
-    }),
-  ];
+  (lens) =>
+    resting(lens, asWorn(hat), {
+      ...{ who: "hat", spot: { x: 6.1, y: Y + 0.45 } },
+      ...{ turn: 78, layer: 3, shadow: [40, 20] },
+    });
 
 export const MORNING_SHOTS: readonly RoofShot[] = [
   {

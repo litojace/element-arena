@@ -15,7 +15,8 @@ import { BOX_SHADOW, boxPicture } from "./cast/the-box";
 import { drawRain } from "./roof/rain";
 import { createRoof } from "./roof/roof";
 import type { RoofState } from "./roof/pieces";
-import { shadowUnder, upright, type Thing } from "./roof/placed-art";
+import { onGround, type Ground } from "./roof/on-ground";
+import type { Thing } from "./roof/placed-art";
 
 /** Where it stands, and how it is turned and tipped there. */
 export interface StandingBox extends Place {
@@ -53,13 +54,14 @@ export async function createRoofStage(
     lighting = createLighting();
   const standingBox =
     (at: StandingBox): Thing =>
-    (lens) => [
-      shadowUnder(lens, at, BOX_SHADOW, at.rides ? at.up : 0),
-      upright(lens, boxPicture(actors.box, at.seen ?? {}), {
-        ...{ at, turn: at.tilt, layer: at.layer },
-      }),
-    ];
-  let rained = RAIN_FROM;
+    (lens) =>
+      onGround(lens, boxPicture(actors.box, at.seen ?? {}), {
+        ...{ who: "box", at, turn: at.tilt, layer: at.layer, moves: true },
+        ...{ floor: at.rides ? at.up : 0, shadow: BOX_SHADOW },
+        lifted: at.rides ? 0 : Math.max(0, at.up),
+      }).pieces;
+  let rained = RAIN_FROM,
+    grounds: Ground[] = [];
   return {
     actors,
     /** So many seconds have passed for the cast and the rain. */
@@ -67,6 +69,8 @@ export async function createRoofStage(
       actors.goesOn(seconds);
       rained += seconds;
     },
+    /** All that was on the floor in the picture drawn last. */
+    grounds: () => grounds,
     /** `since` seconds after it last settled or went on. */
     picture(
       {
@@ -81,17 +85,20 @@ export async function createRoofStage(
       since = 0,
     ) {
       const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
-        { on, riding, carried } = actors.stand(seen, since);
-      roof.draw(c, lighting, lens, state, {
-        on: [
+        { on, riding, carried } = actors.stand(seen, since),
+        standing = [
           on,
           ...things,
           ...(box && !box.rides ? [standingBox(box)] : []),
         ].flatMap((it) => it(lens)),
-        riding: [
+        aboard = [
           ...riding(lens),
           ...(box?.rides ? standingBox(box)(lens) : []),
-        ],
+        ];
+      grounds = [...standing, ...aboard].flatMap((it) => it.ground ?? []);
+      roof.draw(c, lighting, lens, state, {
+        on: standing,
+        riding: aboard,
         carried: [...carried, ...lights],
       });
       drawRain(c, lens, rained + since, state.night.rain);

@@ -1,7 +1,8 @@
 /** Everything of the roof that can move or be carried off, painted once. */
 import type { Place } from "../../ep2/kitchen/lens";
 import { DOORBELL, HOUSE } from "../roof-map";
-import { shadowUnder, upright, type Thing } from "../roof/placed-art";
+import { resting } from "../roof/on-ground";
+import { upright, type Thing } from "../roof/placed-art";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintMug } from "./cocoa";
 import { paintHat } from "./hat-on";
@@ -10,9 +11,8 @@ import { paintStaffThings } from "./staff-things";
 import { paintThickDrop } from "./thick-drop";
 import { paintTowel } from "./towel";
 
-/** Under the bag, in cm, and how high the middle of its drawing is, in units. */
-const BAG_SHADOW = [44, 24] as const,
-  BAG_MIDDLE = 0.13;
+/** Under the bag, in cm. */
+const BAG_SHADOW = [44, 24] as const;
 
 export async function createRoofThings() {
   const [staff, metal, mug, bag, towel, drop, hat] = await Promise.all([
@@ -24,17 +24,16 @@ export async function createRoofThings() {
     paintThickDrop(),
     paintHat(),
   ]);
+  const bagArt = inCm(bag);
   return {
     ...{ staff, metal, mug, towel, drop, hat, bag },
     /** The bag of chestnuts, on the floor or dragged over it. */
     bagOnFloor:
       (at: Place, turn = 0): Thing =>
-      (lens) => [
-        shadowUnder(lens, at, BAG_SHADOW),
-        upright(lens, inCm(bag), {
-          ...{ turn, at: { ...at, up: at.up + BAG_MIDDLE } },
+      (lens) =>
+        resting(lens, bagArt, {
+          ...{ who: "bag", spot: at, turn, shadow: BAG_SHADOW },
         }),
-      ],
     /** By the iron door, before the magnet has it. */
     bellOnWall: (): Thing => (lens) => [
       upright(lens, metal.bell, {

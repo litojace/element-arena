@@ -91,6 +91,8 @@ export async function openClip(fonts: FontUrls, number: number) {
     ends: () => stage.actors.armsThatEnd(present),
     /** Where its lines were when it last stood there. */
     lines: () => stage.actors.lines(present, seenBy),
+    /** All on the floor in the picture drawn last. */
+    grounds: () => stage.grounds(),
     /** What rests on a head in the picture drawn last, and how deep. */
     onHeads: () => stage.actors.onHeads(present),
     /** Only stands them there at `t`, with no picture: for checks. */

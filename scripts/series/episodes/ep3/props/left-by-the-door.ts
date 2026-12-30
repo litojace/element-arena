@@ -2,7 +2,8 @@
  *  there from shot 33 until the lights are out. */
 import type { Picture } from "../../../engine/paint";
 import type { Place } from "../../ep2/kitchen/lens";
-import { shadowUnder, upright, type Thing } from "../roof/placed-art";
+import { resting } from "../roof/on-ground";
+import type { Thing } from "../roof/placed-art";
 import { hotCoals, type Coal } from "./hot-coals";
 
 /** Under Coilemur's feet and before them. */
@@ -16,15 +17,15 @@ export const COALS: readonly Coal[] = [
 ];
 /** Where the mug comes down. */
 export const MUG_LIES: Place = { x: 6.45, y: -0.25, up: 0 };
-/** From the middle of a mug's handle down to its foot, in heights. */
-const MUG_FOOT = 0.116;
-
+/** On the floor, or `at.up` over it as it comes down. Its body is to the
+ *  right of its handle, which is the middle of its drawing. */
 export const mugAt =
   (mug: Picture, at: Place): Thing =>
-  (lens) => [
-    shadowUnder(lens, { ...at, x: at.x + 0.14 }, [30, 14]),
-    upright(lens, mug, { at: { ...at, up: at.up + MUG_FOOT } }),
-  ];
+  (lens) =>
+    resting(lens, mug, {
+      ...{ who: "mug", spot: at, lifted: at.up },
+      ...{ shadow: [30, 14], aside: 0.14 },
+    });
 export const leftByTheDoor = (mug: Picture): Thing[] => [
   hotCoals(COALS, { out: true }),
   mugAt(mug, MUG_LIES),

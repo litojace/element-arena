@@ -9,11 +9,13 @@ import { bows, tilts } from "../../ep2/cast/leaning";
 import { coilTail } from "../props/coil-tail";
 import { hatOn, hatOnItsWay } from "../props/hat-on";
 import type { RoofThings } from "../props/roof-things";
+import { resting, restsAt } from "../roof/on-ground";
 import { shadowUnder, upright, type Thing } from "../roof/placed-art";
 import {
   BOLT_UPRIGHT,
   hatOnFloor,
   LET_GO,
+  LET_GO_SHADOW,
   MORNING_SHOTS,
   QUILT,
   SHAKEN,
@@ -54,22 +56,27 @@ const flying = (metal: Metal, t: number, sways: number): Thing[] =>
         Math.max(0, (t - from.leaves) / (from.lands - from.leaves)),
       ),
       high = falls.up,
+      rests = restsAt(metal[thing], lies.turn),
       hops = 0.05 * bump(t, from.lands, from.lands + 0.16),
       up =
         k < 1
-          ? mix(from.up, lies.up, k) + high * 4 * k * (1 - k) * 0.8
-          : lies.up + hops,
+          ? mix(from.up, rests, k) + high * 4 * k * (1 - k) * 0.8
+          : rests + hops,
       at = {
         x: mix(from.x + (k ? 0 : sways), to.x, k),
         y: mix(0.02, to.y, k),
         up,
       };
+    if (t >= from.lands)
+      return (lens) =>
+        resting(lens, metal[thing], {
+          ...{ who: thing, spot: at, turn: lies.turn, shadow: LET_GO_SHADOW },
+          lifted: hops,
+        });
+    const turn = mix(from.turn, lies.turn + (lies.turn < 0 ? -360 : 360), k);
     return (lens) => [
-      ...(k ? [shadowUnder(lens, at, [40, 24])] : []),
-      upright(lens, metal[thing], {
-        at,
-        turn: mix(from.turn, lies.turn + (lies.turn < 0 ? -360 : 360), k),
-      }),
+      ...(k ? [shadowUnder(lens, at, LET_GO_SHADOW)] : []),
+      upright(lens, metal[thing], { at, turn }),
     ];
   });
 const SHAKES_IT_OFF: Clip = {
