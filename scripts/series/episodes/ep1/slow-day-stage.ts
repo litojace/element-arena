@@ -251,6 +251,8 @@ const asking = (t: number) =>
 const hidden = (t: number): Acting => ({
   facing: "down",
   mouth: "eek",
+  // (Both its paws are down behind the table.)
+  empty: true,
   act(s) {
     s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.015 * unsure(t);
   },
