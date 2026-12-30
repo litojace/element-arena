@@ -61,6 +61,7 @@ import { toast } from "./toast";
 import { turnPushOff } from "../chat/push-setup";
 import { waitForServer } from "../server-connection";
 import type { AccountWiringDeps as Deps } from "../main";
+import { onHidden } from "./lifecycle";
 import { refreshMail } from "./mail-wiring";
 import { newItems, syncNewItems } from "./new-marks-wiring";
 import { refreshFinishedChapters } from "./story-finished-wiring";
@@ -84,6 +85,8 @@ let announcements!: Deps["announcements"],
   roomInvites!: Deps["roomInvites"],
   socket!: Deps["socket"];
 export function bindAccountWiring(deps: Deps) {
+  // Away right after a tap: what was put on is saved all the same.
+  onHidden(() => accountsUI?.wardrobe.leave());
   ({
     announcements,
     audio,
@@ -299,14 +302,14 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
         // Whether the front door still waits on the Terms.
         termsStageNow(),
       ]);
-      // Your den, and the one the server has (accounts.ts chooseDen): only
+      // Your den, and the one the server has (wearing/wardrobe.ts): only
       // the Lobby's stage and what your party is told follow them, so a den
       // tapped in the picker changes those in place. The whole menu drawn
       // again for it was most of the wait between the tap and the den
       // (owner, 9 Dec: switching dens had a delay).
       const dens = JSON.stringify([
         accountsUI?.dens ?? null,
-        accountsUI?.denSaved ?? null,
+        accountsUI?.wardrobe.dens.saved?.den ?? null,
       ]);
       const denChanged = dens !== densShown;
       densShown = dens;
