@@ -665,6 +665,9 @@ test.describe("every trail in a very wide window", () => {
   test("its sky reaches the right edge at the far end", async ({
     page,
   }, info) => {
+    // Eight trails, each photographed whole at 3840 px: CI's renderer has no
+    // GPU and was at the seventh after 90 s (#2113), so about two minutes.
+    test.setTimeout(240_000);
     await openWorld(page);
     for (const { id, order } of STORY_CHAPTERS) {
       await goToTrail(page, order);
