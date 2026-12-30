@@ -2147,7 +2147,7 @@ export class RaidArena extends Arena {
           if (
             p.hp > 0 &&
             !c.hit.has(p.id) &&
-            Math.hypot(p.x - boss.x, p.y - boss.y) < 100
+            Math.hypot(p.x - boss.x, p.y - boss.y) < BOSS.charge.reach
           ) {
             c.hit.add(p.id);
             if (p.character === "terradon") {
