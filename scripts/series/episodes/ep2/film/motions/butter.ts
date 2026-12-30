@@ -36,8 +36,13 @@ import {
   walks,
   winksAt,
 } from "../moves";
+import { theShot } from "../../plan/timed";
 
 const IS_PROUD = poseIn(CINDRAKE_LINES, 46);
+/** So far down the wall the ink is in 46; 47 takes it on from there. */
+const inkIn46 = (t: number, lasts: number) =>
+    mix(0.72, 0.97, ease(t, 0.8, lasts + 0.6)),
+  INK_AFTER_46 = inkIn46(theShot(46).lasts, theShot(46).lasts);
 const beams: Motion = {
   who(m) {
     const { t } = m,
@@ -63,7 +68,7 @@ const beams: Motion = {
   },
   scene: ({ t, lasts }, _, { flour, ink }) => ({
     covers: flourLies(flour, {
-      wall: ink.first(1, mix(0.72, 0.97, ease(t, 0.8, lasts + 0.6))),
+      wall: ink.first(1, inkIn46(t, lasts)),
     }),
   }),
 };
@@ -207,7 +212,7 @@ const patsItself: Motion = {
     lens: lensBetween(IS_PROUD_FROM, still.lens, ease(t, 0, WALKS_IN)),
     // (On from where it was in 46.)
     covers: flourLies(ready.flour, {
-      wall: ready.ink.first(1, ease(t, -4, lasts)),
+      wall: ready.ink.first(1, mix(INK_AFTER_46, 1, ease(t, 0, lasts))),
     }),
     things: [
       ...bagStays(ready),
