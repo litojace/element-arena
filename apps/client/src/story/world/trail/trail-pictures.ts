@@ -69,7 +69,7 @@ function picture(name: string): LayerPicture | undefined {
 }
 
 /** Every file a layer's picture is made of. */
-const filesOf = (layer: LayerPicture | undefined) =>
+export const filesOf = (layer: LayerPicture | undefined) =>
   !layer
     ? []
     : typeof layer === "string"
