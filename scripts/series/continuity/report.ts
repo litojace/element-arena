@@ -20,7 +20,8 @@ function plannedFor(rows: readonly Row[], { who, from, to }: Jump) {
       said(rowOf(rows, to, "end", who)) || said(rowOf(rows, from, "end", who));
   return how ? `\n         the plan: ${how}` : "";
 }
-const shown = (shot: FilmedShot): FilmedShot => ({
+/** A shot with only those who are in its pictures. */
+export const shownOnly = (shot: FilmedShot): FilmedShot => ({
   ...shot,
   start: shownIn(shot.start, shot.views.start, sizeOf),
   end: shownIn(shot.end, shot.views.end, sizeOf),
@@ -29,16 +30,16 @@ interface Asked {
   /** The council's, to hold the film to as well. */
   plan?: { rows: readonly Row[]; map: CouncilMap };
   /** Only who is in a picture counts as seen, not all that is staged. */
-  shownOnly?: boolean;
+  onlyShown?: boolean;
 }
 /** `stretches`: shots in one place and one time that goes on. True if nothing
  *  has to be mended. */
 export function reportCuts(
   stretches: readonly (readonly FilmedShot[])[],
-  { plan, shownOnly }: Asked = {},
+  { plan, onlyShown }: Asked = {},
 ) {
   const jumps = stretches.flatMap((shots) =>
-      jumpsIn(shownOnly ? shots.map(shown) : shots),
+      jumpsIn(onlyShown ? shots.map(shownOnly) : shots),
     ),
     holes = stretches.flatMap((shots) => holesIn(shots, sizeOf)),
     shots = stretches.flat(),

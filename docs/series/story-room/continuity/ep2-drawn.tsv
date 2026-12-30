@@ -164,11 +164,11 @@ shot	at	who	x	y	on	face	eyes
 26	end	mossloth	2.62	1.72	floor	door	surprised
 26	end	bag	3.45	0.80	bench		
 26	end	chestnut	2.08	2.72	floor		
-27	start	cindrake	0.46	1.20	bench	oven	determined, looks down-left in the picture
-27	start	box	-0.09	1.20	bench		
+27	start	cindrake	0.53	1.20	bench	oven	determined, looks down-left in the picture
+27	start	box	-0.02	1.20	bench		
 27	start	spoon			cindrake's left paw		
 27	start	voltkit	0.92	1.95	floor	oven	determined
-27	end	cindrake	0.26	1.91	air	oven	surprised
+27	end	cindrake	0.26	2.10	air	oven	surprised
 27	end	spoon			cindrake's left paw		
 27	end	voltkit	0.92	1.95	floor	oven	surprised
 27	end	box	-0.24	1.20	bench		
@@ -226,13 +226,13 @@ shot	at	who	x	y	on	face	eyes
 36	end	cindrake	-2.32	1.23	bench	sacks	hurt
 36	end	spoon			cindrake's left paw		
 36	end	box	-2.80	1.20	bench		
-36	end	chestnut	-4.00	1.04	air		
+36	end	chestnut	-3.60	1.56	air		
 37	start	cindrake	-2.32	1.23	bench	sacks	hurt
 37	start	spoon			cindrake's left paw		
 37	start	voltkit	-3.35	1.20	bench	door	surprised
-37	start	chestnut	-3.68	1.20	air		
+37	start	chestnut	-4.00	1.38	air		
 37	start	box	-2.80	1.20	bench		
-37	end	cindrake	-1.30	2.75	floor	door	surprised, looks up in the picture
+37	end	cindrake	-1.30	2.91	floor	door	surprised, looks up in the picture
 38	start	spoon	4.62	1.09	air		
 38	end	spoon	4.62	1.13	air		
 39	start	voltkit	4.60	0.30	air	door	surprised

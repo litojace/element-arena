@@ -1,18 +1,13 @@
 /** What the film stages at the first and the last frame of its shots, asked of
  *  its own code in a page (drawn-at.ts). */
-import type { FilmedShot } from "../../../continuity/holes";
 import { viewThrough } from "../../../continuity/lens-view";
+import type { MappedShot } from "../../../continuity/maps/ground";
 import { FPS } from "../../../engine/scene";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { labelOf } from "../plan/shots";
 import { timedShots } from "../plan/timed";
-import type { DrawnAt } from "./drawn-at";
 import { stagedIn } from "./staged";
 
-export interface ReadShot extends FilmedShot {
-  /** The camera at both. */
-  lenses: readonly DrawnAt["lens"][];
-}
 const PLACE = "the kitchen";
 
 /** By their numbers, both included. A shot outside the kitchen lets time pass,
@@ -39,7 +34,7 @@ export async function readStaged(from: number, to: number) {
       ),
     ),
   );
-  const stretches: ReadShot[][] = [[]];
+  const stretches: MappedShot[][] = [[]];
   for (const [i, { number, at, lasts }] of asked.entries()) {
     const [start, end] = frames[i];
     if (!start) {

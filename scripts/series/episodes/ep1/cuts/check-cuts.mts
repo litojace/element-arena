@@ -32,4 +32,4 @@ const places = [...new Set(shots.map(({ views }) => views.start.place))],
   stretches = places.map((place) =>
     shots.filter(({ views }) => views.start.place === place),
   );
-if (!reportCuts(stretches, { shownOnly: true })) process.exitCode = 1;
+if (!reportCuts(stretches, { onlyShown: true })) process.exitCode = 1;

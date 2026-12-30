@@ -1,8 +1,8 @@
 /** What episode 4's stills stage, asked of its own code in a page
  *  (drawn-at.ts): one picture a shot, so a shot begins as it ends. */
-import type { FilmedShot } from "../../../continuity/holes";
 import type { Standing } from "../../../continuity/jumps";
 import { viewThrough } from "../../../continuity/lens-view";
+import type { MappedShot } from "../../../continuity/maps/ground";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { castStaged } from "../../ep3/film/staged-cast";
@@ -39,7 +39,7 @@ export async function readStills() {
         }, moduleUrl("scripts/series/episodes/ep4/cuts/drawn-at.ts")),
       ),
     ),
-    stretches: FilmedShot[][] = [[]];
+    stretches: MappedShot[][] = [[]];
   for (const still of stills) {
     if (NEW_HOUR.has(still.shot) && stretches.at(-1)!.length)
       stretches.push([]);
@@ -48,6 +48,7 @@ export async function readStills() {
     stretches.at(-1)!.push({
       ...{ shot: still.key, from: NO_TIME, to: NO_TIME },
       ...{ start: staged, end: staged, views: { start: view, end: view } },
+      lenses: [still.lens],
     });
   }
   return stretches;

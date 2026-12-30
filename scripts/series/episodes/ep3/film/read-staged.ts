@@ -1,17 +1,12 @@
 /** What the film stages at the first and the last frame of its shots, asked of
  *  its own code in a page (drawn-at.ts). */
-import type { FilmedShot } from "../../../continuity/holes";
 import { viewThrough } from "../../../continuity/lens-view";
+import type { MappedShot } from "../../../continuity/maps/ground";
 import { FPS } from "../../../engine/scene";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { CUT_SHOTS } from "../plan/cut";
-import type { DrawnAt } from "./drawn-at";
 import { stagedIn } from "./staged";
 
-export interface ReadShot extends FilmedShot {
-  /** The camera at both. */
-  lenses: readonly DrawnAt["lens"][];
-}
 /** After these it is another hour, so nothing has to go on. */
 const TIME_PASSES = new Set(["2", "47b"]);
 const PLACE = "the roof";
@@ -38,7 +33,7 @@ export async function readStaged() {
       ),
     ),
   );
-  const stretches: ReadShot[][] = [[]];
+  const stretches: MappedShot[][] = [[]];
   for (const [i, { name, at, lasts }] of CUT_SHOTS.entries()) {
     const [start, end] = frames[i];
     if (TIME_PASSES.has(name)) stretches.push([]);

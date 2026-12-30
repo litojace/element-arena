@@ -13,17 +13,23 @@ that table to itself). Here is the other half: what the film really **draws**.
 | `report.ts`                             | Prints all of these for one film                                                                |
 | `on-map.ts`, `lens-view.ts`, `sizes.ts` | A figure seen by a lens, back on the map; where a lens shows a spot; how big each one is        |
 | `marks-of.ts`, `told-maker.ts`          | Read what is staged without painting it                                                         |
-| `episodes/ep2/plan/draw-ways.mts`       | Episode 2: the same as maps from above, to scale (`ep2-drawn-map.svg`)                          |
+| `maps/`                                 | The same as maps from above, to scale; under each a line a shot with what its picture shows     |
+| `paint-ends.ts`                         | The first and last frame of each shot as pictures, to look at every cut                         |
 
 Each episode has its own reader and its check. It needs that episode's film
 code, so it runs on that episode's branch, and only adds files there:
 
-| Episode | Check                                | What it reads                                                             |
-| ------- | ------------------------------------ | ------------------------------------------------------------------------- |
-| 1       | `episodes/ep1/cuts/check-cuts.mts`   | Draws both ends of each shot (minutes); `--pictures <folder>`             |
-| 2       | `episodes/ep2/film/check-jumps.mts`  | Asks the film's code; `[from] [to] --table --drawn`                       |
-| 3       | `episodes/ep3/film/check-jumps.mts`  | The same, `--table --drawn`; `picture-ends.mts <folder>` paints both ends |
-| 4       | `episodes/ep4/cuts/check-stills.mts` | One still a shot, `--table --drawn`: names what a shot will move too      |
+Each also has its `draw-ways.mts <out.svg> <first-last>…` beside its check
+(episode 2's is in `plan/`; episode 1's, on flat backdrops, is lines only and
+takes no names). The maps drawn so far: `docs/series/story-room/continuity/`,
+`ep<n>-drawn-map.svg`.
+
+| Episode | Check                                | What it reads                                                                                     |
+| ------- | ------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1       | `episodes/ep1/cuts/check-cuts.mts`   | Draws both ends of each shot (minutes); `--pictures <folder>`                                     |
+| 2       | `episodes/ep2/film/check-jumps.mts`  | Asks the film's code; `[from] [to] --table --drawn`; `picture-ends.mts <folder>` paints both ends |
+| 3       | `episodes/ep3/film/check-jumps.mts`  | The same, `--table --drawn`; `picture-ends.mts <folder>` paints both ends                         |
+| 4       | `episodes/ep4/cuts/check-stills.mts` | One still a shot, `--table --drawn`: names what a shot will move too                              |
 
 ```bash
 npx tsx scripts/series/episodes/ep2/film/check-jumps.mts 21 47 \
@@ -31,7 +37,7 @@ npx tsx scripts/series/episodes/ep2/film/check-jumps.mts 21 47 \
 npx tsx scripts/series/episodes/ep2/plan/draw-ways.mts ways.svg 21-26 27-34
 ```
 
-`tests/unit/series-{jumps,holes,told-maker}.test.ts` run anywhere.
+`tests/unit/series-{jumps,holes,maps,told-maker}.test.ts` run anywhere.
 
 - **JUMP**: at a cut, or farther than anybody runs (1.2 heights a second) in the
   time it was out of the shots. **untold**: possible, but nobody saw it.
