@@ -151,7 +151,7 @@ export function openWorldMap(
   let isOpen = true;
   let cards: RegionCard[] = [];
   let trail: TrailMount | undefined;
-  /** Under way between the world and a trail, or the last one flown. */
+  /** Under way between the world and a trail. */
   let flight: Flight | undefined;
   /** The open chapters' trail pictures are in, before any comic's. */
   let trailsPainted: Promise<unknown> = Promise.resolve();
@@ -288,7 +288,7 @@ export function openWorldMap(
     if (!isOpen) return;
     isOpen = false;
     wait.callOff();
-    flight?.cancel();
+    callOffFlight();
     hooks.comesNext?.(null);
     trail?.destroy();
     list?.stop();
@@ -332,13 +332,11 @@ export function openWorldMap(
   /** Between the world and the picked region's trail, through the clouds. */
   const travel = (place: WorldView["place"]) => {
     if (flight?.leaving) return;
-    const from = flight?.depth();
-    flight?.cancel();
-    flight = flyThroughClouds({
+    const mine = (flight = flyThroughClouds({
       layer,
       down: place === "trail",
       pin: `[data-wm-region="${view.region}"]`,
-      from,
+      turning: flight,
       swap() {
         view.place = place;
         view.stop = null;
@@ -347,7 +345,14 @@ export function openWorldMap(
           ? trail?.drawn
           : loadWorldPictures(veiledLands(landStates(cards)));
       },
+    }));
+    void mine.landed.then(() => {
+      if (flight === mine) flight = undefined;
     });
+  };
+  const callOffFlight = () => {
+    flight?.cancel();
+    flight = undefined;
   };
   /** Back inside the screen (the trail to the world), else out. */
   const goBack = () => {
@@ -398,7 +403,7 @@ export function openWorldMap(
     const tab = hit("data-wm-tab");
     if (tab) {
       wait.callOff();
-      flight?.cancel();
+      callOffFlight();
       view.tab = tab as WorldTab;
       return render();
     }

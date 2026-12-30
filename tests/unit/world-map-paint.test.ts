@@ -15,6 +15,7 @@ import {
   veiledLands,
   type LandState,
 } from "../../apps/client/src/story/world/world-painting";
+import { BANKS } from "../../apps/client/src/story/world/flight-path";
 import { WORLD_REGIONS } from "../../apps/client/src/story/world/world-regions";
 
 const places = JSON.parse(readFileSync(`${PAINTED_DIR}world.json`, "utf8"));
@@ -38,6 +39,7 @@ describe("the story's painted world", () => {
       "mist-drift",
       "smoke",
       "glint",
+      ...BANKS.map((bank) => `flight-${bank.picture}`),
       ...Object.keys(places.veils).map((land) => `veil-${land}`),
       ...places.clouds.flatMap((_: unknown, i: number) => [
         `cloud-${i}`,

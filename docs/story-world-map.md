@@ -59,19 +59,48 @@ under the masthead and the card, and the sea goes on in its edge color.
 `world-regions.ts` still holds the first map's places: the comic's night map
 draws from them.
 
+## Into a land and back out
+
+Tapping STAGES (or the picked land again) flies the camera down through
+banks of cloud onto that land's trail; the red Back flies it up again the
+same way (owner, 30 Dec 2026: "làm luôn hiệu ứng animation kết nối với map
+của CÁC MÀN cho mượt và ngầu luôn").
+
+- `flight-path.ts`: the way, as numbers. One camera depth, 0 over the world
+  to 1 at the trail; every cloud and the haze between them follow from it, so
+  the way up is the way down played backward. Halfway, nothing but cloud
+  shows.
+- `world-flight.ts`: flies it. One leg into the clouds (0.56 s), the page
+  changes behind them, one leg out (1 s). The world grows toward the land;
+  pins and stops lift off and drop into place; the trail glides on to its
+  stop (`arrive` in trail-mount.ts), and what is new on it plays only after
+  the landing. The masthead stays.
+- The page it leaves takes no more taps; the Notebook tab calls the flight
+  off, and Back while landing turns it round where it is.
+- It knows nothing of the pictures: a repainted world or trail needs no
+  change here. If a trail's pictures are still loading, the clouds stay
+  closed until they are in (3 s at most).
+- Only transform, translate and opacity. **Reduce motion:** the same clouds,
+  still, fade in and out. **Low graphics:** half as many clouds.
+- The clouds are painted by `scripts/world-map-paint/flight.py` (no render
+  needed, a few seconds).
+
+Tests: `tests/unit/world-flight.test.ts`, `tests/visual/story-flight.spec.ts`.
+
 ## Painting it again
 
 `scripts/world-map-paint/`: `layout.py` (where everything is), `land.py` (the
 ground), `kit.py` (materials, trees), `houses.py`, `props.py` (each land's
 landmarks), `plaza.py`, `roots.py` (the eighth), `puffs.py` (mist), `scene.py` (the
-render), `brush.py` and `paint.py` (pen, light, haze, waves, mist). One sun,
-upper left. Python with `bpy` (Blender 5.3), numpy, scipy, opencv and pillow:
+render), `brush.py` and `paint.py` (pen, light, haze, waves, mist), `flight.py` (the
+clouds the camera flies through). One sun, upper left. Python with `bpy` (Blender 5.3), numpy, scipy, opencv and pillow:
 
 ```bash
 mkdir work && cd work
 python <repo>/scripts/world-map-paint/scene.py 0.5 8    # a look, about 1 minute
 python <repo>/scripts/world-map-paint/scene.py 1.5 20   # the real one, about 6
 python <repo>/scripts/world-map-paint/paint.py          # writes painted/
+python <repo>/scripts/world-map-paint/flight.py         # the flight's clouds
 cp painted/* <repo>/apps/client/src/story/world/painted/
 npx prettier --write apps/client/src/story/world/painted/world.json
 node scripts/world-map-paint/inputs.mjs                 # once you have looked

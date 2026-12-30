@@ -11,6 +11,9 @@
   place-items: center;
   margin: 0;
   container-type: size;
+  /* The picked pin stands over its neighbours, never over what floats on
+     the map (the clouds of story-flight.css). */
+  isolation: isolate;
 }
 /* The part the stops stand in, 20 × 16 (layout.py CORE_W, CORE_H): as large
    as the room beside the card allows. */
@@ -18,6 +21,9 @@
   position: relative;
   width: min(100cqw, 125cqh);
   aspect-ratio: 20 / 16;
+  /* Flown over as it is drawn (world-flight.ts): the picture has no more to
+     show close up, so it is never painted again for it. */
+  will-change: transform;
 }
 /* The picture reaches past the core on every side (scene.py LEFT, TOP,
    PIC_W, PIC_H): under the masthead, the card and the safe areas. Where a

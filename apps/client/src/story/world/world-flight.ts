@@ -35,16 +35,15 @@ const READY_WAIT_MS = 3000;
 const DROP = { from: 0.3, spread: 0.3, ms: 420 };
 
 const PINS = ".ww-pins > *, .wt-view .wm-stop, .wt-token";
-const PANELS = ".wm-card, .wt-chests";
+const PANELS = ".wm-card, .wt-chests, .wm-total";
 
 export interface Flight {
   /** Still on the page it is leaving, which takes no more taps. */
   readonly leaving: boolean;
   /** Resolves once the clouds have parted (or the flight is called off). */
   readonly landed: Promise<void>;
-  /** How deep the camera is now, 0 over the world to 1 at the trail; nothing
-   *  once it has landed. */
-  depth(): number | undefined;
+  /** How deep the camera is now, 0 over the world to 1 at the trail. */
+  depth(): number;
   /** Ends it here: the clouds go, whatever page is on stays. */
   cancel(): void;
 }
@@ -55,8 +54,8 @@ export interface FlightPlan {
   down: boolean;
   /** The land the camera flies to or from: its pin on the world. */
   pin: string;
-  /** Where another flight was called off, to turn round in the air. */
-  from?: number;
+  /** The flight still landing: this one takes over where it is. */
+  turning?: Flight;
   /** Changes the page; resolves once what is new can show whole. */
   swap(): Promise<unknown> | undefined;
 }
@@ -84,30 +83,39 @@ function cloudsOver(layer: HTMLElement) {
   };
 }
 
-/** The world as the camera near the land's pin sees it, from its layout. */
-function worldNear(core: HTMLElement, pin: string) {
+/**
+ * The world's transform for a camera at any depth, coming down on the land
+ * under `pin`. Reads the world's layout once, before anything moves it.
+ */
+function worldCamera(core: HTMLElement, pin: string) {
   const at = core.querySelector<HTMLElement>(pin)?.style;
   const box = core.getBoundingClientRect();
   // The pin's spot off the core's middle, which the scale grows from.
   const off = (share: string | undefined, size: number) =>
     ((parseFloat(share ?? "") || 50) / 100 - 0.5) * size;
-  const x = off(at?.left, box.width);
-  const y = off(at?.top, box.height);
   const shift = (spot: number, middle: number, screen: number) =>
-    Math.round(
-      spot + (screen / 2 - middle - spot) * TO_THE_MIDDLE - WORLD_NEAR * spot,
-    );
-  const dx = shift(x, box.left + box.width / 2, window.innerWidth);
-  const dy = shift(y, box.top + box.height / 2, window.innerHeight);
-  return `translate(${dx}px, ${dy}px) scale(${WORLD_NEAR})`;
+    (screen / 2 - middle - spot) * TO_THE_MIDDLE - (WORLD_NEAR - 1) * spot;
+  const x = shift(
+    off(at?.left, box.width),
+    box.left + box.width / 2,
+    window.innerWidth,
+  );
+  const y = shift(
+    off(at?.top, box.height),
+    box.top + box.height / 2,
+    window.innerHeight,
+  );
+  return (depth: number) => {
+    const near = Math.min(1, depth / HALF);
+    return `translate(${Math.round(x * near)}px, ${Math.round(y * near)}px) scale(${1 + (WORLD_NEAR - 1) * near})`;
+  };
 }
-const WORLD_FAR = "translate(0px, 0px) scale(1)";
 
 export function flyThroughClouds(plan: FlightPlan): Flight {
   const { layer, down } = plan;
   const still = reducedMotion();
   const clouds = cloudsOver(layer);
-  const start = plan.from ?? (down ? 0 : 1);
+  const start = plan.turning?.depth() ?? (down ? 0 : 1);
   const end = down ? 1 : 0;
   let running: Animation[] = [];
   let leaving = true;
@@ -123,6 +131,16 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
 
   const all = (selector: string) =>
     Array.from(layer.querySelectorAll<HTMLElement>(selector));
+  // What the flight it takes over had only half shown goes from there.
+  const shown = new Map(
+    plan.turning
+      ? all(`${PINS}, ${PANELS}`).map((el) => [
+          el,
+          getComputedStyle(el).opacity,
+        ])
+      : [],
+  );
+  plan.turning?.cancel();
   const play = (
     el: HTMLElement,
     frames: Keyframe[],
@@ -154,38 +172,37 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     return clock.finished;
   }
 
-  /** The page under the camera: `near` is the side the clouds are on. */
-  function page(near: "away" | "landing", ms: number, easing: string) {
-    const away = near === "away";
-    const order = (frames: Keyframe[]) => (away ? frames : frames.reverse());
-    const core = layer.querySelector<HTMLElement>(".ww-core");
-    if (core) {
-      const now = away ? getComputedStyle(core).transform : "none";
-      const far = now === "none" ? WORLD_FAR : now;
-      play(
-        core,
-        order([{ transform: far }, { transform: worldNear(core, plan.pin) }]),
-        ms,
-        easing,
-      );
-    }
-    for (const el of all(PANELS))
+  /** What stands beside the painting: out early, in late, `aside` a little. */
+  function panels(away: boolean, ms: number, aside = "0 0") {
+    for (const el of all(PANELS)) {
+      const on = { opacity: shown.get(el) ?? 1, translate: "0 0" };
+      const off = { opacity: 0, translate: aside };
       play(
         el,
-        order([
-          { opacity: 1, translate: "0 0" },
-          { opacity: 0, translate: "20px 0" },
-        ]),
+        away ? [on, off] : [off, on],
         ms * 0.5,
         "ease-out",
         away ? 0 : ms * 0.3,
       );
+    }
+  }
+
+  /** The page under a camera going between two depths. */
+  function page(from: number, to: number, ms: number, easing: string) {
+    const away = to === HALF;
+    const core = layer.querySelector<HTMLElement>(".ww-core");
+    if (core) {
+      const seen = worldCamera(core, plan.pin);
+      const frames = [from, to].map((depth) => ({ transform: seen(depth) }));
+      play(core, frames, ms, easing);
+    }
+    panels(away, ms, "20px 0");
     const pins = all(PINS);
     pins.forEach((el, i) => {
       if (away)
         return play(
           el,
-          [{}, { opacity: 0, translate: "0 -14px" }],
+          [{ opacity: shown.get(el) }, { opacity: 0, translate: "0 -14px" }],
           ms * 0.55,
           "ease-in",
         );
@@ -221,9 +238,10 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     const share = Math.max(0.35, Math.abs(HALF - start) / HALF);
     if (still) {
       hold();
+      panels(true, STILL.away);
       await fade(0, 1, STILL.away);
     } else {
-      page("away", AWAY.ms * share, AWAY.easing);
+      page(start, HALF, AWAY.ms * share, AWAY.easing);
       await through(start, HALF, AWAY.ms * share, AWAY.easing);
     }
     if (over) return;
@@ -239,9 +257,11 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     await frame();
     await frame();
     if (over) return;
-    if (still) await fade(1, 0, STILL.landing);
-    else {
-      page("landing", LANDING.ms, LANDING.easing);
+    if (still) {
+      panels(false, STILL.landing);
+      await fade(1, 0, STILL.landing);
+    } else {
+      page(HALF, end, LANDING.ms, LANDING.easing);
       await through(HALF, end, LANDING.ms, LANDING.easing);
     }
     cancel();
@@ -262,7 +282,6 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     },
     landed,
     depth() {
-      if (over) return undefined;
       const progress = leg.clock?.effect?.getComputedTiming().progress ?? 0;
       return leg.from + (leg.to - leg.from) * progress;
     },
