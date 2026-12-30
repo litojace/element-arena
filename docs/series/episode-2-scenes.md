@@ -40,20 +40,20 @@ Hours before 30 December were not kept for each scene; since then they are
 estimates, since scenes are filmed side by side. A round is one time a
 scene is shown for a yes.
 
-| Scene | Shots  | State       | Hours | Rounds | Yes |
-| ----- | ------ | ----------- | ----- | ------ | --- |
-| 1     | 1–7    | shown       | 1.8   | 3      |     |
-| 2     | 8–14   | shown       | 3.7   | 3      |     |
-| 3     | 15–20  | shown       | 1.5   | 2      |     |
-| 4     | 21–26  | shown       | 2.7   | 3      |     |
-| 5     | 27–31  | shown       | 2.7   | 2      |     |
-| 6     | 32–39  | shown       | 1.5   | 2      |     |
-| 7     | 40–43b | shown       | 2     | 2      |     |
-| 8     | 44–47  | shown       | 2.5   | 1      |     |
-| 9     | 48–52  | small mends | 0     | 0      |     |
-| 10    | 53–57  | small mends | 0     | 0      |     |
-| 11    | 58–62  | small mends | 0     | 0      |     |
-| 12    | 63–64  | small mends | 0     | 0      |     |
+| Scene | Shots  | State       | Hours | Rounds | Yes    |
+| ----- | ------ | ----------- | ----- | ------ | ------ |
+| 1     | 1–7    | locked      | 1.8   | 3      | 30 Dec |
+| 2     | 8–14   | locked      | 3.7   | 3      | 30 Dec |
+| 3     | 15–20  | locked      | 1.5   | 2      | 30 Dec |
+| 4     | 21–26  | locked      | 2.7   | 3      | 30 Dec |
+| 5     | 27–31  | locked      | 2.7   | 2      | 30 Dec |
+| 6     | 32–39  | shown       | 1.5   | 2      |        |
+| 7     | 40–43b | shown       | 2     | 2      |        |
+| 8     | 44–47  | shown       | 2.5   | 1      |        |
+| 9     | 48–52  | small mends | 0     | 0      |        |
+| 10    | 53–57  | small mends | 0     | 0      |        |
+| 11    | 58–62  | small mends | 0     | 0      |        |
+| 12    | 63–64  | small mends | 0     | 0      |        |
 
 ## Faults known, by scene
 

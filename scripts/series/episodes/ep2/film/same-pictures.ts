@@ -30,7 +30,7 @@ export function samePictures(frames: string, count: number, clip: string) {
         `[1:v]${eachOnce(FPS)}[seen];` +
         `[ours][seen]blend=all_mode=difference:eof_action=endall,format=gray,scale=${SQUARES}:flags=area,` +
         "signalstats,metadata=print:key=lavfi.signalstats.YMAX:file=-",
-      ...["-fps_mode", "passthrough", "-f", "null", "-"],
+      ...["-r", String(FPS), "-f", "null", "-"],
     ],
     { encoding: "utf8", maxBuffer: 1 << 26 },
   );
