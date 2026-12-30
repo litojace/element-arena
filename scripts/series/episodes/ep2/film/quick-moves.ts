@@ -45,7 +45,17 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
     to: 1.35,
     why: "its lightning leaves",
   },
+  { shot: 27, who: "voltkit", from: 0.15, to: 0.45, why: "breathes in" },
+  {
+    ...{ shot: 27, who: "voltkit", from: 1.3, to: 1.75 },
+    why: "is thrown back by its own lightning",
+  },
   { shot: 28, who: "voltkit", from: 0.4, to: 0.5, why: "the flour hides it" },
+  { shot: 28, who: "mossloth", from: 0.5, to: 0.56, why: "all is white" },
+  {
+    ...{ shot: 28, who: "voltkit", from: 1.05, to: 1.45 },
+    why: "the wave takes its eyes along, and they bump into something",
+  },
   {
     shot: 29,
     who: "voltkit",
