@@ -29,7 +29,9 @@ describe("the pets' 2.0 drawings", () => {
   });
 
   it.each(
-    PET_SPECIES_IDS.flatMap((s) => [[s, "A"] as const, [s, "B"] as const]),
+    PET_SPECIES_IDS.flatMap((s) =>
+      (["A", "B", "B1", "B2"] as const).map((cast) => [s, cast] as const),
+    ),
   )(
     "%s in %s keeps the named parts and draws every look whole",
     (species, cast) => {

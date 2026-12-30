@@ -14,12 +14,18 @@ import {
 } from "../../../apps/client/src/pet-redesign/in-use";
 import { usePetDesign } from "../../../apps/client/src/pet-redesign/registry";
 
-/** The three drawings the owner chooses between, and what each is called. */
-export const CASTS: readonly (readonly [PetCast, string])[] = [
-  ["classic", "Today"],
-  ["A", "A"],
-  ["B", "B"],
-];
+/** What each drawing is called on a sheet. */
+const NAMES: Readonly<Record<PetCast, string>> = {
+  classic: "Today",
+  A: "A",
+  B: "B",
+  B1: "B1",
+  B2: "B2",
+};
+/** The drawings beside each other: CASTS=classic,B,B1,B2 (today, A and B). */
+export const CASTS = (process.env.CASTS ?? "classic,A,B")
+  .split(",")
+  .map((cast) => [cast as PetCast, NAMES[cast as PetCast]] as const);
 export const CLASSICS = PET_SPECIES_IDS.map((s) => PET_CLASSIC_SKINS[s]);
 
 let count = 0;

@@ -62,32 +62,35 @@ const FRONT: readonly Pts[] = [
     [39.6, 74],
   ],
 ];
-const TURNED = FRONT.map((pts) =>
-  pts.map(([x, y]) => [f(x * 0.96 + 7.6), y] as const),
-);
-const SIDE = FRONT.map((pts) =>
-  pts.map(([x, y]) => [f(x * 0.95 + 16.1), y] as const),
-);
 interface Shell {
   dome: string;
   rim: string;
   plates: readonly Pts[];
   shade: readonly [number, number, number, number];
 }
-/** The same cushion, its middle at x, `half` wide. */
-const cushion = (x: number, half: number, pads: readonly Pts[]): Shell => {
+/** How the shell is built in a view: its middle, half its width, its top. */
+interface Size {
+  x: number;
+  half: number;
+  top: number;
+}
+/** What the plates above are drawn on: a shell this wide and high. */
+const DRAWN: Size = { x: 50, half: 31.4, top: 28 };
+/** Where the dome meets the rim. */
+const BASE = 74;
+const cushion = ({ x, half, top }: Size): Shell => {
   const at = (n: number) => f(x + n * half);
+  const tall = (BASE - top) / (BASE - DRAWN.top);
+  /** A height on the drawn dome, on this one. */
+  const up = (y: number) => f(BASE - (BASE - y) * tall);
   return {
-    dome: `M${at(-1)} 74C${at(-1.1)} 44 ${at(-0.62)} 28 ${x} 28C${at(0.62)} 28 ${at(1.1)} 44 ${at(1)} 74Z`,
+    dome: `M${at(-1)} ${BASE}C${at(-1.1)} ${up(44)} ${at(-0.62)} ${top} ${x} ${top}C${at(0.62)} ${top} ${at(1.1)} ${up(44)} ${at(1)} ${BASE}Z`,
     rim: `M${at(-1.02)} 69.4Q${x} 76.4 ${at(1.02)} 69.4C${at(1.13)} 71.6 ${at(1.12)} 77 ${at(1)} 78.6Q${x} 85.6 ${at(-1)} 78.6C${at(-1.12)} 77 ${at(-1.13)} 71.6 ${at(-1.02)} 69.4Z`,
-    plates: pads,
-    shade: [at(-0.26), 44, half * 1.06, 31],
+    plates: FRONT.map((pts) =>
+      pts.map(([px, py]) => [at((px - DRAWN.x) / DRAWN.half), up(py)] as const),
+    ),
+    shade: [at(-0.26), up(44), half * 1.06, 31 * tall],
   };
-};
-const SHELL = {
-  front: cushion(50, 31.4, FRONT),
-  turned: cushion(56, 30, TURNED),
-  side: cushion(63.6, 29.4, SIDE),
 };
 function shell(p: BodyPaint, view: string, s: Shell, under = "") {
   const a = p.c.accent;
@@ -152,161 +155,258 @@ const tail = (p: BodyPaint, d: string) =>
 const cast = (p: BodyPaint, x: number) =>
   oval(x, 74, 23, 13, deep(p.c.belly), 0.7);
 
-export const shellkinB: PetDesign = {
-  line: (c) => inkOf(mix(c.body, c.accent, 0.6)),
-  defs: (c, id) => familyDefs(c, id, lit(c.accent, 0.16)),
-  shape: {
-    front: {
-      crown: { x: 50, y: 28, w: 0 },
-      head: { x: 50, y: 44, w: 36 },
-      neck: { x: 50, y: 82, w: 24 },
-      eyes: { x: 50, y: 63, w: 22 },
+/** The body's proportions: its shell in each view, and how far its head sinks. */
+export interface Build {
+  front: Size;
+  turned: Size;
+  side: Size;
+  /** Lower than drawn, art units: under a flatter dome the head sits lower. */
+  sink: { front: number; turned: number; side: number };
+  /** The head's size, of the drawn one's. */
+  head: number;
+}
+/** The shell its legs and shadow were drawn under, in each view. */
+type Seen = "front" | "turned" | "side";
+const STOOD = {
+  front: { x: 50, half: 31.4 },
+  turned: { x: 56, half: 30 },
+  side: { x: 63.6, half: 29.4 },
+};
+/** What the drawn head is sized about: its chin, or in profile its nose. */
+const PINNED = { front: [50, 82.4], turned: [36, 83], side: [2.8, 69.5] };
+
+const shellkinOf = (build: Build): PetDesign => {
+  const { front, turned, side } = build;
+  /** How much wider the shell is than the one its legs were drawn under. */
+  const wide = (view: Seen) => build[view].half / STOOD[view].half;
+  /** Where a leg drawn at `x` stands: spread as the shell is. */
+  const out = (x: number, view: Seen) =>
+    f(build[view].x + (x - STOOD[view].x) * wide(view));
+  /** Where a point of the drawn head is on this one. */
+  const seat = (view: Seen, x: number, y: number) => {
+    const [px, py] = PINNED[view] as [number, number];
+    return {
+      x: f(px + (x - px) * build.head),
+      y: f(py + (y - py) * build.head + build.sink[view]),
+    };
+  };
+  const joint = (view: Seen, x: number, y: number): [number, number] => {
+    const at = seat(view, x, y);
+    return [at.x, at.y];
+  };
+  /** The drawn head, or what is on it, in its place. */
+  const seated = (view: Seen, svg: string) => {
+    const o = seat(view, 0, 0);
+    return `<g transform="translate(${o.x} ${o.y}) scale(${build.head})">${svg}</g>`;
+  };
+  return {
+    line: (c) => inkOf(mix(c.body, c.accent, 0.6)),
+    defs: (c, id) => familyDefs(c, id, lit(c.accent, 0.16)),
+    shape: {
+      front: {
+        crown: { x: front.x, y: front.top, w: 0 },
+        head: { ...seat("front", 50, 44), w: 36 * build.head },
+        neck: { x: 50, y: 82, w: 24 },
+        eyes: { ...seat("front", 50, 63), w: 22 * build.head },
+      },
+      front3q: {
+        crown: { x: turned.x, y: turned.top, w: 0 },
+        head: { ...seat("turned", 36, 44.8), w: 34 * build.head },
+        eyes: { ...seat("turned", 32, 63.6), w: 18 * build.head },
+      },
+      side: {
+        crown: { x: side.x, y: side.top, w: 0 },
+        head: { ...seat("side", 21.0, 36.1), w: 27.4 * build.head },
+        eyes: { ...seat("side", 14.4, 53.7), w: 10.6 * build.head },
+      },
+      back3q: {
+        crown: { x: turned.x, y: turned.top, w: 0 },
+        head: { ...seat("turned", 36, 44.8), w: 32 * build.head },
+      },
+      back: {
+        crown: { x: front.x, y: front.top, w: 0 },
+        head: { ...seat("front", 50, 44), w: 36 * build.head },
+      },
     },
-    front3q: {
-      crown: { x: 56, y: 28, w: 0 },
-      head: { x: 36, y: 44.8, w: 34 },
-      eyes: { x: 32, y: 63.6, w: 18 },
+    pivots: {
+      front: {
+        eyes: joint("front", 50, 63),
+        legBL: [out(24, "front"), 70],
+        legBR: [out(76, "front"), 70],
+        footL: [out(36, "front"), 70],
+        footR: [out(64, "front"), 70],
+      },
+      front3q: {
+        head: joint("turned", 36, 81),
+        eyes: joint("turned", 31.6, 63.6),
+      },
+      side: {
+        head: joint("side", 26, 63),
+        eyes: joint("side", 14.4, 53.7),
+        footL: [out(44, "side"), 73],
+        legBL: [out(79, "side"), 73],
+      },
     },
-    side: {
-      crown: { x: 63.6, y: 28, w: 0 },
-      head: { x: 21.0, y: 36.1, w: 27.4 },
-      eyes: { x: 14.4, y: 53.7, w: 10.6 },
+    shadow: {
+      front: { cx: 0, rx: f(38 * wide("front")) },
+      front3q: { cx: 4, rx: f(37.5 * wide("turned")) },
+      side: { cx: 9, rx: f(40 * wide("side")) },
+      back3q: { cx: 5, rx: f(37 * wide("turned")) },
+      back: { cx: 0, rx: f(38 * wide("front")) },
     },
-    back3q: {
-      crown: { x: 56, y: 28, w: 0 },
-      head: { x: 36, y: 44.8, w: 32 },
-    },
-    back: { crown: { x: 50, y: 28, w: 0 }, head: { x: 50, y: 44, w: 36 } },
-  },
-  pivots: {
-    front: {
-      eyes: [50, 63],
-      legBL: [24, 70],
-      legBR: [76, 70],
-      footL: [36, 70],
-      footR: [64, 70],
-    },
-    front3q: { head: [36, 81], eyes: [31.6, 63.6] },
-    side: {
-      head: [26, 63],
-      eyes: [14.4, 53.7],
-      footL: [44, 73],
-      legBL: [79, 73],
-    },
-  },
-  shadow: {
-    front: { cx: 0, rx: 38 },
-    front3q: { cx: 4, rx: 37.5 },
-    side: { cx: 9, rx: 40 },
-    back3q: { cx: 5, rx: 37 },
-    back: { cx: 0, rx: 38 },
-  },
-  draw(p, view) {
-    const c = p.c;
-    const pale = mix(c.body, c.belly, 0.76);
-    if (view === "side")
+    draw(p, view) {
+      const c = p.c;
+      const pale = mix(c.body, c.belly, 0.76);
+      if (view === "side")
+        return [
+          [
+            "tail",
+            tail(
+              p,
+              "M89 74.6C94.4 74.4 97.8 77.4 98 81.4C95.6 83.6 91.6 83.4 88.4 81Z",
+            ),
+          ],
+          [
+            "footR",
+            leg(p, out(52, "side"), 72, 90, 11, { far: true, lean: -2 }),
+          ],
+          ["legBR", leg(p, out(84, "side"), 72, 90, 10.6, { far: true })],
+          [
+            "neck",
+            `<path d="M44 62C36 60 29 57 22 54V66C27 71 34 79 44 81Z" fill="${url(p, "n-far")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>`,
+          ],
+          ["footL", leg(p, out(43, "side"), 70, 91.8, 13.4, { lean: -2 })],
+          ["legBL", leg(p, out(77, "side"), 70, 91.8, 13.4)],
+          ["body", shell(p, view, cushion(side))],
+          [
+            "head",
+            seated(
+              "side",
+              head(
+                p,
+                view,
+                HEAD_SIDE,
+                oval(8.3, 66.0, 13.2, 8, pale) + cheek(p, 22.4, 61.6, 0.95),
+                [20.6, 53.3],
+              ) + stroke("M4.4 62.8Q7.8 65.8 12.2 64.0", p.ink, 1.4),
+            ),
+          ],
+          ["eyes", seated("side", eyes(eye(p, 14.8, 54.0, 4.3, 5.5)))],
+        ];
+      if (view === "front3q")
+        return [
+          ["legBL", leg(p, out(68, "turned"), 68, 89, 10, { far: true })],
+          ["footL", leg(p, out(30, "turned"), 68, 89, 10.6, { far: true })],
+          ["legBR", leg(p, out(78, "turned"), 68, 91.4, 12.6)],
+          ["footR", leg(p, out(53, "turned"), 68, 91.8, 13.6)],
+          ["body", shell(p, view, cushion(turned), cast(p, 38))],
+          [
+            "head",
+            seated(
+              "turned",
+              head(
+                p,
+                view,
+                HEAD_TURNED,
+                oval(31, 78, 13.4, 8.4, pale) +
+                  cheek(p, 44.4, 72, 1.05) +
+                  cheek(p, 20.4, 71.8, 0.6),
+                [36, 64],
+              ) + smile(p, 29.8, 73, 3.1),
+            ),
+          ],
+          [
+            "eyes",
+            seated(
+              "turned",
+              eyes(eye(p, 38.6, 63.8, 4.9, 6), eye(p, 23.2, 63.8, 3.4, 5.8)),
+            ),
+          ],
+        ];
+      if (view === "back3q")
+        return [
+          ["footR", leg(p, out(34, "turned"), 68, 89, 10.6, { far: true })],
+          ["footL", leg(p, out(64, "turned"), 68, 89, 10, { far: true })],
+          ["legBR", leg(p, out(47, "turned"), 68, 91.8, 13.4)],
+          ["legBL", leg(p, out(77.6, "turned"), 68, 91.4, 12.6)],
+          [
+            "tail",
+            tail(
+              p,
+              "M62 81.4C62.6 86.4 65.4 89.6 68 89.8C70.2 88 71 84.6 70 80.8Z",
+            ),
+          ],
+          ["body", shell(p, view, cushion(turned))],
+        ];
+      if (view === "back")
+        return [
+          ["footL", leg(p, out(25, "front"), 68, 89, 10, { far: true })],
+          ["footR", leg(p, out(75, "front"), 68, 89, 10, { far: true })],
+          ["legBL", leg(p, out(36.4, "front"), 68, 91.8, 13.6)],
+          ["legBR", leg(p, out(63.6, "front"), 68, 91.8, 13.6)],
+          [
+            "tail",
+            tail(
+              p,
+              "M46 81.4C46.2 86.4 48.2 89.6 50 90.2C51.8 89.6 53.8 86.4 54 81.4Z",
+            ),
+          ],
+          ["body", shell(p, view, cushion(front))],
+        ];
       return [
+        ["legBL", leg(p, out(25, "front"), 68, 89, 10, { far: true })],
+        ["legBR", leg(p, out(75, "front"), 68, 89, 10, { far: true })],
+        ["footL", leg(p, out(36, "front"), 68, 91.8, 13.8)],
+        ["footR", leg(p, out(64, "front"), 68, 91.8, 13.8)],
+        ["body", shell(p, view, cushion(front), cast(p, 51))],
         [
-          "tail",
-          tail(
-            p,
-            "M89 74.6C94.4 74.4 97.8 77.4 98 81.4C95.6 83.6 91.6 83.4 88.4 81Z",
+          "head",
+          seated(
+            "front",
+            head(
+              p,
+              view,
+              HEAD,
+              oval(50, 77.6, 15, 8.6, pale) +
+                cheek(p, 36.6, 71.6, 1.05) +
+                cheek(p, 63.4, 71.6, 1.05),
+              [50, 63],
+            ) + smile(p, 50, 72.4),
           ),
-        ],
-        ["footR", leg(p, 52, 72, 90, 11, { far: true, lean: -2 })],
-        ["legBR", leg(p, 84, 72, 90, 10.6, { far: true })],
-        [
-          "neck",
-          `<path d="M44 62C36 60 29 57 22 54V66C27 71 34 79 44 81Z" fill="${url(p, "n-far")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>`,
-        ],
-        ["footL", leg(p, 43, 70, 91.8, 13.4, { lean: -2 })],
-        ["legBL", leg(p, 77, 70, 91.8, 13.4)],
-        ["body", shell(p, view, SHELL.side)],
-        [
-          "head",
-          head(
-            p,
-            view,
-            HEAD_SIDE,
-            oval(8.3, 66.0, 13.2, 8, pale) + cheek(p, 22.4, 61.6, 0.95),
-            [20.6, 53.3],
-          ) + stroke("M4.4 62.8Q7.8 65.8 12.2 64.0", p.ink, 1.4),
-        ],
-        ["eyes", eyes(eye(p, 14.8, 54.0, 4.3, 5.5))],
-      ];
-    if (view === "front3q")
-      return [
-        ["legBL", leg(p, 68, 68, 89, 10, { far: true })],
-        ["footL", leg(p, 30, 68, 89, 10.6, { far: true })],
-        ["legBR", leg(p, 78, 68, 91.4, 12.6)],
-        ["footR", leg(p, 53, 68, 91.8, 13.6)],
-        ["body", shell(p, view, SHELL.turned, cast(p, 38))],
-        [
-          "head",
-          head(
-            p,
-            view,
-            HEAD_TURNED,
-            oval(31, 78, 13.4, 8.4, pale) +
-              cheek(p, 44.4, 72, 1.05) +
-              cheek(p, 20.4, 71.8, 0.6),
-            [36, 64],
-          ) + smile(p, 29.8, 73, 3.1),
         ],
         [
           "eyes",
-          eyes(eye(p, 38.6, 63.8, 4.9, 6), eye(p, 23.2, 63.8, 3.4, 5.8)),
-        ],
-      ];
-    if (view === "back3q")
-      return [
-        ["footR", leg(p, 34, 68, 89, 10.6, { far: true })],
-        ["footL", leg(p, 64, 68, 89, 10, { far: true })],
-        ["legBR", leg(p, 47, 68, 91.8, 13.4)],
-        ["legBL", leg(p, 77.6, 68, 91.4, 12.6)],
-        [
-          "tail",
-          tail(
-            p,
-            "M62 81.4C62.6 86.4 65.4 89.6 68 89.8C70.2 88 71 84.6 70 80.8Z",
+          seated(
+            "front",
+            eyes(eye(p, 41, 63.2, 5.1, 6.2), eye(p, 59, 63.2, 5.1, 6.2)),
           ),
         ],
-        ["body", shell(p, view, SHELL.turned)],
       ];
-    if (view === "back")
-      return [
-        ["footL", leg(p, 25, 68, 89, 10, { far: true })],
-        ["footR", leg(p, 75, 68, 89, 10, { far: true })],
-        ["legBL", leg(p, 36.4, 68, 91.8, 13.6)],
-        ["legBR", leg(p, 63.6, 68, 91.8, 13.6)],
-        [
-          "tail",
-          tail(
-            p,
-            "M46 81.4C46.2 86.4 48.2 89.6 50 90.2C51.8 89.6 53.8 86.4 54 81.4Z",
-          ),
-        ],
-        ["body", shell(p, view, SHELL.front)],
-      ];
-    return [
-      ["legBL", leg(p, 25, 68, 89, 10, { far: true })],
-      ["legBR", leg(p, 75, 68, 89, 10, { far: true })],
-      ["footL", leg(p, 36, 68, 91.8, 13.8)],
-      ["footR", leg(p, 64, 68, 91.8, 13.8)],
-      ["body", shell(p, view, SHELL.front, cast(p, 51))],
-      [
-        "head",
-        head(
-          p,
-          view,
-          HEAD,
-          oval(50, 77.6, 15, 8.6, pale) +
-            cheek(p, 36.6, 71.6, 1.05) +
-            cheek(p, 63.4, 71.6, 1.05),
-          [50, 63],
-        ) + smile(p, 50, 72.4),
-      ],
-      ["eyes", eyes(eye(p, 41, 63.2, 5.1, 6.2), eye(p, 59, 63.2, 5.1, 6.2))],
-    ];
-  },
+    },
+  };
 };
+
+/** The first B: a high cushion, narrower than today's shell. */
+export const shellkinB = shellkinOf({
+  front: { ...STOOD.front, top: 28 },
+  turned: { ...STOOD.turned, top: 28 },
+  side: { ...STOOD.side, top: 28 },
+  sink: { front: 0, turned: 0, side: 0 },
+  head: 1,
+});
+/** Today's width, a little taller than today. */
+export const shellkinB1 = shellkinOf({
+  front: { x: 50, half: 34.4, top: 33.6 },
+  turned: { x: 54.6, half: 31.6, top: 37.5 },
+  side: { x: 62.4, half: 30.8, top: 38.8 },
+  sink: { front: 1.6, turned: 1.6, side: 3.4 },
+  head: 1,
+});
+/** Today's width and height, the head a little smaller to leave the shell. */
+export const shellkinB2 = shellkinOf({
+  front: { x: 50, half: 34.4, top: 36.2 },
+  turned: { x: 54.6, half: 31.6, top: 40.2 },
+  side: { x: 62.4, half: 30.8, top: 41.4 },
+  sink: { front: 1.6, turned: 1.6, side: 2 },
+  head: 0.92,
+});
