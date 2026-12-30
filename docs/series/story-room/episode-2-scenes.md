@@ -389,3 +389,20 @@ When it comes back we look at 10.35 to 10.77 only.
 Only 43, 10.35 to 10.72, picture by picture. Head, ears, goggles, band and face lean together; each ear stays on its spot. Not heard, not compared with the model.
 
 **Shot 18 (locked):** its session says the same code turns Pyranda's ears there, by 7 degrees, seen from behind. Seen in the round 2 clip at 5.50 to 7.90, five enlarged: both ears stay on their roots, wide on the head, and it reads as pricking up. No must; the scene stays locked.
+
+## Scene 10, round 1, `a3ce50db3`: two musts, both in Cindrake in the dark of 57
+
+The whole clip at three pictures a second; the bite, the turns, the steps, the lamps and the last half second closer; eighteen pictures enlarged. Not heard, not compared with the model. Film time = clip time + 136.27.
+
+**Must:**
+
+1. **57, clip 13.40 to the end (film 2:29.7 to 2:30.6): Cindrake's paw with its cuff stays lit while everything round it goes dark.** The spoon, the arm and the leg beside it darken; the paw does not. In the black at the end it is one of the brightest spots in the picture and reads as another little flame. It takes the same darkness as its arm.
+2. **57, clip 13.90 to 13.98 (film 2:30.2): the flame on its head sinks behind the skull and is gone within about three pictures**, while the head goes on glowing orange with nothing above it to light it. To a stranger its fire has gone out. The page says "flame low", not out. It sinks more slowly, over the last lamp's dying, and two or three small tips stay in sight above the head to the end; they are what lights the head.
+
+**Could:**
+
+- 56, 8.80 to 9.55: Cindrake looks and walks to the door while the ink runs on the other side. Its eyes on the ink as it goes, or a look back, and it no longer seems to want to leave.
+- 56 and 57: the ball of Voltkit's tail stands exactly between Pyranda's ears, as if it sat on her head. The tail a hand lower or to the other side.
+- 54: the tip of the flame touches the second line of the words. They can still be read.
+
+**No must:** the cream (there through 53 and 54, gone at 5.33 as the spoon is at the mouth); the spoon in the same paw all through; the looks in 55, one after the other, Mossloth last; everybody's place from 55 to 56; Mossloth against the box in 53, 55, 56 and 57; the border 56 to 57; the lamps one after the other, with one dip of the last. The hole in the small cake is not seen in this scene: Voltkit stands in front of it.
