@@ -86,6 +86,18 @@ export async function instrument(page: Page, game = "__perfGame") {
   });
 }
 
+/**
+ * Gives the page the browser's cache back, as players have it, once every file
+ * a spec changes on its way (`page.route`: instrument, hearSheets) is in.
+ * Playwright turns the cache off while anything is routed. CI's Chromium (141)
+ * then asks again for a picture it already shows each time it is written to
+ * the page, which no player's does (run 52745308602: a climb's blessing
+ * tiles). Call it while nothing loads: a request on its way can be left
+ * hanging.
+ */
+export const cacheAsPlayersHave = (page: Page) =>
+  page.unrouteAll({ behavior: "wait" });
+
 /** From here on everything made counts, until `__live` is false. */
 export const countTextures = (page: Page, game = "__perfGame") =>
   page.evaluate(

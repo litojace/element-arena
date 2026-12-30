@@ -21,6 +21,7 @@ import {
 import {
   BETWEEN,
   type Made,
+  cacheAsPlayersHave,
   countTextures,
   instrument,
   label,
@@ -615,6 +616,7 @@ for (const [mode, repaired] of [
         ).toBe(true);
       await artLooksOver(page);
       await sheetsHeard(page);
+      await cacheAsPlayersHave(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
       // In the fight, someone sends a comic sticker and you open yours.
       if (mode === "duel") await stickerSentIn(page, 2000);
