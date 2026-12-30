@@ -36,7 +36,7 @@ Reels: this picture's foot is the file's long side, which a tall phone trims.
 
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
-export REEL_OUT=landscape-reel D=scripts/instagram/landscape-reel TAKE=canyon
+export REEL_OUT=landscape-reel D=scripts/instagram/landscape-reel TAKE=pools
 npx tsx $D/cast.ts 12 1500 cast.json   # many matches, no pictures
 npx tsx $D/choose.ts cast.json         # the best stretches; the chosen one goes in takes.ts
 npx tsx $D/dump.ts $TAKE               # that match again, for the film
