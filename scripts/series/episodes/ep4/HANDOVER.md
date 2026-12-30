@@ -92,8 +92,8 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
   window in the ice, the birthday hat and the bobble hat.
 
 - **Nobody floats (the owner sees it here and in episode 3):** a small gap
-  between feet or things and the ground. Cause not found yet; episode 3 mends it
-  in the engine, with a check. Take that commit, then look at every foot, seat
+  between feet or things and the ground. Episode 3 has mended it
+  (below). Take that, then look at every foot, seat
   and box on snow and ice at 4x, the approved shots too.
 - **The tails are the season's signature** (the owner: TussleTails). Every tail
   and Pyranda's flame move with episode 2's own code, not a copy or a likeness,
@@ -112,9 +112,27 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
   Pyranda's Fireside Knit that way first; it is in most shots, the approved ones
   too, so their pictures are drawn again.
 
+## Take first: episode 3's mends
+
+On `claude/series-do-not-open-ep3`; read on 30 Dec, not merged or tried here.
+
+- **Ground contact:** 89bd4905e and 253fd8055. Feet, tail and box each have a
+  contact line of their own (`ep3/roof/on-ground.ts`), with a check
+  (`ep3/clips/check-ground.mts`). They are written for the roof: see that the
+  lake's stage uses them too.
+- **Tails:** 68594b72b, episode 2's tail rule for every clip (`withLife` in
+  `ep3/clips/lives.ts`). Episode 3's clip page calls it; ours
+  (`ep4/clips/clip-page.ts`) is another one and must call it as well. The Blender
+  desk's soft tail chain (8c095593a on `claude/series-ep1-arms-1798453`) may
+  replace that rule: the owner is choosing, so ask the lead first.
+- **End cards:** 23471af68, the check on how long the first two stand.
+- **Merge:** a trial merge into this branch (nothing kept) had conflicts in five
+  files of episode 3: `cast/roof-actors.ts`, `clips/film-clip.mts`,
+  `plan/cut.ts`, `roof-stage.ts`, `roof/roof.ts`.
+
 ## Next step
 
-Wait for the lead. First the Fireside Knit and the other points under "New while
+Wait for the lead. First episode 3's mends, then the Fireside Knit and the other points under "New while
 it rests". Then, in the new way: a moving draft of the whole cut from
 these clips, and its scenes one by one. Before that, draw the shots under
 "Changed, not drawn since" and the five that weren't looked at, one run at a
