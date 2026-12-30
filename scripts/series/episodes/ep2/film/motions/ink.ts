@@ -32,7 +32,8 @@ import {
 
 /** Seconds of 56: Cindrake, and then Voltkit, come out from behind the others. */
 const COMES_OUT = {
-  cindrake: { start: 0.2, end: 0.9 },
+  // (Under way in the first picture: it comes over from beside the box.)
+  cindrake: { start: 0, end: 0.75 },
   voltkit: { start: 0.6, end: 1.3 },
 } as const;
 /** Along the wall to the right, and then its back to us again. */

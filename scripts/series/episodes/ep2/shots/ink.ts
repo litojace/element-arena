@@ -154,6 +154,9 @@ export const showsTheEye = (
   );
 };
 const theEye: Clip["over"] = (c, _, __, { lens }) => showsTheEye(c, lens, 0.85);
+/** Cindrake from 62 on: so far off that the flame on its tail is clear of
+ *  Voltkit's wing. */
+const LAST_PLACE = floor(4.5, -0.65);
 /** All four look back at the oven: the box between them, nothing before it. */
 const theEnd = {
   ...{ ...COMES_BACK, covers: inked(true), things: boxAtTheEnd(8) },
@@ -175,10 +178,9 @@ const theEnd = {
         tail: { bends: [-8, 14, 44, 72, 96] },
       },
     },
-    // (So far off that the flame on its tail is clear of Voltkit's wing.)
     {
       ...{ id: "cindrake", facing: "up", mood: "normal" },
-      ...{ at: floor(4.5, -0.65), tail: { bends: [-22, -6, 14, 44, 70] } },
+      ...{ at: LAST_PLACE, tail: { bends: [-22, -6, 14, 44, 70] } },
       // (Its right paw: from behind, the one on the right.)
       arms: both(FRONT.hangs, SPOON_HANGS.arms[0].bones),
       spoon: { arm: "armR", turn: 150 },

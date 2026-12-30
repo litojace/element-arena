@@ -143,6 +143,13 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
   {
     shot: 51,
     who: "pyranda",
+    from: 0.14,
+    to: 0.6,
+    why: "trots to the bench with the box",
+  },
+  {
+    shot: 51,
+    who: "pyranda",
     from: 0.6,
     to: 1.36,
     why: "sets it down, a step, on its toes",
