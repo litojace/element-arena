@@ -135,6 +135,15 @@ The owner's wish (December 29, 2026, PT): the script says for every picture what
 
 **When the camera goes nearer, whoever stood beside the subject is still there** (the LEAD made this a rule for every film desk, December 29, 2026). Either they are in the picture, or one sees them step out first. The same for things: a box, a bag, a wire. The commonest fault in episodes 1, 3 and 4.
 
+**And nobody is cut by the picture's edge:** that stays, the owner wants it. Both rules together leave four ways. Take the first that works:
+
+1. **Don't cut nearer.** The picture before goes on, and all are whole in it. Mostly the cheapest, and often the better joke: one sees who listens.
+2. **Go nearer slowly inside the shot,** no further than all stay whole.
+3. **Put the camera where the other one really is outside:** further to the side, or much nearer, on one face. Worked out from the places, not by feel.
+4. **It leaves, and one sees it:** a step, a lean, a roll. Only when it has a reason to.
+
+Only what isn't a face may touch the edge, and only so that it looks meant: the tip of a tail, an ear, a shoulder from behind. Never through a face, an eye, a paw that does something, or a number.
+
 Written so far: [episode 2](episode-2-picture-by-picture.md), [episode 1](episode-1-picture-by-picture.md), [episode 3](episode-3-picture-by-picture.md), [episode 4](episode-4-picture-by-picture.md). `continuity/build.py <episode>` makes the table, the map and the page from one source; what it has to know about an episode stands in `continuity/episodes.py`.
 
 **The empty form.** One line per shot, `start` or `end`, and figure or thing, with tabs between:

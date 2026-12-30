@@ -624,7 +624,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 39	end	Pyranda	10.9	0.1	road	right	sits by the box	both out, not touching	on the box	worried	x,face,pose,paws,eyes,mood	comes running from the right 4.6, past behind it
 39	end	Mossloth	13.7	0	road	right	stands	both hang	half open	content	eyes	paw up 0.6, down 4.2
 39	end	Shadopus					not there, not mentioned					
-39	end	box	11.8	0	road	10 to us	10, lid shut				x,on,face,pose	falls 0; round clock 0.8; lands behind it 3.4; the lid lifts a crack, shuts 4.2; MEND, last 0.4: Voltkit drags it half a step back, _krrt_
+39	end	box	11.8	0	road	10 to us	10, lid shut				x,on,face,pose	falls 0; round clock 0.8; lands behind it 3.4; the lid lifts a crack, shuts 4.2
 39	end	bag	10.7	0.3	road		full				x,y,on	set down before it 5.8
 39	end	letters	0.5	-0.1			stay at home					
 39	end	leaves			Mossloth's back		two, in the moss				on,pose	two leaves come over from the lid to its back 3.4 to 4.3. Nobody mentions it
@@ -820,7 +820,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 55	start	light					morning					
 55	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
 55	end	Pyranda	46.7	-0.2	road	us	sits	both in its lap	on us	afraid	eyes,paws	looks up 1.7
-55	end	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm	face,eyes,paws	off the picture, turns to the box
+55	end	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm	face,eyes,paws	turns to the box
 55	end	Shadopus					not there, not mentioned					
 55	end	box	45.9	0.64	road	9 to us	9, lid shut					
 55	end	bag	46.94	0.44	road		full					

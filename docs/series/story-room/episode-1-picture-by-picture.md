@@ -12,13 +12,16 @@ By the council, December 29, 2026 (PT). How to read it, and the rule: [script-ru
 
 **Must:**
 
-| Where (8e)                                      | Fault                                                                                                                                                                                                                                    | Mend                                                                                                                                                                                                                                                                                                | Cost                                           |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **1:15.7 to 1:20.8** (29)                       | Voltkit hangs on the beam at 1:15.67. Then we see the table with the box and the very place where it will stand: empty for five seconds. At 1:20.80 it stands there. And the stack of letters it stands on was never on the table before | (a) 29 nearer and further right: only the ball, the chestnut, the table's edge. No box, no letters. (b) Heard, 0 to 0.5: claws along the beam, a soft _fump_ on paper. (c) The letters lie on the table from 0:55 on, right of the box. Now the cut to the ear on the lid is a surprise, not a hole | One camera, one thing in five shots, one sound |
-| **2:20.4** (51)                                 | At 2:20.37 Voltkit lies and Pyranda stands. At 2:20.40, over the box, both already sit                                                                                                                                                   | They sit down in the picture: the yellow comes round and up, 0 to 0.4; Pyranda's feet step in and it plumps down, 0.2 to 0.6, _pumf_. The 9 stays still and whole                                                                                                                                   | Two bodies' lower edges for half a second      |
-| **0:38.0 to 0:41.6, 0:44.8 to 0:46.2** (16, 18) | Pyranda stands with its nose at the box. In Voltkit's own shots that place is in the picture, and empty                                                                                                                                  | It steps back out of the picture in the last 0.3 of 14 and of 17, and leans in again in the first 0.3 of 17 and 20. It is afraid of the thing: that fits                                                                                                                                            | Four short steps                               |
-| **0:59.1 to 1:01.7** (22)                       | The same: Pyranda's face belongs at the right edge, beside the box                                                                                                                                                                       | The laugh dies in the last 0.3 of 21, and it shrinks back a head's width                                                                                                                                                                                                                            | One small move                                 |
-| **1:56.1 to 2:05.2** (42 to 44)                 | Mossloth sits right behind the box. Closer, it is gone, where its moss ought to be                                                                                                                                                       | Last 0.4 of 41: Voltkit drags the box half a step back to itself, _krrt_. Then there is really nobody beside it                                                                                                                                                                                     | One slide of about 40 of the road's units      |
+| Where (8e)                                      | Fault                                                                                                                                                                                                                                    | Mend                                                                                                                                                                                                                                                                                                   | Cost                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| **1:15.7 to 1:20.8** (29)                       | Voltkit hangs on the beam at 1:15.67. Then we see the table with the box and the very place where it will stand: empty for five seconds. At 1:20.80 it stands there. And the stack of letters it stands on was never on the table before | (a) 29 nearer and further right: only the ball, the chestnut, the table's edge. No box, no letters. (b) Heard, 0 to 0.5: claws along the beam, a soft _fump_ on paper. (c) The letters lie on the table from 0:55 on, right of the box. Now the cut to the ear on the lid is a surprise, not a hole    | One camera, one thing in five shots, one sound |
+| **2:20.4** (51)                                 | At 2:20.37 Voltkit lies and Pyranda stands. At 2:20.40, over the box, both already sit                                                                                                                                                   | They sit down in the picture: the yellow comes round and up, 0 to 0.4; Pyranda's feet step in and it plumps down, 0.2 to 0.6, _pumf_. The 9 stays still and whole                                                                                                                                      | Two bodies' lower edges for half a second      |
+| **0:38.0 to 0:41.6, 0:44.8 to 0:46.2** (16, 18) | Pyranda stands with its nose at the box. In Voltkit's own shots that place is in the picture, and empty                                                                                                                                  | It steps back out of the picture in the last 0.3 of 14 and of 17, and leans in again in the first 0.3 of 17 and 20. It is afraid of the thing: that fits                                                                                                                                               | Four short steps                               |
+| **0:59.1 to 1:01.7** (22)                       | The same: Pyranda's face belongs at the right edge, beside the box                                                                                                                                                                       | The laugh dies in the last 0.3 of 21, and it shrinks back a head's width                                                                                                                                                                                                                               | One small move                                 |
+| **1:56.1 to 2:05.2** (42 to 44)                 | Mossloth sits right behind the box. Closer, it is gone. From 2:01.4 Pyranda is gone too, though its nose touched the box                                                                                                                 | No cuts nearer: the picture of 1:56.0 goes on to the end of "It loves us.", all three whole. (This replaces the drag of the box: it would have to be 85 to 90, not 40, says the Blender desk.) At the knock Voltkit and Pyranda look at the box; Mossloth, its back to it, looks content down the road | Two cameras fewer; Mossloth breathes for 9 s   |
+| **1:20.8 to 1:30.4** (30 to 32)                 | Mossloth sat behind the table's left side at 1:15.6 and is gone; Pyranda is gone, there, gone                                                                                                                                            | One picture for all three shots, as wide as 1:15.6: Mossloth, box, Voltkit on the letters, Pyranda, all whole. The joke is in Voltkit's eyes: they are large enough                                                                                                                                    | One camera for three                           |
+| **2:21.5 to 2:24.9** (52, 54)                   | Mossloth belongs at the left of 52, Voltkit's shoulder at the right of 54                                                                                                                                                                | 52 as wide as 2:27.6; 54 further left, until Voltkit is wholly outside                                                                                                                                                                                                                                 | Two cameras                                    |
+| **2:27.7** (55)                                 | Voltkit sat shoulder to shoulder with Pyranda. Now there is grass                                                                                                                                                                        | No cut: 2:27.6 goes on and comes slowly nearer, no further than all three stay whole                                                                                                                                                                                                                   | One camera fewer                               |
 
 **Should:**
 
@@ -29,6 +32,8 @@ By the council, December 29, 2026 (PT). How to read it, and the rule: [script-ru
 | 1:02.7 to 1:05.7 (24, 25) | In the dark the bag vanishes from Pyranda's paws; it is there again in the morning               | As the light comes it lies tipped over beside the ball, two chestnuts out. That is where the one on the table comes from |
 | 1:25.2 (31)               | A ball, and then it sits there                                                                   | Unrolls 0 to 0.3, _foof_, then the line                                                                                  |
 | 1:38.4 (34)               | The same tree in the same place: Mossloth seems to turn into Voltkit                             | Start 34 further along the road, by another tree                                                                         |
+| 0:15.0 (4)                | The bag stood on the table beside Voltkit; the table is empty                                    | The bag at the table's right end, whole, or the picture ends before it                                                   |
+| 1:41.0 (35)               | At the cut Voltkit has turned round and is more than its own height further back                 | 35 starts where 34 ends; it turns round to Pyranda in the first 0.3 of 35, in the picture                                |
 
 **Fine, looked at twice:** the box behind Mossloth and the two in from the right (1:49 to 1:56); the trip and the box's way back (1:44 to 1:46); 10 and 9 in one place; the order Mossloth, Voltkit, Pyranda on the bridge, at night and in the morning; Mossloth at the door all at once (0:46.2) and with its paws up a beat late: jokes.
 
@@ -437,7 +442,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 30 · 1:20.8 · 4.4 s
 
-**Camera** from the front, near. **In the picture:** box, Voltkit on the letters, chestnut.  
+**Camera** MEND: one picture for 30 to 32, as wide as 27: Mossloth whole at the left, Pyranda whole at the right. **In the picture:** Mossloth, ball, box, Voltkit on the letters, chestnut.  
 **Why now:** It doesn't peek. It says. **A stranger thinks:** "Its EAR is on it!"
 
 | Who      | Start                                                                                                                                              | End, and how one sees the change |
@@ -452,7 +457,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 31 · 1:25.2 · 2.9 s
 
-**Camera** from the front. **In the picture:** box, Voltkit, letters, chestnut, Pyranda, bag.  
+**Camera** the same picture goes on. **In the picture:** Mossloth, box, Voltkit, letters, chestnut, Pyranda, bag.  
 **Why now:** It has been watching. **A stranger thinks:** "Told you!"
 
 | Who      | Start                                                                                                                                             | End, and how one sees the change                                                                                                              |
@@ -467,7 +472,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 32 · 1:28.1 · 2.3 s
 
-**Camera** from the front, near. **In the picture:** box, Voltkit on the letters, chestnut.  
+**Camera** the same picture goes on. **In the picture:** Mossloth, box, Voltkit on the letters, chestnut, Pyranda, bag.  
 **Why now:** It stays where it is. **A stranger thinks:** "HA."
 
 | Who      | Start                                                                                                                                             | End, and how one sees the change                        |
@@ -573,7 +578,7 @@ Unchanged: letters, leaves, light.
 | Pyranda  | (21.4, 0.1) road, faces left. Stands. Paws: both round the bag. Eyes back along the road. _Afraid_                      | Comes running from the right 4.6, past behind it. **to** (10.9, 0.1). **face:** right. **pose:** sits by the box. **paws:** both out, not touching. **eyes:** on the box. **mood:** worried.                             |
 | Mossloth | (13.7, 0) road, faces right. Stands. Paws: both hang. Eyes half open, ahead. _Content_                                  | Paw up 0.6, down 4.2. **eyes:** half open.                                                                                                                                                                               |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __                                                                   | same                                                                                                                                                                                                                     |
-| box      | (17, 0) air, high; 10 ahead; 10, lid shut, turning                                                                      | Falls 0; round clock 0.8; lands behind it 3.4; the lid lifts a crack, shuts 4.2; MEND, last 0.4: Voltkit drags it half a step back, _krrt_. **to** (11.8, 0). **on:** road. **face:** 10 to us. **pose:** 10, lid shut.  |
+| box      | (17, 0) air, high; 10 ahead; 10, lid shut, turning                                                                      | Falls 0; round clock 0.8; lands behind it 3.4; the lid lifts a crack, shuts 4.2. **to** (11.8, 0). **on:** road. **face:** 10 to us. **pose:** 10, lid shut.                                                             |
 | bag      | (21.4, 0.2) Pyranda's paws; full                                                                                        | Set down before it 5.8. **to** (10.7, 0.3). **on:** road.                                                                                                                                                                |
 | leaves   | not to be seen; not mentioned                                                                                           | Two leaves come over from the lid to its back 3.4 to 4.3. Nobody mentions it. **on:** Mossloth's back. **pose:** two, in the moss.                                                                                       |
 
@@ -581,7 +586,7 @@ Unchanged: letters, light.
 
 ### 42 · 1:56.1 · 5.3 s
 
-**Camera** from the side, nearer; Mossloth stands beyond the right edge. **In the picture:** Pyranda, bag, box, Voltkit.  
+**Camera** MEND: the end of 39 goes on, no cut nearer: all three whole. **In the picture:** Pyranda, bag, box, Voltkit, Mossloth.  
 **Why now:** It asks what one would ask about anybody. **A stranger thinks:** "It worries about the BOX."
 
 | Who      | Start                                                                                                         | End, and how one sees the change                                |
@@ -596,7 +601,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 44 · 2:01.4 · 3.8 s
 
-**Camera** nearer still. **In the picture:** Voltkit, box.  
+**Camera** MEND: the same picture goes on. **In the picture:** Voltkit, box, Pyranda, Mossloth.  
 **Why now:** It takes a knock for a yes. **A stranger thinks:** "It LOVES us!"
 
 | Who      | Start                                                                                                     | End, and how one sees the change                                     |
@@ -691,7 +696,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 52 · 2:21.5 · 3.4 s
 
-**Camera** front. **In the picture:** Voltkit, Pyranda, box, bag.  
+**Camera** front; MEND: as wide as 54a. **In the picture:** Mossloth, Voltkit, Pyranda, box, bag.  
 **Why now:** Everybody shows clean paws. **A stranger thinks:** "Look at their paws!"
 
 | Who      | Start                                                                                                 | End, and how one sees the change                                                        |
@@ -706,7 +711,7 @@ Unchanged: bag, letters, leaves, light.
 
 ### 54 · 2:24.9 · 1.9 s
 
-**Camera** front, near. **In the picture:** Mossloth, the leaves.  
+**Camera** front, near; MEND: further left, until Voltkit is wholly outside. **In the picture:** Mossloth, the leaves.  
 **Why now:** A beat late, as always. **A stranger thinks:** "Not him either..."
 
 | Who      | Start                                                                                             | End, and how one sees the change                                                     |
@@ -736,16 +741,16 @@ Unchanged: bag, letters, leaves, light.
 
 ### 55 · 2:27.7 · 2.7 s
 
-**Camera** front, near. **In the picture:** Pyranda, box, bag.  
+**Camera** MEND: 54a goes on, slowly nearer, no further than all three stay whole. **In the picture:** Pyranda, box, bag, Voltkit, Mossloth.  
 **Why now:** Ten, nine. It can count. **A stranger thinks:** "To WHAT?"
 
-| Who      | Start                                                                                          | End, and how one sees the change                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Voltkit  | (44.95, -0.2) road, faces us. Sits. Paws: both on its knees. Eyes stars, on the box. _Worried_ | same                                                                                                            |
-| Pyranda  | (46.7, -0.2) road, faces us. Sits. Paws: both on its knees. Eyes on the box. _Afraid_          | Looks up 1.7. **eyes:** on us. **paws:** both in its lap.                                                       |
-| Mossloth | (43.8, 0) road, faces us. Sits. Paws: both hang. Eyes half open, on us. _Calm_                 | Off the picture, turns to the box. **face:** right. **eyes:** half open, on the box. **paws:** both in its lap. |
-| Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __                                          | same                                                                                                            |
-| box      | (45.9, 0.64) road; 9 to us; 9, lid shut                                                        | same                                                                                                            |
+| Who      | Start                                                                                          | End, and how one sees the change                                                               |
+| -------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Voltkit  | (44.95, -0.2) road, faces us. Sits. Paws: both on its knees. Eyes stars, on the box. _Worried_ | same                                                                                           |
+| Pyranda  | (46.7, -0.2) road, faces us. Sits. Paws: both on its knees. Eyes on the box. _Afraid_          | Looks up 1.7. **eyes:** on us. **paws:** both in its lap.                                      |
+| Mossloth | (43.8, 0) road, faces us. Sits. Paws: both hang. Eyes half open, on us. _Calm_                 | Turns to the box. **face:** right. **eyes:** half open, on the box. **paws:** both in its lap. |
+| Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __                                          | same                                                                                           |
+| box      | (45.9, 0.64) road; 9 to us; 9, lid shut                                                        | same                                                                                           |
 
 Unchanged: bag, letters, leaves, light.
 
