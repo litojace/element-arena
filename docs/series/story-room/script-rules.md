@@ -16,6 +16,7 @@ What follows for us:
 - **Must** means: a viewer misunderstands the story, somebody is missing or cut, a face says the opposite, or a rule of the owner is broken. Everything else is a **could**, and the film session decides about it alone.
 - **One answer to each piece.** No second list while the first is being worked on. The next look only ticks off the musts.
 - **The gates of the four below** all open at these two steps: script supervisor, screenwriter and director of photography at the draft; animation director, effects and sound at the scene.
+- **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below).
 - **Rules found while working** go into this file for the next episode. They don't reopen a locked scene.
 
 ## The council
@@ -125,6 +126,16 @@ The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out
 - Each shot has a line **Arms:** for every figure in it, what each arm does and what each paw rests on, holds or pushes. "Left" and "right" are the figure's own. "Hang" is an answer; silence isn't.
 - **Reach is counted.** The box is deeper than Voltkit's arm is long. Whoever stands **behind** the box lays its paws on the **back half** of the lid, each under its own shoulder. Nobody reaches the front edge, the number or the rim in front from there. To lift, push or carry the box, a figure stands at its **end**.
 - **The costume is chosen after the actions.** Read the shots first: if a coat, a mitten or a bag hides the one gesture that tells the story, the costume changes, not the gesture.
+
+## Holding and hanging: follow every line to its end
+
+The owner found both in episode 1's cut 8f (December 29, 2026, PT), after the lead and this council had passed it: at 0:50 Voltkit's arm lines on the lid end in the open and the scarf's end melts into the shoulder; from 1:05 to 1:20 it hangs from a rod with all four limbs in front of it, holding nothing. For every film, at the check of every scene:
+
+1. **Whoever holds or hangs from something overlaps with it both ways.** Part of the paw or limb is hidden by the thing, or part of the thing by the paw's fingers: over the rod, round behind it, and in sight again. A limb wholly in front of a thing only lies before it. Ask of each paw: **if it let go, would the picture change?** If not, it isn't holding.
+2. **The weight shows.** Who hangs has straight, pulled limbs, and the body hangs below what holds it. Who leans has the paw pressed flat and the arm bent under it.
+3. **Every outline is followed from end to end at 4x**, in every shot with an arm on or round a thing. Each line ends at another line or closes on itself. None ends in the open, none melts into the body: arm, paw, sleeve, collar, scarf, strap.
+4. **One named member does it:** the visual effects and staging expert, shot by shot, with the second and what each paw does. The animation director looks again where the grip changes: taking hold, letting go.
+5. **Faces first is how we missed it.** At 4x we had looked at eyes and mouths only. The enlargement goes to the paws too.
 
 ## What moves, burns and falls
 

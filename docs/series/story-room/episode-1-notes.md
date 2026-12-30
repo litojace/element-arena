@@ -151,3 +151,5 @@ First and last picture of all 41 pictures; the doubtful stretches at 2 to 30 pic
 | 2:20.4 to 2:30.4 | No jump over the box; 52 wide; no cut into 55                                            | Voltkit still in profile at 2:21.5 and turns in the picture; Pyranda still stands and sits down before the third "Not me."; from 2:26.8 one picture, small open mouths, then worried brows from 2:27.8 |
 
 By the new way of working, this is the council's last word on episode 1, unless somebody who hears it finds a fault in the sound. New wishes go to later episodes.
+
+**Correction, the same night.** The owner found two faults in 8f that this pass had missed: at 0:50 Voltkit's arm lines on the lid end in the open and the scarf's end melts into the shoulder; from 1:05 to 1:20 it hangs from the rod with all four limbs drawn in front of it, holding nothing. Both were to be seen in our own sheets; at 4x we had looked at faces only. "No must" above was wrong in these two places. The rule that comes of it: [script-rules.md](script-rules.md), "Holding and hanging".
