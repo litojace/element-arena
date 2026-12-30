@@ -9,7 +9,7 @@ from vale import props
 
 from .parts import crack
 
-AWAY, TALL = 9.1, 1.70
+AWAY, TALL = 9.1, 1.62
 
 
 def build(camera, look_only=False):

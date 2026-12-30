@@ -9,7 +9,7 @@ from far_land import Horizon, build_far
 from .tower import rock, tower
 from .views import PANEL
 
-SPIRE = (2268, 21.0, 0.93)  # across, how far, its size
+SPIRE = (2268, 21.0, 0.86)  # across, how far, its size
 HORIZON = Horizon(
     mesas=((420, 29.0, 3.6, 2.0, 2.0), (1180, 34.0, 1.8, 1.3, 1.45), (3340, 28.0, 3.0, 1.9, 2.1), (2790, 35.0, 1.4, 1.1, 1.4)),
     amber=((520, 28.6, 1.4), (3260, 27.6, 1.4)),

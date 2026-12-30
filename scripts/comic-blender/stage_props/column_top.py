@@ -16,12 +16,12 @@ from standing import earth, faces_of
 
 from .parts import tufts
 
-AWAY, ABOVE, ROUND = 8.76, 0.94, 2.24
+AWAY, ABOVE, ROUND = 8.76, 0.94, 2.18
 
 
 def worn_top(y0):
     """The trodden round of stone, cracked, dust and moss in the cracks."""
-    r, a = np.meshgrid(np.linspace(0.01, 1, 400), np.linspace(0, math.tau, 1400), indexing="ij")
+    r, a = np.meshgrid(np.linspace(0, 1, 400), np.linspace(0, math.tau, 1400), indexing="ij")
     x, y = (ROUND - 0.03) * r * np.cos(a), (ROUND - 0.03) * r * np.sin(a)
     n = lambda size, k, o=4: wn.at(x, y, size, k, o)
     seam = np.abs(2 * n(1.5, 71, 3) - 1)
@@ -37,14 +37,14 @@ def worn_top(y0):
 def build(camera, look_only=False):
     y0 = AWAY
     s = kit.Shape("capital", 9)
-    old = kit.painted("capital-stone", P.STONE, second=P.STONE_JOINT, moss="#8a9a4c", mottle=0.2, grain=12, bump=0.5, worn=0.35, vary=0)
-    s.use(old).lathe([(ROUND, -0.02), (ROUND + 0.01, -0.06), (ROUND - 0.01, -0.13), (ROUND - 0.05, -0.145), (ROUND - 0.03, -0.17), (ROUND - 0.10, -0.24), (1.62, -0.30), (1.50, -0.36)], 128, wobble=0.004)
+    old = kit.painted("capital-stone", P.STONE_LIT, second=P.STONE, moss="#9aa35a", mottle=0.10, grain=22, bump=0.4, worn=0.3, vary=0)
+    s.use(old).lathe([(ROUND - 0.12, -0.03), (ROUND - 0.03, -0.006), (ROUND, -0.03), (ROUND + 0.01, -0.06), (ROUND - 0.01, -0.13), (ROUND - 0.05, -0.145), (ROUND - 0.03, -0.17), (ROUND - 0.10, -0.24), (1.62, -0.30), (1.50, -0.36)], 128, wobble=0.004)
     turns = np.linspace(0, math.tau, 24 * 12 + 1)
     flute = lambda t, z: (1.46 + 0.02 * z) * (1 - 0.045 * abs(math.sin(t * 12)) ** 0.7)
     s.sheet([[(flute(t, z) * math.cos(t), flute(t, z) * math.sin(t), z) for t in turns] for z in (-0.30, -0.7, -1.2, -2.4)], smooth=False)
     kit.stand(s.mesh(), (0, y0, 0), index=THING)
     worn_top(y0)
-    tufts([(2.12 * math.cos(a), y0 + 2.12 * math.sin(a)) for a in (2.75, 2.9, 3.05, 3.3, 3.45, 5.9, 6.1, 6.2, 0.05, 0.25)], 0.11)
+    tufts([(2.06 * math.cos(a), y0 + 2.06 * math.sin(a)) for a in (2.75, 2.9, 3.05, 3.3, 3.45, 5.9, 6.1, 6.2, 0.05, 0.25)], 0.11)
     model.sun()
     model.sky()
     return replace(camera, eye=ABOVE, horizon=100.0)
