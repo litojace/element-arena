@@ -133,9 +133,21 @@ def _slit_open(it: Cutter, net, rows, column: int, top: float):
     return second
 
 
-def cut_out(name: str, tail_turn: float = 0) -> Garment:
+def hooked(garment: Garment, hook: dict) -> np.ndarray:
+    """Lets something hold the garment by a spot of its back, `at` so far across
+    and up, `wide` round; returns how far each point is pulled from the body."""
+    at, points = np.array(hook["at"]), garment.points
+    near = np.linalg.norm(points[:, [0, 2]] - at, axis=1) < hook["wide"]
+    near &= points[:, 1] > 0
+    if not near.any():
+        raise ValueError(f"hook: no cloth of the back within {hook['wide']} of {hook['at']}")
+    garment.held[near] = 1
+    return near[:, None] * np.array(hook["pulls"], dtype=float)
+
+
+def cut_out(name: str, tail_turn: float | None = None) -> Garment:
     """`tail_turn`: how many degrees from the back's middle toward x over 0 the
-    tail comes out, and so where the slit is."""
+    tail comes out, and so where the slit is; None for one without a tail."""
     if name not in GARMENTS:
         raise ValueError(f"wears: no garment {name!r}; there are {', '.join(GARMENTS)}")
     it = Cutter(GARMENTS[name])
@@ -143,7 +155,7 @@ def cut_out(name: str, tail_turn: float = 0) -> Garment:
     net, rows = _body(it)
     ring = np.concatenate([net, net[:, :1]], axis=1)
     slit, column = {}, None
-    if "slit" in cut:
+    if "slit" in cut and tail_turn is not None:
         column = round(around * (0.5 + tail_turn / 360)) % around
         slit = _slit_open(it, net, rows, column, cut["slit"]["top"])
     hem = len(rows) - 1 - max(1, round(cut["hem"] / cut["step"]))

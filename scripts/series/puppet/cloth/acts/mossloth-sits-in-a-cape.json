@@ -1,0 +1,45 @@
+{
+  "about": "Mossloth sits in a short cape",
+  "wears": "cape",
+  "place": "room",
+  "camera": {
+    "middle": [-1, 30],
+    "wide": 78
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -60, 0],
+      "size": [400, 120]
+    }
+  ],
+  "shows": [0],
+  "keys": [
+    {
+      "at": 0,
+      "figure": {
+        "who": "mossloth",
+        "hips": [0, 0, 7],
+        "body": {
+          "faces": "left"
+        },
+        "paws": {
+          "R": {
+            "body": [13, -11, -29]
+          },
+          "L": {
+            "body": [-13, -11, -29]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [-7.3, -8, 0]
+          },
+          "L": {
+            "sole": [-7.3, 8, 0]
+          }
+        }
+      }
+    }
+  ]
+}

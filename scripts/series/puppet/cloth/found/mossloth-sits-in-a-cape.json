@@ -1,0 +1,26 @@
+{
+  "about": "Mossloth sits in a short cape",
+  "over": {
+    "0": {
+      "body": {
+        "nothing": 0.08,
+        "torso": 0.38,
+        "upperArmR": 0.22,
+        "forearmR": 0.24,
+        "moss": 0.06
+      },
+      "hem": {
+        "torso": 0.27,
+        "forearmR": 0.35,
+        "legR": 0.24
+      },
+      "collar": {
+        "nothing": 0.22,
+        "torso": 0.21,
+        "head": 0.34,
+        "moss": 0.08,
+        "body": 0.15
+      }
+    }
+  }
+}

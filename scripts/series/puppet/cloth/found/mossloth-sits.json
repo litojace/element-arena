@@ -1,0 +1,34 @@
+{
+  "about": "Mossloth sits in the short coat, its moss on top",
+  "over": {
+    "0": {
+      "body": {
+        "nothing": 0.11,
+        "torso": 0.57,
+        "legR": 0.09,
+        "floor": 0.05,
+        "sleeveR": 0.08
+      },
+      "hem": {
+        "torso": 0.22,
+        "legR": 0.56,
+        "floor": 0.22
+      },
+      "collar": {
+        "nothing": 0.14,
+        "torso": 0.1,
+        "moss": 0.06,
+        "body": 0.7
+      },
+      "sleeveR": {
+        "forearmR": 0.65,
+        "body": 0.33
+      },
+      "cuffR": {
+        "forearmR": 0.84,
+        "footR": 0.05,
+        "body": 0.11
+      }
+    }
+  }
+}

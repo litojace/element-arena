@@ -1,0 +1,234 @@
+{
+  "about": "Voltkit hops on the spot",
+  "wears": "raincoat",
+  "place": "room",
+  "camera": {
+    "middle": [0, 42],
+    "wide": 100
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -60, 0],
+      "size": [400, 120]
+    }
+  ],
+  "shows": [5, 9, 13, 16, 20, 23, 26, 31],
+  "then": 12,
+  "keys": [
+    {
+      "at": 0,
+      "figure": {
+        "who": "voltkit",
+        "hips": [0, 0, 12.6],
+        "body": {
+          "faces": "left",
+          "bow": 0
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -3, -29.4]
+          },
+          "L": {
+            "body": [-15.2, -3, -29.4]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [0, -7.3, 0]
+          },
+          "L": {
+            "sole": [0, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 5,
+      "goes": "speeding",
+      "figure": {
+        "who": "voltkit",
+        "hips": [0, 0, 9.5],
+        "body": {
+          "faces": "left",
+          "bow": 12
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, 4, -29]
+          },
+          "L": {
+            "body": [-15.2, 4, -29]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [0, -7.3, 0]
+          },
+          "L": {
+            "sole": [0, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 9,
+      "goes": "slowing",
+      "figure": {
+        "who": "voltkit",
+        "hips": [0, 0, 12.6],
+        "body": {
+          "faces": "left",
+          "bow": 0
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -3, -29.4]
+          },
+          "L": {
+            "body": [-15.2, -3, -29.4]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [0, -7.3, 0]
+          },
+          "L": {
+            "sole": [0, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 16,
+      "goes": "speeding",
+      "figure": {
+        "who": "voltkit",
+        "hips": [0, 0, 36.6],
+        "body": {
+          "faces": "left",
+          "bow": 0
+        },
+        "paws": {
+          "R": {
+            "body": [20, -4, -21]
+          },
+          "L": {
+            "body": [-20, -4, -21]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [0, -7.3, 24]
+          },
+          "L": {
+            "sole": [0, 7.3, 24]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 23,
+      "goes": "slowing",
+      "figure": {
+        "who": "voltkit",
+        "hips": [0, 0, 12.6],
+        "body": {
+          "faces": "left",
+          "bow": 0
+        },
+        "paws": {
+          "R": {
+            "body": [20, -4, -21]
+          },
+          "L": {
+            "body": [-20, -4, -21]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [0, -7.3, 0]
+          },
+          "L": {
+            "sole": [0, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 26,
+      "figure": {
+        "who": "voltkit",
+        "hips": [0, 0, 9],
+        "body": {
+          "faces": "left",
+          "bow": 10
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -3, -29.4]
+          },
+          "L": {
+            "body": [-15.2, -3, -29.4]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [0, -7.3, 0]
+          },
+          "L": {
+            "sole": [0, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 33,
+      "figure": {
+        "who": "voltkit",
+        "hips": [0, 0, 12.6],
+        "body": {
+          "faces": "left",
+          "bow": 0
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -3, -29.4]
+          },
+          "L": {
+            "body": [-15.2, -3, -29.4]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [0, -7.3, 0]
+          },
+          "L": {
+            "sole": [0, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    }
+  ]
+}

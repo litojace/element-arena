@@ -1,0 +1,359 @@
+{
+  "about": "Pyranda sets off and runs four steps",
+  "wears": "raincoat",
+  "place": "room",
+  "camera": {
+    "middle": [0, 40],
+    "wide": 130
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -60, 0],
+      "size": [400, 120]
+    }
+  ],
+  "shows": [0, 6, 10, 14, 18, 22, 26, 30],
+  "keys": [
+    {
+      "at": 0,
+      "goes": "speeding",
+      "figure": {
+        "who": "pyranda",
+        "hips": [36, 0, 12.4],
+        "body": {
+          "faces": "left",
+          "bow": 0
+        },
+        "head": {
+          "bow": 0.0
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -2, -29]
+          },
+          "L": {
+            "body": [-15.2, -2, -29]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [36, -7.3, 0]
+          },
+          "L": {
+            "sole": [36, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 6,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [33, 0, 11.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, 7, -27]
+          },
+          "L": {
+            "body": [-15.2, -9, -24]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [29, -7.3, 0]
+          },
+          "L": {
+            "sole": [38.5, 7.3, 4]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 10,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [25, 0, 12.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -2, -29]
+          },
+          "L": {
+            "body": [-15.2, -2, -29]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [25, -7.3, 0]
+          },
+          "L": {
+            "sole": [25, 7.3, 5]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 14,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [17, 0, 11.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -9, -24]
+          },
+          "L": {
+            "body": [-15.2, 7, -27]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [22.5, -7.3, 4]
+          },
+          "L": {
+            "sole": [13, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 18,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [9, 0, 12.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -2, -29]
+          },
+          "L": {
+            "body": [-15.2, -2, -29]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [9, -7.3, 5]
+          },
+          "L": {
+            "sole": [9, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 22,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [1, 0, 11.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, 7, -27]
+          },
+          "L": {
+            "body": [-15.2, -9, -24]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [-3, -7.3, 0]
+          },
+          "L": {
+            "sole": [6.5, 7.3, 4]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 26,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [-7, 0, 12.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -2, -29]
+          },
+          "L": {
+            "body": [-15.2, -2, -29]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [-7, -7.3, 0]
+          },
+          "L": {
+            "sole": [-7, 7.3, 5]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 30,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [-15, 0, 11.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -9, -24]
+          },
+          "L": {
+            "body": [-15.2, 7, -27]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [-9.5, -7.3, 4]
+          },
+          "L": {
+            "sole": [-19, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 34,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [-23, 0, 12.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, -2, -29]
+          },
+          "L": {
+            "body": [-15.2, -2, -29]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [-23, -7.3, 5]
+          },
+          "L": {
+            "sole": [-23, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    },
+    {
+      "at": 38,
+      "goes": "evenly",
+      "figure": {
+        "who": "pyranda",
+        "hips": [-31, 0, 11.2],
+        "body": {
+          "faces": "left",
+          "bow": 14
+        },
+        "head": {
+          "bow": 5.6000000000000005
+        },
+        "paws": {
+          "R": {
+            "body": [15.2, 7, -27]
+          },
+          "L": {
+            "body": [-15.2, -9, -24]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [-35, -7.3, 0]
+          },
+          "L": {
+            "sole": [-25.5, 7.3, 4]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    }
+  ]
+}

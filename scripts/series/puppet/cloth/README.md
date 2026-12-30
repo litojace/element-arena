@@ -21,12 +21,18 @@ An act takes one to two minutes; at most three at a time. You get:
 Dark thin lines are the bottoms of folds, pale ones their backs. The finished
 pictures are in [`renders/cloth`](../../renders/cloth), the reports in `found/`.
 
+`rules.py <those pictures> <page.png>` puts `rules.json` on one page:
+[`renders/cloth/rules.png`](../../renders/cloth/rules.png).
+
 ## An act
 
 A pose (see the puppets' README) at each key, `at` so many frames of 30 a second,
 in `keys`; `wears` a garment of `garments.json`; `shows` the frames to draw;
-`then` more frames after the last key, for the cloth to come to rest. A key that is
-`even` goes to the next without easing. `cloth` changes how it falls (`CLOTH` in
+`then` more frames after the last key, for the cloth to come to rest. A key
+`goes` to the next `gently` (if it says nothing), `evenly`, `slowing` (a hop going
+up) or `speeding` (coming down). A `hook` holds the garment by its back: `at` so
+far across and up from the neck, `wide` round, and `pulls` it so far from the body
+(across, back, up). `cloth` changes how it falls (`CLOTH` in
 `wear.py`).
 
 ## What it can't say

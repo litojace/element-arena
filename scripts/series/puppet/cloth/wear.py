@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 import things
 from body import Figure
 from film_view import FilmView
-from garment import SIDES, Garment, cut_out
+from garment import SIDES, Garment, cut_out, hooked
 from shapes import AROUND
 
 #: Rig units in a meter.
@@ -71,6 +71,16 @@ class Worn:
     sleeves: dict
 
 
+#: How a pose goes over into the next one: a hop goes up ever slower and comes
+#: down ever faster.
+EASES = {
+    "gently": lambda share: share * share * (3 - 2 * share),
+    "evenly": lambda share: share,
+    "slowing": lambda share: 1 - (1 - share) ** 2,
+    "speeding": lambda share: share**2,
+}
+
+
 def _mixed(a, b, share: float):
     """Between two keys: numbers go over, the rest is the first one's."""
     if isinstance(a, dict):
@@ -89,8 +99,8 @@ def _mixed(a, b, share: float):
 
 
 def posed_at(keys: list, frame: float) -> dict:
-    """The figure's pose so many frames into the act; eased from key to key,
-    or evenly where the first of the two is `even`."""
+    """The figure's pose so many frames into the act; from one key to the next as
+    the first of the two `goes` (EASES)."""
     at = [key["at"] for key in keys]
     if frame <= at[0]:
         return keys[0]["figure"]
@@ -98,9 +108,10 @@ def posed_at(keys: list, frame: float) -> dict:
         return keys[-1]["figure"]
     k = next(i for i in range(len(at) - 1) if frame < at[i + 1])
     share = (frame - at[k]) / (at[k + 1] - at[k])
-    if not keys[k].get("even"):
-        share = share * share * (3 - 2 * share)
-    return _mixed(keys[k]["figure"], keys[k + 1]["figure"], share)
+    goes = keys[k].get("goes", "gently")
+    if goes not in EASES:
+        raise ValueError(f"key {at[k]}: goes {goes!r}; there are {', '.join(EASES)}")
+    return _mixed(keys[k]["figure"], keys[k + 1]["figure"], EASES[goes](share))
 
 
 def _standing(pose: dict) -> dict:
@@ -149,8 +160,9 @@ class Wearing:
             self.standing += parts
             self.faces |= sides
         self.keys = act["keys"]
-        tail = self.keys[0]["figure"].get("tail", {}).get("turn", 25)
-        self.garment: Garment = cut_out(act["wears"], 90 - tail)
+        tail = self.keys[0]["figure"].get("tail")
+        self.garment: Garment = cut_out(act["wears"], tail and 90 - tail["turn"])
+        self.hook = hooked(self.garment, act["hook"]) if "hook" in act else 0
         self.starts = HANGS + MOVES + RESTS
         self.lasts = self.starts + self.keys[-1]["at"] + act.get("then", 0)
         self.standing_up = self.figure(_standing(self.keys[0]["figure"]))
@@ -164,6 +176,10 @@ class Wearing:
 
     def at(self, frame: int) -> Figure:
         return self.figure(posed_at(self.keys, frame - self.starts))
+
+    def under_the_coat(self, names) -> list[str]:
+        """What the coat falls on: a cape, without sleeves, on the arms too."""
+        return [name for name in names if not (self.garment.sleeves and is_arm(name))]
 
     def _gets_there(self, frame: int) -> float:
         """How far it is on its way from standing to its first key, 0 to 1."""
@@ -191,6 +207,10 @@ class Wearing:
     def hung(self, points: np.ndarray, frame: int) -> np.ndarray:
         """A garment's points as they are cut, on the body at that frame."""
         return self._on_it(lambda figure: np.array([figure.at(p) for p in points]), frame)
+
+    def coat_at(self, frame: int) -> np.ndarray:
+        """Where the garment's held points are; what a hook has, pulled away."""
+        return self.hung(self.garment.points + self.hook * self._gets_there(frame), frame)
 
     def sleeve_on(self, sleeve: Garment, side: str, frame: int) -> np.ndarray:
         """A sleeve's points where its arm would have them."""
@@ -326,11 +346,10 @@ def wear(act: dict, wanted: list[int]) -> tuple[Wearing, dict[int, Worn]]:
     def meets(group: str, names: list):
         return _solids(frames, faces, names, group, it.scale, cloth["friction"])
 
-    def hung(garment: Garment) -> list:
-        return [it.hung(garment.points, frame) for frame in range(1, it.lasts + 1)]
-
-    body = meets("body", [name for name in frames if not is_arm(name)])
-    coat = _fallen(it, it.garment, hung(it.garment), body, cloth)
+    body = meets("body", it.under_the_coat(frames))
+    coat = _fallen(
+        it, it.garment, [it.coat_at(frame) for frame in range(1, it.lasts + 1)], body, cloth
+    )
     sleeves = {}
     for side, sleeve in it.garment.sleeves.items():
         moved = [it.sleeve_on(sleeve, side, frame) for frame in range(1, it.lasts + 1)]

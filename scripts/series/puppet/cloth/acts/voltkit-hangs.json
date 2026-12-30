@@ -1,0 +1,58 @@
+{
+  "about": "Voltkit hangs in the air by the back of its coat",
+  "wears": "raincoat",
+  "place": "room",
+  "camera": {
+    "middle": [2, 62],
+    "wide": 84
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -60, 0],
+      "size": [400, 120]
+    }
+  ],
+  "shows": [0],
+  "hook": {
+    "at": [0, -20],
+    "wide": 3,
+    "pulls": [0, 5, 6]
+  },
+  "keys": [
+    {
+      "at": 0,
+      "figure": {
+        "who": "voltkit",
+        "hips": [0, 0, 40],
+        "body": {
+          "faces": "left",
+          "bow": 18
+        },
+        "head": {
+          "bow": 8
+        },
+        "paws": {
+          "R": {
+            "body": [14, -9, -24]
+          },
+          "L": {
+            "body": [-14, -9, -24]
+          }
+        },
+        "feet": {
+          "R": {
+            "body": [7.3, -2.5, -36.4]
+          },
+          "L": {
+            "body": [-7.3, -1, -36.6]
+          }
+        },
+        "tail": {
+          "turn": 90,
+          "lift": -35
+        }
+      }
+    }
+  ]
+}

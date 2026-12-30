@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1])]
 import film_view
 import hem
+import numpy as np
 from body import FACES
 from drawing import Seen, drawn
 from mathutils import Vector
@@ -61,7 +62,7 @@ def with_stiff_hem(it: Wearing, played, frame: int, picture):
         x, y = it.view.pixel(Vector(point))
         x, y = x * share, (y - top) * share
         pen.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(20, 60, 190))
-    return image
+    return np.array(image)
 
 
 def played(path: Path, out: Path):

@@ -1,0 +1,61 @@
+{
+  "title": "How cloth lies on a small round body",
+  "about": "From Blender's cloth on our puppets: light rubbery rain cloth. A coat's length is from collar to hem. Blue dots: the hem, if the coat were stiff.",
+  "rules": [
+    {
+      "say": "A bell from the shoulders",
+      "more": "Standing: the hem hangs level and clear of the legs. A few upright folds start under the collar and end before the hem.",
+      "act": "pyranda-stands",
+      "panel": 0
+    },
+    {
+      "say": "Sitting makes it too long in front",
+      "more": "Folds turn level, round the belly. The hem rides on the feet in front and on the tail behind. It never cuts through either.",
+      "act": "pyranda-sits",
+      "panel": 0
+    },
+    {
+      "say": "The tail opens the hem",
+      "more": "It comes out of a slit. The hem climbs over its root on both sides and leaves a small gap there.",
+      "act": "pyranda-stands",
+      "panel": 3
+    },
+    {
+      "say": "Crawling: it falls to the belly",
+      "more": "Folds run from the nape down across the side. The lowest cloth is just off the floor. The back edge stands open and shows the legs.",
+      "act": "pyranda-crawls",
+      "panel": 0
+    },
+    {
+      "say": "A sleeve hangs under its arm",
+      "more": "The arm lies against the top of the sleeve; all the room is below. With a paw up, the cuff hangs open below it and we see into it. The coat hardly moves.",
+      "act": "pyranda-raises-a-nut",
+      "panel": 0
+    },
+    {
+      "say": "Held by its back",
+      "more": "One peak where it is held. Folds run from there round to the chest. The hem behind goes up with it, the front stays down on the feet.",
+      "act": "voltkit-hangs",
+      "panel": 0
+    },
+    {
+      "say": "Down: the front is pushed up",
+      "more": "In a crouch or a landing the front hem goes up by 1/8 of the coat, at the body's lowest picture. It is flat again 5 pictures later, with no second bounce.",
+      "act": "voltkit-hops",
+      "panel": 6
+    },
+    {
+      "say": "In the air: nearly no folds",
+      "more": "The coat goes up and down with the body. The front hem swings forward by 1/10 of the coat, slowly. It never opens like an umbrella.",
+      "act": "voltkit-hops",
+      "panel": 4
+    },
+    {
+      "say": "Running: once for every step",
+      "more": "Setting off, the front falls back by 1/7 of the coat. Then it swings with each step: highest as a foot lands, lowest as the legs pass.",
+      "act": "pyranda-strides",
+      "panel": 5
+    }
+  ],
+  "over": "Nearest to us first, in profile: near mitt or paw, near cuff and sleeve, collar, coat, then feet, legs and tail. Wings and moss lie over the coat. A paw that is up brings its sleeve over the collar."
+}

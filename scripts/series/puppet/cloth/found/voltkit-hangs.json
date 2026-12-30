@@ -1,0 +1,32 @@
+{
+  "about": "Voltkit hangs in the air by the back of its coat",
+  "over": {
+    "0": {
+      "body": {
+        "nothing": 0.16,
+        "torso": 0.6,
+        "legR": 0.12,
+        "footR": 0.05
+      },
+      "hem": {
+        "torso": 0.16,
+        "footR": 0.48,
+        "tail": 0.28
+      },
+      "collar": {
+        "nothing": 0.14,
+        "torso": 0.09,
+        "head": 0.3,
+        "body": 0.47
+      },
+      "sleeveR": {
+        "forearmR": 0.53,
+        "body": 0.47
+      },
+      "cuffR": {
+        "forearmR": 0.57,
+        "body": 0.42
+      }
+    }
+  }
+}
