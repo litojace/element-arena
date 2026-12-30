@@ -169,6 +169,18 @@ The owner's rule (December 30, 2026, PT): the game is called TussleTails, so tai
 
 **The look, at every scene:** a strip of 8 pictures a second beside a strip of episode 2. In no strip of a second may a tail or the flame have the same drawing from first to last picture, unless the table says so. Then every tail from root to tip at 4x where it comes down, where it lifts and where it crosses an edge: does it touch, does it float, does it sink in? Every episode, episode 2's scenes too.
 
+## Sitting and crawling
+
+The owner's rule (December 30, 2026, PT), on episode 3, for every episode:
+
+1. **Whoever sits touches the ground with seat, feet and tail alike.** All three lie on the same floor, seen from the same angle, each with its shadow. None floats, none sinks in.
+2. **Whoever crawls puts the paw flat down.** The whole palm lies on the floor and stays on that spot while the body passes over it.
+3. **Opposite limbs go together:** right paw with left foot, left paw with right foot.
+
+**The look:** draw the floor line under seat, feet and tail at 3x; for crawling, a strip of 12 pictures a second, and in each one say which paw and which foot carry.
+
+**Shadopus's arm is B, the curled tip** (the choice of December 30, passed on by the LEAD).
+
 ## Cloth has weight
 
 The fixed standard from episode 3 on (the LEAD, December 30, 2026, PT), measured by the Blender desk with real cloth on our puppets: light, rubbery rain cloth. The sheet: `scripts/series/renders/cloth/rules.png`, its words in `scripts/series/puppet/cloth/rules.json` (`af0f10157` on `claude/series-ep1-arms-1798453`). A coat's length is from collar to hem; 30 pictures a second.
