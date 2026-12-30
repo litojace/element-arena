@@ -32,6 +32,10 @@ export interface ChoiceCard {
 const CHECK =
   '<i class="cc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>';
 
+/** A figure never parts from its unit at a line's end ("3 s", "3 giây"). */
+const whole = (words: string) =>
+  words.replace(/(\d) (?=(?:s|m|giây)(?!\p{L}))/gu, "$1\u00a0");
+
 export function choiceCard(card: ChoiceCard) {
   const { figure, state } = card;
   const marks = [
@@ -50,7 +54,7 @@ export function choiceCard(card: ChoiceCard) {
     figure
       ? `<span class="cc-figure"><span>${figure.from ? `<s>${esc(figure.from)}</s><i>→</i>` : ""}<b>${esc(figure.to)}</b></span></span>`
       : ""
-  }${card.text ? `<span class="cc-text">${card.text}</span>` : ""}${card.note ? `<span class="cc-note">${card.note.text}</span>` : ""}${state === "picked" ? CHECK : ""}</button>`;
+  }${card.text ? `<span class="cc-text">${whole(card.text)}</span>` : ""}${card.note ? `<span class="cc-note">${whole(card.note.text)}</span>` : ""}${state === "picked" ? CHECK : ""}</button>`;
 }
 
 /** The cards in their row (`row`) or their grid of small ones (`grid`). */

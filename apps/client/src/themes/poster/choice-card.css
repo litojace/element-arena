@@ -301,6 +301,13 @@
     align-items: center;
     column-gap: 8px;
     padding-top: 28px;
+    text-align: left;
+  }
+  :root[data-ui="poster"]
+    .is-row:not(.is-brief)
+    > .choice-card
+    > :is(.cc-name, .cc-text, .cc-note) {
+    justify-self: start;
   }
   :root[data-ui="poster"]
     .is-row:not(.is-brief)
