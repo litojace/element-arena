@@ -378,6 +378,13 @@ for (const size of SIZES.filter(isTablet))
           await wordsInside(page, id),
           `${id}: its words inside it`,
         ).toBeGreaterThanOrEqual(4);
+      // The next shower's "where" is as low as its letters: a box that cut
+      // there took the foot of their ink edge. Read from the style, since the
+      // scene moving behind it keeps marksCut from judging it most times.
+      await expect(page.locator(".pz-event.soon small")).toHaveCSS(
+        "overflow",
+        "visible",
+      );
       const name = `plaza-words-${size.name}-${lang}`;
       await snap(page, info, name);
       await expectMarksWhole(page, name);
