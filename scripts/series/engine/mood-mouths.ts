@@ -47,14 +47,14 @@ export function inMood(
 }
 
 /** The mouth that a face which is afraid, sorry or in pain rests on, in place
- *  of its smile: a wobbly line, or a straight one. */
+ *  of its smile: a wobbly line, a straight one, or a small arch. */
 const RESTS: Partial<Record<AnyMood, Mouth>> = {
   hurt: "eek",
   dizzy: "eek",
   worried: "eek",
   beaten: "flat",
-  sad: "flat",
-  ashamed: "flat",
+  sad: "sorry",
+  ashamed: "sorry",
 };
 export const isAfraid = (mood: AnyMood) => mood in RESTS;
 
