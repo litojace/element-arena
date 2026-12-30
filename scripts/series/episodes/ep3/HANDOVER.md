@@ -34,6 +34,14 @@ Drawn since, all in `proofs/pictures/`:
 Shadopus' small arm: the owner chose **B, the curled tip** (30 Dec). The curl
 loosens toward the key and closes softly round it, never a flat palm.
 
+A rule for the later shots (LEAD, 30 Dec): in a close shot a bit of the neighbor
+at the edge is normal; distances stay the same from picture to picture and scene
+to scene, and the neighbor plays along (`script-rules.md` f371fb960, "A neighbor
+may reach into a close shot"). It replaces "nobody is cut by the picture's edge".
+
+The Blender desk's sit and crawl at this film's camera: f5842dc7f on
+`claude/series-ep1-arms-1798453`, `scripts/series/renders/floor` (`near.jpg`).
+
 Open, in the LEAD's order:
 
 1. **Keys** (`props/under-the-tank.ts`, shot 58): the small arm grows out of the
