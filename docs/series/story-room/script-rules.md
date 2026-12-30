@@ -133,6 +133,8 @@ The owner's wish (December 29, 2026, PT): the script says for every picture what
 4. **Why now,** in one sentence, and **what a stranger thinks** at that picture. If the stranger thinks something else than we want, the picture changes, not the sentence.
 5. **A program compares** each end with the next start: `python3 continuity/check.py <table>`. It finds gaps in the script. Whether the film does what the table says, only eyes can tell.
 
+**When the camera goes nearer, whoever stood beside the subject is still there** (the LEAD made this a rule for every film desk, December 29, 2026). Either they are in the picture, or one sees them step out first. The same for things: a box, a bag, a wire. The commonest fault in episodes 1, 3 and 4.
+
 Written so far: [episode 2](episode-2-picture-by-picture.md), [episode 1](episode-1-picture-by-picture.md), [episode 3](episode-3-picture-by-picture.md), [episode 4](episode-4-picture-by-picture.md). `continuity/build.py <episode>` makes the table, the map and the page from one source; what it has to know about an episode stands in `continuity/episodes.py`.
 
 **The empty form.** One line per shot, `start` or `end`, and figure or thing, with tabs between:
