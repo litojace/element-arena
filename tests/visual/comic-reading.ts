@@ -63,9 +63,12 @@ export const COMIC_RUNS: { lang: Locale; size: Size }[] = [
  * village and all the Keepers, and CI's emulated GPU draws the Lobby behind
  * them meanwhile: its reveal took 31 s there at 1440x900 and 13 at 667x375
  * (4.7 and 4.1 in the cloud container; 29 Dec 2026), and on a slow runner two
- * of chapters 2 and 7 took over 30. So each gets about twice the slowest.
+ * of chapters 2 and 7 took over 30. On 30 Dec a slow runner needed over 70
+ * for the reveal, twice, while the comic opened as fast as on the green run's
+ * commit: CI's Chromium 141 with traces on takes 30 to 37 s for it in the
+ * cloud container, and a runner up to 2.5 times as long.
  */
-const TIME_TO_SHOW = 70_000;
+const TIME_TO_SHOW = 150_000;
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. */
