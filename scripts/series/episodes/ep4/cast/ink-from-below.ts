@@ -1,5 +1,6 @@
 /** Shadopus from its own side of the ice: dark arms between us and the light,
  *  its pink eye, and one arm laid flat against the ice from below. */
+import { mixHex } from "../../../../../apps/client/src/champion-markings";
 import { css, hex } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { FRAME } from "../../../engine/camera";
 import { newCanvas } from "../../../engine/paint";
@@ -146,7 +147,7 @@ export const armAgainstIce = (spot: Spot) =>
           y + ((x - px) / long) * r * 0.42 * side,
         ];
         for (const [share, color] of [
-          [0.31, "#8d86c9"],
+          [0.31, mixHex("#8d86c9", "#efe6ff", (i / last) ** 3)],
           [0.17, DEEP.skin],
         ] as const) {
           c.fillStyle = css(hex(color), 0.9);
@@ -157,4 +158,4 @@ export const armAgainstIce = (spot: Spot) =>
       }
     }
     c.restore();
-  }, 2.5);
+  }, 1.8);

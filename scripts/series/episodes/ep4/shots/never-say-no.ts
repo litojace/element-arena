@@ -1,7 +1,7 @@
 /** Shots 37 to 43: Voltkit pulls the box against the one who leans on it,
  *  Glacelle would hold it fast for good, and Pyranda says no. */
 import { both } from "../../../engine/arm-poses";
-import { ANKLE_FLAT, HIPS, type LegPose } from "../../../engine/legs";
+import { HIPS, type LegPose } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, leansBack } from "../../ep2/cast/leaning";
 import { SPARED, type Actor } from "../../ep3/cast/roof-actors";
@@ -25,24 +25,24 @@ const LOW = 2.5;
 const sleeps = (more: Partial<Actor> = {}) =>
   leaning({ act: dozes(1), ...more });
 
-/** Both feet on Mossloth's belly, knees a little bent, all of it leaning away
+/** Down on the ice, both soles flat on Mossloth's belly, all of it leaning away
  *  from there. (Facing left.) */
 const PUSHES_OFF: LegPose[] = [
   {
-    ...{ leg: "legR", hip: { x: 1.4, y: HIPS.up } },
-    foot: { x: -21, y: ANKLE_FLAT + 1 },
-    ...{ knee: 1, toes: -1, sole: 1.15, near: false },
+    ...{ leg: "legR", hip: { x: -1, y: HIPS.up - 1 } },
+    foot: { x: -11.6, y: HIPS.up - 2.8 },
+    ...{ knee: 1, toes: -1, sole: 0.87, near: false },
   },
   {
-    ...{ leg: "legL", hip: { x: -2.4, y: HIPS.up + 0.6 } },
-    foot: { x: -24, y: ANKLE_FLAT + 4 },
-    ...{ knee: 1, toes: -1, sole: 1.15, near: true },
+    ...{ leg: "legL", hip: { x: -2, y: HIPS.up + 1 } },
+    foot: { x: -12.6, y: HIPS.up + 1.9 },
+    ...{ knee: 1, toes: -1, sole: 0.87, near: true },
   },
 ];
-const HANGS = { x: MIDDLE.x + 1.11, up: 0.08, tilt: 32 } as const;
+const HANGS = { x: MIDDLE.x + 1.18, up: -0.115, tilt: 45 } as const;
 /** From where it leaves the rope round the box to its mitts, in cm from the
  *  box: along its front, and under Mossloth's chin. */
-const ROPE = { from: [-26.5, -11], to: [83, -38] } as const;
+const ROPE = { from: [-26.5, -11], to: [80, -33] } as const;
 const rope: Thing = (lens) => [
   upright(lens, tautRope(ROPE.from, ROPE.to), {
     ...{ at: { ...HERE, y: MIDDLE.y + 0.02 }, layer: 170, spared: SPARED },
@@ -51,9 +51,11 @@ const rope: Thing = (lens) => [
 const pulls = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "voltkit", facing: "left", tilt: HANGS.tilt, legs: PUSHES_OFF },
   at: { x: HANGS.x, y: MIDDLE.y, up: HANGS.up },
-  arms: both({ upper: 26, fore: 42 }, { upper: 18, fore: 48 }),
-  tail: { bends: [-8, 8, 26, 50, 76], edge: 0 },
+  arms: both({ upper: 70, fore: 90 }, { upper: 62, fore: 90 }),
+  tail: { bends: [14, 26, 40, 58, 80], edge: 0 },
   ...{ before: REEDS_IN.left, layer: 165 },
+  // (Its chin up, clear of the sleeper's face.)
+  act: (s) => bows(s, -16),
   ...more,
 });
 
@@ -78,7 +80,7 @@ const reaches = (more: Partial<Actor> = {}): Actor => ({
 export const NEVER_SAY_NO: readonly LakeShot[] = [
   {
     shot: 37,
-    lens: facing(26.58, 2.5, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
+    lens: facing(26.62, 2.66, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
     staged: () => ({
       box: boxStands(STANDS).box,
       who: [sleeps(), pulls({ mouth: "shut" })],

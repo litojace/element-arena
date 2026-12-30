@@ -1,13 +1,13 @@
 /** What the night has left: a puddle, a print in the frost, snow that slides off
  *  the door. */
-import { fbm } from "../../../../../apps/client/src/lobby-dens/paint-kit";
+import { fbm, rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import type { Picture } from "../../../engine/paint";
 import { lying, painted } from "../../ep2/kitchen/surfaces";
 import type { Spot } from "../../ep2/kitchen-map";
 import { SPARED } from "../../ep3/cast/roof-actors";
 import {
-  bezier,
   evenly,
+  rounded,
   tubePath,
   type Pt,
   type Tube,
@@ -72,61 +72,105 @@ export const sandwichAt =
     }),
   ];
 
-/** One enormous arm, white in the frost, two rows of rings along it: from the
- *  picture's foot to beside the box. In cm on the ice. */
-const PRINT = { w: 190, h: 430, dense: 4 } as const;
+/** One enormous arm, white in the frost, two rows of rings along it: broad
+ *  where it leaves the picture's foot, a thin curled tip beside the box. In cm
+ *  on the ice. */
+const PRINT = { w: 230, h: 430, dense: 4 } as const;
+/** From the root to the tip, which the last points curl. */
+const PRINT_WAY: readonly Pt[] = [
+  [30, 440],
+  [22, 350],
+  [50, 262],
+  [112, 192],
+  [166, 128],
+  [180, 72],
+  [158, 34],
+  [122, 30],
+  [104, 56],
+  [118, 82],
+  [140, 76],
+];
+const TIP = { x: 150, y: 26 } as const;
+const printTube = (): Tube => ({
+  spine: evenly(rounded(evenly(PRINT_WAY, 60), 5)),
+  half: (k) => 3 + 45 * (1 - k) ** 1.15,
+});
+/** Frost along both edges: grains, thinner the further out. */
+function drawFrostEdge(c: CanvasRenderingContext2D, { spine, half }: Tube) {
+  const r = rng(604),
+    last = spine.length - 1;
+  for (let n = 0; n < 5200; n++) {
+    const i = 1 + Math.floor(r() * (last - 1)),
+      [px, py] = spine[i - 1],
+      along = r(),
+      x = px + (spine[i][0] - px) * along,
+      y = py + (spine[i][1] - py) * along,
+      [dx, dy] = [spine[i][0] - px, spine[i][1] - py],
+      long = Math.hypot(dx, dy) || 1,
+      wide = half(i / last),
+      out = (r() < 0.5 ? -1 : 1) * (wide * (0.72 + 0.36 * r()) + r());
+    c.fillStyle = `rgba(250,253,255,${0.2 + 0.5 * r()})`;
+    c.beginPath();
+    c.arc(
+      x - (dy / long) * out,
+      y + (dx / long) * out,
+      0.35 + r() * wide * 0.022,
+      0,
+      7,
+    );
+    c.fill();
+  }
+}
+/** Clear ice where a sucker held on, a white rim round it. */
+function drawCups(c: CanvasRenderingContext2D, { spine, half }: Tube) {
+  const last = spine.length - 1;
+  let since = 0;
+  for (let i = 1; i < last; i++) {
+    const [x, y] = spine[i],
+      [px, py] = spine[i - 1],
+      long = Math.hypot(x - px, y - py) || 1,
+      r = half(i / last);
+    since += long;
+    if (since < r * 0.9) continue;
+    since = 0;
+    for (const side of [-1, 1]) {
+      const at: Pt = [
+        x - ((y - py) / long) * r * 0.42 * side,
+        y + ((x - px) / long) * r * 0.42 * side,
+      ];
+      c.globalCompositeOperation = "destination-out";
+      c.beginPath();
+      c.arc(...at, r * 0.27, 0, 7);
+      c.fill();
+      c.globalCompositeOperation = "source-over";
+      c.strokeStyle = "rgba(255,255,255,.85)";
+      c.lineWidth = r * 0.1;
+      c.stroke();
+    }
+  }
+}
 const paintPrint = () =>
   painted(PRINT.w, PRINT.h, PRINT.dense, (c) => {
-    const bow = [
-        [52, 440],
-        [-20, 250],
-        [170, 230],
-        [150, 26],
-      ] as const satisfies readonly Pt[],
-      tube: Tube = {
-        spine: evenly(
-          Array.from({ length: 60 }, (_, i) => bezier(...bow)(i / 59)),
-        ),
-        half: (k) =>
-          (30 - 17 * k) *
-          Math.sqrt(1 - Math.max(0, (k - 0.95) / 0.05) ** 2 * 0.9),
-      },
-      path = tubePath(tube);
-    c.fillStyle = "rgba(246,252,255,.62)";
-    c.fill(path);
-    const last = tube.spine.length - 1;
-    let since = 0;
-    for (let i = 4; i < last - 2; i++) {
-      const [x, y] = tube.spine[i],
-        [px, py] = tube.spine[i - 1],
-        long = Math.hypot(x - px, y - py) || 1,
-        r = tube.half(i / last);
-      since += long;
-      if (since < r * 0.86) continue;
-      since = 0;
-      for (const side of [-1, 1]) {
-        c.beginPath();
-        c.arc(
-          x - ((y - py) / long) * r * 0.45 * side,
-          ...([
-            y + ((x - px) / long) * r * 0.45 * side,
-            ...([r * 0.3, 0, 7] as const),
-          ] as const),
-        );
-        c.fillStyle = "rgba(70,130,176,.75)";
-        c.fill();
-        c.strokeStyle = "#ffffff";
-        c.lineWidth = r * 0.13;
-        c.stroke();
-      }
-    }
+    const tube = printTube();
+    // Soft at its edges, a little clear ice showing through its middle.
+    c.save();
+    c.filter = "blur(7px)";
+    c.fillStyle = "rgba(244,251,255,.66)";
+    c.fill(tubePath(tube));
+    c.filter = "blur(16px)";
+    c.globalCompositeOperation = "destination-out";
+    c.fillStyle = "rgba(0,0,0,.34)";
+    c.fill(tubePath(tube, { share: 0.5 }));
+    c.restore();
+    drawFrostEdge(c, tube);
+    drawCups(c, tube);
   });
 /** Its tip at `tip`. */
 export const armPrint =
   (tip: Spot): Thing =>
   (lens) => {
-    const x = tip.x - 1.5,
-      y = tip.y - 0.22;
+    const x = tip.x - TIP.x / 100,
+      y = tip.y - TIP.y / 100;
     return [
       {
         art: paintPrint(),

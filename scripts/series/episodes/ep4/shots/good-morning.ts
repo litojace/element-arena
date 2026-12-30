@@ -11,6 +11,7 @@ import { facing } from "../lake/views";
 import { hatLies } from "../props/bobble-hat";
 import { chalkDust, chalkOnMoss, chalkStub } from "../props/chalk";
 import { wetRim } from "../props/clear-window";
+import { armOver } from "../props/arm-over";
 import { armPrint, puddle, sandwichAt, snowCap } from "../props/morning-things";
 import { boxStands } from "./box-stands";
 import { ABOVE, glacelle } from "./last-door";
@@ -26,15 +27,28 @@ import {
 import type { LakeShot } from "./shot";
 import { dozes, HERE, leaning, MIDDLE } from "./stopped-trying";
 
-/** Asleep, its cheek against the box, one mitt flat on the ice. */
-const MITT_ON_ICE = { x: P.x + 0.04, y: P.y + 0.16 } as const;
+/** Asleep, its cheek against the box, its far mitt flat on the ice
+ *  before it. */
+const MITT_ON_ICE = { x: P.x + 0.06, y: P.y - 0.08 } as const;
+/** So low that its short arm reaches the ice, in degrees; its tail lies flat
+ *  all the same. */
+const SLUMPS = 9;
+const SLEEPS_TAIL = { bends: NIGHT_LIGHT.bends.map((it) => it + SLUMPS) };
 const sleepsSitting = (more: Partial<Actor> = {}): Actor => ({
-  ...{ id: "pyranda", facing: "right", sits: 1, at: P, tail: NIGHT_LIGHT },
-  ...{ mouth: "shut", without: ["flame"], glows: 0.45 },
-  arms: both({ upper: 14, fore: 74 }, { upper: 2, fore: 3 }),
+  tilt: SLUMPS,
+  ...{ id: "pyranda", facing: "right", sits: 1, tail: SLEEPS_TAIL },
+  ...{
+    at: { ...P, x: P.x - 0.09, up: -0.03 },
+    mouth: "shut",
+    without: ["flame"],
+    glows: 0.45,
+  },
+  arms: both({ upper: 68, fore: 60 }, { upper: 44, fore: 96 }),
   act: (s) => {
     s.shut(1);
-    bows(s, 9);
+    s.squash(1.06, 0.88);
+    leansBack(s, -25);
+    bows(s, -22);
   },
   ...more,
 });
@@ -67,8 +81,11 @@ const chalkShot = (moment: "a" | "b", things: readonly Thing[]): LakeShot => ({
       who: [
         voltkitAsleep(),
         // (All of it out of the picture; its flame lights the box.)
-        sleepsSitting({ at: { ...P, x: P.x - 0.09 } }),
-        mosslothSunk({ at: { x: MIDDLE.x + 0.6, y: MIDDLE.y + 0.02, up: 0 } }),
+        sleepsSitting({ at: { ...P, x: P.x - 0.16 } }),
+        leaning({
+          act: dozes(1),
+          at: { x: MIDDLE.x + 0.62, y: MIDDLE.y - 0.14, up: 0 },
+        }),
       ],
       things: [...set.things, hatLies(props.bobbleHat)(HAT_AT), ...things],
     };
@@ -88,6 +105,18 @@ const inItsHat = (more: Partial<Actor> = {}): Actor => ({
   ...{ mood: "gentle", mouth: "shut" },
   ...more,
 });
+/** At the box's end, its chin up: one mitt out to the hat's cuff. */
+const takesItsHat = (): Actor =>
+  inItsHat({
+    at: { ...P, x: P.x - 0.02 },
+    ...{ without: ["flame"], gaze: "down" },
+    arms: both({ upper: 14, fore: 40 }, { upper: 112, fore: 122 }),
+    before: [armOver("armR", { solid: true })],
+    act: (s) => {
+      leansBack(s, -14);
+      bows(s, -26);
+    },
+  });
 /** Glacelle hangs so high over the ice. */
 const FLOATS = 0.2;
 
@@ -106,10 +135,10 @@ export const GOOD_MORNING: readonly LakeShot[] = [
       return {
         ...set,
         melted: WINDOW,
-        under: armAgainstIce(MITT_ON_ICE),
+        overMirror: armAgainstIce(MITT_ON_ICE),
         who: [sleepsSitting()],
         things: set.things,
-        mirrors: 0.3,
+        mirrors: 0.18,
       };
     },
   },
@@ -127,13 +156,36 @@ export const GOOD_MORNING: readonly LakeShot[] = [
       const set = morning(CORNER.above, CORNER.turn);
       return {
         ...set,
-        who: [voltkitAsleep(), sleepsSitting(), mosslothSunk()],
+        who: [
+          voltkitAsleep(),
+          sleepsSitting({ at: { ...P, x: P.x - 0.17 } }),
+          mosslothSunk(),
+        ],
         things: [...set.things, hatLies(props.bobbleHat)(HAT_AT)],
       };
     },
   },
   {
-    // then up, its hat back on, and the box is bare again.
+    // then up, a mitt on the hat's cuff: it comes off the lid,
+    ...{ shot: 57, moment: "c" },
+    lens: CAMERA_A,
+    staged: (props) => {
+      const set = morning(CORNER.above, CORNER.turn);
+      return {
+        ...set,
+        who: [voltkitAsleep(), takesItsHat(), mosslothSunk()],
+        things: [
+          ...set.things,
+          hatLies(props.bobbleHat)(
+            { x: MIDDLE.x - 0.2, y: MIDDLE.y + 0.02, up: HAT_AT.up + 0.05 },
+            { turn: -36 },
+          ),
+        ],
+      };
+    },
+  },
+  {
+    // its hat back on, and the box is bare again.
     ...{ shot: 57, moment: "b" },
     lens: CAMERA_A,
     staged: () => ({

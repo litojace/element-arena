@@ -43,6 +43,8 @@ interface Set {
   melted?: Clearing;
   /** One corner has sunk: degrees, clockwise. */
   sunk?: number;
+  /** How far from the box's middle somebody stands at its end. */
+  off?: number;
 }
 const setOf = (
   { iceBlock, bagOnIce }: Pick<LakeProps, "iceBlock" | "bagOnIce">,
@@ -91,15 +93,17 @@ const MITTS_ON_THE_LID = both(
 /** On its feet at the box's left end: the box is on its sheet, before its body
  *  and under its mitts. */
 const AT_ITS_END = 0.62;
+/** So far from it that, seen from the corner, all of the notice shows. */
+export const AT_ITS_CORNER = 0.75;
 const stands = (
-  { above = ABOVE, turn = 0, plank, sunk = 0 }: Set,
+  { above = ABOVE, turn = 0, plank, sunk = 0, off = AT_ITS_END }: Set,
   more: Partial<Actor> = {},
 ): Actor => ({
   ...sits(),
   ...{ sits: 0, arms: MITTS_ON_THE_LID },
-  at: { x: MIDDLE.x - AT_ITS_END, y: MIDDLE.y, up: 0 },
+  at: { x: MIDDLE.x - off, y: MIDDLE.y, up: 0 },
   box: {
-    ...{ x: AT_ITS_END * 100, up: 4, view: { above, turn }, plank },
+    ...{ x: off * 100, up: 4, view: { above, turn }, plank },
     ...{ tip: sunk, standsOn: "left" },
   },
   act: (s) => leansBack(s, -4),
@@ -180,12 +184,13 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
   {
     // It glances down, then asks.
     shot: 46,
-    lens: facing(25.72, 1.75, { y: MIDDLE.y, feet: 1160, down: ABOVE }),
+    lens: facing(25.83, 2.4, { y: MIDDLE.y, feet: 1160, down: ABOVE }),
     staged: (props) => ({
       ...setOf(props),
       who: [
         voltkitAsleep(),
         sits({ says: "round", gaze: "down", act: (s) => bows(s, 7) }),
+        mossloth(),
       ],
     }),
   },
@@ -194,7 +199,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
     shot: 47,
     lens: CAMERA_A,
     staged: (props) => {
-      const set = { ...CORNER, plank: KNOCKED };
+      const set = { ...CORNER, plank: KNOCKED, off: AT_ITS_CORNER };
       return {
         ...setOfStanding(props, set),
         who: [

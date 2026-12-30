@@ -136,8 +136,9 @@ export const tautRope = (from: Pt, to: Pt): Picture =>
     from,
     [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 0.8],
     to,
-    [to[0] + 5, to[1] + 7],
-    [to[0] + 3, to[1] + 15],
+    // (What hangs out of its paws lies back over its own chest.)
+    [to[0] + 7, to[1] - 0.5],
+    [to[0] + 14, to[1] + 4],
   ]);
 /** And of one that stands alone. */
 export const ropeAtRest = () => (lying ??= paintRopeEnd(LIES));
