@@ -18,7 +18,13 @@ import {
   floor,
 } from "../../kitchen-map";
 import { bagStays } from "../../shots/bag-stays";
-import { ASKS_FROM, HOPS_DOWN, LOOKS_IN, spoonLies } from "../../shots/butter";
+import {
+  ASKS_FROM,
+  HALF_WHITE,
+  HOPS_DOWN,
+  LOOKS_IN,
+  spoonLies,
+} from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, walks, winksAt } from "../moves";
@@ -223,7 +229,6 @@ const beams: Motion = {
 
 /** Two, in the pauses of what it says; and what is on it from before. */
 const PATS = [1.3, 1.95] as const,
-  HALF_WHITE = 0.6,
   WALKS_IN = 0.6;
 /** Down off the bench's end, feet first, and it looks at the box: oh. */
 /** First it takes its spoon along: down to it, and it has it. */

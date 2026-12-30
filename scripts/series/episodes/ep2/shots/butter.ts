@@ -41,9 +41,11 @@ const BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
 } as const;
 
+/** What the blast left of the flour on Voltkit, until it pats it off. */
+export const HALF_WHITE = 0.6;
 /** Voltkit, still out of the picture to the left, on its way to ask. */
 export const LOOKS_IN = {
-  ...{ at: floor(4.5, 1.75), tail: TAILS.low },
+  ...{ at: floor(4.5, 1.75), tail: TAILS.low, floured: HALF_WHITE },
   ...({ facing: "down", mood: "gentle", mouth: "shut" } as const),
 };
 /** Voltkit asks from one step to the left, and Cindrake gets down off the
