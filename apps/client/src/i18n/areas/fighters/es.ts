@@ -468,13 +468,14 @@ const lines: Lines<typeof fighters> = {
   // "It's yours!", after a purchase (screens/bought/).
   "fighters.bought.heading": "¡Ya es tuyo!",
   "fighters.bought.wear": "Ponérmelo",
-  "fighters.bought.wearAll": "Ponerme todo",
+  "fighters.bought.use": "Equipar ya",
+  "fighters.bought.useAll": "Equipar todo",
   "fighters.bought.wearEach": "Vestir a los {n}",
   "fighters.bought.wornEach": "Los {n} van vestidos. ¡Qué equipazo!",
   "fighters.bought.stopped": "{n} de {total} listos, y todo sigue siendo tuyo.",
   "fighters.bought.ok": "Vale",
   "fighters.bought.count": "{n} cosas nuevas",
-  "fighters.bought.worn": "Todo puesto. ¡Qué estilazo!",
+  "fighters.bought.worn": "Todo listo. ¡Qué estilazo!",
   "fighters.bought.failed": "Ya es tuyo, pero eso no funcionó. ¿Otra vez?",
   "fighters.bought.wakePet": "Despierta a {pet} y te acompañará así.",
 };

@@ -25,10 +25,18 @@ import type { BoughtMoment } from "./bought-view";
 const dressesMany = (items: readonly string[]) =>
   new Set(items.flatMap((id) => CHAMPION_SKIN_BY_ID[id]?.champion ?? [])).size >
   1;
+/** The gold button. A champion's skin is worn; an aura, an entrance, a victory
+ *  or a frame isn't in every language, nor is a set or a cart that holds one:
+ *  those are equipped (vi "Dùng", never "Mặc"). */
 function wearWords(items: readonly string[]) {
   const n = items.length;
   if (dressesMany(items)) return t("fighters.bought.wearEach", { n });
-  return t(n > 1 ? "fighters.bought.wearAll" : "fighters.bought.wear");
+  if (n > 1) return t("fighters.bought.useAll");
+  return t(
+    CHAMPION_SKIN_BY_ID[items[0]]
+      ? "fighters.bought.wear"
+      : "fighters.bought.use",
+  );
 }
 /** What is said once several pieces are on. */
 export const wornWords = (items: readonly string[]) =>

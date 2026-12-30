@@ -90,7 +90,7 @@ describe("the bought popup", () => {
     expect(html).not.toContain("<small>");
     // It dresses every champion, and says so before the press.
     expect(html).toContain("Wear on all 18");
-    expect(html).not.toContain("Wear all<");
+    expect(html).not.toContain("Equip all");
   });
 
   it("can be drawn for every look piece the Shop sells", () => {
@@ -110,6 +110,15 @@ describe("the bought popup", () => {
     const html = boughtMarkup(asleep);
     expect(html).not.toContain("data-bought-wear");
     expect(count(html, "data-bought-later")).toBe(2); // the × and Got it
+  });
+
+  it("wears a skin, and equips what nobody wears", () => {
+    const button = (...ids: string[]) => shopMoment(ids, view, data).wear;
+    expect(button("cindrake-blue-flame")).toBe("Wear it now");
+    for (const slot of ["aura", "entrance", "victory", "frame"])
+      expect(button(`galaxy-${slot}`), slot).toBe("Equip now");
+    expect(button("galaxy-set")).toBe("Equip all");
+    expect(button("cindrake-blue-flame", "galaxy-set")).toBe("Equip all");
   });
 
   it("escapes what it is given", () => {

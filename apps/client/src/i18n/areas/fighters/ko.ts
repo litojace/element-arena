@@ -460,14 +460,15 @@ const lines: Lines<typeof fighters> = {
   // "It's yours!", after a purchase (screens/bought/).
   "fighters.bought.heading": "이제 내 거!",
   "fighters.bought.wear": "바로 입기",
-  "fighters.bought.wearAll": "모두 입기",
+  "fighters.bought.use": "바로 장착",
+  "fighters.bought.useAll": "모두 장착",
   "fighters.bought.wearEach": "{n}명 모두 입히기",
   "fighters.bought.wornEach": "{n}명 모두 입었어요. 최강 스쿼드!",
   "fighters.bought.stopped":
-    "{total}명 중 {n}명만 입었어요. 전부 내 거 맞아요.",
+    "{total}개 중 {n}개만 장착됐어요. 전부 내 거 맞아요.",
   "fighters.bought.ok": "좋아요",
   "fighters.bought.count": "새 아이템 {n}개",
-  "fighters.bought.worn": "전부 입었어요. 오늘의 주인공!",
+  "fighters.bought.worn": "전부 장착했어요. 오늘의 주인공!",
   "fighters.bought.failed": "내 것이 됐는데 적용은 안 됐어요. 다시 해볼까요?",
   "fighters.bought.wakePet": "먼저 {pet}을(를) 깨우면 이 모습으로 따라와요.",
 };
