@@ -78,6 +78,21 @@
 :root[data-ui="poster"] .rx .sp-prize-words b {
   font-size: calc(15 * var(--u));
 }
+/* The floor's kicker and tag over its name, which keeps the whole row. */
+:root[data-ui="poster"] .sp-ahead.has-prize .sp-preview-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+}
+:root[data-ui="poster"] .sp-ahead.has-prize .sp-preview-heading > div {
+  display: contents;
+}
+:root[data-ui="poster"] .sp-ahead.has-prize .sp-preview-heading > .ui-tag {
+  grid-area: 1 / 2;
+}
+:root[data-ui="poster"] .sp-ahead.has-prize .sp-preview-heading h3 {
+  grid-column: 1 / -1;
+}
 /* On the Spire's page: beside the next floor, which keeps its name whole. */
 :root[data-ui="poster"] .sp-ahead {
   display: grid;
@@ -85,14 +100,31 @@
   gap: 8px;
 }
 :root[data-ui="poster"] .sp-ahead.has-prize {
-  grid-template-columns: minmax(0, 1fr) minmax(0, max(44%, 215px));
+  grid-template-columns: minmax(0, 1fr) fit-content(320px);
 }
 :root[data-ui="poster"] .sp-ahead > .sp-prize {
   --prize-art: 88px;
   align-self: start;
 }
 @media (max-height: 500px) {
+  :root[data-ui="poster"] .sp-ahead.has-prize {
+    grid-template-columns: minmax(0, 1fr) fit-content(245px);
+  }
   :root[data-ui="poster"] .sp-ahead > .sp-prize {
     --prize-art: 68px;
   }
+  /* The page's head already says the zone and its element: what is left ends
+     in whole rows above the footer. */
+  :root[data-ui="poster"]
+    .sp-ahead.has-prize
+    .sp-preview-heading
+    + .ui-note:not(.sp-encounter-description) {
+    display: none;
+  }
+}
+/* A milestone's word on one line, clear of its neighbour's (Vietnamese "Tiếp
+   theo" beside "Tinh anh"). */
+:root[data-ui="poster"] .sp-node-caption {
+  letter-spacing: 0;
+  white-space: nowrap;
 }

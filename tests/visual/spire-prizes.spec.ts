@@ -102,6 +102,7 @@ for (const size of SIZES)
         prize,
         page.locator(".sp-preview h3"),
         page.locator(".sp-preview .ui-kicker"),
+        page.locator(".sp-preview .sp-enemies"),
       ]) {
         const box = (await part.boundingBox())!;
         expect(box.y + box.height).toBeLessThanOrEqual(body.y + body.height);

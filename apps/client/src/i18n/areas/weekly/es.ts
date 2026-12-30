@@ -73,7 +73,7 @@ const lines: Lines<typeof weekly> = {
   "weekly.end.next":
     "¡Una más! El piso {place} da {coins} monedas y tienes toda la semana.",
   "weekly.end.mark": "¡Ganaste la marca de Difícil!",
-  "weekly.end.paid": "Sin más premios esta semana",
+  "weekly.end.paid": "Esta semana ya no paga",
   "weekly.end.toTitle": "Semanas para el título",
 };
 export default lines;

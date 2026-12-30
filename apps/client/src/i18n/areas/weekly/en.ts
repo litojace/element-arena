@@ -47,8 +47,7 @@ export const weekly = {
   "weekly.level": "Difficulty",
   "weekly.normal": "Normal",
   "weekly.hard": "Hard",
-  "weekly.hard.how":
-    "Hard brings tougher Echoes, the same prizes, and a mark to show off.",
+  "weekly.hard.how": "Tougher Echoes, same prizes, plus a mark to show off.",
   "weekly.hard.locked": "Clear floor {floor} of the climb to open Hard.",
   "weekly.hard.done": "Beaten on Hard this week",
   "weekly.hard.weeks": "{n} on Hard",

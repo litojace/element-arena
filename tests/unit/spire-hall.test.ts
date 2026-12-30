@@ -428,7 +428,7 @@ describe("Spire progress and floor previews", () => {
   it("opens the next uncleared floor while preserving the restart checkpoint", () => {
     expect(spirePreview(view, data()).selected.floor).toBe(5);
     const html = spireMarkup(view, data());
-    expect(html).toContain("Next uncleared · Floor 5");
+    expect(html).toContain("Up next · floor 5");
     expect(html).toContain("The Captain&#39;s Ring");
     expect(html).toContain("Echo Captain Wombolder");
     expect(html).toContain("Climb from floor 1");
@@ -464,7 +464,7 @@ describe("Spire progress and floor previews", () => {
     expect(html).toContain("The Spire is yours!");
     expect(html).toContain("All 7 zones and 70 floors conquered.");
     expect(html).toContain("Spire conquered");
-    expect(html).not.toContain("Next uncleared");
+    expect(html).not.toContain("Up next");
     expect(html).toContain("Climb from floor 61");
     // Every zone's chip says it is conquered.
     expect((html.match(/class="sp-zone[^"]*is-conquered/g) ?? []).length).toBe(

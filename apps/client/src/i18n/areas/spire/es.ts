@@ -77,7 +77,7 @@ const lines: Lines<typeof spire> = {
   "spire.encounter.elite": "{captain} · capitán y refuerzos",
   "spire.encounter.waves": "Vence cada oleada de Ecos para abrir la escalera",
   "spire.preview.label": "Vista previa del piso {floor}",
-  "spire.preview.nextKicker": "Siguiente sin superar · Piso {floor}",
+  "spire.preview.nextKicker": "Sigue · piso {floor}",
   "spire.preview.kicker": "Vista previa · Piso {floor}",
   "spire.preview.zoneKicker": "Piso {floor} · {zone}",
   "spire.preview.zoneLine": "{zone} · {element}",

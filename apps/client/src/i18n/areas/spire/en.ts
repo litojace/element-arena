@@ -111,7 +111,7 @@ export const spire = {
 
   // A floor's preview (on the Climb tab, and large).
   "spire.preview.label": "Floor {floor} preview",
-  "spire.preview.nextKicker": "Next uncleared · Floor {floor}",
+  "spire.preview.nextKicker": "Up next · floor {floor}",
   "spire.preview.kicker": "Floor preview · Floor {floor}",
   "spire.preview.zoneKicker": "Floor {floor} · {zone}",
   "spire.preview.zoneLine": "{zone} · {element}",
