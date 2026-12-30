@@ -18,18 +18,14 @@
 <circle cx="1920" cy="86" r="7" fill="#7d74a8"/><text x="1898" y="74" fill="#7d74a8" font-weight="bold">Coilemur</text>
 <polyline points="-27,170" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="-27" cy="170" r="7" fill="#7a8a4e"/><text x="-49" y="204" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="380,61 408,145 457,140 382,140 499,140" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="380,61 408,145 499,140" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="380" cy="61" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="408" cy="145" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="457" cy="140" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="382" cy="140" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="499" cy="140" r="7" fill="#a03a1c"/><text x="477" y="162" fill="#a03a1c" font-weight="bold">Pyranda</text>
-<polyline points="380,69 408,122 521,140 556,140 492,140 400,109" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="380,69 408,122 534,140 400,109" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="380" cy="69" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
 <circle cx="408" cy="122" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
-<circle cx="521" cy="140" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
-<circle cx="556" cy="140" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
-<circle cx="492" cy="140" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="534" cy="140" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
 <circle cx="400" cy="109" r="7" fill="#e0a800"/><text x="378" y="131" fill="#e0a800" font-weight="bold">Voltkit</text>
 </g>
 <g transform="translate(0,300)"><text x="12" y="20" font-size="17" font-weight="bold">9 to 24: the iron door</text><text x="430" y="20" fill="#777">parapet (-y)</text><text x="430" y="292" fill="#777">our side (+y): camera F stands here</text><rect y="299" width="980" height="1" fill="#ddd"/>
@@ -42,28 +38,25 @@
 <text x="634" y="276" font-size="10" fill="#aaa">8</text>
 <text x="780" y="276" font-size="10" fill="#aaa">9</text>
 <text x="927" y="276" font-size="10" fill="#aaa">10</text>
-<polyline points="695,138 640,157 541,157" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<polyline points="695,138 563,157 541,157" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
 <circle cx="695" cy="138" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
-<circle cx="640" cy="157" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="563" cy="157" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="541" cy="157" r="7" fill="#6b4423"/><text x="519" y="145" fill="#6b4423" font-weight="bold">box</text>
 <polyline points="783,86 763,157" fill="none" stroke="#7d74a8" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="783" cy="86" r="4" fill="#fff" stroke="#7d74a8" stroke-width="2"/>
 <circle cx="763" cy="157" r="7" fill="#7d74a8"/><text x="741" y="145" fill="#7d74a8" font-weight="bold">Coilemur</text>
-<polyline points="-1695,170 -1607,174 423,145 390,138 337,157" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="-1695,170 -1607,174 285,145" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="-1695" cy="170" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="-1607" cy="174" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
-<circle cx="423" cy="145" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
-<circle cx="390" cy="138" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
-<circle cx="337" cy="157" r="7" fill="#7a8a4e"/><text x="315" y="191" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="534,140 543,161 469,145 449,187 446,157" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="285" cy="145" r="7" fill="#7a8a4e"/><text x="263" y="179" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="534,140 409,161 409,187 409,157" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="534" cy="140" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="543" cy="161" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="469" cy="145" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="449" cy="187" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="446" cy="157" r="7" fill="#a03a1c"/><text x="424" y="179" fill="#a03a1c" font-weight="bold">Pyranda</text>
-<polyline points="672,138 640,157 634,157" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="409" cy="161" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="409" cy="187" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="409" cy="157" r="7" fill="#a03a1c"/><text x="387" y="179" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="672,138 563,157 634,157" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="672" cy="138" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
-<circle cx="640" cy="157" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="563" cy="157" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
 <circle cx="634" cy="157" r="7" fill="#e0a800"/><text x="612" y="179" fill="#e0a800" font-weight="bold">Voltkit</text>
 </g>
 <g transform="translate(0,600)"><text x="12" y="20" font-size="17" font-weight="bold">25 to 33: the three runs</text><text x="430" y="20" fill="#777">parapet (-y)</text><text x="430" y="292" fill="#777">our side (+y): camera F stands here</text><rect y="299" width="980" height="1" fill="#ddd"/>
@@ -107,11 +100,11 @@
 <circle cx="805" cy="157" r="4" fill="#fff" stroke="#7d74a8" stroke-width="2"/>
 <circle cx="772" cy="178" r="4" fill="#fff" stroke="#7d74a8" stroke-width="2"/>
 <circle cx="812" cy="157" r="7" fill="#7d74a8"/><text x="790" y="145" fill="#7d74a8" font-weight="bold">Coilemur</text>
-<polyline points="708,157 507,241" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
-<circle cx="708" cy="157" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<polyline points="688,145 507,241" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="688" cy="145" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="507" cy="241" r="7" fill="#7a8a4e"/><text x="485" y="275" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="748,157 540,245 816,187 870,170" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
-<circle cx="748" cy="157" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<polyline points="735,157 540,245 816,187 870,170" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="735" cy="157" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="540" cy="245" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="816" cy="187" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="870" cy="170" r="7" fill="#a03a1c"/><text x="848" y="192" fill="#a03a1c" font-weight="bold">Pyranda</text>
@@ -154,10 +147,9 @@
 <circle cx="189" cy="140" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="258" cy="157" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="270" cy="157" r="7" fill="#7a8a4e"/><text x="248" y="191" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="769,170 552,164 549,164 534,157 563,157" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="769,170 563,164 534,157 563,157" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="769" cy="170" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="552" cy="164" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="549" cy="164" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="563" cy="164" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="534" cy="157" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="563" cy="157" r="7" fill="#a03a1c"/><text x="541" y="179" fill="#a03a1c" font-weight="bold">Pyranda</text>
 <polyline points="434,157 288,157 153,149 453,157" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
@@ -184,9 +176,9 @@
 <polyline points="373,157 505,157" fill="none" stroke="#7d74a8" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="373" cy="157" r="4" fill="#fff" stroke="#7d74a8" stroke-width="2"/>
 <circle cx="505" cy="157" r="7" fill="#7d74a8"/><text x="483" y="145" fill="#7d74a8" font-weight="bold">Coilemur</text>
-<polyline points="270,157 241,136" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="270,157 197,136" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="270" cy="157" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
-<circle cx="241" cy="136" r="7" fill="#7a8a4e"/><text x="219" y="170" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<circle cx="197" cy="136" r="7" fill="#7a8a4e"/><text x="175" y="170" fill="#7a8a4e" font-weight="bold">Mossloth</text>
 <polyline points="563,157 329,182 411,195 640,153" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="563" cy="157" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="329" cy="182" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
@@ -233,8 +225,8 @@
 <circle cx="605" cy="90" r="4" fill="#fff" stroke="#7d74a8" stroke-width="2"/>
 <circle cx="738" cy="128" r="4" fill="#fff" stroke="#7d74a8" stroke-width="2"/>
 <circle cx="823" cy="159" r="7" fill="#7d74a8"/><text x="801" y="147" fill="#7d74a8" font-weight="bold">Coilemur</text>
-<polyline points="839,136 79,157" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
-<circle cx="839" cy="136" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<polyline points="823,136 79,157" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="823" cy="136" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="79" cy="157" r="7" fill="#7a8a4e"/><text x="57" y="191" fill="#7a8a4e" font-weight="bold">Mossloth</text>
 <polyline points="984,153 85,189" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="984" cy="153" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
