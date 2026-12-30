@@ -2,7 +2,7 @@
 // new body leaves in the wrong place:
 //   npx tsx scripts/pets/redesign/skins-sheet.ts <species> <out.png>
 // SIZE=150 a picture's width, FROM=0 TO=99 or ONLY=cape,bandit some of its
-// looks.
+// looks. VIEWS=front,front3q,side,back3q,back and CASTS=new narrow it further.
 import {
   PET_SKIN_BY_ID,
   type PetSkin,
@@ -13,7 +13,11 @@ import { CASTS, drawn } from "./drawn";
 
 const [, , species = "sproutling", out = "skins.png"] = process.argv;
 const SIZE = Number(process.env.SIZE ?? 150);
-const VIEWS: readonly PetView[] = ["front", "side", "back"];
+const VIEWS = (process.env.VIEWS?.split(",") ?? [
+  "front",
+  "side",
+  "back",
+]) as readonly PetView[];
 const only = process.env.ONLY?.split(",");
 const looks = (Object.values(PET_SKIN_BY_ID) as PetSkin[])
   .filter((s) => s.species === species)

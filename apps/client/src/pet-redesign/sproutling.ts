@@ -19,6 +19,7 @@ import {
 } from "./kit";
 import { leaf, rootCurl, rootTail, stem } from "./leaf";
 import type { PetDesign } from "./registry";
+import { SPROUTLING_WORN } from "./worn/sproutling";
 
 /**
  * Sproutling, bolder: a gumdrop of a seedling whose two first leaves have
@@ -97,6 +98,7 @@ const backMark = (p: BodyPaint, x: number, k: number) => {
 
 const HAT_ROOM = { x: 50, y: 40, w: 42 };
 export const sproutlingNew: PetDesign = {
+  worn: SPROUTLING_WORN,
   line: (c) => inkOf(mix(c.body, c.accent, 0.35)),
   defs: (c, id) => familyDefs(c, id, c.accent),
   shape: {

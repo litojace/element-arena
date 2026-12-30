@@ -28,6 +28,7 @@ import {
 } from "../../../../packages/shared/src/pets";
 import { climberKit } from "./tiny-climber";
 import { petDesign, type MossClump } from "../pet-redesign/registry";
+import { dress } from "../pet-redesign/worn/worn";
 import {
   bodyDefs,
   SHELL_CROWN,
@@ -2310,7 +2311,9 @@ export function petLayers(
   const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
   const shape = shapeOf(skin.species, view);
   const acc = skin.accessory;
-  const drawn: AccParts = acc ? accessoryIn(p, acc, shape, view) : {};
+  // Drawn for the body it is on, else version 1's piece at its anchors.
+  const worn = acc && design?.worn?.[acc]?.(p, view);
+  const drawn: AccParts = acc && !worn ? accessoryIn(p, acc, shape, view) : {};
   if (skin.species === "shellkin" && skin.motif)
     p.onShell = ON_SHELL[skin.motif]?.(p, view);
   // Shellkin's head is the smallest: what it wears on it is drawn larger.
@@ -2415,8 +2418,9 @@ export function petLayers(
     layers.push(["accFront", front]);
   const ornament = hideTop ? undefined : scaled(drawn.top);
   if (ornament) layers.push(["accTop", ornament]);
-  const dressed =
-    acc === "climbing-kit"
+  const dressed = worn
+    ? dress(layers, worn)
+    : acc === "climbing-kit"
       ? withClimberKit(layers, skin.species, view)
       : layers;
   // A Legendary's own piece (pets/legend/), and a Mythical's own parts

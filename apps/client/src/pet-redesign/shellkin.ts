@@ -19,6 +19,16 @@ import {
 } from "./kit";
 import type { PetDesign } from "./registry";
 import { leg, plates } from "./shell";
+import {
+  HEAD_SIZE,
+  joint,
+  out,
+  seat,
+  seated,
+  SHELL,
+  wide,
+} from "./shellkin-place";
+import { SHELLKIN_WORN } from "./worn/shellkin";
 
 /**
  * Shellkin, bolder: a big-headed little tortoise under a round cushion of a
@@ -92,7 +102,8 @@ const cushion = ({ x, half, top }: Size): Shell => {
     shade: [at(-0.26), up(44), half * 1.06, 31 * tall],
   };
 };
-function shell(p: BodyPaint, view: string, s: Shell, under = "") {
+/** `headX`: where its head shades the rim, if it is in front of it. */
+function shell(p: BodyPaint, view: string, s: Shell, headX?: number) {
   const a = p.c.accent;
   const piping = mix(p.c.belly, p.c.trim, 0.4);
   return (
@@ -110,7 +121,8 @@ function shell(p: BodyPaint, view: string, s: Shell, under = "") {
       `rim-${view}`,
       s.rim,
       lit(piping, 0.2),
-      stroke(s.rim, mix(piping, deep(piping), 0.8), 3.6, 0.35) + under,
+      stroke(s.rim, mix(piping, deep(piping), 0.8), 3.6, 0.35) +
+        (headX === undefined ? "" : oval(headX, 74, 23, 13, deep(piping), 0.7)),
       { w: 1.8 },
     )
   );
@@ -152,55 +164,9 @@ const smile = (p: BodyPaint, x: number, y: number, w = 3.6) =>
   stroke(`M${f(x - w)} ${y}Q${x} ${f(y + 3.4)} ${f(x + w)} ${y}`, p.ink, 1.4);
 const tail = (p: BodyPaint, d: string) =>
   `<path d="${d}" fill="${url(p, "n-limb")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>`;
-const cast = (p: BodyPaint, x: number) =>
-  oval(x, 74, 23, 13, deep(p.c.belly), 0.7);
-
-/** The shell and the shadow in each view: as wide and as high as version 1's. */
-const SHELL = {
-  front: { x: 50, half: 34.4, top: 36.2 },
-  turned: { x: 54.6, half: 31.6, top: 40.2 },
-  side: { x: 62.4, half: 30.8, top: 41.4 },
-};
-type Seen = keyof typeof SHELL;
-/** The shell the legs and the shadow below were drawn under. */
-const STOOD: Record<Seen, { x: number; half: number }> = {
-  front: { x: 50, half: 31.4 },
-  turned: { x: 56, half: 30 },
-  side: { x: 63.6, half: 29.4 },
-};
-/** How much wider the shell is than that one. */
-const wide = (view: Seen) => SHELL[view].half / STOOD[view].half;
-/** Where a leg drawn at `x` stands: spread as the shell is. */
-const out = (x: number, view: Seen) =>
-  f(SHELL[view].x + (x - STOOD[view].x) * wide(view));
-
-/** The head's size, of the one drawn above: small enough to leave the shell. */
-const HEAD_SIZE = 0.92;
-/** What it is sized about (its chin, in profile its nose), and how far it sinks. */
-const PINNED: Record<Seen, { x: number; y: number; sink: number }> = {
-  front: { x: 50, y: 82.4, sink: 1.6 },
-  turned: { x: 36, y: 83, sink: 1.6 },
-  side: { x: 2.8, y: 69.5, sink: 2 },
-};
-/** Where a point of the drawn head is. */
-const seat = (view: Seen, x: number, y: number) => {
-  const pin = PINNED[view];
-  return {
-    x: f(pin.x + (x - pin.x) * HEAD_SIZE),
-    y: f(pin.y + (y - pin.y) * HEAD_SIZE + pin.sink),
-  };
-};
-const joint = (view: Seen, x: number, y: number): [number, number] => {
-  const at = seat(view, x, y);
-  return [at.x, at.y];
-};
-/** The drawn head, or what is on it, in its place. */
-const seated = (view: Seen, svg: string) => {
-  const o = seat(view, 0, 0);
-  return `<g transform="translate(${o.x} ${o.y}) scale(${HEAD_SIZE})">${svg}</g>`;
-};
 
 export const shellkinNew: PetDesign = {
+  worn: SHELLKIN_WORN,
   line: (c) => inkOf(mix(c.body, c.accent, 0.6)),
   defs: (c, id) => familyDefs(c, id, lit(c.accent, 0.16)),
   shape: {
@@ -297,7 +263,7 @@ export const shellkinNew: PetDesign = {
         ["footL", leg(p, out(30, "turned"), 68, 89, 10.6, { far: true })],
         ["legBR", leg(p, out(78, "turned"), 68, 91.4, 12.6)],
         ["footR", leg(p, out(53, "turned"), 68, 91.8, 13.6)],
-        ["body", shell(p, view, cushion(SHELL.turned), cast(p, 38))],
+        ["body", shell(p, view, cushion(SHELL.turned), 38)],
         [
           "head",
           seated(
@@ -356,7 +322,7 @@ export const shellkinNew: PetDesign = {
       ["legBR", leg(p, out(75, "front"), 68, 89, 10, { far: true })],
       ["footL", leg(p, out(36, "front"), 68, 91.8, 13.8)],
       ["footR", leg(p, out(64, "front"), 68, 91.8, 13.8)],
-      ["body", shell(p, view, cushion(SHELL.front), cast(p, 51))],
+      ["body", shell(p, view, cushion(SHELL.front), 51)],
       [
         "head",
         seated(

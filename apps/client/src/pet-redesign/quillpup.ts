@@ -19,6 +19,7 @@ import {
 import { coat, fan, quillTip, type Row } from "./quills";
 import { button, ear, snout, tooth } from "./quillpup-face";
 import type { MossClump, PetDesign } from "./registry";
+import { QUILLPUP_WORN } from "./worn/quillpup";
 
 /**
  * Quillpup, bolder: one round burr. Its quills are a single coat from the brow
@@ -112,6 +113,7 @@ const BACK_MOSS: readonly MossClump[] = [
 const EYES = { y: 58.4, rx: 4.5, ry: 5.4 };
 
 export const quillpupNew: PetDesign = {
+  worn: QUILLPUP_WORN,
   line: (c) => inkOf(mix(c.body, c.accent, 0.5)),
   defs: (c, id) => familyDefs(c, id, c.accent),
   shape: {
@@ -160,8 +162,10 @@ export const quillpupNew: PetDesign = {
     back3q: BACK_MOSS.map(([x, my, r]) => [x + 2, my, r] as const),
     back: BACK_MOSS,
   },
-  draw(p, view) {
+  draw(p, view, { hat }) {
     const { y, rx, ry } = EYES;
+    // A helm covers its crown, and the quiff on it.
+    const hair = (dx: number, k: number) => (hat ? "" : quiff(p, dx, k));
     if (view === "side")
       return [
         [
@@ -198,7 +202,7 @@ export const quillpupNew: PetDesign = {
         [
           "head",
           head(p, view, HEAD_SIDE, FACE_SIDE, cheek(p, 42.4, 67)) +
-            quiff(p, 1, 0.86) +
+            hair(1, 0.86) +
             snout(p, 24.8, 63.4, 0.95) +
             stroke("M26.4 68.4Q29.4 71.4 33.4 69.8", p.ink, 1.3),
         ],
@@ -248,7 +252,7 @@ export const quillpupNew: PetDesign = {
             FACE_TURNED,
             cheek(p, 53, 66.4) + cheek(p, 29, 66.2, 0.6),
           ) +
-            quiff(p, -3.4, 0.95) +
+            hair(-3.4, 0.95) +
             snout(p, 38.6, 65) +
             tooth(p, 38.6, 67.6),
         ],
@@ -323,7 +327,7 @@ export const quillpupNew: PetDesign = {
       [
         "head",
         head(p, view, HEAD, FACE, cheek(p, 34.8, 66.4) + cheek(p, 65.2, 66.4)) +
-          quiff(p, 0, 1) +
+          hair(0, 1) +
           snout(p, 50, 65) +
           tooth(p, 50, 67.6),
       ],

@@ -54,7 +54,7 @@ const limb = (id: string, c: string) =>
     [1, c],
   ])}</linearGradient>`;
 
-/** coat, limb, far, tint (a second colour), belly, sheen, cheek, eyeball. */
+/** coat, limb, far, tint (a second colour), trim (what it wears), belly, sheen, cheek, eyeball. */
 export const familyDefs = (
   c: PetColors,
   id: (n: string) => string,
@@ -62,6 +62,7 @@ export const familyDefs = (
 ) =>
   ball(id("n-coat"), c.body) +
   ball(id("n-tint"), tint) +
+  ball(id("n-trim"), c.trim) +
   limb(id("n-limb"), c.body) +
   limb(id("n-far"), mix(c.body, deep(c.body), 0.7)) +
   `<radialGradient id="${id("n-belly")}" cx=".45" cy=".3" r=".75">${stops([

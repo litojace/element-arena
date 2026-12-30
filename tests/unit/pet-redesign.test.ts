@@ -18,6 +18,13 @@ const VIEWS: readonly PetView[] = [
 const partsOf = (id: string, view: PetView) =>
   petLayers(PET_SKIN_BY_ID[id]!, "t", view).layers.map(([part]) => part);
 
+/** Shellkin's Rares with a hat or a mask (the others go round its neck). */
+const WORN_ON_HEAD: ReadonlySet<string> = new Set([
+  "pet-shellkin-sailor",
+  "pet-shellkin-gentleman",
+  "pet-shellkin-diver",
+]);
+
 describe("the pets' 2.0 drawings", () => {
   afterEach(() => {
     for (const species of PET_SPECIES_IDS)
@@ -36,7 +43,11 @@ describe("the pets' 2.0 drawings", () => {
       );
       for (const skin of looks) {
         usePetDesign(species, null);
-        const known = new Set(VIEWS.flatMap((v) => partsOf(skin.id, v)));
+        // (What it wears has its bones behind and in front in every rig.)
+        const known = new Set([
+          ...VIEWS.flatMap((v) => partsOf(skin.id, v)),
+          ...(["accBack", "accFront"] as const),
+        ]);
         usePetDesign(species, designOf(species, "new")!);
         for (const view of VIEWS) {
           const { defs, layers } = petLayers(skin, "t", view);
@@ -57,4 +68,39 @@ describe("the pets' 2.0 drawings", () => {
       }
     },
   );
+
+  const worn = Object.values(PET_SKIN_BY_ID).filter(
+    (skin) =>
+      skin.rarity === "rare" &&
+      designOf(skin.species, "new")!.worn?.[skin.accessory!],
+  );
+  it("every Rare wears a piece drawn for its new body", () => {
+    expect(worn.map((s) => s.id)).toEqual(
+      Object.values(PET_SKIN_BY_ID)
+        .filter((s) => s.rarity === "rare")
+        .map((s) => s.id),
+    );
+  });
+
+  it.each(worn.map((s) => s.id))("%s: worn where it really is", (id) => {
+    const { species } = PET_SKIN_BY_ID[id]!;
+    usePetDesign(species, designOf(species, "new")!);
+    for (const view of ["front", "front3q", "side"] as const) {
+      const order = partsOf(id, view);
+      const at = (part: string) => order.indexOf(part as (typeof order)[0]);
+      // Round a Shellkin's neck, in profile, it goes in under the shell.
+      const on = at("neck") >= 0 && !WORN_ON_HEAD.has(id) ? "neck" : "body";
+      expect(at("accFront"), `${id} ${view}`).toBeGreaterThan(at(on));
+      if (on === "neck")
+        expect(at("accFront"), `${id} ${view}`).toBeLessThan(at("body"));
+    }
+    // From behind, a Quillpup's quills are its back and a Shellkin's shell is.
+    const cover = { quillpup: "quills", shellkin: "body", sproutling: null };
+    for (const view of ["back", "back3q"] as const) {
+      const order = partsOf(id, view);
+      if (cover[species])
+        expect(order, `${id} ${view}`).not.toContain("accFront");
+      else expect(order, `${id} ${view}`).toContain("accFront");
+    }
+  });
 });

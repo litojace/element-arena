@@ -4,6 +4,7 @@ import type {
 } from "../../../../packages/shared/src/pets";
 import type { BodyLayers, BodyPaint, BodyView } from "../pets/pet-bodies";
 import { designInUse } from "./in-use";
+import type { WornPieces } from "./worn/worn";
 
 /**
  * What a pet's 2.0 design is, and which one is drawn: the one in-use.ts
@@ -38,6 +39,8 @@ export interface PetDesign {
   /** The gradients its parts paint with, on top of version 1's. */
   defs: (c: PetColors, id: (name: string) => string) => string;
   draw: (p: BodyPaint, view: BodyView, worn: PetWorn) => BodyLayers;
+  /** What it wears, drawn for this body. */
+  worn?: WornPieces;
   /** Anchors that moved. */
   shape?: Partial<Record<BodyView, Partial<PetShape>>>;
   /** Joints that moved (art units, before PET_STAND_DROP). */
