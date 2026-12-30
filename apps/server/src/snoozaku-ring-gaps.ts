@@ -72,3 +72,38 @@ export function spaceRings(
     pass(ring);
   }
 }
+
+/** What one fight remembers of its rings, to space the next ones. */
+export class RingSpacer {
+  /** When a ring last reached each raider, by id. */
+  private readonly heardAt = new Map<string, number>();
+
+  constructor(
+    private readonly speed: number,
+    private readonly gap: number,
+  ) {}
+
+  /** A ring reached this raider, jumped or not. */
+  heard(id: string, now: number) {
+    this.heardAt.set(id, now);
+  }
+  /** A new fight. */
+  forget() {
+    this.heardAt.clear();
+  }
+  /** The rings that haven't left yet leave everyone in `up` their jump. */
+  space(
+    rings: readonly SongRing[],
+    now: number,
+    up: readonly (Point & { id: string })[],
+  ) {
+    spaceRings(
+      rings,
+      now,
+      up,
+      up.map((p) => this.heardAt.get(p.id) ?? -Infinity),
+      this.speed,
+      this.gap,
+    );
+  }
+}
