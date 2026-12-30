@@ -83,6 +83,9 @@ FADE = 0.005
 # An AAC frame. A loop of whole frames has no padding after it, which a
 # decoder that skips the file's end trim would play as a gap at the joint.
 FRAME = 1024
+# Rounding to whole frames may move the beat this much at the joint; past it
+# the loop is stretched to fit instead.
+GRID_SLIP = 0.002
 
 
 def decode(path):
@@ -104,10 +107,19 @@ def ffmpeg_write(samples, path, *codec):
     )
 
 
+def stretch(loop, length):
+    """`loop`, which repeats, over `length` samples: a hair slower or faster
+    (at most half a frame in minutes, a tenth of a cent)."""
+    spectrum = np.fft.rfft(loop, axis=0)[: length // 2 + 1]
+    return np.fft.irfft(spectrum, length, axis=0) * (length / len(loop))
+
+
 def cut_loop(song, cut):
     bar = 4 * 60 / cut.bpm
-    # Up to half a frame off the beat grid (12 ms); these two are 1 ms off.
-    length = round(cut.bars * bar * RATE / FRAME) * FRAME
+    exact = round(cut.bars * bar * RATE)
+    whole = round(exact / FRAME) * FRAME
+    fits = abs(whole - exact) <= GRID_SLIP * RATE
+    length = whole if fits else exact
     fade = int(FADE * RATE)
     down = np.linspace(1, 0, fade)[:, None]
     start = round((cut.first_bar * bar - BEFORE_BEAT) * RATE)
@@ -128,6 +140,8 @@ def cut_loop(song, cut):
         last = round(bar * RATE)
         send = loop[-last:] * np.linspace(0, 1, last)[:, None]
         ring_over_joint(loop, send, room_tail(send, 2.0, 1.6, -9))
+    if not fits:
+        loop = stretch(loop, whole)
     return loop * 10 ** (cut.gain_db / 20)
 
 

@@ -31,7 +31,7 @@ export function isResultTheme(theme: MusicTheme): theme is ResultTheme {
 export interface MusicTrack {
   url: string;
   /**
-   * A background plays its whole song, soft intro to ending, then again
+   * A background plays its whole file, cut to loop, then again
    * from the top (owner, 8 Dec); a result plays once.
    */
   loop: boolean;
