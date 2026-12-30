@@ -24,14 +24,27 @@ import moltenUrl from "./molten.webp";
 
 type C = CanvasRenderingContext2D;
 type Cell = readonly number[];
+/** The game's edge is dark so that a small fire reads on a bright court. As
+ *  large as the film shows it, the same edge would be a hard rim: here it is a
+ *  dim ember, and the heart is whiter. */
+const EDGE = 0xa82a0c,
+  HEART = 0xfff6cf;
 const SHEETS: Readonly<
   Record<
     FilmBurns,
     { url: string; cells: Readonly<Record<string, Cell>>; tones: FireTones }
   >
 > = {
-  molten: { url: moltenUrl, cells: moltenCells, tones: FIRE },
-  coals: { url: coalsUrl, cells: coalsCells, tones: COALS },
+  molten: {
+    url: moltenUrl,
+    cells: moltenCells,
+    tones: { ...FIRE, ink: EDGE, pale: HEART },
+  },
+  coals: {
+    url: coalsUrl,
+    cells: coalsCells,
+    tones: { ...COALS, ink: EDGE, pale: HEART },
+  },
 };
 
 export interface Flame {
@@ -94,10 +107,7 @@ async function loadBurns(burns: FilmBurns) {
     c.globalAlpha *= alpha;
     c.translate(x, y);
     c.rotate(turn);
-    c.scale(
-      (way * size.wide) / (2 * half) / dense,
-      size.tall / tall / dense,
-    );
+    c.scale((way * size.wide) / (2 * half) / dense, size.tall / tall / dense);
     c.drawImage(sheet, sx, sy, w, h, -ax, -ay, w, h);
     c.restore();
   };

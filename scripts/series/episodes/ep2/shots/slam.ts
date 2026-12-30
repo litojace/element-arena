@@ -48,6 +48,8 @@ const GONE = { voltkit: 0.5, box: 0.86, spoon: 0.92 } as const,
 /** Cindrake backward off the bench, on our side of it, and down on the floor. */
 const OFF_THE_BENCH = {
   ...{ to: { x: -1.3, y: 2.75 }, high: 0.42, takes: 0.65, turns: 0.3 },
+  /** On its seat it slides on, toward us. */
+  ...{ slides: { by: 0.16, takes: 0.35 } },
 } as const;
 /** The picture follows it down, so many pixels. */
 const TILTS = { from: 0.35, to: 0.7, by: 200 } as const;
@@ -59,8 +61,9 @@ const ITS_PAW = { looks: 1.16, up: 1.41 } as const;
 function cindrakeAt(age: number): Actor {
   const still = pushesFromBehind(PUSHED[33]);
   if (age <= 0) return still;
-  const { to, high, takes, turns } = OFF_THE_BENCH,
+  const { to, high, takes, turns, slides } = OFF_THE_BENCH,
     k = clamp(age / takes),
+    slid = 1 - (1 - clamp((age - takes) / slides.takes)) ** 2,
     lands = bump(age, takes - 0.02, takes + 0.3),
     looks = ease(age, ITS_PAW.looks, ITS_PAW.looks + 0.14),
     looksUp = ease(age, ITS_PAW.up, ITS_PAW.up + 0.14);
@@ -69,7 +72,10 @@ function cindrakeAt(age: number): Actor {
     facing: age < turns ? "left" : "down",
     mouth: age < ITS_PAW.looks ? "agape" : "small",
     at: {
-      ...{ x: mix(still.at.x, to.x, k), y: mix(still.at.y, to.y, k) },
+      ...{
+        x: mix(still.at.x, to.x, k),
+        y: mix(still.at.y, to.y, k) + slides.by * slid,
+      },
       up: mix(still.at.up, 0, k),
     },
     // (Under its feet in the air, under its seat on the floor.)

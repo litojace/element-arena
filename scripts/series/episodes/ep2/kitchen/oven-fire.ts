@@ -9,15 +9,23 @@ const DENSE = 6;
 /** Across the mouth, from its back: how wide and how high each burns, as
  *  shares of the mouth. The furthest first. */
 const BACK = [
-    { at: 0.2, wide: 0.5, tall: 0.6 },
-    { at: 0.52, wide: 0.6, tall: 0.78 },
-    { at: 0.82, wide: 0.5, tall: 0.56 },
+    { at: 0.14, wide: 0.3, tall: 0.56 },
+    { at: 0.38, wide: 0.34, tall: 0.86 },
+    { at: 0.64, wide: 0.34, tall: 0.74 },
+    { at: 0.87, wide: 0.3, tall: 0.6 },
   ],
   FRONT = [
-    { at: 0.1, wide: 0.34, tall: 0.34 },
-    { at: 0.36, wide: 0.44, tall: 0.52 },
-    { at: 0.67, wide: 0.46, tall: 0.46 },
-    { at: 0.92, wide: 0.34, tall: 0.36 },
+    { at: 0.05, wide: 0.22, tall: 0.36 },
+    { at: 0.26, wide: 0.26, tall: 0.55 },
+    { at: 0.5, wide: 0.28, tall: 0.62 },
+    { at: 0.75, wide: 0.26, tall: 0.5 },
+    { at: 0.96, wide: 0.22, tall: 0.38 },
+  ],
+  /** Small ones that lick up between the logs, before them. */
+  LICKS = [
+    { at: 0.16, wide: 0.13, tall: 0.24 },
+    { at: 0.5, wide: 0.15, tall: 0.3 },
+    { at: 0.86, wide: 0.13, tall: 0.22 },
   ];
 
 function log(c: Pen, x: number, y: number, turn: number) {
@@ -57,9 +65,10 @@ export function createOvenFire({ molten }: Fire) {
       mouthShape(c);
       c.clip();
       c.drawImage(vault, 0, 0, FACE.wide, FACE.tall);
-      molten.together(c, burning(BACK, 2, 5));
-      log(c, x + w * 0.33, foot - 5, 0.12);
-      log(c, x + w * 0.66, foot - 5, -0.15);
-      molten.together(c, burning(FRONT, 31, 0));
+      molten.together(c, burning(BACK, 2, 8));
+      molten.together(c, burning(FRONT, 31, 3));
+      log(c, x + w * 0.3, foot - 5, 0.1);
+      log(c, x + w * 0.7, foot - 5, -0.13);
+      molten.together(c, burning(LICKS, 77, -2));
     });
 }

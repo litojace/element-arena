@@ -45,7 +45,10 @@ const FOOT: Place = { ...SACK, up: BENCH.tall },
 const dartAt = (k: number): Place => ({
   x: mix(ORB_CHARGED.x, MIDDLE.x, k),
   y: mix(ORB_CHARGED.y, MIDDLE.y, k),
-  up: mix(ORB_CHARGED.up, MIDDLE.up, k),
+  // (Over Cindrake, clear of its flame, and down into the sack.)
+  up:
+    mix(ORB_CHARGED.up, MIDDLE.up, k) +
+    0.62 * Math.sin(Math.PI * Math.max(0, k) ** 0.9),
 });
 /** The box goes left with each step until it catches on a joint. */
 const boxAt = (t: number) =>
@@ -154,7 +157,7 @@ export const sparkDart: Motion = {
             },
             {
               ...{ at: dartAt(k), color: [1.6, 1.25, 0.5], reach: 1.6 },
-              power: flies ? 0.9 : 0,
+              power: flies ? 0.6 : 0,
             },
             {
               at: { ...MIDDLE, y: MIDDLE.y + 0.5 },
@@ -192,14 +195,16 @@ export const sparkDart: Motion = {
   },
 };
 function flight(c: CanvasRenderingContext2D, lens: Lens, t: number) {
-  const from = lands(lens, dartAt(0)),
-    to = lands(lens, dartAt(1)),
-    k = clamp((t - LEAVES) / (HITS - LEAVES)),
-    head = lands(lens, dartAt(k)),
-    angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const k = clamp((t - LEAVES) / (HITS - LEAVES)),
+    way = Array.from({ length: 25 }, (_, i) =>
+      lands(lens, dartAt(k * (1 - i / 24))),
+    ),
+    [head] = way,
+    before = lands(lens, dartAt(k - 0.05));
   drawDart(
-    ...([c, head, angle, head.size * 0.5, t] as const),
-    Math.hypot(head.x - from.x, head.y - from.y),
+    ...([c, way] as const),
+    Math.atan2(head.y - before.y, head.x - before.x),
+    ...([head.size * 0.5, t] as const),
   );
 }
 /** The star, the current along the seams, and the stitches that jump. */

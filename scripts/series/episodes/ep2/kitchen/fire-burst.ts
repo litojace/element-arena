@@ -21,8 +21,10 @@ const BREATHS = [
   { turn: 0.2, far: 1.3, wide: 1.45, late: 0 },
 ] as const;
 /** How tall they are, downward and upward, in units. */
-const FLAMES = { count: 13, low: 0.42, high: 1.05, seed: 61 } as const,
-  LOOSE = { count: 7, lasts: 0.36, seed: 23 } as const,
+const FLAMES = { count: 13, low: 0.4, high: 0.95, seed: 61 } as const,
+  /** Round heads of fire that roll outward before the flames. */
+  ROLLS = { count: 11, far: 0.52, big: 0.4, seed: 47 } as const,
+  LOOSE = { count: 5, lasts: 0.36, seed: 23 } as const,
   SPARKS = { count: 34, falls: 3.4, seed: 17 } as const,
   SMOKE = {
     count: 16,
@@ -74,6 +76,20 @@ export function createFireBurst({ molten }: Fire) {
         starts: 0.045 * luck(),
         lasts: 0.36 + 0.16 * luck(),
         seed: 100 + i * 5,
+      };
+    }),
+    rolls = some(ROLLS.count, ROLLS.seed, (i, luck) => {
+      const way = ((i + 0.9 * luck()) / ROLLS.count) * 2 * Math.PI;
+      return {
+        way,
+        // (Short to the right: there Cindrake's face is.)
+        far:
+          ROLLS.far * (0.45 + 0.8 * luck()) * (Math.sin(way) > 0.2 ? 0.5 : 1),
+        big: ROLLS.big * (0.6 + 0.75 * luck()),
+        starts: 0.02 + 0.06 * luck(),
+        lasts: 0.3 + 0.14 * luck(),
+        seed: 500 + i * 7,
+        behind: i % 2 === 0,
       };
     }),
     // Then flames of their own let go, and rise.
@@ -134,7 +150,7 @@ export function createFireBurst({ molten }: Fire) {
     }
     const burning = flames.flatMap((it): Flame[] => {
       const k = clamp((age - it.starts) / it.lasts);
-      if (k <= 0 || k >= 1) return [];
+      if (k <= 0 || k >= 0.86) return [];
       const lives =
         (1 - (1 - clamp(k / 0.3)) ** 2.5) * (1 - ease(k, 0.45, 1) ** 1.5);
       return [
@@ -147,7 +163,23 @@ export function createFireBurst({ molten }: Fire) {
         },
       ];
     });
+    const roll = (it: (typeof rolls)[number]) => {
+      const k = clamp((age - it.starts) / it.lasts);
+      if (k <= 0 || k >= 0.9) return;
+      const out = it.far * (1 - (1 - clamp(k / 0.55)) ** 2.4),
+        lives = Math.min(1, k / 0.18) * (1 - ease(k, 0.5, 1));
+      // (Its head is ahead, and it streams back into the heart.)
+      molten.tail(c, {
+        x: x + Math.sin(it.way) * out * size,
+        y: y - (Math.cos(it.way) * out * 0.85 + 0.22 * k * k) * size,
+        ...{ t: age, seed: it.seed, turn: it.way + Math.PI },
+        wide: it.big * size * lives,
+        tall: (0.25 + out) * size * lives,
+      });
+    };
+    rolls.filter(({ behind }) => behind).forEach(roll);
     molten.together(c, burning);
+    rolls.filter(({ behind }) => !behind).forEach(roll);
     for (const it of loose) {
       const k = clamp((age - it.starts) / LOOSE.lasts),
         lives = Math.sin(Math.PI * k ** 0.7);
@@ -202,7 +234,7 @@ export function createFireBurst({ molten }: Fire) {
       drawSmoke(c, x, y, size, age);
       glow(c, x, y, mix(0.7, 1.7, ease(age, 0, 0.15)) * size, 0.8 * shines);
       drawFire(c, x, y, size, age);
-      glow(c, x, y, 0.55 * size, 0.75 * shines);
+      glow(c, x, y, 0.85 * size, shines);
       drawSparks(c, x, y, size, age);
     },
   };

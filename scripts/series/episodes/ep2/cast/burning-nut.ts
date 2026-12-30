@@ -16,10 +16,11 @@ const UNIT = (ART_IN_RIG / RIG_TALL) * CM,
   WIDE = 230,
   /** So near the lens it is the one thing to look at; in the paw, less. */
   NUT_BIG = { held: 1.07, flies: 1.3 } as const;
-/** In cm: a flame that stands round its back, and the trail of a flying one. */
-const STANDS = { wide: 34, tall: 46, under: 9 } as const,
-  STREAMS = { wide: 33, long: 92 } as const,
-  HALO = 46;
+/** In cm: the flame that stands round it, and the trail of a flying one. */
+const STANDS = { wide: 27, tall: 56 } as const,
+  STREAMS = { wide: 31, long: 92 } as const,
+  HALO = 62,
+  HEART = { off: 9, reach: 24 } as const;
 /** What it throws on whatever it flies over. */
 const LIGHT = { color: [1.7, 0.95, 0.4], reach: 2.4, power: 0.85 } as const;
 
@@ -42,6 +43,24 @@ function streamsTo(lens: Lens, at: Place, before: Place) {
     then = lands(lens, before);
   return Math.atan2(then.x - now.x, now.y - then.y);
 }
+/** Light that is added to what is there. */
+function shine(
+  c: CanvasRenderingContext2D,
+  { x, y }: { x: number; y: number },
+  reach: number,
+  color: string,
+  power: number,
+) {
+  const g = c.createRadialGradient(x, y, 0, x, y, reach);
+  g.addColorStop(0, `rgba(${color},${Math.min(1, power)})`);
+  g.addColorStop(0.4, `rgba(${color},${Math.min(1, power) * 0.4})`);
+  g.addColorStop(1, `rgba(${color},0)`);
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  c.fillStyle = g;
+  c.fillRect(x - reach, y - reach, 2 * reach, 2 * reach);
+  c.restore();
+}
 const inRadians = (deg: number) => (deg * Math.PI) / 180;
 
 export async function paintBurningNut() {
@@ -52,11 +71,7 @@ export async function paintBurningNut() {
       { canvas, c } = newCanvas(WIDE * DENSE, WIDE * DENSE);
     c.scale(DENSE, DENSE);
     c.translate(WIDE / 2, WIDE / 2);
-    const halo = c.createRadialGradient(0, 0, 0, 0, 0, HALO);
-    halo.addColorStop(0, `rgba(255,190,84,${0.55 * caught * breathes(t)})`);
-    halo.addColorStop(1, "rgba(255,120,40,0)");
-    c.fillStyle = halo;
-    c.fillRect(-HALO, -HALO, 2 * HALO, 2 * HALO);
+    shine(c, { x: 0, y: 0 }, HALO, "255,176,76", 0.8 * caught * breathes(t));
     if (flies) {
       const drawn = Math.min(1, 0.45 + flies.since / 0.16);
       coals.tail(c, {
@@ -64,10 +79,15 @@ export async function paintBurningNut() {
         turn: streamsTo(lens, at, flies.before),
       });
     } else
-      coals.lick(c, {
-        ...{ x: 0, y: STANDS.under, t, turn: inRadians(leans) },
+      // (Round under the nut, and up from there: what flies off is the same.)
+      coals.tail(c, {
+        ...{ x: 0, y: 0, t, turn: inRadians(leans) },
         ...{ wide: STANDS.wide * caught, tall: STANDS.tall * caught },
       });
+    // White-hot round the nut: light over the flame, so its edge melts there.
+    const way = flies ? streamsTo(lens, at, flies.before) : inRadians(leans),
+      hot = { x: HEART.off * Math.sin(way), y: -HEART.off * Math.cos(way) };
+    shine(c, hot, HEART.reach, "255,232,160", 0.8 * caught * breathes(t, 3));
     c.rotate(inRadians(rolls));
     const big =
       UNIT *

@@ -105,10 +105,10 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["the bolt flies: one bright zip", 1.1, 1.52, "beside"],
     ["the bolt goes into the sack: zap, and a thud", 1.5, 1.7, "beside"],
     ["stitches jump: three small pops", 1.68, 1.9, "under"],
-    ["flour sack bursts: deep soft whump", 2.2, 2.7, "front"],
+    ["flour sack bursts: deep soft whump", 2.2, 2.7, -4],
   ],
   28: [
-    ["flour settles", 0.45, 2.2, "under"],
+    ["flour settles", 0.45, 2.1, "under"],
     ["tiny steps under the white, quick", 0.7, 1.6, "far"],
   ],
   29: [
@@ -145,14 +145,14 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   35: [
     ["knees knock", 0, 0.8, "under"],
     ["the chestnut catches fire", 1, 1.4, "under"],
-    ["throw: whoosh", 3.65, 4.05, "beside"],
+    ["throw: whoosh", 3.04, 3.44, "beside"],
   ],
   36: [
     ["burning chestnut flies past", 0, 1, "beside"],
     ["Mossloth's slow step, once, small, below", 0.4, 0.7, "under"],
   ],
   37: [
-    ["the oven blows: a deep fire burst that rolls out", 0.01, 0.9, "front"],
+    ["the oven blows: a deep fire burst that rolls out", 0.01, 0.9, -3.5],
     ["the oven draws its breath: one gulp", 0.62, 1, "under"],
     ["iron door slams and rings", 1, 1.7, "front"],
   ],

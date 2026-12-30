@@ -162,7 +162,7 @@ export function drawCutBolt(
   c.globalAlpha = alpha;
   c.lineJoin = "round";
   path([TAIL, ...OVER, NOSE, ...UNDER]);
-  Object.assign(c, { strokeStyle: INK, lineWidth: Math.max(3, long * 0.07) });
+  Object.assign(c, { strokeStyle: INK, lineWidth: Math.max(3, long * 0.045) });
   c.stroke();
   c.fillStyle = hex(TONES.body);
   c.fill();
@@ -174,70 +174,99 @@ export function drawCutBolt(
   c.fill();
   if (heart) {
     c.globalAlpha = heart * alpha;
-    path([TAIL, ...OVER, NOSE, ...UNDER], 0.7, 0.5);
+    path([TAIL, ...OVER, NOSE, ...UNDER], 0.55, 0.32);
     c.fillStyle = "#ffffff";
     c.fill();
   }
   c.restore();
 }
-/** The dart on its straight way, `long` its own length: a streak to a point,
- *  thin branches off it, sparks, and light. `flown`: pixels since it left. */
+/** So much of its own length the streak reaches back. */
+const STREAK = 4.2;
+/** The dart on its way, `long` its own length: a streak to a point along where
+ *  it has been, thin branches off it, and light. `way`: its places so far, the
+ *  newest first. */
 export function drawDart(
   c: C,
-  head: Point,
+  way: readonly Point[],
   angle: number,
   long: number,
   t: number,
-  flown: number,
 ) {
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)],
-    back = (far: number, aside = 0): Point => ({
-      x: head.x - cos * far - sin * aside,
-      y: head.y - sin * far + cos * aside,
-    }),
-    streak = Math.min(flown, long * 3.4);
-  glow(c, head, long * 1.9, "255, 214, 92", 0.75);
-  glow(c, back(streak * 0.45), long * 1.1, "255, 214, 92", 0.4);
-  c.save();
-  for (const [half, color, alpha] of [
-    [
-      long * 0.17,
-      `${TONES.body >> 16}, ${(TONES.body >> 8) & 255}, ${TONES.body & 255}`,
-      0.85,
-    ],
-    [long * 0.075, "255, 255, 255", 0.98],
-  ] as const) {
-    const end = back(streak),
-      g = c.createLinearGradient(head.x, head.y, end.x, end.y);
-    g.addColorStop(0, `rgba(${color}, ${alpha})`);
-    g.addColorStop(1, `rgba(${color}, 0)`);
-    c.fillStyle = g;
-    c.beginPath();
-    for (const { x, y } of [back(0, half), end, back(0, -half)]) c.lineTo(x, y);
-    c.closePath();
-    c.fill();
-  }
-  c.restore();
-  // Branches that leap off the streak and are left behind.
-  for (let i = 0; i < 4; i++) {
-    const far = streak * (0.16 + 0.2 * i),
-      side = i % 2 ? 1 : -1;
-    drawThread(
-      c,
-      back(far),
-      back(far + long * 0.55, side * long * (0.42 - 0.06 * i)),
-      {
-        ...{ t, seed: 11 + i * 17, wide: long * 0.03, stray: long * 0.06 },
-        ...{
-          step: long * 0.17,
-          alpha: clamp(flown / (long * 2)) * (0.9 - 0.18 * i),
-        },
-      },
+  const [head] = way,
+    [cos, sin] = [Math.cos(angle), Math.sin(angle)],
+    far = [0];
+  for (let i = 1; i < way.length; i++)
+    far.push(
+      far[i - 1] + Math.hypot(way[i].x - way[i - 1].x, way[i].y - way[i - 1].y),
     );
+  const flown = far[far.length - 1],
+    streak = Math.min(flown, long * STREAK);
+  /** On its way, so many pixels behind it; `aside`: off to one side. */
+  const back = (behind: number, aside = 0): Point => {
+    const i = Math.max(
+        1,
+        far.findIndex((it) => it >= behind),
+      ),
+      [a, b] = [way[i - 1], way[i] ?? way[i - 1]],
+      long = (far[i] ?? 0) - far[i - 1] || 1,
+      k = clamp((behind - far[i - 1]) / long),
+      [dx, dy] = [(b.x - a.x) / long, (b.y - a.y) / long];
+    return {
+      x: a.x + (b.x - a.x) * k + dy * aside,
+      y: a.y + (b.y - a.y) * k - dx * aside,
+    };
+  };
+  glow(c, head, long * 1.6, "255, 206, 76", 0.6);
+  glow(c, back(streak * 0.45), long, "255, 206, 76", 0.3);
+  if (streak > 1) {
+    const PARTS = 14;
+    for (const [half, color, alpha] of [
+      [long * 0.17, hex(TONES.body), 0.85],
+      [long * 0.075, "#ffffff", 0.98],
+    ] as const)
+      for (let i = 0; i < PARTS; i++) {
+        const [near, end] = [i / PARTS, (i + 1) / PARTS],
+          edge = (k: number, side: number) =>
+            back(streak * k, side * half * (1 - k));
+        c.save();
+        c.globalAlpha = alpha * (1 - near) ** 1.3;
+        c.fillStyle = color;
+        c.beginPath();
+        for (const { x, y } of [
+          ...[edge(near, 1), edge(end, 1)],
+          ...[edge(end, -1), edge(near, -1)],
+        ])
+          c.lineTo(x, y);
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+    // Branches that leap off the streak and are left behind.
+    for (let i = 0; i < 4; i++) {
+      const at = streak * (0.16 + 0.2 * i),
+        side = i % 2 ? 1 : -1;
+      drawThread(
+        c,
+        back(at),
+        back(
+          Math.min(flown, at + long * 0.55),
+          side * long * (0.42 - 0.06 * i),
+        ),
+        {
+          ...{ t, seed: 11 + i * 17, wide: long * 0.03, stray: long * 0.06 },
+          ...{
+            step: long * 0.17,
+            alpha: clamp(flown / (long * 2)) * (0.9 - 0.18 * i),
+          },
+        },
+      );
+    }
   }
   const turn = Math.cos(t * 16);
   drawCutBolt(c, {
-    ...{ ...back(long * 0.15), angle, long, heart: 0.95 },
+    x: head.x - cos * long * 0.15,
+    y: head.y - sin * long * 0.15,
+    ...{ angle, long, heart: 0.95 },
     wide: long * 0.56 * (turn < 0 ? -1 : 1) * (0.4 + 0.6 * Math.abs(turn)),
   });
 }
