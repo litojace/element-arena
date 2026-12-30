@@ -108,7 +108,8 @@ export function drawGlows(
     glow({ x, ...LAMP_HANGS }, 0.55, [1, 0.78, 0.42], e.lamps[i] * 0.3);
     // The bulb itself, white-hot.
     const bulb = { x, y: LAMP_HANGS.y, up: LAMP_HANGS.up - 0.045 };
-    glow(bulb, 0.15, [1, 0.95, 0.78], e.lamps[i]);
+    // (As a lamp dies, its filament is the last to glow.)
+    glow(bulb, 0.15, [1, 0.95, 0.78], Math.sqrt(e.lamps[i]));
   });
   glow(MOUTH, 1.3, [1, 0.4, 0.14], e.fire * 0.4);
   glow(

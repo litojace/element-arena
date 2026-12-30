@@ -497,7 +497,7 @@ function burning(since: number) {
   );
 }
 const catchesAt = (m: Moment) => m.says(0) + CATCHES;
-const LIGHTS_IT: TailPose = { bends: [-13, 14, 52, 92, 112] };
+const LIGHTS_IT: TailPose = { bends: [-13, 4, 33, 73, 97] };
 /** In its paw the flame stands up, a little away from its cheek, and lags
  *  behind each swing: so many degrees. */
 const FLAME = { leans: 24, lags: 11, most: 42 } as const;

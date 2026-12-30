@@ -254,6 +254,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   58: [["small feet turn round in the dark", 0, 0.2, "under"]],
   59: [
     ["scritch: chalk on wood, very close", 0.45, 1.25, -3],
+    ["small feet turn round in the dark", 0.6, 0.95, "far"],
     ["scritch: chalk on wood, the second stroke", 1.65, 2.55, -3],
   ],
   60: [

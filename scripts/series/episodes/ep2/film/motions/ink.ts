@@ -14,6 +14,7 @@ import {
   AT_THE_EYE,
   AT_THE_WALL,
   BEAD,
+  HUDDLED,
   showsTheEye,
   TINY,
 } from "../../shots/ink";
@@ -85,7 +86,7 @@ const alongTheWall: Motion = {
 const GO_OUT: Readonly<Record<number, number>> = {
     ...{ [-3]: 0.3, [-1.5]: 0.3, 0: 0.3, 1.5: 0.3, 3: 0.95, 6: 1.35 },
   },
-  FADES = 0.15,
+  FADES = 0.4,
   LAST = { sinks: 1.95, back: 2.13, again: 2.3, out: 2.6 },
   /** The two nearest the door take a small step to the others. */
   TO_THE_OTHERS = { from: 1.45, to: 1.9 };
@@ -229,6 +230,23 @@ const LATER = {
   cindrake: 0.38,
   mossloth: 0,
 } as const;
+/** At the first stroke Voltkit goes a step away from it, on small quick feet,
+ *  and up against Cindrake, who gives way: from the gap they leave, where the
+ *  box stands, comes the second. */
+const AWAY = {
+  voltkit: { from: 0.55, to: 0.95, by: 0.27 },
+  cindrake: { from: 0.75, to: 1.05, by: 0.2 },
+} as const;
+const stepsAway = (id: keyof typeof AWAY, t: number) => {
+  const { from, to, by } = AWAY[id],
+    at = HUDDLED[id],
+    k = ease(t, from, to);
+  return {
+    ...at,
+    y: at.y - by * k,
+    up: 0.025 * Math.abs(Math.sin(2 * Math.PI * k)),
+  };
+};
 const notYou: Motion = {
   nears: 0,
   who({ t }) {
@@ -240,6 +258,7 @@ const notYou: Motion = {
       return {
         ...(t < box ? { gaze: undefined } : {}),
         ...(t > others ? { gaze } : {}),
+        ...(id === "pyranda" ? {} : { at: stepsAway(id, t) }),
         stares: true,
         act(s: Parameters<typeof bows>[0]) {
           s.shut(winksAt(t, [box, others]));
