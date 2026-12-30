@@ -26,3 +26,11 @@ def guide(i,a,b):
     return b.replace(k,w+k)
 blocks('docs/player-guide.md',guide)
 blocks('packages/shared/src/spire.ts',both)
+def damage(i,a,b):
+    # Golden's cards count beside the set's own scale; its Leech blessing is
+    # gone, so only the challenge's rule heals by the damage dealt.
+    if i==1: return b.replace('(this.floorSet?.scale?.armour ?? 1)','set.armour')
+    return '''        const leech = this.floorRule?.leech ?? 0;
+        if (leech && source.hp > 0) this.heal(source, dealt * leech);
+'''
+blocks('apps/server/src/spire.ts',damage)
