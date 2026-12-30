@@ -93,3 +93,10 @@ def colours(x, y, lie=None):
     col = mix(col, sand, smooth(0.05, -0.05, np.minimum(k.gap, k.trod)))
     bare = smooth(0.12, 0.0, np.minimum(k.gap, k.trod))
     return np.clip(col, 0, 1).astype(F), bare
+
+
+def grass(x, y, k):
+    """Long beside the road and shorter before it, where it stays under the
+    feet of whoever stands on it."""
+    verge = (k.gap > 0.03) & (k.gap < 0.42) & (k.trod > 0.05)
+    return verge, np.where(y < road_y(x), smooth(0.0, 0.9, k.gap) * 0.62 + 0.26, 1.0)

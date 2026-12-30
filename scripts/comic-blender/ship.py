@@ -1,18 +1,14 @@
 """Saves a painted place's layers as the comic's own pictures: their names,
-sizes and close-up copies (scenery/paint/vale.ts says what each is).
+sizes and close-up copies, as the place's pictures.py lists them.
 
-  python ship.py <work folder> <out folder> [--camera panel]
+  python ship.py <work folder> <place> <out folder> [--camera panel]
 """
 import argparse
+import importlib
 import os
 
 from PIL import Image, ImageFilter
 
-# Each picture: the layer it is, its size in points, and the WebP quality.
-PICTURES = {"vale-far": ("far", (2880, 720), 82), "vale-clouds": ("clouds", (2880, 360), 80), "vale-mid": ("mid", (2880, 720), 82),
-            "vale-near": ("near", (640, 720), 82), "vale-hole": ("hole", (960, 304), 84)}
-# A close panel's copies, out of focus: from which, and how far (in the frame's units).
-SOFT = {"vale-far-soft": ("vale-far", 14), "vale-mid-soft": ("vale-mid", 9)}
 SOFT_SIZE = (1440, 360)
 
 
@@ -22,27 +18,40 @@ def soften(im, units):
     return small.filter(ImageFilter.GaussianBlur(units * SOFT_SIZE[0] / 3600)).convert("RGBA")
 
 
+def stacked(paths, size):
+    """One picture of several layers, the farthest first."""
+    out = Image.open(paths[0]).convert("RGBA")
+    if len(paths) > 1:
+        out = out.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+        for path in paths[1:]:
+            out.alpha_composite(Image.open(path).convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA"))
+    return out
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
+    a.add_argument("place")
     a.add_argument("out")
     a.add_argument("--camera", default="panel")
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
+    place = importlib.import_module(o.place + ".pictures")
     made = {}
-    for name, (layer, size, quality) in PICTURES.items():
-        path = os.path.join(o.work, f"{o.camera}-{layer}.png")
-        if not os.path.exists(path):
-            print(f"{name}: no {os.path.basename(path)}, left out")
+    for name, (layer, size, quality) in place.PICTURES.items():
+        paths = [os.path.join(o.work, f"{o.camera}-{part}.png") for part in layer.split("+")]
+        missing = [os.path.basename(path) for path in paths if not os.path.exists(path)]
+        if missing:
+            print(f"{name}: no {', '.join(missing)}, left out")
             continue
-        im = Image.open(path).convert("RGBA")
+        im = stacked(paths, size)
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
-    for name, (source, units) in SOFT.items():
+    for name, (source, units) in place.SOFT.items():
         if source in made:
             made[name] = soften(made[source][0], units), 80
     for name, (im, quality) in made.items():
         file = os.path.join(o.out, name + ".webp")
-        im = im.convert("RGB") if "far" in name else im
+        im = im.convert("RGB") if name in place.OPAQUE else im
         im.save(file, quality=quality, method=6)
         print(f"{name}.webp  {im.size[0]}x{im.size[1]}  {os.path.getsize(file) / 1024:.0f} KB")
 

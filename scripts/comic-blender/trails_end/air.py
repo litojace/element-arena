@@ -14,3 +14,5 @@ AIR = {
 }
 SKY = Sky(colours=("#6aa3dc", "#8abae7", "#b4d2ec", "#e6dcd8", "#ffe9cc"), bottom=500, glow="#ffefc4", glow_at=(260, 120, 620),
           cloud=("#b9b1d6", "#efe0e8", "#fffaf0"))
+# How wide the thrown earth thins out into the road, in the frame's units.
+SETTLE = {"hole": 16.0}

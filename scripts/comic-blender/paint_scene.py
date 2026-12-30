@@ -47,16 +47,17 @@ def see_through(layer, sky):
     return np.dstack([np.clip(black / np.maximum(alpha, 1e-3)[..., None], 0, 1), alpha])
 
 
-def settled(layer):
-    """Thrown earth thins out into the road it lies on, never with a rim."""
+def settled(layer, wide):
+    """Thrown earth thins out into the ground it lies on over `wide` units,
+    never with a rim."""
     there = (layer.kind > 0).astype(np.uint8)
     there[[0, -1], :] = there[:, [0, -1]] = 0
     inside = cv2.distanceTransform(there, cv2.DIST_L2, 5) / layer.scale
-    ground = inside / 16.0 + (layer.cloudy(9, 41, 3) - 0.5) * 0.9
+    ground = inside / wide + (layer.cloudy(9, 41, 3) - 0.5) * 0.9
     return np.where(layer.kind == trail.THING, 1.0, trail.smooth(0.0, 0.9, ground)).astype(F)
 
 
-def painted(layer, name, air, sky):
+def painted(layer, name, air, sky, settle):
     if name == "clouds":
         return see_through(layer, sky)
     layer.for_the_pen()
@@ -66,8 +67,8 @@ def painted(layer, name, air, sky):
     solid = trail.covered(layer, np.zeros(layer.shape, F))
     if name == "far":
         return trail.finish(layer, air, mix(trail.paint_sky(layer, sky), img, solid), ink)
-    if name == "hole":
-        solid, ink = solid * settled(layer), ink * settled(layer)
+    if name in settle:
+        solid, ink = solid * settled(layer, settle[name]), ink * settled(layer, settle[name])
     return np.dstack([trail.finish(layer, air, img, ink), np.maximum(solid, ink * (solid > 0))])
 
 
@@ -85,7 +86,7 @@ def main():
     air = importlib.import_module(o.place + ".air")
     for name in o.layers.split(","):
         layer = PanelLayer(o.work, f"{o.camera}-{name}")
-        save(painted(layer, name, air.AIR.get(name), air.SKY), os.path.join(o.work, f"{o.camera}-{name}.png"))
+        save(painted(layer, name, air.AIR.get(name), air.SKY, air.SETTLE), os.path.join(o.work, f"{o.camera}-{name}.png"))
         print("painted", name, layer.shape, flush=True)
 
 
