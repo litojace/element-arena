@@ -67,7 +67,7 @@ export const ASCENDANT_CRAGMUFF = {
   /** A wind-up that turns into a different attack (both fully telegraphed). */
   feint: {
     /** Chance a slam is a feint, by chapter. */
-    chance: [0.15, 0.25, 0.35],
+    chance: [0.1, 0.18, 0.26],
     /** Share of the slam's telegraph shown before it turns. */
     turnAt: 0.55,
   },
@@ -86,8 +86,8 @@ export const ASCENDANT_CRAGMUFF = {
   reviverBonus: 2.4,
   /** Openings: pillar pause, and the stagger window (× the tier's windows). */
   pillarPause: 1.2,
-  /** Chapter 3's cracked core: hits on it count this much, as in the raid. */
-  crackedCore: 1.2,
+  /** Chapter 3's cracked core: no bonus (normal Cragmuff: 1.2). */
+  crackedCore: 1,
 } as const;
 
 /** Ascendant Cragmuff's attack order for a chapter. */
