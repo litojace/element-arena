@@ -223,14 +223,6 @@ export async function makeFilm() {
     snow: 0,
     lightIn: true,
   });
-  /** TikTok's cut: the greeting alone. */
-  const greeting = makeTitles({
-    words: WORDS,
-    title: TITLE,
-    mark: LENGTH + 1,
-    snow: 0,
-    lightIn: true,
-  });
   // The App Store badge in the clear sky under the wordmark, between the last
   // fireworks; its credit at the very bottom (owner, 28 Dec).
   const archivo = await new FontFace(
@@ -562,7 +554,7 @@ export async function makeFilm() {
     flakes(g, t);
 
     g.setTransform(1, 0, 0, 1, 0, drop);
-    (clean ? greeting : titles)(g, t);
+    titles(g, t);
     // It shares the wordmark's fade (titles.ts), and is not on the stills.
     const shown = still || clean ? 0 : ease(t, MARK, MARK + 0.4);
     if (shown) {
