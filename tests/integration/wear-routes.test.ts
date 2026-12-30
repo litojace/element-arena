@@ -15,8 +15,7 @@ import { JOURNEY_ITEM_BY_ID } from "../../packages/shared/src/journey";
 
 /**
  * POST /api/wear: many choices in one request. The routes for one piece
- * answer what they always did (apps 1.x: accounts, lobby-dens-routes and
- * raid-network tests).
+ * answer what they always did (apps 1.0, 1.1 and 1.2: the last tests here).
  */
 let server: ReturnType<typeof createArenaServer>,
   accounts: ReturnType<typeof fakeAccounts>,
@@ -62,20 +61,22 @@ beforeEach(async () => {
   url = `http://127.0.0.1:${(server.http.address() as { port: number }).port}`;
 });
 afterEach(() => server.close());
-const wear = async (pieces: unknown[], login = token) => {
-  const response = await fetch(`${url}/api/wear`, {
+const post = async (path: string, body: unknown, login = token) => {
+  const response = await fetch(`${url}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${login}`,
     },
-    body: JSON.stringify({ pieces }),
+    body: JSON.stringify(body),
   });
-  return {
-    status: response.status,
-    answer: (await response.json()) as WearAnswer,
-  };
+  return { status: response.status, answer: await response.json() };
 };
+const wear = async (pieces: unknown[], login = token) =>
+  (await post("/api/wear", { pieces }, login)) as {
+    status: number;
+    answer: WearAnswer;
+  };
 const skin = (champion: string, name: string | null, stage = 1) => ({
   kind: "skin",
   champion,
@@ -173,4 +174,75 @@ it("takes every look the game has", () => {
       wearSchema.safeParse({ pieces: [{ kind: "look", slot, item }] }).success,
       item,
     ).toBe(true);
+});
+
+// What apps 1.0, 1.1 and 1.2 send, and the parts of the answers they read.
+const TITLE = "22222222-2222-4222-8222-222222222222";
+it.each([
+  [
+    "/api/shop/equip",
+    { champion: "voltkit", skin: "voltkit-test", stage: 2 },
+    {
+      ok: true,
+      economy: {
+        balance: 5,
+        looks: { voltkit: { skin: "voltkit-test", stage: 2 } },
+      },
+    },
+  ],
+  // Taken off: no stage is sent.
+  [
+    "/api/shop/equip",
+    { champion: "voltkit", skin: null },
+    { ok: true, economy: { balance: 5, looks: {} } },
+  ],
+  [
+    "/api/raids/equip",
+    { slot: "aura", item: "mountain-aura" },
+    { ok: true, progress: { loadout: { aura: "mountain-aura" } } },
+  ],
+  // The retired Colors: taken, and nothing kept.
+  [
+    "/api/raids/equip",
+    { slot: "skin", item: "anything" },
+    { ok: true, progress: { loadout: {} } },
+  ],
+  [
+    "/api/pets/choose",
+    { species: null, skin: null },
+    { ok: true, pets: { active: null } },
+  ],
+  ["/api/account/title", { titleId: TITLE }, { ok: true }],
+  ["/api/account/title", { titleId: null }, { ok: true }],
+  [
+    "/api/account/avatar",
+    { avatar: AVATAR_IDS[0] },
+    { ok: true, avatar: AVATAR_IDS[0] },
+  ],
+  ["/api/account/den", { den: "dojo" }, { den: "dojo" }],
+])("apps 1.x: %s takes %j and answers as before", async (path, body, reply) => {
+  const { status, answer } = await post(path, body);
+  expect(status).toBe(200);
+  expect(answer).toMatchObject(reply);
+});
+
+it("apps 1.x: a set goes on every fighter, one by one, within the limits", async () => {
+  for (const champion of FIGHTER_IDS) {
+    const { status } = await post("/api/shop/equip", {
+      champion,
+      skin: `${champion}-test`,
+      stage: 1,
+    });
+    expect(status, champion).toBe(200);
+    // Told of the change, 1.x loads its account again: seven reads.
+    const reads = await Promise.all(
+      Array.from({ length: 7 }, () =>
+        fetch(`${url}/api/account`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ),
+    );
+    expect(reads.map((r) => r.status)).not.toContain(429);
+  }
+  expect(Object.keys(looks).sort()).toEqual([...FIGHTER_IDS].sort());
 });
