@@ -44,7 +44,11 @@ export interface PetDesign {
   pivots?: Partial<Record<BodyView, Partial<Record<string, Pivot>>>>;
   /** A Shellkin's shadow, where its shell is another size. */
   shadow?: Record<BodyView, { cx: number; rx: number }>;
+  /** Where Mossy's moss grows, the biggest clump (with its sprout) first. */
+  moss?: Record<BodyView, readonly MossClump[]>;
 }
+/** A clump of moss on Mossy: its middle and its radius. */
+export type MossClump = readonly [x: number, y: number, r: number];
 /** What the skin's hat asks of the body under it. */
 export interface PetWorn {
   /** A hat over the crown: a sprout makes room, a hairline is hidden. */

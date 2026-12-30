@@ -18,7 +18,7 @@ import {
 } from "../kit";
 import { coat, fan, quillTip, type Row } from "../quills";
 import { button, ear, snout, tooth } from "../quillpup-face";
-import type { PetDesign } from "../registry";
+import type { MossClump, PetDesign } from "../registry";
 
 /**
  * Quillpup, bolder: one round burr. Its quills are a single coat from the brow
@@ -27,8 +27,9 @@ import type { PetDesign } from "../registry";
  */
 const HEAD =
   "M50 36.6C64 36.6 74 45.4 74 57C74 69.4 64 77 50 77C36 77 26 69.4 26 57C26 45.4 36 36.6 50 36.6Z";
-/** From behind only what the coat leaves bare: the nape. */
-const HEAD_BACK = "M27 63H73C69.6 72 61 77 50 77C39 77 30.4 72 27 63Z";
+/** From behind only the nape, between the coat's lowest quills. */
+const nape = (x: number) =>
+  `M${f(x - 18.4)} 67.6H${f(x + 18.4)}C${x + 16} 73.4 ${x + 10} 77 ${x} 77C${x - 10} 77 ${x - 16} 73.4 ${f(x - 18.4)} 67.6Z`;
 const HEAD_SIDE =
   "M50 36.6C61 36.6 68 45 68 56.4C68 69 60 76.6 48.6 76.6C40.4 76.6 33.4 75.4 28 72.4C24 70 22.6 66.4 23.6 63.4C24.4 61 27 60 28.4 57C30.4 45 38.6 36.6 50 36.6Z";
 const FACE =
@@ -102,6 +103,12 @@ const backCoat = (x: number): Row[] => [
   { x, y: 33.4, half: 20, n: 4 },
   { x, y: 25.4, half: 10, n: 2 },
 ];
+const BACK_MOSS: readonly MossClump[] = [
+  [43, 33, 4.6],
+  [58.4, 39, 3.6],
+  [36.6, 53, 3],
+  [61, 58, 2.8],
+];
 const EYES = { y: 58.4, rx: 4.5, ry: 5.4 };
 
 export const quillpupB: PetDesign = {
@@ -132,6 +139,26 @@ export const quillpupB: PetDesign = {
     side: { head: [47, 75], eyes: [36.6, 58], earL: [56, 48] },
     back3q: { head: [50, 75] },
     back: { head: [50, 75] },
+  },
+  // On its quiff in front, on its coat from behind.
+  moss: {
+    front: [
+      [43.6, 31.4, 4.4],
+      [58, 32.6, 3.5],
+      [67.6, 40.4, 2.6],
+    ],
+    front3q: [
+      [41, 31.8, 4.4],
+      [54.6, 32.8, 3.4],
+      [64, 40.4, 2.6],
+    ],
+    side: [
+      [50, 31.4, 4.4],
+      [62.4, 36, 3.2],
+      [37.6, 39.4, 2.5],
+    ],
+    back3q: BACK_MOSS.map(([x, my, r]) => [x + 2, my, r] as const),
+    back: BACK_MOSS,
   },
   draw(p, view) {
     const { y, rx, ry } = EYES;
@@ -244,7 +271,7 @@ export const quillpupB: PetDesign = {
           }),
         ],
         ["body", torso(p, view, 50, null, 73)],
-        ["head", head(p, view, HEAD_BACK, "M0 0Z")],
+        ["head", head(p, view, nape(x), "M0 0Z")],
         [
           "quills",
           fan(p, {

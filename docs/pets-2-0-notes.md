@@ -140,8 +140,21 @@ from `scripts/pets/redesign/comic-pages.ts`.
 **Also checked:** no story sticker is drawn from a pet, the results screen's
 stage draws none, and `docs/pictures-2-0.md` lists `img/pets` as pets alone.
 
-## First in round two
+## Round two
 
-- **If Quillpup A is chosen:** in profile at battle size its face reads busy, as
-  the pale tips of the locks round the ear speckle the cheek (LEAD, 30 Dec). Thin
-  them: fewer, larger, none over the cheek. Show before and after in the fight.
+The owner chose B for all three on 30 Dec 2026, with Shellkin's shell too high
+and too narrow. Each rarity's batch is shown in the real screens and checked
+before the next one starts.
+
+- **Shellkin's proportions:** B1 (today's width, 5% taller than today) and B2
+  (today's width and height, its head 8% smaller) wait for the owner. `Build` in
+  `b/shellkin.ts` holds the numbers. No Shellkin skins until then.
+- **Common, Sproutling and Quillpup (14):** color only, plain on purpose, so the
+  rarer ones stand out. Mossy's moss moved onto the new quiff and coat
+  (`PetDesign.moss`). All are under today's heaviest Common: from behind,
+  Quillpup's head is now only the nape that shows.
+- **Still over their rarity's limit, to trim in their own batch:** Little Knight
+  1.8%, DJ Spike 2.1%, Tiny Climber (Quillpup) 1.3%, Inferno Mane 1.6%, Comet King
+  3.7%, Void Howler 0.5%, Aurora Bloom 1.5%.
+- **For account 1, when the three bodies are final:** the comic pages where two
+  figures touch or hold something. Nothing in the comics changes before that.

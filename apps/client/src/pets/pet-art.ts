@@ -27,7 +27,7 @@ import {
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import { climberKit } from "./tiny-climber";
-import { petDesign } from "../pet-redesign/registry";
+import { petDesign, type MossClump } from "../pet-redesign/registry";
 import {
   bodyDefs,
   SHELL_CROWN,
@@ -2106,7 +2106,8 @@ function mossCoat(p: Paint, view: PetView) {
     `<ellipse cx="${n1(x - 1.3)}" cy="${n1(y - 3.6)}" rx=".95" ry="1.7" transform="rotate(-55 ${n1(x)} ${n1(y - 3.2)})"/>` +
     `<ellipse cx="${n1(x + 1.2)}" cy="${n1(y - 3.6)}" rx=".85" ry="1.5" transform="rotate(55 ${n1(x)} ${n1(y - 3.2)})"/>` +
     `</g>`;
-  const at: Record<PetView, [number, number, number][]> = {
+  const at: Record<PetView, readonly MossClump[]> = petDesign("quillpup")
+    ?.moss ?? {
     front: [
       [44, 32, 4.6],
       [58.5, 32.5, 3.5],
@@ -2304,8 +2305,7 @@ export function petLayers(
   const id = (name: string) => `pet-${scope}-${name}`;
   const design = petDesign(skin.species);
   const line =
-    design?.line(c) ??
-    dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
+    design?.line(c) ?? dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
   const ink = eyeInk(c);
   const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
   const shape = shapeOf(skin.species, view);
