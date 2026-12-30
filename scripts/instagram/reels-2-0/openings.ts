@@ -16,8 +16,12 @@ export type Opening = {
   /** What you do there, in plain words: one or two short rows. */
   line: string[];
   /** Where our mark stands and how tall it is (px), if not just over the
-   * name: inside Instagram's 4:5 crop and clear above its square one. */
-  mark?: { top: number; height: number };
+   * name: inside Instagram's 4:5 crop and clear above its square one. `logo`
+   * draws the game's logo as it is (wordmark.svg), its box this tall. */
+  mark?: { top: number; height: number; logo?: boolean };
+  /** Where its window stands and how tall it is (px), if not opening.ts's own:
+   *  the name stands on it, so both make room for a bigger mark. */
+  window?: { y: number; height: number };
   /** The Reel's colour, as its end card's. */
   colour: string;
   /** Which height of the film its window looks at (px; else FOCUS), or from
@@ -142,4 +146,15 @@ export const OPENINGS: Record<string, Opening> = {
     focus: 1090,
     colour: "#4b62c4",
   },
+};
+// TikTok's cuts of the two: our logo twice as big (owner, 30 Dec: "sao logo
+// game nhỏ xíu thế"), everything else in its place.
+OPENINGS["pets-tiktok"] = {
+  ...OPENINGS.pets,
+  mark: { top: 282, height: 197, logo: true },
+  window: { y: 735, height: 646 },
+};
+OPENINGS["new-year-tiktok"] = {
+  ...OPENINGS["new-year"],
+  mark: { top: 334, height: 197, logo: true },
 };

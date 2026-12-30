@@ -11,6 +11,7 @@
  * Writes OUT/raw/<reel>-opening-<kind>.mp4: the first seconds of its first
  * film with the opening over them. STILLS=0,42 writes only those frames.
  */
+import { readFileSync } from "node:fs";
 import { INK, PAPER, WORDMARK, raysOn, shell } from "../launch-reel/words";
 import { KEEP } from "../reel-page";
 import {
@@ -52,19 +53,27 @@ const fitAll = (rows: string[], most: number) =>
 const wordmark = (top: number, height: number) =>
   `<div class="top" style="position:absolute;left:0;right:0;top:${top}px;display:flex;justify-content:center"><div data-keep="wordmark" style="height:${height}px;width:${(height * 640) / 380}px;filter:drop-shadow(6px 7px 0 ${INK}99)">${WORDMARK}</div></div>`;
 
+/** The game's logo as it is, filling its box (viewBox 552 by 362.6). */
+const LOGO = readFileSync(
+  new URL("../../../apps/client/public/assets/wordmark.svg", import.meta.url),
+  "utf8",
+).replace("<svg ", '<svg style="display:block;width:100%;height:100%" ');
+const logo = (top: number, height: number) =>
+  `<div class="top" style="position:absolute;left:0;right:0;top:${top}px;display:flex;justify-content:center"><div data-keep="wordmark" style="height:${height}px;width:${(height * 552) / 362.6}px;filter:drop-shadow(5px 6px 0 ${INK}99)">${LOGO}</div></div>`;
+
 /** Which height of the film the window looks at (px), if it doesn't say. */
 const FOCUS = 650;
 export const WINDOW = { x: 96, y: 675, width: 888, height: 706, tilt: -2.2 };
 /** The film in a tilted window on the sunburst; the window becomes the film. */
-function windowPage({ name, line, colour, mark }: Opening) {
-  const w = WINDOW,
+function windowPage({ name, line, colour, mark, window: own }: Opening) {
+  const w = { ...WINDOW, ...own },
     // The name stands on the window's edge whatever its size, our mark on it.
     size = fit(name, 220),
     top = Math.round(w.y + 17 - size * 1.12);
   return shell(
     `<div id="poster" style="position:absolute;inset:0;overflow:hidden">${raysOn(colour, 800)}</div>
      <div id="window" style="position:absolute;overflow:hidden;box-shadow:0 0 0 12px ${PAPER}, 0 0 0 19px ${INK}, 12px 34px 0 12px ${INK}80"><img id="shot" style="position:absolute;width:${REEL.width}px;height:${REEL.height}px;transform-origin:0 0"></div>
-     ${wordmark(mark?.top ?? top - 180, mark?.height ?? 150)}
+     ${(mark?.logo ? logo : wordmark)(mark?.top ?? top - 180, mark?.height ?? 150)}
      <div class="top" style="position:absolute;left:0;right:0;top:${top}px;text-align:center"><span data-keep="name" style="display:inline-block;${outlined(size)};transform:rotate(${w.tilt}deg)">${name}</span></div>
      <div class="low" style="position:absolute;left:0;right:0;top:${w.y + w.height + 40}px;text-align:center"><span data-keep="line" style="display:inline-block;${outlined(fitAll(line, 72), 0.16)}">${line.join("<br>")}</span></div>`,
     INK,
@@ -140,7 +149,7 @@ async function draw(reel: string, kind: Kind) {
           out: ease((t - HOLDS) / (GONE - HOLDS)),
           pop: 1 + 0.06 * (1 - ease(t / 0.3)),
           turn: t * TURN,
-          window: WINDOW,
+          window: { ...WINDOW, ...opening.window },
           focus: Array.isArray(opening.focus)
             ? opening.focus[0] + (opening.focus[1] - opening.focus[0]) * ease(t)
             : (opening.focus ?? FOCUS),
