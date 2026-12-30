@@ -8,12 +8,7 @@ import { leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { changed } from "../../ep3/clips/changed";
 import { boxStands, frostedBox, frostOn } from "../shots/box-stands";
-import {
-  ABOVE,
-  blockInDoorway,
-  PYRANDA,
-  SET_DOWN,
-} from "../shots/last-door";
+import { ABOVE, blockInDoorway, PYRANDA, SET_DOWN } from "../shots/last-door";
 import {
   BAG_LEFT,
   BY_THE_BAG,
