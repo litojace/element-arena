@@ -1,5 +1,23 @@
 # Rules for the next scripts
 
+## How we work now: draft, scene, lock
+
+The owner's choice (December 29, 2026, PT), passed on by the lead. Tried on **episode 2** first; episodes 3 and 4 pause, episode 1 is finished the old way. **It goes before every other gate in this file.**
+
+| Step         | What comes                                                       | What the council does                                                                                                                                           |
+| ------------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Draft** | The whole episode, small, moving, with voices, before any polish | Judges logic, places, pace, intent and faces, **all at once, and says it once**: one list, from all eleven. Not the polish: line, light, effects, fine movement |
+| **2. Scene** | One scene of 15 to 20 seconds, finished                          | Checks **only that scene and its two borders** (the cut into it and the cut out of it). One list, in two parts: **must** and **could**                          |
+| **3. Lock**  | The owner says yes                                               | **The scene is closed.** Nobody asks for changes in it again, unless a viewer would misunderstand the story. New wishes go into the notes for the next episode  |
+
+What follows for us:
+
+- **What we don't say at the draft, we have missed.** Logic, place and pace aren't raised for the first time at a scene; if it must be, we say that we missed it.
+- **Must** means: a viewer misunderstands the story, somebody is missing or cut, a face says the opposite, or a rule of the owner is broken. Everything else is a **could**, and the film session decides about it alone.
+- **One answer to each piece.** No second list while the first is being worked on. The next look only ticks off the musts.
+- **The gates of the four below** all open at these two steps: script supervisor, screenwriter and director of photography at the draft; animation director, effects and sound at the scene.
+- **Rules found while working** go into this file for the next episode. They don't reopen a locked scene.
+
 ## The council
 
 Eleven, each with one vote. The first seven: a 14-year-old girl with the sound off (quick, critical, bored by anything babyish, and still able to follow every scene without a sound) · a horror fan · a comedy writer · a film editor · a sound designer · somebody who has only
