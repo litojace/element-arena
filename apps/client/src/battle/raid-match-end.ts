@@ -4,6 +4,9 @@ import type { Journey } from "../../../../packages/shared/src/journey";
 import { setOverlayMarks } from "../overlay";
 import { raidEnd } from "../results/end/raid-end";
 import { spireEnd } from "../results/end/spire-end";
+import { weeklyEnd } from "../results/end/weekly-end";
+import type { SpireViewer } from "../spire/viewer";
+import { challengeOf } from "../spire/weekly/challenge";
 import { showResults } from "../results/screen/results-screen";
 import { resultSerial } from "./battle-state";
 
@@ -12,6 +15,7 @@ export function renderRaidEnd(
   s: Snapshot,
   myId: string,
   journey: Journey | undefined,
+  viewer: SpireViewer = {},
 ) {
   setOverlayMarks(overlay, {
     "is-results": true,
@@ -19,9 +23,11 @@ export function renderRaidEnd(
     // mark stays while they show, so the wait never starts again.
     "raid-victory-reveal": s.raid?.result === "victory",
   });
-  const view = s.raid?.spire
-    ? spireEnd({ state: s, myId })
-    : raidEnd({ state: s, myId, journey });
+  const view = challengeOf(s.raid?.spire)
+    ? weeklyEnd({ state: s, myId, viewer })
+    : s.raid?.spire
+      ? spireEnd({ state: s, myId, viewer })
+      : raidEnd({ state: s, myId, journey });
   showResults(overlay, view, {
     key: `${s.code}:${resultSerial}`,
     state: s,

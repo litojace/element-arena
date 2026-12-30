@@ -145,6 +145,12 @@ const lines: Lines<typeof server> = {
     "보스 연습은 더 이상 할 수 없어요. 게임을 새로고침해 주세요.",
   "server.raid.spireSaved":
     "1구역 너머로 오르려면 저장된 진행 상황이 필요해요.",
+  "server.raid.weekOver":
+    "새로운 한 주가 시작됐어요. 방을 나가서 새 도전을 열어 주세요.",
+  "server.raid.weeklySaved":
+    "어려움을 하려면 저장된 진행 상황이 필요해요. 잠시 후 다시 시도해 주세요.",
+  "server.raid.weeklyHard":
+    "어려움을 하려면 모두가 {floor}층을 클리어해야 해요.",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "스토리 모드는 아직 열리지 않았어요.",

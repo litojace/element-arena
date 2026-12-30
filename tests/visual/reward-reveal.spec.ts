@@ -37,18 +37,23 @@ for (const size of [
     // sat in the middle of its name: audit A09). The picture is drawn past
     // its box, so the check is that the ring keeps to 80% of the art box,
     // which leaves its ornaments room above the name.
-    const share = await page.evaluate(() => {
+    const { share, round } = await page.evaluate(() => {
       const art = document
         .querySelector(".reveal-art")!
         .getBoundingClientRect();
       const ring = document
         .querySelector(".reveal-art .raid-cosmetic-preview")!
         .getBoundingClientRect();
-      return ring.height / art.height;
+      return {
+        share: ring.height / art.height,
+        round: ring.width / ring.height,
+      };
     });
     expect(share, "frame ring's share of the art box").toBeLessThanOrEqual(
       0.85,
     );
+    // Round on a phone's short card too, where the box is wider than tall.
+    expect(round, "frame ring's width to its height").toBeCloseTo(1, 1);
     // Whole card on screen.
     const box = (await card.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);

@@ -1334,6 +1334,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "Ngọn hải đăng bảy tầng sáng đèn từng tầng một, rồi quét ánh sáng khắp trời. Qua tầng 70 của Spire là của bạn",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
+  "shop.title.rule-bender": "Chúa Bẻ Luật",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",
   "shop.title.specialist": "Chuyên Gia",

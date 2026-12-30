@@ -1,3 +1,5 @@
+import { serverText } from "../i18n/server-text";
+import { challengeOf, challengeRoom } from "../spire/weekly/challenge";
 import { actionLabel, controlPrefs, skillLabels } from "../controls";
 import { accountsUI, myId, selected, state } from "../app/app-state";
 import { masteryMatches } from "../fighter-selection";
@@ -72,13 +74,18 @@ export function roomData(watch: boolean): RoomData {
   const players = s.players.filter((p) => isRaider(p));
   const hostId = players[0]?.id;
   const me = players.find((p) => p.id === myId);
+  const challenge = challengeOf(s.raid?.spire);
   return {
     mode,
     watch,
     code: s.code,
     boss: s.raid?.boss,
     spire: s.raid?.spire
-      ? { problem: s.raid.spire.problem, zone: s.raid.spire.zone }
+      ? {
+          problem: s.raid.spire.problem && serverText(s.raid.spire.problem),
+          zone: s.raid.spire.zone,
+          challenge: challenge && challengeRoom(challenge),
+        }
       : undefined,
     rounds: roundsNeeded(s.mutators, s.introRounds),
     random: !!s.mutators?.includes("random"),
