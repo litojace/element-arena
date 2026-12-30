@@ -68,6 +68,8 @@ export const withFilmPage = <T>(work: (page: Page) => Promise<T>) =>
     let fail!: (e: Error) => void;
     const broken = new Promise<never>((_, reject) => (fail = reject));
     page.on("pageerror", (e) => fail(new Error(`In the page: ${e.message}`)));
+    // (Of a page that ran out of memory nothing else tells: its work never ends.)
+    page.on("crash", () => fail(new Error("The page crashed: out of memory?")));
     page.on("console", (m) => {
       if (m.type() === "error") console.log(`[page] ${m.text()}`);
     });
