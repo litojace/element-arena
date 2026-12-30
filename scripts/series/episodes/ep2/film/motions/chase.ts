@@ -469,10 +469,35 @@ const winds = poseIn(PYRANDA_LINES, 35),
   letsGo = poseIn(PYRANDA_LINES, 35, 1);
 /** On the first "sorry" its arm goes straight back to its own tail's flame,
  *  which comes up to meet it: the nut catches there. */
-const DIPS = { upper: -64, fore: -62 } as const;
+const DIPS = { upper: -74, fore: -84 } as const;
 const CATCHES = 0.24;
+/** From the first spark to the whole blaze, in seconds: a spark on the shell,
+ *  a small flame that licks round one side and twice all but loses it, then
+ *  more and more of it. It is whole before its arm winds up. */
+const TAKES = {
+  for: 0.98,
+  /** How much of the blaze the spark is, and in what share of the time. */
+  spark: { much: 0.16, by: 0.14 },
+  flickers: [
+    { from: 0.3, to: 0.46, by: 0.07 },
+    { from: 0.6, to: 0.74, by: 0.12 },
+  ],
+} as const;
+/** How much of it burns, 0 to 1, `since` it caught. */
+function burning(since: number) {
+  const k = clamp(since / TAKES.for),
+    { much, by } = TAKES.spark;
+  return clamp(
+    much * ease(k, 0, by) +
+      (1 - much) * k ** 2.1 -
+      TAKES.flickers.reduce(
+        (sum, it) => sum + it.by * bump(k, it.from, it.to),
+        0,
+      ),
+  );
+}
 const catchesAt = (m: Moment) => m.says(0) + CATCHES;
-const LIGHTS_IT: TailPose = { bends: [-13, 6, 35, 72, 94] };
+const LIGHTS_IT: TailPose = { bends: [-13, 14, 52, 92, 112] };
 /** In its paw the flame stands up, a little away from its cheek, and lags
  *  behind each swing: so many degrees. */
 const FLAME = { leans: 24, lags: 11, most: 42 } as const;
@@ -483,7 +508,7 @@ const burnsInPaw = (m: Moment) => {
     t: m.t,
     // (The arm swings to the right: the flame stays behind, to the left.)
     leans: FLAME.leans - clamp(lags, -FLAME.most, FLAME.most),
-    caught: ease(m.t, catchesAt(m), catchesAt(m) + 0.16),
+    caught: burning(m.t - catchesAt(m)),
   };
 };
 const TERRIFIED = { mood: "surprised", afraid: true } as const;
@@ -564,7 +589,8 @@ const throwsIt: Motion = {
           [
             { at: -1, pose: tailOf("pyranda", "rests") },
             { at: m.says(0) - 0.25, over: 0.4, pose: LIGHTS_IT },
-            { at: catchesAt(m) + 0.14, over: 0.4, pose: TAILS.counters },
+            // (It stays against the shell until that has taken.)
+            { at: catchesAt(m) + 0.26, over: 0.4, pose: TAILS.counters },
             { at: goes, over: 0.3, pose: TAILS.streams },
             { at: off + 0.26, over: 0.36, pose: TAILS.counters },
             { at: off + 0.62, over: 0.4, pose: TAILS.low },

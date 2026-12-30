@@ -160,7 +160,12 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   35: [
     ["knees knock", 0, 0.8, "under"],
-    ["the chestnut catches fire", 1, 1.4, "under"],
+    [
+      "the chestnut catches fire: a spark, then more and more",
+      1.2,
+      3.04,
+      "under",
+    ],
     ["throw: whoosh", 3.04, 3.44, "beside"],
   ],
   36: [

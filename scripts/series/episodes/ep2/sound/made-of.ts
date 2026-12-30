@@ -190,7 +190,12 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "the box catches on a joint: one soft bump": one("soft-thud"),
   "leap: whoosh up": one("jump"),
   "lands on marble, the bench hums": one("bench-hums"),
-  "the chestnut catches fire": one("flame-pop"),
+  // (Whole when the blaze is, 1 s after the spark; it burns until the throw.)
+  "the chestnut catches fire: a spark, then more and more": [
+    ...one("flame-pop", { db: -14 }),
+    ...one("fire", { for: all, db: -4 }),
+    ...one("fire-swells", { for: all }),
+  ],
   "throw: whoosh": one("jump"),
   "burning chestnut flies past": one("fire-flies", { for: all }),
   "the oven blows: a deep fire burst that rolls out": [

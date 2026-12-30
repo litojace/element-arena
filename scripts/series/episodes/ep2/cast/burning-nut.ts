@@ -23,6 +23,15 @@ const UNIT = (ART_IN_RIG / RIG_TALL) * CM,
 const STANDS = { wide: 27, tall: 56 } as const,
   HALO = 62,
   HEART = { off: 9, reach: 24 } as const;
+/** Where it catches: on the shell's side, in cm from the nut's middle, and as
+ *  a turn from straight up. From there the flame grows round the nut. */
+const CATCHES_ON = { off: 8, turn: 75 } as const;
+/** A flame that has only begun: its foot is still on that side, in cm. */
+const footOf = (caught: number) => {
+  const off = CATCHES_ON.off * (1 - caught) ** 1.5,
+    way = inRadians(CATCHES_ON.turn);
+  return { x: off * Math.sin(way), y: -off * Math.cos(way) };
+};
 /** Seconds its flame needs to stream. */
 const LEAVES_PAW = 0.05;
 /** In cm, on what it flies over. */
@@ -118,7 +127,13 @@ export async function paintBurningNut() {
   /** Behind all its fire: the light in the air round it. */
   function paintHalo({ t, caught = 1 }: Burning) {
     const { canvas, c } = sheet();
-    shine(c, { x: 0, y: 0 }, HALO, "255,176,76", 0.8 * caught * breathes(t));
+    shine(
+      c,
+      footOf(caught),
+      HALO * mix(0.4, 1, caught),
+      "255,176,76",
+      0.8 * caught * breathes(t),
+    );
     return canvas;
   }
   function paint(burns: Burning, back: number) {
@@ -126,7 +141,7 @@ export async function paintBurningNut() {
       { canvas, c } = sheet();
     if (!flies)
       coals.tail(c, {
-        ...{ x: 0, y: 0, t, turn: inRadians(leans) },
+        ...{ ...footOf(caught), t, turn: inRadians(leans) },
         ...{ wide: STANDS.wide * caught, tall: STANDS.tall * caught },
       });
     // (Off the paw, the flame it had there shrinks into the one it trails: two
@@ -141,8 +156,18 @@ export async function paintBurningNut() {
     // White-hot round the nut: light over the flame, so its edge melts there.
     const off = flies ? 0 : HEART.off,
       way = inRadians(leans),
-      hot = { x: off * Math.sin(way), y: -off * Math.cos(way) };
-    shine(c, hot, HEART.reach, "255,232,160", 0.8 * caught * breathes(t, 3));
+      foot = footOf(caught),
+      hot = {
+        x: foot.x + off * caught * Math.sin(way),
+        y: foot.y - off * caught * Math.cos(way),
+      };
+    shine(
+      c,
+      hot,
+      HEART.reach * mix(0.35, 1, caught),
+      "255,232,160",
+      0.8 * Math.sqrt(caught) * breathes(t, 3),
+    );
     burns.heldBy?.(c);
     c.rotate(inRadians(rolls));
     const big =

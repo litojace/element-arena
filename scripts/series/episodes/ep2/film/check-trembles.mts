@@ -29,10 +29,14 @@ async function tracksOf({ number, at, lasts }: TimedShot) {
   const first = Math.ceil(at * FPS - 1e-6),
     count = Math.ceil((at + lasts) * FPS - 1e-6) - first,
     tracks = new Map<string, SpotAt[]>();
-  // (Outside of the page: a new one goes on where one hung.)
-  let from = 0;
+  // (Where one page hung a new one goes on, from a little before. It breathes
+  //  on its own clock: what it sees is followed by itself.)
+  let from = 0,
+    pages = 0;
   const follow = () =>
     withFilmPage(async (page) => {
+      const pageTold = pages++ ? `, page ${pages}` : "";
+      from = Math.max(0, from - AT_ONCE);
       for (; from < count; from += AT_ONCE) {
         const times = Array.from(
           { length: Math.min(AT_ONCE, count - from) },
@@ -57,7 +61,7 @@ async function tracksOf({ number, at, lasts }: TimedShot) {
         );
         for (const [i, spots] of seen.entries())
           for (const { who, facing, spot, x, y } of spots) {
-            const name = `${who} ${facing}'s ${spot}`;
+            const name = `${who} ${facing}'s ${spot}${pageTold}`;
             if (!tracks.has(name)) tracks.set(name, []);
             tracks.get(name)!.push({ frame: from + i, x, y });
           }
