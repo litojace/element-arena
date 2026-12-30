@@ -83,7 +83,7 @@ touches it.
 
 **Whoever notices first is seen noticing; the others follow that face** (the owner on episode 2's ending, December 30, 2026, PT). First the one: what it was doing gets slower and stops, the eyes go, then the head, then the paws. We see **that** it has seen something before we see **what**. Then the others, one after another, each because of the one before, never together; the slowest last. Only then the thing itself. The eyes go to where the thing really is, on both sides of the cut.
 
-**Words on the last picture stand long enough to be read twice** (the owner, on episodes 2 and 3, the same day): the first two at least 1.7 s each, fully lit, which is 1.95 s from hit to hit. The tune stays whole after the third.
+**Words on the last picture stand long enough to be read twice** (the owner, on episodes 2 and 3, the same day): the first two at least 1.7 s each, fully lit, which is 2.015 s from hit to hit, with the ways in and out. The tune stays whole after the third.
 
 **After the dark, a full second before anybody speaks** (the same note). What goes out goes out piece by piece, unevenly, with a rest before the last. In the dark the eyes open one pair after another, look, find each other. Only then the first word, and after it a beat before the answer.
 
@@ -146,6 +146,12 @@ From what the owner found in episode 2's draft 1 (December 30, 2026, PT). For ev
 6. **Every place in view is filled or has a reason to be empty.** The last picture before and the first after each cut, side by side: name everyone and everything whose place can be seen on both. For each: there, there / gone, why. Also across a shot between: compare with the last time that place was seen. An empty place is found only by asking for it; the eye sees what is there.
 
 One named member, the animation director, goes through every draft at 8 pictures a second with only these questions, scene by scene, before anybody else judges it.
+
+7. **What does it is in the picture, first and large** (the owner on episode 3, the same day). A pull, a push, a trick: one sees the thing that makes it start, then what it does to something small, then to the one it is about, who trembles, resists and loses. One idea at a time, and the same sign every time it comes back.
+8. **No lips shaped for words without a line.** Else shut, or a breath, a gulp, a gasp that one hears.
+9. **A shadow or a reflection is the living figure's own:** it breathes, turns and blinks with it, and it follows its light. One that stands still says something.
+10. **Whoever finds something out takes the time:** looks past it, stops, looks back, understands, makes sure, looks at the others, speaks.
+11. **For every shot, one line on what the body does beside the talking:** weight, breath, tail, ears. For those who listen, too.
 
 ## Marks grow with what makes them
 

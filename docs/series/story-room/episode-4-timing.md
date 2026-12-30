@@ -4,7 +4,7 @@ By the council, December 29, 2026 (PT), before any still is drawn. Rules: [scrip
 [the script](episode-4-script.md); **for the times and the cutting into shots this sheet holds.** Voices are the approved takes, measured from the first sound to the last (sounds under
 −38 dB count as quiet, so 0.05 s either way).
 
-**60 shots, 173.7 s with the whole signature tune;** 64 s of them are voices. 1.2 s stay free under 2:55.
+**60 shots, 173.8 s with the whole signature tune;** 64 s of them are voices. 5.2 s stay free under the new limit of 179.0.
 
 ## What the count showed
 
@@ -93,7 +93,7 @@ Written out shot by shot with all its rests, the script ran to about 193 s, not 
 | 57   | 2:34.5 | 4.33 | Pyranda and the 6                             | 2.90–3.94 **Pyranda** …Good morning.                                              | 2.9 read the 6: 1.2; then the scream that doesn't come                                       | 0.4 a feeling's rest                             | Eyes open 0.3; 6 clear 0.4 to 1.6; breath in 1.5, and up on its feet with it; out 2.0; hat patted 2.3, 2.6; pulled on during the line                          |
 | 58   | 2:38.8 | 3.40 | Glacelle and the puddle                       | 1.80–2.91 **Glacelle** …Warm.                                                     | 1.8 joke: puddle, bite, eyes                                                                 | 0.5 a feeling's rest                             | Stares 0 to 0.7; bite 1.0; eyes enormous 1.4; heart lights up on the word                                                                                      |
 | 59   | 2:42.2 | 3.63 | Mossloth sits up                              | 1.50–3.13 **Mossloth** …Slept great.                                              | 1.5 read: the dust                                                                           | 0.5 read: the dust                               | Sits up and stretches 0 to 1.3; the back with dust, leaves and snail in the light from the first frame to the last                                             |
-| 60   | 2:45.9 | 7.90 | Freeze, three words, the whole tune           | –                                                                                 | –                                                                                            | read                                             | Freeze 0; words 0.5, 2.45, 4.40 (the first two at least 1.7 s fully lit); tune after the last hit                                                              |
+| 60   | 2:45.9 | 8.03 | Freeze, three words, the whole tune           | –                                                                                 | –                                                                                            | read                                             | Freeze 0; words 0.50, 2.52, 4.53 (the first two at least 1.7 s fully lit); tune after the last hit                                                             |
 
 ## At each cut
 

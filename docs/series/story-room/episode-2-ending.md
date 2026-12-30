@@ -100,19 +100,20 @@ beat, nothing from the eating, nothing in scenes 1 and 2.
 The owner, the same day: the words at the end come too fast, in episode 3 too. In the
 draft the first two stand 0.6 s. They now stand at least 1.7 s fully lit, as in episode 1.
 
-| Shot 64, was 5.67, now **7.90** | Was  | New      |
+| Shot 64, was 5.67, now **7.98** | Was  | New      |
 | ------------------------------- | ---- | -------- |
-| "Did you see it?"               | 0.50 | 0.50     |
-| "Not the ink."                  | 1.35 | **2.45** |
-| "PART 3 →"                      | 2.15 | **4.40** |
-| The whole tune                  | 2.85 | **5.10** |
-| End                             | 5.67 | **7.90** |
+| "Did you see it?"               | 0.50 | **0.45** |
+| "Not the ink."                  | 1.35 | **2.47** |
+| "PART 3 →"                      | 2.15 | **4.48** |
+| The whole tune                  | 2.85 | **5.18** |
+| End                             | 5.67 | **7.98** |
 
-1.95 s from hit to hit: 1.7 lit, and the way in and out. The first word comes 0.3 s
+2.015 s from hit to hit: 1.7 fully lit, 0.09 to come in, 0.12 to go out, 0.1 with nothing (as in
+episode 3; our first 1.95 left only 1.64). The first word comes 0.35 s
 sooner after the eye, because **63 goes from 4.60 to 4.30**, off its end. Eye and 8 have then stood
 still for about a second before it, and they stay clear to the end.
 
-That is +1.93. Less from:
+That is +2.01. Less from:
 
 | Shot | Before | New  | Less | From where                                                                                  |
 | ---- | ------ | ---- | ---- | ------------------------------------------------------------------------------------------- |
@@ -125,5 +126,5 @@ That is +1.93. Less from:
 | 61   | 2.17   | 2.07 | 0.1  | The end. 0.4 s after "eight" are left                                                       |
 |      |        |      | 1.0  |                                                                                             |
 
-**New length: 178.88 s**, limit 179.0. There is nothing left to give away: whatever gets longer
+**New length: 178.96 s**, limit 179.0. There is nothing left to give away: whatever gets longer
 from here on takes its time from its own scene.
