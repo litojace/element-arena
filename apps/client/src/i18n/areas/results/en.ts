@@ -68,7 +68,6 @@ export const results = {
   "results.slot.aura": "Aura",
   "results.slot.entrance": "Entrance",
   "results.slot.victory": "Victory pose",
-  "results.slot.pet-look": "Pet look",
   "results.slot.coins": "Coins",
   "results.slot.shards": "Void Shards",
   "results.reveal.bossRaids": "Boss raids",

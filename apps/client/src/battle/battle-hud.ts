@@ -61,6 +61,7 @@ import {
   savePracticePrefs,
 } from "../practice-panel";
 import { prismCourt } from "../prismatail-controls";
+import { lowGraphics } from "../graphics-quality";
 import { queueRewardReveal, takeNewRewards } from "../reward-reveal";
 import { showPartyPrizes } from "../party/party-prizes";
 import { showSpirePrizes } from "../spire/prize/reveal";
@@ -588,8 +589,15 @@ export function renderBattle() {
         weeklyRecord(accountsUI().spire?.weekly, climb.set, myId),
       );
     if (climb && state.phase === "finished")
-      showSpirePrizes(climb, me, {
+      showSpirePrizes(climb, myId, {
+        champion: me.character,
         pets: accountsUI().petsWoken,
+        worn: {
+          economy: accountsUI().economy ?? null,
+          look: accountsUI().raidLook ?? {},
+          avatar: accountsUI().avatar,
+          low: lowGraphics(),
+        },
         wearLook: (slot, id) => accountsUI().wearLook(slot, id),
         wearPetLook: (id) => accountsUI().wearPetLook(id),
       });

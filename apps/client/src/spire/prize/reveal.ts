@@ -1,98 +1,85 @@
 /**
- * What a climb won, handed over on the reward reveal once the results have
- * landed: each prize with Equip now, so it goes on right there.
+ * What a climb won, handed over once the results have landed: each prize on
+ * the "It's yours!" popup, drawn as the game draws it, with the button that
+ * puts it on right there.
  */
-import type { CharacterId } from "@arena/shared";
-import {
-  PETS,
-  PET_SKIN_BY_ID,
-  type PetSpecies,
-} from "../../../../../packages/shared/src/pets";
+import { PET_SKIN_BY_ID } from "../../../../../packages/shared/src/pets";
 import type { RaidSlot } from "../../../../../packages/shared/src/raid";
 import type { SpireState } from "../../../../../packages/shared/src/spire";
-import {
-  drawnSpireItems,
-  type SpireItem,
-} from "../../../../../packages/shared/src/spire-items";
+import type { SpireItem } from "../../../../../packages/shared/src/spire-items";
+import { toast } from "../../app/toast";
 import { cosmeticName } from "../../cosmetic-names";
 import { t } from "../../i18n";
-import { queueRewardReveal, type RevealItem } from "../../reward-reveal";
+import { queueReveal } from "../../reward-reveal";
+import { petFollowsLine } from "../../screens/pets-view";
+import { openBought } from "../../screens/bought/bought-popup";
+import { playFighter, playPet } from "../../screens/bought/bought-stages";
+import { mountShopPreview } from "../../shop-preview";
+import { prizeMoment, type PrizeOwner } from "./moment";
+import { wonOn, wonPrizes } from "./won";
 
 /** The results come first, as after a raid clear's own rewards. */
 const AFTER_RESULTS_MS = 1800;
 
-/** Who can wear what: your pets, and how a piece is put on. */
-export interface PrizeWearer {
-  /** Pets you have woken, the one that follows you first. */
-  pets: readonly PetSpecies[];
+/** Who won it, and how a piece is put on. */
+export interface PrizeWearer extends PrizeOwner {
   wearLook(slot: RaidSlot, id: string): Promise<void>;
   wearPetLook(id: string): Promise<void>;
 }
 
-/** The ids `myId` won on this climb, once every floor's saving has ended. */
-export function wonOn(s: Pick<SpireState, "saves">, myId: string): string[] {
-  if (s.saves.some((v) => v.status === "saving")) return [];
-  return s.saves.flatMap((v) =>
-    (v.claims ?? [])
-      .filter((c) => c.playerId === myId)
-      .flatMap((c) => c.items ?? []),
-  );
+/** Its drawing comes alive; Low graphics keeps the still one it opens with. */
+function play(modal: HTMLElement, item: SpireItem, low?: boolean) {
+  if (item.slot === "pet-look") return playPet(modal);
+  const fighter =
+      low || item.slot === "frame" ? undefined : mountShopPreview(modal),
+    stop = playFighter(modal, fighter);
+  return () => {
+    stop();
+    fighter?.();
+  };
 }
 
-/**
- * The won pieces as the reveal's cards. A look for three pets is one card,
- * for the pet you have; with none awake it says how to get to wear it.
- */
-export function prizeCards(
-  ids: readonly string[],
-  pets: readonly PetSpecies[],
-  items: readonly SpireItem[] = drawnSpireItems(),
-): RevealItem[] {
-  const won = ids.flatMap((id) => items.find((i) => i.id === id) ?? []);
-  const looks = won.filter((i) => i.slot === "pet-look");
-  const pet =
-    pets
-      .map((species) => looks.find((l) => l.species === species))
-      .find((l) => l !== undefined) ?? looks[0];
-  return won
-    .filter((i) => i.slot !== "pet-look" || i === pet)
-    .map((i) => {
-      const name = cosmeticName(i.id) ?? i.name;
-      return {
-        id: i.id,
-        slot: i.slot,
-        name,
-        source: t("spire.prize.source", { floor: i.floor }),
-        ...(i.slot === "pet-look" && !pets.includes(i.species)
-          ? {
-              cantWear: t("fighters.bought.wakePet", {
-                pet: PETS[i.species].name,
-              }),
-            }
-          : {}),
-      };
-    });
+/** Puts it on; what to say once it is. */
+async function putOn(item: SpireItem, who: PrizeWearer) {
+  if (item.slot === "pet-look") {
+    await who.wearPetLook(item.id);
+    return petFollowsLine(PET_SKIN_BY_ID[item.id]);
+  }
+  await who.wearLook(item.slot, item.id);
+  return t("fighters.toast.equippedAll", {
+    name: cosmeticName(item.id) ?? item.name,
+  });
 }
+
+/** Shows one prize; done once it is closed, worn or not. */
+const handOver = (item: SpireItem, who: PrizeWearer) =>
+  new Promise<void>((done) => {
+    openBought(prizeMoment(item, who), {
+      wear: async () => toast(await putOn(item, who), "ok"),
+      missed: (message) => toast(message, "error"),
+      play(modal) {
+        const stop = play(modal, item, who.worn.low);
+        return () => {
+          stop();
+          done();
+        };
+      },
+    });
+  });
 
 const shown = new Set<string>();
 /** Called at every drawing of the results: each prize is handed over once. */
 export function showSpirePrizes(
   s: Pick<SpireState, "saves">,
-  me: { id: string; character: CharacterId },
+  myId: string,
   who: PrizeWearer,
 ) {
-  const fresh = prizeCards(wonOn(s, me.id), who.pets).filter(
-    (r) => !shown.has(`${me.id}:${r.id}`),
+  const fresh = wonPrizes(wonOn(s, myId), who.pets).filter(
+    (i) => !shown.has(`${myId}:${i.id}`),
   );
   if (!fresh.length) return;
-  for (const r of fresh) shown.add(`${me.id}:${r.id}`);
-  setTimeout(
-    () =>
-      void queueRewardReveal(fresh, me.character, document.body, (r) =>
-        r.id in PET_SKIN_BY_ID
-          ? who.wearPetLook(r.id)
-          : who.wearLook(r.slot as RaidSlot, r.id),
-      ),
-    AFTER_RESULTS_MS,
-  );
+  for (const i of fresh) shown.add(`${myId}:${i.id}`);
+  setTimeout(() => {
+    for (const i of fresh) void queueReveal(() => handOver(i, who));
+  }, AFTER_RESULTS_MS);
 }

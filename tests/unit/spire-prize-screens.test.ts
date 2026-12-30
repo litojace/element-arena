@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PET_SKINS, type PetSpecies } from "../../packages/shared/src/pets";
 import {
   SPIRE_ITEMS,
   type SpireItem,
@@ -10,7 +11,8 @@ import {
   nextPrizeIn,
   prizePicture,
 } from "../../apps/client/src/spire/prize/next";
-import { prizeCards, wonOn } from "../../apps/client/src/spire/prize/reveal";
+import { prizeMoment } from "../../apps/client/src/spire/prize/moment";
+import { wonOn, wonPrizes } from "../../apps/client/src/spire/prize/won";
 import {
   spireModel,
   SPIRE_CATALOGUE,
@@ -19,7 +21,7 @@ import { spireMarkup } from "../../apps/client/src/screens/spire-view";
 
 /** Every prize as if its art were in the game. */
 const DRAWN: SpireItem[] = SPIRE_ITEMS.map((i) => ({ ...i, drawn: true }));
-const PETS = SPIRE_ITEMS.filter((i) => i.floor === 20).map((i) => i.id);
+const PET_LOOKS = SPIRE_ITEMS.filter((i) => i.floor === 20).map((i) => i.id);
 
 describe("the next prize", () => {
   it("counts the floors still to clear, its own included", () => {
@@ -80,7 +82,7 @@ describe("the next prize", () => {
     expect(nextPrize(12, { pets: ["shellkin"] }, DRAWN)?.id).toBe(
       "pet-shellkin-tiny-climber",
     );
-    expect(nextPrize(12, {}, DRAWN)?.id).toBe(PETS[0]);
+    expect(nextPrize(12, {}, DRAWN)?.id).toBe(PET_LOOKS[0]);
   });
 });
 
@@ -161,16 +163,30 @@ describe("what a climb won", () => {
     expect(wonOn(saves("saving"), "me")).toEqual([]);
     expect(wonOn(saves("saved"), "me")).toEqual(["mine"]);
   });
-  it("is one card for a look three pets get: the pet that follows you", () => {
-    const cards = prizeCards(PETS, ["shellkin", "sproutling"], DRAWN);
-    expect(cards.map((c) => c.id)).toEqual(["pet-shellkin-tiny-climber"]);
-    expect(cards[0].cantWear).toBeUndefined();
+  it("is one popup for a look three pets get: the pet that follows you", () => {
+    const won = wonPrizes(PET_LOOKS, ["shellkin", "sproutling"], DRAWN);
+    expect(won.map((i) => i.id)).toEqual(["pet-shellkin-tiny-climber"]);
   });
-  it("says how to wear it where no pet is awake", () => {
-    const [card] = prizeCards(PETS, [], DRAWN);
-    expect(card.cantWear).toContain("Sproutling");
+  // Its own skin comes with its art: here the pet's first one stands in.
+  const moment = (pets: PetSpecies[]) =>
+    prizeMoment(
+      {
+        ...DRAWN.find((i) => i.slot === "pet-look")!,
+        id: PET_SKINS.find((s) => s.species === "sproutling")!.id,
+      } as SpireItem,
+      { champion: "voltkit", pets, worn: { economy: null, look: {} } },
+    );
+  it("goes on from its popup, which names the floor it came from", () => {
+    const pet = moment(["sproutling"]);
+    expect(pet.wear).toBeTruthy();
+    expect(pet.note).toBe("The Spire · floor 20");
+  });
+  it("says how to wear it where no pet is awake, with no button for it", () => {
+    const pet = moment([]);
+    expect(pet.wear).toBeUndefined();
+    expect(pet.note).toContain("Wake Sproutling");
   });
   it("leaves out an id this build has no art for", () => {
-    expect(prizeCards(["spire-floor-80-hat"], [], DRAWN)).toEqual([]);
+    expect(wonPrizes(["spire-floor-80-hat"], [], DRAWN)).toEqual([]);
   });
 });

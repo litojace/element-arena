@@ -1,13 +1,16 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { playOut, type End } from "../../scripts/results-2-0/ends";
+import { drawn, expectTidy } from "./bought-tidy";
 import {
   createRoom,
+  dismissBought,
   openHub,
   openPlayPanel,
   openRaidHall,
   pushUntilBattle,
   settle,
   snap,
+  wearBought,
 } from "./helpers";
 import { clearanceProblems } from "./clearance";
 import { expectNoFontFallback } from "./font-fallback";
@@ -215,6 +218,13 @@ test("a team sees where the next climb starts", async ({ browser }, info) => {
   }
 });
 
+/** The popup on top, closed; the next prize's may open at once. */
+const press = (page: Page, button: string) =>
+  page.locator(`.bought[data-ui-confirm]:not([data-held]) ${button}`).click();
+const wearBoughtOnce = (page: Page) => press(page, "[data-bought-wear]");
+const dismissOnce = (page: Page) =>
+  press(page, ".bought-actions [data-bought-later]");
+
 /** The two ways a piece goes on, answered as the server does and noted. */
 const answerWear = (page: Page) =>
   page.evaluate(() => {
@@ -244,23 +254,17 @@ for (const size of [SIZES[0], SMALL])
         inset: NONE,
       });
       await answerWear(page);
-      const reveal = page.locator("#reward-reveal");
-      await expect(reveal).toContainText("Stairwell frame");
-      await expect(reveal).toContainText("The Spire · floor 10");
-      await page.waitForTimeout(1200);
-      // The ring is round, on a phone's short card too.
-      const ring = (await reveal
-        .locator(".reveal-art .raid-cosmetic-preview")
-        .boundingBox())!;
-      expect(Math.abs(ring.width - ring.height)).toBeLessThan(1);
+      const popup = page.locator(".bought");
+      await expect(popup).toContainText("Stairwell frame");
+      await expect(popup).toContainText("The Spire · floor 10");
+      await drawn(page);
+      await expectTidy(page, `prize won at ${size.name}`);
       await snap(page, info, `prize-won-${size.name}`);
-      await reveal.locator(".reveal-wear").click();
-      await expect(reveal.locator(".reveal-wear")).toHaveText("Equipped ✓");
+      expect(await page.evaluate(() => (window as any).__worn)).toEqual([]);
+      await wearBought(page);
       expect(await page.evaluate(() => (window as any).__worn)).toEqual([
         ["/api/raids/equip", { slot: "frame", item: "spire-stairwell-frame" }],
       ]);
-      await reveal.locator(".reveal-next").click();
-      await expect(reveal).toHaveCount(0);
       // The one after it is what comes next now.
       await expect(page.locator(".rx .sp-prize")).toContainText("Tiny Climber");
       await page.waitForTimeout(600);
@@ -284,15 +288,14 @@ test("with no pet awake, its look says how to wear it", async ({
       ]),
       { lang: "en", inset: NONE },
     );
-    const reveal = page.locator("#reward-reveal");
-    await expect(reveal).toContainText("Tiny Climber");
-    await expect(reveal.locator(".reveal-wear")).toHaveCount(0);
-    await expect(reveal.locator(".reveal-hint")).toContainText("Wake");
-    await page.waitForTimeout(1200);
+    const popup = page.locator(".bought");
+    await expect(popup).toContainText("Tiny Climber");
+    await expect(popup.locator("[data-bought-wear]")).toHaveCount(0);
+    await expect(popup.locator(".bought-note")).toContainText("Wake");
+    await expectTidy(page, "prize for a pet asleep");
     await snap(page, info, "prize-pet-asleep");
-    // One card for the three.
-    await reveal.locator(".reveal-next").click();
-    await expect(reveal).toHaveCount(0);
+    // One popup for the three.
+    await dismissBought(page);
   } finally {
     await close();
   }
@@ -344,3 +347,35 @@ for (const lang of LANGS)
       await close();
     }
   });
+
+// Every other kind of prize, in the two longest languages, on the smallest
+// phone: one popup after another for a climb that won several.
+test("several prizes are handed over one by one", async ({ browser }, info) => {
+  test.setTimeout(240_000);
+  const { page, close } = await open(browser, SMALL, 60);
+  try {
+    const ids = [
+      "spire-going-up-entrance",
+      "spire-rooftop-aura",
+      "spire-honor-guard-victory",
+    ];
+    await playOut(page, won(50, ids), { lang: "vi", inset: NONE });
+    await answerWear(page);
+    for (const id of ids) {
+      await expect(
+        page.locator(`.bought [data-preview-item="${id}"]`),
+      ).toHaveCount(1);
+      await drawn(page);
+      await expectTidy(page, id);
+      await expectMarksWhole(page, id);
+      await snap(page, info, `prize-won-${id}`);
+      if (id === ids[0]) await wearBoughtOnce(page);
+      else await dismissOnce(page);
+    }
+    expect(await page.evaluate(() => (window as any).__worn)).toEqual([
+      ["/api/raids/equip", { slot: "entrance", item: ids[0] }],
+    ]);
+  } finally {
+    await close();
+  }
+});
