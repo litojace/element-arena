@@ -16,18 +16,22 @@ class Terrace:
     under: float  # how high the land lies before its near wall
 
 
+OVER_WALL = 1.92  # how high in the picture the land behind the far wall reaches
 STEPS = 0.22  # how far under the terrace the road comes to its steps
 
 
 def sink(t, z, x, y, rough):
     """The heights `z` with the land brought down to the terrace's steps, further
-    down before its wall, and out of sight under it and beyond it."""
+    down before its wall, and out of sight under it."""
     z = z - STEPS * smooth(t.west - 1.7, t.west - 0.35, x)
     z += (t.under + STEPS) * smooth(t.west - 2.4, t.west - 0.1, x) * smooth(-0.9, -2.1, y)
-    z = np.where(x > t.west + 0.05, np.where(y < t.front + 0.1, t.under + (rough - 0.5) * 0.10, -0.75), z)
+    z = np.where((x > t.west + 0.05) & (y <= t.back), np.where(y < t.front + 0.1, t.under + (rough - 0.5) * 0.10, -0.75), z)
     away = np.clip(y - 6.4, 0, None)
     z = z - away * GROUND.sin / GROUND.cos * 0.97
-    return np.where((x > t.west) & (y > t.back), -0.75 - (y - t.back) * 4, z)
+    # the land behind comes down to just over the wall's top as it nears it:
+    # higher it would end there in a cliff, lower the far picture's foot shows
+    wall_top = (OVER_WALL - y * GROUND.sin) / GROUND.cos
+    return np.where(y > t.back, z + (np.minimum(z, wall_top) - z) * smooth(t.west - 0.75, t.west + 0.05, x), z)
 
 
 def bed(s, t, x1, joint, wall):
