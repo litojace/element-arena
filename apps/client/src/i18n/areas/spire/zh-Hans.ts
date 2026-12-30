@@ -195,6 +195,16 @@ const lines: Lines<typeof spire> = {
   "spire.eliteName": "回响队长 {fighter}",
   "spire.pick.choose": "选择一个祝福",
   "spire.pick.chosen": "祝福已选",
+  "spire.pick.chooseRare": "选择一个金色祝福",
+  "spire.pick.rare": "金色",
+  "spire.pick.elite": "精英送的礼物：三选一",
+  "spire.pick.goesWith": "搭配{name}",
+  "spire.pick.combo": "与{name}组成连携",
+  "spire.blessings.rares": "金色祝福",
+  "spire.blessings.raresNote":
+    "偶尔会出现；每个区域的精英一定会留下三个让你挑。每种只能持有一个。",
+  "spire.blessings.combos": "连携",
+  "spire.blessings.combosNote": "两个都拿到，效果更强。",
   "spire.pick.label": "{heading}，下一层是第 {floor} 层",
   "spire.pick.labelCatchUp":
     "{heading}，检查点祝福 {round}/{of}，下一层是第 {floor} 层",
@@ -299,7 +309,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.5.ascendant": "升格 Prismell",
   "spire.zone.5.guide": "Prismell 团本，分步讲解",
   "spire.zone.5.bossLead":
-    "进化版 Prismell。团本的规则照旧（队友之间接力传递阳光，用「转动镜子」转动镜子，把光带进它的心脏击碎护盾，强光时别看它），但难度拉满：日蚀会移动天窗（接力从新窗口重新开始），暗影棱镜只能用身边一步之内的队友传来的光净化，还有连招，破绽更少。",
+    "进化版 Prismell。团本的规则照旧（队友之间接力传递阳光，用「转动镜子」转动镜子，把光带进它的心脏击碎护盾，强光时别看它），但难度拉满：日蚀会移动天窗（接力从新窗口重新开始），暗影棱镜只能用身边一步之内的队友传来的光净化，还有连招，破绽更少。光会烫到带着它的人，别磨蹭。",
   "spire.zone.5.bossReads":
     "光环会合拢在你常躲去的位置，站着不动输出会招来棱光长枪，棱光长枪可能弯成光环压缩（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.6.name": "天空露台",
@@ -308,14 +318,14 @@ const lines: Lines<typeof spire> = {
   "spire.zone.6.bossLead":
     "进化版 Lumiwick。团本的规则照旧（同时点亮三个火盆把它打下来，攻击露出的心脏，跳过火环，远离燃烧的地面），但难度拉满：熄焰狂风会吹灭火盆，除非有人站在火盆的圈里；连结灯芯把火盆绑在一起，只有每个被绑的圈都有人守着才会点燃；每次落地后它都会再飞起来，还有连招，破绽更少。",
   "spire.zone.6.bossReads":
-    "余烬会落在你常躲去的位置，站着不动输出会招来俯冲，俯冲可能变成熄焰狂风（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
+    "余烬会落在你常躲去的位置，站着不动输出会招来俯冲，俯冲可能变成熄焰狂风（变招后会重新给出完整预警），它还会专盯正在复活队友的人。单人挑战时，热能标记会在爆炸前停下来：快走出去。",
   "spire.zone.7.name": "导电环",
   "spire.zone.7.ascendant": "升格 Storm Twins",
   "spire.zone.7.guide": "Storm Twins 团本，分步讲解",
   "spire.zone.7.bossLead":
     "进化版 Fizz 和 Crackle。团本的规则照旧（让两条血量保持一致并同时击杀，跳起来躲连线光束，被极性标记时找相反符号配对），但难度拉满：镜像充能只有相反符号才能放电，所以队伍要分开应对双子；短路要全队一起站在光束上分担，还有连招，破绽更少。",
   "spire.zone.7.bossReads":
-    "连锁闪电会落在你常躲去的位置，站着不动输出会招来雷鸣，双子冲锋可能变成连线光束（变招后会重新给出完整预警），它们还会专盯正在复活队友的人。",
+    "连锁闪电会落在你常躲去的位置，站着不动输出会招来雷鸣，双子冲锋可能变成连线光束（变招后会重新给出完整预警），它们还会专盯正在复活队友的人。单人挑战时，连锁闪电的圆圈会在落下前停住：快走出去。",
   "spire.floor.1.name": "回响之门",
   "spire.floor.2.name": "尘土长廊",
   "spire.floor.3.name": "页岩阶梯",
@@ -402,9 +412,6 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.stoneskin.name": "石肤",
   "spire.blessing.stoneskin.text": "受到的伤害降低 {v}。",
   "spire.blessing.stoneskin.tag": "防御",
-  "spire.blessing.leech.name": "吸血打击",
-  "spire.blessing.leech.text": "按造成伤害的 {v} 回复生命。",
-  "spire.blessing.leech.tag": "治疗",
   "spire.blessing.fleet.name": "疾步",
   "spire.blessing.fleet.text": "冲刺冷却缩短 {v}。",
   "spire.blessing.fleet.tag": "冲刺",
@@ -428,6 +435,35 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.wake.text":
     "冲刺会留下噼啪作响的电痕：碰到的回响受到 {v} 伤害。",
   "spire.blessing.wake.tag": "伤害",
+  "spire.blessing.domino.name": "多米诺",
+  "spire.blessing.domino.text":
+    "被你击败的敌人会爆炸，对周围造成 {v} 伤害。打首领时，每命中 8 次爆一次。",
+  "spire.blessing.domino.tag": "伤害",
+  "spire.blessing.streak.name": "手感火热",
+  "spire.blessing.streak.text":
+    "连续命中，每次伤害多 {v}，最多叠 6 次。被打中就断。",
+  "spire.blessing.streak.tag": "伤害",
+  "spire.blessing.dancer.name": "冲刺舞者",
+  "spire.blessing.dancer.text": "冲刺后的第一个技能多造成 {v} 伤害。",
+  "spire.blessing.dancer.tag": "冲刺",
+  "spire.blessing.finish.name": "华丽收场",
+  "spire.blessing.finish.text":
+    "放大招时获得护盾，相当于你生命的 {v}，持续 4 秒。",
+  "spire.blessing.finish.tag": "大招",
+  "spire.blessing.overflow.name": "满到溢出",
+  "spire.blessing.overflow.text":
+    "满血后多出的治疗变成短暂护盾，最多为你生命的 {v}。",
+  "spire.blessing.overflow.tag": "治疗",
+  "spire.blessing.buddy.name": "最佳拍档",
+  "spire.blessing.buddy.text": "宠物能力触发更频繁，休息时间减少 {v}。",
+  "spire.blessing.buddy.tag": "宠物",
+  "spire.pair.livewire.name": "通电走线",
+  "spire.pair.livewire.text": "尾迹时间翻倍，还能减速。",
+  "spire.pair.feast.name": "自助畅吃",
+  "spire.pair.feast.text":
+    "收割也能充护盾，上限更高。打首领时，每命中 60 次充一次。",
+  "spire.pair.encore.name": "安可",
+  "spire.pair.encore.text": "护盾破碎时返还部分大招能量。",
   "spire.mechanic.eruption.borrowed": "Cragmuff 的喷发",
   "spire.mechanic.eruption.hint": "会追着你：一直移动",
   "spire.mechanic.eruption.cue": "喷发在追你——别停下！",

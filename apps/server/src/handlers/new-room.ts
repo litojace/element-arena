@@ -55,7 +55,9 @@ import { startMatch } from "../room-phases.js";
 import { lockWith, type RoomListingState } from "../room-lock.js";
 import type { Session } from "../server.js";
 import { Arena } from "../simulation.js";
-import { createSpireArena } from "../spire.js";
+import { createSpireArena, isSpireArena } from "../spire.js";
+import { SPIRE_RARES_VERSION } from "../../../../packages/shared/src/spire-rares.js";
+import type { SeatReads } from "../client-reads.js";
 
 /*
  * Starting a room: a room of your own ("create"), a match against a bot
@@ -169,6 +171,7 @@ export interface NewRoomContext {
   attach: (arena: Arena, name: string, cb: unknown, publish?: boolean) => void;
   leaveQuick: (why: QueueLeave) => boolean;
   enableCourts: (arena: Arena) => void;
+  readsOf: SeatReads;
   broadcast: (arena: Arena) => void;
   startPickClock: (arena: Arena) => void;
   openFilledRoom: (
@@ -211,6 +214,7 @@ export function registerNewRoomHandlers(
     attach,
     leaveQuick,
     enableCourts,
+    readsOf,
     broadcast,
     startPickClock,
     openFilledRoom,
@@ -317,6 +321,12 @@ export function registerNewRoomHandlers(
             )
           : new Arena(code, result.data.mode ?? "duel");
     enableCourts(arena);
+    // Away right now: dealt as a build that knows them, and dealt again if
+    // an old one comes back (handlers/session.ts).
+    if (isSpireArena(arena))
+      arena.raresKnown = (id) =>
+        (readsOf(arena, id, "rares") ?? SPIRE_RARES_VERSION) >=
+        SPIRE_RARES_VERSION;
     if (result.data.random) arena.mutators.add("random");
     if (result.data.fill) partyFills.add(arena);
     if (justUs) noBots.add(arena);

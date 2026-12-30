@@ -388,6 +388,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.linkBeam":
     "¡Rayo Enlace: salta la cinta brillante; ojo con las curvas de cobre!",
   "raid.cue.chain": "¡Rayo en Cadena: sepárense, a {distance}!",
+  "raid.cue.chainAlone": "¡Rayo en Cadena! ¡Cuando el anillo pare, sal!",
   "raid.cue.twinRush": "¡Carga Gemela: sal de los dos carriles cruzados!",
   "raid.cue.thunderclap": "¡Trueno: salta el círculo marcado o sal de él!",
   "raid.cue.staticField": "¡Campo Estático: sal del círculo o sáltalo!",
@@ -400,6 +401,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.grounded":
     "¡En el suelo: suelta las Definitivas! El fuego del suelo se achicó.",
   "raid.cue.heatMark": "¡Marcas de Calor: aléjate de cada aliado marcado!",
+  "raid.cue.heatMarkAlone":
+    "¡Marca de Calor! Te sigue: llévala a un sitio despejado.",
+  "raid.cue.heatMarkSettled": "¡La Marca de Calor se paró! ¡Sal del círculo!",
   "raid.cue.diveLocked":
     "¡Picada fijada: apártate del carril y evita su estela de fuego!",
   "raid.cue.hotGust":
