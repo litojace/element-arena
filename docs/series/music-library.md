@@ -51,31 +51,32 @@ One too many was "on the road" as a theme of its own.
 
 ### Cost, at about 7.5 credits a second, one take each
 
-| When                                    | Themes        | Seconds | Credits |
-| --------------------------------------- | ------------- | ------- | ------- |
-| **Bought** (the chase is a 32 s sample) | 3, 2          | 108     | 810     |
-| If they please: the rest for 2, 3 and 4 | 1, 4, 5, 6, 8 | 311.4   | 2,336   |
-| With episodes 5 and 7                   | 9, 7          | 132.8   | 996     |
-| **All**                                 |               | 552.2   | 4,142   |
+| When                                         | Themes     | Seconds | Credits |
+| -------------------------------------------- | ---------- | ------- | ------- |
+| **Bought** (the chase is a 32 s sample)      | 3, 2, 1    | 173     | 1,298   |
+| The rest for 3 and 4 (4, dread: not for now) | 4, 5, 6, 8 | 246.4   | 1,848   |
+| With episodes 5 and 7                        | 9, 7       | 132.8   | 996     |
+| **All**                                      |            | 552.2   | 4,142   |
 
 A second take of a theme costs that theme again.
 
 ## Which theme serves which shots
 
-| Theme       | Episode 2                    | Episode 3                                                        | Episode 4 (timing script)                                                            | Later                                   |
-| ----------- | ---------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------- |
-| 1 Sneaking  | 4–8 · 0:05.8–0:22.1          | 9 · 0:27.2–0:31.5                                                | none                                                                                 | 5 the cave, 8 the search                |
-| 2 Everyday  | 13–20, 44–48, 51–52 · 37.5 s | road, slowed a tenth: 2b–4 · 0:04.0–0:10.3                       | road: 4 · 0:06.6–0:11.4                                                              | 6 Plaza, 7 the beach, 10 the way home   |
-| 3 Chase     | 1, 24–27, 30–37 · about 24 s | 25–26, 28, 31 · 1:13.9–1:16.8, 1:19.4–1:20.6, 1:29.8–1:31.1      | 28–33 · 1:11.0–1:21.2                                                                | 6 through the Plaza                     |
-| 4 Dread     | 10–12, 63 · 10.2 s           | none: 37–39 and 57–58 are the ink's                              | none: 7, 10, 52, 55 are the ink's                                                    | 5, the most frightening                 |
-| 5 Warm      | none: 38–42 stay bare        | 45–46 · 1:59.5–2:02.5; 55–56 · 2:28.7–2:31.2                     | 42 · 1:46.8–1:47.4; 44 · 1:52.2–1:54.5                                               | 7, 9, 10                                |
-| 6 Odd hosts | none                         | 13–18 · 0:39.1–0:53.5; 52 · 2:20.3–2:23.5; 59–60 · 2:42.5–2:43.5 | 20–25 · 0:51.0–1:03.7; 34 · 1:22.5–1:26.7; 38 · 1:35.4–1:37.2; 58–60 · 2:39.8–2:45.9 | 8, the toy box                          |
-| 7 Tender    | none                         | none                                                             | none                                                                                 | 7 the end, 8 all through                |
-| 8 Stings    | 44 · 1:50.8; 37 the blast    | 24 · 1:12.8                                                      | 25, "Wait!" · 1:03.7                                                                 | 6, the empty box                        |
-| 9 Storm     | none                         | none                                                             | none                                                                                 | 5 the fight, 9                          |
-| Ours        | 42b–43, 55–57, 60, 64        | 37–39, 47–49, 57–58, 62                                          | 1, 7, 10, 48–49, 52, 55, 60                                                          | the knock, and Pip's own tune from 6 on |
+| Theme       | Episode 2                             | Episode 3                                                        | Episode 4 (timing script)                                                            | Later                                   |
+| ----------- | ------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------- |
+| 1 Sneaking  | 4–5, 8 · 0:06.3–0:12.5, 0:18.4–0:22.2 | 9 · 0:27.2–0:31.5                                                | none                                                                                 | 5 the cave, 8 the search                |
+| 2 Everyday  | 13–20, 44–48, 51–52 · 37.5 s          | road, slowed a tenth: 2b–4 · 0:04.0–0:10.3                       | road: 4 · 0:06.6–0:11.4                                                              | 6 Plaza, 7 the beach, 10 the way home   |
+| 3 Chase     | 1, 24–27, 30–37 · about 24 s          | 25–26, 28, 31 · 1:13.9–1:16.8, 1:19.4–1:20.6, 1:29.8–1:31.1      | 28–33 · 1:11.0–1:21.2                                                                | 6 through the Plaza                     |
+| 4 Dread     | none: ours stays (10–12, 63)          | none: 37–39 and 57–58 are the ink's                              | none: 7, 10, 52, 55 are the ink's                                                    | 5, the most frightening                 |
+| 5 Warm      | none: 38–42 stay bare                 | 45–46 · 1:59.5–2:02.5; 55–56 · 2:28.7–2:31.2                     | 42 · 1:46.8–1:47.4; 44 · 1:52.2–1:54.5                                               | 7, 9, 10                                |
+| 6 Odd hosts | none                                  | 13–18 · 0:39.1–0:53.5; 52 · 2:20.3–2:23.5; 59–60 · 2:42.5–2:43.5 | 20–25 · 0:51.0–1:03.7; 34 · 1:22.5–1:26.7; 38 · 1:35.4–1:37.2; 58–60 · 2:39.8–2:45.9 | 8, the toy box                          |
+| 7 Tender    | none                                  | none                                                             | none                                                                                 | 7 the end, 8 all through                |
+| 8 Stings    | 44 · 1:50.8; 37 the blast             | 24 · 1:12.8                                                      | 25, "Wait!" · 1:03.7                                                                 | 6, the empty box                        |
+| 9 Storm     | none                                  | none                                                             | none                                                                                 | 5 the fight, 9                          |
+| Ours        | 42b–43, 55–57, 60, 64                 | 37–39, 47–49, 57–58, 62                                          | 1, 7, 10, 48–49, 52, 55, 60                                                          | the knock, and Pip's own tune from 6 on |
 
-**Episode 1 is approved with its own music and stays as it is.**
+**Episode 1** takes the everyday theme in its two bright cues (0:32.1–0:48.3 from 9.75,
+1:32.2–1:45.2 from 48) and keeps its own music everywhere else.
 
 ## The themes
 
