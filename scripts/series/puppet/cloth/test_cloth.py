@@ -19,8 +19,7 @@ class Cloth(unittest.TestCase):
     def test_every_act_can_be_posed_and_shows_frames_that_it_has(self):
         for name, act in ACTS.items():
             with self.subTest(name):
-                Wearing(act)
-                last = act["keys"][-1]["at"] + act.get("then", 0)
+                last = Wearing(act).keys[-1]["at"] + act.get("then", 0)
                 self.assertLessEqual(max(act["shows"]), last)
 
     def test_a_coat_never_meets_an_arm_and_a_sleeve_meets_both_its_halves(self):

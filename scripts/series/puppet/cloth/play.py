@@ -22,6 +22,7 @@ from drawing import Seen, drawn
 from mathutils import Vector
 from PIL import Image, ImageDraw
 from sheet import laid_out
+from steps import stepped
 from wear import Wearing, Worn, wear
 
 #: Pixels across a drawing, and across a panel of the sheet.
@@ -66,7 +67,7 @@ def with_stiff_hem(it: Wearing, played, frame: int, picture):
 
 
 def played(path: Path, out: Path):
-    act = json.loads(path.read_text())
+    act = stepped(json.loads(path.read_text()))
     it, frames = wear(act, list(range(act["keys"][-1]["at"] + act.get("then", 0) + 1)))
     cells, over = [], {}
     moves = len(act["shows"]) > 1

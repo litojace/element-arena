@@ -16,6 +16,13 @@ class Bent:
     short: float
 
 
+def kneel(hip: Vector, knee: Vector, thigh: float, shin: float, back: Vector) -> Bent:
+    """A leg whose knee is on the floor and whose shin lies behind it, `back`. Only
+    the hip can bring the thigh to its length: `short` is how much too far off (or,
+    below 0, too near) that is."""
+    return Bent([hip, knee, knee + back.normalized() * shin], (knee - hip).length - thigh)
+
+
 def bend(root: Vector, end: Vector, upper: float, fore: float, toward: Vector):
     """From `root` to `end`, its middle joint on the side of `toward`. If it can't
     get there it is stretched straight at it, as far as its bones go."""

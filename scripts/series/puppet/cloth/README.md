@@ -32,7 +32,10 @@ in `keys`; `wears` a garment of `garments.json`; `shows` the frames to draw;
 `goes` to the next `gently` (if it says nothing), `evenly`, `slowing` (a hop going
 up) or `speeding` (coming down). A `hook` holds the garment by its back: `at` so
 far across and up from the neck, `wide` round, and `pulls` it so far from the body
-(across, back, up). `cloth` changes how it falls (`CLOTH` in
+(across, back, up). `steps` repeats the keys as a walk or a crawl does, every
+second time mirrored (`../steps.py`), and `tail` gives it the soft tail, with the
+headings it is `told`. `on_the_floor` is for `../ground.py`: what must touch in a
+frame. `cloth` changes how it falls (`CLOTH` in
 `wear.py`).
 
 ## What it can't say

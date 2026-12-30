@@ -65,24 +65,26 @@ def ellipsoid(middle: Vector, half, turned: Matrix):
 
 
 def tube(line: list[Vector], wide):
-    """Round, along `line`, with round ends; `wide` is half its thickness."""
+    """Round, along `line`, with round ends; `wide` is half its thickness, all
+    along it or at each of its points."""
     line = [Vector(p) for p in line]
+    wide = np.broadcast_to(wide, len(line))
     first = (line[1] - line[0]).normalized()
     last = (line[-1] - line[-2]).normalized()
     side = first.orthogonal().normalized()
     rings = []
     caps = np.linspace(0.12, np.pi / 2, 5)
     for k in caps:
-        rings.append((line[0] - first * wide * np.cos(k), first, np.sin(k)))
+        rings.append((line[0] - first * wide[0] * np.cos(k), first, wide[0] * np.sin(k)))
     for i in range(1, len(line) - 1):
         along = (line[i + 1] - line[i - 1]).normalized()
-        rings.append((line[i], along, 1))
+        rings.append((line[i], along, wide[i]))
     for k in reversed(caps):
-        rings.append((line[-1] + last * wide * np.cos(k), last, np.sin(k)))
+        rings.append((line[-1] + last * wide[-1] * np.cos(k), last, wide[-1] * np.sin(k)))
     made = []
-    for middle, along, share in rings:
+    for middle, along, half in rings:
         side = (side - along * side.dot(along)).normalized()
-        made.append(_ring(middle, side, along.cross(side), wide * share))
+        made.append(_ring(middle, side, along.cross(side), half))
     return _lathe(made)
 
 

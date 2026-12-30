@@ -21,6 +21,8 @@ from body import Figure
 from film_view import FilmView
 from garment import SIDES, Garment, cut_out, hooked
 from shapes import AROUND
+from soft_tail_on import on_pose, tail_of
+from steps import stepped
 
 #: Rig units in a meter.
 METER = 90
@@ -152,7 +154,7 @@ class Wearing:
     """One act: its camera, what stands there, and the figure frame by frame."""
 
     def __init__(self, act: dict):
-        self.act = act
+        self.act = act = stepped(act)
         self.view = FilmView(act["place"], act["camera"])
         self.standing, self.faces = [], {}
         for it in act.get("things", []):
@@ -160,6 +162,8 @@ class Wearing:
             self.standing += parts
             self.faces |= sides
         self.keys = act["keys"]
+        if "tail" in act:
+            self._takes_its_tail()
         tail = self.keys[0]["figure"].get("tail")
         self.garment: Garment = cut_out(act["wears"], tail and 90 - tail["turn"])
         self.hook = hooked(self.garment, act["hook"]) if "hook" in act else 0
@@ -171,11 +175,21 @@ class Wearing:
                 raise ValueError(f"key {key['at']} of {act['about']!r}: {'; '.join(refused)}")
         self.scale = 1 / (self.view.true * METER)
 
+    def _takes_its_tail(self):
+        """Its soft tail, worked out over the whole act, goes on its keys."""
+        last = self.keys[-1]["at"]
+        tail = tail_of(self.act, self.figure_in, last + 1)
+        self.keys = [key | {"figure": on_pose(key["figure"], tail, key["at"])} for key in self.keys]
+
+    def figure_in(self, frame: float) -> Figure:
+        """So many frames into the act itself."""
+        return self.figure(posed_at(self.keys, frame))
+
     def figure(self, pose: dict) -> Figure:
         return Figure(self.view, self.faces, pose)
 
     def at(self, frame: int) -> Figure:
-        return self.figure(posed_at(self.keys, frame - self.starts))
+        return self.figure_in(frame - self.starts)
 
     def under_the_coat(self, names) -> list[str]:
         """What the coat falls on: a cape, without sleeves, on the arms too."""

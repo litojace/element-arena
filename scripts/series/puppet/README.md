@@ -50,12 +50,16 @@ behind the place's plane it is (below 0: nearer to us).
   is how many degrees further the mitt or foot lies on it (below 0: the other
   way), and `heel` how many back.
 - `roots`: its `shoulder` and `hip` (from the neck, as on its right) where a pose
-  draws them forward or up, as hanging does.
+  draws them forward or up, as hanging does. `hipL` or `shoulderR` is that one
+  alone: hips and shoulders that twist.
 - `figures`: more than one, in place of `figure`; their parts are then called
   `pyranda.earL`. In a `room` a figure has its `hips` there, not a `neck`, and
-  a foot may have its `sole` there.
+  a foot may have its `sole` there, or its `knee`: the spot it kneels on, with
+  the shin and the back of the foot flat behind it.
 - `holds`: a `spoon` or `chestnut` in a `paw`, `held` that way.
-- `tail`: `turn` from its own left toward its back, and `lift`.
+- `tail`: `turn` from its own left toward its back, and `lift`. Or a soft one:
+  `lies` is where it goes, straight behind the figure from its root (back, up) in
+  the room, and `half` how thick it is there. `soft_tail_on.py` works both out.
 - `touches`: the pairs of parts that must touch.
 - `joints`: where a drawing has its `hipL`, `hipR`, `shoulderL`, `shoulderR`
   (`film` spots). One that is over 1 rig unit less deep in the torso than the
@@ -92,6 +96,24 @@ the freeze. In rig units (a champion is 85 tall):
   inner legs are too short to wrap and press on the tank's front.
 - Coilemur is not in that pose: the framing with it below is not tried.
 
+## On the floor
+
+`ground.py` says what of a figure in an act (`cloth/README.md`) is on the floor:
+each contact, how far it lies, and from where to where its shadow is dark there,
+in rig units from the spot under the middle of its hips and in the film's pixels;
+its joints; and its outline, also with its garment (`--worn`). `ground_sheet.py`
+puts that on one page.
+
+```bash
+<scratch>/venv/bin/python scripts/series/puppet/ground.py scripts/series/puppet/cloth/acts/pyranda-crawls-on-its-knees.json --out <folder> --worn
+<scratch>/venv/bin/python scripts/series/puppet/ground_sheet.py <page.jpg> <folder>/pyranda-crawls-on-its-knees.json
+```
+
+Episode 3's are in `../renders/floor`: Pyranda sitting, and crawling on mitts and
+knees (`crawls.mp4`: two steps, 30 frames a second). A step brings it 8 rig units
+(0.094 of its height): with these arms and legs a longer one makes a mitt or a
+knee slide.
+
 ## What it does not know
 
 Where a drawing's parts are in depth is what its notes say, not measured. The
@@ -119,5 +141,7 @@ A stiff tail and a stiff neck are all they have: a drawn tail may bend away.
 `shapes.py` solids · `things.py` what is touched · `body.py` a figure ·
 `limbs.py` two bones · `chain.py` a tentacle · `squash.py` stretch · `film_view.py` the camera and the
 flat picture · `pictures.py` a pose's pictures ·
+`ground.py` what is on the floor · `ground_sheet.py` its page · `outline.py` the line round a picture ·
+`steps.py` a step again and again · `soft_tail_on.py` the soft tail on a pose ·
 `checks.py` what is wrong · `shoulders.py` armpits, and what covers the torso's outline · `report.py` a pose worked out · `builds.json`, `places.json`
 measures.

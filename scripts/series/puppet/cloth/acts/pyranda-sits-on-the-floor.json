@@ -1,0 +1,60 @@
+{
+  "about": "Pyranda sits on the floor, in episode 3's shot 6",
+  "wears": "raincoat",
+  "place": "roof-6",
+  "camera": {
+    "x": 540,
+    "y": 960,
+    "zoom": 1
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -150, 0],
+      "size": [600, 300]
+    }
+  ],
+  "shows": [0],
+  "on_the_floor": {
+    "0": ["seat or belly", "near foot", "far foot", "tail"]
+  },
+  "tail": {
+    "drawn": "pyranda left",
+    "told": [-10.5, 20.3, 21.1, 17.2, 13.6, 16.9, 21.6, 44.5, 68.2]
+  },
+  "keys": [
+    {
+      "at": 0,
+      "figure": {
+        "who": "pyranda",
+        "hips": [-33, 0, 6.9],
+        "body": {
+          "faces": "right",
+          "bow": 0
+        },
+        "head": {
+          "bow": 0
+        },
+        "paws": {
+          "R": {
+            "body": [13.5, -8, -28]
+          },
+          "L": {
+            "body": [-13.5, -8, -28]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [-26, 7.6, 0]
+          },
+          "L": {
+            "sole": [-26, -7.6, 0]
+          }
+        }
+      }
+    }
+  ],
+  "called": {
+    "0": "Sitting: seat, both soles and tail on one floor"
+  }
+}

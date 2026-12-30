@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector
 import things
 from chain import SHARPEST, through_itself, wind
 from checks import GIVES, GIVES_ITSELF
-from limbs import bend
+from limbs import bend, kneel
 from shapes import Part, ellipsoid, tube
 from squash import LONGEST, TRUE, kept, too_much
 
@@ -129,8 +129,9 @@ class Figure:
 
     def _root(self, joint: str, side: str) -> Vector:
         """A shoulder or a hip: its own, or where the pose has it drawn up or
-        forward (`roots`, from the neck, as on its right)."""
-        own = self.pose.get("roots", {}).get(joint, self.build[joint])
+        forward (`roots`, from the neck, as on its right); `hipL` for one alone."""
+        roots = self.pose.get("roots", {})
+        own = roots.get(joint + side, roots.get(joint, self.build[joint]))
         return self.at(self._own(side, own))
 
     def at(self, own) -> Vector:
@@ -281,6 +282,8 @@ class Figure:
         upper, fore = (leg[k] * self.unit * leg["longest"] for k in ("upper", "fore"))
         root = self._root("hip", side)
         it = self.pose["feet"][side]
+        if "knee" in it:
+            return self._kneels(side, root, it["knee"], upper, fore)
         ankle = self.touch(it, foot["half"][2])
         bent = bend(root, ankle, upper, fore, self.turned @ Vector((0, -1, 0)))
         self._reach(f"leg{side}", bent, upper + fore)
@@ -295,6 +298,26 @@ class Figure:
         flat = self.turned if it.get("hangs") else _upright(self.turned)
         own = Vector((SIDES[side] * foot.get("out", 0), -foot["ahead"], 0))
         middle = c + flat @ own * self.unit
+        self._add(f"foot{side}", "limb", ellipsoid(middle, self._half(foot["half"]), flat))
+
+    def _kneels(self, side: str, hip: Vector, under, upper: float, fore: float):
+        """On its knee, `under` it the room's spot; the shin and the back of the
+        foot lie on the floor behind it."""
+        half, foot = self.build["leg"]["half"] * self.unit, self.build["foot"]
+        knee = self.view.room(under) + Vector((0, 0, half))
+        flat = _upright(self.turned)
+        back = flat @ Vector((0, 1, 0))
+        bent = kneel(hip, knee, upper, fore, back)
+        self.limbs[f"leg{side}"] = bent.joints
+        off = bent.short / self.unit
+        if abs(off) > GIVES:
+            how = "too far from" if off > 0 else "too near"
+            self.refused.append(
+                f"leg{side} cannot kneel: its hip is {abs(off):.1f} rig units {how} that knee"
+            )
+        self._add(f"leg{side}", "limb", tube(bent.joints, half))
+        middle = bent.joints[2] + back * foot["ahead"] * self.unit
+        middle.z = knee.z - half + foot["half"][2] * self.unit
         self._add(f"foot{side}", "limb", ellipsoid(middle, self._half(foot["half"]), flat))
 
     def _ear(self, side: str):
@@ -351,6 +374,8 @@ class Figure:
     def _curled(self, name: str, tail: dict, asked: dict):
         """It rises in one plane, `turn` degrees about its spine from its own
         left side toward its back; `lift` degrees up about its root."""
+        if "lies" in asked:
+            return self._trails(name, tail, asked)
         turn = radians(asked.get("turn", tail.get("turn", 25)))
         lift = radians(asked.get("lift", 0))
         root = Vector(tail["root"])
@@ -361,6 +386,15 @@ class Figure:
             line.append(root + Vector((far * np.cos(turn), far * np.sin(turn), high)))
         eased = _eased([self.at(p) for p in line])
         self._add(name, tail.get("color", "tail"), tube(eased, tail["half"] * self.unit))
+
+    def _trails(self, name: str, tail: dict, asked: dict):
+        """A soft tail (../tails) straight behind it: `lies`, its middle line from
+        its root, [back, up] in the room however its body leans; `half`, half as
+        thick as it is at each of them."""
+        root, flat = self.at(tail["root"]), _upright(self.turned)
+        line = [root + flat @ Vector((0, back, up)) * self.unit for back, up in asked["lies"]]
+        half = np.multiply(asked["half"], self.unit)
+        self._add(name, tail.get("color", "tail"), tube(line, half))
 
 
 def _upright(turned: Matrix) -> Matrix:
