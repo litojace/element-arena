@@ -1,73 +1,156 @@
-# Builds the table for programs, the map and the pages for people from one source: python3 build.py
-import copy,re,os
-OUT=os.path.dirname(os.path.abspath(__file__))+'/'
-exec(open(OUT+'ep2_21_47.py').read())
-t0={}
-for l in open(OUT+'../episode-2-timing.md'):
-    m=re.match(r'\|\s*(\w+)\s*\|\s*(\d+:\d\d\.\d)\s*\|\s*([\d.]+)',l)
-    if m: t0[m[1]]=(m[2],m[3])
-FIG=['Cindrake','Mossloth','Voltkit','Pyranda']
-rows=[];md=[];cur=copy.deepcopy(st);log=[]
-n1=lambda v:'' if v=='' else ('%g'%v)
-def line(sh,p,who,d,ch,how): rows.append('\t'.join([sh,p,who,*[n1(d.get('x','')),n1(d.get('y',''))],*[d.get(k,'') for k in F[2:]],ch,how]))
-def words(who,d):
-    pl='' if d['x']=='' else f"({n1(d['x'])}, {n1(d['y'])}) {d['on']}"
-    if who in FIG: return f"{pl}, faces {d['face']}. {d['pose'][0].upper()+d['pose'][1:]}. Paws: {d['paws']}. Eyes {d['eyes']}. _{d['mood'][0].upper()+d['mood'][1:]}_"
-    return '; '.join(x for x in [pl,d['face'],d['pose']] if x)
-for s in S:
-    n=s['n'];start=copy.deepcopy(cur);chg={}
-    for w,v in s['end'].items():
-        how,d=v if isinstance(v,tuple) else ('in the picture',v)
-        assert w in cur,w
-        assert set(d)<=set(F),d
-        chg[w]=(how,{k:x for k,x in d.items() if cur[w].get(k)!=x}); cur[w].update(d)
-    for w in cur:
-        line(n,'start',w,start[w],'','')
-    for w in cur:
-        c=chg.get(w); line(n,'end',w,cur[w],','.join(c[1]) if c else '',c[0] if c else '')
-    T,L=t0[n]
-    md+=[f"### {n} · {T} · {L} s","",f"**Camera** {s['cam']}. **In the picture:** {s['seen']}.  ",f"**Why now:** {s['why']} **A stranger thinks:** {s['stranger']}","","| Who | Start | End, and how one sees the change |","| --- | --- | --- |"]
-    offs=[]
-    for w in cur:
-        c=chg.get(w)
-        if c and c[1]:
-            keep=' '.join(f"**{k}** {n1(x) if k in 'xy' else x}." for k,x in c[1].items())
-            if 'x' in c[1] or 'y' in c[1]:
-                keep=f"**to** ({n1(cur[w]['x'])}, {n1(cur[w]['y'])}). "+' '.join(f"**{k}:** {x}." for k,x in c[1].items() if k not in 'xy')
-            else: keep=' '.join(f"**{k}:** {x}." for k,x in c[1].items())
-            hw='' if c[0]=='in the picture' else c[0][0].upper()+c[0][1:].rstrip('.')+('' if c[0].endswith(')') else '.')+' '
-            md.append(f"| {w} | {words(w,start[w])} | {hw}{keep} |")
-        elif w in FIG or w=='box': md.append(f"| {w} | {words(w,start[w])} | same |")
-        else: offs.append(w)
-    md+=["",f"Unchanged: {', '.join(offs)}.","" ]
-open(OUT+'ep2-21-47.tsv','w').write('\t'.join(['shot','at','who','x','y','on','face','pose','paws','eyes','mood','changed','how_seen'])+'\n'+'\n'.join(rows)+'\n')
-open(OUT+'ep2-21-47-shots.tsv','w').write('shot\tstarts\tlong\tcamera\tin_picture\twhy\tstranger_thinks\n'+'\n'.join('\t'.join([s['n'],*t0[s['n']],s['cam'],s['seen'],s['why'],s['stranger']]) for s in S)+'\n')
-open(OUT+'../episode-2-picture-by-picture.md','w').write(open(OUT+'ep2-21-47-head.md').read()+'\n'+'\n'.join(md))
-# maps
-COL={'Cindrake':'#e8501e','Mossloth':'#7a8a4e','Voltkit':'#e0a800','Pyranda':'#a03a1c','box':'#6b4423','spoon':'#b07a3a','nut A':'#3a1c10'}
-groups=[('21 to 26',['21','22','23','24','25','25b','26']),('27 to 34',['27','28','29','29b','30','31','32','33','34']),('35 to 43',['35','36','37','38','39','40','41','42','42b','43']),('44 to 47',['43b','44','45','46','47'])]
-X=lambda x:90+x*62; Y=lambda y:155-y*34
-H=300; svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 {H*4}" font-family="Arial, sans-serif" font-size="13"><rect width="980" height="{H*4}" fill="#fff"/>']
-val={}
-for r in rows:
-    c=r.split('\t'); val[(c[0],c[1],c[2])]=c
-for g,(nm,shs) in enumerate(groups):
-    o=g*H; svg.append(f'<g transform="translate(0,{o})"><text x="12" y="20" font-size="17" font-weight="bold">{nm}</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="{X(0)}" y="{Y(1)}" width="{620}" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect x="0" y="{H-1}" width="980" height="1" fill="#ddd"/>')
-    for x in range(0,13): svg.append(f'<text x="{X(x)-3}" y="276" font-size="10" fill="#aaa">{x}</text>')
-    for w in ['box','spoon','nut A','Mossloth','Pyranda','Voltkit','Cindrake']:
-        pts=[]
-        for sh in shs:
-            for p in ('start','end'):
-                c=val[(sh,p,w)]
-                if w in('spoon','nut A') and c[5] not in('bench','floor','ceiling','air'): continue
-                q=(float(c[3]),float(c[4]))
-                if not pts or pts[-1][0]!=q: pts.append((q,sh))
-        if not pts: continue
-        if len(pts)>1: svg.append(f'<polyline points="{" ".join(f"{X(a)},{Y(b)}" for (a,b),_ in pts)}" fill="none" stroke="{COL[w]}" stroke-width="2" stroke-dasharray="{"4 3" if w in("box","spoon","nut A") else "0"}" opacity=".8"/>')
-        for i,((a,b),sh) in enumerate(pts):
-            big=i==len(pts)-1
-            svg.append(f'<circle cx="{X(a)}" cy="{Y(b)}" r="{7 if big else 4}" fill="{COL[w] if big else "#fff"}" stroke="{COL[w]}" stroke-width="2"/>')
-        a,b=pts[-1][0]; dy={'box':-12,'spoon':-24,'nut A':20,'Mossloth':22,'Pyranda':22,'Voltkit':22,'Cindrake':-12}[w]
-        svg.append(f'<text x="{X(a)-22}" y="{Y(b)+dy}" fill="{COL[w]}" font-weight="bold">{w}</text>')
-    svg.append('</g>')
-open(OUT+'ep2-21-47-map.svg','w').write('\n'.join(svg)+'</svg>\n')
+"""Builds episode 2's table for programs, its map from above and its page for people from the ep2_*.py sources.
+
+Run: python3 build.py && python3 check.py ep2.tsv
+"""
+import copy
+import os
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
+PARTS = ['ep2_01_20.py', 'ep2_21_47.py', 'ep2_48_64.py']
+FIGURES = ['Cindrake', 'Mossloth', 'Voltkit', 'Pyranda']
+FIELDS = ['x', 'y', 'on', 'face', 'pose', 'paws', 'eyes', 'mood']
+COLORS = {'Cindrake': '#e8501e', 'Mossloth': '#7a8a4e', 'Voltkit': '#e0a800', 'Pyranda': '#a03a1c',
+          'box': '#6b4423', 'spoon': '#b07a3a', 'nut A': '#3a1c10'}
+LABEL_DY = {'box': -12, 'spoon': -24, 'nut A': 20, 'Mossloth': 22, 'Pyranda': 22, 'Voltkit': 22, 'Cindrake': -12}
+PANEL = 300
+
+
+def num(v):
+    return '' if v == '' else '%g' % v
+
+
+def cap(t):
+    return t[:1].upper() + t[1:]
+
+
+def load(name):
+    scope = {}
+    exec(open(HERE + name).read(), scope)
+    return scope
+
+
+def read_times():
+    times = {}
+    for l in open(HERE + '../episode-2-timing.md'):
+        m = re.match(r'\|\s*(\w+)\s*\|\s*(\d+:\d\d\.\d)\s*\|\s*([\d.]+)', l)
+        if m:
+            times[m[1]] = (m[2], m[3])
+    return times
+
+
+def apply_end(shot, cur):
+    """Moves `cur` on to the shot's end; returns {who: (how seen, {changed fields})}."""
+    changes = {}
+    for who, v in shot['end'].items():
+        how, new = v if isinstance(v, tuple) else ('in the picture', v)
+        assert who in cur, f"shot {shot['n']}: {who} is not in the scene's start"
+        assert set(new) <= set(FIELDS), f"shot {shot['n']}, {who}: unknown field in {set(new)}"
+        changes[who] = (how, {k: x for k, x in new.items() if cur[who].get(k) != x})
+        cur[who].update(new)
+    return changes
+
+
+def row(shot, at, who, d, changed='', how=''):
+    return [shot, at, who, num(d.get('x', '')), num(d.get('y', '')), *[d.get(k, '') for k in FIELDS[2:]], changed, how]
+
+
+def describe(who, d):
+    place = d['on'] if d['x'] == '' else f"({num(d['x'])}, {num(d['y'])}) {d['on']}"
+    if who not in FIGURES:
+        return '; '.join(x for x in [place, d['face'], d['pose']] if x)
+    return f"{place}, faces {d['face']}. {cap(d['pose'])}. Paws: {d['paws']}. Eyes {d['eyes']}. _{cap(d['mood'])}_"
+
+
+def describe_change(how, new, now):
+    parts = [f"**to** ({num(now['x'])}, {num(now['y'])})."] if ('x' in new or 'y' in new) and now['x'] != '' else []
+    parts += [f"**{k}:** {x}." for k, x in new.items() if k not in 'xy' and x]
+    seen = '' if how == 'in the picture' else cap(how).rstrip('. ') + ('' if how.endswith(')') else '.') + ' '
+    return seen + ' '.join(parts)
+
+
+def page(shot, start, cur, changes, time):
+    out = [f"### {shot['n']} · {time[0]} · {time[1]} s", '',
+           f"**Camera** {shot['cam']}. **In the picture:** {shot['seen']}.  ",
+           f"**Why now:** {shot['why']} **A stranger thinks:** {shot['stranger']}", '',
+           '| Who | Start | End, and how one sees the change |', '| --- | --- | --- |']
+    unchanged = []
+    for who in cur:
+        how, new = changes.get(who, ('', {}))
+        if new or (how and how != 'in the picture'):
+            out.append(f"| {who} | {describe(who, start[who])} | {describe_change(how, new, cur[who])} |")
+        elif who in FIGURES or who == 'box':
+            out.append(f"| {who} | {describe(who, start[who])} | same |")
+        else:
+            unchanged.append(who)
+    return out + ['', f"Unchanged: {', '.join(unchanged) or 'nothing'}.", '']
+
+
+def way(rows, shots, who):
+    """The places of `who` through these shots, each once in a row."""
+    pts = []
+    for r in rows:
+        if r[0] in shots and r[2] == who and r[3] != '':
+            if who in ('spoon', 'nut A') and r[5] not in ('bench', 'floor', 'ceiling', 'air'):
+                continue
+            p = (90 + float(r[3]) * 62, 155 - float(r[4]) * 34)
+            if not pts or pts[-1] != p:
+                pts.append(p)
+    return pts
+
+
+def panel(i, name, shots, rows):
+    out = [f'<g transform="translate(0,{i * PANEL})"><text x="12" y="20" font-size="17" font-weight="bold">{name}</text>'
+           '<text x="380" y="20" fill="#c0508a">cupboards (+y)</text>'
+           '<text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text>'
+           '<text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/>'
+           '<text x="30" y="160" fill="#fff">oven</text>'
+           '<rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/>'
+           f'<rect y="{PANEL - 1}" width="980" height="1" fill="#ddd"/>']
+    out += [f'<text x="{87 + x * 62}" y="276" font-size="10" fill="#aaa">{x}</text>' for x in range(13)]
+    for who, color in reversed(COLORS.items()):
+        pts = way(rows, shots, who)
+        if not pts:
+            continue
+        dash = '0' if who in FIGURES else '4 3'
+        line = ' '.join(f'{x:g},{y:g}' for x, y in pts)
+        out.append(f'<polyline points="{line}" fill="none" stroke="{color}" stroke-width="2" stroke-dasharray="{dash}" opacity=".8"/>')
+        for x, y in pts[:-1]:
+            out.append(f'<circle cx="{x:g}" cy="{y:g}" r="4" fill="#fff" stroke="{color}" stroke-width="2"/>')
+        x, y = pts[-1]
+        out.append(f'<circle cx="{x:g}" cy="{y:g}" r="7" fill="{color}"/>'
+                   f'<text x="{x - 22:g}" y="{y + LABEL_DY[who]:g}" fill="{color}" font-weight="bold">{who}</text>')
+    return out + ['</g>']
+
+
+def write_table(name, head, rows):
+    with open(HERE + name, 'w') as f:
+        f.write('\n'.join('\t'.join(r) for r in [head, *rows]) + '\n')
+
+
+def main():
+    times, rows, shots, body, maps = read_times(), [], [], [], []
+    for part in map(load, PARTS):
+        cur = copy.deepcopy(part['st'])
+        maps += part['MAPS']
+        for s in part['S']:
+            start = copy.deepcopy(cur)
+            changes = apply_end(s, cur)
+            rows += [row(s['n'], 'start', w, start[w]) for w in cur]
+            for w in cur:
+                how, new = changes.get(w, ('', {}))
+                rows.append(row(s['n'], 'end', w, cur[w], ','.join(new), how))
+            shots.append([s['n'], *times[s['n']], s['cam'], s['seen'], s['why'], s['stranger']])
+            body += page(s, start, cur, changes, times[s['n']])
+    write_table('ep2.tsv', ['shot', 'at', 'who', *FIELDS, 'changed', 'how_seen'], rows)
+    write_table('ep2-shots.tsv', ['shot', 'starts', 'long', 'camera', 'in_picture', 'why', 'stranger_thinks'], shots)
+    height = PANEL * len(maps)
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 {height}" font-family="Arial, sans-serif" font-size="13">'
+           f'<rect width="980" height="{height}" fill="#fff"/>']
+    for i, (name, group) in enumerate(maps):
+        svg += panel(i, name, group, rows)
+    open(HERE + 'ep2-map.svg', 'w').write('\n'.join(svg) + '</svg>\n')
+    open(HERE + '../episode-2-picture-by-picture.md', 'w').write(open(HERE + 'ep2-head.md').read() + '\n' + '\n'.join(body))
+
+
+main()

@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 2400" font-family="Arial, sans-serif" font-size="13"><rect width="980" height="2400" fill="#fff"/>
+<g transform="translate(0,0)"><text x="12" y="20" font-size="17" font-weight="bold">3 to 9</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect y="299" width="980" height="1" fill="#ddd"/>
+<text x="87" y="276" font-size="10" fill="#aaa">0</text>
+<text x="149" y="276" font-size="10" fill="#aaa">1</text>
+<text x="211" y="276" font-size="10" fill="#aaa">2</text>
+<text x="273" y="276" font-size="10" fill="#aaa">3</text>
+<text x="335" y="276" font-size="10" fill="#aaa">4</text>
+<text x="397" y="276" font-size="10" fill="#aaa">5</text>
+<text x="459" y="276" font-size="10" fill="#aaa">6</text>
+<text x="521" y="276" font-size="10" fill="#aaa">7</text>
+<text x="583" y="276" font-size="10" fill="#aaa">8</text>
+<text x="645" y="276" font-size="10" fill="#aaa">9</text>
+<text x="707" y="276" font-size="10" fill="#aaa">10</text>
+<text x="769" y="276" font-size="10" fill="#aaa">11</text>
+<text x="831" y="276" font-size="10" fill="#aaa">12</text>
+<polyline points="685.2,223 586,223 561.2,223 524,223" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="685.2" cy="223" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="586" cy="223" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="561.2" cy="223" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="524" cy="223" r="7" fill="#6b4423"/><text x="502" y="211" fill="#6b4423" font-weight="bold">box</text>
+<polyline points="747.2,226.4 648,226.4 617,226.4" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="747.2" cy="226.4" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="648" cy="226.4" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="617" cy="226.4" r="7" fill="#a03a1c"/><text x="595" y="248.4" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="685.2,223 586,223 561.2,223 524,223" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="685.2" cy="223" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="586" cy="223" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="561.2" cy="223" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="524" cy="223" r="7" fill="#e0a800"/><text x="502" y="245" fill="#e0a800" font-weight="bold">Voltkit</text>
+<polyline points="809.2,223 747.2,223 697.6,223" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="809.2" cy="223" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="747.2" cy="223" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="697.6" cy="223" r="7" fill="#7a8a4e"/><text x="675.6" y="245" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="375.2,114.2" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="375.2" cy="114.2" r="7" fill="#e8501e"/><text x="353.2" y="102.2" fill="#e8501e" font-weight="bold">Cindrake</text>
+</g>
+<g transform="translate(0,300)"><text x="12" y="20" font-size="17" font-weight="bold">10 to 20</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect y="299" width="980" height="1" fill="#ddd"/>
+<text x="87" y="276" font-size="10" fill="#aaa">0</text>
+<text x="149" y="276" font-size="10" fill="#aaa">1</text>
+<text x="211" y="276" font-size="10" fill="#aaa">2</text>
+<text x="273" y="276" font-size="10" fill="#aaa">3</text>
+<text x="335" y="276" font-size="10" fill="#aaa">4</text>
+<text x="397" y="276" font-size="10" fill="#aaa">5</text>
+<text x="459" y="276" font-size="10" fill="#aaa">6</text>
+<text x="521" y="276" font-size="10" fill="#aaa">7</text>
+<text x="583" y="276" font-size="10" fill="#aaa">8</text>
+<text x="645" y="276" font-size="10" fill="#aaa">9</text>
+<text x="707" y="276" font-size="10" fill="#aaa">10</text>
+<text x="769" y="276" font-size="10" fill="#aaa">11</text>
+<text x="831" y="276" font-size="10" fill="#aaa">12</text>
+<polyline points="524,223 474.4,155 524,155" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="524" cy="223" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="474.4" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="524" cy="155" r="7" fill="#6b4423"/><text x="502" y="143" fill="#6b4423" font-weight="bold">box</text>
+<polyline points="617,226.4 586,219.6 635.6,219.6 685.2,223 747.2,229.8" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="617" cy="226.4" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="586" cy="219.6" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="635.6" cy="219.6" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="685.2" cy="223" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="747.2" cy="229.8" r="7" fill="#a03a1c"/><text x="725.2" y="251.8" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="524,223 474.4,155 691.4,202.6" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="524" cy="223" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="474.4" cy="155" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="691.4" cy="202.6" r="7" fill="#e0a800"/><text x="669.4" y="224.6" fill="#e0a800" font-weight="bold">Voltkit</text>
+<polyline points="697.6,223 641.8,216.2 685.2,216.2 598.4,199.2" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="697.6" cy="223" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="641.8" cy="216.2" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="685.2" cy="216.2" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="598.4" cy="199.2" r="7" fill="#7a8a4e"/><text x="576.4" y="221.2" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="375.2,114.2 412.4,155 474.4,155" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="375.2" cy="114.2" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="412.4" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="474.4" cy="155" r="7" fill="#e8501e"/><text x="452.4" y="143" fill="#e8501e" font-weight="bold">Cindrake</text>
+</g>
+<g transform="translate(0,600)"><text x="12" y="20" font-size="17" font-weight="bold">21 to 26</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect y="299" width="980" height="1" fill="#ddd"/>
+<text x="87" y="276" font-size="10" fill="#aaa">0</text>
+<text x="149" y="276" font-size="10" fill="#aaa">1</text>
+<text x="211" y="276" font-size="10" fill="#aaa">2</text>
+<text x="273" y="276" font-size="10" fill="#aaa">3</text>
+<text x="335" y="276" font-size="10" fill="#aaa">4</text>
+<text x="397" y="276" font-size="10" fill="#aaa">5</text>
+<text x="459" y="276" font-size="10" fill="#aaa">6</text>
+<text x="521" y="276" font-size="10" fill="#aaa">7</text>
+<text x="583" y="276" font-size="10" fill="#aaa">8</text>
+<text x="645" y="276" font-size="10" fill="#aaa">9</text>
+<text x="707" y="276" font-size="10" fill="#aaa">10</text>
+<text x="769" y="276" font-size="10" fill="#aaa">11</text>
+<text x="831" y="276" font-size="10" fill="#aaa">12</text>
+<polyline points="542.6,257" fill="none" stroke="#3a1c10" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="542.6" cy="257" r="7" fill="#3a1c10"/><text x="520.6" y="277" fill="#3a1c10" font-weight="bold">nut A</text>
+<polyline points="524,155 474.4,155 375.2,155 313.2,155 294.6,155" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="524" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="474.4" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="375.2" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="313.2" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="294.6" cy="155" r="7" fill="#6b4423"/><text x="272.6" y="143" fill="#6b4423" font-weight="bold">box</text>
+<polyline points="747.2,229.8 803,243.4" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="747.2" cy="229.8" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="803" cy="243.4" r="7" fill="#a03a1c"/><text x="781" y="265.4" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="691.4,202.6 573.6,223 499.2,206 393.8,206" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="691.4" cy="202.6" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="573.6" cy="223" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="499.2" cy="206" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="393.8" cy="206" r="7" fill="#e0a800"/><text x="371.8" y="228" fill="#e0a800" font-weight="bold">Voltkit</text>
+<polyline points="598.4,199.2" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="598.4" cy="199.2" r="7" fill="#7a8a4e"/><text x="576.4" y="221.2" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="474.4,155 524,155 424.8,155 362.8,155 344.2,155" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="474.4" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="524" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="424.8" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="362.8" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="344.2" cy="155" r="7" fill="#e8501e"/><text x="322.2" y="143" fill="#e8501e" font-weight="bold">Cindrake</text>
+</g>
+<g transform="translate(0,900)"><text x="12" y="20" font-size="17" font-weight="bold">27 to 34</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect y="299" width="980" height="1" fill="#ddd"/>
+<text x="87" y="276" font-size="10" fill="#aaa">0</text>
+<text x="149" y="276" font-size="10" fill="#aaa">1</text>
+<text x="211" y="276" font-size="10" fill="#aaa">2</text>
+<text x="273" y="276" font-size="10" fill="#aaa">3</text>
+<text x="335" y="276" font-size="10" fill="#aaa">4</text>
+<text x="397" y="276" font-size="10" fill="#aaa">5</text>
+<text x="459" y="276" font-size="10" fill="#aaa">6</text>
+<text x="521" y="276" font-size="10" fill="#aaa">7</text>
+<text x="583" y="276" font-size="10" fill="#aaa">8</text>
+<text x="645" y="276" font-size="10" fill="#aaa">9</text>
+<text x="707" y="276" font-size="10" fill="#aaa">10</text>
+<text x="769" y="276" font-size="10" fill="#aaa">11</text>
+<text x="831" y="276" font-size="10" fill="#aaa">12</text>
+<polyline points="542.6,257" fill="none" stroke="#3a1c10" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="542.6" cy="257" r="7" fill="#3a1c10"/><text x="520.6" y="277" fill="#3a1c10" font-weight="bold">nut A</text>
+<polyline points="294.6,155 276,155 251.2,155 214,155 189.2,155 158.2,155" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="294.6" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="276" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="251.2" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="214" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="189.2" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="158.2" cy="155" r="7" fill="#6b4423"/><text x="136.2" y="143" fill="#6b4423" font-weight="bold">box</text>
+<polyline points="803,243.4" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="803" cy="243.4" r="7" fill="#a03a1c"/><text x="781" y="265.4" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="393.8,206 387.6,206 517.8,206 164.4,155 139.6,155 108.6,155" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="393.8" cy="206" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="387.6" cy="206" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="517.8" cy="206" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="164.4" cy="155" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="139.6" cy="155" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="108.6" cy="155" r="7" fill="#e0a800"/><text x="86.6" y="177" fill="#e0a800" font-weight="bold">Voltkit</text>
+<polyline points="598.4,199.2 617,209.4 648,206" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="598.4" cy="199.2" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="617" cy="209.4" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="648" cy="206" r="7" fill="#7a8a4e"/><text x="626" y="228" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="344.2,155 325.6,206 300.8,155 263.6,155 238.8,155 207.8,155" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="344.2" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="325.6" cy="206" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="300.8" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="263.6" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="238.8" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="207.8" cy="155" r="7" fill="#e8501e"/><text x="185.8" y="143" fill="#e8501e" font-weight="bold">Cindrake</text>
+</g>
+<g transform="translate(0,1200)"><text x="12" y="20" font-size="17" font-weight="bold">35 to 43</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect y="299" width="980" height="1" fill="#ddd"/>
+<text x="87" y="276" font-size="10" fill="#aaa">0</text>
+<text x="149" y="276" font-size="10" fill="#aaa">1</text>
+<text x="211" y="276" font-size="10" fill="#aaa">2</text>
+<text x="273" y="276" font-size="10" fill="#aaa">3</text>
+<text x="335" y="276" font-size="10" fill="#aaa">4</text>
+<text x="397" y="276" font-size="10" fill="#aaa">5</text>
+<text x="459" y="276" font-size="10" fill="#aaa">6</text>
+<text x="521" y="276" font-size="10" fill="#aaa">7</text>
+<text x="583" y="276" font-size="10" fill="#aaa">8</text>
+<text x="645" y="276" font-size="10" fill="#aaa">9</text>
+<text x="707" y="276" font-size="10" fill="#aaa">10</text>
+<text x="769" y="276" font-size="10" fill="#aaa">11</text>
+<text x="831" y="276" font-size="10" fill="#aaa">12</text>
+<polyline points="648,172 772,165.2" fill="none" stroke="#b07a3a" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="648" cy="172" r="4" fill="#fff" stroke="#b07a3a" stroke-width="2"/>
+<circle cx="772" cy="165.2" r="7" fill="#b07a3a"/><text x="750" y="141.2" fill="#b07a3a" font-weight="bold">spoon</text>
+<polyline points="158.2,155 462,240 803,267.2" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="158.2" cy="155" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="462" cy="240" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="803" cy="267.2" r="7" fill="#6b4423"/><text x="781" y="255.2" fill="#6b4423" font-weight="bold">box</text>
+<polyline points="803,243.4" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="803" cy="243.4" r="7" fill="#a03a1c"/><text x="781" y="265.4" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="108.6,155 462,104 772,131.2" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="108.6" cy="155" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="462" cy="104" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="772" cy="131.2" r="7" fill="#e0a800"/><text x="750" y="153.2" fill="#e0a800" font-weight="bold">Voltkit</text>
+<polyline points="648,206 728.6,202.6 747.2,199.2" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="648" cy="206" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="728.6" cy="202.6" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="747.2" cy="199.2" r="7" fill="#7a8a4e"/><text x="725.2" y="221.2" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="207.8,155 214,257 238.8,250.2" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="207.8" cy="155" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="214" cy="257" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="238.8" cy="250.2" r="7" fill="#e8501e"/><text x="216.8" y="238.2" fill="#e8501e" font-weight="bold">Cindrake</text>
+</g>
+<g transform="translate(0,1500)"><text x="12" y="20" font-size="17" font-weight="bold">44 to 47</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect y="299" width="980" height="1" fill="#ddd"/>
+<text x="87" y="276" font-size="10" fill="#aaa">0</text>
+<text x="149" y="276" font-size="10" fill="#aaa">1</text>
+<text x="211" y="276" font-size="10" fill="#aaa">2</text>
+<text x="273" y="276" font-size="10" fill="#aaa">3</text>
+<text x="335" y="276" font-size="10" fill="#aaa">4</text>
+<text x="397" y="276" font-size="10" fill="#aaa">5</text>
+<text x="459" y="276" font-size="10" fill="#aaa">6</text>
+<text x="521" y="276" font-size="10" fill="#aaa">7</text>
+<text x="583" y="276" font-size="10" fill="#aaa">8</text>
+<text x="645" y="276" font-size="10" fill="#aaa">9</text>
+<text x="707" y="276" font-size="10" fill="#aaa">10</text>
+<text x="769" y="276" font-size="10" fill="#aaa">11</text>
+<text x="831" y="276" font-size="10" fill="#aaa">12</text>
+<polyline points="772,165.2 703.8,151.6" fill="none" stroke="#b07a3a" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="772" cy="165.2" r="4" fill="#fff" stroke="#b07a3a" stroke-width="2"/>
+<circle cx="703.8" cy="151.6" r="7" fill="#b07a3a"/><text x="681.8" y="127.6" fill="#b07a3a" font-weight="bold">spoon</text>
+<polyline points="803,267.2 803,253.6" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="803" cy="267.2" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="803" cy="253.6" r="7" fill="#6b4423"/><text x="781" y="241.6" fill="#6b4423" font-weight="bold">box</text>
+<polyline points="803,243.4" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="803" cy="243.4" r="7" fill="#a03a1c"/><text x="781" y="265.4" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="772,131.2 821.6,216.2 796.8,195.8 790.6,172" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="772" cy="131.2" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="821.6" cy="216.2" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="796.8" cy="195.8" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>
+<circle cx="790.6" cy="172" r="7" fill="#e0a800"/><text x="768.6" y="194" fill="#e0a800" font-weight="bold">Voltkit</text>
+<polyline points="747.2,199.2" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="747.2" cy="199.2" r="7" fill="#7a8a4e"/><text x="725.2" y="221.2" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="238.8,250.2 796.8,158.4 697.6,131.2 759.6,100.6" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="238.8" cy="250.2" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="796.8" cy="158.4" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="697.6" cy="131.2" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="759.6" cy="100.6" r="7" fill="#e8501e"/><text x="737.6" y="88.6" fill="#e8501e" font-weight="bold">Cindrake</text>
+</g>
+<g transform="translate(0,1800)"><text x="12" y="20" font-size="17" font-weight="bold">48 to 55</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect y="299" width="980" height="1" fill="#ddd"/>
+<text x="87" y="276" font-size="10" fill="#aaa">0</text>
+<text x="149" y="276" font-size="10" fill="#aaa">1</text>
+<text x="211" y="276" font-size="10" fill="#aaa">2</text>
+<text x="273" y="276" font-size="10" fill="#aaa">3</text>
+<text x="335" y="276" font-size="10" fill="#aaa">4</text>
+<text x="397" y="276" font-size="10" fill="#aaa">5</text>
+<text x="459" y="276" font-size="10" fill="#aaa">6</text>
+<text x="521" y="276" font-size="10" fill="#aaa">7</text>
+<text x="583" y="276" font-size="10" fill="#aaa">8</text>
+<text x="645" y="276" font-size="10" fill="#aaa">9</text>
+<text x="707" y="276" font-size="10" fill="#aaa">10</text>
+<text x="769" y="276" font-size="10" fill="#aaa">11</text>
+<text x="831" y="276" font-size="10" fill="#aaa">12</text>
+<polyline points="803,253.6 685.2,165.2" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="803" cy="253.6" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="685.2" cy="165.2" r="7" fill="#6b4423"/><text x="663.2" y="153.2" fill="#6b4423" font-weight="bold">box</text>
+<polyline points="803,243.4 784.4,236.6" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="803" cy="243.4" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
+<circle cx="784.4" cy="236.6" r="7" fill="#a03a1c"/><text x="762.4" y="258.6" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="790.6,172" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="790.6" cy="172" r="7" fill="#e0a800"/><text x="768.6" y="194" fill="#e0a800" font-weight="bold">Voltkit</text>
+<polyline points="747.2,199.2 722.4,185.6" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="747.2" cy="199.2" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
+<circle cx="722.4" cy="185.6" r="7" fill="#7a8a4e"/><text x="700.4" y="207.6" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="759.6,100.6 821.6,97.2" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="759.6" cy="100.6" r="4" fill="#fff" stroke="#e8501e" stroke-width="2"/>
+<circle cx="821.6" cy="97.2" r="7" fill="#e8501e"/><text x="799.6" y="85.2" fill="#e8501e" font-weight="bold">Cindrake</text>
+</g>
+<g transform="translate(0,2100)"><text x="12" y="20" font-size="17" font-weight="bold">56 to 64</text><text x="380" y="20" fill="#c0508a">cupboards (+y)</text><text x="380" y="292" fill="#777">sacks side (-y): camera A stands here</text><text x="880" y="150" fill="#777">camera B</text><rect x="20" y="115" width="60" height="80" fill="#444"/><text x="30" y="160" fill="#fff">oven</text><rect x="90" y="121" width="620" height="68" fill="#f4ecdf" stroke="#b9a88e"/><rect y="299" width="980" height="1" fill="#ddd"/>
+<text x="87" y="276" font-size="10" fill="#aaa">0</text>
+<text x="149" y="276" font-size="10" fill="#aaa">1</text>
+<text x="211" y="276" font-size="10" fill="#aaa">2</text>
+<text x="273" y="276" font-size="10" fill="#aaa">3</text>
+<text x="335" y="276" font-size="10" fill="#aaa">4</text>
+<text x="397" y="276" font-size="10" fill="#aaa">5</text>
+<text x="459" y="276" font-size="10" fill="#aaa">6</text>
+<text x="521" y="276" font-size="10" fill="#aaa">7</text>
+<text x="583" y="276" font-size="10" fill="#aaa">8</text>
+<text x="645" y="276" font-size="10" fill="#aaa">9</text>
+<text x="707" y="276" font-size="10" fill="#aaa">10</text>
+<text x="769" y="276" font-size="10" fill="#aaa">11</text>
+<text x="831" y="276" font-size="10" fill="#aaa">12</text>
+<polyline points="685.2,165.2" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<circle cx="685.2" cy="165.2" r="7" fill="#6b4423"/><text x="663.2" y="153.2" fill="#6b4423" font-weight="bold">box</text>
+<polyline points="784.4,236.6" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="784.4" cy="236.6" r="7" fill="#a03a1c"/><text x="762.4" y="258.6" fill="#a03a1c" font-weight="bold">Pyranda</text>
+<polyline points="790.6,172" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="790.6" cy="172" r="7" fill="#e0a800"/><text x="768.6" y="194" fill="#e0a800" font-weight="bold">Voltkit</text>
+<polyline points="722.4,185.6" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="722.4" cy="185.6" r="7" fill="#7a8a4e"/><text x="700.4" y="207.6" fill="#7a8a4e" font-weight="bold">Mossloth</text>
+<polyline points="821.6,97.2" fill="none" stroke="#e8501e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<circle cx="821.6" cy="97.2" r="7" fill="#e8501e"/><text x="799.6" y="85.2" fill="#e8501e" font-weight="bold">Cindrake</text>
+</g></svg>

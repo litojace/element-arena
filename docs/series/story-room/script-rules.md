@@ -122,7 +122,7 @@ The owner's wish (December 29, 2026, PT): the script says for every picture what
 4. **Why now,** in one sentence, and **what a stranger thinks** at that picture. If the stranger thinks something else than we want, the picture changes, not the sentence.
 5. **A program compares** each end with the next start: `python3 continuity/check.py <table>`. It finds gaps in the script. Whether the film does what the table says, only eyes can tell.
 
-The first one: [episode 2, 21 to 47](episode-2-picture-by-picture.md).
+The first one: [episode 2](episode-2-picture-by-picture.md).
 
 **The empty form.** One line per shot, `start` or `end`, and figure or thing, with tabs between:
 

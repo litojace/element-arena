@@ -1,5 +1,4 @@
-# state-based source: every shot starts where the last one ended, unless `cut` says how the change is seen
-F=['x','y','on','face','pose','paws','eyes','mood']
+# Episode 2, shots 21 to 47. Every shot starts where the last one ended; `end` names what changes and how one sees it.
 st={
 'Cindrake':dict(x=6.2,y=0,on='bench',face='door',pose="kneels at the box's oven end",paws='right: spoon in its fist, resting on the end; left: flat on the end',eyes='shut',mood='joy'),
 'Mossloth':dict(x=8.2,y=-1.3,on='floor',face='door',pose="sits, back against the box's door end",paws='both hang to the floor',eyes='half open, ahead',mood='calm'),
@@ -18,8 +17,8 @@ st={
 A='A: from the sacks side, looks to the cupboards. Oven = picture left, door = right'
 B='B: from the door side, looks to the oven. Sacks = picture left, cupboards = right'
 S=[]
-def shot(n,cam,seen,why,stranger,cut=None,end=None): S.append(dict(n=n,cam=cam,seen=seen,why=why,stranger=stranger,cut=cut or {},end=end or {}))
-# cut: {who:(how it is seen,{changes})}   end: {who:{changes}} or {who:(how, {changes})}
+def shot(n,cam,seen,why,stranger,end=None): S.append(dict(n=n,cam=cam,seen=seen,why=why,stranger=stranger,end=end or {}))
+# end: {who:{changes}} or {who:(how one sees it, {changes})}
 shot('21',A+', level, near','Cindrake, box, Mossloth','It hears something in the box and bends down to it.','"Something is in there."',
  end={'Cindrake':dict(pose="kneels, leans over the box's end, one ear low",eyes='open, on the box',mood='listening, brows level'),'Mossloth':dict(eyes='wide open, ahead',mood='listening')})
 shot('22',A+', the same, drawn back a little','Cindrake, box, Mossloth; Voltkit at the right edge (ear, one mitt)','It knocks. Everybody freezes.','"It answers! And nobody dares to move."',
@@ -123,3 +122,5 @@ shot('46','the same as 45, wider','Cindrake, bag, cake, the wall behind; at the 
 shot('47',B+', near','Voltkit; bag behind it; Cindrake at the right edge','Now, carefully, the question it came for.','"Right, the box! Whose is it then?"',
  end={'Voltkit':('walks in on "So..."; pats its chest 1.3 and 1.95',dict(x=11.3,y=-.5,face='cupboards',pose='stands, yellow again but for its ears',paws='left: at its chest; right: open',eyes='on Cindrake',mood='hopeful, brows up')),
  'Cindrake':('takes the spoon 1.1, hops down to the right 1.3, at the right edge',dict(x=10.8,y=1.6,on='floor',face='sacks',pose='stands',paws='right: spoon; left: hangs',eyes='on Voltkit',mood='open')),'spoon':dict(x=10.8,y=1.6,on="Cindrake's right fist",pose='whole')})
+NAME='ep2-21-47'
+MAPS=[('21 to 26',['21','22','23','24','25','25b','26']),('27 to 34',['27','28','29','29b','30','31','32','33','34']),('35 to 43',['35','36','37','38','39','40','41','42','42b','43']),('44 to 47',['43b','44','45','46','47'])]
