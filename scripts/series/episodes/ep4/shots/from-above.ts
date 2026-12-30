@@ -17,7 +17,7 @@ const OVER = { x: 21.4, y: 0.4 } as const;
 const WAY = -14;
 const BOX = { x: 700, y: 800, turn: 24 } as const;
 /** A hand behind: its head's middle, on the same way. */
-const BEHIND = 150;
+const BEHIND = 105;
 const WATER = ["#477fa8", "#285680"] as const;
 
 const wayBack = (far: number) => {
@@ -63,7 +63,7 @@ export const FROM_ABOVE: PaintedShot = {
     c.fillStyle = water;
     c.fillRect(0, 0, FRAME.width, FRAME.height);
     drawShapeFromAbove(c, [0.75, 0.8, 1], {
-      ...{ ...wayBack(BEHIND), w: 370, turn: WAY },
+      ...{ ...wayBack(BEHIND), r: 150, turn: WAY },
     });
     const half = [FRAME.width / UNIT / 2, FRAME.height / UNIT / 2],
       ice = paintGround({

@@ -6,7 +6,11 @@ import { ALL_PARTS } from "../../../engine/parts-shown";
 import { ANKLE_FLAT, HIPS, type LegPose } from "../../../engine/legs";
 import { leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
-import { HEAD_PARTS } from "../../ep3/props/raised-head";
+import {
+  HEAD_PARTS,
+  raisedHead,
+  withRaisedHead,
+} from "../../ep3/props/raised-head";
 import { upright, type Thing } from "../../ep3/roof/placed-art";
 import { SNOWMAN } from "../lake/map";
 import { heapAt } from "../lake/snow";
@@ -26,9 +30,29 @@ const seen = (turn: number, above: number = ABOVE) => ({
 });
 /** Both mitts out at the box, one a little over the other. */
 const GRABS = both({ upper: 74, fore: 92 }, { upper: 88, fore: 104 });
+/** The same of one flat on its belly: the near mitt round the corner on the
+ *  box's front, the far one on its end. */
+const CLAPS = both({ upper: 128, fore: 142 }, { upper: 96, fore: 112 });
 
 /** It squirts out between them, turned by the clap. */
-const OFF_AGAIN = { x: 0.4, y: 0.1, up: 0, seen: seen(-24) };
+const OFF_AGAIN = { x: 0.4, y: 0.1, up: 0, seen: seen(12) };
+/** Along the ice on its belly: one leg behind it, the other foot in the air. */
+const DIVES = {
+  ...{ tilt: -64, head: 82 },
+  tail: { bends: [-52, -50, -40, -16, 14], edge: 0 },
+  legs: [
+    {
+      ...{ leg: "legR", hip: { x: 4.6, y: HIPS.up } },
+      foot: { x: 11, y: HIPS.up + 9 },
+      ...{ knee: 1, toes: -1, sole: -0.7, near: false },
+    },
+    {
+      ...{ leg: "legL", hip: { x: -3, y: HIPS.up } },
+      foot: { x: -3.5, y: HIPS.up + 10.4 },
+      ...{ knee: 1, toes: -1, sole: 0.4, near: true },
+    },
+  ] satisfies LegPose[],
+};
 
 /** Out in the dark middle, all at one depth and what is behind them. */
 const DARK = { y: -1.35, behind: -2.2 } as const;
@@ -73,24 +97,30 @@ const KICKS: LegPose[] = [
 
 export const THE_RACE: readonly LakeShot[] = [
   {
-    // The mitts close on its corner, and it is off.
+    // On its belly, the mitts clap on the box's corner, and it squirts out.
     shot: 29,
-    lens: facing(0.86, 2.5, { feet: 1130, down: ABOVE }),
+    lens: facing(0.6, 2.3, { feet: 1130, down: ABOVE }),
     staged: ({ hat }) => ({
       box: boxStands(OFF_AGAIN).box,
       boxInFog: 0.06,
       who: [
         {
-          ...{ id: "voltkit", facing: "left", at: { x: 1.08, y: 0.16, up: 0 } },
-          ...walks("voltkit", 0.25, "left"),
-          ...{ arms: GRABS, says: "wide", tail: TAILS.streams },
-          before: [hat.left],
-          act: (s) => leansBack(s, -15),
+          ...{
+            id: "voltkit",
+            facing: "left",
+            at: { x: 0.6, y: 0.16, up: -0.2 },
+          },
+          ...{ tilt: DIVES.tilt, legs: DIVES.legs, tail: DIVES.tail },
+          ...{ arms: CLAPS, says: "wide", without: HEAD_PARTS },
+          before: [
+            raisedHead(DIVES.head),
+            withRaisedHead(DIVES.head, hat.left),
+          ],
         },
       ],
       things: [
         ...boxStands(OFF_AGAIN).things,
-        glides({ x: 1.16, y: 0.16, up: 0 }, "left"),
+        glides({ x: 0.89, y: 0.16, up: 0 }, "left"),
       ],
     }),
   },

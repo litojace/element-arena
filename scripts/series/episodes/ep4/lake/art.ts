@@ -1,4 +1,5 @@
 /** Everything of the lake, painted once for one hour. */
+import { withRim } from "../../ep3/cast/rim-light";
 import { DRIFTS } from "./pieces";
 import { paintFarShore } from "./far-shore";
 import { paintBanks } from "./fog";
@@ -27,7 +28,7 @@ export const paintLake = (hour: Hour) => ({
   reeds: REEDS.map(({ seed }) => paintReeds(seed)),
   hole: paintHole(),
   flag: paintFlag(),
-  boat: paintBoat(),
+  boat: withRim(paintBoat(), hour.rim),
   door: {
     ...{ frame: paintDoorFrame(), leaf: paintDoorLeaf() },
     ...{ bell: paintBell(false), bellPulled: paintBell(true), mat: paintMat() },

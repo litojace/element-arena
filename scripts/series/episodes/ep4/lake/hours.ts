@@ -38,7 +38,7 @@ export const NIGHT: Hour = {
   light: [0.32, 0.41, 0.64],
   bright: 0.86,
   rim: { color: "#d6ecff", much: 0.7 },
-  fog: { color: "#2c4470", from: -3.5, deep: 20, banks: 0.35 },
+  fog: { color: "#253a62", from: -3.5, deep: 20, banks: 0.35 },
   lamps: [1, 1, 1],
 };
 export const MORNING: Hour = {

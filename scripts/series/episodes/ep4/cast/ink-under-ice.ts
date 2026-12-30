@@ -210,14 +210,9 @@ const GLIDES = {
   thick: [0.085, 0.017],
   soft: 7,
 } as const;
-function trailingArm(
-  i: number,
-  w: number,
-  sways: number,
-  longest: number = GLIDES.long,
-): Tube {
+function trailingArm(i: number, w: number, sways: number): Tube {
   const aside = (i - 3.5) / 3.5,
-    long = longest + 0.2 * Math.cos(i * 2.1);
+    long = GLIDES.long + 0.2 * Math.cos(i * 2.1);
   const spine = Array.from({ length: 60 }, (_, n): Pt => {
     const k = n / 59;
     return [
@@ -239,7 +234,7 @@ function trailingArm(
 function drawGliding(
   c: Pen,
   w: number,
-  { unit, sways, long }: { unit: number; sways: number; long?: number },
+  { unit, sways }: { unit: number; sways: number },
 ) {
   const h = w * GLIDES.flat;
   const body = new Path2D(
@@ -251,9 +246,7 @@ function drawGliding(
   );
   c.fillStyle = DEEP.skin;
   c.fill(body);
-  const arms = Array.from({ length: 8 }, (_, i) =>
-    trailingArm(i, w, sways, long),
-  );
+  const arms = Array.from({ length: 8 }, (_, i) => trailingArm(i, w, sways));
   drawArms(c, arms, unit * 1.6, 0.13);
   // Round: a dim light on its back.
   c.save();
@@ -282,30 +275,54 @@ export const shapeUnder = (
     drawGliding(c, wide * unit, { unit, sways });
     c.restore();
   }, GLIDES.soft);
-/** The same from straight above, in the picture's own pixels: the middle of
- *  its head at (`x`, `y`), on its way `turn` degrees clockwise of right. Its
- *  arms hang down from us, so they look short. */
+/** From straight above: its round head, and its eight arms spread out behind it
+ *  as in `armsUnder`, thick at the root, each with a curled tip of its own.
+ *  In halves of its head's width. */
+const ABOVE = {
+  spread: 78,
+  root: 0.62,
+  long: [1.5, 1.95],
+  thick: [0.29, 0.07],
+  curl: 0.075,
+} as const;
+function spreadArm(i: number, r: number): Tube {
+  const aside = (i - 3.5) / 3.5,
+    way = Math.PI + (aside * ABOVE.spread * Math.PI) / 180,
+    // The middle ones reach furthest back.
+    long = ABOVE.long[1] + (ABOVE.long[0] - ABOVE.long[1]) * Math.abs(aside),
+    out: Pt = [Math.cos(way), Math.sin(way)];
+  const straight = Array.from({ length: 20 }, (_, n): Pt => {
+    const far = r * (ABOVE.root + (long * n) / 19);
+    return [out[0] * far, out[1] * far];
+  });
+  const spine = hooked(straight, r * ABOVE.curl, aside < 0 ? 1 : -1),
+    [from, to] = ABOVE.thick;
+  return {
+    spine: evenly(rounded(evenly(spine, 90), 14)),
+    half: (k) =>
+      r *
+      (from + (to - from) * k ** 0.8) *
+      Math.sqrt(1 - Math.max(0, (k - 0.97) / 0.03) ** 2 * 0.9),
+  };
+}
+/** In the picture's own pixels: the middle of its head at (`x`, `y`), `r` its
+ *  half width, on its way `turn` degrees clockwise of right. */
 export function drawShapeFromAbove(
   c: Pen,
   dusk: readonly number[],
-  {
-    x,
-    y,
-    w,
-    turn = 0,
-    sways = 0,
-  }: Record<"x" | "y" | "w", number> & {
-    turn?: number;
-    sways?: number;
-  },
+  { x, y, r, turn = 0 }: Record<"x" | "y" | "r", number> & { turn?: number },
 ) {
   sink(
     c,
     (on) => {
       on.translate(x, y);
       on.rotate((turn * Math.PI) / 180);
-      on.translate(-w * 0.62, 0);
-      drawGliding(on, w, { unit: w / 108, sways, long: 0.72 });
+      const arms = Array.from({ length: 8 }, (_, i) => spreadArm(i, r));
+      drawArms(on, arms, r / 50, 0.16);
+      const head = new Path2D();
+      head.ellipse(r * 0.06, 0, r * 1.06, r, 0, 0, 7);
+      on.fillStyle = DEEP.skin;
+      on.fill(head);
     },
     GLIDES.soft,
     dusk,

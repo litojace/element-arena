@@ -1,5 +1,6 @@
 /** Shots 23 to 28: frost on the box, Pyranda between them, and away it goes. */
 import { both } from "../../../engine/arm-poses";
+import { HIPS, type LegPose } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
 import { leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
@@ -56,6 +57,20 @@ const FALLS = {
   tilt: -38,
   tail: { bends: [-44, -36, -34, -20, 4], ...IN_THE_AIR },
 };
+/** On all fours, feet slipping: the near leg behind it on the ice, the other
+ *  kicked up. (Its own down is behind it, its own left is the ice.) */
+const SLIPS: LegPose[] = [
+  {
+    ...{ leg: "legR", hip: { x: 4.6, y: HIPS.up } },
+    foot: { x: 12.5, y: HIPS.up + 8.6 },
+    ...{ knee: 1, toes: -1, sole: -0.8, near: false },
+  },
+  {
+    ...{ leg: "legL", hip: { x: -3, y: HIPS.up } },
+    foot: { x: -5.5, y: HIPS.up + 10 },
+    ...{ knee: 1, toes: -1, sole: 0.5, near: true },
+  },
+];
 const THE_ROW = facing(13.95, 4.3, { y: BEFORE, feet: 1060, down: ABOVE });
 
 export const WHAT_IF_COLD: readonly LakeShot[] = [
@@ -161,6 +176,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
           ...{ id: "pyranda", facing: "left", tilt: FLAT.tilt },
           at: { x: 13.64, y: BEFORE + 0.24, up: FLAT.up },
           ...{ mood: "determined", mouth: "open", tail: FLAT.tail },
+          legs: SLIPS,
           arms: both({ upper: 96, fore: 128 }, { upper: 60, fore: 100 }),
           ...{ without: HEAD_PARTS, before: [raisedHead(FLAT.head)] },
         },
