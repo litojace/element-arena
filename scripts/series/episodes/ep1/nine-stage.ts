@@ -3,7 +3,7 @@ import { CAMPS_VIEW } from "./box-views";
 import type { MoveStage } from "../../../../apps/client/src/animation/champion-moves";
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
-import { FRONT, OFFERED_NUT } from "../../engine/arm-poses";
+import { both, FRONT, OFFERED_NUT, turning } from "../../engine/arm-poses";
 import {
   bendArm,
   type ArmPart,
@@ -165,8 +165,8 @@ const mosslothsUp = (t: number) => shown(t, NINE.mossloths, NINE.sinks);
 const otherUp = (t: number) =>
   shown(t, NINE.mossloths + 0.25, NINE.sinks, 0.55);
 
-/** An arm on the lap, or so far `up` beside its head, or as high as `raised`
- *  says; `side` is the picture's: -1 the left. */
+/** An arm beside the body, or so far `up` beside its head, or as high as
+ *  `raised` says; `side` is the picture's: -1 the left. */
 const arm = (
   side: 1 | -1,
   up: number,
@@ -201,14 +201,18 @@ const lookingVoltkit = (t: number): Placed => ({
   x: voltkitX(t),
   turned: { flame: 0.08 },
   tail: voltkitsTail(t),
-  arms: bothUp(ownUp(t)),
+  arms: upThenOnTheLap(t, ownUp(t)),
 });
 const lookingPyranda = (t: number): Placed => ({
   ...sitting("pyranda"),
-  arms: bothUp(pyrandasUp(t)),
+  arms: upThenOnTheLap(t, pyrandasUp(t)),
   ...(!sinking(t) && { tail: pyrandasTail(t) }),
 });
 const bothUp = (k: number) => [arm(-1, k), arm(1, k)];
+/** Two paws held up to be looked at; and as their courage `sinks` they come to
+ *  lie on the lap, empty, as the next scene has them. */
+const upThenOnTheLap = (t: number, up: number) =>
+  turning(bothUp(up), both(FRONT.lap), sinks(t));
 /** The first two answer, then the third, alone: whoever does not is past the
  *  picture's edge. */
 export const placedAt = (t: number): Placed[] => {

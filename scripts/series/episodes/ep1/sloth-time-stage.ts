@@ -282,6 +282,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
         : t >= SLOTH.knock && t < SLOTH.relief
           ? "eek"
           : "own"),
+    // (By way of us both arms hang, and neither paw has its nut.)
+    empty: true,
     act(s) {
       if (comes > 0) {
         onItsWay(s, pyrandasGait(t));

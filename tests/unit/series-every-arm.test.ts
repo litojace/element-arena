@@ -25,8 +25,12 @@ const PUSHES: Placed = {
 
 describe("every arm of a figure", () => {
   it("has both on their bones, whatever its scene leaves alone", () => {
-    const arms = everyArm(PUSHES, POSE);
+    const arms = everyArm(PUSHES, { ...POSE, empty: true });
     expect(arms.map(({ arm }) => arm).sort()).toEqual(["armL", "armR"]);
     expect(arms.every(({ bones }) => bones)).toBe(true);
+  });
+  it("leaves no chestnut on a belly that a paw has left", () => {
+    expect(() => everyArm(PUSHES, POSE)).toThrow(/chestnut.*armL elsewhere/);
+    expect(() => everyArm({ ...PUSHES, arms: undefined }, POSE)).not.toThrow();
   });
 });

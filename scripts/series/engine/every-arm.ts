@@ -11,12 +11,23 @@ import type { FigurePose } from "./figures";
 import type { Placed } from "./stage";
 
 const isArmed = (id: CharacterId): id is Armed => id in RESTING;
+/** Pyranda's body from the front has a chestnut on it, for both its paws: left
+ *  there with a paw elsewhere, nothing holds it. (Its bag, hugged, is over it.) */
+const hasLooseNut = (p: Placed, { facing, only, empty }: FigurePose) =>
+  p.id === "pyranda" &&
+  facing === "down" &&
+  !empty &&
+  (!only || only.includes("body")) &&
+  !p.holds?.hugged &&
+  Boolean(p.arms?.length);
 /** Those of `p`, posed so, with the ones its scene leaves alone. */
-export function everyArm(
-  p: Placed,
-  { facing, only, empty }: FigurePose,
-): readonly ArmPose[] {
-  const bent = p.arms ?? [];
+export function everyArm(p: Placed, pose: FigurePose): readonly ArmPose[] {
+  const { facing, only, empty } = pose,
+    bent = p.arms ?? [];
+  if (hasLooseNut(p, pose))
+    throw new Error(
+      `${p.id} has its chestnut on its belly, and ${bent.map(({ arm }) => arm).join(" and ")} elsewhere: pose it \`empty\``,
+    );
   if (facing === "up" || p.clings || p.overLid || !isArmed(p.id)) return bent;
   const rest = atRest(p.id, {
     fromUs: facing === "down",
