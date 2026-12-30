@@ -106,10 +106,11 @@ def build(layout):
     lawns.heights()
     terrain.mesh(lawns.colours(), (P.STONE, P.STONE_LIT, 9))
     lawns.sow()
-    shore = quay_x(600) + 0.02
+    # the planks reach over the lake's slanting edge, up to the first cobbles
+    shore = quay_x(600) + 0.22
     spots = boardwalk(terrain, shore)
     lawns.quay(stone)
-    cobbles(terrain, shore + 0.16, terrain.x1, [hue(c, second=P.STONE_LIT, mottle=0.14, worn=0.4, vary=0) for c in P.COBBLES])
+    cobbles(terrain, shore - 0.05, terrain.x1, [hue(c, second=P.STONE_LIT, mottle=0.14, worn=0.4, vary=0) for c in P.COBBLES])
 
     kinds = props.kinds(lit)
 
