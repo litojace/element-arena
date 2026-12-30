@@ -95,41 +95,52 @@ export const BLESSING_THINGS: Record<OrdinaryBlessing, Thing> = {
       ) +
       stroke("M53 34L59 31M50 30L53 23M56 39H62", "#ffe28a", 2.2),
   },
-  // A breastplate of stone, moss on its shoulder.
+  // A hide of cracked rock, moss grown over its shoulders.
   stoneskin: {
     el: "earth",
-    size: 0.92,
+    size: 0.94,
     scene: () => night("#cfe8b8", 14, 6, 0.5) + clouds(42) + floor(54),
     draw: () => {
-      const plate =
-        "M12 10L24 6Q32 17 40 6L52 10L56 23Q46 25 47 35L50 54Q32 61 14 54L17 35Q18 25 8 23Z";
+      const rock =
+        "M9 15L17 7L25 8L32 13L40 7L49 8L56 16L57 26L50 31L51 43L46 53L36 57L22 56L14 50L14 34L7 27Z";
+      const moss = (d: string) =>
+        solid(d, lin(["#c6ee83", "#86c25a@50", "#4c8d42"]), {
+          edge: "#234426",
+        });
       return (
         contact(33, 58, 21, 3.4) +
-        solid(plate, STONE, {
-          edge: STONE_EDGE,
-          w: 1.4,
+        solid(rock, "#a69a88", {
+          edge: "#2f2720",
+          w: 1.3,
           on:
-            path(
-              "M32 12V62L52 56L49 34L57 24L53 8H41Z",
-              "#6b6585",
-              'opacity=".5"',
-            ) +
-            // Its blocks, and where they meet.
+            // Hewn faces: lit above on the left, dark below on the right.
+            path("M7 15L17 5L25 8L32 13L29 28L15 33L5 27Z", "#d6cbb7") +
+            path("M32 13L40 7L49 6L58 16V26L50 31L38 29L29 28Z", "#b3a693") +
+            path("M15 33L29 28L31 42L20 50L12 50Z", "#b8ab97") +
+            path("M29 28L38 29L50 31L53 43L42 45L31 42Z", "#8b7e6e") +
+            path("M20 50L31 42L42 45L53 43L46 55L36 59L20 58Z", "#685c50") +
+            stroke("M12 16L18 10L24 11M17 36L27 31.500", "#f6efdf", 1.5) +
+            // The cracks, a lit lip along each.
             stroke(
-              "M32 13V58M17 31Q25 36 32 33Q39 36 47 31M15 45Q32 50 49 45M24 34V47M40 34V47",
-              "#4b4566",
-              1.8,
+              "M33.200 13.500L30.200 21L34.200 26L30.200 34L36.200 41L33.200 48L36.200 57M34.200 26L43.200 29.500L46.200 36M30.200 34L22.200 38L20.200 45M36.200 41L43.200 46",
+              "#efe6d4",
+              1,
+              'opacity=".6"',
             ) +
             stroke(
-              "M15.500 13L22.500 10.500M21 24Q23 27 28 27.500",
-              "#f6f4fb",
-              1.8,
+              "M32 13L29 21L33 26L29 34L35 41L32 48L35 57M33 26L42 29.500L45 36M29 34L21 38L19 45M35 41L42 46",
+              "#2f2720",
+              2,
             ),
         }) +
-        solid(
-          "M39 7.500L41 5.500L52.500 9.500L56 21.500Q52.500 24.500 50 19.500Q47.500 22 45.500 16.500Q41.500 17 39 7.500Z",
-          lin(["#b9e67c", "#86c25a@50", "#569846"]),
-          { edge: "#2c5230" },
+        moss(
+          "M37.500 9L40 6L49.500 7L57 15.500L58 25C56 29.500 53 28 52.500 24C50.500 27.500 47 26 47.500 21.500C44.500 23 42 20.500 43 17C40 17.500 37.500 13.500 37.500 9Z",
+        ) +
+        moss(
+          "M8 17L16.500 6.500L21 7C22 10.500 20 13 17.500 12.500C18 16 15.500 18 13 17C13 20.500 9 21.500 8 17Z",
+        ) +
+        moss(
+          "M13 46C17 44.500 19 47.500 18.500 49.500C22 48.500 25 51.500 24 53.500C27 53 28.500 55 28 57L21.500 57L13 51Z",
         )
       );
     },
