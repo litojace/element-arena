@@ -114,6 +114,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     if (studio.built) studio.built = [];
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
+    studio.now = at;
     scene.draw(at);
     if (studio.built) drawConstructions(studio, studio.built);
     drawCaptions(c, t, captions);

@@ -1,6 +1,7 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
 import { BOX_AT } from "../../props/furniture";
 import { onTable } from "./box-views";
+import type { TailPose } from "../../engine/tail-chain";
 import { swaying } from "../../engine/tail-poses";
 import type { Part } from "../../../../apps/client/src/animation/assets";
 import { arm } from "../../engine/arm-poses";
@@ -66,6 +67,32 @@ function overLid(t: number): OverTheLid {
     tail: swaying(LISTENS.tail, t),
   };
 }
+/** Voltkit on his way down, past the picture's edge: only his tail is in it,
+ *  between that edge and Pyranda, and goes out of sight behind the ball. */
+const DOWN = {
+  from: { x: 990, y: 440 },
+  by: { x: 880, y: 500 },
+  to: { x: 930, y: 640 },
+} as const;
+const TAIL_OUT: TailPose = { bends: [-6, -4, 4, 26, 62] };
+const isOnHisWay = (t: number) =>
+  t >= PEEK.comesDown[0] && t < PEEK.comesDown[1];
+function comingDown(t: number): Placed {
+  const [from, to] = PEEK.comesDown,
+    k = clamp((t - from) / (to - from)),
+    // (By `by` on the way.)
+    on = (axis: "x" | "y") =>
+      (1 - k) ** 2 * DOWN.from[axis] +
+      2 * k * (1 - k) * DOWN.by[axis] +
+      k * k * DOWN.to[axis];
+  return {
+    id: "voltkit",
+    ...{ x: on("x"), y: on("y") },
+    tall: tallAt(FEET),
+    shadow: false,
+    tail: TAIL_OUT,
+  };
+}
 function placedAt(t: number): Placed[] {
   const found: Placed = {
     id: "voltkit",
@@ -77,8 +104,7 @@ function placedAt(t: number): Placed[] {
     overLid: overLid(t),
   };
   return [
-    // (Out of the first picture, and nobody says where it is.)
-    ...(t >= PEEK.toEar ? [found] : []),
+    ...(t >= PEEK.toEar ? [found] : isOnHisWay(t) ? [comingDown(t)] : []),
     {
       id: "mossloth",
       // (By the table still, but past the edge of these pictures.)
@@ -100,11 +126,18 @@ function placedAt(t: number): Placed[] {
             wound: true,
             ballAside: t < PEEK.toEar ? 11 : 0,
             arms: pushingArm(t),
+            turned: { ears: hearsHim(t) },
           }
         : { curled: true, sits: 1, arms: ON_ITS_TAIL }),
     },
   ];
 }
+/** The ear on that side goes round to where he has come down; the eye stays on
+ *  the box. */
+const hearsHim = (t: number) => {
+  const round = ease(t, PEEK.pats, PEEK.pats + 0.16);
+  return { right: { by: 0.42 * round, narrower: 0.3 * round } };
+};
 const PUSHED = 0.45;
 function nutAt(t: number) {
   const [from, to] = PEEK.slides,
@@ -143,7 +176,8 @@ const ON_ITS_TAIL: ArmPose[] = [
 ];
 /** Its face; where it all is, `overLid` says. */
 const voltkit = (t: number, speaks: Speaks): Acting => ({
-  facing: "down",
+  // (Coming down, he looks away from the picture.)
+  facing: t < PEEK.toEar ? "right" : "down",
   mouth: speaks(t, "voltkit") ?? "flat",
   act(s) {
     s.shut(blinks(t, [7.1, 9.2, 10.9]));

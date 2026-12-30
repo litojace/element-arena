@@ -165,6 +165,7 @@ const pyrandasTail = (t: number) =>
     sway: (then) =>
       2.5 * unsure(then) + 7 * (comerGait("pyranda", then)?.swing ?? 0),
     cuts: AT_THE_DOOR.cuts,
+    stands: (then) => ({ x: comerX("pyranda", then), y: FEET }),
   });
 /** Pyranda creeps up on the right; for the ten, right up beside it, and there
  *  he still is when it is to be lifted. */

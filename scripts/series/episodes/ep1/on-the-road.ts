@@ -24,6 +24,8 @@ export const ROAD = {
   /** Down on its seat; and then it misses something. */
   ow: 10.6,
   asksWhere: 12,
+  /** From here on both look for the box. */
+  seeks: 11.4,
   /** How fast the two of them go, looking at each other. */
   speed: 160,
   /** And Voltkit by the time he meets the root: the way ahead looks clear. */
@@ -107,10 +109,26 @@ export const ON_THE_ROAD: SceneScript = {
       { from: 0, mood: "happy" },
       // (Not before the toe: he doesn't see it coming.)
       { from: ROAD.trip + 1 / 30, mood: "surprised", sudden: true },
+      // After the box, once he has turned over; until it hurts.
+      {
+        from: ROAD.flies + 0.37,
+        mood: "surprised",
+        gaze: "up-left",
+        sudden: true,
+      },
+      { from: ROAD.ow, mood: "surprised" },
     ],
     pyranda: [
       { from: 0, mood: "worried" },
       { from: ROAD.sees, mood: "surprised", sudden: true },
+      // Round to the box over him, as long as it can be up there.
+      {
+        from: ROAD.trip + 0.7,
+        mood: "surprised",
+        gaze: "up-left",
+        sudden: true,
+      },
+      { from: ROAD.seeks, mood: "surprised" },
     ],
     // One step takes all it has.
     mossloth: [
@@ -136,8 +154,7 @@ export const ON_THE_ROAD: SceneScript = {
     {
       kind: "steps",
       at: ROAD.backwards,
-      for: ROAD.trip + 0.2 - ROAD.backwards,
-      every: 0.3,
+      lands: [0, ROAD.trip + 0.2 - ROAD.backwards],
       loud: 0.7,
     },
     { kind: "zoom", at: ROAD.whoosh - 0.25 },

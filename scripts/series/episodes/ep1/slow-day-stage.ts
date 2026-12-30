@@ -145,6 +145,16 @@ function voltkitsSway(t: number) {
   const { gait } = paceAt(t);
   return gait ? 9 * gait.swing : 9 * Math.sin(t * 3.6) * (1 - held(t));
 }
+/** He sidles behind the bag, and ducks. */
+const pyrandaAt = (t: number) => ({
+  x: isPyrandas(t)
+    ? CLEAR_X
+    : mix(PYRANDA.x, PYRANDA.hides, sidles(t)) +
+      (PYRANDA.gone - PYRANDA.hides) * held(t),
+  y:
+    mix(PYRANDA.stands, PYRANDA.ducks, sunk(t)) +
+    (PYRANDA.startled - PYRANDA.ducks) * held(t),
+});
 const placedAt = (t: number) => allAt(t).filter((p) => inOn(t, p.id));
 const allAt = (t: number): Placed[] => [
   {
@@ -172,13 +182,7 @@ const allAt = (t: number): Placed[] => [
   },
   {
     id: "pyranda",
-    x: isPyrandas(t)
-      ? CLEAR_X
-      : mix(PYRANDA.x, PYRANDA.hides, sidles(t)) +
-        (PYRANDA.gone - PYRANDA.hides) * held(t),
-    y:
-      mix(PYRANDA.stands, PYRANDA.ducks, sunk(t)) +
-      (PYRANDA.startled - PYRANDA.ducks) * held(t),
+    ...pyrandaAt(t),
     tall: tallAt(590),
     rise: hops(t),
     hiddenBelow: sunk(t) > 0 ? TABLE.top : undefined,
@@ -191,6 +195,7 @@ const allAt = (t: number): Placed[] => [
     tail: movedTail(SLOW_DAY_TAILS.pyranda, t, {
       sway: (then) => 5 * Math.sin(then * 2.2),
       cuts: SLOW_DAY.cuts,
+      stands: pyrandaAt,
     }),
   },
 ];

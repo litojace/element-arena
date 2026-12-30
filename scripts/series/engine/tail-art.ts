@@ -10,6 +10,7 @@ import { CINDRAKE_TAIL } from "../../../apps/client/src/champion-redesign/plush/
 import { PYRANDA_TAIL } from "../../../apps/client/src/champion-redesign/plush/pyranda";
 import { VOLTKIT_TAIL } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { drawingOf, mirrored } from "./drawn-on";
+import { flameFrom, flameMirrored, type FlameArt } from "./flame-art";
 import { rasterize, type Picture } from "./paint";
 import { chainOf, type Spine, type Station } from "./tail-chain";
 
@@ -59,6 +60,8 @@ export interface TailArt {
   length: Picture;
   glow: Picture;
   end: Picture;
+  /** Fire at its tip, which burns: in place of `end`. */
+  flame?: FlameArt;
 }
 /** Pixels an art unit: fine enough for a figure 1100 pixels tall. */
 const DENSE = 6;
@@ -94,10 +97,19 @@ function takenApart(key: string, drawing: string, joins: boolean) {
     for (const it of copy.querySelectorAll("[data-out]")) it.remove();
     return copy.innerHTML;
   };
+  const end = others.filter((it) => !isLight(it) && !joining.includes(it));
   return {
     length: only(length),
     glow: only(others.filter(isLight)),
-    end: only(others.filter((it) => !isLight(it) && !joining.includes(it))),
+    end: only(end),
+    /** The outlines of the end: its fire, if that is what it bears. */
+    flame: () =>
+      flameFrom(
+        svg.documentElement,
+        end
+          .flatMap((it) => [it, ...it.querySelectorAll("path")])
+          .filter((it) => it.tagName === "path" && !isLight(it)),
+      ),
     under: only(joining.filter((it) => all.indexOf(it) < at)),
     over: only(joining.filter((it) => all.indexOf(it) > at)),
   };
@@ -115,6 +127,7 @@ async function paintTail(
   const fromBack = view === "up" ? behind : undefined,
     spine = fromBack?.spine ?? (view === "left" ? side : front),
     parts = takenApart(key, drawingOf(asset), !!fromBack),
+    asSeen = (it: FlameArt) => (view === "up" ? flameMirrored(it) : it),
     paint = (name: string, art: string) => {
       const own = `<g transform="${UNFRAME}">${art}</g>`;
       return rasterize(
@@ -139,6 +152,7 @@ async function paintTail(
     length: await paint("length", parts.length),
     glow: await paint("glow", parts.glow),
     end: await paint("tip", parts.end),
+    flame: tip === "fire" ? asSeen(parts.flame()) : undefined,
   };
 }
 

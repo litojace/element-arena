@@ -1,7 +1,8 @@
 /** What someone hugs, in front of their body and under their near arm. The
  *  same in every place. */
 import type { Chestnuts } from "../props/chestnuts";
-import type { BentArm, Point } from "./arms";
+import type { Arms } from "../props/arms";
+import { bendArm, type BentArm, type Point } from "./arms";
 import { put } from "./paint";
 import type { Placed } from "./stage";
 import { ART_IN_RIG, type Studio } from "./studio";
@@ -43,6 +44,30 @@ export function bagAt(studio: Studio, p: Placed): Point & { turn: number } {
 /** One that stands before its body: put down, or not in its arms. */
 export function drawHeld(studio: Studio, chestnuts: Chestnuts, p: Placed) {
   if (p.holds && !p.holds.hugged) drawBag(studio, chestnuts, p);
+}
+/** How far over the middle of its paper the heap is that a nut drops behind,
+ *  in its art's units; and how it falls: slowly at first. */
+const HEAP = 21;
+/** What an arm lets go of, on its way into the bag that stands under it: draw
+ *  it before that bag. */
+export function drawDropped(studio: Studio, arms: Arms, p: Placed) {
+  const { drops } = p.holds ?? {};
+  if (!drops || drops.k <= 0 || drops.k >= 1) return;
+  const pose = p.arms?.find(({ arm }) => arm === drops.arm);
+  if (!pose) throw new Error(`${p.id} drops a nut from no ${drops.arm}`);
+  const { k, nut } = drops,
+    { paw, wide } = bendArm(studio, p, pose),
+    bag = bagAt(studio, p),
+    // (In there its foot is as low as the others' are.)
+    into = bag.y - (HEAP / 2) * studio.sizeOf(p) * ART_IN_RIG;
+  arms.fallingNut(
+    studio.c,
+    {
+      x: mix(paw.x + (nut.out ?? 0), bag.x, k),
+      y: mix(paw.y - wide * (0.5 - nut.sunk), into, k * k),
+    },
+    mix(nut.big, 1, k),
+  );
 }
 /** Hugged, it is between its torso and its arms, under its chin: what
  *  figure.ts draws there, if there is anything. */

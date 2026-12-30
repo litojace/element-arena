@@ -16,10 +16,11 @@ export const SITS = {
   mossloth: { x: MOSSLOTH_AT.second - 44, y: ROAD_Y },
 } as const;
 
-/** The bag of chestnuts, on the road by the box. */
+/** The bag of chestnuts, on the road by the box: there all morning, whoever
+ *  stands or sits behind it. */
 const BAG: Placed["holds"] = {
   ...{ what: "chestnuts", x: 0, y: 0 },
-  rests: { x: SITS.pyranda.x + 42, y: CAMP.bag.y - 20 },
+  rests: { x: CAMP.bag.x + 14, y: CAMP.bag.y + 6 },
 };
 /** One of them, sitting there. */
 export const sitting = (id: keyof typeof SITS): Placed => ({

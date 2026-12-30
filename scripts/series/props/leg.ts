@@ -15,7 +15,7 @@ import type { Point } from "../engine/arms";
 import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import { drawBut, drawWithin, type Draw } from "../engine/within";
-import { DOWN, heelBegins } from "./heel";
+import { DOWN, heelBegins, toesBegin } from "./heel";
 import { drawFootsMarks, drawSole, FOOT, footShape, type Toes } from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
 import {
@@ -220,10 +220,11 @@ function halfOf(built: Built, side: number, over = 0) {
 const SEAM = 0.6;
 /** Further than any leg goes. */
 const WIDE = 200;
-/** Behind the middle of its leg, from the hip down to its heel. */
+/** Behind the middle of its leg, from the hip down to its heel, but for its
+ *  toes. */
 function drawBehindIt(c: CanvasRenderingContext2D, leg: Leg) {
   const built = builtOf(leg),
-    { from, unit, ankle } = built,
+    { from, unit, ankle, foot } = built,
     ends = between(c, leg.out ?? DOWN, ...heelBegins(ankle, leg.out));
   ends.addColorStop(0, "#000");
   ends.addColorStop(1, "#0000");
@@ -232,8 +233,19 @@ function drawBehindIt(c: CanvasRenderingContext2D, leg: Leg) {
   c.scale(unit, unit);
   c.fillStyle = ends;
   c.fill(halfOf(built, -(leg.ahead ?? 0), SEAM));
+  if (foot && foot.toes) {
+    const { way, span } = toesBegin(ankle, foot.turn, foot.toes),
+      keeps = between(c, way, ...span);
+    keeps.addColorStop(0, "#0000");
+    keeps.addColorStop(1, "#000");
+    c.globalCompositeOperation = "destination-out";
+    c.fillStyle = keeps;
+    c.fill(footShape(foot, -TOES_LINE));
+  }
   c.restore();
 }
+/** Round a foot, so far its line goes out. */
+const TOES_LINE = 2;
 /** Its body a line's width ahead and up: what is in both is inside the line
  *  round its rump. */
 const aheadOfItsRump =

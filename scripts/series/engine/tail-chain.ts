@@ -4,6 +4,7 @@
  * from the root, x away from the body and y down; headings in degrees, 0
  * straight away from the body, 90 up.
  */
+import type { Point } from "./arms";
 import { ease } from "./time";
 import { alongSpine } from "../../../apps/client/src/champion-redesign/kit";
 
@@ -27,6 +28,10 @@ export interface TailPose {
   fire?: number;
   /** How much of its light a bead has, 1 if not told: it never goes out. */
   lit?: number;
+  /** The way its tip goes, a second, whose fire is blown back by that: with
+   *  the tail, in lengths of it (x out from the body, y down), and with the
+   *  body, in the place's own units. */
+  goes?: { own: Point; body: Point };
 }
 /** What it lies on, in the chain's own units: how far under the root, and
  *  how far out that ends. */

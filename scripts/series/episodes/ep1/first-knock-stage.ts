@@ -110,6 +110,7 @@ function placedAt(t: number): Placed[] {
             ...movedTail(FIRST_KNOCK_TAILS.pyranda, t, {
               sway: (then) => 5 * Math.sin(then * 1.9),
               cuts: FIRST_KNOCK.cuts,
+              stands: (then) => ({ x: pyrandasX(then), y: FEET }),
             }),
             fire: tailLightAt(t, "pyranda")?.size,
           },

@@ -7,6 +7,8 @@ import type { Facing } from "../../../apps/client/src/animation/controller";
 import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
+import type { FlameArt } from "./flame-art";
+import { drawFlame, type Burning } from "./living-flame";
 import { put, type Picture } from "./paint";
 import { mix } from "./time";
 import type { Placed } from "./stage";
@@ -95,9 +97,18 @@ export interface Tails {
     size?: number,
     which?: "end" | "glow",
   ): void;
+  /** The fire `id` bears, for a tail that isn't one of these. */
+  flameOf(id: CharacterId, facing: Facing): FlameArt;
   /** Where its tip is, in rig units from its figure's foot. */
   tipOf(studio: Studio, p: Placed, pose: TailPose): { x: number; y: number };
 }
+/** How long it is, along itself. */
+const lengthOf = (rest: readonly Station[]) =>
+  rest.reduce(
+    (all, { x, y }, i) =>
+      i ? all + Math.hypot(x - rest[i - 1].x, y - rest[i - 1].y) : 0,
+    0,
+  );
 /** A bead with so much of its light left: darker, and nearly gray. */
 const dulled = (lit: number) =>
   `brightness(${mix(0.4, 1, lit)}) saturate(${mix(0.35, 1, lit)})`;
@@ -158,13 +169,30 @@ export async function createTails(
     draw();
     c.restore();
   }
+  /** The air against the fire at its tip, which goes with body and tail, in
+   *  art units a second as the pen is at its root. */
+  function airOn(
+    { size }: Rooted,
+    side: number,
+    rest: readonly Station[],
+    { goes }: TailPose,
+  ): Point {
+    if (!goes) return { x: 0, y: 0 };
+    const unit = size * BODY_ART_IN_RIG,
+      long = lengthOf(rest);
+    return {
+      x: -goes.own.x * long - (goes.body.x / unit) * side,
+      y: -goes.own.y * long - goes.body.y / unit,
+    };
+  }
   /** What is at its tip: fire upright, a bead turned with it. */
   function drawTip(
-    { c }: Studio,
-    { rest, end, glow, root, tip }: ReturnType<typeof artOf>,
+    { c, now }: Studio,
+    { rest, end, glow, root, tip, flame }: ReturnType<typeof artOf>,
     chain: readonly Station[],
     pose: TailPose,
     which: "glow" | "end",
+    air?: Burning["air"],
   ) {
     const was = rest[rest.length - 1],
       is = chain[chain.length - 1],
@@ -179,7 +207,8 @@ export async function createTails(
     if (which === "glow") {
       c.globalAlpha *= lit;
       put(c, glow);
-    } else {
+    } else if (flame) drawFlame(c, flame, { t: now, air });
+    else {
       if (lit < 1) c.filter = dulled(lit);
       put(c, end);
     }
@@ -234,7 +263,7 @@ export async function createTails(
         ...([rest.slice(from), chain.slice(from)] as const),
       );
       asDrawn(art.join?.over);
-      drawTip(studio, art, chain, pose, "end");
+      drawTip(studio, art, chain, pose, "end", airOn(on, side, rest, pose));
       if (facing !== "up") markTip(studio, on.id, chain[chain.length - 1], 1);
     });
     drawn.push({
@@ -266,14 +295,15 @@ export async function createTails(
     drawTipAlone(studio, id, { at, turn, unit }, size = 1, which = "end") {
       const { c, figures } = studio,
         facing = figures.facing(id),
-        { rest, root, [which]: picture } = artOf(id, facing),
+        { rest, root, flame, [which]: picture } = artOf(id, facing),
         { x, y } = rest[rest.length - 1];
       c.save();
       c.translate(at.x, at.y);
       c.rotate(turn);
       c.scale(unit * size * tailSide(facing), unit * size);
       c.translate(-x - root.x, -y - root.y);
-      put(c, picture);
+      if (flame && which === "end") drawFlame(c, flame, { t: studio.now });
+      else put(c, picture);
       c.restore();
       markTip(studio, id, at, unit);
     },
@@ -285,7 +315,17 @@ export async function createTails(
       const on = onIts(studio, p),
         art = artOf(p.id, studio.figures.facing(p.id)),
         { chain, side } = held(studio, on, pose);
-      atRoot(studio, on, side, () => drawTip(studio, art, chain, pose, "end"));
+      atRoot(studio, on, side, () =>
+        drawTip(
+          ...([studio, art, chain, pose, "end"] as const),
+          airOn(on, side, art.rest, pose),
+        ),
+      );
+    },
+    flameOf(id, facing) {
+      const { flame } = artOf(id, facing);
+      if (!flame) throw new Error(`${id} has no fire at its tail's tip`);
+      return flame;
     },
     tipOf(studio, p, pose) {
       const root = rootOf(studio, p.id),

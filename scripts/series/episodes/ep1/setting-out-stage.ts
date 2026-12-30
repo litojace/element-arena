@@ -66,6 +66,7 @@ const walker = (id: Walker, t: number): Placed => ({
 const walkersTail = (id: Walker, t: number) =>
   movedTail(SETTING_OUT_TAILS[id], t, {
     sway: (then) => 9 * gaitOf(id, then).swing,
+    stands: (then) => spotOf(id, then),
   });
 /** How far Mossloth's foot is up. */
 const lifted = (t: number) => ease(t, 0.5, 2.1);

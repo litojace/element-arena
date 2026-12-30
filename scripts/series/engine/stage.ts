@@ -1,6 +1,6 @@
 /** What a scene hands the film: its script, and the picture of any moment. */
 import type { CharacterId } from "@arena/shared";
-import type { ArmPose } from "./arms";
+import type { ArmPart, ArmPose, HeldNut } from "./arms";
 import type { LegPose } from "./legs";
 import type { FigurePose } from "./figures";
 import type { Cling } from "../props/cling";
@@ -52,6 +52,8 @@ export interface Placed {
     /** Set down there, its middle on this spot, not held up by the body; or
      *  so far on its way `down` from its arms, 0 to 1. */
     rests?: { x: number; y: number; down?: number };
+    /** What that arm held up drops back into it: so far on its way, 0 to 1. */
+    drops?: { arm: ArmPart; k: number; nut: HeldNut };
   };
   /** Parts turned further than the rig lets them, in radians: goggles that
    *  have slipped (headwear never moves there), a tail that lies about, the
