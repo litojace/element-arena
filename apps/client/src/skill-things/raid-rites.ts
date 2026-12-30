@@ -1,6 +1,6 @@
 /**
  * The raid rites as things (what each does is in its card's words). The six
- * every boss offers; a boss's own rites follow once the look is chosen.
+ * every boss offers, then the one of each boss.
  */
 import type { RaidRite } from "../../../../packages/shared/src/raid";
 import type { Thing } from "./kit";
@@ -30,7 +30,7 @@ const STEEL_EDGE = "#263347";
 const beam = (color: string, d = "M4 -2H24L50 52H14Z") =>
   path(d, lin([`${color}/.42`, `${color}/0`], [0.2, 0, 0.7, 1]));
 
-export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
+export const RAID_RITE_THINGS: Record<RaidRite, Thing> = {
   // An open umbrella, planted: whoever stands near is under it.
   shelter: {
     el: "light",
@@ -527,10 +527,296 @@ export const RAID_RITE_THINGS: Partial<Record<RaidRite, Thing>> = {
       );
     },
   },
+  // A rubber boot: the bolt that finds it goes no further.
+  grounded: {
+    el: "electric",
+    size: 0.86,
+    scene: () =>
+      sky(["#3f4f8f", "#263061", "#10142e"], "#bfe4ff", 50, 4, 0.6) +
+      far("M-2 40L12 33L24 39L40 30L54 38L66 33V66H-2Z", "#34427f", "#171c42") +
+      far("M-2 52Q32 47 66 52V66H-2Z", "#3a4a86", "#12162f"),
+    draw: () => {
+      const boot =
+        "M17 6Q26 3.500 36 6L37 33Q38 38 45 39.500Q57 42 58 49V52H16Q14 40 15.500 28Z";
+      return (
+        contact(37, 58, 26, 3.6) +
+        glow(12, 50, 13, "#ffe27a", 0.5) +
+        solid(boot, lin(["#ffe27a", "#f7b733@45", "#c87a12"]), {
+          edge: "#6a3706",
+          on:
+            path(
+              "M33 4H40V34Q44 40 58 45V54H40Q32 40 33 4Z",
+              "#c87a12",
+              'opacity=".45"',
+            ) +
+            stroke("M20.500 14Q19 28 19.800 40", "#fff3c0", 1.8) +
+            stroke("M15 45Q30 42.500 46 46", "#a35c0a", 1),
+        }) +
+        solid("M15 4Q26 1.500 38 4V11Q26 8.500 15 11Z", "#fff0c4", {
+          edge: "#6a3706",
+        }) +
+        solid(
+          "M14 51H59.500V57H52L50 55.500H46L44 57H34L32 55.500H28L26 57H14Z",
+          lin(["#5a6690", "#333d63@50", "#1f2745"]),
+          { edge: "#12172e" },
+        ) +
+        // The bolt, gone to crumbs at the sole.
+        solid(
+          "M9 24L2 36H7L3.500 46L13 33H8L12.500 24Z",
+          lin(["#ffffff", "#ffe27a"]),
+          {
+            edge: "#8a4a06",
+            w: 0.8,
+          },
+        )
+      );
+    },
+  },
+  // A fire crew's helmet, the fire behind it.
+  fireproof: {
+    el: "fire",
+    size: 0.88,
+    scene: () =>
+      sky(["#7a3a26", "#4a1f1c", "#1d0c10"], "#ffb15a", 32, 20, 0.7) +
+      far(
+        "M-2 44Q8 30 14 38Q20 22 28 36Q34 20 42 35Q48 24 54 38Q60 30 66 42V66H-2Z",
+        "#d9552a",
+        "#5a1d18",
+        'opacity=".55"',
+      ) +
+      far("M-2 53Q32 48 66 53V66H-2Z", "#5d2a22", "#1c0b0c"),
+    draw: () =>
+      contact(33, 55, 28, 4) +
+      solid(
+        "M3 45Q8 37 15 36H49Q56 37 61 45Q62 52 54 51.500Q32 46 10 51.500Q2 52 3 45Z",
+        lin(["#ff8a5a", "#d9402e@45", "#8e1c24"], [0, 0, 0, 1]),
+        { edge: "#4a0c14" },
+      ) +
+      solid(
+        "M11 40Q10 12 32 11Q54 12 53 40Q32 34 11 40Z",
+        lin(["#ff9a66", "#e2492f@42", "#9c2026"]),
+        {
+          edge: "#4a0c14",
+          on:
+            stroke(
+              "M17 38Q17 20 26 13.500M47 38Q47 20 38 13.500",
+              "#8e1c24",
+              1.2,
+            ) + stroke("M14.500 30Q16 21 21 17", "#ffd0b0", 1.8),
+        },
+      ) +
+      solid("M28.500 13Q28 5 32 5Q36 5 35.500 13L35 24H29Z", BRASS, {
+        edge: BRASS_EDGE,
+      }) +
+      solid(
+        "M32 17.500L42 21.500V30Q41 37.500 32 41.500Q23 37.500 22 30V21.500Z",
+        BRASS,
+        { edge: BRASS_EDGE },
+      ) +
+      path(
+        "M32.500 22Q37 26.500 37 31Q36.500 36 32 36Q27.500 36 27 31.500Q27 28.500 29.500 27Q30 29 31.500 29Q31 25 32.500 22Z",
+        "#b3341f",
+      ),
+  },
+  // A hand mirror polished bright, throwing the sun on.
+  polished: {
+    el: "aura",
+    size: 0.9,
+    scene: () =>
+      sky(["#4f7a96", "#2e4c6c", "#13213a"], "#ffe9a6", 8, 6, 0.9) +
+      far("M-2 44L14 34L30 43L48 32L66 42V66H-2Z", "#3f6484", "#1a2c48") +
+      far("M-2 54Q32 49 66 54V66H-2Z", "#335472", "#101c31"),
+    draw: () =>
+      // The light it throws on.
+      path(
+        "M28 20L36 32L70 8V-14Z",
+        lin(["#ffe58a/.35", "#fff3b8/.95"], [0, 1, 1, 0]),
+      ) +
+      at(
+        30,
+        28,
+        22,
+        1,
+        solid(
+          "M-2.800 17H2.800Q2.500 25 4.500 31Q5 36.500 0 36.500Q-5 36.500 -4.500 31Q-2.500 25 -2.800 17Z",
+          BRASS,
+          { edge: BRASS_EDGE, turn: 22 },
+        ) +
+          // Its frame, a shell at its head and a scroll on each side.
+          solid(
+            "M-5 -21Q-6 -28 0 -28Q6 -28 5 -21ZM-14 -9Q-20 -10 -19 -4Q-18 0 -14 0ZM14 -9Q20 -10 19 -4Q18 0 14 0Z",
+            BRASS,
+            { edge: BRASS_EDGE, turn: 22 },
+          ) +
+          solid(oval(0, -2, 16.5, 21), BRASS, { edge: BRASS_EDGE, turn: 22 }) +
+          solid(
+            oval(0, -2, 12.5, 17),
+            lin(["#ffffff", "#c4e9f2@45", "#7fb6cf"], [0.2, 0, 0.6, 1]),
+            {
+              edge: "#5e3208",
+              w: 0.8,
+              turn: 22,
+            },
+          ),
+      ) +
+      // Where the sun strikes it.
+      solid(
+        "M33 8Q34 20 45 22Q34 24 33 36Q32 24 21 22Q32 20 33 8Z",
+        "#fffbe0",
+        { edge: "#d9982e", w: 0.7 },
+      ),
+  },
+  // An alarm clock: nobody dozes off in a dream it rings in.
+  lucid: {
+    el: "psychic",
+    size: 0.88,
+    scene: () =>
+      sky(["#5a4596", "#372a6b", "#171232"], "#dcc4ff", 52, 8, 0.7) +
+      far(
+        "M-2 42Q8 34 16 39Q24 30 34 38Q46 31 52 39Q60 35 66 42V66H-2Z",
+        "#6a55a8",
+        "#2a2057",
+      ) +
+      far("M-2 53Q32 48 66 53V66H-2Z", "#4b3a86", "#1a143a"),
+    draw: () => {
+      const bell = "M-10 3Q-10 -8 0 -8Q10 -8 10 3Q0 0.500 -10 3Z";
+      const purple = lin(["#d9b8ff", "#9a6be0@45", "#5f3aa6"]);
+      return (
+        contact(33, 58, 21, 3.4) +
+        solid(
+          "M18 48L12 57.500H17L23.500 51ZM46 48L52 57.500H47L40.500 51Z",
+          purple,
+          { edge: "#2f1a5e" },
+        ) +
+        solid("M30.500 8H33.500V17H30.500Z", BRASS, {
+          edge: BRASS_EDGE,
+          w: 0.8,
+        }) +
+        at(
+          18.5,
+          14.5,
+          -34,
+          1,
+          solid(bell, BRASS, { edge: BRASS_EDGE, turn: -34 }),
+        ) +
+        at(
+          45.5,
+          14.5,
+          34,
+          1,
+          solid(bell, BRASS, { edge: BRASS_EDGE, turn: 34 }),
+        ) +
+        solid(oval(32, 35, 20.5), purple, { edge: "#2f1a5e" }) +
+        solid(oval(32, 35, 15.5), lin(["#ffffff", "#fff4e2@55", "#e2d0ee"]), {
+          edge: "#2f1a5e",
+          w: 0.8,
+        }) +
+        stroke(
+          "M32 22.500V24.500M32 45.500V47.500M19.500 35H21.500M42.500 35H44.500",
+          "#5f3aa6",
+          1.8,
+        ) +
+        stroke("M32 35V26.500M32 35L38.500 39", "#3a1f6e", 2.6) +
+        `<circle cx="32" cy="35" r="2" fill="#e25a6d"/>` +
+        // It rings.
+        stroke(
+          "M5 22Q3.500 17 5.500 12M59 22Q60.500 17 58.500 12",
+          "#ffe9b0",
+          2,
+        )
+      );
+    },
+  },
+  // A pair of swim fins, quick in the water.
+  footing: {
+    el: "water",
+    size: 0.86,
+    scene: () =>
+      sky(["#2f8fb0", "#1c5f86", "#0b2745"], "#d6fbff", 12, 4, 0.7) +
+      far("M-2 40Q6 35 14 40T30 40T46 40T66 39V66H-2Z", "#3aa3c2", "#15507a") +
+      far(
+        "M-2 51Q6 46.500 14 51T30 51T46 51T66 50V66H-2Z",
+        "#2a83a8",
+        "#0c3052",
+      ),
+    draw: () => {
+      const fin = (
+        light: Parameters<typeof lin>[0],
+        edge: string,
+        turn: number,
+      ) =>
+        solid(
+          "M-6 -24Q0 -27 6 -24L7.500 -9Q8 -2 13 14Q15 20 10 21.500Q0 24.500 -10 21.500Q-15 20 -13 14Q-8 -2 -7.500 -9Z",
+          lin(light),
+          {
+            edge,
+            turn,
+            on:
+              stroke(
+                "M-5 -4Q-7 8 -9 18M5 -4Q7 8 9 18M0 -3V19",
+                edge,
+                1.5,
+                'opacity=".55"',
+              ) +
+              path("M-4.500 -20Q0 -23 4.500 -20L5 -11Q0 -8.500 -5 -11Z", edge),
+          },
+        );
+      return (
+        at(
+          42,
+          30,
+          24,
+          1,
+          fin(["#ffd98a", "#ffab3c@45", "#d06a1a"], "#7a3208", 24),
+        ) +
+        at(
+          23,
+          34,
+          -14,
+          1.05,
+          fin(["#ffe7a8", "#ffbb4e@45", "#e07f22"], "#7a3208", -14),
+        ) +
+        // Water kicked up.
+        `<g fill="#e6fbff"><circle cx="7" cy="25" r="2"/><circle cx="59" cy="14" r="1.700"/><circle cx="33" cy="60" r="1.800"/></g>`
+      );
+    },
+  },
+  // A hand lantern, the flame in it shaped like a heart.
+  lamplighter: {
+    el: "shadow",
+    size: 0.86,
+    scene: () =>
+      sky(["#46406f", "#29254c", "#100e24"], "#ffcf7a", 32, 34, 0.75) +
+      far("M-2 -2H9V46H-2ZM55 -2H66V46H55Z", "#3a3463", "#1b1836") +
+      far("M-2 52Q32 47 66 52V66H-2Z", "#4f4775", "#151229") +
+      glow(32, 56, 28, "#ffc45a", 0.5, 6),
+    draw: () => {
+      const iron = lin(["#8f9abf", "#56608a@45", "#2f365a"]);
+      const edge = "#161a33";
+      return (
+        contact(33, 59, 19, 3) +
+        stroke("M20 20Q20 4 32 4Q44 4 44 20", edge, 4.6) +
+        stroke("M20 20Q20 4 32 4Q44 4 44 20", "#7d88b0", 2.4) +
+        solid(
+          "M16 25H48L45 52H19Z",
+          lin(["#fff6cf", "#ffdb7a@50", "#f7ad3e"], [0.3, 0, 0.5, 1]),
+          { edge },
+        ) +
+        glow(32, 40, 15, "#fffbe0", 0.9) +
+        solid(
+          "M32 49Q19.500 41 20.500 34.500Q21.500 29.500 26.500 30Q30.500 30.500 32 35Q33.500 30.500 37.500 30Q42.500 29.500 43.500 34.500Q44.500 41 32 49Z",
+          lin(["#ff9a7a", "#f2505a@50", "#c22a50"]),
+          { edge: "#7a1236", w: 0.9 },
+        ) +
+        stroke("M17.500 25L20.500 52M46.500 25L43.500 52", edge, 2.6) +
+        solid("M13 25Q17 15 32 15Q47 15 51 25Z", iron, { edge }) +
+        solid("M15 51H49L51 57.500H13Z", iron, { edge })
+      );
+    },
+  },
 };
 
 /** A raid rite's thing in its place. */
 export function raidRiteTile(id: RaidRite) {
-  const thing = RAID_RITE_THINGS[id];
-  return thing && tile(id, thing);
+  return tile(id, RAID_RITE_THINGS[id]);
 }
