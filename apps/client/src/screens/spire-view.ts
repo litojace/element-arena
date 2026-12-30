@@ -410,7 +410,11 @@ const codexRow = (picture: string, name: string, text: string, foot: string) =>
 function blessingsTab() {
   const cards = SPIRE_COMMON_IDS.map((id) => {
     const b = SPIRE_BLESSINGS[id];
-    const values = b.values.map((v) => spireBlessingAmount(id, v)).join(" → ");
+    // Its steps stay on one line ("10% → 17% → 22%").
+    const values = b.values
+      .map((v) => spireBlessingAmount(id, v))
+      .join(" → ")
+      .replaceAll(" ", "\u00a0");
     const stacks = t("spire.blessings.stacks", {
       tag: spireBlessingTag(id),
       n: b.values.length,
