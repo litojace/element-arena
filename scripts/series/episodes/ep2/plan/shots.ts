@@ -30,8 +30,8 @@ export const SHOTS: readonly Shot[] = [
     {
       from: "A",
       shows:
-        "Low over the flour: the box shoots left to the red glow, Voltkit hanging on behind, two heel tracks",
-      about: "the box, and Voltkit hanging on behind",
+        "Low over the flour: Cindrake's two arms push the box left to the red glow; Voltkit, its back to the fire, pushes against it and slides, two heel tracks",
+      about: "the box, and Voltkit pushing against it",
       lines: ["ep2-01-voltkit"],
       quiet: 0.42,
     },
@@ -208,7 +208,7 @@ export const SHOTS: readonly Shot[] = [
   ...inPart("The chase and the clue", [
     {
       from: "A",
-      shows: "Cindrake snatches the box and bolts left along the bench",
+      shows: "Cindrake grabs the box and pushes it off left along the bench",
       about: "Cindrake with the box and its 9; Voltkit too late",
       lines: ["into-the-oven"],
       quiet: 0.02,

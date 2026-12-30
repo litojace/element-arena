@@ -23,6 +23,9 @@ if (!work) throw new Error("Say the folder render-sound.mts wrote to");
 
 /** In dB beside a voice. */
 const MUSIC = { underWords: -12, between: -7 } as const;
+/** The series' own tune closes the last picture, where nobody speaks: as loud
+ *  as at the end of episode 1. */
+const END_TUNE = { shot: 64, most: -5 } as const;
 /** Everything but the voice, while somebody speaks. */
 const OTHERS_UNDER_WORDS = -7;
 /** The dark: nobody hears music, and the room is a trace of air. */
@@ -87,7 +90,7 @@ for (const { number, at, lasts } of shots) {
   over(
     `${name} between words`,
     playing(of(stems.music, (t) => !talk(t))),
-    MUSIC.between,
+    number === END_TUNE.shot ? END_TUNE.most : MUSIC.between,
   );
 }
 for (const { id, phrases } of said)

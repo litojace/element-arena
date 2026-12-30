@@ -77,7 +77,7 @@ const oneStepAway: Actor = {
  *  far behind; then it gets up, and three steps along the bench. */
 export const CINDRAKE_COMES = {
   from: { x: 0.1, y: 3.35, up: 0 },
-  to: { x: 0.66, y: 3.35, up: 0 },
+  to: { x: 0.8, y: 3.35, up: 0 },
 } as const;
 const byTheOven: Actor = {
   ...{ id: "cindrake", facing: "down", mood: "surprised", gaze: "up" },

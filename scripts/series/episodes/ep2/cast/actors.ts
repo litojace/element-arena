@@ -27,7 +27,13 @@ import { paintArms } from "../../../props/arms";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import type { Burning } from "./burning-nut";
-import { drawDullBead, drawFlames, firesOf, flameLights } from "./flames";
+import {
+  drawDullBead,
+  drawFlames,
+  firesOf,
+  flameLights,
+  inPartsAlone,
+} from "./flames";
 import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
 import { paintBurningNut } from "./burning-nut";
@@ -164,7 +170,8 @@ const poseOf = ({
 const shadowOf = ({ at, shadowOff }: Actor): Place =>
   shadowOff ? { ...at, x: at.x + shadowOff.x, y: at.y + shadowOff.y } : at;
 /** Whether flames of its own are laid over it: not as the game draws it. */
-const shines = (it: Actor) => !it.asInGame && firesOf(it.id).length > 0;
+const shines = (it: Actor) =>
+  !it.asInGame && !inPartsAlone(it) && firesOf(it.id).length > 0;
 /** A held nut's size is told for a figure this tall (episode 1's treehouse). */
 const NUTS_FOR = 160;
 const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
@@ -271,7 +278,7 @@ export async function createActors(
    *  of whom only some parts are drawn has none. */
   const withItsTail = (it: Actor): Actor => {
     if (!tailed.includes(it.id) || it.asInGame) return it;
-    if (it.only && !it.tail) return it;
+    if (inPartsAlone(it)) return it;
     const { sways } = it,
       pose = it.tail ?? { bends: studio.tails!.ownBends(it.id, it.facing) },
       tail = sways

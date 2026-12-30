@@ -133,8 +133,9 @@ const opensItsEye: Motion = {
 
 const STEP = { from: 0.08, to: 0.42, turns: 0.46 } as const,
   NODS = { from: 1.7, to: 2.05 } as const,
-  /** Cindrake far behind, on its way before we look. */
-  COMES = { from: -0.1, to: 1.6 } as const;
+  /** Cindrake far behind: it looks up for its spoon, then goes that way, and is
+   *  still on its way when we cut to the spoon. */
+  COMES = { looks: 0.15, from: 0.5, on: 0.5 } as const;
 const lastStep: Motion = {
   who(m) {
     const { t } = m,
@@ -145,15 +146,15 @@ const lastStep: Motion = {
         "cindrake",
         {
           ...{ from: comes.from.x, to: comes.to.x, facing: "right" },
-          ...{ start: COMES.from, end: COMES.to, pace: "plod" },
+          ...{ start: COMES.from, end: m.lasts + COMES.on, pace: "plod" },
         },
         t,
       ),
       nods =
         bump(t, says - 0.05, says + 0.5) + bump(t, NODS.from, NODS.to) * 0.7,
       // (Something cracks overhead: whoever isn't slow looks up.)
-      hears = (late: number) => {
-        const from = SLIPS.at + 0.08 + late;
+      hears = () => {
+        const from = SLIPS.at + 0.08;
         return {
           ...(t > from ? { gaze: "up" as const } : {}),
           act: (s: Parameters<typeof bows>[0]) =>
@@ -183,14 +184,14 @@ const lastStep: Motion = {
           }
         },
       },
-      pyranda: { glows: 1.4, stares: true, ...hears(0) },
+      pyranda: { glows: 1.4, stares: true, ...hears() },
       cindrake: {
         at: { ...comes.to, x: along },
         ...{ facing: "right", legs, arms, tail: TAILS.counters },
-        ...{ gaze: undefined, stares: true, ...hears(0.06) },
+        ...{ gaze: t > COMES.looks ? "up" : undefined, stares: true },
         act(s) {
           act(s);
-          hears(0.06).act(s);
+          bows(s, -9 * ease(t, COMES.looks, COMES.looks + 0.25));
         },
       },
     };

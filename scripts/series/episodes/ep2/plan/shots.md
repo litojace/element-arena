@@ -10,7 +10,7 @@ Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last doo
 
 | # | At | Lasts | Camera | Shows | About | Says |
 | - | - | - | - | - | - | - |
-| 1 | 0:00.0 | 3.3 | A | Low over the flour: the box shoots left to the red glow, Voltkit hanging on behind, two heel tracks | the box, and Voltkit hanging on behind | Voltkit: Not that door! NOT THAT DOOR! |
+| 1 | 0:00.0 | 3.3 | A | Low over the flour: Cindrake's two arms push the box left to the red glow; Voltkit, its back to the fire, pushes against it and slides, two heel tracks | the box, and Voltkit pushing against it | Voltkit: Not that door! NOT THAT DOOR! |
 | 2 | 0:03.3 | 1.0 | card | Red stamp: DO NOT OPEN · EPISODE 2 | the stamped words |  |
 | 3 | 0:04.3 | 2.0 | outside | Evening, the bakery with the cake on its roof, CLOSED on the door; Voltkit pushes it open, one ring | the three with the box at the bakery's door |  |
 | 4 | 0:06.3 | 2.0 | A | Wide: the giant kitchen; three tiny ones tiptoe in from the door, left | three tiny figures in a giant kitchen |  |
@@ -33,7 +33,7 @@ Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last doo
 | 21 | 0:53.6 | 1.0 | A | It leans in, both arms on the box's end; music dead | Cindrake's arms round the box's end |  |
 | 22 | 0:54.6 | 2.7 | A | KNOCK KNOCK knock knock, each word on the plank smaller than the last: only the plank at Mossloth's back; all four freeze | the knocking plank |  |
 | 23 | 0:57.3 | 2.6 | A | Cindrake's face sinks to the box | Cindrake's face an inch from the 9 | Cindrake: ...Angry butter. |
-| 24 | 0:59.9 | 1.4 | A | Cindrake snatches the box and bolts left along the bench | Cindrake with the box and its 9; Voltkit too late | Cindrake: Into the oven! |
+| 24 | 0:59.9 | 1.4 | A | Cindrake grabs the box and pushes it off left along the bench | Cindrake with the box and its 9; Voltkit too late | Cindrake: Into the oven! |
 | 25 | 1:01.3 | 1.6 | A | Voltkit lunges after it; Cindrake's back to it | Voltkit's lunge | Voltkit: That's NOT butter! |
 | 25b | 1:02.9 | 2.0 | A | Near, running on: Cindrake never looks round; one eye goes to the lid, brows down; it answers the box and raps the lid once with its spoon | Cindrake's eye on the lid, and its spoon | Cindrake: That's what butter WOULD say! |
 | 26 | 1:04.9 | 1.3 | A | Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda takes one and runs right | the one chestnut that rolls away |  |

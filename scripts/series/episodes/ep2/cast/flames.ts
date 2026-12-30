@@ -16,6 +16,10 @@ const FIRES: Partial<Record<CharacterId, readonly Fire[]>> = {
   pyranda: ["tail"],
 };
 export const firesOf = (id: CharacterId): readonly Fire[] => FIRES[id] ?? [];
+/** One of whom only some parts are in the picture, and not its tail: nothing
+ *  of it burns there. */
+export const inPartsAlone = (it: { only?: unknown; tail?: unknown }) =>
+  !!it.only && !it.tail;
 
 const CREST_UP = 0.95;
 /** The middle of the tail's flame over the tail's tip. */
