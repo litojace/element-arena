@@ -1,6 +1,7 @@
 /** The two pushes to the oven, shots 24 to 27 and 30 to 37, as cues for a
  *  score: every moment of the picture it is written to, on the film's clock. */
 import type { MusicCue } from "../../../engine/scene";
+import { fromDb } from "../../../sound/dsp";
 import type { FirstPush, SecondPush } from "../../../sound/score/marks";
 import { linesIn } from "../film/lines";
 import type { Moment } from "../plan/sounds";
@@ -28,7 +29,7 @@ const firstPush: FirstPush = onTheClock({
   lunges: [25, 0],
   answers: [25.5, 0],
   backsAway: [26, 0],
-  caught: [27, 0.4],
+  caught: [27, 0.54],
   leaves: [27, 1.1],
   hits: [27, 1.5],
   hush: [27, 1.9],
@@ -57,16 +58,29 @@ const secondPush: SecondPush = {
   hush: blast - BREATH,
   bursts: blast,
 };
+/** Beside the other pieces that are played "under": these are what the scene
+ *  runs on. */
+const LOUD = fromDb(2);
 /** How long the last hit rings before the cue is over. */
 const RINGS = 0.75;
 export type Direction = "caper" | "fuse";
 export const pushesAs = (direction: Direction): MusicCue[] => [
   {
-    ...{ piece: `${direction}-first-push`, marks: firstPush, stops: true },
+    ...{
+      piece: `${direction}-first-push`,
+      marks: firstPush,
+      stops: true,
+      loud: LOUD,
+    },
     ...{ from: timeOf([24, 0]), to: firstPush.bursts + RINGS },
   },
   {
-    ...{ piece: `${direction}-second-push`, marks: secondPush, stops: true },
+    ...{
+      piece: `${direction}-second-push`,
+      marks: secondPush,
+      stops: true,
+      loud: LOUD,
+    },
     ...{ from: timeOf([30, 0]), to: secondPush.bursts + RINGS },
   },
 ];

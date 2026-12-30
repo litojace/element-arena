@@ -1,5 +1,6 @@
 /** Where the players sit, how loud each is, and what all of them do at once:
  *  stop dead. */
+import type { Stretch } from "../../engine/scene";
 import { fromDb, samples, silence } from "../dsp";
 import type { Stereo } from "../mix";
 import { hall } from "./hall";
@@ -14,15 +15,18 @@ const HALL = 0.2;
 /** A hand on the strings: not a click. */
 const DAMPED_S = 0.035;
 
-export function theStage(seconds: number, stops: readonly number[] = []) {
+/** `rests`: from when to when nobody plays. What still rings as one begins is
+ *  damped; nobody comes in before it is over. */
+export function theStage(seconds: number, rests: readonly Stretch[] = []) {
   const ears = [silence(seconds), silence(seconds)] as const;
   const damped = samples(DAMPED_S);
   return {
-    /** Somebody plays: what is still ringing at a stop is damped there. */
     play(piece: Float32Array, at: number, { pan, db }: Seat) {
-      const stop = stops.find((it) => it > at + 1e-3),
+      if (rests.some(({ from, to }) => at >= from - 1e-3 && at < to - 1e-3))
+        return;
+      const rest = rests.find(({ from }) => from > at),
         from = samples(at),
-        until = stop === undefined ? Infinity : samples(stop) + damped,
+        until = rest ? samples(rest.from) + damped : Infinity,
         angle = ((pan + 1) * Math.PI) / 4,
         loud = fromDb(db);
       [Math.cos(angle), Math.sin(angle)].forEach((side, ear) => {

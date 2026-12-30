@@ -1,13 +1,13 @@
 /**
  * The race to the oven as a cartoon orchestra plays it. A plucked bass walks,
  * a reed sings the tune where nobody speaks, and every new danger brings one
- * more player. Joke lines stand bare; the whole orchestra has the tune once:
+ * more player, never more than three parts at once. Joke lines stand bare; the whole orchestra has the tune once:
  * while the nut is in the air, and its last note is the blast.
  */
 import type { Stereo } from "../mix";
 import { KNOCK_RHYTHM, NOTES } from "../tune";
 import { barsAt, beatOf, beatsIn, timeOf, type Bars } from "./beats";
-import type { FirstPush, SecondPush } from "./marks";
+import { silencesOf, type FirstPush, type SecondPush } from "./marks";
 import { orchestraOn, type Orchestra, type Seats } from "./orchestra";
 import { theStage } from "./stage";
 
@@ -40,11 +40,7 @@ const walkOf = (beats: number) =>
   );
 /** Under the tune, one note for each of its four; and what is plucked over it
  *  between the beats. */
-interface Under {
-  bass: readonly number[];
-  chords: readonly (readonly number[])[];
-}
-const UNDER_ASKS: Under = {
+const UNDER_ASKS = {
   bass: [-12, -14, -15, -16],
   chords: [
     [3, 7],
@@ -53,15 +49,7 @@ const UNDER_ASKS: Under = {
     [0, 3],
   ],
 };
-const UNDER_ANSWERS: Under = {
-  bass: [-7, -9, -10, -11],
-  chords: [
-    [-4, 0],
-    [-5, -2],
-    [-2, 5],
-    [-4, 5],
-  ],
-};
+const UNDER_ANSWERS = { bass: [-7, -9, -10, -11] } as const;
 
 function bassWalks(
   o: Orchestra,
@@ -90,24 +78,19 @@ function chordsBetween(
       0.8,
     );
 }
-/** A player who comes in only `from` then on joins at the nearest beat. */
-const JOINS_S = 0.05;
-const joined = (bars: Bars, from: number, every: number, first = 0) =>
-  beatsIn(bars, every, first)
-    .map((beat) => ({ beat, at: timeOf(bars, beat) }))
-    .filter(({ at }) => at >= from - JOINS_S);
-const taps = (o: Orchestra, bars: Bars, loud = 1, from = bars.from) =>
+const taps = (o: Orchestra, bars: Bars, loud = 1) =>
   o.play(
     "block",
-    joined(bars, from, 1, 0.5).map(({ at }, i) => ({
-      ...{ at, high: i % 2 ? 24 : 19, for: 0.1, loud },
+    beatsIn(bars, 1, 0.5).map((beat, i) => ({
+      ...{ at: timeOf(bars, beat), high: i % 2 ? 24 : 19, for: 0.1, loud },
     })),
   );
-const brushes = (o: Orchestra, bars: Bars, from = bars.from) =>
+const brushes = (o: Orchestra, bars: Bars) =>
   o.play(
     "brush",
-    joined(bars, from, 0.5).map(({ at, beat }) => ({
-      ...{ at, high: 0, for: beatOf(bars) * 0.42, loud: beat % 1 ? 1 : 0.45 },
+    beatsIn(bars, 0.5).map((beat) => ({
+      ...{ at: timeOf(bars, beat), high: 0, for: beatOf(bars) * 0.42 },
+      loud: beat % 1 ? 1 : 0.45,
     })),
   );
 /** A melody in beats: when, how high, how long. */
@@ -170,21 +153,27 @@ const ANSWERS: Sung = [
 ];
 
 export function firstPushCaper(seconds: number, m: FirstPush): Stereo {
-  const stage = theStage(seconds, [m.hush]),
+  const stage = theStage(seconds, [{ from: m.hush, to: m.bursts }]),
     o = orchestraOn(stage, SEATS);
-  const run = barsAt(m.grabs, m.backsAway, TROTS, 4),
+  const run = [
+      barsAt(m.grabs, m.lunges, TROTS),
+      barsAt(m.lunges, m.answers, TROTS),
+      barsAt(m.answers, m.backsAway, TROTS),
+    ],
     sings = barsAt(m.backsAway, m.caught, TROTS, 2),
     climbs = barsAt(m.caught, m.leaves, TROTS, 1);
   // The grab: all of them once, and the bass is off.
   hits(o, m.grabs, -12, [0, 3, 7]);
-  bassWalks(o, run, walkOf(run.beats), 0.95);
-  // Voltkit runs after it: the wood. It talks to the box: the brush.
-  taps(o, run, 1, m.lunges);
-  brushes(o, run, m.answers);
+  const walk = walkOf(run.reduce((sum, { beats }) => sum + beats, 0));
+  run.forEach((bars, i) => {
+    bassWalks(o, bars, walk.splice(0, bars.beats), 0.95);
+    // Voltkit runs after it: the wood. It talks to the box: the brush.
+    if (i > 0) taps(o, bars);
+    if (i > 1) brushes(o, bars);
+  });
   // Nobody speaks any more: the tune.
   bassWalks(o, sings, UNDER_ASKS.bass);
   chordsBetween(o, sings, UNDER_ASKS.chords);
-  taps(o, sings, 0.8);
   tuneOf(o, sings, ASKS);
   // The box is caught: a jolt; the answer climbs with the charge.
   hits(o, m.caught, -17, [-1, 5, 7], 0.9);
@@ -231,7 +220,7 @@ export function firstPushCaper(seconds: number, m: FirstPush): Stereo {
 }
 
 export function secondPushCaper(seconds: number, m: SecondPush): Stereo {
-  const stage = theStage(seconds, [m.whichOne, m.tooLate, m.hush]),
+  const stage = theStage(seconds, silencesOf(m)),
     o = orchestraOn(stage, SEATS);
   // The leap: up the scale, and it lands with all of them.
   const scale = [-5, -2, 0, 2, 5, 7, 9],
@@ -245,7 +234,6 @@ export function secondPushCaper(seconds: number, m: SecondPush): Stereo {
   // Alone at the box it is quick: the tune's answer, over all that plays.
   const alone = barsAt(m.lands, m.held, RUNS, 2);
   bassWalks(o, alone, UNDER_ANSWERS.bass);
-  chordsBetween(o, alone, UNDER_ANSWERS.chords);
   brushes(o, alone);
   tuneOf(o, alone, ANSWERS);
   // Voltkit holds: the bass treads on the spot, a drum with every shove.
@@ -340,8 +328,8 @@ function flight(o: Orchestra, m: SecondPush) {
   hits(o, m.throws, -12, [0, 3], 1);
   NOTES.slice(0, 3).forEach((high, i) => {
     const lasts = Math.min(at[i + 1], m.hush) - at[i] - 0.03;
-    o.play("horns", { at: at[i], high, for: lasts });
-    o.play("longBow", { at: at[i], high: high + 12, for: lasts, loud: 1.1 });
+    o.play("horns", { at: at[i], high, for: lasts, loud: 1.3 });
+    o.play("longBow", { at: at[i], high: high + 12, for: lasts, loud: 1.5 });
   });
   const races = barsAt(m.throws, m.bursts, RUNS, 4),
     runs = [-12, 0, -11, 1, -10, 2, -9, 3, -8, 4, -7, 5, -6, 6];

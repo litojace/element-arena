@@ -1,6 +1,6 @@
 /**
  * The race to the oven as a fuse that burns down: a stick ticks, a deep drum
- * beats like a heart, and low strings chop three, three and two. It starts from
+ * beats like a heart, and low strings chop three, three and two; never more than three parts at once. It starts from
  * next to nothing and only ever tightens: higher by a step, twice as many
  * strokes. There is no tune to hum until the horns give it, and as the nut
  * flies nearly everything falls away: a few bells and strings that climb.
@@ -8,14 +8,14 @@
 import type { Stereo } from "../mix";
 import { KNOCK_RHYTHM, NOTES } from "../tune";
 import { barsAt, beatOf, beatsIn, timeOf, type Bars } from "./beats";
-import type { FirstPush, SecondPush } from "./marks";
+import { silencesOf, type FirstPush, type SecondPush } from "./marks";
 import { orchestraOn, type Orchestra, type Seats } from "./orchestra";
 import { theStage } from "./stage";
 
 const SEATS: Seats = {
   tick: { pan: 0.45, db: -13 },
-  bigDrum: { pan: 0, db: -4 },
-  kettledrum: { pan: 0.15, db: -6 },
+  bigDrum: { pan: 0, db: -9 },
+  kettledrum: { pan: 0.15, db: -8 },
   shortBow: { pan: -0.3, db: -4 },
   longBow: { pan: -0.4, db: -9 },
   tremble: { pan: 0.35, db: -9 },
@@ -92,7 +92,7 @@ function strikes(
 }
 
 export function firstPushFuse(seconds: number, m: FirstPush): Stereo {
-  const stage = theStage(seconds, [m.hush]),
+  const stage = theStage(seconds, [{ from: m.hush, to: m.bursts }]),
     o = orchestraOn(stage, SEATS);
   // One deep stroke, and the fuse is lit.
   const lit = barsAt(m.grabs, m.lunges, BURNS, 2),
@@ -111,7 +111,6 @@ export function firstPushFuse(seconds: number, m: FirstPush): Stereo {
   chops(o, closer, { low: -11, from: 0.7, to: 0.95 });
   // Nobody speaks: the horns have the tune, broad and low.
   ticks(o, alone, 0.25);
-  heart(o, alone, 0.85);
   chops(o, alone, { low: -12, from: 0.95, to: 1.05 });
   const sings = (m.caught - m.backsAway) / KNOCK_RHYTHM[3];
   NOTES.forEach((high, i) => {
@@ -143,7 +142,7 @@ export function firstPushFuse(seconds: number, m: FirstPush): Stereo {
 }
 
 export function secondPushFuse(seconds: number, m: SecondPush): Stereo {
-  const stage = theStage(seconds, [m.whichOne, m.throws, m.hush]),
+  const stage = theStage(seconds, silencesOf(m)),
     o = orchestraOn(stage, SEATS);
   // The leap draws the air in; it lands, and the strokes are twice as many.
   o.play("longBow", {
@@ -155,7 +154,6 @@ export function secondPushFuse(seconds: number, m: SecondPush): Stereo {
   strikes(o, m.lands, -10);
   const alone = barsAt(m.lands, m.held, FASTER, 2);
   ticks(o, alone, 0.25);
-  heart(o, alone);
   chops(o, alone, { low: -10, from: 0.95, to: 1.1 });
   o.play("horns", [
     { at: timeOf(alone, 0.5), high: 0, for: beatOf(alone) * 0.45, loud: 0.8 },
@@ -198,7 +196,7 @@ export function secondPushFuse(seconds: number, m: SecondPush): Stereo {
     })),
   );
   // Pyranda alone: a heart, and with each "sorry" one more string above it.
-  const starts = [m.alone + 0.08, m.sorry, m.sorryAgain, m.sorryLoud, m.throws],
+  const starts = [m.alone, m.sorry, m.sorryAgain, m.sorryLoud, m.throws],
     stacked = [-12, -5, 0, 3];
   stacked.forEach((high, i) => {
     const from = starts[i],
@@ -211,8 +209,8 @@ export function secondPushFuse(seconds: number, m: SecondPush): Stereo {
       ...{ at: from + beatOf(bars) * 0.5, high: 0, for: 0.4 },
       loud: 0.4 + 0.1 * i,
     });
-    ticks(o, bars, i < 2 ? 0.5 : 0.25, 0.7 + 0.12 * i);
-    if (i)
+    if (!i) ticks(o, bars, 0.5, 0.7);
+    else
       chops(o, bars, {
         low: -12 + i,
         from: 0.3 + 0.12 * i,
@@ -233,9 +231,9 @@ function flight(o: Orchestra, m: SecondPush) {
   const lasts = m.hush - m.throws,
     pace = (m.bursts - m.throws) / KNOCK_RHYTHM[3];
   for (const [high, slides, loud] of [
-    [0, 7, 0.7],
-    [7, 12, 0.9],
-    [12, 19, 0.8],
+    [0, 7, 0.9],
+    [7, 12, 1.2],
+    [12, 19, 1.1],
   ] as const)
     o.play("tremble", { at: m.throws + 0.05, high, slides, for: lasts, loud });
   NOTES.slice(0, 3).forEach((high, i) =>
@@ -243,9 +241,10 @@ function flight(o: Orchestra, m: SecondPush) {
       ...{ at: m.throws + KNOCK_RHYTHM[i] * pace, high: high + 24, for: 1.1 },
     }),
   );
-  o.roll("kettledrum", -12, m.throws + lasts * 0.45, m.hush, [0.1, 1.1]);
-  // (The fuse: from two strokes a beat to eight.)
-  for (let at = m.throws + 0.24, every = 0.24; at < m.hush; at += every) {
+  // The fuse, faster and faster, until its ticks are a drum.
+  const drums = m.throws + lasts * 0.45;
+  o.roll("kettledrum", -12, drums, m.hush, [0.1, 1.1]);
+  for (let at = m.throws + 0.24, every = 0.24; at < drums; at += every) {
     o.play("tick", { at, high: 31, for: 0.05, loud: 1.1 });
     every = Math.max(0.055, every * 0.87);
   }

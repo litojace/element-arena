@@ -1,6 +1,8 @@
 /** The moments of the picture the two pushes are scored to: from the grab to
  *  the flour, and from the leap to the blast. In seconds of the piece. */
 
+import type { Stretch } from "../../engine/scene";
+
 /** Every danger comes with one of these; the score never counts seconds. */
 export const FIRST_PUSH = [
   "grabs", // Cindrake has the box, and is off
@@ -36,6 +38,14 @@ export type Marks<Name extends string = string> = Readonly<
 >;
 export type FirstPush = Marks<(typeof FIRST_PUSH)[number]>;
 export type SecondPush = Marks<(typeof SECOND_PUSH)[number]>;
+
+/** Where nobody plays in the second push: "Which one?" stands bare, Mossloth's
+ *  arm has all to itself, and there is a breath before the blast. */
+export const silencesOf = (m: SecondPush): Stretch[] => [
+  { from: m.whichOne, to: m.heels },
+  { from: m.tooLate, to: m.tooLate },
+  { from: m.hush, to: m.bursts },
+];
 
 /** The same marks, if every one is there and each comes after the last. */
 export function inOrder<Name extends string>(
