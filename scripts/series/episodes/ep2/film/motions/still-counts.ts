@@ -4,7 +4,7 @@ import { IN_ITS_ARMS } from "../../cast/pyranda-poses";
 import { IN_THE_WOOD, middleOfStuck } from "../../cast/spoon";
 import { both, FRONT, posesOf, SIDE } from "../../../../engine/arm-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
-import { bows, earsBack, leansBack, tilts } from "../../cast/leaning";
+import { bows, leansBack, tilts } from "../../cast/leaning";
 import { FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
 import type { Bones } from "../../../../engine/skeleton";
 import type { Place } from "../../kitchen/lens";
@@ -478,7 +478,8 @@ const sinks: Motion = {
                   4,
                   ease(t, SEES_IT, SEES_IT + 0.14),
                 );
-                earsBack(s, 0.5 * ease(t, SEES_IT, SEES_IT + 0.14));
+                // (All of its head in one, ears too.)
+                tilts(s, 5 * ease(t, SEES_IT, SEES_IT + 0.25));
               },
             },
       cindrake: t < SETS_OFF.up ? turnsAway(t) : setsOff(t, lasts),
