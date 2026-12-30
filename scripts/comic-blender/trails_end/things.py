@@ -138,8 +138,8 @@ def field_gate(wide, tall=0.46, seed=1):
 
 
 def sheep(seed=1, grazing=False):
-    """A woolly sheep in profile, facing right: curls all over, a dark-nosed
-    cream face, four short legs under it."""
+    """A woolly sheep in profile, facing right: curls all over, a pale muzzle
+    on a tan face, two ears, four short legs under it."""
     s = Shape("sheep", seed)
     r = s.rnd
     wool = hue("#fbf1dd", second="#e8d8bd", mottle=0.08, grain=34, bump=0.5, worn=0, vary=0.03)
@@ -160,9 +160,16 @@ def sheep(seed=1, grazing=False):
     for i in range(6):
         s.ball((hx - 0.045 + 0.018 * i * 0.6, 0.03 * math.sin(i * 2.1), hz + 0.060), 0.030, n=1)
     s.use(face)
-    for sy in (-1, 1):
-        s.ball((hx - 0.045, sy * 0.075, hz + 0.022), 0.026, (0.7, 1.5, 0.55), 2)
-    s.use(hoof).ball((hx + 0.025, -0.052, hz + 0.018), 0.0095, n=1)
+    for sy in (-1, 1):  # both ears stand out sideways, the far one seen over the brow
+        s.ball((hx - 0.050 + (0.012 if sy > 0 else 0), sy * 0.082, hz + 0.034 + (0.022 if sy > 0 else 0)), 0.034, (0.7, 1.5, 0.55), 2)
+    s.use(hue("#f0d3b4", worn=0, mottle=0)).ball((hx + (0.062 if not grazing else 0.022), 0, hz - (0.018 if not grazing else 0.062)), 0.042, (0.9, 0.95, 0.8), 3)  # its pale muzzle
+    ink, gleam = hue("#3a2a26", rough=0.3, worn=0), hue("#fffaf0", worn=0, mottle=0)
+    ex, ez = (hx + 0.022, hz + 0.020) if not grazing else (hx - 0.012, hz + 0.022)
+    s.use(ink).ball((ex, -0.054, ez), 0.0165, (1, 0.5, 1.15), 2)
+    s.use(gleam).ball((ex + 0.005, -0.0625, ez + 0.007), 0.0055, n=1)
+    mx, mz = (hx + 0.082, hz - 0.012) if not grazing else (hx + 0.034, hz - 0.080)
+    s.use(ink).ball((mx, -0.028, mz), 0.0075, n=1)
+    s.tube([(mx - 0.004, -0.030, mz - 0.018), (mx - 0.018, -0.037, mz - 0.024), (mx - 0.032, -0.037, mz - 0.019)], 0.0035, 5)
     return s.mesh()
 
 
