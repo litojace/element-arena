@@ -124,12 +124,12 @@ def nibbled(x, y, short, camera):
     return left
 
 
-def sow(camera, ground, short=(), seed=31, count=420_000, placed=None, reach=54.2):
+def sow(camera, ground, short=(), seed=31, count=420_000, placed=None, near=4.2, reach=54.2):
     """Clumps of grass where the ground lets them stand. `placed` is the
-    camera `short` is measured in, when this one is another; none grows
-    further away than `reach`."""
+    camera `short` is measured in, when this one is another; it
+    grows from `near` to `reach` away."""
     r = np.random.default_rng(seed)
-    away = 4.2 + (reach - 4.2) * r.random(count) ** 2.4
+    away = near + (reach - near) * r.random(count) ** 2.4
     x, y = (v[None] for v in camera.spot(r.uniform(-100, 3700, count), away))  # one row of points
     k = ground.Lie(x, y)
     paint, bare = ground.colours(x, y, k)
