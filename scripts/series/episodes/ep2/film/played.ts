@@ -7,6 +7,7 @@ import { leftInBeam } from "../shots/spoon-in-beam";
 import { lives, saidBy } from "./life";
 import { captionsOf, linesIn } from "./lines";
 import { momentAt } from "./moment";
+import { goneBefore } from "./uncut";
 import { changed, nearer, type Motion } from "./motion";
 
 const NEARS = 0.03;
@@ -30,6 +31,7 @@ export function played(
 ): Clip {
   const lines = linesIn(timed);
   return {
+    goneBefore: goneBefore(timed.number),
     ...{ seconds: timed.lasts, cast: shot.cast, cuts: shot.cuts },
     faces: facesFor(shot, motion),
     words: [

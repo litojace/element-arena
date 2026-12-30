@@ -8,6 +8,7 @@ import { bows, leansBack, tilts } from "../../cast/leaning";
 import { floor, MOSSLOTH } from "../../kitchen-map";
 import { KNOCKS_AT, KNOCKS_NEAR } from "../../shots/last-door";
 import type { Motion } from "../motion";
+import { crouchesToLeap, standsAlone } from "./over-the-box";
 import { armsThrough, wavers, walks, winksAt } from "../moves";
 
 const delivers: Motion = {
@@ -292,15 +293,18 @@ const knocks: Motion = {
         0,
       ),
       startled = t > KNOCKS_AT[0] + 0.06,
+      starts = ease(t, KNOCKS_AT[0] + 0.02, KNOCKS_AT[0] + 0.14),
       cindrake = still("cindrake");
     return {
       cindrake: {
         stares: true,
         box: { ...(cindrake.box as HeldBox), knocked: { side: "right", out } },
         ...(startled ? {} : { mood: "determined", mouth: "forced" }),
+        // (Its flame as high as in 21, until it starts.)
+        flame: mix(1, cindrake.flame!, starts),
         act(s) {
           s.move(-0.35 * out, 0);
-          if (!startled) bows(s, 4);
+          bows(s, 4 * (1 - starts));
         },
       } satisfies Partial<Actor>,
       mossloth: {
@@ -322,10 +326,12 @@ const knocks: Motion = {
 /** (From where 22 leaves it: there is no cut.) */
 const sinksToIt: Motion = {
   nears: KNOCKS_NEAR,
-  who: ({ t }) => ({
-    cindrake: {
+  who: (m) => ({
+    cindrake: crouchesToLeap(m.t - m.lasts) ?? {
+      // (Its jaw stays down from the fright until it speaks.)
+      whenQuiet: m.t < m.says(0) ? "small" : "shut",
       act(s) {
-        const far = 1 - ease(t, 0.1, 0.6);
+        const far = 1 - ease(m.t, 0.1, 0.6);
         bows(s, -16 * far);
         s.squash(1 - 0.03 * far, 1 + 0.053 * far);
       },
@@ -333,6 +339,8 @@ const sinksToIt: Motion = {
     mossloth: { stares: true },
     voltkit: { stares: true },
   }),
+  scene: standsAlone,
+  faces: { cindrake: [{ mood: "determined" }] },
 };
 
 export const LAST_DOOR_MOVES: Readonly<Record<number, Motion>> = {

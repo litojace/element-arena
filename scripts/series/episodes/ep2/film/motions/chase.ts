@@ -11,24 +11,16 @@ import {
 } from "../../../../engine/arm-poses";
 import type { ArmPose } from "../../../../engine/arms";
 import type { TailPose } from "../../../../engine/tail-chain";
-import { tuckedLegs } from "../../../../engine/legs";
-import {
-  movedTail,
-  tailBetween,
-  tailThrough,
-} from "../../../../engine/tail-moves";
+import { movedTail, tailThrough } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix, unsure } from "../../../../engine/time";
-import { CINDRAKE_WITH_THE_BOX } from "../../cast/cindrake-box-poses";
 import { poseIn } from "../../cast/line-pose";
-import { turnedRound } from "../../cast/turned-round";
 import { bows, leansBack, tilts } from "../../cast/leaning";
 import { ONE_NUT, PYRANDA_LINES } from "../../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../../cast/voltkit-poses";
 import {
   BAG,
   BENCH,
-  BOX_FIRST,
   floor,
   LONE_NUT,
   MOSSLOTH,
@@ -38,114 +30,13 @@ import {
 import type { Place } from "../../kitchen/lens";
 import { drawNutTrail } from "../../kitchen/nut-trail";
 import { theShot } from "../../plan/timed";
-import { LEANS_FROM } from "../../shots/last-door";
 import { lobbedNut, NUT_FLIES, nutOverThem, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
 import { pushedThings } from "../../shots/over-flour";
-import { nearer, type Change, type Motion } from "../motion";
+import { type Change, type Motion } from "../motion";
+import { bolts } from "./over-the-box";
 import { armsThrough, wavers, since, trucked, walks, winksAt } from "../moves";
-
-/** Shot 24: from the box's oven side over its lid to the door side, a grab, and
- *  off. It turns round over the lid. */
-const LEAPS = { crouch: 0.16, lands: 0.44, high: 0.62 } as const,
-  GRABS = { off: 0.49 } as const,
-  BOLTS = { from: 2.5, to: 1.52, end: 1.6 } as const,
-  /** The picture goes back with it, so that the leap has room. */
-  GOES_BACK = { to: 0.88, by: 0.42 } as const,
-  /** Its arms as they lay over the box, and the spoon in its fist. */
-  LEANED = turnedRound(poseIn(CINDRAKE_WITH_THE_BOX, 23));
-/** One blink, and it isn't afraid any more. */
-const WAKES = 0.06;
-/** In the middle of the leap, behind a blink. */
-const TURNS_OVER_IT = (LEAPS.crouch + LEAPS.lands) / 2;
-const bolts: Motion = {
-  nears: 0,
-  who({ t }, still) {
-    const it = still("cindrake"),
-      runs = walks(
-        "cindrake",
-        {
-          ...{ ...BOLTS, start: GRABS.off, facing: "left" },
-          ...{ pace: "run", ramp: 0.25 },
-        },
-        t,
-      ),
-      over = clamp((t - LEAPS.crouch) / (LEAPS.lands - LEAPS.crouch)),
-      ready = ease(t, 0, LEAPS.crouch),
-      crouches = bump(t, 0, LEAPS.crouch + 0.06),
-      grabs = bump(t, LEAPS.lands - 0.03, GRABS.off + 0.1);
-    return {
-      cindrake:
-        t < LEAPS.lands
-          ? {
-              ...{ anew: true, stares: true, box: undefined },
-              flame: mix(LEANED.flame!, it.flame!, ready),
-              // (It is angry again when its eyes open.)
-              ...(t < WAKES ? { mood: LEANED.mood, mouth: LEANED.mouth } : {}),
-              tail: tailBetween(
-                tailOf("cindrake", "rests"),
-                TAILS.streams,
-                ready,
-              ),
-              facing: over < 0.5 ? "right" : "left",
-              at: {
-                ...it.at,
-                x: mix(LEANS_FROM.x, BOLTS.from, over),
-                y: it.at.y + 0.06 * ready,
-              },
-              lifted: LEAPS.high * 4 * over * (1 - over),
-              legs: over > 0 ? tuckedLegs(over < 0.5 ? "right" : "left") : [],
-              arms: armsThrough(
-                [
-                  { at: -1, arms: LEANED.arms! },
-                  {
-                    ...{ at: 0, over: LEAPS.crouch },
-                    arms: both(SIDE.farReaches, SIDE.reaches),
-                  },
-                ],
-                t,
-              ),
-              // (In the paw toward us, whichever way it looks; it swings round
-              //  under its paw, not past its face.)
-              spoon: {
-                arm: "armR",
-                turn:
-                  over < 0.5 ? mix(LEANED.spoon!.turn, 60 - 360, ready) : -60,
-              },
-              act(s) {
-                s.shut(winksAt(t, [WAKES, TURNS_OVER_IT]));
-                // (From how 23 left it: there is no cut.)
-                s.squash(
-                  1 + 0.03 * (1 - ready) + 0.1 * crouches,
-                  1 - 0.05 * (1 - ready) - 0.14 * crouches,
-                );
-                bows(s, 12 * (1 - ready));
-                leansBack(
-                  s,
-                  over > 0 ? -16 * (1 - 2 * over) : mix(-4, -16, ready),
-                );
-              },
-            }
-          : {
-              ...{ stares: true, legs: runs.legs },
-              at: { ...it.at, x: runs.along },
-              act(s) {
-                s.squash(1 + 0.08 * grabs, 1 - 0.1 * grabs);
-                s.move(0, -0.4 * Math.abs(Math.sin(t * 16)) * runs.goes);
-              },
-            },
-    };
-  },
-  scene: ({ t }, still, { box }) => ({
-    lens: nearer(
-      trucked(still.lens, -0.55 * ease(t, 0.3, 1.5)),
-      mix(1, GOES_BACK.to, ease(t, 0, GOES_BACK.by)),
-    ),
-    things: t < LEAPS.lands ? [box(9, onBench(BOX_FIRST.x))] : [],
-  }),
-  faces: { cindrake: [{ mood: LEANED.mood! }] },
-};
 
 /** Runs with the box; Voltkit runs into the picture behind it, and leaps for the box, arms out:
  *  one short leap at life's speed. It is late: down on both feet, one stumbling

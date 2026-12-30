@@ -7,6 +7,7 @@ import type { Mouth } from "../../../engine/talking-heads";
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import type { Actor } from "../cast/actors";
 import type { Moment } from "./moment";
+import { goneBefore } from "./uncut";
 
 /** Each one's own breath: how quick, how deep, and how far its tail goes. */
 const OWN: Partial<
@@ -51,6 +52,7 @@ export function saidBy(it: Actor, { t, speaks }: Moment) {
 
 export function lives(it: Actor, shot: number, moment: Moment): Actor {
   const { t, lasts, lines } = moment,
+    breathes = goneBefore(shot) + t,
     own = OWN[it.id];
   if (!own) throw new Error(`Shot ${shot}: nobody told how ${it.id} breathes`);
   const hasLine = lines.some(({ who }) => who === it.id),
@@ -65,14 +67,14 @@ export function lives(it: Actor, shot: number, moment: Moment): Actor {
     mouth: saidBy(it, moment) ?? quiet,
     sways: it.sways ?? {
       ...{
-        t,
+        t: breathes,
         by: (then) =>
           own.tail * Math.sin(then * 1.7 + it.id.length) - (own.low ?? 0),
       },
     },
     act(s) {
       it.act?.(s);
-      alive(s, t + it.id.length, own.pace, own.deep);
+      alive(s, breathes + it.id.length, own.pace, own.deep);
       s.p.head.y -= 1.3 * talks;
       s.p.head.rotation += s.side * 0.025 * talks * Math.sin(t * 7.3);
       s.squash(1 - 0.012 * talks, 1 + 0.016 * talks);

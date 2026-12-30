@@ -27,15 +27,6 @@
     "yes": "2026-12-30"
   },
   {
-    "scene": 4,
-    "commit": "436e8112085148d5d2d6a9c0514953beb53cadca",
-    "video": "scene-04.mp4",
-    "frames": 371,
-    "plan": "6a922b9f4e094754",
-    "sha256": "ccfa3b7b08a7698550fbcc24a690fe405a25a63b0b0bb6bd72081a0b94dacd7a",
-    "yes": "2026-12-30"
-  },
-  {
     "scene": 5,
     "commit": "b10f4cf7dedfc650c91d7b3d44ae52466637307e",
     "video": "scene-05.mp4",

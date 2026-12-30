@@ -66,18 +66,19 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     };
   let last: number | undefined,
     scarfAt = 0;
-  const { tails } = actors.studio;
+  const { tails } = actors.studio,
+    { goneBefore = 0 } = clip;
   /** The room and who is in it at `t`, one frame after the other. */
   function stands(t: number) {
     const shown = clip.shows(t, ready);
     // (Come to rest in its first pose; after a cut, in the new one.)
     const cut = clip.cuts?.some((at) => (last ?? 0) < at && at <= t);
-    if (last === undefined || cut) actors.settle(shown.actors);
+    if (last === undefined || cut) actors.settle(shown.actors, goneBefore);
     const since = last === undefined || cut ? 0 : t - last;
     last = t;
-    actors.studio.now = t;
+    actors.studio.now = goneBefore + t;
     tails!.drawn.length = 0;
-    const picture = stage.picture(shown, since, t);
+    const picture = stage.picture(shown, since, goneBefore + t);
     actors.goesOn(since);
     return { ...picture, shown };
   }

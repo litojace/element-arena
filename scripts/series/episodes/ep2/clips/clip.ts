@@ -67,6 +67,9 @@ export interface Clip {
   seconds: number;
   cast: readonly CharacterId[];
   faces: FaceTable;
+  /** So many seconds of the same view went before it, with no cut: what burns
+   *  and swings by itself goes on from there. */
+  goneBefore?: number;
   /** Seconds at which the picture cuts: nothing swings on over them. */
   cuts?: readonly number[];
   shows(t: number, ready: Ready): Shown;

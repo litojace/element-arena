@@ -384,10 +384,12 @@ export async function createActors(
           ),
         ].filter((fault) => fault !== undefined);
       }),
-    /** Bring all to rest in a pose, for a still. */
-    settle(actors: readonly Actor[]) {
-      const pose = posing(actors);
-      for (let i = 0; i < RUN_UP; i++) figures.pose((clock += 1 / FPS), pose);
+    /** Bring all to rest in a pose, for a still; `more` seconds of it, where
+     *  their flames go on from a shot before. */
+    settle(actors: readonly Actor[], more = 0) {
+      const pose = posing(actors),
+        frames = RUN_UP + Math.round(more * FPS);
+      for (let i = 0; i < frames; i++) figures.pose((clock += 1 / FPS), pose);
     },
     /** So many seconds have passed for all of them. */
     goesOn(seconds: number) {
