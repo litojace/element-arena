@@ -120,6 +120,8 @@ const takesItsHat = (): Actor =>
     before: [armOver("armR", { solid: true })],
     act: (s) => tilts(s, -8),
   });
+/** With its hat on, clear of the box: outside the picture in 59. */
+const STEPS_BACK = { ...P, x: P.x - 0.19 } as const;
 /** Glacelle hangs so high over the ice. */
 const FLOATS = 0.2;
 
@@ -132,7 +134,7 @@ const overTheSandwich = (more: Partial<Actor>) =>
  *  Pyranda's nose.) */
 const stretches = (more: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "down" },
-  at: { x: P.x - 0.67, y: P.y - 1.1, up: 0 },
+  at: { x: P.x - 0.82, y: P.y - 1.1, up: 0 },
   ...{ arms: both(FRONT.up), without: ["tail"] },
   ...more,
 });
@@ -152,14 +154,14 @@ export const GOOD_MORNING: readonly LakeShot[] = [
     // Mitt, ice, sucker.
     shot: 55,
     lens: facing(25.32, 1.5, { y: MIDDLE.y, feet: 960, down: 20 }),
-    staged: () => {
+    staged: (props) => {
       const set = stands(20);
       return {
         ...set,
         melted: WINDOW,
         overMirror: armAgainstIce(MITT_ON_ICE),
-        who: [sleepsSitting()],
-        things: set.things,
+        who: [voltkitAsleep(), sleepsSitting()],
+        things: [...set.things, hatLies(props.bobbleHat)(HAT_AT)],
         mirrors: 0.18,
       };
     },
@@ -224,7 +226,7 @@ export const GOOD_MORNING: readonly LakeShot[] = [
           },
         }),
         inItsHat({
-          ...{ says: "half", at: { ...P, x: P.x - 0.06 } },
+          ...{ says: "half", at: STEPS_BACK },
         }),
         mosslothSunk(),
       ],
@@ -238,7 +240,7 @@ export const GOOD_MORNING: readonly LakeShot[] = [
       ...afterwards(props, ABOVE),
       who: [
         stretches({ mouth: "shut", act: (s) => s.shut(1) }),
-        inItsHat({ facing: "left", tail: TAILS.pleased }),
+        inItsHat({ facing: "left", at: STEPS_BACK, tail: TAILS.pleased }),
         overTheSandwich({ says: "half" }),
       ],
       things: [
@@ -250,7 +252,7 @@ export const GOOD_MORNING: readonly LakeShot[] = [
   {
     // THE CLUE: nobody looks at it.
     shot: 59,
-    lens: facing(26.38, 1.75, { y: MIDDLE.y, feet: 1150, down: ABOVE }),
+    lens: facing(26.45, 1.75, { y: MIDDLE.y, feet: 1150, down: ABOVE }),
     staged: () => ({
       ...morning(ABOVE),
       who: [
@@ -276,7 +278,7 @@ export const GOOD_MORNING: readonly LakeShot[] = [
         who: [
           stretches({ says: "wide", act: undefined }),
           inItsHat({
-            ...{ facing: "left", tail: TAILS.pleased },
+            ...{ facing: "left", at: STEPS_BACK, tail: TAILS.pleased },
             ...{ mood: "happy", says: "wide" },
           }),
           mosslothSunk(),

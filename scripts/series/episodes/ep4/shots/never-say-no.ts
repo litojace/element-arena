@@ -65,7 +65,9 @@ const MILK = milkIce({ x: MIDDLE.x + 0.3, y: MIDDLE.y, wide: 2.7, deep: 2.2 });
 /** Before the box's left end, and Glacelle on the other side of the fire. */
 const P = { x: MIDDLE.x - 0.94, y: MIDDLE.y + 0.12, up: 0 } as const,
   FIRE = { x: P.x - 0.42, y: P.y + 0.16, up: 0 } as const,
-  G = { x: P.x - 1.08, y: MIDDLE.y, up: 0.16 } as const;
+  G = { x: P.x - 1.76, y: MIDDLE.y, up: 0.16 } as const;
+/** Where Voltkit steps back to as it lets go of the rope. */
+const LET_GO = { x: MIDDLE.x + 1.75, y: MIDDLE.y, up: 0 } as const;
 const LOW_FIRE = { high: 0.3, seed: 7 } as const;
 const stands = (above = ABOVE) => {
   const at = { ...HERE, seen: { view: { above } } },
@@ -116,7 +118,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
   },
   {
     shot: 39,
-    lens: facing(25.86, 4.7, { y: MIDDLE.y, feet: 1110, down: ABOVE }),
+    lens: facing(25.55, 5.3, { y: MIDDLE.y, feet: 1110, down: ABOVE }),
     staged: () => {
       return {
         box: boxStands(STANDS).box,
@@ -134,12 +136,16 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
   },
   {
     shot: 40,
-    lens: facing(27.12, 1.5, { y: MIDDLE.y, feet: 1180, down: ABOVE }),
+    lens: facing(LET_GO.x - 0.02, 1.5, {
+      y: MIDDLE.y,
+      feet: 1180,
+      down: ABOVE,
+    }),
     staged: () => ({
       who: [
         {
           ...{ id: "voltkit", facing: "left", tail: TAILS.low },
-          ...{ at: { x: 27.14, y: MIDDLE.y, up: 0 }, says: "half" },
+          ...{ at: LET_GO, says: "half" },
           ...{ before: REEDS_IN.left, arms: walks("voltkit", 0.5).arms },
         },
       ],

@@ -257,7 +257,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
   {
     // Glacelle never left; Mossloth sinks forward behind them.
     shot: 51,
-    lens: facing(25.86, 2.44, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
+    lens: facing(25.86, 2.8, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
     staged: (props) => {
       const set = setOf(props, { frost: 0, melted: WINDOW });
       return {
@@ -268,7 +268,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
           }),
           glacelle({
             ...{ facing: "left", says: "half", gaze: "down" },
-            at: { x: MIDDLE.x - 0.12, y: MIDDLE.y - 0.75, up: 0.72 },
+            at: { x: MIDDLE.x - 0.12, y: MIDDLE.y - 0.75, up: 1.2 },
           }),
           sits({ mood: "gentle", without: ["flame"], gaze: "up" }),
           // (Halfway down: it slides all through the shot.)

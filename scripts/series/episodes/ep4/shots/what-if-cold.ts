@@ -19,7 +19,9 @@ import {
   FROM_ITS_END,
   glacelle,
   OPEN,
+  PYRANDA,
   SET_DOWN,
+  STEPPED_BACK,
 } from "./last-door";
 import type { LakeShot } from "./shot";
 import { walks } from "./walking";
@@ -37,12 +39,12 @@ const breath =
   ];
 /** From 25 on: Voltkit, the box, Pyranda, Glacelle, and Mossloth, who has
  *  come round behind them and sleeps on its feet. */
-const ROW = { voltkit: 12.5, pyranda: 13.55, glacelle: 14.72, mossloth: 15.62 };
+const ROW = { pyranda: 13.55, glacelle: 14.72, mossloth: 15.62 };
 const AT_THE_BOX = { ...boxStands(SET_DOWN), ...OPEN };
 const looksOn = (hat: LakeProps["hat"], more: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "right", tail: TAILS.stiff, mouth: "small" },
   // (A step back from the cold: the box has room to shoot by before it.)
-  at: { x: ROW.voltkit, y: BEFORE - 0.5, up: 0 },
+  at: { ...STEPPED_BACK, y: BEFORE - 0.5 },
   before: [hat.right],
   ...more,
 });
@@ -102,26 +104,27 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   },
   {
     shot: 24,
-    lens: facing(12.06, 1.32, { y: BEFORE, feet: 1090, down: ABOVE }),
-    staged: ({ bagOnIce }) => ({
+    lens: facing(11.65, 2.05, { y: BEFORE, feet: 1090, down: ABOVE }),
+    staged: ({ bagOnIce, hat }) => ({
       ...OPEN,
       who: [
+        looksOn(hat, {}),
         {
           ...{ id: "pyranda", facing: "right", tail: TAILS.stiff },
-          ...{ at: { x: 12.02, y: BEFORE, up: 0 } },
+          ...{ at: PYRANDA },
           ...{ mood: "worried", mouth: "small" },
           arms: both({ upper: 40, fore: 96 }, { upper: 14, fore: 92 }),
           act: (s) => leansBack(s, -3),
         },
       ],
-      things: [bagOnIce({ x: 12.36, y: BEFORE + 0.14, up: 0 }, 3)],
+      things: [bagOnIce({ x: PYRANDA.x + 0.34, y: BEFORE + 0.14, up: 0 }, 3)],
     }),
   },
   {
     // (Only the three of them: Glacelle and Mossloth are out of it to the
     // right.)
     shot: 25,
-    lens: facing(13.05, 2.3, { y: BEFORE, feet: 1100, down: ABOVE }),
+    lens: facing(12.9, 2.75, { y: BEFORE, feet: 1100, down: ABOVE }),
     staged: ({ hat, iceBlock }) => ({
       ...AT_THE_BOX,
       who: [
@@ -157,10 +160,10 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   },
   {
     shot: 27,
-    lens: facing(13.52, 4.9, { y: BEFORE, feet: 1060, down: ABOVE }),
+    lens: facing(13.25, 5.75, { y: BEFORE, feet: 1060, down: ABOVE }),
     staged: ({ hat, iceBlock }) => {
       const away = {
-        ...{ x: 11.72, y: BEFORE + 0.5, up: 0 },
+        ...{ x: 11.15, y: BEFORE + 0.5, up: 0 },
         ...{ seen: { view: { turn: 38, above: ABOVE } } },
       };
       const far = frostedBox(away, 0.4);

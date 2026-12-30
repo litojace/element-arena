@@ -42,6 +42,8 @@ export const SET_DOWN = {
 } as const;
 /** At its left end, where Voltkit can lift it: both mitts under the rim. */
 const AT_ITS_END = { ...V, x: SET_DOWN.x - 0.5 } as const;
+/** And a step back from it, from shot 20 on. */
+export const STEPPED_BACK = { ...V, x: 12.1 } as const;
 const DOORWAY = { x: DOOR.x, y: DOOR.y - 0.12, up: 0.16 } as const;
 /** A picture that begins a tenth of a box left of it: nothing says that
  *  Voltkit, who is just out of it there, is gone. */
@@ -90,26 +92,28 @@ const blockStands =
 /** Where Glacelle has pushed it back to, from the end of shot 21 on. */
 export const blockInDoorway = (iceBlock: LakeProps["iceBlock"]) =>
   blockStands(iceBlock, { x: DOOR.x, y: DOOR.y - 0.1, up: 0 });
+/** Clear of whoever stands at the box: outside the nearer pictures. */
+export const PYRANDA = { x: 11.25, y: BEFORE, up: 0 } as const;
 const inLine = (
   { bag }: LakeProps,
   { looksDown = false } = {},
 ): readonly Actor[] => [
   {
     ...{ id: "mossloth", facing: "right", leaves: true, mouth: "shut" },
-    at: { x: 11.1, y: BEFORE - 0.05, up: 0 },
+    at: { x: 10.4, y: BEFORE - 0.05, up: 0 },
     gaze: looksDown ? "down" : undefined,
     act: (s) => leansBack(s, looksDown ? -9 : 0),
   },
   {
     ...{ id: "pyranda", facing: "right", arms: HUGS_BAG, hugs: bag.walking },
-    ...{ at: { x: 12.02, y: BEFORE, up: 0 }, tail: TAILS.stiff },
+    ...{ at: PYRANDA, tail: TAILS.stiff },
     ...{ mood: looksDown ? "ashamed" : "worried", mouth: "shut" },
     gaze: looksDown ? "down" : undefined,
     act: (s) => leansBack(s, looksDown ? -9 : 0),
   },
 ];
 /** All of them, the door at the right. */
-const ALL = facing(12.6, 3.95, { y: BEFORE, feet: 1235, down: FAR_OFF });
+const ALL = facing(12.38, 4.9, { y: BEFORE, feet: 1235, down: FAR_OFF });
 /** Voltkit, the box and the doorway. */
 const AT_THE_DOOR = facing(13.38, 2.3, {
   ...{ y: BEFORE, feet: 1170, down: ABOVE },
@@ -220,14 +224,14 @@ export const LAST_DOOR: readonly LakeShot[] = [
   {
     shot: 20,
     // (From low by the box, all of them against the mountains.)
-    lens: facing(13.2, 2.62, { y: BEFORE, feet: 1215, down: 1 }),
+    lens: facing(13.1, 2.95, { y: BEFORE, feet: 1215, down: 1 }),
     staged: ({ hat }) => ({
       ...OPEN,
       ...boxStands({ ...SET_DOWN, seen: { view: { above: 1 } } }),
       who: [
         {
           ...{ id: "voltkit", facing: "right", tail: TAILS.pleased },
-          ...{ at: { ...V, x: 12.44 }, mouth: "shut" },
+          ...{ at: STEPPED_BACK, mouth: "shut" },
           before: [hat.right],
         },
         glacelle({
@@ -261,13 +265,13 @@ export const LAST_DOOR: readonly LakeShot[] = [
   },
   {
     shot: 22,
-    lens: facing(12.675, 1.95, { y: BEFORE, feet: 1130, down: 5 }),
+    lens: facing(12.65, 2, { y: BEFORE, feet: 1130, down: 5 }),
     staged: ({ hat }) => ({
       ...{ ...OPEN, ...boxStands({ ...SET_DOWN, seen: {} }) },
       who: [
         {
           ...{ id: "voltkit", facing: "right", tail: TAILS.counters },
-          ...{ at: { ...V, x: 12.36 }, says: "wide", before: [hat.right] },
+          ...{ at: STEPPED_BACK, says: "wide", before: [hat.right] },
           arms: both({ upper: 70, fore: 92 }, { upper: 58, fore: 80 }),
           act: (s) => leansBack(s, -8),
         },

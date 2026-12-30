@@ -12,14 +12,15 @@ import type { LakeShot } from "./shot";
 import { ALONE, MIRROR, seesEightArms } from "./mirror";
 import { BACK_ON_LID, HUGS_BAG, toeOut, walks } from "./walking";
 
-const VOLTKIT = { x: 0.2, y: 0, up: 0 } as const;
+/** Where Voltkit stops with the box, and stays. */
+const VOLTKIT = { x: 0.62, y: 0, up: 0 } as const;
 
 /** Shots 4 and 5 are one camera: nothing jumps over the cut. */
 const FIRST_STEPS = facing(0.5, 3, { feet: 1080, down: 5 });
 /** From 4 on, as the desk measured it (ep4-stop): upright at the box's left
  *  end, its mitt on the rope's bow at the near corner. */
 const holdsItBack = (hat: LakeProps["hat"]): Actor => ({
-  ...{ id: "voltkit", facing: "down", at: { x: 0.62, y: 0, up: 0 } },
+  ...{ id: "voltkit", facing: "down", at: VOLTKIT },
   ...{ mouth: "agape", tail: TAILS.pleased },
   arms: [arm("armL", FRONT.hangs), arm("armR", { upper: 74, fore: 128 })],
   box: { x: 50, up: 0 },
@@ -27,7 +28,7 @@ const holdsItBack = (hat: LakeProps["hat"]): Actor => ({
 });
 /** It turns to whoever comes after it, a mitt behind it on the lid. */
 const waitsAtIt = (hat: LakeProps["hat"]): Actor => ({
-  ...{ id: "voltkit", facing: "left", at: { x: 0.62, y: 0, up: 0 } },
+  ...{ id: "voltkit", facing: "left", at: VOLTKIT },
   ...{ mouth: "shut", tail: TAILS.pleased, box: { x: 50, up: 0 } },
   arms: [arm("armL", SIDE.farHangs), arm("armR", BACK_ON_LID)],
   before: [looseRope(50), hat.left],

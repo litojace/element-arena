@@ -68,14 +68,14 @@ export const EIGHT_ARMS: readonly LakeShot[] = [
   },
   {
     shot: 8,
-    lens: facing(7.72, 2.36, { feet: 1130, down: 5 }),
-    staged: (props) => ({ who: inARow(props, 8.02, { ...ROW, ahead: 1.22 }) }),
+    lens: facing(7.6, 2.5, { feet: 1130, down: 5 }),
+    staged: (props) => ({ who: inARow(props, 7.8, { ...ROW, ahead: 1.5 }) }),
   },
   {
     shot: 9,
-    lens: facing(8.8, 2.1, { feet: 1010, down: 5 }),
+    lens: facing(9.64, 2.1, { feet: 1010, down: 5 }),
     staged: ({ hat }) => ({
-      who: [{ ...pushes(hat, 8.56, 0.7), says: "wide" }],
+      who: [{ ...pushes(hat, 9.4, 0.7), says: "wide" }],
     }),
   },
   {
@@ -118,18 +118,18 @@ export const EIGHT_ARMS: readonly LakeShot[] = [
   },
   {
     shot: 12,
-    lens: facing(8.66, 2.3, { feet: 900, down: 8 }),
+    lens: facing(9.63, 2.3, { feet: 900, down: 8 }),
     staged: ({ hat }) => ({
-      ...boxStands({ x: 9.42, y: 0, up: 0 }),
+      ...boxStands({ x: 10.3, y: 0, up: 0 }),
       who: [
         {
           ...{ id: "mossloth", facing: "right", leaves: true, mouth: "shut" },
-          at: { x: 9.52, y: -1.3, up: 0 },
+          at: { x: 10.45, y: -1.3, up: 0 },
           ...walks("mossloth", 0.12),
           act: (s) => s.shut(1),
         },
         {
-          ...{ id: "voltkit", facing: "down", at: { x: 8.45, y: 0, up: 0 } },
+          ...{ id: "voltkit", facing: "down", at: { x: 9.37, y: 0, up: 0 } },
           ...{ mouth: "shut", tail: TAILS.pleased, before: [hat.front] },
           arms: both(FRONT.shrugs),
           act: (s) => tilts(s, 7),
@@ -138,15 +138,19 @@ export const EIGHT_ARMS: readonly LakeShot[] = [
     }),
   },
   {
+    // It runs from where its eight arms closed.
     shot: 13,
-    lens: facing(6.08, 1.96, { y: HOLE.y, feet: 1090, down: 12 }),
+    lens: facing(7, 3.8, { y: HOLE.y, feet: 1090, down: 12 }),
     staged: ({ bag }) => ({
       who: [
         {
           ...{ id: "pyranda", facing: "right", hugs: bag.walking },
           ...{ mood: "worried", tail: TAILS.streams, mouth: "small" },
           ...RUNS,
-          ...{ arms: HUGS_BAG, at: { x: 6.62, y: -1.75, up: RUNS_UP } },
+          ...{
+            arms: HUGS_BAG,
+            at: { ...ALONE, x: ALONE.x + 0.1, up: RUNS_UP },
+          },
           act: (s) => leansBack(s, -12),
         },
       ],
