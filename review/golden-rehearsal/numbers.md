@@ -1,7 +1,14 @@
-Rehearsal on golden ec506583f, cards picked as a person would, scales-final.json (base 0.81, hard 0.586), HARD_PARTY_POWER and HARD_ZONE_SCALE as in the code. Finished %, minutes with breaks.
+Rehearsal on golden 58c7230f7, cards picked as a person would, scales-final.json, hard-zones.txt (HARD_ZONE_SCALE). Finished %, minutes with breaks.
 
-- Human-like, alone: Normal 68±3 (224 climbs), 8.3 min; Hard 38±3 (224), 8.8 min.
-- Hard in zone 2 was about 17% over three runs (96 climbs). With HARD_ZONE_SCALE at 0.78/1.1 it was 77±5 (64), at 0.89/1.05 31±6 (64); 0.87/1.06 is between, not measured.
-- Parties and the other two bots were last measured with base 0.76: Normal for three 79±5, four 96±2 (56 each); Hard for two 41±5 (112), three 32±6, four 55±7 (56 each); Expert 88±3 and 49±5, Hard bot 77±4 and 34±4 (Normal and Hard, 112 each).
+| Bot        | Party | Normal              | Hard                |
+| ---------- | ----- | ------------------- | ------------------- |
+| Human-like | 1     | 69±2, 8.2 min (448) | 42±2, 8.9 min (448) |
+| Human-like | 2     | 78±4, 6.7 (112)     | 58±3, 7.0 (224)     |
+| Human-like | 3     | 79±4, 7.2 (112)     | 46±5, 8.4 (112)     |
+| Human-like | 4     | 95±2, 6.8 (112)     | 68±4, 8.1 (112)     |
+| Expert     | 1     | 81±3, 7.7 (224)     | 55±3, 8.8 (224)     |
 
-Measure all of it again on the real merge.
+Hard's parties were measured with HARD_PARTY_POWER 1, 1.05, 1.2, 1.33; being raised to 1, 1.1, 1.22, 1.43 (measuring).
+Hard bot, alone: Normal 68±3, 8.3 min (224); Hard 39±3 (224).
+
+Measure again on the real merge if golden moved past 58c7230f7.
