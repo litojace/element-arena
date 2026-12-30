@@ -31,6 +31,7 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   ...FOOTFALLS,
   // The box.
   "the box slides on marble and flour": one("box-slides", { for: all }),
+  "the box slides, farther off": one("box-slides", { for: all }),
   "the box is off, quicker and quicker": [
     { kind: "box-slides", for: 0.32, quick: 1.12 },
     { kind: "box-slides", at: 0.24, for: 0.5, quick: 1.35, db: 1.5 },
