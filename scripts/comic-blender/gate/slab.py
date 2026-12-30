@@ -24,6 +24,7 @@ def curl(s, x, z, y, r, way):
 def build(camera, look_only=False):
     s = kit.Shape("great-gate", 4)
     y = WALL + DEEP
+    s.use(props.wood(1)).box((ARCH_X, y + 0.14, HIGH / 2), (2 * HALF_WIDE, 0.08, HIGH), 0.004)  # no light between the planks
     planks = 11
     wide = 2 * HALF_WIDE / planks
     for i in range(planks):

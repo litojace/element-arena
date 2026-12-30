@@ -61,6 +61,8 @@ def build(camera, look_only=False):
         return ARCH_X - wide, ARCH_X + wide
 
     courses(w, ARCH_X - half, ARCH_X + half, 0.0, spring + half, far, block=(0.36, 0.17), cut=way_out, old=lambda x, z: 0.5)
+    behind = far + 0.10
+    w.use(mortar()).sheet([ring(half, spring, behind), ring(OUT + 0.08, OUT_SPRING, behind)], smooth=False)
     voussoirs(w, ARCH_X, OUT_SPRING, OUT, far, band=0.22, n=13, deep=0.3)
     kit.stand(w.mesh(), (0, 0, 0), index=THING)
     end = kit.Shape("arena-light", 1)

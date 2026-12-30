@@ -53,6 +53,8 @@ def fallen(r):
         if abs(x - float(middle(y))) < (2.9 if y < 13 else 1.75):
             continue
         q = float(r.uniform(0.05, 0.13) * (1.9 if r.random() < 0.12 else 1))
+        if abs(on(x + 0.3, y)[2] - on(x - 0.3, y)[2]) > 0.24 * SMALL:
+            continue  # too steep to lie on
         s.use(props.red_rock() if r.random() < 0.6 else pale).ball(tuple(np.add(on(x, y), (0, 0, q * 0.3 * SMALL))), q * SMALL, (1.25, 1, 0.85), 2, 0.5)
     for _ in range(420):
         y = float(r.uniform(4.6, 15))

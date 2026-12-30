@@ -17,7 +17,7 @@ from trails_end.things import field_stone
 from .views import RADIUS
 
 F = np.float32
-DEPTH, FOOT, RIM = 1.05, 0.80, 0.24     # how deep the bed lies, how much of the mouth's width it keeps, how wide the rim
+DEPTH, FOOT, RIM = 0.85, 0.80, 0.24     # how deep the bed lies, how much of the mouth's width it keeps, how wide the rim
 BRIM = -0.055                           # where the sea stands
 
 
@@ -31,7 +31,7 @@ def round_wall():
     s = kit.Shape("well-shaft", 66)
     narrow = lambda z: RADIUS * (1 + (1 - FOOT) * z / DEPTH)
     s.use(mortar()).lathe([(narrow(0) + 0.02, 0.0), (narrow(-DEPTH) + 0.02, -DEPTH)], 72, close=False)
-    courses, n = 9, 24
+    courses, n = 8, 24
     high = DEPTH / courses
     for j in range(courses):
         z = -(j + 0.5) * high

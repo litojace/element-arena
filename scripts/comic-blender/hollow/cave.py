@@ -76,10 +76,11 @@ def rock_wall(seen):
     n = lambda size, k, octaves=5: wn.at(x, z * 1.0 + y * 0.9, size, k, octaves)
     fold, mid, fine = wn.at(x, t * 1.6, 2.1, 31, 4), n(0.75, 32), n(0.17, 33, 3)
     ledge = wn.at(x * 0.25, z * 1.7 + fold * 1.1 + y * 0.4, 0.42, 34, 4)
-    out = (fold - 0.5) * 2.2 + (ledge - 0.5) * 0.62 + (mid - 0.5) * 0.42 + (fine - 0.5) * 0.07
+    curtain = 1 - np.abs(2 * wn.at(x, z * 0.22 + y * 0.3, 1.25, 35, 3) - 1)  # rock hanging in folds
+    out = (fold - 0.5) * 2.4 + (curtain - 0.6) * 1.5 + (ledge - 0.5) * 0.45 + (mid - 0.5) * 0.45 + (fine - 0.5) * 0.09
     y, z = y - out * (1 - 0.6 * bend), z - out * 0.42 * bend
     col = mix(DARK, DIM, smooth(0.36, 0.62, ledge * 0.6 + mid * 0.4))
-    col = mix(col, LIT, smooth(0.55, 0.72, ledge) * 0.45)
+    col = mix(col, LIT, smooth(0.55, 0.72, ledge) * 0.35 + smooth(0.75, 1.0, curtain) * 0.30)
     col = col * (0.82 + 0.36 * fine[..., None])
     me = kit.raw_mesh("cave", np.stack([x, y, z], -1).reshape(-1, 3), faces_of(x.shape), earth(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3))
     unshadowed(kit.stand(me, (0, 0, 0), index=GROUND_KIND), seen)
@@ -99,9 +100,9 @@ def stalactites(seen):
                 top = PANEL.eye + PANEL.horizon * a / PANEL.focal + 0.35
                 foot = top - 0.45 - long
                 wide = 0.055 + 0.085 * long
-                s.use(kit.hue("#8a5148", second="#5c363a", mottle=0.25, grain=10, bump=0.6, worn=0.25))
+                s.use(kit.hue("#7c4a4b", second="#553238", mottle=0.25, grain=10, bump=0.6, worn=0.25))
                 ts = np.linspace(0, 1, 15)
-                s.lathe([(max(0.004, wide * ((1 - t) ** 1.5 * 1.7 + 0.24 * (1 - t ** 4)) * (1 + 0.10 * math.sin(t * 21 + u))), top + (foot - top) * t) for t in ts], 14, (x, y, 0), wobble=0.05)
+                s.lathe([(max(0.004, wide * ((1 - t) ** 3 * 3.4 + 0.34 * (1 - t) ** 1.2 + 0.16 * (1 - t ** 4)) * (1 + 0.10 * math.sin(t * 21 + u))), top + (foot - top) * t) for t in ts], 14, (x, y, 0), wobble=0.05)
             u += step * float(r.uniform(0.55, 1.45))
     unshadowed(kit.stand(s.mesh(), (0, 0, 0), index=THING), seen)
 
@@ -171,7 +172,7 @@ def build(near):
     stalactites(not near)
     crystals(p, near)
     daylight()
-    model.sun(way=(0.6, 0.45, -0.66), energy=0.75, colour="#e9b0a0", angle=0.6)
-    model.sky("#a07a9c", 0.50)
+    model.sun(way=(0.80, 0.30, -0.52), energy=1.7, colour="#f0bba0", angle=0.35)
+    model.sky("#9a78a4", 0.42)
 
 

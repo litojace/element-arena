@@ -18,8 +18,8 @@ class OverTheRim:
     """Looks at the middle of the well's mouth from `away`, `down` radians
     below level; it shows on `row`."""
     focal: float = FOCAL
-    down: float = math.radians(58)
-    squash: float = 0.40
+    down: float = math.radians(66)
+    squash: float = 0.37
     row: float = MOUTH_ROW
 
     @property

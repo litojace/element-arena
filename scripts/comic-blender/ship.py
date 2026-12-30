@@ -7,7 +7,7 @@ import argparse
 import importlib
 import os
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 SOFT_SIZE = (1440, 360)
 
@@ -25,6 +25,18 @@ def stacked(paths, size):
         out = out.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
         for path in paths[1:]:
             out.alpha_composite(Image.open(path).convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA"))
+    return out
+
+
+def on_its_shadow(im, across, down, half, high):
+    """A prop's picture with the soft shadow it lays under itself."""
+    w, h = im.size
+    mask = Image.new("L", (w * 2, h * 2), 0)
+    ImageDraw.Draw(mask).ellipse(((across - half) * w * 2, (down - high) * h * 2, (across + half) * w * 2, (down + high) * h * 2), fill=105)
+    mask = mask.filter(ImageFilter.GaussianBlur(high * h * 0.7)).resize((w, h), Image.LANCZOS)
+    out = Image.new("RGBA", (w, h), (58, 34, 44, 0))
+    out.putalpha(mask)
+    out.alpha_composite(im)
     return out
 
 
@@ -46,6 +58,9 @@ def main():
             continue
         im = stacked(paths, size)
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
+    for name, shadow in getattr(place, "SHADOW", {}).items():
+        if name in made:
+            made[name] = on_its_shadow(made[name][0], *shadow), made[name][1]
     for name, (source, units) in place.SOFT.items():
         if source in made:
             made[name] = soften(made[source][0], units), 80
