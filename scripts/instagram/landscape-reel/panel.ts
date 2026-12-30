@@ -54,8 +54,7 @@ export const PANEL_CSS = `
 .pips { display:flex; gap:7px; margin-top:14px; }
 .pip { width:32px; height:34px; border:5px solid ${INK}; background:var(--trough) padding-box; transform:skewX(-8deg); }
 .pips b { font-family:Anton; font-weight:400; font-size:28px; line-height:34px; letter-spacing:.02em; }
-.pip.won { background-color:${PAPER}; }
-.card.wins .pip.won { background:${INK} border-box; }
+.pip.won { background-color:${token("--gold")}; }
 .out { position:absolute; right:2px; bottom:14px; font-family:Anton; font-size:36px; line-height:1.4; letter-spacing:.02em; opacity:0; }
 `;
 

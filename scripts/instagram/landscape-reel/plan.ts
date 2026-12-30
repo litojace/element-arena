@@ -82,6 +82,9 @@ export const TAKE = {
 /** How long the winner stands there after the last blow (s). */
 export const AFTER = 2;
 
+/** The winner's victory, alone (3 s), and then the podium with all four (s). */
+export const WINNER_SECONDS = 5.5;
+
 /** The filmed page, in points: an iPad's shape, small enough that the names
  * and numbers over the fighters read on a phone. */
 const SCALE = 2;

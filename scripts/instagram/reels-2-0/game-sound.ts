@@ -23,6 +23,8 @@ export const MOMENTS = {
   go: { cue: "go" },
   /** Your knockout blow. */
   knockout: { event: { kind: "hit", value: 48, ko: true } },
+  /** The round, and with it the match, is won. */
+  won: { event: { kind: "round" }, match: { roundWinner: "me" } },
 } as const;
 export type MomentName = keyof typeof MOMENTS;
 /** How long a moment's sound is kept (s). */
@@ -77,6 +79,10 @@ export function renderMoment(
   if ("cue" in moment)
     return render(page, file, snaps, [{ at: 0, id: moment.cue }]);
   const by = { id: 1, x: 800, y: 450, source: "me", target: "p2" };
-  snaps[0] = { ...still, events: [{ ...by, ...moment.event }] };
+  snaps[0] = {
+    ...still,
+    ...("match" in moment ? moment.match : {}),
+    events: [{ ...by, ...moment.event }],
+  };
   return render(page, file, snaps, []);
 }

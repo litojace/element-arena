@@ -10,7 +10,7 @@
  */
 import { test } from "@playwright/test";
 import { songFrom } from "../reels-2-0/beats";
-import { renderScene } from "../reels-2-0/game-sound";
+import { renderMoment, renderScene } from "../reels-2-0/game-sound";
 import { openSoundPage, renderSong } from "../render-sound";
 import { matchLog } from "./match-log";
 import { OUT } from "./plan";
@@ -28,4 +28,5 @@ test(`sound ${take}`, async ({ page }) => {
   // prettier-ignore
   await renderSong(page, `${OUT}/sound/${take}-song.wav`, SONG.track, from, framesOf(matchLog(take)));
   await renderScene(page, `${OUT}/sound/${take}-fight.wav`, take);
+  await renderMoment(page, `${OUT}/sound/${take}-won.wav`, "won", take);
 });

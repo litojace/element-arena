@@ -16,11 +16,13 @@ export type Take = {
   opensOn: number[];
   /** The opening's big line. */
   line: string[];
+  /** The victory from the Shop the winner wears (skins/signature). */
+  victory: string;
 };
 
 export const TAKES: Record<string, Take> = {
   /**
-   * Three are on two wins. Sunbara opens its spring four times and fights from
+   * Three are on two wins. Sunbara opens its spring three times and fights from
    * inside it; it and lumoth wear each other down to 2 % against 1 %, and
    * lumoth has the last blow. (The first take, on the canyon, was played
    * before bots learned to stay in their spring, #1950: owner, 29 Dec, "tại
@@ -38,5 +40,6 @@ export const TAKES: Record<string, Take> = {
     names: ["lil_ember", "tofu_tank", "moonpie_", "noodlecat"],
     opensOn: [1, 2],
     line: ["One round left.", "Go, tofu_tank!"],
+    victory: "festival-victory",
   },
 };

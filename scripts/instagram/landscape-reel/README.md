@@ -25,6 +25,14 @@ over the fighters' pictures only. So the match is not centred, and every word
 is outside those areas (`draw.ts` stops if one isn't). `areas.ts` draws them
 on a still. They are ../reel-page.ts's own figures, not measured in the app.
 
+## The winner's moment
+
+Between the last blow and the end card (owner, 30 Dec): `winner.spec.ts` films
+the game's own results screen for the match's last snapshot. The winner plays
+their victory alone on the court (`takes.ts` `victory`, one from the Shop),
+then all four come up on the podium. `winner-look.ts` only lays it out for the
+Reel: larger, in the middle, the words over them, nothing to press.
+
 ## The end card
 
 `end-card.ts` (owner, 28 Dec, for every Reel): under Play free, "In-App
@@ -44,6 +52,7 @@ PW="npx playwright test --config $D/playwright.config.ts --trace off"
 PART=1/8 $PW record.spec.ts            # and 2/8 to 8/8, three at once
 npx tsx $D/join.ts $TAKE               # the parts, one film
 $PW sound.spec.ts
+$PW winner.spec.ts                     # the winner's moment
 npx tsx $D/draw.ts $TAKE opening       # then wide (PART works too), then end
 npx tsx $D/edit.ts $TAKE               # the Reel, and a plain 1920 x 1080 film
 ```

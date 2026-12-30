@@ -16,7 +16,14 @@ import {
   openingAt,
   turnedBy,
 } from "../../scripts/instagram/landscape-reel/turn";
-import { fallsOf } from "../../scripts/instagram/landscape-reel/timing";
+import {
+  DISSOLVE,
+  END_FRAMES,
+  WINNER_FRAMES,
+  fallsOf,
+  framesOf,
+  startsOf,
+} from "../../scripts/instagram/landscape-reel/timing";
 
 describe("the sideways Reel's frame", () => {
   it("puts the header left, the caption right and the buttons on top", () => {
@@ -115,4 +122,14 @@ it("keeps everybody in the picture when they run far apart", () => {
     for (const { x } of where[i])
       expect(Math.abs(x - shot.x), `frame ${i}`).toBeLessThan(half);
   });
+});
+
+it("shows the winner's moment between the match and the end card", () => {
+  const log = { frames: Array(900) } as never;
+  const { winner, end } = startsOf(log);
+  expect(winner).toBe(900 - DISSOLVE);
+  // Whole for over four seconds: the victory (3 s), then the podium.
+  expect(end - (winner + DISSOLVE)).toBeGreaterThan(4 * FPS);
+  expect(end + DISSOLVE - winner).toBe(WINNER_FRAMES);
+  expect(framesOf(log)).toBe(end + END_FRAMES);
 });

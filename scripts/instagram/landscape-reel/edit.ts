@@ -12,7 +12,7 @@ import { probe, run } from "../reel-page";
 import { matchLog } from "./match-log";
 import { mix } from "./mix";
 import { FPS, OUT, UPRIGHT, WIDE } from "./plan";
-import { DISSOLVE, framesOf } from "./timing";
+import { DISSOLVE, framesOf, startsOf } from "./timing";
 import { OPENING_FRAMES } from "./turn";
 
 const take = process.argv[2];
@@ -28,7 +28,10 @@ const same = `fps=${FPS},setsar=1,settb=1/${FPS},format=yuv444p`;
 function cut(name: string, size: typeof UPRIGHT | typeof WIDE) {
   const upright = size === UPRIGHT;
   const lay = upright ? LAY : "";
-  const match = log.frames.length;
+  const starts = startsOf(log);
+  /** `next` comes in over `now`, from its frame on. */
+  const dissolve = (now: string, next: string, at: number, out: string) =>
+    `[${now}][${next}]xfade=transition=fade:duration=${DISSOLVE / FPS}:offset=${at / FPS}${out}`;
   const chain = [
     ...(upright
       ? [
@@ -37,18 +40,20 @@ function cut(name: string, size: typeof UPRIGHT | typeof WIDE) {
           `[open][rest]concat=n=2:v=1:a=0,settb=1/${FPS}[match]`,
         ]
       : [`[1:v]${same}[match]`]),
-    `[2:v]${lay}${same}[card]`,
-    `[match][card]xfade=transition=fade:duration=${DISSOLVE / FPS}:offset=${(match - DISSOLVE) / FPS},format=yuv420p[v]`,
+    `[2:v]${lay}${same}[winner]`,
+    `[3:v]${lay}${same}[card]`,
+    dissolve("match", "winner", starts.winner, "[won]"),
+    dissolve("won", "card", starts.end, ",format=yuv420p[v]"),
   ];
   const video = `${OUT}/${name}.mp4`;
-  const films = ["opening", "wide", "end"].flatMap((what) => [
+  const films = ["opening", "wide", "winner", "end"].flatMap((what) => [
     "-i",
     `${OUT}/raw/${take}-${what}.mp4`,
   ]);
   // prettier-ignore
   run("ffmpeg", [
     "-v", "error", "-xerror", "-y", ...films, "-i", wav,
-    "-filter_complex", chain.join(";"), "-map", "[v]", "-map", "3:a", "-af", sound,
+    "-filter_complex", chain.join(";"), "-map", "[v]", "-map", "4:a", "-af", sound,
     "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
     "-frames:v", String(total), "-r", String(FPS),
     "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1", "-preset", "medium", "-crf", "17", "-maxrate", "16M", "-bufsize", "16M",
