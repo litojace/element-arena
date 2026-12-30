@@ -92,9 +92,12 @@ export const prizePicture = (p: NextPrize, scope: string) =>
 /** `scope`: whose picture this is, so two on one page don't share an id. */
 const inside = (p: NextPrize, scope: string) =>
   `<span class="sp-prize-art" aria-hidden="true">${prizePicture(p, scope)}</span><span class="sp-prize-words"><small>${esc(t("spire.prize.next", { floor: p.floor }))}</small><b>${esc(p.name)}</b>${p.away ? `<span class="sp-prize-away">${esc(p.away)}</span>` : ""}</span>`;
-/** The prize to read, while the cards' clock runs. */
+/**
+ * The prize to read, while the cards' clock runs. Two lines: the header says
+ * the floor that comes next, and three stood into the golden cards on a phone.
+ */
 export const nextPrizeMark = (p: NextPrize | undefined, scope: string) =>
-  p ? `<p class="sp-prize">${inside(p, scope)}</p>` : "";
+  p ? `<p class="sp-prize">${inside({ ...p, away: "" }, scope)}</p>` : "";
 /** The prize as a button: a tap shows it large (preview.ts). */
 export const nextPrizeButton = (p: NextPrize | undefined, scope: string) =>
   p

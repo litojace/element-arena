@@ -5,6 +5,7 @@
  * cards on offer are set, so every thing and pair is looked at.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { drawnSpireItems } from "../../packages/shared/src/spire-items";
 import {
   askReducedMotion,
   box,
@@ -18,6 +19,7 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { withRecord } from "./spire-record";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 const SIZES = [
@@ -72,6 +74,8 @@ for (const size of SIZES)
           (id) => localStorage.setItem("ea-locale", id),
           lang,
         );
+        // Under the cards: what floor 10 gives (spire/prize/next.ts).
+        await withRecord(page, 5);
         const errors = await openHub(page);
         if (size.inset) await setInsets(page, size.inset);
         await page.evaluate(() =>
@@ -84,6 +88,14 @@ for (const size of SIZES)
           await cards(page, deal);
           await snap(page, info, `rares-${name}-${size.name}-${lang}`);
           const options = await box(page, ".spire-blessings");
+          const prize = await page
+            .locator(".rites-foot .sp-prize")
+            .boundingBox();
+          if (drawnSpireItems().length)
+            expect(
+              prize!.y - options.y - options.height,
+              `${name}: the next prize stands clear under the cards`,
+            ).toBeGreaterThanOrEqual(4);
           for (const card of await page
             .locator(".spire-blessings > button")
             .all()) {

@@ -475,8 +475,7 @@ const lines: Lines<typeof spire> = {
   "spire.pair.livewire.name": "ビリビリ回路",
   "spire.pair.livewire.text": "軌跡が2倍残り、敵を遅くする。",
   "spire.pair.feast.name": "食べ放題",
-  "spire.pair.feast.text":
-    "収穫でもシールドがたまり、上限アップ。ボスには60ヒットごと。",
+  "spire.pair.feast.text": "収穫でも大きなシールド。ボスには60ヒットごと。",
   "spire.pair.encore.name": "アンコール",
   "spire.pair.encore.text": "シールドが割れると必殺技ゲージが少し戻る。",
   "spire.mechanic.eruption.borrowed": "Cragmuffの噴火",

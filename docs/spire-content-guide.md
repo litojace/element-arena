@@ -100,7 +100,8 @@ shows it by itself (`apps/client/src/spire/prize/`): beside the next floor on
 the Climb tab, under the blessing cards between floors and at the end of a
 climb, pictured on the player (a frame round their avatar, a look on their own
 pet); a tap on the first and the last shows it large. The Climb tab counts
-floors to go from the record; a climb counts floors up from where it stands.
+floors to go from the record; the end of a climb counts floors up from where it
+stood; the cards leave the count out (two lines fit under golden cards).
 The Floors tab has a tag on its floor. A
 prize won comes up on the "It's yours!" popup after the results, with Equip now (a
 pet's look for the pet you have). A new prize needs no screen of its own.

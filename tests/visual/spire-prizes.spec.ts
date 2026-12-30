@@ -17,6 +17,7 @@ import { expectNoFontFallback } from "./font-fallback";
 import { expectMarksWhole } from "./marks-cut";
 import { resultsProblems } from "./results-check";
 import { detailsText } from "./results-read";
+import { withRecord } from "./spire-record";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // The Spire's prizes kept in sight (spire/prize/): the next one on the
@@ -43,14 +44,6 @@ const SIZES: Size[] = [
 ];
 const NONE: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 const LANGS = ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const;
-const climbed = (highestFloor: number) => ({
-  season: 0,
-  highestFloor,
-  checkpoint: 1,
-  attempts: 4,
-  claimed: Array.from({ length: highestFloor }, (_, i) => i + 1),
-  clears: { grumblecrag: 2 },
-});
 
 async function open(browser: Browser, size: Size, highest: number) {
   const context = await browser.newContext({
@@ -59,10 +52,7 @@ async function open(browser: Browser, size: Size, highest: number) {
     hasTouch: size.phone,
   });
   const page = await context.newPage();
-  await page.addInitScript(
-    (spire) => ((window as any).__spire = spire),
-    climbed(highest),
-  );
+  await withRecord(page, highest);
   return { page, close: () => context.close() };
 }
 const speak = (page: Page, lang: string) =>
@@ -141,8 +131,7 @@ for (const size of SIZES)
       if (size.inset) await setInsets(page, size.inset);
       await blessings(page);
       const foot = page.locator(".rites-foot .sp-prize");
-      // Floor 7 has just fallen: counted before the record is read again.
-      await expect(foot).toContainText("3 floors up");
+      await expect(foot).toHaveText(/floor 10\s*Stairwell frame$/);
       await settle(page);
       expect(
         await layoutProblems(page, { phone: size.phone, inset: size.inset }),
