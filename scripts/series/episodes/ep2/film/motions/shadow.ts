@@ -83,10 +83,8 @@ const chops: Motion = {
       },
       voltkit: {
         ...(t < GRINS ? ({ mood: "normal", mouth: "own" } as const) : {}),
-        arms: both(FRONT.up, {
-          upper: mix(HANGS.upper, OUT.upper, first),
-          fore: mix(HANGS.fore, OUT.fore, first),
-        }),
+        // (Out as it was in its last shot: it stands there as it was.)
+        arms: both(FRONT.up, OUT),
         box: { onHead: true, tip: 4 + 5 * swings(t, CHOPS[2], 16, 4) },
         act: shrinks(1),
       },

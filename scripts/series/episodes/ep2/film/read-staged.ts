@@ -1,42 +1,60 @@
 /** What the film stages at the first and the last frame of its shots, asked of
  *  its own code in a page (drawn-at.ts). */
-import type { StagedShot } from "../../../continuity/jumps";
+import { framesOf, type ByFrame } from "../../../continuity/by-frame";
+import { viewThrough } from "../../../continuity/lens-view";
+import type { MappedShot } from "../../../continuity/maps/ground";
 import { FPS } from "../../../engine/scene";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { labelOf } from "../plan/shots";
 import { timedShots } from "../plan/timed";
-import type { DrawnAt } from "./drawn-at";
 import { stagedIn } from "./staged";
 
-export interface ReadShot extends StagedShot {
-  /** The camera at both. */
-  lenses: readonly DrawnAt["lens"][];
-}
-/** By their numbers, both included. A shot outside the kitchen lets time pass,
- *  so it parts what is before it from what is after. */
-export async function readStaged(from: number, to: number) {
-  const asked = timedShots().filter(
-    ({ number }) => number >= from && number <= to,
-  );
-  const frames = await withServer(() =>
+const PLACE = "the kitchen";
+
+type Asked = ReturnType<typeof timedShots>;
+const shotsFrom = (from: number, to: number): Asked =>
+  timedShots().filter(({ number }) => number >= from && number <= to);
+/** What each of them stages at the seconds of it that `momentsOf` names. */
+const drawnIn = (
+  asked: Asked,
+  momentsOf: (lasts: number) => readonly number[],
+) =>
+  withServer(() =>
     withFilmPage((page) =>
       page.evaluate(
         async ({ module, asked }) => {
           const { drawnAt } = (await import(
             /* @vite-ignore */ module
           )) as typeof import("./drawn-at");
-          return asked.map(({ number, last }) => drawnAt(number, [0, last]));
+          return asked.map(({ number, times }) => drawnAt(number, times));
         },
         {
           module: moduleUrl("scripts/series/episodes/ep2/film/drawn-at.ts"),
           asked: asked.map(({ number, lasts }) => ({
-            ...{ number, last: lasts - 1 / FPS },
+            ...{ number, times: momentsOf(lasts) },
           })),
         },
       ),
     ),
   );
-  const stretches: ReadShot[][] = [[]];
+/** Every frame of them, by their numbers, both included. */
+export async function readFrames(from: number, to: number): Promise<ByFrame[]> {
+  const asked = shotsFrom(from, to),
+    frames = await drawnIn(asked, framesOf);
+  return asked.map(({ number }, i) => ({
+    shot: labelOf(number),
+    frames: frames[i].map((it) => ({
+      staged: stagedIn(it),
+      view: viewThrough(it.lens, PLACE),
+    })),
+  }));
+}
+/** By their numbers, both included. A shot outside the kitchen lets time pass,
+ *  so it parts what is before it from what is after. */
+export async function readStaged(from: number, to: number) {
+  const asked = shotsFrom(from, to),
+    frames = await drawnIn(asked, (lasts) => [0, lasts - 1 / FPS]);
+  const stretches: MappedShot[][] = [[]];
   for (const [i, { number, at, lasts }] of asked.entries()) {
     const [start, end] = frames[i];
     if (!start) {
@@ -46,6 +64,10 @@ export async function readStaged(from: number, to: number) {
     stretches.at(-1)!.push({
       ...{ shot: labelOf(number), from: at, to: at + lasts },
       ...{ start: stagedIn(start), end: stagedIn(end) },
+      views: {
+        start: viewThrough(start.lens, PLACE),
+        end: viewThrough(end.lens, PLACE),
+      },
       lenses: [start.lens, end.lens],
     });
   }
