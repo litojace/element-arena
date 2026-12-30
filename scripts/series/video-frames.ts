@@ -20,12 +20,33 @@ export function sizeOfVideo(video: string): Size & { fps: number } {
     fps: frames / seconds,
   };
 }
-/** Every frame of it, gray, one after the other in the same memory. */
-export async function* grayFrames(video: string, { width, height }: Size) {
+/** So many of a video's frames, from one of them on. */
+export interface Stretch {
+  first: number;
+  count: number;
+  fps: number;
+}
+/** What has ffmpeg read only those, each once. (From half a frame before the
+ *  first: its own second, rounded, may be just past it. In a film
+ *  with sound it would fill that half frame with the first one again.) */
+export const readsOnly = (
+  video: string,
+  { first, count, fps }: Stretch,
+): string[] => [
+  ...["-ss", (Math.max(0, first - 0.5) / fps).toFixed(5)],
+  ...["-i", video, "-frames:v", `${count}`, "-fps_mode", "passthrough"],
+];
+/** Every frame of it or of a stretch, gray, one after the other in the same
+ *  memory. */
+export async function* grayFrames(
+  video: string,
+  { width, height }: Size,
+  only?: Stretch,
+) {
   const film = spawn(
     "ffmpeg",
     [
-      ...["-v", "error", "-i", video],
+      ...["-v", "error", ...(only ? readsOnly(video, only) : ["-i", video])],
       ...["-f", "rawvideo", "-pix_fmt", "gray", "-"],
     ],
     { stdio: ["ignore", "pipe", "inherit"] },

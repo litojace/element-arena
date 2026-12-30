@@ -1,5 +1,6 @@
 /** Is somebody's face behind something for too long? One who passes behind
  *  another is out of sight for a moment; one who stays there has gone missing. */
+import { FPS } from "../engine/scene";
 
 /** A face in one frame: so many of its marks (engine/subjects.ts) are inside
  *  the frame, and so many of those are seen. */
@@ -45,4 +46,15 @@ export function coveredFaces(
   return found
     .filter(({ from, to }) => to - from >= most)
     .map(({ who, from, to }) => ({ who, from, to }));
+}
+/** Longer than so many frames is too long. */
+const MOST = 0.4 * FPS;
+/** Prints them, in the film's seconds. */
+export function reportCovered(seen: readonly FaceSeen[], step: number) {
+  const covered = coveredFaces(seen, { most: MOST, step });
+  for (const { who, from, to } of covered)
+    console.log(
+      `COVERED ${(from / FPS).toFixed(2)} to ${(to / FPS).toFixed(2)} s: ${who}`,
+    );
+  console.log(`${seen.length} faces looked at, ${covered.length} covered`);
 }

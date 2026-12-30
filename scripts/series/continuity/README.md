@@ -53,6 +53,34 @@ npx tsx scripts/series/episodes/ep2/plan/draw-ways.mts ways.svg 21-26 27-34
   time or someone far off reads as a fault here and may be none.
 - Places are in each episode's own map: 1 is a champion's height.
 
+## One scene
+
+Episode 2 takes `from-to`, the film's seconds (`48-65` or `0:48-1:05`), in every
+check. Those of the cuts take the shot on either side too, for the scene's two
+borders. `check-middles.mts` takes it in episodes 1 and 3 too, and so do
+`check-faces.mts` (episode 1) and `picture-ends.mts` (episode 3).
+
+```bash
+ep2=scripts/series/episodes/ep2/film
+npx tsx $ep2/check-jumps.mts 48-65   # the cuts, and the two borders
+npx tsx $ep2/check-leaps.mts 48-65   # who is elsewhere from one frame to the next
+npx tsx $ep2/check-faces.mts 48-65   # whose face is covered
+npx tsx $ep2/check-middles.mts frames 48-65 --film scene.mp4 --starts 48
+```
+
+`--film` reads a finished file and draws nothing. `--starts` is the film's
+second that file starts at; leave it out for the whole film's own file. The file
+must be of the same cut as the code: another cut's shots are read at the wrong
+frames, and only a file that is too short is told of.
+
+| File                              | Its job                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| `span.ts`, `asked-shots.ts`       | Reads `from-to`; which shots a command names                                   |
+| `look-asked.ts`                   | What every episode's `check-middles.mts` does with its arguments               |
+| `from-file.ts`, `video-frames.ts` | A shot's frames out of a finished file (`video-frames.ts` is one folder up)    |
+| `bare.ts`                         | Which frames have an edge without a picture                                    |
+| `behind.ts`                       | Who may be covered, by where they stand: `check-faces.mts` looks at those only |
+
 ## And inside a shot?
 
 | File                                             | Its job                                                                                              |
@@ -66,8 +94,9 @@ npx tsx scripts/series/episodes/ep2/plan/draw-ways.mts ways.svg 21-26 27-34
 ```bash
 npx tsx scripts/series/episodes/ep2/film/check-leaps.mts 21 47          # a minute
 npx tsx scripts/series/episodes/ep2/film/check-middles.mts frames 26 27 # 1 to 3 s a frame
+npx tsx scripts/series/episodes/ep2/film/check-middles.mts frames --film ep2.mp4 # a film a minute
 npx tsx scripts/series/continuity/judge.mts frames
-npx tsx scripts/series/episodes/ep1/cuts/check-faces.mts 113 118 # seconds; 15 minutes for all
+npx tsx scripts/series/episodes/ep1/cuts/check-faces.mts 113-118 # seconds; 15 minutes for all
 ```
 
 - **POP** and **LEAP** are places to look at, not faults: a startle, a flash and

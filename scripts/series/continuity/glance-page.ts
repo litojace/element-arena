@@ -1,7 +1,7 @@
 /** In the page: any film's shot, frame by frame, and what a look at each frame
  *  tells, whichever episode drew it. */
 import type { FontUrls } from "../engine/fonts";
-import { bandOf, SIDES, stripAt, type Side } from "../edge-strips";
+import { bareIn, type BareFrame } from "./bare";
 
 /** How an episode opens one of its shots: a module's function that takes the
  *  fonts and says which shot. */
@@ -13,16 +13,10 @@ export interface Opens {
 interface Opened {
   frame(t: number): { url: string } | Promise<{ url: string }>;
 }
-export interface Glance {
+export interface Glance extends BareFrame {
   /** The frame as a small JPEG, to look at. */
   small: string;
-  /** Where the picture stops before the frame does: how deep, in pixels. */
-  stops: { side: Side; deep: number }[];
-  /** How much of it nothing is painted on, 0 to 1. */
-  empty: number;
 }
-/** What nothing is painted on comes out black; a painted dark is lighter. */
-const BLACK = 3;
 
 let opened: Promise<Opened> | undefined;
 /** The page's one shot. */
@@ -76,11 +70,7 @@ export async function glancesAt(
       small = drawn(image, look.wide, look.high).canvas;
     seen.push({
       small: small.toDataURL("image/jpeg", 0.85),
-      stops: SIDES.map((side) => ({
-        side,
-        deep: stripAt(bandOf(whole, side, size)),
-      })).filter(({ deep }) => deep),
-      empty: whole.reduce((n, v) => n + +(v <= BLACK), 0) / whole.length,
+      ...bareIn(whole, size),
     });
   }
   return seen;

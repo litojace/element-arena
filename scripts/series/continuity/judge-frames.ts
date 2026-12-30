@@ -6,11 +6,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { FPS } from "../engine/scene";
+import type { Bare } from "./bare";
 import { parted, popsIn, type Gray, type Pop } from "./pops";
 
-/** What is bare, and in which frames. */
-export type Bare = Record<string, number[]>;
 export const BARE = "bare.json";
+/** How large a frame is kept, and what ffmpeg calls them all. */
+export const LOOK = { wide: 270, high: 480 } as const;
+export const FRAMES = "%04d.jpg";
 export const frameFile = (frame: number) =>
   `${String(frame).padStart(4, "0")}.jpg`;
 const GRID = { wide: 90, high: 160 } as const,
@@ -23,7 +25,7 @@ async function graysIn(folder: string): Promise<Gray[]> {
   const { stdout } = await run(
       "ffmpeg",
       [
-        ...["-v", "error", "-i", join(folder, "%04d.jpg")],
+        ...["-v", "error", "-i", join(folder, FRAMES)],
         ...["-vf", `scale=${GRID.wide}:${GRID.high}:flags=area`],
         ...["-f", "rawvideo", "-pix_fmt", "gray", "-"],
       ],
@@ -48,9 +50,10 @@ function frameTold(pops: readonly Pop[]) {
     `  POP    frame ${frame} (${(frame / FPS).toFixed(2)} s): ${(100 * share).toFixed(1)}% of the picture, most at ${placeTold(most)}${more.length ? `, and ${more.length} more` : ""}`,
   ];
 }
-const byFrame = (pops: readonly Pop[]) => [
-  ...Map.groupBy(pops, (it) => it.frame).values(),
-];
+const byFrame = (pops: readonly Pop[]) =>
+  [...new Set(pops.map((it) => it.frame))].map((frame) =>
+    pops.filter((it) => it.frame === frame),
+  );
 /** The same said of frame after frame is said once: "3 to 9". */
 function spans(frames: readonly number[]) {
   const found: [number, number][] = [];

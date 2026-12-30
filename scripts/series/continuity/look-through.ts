@@ -1,44 +1,58 @@
-/** Draws every frame of a film's shots, small, and looks for what a cut's check
+/** Has every frame of a film's shots, small, and looks for what a cut's check
  *  can't see (judge-frames.ts). They stay in <folder>/<shot>/<frame>.jpg, to
  *  look at what it names, or to be judged again (judge.mts). */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { noteBare, type Bare } from "./bare";
 import { framesOf } from "./by-frame";
 import { eachShot } from "./each-shot";
 import type { FilmShot } from "./film-shot";
-import { BARE, frameFile, judged, type Bare } from "./judge-frames";
+import { framesFromFile, type FilmFile } from "./from-file";
+import { BARE, frameFile, judged, LOOK } from "./judge-frames";
 
-const LOOK = { wide: 270, high: 480 } as const,
-  /** Frames a page tells of at once. */
-  AT_ONCE = 15,
-  /** So much of a picture is black by itself: a pupil, the ink of a line. */
-  EMPTY = 0.02;
+/** Frames a page tells of at once. */
+const AT_ONCE = 15;
 
+/** (What an older look left there would be judged with it.) */
+function emptied(folder: string) {
+  rmSync(folder, { recursive: true, force: true });
+  mkdirSync(folder, { recursive: true });
+  return folder;
+}
+async function finished(folder: string, shot: string, bare: Bare) {
+  writeFileSync(join(folder, shot, BARE), JSON.stringify(bare));
+  console.log(await judged(folder, shot));
+}
+/** Draws them: 1 to 3 s a frame. */
 export async function lookThrough(folder: string, shots: readonly FilmShot[]) {
   await eachShot(shots, async ({ name, lasts }, opened) => {
-    const its = join(folder, name),
+    const its = emptied(join(folder, name)),
       times = framesOf(lasts),
       bare: Bare = {};
-    mkdirSync(its, { recursive: true });
     for (let first = 0; first < times.length; first += AT_ONCE) {
       const seen = await opened.glances(
         times.slice(first, first + AT_ONCE),
         LOOK,
       );
-      for (const [i, { small, stops, empty }] of seen.entries()) {
-        const frame = first + i;
+      for (const [i, glance] of seen.entries()) {
         writeFileSync(
-          join(its, frameFile(frame)),
-          Buffer.from(small.split(",")[1], "base64"),
+          join(its, frameFile(first + i)),
+          Buffer.from(glance.small.split(",")[1], "base64"),
         );
-        for (const what of [
-          ...stops.map(({ side }) => `the picture stops at the ${side}`),
-          ...(empty > EMPTY ? ["much of it is black"] : []),
-        ])
-          (bare[what] ??= []).push(frame);
+        noteBare(bare, first + i, glance);
       }
     }
-    writeFileSync(join(its, BARE), JSON.stringify(bare));
-    console.log(await judged(folder, name));
+    await finished(folder, name, bare);
   });
+}
+/** Takes them out of a finished file: a whole film in a minute. */
+export async function lookThroughFile(
+  folder: string,
+  shots: readonly FilmShot[],
+  film: FilmFile,
+) {
+  for (const shot of shots) {
+    const its = emptied(join(folder, shot.name));
+    await finished(folder, shot.name, await framesFromFile(film, shot, its));
+  }
 }

@@ -6,7 +6,8 @@ import type { Glance, Opens } from "./glance-page";
 export type FilmPage = Parameters<Parameters<typeof withFilmPage>[0]>[0];
 export interface FilmShot {
   name: string;
-  /** In seconds. */
+  /** In seconds: of the film where it starts, and how long it is. */
+  from: number;
   lasts: number;
   /** The module by its path in the repository. */
   opens: Opens;
