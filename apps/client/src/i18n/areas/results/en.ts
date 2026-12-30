@@ -55,7 +55,7 @@ export const results = {
 
   "results.coins.label": "Coins",
   "results.coins": "{n} coins",
-  "results.coins.gain": "+{n} coins",
+  "results.coins.gain": "[coins]+{n} coins[/coins]",
 
   "results.levelup.title": "Level {level}!",
   "results.levelup.unlocked": "Unlocked: {list}",

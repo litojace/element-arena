@@ -5,6 +5,7 @@
  */
 import { t } from "../../i18n";
 import { nextPrizeButton } from "../../spire/prize/next";
+import { coinWords } from "../../ui/coin-words";
 import { esc } from "../../ui/components";
 import type { EndView, Moment, Note, Status, StatusTone } from "../end/view";
 import { endButton } from "./button-markup";
@@ -43,7 +44,7 @@ const head = (v: EndView, moved: Moved) =>
   `<header class="rx-head${standsAlone(v) ? " is-alone" : ""}"><p class="rx-mode"><b style="color:var(--mode-${v.mode.token})">${esc(v.mode.word)}</b> ${esc(v.mode.place)}</p><h2 id="rx-title">${esc(v.title)}</h2>${lineMarkup(v, moved)}</header>`;
 /** A medal and its words; its note, unless a reward below says the same. */
 const moment = (rewards: EndView["rewards"]) => (m: Moment) =>
-  `<li>${medal(m)}<b>${esc(m.title)}</b>${rewards.some((r) => r.label === m.note) ? "" : `<small${m.inCoins ? ' class="is-coins"' : ""}>${esc(m.note)}</small>`}</li>`;
+  `<li>${medal(m)}<b>${esc(m.title)}</b>${rewards.some((r) => r.label === m.note) ? "" : `<small${m.inCoins ? ' class="is-coins"' : ""}>${coinWords(m.note)}</small>`}</li>`;
 const list = (name: string, items: string[]) =>
   items.length
     ? `<ul class="${name}" data-count="${items.length}">${items.join("")}</ul>`

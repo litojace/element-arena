@@ -51,7 +51,7 @@ const lines: Lines<typeof results> = {
 
   "results.coins.label": "金币",
   "results.coins": "{n} 金币",
-  "results.coins.gain": "+{n} 金币",
+  "results.coins.gain": "[coins]+{n} 金币[/coins]",
 
   "results.levelup.title": "{level} 级",
   "results.levelup.unlocked": "已解锁：{list}",

@@ -171,7 +171,7 @@ describe("a match", () => {
     expect(v.details.lines).toContain("XP: Match 75 · Missions 50 · Spark 125");
     // The medal has room for one gain: Details names them all.
     expect(v.details.lines[0]).toMatch(
-      /^Level 3! · \+60 coins · .*Boss Raids, Daily Missions$/,
+      /^Level 3! · \[coins\]\+60 coins\[\/coins\] · .*Boss Raids, Daily Missions$/,
     );
     expect(v.details.buttons.map((b) => b.id)).toEqual([
       "add-friend-p2",
@@ -493,7 +493,9 @@ describe("a story stage", () => {
       meter: { wraps: true },
     });
     expect(v.details.lines).toHaveLength(1);
-    expect(v.details.lines[0]).toMatch(/^Level 16.* · \+30 coins/);
+    expect(v.details.lines[0]).toMatch(
+      /^Level 16.* · \[coins\]\+30 coins\[\/coins\]/,
+    );
   });
   it("a stage won again brings no XP of its first clear", () => {
     const again = told(0b111, 0b100);
