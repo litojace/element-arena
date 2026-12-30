@@ -27,6 +27,7 @@ import {
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import { climberKit } from "./tiny-climber";
+import { petDesign } from "../pet-redesign/registry";
 import {
   bodyDefs,
   SHELL_CROWN,
@@ -166,6 +167,12 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
     },
   },
 };
+
+/** A species' anchors in a view, on the body it is drawn with. */
+const shapeOf = (species: PetSpecies, view: PetView): Shape => ({
+  ...SHAPES[species][view],
+  ...petDesign(species)?.shape?.[view],
+});
 
 /* ------------------------------------------------------------ the bodies */
 
@@ -1652,10 +1659,10 @@ export function petKeepClear(skin: PetSkin, view: PetView) {
   const drop = PET_STAND_DROP[skin.species];
   const piece =
     skin.legend &&
-    legendBox(skin.legend.piece, view, SHAPES[skin.species][view].head);
+    legendBox(skin.legend.piece, view, shapeOf(skin.species, view).head);
   const twigs =
     skin.accessory === "twig-fork"
-      ? firstNoteBoxes(SHAPES[skin.species][view].head)
+      ? firstNoteBoxes(shapeOf(skin.species, view).head)
       : [];
   for (const box of [piece, ...twigs])
     if (box) boxes.push({ ...box, y0: box.y0 + drop, y1: box.y1 + drop });
@@ -2295,10 +2302,13 @@ export function petLayers(
 ) {
   const c = skin.colors;
   const id = (name: string) => `pet-${scope}-${name}`;
-  const line = dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
+  const design = petDesign(skin.species);
+  const line =
+    design?.line(c) ??
+    dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
   const ink = eyeInk(c);
   const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
-  const shape = SHAPES[skin.species][view];
+  const shape = shapeOf(skin.species, view);
   const acc = skin.accessory;
   const drawn: AccParts = acc ? accessoryIn(p, acc, shape, view) : {};
   if (skin.species === "shellkin" && skin.motif)
@@ -2327,11 +2337,13 @@ export function petLayers(
       "flower-crown",
       "climbing-kit",
     ].includes(acc);
-  const parts: Layers =
-    skin.species === "sproutling"
+  const helmed = !!acc && HELMS.has(acc);
+  const parts: Layers = design
+    ? design.draw(p, view, { hat: hatted || helmed })
+    : skin.species === "sproutling"
       ? sproutlingBody(p, hatted, view)
       : skin.species === "quillpup"
-        ? quillpupBody(p, view, !!acc && HELMS.has(acc))
+        ? quillpupBody(p, view, helmed)
         : shellkinBody(p, view);
   const top = skin.motif && ON_TOP[skin.species]?.[skin.motif]?.(p, view);
   if (top) {
@@ -2430,7 +2442,7 @@ export function petLayers(
 <radialGradient id="${id("glass")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="${light(c.trim, 0.55)}"/><stop offset="1" stop-color="${mix(c.trim, "#2b6fa8", 0.45)}"/></radialGradient>
 <linearGradient id="${id("eye")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ink.pupil}"/><stop offset=".45" stop-color="${ink.pupil}"/><stop offset="1" stop-color="${ink.iris}"/></linearGradient>
 <radialGradient id="${id("pearl")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${mix(c.trim, "#d8cfe8", 0.5)}"/></radialGradient>
-${bodyDefs(c, id)}
+${bodyDefs(c, id)}${design?.defs(c, id) ?? ""}
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;
   // Its feet on the ground (y 92), whatever its drawing's own feet say.
@@ -2491,7 +2503,7 @@ export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
 };
 /** Its head's anchor in a view (drawing units: its crown's middle, and width). */
 export function petHead(species: PetSpecies, view: PetView) {
-  return SHAPES[species][view].head;
+  return shapeOf(species, view).head;
 }
 
 /**
@@ -2501,7 +2513,7 @@ export function petHead(species: PetSpecies, view: PetView) {
  */
 export function petFaceBox(species: PetSpecies, view: PetView) {
   if (view === "back" || view === "back3q") return null;
-  const e = SHAPES[species][view].eyes;
+  const e = shapeOf(species, view).eyes;
   const y = e.y + PET_STAND_DROP[species];
   return {
     x0: e.x - e.w / 2 - 8,
@@ -2517,11 +2529,12 @@ export function petFaceBox(species: PetSpecies, view: PetView) {
  * for the others, whose shadow each picture draws as always.
  */
 export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
+  const own = (petDesign("shellkin")?.shadow ?? SHELLKIN_SHADOW)[view];
   return skin.species === "shellkin"
     ? {
-        ...SHELLKIN_SHADOW[view],
+        ...own,
         /** Its half depth (art units). */
-        ry: (SHELLKIN_SHADOW[view].rx * 2) / SHELLKIN_SHADOW_ASPECT / 2,
+        ry: (own.rx * 2) / SHELLKIN_SHADOW_ASPECT / 2,
         front: SHELLKIN_SHADOW_FRONT,
       }
     : null;

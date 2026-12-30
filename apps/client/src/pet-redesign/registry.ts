@@ -1,0 +1,61 @@
+import type {
+  PetColors,
+  PetSpecies,
+} from "../../../../packages/shared/src/pets";
+import type { BodyLayers, BodyPaint, BodyView } from "../pets/pet-bodies";
+import { designInUse } from "./in-use";
+
+/**
+ * What a pet's 2.0 design is, and which one is drawn: the one in-use.ts
+ * names, unless a page asks for another with `usePetDesign` (the review
+ * sheets, scripts/pets/redesign/, and the visual harness).
+ *
+ * A design draws the same named parts as version 1 (pets/pet-bodies.ts), in
+ * the same 100-unit box, so the rig's moves play and what a skin wears finds
+ * its place through `shape`.
+ */
+export interface PetAnchor {
+  x: number;
+  y: number;
+  w: number;
+  /** Turned (degrees): a neck that runs forward, not up. */
+  r?: number;
+  /** Where a strap round the head ends (left, right), if not even about `x`. */
+  span?: [number, number];
+}
+export interface PetShape {
+  head: PetAnchor;
+  neck: PetAnchor;
+  back: PetAnchor;
+  eyes: PetAnchor;
+  crown?: PetAnchor;
+}
+type Pivot = [number, number];
+
+export interface PetDesign {
+  /** The line round every part. */
+  line: (c: PetColors) => string;
+  /** The gradients its parts paint with, on top of version 1's. */
+  defs: (c: PetColors, id: (name: string) => string) => string;
+  draw: (p: BodyPaint, view: BodyView, worn: PetWorn) => BodyLayers;
+  /** Anchors that moved. */
+  shape?: Partial<Record<BodyView, Partial<PetShape>>>;
+  /** Joints that moved (art units, before PET_STAND_DROP). */
+  pivots?: Partial<Record<BodyView, Partial<Record<string, Pivot>>>>;
+  /** A Shellkin's shadow, where its shell is another size. */
+  shadow?: Record<BodyView, { cx: number; rx: number }>;
+}
+/** What the skin's hat asks of the body under it. */
+export interface PetWorn {
+  /** A hat over the crown: a sprout makes room, a hairline is hidden. */
+  hat: boolean;
+}
+
+const asked = new Map<PetSpecies, PetDesign | null>();
+/** Draw a species in this design from now on (null: version 1's). */
+export function usePetDesign(species: PetSpecies, design: PetDesign | null) {
+  asked.set(species, design);
+}
+/** The design a species is drawn in; undefined draws version 1's. */
+export const petDesign = (species: PetSpecies): PetDesign | undefined =>
+  (asked.has(species) ? asked.get(species) : designInUse(species)) ?? undefined;

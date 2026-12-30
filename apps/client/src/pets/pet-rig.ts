@@ -62,6 +62,7 @@ import {
   type PetLayerName,
   type PetView,
 } from "./pet-art";
+import { petDesign } from "../pet-redesign/registry";
 
 /* ------------------------------------------------------------- matrices */
 
@@ -517,6 +518,19 @@ export function boneOf(layer: PetLayerName): PetBone {
   return layer;
 }
 
+/** A species' joints in a view, on the body it is drawn with. */
+function jointsOf(species: PetSpecies, view: PetView): Skeleton {
+  const joints = SKELETONS[species][view];
+  const moved = petDesign(species)?.pivots?.[view];
+  if (!moved) return joints;
+  return Object.fromEntries(
+    Object.entries(joints).map(([name, bone]) => [
+      name,
+      { ...bone!, pivot: moved[name] ?? bone!.pivot },
+    ]),
+  ) as Skeleton;
+}
+
 /**
  * A skin's skeleton in a view: its species', with what it wears hung on
  * head or body (on the body where the head is hidden: a Shellkin's back).
@@ -524,14 +538,15 @@ export function boneOf(layer: PetLayerName): PetBone {
 export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
   // Moved down with its drawing (pet-art.ts PET_STAND_DROP).
   const drop = PET_STAND_DROP[skin.species];
+  const joints = jointsOf(skin.species, view);
   const base = drop
     ? (Object.fromEntries(
-        Object.entries(SKELETONS[skin.species][view]).map(([b, bone]) => [
+        Object.entries(joints).map(([b, bone]) => [
           b,
           { ...bone!, pivot: [bone!.pivot[0], bone!.pivot[1] + drop] },
         ]),
       ) as Skeleton)
-    : SKELETONS[skin.species][view];
+    : joints;
   const acc = skin.accessory;
   // A dewdrop on its leaf sways with its sprout.
   const carrier: PetBone =
