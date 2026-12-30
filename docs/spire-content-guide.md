@@ -59,7 +59,8 @@ Do not publish unfinished floors merely to preview their UI.
   golden one is held once, and everything ends with the climb.
 - **Who is dealt what** (`packages/shared/src/spire-offers.ts`): one card in
   each choice fits what the climber holds; a pair's missing half is dealt
-  until it is taken; after a zone's elite all three are golden. No card that
+  until it is taken; after a zone's elite all three are golden (or every
+  golden one left, for whoever already holds most of them). No card that
   would do nothing is dealt: Rally to someone climbing alone, Overflow to a
   kit that never heals, Buddy System without a pet.
 - **What they do in a fight:** `apps/server/src/spire-rares.ts`. The buddy
