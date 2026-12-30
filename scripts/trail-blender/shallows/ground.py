@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 import model
+from apart import stand_apart
 from camera import GROUND, UNIT
 from decking import PLANK, boardwalk
 from kinds import LITTLE, THING
@@ -29,6 +30,8 @@ SHAPES = {"harborHouse": 2, "reeds": 4, "reedBed": 3, "reef": 4, "ruinColumn": 3
 SMALL = ("scallop", "seaStar", "weed")
 SOFT_EDGED = (*SMALL, "reeds", "reedBed")  # the pen leaves them alone
 # What stands on the boardwalk, and what the tide covers or floats.
+# Lamp posts right before a house: how far each moves along the deck (painting units).
+LAMPS_APART = {("driftdock", "lampPost", 564): -60, ("bakery", "lampPost", 547): -50}
 ON_DECK = ("lampPost", "crate", "crabPot", "mooring")
 UNDER = ("pearlClam", "seaStar", "scallop", "weed", "anchor", "tidePool", "seedling")
 FLOATS = ("rowboat", "lilyPan", "frostPool")
@@ -137,7 +140,7 @@ def build(layout):
     before = layout["before"]
     kinds = props.kinds(before)
     where = Standing(terrain, flats)
-    rest = [p for p in layout["placements"] if p is not lair and (before or p["kind"] not in UNDER)]
+    rest = [p for p in stand_apart(layout["placements"], LAMPS_APART) if p["kind"] != "idolSteps" and (before or p["kind"] not in UNDER)]
     place(terrain, rest, kinds, turns=TURNS, shapes=SHAPES, little=SOFT_EDGED, foot=where)
     spots += where.in_water(rest)
     if before:

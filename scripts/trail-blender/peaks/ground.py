@@ -43,12 +43,13 @@ def upper_village(middle, places, seed):
 
 
 def grove(terrain):
-    """More chestnuts behind the road's two, smaller with distance."""
+    """More chestnuts behind the road's two, smaller with distance, clear of
+    the High Steps' cliff and the festival pole."""
     r = np.random.default_rng(741)
     trees = [props.chestnut_tree(30 + i) for i in range(3)]
     for y, k, step in ((5.9, 0.62, 0.50), (4.9, 0.68, 0.60), (3.9, 0.74, 0.80)):
         x = GROVE[0] - 0.1
-        while x < GROVE[1] + 0.7:
+        while x < GROVE[1] - 0.45:
             px, py = x + float(r.uniform(-0.12, 0.12)), y + float(r.uniform(-0.2, 0.2))
             kit.stand(trees[int(r.integers(3))], (px, py, float(terrain.ground(px, py)) - 0.02), k * float(r.uniform(0.86, 1.12)), float(r.uniform(-3, 3)), THING)
             x += step * float(r.uniform(0.8, 1.25))
