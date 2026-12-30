@@ -196,3 +196,31 @@ The 9 is free from the landing on, through 24, 25 and 25b. Mossloth's eye now go
 **Could, as before:** 25b, the handle before the mouth; 25, the end of Voltkit's tail at the edge from 8.8.
 
 **Borders:** 20 to 21 is right (Cindrake shuts its eyes for joy on its way to the box, and has them open on it). 26 to 27 is right, and Voltkit, last seen landing at the end of 25, is where 27 has it. From us it can be locked, once the owner says yes.
+
+## Scene 4, round 3, `436e81120`: no must left
+
+Only 5.9 to 9.3 looked at. 25 is a clear step wider, Voltkit is in it from its first picture, and the jerk is gone. The box stands still from 23 to 24. Ready for the owner's yes.
+
+## Scene 6 (1:19.77 to 1:34.33, shots 32 to 39), round 1, `436e81120`
+
+Looked at: the whole clip at 5 pictures a second; the lighting of the nut, the throw and the landing at 30, the blast and the catch at 13 to 20; faces, paws and edges enlarged. Not heard, only measured.
+
+**Must, two shots:**
+
+- **33, two things.** **The danger stands still.** The box slides a finger's breadth up to 3.7, then nothing moves any more until 4.87, and Voltkit is still a good step from the fire. The page has two shoves, at 0.9 and 1.75 of the shot, and its heels on the iron at the end. That is why Pyranda throws: one must see it get worse. Two jerks, each a good hand's breadth, the second one up to the edge; ears and tail jerk along. **And the right edge** cuts the flame at Cindrake's tail through the whole shot, as in 29b and 25b.
+- **34, the whole shot:** Mossloth's brows go down to the nose, and it smiles: that looks like a plan, and a sly one. It is only calm and wants to lend a hand. Brows level or a bit up, as in 32, small mouth.
+
+**Could:**
+
+- 34: the hand only starts at 5.4 and is hardly up at the cut. Start at once, so that one sees how slow it is.
+- 32: three blinks in the first 1.1 seconds hide the looks left and right, and those are the joke. One is enough.
+- 36: Voltkit's eyes stay level while the nut is right above it (10.5 to 10.8). Let them go up with it.
+- 37, 11.60 to 11.63: known, it stands, and in the next picture it sits. Bend knees and tail already in the air.
+- 37, from 12.2: the empty paw goes up behind the cheek, where one can't see it. In front of the face, open, and 38 is its answer.
+- 39: Voltkit comes out of the cloud with a smile. It is dazed: small round mouth.
+
+**The two known points:** neither is a must. The feet at 1257: only the feet, and the faces are well above. The box before Cindrake's face: five pictures, far back, and every eye is on the box.
+
+**Good, leave it:** 32, the pause before "Which one?"; 35, the nut goes to the tail's flame and catches fire there, one sees what does it; the three "sorry" and the mouth go together, eyes shut before the last, and the arm throws; 36, one curve from the front right over all three, down between the ears; 37, the blast, and box, spoon and Voltkit each go their own way; 38; 39, the box turns and comes down into the paws, and the 9 is toward us.
+
+**Tails:** Pyranda's lies on the floor in 35 and 39 and goes along with the throw; Cindrake's lies on bench and floor; Voltkit's stands up before the fire in 33 and hangs in the air in 37 and 39. **Border 31 to 32:** right. Both are white, and the few prints on the floor are there. So scene 5 has no open border any more.
