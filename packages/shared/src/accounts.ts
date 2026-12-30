@@ -213,7 +213,24 @@ export const equipTitleSchema = z
   .strict();
 /** Players change their own name once every 14 days (migration 066). */
 export const NAME_CHANGE_DAYS = 14;
-export const nameChangeSchema = z.object({ name: z.string().max(60) }).strict();
+/**
+ * What a name change costs in coins after the free first one (owner, 29 Dec
+ * 2026). The database charges it (arena_name_price, migration
+ * 20261230100000); tests/integration/name-change-price.test.ts holds the two
+ * together.
+ */
+export const NAME_CHANGE_COINS = 1000;
+/**
+ * `price`: the coins the app showed for it (0: free). Apps 1.x show no price
+ * and send none: they never pay one.
+ */
+export const nameChangeSchema = z
+  .object({
+    name: z.string().max(60),
+    price: z.number().int().min(0).optional(),
+  })
+  .strict();
+export type NameChange = z.infer<typeof nameChangeSchema>;
 /** When you last changed your name and when you can next (server time). */
 export const nameStatusSchema = z.object({
   changedAt: z.string().nullable(),
@@ -222,6 +239,17 @@ export const nameStatusSchema = z.object({
   days: z.number(),
 });
 export type NameStatus = z.infer<typeof nameStatusSchema>;
+/** The answer to a change the app paid for: the coins left with it. */
+export const nameChangedSchema = nameStatusSchema.extend({
+  balance: z.number().optional(),
+});
+/**
+ * What the next change costs. Free while there is no change of yours on
+ * record: the first one, and the one after a name was taken away from you
+ * (an administrator renamed you), which clears the record.
+ */
+export const nameChangePrice = (s: Pick<NameStatus, "changedAt">) =>
+  s.changedAt === null ? 0 : NAME_CHANGE_COINS;
 /**
  * The same clean-up and checks the database makes, so the form can say
  * what's wrong before sending. The database still decides.

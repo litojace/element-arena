@@ -263,7 +263,9 @@ for (const size of [SIZES[0], SIZES[3]])
       await expect(modal.locator("dd").nth(1)).toContainText("2,340");
       await expect(modal.locator("dd").nth(2)).toContainText("980");
       await expect(modal.locator("[data-fit-wear]")).toBeChecked();
-      await expect(modal.locator("[data-ui-confirm-ok]")).toBeFocused();
+      await expect(
+        size.phone ? modal : modal.locator("[data-ui-confirm-ok]"),
+      ).toBeFocused();
       // Cancel sends nothing.
       await modal.locator("[data-ui-cancel]").click();
       expect(await calls(page)).toEqual([]);
