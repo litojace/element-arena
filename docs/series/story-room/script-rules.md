@@ -158,7 +158,7 @@ For every new pose, and for every finished scene at 3 to 4x and picture by pictu
 
 From what the owner found in episode 2's draft 1 (December 30, 2026, PT). For every film:
 
-1. **Eating and drinking are drawn step by step:** what is taken, and from where; how the paw brings it to the mouth; the mouth opens; a piece is gone; it is chewed, cheek full; swallowed. What is eaten gets less from shot to shot, and a sip leaves less in the cup.
+1. **Eating and drinking are drawn step by step:** what is taken, and from where; how the paw brings it to the mouth; the mouth opens; a piece is gone; it is chewed, cheek full; swallowed. What is eaten gets less from shot to shot, and a sip leaves less in the cup. **Food is never gone while we can see it** (the LEAD, December 30, 2026, PT, on Cindrake's cream in episode 2, 52 and 54; we had passed both): the mouth opens, the food goes to the mouth's side, it rests there, it comes away smaller, then chewing. A spoon turns its open side to the eater, not to us. Look at every bite picture by picture.
 2. **What can't be seen is shown in the air.** Whatever somebody smells, hears from far off or feels as heat or cold has a sign: a ribbon of scent, a trembling, a shimmer, a breath. It starts at its source, the source is in the picture, and it arrives before the face answers.
 3. **Nothing moves without a hand or a cause.** Ask of everything that changes its place: which paw? The paw is on it from the first picture of the movement to the last. What falls was let go in sight.
 4. **The draw order never flips while two things touch.** Who is in front stays in front. It changes only when there is air between them, or when somebody is seen going round.

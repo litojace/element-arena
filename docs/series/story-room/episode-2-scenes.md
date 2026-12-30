@@ -416,3 +416,5 @@ The whole clip at three pictures a second; the bite, the turns, the steps, the l
 - 56: paw, cuff and spoon whole in the pictures looked at.
 
 The coulds of round 1 were left as they are; they stop nothing. Not heard.
+
+**Correction, the same day: one must in 54 and in 52, found by the LEAD; "no must left" above and for scene 9 was wrong.** Seen again in 54, picture by picture: the spoon's open side faces us, the mouth is shut behind it, the cream is whole at clip 5.33 and gone at 5.37. Round 1 had even written the moment down and passed it, against our own rule on eating. Both are being mended with one shared action. When they come: the mouth opens, the food goes to it, rests, comes away smaller, chewing; and the spoon takes its time (now it is up, at the mouth and away in 0.33 s).
