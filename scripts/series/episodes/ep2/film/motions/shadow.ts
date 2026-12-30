@@ -117,7 +117,7 @@ const chops: Motion = {
           : putDown(ready, {
               x: mix(LINKED.pyranda, BAG_DOWN.x, k),
               y: mix(2.3, BAG_DOWN.y, k),
-              up: 0.2 * (1 - k),
+              up: 0.12 * k * (1 - k),
             }),
     };
   },

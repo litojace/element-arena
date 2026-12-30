@@ -58,11 +58,18 @@ export const ASKS_FROM = floor(4.4, 0.86),
 
 /** Its paw is busy with the nut: its spoon lies on the bench between the cake
  *  and its feet. */
-export const spoonLies = ({ spoon }: Pick<Ready, "spoon">) => ({
+export const spoonLies = (
+  { spoon }: Pick<Ready, "spoon">,
+  /** Still so far from lying, 0 to 1: a paw has just let go of it. */
+  falls = 0,
+) => ({
   ...spoon(
-    { x: BARE_CAKE.x + 0.17, y: BARE_CAKE.y - 0.17, up: BENCH.tall + 0.03 },
+    {
+      ...{ x: BARE_CAKE.x + 0.17, y: BARE_CAKE.y - 0.17 + 0.1 * falls },
+      up: BENCH.tall + 0.03 + 0.12 * falls,
+    },
     -90,
-    0.5,
+    0.5 + 0.5 * falls,
   ),
   // (It lies on the bench, and its shadow with it.)
   ...{ throws: undefined, shadow: [27, 4] as const },

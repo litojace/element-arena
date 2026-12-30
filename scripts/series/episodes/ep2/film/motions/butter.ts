@@ -98,17 +98,20 @@ const rages: Motion = {
 
 /** Up onto the bench's end from the floor before it, in the first pictures. */
 const COMES_UP = { from: { x: 4.45, y: 0.36, up: 0 }, lands: 0.2 } as const;
-const PUTS_DOWN = 0.3,
+/** The paw goes all the way down with the spoon, and draws back. */
+const PUTS_DOWN = 0.34,
+  LIES = PUTS_DOWN + 0.09,
+  LOW = { upper: 34, fore: 44 },
   /** When it turns to us, all beams. */
   TURNS_ROUND = 2,
   TOSS = { off: 1.2, lands: 1.7 } as const,
-  BITES = [0.46, 0.74] as const;
+  BITES = [0.5, 0.76] as const;
 const likeACherry: Motion = {
   who({ t }, still) {
     const it = still("cindrake"),
       [far, near] = it.arms!;
     if (t < PUTS_DOWN) {
-      const k = ease(t, 0.1, PUTS_DOWN - 0.02),
+      const k = ease(t, 0.08, PUTS_DOWN - 0.02),
         up = clamp((t + 0.03) / COMES_UP.lands),
         lands = bump(t, COMES_UP.lands - 0.03, COMES_UP.lands + 0.12);
       return {
@@ -120,12 +123,15 @@ const likeACherry: Motion = {
           },
           // (Its far paw is the one that had the spoon.)
           arms: [
-            arm("armL", { upper: mix(74, 58, k), fore: mix(112, 70, k) }),
+            arm("armL", {
+              upper: mix(74, LOW.upper, k),
+              fore: mix(112, LOW.fore, k),
+            }),
             { ...near, bones: { upper: 50, fore: 118 } },
           ],
           spoon: { arm: "armL", turn: mix(-38, -92, k) },
           act(s) {
-            bows(s, 6 * k);
+            bows(s, 9 * k);
             s.squash(1 + 0.05 * lands, 1 - 0.08 * lands);
           },
         },
@@ -145,7 +151,14 @@ const likeACherry: Motion = {
       tosses = bump(t, TOSS.off - 0.2, TOSS.off + 0.1);
     const arms = armsThrough(
       [
-        { at: -1, arms: [far, eats] },
+        {
+          at: -1,
+          arms: [
+            arm("armL", LOW),
+            { ...near, bones: { upper: 50, fore: 118 } },
+          ],
+        },
+        { at: PUTS_DOWN, arms: [far, eats], over: 0.16 },
         { at: 0.92, arms: [far, near], over: 0.2 },
         {
           ...{ at: TOSS.off - 0.08, over: 0.1 },
@@ -161,7 +174,7 @@ const likeACherry: Motion = {
         arms,
         act(s) {
           s.p.head.y += 1.6 * chews;
-          bows(s, -3 * chews);
+          bows(s, 9 * (1 - ease(t, PUTS_DOWN, 0.55)) - 3 * chews);
           s.move(0, -1.6 * tosses);
           s.move(0, -2 * bump(t, TOSS.lands + 0.05, TOSS.lands + 0.3));
         },
@@ -173,7 +186,9 @@ const likeACherry: Motion = {
     return {
       things: [
         ...bagStays(ready),
-        ...(t < PUTS_DOWN ? [] : [spoonLies(ready)]),
+        ...(t < PUTS_DOWN
+          ? []
+          : [spoonLies(ready, 1 - ease(t, PUTS_DOWN, LIES))]),
         ...(t < TOSS.off
           ? []
           : k < 1
