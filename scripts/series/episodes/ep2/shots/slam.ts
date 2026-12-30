@@ -72,7 +72,7 @@ function cindrakeAt(age: number): Actor {
   return {
     ...{ id: "cindrake", mood: "surprised", spoon: undefined },
     facing: age < turns ? "left" : "down",
-    mouth: age < ITS_PAW.looks ? "agape" : "small",
+    mouth: "small",
     at: {
       ...{
         x: mix(still.at.x, to.x, k),

@@ -28,6 +28,7 @@ import { bagStays } from "../../shots/bag-stays";
 import { lobbedNut, NUT_FLIES, nutOverThem, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
+import { SHOUTS_NO } from "../../shots/spark";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, since, trucked, walks, winksAt } from "../moves";
 
@@ -363,7 +364,7 @@ const throwsIt: Motion = {
     return {
       pyranda: {
         ...{ anew: true, mouth: looks ? "eek" : winds.mouth },
-        whenQuiet: t > goes ? "grim" : "shut",
+        whenQuiet: "eek",
         fire:
           t < off
             ? {
@@ -480,10 +481,19 @@ const overThemAll: Motion = {
   nears: 0.1,
   // Voltkit's eyes go with it, up and over.
   who: ({ t }) => ({
-    voltkit: { stares: true, gaze: since(NUT_IN_SIGHT, t) },
+    voltkit: {
+      ...{ mood: "worried", afraid: true, mouth: SHOUTS_NO },
+      ...{ stares: true, gaze: since(NUT_IN_SIGHT, t) },
+      // (Its head goes down between its shoulders as it passes over.)
+      act(s) {
+        s.p.head.y += 3.5 * ease(t, 0.3, 0.6);
+      },
+    },
   }),
   faces: {
-    voltkit: NUT_IN_SIGHT.map(([, gaze]) => ({ mood: "surprised", gaze })),
+    voltkit: NUT_IN_SIGHT.map(([, gaze]) => ({
+      ...{ mood: "worried", afraid: true, gaze },
+    })),
   },
   scene: ({ t }, _, ready) => ({
     things: [

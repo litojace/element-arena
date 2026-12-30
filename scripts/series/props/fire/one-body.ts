@@ -7,7 +7,7 @@ const EDGE = { solid: 110, soft: 3 } as const;
  *  round, dark drop, and near a face that reads as blood. */
 export async function oneBody(page: Page, png: Buffer): Promise<Buffer> {
   const url = await page.evaluate(
-    async (from) => {
+    async ({ from, solid, soft }) => {
       const image = new Image();
       image.src = from;
       await image.decode();
@@ -49,7 +49,7 @@ export async function oneBody(page: Page, png: Buffer): Promise<Buffer> {
       c.putImageData(picture, 0, 0);
       return canvas.toDataURL("image/png");
     },
-    `data:image/png;base64,${png.toString("base64")}`,
+    { from: `data:image/png;base64,${png.toString("base64")}`, ...EDGE },
   );
   return Buffer.from(url.split(",")[1], "base64");
 }
