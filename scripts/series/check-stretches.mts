@@ -3,10 +3,12 @@
  *   npx tsx scripts/series/check-stretches.mts
  * One page plays the film up to the first frame of each stretch; another is
  * asked for those frames alone, from the last to the first. Every part of
- * everybody must be in the same place in both.
+ * everybody must be in the same place in both, but for a seam that was let
+ * stand (episodes/ep1/seams-accepted.ts), which it tells.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { seamAccepted } from "./episodes/ep1/seams-accepted";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 import { stretchesOf } from "./stretches";
@@ -37,17 +39,20 @@ const asPlayed = new Map(inOrder.map(({ t, joints }) => [t, joints]));
 let broken = 0;
 for (const { t, joints } of alone.reverse()) {
   const before = asPlayed.get(t)!;
+  let isMeant = true;
   const jerks = joints.flatMap((joint, i) => {
     const was = before[i],
       off = Math.hypot(joint.x - was.x, joint.y - was.y),
       turned = Math.abs(joint.turn - was.turn);
-    return off > OFF || turned > TURNED
-      ? [`${joint.id} ${joint.part} ${off.toFixed(2)}/${turned.toFixed(3)}`]
-      : [];
+    if (off <= OFF && turned <= TURNED) return [];
+    isMeant &&= seamAccepted(t, off, turned);
+    return [`${joint.id} ${joint.part} ${off.toFixed(2)}/${turned.toFixed(3)}`];
   });
   if (jerks.length === 0) continue;
-  broken++;
-  console.log(`BROKEN ${t.toFixed(2)} s: ${jerks.join(", ")}`);
+  if (!isMeant) broken++;
+  console.log(
+    `${isMeant ? "meant" : "BROKEN"} ${t.toFixed(2)} s: ${jerks.join(", ")}`,
+  );
 }
 console.log(`${firsts.length} stretches, ${broken} that start with a jerk`);
 if (broken) process.exitCode = 1;
