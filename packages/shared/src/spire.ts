@@ -1584,10 +1584,10 @@ export const SPIRE_TUNING: Record<
   33: { difficulty: "normal", power: 0.7, armour: 2.19, limit: 180 },
   34: { difficulty: "normal", power: 0.67, armour: 2.6, limit: 180 },
   35: { difficulty: "normal", power: 0.62, armour: 0.57, limit: 240 },
-  36: { difficulty: "normal", power: 0.4, armour: 0.99, limit: 180 },
-  37: { difficulty: "normal", power: 0.8, armour: 1.84, limit: 180 },
-  38: { difficulty: "normal", power: 0.74, armour: 2.3, limit: 180 },
-  39: { difficulty: "normal", power: 0.74, armour: 1.55, limit: 180 },
+  36: { difficulty: "normal", power: 0.43, armour: 0.99, limit: 180 },
+  37: { difficulty: "normal", power: 0.86, armour: 1.84, limit: 180 },
+  38: { difficulty: "normal", power: 0.79, armour: 2.3, limit: 180 },
+  39: { difficulty: "normal", power: 0.79, armour: 1.55, limit: 180 },
   40: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 5: a climb starts at 41 with no blessings, against Light Echoes
   // (a sturdy support capybara, a versatile moth, a sky marksman) and one
@@ -1703,8 +1703,8 @@ export const SPIRE_BOSS_PARTY: Record<
   3: [1, 1.85, 2.3, 2.8],
   4: [1, 1.5, 2.2, 2.9],
   5: [1, 1.35, 2.15, 2.95],
-  6: [1, 1.35, 2.4, 3.45],
-  7: [1, 1.35, 2.2, 3.1],
+  6: [1, 1.3, 2.2, 3.1],
+  7: [1, 1.7, 2.85, 4],
 };
 /** What a zone's boss keeps of its health against this party (1: all of it). */
 export const spireBossShare = (zone: number, partySize: number) =>
