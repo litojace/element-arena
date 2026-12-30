@@ -4,22 +4,11 @@
  * has two, on its head and on its tail; Pyranda has one, on its tail (episode 3
  * is lit by nothing else). Where a room is to be pitch dark, all three duck.
  */
-import type { CharacterId } from "@arena/shared";
 import type { Placed } from "../../../engine/stage";
 import { RIG_TALL, type Studio } from "../../../engine/studio";
 import type { Place } from "../kitchen/lens";
 import type { Lit } from "../kitchen/surfaces";
-
-type Fire = "crest" | "tail";
-const FIRES: Partial<Record<CharacterId, readonly Fire[]>> = {
-  cindrake: ["crest", "tail"],
-  pyranda: ["tail"],
-};
-export const firesOf = (id: CharacterId): readonly Fire[] => FIRES[id] ?? [];
-/** One of whom only some parts are in the picture, and not its tail: nothing
- *  of it burns there. */
-export const inPartsAlone = (it: { only?: unknown; tail?: unknown }) =>
-  !!it.only && !it.tail;
+import { firesOf, type Fire } from "./who-burns";
 
 const CREST_UP = 0.95;
 /** The middle of the tail's flame over the tail's tip. */

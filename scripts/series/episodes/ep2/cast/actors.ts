@@ -27,13 +27,8 @@ import { paintArms } from "../../../props/arms";
 import { paintChestnuts } from "../../../props/chestnuts";
 import { paintSprig, type SprigView } from "../../../props/sprig";
 import type { Burning } from "./burning-nut";
-import {
-  drawDullBead,
-  drawFlames,
-  firesOf,
-  flameLights,
-  inPartsAlone,
-} from "./flames";
+import { drawDullBead, drawFlames, flameLights } from "./flames";
+import { firesOf, inPartsAlone } from "./who-burns";
 import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
 import { paintBurningNut } from "./burning-nut";
