@@ -133,7 +133,7 @@ const patsItself: Motion = {
       const way = walks(
         "voltkit",
         {
-          ...{ from: -ASKS_FROM.y - 0.12, to: -ASKS_FROM.y },
+          ...{ from: -ASKS_FROM.y - 0.36, to: -ASKS_FROM.y },
           ...{ facing: "right", start: 0, end: WALKS_IN },
         },
         t,
@@ -360,8 +360,8 @@ const setsItThere: Motion = {
           at: floor(mix(it.at.x, NEAR_BENCH, way.goes), -way.along),
           ...{ tail: TAILS.low, legs: way.legs, box },
           arms: both(
-            mixBones(SIDE.farAhead, LIFTED, high),
-            mixBones(SIDE.reaches, LIFTED, high),
+            between(SIDE.farAhead, LIFTED, high),
+            between(SIDE.reaches, LIFTED, high),
           ),
           act(s) {
             way.act?.(s);
@@ -382,10 +382,10 @@ const setsItThere: Motion = {
           arms: [
             arm(
               "armL",
-              mixBones(ON_THE_BOX, FRONT.hangs, ease(t, FETCH.down, FETCH.off)),
+              between(ON_THE_BOX, FRONT.hangs, ease(t, FETCH.down, FETCH.off)),
             ),
             {
-              ...arm("armR", mixBones(ON_THE_BOX, TO_THE_BAG, reaches)),
+              ...arm("armR", between(ON_THE_BOX, TO_THE_BAG, reaches)),
               // (Out past its head, not behind it.)
               ...(t > FETCH.off ? { layer: "over" as const } : {}),
             },
@@ -443,11 +443,6 @@ const setsItThere: Motion = {
   },
   faces: { pyranda: [{ mood: "worried" }, { mood: "normal" }] },
 };
-const mixBones = (
-  a: { upper: number; fore: number },
-  b: { upper: number; fore: number },
-  k: number,
-) => ({ upper: mix(a.upper, b.upper, k), fore: mix(a.fore, b.fore, k) });
 
 /** Jaws going round between what it says. */
 const chews = (t: number, k: number) => (s: Parameters<typeof bows>[0]) => {

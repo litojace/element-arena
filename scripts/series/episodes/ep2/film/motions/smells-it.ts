@@ -133,7 +133,12 @@ const rages: Motion = {
 };
 
 /** Up onto the bench's end from the floor before it, in the first pictures. */
-const LEAPS_UP = { from: { x: 4.45, y: 0.36, up: 0 }, lands: 0.2 } as const;
+/** (From where its nose led it in 44, past the bag and the cake before them;
+ *  behind its lids, as it lands, it turns back to them.) */
+const LEAPS_UP = {
+  ...{ from: { x: 4.62, y: 0.98, up: 0 }, lands: 0.34, high: 0.42 },
+  turns: 0.38,
+} as const;
 /** Behind the bag, whose rim hides its paw in there; and a step aside, behind
  *  the small cake: from there its paw reaches down onto it. */
 const BY_THE_BAG = { x: 3.4, y: 0.56, up: BENCH.tall } as const,
@@ -142,9 +147,9 @@ const BY_THE_BAG = { x: 3.4, y: 0.56, up: BENCH.tall } as const,
  *  the bite · it chews · stars · from behind, with its paw, the nut goes onto
  *  the cake · a hop back to its place, and it is proud of it. */
 const EATS = {
-  ...{ down: 0.34, lies: 0.43, goes: 0.42, there: 0.66 },
-  ...{ dips: 0.6, in: 0.8, out: 0.86, aside: 1.06 },
-  ...{ opens: 1.1, bites: 1.3, gone: 1.42 },
+  ...{ down: 0.54, lies: 0.62, goes: 0.6, there: 0.8 },
+  ...{ dips: 0.74, in: 0.9, out: 0.95, aside: 1.12 },
+  ...{ opens: 1.14, bites: 1.32, gone: 1.42 },
   chews: [1.6, 1.92],
   ...{ stars: 2.3, over: 2.8, lands: 3.5 },
   ...{ hops: 3.6, turns: 3.64, round: 3.74, home: 3.88 },
@@ -173,7 +178,7 @@ function eatsAt(t: number): Place {
     return {
       x: mix(from.x, BY_THE_CAKE.x, k),
       y: mix(from.y, BY_THE_CAKE.y, k),
-      up: mix(0, BY_THE_CAKE.up, k) + 0.5 * k * (1 - k),
+      up: mix(0, BY_THE_CAKE.up, k) + 4 * LEAPS_UP.high * k * (1 - k),
     };
   }
   const k = clamp(ease(t, goes, there) - clamp((t - hops) / (home - hops))),
@@ -224,12 +229,26 @@ const eatsArms = (t: number) =>
         }
       : it,
   );
+const landsAt = (t: number) =>
+  bump(t, LEAPS_UP.lands - 0.03, LEAPS_UP.lands + 0.16);
+/** Off the floor and over the marble's edge, as it went in 44: to the right. */
+const leapsUp = (t: number, at: Place): Change => ({
+  ...{ anew: true, facing: "right", mood: "surprised", mouth: "small", at },
+  ...{ arms: both(SIDE.farAhead, SIDE.hangs), tail: TAILS.rests },
+  spoon: { arm: "armR", turn: SPOON.side },
+  act(s) {
+    const landed = landsAt(t);
+    s.squash(1 + 0.05 * landed, 1 - 0.08 * landed);
+    s.shut(shutFrom(t, LEAPS_UP.turns, 9));
+  },
+});
 function eats(t: number): Change {
   const at = eatsAt(t),
     { down, bites, stars, over, turns } = EATS;
+  if (t < LEAPS_UP.turns) return leapsUp(t, at);
   if (t < down) {
-    const k = ease(t, 0.08, down - 0.02),
-      landed = bump(t, LEAPS_UP.lands - 0.03, LEAPS_UP.lands + 0.12);
+    const k = ease(t, LEAPS_UP.turns, down - 0.02),
+      landed = landsAt(t);
     return {
       ...{ at, mood: "surprised", mouth: "small" },
       // (Its far paw is the one that had the spoon.)
@@ -244,6 +263,7 @@ function eats(t: number): Change {
       act(s) {
         bows(s, 9 * k);
         s.squash(1 + 0.05 * landed, 1 - 0.08 * landed);
+        s.shut(shutFrom(t, 0, LEAPS_UP.turns));
       },
     };
   }

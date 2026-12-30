@@ -206,8 +206,8 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["one sniff", 3.2, 3.6, "beside"],
   ],
   45: [
-    ["up onto the bench: soft paws", 0.15, 0.4, "far"],
-    ["the spoon laid on marble: one small tap", 0.38, 0.58, "under"],
+    ["up onto the bench: soft paws", 0.3, 0.55, "far"],
+    ["the spoon laid on marble: one small tap", 0.58, 0.78, "under"],
     ["one crunch of roasted chestnut", 1.3, 1.8, "beside"],
     ["star eyes: two high tings", 2.3, 2.6, "under"],
     ["the chestnut lands on the cake: a soft plop", 3.5, 3.75, "beside"],
@@ -222,11 +222,11 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   49: [["the head turns: one long slow creak", 0.4, 1.2, "under"]],
   50: [
     ["the box goes up before its face: a swish", 0.1, 0.4, "far"],
-    ["sinks behind the box: a slow slide whistle down", 1.9, 2.5, "under"],
+    ["sinks behind the box: a slow slide whistle down", 1.7, 2.15, "under"],
   ],
   51: [
-    ["box set down on marble", 0.6, 1, "beside"],
-    ["paper bag taken up", 1.6, 2.1, "under"],
+    ["box set down on marble", 0.66, 1.05, "beside"],
+    ["paper bag taken up", 1.08, 1.5, "under"],
     ["cream onto a spoon, off: one soft splat", 1.95, 2.1, "far"],
   ],
   52: [
