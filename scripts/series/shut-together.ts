@@ -3,11 +3,12 @@
 import type { CharacterId } from "@arena/shared";
 import { LOOKS } from "./episodes/ep1/looks";
 
-/** Eyes open less than this, of 1, tell nothing. */
-const SHUT = 0.45;
+/** Eyes no higher than this tell nothing. Wide open they are 0.5 high; a doubt
+ *  that holds its lids at 0.35 still looks at somebody. Shut, they are below 0. */
+const SHUT = 0.2;
 export interface Eyes {
   t: number;
-  /** How open each one's are. */
+  /** How high each one's are, in the check's own measure. */
   eyes: ReadonlyMap<CharacterId, number>;
 }
 export interface Together {
