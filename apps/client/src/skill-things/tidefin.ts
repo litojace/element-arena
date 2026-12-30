@@ -21,11 +21,9 @@ const swell = (y: number, top: string, foot: string) =>
 const COLOR = CHARACTERS.tidefin.color;
 const WATER_EDGE = "#083048";
 
-/** How thick the squirt is at `t` (0 its tail, 1 its round nose). */
+/** How thick the squirt is at `t` (0 its rounded tail, 1 its point). */
 const needle = (t: number) =>
-  t < 0.8
-    ? 0.05 + 0.95 * (t / 0.8) ** 1.7
-    : Math.sqrt(Math.max(0, 1 - ((t - 0.8) / 0.2) ** 2));
+  t < 0.3 ? Math.sqrt(1 - ((0.3 - t) / 0.3) ** 2) : ((1 - t) / 0.7) ** 0.85;
 
 /** An axolotl swimming, seen from above, its head up (-y): three gills laid
  * back on each side, four feet paddling, a long finned tail. */
@@ -163,7 +161,7 @@ const WAVE =
   "M3 53C4 34 14 11 34 7C49 4 60 13 60 28C56 21 50 19 45 21C38 24 36 32 39 40C42 48 51 52 61 53C57 60 46 61 32 61C18 61 5 60 3 53Z";
 
 export const TIDEFIN: Record<string, Thing> = {
-  // One squirt of water: a heavy round head, a thin tail, two beads let go.
+  // A needle of water, straight and sharp in front, two beads let go behind.
   "Tide Needle": {
     el: "water",
     scene: () =>
@@ -178,16 +176,12 @@ export const TIDEFIN: Record<string, Thing> = {
         0.62,
         fought(WATER_EDGE, (g) => {
           const line = Array.from({ length: 25 }, (_, i) => {
-            const t = 1 - (1 - i / 24) ** 1.5;
-            return {
-              x: 17 - (1 - t) * 78,
-              y: 5 * Math.sin(t * 5) * (1 - t),
-              w: 14 * needle(t),
-            };
+            const t = (i / 24) ** 1.5;
+            return { x: 36 - (1 - t) * 78, y: 0, w: 9.5 * needle(t) };
           });
           waterRope(g, line, COLOR);
-          bead(g, -50, 12, 4.4, COLOR);
-          bead(g, -66, -7, 3.2, COLOR);
+          bead(g, -53, 0, 5, COLOR);
+          bead(g, -66, 0, 3.4, COLOR);
         }),
       ),
   },

@@ -109,7 +109,8 @@ body:has(.battle-chat:not([hidden]))
   text-transform: uppercase;
 }
 #arena-overlay#arena-overlay.is-rites .rites-title {
-  margin: 0;
+  /* Room for a capital's mark above (Ó, Ọ) and below. */
+  margin: 0.09em 0 0.05em;
   color: #fff;
   font: 800 clamp(28px, 8vh, 56px) / 0.95 var(--font-display);
   text-transform: uppercase;

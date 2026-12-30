@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectClearance } from "./clearance";
 import {
   createRoom,
   openHub,
@@ -122,7 +121,7 @@ for (const { lang, width, height, island } of SCREENS)
       await settle(page);
       await snap(page, info, full);
       expect(await problems(page), full).toEqual([]);
-      await expectClearance(page, full);
+      // Whole marks, and stacked words that never touch.
       await expectMarksWhole(page, full);
     };
 

@@ -90,28 +90,27 @@ const TONGUES = [
 const loose = (x: number, y: number, r: number) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${BODY}" stroke="${EDGE}" stroke-width="1.3"/><circle cx="${x - r * 0.15}" cy="${y - r * 0.15}" r="${r * 0.5}" fill="${PALE}"/>`;
 
-/** The newt in its leap to the right: a big round head with its blunt snout,
- * a plump body, a hand out before it, both feet behind, a thick tail. */
+/** The newt in its leap to the right: a round head with its blunt snout, its
+ * body stretched long, its legs tucked under it, a thick tail straight out. */
 const LEAPING_NEWT =
-  egg(8, -8, 11.5, 10) +
-  egg(16, -4.5, 7.5, 5.8) +
-  egg(-1, 4.5, 11, 8.6, -32) +
-  egg(11.5, 6.8, 6, 2.8, 8) +
-  egg(-3, 14, 3.2, 6.6, 34) +
-  egg(4.5, 13.5, 3, 5.5, 14) +
-  "M-3 13C-14 16 -24 12 -25 7C-17 6 -12 0 -4 -4Z";
-/** The flame on its head, blown back. */
-const CREST = at(
-  2.5,
-  -13,
-  -30,
-  1,
-  blaze(
-    "M-9 4C-12 -2 -10 -8 -13 -13C-8 -12 -5 -9 -4.500 -6C-3 -11 -4 -15 -6 -19C1 -17 4 -11 4 -7C6 -9 7 -11 7 -14C11 -9 11 0 8 5Z",
-    "M-6 4C-8 0 -7 -4 -8 -8C-5 -6 -3 -4 -3 -1C0 -5 1 -9 0 -12C3 -9 3 -5 3 -2C5 -3 6 -4 7 -7C8 -2 7 2 6 5Z",
-    "M-3 4C-4 2 -4 1 -4 0C-2 1 0 0 1 -3C2 0 4 0 5 -1C5 2 5 4 4 5Z",
-  ),
-);
+  egg(15, -3.5, 10.8, 9.4) +
+  egg(21.5, 0.5, 6, 4.8) +
+  egg(0, 1, 13.5, 6.8, -4) +
+  egg(9.5, 9, 5.4, 2.7, 28) +
+  egg(-6.5, 8, 6.2, 3, -24) +
+  egg(-1.5, 10.2, 4, 2.3, 12) +
+  "M-6 7C-14 9 -24 7 -31 3C-24 -1 -16 -4 -6 -5Z";
+/** The flame on its head, blown back along it. */
+const CREST =
+  at(13, -9, -52, 1, lick(0, 0, 0, 1)) + at(4, -4, -74, 0.72, lick(0, 0, 0, 1));
+
+/** The breath of Crest Flare: a point at its root, wide at its torn edge. */
+const ROOT = { x: 5, y: 59 };
+const FLARE =
+  "M5 59C12 49 16 37 14 26C12 17 8 11 3 6C15 7 23 11 26 18C28 13 28 7 25 0C37 4 45 12 45 21C49 19 52 15 53 10C61 20 61 31 53 37C57 38 61 37 65 34C65 45 58 52 48 52C51 55 55 57 60 57C49 63 38 60 28 56C20 53 12 54 5 59Z";
+/** It once more round its root, for the hotter fire inside. */
+const fromRoot = (tone: string) =>
+  at(-ROOT.x, -ROOT.y, 0, 1, path(FLARE, tone));
 
 /** The fire off its tail, streaming down +y from (0, 0) to a point. */
 const FIRE_TAIL = blaze(
@@ -220,7 +219,8 @@ export const CINDRAKE: Record<string, Thing> = {
       loose(15, 51, 1.6) +
       loose(22, 40, 1.4),
   },
-  // The flame of its crest, thrown: one breath, torn into tongues.
+  // The flame of its crest, thrown: a fan of fire from a point, its far edge
+  // torn into tongues.
   "Crest Flare": {
     el: "fire",
     scene: () =>
@@ -228,11 +228,19 @@ export const CINDRAKE: Record<string, Thing> = {
       rocks("44L10 34L20 42L30 36L44 47L66 40", "#6a2420", "#2a0c10") +
       rocks("57Q20 50 40 55T66 53", "#431517", "#1a070b"),
     draw: () =>
-      glow(38, 28, 28, BODY, 0.45) +
-      blaze(
-        "M8 55C6 48 13 41 17 34C20 27 21 19 17 10C24 12 28 17 29 22C33 18 34 12 31 5C39 8 43 14 42 21C47 20 51 17 53 12C57 19 55 26 50 30C54 32 58 32 61 29C60 38 54 42 47 42C49 45 52 47 56 47C49 53 40 51 33 50C25 50 15 60 8 55Z",
-        "M11 53C10 47 17 42 21 36C24 31 26 26 25 21C29 25 29 28 28 31C33 28 37 23 37 17C40 23 38 28 35 32C40 32 45 29 48 25C48 32 43 36 38 37C42 39 46 39 50 38C45 43 38 43 33 43C25 44 17 56 11 53Z",
-        "M12 52C12 47 19 44 23 39C25 37 26 36 27 34C28 37 27 38 26 39C30 38 32 37 34 35C34 38 31 40 29 41C24 43 16 54 12 52Z",
+      glow(36, 28, 30, BODY, 0.45) +
+      at(
+        4.5,
+        4.5,
+        0,
+        0.86,
+        path(
+          FLARE,
+          lin([BODY, "#f8601d", DEEP]),
+          `stroke="${EDGE}" stroke-width="2" stroke-linejoin="round"`,
+        ) +
+          at(ROOT.x, ROOT.y, 0, 0.74, fromRoot(GOLD)) +
+          at(ROOT.x, ROOT.y, 0, 0.44, fromRoot(PALE)),
       ),
   },
   // The newt in its leap, fire streaming off its tail.
@@ -243,17 +251,20 @@ export const CINDRAKE: Record<string, Thing> = {
       rocks("40L8 30L14 40L24 46L44 47L54 36L66 42", "#672420", "#2a0c10") +
       `<ellipse cx="30" cy="58" rx="34" ry="7" fill="${lin(["#ff9a3c", "#e2491c"])}" opacity=".75"/>`,
     draw: () =>
-      glow(18, 42, 20, BODY, 0.5) +
-      at(20.5, 41.5, 50, 0.46, FIRE_TAIL) +
+      glow(14, 46, 20, BODY, 0.5) +
+      at(11.5, 49, 56, 0.44, FIRE_TAIL) +
+      loose(27, 53, 2.3) +
+      loose(34.5, 49.5, 1.6) +
+      loose(36, 56, 1.3) +
       at(
-        38.5,
+        34,
         31,
-        -20,
+        -34,
         0.94,
         CREST +
           sign(
             LEAPING_NEWT,
-            lin(["#fff3e4", "#ffcfae@50", "#ff9f73"], [0, 0, 0.4, 1]),
+            lin(["#fff6d0", "#ffe49a@50", "#ffc05c"], [0, 0, 0.3, 1]),
             EDGE,
           ),
       ),

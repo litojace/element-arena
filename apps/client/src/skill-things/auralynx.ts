@@ -6,7 +6,7 @@ import { prismBar } from "../skill-fx/auralynx/prism-bar";
 import { paw } from "../skill-fx/auralynx/shatter-paw";
 import { facetTones } from "../skill-fx/auralynx/splinters";
 import { PRISM, crystalPoint } from "../ultimate-fx/crystal";
-import { egg, pair, sign } from "./emblems";
+import { egg, sign } from "./emblems";
 import { fought, hex } from "./fight-pen";
 import type { Thing } from "./kit";
 import { at, contact, far, glow, lin, path, sky } from "./paint";
@@ -35,13 +35,6 @@ const POINTS = [
   { x: -3, y: 9, turn: 0.42, long: 31, half: 7.4, hue: 2 },
   { x: 7, y: 0, turn: 0, long: 47, half: 10, hue: 1 },
 ];
-/** Her foreleg along x, out of the corner, its three round toes at the front. */
-const FORELEG =
-  "M-46 -7.500H-12V7.500H-46Z" +
-  egg(-3, 0, 11, 11.5) +
-  egg(4.5, -7.5, 5.4, 4.8) +
-  egg(4.5, 7.5, 5.4, 4.8) +
-  egg(7.5, 0, 5.4, 5);
 /** The three bands a prism splits light into, behind (0, 0) along -x. */
 const BANDS = PRISM.map((hue, i) => {
   const [a, b] = [-8 + i * 5.4, -2.6 + i * 5.4],
@@ -62,17 +55,12 @@ const BROKEN = Array.from({ length: 10 }, (_, i) => {
   return `M${spot(8, -3)}L${spot(long * 0.62, kink - 1.5)}L${spot(long * 0.8, -kink - 0.8)}L${spot(long, 0)}L${spot(long * 0.76, -kink + 0.9)}L${spot(long * 0.6, kink + 1.5)}L${spot(8, 3)}Z`;
 }).join("");
 
-/** A lynx sitting: tufted ears, ruffs at its cheeks, a bobbed tail. */
-const SITTING_LYNX =
-  egg(0, 9.5, 7.8, 8.4) +
-  egg(0, -6.5, 8.6, 7) +
-  egg(0, 1, 4.6, 4) +
-  "M-7 -7L0 0L-5.500 4L-7 1.200L-11.500 2Z" +
-  "M7 -7L11.500 2L7 1.200L5.500 4L0 0Z" +
-  "M-7.800 -6Q-8.800 -12 -8 -16.500L-8.600 -21L-5.800 -17.500Q-2.500 -15 -1 -11Z" +
-  "M7.800 -6L1 -11Q2.500 -15 5.800 -17.500L8.600 -21L8 -16.500Q8.800 -12 7.800 -6Z" +
-  egg(10.5, 12.5, 3.4, 2.6, -30) +
-  pair(4.5, 16.4, 4.2, 2.4);
+/** A lynx crouched low: its round head, tall tufted ears, its back behind. */
+const CROUCHING_LYNX =
+  egg(0, 6, 14, 10) +
+  egg(0, -4, 11, 9) +
+  "M-10.500 -5Q-12 -14 -10.500 -20L-11.500 -27L-7.500 -21.500Q-3 -17 -1 -11Z" +
+  "M10.500 -5L1 -11Q3 -17 7.500 -21.500L11.500 -27L10.500 -20Q12 -14 10.500 -5Z";
 
 /** The cage's points round the ring, those at the back first. */
 const RING = Array.from({ length: 9 }, (_, i) => {
@@ -81,32 +69,33 @@ const RING = Array.from({ length: 9 }, (_, i) => {
 }).sort((p, q) => p.y - q.y);
 
 export const AURALYNX: Record<string, Thing> = {
-  // Her foreleg out of the corner, three points of crystal grown on it.
+  // Three points of crystal in one thrust, the light they split behind them.
   "Prism Jab": {
     el: "aura",
     scene: () =>
-      cave(48, 10, 0.75) +
+      cave(14, 10, 0.75) +
       crags(50, "#5a479f", "#251b56") +
       floor(57, "#3b2d78", "#140e36"),
     draw: () =>
       at(
-        22,
-        42,
-        -45,
-        0.94,
-        fought(EDGE, (g) =>
-          POINTS.forEach(({ x, y, turn, long, half, hue }) =>
-            shard(
-              g,
-              { x: x + 17, y: y * 1.15 },
-              turn,
-              long,
-              half,
-              0.3,
-              facetTones(COLOR, hue),
+        38,
+        40,
+        -131,
+        0.92,
+        at(4, 0, 0, "0.7 0.8", BANDS) +
+          fought(EDGE, (g) =>
+            POINTS.forEach(({ x, y, turn, long, half, hue }) =>
+              shard(
+                g,
+                { x: x + 6, y: y * 1.3 },
+                turn,
+                long,
+                half * 1.15,
+                0.3,
+                facetTones(COLOR, hue),
+              ),
             ),
           ),
-        ) + sign(FORELEG, FUR, "#4a4a96"),
       ),
   },
   // A bar of glass flung end over end, the light it splits behind it.
@@ -162,7 +151,7 @@ export const AURALYNX: Record<string, Thing> = {
         }),
       ),
   },
-  // A lynx sitting safe in a ring of standing crystals.
+  // A ring of tall crystals shut round a lynx, its ears just above them.
   "Facet Guard": {
     el: "aura",
     scene: () =>
@@ -174,15 +163,15 @@ export const AURALYNX: Record<string, Thing> = {
         const a = (i / 6) * Math.PI * 2;
         return {
           i,
-          x: Math.cos(a) * 43,
-          y: Math.sin(a) * 15,
+          x: Math.cos(a) * 38,
+          y: Math.sin(a) * 13,
           near: Math.sin(a),
         };
       }).sort((p, q) => p.y - q.y);
       const crystals = (front: boolean) =>
         at(
           32,
-          46,
+          48,
           0,
           0.6,
           fought(EDGE, (g, fx) =>
@@ -193,7 +182,7 @@ export const AURALYNX: Record<string, Thing> = {
                   fx,
                   { x, y },
                   near,
-                  front ? 29 : 44,
+                  front ? 40 : 62,
                   0,
                   facetTones(COLOR, i),
                   1,
@@ -204,7 +193,7 @@ export const AURALYNX: Record<string, Thing> = {
       return (
         contact(32, 50, 27, 8) +
         crystals(false) +
-        at(32, 32, 0, 1.12, sign(SITTING_LYNX, FUR, "#4a4a96")) +
+        at(32, 35, 0, 0.92, sign(CROUCHING_LYNX, FUR, "#4a4a96")) +
         crystals(true)
       );
     },

@@ -4,7 +4,7 @@ import { heap, soilOf, tuft, turfOf } from "../fx-bits/soil";
 import { roughStone } from "../fx-bits/stone";
 import { boulder } from "../ultimate-fx/landslide";
 import type { G } from "../fx-kits";
-import { egg, pair, sign } from "./emblems";
+import { egg, sign } from "./emblems";
 import { fought } from "./fight-pen";
 import type { Thing } from "./kit";
 import {
@@ -101,10 +101,15 @@ const rump =
 const WAVE =
   "M3 56C8 48 10 34 18 23C26 11 43 7 53 17C57 21 58 27 56 32C52 26 46 24 42 28C37 33 41 45 52 56Z";
 
-/** A wombat's head from the front, coming up: its foot is under the earth. */
-const WOMBAT_HEAD =
-  egg(0, 0, 16.5, 14.5) + egg(0, 17, 19, 12) + pair(13, -10.5, 5.2, 5.2);
-const EARS = path(pair(13.4, -10.9, 2.7, 2.7), "#c98d6a");
+/** A wombat from the side, digging to the right: a round back, a heavy head
+ * with its blunt snout, two small ears, a forepaw in the earth before it. */
+const DIGGING_WOMBAT =
+  egg(21, 36, 16.5, 14.5, -12) +
+  egg(37, 28, 13, 11.5, 14) +
+  egg(48.5, 32.5, 7.8, 6.4, 14) +
+  egg(28.5, 17.5, 4, 4.6, -20) +
+  egg(37.5, 15.8, 3.6, 4.2, 6) +
+  egg(46, 44, 8.5, 4.2, 20);
 const FUR = lin(["#fff0d2", "#f0cf9c", "#cf9f68"], [0.2, 0, 0.4, 1]);
 
 /** A boomerang of carved wood, its elbow up, 56 wide round (0, 0). */
@@ -157,42 +162,40 @@ export const WOMBOLDER: Record<string, Thing> = {
         clod(g, 52, 18, 2.2, 8);
       }),
   },
-  // His head up through the floor, the ridge he pushed behind him.
+  // A wombat half out of the floor, digging on, the ridge he pushed behind.
   "Burrow Rush": {
     el: "earth",
     scene: () =>
-      outback(12, 6) +
-      hills(16, "#c4824a/.8", "#7a4a2e") +
-      plain(22, "#a9b45c", "#55632f"),
+      outback(50, 6) +
+      hills(22, "#c4824a/.8", "#7a4a2e") +
+      plain(30, "#a9b45c", "#55632f"),
     draw: () =>
       earthwork((g) => {
         for (const [x, y, w, h] of [
-          [58, 18, 7, 3.5],
-          [53, 21, 11, 6],
-          [48, 26, 15, 8],
-          [42, 32, 20, 11],
+          [4, 33, 8, 4],
+          [9, 37, 12, 7],
+          [15, 43, 17, 11],
         ] as const)
-          mound(g, x, y, w, h, -1, x);
+          mound(g, x, y, w, h, 1, x);
+        grass(g, 8, 31, 7, -2);
       }) +
-      contact(30, 56, 27, 4) +
-      at(30, 28, -5, 1, sign(WOMBAT_HEAD, FUR, EARTH_EDGE, EARS)) +
+      contact(33, 56, 27, 4) +
+      sign(DIGGING_WOMBAT, FUR, EARTH_EDGE) +
       earthwork((g) => {
         for (const [x, y, w, h, curl] of [
-          [9, 47, 15, 13, -4],
-          [50, 47, 15, 13, 4],
-          [16, 53, 21, 14, -3],
-          [44, 53, 21, 14, 3],
-          [30, 56, 24, 12, 0],
+          [13, 52, 17, 13, -2],
+          [52, 53, 15, 10, 4],
+          [24, 56, 20, 13, -2],
+          [40, 57, 22, 12, 3],
         ] as const)
           mound(g, x, y, w, h, curl, x);
-        grass(g, 12, 39, 9, -3);
-        grass(g, 49, 39, 9, 3);
+        grass(g, 11, 43, 8, -3);
         for (const [x, y, r] of [
-          [6, 27, 2.6],
-          [9, 18, 1.9],
-          [55, 34, 2.2],
+          [56, 38, 2.6],
+          [58.5, 27, 1.9],
+          [53, 19, 1.6],
         ] as const)
-          clod(g, x, y, r, x);
+          clod(g, x, y, r, Math.round(x));
       }),
   },
   // His boomerang of carved wood, two green bands on each arm.

@@ -55,13 +55,16 @@ export const SITTING_RABBIT =
   egg(-10.5, 11, 3, 2.8) +
   egg(6, 14.4, 5, 2.2);
 
-/** Voltkit: a flying squirrel gliding, seen from above, its head up (-y). The
- * skin runs in one curve from wrist to ankle, the bushy tail streams behind. */
+/** Voltkit: a flying squirrel gliding, seen from above, its head up (-y): a
+ * round head clear of the body, the skin drawn in between four paws, a bushy
+ * tail streaming from a narrow root. */
 const GLIDING_SQUIRREL =
-  "M0 -14C7 -14 10 -11 23 -11.500Q27 -11 25.500 -8C20 -1 18.500 6 19.500 13Q19.500 17 16 16C11 13 6 13 0 13C-6 13 -11 13 -16 16Q-19.500 17 -19.500 13C-18.500 6 -20 -1 -25.500 -8Q-27 -11 -23 -11.500C-10 -11 -7 -14 0 -14Z" +
-  "M3 11C3 17 9.500 22 9 30C8.500 37 3 41 -4 44C-3 39 -8 36 -8 29C-8 22 -3 18 -3 11Z" +
-  egg(0, -20, 7.4, 7.6) +
-  pair(6, -26, 3, 3.3, 20);
+  egg(0, -21, 10, 8.8) +
+  pair(8, -28.5, 3.8, 4) +
+  "M0 -12C9 -11 17 -11 26 -15C29 -13 29 -10.500 26 -8C20 -2 19 7 24 17C23.500 21 21 22.500 18 21C12 17.500 6 17 0 17C-6 17 -12 17.500 -18 21C-21 22.500 -23.500 21 -24 17C-19 7 -20 -2 -26 -8C-29 -10.500 -29 -13 -26 -15C-17 -11 -9 -11 0 -12Z" +
+  pair(27, -12, 2.9, 2.8) +
+  pair(21.5, 20, 2.9, 2.8) +
+  "M2.600 15C2.400 20 10 24 10.500 32C11 41 3 47 -6 49C-4 45 -10.500 41 -10.500 33C-10.500 25 -2.800 20 -2.600 15Z";
 export const glider = () =>
   sign(
     GLIDING_SQUIRREL,

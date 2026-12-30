@@ -561,7 +561,12 @@ for (const size of [
         await settle(page);
         // Every tile measured in one pass: one round trip per tile part
         // took longer than the test's time on software rendering.
-        const parts = [".cc-art", ".cc-name", ".cc-text"];
+        // Very short screens keep the words in Rite details.
+        const parts = [
+          ".cc-art",
+          ".cc-name",
+          ...(size.height > 350 ? [".cc-text"] : []),
+        ];
         const tiles = await page.evaluate(
           ([offers, parts]) =>
             offers.map((id) => {

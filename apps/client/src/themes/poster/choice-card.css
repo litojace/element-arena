@@ -126,6 +126,11 @@
   text-transform: uppercase;
   text-wrap: balance;
 }
+/* A long Japanese name is one phrase, which fonts.css never breaks: here it
+   takes two even lines instead of running out of its card. */
+:root[data-ui="poster"]:lang(ja) .choice-card .cc-name > b {
+  word-break: normal;
+}
 :root[data-ui="poster"] .choice-card .cc-name > small {
   color: #d6d5dc;
   font: inherit;
@@ -229,15 +234,45 @@
     padding: 8px 10px;
   }
 }
+/* A very short one (a phone's browser with its bars out): the thing and its
+   name; the words are in Rite details. */
+@media (max-height: 350px) {
+  :root[data-ui="poster"] #arena-overlay .is-grid > .choice-card {
+    --art: 44px;
+    padding: 4px 10px;
+  }
+  :root[data-ui="poster"] #arena-overlay .is-grid > .choice-card .cc-text {
+    display: none;
+  }
+}
 /* A tall screen: everything larger, and the heading, the cards and the line
    under them stand together in the middle. */
-@media (min-height: 600px) and (min-width: 1000px) {
+@media (min-height: 720px) and (min-width: 1000px) {
   :root[data-ui="poster"]
     #arena-overlay#arena-overlay.is-rites
     .rites-screen.is-choice {
     grid-template-rows: auto auto auto;
     align-content: center;
     gap: 22px;
+  }
+  /* What the line's buttons open stands over them, wherever they are. */
+  :root[data-ui="poster"]
+    #arena-overlay#arena-overlay.is-rites
+    .is-choice
+    .rites-foot {
+    position: relative;
+  }
+  :root[data-ui="poster"]
+    #arena-overlay#arena-overlay.is-rites
+    .is-choice
+    :is(
+      .raid-rite-reference,
+      .raid-team-summary[open] > :is(.raid-team-builds, .spire-team)
+    ) {
+    inset: auto 0 calc(100% + 12px);
+    /* Over both rows of cards, never cutting one in half. */
+    min-height: 430px;
+    max-height: 60vh;
   }
   :root[data-ui="poster"] .choice-cards {
     height: auto;

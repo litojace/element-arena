@@ -151,10 +151,10 @@ export const VOLTKIT: Record<string, Thing> = {
       cloudBank(56, "#3b338a", "#17113f"),
     draw: () =>
       glow(36, 30, 26, "#ffd65b", 0.3) +
-      cut(9, 33, 20, 10) +
-      cut(9, 46, -30, 10) +
-      cut(36, 56, -62, 10) +
-      at(35, 28, 38, 0.76, glider()),
+      cut(8, 38, 10, 9) +
+      cut(14, 50, -30, 9) +
+      cut(40, 57, -70, 9) +
+      at(34, 28, 24, 0.7, glider()),
   },
   // The cloud he calls, three bolts out of its lit belly.
   Thunderstorm: {

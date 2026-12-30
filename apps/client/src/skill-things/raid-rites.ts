@@ -16,6 +16,7 @@ import {
   rad,
   sky,
   solid,
+  spark,
   stroke,
 } from "./paint";
 import { tile } from "./tile";
@@ -527,7 +528,7 @@ export const RAID_RITE_THINGS: Record<RaidRite, Thing> = {
       );
     },
   },
-  // A rubber boot: the bolt that finds it goes no further.
+  // A rubber boot: the bolt that strikes it runs off under its sole.
   grounded: {
     el: "electric",
     size: 0.86,
@@ -538,9 +539,7 @@ export const RAID_RITE_THINGS: Record<RaidRite, Thing> = {
     draw: () => {
       const boot =
         "M17 6Q26 3.500 36 6L37 33Q38 38 45 39.500Q57 42 58 49V52H16Q14 40 15.500 28Z";
-      return (
-        contact(37, 58, 26, 3.6) +
-        glow(12, 50, 13, "#ffe27a", 0.5) +
+      const worn =
         solid(boot, lin(["#ffe27a", "#f7b733@45", "#c87a12"]), {
           edge: "#6a3706",
           on:
@@ -559,16 +558,32 @@ export const RAID_RITE_THINGS: Record<RaidRite, Thing> = {
           "M14 51H59.500V57H52L50 55.500H46L44 57H34L32 55.500H28L26 57H14Z",
           lin(["#5a6690", "#333d63@50", "#1f2745"]),
           { edge: "#12172e" },
-        ) +
-        // The bolt, gone to crumbs at the sole.
-        solid(
-          "M9 24L2 36H7L3.500 46L13 33H8L12.500 24Z",
-          lin(["#ffffff", "#ffe27a"]),
-          {
-            edge: "#8a4a06",
-            w: 0.8,
-          },
-        )
+        );
+      return (
+        glow(38, 10, 18, "#ffe27a", 0.45) +
+        // It strikes the boot, and runs out flat under the sole.
+        glow(32, 59, 34, "#ffe27a", 0.55, 6) +
+        spark([
+          [30, 58.5, 2.6],
+          [20, 59.5, 2.6],
+          [14, 57.8, 2.2],
+          [7, 60, 1.6],
+          [0, 58.6, 0.4],
+        ]) +
+        spark([
+          [34, 58.5, 2.6],
+          [44, 59.8, 2.6],
+          [51, 57.8, 2.2],
+          [58, 60, 1.6],
+          [65, 58.6, 0.4],
+        ]) +
+        spark([
+          [47, -4, 5],
+          [38, 5, 4.6],
+          [43, 7, 4.2],
+          [31, 18, 1.2],
+        ]) +
+        at(7.5, 14, 0, 0.76, worn)
       );
     },
   },
@@ -642,12 +657,8 @@ export const RAID_RITE_THINGS: Record<RaidRite, Thing> = {
           BRASS,
           { edge: BRASS_EDGE, turn: 22 },
         ) +
-          // Its frame, a shell at its head and a scroll on each side.
-          solid(
-            "M-5 -21Q-6 -28 0 -28Q6 -28 5 -21ZM-14 -9Q-20 -10 -19 -4Q-18 0 -14 0ZM14 -9Q20 -10 19 -4Q18 0 14 0Z",
-            BRASS,
-            { edge: BRASS_EDGE, turn: 22 },
-          ) +
+          // Its frame, a small knob at its head.
+          solid(oval(0, -24.5, 2.6), BRASS, { edge: BRASS_EDGE, turn: 22 }) +
           solid(oval(0, -2, 16.5, 21), BRASS, { edge: BRASS_EDGE, turn: 22 }) +
           solid(
             oval(0, -2, 12.5, 17),
@@ -740,44 +751,29 @@ export const RAID_RITE_THINGS: Record<RaidRite, Thing> = {
         "#0c3052",
       ),
     draw: () => {
-      const fin = (
-        light: Parameters<typeof lin>[0],
-        edge: string,
-        turn: number,
-      ) =>
+      /** A foot's pocket and its strap, the blade opening like a fan. */
+      const fin = (turn: number) =>
+        stroke("M-5 -19Q-6 -30 0 -30Q6 -30 5 -19", "#7a3208", 4.4) +
+        stroke("M-5 -19Q-6 -30 0 -30Q6 -30 5 -19", "#3f7fa6", 2.2) +
         solid(
-          "M-6 -24Q0 -27 6 -24L7.500 -9Q8 -2 13 14Q15 20 10 21.500Q0 24.500 -10 21.500Q-15 20 -13 14Q-8 -2 -7.500 -9Z",
-          lin(light),
+          "M-6 -21Q0 -24 6 -21L6.500 -10Q8 0 16.500 18Q17 21.500 13 21Q10 20 8 23Q5 26 0 23Q-5 26 -8 23Q-10 20 -13 21Q-17 21.500 -16.500 18Q-8 0 -6.500 -10Z",
+          lin(["#ffe7a8", "#ffbb4e@45", "#e07f22"]),
           {
-            edge,
+            edge: "#7a3208",
             turn,
             on:
-              stroke(
-                "M-5 -4Q-7 8 -9 18M5 -4Q7 8 9 18M0 -3V19",
-                edge,
-                1.5,
-                'opacity=".55"',
-              ) +
-              path("M-4.500 -20Q0 -23 4.500 -20L5 -11Q0 -8.500 -5 -11Z", edge),
+              stroke("M-4 -5L-11 18M4 -5L11 18M0 -5V20", "#b65a12", 1.7) +
+              path(
+                "M-4 -18.500Q0 -20.500 4 -18.500L4.500 -11Q0 -8.500 -4.500 -11Z",
+                "#7a3208",
+              ),
           },
         );
       return (
-        at(
-          42,
-          30,
-          24,
-          1,
-          fin(["#ffd98a", "#ffab3c@45", "#d06a1a"], "#7a3208", 24),
-        ) +
-        at(
-          23,
-          34,
-          -14,
-          1.05,
-          fin(["#ffe7a8", "#ffbb4e@45", "#e07f22"], "#7a3208", -14),
-        ) +
+        at(44.5, 34, -9, 0.88, fin(-9)) +
+        at(19.5, 32, 9, 0.88, fin(9)) +
         // Water kicked up.
-        `<g fill="#e6fbff"><circle cx="7" cy="25" r="2"/><circle cx="59" cy="14" r="1.700"/><circle cx="33" cy="60" r="1.800"/></g>`
+        `<g fill="#e6fbff"><circle cx="32" cy="9" r="2"/><circle cx="59" cy="20" r="1.700"/><circle cx="6" cy="22" r="1.600"/></g>`
       );
     },
   },
@@ -787,7 +783,7 @@ export const RAID_RITE_THINGS: Record<RaidRite, Thing> = {
     size: 0.86,
     scene: () =>
       sky(["#46406f", "#29254c", "#100e24"], "#ffcf7a", 32, 34, 0.75) +
-      far("M-2 -2H9V46H-2ZM55 -2H66V46H55Z", "#3a3463", "#1b1836") +
+      far("M-2 40Q12 30 26 37T50 35T66 38V66H-2Z", "#3d3768", "#1d1a3a") +
       far("M-2 52Q32 47 66 52V66H-2Z", "#4f4775", "#151229") +
       glow(32, 56, 28, "#ffc45a", 0.5, 6),
     draw: () => {

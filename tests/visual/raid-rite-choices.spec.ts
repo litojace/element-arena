@@ -113,7 +113,13 @@ for (const size of [
         // Every tile measured in one pass, then checked here: a round trip
         // per part and figure (about 15 a tile) ran past the time limit at
         // 1440x900 on software rendering.
-        const partNames = [".cc-art", ".cc-name", ".cc-text"];
+        // Very short screens keep the words in Rite details.
+        const wordy = size.height > 350;
+        const partNames = [
+          ".cc-art",
+          ".cc-name",
+          ...(wordy ? [".cc-text"] : []),
+        ];
         const tiles = await page.evaluate(
           ([offers, partNames]) => {
             const rect = (e: Element) => {
@@ -146,8 +152,10 @@ for (const size of [
           const [art, name, text] = t.parts;
           // The picture beside the name, the words under both.
           expect(name.x).toBeGreaterThanOrEqual(art.x + art.width);
-          expect(text.y).toBeGreaterThanOrEqual(art.y + art.height);
-          expect(text.y).toBeGreaterThanOrEqual(name.y + name.height);
+          if (wordy) {
+            expect(text.y).toBeGreaterThanOrEqual(art.y + art.height);
+            expect(text.y).toBeGreaterThanOrEqual(name.y + name.height);
+          }
           expect(t.picture).toBe(id);
           if (boldFigures[id]) expect(t.bold).toEqual(boldFigures[id]);
         }

@@ -1,7 +1,7 @@
 /** Shadopus's skills, each the arm or the ink its fight draws
  * (skill-fx/shadopus, ultimate-fx/kraken-grasp). */
 import { CHARACTERS } from "@arena/shared";
-import { hash, TAU } from "../fx-kits";
+import { TAU } from "../fx-kits";
 import { INK } from "../skill-fx/shadopus/ink";
 import { blotAt } from "../skill-fx/shadopus/ink-jet";
 import { krakenArm, type ArmPose } from "../ultimate-fx/kraken-arm";
@@ -93,6 +93,17 @@ const outOf = (
     ),
   );
 
+/** The fan of Ink Strike: where it opens from, how far, and each arm's way. */
+const FROM = { x: 17, y: 52 },
+  SPREAD = 46;
+const FAN = [-1.8, -1.42, -1.03, -0.64, -0.26];
+/** The web between them, drawn in from arm to arm. */
+const onFan = (way: number, out: number) =>
+  `${(FROM.x + Math.cos(way) * SPREAD * out).toFixed(1)} ${(FROM.y + Math.sin(way) * SPREAD * out).toFixed(1)}`;
+const WEB = `M${FROM.x} ${FROM.y}L${onFan(FAN[0]!, 0.86)}${FAN.slice(1)
+  .map((way, i) => `Q${onFan((way + FAN[i]!) / 2, 0.62)} ${onFan(way, 0.86)}`)
+  .join("")}Z`;
+
 export const SHADOPUS: Record<string, Thing> = {
   // One thick arm cracking like a whip, its tip in a curl.
   "Tentacle Lash": {
@@ -132,7 +143,7 @@ export const SHADOPUS: Record<string, Thing> = {
         1.4,
       ),
   },
-  // Eight arms stabbing out at once, straight as spears, out of its ink.
+  // Its arms thrown out in a fan, its dark web stretched between them.
   "Ink Strike": {
     el: "shadow",
     size: 0.92,
@@ -140,22 +151,26 @@ export const SHADOPUS: Record<string, Thing> = {
     draw: () =>
       outOf(
         [18, 52, 15.5, 8],
-        [0, 7, 1, 6, 2, 5, 3, 4]
-          .map((i) =>
+        path(
+          WEB,
+          lin(["#5b3bb4", "#331b78"], [1, 0, 0, 1]),
+          `stroke="${ARM_EDGE}" stroke-width="1.3" stroke-linejoin="round"`,
+        ) +
+          FAN.map((toward, i) =>
             at(
-              16,
-              53,
+              FROM.x,
+              FROM.y,
               0,
               0.27,
               arm({
-                toward: -1.03 + (i / 7 - 0.5) * 1.5,
-                long: 168 + 14 * hash(i * 7),
-                wide: 17,
-                suckers: i < 4 ? 1 : -1,
+                toward,
+                long: SPREAD / 0.27,
+                wide: 23,
+                bend: Math.abs(i - 2) * -0.1,
+                suckers: i < 2 ? 1 : -1,
               }),
             ),
-          )
-          .join(""),
+          ).join(""),
       ),
   },
   // A cloud of ink, two eyes alight in it.

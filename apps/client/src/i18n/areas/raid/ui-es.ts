@@ -607,9 +607,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.short.lucid":
     "Las Burbujas de Sueño no te dan Modorra. Ves cada primera runa.",
   "raid.rites.short.shelter":
-    "Tu impulso deja una protección: aliados cercanos, 25% menos de daño por 3 segundos.",
+    "Tu impulso protege 3 segundos: aliados cercanos, 25% menos de daño.",
   "raid.rites.short.sharing":
-    "Recoge energía: +12 de carga de Definitiva a los aliados cercanos.",
+    "Recoge energía: aliados cercanos, +12 de Definitiva.",
   "raid.rites.short.core":
     "Golpea el núcleo expuesto: +8 de daño, una vez por segundo.",
   "raid.rites.short.rescue":

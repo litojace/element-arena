@@ -41,13 +41,12 @@ const RAYS = Array.from({ length: 12 }, (_, i) => {
   return `M32 32L${tip(mid - half)}L${tip(mid + half)}Z`;
 }).join("");
 
-/** A wing's scale, its stalk at (0, 0), broad and scalloped at its far end;
- * then the half of it in the light, and its ribs. */
+/** A wing's scale as it flies, long and narrow, its stem at (0, 0); then the
+ * half of it in the light, and its three straight veins. */
 const SCALE =
-  "M0 0C5 -9 13 -15.500 24 -16.500Q30.500 -17 31.500 -11.500Q36.500 -10.500 35.500 -4.500Q39.500 0 35.500 4.500Q36.500 10.500 31.500 11.500Q30.500 17 24 16.500C13 15.500 5 9 0 0Z";
-const SCALE_LIT =
-  "M0 0C5 -9 13 -15.500 24 -16.500Q30.500 -17 31.500 -11.500Q36.500 -10.500 35.500 -4.500Q38 -2 37.500 0Z";
-const RIBS = "M7 -2.500L27 -10.500M8 0H31M7 2.500L27 10.500";
+  "M0 0L14 -7Q21 -11 28 -10.500L34.500 -7L39 0L34.500 7L28 10.500Q21 11 14 7Z";
+const SCALE_LIT = "M0 0L14 -7Q21 -11 28 -10.500L34.500 -7L39 0Z";
+const VEINS = "M9 -2.500L28.500 -7M7 0H34M9 2.500L28.500 7";
 
 /** Powder off its wings, behind it: where, how large, and whether gold. */
 const DUST: [number, number, number, boolean][] = [
@@ -68,7 +67,7 @@ const FLAME_HEART =
   "M.5 -11C2 -8 4.500 -6.500 4.500 -3.500C4.500 -1 2.500 .5 0 .5C-2.500 .5 -4.500 -1 -4.500 -3.500C-4.500 -6.500 -1 -7.500 .5 -11Z";
 
 export const LUMOTH: Record<string, Thing> = {
-  // One scale off its wing, scalloped like a shell, its light behind it.
+  // One scale off its wing, thin as glass, its light a long thread behind it.
   Glint: {
     el: "light",
     scene: () =>
@@ -78,25 +77,25 @@ export const LUMOTH: Record<string, Thing> = {
     draw: () =>
       glow(38, 26, 24, "#b9ffe0", 0.4) +
       at(
-        22,
-        42,
+        24.5,
+        39.5,
         -45,
         1,
         path(
-          "M14 -7L-20 0L14 7Z",
-          lin([`${hex(COLOR)}/0`, "#dffff1/.95"], [0, 0, 1, 0]),
+          "M3 -2.600L-27 0L3 2.600Z",
+          lin([`${hex(COLOR)}/.2`, "#dffff1"], [0, 0, 1, 0]),
         ) +
           solid(SCALE, lin(["#a9f7d6", hex(COLOR), "#4cc59c"], [0, 0, 0, 1]), {
             edge: EDGE,
             on: path(SCALE_LIT, "#e4fff4", 'opacity=".75"'),
           }) +
-          stroke(RIBS, "#3d9c80", 1.1),
+          stroke(VEINS, "#3d9c80", 1.1),
       ) +
       at(
-        47,
-        18,
+        46,
+        12,
         0,
-        0.5,
+        0.4,
         fought(EDGE, (g) => gleam(g, HERE, 1, LOOK)),
       ),
   },

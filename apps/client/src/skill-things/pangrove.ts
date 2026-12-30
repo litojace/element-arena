@@ -5,21 +5,10 @@ import { soilOf } from "../fx-bits/soil";
 import { flatPlate, plateOf } from "../skill-fx/pangrove/plate";
 import { hole, sod } from "../skill-fx/pangrove/tunnel";
 import { broadLeaf } from "../ultimate-fx/broad-leaf";
-import { egg } from "./emblems";
+import { egg, sign } from "./emblems";
 import { fought } from "./fight-pen";
 import type { Thing } from "./kit";
-import {
-  at,
-  band,
-  far,
-  lin,
-  path,
-  sky,
-  solid,
-  stroke,
-  within,
-  type Point,
-} from "./paint";
+import { at, band, far, lin, path, sky, solid, stroke, within } from "./paint";
 
 /** Its grove: deep green, the light coming down through the leaves. */
 const grove = (x = 14, y = 4, strength = 0.5) =>
@@ -125,60 +114,35 @@ const tail = solid(band(TAIL), "#2c7a3e", {
 /** What of it still shows: all above the burrow's near rim. */
 const DOWN = "M0 0H64V42H49A17 10.500 0 0 1 15 42H0Z";
 
-/** The tongue in one S from the corner to its pad, slimmer as it goes. */
-const TONGUE: Point[] = [
-  [-6, 52, 10.5],
-  [2, 55, 10.3],
-  [11, 56.5, 10],
-  [20, 54.5, 9.5],
-  [25, 49, 9],
-  [25, 42, 8.4],
-  [24, 35.5, 7.9],
-  [27, 30.5, 7.5],
-  [32, 28.5, 7.2],
-  [37, 27, 7.2],
-];
-/** Its shaded side, the lower one, gone where it reaches the pad. */
-const UNDERSIDE = band(
-  TONGUE.map(([x, y, w], i) => [
-    x + 0.36 * w,
-    y + 0.36 * w,
-    i < 8 ? w * 0.5 : (9 - i) * 2,
-  ]),
-);
 const PINK = "#f78fb0",
   PINK_SHADE = "#cf5f84",
   PINK_WET = "#ffe3ec";
-const tongue = solid(band(TONGUE), PINK, {
-  edge: TONGUE_EDGE,
-  w: 1.4,
-  on:
-    path(UNDERSIDE, PINK_SHADE) +
-    path(
-      band(
-        TONGUE.slice(1, 9).map(([x, y, w], i) => [
-          x - w * 0.2,
-          y - w * 0.2,
-          i % 7 ? 1.5 : 0.4,
-        ]),
-      ),
-      PINK_WET,
-    ),
-});
-/** Its sticky pad from behind, pressed flat, squeezed out in soft lobes. */
-const PAD = `M${Array.from({ length: 48 }, (_, i) => {
-  const a = (i / 48) * Math.PI * 2,
-    r = 1 + 0.07 * Math.sin(a * 6);
-  return `${(Math.cos(a) * 8 * r).toFixed(2)} ${(Math.sin(a) * 11 * r).toFixed(2)}`;
-}).join("L")}Z`;
-const pad = solid(PAD, PINK, {
-  edge: TONGUE_EDGE,
-  w: 1.4,
-  turn: -27,
-  on:
-    path("M-10 6C-2 9 4 4 6 -6L12 -4V14H-10Z", PINK_SHADE) +
-    stroke("M0 -9.500Q-1.500 -7.500 -1.200 -5", PINK_WET, 1.5),
-});
+/** The tongue out of the corner, one loop in it, then on to the rock. */
+const TONGUE_IN =
+  "M-6 47C4 57 21 60 27 50C31 42 25 35 18 36C10 37.500 9 48 17 52";
+const TONGUE_ON = "M12 46C13 55 27 56 32 47C35 41 36 35 41 29";
+/** A length of it, as round as a rope; its ends run on under what covers them. */
+const length = (d: string) =>
+  [
+    ["butt", TONGUE_EDGE, 11, 0],
+    ["round", PINK_SHADE, 8.6, 0],
+    ["round", PINK, 7, -0.7],
+    // The groove down its middle.
+    ["round", PINK_SHADE, 1.2, -0.7],
+  ]
+    .map(
+      ([cap, tone, wide, up]) =>
+        `<path d="${d}" fill="none" stroke="${tone}" stroke-width="${wide}" stroke-linecap="${cap}" stroke-linejoin="round" transform="translate(${up} ${up})"/>`,
+    )
+    .join("");
+/** Its broad pad, pressed flat on the rock's face, and the tongue's end. */
+const PAD = egg(0, 0, 4.4, 13) + "M-12 -4.300L0 -5V5L-12 4.300Z";
+const pad = sign(
+  PAD,
+  PINK,
+  TONGUE_EDGE,
+  path("M-12 1.500H-3C-2 6 0 9 0 13Q-3.500 11 -4.200 4.300H-12Z", PINK_SHADE),
+);
 /** What it holds on to: a boulder with moss over its top. */
 const ROCK = "M36 24L35 15L39.500 8L47 5L54 9L58 17L57.500 26L52 32L43 32.500Z";
 const mossyRock =
@@ -267,18 +231,17 @@ export const PANGROVE: Record<string, Thing> = {
           .join(""),
       ),
   },
-  // One long tongue out of the corner, its sticky pad flat on a boulder.
+  // One long tongue out of the corner, its broad pad flat on a boulder.
   "Tongue Grapple": {
     el: "nature",
     scene: () => grove(12, 6, 0.6) + bushes(44, "#28695a", "#0e3133"),
     draw: () =>
       at(46, 21.5, 0, 1.08, at(-47, -19, 0, 1, mossyRock)) +
-      at(39, 27, -20, 1, pad) +
-      tongue +
-      // Where it widens into the pad: no edge between them.
-      path(egg(37.3, 26.9, 3, 3.5, -16), PINK) +
+      length(TONGUE_IN) +
+      length(TONGUE_ON) +
+      at(43, 26, -40, 0.88, pad) +
       stroke(
-        "M27 21L22.500 18M30.500 15L27 10.500M47 41L49.500 46",
+        "M27.500 19L23 17M31.500 12.500L28.500 8.500M53 41L56 45",
         PINK_WET,
         2,
       ),

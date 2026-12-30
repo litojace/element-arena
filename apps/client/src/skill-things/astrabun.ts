@@ -29,17 +29,15 @@ const WHITE = lin(["#ffffff", "#fff8f2@55", "#dcc6ec"], [0.3, 0, 0.5, 1]);
 /** The fight's own dough (skill-fx/astrabun/dough.ts). */
 const dough = doughTones(COLOR);
 const tone = { shade: hex(dough.shade), top: hex(dough.top) };
-const CAKE = egg(32, 19, 15.5, 13);
-const PUDDLE = egg(32, 51, 25, 6) + egg(14, 50, 8, 4.4) + egg(49, 53, 9, 4);
-const STRINGS =
-  "M19 24L28 29C25 37 23 43 25 51H9C16 44 19 35 19 24Z" +
-  "M28.500 28H35.500C34.500 36 35 42 39 51H25C29 42 29.500 36 28.500 28Z" +
-  "M36 29L45 24C45 35 48 44 55 51H39C41 43 39 37 36 29Z";
-/** The light down the left of each string. */
-const STRINGS_LIT =
-  "M20.500 27L23.500 29C22 37 20 43 19 50H13C18 43 20.500 36 20.500 27Z" +
-  "M30 29H32.500C32 37 32 43 33 50H28C30.500 42 30.500 36 30 29Z" +
-  "M40 28.500L42 27.500C42.500 36 45 44 48.500 50H44C43.500 42 42 36 40 28.500Z";
+/** The dough in flight: a soft bean on a slant, one strand of it still held by
+ * the splat it left. */
+const BEAN =
+  "M23 30C17 21 22 10 33 8C40 7 42 11 48 11.500C57 12.500 62 20 59 29C55.500 39 46 36 40 38C33 40.500 27 36 23 30Z";
+const STRAND =
+  "M22 24L37 38.500C30 38 24 40 20.500 44C18.500 46.500 18 50 20 54L6 51C11 49 14.500 45.500 16.500 41.500C19.500 36 22.500 31 22 24Z";
+const SPLAT =
+  egg(13.5, 52, 9.5, 4.6, -8) + egg(6.5, 49.5, 3.6, 2.4) + egg(22, 55, 4, 2.4);
+const DROPS = egg(15, 17, 3, 2.6, -30) + egg(9, 26, 2.1, 1.8, -30);
 
 export const ASTRABUN: Record<string, Thing> = {
   // The mallet coming round, the flour it leaves hanging where it swung.
@@ -127,24 +125,26 @@ export const ASTRABUN: Record<string, Thing> = {
       far("M-2 49H66V66H-2Z", "#8a5a6a", "#2c1330") +
       glow(32, 52, 30, "#ffc4ea", 0.3, 7),
   },
-  // A round rice cake lifting off, held back by the strings of its own dough.
+  // A lump of soft dough in flight, held back by a strand of itself.
   "Sticky Mochi": {
     el: "psychic",
     draw: () =>
-      contact(32, 54, 28, 5) +
+      contact(15, 55, 15, 4) +
       sign(
-        CAKE + STRINGS + PUDDLE,
+        BEAN + STRAND + SPLAT + DROPS,
         tone.shade,
         DOUGH_EDGE,
         path(
-          egg(29.5, 16.5, 11, 9) + STRINGS_LIT + egg(30, 50, 20, 3.6),
+          egg(37.5, 20.5, 12, 8, -4) +
+            egg(48, 22.5, 7.5, 7) +
+            egg(12.5, 51, 6.5, 2.4, -8),
           tone.top,
         ),
       ),
     scene: () =>
       night(12, 4, 0.75) +
       far("M-2 40Q32 34 66 40V66H-2Z", "#9a5598", "#3a1a50") +
-      glow(20, 44, 26, "#ffc4ea", 0.35, 6),
+      glow(40, 24, 26, "#ffc4ea", 0.4),
   },
   // The moon itself, come down.
   "Full Moon": {

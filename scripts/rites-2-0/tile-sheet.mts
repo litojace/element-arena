@@ -1,5 +1,5 @@
 /**
- * The skill tiles beside the fight, for a look (README.md):
+ * The skill tiles beside the fight, for a look (docs/rites-2-0/drawing-tiles.md):
  *
  *   npx tsx scripts/rites-2-0/tile-sheet.mts <out.png> <champion>...
  *

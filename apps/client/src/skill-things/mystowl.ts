@@ -4,7 +4,6 @@ import { mixColour } from "../animation/colour-cycle";
 import { fluff } from "../fx-bits/fluff";
 import { owlet } from "../skill-fx/mystowl/owlet";
 import { cone } from "../skill-fx/mystowl/third-eye-ray";
-import { wing } from "../skill-fx/mystowl/wing-cloak";
 import { MIND, RINGS, ringPieces } from "../ultimate-fx/mind-maze";
 import { footOf, wallPiece, wallTones } from "../ultimate-fx/solids";
 import { sign } from "./emblems";
@@ -38,7 +37,6 @@ const hill = (y: number, top: string, foot: string) =>
 const COLOR = CHARACTERS.mystowl.color;
 const EDGE = "#4a1d63";
 const HERE = { x: 0, y: 0 };
-const PALE = lin(["#fff6fd", "#ffd9f3@55", "#eeaee0"], [0.3, 0, 0.5, 1]);
 
 /** The ray from the jewel (0, 0) along x, this long and this wide at its end. */
 const RAY = { long: 92, half: 25 };
@@ -67,10 +65,28 @@ const FEATHER =
   "M9 -27C13 -17 11.5 -6 6 2L3.5 1.5L4 5C2 9 -.5 12 -3.5 14.5C-6.5 11 -8 7 -8 2.5L-5 1L-8 -2.5C-7 -13 -1 -22 9 -27Z";
 const FEATHER_LIT =
   "M9 -27C5 -14 0 0 -3.5 14.5C-6.5 11 -8 7 -8 2.5L-5 1L-8 -2.5C-7 -13 -1 -22 9 -27Z";
-/** An owl's crown over her wings: two tufts swept out from it, her body
- * behind. */
+/** An owl wrapped in her own wings: two tufts, round shoulders, down to the
+ * broad round tips of her feathers. */
 const OWL =
-  "M-18 -19C-12.5 -18 -8 -15.5 -5.500 -12.500Q0 -13.500 5.500 -12.500C8 -15.500 12.500 -18 18 -19C18.500 -12 17.500 -7 15.500 -3Q18 4 15 16L0 26L-15 16Q-18 4 -15.500 -3C-17.500 -7 -18.500 -12 -18 -19Z";
+  "M-13 -26C-9 -24.500 -6 -22.500 -4 -20Q0 -21 4 -20C6 -22.500 9 -24.500 13 -26C14 -20 13.500 -16 12.500 -12C19 -7 21 2 18 12Q17 21 9 25Q0 30 -9 25Q-17 21 -18 12C-21 2 -19 -7 -12.500 -12C-13.500 -16 -14 -20 -13 -26Z";
+/** Her left wing across her, over the right one: broad at its shoulder, four
+ * round feathers at its hem. */
+const FOLDED =
+  "M-12.500 -12C-5 -11 4 -4 9 6Q11.500 11 7 13.500Q7.500 19 1 19.500Q-1 24.500 -7 23Q-12 24.500 -14 19Q-18.500 17 -18 12C-21 2 -19 -7 -12.500 -12Z";
+const QUILLS = "M7 13.500Q4 9 0 6M1 19.500Q-2 14 -5 10M-7 23Q-9 18 -10 13";
+/** A false eye on it. */
+const FALSE_EYE =
+  path(oval(-8.5, -1, 4), "#fff0a8", `stroke="${EDGE}" stroke-width="1.1"`) +
+  path(oval(-8.5, -1, 2), EDGE);
+const FOLD = lin(["#ffd3f1", "#f6aee2@55", "#dc86cb"], [0.2, 0, 0.6, 1]);
+const folded =
+  path(
+    FOLDED,
+    FOLD,
+    `stroke="${EDGE}" stroke-width="1.2" stroke-linejoin="round"`,
+  ) +
+  stroke(QUILLS, "#b75fa8", 1.1) +
+  FALSE_EYE;
 /** The eyes open along her ray, small to large: where, and half their width. */
 const RAY_EYES = [
   [41.5, 22.6, 4.6],
@@ -206,7 +222,7 @@ export const MYSTOWL: Record<string, Thing> = {
         }) + stroke("M6.5 -20C2 -8 -2 4 -5 23", EDGE, 1.4),
       ),
   },
-  // An owl behind her own two wings, folded shut, their false eyes awake.
+  // An owl wrapped in her own two wings, a small false eye on each.
   "Wing Cloak": {
     el: "psychic",
     scene: () =>
@@ -217,13 +233,10 @@ export const MYSTOWL: Record<string, Thing> = {
       contact(32, 58, 17, 3) +
       at(
         32,
-        23.5,
+        31,
         0,
-        0.85,
-        sign(OWL, PALE, EDGE) +
-          fought(EDGE, (g) => {
-            for (const side of [-1, 1]) wing(g, HERE, side, 1, 1, COLOR, 1);
-          }),
+        1.02,
+        sign(OWL, FOLD, EDGE) + at(0, 0, 0, "-1 1", folded) + folded,
       ),
   },
   // The round maze, its walls up.
