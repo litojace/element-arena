@@ -3,11 +3,13 @@
 import { withFilmPage, withServer } from "../page";
 import { openedIn, type FilmShot } from "./film-shot";
 
-/** (No more: the machine is shared.) */
+/** (No more: a page takes 2 to 3 GB, and so many fill a machine of 16. Run one
+ *  film at a time.) */
 const PAGES = 2;
 type OpenShot = Awaited<ReturnType<typeof openedIn>>;
 
-/** Goes on past a shot that fails, and names it at the end. */
+/** Goes on past a shot that fails: names it at once, for whoever watches a long
+ *  run, and again at the end. */
 export async function eachShot(
   shots: readonly FilmShot[],
   work: (shot: FilmShot, opened: OpenShot) => Promise<void>,
@@ -20,7 +22,9 @@ export async function eachShot(
       await withFilmPage(async (page) =>
         work(it, await openedIn(page, it)),
       ).catch((error: unknown) => {
-        failed.push(`shot ${it.name}: ${String(error).split("\n")[0]}`);
+        const what = `shot ${it.name}: ${String(error).split("\n")[0]}`;
+        console.error(`FAILED ${what}`);
+        failed.push(what);
       });
     }
   }
