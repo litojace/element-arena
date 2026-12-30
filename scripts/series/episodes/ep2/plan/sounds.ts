@@ -61,10 +61,10 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   11: [["knees knock, very soft", 0, 2.4, "far"]],
   12: [["head tilts: a slow wooden creak", 0.15, 0.55, "under"]],
   13: [
-    ["shadow shrinks: a slide whistle down", 0, 0.8, "beside"],
-    ["Cindrake's quick little steps", 0.9, 1.5, "under"],
-    ["two lamps come back: a tiny tink", 0.92, 1.1, "far"],
-    ["one small step back", 1.05, 1.25, "far"],
+    ["shadow shrinks: a slide whistle down", 0, 0.6, "beside"],
+    ["Cindrake's quick little steps", 0.62, 1.3, "under"],
+    ["two lamps come back: a tiny tink", 0.77, 0.95, "far"],
+    ["one small step back", 1.1, 1.3, "far"],
   ],
   14: [["spoon cuts the air, twice", 0, 1, "under"]],
   15: [
