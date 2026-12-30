@@ -10,6 +10,16 @@ The owner's two checks (December 29, 2026, PT), gone through for episodes 1 to 4
 
 **Proposal, once for all films (must):** the resting mouth follows the mood: afraid, sorry, worried, pained: "eek" or "flat", never "shut". And one new mouth, a **shout with its corners down**. Then only the places below need a look. A test can hold it: no afraid mood with the mouth "shut".
 
+**Mended in the shared engine** (`52f1b14a6` on the Blender desk's branch), and judged from its sheet, all seven champions, front and side, at 4x and at phone size:
+
+- **Yes:** "worried" rests on a wobbly line and reads as afraid in every face, from both sides. "Small", "agape" and "shout" have their corners down. No frightened face smiles any more.
+- **Should:** "sad" and "ashamed" **from the side** read as cross or stubborn, most of all Cindrake, Glacelle and Mossloth: the brow is right (its nose end is up), but the lid cuts the eye flat and the mouth is a straight line. A small arch with its ends down instead of the straight line. Until then a sad or pleading face in profile wears "worried".
+- **Should:** at phone size "shout" is hardly larger than "agape". About a third taller, so that a shout is seen as one.
+- **Fine:** Mossloth's small shout. It never shouts in these four films, and a sloth that opens its mouth two thirds is in character.
+- "Beaten" has no brows and is deadpan: for jokes only, not for grief.
+
+"Surprised", "gentle" and "normal" still smile: a frightened face must not wear them.
+
 ## Episode 1
 
 | Shot, time           | Wants                                       | Its face says                       | Mend                                                                |        |
