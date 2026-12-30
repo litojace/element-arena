@@ -72,6 +72,18 @@ const comeDown: Motion = {
         ),
         act: (s) => s.squash(1 + 0.14 * lands, 1 - 0.18 * lands),
       },
+      // (One slow step more, while all that comes down.)
+      mossloth: {
+        at: {
+          ...MOSSLOTH[3],
+          ...{ x: MOSSLOTH[3].x - 0.25 * (1 - ease(t, 0.45, 0.9)), up: 0 },
+        },
+        act(s) {
+          const lifts = bump(t, 0.45, 0.92);
+          tilts(s, 3 * lifts);
+          s.move(0, -1.2 * lifts);
+        },
+      },
       pyranda: {
         // (It sinks under it, a little further than it stays.)
         box: caught

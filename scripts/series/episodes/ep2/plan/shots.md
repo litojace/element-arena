@@ -36,7 +36,7 @@ Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last doo
 | 24 | 0:59.9 | 1.4 | A | Cindrake grabs the box and pushes it off left along the bench | Cindrake with the box and its 9; Voltkit too late | Cindrake: Into the oven! |
 | 25 | 1:01.3 | 1.6 | A | Voltkit lunges after it; Cindrake's back to it | Voltkit's lunge | Voltkit: That's NOT butter! |
 | 25b | 1:02.9 | 2.0 | A | Near, running on: Cindrake never looks round; one eye goes to the lid, brows down; it answers the box and raps the lid once with its spoon | Cindrake's eye on the lid, and its spoon | Cindrake: That's what butter WOULD say! |
-| 26 | 1:04.9 | 1.3 | A | Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda takes one and runs right | the one chestnut that rolls away |  |
+| 26 | 1:04.9 | 1.3 | A | Pyranda's bag drops on the bench; one chestnut rolls to rest near Mossloth, who rocks back a finger, one eye wider: the box it leaned on is gone; Pyranda, afraid, backs away to the right, its eyes on the chase, one chestnut held to its chest | the one chestnut that rolls away |  |
 | 27 | 1:06.2 | 2.7 | A | The box catches on a joint: Cindrake puts its head down behind it, eyes shut, and so misses the Spark Dart; the flour sack takes it: BOOM | Voltkit's spark on its way to the flour sack |  |
 | 28 | 1:08.9 | 2.1 | A | All white; then two eyes open in it, alone, and blink once | two eyes in the white |  |
 | 29 | 1:11.0 | 3.1 | A | Upper third: Voltkit white all over, two eyes, sneezes. Under it, between y 850 and 1248, held 1.2 s: a dent, tiny prints right to Mossloth's heel; Mossloth whole, as white as Voltkit, its two leaves fresh green | the dent and the tiny prints; Voltkit white behind | Voltkit: Ah... ah... CHOO! |
@@ -52,10 +52,10 @@ Parts: Cold open 0:00.0 · After closing 0:04.3 · The shadow 0:24.8 · Last doo
 | 38 | 1:34.4 | 0.8 | B | Looking up: the spoon spins into a ceiling beam and sticks, thunk | the spoon stuck in the beam |  |
 | 39 | 1:35.2 | 1.6 | B | Voltkit lands in a flour drift; the box turns twice and drops into Pyranda's arms; Mossloth one step behind | the box in Pyranda's arms |  |
 | 40 | 1:36.8 | 3.9 | B | Pyranda opens one eye, then the other; its tail glows; Mossloth still one step off | Pyranda's one open eye | Pyranda: Was I brave? My eyes were closed. |
-| 41 | 1:40.8 | 2.5 | B | Mossloth takes its last step up beside it, well past the bag, and nods | Mossloth's nod | Mossloth: ...Still counts. |
+| 41 | 1:40.8 | 2.5 | B | Mossloth takes its last step up beside it, well past the bag, and nods; Cindrake sits by the sacks, its eyes on its spoon up there | Mossloth's nod | Mossloth: ...Still counts. |
 | 42 | 1:43.3 | 0.9 | B | Up at the beam: the spoon rocks twice, slides out and falls out of the picture; a dark, splintered hole stays | the spoon that comes out of its hole |  |
 | 42b | 1:44.2 | 1.5 | B | Wide: only now Mossloth's arms are up; a small amber bubble swells from its paws round the falling spoon, which nearly stops: Sloth Time | the spoon in the amber bubble, over Mossloth's paws |  |
-| 43 | 1:45.7 | 2.7 | B | The bubble sinks with the spoon in it, four heads with it; it goes a hand's width over the floor: clonk | the spoon in its bubble before four faces |  |
+| 43 | 1:45.7 | 2.7 | B | The bubble sinks with the spoon in it, four heads with it; it goes a hand's width over the floor: clonk; Cindrake gets up and sets off to it, and Voltkit makes room | the spoon in its bubble before four faces |  |
 | 43b | 1:48.4 | 1.2 | outside | The bakery's roof from the street, later, nobody there; its chimney hiccups one round puff of flour, that sinks over the tiles | the puff over the chimney |  |
 | 44 | 1:49.6 | 4.6 | B | Cindrake snatches the spoon, storms up, flame twice as tall; then sniffs | Cindrake's tall flame | Cindrake: My OVEN! You guys are SO... ...ooh. |
 | 45 | 1:54.2 | 2.1 | B | It nibbles the scorched piece, star eyes, sets it on the bare cake like a cherry | the piece of chestnut on the cake |  |

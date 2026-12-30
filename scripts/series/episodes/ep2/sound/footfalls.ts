@@ -7,11 +7,13 @@
 import type { Part } from "./made-of";
 
 const LANDS = {
-  // From 0.35 of 24.
-  "Cindrake is off with the box: soft paws": [0.11, 0.36, 0.58, 0.79, 0.95],
-  "Voltkit runs after it: soft paws": [0, 0.28, 0.54, 0.77, 0.96, 1.1],
+  // From 0.4 of 24.
+  "Cindrake is off with the box: soft paws": [0.2, 0.45, 0.64, 0.79, 0.9],
+  "Voltkit runs after it: soft paws": [0.08, 0.33, 0.55, 0.73, 0.86, 0.96],
   "Cindrake runs on: soft paws": [0.1, 0.61, 1, 1.3],
-  "Pyranda's paws, off to the right": [0.02, 0.26],
+  // From 0.3 of 26, and from 2.4 of 43.
+  "Pyranda backs away: soft paws": [0.07, 0.44, 0.79],
+  "Cindrake is up and off: soft paws": [0.14, 0.28],
 } as const;
 /** Feet nobody sees, or too far off to tell: as uneven as somebody walking. */
 const UNSEEN = {

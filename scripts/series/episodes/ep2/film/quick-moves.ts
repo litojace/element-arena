@@ -8,10 +8,15 @@ import type { QuickMove } from "../../ep1/quick-moves";
 
 export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
   { shot: 27, who: "cindrake", from: 0.44, to: 0.8, why: "digs in, eyes shut" },
-  { shot: 24, who: "cindrake", from: 0, to: 0.4, why: "grabs the box" },
+  {
+    shot: 24,
+    who: "cindrake",
+    from: 0,
+    to: 0.5,
+    why: "leaps over the box, and grabs it",
+  },
   { shot: 24, who: "voltkit", from: 0, to: 1.3, why: "runs in, hop by hop" },
   { shot: 25, who: "voltkit", from: 1.1, to: 1.5, why: "lands" },
-  { shot: 26, who: "pyranda", from: 0.9, to: 1.15, why: "takes off" },
   {
     shot: 27,
     who: "cindrake",
@@ -69,12 +74,5 @@ export const QUICK_MOVES: readonly (QuickMove & { shot: number })[] = [
   { shot: 37, who: "cindrake", from: 0, to: 0.4, why: "thrown by the blast" },
   { shot: 37, who: "voltkit", from: 0, to: 0.5, why: "thrown by the blast" },
   { shot: 39, who: "voltkit", from: 0.4, to: 0.85, why: "lands" },
-  {
-    shot: 41,
-    who: "cindrake",
-    from: 0.3,
-    to: 2.4,
-    why: "walks, and its arms with it",
-  },
   { shot: 41, who: "mossloth", from: 1.75, to: 2.1, why: "nods" },
 ];

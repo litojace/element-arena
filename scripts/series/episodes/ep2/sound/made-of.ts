@@ -22,6 +22,8 @@ const one = (kind: string, more: Omit<Part, "kind"> = {}): Part[] => [
 const at = (kind: string, times: readonly number[], db = 0): Part[] =>
   times.map((it) => ({ kind, at: it, db }));
 const all = true;
+/** In 40, between its words: none on one. */
+const IRON_TICKS = [0.12, 0.6, 3.7] as const;
 
 export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   ...FOOTFALLS,
@@ -29,6 +31,13 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "the box slides on marble and flour": one("box-slides", { for: all }),
   "the box slides, farther off": one("box-slides", { for: all }),
   "the box slides, one shove": one("box-slides", { for: all }),
+  "the flour rolls over the floor and lies down": one("flour-falls", {
+    for: all,
+  }),
+  "the iron ticks as it cools, further and further apart": at(
+    "iron-tick",
+    IRON_TICKS,
+  ),
   "the box starts to slide": one("box-slides", { for: all }),
   "box set down on marble": one("box-down"),
   "box torn off the bench": [
