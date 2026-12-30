@@ -62,10 +62,16 @@ const REACTION = 0.35;
 /** A challenge still going after this many game seconds is a stuck room. */
 const STUCK = 60 * 60;
 
-/** A party of different champions, the same one for the same seed. */
-function party(size: number, seed: number) {
-  const rand = prng(seed * 31 + size),
-    team: CharacterId[] = [];
+/**
+ * A party of different champions, the same one for the same seed and week. The
+ * first goes round the roster from week to week, so that a run of weeks is
+ * played by everyone and no rule or zone rests on a few champions.
+ */
+function party(size: number, seed: number, index: number) {
+  const rand = prng((seed * 997 + index) * 31 + size),
+    team: CharacterId[] = [
+      FIGHTER_IDS[(index + seed * 7) % FIGHTER_IDS.length],
+    ];
   while (team.length < size) {
     const c = FIGHTER_IDS[Math.floor(rand() * FIGHTER_IDS.length)];
     if (!team.includes(c)) team.push(c);
@@ -75,7 +81,7 @@ function party(size: number, seed: number) {
 
 function play(index: number, size: number, seed: number): WeeklyClimb {
   const weekly = spireWeekly(addDays("2026-01-05", index * 7)),
-    team = party(size, seed),
+    team = party(size, seed, index),
     set = spireWeeklySet(weekly, difficulty as SpireSetDifficulty),
     rule = spireWeeklyRule(weekly.rule);
   if (process.env.SPIRE_WEEKLY_EVEN === "1")
