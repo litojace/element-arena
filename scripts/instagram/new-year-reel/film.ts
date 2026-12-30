@@ -35,6 +35,7 @@ import { drawFilmRig, pointOn, type FilmRig } from "../christmas-reel/rig";
 import { friendShadow, roundShadow } from "../christmas-reel/shadows";
 import { loadFonts, makeTitles } from "../christmas-reel/titles";
 import { burstLight, drawBurst } from "./fireworks";
+import { makeGameLogo } from "../game-logo";
 import { CREDIT_LETTERS, makeAppStoreBadge } from "../app-store-badge";
 import { BURSTS } from "./bursts";
 import { FOUNTAIN, makeFountain, WATER_Y } from "./fountain";
@@ -223,6 +224,16 @@ export async function makeFilm() {
     snow: 0,
     lightIn: true,
   });
+  /** TikTok's cut: the greeting, and the game's logo in place of the
+   *  wordmark, the badge and its credit. */
+  const greeting = makeTitles({
+    words: WORDS,
+    title: TITLE,
+    mark: LENGTH + 1,
+    snow: 0,
+    lightIn: true,
+  });
+  const logo = await makeGameLogo({ top: 406, width: 424 });
   // The App Store badge in the clear sky under the wordmark, between the last
   // fireworks; its credit at the very bottom (owner, 28 Dec).
   const archivo = await new FontFace(
@@ -554,7 +565,8 @@ export async function makeFilm() {
     flakes(g, t);
 
     g.setTransform(1, 0, 0, 1, 0, drop);
-    titles(g, t);
+    (clean ? greeting : titles)(g, t);
+    if (clean) logo(g, t - MARK);
     // It shares the wordmark's fade (titles.ts), and is not on the stills.
     const shown = still || clean ? 0 : ease(t, MARK, MARK + 0.4);
     if (shown) {
