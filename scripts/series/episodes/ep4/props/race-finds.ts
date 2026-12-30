@@ -155,7 +155,6 @@ export const CARROT_ON = {
 export const MAT_ON = {
   right: worn(ART.mat, { x: -1, up: 37, turn: 5 }),
 } as const;
-/** Before its head: they stick out of the ears' openings. */
 /** Pulled out again and dropped: they lie on the ice. */
 export const reedsOnIce =
   (at: Place): Thing =>
@@ -166,6 +165,7 @@ export const reedsOnIce =
         spared: SPARED,
       }),
     );
+/** Before its head: they stick out of the ears' openings. */
 export const REEDS_IN = {
   left: [
     worn(ART.reedsLeft, { x: -10, up: 42, turn: 6 }),

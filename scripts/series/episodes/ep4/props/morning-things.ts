@@ -73,29 +73,29 @@ export const sandwichAt =
     }),
   ];
 
-/** Before Glacelle's mouth, on its breath: it has no arms. */
+/** Before Glacelle's mouth, on its breath: it has no arms. (Facing right.) */
 export const holdsSandwich = (sandwich: Picture) =>
-  onItsHead(sandwich, { x: -31, up: -9, size: 0.62, turn: -8 });
+  onItsHead(sandwich, { x: 31, up: -9, size: 0.62, turn: 8 });
 
 /** One enormous arm, white in the frost, two rows of rings along it: broad
  *  where it leaves the picture's foot, a thin curled tip beside the box. In cm
  *  on the ice. */
-const PRINT = { w: 230, h: 430, dense: 4 } as const;
+const PRINT = { w: 330, h: 600, dense: 3 } as const;
 /** From the root to the tip, which the last points curl. */
 const PRINT_WAY: readonly Pt[] = [
-  [30, 440],
-  [22, 350],
-  [50, 262],
-  [112, 192],
-  [166, 128],
-  [180, 72],
-  [158, 34],
-  [122, 30],
-  [104, 56],
-  [118, 82],
-  [140, 76],
+  [40, 640],
+  [62, 500],
+  [112, 372],
+  [186, 262],
+  [252, 172],
+  [280, 92],
+  [258, 44],
+  [222, 36],
+  [204, 62],
+  [218, 88],
+  [240, 82],
 ];
-const TIP = { x: 150, y: 26 } as const;
+const TIP = { x: 250, y: 32 } as const;
 const printTube = (): Tube => ({
   spine: evenly(rounded(evenly(PRINT_WAY, 60), 5)),
   half: (k) => 3 + 45 * (1 - k) ** 1.15,
@@ -104,7 +104,7 @@ const printTube = (): Tube => ({
 function drawFrostEdge(c: CanvasRenderingContext2D, { spine, half }: Tube) {
   const r = rng(604),
     last = spine.length - 1;
-  for (let n = 0; n < 5200; n++) {
+  for (let n = 0; n < 7200; n++) {
     const i = 1 + Math.floor(r() * (last - 1)),
       [px, py] = spine[i - 1],
       along = r(),

@@ -12,6 +12,7 @@ import { facing } from "../lake/views";
 import { hatLies } from "../props/bobble-hat";
 import { chalkDust, chalkOnMoss, chalkStub } from "../props/chalk";
 import { wetRim } from "../props/clear-window";
+import type { LakeProps } from "../props/lake-props";
 import { armOver } from "../props/arm-over";
 import {
   armPrint,
@@ -29,6 +30,7 @@ import {
   HAT_AT,
   NIGHT_LIGHT,
   P,
+  REEDS_LIE,
   voltkitAsleep,
   WINDOW,
 } from "./scared-together";
@@ -121,6 +123,25 @@ const takesItsHat = (): Actor =>
 /** Glacelle hangs so high over the ice. */
 const FLOATS = 0.2;
 
+const overTheSandwich = (more: Partial<Actor>) =>
+  glacelle({
+    ...{ facing: "right", ...more },
+    at: { x: BLOCK_WAS.x - 0.46, y: BLOCK_WAS.y, up: FLOATS + 0.14 },
+  });
+/** Voltkit, up, both arms in the air. (Its tail is behind it, clear of
+ *  Pyranda's nose.) */
+const stretches = (more: Partial<Actor>): Actor => ({
+  ...{ id: "voltkit", facing: "down" },
+  at: { x: P.x - 0.67, y: P.y - 1.1, up: 0 },
+  ...{ arms: both(FRONT.up), without: ["tail"] },
+  ...more,
+});
+/** The morning, and what lies about from the night. */
+const afterwards = ({ bagOnIce }: LakeProps, above: number, turn = 0) => {
+  const set = morning(above, turn);
+  return { ...set, things: [...set.things, bagOnIce(BAG), REEDS_LIE] };
+};
+
 export const GOOD_MORNING: readonly LakeShot[] = [
   chalkShot("a", [chalkStub(onFront(12, 63), 16)]),
   chalkShot("b", [
@@ -212,28 +233,17 @@ export const GOOD_MORNING: readonly LakeShot[] = [
   {
     // One tiny bite after nine winters.
     shot: 58,
-    lens: facing(24.44, 2.42, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
-    staged: ({ sandwich, bagOnIce }) => ({
-      ...morning(ABOVE),
+    lens: facing(24.65, 2.7, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
+    staged: (props) => ({
+      ...afterwards(props, ABOVE),
       who: [
-        {
-          // Up, and stretching.
-          ...{ id: "voltkit", facing: "down", mouth: "shut" },
-          at: { x: P.x - 0.67, y: P.y - 1.1, up: 0 },
-          // (Its tail is behind it, clear of Pyranda's nose.)
-          ...{ arms: both(FRONT.up), without: ["tail"] },
-          act: (s) => s.shut(1),
-        },
+        stretches({ mouth: "shut", act: (s) => s.shut(1) }),
         inItsHat({ facing: "left", tail: TAILS.pleased }),
-        glacelle({
-          ...{ facing: "right", says: "half" },
-          at: { x: BLOCK_WAS.x - 0.46, y: BLOCK_WAS.y, up: FLOATS + 0.14 },
-        }),
+        overTheSandwich({ says: "half" }),
       ],
       things: [
-        ...morning(ABOVE).things,
-        bagOnIce(BAG),
-        sandwichAt(sandwich, BLOCK_WAS),
+        ...afterwards(props, ABOVE).things,
+        sandwichAt(props.sandwich, BLOCK_WAS),
       ],
     }),
   },
@@ -254,41 +264,28 @@ export const GOOD_MORNING: readonly LakeShot[] = [
     }),
   },
   {
-    // The last picture: they haven't seen the print yet.
+    // The last picture: everybody where 58 and 59 have left them, laughing.
+    // Nobody has seen the print yet.
     shot: 60,
-    lens: facing(26.05, 3.7, { y: MIDDLE.y, feet: 830, down: 15 }),
-    staged: ({ sandwich }) => {
-      const set = stands(15);
+    lens: facing(25.2, 3.9, { y: MIDDLE.y, feet: 900, down: 15 }),
+    // (The box as in 57: its 6 is clear of the moss.)
+    staged: (props) => {
+      const set = afterwards(props, 15, CORNER.turn);
       return {
-        ...{ ...set, melted: { ...WINDOW, rx: 1.7, ry: 1.5 } },
+        ...set,
         who: [
-          {
-            ...{ id: "mossloth", facing: "up", sits: 1, leaves: true },
-            at: { x: MIDDLE.x + 0.62, y: MIDDLE.y - 1.5, up: 0 },
-            act: (s) => bows(s, 6),
-            before: [chalkOnMoss],
-          },
+          stretches({ says: "wide", act: undefined }),
           inItsHat({
-            ...{ facing: "down", mood: "happy", says: "wide" },
-            ...{ at: { x: MIDDLE.x, y: MIDDLE.y - 0.62, up: 0.06 } },
-            ...{ arms: both(FRONT.lid), tail: TAILS.stiff },
+            ...{ facing: "left", tail: TAILS.pleased },
+            ...{ mood: "happy", says: "wide" },
           }),
-          {
-            ...{ id: "voltkit", facing: "right", says: "wide" },
-            at: { x: MIDDLE.x - 1.12, y: MIDDLE.y - 0.1, up: 0 },
-            ...{ tail: TAILS.pleased },
-            act: (s) => leansBack(s, 5),
-          },
-          glacelle({
-            ...{ facing: "left", says: "wide" },
-            at: { x: MIDDLE.x + 1.36, y: MIDDLE.y - 0.1, up: FLOATS },
-            before: [holdsSandwich(sandwich)],
+          mosslothSunk(),
+          overTheSandwich({
+            says: "wide",
+            before: [holdsSandwich(props.sandwich)],
           }),
         ],
-        things: [
-          ...set.things,
-          armPrint({ x: MIDDLE.x - 0.52, y: MIDDLE.y + 0.22 }),
-        ],
+        things: [...set.things, armPrint(MITT_ON_ICE)],
       };
     },
   },

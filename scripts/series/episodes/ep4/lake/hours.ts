@@ -16,7 +16,14 @@ export interface Hour {
   bright: number;
   /** The haze over the ice: its color, where it begins, and how many units
    *  behind that two thirds of everything are gone. */
-  fog: { color: string; from: number; deep: number; banks: number };
+  fog: {
+    color: string;
+    from: number;
+    deep: number;
+    banks: number;
+    /** So thick that nothing of the far shore is seen. */
+    hidesShore?: true;
+  };
   /** Along the upper edges of the cast, where it is dark (ep3/cast/rim-light.ts). */
   rim?: Rim;
   /** Each lamp of the shore, 0 to 1. */
@@ -33,21 +40,26 @@ export const DUSK: Hour = {
   fog: { color: "#b4c3e6", from: -2.4, deep: 22, banks: 0.9 },
   lamps: [1, 1, 1],
 };
-export const NIGHT: Hour = {
+/** The fog has lifted: stars above and in the ice (shot 42 on). */
+export const CLEAR_NIGHT: Hour = {
   sky: ["#070d24", "#0e1b3d", "#1c3260", "#36517f"],
   cloud: "#24386a",
   stars: 1,
   light: [0.32, 0.41, 0.64],
   bright: 0.86,
   rim: { color: "#d6ecff", much: 0.7 },
-  fog: { color: "#253a62", from: -3.5, deep: 20, banks: 0.35 },
+  fog: { color: "#253a62", from: -3.5, deep: 30, banks: 0 },
   lamps: [1, 1, 1],
-};
-/** The fog has lifted: stars above and in the ice (shot 42 on). */
-export const CLEAR_NIGHT: Hour = {
-  ...NIGHT,
-  fog: { ...NIGHT.fog, deep: 30, banks: 0 },
   starsInIce: 0.75,
+};
+/** Before that: no star and no peak, only fog (shots 14 to 41). */
+export const NIGHT: Hour = {
+  ...CLEAR_NIGHT,
+  sky: ["#142346", "#1a2c54", "#21355d", "#253a62"],
+  cloud: "#2c4470",
+  stars: 0,
+  fog: { ...CLEAR_NIGHT.fog, deep: 20, banks: 0.6, hidesShore: true },
+  starsInIce: undefined,
 };
 export const MORNING: Hour = {
   sky: ["#7fa6d6", "#a9c6e6", "#dbe4f0", "#ffdcc0"],

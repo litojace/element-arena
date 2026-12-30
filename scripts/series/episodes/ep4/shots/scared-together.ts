@@ -10,6 +10,7 @@ import { hatLies } from "../props/bobble-hat";
 import { crackFrom, wetRim } from "../props/clear-window";
 import type { LakeProps } from "../props/lake-props";
 import { milkIce } from "../props/milk-ice";
+import { reedsOnIce } from "../props/race-finds";
 import { boxStands, frostOn } from "./box-stands";
 import { ABOVE, glacelle } from "./last-door";
 import type { LakeShot } from "./shot";
@@ -31,6 +32,12 @@ export const NIGHT_LIGHT = { bends: [-22, -6, 0, 10, 72] } as const;
 const BY_THE_FLAME = { x: P.x - 1.08, y: P.y - 0.12, up: 0 } as const;
 /** Its chestnuts, there till the morning. */
 export const BAG = { x: P.x - 1.5, y: P.y - 0.3, up: 0 } as const;
+/** Beside it lie the reeds that Voltkit has pulled out of its ears. */
+export const REEDS_LIE = reedsOnIce({
+  ...BAG,
+  x: BAG.x + 0.1,
+  y: BAG.y + 0.3,
+});
 const MILK = { x: MIDDLE.x + 0.1, y: MIDDLE.y, wide: 4.4, deep: 3.2 };
 /** Of the flowers on the planks this much is left by now. */
 const MELTS = 0.13;
@@ -60,6 +67,7 @@ const setOf = (
       milkIce({ ...MILK, melted }),
       ...(frost ? [frostOn(at, frost)] : []),
       bagOnIce(BAG),
+      REEDS_LIE,
       ((lens) => [
         shadowUnder(lens, BY_THE_FLAME, [66, 24]),
         upright(lens, iceBlock, { at: BY_THE_FLAME, spared: SPARED }),

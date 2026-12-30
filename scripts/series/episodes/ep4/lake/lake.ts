@@ -167,9 +167,8 @@ export function createLake(hour: Hour) {
       const { on = [], carried = [], glows = [] } = shown,
         lit = lakeLight(hour, carried),
         { fog } = hour;
-      const far = farRows(lens, art.far).flatMap(({ haze, ...it }) =>
-          hazed(it, fog, haze),
-        ),
+      const rows = fog.hidesShore ? [] : farRows(lens, art.far),
+        far = rows.flatMap(({ haze, ...it }) => hazed(it, fog, haze)),
         // (The haze's own piece comes right after what it lies on.)
         things = [
           ...standingThings(lens, art, hour, shown).flatMap((it) =>

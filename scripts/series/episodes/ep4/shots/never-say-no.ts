@@ -30,16 +30,16 @@ const sleeps = (more: Partial<Actor> = {}) =>
 const PUSHES_OFF: LegPose[] = [
   {
     ...{ leg: "legR", hip: { x: -4.5, y: HIPS.up - 1.7 } },
-    foot: { x: -15, y: HIPS.up - 0.4 },
-    ...{ knee: 1, toes: -1, sole: 0.87, near: false },
+    foot: { x: -18, y: HIPS.up + 9 },
+    ...{ knee: 1, toes: -1, sole: 1.15, near: false },
   },
   {
     ...{ leg: "legL", hip: { x: -2, y: HIPS.up + 1 } },
-    foot: { x: -10.6, y: HIPS.up + 6.4 },
-    ...{ knee: 1, toes: -1, sole: 0.87, near: true },
+    foot: { x: -9.5, y: HIPS.up + 13.5 },
+    ...{ knee: 1, toes: -1, sole: 1.15, near: true },
   },
 ];
-const HANGS = { x: MIDDLE.x + 1.18, up: -0.115, tilt: 45 } as const;
+const HANGS = { x: MIDDLE.x + 1.2, up: -0.17, tilt: 64 } as const;
 /** From where it leaves the rope round the box to its mitts, in cm from the
  *  box: along its front, and under Mossloth's chin. */
 const ROPE = { from: [-26.5, -11], to: [80, -33] } as const;
@@ -56,7 +56,7 @@ const pulls = (more: Partial<Actor> = {}): Actor => ({
   tail: { bends: [14, 26, 40, 58, 80], edge: 0 },
   ...{ before: REEDS_IN.left, layer: 165 },
   // (Its chin up, clear of the sleeper's face.)
-  act: (s) => bows(s, -16),
+  act: (s) => bows(s, 6),
   ...more,
 });
 
@@ -81,7 +81,7 @@ const reaches = (more: Partial<Actor> = {}): Actor => ({
 export const NEVER_SAY_NO: readonly LakeShot[] = [
   {
     shot: 37,
-    lens: facing(26.62, 2.66, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
+    lens: facing(26.74, 2.9, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
     staged: () => ({
       box: boxStands(STANDS).box,
       who: [sleeps(), pulls({ mouth: "shut" })],
@@ -91,7 +91,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
   {
     // It breathes out; the first flower is on the box.
     shot: 38,
-    lens: facing(26.2, 3.35, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
+    lens: facing(26.28, 3.6, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
     staged: () => ({
       box: boxStands(STANDS).box,
       who: [

@@ -5,7 +5,8 @@ import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import { SPARED, type Actor } from "../../ep3/cast/roof-actors";
 import type { HeldBox } from "../../ep3/cast/the-box";
 import { BOX } from "../../ep2/kitchen-map";
-import { shadowUnder, upright } from "../../ep3/roof/placed-art";
+import type { Place } from "../../ep2/kitchen/lens";
+import { shadowUnder, upright, type Thing } from "../../ep3/roof/placed-art";
 import { DOOR } from "../lake/map";
 import { bellBy } from "../lake/pieces";
 import { facing } from "../lake/views";
@@ -42,6 +43,9 @@ export const SET_DOWN = {
 /** At its left end, where Voltkit can lift it: both mitts under the rim. */
 const AT_ITS_END = { ...V, x: SET_DOWN.x - 0.5 } as const;
 const DOORWAY = { x: DOOR.x, y: DOOR.y - 0.12, up: 0.16 } as const;
+/** A picture that begins a tenth of a box left of it: nothing says that
+ *  Voltkit, who is just out of it there, is gone. */
+export const FROM_ITS_END = SET_DOWN.x - BOX.wide * 0.6;
 export const OPEN = { doorOpen: 1 } as const;
 
 /** Behind the box, facing us, both mitts on its lid, its eyes on the doorway. */
@@ -77,6 +81,15 @@ export const glacelle = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "glacelle", facing: "left", at: DOORWAY, mouth: "shut" },
   ...more,
 });
+const blockStands =
+  (iceBlock: LakeProps["iceBlock"], at: Place): Thing =>
+  (lens) => [
+    shadowUnder(lens, at, [66, 24]),
+    upright(lens, iceBlock, { at, spared: SPARED }),
+  ];
+/** Where Glacelle has pushed it back to, from the end of shot 21 on. */
+export const blockInDoorway = (iceBlock: LakeProps["iceBlock"]) =>
+  blockStands(iceBlock, { x: DOOR.x, y: DOOR.y - 0.1, up: 0 });
 const inLine = (
   { bag }: LakeProps,
   { looksDown = false } = {},
@@ -227,7 +240,11 @@ export const LAST_DOOR: readonly LakeShot[] = [
   },
   {
     shot: 21,
-    lens: facing(13.6, 2.3, { y: BEFORE, feet: 1140, down: ABOVE }),
+    lens: facing(FROM_ITS_END + 1.15, 2.3, {
+      y: BEFORE,
+      feet: 1140,
+      down: ABOVE,
+    }),
     staged: ({ iceBlock }) => {
       const at = { x: 13.88, y: BEFORE + 0.2, up: 0 },
         stands = boxStands(SET_DOWN);
@@ -238,13 +255,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
             ...{ at: { x: 14.24, y: BEFORE + 0.05, up: 0.1 }, says: "half" },
           }),
         ],
-        things: [
-          ...stands.things,
-          (lens) => [
-            shadowUnder(lens, at, [66, 24]),
-            upright(lens, iceBlock, { at, spared: SPARED }),
-          ],
-        ],
+        things: [...stands.things, blockStands(iceBlock, at)],
       };
     },
   },

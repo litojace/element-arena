@@ -12,7 +12,15 @@ import { facing } from "../lake/views";
 import { paintFrostBreath } from "../props/frost";
 import type { LakeProps } from "../props/lake-props";
 import { boxStands, frostedBox, frostOn } from "./box-stands";
-import { ABOVE, BEFORE, OPEN, SET_DOWN, glacelle } from "./last-door";
+import {
+  ABOVE,
+  BEFORE,
+  blockInDoorway,
+  FROM_ITS_END,
+  glacelle,
+  OPEN,
+  SET_DOWN,
+} from "./last-door";
 import type { LakeShot } from "./shot";
 import { walks } from "./walking";
 
@@ -72,17 +80,21 @@ const SLIPS: LegPose[] = [
     ...{ knee: 1, toes: -1, sole: 0.5, near: true },
   },
 ];
-const THE_ROW = facing(13.95, 4.3, { y: BEFORE, feet: 1060, down: ABOVE });
 
 export const WHAT_IF_COLD: readonly LakeShot[] = [
   {
     shot: 23,
-    lens: facing(13.2, 1.32, { y: BEFORE, feet: 1000, down: ABOVE }),
-    staged: () => ({
+    lens: facing(FROM_ITS_END + 0.66, 1.32, {
+      y: BEFORE,
+      feet: 1000,
+      down: ABOVE,
+    }),
+    staged: ({ iceBlock }) => ({
       ...AT_THE_BOX,
       who: [],
       things: [
         ...AT_THE_BOX.things,
+        blockInDoorway(iceBlock),
         frostOn(SET_DOWN, 0.62),
         breath({ x: 14.02, y: SET_DOWN.y, up: 0.62 }, [-56, 30]),
       ],
@@ -106,23 +118,27 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
     }),
   },
   {
+    // (Only the three of them: Glacelle and Mossloth are out of it to the
+    // right.)
     shot: 25,
-    lens: THE_ROW,
-    staged: ({ hat }) => ({
+    lens: facing(13.05, 2.3, { y: BEFORE, feet: 1100, down: ABOVE }),
+    staged: ({ hat, iceBlock }) => ({
       ...AT_THE_BOX,
       who: [
         looksOn(hat, {}),
         {
           ...{ id: "pyranda", facing: "left", tail: TAILS.stiff },
-          ...{ at: { x: ROW.pyranda, y: BEFORE + 0.3, up: 0 } },
+          ...{ at: { x: ROW.pyranda + 0.1, y: BEFORE + 0.3, up: 0 } },
           ...{ mood: "surprised", says: "wide" },
           arms: both({ upper: 70, fore: 92 }, { upper: 82, fore: 96 }),
           act: (s) => leansBack(s, -8),
         },
-        beside(),
-        asleep(),
       ],
-      things: [...AT_THE_BOX.things, frostOn(SET_DOWN, 0.72)],
+      things: [
+        ...AT_THE_BOX.things,
+        blockInDoorway(iceBlock),
+        frostOn(SET_DOWN, 0.72),
+      ],
     }),
   },
   {
@@ -142,14 +158,16 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   {
     shot: 27,
     lens: facing(13.52, 4.9, { y: BEFORE, feet: 1060, down: ABOVE }),
-    staged: ({ hat }) => {
+    staged: ({ hat, iceBlock }) => {
       const away = {
         ...{ x: 11.72, y: BEFORE + 0.5, up: 0 },
         ...{ seen: { view: { turn: 38, above: ABOVE } } },
       };
+      const far = frostedBox(away, 0.4);
       return {
         ...OPEN,
-        ...{ ...frostedBox(away, 0.4), boxInFog: 0.35 },
+        ...{ box: far.box, boxInFog: 0.35 },
+        things: [...far.things, blockInDoorway(iceBlock)],
         who: [
           {
             ...looksOn(hat, { mouth: "agape", facing: "left" }),
@@ -170,8 +188,9 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
   {
     shot: 28,
     lens: facing(14.5, 3, { y: BEFORE, feet: 1090, down: ABOVE }),
-    staged: () => ({
+    staged: ({ iceBlock }) => ({
       ...OPEN,
+      things: [blockInDoorway(iceBlock)],
       who: [
         {
           ...{ id: "pyranda", facing: "left", tilt: FLAT.tilt },
