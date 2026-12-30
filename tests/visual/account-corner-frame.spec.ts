@@ -140,7 +140,7 @@ for (const size of SIZES) {
 
 // The coins and XP a match paid are written on the corner as its results
 // open. The avatar beside them stays the one it was: written anew, its picture
-// is asked for again (results-opens.spec.ts, on CI's browser).
+// is one more to load just then (results-opens.spec.ts).
 test("new coins leave the avatar's picture as it was", async ({ page }) => {
   await openLobby(page);
   const picture = page.locator("#account-profile .portrait-avatar");

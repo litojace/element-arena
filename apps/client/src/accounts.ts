@@ -394,9 +394,9 @@ async function adoptCarried(client: NonNullable<AccountUI["client"]>) {
 }
 
 /**
- * The corner drawn again keeps the avatar it had: written anew, its picture is
- * asked for again, as a match's results open (results-opens.spec.ts).
- * syncAvatar changes it when it is another one.
+ * The corner drawn again keeps the avatar it had: coins and XP arrive as a
+ * match's results open, when nothing should load or be decoded anew
+ * (results-opens.spec.ts). syncAvatar changes it when it is another one.
  */
 function keepAvatar(corner: HTMLElement, worn: HTMLElement | null) {
   const place = corner.querySelector<HTMLElement>(".account-avatar");
