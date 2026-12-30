@@ -145,7 +145,7 @@ function smallMoth(
  * tassel and feelers, a moth's wings behind it. `size` 1 is 44 px across.
  * The wings and feelers are as strong as `wings`, the rest as `alpha`.
  */
-function lantern(
+export function lantern(
   fx: Fx,
   x: number,
   y: number,

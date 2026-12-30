@@ -22,7 +22,6 @@ import { EMBERWING } from "../../packages/shared/src/raid-emberwing";
 import { meters } from "../../packages/shared/src/units";
 import { setLocale } from "../../apps/client/src/i18n";
 import { raidGuideScene } from "../../apps/client/src/raid-guide-art";
-import { raidRiteBuffPicture } from "../../apps/client/src/raid-rite-art";
 import { bossName, raidPerk } from "../../apps/client/src/raid-words";
 import {
   DREAM_RUNE_NAMES,
@@ -280,10 +279,24 @@ describe("raid lines follow the shared data", () => {
   it("shows Polished's reach in meters, as its own words do", () => {
     const reach = meters(riteValue("polished", 1));
     expect(RAID_RITES.polished.text).toContain(reach);
-    expect(raidRiteBuffPicture("polished")).toContain(`+${reach}`);
     expect(riteGrowth("polished")).toBe("1.2 m → 1.6 m → 2 m");
     for (const lines of Object.values(MESSAGES))
-      expect(lines["raid.buff.polished.unit"]).not.toMatch(/px/i);
+      expect(lines["raid.rites.short.polished"]).not.toMatch(/px/i);
+  });
+
+  it("gives each rite's card the same figures as its full words", () => {
+    const figures = (line: string) =>
+      (line.match(/\d+(?:[.,]\d+)?/g) ?? [])
+        .map((n) => Number(n.replace(",", ".")))
+        .sort((a, b) => a - b);
+    for (const [locale, lines] of Object.entries(MESSAGES))
+      for (const id of Object.keys(RAID_RITES)) {
+        const short = lines[`raid.rites.short.${id}`];
+        expect(short, `${locale} ${id}`).toBeTruthy();
+        expect(figures(short), `${locale} ${id}: ${short}`).toEqual(
+          figures(lines[`raid.rite.${id}.text`]),
+        );
+      }
   });
 
   it("tells players to wait for the words the fight shows", () => {

@@ -32,7 +32,7 @@ const HALF: Pt[] = [
   { x: -LONG, y: 0 },
 ];
 
-interface Lance {
+export interface Lance {
   /** Its tip. */
   x: number;
   y: number;
@@ -42,7 +42,7 @@ interface Lance {
  * The javelin, lit from above. `split` parts its halves (world units), each
  * turning away from the tip.
  */
-function lance(g: G, l: Lance, tones: BoltTones, alpha = 1, split = 0) {
+export function lance(g: G, l: Lance, tones: BoltTones, alpha = 1, split = 0) {
   if (alpha <= 0.02) return;
   const half = (side: 1 | -1) => {
       const turn = l.angle - side * split * 0.012,
@@ -69,7 +69,7 @@ function lance(g: G, l: Lance, tones: BoltTones, alpha = 1, split = 0) {
 }
 
 /** The arc wound round the shaft: only the turns in front of it, or behind. */
-function winding(g: G, l: Lance, now: number, front: boolean) {
+export function winding(g: G, l: Lance, now: number, front: boolean) {
   const cos = Math.cos(l.angle),
     sin = Math.sin(l.angle),
     steps = 22;

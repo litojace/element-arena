@@ -778,12 +778,11 @@ it is the website's own duel, frame 10 (`WEBSITE=1 SCENE=duels`).
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 
 - **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and
-  the move below them show each move's own icon, the illustrated one the
-  game draws (`apps/client/src/skill-art.ts`). `gen-data.ts` writes each as
-  a file of its own, `img/skills/<move>.svg`, with only the gradients it
-  uses (`tools/skill-icons.ts`), so it is a plain picture under the CSP; the
-  JSON names it (`icon`). `site.test.ts` checks every move has its icon,
-  current with the game and whole, and none is left over.
+  the move below them show each move's own icon, the painted tile the
+  game shows ([skill-tiles.md](skill-tiles.md)). `gen-data.ts` copies each to
+  `img/skills/<move>.webp` (`tools/skill-icons.ts`); the JSON names it
+  (`icon`). `site.test.ts` checks every move has its icon, current with the
+  game, and none is left over.
 - **Thumbnails standing.** A skin's thumbnail (the panel's strip, the Shop's
   and heritage picks) is cut from the end of its first action, where every
   action settles back into the stance, not from the poster: a victory's

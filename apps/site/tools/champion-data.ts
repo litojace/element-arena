@@ -54,7 +54,7 @@ const RANGE_LINE = {
 
 const move = (a: Ability) => ({
   name: a.name,
-  /** Its icon, img/skills/<icon>.svg (the game's own, skill-icons.ts). */
+  /** Its icon, img/skills/<icon>.webp (the game's own, skill-icons.ts). */
   icon: skillSlug(a.name),
   description: a.description,
   kind: a.kind,
