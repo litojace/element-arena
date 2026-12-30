@@ -126,7 +126,7 @@ export function secondPushFuse(
   o.play(
     "tick",
     [0.02, 0.36, 0.76].map((k) => ({
-      ...{ at: m.tooLate + k * slow, high: 24 - 6 * k, for: 0.05, loud: 1.5 },
+      ...{ at: m.tooLate + k * slow, high: 40 - 4 * k, for: 0.05, loud: 1.5 },
     })),
   );
   // Pyranda alone: a heart, and with each "sorry" one more string above it.
@@ -179,7 +179,7 @@ function flight(o: Orchestra, m: SecondPush) {
   const drums = m.throws + lasts * 0.45;
   o.roll("kettledrum", -12, drums, m.hush, [0.1, 1.1]);
   for (let at = m.throws + 0.24, every = 0.24; at < drums; at += every) {
-    o.play("tick", { at, high: 31, for: 0.05, loud: 1.1 });
+    o.play("tick", { at, high: 43, for: 0.05, loud: 1.1 });
     every = Math.max(0.055, every * 0.87);
   }
 }

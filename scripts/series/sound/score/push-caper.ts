@@ -54,7 +54,7 @@ export function firstPushCaper(seconds: number, m: FirstPush): Stereo {
   const walk = walkOf(run.reduce((sum, { beats }) => sum + beats, 0));
   run.forEach((bars, i) => {
     bassWalks(o, bars, walk.splice(0, bars.beats), 0.95);
-    // Voltkit runs after it: the wood. It talks to the box: the brush.
+    // Voltkit runs after it: the clock. It talks to the box: the brush.
     if (i > 0) taps(o, bars);
     if (i > 1) brushes(o, bars);
   });

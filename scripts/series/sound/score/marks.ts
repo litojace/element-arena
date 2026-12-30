@@ -8,8 +8,8 @@ export const KITCHEN = [
   "enters", // Cindrake marches out from behind the cake
   "shouts", // "You're LATE!"
   "delivers", // Voltkit
-  "points", // Cindrake, with the spoon
-  "setsDown", // the box; nobody speaks
+  "points", // Cindrake, with the spoon; then the box is set down: a clue, so
+  // nothing in the music may point at it
   "counts", // Pyranda's paw, down the row of doors
   "oven", // the last of them
   "um", // Pyranda has understood

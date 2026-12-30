@@ -43,7 +43,6 @@ const kitchen: Kitchen = onTheClock({
   shouts: [14, 0],
   delivers: [15, 0],
   points: [16, 0],
-  setsDown: [17, 0],
   counts: [18, 0],
   oven: [18, 1.2],
   um: [19, 0],

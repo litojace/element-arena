@@ -1,5 +1,5 @@
 /** The players by name, each in its seat: a score says who plays what, when. */
-import { block, bigDrum, brush, kettledrum, tick } from "./drums";
+import { bigDrum, brush, kettledrum, tick } from "./drums";
 import { hertz, type Note } from "./notes";
 import { overtonesOf } from "./overtones";
 import type { Seat, Stage } from "./stage";
@@ -34,7 +34,6 @@ const PLAYERS = {
   hornsSwell: (it, seed) => brass(it, { bright: 0.8, swells: 0.7 }, seed),
   kettledrum,
   bigDrum,
-  block,
   tick,
   brush,
   bell,

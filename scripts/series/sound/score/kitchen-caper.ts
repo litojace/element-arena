@@ -16,7 +16,7 @@ import {
   WALKS_DOWN,
 } from "./caper-figures";
 import type { Kitchen } from "./marks";
-import { ANSWERS, ASKS, fourNotes } from "./melody";
+import { ANSWERS, fourNotes } from "./melody";
 import { orchestraOn } from "./orchestra";
 import { theStage } from "./stage";
 
@@ -44,7 +44,7 @@ export function kitchenCaper(seconds: number, m: Kitchen): Stereo {
   o.play("lowPluck", { at: m.enters, high: -12, for: 0.5 });
   // They talk: the bass walks, and goes on where it was from line to line.
   let walked = 0;
-  const talks = [m.shouts, m.delivers, m.points, m.setsDown];
+  const talks = [m.shouts, m.delivers, m.points, m.counts];
   talks.slice(0, 3).forEach((from, i) => {
     const bars = barsAt(from, talks[i + 1], CHOPS);
     bassWalks(
@@ -58,11 +58,7 @@ export function kitchenCaper(seconds: number, m: Kitchen): Stereo {
     if (i < 2) chordsBetween(o, bars, CHORDS);
     else brushes(o, bars);
   });
-  // Nobody speaks: it asks while the box is set down, and is answered.
-  const asks = barsAt(m.setsDown, m.counts, CHOPS, 3);
-  bassWalks(o, asks, WALKS_DOWN);
-  taps(o, asks, 0.8);
-  tuneOf(o, asks, ASKS.slice(0, 4));
+  // The paw counts, nobody speaks: the tune is answered.
   const answers = barsAt(m.counts, m.um, CHOPS, 4),
     until = (m.oven - m.counts) / beatOf(answers);
   tuneOf(

@@ -14,7 +14,7 @@ export const SEATS: Seats = {
   tuba: { pan: 0.4, db: -4 },
   horns: { pan: -0.2, db: -5 },
   kettledrum: { pan: 0.1, db: -5 },
-  block: { pan: -0.55, db: -15 },
+  tick: { pan: -0.55, db: -13 },
   brush: { pan: 0.5, db: -17 },
 };
 /** The bass, a note a beat, in semitones about A3 as everything here: it steps
@@ -56,11 +56,13 @@ export function chordsBetween(
       0.8,
     );
 }
+/** The clock: high, dry and small, never wood that is hollow, or it is taken
+ *  for the box. */
 export const taps = (o: Orchestra, bars: Bars, loud = 1) =>
   o.play(
-    "block",
+    "tick",
     beatsIn(bars, 1, 0.5).map((beat, i) => ({
-      ...{ at: timeOf(bars, beat), high: i % 2 ? 24 : 19, for: 0.1, loud },
+      ...{ at: timeOf(bars, beat), high: i % 2 ? 43 : 40, for: 0.05, loud },
     })),
   );
 export const brushes = (o: Orchestra, bars: Bars) =>

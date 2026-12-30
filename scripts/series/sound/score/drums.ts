@@ -1,4 +1,4 @@
-/** What is struck: kettledrum, big drum, wood and brush. */
+/** What is struck: kettledrum, big drum, rim and brush. */
 import { envelope, filter, randomFrom, sound, struck } from "../dsp";
 import { hertz, type Note } from "./notes";
 
@@ -46,19 +46,6 @@ export function bigDrum({ for: rings, loud = 1 }: Note, seed: number) {
       envelope(t, seconds, 0.002, 0.1),
   );
 }
-/** A hollow block of wood. */
-export const block = ({ high, loud = 1 }: Note) => {
-  const hz = hertz(high),
-    modes = [
-      { hz, dies: 0.028, loud: 1 },
-      { hz: hz * 1.51, dies: 0.016, loud: 0.4 },
-      { hz: hz * 2.6, dies: 0.007, loud: 0.2 },
-    ];
-  return sound(
-    0.2,
-    (t) => 0.6 * loud * struck(t, modes) * envelope(t, 0.2, 0.0012, 0.06),
-  );
-};
 /** A stick on the drum's rim: dry, no pitch to speak of. */
 export function tick({ high, loud = 1 }: Note, seed: number) {
   const random = randomFrom(seed),

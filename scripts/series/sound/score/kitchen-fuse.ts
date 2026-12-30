@@ -8,7 +8,7 @@ import type { Stereo } from "../mix";
 import { barsAt, beatOf, beatsIn, timeOf, type Bars } from "./beats";
 import { chops, forPhones, SEATS, strikes, ticks } from "./fuse-figures";
 import type { Kitchen } from "./marks";
-import { ANSWERS, ASKS, fourNotes, sung, type Sung } from "./melody";
+import { ANSWERS, fourNotes, sung, type Sung } from "./melody";
 import { orchestraOn, type Orchestra } from "./orchestra";
 import { theStage } from "./stage";
 
@@ -56,7 +56,7 @@ export function kitchenFuse(
   o.play("lowPluck", { at: m.enters, high: -12, for: 0.5 });
   // They talk: the figure, which goes on over the cuts, the clock, and a nod.
   let strokes = 0;
-  const talks = [m.shouts, m.delivers, m.points, m.setsDown];
+  const talks = [m.shouts, m.delivers, m.points, m.counts];
   talks.slice(0, 3).forEach((from, i) => {
     const bars = barsAt(from, talks[i + 1], CHOPS);
     plucks(o, bars, 0.95, strokes);
@@ -64,10 +64,7 @@ export function kitchenFuse(
     ticks(o, bars, 1, 0.8);
     nods(o, bars);
   });
-  // Nobody speaks: it asks while the box is set down, and is answered.
-  const asks = barsAt(m.setsDown, m.counts, CHOPS, 3);
-  plucks(o, asks, 1);
-  sings(o, asks, ASKS.slice(0, 4));
+  // The paw counts, nobody speaks: the tune is answered.
   const answers = barsAt(m.counts, m.um, CHOPS, 4),
     until = (m.oven - m.counts) / beatOf(answers);
   sings(

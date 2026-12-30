@@ -80,11 +80,13 @@ export function chops(
     }),
   );
 }
+/** The clock: high, dry and small, never wood that is hollow, or it is taken
+ *  for the box. */
 export function ticks(o: Orchestra, bars: Bars, every: number, loud = 1) {
   o.play(
     "tick",
     beatsIn(bars, every).map((beat) => ({
-      ...{ at: timeOf(bars, beat), high: beat % 1 ? 31 : 28, for: 0.05 },
+      ...{ at: timeOf(bars, beat), high: beat % 1 ? 43 : 40, for: 0.05 },
       loud: loud * (beat % 1 ? 0.55 : 1),
     })),
   );
