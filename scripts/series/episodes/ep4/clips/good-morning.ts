@@ -98,7 +98,7 @@ const NOBODY: LakeClip = {
         ...(still.things ?? []).slice(0, -1),
         chalkStub(at, turn),
         ...(dust > 0.05
-          ? [chalkDust(onFront(28, mix(26, 16, falls)), 8 + 14 * falls)]
+          ? [chalkDust(onFront(24, mix(24, 13, falls)), 6 + 8 * falls)]
           : []),
       ],
     };
@@ -140,13 +140,16 @@ const THE_DOOR: LakeClip = {
 };
 
 /** Eyes open, the 6, a breath up for a scream, and out again; two pats on the
- *  hat, and it goes back on its head. */
+ *  hat, and a flick from below: it flies up and comes down on its head. (Its
+ *  arm is too short to put it there.) */
 const WAKES = {
   ...{ eyes: 0.3, breath: 1.5, stands: 1.95, out: 2, calm: 2.25 },
-  ...{ turns: 2.2, pats: [2.42, 2.7], takes: 2.88, on: 3.2, away: 3.62 },
+  ...{ turns: 2.2, pats: [2.42, 2.7], takes: 2.84, on: 3.3, away: 3.7 },
 } as const;
 const HAT_TUGGED = { x: MIDDLE.x - 0.14, up: HAT_AT.up - 0.04 } as const,
   HAT_ON_CROWN = { x: P.x - 0.13, up: 0.74 } as const;
+/** So high over a straight way the flick throws it. */
+const FLICKED = 0.3;
 const patted = (t: number) =>
   Math.max(...WAKES.pats.map((at) => bump(t, at - 0.13, at + 0.13)));
 /** Sitting asleep, then up on its feet with its breath, still turned to the
@@ -182,25 +185,35 @@ const wakesUp = (t: number): Actor => {
   });
 };
 /** Turned to us, its mitt at the hat, and the hat on its way up. */
-const AT_THE_HAT = { upper: 122, fore: 134 };
+const AT_THE_HAT = { upper: 122, fore: 134 },
+  FLICKS = { upper: 136, fore: 172 };
 const putsItOn = (t: number): Actor => {
   const still = takesItsHat(),
     reach = ease(t, WAKES.turns, WAKES.pats[0] - 0.1),
-    lifts = ease(t, WAKES.takes, WAKES.on),
-    lets = ease(t, WAKES.on, WAKES.away),
-    here = Math.min(reach, 1 - lets);
+    flies = ease(t, WAKES.takes, WAKES.on),
+    // (Down a little under the cuff first, then up with all it has.)
+    dips = bump(t, WAKES.takes - 0.16, WAKES.takes + 0.02),
+    flick = ease(t, WAKES.takes - 0.04, WAKES.takes + 0.08),
+    here = reach * (1 - ease(t, WAKES.on - 0.12, WAKES.away));
   return {
     ...still,
-    // (Its other mitt helps to pull it down.)
     arms: [
-      arm("armL", between(FRONT.hangs, FRONT.up, lifts * (1 - lets))),
-      arm("armR", between(FRONT.hangs, AT_THE_HAT, here)),
+      arm("armL", FRONT.hangs),
+      arm(
+        "armR",
+        between(
+          FRONT.hangs,
+          between(AT_THE_HAT, FLICKS, flick),
+          here * (1 - 0.35 * dips),
+        ),
+      ),
     ],
     without: t < WAKES.on ? ["flame"] : [],
     mood: "gentle",
     act(s) {
-      tilts(s, -8 * (1 - lifts));
-      bows(s, 6 * bump(t, WAKES.on - 0.05, WAKES.on + 0.3));
+      tilts(s, -8 * (1 - flies));
+      // (The hat lands on it.)
+      s.p.head.y += 2.4 * bump(t, WAKES.on - 0.03, WAKES.on + 0.26);
       s.p.body.y -= 1.2 * patted(t);
       s.shut(blinks(t, [WAKES.on - 0.02], 0.22));
     },
@@ -265,7 +278,8 @@ const GOOD_MORNING: LakeClip = {
         t,
         t < WAKES.calm ? "small" : "shut",
       ),
-      lifts = ease(t, WAKES.takes, WAKES.on),
+      // (Thrown: as fast sideways all the way, slower at the top.)
+      lifts = clamp((t - WAKES.takes) / (WAKES.on - WAKES.takes)),
       tug = ease(t, WAKES.takes - 0.1, WAKES.takes + 0.04),
       from = {
         x: mix(HAT_AT.x, HAT_TUGGED.x, tug),
@@ -314,12 +328,12 @@ const GOOD_MORNING: LakeClip = {
                   y: lifts > 0.35 ? P.y + 0.02 : HAT_AT.y - 0.18 * tug,
                   up:
                     mix(from.up, HAT_ON_CROWN.up, lifts) +
-                    0.16 * bump(t, WAKES.takes, WAKES.on),
+                    FLICKED * 4 * lifts * (1 - lifts),
                 },
                 {
-                  turn: mix(-29 * tug, -6, lifts),
+                  turn: mix(-29 * tug, 0, lifts),
                   layer: lifts > 0.35 ? 190 : tug > 0 ? 0 : 3,
-                  big: mix(1, HAT_WORN.front, lifts),
+                  big: mix(1, HAT_WORN.front, ease(lifts, 0.35, 1)),
                 },
               ),
             ]
@@ -367,6 +381,8 @@ const WARM: LakeClip = {
               },
             },
             pyranda: {
+              // (From the box to Glacelle, by way of us.)
+              facing: t < 0.28 ? "right" : t < 0.4 ? "down" : "left",
               tail: swaying(TAILS.pleased, t, 5),
               act: (s) => {
                 alive(s, t, 1.7, 0.8);

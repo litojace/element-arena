@@ -5,6 +5,10 @@ import { lastFew } from "../../scripts/series/engine/last-few";
 import { CLIPS } from "../../scripts/series/episodes/ep4/clips/all";
 import { lineIn } from "../../scripts/series/episodes/ep4/clips/lines";
 import { CUT_SHOTS } from "../../scripts/series/episodes/ep4/plan/cut";
+import { onFront } from "../../scripts/series/episodes/ep4/shots/good-morning";
+import { CORNER } from "../../scripts/series/episodes/ep4/shots/scared-together";
+import { spotOnBox } from "../../scripts/series/episodes/ep3/cast/the-box";
+import { BOX } from "../../scripts/series/props/box-size";
 import SOUNDS from "../../scripts/series/episodes/ep4/takes/sounds.json";
 
 /** (The studio itself needs a browser: only names and times are asked for.) */
@@ -61,4 +65,12 @@ test("a camera on its way keeps only the last few grounds", () => {
   expect([at("a"), at("a"), at("b"), at("c")]).toEqual([1, 1, 2, 3]);
   // (The oldest is gone, and is painted anew.)
   expect([at("c"), at("a")]).toEqual([3, 4]);
+});
+
+test("what is written on the box's front ends where that front does", () => {
+  const edge = (x: number) =>
+    spotOnBox({ view: CORNER }, [x, 0, -BOX.deep / 2])[0] / 100;
+  expect(onFront(BOX.half, 0).x - onFront(-BOX.half, 0).x).toBeCloseTo(
+    edge(BOX.half) - edge(-BOX.half),
+  );
 });

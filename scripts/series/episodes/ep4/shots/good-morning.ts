@@ -3,7 +3,7 @@ import { arm, both, FRONT } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Lit } from "../../ep2/kitchen/surfaces";
 import { BOX } from "../../../props/box-size";
-import { spotOnBox, UNIT } from "../../ep3/cast/the-box";
+import { spotOnBox } from "../../ep3/cast/the-box";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import type { Thing } from "../../ep3/roof/placed-art";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
@@ -75,7 +75,7 @@ const onBox = (spot: readonly [number, number, number]) => {
 /** A spot on the box's front as the block-out's camera A sees it, in the
  *  units its label and its number are drawn in. */
 export const onFront = (across: number, up: number) =>
-  onBox([across / UNIT, up / UNIT, -BOX.deep / 2]);
+  onBox([across, up, -BOX.deep / 2]);
 /** Where the chalk lies on the lid, near its front edge. */
 export const ON_THE_LID = onBox([12, 63, -31]);
 /** Its flame has burned low: a last red from the left. */
@@ -157,8 +157,9 @@ export const afterwards = (
 export const GOOD_MORNING: readonly LakeShot[] = [
   chalkShot("a", [chalkStub(ON_THE_LID, 16)]),
   chalkShot("b", [
-    chalkStub(onFront(30, 20), 28),
-    chalkDust(onFront(27, 16), 20),
+    // (Where the 6 ends.)
+    chalkStub(onFront(22.5, 14.5), 28),
+    chalkDust(onFront(24, 13), 14),
   ]),
   {
     // Mitt, ice, sucker.
