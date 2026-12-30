@@ -1,10 +1,7 @@
 /**
  * Crabalot's attacks (its id is the old one: tidewyrm), each the thing its
  * fight draws (boss-skills/tidelotl): deep lagoon water with thick foam, pearls
- * in its bubbles, the sand of its castle and of the islands.
- *
- * A sample in two directions for the owner: `ALONE` shows the thing by itself,
- * `ANSWERED` the same thing with the danger or the way out in it.
+ * in its bubbles, the sand of its castle.
  */
 import type { RaidAttack } from "../../../../packages/shared/src/raid";
 import { egg, pair, sign } from "./emblems";
@@ -28,7 +25,6 @@ import { foam, WATER_EDGE } from "./tidefin";
 type Tiles = Partial<Record<RaidAttack, Thing>>;
 
 const WATER = ["#7fe3ea", "#2fa9c6", "#136c94"];
-const DEEP = "#0a3a5c";
 const FOAM = "#f4feff";
 const SAND = ["#ffe9b4", "#f0c878", "#c98f45"];
 const SAND_EDGE = "#6e4214";
@@ -42,10 +38,6 @@ const lagoon = (line: number, x = 50) =>
 /** Seen from above, there is only water. */
 const seabed = () =>
   sky(["#2f93ad", "#17648a", "#0a3a5c"], "#8ff0ea", 14, 6, 0.5);
-
-/** A ring of foam lying on the water, thicker toward us. */
-const ripple = (x: number, y: number, rx: number, width: number, more = "") =>
-  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.36}" fill="none" stroke="${FOAM}" stroke-width="${width}" ${more}/>`;
 
 /** Its big claw raised, 26 wide and 44 tall, the wrist at (0, 0). */
 const claw = () =>
@@ -103,43 +95,6 @@ const breach = () =>
   drop(5, 22, 2.2) +
   drop(59.5, 23, 2) +
   drop(54, 6, 1.7);
-
-/** An island: a low dome of sand, its wet rim and the foam that ends there. */
-const island = (x: number, y: number, rx: number, on = "") => {
-  const top = `M${x - rx} ${y}C${x - rx * 0.86} ${y - rx * 0.42} ${x - rx * 0.4} ${y - rx * 0.56} ${x} ${y - rx * 0.56}C${x + rx * 0.4} ${y - rx * 0.56} ${x + rx * 0.86} ${y - rx * 0.42} ${x + rx} ${y}C${x + rx * 0.7} ${y + rx * 0.27} ${x - rx * 0.7} ${y + rx * 0.27} ${x - rx} ${y}Z`;
-  return (
-    path(oval(x, y + rx * 0.05, rx * 1.2, rx * 0.36), DEEP, 'opacity=".5"') +
-    solid(top, lin(SAND, [0.2, 0, 0.6, 1]), {
-      edge: SAND_EDGE,
-      w: 1.1,
-      on:
-        path(
-          `M${x - rx * 1.1} ${y - 1}Q${x} ${y + rx * 0.24} ${x + rx * 1.1} ${y - 1}V${y + rx}H${x - rx * 1.1}Z`,
-          "#a86f35",
-          'opacity=".6"',
-        ) + on,
-    }) +
-    stroke(
-      `M${x - rx * 1.12} ${y}C${x - rx * 0.8} ${y + rx * 0.4} ${x + rx * 0.8} ${y + rx * 0.4} ${x + rx * 1.12} ${y}`,
-      FOAM,
-      2.6,
-    )
-  );
-};
-/** A raider's paw in the sand. */
-const print = (x: number, y: number, turn: number, scale = 1) =>
-  at(
-    x,
-    y,
-    turn,
-    scale,
-    path(
-      egg(0, 1.4, 2.7, 2.1) +
-        pair(3, -1.4, 1, 1.3, 24) +
-        pair(1.1, -2.7, 1, 1.35, 6),
-      "#96602a",
-    ),
-  );
 
 /** The high wave coming at us, from edge to edge: its back, the lip thrown
  * over a dark hollow, the white water it pushes. `x` slides its crest. */
@@ -216,25 +171,6 @@ const bubble = (x: number, y: number, r: number) =>
       ) +
       path(egg(x - r * 0.42, y - r * 0.46, r * 0.32, r * 0.18, -40), "#ffffff"),
   }) + pearl(x + r * 0.12, y + r * 0.2, r * 0.36);
-
-/** A bubble as it pops: its rim torn in arcs, drops flying from the tears. */
-const burst = (x: number, y: number, r: number) =>
-  [0, 1, 2, 3, 4]
-    .map((n) => {
-      const [from, to] = [n * 72 - 84, n * 72 - 84 + 42].map(
-          (a) => (a * Math.PI) / 180,
-        ),
-        spot = (a: number, far: number) =>
-          [x + Math.cos(a) * far, y + Math.sin(a) * far] as const,
-        arc = `M${spot(from!, r).join(" ")}A${r} ${r} 0 0 1 ${spot(to!, r).join(" ")}`,
-        [dx, dy] = spot(to! + 0.26, r * 1.22);
-      return (
-        stroke(arc, "#3d2470", 5) +
-        stroke(arc, "#d3c5f4", 2.6) +
-        drop(dx, dy, n % 2 ? 1.5 : 2.1)
-      );
-    })
-    .join("");
 
 /** The thick bubble that closes round a raider; `shape` is its dented skin. */
 const film = (shape: string) => ({
@@ -375,7 +311,7 @@ const alone = (
   size,
 });
 
-export const ALONE: Tiles = {
+export const CRABALOT: Tiles = {
   // Its claw breaking out through a crown of water.
   dive: alone(() => lagoon(44), breach),
   // The high wave, as wide as the court.
@@ -399,71 +335,5 @@ export const ALONE: Tiles = {
   prison: alone(seabed, () => {
     const { back, front } = film(SKIN);
     return back + cub(32, 33, -14, 1.02) + front;
-  }),
-};
-
-export const ANSWERED: Tiles = {
-  // It has come up where it was led: out of an island's sand.
-  dive: alone(
-    () => lagoon(30),
-    () =>
-      ripple(32, 48, 31, 1.6, 'opacity=".6"') +
-      island(
-        32,
-        49,
-        26,
-        path(oval(32, 40, 11, 4), "#7a4a1c") +
-          stroke("M21 41L13 45M43 41L51 46M27 44L24 50", "#7a4a1c", 1.6),
-      ) +
-      within("M0 0H64V42.500H0Z", at(32, 46, 6, 0.98, claw())) +
-      path(
-        "M21 40.500Q24 45.500 32 45.300T43 40.500Q44 47 32 48.500Q20 47 21 40.500Z",
-        "#ffe9b4",
-      ),
-  ),
-  // The same wave, and the dry island it parts round.
-  wave: alone(
-    () => lagoon(30),
-    () =>
-      wall() +
-      whiteWater(48) +
-      island(32, 57, 19, print(27, 51, -8, 0.95) + print(36, 53, 10, 0.95)),
-  ),
-  // Two still coming, and one popped: its skin in shreds, its pearl let go.
-  bubbles: alone(
-    seabed,
-    () =>
-      bubble(19, 18, 12.5) +
-      bubble(49, 16, 9.5) +
-      burst(39, 43, 14.5) +
-      pearl(39, 45, 5.6),
-  ),
-  // The one dry place, with room for two.
-  hightide: alone(
-    () => lagoon(26, 14),
-    () =>
-      island(32, 38, 28, print(22.5, 31, -8, 1.6) + print(41.5, 31, 8, 1.6)) +
-      flood(45),
-  ),
-  // The whirlpool, and a raider leaping clear of it.
-  undertow: alone(
-    seabed,
-    () => at(27.5, 36.5, 0, 0.9, whirl()) + cub(46, 19, 40, 0.7),
-  ),
-  // The bubble torn by blows, the raider coming out.
-  prison: alone(seabed, () => {
-    const torn =
-      "M40 7C37 5.600 34.500 5 32 5C17 5 5 17 5 32C5 47 17 59 32 59C45 59 55.500 50 58.300 38";
-    const { back } = film(SKIN);
-    return (
-      back +
-      stroke(torn, WATER_EDGE, 5) +
-      stroke(torn, lin(["#ffffff", "#9fe9f2", "#ff9cc8"]), 3) +
-      stroke("M14.500 30C14.500 21 20 14.500 27.500 12", "#ffffff", 3.4) +
-      cub(37, 29, 28, 0.98) +
-      drop(56, 30, 2.2) +
-      drop(47, 6, 2) +
-      drop(60, 20, 1.6)
-    );
   }),
 };
