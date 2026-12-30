@@ -72,6 +72,12 @@ after the golden blessings and the bosses' mends.
 | Human-like, four (60, ±6)   | 67 → 87 | 88 → 80 | 82 → 75 | 53 → 72 | 42 → 60 | 8 → 65 | 82 → 55 |
 | Hard, alone (54, ±7)        | 38 → 52 | 42 → 39 | 52 → 48 | 28 → 61 | 8 → 35  | 7 → 30 | 28 → 33 |
 | Expert, alone (54, ±7)      | 48 → 48 | 52 → 52 | 63 → 70 | 30 → 50 | 10 → 52 | 3 → 33 | 42 → 43 |
+| Hard, two (27, ±10)         | 56      | 63      | 56      | 52      | 37      | 44     | 37      |
+| Hard, four (27, ±10)        | 85      | 63      | 78      | 74      | 48      | 56     | 67      |
+| Expert, two (27, ±10)       | 67      | 74      | 63      | 63      | 30      | 33     | 37      |
+| Expert, four (27, ±10)      | 74      | 63      | 78      | 78      | 52      | 74     | 63      |
+
+Hard's and Expert's parties were measured after the changes only.
 
 Alone, with the human-like hand:
 
