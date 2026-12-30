@@ -65,7 +65,7 @@ export const noteMarkup = (n: Note | undefined) =>
 
 /** Everything above the buttons. */
 export const wordsMarkup = (v: EndView, moved: Moved = WHOLE) =>
-  `${head(v, moved)}<div class="rx-paid">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment(v.rewards)))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story, moved.keeperNote) : ""}${status(v.status)}${nextPrizeButton(v.prize, "rx-prize")}${moved.note ? "" : noteMarkup(v.note)}</div>`;
+  `${head(v, moved)}<div class="rx-paid${v.prize ? " has-prize" : ""}">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment(v.rewards)))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story, moved.keeperNote) : ""}${status(v.status)}${nextPrizeButton(v.prize, "rx-prize")}${moved.note ? "" : noteMarkup(v.note)}</div>`;
 
 /** Leave or a second thing to do, Details where there are any, and the one
  *  gold button. */

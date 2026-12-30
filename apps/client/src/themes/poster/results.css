@@ -497,6 +497,9 @@
 :root[data-ui="poster"] .rx-words.is-tightest .rx-moments {
   --medal: 32;
 }
+:root[data-ui="poster"] .rx-words.is-tightest .rx-moments b {
+  line-height: 1;
+}
 :root[data-ui="poster"] .rx-words.is-tightest .rx-reward small {
   margin-top: 0;
   line-height: 1.1;

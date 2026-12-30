@@ -78,6 +78,28 @@
 :root[data-ui="poster"] .rx .sp-prize-words b {
   font-size: calc(15 * var(--u));
 }
+/* No room left (fit-words.ts): no taller than a finger needs. */
+:root[data-ui="poster"] .rx-words.is-tightest .sp-prize {
+  --prize-art: calc(34 * var(--u));
+  height: 44px;
+  padding-block: 0;
+}
+/* Its floor is said already: how far that is goes. */
+:root[data-ui="poster"] .rx-words.is-tightest .sp-prize-away {
+  display: none;
+}
+/* What the climb paid gives its second line up for it: words beside the
+   number, on two lines where they must. */
+:root[data-ui="poster"] .rx-words.is-tightest .rx-paid.has-prize .rx-reward {
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+:root[data-ui="poster"]
+  .rx-words.is-tightest
+  .rx-paid.has-prize
+  .rx-reward
+  small {
+  grid-area: 1 / 3;
+}
 /* The floor's kicker and tag over its name, which keeps the whole row. */
 :root[data-ui="poster"] .sp-ahead.has-prize .sp-preview-heading {
   display: grid;
