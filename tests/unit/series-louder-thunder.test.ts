@@ -26,7 +26,7 @@ function thunder(sound: Partial<Sound>, from: number, to: number) {
   return Math.sqrt(part.reduce((sum, v) => sum + v * v, 0) / part.length);
 }
 test("a louder thunder may step back further under words", () => {
-  const roar = { loud: 2, under: 9.02 };
+  const roar = { loud: 2, underMore: 6.02 };
   expect(thunder(roar, 0, 1) / thunder({}, 0, 1)).toBeCloseTo(2, 1);
   expect(thunder(roar, 1.6, 2.4) / thunder({}, 1.6, 2.4)).toBeCloseTo(1, 1);
 });

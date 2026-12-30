@@ -17,9 +17,9 @@ export interface Sound<Kind extends string = string> {
   /** One behind the picture (sound/beds.ts) comes up from nothing in so many
    *  seconds. */
   risesFor?: number;
-  /** One behind the picture: so much lower under a voice, in dB, where it is
-   *  louder than its kind and the words are not to be. */
-  under?: number;
+  /** One behind the picture: so much further down under a voice than its kind, in
+   *  dB, where it is louder than that and is not to be over words. */
+  underMore?: number;
   /** So much louder than it is made, in dB, so long after its start, and evenly
    *  from one of these to the next: thunder that rolls on. */
   rolls?: readonly { after: number; db: number }[];

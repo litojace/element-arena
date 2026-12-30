@@ -2,7 +2,6 @@
  *  Everything the picture and the sound must agree on is a number here. */
 import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
-import { BEDS } from "../../sound/beds";
 import { fromDb } from "../../sound/dsp";
 
 export const BOX_ALONE = {
@@ -35,7 +34,7 @@ export const BOX_ALONE = {
 export const ROARS_DB = 10.8;
 const ROARS = {
   loud: fromDb(ROARS_DB),
-  under: BEDS["thunder-near"].under + ROARS_DB,
+  underMore: ROARS_DB,
   peaks: -2.4,
   // It rolls out over the rest that follows, evenly, and is gone by the words.
   rolls: [

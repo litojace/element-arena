@@ -48,11 +48,11 @@ export const hushesOf = (sounds: readonly Sound[]): Stretch[] =>
     }));
 
 const dipsOf = (
-  { kind, under = BEDS[kind].under }: Run,
+  { kind, underMore = 0 }: Run,
   script: SceneScript,
   lines: readonly Talk[],
 ): Dip[] => [
-  ...dipsUnder(lines, under),
+  ...dipsUnder(lines, BEDS[kind].under + underMore),
   ...hushesOf(script.sounds).map((it) => ({ ...it, db: BEDS[kind].hush })),
 ];
 
@@ -64,8 +64,8 @@ interface Run {
   to?: number;
   /** So long until it is all there, in seconds. */
   risesFor: number;
-  /** So much lower under a voice, in dB, if not as its kind is. */
-  under?: number;
+  /** So much further down under a voice than its kind, in dB. */
+  underMore?: number;
   rolls?: Sound["rolls"];
   /** No peak of it over this, in dBFS. */
   peaks?: number;
@@ -85,7 +85,7 @@ function runsOf(sounds: readonly Sound[]): Run[] {
     for: lasts,
     loud: k = 1,
     risesFor = EDGE_S,
-    under,
+    underMore,
     peaks,
     rolls,
   } of sounds) {
@@ -104,7 +104,7 @@ function runsOf(sounds: readonly Sound[]): Run[] {
         at,
         to,
         risesFor,
-        under,
+        underMore,
         peaks,
         rolls,
         loud: [{ from: at, k }],
