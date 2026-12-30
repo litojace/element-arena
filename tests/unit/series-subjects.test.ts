@@ -22,7 +22,7 @@ test("the marks stand in the film's order", () => {
   expect(at).toEqual([...at].sort((a, b) => a - b));
 });
 
-it("lets the number be a hair less than whole in one place alone", () => {
+test("lets the number be a hair less than whole in one place alone", () => {
   expect(leastShown("the number", 50)).toBe(0.88);
   expect(leastShown("the label", 50)).toBe(0.9);
   expect(leastShown("the number", 60)).toBe(0.9);
