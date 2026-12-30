@@ -182,9 +182,35 @@ async function collisions(page: Page, where: string) {
         .filter(
           (g) => g.r.width > 4 && g.full.width < 160 && g.full.height < 160,
         );
+      // Resolved through a canvas: Poster's colors can read as oklch(…).
+      const dot = document.createElement("canvas").getContext("2d", {
+        willReadFrequently: true,
+      })!;
+      const solid = (color: string) => {
+        dot.clearRect(0, 0, 1, 1);
+        dot.fillStyle = color;
+        dot.fillRect(0, 0, 1, 1);
+        return dot.getImageData(0, 0, 1, 1).data[3] === 255;
+      };
       const hit = (a: DOMRect, b: DOMRect) =>
         Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
         Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+      // A picture scrolled away under the words' own solid ground (a shelf's
+      // sticky head) is out of sight there, not over them.
+      const under = (pic: Element, text: Element, a: DOMRect, b: DOMRect) => {
+        const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2;
+        const y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2;
+        const stack = document.elementsFromPoint(x, y);
+        const at = stack.findIndex((e) => e === pic || pic.contains(e));
+        return stack
+          .slice(0, Math.max(at, 0))
+          .some(
+            (e) =>
+              e.contains(text) &&
+              !e.contains(pic) &&
+              solid(getComputedStyle(e).backgroundColor),
+          );
+      };
       const block = (e: Element) => {
         let x: Element | null = e;
         while (x && getComputedStyle(x).display.startsWith("inline"))
@@ -195,7 +221,8 @@ async function collisions(page: Page, where: string) {
         for (const g of pictures) {
           if (g.el.contains(t.el) || t.el.contains(g.el)) continue;
           if (g.el.closest(overArt) || t.el.closest(overArt)) continue;
-          if (hit(t.r, g.r)) out.push(`${where}: an icon over "${t.t}"`);
+          if (hit(t.r, g.r) && !under(g.el, t.el, t.r, g.r))
+            out.push(`${where}: an icon over "${t.t}"`);
         }
       for (let i = 0; i < texts.length; i++)
         for (let j = i + 1; j < texts.length; j++) {
