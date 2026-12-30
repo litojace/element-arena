@@ -29,3 +29,18 @@ December 29, 2026 (PT). Seen: `27-35-36-37-no-music.mp4` at `5d0090522`, 10.0 s,
 ## The question about the slide
 
 What is left of it needn't be seen: 0.16 is enough, and 39 may show Cindrake at 3.1, -3.5. The picture in 37 has to hold it whole, that is all.
+
+## The mended sample (`d375a08a1`, December 29, 2026, PT)
+
+Read first, then compared with the table. Strips of 8 to 10 pictures a second, faces at 2 to 3x. Sound not checked.
+
+| Shot                 | What the face says                                                                                                          | Verdict                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 27, 0:00.0 to 0:01.2 | "Hey! Stop!" Round eye, a shout with its corners down, one mitt out                                                         | Yes. No slyness left. It needs no brow; a brow under the goggles is worse         |
+| 27, 0:01.3 to 0:02.4 | A small "oh", one second long, the same face as at 0:00.0                                                                   | Should: the body says it. Ears flat, the mitt back to its chest, half a step back |
+| 27, 0:02.6 to 0:03.0 | The picture stands still: flour and scraps of sack hang in the air for 9 frames                                             | Must: cloud and scraps go on moving until the cut                                 |
+| 35, 0:03.1 to 0:03.8 | Afraid, eyes on the nut                                                                                                     | Yes                                                                               |
+| 35, 0:03.8 to 0:06.0 | Eyes shut in soft arches for two seconds beside a burning nut: calm, nearly asleep                                          | Must: eyes on the burning nut, wide, or squeezed shut as after the throw          |
+| 35, 0:06.0 to 0:07.2 | "I can't look!", then a wavering mouth                                                                                      | Yes                                                                               |
+| 36                   | Voltkit terrified, eyes follow the nut all the way. The tail points at us, becomes round, then stands above the falling nut | Yes, the best shot of the four                                                    |
+| 37                   | Blown away, baffled, looks at its empty paw, then up. Whole, with air at the horn                                           | Yes. Nice: the sparks without their dark outline, they look like little nuggets   |
