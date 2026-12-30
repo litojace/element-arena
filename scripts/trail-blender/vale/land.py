@@ -12,6 +12,7 @@ import meadow
 from camera import GROUND, UNIT
 from kinds import LITTLE, PAVING
 from noise import mix, rgb, smooth, wave
+from rocks import butte
 from terrain import NORTH, SOUTH
 
 from . import palette as P
@@ -43,12 +44,6 @@ ROCKS = (
     Rock("canyon", 2.05, 6.2, 1.6, 0.9, 1.30),
     Rock("columns", -0.1, 7.6, 1.5, 0.7, 0.85),
 )
-
-
-def butte(d):
-    """A butte's height, 0 to 1, by how far out a point lies (its own edge is
-    at 1): a flat top, sheer sides with a ledge, a skirt of fallen stone."""
-    return smooth(1.02, 0.93, d) * 0.55 + smooth(1.22, 1.13, d) * 0.27 + smooth(1.75, 1.15, d) * 0.18
 
 
 class Vale:

@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-from kinds import CLOUDSEA, GRASS, GROUND, LAMP, PAVING, SOFT, THING, WATER
+from kinds import CLOUDSEA, FIRE, GRASS, GROUND, LAMP, PAVING, SOFT, THING, WATER
 from noise import fbm, mix, rgb, smooth, to_screen
 
 F = np.float32
@@ -146,7 +146,7 @@ def bloom(layer, air, img):
     """What shines spreads into the air round it: a tight halo and a wide one."""
     if not air.bloom:
         return img
-    lit = layer.colour * ((layer.kind == LAMP) * smooth(0.80, 1.0, layer.colour.max(-1)))[..., None]
+    lit = layer.colour * (((layer.kind == LAMP) + 0.35 * (layer.kind == FIRE)) * smooth(0.80, 1.0, layer.colour.max(-1)))[..., None]
     halo = sum(np.dstack([layer.blur(lit[..., i], units) for i in range(3)]) * k for units, k in ((3.5, 0.55), (14, 0.9), (42, 1.5)))
     return 1 - (1 - img) * (1 - np.clip(halo * air.bloom, 0, 0.9))
 
@@ -221,14 +221,14 @@ def paint_skies(layer, sky):
 
 
 def paint_stars(layer, sky, img, rows, cols):
-    """Stars: most of them faint, fewer toward the horizon."""
+    """Stars: most of them faint, fewer toward the horizon, none where the sky is bright."""
     r = np.random.default_rng(94)
     out = np.zeros(layer.shape, F)
     x, y = r.uniform(cols[0], cols[-1], sky.stars), sky.bottom * r.random(sky.stars) ** 1.4 * 0.9
     for px, py, size in zip(x, y, 0.35 + 0.9 * r.random(sky.stars) ** 5):
         at = (int((px - cols[0]) * layer.scale), int((py - rows[0]) * layer.scale))
         cv2.circle(out, at, max(1, round(size * layer.scale)), float(0.35 + 0.65 * size), -1, cv2.LINE_AA)
-    out = np.clip(layer.blur(out, 0.35) + layer.blur(out, 2.2) * 0.8, 0, 1)
+    out = np.clip(layer.blur(out, 0.35) + layer.blur(out, 2.2) * 0.8, 0, 1) * smooth(0.60, 0.34, img.mean(-1))
     return mix(img, rgb("#fff6dc"), out)
 
 

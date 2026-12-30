@@ -3,7 +3,7 @@ import bpy
 from mathutils import Vector
 
 import kit
-from kinds import GLASS, LAMP
+from kinds import FIRE, GLASS, LAMP
 
 # From this much glow on, a thing is a lamp to the painter (paint.py, bloom).
 SHINES = 0.5
@@ -33,8 +33,8 @@ def light_props(placements, foot, lamps):
 
 def kindle():
     """Tells the painter which things shine: those wearing a glowing material.
-    Glass and light in the air stay what they are: no pen goes round them."""
+    Glass, fire and light in the air stay what they are: no pen goes round them."""
     glows = {m for m in bpy.data.materials if m.node_tree and any(n.type == "BSDF_PRINCIPLED" and n.inputs["Emission Strength"].default_value >= SHINES for n in m.node_tree.nodes)}
     for o in bpy.context.scene.objects:
-        if o.type == "MESH" and o.pass_index != GLASS and any(m in glows for m in o.data.materials):
+        if o.type == "MESH" and o.pass_index not in (GLASS, FIRE) and any(m in glows for m in o.data.materials):
             o.pass_index = LAMP
