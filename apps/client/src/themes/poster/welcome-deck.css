@@ -225,6 +225,20 @@
   animation: none;
 }
 
+/* A very wide screen: the ship still reaches both its sides. */
+@media (min-aspect-ratio: 14/5) {
+  :root[data-ui="poster"] .welcome-deck {
+    --deck-u: calc(100vw / 1080);
+  }
+}
+/* What an open keyboard leaves of a phone: the crew stays beside the form,
+   the ship lower. */
+@media (min-aspect-ratio: 5/2) and (max-height: 300px) {
+  :root[data-ui="poster"] .welcome-deck {
+    --deck-u: calc(100vw / 844);
+    --raised: -56;
+  }
+}
 /* Held upright: the steering side of the ship, above "Tap to start". */
 @media (orientation: portrait) {
   :root[data-ui="poster"] .welcome-deck {

@@ -208,6 +208,24 @@ test("the crew and the name stand clear of the form", async ({
   }
 });
 
+test("the ship reaches both sides of a very wide screen", async ({ page }) => {
+  await open(page, "sign-in");
+  await askReducedMotion(page, true);
+  // An open keyboard, and a 32:9 monitor.
+  for (const [width, height] of [
+    [667, 190],
+    [844, 210],
+    [2560, 720],
+  ] as const) {
+    await resize(page, width, height);
+    const ship = (await page.locator(".deck-thing").first().boundingBox())!;
+    expect(ship.x, `${width}x${height}`).toBeLessThanOrEqual(0);
+    expect(ship.x + ship.width, `${width}x${height}`).toBeGreaterThanOrEqual(
+      width,
+    );
+  }
+});
+
 test("the ship moves, the crew doesn't, and all holds still when asked", async ({
   page,
 }) => {
