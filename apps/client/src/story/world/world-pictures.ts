@@ -91,6 +91,17 @@ function decode(name: string, fill: (img: HTMLImageElement) => void) {
   return job;
 }
 
+/** The clouds between the world and a trail (world-flight.ts), ahead of the
+ *  first flight. */
+export const loadFlightPictures = () =>
+  Promise.all(
+    [0, 1, 2].map((n) =>
+      decode(`flight-${n}`, (img) => {
+        img.src = pictureUrl(`flight-${n}`);
+      }),
+    ),
+  );
+
 /** How long the map waits for its pictures before it shows without them. */
 const PICTURES_WAIT_MS = 2500;
 
