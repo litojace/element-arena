@@ -45,14 +45,17 @@ needs it.
 | ---- | ---- | ---- | ---- | ---------------------------------------------------------------------------------------------------------------- |
 | 13   | 1.70 | 1.40 | 0.3  | The end: 0:34.4 to 0:34.7, Cindrake only stands, and 14 begins with the same                                     |
 | 18   | 2.00 | 1.70 | 0.3  | The end: 0:45.8 to 0:46.1, the paw has arrived at the oven                                                       |
-| 28   | 2.10 | 1.80 | 0.3  | The middle: 1:10.0 to 1:10.3, the two eyes before they blink. The blink and the look after it stay               |
 | 37   | 1.70 | 1.40 | 0.3  | The end: 1:34.1 to 1:34.4. The door is shut at 1:33.75; its ring goes on over 38                                 |
 | 39   | 1.60 | 1.40 | 0.2  | The end: 1:36.6 to 1:36.8; 40 goes on with the same pose                                                         |
 | 40   | 3.93 | 3.83 | 0.1  | The start: eyes shut, seen in 39 already (opens 0.8)                                                             |
+| 41   | 2.53 | 2.43 | 0.1  | The end: 0.44 s after "counts" are left                                                                          |
 | 42b  | 1.50 | 1.10 | 0.4  | The spoon now arrives sooner, at full speed; and 1:45.3 to 1:45.7 the finished bubble only waits, 43 shows it on |
+| 43b  | 1.20 | 1.00 | 0.2  | The start: the puff comes at 0.3 instead of 0.5                                                                  |
 | 49   | 3.83 | 3.53 | 0.3  | Before "Pyranda?": the head has turned by 2:06.1, the look rests 0.5 s instead of 0.8 (opens 0.9)                |
 | 50   | 2.60 | 2.40 | 0.2  | The end: 0.44 s after "melting" are left                                                                         |
 |      |      |      | 2.4  |                                                                                                                  |
+
+28 keeps its 2.1 s: the eyes need them to slide to Mossloth and stop.
 
 If more is needed: nothing from 10, 22, 56, 57, 59 or 63. Then 45 gets shorter:
 the sniff is 44's, so 45 can begin with the paw in the bag.
