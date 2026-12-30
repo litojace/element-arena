@@ -423,6 +423,10 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       (`order-accepted.ts`), and Voltkit's right leg on the beam at 1.107 times
       its length (`longest-limbs.ts`): an older film had 1.089 there and the
       cause was not traced, so don't copy that pose as the normal one
+      Every check has run over the whole of cut 8g (30 Dec). What each let stand
+      is data in `episodes/ep1/`: `drifts-meant.ts`, `flames-near.ts`,
+      `quick-moves.ts`, `seams-accepted.ts`, `tails.ts` (lights). After a change
+      run again what it touches, and look before adding to a list
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
