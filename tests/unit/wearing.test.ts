@@ -184,17 +184,18 @@ function wardrobe() {
     refuse(error: unknown): void;
   }[] = [];
   const said: string[] = [];
+  let told = 0;
   const w = new Wardrobe({
     ask: (path, body) =>
       new Promise((answer, refuse) =>
         asked.push({ path, body, answer, refuse }),
       ),
-    changed: () => {},
+    changed: () => told++,
     progress: () => {},
     saved: () => {},
     say: (line) => said.push(line),
   });
-  return { w, asked, said };
+  return { w, asked, said, told: () => told };
 }
 const economy = (worn: string, balance = 100) =>
   ({
@@ -205,6 +206,14 @@ const economy = (worn: string, balance = 100) =>
 const wornSkin = (e: Economy | undefined) => e?.looks.voltkit?.skin;
 
 describe("what shows", () => {
+  it("is told within the tap itself, once for a whole set", async () => {
+    const { w, told } = wardrobe();
+    void w.tap([skin("new"), avatar("a")]);
+    expect(told()).toBe(1);
+    await Promise.resolve();
+    expect(told()).toBe(1);
+  });
+
   it("is the choice at once, and what is truly worn after a refusal", async () => {
     const { w, asked, said } = wardrobe();
     w.economy.saved = economy("old");

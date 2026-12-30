@@ -89,11 +89,13 @@ export class Wardrobe {
   }
 
   /**
-   * Put these on: they show at once, and the server hears of them a moment
-   * later (`now`: at once). Resolves with the ones it refused.
+   * Put these on: they show within the tap itself, and the server hears of
+   * them a moment later (`now`: at once). Resolves with the ones it refused.
    */
   wear(pieces: readonly WearPiece[], how?: { now?: boolean }) {
-    return this.outbox.choose(pieces, how);
+    const refused = this.outbox.choose(pieces, how);
+    this.show();
+    return refused;
   }
   /** The same for a tap whose screen may be gone by then: a refusal is told
    *  here, once, however many pieces it was. */
@@ -157,14 +159,17 @@ export class Wardrobe {
     this.deps.saved();
     if (progress) this.deps.progress(progress);
   }
-  /** Once for everything chosen in one go (a whole set). */
+  /** Something looks different: told once, when what changed it is done. */
   private tell() {
     if (this.telling) return;
     this.telling = true;
-    queueMicrotask(() => {
-      this.telling = false;
-      this.deps.changed();
-    });
+    queueMicrotask(() => this.show());
+  }
+  /** Tells it now, if it wasn't yet. */
+  private show() {
+    if (!this.telling) return;
+    this.telling = false;
+    this.deps.changed();
   }
 }
 
