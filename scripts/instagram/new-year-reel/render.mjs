@@ -7,9 +7,9 @@
 // writes strip.jpg instead; AT=10.9 writes one frame, at.jpg.
 // OPENING=1 writes only the moments before the film's 0 (runup.mp4, every frame
 // a picture of its own), for the opening the 2.0 Reels' opening.ts lays over it.
-// TIKTOK=<frame> writes only the frames from that one on, of the cut without
-// the store's lines (no PLAY FREE, badge or credit): lay them over the approved
-// film's own frames and encode with its sound.
+// FROM=<frame> writes only the frames from that one on (a new end card): lay
+// them over the approved film's own frames and encode with its sound.
+// TIKTOK=1 is the cut without the store's lines (no PLAY FREE, badge or credit).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -105,8 +105,7 @@ try {
     rmSync(frames, { recursive: true, force: true });
     mkdirSync(frames);
     const all = Math.round(FPS * LENGTH);
-    // TIKTOK=<frame>: TikTok's cut, from the frame where it first differs.
-    let next = Number(process.env.TIKTOK ?? 0);
+    let next = Number(process.env.FROM ?? 0);
     const what = process.env.TIKTOK ? "clean" : "frame";
     await Promise.all(
       Array.from({ length: HANDS }, async () => {
@@ -119,7 +118,7 @@ try {
       }),
     );
     // Its earlier frames are the approved film's: put together by hand.
-    if (process.env.TIKTOK) process.exit(0);
+    if (process.env.FROM) process.exit(0);
     const sound = SONG
       ? [
           ...["-ss", String(SONG_FROM), "-t", String(LENGTH), "-i", SONG],

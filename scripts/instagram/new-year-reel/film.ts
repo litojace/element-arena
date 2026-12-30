@@ -217,16 +217,10 @@ export async function makeFilm() {
     makeFountain(),
     makePets(),
   ]);
+  /** The greeting, with the game's logo under it (owner, 30 Dec: "đổi logo to
+   *  hơn đi cho đồng bộ nhé"): large without the badge (TikTok's cut and
+   *  the cover), smaller over it. */
   const titles = makeTitles({
-    words: WORDS,
-    title: TITLE,
-    mark: MARK,
-    snow: 0,
-    lightIn: true,
-  });
-  /** TikTok's cut: the greeting, and the game's logo in place of the
-   *  wordmark, the badge and its credit. */
-  const greeting = makeTitles({
     words: WORDS,
     title: TITLE,
     mark: LENGTH + 1,
@@ -234,6 +228,9 @@ export async function makeFilm() {
     lightIn: true,
   });
   const logo = await makeGameLogo({ top: 406, width: 424 });
+  /** Over the badge, and on the story still (lower, clear of Lumoth). */
+  const overBadge = await makeGameLogo({ top: 390, width: 290 });
+  const onStory = await makeGameLogo({ top: 402, width: 330 });
   // The App Store badge in the clear sky under the wordmark, between the last
   // fireworks; its credit at the very bottom (owner, 28 Dec).
   const archivo = await new FontFace(
@@ -244,7 +241,7 @@ export async function makeFilm() {
   document.fonts.add(archivo);
   if (!document.fonts.check("600 22px Archivo", CREDIT_LETTERS))
     throw new Error("the badge's credit has no font");
-  const badge = await makeAppStoreBadge({ top: 478, height: 92, credit: 1868 });
+  const badge = await makeAppStoreBadge({ top: 608, height: 92, credit: 1868 });
   const out = canvas(W, H);
   const cast = canvas(W, H);
   const shape = canvas(W, H);
@@ -565,8 +562,8 @@ export async function makeFilm() {
     flakes(g, t);
 
     g.setTransform(1, 0, 0, 1, 0, drop);
-    (clean ? greeting : titles)(g, t);
-    if (clean) logo(g, t - MARK);
+    titles(g, t);
+    (drop ? onStory : clean || still ? logo : overBadge)(g, t - MARK);
     // It shares the wordmark's fade (titles.ts), and is not on the stills.
     const shown = still || clean ? 0 : ease(t, MARK, MARK + 0.4);
     if (shown) {
