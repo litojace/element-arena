@@ -63,6 +63,23 @@ const EAR = { turn: 1, side: 0.022, down: 0.022, most: 0.2, long: 0.09 },
 /** A tail's tip, in degrees up. */
 const TIP = { side: 1.6, down: 2.2, turn: 55, most: 30, sways: 5 };
 
+/** How high its fire burns for how it feels, against the game's own; and over so
+ *  long it gets there, in seconds. */
+const FIRE: Partial<Record<NonNullable<Actor["mood"]>, number>> = {
+    ...{ worried: 0.6, sad: 0.6, ashamed: 0.6, hurt: 0.5 },
+    ...{ surprised: 1.4, determined: 1.3, happy: 1.12 },
+  },
+  FIRE_TAKES = 0.3,
+  LOOKS = 8;
+/** At `t`, of one who has had those moods. */
+function fireAt(moodAt: (t: number) => Actor["mood"], t: number) {
+  const highs = Array.from({ length: LOOKS }, (_, i) => {
+    const mood = moodAt(t - (FIRE_TAKES * i) / LOOKS);
+    return (mood && FIRE[mood]) ?? 1;
+  });
+  return highs.reduce((all, it) => all + it, 0) / LOOKS;
+}
+
 /** Less and less the nearer to `most`: nothing soft stops dead. */
 const givesWay = (by: number, most: number) => most * Math.tanh(by / most);
 
@@ -170,5 +187,10 @@ function tailOfIt(
           0.4 * TIP.sways * Math.sin(3.1 * then + 2 * from),
       );
     };
-  return { tail: livingTail(toldAt, t) };
+  return {
+    tail: {
+      fire: fireAt((then) => at(then).it.mood, t),
+      ...livingTail(toldAt, t),
+    },
+  };
 }

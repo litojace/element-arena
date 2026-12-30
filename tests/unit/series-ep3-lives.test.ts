@@ -58,4 +58,17 @@ describe("a tail in a clip that says nothing of it", () => {
     // Never held at an end: that would look like a stop.
     expect(flung(1.6)).not.toBeCloseTo(flung(1.55), 1);
   });
+  it("has a fire that sinks with fear, not at once, unless it is told", () => {
+    const frightened = (t: number): Actor => ({
+        ...stands(),
+        mood: t < 1 ? "normal" : "worried",
+      }),
+      fire = (t: number) => tailAt(t, frightened).fire!;
+    expect(fire(0.9)).toBe(1);
+    expect(fire(1.1)).toBeLessThan(1);
+    expect(fire(1.1)).toBeGreaterThan(fire(1.5));
+    expect(fire(1.5)).toBeCloseTo(0.6);
+    const told = { ...frightened(2), tail: { ...POSE, fire: 0.3 } };
+    expect(tailAt(2, () => told).fire).toBe(0.3);
+  });
 });

@@ -6,6 +6,7 @@
 import type { CharacterId } from "@arena/shared";
 import { alive, onItsWay } from "../../../engine/acting";
 import { strides } from "../../../engine/arm-poses";
+import type { FaceTable } from "../../../engine/faces";
 import type { FontUrls } from "../../../engine/fonts";
 import { gaitAt, runOver } from "../../../engine/gait";
 import { newCanvas } from "../../../engine/paint";
@@ -133,10 +134,17 @@ const EP2_SWAYS: Partial<Record<CharacterId, number>> = {
 const LENS = facing(0, 2.45, { horizon: 330 }),
   /** Of the whole picture: as high as each row is, round the floor's line. */
   ROW = { from: 560, high: 620, words: 22 } as const;
+/** All the looks they have here. */
+const FACES: FaceTable = {
+  pyranda: [
+    { from: 0, mood: "normal" },
+    { from: 0, mood: "worried" },
+  ],
+};
 const ROWS = ["EPISODE 2", "EPISODE 3 BEFORE", "EPISODE 3 NOW"] as const;
 
 export async function openTails(fonts: FontUrls) {
-  const stage = await createRoofStage(fonts, ["pyranda", "voltkit"]),
+  const stage = await createRoofStage(fonts, ["pyranda", "voltkit"], FACES),
     ownBends = (id: CharacterId, side: Actor["facing"]) =>
       stage.actors.studio.tails!.ownBends(id, side);
   const inEveryWay = (it: Movement, t: number): Actor[] => {
