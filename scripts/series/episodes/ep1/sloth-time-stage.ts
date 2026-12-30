@@ -37,7 +37,6 @@ import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawSlowBubble } from "../../props/skills";
 import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
-import { paintSprig } from "../../props/sprig";
 import { SLOTH, SLOTH_TIME } from "./sloth-time";
 import { puddles } from "./road-things";
 import { byPuddle, type ByPuddle } from "../../props/rain-puddle";
@@ -393,7 +392,6 @@ const BOX_BY_PUDDLE: ByPuddle = {
 export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
   script,
   async open(studio) {
-    const sprig = await paintSprig();
     const { c } = studio;
     /** What their feet raise, and what Voltkit's slide does. */
     const dust = (t: number) => [
@@ -441,26 +439,6 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
           draw: () => drawFallsLines(c, t),
         });
       }
-      if (t > SLIPS.from && t < SLIPS.to)
-        out.push({
-          y: LANDING.y - 0.2,
-          draw() {
-            const k = ease(t, SLIPS.from, SLIPS.to);
-            const moss = sprig.where(
-              studio,
-              { id: "mossloth", ...MOSSLOTH, tall: TALL },
-              "right",
-            );
-            c.save();
-            c.translate(
-              mix(LANDING.x + 40, moss.x, k),
-              mix(LANDING.y - 70, moss.y, k) - 24 * Math.sin(Math.PI * k),
-            );
-            c.rotate(mix(1.1, moss.turn, k));
-            sprig.alone(c, 1);
-            c.restore();
-          },
-        });
       return out;
     };
     return openWoods(studio, script, {
@@ -472,7 +450,14 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
       sprigAt: (t) => ({
         who: "mossloth",
         view: "right",
-        shown: ease(t, SLIPS.to - 0.07, SLIPS.to + 0.05),
+        shown: t > SLIPS.from ? 1 : 0,
+        way: t < SLIPS.to && {
+          // (All of it is behind the box there: it slips out, it isn't
+          // suddenly there.)
+          from: { x: LANDING.x + 8, y: LANDING.y - 46, turn: 1.1 },
+          gone: ease(t, SLIPS.from, SLIPS.to),
+          rises: 12,
+        },
       }),
       lightAt: () => ({ night: [1, 0.975, 0.92], lights: [] }),
     });

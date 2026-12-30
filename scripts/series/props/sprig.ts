@@ -13,6 +13,7 @@ import { markEnd } from "../engine/hidden-ends";
 import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
+import { alongTheWay, type SprigsWay } from "./sprigs-way";
 
 /** Which way its bearer is seen. */
 export type SprigView = "front" | "left" | "right" | "back";
@@ -131,17 +132,9 @@ export async function paintSprig(on: CharacterId = "mossloth") {
     };
   }
   return {
-    where,
     behind: (view: SprigView) => TUCKED[view].behind,
-    /** The sprig alone, its foot at (0, 0) of the context, `size` 1 as worn. */
-    alone(c: CanvasRenderingContext2D, size: number) {
-      c.save();
-      c.scale(size, size);
-      c.translate(0, -HELD_AT);
-      put(c, picture);
-      c.restore();
-    },
-    /** On its bearer's back, `shown` of the way out of the moss. */
+    /** On its bearer's back, `shown` of the way out of the moss; or still on
+     *  its `way` there: the same one sprig, as big as it is worn. */
     draw(
       c: CanvasRenderingContext2D,
       t: number,
@@ -149,9 +142,10 @@ export async function paintSprig(on: CharacterId = "mossloth") {
       p: Placed,
       view: SprigView,
       shown: number,
-      quiver = 0,
+      { quiver = 0, way }: { quiver?: number; way?: SprigsWay | false } = {},
     ) {
-      const { x, y, turn } = where(studio, p, view),
+      const worn = where(studio, p, view),
+        { x, y, turn } = way ? alongTheWay(way, worn) : worn,
         size = (shown * studio.sizeOf(p)) / UNIT,
         // It sways and quivers from where the moss holds it.
         leans = turn + 0.04 * Math.sin(t * 1.7) + quiver;
@@ -163,6 +157,8 @@ export async function paintSprig(on: CharacterId = "mossloth") {
       c.translate(0, -HELD_AT);
       put(c, picture);
       c.restore();
+      // (In the air its foot is there to be seen.)
+      if (way && way.gone < 1) return;
       markEnd(studio, {
         ...{ who: p.id, part: "sprig", at: { x, y }, half: STEM * size },
         goes: { x: Math.sin(leans), y: -Math.cos(leans) },

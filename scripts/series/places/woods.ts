@@ -22,6 +22,7 @@ import { picturesOf, type Place } from "./woods-land";
 import { paintChestnuts } from "../props/chestnuts";
 import { paintArms } from "../props/arms";
 import { paintSprig, type SprigView } from "../props/sprig";
+import type { SprigsWay } from "../props/sprigs-way";
 import { drawBoxOnHead } from "../props/box-on-head";
 import { drawCurledTail } from "../props/laid-tail";
 
@@ -61,6 +62,8 @@ export interface WoodsStage {
     shown: number;
     /** Leaning that much further just now, radians. */
     quiver?: number;
+    /** It is still on its way there. */
+    way?: SprigsWay | false;
   };
 }
 
@@ -92,7 +95,7 @@ export async function openWoods(
     const green = stage.sprigAt?.(t);
     const worn = green?.who === p.id && green.shown > 0 ? green : undefined;
     const wear = () =>
-      worn && sprig.draw(c, t, studio, p, worn.view, worn.shown, worn.quiver);
+      worn && sprig.draw(c, t, studio, p, worn.view, worn.shown, worn);
     if (worn && sprig.behind(worn.view)) wear();
     drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
     if (p.curled) drawCurledTail(c, studio, p);
