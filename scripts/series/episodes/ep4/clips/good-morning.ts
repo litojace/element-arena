@@ -4,6 +4,7 @@ import { arm, both, FRONT, turning } from "../../../engine/arm-poses";
 import { between } from "../../../engine/skeleton";
 import { swaying, TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
+import { chalkTip } from "../../../props/box-rewritten";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { changed } from "../../ep3/clips/changed";
@@ -55,8 +56,9 @@ const CHALK = {
 const ON_THE_LID = { x: 12, up: 63 } as const;
 const NOBODY: LakeClip = {
   shot: shotOf("53"),
-  moves(t, still, props) {
-    const { boxAt, tip } = props.rewrittenBox,
+  rewrites: true,
+  moves(t, still) {
+    const tip = chalkTip(7, 6),
       rubbed = clamp((t - CHALK.rubs) / (CHALK.rubbed - CHALK.rubs)),
       written = ease(t, CHALK.writes, CHALK.written),
       up = ease(t, CHALK.stands, CHALK.up),
@@ -79,7 +81,7 @@ const NOBODY: LakeClip = {
       dust = ease(t, CHALK.rubs, CHALK.rubs + 0.3),
       falls = ease(t, CHALK.rubs, 4.2);
     return {
-      rewritten: boxAt({ rubbed, written }),
+      rewriting: { rubbed, written },
       who: changed(still.who, {
         voltkit: { act: breathesAsleep(t, 1.4) },
         pyranda: { act: breathesAsleep(t, 1.6) },

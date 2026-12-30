@@ -20,6 +20,8 @@ export interface LakeClip {
   faces?: FaceTable;
   /** The light changes: from that hour to the shot's own, `k` of the way. */
   turns?: { from: Hour; k(t: number): number };
+  /** The box's number goes down by one in it. */
+  rewrites?: boolean;
   /** What differs from its still at `t`. */
   moves(
     t: number,

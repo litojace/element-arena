@@ -99,7 +99,7 @@ const LOOKS_DOWN: LakeClip = {
     const k = t / LONG.eighth,
       [mossloth, pyranda, voltkit] = who;
     return {
-      lens: facing(mix(7.2, 7.6, k), 2.5, { feet: 1130, down: 5 }),
+      lens: facing(mix(7.32, 7.6, k), 2.5, { feet: 1130, down: 5 }),
       who: [
         { ...mossloth, ...walking("mossloth", M.goes, M.on, k) },
         {
@@ -208,7 +208,11 @@ const BACK = {
   ...{ down: 0.7, up: 1.3, shrugs: 1.4, rests: 2.1, goes: 2.2 },
 } as const;
 const BACK_WAY = walkOver({ from: BACK.from, to: BACK.to, stops: true });
-const BEHIND = { from: OVERTAKES.to + 0.02, to: 11.4, y: OVERTAKES.y } as const,
+const BEHIND = {
+    from: OVERTAKES.to + 0.02,
+    to: 11.62,
+    y: OVERTAKES.y,
+  } as const,
   BEHIND_WAY = walkOver(BEHIND);
 const NOTHING_THERE: LakeClip = {
   shot: shotOf("12"),

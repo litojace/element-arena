@@ -19,25 +19,24 @@ const RUBS = 5;
 /** What the paw's edge leaves of the old one, until the dust has settled. */
 const SMEAR = 0.3;
 
+const onlyDigit = (number: number) => {
+  const [only, ...more] = digitsOf(number);
+  if (more.length)
+    throw new Error(`Box: ${number} has more than the one digit to rewrite`);
+  return only;
+};
 const strokeOf = (digit: string) => {
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", CHALK[digit]);
   return path;
 };
-export async function paintRewrittenBox(from: number, to: number) {
-  const bare = await paintBox(),
-    { front } = bare.sides,
-    [old, next] = [from, to].map((it) => chalkOn(front, it)),
-    [was, is] = [from, to].map((it) => {
-      const [only, ...more] = digitsOf(it);
-      if (more.length)
-        throw new Error(`Box: ${it} has more than the one digit to rewrite`);
-      return only;
-    }),
+/** Where the stub touches the wood while it rubs one number off, and while it
+ *  writes the other. */
+export function chalkTip(from: number, to: number) {
+  const [was, is] = [from, to].map(onlyDigit),
     stroke = strokeOf(is.digit),
     long = stroke.getTotalLength();
-  /** Where the stub touches the wood while it rubs, and while it writes. */
-  const tip = {
+  return {
     rubs: (k: number): OnFront => ({
       x: was.x + was.wide * (0.5 - 0.5 * Math.cos(k * RUBS * Math.PI)),
       y: was.y + was.tall * k,
@@ -47,7 +46,15 @@ export async function paintRewrittenBox(from: number, to: number) {
       return { x: is.x + x * is.wide, y: is.y + y * is.tall };
     },
   };
-  const boxAt = ({ rubbed, written }: Rewriting): Box => {
+}
+/** The box itself, however far that has come. (Its fonts are loaded.) */
+export async function paintRewrittenBox(from: number, to: number) {
+  const bare = await paintBox(),
+    { front } = bare.sides,
+    [old, next] = [from, to].map((it) => chalkOn(front, it)),
+    [was, is] = [from, to].map(onlyDigit),
+    long = strokeOf(is.digit).getTotalLength();
+  return ({ rubbed, written }: Rewriting): Box => {
     const { c, picture } = layerLike(front);
     put(c, front);
     if (rubbed < 1) {
@@ -88,6 +95,4 @@ export async function paintRewrittenBox(from: number, to: number) {
     }
     return { ...bare, sides: { ...bare.sides, front: picture } };
   };
-  return { boxAt, tip };
 }
-export type RewrittenBox = Awaited<ReturnType<typeof paintRewrittenBox>>;

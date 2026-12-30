@@ -7,6 +7,7 @@ import {
 } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { FRAME } from "../../../engine/camera";
 import type { createLighting } from "../../../engine/light";
+import { lastFew } from "../../../engine/last-few";
 import { newCanvas } from "../../../engine/paint";
 import type { Lens } from "../../ep2/kitchen/lens";
 import type { Spot } from "../../ep2/kitchen-map";
@@ -109,28 +110,19 @@ export function createLake(hour: Hour) {
   const art = paintLake(hour),
     surfaces = createSurfaces(),
     mirror = newCanvas(FRAME.width, FRAME.height),
-    grounds = new Map<string, Surface[]>();
-  function groundFor(lens: Lens, melted?: Clearing) {
-    const key = JSON.stringify([lens, melted]);
-    let ground = grounds.get(key);
-    if (!ground) {
-      ground = partsSeen(lens)
+    grounds = lastFew<Surface[]>(GROUNDS_KEPT);
+  const groundFor = (lens: Lens, melted?: Clearing) =>
+    grounds(JSON.stringify([lens, melted]), () =>
+      partsSeen(lens)
         .reverse()
-        .flatMap((part) => [
+        .flatMap((part): Surface[] => [
           {
             art: paintGround(part, melted),
             corners: lying(part.across, part.deep, 0),
           },
           ...layOfSnow(part, melted),
-        ]);
-      // (A camera on its way, or a window that grows, asks for a new one each
-      // time: kept all, they fill the page's memory.)
-      if (grounds.size >= GROUNDS_KEPT)
-        grounds.delete(grounds.keys().next().value!);
-      grounds.set(key, ground);
-    }
-    return ground;
-  }
+        ]),
+    );
   function drawUnderIce(
     c: Pen,
     lens: Lens,

@@ -13,7 +13,7 @@ import { standingBox, type StandingBox } from "../ep3/cast/standing-box";
 import { BOX_SHADOW } from "../ep3/cast/the-box";
 import { shadowUnder, type Thing } from "../ep3/roof/placed-art";
 import { lakeLooks } from "./cast/film-looks";
-import type { Box } from "../../props/box";
+import { paintRewrittenBox, type Rewriting } from "../../props/box-rewritten";
 import { hazed } from "./lake/fog";
 import type { Lake, OnTheLake } from "./lake/lake";
 
@@ -23,8 +23,8 @@ export interface LakeShown extends Omit<OnTheLake, "on" | "carried"> {
   things?: readonly Thing[];
   /** Where the box stands, if nobody has a paw on it. */
   box?: StandingBox;
-  /** That box while its number changes, instead of the one of its shot. */
-  rewritten?: Box;
+  /** How far its number has gone down by one. (Of a stage that `rewrites`.) */
+  rewriting?: Rewriting;
   /** How much of that box the fog has taken, 0 to 1. */
   boxInFog?: number;
   lights?: readonly Lit[];
@@ -65,11 +65,14 @@ export async function createLakeStage(
     lake,
     number,
     faces,
+    rewrites = false,
     plain = false,
   }: {
     lake: Lake;
     number: number;
     faces?: FaceTable;
+    /** Its number goes down by one while we look. */
+    rewrites?: boolean;
     /** In their fur alone, to see what the clothes hide. */
     plain?: boolean;
   },
@@ -79,6 +82,15 @@ export async function createLakeStage(
     actors = await createRoofActors(cast, faces, number, looks, lake.hour.rim),
     lighting = createLighting();
   actors.studio.figures.bareNecks(plain);
+  const rewritten = rewrites
+    ? await paintRewrittenBox(number, number - 1)
+    : undefined;
+  const boxNow = (rewriting?: Rewriting) => {
+    if (!rewriting) return actors.box;
+    if (!rewritten)
+      throw new Error(`Lake stage: this one doesn't rewrite its ${number}`);
+    return rewritten(rewriting);
+  };
   const inFog =
     (thing: Thing, k: number): Thing =>
     (lens) =>
@@ -92,7 +104,7 @@ export async function createLakeStage(
         actors: seen,
         things = [],
         box,
-        rewritten,
+        rewriting,
         boxInFog = 0,
         lights = [],
         onlyLight,
@@ -109,7 +121,7 @@ export async function createLakeStage(
           on,
           ...things,
           ...(box
-            ? [inFog(standingBox(rewritten ?? actors.box, box), boxInFog)]
+            ? [inFog(standingBox(boxNow(rewriting), box), boxInFog)]
             : []),
         ].flatMap((it) => it(lens)),
         carried: [...carried, ...lights],

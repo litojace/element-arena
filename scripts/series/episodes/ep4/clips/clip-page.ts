@@ -36,7 +36,7 @@ async function openNameCard(fonts: FontUrls) {
   };
 }
 async function openClip(fonts: FontUrls, name: string, clip: LakeClip) {
-  const { shot, faces = {}, moves, turns } = clip,
+  const { shot, faces = {}, moves, turns, rewrites } = clip,
     seconds = cutShot(name).lasts,
     props = await createLakeProps(),
     still = shot.staged(props),
@@ -55,7 +55,12 @@ async function openClip(fonts: FontUrls, name: string, clip: LakeClip) {
   const stages = await Promise.all(
     [hourIn(shot), ...(turns ? [turns.from] : [])].map((hour) =>
       createLakeStage(fonts, cast, {
-        ...{ lake: createLake(hour), number: numberIn(shot), faces: table },
+        ...{
+          lake: createLake(hour),
+          number: numberIn(shot),
+          faces: table,
+          rewrites,
+        },
       }),
     ),
   );
