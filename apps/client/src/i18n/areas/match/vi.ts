@@ -95,7 +95,6 @@ const lines: Lines<typeof match> = {
   "match.result.rematch": "Đấu lại",
   "match.result.changeFighter": "Đổi tướng",
   "match.result.share": "Chia sẻ kết quả",
-  "match.result.backMenu": "Về menu",
   "match.result.backLobby": "Về phòng chờ",
   "match.result.shareFailed": "Trình duyệt này chưa tạo được thẻ kết quả.",
   "match.raid.chapter": "Chương {n} · phù chú của bạn mạnh lên",

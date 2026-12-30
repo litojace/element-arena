@@ -48,7 +48,6 @@ export function raidEnd({ state: s, myId, journey }: RaidFacts): EndView {
     { foot, setup, away, size } = partyFoot(s, me, {
       again: t("raid.result.again"),
       waitingLabel: t("raid.result.waitingLabel"),
-      menu: t("raid.result.exit"),
       setup: t("raid.result.change"),
       setupLabel: t("raid.result.changeLabel"),
     });

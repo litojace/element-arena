@@ -135,7 +135,6 @@ export function spireEnd({ state, myId, viewer = {} }: SpireFacts): EndView {
     { foot, setup, away, size } = partyFoot(state, me, {
       again: t("spire.end.climbAgain"),
       waitingLabel: t("spire.end.waitingLabel"),
-      menu: t("spire.end.menu"),
       setup: t("spire.end.setup"),
       setupLabel: t("spire.end.setupLabel"),
     });
