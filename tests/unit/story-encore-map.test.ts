@@ -96,9 +96,9 @@ describe("a chapter's own line on an Encore", () => {
 });
 
 describe("the map's way to the server", () => {
-  it("asks for the Encore when the Encore was pressed", () => {
+  it("asks for the Encore when the Encore was pressed", async () => {
     vi.stubEnv("DEV", true);
-    openStoryMap({ api: vi.fn(), leave: "play" });
+    await openStoryMap({ api: vi.fn(), leave: "play" });
     const hooks = vi.mocked(openWorldMap).mock.lastCall![0];
     hooks.play("c1-t1", true);
     expect(askStoryStage).toHaveBeenLastCalledWith("c1-t1", true);

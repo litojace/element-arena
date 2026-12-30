@@ -22,6 +22,7 @@ import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
 import {
+  freshStoryState,
   nextStop,
   regionCards,
   returnView,
@@ -463,11 +464,11 @@ export function openWorldMap(
   document.body.append(layer);
   void loadWorldPictures(); // on its way while the server answers
   void loadFlightPictures();
-  const ready = loadStoryState(hooks.api, catalog).then(async (loaded) => {
-    state = loaded.state;
-    offline = loaded.offline;
-    if (!offline) {
-      setMyStory(state);
+  const ready = loadStoryState(hooks.api).then(async (loaded) => {
+    state = loaded ?? freshStoryState(catalog);
+    offline = !loaded;
+    if (loaded) {
+      setMyStory(loaded);
       storyVisited();
     }
     cards = regionCards(state, catalog);
