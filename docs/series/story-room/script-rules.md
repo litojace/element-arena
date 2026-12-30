@@ -23,7 +23,7 @@ What follows for us:
 
 ## The council
 
-Eleven, each with one vote. The first seven: a 14-year-old girl with the sound off (quick, critical, bored by anything babyish, and still able to follow every scene without a sound) · a horror fan · a comedy writer · a film editor · a sound designer · somebody who has only
+Twelve, each with one vote. The first seven: a 14-year-old girl with the sound off (quick, critical, bored by anything babyish, and still able to follow every scene without a sound) · a horror fan · a comedy writer · a film editor · a sound designer · somebody who has only
 seen the previous episode · and, since December 28, 2026 (PT), at the owner's wish, a **visual effects and staging expert**, who answers for:
 
 - **Camera and staging** (since December 29 with the director of photography, below): lens, height, angle, move and why; the 180 degree line, eyelines, depth, shapes that read at 300 px, faces big enough and above y 1248.
@@ -41,6 +41,8 @@ Its notes on episodes 1 to 4: [visual-notes.md](visual-notes.md).
 | **Director of photography**, storyboard | Angle, size, eye lines, the 180 degree line, which side everybody is on, what the eye finds first on a phone. Takes camera and staging over; the visual effects expert keeps effects, form and physics | A rough board of the whole episode, before the stills                                                                                         |
 | **Animation director**                  | Weight, wind-up, arcs, follow-through, walks, no stall, body and head going one way, acting without words                                                                                              | The moving cut, as strips of 12 pictures a second or finer at **every** action, never as single stills; each face at 4x against what it wants |
 | **Script supervisor**, continuity       | The picture-by-picture tables and their check, props, places, floor, light; the table against what is really drawn                                                                                     | Every cut between two shots, before it goes to the lead                                                                                       |
+
+**The twelfth, since December 30, 2026 (PT)**, the owner's words: "thêm 1 thành viên nữa cho hội đồng là họa sĩ lỗi lạc, chuyên gia vẽ anatomy để check xem nét vẽ có chuẩn và đầy đủ chưa, có bị lệch lạc với chuẩn mực thực tế và mẫu blender ko". The **master artist, anatomy**: is the drawing right, is it complete, does it agree with the real body and with the Blender model? Two gates: new poses **before** they are filmed, beside the puppet; and each finished scene, before it goes to the lead. Its list: "The drawing itself", below.
 
 The **sound designer** works with the film composer on one plan: what leads at each second, voice, music or effect. A member speaks about its own gate only, unless it sees a real fault. From episode 5 on all gates, in this order.
 
@@ -134,6 +136,20 @@ The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out
 - Each shot has a line **Arms:** for every figure in it, what each arm does and what each paw rests on, holds or pushes. "Left" and "right" are the figure's own. "Hang" is an answer; silence isn't.
 - **Reach is counted.** The box is deeper than Voltkit's arm is long. Whoever stands **behind** the box lays its paws on the **back half** of the lid, each under its own shoulder. Nobody reaches the front edge, the number or the rim in front from there. To lift, push or carry the box, a figure stands at its **end**.
 - **The costume is chosen after the actions.** Read the shots first: if a coat, a mitten or a bag hides the one gesture that tells the story, the costume changes, not the gesture.
+
+## The drawing itself: the master artist's list
+
+For every new pose, and for every finished scene at 3 to 4x and picture by picture through each change of pose:
+
+1. **Complete.** Every line runs from its start to its end. Count: ears, horns, arms, legs, wings, claws, creases, tail. No cut end, no open shoulder, neck or hip.
+2. **Right.** Joints where the body has them; limb lengths by our standard; the weight over the feet; seat, feet and tail on the ground; what is nearer covers what is further; ears and horns rooted in the skull; the form turns with the head; clothes over a body that is really there.
+3. **Beside the model.** For each new pose or unusual angle, the picture beside the Blender puppet from the same camera. Each difference is named and measured (place of the joint, angle, length, contact) and called a must, a could, or meant as style. No puppet beside it: the note says "not compared".
+4. **Beside life.** How a real red panda, sloth, mouse, octopus sits, crawls, lands, holds; for a small dragon, a lizard's body. The cute style may simplify, never contradict.
+5. **From picture to picture.** The same body before and after, also over a seam between two takes: size, lengths, pose, place, tail. The seam guard (episode 1's session) helps, the eye decides. The owner found two such jumps on December 30: Voltkit at the end of episode 1, Cindrake landing by the box in episode 2.
+
+**Style stays, and stands over realism:** no thumb, two creases, Mossloth's three claws, arms at most 1.1 times their length, the box and the looks as approved, the 18 locked looks. This member corrects a drawing, it never redesigns a character.
+
+**One list, once a round.** Its musts stop a scene like everybody's. No second look at what is locked.
 
 ## Every action has its steps, every movement its cause
 
