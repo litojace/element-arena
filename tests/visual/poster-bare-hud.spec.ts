@@ -9,7 +9,7 @@ import { ISLAND, setInsets } from "./ui-measure";
 //   Shop over it and the Plaza alike, beside the game's one coin. The
 //   button stays a 44 px target and keeps one width whatever the balance.
 // - the Shop stage's Hold to compare: a bare icon and word, no block.
-// - the title cover's server line: ink words with no chip.
+// - the title's server line: cream words outlined in ink, with no chip.
 const SIZES = [
   { width: 667, height: 375, phone: true, island: false },
   { width: 844, height: 390, phone: true, island: false },
@@ -39,6 +39,7 @@ const style = (page: Page, sel: string) =>
       hit: parseFloat(getComputedStyle(el, "::after").height) || 0,
       shadow: c.boxShadow,
       color: rgb(c.color),
+      cream: rgb(root.getPropertyValue("--paper").trim()),
       ink: rgb(root.getPropertyValue("--ink").trim()),
       coin: rgb(root.getPropertyValue("--tx-coin").trim()),
       edge: c.textShadow !== "none",
@@ -168,7 +169,7 @@ for (const size of SIZES)
     }
   });
 
-test("Poster title: the server line is bare ink on the cover", async ({
+test("Poster title: the server line is bare cream on the sky", async ({
   browser,
 }, info) => {
   const context = await browser.newContext({
@@ -195,7 +196,8 @@ test("Poster title: the server line is bare ink on the cover", async ({
     });
     const line = await style(page, ".welcome-gate .title-status");
     expect(line.background).toBe("rgba(0, 0, 0, 0)");
-    expect(line.color).toBe(line.ink);
+    expect(line.color).toBe(line.cream);
+    expect(line.edge).toBe(true);
     await snap(page, info, "bare-server-line-844x390");
   } finally {
     await context.close();
