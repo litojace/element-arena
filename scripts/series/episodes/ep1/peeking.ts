@@ -88,7 +88,7 @@ export const PEEKING: SceneScript = {
     { kind: "fire", at: 0, for: PEEK.seconds, loud: 0.35 },
     // Two soft paws on the rug, close together: no knock at all.
     { kind: "steps", at: PEEK.pats, lands: [0, 0.14], unseen: true, loud: 0.8 },
-    { kind: "uncurl", at: PEEK.unrolls[0], loud: 0.7 },
+    { kind: "uncurl", at: PEEK.unrolls[0], loud: 1.3 },
     { kind: "static", at: PEEK.toEar, for: 4.2, loud: 0.35 },
   ],
   music: [{ from: 0.3, to: PEEK.slide, piece: "whispers" }],

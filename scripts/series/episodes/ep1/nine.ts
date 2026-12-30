@@ -182,8 +182,9 @@ export const NINE_IT_IS: SceneScript = {
     { kind: "lone-bird", at: NINE.opens, for: NINE.seconds - NINE.opens },
     { kind: "sleep-breath", at: NINE.opens, for: 4.4, loud: 0.3 },
     { kind: "startled", at: NINE.wakes + 0.02 },
-    // Each head shakes in its own way; the slowest comes last.
-    { kind: "shake-quick", at: NINE.shakes.voltkit.at },
+    // Each head shakes in its own way; the slowest comes last. The first is
+    // over as its owner opens its mouth, 0.1 s after the shake begins.
+    { kind: "shake-quick", at: NINE.shakes.voltkit.at - 0.13 },
     { kind: "shake-rattle", at: NINE.shakes.pyranda.at },
     { kind: "shake-creak", at: NINE.shakes.mossloth.at, loud: 0.6 },
     // Pyranda's hop back, as it lands (nine-stage.ts, `HOPS`).
