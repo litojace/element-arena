@@ -67,7 +67,7 @@ export const ASCENDANT_CRAGMUFF = {
   /** A wind-up that turns into a different attack (both fully telegraphed). */
   feint: {
     /** Chance a slam is a feint, by chapter. */
-    chance: [0.25, 0.35, 0.45],
+    chance: [0.15, 0.25, 0.35],
     /** Share of the slam's telegraph shown before it turns. */
     turnAt: 0.55,
   },
@@ -276,7 +276,7 @@ export const ASCENDANT_TIDELOTL = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [1, 0.95, 0.78],
+  cadence: [1.12, 1.08, 0.92],
   /** First chapter of each combo: a missed dive, a bubble fan and a crossed Breaker Wall raise geysers. */
   combosFrom: { dive: 1, bubbles: 1, breaker: 2 },
   /**
@@ -795,7 +795,7 @@ export const ASCENDANT_PRISMELL = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.7, 0.63, 0.56],
+  cadence: [0.76, 0.685, 0.61],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1004,7 +1004,7 @@ export const ASCENDANT_LUMIWICK = {
    * then a storm: with an even beat most lone climbs ended in the middle
    * chapter, over half its health left (29 Dec 2026).
    */
-  cadence: [1.1, 1.08, 0.75],
+  cadence: [1.3, 1.27, 0.78],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1207,7 +1207,7 @@ export const ASCENDANT_STORM_TWINS = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.45, 0.38, 0.32],
+  cadence: [0.41, 0.345, 0.29],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1247,9 +1247,9 @@ export const ASCENDANT_STORM_TWINS = {
    */
   aloneHits: {
     "twin-rush": 1.18,
-    "link-beam": 0.75,
-    "chain-lightning": 0.75,
-    thunderclap: 0.75,
+    "link-beam": 0.6,
+    "chain-lightning": 0.6,
+    thunderclap: 0.6,
   } as Partial<Record<RaidAttack, number>>,
   /**
    * The court under a phone's touch controls: no safe spot, post, pad,
