@@ -24,6 +24,10 @@ and room tone go on over the borders, so a lock does not hold them.
 The film has 30 pictures a second, so a scene to be locked is filmed at 30.
 Tests may be slower.
 
+A frame is old only when a file it is drawn from has changed
+(`scripts/series/drawing-code.ts`): mending a check or a tool films nothing
+again.
+
 ## The log
 
 Hours before 30 December were not kept for each scene. A round is one time a

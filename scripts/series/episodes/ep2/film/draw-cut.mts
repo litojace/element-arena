@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { codeStamp, openStamps } from "../../../frame-stamps";
+import { openStamps } from "../../../frame-stamps";
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, ROOT, withFilmPage, withServer } from "../../../page";
 import { sceneOf, theScene } from "../plan/scenes";
@@ -25,6 +25,7 @@ import {
   framesOf,
   isThere,
 } from "./frame-files";
+import { filmStamp } from "./film-stamp";
 import { locksIn } from "./scene-lock";
 
 const { positionals, values } = parseArgs({
@@ -41,8 +42,7 @@ if (!folder) throw new Error("Say a work folder");
 const work = resolve(folder),
   fps = Number(values.fps),
   shots = timedShots(),
-  // (As fast as asked, too: the same frame has another time then.)
-  code = `${codeStamp(ROOT)}@${fps}`,
+  code = filmStamp(ROOT, fps),
   stamps = openStamps(work),
   isDrawn = (shot: TimedShot) =>
     isThere(work, shot, fps) &&

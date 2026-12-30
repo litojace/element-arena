@@ -7,12 +7,13 @@
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { FPS } from "../../../engine/scene";
-import { codeStamp, openStamps } from "../../../frame-stamps";
+import { openStamps } from "../../../frame-stamps";
 import { ROOT } from "../../../page";
 import { addLock } from "../../../scene-locks";
 import { theScene } from "../plan/scenes";
 import { labelOf } from "../plan/shots";
 import { countOf, frameList, framesOf, isThere } from "./frame-files";
+import { filmStamp } from "./film-stamp";
 import { LOCKS, planOf } from "./scene-lock";
 import { sceneVideo } from "./scene-video";
 
@@ -24,7 +25,7 @@ const scene = theScene(Number(number)),
     execFileSync("git", asked, { cwd: ROOT, encoding: "utf8" }).trim();
 if (git("status", "--porcelain", "scripts/series"))
   throw new Error("Commit the code first: the lock names it");
-const code = `${codeStamp(ROOT)}@${FPS}`,
+const code = filmStamp(ROOT, FPS),
   stamps = openStamps(work);
 for (const shot of scene.shots) {
   const label = labelOf(shot.number);
