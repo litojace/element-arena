@@ -265,12 +265,15 @@ export function openWorldMap(
    * The first time the trail leads to a comic it opens by itself, once the
    * token stands there; from then on its marker is there to read it again.
    * Not over something the player opened or picked meanwhile, nor while it
-   * is still on its way (comicWait's callOff).
+   * is still on its way (comicWait's callOff), nor once Back is pressed: the
+   * trail stays up until the clouds close, and the comic would open over the
+   * world.
    */
   async function openReached(mount: TrailMount) {
     await mount.settled;
     await new Promise((done) => setTimeout(done, REACHED_MS));
-    if (!isOpen || trail !== mount || reading || openItemPreviewNow()) return;
+    if (!isOpen || trail !== mount || flight || reading) return;
+    if (openItemPreviewNow()) return;
     const next = nextStop(stopsOfPicked());
     if (next?.kind !== "comic" || (view.stop ?? next.id) !== next.id) return;
     void read(next.id);
