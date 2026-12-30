@@ -10,8 +10,11 @@ import { lands, type Lens, type Place } from "./lens";
 import { paintPuffs, type PuffTones } from "./puffs";
 
 const PUFFS = 64;
+/** After the bang's first push it still rolls on, so much of its way a second:
+ *  no picture of it stands still. */
+const ROLLS_ON = 0.34;
 /** Seconds from the bang: all white from, until, and all of it down. */
-export const BURST = { white: 0.42, thins: 0.85, gone: 2.4 } as const;
+export const BURST = { white: 0.52, thins: 0.85, gone: 2.4 } as const;
 const FLOUR: PuffTones = {
   // (Warm in its shade, its rim as soft as smoke's.)
   shade: "231,212,203",
@@ -44,7 +47,7 @@ export function createFlourBurst() {
     for (const it of flying) {
       const own = age - it.late;
       if (own <= 0) continue;
-      const out = 1 - Math.exp(-own * 5.5),
+      const out = 1 - Math.exp(-own * 5.5) + ROLLS_ON * Math.min(own, 1),
         r = size * it.size * (0.18 + 0.82 * out),
         leaves = BURST.thins + it.thins,
         // It slows in the air, then sinks.
@@ -63,7 +66,7 @@ export function createFlourBurst() {
     }
     c.globalAlpha =
       // (Not quite all of it: slow billows are seen in the white.)
-      0.88 *
+      0.8 *
       ease(age, BURST.white * 0.35, BURST.white) *
       (1 - ease(age, BURST.thins, BURST.thins + 0.7));
     c.fillStyle = "#faf9f8";
