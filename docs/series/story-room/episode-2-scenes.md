@@ -301,3 +301,32 @@ Looked at: the whole clip at 4 pictures a second; the leap at 20, Voltkit coming
 **The question on 55 to 56** (Cindrake 0.9 further to the right at the cut): yes. The view turns by a quarter, nobody can measure that. Three conditions: the order from left to right stays; the empty spoon stays in the same paw, hanging; and it is already walking in the first picture of 56, so that the way belongs to its steps. Nobody else moves at that cut.
 
 **The new rule, looked at once more for scenes 6 to 8** (everything on the bench is there in the close shot too): 32, 34, 39, 41, 42b, 43 and 44 to 47 side by side. Bag, small cake and cake box are in every one of them that shows this end of the bench, in the same order; in 47 the bag goes behind Voltkit. The spoon lies where it was put, and the half nut stays on the cake. Nothing is missing.
+
+## Scene 8, round 2, `6441ea0ba`: no must left
+
+Looked at: 44 to 45 at 14 pictures a second, 46 and 47 at 3 to 12. Not heard. 46 belongs to Cindrake alone; 46 and 47 in one take is better than our cut; Voltkit comes face first, white, and gets yellow from the first pat on, bit by bit. The ink is in 47, at the right edge, longer than in 46. The knees bend before the leap. From us it can be locked, once the owner says yes.
+
+## Scene 9 (2:01.53 to 2:16.30, shots 48 to 52), round 1, `6441ea0ba`
+
+Looked at: the whole clip at 4 pictures a second; 50 and 51 at 10 to 12, the box set down and the bag taken at 30; edges, paws, spoon and bench enlarged. Not heard, only measured. Times: clip, then film.
+
+**Must, two:**
+
+- **Somebody cut by the edge in three shots.** 49, 2.98 to 6.6 (2:04.5 to 2:08.1): Cindrake's tail flame at the right, at last half of it. 51, 8.8 to 10.85 (2:10.3 to 2:12.4): a white ear and the tip of a wing at the right, one can't see whose. 52, 10.87 to the end (2:12.4 to 2:16.3): an ear, a wing tip and Voltkit's tail at the left, for almost four seconds beside the most important line. Whole or out: 49 a bit wider or Cindrake a bit further left; in 51 and 52 Voltkit out of the picture.
+- **51, box and bag jump.** At 9.40 (2:10.9) the box hangs in its arms beside it, at 9.44 it stands on the bench, further back, and in the same picture Pyranda shows its back. At 10.15 (2:11.7) the bag is on the bench, at 10.18 in its paws, again with the turn. Both are the point of the shot. The box: three or four pictures up and over the edge, paws on it until it stands. The bag: lifted off the bench first, then the turn, bag in the paws. There is time: from 9.5 to 10.0 it only stands there.
+
+**Could:**
+
+- 52: the spoon with the cream stands still for four seconds, and nobody bites. A bite at the start (our page: 0.2), chewing before "Funny.", then the line has its peace. Leave enough for the last bite in 54.
+- 48: the spoon is up from 0.25. Down on "I ordered butter.", up on "A MONTH ago!". And at 1.75, on that word, the eyes are shut: keep them open.
+- 49: Cindrake smiles with its brows down, behind Voltkit's question. A straight mouth: it is offended and waits.
+- 49: the eyes go first (3.34), that is right; but then the head goes round in one step, during the blink at 3.49. A little lean or a slower follow-through would make it more of a suspicion.
+
+**Good, leave it:** 50 as a whole: the box before its face, the ears out at the sides, "...It was melting." from behind it, and Mossloth beside it, who has no part in this; 9 clear to read in 50 and 51; Mossloth against the box at the end; the ink in 48 goes on, down almost to the counter, and nobody looks; bag, small cake and cake box where they were.
+
+**Tails:** Pyranda's lies on the floor and goes round with it; Cindrake's lies; Voltkit's stands up beside it in 49. **Border 47 to 48:** right, same paw, same spoon. **Border 52 to 53:** with scene 10.
+
+## Two questions about scenes 10 and 11
+
+- **55 to 56, Pyranda and Mossloth half a meter elsewhere:** no must, the view turns and the order stays. One condition, from our page: Mossloth leans against the box in both. If one of the two moves, then Pyranda.
+- **59 to 60, Voltkit gone when the lamp comes on:** one should see it go, and it costs nothing. The scratching starts right beside it, so at the first stroke (0.45) its eyes start and move a step to the right, with small quick feet, away from the sound. Then there is a black gap between Mossloth's eyes and Voltkit's, just where the box stands, and the second stroke comes out of that gap. When the lamp comes on, nobody is missing. Mossloth's eyes don't move.
