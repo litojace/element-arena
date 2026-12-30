@@ -47,6 +47,17 @@ once. It needs 6e59a47cb or later: the new skill and rite tiles (#2090).
 - **The Plaza, the fishing shot only** (about 12 to 16 s): it shows the pond's old reeds. They were redrawn and moved on
   main (#1982). When 2.0's look is final: the same events, camera and cut; everything else stays as approved.
 
+## The logo, and TikTok's own cut (the lead, 30 Dec)
+
+The owner finds the game's logo too small in our Reels and wants it bigger everywhere. For every Reel filmed or cut from
+now on, on top of the new end card:
+
+- **Opening card:** the real logo (`wordmark.svg`, no box), about 280 to 320 px wide.
+- **End card:** the same logo, about 480 to 620 px wide, in place of the small TUSSLETAILS letters.
+- **TikTok gets its own cut of each Reel:** the same film, its end card with the logo only: no "Play free", no In-App
+  Purchases line, no App Store badge, no Apple credit.
+- The Instagram session builds both for its pets and New Year Reels. Reuse its scripts once the owner approves the look.
+
 ## Sunbara leaving its bath (#1950, 27 Dec, 9:07 AM PT)
 
 The owner noticed a bot Sunbara walk out of its Warm Spring; #1950 mends the bots. The lead's rule for the refilm: where a viewer could **see** Sunbara
