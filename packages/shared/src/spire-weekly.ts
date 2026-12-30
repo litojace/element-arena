@@ -155,6 +155,11 @@ const ZONE_SCALE: Partial<Record<number, Scale>> = {
   6: { power: 1, armour: 0.75 },
   7: { power: 0.95, armour: 0.7 },
 };
+/** On Hard, what a zone's own floors ask on top of that: Echoes that play
+ *  well are far harder on some floors than on others. */
+const HARD_ZONE_SCALE: Partial<Record<number, Scale>> = {
+  2: { power: 0.87, armour: 1.06 },
+};
 const RULE_SCALE: Partial<Record<SpireWeeklyRule, Scale>> = {
   zoomies: { power: 0.55, armour: 1 },
   "big-friends": { power: 0.85, armour: 1.1 },
@@ -181,6 +186,7 @@ export function spireWeeklySet(
     ZONE_SCALE[zone] ?? EVEN,
     RULE_SCALE[rule] ?? EVEN,
     DIFFICULTY_SCALE[difficulty],
+    (difficulty === "hard" && HARD_ZONE_SCALE[zone]) || EVEN,
   ];
   return {
     id: week,
