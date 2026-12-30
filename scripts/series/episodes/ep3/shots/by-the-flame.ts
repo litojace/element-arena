@@ -233,9 +233,9 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
     state: { night: DARK },
     staged: ({ hat, metal }) => ({
       who: [
-        mossloth({
-          ...{ facing: "up", leaves: true, sits: 0.6, layer: 2 },
-          at: { x: PAIR.mossloth - 0.1, y: Y + 0.3, up: 0 },
+        sitting("mossloth", {
+          ...{ at: { x: PAIR.mossloth, y: Y, up: 0 }, leaves: true },
+          ...{ mood: "gentle", mouth: "shut", layer: 2 },
         }),
         voltkit(hat, {
           ...{ at: { x: PAIR.voltkit, y: Y - 0.3, up: 0 }, layer: -1 },

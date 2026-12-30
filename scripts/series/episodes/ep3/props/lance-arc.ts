@@ -2,13 +2,15 @@
  *  heart, with a few thin branches that end in the air. */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import { newCanvas } from "../../../engine/paint";
+import { mix } from "../../../engine/time";
 import type { Place } from "../../ep2/kitchen/lens";
 import { CM } from "../../ep2/kitchen/surfaces";
 import { upright, type Thing } from "../roof/placed-art";
 
 const DENSE = 3,
   ROOM = 60,
-  STEPS = 26;
+  STEPS = 26,
+  BRANCH_AT = [6, 12, 18] as const;
 /** From the outside in: how wide, in cm, and how strong. */
 const STROKES = [
   ["#5cc8ff", 74, 0.07],
@@ -20,6 +22,24 @@ const STROKES = [
 ] as const;
 type Spot = readonly [number, number];
 
+/** How thick it is at its near end, and at the sign far back over the city. */
+const THICK = { near: 1.5, far: 0.4 } as const;
+/** One outline round a line that is so wide at each of its spots. */
+function ribbon(spots: readonly Spot[], wideAt: (k: number) => number): Path2D {
+  const last = spots.length - 1,
+    side = (to: 1 | -1) =>
+      spots.map(([x, y], i): Spot => {
+        const [ax, ay] = spots[Math.max(0, i - 1)],
+          [bx, by] = spots[Math.min(last, i + 1)],
+          long = Math.hypot(bx - ax, by - ay) || 1,
+          out = (to * wideAt(i / last)) / 2;
+        return [x - ((by - ay) / long) * out, y + ((bx - ax) / long) * out];
+      }),
+    path = new Path2D();
+  for (const it of [...side(1), ...side(-1).reverse()]) path.lineTo(...it);
+  path.closePath();
+  return path;
+}
 /** Both ends in one plane; `high`: how far it bows up over the line between;
  *  `strong`: 0 gone to 1 all of it, as it comes and fades. */
 export function lanceArc(
@@ -52,7 +72,7 @@ export function lanceArc(
         (1 - k) ** 2 * a[n] + 2 * k * (1 - k) * over[n] + k ** 2 * b[n];
     return [on(0) + off * 0.6, on(1) + off];
   });
-  const branches = [6, 12, 18].map((i): Spot[] => {
+  const branches = BRANCH_AT.map((i): Spot[] => {
     const [x, y] = line[i],
       side = luck() < 0.5 ? -1 : 1;
     return [
@@ -63,19 +83,18 @@ export function lanceArc(
     ];
   });
   c.scale(DENSE, DENSE);
-  c.lineCap = c.lineJoin = "round";
-  const stroke = (spots: readonly Spot[], size: number) => {
+  const stroke = (spots: readonly Spot[], sizeAt: (k: number) => number) => {
     for (const [color, wide, alpha] of STROKES) {
       c.globalAlpha = alpha * strong;
-      c.strokeStyle = color;
-      c.lineWidth = wide * size;
-      c.beginPath();
-      for (const it of spots) c.lineTo(...it);
-      c.stroke();
+      c.fillStyle = color;
+      c.fill(ribbon(spots, (k) => wide * sizeAt(k)));
     }
   };
-  for (const it of branches) stroke(it, 0.42);
-  stroke(line, 1);
+  const thick = (k: number) => mix(THICK.near, THICK.far, k);
+  branches.forEach((it, i) =>
+    stroke(it, (k) => 0.42 * thick(BRANCH_AT[i] / STEPS) * (1 - 0.7 * k)),
+  );
+  stroke(line, thick);
   return (lens) => [
     upright(
       lens,

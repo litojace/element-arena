@@ -35,6 +35,7 @@ import {
   TIED,
   withWire,
 } from "../shots/short-circuit";
+import { RUNS, strideAt } from "../plan/gallop-lands";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
 import { lineIn, saying } from "./lines";
@@ -78,7 +79,7 @@ function getsAway(ghost: Actor, t: number): Actor {
   return {
     ...{ id: "voltkit", facing: "left", layer: 3, legs, box: HUGGED },
     at: { ...ghost.at, x: ghost.at.x - far, up },
-    ...{ mood: "determined", mouth: "shut", tail: TAILS.streams },
+    ...{ mood: "determined", mouth: "strained", tail: TAILS.streams },
     arms: [
       arm("armL", SIDE.farHolds),
       { ...arm("armR", SIDE.points), layer: "over" },
@@ -164,7 +165,7 @@ const LOOKS_DOWN = 0.88;
 /** Along the rail, a skid, and a look at what hums under its feet. */
 const SKIDS = [0.5, 0.9] as const,
   /** (It stands where shot 32 finds it.) */
-  RUNS = { from: 1.05, skids: -0.66, stands: -0.95 } as const;
+  RAIL_RUN = { from: 0.75, skids: -0.66, stands: -0.95 } as const;
 const ON_THE_RAIL: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 31),
   seconds: 1.3,
@@ -176,15 +177,15 @@ const ON_THE_RAIL: Clip = {
   },
   moves(t, { who: [voltkit] }) {
     const runs = t < SKIDS[0],
-      { legs, arms, up } = gallop(2.6 * t),
+      { legs, arms, up } = gallop(strideAt(RUNS.rail, t)),
       skid = ease(t, ...SKIDS),
       looks = ease(t, LOOKS_DOWN - 0.06, LOOKS_DOWN + 0.14),
       hums = mix(HUM.from, 1, ease(t, ...HUM.swells));
     const at = {
         ...voltkit.at,
         x: runs
-          ? mix(RUNS.from, RUNS.skids, t / SKIDS[0])
-          : mix(RUNS.skids, RUNS.stands, skid),
+          ? mix(RAIL_RUN.from, RAIL_RUN.skids, t / SKIDS[0])
+          : mix(RAIL_RUN.skids, RAIL_RUN.stands, skid),
         up: voltkit.at.up + (runs ? up : 0),
       },
       wire = withWire(at, [
@@ -206,6 +207,7 @@ const ON_THE_RAIL: Clip = {
                 arms,
                 tail: TAILS.streams,
                 mood: "determined" as const,
+                mouth: "strained" as const,
               }
             : t >= LOOKS_DOWN
               ? { gaze: "down-left" as const }
@@ -258,6 +260,7 @@ const ZAPPED: Clip = {
       box: box && {
         ...box,
         x: mix(puffball.at.x, 1.55, flies),
+        y: mix(puffball.at.y, box.y, flies),
         up: mix(1.03, 0.4, flies) + 0.45 * Math.sin(Math.PI * flies * 0.8),
         tilt: 46 * flies,
         seen: { view: { turn: -16, tilt: -30 * flies, above: 2 } },
@@ -369,6 +372,8 @@ const ONE_BOLT: Clip = {
         {
           ...puffball,
           behind: [furBall(0.2 + t * 0.4)],
+          // Down on its feet again, from where the tail had it.
+          at: { ...puffball.at, up: 0.16 * (1 - ease(t, 0, 0.2)) },
           arms: turning(
             both(FRONT.hangs),
             [arm("armL", FRONT.hip), arm("armR", FRONT.out)],

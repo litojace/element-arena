@@ -20,8 +20,9 @@ const TAIL: CoilTail = {
   ],
   turns: 6,
 };
-/** Where the badge comes from: up out of the dark at our left. */
-const COMES = { x: -640, y: 520, turns: -1.4 } as const;
+/** Where the badge comes from: up out of the dark at our right, from under the
+ *  tank. */
+const COMES = { x: 760, y: 520, turns: 1.4 } as const;
 export interface Clink {
   /** 1 out of the picture, 0 on the tip. */
   away: number;

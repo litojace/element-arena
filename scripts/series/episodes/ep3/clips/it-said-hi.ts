@@ -26,7 +26,7 @@ import { lineIn, saying } from "./lines";
 import { KNOCKS } from "../plan/moments";
 
 /** Voltkit makes room: up, and a step to the left. Behind its back Mossloth is
- *  up too: it comes round before it, slowly, turns its back to us and sits. */
+ *  up too: it comes round before it, slowly, turns to us and sits. */
 const MAKES_ROOM = { from: 0.05, until: 0.55 } as const,
   WALKS = { from: 0.3, until: 1.25 } as const,
   SITS = [1.4, 1.85] as const;
@@ -50,7 +50,8 @@ const SITS_DOWN: Clip = {
       at = {
         ...to,
         x: mix(CAMP.mossloth.x, to.x, gone),
-        y: mix(CAMP.mossloth.y, to.y, ease(gone, 0, 0.6)),
+        // (Before Voltkit, and back into the row.)
+        y: mix(CAMP.mossloth.y, to.y, gone) + 0.3 * bump(gone, 0, 1),
       },
       gait = gaitAt(way, { x: at.x, y: 0, size }, "right"),
       down = ease(t, ...SITS),
@@ -65,8 +66,8 @@ const SITS_DOWN: Clip = {
       lights: byFlame(lights, t),
       who: changed(who, {
         mossloth: {
-          ...{ facing: gone < 1 ? "right" : "up", at },
-          sits: 0.6 * down,
+          ...{ facing: gone < 1 ? "right" : "down", at },
+          ...(down < 0.35 && { sits: 0, legs: undefined }),
           // Behind Voltkit until that has gone, then before it.
           layer: room < 0.5 ? -1 : 2,
           ...(walking

@@ -24,6 +24,7 @@ import type { Placed } from "../../../engine/stage";
 import { createStudio, type Studio } from "../../../engine/studio";
 import { drawWithin } from "../../../engine/within";
 import { hasTail } from "../../../engine/tail-art";
+import type { TailPose } from "../../../engine/tail-chain";
 import { createTails } from "../../../engine/tails";
 import { mix } from "../../../engine/time";
 import { paintArms, type Arms } from "../../../props/arms";
@@ -109,6 +110,9 @@ export interface Actor
   foot?: number;
   /** In the elevator's cab, on its floor (`at.up`), not on the roof. */
   rides?: boolean;
+  /** How fast it goes just now, in champion's heights a second to the
+   *  picture's right and up: its fire streams back from that. */
+  pace?: { right: number; up: number };
   /** How bright its flame is, against the game's. */
   glows?: number;
 }
@@ -137,6 +141,16 @@ const placed = (it: Actor): Placed => {
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };
+/** On its own sheet, in pixels a second, y down. */
+const streamsBack = (pace: Actor["pace"]): Pick<TailPose, "goes"> =>
+  pace
+    ? {
+        goes: {
+          own: { x: 0, y: 0 },
+          body: { x: pace.right * SHEET.dense, y: -pace.up * SHEET.dense },
+        },
+      }
+    : {};
 const SPRIG_VIEWS: Record<Actor["facing"], SprigView> = {
   ...{ down: "front", up: "back", left: "left", right: "right" },
 };
@@ -189,10 +203,13 @@ export async function createRoofActors(
     return (id: CharacterId) => poseAt(0, id);
   };
   /** Whoever a scene tells nothing of its tail holds it as the game does. */
-  const withItsTail = (it: Actor): Actor =>
-    it.tail || !hasTail(it.id)
-      ? it
-      : { ...it, tail: { bends: studio.tails!.ownBends(it.id, it.facing) } };
+  const withItsTail = (it: Actor): Actor => {
+    if (!hasTail(it.id)) return it;
+    const tail = it.tail ?? {
+      bends: studio.tails!.ownBends(it.id, it.facing),
+    };
+    return { ...it, tail: { ...tail, ...streamsBack(it.pace) } };
+  };
 
   function drawFigureOf(it: Actor, p: Placed, t: number) {
     const view = SPRIG_VIEWS[it.facing],
@@ -278,6 +295,7 @@ export async function createRoofActors(
     ): { on: Thing; riding: Thing; carried: Lit[] } {
       const t = clock + since,
         all = actors.map(withItsTail);
+      studio.now = t;
       studio.armsDrawn.length = 0;
       figures.draw(t, posing(all));
       const carried = all.flatMap((it) => {

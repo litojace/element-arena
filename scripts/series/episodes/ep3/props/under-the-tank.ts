@@ -69,13 +69,19 @@ export const underTheTank =
     open,
     palm,
     swells = 1,
+    nearer = { size: 1, x: 0, y: 0 },
   }: {
     open: number;
     palm?: PalmMoment;
     /** Below 1 it hasn't come all the way out of the dark yet. */
     swells?: number;
+    /** Seen from nearer: so much larger, and moved by so many pixels. */
+    nearer?: { size: number; x: number; y: number };
   }) =>
   (c: CanvasRenderingContext2D) => {
+    c.save();
+    c.translate(nearer.x, nearer.y);
+    c.scale(nearer.size, nearer.size);
     drawLump(c, {
       ...LUMP,
       half: LUMP.half * swells,
@@ -86,4 +92,5 @@ export const underTheTank =
       drawPalmArm(c, ARM, palm);
     }
     drawEye(c, EYE, { open, x: 0.5, y: 0.06 });
+    c.restore();
   };

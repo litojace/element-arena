@@ -5,20 +5,20 @@ import { clamp, ease, mix } from "../../../engine/time";
 import { leansBack } from "../../ep2/cast/leaning";
 import { facingRight } from "../../ep2/cast/strides";
 import type { Actor } from "../cast/roof-actors";
+import { RUNS, strideAt, type Run } from "../plan/gallop-lands";
 import { facing, lowBy } from "../roof/views";
 import { RUNS_FOR_IT, wireOn } from "../shots/runs-for-it";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
 
-/** Strides a second. */
-const PACE = 2.6;
 /** The still's runner, at `x`, as far into its run as `t`. */
 function running(
   still: Actor,
   { x, y = still.at.y }: { x: number; y?: number },
   t: number,
+  run: Run = RUNS.along,
 ): Actor {
-  const { up, ...limbs } = gallop(PACE * t);
+  const { up, ...limbs } = gallop(strideAt(run, t));
   return {
     ...{ ...still, ...limbs },
     at: { x, y, up },
@@ -73,7 +73,7 @@ const HAIR_FROM_THE_HANDLE: Clip = {
       ...wireOn({ at }, 1.6, -0.05),
       who: [
         {
-          ...{ ...voltkit, at, legs: gallop(4.2 * t).legs },
+          ...{ ...voltkit, at, legs: gallop(strideAt(RUNS.onTheSpot, t)).legs },
           tail: swaying(TAILS.streams, t * 9, 6),
         },
       ],
@@ -92,7 +92,12 @@ const ROUND_THE_TANK: Clip = {
   seconds: 1.2,
   moves(t, { who: [voltkit, coilemur] }) {
     const k = t / 1.2,
-      runner = running(voltkit, { x: mix(ROUND.from, ROUND.to, k) }, t + 0.1),
+      runner = running(
+        voltkit,
+        { x: mix(ROUND.from, ROUND.to, k) },
+        t,
+        RUNS.roundTank,
+      ),
       trot = gallop(2 * t);
     return {
       lens: lowBy(

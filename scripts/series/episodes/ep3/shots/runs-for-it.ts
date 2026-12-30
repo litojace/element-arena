@@ -26,7 +26,8 @@ export const RUNNING: readonly LegPose[] = [
 const ON_HEAD = { onHead: true, tip: 4 } as const;
 const runner = (look: Partial<Actor> & Pick<Actor, "at">): Actor => ({
   ...{ id: "voltkit", facing: "left", legs: RUNNING, tail: TAILS.streams },
-  ...{ mood: "determined", mouth: "shut", box: ON_HEAD, layer: 3 },
+  // (Its teeth together: it wants away.)
+  ...{ mood: "determined", mouth: "strained", box: ON_HEAD, layer: 3 },
   arms: [arm("armL", SIDE.farReaches), arm("armR", SIDE.behind)],
   act: (s) => leansBack(s, -9),
   ...look,
@@ -77,7 +78,6 @@ export const RUNS_FOR_IT: readonly RoofShot[] = [
       who: [
         runner({
           ...AT_DOOR,
-          mouth: "strained",
           arms: [
             arm("armL", SIDE.farBehind),
             { ...arm("armR", { upper: 84, fore: 128 }), layer: "over" },

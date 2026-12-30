@@ -34,7 +34,7 @@ export async function createRoofThings() {
     ),
   ]);
   return {
-    ...{ staff, metal, mug, towel, drop, hat },
+    ...{ staff, metal, mug, towel, drop, hat, bag },
     /** The bag of chestnuts, on the floor or dragged over it. */
     bagOnFloor:
       (at: Place, turn = 0): Thing =>

@@ -10,6 +10,7 @@ import type { Actor } from "../cast/roof-actors";
 import { THICK_DROP } from "../plan/moments";
 import { hatOn } from "../props/hat-on";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
+import { scaled } from "../props/scaled";
 import { upright } from "../roof/placed-art";
 import {
   AROUND_THE_FLAME,
@@ -140,11 +141,6 @@ const ONE_THICK_DROP: Clip = {
     };
   },
 };
-const scaled = <P extends Record<"x" | "y" | "w" | "h", number>>(
-  art: P,
-  k: number,
-): P => ({ ...art, x: art.x * k, y: art.y * k, w: art.w * k, h: art.h * k });
-
 const GONNA_LEAVE = lineIn(40, "ep3-17-coilemur");
 const EVERYBODY_DOES: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 40),

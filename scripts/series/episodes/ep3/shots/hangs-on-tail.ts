@@ -191,7 +191,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     staged: ({ metal }) => ({
       who: [
         coilemurPulls(metal, { gaze: undefined }),
-        voltkitStuck({ mouth: "shut", gaze: "left" }),
+        voltkitStuck({ mouth: "small", gaze: "left" }),
         {
           ...{ id: "pyranda", facing: "down" },
           ...{
@@ -245,7 +245,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
             at: { x: BEFORE_COILEMUR.pyranda, y: Y, up: 0 },
             tail: TAILS.stiff,
           },
-          ...{ mood: "worried", mouth: "shut" },
+          ...{ mood: "worried", mouth: "eek" },
           arms: both(SIDE.farHangs, SIDE.hangs),
         },
       ],

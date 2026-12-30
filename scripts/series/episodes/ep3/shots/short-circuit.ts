@@ -227,7 +227,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
       who: [
         puffball({
           at: { ...ON_RAIL, x: -0.95, up: 0.2 },
-          legs: hangingLegs(0.6, 5),
+          ...{ legs: hangingLegs(0.6, 5), mood: "worried", mouth: "eek" },
         }),
       ],
       box: {
@@ -279,6 +279,11 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
       box: boxOnTail(BY_THE_DOOR.coilemur),
       things: [...leftByTheDoor(mug), lanceArc(...BOLT_ENDS, 0.7)],
       lights: [
+        {
+          // On the floor before them, where the arc is near and thick.
+          at: { x: 6.9, y: 0.1, up: 0.2 },
+          ...{ color: [0.7, 1.05, 1.4], reach: 2.2, power: 1.3 },
+        },
         {
           at: { x: 7.2, y: 0, up: 1.2 },
           ...{ color: [0.8, 1.1, 1.4], reach: 5, power: 1.5 },

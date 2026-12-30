@@ -12,6 +12,7 @@ import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
 import { SCENERY } from "../scenery/all";
 import { CLIPS } from "./all";
 import { unnamedInClip } from "./named-faces";
+import { withPaces } from "./paces";
 
 /** What its still needs and what the clip adds. */
 const everyFace = (still: FaceTable, more: FaceTable): FaceTable =>
@@ -105,7 +106,8 @@ export async function openClip(fonts: FontUrls, number: number) {
     },
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
-      const { who, state, ...moved } = moves(t, still, ready),
+      const { state, ...moved } = moves(t, still, ready),
+        who = withPaces((at) => moves(at, still, ready).who, t),
         { tails } = stage.actors.studio;
       if (last === undefined) stage.actors.settle(who);
       const since = t - (last ?? t);

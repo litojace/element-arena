@@ -1,10 +1,16 @@
 /** What is heard in each shot beside the voices, behind them, and what is
  *  played: ../sound/script.ts lays it on the film's clock. */
+import { gallopLands, RUNS } from "./gallop-lands";
 import {
   BADGE_CLINKS_AT,
   CLINKS,
   THICK_DROP,
-  BOX_SLIDES,
+  BOX_SET_DOWN,
+  BOX_LEFT_BEHIND,
+  MUG_CLINKS_AT,
+  KEYS_FLY,
+  HEAP_FOLLOWS,
+  HEAP_CLASPS,
   HAT_SLIPS,
   GOES_OUT,
   KNOCKS,
@@ -34,10 +40,10 @@ export interface Heard {
   level: Level;
   /** What goes on: how long. */
   for?: number;
-  /** What comes again: every so many seconds. */
-  every?: number;
+  /** Steps: when each foot comes down, from `at` on. */
+  lands?: readonly number[];
 }
-type More = Pick<Heard, "for" | "every">;
+type More = Pick<Heard, "for" | "lands">;
 const one = (
   kind: string,
   at: number,
@@ -55,7 +61,7 @@ const clack = (far: number, at: number) =>
 /** By shot. One that isn't here has only voices and what is behind them. */
 export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "1": [
-    one("steps", 0, "under", { for: 0.4, every: 0.1 }),
+    one("steps", 0, "under", { lands: gallopLands(RUNS.coldOpen, 0.4) }),
     one("wire-climbs", 0, "beside", { for: 0.42 }),
     one("twang", 0.42, "beside"),
     one("swish", 0.5, "beside", { for: 0.46 }),
@@ -121,12 +127,12 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "24": [one("rustle", 0.15, "far", { for: 0.4 })],
   "25": [
     one("tiny-pop", 0, "beside"),
-    one("steps", 0.05, "under", { for: 1.6, every: 0.19 }),
+    one("steps", 0, "under", { lands: gallopLands(RUNS.along, 1.66) }),
     one("wire-pays-out", 0.1, "under", { for: 1.6 }),
   ],
   "26": [
     one("wire-climbs", 0, "beside", { for: 1.18 }),
-    one("steps", 0, "under", { for: 1.15, every: 0.1 }),
+    one("steps", 0, "under", { lands: gallopLands(RUNS.onTheSpot, 1.15) }),
   ],
   "27": [
     one("twang", 0, "front"),
@@ -134,22 +140,24 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ...all("pats", [0.68, 1.36, 1.68, 2], "under"),
   ],
   "28": [
-    one("steps", 0, "under", { for: 0.8, every: 0.19 }),
+    one("steps", 0, "under", { lands: gallopLands(RUNS.roundTank, 0.8) }),
     one("squeak", 0.08, "under", { for: 0.18 }),
     one("wet-flap", 0.82, "beside"),
   ],
   "29": [
     one("twang", 0, "front"),
     one("soft-thud", 0.16, "beside"),
+    one("box-down", BOX_LEFT_BEHIND, "under"),
     one("cup", 0.86, "under"),
   ],
   "30": [
     one("hot-coals", 0, "far", { for: 6.1 }),
     ...all("pats", [0.4, 0.8, 1.2, 1.6, 2, 2.4, 3.2, 3.6, 4], "far"),
+    one("cup", MUG_CLINKS_AT, "beside"),
   ],
   "31": [
-    one("steps", 0, "under", { for: 0.42, every: 0.17 }),
-    one("squeak", 0.42, "beside", { for: 0.42 }),
+    one("steps", 0, "under", { lands: gallopLands(RUNS.rail, 0.48) }),
+    one("squeak", 0.5, "beside", { for: 0.4 }),
     one("rail-hums", 0.1, "under", { for: 1.2 }),
   ],
   "32": [
@@ -176,22 +184,20 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ...GOES_OUT.rows.map((at, far) => clack(far, at)),
   ],
   "36": [
+    one("box-down", BOX_SET_DOWN[1], "far"),
     one("rustle", HAT_SLIPS[0], "far", {
       for: HAT_SLIPS[1] - HAT_SLIPS[0],
     }),
   ],
-  "37": [
-    one("box-down", BOX_SLIDES.until - 0.06, "under"),
-    one("fire-swells", 0.1, "far", { for: 1.1 }),
-  ],
+  "37": [one("fire-swells", 0.1, "far", { for: 1.1 })],
   "39": [
     one("ink-creeps", 0, "under", { for: 0.55 }),
     one("ink", THICK_DROP.lands, "beside"),
   ],
   "41": [one("rustle", 0.08, "far", { for: 0.9 })],
   "42": [
-    ...all("slow-step", [0.12, 0.62], "under"),
-    one("box-down", 1.8, "under"),
+    one("box-down", 0.36, "far"),
+    ...all("slow-step", [0.4, 0.9], "under"),
   ],
   "43": [
     one("box-knock", KNOCKS[0], 3),
@@ -210,7 +216,12 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ...ROWS_COME_BACK.map((at, far) => clack(far, at)),
   ],
   "49": [one("tiny-pop", 0.52, "beside")],
-  "50": [one("drip", 3.72, "far"), one("wood-ticks", 3.95, "far")],
+  "50": [
+    one("drip", 3.72, "far"),
+    one("wood-ticks", 3.95, "far"),
+    // The quilt is shaken out, over the cut.
+    one("wet-flap", 6.45, "beside"),
+  ],
   "51": [
     one("sniff", 0.02, "far", { for: 0.36 }),
     one("rustle", 0.4, "under", { for: 0.3 }),
@@ -219,9 +230,12 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ),
   ],
   "53": [one("elastic", 0.78, "under")],
-  "54": [one("zip", 0.1, "under"), one("bright-note", 0.34, "beside")],
+  "54": [
+    one("zip", 0.1, "under"),
+    one("bright-note", 0.34, "beside"),
+    one("elevator-bell", 1, "beside"),
+  ],
   "55": [
-    one("elevator-bell", 0, "beside"),
     one("elevator-doors", 0.05, "under", { for: 0.45 }),
     one("motor", 1.3, "under", { for: 1 }),
   ],
@@ -235,13 +249,13 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   ],
   "59": [one("wood-ticks", 0.48, "far")],
   "60": [
-    one("tail-spins", 0, "beside", { for: 0.6 }),
-    one("keys-fly", 0.32, "under", { for: 0.3 }),
-    one("ink-creeps", 0.44, "under", { for: 0.45 }),
+    one("tail-spins", 0, "beside", { for: 0.7 }),
+    one("keys-fly", KEYS_FLY[0], "under", { for: 0.3 }),
+    one("ink-creeps", HEAP_FOLLOWS[0], "under", { for: 0.45 }),
     ...Array.from({ length: 8 }, (_, i) =>
-      one("wet-slap", 0.88 + i * 0.066, "beside"),
+      one("wet-slap", HEAP_CLASPS[0] + 0.02 + i * 0.066, "beside"),
     ),
-    one("slow-creak", 1.4, "under", { for: 0.7 }),
+    one("slow-creak", HEAP_CLASPS[1] + 0.05, "under", { for: 0.7 }),
   ],
   "61": [one("motor", 0, "under", { for: 1.2 })],
 };

@@ -13,7 +13,8 @@ import { shotOf, type Clip } from "./clip";
 const EYE = [0.2, 0.62] as const,
   SLIDES = [0.65, 1.4] as const,
   TURNS = [1.3, 1.75] as const;
-const WIDE = 0.85;
+const WIDE = 0.85,
+  TURNS_TO_IT = 0.7;
 
 export const PALM_UP: Clip = {
   shot: shotOf(SECOND_VISITOR, 58),
@@ -32,9 +33,11 @@ export const PALM_UP: Clip = {
       }),
       who: who.map((it): Actor => ({
         ...it,
+        // As shot 57 leaves it, until the arm comes.
+        facing: t < TURNS_TO_IT ? "left" : it.facing,
         act(s) {
           alive(s, t, 3, 0.8);
-          leansBack(s, 4 * out);
+          leansBack(s, t < TURNS_TO_IT ? 4 : 4 * out);
           s.move(0, -3 * startled);
         },
       })),
