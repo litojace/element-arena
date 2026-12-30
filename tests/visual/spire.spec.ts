@@ -1,3 +1,5 @@
+import { SPIRE_BLESSINGS } from "../../packages/shared/src/spire";
+import { SPIRE_PAIRS } from "../../packages/shared/src/spire-rares";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import {
@@ -244,7 +246,12 @@ for (const size of SIZES)
       ).toEqual([CREAM, "rgb(255, 214, 91)", CREAM]);
       await snap(page, info, `spire-page-floors-${size.name}`);
       await room.locator('[data-ui-spire-tab="blessings"]').click();
-      await expect(room.locator("[data-spire-blessing-info]")).toHaveCount(10);
+      await expect(room.locator("[data-spire-blessing-info]")).toHaveCount(
+        Object.keys(SPIRE_BLESSINGS).length,
+      );
+      await expect(room.locator("[data-spire-pair]")).toHaveCount(
+        SPIRE_PAIRS.length,
+      );
       // A blessing's stacks line is cream, not a phrase in violet.
       expect(
         await room
