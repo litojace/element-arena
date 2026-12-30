@@ -10,10 +10,11 @@ export const SHOTS: readonly Shot[] = [
   { at: 3.8, shows: "The name is stamped on dark wood" },
   { at: 4.9, shows: "Black: “Earlier that night”" },
   { at: 6.9, shows: "Night, rain, one lamp: Voltkit paces the table" },
-  { at: 11.2, shows: "Pyranda, one paw up" },
-  { at: 15, shows: "Voltkit turns to look at him" },
-  { at: 18.1, shows: "The two of them; Pyranda goes down behind the bag" },
-  { at: 19.1, shows: "A paw offers one chestnut from behind it" },
+  {
+    at: 11.2,
+    shows:
+      "The two of them: Pyranda, one paw up; Voltkit turns to him slowly; Pyranda goes down behind the bag, and a paw offers one chestnut",
+  },
   { at: 21.8, shows: "The door, and a knock on it" },
   { at: 23.1, shows: "Nobody breathes; the lamp dips" },
   { at: 25.3, shows: "The loose latch slips up" },

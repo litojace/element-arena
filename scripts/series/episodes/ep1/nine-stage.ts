@@ -212,13 +212,12 @@ const bothUp = (k: number) => [arm(-1, k), arm(1, k)];
 /** The first two answer, then the third, alone: whoever does not is past the
  *  picture's edge. */
 export const placedAt = (t: number): Placed[] => {
-  const cast = [
+  // (Mossloth sleeps on past the edge of the first picture.)
+  return [
     lookingMossloth(t),
     turned(t) ? lookingVoltkit(t) : wakingVoltkit(t),
     seatedAgain(t) ? lookingPyranda(t) : pyrandaUp(t),
   ];
-  // (Mossloth sleeps on past the edge of the first picture.)
-  return together(t) ? cast : cast.filter(({ id }) => id !== "mossloth");
 };
 
 /** Not a grain of chalk on any of them. */

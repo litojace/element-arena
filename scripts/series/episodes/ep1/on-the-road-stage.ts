@@ -129,7 +129,7 @@ const PAST = runOver({
   ...{ from: MOSSLOTH_AT.then - 700, to: MOSSLOTH_AT.then + 900 },
   ...{ ...BOUNDS, size: tallAt(NEAR_SIDE) / RIG_TALL, step: 110 },
 });
-const ALONG = runOver({ from: 1300, to: 2300, ...BOUNDS });
+const ALONG = runOver({ from: 1400, to: 2400, ...BOUNDS });
 /** Backwards; and from its last push that way it goes round in the air, and
  *  bounds on: its next foot but one comes down under the root. */
 const TURNS_X = glidesTo(ROAD.turns),
@@ -400,7 +400,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       (t < ROAD.sees || t >= ROAD.ow
         ? "small"
         : t < ROAD.trip
-          ? "eek"
+          ? "small"
           : "agape"),
     act(s) {
       if (runs > 0) {
@@ -541,6 +541,7 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
       ];
     };
     return openWoods(studio, script, {
+      where: (t) => (t < ROAD.backwards ? "bend" : "pastTheBend"),
       boxNumber: () => 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),

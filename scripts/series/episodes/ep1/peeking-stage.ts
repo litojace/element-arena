@@ -30,7 +30,7 @@ const NUT = {
 } as const;
 /** Wound up right by the table, so that a paw gets over it; and as it sits
  *  there, once it is out of its tail. */
-const PYRANDA_X = { wound: 764, sits: 776 } as const;
+const PYRANDA_X = { wound: 756, sits: 772 } as const;
 /** How far it has come out of the ball. */
 const unrolls = (t: number) => ease(t, ...PEEK.unrolls);
 const isOut = (t: number) => t >= PEEK.unrolls[1];

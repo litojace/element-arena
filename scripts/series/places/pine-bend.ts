@@ -1,4 +1,4 @@
-/** The bend in the pines: where the trip begins. Painted
+/** The bend in the pines, and the stretch past it, where the trip is. Painted
  *  with the story comic's own brushes, finer, for a tall frame. */
 import {
   hillRow,
@@ -54,6 +54,30 @@ const BEND: Stands = {
   stones: { near: 610, far: 1080 },
 };
 
+/** Further on: no tree of the bend's is here. */
+const PAST_IT: Stands = {
+  pines: [
+    [40, 556, 230],
+    [230, 566, 280],
+    [500, 546, 195],
+    [650, 562, 250],
+    [930, 548, 205],
+    [1110, 566, 270],
+    [1330, 552, 220],
+    [1460, 564, 260],
+    [345, 616, 400],
+    [800, 610, 375],
+    [1040, 620, 430],
+    [1425, 614, 395],
+  ],
+  bushes: [
+    [160, 642, 22],
+    [570, 638, 25],
+    [1290, 640, 21],
+  ],
+  stones: { near: 380, far: 700 },
+};
+
 function paintLand({ pines, bushes, stones }: Stands) {
   const { from } = LAND;
   return painting(WHOLE, DENSE, (c) => {
@@ -84,4 +108,8 @@ const paintFar = () =>
 export const paintPineBend = (): Land => ({
   far: paintFar(),
   land: paintLand(BEND),
+});
+export const paintPastTheBend = (): Land => ({
+  far: paintFar(),
+  land: paintLand(PAST_IT),
 });

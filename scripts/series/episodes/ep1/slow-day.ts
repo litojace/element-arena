@@ -12,18 +12,18 @@ export const SLOW = {
   /** Voltkit stops pacing, and folds its arms. */
   stops: 3.75,
   thunder: 4.1,
-  /** Cut in on Pyranda, one paw up. */
+  /** Cut in on Pyranda, one paw up, and Voltkit beside him: it stays so until
+   *  the knock. */
   toPyranda: 4.5,
   asks: 4.55,
-  /** Cut in on Voltkit, who comes round to that as slowly as it can. */
-  toVoltkit: 8.3,
+  /** Voltkit comes round to that as slowly as it can. */
+  comesRound: 8.3,
   answers: 9.5,
-  /** Cut back out: they are two again. */
-  toBoth: 11.4,
+  answered: 11.4,
   /** Pyranda goes down behind the bag, and one paw comes up. */
   sinks: 11.7,
-  /** Cut in on the paw and the one it is held out to. */
-  toNut: 12.4,
+  /** He is down there, and has a nut. */
+  isDown: 12.4,
   offers: 12.55,
   confesses: 12.75,
   knock: 15.1,
@@ -34,7 +34,7 @@ export const SLOW_DAY: SceneScript = {
   name: "ep1-slow-day",
   seconds: SLOW.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [SLOW.toPyranda, SLOW.toVoltkit, SLOW.toBoth, SLOW.toNut, SLOW.knock],
+  cuts: [SLOW.toPyranda, SLOW.knock],
   lines: [
     {
       id: "day-thirty",
@@ -49,7 +49,7 @@ export const SLOW_DAY: SceneScript = {
       who: "pyranda",
       text: "Um… we delivered a sandwich.",
       at: 5,
-      until: SLOW.toVoltkit,
+      until: SLOW.comesRound,
       captionY: 400,
     },
     {
@@ -57,7 +57,7 @@ export const SLOW_DAY: SceneScript = {
       who: "voltkit",
       text: "You ate the sandwich.",
       at: SLOW.answers,
-      until: SLOW.toBoth,
+      until: SLOW.answered,
       captionY: 400,
     },
     {
@@ -85,7 +85,10 @@ export const SLOW_DAY: SceneScript = {
     pyranda: [
       { from: SLOW.comesIn, mood: "worried" },
       { from: SLOW.thunder + 0.1, mood: "surprised", sudden: true },
+      // To Voltkit; off him, while he owns up to it; and back, for the answer.
       { from: SLOW.asks, mood: "worried", gaze: "left" },
+      { from: 5.9, mood: "worried", gaze: "down" },
+      { from: 8, mood: "worried", gaze: "left" },
       { from: 9.9, mood: "ashamed" },
       { from: SLOW.knock, mood: "surprised", sudden: true },
     ],
@@ -99,27 +102,16 @@ export const SLOW_DAY: SceneScript = {
     {
       at: SLOW.comesIn,
       until: SLOW.toPyranda,
-      view: { x: 594, y: 435, zoom: 2.52 },
+      view: { x: 593, y: 434, zoom: 2.48 },
     },
-    cut(SLOW.toPyranda, { x: 730, y: 480, zoom: 4.5 }),
+    // The two of them whole, and the bag; Mossloth is past the edge.
+    // Still before he goes down: then he is all that moves.
+    cut(SLOW.toPyranda, { x: 662, y: 474, zoom: 3.42 }),
     {
       at: SLOW.toPyranda,
-      until: SLOW.toVoltkit,
-      view: { x: 730, y: 480, zoom: 4.65 },
+      until: SLOW.answered,
+      view: { x: 658, y: 476, zoom: 3.5 },
     },
-    cut(SLOW.toVoltkit, { x: 577, y: 471, zoom: 4.9 }),
-    {
-      at: SLOW.toVoltkit,
-      until: SLOW.toBoth,
-      view: { x: 577, y: 471, zoom: 5.2 },
-    },
-    cut(SLOW.toBoth, { x: 644, y: 467, zoom: 3.1 }),
-    {
-      at: SLOW.toNut,
-      until: SLOW.toNut,
-      view: { x: 597, y: 474, zoom: 3.22 },
-    },
-    { at: SLOW.toNut, until: 15, view: { x: 597, y: 476, zoom: 3.3 } },
     {
       at: SLOW.knock,
       until: SLOW.knock,

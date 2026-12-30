@@ -27,6 +27,8 @@ export const BEATS = {
   points: [6.35, 7],
   lowers: [8.8, 9.35],
   answers: 6.7,
+  /** Voltkit isn't sure any more: did it hear that? */
+  doubts: 7.2,
   knock: 9.7,
   lampOut: 9.92,
   scream: 10.55,
@@ -160,9 +162,9 @@ export const FIRST_KNOCK: SceneScript = {
       view: { x: 535, y: 485, zoom: 3.68 },
     },
     // Wide again, and nothing moves: then it knocks.
-    cut(BEATS.toWide, { x: 627, y: 446, zoom: 2.64 }),
+    cut(BEATS.toWide, { x: 640, y: 446, zoom: 2.6 }),
     // Back out in the dark: the whole room, when the ember comes up.
-    { at: BEATS.scream, until: 12, view: { x: 624, y: 440, zoom: 2.62 } },
+    { at: BEATS.scream, until: 12, view: { x: 639, y: 440, zoom: 2.58 } },
     {
       at: BEATS.toCeiling,
       until: BEATS.toCeiling,
@@ -176,9 +178,9 @@ export const FIRST_KNOCK: SceneScript = {
     {
       at: BEATS.toTable,
       until: BEATS.toTable,
-      view: { x: 612, y: 462, zoom: 2.62 },
+      view: { x: 640, y: 462, zoom: 2.58 },
     },
-    { at: 17, until: 21, view: { x: 611, y: 460, zoom: 2.68 } },
+    { at: 17, until: 21, view: { x: 640, y: 460, zoom: 2.62 } },
   ],
   soundWords: [
     {

@@ -38,14 +38,14 @@ export const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
  *  reach.) */
 const isClose = (t: number) => t >= BEATS.toMossloth && t < BEATS.toWide;
 const mosslothsX = (t: number) => MOSSLOTH.x - (isClose(t) ? 20 : 0);
-/** Pyranda, a step back from the box, and near it again before the wide picture
- *  shows him. */
-const PYRANDA = { x: 738, back: 34 } as const;
+/** Pyranda, a step back from the box, and half of it nearer again before the
+ *  wide picture shows him. */
+const PYRANDA = { x: 738, back: 34, stays: 18 } as const;
 const pyrandasX = (t: number) =>
   PYRANDA.x +
-  PYRANDA.back *
-    ease(t, ...BEATS.shrinks) *
-    (1 - ease(t, BEATS.toMossloth + 0.1, BEATS.toWide));
+  PYRANDA.back * ease(t, ...BEATS.shrinks) -
+  (PYRANDA.back - PYRANDA.stays) *
+    ease(t, BEATS.toMossloth + 0.1, BEATS.toWide);
 const SHRINKS = stepsOver({
   from: PYRANDA.x,
   to: PYRANDA.x + PYRANDA.back,
@@ -73,6 +73,9 @@ function voltkitsArms(t: number): ArmPose[] {
 }
 /** All three wait for the next one: 0 to 1. */
 const waits = (t: number) => ease(t, 8.6, 9.5) * (t < BEATS.knock ? 1 : 0);
+/** Did he hear that? His first doubt: 0 to 1, until it knocks. */
+const doubts = (t: number) =>
+  ease(t, BEATS.doubts, BEATS.doubts + 0.4) * (t < BEATS.knock ? 1 : 0);
 /** Once it is dark: Voltkit up under the pole, Pyranda in his own tail. */
 const hungAt = (t: number): Placed => ({
   id: "voltkit",
@@ -84,15 +87,17 @@ const hungAt = (t: number): Placed => ({
   before: false,
   shadow: false,
 });
+/** (Where he stood when it went dark.) */
+const WOUND_X = PYRANDA.x + PYRANDA.stays;
 const WOUND: Placed = {
   id: "pyranda",
-  x: 714,
+  x: WOUND_X,
   y: FEET,
   tall: tallAt(FEET),
   wound: true,
   before: true,
   shadow: true,
-  holds: bagBeside(714),
+  holds: bagBeside(WOUND_X),
 };
 function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
@@ -155,7 +160,13 @@ function voltkit(t: number, speaks: Speaks): Acting {
     facing: "down",
     mouth:
       speaks(t, "voltkit") ??
-      (gapes ? "agape" : hanging || t >= BEATS.knock ? "eek" : "shut"),
+      (gapes
+        ? "agape"
+        : hanging || t >= BEATS.knock
+          ? "eek"
+          : doubts(t) > 0.5
+            ? "flat"
+            : "shut"),
     act(s) {
       alive(s, t, (at) => (at >= BEATS.hidden ? 6.2 : 3.1), 1);
       const p = s.p;
@@ -171,10 +182,13 @@ function voltkit(t: number, speaks: Speaks): Acting {
       const toPyranda = bump(t, 2.2, 6.3),
         toMossloth = bump(t, 6.2, 9.3);
       p.head.rotation += toPyranda * 0.09 - toMossloth * 0.09;
-      p.head.y += 1.6 * waits(t);
+      // (An ear nearer to the lid.)
+      p.head.y += 1.6 * waits(t) + 1.8 * doubts(t);
+      p.head.rotation -= 0.05 * doubts(t);
       s.spin(toPyranda * 0.05 - toMossloth * 0.05);
       p.ears.rotation = Math.sin(t * 2.6) * 0.05 + waits(t) * 0.1;
-      s.shut(blinks(t, [2.5, 4.7, 9.1]));
+      // Its lids come down a little, to hear better.
+      s.shut(Math.max(0.3 * doubts(t), blinks(t, [2.5, 4.7, 9.1])));
       const start = startle(t, BEATS.knock);
       // (Up with the box it leans on: its lid never covers a chin.)
       s.move(0, -Math.max(7 * start, THROWN * jumping(t, JUMPS).hop));

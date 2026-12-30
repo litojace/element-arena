@@ -43,7 +43,11 @@ export const SLOW_DAY_TAILS = {
   voltkit: [
     { at: 0, pose: volt("rests") },
     // (With Pyranda beside him: clear of that face.)
-    { at: SLOW.toBoth, pose: { bends: [2, 32, 66, 92, 106] }, over: 0 },
+    {
+      at: SLOW.toPyranda,
+      pose: { bends: [2, 32, 66, 92, 106] },
+      over: 0,
+    },
     { at: SLOW.knock, pose: BOLT_UPRIGHT, over: 0.16, whips: 14 },
   ],
   /** Lower the more he owns up; pulled in behind his back before he ducks. */

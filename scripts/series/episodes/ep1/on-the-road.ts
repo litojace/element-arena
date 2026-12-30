@@ -123,7 +123,8 @@ export const ON_THE_ROAD: SceneScript = {
     ],
     pyranda: [
       { from: 0, mood: "worried" },
-      { from: ROAD.sees, mood: "surprised", sudden: true },
+      // (Its brow up in the middle: he wants him to look round, now.)
+      { from: ROAD.sees, mood: "worried", sudden: true },
       // Round to the box over him, as long as it can be up there.
       {
         from: ROAD.trip + 0.7,
@@ -136,15 +137,16 @@ export const ON_THE_ROAD: SceneScript = {
     // One step takes all it has.
     mossloth: [
       { from: 0, mood: "determined" },
-      { from: ROAD.whoosh + 0.3, mood: "normal" },
+      // Its foot is down: that was a good step.
+      { from: 1.4, mood: "normal" },
     ],
   },
   camera: [
     cut(0, along(1362, 2.75)),
     { at: 0, until: ROAD.glides, view: along(1366, 2.85) },
-    // (Further along than Mossloth's own picture: by another tree.)
-    cut(ROAD.glides, along(1545, 2.62)),
-    run(ROAD.glides, ROAD.backwards, along(2035, 2.62)),
+    // (Further along: Mossloth is past the edge of it.)
+    cut(ROAD.glides, along(1650, 2.62)),
+    run(ROAD.glides, ROAD.backwards, along(2140, 2.62)),
     cut(ROAD.backwards, along(cameraThen(ROAD.backwards), 2.14)),
     run(ROAD.backwards, SLOWS, along(cameraThen(SLOWS), 2.14)),
     { ...run(SLOWS, STAYS.at, along(STAYS.x, 2.12)), stops: true },

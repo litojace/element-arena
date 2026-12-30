@@ -54,12 +54,12 @@ export const NINE = {
   nears: 14.1,
   whispers: 14.5,
   /** While it says so its eyes are on the number; then they come up. */
-  reads: [13.9, 15.8],
+  reads: [14.1, 15.8],
   seconds: 16.8,
 } as const;
 
 /** The two of them whole, side by side; Mossloth is out of the picture. */
-const OVER_IT = { x: 1651, y: 683, zoom: 2.7 } as const;
+const OVER_IT = { x: 1667, y: 683, zoom: 2.7 } as const;
 /** Over whose head each of the three answers stands, in the frame. */
 const SAYS_X = { voltkit: 505, pyranda: 750, mossloth: 540 } as const;
 /** The three of them, the morning after; as near as they can be and all stay
@@ -133,8 +133,8 @@ export const NINE_IT_IS: SceneScript = {
       { from: NINE.turns, mood: "surprised" },
       { from: NINE.turnsToSecond, mood: "surprised", gaze: "right" },
       { from: NINE.toThird, mood: "surprised", gaze: "left" },
-      // (Not with Pyranda: two faces shut at once tell nothing.)
-      { from: NINE.sinks + 0.3, mood: "worried" },
+      // (Nobody blinks while they look at each other.)
+      { from: 14.2, mood: "worried" },
     ],
     // At the number; at who might have done it; at it, and at them again.
     pyranda: [
@@ -155,7 +155,6 @@ export const NINE_IT_IS: SceneScript = {
       // (No blink: Voltkit's eyes turn in the same moment.)
       { from: NINE.pyrandas + 0.1, mood: "surprised", sudden: true },
       { from: NINE.toThird + 0.2, mood: "surprised", gaze: "left" },
-      { from: NINE.sinks, mood: "worried" },
       { from: NINE.reads[0], mood: "worried", gaze: "down-left" },
       { from: NINE.reads[1], mood: "worried" },
     ],

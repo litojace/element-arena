@@ -30,9 +30,9 @@ export const COLD_OPEN: SceneScript = {
   screams: [],
   faces: {
     voltkit: [
-      // An expert at work: narrow eyes, on what is under the lid.
-      { from: 0, mood: "determined", gaze: "down" },
-      { from: COLD.hush, mood: "determined" },
+      // All ears, as in "peeking": this is that very moment.
+      { from: 0, mood: "listening", gaze: "down" },
+      { from: COLD.hush, mood: "listening" },
       { from: COLD.knock, mood: "surprised", sudden: true },
     ],
   },

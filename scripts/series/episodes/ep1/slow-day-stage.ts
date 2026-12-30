@@ -2,7 +2,6 @@
  *  chestnuts, Mossloth sits and says nothing. */
 import { movedTail } from "../../engine/tail-moves";
 import { SLOW_DAY_TAILS } from "./tails";
-import type { CharacterId } from "@arena/shared";
 import {
   alive,
   blinks,
@@ -29,13 +28,15 @@ const FEET = 612;
 /** Voltkit's size there, and one of its steps. */
 const VOLTKIT_SIZE = tallAt(592) / RIG_TALL,
   STEP = STANDING * VOLTKIT_SIZE;
-/** Its way along the table: two steps and two back, again and again, and one
- *  more. Neither end brings its nose near a face. */
-const START_X = 555;
+/** Its way along the table: two steps, two back, and a short one more. Neither
+ *  end brings its nose near a face; and where it stops there is room for the
+ *  one behind the bag. */
+const START_X = 555,
+  STOP_X = 572;
 const PACES = [
   { from: 0, to: 1, x: START_X + 2 * STEP },
   { from: 1.15, to: 2.2, x: START_X },
-  { from: 2.35, to: 3.2, x: START_X + STEP },
+  { from: 2.35, to: 3.2, x: STOP_X },
 ].map((pace, i, all) => ({
   ...pace,
   way: stepsOver({
@@ -67,20 +68,25 @@ function paceAt(t: number): {
  *  come round the bag; and at the knock all the way down, but for its ears. */
 const PYRANDA = {
   x: 718,
-  hides: 661,
-  gone: 640,
+  hides: 688,
+  gone: 667,
   stands: 574,
   ducks: 588,
   startled: 690,
 } as const;
-/** The bag's middle, once it stands on the table. */
-const BAG = { x: 657, y: 551 } as const;
-/** The cut in on the paw: from here on it is down there, and Voltkit has
- *  gone a step back from it. */
-const isDown = (t: number) => t >= SLOW.toNut;
-const VOLTKIT_BACK = { both: 544, near: 521, wide: 570 } as const;
+/** The bag's middle, where it stands on the table; and where he pulls it, to be
+ *  behind it. */
+const BAG = { x: 657, pulled: 684, y: 551 } as const;
+const bagAt = (t: number) => ({
+  x: mix(BAG.x, BAG.pulled, sidles(t)),
+  y: BAG.y,
+});
+/** His paw goes out to it for that, from when he is caught. */
+const reaches = (t: number) => ease(t, SLOW.sinks - 0.55, SLOW.sinks - 0.25);
+/** From here on he is down there, all of him that would show it behind the bag. */
+const isDown = (t: number) => t >= SLOW.isDown;
 /** Mossloth, on the table's left, its nose clear of whoever paces there. */
-const MOSSLOTH_X = 436;
+const MOSSLOTH_X = 430;
 /** How far it has edged along behind the table, to be behind the bag. */
 const sidles = (t: number) => ease(t, SLOW.sinks - 0.25, SLOW.sinks + 0.2);
 /** One hop sideways, and how high it is off the floor, in rig units. */
@@ -94,24 +100,40 @@ const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
  *  bag, with one chestnut for Voltkit. */
 function pyrandasArm(t: number): ArmPose[] {
   if (!isDown(t))
-    return both(between(FRONT.belly, FRONT.out, asking(t)), FRONT.belly);
+    return both(
+      between(
+        between(
+          between(FRONT.belly, FRONT.out, asking(t)),
+          FRONT.offers,
+          reaches(t),
+        ),
+        TUCKED,
+        sidles(t),
+      ),
+      FRONT.belly,
+    );
   // (Gone on the cut: at the knock nothing of it is out.)
   if (t >= SLOW.knock) return both(FRONT.belly);
   const up = ease(t, SLOW.offers, SLOW.offers + 0.45);
   const hangs = 2 * unsure(t),
-    { upper, fore } = between(TUCKED, FRONT.offers, up);
+    { upper, fore } = between(TUCKED, HELD_UP, up);
   return [
     {
       ...arm("armL", { upper, fore: fore + hangs }),
-      // (Over the table's edge, from behind the bag.)
-      ...{ layer: "round", nut: OFFERED_NUT },
+      nut: OFFERED_NUT,
+      // (Up from behind the table; then over its edge, beside the bag.)
+      ...(up > CLEARS_EDGE && { layer: "round" as const }),
     },
     arm("armR", FRONT.belly),
   ];
 }
 
-/** That arm before it comes out: up its own chest, all of it behind the bag. */
-const TUCKED = { upper: 26, fore: 158 } as const;
+/** That arm before it comes out: on its own belly, all of it behind the bag; and
+ *  with the nut up beside it, clear of Voltkit's wing. */
+const TUCKED = { upper: 20, fore: -60 } as const,
+  HELD_UP = { upper: 30, fore: 150 } as const;
+/** So far up, all of it is over the table's edge. */
+const CLEARS_EDGE = 0.76;
 
 /** Voltkit's arms, folded over its belly: each paw past the middle. */
 const folds = (t: number) =>
@@ -123,53 +145,34 @@ function voltkitsArms(t: number): ArmPose[] {
     : both(between(FRONT.hangs, FRONT.belly, folds(t)));
 }
 
-/** Which of them the picture is in on: the others are out of it. */
-const isPyrandas = (t: number) => t >= SLOW.toPyranda && t < SLOW.toVoltkit;
-const isVoltkits = (t: number) => t >= SLOW.toVoltkit && t < SLOW.toBoth;
-/** Pyranda, a step from the bag in its own picture: its paw clear of it. */
-const CLEAR_X = PYRANDA.x + 16;
-/** And further, while Voltkit looks at him: only the bag is in that picture. */
-const SHRUNK_X = CLEAR_X + 12;
-/** A step back from the bag; in the wide picture, clear of Mossloth too. */
-function voltkitsX(t: number) {
-  if (t < SLOW.toBoth) return paceAt(t).x;
-  if (!isDown(t)) return VOLTKIT_BACK.both;
-  return t < SLOW.knock ? VOLTKIT_BACK.near : VOLTKIT_BACK.wide;
-}
-
-const inOn = (t: number, id: CharacterId) => {
-  if (t < SLOW.toPyranda || t >= SLOW.knock) return true;
-  if (isPyrandas(t)) return id === "pyranda";
-  return id !== "mossloth";
-};
+/** Nothing of him moves but his lids, as he lets that sink in. */
+const stares = (t: number) => ease(t, 9.9, 10.3) * (1 - ease(t, 11.3, 11.7));
 /** His steps swing it; standing, he is cross. */
 function voltkitsSway(t: number) {
   const { gait } = paceAt(t);
-  return gait ? 9 * gait.swing : 9 * Math.sin(t * 3.6) * (1 - held(t));
+  return gait
+    ? 9 * gait.swing
+    : 9 * Math.sin(t * 3.6) * (1 - held(t)) * (1 - 0.9 * stares(t));
 }
 /** He sidles behind the bag, and ducks. */
 const pyrandaAt = (t: number) => ({
-  x: isPyrandas(t)
-    ? CLEAR_X
-    : isVoltkits(t)
-      ? SHRUNK_X
-      : mix(PYRANDA.x, PYRANDA.hides, sidles(t)) +
-        (PYRANDA.gone - PYRANDA.hides) * held(t),
+  x:
+    mix(PYRANDA.x, PYRANDA.hides, sidles(t)) +
+    (PYRANDA.gone - PYRANDA.hides) * held(t),
   y:
     mix(PYRANDA.stands, PYRANDA.ducks, sunk(t)) +
     (PYRANDA.startled - PYRANDA.ducks) * held(t),
 });
-const placedAt = (t: number) => allAt(t).filter((p) => inOn(t, p.id));
-const allAt = (t: number): Placed[] => [
+const placedAt = (t: number): Placed[] => [
   {
     id: "voltkit",
-    x: voltkitsX(t),
+    x: paceAt(t).x,
     y: TABLE.top + 5,
     tall: tallAt(592),
     before: true,
     shadow: true,
     arms: voltkitsArms(t),
-    legs: isDown(t) ? undefined : paceAt(t).gait?.legs,
+    legs: paceAt(t).gait?.legs,
     tail: movedTail(SLOW_DAY_TAILS.voltkit, t, {
       sway: voltkitsSway,
       cuts: SLOW_DAY.cuts,
@@ -192,8 +195,10 @@ const allAt = (t: number): Placed[] => [
     hiddenBelow: sunk(t) > 0 ? TABLE.top : undefined,
     holds: {
       ...{ what: "chestnuts", x: 0, y: 9 },
-      rests: BAG,
-      squeezed: 0.05 * bump(t, SLOW.thunder, SLOW.thunder + 1.2),
+      rests: bagAt(t),
+      squeezed:
+        0.05 * bump(t, SLOW.thunder, SLOW.thunder + 1.2) +
+        0.06 * bump(t, SLOW.sinks - 0.3, SLOW.sinks + 0.25),
     },
     arms: pyrandasArm(t),
     tail: movedTail(SLOW_DAY_TAILS.pyranda, t, {
@@ -208,9 +213,11 @@ function voltkit(t: number, speaks: Speaks): Acting {
   const { facing, gait } = paceAt(t);
   return {
     facing,
-    mouth: speaks(t, "voltkit") ?? "shut",
+    // (Not one word in his face, from when he comes round to that.)
+    mouth:
+      speaks(t, "voltkit") ?? (t < SLOW.comesRound + 0.15 ? "shut" : "flat"),
     act(s) {
-      alive(s, t, 3.1, 1 - held(t));
+      alive(s, t, 3.1, (1 - held(t)) * (1 - 0.8 * stares(t)));
       const says = effort(speaks, t, "voltkit");
       s.p.head.y -= 1.2 * says;
       if (gait) onItsWay(s, gait);
@@ -218,10 +225,12 @@ function voltkit(t: number, speaks: Speaks): Acting {
       const turns = ease(t, 8.4, 9.5) * (1 - ease(t, 14.9, 15.1));
       s.p.head.rotation += 0.1 * turns;
       s.spin(0.03 * turns);
-      // Half shut, and one twitch.
-      const dead = ease(t, 8.6, 9.3) * (1 - ease(t, 12.6, 12.9));
-      const twitch = bump(t, 9.36, 9.48) + bump(t, 11.62, 11.74);
-      s.shut(Math.max(0.42 * dead + 0.22 * twitch, blinks(t, [1.2, 5.4, 7])));
+      // Half shut; lower once he has said it; and one twitch.
+      const dead =
+        (0.3 * ease(t, 8.6, 9.3) + 0.2 * ease(t, 10.3, 10.55)) *
+        (1 - ease(t, 12.6, 12.9));
+      const twitch = bump(t, 9.36, 9.48);
+      s.shut(Math.max(dead + 0.16 * twitch, blinks(t, [1.2, 5.4, 7])));
       const start = startle(t, SLOW.knock);
       s.move(0, -7 * Math.max(0, start));
       s.squash(1 - 0.06 * start, 1 + 0.09 * start);
@@ -263,7 +272,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
       s.p.ears.rotation =
         0.04 * Math.sin(t * 2) +
         0.24 * Math.max(thunder, caught) +
-        (isDown(t) ? SHAMED : 0);
+        SHAMED * ease(t, SLOW.sinks + 0.3, SLOW.isDown);
       const start = startle(t, SLOW.thunder);
       s.move(0, -4 * Math.max(0, start) - hops(t));
       s.squash(1 - 0.04 * start, 1 + 0.06 * start);
