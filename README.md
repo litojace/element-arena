@@ -39,20 +39,21 @@ The approved Reels (1, 3, 4, 5 and 6) stay as they are.
 
 ## To film again before 2.0 is out
 
-From its kept fight (`kept-fights/`, `retake.ts`); it needs the owner's yes again.
+From their kept fights (`kept-fights/`, `retake.ts`); each needs the owner's yes again. Nothing starts until the lead says so.
 
+- **Reel 1**: the same recorded round on the final head, with the new tiles and the new end card (the lead, 29 Dec).
 - **The Plaza, the fishing shot only** (about 12 to 16 s): it shows the pond's old reeds. They were redrawn and moved on
   main (#1982). When 2.0's look is final: the same events, camera and cut; everything else stays as approved.
 
 ## Sunbara leaving its bath (#1950, 27 Dec, 9:07 AM PT)
 
-The owner noticed a bot Sunbara walk out of its Warm Spring; #1950 mends the bots. The lead's rule for the refilm: a bots'
-fight with Sunbara from before it is **played again** on the final `claude/game-2-0` head, not only filmed again. Nothing
-starts until the lead says so. Measured in the kept fights (29 Dec):
+The owner noticed a bot Sunbara walk out of its Warm Spring; #1950 mends the bots. The lead's rule for the refilm: where a viewer could **see** Sunbara
+leave the bath, a bots' fight from before #1950 is **played again** on the final `claude/game-2-0` head, not only filmed
+again. Nothing starts until the lead says so. Measured in the kept fights (29 Dec):
 
-- **Reel 1 (`1-roster-8/`) is affected.** Its round between four bots was played on 27 Dec, 2:15 AM PT. At 3.0 s Sunbara,
-  nearly out, opens a spring, and from 3.8 s walks away from it. The spring is never in the picture: Sunbara comes in at about 4.5 s, already away from it. Played again it is another round, with another story and perhaps another winner, so
-  it needs a new pick and the owner's yes.
+- **Reel 1 (`1-roster-8/`) has it, unseen, and keeps its round** (the lead, 29 Dec). Its round between four bots was played on 27 Dec, 2:15 AM PT. At 3.0 s Sunbara,
+  nearly out, opens a spring, and from 3.8 s walks away from it. The spring is never in the picture: Sunbara comes in at about 4.5 s, already away from it. If the refilm ever brings the spring into view,
+  tell the lead before going on.
 - **Sunbara's own (`6-sunbara-7/`) is not.** Its four fights are scripted, not played by bots. One has a spring, and Sunbara
   stays inside it to the end, close to its rim.
 - **Storm Twins (`storm-twins-3/`) is not:** scripted, played after #1950, and it opens no spring. No other current Reel
