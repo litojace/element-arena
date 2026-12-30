@@ -267,7 +267,6 @@ const lines: Lines<typeof spire> = {
   "spire.end.again": "{floor}층부터 새 등반 · {owed}",
   "spire.end.owed": "먼저 축복 {n}개 선택",
   "spire.end.noBlessings": "축복 없음",
-  "spire.end.menu": "메뉴로 돌아가기",
   "spire.end.setup": "구성 바꾸기",
   "spire.end.setupLabel": "캐릭터 바꾸기",
   "spire.end.waitingLabel": "팀을 기다리는 중",

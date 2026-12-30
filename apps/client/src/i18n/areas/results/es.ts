@@ -175,7 +175,7 @@ const lines: Lines<typeof results> = {
   "results.end.details": "Detalles",
   "results.end.close": "Cerrar",
   "results.end.room": "A la sala",
-  "results.end.menu": "Al menú",
+  "results.end.lobby": "Al lobby",
   "results.end.waiting": "Esperando…",
   "results.end.ready": "{n}/{total} listos",
   "results.end.fromFloor": "Desde el piso {floor}",

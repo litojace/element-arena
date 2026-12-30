@@ -270,7 +270,6 @@ const lines: Lines<typeof spire> = {
   "spire.end.again": "Lượt leo mới từ tầng {floor} · {owed}",
   "spire.end.owed": "chọn trước {n} phước lành",
   "spire.end.noBlessings": "không có phước lành",
-  "spire.end.menu": "Về menu",
   "spire.end.setup": "Đổi đội hình",
   "spire.end.setupLabel": "Đổi tướng",
   "spire.end.waitingLabel": "Đang chờ cả đội",

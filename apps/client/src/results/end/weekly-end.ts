@@ -99,7 +99,6 @@ export function weeklyEnd({
     { foot, setup, away } = partyFoot(state, me, {
       again: t("weekly.end.again"),
       waitingLabel: t("spire.end.waitingLabel"),
-      menu: t("spire.end.menu"),
       setup: t("spire.end.setup"),
       setupLabel: t("spire.end.setupLabel"),
     });

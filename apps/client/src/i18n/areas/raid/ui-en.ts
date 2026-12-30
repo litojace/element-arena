@@ -640,7 +640,6 @@ export const raidUi = {
   "raid.result.lost.grumblecrag": "The mountain still stands",
   "raid.result.soloAgain": "Same champion and challenge · choose fresh rites",
   "raid.result.teamAgain": "{n}/{all} ready · everyone confirms to run again",
-  "raid.result.exit": "Return to menu",
   "raid.result.change": "Change setup",
   "raid.result.changeLabel": "Change champion or challenge",
   "raid.result.waiting": "Waiting…",
