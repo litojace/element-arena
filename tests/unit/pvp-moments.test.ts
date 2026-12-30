@@ -4,13 +4,17 @@ import { describe, expect, it } from "vitest";
 import type { GameEvent } from "../../packages/shared/src";
 import { REELS } from "../../scripts/instagram/moment-reels/reels";
 import { eachRound } from "../../scripts/pvp-video/cast-moments";
+import {
+  bothShoot,
+  closeCall,
+  leadChanges,
+} from "../../scripts/pvp-video/moments/close-call";
 import { holds } from "../../scripts/pvp-video/moments/portrait";
 import {
   clutterAt,
   pullsOf,
   pulledBack,
 } from "../../scripts/pvp-video/moments/pulled-back";
-import { rumpWins } from "../../scripts/pvp-video/moments/rump-wins";
 import { swapOntoSeed } from "../../scripts/pvp-video/moments/swap-onto-seed";
 import type { Round, Tick } from "../../scripts/pvp-video/moments/tape";
 
@@ -42,6 +46,7 @@ function pulled(
       ],
       hp: [100, 100],
       events,
+      shots: [],
       seeds: [],
       time: t / 30,
     };
@@ -80,6 +85,23 @@ it("a pull under an ultimate is cluttered, and one alone is not", () => {
   expect(clutterAt(round, 90)).toBe(0);
 });
 
+it("the lead changes only when the other is clearly ahead", () => {
+  const round = pulled({ 0: 260 }, []);
+  round.ticks.forEach((tick, t) => {
+    tick.hp = t < 50 ? [90, 50] : t < 100 ? [50, 53] : [20, 50];
+  });
+  expect(leadChanges(round, 0, 90)).toBe(0);
+  expect(leadChanges(round, 0, 199)).toBe(1);
+});
+
+it("a close call stops with a shot of each in the air", () => {
+  const round = pulled({ 0: 260 }, []);
+  round.ticks[185].shots = ["p1", "p1"];
+  round.ticks[190].shots = ["p1", "me"];
+  expect(bothShoot(round, 199)).toBe(190);
+  expect(bothShoot(round, 180)).toBe(null);
+});
+
 it("an upright picture of two side by side is as wide as they are apart", () => {
   const wide = (gap: number) =>
     holds([
@@ -95,7 +117,7 @@ it("an upright picture of two side by side is as wide as they are apart", () => 
   ).toBe(20);
 });
 
-const FINDERS = { sloth: swapOntoSeed, goodbye: pulledBack, butt: rumpWins };
+const FINDERS = { sloth: swapOntoSeed, goodbye: pulledBack, ref: closeCall };
 describe.each(Object.keys(FINDERS) as (keyof typeof FINDERS)[])(
   "the round of %s",
   (name) => {

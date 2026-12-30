@@ -20,6 +20,8 @@ export type Tick = {
   at: { x: number; y: number }[];
   hp: number[];
   events: GameEvent[];
+  /** Who has a shot in the air: an id for each shot. */
+  shots: string[];
   seeds: { id: number; x: number; y: number; born: number }[];
   /** The arena's clock (s). */
   time: number;
@@ -44,8 +46,8 @@ export type Found = {
   facts: Record<string, number | string | number[]>;
 };
 export type Finder = {
-  /** Always in the duel, in seat 0 or 1. */
-  hero: CharacterId;
+  /** One of these is always in the duel, in seat 0 or 1. */
+  heroes: CharacterId[];
   /** Who it may meet; any other champion when left out. */
   rivals?: CharacterId[];
   find: (round: Round) => Found | null;
@@ -122,6 +124,7 @@ export class Tape {
       at: arena.players.map(({ x, y }) => ({ x, y })),
       hp: arena.players.map((p) => (p.out ? 0 : Math.max(0, p.hp))),
       events: events.map((e) => ({ ...e })),
+      shots: arena.projectiles.map((p) => p.owner),
       seeds: arena.zones
         .filter((z) => z.ability.kind === "seedling" && z.until > arena.time)
         .map((z) => ({ id: z.id, x: z.x, y: z.y, born: z.born ?? 0 })),

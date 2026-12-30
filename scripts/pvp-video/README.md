@@ -302,7 +302,7 @@ npx tsx scripts/pvp-video/cast-moments.ts <moment> <seed> <matches> <out.json>
 | ---------------- | ------------------------------------------------------------- |
 | `swap-onto-seed` | Mossloth, nearly out, trades places: the rival is on its seed |
 | `pulled-back`    | Coilemur pulls a runner back twice or more; the runner wins   |
-| `rump-wins`      | Wombolder, nearly out, wins with Rump Bump or Burrow Rush     |
+| `close-call`     | A small one and a big one, both nearly out, both shots flying |
 
 `CAST_LEVEL` is who plays both seats (`human`, `expert`, `hard`: `brains.ts`),
 `CAST_RIVAL` and `CAST_ARENA` fix those. The ticks it prints are the round's

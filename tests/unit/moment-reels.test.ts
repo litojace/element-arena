@@ -5,6 +5,7 @@ import {
   filmed,
   inPicture,
   leaning,
+  track,
   underEndCard,
 } from "../../scripts/instagram/moment-reels/camera";
 import {
@@ -138,6 +139,20 @@ describe("the camera", () => {
       const top = inPicture({ x: 0, y: -280 }, camera[f], WHOLE).y;
       expect(top).toBeLessThanOrEqual(0.001);
     }
+  });
+  it("keeps a fighter that dashes, whole, in the picture", () => {
+    const dash = Array.from({ length: 60 }, (_, i) => [
+      spot("p1", 500, 300),
+      spot("p2", 450 + 33 * Math.max(0, Math.min(10, i - 25)), 300),
+    ]);
+    const shots = track(dash, { wide: 380, close: 290 }, WHOLE);
+    for (const [f, shot] of shots.entries())
+      for (const s of dash[f]) {
+        const x = (side: number) =>
+          inPicture({ x: s.x + side, y: s.y }, shot, WHOLE).x;
+        expect(x(-54), `frame ${f}`).toBeGreaterThan(0);
+        expect(x(54), `frame ${f}`).toBeLessThan(PICTURE.width);
+      }
   });
   it("closes in", () => {
     expect(camera[139].z).toBeGreaterThan(camera[40].z);

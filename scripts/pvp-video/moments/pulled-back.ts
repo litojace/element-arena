@@ -29,6 +29,10 @@ const CARRIED = 110;
 const WITHIN = 0.5;
 /** Two pulls nearer than this in time read as one (s). */
 const APART = 1.5;
+/** A runner that got this much farther by itself (world units) in this long
+ * (s) is seen leaving: only then does a pull read as "pulled back". */
+const LEAVES = 60;
+const LEAVING = 0.8;
 /** An ultimate this soon before the end takes the win from the turn (s). */
 const ULT_NEAR = 2.5;
 
@@ -64,6 +68,24 @@ export function pullsOf(round: Round): Pull[] {
   return pulls;
 }
 
+/** World units the runner itself walked away from Coilemur just before a
+ * pull (its steps toward it, and Coilemur's own, don't count). */
+export function leftBefore(round: Round, pull: number) {
+  const lemur = seatOf(round, HERO);
+  const runner = other(lemur);
+  let left = 0;
+  for (let t = Math.max(1, pull - seconds(LEAVING)); t < pull; t++) {
+    const was = round.ticks[t - 1].at[runner],
+      now = round.ticks[t].at[runner],
+      from = round.ticks[t - 1].at[lemur];
+    const step =
+      Math.hypot(now.x - from.x, now.y - from.y) -
+      Math.hypot(was.x - from.x, was.y - from.y);
+    left += Math.max(0, step);
+  }
+  return Math.round(left);
+}
+
 /** How much else happens round a pull: other blows, and an ultimate counts as
  * three. A pull under flashes and big words reads as nothing. */
 export function clutterAt(round: Round, pull: number) {
@@ -92,6 +114,7 @@ function find(round: Round): Found | null {
     );
   const farther = pulls.every((p, i) => !i || p.away > pulls[i - 1].away);
   const clutter = pulls.map((p) => clutterAt(round, p.tick));
+  const left = pulls.map((p) => leftBefore(round, p.tick));
   const ultWon = ultBetween(round, blow.tick - seconds(ULT_NEAR), blow.tick);
   const film = (blow.tick - first) / seconds(1);
   // The turn: it stops running, and wins without being pulled again.
@@ -108,6 +131,7 @@ function find(round: Round): Found | null {
       Math.max(0, film - 24) * 2 -
       Math.max(0, 8 - film) * 2 -
       5 * Math.max(...clutter) -
+      left.reduce((sum, l) => sum + Math.max(0, LEAVES - l), 0) / 2 -
       (ultWon ? 30 : 0) -
       tooWide(view) -
       tooWide(viewAtPulls),
@@ -128,10 +152,11 @@ function find(round: Round): Found | null {
       lastBlow: blow.abilityId ?? "?",
       film: +film.toFixed(1),
       clutter,
+      left,
       ultWon: ultWon ? 1 : 0,
       view,
       viewAtPulls,
     },
   };
 }
-export const pulledBack: Finder = { hero: HERO, find };
+export const pulledBack: Finder = { heroes: [HERO], find };

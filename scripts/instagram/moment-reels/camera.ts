@@ -18,9 +18,11 @@ const WORLD = { top: -280, bottom: 1180 };
  * get there in this long (s). */
 const END_LOWER = 230;
 const END_MOVES = 0.8;
-/** Seconds looked ahead and behind, and averaged over each way. */
-const LOOK = 0.6;
-const SMOOTH = 0.8;
+/** Seconds each way the camera's place and its width are averaged over. */
+const MOVES = 0.4;
+const ZOOMS = 0.5;
+/** Seconds a lean takes to come and to go. */
+const LEANS = 0.6;
 
 const near = (list: number[], i: number, n: number) =>
   list.slice(Math.max(0, i - n), i + n + 1);
@@ -50,8 +52,20 @@ export function track(
   whole: number,
 ): Shot[] {
   const raw = where.map(holds);
-  const look = Math.round(LOOK * FPS);
-  const least = raw.map((r) => r.wide);
+  const x = smooth(
+    raw.map((r) => r.x),
+    MOVES,
+  );
+  const y = smooth(
+    raw.map((r) => r.y),
+    MOVES,
+  );
+  // From where the camera really is: on a dash it comes a moment late.
+  const least = raw.map((r, i) =>
+    Math.max(r.wide, 2 * (x[i] - r.left), 2 * (r.right - x[i])),
+  );
+  // As far as the average reaches, so it never falls below what is needed.
+  const look = Math.round(ZOOMS * FPS);
   const widths = smooth(
     raw.map((_, i) =>
       Math.max(
@@ -59,15 +73,7 @@ export function track(
         ...near(least, i, look),
       ),
     ),
-    SMOOTH,
-  );
-  const x = smooth(
-    raw.map((r) => r.x),
-    SMOOTH,
-  );
-  const y = smooth(
-    raw.map((r) => r.y),
-    SMOOTH,
+    ZOOMS,
   );
   return widths.map((w, i) => {
     const scale = w / PICTURE.width;
@@ -136,7 +142,7 @@ export function leaning(
   { from, to, px }: { from: number; to: number; px: number },
   whole: number,
 ) {
-  const n = LOOK * FPS;
+  const n = LEANS * FPS;
   return shots.map((shot, f): Shot => {
     const k = Math.min(eased((f - from) / n + 1), eased((to - f) / n + 1));
     const scale = whole / shot.z / PICTURE.width;

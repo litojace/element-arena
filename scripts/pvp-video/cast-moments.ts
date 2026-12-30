@@ -19,15 +19,15 @@ import {
 } from "../../packages/shared/src/index.ts";
 import { brainOf, filmLevel, type FilmLevel } from "./brains.ts";
 import { promoArena, promoTick, roundSide } from "./match.ts";
+import { closeCall } from "./moments/close-call.ts";
 import { pulledBack } from "./moments/pulled-back.ts";
-import { rumpWins } from "./moments/rump-wins.ts";
 import { swapOntoSeed } from "./moments/swap-onto-seed.ts";
 import { Tape, type Finder, type Found, type Round } from "./moments/tape.ts";
 
 export const MOMENTS = {
   "swap-onto-seed": swapOntoSeed,
   "pulled-back": pulledBack,
-  "rump-wins": rumpWins,
+  "close-call": closeCall,
 } satisfies Record<string, Finder>;
 export type MomentName = keyof typeof MOMENTS;
 
@@ -93,18 +93,20 @@ function main() {
   const level = filmLevel(process.env.CAST_LEVEL ?? "human");
   const rivals = CAST_RIVAL
     ? [CAST_RIVAL as CharacterId]
-    : (finder.rivals ?? FIGHTER_IDS.filter((id) => id !== finder.hero));
+    : (finder.rivals ??
+      FIGHTER_IDS.filter((id) => !finder.heroes.includes(id)));
   let lcg = seed * 2654435761;
   const rand = () => (lcg = (lcg * 1664525 + 1013904223) >>> 0) / 4294967296;
   const any = <T>(list: readonly T[]) => list[Math.floor(rand() * list.length)];
   const kept: CastMoment[] = [];
   let rounds = 0;
   for (let match = 0; match < Number(countArg); match++) {
-    const rival = any(rivals);
+    const hero = any(finder.heroes),
+      rival = any(rivals);
     const of: DuelOf = {
       seed,
       match,
-      picks: rand() < 0.5 ? [finder.hero, rival] : [rival, finder.hero],
+      picks: rand() < 0.5 ? [hero, rival] : [rival, hero],
       arena: (CAST_ARENA as ArenaId) ?? any(ARENA_ROTATION),
       level,
       steady: CAST_STEADY !== "0",

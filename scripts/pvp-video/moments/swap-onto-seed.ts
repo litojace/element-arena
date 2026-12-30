@@ -3,6 +3,7 @@
  * and knocks it out while it is rooted or soon after ("How did the sloth
  * win?").
  */
+import { FIGHTER_IDS } from "../../../packages/shared/src/index.ts";
 import {
   eventsOf,
   lastBlow,
@@ -11,6 +12,7 @@ import {
   seconds,
   share,
   tooWide,
+  ultBetween,
   viewOf,
   type Finder,
   type Found,
@@ -25,14 +27,21 @@ const ENDS_WITHIN = 7;
 const LOW = 0.35;
 /** A seed grown big enough to be seen hits for this; a young one for less. */
 const GROWN = 17;
-const ULTS = ["overgrowth"];
+/** Brown or green like the sloth: small on a phone, a stranger can't tell who
+ * is who once they have traded places. */
+const LOOK_ALIKE = ["terradon", "wombolder", "pangrove"];
+/** An ultimate this soon before the end takes the win from the seed (s). */
+const ULT_NEAR = 6;
+/** A later seed that hits for this much shares the win with the first. */
+const HITS = 5;
 
 function find(round: Round): Found | null {
   const sloth = seatOf(round, HERO);
   const rival = other(sloth);
   if (round.winner !== sloth) return null;
   const blow = lastBlow(round);
-  if (!blow || ULTS.includes(blow.abilityId ?? "")) return null;
+  if (!blow || ultBetween(round, blow.tick - seconds(ULT_NEAR), blow.tick))
+    return null;
   const events = eventsOf(round);
   const swaps = events.filter(
     (e) =>
@@ -71,17 +80,23 @@ function find(round: Round): Found | null {
         .map((_, i) => share(round, i, sloth)),
     );
     if (low > LOW) continue;
-    const slothAtSwap = share(round, swap.tick, sloth),
-      rivalAtSwap = share(round, swap.tick, rival);
+    // Just before the trade: the seed may well end it on the same tick.
+    const slothAtSwap = share(round, swap.tick - 1, sloth),
+      rivalAtSwap = share(round, swap.tick - 1, rival);
     const from = round.ticks[Math.max(0, swap.tick - 1)].at;
     const jumped = Math.hypot(from[0].x - from[1].x, from[0].y - from[1].y);
     const grows = (swap.tick - plant) / seconds(1);
     const view = viewOf(round, plant, blow.tick),
       viewAtSwap = viewOf(round, swap.tick - 5, swap.tick + 5);
-    const ults = events.filter(
-      (e) => e.kind === "cast" && e.abilityId === "overgrowth",
-    );
-    const ultNear = ults.some((e) => e.tick >= plant && e.tick <= blow.tick);
+    const ultNear = ultBetween(round, plant, blow.tick);
+    const seedsAfter = events.filter(
+      (e) =>
+        e.kind === "hit" &&
+        e.abilityId === "seedling" &&
+        e.target === round.ids[rival] &&
+        e.tick > rooted.tick &&
+        (e.value ?? 0) >= HITS,
+    ).length;
     return {
       score:
         30 * (1 - low) +
@@ -92,11 +107,15 @@ function find(round: Round): Found | null {
         // Long enough to forget the seed, short enough for the film.
         Math.max(0, 3 - grows) * 4 -
         Math.max(0, grows - 9) * 3 +
-        (blow.tick - swap.tick >= seconds(1.5) ? 8 : 0) +
+        // The one seed ends it: the clearest film of all.
+        (blow.abilityId === "seedling" && blow.tick === rooted.tick ? 25 : 0) +
         // The rival is still winning when they trade: that is the turn.
         50 * Math.min(0.5, rivalAtSwap) +
         60 * Math.max(-0.2, Math.min(0.4, rivalAtSwap - slothAtSwap)) -
         ((rooted.value ?? 0) < GROWN ? 10 : 0) -
+        // One seed decides it, and no big words of the game's lie over it.
+        15 * seedsAfter -
+        (rooted.combo ? 10 : 0) -
         (ultNear ? 15 : 0),
       marks: { plant, swap: swap.tick, root: rooted.tick, end: blow.tick },
       facts: {
@@ -108,10 +127,16 @@ function find(round: Round): Found | null {
         lastBlow: blow.abilityId ?? "?",
         view,
         viewAtSwap,
+        combo: rooted.combo ? 1 : 0,
+        seedsAfter,
         ultNear: ultNear ? 1 : 0,
       },
     };
   }
   return null;
 }
-export const swapOntoSeed: Finder = { hero: HERO, find };
+export const swapOntoSeed: Finder = {
+  heroes: [HERO],
+  rivals: FIGHTER_IDS.filter((id) => id !== HERO && !LOOK_ALIKE.includes(id)),
+  find,
+};
