@@ -72,14 +72,13 @@ export class Worn<T> {
     this.value = this.outbox.saved().reduce(this.putOn, value);
   }
   get shown(): T {
+    const { memo, value } = this;
     const { version } = this.outbox;
     // The same object until something changed: screens compare by it.
-    if (this.memo?.saved !== this.value || this.memo.version !== version)
-      this.memo = {
-        saved: this.value,
-        version,
-        shown: this.outbox.choices().reduce(this.putOn, this.value),
-      };
-    return this.memo.shown;
+    if (memo && memo.saved === value && memo.version === version)
+      return memo.shown;
+    const shown = this.outbox.choices().reduce(this.putOn, value);
+    this.memo = { saved: value, version, shown };
+    return shown;
   }
 }

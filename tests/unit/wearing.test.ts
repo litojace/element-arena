@@ -244,8 +244,9 @@ describe("what shows", () => {
     // Coins may have been spent since: the answer doesn't bring them back.
     expect(w.economy.saved?.balance).toBe(100);
     await vi.advanceTimersByTimeAsync(TAP_QUIET_MS);
-    asked[1].answer({ ok: true, refused: [] });
+    asked[1].answer({ ok: true, refused: [], economy: economy("two") });
     await vi.advanceTimersByTimeAsync(0);
+    expect(wornSkin(w.economy.shown)).toBe("two");
     // A load that was asked for before the choice was saved lands now.
     w.economy.saved = economy("old", 70);
     expect(wornSkin(w.economy.shown)).toBe("two");
@@ -254,6 +255,13 @@ describe("what shows", () => {
     await vi.advanceTimersByTimeAsync(SAVED_HOLDS_MS + 1);
     w.economy.saved = economy("phone");
     expect(wornSkin(w.economy.shown)).toBe("phone");
+  });
+  it("is nothing before the account has loaded", () => {
+    const { w } = wardrobe();
+    expect(w.economy.shown).toBeUndefined();
+    void w.tap([skin("new"), avatar("a")]);
+    expect(w.economy.shown).toBeUndefined();
+    expect(w.avatar.shown).toBe("a");
   });
   it("is the same object until something changed", () => {
     const { w } = wardrobe();

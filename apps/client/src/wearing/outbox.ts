@@ -119,6 +119,19 @@ export class Outbox {
     return (this.run ??= this.sendAll());
   }
 
+  /**
+   * The server has these now. Said before its answer is taken in: laid over
+   * that answer, an older choice of the same place would win again.
+   */
+  landed(pieces: readonly WearPiece[]) {
+    const until = this.now() + SAVED_HOLDS_MS;
+    const places = new Set(pieces.map(placeOf));
+    this.justSaved = [
+      ...this.justSaved.filter((s) => !places.has(placeOf(s.piece))),
+      ...pieces.map((piece) => ({ piece, until })),
+    ];
+  }
+
   /** `place` was set another way (a photo, a den just bought). */
   release(place: string) {
     this.waiting.get(place)?.done();
@@ -184,13 +197,8 @@ export class Outbox {
       .catch((error: unknown) => batch.map(() => error));
     if (owner !== this.owner) return;
     this.flying = [];
-    const until = this.now() + SAVED_HOLDS_MS;
     batch.forEach(([place, { piece, done }], i) => {
       const error = problems[i];
-      this.justSaved = this.justSaved.filter(
-        (s) => placeOf(s.piece) !== place || error !== undefined,
-      );
-      if (error === undefined) this.justSaved.push({ piece, until });
       // Refused, but something else is on its way there: nothing to say.
       const news = error !== undefined && !this.waiting.has(place);
       done(news ? { piece, error } : undefined);

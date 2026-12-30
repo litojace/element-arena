@@ -146,9 +146,10 @@ for (const size of SIZES)
       await panel.locator('[data-profile-avatar="ea-avatar-066"]').click();
       const shelf = panel.locator('[data-avatar-shelf="expressions"]');
       await expect(shelf.locator('[role="status"]')).toContainText("Avatar on");
-      expect(await page.evaluate(() => (window as any).__avatarSaves)).toEqual([
-        "ea-avatar-066",
-      ]);
+      // Saved a moment after the tap (wearing/outbox.ts).
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__avatarSaves))
+        .toEqual(["ea-avatar-066"]);
       // Worn at once: the header and the card.
       await expect(header).toHaveAttribute("src", /ea-avatar-066\.webp$/);
       await expect(

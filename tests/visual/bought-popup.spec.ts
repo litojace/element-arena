@@ -140,12 +140,18 @@ test("wearing it fails: it is still theirs, the popup says so, and a second pres
     const k = kind("set");
     const errors = await openRich(page, k, { lang: "es" });
     const popup = await buy(page, k);
-    await page.evaluate(() => ((window as any).__shop.refuseWear = "Offline"));
+    await page.evaluate(() =>
+      Object.assign((window as any).__shop, {
+        refuseWear: "Offline",
+        refuseWearAll: true,
+      }),
+    );
     await popup.locator("[data-bought-wear]").click();
     await expect(popup.getByRole("alert")).toBeVisible();
     await expect(popup.getByRole("alert")).toContainText("Ya es tuyo");
     await expectTidy(page, "failed");
     await snap(page, info, "bought-wear-failed");
+    await page.evaluate(() => ((window as any).__shop.refuseWear = null));
     await wearBought(page);
     expect(await worn(page)).toEqual(k.wears);
     expect(await purchases(page)).toBe(1);
@@ -169,6 +175,7 @@ test("dressing all 18 stops cleanly, says how many are dressed, and goes on from
       const shop = (window as any).__shop;
       shop.refuseWear = "Offline";
       shop.refuseWearAfter = 7;
+      shop.refuseWearAll = true;
     });
     await popup.locator("[data-bought-wear]").click();
     await expect(popup.getByRole("alert")).toContainText("7/18");
@@ -176,6 +183,7 @@ test("dressing all 18 stops cleanly, says how many are dressed, and goes on from
     await expectTidy(page, "stopped");
     await expectMarksWhole(page, "stopped");
     await snap(page, info, "bought-wear-stopped");
+    await page.evaluate(() => ((window as any).__shop.refuseWear = null));
     await wearBought(page);
     // Nobody dressed twice.
     expect(await worn(page)).toEqual(k.wears);

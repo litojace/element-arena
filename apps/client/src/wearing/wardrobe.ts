@@ -133,6 +133,7 @@ export class Wardrobe {
 
   /** Saved: the pieces are what the server has, and its answer says more. */
   private take(pieces: readonly WearPiece[], answer: WornAnswer) {
+    this.outbox.landed(pieces);
     for (const piece of pieces) {
       this.account.saved = accountWith(this.account.saved, piece);
       this.economy.saved = economyWith(this.economy.saved, piece);
