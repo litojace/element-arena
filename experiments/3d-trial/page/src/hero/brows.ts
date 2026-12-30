@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import type { Eyes, Mouth } from "./face";
+import type { Eyes } from "./face";
+import type { Mouth } from "./mouth";
 
 /** How far the inner ends go down (radians) and both brows go up (his units). */
 interface Set {
@@ -15,6 +16,8 @@ const BY_EYES: Partial<Record<Eyes, Set>> = {
 const BY_MOUTH: Partial<Record<Mouth, Set>> = {
   shout: { frown: 0.2, lift: -0.004 },
   teeth: { frown: 0.26, lift: -0.01 },
+  firm: { frown: 0.2, lift: -0.008 },
+  ajar: { frown: 0.12, lift: 0 },
 };
 const AWAY = new THREE.Vector3(0, 1, 0);
 

@@ -90,6 +90,7 @@ export class Combat {
     hero.motion.play(side === "R" ? "attackR" : "attackL");
     hero.power(0.5);
     this.after(KIT.dart.fires, () => {
+      hero.feel("open", "ajar", 0.26);
       this.fire("dart", side, foe, spot);
       this.tell.sound(`dart-${1 + Math.floor(Math.random() * 3)}`, 0.75);
       this.tell.punch(0.05);
@@ -137,7 +138,9 @@ export class Combat {
     hero.held = 1.72;
     hero.face(spot, 1.75);
     hero.motion.play("storm");
-    hero.feel("charged", "shout", 1.7);
+    // Lips together while it gathers, then the call.
+    hero.feel("charged", "firm", 0.5);
+    this.after(0.3, () => hero.feel("charged", "shout", 1.4));
     this.storm = 1.55;
     this.tell.sound("storm-call");
     this.after(0.32, () => {
@@ -205,7 +208,7 @@ export class Combat {
 
   private cheer() {
     this.hero.motion.play("victory", 1.95);
-    this.hero.feel("happy", "smile", 1.8);
+    this.hero.feel("happy", "glad", 1.8);
   }
 
   private flyShots(dt: number) {

@@ -19,6 +19,7 @@ class Head:
     nose_size: float = 1.0
     mouth: tuple = (0.0, 0.672, 0.1, 0.08)  # x, z, half its width and height
     dent: float = 0.026  # how deep the open mouth is let in
+    calm: float = 0.0  # how far his face takes the light of a plain ball: 0 every small dent shades
     bridge: tuple = ()  # the middle of the face, leading between the eyes: (y, z), half its width, depth and height
 
 
@@ -32,6 +33,7 @@ class Eye:
     sink: float = 0.026
     turn: float = 0.0  # degrees each eye looks outward, along the head's curve; 0: as the skin lies there
     y: float = 0.0  # with turn: how far forward its middle sits
+    temple: tuple = ()  # the swell beyond its outer side, which closes the socket: where (x, y, z), how big
 
 
 @dataclass(frozen=True)
@@ -56,6 +58,8 @@ class Limbs:
     foot: tuple = (0.13, 0.165, 0.09)
     apart: float = 0.152
     seam: float = 0.03  # how softly an arm runs into the body
+    fingers: tuple = ()  # three on each hand, no thumb: (how thick, how far apart, how long)
+    toes: tuple = ()  # and three on each foot, the same
 
 
 @dataclass(frozen=True)
@@ -123,6 +127,9 @@ class Design:
     fur: Fur = field(default_factory=Fur)
     bones: bool = False  # chosen: he moves
     head_faces: int = 7600  # quads asked for; a fighter's body stays near 37,000 triangles
+    body_faces: int = 4200
+    feel: float = 2e-3  # how wide a patch his skin's normals are taken over
+    even: int = 0  # how many times each of them is then evened with its neighbours', so no dent makes a flat step of shade
 
 
 MOCHI = Design(
@@ -137,21 +144,25 @@ ANIME = Design(
     "anime",
     head=Head(
         wide=0.49, deep=0.455, up=0.445, down=0.385, power=2.0, cheek=(0.23, -0.17, 0.755, 0.18, 0.21, 0.15),
-        muzzle=(0.72, 0.15, 0.15, 0.1), nose=0.79, nose_size=0.72, mouth=(0.0, 0.685, 0.088, 0.088), dent=0.014,
+        muzzle=(0.72, 0.15, 0.15, 0.1), nose=0.79, nose_size=0.72, mouth=(0.0, 0.685, 0.088, 0.088), dent=0.005,
         bridge=(-0.3, 0.86, 0.115, 0.2, 0.25),
+        calm=0.6,
     ),
-    eye=Eye(x=0.222, z=0.872, wide=0.17, tall=0.17, bulge=0.028, sink=0.0, turn=31, y=-0.38),
+    eye=Eye(x=0.222, z=0.872, wide=0.17, tall=0.17, bulge=0.028, sink=0.0, turn=31, y=-0.38, temple=(0.297, -0.157, 0.85, 0.19, 0.17, 0.225)),
     ear=Ear(at=(0.42, 0.03, 1.285), size=(0.215, 0.1, 0.235), turn=20, dish=0.8, light=0.6, shallow=1.6),
-    limbs=Limbs(shoulder=(0.228, -0.02, 0.4), hang=60, spread=30, ahead=0.18, seam=0.05),
+    limbs=Limbs(shoulder=(0.228, -0.02, 0.4), hang=60, spread=30, ahead=0.18, seam=0.05, mitt=0.08, fingers=(0.037, 0.05, 0.07), toes=(0.05, 0.076, 0.03)),
     goggles=Goggles(size=0.86, z=1.2, x=0.165, pad=0.014, strap=0.036),
     scarf=Scarf(turns=((0.462, 0.05, 0.054),)),
     wings="ribbed",
     wing_size=0.9,
     wing_sweep=52,
-    head_faces=6900,
+    head_faces=5900,
+    body_faces=5000,
+    feel=9e-3,
+    even=4,
     bones=True,
     cloth="twill",
-    fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.12, cheeks=1.22, tuft=0.95, brows=(1.072, 1.072)),
+    fur=Fur(light="#fff2b4", gold="#ffdc6e", deep="#fbbf5a", cream="#fffaec", cream_low="#f8dfb8", mark="#a8662e", shade="#c4703a", edge=0.005, socket=0.12, cheeks=1.1, tuft=0.95, brows=(1.072, 1.072)),
 )
 
 PLUSH = Design(

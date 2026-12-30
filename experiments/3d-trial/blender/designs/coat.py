@@ -22,17 +22,17 @@ TUFTS = 3  # round ends of the fluff on each cheek
 
 
 def _fluff(sh, name, side, across=31, along=11):
-    """Fluff on a cheek: a soft swell of the skin itself that rises towards the back and ends in round tufts."""
+    """Fluff on a cheek: the skin itself swells towards the back, all in one, and only its hem parts into soft tips."""
     k, w = sh.d.fur.cheeks, sh.d.head.wide
     V, N, loc = [], [], []
     for u in np.linspace(-1, 1, across):
-        tuft = np.sqrt(max(0.0, 1 - ((u + 1) * TUFTS % 2 - 1) ** 2))
-        reach = 0.2 + 0.05 * (1 - u * u) + 0.05 * tuft
+        tuft = 1 - abs((u + 1) * TUFTS % 2 - 1) ** 1.6
+        reach = 0.2 + 0.045 * (1 - u * u) + 0.045 * tuft
         for t in np.linspace(0, 1, along):
-            z = 0.742 + u * k * (0.075 + 0.05 * t) - 0.02 * t
+            z = 0.74 + u * k * (0.09 + 0.035 * t) - 0.03 * t
             p, n = on_skin(sh.head, (w * side, -0.16 + reach * t * k, z))
-            swell = t**1.3 * (1 - t**8) ** 0.5 * (1 - 0.45 * (1 - tuft) * t) * (1 - u**6) ** 0.5
-            V.append(p + n * k * 0.068 * swell)
+            swell = t**1.4 * (1 - t**7) ** 0.5 * (1 - 0.35 * (1 - tuft) * t**4) * (1 - u**4) ** 0.5
+            V.append(p + n * k * 0.038 * swell)
             N.append(n)
             loc.append((t, u, 0))
     part = mesh.grid(name, np.array(V), across, along, loc=np.array(loc))

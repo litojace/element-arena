@@ -1,5 +1,5 @@
 // Anime's face: his eyes and mouths in every mood, in the order the page keeps them
-// (eyes: open, happy, hurt, charged; mouths: smile, shout, teeth, oh).
+// (eyes: open, happy, hurt, charged; mouths: page/src/hero/mouth.ts).
 import { lip, open, shades, spark, turned } from "./pen";
 
 const LASH = "#43241a";
@@ -74,4 +74,12 @@ export const MOUTHS = [
   // One flat row, its corners round.
   `${lip("M0 -92V-52", 8)}<rect x="-58" y="-50" width="116" height="48" rx="17" fill="#fffaf0"/><path d="M-20 -48V-4M20 -48V-4" stroke="#e3cfc0" stroke-width="4"/><rect x="-58" y="-50" width="116" height="48" rx="17" fill="none" stroke="#5b2f1c" stroke-width="8"/>`,
   `${muzzle(50, -44)}<ellipse cy="-14" rx="25" ry="29" fill="#571c24" stroke="#5b2f1c" stroke-width="8"/>`,
+  // At rest: lips together, both corners up.
+  `${lip("M0 -92V-58", 9)}${lip("M-70 -64Q-62 -30 -34 -30Q-6 -30 0 -58Q6 -30 34 -30Q62 -30 70 -64", 9)}`,
+  // A breath, a short cry.
+  `${muzzle(62, -38)}${open("M-28 -46Q0 -54 28 -46Q28 2 0 5Q-28 2 -28 -46Z", `<ellipse cy="0" rx="20" ry="17" fill="#ff8c9b"/>`, "ajar")}`,
+  // The widest: joy.
+  `${muzzle(86, -40)}${open("M-62 -50Q0 -62 62 -50Q62 38 0 46Q-62 38 -62 -50Z", `<path d="M-70 -66H70V-40Q0 -50 -70 -40Z" fill="#fffaf0"/><ellipse cy="32" rx="42" ry="26" fill="#ff8c9b"/>`, "glad")}`,
+  // Lips pressed together, set on something.
+  `${lip("M0 -92V-56", 9)}${lip("M-44 -52Q-22 -42 0 -52Q22 -42 44 -52", 9)}`,
 ];

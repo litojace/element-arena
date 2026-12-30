@@ -33,6 +33,19 @@ const CEL = /* glsl */ `
 	vec3 irradiance = lit * directLight.color;
 	float turn = smoothstep( -0.1, 0.01, toonNL ) * ( 1.0 - smoothstep( 0.03, 0.13, toonNL ) );
 	irradiance += turn * directLight.color * vec3( 0.3, 0.06, 0.0 );${THROUGH}`;
+/** Three's soft shadow turns its few samples by a noise per pixel: grain on flat tones. Here more samples, all fixed. */
+const SMOOTH_SHADOW = (() => {
+  const chunk = THREE.ShaderChunk.shadowmap_pars_fragment,
+    grainy = /float phi = interleavedGradientNoise[^;]*;\s*shadow = \([\s\S]*?\) \* 0\.2;/;
+  if (!grainy.test(chunk)) throw new Error("toon: three's shadowmap_pars_fragment has changed; SMOOTH_SHADOW finds nothing to replace");
+  return chunk.replace(
+    grainy,
+    `shadow = 0.0;
+				for ( int i = 0; i < 14; i ++ )
+					shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 14, 0.0 ) * radius, shadowCoord.z ) );
+				shadow /= 14.0;`,
+  );
+})();
 /** What shade does to a colour: a little cooler and redder, never grey. */
 const SHADE_TINT = "vec3( 0.98, 0.76, 0.86 )";
 
@@ -117,6 +130,7 @@ ${o.fragmentHead ?? ""}`,
           o.cel ? CEL : RAMP,
         ),
       )
+      .replace("#include <shadowmap_pars_fragment>", o.cel ? SMOOTH_SHADOW : "#include <shadowmap_pars_fragment>")
       .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>${o.cel ? `\n	reflectedLight.indirectDiffuse *= ${SHADE_TINT};` : ""}`)
       .replace(
         "#include <color_fragment>",

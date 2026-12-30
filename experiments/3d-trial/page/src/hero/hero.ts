@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { stayClear } from "../world/collide";
 import { layout } from "../world/layout";
+import type { Eyes } from "./face";
 import type { HeroModel } from "./model";
+import type { Mouth } from "./mouth";
 import { Motion } from "./motion";
 import { Springs } from "./springs";
 
@@ -32,6 +34,7 @@ export class Hero {
   ) {
     this.motion = new Motion(model);
     this.springs = new Springs(model, model.look.swings);
+    model.face.show("open", "rest");
   }
 
   get pace() {
@@ -57,8 +60,8 @@ export class Hero {
   }
 
   feel(
-    eyes: "happy" | "hurt" | "charged",
-    mouth: "smile" | "shout" | "teeth" | "oh",
+    eyes: Eyes,
+    mouth: Mouth,
     seconds: number,
   ) {
     this.model.face.show(eyes, mouth);
@@ -116,7 +119,7 @@ export class Hero {
     root.updateMatrixWorld(true);
     this.springs.update(Math.max(dt, 0.001), this.facing, twist);
 
-    if (this.mood > 0 && (this.mood -= dt) <= 0) face.show("open", "smile");
+    if (this.mood > 0 && (this.mood -= dt) <= 0) face.show("open", "rest");
     face.update(dt);
     flash.multiplyScalar(Math.exp(-dt * 10));
     this.charge *= Math.exp(-dt * 5);

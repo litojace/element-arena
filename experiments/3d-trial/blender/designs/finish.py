@@ -11,7 +11,7 @@ FINISH = {
     "buckleGem": (0.9, 0), "buckle": (0.85, 0.6), "collar": (0.0, 0.9), "kerchief": (0.0, 0.8), "streamer": (-0.2, 0.8),
     "bolt": (0.9, 0.55), "wing": (0.3, 0.8), "membrane": (-0.8, 0.7), "rib": (0.2, 0.6), "cap": (0.9, 0.7), "orb": (1.0, 0.4),
 }
-CLOSE = {"head": 1.3, "bolt": 1.6, "buckleGem": 1.4, "nose": 1.5, 
+CLOSE = {"head": 1.3, "bolt": 1.6, "buckleGem": 1.4, "nose": 1.5,
          **{f"{n}{s}": k for n, k in (("rim", 1.2), ("glass", 1.4)) for s in "RL"}}
 
 
@@ -31,6 +31,11 @@ def of(part, sh):
             Q = sh.ear_place(part.V, s) / np.array(sh.d.ear.size)
             thin = step(1.0, 0.45, np.hypot(Q[:, 0], Q[:, 2])) * (np.abs(Q[:, 1]) < 1.2)
             F[:, 0] = F[:, 0] * (1 - thin) - sh.d.ear.light * thin
+        # The rim of an eye's socket is a soft dip: a line of ink in it reads as a scratch.
+        e = sh.d.eye
+        for o, X, Y, Z in sh.sockets if e.temple else ():
+            q = np.hypot((part.V - o) @ X / e.wide, (part.V - o) @ Y / e.tall)
+            F[:, 1] *= np.where(np.abs((part.V - o) @ Z) < 0.15, step(1.15, 1.5, q), 1)
     return F
 
 

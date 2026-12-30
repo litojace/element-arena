@@ -1,15 +1,14 @@
 import * as THREE from "three";
 import { toonMaterial } from "../render/toon";
 import type { Brows } from "./brows";
+import { type Mouth, MouthMoves } from "./mouth";
 
 export const EYES = { open: 0, happy: 1, hurt: 2, charged: 3 } as const;
-export const MOUTHS = { smile: 0, shout: 1, teeth: 2, oh: 3 } as const;
 export type Eyes = keyof typeof EYES;
-export type Mouth = keyof typeof MOUTHS;
 
 export interface FaceLook {
-  /** Rows of the sheet: 2 (both eyes share one, then mouths) or 3 (right eye, left eye, mouths). */
-  rows: 2 | 3;
+  /** Rows of the sheet: 2 (both eyes share one, then mouths), 3 (right eye, left eye, mouths) or 4 (two rows of mouths). */
+  rows: 2 | 3 | 4;
   /** The fur a lid is made of, below and above, and its line: as the shader adds light, so linear. */
   lid: [THREE.Color, THREE.Color];
   line: THREE.Color;
@@ -21,7 +20,7 @@ export interface FaceLook {
 /** The eyes and mouth: one sheet of drawings, a cell each, and lids that close over the eyes. */
 export class Face {
   private eyes = { value: 0 };
-  private mouth = { value: 0 };
+  private mouth: MouthMoves;
   private lid = { value: 0 };
   private nextBlink = 1.6;
   private blink = -1;
@@ -32,6 +31,7 @@ export class Face {
     look: FaceLook,
     private brows: Brows | null,
   ) {
+    this.mouth = new MouthMoves(look.rows === 4);
     this.material = toonMaterial({
       map: sheet,
       transparent: true,
@@ -40,7 +40,8 @@ export class Face {
       cel: look.cel,
       uniforms: {
         eyes: this.eyes,
-        mouth: this.mouth,
+        mouth: this.mouth.drawn,
+        gape: this.mouth.gape,
         lid: this.lid,
         rows: { value: look.rows },
         lidLow: { value: look.lid[0] },
@@ -52,16 +53,21 @@ export class Face {
         "attribute vec2 uv1;\nvarying float vKind;\nvarying vec2 vCell;",
       vertexBody: "vKind = uv1.x;\nvCell = vec2( uv.x, 1.0 - uv.y );",
       fragmentHead:
-        "uniform float eyes, mouth, lid, rows, furBehind;\nuniform vec3 lidLow, lidHigh, lidLine;\nvarying float vKind;\nvarying vec2 vCell;",
+        "uniform float eyes, mouth, gape, lid, rows, furBehind;\nuniform vec3 lidLow, lidHigh, lidLine;\n#define LIP 0.72\nvarying float vKind;\nvarying vec2 vCell;",
       colorBody: /* glsl */ `
 	{
 		bool isEye = vKind < 1.5;
 		vec2 c = vCell;
 		if ( isEye && rows < 2.5 && eyes > 1.5 && eyes < 2.5 && vKind < 0.5 ) c.x = 1.0 - c.x;
-		vec2 at = vec2( isEye ? eyes : mouth, isEye ? ( vKind < 0.5 ? rows - 1.0 : 1.0 ) : 0.0 );
+		vec2 at = isEye
+			? vec2( eyes, vKind < 0.5 ? rows - 1.0 : max( rows - 2.0, 1.0 ) )
+			: vec2( mod( mouth, 4.0 ), max( rows - 3.0, 0.0 ) - floor( mouth / 4.0 ) );
+		// Below the lip line a mouth is drawn as far open as it is by now.
+		if ( ! isEye && c.y < LIP ) c.y = LIP - ( LIP - c.y ) / gape;
+		bool chin = c.y < 0.0;
 		vec2 sheetUv = ( at + clamp( c, 0.004, 0.996 ) ) / vec2( 4.0, rows );
 		vec4 t = texture2D( map, sheetUv, -0.6 );
-		diffuseColor = vec4( t.rgb, t.a );
+		diffuseColor = vec4( t.rgb, chin ? 0.0 : t.a );
 		if ( isEye && furBehind > 0.5 && eyes > 0.5 && eyes < 2.5 ) {
 			float eye = texture2D( map, ( vec2( 0.0, at.y ) + clamp( c, 0.004, 0.996 ) ) / vec2( 4.0, rows ), -0.6 ).a;
 			diffuseColor = vec4( mix( mix( lidLow, lidHigh, c.y ), t.rgb, t.a ), max( eye, t.a ) );
@@ -89,7 +95,7 @@ export class Face {
 
   show(eyes: Eyes, mouth: Mouth) {
     this.eyes.value = EYES[eyes];
-    this.mouth.value = MOUTHS[mouth];
+    this.mouth.to(mouth);
     this.brows?.show(eyes, mouth);
   }
 
@@ -101,6 +107,7 @@ export class Face {
   /** After the clips have posed the bones: the brows are moved on top of them. */
   update(dt: number) {
     this.brows?.update(dt);
+    this.mouth.update(dt);
     if (this.blink < 0) {
       this.nextBlink -= dt;
       if (this.nextBlink <= 0) this.blink = 0;

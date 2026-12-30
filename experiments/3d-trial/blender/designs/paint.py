@@ -6,7 +6,10 @@ from voltkit import paint as drawn
 from voltkit_b import paint as rich
 
 CYAN, TEAL, SEA = rgb("#7ff3ff"), rgb("#27a5c9"), rgb("#1b6f8f")
-BLUSH = rgb("#ff8a7a")
+BLUSH = rgb("#ffa08c")
+PAD = rgb("#ffc4b2")
+# The way his right palm faces while the arm hangs: in to his side and back.
+PALM = np.array([-0.62, 0.78, 0.0])
 noise = Noise(5)
 
 
@@ -47,8 +50,8 @@ class Coat:
         wide = np.where(y < 0, 0.03 + 0.034 * np.clip((z - start) / 0.3, 0, 1) ** 0.7, 0.062 - 0.03 * step(0.95, 0.6, z))
         c = mix(c, mix(self.mark, self.gold, 0.12), step(soft, -soft, ax - wide) * over * 0.86 * (ax < 0.12))
         for s in (1, -1):
-            d = np.linalg.norm((P - self._cheek(s)) / [0.1, 0.12, 0.07], axis=1)
-            c = mix(c, BLUSH, step(1.0, 0.1, d) * 0.62)
+            d = np.linalg.norm((P - self._cheek(s)) / [0.095, 0.12, 0.062], axis=1)
+            c = mix(c, BLUSH, step(1.0, 0.35, d) * 0.5)
             # Skin turning in towards the eye: a soft warm shade, the same all round.
             o, X, Y, Z = self.sh.sockets[0 if s > 0 else 1]
             q = np.hypot((P - o) @ X / e.wide, (P - o) @ Y / e.tall)
@@ -88,8 +91,9 @@ class Coat:
         c, (x, y, z), soft = self.fur(P, N), P.T, self.edge
         w, _, h = self.sh.d.belly
         d = np.hypot(x / (w * 0.7), (z - 0.265) / (h * 0.88))
-        # Never down between the legs, nor over an arm.
-        c = mix(c, self.cream(P, N), step(1 + soft * 5, 1 - soft * 5, d) * step(-0.08, -0.13, y) * step(0.085, 0.12, z))
+        # Never over an arm, nor onto a leg: there it ends along the crease, in one clean curve.
+        leg = np.minimum(self.sh.leg(P, 1), self.sh.leg(P, -1)) - self.sh.torso(P)
+        c = mix(c, self.cream(P, N), step(1 + soft * 5, 1 - soft * 5, d) * step(-0.08, -0.13, y) * step(0.004 - soft, 0.004 + soft, leg))
         t, on = self.sh.along_tail(P)
         c = np.where(on[:, None], mix(c, self.cream(P, N), 0.8 * step(0.5, 0.95, t)), c)
         for at in (0.42, 0.63, 0.84):
@@ -104,17 +108,55 @@ class Coat:
         """Two short lines on each foot, and two on the end of each mitt."""
         l, line = self.sh.d.limbs, self.mark * 0.62
         x, y, z = P.T
-        for off in (-0.045, 0.045):
+        if l.toes:
+            c = self.toe_lines(c, P * [s, 1, 1] - [l.apart, 0, 0])
+        for off in () if l.toes else (-0.045, 0.045):
             toe = step(0.009, 0.0045, np.abs(x - (l.apart + off) * s)) * step(-0.15, -0.175, y) * step(0.085, 0.07, z)
             c = mix(c, line, toe * 0.8)
         Q, way = self.sh.hanging_hand(P * [s, 1, 1])
         a, b = Q @ way, Q @ np.array([-0.35, -0.9, 0.0])
         on = step(1.12, 1.04, np.linalg.norm(Q - way * 0.018, axis=1) / l.mitt)  # the mitt, not the leg behind it
+        if l.fingers:
+            return self.pads(self.finger_lines(c, Q, way), P, Q, way, s)
         for off in (-0.03, 0.03):
             # Seen from in front: the lines run up from the mitt's end.
             u = Q[:, 0] - off - 0.01
             crease = step(0.0085, 0.004, np.abs(u)) * step(0.03, 0.05, a) * step(0.02, 0.045, b)
             c = mix(c, line, crease * on * 0.75)
+        return c
+
+    def toe_lines(self, c, Q):
+        """The grooves between his toes: a pen stroke each, wide in front and running out on top of the foot."""
+        x, y, z = Q.T
+        end = np.clip((0.092 - z) / 0.05, 0, 1) * np.clip((-0.13 - y) / 0.03, 0, 1)
+        for off in (-self.sh.d.limbs.toes[1] / 2, self.sh.d.limbs.toes[1] / 2):
+            wide = 0.0062 * end**0.7
+            c = mix(c, self.mark * 0.7, step(wide + 0.0015, wide - 0.0015, np.abs(x - off)) * (end > 0.02) * 0.75)
+        return c
+
+    def finger_lines(self, c, Q, way):
+        """The two grooves between his fingers, a pen stroke each, wide at their ends and running out at the knuckles."""
+        l = self.sh.d.limbs
+        u, a = Q @ self.sh.across(way), Q @ way
+        near = np.linalg.norm(Q - way * 0.05, axis=1) < l.mitt + l.fingers[2]
+        for off in (-l.fingers[1] / 2, l.fingers[1] / 2):
+            end = np.clip((a - 0.045) / 0.045, 0, 1)
+            wide = 0.0055 * end**0.7
+            c = mix(c, self.mark * 0.7, step(wide + 0.0015, wide - 0.0015, np.abs(u - off * (0.8 + a * 2.4))) * (end > 0.02) * near * 0.75)
+        return c
+
+    def pads(self, c, P, Q, way, s):
+        """Soft pink cushions: one in the palm and under each foot, one at the end of every finger and toe."""
+        l = self.sh.d.limbs
+        u, a = Q @ self.sh.across(way), Q @ way
+        near = (np.linalg.norm(Q - way * 0.05, axis=1) < l.mitt + l.fingers[2]) * step(0.02, 0.035, Q @ PALM)
+        c = mix(c, PAD, step(1.08, 0.92, np.hypot(u / 0.04, (a - 0.022) / 0.031)) * near)
+        x, y, z = (P * [s, 1, 1] - [l.apart, 0, 0]).T
+        under = step(0.03, 0.016, z)
+        c = mix(c, PAD, step(1.08, 0.92, np.hypot(x / 0.062, (y + 0.06) / 0.05)) * under)
+        for i in (-1, 0, 1):
+            c = mix(c, PAD, step(1.12, 0.9, np.hypot(u - l.fingers[1] * 1.18 * i, a - 0.088 + 0.01 * abs(i)) / 0.018) * near)
+            c = mix(c, PAD, step(1.12, 0.9, np.hypot(x - l.toes[1] * i, y + 0.172 - 0.014 * abs(i)) / 0.024) * under)
         return c
 
 

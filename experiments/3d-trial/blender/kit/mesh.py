@@ -40,8 +40,9 @@ def only(o):
     bpy.context.view_layer.objects.active = o
 
 
-def sculpt(name, f, lo, hi, faces, step=0.01, mirror=False):
-    """A distance shape as an even mesh of quads lying exactly on its surface."""
+def sculpt(name, f, lo, hi, faces, step=0.01, mirror=False, feel=2e-3):
+    """A distance shape as an even mesh of quads lying exactly on its surface. feel: how wide a
+    patch its normals are taken over; wider: calmer light over small dents."""
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     axes = [np.arange(a, b + step, step) for a, b in zip(lo, hi)]
     n = [len(a) for a in axes]
@@ -72,7 +73,7 @@ def sculpt(name, f, lo, hi, faces, step=0.01, mirror=False):
     F = [list(p.vertices) for p in m.polygons]
     bpy.data.objects.remove(o, do_unlink=True)
     V = sdf.snap(f, V, 5)
-    N = sdf.normals(f, V)
+    N = sdf.normals(f, V, feel)
     F = _facing(V, F, N)
     return Part(name, V, F, N, V.copy(), f)
 

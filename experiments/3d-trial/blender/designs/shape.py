@@ -3,6 +3,7 @@ import numpy as np
 
 from kit import mesh, sdf, wear
 from kit.sdf import vec
+from kit.skin import soften
 
 MIRROR = vec(-1, 1, 1)
 
@@ -55,7 +56,7 @@ class Shape:
             d = sdf.join(d, sdf.superellipsoid(P, vec(h.cheek[0] * s, *h.cheek[1:3]), vec(*h.cheek[3:])), 0.12)
         z, *r = h.muzzle
         d = sdf.join(d, sdf.superellipsoid(P, vec(0, -h.deep * 0.9, z), vec(*r)), 0.13 if not h.bridge else 0.09)
-        return self._orbits(P, d)
+        return self._temples(P, self._orbits(P, d))
 
     def _socket(self, s):
         """An eye's own axes: (middle, right, up, out)."""
@@ -75,6 +76,13 @@ class Shape:
             Q = (P - o) @ np.column_stack([X, Y, Z])
             # Flat under the whole eye, so that its rim lies on skin all the way round; wider on the temple's side.
             d = sdf.carve(d, sdf.superellipsoid(Q, vec(0.03 * s, 0, 0.144), vec(e.wide * 1.24, e.tall * 1.2, 0.15), 4), 0.035)
+        return d
+
+    def _temples(self, P, d):
+        """Beyond the outer side of each eye the face swells a little past it: no eye is ever his outline."""
+        for s in (1, -1) if self.d.eye.temple else ():
+            x, *at = self.d.eye.temple
+            d = sdf.join(d, sdf.superellipsoid(P, vec(x * s, *at[:2]), vec(*at[2:])), 0.07)
         return d
 
     def head(self, P):
@@ -122,18 +130,43 @@ class Shape:
     def _arm(self, P, s):
         l, m = self.d.limbs, vec(s, 1, 1)
         arm = sdf.cone(P, self.shoulder * m, self.wrist * m, l.arm, l.arm * 1.04)
-        return sdf.join(arm, sdf.superellipsoid(P, (self.wrist + self.arm_way * 0.018) * m, np.full(3, l.mitt)), 0.05)
+        arm = sdf.join(arm, sdf.superellipsoid(P, (self.wrist + self.arm_way * 0.018) * m, np.full(3, l.mitt)), 0.05)
+        return self._fingers(P * m, arm) if l.fingers else arm
 
-    def _leg(self, P, s):
+    def _fingers(self, P, d):
+        """Three plump fingers side by side, the middle one longest; the grooves between them are his two creases."""
+        thick, apart, long = self.d.limbs.fingers
+        Q, way = self.hanging_hand(P)
+        for i in (-1, 0, 1):
+            root = way * 0.03 + self.across(way) * apart * i
+            d = sdf.join(d, sdf.cone(Q, root, root + way * (long - 0.012 * abs(i)) + self.across(way) * 0.012 * i, thick, thick), 0.016)
+        return d
+
+    @staticmethod
+    def across(way):
+        """From one side of a hanging hand to the other."""
+        side = vec(1, 0, 0) - way * way[0]
+        return side / np.linalg.norm(side)
+
+    def _toes(self, P, s, d):
+        l = self.d.limbs
+        thick, apart, long = l.toes
+        for i in (-1, 0, 1):
+            tip = vec(l.apart * s + apart * i, -0.05 - l.foot[1] + 0.03 + 0.014 * abs(i), thick * 1.06)
+            d = sdf.join(d, sdf.cone(P, tip + vec(0, long, 0), tip, thick, thick), 0.018)
+        return d
+
+    def leg(self, P, s):
         l = self.d.limbs
         foot = sdf.superellipsoid(P, vec(l.apart * s, -0.05, l.foot[2] * 0.85), vec(*l.foot), 2.35)
+        foot = self._toes(P, s, foot) if l.toes else foot
         leg = sdf.join(foot, sdf.superellipsoid(P, vec((l.apart - 0.006) * s, 0.0, 0.16), vec(0.122, 0.135, 0.125)), 0.08)
         return sdf.keep(leg, -P[:, 2] + 0.001, 0.03)
 
     def body(self, P):
         d = self.torso(P)
         for s in (1, -1):
-            d = sdf.join(sdf.join(d, self._leg(P, s), 0.055), self._arm(P, s), self.d.limbs.seam)
+            d = sdf.join(sdf.join(d, self.leg(P, s), 0.055), self._arm(P, s), self.d.limbs.seam)
         return sdf.join(d, sdf.tube(P, self.tail[:, :3], self.tail[:, 3], 0.03), 0.08)
 
     def along_tail(self, P):
@@ -145,8 +178,24 @@ class Shape:
         t = (k + 2 * np.einsum("ij,ij->i", P - line[k, :3], way) / np.sum(way * way, axis=1)) / (len(line) - 1)
         return t, (D[np.arange(len(P)), k] < line[k, 3] * 1.15) & (P[:, 1] > 0.17) & (t > 0.12)
 
+    def _calm(self, head):
+        """The face's normals leaned towards a ball's whose middle sits low: one clean edge of shade under the cheeks."""
+        h, (_, y, z) = self.d.head, head.V.T
+        ball = (head.V - vec(0, 0, h.at - 0.14)) / vec(h.wide, h.deep, h.up) ** 2
+        ball /= np.linalg.norm(ball, axis=1)[:, None]
+        k = h.calm * np.clip((0.05 - y) / 0.2, 0, 1) * np.clip((h.at + 0.3 - z) / 0.2, 0, 1)
+        N = head.N + (ball - head.N) * k[:, None]
+        head.N = N / np.linalg.norm(N, axis=1)[:, None]
+        return head
+
+    def _even(self, part):
+        if self.d.even:
+            N = soften(part, part.N, self.d.even)
+            part.N = N / np.linalg.norm(N, axis=1)[:, None]
+        return part
+
     def sculpted(self):
         return [
-            mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), self.d.head_faces, 0.0095, mirror=True),
-            mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), 4200, 0.0095),
+            self._calm(self._even(mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), self.d.head_faces, 0.0095, mirror=True, feel=self.d.feel))),
+            self._even(mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), self.d.body_faces, 0.0095, feel=self.d.feel)),
         ]

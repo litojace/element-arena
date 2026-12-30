@@ -4,7 +4,8 @@ import { model, picture } from "./assets";
 import { figure } from "./designs/figure";
 import { DESIGN_LOOKS, type DesignName } from "./designs/looks";
 import { type ClipName, heroModel } from "./hero/model";
-import type { Eyes, Mouth } from "./hero/face";
+import type { Eyes } from "./hero/face";
+import type { Mouth } from "./hero/mouth";
 import { LOOKS, type Version } from "./hero/look";
 import { Pipeline } from "./render/pipeline";
 import { lightRig } from "./render/toon";
@@ -24,7 +25,7 @@ const sun = new THREE.DirectionalLight("#fff6e6", 2.7);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.radius = 4;
-sun.shadow.normalBias = 0.02;
+sun.shadow.normalBias = 0.034;
 Object.assign(sun.shadow.camera, {
   left: -1.4,
   right: 1.4,
@@ -99,7 +100,7 @@ Object.assign(window, {
       a.play();
       mixer.setTime(at);
     }
-    hero.face.show(o.eyes ?? "open", o.mouth ?? "smile");
+    hero.face.show(o.eyes ?? "open", o.mouth ?? "rest");
     hero.face.update(1); // settled
     if (o.lids !== undefined) hero.face.shut(o.lids);
     const [yaw, pitch] = viewOf(view).map((d) => (d * Math.PI) / 180) as [

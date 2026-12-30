@@ -47,14 +47,14 @@ const MOUTHS = {
   pilot: `${open("M-66 -26Q-20 -34 30 -56Q58 -68 78 -86Q88 -20 50 14Q14 42 -24 22Q-54 6 -66 -26Z", `<path d="M-80 -34Q20 -44 84 -98L80 -52Q30 -8 -70 -6Z" fill="#fffaf0"/><ellipse cx="22" cy="30" rx="42" ry="22" fill="#ff8c9b"/>`)}${lip("M70 -96Q84 -92 92 -78", 8)}`,
 };
 const SIZE = 512;
-/** One drawing for all four columns, or a drawing for each. */
+/** One drawing for all four columns, or a drawing for each cell. */
 type Row = [string | string[], Box];
 const face = (name: string, right: Row, left: Row, mouth: Row) =>
   sheet(
     `design_${name}-face.png`,
     [right, left, mouth].flatMap(([d, box]) =>
-      Array.from({ length: 4 }, (_, i) =>
-        cell(typeof d === "string" ? d : d[i]!, box, SIZE),
+      (typeof d === "string" ? Array<string>(4).fill(d) : d).map((one) =>
+        cell(one, box, SIZE),
       ),
     ),
     SIZE,

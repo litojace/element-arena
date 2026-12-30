@@ -12,7 +12,7 @@ export class Daylight {
     const s = this.sun.shadow;
     this.sun.castShadow = true;
     s.radius = 3.2;
-    s.normalBias = 0.028;
+    s.normalBias = 0.036;
     s.bias = -0.0004;
     Object.assign(s.camera, { left: -REACH, right: REACH, top: REACH, bottom: -REACH, near: 1, far: 34 });
     this.sharpness(2048);
