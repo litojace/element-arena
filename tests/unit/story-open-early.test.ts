@@ -15,6 +15,7 @@ vi.mock("../../apps/client/src/app/app-state", () => app);
 const screens = vi.hoisted(() => ({ loadStoryScreens: vi.fn() }));
 vi.mock("../../apps/client/src/story/load-screens", () => screens);
 import { refreshFinishedChapters } from "../../apps/client/src/app/story-finished-wiring";
+import { myStory, onMyStory } from "../../apps/client/src/story/my-story";
 import { storyScreensAllowed } from "../../apps/client/src/story/story-flag";
 
 const STATE: StoryState = {
@@ -57,6 +58,16 @@ describe("an admin account", () => {
     await asked;
     expect(storyScreensAllowed()).toBe(true);
     expect(screens.loadStoryScreens).toHaveBeenCalledTimes(1);
+  });
+
+  it("has it on the Lobby's card too, told once its screens may open", async () => {
+    const told: boolean[] = [];
+    onMyStory(() => told.push(storyScreensAllowed()));
+    await signIn("boss", true);
+    expect(myStory()).toEqual(STATE);
+    await signIn(null);
+    expect(myStory()).toBeUndefined();
+    expect(told).toEqual([true, false]);
   });
 
   it("gets nothing on a no, a broken answer or no answer", async () => {
