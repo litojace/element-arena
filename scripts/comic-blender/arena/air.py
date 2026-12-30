@@ -10,7 +10,7 @@ _day = replace(VALE["mid"], near=8.0, far=34.0, least=0.08, most=0.44)
 AIR = {
     "day": _day,
     "crowd": replace(_day, least=0.12, pen=0.7),
-    "late": Air(haze="#e8a58c", near=8.0, far=34.0, least=0.06, most=0.40, lift="#0c0408", warm="#ffe9d2", sun=(0.24, 0.11, 0.01), shade=(0.02, 0.0, 0.06), pen=0.85, rich=0.98),
+    "late": Air(haze="#d9b0b4", near=8.0, far=34.0, least=0.08, most=0.42, lift="#0c0408", warm="#fff0dc", sun=(0.18, 0.11, 0.03), shade=(0.02, 0.0, 0.06), pen=0.85, rich=0.86),
     "night": Air(haze="#3d4b80", near=8.0, far=34.0, least=0.06, most=0.46, lift="#04040c", warm="#eef0ff", sun=(0.05, 0.07, 0.15), shade=(0.0, 0.0, 0.05), pen=0.85, rich=1.05, ink=(0.040, 0.030, 0.065)),
 }
 SETTLE = {}
