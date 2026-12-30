@@ -47,7 +47,7 @@ the end card.
 | `reel.ts`, `reels.ts`     | What a Reel is; the Reels                            |
 | `edit-list.ts`            | Which tick each frame shows, and how                 |
 | `camera.ts`, `upright.ts` | Both fighters large and in the picture; the page     |
-| `hero-bar.ts`             | The hero's health bar in green                       |
+| `film-patches.ts`         | The hero's bar in green; combo words left out        |
 | `dump.ts`                 | Plays the round again and saves it                   |
 | `record.spec.ts`          | Films it in the real client                          |
 | `overlay.ts`              | What lies over each frame, as numbers                |
@@ -56,3 +56,7 @@ the end card.
 | `sound.spec.ts`, `cut.ts` | The sound; the finished file                         |
 
 A held frame and a rewind are silent but for the song, which never breaks.
+
+`noComboWords` leaves the game's own combo words ("TIMELOCKED COMBO!") out of the
+picture where they lie across the moment a Reel tells ("How did the sloth win?").
+The match, its damage and its result stay as played.

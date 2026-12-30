@@ -53,8 +53,13 @@ export type Reel = {
   logoSide?: "right";
   /** The end card starts here and lasts to the Reel's end. */
   endCard: number;
-  /** World units across the picture: at the film's start and at its end. */
-  camera: { wide: number; close: number };
+  /** World units across the picture, at the film's start and at its end;
+   * `middle` is how far down the fighters stand (px): higher up when they
+   * fight by the court's far wall, so less of it shows. */
+  camera: { wide: number; close: number; middle?: number };
+  /** Leaves the game's own combo words ("TIMELOCKED COMBO!") out of the film,
+   * where they lie across the moment it tells. The fight stays as played. */
+  noComboWords?: true;
   /** Between two ticks the camera looks this far right (px; left below 0), so
    * the game's own words beside a fighter are whole. */
   lean?: { from: number; to: number; px: number };

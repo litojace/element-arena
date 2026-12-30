@@ -17,7 +17,7 @@ import { openFight } from "../launch-reel/open-fight";
 import { LOADS, dealAgain, stopClockAfter } from "../reels-2-0/repeatable";
 import { filmed, leaning, underEndCard } from "./camera";
 import { playedRuns, shownFrames } from "./edit-list";
-import { heroBar } from "./hero-bar";
+import { filmPatches } from "./film-patches";
 import { FPS, OPENS_ON, OUT, WARM_UP } from "./plan";
 import { reelOf } from "./reels";
 import { ownWidth, turnUpright } from "./upright";
@@ -34,7 +34,7 @@ test(`film ${name} ${part}/${parts}`, async ({ browser }) => {
     page: OPENS_ON,
     seen: OPENS_ON.width,
     // The whole page is the picture, and 1.2 keeps names inside the page.
-    patches: heroBar,
+    patches: filmPatches(reel),
     out: OUT,
   });
   try {

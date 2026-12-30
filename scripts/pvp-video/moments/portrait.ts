@@ -7,13 +7,12 @@
 type Spot = { x: number; y: number };
 
 /** World units kept round the fighters: bodies, and names and bars above. */
-const ROOM = { side: 55, top: 95, bottom: 40 };
+export const ROOM = { side: 55, top: 95, bottom: 40 };
 /** The part of the picture they stay in, clear of words and buttons: its
  * height against the picture's width. */
 const FREE_HEIGHT = 1130 / 1080;
 
-/** What holds both: its middle, how wide the picture is then, and the sides
- * that must be in it. */
+/** What holds both: its middle, and how wide the picture is then. */
 export function holds(spots: Spot[]) {
   const xs = spots.map((s) => s.x),
     ys = spots.map((s) => s.y);
@@ -25,7 +24,5 @@ export function holds(spots: Spot[]) {
     x: (left + right) / 2,
     y: (top + foot) / 2,
     wide: Math.max(right - left, (foot - top) / FREE_HEIGHT),
-    left,
-    right,
   };
 }

@@ -1,5 +1,6 @@
 /** The moment Reels' edit, camera, words and count
  * (scripts/instagram/moment-reels/README.md), and what each Reel must hold. */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   filmed,
@@ -15,6 +16,7 @@ import {
   shownFrames,
 } from "../../scripts/instagram/moment-reels/edit-list";
 import { endCard } from "../../scripts/instagram/moment-reels/end-card";
+import { filmPatches } from "../../scripts/instagram/moment-reels/film-patches";
 import {
   overlays,
   secondsOf,
@@ -182,6 +184,22 @@ describe("the camera", () => {
     expect(() =>
       filmed(where, 40, [[0, 500]], { wide: 460, close: 340 }, WHOLE),
     ).toThrow("past the film");
+  });
+});
+
+describe("the client's patches for a film", () => {
+  it("find their line in the client, and drop combo words only when asked", () => {
+    const patches = filmPatches({ ...reel, noComboWords: true });
+    for (const [file, edits] of Object.entries(patches))
+      for (const [from, , what] of edits)
+        expect(
+          readFileSync(`apps/client/src/${file}`, "utf8").split(from),
+          what,
+        ).toHaveLength(2);
+    const { noComboWords: _, ...plain } = reel;
+    expect(Object.keys(filmPatches(plain))).toHaveLength(
+      Object.keys(patches).length - 1,
+    );
   });
 });
 

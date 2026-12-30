@@ -6,10 +6,11 @@
  */
 import type { Spot } from "../../app-store/preview/battle-sim";
 import type { Shot } from "../../app-store/preview/director";
-import { holds } from "../../pvp-video/moments/portrait";
+import { ROOM, holds } from "../../pvp-video/moments/portrait";
 import { FPS, PICTURE } from "./plan";
+import type { Reel } from "./reel";
 
-/** The part of the picture they stay in: its middle, px down. */
+/** The middle of the part they stay in, px down, unless the Reel says. */
 const FREE_MIDDLE = 1040;
 /** The painted world, top and foot, in world units (arena-courts.ts): past it
  * there is nothing to see. */
@@ -19,8 +20,11 @@ const WORLD = { top: -280, bottom: 1180 };
 const END_LOWER = 230;
 const END_MOVES = 0.8;
 /** Seconds each way the camera's place and its width are averaged over. */
-const MOVES = 0.4;
-const ZOOMS = 0.5;
+const MOVES = 0.3;
+const ZOOMS = 0.3;
+/** Kept each side of a fighter's middle (px): half its name, which never
+ * shrinks, and a little air. */
+const NAME = 110;
 /** Seconds a lean takes to come and to go. */
 const LEANS = 0.6;
 
@@ -48,7 +52,7 @@ function smooth(list: number[], seconds: number) {
  */
 export function track(
   where: Spot[][],
-  { wide, close }: { wide: number; close: number },
+  { wide, close, middle = FREE_MIDDLE }: Reel["camera"],
   whole: number,
 ): Shot[] {
   const raw = where.map(holds);
@@ -61,9 +65,14 @@ export function track(
     MOVES,
   );
   // From where the camera really is: on a dash it comes a moment late.
-  const least = raw.map((r, i) =>
-    Math.max(r.wide, 2 * (x[i] - r.left), 2 * (r.right - x[i])),
-  );
+  const least = raw.map((r, i) => {
+    const aside = Math.max(...where[i].map((s) => Math.abs(s.x - x[i])));
+    return Math.max(
+      r.wide,
+      2 * (aside + ROOM.side),
+      (2 * aside) / (1 - (2 * NAME) / PICTURE.width),
+    );
+  });
   // As far as the average reaches, so it never falls below what is needed.
   const look = Math.round(ZOOMS * FPS);
   const widths = smooth(
@@ -78,10 +87,10 @@ export function track(
   return widths.map((w, i) => {
     const scale = w / PICTURE.width;
     const half = (PICTURE.height * scale) / 2;
-    const middle = y[i] - (FREE_MIDDLE - PICTURE.height / 2) * scale;
+    const centre = y[i] - (middle - PICTURE.height / 2) * scale;
     return {
       x: x[i],
-      y: Math.max(WORLD.top + half, Math.min(WORLD.bottom - half, middle)),
+      y: Math.max(WORLD.top + half, Math.min(WORLD.bottom - half, centre)),
       z: whole / w,
     };
   });
@@ -96,7 +105,7 @@ export function filmed(
   where: Spot[][],
   lead: number,
   runs: [from: number, to: number][],
-  { wide, close }: { wide: number; close: number },
+  { wide, close, middle = FREE_MIDDLE }: Reel["camera"],
   whole: number,
 ): Shot[] {
   const shown = runs.reduce((sum, [from, to]) => sum + to - from, 0);
@@ -106,7 +115,11 @@ export function filmed(
   for (const [i, [from, to]] of runs.entries()) {
     const run = track(
       where.slice(lead + from, lead + to),
-      { wide: widthAt(done), close: widthAt((done += to - from)) },
+      {
+        wide: widthAt(done),
+        close: widthAt((done += to - from)),
+        middle,
+      },
       whole,
     );
     while (shots.length < lead + from) shots.push(shots.at(-1) ?? run[0]);
