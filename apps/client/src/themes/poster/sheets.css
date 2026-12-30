@@ -145,15 +145,6 @@
     inset 0 0 0 3px #3ee07a,
     5px 5px 0 rgba(0, 0, 0, 0.4);
 }
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-rites
-  .spire-blessings
-  .raid-rite-copy
-  > b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-}
 /* The rest of the rites sheet, from the UI-overhaul session's block: the
    heading at Anton's one weight, the kicker in the element colour, the
    timer and the boxes as square ink blocks. The shade over the arena stays
