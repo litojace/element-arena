@@ -11,6 +11,7 @@ SWIRL = (  # each: the way it bends from the crown's middle, its thickness
     ("tuftC", ((-0.045, 0.03, -0.05), (-0.075, 0.03, 0.01), (-0.12, 0.03, 0.04), (-0.165, 0.03, 0.035)), 0.044),
 )
 
+
 def _lock(name, points, r):
     """A plump lock: fullest a third of the way up, drawn in to a soft round point."""
     line = mesh.smooth_line(np.array(points, float), 7, closed=False)
@@ -38,7 +39,7 @@ def _fluff(sh, name, side, across=31, along=11):
     part = mesh.grid(name, np.array(V), across, along, loc=np.array(loc))
     part.F = mesh._facing(part.V, part.F, np.array(N))
     own = mesh.smooth_normals(part.V, part.F)
-    risen = np.clip(part.loc[:, :1] * 1.6 - 0.3, 0, 1)  # lit as the cheek where it starts
+    risen = 0.3 * np.clip(part.loc[:, :1] * 1.6 - 0.3, 0, 1)  # lit as the cheek: its tips never flash in the shade behind
     part.N = np.array(N) * (1 - risen) + own * risen
     part.N /= np.linalg.norm(part.N, axis=1, keepdims=True)
     return part

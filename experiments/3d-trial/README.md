@@ -59,6 +59,31 @@ node tools/gaze-check.mjs a                    # his face stays level in play (a
 node tools/turn.mjs t.png anime run:0.13      # every 15 degrees, level and from above, in any clip
 ```
 
+### The rule for every champion in 3D: profile first
+
+The 2D drawing gives the front only. An eye laid on a curved face from that
+drawing bulges in profile, as Voltkit's first ones did (the owner, 29 Dec 2026:
+"chắc là do làm theo mẫu 2D nên mẫu 3D m chưa cân nhắc tới hóc mắt ha"). So
+before modeling, plan from the side and the three-quarter view:
+
+1. **Eye sockets.** A shallow hollow in the head, the eye seated in it, lid and
+   brow above, cheek below. From 30 to 45 degrees some face shows beyond the far
+   eye, so the eye is never his outline; past the side the cheek hides it
+   (`Eye.temple`, `Shape._orbits` and `_temples`).
+2. **Muzzle and nose** stand in front of the eyes in profile.
+3. **Cheeks** are part of the head: fluff grows out of the curve, broad at its
+   root, soft at its tips (`coat._fluff`).
+4. **How each part attaches:** ears, arms, legs, tail, wings, and three soft
+   fingers and three toes (no thumb) that are grooves in the mitt, not lines on
+   a ball.
+5. **Light.** Flat anime tones show every dent, so the skin's normals are evened
+   (`Design.even`, `Head.calm`).
+6. **The mouth rests closed** and opens for a throw, a call, a hit or a cheer
+   (the owner, 29 Dec 2026). It closes before it changes shape
+   (`page/src/hero/mouth.ts`).
+
+Then look at the profile first, and at the front last: `tools/turn.mjs`.
+
 The budget is about 37,000 triangles for a fighter's body, what B has. The owner
 played the page with B on a Galaxy S26 Ultra and found it smooth (29 Dec 2026);
 that is a top phone and says nothing about a mid-range one, and the four designs
@@ -68,7 +93,7 @@ hairy part of the body again for every layer, on top of that:
 | Design         | Body   | Hair, drawn every frame |
 | -------------- | ------ | ----------------------- |
 | 1 Mochi        | 31,124 | none                    |
-| 2 Anime        | 34,068 | none                    |
+| 2 Anime        | 36,968 | none                    |
 | 3 Plush        | 34,170 | 347,264 (16 layers)     |
 | 4 Little pilot | 36,960 | 90,064 (26 layers)      |
 
