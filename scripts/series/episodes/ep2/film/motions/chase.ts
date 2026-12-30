@@ -28,7 +28,6 @@ import { bagStays } from "../../shots/bag-stays";
 import { lobbedNut, NUT_FLIES, nutOverThem, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
-import { SHOUTS_NO } from "../../shots/spark";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, since, trucked, walks, winksAt } from "../moves";
 
@@ -482,7 +481,7 @@ const overThemAll: Motion = {
   // Voltkit's eyes go with it, up and over.
   who: ({ t }) => ({
     voltkit: {
-      ...{ mood: "worried", afraid: true, mouth: SHOUTS_NO },
+      ...{ mood: "worried", afraid: true, mouth: "shout" },
       ...{ stares: true, gaze: since(NUT_IN_SIGHT, t) },
       // (Its head goes down between its shoulders as it passes over.)
       act(s) {

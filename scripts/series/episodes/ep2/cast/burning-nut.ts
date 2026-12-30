@@ -23,7 +23,7 @@ const STANDS = { wide: 27, tall: 56 } as const,
   HALO = 62,
   HEART = { off: 9, reach: 24 } as const;
 /** Seconds its flame needs to stream. */
-const LEAVES_PAW = 0.12;
+const LEAVES_PAW = 0.05;
 /** In cm, on what it flies over. */
 const SHADOW = [24, 17] as const;
 /** What it throws on whatever it flies over. */
@@ -126,15 +126,14 @@ export async function paintBurningNut() {
         ...{ x: 0, y: 0, t, turn: inRadians(leans) },
         ...{ wide: STANDS.wide * caught, tall: STANDS.tall * caught },
       });
-    // (Off the paw, the flame it had there goes over into the one it trails.)
+    // (Off the paw, the flame it had there shrinks into the one it trails: two
+    // that fade into each other show two edges.)
     else if (flies.since < LEAVES_PAW) {
       const left = 1 - flies.since / LEAVES_PAW;
-      c.globalAlpha = left;
       coals.tail(c, {
-        ...{ x: 0, y: 0, t, turn: back, wide: STANDS.wide },
-        tall: STANDS.tall * (1.3 - 0.3 * left),
+        ...{ x: 0, y: 0, t, turn: back },
+        ...{ wide: STANDS.wide * left, tall: STANDS.tall * left },
       });
-      c.globalAlpha = 1;
     }
     // White-hot round the nut: light over the flame, so its edge melts there.
     const off = flies ? 0 : HEART.off,

@@ -57,6 +57,11 @@ const TILTS = { from: 0.35, to: 0.75, by: 200, left: 175 } as const;
 /** Next to the fire the lamps are nothing. */
 const LAMPS_LEFT = 0.38;
 
+/** From under it as it lands: how many clouds, how wide each, how far out. */
+const FLOUR_RING = {
+  ...{ puffs: 9, wide: [0.34, 0.26, 0.4], lasts: 0.42 },
+  reach: [0.32, 0.62],
+} as const;
 /** Seconds after the bang: it looks at the paw the spoon was in, then up. */
 const ITS_PAW = { looks: 1.16, up: 1.41 } as const;
 function cindrakeAt(age: number): Actor {
@@ -70,7 +75,7 @@ function cindrakeAt(age: number): Actor {
     looks = ease(age, ITS_PAW.looks, ITS_PAW.looks + 0.14),
     looksUp = ease(age, ITS_PAW.up, ITS_PAW.up + 0.14);
   return {
-    ...{ id: "cindrake", mood: "surprised", spoon: undefined },
+    ...{ id: "cindrake", mood: "surprised", afraid: true, spoon: undefined },
     facing: age < turns ? "left" : "down",
     mouth: "small",
     at: {
@@ -120,9 +125,19 @@ const slam: KitchenShot = {
   faces: {
     cindrake: [
       { from: 0, mood: "determined" },
-      { from: GOES_OFF, mood: "surprised" },
-      { from: GOES_OFF + ITS_PAW.looks, mood: "surprised", gaze: "down-right" },
-      { from: GOES_OFF + ITS_PAW.up, mood: "surprised", gaze: "up" },
+      { from: GOES_OFF, mood: "surprised", afraid: true },
+      {
+        from: GOES_OFF + ITS_PAW.looks,
+        mood: "surprised",
+        afraid: true,
+        gaze: "down-right",
+      },
+      {
+        from: GOES_OFF + ITS_PAW.up,
+        mood: "surprised",
+        afraid: true,
+        gaze: "up",
+      },
     ],
     voltkit: [{ from: 0, mood: "surprised" }],
   },
@@ -179,10 +194,24 @@ const slam: KitchenShot = {
     // A ring of flour from under it where it hits the floor.
     const { to, takes } = OFF_THE_BENCH,
       down = t - GOES_OFF - takes + 0.02;
-    for (const side of [-1, 1])
-      poof(c, lens, { x: to.x, y: to.y - 0.46 * side, up: 0.03 }, down, {
-        ...{ wide: 0.42, lasts: 0.5 },
-      });
+    c.save();
+    // (Soft: fine flour, no lumps.)
+    c.filter = "blur(9px)";
+    for (let i = 0; i < FLOUR_RING.puffs; i++) {
+      // (On its near side and beside it: what flies up behind it is hidden.)
+      const way = Math.PI * (i / (FLOUR_RING.puffs - 1) - 0.5) * 1.15,
+        out = mix(...FLOUR_RING.reach, ease(down, 0, FLOUR_RING.lasts));
+      poof(
+        ...([c, lens] as const),
+        {
+          ...{ x: to.x + 0.55 * out * Math.cos(way), up: 0.02 },
+          y: to.y + out * Math.sin(way),
+        },
+        down,
+        { wide: FLOUR_RING.wide[i % 3], lasts: FLOUR_RING.lasts },
+      );
+    }
+    c.restore();
     blast.draw(c, lens, MOUTH, t - GOES_OFF);
   },
 };
@@ -202,7 +231,7 @@ function voltkitAt(age: number, hit: number): Actor {
     };
   return {
     ...{ ...still, at: flown(VOLTKIT_FLIES, hit) },
-    ...{ arms: both(FRONT.up), tail: TAILS.stiff },
+    ...{ mouth: "shout", arms: both(FRONT.up), tail: TAILS.stiff },
     act(s) {
       s.squash(1 - 0.1 * long, 1 + 0.13 * long);
       s.spin(0.9 * hit);

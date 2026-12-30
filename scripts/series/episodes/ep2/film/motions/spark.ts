@@ -22,7 +22,6 @@ import {
   ORB_CHARGED,
   OUT_OF_THE_WAY,
   SHOOTS_FROM,
-  SHOUTS_NO,
   TAIL_CHARGED,
 } from "../../shots/spark";
 import type { Motion } from "../motion";
@@ -93,9 +92,8 @@ export const sparkDart: Motion = {
           ),
         },
         stares: true,
-        ...(t < SEES ? {} : { mood: "surprised" as const, afraid: false }),
         // "NO!", with no word of it heard; then it hopes; then it sees.
-        mouth: t < SHOUTS.from ? "small" : t < SHOUTS.to ? SHOUTS_NO : "small",
+        mouth: t >= SHOUTS.from && t < SHOUTS.to ? "shout" : "small",
         gaze: t < LEAVES ? undefined : t < SEES ? "up-left" : "left",
         arms: both(
           {
@@ -210,7 +208,7 @@ export const sparkDart: Motion = {
   },
   faces: {
     voltkit: [
-      { mood: "worried", afraid: true, gaze: "up-left" },
+      { mood: "surprised", gaze: "up-left" },
       { mood: "surprised", gaze: "left" },
     ],
     cindrake: [GLARES, { mood: "surprised" }],

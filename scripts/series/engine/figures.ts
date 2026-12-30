@@ -294,7 +294,9 @@ export async function createFigures(
   };
   /** The head's picture with the mouth it makes in that pose. */
   const headWith = (id: CharacterId, pose: FigurePose) => {
-    const { facing, mood } = pose;
+    const { facing } = pose,
+      // (Whoever is afraid holds its mouth so, whatever its eyes do.)
+      mood = pose.afraid ? "worried" : pose.mood;
     const speak = (form: MouthForm) =>
       speakers.get(id)!.speak(textures(), id, facing, form);
     if (typeof pose.mouth !== "string") return speak(pose.mouth.form);

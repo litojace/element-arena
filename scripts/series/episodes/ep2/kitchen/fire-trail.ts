@@ -11,7 +11,7 @@ import { lands, type Lens, type Place } from "./lens";
 /** Seconds a bit burns; how many bits; half as wide as the fire is at its
  *  thickest, and how fast it rises, in units; the steps its heat goes in, as
  *  the game paints it. */
-const TRAIL = {
+export const TRAIL = {
   ...{ lasts: 0.32, bits: 28, half: 0.15, rises: 0.5, tones: 5 },
 } as const;
 const cloud = cloudTile(83);
@@ -79,7 +79,7 @@ export function paintFireTrail(
         u = mix(a.u, b.u, along);
         r = half;
       }
-      if (best < -0.7) return undefined;
+      if (best < -0.4) return undefined;
       // (They stay where they are in the picture: the thing flies out of them.)
       const down = ((px * wayX + py * wayY) / far) * grain * 0.34 - t * 60,
         over = ((py * wayX - px * wayY) / far) * grain,
