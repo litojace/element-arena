@@ -41,6 +41,13 @@ export type Counter = { label: string; ticks: number[] };
 /** One small mark on a spot of the court, from a tick to another. */
 export type Mark = { x: number; y: number; from: number; to: number };
 
+/** A narrator: a recorded take (OUT/voice/<take>.mp3), and where each of its
+ * lines goes. `text` is what is said, for whoever reads this. */
+export type Voice = {
+  take: string;
+  lines: { text: string; take: [from: number, to: number]; at: number }[];
+};
+
 export type Reel = {
   take: Take;
   edit: Piece[];
@@ -63,6 +70,7 @@ export type Reel = {
   /** Between two ticks the camera looks this far right (px; left below 0), so
    * the game's own words beside a fighter are whole. */
   lean?: { from: number; to: number; px: number };
+  voice?: Voice;
   /** The song, and the second of it the Reel starts on. */
   song: { track: "pvp" | "pvp-alt" | "lobby"; from: number };
 };

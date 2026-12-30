@@ -30,6 +30,7 @@ import {
 } from "../../scripts/instagram/moment-reels/plan";
 import { captionTop } from "../../scripts/instagram/moment-reels/page";
 import { REELS, reelOf } from "../../scripts/instagram/moment-reels/reels";
+import { saidBy, voiceGraph } from "../../scripts/instagram/moment-reels/voice";
 import { KEEP } from "../../scripts/instagram/reel-page";
 import type { Reel } from "../../scripts/instagram/moment-reels/reel";
 
@@ -203,6 +204,47 @@ describe("the client's patches for a film", () => {
     expect(Object.keys(filmPatches(plain))).toHaveLength(
       Object.keys(patches).length - 1,
     );
+  });
+});
+
+describe("the narrator", () => {
+  const voiced = Object.entries(REELS).flatMap(([name, { voice, endCard }]) =>
+    voice ? [{ name, voice, endCard }] : [],
+  );
+  it.each(voiced)(
+    "$name: one line at a time",
+    ({ voice: { lines }, endCard }) => {
+      lines.forEach((line, i) => {
+        const [from, to] = line.take;
+        expect(to, line.text).toBeGreaterThan(from);
+        expect(from, line.text).toBeGreaterThanOrEqual(
+          lines[i - 1]?.take[1] ?? 0,
+        );
+        expect(line.at, line.text).toBeGreaterThanOrEqual(
+          i ? saidBy(lines[i - 1]!) : 0,
+        );
+      });
+      // The last word is out as the end card comes, before the fade.
+      expect(saidBy(lines.at(-1)!)).toBeLessThan(endCard + 0.5);
+    },
+  );
+  it("is laid at its seconds, over a game that steps back", () => {
+    const graph = voiceGraph(
+      {
+        take: "x",
+        lines: [
+          { text: "a", take: [0, 1], at: 0.5 },
+          { text: "b", take: [2, 4], at: 7.25 },
+        ],
+      },
+      { game: -3, voice: 2 },
+    );
+    expect(graph).toContain("atrim=0:1,");
+    expect(graph).toContain("adelay=500:all=1[l0]");
+    expect(graph).toContain(
+      "afade=t=out:st=1.970:d=0.03,adelay=7250:all=1[l1]",
+    );
+    expect(graph).toContain("[game][key]sidechaincompress");
   });
 });
 

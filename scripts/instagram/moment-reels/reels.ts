@@ -39,6 +39,19 @@ export const REELS: Record<string, Reel> = {
     endCard: 20.3,
     noComboWords: true,
     camera: { wide: 330, close: 270 },
+    voice: {
+      take: "hank-sloth",
+      lines: [
+        { text: "How did the sloth win?", take: [0.05, 1.9], at: 0.2 },
+        { text: "Let us go back.", take: [2.5, 3.75], at: 3.1 },
+        { text: "The rabbit is attacking.", take: [4.25, 5.8], at: 7.9 },
+        { text: "The sloth... is gardening.", take: [5.98, 8.05], at: 9.6 },
+        { text: "It has grown a flower.", take: [8.28, 9.85], at: 12 },
+        { text: "Remember the flower.", take: [10.02, 11.6], at: 13.9 },
+        { text: "They trade places.", take: [11.78, 13.3], at: 16.95 },
+        { text: "Nature is beautiful.", take: [13.45, 15.2], at: 18.6 },
+      ],
+    },
     song: { track: "pvp-alt", from: 0 },
   },
   // "Goodbye, goodbye": it keeps leaving, and the lemur keeps pulling it back.
@@ -75,6 +88,25 @@ export const REELS: Record<string, Reel> = {
     logoSide: "right",
     endCard: 20.5,
     camera: { wide: 380, close: 290, middle: 1080 },
+    voice: {
+      take: "hank-goodbye",
+      lines: [
+        {
+          text: "Here we see a traveler, just trying to say goodbye.",
+          take: [0, 3.6],
+          at: 0.1,
+        },
+        { text: "It does not go well.", take: [4.15, 5.8], at: 4 },
+        {
+          text: "A second goodbye. From much farther away.",
+          take: [6.4, 9.4],
+          at: 9,
+        },
+        { text: "Also no.", take: [9.85, 11.1], at: 12.5 },
+        { text: "Fine.", take: [12.2, 13.35], at: 14.3 },
+        { text: "Goodbye.", take: [13.5, 14.5], at: 18.7 },
+      ],
+    },
     song: { track: "pvp-alt", from: 0 },
   },
   // "You're the ref": the film stops with both nearly out, goes back, and lets
@@ -111,6 +143,15 @@ export const REELS: Record<string, Reel> = {
     logoUntil: 1.4,
     endCard: 21.8,
     camera: { wide: 330, close: 270, middle: 960 },
+    voice: {
+      take: "sam-ref",
+      lines: [
+        { text: "Who falls first?!", take: [0, 1.35], at: 0.2 },
+        { text: "Fifteen seconds earlier...", take: [1.45, 3.5], at: 1.9 },
+        { text: "Final call, ref!", take: [3.56, 4.75], at: 17.75 },
+        { text: "Won, with TWO health!", take: [4.8, 6.84], at: 19.9 },
+      ],
+    },
     song: { track: "pvp", from: 0 },
   },
 };

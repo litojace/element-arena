@@ -8,7 +8,7 @@ import { run } from "./reel-page";
 const SOUND = { fade: 2, lufs: -14, peak: -1.5 };
 
 /** The loudness of `wav` after `chain`, in LUFS. */
-function loudness(wav: string, chain: string) {
+export function loudness(wav: string, chain = "anull") {
   // prettier-ignore
   const log = run("sh", ["-c", `ffmpeg -hide_banner -nostats -i ${wav} -af "${chain},ebur128=framelog=quiet" -f null - 2>&1`]);
   const found = [...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1);

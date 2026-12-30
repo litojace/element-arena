@@ -54,6 +54,12 @@ the end card.
 | `page.ts`, `end-card.ts`  | How that looks                                       |
 | `clear.ts`, `draw.ts`     | Draws the frames, and checks nothing covers fighters |
 | `sound.spec.ts`, `cut.ts` | The sound; the finished file                         |
+| `voice.ts`                | The narrator over the sound                          |
+
+`voice` puts a recorded take's lines on the film's clock; the take is
+`$REEL_OUT/voice/<take>.mp3`. A Reel has to work without sound, so a line never
+says what the picture and its words don't, and never the result early.
+`cut.ts <reel> instagram plain` makes the same film without the narrator.
 
 A held frame and a rewind are silent but for the song, which never breaks.
 
