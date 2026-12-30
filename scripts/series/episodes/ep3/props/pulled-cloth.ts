@@ -1,5 +1,5 @@
 /** Cloth on somebody's back that something pulls at: drawn out to one small
- *  point where it sticks, with folds that run together there. In cm from their
+ *  pinch where it sticks, with folds that run together there. In cm from their
  *  feet, on their own sheet. */
 import type { DrawsOn } from "../cast/roof-actors";
 import { penAt, type OnSheet } from "./on-sheet";
@@ -12,9 +12,13 @@ export interface PulledCloth {
 /** Voltkit's coat: its own light, its shade, and its line. */
 const COLORS = { lit: "#f6c544", shade: "#b87d1c", line: "#5e3d12" } as const,
   LINE = 0.95,
-  /** How blunt the point is, in cm; and how far its edges sag inward. */
-  POINT = 1.3,
+  /** How wide it is where it is pinched, in cm; and how far its edges sag
+   *  inward. */
+  POINT = 0.9,
   SAGS = 0.34;
+/** What is pressed flat on the thing that holds it, past the pinch: a small
+ *  round flap, half as long and half as high, and the crease in it. */
+const FLAP = { long: 1.9, high: 2.1, crease: 1.7 } as const;
 /** Folds, as shares of the way from the upper edge to the lower. */
 const FOLDS = [0.3, 0.58, 0.8] as const;
 
@@ -51,8 +55,6 @@ export const pulledCloth =
     whole.closePath();
     edge(edges, above, -down);
     edge(edges, below, down);
-    edges.moveTo(to.x, -to.up - POINT);
-    edges.lineTo(to.x, -to.up + POINT);
     for (const k of FOLDS) {
       const start = between(above, below, k),
         near = between(start, to, 0.16);
@@ -60,6 +62,14 @@ export const pulledCloth =
       const end = between(start, to, 0.86);
       folds.lineTo(end.x, -end.up);
     }
+    const away = Math.sign(to.x - middle.x),
+      flap = new Path2D();
+    flap.ellipse(
+      ...([to.x + away * FLAP.long * 0.8, -to.up] as const),
+      ...([FLAP.long, FLAP.high, 0, 0, Math.PI * 2] as const),
+    );
+    folds.moveTo(to.x - away * 0.6, -to.up);
+    folds.lineTo(to.x + away * FLAP.crease, -to.up + 0.3);
     c.save();
     penAt(c, p, { x: 0, up: 0 });
     c.lineCap = c.lineJoin = "round";
@@ -69,7 +79,12 @@ export const pulledCloth =
     );
     light.addColorStop(0, COLORS.lit);
     light.addColorStop(1, COLORS.shade);
+    // (Its line first, so that flap and cloth are one piece.)
+    c.strokeStyle = COLORS.line;
+    c.lineWidth = LINE * 2;
+    c.stroke(flap);
     c.fillStyle = light;
+    c.fill(flap);
     c.fill(whole);
     c.strokeStyle = COLORS.shade;
     c.lineWidth = LINE * 0.8;

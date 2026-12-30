@@ -26,7 +26,10 @@ export const swungTail = (
 ): CoilTail => ({
   ...tail,
   spine: tail.spine.map(([x, y, half], i) => {
-    const k = (i / (tail.spine.length - 1) / HOLDS_AT) ** GIVES;
+    const last = tail.spine.length - 1,
+      // (From the last of it that lies on the floor.)
+      from = Math.max(0, (tail.lies ?? 0) - 1),
+      k = Math.max(0, (i - from) / (last * HOLDS_AT - from)) ** GIVES;
     return [x + (right * k) / UNIT, y - (up * k) / UNIT, half] as const;
   }),
 });

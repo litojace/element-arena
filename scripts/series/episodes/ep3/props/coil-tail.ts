@@ -44,6 +44,9 @@ export interface CoilTail {
   /** Rings; about one for every 1.4 of its half width, or their copper runs
    *  together. */
   turns?: number;
+  /** So many points of its spine, from the root on, lie on the floor: they
+   *  neither turn with their owner's body nor swing with the rest. */
+  lies?: number;
   /** Its spark, between two spots; none for a tail at rest. */
   spark?: readonly [readonly [number, number], readonly [number, number]];
 }
@@ -104,7 +107,7 @@ export const isTrailing = (draw: DrawsOn) => trails.has(draw);
 /** The pen at its root, in the body's own art units. */
 function toRoot(
   { c, studio, p }: Parameters<DrawsOn>[0],
-  root: CoilTail["root"],
+  { root, lies }: Pick<CoilTail, "root" | "lies">,
 ) {
   const unit = studio.sizeOf(p) * BODY_ART_IN_RIG;
   if (root) c.translate(...onSheet(p, root));
@@ -112,7 +115,7 @@ function toRoot(
     const joint = studio.figures.joint(p.id, "tail"),
       at = placeOf(studio, p, joint);
     c.translate(at.x, at.y);
-    c.rotate(joint.turn + (p.turn ?? 0));
+    c.rotate((lies ? 0 : joint.turn) + (p.turn ?? 0));
   }
   c.scale(unit, unit);
 }
@@ -126,16 +129,13 @@ export interface Stuck {
 }
 /** Art units a cm. */
 const PER_CM = RIG_TALL / CM / BODY_ART_IN_RIG;
-export const stuckOn = (
-  { spine, root }: CoilTail,
-  things: readonly Stuck[],
-): DrawsOn =>
+export const stuckOn = (tail: CoilTail, things: readonly Stuck[]): DrawsOn =>
   trailing((on) => {
     const { c } = on;
     for (const { art, along, off: [right, down] = [0, 0], turn } of things) {
-      const [{ x, y }] = alongSpine(spine, 1, [along, along]);
+      const [{ x, y }] = alongSpine(tail.spine, 1, [along, along]);
       c.save();
-      toRoot(on, root);
+      toRoot(on, tail);
       c.translate(x + right, y + down);
       c.rotate((turn * Math.PI) / 180);
       c.scale(PER_CM, PER_CM);
@@ -143,11 +143,29 @@ export const stuckOn = (
       c.restore();
     }
   });
+/** Close under what lies on the floor, in art units: how thick and how soft. */
+const CONTACT = { wide: 5, soft: 5, dark: 0.55 } as const;
+function shadeUnder(
+  { c, studio, p }: Parameters<DrawsOn>[0],
+  { spine, lies = 0 }: CoilTail,
+) {
+  const line = new Path2D();
+  for (const [x, y, half] of spine.slice(0, lies)) line.lineTo(x, y + half);
+  c.save();
+  c.filter = `blur(${CONTACT.soft * studio.sizeOf(p) * BODY_ART_IN_RIG}px)`;
+  c.globalAlpha = CONTACT.dark;
+  c.strokeStyle = "#0d0720";
+  c.lineWidth = CONTACT.wide * 2;
+  c.lineCap = c.lineJoin = "round";
+  c.stroke(line);
+  c.restore();
+}
 /** On its owner's sheet: as `behind` or `before` of an Actor (`noTail`). */
 export const coilTail = (tail: CoilTail): DrawsOn =>
   trailing((on) => {
     on.c.save();
-    toRoot(on, tail.root);
+    toRoot(on, tail);
+    if (tail.lies) shadeUnder(on, tail);
     drawCoil(on.c, tail);
     on.c.restore();
   });
@@ -157,7 +175,7 @@ export const coilPast =
   (tail: CoilTail, flank: number): DrawsOn =>
   (on) => {
     on.c.save();
-    toRoot(on, tail.root);
+    toRoot(on, tail);
     on.c.beginPath();
     on.c.rect(-ALL_OF_IT, -ALL_OF_IT, ALL_OF_IT - flank, 2 * ALL_OF_IT);
     on.c.clip();

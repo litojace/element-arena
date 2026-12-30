@@ -3,18 +3,22 @@
  * clear: at rest, curious, and working with Voltkit stuck on it. Stills for
  * draw-coil.mts.
  */
+import { alive } from "../../../engine/acting";
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import type { FontUrls } from "../../../engine/fonts";
-import { hangingLegs, HIPS, type LegPose } from "../../../engine/legs";
+import { hangingLegs } from "../../../engine/legs";
 import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import type { Actor } from "../cast/roof-actors";
+import { HANGS_FOR, hangsByTheCoat, POST } from "../clips/hangs-by-the-coat";
+import { withLife } from "../clips/lives";
+import { withPaces } from "../clips/paces";
+import { swungTail } from "../clips/swinging";
 import {
   coilTail,
   stuckOn,
   type CoilTail,
   type Stuck,
 } from "../props/coil-tail";
-import { pulledCloth, type PulledCloth } from "../props/pulled-cloth";
 import { createRoofThings, type RoofThings } from "../props/roof-things";
 import { facing } from "../roof/views";
 import { NEON_NIGHT } from "../roof/night";
@@ -66,52 +70,10 @@ const WORKS: CoilTail = {
   ],
   turns: 20,
 };
-/** The same, its outer half upright: a post behind somebody's back, that bends
- *  a little under them. */
-const WORKS_UPRIGHT: CoilTail = {
-  spine: [
-    [0, 0, 8],
-    [-40, 8, 10],
-    [-100, 2, 11.8],
-    [-160, 2, 13],
-    [-194, -28, 14],
-    [-203, -90, 14.6],
-    [-210, -160, 15],
-    [-228, -228, 15],
-  ],
-  turns: 20,
-};
 /** Flat along it, stuck by its cloth and its bowl: what holds them is seen. */
 const FLAT_ON_IT = (metal: RoofThings["metal"]): Stuck[] => [
   { art: metal.umbrella, along: 0.3, off: [0, -3], turn: 93 },
 ];
-/** The back of its coat, drawn out to the tail. */
-const STUCK_AT: PulledCloth = {
-  from: [
-    { x: 9, up: 29 },
-    { x: 14, up: 15 },
-  ],
-  to: { x: 23, up: 25 },
-};
-/** Hanging by the coat's back: both legs down, apart, their toes drooping. */
-const DANGLES: readonly LegPose[] = ([true, false] as const).map(
-  (near): LegPose => ({
-    leg: near ? "legL" : "legR",
-    hip: { x: near ? 0 : 1 - HIPS.side, y: HIPS.up },
-    foot: { x: near ? 2 : -5.5, y: near ? 6 : 4 },
-    toes: -1,
-    sole: near ? -0.95 : -0.6,
-    near,
-  }),
-);
-/** One paw at the box's lower edge, the other on its side. */
-const CARRIES: Partial<Actor> = {
-  arms: [
-    { ...arm("armR", { upper: 56, fore: 62 }), layer: "over" },
-    { ...arm("armL", { upper: 66, fore: 104 }), layer: "over" },
-  ],
-  box: { x: -43, up: 16, view: { turn: 22, above: 5 } },
-};
 /** Near its root, small: the stripes stay to be seen. */
 const nearItsRoot = (metal: RoofThings["metal"]): Stuck[] => [
   { art: metal.spoon, along: 0.2, off: [0, -12], turn: -30 },
@@ -152,39 +114,75 @@ const voltkit = (x: number, up: number, look: Partial<Actor>): Actor => ({
   box: HUGGED,
   ...look,
 });
+/** Voltkit on its upright tail, `t` seconds after it has stuck there. */
+function hangingAt(metal: RoofThings["metal"], t: number): Actor[] {
+  const { swing, voltkit } = hangsByTheCoat(t, AT);
+  return [
+    coilemur(
+      swungTail(POST, swing),
+      { gaze: "left", act: (s) => alive(s, t, 2.1, 0.8) },
+      FLAT_ON_IT(metal),
+    ),
+    voltkit,
+  ];
+}
 const PICTURES: Record<string, (metal: RoofThings["metal"]) => Actor[]> = {
   rests: () => [coilemur(RESTS, {})],
   curious: () => [coilemur(CURIOUS, { arms: both(FRONT.up) })],
-  "works-upright": (metal) => [
-    coilemur(WORKS_UPRIGHT, { gaze: "left" }, FLAT_ON_IT(metal)),
-    voltkit(AT.x - 207 * HEIGHTS - 0.21, 0.36, {
-      ...CARRIES,
-      legs: DANGLES,
-      before: [pulledCloth(STUCK_AT)],
-    }),
-  ],
+  "works-upright": (metal) => hangingAt(metal, 1.7),
   "works-straight": (metal) => [
     coilemur(WORKS, { gaze: "left" }, nearItsRoot(metal)),
     voltkit(AT.x - 250 * HEIGHTS, 0.2, FACES_US),
   ],
 };
 
+const LOOK = {
+  lens: facing(-0.1, 3, { horizon: 620, y: Y }),
+  state: { ...ALL_SHUT, night: NEON_NIGHT, openSide: true },
+};
+const stageFor = (fonts: FontUrls, actors: readonly Actor[]) =>
+  createRoofStage(
+    fonts,
+    [...new Set(actors.map(({ id }) => id))],
+    facesOf(actors),
+  );
+
 export async function drawCoils(fonts: FontUrls) {
   const { metal } = await createRoofThings();
   const pictures: { name: string; url: string }[] = [];
   for (const [name, who] of Object.entries(PICTURES)) {
     const actors = who(metal),
-      stage = await createRoofStage(
-        fonts,
-        actors.map(({ id }) => id),
-        facesOf(actors),
-      );
+      stage = await stageFor(fonts, actors);
     stage.actors.settle(actors);
-    const { canvas } = stage.picture({
-      ...{ lens: facing(-0.1, 3, { horizon: 620, y: Y }), actors },
-      state: { ...ALL_SHUT, night: NEON_NIGHT, openSide: true },
-    });
+    const { canvas } = stage.picture({ ...LOOK, actors });
     pictures.push({ name, url: canvas.toDataURL("image/jpeg", 0.92) });
   }
   return pictures;
+}
+
+/** The same with Voltkit on it, moment by moment. For film-hanging.mts. */
+export async function openHanging(fonts: FontUrls) {
+  const { metal } = await createRoofThings(),
+    told = (t: number) => hangingAt(metal, t),
+    stage = await stageFor(fonts, [0, 1.95].flatMap(told)),
+    tails = stage.actors.studio.tails!;
+  let last: number | undefined;
+  return {
+    seconds: HANGS_FOR,
+    frame(t: number) {
+      const actors = withPaces(
+        (at) =>
+          at === t
+            ? withLife(told, t, (id, side) => tails.ownBends(id, side))
+            : told(at),
+        t,
+      );
+      if (last === undefined) stage.actors.settle(actors);
+      const since = t - (last ?? t);
+      last = t;
+      const { canvas } = stage.picture({ ...LOOK, actors }, since);
+      stage.goesOn(since);
+      return { url: canvas.toDataURL("image/jpeg", 0.92), faults: [] };
+    },
+  };
 }
