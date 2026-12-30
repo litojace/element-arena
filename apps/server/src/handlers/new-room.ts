@@ -58,6 +58,7 @@ import { Arena } from "../simulation.js";
 import { createSpireArena, isSpireArena } from "../spire.js";
 import { SPIRE_RARES_VERSION } from "../../../../packages/shared/src/spire-rares.js";
 import type { SeatReads } from "../client-reads.js";
+import { createWeeklyRoom } from "../spire-weekly.js";
 
 /*
  * Starting a room: a room of your own ("create"), a match against a bot
@@ -112,6 +113,8 @@ const createSchema = identitySchema
           SPIRE_BUILT_ZONES.some((zone) => spireZoneStart(zone) === f),
       )
       .optional(),
+    /** The Spire's weekly challenge (spire-weekly.ts), instead of a climb. */
+    weekly: z.enum(["normal", "hard"]).optional(),
     /**
      * Roulette with friends (owner, 5 Dec 2026): a private Free-for-all
      * where everyone gets a random fighter each round. Bots take the empty
@@ -309,9 +312,11 @@ export function registerNewRoomHandlers(
       return fail(cb, "Bots fill a party's own 2v2 or Free-for-all room.");
     const arena =
       result.data.mode === "raid"
-        ? result.data.spire !== undefined
-          ? createSpireArena(code, spireZoneOf(result.data.spire || 1))
-          : createRaidArena(code, result.data.boss)
+        ? result.data.weekly
+          ? createWeeklyRoom(code, result.data.weekly)
+          : result.data.spire !== undefined
+            ? createSpireArena(code, spireZoneOf(result.data.spire || 1))
+            : createRaidArena(code, result.data.boss)
         : result.data.arcade
           ? new ArcadeArena(
               code,

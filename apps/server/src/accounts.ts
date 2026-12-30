@@ -23,6 +23,10 @@ import type {
   SpireFloorResult,
   SpireMember,
 } from "../../../packages/shared/src/spire.js";
+import type {
+  SpireWeeklyClaim,
+  SpireWeeklyReceipt,
+} from "../../../packages/shared/src/spire-weekly.js";
 import { z } from "zod";
 import {
   characterSchema,
@@ -140,6 +144,8 @@ export interface AccountProvider {
   recordRaid?(receipt: RaidReceipt): Promise<void>;
   /** The Spire: save one cleared floor (first-clear rewards once per player). */
   recordSpireFloor?(receipt: SpireFloorReceipt): Promise<SpireFloorResult>;
+  /** Saves a cleared floor of the weekly challenge; answers what it gave. */
+  recordSpireWeekly?(receipt: SpireWeeklyReceipt): Promise<SpireWeeklyClaim[]>;
   /** A win of a party of two or more: pays friends once a day and says why. */
   recordPartyWin?(
     receipt: PartyWinReceipt,
@@ -575,6 +581,16 @@ export function createAccountProvider(): AccountProvider {
         );
       const data = r.data as Partial<SpireFloorResult> | null;
       return { newClaims: data?.newClaims ?? [] };
+    },
+    async recordSpireWeekly(receipt) {
+      const r = await admin().rpc("arena_record_spire_weekly", { p: receipt });
+      if (r.error)
+        throw new AccountError(
+          503,
+          "The weekly challenge could not be stored.",
+          r.error.message,
+        );
+      return (r.data as { claims?: SpireWeeklyClaim[] } | null)?.claims ?? [];
     },
     async recordPartyWin(receipt) {
       const r = await admin().rpc("arena_record_party_win", { p: receipt });

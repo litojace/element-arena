@@ -27,6 +27,7 @@ import type { RaidBossId } from "./raid-roster.js";
 import { spireGateCeiling } from "./spire-gate.js";
 import type { SpireSecondTry } from "./spire-second-try.js";
 import type { SpireSetState } from "./spire-floor-set.js";
+import type { SpireWeeklyProgress } from "./spire-weekly.js";
 import {
   SPIRE_RARE_BLESSINGS,
   type SpireRareId,
@@ -2050,6 +2051,8 @@ export interface SpireProgress {
   claimed: number[];
   /** Raid clears that open the floors above the gate (Cragmuff) and the boss floors. */
   clears?: Partial<Record<RaidBossId, number>>;
+  /** The weekly challenge; none from a server before it. */
+  weekly?: SpireWeeklyProgress;
 }
 /** What the server reads for each climber before a climb starts. */
 export interface SpireMember {

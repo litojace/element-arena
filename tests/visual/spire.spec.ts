@@ -123,7 +123,7 @@ for (const size of SIZES)
       await snap(page, info, `spire-page-climb-${size.name}`);
       // Milestones preview floors, never change the actual checkpoint start.
       await expect(room.locator(".sp-preview")).toContainText(
-        "Next uncleared · Floor 4",
+        "Up next · floor 4",
       );
       await expect(room.locator(".sp-ascent progress")).toHaveAttribute(
         "value",

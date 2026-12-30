@@ -532,7 +532,7 @@ export const SIZE = { width: 852, height: 393 };
 /** The phone it is seen on: its safe areas and its language. */
 export interface Look {
   inset: Insets;
-  lang: "en" | "vi" | "es";
+  lang: "en" | "vi" | "es" | "zh-Hans" | "ja" | "ko";
   /** The victory scene you own (skins/signature.ts), played on a win. */
   victory?: string;
   /** The skins you wear, by champion. */

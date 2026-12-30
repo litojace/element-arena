@@ -249,13 +249,13 @@ export function showRewardReveal(
 
 let queue: Promise<void> = Promise.resolve();
 /**
- * showRewardReveal, after any other queued reveal is dismissed: one win can
- * bring a boss's rewards and a party's, each on its own answer from the
- * server.
+ * `show`, after any other queued reveal is dismissed: one win can bring a
+ * boss's rewards and a party's, each on its own answer from the server.
  */
-export function queueRewardReveal(
-  ...args: Parameters<typeof showRewardReveal>
-) {
-  queue = queue.then(() => showRewardReveal(...args));
+export function queueReveal(show: () => Promise<void>) {
+  queue = queue.then(show);
   return queue;
 }
+export const queueRewardReveal = (
+  ...args: Parameters<typeof showRewardReveal>
+) => queueReveal(() => showRewardReveal(...args));

@@ -269,7 +269,8 @@
     #reward-reveal,
     .wm-prizes,
     .rx-items,
-    .bought-pieces
+    .bought-pieces,
+    .sp-prize
   )
   .raid-cosmetic-preview,
 :is(
@@ -279,7 +280,8 @@
     #reward-reveal,
     .wm-prizes,
     .rx-items,
-    .bought-pieces
+    .bought-pieces,
+    .sp-prize
   )
   .raid-cosmetic-preview::before,
 :is(
@@ -289,7 +291,8 @@
     #reward-reveal,
     .wm-prizes,
     .rx-items,
-    .bought-pieces
+    .bought-pieces,
+    .sp-prize
   )
   .raid-cosmetic-preview::after,
 :is(
@@ -299,7 +302,8 @@
     #reward-reveal,
     .wm-prizes,
     .rx-items,
-    .bought-pieces
+    .bought-pieces,
+    .sp-prize
   )
   .raid-cosmetic-preview
   *,
@@ -310,7 +314,8 @@
     #reward-reveal,
     .wm-prizes,
     .rx-items,
-    .bought-pieces
+    .bought-pieces,
+    .sp-prize
   )
   .raid-cosmetic-preview
   *::before,
@@ -321,7 +326,8 @@
     #reward-reveal,
     .wm-prizes,
     .rx-items,
-    .bought-pieces
+    .bought-pieces,
+    .sp-prize
   )
   .raid-cosmetic-preview
   *::after {

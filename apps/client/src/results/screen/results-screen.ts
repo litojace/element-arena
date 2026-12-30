@@ -4,10 +4,11 @@
  * (stage-keeper.ts); the words are written again as rewards arrive, each
  * part on its own, so nothing that stays is touched.
  */
-import type { Snapshot } from "@arena/shared";
+import type { CharacterId, Snapshot } from "@arena/shared";
 import { setOverlayMarkup } from "../../overlay";
 import { reducedMotion } from "../../reduced-motion";
 import { watchSheetScroll } from "../../sheet-scroll";
+import { openNextPrize } from "../../spire/prize/preview";
 import type { EndView } from "../end/view";
 import { detailsMarkup, hasDetails } from "./details-markup";
 import { pressEndButton } from "./end-actions";
@@ -139,7 +140,7 @@ function toggleDetails(root: HTMLElement, on: boolean) {
   root.querySelector<HTMLElement>(next)?.focus({ preventScroll: true });
 }
 
-function listen(root: HTMLElement) {
+function listen(root: HTMLElement, champion: CharacterId | undefined) {
   // A tap finishes the show; it still presses what it lands on.
   root.addEventListener("pointerdown", () => {
     root.classList.add("is-shown");
@@ -151,6 +152,11 @@ function listen(root: HTMLElement) {
     if (!button || button.disabled) return;
     if (button.id === DETAILS_BUTTON) return toggleDetails(root, true);
     if (button.dataset.uiClose !== undefined) return toggleDetails(root, false);
+    if (button.dataset.spirePrize !== undefined) {
+      if (open?.view.prize && champion)
+        openNextPrize(open.view.prize, champion);
+      return;
+    }
     pressEndButton(button);
   });
   root.addEventListener("keydown", (event) => {
@@ -175,7 +181,7 @@ export function showResults(
     root = overlay.querySelector<HTMLElement>(".rx")!;
   if (fresh) {
     open.words = undefined;
-    listen(root);
+    listen(root, state.players.find((p) => p.id === myId)?.character);
     root.style.setProperty("--wait", `${open.wait}ms`);
     showStage(state, myId, view.cast, root, open.wait);
   }

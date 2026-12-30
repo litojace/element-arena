@@ -55,6 +55,7 @@ import type { RaidScreen } from "./screens/raid-hall";
 import type { RaidSeat, RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
+import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
 import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
@@ -114,6 +115,8 @@ import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
+  PET_SKIN_BY_ID,
+  PET_SPECIES_IDS,
   petLook,
   petStateOf,
   type PetSpecies,
@@ -388,6 +391,18 @@ async function adoptCarried(client: NonNullable<AccountUI["client"]>) {
     await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
   }
   // Still no answer: the token stays kept for the next visit.
+}
+
+/**
+ * The corner drawn again keeps the avatar it had: coins and XP arrive as a
+ * match's results open, when nothing should load or be decoded anew
+ * (results-opens.spec.ts). syncAvatar changes it when it is another one.
+ */
+function keepAvatar(corner: HTMLElement, worn: HTMLElement | null) {
+  const place = corner.querySelector<HTMLElement>(".account-avatar");
+  if (!place || !worn) return;
+  worn.dataset.champion = place.dataset.champion;
+  place.replaceWith(worn);
 }
 
 export class AccountUI {
@@ -1298,10 +1313,12 @@ export class AccountUI {
     // The player card: picture, name, level and the bar to the next one. No
     // title (owner, 4 Dec): the Profile and the Plaza show it, and the name
     // has the room.
-    const marked = hasWayMark(document.getElementById("account-profile"));
+    const marked = hasWayMark(document.getElementById("account-profile")),
+      worn = root.querySelector<HTMLElement>(".account-avatar");
     root.innerHTML = this.account
       ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
+    keepAvatar(root, worn);
     this.syncAvatar();
     this.markNewTitles(marked);
     if (this.account) {
@@ -1844,6 +1861,18 @@ export class AccountUI {
   get spire() {
     return this.spireProgress;
   }
+  /** A climb's floor was saved: known here before the record is read again. */
+  noteSpireFloor(floor: number) {
+    const s = this.spireProgress;
+    if (!s || floor <= s.highestFloor) return;
+    this.spireProgress = { ...s, highestFloor: floor };
+    this.hooks.onChange();
+  }
+  /** The same for the weekly challenge's floors (spire/weekly/record.ts). */
+  noteSpireWeek(weekly: SpireWeeklyProgress) {
+    if (this.spireProgress)
+      this.spireProgress = { ...this.spireProgress, weekly };
+  }
   /** The Spire page is showing: its open zones are seen (spire-nudge.ts). */
   private noteSpireSeen() {
     if (markSpireSeen(this.account?.id, spireSeenKeys(this.spireProgress)))
@@ -1912,6 +1941,8 @@ export class AccountUI {
               me: {
                 name: this.account?.displayName ?? "You",
                 character: this.hooks.selectedCharacter?.() ?? "voltkit",
+                avatar: this.avatar,
+                pets: this.petsWoken,
               },
               party: room.party,
               leader: room.leader,
@@ -2055,6 +2086,13 @@ export class AccountUI {
     if (!species || !this.pets?.pets[species]?.adopted) return null;
     return { species, skin: petLook(species, this.pets.wearing[species]).id };
   }
+  /** The pets you have woken, the one that follows you first. */
+  get petsWoken(): PetSpecies[] {
+    const { active, pets } = this.pets ?? {};
+    return PET_SPECIES_IDS.filter((s) => pets?.[s]?.adopted).sort(
+      (a, b) => Number(b === active) - Number(a === active),
+    );
+  }
   private petsAt = 0;
   private petsProblem = "";
   private fitRequest = 0;
@@ -2073,6 +2111,19 @@ export class AccountUI {
       ? raidLookOf(result.progress)
       : ({ ...(this.raidLook ?? {}), [slot]: item } as RaidLoadout);
     this.syncAvatar();
+    this.hooks.onChange();
+  }
+  /** A pet's look goes on, and that pet comes along (the reward reveal). */
+  async wearPetLook(skin: string) {
+    const account = this.account?.id;
+    const { species } = PET_SKIN_BY_ID[skin];
+    const result = (await this.api("/api/pets/choose", { species, skin })) as {
+      pets?: unknown;
+    };
+    if (this.account?.id !== account) return;
+    this.pets = petStateOf(result.pets);
+    this.petsAt = Date.now();
+    this.hooks.newItems?.looked([skin], true);
     this.hooks.onChange();
   }
   /**
