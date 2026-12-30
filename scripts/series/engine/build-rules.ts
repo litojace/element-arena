@@ -35,9 +35,9 @@ export const raisedArmFault = (spots: number) =>
 const OFF_JOINT = 0.6;
 /** So much of an arm's breadth is outside the torso at the elbow, at least. */
 const ELBOW_OUT = 0.35;
-/** One that reaches toward us has it before its own side: its outer line is the
- *  body's there, so some of it must still be past the torso. */
-const ELBOW_OUT_REACHING = 0.08;
+/** Only for an arm that rests on a lid: it reaches toward us, its elbow before
+ *  its own side, so less of it is past the torso (14% at least, in episode 1). */
+const ELBOW_OUT_ON_LID = 0.12;
 /** So much of the torso's side line shows where the upper arm is, at least. */
 const SIDE_LINE = 0.6;
 /** So many spots are more than an edge that touches. */
@@ -59,7 +59,7 @@ function brokenByArm(who: string, it: ArmSeen): Broken[] {
       void broken.push({ rule, what: `${who} ${it.arm}: ${what}` });
   if (it.offJoint > OFF_JOINT)
     tell("root on the joint", `${it.offJoint.toFixed(1)} off its joint`);
-  const out = it.reaches ? ELBOW_OUT_REACHING : ELBOW_OUT;
+  const out = it.reaches ? ELBOW_OUT_ON_LID : ELBOW_OUT;
   if (it.elbowOut !== undefined && it.elbowOut < out)
     tell(
       "elbow outside",
