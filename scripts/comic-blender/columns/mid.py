@@ -8,12 +8,12 @@ import trailkit  # noqa: F401
 import kit
 import model
 import numpy as np
-from kinds import LITTLE, PAVING, THING
+from kinds import LITTLE, THING
 from vale import props
 
 from standing import Place, lay_ground, pebbles, pine_half, small_woods, sow
+from stonework import paving
 from trails_end.ground import END
-from trails_end.things import field_stone
 
 from .ground import GROUND, HALF, way_x
 from .views import PANEL
@@ -27,26 +27,10 @@ DRUMS = ((907, 8.15, 0.62, 0.35), (2268, 8.6, 0.80, -0.30))
 FAR_ROW = ((1310, 25.0, 0.80, False), (1455, 26.0, 0.80, True), (2190, 26.0, 0.72, True), (2345, 25.0, 0.80, False), (2700, 25.5, 0.80, False))
 
 
-def flags(p, seed=5):
+def flags(p):
     """The way's flagstones: courses across it, worn, tilted, some gone."""
-    s = kit.Shape("old-way", seed)
-    r = s.rnd
-    y = 4.0
-    while y < 17:
-        deep = r.uniform(0.25, 0.34)
-        x = -HALF + r.uniform(-0.45, 0.0)
-        while x < HALF:
-            wide = r.uniform(0.26, 0.52)
-            cx, cy = float(way_x(y)) + x + wide / 2, y + deep / 2
-            k = p.ground.Lie([[cx]], [[cy]])
-            lost = 0.10 + 0.055 * max(0.0, y - 7.5) + (0.35 if abs(x + wide / 2) > HALF - 0.4 else 0)
-            if k.gap[0, 0] < 0.12 and r.random() > lost:
-                z = p.on(cx, cy)[2]
-                s.use(field_stone() if r.random() < 0.45 else props.stone(r.randrange(3)))
-                s.box((cx, cy, z - 0.020 + r.uniform(-0.008, 0.008)), (wide - 0.035, deep - 0.035, 0.07), 0.010, (r.uniform(-0.010, 0.010), r.uniform(-0.010, 0.010), r.uniform(-0.03, 0.03)))
-            x += wide
-        y += deep
-    kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
+    lost = lambda x, y: 0.10 + 0.055 * max(0.0, y - 7.5) + (0.35 if abs(x) > HALF - 0.4 else 0)
+    paving(p, "old-way", 5, (4.0, 17), HALF, way_x, lost)
 
 
 def snapped(seed):

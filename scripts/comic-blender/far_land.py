@@ -31,12 +31,16 @@ GATE_TO_US = 0.62              # the Coliseum turned until its gate shows
 class Horizon:
     """What shows far off. Mesas: across the picture, how far, half as wide,
     half as deep, how tall. Amber on them: across, how far, its size. The
-    Coliseum: across, how far, its size. `clear`: spans no wood grows in."""
+    Coliseum: across, how far, its size. `clear`: spans no wood grows in.
+    Seen from high up, the plain shows its `fields` and a `road` (how far each
+    point lies outside it)."""
     mesas: tuple
     amber: tuple = ()
     coliseum: tuple = None
     clear: tuple = ()
     ranges: tuple = RANGES
+    fields: bool = False
+    road: object = None
 
 
 class Land:
@@ -77,7 +81,8 @@ class Land:
         # a view turned aside needs a longer sheet to reach the last range
         turn = abs(self.view.turn)
         ys = np.geomspace(SOUTH, NORTH / (math.cos(turn) - 0.78 * math.sin(turn)), 1100)
-        side = np.linspace(-0.78, 0.78, 2600)
+        wide = max(0.78, 1.26 * 1800 / self.view.focal)
+        side = np.linspace(-wide, wide, 2600)
         away = ys[:, None]
         x, y = self.view.spot(1800 + side[None] * self.view.focal, away * np.ones_like(side)[None])
         x, y = np.asarray(x, F), np.asarray(y, F)
@@ -87,6 +92,12 @@ class Land:
         steep = smooth(0.7, 1.5, np.hypot(gx / dx, gy / dy)) * smooth(0.02, 0.2, k["rock"])
         grass = mix(rgb(P.GRASS), rgb(P.GRASS_LIT), smooth(0.4, 0.65, k["mid"]))
         grass = mix(grass, rgb(P.GREEN), smooth(0.50, 0.66, k["wide"]) * 0.6)
+        if self.horizon.fields:
+            grass = fields_on(grass, x, y, k)
+        if self.horizon.road:
+            off = self.horizon.road(x, y) + (k["fine"] - 0.5) * 0.06
+            grass = mix(grass, rgb(P.SOIL), smooth(0.09, 0.02, off) * 0.5)
+            grass = mix(grass, rgb(P.ROAD_LIT), smooth(0.02, -0.02, off))
         grass = mix(grass, rgb("#cf9160"), smooth(0.2, 0.9, k["skirt"] + (k["mid"] - 0.5)) * 0.8)
         grass = mix(grass, rgb(P.ROAD_LIT), k["level"] * 0.7)
         stone = mix(rgb("#b77a68"), rgb("#d9a184"), smooth(0.4, 0.6, k["fine"] * 0.5 + k["mid"] * 0.5))
@@ -99,6 +110,21 @@ class Land:
     def on(self, x, y):
         z, _ = self.heights(np.array([[x]], F), np.array([[y]], F))
         return float(x), float(y), float(z[0, 0])
+
+
+def fields_on(grass, x, y, k):
+    """The plain in patches, each its own green or gold, combed its own way,
+    hedges between them."""
+    warp = (wn.at(x, y, 9.0, 204, 3) - 0.5) * 3.2
+    u, v = x / 2.3 + warp, y / 1.7 + warp * 0.7
+    which = np.modf(np.abs(np.sin(np.floor(u) * 127.1 + np.floor(v) * 311.7) * 43758.5))[0]
+    tones = [rgb(P.GRASS), rgb(P.GRASS_LIT), rgb(P.GREEN_LIT), rgb("#d9b95c"), rgb(P.GREEN), rgb("#c7a85a")]
+    patch = np.select([(which < (i + 1) / len(tones))[..., None] for i in range(len(tones))], [np.broadcast_to(c, grass.shape) for c in tones])
+    comb = np.where(which > 0.5, np.sin(x * 34 + warp * 8), np.sin(y * 30 + warp * 8))
+    patch = patch * (0.93 + 0.05 * comb + 0.12 * (k["fine"] - 0.5))[..., None]
+    edge = np.minimum.reduce([u % 1, 1 - u % 1, (v % 1) * 0.74, (1 - v % 1) * 0.74])
+    patch = mix(patch, rgb("#5f7f3c"), smooth(0.035, 0.018, edge) * 0.8)
+    return mix(grass, patch, 0.85)
 
 
 def furnish(land):
@@ -130,12 +156,19 @@ def furnish(land):
         kit.stand(coliseum(), (x, y, 0.045), land.horizon.coliseum[2], -GATE_TO_US, THING)
 
 
-def build_far(panel, camera, horizon):
-    """`panel` is the comic's own view, which `horizon` is measured in."""
+def daylight():
+    model.sun()
+    model.sky()
+
+
+def build_far(panel, camera, horizon, also=None, light=daylight):
+    """`panel` is the comic's own view, which `horizon` is measured in.
+    `also(land)` stands there what only this place has; `light()` lights it."""
     small = camera.small(SMALL)
     land = Land(panel.small(SMALL), small, horizon)
     land.lay()
     furnish(land)
-    model.sun()
-    model.sky()
+    if also:
+        also(land)
+    light()
     return small

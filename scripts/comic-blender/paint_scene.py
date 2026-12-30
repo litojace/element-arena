@@ -57,19 +57,68 @@ def settled(layer, wide):
     return np.where(layer.kind == trail.THING, 1.0, trail.smooth(0.0, 0.9, ground)).astype(F)
 
 
-def painted(layer, name, air, sky, settle):
+def skied(layer, sky, img, solid, box):
+    """The sky behind a layer, all of it or but for a `box` (across from, to,
+    rows from, to) left open. Gives the picture and what shows of it."""
+    whole = mix(trail.paint_sky(layer, sky), img, solid)
+    if box is None:
+        return whole, np.ones_like(solid)
+    x0, x1, r0, r1 = box
+    left, _, top, _ = layer.meta["window"]
+    rows = np.arange(layer.shape[0]) / layer.scale + top
+    cols = np.arange(layer.shape[1]) / layer.scale + left
+    open_ = ((rows >= r0) & (rows <= r1))[:, None] & ((cols >= x0) & (cols <= x1))[None]
+    # above an arch the box is sky again: open only what lies under a stone
+    open_ &= np.cumsum(solid > 0.5, 0) > 0
+    return whole, np.where(open_, solid, 1.0).astype(F)
+
+
+def before(layer, other):
+    """Where a layer stands nearer to us than another of the same camera."""
+    theirs = np.where(other.kind > 0, other.depth, np.inf)
+    return (layer.depth < theirs + 0.12).astype(F)  # what a thing sits on doesn't cut into it
+
+
+def changed(new, old, scale):
+    """Where one picture of a place is not the same as another, a little past
+    it, its edge soft: what is laid over the other to make it this one."""
+    off = np.abs(cv2.GaussianBlur(new[..., :3], (0, 0), 1.2 * scale) - cv2.GaussianBlur(old[..., :3], (0, 0), 1.2 * scale)).max(-1)
+    off = np.maximum(off, np.abs(new[..., 3] - old[..., 3])) > 0.035
+    count, spots, stats, _ = cv2.connectedComponentsWithStats(off.astype(np.uint8), connectivity=8)
+    big = stats[:, cv2.CC_STAT_AREA] > 90 * scale * scale  # a render's own noise makes specks
+    big[0] = False
+    grown = cv2.dilate(big[spots].astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(9 * scale) | 1,) * 2))
+    return np.dstack([new[..., :3], new[..., 3] * cv2.GaussianBlur(grown.astype(F), (0, 0), 1.5 * scale)])
+
+
+def painted(layer, name, place, other=None):
+    """One layer's picture. `other` is the layer that stands in front of it
+    in places (its place's BEHIND)."""
+    air, sky, settle = place.AIR.get(name), getattr(place, "SKIES", {}).get(name, place.SKY), place.SETTLE
+    seen = before(layer, other) if other else 1.0
     if name == "clouds":
         return see_through(layer, sky)
     layer.for_the_pen()
     away = trail.haze(layer, air, None)
     img = mix(trail.light(layer, air), rgb(air.haze), away)
     ink = trail.pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
-    solid = trail.covered(layer, np.zeros(layer.shape, F))
+    solid = trail.covered(layer, np.zeros(layer.shape, F)) * seen
+    ink = ink * seen
     if name == "far":
         return trail.finish(layer, air, mix(trail.paint_sky(layer, sky), img, solid), ink)
+    if name in getattr(place, "SKIED", {}):
+        img, shown = skied(layer, sky, img, solid, place.SKIED[name])
+        return np.dstack([trail.finish(layer, air, img, ink), np.maximum(shown, ink * (solid > 0))])
     if name in settle:
         solid, ink = solid * settled(layer, settle[name]), ink * settled(layer, settle[name])
     return np.dstack([trail.finish(layer, air, img, ink), np.maximum(solid, ink * (solid > 0))])
+
+
+def only(layer, out, kinds):
+    """The part of a picture that is of these kinds, its edge clean."""
+    mine = np.isin(layer.kind, kinds).astype(np.uint8)
+    mine = cv2.morphologyEx(mine, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    return np.dstack([out[..., :3], np.minimum(out[..., 3], cv2.GaussianBlur(mine.astype(F), (0, 0), 0.6 * layer.scale))])
 
 
 def save(out, path):
@@ -83,10 +132,18 @@ def main():
     a.add_argument("--camera", default="panel")
     a.add_argument("--layers", default="far,clouds,mid,near")
     o = a.parse_args()
-    air = importlib.import_module(o.place + ".air")
+    place = importlib.import_module(o.place + ".air")
     for name in o.layers.split(","):
-        layer = PanelLayer(o.work, f"{o.camera}-{name}")
-        save(painted(layer, name, air.AIR.get(name), air.SKY, air.SETTLE), os.path.join(o.work, f"{o.camera}-{name}.png"))
+        of, kinds = getattr(place, "PART", {}).get(name, (name, None))
+        layer = PanelLayer(o.work, f"{o.camera}-{of}")
+        front = getattr(place, "BEHIND", {}).get(name)
+        other = PanelLayer(o.work, f"{o.camera}-{front}") if front else None
+        out, under = painted(layer, of, place, other), getattr(place, "CHANGED", {}).get(name)
+        if under:
+            out = changed(out, painted(PanelLayer(o.work, f"{o.camera}-{under}"), under, place), layer.scale)
+        if kinds:
+            out = only(layer, out, kinds)
+        save(out, os.path.join(o.work, f"{o.camera}-{name}.png"))
         print("painted", name, layer.shape, flush=True)
 
 

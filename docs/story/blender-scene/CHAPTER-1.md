@@ -19,7 +19,7 @@ until the new ones are approved.
 | 8     | The well       | well-dry, -full, -night and their lips                     | well-dry, -full, -night                     | to do |
 | 9     | Dusk well      | dusk-well                                                  | dusk-well                                   | to do |
 | 10    | Crystal Hollow | hollow-far, hollow-mid, hollow-glow                        | hollow                                      | to do |
-| 11    | Dozy Heights   | heights-sky, -far, -mid (first shown in chapter 1, plan C) | heights                                     | to do |
+| 11    | The tallest column | heights-far (from its top, plan C)                         | heights                                     | modeled |
 
 For every place, before it is called done: in the real panel at 844x390 and
 667x375 beside today's; feet on the open strip; shadows with the scene's sun;
