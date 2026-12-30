@@ -24,7 +24,7 @@ import {
   VOLTKIT_TAIL_BEHIND,
 } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { drawingOf, mirrored } from "./drawn-on";
-import { flameFrom, flameMirrored, type FlameArt } from "./flame-art";
+import { flameFrom, onItsTail, type FlameArt } from "./flame-art";
 import { partsInLook, type Looks } from "./looks";
 import { rasterize, type Picture } from "./paint";
 import { clipsItsShade, joinsTheBack, piecesOf } from "./tail-pieces";
@@ -158,7 +158,7 @@ async function paintTail(
     spine = fromBack?.spine ?? (view === "left" ? side : front),
     joins = joinsTheBack(id, view, look),
     parts = takenApart(key, drawingOf(asset), joins),
-    asSeen = (it: FlameArt) => (view === "up" ? flameMirrored(it) : it),
+    rest = chainOf(spine),
     paint = (name: string, art: string) => {
       const own = `<g transform="${UNFRAME}">${art}</g>`;
       return rasterize(
@@ -170,7 +170,7 @@ async function paintTail(
     };
   return {
     tip,
-    rest: chainOf(spine),
+    rest,
     root: { x: spine[0][0], y: spine[0][1] },
     fromJoint: fromBack ? fromItsJoint(asset, spine[0]) : { x: 0, y: 0 },
     still: fromBack?.still ?? 0,
@@ -181,7 +181,13 @@ async function paintTail(
     length: await paint("length", parts.length),
     glow: await paint("glow", parts.glow),
     end: await paint("tip", parts.end),
-    flame: tip === "fire" ? asSeen(parts.flame()) : undefined,
+    flame:
+      tip === "fire"
+        ? onItsTail(key, parts.flame(), {
+            x: spine[0][0] + rest[rest.length - 1].x,
+            y: spine[0][1] + rest[rest.length - 1].y,
+          })
+        : undefined,
   };
 }
 

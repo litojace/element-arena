@@ -174,12 +174,19 @@ function drawItsFire(
   if (!studio.tails)
     throw new Error(`${id}: no film asked for its tail's fire`);
   const flame = studio.tails.flameOf(id, "down"),
-    burning = { t: studio.now, lively: curled ? ASLEEP : 1 };
+    burning = {
+      t: studio.now,
+      leans:
+        curled && studio.figures.facing(id) === "down" ? FROM_HIS_CHEEK : 0,
+      lively: curled ? ASLEEP : 1,
+    };
   c.save();
   c.translate(-flame.foot.x, FOOT_UNDER - flame.foot.y);
   drawFlame(c, flame, burning, { pen });
   c.restore();
 }
+/** By the cheek of one who sleeps toward us it leans away from it. */
+const FROM_HIS_CHEEK = -0.28;
 /** How far that fire's foot is under its tail's end (`ember` in
  *  champion-redesign/pyranda.ts). */
 const FOOT_UNDER = 6;

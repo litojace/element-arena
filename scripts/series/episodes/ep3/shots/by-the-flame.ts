@@ -161,7 +161,7 @@ export const boxBetween = (out = 0, aside = 0) => ({
 export const AROUND_THE_FLAME: readonly RoofShot[] = [
   {
     shot: 37,
-    lens: facing(6.2, 3.4, { y: Y, horizon: 640 }),
+    lens: facing(6.26, 3.6, { y: Y, horizon: 640 }),
     state: { night: DARK },
     staged: (ready) => ({
       who: huddled(ready, { volt: { mood: "worried" } }),
