@@ -1,18 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { heelBegins } from "../../scripts/series/props/heel";
 
-/** Of a thigh's line the top is so far over its hip, at least. */
-const THIGH_TOP = -6;
+/** From an ankle down to its sole (props/foot.ts draws, so only in a browser). */
+const SOLE = 11.5;
 
-describe("where the back of a leg is its heel, not its thigh", () => {
-  it("is near the ankle of one that hangs", () => {
-    expect(heelBegins({ x: 0, y: 20 })).toEqual([15, 19]);
+describe("where the back of a leg over its body has a line", () => {
+  it("is only the sole of one that hangs", () => {
+    const [none, all] = heelBegins({ x: 0, y: 20 });
+    expect(none).toBeGreaterThan(20);
+    expect(all).toBeLessThanOrEqual(20 + SOLE);
   });
-  it("is never over the hip of one that runs, its ankle beside that hip", () => {
-    const [begins] = heelBegins({ x: -6, y: 5 });
-    expect(begins).toBeGreaterThan(THIGH_TOP);
+  it("is under the ankle too in a run, that ankle beside its hip", () => {
+    const [none] = heelBegins({ x: -6, y: 5 });
+    expect(none).toBeGreaterThan(5);
   });
   it("goes by the way out of a body that lies", () => {
-    expect(heelBegins({ x: 20, y: 0 }, { x: 1, y: 0 })).toEqual([15, 19]);
+    expect(heelBegins({ x: 20, y: 0 }, { x: 1, y: 0 })).toEqual(
+      heelBegins({ x: 0, y: 20 }),
+    );
   });
 });

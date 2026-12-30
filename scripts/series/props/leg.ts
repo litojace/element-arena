@@ -201,20 +201,23 @@ function drawItsLine(c: CanvasRenderingContext2D, leg: Leg) {
   c.restore();
 }
 /** Everything on one side of the middle of a leg: 1 to the picture's right of
- *  one that hangs. */
-function halfOf(built: Built, side: number) {
+ *  one that hangs; and so far `over` that middle. */
+function halfOf(built: Built, side: number, over = 0) {
   const { ankle } = built,
     long = Math.hypot(ankle.x, ankle.y) || 1,
     down = { x: ankle.x / long, y: ankle.y / long },
     path = new Path2D(),
     half = new Path2D();
-  half.rect(0, -WIDE, WIDE, WIDE * 2);
+  half.rect(-over, -WIDE, WIDE, WIDE * 2);
   path.addPath(
     half,
     new DOMMatrix([down.y * side, -down.x * side, down.x, down.y, 0, 0]),
   );
   return path;
 }
+/** So far a mask goes over that middle: along its own soft edge a hair of the
+ *  other half's line would stay. */
+const SEAM = 0.6;
 /** Further than any leg goes. */
 const WIDE = 200;
 /** Behind the middle of its leg, from the hip down to its heel. */
@@ -228,7 +231,7 @@ function drawBehindIt(c: CanvasRenderingContext2D, leg: Leg) {
   c.translate(from.x, from.y);
   c.scale(unit, unit);
   c.fillStyle = ends;
-  c.fill(halfOf(built, -(leg.ahead ?? 0)));
+  c.fill(halfOf(built, -(leg.ahead ?? 0), SEAM));
   c.restore();
 }
 /** Its body a line's width ahead and up: what is in both is inside the line
