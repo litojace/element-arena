@@ -142,9 +142,10 @@ export const BUTTER = [
   }),
   posed(50, {
     ...SHUT,
-    lens: seenAt(2.4, 8000, { feet: 1460 }),
+    // (Mossloth is where it was: beside it, and not in the least worried.)
+    lens: seenAt(2.07, 6300, { feet: 1450 }),
     things: withTheNut,
-    who: [pyranda(50)],
+    who: [pyranda(50), { ...mossloth, gaze: "left" }],
   }),
   posed(51, {
     ...SHUT,

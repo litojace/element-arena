@@ -7,7 +7,13 @@ import type { Actor } from "../../cast/actors";
 import { pawsRise } from "../../cast/box-on-paws";
 import { bows, tilts } from "../../cast/leaning";
 import { PATTED } from "../../cast/voltkit-poses";
-import { BENCH, BOX_LAST, BOX_LAST_STANDS, floor } from "../../kitchen-map";
+import {
+  BAG,
+  BENCH,
+  BOX_LAST,
+  BOX_LAST_STANDS,
+  floor,
+} from "../../kitchen-map";
 import { bagStays } from "../../shots/bag-stays";
 import {
   ASKS_FROM,
@@ -268,11 +274,16 @@ const hides: Motion = {
     const { t } = m,
       k = ease(t, 0.1, 0.5),
       box = still("pyranda").box as Extract<Actor["box"], { x: number }>,
-      sinks = ease(t, 0.4, 0.8) + 0.5 * ease(t, 1.9, 2.1),
+      lower = ease(t, 1.9, 2.1),
+      sinks = ease(t, 0.4, 0.8) + 0.5 * lower,
       bones = between(LIFTS.from, LIFTS.to, k);
     return {
       pyranda: {
-        box: { ...box, up: box.up - pawsRise("pyranda", bones, LIFTS.to) },
+        // (And down with its paws as it makes itself smaller still.)
+        box: {
+          ...box,
+          up: box.up - pawsRise("pyranda", bones, LIFTS.to) - 1.4 * lower,
+        },
         arms: both(bones),
         act(s) {
           s.squash(1 + 0.05 * sinks, 1 - 0.08 * sinks);
@@ -283,107 +294,150 @@ const hides: Motion = {
   },
 };
 
-/** Sets the box down, goes for its bag, and comes back with it. */
+/** Carries the box to the bench's end, sets it down, reaches for the bag beside
+ *  it, and goes back with it. */
 const FETCH = {
-    /** It comes with the box from where it hid behind it. */
-    comes: 0.38,
-    down: 0.58,
-    off: 0.66,
-    there: 1.02,
-    back: 1.12,
-    home: 1.92,
+    /** From where 50 left it, to the bench; it turns to it behind its lids. */
+    turns: 0.5,
+    down: 0.68,
+    off: 0.78,
+    /** One small step to the bag's side, a paw on it, and it has it. */
+    beside: 1,
+    has: 1.08,
+    leaves: 1.3,
+    home: 1.95,
   } as const,
-  BAG_SIDE = 0.85,
-  BOX_SIDE = 1.3,
-  CARRIES = { from: 2.05, box: { x: 40, up: 6 } } as const;
+  /** How far along the room it stands for the box, and for the bag. */
+  BOX_SIDE = 1.5,
+  BAG_SIDE = 1.21,
+  NEAR_BENCH = 4.42,
+  /** In its arms, and lifted on the last step. */
+  CARRIES = { x: 40, up: 6, lifts: 20 } as const,
+  LIFTED = { upper: 84, fore: 100 },
+  /** From behind: on the box, and out to the bag. */
+  ON_THE_BOX = { upper: 78, fore: 96 },
+  TO_THE_BAG = { upper: 122, fore: 128 };
+/** The box from its paws up onto the marble. */
+const boxGoesDown = (t: number) => {
+  const k = ease(t, FETCH.turns - 0.03, FETCH.down - 0.06);
+  return {
+    x: mix(4.15, BOX_LAST.x, k),
+    y: BOX_LAST.y,
+    up: BENCH.tall + 0.14 * (1 - ease(t, FETCH.turns + 0.04, FETCH.down)),
+  };
+};
+/** The bag from beside the box into its arm. */
+const bagComes = (t: number) => {
+  const k = ease(t, FETCH.has, FETCH.leaves);
+  return {
+    x: mix(BAG.x, 4.1, k),
+    y: mix(BAG.y, BAG_SIDE - 0.36, k),
+    up: BENCH.tall + 0.06 * bump(t, FETCH.has, FETCH.leaves),
+  };
+};
 const setsItThere: Motion = {
   who({ t }, still) {
     const it = still("pyranda"),
-      near = 4.42;
-    if (t < FETCH.comes) {
+      lids = Math.max(
+        shutFrom(t, FETCH.turns - 0.05, FETCH.turns + 0.05),
+        shutFrom(t, FETCH.leaves - 0.05, FETCH.leaves + 0.05),
+        shutFrom(t, FETCH.home - 0.05, FETCH.home + 0.05),
+      );
+    if (t < FETCH.turns) {
       const way = walks(
         "pyranda",
         {
-          ...{ from: -CARRIES.from, to: -BOX_SIDE, facing: "right" },
-          ...{ start: -0.15, end: FETCH.comes, ramp: 0.08 },
+          ...{ from: -it.at.y, to: -BOX_SIDE, facing: "right" },
+          ...{ start: 0, end: FETCH.turns, ramp: 0.08 },
         },
         t,
       );
+      const high = ease(t, FETCH.turns - 0.2, FETCH.turns),
+        box = { x: CARRIES.x, up: mix(CARRIES.up, CARRIES.lifts, high) };
       return {
         pyranda: {
           ...{ anew: true, bag: undefined, facing: "right", mood: "worried" },
-          ...{ at: floor(near, -way.along), tail: TAILS.low, legs: way.legs },
-          ...{ arms: both(SIDE.farAhead, SIDE.reaches), act: way.act },
-          box: CARRIES.box,
+          at: floor(mix(it.at.x, NEAR_BENCH, way.goes), -way.along),
+          ...{ tail: TAILS.low, legs: way.legs, box },
+          arms: both(
+            mixBones(SIDE.farAhead, LIFTED, high),
+            mixBones(SIDE.reaches, LIFTED, high),
+          ),
+          act(s) {
+            way.act?.(s);
+            s.shut(lids);
+          },
         },
       };
     }
-    if (t < FETCH.off)
+    if (t < FETCH.leaves) {
+      const aside = ease(t, FETCH.off, FETCH.beside),
+        reaches = ease(t, FETCH.off, FETCH.has),
+        sinks = bump(t, FETCH.turns + 0.05, FETCH.off);
       return {
         pyranda: {
           ...{ anew: true, bag: undefined, facing: "up", mood: "normal" },
-          ...{ at: floor(near, BOX_SIDE), tail: TAILS.low },
-          arms: both(
-            mixBones({ upper: 78, fore: 96 }, FRONT.hangs, ease(t, 0.4, 0.62)),
-          ),
-          act: (s) =>
-            s.squash(
-              1 + 0.03 * bump(t, 0.2, FETCH.down),
-              1 - 0.05 * bump(t, 0.2, FETCH.down),
+          at: floor(NEAR_BENCH, mix(BOX_SIDE, BAG_SIDE, aside)),
+          tail: TAILS.low,
+          arms: [
+            arm(
+              "armL",
+              mixBones(ON_THE_BOX, FRONT.hangs, ease(t, FETCH.down, FETCH.off)),
             ),
+            {
+              ...arm("armR", mixBones(ON_THE_BOX, TO_THE_BAG, reaches)),
+              // (Out past its head, not behind it.)
+              ...(t > FETCH.off ? { layer: "over" as const } : {}),
+            },
+          ],
+          act(s) {
+            s.squash(1 + 0.03 * sinks, 1 - 0.05 * sinks);
+            // (On its toes, to the bag.)
+            const tiptoes = reaches * (1 - ease(t, FETCH.has, FETCH.leaves));
+            s.squash(1 - 0.04 * tiptoes, 1 + 0.08 * tiptoes);
+            tilts(s, 13 * tiptoes);
+          },
         },
       };
+    }
     if (t >= FETCH.home)
       return {
         pyranda: {
-          act: (s) => s.move(0, -1.2 * bump(t, FETCH.home, FETCH.home + 0.2)),
+          act(s) {
+            s.shut(lids);
+            s.move(0, -1.2 * bump(t, FETCH.home, FETCH.home + 0.2));
+          },
         },
       };
-    const goes = t < FETCH.back;
     // (Along the picture: to the right the room's own y gets less.)
-    const way = goes
-      ? walks(
-          "pyranda",
-          {
-            ...{ from: -BOX_SIDE, to: -BAG_SIDE, facing: "right" },
-            ...{ start: FETCH.off, end: FETCH.there },
-          },
-          t,
-        )
-      : walks(
-          "pyranda",
-          {
-            ...{ from: -BAG_SIDE, to: -it.at.y, facing: "left" },
-            ...{ start: FETCH.back - 0.05, end: FETCH.home, swings: 0 },
-          },
-          t,
-        );
+    const way = walks(
+      "pyranda",
+      {
+        ...{ from: -BAG_SIDE, to: -it.at.y, facing: "left" },
+        ...{ start: FETCH.leaves - 0.03, end: FETCH.home, swings: 0 },
+      },
+      t,
+    );
     return {
       pyranda: {
         ...{ anew: true, mood: "worried", tail: TAILS.low, legs: way.legs },
-        ...{ facing: goes ? "right" : "left", act: way.act },
-        at: floor(goes ? near : mix(near, it.at.x, way.goes), -way.along),
-        ...(goes
-          ? { bag: undefined, arms: both(SIDE.farAhead, SIDE.reaches) }
-          : { bag: true, arms: [arm("armL", SIDE.farHangs)] }),
+        ...{ facing: "left", bag: true, arms: [arm("armL", SIDE.farHangs)] },
+        at: floor(mix(NEAR_BENCH, it.at.x, way.goes), -way.along),
+        act(s) {
+          way.act?.(s);
+          s.shut(lids);
+        },
       },
     };
   },
   scene({ t }, _, ready) {
-    const lower = 0.14 * (1 - ease(t, FETCH.comes, FETCH.down));
     return {
       things: [
         ready.nutOnCake(),
-        ...(t < FETCH.comes
+        ...(t < FETCH.turns
           ? []
-          : [
-              ready.box(
-                9,
-                { ...BOX_LAST, up: BENCH.tall + lower },
-                BOX_LAST_STANDS,
-              ),
-            ]),
-        ...(t < FETCH.back ? bagStays(ready) : []),
+          : [ready.box(9, boxGoesDown(t), BOX_LAST_STANDS)]),
+        ...(t < FETCH.leaves ? [ready.bag(bagComes(t))] : []),
       ],
     };
   },
