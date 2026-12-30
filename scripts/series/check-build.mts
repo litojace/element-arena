@@ -67,11 +67,14 @@ const broken = new Map<Rule, string[]>();
 let bodies = 0;
 seen.forEach(({ where, t, build }, i) => {
   const last = seen[i - 1],
-    before = inOneShot(last?.t, t) ? last.build : [];
+    next = seen[i + 1],
+    before = inOneShot(last?.t, t) ? last.build : [],
+    after = inOneShot(t, next?.t) ? next.build : [];
   for (const body of build) {
     bodies++;
-    const was = before.find(({ who }) => who === body.who);
-    for (const { rule, what } of brokenRules(body, was))
+    const same = ({ who }: BuildSeen) => who === body.who,
+      around = { before: before.find(same), after: after.find(same) };
+    for (const { rule, what } of brokenRules(body, around))
       broken.set(rule, [...(broken.get(rule) ?? []), `${where}, ${what}`]);
   }
 });

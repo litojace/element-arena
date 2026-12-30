@@ -9,17 +9,17 @@ import { drawSinkingTail } from "../../props/laid-tail";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 
 export const MORNING: Rgb = [1, 0.98, 0.94];
-/** Where each of them sits: near enough to lift the next one's paw. */
+/** Where each of them sits: side by side, both ears of every one to be seen. */
 export const SITS = {
-  voltkit: { x: 1529, y: CAMP.voltkit.y },
-  pyranda: { x: 1652, y: CAMP.pyranda.y },
-  mossloth: { x: MOSSLOTH_AT.second - 26, y: ROAD_Y },
+  voltkit: { x: 1511, y: CAMP.voltkit.y },
+  pyranda: { x: 1682, y: CAMP.pyranda.y },
+  mossloth: { x: MOSSLOTH_AT.second - 44, y: ROAD_Y },
 } as const;
 
 /** The bag of chestnuts, on the road by the box. */
 const BAG: Placed["holds"] = {
   ...{ what: "chestnuts", x: 0, y: 0 },
-  rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
+  rests: { x: SITS.pyranda.x + 42, y: CAMP.bag.y - 20 },
 };
 /** One of them, sitting there. */
 export const sitting = (id: keyof typeof SITS): Placed => ({

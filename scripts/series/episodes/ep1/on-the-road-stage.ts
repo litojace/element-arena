@@ -36,7 +36,7 @@ import { RIG_TALL, type BoxPose } from "../../engine/studio";
 import { movedTail } from "../../engine/tail-moves";
 import { ON_THE_ROAD_TAILS } from "./tails";
 import { bounce, drawnOut, pressed } from "../../engine/give";
-import { bump, clamp, ease, mix, swings } from "../../engine/time";
+import { bump, clamp, ease, mix, swings, unsure } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
@@ -313,10 +313,10 @@ const LOWERED = { x: 5, y: 17.5 } as const,
 const POINTS = { upper: 80, fore: 96 } as const;
 function pyrandasArms(t: number): ArmPose[] {
   const point = points(t),
-    shakes = 5 * Math.sin(t * 24) * point,
+    hangs = 3 * unsure(t) * point,
     { upper, fore } = between(SIDE.farHolds, POINTS, point);
   return [
-    arm("armL", { upper: upper + shakes, fore: fore + shakes }),
+    arm("armL", { upper: upper + hangs, fore: fore + hangs }),
     arm("armR", between(SIDE.holds, ROUND_LOW, point)),
   ];
 }

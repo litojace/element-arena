@@ -38,6 +38,9 @@ export interface Line<Speaker extends string = string> {
   at: number;
   /** When the caption leaves. */
   until: number;
+  /** The caption is up so long before the first word: of a long line that the
+   *  next one follows closely, to be read twice. */
+  early?: number;
   /** Plainly spoken if it says nothing. */
   said?: Said;
   /** So much louder than it was leveled, in dB, where its reading comes out
@@ -53,6 +56,9 @@ export interface Line<Speaker extends string = string> {
   /** Its reading; the episode gives each line its own. */
   take?: Take;
 }
+/** When its caption comes. */
+export const captionFrom = ({ at, early = 0 }: Pick<Line, "at" | "early">) =>
+  at - early;
 export function takeOf(line: Line): Take {
   if (!line.take) throw new Error(`"${line.id}" has no take`);
   return line.take;

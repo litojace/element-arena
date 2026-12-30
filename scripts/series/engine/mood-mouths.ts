@@ -1,5 +1,7 @@
-/** How a face's mood stays on a mouth that speaks: its corners, and how large
- *  it is. The shapes themselves are the words' (lip-shapes.ts). */
+/** How a face's mood stays on its mouth. On one that speaks: its corners, and
+ *  how large it is; the shapes themselves are the words' (lip-shapes.ts). On
+ *  one that rests: which line it is, for the everyday one is a smile. */
+import { isStoryMood } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
 import type { SpokenMouth } from "./lip-sync";
 import type { Mouth } from "./talking-heads";
@@ -42,4 +44,23 @@ export function inMood(
       open: form.open * size,
     },
   };
+}
+
+/** The mouth that a face which is afraid, sorry or in pain rests on, in place
+ *  of its smile: a wobbly line, or a straight one. */
+const RESTS: Partial<Record<AnyMood, Mouth>> = {
+  hurt: "eek",
+  dizzy: "eek",
+  worried: "eek",
+  beaten: "flat",
+  sad: "flat",
+  ashamed: "flat",
+};
+export const isAfraid = (mood: AnyMood) => mood in RESTS;
+
+/** `mouth` as it rests in `mood`. (A story face's own mouth isn't a smile when
+ *  it is afraid; an everyday face's own always is.) */
+export function resting(mouth: Mouth | "own", mood: AnyMood): Mouth | "own" {
+  const smiles = mouth === "shut" || (mouth === "own" && !isStoryMood(mood));
+  return smiles ? (RESTS[mood] ?? mouth) : mouth;
 }

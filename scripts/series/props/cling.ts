@@ -96,8 +96,8 @@ interface Leg {
 const LEGS = {
   far: {
     leg: "legR",
-    from: { x: 16.6, y: 8.4 },
-    knee: { x: 19.6, y: 4.6 },
+    from: { x: 16.6, y: 7.9 },
+    knee: { x: 19.2, y: 4.6 },
     ankle: { x: 19.2, y: 0.4 },
     sole: Math.PI + 0.08,
   },
@@ -250,7 +250,7 @@ export async function paintCling() {
         drawStaticFur(c, t + 3, { ...middle, rx: 27 * s, ry: 24 * s }, p.fluff);
       }
       builtArm("near");
-      onBody(scarf)(c);
+      if (!studio.figures.necksAreBare()) onBody(scarf)(c);
       laid(HEAD, "head", at.neck);
       markFace(studio, p, { ...neck, turn: at.neck.turn });
       studio.figures.drawAgain();

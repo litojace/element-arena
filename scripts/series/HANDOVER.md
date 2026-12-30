@@ -245,6 +245,8 @@ npx tsx scripts/series/check-lid.mts
 npx tsx scripts/series/check-silence.mts <work folder>
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
+npx tsx scripts/series/check-trembles.mts
+npx tsx scripts/series/check-rests.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
@@ -358,6 +360,30 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       by what makes it. A faint air until the picture freezes, then nothing
       (`check-silence.mts`). Two arms at the end hang free.
       Before and after: `renders/ep1-cut-7-mended.jpg`. Nobody has listened to it
+- [x] Gate 2, the eighth cut: `renders/ep1-gate2-moving-cut-8.mp4` (29 Dec,
+      2:52.5): what changed is the table at the top of `episodes/ep1/shots.md`. The
+      first and last frame of every shot: `renders/ep1-cut-8-first-last-1.jpg` to
+      `-6.jpg`. Nobody has listened to it
+- [x] Gate 2, cut 8d: `renders/ep1-gate2-moving-cut-8d.mp4` (29 Dec, 2:53.9):
+      the eighth, mended. From 2:23.9 on the three sit further apart (`SITS` in
+      `episodes/ep1/morning.ts`), so that no ear is behind another one's; at
+      1:22 and 1:31.5 the fire beside the picture lights the table from the
+      right (`besideAt` in `places/treehouse.ts`). The meadow goes on under the
+      widest views (`FOOT` in `places/far-bank.ts`), and `check-edges.mts` finds
+      a picture that stops before its frame. A forearm folded into the lap lies
+      whole over feet raised to us (`engine/lay-leg.ts`), and `check-order.mts`
+      finds one that is cut (`engine/measure-laps.ts`). It ends on the whole
+      tune. `renders/cut-8d-first-last/`, `renders/ep1-cut-8d-*.jpg`. Of its
+      sound the owner has heard and approved the end.
+- [ ] Gate 2, cut 8e: `renders/ep1-gate2-moving-cut-8e.mp4` (29 Dec, 2:50.8):
+      8d, mended. "Earlier that night" on black. A paw that rests on the box has
+      one place on it for all shots (`episodes/ep1/paws-on-lid.ts`; the arm gets
+      there by `engine/reach.ts`). Stars in eyes fade (`engine/plain-eyes.ts`).
+      Eight pauses have new lengths; a long line's caption may come a little
+      before its voice (`early` in `engine/speech.ts`). A mouth held open from
+      the side takes its jaw along (`engine/held-mouths.ts`). A frozen worktree
+      that moves to another commit needs its Vite server started anew: the old
+      one went on serving the old files
 - [ ] Gate 3: the one render, after the coordinator's yes
 
 ### One order (28 Dec)
@@ -442,6 +468,41 @@ the ground, or when a run never does.
   arm thin. Keep the upper arm near 44 for a push, so that the arm shows below
   the band. One that hangs still lies over the scarf's end.
 - `check-build.mts` has a rule for each; both were seen to fail without them.
+
+### Under the scarf (the owner, 29 Dec, every episode)
+
+**Pose first, clothes after:**
+
+1. Every new pose is first drawn and checked on the plain figure, without scarf,
+   collar, hood, coat, hat or bag: shoulders, elbows, paws, hips, neck. Against
+   the puppet where the angle is unusual.
+2. Then the clothes go on and follow the body. They never hide a joint that is
+   wrong.
+3. Then it is checked once more dressed: cloth over the arm, cuffs closed,
+   nothing smeared.
+
+Today a switch takes off what hangs round a neck:
+
+```bash
+npx tsx scripts/series/stills.mts <folder> --bare-necks <seconds…>
+```
+
+`NECKWEAR` in `engine/figures.ts` names the parts that go. Look at each arm's
+root at 3x: it grows out of the body's outer corner, never out of the neck.
+
+- From the front, reaching forward onto something (`props/open-shoulder.ts`,
+  `tests/unit/series-open-shoulder.test.ts`): the body's line comes from under
+  the chin, goes round the shoulder and on as the arm's upper edge, with no line
+  of the body beside it. The lower line begins at the armpit; above it the chest
+  runs on into the arm. Both sides alike, the shoulders in one place however the
+  arms are held.
+- Arms that hang or fold in: the line between arm and torso fades out at the
+  armpit, for everyone (`props/torso-edge.ts`). Voltkit's ran on to the chin
+  under the scarf, and made a tube of each arm.
+- Behind a box, paws lie on the lid's **back half**, each under its own shoulder
+  and in one spot all scene (`episodes/ep1/paws-on-lid.ts`): further forward an
+  arm does not reach. An arm that comes toward us looks shorter (`TOWARD_US` in
+  `engine/arms.ts`), never longer.
 
 ### Tails (28 Dec, every episode)
 
@@ -561,6 +622,11 @@ can't drift:
 
 **The three end cards sound the same in every episode**
 (`engine/end-cards.ts`, `sound/foley-cards.ts`): each on its own exact frame.
+**Every episode ends on the whole tune** (the owner approved it on 29 Dec, final
+for the series: the same notes, loudness and timing after the last card): four
+notes in the knock's rhythm, 0.7 s after the last hit, 2.8 s with the last one
+rung out, and the last word stays until then (`TUNE`). Held by
+`tests/unit/series-end-cards.test.ts`.
 
 **A hush is never nothing.** Before a knock a trace of air is left (about
 -60 dB): sound that stops altogether is taken for a broken phone. Only the
@@ -662,6 +728,9 @@ it coming.
   `check-subjects.mts` fails where either isn't seen.
   `tests/unit/series-ears-by-box.test.ts` fails where an ear and the box would
   overlap from the front or from behind.
+- `check-rests.mts` measures in every frame that it touches the fur
+  (`props/rests-on.ts`). `onCrown` counts from the feet: where a head sinks or is
+  squashed under its load, place it from the head's own joint instead.
 - Only Voltkit's ears are known there: whoever else is to wear the box needs
   its own numbers first, and it throws until then.
 - The same goes for whatever leans on a head or is worn on it: ask which ear is
@@ -753,8 +822,43 @@ Grass, flowers and the fine stone are shared (`places/meadow.ts`).
 
 At the left and the right edge somebody is in the picture or out of it: no half
 of a nose, no slice of an ear, no half of a tail's bead or flame. A camera that is
-on its way may pass over one; a shot that holds may not. No check knows this rule:
+on its way may pass over one; a shot that holds may not. `check-lights.mts` finds the
+bead or the flame that the picture's edge stays in; no check knows the rest:
 look at the edges of a still for each second of the film, side by side.
+
+### No line trembles (the owner, 29 Dec, every episode)
+
+"phần vẽ nét vai hơi run run". The pictures were never too coarse; the numbers
+that move them were. Seven causes, each mended where it starts:
+
+- **A sign that flips.** Phaser's `matrix.rotation` turns over near level once a
+  body leans and is squashed: a head laid over a lid jumped 10 px. Ask
+  `turnOf` (`engine/turned.ts`).
+- **A pace put into a sine.** `sin(t * pace(t))` races when `pace` changes: a
+  slowing breath shook a head eight times a second. Use `beats(t, pace)`
+  (`engine/time.ts`); `alive` takes a pace that changes.
+- **Fear shaken into a body.** Fast little sines on a trunk, a head or an arm read
+  as a bad drawing. Fear is in the mouth, the ears and the eyes; an arm that hesitates
+  takes `unsure(t)`, slow and small.
+- **A start that rings.** `jolt` goes up and down six times a second: that is for
+  wood. A body starts once and gives a little: `startle` (`engine/time.ts`).
+- **A hop too short for its height.** Quick short steps threw a body 12 px up in
+  one frame. `gaitAt` lets it go as high as its time in the air allows.
+- **A voice counted in steps.** The nod with a word was a count of open mouths: it
+  went up in sevenths. `effort` (`engine/acting.ts`) is a soft hump now.
+- **A line that ends where another piece's edge is.** A shoulder's line faded out
+  just under the scarf, so the scarf uncovered its tip in some frames. A line
+  begins where it crosses the torso's own (`props/built-arm.ts`), the torso's runs on
+  under the chin (`props/torso-edge.ts`), a wing's root under the torso
+  (`engine/film-wings.ts`), and an arm cut by a lid's edge is drawn in one piece.
+
+`check-trembles.mts` follows every head's and body's outline and every bent arm's
+joints through the film: more than half a pixel to and fro about its own smooth
+way, four times within ten frames, fails, and so does a jump. It can't see a line's
+end come out from under something: look at the shoulders at 4x, every frame for
+half a second, wherever a scarf, an ear or a chin moves over one. What is quick on
+purpose stands in `episodes/ep1/quick-moves.ts`, in the film's seconds: they move
+with a scene's length, like those in `shots.ts` and `subjects.ts`.
 
 ### The box has depth (28 Dec, every episode)
 

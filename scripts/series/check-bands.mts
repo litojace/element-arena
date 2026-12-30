@@ -25,11 +25,13 @@ const times = parts.flatMap(({ start, from, to }) =>
 const seen = await withServer(() =>
   withFilmPage(async (page) => (await openFilm(page)).bands(times)),
 );
-let slipped = 0,
+let looked = 0,
+  slipped = 0,
   wrong = 0,
   most = 0;
 for (const { t, bands } of seen)
   for (const { who, askew, left, right } of bands) {
+    looked++;
     if (askew) slipped++;
     const off = Math.max(Math.abs(left), Math.abs(right));
     most = Math.max(most, off);
@@ -39,8 +41,9 @@ for (const { t, bands } of seen)
       `BROKEN ${t.toFixed(2)} s: ${who}'s band, ${left.toFixed(2)} left and ${right.toFixed(2)} right of its place`,
     );
   }
-if (!slipped) throw new Error("No goggles slip in these scenes any more");
+if (!looked)
+  throw new Error("These scenes lay no goggles themselves: nothing was seen");
 console.log(
-  `${wrong} of ${slipped} frames with slipped goggles have a band off the head, at most ${most.toFixed(2)} off`,
+  `${wrong} of ${looked} frames (${slipped} with slipped goggles) have a band off the head, at most ${most.toFixed(2)} off`,
 );
 process.exit(wrong ? 1 : 0);

@@ -9,11 +9,13 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import { partAt } from "./engine/episode";
 import { FPS } from "./engine/scene";
+import { captionFrom } from "./engine/speech";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { codeStamp, openStamps } from "./frame-stamps";
 import { ROOT } from "./page";
 import { RATE, samples } from "./sound/dsp";
 import { readWav } from "./sound/wav";
+import { emptyEdges, told } from "./video-edges";
 
 const [work, video] = process.argv.slice(2);
 if (!work || !video) throw new Error("Say the work folder and the video");
@@ -231,7 +233,7 @@ function checkCaptions() {
   const LEAST = (text: string) => (text.length <= 8 ? 0.8 : 1.5);
   const lines = [...script.lines].sort((a, b) => a.at - b.at);
   lines.forEach((line, i) => {
-    const up = line.until - line.at,
+    const up = line.until - captionFrom(line),
       needs = Math.max(LEAST(line.text), (2 * line.text.length) / READS);
     if (up < needs - 0.01)
       rule(
@@ -239,10 +241,19 @@ function checkCaptions() {
         false,
         `${up.toFixed(1)} s of ${needs.toFixed(1)}`,
       );
-    if (lines[i + 1] && lines[i + 1].at < line.until - 0.001)
+    if (lines[i + 1] && captionFrom(lines[i + 1]) < line.until - 0.001)
       rule(`"${line.text}" is alone`, false, "the next one is already up");
   });
   rule("captions", true, `${lines.length} looked at`);
+}
+
+async function checkEdges() {
+  const { frames, stretches } = await emptyEdges(video);
+  rule(
+    "the picture fills the frame to all four edges",
+    stretches.length === 0,
+    stretches.map(told).join("; ") || `${frames} frames`,
+  );
 }
 
 checkFile();
@@ -252,6 +263,7 @@ checkLoudness();
 checkMusic();
 checkVoices();
 checkTogether();
+await checkEdges();
 if (broken) {
   console.error(`${broken} rules broken`);
   process.exit(1);

@@ -19,6 +19,7 @@ import {
   type Jointed,
 } from "./arm-outline";
 import { crookOf } from "./crook";
+import { openShoulder } from "./open-shoulder";
 import { LIMB_FURS, type ShoulderAt } from "./furs";
 import { drawClaws, drawCreases, drawTufts } from "./paw-marks";
 import { drawFadingIn, part, pathOf, runOf } from "./polyline";
@@ -34,9 +35,13 @@ export interface BuiltArm extends BentArm {
   /** Folded in before its torso: that torso's side, from its flank up, in the
    *  place's units (torso-edge.ts). */
   side?: readonly Point[];
-  /** Only its forearm, or its crook: over the torso. Or only what of that
-   *  torso's side is below the two, under them. */
-  only?: "forearm" | "crook" | "flank";
+  /** Lying on its torso from the front: that side too. Its own line goes on
+   *  from that one (open-shoulder.ts). */
+  under?: readonly Point[];
+  /** Only its forearm, or its crook: over the torso. Only what of that torso's
+   *  side is outside the arm. Or only its fur, solid: under the torso that the
+   *  open shoulder of one that reaches forward grows out of. */
+  only?: "forearm" | "crook" | "flank" | "root";
   /** Nothing it wears covers its shoulder, as a scarf else does. */
   bare?: boolean;
   /** Its whole line, up to the shoulder too: over what is not its own fur. */
@@ -47,11 +52,12 @@ export interface BuiltArm extends BentArm {
 const ROOT = { behind: 10, far: 3, across: 2 } as const;
 /** So far past the joint (less than 0) the two lines of an open one begin, the
  *  one inside the elbow and the other; and how long they take to their full
- *  weight. (Voltkit's come out from under its scarf as they are.) */
+ *  weight. (Voltkit's come out from under its scarf as they are, however far its
+ *  head lifts that.) */
 const BARE = { inside: 0.5, outside: 2, thins: 10 } as const;
 const OPEN: Record<Armed, { inside: number; outside: number; thins: number }> =
   {
-    voltkit: { inside: -2.5, outside: -1.5, thins: 0 },
+    voltkit: { inside: 0.8, outside: 0.8, thins: 0 },
     pyranda: BARE,
     mossloth: BARE,
   };
@@ -91,7 +97,15 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
       half,
     },
     { elbow, paw } = jointed,
-    crook = arm.side && crookOf(jointed, arm.side.map(local));
+    crook = arm.side && crookOf(jointed, arm.side.map(local)),
+    shoulder =
+      arm.under && !arm.inked
+        ? openShoulder(
+            jointed,
+            arm.under.map(local),
+            arm.at === "left" ? -1 : 1,
+          )
+        : undefined;
   const atPaw = (draw: () => void) => {
     c.save();
     c.translate(paw.x, paw.y);
@@ -100,19 +114,23 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     c.restore();
   };
   // Over other things than its body it is solid, all the way up.
-  const solid = arm.inked && lies === "across",
-    middle = evenly(middleOf(jointed, runsOn));
-  const inFur = (shape: Path2D) => {
+  const solid = arm.inked && lies === "across";
+  /** Its fur from so far behind its shoulder's joint on. */
+  const inFur = (
+    shape: Path2D,
+    how: Lies = solid ? "behind" : lies,
+    root: number = runsOn,
+  ) => {
     c.save();
     c.clip(shape);
-    layFur(c, middle, half * FUR_WIDE, {
+    layFur(c, evenly(middleOf(jointed, root)), half * FUR_WIDE, {
       fur: solid ? { ...fur, shade: fur.root } : fur,
-      lies: solid ? "behind" : lies,
-      joint: (runsOn + 0.5) / (runsOn + upper + fore),
+      lies: how,
+      joint: (root + 0.5) / (root + upper + fore),
       grows:
         arm.at === "side" || solid
           ? undefined
-          : { who, at: arm.at, lean: arm.lean, root: runsOn },
+          : { who, at: arm.at, lean: arm.lean, root },
     });
     if (claws) drawTufts(c, fur, jointed);
     else atPaw(() => drawCreases(c, fur, half));
@@ -127,8 +145,12 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
   c.save();
   c.translate(arm.from.x, arm.from.y);
   c.scale(unit, unit);
-  if (only === "flank" && crook) drawFadingIn(c, crook.below, 0, pen);
-  else if (only === "crook" && crook) {
+  if (only === "flank")
+    for (const line of crook ? [crook.below] : (shoulder?.flank ?? []))
+      drawFadingIn(c, line, 0, pen);
+  else if (only === "root") {
+    if (shoulder) inFur(pathOf(shoulder.shape), "behind", ROOT.behind);
+  } else if (only === "crook" && crook) {
     inFur(pathOf(crook.corner));
     drawFadingIn(c, crook.line, crook.thins, pen);
   } else {
@@ -137,16 +159,22 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
     const shape =
       only === "forearm"
         ? forearm(jointed, crook?.joins)
-        : wholeArm(jointed, runsOn);
+        : (shoulder?.shape ?? wholeArm(jointed, runsOn));
     inFur(pathOf(only === "forearm" && crook ? forearm(jointed) : shape));
     if (lies === "across" && !arm.inked && !only) {
-      const { inside, outside, thins } = arm.bare ? BARE : OPEN[who],
-        into = edgeOf(jointed, "inner", inside),
-        round = roundPaw(jointed),
-        back = edgeOf(jointed, "outer", outside);
-      drawFadingIn(c, into, thins, pen);
-      drawFadingIn(c, back, thins, pen);
-      ink([into.at(-1)!, ...round, back.at(-1)!]);
+      if (shoulder) {
+        drawFadingIn(c, shoulder.under, shoulder.thins, pen);
+        ink(shoulder.over);
+        ink(roundPaw(jointed));
+      } else {
+        // (From the side its body's fur runs on into it.)
+        const { inside, outside, thins } = arm.bare ? BARE : OPEN[who],
+          into = edgeOf(jointed, "inner", inside),
+          back = edgeOf(jointed, "outer", outside);
+        drawFadingIn(c, into, thins, pen);
+        drawFadingIn(c, back, thins, pen);
+        ink([into.at(-1)!, ...roundPaw(jointed), back.at(-1)!]);
+      }
     } else if (crook && !only)
       // (Its inner edge is the crook's, over the torso.)
       ink([

@@ -6,6 +6,7 @@ import {
   between,
   FORMS,
   LIP_SHAPES,
+  type MouthForm,
   shapesOf,
   type LipShape,
 } from "../../scripts/series/engine/lip-shapes";
@@ -15,6 +16,8 @@ import {
   type LipFrames,
   type SpokenSound,
 } from "../../scripts/series/engine/lip-sync";
+import { fangIn } from "../../scripts/series/engine/fang";
+import { lipAt, mouthEdge } from "../../scripts/series/engine/mouth-edge";
 import { inMood } from "../../scripts/series/engine/mood-mouths";
 import { placeAt } from "../../scripts/series/engine/svg-place";
 
@@ -189,4 +192,46 @@ it("breathes a long H at a phrase's start through its vowel's mouth", () => {
     ["AW1", 0.3, 0.5, 1],
   ]);
   expect(frames.get(3)?.shape).toBe("wide");
+});
+
+describe("a fang beside the teeth", () => {
+  // As Cindrake's, in the units mouth-drawing.ts sizes them to.
+  const sizedTo = (form: MouthForm) => ({ ...form, wide: form.wide * 9 }),
+    fangOf = (form: MouthForm) => {
+      const m = sizedTo(form),
+        edge = mouthEdge(m);
+      return { edge, fang: fangIn(m, m.wide * -0.36, edge) };
+    };
+
+  it("starts on the lower lip, never up in the row, where teeth fill the mouth", () => {
+    for (const shape of ["teeth", "bite"] as const) {
+      const { edge, fang } = fangOf(FORMS[shape]);
+      for (const [x, y] of [fang.left, fang.right])
+        expect(y, shape).toBeCloseTo(lipAt(edge.lower, x), 3);
+    }
+  });
+
+  it("grows out of the upper lip of an open mouth, both its roots on it", () => {
+    for (const shape of ["half", "wide", "round", "pucker"] as const) {
+      const { edge, fang } = fangOf(FORMS[shape]);
+      for (const [x, y] of [fang.left, fang.right])
+        expect(y, shape).toBeCloseTo(lipAt(edge.upper, x), 3);
+    }
+  });
+
+  it("glides from one mouth to the next, without a jump", () => {
+    const STEPS = 100;
+    for (const a of LIP_SHAPES.filter((it) => it !== "closed"))
+      for (const b of LIP_SHAPES.filter((it) => it !== "closed")) {
+        let before = fangOf(FORMS[a]).fang.point;
+        for (let i = 1; i <= STEPS; i++) {
+          const { point } = fangOf(between(FORMS[a], FORMS[b], i / STEPS)).fang;
+          expect(
+            Math.hypot(point[0] - before[0], point[1] - before[1]),
+            `${a} to ${b}`,
+          ).toBeLessThan(0.4);
+          before = point;
+        }
+      }
+  });
 });

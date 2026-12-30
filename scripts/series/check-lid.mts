@@ -7,12 +7,9 @@
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { SLOTH } from "./episodes/ep1/sloth-time";
-import { openFilm } from "./open-film";
-import { withFilmPage, withServer } from "./page";
+import { lookOver } from "./look-over";
 import { stretchesOf } from "./stretches";
 
-/** Pages looking side by side: no more, the machine is shared. */
-const PAGES = 3;
 /** Less than this, in the place's units, is a sine's rounding. */
 const SHUT = 0.01;
 /** The one moment, in the film's seconds: up, shut, and its last little hop. */
@@ -31,25 +28,18 @@ const stretches = stretchesOf(
 );
 const up: { t: number; lid: number }[] = [];
 let boxes = 0;
-const look = () =>
-  withFilmPage(async (page) => {
-    const film = await openFilm(page);
-    for (let s = stretches.shift(); s; s = stretches.shift()) {
-      const { from, to } = s;
-      const times = Array.from({ length: to - from }, (_, i) =>
-        Number(((from + i) / FPS).toFixed(5)),
-      );
-      for (const { t, lids } of await film.lids(times)) {
-        boxes += lids.length;
-        up.push(
-          ...lids
-            .filter((lid) => Math.abs(lid) > SHUT)
-            .map((lid) => ({ t, lid })),
-        );
-      }
-    }
-  });
-await withServer(() => Promise.all(Array.from({ length: PAGES }, look)));
+await lookOver(stretches, async (film, s) => {
+  const { from, to } = s;
+  const times = Array.from({ length: to - from }, (_, i) =>
+    Number(((from + i) / FPS).toFixed(5)),
+  );
+  for (const { t, lids } of await film.lids(times)) {
+    boxes += lids.length;
+    up.push(
+      ...lids.filter((lid) => Math.abs(lid) > SHUT).map((lid) => ({ t, lid })),
+    );
+  }
+});
 
 const meant = ({ t }: { t: number }) => t >= MAY_LIFT.from && t <= MAY_LIFT.to;
 const wrong = up.filter((it) => !meant(it)).sort((a, b) => a.t - b.t);

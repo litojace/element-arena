@@ -127,6 +127,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, who: await film.steps(t) });
         return seen;
       }, times),
+    /** How far what lies on a head reaches into it, at each of `times`. */
+    rests: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["rests"]>>[] = [];
+        for (const t of times) seen.push(await film.rests(t));
+        return seen;
+      }, times),
     /** What each tail that bends does wrong, at each of `times`. */
     tails: (times: number[]) =>
       page.evaluate(async (times) => {
@@ -144,6 +152,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push(await film.lights(t));
         return seen;
       }, times),
+    /** Where the lines of everybody in the picture are, at each of `times`. */
+    lines: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["lines"]>>[] = [];
+        for (const t of times) seen.push(await film.lines(t));
+        return seen;
+      }, times),
     /** How everybody is built, at each of `times`. */
     build: (times: number[]) =>
       page.evaluate(async (times) => {
@@ -153,6 +169,11 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, build: await film.build(t) });
         return seen;
       }, times),
+    /** From now on, nobody wears anything round the neck. */
+    bareNecks: () =>
+      page.evaluate(() =>
+        (window as unknown as { film: Film }).film.bareNecks(),
+      ),
     /** From now on, how each figure is built is drawn over it. */
     showConstruction: () =>
       page.evaluate(() =>

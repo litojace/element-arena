@@ -11,9 +11,9 @@ export interface Look {
 const TWO = ["voltkit", "pyranda"] as const;
 const ALL = [...TWO, "mossloth"] as const;
 export const LOOKS: readonly Look[] = [
-  { from: 37.2, to: 40.9, who: ALL, what: "the three read the label" },
-  { from: 47.5, to: 50.8, who: ALL, what: "they look at each other" },
-  { from: 58.3, to: 62, who: ALL, what: "nobody moves, then it knocks" },
-  { from: 145, to: 148.4, who: TWO, what: "each looks at the next" },
-  { from: 150.3, to: 151.2, who: ALL, what: "nobody says a word" },
+  { from: 38, to: 41.6, who: ALL, what: "the three read the label" },
+  { from: 48.3, to: 51.6, who: ALL, what: "they look at each other" },
+  { from: 59.1, to: 62.8, who: ALL, what: "nobody moves, then it knocks" },
+  { from: 141.5, to: 144.9, who: TWO, what: "each looks at the next" },
+  { from: 146.8, to: 147.7, who: ALL, what: "nobody says a word" },
 ];

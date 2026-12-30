@@ -27,18 +27,37 @@ const arm = (wrong: Partial<ArmSeen>): Partial<BuildSeen> => ({
 
 describe("how a figure of the film is built", () => {
   it("says nothing of one that is right", () => {
-    expect(brokenRules(BODY, BEFORE)).toEqual([]);
+    expect(brokenRules(BODY, { before: BEFORE })).toEqual([]);
   });
   it("goes by the way it runs, not the way it faces", () => {
-    expect(brokenRules({ ...BODY, facing: "left" }, BEFORE)).toEqual([]);
+    expect(
+      brokenRules({ ...BODY, facing: "left" }, { before: BEFORE }),
+    ).toEqual([]);
   });
   it("does not judge the lean of one that hardly moves", () => {
     const upright = { ...BODY, lean: { way: "runs", toRight: 0 } } as const;
-    expect(brokenRules(upright, { ...BODY, x: 38 })).toEqual([]);
+    expect(brokenRules(upright, { before: { ...BODY, x: 38 } })).toEqual([]);
   });
   it("does not judge the lean of one going over from a run into a skid", () => {
     const going = { ...BODY, lean: { way: "skids", toRight: 0.07 } } as const;
-    expect(brokenRules(going, BEFORE)).toEqual([]);
+    expect(brokenRules(going, { before: BEFORE })).toEqual([]);
+  });
+  it("does not judge the lean of a runner who stands still a moment later", () => {
+    const upright = { ...BODY, lean: { way: "runs", toRight: 0 } } as const,
+      stands = { ...BODY, x: 41, lean: undefined };
+    expect(brokenRules(upright, { before: BEFORE, after: stands })).toEqual([]);
+    expect(
+      brokenRules(upright, { before: BEFORE, after: upright }),
+    ).toHaveLength(1);
+  });
+  it("lets an arm that reaches onto a lid cover its body's side, not go inside", () => {
+    const reaching = (elbowOut: number) =>
+      brokenRules({
+        ...BODY,
+        ...arm({ reaches: true, elbowOut, sideLine: undefined }),
+      }).map((it) => it.rule);
+    expect(reaching(0.3)).toEqual([]);
+    expect(reaching(0.05)).toEqual(["elbow outside"]);
   });
   it.each<[Rule, Partial<BuildSeen>]>([
     ["root on the joint", arm({ offJoint: 2 })],
@@ -55,7 +74,10 @@ describe("how a figure of the film is built", () => {
     ["leans", { lean: { way: "skids", toRight: 0.2 } }],
   ])("%s: names that rule, and only that one", (rule, wrong) => {
     const lean = wrong.lean ?? BEFORE.lean,
-      broken = brokenRules({ ...BODY, ...wrong }, { ...BEFORE, lean });
+      broken = brokenRules(
+        { ...BODY, ...wrong },
+        { before: { ...BEFORE, lean } },
+      );
     expect(broken.map((it) => it.rule)).toEqual([rule]);
     expect(broken[0].what).toContain("voltkit");
   });

@@ -40,10 +40,11 @@ function needles(
   c.stroke();
   c.restore();
 }
-/** Boughs that hang into the picture from a trunk: height, length, lean. */
+/** Boughs that hang into the picture from a trunk: height, length, lean. (The
+ *  second is short: behind it, at both sides, are the ends of the row.) */
 const BOUGHS = [
   [640, 130, 0.6],
-  [1010, 90, 0.7],
+  [1010, 52, 0.7],
   [1730, 220, 0.3],
   [1840, 330, 0.12],
 ] as const;

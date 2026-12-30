@@ -5,7 +5,9 @@
  * Several times a second, each figure is drawn alone. Fails where its own
  * scarf, strap, bag or belly lies over a near arm past the elbow, or where
  * anything shows through an arm or a leg; where an arm has no line over a bag
- * or a scarf, or comes out of the bag it holds. And where two who are over each
+ * or a scarf, or comes out of the bag it holds; where a forearm folded in
+ * before one who faces us has a part of it, or of its line, cut off, by a foot
+ * raised with its sole to us above all (measure-laps.ts). And where two who are over each
  * other in the picture change places, front to back, with no cut between; or
  * somebody is between a thing and what it is round.
  */
@@ -38,6 +40,13 @@ const seen = (
   )
 ).flat();
 
+type Limb = (typeof seen)[number]["order"]["limbs"][number];
+/** Of a forearm folded in before one who faces us, looked at spot by spot, so
+ *  much may be the meeting of its own lines: Voltkit's at the crook are 3 or 4
+ *  of 550, and the one cut by a foot in cut 8c was 48 to 61. */
+const OWN_LINES = 0.01;
+const isCovered = ({ limb, spots, covered }: Limb) =>
+  covered > (limb.endsWith("folded in") ? spots * OWN_LINES : 0);
 let limbs = 0,
   wrong = 0;
 for (const { t, order } of seen)
@@ -45,7 +54,8 @@ for (const { t, order } of seen)
     const { who, limb, spots, covered, seenThrough } = limbSeen,
       { unlined, outOfTheBag } = limbSeen;
     limbs++;
-    if (!covered && !seenThrough && unlined < 2 && !outOfTheBag) continue;
+    if (!isCovered(limbSeen) && !seenThrough && unlined < 2 && !outOfTheBag)
+      continue;
     wrong++;
     console.log(
       `WRONG ${t.toFixed(2)} s, ${who} ${limb}: ${covered} of ${spots} spots covered, ${seenThrough} seen through, ${unlined} of its edge without a line${outOfTheBag ? ", its shoulder on the bag" : ""}`,

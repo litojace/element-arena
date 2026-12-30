@@ -1,17 +1,19 @@
 /** One arm the scene bends, laid on the picture: alone, nothing noted down. */
 import type { Arms } from "../props/arms";
 import type { BuiltArm } from "../props/built-arm";
+import type { UpTo } from "../props/torso-edge";
 import { bendArm, type ArmPart, type ArmPose } from "./arms";
 import { liesWhen } from "./limb-roots";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
 import { torsoSide } from "./torso-side";
 
-/** Whether an arm lies on its own torso: from the side the near one does,
- *  from the front none. */
+/** Whether an arm lies on its own torso: from the side the near one does, and
+ *  from the front one that reaches forward onto a lid. */
 export function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
   if (pose.layer === "behind") return false;
-  return figures.facing(p.id) !== "down" && pose.arm === "armR";
+  if (figures.facing(p.id) === "down") return !!pose.overEdge;
+  return pose.arm === "armR";
 }
 /** Its body alone, for the root of a limb that grows out of it. */
 export const drawsTorso =
@@ -43,11 +45,14 @@ export function layArm(
 ) {
   const bent = bendArm(studio, p, pose);
   if (isLeftOut(studio, p.id, pose.arm)) return bent;
+  const lies = liesWhen(onItsTorso(studio, p, pose)),
+    side = (end: UpTo) => torsoSide(studio, p, pose.arm, end);
   arms.draw(on, bent, {
     ...{ nut: only ? undefined : pose.nut, inked, only },
     ...{ at: bent.at, lean: bent.lean },
-    lies: liesWhen(onItsTorso(studio, p, pose)),
-    side: crook ? torsoSide(studio, p, pose.arm) : undefined,
+    lies,
+    side: crook ? side("armpit") : undefined,
+    under: lies === "across" && bent.at !== "side" ? side("chin") : undefined,
     far: bent.at === "side" && pose.arm === "armL",
   });
   return bent;

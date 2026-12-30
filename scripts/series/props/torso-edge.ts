@@ -5,7 +5,6 @@
  * (engine/film-torsos.ts), so it can end where an arm grows out of it.
  */
 import type { Point } from "../engine/arms";
-import type { Armed } from "../engine/resting";
 import { curveAt } from "./polyline";
 
 /** From under the neck to the armpit; and on to the hip. */
@@ -22,19 +21,18 @@ const SHOULDER = [
 /** Along it, 0 to 1 the shoulder and on to 2 the flank: where the line round
  *  the belly ends in the film's torsos. */
 const LINED = 1.55;
-/** And how near the neck it may go: gone well before the chin, or the scarf. */
-const TIP: Record<Armed, number> = {
-  voltkit: 0.84,
-  pyranda: 0.74,
-  mossloth: 0.74,
-};
+/** And how near the neck it goes: beside an arm that hangs or folds in it is gone
+ *  at the armpit, so that arm is open to the chest, whatever a scarf covers; as
+ *  a shoulder's own line it comes from under the chin (open-shoulder.ts). */
+const ENDS = { armpit: 0.74, chin: 0.3 } as const;
+export type UpTo = keyof typeof ENDS;
 const at = (k: number): Point =>
   k < 1 ? curveAt(...SHOULDER, k) : curveAt(...FLANK, k - 1);
 const STEPS = 60;
-/** The side of one of them from the flank's line up to where it is gone. */
-export const sideOf = (who: Armed): Point[] =>
+/** The side of a torso from the flank's line up to there. */
+export const sideUpTo = (end: UpTo): Point[] =>
   Array.from({ length: STEPS + 1 }, (_, i) =>
-    at(LINED + ((TIP[who] - LINED) * i) / STEPS),
+    at(LINED + ((ENDS[end] - LINED) * i) / STEPS),
   );
 /** The outline that is left to a torso: round the belly, from flank to flank. */
 export const BELLY_LINE = (() => {

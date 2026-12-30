@@ -1,5 +1,6 @@
 /** Some of a rig's parts, laid wherever the pen is: for a pose the rig itself
  *  can't take, like a head over a lid or upside down under a beam. */
+import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { CELL, CELL_SCALE } from "./figures";
 import type { Placed } from "./stage";
@@ -53,23 +54,44 @@ export function turnAbout(
 }
 /** The two parts that ears are, whichever way one faces. */
 export const EARS: readonly Part[] = ["earFar", "ears"];
-/** Where Voltkit's ears bend from the front, from its neck, in rig units. */
-const EAR_ROOT = { x: 21.4, y: -13.7 } as const;
-/** Both of Voltkit's ears from the front, pressed outward `by` radians by what
- *  is on its head. The pen is at its neck. */
-export function laySpreadEars(studio: Studio, p: Placed, by: number) {
+/** One ear turned at its root: outward `by` radians, and so much `narrower`
+ *  than from straight in front, as when it is turned back. */
+export interface EarTurn {
+  by: number;
+  narrower?: number;
+}
+/** Both ears from the front, as the viewer has them; or both by so much. */
+export type EarsTurned =
+  number | { readonly left?: EarTurn; readonly right?: EarTurn };
+/** Where the ears bend from the front, from the neck, in rig units, and how far
+ *  out they lean. */
+const EAR_ROOTS: Partial<
+  Record<CharacterId, { x: number; y: number; leans: number }>
+> = {
+  voltkit: { x: 21.4, y: -13.7, leans: 0 },
+  pyranda: { x: 22, y: -36, leans: 0.42 },
+};
+/** Both ears from the front, turned as told. The pen is at the neck. */
+export function layTurnedEars(studio: Studio, p: Placed, turned: EarsTurned) {
   const { c } = studio,
-    size = studio.sizeOf(p);
+    size = studio.sizeOf(p),
+    root = EAR_ROOTS[p.id];
+  if (!root) throw new Error(`${p.id}: lay-parts.ts doesn't know its ears`);
+  const told =
+    typeof turned === "number"
+      ? { left: { by: turned }, right: { by: turned } }
+      : turned;
   for (const [half, side] of [
     ["left", -1],
     ["right", 1],
   ] as const) {
+    const { by, narrower = 0 }: EarTurn = told[half] ?? { by: 0 };
     c.save();
-    turnAbout(
-      c,
-      { x: side * EAR_ROOT.x * size, y: EAR_ROOT.y * size },
-      side * by,
-    );
+    c.translate(side * root.x * size, root.y * size);
+    c.rotate(side * (by + root.leans));
+    c.scale(1 - narrower, 1);
+    c.rotate(-side * root.leans);
+    c.translate(-side * root.x * size, -root.y * size);
     lay(studio, p, EARS, "head", half);
     c.restore();
   }

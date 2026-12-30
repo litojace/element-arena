@@ -11,6 +11,7 @@ npx tsx scripts/series/stills.mts <folder> 7.4 11.8      # look at moments
 npx tsx scripts/series/render-sound.mts <work>   # sound.wav and stems
 npx tsx scripts/series/record.mts <work> <out.mp4> # film it (about 10 min)
 npx tsx scripts/series/check.mts <work> <out.mp4> # measure it
+npx tsx scripts/series/check-edges.mts <out.mp4>         # does the picture stop before its frame (check.mts asks it too)
 npx tsx scripts/series/check-tunes.mts <work>            # does each tune end
 npx tsx scripts/series/check-faces.mts                   # does a face come apart
 npx tsx scripts/series/check-arms.mts                    # is an arm stretched
@@ -19,7 +20,7 @@ npx tsx scripts/series/check-cut-ends.mts                # does the top of a leg
 npx tsx scripts/series/check-subjects.mts                # is what each shot is about in the picture, whole, from its first frame
 npx tsx scripts/series/check-tails.mts                   # is each shared pose of a tail right, from every side
 npx tsx scripts/series/check-film-tails.mts              # does a tail in the film go through the ground, jump, or hide its flame
-npx tsx scripts/series/check-lights.mts                  # does a flame or a bead at a tail's tip go out from one frame to the next
+npx tsx scripts/series/check-lights.mts                  # does a flame or a bead at a tail's tip go out from one frame to the next, or stay cut by the picture's edge
 npx tsx scripts/series/check-seats.mts                   # does a sitter sit on its bottom
 npx tsx scripts/series/check-paws.mts                    # are paws, feet and claws the game's size
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag
@@ -31,7 +32,7 @@ npx tsx scripts/series/check-nature.mts <work>           # is the thunder with i
 npx tsx scripts/series/check-stretches.mts               # do the stretches pages film side by side meet
 npx tsx scripts/series/check-mouths.mts                  # do the mouths say the words, on time
 npx tsx scripts/series/mouth-sheet.mts <out.png> voltkit,pyranda [mood] [views] [scale] # every mouth of speech on real heads
-npx tsx scripts/series/check-bands.mts                   # does slipped goggles' band stay round the head
+npx tsx scripts/series/check-bands.mts                   # does the band of goggles over the lid stay round the head
 npx tsx scripts/series/check-lid.mts                     # is the box shut but where the story lifts its lid
 npx tsx scripts/series/check-silence.mts <work>          # no hole in the sound, and nothing at the freeze
 npx tsx scripts/series/check-blinks.mts                  # does a change of face open shut eyes

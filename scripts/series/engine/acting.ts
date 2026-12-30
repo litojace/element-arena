@@ -7,14 +7,20 @@ import type { SceneScript } from "./scene";
 import type { SpokenMouth } from "./lip-sync";
 import { mouthAt } from "./speech";
 import type { Mouth } from "./talking-heads";
-import { bump } from "./time";
+import { beats, bump } from "./time";
 
 /** Everyone breathes, each at their own pace, and never quite stands still. */
-export const alive = (s: MoveStage, t: number, pace: number, deep: number) => {
-  const breath = Math.sin(t * pace);
+export const alive = (
+  s: MoveStage,
+  t: number,
+  pace: Parameters<typeof beats>[1],
+  deep: number,
+) => {
+  const at = beats(t, pace),
+    breath = Math.sin(at);
   s.p.body.y += breath * 0.5 * deep;
   s.p.head.y += breath * 0.9 * deep;
-  s.p.head.rotation += Math.sin(t * pace * 0.43 + 1) * 0.03 * deep;
+  s.p.head.rotation += Math.sin(at * 0.43 + 1) * 0.03 * deep;
   s.squash(1 - breath * 0.006 * deep, 1 + breath * 0.008 * deep);
 };
 /** Eyes shut for a moment at each of `at`. */
@@ -26,12 +32,25 @@ export type Speaks = (
   t: number,
   id: CharacterId,
 ) => Mouth | SpokenMouth | undefined;
+/** Moments about now, and how much each counts: a soft hump, nothing at its
+ *  ends. (Counted alike, each mouth that came or went would be a step.) */
+const HUMP = (() => {
+  const REACH = 0.22,
+    EACH_WAY = 12;
+  const at = Array.from({ length: 2 * EACH_WAY + 1 }, (_, i) => {
+    const share = (i - EACH_WAY) / (EACH_WAY + 1);
+    return { d: share * REACH, counts: 0.5 + 0.5 * Math.cos(share * Math.PI) };
+  });
+  const all = at.reduce((sum, { counts }) => sum + counts, 0);
+  return at.map(({ d, counts }) => ({ d, counts: counts / all }));
+})();
 /** How hard they are speaking, 0 to 1, for the body to follow: it swells and
- *  settles over a few frames where the mouth snaps. */
-export const effort = (speaks: Speaks, t: number, id: CharacterId) => {
-  const around = [-0.1, -0.07, -0.035, 0, 0.035, 0.07, 0.1];
-  return around.filter((d) => speaks(t + d, id)).length / around.length;
-};
+ *  settles softly where the mouth snaps. */
+export const effort = (speaks: Speaks, t: number, id: CharacterId) =>
+  HUMP.reduce(
+    (sum, { d, counts }) => sum + (speaks(t + d, id) ? counts : 0),
+    0,
+  );
 
 /** The mouths a scene's lines and cries give its speakers. */
 export const speaking =

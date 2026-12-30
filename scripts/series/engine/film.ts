@@ -11,12 +11,13 @@ import type { FigurePose } from "./figures";
 import { loadFonts, type FontUrls } from "./fonts";
 import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
+import { armSpots, measureLines } from "./measure-tremble";
 import { measureOrder } from "./measure-order";
 import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
 import { feetOf } from "./measure-steps";
 import { FPS } from "./scene";
-import { piecesOf } from "./speech";
+import { captionFrom, piecesOf } from "./speech";
 import type { SceneFilm, ScenePicture } from "./stage";
 import { measureSubjects } from "./subjects";
 import { hasTail } from "./tail-art";
@@ -65,11 +66,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   const captions: Caption[] = [
     ...script.lines.map((l) => ({
       text: l.text,
-      from: l.at,
+      from: captionFrom(l),
       to: l.until,
       x: l.captionX,
       y: l.captionY ?? CAPTION_Y,
-      pieces: piecesOf(l).map(({ text, at }) => ({ text, from: l.at + at })),
+      pieces: piecesOf(l).map(({ text, at }) => ({
+        text,
+        from: at ? l.at + at : captionFrom(l),
+      })),
     })),
     ...script.soundWords,
   ];
@@ -116,6 +120,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** From now on, how each figure is built is drawn over it. */
   const showConstruction = () => void (studio.built = []);
+  /** From now on nobody wears anything round the neck: each arm's root shows. */
+  const bareNecks = () => figures.bareNecks(true);
   /** From now on, each end that must be hidden is marked. */
   const showEnds = () => void (studio.ends = []);
   /** Where each one's face parts sit on its head at `t`, nothing drawn. */
@@ -195,6 +201,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     await draw(t);
     return measureTips(studio);
   }
+  /** How far what lies on somebody's head reaches into it at `t`. */
+  async function rests(t: number) {
+    studio.rests = [];
+    await draw(t);
+    const { rests } = studio;
+    studio.rests = undefined;
+    return rests;
+  }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -211,10 +225,20 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureBuild(studio, built);
   }
+  /** Where the lines of everybody in the frame at `t` are. */
+  async function lines(t: number) {
+    studio.built = [];
+    await draw(t);
+    const { built } = studio;
+    studio.built = undefined;
+    const limbs = armSpots(built, studio);
+    return [...measureLines(studio, built), ...limbs];
+  }
   return {
     ...{
       canvas,
       draw,
+      lines,
       faces,
       joints,
       bands,
@@ -224,11 +248,13 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       roots,
       ends,
       subjects,
+      rests,
       steps,
       tails,
       lights,
       build,
       showConstruction,
+      bareNecks,
       showEnds,
     },
     seconds: script.seconds,
