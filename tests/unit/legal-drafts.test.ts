@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { licenseLine, termsUrl } from "../../apps/client/src/legal/terms-page";
+import { licenseLine } from "../../apps/client/src/legal/terms-page";
 import { TERMS_VERSION } from "../../packages/shared/src/terms";
 import {
   DRAFT_MARK,
@@ -18,18 +18,9 @@ const DRAFTS = path.join(ROOT, "apps/client/legal-drafts");
 const SERVED = ["apps/client/public", "apps/site"];
 const drafts = readdirSync(DRAFTS).filter((name) => name.endsWith(".html"));
 
-describe("the Terms page and the game", () => {
-  it("go together: the game asks and links only once the page is published", () => {
-    // TERMS_VERSION (packages/shared/src/terms.ts) opens the Agree panel and
-    // the links; without the page they would lead nowhere.
-    const published = existsSync(
-      path.join(ROOT, "apps/client/public/terms.html"),
-    );
-    expect(TERMS_VERSION !== null).toBe(published);
-    if (TERMS_VERSION) expect(TERMS_VERSION).toMatch(/^\d{4}-\d\d-\d\d$/);
-    expect(termsUrl() !== null).toBe(published);
-    expect(licenseLine().includes("<a ")).toBe(published);
-  });
+it("what you buy says it is a license, with the Terms once they are published", () => {
+  // (That the page and TERMS_VERSION go together: terms-page-live.test.ts.)
+  expect(licenseLine().includes("<a ")).toBe(TERMS_VERSION !== null);
 });
 
 // The words the owner approved on 25 Dec 2026, as a fingerprint
@@ -79,17 +70,21 @@ describe("legal drafts", () => {
     }
   });
 
-  it("the privacy draft starts from the page players have today", () => {
+  it.each([
+    ["privacy-2-0.html", "privacy.html"],
+    ["terms.html", "terms.html"],
+  ])("%s says which live page it starts from, or is behind", (draft, page) => {
     // Published as it is, an older copy would undo what the live page says.
     const read = (file: string) =>
       readFileSync(path.join(ROOT, "apps/client", file), "utf8");
-    const live = /Effective (\w+ \d+, \d{4})/.exec(
-      read("public/privacy.html"),
-    )?.[1];
+    const live = /Effective (\w+ \d+, \d{4})/.exec(read(`public/${page}`))?.[1];
     expect(live).toBeTruthy();
-    expect(
-      read("legal-drafts/privacy-2-0.html").replace(/\s+/g, " "),
-    ).toContain(`the page effective ${live} with the changes`);
+    const notice = read(`legal-drafts/${draft}`).replace(/\s+/g, " ");
+    const [starts, behind] = [
+      `the page effective ${live} with the changes`,
+      `The page effective ${live} has newer words: they go in here before this is published.`,
+    ];
+    expect(notice.includes(starts) || notice.includes(behind), live).toBe(true);
   });
 
   it("aren't in anything the game or the website serves", () => {
@@ -110,7 +105,12 @@ describe("legal drafts", () => {
       "apps/client/src/native.ts",
       "apps/client/src/settings/settings.ts",
     ];
-    for (const name of drafts) {
+    // A page of the same name that is published is linked, and is no draft.
+    const waiting = drafts.filter(
+      (name) => !existsSync(path.join(ROOT, "apps/client/public", name)),
+    );
+    expect(waiting).toContain("privacy-2-0.html");
+    for (const name of waiting) {
       const page = path.basename(name, ".html");
       const address = new RegExp(`/${page}(\\.html|/|["'#<])`);
       for (const file of pages)

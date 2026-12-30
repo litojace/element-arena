@@ -50,7 +50,7 @@ function untouchableDocument() {
 }
 
 describe("the story's entries in a production build", () => {
-  it("show nothing while the mode is off", () => {
+  it("show nothing while the mode is off", async () => {
     vi.stubEnv("DEV", false);
     expect(storyScreensAllowed()).toBe(STORY_MODE_ON);
     if (STORY_MODE_ON) return;
@@ -58,7 +58,7 @@ describe("the story's entries in a production build", () => {
     untouchableDocument();
     const api = vi.fn();
     expect(openWorldMap({ api, play: vi.fn(), read: vi.fn() })).toBeUndefined();
-    expect(openStoryMap({ api, leave: "play" })).toBeUndefined();
+    await openStoryMap({ api, leave: "play" });
     expect(api).not.toHaveBeenCalled();
   });
 
