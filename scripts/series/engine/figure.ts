@@ -282,6 +282,9 @@ export function drawFigure(
   /** Draws what it hugs, a bag or its own tail, under its near arm
    *  (engine/holding.ts). */
   hugs?: Draw,
+  /** Draws a coat that is no part of its rig: over its body and its legs,
+   *  under its near arm. */
+  wears?: Draw,
 ) {
   const { c } = studio,
     { flame, tail, ears } = p.turned ?? {};
@@ -309,6 +312,7 @@ export function drawFigure(
       ? ALL_PARTS.filter((part) => !turned.includes(part))
       : ALL_PARTS,
     hugs,
+    wears,
   );
   if (flame) drawTurned(studio, p, "flame", browOf(studio, p), flame);
   if (tailIsNearest) drawBentTail(studio, p);
@@ -382,12 +386,19 @@ function drawBody(
   p: Placed,
   parts: readonly Part[],
   hugs?: Draw,
+  wears?: Draw,
 ) {
   const { figures } = studio,
     own = (p.arms ?? []).filter((it) => it.layer !== "behind"),
     legs = legsOf(p, figures.facing(p.id));
   for (const pose of inLayer(p, "behind")) drawWhole(studio, arms, p, pose);
-  if (!own.length && !legs.length && parts === ALL_PARTS && !studio.ends) {
+  if (
+    !own.length &&
+    !legs.length &&
+    parts === ALL_PARTS &&
+    !studio.ends &&
+    !wears
+  ) {
     studio.drawCell(p);
     drawChinOverScarf(studio, p, figures.order(p.id));
     return;
@@ -466,6 +477,7 @@ function drawBody(
         }),
     })),
     { at: torso + 0.2, draw: () => drawTorsoSides(studio, arms, p) },
+    ...(wears ? [{ at: torso + 0.6, draw: () => wears(studio.c) }] : []),
     ...(hugs ? [{ at: torso + 0.7, draw: () => hugs(studio.c) }] : []),
     // The far leg under the torso; the near one on it, under the near arm.
     ...legs.map((pose) => ({

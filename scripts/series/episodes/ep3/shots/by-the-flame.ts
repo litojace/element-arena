@@ -48,7 +48,7 @@ export const HOLDS_OUT = {
   far: { upper: 66, fore: 84 },
   near: { upper: 66, fore: 78 },
 } as const;
-const NUT_HELD_OUT: Actor["arms"] = [
+export const NUT_HELD_OUT: Actor["arms"] = [
   arm("armL", HOLDS_OUT.far),
   { ...arm("armR", HOLDS_OUT.near), nut: HELD_OUT, layer: "over" },
 ];

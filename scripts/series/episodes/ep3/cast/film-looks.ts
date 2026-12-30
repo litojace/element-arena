@@ -4,8 +4,10 @@ import type { CharacterId } from "@arena/shared";
 import { rubber } from "../../../../../apps/client/src/skins/tailored/rainy-day/props/rubber";
 import type { Looks } from "../../../engine/looks";
 import type { Sleeve } from "../../../props/sleeve";
+import type { CoatCloth } from "../props/soft-coat";
 import { LOOKS } from "./dressed";
 import { takeOffVoltkitsHat } from "./voltkit-coat";
+import { takeOffCoat } from "./without-coat";
 
 const YELLOW = rubber("#ffd23f", "#c07a14");
 const SLEEVES: Partial<Record<CharacterId, Sleeve>> = {
@@ -14,10 +16,23 @@ const SLEEVES: Partial<Record<CharacterId, Sleeve>> = {
   mossloth: { cloth: rubber("#8fc7e8", "#4a7ea8") },
 };
 
+/** The coats the film draws itself (props/soft-coat.ts). */
+export const SOFT_COATS: Partial<Record<CharacterId, CoatCloth>> = {
+  pyranda: {
+    cloth: rubber("#e8443a", "#961c26"),
+    lining: YELLOW,
+    ink: "#4a1410",
+  },
+};
+
 let hatless = false;
 export function filmLooks(): Looks {
-  // (Once: a second time there is no hat left to take off.)
-  if (!hatless) takeOffVoltkitsHat();
+  // (Once: a second time there is no hat and no coat left to take off.)
+  if (!hatless) {
+    takeOffVoltkitsHat();
+    for (const who of Object.keys(SOFT_COATS))
+      takeOffCoat(LOOKS[who as "pyranda"]);
+  }
   hatless = true;
   return Object.fromEntries(
     Object.entries(LOOKS).flatMap(([who, skin]) =>

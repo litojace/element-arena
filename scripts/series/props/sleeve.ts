@@ -120,7 +120,7 @@ export const pastElbow = ({ arm, fore, inward, end }: Cut): Point[] => {
 /** The light is from above, on the viewer's left. */
 const LIGHT: Point = { x: -0.55, y: -0.84 };
 /** Its cloth across the arm, from the lit edge to the other. */
-function clothOver(
+export function clothOver(
   c: CanvasRenderingContext2D,
   { inner, outer }: Pick<Cut, "inner" | "outer">,
   { base, light, deep }: Cloth,

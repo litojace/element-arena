@@ -53,7 +53,7 @@ const outOfTheDark = (y: number, t: number) =>
 /** Its tail drags behind it, and sinks last. (Its headings turn with a body
  *  laid over: less than 0 is down to the floor.) */
 const SINKS = [4.2, 4.9] as const;
-const DRAGS = [-46, -56, -54, -36, 0],
+export const DRAGS = [-46, -56, -54, -36, 0],
   SUNK = [-62, -82, -86, -76, -44];
 const dragging = (t: number): TailPose => {
   const sunk = ease(t, ...SINKS);

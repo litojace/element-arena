@@ -13,6 +13,7 @@ import { RIG_TALL } from "../../../engine/studio";
 import { hasTail } from "../../../engine/tail-art";
 import type { TailPose } from "../../../engine/tail-chain";
 import { livingTail, swung } from "../../../engine/tail-moves";
+import type { HemLate } from "../cast/coat-shapes";
 import type { Actor } from "../cast/roof-actors";
 
 type Who = readonly Actor[];
@@ -126,7 +127,12 @@ export function withLife(
         const was = all(then).get(it.id);
         return was && was.it.facing === it.facing ? was : now;
       };
-    return { ...it, act: actOf(it, t, at), ...tailOfIt(it, t, at, ownBends) };
+    return {
+      ...it,
+      act: actOf(it, t, at),
+      hem: hemOf(it, t, at),
+      ...tailOfIt(it, t, at, ownBends),
+    };
   });
 }
 
@@ -162,6 +168,25 @@ function actOf(it: Actor, t: number, at: (t: number) => Moment) {
     s.p.scarf.rotation += swings;
     s.p.wings.rotation += 0.6 * swings;
     s.p.wings.scaleY *= 1 + givesWay(HANGS.down * cloth.down, EAR.long);
+  };
+}
+
+/** A hem comes a little late: this cloth is stiff and light. In the body's art
+ *  units for each rig unit of what carries it, and at most. */
+const HEM_LATE = { side: 1.1, down: 1.4, turn: 26, most: 7 } as const,
+  HEM: Spring = { swings: 12, dies: 0.55 };
+function hemOf(it: Actor, t: number, at: (t: number) => Moment): HemLate {
+  const lag = (what: (m: Moment) => number) =>
+      lagsBehind((then) => what(at(then)), t, HEM),
+    ahead = it.facing === "right" ? 1 : -1;
+  return {
+    // (On its art it faces left: ahead is less.)
+    ahead: givesWay(
+      ahead *
+        (HEM_LATE.side * lag((m) => m.x) - HEM_LATE.turn * lag((m) => m.leans)),
+      HEM_LATE.most,
+    ),
+    down: givesWay(HEM_LATE.down * lag((m) => m.y), HEM_LATE.most / 2),
   };
 }
 

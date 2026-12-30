@@ -40,7 +40,9 @@ import type { Piece } from "../roof/near";
 import { contactNow, touching } from "../roof/contact";
 import { onGround } from "../roof/on-ground";
 import { upright, type Thing } from "../roof/placed-art";
-import { filmLooks } from "./film-looks";
+import { coatFor, type HemLate } from "./coat-shapes";
+import { filmLooks, SOFT_COATS } from "./film-looks";
+import { softCoat } from "../props/soft-coat";
 import {
   drawsHeldBox,
   drawsHungBox,
@@ -119,6 +121,8 @@ export interface Actor
   /** How fast it goes just now, in champion's heights a second to the
    *  picture's right and up: its fire streams back from that. */
   pace?: { right: number; up: number };
+  /** How late the hem of its coat is (clips/lives.ts). */
+  hem?: HemLate;
   /** How bright its flame is, against the game's. */
   glows?: number;
 }
@@ -263,10 +267,15 @@ export async function createRoofActors(
           sprig.draw(c, t, studio, p, view, 1);
       },
       held = heldBy(it),
-      hugs = held && drawsBox(p, held);
+      hugs = held && drawsBox(p, held),
+      coat = SOFT_COATS[it.id];
     for (const draw of it.behind ?? []) draw({ c, studio, arms, p });
     leaves(true);
-    drawFigure(studio, arms, p, held?.before ? undefined : hugs);
+    drawFigure(
+      ...([studio, arms, p] as const),
+      held?.before ? undefined : hugs,
+      coat && softCoat(studio, p, coatFor(it), coat),
+    );
     if (hugs && held?.before) {
       hugs(c);
       armsOnLid({ c, studio, arms, p });

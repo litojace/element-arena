@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import {
+  coatFor,
+  type CoatShape,
+} from "../../scripts/series/episodes/ep3/cast/coat-shapes";
+
+type Worn = Parameters<typeof coatFor>[0];
+/** The soles, in the body's own art units. */
+const FLOOR = 174;
+/** On all fours the sheet is upright: ahead of the belly is the floor. */
+const FLOOR_AHEAD = 60;
+const legs = [] as unknown as NonNullable<Worn["legs"]>;
+const POSES: Record<string, Worn> = {
+  stands: { facing: "right" },
+  sits: { facing: "right", sits: 1 },
+  runs: { facing: "right", legs, pace: { right: 1.2, up: 0 } },
+  "faces us": { facing: "down" },
+  "sits to us": { facing: "down", sits: 1 },
+  "half sits": { facing: "left", sits: 0.5 },
+};
+const points = ({ first, hem, last }: CoatShape) => [...first, ...hem, ...last];
+
+describe("episode 3: Pyranda's soft coat", () => {
+  it.each(Object.entries(POSES))(
+    "%s: its hem is above the floor",
+    (_, worn) => {
+      // (As late as the hem can come.)
+      const shape = coatFor({ ...worn, hem: { ahead: 7, down: 3.5 } });
+      for (const [, y] of points(shape)) expect(y).toBeLessThan(FLOOR);
+    },
+  );
+  it("on all fours: it falls to the belly and not into the floor", () => {
+    const shape = coatFor({ facing: "right", legs, tilt: 78 });
+    for (const [x] of points(shape)) expect(x).toBeGreaterThan(FLOOR_AHEAD);
+  });
+  it.each(Object.entries(POSES))(
+    "%s: its edges and its hem meet",
+    (_, worn) => {
+      const { first, hem, last } = coatFor({
+        ...worn,
+        hem: { ahead: 3, down: 1 },
+      });
+      expect(hem[0]).toEqual(first.at(-1));
+      expect(hem.at(-1)).toEqual(last.at(-1));
+    },
+  );
+  it("is held at the neck: only what hangs comes late", () => {
+    const still = coatFor({ facing: "right" }),
+      late = coatFor({ facing: "right", hem: { ahead: 5, down: 0 } });
+    expect(late.first[0]).toEqual(still.first[0]);
+    expect(late.hem[2][0]).toBeLessThan(still.hem[2][0] - 4);
+  });
+  it("sitting: the hem rides on feet and tail, not where it hung", () => {
+    const [hangs, sits] = [0, 1].map((k) =>
+      coatFor({ facing: "right", sits: k }),
+    );
+    expect(sits.hem[0][1]).toBeLessThan(hangs.hem[0][1]);
+    expect(sits.hem.at(-1)![1]).toBeLessThan(hangs.hem.at(-1)![1]);
+  });
+});
