@@ -76,6 +76,6 @@ def grow(ground, awake):
         if not (awake and g.notes):
             continue
         colour = tone(g.notes[0])
-        root.shine(colour, g.seed, start=g.start, many=3 if g.r0 > 0.12 else 2, wide=0.016 + 0.05 * g.r0)
+        root.shine(colour, g.seed, start=g.start, many=3 if g.r0 > 0.12 and g not in NEAR else 2, wide=0.016 + 0.05 * g.r0)
         for x, y, z in root.path[8::20]:
             lamps.light((x, y - g.r0 - 0.65, z), 7 + 26 * g.r0, colour, 0.2)

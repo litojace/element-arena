@@ -3,6 +3,8 @@ splay where they meet a floor, and the light that can run in them."""
 import math
 
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 import kit
 from camera import GROUND
@@ -99,6 +101,20 @@ def flare(s, path, along, seed, ground, lobes=7):
         s.tube([(foot[0] + thick * 0.6 * math.cos(w), foot[1] + thick * 0.5 * math.sin(w), level + 0.30 * thick)] + pts, [thick * 0.26] + rad, 10)
 
 
+def sunk(path, thick):
+    """The path and its thickness, going on down under the floor: a limb that
+    ended at the floor would show its cut end in front, where it leans."""
+    way = path[-1] - path[-2]
+    way = way / np.linalg.norm(way)
+    more, at = [], path[-1]
+    for u in np.linspace(0, 1, 8)[1:]:
+        way = way * (1 - u) + np.array((0.0, 0.0, -1.0)) * u
+        way = way / np.linalg.norm(way)
+        at = at + way * thick[-1] * 0.4
+        more.append(at)
+    return np.vstack([path, more]), np.concatenate([thick, np.full(len(more), thick[-1])])
+
+
 class Root:
     """One root through `points` in the land, from r0 thick to r1."""
 
@@ -106,18 +122,32 @@ class Root:
         self.path = smooth_line(points)
         u = np.linspace(0, 1, len(self.path))
         self.thick = (r0 + (r1 - r0) * u) * (1 + swell * np.clip((u - 0.72) / 0.28, 0, 1) ** 2)
+        foot = self.path, self.thick
+        if ground:
+            self.path, self.thick = sunk(*foot)
         s = Shape("root", seed)
         s.use(bark(tone))
         self.side, self.up = limb(s, self.path, self.thick, seed)
         for i in range(strands):
             line = strand(self.path, self.side, self.up, self.thick, i * 2.2 + seed, 0.9 if i % 2 else -0.7, 0.92)
             s.use(bark(tone + 1 + i)).tube([tuple(p) for p in line], list(self.thick * (0.24 - 0.04 * (i % 2)) + 0.004), 8)
-        self.skin = self.thick * 1.09
         if ground:
-            low = np.clip(1 - (self.path[:, 2] - self.path[-1][2]) / (3 * self.thick[-1]), 0, 1)
-            self.skin = self.skin * (1 + 0.62 * low ** 1.1)
-            flare(s.use(bark(tone)), self.path, self.thick, seed, ground)
+            flare(s.use(bark(tone)), *foot, seed, ground)
+        self.wood = BVHTree.FromPolygons(s.v, s.f)
         kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+    def on_skin(self, out):
+        """The path pushed out, each point its own way, onto the wood."""
+        far = []
+        for p, way, thick in zip(self.path, out, self.thick):
+            reach = 3.2 * thick
+            hit = self.wood.ray_cast(Vector(p + way * reach), Vector(-way), reach)
+            far.append(reach - hit[3] if hit[0] else thick)
+        # over the ridges' tops, not down into each furrow
+        wide = np.pad(np.array(far), 2, "edge")
+        tops = np.max([wide[i:len(wide) - 4 + i] for i in range(5)], 0)
+        even = np.convolve(np.pad(tops, 2, "edge"), np.ones(5) / 5, "valid")
+        return self.path + out * even[:, None]
 
     def shine(self, colour, seed, *, start=0.0, many=3, wide=0.022):
         """A note's light running down inside it."""
@@ -133,9 +163,10 @@ class Root:
         long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(self.path, axis=0), axis=1))])
         for i in range(many):
             sway = np.sin(long * (2.0 + 0.5 * i) + seed + i * 2.1) * 0.50 + (i - (many - 1) / 2) * 0.62
-            line = self.path + (across * np.sin(sway)[:, None] + toward * np.cos(sway)[:, None]) * self.skin[:, None]
+            line = self.on_skin(across * np.sin(sway)[:, None] + toward * np.cos(sway)[:, None])
             pts = [tuple(p) for p in line[a:]]
-            thin = np.linspace(0.6, 1.0, len(pts)) * wide * (1.0 if i == 0 else 0.6)
+            # from a point: it comes out of the wood
+            thin = np.linspace(0.6, 1.0, len(pts)) * np.clip((np.arange(len(pts)) + 0.5) / 12, 0, 1) * wide * (1.0 if i == 0 else 0.6)
             s.use(glow).tube(pts, list(thin), 7)
             if i == 0:
                 s.use(core).tube([(x, y - 0.016, z + 0.006) for x, y, z in pts], list(thin * 0.45), 6)

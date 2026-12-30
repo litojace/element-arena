@@ -14,6 +14,7 @@ from .wood import rootlets
 
 F = np.float32
 EAST = 20.5
+TRUNK = 17.5  # where the big root leaves the roof: thin ones would only scribble on it
 # Stones and amber in the cut's beds: (x, row, how big, amber).
 BEDDED = ((1356, 246, 11, 0), (1412, 232, 16, 0), (1440, 254, 8, 0), (1500, 214, 20, 0), (1534, 232, 9, 0), (1604, 182, 15, 0), (1618, 262, 12, 0), (1690, 132, 21, 0), (1722, 150, 9, 0), (1812, 92, 17, 0),
           (1468, 262, 8, 1), (1566, 254, 13, 1), (1590, 268, 8, 1), (1698, 262, 15, 1), (1726, 280, 9, 1), (1838, 148, 11, 1), (1880, 70, 12, 0), (1660, 214, 10, 0))
@@ -65,6 +66,7 @@ def cut_face():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     r = np.random.default_rng(823)
     xs = r.uniform(WEST + 0.2, 19.6, 74)
+    xs = xs[xs < TRUNK]
     rootlets("roof-rootlets", [(float(x), float(face(x)) - 0.10, float(low(np.array([x]))[0])) for x in xs], 824)
 
 
