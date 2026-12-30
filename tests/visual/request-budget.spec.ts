@@ -207,3 +207,39 @@ test("too many requests are tried again, quietly", async ({ page }) => {
   await expect.poll(() => worn(page), { timeout: 10_000 }).toBe(SKINS[1]);
   await expect(errors(page)).toHaveCount(0);
 });
+
+for (const old of [false, true])
+  test(`a limit that lasts ends on what the server saved${old ? ", on a 1.x server" : ""}`, async ({
+    page,
+  }) => {
+    await lobby(page, { old });
+    await wear(page, SKINS[0]);
+    await openAvatars(page);
+    await page.click(tile(library[0].id));
+    await quiet(page);
+    // From here on every request is turned away, however often it is tried.
+    await page.evaluate(() => ((window as any).__net.limit = 1e6));
+    await wear(page, SKINS[1]);
+    await page.click(tile(library[1].id));
+    expect(await shown(page)).toMatchObject({
+      skin: SKINS[1],
+      avatar: library[1].id,
+    });
+    // Given up: both dropped choices leave the screen, and it says so.
+    await expect
+      .poll(() => shown(page), { timeout: 30_000 })
+      .toEqual({ skin: SKINS[0], avatar: library[0].id, busy: false });
+    await expect(page.locator(tile(library[0].id))).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator(tile(library[1].id))).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    const saved = await page.evaluate(() => ({
+      skin: (window as any).__shop.looks.voltkit?.skin,
+      avatar: (window as any).__avatar,
+    }));
+    expect(saved).toEqual({ skin: SKINS[0], avatar: library[0].id });
+  });
