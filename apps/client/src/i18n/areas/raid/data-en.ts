@@ -288,9 +288,9 @@ export const raidData = {
     "Fizz takes the + charge and Crackle the − charge, and every raider is marked + or −. Only hits from the opposite sign discharge a twin (the same sign is repelled). Discharge both twins before the charge runs out: split up, or a twin left charged overloads.",
   "raid.attack.short-circuit": "Short Circuit",
   "raid.attack.short-circuit.summary":
-    "Stand on the overcharged beam together to share the shock.",
+    "Get on the overcharged beam: whoever stands on it splits the shock.",
   "raid.attack.short-circuit.tip":
-    "The twins overcharge their link: a thick beam that can't be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together.",
+    "The twins overcharge their link: a thick beam that can't be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together. (Alone: stand on it by yourself, the shock is a small one.)",
   "raid.attack.umbral-prism": "Umbral Prism",
   "raid.attack.umbral-prism.summary":
     "Hand the light to the marked raider before the prism shatters.",
@@ -530,7 +530,7 @@ export const raidData = {
     "Mirror Charge marks Fizz + and Crackle −, and every raider + or −: only the opposite sign discharges a twin (the same sign is repelled), so split up and discharge both before time runs out, or the charged one overloads. Alone, your sign flips half-way. Jump the Link Beam and leave both rush lanes.",
   "raid.chapter.ascendant.storm-twins.2": "Overcharge",
   "raid.chapter.ascendant.storm-twins.2.objective":
-    "Share the Short Circuit. Watch for a rush that turns.",
+    "Take the Short Circuit on its beam. Watch for a rush that turns.",
   "raid.chapter.ascendant.storm-twins.2.detail":
     "A Short Circuit overcharges the link: a thick beam that can't be jumped. Stand on it together to share the shock, or it arcs over the whole court; the ground you shared it on turns static, so step off. With two raiders up, attacks keep coming during a Mirror Charge; with three, both twins cast each chain and clap. A Twin Rush may turn into a Link Beam halfway: the new warning is shown in full. They hunt whoever kneels to revive.",
   "raid.chapter.ascendant.storm-twins.3": "Ascendant Storm",
