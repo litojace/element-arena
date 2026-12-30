@@ -23,6 +23,9 @@ export const cardSound = (kind: CardSound, at: number, loud = 1): Sound => ({
 });
 /** One word gives way to the next with a breath between. */
 const BETWEEN = 0.1;
+/** Each of the first two stands at least so long, from the frame it comes to the
+ *  frame it goes (the owner, 30 Dec: they went by too quickly to be read). */
+export const STANDS = 1.7;
 /** The tune, once the last hit has died enough for its first note to be heard
  *  clean, and how long it has: its last note rings out to nothing. */
 export const TUNE = { after: 0.7, lasts: 2.8 } as const;
@@ -40,6 +43,16 @@ export function endCards(
     ...{ text, from: at, to, y },
     sound: { x: 540, size: 112, tilt: 0 },
   });
+  for (const [card, next] of [
+    [asks, no],
+    [no, goesOn],
+  ]) {
+    const stands = next.at - BETWEEN - card.at;
+    if (stands < STANDS - 1e-6)
+      throw new Error(
+        `The card "${card.text}" stands ${stands.toFixed(2)} s: it needs ${STANDS} s to be read`,
+      );
+  }
   const tune = goesOn.at + TUNE.after;
   if (ends < tune + TUNE.lasts - 1e-6)
     throw new Error(

@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   CARD_BREATH,
   endCards,
+  STANDS,
   TUNE,
 } from "../../scripts/series/engine/end-cards";
 import { RATE } from "../../scripts/series/sound/dsp";
@@ -42,6 +43,22 @@ test("the last word stays until the tune is gone, or the scene is too short", ()
     stays: true,
   });
   expect(() => cards(ENDS - 0.1)).toThrow(/needs until/);
+});
+test("a card that goes before it can be read stops the film", () => {
+  const second = (no: number) => () =>
+    endCards(
+      {
+        asks: { text: "Did you see it?", at: AT.asks },
+        no: { text: "No.", at: no },
+        goesOn: { text: "PART 2", at: AT.goesOn },
+      },
+      ENDS,
+      690,
+    );
+  // As short as episode 3 once had them: a second each.
+  expect(second(AT.asks + 1.1)).toThrow(/"Did you see it\?" stands 1.00 s/);
+  expect(second(AT.goesOn - 1.1)).toThrow(/"No\." stands 1.00 s/);
+  expect(second(AT.asks + STANDS + 0.1)).not.toThrow();
 });
 test("each of its four notes is struck anew, and the last rings out", () => {
   const { sound, lastNote } = playMusic(cards(ENDS).music[0]);
