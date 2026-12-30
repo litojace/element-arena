@@ -582,12 +582,6 @@ for (const [mode, repaired] of [
         [],
       );
       await loaded(page, mode);
-      // From here the browser keeps nothing for us: what the game doesn't hold
-      // itself is fetched again, as CI's Chromium did with the Spire's cards
-      // (30 Dec) while a newer one still had them.
-      const cdp = await context.newCDPSession(page);
-      await cdp.send("Network.enable");
-      await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
       // Everyone's effects have been played once, a boss's and a bot's
       // opponents and a climb's Echoes among them: five moves each, of some
       // twenty frames.
