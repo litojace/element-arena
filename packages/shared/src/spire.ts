@@ -1522,10 +1522,10 @@ export const SPIRE_TUNING: Record<
   3: { difficulty: "easy", power: 0.5, armour: 1.05, limit: 180 },
   4: { difficulty: "easy", power: 0.45, armour: 2.04, limit: 180 },
   5: { difficulty: "normal", power: 0.4, armour: 0.7, limit: 240 },
-  6: { difficulty: "easy", power: 0.74, armour: 1.2, limit: 180 },
-  7: { difficulty: "normal", power: 0.62, armour: 1.49, limit: 180 },
-  8: { difficulty: "normal", power: 0.62, armour: 1.07, limit: 180 },
-  9: { difficulty: "normal", power: 0.65, armour: 1.4, limit: 180 },
+  6: { difficulty: "easy", power: 0.68, armour: 1.2, limit: 180 },
+  7: { difficulty: "normal", power: 0.55, armour: 1.49, limit: 180 },
+  8: { difficulty: "normal", power: 0.55, armour: 1.07, limit: 180 },
+  9: { difficulty: "normal", power: 0.58, armour: 1.4, limit: 180 },
   // The boss floor: the raid's own time limit (no extra wave for big parties).
   10: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // (The rates below were measured with a Voltkit raider. Since the skill
@@ -1568,9 +1568,9 @@ export const SPIRE_TUNING: Record<
   24: { difficulty: "normal", power: 0.61, armour: 2.83, limit: 180 },
   25: { difficulty: "normal", power: 0.58, armour: 0.56, limit: 240 },
   26: { difficulty: "normal", power: 0.62, armour: 1.15, limit: 180 },
-  27: { difficulty: "normal", power: 0.66, armour: 1.5, limit: 180 },
-  28: { difficulty: "normal", power: 0.68, armour: 1.8, limit: 180 },
-  29: { difficulty: "normal", power: 0.74, armour: 1.69, limit: 180 },
+  27: { difficulty: "normal", power: 0.62, armour: 1.5, limit: 180 },
+  28: { difficulty: "normal", power: 0.64, armour: 1.8, limit: 180 },
+  29: { difficulty: "normal", power: 0.7, armour: 1.69, limit: 180 },
   30: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 4: a climb starts at 31 with no blessings, against Psychic Echoes
   // (a duelist owl, a blinking rabbit, a counter lynx) and one off-element

@@ -276,7 +276,7 @@ export const ASCENDANT_TIDELOTL = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [1.12, 1.08, 0.92],
+  cadence: [1.17, 1.13, 0.97],
   /** First chapter of each combo: a missed dive, a bubble fan and a crossed Breaker Wall raise geysers. */
   combosFrom: { dive: 1, bubbles: 1, breaker: 2 },
   /**
@@ -438,7 +438,7 @@ export const ASCENDANT_INKPURR = {
    * and the party's are applied first). Its attacks are the easiest of the
    * seven to walk out of, so they come the thickest (29 Dec 2026).
    */
-  cadence: [0.42, 0.37, 0.32],
+  cadence: [0.46, 0.41, 0.36],
   /**
    * First chapter of each combo: a lunge ends in a pounce on its raider, a
    * snuffed lantern's darkness lunges at whoever stood in its light, and a
@@ -795,7 +795,7 @@ export const ASCENDANT_PRISMELL = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.76, 0.685, 0.61],
+  cadence: [0.81, 0.73, 0.66],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
