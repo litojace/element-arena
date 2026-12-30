@@ -5,7 +5,10 @@ import {
   SPIRE_BUILT_ZONES,
   SPIRE_FLOORS,
 } from "../../packages/shared/src/spire";
-import { floorSetProblem } from "../../packages/shared/src/spire-floor-set";
+import {
+  floorSetProblem,
+  setScale,
+} from "../../packages/shared/src/spire-floor-set";
 import {
   SPIRE_WEEKLY_FLOORS,
   SPIRE_WEEKLY_PRIZES,
@@ -79,8 +82,15 @@ describe("the weeks", () => {
       rule: normal.rule,
       level: "hard",
     });
-    expect(hard.scale!.power).toBeGreaterThan(normal.scale!.power);
-    expect(hard.scale!.armour).toBeLessThan(normal.scale!.armour);
+    expect(normal.level).toBeUndefined();
+  });
+  it("hit a big party harder on Hard, and only there", () => {
+    const power = (difficulty: "normal" | "hard", size: number) =>
+      setScale(spireWeeklySet(weeks[3], difficulty), size).power;
+    expect(power("hard", 2)).toBe(power("hard", 1));
+    expect(power("hard", 3)).toBeGreaterThan(power("hard", 2));
+    expect(power("hard", 4)).toBeGreaterThan(power("hard", 3));
+    expect(power("normal", 4)).toBe(power("normal", 1));
   });
 });
 

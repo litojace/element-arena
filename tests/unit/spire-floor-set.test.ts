@@ -123,8 +123,12 @@ describe("a floor set", () => {
     expect(foe.hp).toBe(77);
   });
   it("scales its floors' numbers by its difficulty", () => {
-    const hit = (scale?: SpireFloorSet["scale"]) => {
-      const a = open({ ...SET, difficulty: scale ? "hard" : "normal", scale }),
+    const hit = (
+      scale?: SpireFloorSet["scale"],
+      partyPower?: SpireFloorSet["partyPower"],
+    ) => {
+      const difficulty = scale ? "hard" : "normal",
+        a = open({ ...SET, difficulty, scale, partyPower }),
         foe = a.players.find((p) => p.echo)!,
         [hero] = a.heroes();
       for (const p of [foe, hero])
@@ -137,6 +141,8 @@ describe("a floor set", () => {
       hard = hit({ power: 1.5, armour: 0.5 });
     expect(hard.dealt / normal.dealt).toBeCloseTo(0.5, 1);
     expect(hard.taken / normal.taken).toBeCloseTo(1.5, 1);
+    // This raider is alone: the first of a party's four numbers.
+    expect(hit(undefined, [2, 1, 1, 1]).taken / normal.taken).toBeCloseTo(2, 1);
   });
   it("sends one more wave, its first again, and a minute for it when asked", () => {
     const longer = { ...SET, extraWave: true };

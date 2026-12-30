@@ -33,6 +33,11 @@ export interface SpireFloorSet {
    * how much of a raider's damage gets through. Left out: the floor's own.
    */
   scale?: { power: number; armour: number };
+  /**
+   * Echoes' damage against one, two, three and four raiders, on top of
+   * `scale` and of the climb's own party numbers. Left out: those alone.
+   */
+  partyPower?: readonly [number, number, number, number];
   /** One more wave on each wave floor (its first again), and a minute more for it. */
   extraWave?: boolean;
   /** How well its Echoes play. Left out: as on the floor itself. */
@@ -111,6 +116,16 @@ export function setWaves(
   const waves = spireWaves(floor, partySize);
   return set.extraWave && waves.length ? [...waves, [...waves[0]]] : waves;
 }
+/** The set's numbers for this party (none: a climb's floors as they are). */
+export const setScale = (
+  set: Pick<SpireFloorSet, "scale" | "partyPower"> | undefined,
+  partySize: number,
+) => ({
+  power:
+    (set?.scale?.power ?? 1) *
+    (set?.partyPower?.[Math.min(4, Math.max(1, partySize)) - 1] ?? 1),
+  armour: set?.scale?.armour ?? 1,
+});
 /** Seconds this party has for a floor, with the set's extra minute. */
 export const setLimit = (
   set: SpireFloorSet | undefined,

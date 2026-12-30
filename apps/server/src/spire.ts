@@ -114,6 +114,7 @@ import {
   floorSetProblem,
   setFloors,
   setLimit,
+  setScale,
   setWaves,
   type SpireFloorSet,
   type SpireSetReceipt,
@@ -993,20 +994,15 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     ) {
       if (target.hp <= 0 || this.phase !== "playing") return;
       const source = this.players.find((p) => p.id === owner);
-      const scale = spireScale(
-        this.spire.state.floor,
-        Math.max(1, this.raid.partySize),
-      );
+      const partySize = Math.max(1, this.raid.partySize),
+        scale = spireScale(this.spire.state.floor, partySize),
+        set = setScale(this.floorSet, partySize);
       if (source?.echo && (isRaider(target) || target.body))
         amount *=
-          scale.power *
-          (this.floorSet?.scale?.power ?? 1) *
-          (1 - blessing(this, target, "stoneskin"));
+          scale.power * set.power * (1 - blessing(this, target, "stoneskin"));
       if (target.echo && source && isRaider(source))
         amount *=
-          scale.armour *
-          (this.floorSet?.scale?.armour ?? 1) *
-          (1 + blessing(this, source, "keen"));
+          scale.armour * set.armour * (1 + blessing(this, source, "keen"));
       // The boss floor: the boss's tier sets its numbers; blessings still count.
       if (source?.raidBoss && isRaider(target))
         amount *= 1 - blessing(this, target, "stoneskin");
