@@ -1,0 +1,43 @@
+{
+  "about": "Pyranda stands and looks at us",
+  "over": {
+    "0": {
+      "body": {
+        "torso": 0.67,
+        "footL": 0.08,
+        "footR": 0.09
+      },
+      "hem": {
+        "footL": 0.43,
+        "footR": 0.43,
+        "floor": 0.13
+      },
+      "collar": {
+        "nothing": 0.17,
+        "body": 0.8
+      },
+      "sleeveL": {
+        "nothing": 0.3,
+        "forearmL": 0.54,
+        "body": 0.16
+      },
+      "cuffL": {
+        "nothing": 0.25,
+        "forearmL": 0.53,
+        "body": 0.09,
+        "sleeveL": 0.14
+      },
+      "sleeveR": {
+        "forearmR": 0.57,
+        "tail": 0.31,
+        "body": 0.13
+      },
+      "cuffR": {
+        "forearmR": 0.54,
+        "tail": 0.25,
+        "body": 0.07,
+        "sleeveR": 0.14
+      }
+    }
+  }
+}

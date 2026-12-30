@@ -1,0 +1,33 @@
+{
+  "about": "Pyranda crawls, its belly near the floor",
+  "over": {
+    "0": {
+      "body": {
+        "nothing": 0.12,
+        "torso": 0.71,
+        "tail": 0.05
+      },
+      "hem": {
+        "nothing": 0.21,
+        "torso": 0.18,
+        "legR": 0.15,
+        "footR": 0.21,
+        "tail": 0.15,
+        "floor": 0.1
+      },
+      "collar": {
+        "nothing": 0.22,
+        "head": 0.68,
+        "body": 0.09
+      },
+      "sleeveR": {
+        "forearmR": 0.63,
+        "body": 0.36
+      },
+      "cuffR": {
+        "forearmR": 0.63,
+        "body": 0.29
+      }
+    }
+  }
+}

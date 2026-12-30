@@ -1,0 +1,52 @@
+{
+  "about": "Pyranda runs, one stride",
+  "wears": "raincoat",
+  "place": "room",
+  "camera": {
+    "middle": [-2, 32],
+    "wide": 78
+  },
+  "things": [
+    {
+      "is": "ground",
+      "room": [0, -60, 0],
+      "size": [300, 120]
+    }
+  ],
+  "shows": [0],
+  "keys": [
+    {
+      "at": 0,
+      "figure": {
+        "who": "pyranda",
+        "hips": [0, 0, 11.5],
+        "body": {
+          "faces": "left",
+          "bow": 20
+        },
+        "head": {
+          "bow": 6
+        },
+        "paws": {
+          "R": {
+            "body": [14, -9, -24]
+          },
+          "L": {
+            "body": [-14, 8, -26]
+          }
+        },
+        "feet": {
+          "R": {
+            "sole": [6, -7.3, 3]
+          },
+          "L": {
+            "sole": [-4, 7.3, 0]
+          }
+        },
+        "tail": {
+          "turn": 90
+        }
+      }
+    }
+  ]
+}

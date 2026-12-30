@@ -1,0 +1,31 @@
+{
+  "about": "Pyranda runs, one stride",
+  "over": {
+    "0": {
+      "body": {
+        "nothing": 0.1,
+        "torso": 0.38,
+        "footL": 0.12,
+        "footR": 0.15,
+        "tail": 0.16
+      },
+      "hem": {
+        "footR": 0.35,
+        "tail": 0.38,
+        "floor": 0.26
+      },
+      "collar": {
+        "nothing": 0.14,
+        "body": 0.85
+      },
+      "sleeveR": {
+        "forearmR": 0.57,
+        "body": 0.42
+      },
+      "cuffR": {
+        "forearmR": 0.6,
+        "body": 0.37
+      }
+    }
+  }
+}

@@ -92,13 +92,15 @@ class FilmView:
 
 def flat_camera(middle: Vector, wide: float, toward: str):
     """Straight down, the film's camera at the picture's foot; or level, from
-    the scene's right or left."""
+    the scene's right, left, front or back."""
     data = bpy.data.cameras.new(toward)
     data.type, data.ortho_scale, data.clip_end = "ORTHO", wide, 1e5
     looks, up = {
         "above": (Vector((0, 0, -1)), Vector((0, 1, 0))),
         "right": (Vector((-1, 0, 0)), Vector((0, 0, 1))),
         "left": (Vector((1, 0, 0)), Vector((0, 0, 1))),
+        "front": (Vector((0, 1, 0)), Vector((0, 0, 1))),
+        "back": (Vector((0, -1, 0)), Vector((0, 0, 1))),
     }[toward]
     return _placed(data, middle - looks * 5000, looks, up)
 
@@ -147,8 +149,8 @@ def open_scene(parts):
     scene.render.image_settings.color_depth = "32"
 
 
-def which_parts(camera, size, scratch: Path) -> np.ndarray:
-    """For every pixel, the number of the part it shows; 0 for none."""
+def rendered(camera, size, scratch: Path) -> np.ndarray:
+    """What the materials give off, for every pixel: red, green, blue, there."""
     scene = bpy.context.scene
     scene.camera = camera
     scene.render.resolution_x, scene.render.resolution_y = size
@@ -159,7 +161,12 @@ def which_parts(camera, size, scratch: Path) -> np.ndarray:
     image.pixels.foreach_get(seen)
     bpy.data.images.remove(image)
     scratch.unlink()
-    return np.rint(seen[::4]).astype(int).reshape(size[1], size[0])[::-1]
+    return seen.reshape(size[1], size[0], 4)[::-1]
+
+
+def which_parts(camera, size, scratch: Path) -> np.ndarray:
+    """For every pixel, the number of the part it shows; 0 for none."""
+    return np.rint(rendered(camera, size, scratch)[:, :, 0]).astype(int)
 
 
 def painted(which: np.ndarray, parts, line: int = 2) -> np.ndarray:

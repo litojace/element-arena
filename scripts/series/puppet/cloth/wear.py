@@ -1,13 +1,13 @@
 """Lets a garment fall on a moving figure: Blender's cloth, one act at a time.
 
-An act starts with the figure in its first key's body and head, its arms and
-legs at rest inside the garment; they go where that key has them, the cloth
-comes to rest, and then the keys play. Blender counts in meters: a champion is
-as tall as a child here (METER), so that the cloth falls as fast as a child's.
+An act starts with the figure standing up in the garment as it is cut; the
+figure goes into its first key, the cloth comes to rest, and then the keys play.
+The coat falls first, on all but the arms; then each sleeve on its own arm.
+Blender counts in meters: a champion is as tall as a child here (METER), so that
+the cloth falls as fast as a child's.
 """
 
 import copy
-import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,12 +20,13 @@ import things
 from body import Figure
 from film_view import FilmView
 from garment import SIDES, Garment, cut_out
+from shapes import AROUND
 
 #: Rig units in a meter.
 METER = 90
 FPS = 30
-#: Frames the garment hangs before a limb moves, those the limbs need, and those
-#: it has to come to rest.
+#: Frames the garment hangs before the figure moves, those it needs to its first
+#: key, and those the cloth has to come to rest.
 HANGS, MOVES, RESTS = 8, 40, 45
 #: Rubbery rain cloth: thick, so few and big folds. `gap` and `self_gap` in rig units.
 CLOTH = {
@@ -36,18 +37,28 @@ CLOTH = {
     "bending_damping": 2.0,
     "damping": 12,
     "air": 1.0,
-    "gap": 0.45,
-    "self_gap": 0.4,
+    "gap": 0.7,
+    "self_gap": 0.6,
     "friction": 6,
     "steps": 14,
+    "hit_steps": 4,
+    "meets_itself": True,
 }
+#: A sleeve has no room to meet itself between the arm and its root, and needs
+#: finer steps to stay on the arm.
+SLEEVE = {"steps": 30, "hit_steps": 10, "meets_itself": False}
+#: How low a sleeve hangs under its arm's bone.
+HANGS_UNDER = 1.4
 #: How big a part is for the cloth, of what is drawn: the head's underside
 #: would press the neckline into the shoulders.
 FOR_CLOTH = {"head": 0.95, "snout": 0.9}
-ARMS_AT_REST = (23.4, 0, -28.8)
+ARM_FOR_CLOTH = 0.85
+ARMS_AT_REST = (17.5, 0, -28.5)
 FEET_AT_REST = (7.3, 0, -35.4)
+#: How high its hips are when it stands.
+STANDS = 12.6
 #: Not in the cloth's way: what lies over it, or is far from it.
-AWAY = ("ear", "flame", "mossCap", "sprout", "moss", "magnet", "knot", "cape")
+AWAY = ("ear", "flame", "mossCap", "sprout", "moss", "magnet", "knot", "cape", "chestnut", "spoon")
 
 
 @dataclass
@@ -56,14 +67,17 @@ class Worn:
 
     figure: Figure
     standing: list
-    cloth: np.ndarray
+    coat: np.ndarray
+    sleeves: dict
 
 
 def _mixed(a, b, share: float):
     """Between two keys: numbers go over, the rest is the first one's."""
     if isinstance(a, dict):
         if a.keys() != b.keys():
-            raise ValueError(f"keys: {sorted(a.keys() ^ b.keys())} is in one key and not in the next")
+            raise ValueError(
+                f"keys: {sorted(a.keys() ^ b.keys())} is in one key and not in the next"
+            )
         return {k: _mixed(a[k], b[k], share) for k in a}
     if isinstance(a, list):
         return [_mixed(p, q, share) for p, q in zip(a, b, strict=True)]
@@ -89,9 +103,13 @@ def posed_at(keys: list, frame: float) -> dict:
     return _mixed(keys[k]["figure"], keys[k + 1]["figure"], share)
 
 
-def _limbs_at_rest(pose: dict) -> dict:
+def _standing(pose: dict) -> dict:
+    """The figure upright over the same spot, its limbs in the garment's holes."""
     out = copy.deepcopy(pose)
-    out.pop("holds", None)
+    for left_out in ("holds", "head", "squash", "roots"):
+        out.pop(left_out, None)
+    out["body"] = {"faces": pose.get("body", {}).get("faces", "camera")}
+    out["hips"][2] = max(STANDS, pose["hips"][2])
     for side, k in SIDES.items():
         x, y, z = ARMS_AT_REST
         out["paws"][side] = {"body": [k * x, y, z]}
@@ -100,11 +118,20 @@ def _limbs_at_rest(pose: dict) -> dict:
     return out
 
 
-def _is_in_the_way(part) -> bool:
-    return not part.soft and not part.name.startswith(AWAY)
+def _thin(tube: np.ndarray, share: float) -> np.ndarray:
+    """A tube (shapes.tube) with so much of its thickness."""
+    rings = tube.reshape(-1, AROUND, 3)
+    middle = rings.mean(1, keepdims=True)
+    return (middle + (rings - middle) * share).reshape(-1, 3)
+
+
+def is_arm(name: str, side: str = "") -> bool:
+    return name.startswith((f"upperArm{side}", f"forearm{side}"))
 
 
 def _shape(part) -> np.ndarray:
+    if is_arm(part.name):
+        return _thin(part.points, ARM_FOR_CLOTH)
     size = FOR_CLOTH.get(part.name, 1)
     middle = part.points.mean(0)
     return middle + (part.points - middle) * size
@@ -125,7 +152,11 @@ class Wearing:
         tail = self.keys[0]["figure"].get("tail", {}).get("turn", 25)
         self.garment: Garment = cut_out(act["wears"], 90 - tail)
         self.starts = HANGS + MOVES + RESTS
-        self.lasts = self.starts + self.keys[-1]["at"]
+        self.lasts = self.starts + self.keys[-1]["at"] + act.get("then", 0)
+        self.standing_up = self.figure(_standing(self.keys[0]["figure"]))
+        for key in self.keys:
+            if refused := self.figure(key["figure"]).refused:
+                raise ValueError(f"key {key['at']} of {act['about']!r}: {'; '.join(refused)}")
         self.scale = 1 / (self.view.true * METER)
 
     def figure(self, pose: dict) -> Figure:
@@ -134,43 +165,69 @@ class Wearing:
     def at(self, frame: int) -> Figure:
         return self.figure(posed_at(self.keys, frame - self.starts))
 
-    def _limbs_moving(self, frame: int, rest: dict, first: dict) -> dict:
-        """The parts' points while the limbs go from rest to the first key; the
-        tail grows out of the body through its slit."""
+    def _gets_there(self, frame: int) -> float:
+        """How far it is on its way from standing to its first key, 0 to 1."""
         share = np.clip((frame - HANGS) / MOVES, 0, 1)
-        share = share * share * (3 - 2 * share)
-        out = {}
-        for name, end in first.items():
-            begin = rest.get(name, end)
-            if name == "tail":
-                begin = end.mean(0) * 0 + rest["tail_root"]
-            out[name] = begin * (1 - share) + end * share
-        return out
+        return float(share * share * (3 - 2 * share))
 
     def colliders(self) -> tuple[dict, dict]:
         """Every part's points at every frame, and its faces."""
-        rest = self.figure(_limbs_at_rest(self.keys[0]["figure"]))
-        first = self.figure(self.keys[0]["figure"])
-        at_rest = {p.name: _shape(p) for p in rest.parts if _is_in_the_way(p)}
-        if "tail" in at_rest:
-            at_rest["tail_root"] = np.array(first.at((0, 4, -29)))
-        at_first = {p.name: _shape(p) for p in first.parts if _is_in_the_way(p)}
-        faces = {p.name: p.faces for p in first.parts if _is_in_the_way(p)}
+        standing, first = _in_the_way(self.standing_up), _in_the_way(self.at(self.starts))
+        # (The tail is there from the start, a thread in its slit, and swells.)
+        if "tail" in standing:
+            standing["tail"] = _thin(standing["tail"], 0.06)
         frames = []
         for frame in range(1, self.lasts + 1):
-            if frame <= self.starts:
-                frames.append(self._limbs_moving(frame, at_rest, at_first))
+            share = self._gets_there(frame)
+            if frame > self.starts:
+                frames.append(_in_the_way(self.at(frame)))
             else:
-                figure = self.at(frame)
-                frames.append({p.name: _shape(p) for p in figure.parts if _is_in_the_way(p)})
-        for part in self.standing:
-            faces[part.name] = part.faces
-        return {name: [f[name] for f in frames] for name in at_first} | {
+                frames.append({k: standing[k] * (1 - share) + first[k] * share for k in first})
+        faces = {p.name: p.faces for p in [*self.standing_up.parts, *self.standing]}
+        return {name: [f[name] for f in frames] for name in first} | {
             part.name: [part.points] for part in self.standing
         }, faces
 
-    def garment_on(self, figure: Figure) -> np.ndarray:
-        return np.array([figure.at(p) for p in self.garment.points])
+    def hung(self, points: np.ndarray, frame: int) -> np.ndarray:
+        """A garment's points as they are cut, on the body at that frame."""
+        return self._on_it(lambda figure: np.array([figure.at(p) for p in points]), frame)
+
+    def sleeve_on(self, sleeve: Garment, side: str, frame: int) -> np.ndarray:
+        """A sleeve's points where its arm would have them."""
+        return self._on_it(lambda figure: _along_arm(figure, side, sleeve.by_arm), frame)
+
+    def _on_it(self, on, frame: int) -> np.ndarray:
+        """`on` the figure at that frame, also on its way to its first key."""
+        if frame > self.starts:
+            return on(self.at(frame))
+        share = self._gets_there(frame)
+        return on(self.standing_up) * (1 - share) + on(self.at(self.starts)) * share
+
+
+def _along_arm(figure: Figure, side: str, by_arm: np.ndarray) -> np.ndarray:
+    joints = np.array([tuple(joint) for joint in figure.limbs[f"arm{side}"]])
+    bones = np.diff(joints, axis=0)
+    long = np.linalg.norm(bones, axis=1)
+    ways = bones / long[:, None]
+    back = np.array(figure.turned)[:, 1]
+    out = []
+    for along, off_back, off_up in by_arm * figure.unit:
+        k = 0 if along < long[0] else 1
+        way = ways[k]
+        across = back - way * (back @ way)
+        across /= np.linalg.norm(across)
+        at = joints[k] + way * (along - (0 if k == 0 else long[0]))
+        out.append(at + across * off_back + np.cross(way, across) * off_up)
+    return np.array(out) - [0, 0, HANGS_UNDER * figure.unit]
+
+
+def _in_the_way(figure: Figure) -> dict:
+    """The points of the parts that the cloth meets, by name."""
+    return {
+        part.name: _shape(part)
+        for part in figure.parts
+        if not part.soft and not part.name.startswith(AWAY)
+    }
 
 
 def _moving(name: str, frames: list, faces: list, scale: float):
@@ -206,7 +263,9 @@ def _curves(owner):
 
 def _as_cloth(it, garment: Garment, lasts: int, scale: float, cloth: dict):
     pins = it.vertex_groups.new(name="pins")
-    pins.add(garment.pinned, 1.0, "REPLACE")
+    for point, firmly in enumerate(garment.held):
+        if firmly:
+            pins.add([point], float(firmly), "REPLACE")
     modifier = it.modifiers.new("cloth", "CLOTH")
     own, hits = modifier.settings, modifier.collision_settings
     own.vertex_group_mass = "pins"
@@ -215,13 +274,43 @@ def _as_cloth(it, garment: Garment, lasts: int, scale: float, cloth: dict):
     own.shear_stiffness, own.bending_stiffness = cloth["shear"], cloth["bending"]
     own.tension_damping = own.compression_damping = own.shear_damping = cloth["damping"]
     own.bending_damping = cloth["bending_damping"]
-    hits.collision_quality = 4
+    hits.collision_quality = cloth["hit_steps"]
     unit = 1 / METER
     hits.distance_min = cloth["gap"] * unit
     hits.friction = cloth["friction"]
-    hits.use_self_collision = True
+    hits.use_self_collision = cloth["meets_itself"]
     hits.self_distance_min = cloth["self_gap"] * unit
     modifier.point_cache.frame_start, modifier.point_cache.frame_end = 1, lasts
+
+
+def _solids(frames: dict, faces: dict, names, group: str, scale: float, friction: float):
+    """Those parts as solids that only the cloth of this group meets."""
+    met = bpy.data.collections.new(group)
+    bpy.context.scene.collection.children.link(met)
+    for name in names:
+        solid = _moving(name, frames[name], faces[name], scale)
+        met.objects.link(solid)
+        solid.modifiers.new("solid", "COLLISION")
+        solid.collision.thickness_outer = 0.2 / METER
+        solid.collision.cloth_friction = friction
+    return met
+
+
+def _fallen(it: Wearing, garment: Garment, moved: list, meets, cloth: dict) -> list[np.ndarray]:
+    """Every frame of a garment whose pinned points go as `moved` has them."""
+    scene = bpy.context.scene
+    net = _moving("garment", moved, garment.faces, it.scale)
+    _as_cloth(net, garment, it.lasts, it.scale, cloth)
+    net.modifiers["cloth"].collision_settings.collection = meets
+    out = []
+    for frame in range(1, it.lasts + 1):
+        scene.frame_set(frame)
+        seen = net.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        points = np.empty(len(garment.points) * 3, dtype=np.float32)
+        seen.data.vertices.foreach_get("co", points)
+        out.append(points.reshape(-1, 3) / it.scale)
+    bpy.data.objects.remove(net)
+    return out
 
 
 def wear(act: dict, wanted: list[int]) -> tuple[Wearing, dict[int, Worn]]:
@@ -233,25 +322,28 @@ def wear(act: dict, wanted: list[int]) -> tuple[Wearing, dict[int, Worn]]:
     scene = bpy.context.scene
     scene.frame_start, scene.frame_end, scene.render.fps = 1, it.lasts, FPS
     frames, faces = it.colliders()
-    for name, points in frames.items():
-        solid = _moving(name, points, faces[name], it.scale)
-        solid.modifiers.new("solid", "COLLISION")
-        solid.collision.thickness_outer = 0.2 / METER
-        solid.collision.cloth_friction = cloth["friction"]
-    hung = it.garment_on(it.at(0))
-    moving = [
-        hung if frame <= it.starts else it.garment_on(it.at(frame))
-        for frame in range(1, it.lasts + 1)
-    ]
-    coat = _moving("garment", moving if len(it.keys) > 1 else [hung], it.garment.faces, it.scale)
-    _as_cloth(coat, it.garment, it.lasts, it.scale, cloth)
-    out = {}
-    for frame in range(1, it.lasts + 1):
-        scene.frame_set(frame)
-        if frame - it.starts not in wanted:
-            continue
-        seen = coat.evaluated_get(bpy.context.evaluated_depsgraph_get())
-        points = np.empty(len(it.garment.points) * 3, dtype=np.float32)
-        seen.data.vertices.foreach_get("co", points)
-        out[frame - it.starts] = Worn(it.at(frame), it.standing, points.reshape(-1, 3) / it.scale)
-    return it, out
+
+    def meets(group: str, names: list):
+        return _solids(frames, faces, names, group, it.scale, cloth["friction"])
+
+    def hung(garment: Garment) -> list:
+        return [it.hung(garment.points, frame) for frame in range(1, it.lasts + 1)]
+
+    body = meets("body", [name for name in frames if not is_arm(name)])
+    coat = _fallen(it, it.garment, hung(it.garment), body, cloth)
+    sleeves = {}
+    for side, sleeve in it.garment.sleeves.items():
+        moved = [it.sleeve_on(sleeve, side, frame) for frame in range(1, it.lasts + 1)]
+        arm = [name for name in frames if is_arm(name, side)]
+        if len(arm) != 2:
+            raise ValueError(f"arm{side}: expected its two halves, found {arm} in {list(frames)}")
+        sleeves[side] = _fallen(it, sleeve, moved, meets(f"arm{side}", arm), cloth | SLEEVE)
+    return it, {
+        k: Worn(
+            figure=it.at(it.starts + k),
+            standing=it.standing,
+            coat=coat[it.starts + k - 1],
+            sleeves={side: points[it.starts + k - 1] for side, points in sleeves.items()},
+        )
+        for k in wanted
+    }
