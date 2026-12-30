@@ -14,6 +14,10 @@ const FREE_MIDDLE = 1040;
 /** The painted world, top and foot, in world units (arena-courts.ts): past it
  * there is nothing to see. */
 const WORLD = { top: -280, bottom: 1180 };
+/** Under the end card they stand this much lower (px), clear of its badge, and
+ * get there in this long (s). */
+const END_LOWER = 230;
+const END_MOVES = 0.8;
 /** Seconds looked ahead and behind, and averaged over each way. */
 const LOOK = 0.6;
 const SMOOTH = 0.8;
@@ -37,8 +41,8 @@ function smooth(list: number[], seconds: number) {
 }
 
 /**
- * The camera over `where`, a frame each; `z` is against a view as wide as
- * `whole` world units.
+ * The camera over one unbroken stretch, a frame each; `z` is against a view
+ * as wide as `whole` world units.
  */
 export function track(
   where: Spot[][],
@@ -74,6 +78,49 @@ export function track(
       y: Math.max(WORLD.top + half, Math.min(WORLD.bottom - half, middle)),
       z: whole / w,
     };
+  });
+}
+
+/**
+ * The camera for a whole take: each stretch the Reel plays (`runs`, in frames
+ * after `lead` warm-up ones) framed on its own, so nothing the Reel leaves out
+ * pulls it wide; what is not shown holds the nearest shot.
+ */
+export function filmed(
+  where: Spot[][],
+  lead: number,
+  runs: [from: number, to: number][],
+  { wide, close }: { wide: number; close: number },
+  whole: number,
+): Shot[] {
+  const shown = runs.reduce((sum, [from, to]) => sum + to - from, 0);
+  const shots: Shot[] = [];
+  let done = 0;
+  const widthAt = (frames: number) => wide + (close - wide) * (frames / shown);
+  for (const [i, [from, to]] of runs.entries()) {
+    const run = track(
+      where.slice(lead + from, lead + to),
+      { wide: widthAt(done), close: widthAt((done += to - from)) },
+      whole,
+    );
+    while (shots.length < lead + from) shots.push(shots.at(-1) ?? run[0]);
+    if (run.length !== to - from)
+      throw new Error(`camera: run ${i} (${from} to ${to}) is past the film`);
+    shots.push(...run);
+  }
+  while (shots.length < where.length) shots.push(shots.at(-1)!);
+  return shots;
+}
+
+/** The same camera, its fighters let down under the end card, which starts at
+ * frame `from`: as far as the painted world goes. */
+export function underEndCard(shots: Shot[], from: number, whole: number) {
+  return shots.map((shot, f): Shot => {
+    const t = Math.max(0, Math.min(1, (f - from) / (END_MOVES * FPS)));
+    const scale = whole / shot.z / PICTURE.width;
+    const highest = WORLD.top + (PICTURE.height * scale) / 2;
+    const lower = shot.y - END_LOWER * scale * t * t * (3 - 2 * t);
+    return { ...shot, y: Math.max(Math.min(highest, shot.y), lower) };
   });
 }
 

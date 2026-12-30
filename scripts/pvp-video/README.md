@@ -288,3 +288,23 @@ LAST2=1 python3 scripts/pvp-video/reel.py pvp-video/ffa pvp-video/reel/ffa.mp4
 - Check before it goes out: every break and the result frame by frame,
   the score badge through the whole match (two a side, no name cut), the
   loudness (−14 LUFS), and the cover's font fallback.
+
+## Casting by a moment
+
+`cast-moments.ts` plays duels between bots and keeps the rounds that hold one
+moment (`moments/`), best first:
+
+```bash
+npx tsx scripts/pvp-video/cast-moments.ts <moment> <seed> <matches> <out.json>
+```
+
+| Moment           | The round it looks for                                        |
+| ---------------- | ------------------------------------------------------------- |
+| `swap-onto-seed` | Mossloth, nearly out, trades places: the rival is on its seed |
+| `pulled-back`    | Coilemur pulls a runner back twice or more; the runner wins   |
+| `rump-wins`      | Wombolder, nearly out, wins with Rump Bump or Burrow Rush     |
+
+`CAST_LEVEL` is who plays both seats (`human`, `expert`, `hard`: `brains.ts`),
+`CAST_RIVAL` and `CAST_ARENA` fix those. The ticks it prints are the round's
+own. Scores favor fights that fit an upright picture (`moments/portrait.ts`).
+A new moment is one file in `moments/` and its line in `MOMENTS`.

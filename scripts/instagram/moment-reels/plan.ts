@@ -13,4 +13,4 @@ export const OPENS_ON = { width: 960, height: 540, scale: 2 };
  * on for the first 28. */
 export const WARM_UP = 40;
 /** Seconds filmed after the last blow: the end card stands over them. */
-export const AFTER = 5;
+export const AFTER = 6;

@@ -25,6 +25,9 @@ const { take } = reelOf(name);
 if (RULES.tick !== FPS)
   throw new Error(`dump: ${RULES.tick} ticks a second, ${FPS} frames`);
 
+/** A round and the break after it. */
+const ROUND = ["playing", "intermission"];
+
 /** The take's round, a snapshot a tick, from its warm-up to after its end. */
 function played(): Snap[] {
   const arena = playDuel(take.of);
@@ -36,15 +39,24 @@ function played(): Snap[] {
     promoTick(arena);
   }
   const snaps: Snap[] = [];
-  let after = 0;
+  const keep = () =>
+    snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
   // The tick that turned the round to play is its tick 0 (cast-moments.ts).
-  for (let tick = 0; after < AFTER * FPS; tick++) {
-    if (tick) promoTick(arena);
-    if (arena.phase !== "playing") after++;
-    if (tick >= take.from - WARM_UP)
-      snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
-    if (arena.phase === "finished") break;
+  for (let tick = 0; ROUND.includes(arena.phase); tick++) {
+    if (tick >= take.from - WARM_UP) keep();
+    promoTick(arena);
   }
+  if (arena.phase === "finished") {
+    // A match's last round has no break after it: promoTimeline holds it.
+    keep();
+    return snaps;
+  }
+  // The next round would put both back where they started: the last of this
+  // one stands on, its clock running, for as long as the end card needs.
+  const end = snaps.findIndex((s) => s.phase !== "playing");
+  const last = snaps[snaps.length - 1];
+  for (let k = 1; snaps.length < end + AFTER * FPS; k++)
+    snaps.push({ ...last, time: last.time + k / RULES.tick });
   return snaps;
 }
 

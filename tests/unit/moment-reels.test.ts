@@ -1,0 +1,217 @@
+/** The moment Reels' edit, camera, words and count
+ * (scripts/instagram/moment-reels/README.md), and what each Reel must hold. */
+import { describe, expect, it } from "vitest";
+import {
+  filmed,
+  inPicture,
+  underEndCard,
+} from "../../scripts/instagram/moment-reels/camera";
+import {
+  jumpsOf,
+  playedOn,
+  playedRuns,
+  shownFrames,
+} from "../../scripts/instagram/moment-reels/edit-list";
+import { endCard } from "../../scripts/instagram/moment-reels/end-card";
+import {
+  overlays,
+  secondsOf,
+} from "../../scripts/instagram/moment-reels/overlay";
+import {
+  AFTER,
+  FPS,
+  PICTURE,
+  WARM_UP,
+} from "../../scripts/instagram/moment-reels/plan";
+import { REELS, reelOf } from "../../scripts/instagram/moment-reels/reels";
+import type { Reel } from "../../scripts/instagram/moment-reels/reel";
+
+const WHOLE = 1600;
+const spot = (id: string, x: number, y: number) => ({
+  id,
+  x,
+  y,
+  alive: true,
+  boss: false,
+});
+const reel: Reel = {
+  ...REELS.sloth,
+  take: { ...REELS.sloth.take, from: 40 },
+  edit: [
+    { play: [90, 100] },
+    { rewind: [100, 40], by: 20 },
+    { play: [40, 60] },
+    { freeze: 60, seconds: 0.5 },
+    { play: [60, 100] },
+  ],
+  captions: [{ text: "How?", at: 0, until: 1 }],
+  counter: { label: "Goodbyes", ticks: [50, 95] },
+  mark: { x: 800, y: 450, from: 45, to: 60 },
+  logoUntil: 0.5,
+  endCard: 2,
+};
+const shots = Array.from({ length: 61 }, () => ({ x: 800, y: 450, z: 4 }));
+
+describe("the edit", () => {
+  const shown = shownFrames(reel.edit);
+  it("plays, runs back, holds and goes on without a hidden jump", () => {
+    expect(shown.length).toBe(10 + 3 + 20 + 15 + 40);
+    expect(shown.slice(10, 13).map((s) => s.tick)).toEqual([100, 80, 60]);
+    expect(
+      shown.filter((s) => s.how === "held").every((s) => s.tick === 60),
+    ).toBe(true);
+    expect(jumpsOf(shown)).toEqual([]);
+  });
+  it("finds a cut inside the fight", () => {
+    expect(jumpsOf(shownFrames([{ play: [0, 5] }, { play: [9, 12] }]))).toEqual(
+      [5],
+    );
+  });
+  it("knows where a tick plays, and each stretch once", () => {
+    expect(playedOn(shown, 95)).toEqual([5, 13 + 20 + 15 + 35]);
+    expect(playedRuns(reel.edit)).toEqual([[40, 100]]);
+    expect(playedRuns([{ play: [5, 9] }, { play: [0, 3] }])).toEqual([
+      [0, 3],
+      [5, 9],
+    ]);
+  });
+  it("refuses a stretch that goes nowhere", () => {
+    expect(() => shownFrames([{ play: [9, 9] }])).toThrow("play 9 to 9");
+    expect(() => shownFrames([{ rewind: [4, 9], by: 2 }])).toThrow(
+      "rewind 4 to 9",
+    );
+  });
+});
+
+describe("what lies over the fight", () => {
+  const all = overlays(reel, { whole: WHOLE, shots });
+  it("has the words and the logo whole on the first frame", () => {
+    expect(all[0].captions[0]).toBe(1);
+    expect(all[0].logo).toBe(1);
+  });
+  it("fades, never blinks", () => {
+    const values = all.map((o) => o.captions[0]);
+    const steps = values.slice(1).map((v, i) => Math.abs(v - values[i]));
+    expect(Math.max(...steps)).toBeLessThanOrEqual(0.25);
+  });
+  it("counts a moment each time it plays, in order", () => {
+    // 95 plays first, before 50: the opening shows no count.
+    expect(all[5].count!.n).toBe(0);
+    expect(all.at(-1)!.count!.n).toBe(2);
+    expect(all[13 + 10].count).toMatchObject({ n: 1, big: 1 });
+  });
+  it("keeps the mark on its spot, and away while the fight runs back", () => {
+    const on = all[13 + 15];
+    expect(on.mark!.alpha).toBe(1);
+    expect(on.mark).toMatchObject({
+      x: PICTURE.width / 2,
+      y: PICTURE.height / 2,
+    });
+    expect(all[11].mark!.alpha).toBe(0);
+    expect(all.at(-1)!.mark!.alpha).toBe(0);
+  });
+});
+
+describe("the camera", () => {
+  const where = Array.from({ length: 160 }, (_, i) => [
+    spot("p1", 500 + i, 60),
+    spot("p2", 640 + i, 120 + i),
+  ]);
+  const camera = filmed(
+    where,
+    40,
+    [[0, 100]],
+    { wide: 460, close: 340 },
+    WHOLE,
+  );
+  it("keeps both in the picture and the painted world past its edges", () => {
+    expect(camera).toHaveLength(where.length);
+    for (let f = 40; f < 140; f++) {
+      for (const s of where[f]) {
+        const at = inPicture(s, camera[f], WHOLE);
+        expect(at.x).toBeGreaterThan(0);
+        expect(at.x).toBeLessThan(PICTURE.width);
+        expect(at.y).toBeGreaterThan(0);
+        expect(at.y).toBeLessThan(PICTURE.height);
+      }
+      const top = inPicture({ x: 0, y: -280 }, camera[f], WHOLE).y;
+      expect(top).toBeLessThanOrEqual(0.001);
+    }
+  });
+  it("closes in", () => {
+    expect(camera[139].z).toBeGreaterThan(camera[40].z);
+  });
+  it("lets them down under the end card, never past the painted world", () => {
+    const y = (shots: typeof camera, f: number) =>
+      inPicture(where[f][0], shots[f], WHOLE).y;
+    const low = camera.map((shot) => ({ ...shot, y: 450 }));
+    const ends = underEndCard(low, 100, WHOLE);
+    expect(ends[100]).toEqual(low[100]);
+    expect(y(ends, 159) - y(low, 159)).toBeCloseTo(230);
+    const top = { x: 0, y: -280 };
+    for (const [f, shot] of underEndCard(camera, 100, WHOLE).entries())
+      expect(inPicture(top, shot, WHOLE).y, `frame ${f}`).toBeLessThan(0.001);
+  });
+  it("says when a stretch is past the film", () => {
+    expect(() =>
+      filmed(where, 40, [[0, 500]], { wide: 460, close: 340 }, WHOLE),
+    ).toThrow("past the film");
+  });
+});
+
+describe("the end card", () => {
+  it("has the store's parts for Instagram and the logo alone for TikTok", () => {
+    const words = ["PLAY FREE", "In-App Purchases", "trademarks of Apple Inc."];
+    for (const word of words) {
+      expect(endCard("instagram")).toContain(word);
+      expect(endCard("tiktok")).not.toContain(word);
+    }
+    expect(endCard("tiktok")).not.toContain('data-part="badge"');
+  });
+});
+
+describe.each(Object.keys(REELS))("the Reel %s", (name) => {
+  const it_ = reelOf(name);
+  const shown = shownFrames(it_.edit);
+  const total = secondsOf(it_);
+  it("films every tick it shows", () => {
+    expect(it_.take.from).toBeGreaterThanOrEqual(WARM_UP);
+    expect(Math.min(...shown.map((s) => s.tick))).toBeGreaterThanOrEqual(
+      it_.take.from,
+    );
+  });
+  it("lasts over 20 s, its end card at least 3 and no more than the film has", () => {
+    expect(total).toBeGreaterThan(20);
+    expect(total - it_.endCard).toBeGreaterThanOrEqual(3);
+    expect(total - it_.endCard).toBeLessThanOrEqual(AFTER);
+  });
+  it("gives every line time to be read twice, one at a time in its place", () => {
+    for (const c of it_.captions) {
+      const words = c.text.split(/\s+/).length;
+      expect(c.until - c.at, c.text).toBeGreaterThanOrEqual(
+        Math.max(1.3, words * 0.4),
+      );
+      expect(c.until, c.text).toBeLessThanOrEqual(it_.endCard);
+      for (const o of it_.captions)
+        if (o !== c && (o.place ?? "top") === (c.place ?? "top"))
+          expect(
+            o.at >= c.until || o.until <= c.at,
+            `${c.text} / ${o.text}`,
+          ).toBe(true);
+    }
+  });
+  it("counts and marks only what the film plays", () => {
+    for (const tick of it_.counter?.ticks ?? [])
+      expect(playedOn(shown, tick).length, `tick ${tick}`).toBeGreaterThan(0);
+    if (it_.mark)
+      expect(playedOn(shown, it_.mark.from).length).toBeGreaterThan(0);
+  });
+  it("never says what no store lets it, nor a forbidden joke", () => {
+    const text = [it_.counter?.label, ...it_.captions.map((c) => c.text)].join(
+      " ",
+    );
+    expect(text).not.toMatch(
+      /let me leave|won't let go|on purpose|skull|crush|\d+\.\d+|update|coins?|\$/i,
+    );
+  });
+});

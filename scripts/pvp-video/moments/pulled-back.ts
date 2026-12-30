@@ -3,6 +3,7 @@
  * ("Goodbye, goodbye"). Only real pulls count: the skill lands and the runner
  * is carried toward Coilemur.
  */
+import { CHARACTERS, ULT_SLOT } from "../../../packages/shared/src/index.ts";
 import {
   apart,
   eventsOf,
@@ -61,6 +62,24 @@ export function pullsOf(round: Round): Pull[] {
   return pulls;
 }
 
+/** How much else happens round a pull: other blows, and an ultimate counts as
+ * three. A pull under flashes and big words reads as nothing. */
+export function clutterAt(round: Round, pull: number) {
+  const ults = round.picks.map((id) => CHARACTERS[id].skills[ULT_SLOT].id);
+  return eventsOf(round)
+    .filter((e) => {
+      const since = e.tick - pull;
+      if (e.kind === "hit") return since !== 0 && since > -6 && since < 15;
+      return (
+        e.kind === "cast" &&
+        ults.includes(e.abilityId ?? "") &&
+        since > -30 &&
+        since < 20
+      );
+    })
+    .reduce((sum, e) => sum + (e.kind === "hit" ? 1 : 3), 0);
+}
+
 function find(round: Round): Found | null {
   const lemur = seatOf(round, HERO);
   const runner = other(lemur);
@@ -75,6 +94,7 @@ function find(round: Round): Found | null {
       ...pulls.map((p) => viewOf(round, p.tick - 5, p.tick + 10)),
     );
   const farther = pulls.every((p, i) => !i || p.away > pulls[i - 1].away);
+  const clutter = pulls.map((p) => clutterAt(round, p.tick));
   const film = (blow.tick - first) / seconds(1);
   // The turn: it stops running, and wins without being pulled again.
   const turn = (blow.tick - last) / seconds(1);
@@ -89,6 +109,7 @@ function find(round: Round): Found | null {
       pulls.reduce((sum, p) => sum + p.carried, 0) / pulls.length / 20 -
       Math.max(0, film - 24) * 2 -
       Math.max(0, 8 - film) * 2 -
+      5 * Math.max(...clutter) -
       tooWide(view) -
       tooWide(viewAtPulls),
     marks: {
@@ -107,6 +128,7 @@ function find(round: Round): Found | null {
       turn: +turn.toFixed(1),
       lastBlow: blow.abilityId ?? "?",
       film: +film.toFixed(1),
+      clutter,
       view,
       viewAtPulls,
     },

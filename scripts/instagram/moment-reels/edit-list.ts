@@ -39,6 +39,20 @@ function framesOf(piece: Piece): Shown[] {
 
 export const shownFrames = (edit: Piece[]) => edit.flatMap(framesOf);
 
+/** The stretches of the fight a Reel plays, in order, each once. */
+export function playedRuns(edit: Piece[]): [from: number, to: number][] {
+  const plays = edit
+    .flatMap((piece) => ("play" in piece ? [[...piece.play]] : []))
+    .sort(([a], [b]) => a - b) as [number, number][];
+  const runs: [number, number][] = [];
+  for (const [from, to] of plays) {
+    const last = runs.at(-1);
+    if (last && from <= last[1]) last[1] = Math.max(last[1], to);
+    else runs.push([from, to]);
+  }
+  return runs;
+}
+
 /** The Reel's frames on which a tick of the fight is played. */
 export const playedOn = (shown: Shown[], tick: number) =>
   shown.flatMap((s, f) => (s.how === "played" && s.tick === tick ? [f] : []));
@@ -49,9 +63,5 @@ export const jumpsOf = (shown: Shown[]) =>
     const before = shown[f - 1];
     if (!before || s.how === "back" || before.how === "back") return [];
     const step = s.tick - before.tick;
-    return step === 1 ||
-      (step === 0 && s.how !== before.how) ||
-      (s.how === "held" && step === 0)
-      ? []
-      : [f];
+    return step === 0 || step === 1 ? [] : [f];
   });

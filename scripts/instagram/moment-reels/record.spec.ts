@@ -11,14 +11,16 @@
  */
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { cameraView, showSteered } from "../../app-store/preview/battles";
+import { showSteered } from "../../app-store/preview/battles";
 import { film, step } from "../../app-store/preview/film";
 import { openFight } from "../launch-reel/open-fight";
 import { LOADS, dealAgain, stopClockAfter } from "../reels-2-0/repeatable";
-import { track } from "./camera";
+import { filmed, underEndCard } from "./camera";
+import { playedRuns, shownFrames } from "./edit-list";
 import { heroBar } from "./hero-bar";
-import { OPENS_ON, OUT, PAGE, WARM_UP } from "./plan";
+import { FPS, OPENS_ON, OUT, WARM_UP } from "./plan";
 import { reelOf } from "./reels";
+import { ownWidth, turnUpright } from "./upright";
 
 const name = process.env.REEL ?? "";
 const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
@@ -36,12 +38,20 @@ test(`film ${name} ${part}/${parts}`, async ({ browser }) => {
     out: OUT,
   });
   try {
-    await page.setViewportSize({ width: PAGE.width, height: PAGE.height });
-    await page.waitForTimeout(500);
+    await turnUpright(page);
     await stopClockAfter(page, LOADS);
     await dealAgain(page, 1);
-    const whole = (await cameraView(page)).width;
-    const camera = track(where, reel.camera, whole);
+    const whole = await ownWidth(page);
+    console.log(`${name}: the game's own view is ${whole} units wide`);
+    const fight = filmed(
+      where,
+      WARM_UP,
+      playedRuns(reel.edit).map(([a, b]) => [a - first, b - first]),
+      reel.camera,
+      whole,
+    );
+    const card = shownFrames(reel.edit)[Math.round(reel.endCard * FPS)].tick;
+    const camera = underEndCard(fight, WARM_UP + card - first, whole);
     const frames = where.length - WARM_UP;
     const [from, to] = [part - 1, part].map((k) =>
       Math.round((k * frames) / parts),
