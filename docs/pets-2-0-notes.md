@@ -103,3 +103,39 @@ To check by eye or redo by hand, not touched yet:
 - **Instagram and Reels:** `scripts/instagram/` (`screens.spec.ts`,
   `update.spec.ts`, `holiday/christmas-scene.ts`); posts already out stay.
 - **1.x:** nothing. The switch lives on the 2.0 branch only.
+
+## The comics: feet, height and bubbles
+
+From `npx tsx scripts/pets/redesign/stance.ts` (front view, art units; feet
+down, eyes as a share of the drawing's height from its top):
+
+| Pet        |        | Today | A    | B    |
+| ---------- | ------ | ----- | ---- | ---- |
+| Sproutling | feet   | 91.8  | 92.5 | 92.5 |
+|            | height | 73.3  | 74.8 | 79.0 |
+|            | eyes   | 0.57  | 0.58 | 0.64 |
+| Quillpup   | feet   | 93.0  | 93.0 | 93.0 |
+|            | height | 73.0  | 72.5 | 69.3 |
+|            | eyes   | 0.40  | 0.42 | 0.47 |
+| Shellkin   | feet   | 91.5  | 92.5 | 92.5 |
+|            | height | 56.8  | 57.8 | 65.3 |
+|            | eyes   | 0.57  | 0.53 | 0.55 |
+
+- **Feet:** the same ground line in all of them, within 1 unit.
+- **Height:** A within 2 units in every view. B moves it: Sproutling 4 to 6 taller
+  (bigger leaves), Quillpup 4 to 5 shorter (no spikes on top), Shellkin 8 to 14
+  taller, most from the side (the high shell). A comic sizes a
+  villager by its own box to its spot's height, so on a page the height and feet
+  stay and the pet's width and face change size: a B Shellkin comes out about a
+  fifth narrower. Two that touch or carry something need a look.
+- **Bubble:** the tail aims at a share of the box (0.6 down; a Shellkin at the
+  middle of `cast/pet-face.ts`), so the point itself stays. The face stays within
+  0.07 of the height of where it was, B's Sproutling and Quillpup the most.
+
+**Pages with villagers: 153, in 61 of the 107 comics** (every variant counted;
+the list was read from each page's data). Chapter 1: 9 comics, 2: 9, 3: 7,
+4: 9, 5: 9, 6: 9, 7: 7, 8 (`c8`): 2. The full list of pages and names comes
+from `scripts/pets/redesign/comic-pages.ts`.
+
+**Also checked:** no story sticker is drawn from a pet, the results screen's
+stage draws none, and `docs/pictures-2-0.md` lists `img/pets` as pets alone.
