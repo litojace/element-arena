@@ -13,6 +13,7 @@ in `scripts/series/episodes/ep2/film/`:
 | The small draft             | `draft-cut.mts <out.mp4> <sound.wav> <folder>[@fps]…`    |
 | Film one scene              | `draw-cut.mts <folder> --fps 30 --scene 3`               |
 | Its cuts, from shot to shot | `check-jumps.mts 14 21` (one shot more at each border)   |
+| Nobody flips, eyes open     | `check-turns.mts 14 21`                                  |
 | Its video, to be shown      | `show-scene.mts 3 <folder> <vault>`                      |
 | Lock it, after the yes      | `lock-scene.mts 3 <vault> 2026-12-30`                    |
 | Join the film               | `join-scenes.mts <out.mp4> <sound.wav> <vault> <folder>` |
@@ -35,17 +36,18 @@ again.
 
 ## The log
 
-Hours before 30 December were not kept for each scene. A round is one time a
+Hours before 30 December were not kept for each scene; since then they are
+estimates, since scenes are filmed side by side. A round is one time a
 scene is shown for a yes.
 
 | Scene | Shots  | State       | Hours | Rounds | Yes |
 | ----- | ------ | ----------- | ----- | ------ | --- |
-| 1     | 1–7    | shown       | 1.3   | 2      |     |
-| 2     | 8–14   | shown       | 3.5   | 2      |     |
-| 3     | 15–20  | small mends | 0.4   | 0      |     |
-| 4     | 21–26  | small mends | 0     | 0      |     |
-| 5     | 27–31  | shown       | 1.5   | 1      |     |
-| 6     | 32–39  | small mends | 0     | 0      |     |
+| 1     | 1–7    | shown       | 1.8   | 3      |     |
+| 2     | 8–14   | shown       | 3.7   | 3      |     |
+| 3     | 15–20  | shown       | 1.2   | 1      |     |
+| 4     | 21–26  | shown       | 1.5   | 1      |     |
+| 5     | 27–31  | shown       | 2.7   | 2      |     |
+| 6     | 32–39  | in work     | 0.4   | 0      |     |
 | 7     | 40–43b | small mends | 0     | 0      |     |
 | 8     | 44–47  | small mends | 0     | 0      |     |
 | 9     | 48–52  | small mends | 0     | 0      |     |
@@ -57,8 +59,6 @@ scene is shown for a yes.
 
 Seen while the first draft was made; not mended yet.
 
-- **3:** 17, the 9 is so low that an app writes over it; the box's thud comes
-  after it stands.
 - **6:** 37, Cindrake sits in one frame; 39, the box's last frame before the
   arms.
 - **7:** 43, Cindrake stands in one frame; the spoon has to keep its speed over

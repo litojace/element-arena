@@ -4,7 +4,7 @@
 import { allWhite, sparkDart } from "./spark";
 import {
   both,
-  FRONT,
+  arm,
   posesOf,
   SIDE,
   turning,
@@ -17,7 +17,7 @@ import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix, unsure } from "../../../../engine/time";
 import { poseIn } from "../../cast/line-pose";
 import { bows, leansBack, tilts } from "../../cast/leaning";
-import { PYRANDA_LINES } from "../../cast/pyranda-poses";
+import { ONE_NUT, PYRANDA_LINES } from "../../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../../cast/voltkit-poses";
 import {
   BAG,
@@ -201,14 +201,15 @@ const lunges: Motion = {
  *  step by step, away from it, its eyes on it all the way and one nut held to
  *  its chest. Its hip knocks the bag, which drops, and one nut rolls on. */
 const FEARS = { from: 0.3, starts: 3.74, ends: 4, on: 0.35 } as const,
-  /** Its back to us, it has the bag in its paw over the bench; it lets go of it
-   *  and turns to the noise. */
-  TURNS_TO_IT = 0.28,
   STEPS_BACK = { from: 1.72, to: 2.35 } as const,
   BAG_FALLS = {
-    ...{ from: 0.2, to: 0.42 },
-    // (Where its paw has it, and as startled as it is, it throws it a little.)
-    paw: { x: 3.38, y: 1.45, up: 0.62 },
+    /** It starts, both paws fly up, and the bag out of them onto the bench. */
+    ...{ from: 0.14, to: 0.42, high: 0.12, aside: 0.17 },
+    /** Where they had it, ahead of its chest: past its face, never behind
+     *  its head. */
+    chest: { x: 3.45, y: 1.7, up: 0.14 },
+    /** Its paws are up, and at its chest with the nut it kept. */
+    ...{ flung: 0.24, chested: 0.52 },
   } as const,
   /** Mossloth notices that its back leans on nothing any more. */
   ROCKS = { from: 0.15, over: 0.4 } as const;
@@ -240,6 +241,11 @@ function jumpingNut(t: number): Place {
     up: k < 0.36 ? 0.07 * 4 * (k / 0.36) * (1 - k / 0.36) : 0,
   };
 }
+const HUGS_IT = [arm("armL", SIDE.farHolds), arm("armR", SIDE.holds)],
+  LET_GO = [
+    arm("armL", { upper: 82, fore: 118 }),
+    { ...arm("armR", { upper: 60, fore: 100 }), nut: ONE_NUT },
+  ];
 const backsAway: Motion = {
   who({ t, lasts }, still) {
     const { at } = still("pyranda"),
@@ -269,15 +275,22 @@ const backsAway: Motion = {
         act(s) {
           steps.act(s);
           leansBack(s, 5 * ease(t, 0.12, 0.45) + 3 * lets);
-          s.shut(winksAt(t, [TURNS_TO_IT]));
+          s.squash(1 - 0.03 * lets, 1 + 0.05 * lets);
         },
-        ...(t < TURNS_TO_IT
-          ? {
-              ...{ anew: true, facing: "up", legs: undefined },
-              arms: both(FRONT.up, FRONT.belly),
-              act: (s) => s.squash(1 - 0.03 * lets, 1 + 0.05 * lets),
-            }
-          : {}),
+        ...(t < BAG_FALLS.from
+          ? { bag: true, arms: HUGS_IT }
+          : {
+              arms: armsThrough(
+                [
+                  { at: -1, arms: LET_GO },
+                  {
+                    ...{ at: BAG_FALLS.flung, arms: still("pyranda").arms! },
+                    over: BAG_FALLS.chested - BAG_FALLS.flung,
+                  },
+                ],
+                t,
+              ),
+            }),
       },
       mossloth: {
         ...(t > ROCKS.from + 0.3 ? { mood: "surprised", stares: true } : {}),
@@ -289,17 +302,22 @@ const backsAway: Motion = {
   },
   scene({ t }, _, ready) {
     const k = clamp((t - BAG_FALLS.from) / (BAG_FALLS.to - BAG_FALLS.from)),
-      { paw } = BAG_FALLS,
+      { chest, high, aside } = BAG_FALLS,
       stays = { ...BAG, up: BENCH.tall };
     return {
       things: [
-        ready.bag({
-          x: mix(paw.x, stays.x, k),
-          y: mix(paw.y, stays.y, k),
-          up:
-            mix(paw.up, stays.up, k ** 2) +
-            0.03 * bump(t, BAG_FALLS.to, BAG_FALLS.to + 0.2),
-        }),
+        ...(k > 0
+          ? [
+              ready.bag({
+                x: mix(chest.x, stays.x, k) - aside * 4 * k * (1 - k),
+                y: mix(chest.y, stays.y, k),
+                up:
+                  mix(chest.up, stays.up, k) +
+                  high * 4 * k * (1 - k) +
+                  0.03 * bump(t, BAG_FALLS.to, BAG_FALLS.to + 0.2),
+              }),
+            ]
+          : []),
         ...(t > NUT_JUMPS.from ? [ready.nut(jumpingNut(t))] : []),
       ],
     };

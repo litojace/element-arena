@@ -20,7 +20,7 @@ const small = (s: MoveStage) => {
   s.p.head.y += 2;
 };
 /** One from the bag, in a closed paw. */
-const ONE_NUT = { big: 1, sunk: 0.42 } as const;
+export const ONE_NUT = { big: 1, sunk: 0.42 } as const;
 /** From the side, both paws on what it holds to its chest. */
 const TO_ITS_CHEST = {
   far: { upper: 34, fore: 104 },
