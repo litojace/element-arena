@@ -23,7 +23,7 @@ export interface Bank {
 }
 
 /**
- * Nearest the world first; Low graphics flies through every other one. They
+ * Nearest the world first; Low graphics flies through every other pair. They
  * lie round the way down, so the land shows between them for longest, and
  * the last ones close it.
  */

@@ -64,7 +64,7 @@ const frame = () =>
   new Promise<void>((done) => requestAnimationFrame(() => done()));
 
 function cloudsOver(layer: HTMLElement) {
-  const banks = BANKS.filter((_, i) => !lowGraphics() || i % 2 === 0);
+  const banks = BANKS.filter((_, i) => !lowGraphics() || i % 4 < 2);
   const root = document.createElement("div");
   root.className = "wm-clouds";
   root.setAttribute("aria-hidden", "true");
@@ -141,6 +141,7 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
       : [],
   );
   plan.turning?.cancel();
+  layer.classList.add("is-flying");
   const play = (
     el: HTMLElement,
     frames: Keyframe[],
@@ -160,6 +161,7 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     for (const a of running) a.cancel();
     running = [];
     clouds.root.remove();
+    layer.classList.remove("is-flying");
     land();
   }
 

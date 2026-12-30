@@ -167,7 +167,9 @@
 
 /* The title stands on the painting, light mist or bright land: an ink rim
    all round, with its hard drop. */
-:root[data-ui="poster"] .wm-page.is-on-world .rs-title {
+:root[data-ui="poster"]
+  :is(.wm-page.is-on-world, .wm-screen.is-flying)
+  .rs-title {
   text-shadow:
     var(--bare-word-halo),
     4px 4px 0 var(--ink);
