@@ -543,10 +543,9 @@ const TO_ITS_MOUTH = { paw: { upper: 54, fore: 98 }, turn: 54 };
 const FIRST_BITE = { up: 0.02, opens: 0.1, has: 0.26, out: 0.3 } as const,
   THREAD_BREAKS = 0.15,
   FROM_THE_CAKE = { paw: { upper: 48, fore: 52 }, turn: -44 };
-/** An ear goes over to Cindrake as it speaks, and it blinks. */
+/** Its head goes over to Cindrake as it speaks, and it blinks. */
 const listensIn = (t: number, says: number): Partial<Actor> => ({
   act(s) {
-    s.p.ears.rotation += 0.12 * ease(t, says, says + 0.3);
     tilts(s, 3 * ease(t, says + 0.1, says + 0.5));
     s.shut(winksAt(t, [says + 0.9]));
   },
