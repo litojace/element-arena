@@ -15,6 +15,8 @@ export interface SoftTailFrame {
   touches: [from: number, to: number][];
   /** How fast its tip goes over the ground, a second. */
   goes: [x: number, y: number];
+  /** Its flame's height against the game's, where the act says one. */
+  fire?: number;
 }
 export interface SoftTailFile {
   who: string;
@@ -40,6 +42,7 @@ export function softTailAt(
     [x, y] = mixed(now.goes, next.goes, at - i);
   return {
     bends: mixed(now.bends, next.bends, at - i),
+    fire: now.fire,
     // (That is over the ground, its body's own way in it.)
     goes: { own: { x: x / long, y: -y / long }, body: { x: 0, y: 0 } },
   };

@@ -20,11 +20,11 @@ FEELS = json.loads((HERE / "feels.json").read_text())
 def swung(track: dict) -> dict:
     who, view = track["drawn"].split()
     drawn = DRAWN["tails"][track["drawn"]]
-    feel = dict(FEELS[who])
-    if view == "up":
-        # (From behind it hangs before its head, and hides nothing.)
-        feel.pop("clear", None)
-    tail = SoftTail(drawn, Feel(**feel), drawn["still"])
+    # (Seen from behind it starts elsewhere, so its head is elsewhere too.)
+    feel = FEELS[who] | FEELS.get(track["drawn"], {})
+    level = track.get("floor")
+    floor = {"floor": along(level)} if level else {}
+    tail = SoftTail(drawn, Feel(**feel), drawn["still"], **floor)
     moments = [
         Moment(it["x"], it["up"], np.array(it["told"]), it.get("hangs")) for it in track["roots"]
     ]
@@ -34,8 +34,17 @@ def swung(track: dict) -> dict:
         "fps": FPS,
         "long": round(float(tail.long.sum()), 1),
         "half": [round(it, 2) for it in tail.half.tolist()],
-        "frames": [as_told(it) for it in tail.play(moments)],
+        "frames": [
+            as_told(held) | {k: it[k] for k in ("fire",) if k in it}
+            for held, it in zip(tail.play(moments), track["roots"], strict=True)
+        ],
     }
+
+
+def along(level: list):
+    """The floor's height from the places it is told at."""
+    at, high = zip(*sorted(level), strict=True)
+    return lambda x: np.interp(x, at, high)
 
 
 def as_told(held) -> dict:

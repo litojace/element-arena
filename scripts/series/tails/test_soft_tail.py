@@ -80,6 +80,24 @@ class SoftTailTest(unittest.TestCase):
         for held in tail.play(moments):
             np.testing.assert_allclose(held.bends[:12], tail.drawn[:12], atol=6)
 
+    def test_what_its_tip_carries_makes_it_swing_wider(self):
+        def swings(feel):
+            played = SoftTail(SIDE, feel).play(hops())
+            return np.ptp([it.bends[-1] for it in played])
+
+        self.assertGreater(swings(Feel(**{**FEEL.__dict__, "carries": 0.06})), swings(FEEL) + 2)
+
+    def test_climbs_over_a_sill_and_lies_down_after_it(self):
+        sill = lambda x: np.interp(x, [-14, -8, 8, 14], [0, 12, 12, 0])  # noqa: E731
+        low = np.array([-20, -10, 0, 0, 30.0])
+        # (Its body steps up with it.)
+        way = [40 - 4.0 * k for k in range(60)]
+        moments = [Moment(x, SIDE["under"] + 9 * max(0, 1 - abs(x) / 40), low) for x in way]
+        tail = SoftTail(SIDE, FEEL, floor=sill)
+        over = [it.points[:, 1] - tail.half - sill(it.points[:, 0]) for it in tail.play(moments)]
+        self.assertGreater(min(map(min, over)), -3)
+        self.assertTrue(tail.play(moments)[-1].lies)
+
     def test_runs(self):
         self.assertEqual(runs([True, True, False, True]), [[0, 1], [3, 3]])
 

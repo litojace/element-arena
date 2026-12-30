@@ -35,6 +35,8 @@ class Feel:
     #: How light and how thin its thin ends count, at the least, of its thickest.
     #: (A tip as light as it is drawn would only follow the rest like a stick.)
     fluff: float = 0.6
+    #: What its tip carries (an orb), as a share of the tail's own weight.
+    carries: float = 0.0
     #: The share of its weight that its owner lets hang.
     hangs: float = 0.3
     air: float = 0.6
@@ -91,6 +93,8 @@ class SoftTail:
         self.mass = (self.mass + np.append(0, self.mass[:-1])) / 2
         self.mass /= self.mass.sum()
         self._springs()
+        # (Its springs are the tail's own: what it carries weighs on them.)
+        self.mass[-1] += feel.carries
 
     # What holds it.
 
