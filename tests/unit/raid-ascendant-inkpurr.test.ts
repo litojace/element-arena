@@ -847,6 +847,49 @@ describe("combos", () => {
     run(r, 2);
     expect(kinds(r)).not.toContain("pounce");
   });
+  it("copies lunge with it, one alone and three in a pair, and hurt less than the real one", () => {
+    const spots = [
+      { x: 1300, y: 450 },
+      { x: 800, y: 210 },
+      { x: 800, y: 690 },
+      { x: 300, y: 210 },
+      { x: 300, y: 690 },
+    ];
+    /** What each lane of a lunge takes from somebody standing on it. */
+    const taken = (size: number) => {
+      const a = arena(size, 1);
+      splitAt(a, spots);
+      a.inkFeintRoll = () => false;
+      a.seenAttacks.set("lunge", 5);
+      const p = place(a.heroes()[0], 700, 450);
+      cast(a, "lunge", p);
+      return of(a, "lunge").map((lane) => {
+        p.hp = CHARACTERS[p.character].health;
+        place(p, (lane.x + lane.tx) / 2, (lane.y + lane.ty) / 2);
+        const before = hurt(p);
+        a.resolveWarning(lane, a.boss()!);
+        return Math.round((hurt(p) - before) * 10) / 10;
+      });
+    };
+    for (const [size, copies] of [
+      [1, A.copyLunges[0]],
+      [2, A.copyLunges[1]],
+    ]) {
+      const lanes = taken(size),
+        most = Math.max(...lanes);
+      const weaker = lanes.filter((d) => d < most);
+      expect(weaker, `${size}`).toHaveLength(copies);
+      for (const d of weaker)
+        expect(d / most).toBeCloseTo(A.copyLungeDamage / G.lunge.damage, 1);
+    }
+    expect(A.copyLunges).toEqual([1, 3]);
+    // The raid's own lunge: nobody lunges with it here, and it keeps its 28.
+    expect(G.lunge.damage).toBe(28);
+    const r = arena(1, 1, "raid");
+    splitAt(r, spots);
+    cast(r, "lunge", r.heroes()[0]);
+    expect(of(r, "lunge").every((w) => r.lungeDamage(w) === 28)).toBe(true);
+  });
   it("from chapter 2, a snuffed lantern's darkness lunges at whoever stood in its light", () => {
     expect(A.combosFrom.snuff).toBe(2);
     for (const phase of [1, 2]) {

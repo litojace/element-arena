@@ -629,6 +629,19 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
         r.message = "A feint! The dive turns into a Snuffing Gale.";
       }
     }
+    protected override rainDelay() {
+      return this.lumiAscendant() ? A.rainDelay : super.rainDelay();
+    }
+    /**
+     * A Heat Mark asks a party to spread out, and each still takes their own
+     * hit. Alone nobody is there to spread from, so it settles in time to
+     * walk out of it.
+     */
+    protected override markFollows(w: RaidWarning) {
+      if (!this.lumiAscendant() || this.raid.partySize > 1)
+        return super.markFollows(w);
+      return w.at - this.time > A.markSettles;
+    }
     /**
      * Embers where `target` usually dodges to, once the boss trusts their
      * habit (standing still is the raid's own circle on them).
@@ -642,7 +655,15 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
         ),
         y = Math.max(100, Math.min(800, target.y + habit.y * A.habit.offset));
       Object.assign(
-        this.warn("ember-rain", x, y, x, y, E.rain.radius, E.rain.delay + 0.1),
+        this.warn(
+          "ember-rain",
+          x,
+          y,
+          x,
+          y,
+          E.rain.radius,
+          this.rainDelay() + 0.1,
+        ),
         { targetId: target.id },
       );
       this.lumiReads.habits++;
@@ -878,7 +899,7 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
               keeper.x,
               keeper.y,
               E.rain.radius,
-              E.rain.delay,
+              this.rainDelay(),
             ),
             { followUp: true, targetId: keeper.id },
           );
@@ -1192,7 +1213,8 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
      *   if that is nearer;
      * - Bound Wicks: each bound ring is claimed by the raider the fuse was
      *   fitted to; they wait in it for the others, and step out of the
-     *   Backdraft if the fuse can no longer be beaten.
+     *   Backdraft if the fuse can no longer be beaten;
+     * - alone, out of a Heat Mark once it has settled.
      */
     protected override botHint(
       bot: Fighter,
@@ -1201,6 +1223,17 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
     ): Input | undefined {
       if (!this.lumiAscendant()) return super.botHint(bot, input, go);
       const r = this.raid;
+      const settled = r.warnings.find(
+        (w) =>
+          w.kind === "heat-mark" &&
+          w.targetId === bot.id &&
+          !this.markFollows(w) &&
+          dist(w, bot) < w.radius + RULES.radius + 12,
+      );
+      if (settled) {
+        const out = this.lumiSpotNear([settled], bot, settled.radius * 2);
+        if (out) return go(out.x, out.y, false);
+      }
       const braziers = r.braziers ?? [];
       const stay = (x: number, y: number, near: number) => {
         input.basic = false;

@@ -267,18 +267,9 @@ describe("Spire floors (zone 7, the Conductor Ring)", () => {
       if (f !== 65) expect(SPIRE_TUNING[f].limit).toBe(SPIRE_TUNING[11].limit);
     expect(SPIRE_TUNING[65].limit).toBe(SPIRE_TUNING[15].limit);
     expect(SPIRE_TUNING[70]).toEqual(SPIRE_TUNING[60]);
-    // Each Echo hits a little harder floor by floor (how tough it is
-    // follows its floor's champions: see the play-test below).
-    for (const f of [62, 63, 64, 66, 67, 68, 69])
-      expect(SPIRE_TUNING[f].power, `floor ${f}`).toBeGreaterThan(
-        SPIRE_TUNING[f - 1 === 65 ? 64 : f - 1].power,
-      );
-    expect(SPIRE_TUNING[61].power).toBeGreaterThanOrEqual(
-      SPIRE_TUNING[59].power - 0.08,
-    );
-    expect(SPIRE_TUNING[61].power).toBeLessThanOrEqual(
-      SPIRE_TUNING[59].power + 0.08,
-    );
+    // How hard a floor is comes from playing it, not from its number: a
+    // champion's worth per point differs far too much, and a floor that was a
+    // wall for close-range champions was eased by itself (docs/spire-climbs.md).
   });
   it("never spikes: a big party's Echoes hit at most ×1.2, and no polarity takes 60% of the frailest champion", () => {
     for (let f = 61; f <= 69; f++)
@@ -1080,13 +1071,14 @@ describe("the boss floor (floor 70: the Ascendant Storm Twins, in the Conductor 
 });
 
 /**
- * Play-test by simulation, as the zones below: a Normal bot raider alone,
- * with the blessings it would hold by then on a climb from floor 61 (none
- * on 61).
+ * Play-test by simulation: the human-like hand the Spire is measured with
+ * (docs/spire-climbs.md), alone, with the blessings it would hold by then on
+ * a climb from floor 61 (none on 61).
  */
 function playFloor(floor: number, seed: number) {
   seeded(seed * 7919);
   const a = createSpireArena("SIM" + seed, 7);
+  a.standInLevel = "human";
   a.add("p0", "P0", "halcyra");
   a.configureSpire({ startFloor: floor, ceiling: floor });
   a.start();
@@ -1105,15 +1097,14 @@ function playFloor(floor: number, seed: number) {
   return a.raid.spire!.best >= floor;
 }
 describe("play-test (bot raiders vs zone 7)", () => {
-  it("floor 61 is often cleared solo with no blessings; floor 69 less often, but sometimes", () => {
+  it("floor 61 is cleared solo with no blessings nearly always; floor 69 far less often, but it is no wall", () => {
     const seeds = Array.from({ length: 24 }, (_, i) => i + 1);
     const rate = (floor: number) =>
       seeds.filter((s) => playFloor(floor, s)).length / seeds.length;
     const first = rate(61),
       last = rate(69);
-    expect(first).toBeGreaterThanOrEqual(0.5);
-    expect(first).toBeLessThan(1);
-    expect(last).toBeGreaterThan(0);
+    expect(first).toBeGreaterThanOrEqual(0.9);
+    expect(last).toBeGreaterThan(0.2);
     expect(last).toBeLessThan(first);
   }, 180_000);
 });

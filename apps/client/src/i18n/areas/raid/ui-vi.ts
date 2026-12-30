@@ -367,6 +367,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.linkBeam":
     "Dải Sét Nối — nhảy qua dải sáng; coi chừng chỗ bẻ ở cột đồng!",
   "raid.cue.chain": "Sét Chuyền — tản ra, cách nhau {distance}!",
+  "raid.cue.chainAlone": "Sét Chuyền! Vòng dừng lại là bước ra ngay!",
   "raid.cue.twinRush": "Song Sinh Lao Tới — rời cả hai làn chéo!",
   "raid.cue.thunderclap": "Sấm Vỗ — nhảy qua vòng đánh dấu hoặc bước ra!",
   "raid.cue.staticField": "Vùng Tĩnh Điện — ra khỏi vòng hoặc nhảy qua!",
@@ -378,6 +379,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.wingsBroken": "Gãy cánh rồi — trái tim lộ luôn!",
   "raid.cue.grounded": "Rơi xuống rồi — xả Tuyệt chiêu! Vũng lửa đã nhỏ lại.",
   "raid.cue.heatMark": "Dấu Nhiệt — tản xa mọi đồng đội bị đánh dấu!",
+  "raid.cue.heatMarkAlone":
+    "Dấu Nhiệt! Nó bám theo bạn, dắt nó ra chỗ trống đi.",
+  "raid.cue.heatMarkSettled": "Dấu Nhiệt dừng rồi! Ra khỏi vòng ngay!",
   "raid.cue.diveLocked":
     "Bổ nhào đã khóa — né khỏi làn và tránh vệt lửa của nó!",
   "raid.cue.hotGust": "Gió Nóng — rời khỏi hình quạt hoặc lướt ngược gió!",

@@ -198,6 +198,16 @@ const lines: Lines<typeof spire> = {
   "spire.eliteName": "에코 대장 {fighter}",
   "spire.pick.choose": "축복을 골라요",
   "spire.pick.chosen": "축복 선택 완료",
+  "spire.pick.chooseRare": "황금 축복을 골라요",
+  "spire.pick.rare": "황금",
+  "spire.pick.elite": "정예의 선물 · 셋 중 하나",
+  "spire.pick.goesWith": "찰떡궁합: {name}",
+  "spire.pick.combo": "콤보: {name}",
+  "spire.blessings.rares": "황금 축복",
+  "spire.blessings.raresNote":
+    "가끔 나타나고, 구역의 정예는 늘 셋을 남겨요. 종류마다 하나씩만 가질 수 있어요.",
+  "spire.blessings.combos": "콤보",
+  "spire.blessings.combosNote": "둘 다 가지면 함께 더 강해져요.",
   "spire.pick.label": "{heading}, 다음은 {floor}층",
   "spire.pick.labelCatchUp":
     "{heading}, 체크포인트 축복 {round}/{of}, 다음은 {floor}층",
@@ -305,7 +315,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.5.ascendant": "각성 Prismell",
   "spire.zone.5.guide": "Prismell 레이드, 단계별로",
   "spire.zone.5.bossLead":
-    "진화한 Prismell. 레이드 규칙은 그대로예요 (햇빛을 팀원끼리 릴레이하고, 거울 돌리기로 거울을 돌리고, 빛을 심장으로 옮겨 보호막을 깨고, 섬광엔 눈을 돌려요). 대신 더 세졌어요: 일식이 천창을 옮기고 (새 천창에서 릴레이 다시 시작), 그림자 프리즘은 한 걸음 옆 팀원이 건넨 빛으로만 정화돼요. 콤보는 늘고, 빈틈은 줄었어요.",
+    "진화한 Prismell. 레이드 규칙은 그대로예요 (햇빛을 팀원끼리 릴레이하고, 거울 돌리기로 거울을 돌리고, 빛을 심장으로 옮겨 보호막을 깨고, 섬광엔 눈을 돌려요). 대신 더 세졌어요: 일식이 천창을 옮기고 (새 천창에서 릴레이 다시 시작), 그림자 프리즘은 한 걸음 옆 팀원이 건넨 빛으로만 정화돼요. 콤보는 늘고, 빈틈은 줄었어요. 빛은 옮기는 사람을 따끔하게 태우니까 꾸물대지 마세요.",
   "spire.zone.5.bossReads":
     "후광이 평소 피하던 자리를 덮으며 닫히고, 가만히 서서 공격하면 프리즘 창이 와요. 프리즘 창이 휘어 후광 압착이 될 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "spire.zone.6.name": "하늘 테라스",
@@ -314,14 +324,14 @@ const lines: Lines<typeof spire> = {
   "spire.zone.6.bossLead":
     "진화한 Lumiwick. 레이드 규칙은 그대로예요 (화로 세 개를 동시에 밝혀 떨어뜨리고, 드러난 심장을 치고, 불꽃 링을 점프하고, 불타는 바닥은 피해요). 대신 더 세졌어요: 불끄기 돌풍은 원 안에 아무도 없으면 화로를 꺼 버리고, 묶인 심지는 묶인 원을 모두 지킬 때만 불이 붙어요. 떨어질 때마다 다시 날아오르고, 콤보는 늘고, 빈틈은 줄었어요.",
   "spire.zone.6.bossReads":
-    "불씨는 평소 피하던 곳에 떨어지고, 가만히 서서 공격하면 급강하가 와요. 급강하가 불끄기 돌풍으로 바뀔 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
+    "불씨는 평소 피하던 곳에 떨어지고, 가만히 서서 공격하면 급강하가 와요. 급강하가 불끄기 돌풍으로 바뀔 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요. 혼자라면 열기 표식이 터지기 직전에 멈추니 밖으로 나가요.",
   "spire.zone.7.name": "도체 링",
   "spire.zone.7.ascendant": "각성 Storm Twins",
   "spire.zone.7.guide": "Storm Twins 레이드, 단계별로",
   "spire.zone.7.bossLead":
     "진화한 Fizz와 Crackle. 레이드 규칙은 그대로예요 (두 체력 바를 나란히 맞춰 함께 끝내고, 링크 빔을 점프하고, 극성 표식은 반대 표식끼리 짝지어요). 대신 더 세졌어요: 미러 차지는 반대 표식만 방전할 수 있어서 파티가 쌍둥이 양쪽으로 갈라지고, 합선은 다 함께 빔 위에 서서 나눠 받아요. 콤보는 늘고, 빈틈은 줄었어요.",
   "spire.zone.7.bossReads":
-    "연쇄 번개는 평소 피하던 곳에 떨어지고, 가만히 서서 공격하면 천둥 박수가 와요. 쌍둥이 돌격이 링크 빔으로 바뀔 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
+    "연쇄 번개는 평소 피하던 곳에 떨어지고, 가만히 서서 공격하면 천둥 박수가 와요. 쌍둥이 돌격이 링크 빔으로 바뀔 수도 있고 (전부 표시돼요), 팀원을 살리려고 무릎 꿇은 사람을 노려요. 혼자라면 연쇄 번개의 원이 떨어지기 직전에 멈추니 밖으로 나가요.",
   "spire.floor.1.name": "메아리의 문",
   "spire.floor.2.name": "먼지 회랑",
   "spire.floor.3.name": "셰일 계단",
@@ -408,9 +418,6 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.stoneskin.name": "바위 피부",
   "spire.blessing.stoneskin.text": "받는 피해 {v} 감소.",
   "spire.blessing.stoneskin.tag": "방어",
-  "spire.blessing.leech.name": "흡혈 공격",
-  "spire.blessing.leech.text": "준 피해의 {v}만큼 회복해요.",
-  "spire.blessing.leech.tag": "회복",
   "spire.blessing.fleet.name": "날쌘 발걸음",
   "spire.blessing.fleet.text": "대시가 {v} 더 빨리 돌아와요.",
   "spire.blessing.fleet.tag": "대시",
@@ -434,6 +441,35 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.wake.text":
     "대시하면 지지직 자국이 남아요: 닿은 에코는 {v} 피해를 받아요.",
   "spire.blessing.wake.tag": "피해",
+  "spire.blessing.domino.name": "도미노",
+  "spire.blessing.domino.text":
+    "쓰러뜨린 적이 폭발해 주변에 피해 {v}. 보스는 8번 맞힐 때마다 폭발해요.",
+  "spire.blessing.domino.tag": "피해",
+  "spire.blessing.streak.name": "물오른 손맛",
+  "spire.blessing.streak.text":
+    "연속으로 맞힐 때마다 피해 {v} 증가, 최대 6번. 맞으면 끊겨요.",
+  "spire.blessing.streak.tag": "피해",
+  "spire.blessing.dancer.name": "대시 댄서",
+  "spire.blessing.dancer.text": "대시 후 처음 쓰는 스킬의 피해 {v} 증가.",
+  "spire.blessing.dancer.tag": "대시",
+  "spire.blessing.finish.name": "화려한 피날레",
+  "spire.blessing.finish.text":
+    "궁극기를 쓰면 4초 동안 체력 {v}만큼의 보호막이 생겨요.",
+  "spire.blessing.finish.tag": "궁극기",
+  "spire.blessing.overflow.name": "넘치는 기운",
+  "spire.blessing.overflow.text":
+    "가득 찬 뒤의 회복량이 잠깐 보호막이 돼요. 최대 체력의 {v}.",
+  "spire.blessing.overflow.tag": "회복",
+  "spire.blessing.buddy.name": "단짝 파워",
+  "spire.blessing.buddy.text": "펫 능력이 더 자주 터지고 {v} 덜 쉬어요.",
+  "spire.blessing.buddy.tag": "펫",
+  "spire.pair.livewire.name": "찌릿 회로",
+  "spire.pair.livewire.text": "자국이 두 배 오래 남고 적이 느려져요.",
+  "spire.pair.feast.name": "무한 리필",
+  "spire.pair.feast.text":
+    "수확도 더 큰 보호막을 채워요. 보스는 60번 맞힐 때마다 채워요.",
+  "spire.pair.encore.name": "앙코르",
+  "spire.pair.encore.text": "보호막이 깨지면 궁극기가 일부 돌아와요.",
   "spire.mechanic.eruption.borrowed": "Cragmuff의 추격 분화",
   "spire.mechanic.eruption.hint": "계속 쫓아와요: 멈추지 말고 움직여요",
   "spire.mechanic.eruption.cue": "분화가 쫓아와요 — 계속 움직여요!",

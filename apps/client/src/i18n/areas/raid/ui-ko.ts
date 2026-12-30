@@ -360,6 +360,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.polarity": "극성! 반대 기호 옆에 서요!",
   "raid.cue.linkBeam": "링크 빔! 밝은 띠를 점프로 넘고, 구리 꺾임을 조심해요!",
   "raid.cue.chain": "연쇄 번개! {distance}씩 떨어져서 흩어져요!",
+  "raid.cue.chainAlone": "연쇄 번개! 원이 멈추면 밖으로 나가요!",
   "raid.cue.twinRush": "쌍둥이 돌격! 교차하는 두 경로에서 나가요!",
   "raid.cue.thunderclap": "천둥 박수! 표시된 원을 점프하거나 밖으로!",
   "raid.cue.staticField": "정전기장! 원에서 나가거나 점프로 넘어요!",
@@ -371,6 +372,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.wingsBroken": "날개가 부러졌어요, 심장이 계속 드러나 있어요!",
   "raid.cue.grounded": "추락! 궁극기 쏟아부어요! 불바닥이 줄었어요.",
   "raid.cue.heatMark": "열기 표식! 표시된 팀원 모두에게서 떨어져요!",
+  "raid.cue.heatMarkAlone": "열기 표식! 따라오니까 넓은 곳으로 데려가요.",
+  "raid.cue.heatMarkSettled": "열기 표식이 멈췄어요! 원 밖으로 나가요!",
   "raid.cue.diveLocked":
     "급강하 고정! 경로에서 옆으로 피하고 불탄 자국도 피해요!",
   "raid.cue.hotGust": "열풍! 부채꼴에서 나가거나 바람 쪽으로 대시!",

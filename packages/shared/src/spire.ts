@@ -27,6 +27,11 @@ import type { RaidBossId } from "./raid-roster.js";
 import { spireGateCeiling } from "./spire-gate.js";
 import type { SpireSecondTry } from "./spire-second-try.js";
 import type { SpireSetState } from "./spire-floor-set.js";
+import {
+  SPIRE_RARE_BLESSINGS,
+  type SpireRareId,
+  type SpireRareState,
+} from "./spire-rares.js";
 
 /** Season 0 for now (a reset would bump it). */
 export const SPIRE_SEASON = 0;
@@ -160,7 +165,7 @@ export const SPIRE_ZONES: Record<number, SpireZone> = {
     ascendantMoves: ["eclipse", "umbral-prism"],
     bossName: "Prismell",
     bossLead:
-      "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
+      "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings. The light singes whoever carries it, so don't dawdle.",
     bossReads:
       "Halos close over the spot you usually dodge to, standing still to attack draws a Prism Lance, a Prism Lance may curl into a Halo Crush (shown in full), and it hunts whoever kneels to revive.",
     // Light (Lumoth, Sunbara: Lumoth's Radiant Flare fans the sunbeam out in
@@ -180,7 +185,7 @@ export const SPIRE_ZONES: Record<number, SpireZone> = {
     bossLead:
       "Lumiwick, evolved. Its raid's rules still hold (light all three braziers together to bring it down, strike the open heart, jump its flame rings, keep out of burning ground), pushed further: a Snuffing Gale puts out a brazier's flame unless someone stands in its ring, Bound Wicks tie braziers that only light while every bound ring is held, it flies again after every grounding, combos and fewer openings.",
     bossReads:
-      "Embers fall where you usually dodge to, standing still to attack draws a dive, a dive may turn into a Snuffing Gale (shown in full), and it hunts whoever kneels to revive.",
+      "Embers fall where you usually dodge to, standing still to attack draws a dive, a dive may turn into a Snuffing Gale (shown in full), and it hunts whoever kneels to revive. Alone, a Heat Mark stops following you just before it blows: step out of it.",
     // Fire (Cindrake, Pyranda: Cindrake's Heat Cracks and Pyranda's
     // Chestnut Mortar light Lumiwick's braziers in its own raid) and their
     // kin of the lantern light, Lumoth: the moth drawn to every flame, whose
@@ -200,7 +205,7 @@ export const SPIRE_ZONES: Record<number, SpireZone> = {
     bossLead:
       "Fizz and Crackle, evolved. Their raid's rules still hold (keep both health bars level and finish them together, jump the Link Beam, pair opposite signs when Polarity marks you), pushed further: a Mirror Charge only the opposite sign can discharge, so the party splits between the twins, a Short Circuit the party shares by standing on the beam together, combos and fewer openings.",
     bossReads:
-      "Chain lightning lands where you usually dodge to, standing still to attack draws a Thunderclap, a Twin Rush may turn into a Link Beam (shown in full), and they hunt whoever kneels to revive.",
+      "Chain lightning lands where you usually dodge to, standing still to attack draws a Thunderclap, a Twin Rush may turn into a Link Beam (shown in full), and they hunt whoever kneels to revive. Alone, Chain Lightning's ring stops just before it strikes: step out of it.",
     // Electric (Voltkit, Coilemur: Voltkit absorbs the twins' Chain
     // Lightning and Coilemur's Electromagnet drags them together in their
     // own raid) and their kin of the storm's mirror, Auralynx, whose Facet
@@ -1491,6 +1496,11 @@ export const spireRoster = (zone: number): CharacterId[] =>
  * wave floors' `armour` was raised then, floor by floor, so that each
  * clears about as often as it did (a solo bot, seeds 1–72, within a few
  * clears of 72); power, bot levels, clocks and the elite floors unchanged.
+ *
+ * On 29 Dec 2026 the wave floors' `power` was set again for whole climbs
+ * (docs/spire-climbs.md), once the measuring stand-in no longer dashed into
+ * attacks. Each zone's first floor and elite floor keep theirs: the story's
+ * stages fight at them (tests/unit/story-spire-tuning.test.ts).
  */
 export const SPIRE_TUNING: Record<
   number,
@@ -1512,10 +1522,10 @@ export const SPIRE_TUNING: Record<
   3: { difficulty: "easy", power: 0.5, armour: 1.05, limit: 180 },
   4: { difficulty: "easy", power: 0.45, armour: 2.04, limit: 180 },
   5: { difficulty: "normal", power: 0.4, armour: 0.7, limit: 240 },
-  6: { difficulty: "easy", power: 0.55, armour: 1.2, limit: 180 },
-  7: { difficulty: "normal", power: 0.4, armour: 1.49, limit: 180 },
-  8: { difficulty: "normal", power: 0.45, armour: 1.07, limit: 180 },
-  9: { difficulty: "normal", power: 0.5, armour: 1.4, limit: 180 },
+  6: { difficulty: "easy", power: 0.68, armour: 1.2, limit: 180 },
+  7: { difficulty: "normal", power: 0.55, armour: 1.49, limit: 180 },
+  8: { difficulty: "normal", power: 0.55, armour: 1.07, limit: 180 },
+  9: { difficulty: "normal", power: 0.58, armour: 1.4, limit: 180 },
   // The boss floor: the raid's own time limit (no extra wave for big parties).
   10: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // (The rates below were measured with a Voltkit raider. Since the skill
@@ -1531,14 +1541,14 @@ export const SPIRE_TUNING: Record<
   // clears floor 11 about four times in five, floor 16 about two in five,
   // falling smoothly to about one in five on floor 19; floor 9 one in three.
   11: { difficulty: "normal", power: 0.44, armour: 1.46, limit: 180 },
-  12: { difficulty: "normal", power: 0.45, armour: 1.81, limit: 180 },
-  13: { difficulty: "normal", power: 0.46, armour: 1.79, limit: 180 },
-  14: { difficulty: "normal", power: 0.47, armour: 1.6, limit: 180 },
+  12: { difficulty: "normal", power: 0.68, armour: 1.81, limit: 180 },
+  13: { difficulty: "normal", power: 0.62, armour: 1.79, limit: 180 },
+  14: { difficulty: "normal", power: 0.54, armour: 1.6, limit: 180 },
   15: { difficulty: "normal", power: 0.55, armour: 0.58, limit: 240 },
-  16: { difficulty: "normal", power: 0.48, armour: 1.29, limit: 180 },
-  17: { difficulty: "normal", power: 0.49, armour: 1.5, limit: 180 },
-  18: { difficulty: "normal", power: 0.5, armour: 1.45, limit: 180 },
-  19: { difficulty: "normal", power: 0.52, armour: 1.85, limit: 180 },
+  16: { difficulty: "normal", power: 0.77, armour: 1.29, limit: 180 },
+  17: { difficulty: "normal", power: 0.83, armour: 1.5, limit: 180 },
+  18: { difficulty: "normal", power: 0.7, armour: 1.45, limit: 180 },
+  19: { difficulty: "normal", power: 0.88, armour: 1.85, limit: 180 },
   20: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 3: a climb starts at 21 with no blessings, against Shadow Echoes
   // (an assassin, a trickster, a duelist) and one off-element champion a
@@ -1549,18 +1559,18 @@ export const SPIRE_TUNING: Record<
   // floor 21 is cleared about two times in three, falling smoothly to
   // about one in three on floor 29.
   21: { difficulty: "normal", power: 0.48, armour: 1.4, limit: 180 },
-  22: { difficulty: "normal", power: 0.49, armour: 1.76, limit: 180 },
+  22: { difficulty: "normal", power: 0.66, armour: 1.76, limit: 180 },
   // 23 and 25-28 armour up a little for Duskveil's stronger lantern
   // (2026-11-23): clears in 144 on main / with the lantern / now: 23 83/72/82,
   // 25 67/62/71, 26 49/40/49, 27 59/54/60, 28 41/34/43. Was 1.91, 0.54,
   // 1.07, 1.42 and 1.67.
-  23: { difficulty: "normal", power: 0.5, armour: 1.98, limit: 180 },
-  24: { difficulty: "normal", power: 0.51, armour: 2.83, limit: 180 },
+  23: { difficulty: "normal", power: 0.57, armour: 1.98, limit: 180 },
+  24: { difficulty: "normal", power: 0.61, armour: 2.83, limit: 180 },
   25: { difficulty: "normal", power: 0.58, armour: 0.56, limit: 240 },
-  26: { difficulty: "normal", power: 0.52, armour: 1.15, limit: 180 },
-  27: { difficulty: "normal", power: 0.53, armour: 1.5, limit: 180 },
-  28: { difficulty: "normal", power: 0.54, armour: 1.8, limit: 180 },
-  29: { difficulty: "normal", power: 0.55, armour: 1.69, limit: 180 },
+  26: { difficulty: "normal", power: 0.62, armour: 1.15, limit: 180 },
+  27: { difficulty: "normal", power: 0.62, armour: 1.5, limit: 180 },
+  28: { difficulty: "normal", power: 0.64, armour: 1.8, limit: 180 },
+  29: { difficulty: "normal", power: 0.7, armour: 1.69, limit: 180 },
   30: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 4: a climb starts at 31 with no blessings, against Psychic Echoes
   // (a duelist owl, a blinking rabbit, a counter lynx) and one off-element
@@ -1570,14 +1580,14 @@ export const SPIRE_TUNING: Record<
   // floor 31 is cleared about two times in three, falling smoothly to
   // about one in three on floors 38 and 39.
   31: { difficulty: "normal", power: 0.56, armour: 1.5, limit: 180 },
-  32: { difficulty: "normal", power: 0.57, armour: 1.49, limit: 180 },
-  33: { difficulty: "normal", power: 0.58, armour: 2.19, limit: 180 },
-  34: { difficulty: "normal", power: 0.59, armour: 2.6, limit: 180 },
+  32: { difficulty: "normal", power: 0.54, armour: 1.49, limit: 180 },
+  33: { difficulty: "normal", power: 0.7, armour: 2.19, limit: 180 },
+  34: { difficulty: "normal", power: 0.67, armour: 2.6, limit: 180 },
   35: { difficulty: "normal", power: 0.62, armour: 0.57, limit: 240 },
-  36: { difficulty: "normal", power: 0.6, armour: 0.99, limit: 180 },
-  37: { difficulty: "normal", power: 0.61, armour: 1.84, limit: 180 },
-  38: { difficulty: "normal", power: 0.62, armour: 2.3, limit: 180 },
-  39: { difficulty: "normal", power: 0.63, armour: 1.55, limit: 180 },
+  36: { difficulty: "normal", power: 0.45, armour: 0.99, limit: 180 },
+  37: { difficulty: "normal", power: 0.92, armour: 1.84, limit: 180 },
+  38: { difficulty: "normal", power: 0.84, armour: 2.3, limit: 180 },
+  39: { difficulty: "normal", power: 0.83, armour: 1.55, limit: 180 },
   40: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 5: a climb starts at 41 with no blessings, against Light Echoes
   // (a sturdy support capybara, a versatile moth, a sky marksman) and one
@@ -1638,20 +1648,20 @@ export const SPIRE_TUNING: Record<
   // 55 (the elite), 52, 46, 41 and 38% on floor 69. (Floor 62 sits on a
   // cliff: 2.7 clears 60%, 3.0 74%.)
   61: { difficulty: "normal", power: 0.66, armour: 4, limit: 180 },
-  62: { difficulty: "normal", power: 0.67, armour: 3.5, limit: 180 },
-  63: { difficulty: "normal", power: 0.68, armour: 3.2, limit: 180 },
-  64: { difficulty: "normal", power: 0.69, armour: 4.8, limit: 180 },
+  62: { difficulty: "normal", power: 0.5, armour: 3.5, limit: 180 },
+  63: { difficulty: "normal", power: 0.56, armour: 3.2, limit: 180 },
+  64: { difficulty: "normal", power: 0.62, armour: 4.8, limit: 180 },
   65: { difficulty: "normal", power: 0.7, armour: 0.7, limit: 240 },
-  66: { difficulty: "normal", power: 0.7, armour: 3.0, limit: 180 },
-  67: { difficulty: "normal", power: 0.71, armour: 2.7, limit: 180 },
-  68: { difficulty: "normal", power: 0.72, armour: 2.95, limit: 180 },
-  69: { difficulty: "normal", power: 0.73, armour: 2.35, limit: 180 },
+  66: { difficulty: "normal", power: 0.86, armour: 3.0, limit: 180 },
+  67: { difficulty: "normal", power: 0.9, armour: 2.7, limit: 180 },
+  68: { difficulty: "normal", power: 0.94, armour: 2.95, limit: 180 },
+  69: { difficulty: "normal", power: 1.02, armour: 2.35, limit: 180 },
   70: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
 };
 /** Party scaling, and the cap on fighters on the court. */
 export const SPIRE_PARTY = {
   /** Each raider past the first makes Echoes this much tougher. */
-  toughness: 0.55,
+  toughness: 0.45,
   /** Each raider past the first makes Echoes hit this much harder. */
   power: 0.06,
   /** Fighters on the court at once (raiders + Echoes): more waves, not more Echoes. */
@@ -1679,6 +1689,26 @@ export const SPIRE_PARTY = {
   /** Seconds to read a boss floor's briefing before it goes on without you. */
   bossBriefing: 45,
 };
+/**
+ * A zone's boss against a party of one, two, three and four: its health, as a
+ * share of the Ascendant's own for that size. Alone it is always the
+ * Ascendant's own. (How a party should fare: docs/spire-climbs.md.)
+ */
+export const SPIRE_BOSS_PARTY: Record<
+  number,
+  readonly [1, number, number, number]
+> = {
+  1: [1, 1, 1.3, 1.65],
+  2: [1, 1.05, 1.55, 2.05],
+  3: [1, 1.75, 2, 2.2],
+  4: [1, 1.45, 1.7, 1.9],
+  5: [1, 1.35, 1.8, 2.25],
+  6: [1, 1.25, 1.8, 2.35],
+  7: [1, 1.1, 1.5, 1.85],
+};
+/** What a zone's boss keeps of its health against this party (1: all of it). */
+export const spireBossShare = (zone: number, partySize: number) =>
+  SPIRE_BOSS_PARTY[zone]?.[Math.min(4, Math.max(1, partySize)) - 1] ?? 1;
 export function spireScale(floor: number, partySize: number) {
   const t = SPIRE_TUNING[floor] ?? SPIRE_TUNING[SPIRE_BUILT_TOP];
   const extra = Math.max(0, partySize - 1);
@@ -1709,10 +1739,9 @@ export const spireCourtCap = (partySize: number) =>
   Math.max(1, SPIRE_PARTY.court - Math.max(1, partySize));
 
 // ------------------------------------------------------------- Blessings
-export type SpireBlessingId =
+export type SpireCommonId =
   | "keen"
   | "stoneskin"
-  | "leech"
   | "fleet"
   | "focus"
   | "surge"
@@ -1720,6 +1749,7 @@ export type SpireBlessingId =
   | "harvest"
   | "bastion"
   | "wake";
+export type SpireBlessingId = SpireCommonId | SpireRareId;
 export interface SpireBlessing {
   name: string;
   /** `{v}` is replaced by the value at the next stack. */
@@ -1730,6 +1760,8 @@ export interface SpireBlessing {
   values: readonly number[];
   /** How `{v}` reads. */
   unit: "percent" | "flat";
+  /** One of the six rares (spire-rares.ts). */
+  rare?: true;
 }
 export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
   keen: {
@@ -1744,13 +1776,6 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
     text: "Take {v} less damage.",
     tag: "Defense",
     values: [0.1, 0.18, 0.25],
-    unit: "percent",
-  },
-  leech: {
-    name: "Leeching Strikes",
-    text: "Heal for {v} of the damage you deal.",
-    tag: "Healing",
-    values: [0.05, 0.09, 0.12],
     unit: "percent",
   },
   fleet: {
@@ -1771,7 +1796,7 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
     name: "Surge",
     text: "Charge your ultimate {v} faster.",
     tag: "Ultimate",
-    values: [0.25, 0.4, 0.5],
+    values: [0.4, 0.6, 0.75],
     unit: "percent",
   },
   rally: {
@@ -1799,13 +1824,18 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
     name: "Static Wake",
     text: "Dashing leaves a crackling trail: Echoes touching it take {v} damage.",
     tag: "Damage",
-    values: [6, 9, 12],
+    values: [12, 18, 24],
     unit: "flat",
   },
+  ...SPIRE_RARE_BLESSINGS,
 };
 export const SPIRE_BLESSING_IDS = Object.keys(
   SPIRE_BLESSINGS,
 ) as SpireBlessingId[];
+/** The ordinary ones, which every app knows. */
+export const SPIRE_COMMON_IDS = SPIRE_BLESSING_IDS.filter(
+  (id): id is SpireCommonId => !SPIRE_BLESSINGS[id].rare,
+);
 /** Options on each blessing card choice. */
 export const SPIRE_OFFER = 3;
 /** Seconds to choose before the first option is taken. */
@@ -1832,7 +1862,7 @@ export function spireBlessingText(id: SpireBlessingId, stacks = 0) {
   );
 }
 /** A repeatable 0–1 value (same seed, same answer). */
-function hash01(...parts: number[]) {
+export function hash01(...parts: number[]) {
   let h = 0x811c9dc5;
   for (const p of parts) {
     h = Math.imul(h ^ (p >>> 0), 0x01000193) >>> 0;
@@ -1842,7 +1872,7 @@ function hash01(...parts: number[]) {
   return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
 }
 /**
- * The three blessings a seat is offered before `floor`: seeded by the climb,
+ * Three ordinary blessings for a seat before `floor`: seeded by the climb,
  * the floor and the seat (teammates see different cards), never one already
  * at its most stacks. Stacking a blessing you hold is allowed.
  */
@@ -1851,8 +1881,9 @@ export function spireBlessingOffer(
   floor: number,
   seat: number,
   owned: SpireBlessings = {},
+  cards: readonly SpireCommonId[] = SPIRE_COMMON_IDS,
 ): SpireBlessingId[] {
-  const open = SPIRE_BLESSING_IDS.filter(
+  const open = cards.filter(
     (id) => (owned[id] ?? 0) < SPIRE_BLESSINGS[id].values.length,
   );
   return open
@@ -2201,6 +2232,8 @@ export interface SpireState {
    * the climb. Not there: the climb goes on, was won, or ended elsewhere.
    */
   bossLeft?: number;
+  /** Shields and streaks from rare blessings, by raider; not there: none. */
+  rares?: Record<string, SpireRareState>;
   /**
    * A climb that starts at the checkpoint past the elite picks the
    * blessings of the floors it skipped first (spireCatchUpPicks): `of`
