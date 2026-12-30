@@ -4,6 +4,9 @@ import { ServerDiagnostics } from "./diagnostics.js";
 import { PresenceHistory } from "./presence-history.js";
 import { apiClock, apiCors, clientOrigins } from "./api-cors.js";
 import { ClientAddresses, WindowLimits, floodGuard } from "./abuse-limits.js";
+import { ApiLimits } from "./limits/api-limits.js";
+import { PlayerChanges } from "./player-changes.js";
+import type { AccountChange } from "../../../packages/shared/src/wearing.js";
 import { RaidArena } from "./raid.js";
 import { isSpireArena, type SpireRoom } from "./spire.js";
 import { clientReads, seatReads } from "./client-reads.js";
@@ -322,9 +325,9 @@ export function createArenaServer(
   const app = express();
   /** Saves still on their way to the database (drain waits for them). */
   const inflight = new Set<Promise<unknown>>();
-  const accounts = trackWrites(
-    options.accounts ?? createAccountProvider(),
-    inflight,
+  const apiLimits: ApiLimits = (app.locals.apiLimits = new ApiLimits());
+  const accounts = apiLimits.watching(
+    trackWrites(options.accounts ?? createAccountProvider(), inflight),
   );
   /** A performance report couldn't be kept: said once per process. */
   const perfStore = { warned: false };
@@ -1194,6 +1197,7 @@ export function createArenaServer(
   async function refreshSocket(
     socket: import("socket.io").Socket,
     periodic = false,
+    what?: AccountChange,
   ) {
     try {
       const account = await authorize(accounts, socket.data.accessToken);
@@ -1246,7 +1250,7 @@ export function createArenaServer(
       // requests per player every 30 seconds for nothing, mid-battle too:
       // the check says it only when the account changed (a name, a title).
       if (!periodic || JSON.stringify(before) !== JSON.stringify(account))
-        socket.emit("account-changed");
+        socket.emit("account-changed", what && { what });
     } catch (error) {
       if (!ownsConnection(socket)) return;
       // An expired token is normal (Supabase tokens last an hour): ask the
@@ -1288,11 +1292,13 @@ export function createArenaServer(
     }
   }
   /** Something of a player's changed: their connections load it again. */
-  const playerChanged = (id: string) => {
+  const playerChanges = new PlayerChanges((id, what) => {
     for (const socket of io.sockets.sockets.values())
       if ((socket.data.account as Account | undefined)?.id === id)
-        void refreshSocket(socket);
-  };
+        void refreshSocket(socket, false, what);
+  });
+  const playerChanged = (id: string, what?: AccountChange) =>
+    playerChanges.changed(id, what);
   /**
    * Who is online, by account, built once per turn of the event loop. The
    * friends list asks for each friend's presence in one synchronous pass;
