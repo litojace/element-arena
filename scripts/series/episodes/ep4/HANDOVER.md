@@ -91,6 +91,15 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
   thickness; hats have a whole brim. Here: the lone door, the box's lid, the
   window in the ice, the birthday hat and the bobble hat.
 
+- **Nobody floats (the owner sees it here and in episode 3):** a small gap
+  between feet or things and the ground. Cause not found yet; episode 3 mends it
+  in the engine, with a check. Take that commit, then look at every foot, seat
+  and box on snow and ice at 4x, the approved shots too.
+- **Take over from episode 2:** how its bodies, tails and flames move. The owner
+  praised it, and finds episode 3 stiff.
+- **In every clip:** no mouth speaks without a line; a shadow moves with whoever
+  it belongs to.
+
 ## Next step
 
 Wait for the lead. Then, in the new way: a moving draft of the whole cut from
