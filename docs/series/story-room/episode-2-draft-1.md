@@ -28,6 +28,10 @@ Floor map as always: first number from the oven toward the door, second toward t
 
 In the dark they come together again: the small feet one hears at 0 to 0.2 of 58 are those. Only the first number changes, so the four pairs of eyes stay exactly where they are now.
 
+### Added at the owner's wish: scene 7, the spoon (42 to 43)
+
+Whatever falls gets faster, at life's speed, until something stops it; slow begins only with the skill. In the draft (read at 15 pictures a second, by eye): the spoon falls fast at the end of 42, 1:44.13, and starts again nearly from rest after the cut, 1:44.2 to 1:44.33. **Mend:** 42b takes over the speed 42 ends with, and each picture's step is longer than the last until the bubble closes round it (now about 1:44.65); from that picture on it hardly moves, and sinks slowly. Splinters fall by the same rule. No bubble before the spoon is seen falling fast: Mossloth is just in time.
+
 ## Could
 
 The film session decides about each alone.

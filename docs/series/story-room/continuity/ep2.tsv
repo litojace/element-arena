@@ -1044,7 +1044,7 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 42b	end	bag	9.3	-0.1	bench		stands open, two nuts gone, a little flour					
 42b	end	nut A	8.2	-1.3	Mossloth's moss		not seen (for the film makers only)					
 42b	end	nut B	0	-0.6	oven		gone					
-42b	end	spoon	10.8	-0.5	air, in the bubble		nearly still				on,pose	caught in a bubble of slow time 0.1 to 0.55
+42b	end	spoon	10.8	-0.5	air, in the bubble		nearly still				on,pose	MEND: goes on falling at the speed 42 ended with, faster in every picture, until the bubble closes round it at about 0.45; only from then on slow
 42b	end	flour sack	3.5	0.4	bench		burst: two flaps and a heap					
 42b	end	oven	0	0	wall	door	door shut, dark window					
 42b	end	floor					smooth white, no prints, no dent, no skid					

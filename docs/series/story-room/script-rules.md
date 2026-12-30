@@ -143,6 +143,8 @@ The owner's rules (December 29, 2026, PT), after episode 2's oven stretch. For e
 
 1. **Fire, lightning and every skill** are the game's own 2.0 effects, alive, streaming back along the motion. No still, painted fire anywhere in the picture, not in a lamp or a hearth either.
 2. **What flies doesn't stop before it hits.**
+   - **What falls gets faster until something stops it**, at life's speed (the owner, December 30, 2026, PT, on episode 1's box before Sloth Time). Each picture's step is longer than the last; over a cut it goes on at the speed it had, never from rest again. No slow motion for the drama of it.
+   - **Slow begins when the skill begins, not before.** Full speed up to the picture in which the bubble closes, slow from the next one: only so one sees what the skill does. Checked in a strip of every picture, 30 a second.
 3. **A shadow** has the shape of its thing and turns with it.
 4. **Footsteps** belong to feet that land. They are uneven, never a rattle.
 5. **An eye points at the real place** of what it looks at.

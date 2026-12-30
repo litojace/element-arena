@@ -845,7 +845,7 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 | Voltkit | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_ | **eyes:** on the spoon. **mood:** amazed. |
 | Pyranda | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes open, on Mossloth. _Hopeful, brows up in the middle_ | **eyes:** on the spoon. |
 | box | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut | same |
-| spoon | (10.8, -0.5) air; falls | Caught in a bubble of slow time 0.1 to 0.55. **on:** air, in the bubble. **pose:** nearly still. |
+| spoon | (10.8, -0.5) air; falls | MEND: goes on falling at the speed 42 ended with, faster in every picture, until the bubble closes round it at about 0.45; only from then on slow. **on:** air, in the bubble. **pose:** nearly still. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 

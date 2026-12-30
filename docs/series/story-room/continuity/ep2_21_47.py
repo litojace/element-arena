@@ -102,7 +102,7 @@ shot('41','the same as 40, a little wider','Cindrake (far left), box, Pyranda, M
 shot('42','up at the ceiling','spoon','It comes loose.','"It is going to fall on them!"',
  end={'spoon':('rocks 0.1 and 0.35, slides out 0.6',dict(on='air',pose='falls'))})
 shot('42b',B+', wide','all four, left to right: Cindrake (far), Pyranda with the box, Mossloth, Voltkit','It lifts a paw, as slowly as ever, and is just in time.','"Finally it is fast enough: with magic!"',
- end={'Mossloth':('turns its face to us, paw out',dict(face='door',paws='right: out; left: hangs',eyes='half open, ahead',mood='calm')),'spoon':('caught in a bubble of slow time 0.1 to 0.55',dict(on='air, in the bubble',pose='nearly still')),
+ end={'Mossloth':('turns its face to us, paw out',dict(face='door',paws='right: out; left: hangs',eyes='half open, ahead',mood='calm')),'spoon':('MEND: goes on falling at the speed 42 ended with, faster in every picture, until the bubble closes round it at about 0.45; only from then on slow',dict(on='air, in the bubble',pose='nearly still')),
  'Pyranda':dict(eyes='on the spoon'),'Voltkit':dict(eyes='on the spoon',mood='amazed')})
 shot('43','the same as 42b','all four, the same places','Everybody waits for the clonk.','"Clonk. Hee hee. Now the owner of the spoon gets up."',
  end={'spoon':('sinks to 1.8; bubble gone, clonk 2.0',dict(on='floor',pose='lies still')),
