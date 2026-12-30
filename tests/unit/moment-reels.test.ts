@@ -1,6 +1,7 @@
 /** The moment Reels' edit, camera, words and count
  * (scripts/instagram/moment-reels/README.md), and what each Reel must hold. */
 import { readFileSync } from "node:fs";
+import { transformWithEsbuild } from "vite";
 import { describe, expect, it } from "vitest";
 import {
   filmed,
@@ -188,18 +189,16 @@ describe("the camera", () => {
 });
 
 describe("the client's patches for a film", () => {
-  // The served code has its line breaks elsewhere.
-  const squeezed = (code: string) => code.replace(/\s+/g, "");
-  it("find their line in the client, and drop combo words only when asked", () => {
+  // As Vite serves it: the types gone, its own line breaks.
+  const served = async (file: string) =>
+    (await transformWithEsbuild(readFileSync(file, "utf8"), file)).code;
+  it("find their line in the client, and drop combo words only when asked", async () => {
     const patches = filmPatches({ ...reel, noComboWords: true });
-    for (const [file, edits] of Object.entries(patches))
+    for (const [file, edits] of Object.entries(patches)) {
+      const code = await served(`apps/client/src/${file}`);
       for (const [from, , what] of edits)
-        expect(
-          squeezed(readFileSync(`apps/client/src/${file}`, "utf8")).split(
-            squeezed(from),
-          ),
-          what,
-        ).toHaveLength(2);
+        expect(code.split(from), what).toHaveLength(2);
+    }
     const { noComboWords: _, ...plain } = reel;
     expect(Object.keys(filmPatches(plain))).toHaveLength(
       Object.keys(patches).length - 1,
