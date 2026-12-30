@@ -23,6 +23,7 @@ STOP_ROOM = 120
 def dress(terrain, vale, layout):
     r = np.random.default_rng(77)
     boxes = [(p["x"] - p["w"] * p["k"] / 2 - 14, p["x"] + p["w"] * p["k"] / 2 + 14, p["y"] - p["h"] * p["k"], p["y"] + 12) for p in layout["placements"]]
+    boxes += [yard.box() for yard in vale.yards]
     shapes, stood = {}, {kind: [] for kind in ROOM}
 
     def sow(kind, x, row, size):
@@ -74,6 +75,8 @@ def place(terrain, vale, x, row):
             return None
     lx, ly, lr = vale.lair
     if (at[0] - lx) ** 2 + (at[1] - ly) ** 2 < (lr * 1.6) ** 2:
+        return None
+    if np.hypot(*(vale.track - at[:2]).T).min() < 0.35:
         return None
     off = abs(at[1] - terrain.road_y(at[0])) - terrain.road_half(at[0])
     return at if off > 0.12 else None

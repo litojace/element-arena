@@ -15,7 +15,8 @@ BAYS = 26
 # Its two storeys: outer radius, foot, arch springing, top, half an arch's width.
 STOREYS = ((2.16, 0.16, 0.56, 0.98, 0.150), (2.08, 1.08, 1.38, 1.72, 0.135))
 DEEP = 0.34
-RIM = 1.98
+RIM = 1.90
+POLE = 0.36  # its flags stand this far over the rim
 
 
 def masonry(r):
@@ -112,7 +113,7 @@ def bowl(s):
 def flag(s, a, colour):
     """A pennant on the rim, all blown the same way."""
     x, y, _ = on(1.98, a, 0)
-    z0, z1 = RIM, RIM + 0.62
+    z0, z1 = RIM, RIM + POLE
     s.use(wood(2)).tube([(x, y, z0), (x, y, z1)], 0.014, 7)
     s.use(painted("vale-gold", "#f2c14a", rough=0.35, metal=0.5, worn=0.4)).ball((x, y, z1 + 0.015), 0.028, n=2)
     us = [i / 8 for i in range(9)]
@@ -222,7 +223,8 @@ def coliseum(seed=1):
     for i in range(13):
         flag(s, GATE + (i + 0.5) * TAU / 13, (P.GOLD_CLOTH, P.BLUE_CLOTH)[i % 2])
     step = TAU / BAYS
-    for k, i in enumerate((-4, -2, 2, 4, -6, 6, -8, 8)):
-        banner(s, GATE + (i - 0.5 if i > 0 else i + 0.5) * step, 2.16, 1.66, 0.23, 0.92, (P.GOLD_CLOTH, P.BLUE_CLOTH)[k // 2 % 2], (P.CREAM, P.GOLD_CLOTH)[k // 2 % 2])
+    # only where the wall faces us: seen edge-on, a banner parts from it
+    for i, colour, edge in ((-5.5, P.GOLD_CLOTH, P.CREAM), (-3.5, P.BLUE_CLOTH, P.GOLD_CLOTH), (-1.5, P.GOLD_CLOTH, P.CREAM), (1.5, P.BLUE_CLOTH, P.GOLD_CLOTH)):
+        banner(s, GATE + i * step, 2.16, 1.66, 0.23, 0.92, colour, edge)
     gate(s)
     return s.mesh()

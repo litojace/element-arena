@@ -115,40 +115,10 @@ def signpost(seed):
     return s.mesh()
 
 
-def fence(seed):
-    s = Shape("fence", seed)
-    xs = (-0.48, -0.16, 0.17, 0.48)
-    for x in xs:
-        lean = s.rnd.uniform(-0.02, 0.02)
-        h = s.rnd.uniform(0.33, 0.38)
-        s.use(wood()).tube([(x, 0, -0.08), (x + lean, 0, h)], [0.036, 0.030], 8)
-        s.use(wood(1)).lathe([(0.030, 0), (0.004, 0.045)], 8, (x + lean, 0, h))
-    for z in (0.13, 0.25):
-        s.use(wood(1)).tube([(-0.55, -0.035, z + 0.01), (-0.16, -0.038, z - 0.006), (0.17, -0.032, z + 0.008), (0.55, -0.036, z - 0.004)], [0.017, 0.021, 0.019, 0.015], 7)
-        s.use(rope())
-        for x in xs:
-            s.tube([(x + 0.036 * math.cos(a), -0.022 + 0.040 * math.sin(a), z) for a in [k * TAU / 8 for k in range(9)]], 0.0075, 5)
-    return s.mesh()
-
-
 # ---- the mine
-def rails(s, x0, x1, y, gauge=0.15):
-    """A bit of track: two rails on sleepers bedded in grit."""
-    n = max(2, round((x1 - x0) / 0.13))
-    s.use(wood(2))
-    for i in range(n + 1):
-        s.box((x0 + (x1 - x0) * i / n, y, 0.008), (0.055, gauge * 2.4, 0.03), 0.008, (0, 0, s.rnd.uniform(-0.05, 0.05)))
-    s.use(iron())
-    for sg in (-1, 1):
-        s.box(((x0 + x1) / 2, y + sg * gauge * 0.8, 0.036), (x1 - x0 + 0.06, 0.022, 0.03), 0.005)
-
-
 def cart(seed):
-    """The mine's cart, full of amber, on the end of its track."""
+    """The mine's cart, full of amber; it stands on the track (built.py)."""
     s = Shape("cart", seed)
-    s.move((0, 0, -0.02))
-    rails(s, -0.52, 0.52, 0)
-    s.move()
     base, lip = (0.235, 0.15), (0.32, 0.205)
     z0, z1 = 0.135, 0.40
     for part, (a, b) in enumerate((((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1)))):
@@ -197,9 +167,6 @@ def tunnel(seed):
     s.use(iron())
     for x in (-0.35, 0.35):
         s.ball((x, -0.075, 0.735), 0.02, n=1)
-    s.move(turn=(0, 0, math.pi / 2))
-    rails(s, -0.34, 0.12, 0, 0.13)
-    s.move()
     ambers(s, (-0.63, -0.10, 0.02), 0.85, 6)
     ambers(s, (0.62, -0.08, 0.02), 0.7, 5)
     ambers(s, (0.44, 0.10, 1.06), 0.6, 5)
@@ -423,6 +390,6 @@ def banner_post(seed):
 KINDS = {
     "pine": pine, "bush": bush, "rock": rock, "scree": scree, "flowers": flowers, "signpost": signpost,
     "boulder": boulder, "tunnel": tunnel, "cart": cart, "amber": amber, "column": column,
-    "brokenColumn": broken_column, "drum": drum, "tent": tent, "dummy": dummy, "fence": fence,
+    "brokenColumn": broken_column, "drum": drum, "tent": tent, "dummy": dummy,
     "cliff": cliff, "bannerPost": banner_post,
 }

@@ -171,7 +171,8 @@ the stops, the road and every placement test hold for both.
   painter (light, haze by distance, the thin warm pen, sky, clouds, paper);
   `cut.py` cuts the pictures into pieces. For any land.
 - `vale/`: Stonefleece Vale's own: `land.py` the ground, `props.py` a
-  builder for each kind of its layout, `coliseum.py`, `dressing.py` what
+  builder for each kind of its layout, `coliseum.py`, `built.py` the mine's
+  track and the gladiators' yards, `dressing.py` what
   grows between the scenes, `far.py` the mesas, ranges and clouds, `air.py`
   its light, haze and sky.
 - A quick look at one place, in painting units:
@@ -181,6 +182,18 @@ the stops, the road and every placement test hold for both.
 
 A thing stands where the line of sight through its place in the layout meets
 the ground, so the land may roll without moving it in the picture.
+
+Two rules for every land (the lead, 29 Dec, on the Vale):
+
+- **Its tallest landmark stays under the star bar**, flags and all: at or
+  below row 248 (`LANDMARK_TOP` in `layout.ts`). The bar ends at row 241 on
+  the smallest phone, which `tests/visual/story-trail.spec.ts` measures.
+  Stand it with `stand_landmark` (`terrain.py`), which stops the render when
+  it reaches higher.
+- **Everything built has a reason in the scene.** A cart stands on a track
+  that leads out of its mine, a fence closes a yard. What joins or surrounds
+  the layout's props is made from their places (`vale/built.py`), so it
+  follows them when the layout moves.
 
 To model another land: make its folder with `ground.py`, `far.py` (each a
 `build(layout)`) and `air.py`, name it in `kinds.py` (`LANDS`), `inputs.ts`

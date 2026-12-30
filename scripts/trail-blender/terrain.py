@@ -142,3 +142,13 @@ def grass(name, at, z, tall, tint, seed, lean=0.35):
     col = np.clip(tint[:, None, :] * shade * vary, 0, 1)
     me = kit.raw_mesh(name, co.reshape(-1, 3), faces, kit.tinted("blades"), col.reshape(-1, 3))
     return kit.stand(me, (0, 0, 0), index=kinds.GRASS)
+
+
+def stand_landmark(mesh, at, scale, layout):
+    """A land's tallest thing, which has to stay clear of the star bar over
+    the trail (layout.ts, LANDMARK_TOP): stops the render when it doesn't."""
+    top = min(GROUND.row(at[1] + v.co.y * scale, at[2] + v.co.z * scale) for v in mesh.vertices)
+    if top < layout["landmarkTop"]:
+        raise SystemExit(f"terrain.py: {mesh.name} of {layout['chapter']} reaches row {top:.0f}, behind the star bar; keep it below {layout['landmarkTop']}")
+    print(f"{mesh.name} reaches row {top:.0f}, the bar ends above {layout['landmarkTop']}")
+    return kit.stand(mesh, at, scale, index=kinds.THING)

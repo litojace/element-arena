@@ -14,11 +14,14 @@ from noise import mix, rgb, smooth, to_linear, wave
 from terrain import NORTH, SOUTH, grass
 
 from . import palette as P
+from .built import track_line, yards
 from .coliseum import GATE
 
 F = np.float32
 # Where the plain starts to fall away toward the horizon.
 PLAIN_END = 6.0
+# The Coliseum against its size in the layout: under the star bar, flags and all.
+COLISEUM = 0.72
 
 
 @dataclass(frozen=True)
@@ -56,9 +59,11 @@ class Vale:
         for p in layout["placements"]:
             self.stops.setdefault(p["scene"], layout["stops"][p["stop"]][0] / UNIT)
         lair = next(p for p in layout["placements"] if p["kind"] == "coliseum")
-        r = lair["w"] / UNIT / 2 * lair["k"]
+        self.lair_k = lair["k"] * COLISEUM
+        r = lair["w"] / UNIT / 2 * self.lair_k
         self.lair = (lair["x"] / UNIT, GROUND.y_at(lair["y"]) + r, r)
         self.rocks = [(self.stops[q.scene] + q.along, q) for q in ROCKS if q.scene in self.stops]
+        self.yards = yards(layout)
 
     # ---------------------------------------------------------- the masks
     def _masks(self, x, y):
@@ -101,6 +106,8 @@ class Vale:
             z += tall[None, :] * np.exp(-(((y - crest[None, :]) / thick) ** 2))
         z += (k["fine"] - 0.5) * 0.035 * smooth(-0.1, 0.4, k["off"] - k["edge"])
         z += k["rock"]
+        for yard in self.yards:  # a yard's floor is level
+            z *= 1 - smooth(1.6, 1.1, yard.out(x, y))
         # the road lies in the land, a low bank on each side, ruts worn in
         lane = smooth(0.10, -0.06, k["off"] - k["edge"])
         bank = np.exp(-(((k["off"] - k["edge"] - 0.12) / 0.13) ** 2))
@@ -111,6 +118,20 @@ class Vale:
         flat = smooth(1.75, 1.22, k["lair"])
         z = z * (1 - flat) + 0.0 * flat
         self.t.z = z.astype(F)
+        self.track = track_line(self.t, self.t.layout)
+
+    def _trodden(self, x, y, uneven):
+        """Bare earth, 0 to 1: the yards' floors and the track's bed."""
+        bare = np.zeros(x.shape, F)
+        for yard in self.yards:
+            bare = np.maximum(bare, smooth(1.10, 0.84, yard.out(x, y) + uneven * 0.5))
+        near = (np.abs(x - self.track[:, 0].mean()) < np.ptp(self.track[:, 0]) / 2 + 0.5) & (np.abs(y - self.track[:, 1].mean()) < 1.0)
+        points = np.stack([x[near], y[near]], -1)
+        away = np.full(len(points), 9.0, F)
+        for spot in self.track[::2]:
+            away = np.minimum(away, np.hypot(*(points - spot).T))
+        bare[near] = np.maximum(bare[near], smooth(0.30, 0.16, away + uneven[near] * 0.12))
+        return bare
 
     # --------------------------------------------------------- the colours
     def colours(self):
@@ -143,8 +164,10 @@ class Vale:
         # trodden sand round the Coliseum
         worn = smooth(1.55, 1.2, k["lair"] + (mid - 0.5) * 0.35)
         col = mix(col, rgb(P.ROAD) * (0.84 + 0.32 * fine[..., None]), worn * 0.85)
-        self._worn = worn
-        self._bare = np.clip(np.maximum.reduce([smooth(0.12, 0.0, gap), steep * 0.9, earth * 0.75, worn]), 0, 1)
+        trodden = self._trodden(x, y, mid - 0.5)
+        col = mix(col, rgb(P.SOIL) * (0.92 + 0.30 * fine[..., None]), trodden * 0.62)
+        self._worn = np.maximum(worn, trodden)
+        self._bare = np.clip(np.maximum.reduce([smooth(0.12, 0.0, gap), steep * 0.9, earth * 0.75, self._worn]), 0, 1)
         self._paint = np.clip(col, 0, 1).astype(F)
         return np.dstack([self._paint, bare_rock * (1 - smooth(0.05, -0.05, gap))])
 

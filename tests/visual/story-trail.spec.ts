@@ -13,6 +13,8 @@ import { ALL_READ, comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 import { decodePng } from "./png";
 import { goToTrail, openWorld } from "./story-trails-open";
+import { LANDMARK_TOP } from "../../scripts/trail-blender/layout";
+import { SHOWN_H } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
 // A chapter's wide trail on the story map (apps/client/src/story/world/
@@ -511,6 +513,25 @@ for (const size of SIZES)
       // A stop picks back the stop's card.
       await page.locator('.wt-view [data-wm-stop="c1-t4"]').click();
       await expect(page.locator(".wm-card.is-chest")).toHaveCount(0);
+    });
+
+    // The Coliseum's flags once stood behind the bar's numbers (29 Dec). The
+    // modeled lands keep their landmark under LANDMARK_TOP, so the bar has
+    // to end above it, numbers and all.
+    test("its star bar ends above the land's landmark", async ({ page }) => {
+      await openTrail(page, { inset: size.inset });
+      await settle(page);
+      const foot = await page.evaluate(() => {
+        const land = document
+          .querySelector(".wt-ground-pic")!
+          .getBoundingClientRect();
+        const bar = [
+          ...document.querySelectorAll(".wt-chests, .wt-chests *"),
+        ].map((e) => e.getBoundingClientRect().bottom);
+        return (Math.max(...bar) - land.top) / land.height;
+      });
+      expect(foot, "the bar is over the land").toBeGreaterThan(0);
+      expect(foot * SHOWN_H).toBeLessThan(LANDMARK_TOP);
     });
 
     // A chest whose stars are in and that isn't paid (chest-bar.ts): ajar

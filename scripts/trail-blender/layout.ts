@@ -21,6 +21,11 @@ import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail
 import { FAR_W } from "../../apps/client/src/story/world/trail/paint/land";
 import { pointOn } from "../../apps/client/src/story/world/trail/trail-layout";
 
+/** The highest row a land's landmark may reach, flags and all: the star bar
+ *  over the trail ends at row 241 on the smallest phone (667x375), which
+ *  tests/visual/story-trail.spec.ts measures. */
+export const LANDMARK_TOP = 248;
+
 /** What model.py reads as layout.json. */
 export function layoutOf(id: string) {
   const chapter = STORY_CHAPTERS.find((c) => c.id === id);
@@ -44,6 +49,7 @@ export function layoutOf(id: string) {
     height: SHOWN_H,
     farWidth: FAR_W,
     horizon: HORIZON_Y,
+    landmarkTop: LANDMARK_TOP,
     stops: frame.layout.spots.map(toUnits),
     road,
     /** Depth's scale and haze for each whole row of the picture. */
