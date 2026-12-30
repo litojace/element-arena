@@ -466,7 +466,7 @@ export const SHOTS: readonly Shot[] = [
         "Cindrake's spoon comes from the small cake, a bite, and it munches; behind it there are two lines now",
       about: "Cindrake munching",
       lines: ["ep2-24-cindrake"],
-      quiet: 0.16,
+      quiet: 0.46,
       opens: 0.4,
     },
     {
