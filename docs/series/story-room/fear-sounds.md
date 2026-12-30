@@ -229,17 +229,17 @@ Read: `docs/series/episodes-3-and-4-score-plan.md` at `ceef83092`, against the s
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 4: 4 and 34 | **The box doesn't get its fourth note before 48.** In the plan it already sounds it twice: as it is set down (4, 1.8) and as it bumps (34, 3.3). In 4 the last note falls as the spin ends (1.4), and the box lands after it, only wood. In 34 the last note falls when everything stands still (3.9); the _bump_ stays a bump |
 | 4: 52       | The eye's string is gone by 4.1. Then half a second of dull lake alone, so that the cut to the chalk takes something away. The third bow ends when the arms stop (2.6): 0.6 of nothing before the eye                                                                                                                          |
-| 3: 45       | The four plucks answer **Coilemur**, not the box: evenly, not in the knocks' rhythm. That rhythm with all four notes is heard for the first time in 4: 48                                                                                                                                                                      |
+| 3: 45       | The four plucks answer **Coilemur**, not the box: evenly, not in the knocks' rhythm. 4: 48 is the first time a knock is answered with the whole tune in its own rhythm                                                                                                                                                         |
 
 ### Should, and agreed
 
-| Shot        | What                                                                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4: 48       | After it the box itself still knocks with three. The friends gave it the note; it hasn't learned it. That is kept for the end of the season |
-| 3: 56       | Not a clue: the badge fills the picture. So the clink may end the music, as planned                                                         |
-| 3: 38       | The second bow with the cut, not with the shadow: right. No louder than the first                                                           |
-| 4: 44       | The two open notes are gone by 0.3 of 45, not only by the first word                                                                        |
-| 4: 45 to 47 | No music under Pyranda's talk to the box: agreed, and better than our table                                                                 |
-| 4: 8 and 9  | No ink under the three lines: agreed. The drag below the steps goes on, so the fear doesn't stop                                            |
-| 4: 52       | 1.1 a bow: agreed. The picture's time counts                                                                                                |
-| 4: 20 to 22 | If the pauses in Glacelle's lines are too short for the notes, leave notes out of the waltz's tune, never lay one on a word                 |
+| Shot        | What                                                                                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 4: 48       | After it the box itself still knocks with three. The friends gave it the note; it hasn't learned it. That is kept for the end of the season                                    |
+| 3: 56       | Not a clue: the badge fills the picture. So the clink may end the music, as planned                                                                                            |
+| 3: 38       | The second bow with the cut, not with the shadow: right. No louder than the first                                                                                              |
+| 4: 44       | The two open notes are gone by 0.3 of 45, not only by the first word                                                                                                           |
+| 4: 45 to 47 | No music under Pyranda's talk to the box: agreed, and better than our table                                                                                                    |
+| 4: 8 and 9  | No ink under the three lines: agreed. The drag below the steps goes on, so the fear doesn't stop                                                                               |
+| 4: 52       | 1.1 a bow: agreed. The picture's time counts                                                                                                                                   |
+| 4: 20 to 22 | If the pauses in Glacelle's lines are too short for the notes, leave notes out of the waltz's tune, never lay one on a word; and never only the fourth, that is the box's sign |
