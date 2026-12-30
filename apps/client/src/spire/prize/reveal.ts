@@ -65,8 +65,7 @@ export function prizeCards(
         source: t("spire.prize.source", { floor: i.floor }),
         ...(i.slot === "pet-look" && !pets.includes(i.species)
           ? {
-              cantWear: t("fighters.pet.wakeToTake", {
-                skin: name,
+              cantWear: t("fighters.bought.wakePet", {
                 pet: PETS[i.species].name,
               }),
             }

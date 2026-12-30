@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { box, openLobby, settle, snap } from "./helpers";
+import { box, openLobby, settle, snap, wearBought } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
 import { canvasesInMemory } from "./memory-canvases";
@@ -24,6 +24,10 @@ const SIZES = [
 ];
 const calls = (page: Page) =>
   page.evaluate(() => (window as any).__shop.calls as unknown[]);
+/** The pets' own calls: what was looked at ("seen") is saved a moment later,
+ *  so it can land between any two of them. */
+const petCalls = async (page: Page) =>
+  ((await calls(page)) as unknown[][]).filter(([call]) => call === "pets");
 
 async function openPets(page: Page, island = false) {
   const errors = await openLobby(page);
@@ -132,6 +136,7 @@ for (const size of SIZES)
       await snap(page, info, `pets-${size.name}-skin`);
       await page.click(`[data-pet-buy="${skin}"]`);
       await page.locator("[data-ui-confirm-ok]").click();
+      await wearBought(page);
       // Bought and taken along; dressing and putting away are My Pets'.
       await expect(
         page.locator(".ui-panel-foot [data-fit-pets]"),
@@ -139,7 +144,7 @@ for (const size of SIZES)
       await expect(
         page.locator("[data-pet-hide], [data-pet-wear]"),
       ).toHaveCount(0);
-      expect(await calls(page)).toEqual([
+      expect(await petCalls(page)).toEqual([
         ["pets", "try", { species: "sproutling" }],
         ["pets", "skin", { skin }],
         ["pets", "choose", { species: "sproutling", skin }],
@@ -155,7 +160,7 @@ for (const size of SIZES)
       );
       await page.click("[data-pet-hide]");
       await expect(page.locator(`[data-pet-wear="${skin}"]`)).toBeVisible();
-      expect((await calls(page)).at(-1)).toEqual([
+      expect((await petCalls(page)).at(-1)).toEqual([
         "pets",
         "choose",
         { species: null, skin: null },

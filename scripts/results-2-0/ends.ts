@@ -797,7 +797,21 @@ async function saved(page: Page, end: End) {
   await page.evaluate(() => (window as any).__push());
 }
 
-/** Every animation at its end, and no toast over the picture. */
+/**
+ * The next frame, painted. The words are fitted to a new room in a
+ * ResizeObserver, just before the paint: a reading between the two finds what
+ * nobody sees (CI's run 52595511694: a title of 351 px in 316 at 852x393, and
+ * at 844x340 "Stars saved" over the gold button).
+ */
+export const painted = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  );
+
+/** Every animation at its end, no toast over the picture, and it painted. */
 export async function settled(page: Page, after = 3200) {
   await page.waitForTimeout(after);
   await page.evaluate(() => {
@@ -806,4 +820,5 @@ export async function settled(page: Page, after = 3200) {
     document.getElementById("toast")?.classList.remove("show");
   });
   if (after >= 500) await page.waitForTimeout(500);
+  await painted(page);
 }
