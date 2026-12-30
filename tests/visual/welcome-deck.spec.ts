@@ -64,32 +64,28 @@ async function connect(page: Page) {
     })
     .toBe(true);
 }
-/** Each of the crew shown: its body's box, and its feet, as shares of the
- *  deck's picture (0 at its top, 1 at its foot). */
+/** Each of the crew shown, about its body: the picture has empty room for
+ *  the tallest hat and the widest prop. */
 const crew = (page: Page) =>
-  page.evaluate(() => {
-    const boards = document
-      .querySelector(".deck-boards")!
-      .getBoundingClientRect();
-    return Array.from(
+  page.evaluate(() =>
+    Array.from(
       document.querySelectorAll<HTMLElement>(".deck-crew"),
       (member) => {
-        const body = member.querySelector(".deck-body")!;
-        const { left, right, top, bottom } = body.getBoundingClientRect();
-        const feet = member.getBoundingClientRect().bottom;
+        const feet = member.getBoundingClientRect();
+        const unit =
+          member.querySelector("img")!.getBoundingClientRect().width / 280;
         return {
           who: member.dataset.crew!,
           shown: member.checkVisibility(),
-          stands: member.className.match(/is-on-(\w+)/)![1],
-          left,
-          right,
-          top,
-          bottom,
-          feet: (feet - boards.top) / boards.height,
+          left: feet.x - 50 * unit,
+          right: feet.x + 50 * unit,
+          top: feet.y - 120 * unit,
+          chin: feet.y - 55 * unit,
+          bottom: feet.y,
         };
       },
-    ).filter(({ shown }) => shown);
-  });
+    ).filter(({ shown }) => shown),
+  );
 const names = (page: Page) =>
   page.evaluate(() =>
     document
@@ -98,21 +94,17 @@ const names = (page: Page) =>
       .filter((name) => name?.startsWith("deck-")),
   );
 
-/** The crew's own moves under way (agent.ts), beside the stylesheet's. */
-const acting = (page: Page) =>
-  page.evaluate(
-    () =>
-      document
-        .getAnimations()
-        .filter(
-          (a) =>
-            !(a instanceof CSSAnimation) &&
-            !(a instanceof CSSTransition) &&
-            (a.effect as KeyframeEffect).target?.closest(".welcome-deck"),
-        ).length,
+/** Where a thing on the deck is, about the ship it stands on. */
+const aboard = (page: Page) =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>(".deck-crew"), (one) => [
+      one.offsetLeft,
+      one.offsetTop,
+      getComputedStyle(one).transform,
+    ]),
   );
 
-test("the crew stands on the boards beside the name and the prompt", async ({
+test("the crew works on the ship beside the name and the prompt", async ({
   page,
 }, info) => {
   await open(page, "title");
@@ -122,25 +114,20 @@ test("the crew stands on the boards beside the name and the prompt", async ({
     await resize(page, width, height);
     const at = `${width}x${height}`;
     const members = await crew(page);
-    expect(members.length, at).toBe(width > height ? 10 : 4);
+    expect(members.length, at).toBe(10);
     const prompt = (await page.locator(".title-prompt").boundingBox())!;
     const name = (await page.locator("#title-heading > img").boundingBox())!;
     for (const m of members) {
       const what = `${at} ${m.who}`;
+      // Held upright, the screen shows the steering side of the ship.
+      if (width < height && m.left >= width) continue;
       expect(m.left, what).toBeGreaterThanOrEqual(-1);
       expect(m.right, what).toBeLessThanOrEqual(width + 1);
-      // The planks run from 75% down; the rail's top bar is at 61%.
-      if (m.stands === "deck") {
-        expect(m.feet, what).toBeGreaterThan(0.76);
-        expect(m.feet, what).toBeLessThan(1);
-      }
-      if (m.stands === "rail") expect(m.feet, what).toBeCloseTo(0.61, 2);
-      // A body never hides behind the button (18 px: its slant, and the glow
-      // at the tip of a tail).
+      // No face is behind the button (18 px: its slant).
       expect(
         m.right <= prompt.x + 18 ||
           m.left >= prompt.x + prompt.width - 18 ||
-          m.bottom <= prompt.y + 1,
+          m.chin <= prompt.y + 1,
         `${what} (${m.left} to ${m.right}) clear of the prompt (${prompt.x} to ${prompt.x + prompt.width})`,
       ).toBe(true);
       expect(
@@ -181,12 +168,15 @@ test("the crew and the name stand clear of the form", async ({
             width - inset.right,
           );
         }
-        // The two in front are seen whole at every width the form leaves.
-        for (const m of (await crew(page)).slice(-2))
+        // No face half behind the form: whoever would be isn't there.
+        for (const m of await crew(page)) {
+          const face = (m.right - m.left) * 0.3;
+          const middle = (m.left + m.right) / 2;
           expect(
-            m.right <= card.x + 12 || m.left >= card.x + card.width - 12,
+            middle + face < card.x || middle - face > card.x + card.width,
             `${at} ${m.who} beside the form`,
           ).toBe(true);
+        }
       } else expect(name.y + name.height, at).toBeLessThanOrEqual(card.y);
       expect(
         await page.evaluate(
@@ -218,7 +208,7 @@ test("the crew and the name stand clear of the form", async ({
   }
 });
 
-test("the title's deck moves, holds still when asked, and leaves with it", async ({
+test("the ship moves, the crew doesn't, and all holds still when asked", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
@@ -228,15 +218,14 @@ test("the title's deck moves, holds still when asked, and leaves with it", async
       "deck-sky",
       "deck-clouds",
       "deck-ship",
-      "deck-breath",
-      "deck-nod",
-      "deck-peek",
-      "deck-hover",
-      "deck-eyes",
-      "deck-lids",
-      "deck-wave",
+      "deck-lantern",
+      "deck-pennant",
+      "deck-steam",
     ]),
   );
+  const before = await aboard(page);
+  await page.waitForTimeout(1_500);
+  expect(await aboard(page)).toEqual(before);
   // The server answering draws the screen again round the same scene.
   await page.locator(".welcome-deck").evaluate((scene) => {
     (window as any).__scene = scene;
@@ -247,21 +236,8 @@ test("the title's deck moves, holds still when asked, and leaves with it", async
       .locator(".welcome-deck")
       .evaluate((scene) => scene === (window as any).__scene),
   ).toBe(true);
-  // The crew acts by itself: they greet, and trade places for a turn in
-  // front.
-  await expect(page.locator(".deck-crew[data-greeting]")).not.toHaveCount(2);
-  const places = () =>
-    page
-      .locator(".deck-crew")
-      .evaluateAll((all) =>
-        all.map((one) => (one as HTMLElement).style.getPropertyValue("--at-x")),
-      );
-  const opening = await places();
-  await expect.poll(places, { timeout: 40_000 }).not.toEqual(opening);
   await askReducedMotion(page, true);
   await expect.poll(() => names(page)).toEqual([]);
-  await expect.poll(() => acting(page)).toBe(0);
-  await expect(page.locator(".deck-crew[data-greeting]")).toHaveCount(2);
   expect((await crew(page)).length).toBe(10);
   await askReducedMotion(page, false);
   await expect.poll(async () => (await names(page)).length).toBeGreaterThan(0);
@@ -287,7 +263,7 @@ async function openHoldingThePicture(page: Page) {
   const held = new Promise<void>((done) => (release = done));
   let asked = () => {};
   const wanted = new Promise<void>((done) => (asked = done));
-  await page.route("**/welcome-deck/deck.webp*", async (route) => {
+  await page.route("**/welcome-deck/painted/ship.webp*", async (route) => {
     // The module that names the picture passes; the picture is held.
     if (route.request().resourceType() !== "image") return route.continue();
     asked();

@@ -1,172 +1,109 @@
 /**
- * A crew member as a few still pictures of the game's own drawing: from the
- * front its body (with its arms down, and without the ones it waves), head,
- * open eyes, laughing eyes and raised arms; and the whole of it from the
- * side, to walk and talk. The browser paints each once; the stylesheet and
- * acts.ts then only move, turn and show them, so the compositor does the
- * work. A picture is cropped to what it holds (animation/rig-bounds.ts):
- * whole canvases for ten champions would be several times the memory.
+ * A crew member as one still picture of the game's own drawing, in its Sky
+ * Pirates clothes and in the middle of its job: the arms turned about their
+ * shoulders, a tool in the paw, the whole of it leaning.
  */
 import type { CharacterId } from "@arena/shared";
-import { creatureParts, frontPartOrder } from "../art/creature-part-order";
 import { partLayout } from "../animation/assets";
 import type { Box } from "../animation/rig-bounds";
-import type { Facing } from "../animation/controller";
+import { creatureParts } from "../art/creature-part-order";
+import type { Gaze } from "../art/story-faces";
 import {
   type AnyMood,
   type CreaturePart,
   creatureSvgRenderer,
 } from "../creature-design";
-import type { CrewMember } from "./crew";
+import { type MarkName, markSvg } from "./marks";
+import { type ToolName, toolSvg } from "./tools";
 
-export type Piece =
-  | "body"
-  | "body-waving"
-  | "head"
-  | "eyes"
-  /** Its laughing eyes; turned over, the lids of a blink, as in a fight
-   *  (animation/closed-lids.ts). */
-  | "glad"
-  | "arm-left"
-  | "arm-right"
-  /** What hangs round the neck, over a raised arm's shoulder. */
-  | "collar"
-  | "side";
-export interface Layer {
-  piece: Piece;
-  src: string;
-  /** What it holds, and the point it turns about, in the art's units. */
-  box: Box;
-  joint: readonly [x: number, y: number];
+export interface Pose {
+  facing: "left" | "right" | "down";
+  /** The face that goes with the job. */
+  mood?: AnyMood;
+  gaze?: Gaze;
+  /** Eyes shut, in a nap. */
+  asleep?: boolean;
+  /** How far each arm is raised from where it rests, in degrees. Seen from
+   *  the front, "far" is the arm on the picture's left. */
+  farLift?: number;
+  nearLift?: number;
+  /** In the near paw. */
+  tool?: ToolName;
+  /** A cartoon sign of how it goes (marks.ts). */
+  mark?: MarkName;
+  /** The whole of it turned about its feet, clockwise, in degrees. */
+  lean?: number;
 }
+
 /** Where a champion's feet meet the ground in its drawing. */
 export const FEET: readonly [x: number, y: number] = [100, 176];
-/** Where a head turns on its body. */
-const NECK = [100, 122] as const;
-/** A raised arm turns in a circle this wide about its shoulder. */
-const REACH = 58;
+/** What the picture shows, in the drawing's units: room for the tallest hat,
+ *  a raised arm and the widest prop. */
+export const FIGURE_BOX: Box = [-40, -70, 280, 266];
+/** The picture's own pixels for each of the drawing's units. */
+const SHARP = 3;
 
-const HEAD: readonly CreaturePart[] = [
+const SHADOW = /<ellipse class="fighter-shadow"[^>]*\/>/;
+const FACE: readonly CreaturePart[] = [
   "earFar",
   "head",
   "ears",
+  "eyes",
   "flame",
   "hat",
+  "scarf",
 ];
-const SHADOW = /<ellipse class="fighter-shadow"[^>]*\/>/;
 
-/** Its pictures, from far to near. */
-export function crewLayers({ id, waves }: CrewMember): Layer[] {
-  const order = frontPartOrder(id);
-  const arms: Partial<Record<CreaturePart, Piece>> = {
-    ...(waves === "left" || waves === "both" ? { armL: "arm-left" } : {}),
-    ...(waves === "right" || waves === "both" ? { armR: "arm-right" } : {}),
+/** The posed figure, as an image's address. */
+export function crewPicture(id: CharacterId, pose: Pose): string {
+  const { facing, mood, gaze, asleep, farLift = 0, nearLift = 0 } = pose;
+  const look = { skin: `${id}-sky-pirates` };
+  const view = FIGURE_BOX.join(" ");
+  const [x, y, w, h] = FIGURE_BOX;
+  const layer = (raised: boolean, shown: (part: CreaturePart) => boolean) =>
+    creatureSvgRenderer(
+      id,
+      facing,
+      mood,
+      look,
+      false,
+      raised ? "raised" : "rest",
+      false,
+      gaze,
+    )(
+      undefined,
+      view,
+      creatureParts.filter((part) => !shown(part)),
+    )
+      .replace(SHADOW, "")
+      .replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+  const arm = (part: "armL" | "armR", lift: number) => {
+    const at = partLayout(id, part, facing, look);
+    const shoulder = [at.x * 2 + 100, at.y * 2 + 130] as const;
+    const up = facing === "left" || (facing === "down" && part === "armL");
+    const tool = part === "armR" && pose.tool;
+    return `<g transform="rotate(${up ? lift : -lift} ${shoulder.join(" ")})">${layer(lift !== 0, (p) => p === part)}${tool ? toolSvg(tool, shoulder, facing) : ""}</g>`;
   };
-  const onHead = (part: CreaturePart) => HEAD.includes(part) || part === "eyes";
-  const torso = order.filter(
-    (part) => !onHead(part) && !(waves && part === "scarf"),
-  );
-  const front = (piece: Piece, parts: CreaturePart[], mood?: AnyMood) =>
-    still(id, "down", piece, parts, mood);
-  return [
-    front("body", torso),
-    ...(waves
-      ? front(
-          "body-waving",
-          torso.filter((part) => !arms[part]),
-        )
-      : []),
-    front(
-      "head",
-      order.filter((part) => HEAD.includes(part)),
-    ),
-    front("eyes", ["eyes"]),
-    front("glad", ["eyes"], "happy"),
-    ...Object.entries(arms).map(([part, piece]) =>
-      raisedArm(id, part as CreaturePart, piece),
-    ),
-    ...(waves ? front("collar", ["scarf"]) : []),
-    still(id, "left", "side", creatureParts, "happy"),
-  ].flat();
-}
-
-/** One piece of the drawing at rest: none when its parts draw nothing. */
-function still(
-  id: CharacterId,
-  facing: Facing,
-  piece: Piece,
-  parts: readonly CreaturePart[],
-  mood: AnyMood = "normal",
-): Layer[] {
-  const box = boxAround(id, parts, facing);
-  if (!box) return [];
-  const joint =
-    parts.length < creatureParts.length && onNeck(piece) ? NECK : FEET;
-  return [
-    { piece, box, joint, src: picture({ id, facing, mood, parts, box }) },
+  const isArm = (part: CreaturePart) => part === "armL" || part === "armR";
+  const drawn = [
+    arm("armL", farLift),
+    layer(false, (part) => !isArm(part) && !FACE.includes(part)),
+    nearLift ? "" : arm("armR", 0),
+    layer(false, (part) => FACE.includes(part) && !(asleep && part === "eyes")),
+    asleep ? closedEye(id, facing) : "",
+    // Raised, the near arm comes before the chin.
+    nearLift ? arm("armR", nearLift) : "",
+    pose.mark ? markSvg(pose.mark, facing) : "",
   ];
-}
-const onNeck = (piece: Piece) =>
-  piece === "head" || piece === "eyes" || piece === "glad";
-
-function raisedArm(id: CharacterId, part: CreaturePart, piece: Piece): Layer {
-  const at = partLayout(id, part);
-  const joint = [at.x * 2 + 100, at.y * 2 + 130] as const;
-  // All it can touch as it turns.
-  const box: Box = [joint[0] - REACH, joint[1] - REACH, REACH * 2, REACH * 2];
-  return {
-    piece,
-    box,
-    joint,
-    src: picture({ id, facing: "down", parts: [part], box, arms: "raised" }),
-  };
-}
-
-/** The box round everything these parts draw. */
-function boxAround(
-  id: CharacterId,
-  parts: readonly CreaturePart[],
-  facing: Facing,
-): Box | null {
-  const boxes = parts
-    .map((part) => partLayout(id, part, facing).box)
-    // A part that draws nothing leaves only its joint.
-    .filter(([, , w, h]) => w > 2 || h > 2);
-  if (!boxes.length) return null;
-  const x = Math.min(...boxes.map((b) => b[0])),
-    y = Math.min(...boxes.map((b) => b[1]));
-  return [
-    x,
-    y,
-    Math.max(...boxes.map((b) => b[0] + b[2])) - x,
-    Math.max(...boxes.map((b) => b[1] + b[3])) - y,
-  ];
-}
-
-interface Order {
-  id: CharacterId;
-  facing: Facing;
-  mood?: AnyMood;
-  parts: readonly CreaturePart[];
-  box: Box;
-  arms?: "rest" | "raised";
-}
-/** Those parts alone, in the drawing's own places, as an image's address. */
-function picture({ id, facing, mood = "normal", parts, box, arms }: Order) {
-  const [x, y, w, h] = box;
-  const svg = creatureSvgRenderer(
-    id,
-    facing,
-    mood,
-    null,
-    false,
-    arms ?? "rest",
-  )(
-    undefined,
-    `${x} ${y} ${w} ${h}`,
-    creatureParts.filter((part) => !parts.includes(part)),
-  )
-    .replace(SHADOW, "")
-    .replace("<svg ", `<svg width="${w * 3}" height="${h * 3}" `);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * SHARP}" height="${h * SHARP}" viewBox="${view}"><g transform="rotate(${pose.lean ?? 0} ${FEET.join(" ")})">${drawn.join("")}</g></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/** The lid of the one eye seen from the side: a soft line that sags. */
+function closedEye(id: CharacterId, facing: Pose["facing"]) {
+  const [x, y, w, h] = partLayout(id, "eyes", facing, {
+    skin: `${id}-sky-pirates`,
+  }).box;
+  const middle = y + h * 0.52;
+  return `<path d="M${x + w * 0.2} ${middle}Q${x + w * 0.5} ${middle + w * 0.42} ${x + w * 0.8} ${middle}" fill="none" stroke="#33233f" stroke-width="2.6" stroke-linecap="round"/>`;
 }

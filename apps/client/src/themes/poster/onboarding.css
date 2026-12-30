@@ -221,7 +221,7 @@
 }
 :root[data-ui="poster"] .welcome-gate #gate-title > .wordmark {
   /* No wider than its column: 545 x 358. */
-  block-size: min(36dvh, 16vw, var(--beside) * 0.65);
+  block-size: min(33dvh, 16vw, var(--beside) * 0.65);
 }
 /* An invite's one line, bare on the sky. */
 :root[data-ui="poster"] .welcome-gate .gate-invite {

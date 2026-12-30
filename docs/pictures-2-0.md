@@ -147,7 +147,7 @@ enlarged the other 23, for 2.0 only; `avatars.spec.ts` ("every library avatar
 fills its circle") fails on the old ones.
 
 - **Title and sign-up pictures** are gone (29 December): the front door is the
-  champions' airship, drawn live ([welcome-deck.md](welcome-deck.md)). The old
+  champions' airship, painted by our own script ([welcome-deck.md](welcome-deck.md)). The old
   title backdrop, `elemental-horizon*`, showed on no screen and is gone too.
 - **Raids and modes** are taken again (27 December), with new frames picked by
   eye (`PICKS` and `RAIDS` in `make-scenes.py`) and new descriptions in the six

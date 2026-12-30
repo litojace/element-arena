@@ -1,95 +1,159 @@
 /**
- * Who is on the airship of the front door, and the places they stand
+ * Who is on the airship of the front door and what each of them is doing
  * (docs/welcome-deck.md). Content only: figure.ts draws them, deck.ts puts
- * them on the page, brain.ts has them choose what to do.
- *
- * A place is in deck units: 844 x 390 of them fill a phone's screen. `x` is
- * from the middle of the screen (or from its edge, where `from` says so) and
- * `up` from the bottom to the feet. Nearer feet are lower and the figure
- * bigger: size = 0.0052 x (188 - up). The four in front leave gaps the four
- * behind look through, so no face is hidden.
+ * them on the page. They wear Sky Pirates, the airship crew's own clothes,
+ * hold still in the middle of a job, and nobody stares out at the player;
+ * only the ship and the sky move (owner, 29 Dec).
  */
 import type { CharacterId } from "@arena/shared";
+import type { Pose } from "./figure";
+import { FLOOR, type PictureName } from "./layout";
 
-export interface Place {
+export interface CrewMember {
+  id: CharacterId;
+  /** Where its feet are, in deck units (layout.ts), and its size. */
   x: number;
   up: number;
   size: number;
-}
-export interface Spot {
-  at: Place;
-  from?: "left" | "right";
-  /** On the boards; in the air; or perched on the back rail. */
-  stands: "deck" | "air" | "rail";
-  /** Its place on a screen held upright; without one it isn't seen there. */
-  upright?: Place;
-}
-export interface CrewMember {
-  id: CharacterId;
-  spot: Spot;
-  /** The arms it can hold up without hiding its own face. */
-  waves?: "left" | "right" | "both";
-  /** Already waving when the screen opens, and where nothing moves. */
-  greets?: boolean;
+  pose: Pose;
+  /** The form would hide it, so on the sign-in screens it is never there, or
+   *  only where the screen is wide enough to show its whole face. */
+  signIn?: "never" | "roomy";
+  /** Its feet are inside or behind something: no shade on the boards. */
+  afloat?: boolean;
 }
 
-const FRONT = { up: 16, size: 0.9 };
-const BACK = { up: 78, size: 0.58 };
-/** Held upright, they stand above "Tap to start". */
-const UPRIGHT_FRONT = { up: 118, size: 1 };
-const UPRIGHT_BACK = { up: 152, size: 0.76 };
-
-const front = (x: number, upright?: number): Spot => ({
-  at: { x, ...FRONT },
-  stands: "deck",
-  ...(upright ? { upright: { x: upright, ...UPRIGHT_FRONT } } : {}),
-});
-const back = (x: number, upright?: number): Spot => ({
-  at: { x, ...BACK },
-  stands: "deck",
-  ...(upright ? { upright: { x: upright, ...UPRIGHT_BACK } } : {}),
-});
-
-/** Where Lumoth can hover: at first the one, then either side of the name. */
-export const SKY: readonly Spot[] = [
-  { at: { x: -198, up: 216, size: 0.56 }, stands: "air" },
-  { at: { x: 186, up: 224, size: 0.52 }, stands: "air" },
-];
-/** The rail's top bar, 152 up in the deck's picture. */
-const RAIL: Spot = { at: { x: 114, up: 152, size: 0.52 }, stands: "rail" };
-
-/** The title screen: friends on both sides of the name. */
-export const TITLE_CREW: readonly CrewMember[] = [
-  { id: "lumoth", spot: SKY[0]!, waves: "both" },
-  { id: "halcyra", spot: RAIL },
-  { id: "terradon", spot: back(-388), waves: "both" },
-  { id: "pyranda", spot: back(-262, -46), waves: "both" },
-  { id: "mystowl", spot: back(264, 46) },
-  { id: "astrabun", spot: back(378), waves: "both" },
-  { id: "mossloth", spot: front(-332) },
-  { id: "voltkit", spot: front(-190, -112), waves: "both", greets: true },
-  { id: "tidefin", spot: front(198, 112), waves: "both", greets: true },
-  { id: "shadopus", spot: front(322) },
-];
-
-const beside = (from: "left" | "right", spot: Spot): Spot => ({
-  ...spot,
-  from,
-});
-/** Log in and create account: two on each side of the form. */
-export const SIGN_IN_CREW: readonly CrewMember[] = [
-  { id: "astrabun", spot: beside("left", back(48)), waves: "both" },
-  { id: "pyranda", spot: beside("right", back(54)), waves: "both" },
+/**
+ * From far to near: painted pictures, and the crew between them. A few small
+ * jokes: the trumpet goes off behind the helmsman's ear, the bell beside the
+ * one who naps, and the lookout is afraid of heights.
+ */
+export const SCENE: readonly (PictureName | CrewMember)[] = [
+  "ship",
+  "pennant",
+  "lantern",
+  // Perched on the back rail, facing front (owner, 29 Dec): wings out and
+  // eyes shut, enjoying the wind.
   {
-    id: "voltkit",
-    spot: beside("left", front(132, -96)),
-    waves: "both",
-    greets: true,
+    id: "halcyra",
+    x: 160,
+    up: FLOOR.rail,
+    size: 0.5,
+    pose: { facing: "down", mood: "happy", farLift: 62, nearLift: 62 },
+    signIn: "never",
+    afloat: true,
   },
+  "nest-back",
+  // On lookout with the lantern, and afraid of heights.
+  {
+    id: "lumoth",
+    x: 240,
+    up: FLOOR.nest + 12,
+    size: 0.5,
+    pose: { facing: "left", mood: "surprised", farLift: 30, mark: "sweat" },
+    afloat: true,
+  },
+  "nest",
+  // Sounds the trumpet for take-off, with all its heart.
+  {
+    id: "terradon",
+    x: -377,
+    up: FLOOR.upper,
+    size: 0.56,
+    pose: { facing: "right", mood: "happy", farLift: 14, mark: "notes" },
+  },
+  "wheel",
+  // Steers, both paws on the rim, the trumpet right behind.
   {
     id: "tidefin",
-    spot: beside("right", front(132, 96)),
-    waves: "both",
-    greets: true,
+    x: -291,
+    up: FLOOR.upper,
+    size: 0.56,
+    pose: {
+      facing: "right",
+      mood: "hurt",
+      farLift: 50,
+      nearLift: 40,
+    },
+  },
+  // Bends over the chart: which way up does it go?
+  {
+    id: "mystowl",
+    x: -124,
+    up: 88,
+    size: 0.56,
+    pose: {
+      facing: "right",
+      mood: "worried",
+      gaze: "down",
+      lean: 9,
+      mark: "sweat",
+    },
+    signIn: "never",
+  },
+  "chart-table",
+  "hammock-back",
+  // Naps in the hammock, bell or no bell.
+  {
+    id: "mossloth",
+    x: 316,
+    up: 124,
+    size: 0.56,
+    pose: { facing: "right", asleep: true, lean: -42, mark: "bubble" },
+    afloat: true,
+  },
+  "hammock",
+  // Stirs the soup, and it stirs back.
+  {
+    id: "pyranda",
+    x: -206,
+    up: 32,
+    size: 0.66,
+    pose: {
+      facing: "left",
+      mood: "surprised",
+      gaze: "down",
+      nearLift: 45,
+      tool: "ladle",
+      mark: "sweat",
+    },
+    signIn: "roomy",
+  },
+  "galley",
+  "chest-lid",
+  // In love with a gem.
+  {
+    id: "shadopus",
+    x: 217,
+    up: 34,
+    size: 0.7,
+    pose: {
+      facing: "left",
+      mood: "listening",
+      nearLift: 58,
+      tool: "gem",
+      mark: "hearts",
+    },
+    signIn: "roomy",
+    afloat: true,
+  },
+  "chest",
+  "bell",
+  // Rings the ship's bell, the louder the better.
+  {
+    id: "astrabun",
+    x: 329,
+    up: FLOOR.front,
+    size: 0.72,
+    pose: { facing: "right", mood: "happy", nearLift: 14, mark: "ring" },
+  },
+  "binnacle",
+  // Watched two compasses spin for too long.
+  {
+    id: "voltkit",
+    x: -360,
+    up: FLOOR.front,
+    size: 0.68,
+    pose: { facing: "right", mood: "dizzy", farLift: 6 },
   },
 ];

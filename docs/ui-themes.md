@@ -95,11 +95,10 @@ battle canvas, which no look touches) and the frame-rate profiles
   but `none` and no animation that runs for ever (`tests/unit/ui-theme.test.ts`
   checks all three).
   - **The front door's airship, by the owner's ask (29 Dec 2026):** the
-    clouds, the ship and its crew behind the title loop in one rule
+    clouds and the ship behind the title and the forms loop in one rule
     (`welcome-deck.css`, [welcome-deck.md](welcome-deck.md)). It took the
     place of the sunburst's turn (27 Nov). It cannot reach a fight: it
-    leaves the page before the Lobby. Beside the sign-in form only the crew
-    moves. It stops with Settings → Reduce motion and on Low graphics.
+    leaves the page before the Lobby. Nobody aboard moves. It stops with Settings → Reduce motion and on Low graphics.
     `tests/visual/welcome-deck.spec.ts` checks where it runs and stops.
   - **A second motion that never ends, also by the owner's leave (27 Nov
     2026):** the glint on the Lobby's PLAY and the title's "Tap to start",
