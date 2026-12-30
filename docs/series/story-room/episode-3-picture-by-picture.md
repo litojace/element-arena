@@ -51,10 +51,10 @@ None of these costs time. **Jumps in time, all named:** the card (2), out of the
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-3.4, 0.4) air, on the blue wire, faces to us. Hugs the box, pulled backward to the right. Paws: both round the box. Eyes wide. _Mouth wide open_ | Flies to the right, THUNK 1.1. **to** (-0.2, 0.4). **on:** the tail. **pose:** sticks to the tail. **mood:** flat. | Flies in before it, round its hip, the orb last; at the THUNK it whips past its body 0.1 later, then hangs and curls up; pulled off, it stretches out and springs back after the body. _It doesn't want to be here_ |
+| Voltkit | (-3.4, 0.4) air, on the blue wire, faces to us. Hugs the box, pulled backward to the right. Paws: both round the box. Eyes wide. _Mouth wide open_ | Flies to the right, THUNK 1.1. **to** (-0.2, 0.4). **on:** the tail. **pose:** sticks to the tail. **mood:** flat. | **In the air.** Flies in before it, round its hip, the orb last; at the THUNK it whips past its body 0.1 later, then hangs and curls up; pulled off, it stretches out and springs back after the body. _It doesn't want to be here_ |
 | Pyranda | (2.9, 1.2) floor, faces left. Not in the picture. Paws: both free. Eyes on Voltkit. _Worried_ | same |  |
 | Mossloth | (2.3, 1.1) floor, faces left. Not in the picture. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (0.62, 0.4) floor, faces left. Stands before the tank. Paws: both open. Eyes on Voltkit. _Beams_ | same | The subject: tip turns, stripes run, wire winds in; gives a hand's width at the THUNK, swings twice; bounces with the "You're back!". _Joy, which it knows nothing of_ |
+| Coilemur | (0.62, 0.4) floor, faces left. Stands before the tank. Paws: both open. Eyes on Voltkit. _Beams_ | same | **In the air.** The subject: tip turns, stripes run, wire winds in; gives a hand's width at the THUNK, swings twice; bounces with the "You're back!". _Joy, which it knows nothing of_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (-3.4, 0.4) Voltkit's arms; 8 to us; 8, lid shut | **to** (-0.8, 0.4). |  |
 
@@ -88,8 +88,8 @@ Unchanged: birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-5, -3) stairs, below, faces right. Climbs. Paws: both on the rail. Eyes stars, ahead. _Tired_ | Climbs, turns to the window on the third landing, breathes out; then on up. **face:** us. **pose:** leans on the sill. **paws:** both on the sill. **eyes:** shut. **mood:** exhausted. | One swing for each step, lower from floor to floor; at the sill it hangs straight down, the orb just off the floor. _Tired, as its face won't say_ |
-| Pyranda | (-5, -3.2) stairs, below, behind, faces right. Crawls. Paws: one drags the bag. Eyes on the steps. _Worn out_ | same | Not in the picture: it is far behind on the stairs. _Nothing_ |
+| Voltkit | (-5, -3) stairs, below, faces right. Climbs. Paws: both on the rail. Eyes stars, ahead. _Tired_ | Climbs, turns to the window on the third landing, breathes out; then on up. **face:** us. **pose:** leans on the sill. **paws:** both on the sill. **eyes:** shut. **mood:** exhausted. | **Over the step, tip hangs.** One swing for each step, lower from floor to floor; at the sill it hangs straight down, the orb just off the floor. _Tired, as its face won't say_ |
+| Pyranda | (-5, -3.2) stairs, below, behind, faces right. Crawls. Paws: one drags the bag. Eyes on the steps. _Worn out_ | same | **Outside.** Not in the picture: it is far behind on the stairs. _Nothing_ |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -106,7 +106,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-5, -3) stairs, below, faces us. Leans on the sill. Paws: both on the sill. Eyes shut. _Exhausted_ | Door bangs 0, leaps out 0.15, lands 0.45, "We made it!" 0.55. **to** (-4.75, -1.75). **on:** floor. **pose:** stands, breathes hard. **paws:** both up. **eyes:** stars. **mood:** overjoyed. | Streams behind it in the leap; curls over its back as it lands, the orb swings on to 0.75. _Made it_ |
+| Voltkit | (-5, -3) stairs, below, faces us. Leans on the sill. Paws: both on the sill. Eyes shut. _Exhausted_ | Door bangs 0, leaps out 0.15, lands 0.45, "We made it!" 0.55. **to** (-4.75, -1.75). **on:** floor. **pose:** stands, breathes hard. **paws:** both up. **eyes:** stars. **mood:** overjoyed. | **Air, then floor.** Streams behind it in the leap; curls over its back as it lands, the orb swings on to 0.75. _Made it_ |
 | Pyranda | (-5, -3.2) stairs, below, behind, faces right. Crawls. Paws: one drags the bag. Eyes on the steps. _Worn out_ | same |  |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
@@ -124,8 +124,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-4.75, -1.75) floor, faces us. Stands, breathes hard. Paws: both up. Eyes stars. _Overjoyed_ | Two steps to the right, turns, waits, one foot taps. **to** (-3.6, -1.3). **pose:** stands. **paws:** both hang. **mood:** cheerful, a little less at the end. **face:** left. **eyes:** stars, on Pyranda. | The tip taps the floor with its foot, twice, faster; stops as Pyranda gives way. _How long will that take?_ |
-| Pyranda | (-5, -3.2) stairs, below, behind, faces right. Crawls. Paws: one drags the bag. Eyes on the steps. _Worn out_ | Crawls out, opposite arm and leg: 0, 2.0, 2.9; gives way 3.6. **to** (-4.75, -1.2). **on:** floor. **pose:** flat on its belly. **paws:** one still on the bag. | Dragged flat along the floor, a hand's width behind each pull; the flame leans back every time and gets smaller, 0.8 to 0.4; at the end the tail sinks last. _Not one step more_ |
+| Voltkit | (-4.75, -1.75) floor, faces us. Stands, breathes hard. Paws: both up. Eyes stars. _Overjoyed_ | Two steps to the right, turns, waits, one foot taps. **to** (-3.6, -1.3). **pose:** stands. **paws:** both hang. **mood:** cheerful, a little less at the end. **face:** left. **eyes:** stars, on Pyranda. | **On the floor, tip up.** The tip taps the floor with its foot, twice, faster; stops as Pyranda gives way. _How long will that take?_ |
+| Pyranda | (-5, -3.2) stairs, below, behind, faces right. Crawls. Paws: one drags the bag. Eyes on the steps. _Worn out_ | Crawls out, opposite arm and leg: 0, 2.0, 2.9; gives way 3.6. **to** (-4.75, -1.2). **on:** floor. **pose:** flat on its belly. **paws:** one still on the bag. | **On the floor.** Dragged flat along the floor, a hand's width behind each pull; the flame leans back every time and gets smaller, 0.8 to 0.4; at the end the tail sinks last. _Not one step more_ |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -144,7 +144,7 @@ Unchanged: on the tail, wire, birthday hat, leaves, light.
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (-3.6, -1.3) floor, faces left. Stands. Paws: both hang. Eyes stars, on Pyranda. _Cheerful, a little less at the end_ | same |  |
-| Pyranda | (-4.75, -1.2) floor, faces right. Flat on its belly. Paws: one still on the bag. Eyes on the steps. _Worn out_ | Sits up at the cut, looks past its shoulder into the dark; turns its face back. **pose:** sits. **paws:** both on its knees. **eyes:** on Voltkit. **mood:** afraid, brows up in the middle. | From behind: comes in from the side and lays itself round its own leg; flame down to 0.4 at the drop, and flickers fast. _Afraid of the dark door_ |
+| Pyranda | (-4.75, -1.2) floor, faces right. Flat on its belly. Paws: one still on the bag. Eyes on the steps. _Worn out_ | Sits up at the cut, looks past its shoulder into the dark; turns its face back. **pose:** sits. **paws:** both on its knees. **eyes:** on Voltkit. **mood:** afraid, brows up in the middle. | **On the floor.** From behind: comes in from the side and lays itself round its own leg; flame down to 0.4 at the drop, and flickers fast. _Afraid of the dark door_ |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -161,8 +161,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-3.6, -1.3) floor, faces left. Stands. Paws: both hang. Eyes stars, on Pyranda. _Cheerful, a little less at the end_ | **face:** us. **paws:** one up, one on its hip. **eyes:** stars, to us. **mood:** sure. | Swings with "forty floors", the orb points at the stairs; then up, one curl. _Sure of itself_ |
-| Pyranda | (-4.75, -1.2) floor, faces right. Sits. Paws: both on its knees. Eyes on Voltkit. _Afraid, brows up in the middle_ | same | Lies close to its leg, only the tip lifts and sinks with its breath; flame 0.5. _Not convinced_ |
+| Voltkit | (-3.6, -1.3) floor, faces left. Stands. Paws: both hang. Eyes stars, on Pyranda. _Cheerful, a little less at the end_ | **face:** us. **paws:** one up, one on its hip. **eyes:** stars, to us. **mood:** sure. | **On the floor, tip up.** Swings with "forty floors", the orb points at the stairs; then up, one curl. _Sure of itself_ |
+| Pyranda | (-4.75, -1.2) floor, faces right. Sits. Paws: both on its knees. Eyes on Voltkit. _Afraid, brows up in the middle_ | same | **On the floor.** Lies close to its leg, only the tip lifts and sinks with its breath; flame 0.5. _Not convinced_ |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -180,7 +180,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (-3.6, -1.3) floor, faces us. Stands. Paws: one up, one on its hip. Eyes stars, to us. _Sure_ | MEND: last 0.4: comes in from the right and goes behind Pyranda into the doorway. **to** (-4.82, -2.05). |  |
-| Pyranda | (-4.75, -1.2) floor, faces right. Sits. Paws: both on its knees. Eyes on Voltkit. _Afraid, brows up in the middle_ | Eyes: stairs, Voltkit, legs, us; MEND: last 0.4: hops up and to the right, before Voltkit: they change places in the picture. **to** (-3.92, -1.3). **face:** left. **pose:** sits, out of the doorway. **mood:** worried. | Jerks with each tremble of the knees; at the last look the flame gives one small puff. _Its legs hurt, and it is right_ |
+| Pyranda | (-4.75, -1.2) floor, faces right. Sits. Paws: both on its knees. Eyes on Voltkit. _Afraid, brows up in the middle_ | Eyes: stairs, Voltkit, legs, us; MEND: last 0.4: hops up and to the right, before Voltkit: they change places in the picture. **to** (-3.92, -1.3). **face:** left. **pose:** sits, out of the doorway. **mood:** worried. | **On the floor, tip up.** Jerks with each tremble of the knees; at the last look the flame gives one small puff. _Its legs hurt, and it is right_ |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -197,8 +197,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-4.82, -2.05) floor, faces us. Stands. Paws: one up, one on its hip. Eyes stars, to us. _Sure_ | Hip shuts the door 0.5; NEW, last 0.2: both look to the right, to where the last door is. **paws:** on hip and belly. **eyes:** stars, to the right. **mood:** grin held too long. | Swept in round its leg just before the door shuts; then its tip can't keep still. _Not so sure any more_ |
-| Pyranda | (-3.92, -1.3) floor, faces left. Sits, out of the doorway. Paws: both on its knees. Eyes on Voltkit. _Worried_ | **face:** right. **eyes:** to the right. | Goes up with the slam, bushy, flame 1.3 for 0.2; sinks. _A start_ |
+| Voltkit | (-4.82, -2.05) floor, faces us. Stands. Paws: one up, one on its hip. Eyes stars, to us. _Sure_ | Hip shuts the door 0.5; NEW, last 0.2: both look to the right, to where the last door is. **paws:** on hip and belly. **eyes:** stars, to the right. **mood:** grin held too long. | **Floor, then air.** Swept in round its leg just before the door shuts; then its tip can't keep still. _Not so sure any more_ |
+| Pyranda | (-3.92, -1.3) floor, faces left. Sits, out of the doorway. Paws: both on its knees. Eyes on Voltkit. _Worried_ | **face:** right. **eyes:** to the right. | **Floor, then air.** Goes up with the slam, bushy, flame 1.3 for 0.2; sinks. _A start_ |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -215,8 +215,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-4.82, -2.05) floor, faces us. Stands. Paws: on hip and belly. Eyes stars, to the right. _Grin held too long_ | Across the roof during the cut: their look at the end of 8 leads there; wet steps heard over the cut. **to** (8.4, -1.35). **face:** left. **pose:** leans to the keyhole. **paws:** both on the door. **eyes:** one star at the keyhole. **mood:** curious. | Out behind for balance, the orb makes small circles as it looks; sinks at the end. _Curious_ |
-| Pyranda | (-3.92, -1.3) floor, faces right. Sits, out of the doorway. Paws: both on its knees. Eyes to the right. _Worried_ | The same steps. **to** (6.95, -1.3). **face:** us. **pose:** stands. **paws:** both at its chest. **eyes:** on Voltkit. | Wound round its feet, the flame's light trembles on the wall. _Wants to go home_ |
+| Voltkit | (-4.82, -2.05) floor, faces us. Stands. Paws: on hip and belly. Eyes stars, to the right. _Grin held too long_ | Across the roof during the cut: their look at the end of 8 leads there; wet steps heard over the cut. **to** (8.4, -1.35). **face:** left. **pose:** leans to the keyhole. **paws:** both on the door. **eyes:** one star at the keyhole. **mood:** curious. | **In the air.** Out behind for balance, the orb makes small circles as it looks; sinks at the end. _Curious_ |
+| Pyranda | (-3.92, -1.3) floor, faces right. Sits, out of the doorway. Paws: both on its knees. Eyes to the right. _Worried_ | The same steps. **to** (6.95, -1.3). **face:** us. **pose:** stands. **paws:** both at its chest. **eyes:** on Voltkit. | **On the floor.** Wound round its feet, the flame's light trembles on the wall. _Wants to go home_ |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -233,8 +233,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (8.4, -1.35) floor, faces left. Leans to the keyhole. Paws: both on the door. Eyes one star at the keyhole. _Curious_ | MEND: jumps where it stands, at the iron door, so in front of us and big, only head and box; turns. **to** (8.24, -1.35). **face:** left, to the elevator. **pose:** stands. **paws:** both up. **eyes:** stars, on Mossloth. **mood:** startled. | Up like a brush at the ding, orb last. _A start_ |
-| Pyranda | (6.95, -1.3) floor, faces us. Stands. Paws: both at its chest. Eyes on Voltkit. _Worried_ | The same, at the right edge. **to** (7.3, -1.3). **face:** left, to the elevator. **paws:** both up. **eyes:** on Mossloth. **mood:** startled. | The same, a moment later; flame 1.5, then down. _A start, then it understands_ |
+| Voltkit | (8.4, -1.35) floor, faces left. Leans to the keyhole. Paws: both on the door. Eyes one star at the keyhole. _Curious_ | MEND: jumps where it stands, at the iron door, so in front of us and big, only head and box; turns. **to** (8.24, -1.35). **face:** left, to the elevator. **pose:** stands. **paws:** both up. **eyes:** stars, on Mossloth. **mood:** startled. | **In the air.** Up like a brush at the ding, orb last. _A start_ |
+| Pyranda | (6.95, -1.3) floor, faces us. Stands. Paws: both at its chest. Eyes on Voltkit. _Worried_ | The same, at the right edge. **to** (7.3, -1.3). **face:** left, to the elevator. **paws:** both up. **eyes:** on Mossloth. **mood:** startled. | **In the air.** The same, a moment later; flame 1.5, then down. _A start, then it understands_ |
 | Mossloth | (-8.7, -0.6) elevator, below, faces right. Not mentioned. Paws: both hang. Eyes half open. _Calm_ | Doors open 0.6, one slow step 1.2. **to** (-7.9, -0.6). **on:** floor, before the elevator. **pose:** one step, bone-dry. |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -249,8 +249,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (8.24, -1.35) floor, faces left, to the elevator. Stands. Paws: both up. Eyes stars, on Mossloth. _Startled_ | same | Its tip draws in under it. _Better not say anything_ |
-| Pyranda | (7.3, -1.3) floor, faces left, to the elevator. Stands. Paws: both up. Eyes on Mossloth. _Startled_ | **face:** us, turned left. **mood:** outraged. | Beats the floor once on "FORTY", lies still, stands up on "ELEVATOR"; flame twice as high, light on the wet floor. _Outrage_ |
+| Voltkit | (8.24, -1.35) floor, faces left, to the elevator. Stands. Paws: both up. Eyes stars, on Mossloth. _Startled_ | same | **On the floor, tip up.** Its tip draws in under it. _Better not say anything_ |
+| Pyranda | (7.3, -1.3) floor, faces left, to the elevator. Stands. Paws: both up. Eyes on Mossloth. _Startled_ | **face:** us, turned left. **mood:** outraged. | **Floor, then air.** Beats the floor once on "FORTY", lies still, stands up on "ELEVATOR"; flame twice as high, light on the wet floor. _Outrage_ |
 | Mossloth | (-7.9, -0.6) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -285,10 +285,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (8.24, -1.35) floor, faces left, to the elevator. Stands. Paws: both up. Eyes stars, on Mossloth. _Startled_ | Rings 0.3; hops back with the box as Coilemur bounces out 1.4. **to** (7.5, -0.9). **face:** right. **paws:** one from the bell. **eyes:** stars, on Coilemur. **mood:** happy. | Swings from side to side; stretches as it hops back. _Happy to be there_ |
-| Pyranda | (7.3, -1.3) floor, faces us, turned left. Stands. Paws: both up. Eyes on Mossloth. _Outraged_ | Stands further back than at the scream: room for the door; it was out of the picture in 12. **to** (6.45, -0.8). **face:** right. **paws:** both at its chest. **eyes:** on Coilemur. **mood:** polite. | Half round its feet, the tip lifts as Coilemur comes; flame 0.8. _Polite, and curious_ |
+| Voltkit | (8.24, -1.35) floor, faces left, to the elevator. Stands. Paws: both up. Eyes stars, on Mossloth. _Startled_ | Rings 0.3; hops back with the box as Coilemur bounces out 1.4. **to** (7.5, -0.9). **face:** right. **paws:** one from the bell. **eyes:** stars, on Coilemur. **mood:** happy. | **Floor, then air.** Swings from side to side; stretches as it hops back. _Happy to be there_ |
+| Pyranda | (7.3, -1.3) floor, faces us, turned left. Stands. Paws: both up. Eyes on Mossloth. _Outraged_ | Stands further back than at the scream: room for the door; it was out of the picture in 12. **to** (6.45, -0.8). **face:** right. **paws:** both at its chest. **eyes:** on Coilemur. **mood:** polite. | **On the floor, tip up.** Half round its feet, the tip lifts as Coilemur comes; flame 0.8. _Polite, and curious_ |
 | Mossloth | (-7.3, -0.5) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | Stands there already: nobody saw it come (the joke of the slowest one) **to** (5.6, -1.2). |  |
-| Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | Door open 1.1, bounces out 1.4; it stays open. **to** (8.86, -0.9). **on:** floor, in the doorway. **face:** us. **pose:** bounces. | Comes out of the door after its body, over its head, wags; nothing on it. _A visitor!_ |
+| Coilemur | (9, -2.6) behind the iron door, faces left. Not there yet. Paws: both open. Eyes on Voltkit. _Beams_ | Door open 1.1, bounces out 1.4; it stays open. **to** (8.86, -0.9). **on:** floor, in the doorway. **face:** us. **pose:** bounces. | **In the air.** Comes out of the door after its body, over its head, wags; nothing on it. _A visitor!_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (8.4, -1.35) Voltkit's head; 8 to us; 8, lid shut | **to** (7.5, -0.9). |  |
 
@@ -306,7 +306,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, on Coilemur. _Happy_ | same |  |
 | Pyranda | (6.45, -0.8) floor, faces right. Stands. Paws: both at its chest. Eyes on Coilemur. _Polite_ | same |  |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Bounces. Paws: both open. Eyes on Voltkit. _Beams_ | **pose:** stands. **eyes:** on the three. | Up beside its head, wags in long waves, the tip latest; at "stays" it stops, for one beat. _Joy, and one sad moment_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Bounces. Paws: both open. Eyes on Voltkit. _Beams_ | **pose:** stands. **eyes:** on the three. | **In the air.** Up beside its head, wags in long waves, the tip latest; at "stays" it stops, for one beat. _Joy, and one sad moment_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.5, -0.9) Voltkit's head; 8 to us; 8, lid shut | same |  |
 
@@ -321,10 +321,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, on Coilemur. _Happy_ | same | Outside, small: still; the orb turns after what slides. _What was that?_ |
-| Pyranda | (6.45, -0.8) floor, faces right. Stands. Paws: both at its chest. Eyes on Coilemur. _Polite_ | same | Outside, small: the flame jerks at every clink, 0.4. _It has seen it_ |
+| Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, on Coilemur. _Happy_ | same | **On the floor, tip up.** Outside, small: still; the orb turns after what slides. _What was that?_ |
+| Pyranda | (6.45, -0.8) floor, faces right. Stands. Paws: both at its chest. Eyes on Coilemur. _Polite_ | same | **On the floor, tip up.** Outside, small: the flame jerks at every clink, 0.4. _It has seen it_ |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Beams_ | same | In the middle of the picture: the tip turns lazily; dips under each thing that comes, small, larger, largest, and rises again. _Knows nothing of it_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Beams_ | same | **In the air.** In the middle of the picture: the tip turns lazily; dips under each thing that comes, small, larger, largest, and rises again. _Knows nothing of it_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.5, -0.9) Voltkit's head; 8 to us; 8, lid shut | same |  |
 | on the tail | nothing | They fly to it, three clinks. **pose:** spoon, umbrella, bucket. |  |
@@ -338,8 +338,8 @@ Unchanged: bag, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, on Coilemur. _Happy_ | same | Stands in its curl, swings slowly; the orb follows the spoon. _Nice place_ |
-| Pyranda | (6.45, -0.8) floor, faces right. Stands. Paws: both at its chest. Eyes on Coilemur. _Polite_ | Eyes from thing to thing 0, swallows 0.3. **face:** us, turned right. **mood:** worried, brows up in the middle. | Goes in between its legs with the step back; flame 0.4, quick. _It doesn't want to know_ |
+| Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, on Coilemur. _Happy_ | same | **On the floor, tip up.** Stands in its curl, swings slowly; the orb follows the spoon. _Nice place_ |
+| Pyranda | (6.45, -0.8) floor, faces right. Stands. Paws: both at its chest. Eyes on Coilemur. _Polite_ | Eyes from thing to thing 0, swallows 0.3. **face:** us, turned right. **mood:** worried, brows up in the middle. | **On the floor, tip up.** Goes in between its legs with the step back; flame 0.4, quick. _It doesn't want to know_ |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -359,7 +359,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, on Coilemur. _Happy_ | same |  |
 | Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Coilemur. _Worried, brows up in the middle_ | same |  |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Beams_ | Tilts its head; the tail begins to turn at the end. **mood:** sweet, blank. | Still as a question mark on "No idea."; at "Come closer!" the tip begins to turn above its shoulder, faster and faster. _Friendly; and that is the horror_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Beams_ | Tilts its head; the tail begins to turn at the end. **mood:** sweet, blank. | **In the air.** Still as a question mark on "No idea."; at "Come closer!" the tip begins to turn above its shoulder, faster and faster. _Friendly; and that is the horror_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.5, -0.9) Voltkit's head; 8 to us; 8, lid shut | same |  |
 
@@ -374,7 +374,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, on Coilemur. _Happy_ | Goggles tremble 0, creep to the right 0.3; eyes up 0.6, then right. **eyes:** stars, to the right. **mood:** uneasy. | Outside the picture; its ears say it: they draw in, the right one last. _Uneasy_ |
+| Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, on Coilemur. _Happy_ | Goggles tremble 0, creep to the right 0.3; eyes up 0.6, then right. **eyes:** stars, to the right. **mood:** uneasy. | **Outside.** Outside the picture; its ears say it: they draw in, the right one last. _Uneasy_ |
 | Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Coilemur. _Worried, brows up in the middle_ | same |  |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Sweet, blank_ | same |  |
@@ -392,10 +392,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, to the right. _Uneasy_ | Grabs it 0, heels in 0.3, slides on the wet floor to 1.1, off its feet, THUNK 1.45. **to** (7.98, -0.9). **on:** the tail. **face:** us. **pose:** sticks, feet off the ground. **paws:** right: on the box's rope; left: free. **eyes:** stars, on its goggles. **mood:** alarmed. | Stretched out behind it as it leans back, drags in the wet, off the floor last; at the THUNK it comes flying after and slaps on. _It is losing_ |
-| Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Coilemur. _Worried, brows up in the middle_ | **eyes:** on Voltkit. | Up and stiff, flame 1.5 toward us, its light over the wet floor. _Horror_ |
+| Voltkit | (7.5, -0.9) floor, faces right. Stands. Paws: one from the bell. Eyes stars, to the right. _Uneasy_ | Grabs it 0, heels in 0.3, slides on the wet floor to 1.1, off its feet, THUNK 1.45. **to** (7.98, -0.9). **on:** the tail. **face:** us. **pose:** sticks, feet off the ground. **paws:** right: on the box's rope; left: free. **eyes:** stars, on its goggles. **mood:** alarmed. | **In the air.** Stretched out behind it as it leans back, drags in the wet, off the floor last; at the THUNK it comes flying after and slaps on. _It is losing_ |
+| Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Coilemur. _Worried, brows up in the middle_ | **eyes:** on Voltkit. | **In the air.** Up and stiff, flame 1.5 toward us, its light over the wet floor. _Horror_ |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Sweet, blank_ | same | Straight, tip first, the stripes run; dips at the bell, at the box, at Voltkit, deeper each time; springs back. _It is only working_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Sweet, blank_ | same | **In the air.** Straight, tip first, the stripes run; dips at the bell, at the box, at Voltkit, deeper each time; springs back. _It is only working_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.5, -0.9) Voltkit's head; 8 to us; 8, lid shut | Off its head 0. **to** (7.35, -0.9). **on:** Voltkit's paw. **pose:** 8, lid shut, hangs. |  |
 | on the tail | spoon, umbrella, bucket | Bell 0.8, then box and Voltkit. **pose:** spoon, umbrella, bucket, bell, Voltkit. |  |
@@ -411,10 +411,10 @@ Unchanged: bag, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet off the ground. Paws: right: on the box's rope; left: free. Eyes stars, on its goggles. _Alarmed_ | **paws:** right: on the box's rope; left: on its goggles. **pose:** sticks, feet kicking. | Swings out with the push, stretches on "GO!", springs back and hangs limp. _Stuck_ |
+| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet off the ground. Paws: right: on the box's rope; left: free. Eyes stars, on its goggles. _Alarmed_ | **paws:** right: on the box's rope; left: on its goggles. **pose:** sticks, feet kicking. | **In the air.** Swings out with the push, stretches on "GO!", springs back and hangs limp. _Stuck_ |
 | Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Voltkit. _Worried, brows up in the middle_ | same |  |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Sweet, blank_ | same | Bends out with the push like a rubber band, pulls straight again, trembles to rest. _Stronger, and not even trying_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Sweet, blank_ | same | **In the air.** Bends out with the push like a rubber band, pulls straight again, trembles to rest. _Stronger, and not even trying_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs | same |  |
 
@@ -429,10 +429,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | same | Hangs down, the orb nods with every word. _Flat_ |
+| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | same | **In the air.** Hangs down, the orb nods with every word. _Flat_ |
 | Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Voltkit. _Worried, brows up in the middle_ | same |  |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Sweet, blank_ | Mitts up 0.2. **paws:** both up, empty. **eyes:** on Voltkit. **mood:** sweetest smile. | Rocks slowly between its two empty mitts. _"I?"_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both open. Eyes on the three. _Sweet, blank_ | Mitts up 0.2. **paws:** both up, empty. **eyes:** on Voltkit. **mood:** sweetest smile. | **In the air.** Rocks slowly between its two empty mitts. _"I?"_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs | same |  |
 
@@ -447,10 +447,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | same | Hangs; one hop with "me!", a moment later than the big one. _Carried along_ |
+| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | same | **In the air.** Hangs; one hop with "me!", a moment later than the big one. _Carried along_ |
 | Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Voltkit. _Worried, brows up in the middle_ | same |  |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both up, empty. Eyes on Voltkit. _Sweetest smile_ | Leans in to the tag 0.2. **face:** left. **paws:** one at the tag. **eyes:** on the tag. **mood:** happy. | Rocks as it reads; at "me!" it hops from its root, the wave runs out to the tip. _Happy_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both up, empty. Eyes on Voltkit. _Sweetest smile_ | Leans in to the tag 0.2. **face:** left. **paws:** one at the tag. **eyes:** on the tag. **mood:** happy. | **In the air.** Rocks as it reads; at "me!" it hops from its root, the wave runs out to the tip. _Happy_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs | same |  |
 
@@ -466,10 +466,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | same | Hangs, the orb still, turned to Pyranda. _Hope_ |
-| Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Voltkit. _Worried, brows up in the middle_ | One step out to the front. **to** (6.45, -0.2). **face:** us. **paws:** both up. **eyes:** on Coilemur. **mood:** firm and polite. | Low behind it, only the tip lifts with "please"; flame 0.6, stands nearly still. _Polite, and afraid_ |
+| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | same | **In the air.** Hangs, the orb still, turned to Pyranda. _Hope_ |
+| Pyranda | (6.45, -0.8) floor, faces us, turned right. Stands. Paws: both at its chest. Eyes on Voltkit. _Worried, brows up in the middle_ | One step out to the front. **to** (6.45, -0.2). **face:** us. **paws:** both up. **eyes:** on Coilemur. **mood:** firm and polite. | **On the floor, tip up.** Low behind it, only the tip lifts with "please"; flame 0.6, stands nearly still. _Polite, and afraid_ |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces left. Stands. Paws: one at the tag. Eyes on the tag. _Happy_ | **face:** us. **paws:** both hang. **eyes:** on Pyranda. | Sinks a little at the end, as it listens. _Thinking_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces left. Stands. Paws: one at the tag. Eyes on the tag. _Happy_ | **face:** us. **paws:** both hang. **eyes:** on Pyranda. | **In the air.** Sinks a little at the end, as it listens. _Thinking_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs | same |  |
 
@@ -487,7 +487,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | same |  |
 | Pyranda | (6.45, -0.2) floor, faces us. Stands. Paws: both up. Eyes on Coilemur. _Firm and polite_ | same |  |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both hang. Eyes on Pyranda. _Happy_ | Two beats; lights up 1.4. **paws:** both out. **mood:** shining. | Only the tip taps, twice, in the silence; at "FOREVER!" up from the root, wave after wave. _Its great idea_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both hang. Eyes on Pyranda. _Happy_ | Two beats; lights up 1.4. **paws:** both out. **mood:** shining. | **In the air.** Only the tip taps, twice, in the silence; at "FOREVER!" up from the root, wave after wave. _Its great idea_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs | same |  |
 
@@ -502,10 +502,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | Whispers it 0.6. **eyes:** stars, on Pyranda. **mood:** "Run.". | Winds itself up like a spring under it. _Ready_ |
-| Pyranda | (6.45, -0.2) floor, faces us. Stands. Paws: both up. Eyes on Coilemur. _Firm and polite_ | **to** (6.45, -0.9). **face:** right. **paws:** both hang. **eyes:** on Voltkit. **mood:** afraid. | Stiff behind it, flame blown back already, 1.4. _Ready_ |
+| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on its goggles. _Alarmed_ | Whispers it 0.6. **eyes:** stars, on Pyranda. **mood:** "Run.". | **In the air.** Winds itself up like a spring under it. _Ready_ |
+| Pyranda | (6.45, -0.2) floor, faces us. Stands. Paws: both up. Eyes on Coilemur. _Firm and polite_ | **to** (6.45, -0.9). **face:** right. **paws:** both hang. **eyes:** on Voltkit. **mood:** afraid. | **Floor, then air.** Stiff behind it, flame blown back already, 1.4. _Ready_ |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both out. Eyes on Pyranda. _Shining_ | same | Wags on. _Suspects nothing_ |
+| Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both out. Eyes on Pyranda. _Shining_ | same | **In the air.** Wags on. _Suspects nothing_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.35, -0.9) Voltkit's paw; 8 to us; 8, lid shut, hangs | same |  |
 
@@ -521,8 +521,8 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on Pyranda. _"Run."_ | Runs: heard, a cork's _pop_ exactly on the cut: it has come free. **to** (-3.6, -1.2). **on:** floor, gliding. **face:** left. **pose:** runs. **paws:** both at the box on its head. **eyes:** stars, on the stairs' door. **mood:** set on it. | Streams straight behind it, the orb last; at each stride a small wave. _Run!_ |
-| Pyranda | (6.45, -0.9) floor, faces right. Stands. Paws: both hang. Eyes on Voltkit. _Afraid_ | On its way to the stairs, passed: Mossloth at its left, as before. **to** (2.9, 1.2). **face:** left. **pose:** runs, waves "hurry". **eyes:** on the stairs. | Streams low, sweeps with the waving arm; the flame lies flat behind it, half as long again, sparks. _Hurry!_ |
+| Voltkit | (7.98, -0.9) the tail, faces us. Sticks, feet kicking. Paws: right: on the box's rope; left: on its goggles. Eyes stars, on Pyranda. _"Run."_ | Runs: heard, a cork's _pop_ exactly on the cut: it has come free. **to** (-3.6, -1.2). **on:** floor, gliding. **face:** left. **pose:** runs. **paws:** both at the box on its head. **eyes:** stars, on the stairs' door. **mood:** set on it. | **In the air.** Streams straight behind it, the orb last; at each stride a small wave. _Run!_ |
+| Pyranda | (6.45, -0.9) floor, faces right. Stands. Paws: both hang. Eyes on Voltkit. _Afraid_ | On its way to the stairs, passed: Mossloth at its left, as before. **to** (2.9, 1.2). **face:** left. **pose:** runs, waves "hurry". **eyes:** on the stairs. | **In the air.** Streams low, sweeps with the waving arm; the flame lies flat behind it, half as long again, sparks. _Hurry!_ |
 | Mossloth | (5.6, -1.2) floor, before the elevator, faces right. One step, bone-dry. Paws: both hang. Eyes half open. _Calm_ | **to** (2.3, 1.1). **face:** left. **pose:** inches along. |  |
 | Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both out. Eyes on Pyranda. _Shining_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -542,7 +542,7 @@ Unchanged: bag, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-3.6, -1.2) floor, gliding, faces left. Runs. Paws: both at the box on its head. Eyes stars, on the stairs' door. _Set on it_ | **to** (-4.62, -1.75). **pose:** runs on the spot. **paws:** one toward the handle, a hair short. **mood:** straining. | Runs on the spot: whips left and right behind it, then is pulled straight back with the wire. _So near_ |
+| Voltkit | (-3.6, -1.2) floor, gliding, faces left. Runs. Paws: both at the box on its head. Eyes stars, on the stairs' door. _Set on it_ | **to** (-4.62, -1.75). **pose:** runs on the spot. **paws:** one toward the handle, a hair short. **mood:** straining. | **In the air.** Runs on the spot: whips left and right behind it, then is pulled straight back with the wire. _So near_ |
 | Pyranda | (2.9, 1.2) floor, faces left. Runs, waves "hurry". Paws: both hang. Eyes on the stairs. _Afraid_ | same |  |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (8.86, -0.9) floor, in the doorway, faces us. Stands. Paws: both out. Eyes on Pyranda. _Shining_ | NEW, heard from 0.6 on: small quick feet, far right, nearer: it runs after it with a towel. **to** (0.62, 0.4). **on:** floor, before the tank. **face:** left. **pose:** has just arrived. **paws:** both on a towel. **eyes:** on Voltkit. **mood:** thrilled. |  |
@@ -564,7 +564,7 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 | Voltkit | (-4.62, -1.75) floor, gliding, faces left. Runs on the spot. Paws: one toward the handle, a hair short. Eyes stars, on the stairs' door. _Straining_ | same |  |
 | Pyranda | (2.9, 1.2) floor, faces left. Runs, waves "hurry". Paws: both hang. Eyes on the stairs. _Afraid_ | same |  |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (0.62, 0.4) floor, before the tank, faces left. Has just arrived. Paws: both on a towel. Eyes on Voltkit. _Thrilled_ | Surprised, then smiles 0.7. **eyes:** on its tail. | Alone, large: tip turns 0.15, stripes run 0.3, wire winds up on it; then rests, and curls as if it were nobody's fault. _It does what it wants_ |
+| Coilemur | (0.62, 0.4) floor, before the tank, faces left. Has just arrived. Paws: both on a towel. Eyes on Voltkit. _Thrilled_ | Surprised, then smiles 0.7. **eyes:** on its tail. | **In the air.** Alone, large: tip turns 0.15, stripes run 0.3, wire winds up on it; then rests, and curls as if it were nobody's fault. _It does what it wants_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (-4.62, -1.75) Voltkit's head; 8 to us; 8, lid shut | same |  |
 | wire | Coilemur's tail to Voltkit's back; tight, sings | The tip turns 0.15, spins 0.3: it winds the wire in. **pose:** tight, gets shorter. |  |
@@ -580,10 +580,10 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-4.62, -1.75) floor, gliding, faces left. Runs on the spot. Paws: one toward the handle, a hair short. Eyes stars, on the stairs' door. _Straining_ | TWANG 0, backward to the right, THUNK 0.55. **to** (-0.2, 0.4). **on:** the tail. **face:** us. **pose:** sticks, feet off the ground. **paws:** right: on the box's rope; left: hangs. **eyes:** stars, to us. **mood:** flat. | Slaps on after the THUNK, slides down the coil, hangs. _Again_ |
+| Voltkit | (-4.62, -1.75) floor, gliding, faces left. Runs on the spot. Paws: one toward the handle, a hair short. Eyes stars, on the stairs' door. _Straining_ | TWANG 0, backward to the right, THUNK 0.55. **to** (-0.2, 0.4). **on:** the tail. **face:** us. **pose:** sticks, feet off the ground. **paws:** right: on the box's rope; left: hangs. **eyes:** stars, to us. **mood:** flat. | **In the air.** Slaps on after the THUNK, slides down the coil, hangs. _Again_ |
 | Pyranda | (2.9, 1.2) floor, faces left. Runs, waves "hurry". Paws: both hang. Eyes on the stairs. _Afraid_ | same |  |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (0.62, 0.4) floor, before the tank, faces left. Has just arrived. Paws: both on a towel. Eyes on its tail. _Thrilled_ | Pats its head dry 0.8; last 0.2: turns to its door and hops off with its guest on the tail. **face:** right. **eyes:** on Voltkit. | Gives, swings twice; at the end sways after the first hop home. _Has its guest back_ |
+| Coilemur | (0.62, 0.4) floor, before the tank, faces left. Has just arrived. Paws: both on a towel. Eyes on its tail. _Thrilled_ | Pats its head dry 0.8; last 0.2: turns to its door and hops off with its guest on the tail. **face:** right. **eyes:** on Voltkit. | **In the air.** Gives, swings twice; at the end sways after the first hop home. _Has its guest back_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (-4.62, -1.75) Voltkit's head; 8 to us; 8, lid shut | **to** (-0.9, 0.4). **on:** Voltkit's paw. |  |
 | wire | Coilemur's tail to Voltkit's back; tight, gets shorter | **pose:** none. |  |
@@ -599,10 +599,10 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-0.2, 0.4) the tail, faces us. Sticks, feet off the ground. Paws: right: on the box's rope; left: hangs. Eyes stars, to us. _Flat_ | Came along on the tail, shaken by every hop; last 0.3, after the last "Ow!": feet against the tail, _pop_, off to the left with the box; the towel stays in the air and falls. **to** (5, -1.4). **on:** floor, gliding. **face:** left. **pose:** runs. **paws:** both at the box on its head. **eyes:** stars, ahead. **mood:** has had enough. | Flies up and down behind each hop, at the last "Ow!" straight out; then streams away. _Shaken like a cloth_ |
-| Pyranda | (2.9, 1.2) floor, faces left. Runs, waves "hurry". Paws: both hang. Eyes on the stairs. _Afraid_ | Comes running from the front left 0 to 0.25 and strews the coals before its door out of the run. Runs on out of the picture on the right 5.2 to 5.8. **to** (8.9, -0.6). **on:** floor, behind the door. **pose:** stands. **paws:** both out, empty. **eyes:** on Voltkit. **mood:** desperate. | Low as it runs in; behind the door it sweeps the floor with every "Ow"; flame 1.3, brighter over the coals. _Sorry, sorry, sorry_ |
+| Voltkit | (-0.2, 0.4) the tail, faces us. Sticks, feet off the ground. Paws: right: on the box's rope; left: hangs. Eyes stars, to us. _Flat_ | Came along on the tail, shaken by every hop; last 0.3, after the last "Ow!": feet against the tail, _pop_, off to the left with the box; the towel stays in the air and falls. **to** (5, -1.4). **on:** floor, gliding. **face:** left. **pose:** runs. **paws:** both at the box on its head. **eyes:** stars, ahead. **mood:** has had enough. | **In the air.** Flies up and down behind each hop, at the last "Ow!" straight out; then streams away. _Shaken like a cloth_ |
+| Pyranda | (2.9, 1.2) floor, faces left. Runs, waves "hurry". Paws: both hang. Eyes on the stairs. _Afraid_ | Comes running from the front left 0 to 0.25 and strews the coals before its door out of the run. Runs on out of the picture on the right 5.2 to 5.8. **to** (8.9, -0.6). **on:** floor, behind the door. **pose:** stands. **paws:** both out, empty. **eyes:** on Voltkit. **mood:** desperate. | **On the floor, tip up.** Low as it runs in; behind the door it sweeps the floor with every "Ow"; flame 1.3, brighter over the coals. _Sorry, sorry, sorry_ |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (0.62, 0.4) floor, before the tank, faces right. Has just arrived. Paws: both on a towel. Eyes on Voltkit. _Thrilled_ | Across the roof during the cut: its hop at the end of 27 leads here; still in that hop 0 to 0.2; then from foot to foot on the coals. **to** (7.12, -0.4). **on:** air, hopping. **face:** us. **paws:** both out, empty. **eyes:** shut. **mood:** tears of joy. | Whips with each hop, Voltkit on it, a moment late; lets go with a snap, and looks empty: the tip turns left and right. _Dances_ |
+| Coilemur | (0.62, 0.4) floor, before the tank, faces right. Has just arrived. Paws: both on a towel. Eyes on Voltkit. _Thrilled_ | Across the roof during the cut: its hop at the end of 27 leads here; still in that hop 0 to 0.2; then from foot to foot on the coals. **to** (7.12, -0.4). **on:** air, hopping. **face:** us. **paws:** both out, empty. **eyes:** shut. **mood:** tears of joy. | **In the air.** Whips with each hop, Voltkit on it, a moment late; lets go with a snap, and looks empty: the tip turns left and right. _Dances_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (-0.9, 0.4) Voltkit's paw; 8 to us; 8, lid shut | With it. **to** (5, -1.4). **on:** Voltkit's head. |  |
 | wire | none | Out of the tail's tip again, last 0.2. **on:** Coilemur's tail to Voltkit's back. **pose:** blue, pays out. |  |
@@ -619,7 +619,7 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (5, -1.4) floor, gliding, faces left. Runs. Paws: both at the box on its head. Eyes stars, ahead. _Has had enough_ | Comes from the right 0, skids 0.6, looks down 0.9. **to** (-0.6, -3.1). **on:** the power rail. **pose:** stands, feet planted. **paws:** both up. **eyes:** stars, on its feet. **mood:** uh-oh. | Swings out over the edge as it brakes, for balance; freezes with the look down, the orb bright. _Uh-oh_ |
+| Voltkit | (5, -1.4) floor, gliding, faces left. Runs. Paws: both at the box on its head. Eyes stars, ahead. _Has had enough_ | Comes from the right 0, skids 0.6, looks down 0.9. **to** (-0.6, -3.1). **on:** the power rail. **pose:** stands, feet planted. **paws:** both up. **eyes:** stars, on its feet. **mood:** uh-oh. | **In the air.** Swings out over the edge as it brakes, for balance; freezes with the look down, the orb bright. _Uh-oh_ |
 | Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on Voltkit. _Desperate_ | same |  |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (7.12, -0.4) air, hopping, faces us. Has just arrived. Paws: both out, empty. Eyes shut. _Tears of joy_ | **to** (7.86, -0.9). **on:** floor. **eyes:** to the left. **mood:** beams. **paws:** both behind its back. |  |
@@ -638,7 +638,7 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-0.6, -3.1) the power rail, faces left. Stands, feet planted. Paws: both up. Eyes stars, on its feet. _Uh-oh_ | Round 0.4. **on:** air, over the rail. **face:** us. **pose:** a round ball of fur. **eyes:** stars, huge. **mood:** mouth small. | A bottle brush, straight up; the orb goes white, once, fades in 0.3. _Zap_ |
+| Voltkit | (-0.6, -3.1) the power rail, faces left. Stands, feet planted. Paws: both up. Eyes stars, on its feet. _Uh-oh_ | Round 0.4. **on:** air, over the rail. **face:** us. **pose:** a round ball of fur. **eyes:** stars, huge. **mood:** mouth small. | **In the air.** A bottle brush, straight up; the orb goes white, once, fades in 0.3. _Zap_ |
 | Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on Voltkit. _Desperate_ | same |  |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both behind its back. Eyes to the left. _Beams_ | same |  |
@@ -657,10 +657,10 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-0.6, -3.1) air, over the rail, faces us. A round ball of fur. Paws: both up. Eyes stars, huge. _Mouth small_ | The tail spins 0, TWANG, THUNK 0.6. **to** (6.62, -0.9). **on:** air, just off the floor. **paws:** both out. | Still a brush, folds slowly as the hat goes on; the orb nods. _Gives up_ |
+| Voltkit | (-0.6, -3.1) air, over the rail, faces us. A round ball of fur. Paws: both up. Eyes stars, huge. _Mouth small_ | The tail spins 0, TWANG, THUNK 0.6. **to** (6.62, -0.9). **on:** air, just off the floor. **paws:** both out. | **In the air.** Still a brush, folds slowly as the hat goes on; the orb nods. _Gives up_ |
 | Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on Voltkit. _Desperate_ | Its coals are out, dark on the floor.  |  |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both behind its back. Eyes to the left. _Beams_ | **paws:** both out. **eyes:** shut, smiling. | Spins 0 to 0.3, takes the box, then the ball, dips; then up with "BACK!", with everything on it. _Birthday!_ |
+| Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both behind its back. Eyes to the left. _Beams_ | **paws:** both out. **eyes:** shut, smiling. | **In the air.** Spins 0 to 0.3, takes the box, then the ball, dips; then up with "BACK!", with everything on it. _Birthday!_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (0.24, -2.2) air; 8 to us; 8, lid shut, turning | Clunk 0.2. **to** (7.2, -0.9). **on:** the tail. **pose:** 8, lid shut, leans in the tail. |  |
 | on the tail | spoon, umbrella, bucket, bell | **pose:** spoon, umbrella, bucket, bell, box. |  |
@@ -678,10 +678,10 @@ Unchanged: bag, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (6.62, -0.9) air, just off the floor, faces us. A round ball of fur. Paws: both out. Eyes stars, huge. _Mouth small_ | Aims at the wire 0.2, fires 0.4. **on:** floor. **face:** us, turned right. **paws:** one at the wire. **eyes:** stars, on the wire. **mood:** furious. | Over its shoulder, stiff, the orb aims; kicks back with the shot and smokes a little. _Enough now_ |
+| Voltkit | (6.62, -0.9) air, just off the floor, faces us. A round ball of fur. Paws: both out. Eyes stars, huge. _Mouth small_ | Aims at the wire 0.2, fires 0.4. **on:** floor. **face:** us, turned right. **paws:** one at the wire. **eyes:** stars, on the wire. **mood:** furious. | **In the air.** Over its shoulder, stiff, the orb aims; kicks back with the shot and smokes a little. _Enough now_ |
 | Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on Voltkit. _Desperate_ | same |  |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both out. Eyes shut, smiling. _Beams_ | **eyes:** on the arc. | The cut wire's end whips past its tip; it draws back, curls. _Oh?_ |
+| Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both out. Eyes shut, smiling. _Beams_ | **eyes:** on the arc. | **In the air.** The cut wire's end whips past its tip; it draws back, curls. _Oh?_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.2, -0.9) the tail; 8 to us; 8, lid shut, leans in the tail | same |  |
 | wire | Coilemur's tail to Voltkit's back; slack | Burns off: arc into the cat 0.5 to 1.1. **pose:** gone. |  |
@@ -698,7 +698,7 @@ Unchanged: bag, on the tail, birthday hat, leaves, light.
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (6.62, -0.9) floor, faces us, turned right. A round ball of fur. Paws: one at the wire. Eyes stars, on the wire. _Furious_ | **eyes:** stars, on the city. **mood:** mouth small. |  |
-| Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on Voltkit. _Desperate_ | Its flame shrinks to a bead: seen as the shimmer. **eyes:** on the city. **mood:** very quiet. | Only its light at the right edge on the wet floor: from wide to a bead, trembling. _The city is gone_ |
+| Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on Voltkit. _Desperate_ | Its flame shrinks to a bead: seen as the shimmer. **eyes:** on the city. **mood:** very quiet. | **On the floor.** Only its light at the right edge on the wet floor: from wide to a bead, trembling. _The city is gone_ |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both out. Eyes on the arc. _Beams_ | same |  |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
@@ -714,10 +714,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (6.62, -0.9) floor, faces us, turned right. A round ball of fur. Paws: one at the wire. Eyes stars, on the city. _Mouth small_ | The line; the fur goes down at the end, _pff_. **pose:** stands, smooth again. **face:** us. **paws:** both hang. **mood:** very small. | The brush falls together from the root out, the orb last, dim. _Very small_ |
+| Voltkit | (6.62, -0.9) floor, faces us, turned right. A round ball of fur. Paws: one at the wire. Eyes stars, on the city. _Mouth small_ | The line; the fur goes down at the end, _pff_. **pose:** stands, smooth again. **face:** us. **paws:** both hang. **mood:** very small. | **Air, then floor.** The brush falls together from the root out, the orb last, dim. _Very small_ |
 | Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on the city. _Very quiet_ | same |  |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both out. Eyes on the arc. _Beams_ | same | Lets the box sink to the floor, holds its tip under it to the end; droops. _Careful, and frightened_ |
+| Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both out. Eyes on the arc. _Beams_ | same | **On the floor.** Lets the box sink to the floor, holds its tip under it to the end; droops. _Careful, and frightened_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.2, -0.9) the tail; 8 to us; 8, lid shut, leans in the tail | Let go of, set down in the dark: heard, a soft _tock_. **to** (7.2, -0.6). **on:** floor. |  |
 | on the tail | spoon, umbrella, bucket, bell, box | **pose:** spoon, umbrella, bucket, bell. |  |
@@ -734,10 +734,10 @@ Unchanged: bag, wire, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (6.62, -0.9) floor, faces us. Stands, smooth again. Paws: both hang. Eyes stars, on the city. _Very small_ | NAMED JUMP, out of the dark: some minutes later, as the flame grows. **to** (5.62, 0). **pose:** sits. **paws:** both in its lap. **eyes:** stars, on the flame. **mood:** sorry. | Round its feet, close; the tip under its own leg. _Sorry_ |
-| Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on the city. _Very quiet_ | NAMED JUMP, out of the dark: some minutes later, as the flame grows. **to** (7.5, 0.15). **face:** right. **pose:** sits, tail to the middle. **paws:** both in its lap. **eyes:** on the flame. **mood:** quiet. | The only light: lies out to the middle between them; flame grows 0.2 to 1 in 0.8, leans to whoever breathes, never still; everybody's light goes with it. _It warms them, without a word_ |
+| Voltkit | (6.62, -0.9) floor, faces us. Stands, smooth again. Paws: both hang. Eyes stars, on the city. _Very small_ | NAMED JUMP, out of the dark: some minutes later, as the flame grows. **to** (5.62, 0). **pose:** sits. **paws:** both in its lap. **eyes:** stars, on the flame. **mood:** sorry. | **On the floor.** Round its feet, close; the tip under its own leg. _Sorry_ |
+| Pyranda | (8.9, -0.6) floor, behind the door, faces left. Stands. Paws: both out, empty. Eyes on the city. _Very quiet_ | NAMED JUMP, out of the dark: some minutes later, as the flame grows. **to** (7.5, 0.15). **face:** right. **pose:** sits, tail to the middle. **paws:** both in its lap. **eyes:** on the flame. **mood:** quiet. | **On the floor.** The only light: lies out to the middle between them; flame grows 0.2 to 1 in 0.8, leans to whoever breathes, never still; everybody's light goes with it. _It warms them, without a word_ |
 | Mossloth | (2.3, 1.1) floor, before the elevator, faces left. Inches along. Paws: both hang. Eyes half open. _Calm_ | NAMED JUMP, out of the dark: some minutes later, as the flame grows. **to** (4.95, -0.4). **face:** right. **pose:** stands behind, back half to us. |  |
-| Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both out. Eyes on the arc. _Beams_ | NAMED JUMP, out of the dark: some minutes later, as the flame grows. **to** (6.42, 0). **on:** the folded quilt. **pose:** sits, chin on the lid. **paws:** both on the box. **eyes:** on the box. **mood:** sad. | Limp on the floor behind it, empty for once. _Sad_ |
+| Coilemur | (7.86, -0.9) floor, faces us. Has just arrived. Paws: both out. Eyes on the arc. _Beams_ | NAMED JUMP, out of the dark: some minutes later, as the flame grows. **to** (6.42, 0). **on:** the folded quilt. **pose:** sits, chin on the lid. **paws:** both on the box. **eyes:** on the box. **mood:** sad. | **On the floor.** Limp on the floor behind it, empty for once. _Sad_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (7.2, -0.6) floor; 8 to us; 8, lid shut, leans in the tail | NAMED JUMP, out of the dark: some minutes later, as the flame grows. **to** (6.42, 0.4). |  |
 | on the tail | spoon, umbrella, bucket, bell | **on:** floor. **pose:** spoon, umbrella, bucket, bell, limp. |  |
@@ -755,10 +755,10 @@ Unchanged: bag, wire, birthday hat.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (5.62, 0) floor, faces us. Sits. Paws: both in its lap. Eyes stars, on the flame. _Sorry_ | same | Its shadow: the curl lifts and sinks with its breath, the ball at the end nods. _Quiet_ |
-| Pyranda | (7.5, 0.15) floor, behind the door, faces right. Sits, tail to the middle. Paws: both in its lap. Eyes on the flame. _Quiet_ | same | Not on the wall: it is the light. The shadows sway with its flame, all but one. _That one is not theirs_ |
+| Voltkit | (5.62, 0) floor, faces us. Sits. Paws: both in its lap. Eyes stars, on the flame. _Sorry_ | same | **On the wall, as a shadow.** Its shadow: the curl lifts and sinks with its breath, the ball at the end nods. _Quiet_ |
+| Pyranda | (7.5, 0.15) floor, behind the door, faces right. Sits, tail to the middle. Paws: both in its lap. Eyes on the flame. _Quiet_ | same | **No tail on the wall.** Not on the wall: it is the light. The shadows sway with its flame, all but one. _That one is not theirs_ |
 | Mossloth | (4.95, -0.4) floor, before the elevator, faces right. Stands behind, back half to us. Paws: both hang. Eyes half open. _Calm_ | same |  |
-| Coilemur | (6.42, 0) the folded quilt, faces us. Sits, chin on the lid. Paws: both on the box. Eyes on the box. _Sad_ | same | Its shadow sinks from a hook to a line on the floor, 0.4 to 1.4. _Gives up_ |
+| Coilemur | (6.42, 0) the folded quilt, faces us. Sits, chin on the lid. Paws: both on the box. Eyes on the box. _Sad_ | same | **On the wall, as a shadow.** Its shadow sinks from a hook to a line on the floor, 0.4 to 1.4. _Gives up_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | same |  |
 | box | (6.42, 0.4) floor; 8 to us; 8, lid shut, leans in the tail | same |  |
 
@@ -771,10 +771,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (5.62, 0) floor, faces us. Sits. Paws: both in its lap. Eyes stars, on the flame. _Sorry_ | Looks up 1.4. **eyes:** stars, up, to and fro. **mood:** uneasy. | The tip stands up, listens. _There is something_ |
-| Pyranda | (7.5, 0.15) floor, behind the door, faces right. Sits, tail to the middle. Paws: both in its lap. Eyes on the flame. _Quiet_ | Looks up 1.4, turns to us. **face:** us. **eyes:** up, to and fro. **mood:** afraid. | Draws in at the drop; flame 1 to 0.5, all shadows jump closer, then back. _Afraid_ |
+| Voltkit | (5.62, 0) floor, faces us. Sits. Paws: both in its lap. Eyes stars, on the flame. _Sorry_ | Looks up 1.4. **eyes:** stars, up, to and fro. **mood:** uneasy. | **On the floor, tip up.** The tip stands up, listens. _There is something_ |
+| Pyranda | (7.5, 0.15) floor, behind the door, faces right. Sits, tail to the middle. Paws: both in its lap. Eyes on the flame. _Quiet_ | Looks up 1.4, turns to us. **face:** us. **eyes:** up, to and fro. **mood:** afraid. | **On the floor, tip up.** Draws in at the drop; flame 1 to 0.5, all shadows jump closer, then back. _Afraid_ |
 | Mossloth | (4.95, -0.4) floor, before the elevator, faces right. Stands behind, back half to us. Paws: both hang. Eyes half open. _Calm_ | **eyes:** up, half open. |  |
-| Coilemur | (6.42, 0) the folded quilt, faces us. Sits, chin on the lid. Paws: both on the box. Eyes on the box. _Sad_ | same | Lies as it was, does not listen. _Only the box_ |
+| Coilemur | (6.42, 0) the folded quilt, faces us. Sits, chin on the lid. Paws: both on the box. Eyes on the box. _Sad_ | same | **On the floor, tip up.** Lies as it was, does not listen. _Only the box_ |
 | Shadopus | , faces . Not there, not mentioned. Paws: . Eyes . __ | Only heard: slides along the pipe 0 to 0.9; one drop 1.3. **to** (5.3, -1.66). **on:** the roof edge, over the pipe. **pose:** never seen. |  |
 | box | (6.42, 0.4) floor; 8 to us; 8, lid shut, leans in the tail | same |  |
 
@@ -790,9 +790,9 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (5.62, 0) floor, faces us. Sits. Paws: both in its lap. Eyes stars, up, to and fro. _Uneasy_ | same |  |
-| Pyranda | (7.5, 0.15) floor, behind the door, faces us. Sits, tail to the middle. Paws: both in its lap. Eyes up, to and fro. _Afraid_ | same | Flame leans toward Coilemur as it turns its eyes there, burns low and steady. _Listens_ |
+| Pyranda | (7.5, 0.15) floor, behind the door, faces us. Sits, tail to the middle. Paws: both in its lap. Eyes up, to and fro. _Afraid_ | same | **On the floor, tip up.** Flame leans toward Coilemur as it turns its eyes there, burns low and steady. _Listens_ |
 | Mossloth | (4.95, -0.4) floor, before the elevator, faces right. Stands behind, back half to us. Paws: both hang. Eyes up, half open. _Calm_ | same |  |
-| Coilemur | (6.42, 0) the folded quilt, faces us. Sits, chin on the lid. Paws: both on the box. Eyes on the box. _Sad_ | same | The tip pushes a drop of water to and fro; stops on "Everybody does". _Lonely_ |
+| Coilemur | (6.42, 0) the folded quilt, faces us. Sits, chin on the lid. Paws: both on the box. Eyes on the box. _Sad_ | same | **On the floor.** The tip pushes a drop of water to and fro; stops on "Everybody does". _Lonely_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.42, 0.4) floor; 8 to us; 8, lid shut, leans in the tail | same |  |
 
@@ -807,10 +807,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (5.62, 0) floor, faces us. Sits. Paws: both in its lap. Eyes stars, up, to and fro. _Uneasy_ | Scratches under the hat 0 to 0.7; makes room: stands up, one step to the left. **to** (4.7, -0.2). **pose:** stands. **paws:** both hang. **eyes:** stars, away. **mood:** awkward. | The tip scratches the floor as its mitt scratches the hat; lifted as it makes room. _No words_ |
-| Pyranda | (7.5, 0.15) floor, behind the door, faces us. Sits, tail to the middle. Paws: both in its lap. Eyes up, to and fro. _Afraid_ | Turns to it 0.3. **face:** left. **eyes:** on Coilemur. **mood:** sorry. | Gives Mossloth room, the flame bows as it goes by, and stands up again. _Good_ |
+| Voltkit | (5.62, 0) floor, faces us. Sits. Paws: both in its lap. Eyes stars, up, to and fro. _Uneasy_ | Scratches under the hat 0 to 0.7; makes room: stands up, one step to the left. **to** (4.7, -0.2). **pose:** stands. **paws:** both hang. **eyes:** stars, away. **mood:** awkward. | **On the floor, tip up.** The tip scratches the floor as its mitt scratches the hat; lifted as it makes room. _No words_ |
+| Pyranda | (7.5, 0.15) floor, behind the door, faces us. Sits, tail to the middle. Paws: both in its lap. Eyes up, to and fro. _Afraid_ | Turns to it 0.3. **face:** left. **eyes:** on Coilemur. **mood:** sorry. | **On the floor, tip up.** Gives Mossloth room, the flame bows as it goes by, and stands up again. _Good_ |
 | Mossloth | (4.95, -0.4) floor, before the elevator, faces right. Stands behind, back half to us. Paws: both hang. Eyes up, half open. _Calm_ | Walks past before Voltkit, back to us 0.5 to 1.9, sits down. **to** (5.42, 0). **face:** us. **pose:** sits, against the box's left end. **paws:** both in its lap. **eyes:** half open. |  |
-| Coilemur | (6.42, 0) the folded quilt, faces us. Sits, chin on the lid. Paws: both on the box. Eyes on the box. _Sad_ | Pushes the box a little to the left 0 to 0.4: room. **to** (6.62, 0). **pose:** sits. **eyes:** on Mossloth. | Drawn in close to its leg; the tip looks up as somebody sits down. _Somebody came?_ |
+| Coilemur | (6.42, 0) the folded quilt, faces us. Sits, chin on the lid. Paws: both on the box. Eyes on the box. _Sad_ | Pushes the box a little to the left 0 to 0.4: room. **to** (6.62, 0). **pose:** sits. **eyes:** on Mossloth. | **On the floor.** Drawn in close to its leg; the tip looks up as somebody sits down. _Somebody came?_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.42, 0.4) floor; 8 to us; 8, lid shut, leans in the tail | Pushed in sight. **to** (6.02, 0.3). |  |
 | leaves | not there: only moss, flowers, snail | There again, nobody says so. **on:** Mossloth's back. **pose:** two, in the moss. |  |
@@ -830,7 +830,7 @@ Unchanged: bag, on the tail, wire, birthday hat, light.
 | Voltkit | (4.7, -0.2) floor, faces us. Stands. Paws: both hang. Eyes stars, away. _Awkward_ | same |  |
 | Pyranda | (7.5, 0.15) floor, behind the door, faces left. Sits, tail to the middle. Paws: both in its lap. Eyes on Coilemur. _Sorry_ | same |  |
 | Mossloth | (5.42, 0) floor, before the elevator, faces us. Sits, against the box's left end. Paws: both in its lap. Eyes half open. _Calm_ | same |  |
-| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on Mossloth. _Sad_ | same | Its tip jumps with each knock. _It is alive!_ |
+| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on Mossloth. _Sad_ | same | **On the floor.** Its tip jumps with each knock. _It is alive!_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.02, 0.3) floor; 8 to us; 8, lid shut, leans in the tail | Only the plank on Mossloth's side: 0.5, then 1.0 and 1.2.  |  |
 
@@ -846,7 +846,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (4.7, -0.2) floor, faces us. Stands. Paws: both hang. Eyes stars, away. _Awkward_ | same |  |
 | Pyranda | (7.5, 0.15) floor, behind the door, faces left. Sits, tail to the middle. Paws: both in its lap. Eyes on Coilemur. _Sorry_ | same |  |
 | Mossloth | (5.42, 0) floor, before the elevator, faces us. Sits, against the box's left end. Paws: both in its lap. Eyes half open. _Calm_ | Eyes shrug 2.6. **eyes:** half open, on Coilemur. |  |
-| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on Mossloth. _Sad_ | Leans in. **eyes:** on the box, then on Mossloth. **mood:** in awe. | Curls very slowly round the box's foot, without spinning; stops before it touches. _Careful with its guest_ |
+| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on Mossloth. _Sad_ | Leans in. **eyes:** on the box, then on Mossloth. **mood:** in awe. | **On the floor.** Curls very slowly round the box's foot, without spinning; stops before it touches. _Careful with its guest_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.02, 0.3) floor; 8 to us; 8, lid shut, leans in the tail | same |  |
 
@@ -862,9 +862,9 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (4.7, -0.2) floor, faces us. Stands. Paws: both hang. Eyes stars, away. _Awkward_ | same |  |
-| Pyranda | (7.5, 0.15) floor, behind the door, faces left. Sits, tail to the middle. Paws: both in its lap. Eyes on Coilemur. _Sorry_ | Looks at the box 0 to 0.3, scoots up, NEW: out of its COAT POCKET a chestnut 0.6, long look, holds it out 1.6. **to** (7.3, 0). **pose:** sits close to Coilemur. **paws:** both under the chestnut. **mood:** gentle. | Wraps its feet as it weighs the chestnut, holds the tip tight; lets go as it gives it; flame a little higher after. _Hard, then glad_ |
+| Pyranda | (7.5, 0.15) floor, behind the door, faces left. Sits, tail to the middle. Paws: both in its lap. Eyes on Coilemur. _Sorry_ | Looks at the box 0 to 0.3, scoots up, NEW: out of its COAT POCKET a chestnut 0.6, long look, holds it out 1.6. **to** (7.3, 0). **pose:** sits close to Coilemur. **paws:** both under the chestnut. **mood:** gentle. | **On the floor, tip up.** Wraps its feet as it weighs the chestnut, holds the tip tight; lets go as it gives it; flame a little higher after. _Hard, then glad_ |
 | Mossloth | (5.42, 0) floor, before the elevator, faces us. Sits, against the box's left end. Paws: both in its lap. Eyes half open, on Coilemur. _Calm_ | same |  |
-| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on the box, then on Mossloth. _In awe_ | **eyes:** on the chestnut. | The tip lifts toward the chestnut, turns once, slowly, and stops itself. _For me?_ |
+| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on the box, then on Mossloth. _In awe_ | **eyes:** on the chestnut. | **Floor, then air.** The tip lifts toward the chestnut, turns once, slowly, and stops itself. _For me?_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.02, 0.3) floor; 8 to us; 8, lid shut, leans in the tail | same |  |
 
@@ -879,10 +879,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (4.7, -0.2) floor, faces us. Stands. Paws: both hang. Eyes stars, away. _Awkward_ | Foot taps 0, stops 2.4; looks at the tail, it lies still; "...Fine. Five minutes." 2.75; sits down on "Five". **pose:** sits. **eyes:** stars, on the three. **mood:** gives in. | Taps with the foot, stops 2.4; sinks as it sits, lets Coilemur's lie on its feet. _Gives in_ |
-| Pyranda | (7.3, 0) floor, behind the door, faces left. Sits close to Coilemur. Paws: both under the chestnut. Eyes on Coilemur. _Gentle_ | same | Flame warm, 1; wags once at "Fine". _Glad_ |
+| Voltkit | (4.7, -0.2) floor, faces us. Stands. Paws: both hang. Eyes stars, away. _Awkward_ | Foot taps 0, stops 2.4; looks at the tail, it lies still; "...Fine. Five minutes." 2.75; sits down on "Five". **pose:** sits. **eyes:** stars, on the three. **mood:** gives in. | **On the floor, tip up.** Taps with the foot, stops 2.4; sinks as it sits, lets Coilemur's lie on its feet. _Gives in_ |
+| Pyranda | (7.3, 0) floor, behind the door, faces left. Sits close to Coilemur. Paws: both under the chestnut. Eyes on Coilemur. _Gentle_ | same | **On the floor, tip up.** Flame warm, 1; wags once at "Fine". _Glad_ |
 | Mossloth | (5.42, 0) floor, before the elevator, faces us. Sits, against the box's left end. Paws: both in its lap. Eyes half open, on Coilemur. _Calm_ | same |  |
-| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on the chestnut. _In awe_ | Asks 0.4: "Stay? Just a little?"; eyes come up at the end; from 4.6 the tail's tip comes along the floor to Voltkit's feet, slowly. **eyes:** on Voltkit. **mood:** hopeful. | Quite still on the floor while it asks, held down by its foot; at 4.6 the tip comes along the floor, lies on Voltkit's feet. _It does not pull. It asks_ |
+| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on the chestnut. _In awe_ | Asks 0.4: "Stay? Just a little?"; eyes come up at the end; from 4.6 the tail's tip comes along the floor to Voltkit's feet, slowly. **eyes:** on Voltkit. **mood:** hopeful. | **On the floor, tip up.** Quite still on the floor while it asks, held down by its foot; at 4.6 the tip comes along the floor, lies on Voltkit's feet. _It does not pull. It asks_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.02, 0.3) floor; 8 to us; 8, lid shut, leans in the tail | same |  |
 
@@ -898,10 +898,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (4.7, -0.2) floor, faces us. Sits. Paws: both hang. Eyes stars, on the three. _Gives in_ | NAMED JUMP, the smash cut: deep in the night. **to** (6.75, 0). **pose:** asleep, hugs the tail. **paws:** both round the tail. **eyes:** shut. **mood:** snores. | Asleep, rolled round its own feet; the orb glows and fades with its breath. _Deep asleep_ |
-| Pyranda | (7.3, 0) floor, behind the door, faces left. Sits close to Coilemur. Paws: both under the chestnut. Eyes on Coilemur. _Gentle_ | NAMED JUMP, the smash cut: deep in the night. **to** (7.5, 0). **face:** us. **pose:** sits bolt upright. **paws:** both on its knees. **eyes:** shut. **mood:** on guard. | Laid neatly round its feet; flame half as lively, 0.5, nods, comes up again, nods. _On guard, it thinks_ |
+| Voltkit | (4.7, -0.2) floor, faces us. Sits. Paws: both hang. Eyes stars, on the three. _Gives in_ | NAMED JUMP, the smash cut: deep in the night. **to** (6.75, 0). **pose:** asleep, hugs the tail. **paws:** both round the tail. **eyes:** shut. **mood:** snores. | **On Coilemur's coil or the floor beside it.** Asleep, rolled round its own feet; the orb glows and fades with its breath. _Deep asleep_ |
+| Pyranda | (7.3, 0) floor, behind the door, faces left. Sits close to Coilemur. Paws: both under the chestnut. Eyes on Coilemur. _Gentle_ | NAMED JUMP, the smash cut: deep in the night. **to** (7.5, 0). **face:** us. **pose:** sits bolt upright. **paws:** both on its knees. **eyes:** shut. **mood:** on guard. | **On the floor.** Laid neatly round its feet; flame half as lively, 0.5, nods, comes up again, nods. _On guard, it thinks_ |
 | Mossloth | (5.42, 0) floor, before the elevator, faces us. Sits, against the box's left end. Paws: both in its lap. Eyes half open, on Coilemur. _Calm_ | NAMED JUMP, the smash cut: deep in the night. **to** (5.5, 0). **pose:** asleep behind the box's left end. **eyes:** shut. |  |
-| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on Voltkit. _Hopeful_ | NAMED JUMP, the smash cut: deep in the night. **to** (6.2, 0). **on:** floor, under the quilt. **pose:** asleep. **paws:** under the quilt. **eyes:** shut. **mood:** smiles. | Under Voltkit's arms, breathes with it, the tip twitches in a dream. _Has somebody_ |
+| Coilemur | (6.62, 0) the folded quilt, faces us. Sits. Paws: both on the box. Eyes on Voltkit. _Hopeful_ | NAMED JUMP, the smash cut: deep in the night. **to** (6.2, 0). **on:** floor, under the quilt. **pose:** asleep. **paws:** under the quilt. **eyes:** shut. **mood:** smiles. | **Under Voltkit, on the floor.** Under Voltkit's arms, breathes with it, the tip twitches in a dream. _Has somebody_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.02, 0.3) floor; 8 to us; 8, lid shut, leans in the tail | NAMED JUMP, the smash cut: deep in the night. **to** (5.66, 1.55). **on:** floor before them, near us. |  |
 | light | dark, rain; Pyranda's flame, warm | NAMED JUMP, the smash cut: deep in the night. **pose:** dark, no rain, drips; the flame. |  |
@@ -932,10 +932,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (6.75, 0) floor, faces us. Asleep, hugs the tail. Paws: both round the tail. Eyes shut. _Snores_ | same | Asleep, the orb glows with its breath. _Nothing heard_ |
-| Pyranda | (7.5, 0) floor, behind the door, faces us. Sits bolt upright. Paws: both on its knees. Eyes shut. _On guard_ | Bubble pops 0.4; wakes, looks past the box 1.0, stops 1.4, back to it 1.7; on all fours to behind the lid 2.1 to 2.5; counts, looks round at the sleepers 2.85, to us 3.35. **to** (5.9, 0.6). **pose:** bends over the box. **paws:** both on the floor. **eyes:** wide, on the 7. **mood:** horrified. | Flame a sleepy 0.4; at the 7 it shoots up to 1.6, before its eyes are wide; tail stiff, then drags after it on all fours. _It knows before it knows_ |
+| Voltkit | (6.75, 0) floor, faces us. Asleep, hugs the tail. Paws: both round the tail. Eyes shut. _Snores_ | same | **On Coilemur's coil or the floor beside it.** Asleep, the orb glows with its breath. _Nothing heard_ |
+| Pyranda | (7.5, 0) floor, behind the door, faces us. Sits bolt upright. Paws: both on its knees. Eyes shut. _On guard_ | Bubble pops 0.4; wakes, looks past the box 1.0, stops 1.4, back to it 1.7; on all fours to behind the lid 2.1 to 2.5; counts, looks round at the sleepers 2.85, to us 3.35. **to** (5.9, 0.6). **pose:** bends over the box. **paws:** both on the floor. **eyes:** wide, on the 7. **mood:** horrified. | **Floor, then air.** Flame a sleepy 0.4; at the 7 it shoots up to 1.6, before its eyes are wide; tail stiff, then drags after it on all fours. _It knows before it knows_ |
 | Mossloth | (5.5, 0) floor, before the elevator, faces us. Asleep behind the box's left end. Paws: both in its lap. Eyes shut. _Calm_ | same |  |
-| Coilemur | (6.2, 0) floor, under the quilt, faces us. Asleep. Paws: under the quilt. Eyes shut. _Smiles_ | same | Asleep in Voltkit's arms; the tip twitches once. _Nothing heard_ |
+| Coilemur | (6.2, 0) floor, under the quilt, faces us. Asleep. Paws: under the quilt. Eyes shut. _Smiles_ | same | **Under Voltkit, on the floor.** Asleep in Voltkit's arms; the tip twitches once. _Nothing heard_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (5.66, 1.55) floor before them, near us; 7 to us; 7, lid shut | same |  |
 
@@ -951,10 +951,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (6.75, 0) floor, faces us. Asleep, hugs the tail. Paws: both round the tail. Eyes shut. _Snores_ | same | Asleep, the orb glows with its breath. _Nothing heard_ |
-| Pyranda | (5.9, 0.6) floor, behind the door, faces us. Bends over the box. Paws: both on the floor. Eyes wide, on the 7. _Horrified_ | One step back to the right. **to** (6.46, 0.9). **pose:** stands. **paws:** both on its cheeks. **eyes:** on Mossloth. | Sweeps with "I watched", droops on "ONCE", hides behind its leg; flame 1.4 to 0.4. _Caught_ |
+| Voltkit | (6.75, 0) floor, faces us. Asleep, hugs the tail. Paws: both round the tail. Eyes shut. _Snores_ | same | **On Coilemur's coil or the floor beside it.** Asleep, the orb glows with its breath. _Nothing heard_ |
+| Pyranda | (5.9, 0.6) floor, behind the door, faces us. Bends over the box. Paws: both on the floor. Eyes wide, on the 7. _Horrified_ | One step back to the right. **to** (6.46, 0.9). **pose:** stands. **paws:** both on its cheeks. **eyes:** on Mossloth. | **Floor, then air.** Sweeps with "I watched", droops on "ONCE", hides behind its leg; flame 1.4 to 0.4. _Caught_ |
 | Mossloth | (5.5, 0) floor, before the elevator, faces us. Asleep behind the box's left end. Paws: both in its lap. Eyes shut. _Calm_ | One eye 3.9, shut again 6.2. **eyes:** one open a slit. **mood:** knows. |  |
-| Coilemur | (6.2, 0) floor, under the quilt, faces us. Asleep. Paws: under the quilt. Eyes shut. _Smiles_ | same | Asleep in Voltkit's arms. _Nothing heard_ |
+| Coilemur | (6.2, 0) floor, under the quilt, faces us. Asleep. Paws: under the quilt. Eyes shut. _Smiles_ | same | **Under Voltkit, on the floor.** Asleep in Voltkit's arms. _Nothing heard_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (5.66, 1.55) floor before them, near us; 7 to us; 7, lid shut | same |  |
 
@@ -969,10 +969,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (6.75, 0) floor, faces us. Asleep, hugs the tail. Paws: both round the tail. Eyes shut. _Snores_ | NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up but Voltkit. It still sleeps on the tail, which lies behind the box; let go last of all 1.0, plop, on its seat; one eye 1.05, "Is it... five minutes yet?" 1.1. **to** (5.85, -0.1). **face:** right. **pose:** sits, just dropped. **paws:** both hang. **eyes:** stars, half open, on Coilemur. **mood:** sleepy, serious. | Falls after it, lands curled round its seat; the tip lifts with the one eye. _Five minutes yet?_ |
-| Pyranda | (6.46, 0.9) floor, behind the door, faces us. Stands. Paws: both on its cheeks. Eyes on Mossloth. _Horrified_ | NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up but Voltkit. **to** (8.02, -0.1). **face:** left. **pose:** pats the folded quilt. **paws:** both on the quilt. **eyes:** on Coilemur. **mood:** gentle. | Swings slowly behind the quilt, flame 1, pale in the morning light. _Gentle_ |
+| Voltkit | (6.75, 0) floor, faces us. Asleep, hugs the tail. Paws: both round the tail. Eyes shut. _Snores_ | NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up but Voltkit. It still sleeps on the tail, which lies behind the box; let go last of all 1.0, plop, on its seat; one eye 1.05, "Is it... five minutes yet?" 1.1. **to** (5.85, -0.1). **face:** right. **pose:** sits, just dropped. **paws:** both hang. **eyes:** stars, half open, on Coilemur. **mood:** sleepy, serious. | **Air, then floor.** Falls after it, lands curled round its seat; the tip lifts with the one eye. _Five minutes yet?_ |
+| Pyranda | (6.46, 0.9) floor, behind the door, faces us. Stands. Paws: both on its cheeks. Eyes on Mossloth. _Horrified_ | NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up but Voltkit. **to** (8.02, -0.1). **face:** left. **pose:** pats the folded quilt. **paws:** both on the quilt. **eyes:** on Coilemur. **mood:** gentle. | **On the floor, tip up.** Swings slowly behind the quilt, flame 1, pale in the morning light. _Gentle_ |
 | Mossloth | (5.5, 0) floor, before the elevator, faces us. Asleep behind the box's left end. Paws: both in its lap. Eyes one open a slit. _Knows_ | NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up but Voltkit. **to** (5, -0.5). **pose:** sits. |  |
-| Coilemur | (6.2, 0) floor, under the quilt, faces us. Asleep. Paws: under the quilt. Eyes shut. _Smiles_ | NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up but Voltkit. shakes the tail 0.3. **to** (7.1, 0). **on:** floor. **pose:** stands. **paws:** both out. **mood:** brave. | Gathers from the root, shakes once like a wet dog, wave to the tip: everything falls; empty and light it swings, then lies down flat. _Lets go, by itself_ |
+| Coilemur | (6.2, 0) floor, under the quilt, faces us. Asleep. Paws: under the quilt. Eyes shut. _Smiles_ | NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up but Voltkit. shakes the tail 0.3. **to** (7.1, 0). **on:** floor. **pose:** stands. **paws:** both out. **mood:** brave. | **Air, then floor.** Gathers from the root, shakes once like a wet dog, wave to the tip: everything falls; empty and light it swings, then lies down flat. _Lets go, by itself_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (5.66, 1.55) floor before them, near us; 7 to us; 7, lid shut | NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up but Voltkit. MEND: it stands between Voltkit and Coilemur. **to** (6.45, 0.1). **on:** floor. |  |
 | on the tail | floor; spoon, umbrella, bucket, bell, limp | Tumble down one by one 0.5 to 0.9. **on:** floor behind Coilemur. **pose:** nothing: all four on the floor. |  |
@@ -990,10 +990,10 @@ Unchanged: bag, wire, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (5.85, -0.1) floor, faces right. Sits, just dropped. Paws: both hang. Eyes stars, half open, on Coilemur. _Sleepy, serious_ | Has got up, seen 0 to 0.3; its paws come under it. **pose:** stands. **paws:** both under the box. **eyes:** stars, on Coilemur. **mood:** happy. | Slow swing, stops at "okay?". _Touched_ |
+| Voltkit | (5.85, -0.1) floor, faces right. Sits, just dropped. Paws: both hang. Eyes stars, half open, on Coilemur. _Sleepy, serious_ | Has got up, seen 0 to 0.3; its paws come under it. **pose:** stands. **paws:** both under the box. **eyes:** stars, on Coilemur. **mood:** happy. | **On the floor, tip up.** Slow swing, stops at "okay?". _Touched_ |
 | Pyranda | (8.02, -0.1) floor, behind the door, faces left. Pats the folded quilt. Paws: both on the quilt. Eyes on Coilemur. _Gentle_ | same |  |
 | Mossloth | (5, -0.5) floor, before the elevator, faces us. Sits. Paws: both in its lap. Eyes one open a slit. _Knows_ | same |  |
-| Coilemur | (7.1, 0) floor, faces us. Stands. Paws: both out. Eyes shut. _Brave_ | Has lifted the box from between them. **face:** left. **paws:** both under the box, holding it out. **eyes:** wet, on Voltkit. **mood:** smiles. | Flat on the floor, still; only the last hand's width trembles, and its foot is on it. _Holding it back is the hardest_ |
+| Coilemur | (7.1, 0) floor, faces us. Stands. Paws: both out. Eyes shut. _Brave_ | Has lifted the box from between them. **face:** left. **paws:** both under the box, holding it out. **eyes:** wet, on Voltkit. **mood:** smiles. | **On the floor.** Flat on the floor, still; only the last hand's width trembles, and its foot is on it. _Holding it back is the hardest_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.45, 0.1) floor; 7 to us; 7, lid shut | **on:** Coilemur's paws. |  |
 
@@ -1008,10 +1008,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (5.85, -0.1) floor, faces right. Stands. Paws: both under the box. Eyes stars, on Coilemur. _Happy_ | **face:** us. **paws:** both hang. **eyes:** stars, on Coilemur, right. **mood:** shy. | Curls up behind it as the hat goes on; stands proud, high, on "TEN"; the orb bright. _A huge gift_ |
+| Voltkit | (5.85, -0.1) floor, faces right. Stands. Paws: both under the box. Eyes stars, on Coilemur. _Happy_ | **face:** us. **paws:** both hang. **eyes:** stars, on Coilemur, right. **mood:** shy. | **On the floor, tip up.** Curls up behind it as the hat goes on; stands proud, high, on "TEN"; the orb bright. _A huge gift_ |
 | Pyranda | (8.02, -0.1) floor, behind the door, faces left. Pats the folded quilt. Paws: both on the quilt. Eyes on Coilemur. _Gentle_ | same |  |
 | Mossloth | (5, -0.5) floor, before the elevator, faces us. Sits. Paws: both in its lap. Eyes one open a slit. _Knows_ | same |  |
-| Coilemur | (7.1, 0) floor, faces left. Stands. Paws: both under the box, holding it out. Eyes wet, on Voltkit. _Smiles_ | same | The tip lifts from the floor, a little, with "longer"; waits. _Can it be?_ |
+| Coilemur | (7.1, 0) floor, faces left. Stands. Paws: both under the box, holding it out. Eyes wet, on Voltkit. _Smiles_ | same | **On the floor, tip up.** The tip lifts from the floor, a little, with "longer"; waits. _Can it be?_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.45, 0.1) Coilemur's paws; 7 to us; 7, lid shut | MEND: Voltkit has set it down on the side where Coilemur stands, picture right. **on:** floor. |  |
 | birthday hat | (6.1, 0.5) floor; crumpled | Picked up 0 to 0.5, on 1.9 to 2.4. **on:** Voltkit's head. |  |
@@ -1027,10 +1027,10 @@ Unchanged: bag, on the tail, wire, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (5.85, -0.1) floor, faces us. Stands. Paws: both hang. Eyes stars, on Coilemur, right. _Shy_ | same | Swings along in time, the orb last. _And it stays free_ |
+| Voltkit | (5.85, -0.1) floor, faces us. Stands. Paws: both hang. Eyes stars, on Coilemur, right. _Shy_ | same | **On the floor, tip up.** Swings along in time, the orb last. _And it stays free_ |
 | Pyranda | (8.02, -0.1) floor, behind the door, faces left. Pats the folded quilt. Paws: both on the quilt. Eyes on Coilemur. _Gentle_ | same |  |
 | Mossloth | (5, -0.5) floor, before the elevator, faces us. Sits. Paws: both in its lap. Eyes one open a slit. _Knows_ | same |  |
-| Coilemur | (7.1, 0) floor, faces left. Stands. Paws: both under the box, holding it out. Eyes wet, on Voltkit. _Smiles_ | Tail rises wave after wave from 0.3; it does not spin, nobody is pulled. **face:** us. **paws:** both up. **eyes:** wide, on Voltkit. **mood:** bursting. | From the root, wave after wave, straight up, higher than ever; the tip trembles. No spin. _Bursting_ |
+| Coilemur | (7.1, 0) floor, faces left. Stands. Paws: both under the box, holding it out. Eyes wet, on Voltkit. _Smiles_ | Tail rises wave after wave from 0.3; it does not spin, nobody is pulled. **face:** us. **paws:** both up. **eyes:** wide, on Voltkit. **mood:** bursting. | **In the air.** From the root, wave after wave, straight up, higher than ever; the tip trembles. No spin. _Bursting_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.45, 0.1) floor; 7 to us; 7, lid shut | NEW, last 0.2: the elevator's ding, before the cut.  |  |
 
@@ -1045,10 +1045,10 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (5.85, -0.1) floor, faces us. Stands. Paws: both hang. Eyes stars, on Coilemur, right. _Shy_ | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. **to** (-8.6, -0.53). **on:** elevator. **face:** right, to us. **pose:** stands behind the box. **paws:** both round the box. **eyes:** stars, on Coilemur. **mood:** happy. | Its mitts are round the box, so its tail waves, orb and all. _See you_ |
-| Pyranda | (8.02, -0.1) floor, behind the door, faces left. Pats the folded quilt. Paws: both on the quilt. Eyes on Coilemur. _Gentle_ | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. **to** (-8.85, -0.15). **on:** elevator. **face:** right, to us. **pose:** stands, waves. **paws:** one up; the other round the bag. **mood:** happy. | Small quick wags like its paw; flame 1.2, leans up as the cab goes down. _Bye_ |
+| Voltkit | (5.85, -0.1) floor, faces us. Stands. Paws: both hang. Eyes stars, on Coilemur, right. _Shy_ | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. **to** (-8.6, -0.53). **on:** elevator. **face:** right, to us. **pose:** stands behind the box. **paws:** both round the box. **eyes:** stars, on Coilemur. **mood:** happy. | **In the air.** Its mitts are round the box, so its tail waves, orb and all. _See you_ |
+| Pyranda | (8.02, -0.1) floor, behind the door, faces left. Pats the folded quilt. Paws: both on the quilt. Eyes on Coilemur. _Gentle_ | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. **to** (-8.85, -0.15). **on:** elevator. **face:** right, to us. **pose:** stands, waves. **paws:** one up; the other round the bag. **mood:** happy. | **On the floor, tip up.** Small quick wags like its paw; flame 1.2, leans up as the cab goes down. _Bye_ |
 | Mossloth | (5, -0.5) floor, before the elevator, faces us. Sits. Paws: both in its lap. Eyes one open a slit. _Knows_ | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. **to** (-8.95, -0.9). **on:** elevator. **face:** right, to us. **pose:** stands, waves. **paws:** one up. **eyes:** half open. **mood:** happy. |  |
-| Coilemur | (7.1, 0) floor, faces us. Stands. Paws: both up. Eyes wide, on Voltkit. _Bursting_ | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. **to** (-6.6, -1.35). **face:** left. **pose:** stands, waves. **paws:** one up. **eyes:** on the cab. **mood:** brave. | Waves over its head in one long arc with its mitt; sinks slowly as the light goes down; gets up again by itself. _Alone, and not sad_ |
+| Coilemur | (7.1, 0) floor, faces us. Stands. Paws: both up. Eyes wide, on Voltkit. _Bursting_ | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. **to** (-6.6, -1.35). **face:** left. **pose:** stands, waves. **paws:** one up. **eyes:** on the cab. **mood:** brave. | **In the air.** Waves over its head in one long arc with its mitt; sinks slowly as the light goes down; gets up again by itself. _Alone, and not sad_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | same |  |
 | box | (6.45, 0.1) floor; 7 to us; 7, lid shut | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. **to** (-8.3, -0.53). **on:** Voltkit's arms. |  |
 | bag | (-5.5, -1.2) floor by the stairs; full | NAMED JUMP: the ding, heard before the cut; goodbye at the elevator. MEND: Pyranda has picked it up by the stairs, beside the elevator, where 8 left it. **to** (-8.85, -0.15). **on:** Pyranda's arm. |  |
@@ -1065,7 +1065,7 @@ Unchanged: on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (-8.6, -0.53) elevator, faces right, to us. Stands behind the box. Paws: both round the box. Eyes stars, on Coilemur. _Happy_ | The cab sinks on. **pose:** rides down behind the box. |  |
 | Pyranda | (-8.85, -0.15) elevator, faces right, to us. Stands, waves. Paws: one up; the other round the bag. Eyes on Coilemur. _Happy_ | same |  |
 | Mossloth | (-8.95, -0.9) elevator, faces right, to us. Stands, waves. Paws: one up. Eyes half open. _Happy_ | same |  |
-| Coilemur | (-6.6, -1.35) floor, faces left. Stands, waves. Paws: one up. Eyes on the cab. _Brave_ | NEW: it is walking: the blurred parapet slides by 0 to 0.5; at the clink it stops. **to** (0.9, -2.5). **on:** floor, between tank and parapet. **face:** right. **pose:** stops dead. **paws:** both hang. **eyes:** ahead. **mood:** still smiling. | The subject: sways with the walk; clink, pulled down by the weight, swings twice, turns the badge to the light. _What is that?_ |
+| Coilemur | (-6.6, -1.35) floor, faces left. Stands, waves. Paws: one up. Eyes on the cab. _Brave_ | NEW: it is walking: the blurred parapet slides by 0 to 0.5; at the clink it stops. **to** (0.9, -2.5). **on:** floor, between tank and parapet. **face:** right. **pose:** stops dead. **paws:** both hang. **eyes:** ahead. **mood:** still smiling. | **In the air.** The subject: sways with the walk; clink, pulled down by the weight, swings twice, turns the badge to the light. _What is that?_ |
 | Shadopus | (5.3, -1.66) the roof edge, over the pipe, faces . Never seen. Paws: . Eyes . __ | Unseen. **to** (1.8, -1.3). **on:** floor, in the black under the tank. **pose:** not seen yet. |  |
 | box | (-8.3, -0.53) Voltkit's arms; 7 to us; 7, lid shut | same |  |
 | on the tail | floor behind Coilemur; nothing: all four on the floor | MEND: flies in from the RIGHT, from the tank, clink 0.5. **pose:** the staff badge. |  |
@@ -1082,7 +1082,7 @@ Unchanged: bag, wire, birthday hat, leaves, light.
 | Voltkit | (-8.6, -0.53) elevator, faces right, to us. Rides down behind the box. Paws: both round the box. Eyes stars, on Coilemur. _Happy_ | same |  |
 | Pyranda | (-8.85, -0.15) elevator, faces right, to us. Stands, waves. Paws: one up; the other round the bag. Eyes on Coilemur. _Happy_ | same |  |
 | Mossloth | (-8.95, -0.9) elevator, faces right, to us. Stands, waves. Paws: one up. Eyes half open. _Happy_ | same |  |
-| Coilemur | (0.9, -2.5) floor, between tank and parapet, faces right. Stops dead. Paws: both hang. Eyes ahead. _Still smiling_ | Turns 0.4. **face:** to us, turned to the tank. **eyes:** on the ink. **mood:** surprised. | Stands up as a question mark, the badge on it; its tip bends to the tank before the head turns. _Curious, no fear_ |
+| Coilemur | (0.9, -2.5) floor, between tank and parapet, faces right. Stops dead. Paws: both hang. Eyes ahead. _Still smiling_ | Turns 0.4. **face:** to us, turned to the tank. **eyes:** on the ink. **mood:** surprised. | **In the air.** Stands up as a question mark, the badge on it; its tip bends to the tank before the head turns. _Curious, no fear_ |
 | Shadopus | (1.8, -1.3) floor, in the black under the tank, faces . Not seen yet. Paws: . Eyes . __ | Ink creeps out 0 to 1.5. **pose:** ink, a dark heap. |  |
 | box | (-8.3, -0.53) Voltkit's arms; 7 to us; 7, lid shut | same |  |
 
@@ -1100,7 +1100,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (-8.6, -0.53) elevator, faces right, to us. Rides down behind the box. Paws: both round the box. Eyes stars, on Coilemur. _Happy_ | same |  |
 | Pyranda | (-8.85, -0.15) elevator, faces right, to us. Stands, waves. Paws: one up; the other round the bag. Eyes on Coilemur. _Happy_ | same |  |
 | Mossloth | (-8.95, -0.9) elevator, faces right, to us. Stands, waves. Paws: one up. Eyes half open. _Happy_ | same |  |
-| Coilemur | (0.9, -2.5) floor, between tank and parapet, faces to us, turned to the tank. Stops dead. Paws: both hang. Eyes on the ink. _Surprised_ | One small step back. **face:** to us. **eyes:** on the arm. | The badge sinks with the look to the arm; the tip sways slowly, no spin yet. _Friendly_ |
+| Coilemur | (0.9, -2.5) floor, between tank and parapet, faces to us, turned to the tank. Stops dead. Paws: both hang. Eyes on the ink. _Surprised_ | One small step back. **face:** to us. **eyes:** on the arm. | **In the air.** The badge sinks with the look to the arm; the tip sways slowly, no spin yet. _Friendly_ |
 | Shadopus | (1.8, -1.3) floor, in the black under the tank, faces . Ink, a dark heap. Paws: . Eyes . __ | Eye 0 to 0.6, arm out 0.6 to 2.1, NEW: a ring with three large keys swings free at its side 0.9; palm up 2.1, waits. **pose:** ink, a dark heap; keys on a ring at its side. **paws:** one long arm out, palm up, before Coilemur. **eyes:** one, pink, on Coilemur. **mood:** calm, tired. |  |
 | box | (-8.3, -0.53) Voltkit's arms; 7 to us; 7, lid shut | same |  |
 
@@ -1118,7 +1118,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (-8.6, -0.53) elevator, faces right, to us. Rides down behind the box. Paws: both round the box. Eyes stars, on Coilemur. _Happy_ | same |  |
 | Pyranda | (-8.85, -0.15) elevator, faces right, to us. Stands, waves. Paws: one up; the other round the bag. Eyes on Coilemur. _Happy_ | same |  |
 | Mossloth | (-8.95, -0.9) elevator, faces right, to us. Stands, waves. Paws: one up. Eyes half open. _Happy_ | same |  |
-| Coilemur | (0.9, -2.5) floor, between tank and parapet, faces to us. Stops dead. Paws: both hang. Eyes on the arm. _Surprised_ | Looks: arm 0.2, eye 0.7, lights up 1.1; after 2.6 its tail's tip begins to turn and it hops off past us, to the right front. **to** (3.4, -1.6). **pose:** hops. **paws:** both up. **eyes:** on the eye. **mood:** the very same joy as in 14. | Straight up behind it at "A VISITOR!"; 2.6 the tip begins to turn. _Joy. Oh no_ |
+| Coilemur | (0.9, -2.5) floor, between tank and parapet, faces to us. Stops dead. Paws: both hang. Eyes on the arm. _Surprised_ | Looks: arm 0.2, eye 0.7, lights up 1.1; after 2.6 its tail's tip begins to turn and it hops off past us, to the right front. **to** (3.4, -1.6). **pose:** hops. **paws:** both up. **eyes:** on the eye. **mood:** the very same joy as in 14. | **In the air.** Straight up behind it at "A VISITOR!"; 2.6 the tip begins to turn. _Joy. Oh no_ |
 | Shadopus | (1.8, -1.3) floor, in the black under the tank, faces . Ink, a dark heap; keys on a ring at its side. Paws: one long arm out, palm up, before Coilemur. Eyes one, pink, on Coilemur. _Calm, tired_ | same |  |
 | box | (-8.3, -0.53) Voltkit's arms; 7 to us; 7, lid shut | same |  |
 
@@ -1136,7 +1136,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (-8.6, -0.53) elevator, faces right, to us. Rides down behind the box. Paws: both round the box. Eyes stars, on Coilemur. _Happy_ | same |  |
 | Pyranda | (-8.85, -0.15) elevator, faces right, to us. Stands, waves. Paws: one up; the other round the bag. Eyes on Coilemur. _Happy_ | same |  |
 | Mossloth | (-8.95, -0.9) elevator, faces right, to us. Stands, waves. Paws: one up. Eyes half open. _Happy_ | same |  |
-| Coilemur | (3.4, -1.6) floor, between tank and parapet, faces to us. Hops. Paws: both up. Eyes on the eye. _The very same joy as in 14_ | same | At the right edge: only the spinning tip, stripes run, badge on it. _Works by itself_ |
+| Coilemur | (3.4, -1.6) floor, between tank and parapet, faces to us. Hops. Paws: both up. Eyes on the eye. _The very same joy as in 14_ | same | **In the air.** At the right edge: only the spinning tip, stripes run, badge on it. _Works by itself_ |
 | Shadopus | (1.8, -1.3) floor, in the black under the tank, faces . Ink, a dark heap; keys on a ring at its side. Paws: one long arm out, palm up, before Coilemur. Eyes one, pink, on Coilemur. _Calm, tired_ | Keys tremble 0.2, lift 0.6, stand out toward the tail, ring tight 0.9; eye down to them 1.0. **pose:** a dark heap, its keys stand out toward the tail. **eyes:** one, on its keys. **mood:** begins to understand. |  |
 | box | (-8.3, -0.53) Voltkit's arms; 7 to us; 7, lid shut | same |  |
 
@@ -1154,7 +1154,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (-8.6, -0.53) elevator, faces right, to us. Rides down behind the box. Paws: both round the box. Eyes stars, on Coilemur. _Happy_ | same |  |
 | Pyranda | (-8.85, -0.15) elevator, faces right, to us. Stands, waves. Paws: one up; the other round the bag. Eyes on Coilemur. _Happy_ | same |  |
 | Mossloth | (-8.95, -0.9) elevator, faces right, to us. Stands, waves. Paws: one up. Eyes half open. _Happy_ | same |  |
-| Coilemur | (3.4, -1.6) floor, between tank and parapet, faces to us. Hops. Paws: both up. Eyes on the eye. _The very same joy as in 14_ | NEW: comes round the tank from the back right 0 to 0.3, tail spinning. **to** (5, -0.85). **pose:** stands. **paws:** both out. | Spins straight out to the keys, tight and trembling; its body is pulled a foot along, and beams. _Its guest wants to stay_ |
+| Coilemur | (3.4, -1.6) floor, between tank and parapet, faces to us. Hops. Paws: both up. Eyes on the eye. _The very same joy as in 14_ | NEW: comes round the tank from the back right 0 to 0.3, tail spinning. **to** (5, -0.85). **pose:** stands. **paws:** both out. | **In the air.** Spins straight out to the keys, tight and trembling; its body is pulled a foot along, and beams. _Its guest wants to stay_ |
 | Shadopus | (1.8, -1.3) floor, in the black under the tank, faces . A dark heap, its keys stand out toward the tail. Paws: one long arm out, palm up, before Coilemur. Eyes one, on its keys. _Begins to understand_ | Eye from the keys to the tail 0.6, "...Not the keys." 1.35, dragged out after them 2.3, arms round the pipe 2.5 to 3.6; the keys hold. **to** (2.65, -0.5). **on:** the vent pipe. **pose:** clings to it. **paws:** seven arms round the pipe, one round its keys. **eyes:** one, wide. **mood:** embarrassed. |  |
 | box | (-8.3, -0.53) Voltkit's arms; 7 to us; 7, lid shut | same |  |
 
@@ -1172,7 +1172,7 @@ Unchanged: bag, on the tail, wire, birthday hat, leaves, light.
 | Voltkit | (-8.6, -0.53) elevator, faces right, to us. Rides down behind the box. Paws: both round the box. Eyes stars, on Coilemur. _Happy_ | same |  |
 | Pyranda | (-8.85, -0.15) elevator, faces right, to us. Stands, waves. Paws: one up; the other round the bag. Eyes on Coilemur. _Happy_ | same |  |
 | Mossloth | (-8.95, -0.9) elevator, faces right, to us. Stands, waves. Paws: one up. Eyes half open. _Happy_ | same |  |
-| Coilemur | (5, -0.85) floor, between tank and parapet, faces to us. Stands. Paws: both out. Eyes on the eye. _The very same joy as in 14_ | same | Frozen in the middle of the spin, bent toward the keys, never a straight stick; no spark. _The last picture_ |
+| Coilemur | (5, -0.85) floor, between tank and parapet, faces to us. Stands. Paws: both out. Eyes on the eye. _The very same joy as in 14_ | same | **In the air.** Frozen in the middle of the spin, bent toward the keys, never a straight stick; no spark. _The last picture_ |
 | Shadopus | (2.65, -0.5) the vent pipe, faces . Clings to it. Paws: seven arms round the pipe, one round its keys. Eyes one, wide. _Embarrassed_ | same |  |
 | box | (-8.3, -0.53) Voltkit's arms; 7 to us; 7, lid shut | same |  |
 

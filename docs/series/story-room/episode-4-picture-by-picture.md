@@ -44,7 +44,7 @@ None of these costs time. **Jumps in time, all named:** the card (2), night at t
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (10.2, 0) ice, faces right. Not in the picture, ahead. Paws: both on the box's left end. Eyes ahead. _Cheerful_ | same |  |
-| Pyranda | (8.1, 1) black ice, faces us. Stands. Paws: right: at its side; left: round the bag. Eyes on the ice. _Uneasy, brows up in the middle_ | One mitt up 0.3 to 0.9. **paws:** right: up; left: round the bag. | Curled close round its leg; the flame burns down to 0.5 as the arms open, bent away from the ice; the same flame in the ice, picture for picture. _Something is under there_ |
+| Pyranda | (8.1, 1) black ice, faces us. Stands. Paws: right: at its side; left: round the bag. Eyes on the ice. _Uneasy, brows up in the middle_ | One mitt up 0.3 to 0.9. **paws:** right: up; left: round the bag. | **On the ice, tip up.** Curled close round its leg; the flame burns down to 0.5 as the arms open, bent away from the ice; the same flame in the ice, picture for picture. _Something is under there_ |
 | Mossloth | (6.6, 0.6) ice, faces right. Not in the picture, behind. Paws: both hang. Eyes shut. _Calm_ | same |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
 | box | (11, 0) ice; 7 to us; not in the picture | same |  |
@@ -93,7 +93,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-2, 0.3) snow, off left, faces right. Marches. Paws: both under the rim of the box, before it. Eyes stars, ahead. _Cheerful_ | In from the left, slips 0.6, one spin to 1.4, box down 1.8; it slides off a hand, one mitt stops it. **to** (1.2, 0). **on:** ice. **face:** us. **pose:** stands at the box's left end. **paws:** left: on the box; right: hangs. **eyes:** stars, to us. **mood:** proud. | Streams in behind it, flings round with the spin, a moment late, wraps it as it stops, unrolls. _Elegant, it thinks_ |
+| Voltkit | (-2, 0.3) snow, off left, faces right. Marches. Paws: both under the rim of the box, before it. Eyes stars, ahead. _Cheerful_ | In from the left, slips 0.6, one spin to 1.4, box down 1.8; it slides off a hand, one mitt stops it. **to** (1.2, 0). **on:** ice. **face:** us. **pose:** stands at the box's left end. **paws:** left: on the box; right: hangs. **eyes:** stars, to us. **mood:** proud. | **Air, then ice.** Streams in behind it, flings round with the spin, a moment late, wraps it as it stops, unrolls. _Elegant, it thinks_ |
 | Pyranda | (-3, 0.3) snow, off left, faces right. Walks last. Paws: left: round the bag; right: hangs. Eyes on the lake. _Uneasy, brows up in the middle_ | same |  |
 | Mossloth | (4.6, -1.5) ice, already, faces right. Stands, small; nobody saw it go. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
@@ -110,8 +110,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (1.2, 0) ice, faces us. Stands at the box's left end. Paws: left: on the box; right: hangs. Eyes stars, to us. _Proud_ | Turns to it. **face:** left. **eyes:** on Pyranda. **mood:** grin, a little wider than before. | Swings, the orb draws a circle on "ice"; stops at the groan, goes on too soon. _A grin a little too wide_ |
-| Pyranda | (-3, 0.3) snow, off left, faces right. Walks last. Paws: left: round the bag; right: hangs. Eyes on the lake. _Uneasy, brows up in the middle_ | Comes in from the left, toe down 0.2, back at the groan. **to** (-0.6, 0.2). **pose:** stands, one toe out. **eyes:** along the groan, left to right, then on Voltkit. **mood:** afraid, brows up in the middle. | On the snow behind it; goes up at the groan, flame 1.4, then pressed to its leg, 0.5. _I would go home_ |
+| Voltkit | (1.2, 0) ice, faces us. Stands at the box's left end. Paws: left: on the box; right: hangs. Eyes stars, to us. _Proud_ | Turns to it. **face:** left. **eyes:** on Pyranda. **mood:** grin, a little wider than before. | **On the ice, tip up.** Swings, the orb draws a circle on "ice"; stops at the groan, goes on too soon. _A grin a little too wide_ |
+| Pyranda | (-3, 0.3) snow, off left, faces right. Walks last. Paws: left: round the bag; right: hangs. Eyes on the lake. _Uneasy, brows up in the middle_ | Comes in from the left, toe down 0.2, back at the groan. **to** (-0.6, 0.2). **pose:** stands, one toe out. **eyes:** along the groan, left to right, then on Voltkit. **mood:** afraid, brows up in the middle. | **On the snow, then air.** On the snow behind it; goes up at the groan, flame 1.4, then pressed to its leg, 0.5. _I would go home_ |
 | Mossloth | (4.6, -1.5) ice, already, faces right. Stands, small; nobody saw it go. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
 | box | (2, 0) ice; 7 to us; still, 7, lid shut, rope trailing | same |  |
@@ -146,8 +146,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (7.4, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | The same. **to** (8.6, 1). | From above: long swings with its walk, stops last. _Cheerful_ |
-| Pyranda | (6, 1) ice, faces right. Walks. Paws: both round the bag. Eyes down on the ice. _Afraid, brows up in the middle_ | Stops 1.2, goes 2.1. **to** (7.2, 1). | From above: narrow, close behind it; stops with it, the flame drifts on past it for 0.2, then stands. _Careful steps_ |
+| Voltkit | (7.4, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | The same. **to** (8.6, 1). | **In the air.** From above: long swings with its walk, stops last. _Cheerful_ |
+| Pyranda | (6, 1) ice, faces right. Walks. Paws: both round the bag. Eyes down on the ice. _Afraid, brows up in the middle_ | Stops 1.2, goes 2.1. **to** (7.2, 1). | **In the air.** From above: narrow, close behind it; stops with it, the flame drifts on past it for 0.2, then stands. _Careful steps_ |
 | Mossloth | (4.6, -1.5) ice, already, faces us. Stands, small; nobody saw it go. Paws: both hang. Eyes half open, on Pyranda, left. _Calm_ | Walks in the row, last. **to** (5.8, 1). **face:** right. **pose:** walks. **eyes:** shut. |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
 | box | (8.3, 1) ice; 7 to us; gliding, 7 | **to** (9.5, 1). |  |
@@ -165,8 +165,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (8.6, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | **to** (9.4, 1). | Only its tip in the picture: swings to and fro, careless. _Doesn't look_ |
-| Pyranda | (7.2, 1) ice, faces right. Walks. Paws: both round the bag. Eyes down on the ice. _Afraid, brows up in the middle_ | **to** (7.8, 1). | Dragged just off the ice, not to touch it; flame 0.6, leans back. _Looks down_ |
+| Voltkit | (8.6, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | **to** (9.4, 1). | **In the air.** Only its tip in the picture: swings to and fro, careless. _Doesn't look_ |
+| Pyranda | (7.2, 1) ice, faces right. Walks. Paws: both round the bag. Eyes down on the ice. _Afraid, brows up in the middle_ | **to** (7.8, 1). | **In the air.** Dragged just off the ice, not to touch it; flame 0.6, leans back. _Looks down_ |
 | Mossloth | (5.8, 1) ice, already, faces right. Walks. Paws: both hang. Eyes shut. _Calm_ | **to** (6.4, 1). |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
 | box | (9.5, 1) ice; 7 to us; gliding, 7 | **to** (10.3, 1). |  |
@@ -181,7 +181,7 @@ Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (9.4, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | **to** (10, 1). | High, in its curl; the orb waves the question away. _Has an answer_ |
+| Voltkit | (9.4, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | **to** (10, 1). | **In the air.** High, in its curl; the orb waves the question away. _Has an answer_ |
 | Pyranda | (7.8, 1) ice, faces right. Walks. Paws: both round the bag. Eyes down on the ice. _Afraid, brows up in the middle_ | same |  |
 | Mossloth | (6.4, 1) ice, already, faces right. Walks. Paws: both hang. Eyes shut. _Calm_ | same |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
@@ -200,7 +200,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (10, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | same |  |
-| Pyranda | (7.8, 1) ice, faces right. Walks. Paws: both round the bag. Eyes down on the ice. _Afraid, brows up in the middle_ | Has stopped and turned to the ice; mitt up 0.1, down 2.2. **to** (8.1, 1). **face:** us. **pose:** stands, stiff. **paws:** right: down again; left: round the bag. **eyes:** on the ice. **mood:** frozen. | Stops dead with it; the flame sinks as the mitt goes up, and stands still, 0.3, when the arms close. _It was not a reflection_ |
+| Pyranda | (7.8, 1) ice, faces right. Walks. Paws: both round the bag. Eyes down on the ice. _Afraid, brows up in the middle_ | Has stopped and turned to the ice; mitt up 0.1, down 2.2. **to** (8.1, 1). **face:** us. **pose:** stands, stiff. **paws:** right: down again; left: round the bag. **eyes:** on the ice. **mood:** frozen. | **On the ice, tip up.** Stops dead with it; the flame sinks as the mitt goes up, and stands still, 0.3, when the arms close. _It was not a reflection_ |
 | Mossloth | (6.4, 1) ice, already, faces right. Walks. Paws: both hang. Eyes shut. _Calm_ | same |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
 | box | (10.9, 1) ice; 7 to us; gliding, 7 | same |  |
@@ -219,7 +219,7 @@ Unchanged: birthday hat, bobble hat, block of ice, door, moss, light.
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (10, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | same |  |
-| Pyranda | (8.1, 1) ice, faces us. Stands, stiff. Paws: right: down again; left: round the bag. Eyes on the ice. _Frozen_ | Ears sink 0.1 to 0.4. **paws:** both round the bag at its chest. **eyes:** on the ice, then on Voltkit, right. **mood:** afraid, brows up in the middle. | Slips round its feet; as Mossloth goes by its flame is drawn after it a little, then back to it. _Don't leave me_ |
+| Pyranda | (8.1, 1) ice, faces us. Stands, stiff. Paws: right: down again; left: round the bag. Eyes on the ice. _Frozen_ | Ears sink 0.1 to 0.4. **paws:** both round the bag at its chest. **eyes:** on the ice, then on Voltkit, right. **mood:** afraid, brows up in the middle. | **On the ice.** Slips round its feet; as Mossloth goes by its flame is drawn after it a little, then back to it. _Don't leave me_ |
 | Mossloth | (6.4, 1) ice, already, faces right. Walks. Paws: both hang. Eyes shut. _Calm_ | Walks through behind it, left to right, all through. **to** (9.6, 0.2). |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
 | box | (10.9, 1) ice; 7 to us; gliding, 7 | same |  |
@@ -237,7 +237,7 @@ Unchanged: birthday hat, bobble hat, block of ice, door, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (10, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | Comes back from the right 0, looks 0.7, shrugs 1.4, turns 2.2. **to** (9.3, 0.9). **pose:** turned to go. **paws:** both empty, out of the shrug. **eyes:** ahead. **mood:** unworried. | Follows its look down, lifts with the shrug, swings round after it as it goes. _Nothing there_ |
+| Voltkit | (10, 1) ice, faces right. Pushes, walks. Paws: both on the box's left end. Eyes stars, ahead. _Cheerful_ | Comes back from the right 0, looks 0.7, shrugs 1.4, turns 2.2. **to** (9.3, 0.9). **pose:** turned to go. **paws:** both empty, out of the shrug. **eyes:** ahead. **mood:** unworried. | **On the ice, tip up.** Follows its look down, lifts with the shrug, swings round after it as it goes. _Nothing there_ |
 | Pyranda | (8.1, 1) ice, faces us. Stands, stiff. Paws: both round the bag at its chest. Eyes on the ice, then on Voltkit, right. _Afraid, brows up in the middle_ | same |  |
 | Mossloth | (9.6, 0.2) ice, already, faces right. Walks. Paws: both hang. Eyes shut. _Calm_ | Goes on behind the box. **to** (10.6, 0.2). |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
@@ -255,7 +255,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (9.3, 0.9) ice, faces right. Turned to go. Paws: both empty, out of the shrug. Eyes ahead. _Unworried_ | Pushes the box again, at the right edge. **to** (10.8, 0.9). **paws:** both on the box's left end. **pose:** pushes, walks. |  |
-| Pyranda | (8.1, 1) ice, faces us. Stands, stiff. Paws: both round the bag at its chest. Eyes on the ice, then on Voltkit, right. _Afraid, brows up in the middle_ | Runs off to the right 0 to 0.7. **to** (10, 1). **face:** right. **pose:** runs close up to Voltkit. **eyes:** on Voltkit's back. | Streams, the flame flat behind it, sparks; the tip last out of the picture. _Not last!_ |
+| Pyranda | (8.1, 1) ice, faces us. Stands, stiff. Paws: both round the bag at its chest. Eyes on the ice, then on Voltkit, right. _Afraid, brows up in the middle_ | Runs off to the right 0 to 0.7. **to** (10, 1). **face:** right. **pose:** runs close up to Voltkit. **eyes:** on Voltkit's back. | **In the air.** Streams, the flame flat behind it, sparks; the tip last out of the picture. _Not last!_ |
 | Mossloth | (10.6, 0.2) ice, already, faces right. Walks. Paws: both hang. Eyes shut. _Calm_ | **to** (12.2, 0.2). |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | same |  |
 | box | (10.2, 0.9) ice; 7 to us; still, alone, 7 | **to** (11.7, 0.9). **pose:** gliding, 7. |  |
@@ -289,8 +289,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (13, -1.3) ice, faces us. Stands behind the box, on its far side. Paws: left: on the lid's back half; right: at the bell's cord. Eyes stars, on the door. _Eager_ | Rings 0.3. **paws:** both on the lid's back edge. | Over the box one sees its tip and the orb, bobbing with the bell. _Eager_ |
-| Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on the door. _Afraid, brows up in the middle_ | same | Round its feet, flame 0.6. _The lake is behind it_ |
+| Voltkit | (13, -1.3) ice, faces us. Stands behind the box, on its far side. Paws: left: on the lid's back half; right: at the bell's cord. Eyes stars, on the door. _Eager_ | Rings 0.3. **paws:** both on the lid's back edge. | **On the ice, tip up.** Over the box one sees its tip and the orb, bobbing with the bell. _Eager_ |
+| Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on the door. _Afraid, brows up in the middle_ | same | **On the ice.** Round its feet, flame 0.6. _The lake is behind it_ |
 | Mossloth | (10.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Glacelle | (14, -1.9) behind its door, faces us. Not in the picture, not mentioned. Paws: fins down. Eyes open. _Smiles_ | Floats in the doorway. **to** (14, -1.6). **on:** air, in the doorway. **face:** left. **pose:** floats. **eyes:** on Voltkit. |  |
 | box | (13, -0.8) ice; 7 to us; still, 7, lid shut | same |  |
@@ -305,7 +305,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, arms below, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (13, -1.3) ice, faces us. Stands behind the box, on its far side. Paws: both on the lid's back edge. Eyes stars, on the door. _Eager_ | Head turns; between the two halves its eyes go past Glacelle. **face:** right. **eyes:** past Glacelle, on the lake. **mood:** puzzled. | Hidden behind the box, only the orb over its edge: stands, then bends into a question mark. _Where is the house?_ |
+| Voltkit | (13, -1.3) ice, faces us. Stands behind the box, on its far side. Paws: both on the lid's back edge. Eyes stars, on the door. _Eager_ | Head turns; between the two halves its eyes go past Glacelle. **face:** right. **eyes:** past Glacelle, on the lake. **mood:** puzzled. | **On the ice, tip up.** Hidden behind the box, only the orb over its edge: stands, then bends into a question mark. _Where is the house?_ |
 | Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on the door. _Afraid, brows up in the middle_ | same |  |
 | Mossloth | (10.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes half open. _Calm_ | same |  |
 | Glacelle | (14, -1.6) air, in the doorway, faces left. Floats. Paws: fins down. Eyes on Voltkit. _Smiles_ | same |  |
@@ -337,8 +337,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (13, -1.3) ice, faces right. Stands behind the box, on its far side. Paws: both on the lid's back edge. Eyes past Glacelle, on the lake. _Puzzled_ | Heads down 0.2; one careful step to the box's left end 0.6 to 1.0. **to** (12.5, -0.8). **pose:** stands at the box's left end, stiff. **paws:** both off the ice, out for balance. **eyes:** on its feet. **mood:** afraid of moving. | Stiff, not to move anything; the orb ticks once. _Afraid of moving_ |
-| Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on the door. _Afraid, brows up in the middle_ | Looks at its feet 0.2. **eyes:** on its feet. | Lifted from the ice, tip in its paw's reach; flame 0.5. _Afraid of moving_ |
+| Voltkit | (13, -1.3) ice, faces right. Stands behind the box, on its far side. Paws: both on the lid's back edge. Eyes past Glacelle, on the lake. _Puzzled_ | Heads down 0.2; one careful step to the box's left end 0.6 to 1.0. **to** (12.5, -0.8). **pose:** stands at the box's left end, stiff. **paws:** both off the ice, out for balance. **eyes:** on its feet. **mood:** afraid of moving. | **In the air.** Stiff, not to move anything; the orb ticks once. _Afraid of moving_ |
+| Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on the door. _Afraid, brows up in the middle_ | Looks at its feet 0.2. **eyes:** on its feet. | **In the air.** Lifted from the ice, tip in its paw's reach; flame 0.5. _Afraid of moving_ |
 | Mossloth | (10.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes half open. _Calm_ | Looks at its feet, last. **eyes:** half open, on its feet. |  |
 | Glacelle | (14, -1.6) air, in the doorway, faces left. Floats. Paws: fins down. Eyes on Voltkit. _Smiles_ | same |  |
 | box | (13, -0.8) ice; 7 to us; still, 7, lid shut | same |  |
@@ -355,7 +355,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (12.5, -0.8) ice, faces right. Stands at the box's left end, stiff. Paws: both off the ice, out for balance. Eyes on its feet. _Afraid of moving_ | Under the rim, up a hand 0 to 0.4, bumps it down on "STOP". **pose:** stands at the box's left end. **paws:** both just off the rim. **eyes:** stars, on Glacelle. **mood:** desperate. | Pressed down behind it as it lifts, pushes along, slaps the ice on "STOP". _Desperate_ |
+| Voltkit | (12.5, -0.8) ice, faces right. Stands at the box's left end, stiff. Paws: both off the ice, out for balance. Eyes on its feet. _Afraid of moving_ | Under the rim, up a hand 0 to 0.4, bumps it down on "STOP". **pose:** stands at the box's left end. **paws:** both just off the rim. **eyes:** stars, on Glacelle. **mood:** desperate. | **Air, then ice.** Pressed down behind it as it lifts, pushes along, slaps the ice on "STOP". _Desperate_ |
 | Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on its feet. _Afraid, brows up in the middle_ | same |  |
 | Mossloth | (10.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes half open, on its feet. _Calm_ | same |  |
 | Glacelle | (14, -1.6) air, in the doorway, faces left. Floats. Paws: fins down. Eyes on Voltkit. _Smiles_ | same |  |
@@ -372,7 +372,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (12.5, -0.8) ice, faces right. Stands at the box's left end. Paws: both just off the rim. Eyes stars, on Glacelle. _Desperate_ | One step back, so that nobody stands in the way of 27. **to** (12.1, -0.8). **pose:** stands, a step from the box. **paws:** both hang, empty. | Swings with its hands; droops at the end. _Out of arguments_ |
+| Voltkit | (12.5, -0.8) ice, faces right. Stands at the box's left end. Paws: both just off the rim. Eyes stars, on Glacelle. _Desperate_ | One step back, so that nobody stands in the way of 27. **to** (12.1, -0.8). **pose:** stands, a step from the box. **paws:** both hang, empty. | **Ice, then air.** Swings with its hands; droops at the end. _Out of arguments_ |
 | Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on its feet. _Afraid, brows up in the middle_ | same |  |
 | Mossloth | (10.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes half open, on its feet. _Calm_ | same |  |
 | Glacelle | (14, -1.6) air, in the doorway, faces left. Floats. Paws: fins down. Eyes on Voltkit. _Smiles_ | Half a circle 0 to 1.2, before the box and back. **to** (14, -1.3). **on:** air, before the doorway. **eyes:** on the 7, then on Voltkit. **mood:** kind, sure. |  |
@@ -407,7 +407,7 @@ Unchanged: bag, birthday hat, bobble hat, door, arms below, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (12.1, -0.8) ice, faces right. Stands, a step from the box. Paws: both hang, empty. Eyes stars, on Glacelle. _Desperate_ | **paws:** both point at the box. **eyes:** stars, from the block to the box. **mood:** thrilled. | Winds up like a spring, the orb bright. _Thrilled_ |
+| Voltkit | (12.1, -0.8) ice, faces right. Stands, a step from the box. Paws: both hang, empty. Eyes stars, on Glacelle. _Desperate_ | **paws:** both point at the box. **eyes:** stars, from the block to the box. **mood:** thrilled. | **In the air.** Winds up like a spring, the orb bright. _Thrilled_ |
 | Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on its feet. _Afraid, brows up in the middle_ | same |  |
 | Mossloth | (10.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes half open, on its feet. _Calm_ | same |  |
 | Glacelle | (14.4, -1.2) air, before the doorway, faces left. Floats. Paws: fins down. Eyes on the 7, then on Voltkit. _Proud_ | same |  |
@@ -440,7 +440,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (12.1, -0.8) ice, faces right. Stands, a step from the box. Paws: both point at the box. Eyes stars, from the block to the box. _Thrilled_ | same |  |
-| Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on its feet. _Afraid, brows up in the middle_ | Shivers 0.2; bag down 0.4; off to the RIGHT 1.1, past Voltkit. **pose:** leaps off. **paws:** both empty, out. **eyes:** on the box. **mood:** decided, brows still up. | Shivers like its fur; then stretches behind it in the leap, the flame half as long again. _Decided_ |
+| Pyranda | (11.25, -0.8) ice, faces right. Stands. Paws: both round the bag at its chest. Eyes on its feet. _Afraid, brows up in the middle_ | Shivers 0.2; bag down 0.4; off to the RIGHT 1.1, past Voltkit. **pose:** leaps off. **paws:** both empty, out. **eyes:** on the box. **mood:** decided, brows still up. | **In the air.** Shivers like its fur; then stretches behind it in the leap, the flame half as long again. _Decided_ |
 | Mossloth | (10.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes half open, on its feet. _Calm_ | same |  |
 | Glacelle | (14.4, -1.2) air, before the doorway, faces left. Floats. Paws: fins down. Eyes on the 7, then on Voltkit. _Proud_ | same |  |
 | box | (13, -0.8) ice; 7 to us; still, 7, frost on the left half | same |  |
@@ -457,8 +457,8 @@ Unchanged: birthday hat, bobble hat, block of ice, door, arms below, moss, light
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (12.1, -0.8) ice, faces right. Stands, a step from the box. Paws: both point at the box. Eyes stars, from the block to the box. _Thrilled_ | **paws:** both sink. **eyes:** stars, on Pyranda. **mood:** baffled. | Sinks slowly; the orb hangs. _What just happened?_ |
-| Pyranda | (11.25, -0.8) ice, faces right. Leaps off. Paws: both empty, out. Eyes on the box. _Decided, brows still up_ | NEW: comes over the lid from the left, lands at the box's right end 0.2. **to** (13.7, -0.8). **face:** left. **pose:** stands, back to the frost. **paws:** both flat on the box's right end. **eyes:** on the box, then on us, surprised. **mood:** brave by accident. | High behind it, bushy; flame 1.6 against the frost, bent back by the breath, and holds. _Brave by accident_ |
+| Voltkit | (12.1, -0.8) ice, faces right. Stands, a step from the box. Paws: both point at the box. Eyes stars, from the block to the box. _Thrilled_ | **paws:** both sink. **eyes:** stars, on Pyranda. **mood:** baffled. | **On the ice, tip up.** Sinks slowly; the orb hangs. _What just happened?_ |
+| Pyranda | (11.25, -0.8) ice, faces right. Leaps off. Paws: both empty, out. Eyes on the box. _Decided, brows still up_ | NEW: comes over the lid from the left, lands at the box's right end 0.2. **to** (13.7, -0.8). **face:** left. **pose:** stands, back to the frost. **paws:** both flat on the box's right end. **eyes:** on the box, then on us, surprised. **mood:** brave by accident. | **In the air.** High behind it, bushy; flame 1.6 against the frost, bent back by the breath, and holds. _Brave by accident_ |
 | Mossloth | (10.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes half open, on its feet. _Calm_ | Stands there already, eyes shut: nobody saw it go (the joke) **to** (15.8, -0.8). **eyes:** shut. |  |
 | Glacelle | (14.4, -1.2) air, before the doorway, faces left. Floats. Paws: fins down. Eyes on the 7, then on Voltkit. _Proud_ | same |  |
 | box | (13, -0.8) ice; 7 to us; still, 7, frost on the left half | same |  |
@@ -491,8 +491,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (12.1, -0.8) ice, faces right. Stands, a step from the box. Paws: both sink. Eyes stars, on Pyranda. _Baffled_ | Hops up, the box goes through under it 0.7. **face:** left. **pose:** lands again, turned after the box. **eyes:** stars, after the box. **mood:** thrilled. | Under it in the hop, slaps the ice as it lands; points after the box. _A race!_ |
-| Pyranda | (13.7, -0.8) ice, faces left. Stands, back to the frost. Paws: both flat on the box's right end. Eyes on the box, then on us, surprised. _Brave by accident_ | Presses 0.1, feet go right 0.5, falls flat. **to** (13.4, -0.8). **pose:** lies flat on its belly. **paws:** both out toward where the box was. **eyes:** after the box, left. **mood:** horrified. | Swings against each slip, left, right; thrown flat as it falls; flame goes low, then up. _It can't hold on_ |
+| Voltkit | (12.1, -0.8) ice, faces right. Stands, a step from the box. Paws: both sink. Eyes stars, on Pyranda. _Baffled_ | Hops up, the box goes through under it 0.7. **face:** left. **pose:** lands again, turned after the box. **eyes:** stars, after the box. **mood:** thrilled. | **Air, then ice.** Under it in the hop, slaps the ice as it lands; points after the box. _A race!_ |
+| Pyranda | (13.7, -0.8) ice, faces left. Stands, back to the frost. Paws: both flat on the box's right end. Eyes on the box, then on us, surprised. _Brave by accident_ | Presses 0.1, feet go right 0.5, falls flat. **to** (13.4, -0.8). **pose:** lies flat on its belly. **paws:** both out toward where the box was. **eyes:** after the box, left. **mood:** horrified. | **Air, then ice.** Swings against each slip, left, right; thrown flat as it falls; flame goes low, then up. _It can't hold on_ |
 | Mossloth | (15.8, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes shut. _Calm_ | same |  |
 | Glacelle | (14.4, -1.2) air, before the doorway, faces left. Floats. Paws: fins down. Eyes on Pyranda. _Kind, a little unsure_ | same |  |
 | box | (13, -0.8) ice; 7 to us; still, 7, frost on the left half | Shoots off LEFT 0.6; in the fog 1.1. **to** (2, 0). **pose:** gliding away left, turning. |  |
@@ -509,7 +509,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (12.1, -0.8) ice, faces left. Lands again, turned after the box. Paws: both sink. Eyes stars, after the box. _Thrilled_ | NEW: shoots off left at the cut, only its tail and sparks at the left edge, 0 to 0.2. **to** (3.5, 0). **pose:** glides. **paws:** both out, empty. **eyes:** stars, on the box. **mood:** sure of itself. |  |
-| Pyranda | (13.4, -0.8) ice, faces left. Lies flat on its belly. Paws: both out toward where the box was. Eyes after the box, left. _Horrified_ | Scrabbles on all fours; at the _pof_ its ears go up. **pose:** scrabbles, going nowhere. **eyes:** left, into the fog. | Beats against the feet, one way as they go the other; the flame draws loops. _Going nowhere_ |
+| Pyranda | (13.4, -0.8) ice, faces left. Lies flat on its belly. Paws: both out toward where the box was. Eyes after the box, left. _Horrified_ | Scrabbles on all fours; at the _pof_ its ears go up. **pose:** scrabbles, going nowhere. **eyes:** left, into the fog. | **Ice, then air.** Beats against the feet, one way as they go the other; the flame draws loops. _Going nowhere_ |
 | Mossloth | (15.8, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes shut. _Calm_ | One step to the right. **to** (16.4, -0.8). |  |
 | Glacelle | (14.4, -1.2) air, before the doorway, faces left. Floats. Paws: fins down. Eyes on Pyranda. _Kind, a little unsure_ | same |  |
 | box | (2, 0) ice; 7 to us; gliding away left, turning | Heard: _pof_, the snowbank throws it back. **to** (0, 0). **pose:** gliding right, slower. |  |
@@ -525,7 +525,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (3.5, 0) ice, faces left. Glides. Paws: both out, empty. Eyes stars, on the box. _Sure of itself_ | Goes straight on to the left, into the snowbank 1.9. **to** (-1.9, -1.6). **on:** in the snowbank. **pose:** only a hole in the snow. **paws:** in the snow. **eyes:** not seen. **mood:** not seen. | Streams, the orb writes a line in the fog; last thing into the snowbank, it stands out for 0.3. _Got it_ |
+| Voltkit | (3.5, 0) ice, faces left. Glides. Paws: both out, empty. Eyes stars, on the box. _Sure of itself_ | Goes straight on to the left, into the snowbank 1.9. **to** (-1.9, -1.6). **on:** in the snowbank. **pose:** only a hole in the snow. **paws:** in the snow. **eyes:** not seen. **mood:** not seen. | **In the air.** Streams, the orb writes a line in the fog; last thing into the snowbank, it stands out for 0.3. _Got it_ |
 | Pyranda | (13.4, -0.8) ice, faces left. Scrabbles, going nowhere. Paws: both out toward where the box was. Eyes left, into the fog. _Horrified_ | same |  |
 | Mossloth | (16.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes shut. _Calm_ | same |  |
 | Glacelle | (14.4, -1.2) air, before the doorway, faces left. Floats. Paws: fins down. Eyes on Pyranda. _Kind, a little unsure_ | same |  |
@@ -542,7 +542,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (-1.9, -1.6) in the snowbank, faces left. Only a hole in the snow. Paws: in the snow. Eyes not seen. _Not seen_ | Head out 0.4, carrot on its nose; NEW: out of the snow and off to the RIGHT with sparks, 1.0 to 1.2. **to** (0, 0). **on:** ice. **face:** right. **pose:** glides, carrot on its nose. **paws:** both out, empty. **eyes:** stars, after the box. **mood:** now more than ever. | Shakes off snow in the hole's rim; streams off behind it. _Now more than ever_ |
+| Voltkit | (-1.9, -1.6) in the snowbank, faces left. Only a hole in the snow. Paws: in the snow. Eyes not seen. _Not seen_ | Head out 0.4, carrot on its nose; NEW: out of the snow and off to the RIGHT with sparks, 1.0 to 1.2. **to** (0, 0). **on:** ice. **face:** right. **pose:** glides, carrot on its nose. **paws:** both out, empty. **eyes:** stars, after the box. **mood:** now more than ever. | **In the air.** Shakes off snow in the hole's rim; streams off behind it. _Now more than ever_ |
 | Pyranda | (13.4, -0.8) ice, faces left. Scrabbles, going nowhere. Paws: both out toward where the box was. Eyes left, into the fog. _Horrified_ | same |  |
 | Mossloth | (16.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes shut. _Calm_ | same |  |
 | Glacelle | (14.4, -1.2) air, before the doorway, faces left. Floats. Paws: fins down. Eyes on Pyranda. _Kind, a little unsure_ | same |  |
@@ -560,8 +560,8 @@ Unchanged: bag, bobble hat, block of ice, door, arms below, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (0, 0) ice, faces right. Glides, carrot on its nose. Paws: both out, empty. Eyes stars, after the box. _Now more than ever_ | In at the door 1.6. **to** (14, -1.9). **on:** behind the door. **pose:** not seen. | Streams; goes in at the door after it; the door nearly gets the orb. _A race!_ |
-| Pyranda | (13.4, -0.8) ice, faces left. Scrabbles, going nowhere. Paws: both out toward where the box was. Eyes left, into the fog. _Horrified_ | NEW: at the right edge its tail flame and Glacelle's fin leave to the right, 0 to 0.3: they run ahead of the box. **to** (19.5, 0). **face:** right. **pose:** runs. **paws:** both forward, empty. **eyes:** back, on the box. **mood:** desperate. | Only its flame, at the right edge, flat behind it, leaves with the fin. _Hurry!_ |
+| Voltkit | (0, 0) ice, faces right. Glides, carrot on its nose. Paws: both out, empty. Eyes stars, after the box. _Now more than ever_ | In at the door 1.6. **to** (14, -1.9). **on:** behind the door. **pose:** not seen. | **In the air.** Streams; goes in at the door after it; the door nearly gets the orb. _A race!_ |
+| Pyranda | (13.4, -0.8) ice, faces left. Scrabbles, going nowhere. Paws: both out toward where the box was. Eyes left, into the fog. _Horrified_ | NEW: at the right edge its tail flame and Glacelle's fin leave to the right, 0 to 0.3: they run ahead of the box. **to** (19.5, 0). **face:** right. **pose:** runs. **paws:** both forward, empty. **eyes:** back, on the box. **mood:** desperate. | **In the air.** Only its flame, at the right edge, flat behind it, leaves with the fin. _Hurry!_ |
 | Mossloth | (16.4, -0.8) ice, already, faces right. Stands, last again. Paws: both hang. Eyes shut. _Calm_ | Off, further on already: nobody saw it go. **to** (22, 0.3). |  |
 | Glacelle | (14.4, -1.2) air, before the doorway, faces left. Floats. Paws: fins down. Eyes on Pyranda. _Kind, a little unsure_ | The same. **to** (20.2, -0.4). **on:** air. **face:** right. **pose:** floats quickly. **eyes:** on the box. **mood:** busy. |  |
 | box | (8, 0) ice; 7 to us; gliding right, slower | Foot catches it 1.1; on to the right. **to** (17.5, 0). **pose:** gliding right, fast. |  |
@@ -594,7 +594,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (14, -1.9) behind the door, faces right. Not seen. Paws: both out, empty. Eyes stars, after the box. _Now more than ever_ | Comes from the left, doormat on its head; past the box, shoulder on Mossloth 1.4; out right; _pof_ 2.3 and NEW: a rustle of reeds, far right. **to** (30, 0). **on:** far off right, in the reeds of the other shore. **paws:** not seen. **eyes:** not seen. **mood:** not seen. | Streams; at the shoulder's graze it whips round the other way; last thing out. _Got i..._ |
+| Voltkit | (14, -1.9) behind the door, faces right. Not seen. Paws: both out, empty. Eyes stars, after the box. _Now more than ever_ | Comes from the left, doormat on its head; past the box, shoulder on Mossloth 1.4; out right; _pof_ 2.3 and NEW: a rustle of reeds, far right. **to** (30, 0). **on:** far off right, in the reeds of the other shore. **paws:** not seen. **eyes:** not seen. **mood:** not seen. | **In the air.** Streams; at the shoulder's graze it whips round the other way; last thing out. _Got i..._ |
 | Pyranda | (19.5, 0) ice, faces right. Runs. Paws: both forward, empty. Eyes back, on the box. _Desperate_ | Off right: it has run on ahead, past Mossloth; heard, its feet on the ice. **to** (23.8, -1.9). |  |
 | Mossloth | (22, 0.3) ice, already, faces right. Stands, last again. Paws: both hang. Eyes shut. _Calm_ | Was turned to what is coming; grazed. **face:** left. **pose:** stands stock still, begins to turn. **eyes:** half open, ahead. |  |
 | Glacelle | (20.2, -0.4) air, faces right. Floats quickly. Paws: fins down. Eyes on the box. _Busy_ | Lays the Black Ice 0 to 0.6. **eyes:** on the ice before it. |  |
@@ -612,7 +612,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (30, 0) far off right, in the reeds of the other shore, faces right. Not seen. Paws: not seen. Eyes not seen. _Not seen_ | same |  |
-| Pyranda | (23.8, -1.9) ice, faces right. Runs. Paws: both forward, empty. Eyes back, on the box. _Desperate_ | Runs hard toward the box, and its feet carry it backward, out to the left. **to** (22.6, -1). | Streams the wrong way: it runs right and is carried left; the flame doesn't know which way to lean. _That isn't fair_ |
+| Pyranda | (23.8, -1.9) ice, faces right. Runs. Paws: both forward, empty. Eyes back, on the box. _Desperate_ | Runs hard toward the box, and its feet carry it backward, out to the left. **to** (22.6, -1). | **In the air.** Streams the wrong way: it runs right and is carried left; the flame doesn't know which way to lean. _That isn't fair_ |
 | Mossloth | (22, 0.3) ice, already, faces left. Stands stock still, begins to turn. Paws: both hang. Eyes half open, ahead. _Calm_ | Turns one and a half times, past Glacelle 1.2, past Pyranda 2.2, stops 3.9. **to** (25, 0). **on:** rough ice. **face:** right. **pose:** sits, back against the back half of the box's right end. |  |
 | Glacelle | (20.2, -0.4) air, faces right. Floats quickly. Paws: fins down. Eyes on the ice before it. _Busy_ | Stays. **to** (21.8, -0.4). |  |
 | box | (19.8, 0) ice; 7 to us; gliding right, slow | Comes after it, bump 3.3, stops 3.9. **to** (24.3, 0). **on:** rough ice. **pose:** still, 7. |  |
@@ -629,7 +629,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (30, 0) far off right, in the reeds of the other shore, faces right. Not seen. Paws: not seen. Eyes not seen. _Not seen_ | Walks in from the right 0 to 0.8, stops. **to** (26, 0). **on:** rough ice. **face:** left. **pose:** stands, reeds in its ears, no doormat. **paws:** both hang. **eyes:** stars, on Mossloth. **mood:** out of breath, baffled. | Drags in from the right; lifts at the end, and drops again. _Out of breath_ |
+| Voltkit | (30, 0) far off right, in the reeds of the other shore, faces right. Not seen. Paws: not seen. Eyes not seen. _Not seen_ | Walks in from the right 0 to 0.8, stops. **to** (26, 0). **on:** rough ice. **face:** left. **pose:** stands, reeds in its ears, no doormat. **paws:** both hang. **eyes:** stars, on Mossloth. **mood:** out of breath, baffled. | **Air, then ice.** Drags in from the right; lifts at the end, and drops again. _Out of breath_ |
 | Pyranda | (22.6, -1) ice, faces right. Runs. Paws: both forward, empty. Eyes back, on the box. _Desperate_ | same |  |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: both hang. Eyes half open, ahead. _Calm_ | same |  |
 | Glacelle | (21.8, -0.4) air, faces right. Floats quickly. Paws: fins down. Eyes on the ice before it. _Busy_ | same |  |
@@ -663,7 +663,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (26, 0) rough ice, faces left. Stands, reeds in its ears, no doormat. Paws: both hang. Eyes stars, on Mossloth. _Out of breath, baffled_ | Feet on the belly 0.2; pulls 0.5, 1.1, 1.6. **to** (25.6, 0). **pose:** hangs on the rope, both feet against Mossloth's belly. **paws:** both on the rope. **eyes:** stars, on the box. **mood:** straining. | Wound round the rope as a third hand; stretched tight at each pull. _With everything it has_ |
+| Voltkit | (26, 0) rough ice, faces left. Stands, reeds in its ears, no doormat. Paws: both hang. Eyes stars, on Mossloth. _Out of breath, baffled_ | Feet on the belly 0.2; pulls 0.5, 1.1, 1.6. **to** (25.6, 0). **pose:** hangs on the rope, both feet against Mossloth's belly. **paws:** both on the rope. **eyes:** stars, on the box. **mood:** straining. | **In the air.** Wound round the rope as a third hand; stretched tight at each pull. _With everything it has_ |
 | Pyranda | (22.6, -1) ice, faces right. Runs. Paws: both forward, empty. Eyes back, on the box. _Desperate_ | same |  |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (21.8, -0.4) air, faces right. Floats quickly. Paws: fins down. Eyes on the ice before it. _Busy_ | same |  |
@@ -680,7 +680,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (25.6, 0) rough ice, faces left. Hangs on the rope, both feet against Mossloth's belly. Paws: both on the rope. Eyes stars, on the box. _Straining_ | same | Still round the rope, trembles. _That can't be all_ |
+| Voltkit | (25.6, 0) rough ice, faces left. Hangs on the rope, both feet against Mossloth's belly. Paws: both on the rope. Eyes stars, on the box. _Straining_ | same | **In the air.** Still round the rope, trembles. _That can't be all_ |
 | Pyranda | (22.6, -1) ice, faces right. Runs. Paws: both forward, empty. Eyes back, on the box. _Desperate_ | NEW, heard from 1.5: quick feet from the left. **to** (22, 0.5). **pose:** runs, nearly there. |  |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (21.8, -0.4) air, faces right. Floats quickly. Paws: fins down. Eyes on the ice before it. _Busy_ | Floats in from the left. **to** (23, 0). **eyes:** on the box. **mood:** busy, kind. |  |
@@ -697,8 +697,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (25.6, 0) rough ice, faces left. Hangs on the rope, both feet against Mossloth's belly. Paws: both on the rope. Eyes stars, on the box. _Straining_ | Still hangs there, stock still, rope tight (in the still it is missing) **eyes:** stars, on Pyranda. **mood:** mouth open. | Slips off the rope, hangs. _It has forgotten to pull_ |
-| Pyranda | (22, 0.5) ice, faces right. Runs, nearly there. Paws: both forward, empty. Eyes back, on the box. _Desperate_ | Past Glacelle on our side, embers up 0 to 0.6, it stands behind them; they sink from 1.9. **to** (23.6, 0). **face:** left. **pose:** stands, legs shaking. **paws:** both out, empty. **eyes:** open, on Glacelle. **mood:** afraid and firm: inner brows up, mouth firm. | Sticks out stiff behind it, trembles like its legs; flame 1.2, the one steady thing on it. _Afraid, and firm_ |
+| Voltkit | (25.6, 0) rough ice, faces left. Hangs on the rope, both feet against Mossloth's belly. Paws: both on the rope. Eyes stars, on the box. _Straining_ | Still hangs there, stock still, rope tight (in the still it is missing) **eyes:** stars, on Pyranda. **mood:** mouth open. | **Air, then ice.** Slips off the rope, hangs. _It has forgotten to pull_ |
+| Pyranda | (22, 0.5) ice, faces right. Runs, nearly there. Paws: both forward, empty. Eyes back, on the box. _Desperate_ | Past Glacelle on our side, embers up 0 to 0.6, it stands behind them; they sink from 1.9. **to** (23.6, 0). **face:** left. **pose:** stands, legs shaking. **paws:** both out, empty. **eyes:** open, on Glacelle. **mood:** afraid and firm: inner brows up, mouth firm. | **On the ice, tip up.** Sticks out stiff behind it, trembles like its legs; flame 1.2, the one steady thing on it. _Afraid, and firm_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (23, 0) air, faces right. Floats quickly. Paws: fins down. Eyes on the box. _Busy, kind_ | Breath cut off, blinks. **to** (22.4, 0). **eyes:** on Pyranda. **mood:** astonished. |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, one frost flower at the left end | same |  |
@@ -715,7 +715,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (25.6, 0) rough ice, faces left. Hangs on the rope, both feet against Mossloth's belly. Paws: both on the rope. Eyes stars, on Pyranda. _Mouth open_ | Lets the rope go 0.1, stands. **to** (25.9, 0). **pose:** stands, reeds in its ears. **paws:** both hang, empty. **mood:** quiet, touched. | Quite still, low; the orb dimmer. _Quiet, for once_ |
+| Voltkit | (25.6, 0) rough ice, faces left. Hangs on the rope, both feet against Mossloth's belly. Paws: both on the rope. Eyes stars, on Pyranda. _Mouth open_ | Lets the rope go 0.1, stands. **to** (25.9, 0). **pose:** stands, reeds in its ears. **paws:** both hang, empty. **mood:** quiet, touched. | **On the ice, tip up.** Quite still, low; the orb dimmer. _Quiet, for once_ |
 | Pyranda | (23.6, 0) ice, faces left. Stands, legs shaking. Paws: both out, empty. Eyes open, on Glacelle. _Afraid and firm: inner brows up, mouth firm_ | same |  |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (22.4, 0) air, faces right. Floats quickly. Paws: fins down. Eyes on Pyranda. _Astonished_ | same |  |
@@ -733,7 +733,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (25.9, 0) rough ice, faces left. Stands, reeds in its ears. Paws: both hang, empty. Eyes stars, on Pyranda. _Quiet, touched_ | same |  |
-| Pyranda | (23.6, 0) ice, faces left. Stands, legs shaking. Paws: both out, empty. Eyes open, on Glacelle. _Afraid and firm: inner brows up, mouth firm_ | Eyes from Glacelle to Voltkit; mitts to its belly on "sick". **face:** right. **paws:** both on its belly. **eyes:** on Voltkit. **mood:** very small, brows up in the middle. | Comes round to the front, it holds the tip as one holds a blanket; flame 0.5 lights its chin. _Very small_ |
+| Pyranda | (23.6, 0) ice, faces left. Stands, legs shaking. Paws: both out, empty. Eyes open, on Glacelle. _Afraid and firm: inner brows up, mouth firm_ | Eyes from Glacelle to Voltkit; mitts to its belly on "sick". **face:** right. **paws:** both on its belly. **eyes:** on Voltkit. **mood:** very small, brows up in the middle. | **On the ice.** Comes round to the front, it holds the tip as one holds a blanket; flame 0.5 lights its chin. _Very small_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (22.4, 0) air, faces right. Floats quickly. Paws: fins down. Eyes on Pyranda. _Astonished_ | same |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, one frost flower at the left end | same |  |
@@ -749,8 +749,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (25.9, 0) rough ice, faces left. Stands, reeds in its ears. Paws: both hang, empty. Eyes stars, on Pyranda. _Quiet, touched_ | Goes over before the box 0.3, sits 1.2, pulls the reeds out and lays them down. **to** (23, 0). **on:** ice. **pose:** sits, back to back with Pyranda, nothing on its head. **paws:** both in its lap. **eyes:** stars, on Glacelle. **mood:** proud again. | Laid out toward Pyranda; its tip lies down over the other's. _I'm here. No word of it_ |
-| Pyranda | (23.6, 0) ice, faces right. Stands, legs shaking. Paws: both on its belly. Eyes on Voltkit. _Very small, brows up in the middle_ | Has sat down at the cut; the knees. **to** (23.5, 0). **pose:** sits. | Gives a little as Voltkit's back touches its own; flame 0.5 to 0.8. _Better_ |
+| Voltkit | (25.9, 0) rough ice, faces left. Stands, reeds in its ears. Paws: both hang, empty. Eyes stars, on Pyranda. _Quiet, touched_ | Goes over before the box 0.3, sits 1.2, pulls the reeds out and lays them down. **to** (23, 0). **on:** ice. **pose:** sits, back to back with Pyranda, nothing on its head. **paws:** both in its lap. **eyes:** stars, on Glacelle. **mood:** proud again. | **On the ice.** Laid out toward Pyranda; its tip lies down over the other's. _I'm here. No word of it_ |
+| Pyranda | (23.6, 0) ice, faces right. Stands, legs shaking. Paws: both on its belly. Eyes on Voltkit. _Very small, brows up in the middle_ | Has sat down at the cut; the knees. **to** (23.5, 0). **pose:** sits. | **On the ice.** Gives a little as Voltkit's back touches its own; flame 0.5 to 0.8. _Better_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (22.4, 0) air, faces right. Floats quickly. Paws: fins down. Eyes on Pyranda. _Astonished_ | Makes room, floats back 1.0 to 1.4. **to** (21.8, 0). |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, one frost flower at the left end | same |  |
@@ -784,8 +784,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (23, 0) ice, faces left. Sits, back to back with Pyranda, nothing on its head. Paws: both in its lap. Eyes stars, on Glacelle. _Proud again_ | NAMED JUMP, with the very wide shot: late at night. **to** (24.3, -0.6). **on:** rough ice. **face:** us. **pose:** sits asleep behind the box, ears over the lid. **paws:** on the lid's back edge. **eyes:** shut. **mood:** asleep. | Hidden behind the box; the orb's glow comes and goes on the ice, with its breath. _Asleep_ |
-| Pyranda | (23.5, 0) ice, faces right. Sits. Paws: both on its belly. Eyes on Voltkit. _Very small, brows up in the middle_ | NAMED JUMP, with the very wide shot: late at night. **to** (23.6, 0). **pose:** sits at the box's left end, tail out to the left. **paws:** both in its lap. **eyes:** on the dark. **mood:** uneasy, brows up in the middle. | Out to the left, the smallest light in the whole picture, and it moves. _The only one awake_ |
+| Voltkit | (23, 0) ice, faces left. Sits, back to back with Pyranda, nothing on its head. Paws: both in its lap. Eyes stars, on Glacelle. _Proud again_ | NAMED JUMP, with the very wide shot: late at night. **to** (24.3, -0.6). **on:** rough ice. **face:** us. **pose:** sits asleep behind the box, ears over the lid. **paws:** on the lid's back edge. **eyes:** shut. **mood:** asleep. | **Hidden, on the ice.** Hidden behind the box; the orb's glow comes and goes on the ice, with its breath. _Asleep_ |
+| Pyranda | (23.5, 0) ice, faces right. Sits. Paws: both on its belly. Eyes on Voltkit. _Very small, brows up in the middle_ | NAMED JUMP, with the very wide shot: late at night. **to** (23.6, 0). **pose:** sits at the box's left end, tail out to the left. **paws:** both in its lap. **eyes:** on the dark. **mood:** uneasy, brows up in the middle. | **On the ice.** Out to the left, the smallest light in the whole picture, and it moves. _The only one awake_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (21.8, 0) air, faces right. Floats quickly. Paws: one fin out to the left. Eyes on Voltkit. _Kind, honest_ | NAMED JUMP, with the very wide shot: late at night. **to** (24.8, -1.6). **on:** air, high above, out of the picture. **pose:** floats. **paws:** fins down. **eyes:** on the ice. **mood:** watchful. |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, one frost flower at the left end | NAMED JUMP, with the very wide shot: late at night. **pose:** still, 7, last frost melting. |  |
@@ -802,8 +802,8 @@ Unchanged: birthday hat, bobble hat, door, arms below, moss.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | Hidden behind the box; the orb's glow on its ears. _Asleep_ |
-| Pyranda | (23.6, 0) ice, faces right. Sits at the box's left end, tail out to the left. Paws: both in its lap. Eyes on the dark. _Uneasy, brows up in the middle_ | Eyes: the dark, the box, then down. **eyes:** on the ice. | Lies out to the left; draws in as it looks into the dark, 0.4; stands up a little at the box. _Uneasy_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | **Hidden, on the ice.** Hidden behind the box; the orb's glow on its ears. _Asleep_ |
+| Pyranda | (23.6, 0) ice, faces right. Sits at the box's left end, tail out to the left. Paws: both in its lap. Eyes on the dark. _Uneasy, brows up in the middle_ | Eyes: the dark, the box, then down. **eyes:** on the ice. | **On the ice.** Lies out to the left; draws in as it looks into the dark, 0.4; stands up a little at the box. _Uneasy_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (24.8, -1.6) air, high above, out of the picture, faces right. Floats. Paws: fins down. Eyes on the ice. _Watchful_ | same |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, last frost melting | same |  |
@@ -819,8 +819,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | Hidden behind the box; the orb's glow on its ears. _Asleep_ |
-| Pyranda | (23.6, 0) ice, faces right. Sits at the box's left end, tail out to the left. Paws: both in its lap. Eyes on the ice. _Uneasy, brows up in the middle_ | Eyes up to the box 0.2. **eyes:** on the box. **mood:** gentle, brows up in the middle. | The flame leans to the box as it speaks. _Gentle_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | **Hidden, on the ice.** Hidden behind the box; the orb's glow on its ears. _Asleep_ |
+| Pyranda | (23.6, 0) ice, faces right. Sits at the box's left end, tail out to the left. Paws: both in its lap. Eyes on the ice. _Uneasy, brows up in the middle_ | Eyes up to the box 0.2. **eyes:** on the box. **mood:** gentle, brows up in the middle. | **On the ice.** The flame leans to the box as it speaks. _Gentle_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (24.8, -1.6) air, high above, out of the picture, faces right. Floats. Paws: fins down. Eyes on the ice. _Watchful_ | same |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, last frost melting | same |  |
@@ -836,8 +836,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | Hidden behind the box; the orb's glow on its ears. _Asleep_ |
-| Pyranda | (23.6, 0) ice, faces right. Sits at the box's left end, tail out to the left. Paws: both in its lap. Eyes on the box. _Gentle, brows up in the middle_ | Knock 1.6; it doesn't jump; up 1.9, one step, both mitts on the lid 2.7. **to** (23.7, 0). **pose:** stands at the box's left end. **paws:** both on the lid. **mood:** brave, soft. | The flame jerks at the knock, but does not shrink; the tip comes round, lies against the box. _Brave_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | **Hidden, on the ice.** Hidden behind the box; the orb's glow on its ears. _Asleep_ |
+| Pyranda | (23.6, 0) ice, faces right. Sits at the box's left end, tail out to the left. Paws: both in its lap. Eyes on the box. _Gentle, brows up in the middle_ | Knock 1.6; it doesn't jump; up 1.9, one step, both mitts on the lid 2.7. **to** (23.7, 0). **pose:** stands at the box's left end. **paws:** both on the lid. **mood:** brave, soft. | **On the ice.** The flame jerks at the knock, but does not shrink; the tip comes round, lies against the box. _Brave_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (24.8, -1.6) air, high above, out of the picture, faces right. Floats. Paws: fins down. Eyes on the ice. _Watchful_ | same |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, last frost melting | Only the plank on Mossloth's side: 1.6, then 6.0 and 6.3. **pose:** still, 7, wet planks. |  |
@@ -853,8 +853,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | Hidden behind the box; the orb's glow on its ears. _Asleep_ |
-| Pyranda | (23.7, 0) ice, faces right. Stands at the box's left end. Paws: both on the lid. Eyes on the box. _Brave, soft_ | Cheek down 2.1. **pose:** stands, cheek on the lid. **paws:** both round the box. **eyes:** half shut. **mood:** at peace. | Swings once, very slowly, sinks; flame low and warm. _At peace_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | **Hidden, on the ice.** Hidden behind the box; the orb's glow on its ears. _Asleep_ |
+| Pyranda | (23.7, 0) ice, faces right. Stands at the box's left end. Paws: both on the lid. Eyes on the box. _Brave, soft_ | Cheek down 2.1. **pose:** stands, cheek on the lid. **paws:** both round the box. **eyes:** half shut. **mood:** at peace. | **On the ice.** Swings once, very slowly, sinks; flame low and warm. _At peace_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (24.8, -1.6) air, high above, out of the picture, faces right. Floats. Paws: fins down. Eyes on the ice. _Watchful_ | same |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, wet planks | same |  |
@@ -871,8 +871,8 @@ Unchanged: bag, birthday hat, block of ice, door, arms below, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | Hidden behind the box; the orb's glow goes on, slowly. _Sleeps on_ |
-| Pyranda | (23.7, 0) ice, faces right. Stands, cheek on the lid. Paws: both round the box. Eyes half shut. _At peace_ | Stops breathing 1.8. **eyes:** wide, on the crack. **mood:** terrified. | Stops in the middle of its swing; the flame goes to 0.3 and stands straight as a needle, as the window grows. _Not a breath_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | **Hidden, on the ice.** Hidden behind the box; the orb's glow goes on, slowly. _Sleeps on_ |
+| Pyranda | (23.7, 0) ice, faces right. Stands, cheek on the lid. Paws: both round the box. Eyes half shut. _At peace_ | Stops breathing 1.8. **eyes:** wide, on the crack. **mood:** terrified. | **On the ice.** Stops in the middle of its swing; the flame goes to 0.3 and stands straight as a needle, as the window grows. _Not a breath_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (24.8, -1.6) air, high above, out of the picture, faces right. Floats. Paws: fins down. Eyes on the ice. _Watchful_ | same |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, wet planks | One corner sinks 2.0. **pose:** 7, front left corner a mitt deep. |  |
@@ -889,8 +889,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | At the crack its mitts clap on nothing; sleeps on.  | Hidden behind the box; the orb glows up at the crack, once. _Dreams of clapping_ |
-| Pyranda | (23.7, 0) ice, faces right. Stands, cheek on the lid. Paws: both round the box. Eyes wide, on the crack. _Terrified_ | **eyes:** on the closed crack. **mood:** breathes again. | Jerks at the crack; the flame breathes out, 0.3 to 0.7. _Breathes again_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | At the crack its mitts clap on nothing; sleeps on.  | **Hidden, on the ice.** Hidden behind the box; the orb glows up at the crack, once. _Dreams of clapping_ |
+| Pyranda | (23.7, 0) ice, faces right. Stands, cheek on the lid. Paws: both round the box. Eyes wide, on the crack. _Terrified_ | **eyes:** on the closed crack. **mood:** breathes again. | **On the ice.** Jerks at the crack; the flame breathes out, 0.3 to 0.7. _Breathes again_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (24.8, -1.6) air, high above, out of the picture, faces right. Floats. Paws: fins down. Eyes on the ice. _Watchful_ | same |  |
 | box | (24.3, 0) rough ice; 7 to us; 7, front left corner a mitt deep | Lifted by new ice 1.2. **pose:** still, 7, wet planks. |  |
@@ -907,7 +907,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
 | Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same |  |
-| Pyranda | (23.7, 0) ice, faces right. Stands, cheek on the lid. Paws: both round the box. Eyes on the closed crack. _Breathes again_ | Sits down against the box 1.8 to 2.8. **to** (23.6, 0). **pose:** sits, cheek against the box's left end. **paws:** one flat on the ice, one on the box. **eyes:** shut. **mood:** at peace. | Laid round its feet as it sits down; flame half as lively, 0.4. _Going to sleep_ |
+| Pyranda | (23.7, 0) ice, faces right. Stands, cheek on the lid. Paws: both round the box. Eyes on the closed crack. _Breathes again_ | Sits down against the box 1.8 to 2.8. **to** (23.6, 0). **pose:** sits, cheek against the box's left end. **paws:** one flat on the ice, one on the box. **eyes:** shut. **mood:** at peace. | **On the ice.** Laid round its feet as it sits down; flame half as lively, 0.4. _Going to sleep_ |
 | Mossloth | (25, 0) rough ice, faces right. Sits, back against the back half of the box's right end. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | Sinks forward along the box, very slowly, all through. **to** (24.95, 0.2). **pose:** asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side. |  |
 | Glacelle | (24.8, -1.6) air, high above, out of the picture, faces right. Floats. Paws: fins down. Eyes on the ice. _Watchful_ | Down 0 to 0.8, over the box, behind it; head and fins stay above the lid. **to** (24.7, -0.9). **on:** air, over the lid, behind the box. **face:** left. **eyes:** on Pyranda. **mood:** warm. |  |
 | box | (24.3, 0) rough ice; 7 to us; still, 7, wet planks | same |  |
@@ -940,7 +940,7 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | Hidden behind the box; the orb's glow on its ears. _Asleep_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | **Hidden, on the ice.** Hidden behind the box; the orb's glow on its ears. _Asleep_ |
 | Pyranda | (23.6, 0) ice, faces right. Sits, cheek against the box's left end. Paws: one flat on the ice, one on the box. Eyes shut. _At peace_ | same |  |
 | Mossloth | (24.95, 0.2) rough ice, faces right. Asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (25.2, -1) air, over the lid, behind the box, faces right. Floats. Paws: fins down. Eyes shut. _Asleep_ | same |  |
@@ -972,8 +972,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | Hidden behind the box; the orb's glow on its ears. _Asleep_ |
-| Pyranda | (23.6, 0) ice, faces right. Sits, cheek against the box's left end. Paws: one flat on the ice, one on the box. Eyes shut. _At peace_ | same | Asleep out to the left, the tip twitches; flame 0.4, bent a little toward the arm below, as if something breathed. _Doesn't know_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | same | **Hidden, on the ice.** Hidden behind the box; the orb's glow on its ears. _Asleep_ |
+| Pyranda | (23.6, 0) ice, faces right. Sits, cheek against the box's left end. Paws: one flat on the ice, one on the box. Eyes shut. _At peace_ | same | **On the ice.** Asleep out to the left, the tip twitches; flame 0.4, bent a little toward the arm below, as if something breathed. _Doesn't know_ |
 | Mossloth | (24.95, 0.2) rough ice, faces right. Asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (25.2, -1) air, over the lid, behind the box, faces right. Floats. Paws: fins down. Eyes shut. _Asleep_ | same |  |
 | box | (24.3, 0) rough ice; 6 to us; still, 6, wet planks | same |  |
@@ -1009,8 +1009,8 @@ Unchanged: bag, birthday hat, bobble hat, door, moss.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | Ears up at the breath 1.5; NEW: during the line it gets up and comes out behind Pyranda, to the left. **to** (23.1, -0.5). **on:** ice. **pose:** stands, stretching. **paws:** both up in a stretch. **mood:** sleepy. | Stretches with it, to the very orb, that trembles; drops into its curl. _Sleepy_ |
-| Pyranda | (23.6, 0) ice, faces right. Sits, cheek against the box's left end. Paws: one flat on the ice, one on the box. Eyes shut. _At peace_ | Eyes open 0.3; breath in and up 1.5, out 2.0; pats the hat 2.3, 2.6; pulls it on during the line. **to** (23.7, 0). **pose:** stands at the box's left end. **paws:** both hang, empty. **eyes:** on the box. **mood:** brave, a little proud. | The flame wakes first, 0.4 to 1; stands up at the 6, 1.5; goes down again with the breath out, by itself; swings once on "Good morning.". _This time it doesn't scream_ |
+| Voltkit | (24.3, -0.6) rough ice, faces us. Sits asleep behind the box, ears over the lid. Paws: on the lid's back edge. Eyes shut. _Asleep_ | Ears up at the breath 1.5; NEW: during the line it gets up and comes out behind Pyranda, to the left. **to** (23.1, -0.5). **on:** ice. **pose:** stands, stretching. **paws:** both up in a stretch. **mood:** sleepy. | **Ice, then air.** Stretches with it, to the very orb, that trembles; drops into its curl. _Sleepy_ |
+| Pyranda | (23.6, 0) ice, faces right. Sits, cheek against the box's left end. Paws: one flat on the ice, one on the box. Eyes shut. _At peace_ | Eyes open 0.3; breath in and up 1.5, out 2.0; pats the hat 2.3, 2.6; pulls it on during the line. **to** (23.7, 0). **pose:** stands at the box's left end. **paws:** both hang, empty. **eyes:** on the box. **mood:** brave, a little proud. | **Ice, then air.** The flame wakes first, 0.4 to 1; stands up at the 6, 1.5; goes down again with the breath out, by itself; swings once on "Good morning.". _This time it doesn't scream_ |
 | Mossloth | (24.95, 0.2) rough ice, faces right. Asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (22.4, -0.3) air, before the puddle, faces right. Floats. Paws: fins down. Eyes on the puddle. _Lost for words_ | same |  |
 | box | (24.3, 0) rough ice; 6 to us; still, 6, wet planks | same |  |
@@ -1027,8 +1027,8 @@ Unchanged: bag, birthday hat, block of ice, door, arms below, moss, light.
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (23.1, -0.5) ice, faces us. Stands, stretching. Paws: both up in a stretch. Eyes shut. _Sleepy_ | Stretch ends, one eye open. **paws:** both sink. **eyes:** stars, on Glacelle. **mood:** pleased. | Slow swing, the orb last. _Pleased_ |
-| Pyranda | (23.7, 0) ice, faces right. Stands at the box's left end. Paws: both hang, empty. Eyes on the box. _Brave, a little proud_ | Turns its head. **face:** left. **eyes:** on Glacelle. **mood:** smiles. | Up behind it, flame 1, pale in the light. _A little proud_ |
+| Voltkit | (23.1, -0.5) ice, faces us. Stands, stretching. Paws: both up in a stretch. Eyes shut. _Sleepy_ | Stretch ends, one eye open. **paws:** both sink. **eyes:** stars, on Glacelle. **mood:** pleased. | **On the ice, tip up.** Slow swing, the orb last. _Pleased_ |
+| Pyranda | (23.7, 0) ice, faces right. Stands at the box's left end. Paws: both hang, empty. Eyes on the box. _Brave, a little proud_ | Turns its head. **face:** left. **eyes:** on Glacelle. **mood:** smiles. | **On the ice, tip up.** Up behind it, flame 1, pale in the light. _A little proud_ |
 | Mossloth | (24.95, 0.2) rough ice, faces right. Asleep, sunk forward; its moss hangs round the box's front right corner, on the number's side. Paws: left: claw in the box's rope; right: hangs. Eyes shut. _Asleep_ | same |  |
 | Glacelle | (22.4, -0.3) air, before the puddle, faces right. Floats. Paws: fins down. Eyes on the puddle. _Lost for words_ | Bite 1.0, eyes enormous 1.4, heart lights up. **paws:** both fins at the sandwich. **eyes:** enormous, on the sandwich. **mood:** a whole new world. |  |
 | box | (24.3, 0) rough ice; 6 to us; still, 6, wet planks | same |  |
@@ -1062,8 +1062,8 @@ Unchanged: bag, birthday hat, bobble hat, block of ice, door, arms below, moss, 
 
 | Who | Start | End, and how one sees the change | Tail |
 | --- | --- | --- | --- |
-| Voltkit | (23.1, -0.5) ice, faces us. Stands, stretching. Paws: both sink. Eyes stars, on Glacelle. _Pleased_ | Freeze: all stay exactly where 58 and 59 left them. **mood:** laughs. | High in its curl, frozen in the middle of a swing. _Laughs_ |
-| Pyranda | (23.7, 0) ice, faces left. Stands at the box's left end. Paws: both hang, empty. Eyes on Glacelle. _Smiles_ | **mood:** laughs. | The flame bent in mid-flicker, never the still drawing; toward the print. _Laughs, and knows nothing_ |
+| Voltkit | (23.1, -0.5) ice, faces us. Stands, stretching. Paws: both sink. Eyes stars, on Glacelle. _Pleased_ | Freeze: all stay exactly where 58 and 59 left them. **mood:** laughs. | **On the ice, tip up.** High in its curl, frozen in the middle of a swing. _Laughs_ |
+| Pyranda | (23.7, 0) ice, faces left. Stands at the box's left end. Paws: both hang, empty. Eyes on Glacelle. _Smiles_ | **mood:** laughs. | **On the ice, tip up.** The flame bent in mid-flicker, never the still drawing; toward the print. _Laughs, and knows nothing_ |
 | Mossloth | (25, 0) rough ice, faces right, a little away from us. Sits, back to the box's right end, the moss half to us. Paws: both hang. Eyes shut. _Asleep again_ | same |  |
 | Glacelle | (22.4, -0.3) air, before the puddle, faces right. Floats. Paws: both fins at the sandwich. Eyes enormous, on the sandwich. _A whole new world_ | same |  |
 | box | (24.3, 0) rough ice; 6 to us; still, 6, wet planks | same |  |

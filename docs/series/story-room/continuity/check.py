@@ -66,7 +66,7 @@ def tail_faults(path):
     faults += [f"{r['shot']}, {r['who']}: a tail told twice" for i, r in enumerate(rows)
                if (r['shot'], r['who']) in {(q['shot'], q['who']) for q in rows[:i]}]
     return faults + [f"{base}-tails.tsv, shot {r['shot']}, {r['who']}: no such shot or figure, or nothing said" for r in rows
-                     if r['shot'] not in known or r['who'] not in TAILED or not (r['tail'] and r['shows'])]
+                     if r['shot'] not in known or r['who'] not in TAILED or not (r['where'] and r['tail'] and r['shows'])]
 
 
 def wants_faults(path, rows):

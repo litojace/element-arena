@@ -1,7 +1,7 @@
 """Builds an episode's table for programs, its map from above and its page for people from its sources.
 
 What each figure wants, and the face and body that show it, stands in <episode>-wants.tsv;
-what its tail does, shot by shot, in <episode>-tails.tsv.
+where its tail is and what it does, shot by shot, in <episode>-tails.tsv.
 
 Run: python3 build.py ep2 && python3 check.py ep2.tsv
 """
@@ -52,11 +52,11 @@ def read_wants(path):
 
 
 def read_tails(path):
-    """{(shot, who): what its tail does, and what that shows}; an episode finished before the rule has none."""
+    """{(shot, who): where its tail is, what it does, and what that shows}; an episode finished before the rule has none."""
     if not os.path.exists(HERE + path):
         return {}
     with open(HERE + path, newline='') as f:
-        return {(r['shot'], r['who']): f"{cap(r['tail'])}. _{cap(r['shows'])}_"
+        return {(r['shot'], r['who']): f"**{cap(r['where'])}.** {cap(r['tail'])}. _{cap(r['shows'])}_"
                 for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)}
 
 
