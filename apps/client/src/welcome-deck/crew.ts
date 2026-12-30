@@ -44,13 +44,13 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
     afloat: true,
   },
   "nest-back",
-  // On lookout with the lantern, and afraid of heights.
+  // On lookout, eyes squeezed shut: afraid of heights.
   {
     id: "lumoth",
     x: 240,
     up: FLOOR.nest + 12,
     size: 0.5,
-    pose: { facing: "left", mood: "surprised", farLift: 30, mark: "sweat" },
+    pose: { facing: "left", mood: "hurt", farLift: 30, mark: "sweat" },
     afloat: true,
   },
   "nest",
@@ -63,7 +63,7 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
     pose: { facing: "right", mood: "happy", farLift: 14, mark: "notes" },
   },
   "wheel",
-  // Steers, both paws on the rim, the trumpet right behind.
+  // Steers, both paws on the rim, and puts up with the trumpet behind.
   {
     id: "tidefin",
     x: -291,
@@ -71,7 +71,7 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
     size: 0.56,
     pose: {
       facing: "right",
-      mood: "hurt",
+      mood: "determined",
       farLift: 50,
       nearLift: 40,
     },
@@ -87,7 +87,7 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
       mood: "worried",
       gaze: "down",
       lean: 9,
-      mark: "sweat",
+      mark: "tangle",
     },
     signIn: "never",
   },
@@ -103,7 +103,7 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
     afloat: true,
   },
   "hammock",
-  // Stirs the soup, and it stirs back.
+  // Has tasted the soup: that was a lot of chili.
   {
     id: "pyranda",
     x: -206,
@@ -115,7 +115,7 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
       gaze: "down",
       nearLift: 45,
       tool: "ladle",
-      mark: "sweat",
+      mark: "fire",
     },
     signIn: "roomy",
   },

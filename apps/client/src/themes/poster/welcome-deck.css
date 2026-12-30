@@ -150,11 +150,19 @@
   animation-name: deck-lantern;
   animation-duration: 2.9s;
 }
-/* From its staff. */
-:root[data-ui="poster"] .deck-pennant {
-  transform-origin: 10% 50%;
+/* The wind in it is painted: a row of frames, one loop (paint/pennant.ts). */
+:root[data-ui="poster"] .deck-flag {
+  overflow: hidden;
+}
+:root[data-ui="poster"] .deck-flag .deck-pennant {
+  display: block;
+  inline-size: calc(100% * var(--frames));
+  max-inline-size: none;
+  block-size: 100%;
   animation-name: deck-pennant;
   animation-duration: 1.7s;
+  animation-timing-function: steps(36);
+  animation-direction: normal;
 }
 :root[data-ui="poster"] .deck-steam .deck-moves {
   animation-name: deck-steam;
@@ -193,11 +201,8 @@
   }
 }
 @keyframes deck-pennant {
-  from {
-    transform: skewY(-5deg);
-  }
   to {
-    transform: scaleX(0.92) skewY(5deg);
+    transform: translateX(-100%);
   }
 }
 @keyframes deck-steam {

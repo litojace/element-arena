@@ -28,7 +28,7 @@ export const PICTURES = {
   chest: { x: 156, up: 10, w: 118, h: 60 },
   bell: { x: 361, up: 10, w: 56, h: 100 },
   lantern: { x: 184, up: 146, w: 28, h: 52 },
-  pennant: { x: -238, up: 262, w: 62, h: 34 },
+  pennant: { x: -238, up: 260, w: 68, h: 40 },
 } as const satisfies Record<string, DeckBox>;
 export type PictureName = keyof typeof PICTURES;
 
@@ -37,3 +37,6 @@ export const BALLOON = { w: 1100, h: 72 } as const;
 
 /** Heights the crew stands at. */
 export const FLOOR = { front: 20, upper: 157, rail: 153, nest: 218 } as const;
+/** The pennant's file is this many pictures in a row, one loop of its wave
+ *  (paint/pennant.ts; the steps in themes/poster/welcome-deck.css). */
+export const PENNANT_FRAMES = 36;

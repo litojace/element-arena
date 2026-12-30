@@ -28,18 +28,18 @@ The owner's rules for it (29 Dec):
 
 ## Who does what
 
-| Champion | Job                                           | Face           |
-| -------- | --------------------------------------------- | -------------- |
-| Terradon | sounds the trumpet, right behind Tidefin      | blissful       |
-| Tidefin  | steers, deafened                              | eyes squeezed  |
-| Voltkit  | watched two compasses spin                    | dizzy          |
-| Pyranda  | stirs a soup that stirs back                  | startled       |
-| Mystowl  | lost over the chart                           | worried        |
-| Halcyra  | on the back rail, facing front, in the wind   | laughing       |
-| Lumoth   | lookout in the crow's nest, afraid of heights | startled       |
-| Mossloth | naps in the hammock, by the bell              | asleep, bubble |
-| Shadopus | in the treasure chest, in love with a gem     | charmed        |
-| Astrabun | rings the bell                                | gleeful        |
+| Champion | Job                                           | Face                          |
+| -------- | --------------------------------------------- | ----------------------------- |
+| Terradon | sounds the trumpet, right behind Tidefin      | blissful                      |
+| Tidefin  | steers, and puts up with the trumpet          | deadpan                       |
+| Voltkit  | watched two compasses spin                    | dizzy                         |
+| Pyranda  | tasted the soup: too much chili               | breathing fire                |
+| Mystowl  | lost over the chart                           | puzzled, thoughts in a tangle |
+| Halcyra  | on the back rail, facing front, in the wind   | laughing                      |
+| Lumoth   | lookout in the crow's nest, afraid of heights | eyes squeezed shut, sweating  |
+| Mossloth | naps in the hammock, by the bell              | asleep, bubble                |
+| Shadopus | in the treasure chest, in love with a gem     | charmed                       |
+| Astrabun | rings the bell                                | gleeful                       |
 
 ## Changing it
 
@@ -63,8 +63,10 @@ The owner's rules for it (29 Dec):
 ## What moves
 
 The ship rides the air, the sky and clouds drift, the lantern sways, the pennant
-flutters and the soup steams: transform and opacity only, of pictures the
-browser paints once. Reduce motion and Low graphics show the whole scene, still.
+flies and the soup steams: transform and opacity only, of pictures the
+browser paints once. The pennant's wave is real cloth, painted as a row of 36
+frames by `paint/pennant.ts` (owner, 29 Dec: "cho cây cờ bay thật luôn"), not a
+stretched picture. Reduce motion and Low graphics show the whole scene, still.
 
 The loading curtain waits for the scene's pictures (at most 4 s,
 `PATIENCE_MS`), so the title never appears in pieces. Past that, or on the way

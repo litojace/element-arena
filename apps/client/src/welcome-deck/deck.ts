@@ -7,7 +7,12 @@
  */
 import { type CrewMember, SCENE } from "./crew";
 import { crewPicture, FEET, FIGURE_BOX } from "./figure";
-import { type DeckBox, type PictureName, PICTURES } from "./layout";
+import {
+  type DeckBox,
+  PENNANT_FRAMES,
+  type PictureName,
+  PICTURES,
+} from "./layout";
 
 export type DeckScreen = "title" | "sign-in";
 /** The longest the first scene may hold the loading curtain. */
@@ -91,17 +96,15 @@ function sceneMarkup(screen: DeckScreen) {
   return `<div class="welcome-deck" data-deck="${screen}" aria-hidden="true">${image("deck-sky deck-moves", pictureUrl("sky"))}<div class="deck-clouds deck-moves">${clouds}${clouds}</div><div class="deck-ship deck-moves">${aboard.map((thing) => (typeof thing === "string" ? thingMarkup(thing) : crewMarkup(thing))).join("")}</div>${image("deck-balloon", pictureUrl("balloon"))}</div>`;
 }
 
-/** What hangs or flies, and so sways with the ship. */
-const SWAYS: ReadonlySet<PictureName> = new Set(["lantern", "pennant"]);
 const place = ({ x, up, w, h }: DeckBox) =>
   `--x:${x};--up:${up};--w:${w};--h:${h}`;
 function thingMarkup(name: PictureName) {
-  const motion = SWAYS.has(name) ? ` deck-${name} deck-moves` : "";
-  const drawn = image(
-    `deck-thing${motion}`,
-    pictureUrl(name),
-    place(PICTURES[name]),
-  );
+  const at = place(PICTURES[name]);
+  // One frame of the row shows at a time (paint/pennant.ts).
+  if (name === "pennant")
+    return `<div class="deck-thing deck-flag" style="${at};--frames:${PENNANT_FRAMES}">${image("deck-pennant deck-moves", pictureUrl(name))}</div>`;
+  const motion = name === "lantern" ? " deck-lantern deck-moves" : "";
+  const drawn = image(`deck-thing${motion}`, pictureUrl(name), at);
   return name === "galley" ? drawn + STEAM : drawn;
 }
 /** Steam off the soup: three puffs, one after another. */

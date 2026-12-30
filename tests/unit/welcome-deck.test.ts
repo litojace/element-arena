@@ -6,7 +6,11 @@ import {
   SCENE,
 } from "../../apps/client/src/welcome-deck/crew";
 import { crewPicture } from "../../apps/client/src/welcome-deck/figure";
-import { PICTURES } from "../../apps/client/src/welcome-deck/layout";
+import {
+  PENNANT_FRAMES,
+  PICTURES,
+} from "../../apps/client/src/welcome-deck/layout";
+import { wave } from "../../apps/client/src/welcome-deck/paint/pennant";
 import {
   DECK_DIR,
   inputsHash,
@@ -24,6 +28,9 @@ describe("the front door's crew (docs/welcome-deck.md)", () => {
     for (const id of ids) expect(CHARACTERS).toHaveProperty(id);
     const poses = crew.map(({ pose }) => JSON.stringify(pose));
     expect(new Set(poses).size).toBe(poses.length);
+    // Nor do two share a sign: three once sweated the same two drops.
+    const marks = crew.flatMap(({ pose }) => pose.mark ?? []);
+    expect(new Set(marks).size).toBe(marks.length);
   });
   for (const { id, pose } of crew) {
     it(`${id} doesn't stare out at the player`, () => {
@@ -60,6 +67,16 @@ describe("the welcome deck's painted pictures", () => {
       inputs,
       "run: npx playwright test --config scripts/welcome-paint/playwright.config.ts",
     ).toBe(inputsHash());
+  });
+  it("the pennant's wave loops, is tied at the staff, and shows every frame", () => {
+    for (const along of [0.2, 0.5, 1])
+      expect(wave(along, 1)).toBeCloseTo(wave(along, 0), 6);
+    for (const turn of [0, 0.3, 0.7]) expect(wave(0, turn)).toBeCloseTo(0, 6);
+    const css = readFileSync(
+      `${DECK_DIR}../themes/poster/welcome-deck.css`,
+      "utf8",
+    );
+    expect(css).toContain(`steps(${PENNANT_FRAMES})`);
   });
   it("are never painted in the game", () => {
     for (const file of readdirSync(DECK_DIR).filter((f) => f.endsWith(".ts")))

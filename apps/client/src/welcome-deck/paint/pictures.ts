@@ -6,10 +6,11 @@ import type { Ctx } from "../../story/comic/scenery/paint/brush";
 import type { ScenePicture } from "../../story/comic/scenery/paint/scene-picture";
 import { BALLOON, type DeckBox, type PictureName, PICTURES } from "../layout";
 import { px, py, UNIT } from "./deck-pen";
+import { pennant } from "./pennant";
 import { belly, ship } from "./ship";
 import * as station from "./stations";
 
-const PAINTERS: Record<PictureName, (c: Ctx) => void> = {
+const PAINTERS: Record<Exclude<PictureName, "pennant">, (c: Ctx) => void> = {
   ship,
   wheel: station.wheel,
   binnacle: station.binnacle,
@@ -23,7 +24,6 @@ const PAINTERS: Record<PictureName, (c: Ctx) => void> = {
   chest: station.chest,
   bell: station.bell,
   lantern: station.lantern,
-  pennant: station.pennant,
 };
 /** Pixels a frame unit: things you look at closely are kept sharper. */
 const SHIP_SCALE = 0.8,
@@ -45,7 +45,7 @@ const part = (
 
 export const DECK_PICTURES: Readonly<Record<string, ScenePicture>> = {
   ...Object.fromEntries(
-    (Object.keys(PAINTERS) as PictureName[]).map((name) => [
+    (Object.keys(PAINTERS) as (keyof typeof PAINTERS)[]).map((name) => [
       name,
       part(
         PICTURES[name],
@@ -54,6 +54,7 @@ export const DECK_PICTURES: Readonly<Record<string, ScenePicture>> = {
       ),
     ]),
   ),
+  pennant,
   balloon: {
     w: BALLOON.w * UNIT,
     h: BALLOON.h * UNIT,
