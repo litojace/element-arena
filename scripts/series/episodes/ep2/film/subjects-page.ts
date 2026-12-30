@@ -58,10 +58,14 @@ function spotsIn(plain: ImageData, marked: ImageData) {
 }
 export async function openSubjects(fonts: FontUrls, number: number) {
   const shot = KITCHEN_SHOTS.find((it) => it.shot === number)!,
-    clip = played(shot, theShot(number), MOTIONS[number]);
+    clip = played(shot, theShot(number), MOTIONS[number]),
+    // (One kitchen for all its looks: a dozen of them fill the page up.)
+    { frame, studio } = await openScene(fonts, { ...clip, words: [] });
   return async (t: number, names: readonly Subject[]) => {
-    const { frame, studio } = await openScene(fonts, { ...clip, words: [] }),
-      plain = await pixels(frame(t).url),
+    // (The first picture of a moment moves ears and scarves on, the next one
+    //  doesn't: only two of the same can be compared.)
+    frame(t);
+    const plain = await pixels(frame(t).url),
       seen: SubjectSeen[] = [];
     for (const name of names) {
       studio.subjects = [];

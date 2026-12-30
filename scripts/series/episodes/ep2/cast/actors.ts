@@ -8,7 +8,7 @@ import type { CharacterId } from "@arena/shared";
 import { paintsAlone } from "../../../engine/alone";
 import { chinFault, raisedArmFault } from "../../../engine/build-rules";
 import { armOverScarf, scarfOverChin } from "../../../engine/measure-scarf";
-import { everyArm } from "../../../engine/every-arm";
+import { everyArm, holdsItsNut } from "../../../engine/every-arm";
 import { bendArm, type ArmPart, type ArmPose } from "../../../engine/arms";
 import type { FaceTable } from "../../../engine/faces";
 import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
@@ -111,6 +111,8 @@ export interface Actor
   /** From the side, the bag so much nearer its body than usual, in rig units:
    *  its far paw is seen past it. */
   bagCloser?: number;
+  /** And so much lower: its nuts end behind the near arm. */
+  bagLower?: number;
   /** How much of it is under flour, 0 to 1. */
   floured?: number;
   /** The whole picture is white but for its eyes, so far, 0 to 1. */
@@ -145,6 +147,8 @@ function cutUnder({ canvas, c }: ReturnType<typeof newCanvas>, up: number) {
   c.clearRect(0, from, canvas.width, canvas.height - from);
 }
 const poseOf = ({
+  arms,
+  bag,
   facing,
   gaze,
   plain,
@@ -155,6 +159,7 @@ const poseOf = ({
   act = () => {},
   flame = 1,
 }: Actor): FigurePose => ({
+  empty: bag || !holdsItsNut({ arms }),
   ...{ facing, gaze, plain, afraid, only, mood, mouth },
   act(stage) {
     act(stage);
@@ -181,11 +186,15 @@ const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
     nut: { ...nut, big: nut.big * k, out: (nut.out ?? 0) * k },
   };
 };
-const bagOf = ({ facing, bagCloser = 0 }: Actor): Placed["holds"] => {
+const bagOf = ({
+  facing,
+  bagCloser = 0,
+  bagLower = 0,
+}: Actor): Placed["holds"] => {
   const at = facing === "down" ? HUGGED.front : HUGGED.side;
   return {
     ...{ what: "chestnuts", squeezed: 0.05, hugged: true },
-    ...{ ...at, x: at.x - bagCloser },
+    ...{ x: at.x - bagCloser, y: at.y + bagLower },
   };
 };
 const placed = (it: Actor): Placed => {

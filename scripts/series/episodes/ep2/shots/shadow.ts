@@ -18,9 +18,9 @@ import { posed } from "./posed";
 const GLOOMY = dimmed(lampsOut(2), 0.68);
 const OUT = FRONT.out;
 /** Voltkit's: its end comes up where Pyranda's paw is. */
-const IN_ITS_PAW = { bends: [-14, -2, 12, 30, 58] };
+const IN_ITS_PAW = { bends: [-16, -4, 14, 40, 76] };
 /** Its paws are taken: the bag stands at its feet. */
-export const BAG_DOWN = floor(LINKED.pyranda - 0.3, 2.6);
+export const BAG_DOWN = floor(LINKED.pyranda, 2.14);
 export const putDown = ({ bag }: Ready, at: Place = BAG_DOWN) => {
   const it = bag(at);
   // (As much light left on it as on them: its paper stays a warm brown.)
@@ -67,9 +67,9 @@ const chops: Actor = {
   onWall: { x: 1.2, times: 3.2, lampUp: BENCH.tall + 0.08 },
 };
 /** Its shadow stays over them, its arm up, until it is told. */
-const hangsOver = (x: number): Actor => ({
+const hangsOver = (x: number, times = 3.25): Actor => ({
   ...chops,
-  onWall: { x, times: 3.25, lampUp: BENCH.tall + 0.08 },
+  onWall: { x, times, lampUp: BENCH.tall + 0.08 },
 });
 
 export const SHADOW = [
@@ -105,7 +105,8 @@ export const SHADOW = [
       ...{ focal: 4300, on: { x: 500, y: 1330 } },
     }),
     who: [
-      hangsOver(1.2),
+      // (So far along that its spoon is whole before the nose of who knows.)
+      hangsOver(1.62, 2.35),
       ...linked({
         pyranda: { at: floor(LINKED.pyranda - 0.34, 2.06) },
         mossloth: poseIn(MOSSLOTH_LINES, 12),
@@ -115,7 +116,7 @@ export const SHADOW = [
   posed(13, {
     evening: dimmed(ALL_LIT, 0.8),
     lens: skimming(
-      { x: 0.4, y: BENCH.lane, up: BENCH.tall },
+      { x: 0.5, y: BENCH.lane, up: BENCH.tall },
       { focal: 3300, on: { x: 540, y: 1270 } },
     ),
     who: [

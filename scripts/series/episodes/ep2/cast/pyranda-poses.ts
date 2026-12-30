@@ -41,6 +41,13 @@ export const IN_ITS_ARMS = {
   turned: 18,
 } as const;
 
+/** One paw on Voltkit's tail, the other round the bag: shots 7 and 8. */
+export const HAS_THE_TAIL = {
+  arms: both({ upper: 74, fore: 84 }, { upper: 40, fore: 80 }),
+  // (Its paw is past the bag, not behind it.)
+  ...{ bagCloser: 6.5, bagLower: 4 },
+} as const;
+
 export const PYRANDA_LINES: readonly LinePose[] = [
   {
     shot: 6,
@@ -62,8 +69,7 @@ export const PYRANDA_LINES: readonly LinePose[] = [
     pose: {
       tail: TAILS.low,
       ...{ facing: "left", mood: "worried", mouth: "open" },
-      // (Both on Voltkit's tail, which goes up before it.)
-      arms: both(SIDE.farReaches, { upper: 40, fore: 80 }),
+      ...HAS_THE_TAIL,
       act(s) {
         bows(s, -7);
         earsBack(s, 0.2);

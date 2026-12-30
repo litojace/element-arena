@@ -9,8 +9,8 @@ const Y = 350;
 export const THE_END = endCards(
   {
     asks: { text: "Did you see it?", at: 0.5 },
-    no: { text: "Not the ink.", at: 1.35 },
-    goesOn: { text: "PART 3 →", at: 2.15 },
+    no: { text: "Not the ink.", at: 2.45 },
+    goesOn: { text: "PART 3 →", at: 4.4 },
   },
   theShot(LAST_SHOT).lasts,
   Y,

@@ -25,7 +25,7 @@ export async function withServer<T>(work: () => Promise<T>): Promise<T> {
   if (await answers()) return work();
   const server = spawn(
     "npx",
-    ["vite", "--config", "tests/visual/vite.config.ts"],
+    ["vite", "--config", "scripts/series/vite.config.ts"],
     { cwd: ROOT, env: { ...process.env, VISUAL_PORT: PORT }, detached: true },
   );
   try {

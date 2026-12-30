@@ -8,7 +8,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-export interface SceneLock {
+/** A scene as it was shown for a yes. */
+export interface ShownScene {
   scene: number;
   /** The code it was filmed by. */
   commit: string;
@@ -18,6 +19,8 @@ export interface SceneLock {
   sha256: string;
   /** What was planned in it (`planStamp`). */
   plan: string;
+}
+export interface SceneLock extends ShownScene {
   /** The day of the owner's yes, as 2026-12-30. */
   yes: string;
 }
@@ -31,29 +34,39 @@ export const planStamp = (planned: unknown) =>
 export const readLocks = (file: string): readonly SceneLock[] =>
   existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
 
+const told = (it: unknown) => `${JSON.stringify(it, null, 2)}\n`;
+const shownFile = (vault: string, scene: number) =>
+  join(vault, `scene-${String(scene).padStart(2, "0")}.json`);
+
+/** Beside its video in the vault: what is locked is what was seen, however far
+ *  the code has gone on by the day of the yes. */
+export const writeShown = (vault: string, shown: Omit<ShownScene, "sha256">) =>
+  writeFileSync(
+    shownFile(vault, shown.scene),
+    told({ ...shown, sha256: sha256(readFileSync(join(vault, shown.video))) }),
+  );
+
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** Locks what was last shown of a scene. */
 export function addLock(
   file: string,
   vault: string,
-  lock: Omit<SceneLock, "sha256">,
+  scene: number,
+  yes: string,
 ) {
   const locks = readLocks(file);
-  if (locks.some((it) => it.scene === lock.scene))
-    throw new Error(`Scene ${lock.scene} is locked already`);
-  if (!DAY.test(lock.yes))
-    throw new Error(`"${lock.yes}" is no day of a yes, as 2026-12-30`);
-  const whole = {
-    ...lock,
-    sha256: sha256(readFileSync(join(vault, lock.video))),
-  };
-  writeFileSync(
-    file,
-    `${JSON.stringify(
-      [...locks, whole].sort((a, b) => a.scene - b.scene),
-      null,
-      2,
-    )}\n`,
-  );
+  if (locks.some((it) => it.scene === scene))
+    throw new Error(`Scene ${scene} is locked already`);
+  if (!DAY.test(yes))
+    throw new Error(`"${yes}" is no day of a yes, as 2026-12-30`);
+  const shown: ShownScene = JSON.parse(
+      readFileSync(shownFile(vault, scene), "utf8"),
+    ),
+    lock: SceneLock = { ...shown, yes },
+    faults = lockFaults(lock, vault, lock.plan);
+  if (faults.length) throw new Error(faults.join("\n"));
+  writeFileSync(file, told([...locks, lock].sort((a, b) => a.scene - b.scene)));
+  return lock;
 }
 
 /** What is wrong with a locked scene, if anything. */
@@ -62,7 +75,7 @@ export function lockFaults(lock: SceneLock, vault: string, plan: string) {
     faults: string[] = [];
   if (!existsSync(video)) faults.push(`${video} is missing`);
   else if (sha256(readFileSync(video)) !== lock.sha256)
-    faults.push(`${video} is not the video the owner said yes to`);
+    faults.push(`${video} is not the video that was shown`);
   if (plan !== lock.plan)
     faults.push("its shots, lines or sounds were changed after the yes");
   return faults.map((it) => `Scene ${lock.scene}: ${it}`);

@@ -15,6 +15,7 @@ import { createFlourSkirt } from "../kitchen/flour-skirt";
 import { createHeelWake } from "../kitchen/heel-wake";
 import { createFlourDrift } from "../kitchen/flour-drift";
 import { createHeelRidge } from "../kitchen/heel-ridge";
+import { createPushTrack } from "../kitchen/push-track";
 import { createPoof } from "../kitchen/poof";
 import { once } from "../once";
 import { createKitchenStage } from "../kitchen-stage";
@@ -41,6 +42,7 @@ const theThings = once(async () => ({
   ...{
     wake: createHeelWake(),
     ridge: createHeelRidge(),
+    pushTrack: createPushTrack(),
     drift: createFlourDrift(),
     poof: createPoof(),
   },

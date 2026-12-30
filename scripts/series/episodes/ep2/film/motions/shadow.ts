@@ -4,13 +4,11 @@ import { TAILS } from "../../../../engine/tail-poses";
 import { bump, ease, mix, swings } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { bows, tilts } from "../../cast/leaning";
-import { BENCH } from "../../kitchen-map";
+import { BENCH, CAKE } from "../../kitchen-map";
 import { CINDRAKE_LINES } from "../../cast/cindrake-poses";
 import { poseIn } from "../../cast/line-pose";
-import { withBag } from "../../cast/with-bag";
 import { dimmed, lampsOut } from "../../kitchen/evening";
-import { LINKED } from "../../shots/linked";
-import { BAG_DOWN, putDown } from "../../shots/shadow";
+import { putDown } from "../../shots/shadow";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, walks } from "../moves";
 
@@ -27,18 +25,15 @@ const armUp = (t: number) => {
 /** The shadow is so many times as big after each. */
 const GROWS = [2.3, 2.6, 2.9, 3.25] as const;
 /** Pyranda puts its bag down, and has them both by what it can get. */
-const PUTS_DOWN = { from: 0.3, stands: 0.52 } as const;
+const PUTS_DOWN = { from: 0.12, stands: 0.42 } as const;
 const LINKS = { voltkit: 0.55, mossloth: 0.65 } as const;
 /** Mossloth is pulled in by the paw. */
 const PULLED = { from: 0.42, to: 0.75, far: 0.42 } as const;
 /** Until here Voltkit still has its grin. */
 const GRINS = 0.2;
-const HOLDS_IT = {
-  facing: "down",
-  mood: "worried",
-  arms: both(FRONT.hangs),
-} as const;
-const HANGS = FRONT.hangs,
+const HOLDS_IT = { facing: "down", mood: "worried" } as const;
+const HUGS = FRONT.belly,
+  HANGS = FRONT.hangs,
   OUT = FRONT.out;
 const chops: Motion = {
   who({ t }, still) {
@@ -59,7 +54,10 @@ const chops: Motion = {
         };
     const claws = posesOf("mossloth").front.hangs,
       comes = 1 - ease(t, PULLED.from, PULLED.to),
-      stoops = bump(t, PUTS_DOWN.from - 0.1, PUTS_DOWN.stands + 0.2);
+      stands = t >= PUTS_DOWN.stands,
+      letsGo = ease(t, PUTS_DOWN.stands, PUTS_DOWN.stands + 0.16),
+      // (Up again as it stands: else its nuts are before a mouth.)
+      stoops = bump(t, PUTS_DOWN.from, PUTS_DOWN.stands);
     return {
       cindrake: {
         arms: both(FRONT.hip, {
@@ -81,19 +79,21 @@ const chops: Motion = {
       pyranda: {
         arms: both(
           {
-            upper: mix(HANGS.upper, OUT.upper, first),
-            fore: mix(HANGS.fore, OUT.fore, first),
+            // (From round the bag down to its side, and only then out.)
+            upper: mix(mix(HUGS.upper, HANGS.upper, letsGo), OUT.upper, first),
+            fore: mix(mix(HUGS.fore, HANGS.fore, letsGo), OUT.fore, first),
           },
           {
-            upper: mix(HANGS.upper, OUT.upper, second),
-            fore: mix(HANGS.fore, OUT.fore, second),
+            upper: mix(mix(HUGS.upper, HANGS.upper, letsGo), OUT.upper, second),
+            fore: mix(mix(HUGS.fore, HANGS.fore, letsGo), OUT.fore, second),
           },
         ),
         act(s) {
           shrinks(1.3)(s);
-          s.squash(1 + 0.08 * stoops, 1 - 0.14 * stoops);
+          s.squash(1 + 0.02 * stoops, 1 - 0.045 * stoops);
         },
-        ...(t < PUTS_DOWN.from ? withBag(HOLDS_IT) : {}),
+        // (Both paws are round it until it stands: its foot is by theirs already.)
+        ...(stands ? {} : { ...HOLDS_IT, bag: true, arms: undefined }),
       },
       mossloth: {
         at: { ...at, x: at.x + PULLED.far * comes },
@@ -108,24 +108,14 @@ const chops: Motion = {
       },
     };
   },
-  scene({ t }, _, ready) {
-    const k = ease(t, PUTS_DOWN.from, PUTS_DOWN.stands);
-    return {
-      things:
-        t < PUTS_DOWN.from
-          ? []
-          : putDown(ready, {
-              x: mix(LINKED.pyranda, BAG_DOWN.x, k),
-              y: mix(2.3, BAG_DOWN.y, k),
-              up: 0.12 * k * (1 - k),
-            }),
-    };
-  },
+  scene: ({ t }, _, ready) => ({
+    things: t < PUTS_DOWN.stands ? [] : putDown(ready),
+  }),
   faces: { voltkit: [{ mood: "normal" }] },
 };
 
 /** From the corner of its eye, over its shoulder, and ahead again. */
-const PEEPS = { from: 0.12, to: 0.34 } as const;
+const PEEPS = { from: 0.16, to: 0.5 } as const;
 const whispers: Motion = {
   who: ({ t }) => ({
     voltkit: {
@@ -154,8 +144,13 @@ const squints: Motion = {
 };
 
 /** The shadow shrinks, and slips in behind the cake before its owner is out. */
-const SHRINKS = 0.8,
-  SLIPS_IN = 0.6;
+const SHRINKS = 0.52,
+  SLIPS_IN = 0.36;
+/** Behind the cake until the whole of it is past the cake's edge, its tail's
+ *  end last, at so far along; only then does it come forward: before, the cake
+ *  would be behind it from one picture to the next. */
+const PAST_THE_CAKE = CAKE.x + CAKE.wide / 2 + 0.44,
+  BEHIND_THE_CAKE = [-0.12, CAKE.y - 0.1] as const;
 /** The shadow is small all at once, and out comes who threw it. */
 const marchesOut: Motion = {
   who({ t }, still) {
@@ -188,15 +183,20 @@ const marchesOut: Motion = {
         "cindrake",
         {
           ...{ from: -0.1, to: at.x, facing: "right" },
-          ...{ start: SHRINKS - 0.05, end: 1.45, ramp: 0.12 },
+          ...{ start: SHRINKS - 0.05, end: 1.3, ramp: 0.12 },
         },
         t,
       ),
-      forward = ease(along, 0.3, at.x);
+      aside = ease(along, 0.3, PAST_THE_CAKE),
+      forward = ease(along, PAST_THE_CAKE, at.x);
     return {
       cindrake: {
         ...{ legs, act },
-        at: { ...at, x: along, y: mix(-0.12, at.y, forward) },
+        at: {
+          ...at,
+          x: along,
+          y: mix(mix(...BEHIND_THE_CAKE, aside), at.y, forward),
+        },
       },
     };
   },
@@ -210,7 +210,7 @@ const marchesOut: Motion = {
   }),
   faces: { cindrake: [{ mood: "determined" }] },
 };
-const LAMPS_BACK = 0.9;
+const LAMPS_BACK = 0.75;
 
 /** So long it is still turned to the door, as it came. */
 const TURNS_TO_US = 0.12;

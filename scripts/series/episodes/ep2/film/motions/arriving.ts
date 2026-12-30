@@ -1,13 +1,16 @@
 /** How they come in: shots 4 to 9. */
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
 import { ANKLE_FLAT, HIPS, type LegPose } from "../../../../engine/legs";
-import { TAILS } from "../../../../engine/tail-poses";
+import { tailBetween } from "../../../../engine/tail-moves";
+import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, ease } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { bows, tilts } from "../../cast/leaning";
+import { HAS_THE_TAIL } from "../../cast/pyranda-poses";
 import { floor } from "../../kitchen-map";
 import { lampsOut } from "../../kitchen/evening";
 import { theShot } from "../../plan/timed";
+import { HELD_APART, HELD_TAIL } from "../../shots/linked";
 import { linesIn } from "../lines";
 import { momentAt } from "../moment";
 import type { Motion } from "../motion";
@@ -149,7 +152,7 @@ const takesTheTail: Motion = {
               ? arm("armL", SIDE.farHangs)
               : arm("armR", FRONT.hangs),
           ],
-          bagCloser: undefined,
+          ...{ bagCloser: undefined, bagLower: undefined },
         },
       };
     return {
@@ -177,6 +180,8 @@ const ROUND = 0.3;
  *  Pyranda stops and turns to us; Voltkit walks on. */
 /** In the pause between the two lines. */
 const STOPS_DEAD = 1.4;
+/** Until then it has Voltkit by the tail, which slips out and swings to rest. */
+const SLIPS_OUT = { from: STOPS_DEAD - 0.06, over: 0.3 } as const;
 const theTwo: Motion = {
   who(m, still) {
     const { t, lasts } = m,
@@ -209,13 +214,20 @@ const theTwo: Motion = {
       voltkit: {
         ...{ at: floor(strolls.along, 2.2), legs: strolls.legs },
         ...{ act: strolls.act, box: onItsHead(-5 + 3 * rocks(t)) },
+        tail: tailBetween(
+          HELD_TAIL,
+          tailOf("voltkit", "rests"),
+          ease(t, SLIPS_OUT.from, SLIPS_OUT.from + SLIPS_OUT.over),
+        ),
       },
       pyranda:
         t < halts
           ? {
-              ...{ anew: true, facing: "left", at: floor(goes.along, 2.25) },
+              ...{ anew: true, facing: "left", ...HAS_THE_TAIL },
+              // (Drawn along by it: no nearer and no further.)
+              at: floor(strolls.along + HELD_APART, 2.25),
               ...{ gaze: undefined, mouth: "own", tail: TAILS.low },
-              ...{ arms: [arm("armL", SIDE.farHangs)], turned: undefined },
+              turned: undefined,
               ...{ legs: goes.legs, act: goes.act },
             }
           : {
