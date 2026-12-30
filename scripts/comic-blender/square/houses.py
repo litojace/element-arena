@@ -115,7 +115,7 @@ def window(s, o, u, z, open_, y, wide=0.17, tall=0.25):
 
 def build(o, awake):
     """The house on z = 0, its front at -deep / 2."""
-    s = kit.Shape(f"house{o.seed}{'' if awake else '-asleep'}", o.seed)
+    s = kit.Shape(f"house{o.seed}", o.seed)  # one name for both, so that they get the same stones
     w, d, y = o.wide, o.deep, -o.deep / 2
     # behind the stones: mortar, the doorway left out of the front
     reach = DOOR_HALF + 0.07

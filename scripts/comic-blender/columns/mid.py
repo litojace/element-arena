@@ -11,7 +11,7 @@ import numpy as np
 from kinds import LITTLE, THING
 from vale import props
 
-from standing import Place, lay_ground, pebbles, pine_half, small_woods, sow
+from standing import Place, lay_ground, pebbles, pine_half, small_woods, sow, under_the_cast
 from stonework import column, ivy, paving
 from trails_end.ground import END
 
@@ -61,14 +61,14 @@ def plant(p):
     small_woods(p, [(u, pine_half(PANEL, a, k)) for u, a, k in pines] + [(u, 40) for u, *_ in FAR_ROW], CAST)
     for i, (u, away, k) in enumerate(((560, 11.0, 0.8), (150, 10.5, 1.0), (1030, 12.5, 0.8), (2660, 12.0, 0.9), (3110, 10.2, 1.0), (3460, 11.5, 0.8), (1700, 29, 1.6), (2060, 24, 1.3))):
         p.stand(props.bush, i % 3 + 1, u, away, k, float(r.uniform(-3, 3)))
-    for i, (u, away, k) in enumerate(((955, 6.3, 0.34), (2700, 6.0, 0.36), (640, 7.7, 0.40), (3020, 7.7, 0.46), (1230, 9.6, 0.4), (2420, 9.4, 0.4))):
+    for i, (u, away, k) in enumerate(((420, 9.9, 0.36), (3250, 9.8, 0.38), (640, 7.7, 0.40), (3020, 7.7, 0.46), (1230, 9.6, 0.4), (2420, 9.4, 0.4))):
         p.stand(props.rock, i % 5 + 1, u, away, k, float(r.uniform(-0.9, 0.9)))
     for i in range(170):  # flowers in drifts, off the way
         if i % 9 == 0:
             cu, ca = float(r.uniform(0, 3600)), float(r.uniform(5.0, 16))
         u, away = cu + float(r.normal(0, 110)), ca + float(r.normal(0, 0.35))
         x, y = p.camera.spot(u, away)
-        if away < 4.9 or p.ground.Lie([[x]], [[y]]).gap[0, 0] < 0.2:
+        if away < 4.9 or under_the_cast(u, away) or p.ground.Lie([[x]], [[y]]).gap[0, 0] < 0.2:
             continue
         p.stand(props.flowers, i % 4 + 1, u, away, float(r.uniform(0.34, 0.6)), float(r.uniform(-0.5, 0.5)), LITTLE)
 

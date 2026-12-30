@@ -13,6 +13,17 @@ from .parts import flat_foot, tufts
 AWAY = 7.9
 
 
+RAISED = 0.16  # how much longer its pole is than the trail map's
+
+
+def on_a_longer_pole(mesh):
+    """All of it above the struts, lifted: its face is at the cast's height."""
+    for v in mesh.vertices:
+        if v.co.z > 0.2:
+            v.co.z += RAISED
+    return mesh
+
+
 def face(s):
     """Two crossed stitches for eyes and a stitched smile, on the sack."""
     at = lambda x, z: (x, -math.sqrt(max(0.0, 0.112 ** 2 - x * x - ((z - 0.935) / 1.05) ** 2)) - 0.004, z)
@@ -39,11 +50,11 @@ def mound(x0, y0):
 
 def build(camera, look_only=False):
     x0, y0 = camera.spot(1800, AWAY)
-    kit.stand(flat_foot(props.dummy(1)), (x0, y0, 0), index=THING)
+    kit.stand(on_a_longer_pole(flat_foot(props.dummy(1))), (x0, y0, 0), index=THING)
     mound(x0, y0)
     s = kit.Shape("dummy-face", 2)
     face(s)
-    kit.stand(s.mesh(), (x0, y0, 0), index=THING)
+    kit.stand(s.mesh(), (x0, y0, RAISED), index=THING)
     model.sun()
     model.sky()
     return camera

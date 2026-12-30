@@ -47,6 +47,12 @@ class Place:
         return kit.stand(self.mesh(make, seed), (x, y, z - sink), size, turn, index, mirror)
 
 
+def under_the_cast(unit, away):
+    """Whether a low thing here (flowers) would lie in front of somebody's
+    feet, yet be drawn behind them. Nearer than that, it is all below them."""
+    return 640 < unit < 2960 and 5.6 < away < 8.0
+
+
 def pine_half(camera, away, size):
     """How far a pine's lowest boughs reach to each side, across the picture."""
     return 0.44 * size * camera.focal / away
