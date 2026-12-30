@@ -1,5 +1,5 @@
 import { CHARACTERS } from "@arena/shared";
-import { skillArt } from "./skill-art";
+import { skillTile } from "./skill-tiles";
 // Each combat icon is drawn for its exact ability, rather than guessed from keywords.
 const electric = "#ffe17b",
   fire = "#ffa16b",
@@ -307,10 +307,10 @@ const ownGlyphs: Record<string, [string, string]> = {
 for (const [name, [element, art]] of Object.entries(ownGlyphs))
   abilityArtwork[name] = { color: elementColors[element], art };
 export function abilityIcon(name: string) {
-  // Champion moves have an illustrated scene (skill-art.ts); generic glyphs
+  // A champion's move is a painted tile (skill-tiles.ts); generic glyphs
   // (Jump, Attack, …) keep the line icons below.
-  const illustrated = skillArt(name);
-  if (illustrated) return illustrated;
+  const tile = skillTile(name);
+  if (tile) return tile;
   const design = abilityArtwork[name];
   const color =
     design?.color ??

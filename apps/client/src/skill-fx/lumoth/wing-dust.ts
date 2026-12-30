@@ -79,7 +79,7 @@ function moth(g: G, pr: Projectile, now: number) {
   body(layer, pr.x, pr.y, way, look);
 }
 /** Its body along its flight, gold and furry. */
-function body(g: G, x: number, y: number, way: number, look: WingLook) {
+export function body(g: G, x: number, y: number, way: number, look: WingLook) {
   const [cos, sin] = [Math.cos(way), Math.sin(way)];
   for (const [wide, tone] of [
     [6.4, look.ink],

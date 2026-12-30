@@ -1,3 +1,5 @@
+import { SKILL_ACTIONS } from "../controls";
+import { riteChoiceScreen, ritesHeld } from "./pvp-rites";
 import {
   arenaInfo,
   CHARACTERS,
@@ -22,6 +24,7 @@ import { menuIcon } from "../menu-icons";
 import { fullscreenLandscape } from "../orientation";
 import {
   fillLiveCountdown,
+  fillLiveNumber,
   fillLiveSeconds,
   LIVE_COUNTDOWN,
   LIVE_SECONDS,
@@ -66,7 +69,7 @@ let $!: Deps["$"],
   teamTakesRound!: Deps["teamTakesRound"],
   isTeams!: Deps["isTeams"],
   isFfa!: Deps["isFfa"],
-  riteMarkup!: Deps["riteMarkup"],
+  keyText!: Deps["keyText"],
   briefKeys!: Deps["briefKeys"],
   vsReveal!: Deps["vsReveal"],
   syncRevealFlip!: Deps["syncRevealFlip"],
@@ -89,7 +92,7 @@ export function bindMatchOverlays(deps: Deps, redraw: () => void) {
     teamTakesRound,
     isTeams,
     isFfa,
-    riteMarkup,
+    keyText,
     briefKeys,
     vsReveal,
     syncRevealFlip,
@@ -101,6 +104,21 @@ export function bindMatchOverlays(deps: Deps, redraw: () => void) {
     renderPvpSpectator,
     accountsUI,
   } = deps);
+}
+
+/** Who took the round that just ended, as markup. */
+function roundResult(me: Fighter) {
+  const { roundWinner, roundWinnerTeam, players } = state!;
+  if (isTeams())
+    return roundWinnerTeam === null || roundWinnerTeam === undefined
+      ? t("match.round.drawn")
+      : roundWinnerTeam === teamOf(me)
+        ? t("match.round.yourTeam")
+        : teamTakesRound(roundWinnerTeam);
+  const winner = players.find((p) => p.id === roundWinner);
+  return winner
+    ? t("match.round.won", { name: escape(winner.name) })
+    : t("match.round.drawn");
 }
 
 /** The overlay for this snapshot: renderBattle's last step (battle-hud.ts). */
@@ -135,6 +153,9 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     state.phase === "playing" &&
     arenaLoading(state);
   const finished = state.phase === "finished" && !state.practice;
+  const roundBreak =
+    player && state.phase === "intermission" && !state.practice;
+  const riteChoice = roundBreak && !!me.riteOffer?.length;
   // Every mark at once (overlay.ts): what a raid left on the overlay goes.
   setOverlayMarks(overlay, {
     "is-reveal": player && state.phase === "briefing" && !state.practice,
@@ -142,7 +163,9 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     // The break between rounds and the results take the whole screen too,
     // as the Reveal and the countdown do (match-sheet.css): the match opens
     // and ends in the same style (owner, 22 Nov 2026).
-    "is-break": player && state.phase === "intermission" && !state.practice,
+    "is-break": roundBreak && !riteChoice,
+    // Picking a rite: the raid's whole-screen choice (pvp-rites.ts).
+    "is-rites": riteChoice,
     "is-results": finished,
     "is-practice-loading": practiceLoading,
   });
@@ -171,6 +194,25 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
   } else if (state.phase === "finished") {
     setHudHidden($("spectate"), true);
     renderMatchEnd(overlay, state, me);
+  } else if (riteChoice) {
+    setHudHidden($("spectate"), true);
+    overlay.style.pointerEvents = "auto";
+    // The same panel between snapshots: a pressed card stays pressed.
+    const panel = `${state.code}:${state.matchId ?? ""}:rites:${state.round}`;
+    setOverlayMarkup(
+      overlay,
+      riteChoiceScreen(
+        me,
+        roundResult(me),
+        touch.enabled ? [] : SKILL_ACTIONS.map(keyText),
+      ),
+      panel,
+      panel,
+    );
+    fillLiveNumber(overlay, state.remaining);
+    overlay
+      .querySelector(".raid-choice-timer")
+      ?.classList.toggle("is-urgent", state.remaining <= 5);
   } else {
     setHudHidden($("spectate"), true);
     overlay.style.pointerEvents = "auto";
@@ -330,22 +372,12 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       details = t("match.countdown");
     }
     if (state.phase === "intermission") {
-      heading = isTeams()
-        ? state.roundWinnerTeam === null || state.roundWinnerTeam === undefined
-          ? t("match.round.drawn")
-          : state.roundWinnerTeam === teamOf(me)
-            ? t("match.round.yourTeam")
-            : teamTakesRound(state.roundWinnerTeam)
-        : state.roundWinner
-          ? t("match.round.won", {
-              name: escape(
-                state.players.find((p) => p.id === state!.roundWinner)!.name,
-              ),
-            })
-          : t("match.round.drawn");
-      const rites = riteMarkup(me, Math.ceil(state.remaining));
-      details = rites.body;
-      actions = rites.actions;
+      heading = roundResult(me);
+      details = ritesHeld(
+        me,
+        state.players,
+        !!state.mutators?.includes("random"),
+      );
       eyebrow = t("match.round.eyebrow", {
         n: state.round,
         arena: escape(arenaName(state.arena)),
@@ -357,10 +389,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
         : t("match.paused.opponent");
       details = t("match.paused.grace", { seconds: LIVE_SECONDS });
     }
-    const sheet =
-      state.phase === "intermission"
-        ? ` round-break${actions ? " has-rites" : ""}`
-        : "";
+    const sheet = state.phase === "intermission" ? " round-break" : "";
     const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? ` match-reveal${state.story ? " is-story" : ""}` : ""}${sheet}">${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
     // Preserve the pressed button and native scrolling between snapshots.
     // The arena finishing loading starts the Reveal's scroll afresh, but it

@@ -389,7 +389,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.voltkit-tailwind": "顺风",
   "skills.rite.voltkit-tailwind.text": "静电滑翔冷却 12s → 8s。",
   "skills.rite.voltkit-high-voltage": "高压",
-  "skills.rite.voltkit-high-voltage.text": "避雷针的连线伤害 11，原本 8。",
+  "skills.rite.voltkit-high-voltage.text": "避雷针的连线伤害 11，原本 10。",
   "skills.rite.cindrake-long-breath": "长喷",
   "skills.rite.cindrake-long-breath.text": "焰冠喷发持续 0.7s，原本 0.5s。",
   "skills.rite.cindrake-wide-eruption": "大范围喷发",

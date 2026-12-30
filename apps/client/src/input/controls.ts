@@ -2,8 +2,6 @@ import {
   type CharacterId,
   type CHARACTERS,
   type Fighter,
-  RITE_BY_ID,
-  RITE_RULES,
   ULT_SLOT,
 } from "../../../../packages/shared/src/index";
 import { myId, state } from "../app/app-state";
@@ -23,15 +21,7 @@ import {
 } from "../controls";
 import { firstPad, PAD_LABELS, type PadAction, readPad } from "../gamepad";
 import { t } from "../i18n";
-import { LIVE_SECONDS } from "../overlay";
-import {
-  RITE_EFFECTS,
-  riteEffect,
-  riteEffectLabel,
-  riteIcon,
-} from "../rite-icons";
 import { showSettings } from "../settings/settings";
-import { riteName, riteText } from "../skill-words";
 import { TargetLock } from "../target-lock";
 import type { InputDeps as Deps } from "../main";
 
@@ -195,55 +185,6 @@ export function chooseRite(id: string, pressedAt?: number) {
     ritePending = "";
     if (!reply.ok && reply.error) toast(reply.error, "error");
   });
-}
-/** Between rounds: the rite choice, or what you and your rivals picked. */
-/**
- * Seconds that tick down on an overlay card. The card's markup must stay the
- * same from one second to the next (rebuilding it restarts its pop-in
- * animation, which flickers), so the number lives in this slot and is filled
- * in after the card is drawn (see fillLiveSeconds).
- */
-export function riteMarkup(me: Fighter, _seconds: number) {
-  const timer = t("match.nextRound", { seconds: LIVE_SECONDS });
-  const chips = (p: Fighter) =>
-    (p.rites ?? [])
-      .map((id) => RITE_BY_ID[id])
-      .filter(Boolean)
-      .map(
-        (r) =>
-          `<span class="rite-chip ${r.tier}" style="--effect:${RITE_EFFECTS[riteEffect(r)].color}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
-      )
-      .join("");
-  const offer = me.riteOffer;
-  if (offer?.length) {
-    const comeback = offer.length > RITE_RULES.choices;
-    const cards = offer
-      .map((id) => RITE_BY_ID[id])
-      .map(
-        (r, i) =>
-          `<button class="rite-card ${r.tier}" data-rite="${r.id}" style="--effect:${RITE_EFFECTS[riteEffect(r)].color}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
-      )
-      .join("");
-    return {
-      body: `<p class="rite-intro">${comeback ? t("match.rite.chooseComeback") : t("match.rite.choose")}</p><p class="rite-timer">${t("match.rite.timer", { seconds: LIVE_SECONDS })}</p>${me.rites?.length ? `<div class="rite-owned">${chips(me)}</div>` : ""}`,
-      actions: `<div class="rite-choices" style="--rite-count:${offer.length}">${cards}</div>`,
-    };
-  }
-  const rivals = state!.players.filter((p) => p.id !== myId && p.rites?.length);
-  const roulette = state!.mutators?.includes("random")
-    ? `<p class="rite-intro">${t("match.rite.roulette")}</p>`
-    : "";
-  return {
-    body: `${roulette}${me.rites?.length ? `<div class="rite-owned"><em>${t("match.rite.yours")}</em>${chips(me)}</div>` : ""}${rivals
-      .map(
-        (p) =>
-          `<div class="rite-owned rival"><em>${escape(p.name)}</em>${chips(p)}</div>`,
-      )
-      .join(
-        "",
-      )}<p class="rite-timer">${state!.players.some((p) => p.riteOffer) ? t("match.rite.waiting", { seconds: LIVE_SECONDS }) : timer}</p>`,
-    actions: "",
-  };
 }
 export const heldAction = (action: Action) =>
   controlPrefs().bindings[action].some((code) => !!code && held.has(code));
