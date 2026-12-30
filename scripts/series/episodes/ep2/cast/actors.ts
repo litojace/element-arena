@@ -8,7 +8,7 @@ import type { CharacterId } from "@arena/shared";
 import { paintsAlone } from "../../../engine/alone";
 import { chinFault, raisedArmFault } from "../../../engine/build-rules";
 import { armOverScarf, scarfOverChin } from "../../../engine/measure-scarf";
-import { everyArm } from "../../../engine/every-arm";
+import { everyArm, holdsItsNut } from "../../../engine/every-arm";
 import { bendArm, type ArmPart, type ArmPose } from "../../../engine/arms";
 import type { FaceTable } from "../../../engine/faces";
 import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
@@ -147,6 +147,8 @@ function cutUnder({ canvas, c }: ReturnType<typeof newCanvas>, up: number) {
   c.clearRect(0, from, canvas.width, canvas.height - from);
 }
 const poseOf = ({
+  arms,
+  bag,
   facing,
   gaze,
   plain,
@@ -157,6 +159,7 @@ const poseOf = ({
   act = () => {},
   flame = 1,
 }: Actor): FigurePose => ({
+  empty: bag || !holdsItsNut({ arms }),
   ...{ facing, gaze, plain, afraid, only, mood, mouth },
   act(stage) {
     act(stage);

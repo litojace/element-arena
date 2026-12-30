@@ -27,6 +27,7 @@ import {
 } from "./frame-files";
 import { filmStamp } from "./film-stamp";
 import { locksIn } from "./scene-lock";
+import { eachOnce } from "./scene-video";
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -145,7 +146,10 @@ const heard = values.sound && there.length === shots.length;
 execFileSync("ffmpeg", [
   ...["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list],
   ...(heard ? ["-i", values.sound!] : []),
-  ...["-vf", "scale=720:-2:in_range=full:out_range=tv,format=yuv420p"],
+  ...[
+    "-vf",
+    `scale=720:-2:in_range=full:out_range=tv,format=yuv420p,${eachOnce(fps)}`,
+  ],
   ...["-r", String(fps), "-c:v", "libx264", "-crf", "21"],
   ...(heard ? ["-c:a", "aac", "-b:a", "160k"] : []),
   ...["-movflags", "+faststart", join(work, "cut.mp4")],
