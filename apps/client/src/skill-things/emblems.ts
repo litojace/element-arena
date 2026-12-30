@@ -3,10 +3,10 @@
  * the animal it is (owner, 29 Dec: "tượng trưng tướng thôi cho tinh tế").
  * Each is built of round forms joined into one outline round (0, 0).
  */
-import { lin, stroke } from "./paint";
+import { lin } from "./paint";
 
 /** A round form, `turn` degrees over. */
-const egg = (
+export const egg = (
   x: number,
   y: number,
   rx: number,
@@ -20,7 +20,7 @@ const egg = (
   return `M${x - ax!} ${y - ay!}A${rx} ${ry} ${turn} 0 1 ${x + ax!} ${y + ay!}A${rx} ${ry} ${turn} 0 1 ${x - ax!} ${y - ay!}Z`;
 };
 /** The same form on both sides. */
-const pair = (x: number, y: number, rx: number, ry: number, turn = 0) =>
+export const pair = (x: number, y: number, rx: number, ry: number, turn = 0) =>
   egg(x, y, rx, ry, turn) + egg(-x, y, rx, ry, -turn);
 
 /** Several forms as one silhouette: the outline first, then all of them. Every
@@ -55,28 +55,16 @@ export const SITTING_RABBIT =
   egg(-10.5, 11, 3, 2.8) +
   egg(6, 14.4, 5, 2.2);
 
-/** The skin between its paws, stretched square by the air. */
-const MEMBRANE =
-  "M6 -8Q15 -8 27 -13Q24 -2 19 11Q10 5 0 9Q-10 5 -19 11Q-24 -2 -27 -13Q-15 -8 -6 -8Z";
-/** Its flat, bushy tail, streaming behind. */
-const TAIL = "M3 6Q3 13 6.5 17Q8 24 1 27Q-6 24 -3.5 17Q-5 13 -2.5 6Z";
-/** Voltkit: a flying squirrel on the air, its four paws spread. */
+/** Voltkit: a flying squirrel gliding, seen from above, its head up (-y). The
+ * skin runs in one curve from wrist to ankle, the bushy tail streams behind. */
+const GLIDING_SQUIRREL =
+  "M0 -14C7 -14 10 -11 23 -11.500Q27 -11 25.500 -8C20 -1 18.500 6 19.500 13Q19.500 17 16 16C11 13 6 13 0 13C-6 13 -11 13 -16 16Q-19.500 17 -19.500 13C-18.500 6 -20 -1 -25.500 -8Q-27 -11 -23 -11.500C-10 -11 -7 -14 0 -14Z" +
+  "M3 11C3 17 9.500 22 9 30C8.500 37 3 41 -4 44C-3 39 -8 36 -8 29C-8 22 -3 18 -3 11Z" +
+  egg(0, -20, 7.4, 7.6) +
+  pair(6, -26, 3, 3.3, 20);
 export const glider = () =>
   sign(
-    TAIL +
-      MEMBRANE +
-      pair(26.5, -13, 2.6, 2) +
-      pair(18.8, 11, 2.2, 2.4) +
-      egg(0, 0, 5.6, 11) +
-      pair(4.6, -18, 2.3, 2.8, 24) +
-      egg(0, -13, 5.8, 5.4),
-    lin(["#fffdf0", "#fff0b0@45", "#ffcf5c"], [0, 0, 0, 1]),
+    GLIDING_SQUIRREL,
+    lin(["#fffbe8", "#fff0b0@45", "#ffd873"], [0, 0, 0.6, 1]),
     "#8a3f06",
-    // The edge of the skin against the body, and its eyes.
-    stroke(
-      "M7 -5Q14 -4 20 -8M7 3Q12 1 16 4M-7 -5Q-14 -4 -20 -8M-7 3Q-12 1 -16 4",
-      "#e09a2c",
-      1.1,
-    ) +
-      `<g fill="#4a230a"><circle cx="-2.400" cy="-13.500" r="1.100"/><circle cx="2.400" cy="-13.500" r="1.100"/></g>`,
   );

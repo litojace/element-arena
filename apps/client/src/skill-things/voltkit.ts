@@ -50,21 +50,6 @@ const STREAK =
   path("M0 -9L-62 0L0 9Z", lin(["#ffb52e/0", "#ffd65b/.95"], [0, 0, 1, 0])) +
   path("M0 -4L-50 0L0 4Z", lin(["#fff6c2/0", "#ffffff@80"], [0, 0, 1, 0]));
 
-/** The ring of static standing on end: its far side, or its near. */
-const ring = (front: boolean) =>
-  Array.from({ length: 14 }, (_, i) => {
-    const a = ((i + 0.5) / 14) * Math.PI * 2,
-      [across, near] = [Math.cos(a), Math.sin(a)];
-    if (near > 0 !== front) return "";
-    return at(
-      32 + across * 23,
-      50 + near * 7,
-      0,
-      0.34,
-      cut(0, 0, 90 + across * 22, i % 2 ? 38 : 28, 0.5),
-    );
-  }).join("");
-
 export const VOLTKIT: Record<string, Thing> = {
   // One bolt, cut like a gem, two sparks shed from it.
   "Spark Dart": {
@@ -155,19 +140,21 @@ export const VOLTKIT: Record<string, Thing> = {
         ),
       ),
   },
-  // A glider over the ring of static that threw it up.
+  // A flying squirrel on the glide, sparks of its take-off behind it.
   "Static Glide": {
     el: "electric",
+    size: 0.92,
     scene: () =>
       evening("#a99bff", 50, 8, 0.7) +
       `<circle cx="50" cy="12" r="6.500" fill="${rad(["#fdf6ff", "#cfc4ff"])}" opacity=".75"/>` +
       cloudBank(48, "#6a5fc4", "#2c2570") +
       cloudBank(56, "#3b338a", "#17113f"),
     draw: () =>
-      glow(32, 50, 26, "#ffd65b", 0.4, 11) +
-      ring(false) +
-      at(32, 28, -10, 0.87, glider()) +
-      ring(true),
+      glow(36, 30, 26, "#ffd65b", 0.3) +
+      cut(9, 33, 20, 10) +
+      cut(9, 46, -30, 10) +
+      cut(36, 56, -62, 10) +
+      at(35, 28, 38, 0.76, glider()),
   },
   // The cloud he calls, three bolts out of its lit belly.
   Thunderstorm: {

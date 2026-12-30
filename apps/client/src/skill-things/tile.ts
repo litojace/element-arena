@@ -2,17 +2,43 @@
 import { ASTRABUN } from "./astrabun";
 import { AURALYNX } from "./auralynx";
 import { CINDRAKE } from "./cindrake";
-import { at, type Thing } from "./kit";
-import { VIGNETTE, defsFor } from "./paint";
+import { COILEMUR } from "./coilemur";
+import { DUSKVEIL } from "./duskveil";
+import { GLACELLE } from "./glacelle";
+import { HALCYRA } from "./halcyra";
+import { LUMOTH } from "./lumoth";
+import { MOSSLOTH } from "./mossloth";
+import { MYSTOWL } from "./mystowl";
+import { PANGROVE } from "./pangrove";
+import { PYRANDA } from "./pyranda";
+import { SHADOPUS } from "./shadopus";
+import { SUNBARA } from "./sunbara";
+import { TERRADON } from "./terradon";
 import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
+import { WOMBOLDER } from "./wombolder";
+import { at, type Thing } from "./kit";
+import { VIGNETTE, defsFor } from "./paint";
 
 export const SKILL_THINGS: Record<string, Thing> = {
-  ...VOLTKIT,
-  ...CINDRAKE,
-  ...TIDEFIN,
-  ...AURALYNX,
   ...ASTRABUN,
+  ...AURALYNX,
+  ...CINDRAKE,
+  ...COILEMUR,
+  ...DUSKVEIL,
+  ...GLACELLE,
+  ...HALCYRA,
+  ...LUMOTH,
+  ...MOSSLOTH,
+  ...MYSTOWL,
+  ...PANGROVE,
+  ...PYRANDA,
+  ...SHADOPUS,
+  ...SUNBARA,
+  ...TERRADON,
+  ...TIDEFIN,
+  ...VOLTKIT,
+  ...WOMBOLDER,
 };
 
 /** The tile's picture, by the skill's English name. */

@@ -1,13 +1,12 @@
 /** Astrabun's skills, each the thing its fight draws (skill-fx/astrabun). */
 import { CHARACTERS } from "@arena/shared";
-import { lump, splat, stretch } from "../skill-fx/astrabun/dough";
-import { blob } from "../skill-fx/astrabun/sticky-mochi";
+import { doughTones } from "../skill-fx/astrabun/dough";
 import { newMoon } from "../skill-fx/astrabun/moon-hop";
 import { moonBall } from "../ultimate-fx/full-moon";
-import { LEAPING_RABBIT, SITTING_RABBIT, sign } from "./emblems";
-import { fought } from "./fight-pen";
+import { LEAPING_RABBIT, SITTING_RABBIT, egg, sign } from "./emblems";
+import { fought, hex } from "./fight-pen";
 import { INK, at, footShadow, ink, line, puff, shape, type Thing } from "./kit";
-import { contact, far, glow, lin, sky } from "./paint";
+import { contact, far, glow, lin, path, sky } from "./paint";
 
 const FLOUR = "#fffaf2",
   DOUGH_SHADE = "#dcc4e6",
@@ -49,6 +48,21 @@ const HERE = { x: 0, y: 0 };
 const DOUGH_EDGE = "#5b3a72",
   MOON_INK = "#4a2b60";
 const WHITE = lin(["#ffffff", "#fff8f2@55", "#dcc6ec"], [0.3, 0, 0.5, 1]);
+
+/** The fight's own dough (skill-fx/astrabun/dough.ts). */
+const dough = doughTones(COLOR);
+const tone = { shade: hex(dough.shade), top: hex(dough.top) };
+const CAKE = egg(32, 19, 15.5, 13);
+const PUDDLE = egg(32, 51, 25, 6) + egg(14, 50, 8, 4.4) + egg(49, 53, 9, 4);
+const STRINGS =
+  "M19 24L28 29C25 37 23 43 25 51H9C16 44 19 35 19 24Z" +
+  "M28.500 28H35.500C34.500 36 35 42 39 51H25C29 42 29.500 36 28.500 28Z" +
+  "M36 29L45 24C45 35 48 44 55 51H39C41 43 39 37 36 29Z";
+/** The light down the left of each string. */
+const STRINGS_LIT =
+  "M20.500 27L23.500 29C22 37 20 43 19 50H13C18 43 20.500 36 20.500 27Z" +
+  "M30 29H32.500C32 37 32 43 33 50H28C30.500 42 30.500 36 30 29Z" +
+  "M40 28.500L42 27.500C42.500 36 45 44 48.500 50H44C43.500 42 42 36 40 28.500Z";
 
 export const ASTRABUN: Record<string, Thing> = {
   // The mallet swung down, its flour still hanging in the air.
@@ -117,19 +131,20 @@ export const ASTRABUN: Record<string, Thing> = {
     scene: () =>
       `<path d="M0 54H64V64H0Z" fill="#8a5638"/><path d="M0 54H64" stroke="#e9bd88" stroke-width="1.600"/><path d="M0 60H64" stroke="#5b3522" stroke-width="1.200"/><path d="M0 44Q14 20 32 18Q50 20 64 44" fill="none" stroke="#ffd3f1" stroke-width="1.200" opacity=".35"/>`,
   },
-  // The rice cake flung, still holding on to the splat it is pulled from.
+  // A round rice cake lifting off, held back by the strings of its own dough.
   "Sticky Mochi": {
     el: "psychic",
     draw: () =>
-      contact(24, 52, 20, 5) +
-      fought(DOUGH_EDGE, (g) => {
-        stretch(g, { x: 17, y: 46 }, { x: 32, y: 30 }, 3.4, COLOR, 1);
-        stretch(g, { x: 29, y: 47 }, { x: 40, y: 32 }, 4, COLOR, 1);
-        splat(g, { x: 23, y: 49 }, 19, COLOR, 1, 4, 0.999);
-        blob(g, { x: 40, y: 23 }, 14, 2.3, 0.02, 4, 3, COLOR);
-        lump(g, { x: 50, y: 49 }, 3, 3, COLOR, 1);
-        lump(g, { x: 12, y: 32 }, 2.2, 2.4, COLOR, 1);
-      }),
+      contact(32, 54, 28, 5) +
+      sign(
+        CAKE + STRINGS + PUDDLE,
+        tone.shade,
+        DOUGH_EDGE,
+        path(
+          egg(29.5, 16.5, 11, 9) + STRINGS_LIT + egg(30, 50, 20, 3.6),
+          tone.top,
+        ),
+      ),
     scene: () =>
       night(12, 4, 0.75) +
       far("M-2 40Q32 34 66 40V66H-2Z", "#9a5598", "#3a1a50") +

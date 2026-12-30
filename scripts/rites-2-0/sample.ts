@@ -49,8 +49,8 @@ function dressPvp(overlay: HTMLElement) {
     overlay.querySelectorAll<HTMLElement>("[data-rite]"),
     (card) => card.dataset.rite!,
   );
-  // One rite needs words beside its figure: then all three have them, so
-  // their lines stand level.
+  // One rite needs words beside its figure: then all three keep room for them,
+  // so that their figures stand level.
   const wordy = ids.some(
     (id) => !riteChange(RITE_BY_ID[id], (value) => number.format(value))?.whole,
   );
@@ -66,7 +66,8 @@ function dressPvp(overlay: HTMLElement) {
       of: `${skillName(ability)} · ${riteEffectLabel(effect)}`,
       badge: `<svg viewBox="0 0 16 16">${RITE_EFFECTS[effect].glyph}</svg>`,
       figure: change,
-      text: wordy ? riteText(rite) : undefined,
+      // The figure already says all of a whole change.
+      text: wordy && !change?.whole ? riteText(rite) : undefined,
       ribbon: rite.tier === "major" ? "Phù chú lớn" : undefined,
     };
   });

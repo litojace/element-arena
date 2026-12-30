@@ -13,7 +13,7 @@ interface Place {
   x: number;
   y: number;
 }
-const hex = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
+export const hex = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
 const n = (value: number) => Number(value.toFixed(2));
 
 /** The near-black the effects outline with: a tile's outline is the thing's
@@ -125,6 +125,61 @@ class FightPen {
   }
   fillCircle(x: number, y: number, r: number) {
     return this.fillEllipse(x, y, r * 2, r * 2);
+  }
+  strokeCircle(x: number, y: number, r: number) {
+    return this.strokeEllipse(x, y, r * 2, r * 2);
+  }
+  fillRect(x: number, y: number, wide: number, high: number) {
+    return this.fillPoints([
+      { x, y },
+      { x: x + wide, y },
+      { x: x + wide, y: y + high },
+      { x, y: y + high },
+    ]);
+  }
+  /** A path laid step by step, as Phaser keeps one between begin and stroke. */
+  private laid: Place[] = [];
+  private shut = false;
+  beginPath() {
+    this.laid = [];
+    this.shut = false;
+    return this;
+  }
+  moveTo(x: number, y: number) {
+    this.laid = [{ x, y }];
+    return this;
+  }
+  lineTo(x: number, y: number) {
+    this.laid.push({ x, y });
+    return this;
+  }
+  arc(x: number, y: number, r: number, from: number, to: number, back = false) {
+    const turn = Math.PI * 2;
+    let sweep = to - from;
+    if (Math.abs(sweep) < turn)
+      sweep = back
+        ? -(((-sweep % turn) + turn) % turn)
+        : ((sweep % turn) + turn) % turn;
+    for (let i = 0; i <= 32; i++) {
+      const a = from + (sweep * i) / 32;
+      this.laid.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r });
+    }
+    return this;
+  }
+  slice(...[x, y, r, from, to, back]: Parameters<FightPen["arc"]>) {
+    return this.moveTo(x, y).arc(x, y, r, from, to, back).closePath();
+  }
+  closePath() {
+    this.shut = true;
+    return this;
+  }
+  strokePath() {
+    return this.add(
+      `<path d="${this.outline(this.laid, this.shut)}" ${this.pen}/>`,
+    );
+  }
+  fillPath() {
+    return this.fillPoints(this.laid);
   }
 }
 
