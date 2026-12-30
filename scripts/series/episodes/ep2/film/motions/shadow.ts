@@ -10,7 +10,7 @@ import { poseIn } from "../../cast/line-pose";
 import { dimmed, lampsOut } from "../../kitchen/evening";
 import { putDown } from "../../shots/shadow";
 import type { Motion } from "../motion";
-import { armsThrough, wavers, walks } from "../moves";
+import { armsThrough, walks, wavers, winksAt } from "../moves";
 import { sideSteps } from "../side-steps";
 
 /** When what it swings comes down. */
@@ -149,23 +149,38 @@ const whispers: Motion = {
   faces: { voltkit: [{ mood: "worried", gaze: "up-left" }] },
 };
 
-/** It turns to the wall, slowly, and it knows. */
+/** It turns to the wall, slowly and behind a blink, and it knows. */
 const TURNS_TO_IT = 0.22;
+/** Its nose is long from the side: so much farther off, clear of a cheek. */
+const NOSE_ROOM = 0.014;
+const shutsToTurn = (t: number) => winksAt(t, [TURNS_TO_IT]);
 const squints: Motion = {
-  who: ({ t }) => ({
+  who: ({ t }, still) => ({
     mossloth:
       t < TURNS_TO_IT
         ? {
             ...{ anew: true, facing: "down", mouth: "shut" },
             arms: both(OUT, posesOf("mossloth").front.hangs),
-            act: (s) => tilts(s, -9 * ease(t, 0.02, TURNS_TO_IT)),
+            act(s) {
+              tilts(s, -9 * ease(t, 0.02, TURNS_TO_IT));
+              s.shut(shutsToTurn(t));
+            },
           }
-        : { act: (s) => bows(s, 9 * (1 - ease(t, TURNS_TO_IT, 0.5))) },
+        : {
+            at: {
+              ...still("mossloth").at,
+              x: still("mossloth").at.x + NOSE_ROOM,
+            },
+            act(s) {
+              bows(s, 9 * (1 - ease(t, TURNS_TO_IT, 0.5)));
+              s.shut(shutsToTurn(t));
+            },
+          },
     pyranda: {
       act(s) {
         wavers(s, t, 0.25);
         // (Out of the way of the nose that comes round.)
-        tilts(s, -5 * ease(t, 0.08, TURNS_TO_IT + 0.1));
+        tilts(s, -11 * ease(t, 0.08, TURNS_TO_IT + 0.1));
       },
     },
   }),

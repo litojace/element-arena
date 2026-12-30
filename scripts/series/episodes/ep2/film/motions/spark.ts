@@ -314,7 +314,7 @@ export const allWhite: Motion = {
       : {
           // (Asleep on its feet: it was all the same to it.)
           mossloth: {
-            inWhite: t < WHITE_OUT.wakes ? 0 : 1,
+            ...{ inWhite: t < WHITE_OUT.wakes ? 0 : 1, stares: true },
             act: (s) =>
               s.shut(1 - ease(t, WHITE_OUT.wakes, WHITE_OUT.wakes + 0.34)),
           },

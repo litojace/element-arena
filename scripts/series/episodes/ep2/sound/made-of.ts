@@ -37,7 +37,6 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
     { kind: "box-slides", at: 0.24, for: 0.5, quick: 1.35, db: 1.5 },
   ],
   // (Away from us: each stretch softer than the one before, one into the next.)
-  "the box slides, farther off": one("box-slides", { for: all }),
   "the box slides away, quick, farther and farther off": [
     { kind: "box-slides", for: 0.8, quick: 1.4, db: 6 },
     { kind: "box-slides", at: 0.7, for: 0.9, quick: 1.45, db: 2.5 },
