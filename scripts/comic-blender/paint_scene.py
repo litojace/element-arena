@@ -73,10 +73,17 @@ def skied(layer, sky, img, solid, box):
     return whole, np.where(open_, solid, 1.0).astype(F)
 
 
+FAR_OFF = 1e6
+
+
 def before(layer, other):
     """Where a layer stands nearer to us than another of the same camera."""
     theirs = np.where(other.kind > 0, other.depth, np.inf)
-    return (layer.depth < theirs + 0.12).astype(F)  # what a thing sits on doesn't cut into it
+    # The pen's line runs just outside a thing: there it is as far as the thing.
+    mine = np.where(layer.kind > 0, layer.depth, FAR_OFF).astype(F)
+    reach = 2 * round(3 * layer.scale) + 1
+    mine = np.where(layer.kind > 0, mine, cv2.erode(mine, np.ones((reach, reach), np.uint8)))
+    return (mine < theirs + 0.12).astype(F)  # what a thing sits on doesn't cut into it
 
 
 def with_sun(layer, sky, sun):
