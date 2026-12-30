@@ -7,6 +7,7 @@ from kinds import WATER
 from noise import mix, rgb, smooth, to_linear
 
 F = np.float32
+DRY = -1.5  # a level under this says: no water here
 
 
 def depths(deep, colours):
@@ -49,6 +50,7 @@ def pour(xs, ys, level, colour, foam, *, nets=(2.6, 6.0), net="#dffaf0", name="w
     i = np.arange(h * w).reshape(h, w)
     faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
     z = np.broadcast_to(np.asarray(level, F), x.shape)
+    faces = faces[z.reshape(-1)[faces].max(1) > DRY]
     tint = np.concatenate([to_linear(np.clip(colour, 0, 1)), np.clip(foam, 0, 1)[..., None]], -1).reshape(-1, 4)
     me = kit.raw_mesh(name, np.stack([x, y, z], -1).reshape(-1, 3), faces, _material(name, nets, net, rough, still), tint)
     return kit.stand(me, (0, 0, 0), index=WATER)

@@ -39,6 +39,8 @@ class Air:
     shade: tuple = (0.03, 0.01, 0.07)  # and where it doesn't
     rich: float = 1.05                 # how rich the colours are
     bloom: float = 0.0                 # how far lamps shine into the air
+    ink: tuple = (0.135, 0.075, 0.075)  # the pen, over a little of what it crosses
+    under: float = 0.22
     melt: tuple = ()  # the rows over which the ground's far edge melts away
 
 
@@ -161,14 +163,14 @@ def haze(layer, air, camera):
     return air.least + (air.most - air.least) * smooth(air.near, air.far, far)
 
 
-def finish(layer, img, ink):
+def finish(layer, air, img, ink):
     """The brush's wander, a little sharpening, the pen and the paper."""
     h, w = layer.shape
     u, v = np.meshgrid(np.arange(w, dtype=F), np.arange(h, dtype=F))
     drift = lambda seed: (layer.cloudy(24, seed, 2) - 0.5) * 2.0 * layer.scale
     img = cv2.remap(img.astype(F), u + drift(31), v + drift(32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     img = np.clip(img + (img - cv2.GaussianBlur(img, (0, 0), 1.2 * layer.scale)) * 0.40, 0, 1)
-    img = mix(img, np.clip(img * 0.22 + np.array([0.135, 0.075, 0.075], F), 0, 1), ink)
+    img = mix(img, np.clip(img * air.under + np.array(air.ink, F), 0, 1), ink)
     paper = 1 + (layer.cloudy(5, 77, 3) - 0.5)[..., None] * 0.045 + (layer.cloudy(260, 78, 4) - 0.5)[..., None] * 0.07
     return np.clip(img * paper, 0, 1)
 
@@ -233,9 +235,9 @@ def main(work, name):
     solid = layer.alpha * layer.blur((layer.kind != SOFT).astype(F), 0.2)
     if which == "far":
         img = mix(paint_clouds(layer, sky, paint_sky(layer, sky)), img, solid)
-        out = finish(layer, bloom(layer, air, img), ink)
+        out = finish(layer, air, bloom(layer, air, img), ink)
     else:
-        out = np.dstack([finish(layer, bloom(layer, air, img), ink), melted(layer, air, np.maximum(solid, ink))])
+        out = np.dstack([finish(layer, air, bloom(layer, air, img), ink), melted(layer, air, np.maximum(solid, ink))])
     Image.fromarray((out * 255 + 0.5).astype(np.uint8)).save(os.path.join(work, name + ".png"))
 
 

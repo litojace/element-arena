@@ -57,21 +57,55 @@ def bush(seed, colours):
     """A round bush: leaves all over a few soft humps."""
     s = Shape("bush", seed)
     r = s.rnd
-    leaf = [painted("leaves" + c, c, rough=0.95, mottle=0.22, grain=30, bump=0.3, worn=0.0, vary=0.14) for c in colours]
+    leaf = leaves(colours)
     humps = []
     for _ in range(9):
         a, d = r.uniform(0, TAU), r.uniform(0.0, 0.17)
         humps.append(((d * math.cos(a) * 1.15, d * math.sin(a), 0.07 + (0.2 - d) * 0.75), r.uniform(0.075, 0.115)))
-    s.use(leaf[1])
     for at, size in humps:
-        s.ball(at, size, (1, 1, 0.85), 2, 0.3)
-    for at, size in humps:
-        for _ in range(75):
-            a, up = r.uniform(0, TAU), r.uniform(-0.35, 1)
-            flat = math.sqrt(1 - up * up)
-            out = (flat * math.cos(a), flat * math.sin(a), up)
-            s.use(leaf[0 if up < 0.45 else 2] if r.random() < 0.75 else leaf[1])
-            leaflet(s, [at[i] + out[i] * size * (0.98 if i < 2 else 0.85) for i in range(3)], out, r.uniform(0.030, 0.048))
+        leafy(s, at, size, leaf, (1, 1, 0.85), 75)
+    return s.mesh()
+
+
+def leaves(colours):
+    """A plant's three greens: its shade, its body and its light."""
+    return [painted("leaves" + c, c, rough=0.95, mottle=0.22, grain=30, bump=0.3, worn=0.0, vary=0.14) for c in colours]
+
+
+def leafy(s, at, size, leaf, squash=(1, 1, 0.85), many=75, long=(0.030, 0.048), low=-0.35):
+    """A soft hump covered in leaves, darker underneath; `low` is how far
+    down its sides they grow."""
+    r = s.rnd
+    s.use(leaf[1]).ball(at, size, squash, 2, 0.3)
+    for _ in range(many):
+        a, up = r.uniform(0, TAU), r.uniform(low, 1)
+        flat = math.sqrt(1 - up * up)
+        out = (flat * math.cos(a), flat * math.sin(a), up)
+        s.use(leaf[0 if up < 0.45 else 2] if r.random() < 0.75 else leaf[1])
+        leaflet(s, [at[i] + out[i] * size * squash[i] * 0.98 for i in range(3)], out, r.uniform(*long))
+
+
+def cloud_tree(name, seed, colours, bark, tall=1.12, wide=1.0, pads=9):
+    """A garden tree: a bent trunk, its boughs each holding a flat cushion of
+    leaves."""
+    s = Shape(name, seed)
+    r, leaf = s.rnd, leaves(colours)
+    wood = painted("bark" + bark, bark, second="#2f2030", wood=True, worn=0.15)
+    lean = r.uniform(-0.09, 0.09)
+    spine = [(0, 0, -0.08), (lean * 0.8, 0.01, tall * 0.22), (-lean * 0.5, 0.02, tall * 0.42), (lean * 0.4, 0, tall * 0.62)]
+    s.use(wood).tube(spine, [0.075, 0.055, 0.045, 0.030], 9)
+    for i in range(4):
+        a = i * TAU / 4 + r.random()
+        s.tube([(0.02 * math.cos(a), 0.02 * math.sin(a), 0.07), (0.10 * math.cos(a), 0.10 * math.sin(a), 0.01), (0.16 * math.cos(a), 0.16 * math.sin(a), -0.05)], [0.036, 0.026, 0.010], 6)
+    places = [(lean * 0.4, 0.0, tall * 0.88, 0.25)]
+    for i in range(pads - 1):
+        a, u = i * 2.4 + r.uniform(-0.3, 0.3), (i % 4) / 3
+        reach = wide * (0.40 - 0.13 * u) * r.uniform(0.85, 1.1)
+        places.append((reach * math.cos(a), reach * math.sin(a) * 0.8, tall * (0.50 + 0.30 * u) + r.uniform(-0.03, 0.03), (0.215 - 0.03 * u) * r.uniform(0.9, 1.15)))
+    for x, y, z, q in places:
+        start = spine[2] if z < tall * 0.62 else spine[3]
+        s.use(wood).tube([start, ((start[0] + x) / 2, (start[1] + y) / 2, (start[2] + z) / 2 - 0.035), (x, y, z - q * 0.12)], [0.030, 0.021, 0.012], 6)
+        leafy(s, (x, y, z), q, leaf, (1.12, 1.0, 0.46), int(2600 * q * q), (0.028, 0.046), -0.15)
     return s.mesh()
 
 

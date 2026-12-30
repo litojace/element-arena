@@ -8,10 +8,11 @@ from dataclasses import dataclass
 import numpy as np
 
 import kit
+import meadow
 from camera import GROUND, UNIT
 from kinds import LITTLE, PAVING
-from noise import mix, rgb, smooth, to_linear, wave
-from terrain import NORTH, SOUTH, grass
+from noise import mix, rgb, smooth, wave
+from terrain import NORTH, SOUTH
 
 from . import palette as P
 from .built import track_line, yards
@@ -171,31 +172,8 @@ class Vale:
         self._paint = np.clip(col, 0, 1).astype(F)
         return np.dstack([self._paint, bare_rock * (1 - smooth(0.05, -0.05, gap))])
 
-    def _painted_at(self, field, x, y):
-        h, w = field.shape[:2]
-        i = np.clip((y - SOUTH) / (NORTH - SOUTH) * (h - 1), 0, h - 1).astype(int)
-        j = np.clip((x - self.t.x0) / (self.t.x1 - self.t.x0) * (w - 1), 0, w - 1).astype(int)
-        return field[i, j]
-
-    # ----------------------------------------------------------- the grass
-    def sow(self, thick=1.0):
-        """Clumps of grass over everything we can see that isn't bare: tall
-        along the picture's foot, shorter with distance."""
-        r = np.random.default_rng(31)
-        count = int(330_000 * thick)
-        x = r.uniform(0, self.t.width, count).astype(F)
-        row = 776 - 440 * r.random(count) ** 1.35  # more of it near us
-        y = GROUND.y_at(row).astype(F)
-        near = smooth(420, 774, row)
-        clump = self._painted_at(self.t.noise(self._bare.shape, 0.55, 71, 4), x, y)
-        keep = r.random(count) < smooth(0.36, 0.66, clump) * (1 - self._painted_at(self._bare, x, y)) + 0.05 * near * (self._painted_at(self._bare, x, y) < 0.5)
-        gap = np.abs(y - self.t.road_y(x)) - self.t.road_half(x)
-        keep |= (r.random(count) < 0.55) & (gap > 0.04) & (gap < 0.34) & (clump > 0.42) & (self._painted_at(self._worn, x, y) < 0.5)  # the road's verge
-        x, y, near, clump = x[keep], y[keep], near[keep], clump[keep]
-        tall = (0.035 + 0.115 * near) * (0.6 + 0.9 * clump) * r.uniform(0.7, 1.35, len(x))
-        tint = self._painted_at(self._paint, x, y)
-        tint = to_linear(tint)
-        grass("grass", np.stack([x, y], -1), self.t.ground(x, y), tall, tint, 32)
+    def sow(self):
+        meadow.sow(self.t, self._paint, self._bare, self._worn)
 
     def pave(self, material):
         """Flagstones round the Coliseum's foot and from its gate to the road."""

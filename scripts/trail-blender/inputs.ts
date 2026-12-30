@@ -17,6 +17,7 @@ export const PAINTED_DIR = ROOT + "apps/client/src/story/world/trail/painted/";
 export const LAND_OF: Readonly<Record<string, string>> = {
   c1: "vale",
   c2: "shallows",
+  c3: "gardens",
 };
 
 /** The layers that look otherwise until the chapter's place turns
