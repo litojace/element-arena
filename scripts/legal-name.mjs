@@ -2,7 +2,7 @@
 // is public, so the pages hold a placeholder and the name comes from Render's
 // setting LEGAL_NAME when the site is built (docs/terms-of-use.md).
 //
-// The game's build fills its pages through apps/client/vite.config.ts. The
+// The game's build fills its pages through apps/client/build-tools/legal-pages.ts. The
 // website is built from apps/site alone, so it has its own copy of this file
 // (apps/site/tools/legal-name.mjs, written by legal-pages.mjs; a test keeps
 // the two the same).

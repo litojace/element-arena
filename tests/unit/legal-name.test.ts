@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -7,7 +8,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { build } from "vite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { legalPages } from "../../apps/client/build-tools/legal-pages";
 import { TERMS_VERSION } from "../../packages/shared/src/terms";
 import {
   fillLegalPages,
@@ -75,6 +78,33 @@ it("a build that serves no players shows a sample, not a blank", () => {
 it("a site without such a page builds without the setting", () => {
   rmSync(path.join(folder, "terms"), { recursive: true });
   expect(fillLegalPages(folder, { RENDER: "true" })).toEqual([]);
+});
+
+it.each([
+  ["ios", false],
+  ["android", false],
+  ["production", true],
+])("the %s build carries the pages: %s", async (mode, carries) => {
+  const publicDir = path.join(folder, "public");
+  mkdirSync(publicDir);
+  for (const page of ["terms", "privacy", "support"])
+    writeFileSync(path.join(publicDir, `${page}.html`), PAGE);
+  writeFileSync(path.join(folder, "entry.js"), "export {};");
+  await build({
+    root: folder,
+    mode,
+    configFile: false,
+    logLevel: "silent",
+    publicDir,
+    build: { rollupOptions: { input: path.join(folder, "entry.js") } },
+    plugins: [legalPages(mode)],
+  });
+  for (const page of ["terms", "privacy", "support"])
+    expect(existsSync(path.join(folder, `dist/${page}.html`)), page).toBe(
+      carries,
+    );
+  // The website's are filled in.
+  if (carries) expect(read("dist/terms.html")).toContain(SAMPLE_NAME);
 });
 
 // The pages in this public repository (docs/terms-of-use.md).
