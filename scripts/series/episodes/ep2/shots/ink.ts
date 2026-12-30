@@ -133,6 +133,15 @@ const huddled = (it: Actor): Actor => ({
   ...it,
   at: HUDDLED[it.id as keyof typeof HUDDLED],
 });
+/** The four in 58 and 59: one stand, so that no eyes jump between them. */
+const inTheHuddle = theFour
+  .map((it) =>
+    it.id === "mossloth"
+      ? { ...it, ...poseIn(MOSSLOTH_LINES, 58), mood: "normal" as const }
+      : it,
+  )
+  .map(huddled)
+  .map(inTheDark);
 /** 58 is seen from here, and 59 goes nearer from here. */
 export const IN_THE_DARK_FROM = seenAt(1.4, 3750, { feet: 1350, x: 510 });
 const dark = {
@@ -214,24 +223,14 @@ export const INK_SHOTS = [
   }),
   posed(58, {
     ...dark,
-    who: theFour
-      .map((it) =>
-        it.id === "mossloth"
-          ? { ...it, ...poseIn(MOSSLOTH_LINES, 58), mood: "normal" as const }
-          : it,
-      )
-      .map(huddled)
-      .map(inTheDark),
+    who: inTheHuddle,
   }),
   posed(59, {
     ...dark,
     // (Nearer still: from one edge of the picture to the other.)
     lens: seenAt(1.4, 4350, { feet: 1290, x: 508 }),
     // (Toward the chalk; Mossloth, at whose side it is, looks where it did.)
-    who: theFour
-      .map(huddled)
-      .map(inTheDark)
-      .map((it) => ({ ...it, gaze: TO_THE_BOX[it.id] })),
+    who: inTheHuddle.map((it) => ({ ...it, gaze: TO_THE_BOX[it.id] })),
   }),
   posed(60, {
     ...{ ...ONE_LAMP, covers: inked(true) },

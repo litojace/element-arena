@@ -234,11 +234,11 @@ const LATER = {
   mossloth: 0,
 } as const;
 /** At the first stroke Voltkit goes a step away from it, on small quick feet,
- *  and up against Cindrake, who gives way: from the gap they leave, where the
+ *  and up against Cindrake, who gives way at once: from the gap they leave, where the
  *  box stands, comes the second. */
 const AWAY = {
   voltkit: { from: 0.55, to: 0.95, by: 0.27 },
-  cindrake: { from: 0.75, to: 1.05, by: 0.2 },
+  cindrake: { from: 0.55, to: 0.95, by: 0.2 },
 } as const;
 const stepsAway = (id: keyof typeof AWAY, t: number) => {
   const { from, to, by } = AWAY[id],
