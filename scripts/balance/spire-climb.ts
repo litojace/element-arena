@@ -25,6 +25,7 @@
  *
  * Read the files with scripts/balance/spire-climb-report.ts.
  */
+import { climbTeam } from "./climb-teams.ts";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import {
   FIGHTER_IDS,
@@ -82,21 +83,10 @@ if (HOLD && !SPIRE_BLESSING_IDS.includes(HOLD))
 /** A climb still going after this many game seconds is a stuck room. */
 const STUCK = 60 * 60;
 
-/** A party of different champions, the same one for the same seed. */
-function party(size: number, seed: number) {
-  const rand = prng(seed * 31 + size),
-    team: CharacterId[] = [];
-  while (team.length < size) {
-    const c = FIGHTER_IDS[Math.floor(rand() * FIGHTER_IDS.length)];
-    if (!team.includes(c)) team.push(c);
-  }
-  return team;
-}
-
 function climb(zone: number, size: number, seed: number): Climb {
   const began = Date.now();
   repeatDice(seed * 7919 + size * 131 + zone * 17);
-  const team = party(size, seed),
+  const team = climbTeam(FIGHTER_IDS, size, seed),
     from = RESUMED
       ? spireResumeFloor(zone, spireZoneTop(zone) - 1)
       : spireZoneStart(zone);
