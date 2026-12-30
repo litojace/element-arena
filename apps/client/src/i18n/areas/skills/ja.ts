@@ -408,7 +408,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.voltkit-tailwind.text":
     "スタティックグライドのクールダウン 12秒 → 8秒。",
   "skills.rite.voltkit-high-voltage": "高電圧",
-  "skills.rite.voltkit-high-voltage.text": "避雷針の線のダメージ 8 → 11。",
+  "skills.rite.voltkit-high-voltage.text": "避雷針の線のダメージ 10 → 11。",
   "skills.rite.cindrake-long-breath": "ロングブレス",
   "skills.rite.cindrake-long-breath.text": "トサカフレアが0.5秒→0.7秒続く。",
   "skills.rite.cindrake-wide-eruption": "ワイド噴火",

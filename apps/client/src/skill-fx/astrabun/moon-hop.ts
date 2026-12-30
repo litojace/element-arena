@@ -48,7 +48,7 @@ function prints(g: G, at: Pt, way: number, color: number, alpha: number) {
 }
 
 /** A new moon lying on its back round `at`, tipped by `tilt`. */
-function newMoon(
+export function newMoon(
   g: G,
   at: Pt,
   r: number,

@@ -15,7 +15,7 @@ import { t, translated } from "./i18n";
  * back to the data's own English.
  *
  * The English names stay what the code keys on (ability-icons.ts and
- * skill-art.ts draw a skill by its English name, raid tricks name their
+ * skill-tiles.ts show a skill by its English name, raid tricks name their
  * skill in English): translate only what is shown, at the moment it is
  * shown, never the name handed to `abilityIcon`.
  */

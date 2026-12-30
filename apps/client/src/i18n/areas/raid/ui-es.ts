@@ -602,6 +602,29 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.timer": "Tiempo para elegir",
   "raid.rites.second": "segundo",
   "raid.rites.seconds": "segundos",
+  "raid.rites.short.grounded":
+    "El Rayo en Cadena para en ti. Fallar Polaridad: daño normal.",
+  "raid.rites.short.fireproof":
+    "Suelo en llamas: −50% de daño. Braseros: doble de rápido.",
+  "raid.rites.short.polished":
+    "Llevas la luz del sol sin quemarte. Alcance de relevo: +1.2 m.",
+  "raid.rites.short.lucid":
+    "Las Burbujas de Sueño no te dan Modorra. Ves cada primera runa.",
+  "raid.rites.short.shelter":
+    "Tu impulso protege 3 s: aliados cercanos, −25% de daño.",
+  "raid.rites.short.sharing":
+    "Recoge energía: aliados cercanos, +12 de Definitiva.",
+  "raid.rites.short.core":
+    "Golpea el núcleo expuesto: +8 de daño, una vez por segundo.",
+  "raid.rites.short.rescue":
+    "Reanimas un 35% más rápido y con un 15% más de vida.",
+  "raid.rites.short.courage": "Con menos de media vida: +20% de daño.",
+  "raid.rites.short.mending":
+    "Usa tu Definitiva: cura un 12% de vida a los aliados cercanos.",
+  "raid.rites.short.footing":
+    "Las burbujas no te inmovilizan. En el agua: +15% de velocidad.",
+  "raid.rites.short.lamplighter":
+    "Un golpe reaviva un farol. Su luz cura un 1% de vida por segundo.",
   "raid.rites.locked": "Ritos fijados · esperando al equipo",
   "raid.rites.team": "Ritos del equipo",
   "raid.rites.choosing": "Eligiendo ritos",
@@ -611,34 +634,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.close": "Cerrar detalles",
   "raid.rites.full": "Efectos completos de los ritos",
   "raid.rites.growth": "Por capítulo: {growth}",
-  "raid.buff.shelter.unit": "daño · 3 s",
-  "raid.buff.shelter.trigger": "Usa el impulso → protege aliados cerca",
-  "raid.buff.sharing.unit": "carga de Definitiva / aliado",
-  "raid.buff.sharing.trigger": "Recoge energía → reparte carga",
-  "raid.buff.core.unit": "daño · 1 vez/s",
-  "raid.buff.core.trigger": "Golpea un núcleo expuesto",
-  "raid.buff.rescue.unit": "vida al reanimar",
-  "raid.buff.rescue.trigger": "Reanima a un aliado",
-  "raid.buff.rescue.second": "velocidad al reanimar",
-  "raid.buff.courage.unit": "daño",
-  "raid.buff.courage.trigger": "Con menos del 50% de vida",
-  "raid.buff.mending.unit": "vida curada a aliados",
-  "raid.buff.mending.trigger": "Usa la Definitiva → cura aliados cerca",
-  "raid.buff.grounded.value": "NO",
-  "raid.buff.grounded.unit": "saltos de cadena",
-  "raid.buff.grounded.trigger": "Polaridad errónea: daño normal",
-  "raid.buff.fireproof.unit": "velocidad en braseros",
-  "raid.buff.fireproof.trigger": "Resiste el fuego · enciende braseros antes",
-  "raid.buff.fireproof.second": "daño del suelo",
-  "raid.buff.polished.unit": "alcance de relevo",
-  "raid.buff.polished.trigger": "Lleva la luz del sol sin quemarte",
-  "raid.buff.lucid.value": "1.ª",
-  "raid.buff.lucid.unit": "runa revelada",
-  "raid.buff.lucid.trigger": "Burbujas de Sueño: sin Modorra",
-  "raid.buff.footing.unit": "velocidad en agua",
-  "raid.buff.footing.trigger": "Las burbujas no te inmovilizan",
-  "raid.buff.lamplighter.unit": "vida / segundo",
-  "raid.buff.lamplighter.trigger": "1 golpe reaviva · la luz te cura",
 
   "raid.paused.title": "Alguien de tu equipo se desconectó",
   "raid.paused.text": "El raid está en pausa mientras vuelve.",

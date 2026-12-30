@@ -117,7 +117,7 @@ const LOOSE = [
 ];
 
 /** How far the blot reaches going `a` off the shot's way, in shot widths. */
-function blotAt(a: number, seed: number) {
+export function blotAt(a: number, seed: number) {
   const onward = Math.cos(a),
     // Longer onward than back, with uneven bays all round.
     body =

@@ -247,6 +247,9 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
     a.add("p2", "Kai", "cindrake");
     a.configure(1);
     a.start();
+    // One start in 20 rolls a gilded boss: a spec that then swaps in a plain
+    // one saw its pictures for the end fetched in the fight (29 Dec 2026).
+    a.raid.gilded = false;
     // "lobby": the pick room before the raid (owner, 7 Dec 2026).
     a.phase = o.phase ?? "playing";
     for (const i of o.broken ?? [])

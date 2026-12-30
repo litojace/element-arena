@@ -232,7 +232,7 @@ for (const size of SIZES)
         page,
         `s.phase = "intermission"; s.remaining = 12; s.roundWinner = "me"; s.players.find((p) => p.id === "me").riteOffer = ["voltkit-quick-lance", "voltkit-tailwind"];`,
       );
-      await expect(overlay).toHaveClass(/\bis-break\b/);
+      await expect(overlay).toHaveClass(/\bis-rites\b/);
       await expect(overlay.locator("[data-rite]")).toHaveCount(2);
       const roundBreak = await aToast(
         page,

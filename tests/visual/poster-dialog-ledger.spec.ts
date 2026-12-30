@@ -33,6 +33,7 @@ test("Poster: a dialog's total rule is one line, its line names stay whole, the 
       const card = getComputedStyle(host.querySelector(".roster-combo")!);
       return {
         gap: box("#buy dd.is-total").left - box("#buy dt.is-total").right,
+        step: box("#buy dd.is-total").top - box("#buy dt.is-total").top,
         nameLines: Math.round(
           name.getBoundingClientRect().height /
             parseFloat(getComputedStyle(name).lineHeight),
@@ -45,6 +46,10 @@ test("Poster: a dialog's total rule is one line, its line names stay whole, the 
       Math.abs(look.gap),
       "the total's rule in one piece",
     ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(look.step),
+      "the total's rule at one height",
+    ).toBeLessThanOrEqual(0.5);
     expect(look.nameLines, '"What happens" on one line').toBe(1);
     expect(look.tag[0]).toBe("0px");
     expect(look.tag[1]).toBe("none");

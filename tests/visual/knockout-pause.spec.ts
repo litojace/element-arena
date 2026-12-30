@@ -101,8 +101,13 @@ async function cameraStill(page: Page) {
     .toBeLessThan(0.1);
 }
 
-/** Play ends: on a knockout, or (`ko` false) because the time ran out. */
-function end(page: Page, phase: "intermission" | "finished", ko = true) {
+/** Play ends: on a knockout, or (`ko` false) because the time ran out, with
+ * `rites` to pick from in the break. */
+function end(
+  page: Page,
+  phase: "intermission" | "finished",
+  { ko = true, rites = RITES } = {},
+) {
   return page.evaluate(
     ({ phase, ko, rites }) => {
       const w = window as any,
@@ -131,7 +136,7 @@ function end(page: Page, phase: "intermission" | "finished", ko = true) {
       if (phase === "intermission") me.riteOffer = rites;
       w.__push();
     },
-    { phase, ko, rites: RITES },
+    { phase, ko, rites },
   );
 }
 
@@ -169,9 +174,9 @@ function shown(page: Page) {
         ? ""
         : overlay.querySelector(".rx")
           ? "results"
-          : overlay.classList.contains("is-break")
-            ? "is-break"
-            : "other",
+          : (["is-break", "is-rites"].find((mark) =>
+              overlay.classList.contains(mark),
+            ) ?? "other"),
       dimmed: getComputedStyle(overlay).backgroundImage !== "none",
       chip: !document.getElementById("phase-label")!.hidden,
       controls: pad ? getComputedStyle(pad).visibility : "none",
@@ -215,16 +220,12 @@ for (const size of SIZES)
       await run(page, 380);
       expect((await shown(page)).screen, "still held at 1.08 s").toBe("");
       await run(page, 60);
-      expect((await shown(page)).screen).toBe("is-break");
+      expect((await shown(page)).screen).toBe("is-rites");
       await run(page, 1500);
-      const after = await shown(page);
       await snap(page, info, `knockout-break-${size.name}`);
-      if (size.phone) {
-        // The controls stay aside; the camera has gone to the break's place.
-        await controlsGone(page, 200);
-        expect(after.camera[2]).toBeGreaterThan(before.camera[2] * 1.1);
-      }
-      await expect(page.locator(".rite-card")).toHaveCount(2);
+      // The controls stay aside.
+      if (size.phone) await controlsGone(page, 200);
+      await expect(page.locator(".choice-card")).toHaveCount(2);
     } finally {
       await context.close();
     }
@@ -247,7 +248,8 @@ test("the camera goes to the break's place in one move", async ({
   try {
     const page = await context.newPage();
     await openDuel(page, SIZES[1]);
-    await end(page, "intermission");
+    // Nothing to pick: the break's own words (the rite cards cover the court).
+    await end(page, "intermission", { rites: [] });
     await run(page, 1150);
     const feet: number[] = [];
     for (let i = 0; i < 20; i++) {
@@ -304,7 +306,7 @@ test("a round that ends on time shows its break at once", async ({
   try {
     const page = await context.newPage();
     await openDuel(page, SIZES[1]);
-    await end(page, "intermission", false);
+    await end(page, "intermission", { ko: false, rites: [] });
     await run(page, 50);
     const now = await shown(page);
     expect(now.screen).toBe("is-break");
@@ -334,7 +336,7 @@ test("a finger or key still fighting never picks an upgrade", async ({
     await page.mouse.move(720, 60);
     await page.mouse.down();
     await run(page, 150);
-    const card = page.locator(".rite-card").first();
+    const card = page.locator(".choice-card").first();
     await expect(card).toHaveCount(1);
     const at = (await card.boundingBox())!;
     await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);

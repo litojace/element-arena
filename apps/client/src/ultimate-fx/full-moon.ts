@@ -63,7 +63,7 @@ const rim = (c: Pt, r: number, a0 = 0, a1 = TAU, inset = 0, n = 48) =>
   });
 
 /** The moon where it is: lit from the upper left, shaded lower right. */
-function moonBall(
+export function moonBall(
   g: G,
   c: Pt,
   r: number,

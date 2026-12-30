@@ -561,12 +561,11 @@ for (const size of [
         await settle(page);
         // Every tile measured in one pass: one round trip per tile part
         // took longer than the test's time on software rendering.
-        // Very short screens keep the description in Rite details.
+        // Very short screens keep the words in Rite details.
         const parts = [
-          ".raid-rite-copy",
-          ".raid-rite-icon",
-          "b",
-          ...(size.height > 350 ? ["small"] : []),
+          ".cc-art",
+          ".cc-name",
+          ...(size.height > 350 ? [".cc-text"] : []),
         ];
         const tiles = await page.evaluate(
           ([offers, parts]) =>
@@ -587,25 +586,14 @@ for (const size of [
           [offers, parts] as const,
         );
         for (const { id, button, parts: boxes } of tiles) {
-          const [content] = boxes;
           for (const [i, part] of boxes.entries())
             expect(inside(part, button), `${id} ${parts[i]}`).toBe(true);
-          expect(
-            Math.abs(
-              content.x + content.width / 2 - (button.x + button.width / 2),
-            ),
-          ).toBeLessThanOrEqual(2);
-          expect(
-            Math.abs(
-              content.y + content.height / 2 - (button.y + button.height / 2),
-            ),
-          ).toBeLessThanOrEqual(2);
         }
         if (offers[0] === "shelter")
           await snap(
             page,
             info,
-            `raid-rites-centred-${size.width}x${size.height}`,
+            `raid-rites-cards-${size.width}x${size.height}`,
           );
       }
       if (size.height === 390) {

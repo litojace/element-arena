@@ -27,7 +27,7 @@ const PETALS = 8;
 const MELTS = 0.55;
 
 /** One petal on the floor from `from` to `to` of the radius. */
-function petal(
+export function petal(
   g: G,
   at: Pt,
   way: number,
@@ -137,7 +137,13 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
 }
 
 /** The bud in the middle. */
-function heart(g: G, at: Pt, r: number, ice: CrystalTones, alpha: number) {
+export function heart(
+  g: G,
+  at: Pt,
+  r: number,
+  ice: CrystalTones,
+  alpha: number,
+) {
   g.fillStyle(ice.ink, alpha).fillEllipse(at.x, at.y, r * 2 + 4, r * 1.7 + 4);
   g.fillStyle(ice.shade, alpha).fillEllipse(at.x, at.y, r * 2, r * 1.7);
   g.fillStyle(ice.core, alpha).fillEllipse(
