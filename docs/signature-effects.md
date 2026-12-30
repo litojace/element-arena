@@ -213,7 +213,7 @@ closes and is back as it breaks (`seen`, told to the fight and the Plaza by
 `FxContext.showWearer`), so no ear or gill stands out beside a shut jar.
 
 **Behind its fighter's back, not over it.** What a Mythical wears on its back
-at Stage III, a Void Knight's rune seal and shards or a Goldmend's halo, is
+at Stage III, a Void Knight's rune seal or a Goldmend's halo, is
 nearer than the scene behind it (owner, 27 Dec 2026: the greatsword lay over
 the halo). Behind the fighter, from far to near: the ring on the floor, the
 scene or the ultimate's strike, then the back's own light (`voidKnight` in

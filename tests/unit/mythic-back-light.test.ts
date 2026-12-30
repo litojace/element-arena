@@ -117,7 +117,7 @@ describe.each(LEVELS)("behind a Mythical at Stage III, on %s", (_, plain) => {
 
   describe.each(VIEWS)("%s", (_view, angle) => {
     it.each(wearing("void"))(
-      "%s: its scenes stand on the rune circle, behind the seal and shards",
+      "%s: its scenes stand on the rune circle, behind the seal",
       (skin) => {
         // Stage II has the rune circle and nothing on its back.
         const floor = framesBehind(skin, 2, angle, plain),
