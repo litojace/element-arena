@@ -141,7 +141,7 @@ The owner's rule (December 29, 2026, PT): Voltkit's scarf hid arms that grew out
 
 For every new pose, and for every finished scene at 3 to 4x and picture by picture through each change of pose:
 
-1. **Complete.** Every line runs from its start to its end. Count: ears, horns, arms, legs, wings, claws, creases, tail. No cut end, no open shoulder, neck or hip.
+1. **Complete.** Every line runs from its start to its end. Count: ears, horns, arms, legs, wings, claws, creases, tail. No cut end, no open shoulder, neck or hip. A limb that the body naturally covers in that pose is not missing (the owner on episode 3's far mitt at the stop of the crawl, approved as it is).
 2. **Right.** Joints where the body has them; limb lengths by our standard; the weight over the feet; seat, feet and tail on the ground; what is nearer covers what is further; ears and horns rooted in the skull; the form turns with the head; clothes over a body that is really there.
 3. **Beside the model.** For each new pose or unusual angle, the picture beside the Blender puppet from the same camera. Each difference is named and measured (place of the joint, angle, length, contact) and called a must, a could, or meant as style. No puppet beside it: the note says "not compared".
 4. **Beside life.** How a real red panda, sloth, mouse, octopus sits, crawls, lands, holds; for a small dragon, a lizard's body. The cute style may simplify, never contradict.
