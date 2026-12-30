@@ -44,6 +44,7 @@ import { puddles } from "./road-things";
 import { byPuddle, type ByPuddle } from "../../props/rain-puddle";
 import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { falling } from "./box-views";
+import { drawFlyingShadow } from "../../props/flying-shadow";
 
 const TALL = tallAt(ROAD_Y);
 const MOSSLOTH = { x: MOSSLOTH_AT.then, y: ROAD_Y } as const;
@@ -186,6 +187,7 @@ const allAt = (t: number): Placed[] => [
                 ? 9 * pyrandasGait(then).swing
                 : 5 * Math.sin(then * 2.2),
             cuts: SLOTH_TIME.cuts,
+            stands: pyrandaAt,
           }),
         },
       ] as const)
@@ -380,7 +382,7 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   };
 }
 
-/** As it stands on the road: its shadow has that shape from the first. */
+/** As it stands on the road. */
 const ON_ROAD = falling(LANDING, 1, 1);
 
 /** A puff at its heels every so often while it slides, left behind. */
@@ -419,8 +421,6 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
     ];
     const things = (t: number): Thing[] => {
       const box = boxAt(t);
-      // In the air its shadow waits for it on the road.
-      const near = clamp((box.y - 420) / (LANDING.y - 420));
       const out: Thing[] = [
         // (The sun has been at them.)
         puddles(c, 0.62, [
@@ -431,7 +431,7 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
         {
           y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,
           draw: () =>
-            studio.boxShadow(box.x, LANDING.y, 0.34 * near, undefined, ON_ROAD),
+            drawFlyingShadow(studio, box, { y: LANDING.y, view: ON_ROAD }),
         },
       ];
       if (t < SLOTH.lands + 0.02) {

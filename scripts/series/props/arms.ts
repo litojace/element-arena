@@ -26,6 +26,8 @@ export async function paintArms() {
     c.restore();
   };
   return {
+    /** One in the air. */
+    fallingNut: drawNut,
     /** A nut that lies about, on its own small shadow. */
     nut(c: CanvasRenderingContext2D, at: Point) {
       c.save();

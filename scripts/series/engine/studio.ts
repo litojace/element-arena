@@ -120,6 +120,9 @@ export async function createStudio(
     sizeOf,
     drawCell,
     contactShadow,
+    /** The time of this frame on its scene's own clock, in seconds: what burns
+     *  goes by it. */
+    now: 0,
     /** Tails that bend, once a film has asked for them (engine/tails.ts). */
     tails: undefined as Tails | undefined,
     /** Every arm a scene bent in this frame, for check-arms.mts. */

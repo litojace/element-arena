@@ -115,7 +115,7 @@ export const SLOTH_TIME: SceneScript = {
     {
       kind: "steps",
       at: SLOTH.gathers - 0.05,
-      for: SLOTH.here - SLOTH.gathers - 0.25,
+      lands: [0, SLOTH.here - SLOTH.gathers],
     },
     { kind: "box-knock", at: SLOTH.knock, loud: 0.95 },
   ],

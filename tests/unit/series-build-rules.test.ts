@@ -56,8 +56,8 @@ describe("how a figure of the film is built", () => {
         ...BODY,
         ...arm({ reaches: true, elbowOut, sideLine: undefined }),
       }).map((it) => it.rule);
-    expect(reaching(0.3)).toEqual([]);
-    expect(reaching(0.05)).toEqual(["elbow outside"]);
+    expect(reaching(0.14)).toEqual([]);
+    expect(reaching(0.11)).toEqual(["elbow outside"]);
   });
   it.each<[Rule, Partial<BuildSeen>]>([
     ["root on the joint", arm({ offJoint: 2 })],

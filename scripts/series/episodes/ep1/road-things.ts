@@ -12,16 +12,13 @@ import { ROAD_Y, ROOT_X, STUMP } from "./the-road";
 
 /** The stump, behind everybody; `aside` so far to the right of its place, for a
  *  shot where bits of it would stick out from behind somebody. */
-export async function stumpBy(
-  c: CanvasRenderingContext2D,
-  aside = 0,
-): Promise<Thing> {
+export async function stumpBy(c: CanvasRenderingContext2D): Promise<Thing> {
   const stump = await paintStump();
   return {
     y: 1,
     draw() {
       c.save();
-      c.translate(STUMP.x + aside, STUMP.y);
+      c.translate(STUMP.x, STUMP.y);
       put(c, stump);
       c.restore();
     },

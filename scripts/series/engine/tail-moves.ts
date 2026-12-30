@@ -1,5 +1,6 @@
 /** Tails that bend, over time: from one pose to the next, swung along with a
  *  gait, their tips a moment late (engine/tail-chain.ts). */
+import type { Point } from "./arms";
 import { ease, mix } from "./time";
 import { following, type TailPose } from "./tail-chain";
 
@@ -65,18 +66,57 @@ export function lateTail(
   return following((then) => told(Math.max(since, then)), t);
 }
 
+/** Where its tip is, in lengths of it from its root. */
+function tipIn({ bends }: TailPose): Point {
+  const headings = bends.map((it) => (it * Math.PI) / 180);
+  return {
+    x: headings.reduce((all, it) => all + Math.cos(it), 0) / bends.length,
+    y: -headings.reduce((all, it) => all + Math.sin(it), 0) / bends.length,
+  };
+}
+/** Over so long fire feels the way it goes, in seconds; and right after a cut,
+ *  at least over so long. */
+const FEELS = { over: 0.2, least: 0.05 } as const;
+/** How fast `at` goes about `t`, a second, nothing brought over a cut. */
+export function paceOf(
+  at: (t: number) => Point,
+  t: number,
+  cuts: readonly number[] = [],
+): Point {
+  const since = Math.max(-Infinity, ...cuts.filter((cut) => cut <= t)),
+    from = Math.max(since, t - FEELS.over),
+    to = Math.max(t, from + FEELS.least),
+    [a, b] = [at(from), at(to)];
+  return { x: (b.x - a.x) / (to - from), y: (b.y - a.y) / (to - from) };
+}
+
 /** A tail that goes through `moves`, its tip `sway(t)` degrees up with a step
- *  or a mood, all of it a moment late. */
-export const movedTail = (
+ *  or a mood, all of it a moment late. `stands`: where its bearer is, if it
+ *  goes about. */
+export function movedTail(
   moves: readonly TailMove[],
   t: number,
   {
     sway,
     cuts,
-  }: { sway?: (t: number) => number; cuts?: readonly number[] } = {},
-) =>
-  lateTail(
-    (then) => swung(tailThrough(moves, then), sway?.(then) ?? 0),
-    t,
-    cuts,
-  );
+    stands,
+  }: {
+    sway?: (t: number) => number;
+    cuts?: readonly number[];
+    stands?: (t: number) => Point;
+  } = {},
+): TailPose {
+  const held = (at: number) =>
+    lateTail(
+      (then) => swung(tailThrough(moves, then), sway?.(then) ?? 0),
+      at,
+      cuts,
+    );
+  return {
+    ...held(t),
+    goes: {
+      own: paceOf((at) => tipIn(held(at)), t, cuts),
+      body: stands ? paceOf(stands, t, cuts) : { x: 0, y: 0 },
+    },
+  };
+}

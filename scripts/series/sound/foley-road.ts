@@ -6,11 +6,12 @@ import {
   laidOver,
   randomFrom,
   RATE,
-  silence,
   sound,
   struck,
 } from "./dsp";
+import type { Sound } from "../engine/scene";
 import type { Makers } from "./foley";
+import { pat, steps } from "./footsteps";
 
 /** Static that runs along the ground. */
 function glide(seconds: number) {
@@ -29,27 +30,6 @@ function glide(seconds: number) {
     );
   });
 }
-/** A soft foot on packed sand. */
-function pat(seed: number, heavy: number) {
-  const random = randomFrom(seed);
-  const sand = filter("band", 1300, 0.7),
-    sole = filter("low", 210);
-  return sound(0.24, (t) => {
-    const n = random() * 2 - 1;
-    return (
-      sole.run(n) * Math.exp(-t / 0.03) * 1.6 * heavy +
-      sand.run(n) * Math.exp(-t / 0.035) * 0.3
-    );
-  });
-}
-/** Paws on the road, one `every` so often: as quick as the picture's. */
-export const STEPS_EVERY = 0.186;
-function steps(seconds: number, every = STEPS_EVERY) {
-  const out = silence(seconds);
-  for (let n = 0, at = 0.02; at < seconds; n++, at += every)
-    laidOver(out, pat(70 + n, 0.7), at, n % 2 ? 0.8 : 0.95);
-  return out;
-}
 /** The same foot on planks: they are hollow under it, and one of them creaks a
  *  little as the weight goes on. */
 function plankStep() {
@@ -64,7 +44,7 @@ function plankStep() {
       0.1,
     ),
   );
-  laidOver(out, pat(80, 0.8), 0, 0.8);
+  laidOver(out, pat(80, { heavy: 0.8 }), 0, 0.8);
   const random = randomFrom(88),
     wood = filter("band", 620, 9);
   let slips = 0;
@@ -125,14 +105,19 @@ function bubble(seconds: number) {
   });
 }
 const softThud = () => {
-  const out = pat(83, 1.7);
+  const out = pat(83, { heavy: 1.7 });
   laidOver(out, whoosh(0.22, 1800, 900, 84), 0.01, 0.25);
   return out;
 };
+function stepsOf({ at, lands }: Sound) {
+  if (!lands?.length)
+    throw new Error(`Steps at ${at} s without a foot that comes down`);
+  return steps(lands.at(-1)!, lands);
+}
 export const roadSounds: Makers = {
   glide: (s) => glide(s.for ?? 2),
-  steps: (s) => steps(s.for ?? 1, s.every),
-  "slow-step": () => pat(80, 1.5),
+  steps: (s) => stepsOf(s),
+  "slow-step": () => pat(80, { heavy: 1.5 }),
   "plank-step": plankStep,
   brook: (s) => brook(s.for ?? 3),
   "trace-of-air": (s) => traceOfAir(s.for ?? 3),

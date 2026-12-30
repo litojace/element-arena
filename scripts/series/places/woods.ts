@@ -11,7 +11,7 @@ import type { FigurePose } from "../engine/figures";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { withEveryArm } from "../engine/every-arm";
 import { shadeGround } from "../engine/ground-shade";
-import { drawHeld, hugged } from "../engine/holding";
+import { drawDropped, drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
 import type { SceneScript } from "../engine/scene";
@@ -94,6 +94,7 @@ export async function openWoods(
     if (worn && sprig.behind(worn.view)) wear();
     drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
     if (p.curled) drawCurledTail(c, studio, p);
+    drawDropped(studio, arms, p);
     drawHeld(studio, chestnuts, p);
     if (worn && !sprig.behind(worn.view)) wear();
   }
