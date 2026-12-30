@@ -63,7 +63,7 @@ export const PYRANDA_LINES: readonly LinePose[] = [
       tail: TAILS.low,
       ...{ facing: "left", mood: "worried", mouth: "open" },
       // (Both on Voltkit's tail, which goes up before it.)
-      arms: both(SIDE.farReaches, { upper: 40, fore: 80 }),
+      arms: both({ upper: 74, fore: 84 }, { upper: 40, fore: 80 }),
       act(s) {
         bows(s, -7);
         earsBack(s, 0.2);

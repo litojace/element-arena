@@ -77,10 +77,10 @@ export const AFTER_CLOSING = [
     }),
     who: [
       {
-        ...{ id: "voltkit", facing: "left", at: floor(2.695, 2.2) },
+        ...{ id: "voltkit", facing: "left", at: floor(2.785, 2.2) },
         ...{ mood: "normal", mouth: "own", box: { onHead: true, tip: 2 } },
         // (Its end is as far back as it goes: in the other's paw.)
-        tail: { bends: [-20, -14, -4, 14, 72] },
+        tail: { bends: [-22, -17, -6, 22, 84] },
         arms: strides("voltkit", 0),
       },
       { ...pyranda(7, 3.52, 2.4), bagCloser: 6.5 },

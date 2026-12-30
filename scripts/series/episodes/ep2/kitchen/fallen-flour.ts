@@ -46,6 +46,31 @@ function snow(c: Pen, w: number, h: number, seed: number, thins: number) {
   });
 }
 
+/** Not quite to the marble's ends and back: its rim shows, in cm. */
+const RIM = { bare: 1.6, soft: 1.2 } as const;
+function baresRim(c: Pen, w: number, h: number) {
+  c.save();
+  c.globalCompositeOperation = "destination-out";
+  for (const [x, y, wide, high] of [
+    [0, 0, 1, h],
+    [w, 0, -1, h],
+    [0, 0, w, 1],
+  ]) {
+    const lies = wide === w,
+      way = lies ? 1 : wide,
+      far = way * (RIM.bare + RIM.soft),
+      g = lies
+        ? c.createLinearGradient(0, 0, 0, far)
+        : c.createLinearGradient(x, 0, x + far, 0);
+    g.addColorStop(0, "#000");
+    g.addColorStop(RIM.bare / (RIM.bare + RIM.soft), "#000");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g;
+    c.fillRect(x, y, lies ? w : far, lies ? far : high);
+  }
+  c.restore();
+}
+
 /** Swept up against what stands in its way: its top a soft row of humps, so
  *  high at most, in cm; `long` cm of it; `under` so much shade, 0 to 1. */
 function heap(long: number, high: number, seed: number, under: number) {
@@ -235,7 +260,10 @@ export function paintFallenFlour() {
       ...{ corners: lying(FLOOR.x, FLOOR.y, 0), spared: FLOUR_LYING },
     } satisfies Surface,
     bench: {
-      art: painted(long, top, TOP.dense, (c) => snow(c, long, top, 31, 0)),
+      art: painted(long, top, TOP.dense, (c) => {
+        snow(c, long, top, 31, 0);
+        baresRim(c, long, top);
+      }),
       corners: lying(
         [BENCH.left, BENCH.right],
         [BENCH.back, BENCH.front],
