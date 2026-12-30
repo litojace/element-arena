@@ -282,7 +282,10 @@ const comesOut: Motion = {
 
 /** On from where 42 left it, down past the lamps, and into the bubble. */
 const BEFORE_42B = theShot(42).lasts - ROCKS.out;
-const FALLS = { caught: FALLS_FOR - BEFORE_42B, ends: 1.5 } as const;
+const FALLS = {
+  caught: FALLS_FOR - BEFORE_42B,
+  ends: theShot(42.5).lasts,
+} as const;
 /** How far it still sinks in a second, once it is caught. */
 const CREEPS = 0.12;
 function spoonCaught(t: number): { at: Place; turn: number } {
