@@ -7,7 +7,11 @@ import type { Browser, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { openHub, openLobby } from "../../../tests/visual/helpers";
 import type { Battle, Spot } from "../../app-store/preview/battle-sim";
-import { startBattle, steerCamera } from "../../app-store/preview/battles";
+import {
+  startBattle,
+  steerCamera,
+  type Patches,
+} from "../../app-store/preview/battles";
 import { middayZone, player } from "../../app-store/scenes";
 import { bareFight } from "./bare-fight";
 import { OUT } from "./plan";
@@ -95,6 +99,9 @@ export type Look = {
   ultNames?: boolean;
   /** The ground round a duel court as sharp as the court (sharp-court.ts). */
   sharp?: boolean;
+  /** The film's own patches to the served client, in place of these here
+   * (patchesFor), which are for the game after 1.2 and a cut-out picture. */
+  patches?: Patches;
   /** The folder its dumps are in (default this Reel's). */
   out?: string;
 };
@@ -120,7 +127,8 @@ export async function openFight(browser: Browser, dump: string, look: Look) {
     // An ultimate's name keeps 12 px clear of the picture's edges.
     await steerCamera(
       page,
-      patchesFor((look.seen - 24) / look.page.width, look.liftNames ?? 0),
+      look.patches ??
+        patchesFor((look.seen - 24) / look.page.width, look.liftNames ?? 0),
       look.bare ? bareFight(look.numbers) : {},
       look.sharp ? sharpCourt : {},
     );

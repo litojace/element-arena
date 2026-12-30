@@ -1,0 +1,58 @@
+/**
+ * What a moment Reel is made of (README.md here). Every time inside the fight
+ * is a tick of its round, as cast-moments.ts prints them (30 a second, one a
+ * frame); every time on the Reel's own clock is in seconds.
+ */
+import type { DuelOf } from "../../pvp-video/cast-moments";
+
+/** A round to film: one duel, played again from its seed. */
+export type Take = {
+  of: DuelOf;
+  round: number;
+  /** The seat the story is about: the camera's friend, its bar in green. */
+  hero: 0 | 1;
+  /** By seat, as players name themselves (scripts/pvp-video/names.json). */
+  names: [string, string];
+  /** The first tick filmed. */
+  from: number;
+};
+
+/** A stretch of the Reel, one after the other. */
+export type Piece =
+  /** The fight as it was, from a tick up to another. */
+  | { play: [from: number, to: number] }
+  /** One tick, held. */
+  | { freeze: number; seconds: number }
+  /** Back from a tick to an earlier one, `by` ticks a frame. */
+  | { rewind: [from: number, to: number]; by: number };
+
+/** Words over the picture, bare. */
+export type Caption = {
+  text: string;
+  at: number;
+  until: number;
+  /** Near the top (default) or low in the picture. */
+  place?: "top" | "low";
+};
+
+/** Counts up by one at each of its ticks. */
+export type Counter = { label: string; ticks: number[] };
+
+/** One small mark on a spot of the court, from a tick to another. */
+export type Mark = { x: number; y: number; from: number; to: number };
+
+export type Reel = {
+  take: Take;
+  edit: Piece[];
+  captions: Caption[];
+  counter?: Counter;
+  mark?: Mark;
+  /** The logo is over the first action until this second. */
+  logoUntil: number;
+  /** The end card starts here and lasts to the Reel's end. */
+  endCard: number;
+  /** World units across the picture: at the film's start and at its end. */
+  camera: { wide: number; close: number };
+  /** The song, and the second of it the Reel starts on. */
+  song: { track: "pvp" | "pvp-alt" | "lobby"; from: number };
+};

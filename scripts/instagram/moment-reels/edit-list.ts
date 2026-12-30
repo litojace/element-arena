@@ -1,0 +1,57 @@
+/**
+ * A Reel's edit, frame by frame (README.md here): which tick of the fight each
+ * frame of the Reel shows, and how it got there.
+ */
+import { FPS } from "./plan";
+import type { Piece } from "./reel";
+
+export type Shown = {
+  /** The round's tick in the picture. */
+  tick: number;
+  /** played: the fight goes on; held: it stands; back: it runs backwards. */
+  how: "played" | "held" | "back";
+};
+
+function framesOf(piece: Piece): Shown[] {
+  if ("play" in piece) {
+    const [from, to] = piece.play;
+    if (to <= from) throw new Error(`edit: play ${from} to ${to} is no time`);
+    return Array.from({ length: to - from }, (_, i) => ({
+      tick: from + i,
+      how: "played",
+    }));
+  }
+  if ("freeze" in piece)
+    return Array.from({ length: Math.round(piece.seconds * FPS) }, () => ({
+      tick: piece.freeze,
+      how: "held",
+    }));
+  const [from, to] = piece.rewind;
+  if (to >= from || piece.by < 1)
+    throw new Error(
+      `edit: rewind ${from} to ${to} by ${piece.by} goes nowhere`,
+    );
+  const frames: Shown[] = [];
+  for (let tick = from; tick > to; tick -= piece.by)
+    frames.push({ tick: Math.round(tick), how: "back" });
+  return frames;
+}
+
+export const shownFrames = (edit: Piece[]) => edit.flatMap(framesOf);
+
+/** The Reel's frames on which a tick of the fight is played. */
+export const playedOn = (shown: Shown[], tick: number) =>
+  shown.flatMap((s, f) => (s.how === "played" && s.tick === tick ? [f] : []));
+
+/** Cuts inside the fight: frames whose picture does not follow on. */
+export const jumpsOf = (shown: Shown[]) =>
+  shown.flatMap((s, f) => {
+    const before = shown[f - 1];
+    if (!before || s.how === "back" || before.how === "back") return [];
+    const step = s.tick - before.tick;
+    return step === 1 ||
+      (step === 0 && s.how !== before.how) ||
+      (s.how === "held" && step === 0)
+      ? []
+      : [f];
+  });
