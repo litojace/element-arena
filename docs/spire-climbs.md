@@ -26,12 +26,13 @@ to the boss, and beat it.
 
 ## How it is measured
 
-`scripts/balance/spire-climb.ts`, one seed a climb, a champion drawn from all of
-them, cards picked as a person would (`SPIRE_CLIMB_PICKS`). The human-like bot
+`scripts/balance/spire-climb.ts`, one seed a climb, every
+champion equally often (`climb-teams.ts`), cards picked as a person would
+(`SPIRE_CLIMB_PICKS`). The human-like bot
 decides; Expert and Hard check it ([balance-overhaul.md](balance-overhaul.md)).
 [The content guide](spire-content-guide.md) has the commands.
 
-100 climbs give about ±5 points, 40 about ±8. Don't chase a difference smaller
+108 climbs (every champion six times) give about ±5 points, 36 about ±8. Don't chase a difference smaller
 than that: play more climbs.
 
 **Check the hand before the boss.** A bot that plays badly in one way makes a
@@ -59,8 +60,45 @@ the story's stages fight at those numbers (`tests/unit/story-spire-tuning.test.t
 Floors 2 to 4 of zone 1 are a new player's first minutes and stay as they are
 too.
 
+## Where it stands (30 Dec 2026)
+
+One climb from a zone's first floor to its boss: boss beaten, %, before →
+after the golden blessings and the bosses' mends.
+
+| Who climbs                  | 1       | 2       | 3       | 4       | 5       | 6      | 7       |
+| --------------------------- | ------- | ------- | ------- | ------- | ------- | ------ | ------- |
+| Human-like, alone (108, ±5) | 45 → 65 | 42 → 55 | 50 → 53 | 28 → 41 | 10 → 38 | 5 → 33 | 21 → 28 |
+| Human-like, two (60, ±6)    | 52 → 73 | 65 → 70 | 73 → 65 | 43 → 47 | 15 → 43 | 3 → 43 | 55 → 33 |
+| Human-like, four (60, ±6)   | 67 → 87 | 88 → 80 | 82 → 75 | 53 → 72 | 42 → 60 | 8 → 65 | 82 → 55 |
+| Hard, alone (54, ±7)        | 38 → 52 | 42 → 39 | 52 → 48 | 28 → 61 | 8 → 35  | 7 → 30 | 28 → 33 |
+| Expert, alone (54, ±7)      | 48 → 48 | 52 → 52 | 63 → 70 | 30 → 50 | 10 → 52 | 3 → 33 | 42 → 43 |
+
+Alone, with the human-like hand:
+
+|                                           | 1       | 2       | 3       | 4       | 5       | 6       | 7       |
+| ----------------------------------------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| Gets as far as the boss, %                | 87 → 94 | 90 → 81 | 91 → 87 | 70 → 82 | 76 → 90 | 83 → 97 | 61 → 65 |
+| Lost to the boss with under 35% left, %   | 58 → 45 | 77 → 72 | 70 → 54 | 50 → 53 | 51 → 84 | 12 → 33 | 7 → 32  |
+| Boss's health left in the middle loss, %  | 32 → 40 | 19 → 17 | 28 → 30 | 36 → 32 | 34 → 26 | 67 → 53 | 54 → 48 |
+| Minutes of fighting in a won climb        | 10 → 9  | 12 → 12 | 9 → 9   | 10 → 10 | 11 → 9  | 11 → 9  | 9 → 9   |
+| Champions who fight close / from range, % | 65 / 65 | 40 / 67 | 48 / 57 | 25 / 53 | 42 / 35 | 27 / 38 | 19 / 36 |
+
+Zone 7's last row is from 324 climbs. Everyone who got to a boss held a pair:
+this bot takes a pair's missing half whenever it is offered, which people
+won't always do. Raw data: the branch `claude/spire-2-0-rules-data`.
+
 ## Open
 
+- **Zone 7, four champions under 10%** (18 climbs each): Coilemur, Shadopus and
+  Mystowl 6, Astrabun 0. The rest are at 17 to 39, Mossloth 61 and Sunbara 100.
+- **Zone 4 is under its goal** (41 here, 47 in the run before, goal 50), and
+  close-range champions do worst there and in zone 2 (gaps of 28 and 27).
+- **Four climbers do 22 to 32 points better than one**, more than the 10 to 20
+  asked for. Turn `SPIRE_BOSS_PARTY` once real parties have played it.
+- **Zones 6 and 7 are lost with half the boss's health left** in the middle
+  loss: not the close fights they should be.
+- **The order of the zones holds for the human-like hand only.** Hard finds zone
+  4 the easiest, Expert zone 3.
 - **The stand-in for a climber who lost the connection** plays at Normal, which
   is now clearly weaker than the later floors ask for. A Hard one would carry
   the party better, but could also climb for somebody who walked away.
