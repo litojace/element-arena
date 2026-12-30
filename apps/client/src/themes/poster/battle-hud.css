@@ -73,6 +73,25 @@
   border-radius: 0;
   background: var(--ink);
 }
+/* The round button cut both ends off a READY longer than its foot is wide
+   ("SẴN SÀNG"): the label lies over the rim whole. The tile inside is round
+   by itself. */
+:root[data-ui="poster"]
+  body.battle-active
+  .touch-buttons
+  button.touch-ultimate {
+  overflow: visible;
+}
+/* It hangs a little over the edge, off the tile's own picture. */
+:root[data-ui="poster"]
+  body.battle-active
+  .touch-buttons
+  button.touch-ultimate.touch-ultimate
+  .touch-cooldown {
+  /* Room over a capital's two marks (Ẵ). */
+  padding-top: 4px;
+  bottom: -4px;
+}
 /* Turn mirror and Look away: bare names on Prismell's pale marble. */
 :root[data-ui="poster"]
   body.battle-active.touch-mode.battle-raid

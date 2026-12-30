@@ -1366,3 +1366,37 @@ describe("Ascendant Prismell keeps the honesty rules through a raid", () => {
     120_000,
   );
 });
+
+describe("the light's burn", () => {
+  /** Health a carrier loses in three seconds of light, unsolved board. */
+  const burnt = (form: "ascendant" | "raid") => {
+    const a = arena(1, 1, form),
+      p = a.players.find((q) => !q.raidBoss)!,
+      { x, y } = a.relaySources()[0];
+    place(p, x + 60, y);
+    // The tier's damage aside: only the light's own number is compared.
+    const taken: number[] = [];
+    a.damage = (_target: Fighter, amount: number) => void taken.push(amount);
+    run(a, 3);
+    return taken.reduce((n, d) => n + d, 0) / taken.length;
+  };
+
+  it("is lighter in the Spire, and the raid's own in the raid", () => {
+    expect(burnt("raid") / burnt("ascendant")).toBeCloseTo(P.burn / A.burn, 1);
+    expect(A.burn).toBeLessThan(P.burn);
+  });
+});
+
+describe("the Fan Display's time to read", () => {
+  const drawn = (form: "ascendant" | "raid") => {
+    const a = arena(1, 1, form);
+    const [fan] = cast(a, "fan-display", a.heroes()[0]);
+    return fan.at - a.time;
+  };
+  it("is longer in the Spire, and the raid's own in the raid", () => {
+    expect(P.fan.delay).toBe(1.45);
+    expect(drawn("raid")).toBeCloseTo(P.fan.delay, 5);
+    expect(drawn("ascendant")).toBeCloseTo(A.fanDelay, 5);
+    expect(A.fanDelay).toBeGreaterThan(P.fan.delay);
+  });
+});

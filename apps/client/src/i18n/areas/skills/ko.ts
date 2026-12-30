@@ -412,7 +412,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.voltkit-tailwind": "순풍",
   "skills.rite.voltkit-tailwind.text": "정전기 활공 쿨타임 12초 → 8초.",
   "skills.rite.voltkit-high-voltage": "고전압",
-  "skills.rite.voltkit-high-voltage.text": "피뢰침 연결선 피해 8 → 11.",
+  "skills.rite.voltkit-high-voltage.text": "피뢰침 연결선 피해 10 → 11.",
   "skills.rite.cindrake-long-breath": "긴 숨",
   "skills.rite.cindrake-long-breath.text":
     "볏 불꽃이 0.5초 대신 0.7초 지속돼요.",

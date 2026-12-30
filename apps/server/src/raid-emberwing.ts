@@ -328,7 +328,7 @@ export class EmberwingArena extends RaidArena {
           p.x,
           p.y,
           E.rain.radius,
-          E.rain.delay + i * 0.18,
+          this.rainDelay() + i * 0.18,
         ).teach = teach;
       }
     } else if (kind === "wing-gust")
@@ -417,7 +417,7 @@ export class EmberwingArena extends RaidArena {
           Math.max(100, Math.min(1500, p.x)),
           Math.max(100, Math.min(800, p.y)),
           E.rain.radius,
-          E.rain.delay + (i ? 0.18 * i : 0),
+          this.rainDelay() + (i ? 0.18 * i : 0),
         ),
         { teach: seen < 2, ...(lighter && !i ? { targetId: lighter.id } : {}) },
       ),
@@ -454,10 +454,14 @@ export class EmberwingArena extends RaidArena {
       { followUp: true, targetId: target.id },
     );
   }
+  /** Does this heat mark still follow whoever carries it? */
+  protected markFollows(_w: RaidWarning): boolean {
+    return true;
+  }
   protected override followWarnings(boss: Fighter) {
     super.followWarnings(boss);
     for (const w of this.raid.warnings)
-      if (w.kind === "heat-mark") {
+      if (w.kind === "heat-mark" && this.markFollows(w)) {
         const p = this.heroes().find((p) => p.id === w.targetId && p.hp > 0);
         if (p) {
           w.x = w.tx = p.x;
@@ -543,6 +547,10 @@ export class EmberwingArena extends RaidArena {
     this.hitBy = undefined;
     this.event("raid-impact", w, 0xffa56b, undefined, boss.id);
     this.events[this.events.length - 1].raidRadius = w.radius;
+  }
+  /** Seconds an ember is drawn before it lands. */
+  protected rainDelay(): number {
+    return E.rain.delay;
   }
   protected override bossStep(dt: number, boss: Fighter) {
     const r = this.raid;

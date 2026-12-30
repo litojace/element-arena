@@ -218,15 +218,9 @@ describe("Spire floors (zone 4, the Cloud Deck)", () => {
       if (f !== 35) expect(SPIRE_TUNING[f].limit).toBe(SPIRE_TUNING[11].limit);
     expect(SPIRE_TUNING[35].limit).toBe(SPIRE_TUNING[15].limit);
     expect(SPIRE_TUNING[40]).toEqual(SPIRE_TUNING[30]);
-    // Each Echo hits a little harder floor by floor (how tough it is
-    // follows its floor's champions: see the play-test below).
-    for (const f of [32, 33, 34, 36, 37, 38, 39])
-      expect(SPIRE_TUNING[f].power, `floor ${f}`).toBeGreaterThan(
-        SPIRE_TUNING[f - 1 === 35 ? 34 : f - 1].power,
-      );
-    expect(SPIRE_TUNING[31].power).toBeGreaterThanOrEqual(
-      SPIRE_TUNING[29].power - 0.08,
-    );
+    // How hard a floor is comes from playing it, not from its number: a
+    // champion's worth per point differs far too much, and a floor that was a
+    // wall for close-range champions was eased by itself (docs/spire-climbs.md).
   });
   it("loads every champion of the zone before the climb (the roster)", () => {
     const roster = spireRoster(4);

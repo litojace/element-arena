@@ -146,7 +146,7 @@ function spire(o: RoomOptions) {
             },
           ]
         : [];
-    a.raid.spire.blessings.me = { keen: 2, fleet: 1, leech: 1 };
+    a.raid.spire.blessings.me = { keen: 2, fleet: 1, harvest: 1 };
     // Down for good (no self-revive this time).
     a.selfUsed = true;
     for (let i = 0; i < 600 && a.phase !== "finished"; i++) {
@@ -247,6 +247,9 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
     a.add("p2", "Kai", "cindrake");
     a.configure(1);
     a.start();
+    // One start in 20 rolls a gilded boss: a spec that then swaps in a plain
+    // one saw its pictures for the end fetched in the fight (29 Dec 2026).
+    a.raid.gilded = false;
     // "lobby": the pick room before the raid (owner, 7 Dec 2026).
     a.phase = o.phase ?? "playing";
     for (const i of o.broken ?? [])

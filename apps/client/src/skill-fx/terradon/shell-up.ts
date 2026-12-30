@@ -33,7 +33,7 @@ const FLY = 190;
 const BURST = 620;
 
 /** The scutes by angle, the ones behind first. */
-const SCUTES = Array.from({ length: 7 }, (_, i) => {
+export const SCUTES = Array.from({ length: 7 }, (_, i) => {
   const a = -Math.PI / 2 + ((i + 0.5) * TAU) / 7,
     front = Math.sin(a) > 0,
     // Those in front stand low, the middle one lowest: Terradon's own shell
@@ -46,7 +46,7 @@ type Scute = (typeof SCUTES)[number];
 const RING = { x: 37, y: 19 };
 
 /** A scute standing at `foot`: six-sided, ringed like a tortoise's shell. */
-function standing(
+export function standing(
   g: G,
   foot: Pt,
   s: Scute,

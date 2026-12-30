@@ -1,5 +1,7 @@
 /** One measured climb: a line of the files spire-climb.ts writes. */
 import type { CharacterId } from "../../packages/shared/src/index.ts";
+import type { CardPick } from "./card-pick";
+import type { Blame } from "./hurt-log";
 
 export interface Climb {
   /** The bots that climbed. */
@@ -25,6 +27,12 @@ export interface Climb {
   seconds: number;
   /** Each climber's cards at the end. */
   blessings: Record<string, Partial<Record<string, number>>>;
+  /** How its cards were picked (none: the first one). */
+  picks?: CardPick;
+  /** How many choices with a golden card each climber got. */
+  goldenOffers?: Record<string, number>;
+  /** Each time the party lost a floor: what hurt it in the last 30 seconds. */
+  falls?: { floor: number; seconds: number; by: Record<string, Blame> }[];
   /** Seconds this climb took to measure. */
   cpu: number;
 }

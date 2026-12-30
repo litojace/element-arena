@@ -97,7 +97,7 @@ function flying(g: G, pr: Projectile, now: number) {
 }
 
 /** The flash off it, four thin points. */
-function gleam(g: G, at: Pt, k: number, look: WingLook) {
+export function gleam(g: G, at: Pt, k: number, look: WingLook) {
   if (k <= 0) return;
   for (const [long, wide] of [
     [19 * k, 2.6],

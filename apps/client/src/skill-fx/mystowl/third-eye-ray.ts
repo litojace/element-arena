@@ -28,7 +28,7 @@ const LIFT = 10,
 type Along = (u: number, side: number) => Pt;
 
 /** The ray's shape from `from` to the hit, `k` of its width, its end round. */
-function cone(
+export function cone(
   along: Along,
   wide: (u: number) => number,
   k: number,

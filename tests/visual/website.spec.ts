@@ -277,7 +277,7 @@ test.describe("website", () => {
     await page.click("#champ-tab-4");
     await expect(page.locator("#champ-move .move-icon")).toHaveAttribute(
       "src",
-      "img/skills/thunderstorm.svg",
+      "img/skills/thunderstorm.webp",
     );
     // Next: the next champion, back on their Classic look.
     await page.click('[data-step="1"]');

@@ -435,7 +435,7 @@ export const skills = {
   "skills.rite.voltkit-tailwind.text": "Static Glide cooldown 12s → 8s.",
   "skills.rite.voltkit-high-voltage": "High Voltage",
   "skills.rite.voltkit-high-voltage.text":
-    "Lightning Rod's line hits for 11 instead of 8.",
+    "Lightning Rod's line hits for 11 instead of 10.",
   "skills.rite.cindrake-long-breath": "Long Breath",
   "skills.rite.cindrake-long-breath.text":
     "Crest Flare lasts 0.7s instead of 0.5s.",
