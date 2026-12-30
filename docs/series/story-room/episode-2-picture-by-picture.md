@@ -54,13 +54,13 @@ None of these costs time. **Jumps in time, all named:** the card (2), through th
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, low over the flour, moves left with them. **In the picture:** oven, Voltkit, box, two orange paws at the right edge.  
 **Why now:** It is being pushed into a fire. **A stranger thinks:** "Who is pushing? Not into the fire!"
 
-| Who      | Start                                                                                                                                                                   | End, and how one sees the change                                                    |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Cindrake | (1.9, -0.6) bench, faces oven. Pushes at the box's door end; only two orange forearms in the picture. Paws: both on the end. Eyes not seen. _Not seen_                  | same                                                                                |
-| Mossloth | (8.5, -1.6) floor, faces sacks. Not in the picture, not mentioned. Paws: both hang. Eyes not seen. _Not seen_                                                           | same                                                                                |
-| Voltkit  | (0.9, -0.6) bench, faces door. White with flour, leans against the box's oven end, slides backward. Paws: both flat on the end. Eyes on the two paws. _Panic, brows up_ | **to** (0.3, -0.6). **pose:** heels on the oven's iron edge, leans against the box. |
-| Pyranda  | (11.5, -2.6) floor, faces oven. Not in the picture, not mentioned. Paws: both at its chest. Eyes not seen. _Not seen_                                                   | same                                                                                |
-| box      | (1.6, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                                       | **to** (1.1, -0.6).                                                                 |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (1.9, -0.6) bench, faces oven. Pushes at the box's door end; only two orange forearms in the picture. Paws: both on the end. Eyes not seen. _Not seen_ | same |
+| Mossloth | (8.5, -1.6) floor, faces sacks. Not in the picture, not mentioned. Paws: both hang. Eyes not seen. _Not seen_ | same |
+| Voltkit | (0.9, -0.6) bench, faces door. White with flour, leans against the box's oven end, slides backward. Paws: both flat on the end. Eyes on the two paws. _Panic, brows up_ | **to** (0.3, -0.6). **pose:** heels on the oven's iron edge, leans against the box. |
+| Pyranda | (11.5, -2.6) floor, faces oven. Not in the picture, not mentioned. Paws: both at its chest. Eyes not seen. _Not seen_ | same |
+| box | (1.6, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | **to** (1.1, -0.6). |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -71,17 +71,17 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** the card. **In the picture:** words only.  
 **Why now:** Everybody takes a breath. **A stranger thinks:** "What is this about?"
 
-| Who      | Start                                                                                                                                                    | End, and how one sees the change                                                                                                                                                                                                                                         |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cindrake | (1.9, -0.6) bench, faces oven. Pushes at the box's door end; only two orange forearms in the picture. Paws: both on the end. Eyes not seen. _Not seen_   | NAMED JUMP, on the card: back to the beginning of the evening. **to** (4.6, 1.2). **on:** bench, behind the big cake. **face:** cupboards. **pose:** chops; nobody knows of it yet. **paws:** right: spoon; left: on the bench. **eyes:** on its dough. **mood:** cross. |
-| Mossloth | (8.5, -1.6) floor, faces sacks. Not in the picture, not mentioned. Paws: both hang. Eyes not seen. _Not seen_                                            | NAMED JUMP, on the card: back to the beginning of the evening. **on:** street, last, at the right. **face:** shop door. **pose:** stands. **eyes:** half open, ahead. **mood:** calm.                                                                                    |
-| Voltkit  | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on the two paws. _Panic, brows up_ | NAMED JUMP, on the card: back to the beginning of the evening. **on:** street, before the shop door, first. **face:** shop door. **pose:** stands, yellow, the box on its head. **paws:** both hang, empty. **eyes:** on the door. **mood:** cheerful.                   |
-| Pyranda  | (11.5, -2.6) floor, faces oven. Not in the picture, not mentioned. Paws: both at its chest. Eyes not seen. _Not seen_                                    | NAMED JUMP, on the card: back to the beginning of the evening. **on:** street, second, at Voltkit's right. **face:** shop door. **pose:** stands close. **paws:** both round the bag. **eyes:** on the door. **mood:** uneasy, brows up in the middle.                   |
-| box      | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                        | NAMED JUMP, on the card: back to the beginning of the evening. **on:** Voltkit's head. **face:** number to us. **pose:** 9, lid shut.                                                                                                                                    |
-| bag      | (9.3, -0.1) bench; not in the picture                                                                                                                    | NAMED JUMP, on the card: back to the beginning of the evening. **on:** Pyranda's paws. **pose:** full of nuts.                                                                                                                                                           |
-| spoon    | (2, -0.6) bench; not in the picture (it would give Cindrake away)                                                                                        | NAMED JUMP, on the card: back to the beginning of the evening. **to** (4.6, 1.2). **on:** Cindrake's right fist. **pose:** whole.                                                                                                                                        |
-| floor    | white with flour                                                                                                                                         | NAMED JUMP, on the card: back to the beginning of the evening. **pose:** bare wood, clean.                                                                                                                                                                               |
-| light    | red glow from the oven, white haze                                                                                                                       | NAMED JUMP, on the card: back to the beginning of the evening. **pose:** evening outside, one street lamp; lamps warm inside.                                                                                                                                            |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (1.9, -0.6) bench, faces oven. Pushes at the box's door end; only two orange forearms in the picture. Paws: both on the end. Eyes not seen. _Not seen_ | NAMED JUMP, on the card: back to the beginning of the evening. **to** (4.6, 1.2). **on:** bench, behind the big cake. **face:** cupboards. **pose:** chops; nobody knows of it yet. **paws:** right: spoon; left: on the bench. **eyes:** on its dough. **mood:** cross. |
+| Mossloth | (8.5, -1.6) floor, faces sacks. Not in the picture, not mentioned. Paws: both hang. Eyes not seen. _Not seen_ | NAMED JUMP, on the card: back to the beginning of the evening. **on:** street, last, at the right. **face:** shop door. **pose:** stands. **eyes:** half open, ahead. **mood:** calm. |
+| Voltkit | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on the two paws. _Panic, brows up_ | NAMED JUMP, on the card: back to the beginning of the evening. **on:** street, before the shop door, first. **face:** shop door. **pose:** stands, yellow, the box on its head. **paws:** both hang, empty. **eyes:** on the door. **mood:** cheerful. |
+| Pyranda | (11.5, -2.6) floor, faces oven. Not in the picture, not mentioned. Paws: both at its chest. Eyes not seen. _Not seen_ | NAMED JUMP, on the card: back to the beginning of the evening. **on:** street, second, at Voltkit's right. **face:** shop door. **pose:** stands close. **paws:** both round the bag. **eyes:** on the door. **mood:** uneasy, brows up in the middle. |
+| box | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | NAMED JUMP, on the card: back to the beginning of the evening. **on:** Voltkit's head. **face:** number to us. **pose:** 9, lid shut. |
+| bag | (9.3, -0.1) bench; not in the picture | NAMED JUMP, on the card: back to the beginning of the evening. **on:** Pyranda's paws. **pose:** full of nuts. |
+| spoon | (2, -0.6) bench; not in the picture (it would give Cindrake away) | NAMED JUMP, on the card: back to the beginning of the evening. **to** (4.6, 1.2). **on:** Cindrake's right fist. **pose:** whole. |
+| floor | white with flour | NAMED JUMP, on the card: back to the beginning of the evening. **pose:** bare wood, clean. |
+| light | red glow from the oven, white haze | NAMED JUMP, on the card: back to the beginning of the evening. **pose:** evening outside, one street lamp; lamps warm inside. |
 
 Unchanged: oven.
 
@@ -90,14 +90,14 @@ Unchanged: oven.
 **Camera** outside, the shop front, wide. **In the picture:** Voltkit with the box, Pyranda, Mossloth; the door left.  
 **Why now:** CLOSED, and the door opens all the same. **A stranger thinks:** "Nobody opened it. Don't go in!"
 
-| Who      | Start                                                                                                                                                     | End, and how one sees the change                                                                                                                                              |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same                                                                                                                                                                          |
-| Mossloth | street, last, at the right, faces shop door. Stands. Paws: both hang. Eyes half open, ahead. _Calm_                                                       | The same. **to** (11.6, -2). **on:** floor. **face:** oven. **pose:** walks.                                                                                                  |
-| Voltkit  | street, before the shop door, first, faces shop door. Stands, yellow, the box on its head. Paws: both hang, empty. Eyes on the door. _Cheerful_           | Door opens by itself 1.3, bell 1.5; SMALL NAMED JUMP: they have come in through that door. **to** (9.6, -2). **on:** floor. **face:** oven. **pose:** on tiptoe, one foot up. |
-| Pyranda  | street, second, at Voltkit's right, faces shop door. Stands close. Paws: both round the bag. Eyes on the door. _Uneasy, brows up in the middle_           | The same. **to** (10.6, -2.1). **on:** floor. **face:** oven. **pose:** on tiptoe behind Voltkit. **eyes:** all round.                                                        |
-| box      | Voltkit's head; number to us; 9, lid shut                                                                                                                 | On its head. **to** (9.6, -2).                                                                                                                                                |
-| bag      | Pyranda's paws; full of nuts                                                                                                                              | In its paws. **to** (10.6, -2.1).                                                                                                                                             |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | street, last, at the right, faces shop door. Stands. Paws: both hang. Eyes half open, ahead. _Calm_ | The same. **to** (11.6, -2). **on:** floor. **face:** oven. **pose:** walks. |
+| Voltkit | street, before the shop door, first, faces shop door. Stands, yellow, the box on its head. Paws: both hang, empty. Eyes on the door. _Cheerful_ | Door opens by itself 1.3, bell 1.5; SMALL NAMED JUMP: they have come in through that door. **to** (9.6, -2). **on:** floor. **face:** oven. **pose:** on tiptoe, one foot up. |
+| Pyranda | street, second, at Voltkit's right, faces shop door. Stands close. Paws: both round the bag. Eyes on the door. _Uneasy, brows up in the middle_ | The same. **to** (10.6, -2.1). **on:** floor. **face:** oven. **pose:** on tiptoe behind Voltkit. **eyes:** all round. |
+| box | Voltkit's head; number to us; 9, lid shut | On its head. **to** (9.6, -2). |
+| bag | Pyranda's paws; full of nuts | In its paws. **to** (10.6, -2.1). |
 
 Unchanged: spoon, oven, floor, light.
 
@@ -106,14 +106,14 @@ Unchanged: spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, wide, the whole room. **In the picture:** all three, small; bench, cakes, door at the right.  
 **Why now:** They look for somebody. **A stranger thinks:** "Nobody here. And so many cupboards."
 
-| Who      | Start                                                                                                                                                     | End, and how one sees the change                                                           |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same                                                                                       |
-| Mossloth | (11.6, -2) floor, faces oven. Walks. Paws: both hang. Eyes half open, ahead. _Calm_                                                                       | Walks, last. **to** (10.6, -2). **pose:** stands.                                          |
-| Voltkit  | (9.6, -2) floor, faces oven. On tiptoe, one foot up. Paws: both hang, empty. Eyes on the door. _Cheerful_                                                 | Tiptoes to 1.6, stops. **to** (8, -2). **pose:** stands.                                   |
-| Pyranda  | (10.6, -2.1) floor, faces oven. On tiptoe behind Voltkit. Paws: both round the bag. Eyes all round. _Uneasy, brows up in the middle_                      | Tiptoes to 1.6. **to** (9, -2.1). **pose:** stands close to Voltkit. **eyes:** on Voltkit. |
-| box      | (9.6, -2) Voltkit's head; number to us; 9, lid shut                                                                                                       | **to** (8, -2).                                                                            |
-| bag      | (10.6, -2.1) Pyranda's paws; full of nuts                                                                                                                 | **to** (9, -2.1).                                                                          |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (11.6, -2) floor, faces oven. Walks. Paws: both hang. Eyes half open, ahead. _Calm_ | Walks, last. **to** (10.6, -2). **pose:** stands. |
+| Voltkit | (9.6, -2) floor, faces oven. On tiptoe, one foot up. Paws: both hang, empty. Eyes on the door. _Cheerful_ | Tiptoes to 1.6, stops. **to** (8, -2). **pose:** stands. |
+| Pyranda | (10.6, -2.1) floor, faces oven. On tiptoe behind Voltkit. Paws: both round the bag. Eyes all round. _Uneasy, brows up in the middle_ | Tiptoes to 1.6. **to** (9, -2.1). **pose:** stands close to Voltkit. **eyes:** on Voltkit. |
+| box | (9.6, -2) Voltkit's head; number to us; 9, lid shut | **to** (8, -2). |
+| bag | (10.6, -2.1) Pyranda's paws; full of nuts | **to** (9, -2.1). |
 
 Unchanged: spoon, oven, floor, light.
 
@@ -124,13 +124,13 @@ Unchanged: spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Voltkit, Pyranda.  
 **Why now:** It explains the job, because Pyranda asks with its face. **A stranger thinks:** "Easy? I don't believe it."
 
-| Who      | Start                                                                                                                                                     | End, and how one sees the change                                                                                                         |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same                                                                                                                                     |
-| Mossloth | (10.6, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_                                                                      | same                                                                                                                                     |
-| Voltkit  | (8, -2) floor, faces oven. Stands. Paws: both hang, empty. Eyes on the door. _Cheerful_                                                                   | Turns to us 0 to 0.1; arm out on "Count the doors", down by the end. **face:** sacks. **eyes:** shut, smiling. **mood:** sure of itself. |
-| Pyranda  | (9, -2.1) floor, faces oven. Stands close to Voltkit. Paws: both round the bag. Eyes on Voltkit. _Uneasy, brows up in the middle_                         | same                                                                                                                                     |
-| box      | (8, -2) Voltkit's head; number to us; 9, lid shut                                                                                                         | **pose:** 9, lid shut, tilted a little.                                                                                                  |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (10.6, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (8, -2) floor, faces oven. Stands. Paws: both hang, empty. Eyes on the door. _Cheerful_ | Turns to us 0 to 0.1; arm out on "Count the doors", down by the end. **face:** sacks. **eyes:** shut, smiling. **mood:** sure of itself. |
+| Pyranda | (9, -2.1) floor, faces oven. Stands close to Voltkit. Paws: both round the bag. Eyes on Voltkit. _Uneasy, brows up in the middle_ | same |
+| box | (8, -2) Voltkit's head; number to us; 9, lid shut | **pose:** 9, lid shut, tilted a little. |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -141,15 +141,15 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, wider, to the door. **In the picture:** Voltkit, Pyranda, Mossloth at the right edge; two lamps.  
 **Why now:** Two lamps go out behind them, and only Pyranda notices. **A stranger thinks:** "Somebody else is in here."
 
-| Who      | Start                                                                                                                                                     | End, and how one sees the change                                                                                                                                                                     |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same                                                                                                                                                                                                 |
-| Mossloth | (10.6, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_                                                                      | same                                                                                                                                                                                                 |
-| Voltkit  | (8, -2) floor, faces sacks. Stands. Paws: both hang, empty. Eyes shut, smiling. _Sure of itself_                                                          | Walks on. **to** (7.6, -2). **face:** oven. **pose:** walks.                                                                                                                                         |
-| Pyranda  | (9, -2.1) floor, faces oven. Stands close to Voltkit. Paws: both round the bag. Eyes on Voltkit. _Uneasy, brows up in the middle_                         | Ears drop, head turns 0.9; one step after Voltkit, backward. **to** (8.5, -2.1). **face:** door. **pose:** stands, ears down. **eyes:** on the dark lamps. **mood:** afraid, brows up in the middle. |
-| box      | (8, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                        | **to** (7.6, -2).                                                                                                                                                                                    |
-| bag      | (9, -2.1) Pyranda's paws; full of nuts                                                                                                                    | **to** (8.5, -2.1).                                                                                                                                                                                  |
-| light    | evening outside, one street lamp; lamps warm inside                                                                                                       | Lamps out 0.3 to 0.8 and 1.1 to 1.5. **pose:** two lamps by the door dark, the rest warm.                                                                                                            |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (10.6, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (8, -2) floor, faces sacks. Stands. Paws: both hang, empty. Eyes shut, smiling. _Sure of itself_ | Walks on. **to** (7.6, -2). **face:** oven. **pose:** walks. |
+| Pyranda | (9, -2.1) floor, faces oven. Stands close to Voltkit. Paws: both round the bag. Eyes on Voltkit. _Uneasy, brows up in the middle_ | Ears drop, head turns 0.9; one step after Voltkit, backward. **to** (8.5, -2.1). **face:** door. **pose:** stands, ears down. **eyes:** on the dark lamps. **mood:** afraid, brows up in the middle. |
+| box | (8, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | **to** (7.6, -2). |
+| bag | (9, -2.1) Pyranda's paws; full of nuts | **to** (8.5, -2.1). |
+| light | evening outside, one street lamp; lamps warm inside | Lamps out 0.3 to 0.8 and 1.1 to 1.5. **pose:** two lamps by the door dark, the rest warm. |
 
 Unchanged: spoon, oven, floor.
 
@@ -160,13 +160,13 @@ Unchanged: spoon, oven, floor.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near, on Pyranda's face. **In the picture:** Pyranda, the tip of Voltkit's tail.  
 **Why now:** It holds on to its friend, and asks what it has long wanted to know. **A stranger thinks:** "Good question!"
 
-| Who      | Start                                                                                                                                                     | End, and how one sees the change                                                                                                                        |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same                                                                                                                                                    |
-| Mossloth | (10.6, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_                                                                      | same                                                                                                                                                    |
-| Voltkit  | (7.6, -2) floor, faces oven. Walks. Paws: both hang, empty. Eyes shut, smiling. _Sure of itself_                                                          | Its tail is held: it stops. **pose:** stands, one foot forward.                                                                                         |
-| Pyranda  | (8.5, -2.1) floor, faces door. Stands, ears down. Paws: both round the bag. Eyes on the dark lamps. _Afraid, brows up in the middle_                      | Head comes back, one paw closes on the tail 0 to 0.3. **face:** oven. **paws:** left: round Voltkit's tail; right: round the bag. **eyes:** on Voltkit. |
-| box      | (7.6, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                      | same                                                                                                                                                    |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (10.6, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (7.6, -2) floor, faces oven. Walks. Paws: both hang, empty. Eyes shut, smiling. _Sure of itself_ | Its tail is held: it stops. **pose:** stands, one foot forward. |
+| Pyranda | (8.5, -2.1) floor, faces door. Stands, ears down. Paws: both round the bag. Eyes on the dark lamps. _Afraid, brows up in the middle_ | Head comes back, one paw closes on the tail 0 to 0.3. **face:** oven. **paws:** left: round Voltkit's tail; right: round the bag. **eyes:** on Voltkit. |
+| box | (7.6, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | same |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -177,13 +177,13 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** from above, over the floor before the bench; oven = left, cupboards = up. **In the picture:** Voltkit, box, Pyranda.  
 **Why now:** It has an answer to everything, only not to this. **A stranger thinks:** "It didn't think about that!"
 
-| Who      | Start                                                                                                                                                       | End, and how one sees the change                                                                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_   | same                                                                                                                                  |
-| Mossloth | (10.6, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_                                                                        | NEW, heard: two slow steps, off right. **to** (9.8, -2).                                                                              |
-| Voltkit  | (7.6, -2) floor, faces oven. Stands, one foot forward. Paws: both hang, empty. Eyes shut, smiling. _Sure of itself_                                         | Walks through; the tail slips out of the paw 1.4. **to** (7, -2). **pose:** walks, one foot in the air. **eyes:** open, ahead.        |
-| Pyranda  | (8.5, -2.1) floor, faces oven. Stands, ears down. Paws: left: round Voltkit's tail; right: round the bag. Eyes on Voltkit. _Afraid, brows up in the middle_ | Stops dead in the pause 1.4, ears down. **face:** sacks. **pose:** stands. **paws:** both round the bag. **eyes:** on Voltkit's back. |
-| box      | (7.6, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                        | **to** (7, -2).                                                                                                                       |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (10.6, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_ | NEW, heard: two slow steps, off right. **to** (9.8, -2). |
+| Voltkit | (7.6, -2) floor, faces oven. Stands, one foot forward. Paws: both hang, empty. Eyes shut, smiling. _Sure of itself_ | Walks through; the tail slips out of the paw 1.4. **to** (7, -2). **pose:** walks, one foot in the air. **eyes:** open, ahead. |
+| Pyranda | (8.5, -2.1) floor, faces oven. Stands, ears down. Paws: left: round Voltkit's tail; right: round the bag. Eyes on Voltkit. _Afraid, brows up in the middle_ | Stops dead in the pause 1.4, ears down. **face:** sacks. **pose:** stands. **paws:** both round the bag. **eyes:** on Voltkit's back. |
+| box | (7.6, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | **to** (7, -2). |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -192,13 +192,13 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Voltkit, box.  
 **Why now:** It has no answer. So it takes one. **A stranger thinks:** "It has no idea!"
 
-| Who      | Start                                                                                                                                                     | End, and how one sees the change                                                                                                                                                   |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same                                                                                                                                                                               |
-| Mossloth | (9.8, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_                                                                       | same                                                                                                                                                                               |
-| Voltkit  | (7, -2) floor, faces oven. Walks, one foot in the air. Paws: both hang, empty. Eyes open, ahead. _Sure of itself_                                         | Turned to us; stars out 0.2, three dots, back on "Yes"; foot in the air until then, then down. **face:** sacks. **pose:** stands. **eyes:** to us, stars back. **mood:** big grin. |
-| Pyranda  | (8.5, -2.1) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Voltkit's back. _Afraid, brows up in the middle_                                | same                                                                                                                                                                               |
-| box      | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                        | same                                                                                                                                                                               |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (9.8, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (7, -2) floor, faces oven. Walks, one foot in the air. Paws: both hang, empty. Eyes open, ahead. _Sure of itself_ | Turned to us; stars out 0.2, three dots, back on "Yes"; foot in the air until then, then down. **face:** sacks. **pose:** stands. **eyes:** to us, stars back. **mood:** big grin. |
+| Pyranda | (8.5, -2.1) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Voltkit's back. _Afraid, brows up in the middle_ | same |
+| box | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | same |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -209,15 +209,15 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, wide. **In the picture:** all three; behind them, on the cupboards, the shadow.  
 **Why now:** Something chops. They dare not look round. **A stranger thinks:** "BEHIND you! Turn round!"
 
-| Who      | Start                                                                                                                                                     | End, and how one sees the change                                                                                                                                                                             |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same                                                                                                                                                                                                         |
-| Mossloth | (9.8, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_                                                                       | Is pulled in by the paw, 0.4 to 0.7. **to** (8.9, -1.8). **face:** sacks. **paws:** left: in Pyranda's; right: hangs.                                                                                        |
-| Voltkit  | (7, -2) floor, faces sacks. Stands. Paws: both hang, empty. Eyes to us, stars back. _Big grin_                                                            | Grin to 0.2, then freezes. **pose:** stands stiff. **eyes:** straight ahead, wide; NOT on the shadow, it is behind them. **mood:** frozen.                                                                   |
-| Pyranda  | (8.5, -2.1) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Voltkit's back. _Afraid, brows up in the middle_                                | Puts the bag down on the floor 0.3, takes tail and paw 0.6. **to** (8, -1.9). **pose:** pressed between the two. **paws:** left: Voltkit's tail; right: Mossloth's left paw. **eyes:** straight ahead, wide. |
-| box      | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                        | same                                                                                                                                                                                                         |
-| bag      | (8.5, -2.1) Pyranda's paws; full of nuts                                                                                                                  | Put down in sight. **to** (7.5, -2.5). **on:** floor. **pose:** stands, full.                                                                                                                                |
-| light    | two lamps by the door dark, the rest warm                                                                                                                 | The shadow grows by a third with each chop, 0.3, 1.4, 2.5. **pose:** two lamps dark; Cindrake's light from behind the cake; on the cupboards behind them a huge shadow, arm up.                              |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (9.8, -2) floor, faces oven. Stands. Paws: both hang. Eyes half open, ahead. _Calm_ | Is pulled in by the paw, 0.4 to 0.7. **to** (8.9, -1.8). **face:** sacks. **paws:** left: in Pyranda's; right: hangs. |
+| Voltkit | (7, -2) floor, faces sacks. Stands. Paws: both hang, empty. Eyes to us, stars back. _Big grin_ | Grin to 0.2, then freezes. **pose:** stands stiff. **eyes:** straight ahead, wide; NOT on the shadow, it is behind them. **mood:** frozen. |
+| Pyranda | (8.5, -2.1) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Voltkit's back. _Afraid, brows up in the middle_ | Puts the bag down on the floor 0.3, takes tail and paw 0.6. **to** (8, -1.9). **pose:** pressed between the two. **paws:** left: Voltkit's tail; right: Mossloth's left paw. **eyes:** straight ahead, wide. |
+| box | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | same |
+| bag | (8.5, -2.1) Pyranda's paws; full of nuts | Put down in sight. **to** (7.5, -2.5). **on:** floor. **pose:** stands, full. |
+| light | two lamps by the door dark, the rest warm | The shadow grows by a third with each chop, 0.3, 1.4, 2.5. **pose:** two lamps dark; Cindrake's light from behind the cake; on the cupboards behind them a huge shadow, arm up. |
 
 Unchanged: spoon, oven, floor.
 
@@ -228,13 +228,13 @@ Unchanged: spoon, oven, floor.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, from above. **In the picture:** all three, bag.  
 **Why now:** It has heard enough to be sure. **A stranger thinks:** "It didn't even look properly!"
 
-| Who      | Start                                                                                                                                                                      | End, and how one sees the change                                                                                                                                           |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_                  | same                                                                                                                                                                       |
-| Mossloth | (8.9, -1.8) floor, faces sacks. Stands. Paws: left: in Pyranda's; right: hangs. Eyes half open, ahead. _Calm_                                                              | same                                                                                                                                                                       |
-| Voltkit  | (7, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes straight ahead, wide; NOT on the shadow, it is behind them. _Frozen_                                | NEW: eyes slide back over its shoulder for 0.2, then ahead again; whisper; knees knock. **eyes:** from the corner toward the wall, then ahead. **mood:** sure, and scared. |
-| Pyranda  | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | same                                                                                                                                                                       |
-| box      | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                                         | same                                                                                                                                                                       |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (8.9, -1.8) floor, faces sacks. Stands. Paws: left: in Pyranda's; right: hangs. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (7, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes straight ahead, wide; NOT on the shadow, it is behind them. _Frozen_ | NEW: eyes slide back over its shoulder for 0.2, then ahead again; whisper; knees knock. **eyes:** from the corner toward the wall, then ahead. **mood:** sure, and scared. |
+| Pyranda | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | same |
+| box | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | same |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -245,13 +245,13 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Mossloth; Pyranda's ear and tail at the left edge.  
 **Why now:** The only one that looks properly. **A stranger thinks:** "A spoon?!"
 
-| Who      | Start                                                                                                                                                                      | End, and how one sees the change                                                                                      |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_                  | same                                                                                                                  |
-| Mossloth | (8.9, -1.8) floor, faces sacks. Stands. Paws: left: in Pyranda's; right: hangs. Eyes half open, ahead. _Calm_                                                              | NEW: turns its head to the wall 0 to 0.35, squints, says it. **face:** cupboards. **eyes:** squinting, on the shadow. |
-| Voltkit  | (7, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes from the corner toward the wall, then ahead. _Sure, and scared_                                     | same                                                                                                                  |
-| Pyranda  | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | same                                                                                                                  |
-| box      | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                                         | same                                                                                                                  |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | same |
+| Mossloth | (8.9, -1.8) floor, faces sacks. Stands. Paws: left: in Pyranda's; right: hangs. Eyes half open, ahead. _Calm_ | NEW: turns its head to the wall 0 to 0.35, squints, says it. **face:** cupboards. **eyes:** squinting, on the shadow. |
+| Voltkit | (7, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes from the corner toward the wall, then ahead. _Sure, and scared_ | same |
+| Pyranda | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | same |
+| box | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | same |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -262,15 +262,15 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, the bench, the big cake. **In the picture:** the shadow, then Cindrake.  
 **Why now:** It heard whispering and comes to see. **A stranger thinks:** "It is tiny!"
 
-| Who      | Start                                                                                                                                                                      | End, and how one sees the change                                                                                                                                                                                       |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_                  | Steps out from behind the cake 0.9, stops 1.5. **to** (5.7, -0.6). **on:** bench. **face:** door. **pose:** stands. **paws:** right: spoon, forward; left: hangs. **eyes:** on the three. **mood:** cross, brows down. |
-| Mossloth | (8.9, -1.8) floor, faces cupboards. Stands. Paws: left: in Pyranda's; right: hangs. Eyes squinting, on the shadow. _Calm_                                                  | same                                                                                                                                                                                                                   |
-| Voltkit  | (7, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes from the corner toward the wall, then ahead. _Sure, and scared_                                     | Heard as it steps out, 1.0: one small step back, away from it. **to** (7.4, -2).                                                                                                                                       |
-| Pyranda  | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | same                                                                                                                                                                                                                   |
-| box      | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                                         | **to** (7.4, -2).                                                                                                                                                                                                      |
-| spoon    | (4.6, 1.2) Cindrake's right fist; whole                                                                                                                                    | **to** (5.7, -0.6).                                                                                                                                                                                                    |
-| light    | two lamps dark; Cindrake's light from behind the cake; on the cupboards behind them a huge shadow, arm up                                                                  | The shadow shrinks 0 to 0.8; NEW: the two dark lamps come back with a small _tink_ 0.9, all seems well. **pose:** lamps warm; fire from the oven.                                                                      |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.6, 1.2) bench, behind the big cake, faces cupboards. Chops; nobody knows of it yet. Paws: right: spoon; left: on the bench. Eyes on its dough. _Cross_ | Steps out from behind the cake 0.9, stops 1.5. **to** (5.7, -0.6). **on:** bench. **face:** door. **pose:** stands. **paws:** right: spoon, forward; left: hangs. **eyes:** on the three. **mood:** cross, brows down. |
+| Mossloth | (8.9, -1.8) floor, faces cupboards. Stands. Paws: left: in Pyranda's; right: hangs. Eyes squinting, on the shadow. _Calm_ | same |
+| Voltkit | (7, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes from the corner toward the wall, then ahead. _Sure, and scared_ | Heard as it steps out, 1.0: one small step back, away from it. **to** (7.4, -2). |
+| Pyranda | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | same |
+| box | (7, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | **to** (7.4, -2). |
+| spoon | (4.6, 1.2) Cindrake's right fist; whole | **to** (5.7, -0.6). |
+| light | two lamps dark; Cindrake's light from behind the cake; on the cupboards behind them a huge shadow, arm up | The shadow shrinks 0 to 0.8; NEW: the two dark lamps come back with a small _tink_ 0.9, all seems well. **pose:** lamps warm; fire from the oven. |
 
 Unchanged: bag, oven, floor.
 
@@ -279,13 +279,13 @@ Unchanged: bag, oven, floor.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Cindrake.  
 **Why now:** It has waited a month for its butter. **A stranger thinks:** "It is the baker!"
 
-| Who      | Start                                                                                                                                                                      | End, and how one sees the change                                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -0.6) bench, faces door. Stands. Paws: right: spoon, forward; left: hangs. Eyes on the three. _Cross, brows down_                                                    | Turns to us; spoon stabs at "LATE", then points at the box. **face:** sacks. **paws:** right: spoon, pointing at the box; left: at its hip. **eyes:** on the box. |
-| Mossloth | (8.9, -1.8) floor, faces cupboards. Stands. Paws: left: in Pyranda's; right: hangs. Eyes squinting, on the shadow. _Calm_                                                  | same                                                                                                                                                              |
-| Voltkit  | (7.4, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes from the corner toward the wall, then ahead. _Sure, and scared_                                   | same                                                                                                                                                              |
-| Pyranda  | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | same                                                                                                                                                              |
-| box      | (7.4, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                                       | same                                                                                                                                                              |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -0.6) bench, faces door. Stands. Paws: right: spoon, forward; left: hangs. Eyes on the three. _Cross, brows down_ | Turns to us; spoon stabs at "LATE", then points at the box. **face:** sacks. **paws:** right: spoon, pointing at the box; left: at its hip. **eyes:** on the box. |
+| Mossloth | (8.9, -1.8) floor, faces cupboards. Stands. Paws: left: in Pyranda's; right: hangs. Eyes squinting, on the shadow. _Calm_ | same |
+| Voltkit | (7.4, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes from the corner toward the wall, then ahead. _Sure, and scared_ | same |
+| Pyranda | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | same |
+| box | (7.4, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | same |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -296,14 +296,14 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Voltkit, box.  
 **Why now:** Work! It knows this one. **A stranger thinks:** "They talk past each other."
 
-| Who      | Start                                                                                                                                                                      | End, and how one sees the change                                                                                                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, pointing at the box; left: at its hip. Eyes on the box. _Cross, brows down_                                    | same                                                                                                                                                                                                                              |
-| Mossloth | (8.9, -1.8) floor, faces cupboards. Stands. Paws: left: in Pyranda's; right: hangs. Eyes squinting, on the shadow. _Calm_                                                  | Its paw is free again. **to** (9.6, -1.8). **paws:** both hang to the floor. **face:** oven. **eyes:** half open, on Cindrake.                                                                                                    |
-| Voltkit  | (7.4, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes from the corner toward the wall, then ahead. _Sure, and scared_                                   | Chest out on "Delivery". **face:** oven. **pose:** stands, chest out. **paws:** both open. **eyes:** stars, on Cindrake, up left. **mood:** proud.                                                                                |
-| Pyranda  | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | Lets go of the tail at the cut; NEW: at the right edge a brown paw takes the bag off the floor, 1.0 to 1.5. **to** (8.8, -1.9). **pose:** stands. **paws:** both round the bag. **eyes:** on Cindrake. **mood:** a little calmer. |
-| box      | (7.4, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                                                       | same                                                                                                                                                                                                                              |
-| bag      | (7.5, -2.5) floor; stands, full                                                                                                                                            | **to** (8.8, -1.9). **on:** Pyranda's paws. **pose:** full of nuts.                                                                                                                                                               |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, pointing at the box; left: at its hip. Eyes on the box. _Cross, brows down_ | same |
+| Mossloth | (8.9, -1.8) floor, faces cupboards. Stands. Paws: left: in Pyranda's; right: hangs. Eyes squinting, on the shadow. _Calm_ | Its paw is free again. **to** (9.6, -1.8). **paws:** both hang to the floor. **face:** oven. **eyes:** half open, on Cindrake. |
+| Voltkit | (7.4, -2) floor, faces sacks. Stands stiff. Paws: both hang, empty. Eyes from the corner toward the wall, then ahead. _Sure, and scared_ | Chest out on "Delivery". **face:** oven. **pose:** stands, chest out. **paws:** both open. **eyes:** stars, on Cindrake, up left. **mood:** proud. |
+| Pyranda | (8, -1.9) floor, faces sacks. Pressed between the two. Paws: left: Voltkit's tail; right: Mossloth's left paw. Eyes straight ahead, wide. _Afraid, brows up in the middle_ | Lets go of the tail at the cut; NEW: at the right edge a brown paw takes the bag off the floor, 1.0 to 1.5. **to** (8.8, -1.9). **pose:** stands. **paws:** both round the bag. **eyes:** on Cindrake. **mood:** a little calmer. |
+| box | (7.4, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | same |
+| bag | (7.5, -2.5) floor; stands, full | **to** (8.8, -1.9). **on:** Pyranda's paws. **pose:** full of nuts. |
 
 Unchanged: spoon, oven, floor, light.
 
@@ -314,13 +314,13 @@ Unchanged: spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Cindrake, big cake.  
 **Why now:** It wants its butter and says anything to get it. **A stranger thinks:** "It didn't even listen."
 
-| Who      | Start                                                                                                                                   | End, and how one sees the change                                                                                                                                                                                                                    |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, pointing at the box; left: at its hip. Eyes on the box. _Cross, brows down_ | Spoon out to the oven 0.2, stays; eyes never go there. **paws:** right: spoon, out to the left, to the oven; left: at its hip. **mood:** greedy.                                                                                                    |
-| Mossloth | (9.6, -1.8) floor, faces oven. Stands. Paws: both hang to the floor. Eyes half open, on Cindrake. _Calm_                                | same                                                                                                                                                                                                                                                |
-| Voltkit  | (7.4, -2) floor, faces oven. Stands, chest out. Paws: both open. Eyes stars, on Cindrake, up left. _Proud_                              | NEW, heard under "Gimme!": quick feet and a hop onto wood. **to** (6.7, -0.6). **on:** bench. **face:** door. **pose:** kneels behind the box's oven end. **paws:** one at each end of the box, on its head. **eyes:** on the box. **mood:** eager. |
-| Pyranda  | (8.8, -1.9) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Cindrake. _A little calmer_                                   | same                                                                                                                                                                                                                                                |
-| box      | (7.4, -2) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                    | **to** (6.7, -0.6).                                                                                                                                                                                                                                 |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, pointing at the box; left: at its hip. Eyes on the box. _Cross, brows down_ | Spoon out to the oven 0.2, stays; eyes never go there. **paws:** right: spoon, out to the left, to the oven; left: at its hip. **mood:** greedy. |
+| Mossloth | (9.6, -1.8) floor, faces oven. Stands. Paws: both hang to the floor. Eyes half open, on Cindrake. _Calm_ | same |
+| Voltkit | (7.4, -2) floor, faces oven. Stands, chest out. Paws: both open. Eyes stars, on Cindrake, up left. _Proud_ | NEW, heard under "Gimme!": quick feet and a hop onto wood. **to** (6.7, -0.6). **on:** bench. **face:** door. **pose:** kneels behind the box's oven end. **paws:** one at each end of the box, on its head. **eyes:** on the box. **mood:** eager. |
+| Pyranda | (8.8, -1.9) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Cindrake. _A little calmer_ | same |
+| box | (7.4, -2) Voltkit's head; number to us; 9, lid shut, tilted a little | **to** (6.7, -0.6). |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -331,13 +331,13 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Voltkit, box, Mossloth.  
 **Why now:** Heavy thing, down with it. And Mossloth needs something to lean on. **A stranger thinks:** "That box is just right for a nap."
 
-| Who      | Start                                                                                                                                    | End, and how one sees the change                                                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, out to the left, to the oven; left: at its hip. Eyes on the box. _Greedy_    | same                                                                                                                                                            |
-| Mossloth | (9.6, -1.8) floor, faces oven. Stands. Paws: both hang to the floor. Eyes half open, on Cindrake. _Calm_                                 | Walks in from the right, turns, sits down 1.0. **to** (8.2, -1.3). **face:** door. **pose:** sits, back against the box's door end. **eyes:** half open, ahead. |
-| Voltkit  | (6.7, -0.6) bench, faces door. Kneels behind the box's oven end. Paws: one at each end of the box, on its head. Eyes on the box. _Eager_ | **paws:** both flat on the box. **eyes:** shut, smiling.                                                                                                        |
-| Pyranda  | (8.8, -1.9) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Cindrake. _A little calmer_                                    | same                                                                                                                                                            |
-| box      | (6.7, -0.6) Voltkit's head; number to us; 9, lid shut, tilted a little                                                                   | Down on the bench in sight 0.4. **to** (7.5, -0.6). **on:** bench. **face:** number to the sacks side. **pose:** still, 9, lid shut.                            |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, out to the left, to the oven; left: at its hip. Eyes on the box. _Greedy_ | same |
+| Mossloth | (9.6, -1.8) floor, faces oven. Stands. Paws: both hang to the floor. Eyes half open, on Cindrake. _Calm_ | Walks in from the right, turns, sits down 1.0. **to** (8.2, -1.3). **face:** door. **pose:** sits, back against the box's door end. **eyes:** half open, ahead. |
+| Voltkit | (6.7, -0.6) bench, faces door. Kneels behind the box's oven end. Paws: one at each end of the box, on its head. Eyes on the box. _Eager_ | **paws:** both flat on the box. **eyes:** shut, smiling. |
+| Pyranda | (8.8, -1.9) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Cindrake. _A little calmer_ | same |
+| box | (6.7, -0.6) Voltkit's head; number to us; 9, lid shut, tilted a little | Down on the bench in sight 0.4. **to** (7.5, -0.6). **on:** bench. **face:** number to the sacks side. **pose:** still, 9, lid shut. |
 
 Unchanged: bag, spoon, oven, floor, light.
 
@@ -346,14 +346,14 @@ Unchanged: bag, spoon, oven, floor, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right. **In the picture:** Pyranda from behind, Mossloth, box, two yellow ears over the lid, a bit of flame by the cake, the oven.  
 **Why now:** It counts, as it was told to. **A stranger thinks:** "The last one is... the oven!"
 
-| Who      | Start                                                                                                                                 | End, and how one sees the change                                                                                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, out to the left, to the oven; left: at its hip. Eyes on the box. _Greedy_ | same                                                                                                                                                                                |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_     | same                                                                                                                                                                                |
-| Voltkit  | (6.7, -0.6) bench, faces door. Kneels behind the box's oven end. Paws: both flat on the box. Eyes shut, smiling. _Eager_              | same                                                                                                                                                                                |
-| Pyranda  | (8.8, -1.9) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Cindrake. _A little calmer_                                 | Counts 0.3, 0.7, 1.1, 1.5. **to** (9.6, -2). **face:** oven. **paws:** left: round the bag; right: pointing at the oven. **eyes:** on the oven. **mood:** it dawns on it, brows up. |
-| box      | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                       | same                                                                                                                                                                                |
-| bag      | (8.8, -1.9) Pyranda's paws; full of nuts                                                                                              | **to** (9.6, -2). **on:** Pyranda's left arm.                                                                                                                                       |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, out to the left, to the oven; left: at its hip. Eyes on the box. _Greedy_ | same |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (6.7, -0.6) bench, faces door. Kneels behind the box's oven end. Paws: both flat on the box. Eyes shut, smiling. _Eager_ | same |
+| Pyranda | (8.8, -1.9) floor, faces sacks. Stands. Paws: both round the bag. Eyes on Cindrake. _A little calmer_ | Counts 0.3, 0.7, 1.1, 1.5. **to** (9.6, -2). **face:** oven. **paws:** left: round the bag; right: pointing at the oven. **eyes:** on the oven. **mood:** it dawns on it, brows up. |
+| box | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
+| bag | (8.8, -1.9) Pyranda's paws; full of nuts | **to** (9.6, -2). **on:** Pyranda's left arm. |
 
 Unchanged: spoon, oven, floor, light.
 
@@ -364,14 +364,14 @@ Unchanged: spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Pyranda, before the bench; behind it Voltkit passes.  
 **Why now:** Somebody has to say it. **A stranger thinks:** "Poor thing. It is right!"
 
-| Who      | Start                                                                                                                                     | End, and how one sees the change                                                                                                                                                                                                                                            |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, out to the left, to the oven; left: at its hip. Eyes on the box. _Greedy_     | same                                                                                                                                                                                                                                                                        |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_         | same                                                                                                                                                                                                                                                                        |
-| Voltkit  | (6.7, -0.6) bench, faces door. Kneels behind the box's oven end. Paws: both flat on the box. Eyes shut, smiling. _Eager_                  | NEW: hops down and trots past behind Pyranda from left to right, only ears and goggles, 1.2 to 2.2: it makes room for the baker. **to** (9.7, -1.4). **on:** floor. **face:** oven. **pose:** stands. **paws:** both hang, empty. **eyes:** on Cindrake. **mood:** pleased. |
-| Pyranda  | (9.6, -2) floor, faces oven. Stands. Paws: left: round the bag; right: pointing at the oven. Eyes on the oven. _It dawns on it, brows up_ | Turns to us; the counting paw sinks on "Um"; NEW: takes a small step back at the end. **to** (10.6, -2.2). **face:** sacks. **paws:** left: round the bag; right: on the bag. **eyes:** to us, then on the oven. **mood:** uneasy, brows up in the middle.                  |
-| box      | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                           | same                                                                                                                                                                                                                                                                        |
-| bag      | (9.6, -2) Pyranda's left arm; full of nuts                                                                                                | **to** (10.6, -2.2).                                                                                                                                                                                                                                                        |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, out to the left, to the oven; left: at its hip. Eyes on the box. _Greedy_ | same |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (6.7, -0.6) bench, faces door. Kneels behind the box's oven end. Paws: both flat on the box. Eyes shut, smiling. _Eager_ | NEW: hops down and trots past behind Pyranda from left to right, only ears and goggles, 1.2 to 2.2: it makes room for the baker. **to** (9.7, -1.4). **on:** floor. **face:** oven. **pose:** stands. **paws:** both hang, empty. **eyes:** on Cindrake. **mood:** pleased. |
+| Pyranda | (9.6, -2) floor, faces oven. Stands. Paws: left: round the bag; right: pointing at the oven. Eyes on the oven. _It dawns on it, brows up_ | Turns to us; the counting paw sinks on "Um"; NEW: takes a small step back at the end. **to** (10.6, -2.2). **face:** sacks. **paws:** left: round the bag; right: on the bag. **eyes:** to us, then on the oven. **mood:** uneasy, brows up in the middle. |
+| box | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
+| bag | (9.6, -2) Pyranda's left arm; full of nuts | **to** (10.6, -2.2). |
 
 Unchanged: spoon, oven, floor, light.
 
@@ -382,14 +382,14 @@ Unchanged: spoon, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Cindrake.  
 **Why now:** For it the case is clear. **A stranger thinks:** "It wants to BAKE the box!"
 
-| Who      | Start                                                                                                                                                 | End, and how one sees the change                                                                                                                                                                                                                                                                                                              |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, out to the left, to the oven; left: at its hip. Eyes on the box. _Greedy_                 | Eyes on Pyranda, then shut; spoon wide on "BAKING"; NEW: in the last 0.3 it goes down on its knees toward the box, out of the picture to the right. **to** (6.7, -0.6). **face:** door. **pose:** kneels at the box's oven end. **paws:** right: spoon in its fist, resting on the end; left: flat on the end. **eyes:** shut. **mood:** joy. |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_                     | same                                                                                                                                                                                                                                                                                                                                          |
-| Voltkit  | (9.7, -1.4) floor, faces oven. Stands. Paws: both hang, empty. Eyes on Cindrake. _Pleased_                                                            | same                                                                                                                                                                                                                                                                                                                                          |
-| Pyranda  | (10.6, -2.2) floor, faces sacks. Stands. Paws: left: round the bag; right: on the bag. Eyes to us, then on the oven. _Uneasy, brows up in the middle_ | Off. **face:** oven. **eyes:** on the oven.                                                                                                                                                                                                                                                                                                   |
-| box      | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                       | same                                                                                                                                                                                                                                                                                                                                          |
-| spoon    | (5.7, -0.6) Cindrake's right fist; whole                                                                                                              | **to** (6.7, -0.6).                                                                                                                                                                                                                                                                                                                           |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -0.6) bench, faces sacks. Stands. Paws: right: spoon, out to the left, to the oven; left: at its hip. Eyes on the box. _Greedy_ | Eyes on Pyranda, then shut; spoon wide on "BAKING"; NEW: in the last 0.3 it goes down on its knees toward the box, out of the picture to the right. **to** (6.7, -0.6). **face:** door. **pose:** kneels at the box's oven end. **paws:** right: spoon in its fist, resting on the end; left: flat on the end. **eyes:** shut. **mood:** joy. |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (9.7, -1.4) floor, faces oven. Stands. Paws: both hang, empty. Eyes on Cindrake. _Pleased_ | same |
+| Pyranda | (10.6, -2.2) floor, faces sacks. Stands. Paws: left: round the bag; right: on the bag. Eyes to us, then on the oven. _Uneasy, brows up in the middle_ | Off. **face:** oven. **eyes:** on the oven. |
+| box | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
+| spoon | (5.7, -0.6) Cindrake's right fist; whole | **to** (6.7, -0.6). |
 
 Unchanged: bag, oven, floor, light.
 
@@ -400,13 +400,13 @@ Unchanged: bag, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, level, near. **In the picture:** Cindrake, box, Mossloth.  
 **Why now:** It hears something in the box and bends down to it. **A stranger thinks:** "Something is in there."
 
-| Who      | Start                                                                                                                                                    | End, and how one sees the change                                                                                       |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (6.7, -0.6) bench, faces door. Kneels at the box's oven end. Paws: right: spoon in its fist, resting on the end; left: flat on the end. Eyes shut. _Joy_ | **pose:** kneels, leans over the box's end, one ear low. **eyes:** open, on the box. **mood:** listening, brows level. |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_                        | **eyes:** wide open, ahead. **mood:** listening.                                                                       |
-| Voltkit  | (9.7, -1.4) floor, faces oven. Stands. Paws: both hang, empty. Eyes on Cindrake. _Pleased_                                                               | same                                                                                                                   |
-| Pyranda  | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the oven. _Uneasy, brows up in the middle_                 | same                                                                                                                   |
-| box      | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                          | same                                                                                                                   |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | **eyes:** wide open, ahead. **mood:** listening. |
+| Voltkit | (9.7, -1.4) floor, faces oven. Stands. Paws: both hang, empty. Eyes on Cindrake. _Pleased_ | same |
+| Pyranda | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the oven. _Uneasy, brows up in the middle_ | same |
+| box | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
@@ -415,13 +415,13 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, the same, drawn back a little. **In the picture:** Cindrake, box, Mossloth; Voltkit, whole, at the right.  
 **Why now:** It knocks. Everybody freezes. **A stranger thinks:** "It answers! And nobody dares to move."
 
-| Who      | Start                                                                                                                                                                                                    | End, and how one sees the change                                                                                                   |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (6.7, -0.6) bench, faces door. Kneels, leans over the box's end, one ear low. Paws: right: spoon in its fist, resting on the end; left: flat on the end. Eyes open, on the box. _Listening, brows level_ | same                                                                                                                               |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes wide open, ahead. _Listening_                                                                   | same                                                                                                                               |
-| Voltkit  | (9.7, -1.4) floor, faces oven. Stands. Paws: both hang, empty. Eyes on Cindrake. _Pleased_                                                                                                               | **pose:** stands stock still, one foot forward. **paws:** right: half raised; left: hangs. **eyes:** on the box. **mood:** frozen. |
-| Pyranda  | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the oven. _Uneasy, brows up in the middle_                                                                 | **eyes:** on the box. **mood:** afraid, brows up in the middle.                                                                    |
-| box      | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                                                                          | same                                                                                                                               |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (6.7, -0.6) bench, faces door. Kneels, leans over the box's end, one ear low. Paws: right: spoon in its fist, resting on the end; left: flat on the end. Eyes open, on the box. _Listening, brows level_ | same |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes wide open, ahead. _Listening_ | same |
+| Voltkit | (9.7, -1.4) floor, faces oven. Stands. Paws: both hang, empty. Eyes on Cindrake. _Pleased_ | **pose:** stands stock still, one foot forward. **paws:** right: half raised; left: hangs. **eyes:** on the box. **mood:** frozen. |
+| Pyranda | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the oven. _Uneasy, brows up in the middle_ | **eyes:** on the box. **mood:** afraid, brows up in the middle. |
+| box | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
@@ -432,13 +432,13 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 **Camera** MEND: the same picture as 22 goes on, no cut nearer. **In the picture:** Cindrake, box, Mossloth; Voltkit, whole, at the right, not a hair moves.  
 **Why now:** It has its own explanation. **A stranger thinks:** "It thinks the box is butter. Wrong!"
 
-| Who      | Start                                                                                                                                                                                                    | End, and how one sees the change                                                                         |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (6.7, -0.6) bench, faces door. Kneels, leans over the box's end, one ear low. Paws: right: spoon in its fist, resting on the end; left: flat on the end. Eyes open, on the box. _Listening, brows level_ | **pose:** leans over the box, nose a finger from the 9. **eyes:** on the 9. **mood:** stern, brows down. |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes wide open, ahead. _Listening_                                                                   | **eyes:** half open, ahead. **mood:** calm.                                                              |
-| Voltkit  | (9.7, -1.4) floor, faces oven. Stands stock still, one foot forward. Paws: right: half raised; left: hangs. Eyes on the box. _Frozen_                                                                    | same                                                                                                     |
-| Pyranda  | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_                                                                  | same                                                                                                     |
-| box      | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                                                                          | same                                                                                                     |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes wide open, ahead. _Listening_ | **eyes:** half open, ahead. **mood:** calm. |
+| Voltkit | (9.7, -1.4) floor, faces oven. Stands stock still, one foot forward. Paws: right: half raised; left: hangs. Eyes on the box. _Frozen_ | same |
+| Pyranda | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_ | same |
+| box | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
@@ -449,14 +449,14 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, wider. **In the picture:** Cindrake, box, Mossloth; Voltkit from the right edge.  
 **Why now:** Angry butter belongs in the oven, at once. **A stranger thinks:** "Oh no, the oven! Stop it!"
 
-| Who      | Start                                                                                                                                                                                      | End, and how one sees the change                                                                                                                                                                                                                                                                                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (6.7, -0.6) bench, faces door. Leans over the box, nose a finger from the 9. Paws: right: spoon in its fist, resting on the end; left: flat on the end. Eyes on the 9. _Stern, brows down_ | NEW, in the picture: leaps over the lid 0 to 0.35, lands behind the box at its door end, off 0.4. (Today it changes ends unseen between 23 and 24.) **to** (7, -0.6). **face:** oven. **pose:** runs, bent, behind the box's door end. **paws:** both on the end, spoon in the left fist, the one toward us: it changes over in the leap. **eyes:** on the oven. **mood:** set on it, brows down. |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_                                                          | The box is pulled away behind its back: it rocks back a finger. **pose:** sits, nothing behind its back. **eyes:** one wider than the other, ahead. **mood:** puzzled.                                                                                                                                                                                                                            |
-| Voltkit  | (9.7, -1.4) floor, faces oven. Stands stock still, one foot forward. Paws: right: half raised; left: hangs. Eyes on the box. _Frozen_                                                      | Springs in from the right edge, passes before Mossloth. **to** (7.8, -2). **pose:** runs. **paws:** both forward, empty. **mood:** alarmed, brows up.                                                                                                                                                                                                                                             |
-| Pyranda  | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_                                                    | same                                                                                                                                                                                                                                                                                                                                                                                              |
-| box      | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                                                            | Pushed, slides on the bench. **to** (6.2, -0.6). **pose:** sliding toward the oven, 9, lid shut.                                                                                                                                                                                                                                                                                                  |
-| spoon    | (6.7, -0.6) Cindrake's right fist; whole                                                                                                                                                   | Changes over in the leap. **to** (7, -0.6). **on:** Cindrake's left fist.                                                                                                                                                                                                                                                                                                                         |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, back against the box's door end. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | The box is pulled away behind its back: it rocks back a finger. **pose:** sits, nothing behind its back. **eyes:** one wider than the other, ahead. **mood:** puzzled. |
+| Voltkit | (9.7, -1.4) floor, faces oven. Stands stock still, one foot forward. Paws: right: half raised; left: hangs. Eyes on the box. _Frozen_ | Springs in from the right edge, passes before Mossloth. **to** (7.8, -2). **pose:** runs. **paws:** both forward, empty. **mood:** alarmed, brows up. |
+| Pyranda | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_ | same |
+| box | (7.5, -0.6) bench; number to the sacks side; still, 9, lid shut | Pushed, slides on the bench. **to** (6.2, -0.6). **pose:** sliding toward the oven, 9, lid shut. |
+| spoon | (6.7, -0.6) Cindrake's right fist; whole | Changes over in the leap. **to** (7, -0.6). **on:** Cindrake's left fist. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -468,14 +468,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, runs along. **In the picture:** box (left edge), Cindrake, Voltkit.  
 **Why now:** It must reach the box before the fire does. **A stranger thinks:** "Voltkit is right, but too slow."
 
-| Who      | Start                                                                                                                                                                                                        | End, and how one sees the change                                                                                                             |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (7, -0.6) bench, faces oven. Runs, bent, behind the box's door end. Paws: both on the end, spoon in the left fist, the one toward us: it changes over in the leap. Eyes on the oven. _Set on it, brows down_ | **to** (6.1, -0.6).                                                                                                                          |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_                                                                  | same                                                                                                                                         |
-| Voltkit  | (7.8, -2) floor, faces oven. Runs. Paws: both forward, empty. Eyes on the box. _Alarmed, brows up_                                                                                                           | Lunges, peak 0.9, lands with nothing. **to** (6.6, -1.5). **pose:** on all fours, just landed. **paws:** both out, empty. **mood:** alarmed. |
-| Pyranda  | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_                                                                      | same                                                                                                                                         |
-| box      | (6.2, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                                                                            | **to** (5.3, -0.6).                                                                                                                          |
-| spoon    | (7, -0.6) Cindrake's left fist; whole                                                                                                                                                                        | **to** (6.1, -0.6).                                                                                                                          |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (7, -0.6) bench, faces oven. Runs, bent, behind the box's door end. Paws: both on the end, spoon in the left fist, the one toward us: it changes over in the leap. Eyes on the oven. _Set on it, brows down_ | **to** (6.1, -0.6). |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_ | same |
+| Voltkit | (7.8, -2) floor, faces oven. Runs. Paws: both forward, empty. Eyes on the box. _Alarmed, brows up_ | Lunges, peak 0.9, lands with nothing. **to** (6.6, -1.5). **pose:** on all fours, just landed. **paws:** both out, empty. **mood:** alarmed. |
+| Pyranda | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_ | same |
+| box | (6.2, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | **to** (5.3, -0.6). |
+| spoon | (7, -0.6) Cindrake's left fist; whole | **to** (6.1, -0.6). |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -486,14 +486,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near, runs along. **In the picture:** box, Cindrake.  
 **Why now:** It heard a voice and believes it came out of the box. **A stranger thinks:** "It is talking to the box, not to Voltkit!"
 
-| Who      | Start                                                                                                                                                                                                          | End, and how one sees the change                                                                                                                                                     |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (6.1, -0.6) bench, faces oven. Runs, bent, behind the box's door end. Paws: both on the end, spoon in the left fist, the one toward us: it changes over in the leap. Eyes on the oven. _Set on it, brows down_ | Raps the lid once with the spoon at the very end. **to** (5.6, -0.6). **paws:** right: on the end; left: spoon, just off the lid. **eyes:** on the lid. **mood:** stern, brows down. |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_                                                                    | same                                                                                                                                                                                 |
-| Voltkit  | (6.6, -1.5) floor, faces oven. On all fours, just landed. Paws: both out, empty. Eyes on the box. _Alarmed_                                                                                                    | same                                                                                                                                                                                 |
-| Pyranda  | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_                                                                        | same                                                                                                                                                                                 |
-| box      | (5.3, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                                                                              | **to** (4.8, -0.6).                                                                                                                                                                  |
-| spoon    | (6.1, -0.6) Cindrake's left fist; whole                                                                                                                                                                        | **to** (5.6, -0.6).                                                                                                                                                                  |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_ | same |
+| Voltkit | (6.6, -1.5) floor, faces oven. On all fours, just landed. Paws: both out, empty. Eyes on the box. _Alarmed_ | same |
+| Pyranda | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_ | same |
+| box | (5.3, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | **to** (4.8, -0.6). |
+| spoon | (6.1, -0.6) Cindrake's left fist; whole | **to** (5.6, -0.6). |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -504,17 +504,17 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, from above, over the bench end. **In the picture:** Mossloth, Pyranda, bag.  
 **Why now:** Pyranda is afraid of ovens: it backs away. The nut in its paw is a comfort, not yet a plan. **A stranger thinks:** "Poor thing, it is scared. Oh, a nut rolls off."
 
-| Who      | Start                                                                                                                                                              | End, and how one sees the change                                                                                                                                                                          |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.6, -0.6) bench, faces oven. Runs, bent, behind the box's door end. Paws: right: on the end; left: spoon, just off the lid. Eyes on the lid. _Stern, brows down_ | Heard, off left. **to** (5.5, -0.6). **paws:** both on the end, spoon in the left fist. **eyes:** on the oven. **mood:** set on it, brows down.                                                           |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_                        | same                                                                                                                                                                                                      |
-| Voltkit  | (6.6, -1.5) floor, faces oven. On all fours, just landed. Paws: both out, empty. Eyes on the box. _Alarmed_                                                        | Heard: quick feet, off left. **to** (6, -1.6). **pose:** runs. **paws:** both forward, empty.                                                                                                             |
-| Pyranda  | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_                            | In the picture: face first 0 to 0.3, then steps backward, face to the chase. **to** (9.9, -2.1). **pose:** backs away, last step. **paws:** both hold nut B to its chest. **eyes:** on the box, far left. |
-| box      | (4.8, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                                  | Heard: wood grinding on marble, off left. **to** (4.7, -0.6).                                                                                                                                             |
-| bag      | (10.6, -2.2) Pyranda's left arm; full of nuts                                                                                                                      | Is slipping from its arm at the cut, on the bench 0.2. **to** (9.3, -0.1). **on:** bench. **pose:** stands open, two nuts gone.                                                                           |
-| nut A    | (10.6, -2.2) bag; not seen yet (the one that is stolen)                                                                                                            | Falls out 0.3, rolls past before Mossloth, lies still 0.9. **to** (7.3, -3). **on:** floor. **pose:** lies still, two steps from Mossloth's foot.                                                         |
-| nut B    | (10.6, -2.2) bag; not seen yet (the one that is thrown)                                                                                                            | Pyranda clutches it as the bag slips. **to** (9.9, -2.1). **on:** Pyranda's paws. **pose:** whole, cold.                                                                                                  |
-| spoon    | (5.6, -0.6) Cindrake's left fist; whole                                                                                                                            | **to** (5.5, -0.6).                                                                                                                                                                                       |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.6, -0.6) bench, faces oven. Runs, bent, behind the box's door end. Paws: right: on the end; left: spoon, just off the lid. Eyes on the lid. _Stern, brows down_ | Heard, off left. **to** (5.5, -0.6). **paws:** both on the end, spoon in the left fist. **eyes:** on the oven. **mood:** set on it, brows down. |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_ | same |
+| Voltkit | (6.6, -1.5) floor, faces oven. On all fours, just landed. Paws: both out, empty. Eyes on the box. _Alarmed_ | Heard: quick feet, off left. **to** (6, -1.6). **pose:** runs. **paws:** both forward, empty. |
+| Pyranda | (10.6, -2.2) floor, faces oven. Stands. Paws: left: round the bag; right: on the bag. Eyes on the box. _Afraid, brows up in the middle_ | In the picture: face first 0 to 0.3, then steps backward, face to the chase. **to** (9.9, -2.1). **pose:** backs away, last step. **paws:** both hold nut B to its chest. **eyes:** on the box, far left. |
+| box | (4.8, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | Heard: wood grinding on marble, off left. **to** (4.7, -0.6). |
+| bag | (10.6, -2.2) Pyranda's left arm; full of nuts | Is slipping from its arm at the cut, on the bench 0.2. **to** (9.3, -0.1). **on:** bench. **pose:** stands open, two nuts gone. |
+| nut A | (10.6, -2.2) bag; not seen yet (the one that is stolen) | Falls out 0.3, rolls past before Mossloth, lies still 0.9. **to** (7.3, -3). **on:** floor. **pose:** lies still, two steps from Mossloth's foot. |
+| nut B | (10.6, -2.2) bag; not seen yet (the one that is thrown) | Pyranda clutches it as the bag slips. **to** (9.9, -2.1). **on:** Pyranda's paws. **pose:** whole, cold. |
+| spoon | (5.6, -0.6) Cindrake's left fist; whole | **to** (5.5, -0.6). |
 
 Unchanged: flour sack, oven, floor, light.
 
@@ -525,16 +525,16 @@ Unchanged: flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, level, all in one picture. **In the picture:** flour sack, box, Cindrake, Voltkit.  
 **Why now:** It can no longer reach the box, so it tries its spark. **A stranger thinks:** "It wants to hit the box. Missed! Oh no, the sack..."
 
-| Who        | Start                                                                                                                                                          | End, and how one sees the change                                                                                                                                                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake   | (5.5, -0.6) bench, faces oven. Runs, bent, behind the box's door end. Paws: both on the end, spoon in the left fist. Eyes on the oven. _Set on it, brows down_ | Eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us. **to** (5.2, -1.8). **on:** floor. **face:** sacks. **pose:** falls, on its back in the white. **paws:** left: spoon in its fist; right: open. **eyes:** shut. **mood:** surprised. |
-| Mossloth   | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_                    | same                                                                                                                                                                                                                                                    |
-| Voltkit    | (6, -1.6) floor, faces oven. Runs. Paws: both forward, empty. Eyes on the box. _Alarmed_                                                                       | Plants its feet 0 to 0.2; charge to 1.1. **pose:** stands, feet planted, tail over its head, orb out. **paws:** right: points where the bolt went; left: hangs. **eyes:** on the sack. **mood:** oh no: eyes round, inner brows up, mouth small.        |
-| Pyranda    | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_          | same                                                                                                                                                                                                                                                    |
-| box        | (4.7, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                              | Catches on a joint; the burst pushes it a little. **to** (4.5, -0.6). **pose:** still, 9, lid shut.                                                                                                                                                     |
-| spoon      | (5.5, -0.6) Cindrake's left fist; whole                                                                                                                        | **to** (5.2, -1.8).                                                                                                                                                                                                                                     |
-| flour sack | (3.5, 0.4) bench; full, tied, ear of wheat on it                                                                                                               | Hit 1.5, swells, bursts 2.2. **pose:** burst: two flaps and a heap.                                                                                                                                                                                     |
-| floor      | bare wood, clean                                                                                                                                               | The white comes out of the sack at us. **pose:** flour rushing over it, from left to right.                                                                                                                                                             |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.5, -0.6) bench, faces oven. Runs, bent, behind the box's door end. Paws: both on the end, spoon in the left fist. Eyes on the oven. _Set on it, brows down_ | Eyes shut from 0.6; the burst 2.2 tips it off the bench, toward us. **to** (5.2, -1.8). **on:** floor. **face:** sacks. **pose:** falls, on its back in the white. **paws:** left: spoon in its fist; right: open. **eyes:** shut. **mood:** surprised. |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_ | same |
+| Voltkit | (6, -1.6) floor, faces oven. Runs. Paws: both forward, empty. Eyes on the box. _Alarmed_ | Plants its feet 0 to 0.2; charge to 1.1. **pose:** stands, feet planted, tail over its head, orb out. **paws:** right: points where the bolt went; left: hangs. **eyes:** on the sack. **mood:** oh no: eyes round, inner brows up, mouth small. |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (4.7, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | Catches on a joint; the burst pushes it a little. **to** (4.5, -0.6). **pose:** still, 9, lid shut. |
+| spoon | (5.5, -0.6) Cindrake's left fist; whole | **to** (5.2, -1.8). |
+| flour sack | (3.5, 0.4) bench; full, tied, ear of wheat on it | Hit 1.5, swells, bursts 2.2. **pose:** burst: two flaps and a heap. |
+| floor | bare wood, clean | The white comes out of the sack at us. **pose:** flour rushing over it, from left to right. |
 
 Unchanged: bag, nut A, nut B, oven, light.
 
@@ -549,17 +549,17 @@ Unchanged: bag, nut A, nut B, oven, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near, on Voltkit's face. **In the picture:** Voltkit, then only its two eyes.  
 **Why now:** It knows whose fault this is. **A stranger thinks:** "It did that itself!"
 
-| Who      | Start                                                                                                                                                                                                    | End, and how one sees the change                                                                                                                                                                                                                                                                                                             |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.2, -1.8) floor, faces sacks. Falls, on its back in the white. Paws: left: spoon in its fist; right: open. Eyes shut. _Surprised_                                                                      | Hidden by the white: the wave takes it along too, half a step. **to** (5.7, -1.8).                                                                                                                                                                                                                                                           |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_                                                              | Hidden by the white. **pose:** sits, white all over. **eyes:** half open, ahead. **mood:** calm.                                                                                                                                                                                                                                             |
-| Voltkit  | (6, -1.6) floor, faces oven. Stands, feet planted, tail over its head, orb out. Paws: right: points where the bolt went; left: hangs. Eyes on the sack. _Oh no: eyes round, inner brows up, mouth small_ | NEW sign: the wave takes it along. In the white the two eyes, shut, slide a little to the right, with one long skid (0.45 to 0.9). (Today it stands two box lengths further right in 29, unseen.) **to** (6.9, -1.5). **face:** sacks. **pose:** stands, white all over. **paws:** both hang, empty. **eyes:** open, to us. **mood:** dazed. |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_                                                    | same                                                                                                                                                                                                                                                                                                                                         |
-| box      | (4.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                                                                          | same                                                                                                                                                                                                                                                                                                                                         |
-| bag      | (9.3, -0.1) bench; stands open, two nuts gone                                                                                                                                                            | Hidden by the white. **pose:** stands open, two nuts gone, a little flour.                                                                                                                                                                                                                                                                   |
-| nut A    | (7.3, -3) floor; lies still, two steps from Mossloth's foot                                                                                                                                              | Heard under the white: quick tiny steps; it is taken. **to** (8.2, -1.3). **on:** Mossloth's moss. **pose:** not seen (for the film makers only).                                                                                                                                                                                            |
-| spoon    | (5.2, -1.8) Cindrake's left fist; whole                                                                                                                                                                  | With it. **to** (5.7, -1.8).                                                                                                                                                                                                                                                                                                                 |
-| floor    | flour rushing over it, from left to right                                                                                                                                                                | Hidden by the white. **pose:** white. A dent where nut A lay (7.3, -3.0); one line of tiny prints from it to Mossloth's heel (8.2, -1.6), none back; Voltkit's skid from the left, ends under its feet.                                                                                                                                      |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.2, -1.8) floor, faces sacks. Falls, on its back in the white. Paws: left: spoon in its fist; right: open. Eyes shut. _Surprised_ | Hidden by the white: the wave takes it along too, half a step. **to** (5.7, -1.8). |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, nothing behind its back. Paws: both hang to the floor. Eyes one wider than the other, ahead. _Puzzled_ | Hidden by the white. **pose:** sits, white all over. **eyes:** half open, ahead. **mood:** calm. |
+| Voltkit | (6, -1.6) floor, faces oven. Stands, feet planted, tail over its head, orb out. Paws: right: points where the bolt went; left: hangs. Eyes on the sack. _Oh no: eyes round, inner brows up, mouth small_ | NEW sign: the wave takes it along. In the white the two eyes, shut, slide a little to the right, with one long skid (0.45 to 0.9). (Today it stands two box lengths further right in 29, unseen.) **to** (6.9, -1.5). **face:** sacks. **pose:** stands, white all over. **paws:** both hang, empty. **eyes:** open, to us. **mood:** dazed. |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (4.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
+| bag | (9.3, -0.1) bench; stands open, two nuts gone | Hidden by the white. **pose:** stands open, two nuts gone, a little flour. |
+| nut A | (7.3, -3) floor; lies still, two steps from Mossloth's foot | Heard under the white: quick tiny steps; it is taken. **to** (8.2, -1.3). **on:** Mossloth's moss. **pose:** not seen (for the film makers only). |
+| spoon | (5.2, -1.8) Cindrake's left fist; whole | With it. **to** (5.7, -1.8). |
+| floor | flour rushing over it, from left to right | Hidden by the white. **pose:** white. A dent where nut A lay (7.3, -3.0); one line of tiny prints from it to Mossloth's heel (8.2, -1.6), none back; Voltkit's skid from the left, ends under its feet. |
 
 Unchanged: nut B, flour sack, oven, light.
 
@@ -570,14 +570,14 @@ Unchanged: nut B, flour sack, oven, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, down on the floor. **In the picture:** Voltkit, Mossloth, the prints.  
 **Why now:** Flour in its nose. And nobody looks down. **A stranger thinks:** "Whose tiny feet are those?"
 
-| Who      | Start                                                                                                                                                 | End, and how one sees the change                                                               |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -1.8) floor, faces sacks. Falls, on its back in the white. Paws: left: spoon in its fist; right: open. Eyes shut. _Surprised_                   | same                                                                                           |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_                                      | same                                                                                           |
-| Voltkit  | (6.9, -1.5) floor, faces sacks. Stands, white all over. Paws: both hang, empty. Eyes open, to us. _Dazed_                                             | Sneezes 2.1, flour off its nose. **pose:** stands, white but for its nose. **mood:** relieved. |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same                                                                                           |
-| box      | (4.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                       | same                                                                                           |
-| light    | lamps warm; fire from the oven                                                                                                                        | The white thins, 0 to 0.5. **pose:** lamps, soft white haze; fire from the left.               |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -1.8) floor, faces sacks. Falls, on its back in the white. Paws: left: spoon in its fist; right: open. Eyes shut. _Surprised_ | same |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (6.9, -1.5) floor, faces sacks. Stands, white all over. Paws: both hang, empty. Eyes open, to us. _Dazed_ | Sneezes 2.1, flour off its nose. **pose:** stands, white but for its nose. **mood:** relieved. |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (4.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
+| light | lamps warm; fire from the oven | The white thins, 0 to 0.5. **pose:** lamps, soft white haze; fire from the left. |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor.
 
@@ -588,13 +588,13 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, low, on the floor before the bench. **In the picture:** Cindrake, box above it.  
 **Why now:** Its kitchen is white, and it knows who did it: the butter. **A stranger thinks:** "Still butter? Oh dear."
 
-| Who      | Start                                                                                                                                                 | End, and how one sees the change                                                                                                                                                                                                |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (5.7, -1.8) floor, faces sacks. Falls, on its back in the white. Paws: left: spoon in its fist; right: open. Eyes shut. _Surprised_                   | Head comes up out of the flour 0.05 to 0.2. **pose:** sits up in the flour, white, only eyes and flame in color. **paws:** left: spoon in its fist; right: on the floor. **eyes:** on the box. **mood:** set on it, brows down. |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_                                      | same                                                                                                                                                                                                                            |
-| Voltkit  | (6.9, -1.5) floor, faces sacks. Stands, white but for its nose. Paws: both hang, empty. Eyes open, to us. _Relieved_                                  | same                                                                                                                                                                                                                            |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same                                                                                                                                                                                                                            |
-| box      | (4.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                       | same                                                                                                                                                                                                                            |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (5.7, -1.8) floor, faces sacks. Falls, on its back in the white. Paws: left: spoon in its fist; right: open. Eyes shut. _Surprised_ | Head comes up out of the flour 0.05 to 0.2. **pose:** sits up in the flour, white, only eyes and flame in color. **paws:** left: spoon in its fist; right: on the floor. **eyes:** on the box. **mood:** set on it, brows down. |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (6.9, -1.5) floor, faces sacks. Stands, white but for its nose. Paws: both hang, empty. Eyes open, to us. _Relieved_ | same |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (4.5, -0.6) bench; number to the sacks side; still, 9, lid shut | same |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
@@ -605,14 +605,14 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** box, Cindrake.  
 **Why now:** Now all the more: into the oven. **A stranger thinks:** "It does not give up."
 
-| Who      | Start                                                                                                                                                                                   | End, and how one sees the change                                                                                                                                                                                                                 |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (5.7, -1.8) floor, faces sacks. Sits up in the flour, white, only eyes and flame in color. Paws: left: spoon in its fist; right: on the floor. Eyes on the box. _Set on it, brows down_ | Leaps 0, the flour flies off it, lands 0.45. **to** (4.7, -0.6). **on:** bench. **face:** oven. **pose:** bent, pushes behind the box's door end. **paws:** both fists on the end, spoon in the left. **eyes:** squeezed shut. **mood:** strain. |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_                                                                        | same                                                                                                                                                                                                                                             |
-| Voltkit  | (6.9, -1.5) floor, faces sacks. Stands, white but for its nose. Paws: both hang, empty. Eyes open, to us. _Relieved_                                                                    | same                                                                                                                                                                                                                                             |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_                                   | same                                                                                                                                                                                                                                             |
-| box      | (4.5, -0.6) bench; number to the sacks side; still, 9, lid shut                                                                                                                         | **to** (3.9, -0.6). **pose:** sliding toward the oven, 9, lid shut.                                                                                                                                                                              |
-| spoon    | (5.7, -1.8) Cindrake's left fist; whole                                                                                                                                                 | **to** (4.7, -0.6).                                                                                                                                                                                                                              |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (6.9, -1.5) floor, faces sacks. Stands, white but for its nose. Paws: both hang, empty. Eyes open, to us. _Relieved_ | same |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (4.5, -0.6) bench; number to the sacks side; still, 9, lid shut | **to** (3.9, -0.6). **pose:** sliding toward the oven, 9, lid shut. |
+| spoon | (5.7, -1.8) Cindrake's left fist; whole | **to** (4.7, -0.6). |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -621,14 +621,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right. **In the picture:** Voltkit, box, Cindrake.  
 **Why now:** It gets before the box and pushes back. It needs one more: Mossloth. **A stranger thinks:** "It holds! Quick, Mossloth!"
 
-| Who      | Start                                                                                                                                                 | End, and how one sees the change                                                                                                                                                                                                                                                                         |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (4.7, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_   | One eye open, scowls at the lid, shut again. **to** (3.7, -0.6).                                                                                                                                                                                                                                         |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_                                      | same                                                                                                                                                                                                                                                                                                     |
-| Voltkit  | (6.9, -1.5) floor, faces sacks. Stands, white but for its nose. Paws: both hang, empty. Eyes open, to us. _Relieved_                                  | Static Glide from the right edge along the bench, past Cindrake, up on the bench, 0 to 0.6. **to** (2.3, -0.6). **on:** bench. **face:** door. **pose:** feet planted, leans against the box's oven end. **paws:** both flat on the end. **eyes:** on Mossloth, off right. **mood:** pleading, brows up. |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same                                                                                                                                                                                                                                                                                                     |
-| box      | (3.9, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                     | **to** (3, -0.6).                                                                                                                                                                                                                                                                                        |
-| spoon    | (4.7, -0.6) Cindrake's left fist; whole                                                                                                               | **to** (3.7, -0.6).                                                                                                                                                                                                                                                                                      |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (4.7, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_ | One eye open, scowls at the lid, shut again. **to** (3.7, -0.6). |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (6.9, -1.5) floor, faces sacks. Stands, white but for its nose. Paws: both hang, empty. Eyes open, to us. _Relieved_ | Static Glide from the right edge along the bench, past Cindrake, up on the bench, 0 to 0.6. **to** (2.3, -0.6). **on:** bench. **face:** door. **pose:** feet planted, leans against the box's oven end. **paws:** both flat on the end. **eyes:** on Mossloth, off right. **mood:** pleading, brows up. |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (3.9, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | **to** (3, -0.6). |
+| spoon | (4.7, -0.6) Cindrake's left fist; whole | **to** (3.7, -0.6). |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -639,15 +639,15 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Mossloth; behind it bag and cake box; on the floor the prints.  
 **Why now:** It is asked to hurry. It thinks. **A stranger thinks:** "There is ONLY one box!"
 
-| Who      | Start                                                                                                                                                                   | End, and how one sees the change                                                                                                                                                                                                                              |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (3.7, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_                     | **to** (2.8, -0.6).                                                                                                                                                                                                                                           |
-| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_                                                        | Comes down from one step and turns to us, 0 to 0.35; eyes left 0.4, right 0.75, back 1.1. **to** (8.5, -1.6). **face:** sacks. **pose:** stands, white. **paws:** both hang. **eyes:** half open, to the left, where the call came from. **mood:** wondering. |
-| Voltkit  | (2.3, -0.6) bench, faces door. Feet planted, leans against the box's oven end. Paws: both flat on the end. Eyes on Mossloth, off right. _Pleading, brows up_            | **to** (1.3, -0.6).                                                                                                                                                                                                                                           |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_                   | same                                                                                                                                                                                                                                                          |
-| box      | (3, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                                         | Heard: grinding, off left. **to** (2, -0.6).                                                                                                                                                                                                                  |
-| spoon    | (3.7, -0.6) Cindrake's left fist; whole                                                                                                                                 | **to** (2.8, -0.6).                                                                                                                                                                                                                                           |
-| floor    | white. A dent where nut A lay (7.3, -3.0); one line of tiny prints from it to Mossloth's heel (8.2, -1.6), none back; Voltkit's skid from the left, ends under its feet | **pose:** white. The dent and the line of tiny prints stay, ending where Mossloth's heel was (8.2, -1.6); its own two big prints lead on from there; Voltkit's skid.                                                                                          |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.7, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_ | **to** (2.8, -0.6). |
+| Mossloth | (8.2, -1.3) floor, faces door. Sits, white all over. Paws: both hang to the floor. Eyes half open, ahead. _Calm_ | Comes down from one step and turns to us, 0 to 0.35; eyes left 0.4, right 0.75, back 1.1. **to** (8.5, -1.6). **face:** sacks. **pose:** stands, white. **paws:** both hang. **eyes:** half open, to the left, where the call came from. **mood:** wondering. |
+| Voltkit | (2.3, -0.6) bench, faces door. Feet planted, leans against the box's oven end. Paws: both flat on the end. Eyes on Mossloth, off right. _Pleading, brows up_ | **to** (1.3, -0.6). |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (3, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | Heard: grinding, off left. **to** (2, -0.6). |
+| spoon | (3.7, -0.6) Cindrake's left fist; whole | **to** (2.8, -0.6). |
+| floor | white. A dent where nut A lay (7.3, -3.0); one line of tiny prints from it to Mossloth's heel (8.2, -1.6), none back; Voltkit's skid from the left, ends under its feet | **pose:** white. The dent and the line of tiny prints stay, ending where Mossloth's heel was (8.2, -1.6); its own two big prints lead on from there; Voltkit's skid. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, light.
 
@@ -658,14 +658,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, at the oven. **In the picture:** oven mouth, Voltkit, box, Cindrake.  
 **Why now:** Its heels are on the iron. **A stranger thinks:** "It is nearly in the fire!"
 
-| Who      | Start                                                                                                                                                        | End, and how one sees the change                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (2.8, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_          | **to** (1.9, -0.6).                                                                                                                      |
-| Mossloth | (8.5, -1.6) floor, faces sacks. Stands, white. Paws: both hang. Eyes half open, to the left, where the call came from. _Wondering_                           | Off right, its slow step heard under the shriek. **to** (9, -1.5). **face:** oven. **pose:** stands, one foot forward.                   |
-| Voltkit  | (1.3, -0.6) bench, faces door. Feet planted, leans against the box's oven end. Paws: both flat on the end. Eyes on Mossloth, off right. _Pleading, brows up_ | Two shoves, 0.9 and 1.75. **to** (0.3, -0.6). **pose:** heels on the oven's iron edge, leans against the box. **mood:** panic, brows up. |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_        | same                                                                                                                                     |
-| box      | (2, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                              | **to** (1.1, -0.6).                                                                                                                      |
-| spoon    | (2.8, -0.6) Cindrake's left fist; whole                                                                                                                      | **to** (1.9, -0.6).                                                                                                                      |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (2.8, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_ | **to** (1.9, -0.6). |
+| Mossloth | (8.5, -1.6) floor, faces sacks. Stands, white. Paws: both hang. Eyes half open, to the left, where the call came from. _Wondering_ | Off right, its slow step heard under the shriek. **to** (9, -1.5). **face:** oven. **pose:** stands, one foot forward. |
+| Voltkit | (1.3, -0.6) bench, faces door. Feet planted, leans against the box's oven end. Paws: both flat on the end. Eyes on Mossloth, off right. _Pleading, brows up_ | Two shoves, 0.9 and 1.75. **to** (0.3, -0.6). **pose:** heels on the oven's iron edge, leans against the box. **mood:** panic, brows up. |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (2, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | **to** (1.1, -0.6). |
+| spoon | (2.8, -0.6) Cindrake's left fist; whole | **to** (1.9, -0.6). |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -676,13 +676,13 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, near. **In the picture:** Mossloth, bag.  
 **Why now:** It has understood. In its own time. **A stranger thinks:** "Too late, too slow, how sweet."
 
-| Who      | Start                                                                                                                                                           | End, and how one sees the change                                                               |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Cindrake | (1.9, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_             | same                                                                                           |
-| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: both hang. Eyes half open, to the left, where the call came from. _Wondering_                      | **paws:** right: a hand high, still rising; left: hangs. **eyes:** on the box. **mood:** calm. |
-| Voltkit  | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on Mossloth, off right. _Panic, brows up_ | same                                                                                           |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_           | same                                                                                           |
-| box      | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                               | same                                                                                           |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (1.9, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_ | same |
+| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: both hang. Eyes half open, to the left, where the call came from. _Wondering_ | **paws:** right: a hand high, still rising; left: hangs. **eyes:** on the box. **mood:** calm. |
+| Voltkit | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on Mossloth, off right. _Panic, brows up_ | same |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | same |
+| box | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | same |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
@@ -693,14 +693,14 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, past the end of the bench. **In the picture:** Pyranda, the end of the bench.  
 **Why now:** Its friend is nearly in the fire, and it holds a nut. It is afraid, and does it all the same. **A stranger thinks:** "It is terrified, and it throws!"
 
-| Who      | Start                                                                                                                                                           | End, and how one sees the change                                                                                                                                                                                                                        |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (1.9, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_             | same                                                                                                                                                                                                                                                    |
-| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: right: a hand high, still rising; left: hangs. Eyes on the box. _Calm_                             | same                                                                                                                                                                                                                                                    |
-| Voltkit  | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on Mossloth, off right. _Panic, brows up_ | same                                                                                                                                                                                                                                                    |
-| Pyranda  | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_           | Has backed off one more step; looks at the nut 0 to 0.4, at the oven 0.7, eyes shut 0.8; throws on the last word. **to** (10.8, -2.2). **pose:** stands, bent forward after the throw. **paws:** right: out, empty; left: at its chest. **eyes:** shut. |
-| box      | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                               | same                                                                                                                                                                                                                                                    |
-| nut B    | (9.9, -2.1) Pyranda's paws; whole, cold                                                                                                                         | Lit by its tail on the first "sorry", thrown on the last. **to** (10.8, -2). **on:** air. **pose:** burning, flies toward the oven.                                                                                                                     |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (1.9, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_ | same |
+| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: right: a hand high, still rising; left: hangs. Eyes on the box. _Calm_ | same |
+| Voltkit | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on Mossloth, off right. _Panic, brows up_ | same |
+| Pyranda | (9.9, -2.1) floor, faces oven. Backs away, last step. Paws: both hold nut B to its chest. Eyes on the box, far left. _Afraid, brows up in the middle_ | Has backed off one more step; looks at the nut 0 to 0.4, at the oven 0.7, eyes shut 0.8; throws on the last word. **to** (10.8, -2.2). **pose:** stands, bent forward after the throw. **paws:** right: out, empty; left: at its chest. **eyes:** shut. |
+| box | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | same |
+| nut B | (9.9, -2.1) Pyranda's paws; whole, cold | Lit by its tail on the first "sorry", thrown on the last. **to** (10.8, -2). **on:** air. **pose:** burning, flies toward the oven. |
 
 Unchanged: bag, nut A, spoon, flour sack, oven, floor, light.
 
@@ -712,14 +712,14 @@ Unchanged: bag, nut A, spoon, flour sack, oven, floor, light.
 **Camera** B, near, along the bench to the oven mouth. Sacks = picture left, cupboards = right. **In the picture:** oven mouth, Voltkit, box, Cindrake; the nut.  
 **Why now:** They see it coming and cannot leave. **A stranger thinks:** "It flies between its ears, into the fire!"
 
-| Who      | Start                                                                                                                                                           | End, and how one sees the change                                                                              |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (1.9, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_             | same                                                                                                          |
-| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: right: a hand high, still rising; left: hangs. Eyes on the box. _Calm_                             | Off, behind the camera. **paws:** both hang.                                                                  |
-| Voltkit  | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on Mossloth, off right. _Panic, brows up_ | **eyes:** on the nut. **mood:** mouth open.                                                                   |
-| Pyranda  | (10.8, -2.2) floor, faces oven. Stands, bent forward after the throw. Paws: right: out, empty; left: at its chest. Eyes shut. _Afraid, brows up in the middle_  | same                                                                                                          |
-| box      | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                               | same                                                                                                          |
-| nut B    | (10.8, -2) air; burning, flies toward the oven                                                                                                                  | One unbroken arc over all three. **to** (0.1, -0.6). **pose:** burning, between Voltkit's ears, still flying. |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (1.9, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_ | same |
+| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: right: a hand high, still rising; left: hangs. Eyes on the box. _Calm_ | Off, behind the camera. **paws:** both hang. |
+| Voltkit | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on Mossloth, off right. _Panic, brows up_ | **eyes:** on the nut. **mood:** mouth open. |
+| Pyranda | (10.8, -2.2) floor, faces oven. Stands, bent forward after the throw. Paws: right: out, empty; left: at its chest. Eyes shut. _Afraid, brows up in the middle_ | same |
+| box | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | same |
+| nut B | (10.8, -2) air; burning, flies toward the oven | One unbroken arc over all three. **to** (0.1, -0.6). **pose:** burning, between Voltkit's ears, still flying. |
 
 Unchanged: bag, nut A, spoon, flour sack, oven, floor, light.
 
@@ -730,18 +730,18 @@ Unchanged: bag, nut A, spoon, flour sack, oven, floor, light.
 **Camera** the same as 36. **In the picture:** oven mouth, Voltkit, box, Cindrake, spoon.  
 **Why now:** The nut bursts in the fire, and the fire throws them all out. **A stranger thinks:** "Boom! And where is its spoon?"
 
-| Who      | Start                                                                                                                                                          | End, and how one sees the change                                                                                                                                                                                                                                                                                                                           |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (1.9, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_            | Thrown backward off the bench, lands on its seat 1.0 (3.1, -2.7) and slides on it to the sacks till 1.3; looks at its paw 1.2, up 1.45. **to** (3.1, -3.5). **on:** floor. **face:** door. **pose:** sits, legs out. **paws:** left: open, empty, before its face; right: on the floor. **eyes:** on the ceiling, where the spoon went. **mood:** baffled. |
-| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: both hang. Eyes on the box. _Calm_                                                                | same                                                                                                                                                                                                                                                                                                                                                       |
-| Voltkit  | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on the nut. _Mouth open_                 | Thrown high to the right, out of the picture. **to** (6, 1.5). **on:** air. **pose:** flies on its back. **paws:** both open. **eyes:** wide. **mood:** astonished.                                                                                                                                                                                        |
-| Pyranda  | (10.8, -2.2) floor, faces oven. Stands, bent forward after the throw. Paws: right: out, empty; left: at its chest. Eyes shut. _Afraid, brows up in the middle_ | same                                                                                                                                                                                                                                                                                                                                                       |
-| box      | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut                                                                              | Thrown high to the left, turning, lid shut. **to** (6, -2.5). **on:** air. **pose:** flies, turning, lid shut.                                                                                                                                                                                                                                             |
-| nut B    | (0.1, -0.6) air; burning, between Voltkit's ears, still flying                                                                                                 | Bursts on the first frame. **to** (0, -0.6). **on:** oven. **pose:** gone.                                                                                                                                                                                                                                                                                 |
-| spoon    | (1.9, -0.6) Cindrake's left fist; whole                                                                                                                        | Flies up out of the picture. **to** (9, -0.5). **on:** air. **pose:** spins upward.                                                                                                                                                                                                                                                                        |
-| oven     | (0, 0) wall; door; door open, fire high                                                                                                                        | Door slams 1.0. **pose:** door shut, dark window.                                                                                                                                                                                                                                                                                                          |
-| floor    | white. The dent and the line of tiny prints stay, ending where Mossloth's heel was (8.2, -1.6); its own two big prints lead on from there; Voltkit's skid      | The blast blows over it, out of the picture toward us. **pose:** flour rolling over it toward the door side.                                                                                                                                                                                                                                               |
-| light    | lamps, soft white haze; fire from the left                                                                                                                     | The fire is shut in. **pose:** lamps only, soft.                                                                                                                                                                                                                                                                                                           |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (1.9, -0.6) bench, faces oven. Bent, pushes behind the box's door end. Paws: both fists on the end, spoon in the left. Eyes squeezed shut. _Strain_ | Thrown backward off the bench, lands on its seat 1.0 (3.1, -2.7) and slides on it to the sacks till 1.3; looks at its paw 1.2, up 1.45. **to** (3.1, -3.5). **on:** floor. **face:** door. **pose:** sits, legs out. **paws:** left: open, empty, before its face; right: on the floor. **eyes:** on the ceiling, where the spoon went. **mood:** baffled. |
+| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: both hang. Eyes on the box. _Calm_ | same |
+| Voltkit | (0.3, -0.6) bench, faces door. Heels on the oven's iron edge, leans against the box. Paws: both flat on the end. Eyes on the nut. _Mouth open_ | Thrown high to the right, out of the picture. **to** (6, 1.5). **on:** air. **pose:** flies on its back. **paws:** both open. **eyes:** wide. **mood:** astonished. |
+| Pyranda | (10.8, -2.2) floor, faces oven. Stands, bent forward after the throw. Paws: right: out, empty; left: at its chest. Eyes shut. _Afraid, brows up in the middle_ | same |
+| box | (1.1, -0.6) bench; number to the sacks side; sliding toward the oven, 9, lid shut | Thrown high to the left, turning, lid shut. **to** (6, -2.5). **on:** air. **pose:** flies, turning, lid shut. |
+| nut B | (0.1, -0.6) air; burning, between Voltkit's ears, still flying | Bursts on the first frame. **to** (0, -0.6). **on:** oven. **pose:** gone. |
+| spoon | (1.9, -0.6) Cindrake's left fist; whole | Flies up out of the picture. **to** (9, -0.5). **on:** air. **pose:** spins upward. |
+| oven | (0, 0) wall; door; door open, fire high | Door slams 1.0. **pose:** door shut, dark window. |
+| floor | white. The dent and the line of tiny prints stay, ending where Mossloth's heel was (8.2, -1.6); its own two big prints lead on from there; Voltkit's skid | The blast blows over it, out of the picture toward us. **pose:** flour rolling over it toward the door side. |
+| light | lamps, soft white haze; fire from the left | The fire is shut in. **pose:** lamps only, soft. |
 
 Unchanged: bag, nut A, flour sack.
 
@@ -754,14 +754,14 @@ Unchanged: bag, nut A, flour sack.
 **Camera** up at the ceiling. **In the picture:** spoon.  
 **Why now:** There it is. **A stranger thinks:** "Stuck in the ceiling!"
 
-| Who      | Start                                                                                                                                                              | End, and how one sees the change                                                                      |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the ceiling, where the spoon went. _Baffled_ | same                                                                                                  |
-| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: both hang. Eyes on the box. _Calm_                                                                    | same                                                                                                  |
-| Voltkit  | (6, 1.5) air, faces door. Flies on its back. Paws: both open. Eyes wide. _Astonished_                                                                              | same                                                                                                  |
-| Pyranda  | (10.8, -2.2) floor, faces oven. Stands, bent forward after the throw. Paws: right: out, empty; left: at its chest. Eyes shut. _Afraid, brows up in the middle_     | same                                                                                                  |
-| box      | (6, -2.5) air; number to the sacks side; flies, turning, lid shut                                                                                                  | same                                                                                                  |
-| spoon    | (9, -0.5) air; spins upward                                                                                                                                        | Comes in 0.15, sticks 0.2. **to** (10.8, -0.5). **on:** ceiling. **pose:** stuck in a beam, trembles. |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the ceiling, where the spoon went. _Baffled_ | same |
+| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: both hang. Eyes on the box. _Calm_ | same |
+| Voltkit | (6, 1.5) air, faces door. Flies on its back. Paws: both open. Eyes wide. _Astonished_ | same |
+| Pyranda | (10.8, -2.2) floor, faces oven. Stands, bent forward after the throw. Paws: right: out, empty; left: at its chest. Eyes shut. _Afraid, brows up in the middle_ | same |
+| box | (6, -2.5) air; number to the sacks side; flies, turning, lid shut | same |
+| spoon | (9, -0.5) air; spins upward | Comes in 0.15, sticks 0.2. **to** (10.8, -0.5). **on:** ceiling. **pose:** stuck in a beam, trembles. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -770,14 +770,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, wide. **In the picture:** all: Cindrake (left, far), Pyranda, Mossloth, Voltkit; ceiling with the spoon.  
 **Why now:** Everybody comes down. Pyranda catches what it was afraid of. **A stranger thinks:** "It caught it with its eyes shut!"
 
-| Who      | Start                                                                                                                                                              | End, and how one sees the change                                                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the ceiling, where the spoon went. _Baffled_ | same                                                                                                                                                                          |
-| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: both hang. Eyes on the box. _Calm_                                                                    | Still walking, one slow step. **to** (9.4, -1.3). **face:** door. **pose:** walks. **eyes:** half open, on Pyranda.                                                           |
-| Voltkit  | (6, 1.5) air, faces door. Flies on its back. Paws: both open. Eyes wide. _Astonished_                                                                              | Falls in from above, lands 0.5, a puff. **to** (11, 0.7). **on:** floor. **pose:** sits, white all over. **paws:** both on the floor. **eyes:** wide, to us. **mood:** dazed. |
-| Pyranda  | (10.8, -2.2) floor, faces oven. Stands, bent forward after the throw. Paws: right: out, empty; left: at its chest. Eyes shut. _Afraid, brows up in the middle_     | **face:** sacks. **pose:** stands, leans back under the box. **paws:** both under the box.                                                                                    |
-| box      | (6, -2.5) air; number to the sacks side; flies, turning, lid shut                                                                                                  | Falls into its arms 1.2. **to** (10.8, -2.9). **on:** Pyranda's paws. **face:** number to the door side. **pose:** tilted, 9, lid shut.                                       |
-| floor    | flour rolling over it toward the door side                                                                                                                         | The flour rolls over it 0 to 0.5 and lies down. **pose:** smooth white, no prints, no dent, no skid.                                                                          |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the ceiling, where the spoon went. _Baffled_ | same |
+| Mossloth | (9, -1.5) floor, faces oven. Stands, one foot forward. Paws: both hang. Eyes on the box. _Calm_ | Still walking, one slow step. **to** (9.4, -1.3). **face:** door. **pose:** walks. **eyes:** half open, on Pyranda. |
+| Voltkit | (6, 1.5) air, faces door. Flies on its back. Paws: both open. Eyes wide. _Astonished_ | Falls in from above, lands 0.5, a puff. **to** (11, 0.7). **on:** floor. **pose:** sits, white all over. **paws:** both on the floor. **eyes:** wide, to us. **mood:** dazed. |
+| Pyranda | (10.8, -2.2) floor, faces oven. Stands, bent forward after the throw. Paws: right: out, empty; left: at its chest. Eyes shut. _Afraid, brows up in the middle_ | **face:** sacks. **pose:** stands, leans back under the box. **paws:** both under the box. |
+| box | (6, -2.5) air; number to the sacks side; flies, turning, lid shut | Falls into its arms 1.2. **to** (10.8, -2.9). **on:** Pyranda's paws. **face:** number to the door side. **pose:** tilted, 9, lid shut. |
+| floor | flour rolling over it toward the door side | The flour rolls over it 0 to 0.5 and lies down. **pose:** smooth white, no prints, no dent, no skid. |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, light.
 
@@ -788,13 +788,13 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near. **In the picture:** Cindrake (far left, by the sacks), box, Pyranda, Mossloth.  
 **Why now:** It dares to look: first one eye, then the other. **A stranger thinks:** "Yes you were! Oh, how sweet."
 
-| Who      | Start                                                                                                                                                              | End, and how one sees the change                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the ceiling, where the spoon went. _Baffled_ | same                                                                                                |
-| Mossloth | (9.4, -1.3) floor, faces door. Walks. Paws: both hang. Eyes half open, on Pyranda. _Calm_                                                                          | same                                                                                                |
-| Voltkit  | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_                                                              | same                                                                                                |
-| Pyranda  | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes shut. _Afraid, brows up in the middle_                           | One eye 0.3, the other 0.7. **eyes:** open, on Mossloth. **mood:** hopeful, brows up in the middle. |
-| box      | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut                                                                                          | same                                                                                                |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the ceiling, where the spoon went. _Baffled_ | same |
+| Mossloth | (9.4, -1.3) floor, faces door. Walks. Paws: both hang. Eyes half open, on Pyranda. _Calm_ | same |
+| Voltkit | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_ | same |
+| Pyranda | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes shut. _Afraid, brows up in the middle_ | One eye 0.3, the other 0.7. **eyes:** open, on Mossloth. **mood:** hopeful, brows up in the middle. |
+| box | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut | same |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
@@ -805,13 +805,13 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 **Camera** the same as 40, a little wider. **In the picture:** Cindrake (far left), box, Pyranda, Mossloth.  
 **Why now:** It arrives at last, and says the kindest thing. **A stranger thinks:** "Aww."
 
-| Who      | Start                                                                                                                                                              | End, and how one sees the change                                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the ceiling, where the spoon went. _Baffled_ | **eyes:** on the spoon in the ceiling, head back. **mood:** longing.                                                                  |
-| Mossloth | (9.4, -1.3) floor, faces door. Walks. Paws: both hang. Eyes half open, on Pyranda. _Calm_                                                                          | Last step 0.1 to 0.4; nods 1.7. **to** (9.8, -1.3). **face:** sacks. **pose:** stands. **eyes:** on Pyranda, smiling. **mood:** kind. |
-| Voltkit  | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_                                                              | same                                                                                                                                  |
-| Pyranda  | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes open, on Mossloth. _Hopeful, brows up in the middle_             | same                                                                                                                                  |
-| box      | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut                                                                                          | same                                                                                                                                  |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the ceiling, where the spoon went. _Baffled_ | **eyes:** on the spoon in the ceiling, head back. **mood:** longing. |
+| Mossloth | (9.4, -1.3) floor, faces door. Walks. Paws: both hang. Eyes half open, on Pyranda. _Calm_ | Last step 0.1 to 0.4; nods 1.7. **to** (9.8, -1.3). **face:** sacks. **pose:** stands. **eyes:** on Pyranda, smiling. **mood:** kind. |
+| Voltkit | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_ | same |
+| Pyranda | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes open, on Mossloth. _Hopeful, brows up in the middle_ | same |
+| box | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut | same |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
@@ -822,14 +822,14 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 **Camera** up at the ceiling. **In the picture:** spoon.  
 **Why now:** It comes loose. **A stranger thinks:** "It is going to fall on them!"
 
-| Who      | Start                                                                                                                                                                | End, and how one sees the change                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the spoon in the ceiling, head back. _Longing_ | same                                                              |
-| Mossloth | (9.8, -1.3) floor, faces sacks. Stands. Paws: both hang. Eyes on Pyranda, smiling. _Kind_                                                                            | same                                                              |
-| Voltkit  | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_                                                                | same                                                              |
-| Pyranda  | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes open, on Mossloth. _Hopeful, brows up in the middle_               | same                                                              |
-| box      | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut                                                                                            | same                                                              |
-| spoon    | (10.8, -0.5) ceiling; stuck in a beam, trembles                                                                                                                      | Rocks 0.1 and 0.35, slides out 0.6. **on:** air. **pose:** falls. |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the spoon in the ceiling, head back. _Longing_ | same |
+| Mossloth | (9.8, -1.3) floor, faces sacks. Stands. Paws: both hang. Eyes on Pyranda, smiling. _Kind_ | same |
+| Voltkit | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_ | same |
+| Pyranda | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes open, on Mossloth. _Hopeful, brows up in the middle_ | same |
+| box | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut | same |
+| spoon | (10.8, -0.5) ceiling; stuck in a beam, trembles | Rocks 0.1 and 0.35, slides out 0.6. **on:** air. **pose:** falls. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -838,14 +838,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, wide. **In the picture:** all four, left to right: Cindrake (far), Pyranda with the box, Mossloth, Voltkit.  
 **Why now:** It lifts a paw, as slowly as ever, and is just in time. **A stranger thinks:** "Finally it is fast enough: with magic!"
 
-| Who      | Start                                                                                                                                                                | End, and how one sees the change                                                                                                                                                                       |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the spoon in the ceiling, head back. _Longing_ | same                                                                                                                                                                                                   |
-| Mossloth | (9.8, -1.3) floor, faces sacks. Stands. Paws: both hang. Eyes on Pyranda, smiling. _Kind_                                                                            | Turns its face to us, paw out. **face:** door. **paws:** right: out; left: hangs. **eyes:** half open, ahead. **mood:** calm.                                                                          |
-| Voltkit  | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_                                                                | **eyes:** on the spoon. **mood:** amazed.                                                                                                                                                              |
-| Pyranda  | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes open, on Mossloth. _Hopeful, brows up in the middle_               | **eyes:** on the spoon.                                                                                                                                                                                |
-| box      | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut                                                                                            | same                                                                                                                                                                                                   |
-| spoon    | (10.8, -0.5) air; falls                                                                                                                                              | MEND: goes on falling at the speed 42 ended with, faster in every picture, until the bubble closes round it at about 0.45; only from then on slow. **on:** air, in the bubble. **pose:** nearly still. |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the spoon in the ceiling, head back. _Longing_ | same |
+| Mossloth | (9.8, -1.3) floor, faces sacks. Stands. Paws: both hang. Eyes on Pyranda, smiling. _Kind_ | Turns its face to us, paw out. **face:** door. **paws:** right: out; left: hangs. **eyes:** half open, ahead. **mood:** calm. |
+| Voltkit | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes wide, to us. _Dazed_ | **eyes:** on the spoon. **mood:** amazed. |
+| Pyranda | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes open, on Mossloth. _Hopeful, brows up in the middle_ | **eyes:** on the spoon. |
+| box | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut | same |
+| spoon | (10.8, -0.5) air; falls | MEND: goes on falling at the speed 42 ended with, faster in every picture, until the bubble closes round it at about 0.45; only from then on slow. **on:** air, in the bubble. **pose:** nearly still. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -856,14 +856,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** the same as 42b. **In the picture:** all four, the same places.  
 **Why now:** Everybody waits for the clonk. **A stranger thinks:** "Clonk. Hee hee. Now the owner of the spoon gets up."
 
-| Who      | Start                                                                                                                                                                | End, and how one sees the change                                                                                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the spoon in the ceiling, head back. _Longing_ | Still to 2.4, then gets up and sets off toward the spoon. **to** (3.6, -3.2). **pose:** first step. **paws:** both hang, empty. **eyes:** on the spoon. **mood:** cross, brows down.                              |
-| Mossloth | (9.8, -1.3) floor, faces door. Stands. Paws: right: out; left: hangs. Eyes half open, ahead. _Calm_                                                                  | **paws:** both hang.                                                                                                                                                                                              |
-| Voltkit  | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes on the spoon. _Amazed_                                                              | NEW: at 2.4 it sees Cindrake come and begins to scoot out of its way, to the left. **face:** sacks. **pose:** first step, tiptoe. **paws:** both at its chest. **eyes:** on Cindrake. **mood:** guilty, brows up. |
-| Pyranda  | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes on the spoon. _Hopeful, brows up in the middle_                    | same                                                                                                                                                                                                              |
-| box      | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut                                                                                            | same                                                                                                                                                                                                              |
-| spoon    | (10.8, -0.5) air, in the bubble; nearly still                                                                                                                        | Sinks to 1.8; bubble gone, clonk 2.0. **on:** floor. **pose:** lies still.                                                                                                                                        |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.1, -3.5) floor, faces door. Sits, legs out. Paws: left: open, empty, before its face; right: on the floor. Eyes on the spoon in the ceiling, head back. _Longing_ | Still to 2.4, then gets up and sets off toward the spoon. **to** (3.6, -3.2). **pose:** first step. **paws:** both hang, empty. **eyes:** on the spoon. **mood:** cross, brows down. |
+| Mossloth | (9.8, -1.3) floor, faces door. Stands. Paws: right: out; left: hangs. Eyes half open, ahead. _Calm_ | **paws:** both hang. |
+| Voltkit | (11, 0.7) floor, faces door. Sits, white all over. Paws: both on the floor. Eyes on the spoon. _Amazed_ | NEW: at 2.4 it sees Cindrake come and begins to scoot out of its way, to the left. **face:** sacks. **pose:** first step, tiptoe. **paws:** both at its chest. **eyes:** on Cindrake. **mood:** guilty, brows up. |
+| Pyranda | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes on the spoon. _Hopeful, brows up in the middle_ | same |
+| box | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut | same |
+| spoon | (10.8, -0.5) air, in the bubble; nearly still | Sinks to 1.8; bubble gone, clonk 2.0. **on:** floor. **pose:** lies still. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -874,14 +874,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** outside, the shop. **In the picture:** nobody.  
 **Why now:** A breath. The scene's one jump in time: about three seconds pass inside. **A stranger thinks:** "Phew."
 
-| Who      | Start                                                                                                                                             | End, and how one sees the change                                                                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (3.6, -3.2) floor, faces door. First step. Paws: both hang, empty. Eyes on the spoon. _Cross, brows down_                                         | JUMP in time; it set off in 43. **to** (11.4, -0.1). **pose:** stands where the spoon fell. **paws:** right: spoon, upright; left: fist. **eyes:** on the three. **mood:** angry, brows down. |
-| Mossloth | (9.8, -1.3) floor, faces door. Stands. Paws: both hang. Eyes half open, ahead. _Calm_                                                             | JUMP in time. **to** (10.6, -1.3). **face:** cupboards. **eyes:** half open, on Cindrake.                                                                                                     |
-| Voltkit  | (11, 0.7) floor, faces sacks. First step, tiptoe. Paws: both at its chest. Eyes on Cindrake. _Guilty, brows up_                                   | JUMP in time; it set off in 43. **to** (11.8, -1.8). **face:** cupboards. **pose:** stands beside Mossloth, white.                                                                            |
-| Pyranda  | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes on the spoon. _Hopeful, brows up in the middle_ | JUMP in time. **to** (11.5, -2.6). **face:** cupboards. **pose:** stands. **eyes:** on Cindrake. **mood:** afraid, brows up in the middle.                                                    |
-| box      | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut                                                                         | JUMP in time; Pyranda still holds it. **to** (11.5, -2.9). **pose:** upright, 9, lid shut.                                                                                                    |
-| spoon    | (10.8, -0.5) floor; lies still                                                                                                                    | JUMP in time; Cindrake was going to it. **to** (11.4, -0.1). **on:** Cindrake's right fist. **pose:** whole.                                                                                  |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (3.6, -3.2) floor, faces door. First step. Paws: both hang, empty. Eyes on the spoon. _Cross, brows down_ | JUMP in time; it set off in 43. **to** (11.4, -0.1). **pose:** stands where the spoon fell. **paws:** right: spoon, upright; left: fist. **eyes:** on the three. **mood:** angry, brows down. |
+| Mossloth | (9.8, -1.3) floor, faces door. Stands. Paws: both hang. Eyes half open, ahead. _Calm_ | JUMP in time. **to** (10.6, -1.3). **face:** cupboards. **eyes:** half open, on Cindrake. |
+| Voltkit | (11, 0.7) floor, faces sacks. First step, tiptoe. Paws: both at its chest. Eyes on Cindrake. _Guilty, brows up_ | JUMP in time; it set off in 43. **to** (11.8, -1.8). **face:** cupboards. **pose:** stands beside Mossloth, white. |
+| Pyranda | (10.8, -2.2) floor, faces sacks. Stands, leans back under the box. Paws: both under the box. Eyes on the spoon. _Hopeful, brows up in the middle_ | JUMP in time. **to** (11.5, -2.6). **face:** cupboards. **pose:** stands. **eyes:** on Cindrake. **mood:** afraid, brows up in the middle. |
+| box | (10.8, -2.9) Pyranda's paws; number to the door side; tilted, 9, lid shut | JUMP in time; Pyranda still holds it. **to** (11.5, -2.9). **pose:** upright, 9, lid shut. |
+| spoon | (10.8, -0.5) floor; lies still | JUMP in time; Cindrake was going to it. **to** (11.4, -0.1). **on:** Cindrake's right fist. **pose:** whole. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -890,13 +890,13 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near. **In the picture:** Cindrake; bench end behind it. (Mossloth is just outside the left edge, or a sliver of it is seen).  
 **Why now:** Its oven! But then it smells chestnuts. **A stranger thinks:** "Uh-oh, it is furious. ...no, it is hungry!"
 
-| Who      | Start                                                                                                                                        | End, and how one sees the change                                                                                                                                                                                                     |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (11.4, -0.1) floor, faces door. Stands where the spoon fell. Paws: right: spoon, upright; left: fist. Eyes on the three. _Angry, brows down_ | Flame up on "OVEN"; sniffs 2.7; nose pulls it to the right from 4.1. **face:** cupboards. **pose:** first step toward the bench end. **paws:** right: spoon, hanging; left: open. **eyes:** on the bag. **mood:** curious, brows up. |
-| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_                                            | same                                                                                                                                                                                                                                 |
-| Voltkit  | (11.8, -1.8) floor, faces cupboards. Stands beside Mossloth, white. Paws: both at its chest. Eyes on Cindrake. _Guilty, brows up_            | same                                                                                                                                                                                                                                 |
-| Pyranda  | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_                    | same                                                                                                                                                                                                                                 |
-| box      | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut                                                                   | same                                                                                                                                                                                                                                 |
+| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_ | same |
+| Voltkit | (11.8, -1.8) floor, faces cupboards. Stands beside Mossloth, white. Paws: both at its chest. Eyes on Cindrake. _Guilty, brows up_ | same |
+| Pyranda | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_ | same |
+| box | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut | same |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 
@@ -907,15 +907,15 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, turned a little to the cupboards. **In the picture:** Cindrake on the bench end, bag, small cake.  
 **Why now:** It must taste that. **A stranger thinks:** "It likes it!"
 
-| Who      | Start                                                                                                                                               | End, and how one sees the change                                                                                                                                                                                                                                                                                        |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (11.4, -0.1) floor, faces cupboards. First step toward the bench end. Paws: right: spoon, hanging; left: open. Eyes on the bag. _Curious, brows up_ | NEW: comes up onto the bench end 0 to 0.2, the step it began in 44; lays the spoon down 0.3, nibbles 0.4; stars 1.0; a piece on the cake 1.7. **to** (9.8, 0.7). **on:** bench. **face:** sacks. **pose:** stands at the bag and the cake. **paws:** both empty, just off the cake. **eyes:** smiling. **mood:** bliss. |
-| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_                                                   | same                                                                                                                                                                                                                                                                                                                    |
-| Voltkit  | (11.8, -1.8) floor, faces cupboards. Stands beside Mossloth, white. Paws: both at its chest. Eyes on Cindrake. _Guilty, brows up_                   | same                                                                                                                                                                                                                                                                                                                    |
-| Pyranda  | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_                           | same                                                                                                                                                                                                                                                                                                                    |
-| box      | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut                                                                          | same                                                                                                                                                                                                                                                                                                                    |
-| bag      | (9.3, -0.1) bench; stands open, two nuts gone, a little flour                                                                                       | **pose:** stands open, three nuts gone.                                                                                                                                                                                                                                                                                 |
-| spoon    | (11.4, -0.1) Cindrake's right fist; whole                                                                                                           | Laid down in sight, between the cake and its feet, not beyond the bag (it takes it along in 47) **to** (9.9, 0.1). **on:** bench. **pose:** lies.                                                                                                                                                                       |
+| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_ | same |
+| Voltkit | (11.8, -1.8) floor, faces cupboards. Stands beside Mossloth, white. Paws: both at its chest. Eyes on Cindrake. _Guilty, brows up_ | same |
+| Pyranda | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_ | same |
+| box | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut | same |
+| bag | (9.3, -0.1) bench; stands open, two nuts gone, a little flour | **pose:** stands open, three nuts gone. |
+| spoon | (11.4, -0.1) Cindrake's right fist; whole | Laid down in sight, between the cake and its feet, not beyond the bag (it takes it along in 47) **to** (9.9, 0.1). **on:** bench. **pose:** lies. |
 
 Unchanged: nut A, nut B, flour sack, oven, floor, light.
 
@@ -926,14 +926,14 @@ Unchanged: nut A, nut B, flour sack, oven, floor, light.
 **Camera** the same as 45, wider. **In the picture:** Cindrake, bag, cake, the wall behind; at the end Voltkit at the left edge.  
 **Why now:** A cake maker has found what was missing. Behind it something runs down the wall, and nobody looks. **A stranger thinks:** "What is that line?"
 
-| Who      | Start                                                                                                                             | End, and how one sees the change                                                                                                                                                                                      |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (9.8, 0.7) bench, faces sacks. Stands at the bag and the cake. Paws: both empty, just off the cake. Eyes smiling. _Bliss_         | **face:** door. **paws:** both open, out to the sides.                                                                                                                                                                |
-| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_                                 | same                                                                                                                                                                                                                  |
-| Voltkit  | (11.8, -1.8) floor, faces cupboards. Stands beside Mossloth, white. Paws: both at its chest. Eyes on Cindrake. _Guilty, brows up_ | NEW: from 1.6 its ear and one mitt come in at the left edge: it wants to ask something. **to** (11.4, -1.2). **pose:** comes, half white. **paws:** right: half raised, asking; left: hangs. **mood:** shy, brows up. |
-| Pyranda  | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_         | same                                                                                                                                                                                                                  |
-| box      | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut                                                        | same                                                                                                                                                                                                                  |
-| light    | lamps only, soft                                                                                                                  | **pose:** lamps only, soft; one thin dark line runs down the wall behind, from 0.8.                                                                                                                                   |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (9.8, 0.7) bench, faces sacks. Stands at the bag and the cake. Paws: both empty, just off the cake. Eyes smiling. _Bliss_ | **face:** door. **paws:** both open, out to the sides. |
+| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_ | same |
+| Voltkit | (11.8, -1.8) floor, faces cupboards. Stands beside Mossloth, white. Paws: both at its chest. Eyes on Cindrake. _Guilty, brows up_ | NEW: from 1.6 its ear and one mitt come in at the left edge: it wants to ask something. **to** (11.4, -1.2). **pose:** comes, half white. **paws:** right: half raised, asking; left: hangs. **mood:** shy, brows up. |
+| Pyranda | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_ | same |
+| box | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut | same |
+| light | lamps only, soft | **pose:** lamps only, soft; one thin dark line runs down the wall behind, from 0.8. |
 
 Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor.
 
@@ -942,14 +942,14 @@ Unchanged: bag, nut A, nut B, spoon, flour sack, oven, floor.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near. **In the picture:** Voltkit; bag behind it; Cindrake at the right edge.  
 **Why now:** Now, carefully, the question it came for. **A stranger thinks:** "Right, the box! Whose is it then?"
 
-| Who      | Start                                                                                                                                    | End, and how one sees the change                                                                                                                                                                                     |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (9.8, 0.7) bench, faces door. Stands at the bag and the cake. Paws: both open, out to the sides. Eyes smiling. _Bliss_                   | Takes the spoon 1.1, hops down to the right 1.3, at the right edge. **to** (10.8, 1.6). **on:** floor. **face:** sacks. **pose:** stands. **paws:** right: spoon; left: hangs. **eyes:** on Voltkit. **mood:** open. |
-| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_                                        | same                                                                                                                                                                                                                 |
-| Voltkit  | (11.4, -1.2) floor, faces cupboards. Comes, half white. Paws: right: half raised, asking; left: hangs. Eyes on Cindrake. _Shy, brows up_ | Walks in on "So..."; pats its chest 1.3 and 1.95. **to** (10.5, 0.5). **pose:** stands, yellow again but for its ears. **paws:** left: at its chest; right: open. **mood:** hopeful, brows up.                       |
-| Pyranda  | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_                | same                                                                                                                                                                                                                 |
-| box      | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut                                                               | same                                                                                                                                                                                                                 |
-| spoon    | (9.9, 0.1) bench; lies                                                                                                                   | **to** (10.8, 1.6). **on:** Cindrake's right fist. **pose:** whole.                                                                                                                                                  |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (9.8, 0.7) bench, faces door. Stands at the bag and the cake. Paws: both open, out to the sides. Eyes smiling. _Bliss_ | Takes the spoon 1.1, hops down to the right 1.3, at the right edge. **to** (10.8, 1.6). **on:** floor. **face:** sacks. **pose:** stands. **paws:** right: spoon; left: hangs. **eyes:** on Voltkit. **mood:** open. |
+| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_ | same |
+| Voltkit | (11.4, -1.2) floor, faces cupboards. Comes, half white. Paws: right: half raised, asking; left: hangs. Eyes on Cindrake. _Shy, brows up_ | Walks in on "So..."; pats its chest 1.3 and 1.95. **to** (10.5, 0.5). **pose:** stands, yellow again but for its ears. **paws:** left: at its chest; right: open. **mood:** hopeful, brows up. |
+| Pyranda | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_ | same |
+| box | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut | same |
+| spoon | (9.9, 0.1) bench; lies | **to** (10.8, 1.6). **on:** Cindrake's right fist. **pose:** whole. |
 
 Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 
@@ -960,14 +960,14 @@ Unchanged: bag, nut A, nut B, flour sack, oven, floor, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near, turned to the cupboards. **In the picture:** Cindrake; the bench end at the left edge; the ink line behind it.  
 **Why now:** That box is not what it paid for. **A stranger thinks:** "Then who ate its butter?"
 
-| Who      | Start                                                                                                                                                   | End, and how one sees the change                                                             |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon; left: hangs. Eyes on Voltkit. _Open_                                                        | Spoon up on "MONTH". **paws:** right: spoon, up; left: fist. **mood:** offended, brows down. |
-| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_                                                       | same                                                                                         |
-| Voltkit  | (10.5, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: left: at its chest; right: open. Eyes on Cindrake. _Hopeful, brows up_ | same                                                                                         |
-| Pyranda  | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_                               | same                                                                                         |
-| box      | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut                                                                              | same                                                                                         |
-| ink      | wall; one thin line on the wall over the cupboards, nobody has seen it                                                                                  | A third of the way down the wall, nobody looks. **pose:** one line, down to the counter.     |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon; left: hangs. Eyes on Voltkit. _Open_ | Spoon up on "MONTH". **paws:** right: spoon, up; left: fist. **mood:** offended, brows down. |
+| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: left: at its chest; right: open. Eyes on Cindrake. _Hopeful, brows up_ | same |
+| Pyranda | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_ | same |
+| box | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut | same |
+| ink | wall; one thin line on the wall over the cupboards, nobody has seen it | A third of the way down the wall, nobody looks. **pose:** one line, down to the counter. |
 
 Unchanged: bag, spoon, small cake, oven, floor, light.
 
@@ -978,13 +978,13 @@ Unchanged: bag, spoon, small cake, oven, floor, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near. **In the picture:** Voltkit; bag and small cake behind it.  
 **Why now:** A month ago... it has a suspicion. **A stranger thinks:** "Pyranda, was it you?"
 
-| Who      | Start                                                                                                                                                   | End, and how one sees the change                                                                                                                            |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon, up; left: fist. Eyes on Voltkit. _Offended, brows down_                                     | same                                                                                                                                                        |
-| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_                                                       | same                                                                                                                                                        |
-| Voltkit  | (10.5, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: left: at its chest; right: open. Eyes on Cindrake. _Hopeful, brows up_ | Eyes first 0.2, head follows 0.4 to 1.2, to the left. **face:** sacks. **paws:** both hang, empty. **eyes:** on Pyranda. **mood:** suspecting, one brow up. |
-| Pyranda  | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_                               | same                                                                                                                                                        |
-| box      | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut                                                                              | same                                                                                                                                                        |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon, up; left: fist. Eyes on Voltkit. _Offended, brows down_ | same |
+| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: left: at its chest; right: open. Eyes on Cindrake. _Hopeful, brows up_ | Eyes first 0.2, head follows 0.4 to 1.2, to the left. **face:** sacks. **paws:** both hang, empty. **eyes:** on Pyranda. **mood:** suspecting, one brow up. |
+| Pyranda | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_ | same |
+| box | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut | same |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 
@@ -995,13 +995,13 @@ Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near. **In the picture:** Pyranda, box.  
 **Why now:** Caught. And its paws are full, so it hides behind them. **A stranger thinks:** "It DID eat it!"
 
-| Who      | Start                                                                                                                                     | End, and how one sees the change                                                                                                                                       |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon, up; left: fist. Eyes on Voltkit. _Offended, brows down_                       | same                                                                                                                                                                   |
-| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_                                         | same                                                                                                                                                                   |
-| Voltkit  | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same                                                                                                                                                                   |
-| Pyranda  | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_                 | Box up 0.1 to 0.5, down to the ears 1.9. **face:** door. **pose:** stands, face behind the box, only ears out. **eyes:** behind the lid, on Voltkit. **mood:** caught. |
-| box      | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut                                                                | **pose:** held up before its face, 9, lid shut.                                                                                                                        |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon, up; left: fist. Eyes on Voltkit. _Offended, brows down_ | same |
+| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same |
+| Pyranda | (11.5, -2.6) floor, faces cupboards. Stands. Paws: both under the box. Eyes on Cindrake. _Afraid, brows up in the middle_ | Box up 0.1 to 0.5, down to the ears 1.9. **face:** door. **pose:** stands, face behind the box, only ears out. **eyes:** behind the lid, on Voltkit. **mood:** caught. |
+| box | (11.5, -2.9) Pyranda's paws; number to the door side; upright, 9, lid shut | **pose:** held up before its face, 9, lid shut. |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 
@@ -1012,16 +1012,16 @@ Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, a little wider. **In the picture:** Pyranda from behind, Mossloth, box, bag.  
 **Why now:** Its arms are tired. The box goes back to the one that leans on it. **A stranger thinks:** "Still 9."
 
-| Who        | Start                                                                                                                                           | End, and how one sees the change                                                                                                                                                                                                                                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cindrake   | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon, up; left: fist. Eyes on Voltkit. _Offended, brows down_                             | same                                                                                                                                                                                                                                                                                                                           |
-| Mossloth   | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_                                               | Steps up to it 0.2 to 0.6 and stands with its back against it, as always. **to** (10.2, -0.9). **face:** door. **pose:** stands, back against the box's sacks side corner. **eyes:** half open, ahead.                                                                                                                         |
-| Voltkit    | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_       | same                                                                                                                                                                                                                                                                                                                           |
-| Pyranda    | (11.5, -2.6) floor, faces door. Stands, face behind the box, only ears out. Paws: both under the box. Eyes behind the lid, on Voltkit. _Caught_ | Carries it two steps to the bench end, sets it down 0.6; takes the bag right beside it 1.3; MEND: never goes past the box to the right, whole all the time; two steps back to the left by 1.9. **to** (11.2, -2.4). **face:** sacks. **pose:** stands. **paws:** both round the bag. **eyes:** on the bag. **mood:** relieved. |
-| box        | (11.5, -2.9) Pyranda's paws; number to the door side; held up before its face, 9, lid shut                                                      | Set down on the bench end in sight, 9 to us from 0.8. **to** (9.6, -0.3). **on:** bench. **pose:** still, 9, lid shut.                                                                                                                                                                                                         |
-| bag        | (9.3, -0.1) bench; stands open, three nuts gone                                                                                                 | Taken from the bench in sight 1.3. **to** (11.2, -2.4). **on:** Pyranda's paws.                                                                                                                                                                                                                                                |
-| spoon      | (10.8, 1.6) Cindrake's right fist; whole                                                                                                        | NEW, heard. **pose:** with a scoop of cream.                                                                                                                                                                                                                                                                                   |
-| small cake | (9.6, 0.4) bench; whole, a piece of nut on it                                                                                                   | NEW, heard at the end, off right: a spoon goes into cream. **pose:** a hole in it.                                                                                                                                                                                                                                             |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon, up; left: fist. Eyes on Voltkit. _Offended, brows down_ | same |
+| Mossloth | (10.6, -1.3) floor, faces cupboards. Stands. Paws: both hang. Eyes half open, on Cindrake. _Calm_ | Steps up to it 0.2 to 0.6 and stands with its back against it, as always. **to** (10.2, -0.9). **face:** door. **pose:** stands, back against the box's sacks side corner. **eyes:** half open, ahead. |
+| Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same |
+| Pyranda | (11.5, -2.6) floor, faces door. Stands, face behind the box, only ears out. Paws: both under the box. Eyes behind the lid, on Voltkit. _Caught_ | Carries it two steps to the bench end, sets it down 0.6; takes the bag right beside it 1.3; MEND: never goes past the box to the right, whole all the time; two steps back to the left by 1.9. **to** (11.2, -2.4). **face:** sacks. **pose:** stands. **paws:** both round the bag. **eyes:** on the bag. **mood:** relieved. |
+| box | (11.5, -2.9) Pyranda's paws; number to the door side; held up before its face, 9, lid shut | Set down on the bench end in sight, 9 to us from 0.8. **to** (9.6, -0.3). **on:** bench. **pose:** still, 9, lid shut. |
+| bag | (9.3, -0.1) bench; stands open, three nuts gone | Taken from the bench in sight 1.3. **to** (11.2, -2.4). **on:** Pyranda's paws. |
+| spoon | (10.8, 1.6) Cindrake's right fist; whole | NEW, heard. **pose:** with a scoop of cream. |
+| small cake | (9.6, 0.4) bench; whole, a piece of nut on it | NEW, heard at the end, off right: a spoon goes into cream. **pose:** a hole in it. |
 
 Unchanged: oven, floor, ink, light.
 
@@ -1030,13 +1030,13 @@ Unchanged: oven, floor, ink, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near, turned to the cupboards. **In the picture:** Cindrake with cream on its spoon.  
 **Why now:** It is chewing, so it is at peace, and something comes to its mind. **A stranger thinks:** "Uh-oh. It says that so easily."
 
-| Who      | Start                                                                                                                                     | End, and how one sees the change                                                                                                                                                                        |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon, up; left: fist. Eyes on Voltkit. _Offended, brows down_                       | NEW: the spoon comes in from the bench side at the cut, a thread of cream still hanging 0 to 0.15; bite 0.2. **paws:** right: spoon with cream; left: at its hip. **eyes:** on Pyranda. **mood:** easy. |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_          | same                                                                                                                                                                                                    |
-| Voltkit  | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same                                                                                                                                                                                                    |
-| Pyranda  | (11.2, -2.4) floor, faces sacks. Stands. Paws: both round the bag. Eyes on the bag. _Relieved_                                            | same                                                                                                                                                                                                    |
-| box      | (9.6, -0.3) bench; number to the door side; still, 9, lid shut                                                                            | same                                                                                                                                                                                                    |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon, up; left: fist. Eyes on Voltkit. _Offended, brows down_ | NEW: the spoon comes in from the bench side at the cut, a thread of cream still hanging 0 to 0.15; bite 0.2. **paws:** right: spoon with cream; left: at its hip. **eyes:** on Pyranda. **mood:** easy. |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same |
+| Pyranda | (11.2, -2.4) floor, faces sacks. Stands. Paws: both round the bag. Eyes on the bag. _Relieved_ | same |
+| box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 
@@ -1047,13 +1047,13 @@ Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 **Camera** from above, on the white floor. **In the picture:** Pyranda, bag.  
 **Why now:** It has only one friend with too many arms in mind, and hopes not. **A stranger thinks:** "It knows who."
 
-| Who      | Start                                                                                                                                     | End, and how one sees the change                                                                                                           |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon with cream; left: at its hip. Eyes on Pyranda. _Easy_                          | same                                                                                                                                       |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_          | same                                                                                                                                       |
-| Voltkit  | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same                                                                                                                                       |
-| Pyranda  | (11.2, -2.4) floor, faces sacks. Stands. Paws: both round the bag. Eyes on the bag. _Relieved_                                            | Looks up from the bag, ears down on the pause. **face:** cupboards. **eyes:** wide, on Cindrake. **mood:** afraid, brows up in the middle. |
-| box      | (9.6, -0.3) bench; number to the door side; still, 9, lid shut                                                                            | same                                                                                                                                       |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon with cream; left: at its hip. Eyes on Pyranda. _Easy_ | same |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same |
+| Pyranda | (11.2, -2.4) floor, faces sacks. Stands. Paws: both round the bag. Eyes on the bag. _Relieved_ | Looks up from the bag, ears down on the pause. **face:** cupboards. **eyes:** wide, on Cindrake. **mood:** afraid, brows up in the middle. |
+| box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 
@@ -1064,14 +1064,14 @@ Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, nearer. **In the picture:** Cindrake.  
 **Why now:** It liked him, he was polite. **A stranger thinks:** "TOO MANY ARMS?!"
 
-| Who      | Start                                                                                                                                     | End, and how one sees the change                                                                                                                                                                                                                                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon with cream; left: at its hip. Eyes on Pyranda. _Easy_                          | After the line the last bite 3.1; chews slower and slower; its eyes climb to the upper right 3.8; it stops 4.35, cheek full; head follows, flame sinks. **face:** cupboards. **paws:** right: spoon, sinking; left: at its hip. **eyes:** on the wall, up. **mood:** it has seen something, brows up. |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_          | same                                                                                                                                                                                                                                                                                                  |
-| Voltkit  | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same                                                                                                                                                                                                                                                                                                  |
-| Pyranda  | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes wide, on Cindrake. _Afraid, brows up in the middle_           | same                                                                                                                                                                                                                                                                                                  |
-| box      | (9.6, -0.3) bench; number to the door side; still, 9, lid shut                                                                            | same                                                                                                                                                                                                                                                                                                  |
-| spoon    | (10.8, 1.6) Cindrake's right fist; with a scoop of cream                                                                                  | Licked empty in sight 3.1 to 3.45. **pose:** empty.                                                                                                                                                                                                                                                   |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (10.8, 1.6) floor, faces sacks. Stands. Paws: right: spoon with cream; left: at its hip. Eyes on Pyranda. _Easy_ | After the line the last bite 3.1; chews slower and slower; its eyes climb to the upper right 3.8; it stops 4.35, cheek full; head follows, flame sinks. **face:** cupboards. **paws:** right: spoon, sinking; left: at its hip. **eyes:** on the wall, up. **mood:** it has seen something, brows up. |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | same |
+| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes wide, on Cindrake. _Afraid, brows up in the middle_ | same |
+| box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
+| spoon | (10.8, 1.6) Cindrake's right fist; with a scoop of cream | Licked empty in sight 3.1 to 3.45. **pose:** empty. |
 
 Unchanged: bag, small cake, oven, floor, ink, light.
 
@@ -1080,14 +1080,14 @@ Unchanged: bag, small cake, oven, floor, ink, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, wide. **In the picture:** all, left to right: Pyranda, Mossloth, box, Voltkit, Cindrake.  
 **Why now:** They read it in its face. **A stranger thinks:** "They are looking at something. What?"
 
-| Who      | Start                                                                                                                                              | End, and how one sees the change                                                                                                                                    |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (10.8, 1.6) floor, faces cupboards. Stands. Paws: right: spoon, sinking; left: at its hip. Eyes on the wall, up. _It has seen something, brows up_ | Head a quarter turned, spoon down; swallows 1.6. **to** (11.8, 1.7). **paws:** right: spoon, hanging; left: hangs. **eyes:** on the wall. **mood:** it dawns on it. |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_                   | Head turns, last, 1.05 to 1.55. **face:** cupboards. **eyes:** half open, on the wall.                                                                              |
-| Voltkit  | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_          | Looks at Cindrake, follows its eyes 0.25 to 0.6. **face:** cupboards. **eyes:** on the wall. **mood:** afraid, brows up.                                            |
-| Pyranda  | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes wide, on Cindrake. _Afraid, brows up in the middle_                    | Sees Voltkit turn, turns 0.65 to 1.0. **eyes:** on the wall.                                                                                                        |
-| box      | (9.6, -0.3) bench; number to the door side; still, 9, lid shut                                                                                     | same                                                                                                                                                                |
-| spoon    | (10.8, 1.6) Cindrake's right fist; empty                                                                                                           | **to** (11.8, 1.7).                                                                                                                                                 |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | Head turns, last, 1.05 to 1.55. **face:** cupboards. **eyes:** half open, on the wall. |
+| Voltkit | (10.5, 0.5) floor, faces sacks. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Suspecting, one brow up_ | Looks at Cindrake, follows its eyes 0.25 to 0.6. **face:** cupboards. **eyes:** on the wall. **mood:** afraid, brows up. |
+| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes wide, on Cindrake. _Afraid, brows up in the middle_ | Sees Voltkit turn, turns 0.65 to 1.0. **eyes:** on the wall. |
+| box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
+| spoon | (10.8, 1.6) Cindrake's right fist; empty | **to** (11.8, 1.7). |
 
 Unchanged: bag, small cake, oven, floor, ink, light.
 
@@ -1098,15 +1098,15 @@ Unchanged: bag, small cake, oven, floor, ink, light.
 **Camera** A: from the sacks side, looks to the cupboards. Oven = picture left, door = right, wide, from behind them. **In the picture:** from left to right: box on the bench end, Mossloth right against it, Pyranda, Voltkit, Cindrake furthest right, a step between them, nobody behind anybody; wall and ceiling full of ink.  
 **Why now:** They see it now: too many trails for one. **A stranger thinks:** "How many arms does it HAVE?"
 
-| Who      | Start                                                                                                                                       | End, and how one sees the change                                                                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (11.8, 1.7) floor, faces cupboards. Stands. Paws: right: spoon, hanging; left: hangs. Eyes on the wall. _It dawns on it_                    | MEND: goes on toward the trail, two steps to the right, 0 to 0.5. **to** (13.2, 1.7).                                                                                                    |
-| Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the wall. _Calm_ | Must stand AT the box here (in the cut it stands two steps off, right of Pyranda: 51 and 60 show it against the box)                                                                     |
-| Voltkit  | (10.5, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the wall. _Afraid, brows up_     | MEND: follows it, 0.1 to 0.6, and stands clear of Pyranda. **to** (12.2, 0.5).                                                                                                           |
-| Pyranda  | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the wall. _Afraid, brows up in the middle_                   | same                                                                                                                                                                                     |
-| box      | (9.6, -0.3) bench; number to the door side; still, 9, lid shut                                                                              | same                                                                                                                                                                                     |
-| spoon    | (11.8, 1.7) Cindrake's right fist; empty                                                                                                    | **to** (13.2, 1.7).                                                                                                                                                                      |
-| ink      | wall; one line, down to the counter                                                                                                         | One trail still runs, to 2.2, and its tip points at the bench. **on:** ceiling, wall, cupboards. **pose:** many trails from a hole in the beam; the longest ends a hand above the bench. |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (11.8, 1.7) floor, faces cupboards. Stands. Paws: right: spoon, hanging; left: hangs. Eyes on the wall. _It dawns on it_ | MEND: goes on toward the trail, two steps to the right, 0 to 0.5. **to** (13.2, 1.7). |
+| Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the wall. _Calm_ | Must stand AT the box here (in the cut it stands two steps off, right of Pyranda: 51 and 60 show it against the box)  |
+| Voltkit | (10.5, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the wall. _Afraid, brows up_ | MEND: follows it, 0.1 to 0.6, and stands clear of Pyranda. **to** (12.2, 0.5). |
+| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the wall. _Afraid, brows up in the middle_ | same |
+| box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
+| spoon | (11.8, 1.7) Cindrake's right fist; empty | **to** (13.2, 1.7). |
+| ink | wall; one line, down to the counter | One trail still runs, to 2.2, and its tip points at the bench. **on:** ceiling, wall, cupboards. **pose:** many trails from a hole in the beam; the longest ends a hand above the bench. |
 
 Unchanged: bag, small cake, oven, floor, light.
 
@@ -1115,16 +1115,16 @@ Unchanged: bag, small cake, oven, floor, light.
 **Camera** the same as 56. **In the picture:** the same.  
 **Why now:** Somebody puts the lights out, one after the other, toward them. **A stranger thinks:** "Not the last one. Please."
 
-| Who      | Start                                                                                                                                       | End, and how one sees the change                                                                                                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (13.2, 1.7) floor, faces cupboards. Stands. Paws: right: spoon, hanging; left: hangs. Eyes on the wall. _It dawns on it_                    | One small step to the others 1.5; its flame shrinks with the last lamp. **to** (12.8, 1.7). **pose:** stands, flame low. **eyes:** on the last lamp. **mood:** afraid, brows up in the middle.        |
-| Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the wall. _Calm_ | **eyes:** half open, on the last lamp.                                                                                                                                                                |
-| Voltkit  | (12.2, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the wall. _Afraid, brows up_     | One small step to Pyranda 1.5. **to** (12, 0.5). **eyes:** on the last lamp.                                                                                                                          |
-| Pyranda  | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the wall. _Afraid, brows up in the middle_                   | **eyes:** on the last lamp.                                                                                                                                                                           |
-| box      | (9.6, -0.3) bench; number to the door side; still, 9, lid shut                                                                              | same                                                                                                                                                                                                  |
-| spoon    | (13.2, 1.7) Cindrake's right fist; empty                                                                                                    | **to** (12.8, 1.7).                                                                                                                                                                                   |
-| ink      | ceiling, wall, cupboards; many trails from a hole in the beam; the longest ends a hand above the bench                                      | NEW, heard as the last lamp goes: something wet slides over marble, and stops. **on:** ceiling, wall, cupboards, bench. **pose:** many trails; one now lies along the bench from the oven to the box. |
-| light    | lamps only, soft; one thin dark line runs down the wall behind, from 0.8                                                                    | Lamps 0.3, 0.95, 1.35, the last dips twice from 1.95 and is out 2.6. **pose:** dark; only Pyranda's tail and Cindrake's flame glow, very low.                                                         |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (13.2, 1.7) floor, faces cupboards. Stands. Paws: right: spoon, hanging; left: hangs. Eyes on the wall. _It dawns on it_ | One small step to the others 1.5; its flame shrinks with the last lamp. **to** (12.8, 1.7). **pose:** stands, flame low. **eyes:** on the last lamp. **mood:** afraid, brows up in the middle. |
+| Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the wall. _Calm_ | **eyes:** half open, on the last lamp. |
+| Voltkit | (12.2, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the wall. _Afraid, brows up_ | One small step to Pyranda 1.5. **to** (12, 0.5). **eyes:** on the last lamp. |
+| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the wall. _Afraid, brows up in the middle_ | **eyes:** on the last lamp. |
+| box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
+| spoon | (13.2, 1.7) Cindrake's right fist; empty | **to** (12.8, 1.7). |
+| ink | ceiling, wall, cupboards; many trails from a hole in the beam; the longest ends a hand above the bench | NEW, heard as the last lamp goes: something wet slides over marble, and stops. **on:** ceiling, wall, cupboards, bench. **pose:** many trails; one now lies along the bench from the oven to the box. |
+| light | lamps only, soft; one thin dark line runs down the wall behind, from 0.8 | Lamps 0.3, 0.95, 1.35, the last dips twice from 1.95 and is out 2.6. **pose:** dark; only Pyranda's tail and Cindrake's flame glow, very low. |
 
 Unchanged: bag, small cake, oven, floor.
 
@@ -1135,14 +1135,14 @@ Unchanged: bag, small cake, oven, floor.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, dark. **In the picture:** only eyes, left to right: Pyranda, Mossloth, Voltkit, Cindrake.  
 **Why now:** They huddle and turn their backs to the bench. **A stranger thinks:** "Of course not, Mossloth!"
 
-| Who      | Start                                                                                                                                                    | End, and how one sees the change                                                                                                        |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Cindrake | (12.8, 1.7) floor, faces cupboards. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on the last lamp. _Afraid, brows up in the middle_ | MEND, heard: the same; eyes open 0.15. **to** (11.8, 1.7). **face:** door. **eyes:** open, to us, wide.                                 |
-| Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the last lamp. _Calm_         | Its eyes were never shut. **face:** door. **eyes:** half open, ahead.                                                                   |
-| Voltkit  | (12, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the last lamp. _Afraid, brows up_               | MEND, heard: back to the others in the dark, 0 to 0.2; eyes open 0.35. **to** (10.5, 0.5). **face:** door. **eyes:** open, to us, wide. |
-| Pyranda  | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the last lamp. _Afraid, brows up in the middle_                           | NEW, heard 0 to 0.2: small feet turn round in the dark; eyes open 0.6. **face:** door. **eyes:** open, to us, wide.                     |
-| box      | (9.6, -0.3) bench; number to the door side; still, 9, lid shut                                                                                           | same                                                                                                                                    |
-| spoon    | (12.8, 1.7) Cindrake's right fist; empty                                                                                                                 | **to** (11.8, 1.7).                                                                                                                     |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (12.8, 1.7) floor, faces cupboards. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on the last lamp. _Afraid, brows up in the middle_ | MEND, heard: the same; eyes open 0.15. **to** (11.8, 1.7). **face:** door. **eyes:** open, to us, wide. |
+| Mossloth | (10.2, -0.9) floor, faces cupboards. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the last lamp. _Calm_ | Its eyes were never shut. **face:** door. **eyes:** half open, ahead. |
+| Voltkit | (12, 0.5) floor, faces cupboards. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the last lamp. _Afraid, brows up_ | MEND, heard: back to the others in the dark, 0 to 0.2; eyes open 0.35. **to** (10.5, 0.5). **face:** door. **eyes:** open, to us, wide. |
+| Pyranda | (11.2, -2.4) floor, faces cupboards. Stands. Paws: both round the bag. Eyes on the last lamp. _Afraid, brows up in the middle_ | NEW, heard 0 to 0.2: small feet turn round in the dark; eyes open 0.6. **face:** door. **eyes:** open, to us, wide. |
+| box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | same |
+| spoon | (12.8, 1.7) Cindrake's right fist; empty | **to** (11.8, 1.7). |
 
 Unchanged: bag, small cake, oven, floor, ink, light.
 
@@ -1151,13 +1151,13 @@ Unchanged: bag, small cake, oven, floor, ink, light.
 **Camera** the same as 58. **In the picture:** only eyes; the place of the box, between Mossloth and Voltkit, is black.  
 **Why now:** Somebody writes, right between them. **A stranger thinks:** "Who is that? They are all looking!"
 
-| Who      | Start                                                                                                                                                | End, and how one sees the change                                                          |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Cindrake | (11.8, 1.7) floor, faces door. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes open, to us, wide. _Afraid, brows up in the middle_ | The same. **eyes:** on Voltkit.                                                           |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_                     | same                                                                                      |
-| Voltkit  | (10.5, 0.5) floor, faces door. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes open, to us, wide. _Afraid, brows up_             | The same. **eyes:** on Pyranda.                                                           |
-| Pyranda  | (11.2, -2.4) floor, faces door. Stands. Paws: both round the bag. Eyes open, to us, wide. _Afraid, brows up in the middle_                           | Eyes slide 0.7; at 2.6 they look at each other. **eyes:** on Voltkit.                     |
-| box      | (9.6, -0.3) bench; number to the door side; still, 9, lid shut                                                                                       | Heard: chalk 0.45 to 1.25 and 1.65 to 2.45, from its place. **pose:** still, 8, lid shut. |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (11.8, 1.7) floor, faces door. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes open, to us, wide. _Afraid, brows up in the middle_ | The same. **eyes:** on Voltkit. |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces door. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes open, to us, wide. _Afraid, brows up_ | The same. **eyes:** on Pyranda. |
+| Pyranda | (11.2, -2.4) floor, faces door. Stands. Paws: both round the bag. Eyes open, to us, wide. _Afraid, brows up in the middle_ | Eyes slide 0.7; at 2.6 they look at each other. **eyes:** on Voltkit. |
+| box | (9.6, -0.3) bench; number to the door side; still, 9, lid shut | Heard: chalk 0.45 to 1.25 and 1.65 to 2.45, from its place. **pose:** still, 8, lid shut. |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 
@@ -1166,14 +1166,14 @@ Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near. **In the picture:** Mossloth, box, the ink on the bench.  
 **Why now:** A little light, and one new thing. **A stranger thinks:** "EIGHT!"
 
-| Who      | Start                                                                                                                                         | End, and how one sees the change                                                     |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Cindrake | (11.8, 1.7) floor, faces door. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on Voltkit. _Afraid, brows up in the middle_ | same                                                                                 |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_              | same                                                                                 |
-| Voltkit  | (10.5, 0.5) floor, faces door. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Afraid, brows up_             | same                                                                                 |
-| Pyranda  | (11.2, -2.4) floor, faces door. Stands. Paws: both round the bag. Eyes on Voltkit. _Afraid, brows up in the middle_                           | same                                                                                 |
-| box      | (9.6, -0.3) bench; number to the door side; still, 8, lid shut                                                                                | same                                                                                 |
-| light    | dark; only Pyranda's tail and Cindrake's flame glow, very low                                                                                 | Flames 0.2, one lamp 0.7 to 1.0. **pose:** one lamp and two small flames, blue dark. |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (11.8, 1.7) floor, faces door. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on Voltkit. _Afraid, brows up in the middle_ | same |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces door. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Afraid, brows up_ | same |
+| Pyranda | (11.2, -2.4) floor, faces door. Stands. Paws: both round the bag. Eyes on Voltkit. _Afraid, brows up in the middle_ | same |
+| box | (9.6, -0.3) bench; number to the door side; still, 8, lid shut | same |
+| light | dark; only Pyranda's tail and Cindrake's flame glow, very low | Flames 0.2, one lamp 0.7 to 1.0. **pose:** one lamp and two small flames, blue dark. |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink.
 
@@ -1182,13 +1182,13 @@ Unchanged: bag, spoon, small cake, oven, floor, ink.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, a little wider. **In the picture:** Pyranda (left), Mossloth, box.  
 **Why now:** It reads it aloud, because somebody has to. **A stranger thinks:** "It counted down. By itself."
 
-| Who      | Start                                                                                                                                         | End, and how one sees the change                                                                           |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Cindrake | (11.8, 1.7) floor, faces door. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on Voltkit. _Afraid, brows up in the middle_ | same                                                                                                       |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_              | same                                                                                                       |
-| Voltkit  | (10.5, 0.5) floor, faces door. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Afraid, brows up_             | same                                                                                                       |
-| Pyranda  | (11.2, -2.4) floor, faces door. Stands. Paws: both round the bag. Eyes on Voltkit. _Afraid, brows up in the middle_                           | Ears sink on "eight"; the BAG stays in its paws (in the cut it is gone) **face:** box. **eyes:** on the 8. |
-| box      | (9.6, -0.3) bench; number to the door side; still, 8, lid shut                                                                                | same                                                                                                       |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (11.8, 1.7) floor, faces door. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on Voltkit. _Afraid, brows up in the middle_ | same |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces door. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Afraid, brows up_ | same |
+| Pyranda | (11.2, -2.4) floor, faces door. Stands. Paws: both round the bag. Eyes on Voltkit. _Afraid, brows up in the middle_ | Ears sink on "eight"; the BAG stays in its paws (in the cut it is gone) **face:** box. **eyes:** on the 8. |
+| box | (9.6, -0.3) bench; number to the door side; still, 8, lid shut | same |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 
@@ -1199,13 +1199,13 @@ Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, near, turned to the cupboards. **In the picture:** Cindrake.  
 **Why now:** It takes its order back. **A stranger thinks:** "Ha! Smart."
 
-| Who      | Start                                                                                                                                         | End, and how one sees the change                                                                                                                                                                                                                    |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
 | Cindrake | (11.8, 1.7) floor, faces door. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on Voltkit. _Afraid, brows up in the middle_ | Flame dips on "butter"; the SPOON hangs in its right paw (in the cut it is gone); NEW: after the line its head turns to the box. **face:** box. **eyes:** on the 8, then on Pyranda, then on the box. **mood:** very small, brows up in the middle. |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_              | same                                                                                                                                                                                                                                                |
-| Voltkit  | (10.5, 0.5) floor, faces door. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Afraid, brows up_             | NEW, heard under it: a few small steps, all turn to the box. **face:** box. **eyes:** on the box.                                                                                                                                                   |
-| Pyranda  | (11.2, -2.4) floor, faces box. Stands. Paws: both round the bag. Eyes on the 8. _Afraid, brows up in the middle_                              | same                                                                                                                                                                                                                                                |
-| box      | (9.6, -0.3) bench; number to the door side; still, 8, lid shut                                                                                | same                                                                                                                                                                                                                                                |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces door. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on Pyranda. _Afraid, brows up_ | NEW, heard under it: a few small steps, all turn to the box. **face:** box. **eyes:** on the box. |
+| Pyranda | (11.2, -2.4) floor, faces box. Stands. Paws: both round the bag. Eyes on the 8. _Afraid, brows up in the middle_ | same |
+| box | (9.6, -0.3) bench; number to the door side; still, 8, lid shut | same |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 
@@ -1216,15 +1216,15 @@ Unchanged: bag, spoon, small cake, oven, floor, ink, light.
 **Camera** B: from the door side, looks to the oven. Sacks = picture left, cupboards = right, wide, goes slowly nearer to the oven window. **In the picture:** all four from behind, box, bench, oven.  
 **Why now:** It is over. It is not over. **A stranger thinks:** "There is an EYE in the oven!"
 
-| Who      | Start                                                                                                                                                                            | End, and how one sees the change                                                                      |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Cindrake | (11.8, 1.7) floor, faces box. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on the 8, then on Pyranda, then on the box. _Very small, brows up in the middle_ | same                                                                                                  |
-| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_                                                 | Last of all it finishes its turn, 0 to 0.6, slowly. **face:** oven. **eyes:** half open, on the oven. |
-| Voltkit  | (10.5, 0.5) floor, faces box. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the box. _Afraid, brows up_                                                 | same                                                                                                  |
-| Pyranda  | (11.2, -2.4) floor, faces box. Stands. Paws: both round the bag. Eyes on the 8. _Afraid, brows up in the middle_                                                                 | same                                                                                                  |
-| box      | (9.6, -0.3) bench; number to the door side; still, 8, lid shut                                                                                                                   | same                                                                                                  |
-| oven     | (0, 0) wall; door; door shut, dark window                                                                                                                                        | Eye opens in the window 2.9; still from 4.0. **pose:** door shut, a violet eye in the window.         |
-| light    | one lamp and two small flames, blue dark                                                                                                                                         | Lamps come back to 2.4. **pose:** lamps low, blue dark.                                               |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (11.8, 1.7) floor, faces box. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on the 8, then on Pyranda, then on the box. _Very small, brows up in the middle_ | same |
+| Mossloth | (10.2, -0.9) floor, faces door. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, ahead. _Calm_ | Last of all it finishes its turn, 0 to 0.6, slowly. **face:** oven. **eyes:** half open, on the oven. |
+| Voltkit | (10.5, 0.5) floor, faces box. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the box. _Afraid, brows up_ | same |
+| Pyranda | (11.2, -2.4) floor, faces box. Stands. Paws: both round the bag. Eyes on the 8. _Afraid, brows up in the middle_ | same |
+| box | (9.6, -0.3) bench; number to the door side; still, 8, lid shut | same |
+| oven | (0, 0) wall; door; door shut, dark window | Eye opens in the window 2.9; still from 4.0. **pose:** door shut, a violet eye in the window. |
+| light | one lamp and two small flames, blue dark | Lamps come back to 2.4. **pose:** lamps low, blue dark. |
 
 Unchanged: bag, spoon, small cake, floor, ink.
 
@@ -1235,12 +1235,12 @@ Unchanged: bag, spoon, small cake, floor, ink.
 **Camera** the same picture as the end of 63. **In the picture:** the same; words.  
 **Why now:** The question to the viewer. **A stranger thinks:** "I have to see that again."
 
-| Who      | Start                                                                                                                                                                            | End, and how one sees the change |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Cindrake | (11.8, 1.7) floor, faces box. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on the 8, then on Pyranda, then on the box. _Very small, brows up in the middle_ | same                             |
-| Mossloth | (10.2, -0.9) floor, faces oven. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the oven. _Calm_                                           | same                             |
-| Voltkit  | (10.5, 0.5) floor, faces box. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the box. _Afraid, brows up_                                                 | same                             |
-| Pyranda  | (11.2, -2.4) floor, faces box. Stands. Paws: both round the bag. Eyes on the 8. _Afraid, brows up in the middle_                                                                 | same                             |
-| box      | (9.6, -0.3) bench; number to the door side; still, 8, lid shut                                                                                                                   | same                             |
+| Who | Start | End, and how one sees the change |
+| --- | --- | --- |
+| Cindrake | (11.8, 1.7) floor, faces box. Stands, flame low. Paws: right: spoon, hanging; left: hangs. Eyes on the 8, then on Pyranda, then on the box. _Very small, brows up in the middle_ | same |
+| Mossloth | (10.2, -0.9) floor, faces oven. Stands, back against the box's sacks side corner. Paws: both hang. Eyes half open, on the oven. _Calm_ | same |
+| Voltkit | (10.5, 0.5) floor, faces box. Stands, yellow again but for its ears. Paws: both hang, empty. Eyes on the box. _Afraid, brows up_ | same |
+| Pyranda | (11.2, -2.4) floor, faces box. Stands. Paws: both round the bag. Eyes on the 8. _Afraid, brows up in the middle_ | same |
+| box | (9.6, -0.3) bench; number to the door side; still, 8, lid shut | same |
 
 Unchanged: bag, spoon, small cake, oven, floor, ink, light.
