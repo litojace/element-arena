@@ -156,6 +156,7 @@ import {
   titleDue,
   titleScreen,
 } from "../title-screen";
+import { boardWelcomeDeck } from "../welcome-deck/deck";
 import { askConfirm, openHubPanelNow, PARKED } from "../ui/hub-panel";
 import { syncUiEffects } from "../ui/ui-effects";
 import { newItems } from "../app/new-marks-wiring";
@@ -375,6 +376,7 @@ export function renderGate() {
   $("menu").hidden = false;
   $("menu").innerHTML =
     title ?? welcomeGate(status, invite, { quick: quickBar(BUILD_ID) });
+  boardWelcomeDeck($("menu"));
   document
     .querySelectorAll<HTMLElement>("[data-gate-quick]")
     .forEach((button) => {
