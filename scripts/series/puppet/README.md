@@ -109,8 +109,9 @@ puts that on one page.
 <scratch>/venv/bin/python scripts/series/puppet/ground_sheet.py <page.jpg> <folder>/pyranda-crawls-on-its-knees.json
 ```
 
-Episode 3's are in `../renders/floor`: Pyranda sitting, and crawling on mitts and
-knees (`crawls.mp4`: two steps, 30 frames a second). A step brings it 8 rig units
+`--in roof-near` puts it under another place's eye. Episode 3's are in
+`../renders/floor`: Pyranda sitting, and crawling on mitts and knees
+(`crawls.mp4`: two steps, 30 frames a second), at its shots' cameras and `near`. A step brings it 8 rig units
 (0.094 of its height): with these arms and legs a longer one makes a mitt or a
 knee slide.
 

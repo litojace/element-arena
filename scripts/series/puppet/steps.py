@@ -37,14 +37,15 @@ def _mirrored(pose: dict) -> dict:
     return out
 
 
-def _further(pose: dict, by: float) -> dict:
+def _moved(pose: dict, by: tuple[float, float]) -> dict:
+    """The pose so far along and behind."""
     out = copy.deepcopy(pose)
-    out["hips"][0] += by
-    for name in ("paws", "feet"):
-        for it in out[name].values():
-            for spot in IN_THE_ROOM:
-                if spot in it:
-                    it[spot][0] += by
+    in_the_room = [
+        it[n] for f in ("paws", "feet") for it in out[f].values() for n in IN_THE_ROOM if n in it
+    ]
+    for spot in [out["hips"], *in_the_room]:
+        spot[0] += by[0]
+        spot[1] += by[1]
     return out
 
 
@@ -60,7 +61,18 @@ def stepped(act: dict) -> dict:
                 key
                 | {
                     "at": key["at"] + n * steps["lasts"],
-                    "figure": _further(pose, n * steps["ahead"]),
+                    "figure": _moved(pose, (n * steps["ahead"], 0)),
                 }
             )
     return {k: v for k, v in act.items() if k != "steps"} | {"keys": keys}
+
+
+def in_the_middle(act: dict, place: str) -> dict:
+    """The act in another place, under its eye in the first picture it `shows`."""
+    act = stepped(act)
+    first = next((key for key in act["keys"] if key["at"] == act["shows"][0]), None)
+    if first is None:
+        raise ValueError(f"{act['about']!r}: its first picture, {act['shows'][0]}, is not a key")
+    along, behind, _ = first["figure"]["hips"]
+    keys = [key | {"figure": _moved(key["figure"], (-along, -behind))} for key in act["keys"]]
+    return act | {"place": place, "keys": keys}

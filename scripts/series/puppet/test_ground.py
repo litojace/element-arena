@@ -15,7 +15,7 @@ sys.path[:0] = [str(HERE), str(HERE / "cloth")]
 from ground import Ground
 from limbs import kneel
 from outline import simplified, traced
-from steps import stepped
+from steps import in_the_middle, stepped
 from wear import Wearing
 
 
@@ -60,6 +60,17 @@ class Crawling(unittest.TestCase):
         x, y, up = first["paws"]["L"]["sole"]
         self.assertEqual(second["paws"]["R"]["sole"], [x + ahead, 2 * line - y, up])
         self.assertEqual(second["roots"]["hipL"], first["roots"]["hipR"])
+
+    def test_in_another_place_it_is_the_same_pose_under_the_eye(self):
+        here = self.it.figure_in(50)
+        there = Wearing(in_the_middle(CRAWL, "roof-near")).figure_in(50)
+        a, b = Ground(here), Ground(there)
+        along = (b.spot.x - b.view.eye[0]) / b.view.true
+        self.assertAlmostEqual(along, CRAWL["steps"]["ahead"] / 2, places=3)
+        for name in ("armL", "legR"):
+            for one, other in zip(here.limbs[name], there.limbs[name], strict=True):
+                apart = (one - a.spot) / a.view.true - (other - b.spot) / b.view.true
+                self.assertLess(apart.length, 0.01, name)
 
     def test_only_opposite_limbs_carry_it_between_two_landings(self):
         found = {it["part"] for it in Ground(self.it.figure_in(50)).contacts()}

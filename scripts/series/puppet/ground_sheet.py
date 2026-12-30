@@ -20,8 +20,8 @@ def font(size: int):
     return ImageFont.truetype("DejaVuSans.ttf", size)
 
 
-def _panel(title: str) -> Image.Image:
-    page = Image.new("RGB", (PANEL, 0 + WRITES * 2 + round(PANEL * 440 / 560) + FOOT), PAPER)
+def _panel(title: str, high: int) -> Image.Image:
+    page = Image.new("RGB", (PANEL, WRITES * 2 + high + FOOT), PAPER)
     ImageDraw.Draw(page).text((10, 8), title, INK, font(22))
     return page
 
@@ -32,13 +32,13 @@ def shown(picture: Path, title: str, frame: dict | None = None) -> Image.Image:
     image = Image.open(picture).convert("RGB")
     share = PANEL / image.width
     image = image.resize((PANEL, round(image.height * share)), Image.LANCZOS)
-    page, top = _panel(title), WRITES * 2
+    page, top = _panel(title, image.height), WRITES * 2
     page.paste(image, (0, top))
     if not frame:
         return page
     pen, below = ImageDraw.Draw(page), top + image.height + 8
-    # (ground.py's pictures are 560 film pixels wide, their spot in the middle.)
-    unit = PANEL / 560
+    # (Their spot is in the middle of ground.py's pictures.)
+    unit = PANEL / frame["wide"]
     contacts = sorted(frame["contacts"], key=lambda it: it["pixel"][0])
     for n, it in enumerate(contacts, 1):
         x = PANEL / 2 + (it["pixel"][0] - frame["spot"][0]) * unit
@@ -69,10 +69,10 @@ def main():
         for frame in report["frames"]:
             title = f"{frame['called']}"
             panels.append(shown(path.parent / f"{path.stem}-{frame['frame']}.png", title, frame))
-    rows = -(-len(panels) // 2)
-    page = Image.new("RGB", (PANEL * 2 + 10, rows * panels[0].height), PAPER)
+    rows, high = -(-len(panels) // 2), max(panel.height for panel in panels)
+    page = Image.new("RGB", (PANEL * 2 + 10, rows * high), PAPER)
     for k, panel in enumerate(panels):
-        page.paste(panel, (k % 2 * (PANEL + 10), k // 2 * panel.height))
+        page.paste(panel, (k % 2 * (PANEL + 10), k // 2 * high))
     page.save(it.page, quality=88)
 
 
