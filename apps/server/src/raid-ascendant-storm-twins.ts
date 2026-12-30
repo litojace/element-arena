@@ -446,24 +446,23 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
     }
     /**
      * Alone and standing off, a raider would get a free turn from every
-     * Thunderclap (it only reaches who stands at a twin): the twins run at
-     * them instead.
+     * attack that only reaches who fights at arm's length: the twins run at
+     * them instead (ASCENDANT_STORM_TWINS.standOff).
      */
-    private clapsAtNobody(kind: RaidAttack, target: Fighter) {
+    private reachesNobody(kind: RaidAttack, target: Fighter) {
+      const reach = A.standOff[kind];
       return (
-        kind === "thunderclap" &&
+        reach !== undefined &&
         this.smart() &&
         this.raid.partySize === 1 &&
         this.actors().length >= 2 &&
         this.allows("twin-rush") &&
-        this.actors().every(
-          (twin) => dist(twin, target) > S.clap.radius + RULES.radius,
-        )
+        this.actors().every((twin) => dist(twin, target) > reach)
       );
     }
     protected override startAttack(kind: RaidAttack, target: Fighter): void {
       if (!this.twinsAscendant()) return super.startAttack(kind, target);
-      if (this.clapsAtNobody(kind, target)) kind = "twin-rush";
+      if (this.reachesNobody(kind, target)) kind = "twin-rush";
       const r = this.raid;
       this.noteTwinRead(kind, target);
       if (kind === "mirror-charge" || kind === "short-circuit") {

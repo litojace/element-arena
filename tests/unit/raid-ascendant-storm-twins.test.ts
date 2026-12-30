@@ -1147,26 +1147,33 @@ describe("a lone raider's heavier hits (aloneHits)", () => {
   });
 });
 
-describe("a Thunderclap with nobody in it", () => {
-  /** What is drawn when a clap is called with the raider `away` px off. */
-  const drawn = (size: number, form: "ascendant" | "raid", away: number) => {
+describe("an attack that reaches nobody", () => {
+  /** What is drawn when `kind` is called with the raider `away` px off. */
+  const drawn = (
+    kind: RaidAttack,
+    size: number,
+    form: "ascendant" | "raid",
+    away: number,
+  ) => {
     const a = arena(size, 1, form),
       [fizz, crackle] = a.twins(),
       p = a.heroes()[0];
     place(fizz, 900, 400);
     place(crackle, 900, 500);
     place(p, 900 - away, 450);
-    cast(a, "thunderclap", p);
+    cast(a, kind, p);
     return new Set(a.raid.warnings.map((w: RaidWarning) => w.kind));
   };
-  it("is a Twin Rush for a climber alone who stands off", () => {
-    expect(drawn(1, "ascendant", 450)).toEqual(new Set(["twin-rush"]));
-  });
-  it("stays a clap up close, for a party and in the raid", () => {
-    expect(drawn(1, "ascendant", 90).has("thunderclap")).toBe(true);
-    expect(drawn(2, "ascendant", 450).has("thunderclap")).toBe(true);
-    expect(drawn(1, "raid", 450).has("thunderclap")).toBe(true);
-  });
+  for (const kind of ["thunderclap", "link-beam"] as const) {
+    it(`${kind} is a Twin Rush for a climber alone who stands off`, () => {
+      expect(drawn(kind, 1, "ascendant", 450)).toEqual(new Set(["twin-rush"]));
+    });
+    it(`${kind} stays itself up close, for a party and in the raid`, () => {
+      expect(drawn(kind, 1, "ascendant", 90).has(kind)).toBe(true);
+      expect(drawn(kind, 2, "ascendant", 450).has(kind)).toBe(true);
+      expect(drawn(kind, 1, "raid", 450).has(kind)).toBe(true);
+    });
+  }
 });
 
 describe("Chain Lightning", () => {

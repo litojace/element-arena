@@ -1247,10 +1247,20 @@ export const ASCENDANT_STORM_TWINS = {
    */
   aloneHits: {
     "twin-rush": 1.18,
-    "link-beam": 0.6,
-    "chain-lightning": 0.6,
-    thunderclap: 0.6,
+    "link-beam": 0.3,
+    "chain-lightning": 0.3,
+    thunderclap: 0.4,
+    // Reaches a raider wherever they stand.
+    "static-field": 2,
   } as Partial<Record<RaidAttack, number>>,
+  /**
+   * Alone: a raider this far (px) from both twins is out of these attacks'
+   * way without moving, so the twins rush instead. (A clap reaches
+   * STORM_TWINS.clap.radius.)
+   */
+  standOff: { thunderclap: 204, "link-beam": 200 } as Partial<
+    Record<RaidAttack, number>
+  >,
   /**
    * The court under a phone's touch controls: no safe spot, post, pad,
    * beam end or twin the party must reach sits within `controlMargin`.
