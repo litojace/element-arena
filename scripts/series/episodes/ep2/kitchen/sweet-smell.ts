@@ -20,11 +20,12 @@ const RISES = 0.55,
   BITS = 48;
 /** Laid over each other, from its soft rim to its middle. */
 const LAYERS = [1, 0.7, 0.4] as const;
-/** From the nut to the nose: roasted gold to cream. */
+/** From the nut to the nose: roasted brown to gold: cream is lost on a
+ *  white bench. */
 const TONES = [
   [0, "rgb(196,108,34)"],
-  [0.5, "rgb(240,170,80)"],
-  [1, "rgb(255,232,182)"],
+  [0.5, "rgb(232,152,60)"],
+  [1, "rgb(248,196,112)"],
 ] as const;
 /** So much of each layer is seen, and its rim is soft over so many units. */
 const SEEN = 0.36,
