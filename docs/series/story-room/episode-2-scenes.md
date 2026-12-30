@@ -224,3 +224,18 @@ Looked at: the whole clip at 5 pictures a second; the lighting of the nut, the t
 **Good, leave it:** 32, the pause before "Which one?"; 35, the nut goes to the tail's flame and catches fire there, one sees what does it; the three "sorry" and the mouth go together, eyes shut before the last, and the arm throws; 36, one curve from the front right over all three, down between the ears; 37, the blast, and box, spoon and Voltkit each go their own way; 38; 39, the box turns and comes down into the paws, and the 9 is toward us.
 
 **Tails:** Pyranda's lies on the floor in 35 and 39 and goes along with the throw; Cindrake's lies on bench and floor; Voltkit's stands up before the fire in 33 and hangs in the air in 37 and 39. **Border 31 to 32:** right. Both are white, and the few prints on the floor are there. So scene 5 has no open border any more.
+
+## Scene 6, round 2, `6ef8bc794`: no must left
+
+The whole clip at 3 pictures a second, what was changed at 8 to 30. Not heard.
+
+| Shot | The musts                                                                                                              |
+| ---- | ---------------------------------------------------------------------------------------------------------------------- |
+| 33   | Two jerks, from 3.80 and from 4.68, Voltkit is nearer to the fire after each. Cindrake whole, tail and flame           |
+| 34   | Brows up in the middle, small round mouth: worried, not sly. The arm goes up from the start and is still on its way up |
+
+Of the "coulds": 32 blinks once, and one sees both looks; 37 lands on its feet and sinks down in the cloud; 39, Voltkit is dazed, and one sees it.
+
+**Could:** 33, the second jerk ends on the last picture before the cut (4.85). Start it 0.1 earlier, so that one sees for a moment how near the fire is. The heels aren't quite on the iron yet, about a foot's length is missing: another small bit would do. 37, the empty paw, as before.
+
+From us it can be locked, once the owner says yes. The border 39 to 40 waits for scene 7.
