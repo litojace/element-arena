@@ -7,6 +7,8 @@
 import type { Part } from "./made-of";
 
 const LANDS = {
+  // From 0.62 of 13.
+  "Cindrake's quick little steps": [0.01, 0.18, 0.33, 0.45, 0.54, 0.64],
   // From 0.4 of 24.
   "Cindrake is off with the box: soft paws": [0.2, 0.45, 0.64, 0.79, 0.9],
   "Voltkit runs after it: soft paws": [0.08, 0.33, 0.55, 0.73, 0.86, 0.96],
@@ -22,7 +24,6 @@ const UNSEEN = {
   "one pair of steps goes on": [
     ...[0.05, 0.44, 0.78, 1.17, 1.51, 1.92, 2.27, 2.66, 3.01, 3.42],
   ],
-  "Cindrake's quick little steps": [0.02, 0.13, 0.28, 0.39, 0.55],
 } as const;
 /** No two as loud: the far foot is softer, and each a little otherwise. */
 const LOUD = [0, -3.4, -0.8, -4.6, -1.6, -2.7] as const;

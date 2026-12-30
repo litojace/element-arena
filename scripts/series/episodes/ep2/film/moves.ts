@@ -87,7 +87,8 @@ interface Walk {
   start: number;
   end: number;
   facing: "left" | "right";
-  /** On its toes, at a plod, at a walk, or running: both feet leave the ground. */
+  /** On its toes, at a plod, at a walk, at a march, or running: at these two
+   *  both feet leave the ground. */
   pace?: keyof typeof PACES;
   /** It is on its way already, or goes on past the end. */
   ramp?: number;
@@ -101,6 +102,8 @@ const PACES = {
   /** Few and heavy, its whole body in each: seen though its feet are not. */
   plod: { step: 16, reach: 8, rises: 2.6, lifts: 5.5, leans: -4 },
   walk: { step: 13, reach: 7, rises: 0.8, lifts: 2.4, leans: 0 },
+  /** Quick, and few steps all the same, its knees high: in a hurry, and cross. */
+  march: { step: 26, reach: 7.6, rises: 0.9, lifts: 4.4, leans: -3 },
   run: { step: 25, reach: 6.8, rises: 4.2, lifts: 4.4, leans: -11 },
 } as const;
 /** One on its way at `t`: where along, and what its body does. */

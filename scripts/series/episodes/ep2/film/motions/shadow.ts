@@ -182,8 +182,8 @@ const marchesOut: Motion = {
     const { along, act, legs } = walks(
         "cindrake",
         {
-          ...{ from: -0.1, to: at.x, facing: "right" },
-          ...{ start: SHRINKS - 0.05, end: 1.3, ramp: 0.12 },
+          ...{ from: 0, to: at.x, facing: "right", pace: "march" },
+          ...{ start: SHRINKS - 0.05, end: 1.33, ramp: 0.12 },
         },
         t,
       ),
@@ -221,7 +221,7 @@ const waves: Motion = {
     const { t } = m,
       late = m.says(0) + 0.45,
       asks = m.says(1),
-      k = 1 - bump(t, 0.05, 0.35) - bump(t, late - 0.1, late + 0.2);
+      k = 1 - bump(t, late - 0.18, late + 0.36);
     if (t < TURNS_TO_US) {
       const { act, ...came } = poseIn(CINDRAKE_LINES, 13);
       return { cindrake: { anew: true, ...came, flame: 1.1, act } };
@@ -231,7 +231,7 @@ const waves: Motion = {
         arms: armsThrough(
           [
             { at: -1, arms: both(RAISED, FRONT.hip) },
-            { at: asks - 0.1, arms: both(LOWER, FRONT.offers) },
+            { at: asks - 0.1, arms: both(LOWER, FRONT.offers), over: 0.36 },
           ],
           t,
         ).map((it, i) =>
@@ -246,7 +246,7 @@ const waves: Motion = {
               },
         ),
         act(s) {
-          s.move(0, -2.6 * bump(t, late, late + 0.25));
+          s.move(0, -2.6 * bump(t, late - 0.04, late + 0.38));
           tilts(s, 6 * ease(t, asks - 0.1, asks + 0.2));
         },
       },
