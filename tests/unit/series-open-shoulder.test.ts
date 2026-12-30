@@ -16,7 +16,7 @@ const ON_LID: Bones = { upper: 24, fore: -10 },
   ALMOST_STRAIGHT: Bones = { upper: 26, fore: 22 },
   SPREAD: Bones = { upper: 62, fore: 128 };
 
-function shoulderOf(bones: Bones, out: 1 | -1) {
+function shoulderOf(bones: Bones, out: 1 | -1, lid = Infinity) {
   const on = { lean: 0, out },
     shoulder = { x: 0, y: 0 },
     elbow = boneEnd(shoulder, bones.upper, upper, on),
@@ -25,7 +25,12 @@ function shoulderOf(bones: Bones, out: 1 | -1) {
       x: (x - front.x) * out,
       y: y - front.y,
     }));
-  return openShoulder({ shoulder, elbow, paw, half }, torso, out);
+  return openShoulder(
+    { shoulder, elbow, paw, half },
+    torso,
+    out,
+    ({ y }) => y < lid,
+  );
 }
 /** The sharpest turn from one step of a line to the next, in radians. */
 function sharpest(line: readonly Point[]) {
@@ -93,6 +98,11 @@ describe("a shoulder an arm grows out of, from the front", () => {
     const [last] = flank;
     const end = last[0];
     expect(Math.hypot(end.x - under[0].x, end.y - under[0].y)).toBeLessThan(2);
+  });
+  it("begins from nothing where a lid hides the body's own line", () => {
+    const { under, thins } = shoulderOf(SPREAD, 1, 18);
+    expect(under[0].y).toBeLessThan(18);
+    expect(thins).toBeGreaterThan(5);
   });
 });
 

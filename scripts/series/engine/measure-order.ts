@@ -25,6 +25,7 @@ import { armsOnTop, drawArmsOver, drawFigure, drawLegs } from "./figure";
 import { layArm, onItsTorso } from "./lay-arm";
 import { drawHeld, hugged } from "./holding";
 import { measureLaps } from "./measure-laps";
+import { measurePastEdge } from "./measure-past-edge";
 import { wearsScarf } from "./past-the-shoulder";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
@@ -246,6 +247,11 @@ export async function measureOrder(
       // A bag it hugs is under all of the arm, the upper one too.
       if (bag && p.holds?.hugged)
         covered += under(along([arm.from, arm.elbow], half, UPPER));
+      const { overEdge } = pose,
+        overLid = overEdge
+          ? measurePastEdge(studio, arms, picture, p, { ...pose, overEdge })
+          : { bare: 0, smeared: 0 };
+      covered += overLid.smeared;
       const torso = onItsTorso(studio, p, pose)
         ? picture(p, () => {
             figures.drawOnly(["body"], { asPosed: true });
@@ -263,7 +269,7 @@ export async function measureOrder(
       );
       seen.push({
         ...{ who: p.id, limb: pose.arm, spots: past.length, covered },
-        ...{ unlined: bare, outOfTheBag },
+        ...{ unlined: bare + overLid.bare, outOfTheBag },
         // (Over fur of its own color nobody sees where a shoulder runs out.)
         seenThrough: all.filter(
           (spot) =>

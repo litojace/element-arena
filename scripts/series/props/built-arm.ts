@@ -7,6 +7,8 @@
  */
 import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import type { BentArm, Point } from "../engine/arms";
+import { heightOn } from "../engine/edge";
+import type { Point as EdgePoint } from "../engine/perspective";
 import type { Armed } from "../engine/resting";
 import { BONES } from "../engine/skeleton";
 import { BODY_ART_IN_RIG } from "../engine/studio";
@@ -38,10 +40,14 @@ export interface BuiltArm extends BentArm {
   /** Lying on its torso from the front: that side too. Its own line goes on
    *  from that one (open-shoulder.ts). */
   under?: readonly Point[];
+  /** The upper edge of what its body stands behind, in the place's units. */
+  edge?: readonly EdgePoint[];
   /** Only its forearm, or its crook: over the torso. Only what of that torso's
    *  side is outside the arm. Or only its fur, solid: under the torso that the
-   *  open shoulder of one that reaches forward grows out of. */
-  only?: "forearm" | "crook" | "flank" | "root";
+   *  open shoulder of one that reaches forward grows out of. Or only its line,
+   *  whole on both sides up to that shoulder: over a lid nothing of its body is
+   *  beside it for it to be open into. */
+  only?: "forearm" | "crook" | "flank" | "root" | "line";
   /** Nothing it wears covers its shoulder, as a scarf else does. */
   bare?: boolean;
   /** Its whole line, up to the shoulder too: over what is not its own fur. */
@@ -104,6 +110,9 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
             jointed,
             arm.under.map(local),
             arm.at === "left" ? -1 : 1,
+            ({ x, y }) =>
+              !arm.edge ||
+              arm.from.y + y * unit < heightOn(arm.edge, arm.from.x + x * unit),
           )
         : undefined;
   const atPaw = (draw: () => void) => {
@@ -150,6 +159,8 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
       drawFadingIn(c, line, 0, pen);
   else if (only === "root") {
     if (shoulder) inFur(pathOf(shoulder.shape), "behind", ROOT.behind);
+  } else if (only === "line") {
+    if (shoulder) ink(shoulder.shape);
   } else if (only === "crook" && crook) {
     inFur(pathOf(crook.corner));
     drawFadingIn(c, crook.line, crook.thins, pen);

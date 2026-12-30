@@ -1,7 +1,7 @@
 /** One figure with the arms its scene bends: put down in the rig's own order
  *  of parts, so an arm goes behind its head as the game's own does. The same
  *  in every place. */
-import { clipToBelow } from "./edge";
+import { clipToBelow, clipToThing } from "./edge";
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
@@ -471,19 +471,43 @@ function drawBody(
   figures.drawAgain();
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table
- *  it stands behind. Of one that reaches onto that thing all that is past its
- *  edge is drawn again, just as it is above it: no seam where the two meet. */
+ *  it stands behind. */
 export function drawArmsOver(studio: Studio, arms: Arms, p: Placed) {
   drawLaidOver(studio, arms, p, "over");
-  const { c } = studio;
   for (const pose of p.arms ?? [])
-    if (pose.overEdge) {
-      c.save();
-      clipToBelow(c, pose.overEdge);
-      // (In one piece: its fur alone would show along the clip's edge.)
-      drawWithin(c, (on) => layArm(studio, arms, p, pose, { on }));
-      c.restore();
-    }
+    if (pose.overEdge) drawPastEdge(studio, arms, p, pose, pose.overEdge);
+}
+/** Of one that reaches onto that thing all that is past its edge is drawn
+ *  again, just as it is above it: no seam where the two meet. But its body is
+ *  not under it there: its fur is solid up to the shoulder, its line whole on
+ *  both sides, and the scarf hangs over it still. */
+function drawPastEdge(
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  pose: ArmPose,
+  edge: NonNullable<ArmPose["overEdge"]>,
+) {
+  const { c } = studio,
+    laid =
+      (only?: "root" | "line"): Draw =>
+      (on) =>
+        void layArm(studio, arms, p, pose, { on, only }),
+    whole: Draw = (on) => {
+      laid("root")(on);
+      laid()(on);
+    };
+  c.save();
+  clipToBelow(c, edge);
+  // (In one piece: its fur alone would show along the clip's edge.)
+  drawWithin(c, whole);
+  c.save();
+  clipToThing(c, edge);
+  laid("line")(c);
+  c.restore();
+  if (wearsScarf(p.id as Armed))
+    drawWithin(c, drawsScarfOnce(studio, p), wider(whole));
+  c.restore();
 }
 /** Those that come out from behind the bag. */
 export const drawArmsRound = (studio: Studio, arms: Arms, p: Placed) =>

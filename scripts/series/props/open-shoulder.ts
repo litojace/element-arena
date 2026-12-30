@@ -19,6 +19,9 @@ const LEAVES = 0.2,
  *  from nothing over so long, but where it comes out of the torso's own. */
 const ARMPIT = 6,
   THINS = 7;
+/** So much of the torso's own line must be seen under an arm that comes out of
+ *  it, or that arm's line would begin as a stump. */
+const SEEN = 5;
 /** Its fur goes on so far behind its joint, on the torso. */
 const ROOT = 2;
 
@@ -34,11 +37,13 @@ export interface OpenShoulder {
   flank: Point[][];
 }
 /** `torso` is that side of it from its flank up (torso-edge.ts); `out` is 1 for
- *  the arm on the viewer's right. */
+ *  the arm on the viewer's right; `isSeen` tells what a lid before that torso
+ *  leaves of it. */
 export function openShoulder(
   arm: Jointed,
   torso: readonly Point[],
   out: 1 | -1,
+  isSeen: (at: Point) => boolean = () => true,
 ): OpenShoulder {
   const outside = bendsTo(arm) === out,
     [upper, lower] = outside
@@ -62,13 +67,18 @@ export function openShoulder(
       ...shoulder,
       ...(outside ? [...paw].reverse() : paw),
       ...edgeOf(arm, lower, ROOT).reverse(),
-    ];
+    ],
+    flank = stretches(down.slice(leaves), (at) => !isWithin(at, shape)),
+    // (Out of that line it comes as it is; where a lid hides that, from nothing.)
+    grown =
+      comesOut && isSeen({ x: comesOut.at.x, y: comesOut.at.y + SEEN })
+        ? from
+        : 0;
   return {
     over: [...neck, ...shoulder.slice(1)],
     under,
-    thins: THINS * (1 - clamp(from / THINS)),
-    shape,
-    flank: stretches(down.slice(leaves), (at) => !isWithin(at, shape)),
+    thins: THINS * (1 - clamp(grown / THINS)),
+    ...{ shape, flank },
   };
 }
 /** The first of its points that is that share along it. */

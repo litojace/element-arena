@@ -51,6 +51,7 @@ export function layArm(
     ...{ nut: only ? undefined : pose.nut, inked, only },
     ...{ at: bent.at, lean: bent.lean },
     lies,
+    edge: pose.overEdge,
     side: crook ? side("armpit") : undefined,
     under: lies === "across" && bent.at !== "side" ? side("chin") : undefined,
     far: bent.at === "side" && pose.arm === "armL",

@@ -2,7 +2,8 @@
 import { onStep } from "./box-views";
 import { LIFTS_BY, PAWS_ON_LID, pawsOnLid, type OffLid } from "./paws-on-lid";
 import { tippedUp } from "../../props/box-view";
-import { spotOnBox } from "../../props/box-panels";
+import { farEdge, spotOnBox } from "../../props/box-panels";
+import { heightOn } from "../../engine/edge";
 import { movedTail } from "../../engine/tail-moves";
 import { DOOR_TAILS } from "./tails";
 import {
@@ -248,13 +249,23 @@ function mosslothAt(t: number): Placed {
 }
 /** Behind the box, in every shot: a shoulder at each side between its ropes. */
 const BEHIND_BOX = { x: 622, y: 499 } as const;
+/** He lifts from the knees: as far as its back edge comes up, he does too, or
+ *  that edge would cover his chest. */
+function risesWithIt(t: number) {
+  const { view, ...box } = boxAt(t),
+    middle = BEHIND_BOX.x;
+  return (
+    heightOn(farEdge(BOX, BOX_SEEN), middle) -
+    heightOn(farEdge(box, view), middle)
+  );
+}
 /** Voltkit, up from behind the box. */
 function voltkitAt(t: number): Placed {
   const up = ease(t, AT_DOOR.together, AT_DOOR.together + JUMPS_UP);
   return {
     id: "voltkit",
     x: BEHIND_BOX.x,
-    y: mix(620, BEHIND_BOX.y, up),
+    y: mix(620, BEHIND_BOX.y, up) - (lifts(t) ? risesWithIt(t) : 0),
     tall: tallAt(592),
     hiddenBelow: BOX.y,
     arms: voltkitsArms(t),
