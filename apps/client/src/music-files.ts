@@ -1,24 +1,26 @@
 import lobbyUrl from "./music/lobby.m4a";
 import pvpUrl from "./music/pvp.m4a";
 import pvpAltUrl from "./music/pvp-alt.m4a";
+import pvpFunkUrl from "./music/pvp-funk.m4a";
+import pvpHeroUrl from "./music/pvp-hero.m4a";
 import raidUrl from "./music/raid.m4a";
 import spireUrl from "./music/spire.m4a";
 import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
 import { DECODES, type DecodeLine } from "./music/decode-line";
-import { pvpSong } from "./music/pvp-song";
+import { pvpSong, type PvpSong } from "./music/pvp-song";
 
 /**
- * The soundtrack: eight recordings (owner, 8 Dec 2026), one file per theme
- * (PvP has two, taking turns: music/pvp-song.ts),
+ * The soundtrack: ten recordings, one file per theme
+ * (PvP has four, taking turns: music/pvp-song.ts),
  * played through Web Audio (audio.ts). There is no other music: until a
  * theme's recording is decoded, the music is quiet (owner, 9 Dec: the
  * synthesized tunes that stood in are gone). docs/music.md, "The
  * recordings", has how each was cut and levelled.
  */
 /** The Lobby's song plays across the hub, the Plaza included. */
-export type BackgroundTheme = "lobby" | "pvp" | "pvp-alt" | "raid" | "spire";
+export type BackgroundTheme = "lobby" | PvpSong | "raid" | "spire";
 export type ResultTheme = "victory" | "defeat" | "draw";
 export type MusicTheme = BackgroundTheme | ResultTheme;
 export function isResultTheme(theme: MusicTheme): theme is ResultTheme {
@@ -36,13 +38,16 @@ export interface MusicTrack {
 }
 /**
  * Backgrounds: lobby 171.4 s (75 whole bars, its ending ringing into its
- * intro; owner, 22 Dec), pvp 178.7 s, pvp-alt 166.0 s, raid 176.2 s, spire 179.6 s.
+ * intro; owner, 22 Dec), pvp 178.7 s, pvp-alt 166.0 s, pvp-funk 165.0 s,
+ * pvp-hero 180.0 s, raid 176.2 s, spire 179.6 s.
  * Results: victory 7.5 s, defeat 9.6 s, draw 5.4 s.
  */
 export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
   lobby: { url: lobbyUrl, loop: true, gain: 0.294 },
   pvp: { url: pvpUrl, loop: true, gain: 0.363 },
   "pvp-alt": { url: pvpAltUrl, loop: true, gain: 0.458 },
+  "pvp-funk": { url: pvpFunkUrl, loop: true, gain: 0.346 },
+  "pvp-hero": { url: pvpHeroUrl, loop: true, gain: 0.338 },
   raid: { url: raidUrl, loop: true, gain: 0.38 },
   spire: { url: spireUrl, loop: true, gain: 0.355 },
   victory: { url: victoryUrl, loop: false, gain: 0.351 },
@@ -93,7 +98,7 @@ export async function readSong(response: Response) {
  * the three endings always (about 50 MB), and one battle track (a PvP song,
  * the raid's or the Spire's, about 46 MB): the one asked for last. A battle track asked for
  * earlier that finishes decoding later is not kept, and keeping one drops
- * the last. All of them would take about 229 MB: too much for an older
+ * the last. All of them would take about 317 MB: too much for an older
  * iPhone (docs/music.md, "Loading and memory").
  *
  * One song decodes at a time (music/decode-line.ts), and a room asks for four. A decode

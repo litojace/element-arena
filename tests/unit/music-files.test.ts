@@ -9,11 +9,16 @@ import {
 } from "../../apps/client/src/music-files";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 import { matchMusic } from "../../apps/client/src/battle-music";
-import { forgetPvpTurn, pvpSong } from "../../apps/client/src/music/pvp-song";
+import {
+  forgetPvpTurn,
+  PVP_SONGS,
+  pvpSong,
+} from "../../apps/client/src/music/pvp-song";
+import { SONG_FILE } from "../../apps/client/src/music/song-cache";
 import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
 
-const BACKGROUNDS = ["lobby", "pvp", "pvp-alt", "raid", "spire"] as const;
+const BACKGROUNDS = ["lobby", ...PVP_SONGS, "raid", "spire"] as const;
 const RESULTS = ["victory", "defeat", "draw"] as const;
 
 describe("the recordings", () => {
@@ -32,6 +37,13 @@ describe("the recordings", () => {
     for (const theme of BACKGROUNDS)
       expect(MUSIC_TRACKS[theme].loop).toBe(true);
     for (const theme of RESULTS) expect(MUSIC_TRACKS[theme].loop).toBe(false);
+  });
+  it("keeps every song in the service worker's cache of songs, and no sound there", () => {
+    for (const theme of Object.keys(MUSIC_TRACKS))
+      for (const hash of ["CwXXjqLN", "CLc2SV_k", "DTWO6-jx"])
+        expect(`/assets/${theme}-${hash}.m4a`).toMatch(SONG_FILE);
+    for (const sound of ["story-lap-Dp_duIyh", "match-CBSDfXo3", "raider-x"])
+      expect(`/assets/${sound}.m4a`).not.toMatch(SONG_FILE);
   });
   it("fetches a match's battle track and endings from its room", () => {
     const room = (raid?: object) => ({ raid }) as unknown as Snapshot;
@@ -478,7 +490,7 @@ describe("playing the recordings", () => {
     audio.setTheme("victory");
     expect(duel()).toBe("pvp");
     expect(net.fetched("pvp-alt")).toBe(0);
-    // Back in the hub: the other song, decoded before the next match.
+    // Back in the hub: the next song, decoded before the next match.
     audio.setTheme("lobby");
     expect(duel()).toBe("pvp-alt");
     expect(net.fetched("pvp-alt")).toBe(1);
@@ -492,12 +504,48 @@ describe("playing the recordings", () => {
     expect(pvpSong()).toBe("pvp-alt");
     audio.setTheme("draw");
     audio.setTheme("lobby");
-    expect(duel()).toBe("pvp");
+    expect(duel()).toBe("pvp-funk");
     // A raid doesn't use up a turn.
     audio.setTheme("raid");
     audio.setTheme("victory");
     audio.setTheme("lobby");
-    expect(duel()).toBe("pvp");
+    expect(duel()).toBe("pvp-funk");
+  });
+  it("plays all four PvP songs before any comes round again, one decoded at a time", async () => {
+    const { audio, net } = manager();
+    for (const theme of warmOrder()) await net.finish(theme);
+    const heard: string[] = [];
+    for (let match = 0; match < 8; match++) {
+      const song = matchMusic({} as Snapshot)[0];
+      heard.push(song);
+      expect(audio.prepared([song]), `match ${match}`).toBe(true);
+      // The only battle song in memory.
+      expect(audio.decoded().sort()).toEqual(
+        ["lobby", song, ...RESULTS].sort(),
+      );
+      audio.setTheme(song);
+      audio.setTheme("victory");
+      audio.setTheme("lobby");
+      await net.finish(pvpSong());
+    }
+    const round = ["pvp", "pvp-alt", "pvp-funk", "pvp-hero"];
+    expect(heard).toEqual([...round, ...round]);
+  });
+  it("carries on from the turn a device saved, and starts the round again from a song it doesn't know", () => {
+    const saved = (song: string | null) => {
+      vi.stubGlobal("localStorage", {
+        getItem: (key: string) => (key === "arena-pvp-song" ? song : null),
+        setItem: vi.fn(),
+      });
+      forgetPvpTurn();
+      return pvpSong();
+    };
+    // What the two-song builds saved.
+    expect(saved("pvp")).toBe("pvp");
+    expect(saved("pvp-alt")).toBe("pvp-alt");
+    expect(saved("pvp-hero")).toBe("pvp-hero");
+    // A newer build's fifth song, junk, or nothing.
+    for (const song of ["pvp-fifth", "", null]) expect(saved(song)).toBe("pvp");
   });
   it("decodes at the context's own rate where the 32 kHz decode fails", async () => {
     vi.stubGlobal(

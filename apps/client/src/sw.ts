@@ -6,6 +6,7 @@ import {
 } from "workbox-precaching";
 import { registerRoute, NavigationRoute } from "workbox-routing";
 import { clientsClaim } from "workbox-core";
+import { SONG_FILE } from "./music/song-cache";
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
 };
@@ -73,13 +74,21 @@ const OPTIONAL = [
     type: "image/",
     max: 48,
   },
-  // The soundtrack's recordings (music-files.ts): eight, fetched as each
+  // The soundtrack's recordings (music-files.ts): ten, fetched as each
   // is about to play, kept for the next start and offline.
   {
     cache: "arena-music-v1",
+    test: SONG_FILE,
+    type: "audio/",
+    max: 12,
+  },
+  // The recorded sounds (sounds/, about 220 files, 4 MB in all): apart from
+  // the songs, which they used to push out.
+  {
+    cache: "arena-sounds-v1",
     test: /^\/assets\/[^/]+\.m4a$/,
     type: "audio/",
-    max: 10,
+    max: 320,
   },
 ] as const;
 async function trim(name: string, max: number) {
