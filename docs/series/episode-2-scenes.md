@@ -40,20 +40,20 @@ Hours before 30 December were not kept for each scene; since then they are
 estimates, since scenes are filmed side by side. A round is one time a
 scene is shown for a yes.
 
-| Scene | Shots  | State       | Hours | Rounds | Yes    |
-| ----- | ------ | ----------- | ----- | ------ | ------ |
-| 1     | 1–7    | locked      | 1.8   | 3      | 30 Dec |
-| 2     | 8–14   | locked      | 3.7   | 3      | 30 Dec |
-| 3     | 15–20  | locked      | 1.5   | 2      | 30 Dec |
-| 4     | 21–26  | locked      | 3.7   | 4      | 30 Dec |
-| 5     | 27–31  | locked      | 3.2   | 3      | 30 Dec |
-| 6     | 32–39  | locked      | 2.5   | 4      | 30 Dec |
-| 7     | 40–43b | shown       | 2     | 2      |        |
-| 8     | 44–47  | shown       | 2.5   | 1      |        |
-| 9     | 48–52  | small mends | 0     | 0      |        |
-| 10    | 53–57  | small mends | 0     | 0      |        |
-| 11    | 58–62  | small mends | 0     | 0      |        |
-| 12    | 63–64  | small mends | 0     | 0      |        |
+| Scene | Shots  | State        | Hours | Rounds | Yes    |
+| ----- | ------ | ------------ | ----- | ------ | ------ |
+| 1     | 1–7    | locked       | 1.8   | 3      | 30 Dec |
+| 2     | 8–14   | locked       | 3.7   | 3      | 30 Dec |
+| 3     | 15–20  | locked       | 1.5   | 2      | 30 Dec |
+| 4     | 21–26  | locked       | 3.7   | 4      | 30 Dec |
+| 5     | 27–31  | locked       | 3.2   | 3      | 30 Dec |
+| 6     | 32–39  | locked       | 2.5   | 4      | 30 Dec |
+| 7     | 40–43b | shown        | 4     | 4      |        |
+| 8     | 44–47  | shown        | 3.5   | 3      |        |
+| 9     | 48–52  | shown        | 2.5   | 2      |        |
+| 10    | 53–57  | shown        | 2     | 1      |        |
+| 11    | 58–62  | being filmed | 1.5   | 0      |        |
+| 12    | 63–64  | being filmed | 1     | 0      |        |
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that
@@ -63,8 +63,7 @@ they were 1 to 2 of 255 darker. The older files are at the vault's c4f38cff4.
 
 Seen while the first draft was made; not mended yet.
 
-- **6:** 37, Cindrake sits in one frame; 39, the box's last frame before the
-  arms.
+None open: what 37 and 39 had was mended before scene 6 was locked.
 
 ## Actions there are
 
