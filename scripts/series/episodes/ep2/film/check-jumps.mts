@@ -12,12 +12,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { againstTable, differsTold } from "../../../continuity/against-table";
 import { drawnTable } from "../../../continuity/drawn-table";
 import { readRows, rowOf, type Row } from "../../../continuity/council-table";
-import {
-  jumpsIn,
-  jumpTold,
-  type Jump,
-  type StagedShot,
-} from "../../../continuity/jumps";
+import { jumpsIn, jumpTold, type Jump } from "../../../continuity/jumps";
 import { COUNCIL_MAP } from "../council-map";
 import { numberFrom } from "../plan/shots";
 import { readStaged } from "./read-staged";

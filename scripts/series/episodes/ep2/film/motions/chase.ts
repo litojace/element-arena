@@ -274,6 +274,15 @@ const THROWS = { third: 1.82, goes: 2.02, swings: 0.07, off: 0.1 } as const,
   FURTHER = [0.42, 0.74, 1] as const;
 /** Its body once it has let go, in degrees (cast/pyranda-poses.ts). */
 const THROWN = { leans: -14, bows: -4 } as const;
+/** What its arm's swing still does to it, in seconds after the nut left and in
+ *  degrees: the arm goes on past its knee and hangs, its trunk goes with it and
+ *  comes back; then, its eyes still shut, its head ducks and waits. */
+const FOLLOWS = {
+  arm: { past: { upper: 28, fore: 52 }, at: 0.2, hangs: 0.62 },
+  trunk: { on: -9, at: 0.2, back: 0.7, rests: -3 },
+  ducks: { from: 0.42, to: 0.72, by: 34 },
+  ears: { lag: 0.3, at: 0.14, back: 0.24, settle: 0.75 },
+} as const;
 const winds = poseIn(PYRANDA_LINES, 35),
   letsGo = poseIn(PYRANDA_LINES, 35, 1);
 /** On the first "sorry" its arm goes straight back to its own tail's flame,
@@ -323,6 +332,14 @@ const thrownFrom = (flies: number): Place => ({
   y: PYRANDA_ALONE.y + 0.01,
   up: LETS_GO.up + 3.4 * flies,
 });
+/** The arm that threw, past its goal and down to its side. */
+const swungPast = (it: ArmPose, goesOn: number, hangs: number): ArmPose => {
+  const { past } = FOLLOWS.arm,
+    [from, rest] = [it.bones!, posesOf("pyranda").side.hangs],
+    at = (bone: "upper" | "fore") =>
+      mix(mix(from[bone], past[bone], goesOn), rest[bone], hangs);
+  return { ...it, bones: { upper: at("upper"), fore: at("fore") } };
+};
 const throwsIt: Motion = {
   who(m) {
     const { t } = m,
@@ -330,6 +347,10 @@ const throwsIt: Motion = {
       off = goes + THROWS.off,
       // (Its arm comes through under its shoulder, and the nut leaves it.)
       swings = ease(t, goes - THROWS.swings, off),
+      after = t - off,
+      goesOn = ease(after, 0, FOLLOWS.arm.at),
+      hangs = ease(after, FOLLOWS.arm.at, FOLLOWS.arm.hangs),
+      ducks = ease(after, FOLLOWS.ducks.from, FOLLOWS.ducks.to),
       k = woundUp(m),
       looks = t < m.says(0) - 0.1,
       far = { upper: 55, fore: 40 };
@@ -337,6 +358,7 @@ const throwsIt: Motion = {
     return {
       pyranda: {
         ...{ anew: true, mouth: looks ? "flat" : winds.mouth },
+        whenQuiet: t > goes ? "grim" : "shut",
         fire:
           t < off
             ? {
@@ -352,6 +374,8 @@ const throwsIt: Motion = {
             { at: m.says(0) - 0.25, over: 0.4, pose: LIGHTS_IT },
             { at: catchesAt(m) + 0.14, over: 0.4, pose: TAILS.counters },
             { at: goes, over: 0.3, pose: TAILS.streams },
+            { at: off + 0.26, over: 0.36, pose: TAILS.counters },
+            { at: off + 0.62, over: 0.4, pose: TAILS.low },
           ],
           t,
         ),
@@ -369,16 +393,31 @@ const throwsIt: Motion = {
           ],
           [...letsGo.arms!],
           swings,
+        ).map((it, i) =>
+          i === 1 && after > 0 ? swungPast(it, goesOn, hangs) : it,
         ),
         act(s) {
-          s.shut(ease(t, m.says(0) - 0.25, m.says(0) - 0.1));
+          // (Shut, and from the throw on squeezed shut, as "hurt" has them.)
+          if (t < goes) s.shut(ease(t, m.says(0) - 0.25, m.says(0) - 0.1));
           leansBack(
             s,
-            mix(2 * k + 1.5 * unsure(t) * k, THROWN.leans, swings) -
-              4 * bump(t, goes, goes + 0.4),
+            mix(2 * k + 1.5 * unsure(t) * k, THROWN.leans, swings) +
+              FOLLOWS.trunk.on *
+                ease(after, -0.1, FOLLOWS.trunk.at) *
+                (1 - ease(after, FOLLOWS.trunk.at, FOLLOWS.trunk.back)) +
+              (FOLLOWS.trunk.rests - THROWN.leans) *
+                ease(after, FOLLOWS.trunk.at, FOLLOWS.trunk.back),
           );
-          bows(s, mix(31 * k, THROWN.bows, swings));
-          s.p.ears.rotation -= s.side * 0.42;
+          bows(s, mix(31 * k, THROWN.bows, swings) + FOLLOWS.ducks.by * ducks);
+          s.squash(1 + 0.03 * ducks, 1 - 0.05 * ducks);
+          // (Back in the throw, forward past their place when it stops, then low.)
+          const { lag, at, back, settle } = FOLLOWS.ears;
+          s.p.ears.rotation -=
+            s.side *
+            (0.42 +
+              lag * bump(after, -0.1, at + 0.06) -
+              1.5 * lag * bump(after, at, back + 0.3) +
+              1.6 * lag * ease(after, back + 0.2, settle));
           wavers(s, t, looks ? 0.5 : 0.25);
         },
       },

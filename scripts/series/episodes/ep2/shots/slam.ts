@@ -7,7 +7,6 @@ import { leansBack, tilts } from "../cast/leaning";
 import { holdsBehind, pushesFromBehind } from "../cast/push-poses";
 import { overThem } from "../clips/lenses";
 import { BENCH, onBench } from "../kitchen-map";
-import { drawBlastScatter } from "../kitchen/blast-scatter";
 import { ALL_LIT, type Evening } from "../kitchen/evening";
 import type { Place } from "../kitchen/lens";
 import { flourLies } from "./over-flour";
@@ -17,6 +16,8 @@ import type { KitchenShot } from "./shot";
 /** Seconds: the nut is in the fire, it goes off; the door starts, and is shut. */
 const GOES_OFF = 0.01,
   DOOR = { from: 0.68, to: 1 } as const;
+/** The push presses them together before it throws them: so many seconds. */
+const PRESSED = 0.075;
 /** Units a second, and what falling takes off again. (block-out/scenes/
  *  ep2-oven-throw.json: each has its own way out of the picture, Voltkit up to
  *  the right, the box up to the left, the spoon between them and last.) */
@@ -61,8 +62,9 @@ const ITS_PAW = { looks: 1.16, up: 1.41 } as const;
 function cindrakeAt(age: number): Actor {
   const still = pushesFromBehind(PUSHED[33]);
   if (age <= 0) return still;
-  const { to, high, takes, turns, slides } = OFF_THE_BENCH,
-    k = clamp(age / takes),
+  const away = Math.max(0, age - PRESSED),
+    { to, high, takes, turns, slides } = OFF_THE_BENCH,
+    k = clamp(away / (takes - PRESSED)),
     slid = 1 - (1 - clamp((age - takes) / slides.takes)) ** 2,
     lands = bump(age, takes - 0.02, takes + 0.3),
     looks = ease(age, ITS_PAW.looks, ITS_PAW.looks + 0.14),
@@ -101,7 +103,8 @@ function cindrakeAt(age: number): Actor {
     gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down-right" : undefined,
     rim: { from: 160, wide: 50, color: "#ffb347", power: bump(age, 0, 1) },
     act(s) {
-      s.squash(1 + 0.12 * lands, 1 - 0.16 * lands);
+      const down = lands + 0.9 * pressed(age);
+      s.squash(1 + 0.12 * down, 1 - 0.16 * down);
       if (age < turns) leansBack(s, mix(-13, 26, ease(age, 0, 0.16)));
       else tilts(s, 9 * looks * (1 - looksUp) - 3 * looksUp);
     },
@@ -121,7 +124,7 @@ const slam: KitchenShot = {
   },
   shows(t, { blast, box, burningNut, tumblingBox, spoon, flour }) {
     const age = t - GOES_OFF,
-      hit = Math.max(0, age - 0.03),
+      hit = Math.max(0, age - PRESSED),
       burns = bump(age, 0, 1),
       evening: Evening = {
         ...ALL_LIT,
@@ -163,22 +166,35 @@ const slam: KitchenShot = {
       ],
       actors: [
         cindrakeAt(age),
-        ...(hit < GONE.voltkit ? [voltkitAt(hit)] : []),
+        ...(hit < GONE.voltkit ? [voltkitAt(age, hit)] : []),
       ],
     };
   },
   over(c, t, { blast }, { lens }) {
-    drawBlastScatter(c, lens, { ...MOUTH, y: 1.6 }, t - GOES_OFF);
     blast.draw(c, lens, MOUTH, t - GOES_OFF);
   },
 };
-function voltkitAt(hit: number): Actor {
-  const still = holdsBehind(PUSHED[33]);
-  if (!hit) return still;
+/** How hard the push presses, and how far it stretches what flies off. */
+const pressed = (age: number) => bump(age, -0.02, PRESSED + 0.05);
+function voltkitAt(age: number, hit: number): Actor {
+  const still = holdsBehind(PUSHED[33]),
+    flat = pressed(age),
+    long = bump(hit, 0, 0.26);
+  if (!hit)
+    return {
+      ...still,
+      act(s) {
+        still.act?.(s);
+        s.squash(1 + 0.16 * flat, 1 - 0.2 * flat);
+      },
+    };
   return {
     ...{ ...still, at: flown(VOLTKIT_FLIES, hit) },
     ...{ arms: both(FRONT.up), tail: TAILS.stiff },
-    act: (s) => s.spin(0.9 * hit),
+    act(s) {
+      s.squash(1 - 0.1 * long, 1 + 0.13 * long);
+      s.spin(0.9 * hit);
+    },
   };
 }
 export const SLAM: readonly KitchenShot[] = [slam];
