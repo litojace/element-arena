@@ -274,3 +274,13 @@ All 64 shots looked at, first and last frame, 32 enlarged. Stills only: nothing 
 - **16 and 13:** Mossloth is whole in 16. In 13 the three stand clear; only Pyranda's tail is over Mossloth's arm, which is fine.
 - **Must, 45:** the chestnut can't be seen. In the last picture Pyranda's mitts are behind Coilemur's bucket, umbrella and bell. It gives away the best it has, and with the sound off nobody knows what. The bucket goes behind Coilemur or to its other side, or the mitts go up over the bell; the chestnut stands free before the dark wall.
 - **Look in the cut:** 59's last picture is an empty roof with the waiting arm. Funny for 0.3 to 0.5 s, not longer.
+
+## Gate: sitting and crawling Pyranda, before filming (`fee8ffdb96`, December 30, 2026, PT)
+
+The master artist and the animation director: the page beside the puppet, the strip at 12 pictures a second, the crawl again from the clip at 8 and 10 a second and the sitting at 5, the body enlarged. Not heard. The hat and ears are cut by the proof's own crop, so they are not judged.
+
+**Crawling: no must, it can be filmed.** The near mitt stands on one spot of the floor while the body goes over it, then lifts, swings and lands; the far mitt answers it. Belly, knees, mitts and tail on one floor. The coat falls to the belly, its back edge open over the feet. The flame stands up at the very end of the tail and leans back a little in the pull. Each pose agrees with the puppet's. _Could:_ the tail keeps nearly the same bend for three seconds; let its middle follow the hips a moment late, a few pixels, always on the floor.
+
+**Sitting, bare: no must.** Seat, both feet and the root of the tail on one line, like the puppet. In two seconds of breathing neither feet nor seat move.
+
+**Sitting in the coat, one must: the feet are gone.** The hem runs in front of them down to the floor; only a brown edge is left at the right. It reads as a short, standing bell, not as somebody who sits. Our own cloth rule 2 says the hem rides **on** the feet. Mend: the front hem lies over the shins and ends there; both feet stand out before it, toes up, as in the bare drawing beside it. Then the paw rests on the lap.
