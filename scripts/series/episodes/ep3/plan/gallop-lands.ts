@@ -14,6 +14,10 @@ export const RUNS = {
   roundTank: { pace: 2.6, from: 0.26 },
   /** Shot 26: on the spot. */
   onTheSpot: { pace: 4.2 },
+  /** Shots 26 and 28: Coilemur, on its way to the tank, and then to its door. */
+  coilemurTrots: { pace: 2 },
+  /** Shot 30: Pyranda, once its coals are out. */
+  offTheCoals: { pace: 2.8 },
   /** Shot 31: the rail. */
   rail: { pace: 2.6 },
 } as const satisfies Record<string, Run>;

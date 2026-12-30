@@ -36,7 +36,7 @@ import {
   withWire,
 } from "../shots/short-circuit";
 import { RUNS, strideAt } from "../plan/gallop-lands";
-import { HOT_HOPS } from "../plan/moments";
+import { HOT_HOPS, RUNS_OFF } from "../plan/moments";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
 import { lineIn, saying } from "./lines";
@@ -61,18 +61,17 @@ function comesRunning({ at }: Actor, t: number): Partial<Actor> {
     },
   };
 }
-/** Its coals are out: it runs on to the stairs, out of the picture on the
- *  right, before the rest happens. */
-const RUNS_OFF = { from: 5.2, until: 5.8, to: { x: 10.4, y: 0.1 } } as const;
+/** Where it is then: past the picture's right edge, on its way to the stairs. */
+const RUNS_OFF_TO = { x: 10.4, y: 0.1 } as const;
 function runsOff({ at }: Actor, t: number): Partial<Actor> {
   if (t < RUNS_OFF.from) return {};
   const k = (t - RUNS_OFF.from) / (RUNS_OFF.until - RUNS_OFF.from),
-    { legs, up } = gallop(2.8 * (t - RUNS_OFF.from));
+    { legs, up } = gallop(strideAt(RUNS.offTheCoals, t - RUNS_OFF.from));
   return {
     ...{ facing: "right", legs: facingRight(legs), tail: TAILS.streams },
     at: {
-      x: mix(at.x, RUNS_OFF.to.x, k ** 1.3),
-      y: mix(at.y, RUNS_OFF.to.y, k),
+      x: mix(at.x, RUNS_OFF_TO.x, k ** 1.3),
+      y: mix(at.y, RUNS_OFF_TO.y, k),
       up,
     },
   };

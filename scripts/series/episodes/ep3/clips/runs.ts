@@ -6,6 +6,7 @@ import { leansBack } from "../../ep2/cast/leaning";
 import { facingRight } from "../../ep2/cast/strides";
 import type { Actor } from "../cast/roof-actors";
 import { RUNS, strideAt, type Run } from "../plan/gallop-lands";
+import { TROTS_UNTIL } from "../plan/moments";
 import { facing, lowBy } from "../roof/views";
 import { RUNS_FOR_IT, wireOn } from "../shots/runs-for-it";
 import { shotOf, type Clip } from "./clip";
@@ -86,7 +87,7 @@ const HAIR_FROM_THE_HANDLE: Clip = {
 const ROUND = { from: 0.36, to: -1.25 } as const,
   EYE = { from: 1.2, to: -0.35 } as const;
 /** Coilemur is off to its door, close before us, and gone. */
-const TROTS = { until: 0.5, pace: 3.6 } as const;
+const TROTS_FAST = 3.6;
 const ROUND_THE_TANK: Clip = {
   shot: shotOf(RUNS_FOR_IT, 28),
   seconds: 1.2,
@@ -98,7 +99,7 @@ const ROUND_THE_TANK: Clip = {
         t,
         RUNS.roundTank,
       ),
-      trot = gallop(2 * t);
+      trot = gallop(strideAt(RUNS.coilemurTrots, t));
     return {
       lens: lowBy(
         { x: mix(EYE.from, EYE.to, k), y: 3.4, up: 0.5 },
@@ -107,13 +108,13 @@ const ROUND_THE_TANK: Clip = {
       ...wireOn(runner, 3, 0.04),
       who: [
         { ...runner, act: (s) => leansBack(s, -9) },
-        ...(t < TROTS.until
+        ...(t < TROTS_UNTIL
           ? [
               {
                 ...coilemur,
                 at: {
                   ...coilemur.at,
-                  x: coilemur.at.x + TROTS.pace * t,
+                  x: coilemur.at.x + TROTS_FAST * t,
                   up: 0.8 * trot.up,
                 },
                 legs: facingRight(trot.legs),

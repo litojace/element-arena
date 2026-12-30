@@ -33,6 +33,11 @@ export function hotHopLands(until: number): number[] {
     many = Math.floor((until - from) * pace);
   return Array.from({ length: many }, (_, i) => from + (i + 1) / pace);
 }
+/** Shot 30: its coals are out: Pyranda runs on to the stairs, out of the
+ *  picture. */
+export const RUNS_OFF = { from: 5.2, until: 5.8 } as const;
+/** Shot 28: Coilemur is out of the picture by then. */
+export const TROTS_UNTIL = 0.5;
 /** Shot 30: the mug, let go of, meets the roof. */
 export const MUG_CLINKS_AT = 6;
 /** Shot 15: the bucket, the umbrella and the spoon meet the tail. */
