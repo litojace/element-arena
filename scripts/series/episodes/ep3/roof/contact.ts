@@ -94,12 +94,17 @@ export function contactUnder(
     small.c.getImageData(0, 0, size, size),
     TOUCHES * DENSE,
   );
-  c.filter = `blur(${SOFT * DENSE}px)`;
-  c.fillStyle = DARK;
+  small.c.setTransform(1, 0, 0, 1, 0, 0);
+  small.c.clearRect(0, 0, size, size);
+  small.c.fillStyle = DARK;
   for (const { x: column, y: low, touches } of soles) {
-    c.globalAlpha = touches * strong;
-    c.fillRect(column - 1, low - 4, 3, 4 + COMES_OUT * DENSE);
+    small.c.globalAlpha = touches * strong;
+    small.c.fillRect(column, low - 4, 1, 4 + COMES_OUT * DENSE);
   }
+  // (Softened once, all together: column by column takes seconds.)
+  c.filter = `blur(${SOFT * DENSE}px)`;
+  c.drawImage(small.canvas, 0, 0);
+  c.filter = "none";
   const lowest = soles.reduce((low, { y }) => Math.max(low, y), 0);
   return {
     line: { canvas, x: -reach, y: -reach, w: 2 * reach, h: 2 * reach },
