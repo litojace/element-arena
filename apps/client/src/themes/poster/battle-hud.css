@@ -88,6 +88,8 @@
   .touch-buttons
   button.touch-ultimate.touch-ultimate
   .touch-cooldown {
+  /* Room over a capital's two marks (Ẵ). */
+  padding-top: 4px;
   bottom: -4px;
 }
 /* Turn mirror and Look away: bare names on Prismell's pale marble. */
