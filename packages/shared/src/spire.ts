@@ -1584,10 +1584,10 @@ export const SPIRE_TUNING: Record<
   33: { difficulty: "normal", power: 0.7, armour: 2.19, limit: 180 },
   34: { difficulty: "normal", power: 0.67, armour: 2.6, limit: 180 },
   35: { difficulty: "normal", power: 0.62, armour: 0.57, limit: 240 },
-  36: { difficulty: "normal", power: 0.45, armour: 0.99, limit: 180 },
-  37: { difficulty: "normal", power: 0.92, armour: 1.84, limit: 180 },
-  38: { difficulty: "normal", power: 0.84, armour: 2.3, limit: 180 },
-  39: { difficulty: "normal", power: 0.83, armour: 1.55, limit: 180 },
+  36: { difficulty: "normal", power: 0.43, armour: 0.99, limit: 180 },
+  37: { difficulty: "normal", power: 0.86, armour: 1.84, limit: 180 },
+  38: { difficulty: "normal", power: 0.79, armour: 2.3, limit: 180 },
+  39: { difficulty: "normal", power: 0.79, armour: 1.55, limit: 180 },
   40: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 5: a climb starts at 41 with no blessings, against Light Echoes
   // (a sturdy support capybara, a versatile moth, a sky marksman) and one
@@ -1692,18 +1692,20 @@ export const SPIRE_PARTY = {
 /**
  * A zone's boss against a party of one, two, three and four: its health, as a
  * share of the Ascendant's own for that size. Alone it is always the
- * Ascendant's own. (How a party should fare: docs/spire-climbs.md.)
+ * Ascendant's own. Three can have less than two: from three on, every wave
+ * floor on the way has one more wave (`SPIRE_PARTY.extraWaveFrom`), and three
+ * feel it most. (How a party should fare: docs/spire-climbs.md.)
  */
 export const SPIRE_BOSS_PARTY: Record<
   number,
   readonly [1, number, number, number]
 > = {
-  1: [1, 1, 1.3, 1.65],
-  2: [1, 1.05, 1.55, 2.05],
-  3: [1, 1.75, 2, 2.2],
-  4: [1, 1.45, 1.7, 1.9],
-  5: [1, 1.35, 1.8, 2.25],
-  6: [1, 1.25, 1.8, 2.35],
+  1: [1, 1.3, 1.2, 2.65],
+  2: [1, 1.25, 1.5, 2.55],
+  3: [1, 1.85, 1.3, 3.1],
+  4: [1, 1.6, 1.4, 3.4],
+  5: [1, 1.35, 1.8, 2.95],
+  6: [1, 1.4, 1.9, 3.4],
   7: [1, 1.1, 1.5, 1.85],
 };
 /** What a zone's boss keeps of its health against this party (1: all of it). */

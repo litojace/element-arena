@@ -2446,6 +2446,7 @@ export class FighterRig {
         t,
         this.groundFlat,
         pose.plain,
+        pose.noBackRow,
       );
     this.fxState = state;
     // ---- Update and draw particles.

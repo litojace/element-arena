@@ -428,6 +428,12 @@ describe("the Spire page", () => {
     expect(shown).toMatch(/sp-zone-info[\s\S]*Zone 5<\/span> Tidal Archives/);
   });
 
+  it("keeps the steps of a stacking blessing on one line", () => {
+    const steps = page("blessings").match(/[^·<]*→[^<]*/g) ?? [];
+    expect(steps.length).toBeGreaterThan(0);
+    for (const line of steps) expect(line.trim()).not.toContain(" ");
+    expect(page("blessings")).toContain("10%\u00a0→\u00a017%\u00a0→\u00a022%");
+  });
   it("shows every blessing in its codex", () => {
     expect(
       (page("blessings").match(/data-spire-blessing-info=/g) ?? []).length,

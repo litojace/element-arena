@@ -18,8 +18,8 @@ it("are painted from the drawings as they are now", () => {
   ).toEqual(now);
 });
 
-it("has one picture for each of the ninety skills and twelve raid rites", () => {
-  expect(all.size).toBe(102);
+it("has one picture for each of the ninety skills, twelve raid rites and fifteen blessings", () => {
+  expect(all.size).toBe(117);
   expect(
     readdirSync(PAINTED)
       .filter((f) => f.endsWith(".webp"))

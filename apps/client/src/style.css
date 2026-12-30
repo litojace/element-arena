@@ -4518,74 +4518,7 @@ dialog:has(.illustrated-guide) {
   font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.5;
 }
-/* A fixed icon track keeps every title and wrapped description aligned. */
-.raid-rite-options {
-  display: grid;
-  grid-auto-rows: 1fr;
-  gap: 10px;
-  text-align: left;
-}
-.raid-rite-options > button {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  align-items: center;
-  justify-items: stretch;
-  gap: 16px;
-  min-height: 82px;
-  padding: 14px 18px;
-  text-align: left;
-}
-.raid-rite-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid #ffdf7b30;
-  border-radius: 12px;
-  background: #14233c80;
-}
-.raid-rite-icon .skill-icon {
-  display: block;
-  width: 32px;
-  height: 32px;
-  margin: 0;
-}
-.raid-rite-copy {
-  display: grid;
-  align-content: center;
-  gap: 5px;
-  min-width: 0;
-  text-align: left;
-}
-.raid-rite-copy b,
-.raid-rite-copy small {
-  display: block;
-  margin: 0;
-  text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.raid-rite-copy b {
-  color: #f1f5ff;
-  font-size: calc(14px * var(--text-scale, 1));
-  font-weight: 700;
-  line-height: 1.3;
-}
-.raid-rite-copy small {
-  color: #b4c7dd;
-  font-size: calc(12px * var(--text-scale, 1));
-  font-weight: 400;
-  line-height: 1.5;
-}
-.raid-rite-options > button:hover,
-.raid-rite-options > button:focus-visible {
-  border-color: #ffe17b99;
-  background: #344e77;
-}
-.raid-rite-options > button:focus-visible {
-  outline: 2px solid #ffe17b;
-  outline-offset: 3px;
-}
+
 .raid-instructions > span {
   display: grid;
   grid-template-rows: 36px auto 1fr;
@@ -4660,33 +4593,7 @@ dialog:has(.illustrated-guide) {
 body.battle-raid:not(.touch-mode) #battle {
   position: relative;
 }
-
-.raid-rite-options > button {
-  margin: 0;
-  width: 100%;
-}
 @media (orientation: landscape) and (max-height: 600px) {
-  .raid-rite-options > button {
-    padding: 9px 12px;
-    min-height: 64px;
-    grid-template-columns: 38px minmax(0, 1fr);
-    gap: 12px;
-  }
-  .raid-rite-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
-  }
-  .raid-rite-icon .skill-icon {
-    width: 26px;
-    height: 26px;
-  }
-  .raid-rite-copy b {
-    font-size: calc(13px * var(--text-scale, 1));
-  }
-  .raid-rite-copy small {
-    font-size: calc(11px * var(--text-scale, 1));
-  }
   .raid-instructions > span {
     grid-template-rows: 25px auto 1fr;
   }
@@ -4698,125 +4605,8 @@ body.battle-raid:not(.touch-mode) #battle {
   }
 }
 
-@media (max-width: 600px) and (orientation: portrait) {
-  .raid-rite-options > button {
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px;
-  }
-  .raid-rite-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-  }
-  .raid-rite-icon .skill-icon {
-    width: 28px;
-    height: 28px;
-  }
-}
-
-/* Color and an effect illustration make each raid upgrade recognizable. */
-.raid-rite-options > button {
-  grid-template-columns: 64px minmax(0, 1fr);
-  min-height: 94px;
-  background:
-    linear-gradient(
-      110deg,
-      rgba(var(--rite-rgb), 0.16),
-      rgba(var(--rite-rgb), 0.025) 80%
-    ),
-    #203352;
-  border: 1px solid rgba(var(--rite-rgb), 0.32);
-  border-left: 3px solid var(--rite-color);
-  border-radius: 12px;
-}
-/* A picked rite stays in its place, checked and greyed out; once every pick
-   is made the rest grey out further (raid-rite-cards.ts). */
-.raid-rite-options > button {
-  position: relative;
-}
-#arena-overlay .raid-draft .raid-rite-options > button:disabled {
-  cursor: default;
-  opacity: 1;
-}
-#arena-overlay .raid-draft .raid-rite-options > button:disabled > * {
-  filter: grayscale(1);
-  opacity: 0.3;
-}
-#arena-overlay .raid-draft .raid-rite-options > button.is-picked {
-  border-color: #6fdc9a99;
-  box-shadow: inset 0 0 0 1px #6fdc9a66;
-}
-#arena-overlay .raid-draft .raid-rite-options > button.is-picked > * {
-  opacity: 0.55;
-}
-#arena-overlay
-  .raid-draft
-  .raid-rite-options
-  > button.is-picked
-  > .raid-rite-check {
-  filter: none;
-  opacity: 1;
-}
-.raid-rite-check {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: #08240f;
-  background: #6fdc9a;
-  box-shadow: 0 0 0 3px #0c1626;
-}
-.raid-rite-check > svg {
-  width: 18px;
-  height: 18px;
-}
 .raid-rite-locked {
   color: #6fdc9a;
-}
-.raid-rite-options .raid-rite-icon {
-  width: 64px;
-  height: 64px;
-  color: var(--rite-color);
-  background: radial-gradient(ellipse, rgba(var(--rite-rgb), 0.2), #12203990);
-  border-color: rgba(var(--rite-rgb), 0.35);
-}
-.raid-rite-icon > svg {
-  display: block;
-  width: 54px;
-  height: 54px;
-}
-.raid-rite-copy b {
-  color: var(--rite-color);
-}
-.raid-rite-options > button:hover,
-.raid-rite-options > button:focus-visible {
-  border-color: var(--rite-color);
-  background:
-    linear-gradient(
-      110deg,
-      rgba(var(--rite-rgb), 0.25),
-      rgba(var(--rite-rgb), 0.07)
-    ),
-    #263d5e;
-}
-@media (max-width: 600px), (orientation: landscape) and (max-height: 600px) {
-  .raid-rite-options > button {
-    grid-template-columns: 44px minmax(0, 1fr);
-    min-height: 68px;
-  }
-  .raid-rite-options .raid-rite-icon {
-    width: 44px;
-    height: 44px;
-  }
-  .raid-rite-icon > svg {
-    width: 38px;
-    height: 38px;
-  }
 }
 
 /* Give the fallen boss a moment on screen before revealing the results. */
@@ -5027,10 +4817,6 @@ body.battle-raid:not(.touch-mode) #battle {
   font-variant-numeric: tabular-nums;
 }
 @media (orientation: landscape) and (max-height: 600px) {
-  .raid-overlay:has(.raid-rite-options) h2 {
-    font-size: calc(30px * var(--text-scale, 1));
-    margin: 8px 0;
-  }
   .raid-choice-timer {
     padding: 6px 9px;
   }
@@ -5077,14 +4863,6 @@ body.battle-raid:not(.touch-mode) #battle {
   display: block;
   line-height: 20px;
 }
-.raid-rite-copy {
-  align-self: center;
-  padding: 0;
-  gap: 6px;
-}
-.raid-rite-copy small {
-  min-height: 3em;
-}
 @media (orientation: landscape) and (max-height: 600px) {
   .raid-choice-timer {
     min-height: 32px;
@@ -5097,10 +4875,6 @@ body.battle-raid:not(.touch-mode) #battle {
   }
   .raid-choice-timer strong {
     font-size: calc(15px * var(--text-scale, 1));
-  }
-  .raid-rite-copy {
-    padding: 0;
-    gap: 4px;
   }
 }
 
@@ -5407,11 +5181,6 @@ body.lobby-active::before {
   margin: 6px 0;
   line-height: 1.15;
 }
-.raid-draft .raid-rite-options > p {
-  grid-column: 1/-1;
-  margin: 12px 0;
-  text-align: center;
-}
 .raid-draft .raid-team-summary {
   margin-top: 12px;
   text-align: left;
@@ -5427,51 +5196,6 @@ body.lobby-active::before {
 .raid-team-summary > summary:focus-visible {
   outline: 2px solid #ffe099;
   outline-offset: 2px;
-}
-@media (min-width: 560px) {
-  .raid-draft .raid-rite-options {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .raid-draft .raid-rite-options > button {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 52px 1fr;
-    justify-items: center;
-    align-items: start;
-    gap: 10px;
-    padding: 14px;
-    min-height: 0;
-    border-left-width: 1px;
-    border-top: 3px solid var(--rite-color);
-    text-align: center;
-  }
-  .raid-draft .raid-rite-options .raid-rite-icon {
-    width: 52px;
-    height: 52px;
-  }
-  .raid-draft .raid-rite-icon > svg {
-    width: 44px;
-    height: 44px;
-  }
-  .raid-draft .raid-rite-copy {
-    align-self: stretch;
-    align-content: start;
-    grid-template-rows: 2.6em auto;
-    gap: 6px;
-    text-align: center;
-  }
-  .raid-draft .raid-rite-copy b {
-    font-size: calc(14px * var(--text-scale, 1));
-    line-height: 1.3;
-    text-align: center;
-    align-self: center;
-  }
-  .raid-draft .raid-rite-copy small {
-    font-size: calc(12px * var(--text-scale, 1));
-    line-height: 1.5;
-    min-height: 0;
-    text-align: center;
-  }
 }
 @media (orientation: landscape) and (max-height: 600px) {
   #arena-overlay .raid-draft {
@@ -5489,34 +5213,6 @@ body.lobby-active::before {
     min-height: 28px;
     padding: 4px 8px;
   }
-  .raid-draft .raid-rite-options {
-    gap: 8px;
-  }
-  .raid-draft .raid-rite-options > button {
-    grid-template-rows: 36px 1fr;
-    padding: 10px;
-    gap: 6px;
-  }
-  .raid-draft .raid-rite-options .raid-rite-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-  }
-  .raid-draft .raid-rite-icon > svg {
-    width: 30px;
-    height: 30px;
-  }
-  .raid-draft .raid-rite-copy {
-    grid-template-rows: 2.6em auto;
-    gap: 3px;
-  }
-  .raid-draft .raid-rite-copy b {
-    font-size: calc(12px * var(--text-scale, 1));
-  }
-  .raid-draft .raid-rite-copy small {
-    font-size: calc(11px * var(--text-scale, 1));
-    line-height: 1.4;
-  }
   .raid-draft .raid-team-summary {
     margin-top: 8px;
   }
@@ -5528,16 +5224,6 @@ body.lobby-active::before {
   .raid-draft h2 {
     font-size: calc(25px * var(--text-scale, 1));
   }
-  .raid-draft .raid-rite-options {
-    gap: 8px;
-  }
-  .raid-draft .raid-rite-options > button {
-    padding: 10px;
-    gap: 10px;
-  }
-  .raid-draft .raid-rite-copy small {
-    min-height: 0;
-  }
 }
 @media (max-width: 360px) and (max-height: 650px) {
   #arena-overlay .raid-draft {
@@ -5545,10 +5231,6 @@ body.lobby-active::before {
   }
   .raid-draft h2 {
     font-size: calc(23px * var(--text-scale, 1));
-  }
-  .raid-draft .raid-rite-options > button {
-    padding: 8px;
-    gap: 8px;
   }
 }
 
@@ -6887,26 +6569,6 @@ dialog {
   border-radius: 999px;
 }
 
-/* Card-shaped choices that reuse .secondary keep card corners, not pills. */
-.raid-rite-options > button.secondary {
-  border-radius: 16px;
-  min-height: 0;
-  padding: 12px;
-  font: inherit;
-  letter-spacing: 0;
-  background: linear-gradient(180deg, #1a2c4f, #0f1b33);
-  border: 0;
-  box-shadow: inset 0 0 0 1px #8baee533;
-}
-.raid-rite-options > button.secondary:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1.5px
-    color-mix(in srgb, var(--ui-accent) 60%, transparent);
-}
-.raid-rite-options > button.secondary b {
-  font-family: var(--display);
-  font-size: calc(19px * var(--text-scale, 1));
-  letter-spacing: 0.2px;
-}
 .leave-button.is-costly {
   border-radius: 16px;
 }
@@ -7464,15 +7126,6 @@ dialog.framed-dialog > .dialog-toolbar > .dialog-tabs {
 #arena-overlay .raid-draft.action-overlay {
   width: min(1040px, 100%);
 }
-#arena-overlay .panel-actions .raid-rite-options > button {
-  margin: 0;
-  width: 100%;
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  .panel-actions .raid-rite-options > button {
-    padding: 8px;
-  }
-}
 dialog.framed-dialog > .dialog-content:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
@@ -7485,33 +7138,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   }
   .raid-draft.action-overlay .panel-scroll {
     min-height: 48px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-    grid-template-columns: 28px minmax(0, 1fr);
-    grid-template-rows: minmax(32px, auto) auto;
-    align-items: center;
-    gap: 6px 8px;
-    padding: 8px;
-  }
-  .raid-draft .panel-actions .raid-rite-options .raid-rite-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-  }
-  .raid-draft .panel-actions .raid-rite-icon > svg {
-    width: 24px;
-    height: 24px;
-  }
-  .raid-draft .panel-actions .raid-rite-copy {
-    display: contents;
-  }
-  .raid-draft .panel-actions .raid-rite-copy b {
-    grid-column: 2;
-    text-align: left;
-  }
-  .raid-draft .panel-actions .raid-rite-copy small {
-    grid-column: 1 / -1;
-    text-align: left;
   }
 }
 @media (orientation: landscape) and (max-height: 350px) {
@@ -8983,129 +8609,6 @@ body.battle-active .ability.ult-ready,
   border: 0;
   gap: 16px;
 }
-#arena-overlay .raid-draft .raid-rite-options {
-  grid-row: 1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  min-height: 0;
-  gap: 16px;
-  padding: 3px;
-}
-#arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: center;
-  align-items: start;
-  justify-items: center;
-  min-height: 0;
-  padding: 24px 20px;
-  gap: 20px;
-  border: 1px solid color-mix(in srgb, var(--rite-color) 35%, var(--line));
-  border-top: 2px solid var(--rite-color);
-  border-radius: 18px;
-  background:
-    radial-gradient(
-      ellipse at 50% 15%,
-      color-mix(in srgb, var(--rite-color) 14%, transparent),
-      transparent 75%
-    ),
-    var(--bg-1);
-  box-shadow:
-    inset 0 1px 0 #ffffff0a,
-    0 8px 20px #0002;
-  transform: none;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-#arena-overlay
-  .raid-draft
-  .panel-actions
-  .raid-rite-options
-  > button:nth-child(1)::before,
-#arena-overlay
-  .raid-draft
-  .panel-actions
-  .raid-rite-options
-  > button:nth-child(2)::before,
-#arena-overlay
-  .raid-draft
-  .panel-actions
-  .raid-rite-options
-  > button:nth-child(3)::before {
-  position: absolute;
-  top: 14px;
-  left: 16px;
-  color: var(--text-dim);
-  font: 600 calc(16px * var(--text-scale, 1))/1 var(--display);
-  opacity: 0.6;
-}
-#arena-overlay .raid-draft .raid-rite-options > button:nth-child(1)::before {
-  content: "01";
-}
-#arena-overlay .raid-draft .raid-rite-options > button:nth-child(2)::before {
-  content: "02";
-}
-#arena-overlay .raid-draft .raid-rite-options > button:nth-child(3)::before {
-  content: "03";
-}
-#arena-overlay
-  .raid-draft
-  .panel-actions
-  .raid-rite-options
-  > button:hover:not(:disabled),
-#arena-overlay
-  .raid-draft
-  .panel-actions
-  .raid-rite-options
-  > button:focus-visible {
-  border-color: var(--rite-color);
-  box-shadow:
-    inset 0 0 0 1px var(--rite-color),
-    0 8px 24px #0003;
-  filter: none;
-}
-#arena-overlay .raid-draft .raid-rite-options > button:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: -5px;
-}
-#arena-overlay .raid-draft .panel-actions .raid-rite-icon {
-  width: 80px;
-  height: 80px;
-  border-radius: 20px;
-  background: color-mix(in srgb, currentColor 8%, var(--bg-0));
-  box-shadow: 0 0 30px color-mix(in srgb, currentColor 10%, transparent);
-}
-#arena-overlay .raid-draft .raid-rite-icon > svg {
-  width: 64px;
-  height: 64px;
-}
-#arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-  display: grid;
-  grid-template-rows: auto auto;
-  min-height: 120px;
-  align-content: start;
-  align-self: stretch;
-  gap: 10px;
-  padding: 0;
-  text-align: center;
-}
-#arena-overlay .raid-draft .panel-actions .raid-rite-copy b {
-  grid-column: auto;
-  font: 700 calc(28px * var(--text-scale, 1))/1.15 var(--display);
-  text-align: center;
-}
-#arena-overlay .raid-draft .panel-actions .raid-rite-copy small {
-  grid-column: auto;
-  min-height: 0;
-  max-width: 29ch;
-  margin: 0 auto;
-  color: var(--text-dim);
-  font: 400 calc(15px * var(--text-scale, 1))/1.5 var(--font-body);
-  text-align: center;
-}
 #arena-overlay .raid-draft .raid-choice-timer {
   grid-template-columns: 18px auto 100px;
   justify-content: center;
@@ -9135,17 +8638,6 @@ body.battle-active .ability.ult-ready,
   min-height: 28px;
   padding: 5px 0;
 }
-#arena-overlay .raid-draft .raid-rite-options > p {
-  display: grid;
-  place-content: center;
-  gap: 12px;
-  margin: 0;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--bg-1);
-  font: 600 calc(24px * var(--text-scale, 1))/1.3 var(--display);
-}
 
 @media (orientation: landscape) and (max-height: 600px) {
   #arena-overlay .raid-draft.action-overlay {
@@ -9159,33 +8651,6 @@ body.battle-active .ability.ult-ready,
   #arena-overlay .raid-draft > .panel-actions {
     gap: 10px;
   }
-  #arena-overlay .raid-draft .raid-rite-options {
-    gap: 10px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-    padding: 10px;
-    gap: 8px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-  }
-  #arena-overlay .raid-draft .raid-rite-icon > svg {
-    width: 36px;
-    height: 36px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    min-height: 100px;
-    gap: 5px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy b {
-    font-size: calc(23px * var(--text-scale, 1));
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy small {
-    font-size: calc(13px * var(--text-scale, 1));
-    line-height: 1.4;
-  }
   #arena-overlay .raid-draft .raid-choice-timer {
     min-height: 32px;
     padding: 4px 12px;
@@ -9194,37 +8659,6 @@ body.battle-active .ability.ult-ready,
     height: 32px;
     max-height: 32px;
     padding: 3px 8px 0;
-  }
-}
-@media (orientation: landscape) and (max-height: 430px) {
-  #arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-    grid-template-columns: 36px minmax(0, 1fr);
-    grid-template-rows: 44px minmax(0, 1fr);
-    align-content: stretch;
-    align-items: center;
-    padding: 8px;
-    gap: 7px;
-  }
-  #arena-overlay .raid-draft .raid-rite-options > button::before {
-    display: none;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-icon {
-    width: 36px;
-    height: 36px;
-  }
-  #arena-overlay .raid-draft .raid-rite-icon > svg {
-    width: 30px;
-    height: 30px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    display: contents;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy b {
-    grid-column: 2;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy small {
-    grid-column: 1 / -1;
-    align-self: start;
   }
 }
 @media (orientation: landscape) and (max-height: 350px) {
@@ -9247,50 +8681,6 @@ body.battle-active .ability.ult-ready,
     height: 28px;
     max-height: 28px;
   }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-    grid-template-columns: 32px minmax(0, 1fr);
-    grid-template-rows: 44px minmax(0, 1fr);
-    align-content: stretch;
-    align-items: center;
-    padding: 6px;
-    gap: 4px;
-  }
-  #arena-overlay .raid-draft .raid-rite-options > button::before {
-    display: none;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    display: contents;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy b {
-    grid-column: 2;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy small {
-    grid-column: 1 / -1;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-  }
-  #arena-overlay .raid-draft .raid-rite-icon > svg {
-    width: 28px;
-    height: 28px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy b {
-    font-size: calc(19px * var(--text-scale, 1));
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy small {
-    font-size: calc(11.5px * var(--text-scale, 1));
-    line-height: 1.35;
-  }
-}
-:where(:root[data-motion="reduced"])
-  #arena-overlay
-  .raid-draft
-  .panel-actions
-  .raid-rite-options
-  > button {
-  transition: none;
 }
 
 /* Compact currency, retaining the header button's full touch target. */
@@ -10631,42 +10021,6 @@ body.battle-active.court-view #game canvas {
   line-height: 1.5;
 }
 
-/* Centre the complete rite choice, including naturally wrapped descriptions. */
-#arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  place-items: center;
-  align-content: center;
-  gap: 0;
-}
-#arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  align-self: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 32ch;
-  min-height: 0;
-  gap: 12px;
-}
-#arena-overlay .raid-draft .panel-actions .raid-rite-copy > small {
-  grid-column: auto;
-  align-self: center;
-  margin: 0;
-  text-align: center;
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    gap: 8px;
-  }
-}
-@media (orientation: landscape) and (max-height: 350px) {
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    gap: 5px;
-  }
-}
-
 /* Give the raid HUD its own natural row. Target warnings and team health never
    cover the arena, including when Safari changes the visible viewport height. */
 @media (orientation: landscape) {
@@ -10816,67 +10170,14 @@ body.battle-active.court-view #game canvas {
   position: relative;
   gap: var(--rite-footer-gap);
 }
-#arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-  gap: 9px;
-}
-#arena-overlay .raid-draft .panel-actions .raid-rite-icon {
-  width: 144px;
-  height: 104px;
-  color: var(--rite-color);
-  border: 0;
-  border-radius: 24px;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, currentColor 13%, transparent),
-    transparent 74%
-  );
-  box-shadow: none;
-}
-#arena-overlay .raid-draft .raid-rite-icon > svg {
-  width: 128px;
-  height: 96px;
-}
 @media (orientation: landscape) and (max-height: 600px) {
   #arena-overlay .raid-draft > .panel-actions {
     --rite-footer-gap: 10px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-icon {
-    width: 112px;
-    height: 80px;
-  }
-  #arena-overlay .raid-draft .raid-rite-icon > svg {
-    width: 104px;
-    height: 78px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    gap: 6px;
   }
 }
 @media (orientation: landscape) and (max-height: 350px) {
   #arena-overlay .raid-draft > .panel-actions {
     --rite-footer-gap: 6px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-icon {
-    width: 80px;
-    height: 48px;
-  }
-  #arena-overlay .raid-draft .raid-rite-icon > svg {
-    width: 64px;
-    height: 48px;
-  }
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    gap: 3px;
-  }
-}
-
-@media (orientation: landscape) and (max-height: 600px) {
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    gap: 6px;
-  }
-}
-@media (orientation: landscape) and (max-height: 350px) {
-  #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    gap: 2px;
   }
 }
 
@@ -12387,65 +11688,12 @@ body #arena-overlay .raid-draft > .panel-actions {
   align-content: start;
   align-self: safe center;
 }
-body #arena-overlay .raid-draft .panel-actions .raid-rite-options {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: none;
-  grid-auto-rows: auto;
-  align-content: start;
-  gap: 12px;
-  overflow: visible;
-}
-body #arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-  grid-template-rows: auto;
-  align-content: center;
-  place-items: stretch;
-  min-height: 0;
-  height: auto;
-  padding: 14px 14px 14px;
-  gap: 0;
-}
-body
-  #arena-overlay
-  .raid-draft
-  .panel-actions
-  .raid-rite-options
-  > button::before {
-  content: none;
-}
-body #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: none;
-  width: 100%;
-  gap: 6px;
-}
 
 /* Landscape phones and short windows (up to 700px tall, where six full
    cards no longer fit above the timer): art and chips side by side. */
-@media (orientation: landscape) and (max-height: 700px), (max-width: 559px) {
-  body #arena-overlay .raid-draft .panel-actions .raid-rite-options {
-    gap: 8px;
-  }
-  body #arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-    padding: 7px 8px 6px;
-    border-radius: 12px;
-  }
-  body #arena-overlay .raid-draft .panel-actions .raid-rite-copy {
-    gap: 2px;
-  }
-}
 /* Portrait phones: two columns. */
-@media (max-width: 559px) {
-  body #arena-overlay .raid-draft .panel-actions .raid-rite-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 /* Very short screens: the one-line description lives in Rite details. */
 @media (orientation: landscape) and (max-height: 350px) {
-  body #arena-overlay .raid-draft .panel-actions .raid-rite-options > button {
-    padding: 4px 6px;
-  }
   /* Teammates' picks show once you have chosen; its whole strip goes. */
   body #arena-overlay .raid-draft > .panel-scroll {
     display: none;

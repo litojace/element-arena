@@ -68,8 +68,9 @@ Do not publish unfinished floors merely to preview their UI.
 - **Older apps** never get a golden id: an app says which ones it knows as it
   connects (`SPIRE_RARES_VERSION`, `raresKnown`), and a seat that didn't is
   dealt ordinary cards. Raise the version with every new golden id.
-- **The look:** the drawings in `apps/client/src/spire/rare-art.ts`, the card
-  in `rare-card.ts`, the effects in `apps/client/src/battle/spire-rare-fx.ts`.
+- **The look:** the drawings in `apps/client/src/skill-things/blessings.ts` and
+  `blessing-rares.ts` (painted once: [skill-tiles.md](skill-tiles.md)), the card
+  in `spire-ui.ts` with its pair line in `spire/rare-card.ts`, the effects in `apps/client/src/battle/spire-rare-fx.ts`.
 
 ## Measure a climb, not a floor
 
@@ -96,6 +97,19 @@ to. One stays hidden and is not given until its art is in: draw it, set
 `public.arena_spire_open_item('<id>')`, all in one pull request. The
 migration also gives it to everyone already past its floor.
 `nextSpirePrize(highestFloor)` answers which one comes next.
+
+All seven are out. They share the tower on the Spire's poster (cream and
+violet stone, gold rails, lit windows, clouds below) and grow with the climb:
+
+| Floor | Prize                            | Rarity    | Drawn in                                           |
+| ----- | -------------------------------- | --------- | -------------------------------------------------- |
+| 10    | Stairwell frame                  | Rare      | `scripts/spire-frames/stairwell.mjs`               |
+| 20    | Tiny Climber, for all three pets | Epic      | `apps/client/src/pets/tiny-climber.ts`             |
+| 30    | Going Up entrance                | Epic      | `apps/client/src/skins/signature/going-up.ts`      |
+| 40    | Rooftop aura                     | Epic      | `apps/client/src/skins/auras/rooftop.ts`           |
+| 50    | Guard of Honor victory           | Legendary | `skins/signature/honor-guard.ts`, `honor-armor.ts` |
+| 60    | Top Floor frame                  | Legendary | `scripts/spire-frames/top-floor.mjs`               |
+| 70    | The Summit victory               | Mythical  | `skins/signature/summit.ts`, `lighthouse.ts`       |
 
 ## A set of floors with its own rule
 

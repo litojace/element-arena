@@ -55,19 +55,25 @@ export const SITTING_RABBIT =
   egg(-10.5, 11, 3, 2.8) +
   egg(6, 14.4, 5, 2.2);
 
-/** Voltkit: a flying squirrel gliding, seen from above, its head up (-y): a
- * round head clear of the body, the skin drawn in between four paws, a bushy
- * tail streaming from a narrow root. */
+/** Voltkit: a flying squirrel gliding, seen from behind, its head up (-y) and
+ * sunk between the front paws, the skin a soft kite between four round paws, a
+ * broad tail in line behind. */
+const SQUIRREL_HEAD = egg(0, -17, 13.4, 11.4) + pair(9.6, -26.6, 4.4, 5, 24);
+/** Its tail: broad from the root on, its tip curled to one side. */
+const SQUIRREL_TAIL =
+  "M7 13C12.500 20 15.500 28 13.500 37C11.500 46 4 52 -6 52C-3.500 49.500 -2.500 47.500 -3 45.500C-11 42 -14.500 34 -13 26C-12 20.500 -9.500 16.500 -7 13Z";
 const GLIDING_SQUIRREL =
-  egg(0, -21, 10, 8.8) +
-  pair(8, -28.5, 3.8, 4) +
-  "M0 -12C9 -11 17 -11 26 -15C29 -13 29 -10.500 26 -8C20 -2 19 7 24 17C23.500 21 21 22.500 18 21C12 17.500 6 17 0 17C-6 17 -12 17.500 -18 21C-21 22.500 -23.500 21 -24 17C-19 7 -20 -2 -26 -8C-29 -10.500 -29 -13 -26 -15C-17 -11 -9 -11 0 -12Z" +
-  pair(27, -12, 2.9, 2.8) +
-  pair(21.5, 20, 2.9, 2.8) +
-  "M2.600 15C2.400 20 10 24 10.500 32C11 41 3 47 -6 49C-4 45 -10.500 41 -10.500 33C-10.500 25 -2.800 20 -2.600 15Z";
+  SQUIRREL_HEAD +
+  "M0 -14C9 -13 17 -13 25 -15.500C28.500 -13 28.500 -9 25.500 -6.500C21 0 20 6 22.500 12.500C22.500 17 19.500 19.500 16 18.300C11 17 5 17 0 17C-5 17 -11 17 -16 18.300C-19.500 19.500 -22.500 17 -22.500 12.500C-20 6 -21 0 -25.500 -6.500C-28.500 -9 -28.500 -13 -25 -15.500C-17 -13 -9 -13 0 -14Z" +
+  pair(26, -11.5, 4.6, 4.2) +
+  pair(19.8, 16, 4.4, 4.2) +
+  SQUIRREL_TAIL;
 export const glider = () =>
   sign(
     GLIDING_SQUIRREL,
-    lin(["#fffbe8", "#fff0b0@45", "#ffd873"], [0, 0, 0.6, 1]),
+    lin(["#fff3c2", "#ffe08a@45", "#ffcb5c"], [0, 0, 0.6, 1]),
     "#8a3f06",
+    // Its back runs from the head to the tail, a tone over the skin.
+    `<path d="${SQUIRREL_HEAD}${egg(0, 0, 9.5, 17)}${SQUIRREL_TAIL}" fill="#fff8dc"/>` +
+      `<path d="M-6.500 -5.500Q0 -2.500 6.500 -5.500M-5.500 16.500Q0 14 5.500 16.500" fill="none" stroke="#e8a840" stroke-width="1.500" stroke-linecap="round"/>`,
   );

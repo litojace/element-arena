@@ -361,7 +361,7 @@ for (const s of SIZES)
         "blessing heading",
       );
       inSafe(
-        await boxOf(page, ".rites-screen .raid-rite-options"),
+        await boxOf(page, ".rites-screen .choice-cards"),
         s,
         "blessing tiles",
       );

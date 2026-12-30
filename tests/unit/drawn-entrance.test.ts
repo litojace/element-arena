@@ -12,6 +12,7 @@ import {
   LEVEL_ITEMS,
   STORY_ITEMS,
 } from "../../packages/shared/src/journey";
+import { drawnSpireItems } from "../../packages/shared/src/spire-items";
 import { recorder } from "./fx-recorder";
 import {
   drawWornBehind,
@@ -42,7 +43,7 @@ describe("entrances that draw", () => {
   it("are the Rainbow, every raid boss's, season's and signature entrance, and only they draw", () => {
     const entrances = [
       ...LOOK_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
-      ...[...LEVEL_ITEMS, ...STORY_ITEMS]
+      ...[...LEVEL_ITEMS, ...STORY_ITEMS, ...drawnSpireItems()]
         .filter((i) => i.slot === "entrance")
         .map((i) => i.id),
       ...raid,

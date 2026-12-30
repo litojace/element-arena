@@ -57,9 +57,3 @@
   .rc-foot {
   justify-content: center;
 }
-/* How many of a blessing you would hold: ink, square. */
-:root[data-ui="poster"] #arena-overlay .spire-stack {
-  border-radius: 0;
-  background: var(--ink-3);
-  color: var(--paper);
-}

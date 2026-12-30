@@ -36,8 +36,8 @@ import {
 import { elementIcon } from "../element-icons";
 import { fighterPortrait } from "../fighter-art";
 import { menuIcon } from "../menu-icons";
-import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
-import { rareThing } from "../spire/rare-art";
+import { blessingTile } from "../skill-tiles";
+import { SPIRE_COLOR } from "../spire-art";
 import {
   SPIRE_PAIRS,
   SPIRE_RARE_IDS,
@@ -410,21 +410,25 @@ const codexRow = (picture: string, name: string, text: string, foot: string) =>
 function blessingsTab() {
   const cards = SPIRE_COMMON_IDS.map((id) => {
     const b = SPIRE_BLESSINGS[id];
-    const values = b.values.map((v) => spireBlessingAmount(id, v)).join(" → ");
+    // Its steps stay on one line ("10% → 17% → 22%").
+    const values = b.values
+      .map((v) => spireBlessingAmount(id, v))
+      .join(" → ")
+      .replaceAll(" ", "\u00a0");
     const stacks = t("spire.blessings.stacks", {
       tag: spireBlessingTag(id),
       n: b.values.length,
       values,
     });
-    return `<div class="sp-blessing" data-spire-blessing-info="${id}">${codexRow(spireBlessingIcon(id), spireBlessingName(id), spireBlessingLine(id), stacks)}</div>`;
+    return `<div class="sp-blessing" data-spire-blessing-info="${id}">${codexRow(blessingTile(id), spireBlessingName(id), spireBlessingLine(id), stacks)}</div>`;
   }).join("");
   const rares = SPIRE_RARE_IDS.map(
     (id) =>
-      `<div class="sp-blessing is-rare" data-spire-blessing-info="${id}">${codexRow(rareThing(id), spireBlessingName(id), spireBlessingLine(id), spireBlessingTag(id))}</div>`,
+      `<div class="sp-blessing is-rare" data-spire-blessing-info="${id}">${codexRow(blessingTile(id), spireBlessingName(id), spireBlessingLine(id), spireBlessingTag(id))}</div>`,
   ).join("");
   const pairs = SPIRE_PAIRS.map(
     (p) =>
-      `<div class="sp-blessing is-pair" data-spire-pair="${p.id}">${codexRow(`${spireBlessingIcon(p.common)}${rareThing(p.rare)}`, spirePairName(p.id), spirePairText(p.id), `${spireBlessingName(p.common)} + ${spireBlessingName(p.rare)}`)}</div>`,
+      `<div class="sp-blessing is-pair" data-spire-pair="${p.id}">${codexRow(`${blessingTile(p.common)}${blessingTile(p.rare)}`, spirePairName(p.id), spirePairText(p.id), `${spireBlessingName(p.common)} + ${spireBlessingName(p.rare)}`)}</div>`,
   ).join("");
   const part = (title: string, note: string, rows: string) =>
     `<h3 class="ui-h sp-zone-head">${esc(title)}</h3><p class="ui-note">${esc(note)}</p><div class="sp-blessings">${rows}</div>`;

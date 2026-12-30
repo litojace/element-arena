@@ -127,6 +127,7 @@ import { PET_RULES } from "../../../packages/shared/src/pets.js";
 import type { SpireFloorRule } from "./spire-floor-rule.js";
 import { SpireRares } from "./spire-rares.js";
 import { raidShapeOf } from "./raid-ai.js";
+import { RunnersSeen, keptOffRunners, runnersOf } from "./spire-runners.js";
 import {
   drawnDangers,
   fightClose,
@@ -205,14 +206,41 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     override botInput(bot: Fighter, input: Input) {
       const played = super.botInput(bot, input);
       if (this.ownFloor || bot.echo) return played;
-      const dangers = this.standInDangers(),
-        step = this.closeStep(bot, dangers);
+      const running = this.runnersFor(bot),
+        dangers = [...this.standInDangers(), ...running],
+        step = this.closeStep(bot, dangers),
+        walked = step ? { ...played, dx: step.x, dy: step.y } : played;
       return keptOutOfDanger(
         bot,
-        step ? { ...played, dx: step.x, dy: step.y } : played,
+        keptOffRunners(
+          bot,
+          this.nearestBoss(bot) ?? bot,
+          this.kit(bot).basic.range * 0.8,
+          walked,
+          running,
+          dangers,
+        ),
         this.kit(bot).skills,
         dangers,
       );
+    }
+    private readonly runnersSeen = new RunnersSeen();
+    /** What still runs after its warning, as far as this stand-in took it in. */
+    private runnersFor(bot: Fighter): Danger[] {
+      const brain = this.bots.get(bot.id);
+      if (!this.bossFloor() || !brain) return [];
+      return this.runnersSeen.by(
+        bot.id,
+        runnersOf(this.raid, this.charging, this.players),
+        () => brain.takesInRunner(this, this.raid.bossId),
+      );
+    }
+    /** The boss's body nearest to `p` (the Twins have two). */
+    private nearestBoss(p: Vec): Fighter | undefined {
+      const away = (q: Vec) => Math.hypot(q.x - p.x, q.y - p.y);
+      return this.players
+        .filter((q) => q.raidBoss && q.hp > 0)
+        .sort((a, b) => away(a) - away(b))[0];
     }
     /**
      * Is every attack of this boss answered by leaving (or jumping) what is
