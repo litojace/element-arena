@@ -2,11 +2,14 @@
  *  box, on Mossloth's moss, on the snail that lives there. */
 import { rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import type { Place } from "../../ep2/kitchen/lens";
-import type { DrawsOn } from "../../ep3/cast/roof-actors";
-import { penAt } from "../../ep3/props/on-sheet";
+import type { Actor, DrawsOn } from "../../ep3/cast/roof-actors";
+import { RIG_TALL } from "../../../engine/studio";
+import { penOnPart } from "../../ep3/props/on-sheet";
 import { upright, type Thing } from "../../ep3/roof/placed-art";
 import { drawnAt } from "../lake/shore-things";
 
+/** One cm of a champion, in rig units. */
+const RIG_CM = RIG_TALL / 100;
 /** In cm: its worn end at (0, 0), it stands on that. */
 const paintStub = () =>
   drawnAt({ x: -4, y: -13, w: 8, h: 16 }, 26, (c) => {
@@ -56,41 +59,111 @@ export const chalkDust = (at: Place, tall: number): Thing => {
     }),
   ];
 };
-/** On Mossloth's moss as it sits, seen from its right side: in cm from its
- *  feet. Only on what is drawn there already. */
-const MOSS = { x: -27, up: 21, wide: 12, high: 15 } as const,
-  SHELL = { x: -23.2, up: 29, r: 4.1 } as const;
-export const chalkOnMoss: DrawsOn = ({ c, p }) => {
+/** Where it lies on Mossloth's back, in cm from the middle of its body, y down:
+ *  on its moss, on the moss's two leaves, and as a cap on the snail's shell. */
+interface DustedBack {
+  moss: Patch;
+  leaves: readonly Patch[];
+  shell: { x: number; y: number };
+}
+interface Patch {
+  x: number;
+  y: number;
+  /** Half its width and its height. */
+  wide: number;
+  high: number;
+}
+const SHELL_R = 4.1;
+const DUSTED: Partial<Record<Actor["facing"], DustedBack>> = {
+  right: {
+    moss: { x: -27.2, y: -2, wide: 12, high: 15 },
+    leaves: [
+      { x: -35.8, y: -18.9, wide: 4, high: 6 },
+      { x: -38.1, y: -9.1, wide: 5, high: 4 },
+    ],
+    shell: { x: -22.7, y: -9.8 },
+  },
+  up: {
+    moss: { x: 0, y: 0, wide: 19, high: 13 },
+    leaves: [
+      { x: 13, y: -21, wide: 5, high: 5 },
+      { x: 23, y: -18, wide: 5, high: 4 },
+    ],
+    shell: { x: 3, y: -3 },
+  },
+};
+/** Powder that a paw has wiped along: a soft white veil, three streaks in it,
+ *  and grains far finer than a flower. */
+function drawPowder(
+  c: CanvasRenderingContext2D,
+  { x, y, wide, high }: Patch,
+  { seed, bare }: { seed: number; bare: (x: number, y: number) => boolean },
+) {
+  const r = rng(seed);
   c.save();
-  c.globalCompositeOperation = "source-atop";
-  penAt(c, p, MOSS);
-  const r = rng(19);
-  for (let i = 0; i < 300; i++) {
-    const a = r() * Math.PI * 2,
-      far = Math.sqrt(r()),
-      x = Math.cos(a) * far * MOSS.wide,
-      y = Math.sin(a) * far * MOSS.high,
-      size = 0.22 + r() * 0.62;
-    // (The snail is to be seen.)
-    if (Math.hypot(x + MOSS.x - SHELL.x - 3, y - MOSS.up + SHELL.up - 3) < 8.4)
-      continue;
-    c.fillStyle = `rgba(255,255,255,${0.45 + r() * 0.5})`;
+  c.translate(x, y);
+  c.save();
+  c.filter = "blur(5px)";
+  c.fillStyle = "rgba(255,255,255,.34)";
+  c.beginPath();
+  c.ellipse(0, 0, wide * 0.72, high * 0.62, -0.5, 0, 7);
+  c.fill();
+  c.lineCap = "round";
+  c.strokeStyle = "rgba(255,255,255,.5)";
+  for (const aside of [-0.34, 0, 0.34]) {
+    c.lineWidth = high * 0.13;
     c.beginPath();
-    c.arc(x, y, size, 0, 7);
+    c.moveTo(-wide * 0.6, high * (0.3 + aside));
+    c.quadraticCurveTo(0, high * aside, wide * 0.62, high * (aside - 0.34));
+    c.stroke();
+  }
+  c.restore();
+  for (let i = 0; i < wide * high * 7; i++) {
+    const a = r() * Math.PI * 2,
+      far = r() ** 0.7,
+      [gx, gy] = [Math.cos(a) * far * wide, Math.sin(a) * far * high];
+    if (bare(x + gx, y + gy)) continue;
+    c.fillStyle = `rgba(255,255,255,${(0.35 + r() * 0.6) * (1.1 - far * 0.7)})`;
+    c.beginPath();
+    c.arc(gx, gy, 0.1 + r() * 0.2, 0, 7);
     c.fill();
   }
   c.restore();
-  // The snail's little white cap.
-  c.save();
-  penAt(c, p, SHELL);
-  const cap = new Path2D(
-    `M${-SHELL.r} -.6C${-SHELL.r} -6.2 ${SHELL.r} -6.4 ${SHELL.r} -.8Q2.6 .6 1.4 -.7Q.2 .8 -1 -.6Q-2.6 .8 ${-SHELL.r} -.6Z`,
-  );
+}
+/** The snail's little white cap. */
+function drawCap(c: CanvasRenderingContext2D) {
+  const r = SHELL_R,
+    cap = new Path2D(
+      `M${-r} -.6C${-r} -6.2 ${r} -6.4 ${r} -.8Q2.6 .6 1.4 -.7Q.2 .8 -1 -.6Q-2.6 .8 ${-r} -.6Z`,
+    );
   c.fillStyle = "#fffdf8";
   c.fill(cap);
   c.strokeStyle = "#4a3a30";
   c.lineWidth = 0.8;
   c.lineJoin = "round";
   c.stroke(cap);
+}
+/** From the night the number changed on (shot 53): on whatever is drawn of its
+ *  back already, however that leans. */
+export const chalkOnMoss: DrawsOn = ({ c, p, studio }) => {
+  const facing = studio.figures.facing(p.id),
+    dusted = DUSTED[facing];
+  if (!dusted)
+    throw new Error(`${p.id}: no chalk drawn for a back seen "${facing}"`);
+  const { moss, leaves, shell } = dusted;
+  c.save();
+  penOnPart({ c, p, studio }, "body");
+  c.scale(RIG_CM, RIG_CM);
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  // (The snail is to be seen.)
+  const bare = (x: number, y: number) =>
+    Math.hypot(x - shell.x - 3, y - shell.y - 3) < 8.4;
+  [moss, ...leaves].forEach((patch, i) =>
+    drawPowder(c, patch, { seed: 19 + i, bare }),
+  );
+  c.restore();
+  c.translate(shell.x, shell.y);
+  drawCap(c);
   c.restore();
 };

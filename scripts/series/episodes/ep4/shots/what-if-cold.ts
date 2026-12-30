@@ -11,7 +11,7 @@ import type { Pt } from "../../ep3/props/ink-tube";
 import { facing } from "../lake/views";
 import { paintFrostBreath } from "../props/frost";
 import type { LakeProps } from "../props/lake-props";
-import { boxStands, frostOn } from "./box-stands";
+import { boxStands, frostedBox, frostOn } from "./box-stands";
 import { ABOVE, BEFORE, OPEN, SET_DOWN, glacelle } from "./last-door";
 import type { LakeShot } from "./shot";
 import { walks } from "./walking";
@@ -33,7 +33,8 @@ const ROW = { voltkit: 12.5, pyranda: 13.55, glacelle: 14.72, mossloth: 15.62 };
 const AT_THE_BOX = { ...boxStands(SET_DOWN), ...OPEN };
 const looksOn = (hat: LakeProps["hat"], more: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "right", tail: TAILS.stiff, mouth: "small" },
-  at: { x: ROW.voltkit, y: BEFORE, up: 0 },
+  // (A step back from the cold: the box has room to shoot by before it.)
+  at: { x: ROW.voltkit, y: BEFORE - 0.5, up: 0 },
   before: [hat.right],
   ...more,
 });
@@ -148,7 +149,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
       };
       return {
         ...OPEN,
-        ...{ ...boxStands(away), boxInFog: 0.35 },
+        ...{ ...frostedBox(away, 0.4), boxInFog: 0.35 },
         who: [
           {
             ...looksOn(hat, { mouth: "agape", facing: "left" }),

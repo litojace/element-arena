@@ -1,12 +1,13 @@
 /** Shots 35 and 36: the one who didn't try has it. From here on the box stands
  *  in the exact middle of the lake, Mossloth at its right end. */
 import { both } from "../../../engine/arm-poses";
+import { mix } from "../../../engine/time";
 import { bows, leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../../ep3/cast/roof-actors";
 import { facing } from "../lake/views";
 import { armOver } from "../props/arm-over";
 import { REEDS_IN } from "../props/race-finds";
-import { boxStands } from "./box-stands";
+import { frostedBox } from "./box-stands";
 import { ABOVE } from "./last-door";
 import type { LakeShot } from "./shot";
 import { walks } from "./walking";
@@ -37,13 +38,30 @@ export const leaning = (more: Partial<Actor> = {}): Actor => ({
   ...{ arms: CLAWS_OVER_THE_LID, before: [armOver("armR", { solid: true })] },
   ...more,
 });
+/** It has sunk forward along that end, `far` of the way (0 to 1), its claws off
+ *  the lid: at 1 its moss hangs round the front corner, on the number's side. */
+export const leaningSunk = (far: number, more: Partial<Actor> = {}): Actor =>
+  leaning({
+    at: {
+      x: mix(MIDDLE.x + 0.55, MIDDLE.x + 0.38, far),
+      y: mix(MIDDLE.y - 0.14, MIDDLE.y + 0.3, far),
+      up: 0,
+    },
+    ...{ before: [], arms: both({ upper: 18, fore: 40 }) },
+    act: (s) => {
+      dozes(1)?.(s);
+      leansBack(s, -7 * far);
+      bows(s, 5 * far);
+    },
+    ...more,
+  });
 
 export const STOPPED_TRYING: readonly LakeShot[] = [
   {
     shot: 35,
     lens: facing(26.72, 2.7, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
     staged: () => ({
-      ...boxStands({ ...HERE, seen: { view: { above: ABOVE } } }),
+      ...frostedBox({ ...HERE, seen: { view: { above: ABOVE } } }),
       who: [
         leaning({ act: dozes(0.5) }),
         {
@@ -69,7 +87,7 @@ export const STOPPED_TRYING: readonly LakeShot[] = [
     shot: 36,
     lens: facing(26.26, 1.5, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
     staged: () => ({
-      ...boxStands({ ...HERE, seen: { view: { above: ABOVE, turn: 13 } } }),
+      ...frostedBox({ ...HERE, seen: { view: { above: ABOVE, turn: 13 } } }),
       who: [leaning({ says: "half", act: dozes(0.5) })],
     }),
   },

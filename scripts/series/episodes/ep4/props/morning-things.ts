@@ -4,6 +4,7 @@ import { fbm, rng } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import type { Picture } from "../../../engine/paint";
 import { lying, painted } from "../../ep2/kitchen/surfaces";
 import type { Spot } from "../../ep2/kitchen-map";
+import { onItsHead } from "../../ep3/props/on-sheet";
 import { SPARED } from "../../ep3/cast/roof-actors";
 import {
   evenly,
@@ -71,6 +72,10 @@ export const sandwichAt =
       spared: SPARED,
     }),
   ];
+
+/** Before Glacelle's mouth, on its breath: it has no arms. */
+export const holdsSandwich = (sandwich: Picture) =>
+  onItsHead(sandwich, { x: -31, up: -9, size: 0.62, turn: -8 });
 
 /** One enormous arm, white in the frost, two rows of rings along it: broad
  *  where it leaves the picture's foot, a thin curled tip beside the box. In cm

@@ -35,6 +35,13 @@ export const boxStands = (
     ],
   };
 };
+/** Of what Glacelle breathed on it at the door so much stays on the planks. */
+export const FROST_LEFT = 0.15;
+/** The box where nobody has a paw on it, that frost still on it. */
+export const frostedBox = (at: StandingBox, frost = FROST_LEFT) => {
+  const { box, things } = boxStands(at);
+  return { box, things: [...things, frostOn(at, frost)] };
+};
 /** The flowers lie on its front, wherever that is turned. */
 export const frostOn =
   (at: StandingBox, grown: number): Thing =>

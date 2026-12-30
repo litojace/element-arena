@@ -12,7 +12,7 @@ import { paintFrostBreath } from "../props/frost";
 import { milkIce } from "../props/milk-ice";
 import { REEDS_IN, reedsOnIce } from "../props/race-finds";
 import { tautRope } from "../props/rope-end";
-import { boxStands, frostOn } from "./box-stands";
+import { boxStands, FROST_LEFT, frostOn } from "./box-stands";
 import { ABOVE, glacelle } from "./last-door";
 import type { LakeShot } from "./shot";
 import { dozes, HERE, leaning, MIDDLE } from "./stopped-trying";
@@ -29,13 +29,13 @@ const sleeps = (more: Partial<Actor> = {}) =>
  *  from there. (Facing left.) */
 const PUSHES_OFF: LegPose[] = [
   {
-    ...{ leg: "legR", hip: { x: -1, y: HIPS.up - 1 } },
-    foot: { x: -11.6, y: HIPS.up - 2.8 },
+    ...{ leg: "legR", hip: { x: -4.5, y: HIPS.up - 1.7 } },
+    foot: { x: -15, y: HIPS.up - 0.4 },
     ...{ knee: 1, toes: -1, sole: 0.87, near: false },
   },
   {
     ...{ leg: "legL", hip: { x: -2, y: HIPS.up + 1 } },
-    foot: { x: -12.6, y: HIPS.up + 1.9 },
+    foot: { x: -10.6, y: HIPS.up + 6.4 },
     ...{ knee: 1, toes: -1, sole: 0.87, near: true },
   },
 ];
@@ -43,6 +43,7 @@ const HANGS = { x: MIDDLE.x + 1.18, up: -0.115, tilt: 45 } as const;
 /** From where it leaves the rope round the box to its mitts, in cm from the
  *  box: along its front, and under Mossloth's chin. */
 const ROPE = { from: [-26.5, -11], to: [80, -33] } as const;
+const FROSTED = [frostOn(STANDS, FROST_LEFT)];
 const rope: Thing = (lens) => [
   upright(lens, tautRope(ROPE.from, ROPE.to), {
     ...{ at: { ...HERE, y: MIDDLE.y + 0.02 }, layer: 170, spared: SPARED },
@@ -69,7 +70,7 @@ const LOW_FIRE = { high: 0.3, seed: 7 } as const;
 const stands = (above = ABOVE) => {
   const at = { ...HERE, seen: { view: { above } } },
     { box, things } = boxStands(at);
-  return { box, things: [...things, frostOn(at, 0.16), MILK] };
+  return { box, things: [...things, frostOn(at, FROST_LEFT), MILK] };
 };
 const reaches = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "pyranda", facing: "left", at: P, tail: TAILS.stiff },
@@ -84,7 +85,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
     staged: () => ({
       box: boxStands(STANDS).box,
       who: [sleeps(), pulls({ mouth: "shut" })],
-      things: [rope],
+      things: [rope, ...FROSTED],
     }),
   },
   {
@@ -103,7 +104,7 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
         }),
       ],
       things: [
-        ...[rope, frostOn(STANDS, 0.16), MILK],
+        ...[rope, ...FROSTED, MILK],
         (lens) => [
           upright(lens, paintFrostBreath([30, 22]), {
             at: { x: MIDDLE.x - 0.74, y: MIDDLE.y + 0.1, up: 0.56 },
@@ -115,17 +116,18 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
   },
   {
     shot: 39,
-    lens: facing(25.34, 3.9, { y: MIDDLE.y, feet: 1110, down: ABOVE }),
+    lens: facing(25.86, 4.7, { y: MIDDLE.y, feet: 1110, down: ABOVE }),
     staged: () => {
-      const { box, things } = stands();
       return {
-        box,
+        box: boxStands(STANDS).box,
         who: [
           sleeps(),
+          // (Stock still, on the tight rope.)
+          pulls({ mouth: "small" }),
           reaches({ mood: "determined", says: "wide" }),
           glacelle({ ...{ facing: "right", at: G, mouth: "small" } }),
         ],
-        things: [...things, emberCurtain(FIRE, { high: 0.72 })],
+        things: [rope, ...FROSTED, MILK, emberCurtain(FIRE, { high: 0.72 })],
         lights: [curtainLight(FIRE)],
       };
     },

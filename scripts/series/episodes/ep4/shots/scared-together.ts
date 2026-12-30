@@ -13,7 +13,7 @@ import { milkIce } from "../props/milk-ice";
 import { boxStands, frostOn } from "./box-stands";
 import { ABOVE, glacelle } from "./last-door";
 import type { LakeShot } from "./shot";
-import { dozes, HERE, leaning, MIDDLE } from "./stopped-trying";
+import { dozes, HERE, leaning, leaningSunk, MIDDLE } from "./stopped-trying";
 
 /** Camera A of the block-out: from low at the box's front right corner, so that
  *  the plank, the 7 and Pyranda's face are in one picture. */
@@ -28,8 +28,9 @@ export const P = { x: MIDDLE.x - 0.66, y: MIDDLE.y, up: 0 } as const;
 /** Its tail lies out on its free side; the flame stands at the end of it. */
 export const NIGHT_LIGHT = { bends: [-22, -6, 0, 10, 72] } as const;
 /** Beside that flame: what nobody looks at. */
-const BY_THE_FLAME = { x: P.x - 1.08, y: P.y - 0.12, up: 0 } as const,
-  BAG = { x: P.x - 1.5, y: P.y - 0.3, up: 0 } as const;
+const BY_THE_FLAME = { x: P.x - 1.08, y: P.y - 0.12, up: 0 } as const;
+/** Its chestnuts, there till the morning. */
+export const BAG = { x: P.x - 1.5, y: P.y - 0.3, up: 0 } as const;
 const MILK = { x: MIDDLE.x + 0.1, y: MIDDLE.y, wide: 4.4, deep: 3.2 };
 /** Of the flowers on the planks this much is left by now. */
 const MELTS = 0.13;
@@ -189,7 +190,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
       ...setOf(props),
       who: [
         voltkitAsleep(),
-        sits({ says: "round", gaze: "down", act: (s) => bows(s, 7) }),
+        sits({ says: "round", gaze: "down", act: (s) => bows(s, -3) }),
         mossloth(),
       ],
     }),
@@ -204,7 +205,13 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
         ...setOfStanding(props, set),
         who: [
           voltkitAsleep(),
-          stands(set, { says: "half", mood: "determined" }),
+          stands(set, {
+            says: "half",
+            act: (s) => {
+              leansBack(s, -4);
+              bows(s, -7);
+            },
+          }),
           // (A little off the corner: the plank is to be seen.)
           mossloth({ at: { x: MIDDLE.x + 0.62, y: MIDDLE.y - 0.14, up: 0 } }),
         ],
@@ -256,7 +263,8 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
             at: { x: MIDDLE.x - 0.12, y: MIDDLE.y - 0.75, up: 0.72 },
           }),
           sits({ mood: "gentle", without: ["flame"], gaze: "up" }),
-          mossloth(),
+          // (Halfway down: it slides all through the shot.)
+          leaningSunk(0.5),
         ],
         things: [
           ...set.things,

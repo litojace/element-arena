@@ -20,7 +20,7 @@ import { blackIce } from "../props/black-ice";
 import { glides } from "../props/glide";
 import { CARROT_ON, MAT_ON } from "../props/race-finds";
 import { paintFrostBreath } from "../props/frost";
-import { boxStands } from "./box-stands";
+import { frostedBox } from "./box-stands";
 import { ABOVE, glacelle } from "./last-door";
 import type { LakeShot } from "./shot";
 import { RUNS, RUNS_UP, walks } from "./walking";
@@ -101,7 +101,7 @@ export const THE_RACE: readonly LakeShot[] = [
     shot: 29,
     lens: facing(0.6, 2.3, { feet: 1130, down: ABOVE }),
     staged: ({ hat }) => ({
-      box: boxStands(OFF_AGAIN).box,
+      box: frostedBox(OFF_AGAIN).box,
       boxInFog: 0.06,
       who: [
         {
@@ -119,7 +119,7 @@ export const THE_RACE: readonly LakeShot[] = [
         },
       ],
       things: [
-        ...boxStands(OFF_AGAIN).things,
+        ...frostedBox(OFF_AGAIN).things,
         glides({ x: 0.89, y: 0.16, up: 0 }, "left"),
       ],
     }),
@@ -182,7 +182,7 @@ export const THE_RACE: readonly LakeShot[] = [
     shot: 33,
     lens: facing(21.48, 3.2, { y: DARK.y, feet: 1120, down: ABOVE }),
     staged: () => {
-      const { things, box } = boxStands({
+      const { things, box } = frostedBox({
         ...{ x: 20.3, y: DARK.y, up: 0, seen: seen(-14) },
       });
       return {
@@ -220,7 +220,7 @@ export const THE_RACE: readonly LakeShot[] = [
     shot: 34,
     lens: facing(22.7, 3.9, { y: DARK.y, feet: 1120, down: ABOVE }),
     staged: () => {
-      const { things, box } = boxStands({
+      const { things, box } = frostedBox({
         ...{ x: 21.12, y: DARK.y, up: 0, seen: seen(16) },
       });
       return {
