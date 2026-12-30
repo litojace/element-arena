@@ -149,7 +149,7 @@ def plant(p):
         if CAST[0] - 60 < u < CAST[1] + 60:
             continue
         p.stand(props.pine, i % 5 + 1, u, away, float(r.uniform(0.95, 1.55)), float(r.uniform(-3, 3)), sink=0.04)
-    p.stand(things.oak, 4, 3190, 15.4, 1.0, 0.6)
+    p.stand(things.oak, 4, 3190, 15.4, 0.8, 0.6)
     for i, (u, away, k) in enumerate(((790, 12.7, 1.0), (965, 13.6, 0.7), (2790, 13.5, 0.9), (3095, 12.7, 0.9), (350, 12.4, 0.9), (1210, 24, 1.5), (1690, 31, 1.6), (2080, 26, 1.5), (2330, 21, 1.3), (1480, 19, 0.8), (2400, 33, 1.7), (1010, 34, 2.0))):
         p.stand(props.bush, i % 3 + 1, u, away, k, float(r.uniform(-3, 3)))
     for i, (u, away, k) in enumerate(((840, 12.15, 0.6), (730, 12.2, 0.4), (1575, 14.2, 0.42), (2060, 15.0, 0.5), (2115, 15.2, 0.3), (2840, 12.6, 0.55), (560, 12.3, 0.6), (3380, 12.3, 0.62), (2960, 5.3, 0.36), (420, 5.3, 0.4))):
@@ -169,7 +169,7 @@ def plant(p):
 def build_up(p):
     """The signpost and the well by the road, walls and a gate, the farms."""
     p.stand(props.signpost, 1, 895, 12.05, 0.94, 0.05)
-    p.stand(things.well, 1, 2945, 12.8, 0.84, -0.12)
+    p.stand(things.well, 1, 2945, 12.8, 0.68, -0.12)
     line = lambda pts: [p.at(u, a) for u, a in pts]
     steps = lambda u0, u1, a0, a1, n: [(u0 + (u1 - u0) * i / n, a0 + (a1 - a0) * i / n + 0.10 * math.sin(i * 0.9)) for i in range(n + 1)]
     walls = {

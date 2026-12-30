@@ -8,7 +8,7 @@ from paint import Air, Sky
 # land's, which is built a tenth as large.
 AIR = {
     "mid": Air(haze="#eadccb", near=11.0, far=85.0, least=0.05, most=0.46, lift="#0d0700", warm="#fff2d8", pen=0.85, rich=0.93, sun=(0.28, 0.18, 0.04)),
-    "far": Air(haze="#d9c6d8", near=16.0, far=58.0, least=0.20, most=0.74, lift="#0d0700", warm="#fff0d6", pen=0.62, rich=0.98),
+    "far": Air(haze="#d9c6d8", near=16.0, far=58.0, least=0.30, most=0.78, lift="#0d0700", warm="#fff0d6", pen=0.62, rich=0.98),
     "near": Air(haze="#eadccb", near=50.0, far=90.0, least=0.0, most=0.0, lift="#0d0700", warm="#fff2d8", pen=0.9),
     "hole": Air(haze="#eadccb", near=50.0, far=90.0, least=0.0, most=0.0, lift="#0d0700", warm="#fff2d8", pen=0.8),
 }
