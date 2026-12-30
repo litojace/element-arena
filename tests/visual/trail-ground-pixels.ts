@@ -33,6 +33,9 @@ export interface Patch {
 export interface PatchLook {
   /** Its mean colour, 0 to 255. */
   mean: [red: number, green: number, blue: number];
+  /** How much darker than its middle its darkest thirtieth is, 0 to 255:
+   *  joints between stones, where a cloud is smooth. */
+  joints: number;
   /** Its most see-through point, 0 to 255. */
   leastAlpha: number;
 }
@@ -102,7 +105,16 @@ export async function lookAtGround(
           else leastAlpha = Math.min(leastAlpha, value);
         });
         const mean = sum.map((n) => Math.round((n * 4) / data.length));
-        looks.push({ mean: mean as [number, number, number], leastAlpha });
+        const lights = Array.from(
+          { length: data.length / 4 },
+          (_, i) => (data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2]) / 3,
+        ).sort((a, b) => a - b);
+        const middle = lights.reduce((a, b) => a + b, 0) / lights.length;
+        looks.push({
+          mean: mean as [number, number, number],
+          joints: Math.round(middle - lights[Math.floor(lights.length / 30)]),
+          leastAlpha,
+        });
       }
       return looks;
     },

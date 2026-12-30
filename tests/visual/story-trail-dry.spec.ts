@@ -5,44 +5,51 @@ import {
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
 import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
-import { lookAtGround } from "./trail-ground-pixels";
+import { TRAIL_H } from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import { lookAtGround, type PatchLook } from "./trail-ground-pixels";
 
 // Every stop needs road under it in its trail's painting. Chapter 2's
 // causeway once ended at the Keeper, and the comic after it hung over open
 // water (23 Dec); chapter 3's cobbles ended there too, three comics early.
 
-/** Whether a patch's mean colour is the chapter's road, not its ground. */
+/** What tells a chapter's road from its ground, and a place that is not road
+ *  (painting units), so the rule can't pass everything. */
 const ROADS: Record<
   string,
-  (red: number, green: number, blue: number) => boolean
+  { isRoad: (look: PatchLook) => boolean; beside: [x: number, row: number] }
 > = {
   // Planks and stone are warm; the tide is blue.
-  c2: (red, _green, blue) => red >= blue,
+  c2: { isRoad: ({ mean: [red, , blue] }) => red >= blue, beside: [5000, 730] },
   // Boards and cobbles are violet by moonlight; the lawn is green.
-  c3: (red, green) => red > green,
-  // Pale flagstones, or the bridges' dark planks; turf is green, cloud peach
-  // or a deeper violet.
-  c4: (red, green, blue) =>
-    red > green && (red - green < 20 || (red < 165 && blue < red)),
+  c3: { isRoad: ({ mean: [red, green] }) => red > green, beside: [2000, 740] },
+  // Flagstones and planks have dark joints; turf is green, a cloud smooth.
+  c4: {
+    isRoad: ({ mean: [red, green], joints }) => red > green + 10 && joints > 45,
+    beside: [5540, 600],
+  },
 };
 
-for (const [id, isRoad] of Object.entries(ROADS))
+for (const [id, { isRoad, beside }] of Object.entries(ROADS))
   test(`${id}'s stops all stand on the road`, async ({ page }) => {
     const chapter = STORY_CHAPTERS.find((c) => c.id === id)!;
     const [state] = freshStoryState([chapter]).chapters;
     const layout = wayLayout(trailStops(chapter, state, new Set()), chapter.id);
     expect(layout.spots.length).toBeGreaterThan(layout.keeper + 1);
     await page.goto("/");
-    const side = 28;
+    const side = 28 / TRAIL_H; // the layout's units are the trail's height
     const looks = await lookAtGround(
       page,
       `trail-${id}-ground`,
       layout.width,
-      layout.spots.map(([x, y]) => ({ x, y, width: side, height: side })),
+      [
+        ...layout.spots,
+        [beside[0] / TRAIL_H, beside[1] / TRAIL_H] as const,
+      ].map(([x, y]) => ({ x, y, width: side, height: side })),
     );
+    expect(isRoad(looks.pop()!), "the ground beside it is no road").toBe(false);
     expect(
-      looks.flatMap(({ mean: [red, green, blue] }, i) =>
-        isRoad(red, green, blue) ? [] : [`stop ${i}: ${red},${green},${blue}`],
+      looks.flatMap((look, i) =>
+        isRoad(look) ? [] : [`stop ${i}: ${look.mean}, joints ${look.joints}`],
       ),
     ).toEqual([]);
   });
