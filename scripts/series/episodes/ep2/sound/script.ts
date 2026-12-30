@@ -30,13 +30,13 @@ const dbOf = (level: Level | number) =>
   typeof level === "number" ? level : LEVELS[level];
 
 function madeOf(
-  { kind, at = 0, for: lasts, every, lands, db = 0 }: Part,
+  { kind, at = 0, for: lasts, every, quick, lands, db = 0 }: Part,
   from: number,
   seconds: number,
   level: Level | number,
 ): Sound {
   const it: Sound = {
-    ...{ kind, at: from + at, every, lands },
+    ...{ kind, at: from + at, every, quick, lands },
     for: lasts === true ? seconds : lasts,
   };
   return { ...it, loud: loudBeside(it, dbOf(level) + db) };

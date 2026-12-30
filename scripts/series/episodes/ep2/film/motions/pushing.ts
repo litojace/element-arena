@@ -39,17 +39,15 @@ import {
   toTheFire,
   ALONE,
   aloneAt,
-  LIGHT,
   HEARS,
   stopsAt,
-  harder,
+  strainsOf,
   slips,
   againstAt,
   boxAgainst,
   heavesAny,
   HEELS_HIT,
   lastBitAt,
-  HELD,
 } from "../the-push";
 
 /** Somebody's pose without what its body does: the still's own does that. */
@@ -196,7 +194,7 @@ const magmaLeap: Motion = {
 
 /** Shot 31: two more light shoves; then Voltkit is there, and the box hardly
  *  moves: Cindrake's feet slip. It takes the shout for the butter's, and
- *  after one look at the lid it pushes harder, and the box goes again. */
+ *  after one look at the lid it pushes harder, and the box is off. */
 const GLIDE = { from: 0.02, turns: 0.42, until: 0.56, floor: 2.05 } as const;
 /** Three pictures of its way are its landing: half turned, low. */
 const COMES_ROUND = GLIDE.until - 0.11;
@@ -237,8 +235,7 @@ const stopTheBox: Motion = {
   who(m) {
     const { t } = m,
       box = boxAgainst(m),
-      strains = [LIGHT, HELD, harder(m)] as const,
-      heave = Math.max(...strains.map((it) => heaves(t, it))),
+      heave = Math.max(...strainsOf(m).map((it) => heaves(t, it))),
       hears = t - stopsAt(m),
       glares = hears > HEARS.opens && hears < HEARS.shuts,
       pose = holds(box),

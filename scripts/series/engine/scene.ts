@@ -20,6 +20,8 @@ export interface Sound<Kind extends string = string> {
   /** A tick or a pluck that comes again and again: every so many seconds.
    *  Never feet: those have `lands`. */
   every?: number;
+  /** What scrapes along: it goes so many times as fast. */
+  quick?: number;
   /** Steps: when each foot comes down, in seconds from `at`, as the picture has
    *  it (check-step-sounds.mts reads them off it). */
   lands?: readonly number[];

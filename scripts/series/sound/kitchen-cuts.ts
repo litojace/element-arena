@@ -57,14 +57,15 @@ export const cutSounds = Object.fromEntries(
   Object.entries(CUTS).map(([kind, how]) => [kind, () => cut(how)]),
 ) as Record<keyof typeof CUTS, () => Float32Array>;
 
-/** `at` turns to another part of it, so no two slides are the same. */
-export function boxSlides(seconds: number, at: number) {
+/** `at` turns to another part of it, so no two slides are the same; `quick` times as
+ *  fast, and so much higher. */
+export function boxSlides(seconds: number, at: number, quick = 1) {
   const take = takeOf(SLIDE.take).slice(samples(SLIDE.from), samples(SLIDE.to)),
     first = samples(at) % take.length;
   // (There and back again: no seam where it begins anew.)
   const round = 2 * take.length;
   const part = Float32Array.from({ length: samples(seconds) }, (_, i) => {
-    const n = (first + i) % round;
+    const n = (first + Math.round(i * quick)) % round;
     return take[n < take.length ? n : round - 1 - n];
   });
   return edged(part, 0.04, 0.1);

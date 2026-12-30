@@ -10,6 +10,8 @@ export interface Part {
   /** For so long; `true`: as long as the plan says. */
   for?: number | true;
   every?: number;
+  /** What scrapes along: so many times as fast. */
+  quick?: number;
   /** When each foot comes down, in the sound's own seconds. */
   lands?: readonly number[];
   /** So many dB beside what the plan says. */
@@ -29,7 +31,16 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   ...FOOTFALLS,
   // The box.
   "the box slides on marble and flour": one("box-slides", { for: all }),
-  "the box slides, farther off": one("box-slides", { for: all }),
+  "the box is off, quicker and quicker": [
+    { kind: "box-slides", for: 0.32, quick: 1.12 },
+    { kind: "box-slides", at: 0.24, for: 0.5, quick: 1.35, db: 1.5 },
+  ],
+  // (Away from us: each stretch softer than the one before, one into the next.)
+  "the box slides away, quick, farther and farther off": [
+    { kind: "box-slides", for: 0.8, quick: 1.4, db: 6 },
+    { kind: "box-slides", at: 0.7, for: 0.9, quick: 1.45, db: 2.5 },
+    { kind: "box-slides", at: 1.5, for: 1.4, quick: 1.4 },
+  ],
   "the box slides, one shove": one("box-slides", { for: all }),
   "the flour rolls over the floor and lies down": one("flour-falls", {
     for: all,

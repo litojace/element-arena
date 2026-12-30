@@ -140,11 +140,12 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["the box starts to slide", 0.55, 1.4, "beside"],
   ],
   31: [
-    ["the box slides on marble and flour", 0, 3.7, "under"],
-    ["heels plow", 0.5, 3.7, "under"],
+    ["the box slides on marble and flour", 0, 2.95, "under"],
+    ["the box is off, quicker and quicker", 2.9, 3.63, "under"],
+    ["heels plow", 0.5, 3.63, "under"],
   ],
   32: [
-    ["the box slides, farther off", 0, 2.9, "far"],
+    ["the box slides away, quick, farther and farther off", 0, 2.9, "far"],
     ["eyes left, eyes right: two wood ticks", 0.2, 0.9, "under"],
   ],
   33: [

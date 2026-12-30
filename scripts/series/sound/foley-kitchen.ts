@@ -365,7 +365,7 @@ const rustle = (seconds: number) =>
 
 export const kitchenSounds: Makers = {
   ...cutSounds,
-  "box-slides": (s) => boxSlides(s.for ?? 2, s.at),
+  "box-slides": (s) => boxSlides(s.for ?? 2, s.at, s.quick),
   "flour-plowed": (s) => plow(s.for ?? 2, s.at),
   "flour-falls": (s) => flourFalls(s.for ?? 1),
   puff: (s) => puff(s.for ?? 0.5, 214),

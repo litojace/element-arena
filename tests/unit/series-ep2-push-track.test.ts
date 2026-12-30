@@ -38,6 +38,14 @@ describe("the one track of the box", () => {
       );
     });
   });
+  it("gathers speed in 31: behind the cut it is hardly quicker", () => {
+    const own = boxes(31),
+      late = (own.at(-4)! - own.at(-1)!) * (FPS / 3),
+      behind = (own.at(-1)! - boxes(33)[0]) / theShot(32).lasts;
+    expect(behind).toBeGreaterThan(0);
+    expect(behind).toBeLessThan(1.5 * late);
+    expect(late).toBeGreaterThan(0.5);
+  });
   it("goes on over the cut from 30 to 31 where it was", () => {
     expect(boxes(31)[0]).toBeCloseTo(boxes(30).at(-1)!, 1);
   });

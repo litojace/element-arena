@@ -83,7 +83,7 @@ function lumps(c: Pen, y: number, high: number, seed: number) {
       down = y + (fbm(i * 2.3, 7, seed, 1) - 0.5) * 1.6;
     const g = c.createLinearGradient(0, down - r, 0, down + r);
     g.addColorStop(0.3, "#ffffff");
-    g.addColorStop(1, "#bdb1cf");
+    g.addColorStop(1, "#d3ced9");
     c.fillStyle = g;
     c.beginPath();
     c.ellipse(x, down, r * 1.9, r, 0, 0, 7);
@@ -116,10 +116,10 @@ function paintSpill() {
   edge.closePath();
   const g = c.createLinearGradient(0, 0, 0, HANGS * 0.8);
   g.addColorStop(0, "#ffffff");
-  g.addColorStop(1, "#d6cee2");
+  g.addColorStop(1, "#f2f0ef");
   c.fillStyle = g;
   c.fill(edge);
-  c.strokeStyle = "rgba(168,152,186,.8)";
+  c.strokeStyle = "rgba(168,158,156,.7)";
   c.lineWidth = 0.35;
   c.stroke(edge);
   return canvas;
@@ -139,9 +139,9 @@ function paintHeap() {
   c.translate(-HEAP_ART.x, -HEAP_ART.y);
   const g = c.createLinearGradient(0, -8, 0, 1);
   g.addColorStop(0.35, "#ffffff");
-  g.addColorStop(1, "#d3cbe0");
+  g.addColorStop(1, "#e2dde4");
   c.fillStyle = g;
-  c.strokeStyle = "#d3c8da";
+  c.strokeStyle = "#cfc6cc";
   c.lineWidth = 0.6;
   c.fill(HEAP);
   c.stroke(HEAP);

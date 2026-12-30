@@ -16,19 +16,22 @@ export interface Shoves {
   every: number;
   count: number;
   far?: number;
+  /** It runs by now: the box goes on from one shove into the next. */
+  runs?: boolean;
 }
 /** The first part of each is the push; then it takes another hold. */
 export const PUSHING = 0.55;
 /** How many it has made at `t`, and what there is of the next. */
-export function shovesAt(t: number, { from, every, count }: Shoves) {
+export function shovesAt(t: number, { from, every, count, runs }: Shoves) {
   const own = clamp((t - from) / every, 0, count),
     whole = Math.min(Math.floor(own), count);
-  return whole + ease(own - whole, 0, PUSHING);
+  return runs ? own : whole + ease(own - whole, 0, PUSHING);
 }
 /** How hard it pushes just now, 0 to 1. */
-export const heaves = (t: number, { from, every, count }: Shoves) => {
+export const heaves = (t: number, { from, every, count, runs }: Shoves) => {
   const own = (t - from) / every;
-  return own < 0 || own >= count ? 0 : bump(own % 1, 0, PUSHING);
+  if (own < 0 || own >= count) return 0;
+  return runs ? ease(own, 0, 1) : bump(own % 1, 0, PUSHING);
 };
 
 /** Shot 1: shove by shove to the fire. */
@@ -42,17 +45,23 @@ export const aloneAt = (t: number) =>
   PUSHED[27] - ONE_SHOVE * shovesAt(t, ALONE);
 
 /** Shot 31: two more light shoves; then Voltkit is there, and the box hardly
- *  moves. After one look at the lid it goes again. */
+ *  moves. After one look at the lid it goes again, quicker and quicker: what
+ *  it does behind the cut to 33 has begun here. */
 export const LIGHT: Shoves = { from: 0, every: 0.27, count: LIGHT_SHOVES },
   HELD: Shoves = { from: 0.72, every: 0.5, count: 2, far: 0.22 };
 /** Seconds after "Stop the box!" begins: its eye opens, it has seen enough, and
  *  it pushes. */
-export const HEARS = { opens: 0.12, shuts: 0.8, pushes: 0.86 } as const;
+export const HEARS = { opens: 0.12, shuts: 0.6, pushes: 0.64 } as const;
 export const AFTER_30 = aloneAt(99);
 export const stopsAt = (m: Moment) => m.says(2);
-export const harder = (m: Moment): Shoves => ({
-  ...{ from: stopsAt(m) + HEARS.pushes, every: 0.24, count: 4 },
-});
+const harder = (m: Moment): readonly Shoves[] => {
+  const from = stopsAt(m) + HEARS.pushes;
+  return [
+    { from, every: 0.22, count: 1 },
+    { from: from + 0.22, every: 0.17, count: 9, runs: true },
+  ];
+};
+export const strainsOf = (m: Moment) => [LIGHT, HELD, ...harder(m)];
 /** Its feet slip back on the flour, a step each, while the box is held. */
 export const slips = (m: Moment): Shoves => ({
   ...{ from: 0.86, every: 0.25 },
@@ -60,13 +69,12 @@ export const slips = (m: Moment): Shoves => ({
 });
 export const allOf = (t: number, shoves: readonly Shoves[]) =>
   shoves.reduce((sum, it) => sum + (it.far ?? 1) * shovesAt(t, it), 0);
-export const againstAt = (m: Moment, t = m.t) =>
-  allOf(t, [LIGHT, HELD, harder(m)]);
+export const againstAt = (m: Moment, t = m.t) => allOf(t, strainsOf(m));
 export const boxAgainst = (m: Moment, t = m.t) =>
   AFTER_30 - ONE_SHOVE * againstAt(m, t);
 
 export const heavesAny = (m: Moment) =>
-  [LIGHT, HELD, harder(m)].some((it) => heaves(m.t, it) > 0);
+  strainsOf(m).some((it) => heaves(m.t, it) > 0);
 
 /** Shot 33: Voltkit's heels meet the bench's end and the box stops. */
 export const HEELS_HIT = 0.1;
