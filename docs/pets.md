@@ -1014,7 +1014,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
   - or a note to wake the pet first.
 - On a pet you have already, the power panel says how long it has and
   that it is renewed in My Pets, with no plans of its own.
-- Buying a skin asks to confirm, with a "Take it along now" box.
+- Buying a skin asks to confirm. Then "It's yours!" shows the pet in it,
+  with a gold "Take it along" (`screens/bought/`); a pet not yet awake can't
+  wear it, so there it says to wake it first.
 - On phones the cards stack their name under the art, the plans become
   two-line buttons, and "Mythic Hall" shortens to "Mythic" so five tabs
   fit at 667 px.

@@ -177,7 +177,10 @@ export const FIT_SLOTS: [FitSlot, string][] = [
   ["victory", t("fighters.slot.victory")],
   ["frame", t("fighters.slot.frame")],
 ];
-const SLOT_NAME = Object.fromEntries(FIT_SLOTS) as Record<FitSlot, string>;
+export const SLOT_NAME = Object.fromEntries(FIT_SLOTS) as Record<
+  FitSlot,
+  string
+>;
 const FIGHTERS = Object.keys(CHARACTERS) as CharacterId[];
 
 export interface FitView extends PetsView {
@@ -747,7 +750,7 @@ export function rarityOf(id: string, stars = 0): RarityName {
 }
 const starsOf = (id: string, d: FitData) =>
   frameStars(id, bossClears(d.progress));
-function pictureOf(
+export function pictureOf(
   id: string,
   view: FitView,
   d: FitData,
@@ -787,6 +790,8 @@ function stillFighter(
   scope: string,
   /** Its Look; none for the champion as it comes. */
   look: Partial<Record<string, string | null>> = {},
+  /** Its cosmetics painted in: where this picture is what the stage shows. */
+  painted = lowGraphics(),
 ) {
   const svg = scopeIds(
     creatureSvg(
@@ -801,7 +806,7 @@ function stillFighter(
     ).replace("<svg ", '<svg aria-hidden="true" '),
     scope,
   );
-  if (!lowGraphics()) return svg;
+  if (!painted) return svg;
   return withStillCosmetics(
     stagePicture(
       `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
@@ -814,10 +819,84 @@ function stillFighter(
       : undefined,
   );
 }
-const elVar = (c: CharacterId) =>
+export const elVar = (c: CharacterId) =>
   `var(--el-${CHARACTERS[c].element.toLowerCase()})`;
 
 /* -------------------------------------------------------------- stage */
+
+/** The stars a boss frame shows on the stage: the ones picked under it, else
+ *  yours; none for any other frame. */
+const frameStarsShown = (id: string, view: FitView, d: FitData) =>
+  rewardBoss(id)
+    ? Math.max(
+        0,
+        Math.min(
+          FRAME_MAX_STARS,
+          Math.trunc(view.frameStars ?? frameStars(id, bossClears(d.progress))),
+        ),
+      )
+    : 0;
+/** What stands on the stage: the fighter in the view's outfit, or a picked
+ *  frame round your portrait. `scope`: ids of its own, where a second stage
+ *  stands on the page. `painted`: its still picture shows all it wears and
+ *  the scene it plays, for a stage that rests on it. */
+export function stageFigure(
+  view: FitView,
+  d: FitData,
+  scope = "fit",
+  painted = d.low,
+) {
+  const selected = view.selected ? fitItem(view.selected) : undefined;
+  if (selected?.slot === "frame") {
+    // A frame is shown large on the portrait it goes around: your avatar,
+    // as everyone sees you (identityPortrait), whatever fighter is chosen.
+    // The buttons under it say its stars.
+    const stars = frameStarsShown(selected.id, view, d);
+    const tier = cosmeticTier(selected.id, stars);
+    return `<div class="shop-live-stage is-item is-frame portrait-review-stage fit-frame-stage" data-preview-champion="${view.champion}" data-preview-item="${esc(selected.id)}" data-preview-action="idle" data-tier="${tier}" role="img" aria-label="${esc([t("fighters.stage.yourPortrait"), selected.name, ...(rewardBoss(selected.id) ? [t("fighters.stars.count", { n: stars })] : []), tierWord(tier)].join(" · "))}"><div class="shop-preview-fallback"><div class="portrait-review-avatar fit-frame-avatar">${framePortrait(avatarImage(d.avatar), selected.id, stars)}</div></div></div>`;
+  }
+  const outfit = stageOutfit(view, d);
+  const name = CHARACTERS[view.champion].name;
+  const look = outfit.skin;
+  const still = stillFighter(
+    view.champion,
+    look,
+    view.action,
+    `${scope}-stage`,
+    outfit.look,
+    painted,
+  );
+  return `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), scope)}<div class="shop-preview-fallback">${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, view.action, `${scope}-original`)}</div>` : ""}</div>`;
+}
+/** Under a boss frame: the buttons that show it at each star level. */
+function frameStarsMarkup(id: string, view: FitView, d: FitData) {
+  const boss = rewardBoss(id);
+  if (!boss) return "";
+  const clears = bossClears(d.progress);
+  const mine = frameStars(id, clears);
+  const stars = frameStarsShown(id, view, d);
+  const have = clears[boss] ?? 0;
+  return `<div class="fit-stars" role="group" aria-label="${t("fighters.stars.group")}">${Array.from(
+    { length: FRAME_MAX_STARS + 1 },
+    (_, level) =>
+      `<button type="button" class="ui-btn is-s" data-fit-stars="${level}" aria-pressed="${level === stars}" aria-label="${esc(
+        [
+          t("fighters.stars.preview", { n: level }),
+          tierWord(cosmeticTier(id, level)),
+          level
+            ? t("fighters.stars.wins", { n: level * FRAME_STAR_CLEARS })
+            : t("fighters.stars.base"),
+          ...(level === mine
+            ? [t("fighters.stars.yours")]
+            : level > mine
+              ? [t("fighters.stars.notYet")]
+              : []),
+        ].join(" · "),
+      )}"${level > mine ? ' data-locked="true"' : ""}>${level}★</button>`,
+  ).join(
+    "",
+  )}</div><small class="ui-note fit-stars-note" role="status">${t("fighters.stars.level", { stars: mine })} · ${stars > mine ? t("fighters.stars.unlockAt", { wins: stars * FRAME_STAR_CLEARS }) : mine >= FRAME_MAX_STARS ? t("fighters.stars.max") : t("fighters.stars.clears", { have, need: (mine + 1) * FRAME_STAR_CLEARS })}</small>`;
+}
 
 function stageMarkup(view: FitView, d: FitData) {
   const e = d.economy;
@@ -828,57 +907,8 @@ function stageMarkup(view: FitView, d: FitData) {
     view = { ...view, selected: null };
   const frameView = selected?.slot === "frame";
   const name = CHARACTERS[view.champion].name;
-  const clears = bossClears(d.progress);
-  let live: string;
-  let extra = "";
-  if (frameView) {
-    // A frame is shown large on the portrait it goes around: your avatar,
-    // as everyone sees you (identityPortrait), whatever fighter is chosen.
-    // The buttons under it say its stars.
-    const boss = rewardBoss(selected.id);
-    const mine = frameStars(selected.id, clears);
-    const stars = boss
-      ? Math.max(
-          0,
-          Math.min(FRAME_MAX_STARS, Math.trunc(view.frameStars ?? mine)),
-        )
-      : 0;
-    const tier = cosmeticTier(selected.id, stars);
-    live = `<div class="shop-live-stage is-item is-frame portrait-review-stage fit-frame-stage" data-preview-champion="${view.champion}" data-preview-item="${esc(selected.id)}" data-preview-action="idle" data-tier="${tier}" role="img" aria-label="${esc([t("fighters.stage.yourPortrait"), selected.name, ...(boss ? [t("fighters.stars.count", { n: stars })] : []), tierWord(tier)].join(" · "))}"><div class="shop-preview-fallback"><div class="portrait-review-avatar fit-frame-avatar">${framePortrait(avatarImage(d.avatar), selected.id, stars)}</div></div></div>`;
-    if (boss) {
-      const have = clears[boss] ?? 0;
-      extra = `<div class="fit-stars" role="group" aria-label="${t("fighters.stars.group")}">${Array.from(
-        { length: FRAME_MAX_STARS + 1 },
-        (_, level) =>
-          `<button type="button" class="ui-btn is-s" data-fit-stars="${level}" aria-pressed="${level === stars}" aria-label="${esc(
-            [
-              t("fighters.stars.preview", { n: level }),
-              tierWord(cosmeticTier(selected.id, level)),
-              level
-                ? t("fighters.stars.wins", { n: level * FRAME_STAR_CLEARS })
-                : t("fighters.stars.base"),
-              ...(level === mine
-                ? [t("fighters.stars.yours")]
-                : level > mine
-                  ? [t("fighters.stars.notYet")]
-                  : []),
-            ].join(" · "),
-          )}"${level > mine ? ' data-locked="true"' : ""}>${level}★</button>`,
-      ).join(
-        "",
-      )}</div><small class="ui-note fit-stars-note" role="status">${t("fighters.stars.level", { stars: mine })} · ${stars > mine ? t("fighters.stars.unlockAt", { wins: stars * FRAME_STAR_CLEARS }) : mine >= FRAME_MAX_STARS ? t("fighters.stars.max") : t("fighters.stars.clears", { have, need: (mine + 1) * FRAME_STAR_CLEARS })}</small>`;
-    }
-  } else {
-    const look = outfit.skin;
-    const still = stillFighter(
-      view.champion,
-      look,
-      view.action,
-      "fit-stage",
-      outfit.look,
-    );
-    live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback">${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, view.action, "fit-original")}</div>` : ""}</div>`;
-  }
+  const live = stageFigure(view, d);
+  const extra = frameView ? frameStarsMarkup(selected.id, view, d) : "";
   // Top: the animations that only play on the stage. (No portrait frame
   // badge: portraits are preset avatars, and the Frame slot picks frames.)
   // Low's still fighter plays only what it wears or its skin brings: with

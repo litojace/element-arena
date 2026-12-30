@@ -464,3 +464,17 @@
   left: 4px;
   padding: 2px;
 }
+
+/* A name change's sheet: when the next change is and what it costs, one line
+   through the middle of its words and its coin. */
+:root[data-ui="poster"] .pf-name-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+/* The coins missing for a name change (screens/name-change.ts), under the
+   sheet's ledger: why its button can't be pressed. */
+:root[data-ui="poster"] .pf-name-short {
+  color: var(--tx-hot);
+  text-align: right;
+}

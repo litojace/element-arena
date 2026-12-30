@@ -838,18 +838,6 @@
   cursor: progress;
 }
 /* The purchase confirmation. */
-.fit-wear {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: var(--fs-small);
-}
-.fit-wear input {
-  accent-color: var(--ui-accent);
-  width: 18px;
-  height: 18px;
-  margin: 0;
-}
 .fit-confirm-set {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

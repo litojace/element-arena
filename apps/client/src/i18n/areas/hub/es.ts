@@ -446,7 +446,8 @@ const lines: Lines<typeof hub> = {
   "hub.den.price": "Precio",
   "hub.den.after": "Monedas después",
   "hub.den.buy": "Comprar",
-  "hub.den.bought": "¡{name} ya es toda tuya!",
+  "hub.den.moveIn": "Mudarme",
+  "hub.den.moved": "Ya vives en {name}. ¡Qué a gusto!",
   "hub.den.failed": "No se pudo cambiar tu guarida. ¿Otra vez?",
   "hub.den.needCoins": "Te faltan {n} monedas para esta guarida",
   "hub.den.guest":
