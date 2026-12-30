@@ -539,6 +539,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.shortHold": "Đoản Mạch — trụ trên tia! {on}/{all} cùng gánh · {n}s",
   "raid.cue.short":
     "Đoản Mạch — cùng đứng trên tia dày! {on}/{all} đang đứng · {n}s",
+  "raid.cue.shortHoldAlone": "Đoản Mạch — trụ trên tia! {n}s",
+  "raid.cue.shortAlone": "Đoản Mạch — bước lên tia dày! {n}s",
   "raid.cue.mirrorDone":
     "Nạp Điện Gương — đứa của bạn đã xả điện. Tránh xa · {n}s",
   "raid.cue.mirror":

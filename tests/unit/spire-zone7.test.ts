@@ -1097,14 +1097,15 @@ function playFloor(floor: number, seed: number) {
   return a.raid.spire!.best >= floor;
 }
 describe("play-test (bot raiders vs zone 7)", () => {
-  it("floor 61 is cleared solo with no blessings nearly always; floor 69 far less often, but it is no wall", () => {
+  it("floor 61 is cleared solo with no blessings nearly always, floor 69 with a climb's blessings no more often, and it is no wall", () => {
     const seeds = Array.from({ length: 24 }, (_, i) => i + 1);
     const rate = (floor: number) =>
       seeds.filter((s) => playFloor(floor, s)).length / seeds.length;
     const first = rate(61),
       last = rate(69);
     expect(first).toBeGreaterThanOrEqual(0.9);
-    expect(last).toBeGreaterThan(0.2);
-    expect(last).toBeLessThan(first);
+    // Since 30 Dec 2026 the zone is hard at its boss, not on the way there.
+    expect(last).toBeGreaterThan(0.5);
+    expect(last).toBeLessThanOrEqual(first);
   }, 180_000);
 });
