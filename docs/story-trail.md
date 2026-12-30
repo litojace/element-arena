@@ -270,7 +270,18 @@ its empty rows (`painted/pieces.json` says where each lies). The far layer
 as the trail (8962 px; the finale 6657), the land with every stop's scene and
 the road. A phone shows one or two of a layer's pieces at a time.
 
-@SIZES@
+| Trail       | Layer  | Pieces | One piece   | Decoded, all pieces |
+| ----------- | ------ | ------ | ----------- | ------------------- |
+| every trail | far    | 2      | 2749 × 640  | 14 MB               |
+| 1–7         | ground | 3      | 2991 × 1013 | 36 MB               |
+| finale      | ground | 3      | 2223 × 1180 | 31 MB               |
+
+So a trail holds at most 50 MB decoded (19 MB when a layer was one smaller
+picture), as it does when all of it is decoded before it shows. The browser
+may drop the pieces out of view then: what a phone shows at a time, one or two
+pieces of each layer, is 19–38 MB. A trail's files weigh 0.8–1.9 MB; one
+that turns has another 0.7–1.4 MB, downloaded only while its place still
+looks as before, or turns.
 
 A window far wider than tall (1920×500, 3840×1080) sees past the far
 picture's end: the view shows the same picture again there, mirrored
