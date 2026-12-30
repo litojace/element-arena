@@ -7,7 +7,7 @@ import {
   type Bones,
 } from "../../scripts/series/engine/skeleton";
 import { openShoulder } from "../../scripts/series/props/open-shoulder";
-import { sideOf } from "../../scripts/series/props/torso-edge";
+import { sideUpTo } from "../../scripts/series/props/torso-edge";
 
 const { upper, fore, half } = BONES.voltkit,
   { front } = SHOULDERS;
@@ -21,7 +21,7 @@ function shoulderOf(bones: Bones, out: 1 | -1) {
     shoulder = { x: 0, y: 0 },
     elbow = boneEnd(shoulder, bones.upper, upper, on),
     paw = boneEnd(elbow, bones.fore, fore, on),
-    torso = sideOf("voltkit").map(({ x, y }) => ({
+    torso = sideUpTo("voltkit", "chin").map(({ x, y }) => ({
       x: (x - front.x) * out,
       y: y - front.y,
     }));
@@ -93,5 +93,13 @@ describe("a shoulder an arm grows out of, from the front", () => {
     const [last] = flank;
     const end = last[0];
     expect(Math.hypot(end.x - under[0].x, end.y - under[0].y)).toBeLessThan(2);
+  });
+});
+
+describe("the line between an arm and its torso, from the front", () => {
+  it("ends well below the chin: no scarf may have to hide it", () => {
+    const armpit = sideUpTo("voltkit", "armpit").at(-1)!,
+      chin = sideUpTo("voltkit", "chin").at(-1)!;
+    expect(armpit.y - chin.y).toBeGreaterThan(5);
   });
 });

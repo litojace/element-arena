@@ -2,6 +2,7 @@
 import { isAcross } from "./across";
 import type { Arms } from "../props/arms";
 import type { BuiltArm } from "../props/built-arm";
+import type { UpTo } from "../props/torso-edge";
 import { bendArm, type ArmPart, type ArmPose } from "./arms";
 import { liesWhen } from "./limb-roots";
 import type { Placed } from "./stage";
@@ -47,13 +48,13 @@ export function layArm(
   const bent = bendArm(studio, p, pose);
   if (isLeftOut(studio, p.id, pose.arm)) return bent;
   const lies = liesWhen(onItsTorso(studio, p, pose)),
-    side = () => torsoSide(studio, p, pose.arm);
+    side = (end: UpTo) => torsoSide(studio, p, pose.arm, end);
   arms.draw(on, bent, {
     ...{ nut: only ? undefined : pose.nut, inked, only },
     ...{ at: bent.at, lean: bent.lean },
     lies,
-    side: crook ? side() : undefined,
-    under: lies === "across" && bent.at !== "side" ? side() : undefined,
+    side: crook ? side("armpit") : undefined,
+    under: lies === "across" && bent.at !== "side" ? side("chin") : undefined,
     far: bent.at === "side" && pose.arm === "armL",
   });
   return bent;

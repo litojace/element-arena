@@ -85,6 +85,8 @@ export function measureLaps(
     for (const spot of spotsNear(bent[i], STEP * studio.sizeOf(p))) {
       const own = alone(spot);
       if (!own || !whole(spot) || own[3] < SOLID || scarf(spot)?.[3]) continue;
+      // (What it sits behind may hide it.)
+      if (spot.y >= (p.hiddenBelow ?? Infinity)) continue;
       if (bent.some((other, j) => j !== i && !farFrom(other, spot))) continue;
       lap.spots++;
       if (!showsBy(whole, spot, own, EDGE * studio.sizeOf(p))) lap.covered++;

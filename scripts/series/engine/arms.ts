@@ -11,7 +11,7 @@ import type { CharacterId } from "@arena/shared";
 import { RESTING, type Armed } from "./resting";
 import type { ShoulderAt } from "../props/furs";
 import { shoulderOn } from "./shoulder";
-import { boneEnd, bonesTo, type Side } from "./reach";
+import { boneEnd, bonesOnto, bonesTo, type Side } from "./reach";
 import { between, BONES, type Bones } from "./skeleton";
 import type { Placed } from "./stage";
 import { mix } from "./time";
@@ -129,13 +129,6 @@ export type BentArm = ReturnType<typeof bend>;
 const reachOf = (who: Armed, size: number) =>
   (RESTING[who].long - RESTING[who].wide / 2) * size;
 
-/** An arm that reaches toward us onto a lid is seen from its end: it looks as
- *  much shorter as it must for its elbow to stay so little bent, `bent` of its
- *  length from shoulder to paw; but no shorter than that share of it. */
-const TOWARD_US = { bent: 0.955, least: 0.76 } as const;
-const looksLong = (far: number, long: number) =>
-  Math.min(1, Math.max(TOWARD_US.least, far / (long * TOWARD_US.bent)));
-
 /** An arm from its one shoulder, whatever the shot. */
 function builtArm(
   studio: Studio,
@@ -153,24 +146,12 @@ function builtArm(
     { half, ...long } = BONES[id],
     unit = size * BODY_ART_IN_RIG,
     on = { lean, out },
-    [x, y] = rests?.on ?? [0, 0],
-    looks =
-      rests && overEdge
-        ? mix(
-            1,
-            looksLong(
-              Math.hypot(x - from.x, y - from.y),
-              (long.upper + long.fore) * unit,
-            ),
-            rests.much,
-          )
-        : 1,
-    drawn = {
-      upper: long.upper * unit * looks,
-      fore: long.fore * unit * looks,
-    },
-    there = rests && bonesTo(from, { x, y }, drawn, on),
+    whole = { upper: long.upper * unit, fore: long.fore * unit },
+    spot = { x: rests?.on[0] ?? 0, y: rests?.on[1] ?? 0 },
+    there = rests && (overEdge ? bonesOnto : bonesTo)(from, spot, whole, on),
     { upper, fore } = there ? between(bones, there.bones, rests.much) : bones,
+    looks = there ? mix(1, there.looks, rests.much) : 1,
+    drawn = { upper: whole.upper * looks, fore: whole.fore * looks },
     elbow = boneEnd(from, upper, drawn.upper, on),
     paw = boneEnd(elbow, fore, drawn.fore, on);
   return {

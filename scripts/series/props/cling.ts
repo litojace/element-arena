@@ -250,7 +250,7 @@ export async function paintCling() {
         drawStaticFur(c, t + 3, { ...middle, rx: 27 * s, ry: 24 * s }, p.fluff);
       }
       builtArm("near");
-      onBody(scarf)(c);
+      if (!studio.figures.necksAreBare()) onBody(scarf)(c);
       laid(HEAD, "head", at.neck);
       markFace(studio, p, { ...neck, turn: at.neck.turn });
       studio.figures.drawAgain();
