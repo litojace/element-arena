@@ -27,6 +27,9 @@ const BACKDRAFT = {
   grand: { apart: 50, tall: 82, shared: 44 },
   light: { apart: 90, tall: 32, shared: 21 },
 };
+/** How much wider a lantern's skin is blown as it pops. Two bowls popping at
+ * once are the widest moment (boss-effect-budget.spec.ts). */
+const BLOWN = 0.15;
 /** And how many scraps of paper fly, out of all of them together. */
 const SCRAPS = { high: 28, low: 12 };
 /** More bowls than this share their fire, and give no light of their own. */
@@ -183,7 +186,7 @@ export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
     const torn = clamp(age / 0.12);
     if (torn < 1)
       stage.put("lantern-2", b.x, b.y - 4, BOWL + 16, {
-        scale: 1 + 0.35 * easeOut(torn),
+        scale: 1 + BLOWN * easeOut(torn),
         alpha: 1 - torn,
       });
     drawBackdraft(
