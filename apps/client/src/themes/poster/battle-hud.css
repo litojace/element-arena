@@ -86,7 +86,7 @@
 :root[data-ui="poster"]
   body.battle-active
   .touch-buttons
-  button.touch-ultimate:is(.ult-ready, :not(.ult-ready))
+  button.touch-ultimate.touch-ultimate
   .touch-cooldown {
   bottom: -4px;
 }
