@@ -11,8 +11,8 @@ const LANDS = {
   "Cindrake's quick little steps": [0.01, 0.18, 0.33, 0.45, 0.54, 0.64],
   // From 0.4 of 24.
   "Cindrake is off with the box: soft paws": [0.2, 0.45, 0.64, 0.79, 0.9],
-  // From the start of 25: 0.62 units in 0.66 s, 14 rig units a step.
-  "Voltkit runs after it: soft paws": [0.17, 0.35, 0.52],
+  // From the start of 25.
+  "Voltkit runs after it: soft paws": [0.05, 0.22, 0.38, 0.51, 0.63],
   "Cindrake runs on: soft paws": [0.1, 0.61, 1, 1.3],
   // From 0.3 of 26, and from 2.4 of 43.
   "Pyranda backs away: soft paws": [0.07, 0.44, 0.79],
