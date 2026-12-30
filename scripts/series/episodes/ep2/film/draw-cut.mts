@@ -52,48 +52,51 @@ const queue = asked.length
   : shots.filter((shot) => !isDrawn(shot));
 let wrong = 0;
 type Opened = { shot: Awaited<ReturnType<typeof openShot>> };
-const film = () =>
+/** A page for each shot: one that went on through them all would fill up. */
+async function film() {
+  for (let shot = queue.shift(); shot; shot = queue.shift())
+    await filmShot(shot);
+}
+const filmShot = (shot: TimedShot) =>
   withFilmPage(async (page) => {
-    for (let shot = queue.shift(); shot; shot = queue.shift()) {
-      const started = Date.now(),
-        { number, at } = shot;
-      rmSync(folderOf(shot), { recursive: true, force: true });
-      mkdirSync(folderOf(shot), { recursive: true });
-      await page.evaluate(
-        async ({ module, fonts, number }) => {
-          const { openShot } = (await import(
-            /* @vite-ignore */ module
-          )) as typeof import("./film-page");
-          (window as unknown as Opened).shot = await openShot(fonts, number);
-        },
-        {
-          module: moduleUrl("scripts/series/episodes/ep2/film/film-page.ts"),
-          fonts: FONT_URLS,
-          number,
-        },
-      );
-      const faults = new Map<string, string>();
-      for (const frame of framesOf(shot)) {
-        const t = Math.max(0, frame / fps - at),
-          drawn = await page.evaluate(
-            (t) => (window as unknown as Opened).shot.frame(t),
-            t,
-          );
-        writeFileSync(
-          fileOf(shot, frame),
-          Buffer.from(drawn.url.split(",")[1], "base64"),
+    const started = Date.now(),
+      { number, at } = shot;
+    rmSync(folderOf(shot), { recursive: true, force: true });
+    mkdirSync(folderOf(shot), { recursive: true });
+    await page.evaluate(
+      async ({ module, fonts, number }) => {
+        const { openShot } = (await import(
+          /* @vite-ignore */ module
+        )) as typeof import("./film-page");
+        (window as unknown as Opened).shot = await openShot(fonts, number);
+      },
+      {
+        module: moduleUrl("scripts/series/episodes/ep2/film/film-page.ts"),
+        fonts: FONT_URLS,
+        number,
+      },
+    );
+    const faults = new Map<string, string>();
+    for (const frame of framesOf(shot)) {
+      const t = Math.max(0, frame / fps - at),
+        drawn = await page.evaluate(
+          (t) => (window as unknown as Opened).shot.frame(t),
+          t,
         );
-        for (const it of drawn.faults)
-          if (!faults.has(it)) faults.set(it, t.toFixed(2));
-      }
-      wrong += faults.size;
-      for (const [it, t] of faults)
-        console.log(`WRONG shot ${labelOf(number)} at ${t} s: ${it}`);
-      const took = ((Date.now() - started) / 1000).toFixed(0);
-      console.log(
-        `shot ${labelOf(number)}: ${framesOf(shot).length} frames, ${took} s`,
+      writeFileSync(
+        fileOf(shot, frame),
+        Buffer.from(drawn.url.split(",")[1], "base64"),
       );
+      for (const it of drawn.faults)
+        if (!faults.has(it)) faults.set(it, t.toFixed(2));
     }
+    wrong += faults.size;
+    for (const [it, t] of faults)
+      console.log(`WRONG shot ${labelOf(number)} at ${t} s: ${it}`);
+    const took = ((Date.now() - started) / 1000).toFixed(0);
+    console.log(
+      `shot ${labelOf(number)}: ${framesOf(shot).length} frames, ${took} s`,
+    );
   });
 if (queue.length)
   await withServer(() =>

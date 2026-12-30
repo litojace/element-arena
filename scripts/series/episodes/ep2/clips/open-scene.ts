@@ -64,20 +64,30 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     };
   let last: number | undefined,
     scarfAt = 0;
+  const { tails } = actors.studio;
+  /** The room and who is in it at `t`, one frame after the other. */
+  function stands(t: number) {
+    const shown = clip.shows(t, ready);
+    // (Come to rest in its first pose; after a cut, in the new one.)
+    const cut = clip.cuts?.some((at) => (last ?? 0) < at && at <= t);
+    if (last === undefined || cut) actors.settle(shown.actors);
+    const since = last === undefined || cut ? 0 : t - last;
+    last = t;
+    tails!.drawn.length = 0;
+    const picture = stage.picture(shown, since);
+    actors.goesOn(since);
+    return { ...picture, shown };
+  }
   return {
     ...{ seconds: clip.seconds, studio: actors.studio },
+    /** Where its figures' lines are at `t`. */
+    lines(t: number) {
+      const { shown } = stands(t);
+      return actors.linesOf(shown.actors, shown.lens);
+    },
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
-      const shown = clip.shows(t, ready),
-        { tails } = actors.studio;
-      // (Come to rest in its first pose; after a cut, in the new one.)
-      const cut = clip.cuts?.some((at) => (last ?? 0) < at && at <= t);
-      if (last === undefined || cut) actors.settle(shown.actors);
-      const since = last === undefined || cut ? 0 : t - last;
-      last = t;
-      tails!.drawn.length = 0;
-      const { canvas, c } = stage.picture(shown, since);
-      actors.goesOn(since);
+      const { canvas, c, shown } = stands(t);
       clip.over?.(c, t, ready, shown);
       drawCaptions(c, t, clip.words ?? []);
       const measures = t >= scarfAt - 1e-6;

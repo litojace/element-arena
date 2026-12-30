@@ -11,7 +11,7 @@ import type { Place } from "../kitchen/lens";
 import { posed } from "./posed";
 import { PUSHED } from "./pushed";
 
-const VOLTKIT_SHOOTS: Spot = { x: 1.04, y: 1.95 };
+const VOLTKIT_SHOOTS: Spot = { x: 0.92, y: 1.95 };
 /** Up behind its back and over its head. */
 export const TAIL_CHARGED: TailPose = { bends: [6, 20, 62, 92, 96, 98] };
 /** Cindrake's: up, clear of the friend behind it. */
@@ -28,8 +28,9 @@ export const ORB_CHARGED = SHOOTS_FROM[SHOOTS_FROM.length - 1];
 
 export const SPARK = [
   posed(27, {
-    lens: skimming(floor(0.14, 1.9), {
-      ...{ focal: 2300, on: { x: 540, y: 1240 } },
+    // (As near as sack, bolt and all three go in whole: its shut eyes are read.)
+    lens: skimming(floor(0.1, 1.9), {
+      ...{ focal: 2600, on: { x: 550, y: 1240 } },
     }),
     who: [
       { ...headDownOn(PUSHED[27]), tail: OUT_OF_THE_WAY },

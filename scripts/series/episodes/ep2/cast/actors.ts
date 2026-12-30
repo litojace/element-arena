@@ -46,11 +46,12 @@ import {
   type ChalkNumber,
 } from "./held-box";
 import { holdingFaults } from "./holding-check";
+import { armSpots, measureLines } from "../../../engine/measure-tremble";
 import { onHeadFaults } from "./on-the-head-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
 import { createWallShadow, type ThrownShadow } from "./wall-shadow";
 import { boxViewOf } from "./box-where";
-import type { Lens, Place } from "../kitchen/lens";
+import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
 import { FLOUR_ON_FUR } from "../kitchen/flour";
@@ -293,8 +294,27 @@ export async function createActors(
     });
   };
   let clock = 5;
+  /** From its sheet, in the lens's picture. */
+  const viewOf = (it: Actor, lens: Lens) => {
+    const { x, y, size } = lands(lens, {
+      ...it.at,
+      up: it.at.up + (it.lifted ?? 0),
+    });
+    return new DOMMatrix()
+      .translate(x, y)
+      .scale(size / SHEET.dense)
+      .translate(-FOOT.x, -FOOT.y);
+  };
   return {
     studio,
+    /** Where the lines of all of them are in the picture, as the last `stand`
+     *  drew them: for check-trembles.mts. */
+    linesOf(actors: readonly Actor[], lens: Lens) {
+      const built = actors
+        .map(withItsTail)
+        .map((it) => ({ p: placed(it), view: viewOf(it, lens) }));
+      return [...measureLines(studio, built), ...armSpots(built, studio)];
+    },
     /** Its picture, drawn by the last `stand`. */
     pictureOf: (id: CharacterId) => sheetsOf.get(id)!.figure.canvas,
     /** It and its flames, as the last `stand` drew them. */
