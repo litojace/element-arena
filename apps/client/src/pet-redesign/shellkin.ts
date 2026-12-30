@@ -20,6 +20,8 @@ import {
 import type { PetDesign } from "./registry";
 import { leg, plates } from "./shell";
 import {
+  BASE,
+  DRAWN,
   HEAD_SIZE,
   joint,
   out,
@@ -84,10 +86,6 @@ interface Size {
   half: number;
   top: number;
 }
-/** What the plates above are drawn on: a shell this wide and high. */
-const DRAWN: Size = { x: 50, half: 31.4, top: 28 };
-/** Where the dome meets the rim. */
-const BASE = 74;
 const cushion = ({ x, half, top }: Size): Shell => {
   const at = (n: number) => f(x + n * half);
   const tall = (BASE - top) / (BASE - DRAWN.top);
@@ -167,6 +165,11 @@ const tail = (p: BodyPaint, d: string) =>
 
 export const shellkinNew: PetDesign = {
   worn: SHELLKIN_WORN,
+  climber: {
+    front: { hat: { x: 50, y: 55.4, brim: 17, crown: 11.6, tall: 10.5 } },
+    front3q: { hat: { x: 35, y: 55.6, brim: 16.4, crown: 11.2, tall: 10.5 } },
+    side: { hat: { x: 19.4, y: 48.4, brim: 14.2, crown: 9.8, tall: 9.6 } },
+  },
   line: (c) => inkOf(mix(c.body, c.accent, 0.6)),
   defs: (c, id) => familyDefs(c, id, lit(c.accent, 0.16)),
   shape: {

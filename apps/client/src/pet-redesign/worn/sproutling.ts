@@ -13,7 +13,9 @@ import {
   url,
 } from "../kit";
 import { leaf } from "../leaf";
-import type { WornPieces } from "./worn";
+import { HEAD_X, TURN } from "../sproutling-place";
+import { fireflyLight, SPROUTLING_EPIC } from "./sproutling-epic";
+import { richer, type WornPieces } from "./worn";
 
 /**
  * What Sproutling wears. Its hats sit round its sprout, their brims over its
@@ -22,14 +24,6 @@ import type { WornPieces } from "./worn";
  * under its smile (y 73.4) and over its feet (y 82).
  */
 
-/** Its head's middle where a hat sits. */
-const HEAD_X: Record<BodyView, number> = {
-  front: 50,
-  front3q: 50,
-  side: 52.4,
-  back3q: 50,
-  back: 50,
-};
 /** A row of points along an arc from -half to half, sagging `dip`. */
 const arc = (x: number, y: number, half: number, dip: number) => (t: number) =>
   [f(x + half * t), f(y + dip * (1 - t * t))] as const;
@@ -192,14 +186,6 @@ const SPOTS = [
   [214, 36.4, 4.2],
   [256, 42.4, 3.2],
 ] as const;
-/** How far the pet has turned from the front in each view (degrees). */
-const TURN: Record<BodyView, number> = {
-  front: 0,
-  front3q: -42,
-  side: -90,
-  back3q: -138,
-  back: -180,
-};
 function mushroomCap(p: BodyPaint, view: BodyView) {
   const x = HEAD_X[view];
   const c = p.c.trim;
@@ -471,5 +457,6 @@ export const SPROUTLING_WORN: WornPieces = {
   "acorn-cap": acornCap,
   "mushroom-cap": mushroomCap,
   "petal-scarf": petalScarf,
-  "dew-pendant": dewdrop,
+  "dew-pendant": richer(dewdrop, fireflyLight),
+  ...SPROUTLING_EPIC,
 };

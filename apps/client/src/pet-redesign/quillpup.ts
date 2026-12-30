@@ -114,6 +114,10 @@ const EYES = { y: 58.4, rx: 4.5, ry: 5.4 };
 
 export const quillpupNew: PetDesign = {
   worn: QUILLPUP_WORN,
+  climber: {
+    front: { coil: { x: 50, y: 57, rx: 39.6, ry: 32 } },
+    back: { coil: { x: 50, y: 57, rx: 39.6, ry: 32 } },
+  },
   line: (c) => inkOf(mix(c.body, c.accent, 0.5)),
   defs: (c, id) => familyDefs(c, id, c.accent),
   shape: {

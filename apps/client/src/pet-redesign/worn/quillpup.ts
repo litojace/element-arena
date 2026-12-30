@@ -12,7 +12,14 @@ import {
   stroke,
   url,
 } from "../kit";
-import type { WornPieces } from "./worn";
+import {
+  guitar,
+  iceCrest,
+  iceOnHelm,
+  QUILLPUP_EPIC,
+  rocketPack,
+} from "./quillpup-epic";
+import { isRich, richer, type WornPaint, type WornPieces } from "./worn";
 
 /**
  * What Quillpup wears. On its brow, under the quiff and over its brows and
@@ -235,10 +242,11 @@ const plume = (p: BodyPaint, x: number, y: number) => {
     `</g>`
   );
 };
-function knightHelm(p: BodyPaint, view: BodyView) {
+function knightHelm(p: WornPaint, view: BodyView) {
+  const crest = isRich(p) ? iceCrest : plume;
   // From behind, only the plume stands up over its quills.
-  if (view === "back") return { back: plume(p, 50, 25.6) };
-  if (view === "back3q") return { back: plume(p, 50.4, 25.6) };
+  if (view === "back") return { back: crest(p, 50, 25.6) };
+  if (view === "back3q") return { back: crest(p, 50.4, 25.6) };
   const {
     dome,
     rim,
@@ -252,7 +260,7 @@ function knightHelm(p: BodyPaint, view: BodyView) {
   return {
     under: roundEar(view),
     front:
-      plume(p, at[0], at[1]) +
+      crest(p, at[0], at[1]) +
       form(
         p,
         "helm",
@@ -386,8 +394,9 @@ function headphones(p: BodyPaint, view: BodyView) {
 
 export const QUILLPUP_WORN: WornPieces = {
   bandana,
-  goggles,
-  "knight-helm": knightHelm,
+  goggles: richer(goggles, rocketPack),
+  "knight-helm": richer(knightHelm, iceOnHelm),
   "bow-tie": bowTie,
-  headphones,
+  headphones: richer(headphones, guitar),
+  ...QUILLPUP_EPIC,
 };

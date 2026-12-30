@@ -103,4 +103,38 @@ describe("the pets' 2.0 drawings", () => {
       else expect(order, `${id} ${view}`).toContain("accFront");
     }
   });
+
+  const epics = Object.values(PET_SKIN_BY_ID).filter(
+    (skin) => skin.rarity === "epic",
+  );
+  /** Kits of their own files, moved to the new bodies by the design. */
+  const KITS: ReadonlySet<string> = new Set(["climbing-kit", "twig-fork"]);
+  it.each(epics.map((s) => s.id))(
+    "%s: its own piece, seen from every side",
+    (id) => {
+      const skin = PET_SKIN_BY_ID[id]!;
+      const design = designOf(skin.species, "new")!;
+      if (!KITS.has(skin.accessory!))
+        expect(design.worn?.[skin.accessory!], id).toBeDefined();
+      usePetDesign(skin.species, design);
+      const plain = { ...skin, accessory: undefined };
+      for (const view of VIEWS)
+        expect(petLayers(skin, "t", view).layers, `${id} ${view}`).not.toEqual(
+          petLayers(plain, "t", view).layers,
+        );
+    },
+  );
+
+  it.each([
+    ["pet-quillpup-super", "tail"],
+    ["pet-sproutling-honeybee", "body"],
+  ])("%s: what grows from its back covers it from behind", (id, under) => {
+    const { species } = PET_SKIN_BY_ID[id]!;
+    usePetDesign(species, designOf(species, "new")!);
+    for (const view of ["back", "back3q"] as const) {
+      const order: string[] = partsOf(id, view);
+      expect(order.indexOf("accBack")).toBeGreaterThan(order.indexOf(under));
+    }
+    expect(partsOf(id, "front")[0]).toBe("accBack");
+  });
 });

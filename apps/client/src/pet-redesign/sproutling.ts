@@ -17,19 +17,11 @@ import {
   stroke,
   url,
 } from "./kit";
+import type { LeafRow } from "../pets/first-note";
 import { leaf, rootCurl, rootTail, stem } from "./leaf";
 import type { PetDesign } from "./registry";
+import { ROUND, SIDE } from "./sproutling-place";
 import { SPROUTLING_WORN } from "./worn/sproutling";
-
-/**
- * Sproutling, bolder: a gumdrop of a seedling whose two first leaves have
- * grown big and soft like ears, a flower bud between them, a pale face with
- * wide-set eyes, and its root curled behind.
- */
-const ROUND =
-  "M50 38C61 38 69.4 44.6 74.4 56.4C80.6 71.6 74 85.6 50 85.6C26 85.6 19.4 71.6 25.6 56.4C30.6 44.6 39 38 50 38Z";
-const SIDE =
-  "M52.6 38C64 38 71 45 74 57C77.6 72 69.4 85.6 50.4 85.6C30.4 85.6 21 74.6 24.4 62.4C25.8 57.6 29 54.4 31.6 50.4C36 42.6 42.6 38 52.6 38Z";
 
 /** Where its leaves grow, and each one's cut (left as seen, right). */
 const LEAVES: Record<BodyView, { x: number; l: Leaf; r: Leaf }> = {
@@ -48,7 +40,7 @@ function crown(p: BodyPaint, view: BodyView, hat: boolean) {
   const t = p.c.trim;
   return (
     `<g class="pet-sprout">` +
-    stem(p, x, hat ? 34 : 40, y - 1) +
+    stem(p, x, 40, y - 1) +
     cut(l, -1) +
     cut(r, 1) +
     // The bud, its petals just showing.
@@ -96,9 +88,42 @@ const backMark = (p: BodyPaint, x: number, k: number) => {
   );
 };
 
+/** First Note's coat of leaves, under its smile and all down its back. */
+const COAT_BEHIND: readonly LeafRow[] = [
+  { from: [25, 73], pull: [50, 89], to: [75, 73], leaves: 9 },
+  { from: [22.6, 65], pull: [50, 80], to: [77.4, 65], leaves: 10 },
+  { from: [25, 56], pull: [50, 70], to: [75, 56], leaves: 8 },
+  { from: [30, 47.6], pull: [50, 59], to: [70, 47.6], leaves: 6 },
+];
+const LEAF_COAT: Record<BodyView, readonly LeafRow[]> = {
+  front: [
+    { from: [26, 75], pull: [50, 89], to: [74, 75], leaves: 9 },
+    { from: [23.4, 69], pull: [50, 86], to: [76.6, 69], leaves: 9 },
+  ],
+  front3q: [
+    { from: [26, 77], pull: [46, 89], to: [73.6, 71], leaves: 8 },
+    { from: [23, 71], pull: [40, 87.6], to: [77, 62], leaves: 9 },
+    { from: [64, 58], pull: [70, 55], to: [74.6, 52], leaves: 3 },
+  ],
+  side: [
+    { from: [28, 80], pull: [48, 89], to: [73, 71], leaves: 8 },
+    { from: [24.6, 75.4], pull: [42, 85.6], to: [75.6, 62], leaves: 9 },
+    { from: [56, 61], pull: [66, 60], to: [73.6, 53], leaves: 4 },
+    { from: [59, 51], pull: [66, 49], to: [70.4, 46], leaves: 3 },
+  ],
+  back3q: COAT_BEHIND,
+  back: COAT_BEHIND,
+};
+
 const HAT_ROOM = { x: 50, y: 40, w: 42 };
+/**
+ * Sproutling, bolder: a gumdrop of a seedling whose two first leaves have
+ * grown big and soft like ears, a flower bud between them, a pale face with
+ * wide-set eyes, and its root curled behind.
+ */
 export const sproutlingNew: PetDesign = {
   worn: SPROUTLING_WORN,
+  leafCoat: LEAF_COAT,
   line: (c) => inkOf(mix(c.body, c.accent, 0.35)),
   defs: (c, id) => familyDefs(c, id, c.accent),
   shape: {

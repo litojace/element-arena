@@ -3,6 +3,8 @@ import type {
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import type { BodyLayers, BodyPaint, BodyView } from "../pets/pet-bodies";
+import type { LeafRow } from "../pets/first-note";
+import type { ClimberFit } from "../pets/tiny-climber";
 import { designInUse } from "./in-use";
 import type { WornPieces } from "./worn/worn";
 
@@ -47,6 +49,10 @@ export interface PetDesign {
   pivots?: Partial<Record<BodyView, Partial<Record<string, Pivot>>>>;
   /** A Shellkin's shadow, where its shell is another size. */
   shadow?: Record<BodyView, { cx: number; rx: number }>;
+  /** First Note's coat of leaves, cut to this body. */
+  leafCoat?: Record<BodyView, readonly LeafRow[]>;
+  /** Tiny Climber's kit, where it hangs elsewhere on this body. */
+  climber?: ClimberFit;
   /** Where Mossy's moss grows, the biggest clump (with its sprout) first. */
   moss?: Record<BodyView, readonly MossClump[]>;
 }

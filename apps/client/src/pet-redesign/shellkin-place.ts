@@ -1,3 +1,4 @@
+import type { BodyView } from "../pets/pet-bodies";
 import { f } from "./kit";
 
 /**
@@ -10,6 +11,10 @@ export const SHELL = {
   turned: { x: 54.6, half: 31.6, top: 40.2 },
   side: { x: 62.4, half: 30.8, top: 41.4 },
 };
+/** What the shell's plates are drawn on: a shell this wide and high. */
+export const DRAWN = { x: 50, half: 31.4, top: 28 };
+/** Where the dome meets the rim. */
+export const BASE = 74;
 export type Seen = keyof typeof SHELL;
 /** The shell the legs and the shadow below were drawn under. */
 const STOOD: Record<Seen, { x: number; half: number }> = {
@@ -47,4 +52,20 @@ export const joint = (view: Seen, x: number, y: number): [number, number] => {
 export const seated = (view: Seen, svg: string) => {
   const o = seat(view, 0, 0);
   return `<g transform="translate(${o.x} ${o.y}) scale(${HEAD_SIZE})">${svg}</g>`;
+};
+/** The shell as a view shows it. */
+export const SHELL_SEEN: Record<BodyView, Seen> = {
+  front: "front",
+  front3q: "turned",
+  side: "side",
+  back3q: "turned",
+  back: "front",
+};
+/** A point of the drawn shell (its middle x 50, its plates on DRAWN), on this one. */
+export const onShell = (view: BodyView, x: number, y: number) => {
+  const { x: mid, half, top } = SHELL[SHELL_SEEN[view]];
+  return [
+    f(mid + ((x - DRAWN.x) / DRAWN.half) * half),
+    f(BASE - ((BASE - y) * (BASE - top)) / (BASE - DRAWN.top)),
+  ] as const;
 };

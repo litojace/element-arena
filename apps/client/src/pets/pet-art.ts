@@ -2207,7 +2207,10 @@ const ON_TOP: Partial<
 > = {
   sproutling: {
     stars: (p, view) => ["top", leafStars(p, view)],
-    "leaf-coat": (p, view) => ["body", leafCoat(p, view)],
+    "leaf-coat": (p, view) => [
+      "body",
+      leafCoat(p, view, petDesign("sproutling")?.leafCoat),
+    ],
   },
   shellkin: { moss: (p, view) => ["body", mossGarden(p, view)] },
   quillpup: {
@@ -2254,7 +2257,7 @@ function withClimberKit(
   species: PetSpecies,
   view: PetView,
 ): Layers {
-  const kit = climberKit(species, view);
+  const kit = climberKit(species, view, petDesign(species)?.climber);
   const behind = view === "back" || view === "back3q";
   const out: Layers = kit.back ? [["accBack", kit.back]] : [];
   // From behind a Quillpup's quills are over its hat, as they are its back.

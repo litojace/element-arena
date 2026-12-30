@@ -2,37 +2,11 @@ import type { BodyPaint, BodyView } from "../../pets/pet-bodies";
 import { mix } from "../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, shade, stroke, url } from "../kit";
 import { seated, type Seen } from "../shellkin-place";
-import type { WornDraw, WornPieces } from "./worn";
-
-/**
- * What Shellkin wears. What sits on its head is drawn on the head as
- * shellkin.ts draws it, then put in its place with it (`seated`); a hat about
- * the middle of its brow, 16 to each side. From behind its shell hides its
- * head and neck: only a tall hat stands out past it.
- */
-const SEEN: Partial<Record<BodyView, Seen>> = {
-  front: "front",
-  front3q: "turned",
-  side: "side",
-};
+import { FACE, hat, onBrow, SEEN } from "./shellkin-brow";
+import { SHELLKIN_EPIC } from "./shellkin-epic";
+import type { WornPieces } from "./worn";
 
 /* ---------------------------------------------------------------- hats */
-
-/** The middle of its brow, the hat's size there, and its tilt. */
-const BROW: Record<Seen, { x: number; y: number; k: number; turn: number }> = {
-  front: { x: 50, y: 53.2, k: 1, turn: 0 },
-  turned: { x: 36, y: 53.8, k: 1, turn: 0 },
-  side: { x: 21.4, y: 45, k: 0.9, turn: 5 },
-};
-/** How far what is pinned on a hat's front has moved round, of its half width. */
-const FACE: Record<Seen, number> = { front: 0, turned: -0.42, side: -0.82 };
-const onBrow = (seen: Seen, svg: string) => {
-  const { x, y, k, turn } = BROW[seen];
-  return seated(
-    seen,
-    `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})">${svg}</g>`,
-  );
-};
 
 /** A gold anchor, `k` narrowing it as it turns. */
 const anchor = (p: BodyPaint, x: number, y: number, k: number) => {
@@ -152,13 +126,6 @@ function topHat(p: BodyPaint, seen: Seen | "behind") {
     `</g>`
   );
 }
-const hat =
-  (draw: (p: BodyPaint, seen: Seen) => string): WornDraw =>
-  (p, view) => {
-    const seen = SEEN[view];
-    return seen ? { front: onBrow(seen, draw(p, seen)) } : {};
-  };
-
 /* ------------------------------------------------------- mask and snorkel */
 
 /** The mask's rim round its eyes, the light on its glass, and its snorkel. */
@@ -376,6 +343,7 @@ function pearls(p: BodyPaint, view: BodyView) {
 }
 
 export const SHELLKIN_WORN: WornPieces = {
+  ...SHELLKIN_EPIC,
   "sailor-cap": hat(sailorCap),
   // Tall enough to stand out past its shell, three-quarters from behind.
   "top-hat": (p, view) =>
