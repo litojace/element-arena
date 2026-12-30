@@ -37,8 +37,8 @@ export async function makeFilm() {
   const gagsEnd = GAGS.reduce((a, b) => a + b, 0);
   const out = canvas(W, H);
   /** A moment of the film; with `story`, the story still: that moment with
-   *  the end card's words whole, set low under the fighters; `clean`, no end
-   *  card at all: the last two play on together (TikTok's cut). */
+   *  the end card's words whole, set low under the fighters; `clean`, the
+   *  wordmark alone over the last two as they play on (TikTok's cut). */
   function frame(t: number, story?: number, clean = false) {
     let start = 0;
     for (const gag of all) {
@@ -47,7 +47,7 @@ export async function makeFilm() {
         gag.frame(out.g, t - start, clean);
         // The end card over the last scene as it plays on.
         if (story) endCard(out.g, 9, STORY_WORDS);
-        else if (t >= gagsEnd && !clean) endCard(out.g, t - gagsEnd);
+        else if (t >= gagsEnd) endCard(out.g, t - gagsEnd, 0, clean);
         break;
       }
       start += gag.length;

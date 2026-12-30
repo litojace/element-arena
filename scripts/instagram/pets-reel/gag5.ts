@@ -128,7 +128,7 @@ export async function makeGag5() {
     g.stroke();
   };
   let tNow = 0;
-  // Without the end card (TikTok's cut) the joke goes on: they hop together,
+  // Without the store's lines (TikTok's cut) the joke goes on: they hop together,
   // twice, the pup on its pad and Tidefin beside it, and end on a cheer.
   const TOGETHER = [G5.end + 0.3, G5.end + 1.02];
   const cleanCue = (t: number): PetCue => {

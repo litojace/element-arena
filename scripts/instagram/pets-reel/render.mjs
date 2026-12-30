@@ -7,6 +7,9 @@
 // writes strip.jpg instead; AT=10.9 writes one frame, at.jpg.
 // OPENING=1 writes only the run-up before the film's 0 (runup.mp4, every frame
 // a picture of its own), for the opening the 2.0 Reels' opening.ts lays over it.
+// TIKTOK=<frame> writes only the frames from that one on, of the cut without
+// the store's lines (no PLAY FREE, badge or credit): lay them over the approved
+// film's own frames and encode with its sound.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
