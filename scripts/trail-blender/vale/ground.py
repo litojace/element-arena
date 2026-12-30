@@ -4,8 +4,8 @@ import math
 
 import model
 from camera import GROUND, UNIT
-from kinds import LITTLE, THING
-from kit import painted, stand
+from kit import painted
+from placing import place
 from terrain import Terrain, stand_landmark
 
 from . import palette as P
@@ -33,21 +33,9 @@ def build_between(terrain, vale):
 
 
 def furnish(terrain, vale, layout):
-    made, count = {}, {}
-    for p in layout["placements"]:
-        kind, k = p["kind"], p["k"]
-        if kind == "coliseum":
-            stand_landmark(coliseum(), (vale.lair[0], vale.lair[1], 0), vale.lair_k, layout)
-            continue
-        if kind in BUILT:
-            continue
-        i = count[kind] = count.get(kind, -1) + 1
-        shape = i % SHAPES.get(kind, 1)
-        if (kind, shape) not in made:
-            made[kind, shape] = KINDS[kind](shape + 1)
-        x, y, z = terrain.foot(p["x"], p["y"])
-        turn = TURNS.get(kind, 0) * (((p["seed"] * 0.618) % 1) * 2 - 1)
-        stand(made[kind, shape], (x, y, z), k, turn, LITTLE if kind in ("flowers", "scree") else THING, mirror=p["flip"])
+    lair = next(p for p in layout["placements"] if p["kind"] == "coliseum")
+    stand_landmark(coliseum(), (vale.lair[0], vale.lair[1], 0), vale.lair_k, layout)
+    place(terrain, [p for p in layout["placements"] if p is not lair], KINDS, turns=TURNS, shapes=SHAPES, little=("flowers", "scree"), skip=BUILT)
 
 
 def build(layout):

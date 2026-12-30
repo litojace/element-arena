@@ -1,7 +1,7 @@
 """Paints over one rendered layer of a trail: the painter's light, haze that
 grows with distance, the thin warm pen, the sky, soft clouds and paper.
 
-  python paint.py <work folder> ground|far   ->  <work>/<layer>.png
+  python paint.py <work folder> ground|far[-before]   ->  <work>/<layer>.png
 
 Reads what model.py left in the work folder. Widths are in painting units, so
 a small test picture and the full one look the same.
@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-from kinds import GRASS, GROUND, LANDS, PAVING, SOFT, THING
+from kinds import GRASS, GROUND, LAMP, PAVING, SOFT, THING, WATER
 from noise import fbm, mix, rgb, smooth, to_screen
 
 F = np.float32
@@ -35,6 +35,11 @@ class Air:
     lift: str
     warm: str
     pen: float = 1.0  # how heavy the pen is: lighter on what is far
+    sun: tuple = (0.34, 0.22, 0.04)    # what the light adds where it falls
+    shade: tuple = (0.03, 0.01, 0.07)  # and where it doesn't
+    rich: float = 1.05                 # how rich the colours are
+    bloom: float = 0.0                 # how far lamps shine into the air
+    melt: tuple = ()  # the rows over which the ground's far edge melts away
 
 
 @dataclass(frozen=True)
@@ -46,6 +51,8 @@ class Sky:
     glow: str
     glow_at: tuple
     cloud: tuple
+    veil: str = "#ffffff"
+    stars: int = 0  # how many
 
 
 class Layer:
@@ -100,13 +107,13 @@ def pen(layer, weight):
         nearer = np.where(jump < 0, layer.kind[a], layer.kind[b])
         further = np.where(jump < 0, layer.kind[b], layer.kind[a])
         other = np.abs(layer.ident[a] - layer.ident[b]) > 1e-4
-        thing = np.isin(nearer, (THING, PAVING)) & (further != GRASS)
+        thing = np.isin(nearer, (THING, LAMP, PAVING)) & (further != GRASS)
         bend = 1 - (layer.normal[a] * layer.normal[b]).sum(-1)
         put = lambda m, on: m[a].__ior__(on)
-        put(outline, thing & (nearer == THING) & other & (np.abs(jump) > 0.05))
+        put(outline, thing & (nearer != PAVING) & other & (np.abs(jump) > 0.05))
         put(inner, thing & (np.abs(jump) > np.where(nearer == PAVING, 0.03, 0.055)))
         put(fold, thing & (bend > 0.6) & ~other)
-        put(crest, (nearer == GROUND) & (further != GRASS) & (np.abs(jump) > 0.6))
+        put(crest, (nearer == GROUND) & ~np.isin(further, (GRASS, WATER)) & (np.abs(jump) > 0.6))
     inner &= ~outline
     s = lambda mask, width: np.clip(width * weight * layer.scale / 2 + 0.6 - nd.distance_transform_edt(~mask), 0, 1).astype(F) if mask.any() else np.zeros((h, w), F)
     # a hand presses harder here and lighter there
@@ -120,14 +127,33 @@ def light(layer, air):
     the shade."""
     img = layer.colour
     lum = img.mean(-1, keepdims=True)
-    img = lum + (img - lum) * 1.05
+    img = lum + (img - lum) * air.rich
     n = layer.normal
     sun = layer.blur(np.clip(-n[..., 0] * 0.62 - n[..., 1] * 0.12 + n[..., 2] * 0.55, -1, 1), 0.8)[..., None]
-    img = img * (1 + np.clip(sun - 0.35, 0, 1) * np.array([0.34, 0.22, 0.04], F)) + np.clip(0.2 - sun, 0, 1) * np.array([0.03, 0.01, 0.07], F)
+    img = img * (1 + np.clip(sun - 0.35, 0, 1) * np.array(air.sun, F)) + np.clip(0.2 - sun, 0, 1) * np.array(air.shade, F)
     img = img * mix(np.ones(3, F), rgb(air.warm), 0.7) + rgb(air.lift) * 0.6
     # deep shade never goes to black: it takes the sky's lilac
     dark = smooth(0.34, 0.0, img.mean(-1))
     return np.clip(mix(img, img * 0.72 + rgb("#5b4660") * 0.28, dark), 0, 1)
+
+
+def bloom(layer, air, img):
+    """What shines spreads into the air round it: a tight halo and a wide one."""
+    if not air.bloom:
+        return img
+    lit = layer.colour * ((layer.kind == LAMP) * smooth(0.80, 1.0, layer.colour.max(-1)))[..., None]
+    halo = sum(np.dstack([layer.blur(lit[..., i], units) for i in range(3)]) * k for units, k in ((3.5, 0.55), (14, 0.9), (42, 1.5)))
+    return 1 - (1 - img) * (1 - np.clip(halo * air.bloom, 0, 0.9))
+
+
+def melted(layer, air, alpha):
+    """The ground's far edge, gone where it meets the far picture's own sea."""
+    if not air.melt:
+        return alpha
+    rows = np.arange(layer.shape[0], dtype=F)[:, None] / layer.scale + layer.meta["window"][2]
+    wander = (layer.cloudy(90, 97, 3) - 0.5) * 14
+    soft = np.isin(layer.kind, (GROUND, WATER))
+    return np.where(soft, alpha * smooth(air.melt[0], air.melt[1], rows + wander), alpha)
 
 
 def haze(layer, air, camera):
@@ -158,10 +184,24 @@ def paint_sky(layer, sky):
     img = np.stack([np.interp(down, at, [rgb(c)[i] for c in sky.colours]) for i in range(3)], -1).astype(F)
     # long thin veils of cloud, high up
     veil = fbm((h, w), (h / layer.scale / 26, w / layer.scale / 420), 93, 5)
-    img = mix(img, np.ones(3, F), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * 0.38)
+    img = mix(img, rgb(sky.veil), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * 0.38)
+    if sky.stars:
+        img = paint_stars(layer, sky, img, rows, cols)
     gx, gy, reach = sky.glow_at
     d = np.hypot((cols[None] - gx) / 1.6, rows[:, None] - gy) / reach
     return mix(img, rgb(sky.glow), np.exp(-(d ** 2) * 2.2) * 0.75)
+
+
+def paint_stars(layer, sky, img, rows, cols):
+    """Stars: most of them faint, fewer toward the horizon."""
+    r = np.random.default_rng(94)
+    out = np.zeros(layer.shape, F)
+    x, y = r.uniform(cols[0], cols[-1], sky.stars), sky.bottom * r.random(sky.stars) ** 1.4 * 0.9
+    for px, py, size in zip(x, y, 0.35 + 0.9 * r.random(sky.stars) ** 5):
+        at = (int((px - cols[0]) * layer.scale), int((py - rows[0]) * layer.scale))
+        cv2.circle(out, at, max(1, round(size * layer.scale)), float(0.35 + 0.65 * size), -1, cv2.LINE_AA)
+    out = np.clip(layer.blur(out, 0.35) + layer.blur(out, 2.2) * 0.8, 0, 1)
+    return mix(img, rgb("#fff6dc"), out)
 
 
 def paint_clouds(layer, sky, img):
@@ -183,17 +223,19 @@ def paint_clouds(layer, sky, img):
 # ------------------------------------------------------------------- done
 def main(work, name):
     layer = Layer(work, name)
-    land = importlib.import_module(LANDS[layer.meta["chapter"]] + ".air")
-    air, camera = land.AIR[layer.meta["layer"]], land.CAMERAS[layer.meta["layer"]]
+    land = importlib.import_module(layer.meta["land"] + ".air")
+    which, before = layer.meta["layer"], layer.meta.get("before", False)
+    turned = lambda table, key: table.get(key + "-before", table[key]) if before else table[key]
+    air, camera, sky = turned(land.AIR, which), land.CAMERAS[which], turned(land.SKY, "sky")
     away = haze(layer, air, camera)
     img = mix(light(layer, air), rgb(air.haze), away)
     ink = pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
     solid = layer.alpha * layer.blur((layer.kind != SOFT).astype(F), 0.2)
-    if layer.meta["layer"] == "far":
-        img = mix(paint_clouds(layer, land.SKY, paint_sky(layer, land.SKY)), img, solid)
-        out = finish(layer, img, ink)
+    if which == "far":
+        img = mix(paint_clouds(layer, sky, paint_sky(layer, sky)), img, solid)
+        out = finish(layer, bloom(layer, air, img), ink)
     else:
-        out = np.dstack([finish(layer, img, ink), np.maximum(solid, ink)])
+        out = np.dstack([finish(layer, bloom(layer, air, img), ink), melted(layer, air, np.maximum(solid, ink))])
     Image.fromarray((out * 255 + 0.5).astype(np.uint8)).save(os.path.join(work, name + ".png"))
 
 

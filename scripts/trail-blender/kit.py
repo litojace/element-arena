@@ -161,6 +161,16 @@ def painted(name, col, *, second=None, rough=0.85, metal=0.0, glow=0.0, mottle=0
     return m
 
 
+def hue(col, **how):
+    """`painted` without a name of its own: the same colour and make are the
+    same material."""
+    return painted(f"{col} {sorted(how.items())}", col, **how)
+
+
+def timber(col, dark="#4f3524", **how):
+    return hue(col, second=dark, wood=True, **{"mottle": 0.12, "bump": 0.5, "worn": 0.4, **how})
+
+
 def tinted(name, *, rough=0.95, through=0.0):
     """A material that takes each corner's own colour (`tint`): grass, leaves."""
     if name in MATERIALS:

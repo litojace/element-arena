@@ -5,8 +5,8 @@
 A whole layer would be one very big picture that a phone has to keep decoded;
 in pieces it keeps only those in view. Rows where a layer has nothing (over
 the near hills, under the far land) are left out. Writes
-trail-<chapter>-<layer>-<n>.webp and pieces.json: where each lies, in percent
-of the layer.
+trail-<chapter>-<layer>[-before]-<n>.webp and pieces.json: where each lies, in
+percent of the layer.
 """
 import glob
 import json
@@ -19,6 +19,8 @@ from PIL import Image
 # Pieces across, and how far each runs under the next (px): no seam shows
 # where the browser rounds.
 ACROSS = {"far": 2, "ground": 3}
+LAYERS = ("far", "ground")
+BEFORE = "-before"  # what trail-turns.ts names the pictures from before
 UNDER = 4
 QUALITY = 86
 
@@ -39,8 +41,8 @@ def check(far, far_meta, ground, ground_meta):
 
 
 def cut(image, meta, height, out):
-    name = f"trail-{meta['chapter']}-{meta['layer']}"
-    for old in glob.glob(os.path.join(out, name + "*.webp")):
+    name = f"trail-{meta['chapter']}-{meta['layer']}{BEFORE if meta.get('before') else ''}"
+    for old in glob.glob(os.path.join(out, name + "-[0-9].webp")) + glob.glob(os.path.join(out, name + ".webp")):
         os.remove(old)
     n, w = ACROSS[meta["layer"]], image.width
     _, wide, top, bottom = meta["window"]
@@ -58,8 +60,10 @@ def cut(image, meta, height, out):
 def main(work, out):
     with open(os.path.join(work, "layout.json")) as f:
         height = json.load(f)["height"]
-    layers = {layer: read(work, layer) for layer in ("far", "ground")}
-    check(*layers["far"], *layers["ground"])
+    names = [n for layer in LAYERS for n in (layer, layer + BEFORE) if os.path.exists(os.path.join(work, n + ".png"))]
+    layers = {name: read(work, name) for name in names}
+    for when in ("", BEFORE):
+        check(*layers.get("far" + when, layers["far"]), *layers.get("ground" + when, layers["ground"]))
     path = os.path.join(out, "pieces.json")
     known = {}
     if os.path.exists(path):

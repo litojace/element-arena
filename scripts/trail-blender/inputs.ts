@@ -1,10 +1,11 @@
-// What a modeled trail's pictures are made from: the shared Blender scripts,
-// its land's own folder and the layout's numbers. make.mts writes their hash
-// beside the pictures; tests/unit/story-trail-modeled.test.ts fails when any
-// has changed since, so the trail never ships pictures of an older model.
+// What a modeled trail's pictures are made from: the Blender scripts its land
+// uses, the land's own folder and the layout's numbers. make.mts writes their
+// hash beside the pictures; tests/unit/story-trail-modeled.test.ts fails when
+// any has changed since, so the trail never ships pictures of an older model.
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { BEFORE } from "../../apps/client/src/story/world/trail/trail-turns";
 import { hashOf } from "../paint-inputs.mjs";
 import { layoutOf } from "./layout";
 
@@ -12,20 +13,57 @@ const HERE = "scripts/trail-blender/";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 export const PAINTED_DIR = ROOT + "apps/client/src/story/world/trail/painted/";
 
-/** The folder each modeled chapter's land is built in (kinds.py LANDS). */
-export const LAND_OF: Readonly<Record<string, string>> = { c1: "vale" };
+/** The folder each modeled chapter's land is built in (make.mts passes it on). */
+export const LAND_OF: Readonly<Record<string, string>> = {
+  c1: "vale",
+  c2: "shallows",
+};
 
-/** The scripts a chapter is modeled by, relative to the repository. */
+/** The layers that look otherwise until the chapter's place turns
+ *  (trail-turns.ts): those its canvas painter gives a `before`. */
+const TURNING: Readonly<Record<string, readonly string[]>> = {
+  c2: ["ground"],
+  c3: ["ground"],
+  c5: ["far", "ground"],
+  c6: ["ground"],
+  finale: ["far", "ground"],
+};
+
+/** The scripts that make every land's pictures. */
+const MAKERS = ["model.py", "paint.py", "cut.py"];
+
+/** The layers a chapter shows, those from before its turn included. */
+export function layersOf(chapter: string): string[] {
+  const before = TURNING[chapter] ?? [];
+  return ["far", "ground"].flatMap((layer) =>
+    before.includes(layer) ? [layer, layer + BEFORE] : [layer],
+  );
+}
+
+/** The shared scripts a script imports, by file name. */
+function imported(file: string): string[] {
+  const text = readFileSync(ROOT + HERE + file, "utf8");
+  return [...text.matchAll(/^\s*(?:from (\w+) import|import (\w+))/gm)]
+    .map((m) => `${m[1] ?? m[2]}.py`)
+    .filter((f) => existsSync(ROOT + HERE + f));
+}
+
+/** The scripts a chapter is modeled by, relative to the repository: its own
+ *  land's and the shared ones they reach. A script only another land uses
+ *  doesn't make this one's pictures old. */
 export function modelFiles(chapter: string): string[] {
   const land = LAND_OF[chapter];
   if (!land)
     throw new Error(`trail-blender: chapter "${chapter}" has no modeled land`);
-  return ["", `${land}/`].flatMap((dir) =>
-    readdirSync(ROOT + HERE + dir)
+  const files = new Set([
+    ...MAKERS,
+    ...readdirSync(ROOT + HERE + land)
       .filter((f) => f.endsWith(".py"))
-      .sort()
-      .map((f) => HERE + dir + f),
-  );
+      .map((f) => `${land}/${f}`),
+  ]);
+  // A Set hands out what is added while it is walked.
+  for (const file of files) imported(file).forEach((f) => files.add(f));
+  return [...files].sort().map((f) => HERE + f);
 }
 
 export const modelHash = (chapter: string): string =>

@@ -2,21 +2,30 @@
 // and lit in Blender, painted over, and cut into the pieces the game shows
 // (docs/story-trail.md, "Modeled in Blender").
 //
-//   PYTHON=<venv>/bin/python npx tsx scripts/trail-blender/make.mts c1 [ground|far]
+//   PYTHON=<venv>/bin/python npx tsx scripts/trail-blender/make.mts c1 [layer]
 //
 // The Python needs `bpy numpy scipy pillow opencv-python-headless` (Python
 // 3.13, the one bpy 5.3 is built for). About 20 minutes on 4 cores. With one
-// layer named only that one is rendered again; the other is taken from the
-// work folder, where the last run left it.
+// layer named (far, far-before, ground, ground-before) only that one is
+// rendered again; the others are taken from the work folder, where the last
+// run left them.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { HASHES, PAINTED_DIR, madeWith, modelHash } from "./inputs";
+import {
+  HASHES,
+  LAND_OF,
+  PAINTED_DIR,
+  layersOf,
+  madeWith,
+  modelHash,
+} from "./inputs";
 import { layoutOf } from "./layout";
+import { BEFORE } from "../../apps/client/src/story/world/trail/trail-turns";
 
 const [chapter, only] = process.argv.slice(2);
-if (!chapter) throw new Error("make.mts <chapter> [ground|far]");
+if (!chapter) throw new Error("make.mts <chapter> [layer]");
 const work = process.env.WORK ?? `${tmpdir()}/trail-blender-${chapter}`;
 const hash = modelHash(chapter);
 
@@ -28,10 +37,20 @@ const python = (script: string, ...args: string[]) =>
   );
 
 mkdirSync(work, { recursive: true });
-writeFileSync(`${work}/layout.json`, JSON.stringify(layoutOf(chapter)));
-for (const layer of ["far", "ground"]) {
+writeFileSync(
+  `${work}/layout.json`,
+  JSON.stringify({ ...layoutOf(chapter), land: LAND_OF[chapter] }),
+);
+for (const layer of layersOf(chapter)) {
   if (only && only !== layer && existsSync(`${work}/${layer}.png`)) continue;
-  python("model.py", work, "--layer", layer);
+  const own = layer.replace(BEFORE, "");
+  python(
+    "model.py",
+    work,
+    "--layer",
+    own,
+    ...(own === layer ? [] : ["--before"]),
+  );
   python("paint.py", work, layer);
 }
 python("cut.py", work, PAINTED_DIR);

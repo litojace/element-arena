@@ -1,12 +1,16 @@
 """Renders one layer of a trail in Blender: the light, and what the pen needs.
 
-  python model.py <work folder> --layer ground|far [--scale 1.525]
+  python model.py <work folder> --layer ground|far [--before] [--scale 1.525]
                   [--samples 64] [--window x0,x1,row0,row1]
 
-Reads <work>/layout.json (layout.ts) and builds the chapter's land with its
-own package (LANDS). Leaves <work>/<layer>-*.npy for paint.py: `light` (the
+Reads <work>/layout.json (make.mts) and builds the chapter's land with its
+own package, the folder `land` names. Leaves <work>/<layer>-*.npy for paint.py: `light` (the
 picture, linear, with alpha), `normal`, `ids` (object, depth, kind) and
 `meta.json` (which window of the picture this is, and at what scale).
+
+With --before the land is built as it looks until its story turns it
+(trail-turns.ts): layout["before"] tells it, and the files are named
+<layer>-before-*.
 
 A window is in painting units: a small one is a quick look at one place.
 """
@@ -24,7 +28,6 @@ from mathutils import Vector
 
 import kit
 from camera import UNIT
-from kinds import LANDS
 
 # How far back the camera stands from what it looks at.
 BACK = 120.0
@@ -126,6 +129,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
     a.add_argument("--layer", choices=("ground", "far"), required=True)
+    a.add_argument("--before", action="store_true")
     a.add_argument("--scale", type=float, default=1.525)
     a.add_argument("--samples", type=int, default=64)
     a.add_argument("--window", default="")
@@ -134,22 +138,21 @@ def main():
     began = time.time()
     with open(os.path.join(o.work, "layout.json")) as f:
         layout = json.load(f)
-    if layout["chapter"] not in LANDS:
-        raise SystemExit(f"model.py: no land is modeled for {layout['chapter']} (LANDS)")
+    layout["before"] = o.before
     kit.start()
-    land = importlib.import_module(LANDS[layout["chapter"]] + "." + o.layer)
+    land = importlib.import_module(layout["land"] + "." + o.layer)
     camera, window = land.build(layout)
     if o.window:
         window = tuple(float(v) for v in o.window.split(","))
     print(f"built {o.layer} in {time.time() - began:.0f} s", flush=True)
-    stem = os.path.join(o.work, o.name or o.layer)
+    stem = os.path.join(o.work, o.name or o.layer + ("-before" if o.before else ""))
     look(camera, window, o.scale)
     engine(o.samples)
     np.save(stem + "-light.npy", shot(stem + "-tmp", "RGBA").astype(np.float16))
     print(f"lit at {time.time() - began:.0f} s", flush=True)
     passes(stem)
     with open(stem + "-meta.json", "w") as f:
-        json.dump(dict(layer=o.layer, window=window, scale=o.scale, back=BACK, chapter=layout["chapter"]), f)
+        json.dump(dict(layer=o.layer, before=o.before, window=window, scale=o.scale, back=BACK, chapter=layout["chapter"], land=layout["land"]), f)
     print(f"done in {time.time() - began:.0f} s", flush=True)
 
 
