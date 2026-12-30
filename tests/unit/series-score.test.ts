@@ -11,6 +11,7 @@ import {
 import {
   FIRST_PUSH,
   inOrder,
+  KITCHEN,
   SECOND_PUSH,
 } from "../../scripts/series/sound/score/marks";
 import { hertz } from "../../scripts/series/sound/score/notes";
@@ -90,11 +91,16 @@ test("a moment that is missing or out of order is named", () => {
 test.each(Object.keys(SCORED_PIECES))(
   "%s plays to other times of the picture too",
   (name) => {
-    const names = name.includes("first") ? FIRST_PUSH : SECOND_PUSH,
+    const names = name.includes("kitchen")
+        ? KITCHEN
+        : name.includes("first")
+          ? FIRST_PUSH
+          : SECOND_PUSH,
       every = 0.6,
       evenly = Object.fromEntries(names.map((it, i) => [it, i * every])),
       // (The breath before the bang is always a short one.)
-      marks = { ...evenly, hush: evenly.bursts - 0.25 },
+      marks =
+        "bursts" in evenly ? { ...evenly, hush: evenly.bursts - 0.25 } : evenly,
       { sound, other } = SCORED_PIECES[name]({
         ...{ seconds: names.length * every, stops: true, marks },
       });
@@ -126,3 +132,15 @@ test("the overtones are gone under every word, and back after it", () => {
   ]);
   expect([0.5, 1, 1.5, 2.9, 3.5].map(room)).toEqual([1, 0, 0, 0, 1]);
 });
+
+test.each(["caper-kitchen", "fuse-kitchen"])(
+  "%s is dead when the music has to be",
+  (name) => {
+    const marks = Object.fromEntries(KITCHEN.map((it, i) => [it, i * 0.8])),
+      { sound } = SCORED_PIECES[name]({
+        ...{ seconds: marks.dead + 1, stops: true, marks },
+      }),
+      last = sound.slice(samples(marks.dead + 0.6));
+    expect(power(last)).toBeLessThan(-60);
+  },
+);

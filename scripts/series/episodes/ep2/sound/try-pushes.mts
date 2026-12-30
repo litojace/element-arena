@@ -1,5 +1,6 @@
 /**
- * Shots 23 to 37 with one of the scores under them, or as they are today:
+ * Shots 23 to 37, or from another shot on (`--from 13`), with one of the scores
+ * under them, or as they are today:
  *   npx tsx scripts/series/episodes/ep2/sound/try-pushes.mts <folder> [today | caper | fuse]…
  * writes <folder>/<name>/sound.wav and its stems. With frames that draw-cut.mts
  * drew of them, `--frames <its folder>` makes <folder>/<name>.mp4 too.
@@ -15,27 +16,31 @@ import { speakerFrom } from "../../../sound/takes";
 import { writeWav } from "../../../sound/wav";
 import { soundOf } from "../../sound-of";
 import { theShot } from "../plan/timed";
-import { pushesAs, type Direction } from "./pushes";
+import { kitchenAs, pushesAs, type Direction } from "./pushes";
 import { filmTry } from "./try-film";
 import { EPISODE_2 } from "./script";
 import { underScore } from "./under-the-score";
 
-/** From "...Angry butter." until the door is shut. */
-const SHOWS = { first: 23, last: 37 } as const;
-const last = theShot(SHOWS.last),
-  STRETCH = { from: theShot(SHOWS.first).at, to: last.at + last.lasts };
 const TODAY = "today";
 const directions: readonly Direction[] = ["caper", "fuse"];
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { frames: { type: "string" } },
+  options: {
+    frames: { type: "string" },
+    from: { type: "string", default: "23" },
+    to: { type: "string", default: "37" },
+  },
 });
+/** From "...Angry butter." until the door is shut, if nothing else is asked. */
+const SHOWS = { first: Number(values.from), last: Number(values.to) },
+  last = theShot(SHOWS.last),
+  STRETCH = { from: theShot(SHOWS.first).at, to: last.at + last.lasts };
 const [folder, ...asked] = positionals;
 if (!folder) throw new Error("Say the folder to write to");
 
 /** The film with these cues for its chase. */
 function scoredBy(direction: Direction): SceneScript {
-  const cues = pushesAs(direction),
+  const cues = [kitchenAs(direction), ...pushesAs(direction)],
     isChase = ({ from, to }: { from: number; to: number }) =>
       cues.some((it) => from < it.to && to > it.from);
   return {

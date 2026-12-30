@@ -1,8 +1,12 @@
-/** The two pushes to the oven, shots 24 to 27 and 30 to 37, as cues for a
- *  score: every moment of the picture it is written to, on the film's clock. */
+/** The cooking show, shots 13 to 20, and the two pushes to the oven, 24 to 27
+ *  and 30 to 37, as cues for a score: every moment of the picture it is written to, on the film's clock. */
 import type { MusicCue } from "../../../engine/scene";
 import { fromDb } from "../../../sound/dsp";
-import type { FirstPush, SecondPush } from "../../../sound/score/marks";
+import type {
+  FirstPush,
+  Kitchen,
+  SecondPush,
+} from "../../../sound/score/marks";
 import { takeOf } from "../../../engine/speech";
 import { linesIn } from "../film/lines";
 import type { Moment } from "../plan/sounds";
@@ -34,6 +38,19 @@ const WORDS = SHOTS.flatMap((shot) =>
 /** No sound at all before a bang, in seconds. */
 const BREATH = 0.25;
 
+const kitchen: Kitchen = onTheClock({
+  enters: [13, 0.8],
+  shouts: [14, 0],
+  delivers: [15, 0],
+  points: [16, 0],
+  setsDown: [17, 0],
+  counts: [18, 0],
+  oven: [18, 1.2],
+  um: [19, 0],
+  baking: [20, 0],
+  // (Just before "BAKING!" is over.)
+  dead: [20, 3.05],
+});
 const firstPush: FirstPush = onTheClock({
   grabs: [24, 0.12],
   lunges: [25, 0],
@@ -70,10 +87,17 @@ const secondPush: SecondPush = {
 };
 /** Beside the other pieces that are played "under": these are what the scene
  *  runs on. */
-const LOUD = fromDb(2);
+const LOUD = fromDb(2),
+  /** So that the race has somewhere to go. */
+  KIND = fromDb(-4);
 /** How long the last hit rings before the cue is over. */
 const RINGS = 0.75;
 export type Direction = "caper" | "fuse";
+export const kitchenAs = (direction: Direction): MusicCue => ({
+  ...{ piece: `${direction}-kitchen`, marks: kitchen, words: WORDS },
+  ...{ stops: true, loud: KIND },
+  ...{ from: kitchen.enters - 0.02, to: kitchen.dead + RINGS },
+});
 export const pushesAs = (direction: Direction): MusicCue[] => [
   {
     ...{

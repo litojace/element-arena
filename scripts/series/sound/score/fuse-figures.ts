@@ -10,6 +10,8 @@ export const SEATS: Seats = {
   bigDrum: { pan: 0, db: -9 },
   kettledrum: { pan: 0.15, db: -8 },
   shortBow: { pan: -0.3, db: -4 },
+  lowPluck: { pan: -0.3, db: 1 },
+  highPluck: { pan: 0.4, db: -4 },
   longBow: { pan: -0.4, db: -9 },
   tremble: { pan: 0.35, db: -9 },
   horns: { pan: 0.2, db: -4 },
@@ -24,6 +26,7 @@ const OVERTONES: ForPhones["db"] = {
   kettledrum: 4,
   tuba: 0,
   shortBow: 0,
+  lowPluck: 0,
 };
 export const forPhones = (words: readonly Stretch[]): ForPhones => ({
   db: OVERTONES,
@@ -41,24 +44,39 @@ interface Chops {
   to: number;
   /** A half step up every so many strokes. */
   climbsEvery?: number;
+  /** Bowed in the race, plucked in the kitchen. */
+  who?: "shortBow" | "lowPluck";
+  /** A stroke every so many beats; four a beat if it says nothing. */
+  every?: number;
+  /** Which stroke of the figure it goes on with. */
+  starts?: number;
 }
-/** Four strokes a beat. */
+/** The low strings' figure. */
 export function chops(
   o: Orchestra,
   bars: Bars,
-  { low, from, to, climbsEvery }: Chops,
+  {
+    low,
+    from,
+    to,
+    climbsEvery,
+    who = "shortBow",
+    every = 0.25,
+    starts = 0,
+  }: Chops,
 ) {
-  const strokes = beatsIn(bars, 0.25);
+  const strokes = beatsIn(bars, every);
   strokes.forEach((beat, i) =>
-    o.play("shortBow", {
+    o.play(who, {
       at: timeOf(bars, beat),
       high:
         low +
-        RUBS[i % RUBS.length] +
+        RUBS[(starts + i) % RUBS.length] +
         (climbsEvery ? Math.floor(i / climbsEvery) : 0),
-      for: beatOf(bars) * 0.13,
+      for: beatOf(bars) * every * (who === "shortBow" ? 0.52 : 0.95),
       loud:
-        LEANS[i % LEANS.length] * (from + ((to - from) * i) / strokes.length),
+        LEANS[(starts + i) % LEANS.length] *
+        (from + ((to - from) * i) / strokes.length),
     }),
   );
 }

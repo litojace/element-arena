@@ -1,6 +1,6 @@
 /**
  * What try-pushes.mts wrote, measured, as nobody here can listen:
- *   npx tsx scripts/series/episodes/ep2/sound/measure-pushes.mts <folder>/<name>
+ *   npx tsx scripts/series/episodes/ep2/sound/measure-pushes.mts <folder>/<name> [first shot] [last shot]
  * Tells for each shot how loud voice, music and effects are and how many notes
  * start in a second; under every spoken phrase how far the music is below the
  * voice where words live; whether a hit falls on each hit of the picture; and
@@ -15,10 +15,10 @@ import type { Stem, Stereo } from "../../../sound/mix";
 import { readWav } from "../../../sound/wav";
 import { labelOf } from "../plan/shots";
 import { theShot, timedShots } from "../plan/timed";
-import { pushesAs } from "./pushes";
+import { kitchenAs, pushesAs } from "./pushes";
 import { EPISODE_2 } from "./script";
 
-const [work] = process.argv.slice(2);
+const [work, firstShot = "23", lastShot = "37"] = process.argv.slice(2);
 if (!work) throw new Error("Say a folder try-pushes.mts wrote to");
 /** Where words live, in Hz; there the music stays so far under them, in dB. */
 const WORDS = { from: 300, to: 3000 } as const,
@@ -30,7 +30,8 @@ const OFF_BY = 0.042;
 const NOTHING = -38,
   LAST_ECHO = -26;
 
-const starts = theShot(23).at,
+const starts = theShot(Number(firstShot)).at,
+  ends = theShot(Number(lastShot)).at + theShot(Number(lastShot)).lasts,
   scored = basename(work) !== "today",
   stem = (name: Stem) => readWav(join(work, `stem-${name}.wav`));
 const music = stem("music"),
@@ -71,13 +72,17 @@ function startsOf([left, right]: Stereo) {
 }
 const notes = startsOf(music);
 const wrong: string[] = [];
+/** What of the score is in this stretch (its moments are the same in both). */
+const cues = [kitchenAs("caper"), ...pushesAs("caper")].filter(
+  ({ from }) => from >= starts && from < ends,
+);
 const most = (list: readonly { db: number }[]) => {
   const top = Math.max(...list.map(({ db }) => db));
   return (top < -60 ? "·" : top.toFixed(0)).padStart(6);
 };
 console.log("shot  voice music sounds beds  music's mean  notes/s");
 for (const { number, at, lasts } of timedShots()) {
-  if (number < 23 || number > 37) continue;
+  if (at < starts || at >= ends) continue;
   const own = ({ t }: { t: number }) =>
     t >= at - starts && t < at - starts + lasts - 0.05;
   const mean = together(loud.music.filter(own));
@@ -103,7 +108,7 @@ const [said, played, rest] = [
 console.log("under words, 300 to 3000 Hz, beside that voice:");
 for (const line of EPISODE_2.lines) {
   const from = line.at - starts;
-  if (from < 0 || line.at > theShot(38).at) continue;
+  if (from < 0 || line.at > ends) continue;
   const phrases = takeOf(line).phrases,
     within = ({ t }: { t: number }) =>
       phrases.some(([a, b]) => t >= from + a && t + 0.05 < from + b),
@@ -121,9 +126,11 @@ for (const line of EPISODE_2.lines) {
 }
 if (scored) {
   /** These are no hits: a player comes in, or all fall silent. */
-  const quiet = new Set(["hush", "whichOne", "leaves", "harder", "tooLate"]);
+  const quiet = new Set([
+    ...["hush", "whichOne", "leaves", "harder", "tooLate", "dead"],
+  ]);
   console.log("hits of the picture, and how far off the music's are (ms):");
-  for (const { marks } of pushesAs("caper"))
+  for (const { marks } of cues)
     console.log(
       "  " +
         Object.entries(marks!)
@@ -138,17 +145,45 @@ if (scored) {
           })
           .join(", "),
     );
-  const [first, second] = pushesAs("caper").map(({ marks }) => marks!);
+  const moment = Object.fromEntries(
+      cues.map(({ piece, marks }) => [piece, marks!]),
+    ),
+    kitchen = moment["caper-kitchen"],
+    first = moment["caper-first-push"],
+    second = moment["caper-second-push"];
   const still = [
-    ["the breath before the flour", first.hush + 0.1, first.bursts, LAST_ECHO],
-    ["Which one?", second.whichOne + 0.5, second.heels, NOTHING],
-    [
-      "the breath before the blast",
-      second.hush + 0.1,
-      second.bursts,
-      LAST_ECHO,
-    ],
-  ] as const;
+    ...(kitchen
+      ? [
+          [
+            'after "BAKING!"',
+            kitchen.dead + 0.6,
+            theShot(24).at,
+            NOTHING,
+          ] as const,
+        ]
+      : []),
+    ...(first
+      ? [
+          [
+            "the breath before the flour",
+            first.hush + 0.1,
+            first.bursts,
+            LAST_ECHO,
+          ] as const,
+        ]
+      : []),
+    ...(second
+      ? [
+          ["Which one?", second.whichOne + 0.5, second.heels, NOTHING] as const,
+          [
+            "the breath before the blast",
+            second.hush + 0.1,
+            second.bursts,
+            LAST_ECHO,
+          ] as const,
+        ]
+      : []),
+  ];
   for (const [what, from, to, limit] of still) {
     const list = loud.music.filter(
         ({ t }) => t >= from - starts && t + 0.1 <= to - starts + 1e-3,

@@ -4,6 +4,18 @@
 import type { Stretch } from "../../engine/scene";
 
 /** Every danger comes with one of these; the score never counts seconds. */
+export const KITCHEN = [
+  "enters", // Cindrake marches out from behind the cake
+  "shouts", // "You're LATE!"
+  "delivers", // Voltkit
+  "points", // Cindrake, with the spoon
+  "setsDown", // the box; nobody speaks
+  "counts", // Pyranda's paw, down the row of doors
+  "oven", // the last of them
+  "um", // Pyranda has understood
+  "baking", // Cindrake hasn't
+  "dead", // nothing is played any more
+] as const;
 export const FIRST_PUSH = [
   "grabs", // Cindrake has the box, and is off
   "lunges", // Voltkit after it
@@ -36,6 +48,7 @@ export const SECOND_PUSH = [
 export type Marks<Name extends string = string> = Readonly<
   Record<Name, number>
 >;
+export type Kitchen = Marks<(typeof KITCHEN)[number]>;
 export type FirstPush = Marks<(typeof FIRST_PUSH)[number]>;
 export type SecondPush = Marks<(typeof SECOND_PUSH)[number]>;
 

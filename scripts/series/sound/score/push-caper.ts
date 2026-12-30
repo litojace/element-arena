@@ -8,8 +8,6 @@ import type { Stereo } from "../mix";
 import { KNOCK_RHYTHM, NOTES } from "../tune";
 import { barsAt, beatsIn, timeOf } from "./beats";
 import {
-  ANSWERS,
-  ASKS,
   bassWalks,
   brushes,
   chordsBetween,
@@ -19,6 +17,7 @@ import {
   tuneOf,
   walkOf,
 } from "./caper-figures";
+import { ANSWERS, ASKS } from "./melody";
 import { silencesOf, type FirstPush, type SecondPush } from "./marks";
 import { orchestraOn, type Orchestra } from "./orchestra";
 import { theStage } from "./stage";

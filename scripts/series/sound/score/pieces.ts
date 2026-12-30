@@ -5,7 +5,9 @@ import { fromDb, RATE } from "../dsp";
 import { onPhone, together, windows } from "../heard";
 import type { Stereo } from "../mix";
 import type { Played, Time } from "../tune";
-import { FIRST_PUSH, inOrder, SECOND_PUSH, type Marks } from "./marks";
+import { FIRST_PUSH, inOrder, KITCHEN, SECOND_PUSH, type Marks } from "./marks";
+import { kitchenCaper } from "./kitchen-caper";
+import { kitchenFuse } from "./kitchen-fuse";
 import { firstPushCaper, secondPushCaper } from "./push-caper";
 import { firstPushFuse, secondPushFuse } from "./push-fuse";
 
@@ -37,6 +39,8 @@ const scored =
   };
 
 export const SCORED_PIECES: Readonly<Record<string, (time: Time) => Played>> = {
+  "caper-kitchen": scored(KITCHEN, kitchenCaper),
+  "fuse-kitchen": scored(KITCHEN, kitchenFuse),
   "caper-first-push": scored(FIRST_PUSH, firstPushCaper),
   "caper-second-push": scored(SECOND_PUSH, secondPushCaper),
   "fuse-first-push": scored(FIRST_PUSH, firstPushFuse),

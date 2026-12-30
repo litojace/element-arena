@@ -1,7 +1,7 @@
 /** What the cartoon orchestra is made of, in the kitchen as in the race: its
  *  seats, the bass that walks, what is tapped and brushed, and the tune. */
-import { NOTES } from "../tune";
 import { beatOf, beatsIn, timeOf, type Bars } from "./beats";
+import { sung, type Sung } from "./melody";
 import type { Orchestra, Seats } from "./orchestra";
 
 export const SEATS: Seats = {
@@ -19,7 +19,9 @@ export const SEATS: Seats = {
 };
 /** The bass, a note a beat, in semitones about A3 as everything here: it steps
  *  down from home by half steps, and its last two lead back. */
-const WALKS_DOWN = [-12, -5, -12, -5, -14, -7, -15, -7, -16, -9, -17, -13];
+export const WALKS_DOWN = [
+  -12, -5, -12, -5, -14, -7, -15, -7, -16, -9, -17, -13,
+];
 const LEADS_HOME = [-17, -13] as const;
 export const walkOf = (beats: number) =>
   Array.from({ length: beats }, (_, beat) =>
@@ -69,15 +71,6 @@ export const brushes = (o: Orchestra, bars: Bars) =>
       loud: beat % 1 ? 1 : 0.45,
     })),
   );
-/** A melody in beats: when, how high, how long. */
-type Sung = readonly (readonly [beat: number, high: number, lasts: number])[];
-export const sung = (bars: Bars, melody: Sung, loud = 1) =>
-  melody
-    .filter(([beat]) => beat < bars.beats)
-    .map(([beat, high, lasts]) => ({
-      ...{ at: timeOf(bars, beat), high, loud },
-      for: lasts * beatOf(bars),
-    }));
 /** Reed below, plucked strings an octave over it. */
 export function tuneOf(o: Orchestra, bars: Bars, melody: Sung) {
   o.play("reed", sung(bars, melody));
@@ -106,24 +99,3 @@ export function hits(
     loud,
   );
 }
-
-/** The knocks' rhythm in beats: one, then two close together, then one. */
-const [FIRST, SECOND, THIRD, FOURTH] = [0, 1, 1.5, 2.5] as const;
-/** The series' four notes, and two that lead on. */
-export const ASKS: Sung = [
-  [FIRST, NOTES[0], 0.55],
-  [SECOND, NOTES[1], 0.3],
-  [THIRD, NOTES[2], 0.7],
-  [FOURTH, NOTES[3], 0.4],
-  [3, 5, 0.3],
-  [3.5, 6, 0.3],
-];
-/** The same a fourth higher, and it falls where the first one stood still. */
-export const ANSWERS: Sung = [
-  [FIRST, 12, 0.55],
-  [SECOND, 15, 0.3],
-  [THIRD, 14, 0.7],
-  [FOURTH, 8, 0.4],
-  [3, 7, 0.3],
-  [3.5, 8, 0.3],
-];
