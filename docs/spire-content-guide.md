@@ -72,6 +72,8 @@ Do not publish unfinished floors merely to preview their UI.
 
 ## Measure a climb, not a floor
 
+The goals, the method and which number to turn: [spire-climbs.md](spire-climbs.md).
+
 `scripts/balance/spire-climb.ts <level> <sizes> <climbs> [zones]` plays whole
 climbs with the bots, from a zone's first floor to its boss, with the second
 try and the cards. `SPIRE_CLIMB_PICKS=person` picks cards as a person would,
