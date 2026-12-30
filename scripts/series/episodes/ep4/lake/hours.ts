@@ -21,6 +21,8 @@ export interface Hour {
   rim?: Rim;
   /** Each lamp of the shore, 0 to 1. */
   lamps: readonly number[];
+  /** How bright the stars stand in clear ice; none without it. */
+  starsInIce?: number;
 }
 export const DUSK: Hour = {
   sky: ["#27407a", "#5474ab", "#93a7cf", "#e2c3c6"],
@@ -40,6 +42,12 @@ export const NIGHT: Hour = {
   rim: { color: "#d6ecff", much: 0.7 },
   fog: { color: "#253a62", from: -3.5, deep: 20, banks: 0.35 },
   lamps: [1, 1, 1],
+};
+/** The fog has lifted: stars above and in the ice (shot 42 on). */
+export const CLEAR_NIGHT: Hour = {
+  ...NIGHT,
+  fog: { ...NIGHT.fog, deep: 30, banks: 0 },
+  starsInIce: 0.75,
 };
 export const MORNING: Hour = {
   sky: ["#7fa6d6", "#a9c6e6", "#dbe4f0", "#ffdcc0"],

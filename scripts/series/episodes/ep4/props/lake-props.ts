@@ -5,6 +5,7 @@ import { paintChestnuts } from "../../../props/chestnuts";
 import { partyHat } from "../../ep3/cast/party-hat";
 import type { DrawsOn } from "../../ep3/cast/roof-actors";
 import { bagOnIce, bagUnderArm } from "./bag-under-arm";
+import { paintBobbleHat } from "./bobble-hat";
 import { HAT_SIZE, hatRests } from "./hat-rests";
 import { paintIceBlock } from "./ice-block";
 
@@ -26,7 +27,7 @@ const leftOff = <T extends Record<string, DrawsOn>>(worn: T): T =>
 
 /** `plain`: what they wear or hug is left off, to see the arms under it. */
 export async function createLakeProps({ plain = false } = {}) {
-  const [bag, hat] = await Promise.all([
+  const [bag, hat, bobbleHat] = await Promise.all([
     paintChestnuts(),
     rasterize(
       "birthday hat",
@@ -34,6 +35,7 @@ export async function createLakeProps({ plain = false } = {}) {
       { ...HAT },
       8,
     ),
+    paintBobbleHat(),
   ]);
   const worn = plain ? leftOff : <T>(it: T) => it;
   /** That hat where nobody wears it, in cm. */
@@ -51,6 +53,7 @@ export async function createLakeProps({ plain = false } = {}) {
       return (iceBlock ??= paintIceBlock());
     },
     hatArt,
+    bobbleHat,
     hat: worn({
       front: hatRests(hat, FROM_US),
       right: hatRests(hat, FROM_SIDE),

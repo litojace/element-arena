@@ -23,6 +23,20 @@ export interface Part {
   deep: readonly [number, number];
   dense: number;
 }
+/** Clear ice where the map has none: its middle and its half sizes, in units. */
+export interface Clearing {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+}
+/** How clear that is there, with a soft wet edge that wanders a little. */
+function clearedAt(x: number, y: number, { rx, ry, ...at }: Clearing) {
+  const off =
+    Math.hypot((x - at.x) / rx, (y - at.y) / ry) +
+    (fbm(x * 3, y * 3, 61, 3) - 0.5) * 0.22;
+  return smooth(clamp01((1.04 - off) * 9));
+}
 const smooth = (k: number) => k * k * (3 - 2 * k);
 /** How clear the ice is there: 0 white with frost, 1 black. */
 export function clearAt(x: number, y: number) {
@@ -55,8 +69,8 @@ interface Slow {
   /** Units inside the snow; over the ice below 0. */
   ashore: number;
 }
-const slowAt = (x: number, y: number): Slow => ({
-  clear: clearAt(x, y),
+const slowAt = (x: number, y: number, melted?: Clearing): Slow => ({
+  clear: Math.max(clearAt(x, y), melted ? clearedAt(x, y, melted) : 0),
   cloud: fbm(x * 1.3, y * 1.6, 27, 4),
   drift: fbm(x * 0.85 + y * 0.3, y * 1.25 - x * 0.15, 33, 5),
   ashore: shoreAt(y) - x + (fbm(x * 2.2, y * 2.2, 71, 3) - 0.5) * 0.24,
@@ -81,7 +95,7 @@ function snowColor({ ashore, drift, cloud }: Slow, grit: number): RGB {
   return mix(color, [255, 255, 255], Math.max(0, grit - 0.32) * 1.6);
 }
 const STEP = 4;
-export function paintGround({ across, deep, dense }: Part) {
+export function paintGround({ across, deep, dense }: Part, melted?: Clearing) {
   const [x0, x1] = across,
     [back, front] = deep,
     a = CM * dense,
@@ -91,7 +105,7 @@ export function paintGround({ across, deep, dense }: Part) {
     cells = Math.ceil(width / STEP) + 2;
   const line = (row: number) =>
     Array.from({ length: cells }, (_, i) =>
-      slowAt(x0 + (i * STEP) / a, back + (row * STEP) / a),
+      slowAt(x0 + (i * STEP) / a, back + (row * STEP) / a, melted),
     );
   let above: Slow[] = [],
     below = line(0);

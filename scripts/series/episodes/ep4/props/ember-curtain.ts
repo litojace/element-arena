@@ -52,11 +52,11 @@ function drawTongues(c: Pen, high: number, seed: number) {
     }
   }
 }
-function drawEmbers(c: Pen, seed: number) {
+function drawEmbers(c: Pen, high: number, seed: number) {
   const r = rng(seed + 9);
   for (let i = 0; i < 64; i++) {
     const x = (r() - 0.5) * HALF * 2.3,
-      up = 8 + r() ** 1.4 * 78,
+      up = 8 + r() ** 1.4 * 78 * high,
       size = (0.6 + r() * 1.5) * (1 - up / 130);
     c.globalAlpha = 0.95 - up / 110;
     c.fillStyle = r() < 0.35 ? "#ffe39a" : "#ff8f2e";
@@ -78,7 +78,7 @@ const paintCurtain = (high: number, seed: number): Picture =>
     c.fillRect(-80, -80, 160, 160);
     c.restore();
     drawTongues(c, high, seed);
-    drawEmbers(c, seed);
+    drawEmbers(c, high, seed);
   });
 export const emberCurtain =
   (at: Place, { high = 1, seed = 4, layer = 6 } = {}): Thing =>

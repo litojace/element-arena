@@ -14,11 +14,12 @@ import { walks } from "./walking";
 /** Where the box comes to rest, and stays until the end. */
 export const MIDDLE = { x: 26, y: -1.35 } as const;
 export const HERE = { ...MIDDLE, up: 0 } as const;
-/** Its near elbow up on the lid's end, the forearm along the lid, the claws
- *  hooked in the rope there; the other arm on its belly. */
-const ELBOW_ON_THE_LID = both(
+/** Its near arm goes up and back, almost straight, the claws hung over the lid's
+ *  end just right of the bow; the other arm on its belly. As the block-out
+ *  measured it (block-out/scenes/ep4-asleep-on-the-box.json). */
+const CLAWS_OVER_THE_LID = both(
   { upper: -14, fore: 74 },
-  { upper: -142, fore: -118 },
+  { upper: -128, fore: -132 },
 );
 /** Its head sinks forward, its eyes shut so far. */
 export const dozes =
@@ -31,10 +32,9 @@ export const dozes =
 export const leaning = (more: Partial<Actor> = {}): Actor => ({
   ...{ id: "mossloth", facing: "right", leaves: true, sits: 1 },
   // (Drawn over that end, which it hides the back half of.)
-  ...{ at: { x: MIDDLE.x + 0.43, y: MIDDLE.y - 0.14, up: 0 }, layer: 160 },
+  ...{ at: { x: MIDDLE.x + 0.55, y: MIDDLE.y - 0.14, up: 0 }, layer: 160 },
   mouth: "shut",
-  ...{ arms: ELBOW_ON_THE_LID, before: [armOver("armR", { solid: true })] },
-  tilt: -10,
+  ...{ arms: CLAWS_OVER_THE_LID, before: [armOver("armR", { solid: true })] },
   ...more,
 });
 

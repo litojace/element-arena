@@ -62,6 +62,20 @@ export function paintSky(hour: Hour) {
   if (hour.stars > 0.01) drawStars(c, hour);
   return canvas;
 }
+/** The same stars, upside down in the ice under the horizon. */
+export function drawSkyInIce(
+  c: CanvasRenderingContext2D,
+  art: HTMLCanvasElement,
+  horizon: number,
+  much: number,
+) {
+  c.save();
+  c.globalAlpha = much;
+  c.translate(0, horizon);
+  c.scale(1, -1);
+  c.drawImage(art, 0, -HIGH, FRAME.width, HIGH);
+  c.restore();
+}
 /** Below the horizon goes on what the sky is there. */
 export function drawSky(
   c: CanvasRenderingContext2D,

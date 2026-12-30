@@ -2,6 +2,7 @@
 import { EIGHT_ARMS } from "./eight-arms";
 import { LAST_DOOR } from "./last-door";
 import { NEVER_SAY_NO } from "./never-say-no";
+import { SCARED_TOGETHER } from "./scared-together";
 import { SHORE } from "./shore";
 import { FROM_ABOVE } from "./from-above";
 import type { AnyShot } from "./shot";
@@ -18,6 +19,7 @@ export const LAKE_SHOTS: readonly AnyShot[] = [
   FROM_ABOVE,
   ...STOPPED_TRYING,
   ...NEVER_SAY_NO,
+  ...SCARED_TOGETHER,
 ];
 /** Shot 2 is the series' name, stamped: no scene. */
 export const NAME_SHOT = "02";

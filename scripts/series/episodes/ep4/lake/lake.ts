@@ -24,11 +24,11 @@ import type { Piece } from "../../ep3/roof/pieces";
 import { paintLake } from "./art";
 import { farRows } from "./far-shore";
 import { drawFloorHaze, drawShoreMist, fogBanks, hazed } from "./fog";
-import { paintGround, type Part } from "./ground";
+import { paintGround, type Clearing, type Part } from "./ground";
 import { lakeLight, lampGlows, type Hour } from "./hours";
 import { FAR } from "./map";
 import { flatThings, standingThings } from "./pieces";
-import { drawSky } from "./sky";
+import { drawSky, drawSkyInIce } from "./sky";
 
 type Pen = CanvasRenderingContext2D;
 /** Draws under the ice, by the light there is. */
@@ -45,6 +45,8 @@ export interface OnTheLake {
   mirrors?: number;
   /** Where the door is seen, if not in its place: far out from the shore. */
   doorAt?: Spot;
+  /** The ice has turned clear there: a flame stood by it. */
+  melted?: Clearing;
   doorOpen?: number;
   bellSwings?: number;
   /** Somebody has its cord in a mitt (props/bell-cord.ts). */
@@ -103,14 +105,14 @@ export function createLake(hour: Hour) {
     surfaces = createSurfaces(),
     mirror = newCanvas(FRAME.width, FRAME.height),
     grounds = new Map<string, Surface[]>();
-  function groundFor(lens: Lens) {
-    const key = JSON.stringify(lens);
+  function groundFor(lens: Lens, melted?: Clearing) {
+    const key = JSON.stringify([lens, melted]);
     let ground = grounds.get(key);
     if (!ground) {
       ground = partsSeen(lens)
         .reverse()
         .map((part) => ({
-          art: paintGround(part),
+          art: paintGround(part, melted),
           corners: lying(part.across, part.deep, 0),
         }));
       grounds.set(key, ground);
@@ -134,6 +136,8 @@ export function createLake(hour: Hour) {
     sky.addColorStop(1, css(hex(hour.sky[0]), SKY_ON_ICE));
     c.fillStyle = sky;
     c.fillRect(0, top, FRAME.width, FRAME.height);
+    if (hour.starsInIce)
+      drawSkyInIce(c, art.sky, lens.middle.y, hour.starsInIce);
     under?.(c, lens, lit);
     for (const row of ["far", "near"] as const) {
       const { strength, soft } = MIRROR[row];
@@ -181,7 +185,12 @@ export function createLake(hour: Hour) {
       c.rect(0, lens.middle.y, FRAME.width, FRAME.height * 4);
       c.clip();
       drawUnderIce(c, lens, { far, near: things }, lit, shown);
-      surfaces.lay(c, lens, [...groundFor(lens), ...flatThings(art)], lit);
+      surfaces.lay(
+        c,
+        lens,
+        [...groundFor(lens, shown.melted), ...flatThings(art)],
+        lit,
+      );
       drawFloorHaze(c, lens, fog);
       c.restore();
       drawShoreMist(c, lens, fog);
