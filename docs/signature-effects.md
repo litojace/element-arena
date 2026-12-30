@@ -17,6 +17,8 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    something the fighter wears, just as wide as they are (Alma Mexicana's skirt:
    `between` in `signature/pens.ts`). The face, the name and the health bar
    stay clear, the fighter's own and everyone else's.
+   It stays there while the fighter hops from side to side in it, on the
+   results' stage too (`FxContext.standX`).
    The fighter's own shadow is the court's: a scene draws none, unless it
    lays a floor that hides it (ice, a pool, a dance floor), and then puts the
    same one back with `winnerShadow` (`skins/signature/winner-shadow.ts`).

@@ -61,8 +61,8 @@ export function playScene<Tone>(
   scene.draw(
     faded(ctx.scene?.behind ?? ctx.under, left),
     faded(ctx.scene?.front ?? ctx.g, left),
-    ctx.x,
     // A scene stands on the floor, whatever the champion's own feet do.
+    ctx.standX ?? ctx.x,
     fxGroundY(ctx) - WORLD_ART.fighterFeet * sc,
     sc,
     t,

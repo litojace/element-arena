@@ -6,19 +6,19 @@ import type { Moment } from "./moment";
 
 /** Where a scene stands: on the floor, whatever the champion's feet do. */
 const footing = ({ ctx, x, ground }: Frame) =>
-  [x, ground - WORLD_ART.fighterFeet * ctx.sc, ctx.sc] as const;
+  [ctx.standX ?? x, ground - WORLD_ART.fighterFeet * ctx.sc, ctx.sc] as const;
 const plainIn = ({ ctx }: Frame) => ctx.plain || !ctx.ambient;
 
 /** A collection's victory that is a scene of its own (legend-victories/). */
 export function collectionScene(collection: LegendVictory) {
-  const { length, draw } = LEGEND_VICTORIES[collection];
+  const scene = LEGEND_VICTORIES[collection];
   return {
-    ms: length * 1000,
+    ms: scene.length * 1000,
     draw: (f: Frame, k: number) =>
-      draw(
+      scene.draw(
         f.ctx.scene?.behind ?? f.under,
         ...footing(f),
-        k * length,
+        k * scene.length,
         f.ctx.flat,
         plainIn(f),
       ),

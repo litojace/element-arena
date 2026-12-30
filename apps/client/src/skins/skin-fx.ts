@@ -121,6 +121,11 @@ export interface FxContext {
   chance: (rate: number, dt: number) => boolean;
   /** Where the fighter's feet are, and the head top, in screen pixels. */
   x: number;
+  /**
+   * Where it stands, its move's step aside left out: a scene stands there
+   * while its fighter hops round in it. Unset, `x`.
+   */
+  standX?: number;
   y: number;
   headX: number;
   headY: number;
