@@ -110,6 +110,26 @@ class FightPen {
     this.art += lines.join("") + shape;
     return this;
   }
+  /** A still drawing put elsewhere, wider or higher (still-drawings.ts):
+   * groups open inside `save` and close at `restore`. */
+  private groups: number[] = [];
+  save() {
+    this.groups.push(0);
+    return this.add("");
+  }
+  private group(transform: string) {
+    this.groups.push((this.groups.pop() ?? 0) + 1);
+    return this.add(`<g transform="${transform}">`);
+  }
+  translateCanvas(x: number, y: number) {
+    return this.group(`translate(${n(x)} ${n(y)})`);
+  }
+  scaleCanvas(x: number, y: number) {
+    return this.group(`scale(${n(x)} ${n(y)})`);
+  }
+  restore() {
+    return this.add("</g>".repeat(this.groups.pop() ?? 0));
+  }
   /** All it has drawn. */
   svg() {
     return this.add("").art;
