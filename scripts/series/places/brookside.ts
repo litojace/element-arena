@@ -4,7 +4,6 @@
  * brushes. Its colors are the evening's; the light laid over it is mild.
  */
 import {
-  blob,
   clamp01,
   css,
   fbm,
@@ -30,6 +29,7 @@ import {
   bush,
   rock,
 } from "../../../apps/client/src/story/comic/scenery/paint/vale-props";
+import { put } from "../engine/paint";
 import { BRIDGE_AT, paintFootbridge } from "../props/footbridge";
 import { trimAtWater } from "../props/in-water";
 import { upsideDown } from "../props/still-water";
@@ -44,6 +44,14 @@ import {
   SHALLOW,
   SUN,
 } from "./brook-ground";
+import {
+  paintSun,
+  paintSunGlow,
+  paintSunnyAir,
+  sinkingSun,
+  topAfter,
+  type EveningSky,
+} from "./brook-dusk";
 import { wakeBrook, type ByTheWater } from "./brook-water";
 import { LOWEST, painting, type Land } from "./land";
 import { valeCloud } from "./vale-clouds";
@@ -108,42 +116,48 @@ function dusky(
   c.fillStyle = g;
   c.fill();
 }
-const paintFar = () =>
-  painting(
-    { x: LAND.from, y: 0, w: LAND.wide, h: EYE_LINE + 90 },
-    DENSE.far,
-    (c) => {
+const FAR_AT = {
+  ...{ x: LAND.from, y: 0 },
+  ...{ w: LAND.wide, h: EYE_LINE + 90 },
+} as const;
+const farLayer = (paint: (c: CanvasRenderingContext2D) => void) =>
+  painting(FAR_AT, DENSE.far, paint);
+function paintEvening(): EveningSky {
+  const tops: ((x: number) => number)[] = [];
+  return {
+    sun: FAR_SUN,
+    ridge: (x) => Math.min(...tops.map((top) => top(x))),
+    sky: farLayer((c) => {
       const g = c.createLinearGradient(0, 0, 0, EYE_LINE);
       for (const [at, color] of SKY) g.addColorStop(at, css(color));
       c.fillStyle = g;
       c.fillRect(LAND.from, 0, LAND.wide, EYE_LINE + 90);
-      const { x, y, r } = FAR_SUN;
-      blob(c, x, y, 330, 210, hex("#fff0b8"), 0.75);
+    }),
+    clouds: farLayer((c) => {
       valeCloud(c, "long", { x: inFar(1345), y: 262, size: 250 });
       valeCloud(c, "small", { x: inFar(1770), y: 330, size: 170 });
       valeCloud(c, "long", { x: inFar(1690), y: 118, size: 210 });
-      blob(c, x, y, r * 5, r * 5, hex("#fffbe0"), 0.95);
-      c.fillStyle = "#fffef4";
-      c.beginPath();
-      c.arc(x, y, r, 0, 7);
-      c.fill();
+    }),
+    hills: farLayer((c) => {
       const foot = EYE_LINE + 90;
-      dusky(
-        c,
-        hillRow(c, EYE_LINE + 4, HILLS.back, foot, 7, 0.3, 6),
-        hex("#8f6f93"),
-        0.72,
-      );
-      dusky(
-        c,
-        hillRow(c, EYE_LINE + 12, HILLS.front, foot, 9, 0.12, 8),
-        hex("#7d7a55"),
-        0.6,
-      );
-      // The sun's own air lies over the foot of the hills in the gap.
-      blob(c, x, EYE_LINE - 6, 170, 40, hex("#ffe9a8"), 0.5);
-    },
-  );
+      const back = hillRow(c, EYE_LINE + 4, HILLS.back, foot, 7, 0.3, 6);
+      dusky(c, back, hex("#8f6f93"), 0.72);
+      const front = hillRow(c, EYE_LINE + 12, HILLS.front, foot, 9, 0.12, 8);
+      dusky(c, front, hex("#7d7a55"), 0.6);
+      tops.push(back, front);
+    }),
+  };
+}
+/** All of it at once, as it is until the sun goes down. */
+const paintFar = (evening: EveningSky) =>
+  farLayer((c) => {
+    put(c, evening.sky);
+    paintSunGlow(c, evening.sun);
+    put(c, evening.clouds);
+    paintSun(c, evening.sun);
+    put(c, evening.hills);
+    paintSunnyAir(c, evening.sun);
+  });
 
 const xy = (points: readonly (readonly [number, number])[]) => points;
 /** The water: the sky in it, the sun's path, and dark under the bridge. */
@@ -381,8 +395,12 @@ const paintFront = () =>
     paintFootbridge(c);
     for (const { paint } of CORNERS) paint(c);
   });
-export const paintBrookside = (): Land => ({
-  far: paintFar(),
-  land: paintLand(),
-  alive: wakeBrook(paintFront(), (c) => layStones(c, true), CORNERS),
-});
+export function paintBrookside(): Land {
+  const evening = paintEvening();
+  return {
+    far: paintFar(evening),
+    dusk: { far: sinkingSun(evening, DENSE.far), above: topAfter },
+    land: paintLand(),
+    alive: wakeBrook(paintFront(), (c) => layStones(c, true), CORNERS),
+  };
+}

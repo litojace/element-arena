@@ -270,10 +270,28 @@ function sinking(seconds: number) {
       );
     },
     (t) =>
-      WHISTLES * (0.42 + 0.58 * Math.exp(-t / 0.35)) * eased((sinks - t) / 0.3),
+      // (The fall's whistle is cut off; slow time's comes in after it.)
+      WHISTLES * 0.6 * eased((t - 0.3) / 0.45) * eased((sinks - t) / 0.3),
     turnsIn(THROWN_S, thrownHz) + turnsIn(FALLING_S, fallingHz(FALLING_S)),
   );
   laidOver(out, pop(520), sinks, 0.8);
+  return out;
+}
+/** The fall is over at once: a cork, and a net that gives and gives back. */
+function catches() {
+  const out = silence(0.7);
+  laidOver(out, pop(330), 0, 0.8);
+  laidOver(
+    out,
+    sings(
+      0.62,
+      (t) => 190 * (1 - 0.32 * Math.sin(Math.PI * eased(t / 0.42))),
+      (t) => 0.5 * Math.exp(-t / 0.2) * envelope(t, 0.62, 0.006, 0.2),
+      0.4,
+    ),
+    0.01,
+    0.9,
+  );
   return out;
 }
 /** Eyes open, and somebody hops: a pop, and a small spring. */
@@ -348,6 +366,7 @@ export const comicSounds: Makers = {
   pratfall,
   "whistle-thrown": (s) => thrown(s.for ?? THROWN_S),
   "whistle-falling": (s) => falling(s.for ?? FALLING_S),
+  "bubble-catches": catches,
   "whistle-sinking": (s) => sinking(s.for ?? 2.6),
   startled,
 };

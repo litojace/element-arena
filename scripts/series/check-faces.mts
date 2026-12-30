@@ -24,7 +24,7 @@ const ON_HEAD = ["ears", "earFar", "flame"] as const;
 const MEANT = [
   // Voltkit asleep hangs its head, and the ears hang on the neck's own line:
   // a pose the owner approved. Leave it.
-  { who: "voltkit right", off: 1.3, from: 128.7, to: 132.9 },
+  { who: "voltkit right", off: 1.3, from: 130.4, to: 136.3 },
   // It lands, pressed flat for four frames, its head hanging.
   { who: "voltkit left", off: 1.4, from: 106, to: 106.2 },
 ] as const;

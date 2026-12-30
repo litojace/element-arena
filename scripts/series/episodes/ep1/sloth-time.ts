@@ -3,7 +3,7 @@ import type { SceneScript } from "../../engine/scene";
 import { LANDING, LOOK, MOSSLOTH_AT } from "./the-road";
 
 export const SLOTH = {
-  raises: 0.25,
+  raises: 0.1,
   bubble: 1.05,
   lands: 3.7,
   /** The lid is up from the landing until here. */
@@ -58,6 +58,11 @@ export const SLOTH_TIME: SceneScript = {
       { from: SLOTH.knock, mood: "surprised", sudden: true },
       { from: SLOTH.boasts - 0.2, mood: "happy" },
     ],
+    // (It hears it coming, and looks up; its own slow blink ends that.)
+    mossloth: [
+      { from: 0, mood: "listening", gaze: "up" },
+      { from: 2.6, mood: "normal" },
+    ],
     pyranda: [
       { from: 0, mood: "worried" },
       { from: SLOTH.knock, mood: "surprised", sudden: true },
@@ -87,6 +92,7 @@ export const SLOTH_TIME: SceneScript = {
   sounds: [
     { kind: "birds", at: 0, for: SLOTH.seconds, loud: 0.8 },
     { kind: "trace-of-air", at: 0, for: SLOTH.seconds },
+    { kind: "bubble-catches", at: SLOTH.bubble - 0.02 },
     { kind: "bubble", at: SLOTH.bubble, for: SLOTH.lands - SLOTH.bubble },
     { kind: "whistle-falling", at: 0, for: SLOTH.bubble },
     {

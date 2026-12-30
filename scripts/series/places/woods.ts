@@ -41,6 +41,8 @@ export interface Thing {
 export interface WoodsStage {
   /** Where on their road it is, if not at the bend. */
   where?(t: number): Place;
+  /** How far the sun has gone down there, 0 to 1, where a place has a dusk. */
+  duskAt?(t: number): number;
   boxNumber(t: number): number;
   placedAt(t: number): Placed[];
   poseAt(t: number, id: CharacterId): FigurePose;
@@ -107,16 +109,20 @@ export async function openWoods(
     c.save();
     // The far hills go along with the camera, most of the way.
     c.translate((view.x - LAND_MIDDLE) * FAR_SLIDES, 0);
-    const { far, skyAbove, land, alive } = picturesOf(
-      stage.where?.(t) ?? "bend",
-    );
-    put(c, far);
+    const { far, skyAbove, dusk, land, alive } = picturesOf(
+        stage.where?.(t) ?? "bend",
+      ),
+      gone = stage.duskAt?.(t) ?? 0;
+    if (gone > 0 && !dusk)
+      throw new Error(`${script.name}: no dusk is painted there, at ${t} s`);
+    if (gone > 0) dusk?.far(c, gone);
+    else put(c, far);
     // Over the painting's own top the sky goes on as it was.
-    c.fillStyle = skyAbove;
+    c.fillStyle = (gone > 0 && dusk?.above(gone)) || skyAbove;
     c.fillRect(far.x, far.y - ABOVE, far.w, ABOVE + 0.5);
     c.restore();
     put(c, land);
-    alive?.(c, t);
+    alive?.(c, t, gone);
     const placed = stage.placedAt(t);
     const things: Thing[] = [
       ...placed.flatMap((p) => [

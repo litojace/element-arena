@@ -162,8 +162,16 @@ export const SECOND_STEP_TAILS = {
     },
     { at: STEP.night, pose: volt("low"), over: 0 },
   ],
-  /** (Off the number behind it.) */
-  pyranda: [{ at: 0, pose: { bends: [34, 64, 84, 95, 104] } }],
+  /** Off the number behind him; as it gets dark he holds his flame out behind
+   *  him, a lamp for all three. */
+  pyranda: [
+    { at: 0, pose: { bends: [34, 64, 84, 95, 104] } },
+    {
+      at: STEP.dusk[0] + 0.3,
+      pose: { bends: [16, 34, 56, 76, 92] },
+      over: 1.2,
+    },
+  ],
 } as const satisfies Record<string, Moves>;
 
 export const NINE_TAILS = {

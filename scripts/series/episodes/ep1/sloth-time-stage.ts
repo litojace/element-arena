@@ -43,6 +43,14 @@ import { puddles } from "./road-things";
 import { byPuddle, type ByPuddle } from "../../props/rain-puddle";
 import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { falling } from "./box-views";
+import {
+  bubbleAt,
+  comesRound,
+  drawFallsLines,
+  fallsAt,
+  settledAt,
+  turnAt,
+} from "./the-fall";
 import { drawFlyingShadow } from "../../props/flying-shadow";
 
 const TALL = tallAt(ROAD_Y);
@@ -309,19 +317,21 @@ function pyranda(t: number, speaks: Speaks): Acting {
     },
   };
 }
+/** It has heard it coming: up at it from the first, then with it as it sinks. */
+const LOOKS_UP = 0.3;
+const looksUp = (t: number) =>
+  1 - ease(t, SLOTH.lands - 0.1, SLOTH.lands + 0.9);
 const mossloth = (t: number): Acting => ({
   facing: "right",
   mouth: "own",
   act(s) {
     alive(s, t, 1.3, 1.1);
     // Not a hair of its face moves. (Its arms: slowArms.)
-    s.p.head.rotation -= 0.1 * raised(t);
+    s.p.head.rotation -= mix(LOOKS_UP, 0.1, ease(t, 0.9, 1.6)) * looksUp(t);
     s.shut(blinks(t, [2.4, 5, 8.4, 11.9, 14.4], 0.42));
   },
 });
 
-/** The top of its arc in this shot, over Mossloth. */
-const CAUGHT = { x: MOSSLOTH.x - 26, y: 446 } as const;
 /** Down so softly that only its lid jumps: up, and shut. */
 const lidAt = (t: number) =>
   t < SLOTH.lands
@@ -342,33 +352,15 @@ const boardAt = (t: number) =>
 const IN_THE_AIR = 1;
 function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   const still = { hop: 0, tip: 0, lid: 0 };
-  if (t < SLOTH.bubble) {
-    const arrives = clamp(t / SLOTH.bubble);
-    const at = {
-      x: mix(CAUGHT.x + 190, CAUGHT.x, arrives),
-      y: mix(300, CAUGHT.y, arrives ** 1.5),
-    };
-    return {
-      ...still,
-      ...at,
-      view: falling(at, arrives, 0),
-      depth: IN_THE_AIR,
-      turn: mix(1.9, 0.42, arrives),
-    };
-  }
-  const k = clamp((t - SLOTH.bubble) / (SLOTH.lands - SLOTH.bubble)),
-    settles = ease(k, 0, 1);
-  const board = boardAt(t);
-  const at = {
-    x: mix(CAUGHT.x, LANDING.x, settles),
-    y: mix(CAUGHT.y, LANDING.y, mix(k, settles, 0.5)),
-  };
+  const at = fallsAt(t),
+    down = t >= SLOTH.lands,
+    board = boardAt(t);
   return {
     ...still,
     ...at,
-    view: falling(at, 1, settles),
-    depth: k < 1 ? IN_THE_AIR : LANDING.y,
-    turn: 0.42 * (1 - ease(k, 0.1, 0.95)) + 0.03 * Math.sin(t * 2) * (1 - k),
+    view: falling(at, comesRound(t), settledAt(t)),
+    depth: down ? LANDING.y : IN_THE_AIR,
+    turn: turnAt(t),
     lid: lidAt(t),
     side: board > 0.01 ? board : 0,
   };
@@ -423,12 +415,15 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
         {
           y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,
           draw: () =>
-            drawFlyingShadow(studio, box, { y: LANDING.y, view: ON_ROAD }),
+            drawFlyingShadow(studio, box, {
+              ...{ y: LANDING.y, view: ON_ROAD },
+              shrinks: true,
+            }),
         },
       ];
       if (t < SLOTH.lands + 0.02) {
         // Round the box, and nothing comes between them.
-        const bubble = { x: box.x, y: box.y - 34, round: 86 } as const;
+        const bubble = bubbleAt(t);
         out.push({
           y: IN_THE_AIR + 0.1,
           is: {
@@ -437,17 +432,11 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
             half: bubble.round,
             round: "the box",
           },
-          draw: () =>
-            drawSlowBubble(
-              c,
-              t,
-              bubble.x,
-              bubble.y,
-              bubble.round,
-              0.35 + 0.65 * ease(t, SLOTH.bubble - 0.15, SLOTH.bubble + 0.2),
-              ease(t, SLOTH.bubble - 0.15, SLOTH.bubble) *
-                (1 - ease(t, SLOTH.lands - 0.22, SLOTH.lands + 0.02)),
-            ),
+          draw: () => drawSlowBubble(c, t, bubble),
+        });
+        out.push({
+          y: IN_THE_AIR - 0.5,
+          draw: () => drawFallsLines(c, t),
         });
       }
       if (t > SLIPS.from && t < SLIPS.to)

@@ -91,20 +91,27 @@ export function drawStaticTrail(
   c.restore();
 }
 
-/** The bubble round (x, y), `grown` of its size, with the hours on its rim. */
+export interface SlowBubble {
+  x: number;
+  y: number;
+  round: number;
+  /** So much of its size it has, and how much of it is seen. */
+  grown: number;
+  shown: number;
+  /** So much taller than wide: it gives. */
+  long: number;
+}
+/** The bubble round (x, y), with the hours on its rim. */
 export function drawSlowBubble(
   c: CanvasRenderingContext2D,
   t: number,
-  x: number,
-  y: number,
-  radius: number,
-  grown: number,
-  alpha: number,
+  { x, y, round, grown, shown: alpha, long }: SlowBubble,
 ) {
   if (alpha <= 0 || grown <= 0) return;
-  const r = radius * grown;
+  const r = round * grown;
   c.save();
   c.translate(x, y);
+  c.scale(1 / Math.sqrt(long), long);
   c.globalAlpha = alpha;
   const g = c.createRadialGradient(-r * 0.2, -r * 0.3, r * 0.2, 0, 0, r);
   g.addColorStop(0, "rgba(255,226,150,.1)");

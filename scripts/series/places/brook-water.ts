@@ -17,6 +17,7 @@ import { drawRings } from "../props/in-water";
 import { asInWater, upsideDown, wakeMirror } from "../props/still-water";
 import { drawWaterGlints, type Glinting } from "../props/water-glints";
 import { AHEAD_X, DECK, DROP, edgesOf, SUN } from "./brook-ground";
+import { duskOnWater, sunOnWater } from "./brook-dusk";
 import { painting } from "./land";
 import { EYE_LINE } from "./woods-ground";
 
@@ -92,11 +93,14 @@ export function wakeBrook(
   const water = new Path2D();
   for (const [x, y] of edgesOf("water")) water.lineTo(x, y);
   water.closePath();
-  return (c: CanvasRenderingContext2D, t: number) => {
+  return (c: CanvasRenderingContext2D, t: number, gone: number) => {
+    const sun = sunOnWater(gone);
     c.save();
     c.clip(water);
+    if (gone > 0) duskOnWater(c, water, gone);
     drawMirror(c, t);
-    for (const it of GLINTS) drawWaterGlints(c, t, it);
+    for (const it of GLINTS)
+      drawWaterGlints(c, t, { ...it, strong: it.strong * sun });
     for (const it of PILES) drawRings(c, t, it, "far");
     c.restore();
     put(c, front);

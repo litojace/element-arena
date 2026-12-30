@@ -45,6 +45,7 @@ export const SOUND_NAMES: Record<string, string> = {
   "whistle-thrown": "a whistle, thrown up",
   "whistle-falling": "a whistle, falling",
   "whistle-sinking": "a whistle, sinking slowly",
+  "bubble-catches": "slow time catches the box: a soft stretch",
   bubble: "a bubble of slow time",
   "soft-thud": "a soft thud",
   // Outside.

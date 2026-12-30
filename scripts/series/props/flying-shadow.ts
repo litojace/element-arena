@@ -19,6 +19,8 @@ export type Flying = Pick<BoxPose, "tip" | "turn" | "view"> & {
 export interface Under {
   y: number;
   view: BoxView;
+  /** Far up over that height it is small, and grows as the box comes down. */
+  shrinks?: boolean;
 }
 const CORNERS: readonly Spot3[] = [-1, 1].flatMap((across) =>
   [0, BOX.tall + BOX.lid].flatMap((up) =>
@@ -78,10 +80,15 @@ export function drawFlyingShadow(
 ) {
   if (shown <= 0) return;
   const high = clamp((under.y - box.y) / HIGH),
+    small = under.shrinks
+      ? clamp(HIGH / Math.max(HIGH, under.y - box.y), 0.35, 1)
+      : 1,
     { a, b } = c.getTransform();
   c.save();
   c.translate(middleOf(box) + 2, under.y + 1);
-  if (high > 0.01) c.filter = `blur(${SOFT * high * Math.hypot(a, b)}px)`;
+  if (high > 0.01)
+    c.filter = `blur(${SOFT * high * small * Math.hypot(a, b)}px)`;
+  c.scale(small, small);
   c.fillStyle = `rgba(30,14,6,${shown * mix(DARK.down, DARK.high, high)})`;
   c.fill(shadePath(shadowOf(box, under.view), middleOn(under.view)));
   c.restore();

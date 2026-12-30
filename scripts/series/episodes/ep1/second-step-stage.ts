@@ -1,4 +1,4 @@
-/** The walk that is one step long, and the night on the same spot. */
+/** The walk that is one step long, the sunset over it, and the night. */
 import { CAMPS_VIEW, onHead } from "./box-views";
 import { movedTail } from "../../engine/tail-moves";
 import { SECOND_STEP_TAILS } from "./tails";
@@ -9,7 +9,7 @@ import {
   onItsWay,
   type Speaks,
 } from "../../engine/acting";
-import { atRest, both, SIDE, turning } from "../../engine/arm-poses";
+import { atRest, both, SIDE, strides, turning } from "../../engine/arm-poses";
 import { HUGGED } from "../../engine/holding";
 import type { Point } from "../../engine/arms";
 import { gaitAt, runOver } from "../../engine/gait";
@@ -21,7 +21,7 @@ import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
-import { ease, mix } from "../../engine/time";
+import { clamp, ease, mix } from "../../engine/time";
 import { SUN } from "../../places/brook-ground";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
@@ -30,20 +30,16 @@ import { curledEmberOf } from "../../props/laid-tail";
 import { balancing } from "./balancing";
 import { stumpBy } from "./road-things";
 import { drawFolkInBrook } from "../../places/brook-folk";
-import { SECOND_STEP, STEP } from "./second-step";
+import { ROLLS, SECOND_STEP, STEP, walkedOn, type Walker } from "./second-step";
 import { CAMP, CAMPS_PLACE, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { dozes } from "./voltkit-asleep";
 
 const isNight = (t: number) => t >= STEP.night;
-/** Once the foot is down they roll on over it, slowly: so far, of a step. Any
- *  further and the one behind would leave the ground. */
-const ROLLS = 0.2;
-const rollsOn = (t: number) =>
-  ROLLS * ease(t, STEP.down - 0.05, STEP.night + 0.3);
+const duskAt = (t: number) =>
+  isNight(t) ? 0 : clamp((t - STEP.dusk[0]) / (STEP.dusk[1] - STEP.dusk[0]));
 /** The step all three take together, at the pace of the slowest: 1 is where
  *  the foot comes down. */
-const stepped = (t: number) =>
-  ease(t, STEP.lifts, STEP.down - 0.1) + rollsOn(t);
+const stepped = (t: number) => ease(t, STEP.lifts, STEP.down - 0.1);
 /** Mossloth's own: all of it goes over the foot that stays down, and there the
  *  other one hangs; then the rest of the way. */
 const HANGS = { from: 0.72, to: 0.8 } as const,
@@ -59,7 +55,7 @@ const slowlyStepped = (t: number) =>
       ease(t, HANGS_BY, STEP.hangs) *
       (1 - goesOn(t)) +
       goesOn(t),
-  ) + rollsOn(t);
+  );
 const lifted = (t: number) =>
   ease(t, STEP.lifts, STEP.lifts + 0.5) *
   (1 - ease(t, STEP.hangs, STEP.down - 0.2));
@@ -77,13 +73,21 @@ const VOLTKIT_X = CAMP.voltkit.x + 18;
 /** A long step for legs so short, in rig units, and how far ahead of its body
  *  a foot comes down: out from under the belly, where it is seen. */
 const STRIDE = { step: 18, reach: 11 } as const;
-/** One such step each, down with its near foot when it is at `to`. */
+/** Two more than they are seen to take (two: the near foot has its turn at
+ *  `to` still). */
+const MORE = 2;
+/** One such step each, down with its near foot when it is at `to`; and on. */
 const stepTo = (to: number, y: number) => {
   const size = tallAt(y) / RIG_TALL,
-    from = to - STRIDE.step * size;
+    step = STRIDE.step * size,
+    from = to - step,
+    last = to + MORE * step;
   return {
-    ...{ y, size, from, to },
-    way: runOver({ ...STRIDE, from, to, size, lifts: 3.6, rises: 0.7 }),
+    ...{ y, size, from, step },
+    way: runOver({
+      ...{ ...STRIDE, from, to: last, size },
+      ...{ lifts: 3.6, rises: 0.7 },
+    }),
   };
 };
 const WALKS = {
@@ -91,13 +95,12 @@ const WALKS = {
   pyranda: stepTo(AHEAD_X, CAMP.pyranda.y),
   mossloth: stepTo(MOSSLOTH_AT.second, ROAD_Y),
 } as const;
-type Walker = keyof typeof WALKS;
+const stepsOf = (id: Walker, t: number) =>
+  isNight(t)
+    ? 1 + ROLLS
+    : (id === "mossloth" ? slowlyStepped(t) : stepped(t)) + walkedOn(id, t);
 const walkerX = (id: Walker, t: number) =>
-  mix(
-    WALKS[id].from,
-    WALKS[id].to,
-    id === "mossloth" ? slowlyStepped(t) : stepped(t),
-  );
+  WALKS[id].from + WALKS[id].step * stepsOf(id, t);
 const gaitOf = (id: Walker, t: number) => {
   const { way, y, size } = WALKS[id];
   return gaitAt(way, { x: walkerX(id, t), y, size }, "right");
@@ -164,7 +167,13 @@ const swings = (t: number) =>
     ease(t, STEP.lifts, STEP.hangs),
   );
 const balances = (t: number) =>
-  turning(swings(t), both(SIDE.farReaches, BACK), lifted(t));
+  turning(
+    turning(swings(t), both(SIDE.farReaches, BACK), lifted(t)),
+    strides("mossloth", gaitOf("mossloth", t).swing),
+    ease(t, ...WALKS_AGAIN),
+  );
+/** From when to when its arms take up the walk. */
+const WALKS_AGAIN = [STEP.dusk[0], STEP.dusk[0] + 0.7] as const;
 const placedAt = (t: number): Placed[] => [
   {
     id: "mossloth",
@@ -257,7 +266,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       onItsWay(s, gaitOf("voltkit", t));
       s.p.ears.rotation +=
         0.1 * ease(t, STEP.praises - 0.1, STEP.praises + 0.2);
-      s.shut(blinks(t, [1.6, 3.2]));
+      s.shut(blinks(t, [1.6, 3.2, 4.75]));
     },
   };
 }
@@ -281,7 +290,7 @@ function pyranda(t: number): Acting {
     act(s) {
       alive(s, t, 2.7, 0.9);
       s.move(0, -gaitOf("pyranda", t).rise);
-      s.shut(blinks(t, [2.4]));
+      s.shut(blinks(t, [2.4, 4.45]));
     },
   };
 }
@@ -295,7 +304,7 @@ const mossloth = (t: number): Acting => ({
     const lifts = lifted(t);
     s.move(0, -gaitOf("mossloth", t).rise - TALLER * taller(t));
     s.spin(0.05 * lifts);
-    s.shut(blinks(t, [2.6], 0.42));
+    s.shut(blinks(t, [2.6, 4.1], 0.42));
   },
 });
 
@@ -304,7 +313,27 @@ const EVENING: Rgb = [0.94, 0.79, 0.74],
     ...{ x: SUN.x, y: SUN.y },
     ...{ reach: 520, color: [1, 0.86, 0.62], power: 0.42 },
   },
+  DUSK: Rgb = [0.5, 0.45, 0.62],
   NIGHT: Rgb = [0.15, 0.18, 0.36];
+const between = (a: Rgb, b: Rgb, k: number): Rgb => [
+  mix(a[0], b[0], k),
+  mix(a[1], b[1], k),
+  mix(a[2], b[2], k),
+];
+/** The evening's light goes, over a violet hour, into the night's. */
+const hourAt = (gone: number) =>
+  between(
+    between(EVENING, DUSK, ease(gone, 0, 0.6)),
+    NIGHT,
+    ease(gone, 0.35, 1),
+  );
+/** How strong it is while it is carried along. */
+const CARRIED = 0.7;
+/** What Pyranda's flame lights as they go: the first lamp of the night. */
+const LAMP = {
+  ...{ reach: 330, flat: 0.85 },
+  color: [1, 0.7, 0.38],
+} as const;
 
 export const secondStepFilm = (script: SceneScript): SceneFilm => ({
   script,
@@ -313,14 +342,21 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
     const stump = await stumpBy(c);
     const fireAt = (t: number): Light => ({
       ...curledEmberOf(studio, SLEEPER),
-      reach: 330,
-      flat: 0.85,
-      color: [1, 0.7, 0.38],
+      ...LAMP,
       power:
-        mix(0.95, 0.5, ease(t, STEP.dims, STEP.black)) *
+        mix(CARRIED, 0.95, ease(t, STEP.night, STEP.settles)) *
+        mix(1, 0.53, ease(t, STEP.dims, STEP.black)) *
         (0.97 + 0.03 * Math.sin(t * 5.1)),
     });
+    const carriedAt = (t: number): Light => {
+      const p = placedAt(t).find(({ id }) => id === "pyranda");
+      if (!p?.tail || !studio.tails)
+        throw new Error(`${script.name}: no tail to shine at ${t} s`);
+      const { at } = studio.tails.tipAt(studio, p, p.tail);
+      return { ...at, ...LAMP, power: CARRIED * ease(duskAt(t), 0.4, 1) };
+    };
     return openWoods(studio, script, {
+      duskAt,
       boxNumber: () => 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
@@ -354,7 +390,16 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
       lightAt: (t) =>
         isNight(t)
           ? { night: NIGHT, lights: [fireAt(t)] }
-          : { night: EVENING, lights: [LOW_SUN] },
+          : {
+              night: hourAt(duskAt(t)),
+              lights: [
+                {
+                  ...LOW_SUN,
+                  power: LOW_SUN.power * (1 - ease(duskAt(t), 0, 0.75)),
+                },
+                carriedAt(t),
+              ],
+            },
       over(c, t) {
         const black = ease(t, STEP.black, STEP.seconds - 0.1);
         if (black <= 0) return;

@@ -4,10 +4,15 @@ import { newCanvas, type Picture } from "../engine/paint";
 export interface Land {
   /** The sky and the hills: they go along with the camera, most of the way. */
   far: Picture;
+  /** The same while its sun goes down, and the color of the sky over it. */
+  dusk?: {
+    far: (c: CanvasRenderingContext2D, gone: number) => void;
+    above: (gone: number) => string;
+  };
   /** The ground, from the eye line down. */
   land: Picture;
   /** What on it never keeps still, and what stands before that. */
-  alive?: (c: CanvasRenderingContext2D, t: number) => void;
+  alive?: (c: CanvasRenderingContext2D, t: number, gone: number) => void;
 }
 /** How far down the ground goes on under the comic pictures' own foot, for a
  *  frame this tall. */
