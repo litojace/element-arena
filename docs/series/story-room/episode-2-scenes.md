@@ -360,3 +360,16 @@ Looked at: the whole clip at 3 pictures a second; 35 at 13 to 15; 33 and 39 at 7
 ## Scene 6, round 4, `2ced20ccb`: no must left
 
 Only 37, 11.10 to 12.42, picture by picture, six pictures enlarged. Not heard, not compared with the model. Both arms are out to the sides from the first front picture (11.20), whole from shoulder to paw, two creases, cuffs right, in front of the wings; they come down in the cloud with the landing. The empty paw comes up in front of the wing, open, whole, below the cheek, to the last picture before the cut (12.35). Beside round 3, a program finds clear changes only in 11.37 to 11.70; smaller ones would not show in it. From us it can be locked, once the owner says yes.
+
+## Scene 8, round 3, and scene 9, round 2, `44b467088`: no must left in either
+
+Not heard, loudness not measured, not compared with the model. Only what was filmed again was judged, with its borders.
+
+**Scene 8, 47** (clip 11.20 to 15.40; four pictures a second, twelve a second from 11.70 to 13.03, every picture at the border, six enlarged). The ink on the wall goes on from 46 over the border and keeps growing, at the same place. Voltkit's free arm is whole, with its paw, before, in and after each puff of flour. The spoon goes from the bench to Cindrake's paw in sight, and Cindrake comes down from the bench in sight.
+
+**Scene 9, 50 to 52** (50 at seven pictures a second, 51 at fifteen and at its two handovers every picture, 52 at six; twelve enlarged).
+
+- 51, the box: down on the floor, lifted, onto the bench between her two paws, 9 to us. It no longer jumps. Mossloth is there all the time.
+- 51, the bag: her paw reaches for the bench, the bag goes, she turns and has it in both paws. _Could:_ at 9.82 to 9.92 (film 2:11.35 to 2:11.45) her right paw comes down empty while the bag is already gone from the bench. It is a tenth of a second and it still reads as taken. Only if 51 is filmed again anyway: the bag goes with the paw.
+- 52, the cream: a full spoon with a thread in the first picture, up to the mouth, a bite gone, enough left for 54. The small cake must have its hole from 53 on.
+- Tail flame: stands up, and leans away from her walk to the left.
