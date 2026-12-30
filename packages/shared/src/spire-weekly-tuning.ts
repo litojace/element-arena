@@ -25,7 +25,7 @@ const ZONE_SCALE: Partial<Record<number, Scale>> = {
   4: { power: 0.74, armour: 1 },
   5: { power: 0.84, armour: 0.8 },
   6: { power: 0.84, armour: 0.75 },
-  7: { power: 0.51, armour: 0.8 },
+  7: { power: 0.56, armour: 0.55 },
 };
 /** On Hard, what a zone's own floors ask on top of that: Echoes that play
  *  well are far harder on some floors than on others. */
