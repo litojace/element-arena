@@ -10,6 +10,7 @@ import {
   type Stuck,
 } from "../props/coil-tail";
 import { liveWire, wireLight } from "../props/live-wire";
+import type { HeldBox } from "../cast/the-box";
 import type { RoofThings } from "../props/roof-things";
 import { facing } from "../roof/views";
 import type { RoofShot } from "./shot";
@@ -60,6 +61,8 @@ export const onIt = (metal: RoofThings["metal"]): Stuck[] => [
 /** From lower and further off than elsewhere: the cat and OPEN 24H stand under
  *  the words "You're back!", in both shots that say them (1 and 27). */
 export const UNDER_THE_WORDS = { y: Y, horizon: 1147, eyeUp: 0.75 } as const;
+/** In its arms as it flies backward, away from the tail. */
+export const HUGGED: HeldBox = { x: -49, up: 5, view: { turn: 22, above: 5 } };
 export const FLIES_BACKWARD: RoofShot = {
   shot: 1,
   lens: facing(-0.2, 3.5, UNDER_THE_WORDS),
@@ -72,7 +75,7 @@ export const FLIES_BACKWARD: RoofShot = {
           arm("armL", SIDE.farHolds),
           { ...arm("armR", SIDE.points), layer: "over" },
         ],
-        box: { x: -49, up: 5, view: { turn: 22, above: 5 } },
+        box: HUGGED,
       },
       {
         ...{ id: "coilemur", facing: "down", at: COILEMUR },

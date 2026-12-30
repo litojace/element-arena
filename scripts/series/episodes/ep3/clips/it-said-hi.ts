@@ -7,41 +7,68 @@ import { gaitAt, stepsOver } from "../../../engine/gait";
 import { between } from "../../../engine/skeleton";
 import { RIG_TALL } from "../../../engine/studio";
 import { TAILS, swaying } from "../../../engine/tail-poses";
-import { bump, ease, mix } from "../../../engine/time";
+import { bump, clamp, ease, mix } from "../../../engine/time";
+import type { Place } from "../../ep2/kitchen/lens";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
-import { AROUND_THE_FLAME, boxBetween, HELD_OUT } from "../shots/by-the-flame";
+import {
+  AROUND_THE_FLAME,
+  boxBetween,
+  CAMP,
+  HELD_OUT,
+  PAIR,
+  quiltUnder,
+} from "../shots/by-the-flame";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { byFlame } from "./flickers";
 import { lineIn, saying } from "./lines";
 import { KNOCKS } from "../plan/moments";
 
-/** It walks over from the left, slowly, turns its back to us and sits. */
-const WALKS = { from: 4.98, until: 0.9 } as const,
-  SITS = [1.35, 1.85] as const;
-/** Coilemur makes room: it pushes the box from before itself to its side. */
+/** Voltkit makes room: up, and a step to the left. Behind its back Mossloth is
+ *  up too: it comes round before it, slowly, turns its back to us and sits. */
+const MAKES_ROOM = { from: 0.05, until: 0.55 } as const,
+  WALKS = { from: 0.3, until: 1.25 } as const,
+  SITS = [1.4, 1.85] as const;
+/** Coilemur makes room: it pushes the box from before itself to its side, and
+ *  moves up with its quilt. */
 const PUSHING = { upper: 48, fore: -40 } as const;
 const PUSHES = { from: 0.05, until: 0.42, far: 0.42 } as const;
+const onItsWay = (a: Place, b: Place, k: number): Place => ({
+  ...{ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), up: mix(a.up, b.up, k) },
+});
 const SITS_DOWN: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 42),
   seconds: 2.2,
   moves(t, { who, lights }) {
-    const { at } = who.find(({ id }) => id === "mossloth")!,
-      way = stepsOver({ from: WALKS.from, to: at.x, size: 1 / RIG_TALL }),
-      walking = t < WALKS.until,
-      x = mix(WALKS.from, at.x, Math.min(1, t / WALKS.until)),
-      gait = gaitAt(way, { ...{ x, y: 0 }, size: 1 / RIG_TALL }, "right"),
+    const placeOf = (id: Actor["id"]) => who.find((it) => it.id === id)!.at,
+      to = placeOf("mossloth"),
+      size = 1 / RIG_TALL,
+      way = stepsOver({ from: CAMP.mossloth.x, to: to.x, size }),
+      gone = clamp((t - WALKS.from) / (WALKS.until - WALKS.from)),
+      walking = gone > 0 && gone < 1,
+      at = {
+        ...to,
+        x: mix(CAMP.mossloth.x, to.x, gone),
+        y: mix(CAMP.mossloth.y, to.y, ease(gone, 0, 0.6)),
+      },
+      gait = gaitAt(way, { x: at.x, y: 0, size }, "right"),
       down = ease(t, ...SITS),
+      room = ease(t, MAKES_ROOM.from, MAKES_ROOM.until),
       pushed = ease(t, PUSHES.from, PUSHES.until),
-      leansTo = pushed * (1 - ease(t, 0.5, 0.85));
+      leansTo = pushed * (1 - ease(t, 0.5, 0.85)),
+      coilemurAt = placeOf("coilemur"),
+      seat = mix(CAMP.coilemur.x, coilemurAt.x, pushed);
     return {
       box: boxBetween(0, PUSHES.far * (1 - pushed)),
+      things: [quiltUnder(seat)],
       lights: byFlame(lights, t),
       who: changed(who, {
         mossloth: {
-          ...{ facing: walking ? "right" : "up", at: { ...at, x } },
-          sits: walking ? 0 : 0.6 * down,
+          ...{ facing: gone < 1 ? "right" : "up", at },
+          sits: 0.6 * down,
+          // Behind Voltkit until that has gone, then before it.
+          layer: room < 0.5 ? -1 : 2,
           ...(walking
             ? { legs: gait.legs, arms: strides("mossloth", gait.swing) }
             : {}),
@@ -52,8 +79,17 @@ const SITS_DOWN: Clip = {
             s.squash(1 + 0.025 * lands, 1 - 0.03 * lands);
           },
         },
-        voltkit: { act: (s) => alive(s, t, 3.2, 0.7) },
+        voltkit: {
+          at: {
+            ...onItsWay(CAMP.voltkit, placeOf("voltkit"), room),
+            up: 0.1 * bump(t, MAKES_ROOM.from, MAKES_ROOM.until),
+          },
+          sits: 1 - ease(t, 0, 0.2),
+          layer: room < 0.5 ? 0 : -1,
+          act: (s) => alive(s, t, 3.2, 0.7),
+        },
         coilemur: {
+          at: { ...coilemurAt, x: seat },
           arms: both(
             between(
               PUSHING,
@@ -151,9 +187,13 @@ const IT_DOES_THAT: Clip = {
   },
 };
 
-/** The biggest one, hugged, looked at, and then held out. */
-const HUGS = { upper: 22, fore: 112 } as const,
-  GIVES = [1.15, 1.6] as const,
+/** The biggest one, out of its coat's pocket, hugged, looked at, and then held out. */
+const POCKET = { upper: -14, fore: 62 } as const,
+  REACHES_IN = [0.3, 0.52] as const,
+  /** From the first of these on it is in its paw. */
+  TAKES_OUT = [0.6, 0.86] as const,
+  HUGS = { upper: 22, fore: 112 } as const,
+  GIVES = [1.45, 1.8] as const,
   LOOKS_AT_BOX = 0.3,
   SCOOTS = [0.2, 0.55] as const;
 const LONG_GOODBYE: readonly FaceMark[] = [
@@ -162,6 +202,16 @@ const LONG_GOODBYE: readonly FaceMark[] = [
   { from: LOOKS_AT_BOX, mood: "worried", gaze: "down" },
   { from: GIVES[0], mood: "gentle" },
 ];
+const nutArm = (t: number, gives: number) =>
+  between(
+    between(
+      between(SIDE.hangs, POCKET, ease(t, ...REACHES_IN)),
+      HUGS,
+      ease(t, ...TAKES_OUT),
+    ),
+    { upper: 52, fore: 74 },
+    gives,
+  );
 const HOLDS_OUT_NUT: Clip = {
   shot: shotOf(AROUND_THE_FLAME, 45),
   seconds: 2.2,
@@ -183,15 +233,16 @@ const HOLDS_OUT_NUT: Clip = {
         pyranda: {
           at: {
             ...at,
-            x: at.x + 0.09 * (1 - ease(t, ...SCOOTS)) - 0.07 * gives,
+            x: mix(PAIR.pyranda, at.x, ease(t, ...SCOOTS)),
           },
           ...{ mood: face.mood, gaze: face.gaze },
           tail: swaying(TAILS.pleased, t, 5),
           arms: [
             arm("armL", between(SIDE.farHangs, SIDE.farReaches, gives)),
             {
-              ...arm("armR", between(HUGS, { upper: 56, fore: 84 }, gives)),
-              ...{ nut: HELD_OUT, layer: "over" },
+              ...arm("armR", nutArm(t, gives)),
+              ...(t >= TAKES_OUT[0] ? { nut: HELD_OUT } : {}),
+              layer: "over",
             },
           ],
           act(s) {
@@ -200,9 +251,9 @@ const HOLDS_OUT_NUT: Clip = {
             // It shrinks from that a little.
             s.squash(1, 1 - 0.03 * bump(t, 0, SCOOTS[1]));
             // Its head on it once more before it goes.
-            bows(s, 7 * bump(t, 0.4, 1.2) - 3 * gives);
+            bows(s, 7 * bump(t, 0.8, 1.45) - 3 * gives);
             s.shut(
-              Math.max(shut, ease(t, 0.5, 0.62) * (1 - ease(t, 0.95, 1.08))),
+              Math.max(shut, ease(t, 0.92, 1.02) * (1 - ease(t, 1.25, 1.36))),
             );
           },
         },

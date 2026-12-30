@@ -6,13 +6,13 @@ import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/roof-actors";
 import type { HungBox } from "../cast/the-box";
 import { bows, tilts } from "../../ep2/cast/leaning";
-import { facingRight } from "../../ep2/cast/strides";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import type { RoofThings } from "../props/roof-things";
 import { onItsHead } from "../props/on-sheet";
 import { slippedGoggles } from "../props/slipped-goggles";
 import { facing } from "../roof/views";
-import { TRAILING, UNDER_THE_WORDS } from "./flies-backward";
+import { BEFORE_COILEMUR, COILEMUR_AT, STUCK_AT } from "./before-coilemur";
+import { HUGGED, TRAILING, UNDER_THE_WORDS } from "./flies-backward";
 import type { RoofShot } from "./shot";
 
 const Y = -0.9;
@@ -57,7 +57,7 @@ export const coilemurPulls = (
   tail = TAIL,
 ): Actor => ({
   ...{ id: "coilemur", facing: "down", without: ["tail"] },
-  ...{ at: { x: 8.86, y: Y, up: 0 }, gaze: "left", mouth: "shut" },
+  ...{ at: { x: COILEMUR_AT, y: Y, up: 0 }, gaze: "left", mouth: "shut" },
   arms: both(FRONT.hangs),
   behind: [
     coilTail(tail),
@@ -76,7 +76,7 @@ export const hungBox = (more = 0): HungBox => ({
 });
 export const voltkitStuck = (look: Look = {}): Actor => ({
   ...{ id: "voltkit", facing: "down", tilt: -12 },
-  ...{ at: { x: 7.98, y: Y, up: 0.34 }, layer: 3 },
+  ...{ at: { x: STUCK_AT, y: Y, up: 0.34 }, layer: 3 },
   ...{ mood: "worried", gaze: "up-right", mouth: "agape" },
   legs: hangingLegs(1, 5),
   without: ["flame"],
@@ -95,7 +95,7 @@ const HOUSE_OPEN = { houseDoor: 1 } as const;
 export const HANGS_ON_TAIL: readonly RoofShot[] = [
   {
     shot: 18,
-    lens: facing(7.68, 3.7, { y: Y, horizon: 620 }),
+    lens: facing(7.32, 4.4, { y: Y, horizon: 670 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
@@ -113,25 +113,31 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
           ],
         }),
         {
-          ...{ id: "voltkit", facing: "right", tilt: 16, layer: 3 },
-          ...{ at: { x: 7.62, y: Y, up: 0.62 }, tail: TAILS.streams },
+          // By its back, as in the cold open; the box stays on its other side.
+          ...{ id: "voltkit", facing: "left", tilt: 14, layer: -1 },
+          ...{ at: { x: BEFORE_COILEMUR.voltkit, y: Y, up: 0.4 } },
           ...{ mood: "surprised", mouth: "agape", plain: true },
-          legs: facingRight(TRAILING),
+          ...{ legs: TRAILING, box: HUGGED },
           arms: [
             arm("armL", SIDE.farHolds),
-            { ...arm("armR", { upper: 74, fore: 100 }), layer: "over" },
+            { ...arm("armR", SIDE.points), layer: "over" },
           ],
-          box: { from: "armR", tip: -8, view: { turn: -30 } },
         },
         {
           ...{ id: "pyranda", facing: "right" },
-          ...{ at: { x: 6.86, y: Y - 0.3, up: 0 }, tail: TAILS.stiff },
+          ...{
+            at: { x: BEFORE_COILEMUR.pyranda, y: Y, up: 0 },
+            tail: TAILS.stiff,
+          },
           ...{ mood: "worried", mouth: "agape", layer: -1 },
           arms: both(SIDE.farReaches, SIDE.reaches),
         },
         {
           ...{ id: "mossloth", facing: "right", leaves: true },
-          ...{ at: { x: 6.32, y: Y - 0.45, up: 0 }, layer: -2 },
+          ...{
+            at: { x: BEFORE_COILEMUR.mossloth, y: Y - 0.3, up: 0 },
+            layer: -2,
+          },
           ...{ mood: "gentle", mouth: "shut" },
         },
       ],
@@ -180,7 +186,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   },
   {
     shot: 22,
-    lens: facing(7.5, 4, { y: Y, horizon: 640 }),
+    lens: facing(7.3, 4.4, { y: Y, horizon: 670 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
@@ -188,13 +194,16 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
         voltkitStuck({ mouth: "shut", gaze: "left" }),
         {
           ...{ id: "pyranda", facing: "down" },
-          ...{ at: { x: 6.72, y: Y + 0.7, up: 0 }, tail: TAILS.stiff },
+          ...{
+            at: { x: BEFORE_COILEMUR.pyranda, y: Y + 0.7, up: 0 },
+            tail: TAILS.stiff,
+          },
           ...{ mood: "worried", gaze: "right", says: "wide" },
           ...{ arms: both(FRONT.up), layer: 4 },
         },
         {
           ...{ id: "mossloth", facing: "right", leaves: true },
-          ...{ at: { x: 5.96, y: Y, up: 0 } },
+          ...{ at: { x: BEFORE_COILEMUR.mossloth, y: Y - 0.3, up: 0 } },
           ...{ mood: "listening", mouth: "shut" },
         },
       ],
@@ -203,7 +212,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
   {
     shot: 23,
     // Of Voltkit only its tail, over the bucket: its face is for shot 24.
-    lens: facing(8.88, 1.4, { y: Y, horizon: 320 }),
+    lens: facing(9.05, 1.42, { y: Y, horizon: 320 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
@@ -214,14 +223,13 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
         }),
         voltkitStuck({
           ...{ mouth: "flat", gaze: "right" },
-          at: { x: 7.72, y: Y, up: 0.34 },
         }),
       ],
     }),
   },
   {
     shot: 24,
-    lens: facing(7.68, 3.3, { y: Y, horizon: 580 }),
+    lens: facing(7.7, 3.6, { y: Y, horizon: 610 }),
     state: HOUSE_OPEN,
     staged: ({ metal }) => ({
       who: [
@@ -233,7 +241,10 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
         }),
         {
           ...{ id: "pyranda", facing: "right" },
-          ...{ at: { x: 6.7, y: Y, up: 0 }, tail: TAILS.stiff },
+          ...{
+            at: { x: BEFORE_COILEMUR.pyranda, y: Y, up: 0 },
+            tail: TAILS.stiff,
+          },
           ...{ mood: "worried", mouth: "shut" },
           arms: both(SIDE.farHangs, SIDE.hangs),
         },

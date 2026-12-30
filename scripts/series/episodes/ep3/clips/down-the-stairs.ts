@@ -1,6 +1,6 @@
 /** Shot 5: Pyranda beside the open stairs. It listens down into the black, ears
  *  up; it turns to it as it asks; something drips, and it backs away. */
-import { blinks } from "../../../engine/acting";
+import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, SIDE } from "../../../engine/arm-poses";
 import type { TailPose } from "../../../engine/tail-chain";
 import { TAILS, swaying } from "../../../engine/tail-poses";
@@ -33,7 +33,7 @@ export const DOWN_THE_STAIRS: Clip = {
       { from: DRIP_AT, mood: "surprised", gaze: "left" },
     ],
   },
-  moves(t, { who: [pyranda] }) {
+  moves(t, { who: [pyranda, voltkit] }) {
     const turned = t >= TURNS_AT,
       hears = ease(t, 0.35, 0.65),
       afraid = ease(t, DRIP_AT + 0.05, DRIP_AT + 0.3),
@@ -70,6 +70,14 @@ export const DOWN_THE_STAIRS: Clip = {
               bows(s, 6 * looks - 5 * afraid);
             } else tilts(s, -9 * hears);
             s.shut(blinks(t, [TURNS_AT - 0.08, 3.2]));
+          },
+        },
+        {
+          ...voltkit,
+          tail: swaying(TAILS.pleased, t * 1.6, 6),
+          act(s) {
+            alive(s, t, 3.2, 0.8);
+            s.shut(blinks(t, [0.9, 3]));
           },
         },
       ],

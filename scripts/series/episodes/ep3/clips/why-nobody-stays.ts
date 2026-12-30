@@ -21,7 +21,7 @@ export const WHY_NOBODY_STAYS: Clip = {
   shot: shotOf(TOO_FRIENDLY, 16),
   seconds: 3.6,
   faces: { pyranda: LOOKS },
-  moves(t, { who: [pyranda, voltkit] }) {
+  moves(t, { who: [pyranda, voltkit, mossloth] }) {
     const { face, shut } = faceAt(t, LOOKS),
       gulp = bump(t, SWALLOWS_AT, SWALLOWS_AT + 0.36);
     return {
@@ -46,6 +46,7 @@ export const WHY_NOBODY_STAYS: Clip = {
             tilts(s, 3 * Math.sin(t * 3.6));
           },
         },
+        { ...mossloth, act: (s) => alive(s, t, 1.1, 1) },
       ],
     };
   },

@@ -1,3 +1,5 @@
+/** Where somebody's feet are in a picture, and how tall it is there. */
+export type OnFeet = Pick<Placed, "x" | "y" | "tall">;
 /** Things drawn on a figure's own sheet, in cm from its feet. */
 import { put, type Picture } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
@@ -9,12 +11,12 @@ export interface OnSheet {
   x: number;
   up: number;
 }
-export const onSheet = (p: Placed, { x, up }: OnSheet) =>
+export const onSheet = (p: OnFeet, { x, up }: OnSheet) =>
   [p.x + (x * p.tall) / CM, p.y - (up * p.tall) / CM] as const;
 /** The pen in cm about that spot, y down. */
 export function penAt(
   c: CanvasRenderingContext2D,
-  p: Placed,
+  p: OnFeet,
   at: OnSheet,
   turn = 0,
 ) {

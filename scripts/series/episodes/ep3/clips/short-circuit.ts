@@ -2,13 +2,23 @@
  *  36: lights-out.ts.) */
 import { FRAME } from "../../../engine/camera";
 import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, turning } from "../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { TAILS } from "../../../engine/tail-poses";
-import { bump, ease, mix, swings } from "../../../engine/time";
+import { bump, clamp, ease, mix, swings } from "../../../engine/time";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
+import { facingRight } from "../../ep2/cast/strides";
 import type { Actor } from "../cast/roof-actors";
-import { hotCoals } from "../props/hot-coals";
+import { hotCoals, type Coal } from "../props/hot-coals";
+import { sheetInAir } from "../props/ghost-sheet";
+import {
+  COALS,
+  leftByTheDoor,
+  mugAt,
+  MUG_LIES,
+} from "../props/left-by-the-door";
+import { HUGGED } from "../shots/flies-backward";
+import { wireOn } from "../shots/runs-for-it";
 import { hatOn } from "../props/hat-on";
 import { lanceArc } from "../props/lance-arc";
 import { liveWire, wireLight } from "../props/live-wire";
@@ -18,11 +28,12 @@ import { RAIL_TALL } from "../roof/things";
 import { NEON_NIGHT } from "../roof/night";
 import {
   BOLT_ENDS,
-  COALS,
   COALS_GLOW,
+  PYRANDA_STOPS,
   RAIL_LIGHT,
   SHORT_CIRCUIT,
   TIED,
+  withWire,
 } from "../shots/short-circuit";
 import { shotOf, type Clip } from "./clip";
 import { gallop } from "./gallop";
@@ -30,12 +41,57 @@ import { lineIn, saying } from "./lines";
 
 const BEST_NIGHT_EVER = lineIn(30, "ep3-15-coilemur");
 /** From foot to foot, so many hops a second; it is off the ground between. */
-const HOPS = { pace: 1.7, high: 0.17, aside: 0.045 } as const;
+const HOPS = { from: 0.36, pace: 1.7, high: 0.17, aside: 0.045 } as const;
+/** Pyranda comes running from the front left, past the two, and strews its
+ *  coals out of the run. */
+const RUNS_IN = { until: 0.35, from: { x: 4.9, y: 0.5 } } as const,
+  FALLS_FOR = 0.14;
+function comesRunning({ at }: Actor, t: number): Partial<Actor> {
+  if (t >= RUNS_IN.until) return {};
+  const k = t / RUNS_IN.until,
+    { legs, up } = gallop(2.8 * t);
+  return {
+    ...{ facing: "right", legs: facingRight(legs), tail: TAILS.streams },
+    at: {
+      x: mix(RUNS_IN.from.x, at.x, k),
+      y: mix(RUNS_IN.from.y, at.y, k),
+      up,
+    },
+  };
+}
+/** Each one falls as Pyranda goes by over it. */
+const strewn = (t: number): Coal[] =>
+  COALS.flatMap((it) => {
+    const { from, until } = RUNS_IN,
+      passed = (until * (it.x - from.x)) / (PYRANDA_STOPS - from.x),
+      left = 1 - clamp((t - passed) / FALLS_FOR);
+    return left === 1 ? [] : [{ ...it, up: 0.3 * left }];
+  });
+/** The sheet flies up, the mug comes down, and Voltkit is off to the left with
+ *  the box that stood at its side. */
+const GETS_AWAY = 5.84,
+  OFF = { far: 1.75, seconds: 0.36 } as const;
+function getsAway(ghost: Actor, t: number): Actor {
+  const k = Math.max(0, t - GETS_AWAY) / OFF.seconds,
+    far = OFF.far * k ** 1.4,
+    { legs, up } = gallop(2.6 * (t - GETS_AWAY));
+  return {
+    ...{ id: "voltkit", facing: "left", layer: 3, legs, box: HUGGED },
+    at: { ...ghost.at, x: ghost.at.x - far, up },
+    ...{ mood: "determined", mouth: "shut", tail: TAILS.streams },
+    arms: [
+      arm("armL", SIDE.farHolds),
+      { ...arm("armR", SIDE.points), layer: "over" },
+    ],
+    act: (s) => leansBack(s, -9),
+  };
+}
 const HOT_FEET: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 30),
   seconds: 6.2,
-  moves(t, { who: [coilemur, ghost, pyranda] }) {
-    const hop = t * HOPS.pace,
+  faces: { voltkit: [{ from: 0, mood: "determined" }] },
+  moves(t, { who: [coilemur, ghost, pyranda], box }, { mug }) {
+    const hop = Math.max(0, t - HOPS.from) * HOPS.pace,
       up = HOPS.high * Math.abs(Math.sin(Math.PI * hop)),
       side = Math.cos(Math.PI * hop),
       x = coilemur.at.x + HOPS.aside * side,
@@ -43,9 +99,28 @@ const HOT_FEET: Clip = {
         { ...TIED[0], x: TIED[0].x + HOPS.aside * side, up: TIED[0].up + up },
         TIED[1],
       ] as const,
-      stamps = bump(t, 0.1, 0.45) + bump(t, 2.9, 3.25);
+      stamps = bump(t, 0.4, 0.7) + bump(t, 2.9, 3.25),
+      away = getsAway(ghost, t),
+      free = t >= GETS_AWAY,
+      flown = clamp((t - GETS_AWAY) / OFF.seconds);
     return {
-      things: [hotCoals(COALS), liveWire(wire[0], wire[1], 2, t)],
+      things: [
+        hotCoals(strewn(t)),
+        ...(free
+          ? [
+              ...wireOn(away, 1.6, 0.02).things,
+              sheetInAir({
+                ...{ ...ghost.at, x: ghost.at.x + 0.3 * flown },
+                ...{ up: 1.3 * flown ** 0.8, turn: 16 * flown },
+              }),
+              mugAt(mug, {
+                ...MUG_LIES,
+                up: 0.4 * (1 - clamp((t - GETS_AWAY) / 0.16) ** 2),
+              }),
+            ]
+          : [liveWire(wire[0], wire[1], 2, t)]),
+      ],
+      box: free ? undefined : box,
       who: [
         {
           ...{ ...coilemur, says: undefined },
@@ -59,14 +134,17 @@ const HOT_FEET: Clip = {
             tilts(s, 4 * Math.sin(t * 3));
           },
         },
-        {
-          ...ghost,
-          // Tied to that, it is pulled along a little with every hop.
-          tilt: 3 * Math.sin(Math.PI * hop - 0.6),
-          act: (s) => alive(s, t, 2, 0.8),
-        },
+        free
+          ? away
+          : {
+              ...ghost,
+              // Tied to that, it is pulled along a little with every hop.
+              tilt: 3 * Math.sin(Math.PI * hop - 0.6),
+              act: (s) => alive(s, t, 2, 0.8),
+            },
         {
           ...pyranda,
+          ...comesRunning(pyranda, t),
           act(s) {
             alive(s, t, 5, 0.9);
             leansBack(s, -6 * stamps);
@@ -82,11 +160,11 @@ const HOT_FEET: Clip = {
 
 /** It hums louder under a stop, until the cut: how loud when all is well. */
 const HUM = { from: 0.12, swells: [0.42, 1.3], stays: 0.55 } as const;
-const LOOKS_DOWN = 0.82;
+const LOOKS_DOWN = 0.88;
 /** Along the rail, a skid, and a look at what hums under its feet. */
-const SKIDS = [0.42, 0.86] as const,
+const SKIDS = [0.5, 0.9] as const,
   /** (It stands where shot 32 finds it.) */
-  RUNS = { from: -0.12, skids: -0.68, stands: -0.95 } as const;
+  RUNS = { from: 1.05, skids: -0.66, stands: -0.95 } as const;
 const ON_THE_RAIL: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 31),
   seconds: 1.3,
@@ -96,31 +174,32 @@ const ON_THE_RAIL: Clip = {
       { from: 0, mood: "surprised", gaze: "down-left" },
     ],
   },
-  moves(t, { who: [voltkit], lights = [] }) {
+  moves(t, { who: [voltkit] }) {
     const runs = t < SKIDS[0],
       { legs, arms, up } = gallop(2.6 * t),
       skid = ease(t, ...SKIDS),
       looks = ease(t, LOOKS_DOWN - 0.06, LOOKS_DOWN + 0.14),
       hums = mix(HUM.from, 1, ease(t, ...HUM.swells));
+    const at = {
+        ...voltkit.at,
+        x: runs
+          ? mix(RUNS.from, RUNS.skids, t / SKIDS[0])
+          : mix(RUNS.skids, RUNS.stands, skid),
+        up: voltkit.at.up + (runs ? up : 0),
+      },
+      wire = withWire(at, [
+        { ...RAIL_LIGHT, power: RAIL_LIGHT.power * (1 + 1.4 * hums) },
+      ]);
     return {
-      things: [railHum(hums)],
-      lights: lights.map((it) => ({
-        ...it,
-        power: it.power * (1 + 1.4 * hums),
-      })),
+      things: [railHum(hums), ...wire.things],
+      lights: wire.lights,
       state: {
         night: { ...NEON_NIGHT, rail: 0.35 + 0.65 * ease(t, 0.1, 0.8) },
       },
       who: [
         {
           ...voltkit,
-          at: {
-            ...voltkit.at,
-            x: runs
-              ? mix(RUNS.from, RUNS.skids, t / SKIDS[0])
-              : mix(RUNS.skids, RUNS.stands, skid),
-            up: voltkit.at.up + (runs ? up : 0),
-          },
+          at,
           ...(runs
             ? {
                 legs,
@@ -150,13 +229,26 @@ const ZAPPED: Clip = {
     const full = ease(t, ...ZAP),
       up = puffball.at.up * bump(t, ZAP[0], 1.3),
       flies = ease(t, 0.2, 1.05),
-      swell = bump(t, ZAP[0], 0.9);
+      swell = bump(t, ZAP[0], 0.9),
+      // The wire goes tight, and takes it with it.
+      pulled = ease(t, 0.92, 1.12),
+      at = {
+        ...puffball.at,
+        x: puffball.at.x + 0.25 * pulled,
+        up: RAIL_TALL + up + 0.05 * pulled,
+      },
+      wire = withWire(at, [
+        { ...RAIL_LIGHT, power: 0.9 + 1.1 * swell, reach: 1.8 },
+      ]);
     return {
-      things: [railHum(mix(1, HUM.stays, ease(t, ZAP[1], 1.1)))],
+      things: [
+        railHum(mix(1, HUM.stays, ease(t, ZAP[1], 1.1))),
+        ...wire.things,
+      ],
       who: [
         {
           ...puffball,
-          at: { ...puffball.at, up: RAIL_TALL + up },
+          at,
           legs: hangingLegs(0.6 * Math.sin(t * 12), 5),
           behind: [furBall(0.2 + t * 0.5, full)],
           before: full > 0.5 ? [furSnaps(0.2 + t)] : [],
@@ -171,7 +263,7 @@ const ZAPPED: Clip = {
         seen: { view: { turn: -16, tilt: -30 * flies, above: 2 } },
         layer: 4,
       },
-      lights: [{ ...RAIL_LIGHT, power: 0.9 + 1.1 * swell, reach: 1.8 }],
+      lights: wire.lights,
     };
   },
 };
@@ -247,14 +339,17 @@ const BOLT = { comes: [0.4, 0.55], goes: [0.95, 1.2] } as const,
 const ONE_BOLT: Clip = {
   shot: shotOf(SHORT_CIRCUIT, 34),
   seconds: 1.5,
-  moves(t, { who: [coilemur, puffball], lights = [] }) {
+  moves(t, { who: [coilemur, puffball], lights = [] }, { mug }) {
     const strong = ease(t, ...BOLT.comes) * (1 - ease(t, ...BOLT.goes)),
       white =
         WHITE.most * ease(t, ...WHITE.swells) * (1 - ease(t, ...WHITE.fades)),
       aims = ease(t, 0.05, 0.35);
     return {
       state: { night: { ...NEON_NIGHT, cat: 1 + 0.6 * strong } },
-      things: strong > 0.02 ? [lanceArc(...BOLT_ENDS, 0.7, strong)] : [],
+      things: [
+        ...leftByTheDoor(mug),
+        ...(strong > 0.02 ? [lanceArc(...BOLT_ENDS, 0.7, strong)] : []),
+      ],
       lights: lights.map((it) => ({ ...it, power: it.power * strong })),
       before(c) {
         c.fillStyle = `rgba(238, 249, 255, ${white})`;

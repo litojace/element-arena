@@ -8,19 +8,28 @@ import type { Actor } from "../cast/roof-actors";
 import { mugInMitt } from "../props/cocoa";
 import { coilPast, coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import { ghostSheet, throughSlit } from "../props/ghost-sheet";
-import { coalLight, hotCoals, type Coal } from "../props/hot-coals";
+import { coalLight, hotCoals } from "../props/hot-coals";
+import { COALS, leftByTheDoor } from "../props/left-by-the-door";
 import { lanceArc } from "../props/lance-arc";
 import { liveWire, wireLight } from "../props/live-wire";
 import { hatOn } from "../props/hat-on";
 import { furBall, furSnaps } from "../props/puffball";
 import type { RoofThings } from "../props/roof-things";
-import { RAIL, SIGNS, SIGNS_Y, FACING_EYE } from "../roof-map";
+import { RAIL, SIGNS, SIGNS_Y } from "../roof-map";
 import { BLACKOUT, NEON_NIGHT, type Night } from "../roof/night";
 import { RAIL_TALL } from "../roof/things";
-import { facing } from "../roof/views";
-import { BOX_BY_DOOR, HOLDS, TAIL as COCOA_TAIL } from "./ghost-cocoa";
+import { facing, lowBy } from "../roof/views";
+import { BOX_AT_SIDE, HOLDS, TAIL as COCOA_TAIL } from "./ghost-cocoa";
+import type { Lens } from "../../ep2/kitchen/lens";
+import type { Lit } from "../../ep2/kitchen/surfaces";
+import { wireOn } from "./runs-for-it";
 import type { RoofShot } from "./shot";
 
+/** Where the two are from shot 33 until the lights are out. */
+const BY_THE_DOOR = {
+  voltkit: { x: 6.62, y: -0.9, up: 0 },
+  coilemur: { x: 7.86, y: -0.9, up: 0 },
+} as const;
 const HOUSE_OPEN = { houseDoor: 1 } as const;
 type Metal = RoofThings["metal"];
 /** From shot 33 on it has the box too: out from behind Coilemur, under the
@@ -90,20 +99,13 @@ const puffball = (look: Partial<Actor>): Actor => ({
   ...look,
 });
 
-/** Shot 30: under Coilemur's feet and before them. */
-export const COALS: readonly Coal[] = [
-  { x: 6.72, y: -0.32, up: 0, size: 8 },
-  { x: 6.95, y: -0.1, up: 0, size: 9.5 },
-  { x: 7.24, y: -0.28, up: 0, size: 8.5 },
-  { x: 7.42, y: -0.02, up: 0, size: 9 },
-  { x: 7.62, y: 0.2, up: 0, size: 7 },
-  { x: 6.7, y: 0.18, up: 0, size: 7 },
-];
-export const COALS_GLOW = coalLight({ x: 7.1, y: 0, up: 0 });
+export const COALS_GLOW = coalLight({ x: 7.28, y: 0, up: 0 });
+/** Shot 30: where Pyranda's run ends. */
+export const PYRANDA_STOPS = 8.12;
 /** Shot 30: the wire from Coilemur, on its hop, to the ghost. */
 export const TIED = [
-  { x: 6.72, y: -0.4, up: 0.42 },
-  { x: 6.36, y: -0.4, up: 0.4 },
+  { x: 6.9, y: -0.4, up: 0.42 },
+  { x: 6.63, y: -0.4, up: 0.4 },
 ] as const;
 /** Shots 31 and 32. */
 const ON_RAIL = { x: -0.6, y: RAIL.y, up: RAIL_TALL } as const;
@@ -112,57 +114,91 @@ export const RAIL_LIGHT = {
   color: [0.1, 0.55, 1.1],
   ...{ reach: 1.3, power: 0.9 },
 } as const;
+/** Coilemur's wire still holds it by the back, from beyond the right edge. */
+export function withWire(at: Actor["at"], lights: readonly Lit[]) {
+  const wire = wireOn({ at }, 2.6, -0.05);
+  return { things: wire.things, lights: [...lights, ...wire.lights] };
+}
 const LIVE: Night = { ...NEON_NIGHT, rail: 1 };
 
-/** Shot 34: where the cat is seen from here, in the bolt's own plane. */
-const BOLT = { eye: 2.5, y: 0.5 } as const;
-function catFromHere() {
-  const { cat } = SIGNS,
-    k = (FACING_EYE.y - BOLT.y) / (FACING_EYE.y - SIGNS_Y);
+/** Shot 34: from the right, so that the two at the door and the cat over the
+ *  city are in one picture. */
+const BOLT_EYE = { x: 10, y: 5.1, up: 1.75 } as const,
+  BOLT_WIDE = 6.4,
+  /** Of the roof at the two's depth, in the picture's middle. */
+  BOLT_MIDDLE = 5.5;
+const acrossTheRoof = (): Lens => {
+  const { y } = BY_THE_DOOR.voltkit,
+    lens = lowBy(BOLT_EYE, BOLT_WIDE, y, 860),
+    scale = lens.focal / (BOLT_EYE.y - y);
   return {
-    x: BOLT.eye + (cat.x - BOLT.eye) * k,
-    up: FACING_EYE.up + (cat.up + cat.tall * 0.42 - FACING_EYE.up) * k,
-    y: BOLT.y,
+    ...lens,
+    middle: {
+      ...lens.middle,
+      x: lens.middle.x + (BOLT_EYE.x - BOLT_MIDDLE) * scale,
+    },
+  };
+};
+/** Where the cat is seen from there, in the bolt's own plane. */
+function catFromThere(y: number) {
+  const { cat } = SIGNS,
+    k = (BOLT_EYE.y - y) / (BOLT_EYE.y - SIGNS_Y);
+  return {
+    x: BOLT_EYE.x + (cat.x - BOLT_EYE.x) * k,
+    up: BOLT_EYE.up + (cat.up + cat.tall * 0.42 - BOLT_EYE.up) * k,
+    y,
   };
 }
 /** From its tail, up into the cat. */
 export const BOLT_ENDS = [
-  { x: 4.62, y: BOLT.y, up: 0.4 },
-  catFromHere(),
+  { x: 7.53, y: -0.9, up: 0.4 },
+  catFromThere(-0.9),
 ] as const;
+/** On the wet floor at the right edge: Voltkit's blue, and the warm shimmer of
+ *  Pyranda's flame. */
+export const SHINES_FROM_THE_DOOR: readonly Lit[] = [
+  {
+    at: { x: 2.35, y: 1.6, up: 0.35 },
+    ...{ color: [0.16, 0.5, 0.85], reach: 1.5, power: 2 },
+  },
+  {
+    at: { x: 2.5, y: 0.5, up: 0.35 },
+    ...{ color: [1.1, 0.46, 0.14], reach: 1.3, power: 2 },
+  },
+];
 /** Shot 35, halfway: near us all is out, far away the rows still shine. */
 const GOING_DARK: Night = { ...BLACKOUT, rows: [0, 0, 0.45, 1, 1] };
 
 export const SHORT_CIRCUIT: readonly RoofShot[] = [
   {
     shot: 30,
-    lens: facing(7.17, 3, { y: -0.4, horizon: 600 }),
+    lens: facing(6.98, 3.5, { y: -0.4, horizon: 640 }),
     state: HOUSE_OPEN,
     staged: ({ metal, mug }) => {
       return {
         who: [
           coilemur({
             ...withMetal(metal),
-            ...{ at: { x: 7.12, y: -0.4, up: 0.17 }, tilt: 5 },
+            ...{ at: { x: 7.3, y: -0.4, up: 0.17 }, tilt: 5 },
             ...{ mood: "happy", says: "wide", arms: both(FRONT.up) },
             legs: hangingLegs(1.6, 6),
           }),
           {
             ...{ id: "voltkit", facing: "down", layer: 3 },
-            at: { x: 6.08, y: -0.4, up: 0 },
+            at: { x: 6.35, y: -0.4, up: 0 },
             before: [ghostSheet, throughSlit(HOLDS, mugInMitt(mug, HOLDS))],
             arms: [HOLDS],
           },
           {
             ...{ id: "pyranda", facing: "left", tail: TAILS.stiff },
-            ...{ at: { x: 7.92, y: -0.2, up: 0 }, layer: 4 },
+            ...{ at: { x: PYRANDA_STOPS, y: -0.2, up: 0 }, layer: 4 },
             ...{ mood: "determined", mouth: "shut" },
             arms: both(SIDE.farReaches, SIDE.points),
           },
         ],
         things: [hotCoals(COALS), liveWire(...TIED, 2)],
         lights: [COALS_GLOW, wireLight(...TIED)],
-        box: BOX_BY_DOOR,
+        box: BOX_AT_SIDE,
       };
     },
   },
@@ -180,7 +216,7 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
           act: (s) => leansBack(s, 7),
         },
       ],
-      lights: [RAIL_LIGHT],
+      ...withWire(ON_RAIL, [RAIL_LIGHT]),
     }),
   },
   {
@@ -198,106 +234,93 @@ export const SHORT_CIRCUIT: readonly RoofShot[] = [
         ...{ x: 0.24, y: -2.2, up: 0.95, tilt: 20 },
         seen: { view: { turn: -16, tilt: -30, above: 2 } },
       },
-      lights: [{ ...RAIL_LIGHT, power: 1.5, reach: 1.8 }],
+      ...withWire({ ...ON_RAIL, x: -0.95, up: 0.2 }, [
+        { ...RAIL_LIGHT, power: 1.5, reach: 1.8 },
+      ]),
     }),
   },
   {
     shot: 33,
     lens: facing(7.15, 2.5, { y: -0.9, horizon: 480 }),
     state: HOUSE_OPEN,
-    staged: ({ metal, hat }) => ({
+    staged: ({ metal, hat, mug }) => ({
+      things: leftByTheDoor(mug),
       who: [
         coilemur({
           ...withBox(metal),
-          at: { x: 7.86, y: -0.9, up: 0 },
+          at: BY_THE_DOOR.coilemur,
           ...{ mood: "happy", mouth: "open", arms: both(FRONT.up) },
         }),
         puffball({
-          ...{ at: { x: 6.62, y: -0.9, up: 0.16 }, mouth: "flat" },
+          ...{ at: { ...BY_THE_DOOR.voltkit, up: 0.16 }, mouth: "flat" },
           before: [furSnaps(), hatOn(hat, { x: 1, turn: 8 })],
           act: (s) => tilts(s, -4),
         }),
       ],
-      box: boxOnTail({ x: 7.86, y: -0.9, up: 0 }),
+      box: boxOnTail(BY_THE_DOOR.coilemur),
     }),
   },
   {
     shot: 34,
-    lens: facing(BOLT.eye, 6, { y: BOLT.y, horizon: 860 }),
-    staged: ({ metal, hat }) => ({
+    lens: acrossTheRoof(),
+    state: HOUSE_OPEN,
+    staged: ({ metal, hat, mug }) => ({
       who: [
         coilemur({
-          ...withBox(metal),
-          at: { x: 4.95, y: BOLT.y, up: 0 },
+          ...{ ...withBox(metal), at: BY_THE_DOOR.coilemur },
           ...{ mood: "surprised", mouth: "agape", arms: both(FRONT.startled) },
         }),
         puffball({
-          ...{ at: { x: 3.72, y: BOLT.y, up: 0 }, mood: "determined" },
+          ...{ at: BY_THE_DOOR.voltkit, mood: "determined" },
           before: [hatOn(hat, { x: 1, turn: 8 })],
           arms: [arm("armL", FRONT.hip), arm("armR", FRONT.out)],
         }),
       ],
-      box: boxOnTail({ x: 4.95, y: BOLT.y, up: 0 }),
-      things: [lanceArc(...BOLT_ENDS, 0.7)],
+      box: boxOnTail(BY_THE_DOOR.coilemur),
+      things: [...leftByTheDoor(mug), lanceArc(...BOLT_ENDS, 0.7)],
       lights: [
         {
-          at: { x: 4.3, y: BOLT.y + 0.9, up: 1.2 },
+          at: { x: 7.2, y: 0, up: 1.2 },
           ...{ color: [0.8, 1.1, 1.4], reach: 5, power: 1.5 },
         },
         {
-          at: { x: 0.6, y: BOLT.y - 0.6, up: 2.4 },
+          at: { x: 3.5, y: -1.4, up: 2.4 },
           ...{ color: [0.8, 1.1, 1.4], reach: 6, power: 1.3 },
         },
       ],
     }),
   },
   {
+    // Nobody is in it: of the two at the door only what shines from there.
     shot: 35,
     lens: facing(-0.78, 6.8, { y: 0, horizon: 960 }),
     state: { night: GOING_DARK },
-    staged: ({ metal, hat }) => ({
-      who: [
-        coilemur({
-          ...withBox(metal),
-          at: { x: 0.62, y: 2.2, up: 0 },
-          ...{ mood: "surprised", mouth: "small", gaze: "left" },
-        }),
-        puffball({
-          ...{ at: { x: -0.61, y: 2.2, up: 0 }, glows: 0.35 },
-          before: [hatOn(hat, { x: 1, turn: 8 })],
-        }),
-        {
-          ...{ id: "pyranda", facing: "left", tail: TAILS.low },
-          ...{ at: { x: 1.4, y: 2.15, up: 0 }, mood: "surprised" },
-          ...{ mouth: "small", glows: 0.25 },
-        },
-      ],
-      box: boxOnTail({ x: 0.62, y: 2.2, up: 0 }),
-    }),
+    staged: () => ({ who: [], lights: SHINES_FROM_THE_DOOR }),
   },
   {
     shot: 36,
-    lens: facing(6.98, 2.2, { y: -0.9, horizon: 420 }),
-    state: { night: BLACKOUT },
-    staged: ({ metal, hat }) => ({
+    lens: facing(7.15, 2.5, { y: -0.9, horizon: 480 }),
+    state: { ...HOUSE_OPEN, night: BLACKOUT },
+    staged: ({ metal, hat, mug }) => ({
       who: [
         coilemur({
           ...withBox(metal),
-          ...{ at: { x: 7.7, y: -1.1, up: 0 }, mood: "surprised" },
+          ...{ at: BY_THE_DOOR.coilemur, mood: "surprised" },
           mouth: "small",
         }),
         puffball({
-          ...{ at: { x: 6.43, y: -1.1, up: 0 }, mood: "worried" },
+          ...{ at: BY_THE_DOOR.voltkit, mood: "worried" },
           ...{ says: "pucker", glows: 0.5, tail: TAILS.pleased },
           before: [hatOn(hat, { x: 10, turn: 34 })],
           arms: both(FRONT.belly),
           act: (s) => tilts(s, 4),
         }),
       ],
-      box: boxOnTail({ x: 7.7, y: -1.1, up: 0 }),
+      box: boxOnTail(BY_THE_DOOR.coilemur),
+      things: leftByTheDoor(mug),
       lights: [
         {
-          at: { x: 6.7, y: -0.2, up: 0.8 },
+          at: { x: 6.9, y: -0.2, up: 0.8 },
           ...{ color: [0.16, 0.4, 0.62], reach: 1.1, power: 0.9 },
         },
       ],

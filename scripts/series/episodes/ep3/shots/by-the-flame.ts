@@ -24,19 +24,6 @@ const firelight = ({ x, y, up }: Place, power = 1): Lit => ({
   at: { x, y: y + 0.35, up },
   ...{ color: [1.5, 0.78, 0.34], reach: 2.1, power },
 });
-/** Down along the wet floor, with all that sticks to it. */
-const LIMP: CoilTail = {
-  spine: [
-    [0, 0, 8],
-    [30, 6, 9.2],
-    [58, 24, 9.8],
-    [92, 34, 10],
-    [130, 36, 10],
-    [164, 33, 9.8],
-    [194, 37, 9.4],
-  ],
-  turns: 14,
-};
 /** Behind it, short, where others sit close. */
 const TUCKED: CoilTail = {
   spine: [
@@ -56,6 +43,12 @@ export const HELD_OUT = {
   sunk: -0.3,
   out: 1,
 } as const;
+const NUT_HELD_OUT: Actor["arms"] = [
+  arm("armL", SIDE.farReaches),
+  { ...arm("armR", { upper: 52, fore: 74 }), nut: HELD_OUT, layer: "over" },
+];
+/** Where Pyranda is once it has scooted up to hold it out. */
+export const GIVES_FROM = 7.3;
 type Look = Partial<Actor> & Pick<Actor, "at">;
 const sitting = (id: Actor["id"], look: Look): Actor => ({
   ...{ id, facing: "down", sits: 1, legs: sittingLegsToUs() },
@@ -81,7 +74,7 @@ const coilemur = (
     ...look,
     at: { ...look.at, up: (QUILT_TALL + raised) / CM },
   });
-const quiltUnder = (x: number) => foldedQuilt({ x, y: Y - 0.01, up: 0 });
+export const quiltUnder = (x: number) => foldedQuilt({ x, y: Y - 0.01, up: 0 });
 const pyranda = (look: Look): Actor => ({
   ...{ id: "pyranda", facing: "right", sits: 1, tail: TAILS.pleased },
   ...look,
@@ -117,33 +110,44 @@ const chinOnLid = (
   before: [raisedHead(0, above < 10 ? 4 : 0)],
 });
 
+/** Where each sits round the flame, from shot 37 to 41. */
+export const CAMP = {
+  mossloth: { x: 4.95, y: Y - 0.35, up: 0 },
+  voltkit: { x: 5.62, y: Y, up: 0 },
+  coilemur: { x: 6.42, y: Y, up: 0 },
+  pyranda: { x: 7.5, y: Y + 0.15, up: 0 },
+} as const;
 const huddled = (
   { hat, metal }: RoofThings,
   { volt = {}, coil = {}, pyra = {} }: Record<string, Partial<Actor>> = {},
 ): Actor[] => [
   mossloth({
-    ...{ facing: "right", at: { x: 4.95, y: Y - 0.35, up: 0 }, layer: -1 },
+    ...{ facing: "right", at: CAMP.mossloth, layer: -1 },
   }),
   voltkit(hat, {
-    ...{ at: { x: 5.62, y: Y, up: 0 }, sits: 1, legs: sittingLegsToUs() },
+    ...{ at: CAMP.voltkit, sits: 1, legs: sittingLegsToUs() },
     ...{ arms: both(FRONT.lap), tail: TAILS.low, ...volt },
   }),
   coilemur(metal, {
-    ...{ at: { x: 6.42, y: Y, up: 0 }, mood: "sad", layer: 1 },
+    ...{ at: CAMP.coilemur, mood: "sad", layer: 1 },
     ...chinOnLid(metal, TUCKED, 6),
     ...coil,
   }),
-  pyranda({ at: { x: 7.42, y: Y + 0.15, up: 0 }, layer: 2, ...pyra }),
+  pyranda({ at: CAMP.pyranda, layer: 2, ...pyra }),
 ];
 const TAIL_FLAME = { x: 7, y: Y + 0.3, up: 0.35 } as const;
 
 /** Shots 42 to 44: the box on the floor between the two. */
-export const PAIR = { mossloth: 5.42, box: 6.02, coilemur: 6.62 } as const,
+export const PAIR = {
+    ...{ voltkit: 4.7, mossloth: 5.42, box: 6.02 },
+    ...{ coilemur: 6.62, pyranda: 7.5 },
+  } as const,
   ON_FLOOR = { turn: -18, above: 7 } as const,
   PAIR_LIGHT = firelight({ x: 6.6, y: Y + 0.5, up: 0.6 }, 1.05);
 /** One camera for shots 43 and 44: no cut between them. */
 const AT_THE_BOX = facing(PAIR.box + 0.08, 2.06, { y: Y, horizon: 345 });
 /** Shot 39: where the thick drop hangs from the rain pipe. */
+export const DROP_SHINES = 0.6;
 export const DROPS_AT = { x: 5.32, y: -1.66, up: 2.66 } as const;
 /** `aside`: so far to its right still. */
 export const boxBetween = (out = 0, aside = 0) => ({
@@ -161,7 +165,7 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
     state: { night: DARK },
     staged: (ready) => ({
       who: huddled(ready, { volt: { mood: "worried" } }),
-      things: [quiltUnder(6.42)],
+      things: [quiltUnder(CAMP.coilemur.x)],
       lights: [firelight(TAIL_FLAME)],
     }),
   },
@@ -179,10 +183,10 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
         },
       }),
       things: [
-        quiltUnder(6.42),
+        quiltUnder(CAMP.coilemur.x),
         (lens) => [
           upright(lens, ready.drop, {
-            ...{ at: { ...DROPS_AT, up: 1.62 }, own: 0.3 },
+            ...{ at: { ...DROPS_AT, up: 1.62 }, own: DROP_SHINES },
           }),
         ],
       ],
@@ -190,24 +194,16 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
     }),
   },
   {
+    // All sit where 39 has them; of Voltkit an ear at most is in it.
     shot: 40,
-    lens: facing(6.98, 2.3, { y: Y, horizon: 1235 - (1080 * 1.75) / 2.3 }),
+    lens: facing(7.05, 2.2, { y: Y, horizon: 1235 - (1080 * 1.75) / 2.2 }),
     state: { night: DARK },
-    staged: ({ metal }) => ({
-      who: [
-        coilemur(metal, {
-          ...{
-            at: { x: 6.42, y: Y, up: 0 },
-            mood: "sad",
-            gaze: "down",
-            says: "half",
-          },
-          ...chinOnLid(metal, LIMP, 6),
-        }),
-        // Whose flame it is that shines on them.
-        pyranda({ at: { x: 8.36, y: Y + 0.15, up: 0 }, layer: 2 }),
-      ],
-      things: [quiltUnder(6.42)],
+    staged: (ready) => ({
+      who: huddled(ready, {
+        coil: { gaze: "down", says: "half" },
+        pyra: { facing: "left" },
+      }),
+      things: [quiltUnder(CAMP.coilemur.x)],
       lights: [firelight({ x: 7.4, y: Y + 0.4, up: 0.5 })],
     }),
   },
@@ -225,14 +221,15 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
           before: [hatOn(ready.hat, { turn: 24 })],
           act: (s) => tilts(s, -4),
         },
+        pyra: { facing: "left" },
       }),
-      things: [quiltUnder(6.42)],
+      things: [quiltUnder(CAMP.coilemur.x)],
       lights: [firelight(TAIL_FLAME)],
     }),
   },
   {
     shot: 42,
-    lens: facing(5.98, 3.9, { y: Y, horizon: 600 }),
+    lens: facing(6.12, 4, { y: Y, horizon: 600 }),
     state: { night: DARK },
     staged: ({ hat, metal }) => ({
       who: [
@@ -241,14 +238,14 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
           at: { x: PAIR.mossloth - 0.1, y: Y + 0.3, up: 0 },
         }),
         voltkit(hat, {
-          ...{ at: { x: 4.55, y: Y - 0.3, up: 0 }, layer: -1 },
+          ...{ at: { x: PAIR.voltkit, y: Y - 0.3, up: 0 }, layer: -1 },
           ...{ gaze: "right", mouth: "flat" },
         }),
         coilemur(metal, {
           ...{ at: { x: PAIR.coilemur, y: Y, up: 0 }, mood: "sad" },
           ...{ gaze: "left", arms: both(FRONT.lap) },
         }),
-        pyranda({ facing: "left", at: { x: 7.3, y: Y, up: 0 } }),
+        pyranda({ facing: "left", at: { x: PAIR.pyranda, y: Y, up: 0 } }),
       ],
       box: boxBetween(),
       things: [quiltUnder(PAIR.coilemur)],
@@ -301,21 +298,19 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
     state: { night: DARK },
     staged: ({ metal }) => ({
       who: [
+        // (Its near shoulder, at the left edge.)
+        sitting("mossloth", {
+          ...{ at: { x: PAIR.mossloth, y: Y, up: 0 }, leaves: true },
+          ...{ mood: "gentle", mouth: "shut", gaze: "right" },
+        }),
         coilemur(metal, {
           ...{ at: { x: PAIR.coilemur, y: Y, up: 0 }, mood: "normal" },
           ...{ gaze: "right", mouth: "small", arms: both(FRONT.lap) },
         }),
         pyranda({
-          ...{ facing: "left", at: { x: 7.48, y: Y, up: 0 }, layer: 2 },
+          ...{ facing: "left", at: { x: GIVES_FROM, y: Y, up: 0 }, layer: 2 },
           ...{ mood: "gentle", mouth: "shut" },
-          arms: [
-            arm("armL", SIDE.farReaches),
-            {
-              ...arm("armR", { upper: 52, fore: 74 }),
-              nut: HELD_OUT,
-              layer: "over",
-            },
-          ],
+          arms: NUT_HELD_OUT,
         }),
       ],
       box: boxBetween(),
@@ -325,28 +320,35 @@ export const AROUND_THE_FLAME: readonly RoofShot[] = [
   },
   {
     shot: 46,
-    lens: facing(6.13, 3.52, { y: Y, horizon: 640 }),
+    lens: facing(6.1, 3.86, { y: Y, horizon: 640 }),
     state: { night: DARK },
     staged: ({ hat, metal }) => ({
       who: [
         voltkit(hat, {
-          ...{ at: { x: 4.85, y: Y + 0.1, up: 0 }, mood: "normal" },
+          ...{ at: { x: PAIR.voltkit, y: Y - 0.1, up: 0 }, mood: "normal" },
           ...{ gaze: "right", says: "half", tail: TAILS.low },
           arms: both(FRONT.hangs),
           act: (s) => tilts(s, 5),
         }),
         sitting("mossloth", {
-          ...{ at: { x: 5.68, y: Y, up: 0 }, leaves: true },
+          ...{ at: { x: PAIR.mossloth, y: Y, up: 0 }, leaves: true },
           ...{ mood: "gentle", mouth: "shut", gaze: "left" },
         }),
         coilemur(metal, {
-          ...{ at: { x: 6.5, y: Y, up: 0 }, mood: "worried", gaze: "left" },
+          ...{
+            at: { x: PAIR.coilemur, y: Y, up: 0 },
+            mood: "worried",
+            gaze: "left",
+          },
           ...{ mouth: "small", arms: both(FRONT.lap) },
         }),
-        pyranda({ facing: "left", at: { x: 7.18, y: Y, up: 0 }, layer: 2 }),
+        pyranda({
+          ...{ facing: "left", at: { x: GIVES_FROM, y: Y, up: 0 }, layer: 2 },
+          arms: NUT_HELD_OUT,
+        }),
       ],
-      things: [quiltUnder(6.5)],
-      box: { x: 6.08, y: Y + 0.3, up: 0, seen: { view: ON_FLOOR } },
+      things: [quiltUnder(PAIR.coilemur)],
+      box: boxBetween(),
       lights: [firelight({ x: 7, y: Y + 0.4, up: 0.5 })],
     }),
   },

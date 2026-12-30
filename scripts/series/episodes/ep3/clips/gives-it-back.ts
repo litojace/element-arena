@@ -35,16 +35,16 @@ const FLIGHTS: Record<
   keyof Metal,
   { x: number; up: number; turn: number; leaves: number; lands: number }
 > = {
-  bucket: { x: 7.34, up: 0.2, turn: 14, leaves: 0.46, lands: LANDINGS.bucket },
+  bucket: { x: 7.44, up: 0.2, turn: 14, leaves: 0.46, lands: LANDINGS.bucket },
   umbrella: {
-    x: 7.28,
+    x: 7.38,
     up: 0.36,
     turn: 16,
     leaves: 0.5,
     lands: LANDINGS.umbrella,
   },
-  spoon: { x: 7.46, up: 0.26, turn: 38, leaves: 0.54, lands: LANDINGS.spoon },
-  bell: { x: 7.5, up: 0.18, turn: 12, leaves: 0.5, lands: LANDINGS.bell },
+  spoon: { x: 7.56, up: 0.26, turn: 38, leaves: 0.54, lands: LANDINGS.spoon },
+  bell: { x: 7.6, up: 0.18, turn: 12, leaves: 0.5, lands: LANDINGS.bell },
 };
 const flying = (metal: Metal, t: number, sways: number): Thing[] =>
   LET_GO.map(({ thing, falls, lies, ...to }) => {
@@ -170,6 +170,12 @@ const HAT_BACK_ON: Clip = {
       hangs = ease(t, 0.95, 1.25);
     return {
       who: changed(who, {
+        coilemur: {
+          act(s) {
+            alive(s, t, 2, 0.6);
+            s.shut(blinks(t, [1.1, 2.9]));
+          },
+        },
         voltkit: {
           gaze: t < PUTS_ON[0] + 0.1 ? "down" : undefined,
           mouth: saying(TEN_MINUTES, t, "shut" as const, "gentle"),

@@ -134,7 +134,10 @@ const THERE_WAS_ONE: Clip = {
 
 const TAPS_AT = 0.2,
   OPENS = [0.82, 1.02] as const,
-  OUT = [0.92, 1.36] as const;
+  OUT = [0.92, 1.36] as const,
+  /** Voltkit makes room for it. */
+  AT_THE_BELL = 8.1,
+  HOPS_BACK = [0.98, 1.4] as const;
 /** Out of the door in one leap, and one more for joy. */
 const leapsOut = (coilemur: Actor, t: number): Actor => {
   const up =
@@ -153,7 +156,8 @@ const VISITORS_CALL: Clip = {
   shot: shotOf(VISITORS, 13),
   seconds: 2,
   moves(t, { who: [coilemur, voltkit, pyranda, mossloth] }) {
-    const taps = bump(t, TAPS_AT - 0.16, TAPS_AT + 0.24),
+    const back = ease(t, ...HOPS_BACK),
+      taps = bump(t, TAPS_AT - 0.16, TAPS_AT + 0.24),
       startled = bump(t, OPENS[0], OPENS[0] + 0.5);
     return {
       state: {
@@ -163,6 +167,11 @@ const VISITORS_CALL: Clip = {
         ...(t > OPENS[0] + 0.05 ? [leapsOut(coilemur, t)] : []),
         {
           ...voltkit,
+          at: {
+            ...voltkit.at,
+            x: mix(AT_THE_BELL, voltkit.at.x, back),
+            up: 0.13 * bump(t, ...HOPS_BACK),
+          },
           arms: turning(
             both(SIDE.farHangs, SIDE.hangs),
             both(SIDE.farReaches, SIDE.points),

@@ -7,24 +7,21 @@ import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { tilts } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
-import { BOX_SLIDES, THICK_DROP } from "../plan/moments";
+import { THICK_DROP } from "../plan/moments";
 import { hatOn } from "../props/hat-on";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
 import { upright } from "../roof/placed-art";
-import { AROUND_THE_FLAME, DARK, DROPS_AT } from "../shots/by-the-flame";
+import {
+  AROUND_THE_FLAME,
+  DARK,
+  DROPS_AT,
+  DROP_SHINES,
+} from "../shots/by-the-flame";
 import { changed } from "./changed";
 import { shotOf, type Clip } from "./clip";
 import { byFlame } from "./flickers";
 import { lineIn, saying } from "./lines";
 
-/** The box, on its last bit of the way under Coilemur's mitts. */
-function slidUnder(who: readonly Actor[], t: number): Actor["box"] {
-  const box = who.find(({ id }) => id === "coilemur")?.box;
-  if (!box || box.onHead || "from" in box)
-    throw new Error("Shot 37: Coilemur holds no box that could slide");
-  const { from, until, far } = BOX_SLIDES;
-  return { ...box, x: box.x + far * (1 - ease(t, from, until)) };
-}
 /** From a bead, which is all that shot 36 left, back to a flame. */
 const BEAD = 0.25;
 const FLAME_COMES_BACK: Clip = {
@@ -45,7 +42,6 @@ const FLAME_COMES_BACK: Clip = {
           },
         },
         coilemur: {
-          box: slidUnder(who, t),
           act: (s) => alive(s, t, 2, 0.5),
         },
         pyranda: {
@@ -137,7 +133,7 @@ const ONE_THICK_DROP: Clip = {
             ? []
             : [
                 upright(lens, scaled(drop, 0.2 + 0.8 * grown), {
-                  ...{ at: { ...DROPS_AT, up }, own: 0.3 },
+                  ...{ at: { ...DROPS_AT, up }, own: DROP_SHINES },
                 }),
               ],
       ],
