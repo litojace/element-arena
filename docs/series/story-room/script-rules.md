@@ -17,6 +17,7 @@ What follows for us:
 - **One answer to each piece.** No second list while the first is being worked on. The next look only ticks off the musts.
 - **The gates of the four below** all open at these two steps: script supervisor, screenwriter and director of photography at the draft; animation director, effects and sound at the scene.
 - **At every scene, also:** each grip and each outline from end to end at 4x ("Holding and hanging", below), and each mark from its cause to the end of the scene ("Marks grow with what makes them", below), and the four questions "which hand?", "does the order flip?", "does it hang in the air?", "whose place is empty after the cut?" ("Every action has its steps", below).
+- **Two fixed looks more, from episode 3:** an open door, lid or window has its thickness in every shot, seen from every side. A hat is whole at its brim, in every view, and clear of the goggles.
 - **Rules found while working** go into this file for the next episode. They don't reopen a locked scene.
 
 ## The council
@@ -82,6 +83,8 @@ touches it.
 
 **Whoever notices first is seen noticing; the others follow that face** (the owner on episode 2's ending, December 30, 2026, PT). First the one: what it was doing gets slower and stops, the eyes go, then the head, then the paws. We see **that** it has seen something before we see **what**. Then the others, one after another, each because of the one before, never together; the slowest last. Only then the thing itself. The eyes go to where the thing really is, on both sides of the cut.
 
+**Words on the last picture stand long enough to be read twice** (the owner, on episodes 2 and 3, the same day): the first two at least 1.7 s each, fully lit, which is 1.95 s from hit to hit. The tune stays whole after the third.
+
 **After the dark, a full second before anybody speaks** (the same note). What goes out goes out piece by piece, unevenly, with a rest before the last. In the dark the eyes open one pair after another, look, find each other. Only then the first word, and after it a beat before the answer.
 
 **Words that tell a time or a place** ("Earlier that night") stand on black by themselves for about 2 s, then the scene opens (the owner, Dec 29). Never over a scene in which something happens. Better still, a script needs none: the light, the place and the clothes say it. Episodes 2 to 4 have none.
@@ -94,7 +97,7 @@ scene is rushed. So each episode has a **timing script**, `episode-N-timing.md`,
 1. **Each shot:** its length; each line's start and end, from the real take; the pause before and after it with **one word why** (joke, fear, breath, read, answer, action, none); each action's start, peak and rest.
 2. **A pause without a reason** gets the shortest natural length.
 3. **The pause is what the ear hears:** from the last sound of one line to the first of the next, over the cut, with the quiet end of the recording in it. Most pauses that felt too long were three short ones in a row: the end of the take, the end of the shot, the start of the next.
-4. **A budget:** five or six scenes that matter most get their time first; the shots that only carry pay. The whole film stays under 2:55 with the signature tune (episode 2: up to 2:58, the LEAD, for its ending).
+4. **A budget:** five or six scenes that matter most get their time first; the shots that only carry pay. The whole film stays under 2:55 with the signature tune (episode 2: up to 2:59, the LEAD, for its ending).
 
 | Pause                                | Seconds    | What lives in it                                                       |
 | ------------------------------------ | ---------- | ---------------------------------------------------------------------- |

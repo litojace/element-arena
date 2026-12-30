@@ -37,7 +37,7 @@ up between two paws. 58 to 63.
 
 ## Where 2.4 seconds come from
 
-For 45 (2.1 to 4.1) and 44 (+0.4). The film stays at 174.87 s (177.95 with the [ending](episode-2-ending.md)). No line, no clue,
+For 45 (2.1 to 4.1) and 44 (+0.4). The film stays at 174.87 s (178.88 with the [ending](episode-2-ending.md)). No line, no clue,
 no fear beat, nothing in scene 1, nothing in 64: the whole signature tune
 needs it.
 

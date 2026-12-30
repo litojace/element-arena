@@ -92,5 +92,38 @@ In the plan's numbers: opens 0.5 to 1.55, gap 0.47 to 0.60, quiet 1.4 to 2.6.
 | 43   | 2.70 | 2.50 | 0.2  | The end: 1:48.2 to 1:48.4, after the clonk. 0.6 s are left for it, and for Cindrake getting up |
 |      |      |      | 1.1  |                                                                                                |
 
-**New length: 177.95 s.** No line, no clue, no joke's pause before its point, no fear
+With that alone: 177.95 s. No line, no clue, no joke's pause before its point, no fear
 beat, nothing from the eating, nothing in scenes 1 and 2.
+
+## 63 and 64: the words stay long enough to be read
+
+The owner, the same day: the words at the end come too fast, in episode 3 too. In the
+draft the first two stand 0.6 s. They now stand at least 1.7 s fully lit, as in episode 1.
+
+| Shot 64, was 5.67, now **7.90** | Was  | New      |
+| ------------------------------- | ---- | -------- |
+| "Did you see it?"               | 0.50 | 0.50     |
+| "Not the ink."                  | 1.35 | **2.45** |
+| "PART 3 →"                      | 2.15 | **4.40** |
+| The whole tune                  | 2.85 | **5.10** |
+| End                             | 5.67 | **7.90** |
+
+1.95 s from hit to hit: 1.7 lit, and the way in and out. The first word comes 0.3 s
+sooner after the eye, because **63 goes from 4.60 to 4.30**, off its end. Eye and 8 have then stood
+still for about a second before it, and they stay clear to the end.
+
+That is +1.93. Less from:
+
+| Shot | Before | New  | Less | From where                                                                                  |
+| ---- | ------ | ---- | ---- | ------------------------------------------------------------------------------------------- |
+| 15   | 2.83   | 2.73 | 0.1  | The end, after "last door?"                                                                 |
+| 25b  | 2.00   | 1.80 | 0.2  | The end: the rap on the lid falls just before the cut. A chase                              |
+| 31   | 3.73   | 3.63 | 0.1  | The end. The joke's pause is 32's, and stays                                                |
+| 33   | 2.10   | 2.00 | 0.1  | The end, after "ONLY ONE!"                                                                  |
+| 50   | 2.40   | 2.20 | 0.2  | The start (opens 0.38): with 49's end there are still 0.7 s behind the box before it speaks |
+| 53   | 2.23   | 2.03 | 0.2  | The start: with 52's end there are still 0.7 s before "...What shady guy?"                  |
+| 61   | 2.17   | 2.07 | 0.1  | The end. 0.4 s after "eight" are left                                                       |
+|      |        |      | 1.0  |                                                                                             |
+
+**New length: 178.88 s**, limit 179.0. There is nothing left to give away: whatever gets longer
+from here on takes its time from its own scene.
