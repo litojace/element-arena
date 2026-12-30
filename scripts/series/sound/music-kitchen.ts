@@ -134,10 +134,11 @@ function runsDown({ seconds }: Time) {
   return played(faded(out));
 }
 
-/** The lamps go so long before its end, and each takes a voice of it. */
-const LAMPS_GO = { thin: 1.75, high: 1.2, low: 0.05 } as const;
+/** The lamps go so long before its end, and each takes a voice of it: the
+ *  third one takes the tune itself. (The last takes the dread: ep2/sound/library-cues.ts.) */
+const LAMPS_GO = { thin: 1.05, high: 0.4, low: 0 } as const;
 /** The first of its four bows, and each one's length. */
-const INK_BOW = 1.5;
+const INK_BOW = 1.2;
 function inkTune({ seconds }: Time) {
   const bows = [...NOTES].reverse().map((n, i) => ({
     at: n - 12,
