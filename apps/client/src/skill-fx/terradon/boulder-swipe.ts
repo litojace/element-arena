@@ -39,7 +39,13 @@ export const swingHalf = (a: Ability) =>
   Math.min(Math.PI * 0.95, Math.acos(a.arc ?? 0.3));
 
 /** The ploughed floor behind the boulder: a dark cut, its thrown-up edge. */
-function furrow(fx: Fx, path: Pt[], from: Pt, tones: StoneTones, k: number) {
+export function furrow(
+  fx: Fx,
+  path: Pt[],
+  from: Pt,
+  tones: StoneTones,
+  k: number,
+) {
   if (path.length < 2 || k <= 0) return;
   const last = path.length - 1,
     /** At each point, how far each edge is from it for a width of 1. */

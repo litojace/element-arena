@@ -65,7 +65,7 @@ const shownAt = (fx: Fx, t: number) => (fx.reduced ? comesIn(t) : 1);
 const crestAt = (r: number, rolled: number) => r * (0.2 + 0.74 * rolled);
 
 /** A boulder, turned by `turn` as it rolls; the light stays where it is. */
-function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
+export function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
   if (r < 1 || alpha <= 0) return;
   const round = (size: number, x: number, y: number) =>
     Array.from({ length: 8 }, (_, i) => {
