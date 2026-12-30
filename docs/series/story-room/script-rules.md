@@ -194,6 +194,8 @@ The owner's rule (December 30, 2026, PT), on episode 3, for every episode:
 2. **Whoever crawls puts the paw flat down.** The whole palm lies on the floor and stays on that spot while the body passes over it.
 3. **Opposite limbs go together:** right paw with left foot, left paw with right foot.
 
+**A breath never moves the feet** (the owner, December 30, 2026, PT; from episode 3 on, episodes 1 and 2 are right as they are). Whoever stands or sits keeps feet, seat and planted mitts on the same spot; only chest, belly, shoulders and head breathe. The look: the same paw and foot in the first and the last picture of a rest, one over the other, in the same place.
+
 **The look:** draw the floor line under seat, feet and tail at 3x; for crawling, a strip of 12 pictures a second, and in each one say which paw and which foot carry.
 
 **Shadopus's arm is B, the curled tip** (the choice of December 30, passed on by the LEAD).
