@@ -415,11 +415,13 @@ function setsOff(t: number, lasts: number): Change {
 }
 /** It gets up and turns behind shut eyes. */
 const shutInTurn = (t: number) => shutFrom(t, SETS_OFF.turns, SETS_OFF.up);
+/** Heads go down with the spoon, from as they were at the end of 42b. */
+const HEADS_SINK = 2.5;
 const sinks: Motion = {
   nears: 0,
   who({ t, lasts }, still) {
     const k = clamp(t / CLONK),
-      follows = (late: number) => mix(-5, 1.5, clamp(k - late)),
+      follows = (late: number) => HEADS_SINK * clamp(k - late),
       jumps = bump(t, CLONK, CLONK + 0.22);
     const looks = (late: number) => ({
       stares: true,
@@ -471,7 +473,11 @@ const sinks: Motion = {
                 },
               },
               act(s) {
-                s.p.head.y += 4 * ease(t, SEES_IT, SEES_IT + 0.14);
+                s.p.head.y += mix(
+                  HEADS_SINK,
+                  4,
+                  ease(t, SEES_IT, SEES_IT + 0.14),
+                );
                 earsBack(s, 0.5 * ease(t, SEES_IT, SEES_IT + 0.14));
               },
             },
