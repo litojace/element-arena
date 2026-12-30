@@ -119,3 +119,15 @@ for (const rarity of new Set(looks.map((s) => s.rarity))) {
     kb: most(cast, "kb"),
   }));
 }
+// Looks with more texture than today's heaviest of their rarity.
+for (const [cast, label] of CASTS.slice(1))
+  for (const skin of looks) {
+    const limit = Math.max(
+      ...looks
+        .filter((s) => s.rarity === skin.rarity)
+        .map((s) => of(s, "classic").area),
+    );
+    const over = of(skin, cast).area / limit - 1;
+    if (over > 0)
+      console.log(`over in ${label}: ${skin.id} +${(over * 100).toFixed(1)}%`);
+  }

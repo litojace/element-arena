@@ -28,7 +28,7 @@ export function drawn(
   skin: PetSkin,
   cast: PetCast,
   view: PetView,
-  { box = "0 4 100 97", shadow = true } = {},
+  { box = "-7 0 120 102", shadow = true } = {},
 ) {
   usePetDesign(skin.species, designOf(skin.species, cast) ?? null);
   const { defs, layers } = petLayers(skin, `n${count++}`, view);
