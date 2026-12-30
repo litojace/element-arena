@@ -22,7 +22,7 @@ import {
 } from "../../../sound/under-phrases";
 import { writeWav } from "../../../sound/wav";
 import { soundOf } from "../../sound-of";
-import { LIBRARY_CUES, OWN_PIECES, THINNER } from "./library-cues";
+import { dreadUnder, LIBRARY_CUES, OWN_PIECES, THINNER } from "./library-cues";
 
 /** The knocks, and the breath before them. */
 const KNOCKS = { from: 54.37, to: 56.6 } as const;
@@ -45,7 +45,10 @@ const { script, takes } = await soundOf("ep2"),
   { stems } = mixScene({ ...script, sounds, music: own }, speak);
 
 // Our own pieces have stepped back already; the library does now.
-const music = playLibrary(LIBRARY_CUES, script.seconds),
+const ink = own.find(({ piece }) => piece === "ink-tune");
+if (!ink) throw new Error("Episode 2 has no ink tune");
+const cues = [...LIBRARY_CUES, dreadUnder(ink.from)],
+  music = playLibrary(cues, script.seconds),
   talks = script.lines.map((line) => {
     const { sound, at } = speak(line);
     return { from: at, to: at + sound.length / RATE, faint: line.faint };
@@ -93,7 +96,7 @@ const speaking = (t: number) =>
   rms = (all: { db: number }[]) =>
     all.length ? together(all).toFixed(1) : "–";
 for (const { from, to, name } of [
-  ...LIBRARY_CUES.map((it) => ({ ...it, name: it.theme as string })),
+  ...cues.map((it) => ({ ...it, name: it.theme as string })),
   ...own.map((it) => ({ ...it, name: it.piece as string })),
 ].sort((a, b) => a.from - b.from)) {
   const all = windows(music, from, to);

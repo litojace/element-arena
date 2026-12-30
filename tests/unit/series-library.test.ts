@@ -1,7 +1,11 @@
 /** The library's cuts under episode 2: on the beat, and away from the knocks. */
 import { describe, expect, it } from "vitest";
-import { LIBRARY_CUES } from "../../scripts/series/episodes/ep2/sound/library-cues";
-import { offBeat } from "../../scripts/series/sound/library";
+import { RATE } from "../../scripts/series/sound/dsp";
+import {
+  dreadUnder,
+  LIBRARY_CUES,
+} from "../../scripts/series/episodes/ep2/sound/library-cues";
+import { offBeat, playLibrary } from "../../scripts/series/sound/library";
 
 const ON_BEAT_S = 0.012;
 /** The chase's own end hit: its cue runs on past it, and rings out. */
@@ -28,5 +32,24 @@ describe("episode 2's cues from the library", () => {
       if (cue.theme !== before.theme)
         expect(cue.from - before.to).toBeGreaterThan(1);
     });
+  });
+});
+
+describe("the dread under the ink tune", () => {
+  const [ear] = playLibrary([dreadUnder(1)], 8);
+  const loud = (from: number, to: number) => {
+    const cut = ear.subarray(from * RATE, to * RATE);
+    return 10 * Math.log10(cut.reduce((s, v) => s + v * v, 0) / cut.length);
+  };
+  it("comes out of nothing and leaves nothing", () => {
+    expect(loud(1, 1.2)).toBeLessThan(loud(3, 4) - 20);
+    expect(ear.subarray(6.9 * RATE + 1).every((v) => v === 0)).toBe(true);
+  });
+  it("has no pulse: a beat is hardly louder than what follows it", () => {
+    // (Its seconds are 1.19 s here: three semitones slower.)
+    for (const beat of [2, 3].map((n) => 1 + n * 2 ** (3 / 12)))
+      expect(
+        loud(beat, beat + 0.15) - loud(beat + 0.6, beat + 0.9),
+      ).toBeLessThan(6);
   });
 });

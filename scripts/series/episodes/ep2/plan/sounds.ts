@@ -411,9 +411,9 @@ export const MUSIC: readonly Music[] = [
   {
     what: "the ink tune: the tune's four notes from last to first, four long even bows, never the knocks' rhythm",
     ...{ piece: "ink-tune", from: 55, to: 57, level: "far" },
-    ends: [57, 2],
+    ...{ starts: [55, 1.05], ends: [57, 1.35] },
     ...{
-      comes: "as the spoon points past us; a thin string joins with the ink",
+      comes: "as Mossloth turns, last; a thin string joins with the ink",
       goes: "each lamp that dies takes a part away; none in the dark",
     },
   },

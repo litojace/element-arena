@@ -72,7 +72,7 @@ loud as what is between two beats, so only the violins stay.
 | 1 Sneaking  | 4–5, 8 · 0:06.3–0:12.5, 0:18.4–0:22.2 | 9 · 0:27.2–0:31.5                                                | none                                                                                 | 5 the cave, 8 the search                |
 | 2 Everyday  | 13–20, 44–48, 51–52 · 37.5 s          | road, slowed a tenth: 2b–4 · 0:04.0–0:10.3                       | road: 4 · 0:06.6–0:11.4                                                              | 6 Plaza, 7 the beach, 10 the way home   |
 | 3 Chase     | 1, 24–27, 30–37 · about 24 s          | 25–26, 28, 31 · 1:13.9–1:16.8, 1:19.4–1:20.6, 1:29.8–1:31.1      | 28–33 · 1:11.0–1:21.2                                                                | 6 through the Plaza                     |
-| 4 Dread     | 10–12: ours; 54–58: to come           | none: 37–39 and 57–58 are the ink's                              | none: 7, 10, 52, 55 are the ink's                                                    | 5, the most frightening                 |
+| 4 Dread     | 10–12: ours; 55–57 under the ink tune | none: 37–39 and 57–58 are the ink's                              | none: 7, 10, 52, 55 are the ink's                                                    | 5, the most frightening                 |
 | 5 Warm      | none: 38–42 stay bare                 | 45–46 · 1:59.5–2:02.5; 55–56 · 2:28.7–2:31.2                     | 42 · 1:46.8–1:47.4; 44 · 1:52.2–1:54.5                                               | 7, 9, 10                                |
 | 6 Odd hosts | none                                  | 13–18 · 0:39.1–0:53.5; 52 · 2:20.3–2:23.5; 59–60 · 2:42.5–2:43.5 | 20–25 · 0:51.0–1:03.7; 34 · 1:22.5–1:26.7; 38 · 1:35.4–1:37.2; 58–60 · 2:39.8–2:45.9 | 8, the toy box                          |
 | 7 Tender    | none                                  | none                                                             | none                                                                                 | 7 the end, 8 all through                |
@@ -162,8 +162,7 @@ the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 | 164.6–169.2 | our suspense                                   | The eye                                                                    | dead on the freeze                                    |
 | 172.1–174.9 | our signature                                  | The last card                                                              |                                                       |
 
-The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. Our
-suspense stays until the new timing of the ending is written; then dread is placed.
+The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. Dread sounds once: one high violin under the ink tune, for 5.9 s, three half steps down and without its lows. It falls from C to B as the third lamp takes the tune, and dies with the last lamp. The dark has no music. Our suspense stays in 63.
 
 One thing at a time from 6 to 22 s: the plucks of wood on every step and the ears' whistle
 are out, and the steps lie lower, since the figure is those steps.

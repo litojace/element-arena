@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fromDb, RATE, samples } from "./dsp";
+import { filter, fromDb, RATE, samples, semitones } from "./dsp";
 import type { Stereo } from "./mix";
 import { readWav } from "./wav";
 
@@ -22,6 +22,7 @@ export const THEMES = {
   chase: { file: "theme-chase.mp3", bpm: 152 },
   everyday: { file: "theme-everyday.mp3", bpm: 120 },
   sneaking: { file: "theme-sneaking.mp3", bpm: 96 },
+  dread: { file: "theme-dread.mp3", bpm: 60 },
 } as const;
 export type Theme = keyof typeof THEMES;
 
@@ -37,7 +38,15 @@ export interface LibraryCue {
   levels: readonly (readonly [number, number])[];
   /** It sinks like a stopping tape, over its last so many seconds. */
   sinks?: number;
+  /** How many semitones higher it plays, and faster by as much. */
+  tuned?: number;
+  /** Only what lies above this is heard, in Hz (of the theme as it is). */
+  above?: number;
+  /** It swells and sinks: [second of the cue, how much of it], in straight
+   *  lines from one to the next. */
+  swells?: readonly (readonly [number, number])[];
 }
+const speedOf = ({ tuned = 0 }: LibraryCue) => semitones(tuned);
 
 /** No click where it comes in; no note cut in half where it stops. */
 const COMES_IN_S = 0.004;
@@ -58,15 +67,37 @@ function read(theme: Theme): Stereo {
 }
 
 /** How far into the theme it is, `t` seconds after the cue's start. */
-function placeIn({ from, to, starts, sinks = 0 }: LibraryCue, t: number) {
-  const steady = to - from - sinks;
-  if (!sinks || t <= steady) return starts + t;
+function placeIn(cue: LibraryCue, t: number) {
+  const { from, to, starts, sinks = 0 } = cue,
+    steady = to - from - sinks;
+  if (!sinks || t <= steady) return starts + t * speedOf(cue);
   const sinking = t - steady;
   // (Its speed falls evenly from 1 to 0.)
-  return starts + steady + sinking - sinking ** 2 / (2 * sinks);
+  return (
+    starts + (steady + sinking - sinking ** 2 / (2 * sinks)) * speedOf(cue)
+  );
 }
 const levelAt = ({ levels }: LibraryCue, second: number) =>
   levels.reduce((now, [from, db]) => (second >= from ? db : now), levels[0][1]);
+
+function swellAt({ swells }: LibraryCue, second: number) {
+  if (!swells?.length) return 1;
+  const next = swells.findIndex(([at]) => at > second);
+  if (next < 0) return swells.at(-1)![1];
+  if (!next) return swells[0][1];
+  const [a, low] = swells[next - 1],
+    [b, high] = swells[next];
+  return low + ((high - low) * (second - a)) / (b - a);
+}
+/** Without what lies under `cue.above`: steep, or a plucked bass shows. */
+function onlyAbove(cue: LibraryCue, ear: Float32Array) {
+  if (!cue.above) return ear;
+  const hz = cue.above * speedOf(cue);
+  return [1, 2].reduce((it) => {
+    const { run } = filter("high", hz);
+    return it.map((v) => run(v));
+  }, ear);
+}
 
 /** How far a cut lies off its theme's beats, in seconds. */
 export function offBeat({ theme }: LibraryCue, place: number) {
@@ -87,21 +118,25 @@ export function playLibrary(
     themes.set(cue.theme, theme);
     const lasts = cue.to - cue.from,
       start = samples(cue.from);
-    if (cue.starts + lasts - (cue.sinks ?? 0) / 2 > theme[0].length / RATE)
+    if (placeIn(cue, lasts) > theme[0].length / RATE)
       throw new Error(`${cue.theme} at ${cue.from} s: the theme is too short`);
-    for (let i = 0; i < samples(lasts) && start + i < length; i++) {
-      const t = i / RATE,
-        place = placeIn(cue, t) * RATE,
-        whole = Math.floor(place),
-        gain =
-          fromDb(levelAt(cue, t)) *
-          Math.min(1, t / COMES_IN_S, (lasts - t) / STOPS_S);
-      theme.forEach((ear, side) => {
-        const a = ear[whole] ?? 0,
+    theme.forEach((ear, side) => {
+      const cut = Float32Array.from({ length: samples(lasts) }, (_, i) => {
+        const place = placeIn(cue, i / RATE) * RATE,
+          whole = Math.floor(place),
+          a = ear[whole] ?? 0,
           b = ear[whole + 1] ?? 0;
-        out[side][start + i] += (a + (b - a) * (place - whole)) * gain;
+        return a + (b - a) * (place - whole);
       });
-    }
+      onlyAbove(cue, cut).forEach((v, i) => {
+        const t = i / RATE,
+          gain =
+            fromDb(levelAt(cue, t)) *
+            swellAt(cue, t) *
+            Math.min(1, t / COMES_IN_S, (lasts - t) / STOPS_S);
+        if (start + i < length) out[side][start + i] += v * gain;
+      });
+    });
   }
   return out;
 }

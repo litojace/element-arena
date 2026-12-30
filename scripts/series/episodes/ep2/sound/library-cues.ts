@@ -57,6 +57,24 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
   },
 ];
 
+/** Under the ink tune, from its first note on: one high violin, out of nothing.
+ *  It holds C while the tune's four notes pass, and falls to B by itself when
+ *  the third lamp has taken the tune. The last lamp dips twice, and it with
+ *  it: then nothing. (Three half steps down: the theme is in G minor, the
+ *  tune in E minor. Without the lows: they pluck every second, like a clock.) */
+export const dreadUnder = (inkStarts: number): LibraryCue => ({
+  ...{ theme: "dread", from: inkStarts, to: inkStarts + 5.9, starts: 16 },
+  ...{ tuned: -3, above: 480, levels: [[0, 6]] },
+  swells: [
+    [0, 0],
+    [1.6, 1],
+    [5.25, 1],
+    [5.45, 0.35],
+    [5.65, 0.8],
+    [5.9, 0],
+  ],
+});
+
 /** Our own pieces that still play, and how much louder than in draft 1 (dB). */
 export const OWN_PIECES: Readonly<Record<string, number>> = {
   "slow-fall": 0,
