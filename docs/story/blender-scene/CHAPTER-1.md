@@ -13,12 +13,12 @@ until the new ones are approved.
 | 2     | Camp               | camp-far, camp-mid                                     | camp                                        | ready    |
 | 3     | Spire view         | spire-view                                             | spire-view                                  | ready    |
 | 4     | Echo Canyon        | canyon-deep                                            | canyon                                      | ready    |
-| 5     | Coliseum gate      | gate-wall, gate-slab, gate-inside, square-pillar       | gate-shut, -rising, -open                   | drawing  |
-| 6     | Arena              | arena-day, -late, -night, -crowd                       | arena-day, -late, -night, -full, -full-late | rerender |
+| 5     | Coliseum gate      | gate-wall, gate-slab, gate-inside, square-pillar       | gate-shut, -rising, -open                   | ready    |
+| 6     | Arena              | arena-day, -late, -night, -crowd                       | arena-day, -late, -night, -full, -full-late | ready    |
 | 7     | Pillarfoot         | square-far, -mid, -shutters, -gate-shut, -door         | square and its four states                  | ready    |
-| 8     | The well           | well-dry, -full, -night and their lips                 | well-dry, -full, -night                     | rerender |
-| 9     | Dusk well          | dusk-well                                              | dusk-well                                   | drawing  |
-| 10    | Crystal Hollow     | hollow-far, hollow-mid, hollow-glow                    | hollow                                      | drawing  |
+| 8     | The well           | well-dry, -full, -night and their lips                 | well-dry, -full, -night                     | painted  |
+| 9     | Dusk well          | dusk-well                                              | dusk-well                                   | painted  |
+| 10    | Crystal Hollow     | hollow-far, hollow-mid, hollow-glow                    | hollow                                      | painted  |
 | 11    | The tallest column | heights-far (from its top, plan C)                     | heights                                     | ready    |
 
 For every place, before it is called done: in the real panel at 844x390 and
