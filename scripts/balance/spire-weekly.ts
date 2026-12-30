@@ -14,6 +14,8 @@
  *
  * Every combat number is the game's. SPIRE_WEEKLY_EVEN=1 leaves out the
  * zones' and rules' own scales, to measure what they have to make up for.
+ * SPIRE_WEEKLY_PICKS=person|random chooses the cards otherwise than taking the
+ * first (card-pick.ts).
  */
 import {
   FIGHTER_IDS,
@@ -34,6 +36,7 @@ import {
 import { createSpireArena } from "../../apps/server/src/spire.ts";
 import { weeklyRuleEffects } from "../../apps/server/src/spire-weekly.ts";
 import { prng, repeatDice } from "../repeatable-dice";
+import { CARD_PICKS, pickCard, type CardPick } from "./card-pick";
 import { delayWarnings } from "./reaction";
 import type { WeeklyClimb } from "./spire-weekly-data";
 
@@ -59,6 +62,9 @@ if (
   );
 /** Seconds before the bots see a warning, as in spire-climb.ts. */
 const REACTION = 0.35;
+const PICKS = (process.env.SPIRE_WEEKLY_PICKS ?? "first") as CardPick;
+if (!CARD_PICKS.includes(PICKS))
+  throw new Error(`SPIRE_WEEKLY_PICKS is one of ${CARD_PICKS.join(", ")}`);
 /** A challenge still going after this many game seconds is a stuck room. */
 const STUCK = 60 * 60;
 
@@ -96,15 +102,22 @@ function play(index: number, size: number, seed: number): WeeklyClimb {
     a.acknowledgeInstructions(p.id);
   }
   const remember = delayWarnings(a, REACTION),
-    s = a.raid.spire!;
+    s = a.raid.spire!,
+    pickDice = prng(seed * 977 + index * 13 + size);
   let time = 0;
   while (!a.raid.result && time < STUCK) {
     a.tick(1 / RULES.tick);
     remember();
-    // Cards are taken at once: the first one, as a stand-in's are.
+    // Cards are taken at once.
     if (a.phase === "intermission")
-      for (const id of Object.keys(s.offers))
-        if (s.offers[id]?.[0]) a.pickRite(id, s.offers[id][0]);
+      for (const id of Object.keys(s.offers)) {
+        const offer = s.offers[id];
+        if (offer?.length)
+          a.pickRite(
+            id,
+            pickCard(PICKS, offer, s.blessings[id] ?? {}, pickDice),
+          );
+      }
     time += 1 / RULES.tick;
   }
   if (!a.raid.result)

@@ -140,6 +140,11 @@ export const floorAfter = (
   floor: number,
 ): number | undefined =>
   set ? set.floors[set.floors.indexOf(floor) + 1] : floor + 1;
+/** The floor fought just before this place in the run (none: it is the first). */
+export const floorBeforePlace = (
+  set: SpireFloorSet | undefined,
+  place: number,
+): number | undefined => (set ? set.floors[place - 2] : place - 1);
 /** A floor's place in its run: from 1 in a set, its own number in a climb. */
 export const floorPlace = (
   set: Pick<SpireFloorSet, "floors"> | undefined,

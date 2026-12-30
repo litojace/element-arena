@@ -17,7 +17,7 @@ import { SpireArena } from "../../apps/server/src/spire";
 import { predictFighter } from "../../apps/client/src/predict-fighter";
 import {
   SPIRE_BLESSINGS,
-  SPIRE_BLESSING_IDS,
+  SPIRE_COMMON_IDS,
   SPIRE_OFFER,
   SPIRE_TUNING,
   spireBlessingOffer,
@@ -49,7 +49,7 @@ describe("blessing offers", () => {
       a.forEach((id) => seen.add(id));
     }
     expect(differ).toBeGreaterThan(40);
-    expect([...seen].sort()).toEqual([...SPIRE_BLESSING_IDS].sort());
+    expect([...seen].sort()).toEqual([...SPIRE_COMMON_IDS].sort());
   });
   it("stack, and never offer one already at its most stacks", () => {
     const owned = { keen: SPIRE_BLESSINGS.keen.values.length, focus: 1 };
@@ -64,9 +64,9 @@ describe("blessing offers", () => {
     expect(spireBlessingText("keen", 1)).toContain("18%");
     expect(spireBlessingText("bastion", 0)).toContain("3 s");
   });
-  it("has about eight blessings, each with a name, text and its stacks", () => {
-    expect(SPIRE_BLESSING_IDS.length).toBeGreaterThanOrEqual(8);
-    for (const id of SPIRE_BLESSING_IDS) {
+  it("has about eight ordinary blessings, each with a name, text and its stacks", () => {
+    expect(SPIRE_COMMON_IDS.length).toBeGreaterThanOrEqual(8);
+    for (const id of SPIRE_COMMON_IDS) {
       const b = SPIRE_BLESSINGS[id];
       expect(b.name.length).toBeGreaterThan(2);
       expect(b.text).toContain("{v}");
@@ -109,6 +109,17 @@ function fight(
   return { a, echo, me };
 }
 
+describe("apps 1.0 to 1.2", () => {
+  it("know every ordinary blessing there is: a seat without rares gets no other", () => {
+    // Their own list; Leeching Strikes left with 2.0 and is never dealt.
+    const known = [
+      ...["keen", "stoneskin", "leech", "fleet", "focus", "surge"],
+      ...["rally", "harvest", "bastion", "wake"],
+    ];
+    for (const id of SPIRE_COMMON_IDS) expect(known).toContain(id);
+  });
+});
+
 describe("blessing hooks", () => {
   it("Keen Edge: more damage to Echoes", () => {
     const plain = fight(),
@@ -123,14 +134,6 @@ describe("blessing hooks", () => {
     me.hp = 150;
     a.damage(me, 20, echo.id);
     expect(150 - me.hp).toBeCloseTo(20 * SPIRE_TUNING[1].power * 0.9, 5);
-  });
-  it("Leeching Strikes: heals for a share of the damage dealt", () => {
-    const { a, echo, me } = fight({ leech: 1 });
-    me.hp = 50;
-    echo.hp = 500;
-    a.damage(echo, 40, me.id);
-    const dealt = 500 - echo.hp;
-    expect(me.hp - 50).toBeCloseTo(dealt * 0.05, 5);
   });
   it("Harvest: heals when you finish an Echo", () => {
     const { a, echo, me } = fight({ harvest: 1 });
@@ -175,7 +178,7 @@ describe("blessing hooks", () => {
       f.me.ult = 0;
       f.a.chargeUlt(f.me, 10);
     }
-    expect(surge.me.ult).toBeCloseTo(plain.me.ult * 1.25, 5);
+    expect(surge.me.ult).toBeCloseTo(plain.me.ult * 1.4, 5);
     expect(surge.me.ult).toBeLessThanOrEqual(RULES.ultMax);
     void ULT_SLOT;
   });

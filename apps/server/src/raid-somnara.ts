@@ -788,6 +788,7 @@ export class SomnaraArena extends RaidArena {
         )
           continue;
         hit.add(p.id);
+        this.ringReached(p);
         if (p.jumpUntil > this.time) continue;
         // (The ring's sting reveals a hidden Shadopus, but not before it counts.)
         const hidden = this.inked(p);
@@ -986,6 +987,8 @@ export class SomnaraArena extends RaidArena {
       this.raid.message = `${p.name}'s Mind Maze reveals this dream to the whole team!`;
     }
   }
+  /** A Lullaby ring reaches a raider, jumped or not. */
+  protected ringReached(_p: Fighter) {}
   protected override botHint(
     bot: Fighter,
     input: Input,

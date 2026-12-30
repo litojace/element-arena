@@ -205,9 +205,10 @@ export function spireStartState(
       ? t("spire.start.whereElite", { zone, floor: from, first })
       : t("spire.start.where", { zone, floor: from });
   const seats = SPIRE_SEATS;
+  const gated = !pastGate(d);
   const note = reason
     ? reason
-    : !pastGate(d)
+    : gated
       ? t("spire.start.gate", gateWords())
       : play === "solo"
         ? t("spire.start.solo", { zone, floor: from })
@@ -221,6 +222,7 @@ export function spireStartState(
     ok: !reason,
     reason,
     note,
+    gated,
     soloLocked: size > 1,
     zone,
     from,

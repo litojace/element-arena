@@ -159,7 +159,7 @@ function spire(o: RoomOptions) {
             },
           ]
         : [];
-    a.raid.spire.blessings.me = { keen: 2, fleet: 1, leech: 1 };
+    a.raid.spire.blessings.me = { keen: 2, fleet: 1, harvest: 1 };
     // Down for good (no self-revive this time).
     a.selfUsed = true;
     for (let i = 0; i < 600 && a.phase !== "finished"; i++) {

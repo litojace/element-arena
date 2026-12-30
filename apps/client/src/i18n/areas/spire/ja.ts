@@ -207,6 +207,16 @@ const lines: Lines<typeof spire> = {
   "spire.eliteName": "エコー隊長{fighter}",
   "spire.pick.choose": "加護を選ぼう",
   "spire.pick.chosen": "加護を選んだ",
+  "spire.pick.chooseRare": "金の加護を選ぼう",
+  "spire.pick.rare": "金",
+  "spire.pick.elite": "エリートからの贈り物 · 3つから1つ",
+  "spire.pick.goesWith": "{name}と相性ばつぐん",
+  "spire.pick.combo": "{name}とコンボ",
+  "spire.blessings.rares": "金の加護",
+  "spire.blessings.raresNote":
+    "たまに出てくるほか、各ゾーンのエリートが必ず3つ残していくよ。持てるのは1種類につき1つ。",
+  "spire.blessings.combos": "コンボ",
+  "spire.blessings.combosNote": "両方そろうと、いっしょにもっと強くなる。",
   "spire.pick.label": "{heading}、次は{floor}階",
   "spire.pick.labelCatchUp":
     "{heading}、チェックポイントの加護{round}/{of}、次は{floor}階",
@@ -314,7 +324,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.5.ascendant": "覚醒 Prismell",
   "spire.zone.5.guide": "Prismellのレイドを順番に解説",
   "spire.zone.5.bossLead":
-    "進化したPrismell。レイドのルールはそのまま（日光を仲間から仲間へリレー、「鏡を回す」で鏡の向きを変える、光を心臓まで運んでシールドを割る、まぶしい光から目をそらす）で、さらに激しく：日食で天窓が動く（リレーは新しい窓からやり直し）、影のプリズムは一歩離れた仲間から渡された光でしか浄化できない、コンボ、スキも少なめ。",
+    "進化したPrismell。レイドのルールはそのまま（日光を仲間から仲間へリレー、「鏡を回す」で鏡の向きを変える、光を心臓まで運んでシールドを割る、まぶしい光から目をそらす）で、さらに激しく：日食で天窓が動く（リレーは新しい窓からやり直し）、影のプリズムは一歩離れた仲間から渡された光でしか浄化できない、コンボ、スキも少なめ。光は運んでいる人をじりじり焼くので、のんびりは禁物。",
   "spire.zone.5.bossReads":
     "光輪はいつもよける先を囲んで閉じるし、止まって攻撃するとプリズムランスが来る。プリズムランスが光輪プレスに変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
   "spire.zone.6.name": "空のテラス",
@@ -323,14 +333,14 @@ const lines: Lines<typeof spire> = {
   "spire.zone.6.bossLead":
     "進化したLumiwick。レイドのルールはそのまま（かがり火を3つ同時に灯して落とす、むき出しの心臓を叩く、炎の輪を跳ぶ、燃える床に入らない）で、さらに激しく：消し風は誰かが輪に立っていないとかがり火を消す、結ばれた芯はつながった輪を全部守っているときだけ灯る、落とすたびにまた飛ぶ、コンボ、スキも少なめ。",
   "spire.zone.6.bossReads":
-    "火の粉はいつもよける先に降ってくるし、止まって攻撃すると急降下が来る。急降下が消し風に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
+    "火の粉はいつもよける先に降ってくるし、止まって攻撃すると急降下が来る。急降下が消し風に変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。ソロなら、ヒートマークは爆発の直前に止まるから、外へ出よう。",
   "spire.zone.7.name": "導体リング",
   "spire.zone.7.ascendant": "覚醒 Storm Twins",
   "spire.zone.7.guide": "Storm Twinsのレイドを順番に解説",
   "spire.zone.7.bossLead":
     "進化したFizzとCrackle。レイドのルールはそのまま（2本のHPをそろえて同時に倒す、リンクビームを跳ぶ、極性の記号は反対の記号とペアに）で、さらに激しく：ミラーチャージは反対の記号でしか放電できないからパーティーは双子に分かれる、ショートはみんなでビームの上に立って分け合う、コンボ、スキも少なめ。",
   "spire.zone.7.bossReads":
-    "チェインライトニングはいつもよける先に落ちるし、止まって攻撃するとサンダークラップが来る。ツインラッシュがリンクビームに変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。",
+    "チェインライトニングはいつもよける先に落ちるし、止まって攻撃するとサンダークラップが来る。ツインラッシュがリンクビームに変わることも（予告はちゃんと出るよ）。復活しようとひざをついた人を狙ってくるよ。ソロなら、チェインライトニングの円は落ちる直前に止まるから、外へ出よう。",
   "spire.floor.1.name": "こだまの門",
   "spire.floor.2.name": "砂ぼこりの列",
   "spire.floor.3.name": "頁岩の段",
@@ -417,9 +427,6 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.stoneskin.name": "ストーンスキン",
   "spire.blessing.stoneskin.text": "受けるダメージ-{v}。",
   "spire.blessing.stoneskin.tag": "防御",
-  "spire.blessing.leech.name": "吸血攻撃",
-  "spire.blessing.leech.text": "与えたダメージの{v}を回復。",
-  "spire.blessing.leech.tag": "回復",
   "spire.blessing.fleet.name": "俊足",
   "spire.blessing.fleet.text": "ダッシュが{v}早く戻る。",
   "spire.blessing.fleet.tag": "ダッシュ",
@@ -443,6 +450,35 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.wake.text":
     "ダッシュするとバチバチの跡が残る：触れたエコーに{v}ダメージ。",
   "spire.blessing.wake.tag": "ダメージ",
+  "spire.blessing.domino.name": "ドミノ",
+  "spire.blessing.domino.text":
+    "倒した敵が爆発し、まわりに{v}ダメージ。ボスには8ヒットごとに爆発。",
+  "spire.blessing.domino.tag": "ダメージ",
+  "spire.blessing.streak.name": "絶好調",
+  "spire.blessing.streak.text":
+    "連続ヒットのたびにダメージ+{v}、最大6ヒット。攻撃を受けると終了。",
+  "spire.blessing.streak.tag": "ダメージ",
+  "spire.blessing.dancer.name": "ダッシュダンサー",
+  "spire.blessing.dancer.text": "ダッシュ直後のスキル1回のダメージ+{v}。",
+  "spire.blessing.dancer.tag": "ダッシュ",
+  "spire.blessing.finish.name": "グランドフィナーレ",
+  "spire.blessing.finish.text":
+    "必殺技を使うと、HPの{v}ぶんのシールドを4秒間もらえる。",
+  "spire.blessing.finish.tag": "必殺技",
+  "spire.blessing.overflow.name": "あふれる元気",
+  "spire.blessing.overflow.text":
+    "満タンをこえた回復がつかの間のシールドに。最大でHPの{v}。",
+  "spire.blessing.overflow.tag": "回復",
+  "spire.blessing.buddy.name": "相棒パワー",
+  "spire.blessing.buddy.text": "ペットの力がもっと発動し、休みが{v}短くなる。",
+  "spire.blessing.buddy.tag": "ペット",
+  "spire.pair.livewire.name": "ビリビリ回路",
+  "spire.pair.livewire.text": "軌跡が2倍残り、敵を遅くする。",
+  "spire.pair.feast.name": "食べ放題",
+  "spire.pair.feast.text":
+    "収穫でもシールドがたまり、上限アップ。ボスには60ヒットごと。",
+  "spire.pair.encore.name": "アンコール",
+  "spire.pair.encore.text": "シールドが割れると必殺技ゲージが少し戻る。",
   "spire.mechanic.eruption.borrowed": "Cragmuffの噴火",
   "spire.mechanic.eruption.hint": "追いかけてくる：動き続けて",
   "spire.mechanic.eruption.cue": "噴火が追ってくる — 動き続けて！",

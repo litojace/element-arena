@@ -23,6 +23,7 @@ import {
   fadingEnds,
   Opening,
 } from "../../apps/client/src/boss-skills/prismell/relay";
+import { drawSinge } from "../../apps/client/src/boss-skills/prismell/singe";
 import {
   drawCleared,
   umbralWarning,
@@ -345,5 +346,67 @@ describe("The Umbral Prism", () => {
         ).length;
     expect(falls([])).toBeGreaterThan(5);
     expect(falls([7])).toBe(0);
+  });
+});
+
+describe("the light singes its carrier in the Spire", () => {
+  /** The flames drawn about a raider at (700, 500), half a second on. */
+  const flames = (
+    raid: object,
+    // The beam ends where the server last had them, a step behind.
+    { low = false, calm = false, at = { tx: 676, ty: 508 } } = {},
+  ) => {
+    const flat: Required<Pick<Flat, "circles" | "boxes" | "shapes">> = {
+      circles: [],
+      boxes: [],
+      shapes: [],
+    };
+    pictured(
+      low,
+      {
+        boss,
+        flat,
+        calm,
+        me: { x: 700, y: 500 },
+        raid: {
+          boss,
+          ...raid,
+          lightLinks: [{ x: 350, y: 450, ...at, beam: 0 }],
+        },
+      },
+      (stage) => {
+        for (let t = 0; t < 0.5; t += 1 / 30) {
+          flat.shapes.length = 0;
+          drawSinge(stage, 3 + t);
+        }
+      },
+    );
+    return flat.shapes;
+  };
+
+  it("with flames on them, at every graphics level and under Reduce motion", () => {
+    for (const look of [{}, { low: true }, { calm: true }]) {
+      const shapes = flames({ variant: "ascendant" }, look);
+      expect(shapes.length).toBeGreaterThan(0);
+      for (const { x, y } of shapes.flat()) {
+        expect(Math.abs(y - 500)).toBeLessThan(30);
+        // Beside the body: never over the face.
+        expect(Math.abs(x - 700)).toBeGreaterThan(12);
+        expect(Math.abs(x - 700)).toBeLessThan(50);
+      }
+    }
+  });
+  it("and nobody the light doesn't rest on, nor anyone in the raid", () => {
+    // On a mirror, and past everyone.
+    expect(
+      flames(
+        { variant: "ascendant", mirrors: [{ x: 690, y: 500 }] },
+        { at: { tx: 690, ty: 500 } },
+      ),
+    ).toHaveLength(0);
+    expect(
+      flames({ variant: "ascendant" }, { at: { tx: 900, ty: 300 } }),
+    ).toHaveLength(0);
+    expect(flames({})).toHaveLength(0);
   });
 });

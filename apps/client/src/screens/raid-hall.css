@@ -844,7 +844,8 @@ button.rh-reward:focus-visible {
   .rh-strip-head {
     display: none;
   }
-  .rh-foot-note:not(.is-reason) {
+  /* What keeps you from climbing, or stops you at the Spire's gate, stays. */
+  .rh-foot-note:not(.is-reason, .is-gate) {
     display: none;
   }
 }

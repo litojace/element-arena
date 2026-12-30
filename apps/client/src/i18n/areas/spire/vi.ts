@@ -211,6 +211,17 @@ const lines: Lines<typeof spire> = {
   "spire.eliteName": "Đội trưởng Echo {fighter}",
   "spire.pick.choose": "Chọn một phước lành",
   "spire.pick.chosen": "Đã chọn phước lành",
+  "spire.pick.chooseRare": "Chọn một phước lành vàng",
+  "spire.pick.rare": "Vàng",
+  "spire.pick.elite": "Quà của tinh anh: một trong ba là của bạn",
+  "spire.pick.goesWith": "Hợp với {name}",
+  "spire.pick.combo": "Combo với {name}",
+  "spire.blessings.rares": "Phước lành vàng",
+  "spire.blessings.raresNote":
+    "Thỉnh thoảng mới gặp, còn tinh anh của mỗi khu luôn để lại ba cái cho bạn chọn. Mỗi loại chỉ giữ một.",
+  "spire.blessings.combos": "Combo",
+  "spire.blessings.combosNote":
+    "Giữ đủ cả hai là chúng mạnh hơn khi đi cùng nhau.",
   "spire.pick.label": "{heading}, tiếp theo là tầng {floor}",
   "spire.pick.labelCatchUp":
     "{heading}, phước lành mốc {round} trên {of}, tiếp theo là tầng {floor}",
@@ -318,7 +329,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.5.ascendant": "Prismell Thăng Hoa",
   "spire.zone.5.guide": "Raid của Prismell, từng bước",
   "spire.zone.5.bossLead":
-    "Prismell, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (chuyền tia nắng từ người này sang người kia, bấm Xoay gương để xoay gương, mang ánh sáng vào tim nó để phá khiên, quay mặt đi khi nó Chói Lòa), nhưng gắt hơn: Nhật Thực dời giếng trời (chuyền lại từ giếng mới), Lăng Kính Bóng Tối chỉ được thanh tẩy bằng ánh sáng chuyền từ đồng đội đứng sát bên, combo và ít sơ hở hơn.",
+    "Prismell, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (chuyền tia nắng từ người này sang người kia, bấm Xoay gương để xoay gương, mang ánh sáng vào tim nó để phá khiên, quay mặt đi khi nó Chói Lòa), nhưng gắt hơn: Nhật Thực dời giếng trời (chuyền lại từ giếng mới), Lăng Kính Bóng Tối chỉ được thanh tẩy bằng ánh sáng chuyền từ đồng đội đứng sát bên, combo và ít sơ hở hơn. Ai mang ánh sáng sẽ bị bỏng nhẹ, nên đừng mang lâu nha.",
   "spire.zone.5.bossReads":
     "Vầng hào quang khép lại đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một Giáo Lăng Kính, Giáo Lăng Kính có thể uốn thành Vòng Hào Quang Siết (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.6.name": "Thiên Đài",
@@ -327,14 +338,14 @@ const lines: Lines<typeof spire> = {
   "spire.zone.6.bossLead":
     "Lumiwick, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (thắp cả ba lư lửa cùng lúc để hạ nó xuống, đánh vào trái tim lộ ra, nhảy qua vòng lửa, tránh xa mặt đất đang cháy), nhưng gắt hơn: Gió Dập Lửa thổi tắt lư lửa trừ khi có người đứng trong vòng của nó, Bấc Nối buộc các lư lại, chỉ bắt lửa khi mọi vòng bị nối đều có người đứng, nó bay lên lại sau mỗi lần bị hạ, combo và ít sơ hở hơn.",
   "spire.zone.6.bossReads":
-    "Than hồng rơi đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú bổ nhào, cú bổ nhào có thể hóa thành Gió Dập Lửa (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Than hồng rơi đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú bổ nhào, cú bổ nhào có thể hóa thành Gió Dập Lửa (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội. Leo một mình thì Dấu Nhiệt ngừng bám theo ngay trước khi nổ: bước ra khỏi nó.",
   "spire.zone.7.name": "Vòng Dẫn Điện",
   "spire.zone.7.ascendant": "Storm Twins Thăng Hoa",
   "spire.zone.7.guide": "Raid của Storm Twins, từng bước",
   "spire.zone.7.bossLead":
     "Fizz và Crackle, phiên bản tiến hóa. Luật raid của tụi nó vẫn y nguyên (giữ hai thanh máu ngang nhau và hạ cả hai cùng lúc, nhảy qua Dải Sét Nối, ghép cặp dấu ngược nhau khi Phân Cực đánh dấu bạn), nhưng gắt hơn: Nạp Điện Gương chỉ dấu ngược lại mới xả được, nên cả đội phải chia ra hai bên, Đoản Mạch cả đội cùng gánh bằng cách đứng chung trên dải sét, combo và ít sơ hở hơn.",
   "spire.zone.7.bossReads":
-    "Sét Chuyền đánh đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú Sấm Vỗ, Song Sinh Lao Tới có thể hóa thành Dải Sét Nối (hiện rõ hết), và tụi nó săn ai quỳ xuống hồi sinh đồng đội.",
+    "Sét Chuyền đánh đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một cú Sấm Vỗ, Song Sinh Lao Tới có thể hóa thành Dải Sét Nối (hiện rõ hết), và tụi nó săn ai quỳ xuống hồi sinh đồng đội. Leo một mình thì vòng Sét Chuyền dừng lại ngay trước khi đánh: bước ra khỏi nó.",
   "spire.floor.1.name": "Cổng Vọng Âm",
   "spire.floor.2.name": "Dãy Bụi Mù",
   "spire.floor.3.name": "Bậc Đá Phiến",
@@ -428,9 +439,6 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.stoneskin.name": "Da Đá",
   "spire.blessing.stoneskin.text": "Chịu ít hơn {v} sát thương.",
   "spire.blessing.stoneskin.tag": "Phòng thủ",
-  "spire.blessing.leech.name": "Đòn Hút Máu",
-  "spire.blessing.leech.text": "Hồi máu bằng {v} sát thương bạn gây ra.",
-  "spire.blessing.leech.tag": "Hồi máu",
   "spire.blessing.fleet.name": "Bước Gió",
   "spire.blessing.fleet.text": "Lướt hồi lại sớm hơn {v}.",
   "spire.blessing.fleet.tag": "Lướt",
@@ -454,6 +462,37 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.wake.text":
     "Lướt để lại vệt điện lách tách: Echo chạm vào chịu {v} sát thương.",
   "spire.blessing.wake.tag": "Sát thương",
+  "spire.blessing.domino.name": "Domino",
+  "spire.blessing.domino.text":
+    "Kẻ bị bạn hạ sẽ nổ, gây {v} sát thương quanh nó. Với boss, cứ 8 đòn trúng nổ một lần.",
+  "spire.blessing.domino.tag": "Sát thương",
+  "spire.blessing.streak.name": "Đang Đà",
+  "spire.blessing.streak.text":
+    "Mỗi đòn trúng liên tiếp mạnh thêm {v}, tối đa 6 đòn. Dính đòn là mất đà.",
+  "spire.blessing.streak.tag": "Sát thương",
+  "spire.blessing.dancer.name": "Vũ Công Lướt",
+  "spire.blessing.dancer.text":
+    "Chiêu đầu tiên sau khi lướt gây thêm {v} sát thương.",
+  "spire.blessing.dancer.tag": "Lướt",
+  "spire.blessing.finish.name": "Chốt Hạ",
+  "spire.blessing.finish.text":
+    "Tung Tuyệt chiêu là có khiên bằng {v} máu của bạn trong 4 giây.",
+  "spire.blessing.finish.tag": "Tuyệt chiêu",
+  "spire.blessing.overflow.name": "Tràn Ly",
+  "spire.blessing.overflow.text":
+    "Máu hồi dư khi đã đầy thành khiên chớp nhoáng, tối đa {v} máu của bạn.",
+  "spire.blessing.overflow.tag": "Hồi máu",
+  "spire.blessing.buddy.name": "Bạn Đồng Hành",
+  "spire.blessing.buddy.text":
+    "Thú cưng ra chiêu thường xuyên hơn và nghỉ ít hơn {v}.",
+  "spire.blessing.buddy.tag": "Thú cưng",
+  "spire.pair.livewire.name": "Quẩy Điện",
+  "spire.pair.livewire.text": "Vệt điện lâu gấp đôi, làm chậm kẻ địch.",
+  "spire.pair.feast.name": "Ăn Buffet",
+  "spire.pair.feast.text":
+    "Thu Hoạch nạp luôn khiên to hơn. Với boss, cứ 60 đòn trúng nạp một lần.",
+  "spire.pair.encore.name": "Diễn Lại Đi",
+  "spire.pair.encore.text": "Khiên vỡ thì hồi lại một phần Tuyệt chiêu.",
   "spire.mechanic.eruption.borrowed": "phun trào của Cragmuff",
   "spire.mechanic.eruption.hint": "chúng đuổi theo bạn: cứ di chuyển liên tục",
   "spire.mechanic.eruption.cue": "Phun trào đuổi theo kìa — chạy liên tục nha!",

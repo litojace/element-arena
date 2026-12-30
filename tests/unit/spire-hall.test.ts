@@ -2,7 +2,11 @@ import { expandedSpire } from "../fixtures/spire-catalogue";
 import { spireModel } from "../../apps/client/src/screens/spire-model";
 import { describe, expect, it } from "vitest";
 import type { RaidProgress } from "../../packages/shared/src/raid";
-import type { SpireProgress } from "../../packages/shared/src/spire";
+import {
+  SPIRE_BLESSINGS,
+  type SpireProgress,
+} from "../../packages/shared/src/spire";
+import { SPIRE_PAIRS } from "../../packages/shared/src/spire-rares";
 import {
   raidMarkup,
   raidView,
@@ -73,6 +77,19 @@ describe("the Spire tile", () => {
     expect(html).toContain("Floor 4 · Checkpoint 1");
     expect(html).toContain('aria-label="The Spire, floor 4, checkpoint 1"');
     expect(html).not.toMatch(/rh-spire-card is-locked/);
+  });
+  it("marks the gate's line, which phones keep, until Cragmuff is cleared", () => {
+    const line = (clears: number) =>
+      spireMarkup(
+        { play: "solo", status: "" },
+        data({
+          progress: progress(clears),
+          spire: climb({ clears: {}, highestFloor: 0 }),
+        }),
+      ).match(/<small class="[^"]*rh-foot-note[^"]*"/)?.[0];
+    expect(line(0)).toContain("is-gate");
+    expect(line(1)).toBeDefined();
+    expect(line(1)).not.toContain("is-gate");
   });
   it("is open without a Cragmuff clear, and says which floors are", () => {
     for (const d of [
@@ -414,7 +431,11 @@ describe("the Spire page", () => {
   it("shows every blessing in its codex", () => {
     expect(
       (page("blessings").match(/data-spire-blessing-info=/g) ?? []).length,
-    ).toBe(10);
+    ).toBe(Object.keys(SPIRE_BLESSINGS).length);
+    // And the three pairs of blessings that work together.
+    expect((page("blessings").match(/data-spire-pair=/g) ?? []).length).toBe(
+      SPIRE_PAIRS.length,
+    );
   });
   it("can't start from a room, or for someone who doesn't lead", () => {
     const view = { play: "solo" as const, status: "" };
