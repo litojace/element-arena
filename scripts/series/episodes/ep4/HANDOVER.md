@@ -100,9 +100,17 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
 - **In every clip:** no mouth speaks without a line; a shadow moves with whoever
   it belongs to.
 
+- **Soft clothes, before anything is filmed:** the owner finds the films'
+  clothes stiff, with pieces of one garment cutting into each other. Episode 3
+  and the Blender desk are making soft garments: held at the collar, shoulders
+  and cuffs, the hem moved by hips and knees, one fixed order of pieces. Redo
+  Pyranda's Fireside Knit that way first; it is in most shots, the approved ones
+  too, so their pictures are drawn again.
+
 ## Next step
 
-Wait for the lead. Then, in the new way: a moving draft of the whole cut from
+Wait for the lead. First the Fireside Knit and the other points under "New while
+it rests". Then, in the new way: a moving draft of the whole cut from
 these clips, and its scenes one by one. Before that, draw the shots under
 "Changed, not drawn since" and the five that weren't looked at, one run at a
 time, then the jumps again.
