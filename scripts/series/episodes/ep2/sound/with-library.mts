@@ -22,7 +22,7 @@ import {
 } from "../../../sound/under-phrases";
 import { writeWav } from "../../../sound/wav";
 import { soundOf } from "../../sound-of";
-import { LIBRARY_CUES, OWN_PIECES, TIPTOE_ENDS } from "./library-cues";
+import { LIBRARY_CUES, OWN_PIECES, THINNER } from "./library-cues";
 
 /** The knocks, and the breath before them. */
 const KNOCKS = { from: 54.37, to: 56.6 } as const;
@@ -33,10 +33,16 @@ if (!folder) throw new Error("Say the folder to write the sound to");
 mkdirSync(folder, { recursive: true });
 const { script, takes } = await soundOf("ep2"),
   speak = speakerFrom(takes),
-  own = script.music
-    .filter(({ piece }) => piece in OWN_PIECES)
-    .map((it) => (it.piece === "on-tiptoe" ? { ...it, to: TIPTOE_ENDS } : it)),
-  { stems } = mixScene({ ...script, music: own }, speak);
+  own = script.music.filter(({ piece }) => piece in OWN_PIECES),
+  sounds = script.sounds.flatMap((it) => {
+    const thin = THINNER.find(
+      ({ kind, from, to }) => it.kind === kind && it.at >= from && it.at < to,
+    );
+    if (!thin) return [it];
+    const loud = (it.loud ?? 1) * fromDb(thin.db);
+    return loud > 0 ? [{ ...it, loud }] : [];
+  }),
+  { stems } = mixScene({ ...script, sounds, music: own }, speak);
 
 // Our own pieces have stepped back already; the library does now.
 const music = playLibrary(LIBRARY_CUES, script.seconds),

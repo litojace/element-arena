@@ -82,17 +82,17 @@ A second take of a theme costs that theme again.
 Sections are whole bars and change on a bar line. Each can loop by itself; every
 theme closes with one short hit that rings out.
 
-| #   | Tempo and key                                    | Calm                       | Middle                    | Full                              | End hit                 | Long |
-| --- | ------------------------------------------------ | -------------------------- | ------------------------- | --------------------------------- | ----------------------- | ---- |
-| 1   | 96 BPM, 4/4, A minor, bar 2.5 s                  | 0–20                       | 20–40                     | 40–60                             | 60–65                   | 65   |
-| 2   | 120 BPM, 4/4, round C major, bar 2 s             | 0–16 light                 | 16–32 clarinet tune       | 32–48 full; 48–74 fuller          | 74.3                    | 76   |
-| 3   | 152 BPM, 4/4, A, bar 1.579 s, first beat at 0.00 | 0–12.63 strings alone      | 12.63–25.26 bass and tune | climbing, full brass: 25.26–28.42 | 28.35–28.5, rings to 30 | 32   |
-| 4   | 60 BPM, 4/4, E minor, bar 4 s                    | 0–16                       | 16–32                     | 32–48                             | 48–52                   | 52   |
-| 5   | 80 BPM, 4/4, C major, bar 3 s                    | 0–24                       | 24–48                     | 48–66                             | 66–72                   | 72   |
-| 6   | 150 BPM, 3/4, C major, bar 1.2 s                 | 0–19.2                     | 19.2–38.4                 | 38.4–57.6                         | 57.6–62.4               | 62.4 |
-| 7   | 60 BPM, 4/4, A minor, bar 4 s                    | 0–24                       | 24–48                     | 48–64                             | 64–72                   | 72   |
-| 8   | free, A major and A minor                        | twelve hits, one every 5 s | –                         | –                                 | –                       | 60   |
-| 9   | 152 BPM, 4/4, A minor to A major, bar 1.579 s    | 0–12.6                     | 12.6–25.3                 | 25.3–50.5; climbing: 50.5–56.8    | 56.8–60.8               | 60.8 |
+| #   | Tempo and key                                       | Calm                                                 | Middle                    | Full                              | End hit                 | Long |
+| --- | --------------------------------------------------- | ---------------------------------------------------- | ------------------------- | --------------------------------- | ----------------------- | ---- |
+| 1   | 96 BPM, 4/4, A minor, bar 2.5 s, first note at 0.62 | 0.62–19.4 plain figure, rests at 4.5, 9.5–10.4, 19.5 | 20.6–40 clarinet tune     | 40.6–60                           | 60.6                    | 65   |
+| 2   | 120 BPM, 4/4, round C major, bar 2 s                | 0–16 light                                           | 16–32 clarinet tune       | 32–48 full; 48–74 fuller          | 74.3                    | 76   |
+| 3   | 152 BPM, 4/4, A, bar 1.579 s, first beat at 0.00    | 0–12.63 strings alone                                | 12.63–25.26 bass and tune | climbing, full brass: 25.26–28.42 | 28.35–28.5, rings to 30 | 32   |
+| 4   | 60 BPM, 4/4, E minor, bar 4 s                       | 0–16                                                 | 16–32                     | 32–48                             | 48–52                   | 52   |
+| 5   | 80 BPM, 4/4, C major, bar 3 s                       | 0–24                                                 | 24–48                     | 48–66                             | 66–72                   | 72   |
+| 6   | 150 BPM, 3/4, C major, bar 1.2 s                    | 0–19.2                                               | 19.2–38.4                 | 38.4–57.6                         | 57.6–62.4               | 62.4 |
+| 7   | 60 BPM, 4/4, A minor, bar 4 s                       | 0–24                                                 | 24–48                     | 48–64                             | 64–72                   | 72   |
+| 8   | free, A major and A minor                           | twelve hits, one every 5 s                           | –                         | –                                 | –                       | 60   |
+| 9   | 152 BPM, 4/4, A minor to A major, bar 1.579 s       | 0–12.6                                               | 12.6–25.3                 | 25.3–50.5; climbing: 50.5–56.8    | 56.8–60.8               | 60.8 |
 
 If a composition plan can be used instead of a single prompt, give it these sections
 with these lengths: the maker's documentation says its newer models keep them. With a
@@ -103,9 +103,7 @@ prompt alone they are only a wish, so the cuts are then set by ear and by the ba
 Ask for instrumental only. The words for the orchestra are those of the chosen sample, the same in every
 prompt: only the pace, the tune and who plays loudest change.
 
-**1 Sneaking and curious**
-
-> Instrumental orchestral cartoon tiptoe music, like a classic animated comedy film score, 96 BPM, A minor. Soft pizzicato strings, bouncing bassoon and bass clarinet, snare with brushes, a few light xylophone notes, lots of space between them. It starts with pizzicato strings alone; after 20 seconds a clear, catchy, hummable little melody in clarinet and violins; after 40 seconds more players join, quietly: muted French horns and soft cymbal swells; at 60 seconds one short plucked chord. Crisp modern film-score recording, clean and punchy on phone speakers. No vocals, no wood blocks, no knocking sounds.
+**1 Sneaking and curious**: made. Its plain figure is about 8 dB softer than its tune.
 
 **2 Everyday fun, and the road**: made. Its files and measures: `docs/art/story-voices/film-elevenlabs/music/`.
 
@@ -141,28 +139,33 @@ Seconds of draft 1 (`5b55ffb11`, 174.9 s), as they are cut in
 `scripts/series/episodes/ep2/sound/library-cues.ts`; `with-library.mts` beside it makes
 the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 
-| From–to     | Piece, from where in it                        | What happens                                | How it ends                                        |
-| ----------- | ---------------------------------------------- | ------------------------------------------- | -------------------------------------------------- |
-| 0.0–3.2     | Chase, 12.63                                   | A glimpse of the race                       | dead, two bars, before the stamp                   |
-| 5.8–22.2    | our tiptoe                                     | Into the dark bakery                        | on the cut; "...Yes." is bare                      |
-| 33.8–52.3   | Everyday, 6; its tune enters by itself at 43.8 | Cindrake marches out; the talk              | dead, a beat before "BAKING!"                      |
-| 59.9–68.2   | Chase, 0                                       | The box torn off, the first race            | dead; the flour bursts at 68.4                     |
-| 76.3–82.6   | Chase, 12.63                                   | The second race                             | dead; "...Which one?" is bare                      |
-| 84.6–93.2   | Chase, 20.92                                   | "THERE'S ONLY ONE!", the throw              | its end hit at 92.1, the chestnut at its highest   |
-| 104.8–107.7 | ours                                           | Sloth Time                                  | the clonk                                          |
-| 112.9–125.4 | Everyday, 3.5                                  | After the sniff; a beat on the plop (115.9) | dead on "A MONTH ago!", where the tune would enter |
-| 132.1–138.1 | Everyday, 24, softer                           | A shady guy                                 | sinks like a stopping tape, 1.5 s                  |
-| 143.8–149.6 | our ink tune                                   | Ink on the wall, the lamps die              | with the lamps                                     |
-| 157.8–159.8 | our box tune                                   | The 8                                       | its last note is missing                           |
-| 164.6–169.2 | our suspense                                   | The eye                                     | dead on the freeze                                 |
-| 172.1–174.9 | our signature                                  | The last card                               |                                                    |
+| From–to     | Piece, from where in it                        | What happens                                                               | How it ends                                           |
+| ----------- | ---------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 0.0–3.2     | Chase, 12.63                                   | A glimpse of the race                                                      | dead, two bars, before the stamp                      |
+| 6.3–12.5    | Sneaking, 0.62: the plain figure               | Into the dark bakery, after the shop bell                                  | out with the lamps; its rest falls on "Last one's it" |
+| 18.4–22.2   | Sneaking, 15.62: the figure again              | After "We'll be done by eight.", under "Eight o'clock... or number eight?" | on a beat at the cut; "...Yes." is bare               |
+| 33.8–52.3   | Everyday, 6; its tune enters by itself at 43.8 | Cindrake marches out; the talk                                             | dead, a beat before "BAKING!"                         |
+| 59.9–68.2   | Chase, 0                                       | The box torn off, the first race                                           | dead; the flour bursts at 68.4                        |
+| 76.3–82.6   | Chase, 12.63                                   | The second race                                                            | dead; "...Which one?" is bare                         |
+| 84.6–93.2   | Chase, 20.92                                   | "THERE'S ONLY ONE!", the throw                                             | its end hit at 92.1, the chestnut at its highest      |
+| 104.8–107.7 | ours                                           | Sloth Time                                                                 | the clonk                                             |
+| 112.9–125.4 | Everyday, 3.5                                  | After the sniff; a beat on the plop (115.9)                                | dead on "A MONTH ago!", where the tune would enter    |
+| 132.1–138.1 | Everyday, 24, softer                           | A shady guy                                                                | sinks like a stopping tape, 1.5 s                     |
+| 143.8–149.6 | our ink tune                                   | Ink on the wall, the lamps die                                             | with the lamps                                        |
+| 157.8–159.8 | our box tune                                   | The 8                                                                      | its last note is missing                              |
+| 164.6–169.2 | our suspense                                   | The eye                                                                    | dead on the freeze                                    |
+| 172.1–174.9 | our signature                                  | The last card                                                              |                                                       |
 
-The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. When themes 1
-and 4 are made, they can take the tiptoe's and the suspense's places.
+The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. Our
+suspense stays: dread is not bought.
+
+One thing at a time from 6 to 22 s: the plucks of wood on every step and the ears' whistle
+are out, and the steps lie lower, since the figure is those steps.
 
 **No music on purpose:**
 
 - 3.2–5.8 the stamp, and the street.
+- 12.5–18.4 the lamps go out, "What happens when it gets to zero?"
 - 22.2–33.8 "...Yes.", the chops, "...Spoon.", and the shadow shrinks.
 - **52.3–59.9 the knocks** (54.9, 55.4, 55.8, 56.1), "...Angry butter."
 - 68.2–76.3 the flour, the footprints: a clue; the sneeze.

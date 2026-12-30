@@ -6,15 +6,22 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { fromDb, RATE, samples } from "./dsp";
 import type { Stereo } from "./mix";
 import { readWav } from "./wav";
 
-const FOLDER = "docs/art/story-voices/film-elevenlabs/music";
+const FOLDER = fileURLToPath(
+  new URL(
+    "../../../docs/art/story-voices/film-elevenlabs/music",
+    import.meta.url,
+  ),
+);
 /** Every piece, and its tempo: a cut falls on one of its beats. */
 export const THEMES = {
   chase: { file: "theme-chase.mp3", bpm: 152 },
   everyday: { file: "theme-everyday.mp3", bpm: 120 },
+  sneaking: { file: "theme-sneaking.mp3", bpm: 96 },
 } as const;
 export type Theme = keyof typeof THEMES;
 
@@ -25,7 +32,7 @@ export interface LibraryCue {
   to: number;
   /** Where in the theme it starts. */
   starts: number;
-  /** How much louder than the file is, in dB: [second of the film, dB]. The
+  /** How much louder than the file is, in dB: [second of the cue, dB]. The
    *  first one holds from the start, a later one from its second on. */
   levels: readonly (readonly [number, number])[];
   /** It sinks like a stopping tape, over its last so many seconds. */
@@ -87,7 +94,7 @@ export function playLibrary(
         place = placeIn(cue, t) * RATE,
         whole = Math.floor(place),
         gain =
-          fromDb(levelAt(cue, cue.from + t)) *
+          fromDb(levelAt(cue, t)) *
           Math.min(1, t / COMES_IN_S, (lasts - t) / STOPS_S);
       theme.forEach((ear, side) => {
         const a = ear[whole] ?? 0,

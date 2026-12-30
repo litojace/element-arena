@@ -10,13 +10,13 @@ export const TRIAL_CUES: readonly LibraryCue[] = [
   {
     ...{ theme: "everyday", from: 32.05, to: 48.3, starts: 9.75 },
     levels: [
-      [32.05, -2.5],
-      [38.29, -6],
+      [0, -2.5],
+      [6.24, -6],
     ],
   },
   // Off they go: the liveliest part, from the drop's ring to the root.
   {
     ...{ theme: "everyday", from: 92.2, to: 105.2, starts: 48 },
-    levels: [[92.2, -6.5]],
+    levels: [[0, -6.5]],
   },
 ];
