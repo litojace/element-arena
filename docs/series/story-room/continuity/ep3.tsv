@@ -899,456 +899,456 @@ shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
 37	start	birthday hat			Voltkit's head		askew					
 37	start	leaves			Mossloth's back		two, in the moss					
 37	start	light					night, everything dark, rain					
-37	end	Voltkit	5.62	-0.9	floor	us	sits	both in its lap	stars, on the flame	sorry	x,pose,paws,eyes,mood	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
-37	end	Pyranda	7.5	-0.75	floor	right	sits, tail to the middle	both in its lap	on the flame	quiet	x,y,face,pose,paws,eyes,mood	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
-37	end	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	half open	calm	x,y,face,pose	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
-37	end	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad	x,on,pose,paws,eyes,mood	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
+37	end	Voltkit	5.62	0	floor	us	sits	both in its lap	stars, on the flame	sorry	x,y,pose,paws,eyes,mood	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
+37	end	Pyranda	7.5	0.15	floor	right	sits, tail to the middle	both in its lap	on the flame	quiet	x,y,face,pose,paws,eyes,mood	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
+37	end	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	half open	calm	x,y,face,pose	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
+37	end	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad	x,y,on,pose,paws,eyes,mood	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
 37	end	Shadopus					not there, not mentioned					
-37	end	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail				x,y	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
+37	end	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail				x,y	NAMED JUMP, out of the dark: some minutes later, as the flame grows. 
 37	end	bag	-5.5	-1.2	floor by the stairs		full					
 37	end	on the tail			floor		bucket, umbrella, spoon, bell, limp				on,pose	in the picture
 37	end	wire					gone					
 37	end	birthday hat			Voltkit's head		askew					
 37	end	leaves					not there: only moss, flowers, snail				on,pose	NAMED JUMP, out of the dark: some minutes later, as the flame grows. Nobody mentions it
 37	end	light					dark, rain; Pyranda's flame, warm				pose	0 to 0.8
-38	start	Voltkit	5.62	-0.9	floor	us	sits	both in its lap	stars, on the flame	sorry		
-38	start	Pyranda	7.5	-0.75	floor	right	sits, tail to the middle	both in its lap	on the flame	quiet		
-38	start	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	half open	calm		
-38	start	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+38	start	Voltkit	5.62	0	floor	us	sits	both in its lap	stars, on the flame	sorry		
+38	start	Pyranda	7.5	0.15	floor	right	sits, tail to the middle	both in its lap	on the flame	quiet		
+38	start	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	half open	calm		
+38	start	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 38	start	Shadopus					not there, not mentioned					
-38	start	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+38	start	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 38	start	bag	-5.5	-1.2	floor by the stairs		full					
 38	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 38	start	wire					gone					
 38	start	birthday hat			Voltkit's head		askew					
 38	start	leaves					not there: only moss, flowers, snail					
 38	start	light					dark, rain; Pyranda's flame, warm					
-38	end	Voltkit	5.62	-0.9	floor	us	sits	both in its lap	stars, on the flame	sorry		
-38	end	Pyranda	7.5	-0.75	floor	right	sits, tail to the middle	both in its lap	on the flame	quiet		
-38	end	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	half open	calm		
-38	end	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+38	end	Voltkit	5.62	0	floor	us	sits	both in its lap	stars, on the flame	sorry		
+38	end	Pyranda	7.5	0.15	floor	right	sits, tail to the middle	both in its lap	on the flame	quiet		
+38	end	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	half open	calm		
+38	end	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 38	end	Shadopus					not there, not mentioned					
-38	end	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+38	end	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 38	end	bag	-5.5	-1.2	floor by the stairs		full					
 38	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 38	end	wire					gone					
 38	end	birthday hat			Voltkit's head		askew					
 38	end	leaves					not there: only moss, flowers, snail					
 38	end	light					dark, rain; Pyranda's flame, warm					
-39	start	Voltkit	5.62	-0.9	floor	us	sits	both in its lap	stars, on the flame	sorry		
-39	start	Pyranda	7.5	-0.75	floor	right	sits, tail to the middle	both in its lap	on the flame	quiet		
-39	start	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	half open	calm		
-39	start	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+39	start	Voltkit	5.62	0	floor	us	sits	both in its lap	stars, on the flame	sorry		
+39	start	Pyranda	7.5	0.15	floor	right	sits, tail to the middle	both in its lap	on the flame	quiet		
+39	start	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	half open	calm		
+39	start	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 39	start	Shadopus					not there, not mentioned					
-39	start	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+39	start	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 39	start	bag	-5.5	-1.2	floor by the stairs		full					
 39	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 39	start	wire					gone					
 39	start	birthday hat			Voltkit's head		askew					
 39	start	leaves					not there: only moss, flowers, snail					
 39	start	light					dark, rain; Pyranda's flame, warm					
-39	end	Voltkit	5.62	-0.9	floor	us	sits	both in its lap	stars, up, to and fro	uneasy	eyes,mood	looks up 1.4
-39	end	Pyranda	7.5	-0.75	floor	us	sits, tail to the middle	both in its lap	up, to and fro	afraid	face,eyes,mood	looks up 1.4, turns to us
-39	end	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	up, half open	calm	eyes	in the picture
-39	end	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+39	end	Voltkit	5.62	0	floor	us	sits	both in its lap	stars, up, to and fro	uneasy	eyes,mood	looks up 1.4
+39	end	Pyranda	7.5	0.15	floor	us	sits, tail to the middle	both in its lap	up, to and fro	afraid	face,eyes,mood	looks up 1.4, turns to us
+39	end	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	up, half open	calm	eyes	in the picture
+39	end	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 39	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen				x,y,on,pose	only heard: slides along the pipe 0 to 0.9; one drop 1.3
-39	end	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+39	end	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 39	end	bag	-5.5	-1.2	floor by the stairs		full					
 39	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 39	end	wire					gone					
 39	end	birthday hat			Voltkit's head		askew					
 39	end	leaves					not there: only moss, flowers, snail					
 39	end	light					dark, rain; Pyranda's flame, warm					
-40	start	Voltkit	5.62	-0.9	floor	us	sits	both in its lap	stars, up, to and fro	uneasy		
-40	start	Pyranda	7.5	-0.75	floor	us	sits, tail to the middle	both in its lap	up, to and fro	afraid		
-40	start	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	up, half open	calm		
-40	start	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+40	start	Voltkit	5.62	0	floor	us	sits	both in its lap	stars, up, to and fro	uneasy		
+40	start	Pyranda	7.5	0.15	floor	us	sits, tail to the middle	both in its lap	up, to and fro	afraid		
+40	start	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	up, half open	calm		
+40	start	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 40	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-40	start	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+40	start	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 40	start	bag	-5.5	-1.2	floor by the stairs		full					
 40	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 40	start	wire					gone					
 40	start	birthday hat			Voltkit's head		askew					
 40	start	leaves					not there: only moss, flowers, snail					
 40	start	light					dark, rain; Pyranda's flame, warm					
-40	end	Voltkit	5.62	-0.9	floor	us	sits	both in its lap	stars, up, to and fro	uneasy		
-40	end	Pyranda	7.5	-0.75	floor	us	sits, tail to the middle	both in its lap	up, to and fro	afraid		
-40	end	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	up, half open	calm		
-40	end	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+40	end	Voltkit	5.62	0	floor	us	sits	both in its lap	stars, up, to and fro	uneasy		
+40	end	Pyranda	7.5	0.15	floor	us	sits, tail to the middle	both in its lap	up, to and fro	afraid		
+40	end	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	up, half open	calm		
+40	end	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 40	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-40	end	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+40	end	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 40	end	bag	-5.5	-1.2	floor by the stairs		full					
 40	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 40	end	wire					gone					
 40	end	birthday hat			Voltkit's head		askew					
 40	end	leaves					not there: only moss, flowers, snail					
 40	end	light					dark, rain; Pyranda's flame, warm					
-41	start	Voltkit	5.62	-0.9	floor	us	sits	both in its lap	stars, up, to and fro	uneasy		
-41	start	Pyranda	7.5	-0.75	floor	us	sits, tail to the middle	both in its lap	up, to and fro	afraid		
-41	start	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	up, half open	calm		
-41	start	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+41	start	Voltkit	5.62	0	floor	us	sits	both in its lap	stars, up, to and fro	uneasy		
+41	start	Pyranda	7.5	0.15	floor	us	sits, tail to the middle	both in its lap	up, to and fro	afraid		
+41	start	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	up, half open	calm		
+41	start	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 41	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-41	start	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+41	start	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 41	start	bag	-5.5	-1.2	floor by the stairs		full					
 41	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 41	start	wire					gone					
 41	start	birthday hat			Voltkit's head		askew					
 41	start	leaves					not there: only moss, flowers, snail					
 41	start	light					dark, rain; Pyranda's flame, warm					
-41	end	Voltkit	5.62	-0.9	floor	us	sits	right: at the hat; left: in its lap	stars, away	awkward	paws,eyes,mood	scratches under the hat 0.2 to 0.8
-41	end	Pyranda	7.5	-0.75	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry	face,eyes,mood	in the picture
-41	end	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	half open, on Coilemur	calm	eyes	at the end it begins to move
-41	end	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+41	end	Voltkit	5.62	0	floor	us	sits	right: at the hat; left: in its lap	stars, away	awkward	paws,eyes,mood	scratches under the hat 0.2 to 0.8
+41	end	Pyranda	7.5	0.15	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry	face,eyes,mood	in the picture
+41	end	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	half open, on Coilemur	calm	eyes	at the end it begins to move
+41	end	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 41	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-41	end	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+41	end	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 41	end	bag	-5.5	-1.2	floor by the stairs		full					
 41	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 41	end	wire					gone					
 41	end	birthday hat			Voltkit's head		askew					
 41	end	leaves					not there: only moss, flowers, snail					
 41	end	light					dark, rain; Pyranda's flame, warm					
-42	start	Voltkit	5.62	-0.9	floor	us	sits	right: at the hat; left: in its lap	stars, away	awkward		
-42	start	Pyranda	7.5	-0.75	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
-42	start	Mossloth	4.95	-1.3	floor, before the elevator	right	stands behind, back half to us	both hang	half open, on Coilemur	calm		
-42	start	Coilemur	6.42	-0.9	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
+42	start	Voltkit	5.62	0	floor	us	sits	right: at the hat; left: in its lap	stars, away	awkward		
+42	start	Pyranda	7.5	0.15	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
+42	start	Mossloth	4.95	-0.4	floor, before the elevator	right	stands behind, back half to us	both hang	half open, on Coilemur	calm		
+42	start	Coilemur	6.42	0	the folded quilt	us	sits, chin on the lid	both on the box	on the box	sad		
 42	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-42	start	box	6.42	-0.5	floor	8 to us	8, lid shut, leans in the tail					
+42	start	box	6.42	0.4	floor	8 to us	8, lid shut, leans in the tail					
 42	start	bag	-5.5	-1.2	floor by the stairs		full					
 42	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 42	start	wire					gone					
 42	start	birthday hat			Voltkit's head		askew					
 42	start	leaves					not there: only moss, flowers, snail					
 42	start	light					dark, rain; Pyranda's flame, warm					
-42	end	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, away	awkward	x,y,pose,paws	makes room: stands up, one step to the left
-42	end	Pyranda	7.5	-0.75	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
-42	end	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open	calm	x,y,face,pose,paws,eyes	walks past before Voltkit, back to us 0.5 to 1.7, sits down
-42	end	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on Mossloth	sad	x,pose,eyes	pushes the box a little to the left 0 to 0.4: room
+42	end	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, away	awkward	x,y,pose,paws	makes room: stands up, one step to the left
+42	end	Pyranda	7.5	0.15	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
+42	end	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open	calm	x,y,face,pose,paws,eyes	walks past before Voltkit, back to us 0.5 to 1.7, sits down
+42	end	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on Mossloth	sad	x,pose,eyes	pushes the box a little to the left 0 to 0.4: room
 42	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-42	end	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail				x,y	pushed in sight
+42	end	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail				x,y	pushed in sight
 42	end	bag	-5.5	-1.2	floor by the stairs		full					
 42	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 42	end	wire					gone					
 42	end	birthday hat			Voltkit's head		askew					
 42	end	leaves			Mossloth's back		two, in the moss				on,pose	there again, nobody says so
 42	end	light					dark, rain; Pyranda's flame, warm					
-43	start	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, away	awkward		
-43	start	Pyranda	7.5	-0.75	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
-43	start	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open	calm		
-43	start	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on Mossloth	sad		
+43	start	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, away	awkward		
+43	start	Pyranda	7.5	0.15	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
+43	start	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open	calm		
+43	start	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on Mossloth	sad		
 43	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-43	start	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					
+43	start	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					
 43	start	bag	-5.5	-1.2	floor by the stairs		full					
 43	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 43	start	wire					gone					
 43	start	birthday hat			Voltkit's head		askew					
 43	start	leaves			Mossloth's back		two, in the moss					
 43	start	light					dark, rain; Pyranda's flame, warm					
-43	end	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, away	awkward		
-43	end	Pyranda	7.5	-0.75	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
-43	end	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open	calm		
-43	end	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on Mossloth	sad		
+43	end	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, away	awkward		
+43	end	Pyranda	7.5	0.15	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
+43	end	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open	calm		
+43	end	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on Mossloth	sad		
 43	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-43	end	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					only the plank on Mossloth's side: 0.5, then 1.0 and 1.2
+43	end	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					only the plank on Mossloth's side: 0.5, then 1.0 and 1.2
 43	end	bag	-5.5	-1.2	floor by the stairs		full					
 43	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 43	end	wire					gone					
 43	end	birthday hat			Voltkit's head		askew					
 43	end	leaves			Mossloth's back		two, in the moss					
 43	end	light					dark, rain; Pyranda's flame, warm					
-44	start	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, away	awkward		
-44	start	Pyranda	7.5	-0.75	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
-44	start	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open	calm		
-44	start	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on Mossloth	sad		
+44	start	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, away	awkward		
+44	start	Pyranda	7.5	0.15	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
+44	start	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open	calm		
+44	start	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on Mossloth	sad		
 44	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-44	start	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					
+44	start	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					
 44	start	bag	-5.5	-1.2	floor by the stairs		full					
 44	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 44	start	wire					gone					
 44	start	birthday hat			Voltkit's head		askew					
 44	start	leaves			Mossloth's back		two, in the moss					
 44	start	light					dark, rain; Pyranda's flame, warm					
-44	end	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, away	awkward		
-44	end	Pyranda	7.5	-0.75	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
-44	end	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm	eyes	eyes shrug 2.6
-44	end	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on the box, then on Mossloth	in awe	eyes,mood	leans in
+44	end	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, away	awkward		
+44	end	Pyranda	7.5	0.15	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
+44	end	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm	eyes	eyes shrug 2.6
+44	end	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on the box, then on Mossloth	in awe	eyes,mood	leans in
 44	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-44	end	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					
+44	end	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					
 44	end	bag	-5.5	-1.2	floor by the stairs		full					
 44	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 44	end	wire					gone					
 44	end	birthday hat			Voltkit's head		askew					
 44	end	leaves			Mossloth's back		two, in the moss					
 44	end	light					dark, rain; Pyranda's flame, warm					
-45	start	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, away	awkward		
-45	start	Pyranda	7.5	-0.75	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
-45	start	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
-45	start	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on the box, then on Mossloth	in awe		
+45	start	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, away	awkward		
+45	start	Pyranda	7.5	0.15	floor	left	sits, tail to the middle	both in its lap	on Coilemur	sorry		
+45	start	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
+45	start	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on the box, then on Mossloth	in awe		
 45	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-45	start	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					
+45	start	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					
 45	start	bag	-5.5	-1.2	floor by the stairs		full					
 45	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 45	start	wire					gone					
 45	start	birthday hat			Voltkit's head		askew					
 45	start	leaves			Mossloth's back		two, in the moss					
 45	start	light					dark, rain; Pyranda's flame, warm					
-45	end	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, away	awkward		
-45	end	Pyranda	7.3	-0.9	floor	left	sits close to Coilemur	both under the chestnut	on Coilemur	gentle	x,y,pose,paws,mood	looks at the box 0 to 0.3, scoots up, NEW: out of its COAT POCKET a chestnut 0.6, long look, holds it out 1.6
-45	end	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
-45	end	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on the chestnut	in awe	eyes	in the picture
+45	end	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, away	awkward		
+45	end	Pyranda	7.3	0	floor	left	sits close to Coilemur	both under the chestnut	on Coilemur	gentle	x,y,pose,paws,mood	looks at the box 0 to 0.3, scoots up, NEW: out of its COAT POCKET a chestnut 0.6, long look, holds it out 1.6
+45	end	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
+45	end	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on the chestnut	in awe	eyes	in the picture
 45	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-45	end	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					
+45	end	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					
 45	end	bag	-5.5	-1.2	floor by the stairs		full					
 45	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 45	end	wire					gone					
 45	end	birthday hat			Voltkit's head		askew					
 45	end	leaves			Mossloth's back		two, in the moss					
 45	end	light					dark, rain; Pyranda's flame, warm					
-46	start	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, away	awkward		
-46	start	Pyranda	7.3	-0.9	floor	left	sits close to Coilemur	both under the chestnut	on Coilemur	gentle		
-46	start	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
-46	start	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on the chestnut	in awe		
+46	start	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, away	awkward		
+46	start	Pyranda	7.3	0	floor	left	sits close to Coilemur	both under the chestnut	on Coilemur	gentle		
+46	start	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
+46	start	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on the chestnut	in awe		
 46	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-46	start	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					
+46	start	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					
 46	start	bag	-5.5	-1.2	floor by the stairs		full					
 46	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 46	start	wire					gone					
 46	start	birthday hat			Voltkit's head		askew					
 46	start	leaves			Mossloth's back		two, in the moss					
 46	start	light					dark, rain; Pyranda's flame, warm					
-46	end	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, on the three	gives in	eyes,mood	foot taps 0; eyes: stairs, three, stairs; sigh 1.2
-46	end	Pyranda	7.3	-0.9	floor	left	sits close to Coilemur	both under the chestnut	on Coilemur	gentle		
-46	end	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
-46	end	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on the chestnut	in awe		
+46	end	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, on the three	gives in	eyes,mood	foot taps 0; eyes: stairs, three, stairs; sigh 1.2
+46	end	Pyranda	7.3	0	floor	left	sits close to Coilemur	both under the chestnut	on Coilemur	gentle		
+46	end	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
+46	end	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on the chestnut	in awe		
 46	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-46	end	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					
+46	end	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					
 46	end	bag	-5.5	-1.2	floor by the stairs		full					
 46	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 46	end	wire					gone					
 46	end	birthday hat			Voltkit's head		askew					
 46	end	leaves			Mossloth's back		two, in the moss					
 46	end	light					dark, rain; Pyranda's flame, warm					
-47	start	Voltkit	4.7	-1.1	floor	us	stands	both hang	stars, on the three	gives in		
-47	start	Pyranda	7.3	-0.9	floor	left	sits close to Coilemur	both under the chestnut	on Coilemur	gentle		
-47	start	Mossloth	5.42	-0.9	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
-47	start	Coilemur	6.62	-0.9	the folded quilt	us	sits	both on the box	on the chestnut	in awe		
+47	start	Voltkit	4.7	-0.2	floor	us	stands	both hang	stars, on the three	gives in		
+47	start	Pyranda	7.3	0	floor	left	sits close to Coilemur	both under the chestnut	on Coilemur	gentle		
+47	start	Mossloth	5.42	0	floor, before the elevator	us	sits, against the box's left end	both in its lap	half open, on Coilemur	calm		
+47	start	Coilemur	6.62	0	the folded quilt	us	sits	both on the box	on the chestnut	in awe		
 47	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-47	start	box	6.02	-0.6	floor	8 to us	8, lid shut, leans in the tail					
+47	start	box	6.02	0.3	floor	8 to us	8, lid shut, leans in the tail					
 47	start	bag	-5.5	-1.2	floor by the stairs		full					
 47	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 47	start	wire					gone					
 47	start	birthday hat			Voltkit's head		askew					
 47	start	leaves			Mossloth's back		two, in the moss					
 47	start	light					dark, rain; Pyranda's flame, warm					
-47	end	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores	x,y,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
-47	end	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard	x,face,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
-47	end	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm	x,pose,eyes	NAMED JUMP, the smash cut: deep in the night. 
-47	end	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles	x,on,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
+47	end	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores	x,y,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
+47	end	Pyranda	7.5	0	floor	us	sits bolt upright	both on its knees	shut	on guard	x,face,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
+47	end	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm	x,pose,eyes	NAMED JUMP, the smash cut: deep in the night. 
+47	end	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles	x,on,pose,paws,eyes,mood	NAMED JUMP, the smash cut: deep in the night. 
 47	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-47	end	box	5.66	-0.4	floor before them	8 to us	8, lid shut, leans in the tail				x,y,on	NAMED JUMP, the smash cut: deep in the night. 
+47	end	box	5.66	1.55	floor before them, near us	8 to us	8, lid shut, leans in the tail				x,y,on	NAMED JUMP, the smash cut: deep in the night. 
 47	end	bag	-5.5	-1.2	floor by the stairs		full					
 47	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 47	end	wire					gone					
 47	end	birthday hat			Voltkit's head		askew					
 47	end	leaves			Mossloth's back		two, in the moss					
 47	end	light					dark, no rain, drips; the flame				pose	NAMED JUMP, the smash cut: deep in the night. 
-47b	start	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-47b	start	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
-47b	start	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
-47b	start	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+47b	start	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+47b	start	Pyranda	7.5	0	floor	us	sits bolt upright	both on its knees	shut	on guard		
+47b	start	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
+47b	start	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 47b	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-47b	start	box	5.66	-0.4	floor before them	8 to us	8, lid shut, leans in the tail					
+47b	start	box	5.66	1.55	floor before them, near us	8 to us	8, lid shut, leans in the tail					
 47b	start	bag	-5.5	-1.2	floor by the stairs		full					
 47b	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 47b	start	wire					gone					
 47b	start	birthday hat			Voltkit's head		askew					
 47b	start	leaves			Mossloth's back		two, in the moss					
 47b	start	light					dark, no rain, drips; the flame					
-47b	end	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-47b	end	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
-47b	end	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
-47b	end	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+47b	end	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+47b	end	Pyranda	7.5	0	floor	us	sits bolt upright	both on its knees	shut	on guard		
+47b	end	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
+47b	end	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 47b	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-47b	end	box	5.66	-0.4	floor before them	8 to us	8, lid shut, leans in the tail					
+47b	end	box	5.66	1.55	floor before them, near us	8 to us	8, lid shut, leans in the tail					
 47b	end	bag	-5.5	-1.2	floor by the stairs		full					
 47b	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 47b	end	wire					gone					
 47b	end	birthday hat			Voltkit's head		askew					
 47b	end	leaves			Mossloth's back		two, in the moss					
 47b	end	light					dark, moon				pose	clouds drift off
-48	start	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-48	start	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
-48	start	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
-48	start	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+48	start	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+48	start	Pyranda	7.5	0	floor	us	sits bolt upright	both on its knees	shut	on guard		
+48	start	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
+48	start	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 48	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-48	start	box	5.66	-0.4	floor before them	8 to us	8, lid shut, leans in the tail					
+48	start	box	5.66	1.55	floor before them, near us	8 to us	8, lid shut, leans in the tail					
 48	start	bag	-5.5	-1.2	floor by the stairs		full					
 48	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 48	start	wire					gone					
 48	start	birthday hat			Voltkit's head		askew					
 48	start	leaves			Mossloth's back		two, in the moss					
 48	start	light					dark, moon					
-48	end	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-48	end	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
-48	end	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
-48	end	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+48	end	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+48	end	Pyranda	7.5	0	floor	us	sits bolt upright	both on its knees	shut	on guard		
+48	end	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
+48	end	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 48	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-48	end	box	5.66	-0.4	floor before them	7 to us	7, lid shut				face,pose	nobody saw it happen
+48	end	box	5.66	1.55	floor before them, near us	7 to us	7, lid shut				face,pose	nobody saw it happen
 48	end	bag	-5.5	-1.2	floor by the stairs		full					
 48	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 48	end	wire					gone					
 48	end	birthday hat			Voltkit's head		askew					
 48	end	leaves			Mossloth's back		two, in the moss					
 48	end	light					pale dawn, city lights on				pose	row by row
-49	start	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-49	start	Pyranda	7.5	-0.9	floor	us	sits bolt upright	both on its knees	shut	on guard		
-49	start	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
-49	start	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+49	start	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+49	start	Pyranda	7.5	0	floor	us	sits bolt upright	both on its knees	shut	on guard		
+49	start	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
+49	start	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 49	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-49	start	box	5.66	-0.4	floor before them	7 to us	7, lid shut					
+49	start	box	5.66	1.55	floor before them, near us	7 to us	7, lid shut					
 49	start	bag	-5.5	-1.2	floor by the stairs		full					
 49	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 49	start	wire					gone					
 49	start	birthday hat			Voltkit's head		askew					
 49	start	leaves			Mossloth's back		two, in the moss					
 49	start	light					pale dawn, city lights on					
-49	end	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-49	end	Pyranda	5.9	-0.3	floor	us	bends over the box	both on the floor	wide, on the 7	horrified	x,y,pose,paws,eyes,mood	bubble pops 0.2; comes in from the right behind the lid 0.5
-49	end	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
-49	end	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+49	end	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+49	end	Pyranda	5.9	0.6	floor	us	bends over the box	both on the floor	wide, on the 7	horrified	x,y,pose,paws,eyes,mood	bubble pops 0.2; comes in from the right behind the lid 0.5
+49	end	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
+49	end	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 49	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-49	end	box	5.66	-0.4	floor before them	7 to us	7, lid shut					
+49	end	box	5.66	1.55	floor before them, near us	7 to us	7, lid shut					
 49	end	bag	-5.5	-1.2	floor by the stairs		full					
 49	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 49	end	wire					gone					
 49	end	birthday hat			Voltkit's head		askew					
 49	end	leaves			Mossloth's back		two, in the moss					
 49	end	light					pale dawn, city lights on					
-50	start	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-50	start	Pyranda	5.9	-0.3	floor	us	bends over the box	both on the floor	wide, on the 7	horrified		
-50	start	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
-50	start	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+50	start	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+50	start	Pyranda	5.9	0.6	floor	us	bends over the box	both on the floor	wide, on the 7	horrified		
+50	start	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	shut	calm		
+50	start	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 50	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-50	start	box	5.66	-0.4	floor before them	7 to us	7, lid shut					
+50	start	box	5.66	1.55	floor before them, near us	7 to us	7, lid shut					
 50	start	bag	-5.5	-1.2	floor by the stairs		full					
 50	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 50	start	wire					gone					
 50	start	birthday hat			Voltkit's head		askew					
 50	start	leaves			Mossloth's back		two, in the moss					
 50	start	light					pale dawn, city lights on					
-50	end	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-50	end	Pyranda	6.46	0	floor	us	stands	both on its cheeks	on Mossloth	horrified	x,y,pose,paws,eyes	one step back to the right
-50	end	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	one open a slit	knows	eyes,mood	one eye 3.9, shut again 6.2
-50	end	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+50	end	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+50	end	Pyranda	6.46	0.9	floor	us	stands	both on its cheeks	on Mossloth	horrified	x,y,pose,paws,eyes	one step back to the right
+50	end	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	one open a slit	knows	eyes,mood	one eye 3.9, shut again 6.2
+50	end	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 50	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-50	end	box	5.66	-0.4	floor before them	7 to us	7, lid shut					
+50	end	box	5.66	1.55	floor before them, near us	7 to us	7, lid shut					
 50	end	bag	-5.5	-1.2	floor by the stairs		full					
 50	end	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 50	end	wire					gone					
 50	end	birthday hat			Voltkit's head		askew					
 50	end	leaves			Mossloth's back		two, in the moss					
 50	end	light					pale dawn, city lights on					
-51	start	Voltkit	6.75	-0.9	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
-51	start	Pyranda	6.46	0	floor	us	stands	both on its cheeks	on Mossloth	horrified		
-51	start	Mossloth	5.5	-0.9	floor, before the elevator	us	asleep behind the box's left end	both in its lap	one open a slit	knows		
-51	start	Coilemur	6.2	-0.9	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
+51	start	Voltkit	6.75	0	floor	us	asleep, hugs the tail	both round the tail	shut	snores		
+51	start	Pyranda	6.46	0.9	floor	us	stands	both on its cheeks	on Mossloth	horrified		
+51	start	Mossloth	5.5	0	floor, before the elevator	us	asleep behind the box's left end	both in its lap	one open a slit	knows		
+51	start	Coilemur	6.2	0	floor, under the quilt	us	asleep	under the quilt	shut	smiles		
 51	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-51	start	box	5.66	-0.4	floor before them	7 to us	7, lid shut					
+51	start	box	5.66	1.55	floor before them, near us	7 to us	7, lid shut					
 51	start	bag	-5.5	-1.2	floor by the stairs		full					
 51	start	on the tail			floor		bucket, umbrella, spoon, bell, limp					
 51	start	wire					gone					
 51	start	birthday hat			Voltkit's head		askew					
 51	start	leaves			Mossloth's back		two, in the moss					
 51	start	light					pale dawn, city lights on					
-51	end	Voltkit	5.85	-1	floor	right	stands	both hang	stars, on Coilemur	happy	x,y,face,pose,paws,eyes,mood	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. 
-51	end	Pyranda	8.02	-1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle	x,y,face,pose,paws,eyes,mood	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. 
-51	end	Mossloth	5	-1.4	floor, before the elevator	us	sits	both in its lap	one open a slit	knows	x,y,pose	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. 
-51	end	Coilemur	7.1	-0.9	floor	us	stands	both out	shut	brave	x,on,pose,paws,mood	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. shakes the tail 0.3
+51	end	Voltkit	5.85	-0.1	floor	right	stands	both hang	stars, on Coilemur	happy	x,y,face,pose,paws,eyes,mood	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. 
+51	end	Pyranda	8.02	-0.1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle	x,y,face,pose,paws,eyes,mood	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. 
+51	end	Mossloth	5	-0.5	floor, before the elevator	us	sits	both in its lap	one open a slit	knows	x,y,pose	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. 
+51	end	Coilemur	7.1	0	floor	us	stands	both out	shut	brave	x,on,pose,paws,mood	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. shakes the tail 0.3
 51	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-51	end	box	6.45	-0.8	floor	7 to us	7, lid shut				x,y,on	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. MEND: it stands between Voltkit and Coilemur
+51	end	box	6.45	0.1	floor	7 to us	7, lid shut				x,y,on	NAMED JUMP, small: heard over the cut, the quilt is shaken out, _fwup_; everybody has got up. MEND: it stands between Voltkit and Coilemur
 51	end	bag	-5.5	-1.2	floor by the stairs		full					
 51	end	on the tail			floor behind Coilemur		nothing: all four on the floor				on,pose	tumble down 0.5 to 1.0
 51	end	wire					gone					
-51	end	birthday hat	6.1	-0.4	floor		crumpled				x,y,on,pose	fell off as it jumped up
+51	end	birthday hat	6.1	0.5	floor		crumpled				x,y,on,pose	fell off as it jumped up
 51	end	leaves			Mossloth's back		two, in the moss					
 51	end	light					pale dawn, city lights on					
-52	start	Voltkit	5.85	-1	floor	right	stands	both hang	stars, on Coilemur	happy		
-52	start	Pyranda	8.02	-1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
-52	start	Mossloth	5	-1.4	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
-52	start	Coilemur	7.1	-0.9	floor	us	stands	both out	shut	brave		
+52	start	Voltkit	5.85	-0.1	floor	right	stands	both hang	stars, on Coilemur	happy		
+52	start	Pyranda	8.02	-0.1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
+52	start	Mossloth	5	-0.5	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
+52	start	Coilemur	7.1	0	floor	us	stands	both out	shut	brave		
 52	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-52	start	box	6.45	-0.8	floor	7 to us	7, lid shut					
+52	start	box	6.45	0.1	floor	7 to us	7, lid shut					
 52	start	bag	-5.5	-1.2	floor by the stairs		full					
 52	start	on the tail			floor behind Coilemur		nothing: all four on the floor					
 52	start	wire					gone					
-52	start	birthday hat	6.1	-0.4	floor		crumpled					
+52	start	birthday hat	6.1	0.5	floor		crumpled					
 52	start	leaves			Mossloth's back		two, in the moss					
 52	start	light					pale dawn, city lights on					
-52	end	Voltkit	5.85	-1	floor	right	stands	both under the box	stars, on Coilemur	happy	paws	its paws come under it
-52	end	Pyranda	8.02	-1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
-52	end	Mossloth	5	-1.4	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
-52	end	Coilemur	7.1	-0.9	floor	left	stands	both under the box, holding it out	wet, on Voltkit	smiles	face,paws,eyes,mood	has lifted the box from between them
+52	end	Voltkit	5.85	-0.1	floor	right	stands	both under the box	stars, on Coilemur	happy	paws	its paws come under it
+52	end	Pyranda	8.02	-0.1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
+52	end	Mossloth	5	-0.5	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
+52	end	Coilemur	7.1	0	floor	left	stands	both under the box, holding it out	wet, on Voltkit	smiles	face,paws,eyes,mood	has lifted the box from between them
 52	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-52	end	box	6.45	-0.8	Coilemur's paws	7 to us	7, lid shut				on	in the picture
+52	end	box	6.45	0.1	Coilemur's paws	7 to us	7, lid shut				on	in the picture
 52	end	bag	-5.5	-1.2	floor by the stairs		full					
 52	end	on the tail			floor behind Coilemur		nothing: all four on the floor					
 52	end	wire					gone					
-52	end	birthday hat	6.1	-0.4	floor		crumpled					
+52	end	birthday hat	6.1	0.5	floor		crumpled					
 52	end	leaves			Mossloth's back		two, in the moss					
 52	end	light					pale dawn, city lights on					
-53	start	Voltkit	5.85	-1	floor	right	stands	both under the box	stars, on Coilemur	happy		
-53	start	Pyranda	8.02	-1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
-53	start	Mossloth	5	-1.4	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
-53	start	Coilemur	7.1	-0.9	floor	left	stands	both under the box, holding it out	wet, on Voltkit	smiles		
+53	start	Voltkit	5.85	-0.1	floor	right	stands	both under the box	stars, on Coilemur	happy		
+53	start	Pyranda	8.02	-0.1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
+53	start	Mossloth	5	-0.5	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
+53	start	Coilemur	7.1	0	floor	left	stands	both under the box, holding it out	wet, on Voltkit	smiles		
 53	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-53	start	box	6.45	-0.8	Coilemur's paws	7 to us	7, lid shut					
+53	start	box	6.45	0.1	Coilemur's paws	7 to us	7, lid shut					
 53	start	bag	-5.5	-1.2	floor by the stairs		full					
 53	start	on the tail			floor behind Coilemur		nothing: all four on the floor					
 53	start	wire					gone					
-53	start	birthday hat	6.1	-0.4	floor		crumpled					
+53	start	birthday hat	6.1	0.5	floor		crumpled					
 53	start	leaves			Mossloth's back		two, in the moss					
 53	start	light					pale dawn, city lights on					
-53	end	Voltkit	5.85	-1	floor	us	stands	both hang	stars, on Coilemur, right	shy	face,paws,eyes,mood	in the picture
-53	end	Pyranda	8.02	-1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
-53	end	Mossloth	5	-1.4	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
-53	end	Coilemur	7.1	-0.9	floor	left	stands	both under the box, holding it out	wet, on Voltkit	smiles		
+53	end	Voltkit	5.85	-0.1	floor	us	stands	both hang	stars, on Coilemur, right	shy	face,paws,eyes,mood	in the picture
+53	end	Pyranda	8.02	-0.1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
+53	end	Mossloth	5	-0.5	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
+53	end	Coilemur	7.1	0	floor	left	stands	both under the box, holding it out	wet, on Voltkit	smiles		
 53	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-53	end	box	6.45	-0.8	floor	7 to us	7, lid shut				on	MEND: Voltkit has set it down on the side where Coilemur stands, picture right
+53	end	box	6.45	0.1	floor	7 to us	7, lid shut				on	MEND: Voltkit has set it down on the side where Coilemur stands, picture right
 53	end	bag	-5.5	-1.2	floor by the stairs		full					
 53	end	on the tail			floor behind Coilemur		nothing: all four on the floor					
 53	end	wire					gone					
 53	end	birthday hat			Voltkit's head		crumpled				x,y,on	up 0.2, on 0.7
 53	end	leaves			Mossloth's back		two, in the moss					
 53	end	light					pale dawn, city lights on					
-54	start	Voltkit	5.85	-1	floor	us	stands	both hang	stars, on Coilemur, right	shy		
-54	start	Pyranda	8.02	-1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
-54	start	Mossloth	5	-1.4	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
-54	start	Coilemur	7.1	-0.9	floor	left	stands	both under the box, holding it out	wet, on Voltkit	smiles		
+54	start	Voltkit	5.85	-0.1	floor	us	stands	both hang	stars, on Coilemur, right	shy		
+54	start	Pyranda	8.02	-0.1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
+54	start	Mossloth	5	-0.5	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
+54	start	Coilemur	7.1	0	floor	left	stands	both under the box, holding it out	wet, on Voltkit	smiles		
 54	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-54	start	box	6.45	-0.8	floor	7 to us	7, lid shut					
+54	start	box	6.45	0.1	floor	7 to us	7, lid shut					
 54	start	bag	-5.5	-1.2	floor by the stairs		full					
 54	start	on the tail			floor behind Coilemur		nothing: all four on the floor					
 54	start	wire					gone					
 54	start	birthday hat			Voltkit's head		crumpled					
 54	start	leaves			Mossloth's back		two, in the moss					
 54	start	light					pale dawn, city lights on					
-54	end	Voltkit	5.85	-1	floor	us	stands	both hang	stars, on Coilemur, right	shy		
-54	end	Pyranda	8.02	-1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
-54	end	Mossloth	5	-1.4	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
-54	end	Coilemur	7.1	-0.9	floor	us	stands	both up	wide, on Voltkit	bursting	face,paws,eyes,mood	tail shoots up 0.3
+54	end	Voltkit	5.85	-0.1	floor	us	stands	both hang	stars, on Coilemur, right	shy		
+54	end	Pyranda	8.02	-0.1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
+54	end	Mossloth	5	-0.5	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
+54	end	Coilemur	7.1	0	floor	us	stands	both up	wide, on Voltkit	bursting	face,paws,eyes,mood	tail shoots up 0.3
 54	end	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-54	end	box	6.45	-0.8	floor	7 to us	7, lid shut					NEW, last 0.2: the elevator's ding, before the cut
+54	end	box	6.45	0.1	floor	7 to us	7, lid shut					NEW, last 0.2: the elevator's ding, before the cut
 54	end	bag	-5.5	-1.2	floor by the stairs		full					
 54	end	on the tail			floor behind Coilemur		nothing: all four on the floor					
 54	end	wire					gone					
 54	end	birthday hat			Voltkit's head		crumpled					
 54	end	leaves			Mossloth's back		two, in the moss					
 54	end	light					pale dawn, city lights on					
-55	start	Voltkit	5.85	-1	floor	us	stands	both hang	stars, on Coilemur, right	shy		
-55	start	Pyranda	8.02	-1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
-55	start	Mossloth	5	-1.4	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
-55	start	Coilemur	7.1	-0.9	floor	us	stands	both up	wide, on Voltkit	bursting		
+55	start	Voltkit	5.85	-0.1	floor	us	stands	both hang	stars, on Coilemur, right	shy		
+55	start	Pyranda	8.02	-0.1	floor	left	pats the folded quilt	both on the quilt	on Coilemur	gentle		
+55	start	Mossloth	5	-0.5	floor, before the elevator	us	sits	both in its lap	one open a slit	knows		
+55	start	Coilemur	7.1	0	floor	us	stands	both up	wide, on Voltkit	bursting		
 55	start	Shadopus	5.3	-1.66	the roof edge, over the pipe		never seen					
-55	start	box	6.45	-0.8	floor	7 to us	7, lid shut					
+55	start	box	6.45	0.1	floor	7 to us	7, lid shut					
 55	start	bag	-5.5	-1.2	floor by the stairs		full					
 55	start	on the tail			floor behind Coilemur		nothing: all four on the floor					
 55	start	wire					gone					
