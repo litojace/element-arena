@@ -11,6 +11,7 @@ import { dimmed, lampsOut } from "../../kitchen/evening";
 import { putDown } from "../../shots/shadow";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, walks } from "../moves";
+import { sideSteps } from "../side-steps";
 
 /** When what it swings comes down. */
 const CHOPS = [0.3, 1.4, 2.5] as const;
@@ -25,10 +26,12 @@ const armUp = (t: number) => {
 /** The shadow is so many times as big after each. */
 const GROWS = [2.3, 2.6, 2.9, 3.25] as const;
 /** Pyranda puts its bag down, and has them both by what it can get. */
-const PUTS_DOWN = { from: 0.12, stands: 0.42 } as const;
-const LINKS = { voltkit: 0.55, mossloth: 0.65 } as const;
-/** Mossloth is pulled in by the paw. */
-const PULLED = { from: 0.42, to: 0.75, far: 0.42 } as const;
+const PUTS_DOWN = { from: 0.04, stands: 0.3 } as const;
+/** It goes a step to Mossloth, takes its paw, and pulls it in by that; then it
+ *  has Voltkit by the tail. */
+const LINKS = { mossloth: 0.4, voltkit: 0.98 } as const;
+const REACHES = { start: 0.34, end: 0.62, far: 0.24, steps: 1 } as const;
+const PULLED = { start: 0.7, end: 1.1, far: 0.26 } as const;
 /** Until here Voltkit still has its grin. */
 const GRINS = 0.2;
 const HOLDS_IT = { facing: "down", mood: "worried" } as const;
@@ -44,8 +47,8 @@ const chops: Motion = {
           times + (GROWS[i + 1] - GROWS[i]) * ease(t, at, at + 0.5),
         GROWS[0],
       ),
-      first = ease(t, LINKS.voltkit, LINKS.voltkit + 0.3),
-      second = ease(t, LINKS.mossloth, LINKS.mossloth + 0.3),
+      first = ease(t, LINKS.voltkit, LINKS.voltkit + 0.26),
+      second = ease(t, LINKS.mossloth, LINKS.mossloth + 0.24),
       shrinks =
         (far: number): NonNullable<Actor["act"]> =>
         (s) => {
@@ -53,7 +56,18 @@ const chops: Motion = {
           wavers(s, t, 0.25 * far);
         };
     const claws = posesOf("mossloth").front.hangs,
-      comes = 1 - ease(t, PULLED.from, PULLED.to),
+      { x: own } = still("pyranda").at,
+      goes =
+        t < PULLED.start
+          ? sideSteps({ ...REACHES, from: own, to: own + REACHES.far }, t)
+          : sideSteps(
+              { ...PULLED, steps: 1, from: own + REACHES.far, to: own },
+              t,
+            ),
+      comes = sideSteps(
+        { ...PULLED, steps: 2, from: at.x + PULLED.far, to: at.x },
+        t,
+      ),
       stands = t >= PUTS_DOWN.stands,
       letsGo = ease(t, PUTS_DOWN.stands, PUTS_DOWN.stands + 0.16),
       // (Up again as it stands: else its nuts are before a mouth.)
@@ -77,6 +91,7 @@ const chops: Motion = {
         act: shrinks(1),
       },
       pyranda: {
+        ...{ at: { ...still("pyranda").at, x: goes.along }, legs: goes.legs },
         arms: both(
           {
             // (From round the bag down to its side, and only then out.)
@@ -91,13 +106,23 @@ const chops: Motion = {
         act(s) {
           shrinks(1.3)(s);
           s.squash(1 + 0.02 * stoops, 1 - 0.045 * stoops);
+          s.move(0, -0.7 * goes.steps);
+          // (Over to it, and back with it.)
+          tilts(
+            s,
+            6 * bump(t, REACHES.start, PULLED.start + 0.1) -
+              4 * bump(t, PULLED.start, PULLED.end + 0.1),
+          );
         },
         // (Both paws are round it until it stands: its foot is by theirs already.)
         ...(stands ? {} : { ...HOLDS_IT, bag: true, arms: undefined }),
       },
       mossloth: {
-        at: { ...at, x: at.x + PULLED.far * comes },
-        act: (s) => tilts(s, -7 * bump(t, PULLED.from, PULLED.to + 0.2)),
+        ...{ at: { ...at, x: comes.along }, legs: comes.legs },
+        act(s) {
+          s.move(0, -0.9 * comes.steps);
+          tilts(s, -8 * bump(t, PULLED.start, PULLED.end + 0.2));
+        },
         arms: both(
           {
             upper: mix(claws.upper, OUT.upper, second),
@@ -124,7 +149,7 @@ const whispers: Motion = {
     },
     pyranda: { act: (s) => wavers(s, t + 1, 0.5) },
   }),
-  faces: { voltkit: [{ mood: "surprised", gaze: "up-left" }] },
+  faces: { voltkit: [{ mood: "worried", gaze: "up-left" }] },
 };
 
 /** It turns to the wall, slowly, and it knows. */
@@ -135,11 +160,17 @@ const squints: Motion = {
       t < TURNS_TO_IT
         ? {
             ...{ anew: true, facing: "down", mouth: "shut" },
-            arms: both(posesOf("mossloth").front.hangs),
+            arms: both(OUT, posesOf("mossloth").front.hangs),
             act: (s) => tilts(s, -9 * ease(t, 0.02, TURNS_TO_IT)),
           }
         : { act: (s) => bows(s, 9 * (1 - ease(t, TURNS_TO_IT, 0.5))) },
-    pyranda: { act: (s) => wavers(s, t, 0.25) },
+    pyranda: {
+      act(s) {
+        wavers(s, t, 0.25);
+        // (Out of the way of the nose that comes round.)
+        tilts(s, -5 * ease(t, 0.08, TURNS_TO_IT + 0.1));
+      },
+    },
   }),
 };
 
@@ -215,13 +246,16 @@ const LAMPS_BACK = 0.75;
 /** So long it is still turned to the door, as it came. */
 const TURNS_TO_US = 0.12;
 const RAISED = { upper: 74, fore: 118 } as const,
-  LOWER = { upper: 66, fore: 92 } as const;
+  LOWER = { upper: 66, fore: 92 } as const,
+  STABS = { upper: 58, fore: 66 } as const;
 const waves: Motion = {
   who(m) {
     const { t } = m,
       late = m.says(0) + 0.45,
       asks = m.says(1),
-      k = 1 - bump(t, late - 0.18, late + 0.36);
+      // (One stab on "LATE": up, down at once, and slowly back.)
+      up = bump(t, late - 0.2, late + 0.02),
+      k = 1 - ease(t, late - 0.08, late + 0.03) + ease(t, late + 0.2, asks);
     if (t < TURNS_TO_US) {
       const { act, ...came } = poseIn(CINDRAKE_LINES, 13);
       return { cindrake: { anew: true, ...came, flame: 1.1, act } };
@@ -240,11 +274,13 @@ const waves: Motion = {
             : {
                 ...it,
                 bones: {
-                  upper: mix(LOWER.upper, RAISED.upper, k),
-                  fore: mix(LOWER.fore, RAISED.fore, k),
+                  upper: mix(STABS.upper, RAISED.upper, k) + 14 * up,
+                  fore: mix(STABS.fore, RAISED.fore, k) + 16 * up,
                 },
               },
         ),
+        // (Its spoon goes with it: over its shoulder, and at us.)
+        spoon: { arm: "armL", turn: -34 + 22 * up - 40 * (1 - k) },
         act(s) {
           s.move(0, -2.6 * bump(t, late - 0.04, late + 0.38));
           tilts(s, 6 * ease(t, asks - 0.1, asks + 0.2));

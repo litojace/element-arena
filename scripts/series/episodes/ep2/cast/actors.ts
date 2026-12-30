@@ -33,7 +33,7 @@ import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
 import { paintBurningNut } from "./burning-nut";
 import { drawHardToPat, KEEPS_ITS_FLOUR } from "./hard-to-pat";
-import { whiteOverAll } from "./in-the-white";
+import { nearestInWhite, whiteOverAll } from "./in-the-white";
 import { softenBrows } from "./brows-in-the-dark";
 import { rimLit, type Rim } from "./rim";
 import {
@@ -51,6 +51,7 @@ import { onHeadFaults } from "./on-the-head-check";
 import { paintSpoon, type HeldSpoon } from "./spoon";
 import { createWallShadow, type ThrownShadow } from "./wall-shadow";
 import { shadowOfBox } from "./box-shadow";
+import { shadowOfTail } from "./tail-shadow";
 import { boxViewOf } from "./box-where";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
@@ -388,6 +389,7 @@ export async function createActors(
       actors = actors.map(withItsTail);
       studio.armsDrawn.length = 0;
       figures.draw(t, posing(actors));
+      const whitest = nearestInWhite(actors);
       return actors.flatMap((it) => {
         const p = placed(it),
           { figure, flame, eyes } = sheetsOf.get(it.id)!;
@@ -474,6 +476,7 @@ export async function createActors(
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
           c.globalCompositeOperation = "source-over";
         });
+        const lying = it.shadowOff ? [] : shadowOfTail(studio, p, it.at);
         if (it.inWhite)
           keep(eyes, () => {
             figures.drawOnly(["eyes"], { asPosed: true });
@@ -500,6 +503,10 @@ export async function createActors(
         if (it.onWall)
           return [wallShadow([figure.canvas, flame.canvas], it.at, it.onWall)];
         const up = { ...it.at, up: it.at.up + (it.lifted ?? 0) };
+        const eyesOf = (lens: Lens) => ({
+          ...standing(lens, art(eyes.canvas), up),
+          ...{ own: 1, moves: true },
+        });
         const figureInRoom: InRoom = {
           ...{ at: shadowOf(it), shadow: SHADOW },
           lights: shines(it)
@@ -517,20 +524,28 @@ export async function createActors(
                 moves: true,
               },
             },
-            ...(it.inWhite ? [whiteOverAll(lens, up, it.inWhite)] : []),
-            ...(it.eyesShine || it.inWhite
-              ? [
-                  {
-                    ...standing(lens, art(eyes.canvas), up),
-                    ...{ own: 1, moves: true },
-                  },
-                ]
+            ...(it.inWhite && it === whitest
+              ? [whiteOverAll(lens, up, it.inWhite)]
+              : []),
+            ...(it.eyesShine || (it.inWhite && it === whitest)
+              ? [eyesOf(lens)]
               : []),
           ],
         };
         return [
           ...(box && !box.onHead ? [shadowOfBox(it.at, box)] : []),
+          ...lying,
           figureInRoom,
+          // (Farther off than who lays the white: its eyes are before that.)
+          ...(whitest && it.inWhite && it !== whitest
+            ? [
+                {
+                  at: { ...whitest.at, y: whitest.at.y + 0.001 },
+                  ...{ shadow: [0, 0] as const, lights: [] },
+                  surfaces: (lens: Lens) => [eyesOf(lens)],
+                },
+              ]
+            : []),
           ...(it.fire ? [fireOn(p, it.fire, up)] : []),
         ];
       });

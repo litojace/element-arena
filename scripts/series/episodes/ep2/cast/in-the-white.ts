@@ -27,3 +27,14 @@ export function whiteOverAll(lens: Lens, at: Place, seen: number): Surface {
     ...{ own: WHITE_HOT, moves: true },
   };
 }
+
+/** Who lays the white over all there is: the nearest to us in it. */
+export const nearestInWhite = <T extends { at: Place; inWhite?: number }>(
+  all: readonly T[],
+) =>
+  all
+    .filter(({ inWhite }) => inWhite)
+    .reduce<T | undefined>(
+      (best, it) => (best && best.at.y >= it.at.y ? best : it),
+      undefined,
+    );

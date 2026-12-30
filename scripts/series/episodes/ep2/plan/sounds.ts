@@ -53,7 +53,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   10: [
     ["chop", 0.3, 0.8, "front"],
-    ["the bag put down: paper", 0.45, 0.8, "far"],
+    ["the bag put down: paper", 0.3, 0.65, "far"],
     ["paw takes paw, twice", 0.6, 1.4, "far"],
     ["chop", 1.4, 1.9, "front"],
     ["chop, the hardest", 2.5, 3, "front"],

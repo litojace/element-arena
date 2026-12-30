@@ -195,7 +195,13 @@ const magmaLeap: Motion = {
 /** Shot 31: two more light shoves; then Voltkit is there, and the box hardly
  *  moves: Cindrake's feet slip. It takes the shout for the butter's, and
  *  after one look at the lid it pushes harder, and the box is off. */
-const GLIDE = { from: 0.02, turns: 0.42, until: 0.56, floor: 2.05 } as const;
+const GLIDE = {
+  from: 0.02,
+  turns: 0.38,
+  until: 0.56,
+  floor: 2.05,
+  past: 0.14,
+} as const;
 /** Three pictures of its way are its landing: half turned, low. */
 const COMES_ROUND = GLIDE.until - 0.11;
 /** Along the bench's front, past Cindrake, then up and round to the box's
@@ -203,10 +209,11 @@ const COMES_ROUND = GLIDE.until - 0.11;
 const glidesTo =
   (to: Place) =>
   (t: number): Place => {
-    const along = clamp((t - GLIDE.from) / (GLIDE.until - GLIDE.from)),
-      round = ease(t, GLIDE.turns - 0.1, GLIDE.until);
+    const along = clamp((t - GLIDE.from) / (GLIDE.turns - GLIDE.from)),
+      round = ease(t, GLIDE.turns - 0.04, GLIDE.until);
     return {
-      x: mix(to.x + 2.9, to.x, along ** 0.8),
+      // (Past its place before it goes up: the box's end is not in its way.)
+      x: mix(to.x + 2.9, to.x - GLIDE.past, along ** 0.8) + GLIDE.past * round,
       y: mix(GLIDE.floor, to.y, round),
       up: mix(0, to.up, round) + 0.3 * Math.sin(Math.PI * round) + 0.03,
     };

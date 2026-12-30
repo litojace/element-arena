@@ -8,6 +8,8 @@ import { bows, leansBack, tilts } from "./leaning";
 import type { LinePose } from "./line-pose";
 
 const { front, side } = posesOf("mossloth");
+/** Out before it, to who stands there. */
+const PAW_IN_PAW = { upper: 62, fore: 84 } as const;
 
 export const MOSSLOTH_LINES: readonly LinePose[] = [
   {
@@ -16,7 +18,8 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     pose: {
       // (Round to the wall and up, where the shadow is.)
       ...{ facing: "left", mood: "listening", mouth: "small" },
-      arms: both(side.farHangs, side.hangs),
+      // (Its far paw is still in Pyranda's.)
+      arms: both(PAW_IN_PAW, side.hangs),
       act(s) {
         leansBack(s, 5);
         bows(s, -12);

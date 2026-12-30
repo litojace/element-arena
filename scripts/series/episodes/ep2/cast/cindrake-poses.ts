@@ -31,8 +31,9 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     shot: 14,
     line: "You're LATE! Is that my butter?",
     pose: {
-      tail: TAILS.stiff,
+      tail: TAILS.rests,
       ...{ facing: "down", mood: "determined", mouth: "agape" },
+      whenQuiet: "flat",
       arms: both(RAISED, hip),
       spoon: { arm: "armL", turn: -34 },
       flame: 1.15,

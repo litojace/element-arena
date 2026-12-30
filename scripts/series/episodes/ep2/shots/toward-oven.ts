@@ -123,7 +123,9 @@ export const TOWARD_OVEN = [
   }),
   posed(28, {
     lens: AT_THE_CLUE,
+    things: (ready) => [...bagStays(ready), ready.nut({ ...LONE_NUT, up: 0 })],
     who: [
+      { ...mossloth(22, 0), mood: "normal", mouth: "shut" },
       {
         ...{ id: "voltkit", at: { ...VOLTKIT_FLOURED, up: 0 }, inWhite: 1 },
         ...poseIn(VOLTKIT_LINES, 29),

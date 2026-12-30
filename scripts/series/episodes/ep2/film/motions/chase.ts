@@ -28,6 +28,7 @@ import { bagStays } from "../../shots/bag-stays";
 import { lobbedNut, NUT_FLIES, nutOverThem, PUSHED } from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
+import { pushedThings } from "../../shots/over-flour";
 import type { Motion } from "../motion";
 import { armsThrough, wavers, since, trucked, walks, winksAt } from "../moves";
 
@@ -533,6 +534,7 @@ const overThemAll: Motion = {
   scene: ({ t }, _, ready) => ({
     things: [
       ready.box(9, onBench(PUSHED[33])),
+      ...pushedThings(ready, PUSHED[33]),
       ready.burningNut(...lobbedNut(t)),
     ],
   }),

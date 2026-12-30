@@ -76,7 +76,7 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "scaly feet shift": at("pats", [0, 0.17]),
   "heels hit iron": one("lid-rap", { db: -4 }),
   "paw takes hold of the tail: small squeak": one("squeak", { for: 0.12 }),
-  "paw takes paw, twice": at("pats", [0, 0.13]),
+  "paw takes paw, twice": at("pats", [0, 0.58]),
   "knees knock, very soft": one("knees-knock", { for: all }),
   "knees knock": one("knees-knock", { for: all }),
   "head tilts: a slow wooden creak": one("slow-creak", { for: all }),

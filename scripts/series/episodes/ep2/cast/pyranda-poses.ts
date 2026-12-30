@@ -82,7 +82,8 @@ export const PYRANDA_LINES: readonly LinePose[] = [
     pose: {
       tail: AT_EASE,
       ...{ facing: "down", mood: "worried", gaze: "left", mouth: "small" },
-      ...{ arms: both(FRONT.belly, FRONT.offers), turned: EARS_LOW },
+      // (Both paws on its bag: it holds on to that.)
+      ...{ arms: both(FRONT.belly), turned: EARS_LOW },
       act: (s) => tilts(s, 5),
     },
   },

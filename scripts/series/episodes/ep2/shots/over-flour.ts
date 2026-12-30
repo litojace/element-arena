@@ -8,6 +8,7 @@ import {
   LONE_NUT,
   MOSSLOTH,
   VOLTKIT_FLOURED,
+  VOLTKIT_RECOILS,
   VOLTKIT_SHOOTS,
 } from "../kitchen-map";
 import type { Covers } from "../kitchen/room";
@@ -33,7 +34,11 @@ const CLEAR = 0.03,
  *  Voltkit. */
 export const floorMarks = (flour: FallenFlour) => [
   flour.prints(LONE_NUT, HEEL),
-  flour.tracks([VOLTKIT_SHOOTS.x, VOLTKIT_FLOURED.x], VOLTKIT_FLOURED.y, 0),
+  flour.tracks(
+    [VOLTKIT_SHOOTS.x + VOLTKIT_RECOILS, VOLTKIT_FLOURED.x],
+    VOLTKIT_FLOURED.y,
+    0,
+  ),
 ];
 
 /** The one track of the box, pushed to `box`; `gone`: its own place shows. */

@@ -11,6 +11,7 @@ import {
   onBench,
   SACK,
   VOLTKIT_FLOURED,
+  VOLTKIT_RECOILS,
   VOLTKIT_SHOOTS,
 } from "../../kitchen-map";
 import { drawFlourWall } from "../../kitchen/flour-wall";
@@ -30,8 +31,8 @@ import {
   SHOOTS_FROM,
   TAIL_CHARGED,
 } from "../../shots/spark";
-import type { Motion } from "../motion";
-import { walks, winksAt } from "../moves";
+import { nearer, type Motion } from "../motion";
+import { trucked, walks, winksAt } from "../moves";
 
 /** Seconds of 27. */
 const GATHERS = { from: 0, full: 0.9 } as const,
@@ -51,8 +52,7 @@ const GATHERS = { from: 0, full: 0.9 } as const,
   ROUND = 1.9,
   BURSTS = 2.2;
 /** So far back it goes when it sees that, in units. */
-const RECOILS = 0.12,
-  still27: Place = { ...VOLTKIT_SHOOTS, up: 0 };
+const still27: Place = { ...VOLTKIT_SHOOTS, up: 0 };
 /** Where the sack is struck, and its foot. */
 const FOOT: Place = { ...SACK, up: BENCH.tall },
   MIDDLE: Place = { ...FOOT, up: BENCH.tall + 0.6 };
@@ -95,7 +95,7 @@ export const sparkDart: Motion = {
     return {
       voltkit: {
         anew: true,
-        at: { ...still27, x: VOLTKIT_SHOOTS.x + RECOILS * ohNo },
+        at: { ...still27, x: VOLTKIT_SHOOTS.x + VOLTKIT_RECOILS * ohNo },
         tail: {
           bends: TAIL_CHARGED.bends.map(
             (it, i) => it + (i / 5) * (34 * flicks - 12 * charge),
@@ -268,18 +268,23 @@ function struck(c: CanvasRenderingContext2D, lens: Lens, t: number) {
 
 /** Seconds of 28: oops, the wall, and then as before. */
 const WHITE_OUT = {
-  ...{ comes: 0.2, all: 0.45, rolls: 0.95, opens: 0.95, blinks: 1.6 },
+  ...{ comes: 0.18, all: 0.5, rolls: 0.74, wakes: 1.5 },
 } as const;
-/** The wave takes it along while nothing but its shut eyes is seen. */
-const SWEPT = { from: 0.45, to: 0.9 } as const;
+/** The wave takes it along while nothing but its eyes is seen: a bump stops
+ *  them beside Mossloth's place, and they are shut for that. */
+const SWEPT = { from: 0.52, to: 1.16, bumps: 0.035 } as const;
 const sweptTo = (t: number): Place => ({
   ...{ ...VOLTKIT_FLOURED, up: 0 },
-  x: mix(
-    VOLTKIT_SHOOTS.x + RECOILS,
-    VOLTKIT_FLOURED.x,
-    1 - (1 - clamp((t - SWEPT.from) / (SWEPT.to - SWEPT.from))) ** 2,
-  ),
+  x:
+    mix(
+      VOLTKIT_SHOOTS.x + VOLTKIT_RECOILS,
+      VOLTKIT_FLOURED.x,
+      1 - (1 - clamp((t - SWEPT.from) / (SWEPT.to - SWEPT.from))) ** 1.5,
+    ) -
+    SWEPT.bumps * bump(t, SWEPT.to, SWEPT.to + 0.24),
 });
+/** So far off that both are in the picture until they are swallowed. */
+const seesBoth = (lens: Lens): Lens => trucked(nearer(lens, 0.72), -0.27);
 /** The burst as old as it is at the cut to the white one. */
 const CUT_AT = 0.5;
 export const allWhite: Motion = {
@@ -287,6 +292,7 @@ export const allWhite: Motion = {
   who: ({ t }) =>
     t < WHITE_OUT.all
       ? {
+          mossloth: { floured: undefined, dusted: 0 },
           voltkit: {
             at: sweptTo(t),
             ...{ anew: true, inWhite: 0, floured: undefined, stares: true },
@@ -306,24 +312,26 @@ export const allWhite: Motion = {
           },
         }
       : {
+          // (Asleep on its feet: it was all the same to it.)
+          mossloth: {
+            inWhite: t < WHITE_OUT.wakes ? 0 : 1,
+            act: (s) =>
+              s.shut(1 - ease(t, WHITE_OUT.wakes, WHITE_OUT.wakes + 0.34)),
+          },
           voltkit: {
             ...{ stares: true, at: sweptTo(t) },
-            act: (s) =>
-              s.shut(
-                Math.max(
-                  1 - ease(t, WHITE_OUT.opens, WHITE_OUT.opens + 0.14),
-                  winksAt(t, [WHITE_OUT.blinks]),
-                ),
-              ),
+            act: (s) => s.shut(winksAt(t, [SWEPT.to + 0.04])),
           },
         },
+  scene: ({ t }, still) =>
+    t < WHITE_OUT.all ? { lens: seesBoth(still.lens) } : { things: [] },
   over(c, t, { burst }, { lens }) {
     const { comes, all, rolls } = WHITE_OUT;
     if (t < all) {
       drawFlourWall(c, (t - comes) / (all - comes), t);
       return;
     }
-    const thick = 1 - ease(t, rolls - 0.3, rolls);
+    const thick = 1 - ease(t, rolls - 0.2, rolls);
     if (!thick) return;
     // (All of it is flour, so it billows from the middle, near to us.)
     const flour = newCanvas(c.canvas.width, c.canvas.height);

@@ -45,7 +45,7 @@ const linked = (
   {
     ...{ id: "voltkit", facing: "down", at: floor(LINKED.voltkit, 2.2) },
     // (Straight ahead: what is behind them they dare not look at.)
-    ...{ mood: "surprised", mouth: "strained" },
+    ...{ mood: "worried", mouth: "flat" },
     ...{ box: { onHead: true, tip: 4 } },
     ...{ tail: IN_ITS_PAW, arms: both(FRONT.up, OUT) },
     ...pose.voltkit,
@@ -77,8 +77,8 @@ export const SHADOW = [
     evening: GLOOMY,
     things: (ready) => putDown(ready),
     // (From their knees: the shadow climbs over the beams.)
-    lens: skimming(floor(2.05, 2.1), {
-      ...{ focal: 1880, up: 0.45, on: { x: 540, y: 1240 } },
+    lens: skimming(floor(2.38, 2.1), {
+      ...{ focal: 1830, up: 0.45, on: { x: 540, y: 1262 } },
     }),
     who: [chops, ...linked()],
   }),
@@ -99,16 +99,15 @@ export const SHADOW = [
   posed(12, {
     evening: GLOOMY,
     things: (ready) => putDown(ready),
-    // (Whose line it is stands in the middle, whole. Of Pyranda an ear and the
-    // tail: a face is in the picture or out of it, and so is a paw to hold.)
+    // (Whose line it is, and who holds its paw, both whole: a face is in the
+    // picture or out of it.)
     lens: skimming(floor(LINKED.mossloth, 2.2), {
-      ...{ focal: 4300, on: { x: 500, y: 1330 } },
+      ...{ focal: 3450, on: { x: 715, y: 1300 } },
     }),
     who: [
       // (So far along that its spoon is whole before the nose of who knows.)
       hangsOver(1.62, 2.35),
       ...linked({
-        pyranda: { at: floor(LINKED.pyranda - 0.34, 2.06) },
         mossloth: poseIn(MOSSLOTH_LINES, 12),
       }),
     ],

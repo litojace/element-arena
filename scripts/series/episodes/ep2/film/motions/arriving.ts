@@ -13,7 +13,7 @@ import { theShot } from "../../plan/timed";
 import { HELD_APART, HELD_TAIL } from "../../shots/linked";
 import { linesIn } from "../lines";
 import { momentAt } from "../moment";
-import type { Motion } from "../motion";
+import { nearer, type Motion } from "../motion";
 import { armsThrough, evenly, wavers, since, trucked, walks } from "../moves";
 
 /** The box on a head that is never quite still. */
@@ -182,6 +182,7 @@ const ROUND = 0.3;
 const STOPS_DEAD = 1.4;
 /** Until then it has Voltkit by the tail, which slips out and swings to rest. */
 const SLIPS_OUT = { from: STOPS_DEAD - 0.06, over: 0.3 } as const;
+const parts = (t: number) => ease(t, STOPS_DEAD - 0.2, STOPS_DEAD + 2.2);
 const theTwo: Motion = {
   who(m, still) {
     const { t, lasts } = m,
@@ -239,11 +240,16 @@ const theTwo: Motion = {
     };
   },
   scene: ({ t, lasts }, still) => ({
-    lens: trucked(
-      still.lens,
-      GO_ALONG * (1 - evenly(t, -ROUND, lasts + ROUND)),
+    // (Back a little as they part: both stay whole.)
+    lens: nearer(
+      trucked(
+        still.lens,
+        GO_ALONG * (1 - evenly(t, -ROUND, lasts + ROUND)) + 0.1 * parts(t),
+      ),
+      0.96 - 0.09 * parts(t),
     ),
   }),
+  nears: 0,
   faces: { pyranda: [{ mood: "worried" }] },
 };
 
