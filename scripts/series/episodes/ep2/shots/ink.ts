@@ -133,9 +133,11 @@ const huddled = (it: Actor): Actor => ({
   ...it,
   at: HUDDLED[it.id as keyof typeof HUDDLED],
 });
+/** 58 is seen from here, and 59 goes nearer from here. */
+export const IN_THE_DARK_FROM = seenAt(1.4, 3750, { feet: 1350, x: 510 });
 const dark = {
   ...{ ...PITCH_DARK, covers: inked(), things: boxAtTheEnd(9) },
-  lens: seenAt(1.4, 3750, { feet: 1350, x: 510 }),
+  lens: IN_THE_DARK_FROM,
 };
 
 /** In the oven's glass, `open` so far: it looks down at the box. */

@@ -15,6 +15,7 @@ import {
   AT_THE_WALL,
   BEAD,
   HUDDLED,
+  IN_THE_DARK_FROM,
   showsTheEye,
   TINY,
 } from "../../shots/ink";
@@ -266,6 +267,10 @@ const notYou: Motion = {
       };
     });
   },
+  // (No cut in the dark: eyes would jump.)
+  scene: ({ t }, still) => ({
+    lens: lensBetween(IN_THE_DARK_FROM, still.lens, ease(t, 0, 1.1)),
+  }),
   over: (c, t, _, { lens }) => drawChalkInTheDark(c, t, lens, STROKES),
   faces: {
     pyranda: [{ mood: "worried" }, { mood: "worried", gaze: "right" }],
