@@ -475,7 +475,7 @@ const wayTooMany: Motion = {
       act: chews(m.t, 1 - Math.min(1, 2 * m.effort("cindrake"))),
       spoon: {
         arm: "armL",
-        bite: true,
+        cake: "bitten",
         turn: -24 + 12 * bump(m.t, m.says(1), m.says(1) + 0.4),
       },
     },

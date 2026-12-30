@@ -151,7 +151,7 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
       tail: TAILS.low,
       ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "small" },
       arms: both(FRONT.offers, belly),
-      spoon: { arm: "armL", turn: -24, bite: true },
+      spoon: { arm: "armL", turn: -24, cake: "bitten" },
     },
   },
   {
@@ -162,7 +162,7 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
       tail: TAILS.rests,
       ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "forced" },
       arms: both(FRONT.offers, belly),
-      spoon: { arm: "armL", turn: -24, bite: true },
+      spoon: { arm: "armL", turn: -24, cake: "bitten" },
     },
   },
   {
@@ -172,7 +172,7 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
       tail: TAILS.low,
       ...{ facing: "right", mood: "gentle", mouth: "small" },
       arms: both(SIDE.farHangs, SIDE.points),
-      spoon: { arm: "armR", turn: 78, bite: true },
+      spoon: { arm: "armR", turn: 78, cake: "bitten" },
     },
   },
   {

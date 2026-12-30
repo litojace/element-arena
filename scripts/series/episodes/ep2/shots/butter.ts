@@ -161,15 +161,19 @@ export const BUTTER = [
   }),
   posed(52, {
     ...{ ...SHUT, covers: firstLines(2) },
-    lens: seenAt(-0.3, 8000, { feet: 1510, x: 440 }),
+    // (Voltkit, at the bench's end, is just past the left edge.)
+    lens: seenAt(-0.3, 10000, { feet: 1600, x: 405 }),
     things: justTheNut,
     who: [cindrake(52)],
   }),
   posed(53, {
     ...SHUT,
-    lens: seenAt(2.4, 8000, { feet: 1480, x: 540, up: 3.6 }),
-    things: justTheNut,
-    who: [{ ...pyranda(53), ...withBag(poseIn(PYRANDA_LINES, 53)) }],
+    lens: seenAt(2.07, 6300, { feet: 1450, up: 3.4 }),
+    things: boxAtTheEnd(9),
+    who: [
+      { ...pyranda(53), ...withBag(poseIn(PYRANDA_LINES, 53)) },
+      { ...mossloth, gaze: "right" },
+    ],
   }),
   posed(54, {
     ...{ ...SHUT, covers: firstLines(2) },

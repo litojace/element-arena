@@ -21,8 +21,8 @@ export interface HeldSpoon {
   arm: ArmPart;
   /** Turned from upright, in degrees; more is to the viewer's right. */
   turn: number;
-  /** A bite of cake in its bowl. */
-  bite?: boolean;
+  /** Cake in its bowl: all of it, or what a first bite has left. */
+  cake?: "whole" | "bitten";
   /** That paw is raised before its own head, from the side. */
   beforeHead?: boolean;
 }
@@ -43,13 +43,19 @@ const spoonArt = `
 <path d="M-.7 2.500V-15" fill="none" stroke="#f0c48c" stroke-width=".8" stroke-linecap="round"/>`;
 /** A soft heap of cream in the bowl's hollow that bulges over its rim on one
  *  side, a crumb of cake beside it and a piece of cherry pressed into its top. */
-const biteArt = `
+const CAKE = `
 <path d="M-4.400 -26.200C-5.600 -27.600 -4.800 -30 -3 -30L1.600 -28.600C2.400 -26.800 1.600 -24.400 -.4 -23.800C-2 -23.400 -3.400 -24.800 -4.400 -26.200Z" fill="#f3c878" ${OUTLINE}/>
-<path d="M-2.600 -26.400h.1M-.8 -25.200h.1" stroke="#c18a45" stroke-width="1" stroke-linecap="round"/>
+<path d="M-2.600 -26.400h.1M-.8 -25.200h.1" stroke="#c18a45" stroke-width="1" stroke-linecap="round"/>`,
+  WHOLE = `${CAKE}
 <path d="M-4.600 -29.400C-6.200 -31 -5.200 -33.800 -3 -33.600C-3.400 -36.200 -.4 -37.800 1.400 -36.200C3.600 -37.400 6.200 -35.600 5.600 -33.400C8.200 -33 8.800 -29.800 6.800 -28.600C6 -26.200 3.200 -26.200 2 -27.600C.6 -26.400 -1.400 -26.800 -2 -28.400C-3 -28 -4 -28.400 -4.600 -29.400Z" fill="#fffaf0" ${OUTLINE}/>
 <path d="M-4 -29.700C-2.800 -29.200 -2 -30 -1 -29.200C0 -28.200 1.400 -29 2.400 -28.600C4.200 -28.200 6.200 -29.200 7 -31C7.600 -29.800 6.800 -29 6.200 -28.800C5.600 -27 3.400 -26.800 2.200 -28.200C.8 -27.200 -1 -27.400 -1.600 -29C-2.600 -28.600 -3.400 -28.900 -4 -29.700Z" fill="#ecd9c4"/>
 <path d="M-.8 -34.600C-1.200 -37.200 1 -38.800 2.800 -37.800C4.600 -37 4.400 -34.400 2.800 -33.700C1.400 -33.100 -.4 -33.200 -.8 -34.600Z" fill="#dd3b46" ${OUTLINE}/>
-<path d="M.5 -35.700C.6 -36.500 1.200 -36.900 1.900 -36.800" fill="none" stroke="#ffb3b0" stroke-width=".8" stroke-linecap="round"/>`;
+<path d="M.5 -35.700C.6 -36.500 1.200 -36.900 1.900 -36.800" fill="none" stroke="#ffb3b0" stroke-width=".8" stroke-linecap="round"/>`,
+  /** The cherry is gone, and the cream has the marks of two teeth. */
+  BITTEN = `${CAKE}
+<path d="M3.600 -33.400C4.800 -32.600 5 -31 4.300 -29.800" fill="none" stroke="#fffaf0" stroke-width="1.100" stroke-linecap="round"/>
+<path d="M-4.600 -29.400C-6.200 -31 -5.200 -33.800 -3 -33.600C-2.700 -35.200 -.9 -35.500 .2 -34.500C-.7 -32.700 .5 -31.500 1.900 -31.800C1.600 -30.300 2.500 -29.300 3.800 -29.300C3.400 -27.700 2.700 -27.300 2 -27.600C.6 -26.400 -1.400 -26.800 -2 -28.400C-3 -28 -4 -28.400 -4.600 -29.400Z" fill="#fffaf0" ${OUTLINE}/>
+<path d="M-4 -29.700C-2.800 -29.200 -2 -30 -1 -29.200C0 -28.200 1.400 -29 2.700 -28.500C2.500 -27.900 2.300 -27.900 2.200 -28.200C.8 -27.200 -1 -27.400 -1.600 -29C-2.600 -28.600 -3.400 -28.900 -4 -29.700Z" fill="#ecd9c4"/>`;
 
 const paintIt = () => rasterize("Cindrake's spoon", spoonArt, COVERS, DENSE);
 /** Where its handle goes into a beam, from its grip, and how the wood split. */
@@ -191,7 +197,10 @@ function drawPawAndBracer(
 }
 export async function paintSpoon() {
   const spoon = await paintIt(),
-    bite = await rasterize("A bite of cake", biteArt, COVERS, DENSE);
+    cake = {
+      whole: await rasterize("Cake on a spoon", WHOLE, COVERS, DENSE),
+      bitten: await rasterize("Cake, a bite gone", BITTEN, COVERS, DENSE),
+    };
   /** In the paw of whoever is just drawn at `p`. */
   return (studio: Studio, arms: Arms, p: Placed, held: HeldSpoon) => {
     const pose = p.arms?.find(({ arm }) => arm === held.arm);
@@ -208,7 +217,7 @@ export async function paintSpoon() {
         for (const it of what) put(on, it);
         on.restore();
       };
-    laid(held.bite ? [spoon, bite] : [spoon])(c);
+    laid(held.cake ? [spoon, cake[held.cake]] : [spoon])(c);
     // The forearm again, over the handle its paw is closed round.
     drawWithin(
       c,
