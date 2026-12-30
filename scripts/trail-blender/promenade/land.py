@@ -109,6 +109,10 @@ class Park:
             kit.stand(q.mesh(), (0, 0, 0), index=LITTLE)
 
     # ---- the park behind
+    def hedge_front(self, x):
+        """How far off the hedge begins at `x`."""
+        return float(self.t.road_y(x)) + self.back(x) + 0.14
+
     def plant(self, houses):
         """The hedge along the paving, open where a house stands: `houses`
         are the stretches they take, from the west."""
@@ -116,7 +120,7 @@ class Park:
         for x0, x1 in zip(starts, [a for a, _ in houses] + [self.t.x1]):
             n = max(1, round((x1 - x0) / 1.6))
             for x in np.linspace(x0, x1, n, endpoint=False):
-                y = float(self.t.road_y(x)) + self.back(x) + 0.14
+                y = self.hedge_front(x)
                 hedge(s, P.HEDGE, x, x + (x1 - x0) / n + 0.02, y, y + 0.34, LAWN + 0.42)
         kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
