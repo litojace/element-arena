@@ -24,7 +24,7 @@ const GOES = 0.3,
   ROUND = 2.6;
 
 /** One crystal on its foot at `at`: `face` is how much of it we see. */
-function pane(
+export function pane(
   fx: Fx,
   at: Pt,
   face: number,

@@ -55,7 +55,7 @@ export const lick = (x: number, y: number, turn: number, scale: number) =>
   );
 
 /** The sweep of Cinder Snap: its middle, and how far out its crust runs. */
-const SWEEP = { x: 22, y: 43, out: 23 };
+const SWEEP = { x: 26, y: 40, out: 20 };
 const onSweep = (turn: number, out = SWEEP.out) => {
   const a = (turn * Math.PI) / 180;
   return [SWEEP.x + Math.cos(a) * out, SWEEP.y + Math.sin(a) * out] as const;
@@ -83,8 +83,8 @@ const TONGUES = [
   [-104, 0.82],
   [-73, 1],
   [-38, 1.04],
-  [-4, 0.92],
-  [26, 0.7],
+  [-6, 0.86],
+  [21, 0.58],
 ] as const;
 /** An ember come loose. */
 const loose = (x: number, y: number, r: number) =>
@@ -216,9 +216,9 @@ export const CINDRAKE: Record<string, Thing> = {
         `stroke="${CRUST_EDGE}" stroke-width="1.8" stroke-linejoin="round"`,
       ) +
       path(crescent(0.26), BODY) +
-      loose(8, 21, 2.2) +
-      loose(15.5, 11, 1.6) +
-      loose(53, 53, 2),
+      loose(8.5, 43, 2.2) +
+      loose(15, 51, 1.6) +
+      loose(22, 40, 1.4),
   },
   // The flame of its crest, thrown: one breath, torn into tongues.
   "Crest Flare": {

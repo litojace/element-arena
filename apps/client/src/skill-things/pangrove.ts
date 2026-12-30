@@ -5,6 +5,7 @@ import { soilOf } from "../fx-bits/soil";
 import { flatPlate, plateOf } from "../skill-fx/pangrove/plate";
 import { hole, sod } from "../skill-fx/pangrove/tunnel";
 import { broadLeaf } from "../ultimate-fx/broad-leaf";
+import { egg } from "./emblems";
 import { fought } from "./fight-pen";
 import type { Thing } from "./kit";
 import {
@@ -124,45 +125,75 @@ const tail = solid(band(TAIL), "#2c7a3e", {
 /** What of it still shows: all above the burrow's near rim. */
 const DOWN = "M0 0H64V42H49A17 10.500 0 0 1 15 42H0Z";
 
-const TREE = "M36 -4H56C54 14 54 36 60 68H32C38 38 37 16 36 -4Z";
-/** The tongue as it winds up the tree: its tip, coming round from behind, then
- * the turns in front, the last of them out of the corner. */
-const TURNS: Point[][] = [
-  [
-    [44, 13, 8],
-    [36, 14, 8.5],
-    [29, 12, 8],
-    [24, 7.5, 5],
-    [22, 4.5, 1.5],
-  ],
-  [
-    [36.5, 29, 7],
-    [40, 28, 9.5],
-    [47, 23, 10],
-    [53, 17.5, 9.5],
-    [55, 15, 7],
-  ],
-  [
-    [-6, 68, 13],
-    [6, 58, 12.5],
-    [17, 51, 11.5],
-    [29, 47.5, 10.5],
-    [41, 44, 10.5],
-    [50, 38, 10],
-    [55.5, 33, 7],
-  ],
+/** The tongue in one S from the corner to its pad, slimmer as it goes. */
+const TONGUE: Point[] = [
+  [-6, 52, 10.5],
+  [2, 55, 10.3],
+  [11, 56.5, 10],
+  [20, 54.5, 9.5],
+  [25, 49, 9],
+  [25, 42, 8.4],
+  [24, 35.5, 7.9],
+  [27, 30.5, 7.5],
+  [32, 28.5, 7.2],
+  [37, 27, 7.2],
 ];
-const wound = (turn: Point[]) =>
-  solid(band(turn), lin(["#ffb3cb", "#f78fb0", "#d0607f"], [0.3, 0, 0.6, 1]), {
-    edge: TONGUE_EDGE,
-    w: 1.4,
-    on:
-      path(band(turn.map(([x, y, w]) => [x, y + w * 0.1, 1.7])), "#c65578") +
-      path(
-        band(turn.map(([x, y, w]) => [x - 0.6, y - w * 0.27, 1.3])),
-        "#ffe3ec",
+/** Its shaded side, the lower one, gone where it reaches the pad. */
+const UNDERSIDE = band(
+  TONGUE.map(([x, y, w], i) => [
+    x + 0.36 * w,
+    y + 0.36 * w,
+    i < 8 ? w * 0.5 : (9 - i) * 2,
+  ]),
+);
+const PINK = "#f78fb0",
+  PINK_SHADE = "#cf5f84",
+  PINK_WET = "#ffe3ec";
+const tongue = solid(band(TONGUE), PINK, {
+  edge: TONGUE_EDGE,
+  w: 1.4,
+  on:
+    path(UNDERSIDE, PINK_SHADE) +
+    path(
+      band(
+        TONGUE.slice(1, 9).map(([x, y, w], i) => [
+          x - w * 0.2,
+          y - w * 0.2,
+          i % 7 ? 1.5 : 0.4,
+        ]),
       ),
-  });
+      PINK_WET,
+    ),
+});
+/** Its sticky pad from behind, pressed flat, squeezed out in soft lobes. */
+const PAD = `M${Array.from({ length: 48 }, (_, i) => {
+  const a = (i / 48) * Math.PI * 2,
+    r = 1 + 0.07 * Math.sin(a * 6);
+  return `${(Math.cos(a) * 8 * r).toFixed(2)} ${(Math.sin(a) * 11 * r).toFixed(2)}`;
+}).join("L")}Z`;
+const pad = solid(PAD, PINK, {
+  edge: TONGUE_EDGE,
+  w: 1.4,
+  turn: -27,
+  on:
+    path("M-10 6C-2 9 4 4 6 -6L12 -4V14H-10Z", PINK_SHADE) +
+    stroke("M0 -9.500Q-1.500 -7.500 -1.200 -5", PINK_WET, 1.5),
+});
+/** What it holds on to: a boulder with moss over its top. */
+const ROCK = "M36 24L35 15L39.500 8L47 5L54 9L58 17L57.500 26L52 32L43 32.500Z";
+const mossyRock =
+  solid(ROCK, "#a3a08f", {
+    edge: "#39403a",
+    w: 1.3,
+    on:
+      path("M32 4H43L41 18L44 34H34Z", "#c6c3b0") +
+      path("M60 14L52 20L50 34H60Z", "#716f66"),
+  }) +
+  solid(
+    "M35.500 13L39.500 7.500L47 4.500L54.500 8.500L57.500 15.500C55.500 18.500 53.500 17 52 14.500C50.500 18.500 47.500 18.500 46 14.500C44.500 17.500 41.500 17 40.500 13.500C39 16 36.500 15.500 35.500 13Z",
+    lin(["#b9e67c", "#86c25a", "#569846"]),
+    { edge: "#2c5230" },
+  );
 
 /** The way each blade points (degrees), and the air behind it. */
 const SWEPT = [-78, 42, 162];
@@ -236,22 +267,21 @@ export const PANGROVE: Record<string, Thing> = {
           .join(""),
       ),
   },
-  // The tongue out of the corner, its sticky pad flat on a trunk.
+  // One long tongue out of the corner, its sticky pad flat on a boulder.
   "Tongue Grapple": {
     el: "nature",
     scene: () => grove(12, 6, 0.6) + bushes(44, "#28695a", "#0e3133"),
     draw: () =>
-      TURNS.slice(0, 1).map(wound).join("") +
-      solid(TREE, lin(["#b98d5c", "#8a6240", "#573a2a"], [0, 0, 1, 0.1]), {
-        edge: "#38231b",
-        w: 1.4,
-        on: stroke(
-          "M43 -2Q45 8 43 15M49 22Q48 28 50 34M44 42Q46 52 42 64M51 46Q51 54 54 64",
-          "#5f402c",
-          1.5,
-        ),
-      }) +
-      TURNS.slice(1).map(wound).join(""),
+      at(46, 21.5, 0, 1.08, at(-47, -19, 0, 1, mossyRock)) +
+      at(39, 27, -20, 1, pad) +
+      tongue +
+      // Where it widens into the pad: no edge between them.
+      path(egg(37.3, 26.9, 3, 3.5, -16), PINK) +
+      stroke(
+        "M27 21L22.500 18M30.500 15L27 10.500M47 41L49.500 46",
+        PINK_WET,
+        2,
+      ),
   },
   // The plates it sheds, a fan of blades, points out.
   "Scale Shrapnel": {
