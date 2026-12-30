@@ -172,6 +172,36 @@ test("closing it any way leaves the item for later, still new, and the Shop as i
   }
 });
 
+test("a double tap that closes it opens nothing behind it", async ({
+  browser,
+}) => {
+  const { context, page } = await phone(browser);
+  try {
+    const k = kind("skin");
+    await openRich(page, k);
+    const popup = await buy(page, k);
+    // The two taps of one double tap, both on the ×; what the second one hit.
+    const hit = await popup.locator(".bought-close").evaluate((close) => {
+      const { x, y, width, height } = close.getBoundingClientRect();
+      const at = [x + width / 2, y + height / 2] as const;
+      const tap = () => {
+        const target = document.elementFromPoint(...at) as HTMLElement;
+        target.click();
+        return !!target.closest(".bought");
+      };
+      return [tap(), tap()];
+    });
+    expect(hit).toEqual([true, true]);
+    await expect(popup).toHaveCount(0);
+    await expect(
+      page.locator(".fit-room:not([data-ui-leaving])"),
+    ).toBeVisible();
+    expect(await worn(page)).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 test("wearing it fails: it is still theirs, the popup says so, and a second press works", async ({
   browser,
 }, info) => {

@@ -1,4 +1,5 @@
 import { t } from "../../i18n";
+import { focusSheet } from "../../ui/hub-panel";
 import { enter, fadeIn, leave } from "../../ui/motion";
 import { boughtMarkup, type BoughtMoment } from "./bought-view";
 
@@ -65,7 +66,8 @@ export function openBought(
     document.removeEventListener("keydown", onKey, true);
     scrim.removeAttribute("data-ui-confirm");
     scrim.dataset.uiLeaving = "";
-    scrim.style.pointerEvents = "none";
+    // It takes taps until it is gone, as a confirmation does (askConfirm): a
+    // double tap's second one must not open what is behind it.
     stop?.();
     void Promise.all([
       leave(scrim, { opacity: 0 }),
@@ -122,7 +124,7 @@ export function openBought(
       event.preventDefault();
   };
   scrim.addEventListener("click", (event) => {
-    if (held()) return;
+    if (!open || held()) return;
     const target = event.target as Element;
     if (target === scrim || target.closest("[data-bought-later]")) close();
     else if (target.closest("[data-bought-wear]")) void wear();
@@ -136,8 +138,6 @@ export function openBought(
   const stop = actions.play?.(modal);
   fadeIn([scrim]);
   enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
-  (gold ?? scrim.querySelector<HTMLElement>("[data-bought-later]"))?.focus({
-    preventScroll: true,
-  });
+  focusSheet(modal, gold ?? scrim.querySelector("[data-bought-later]"));
   return { modal, close };
 }
