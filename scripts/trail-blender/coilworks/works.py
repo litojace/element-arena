@@ -9,8 +9,8 @@ from kit import TAU, Shape, hue
 
 from . import palette as P
 
-HALF, FRONT, BACK = 2.26, 2.38, 4.05      # the hall's half width, its open front and its back wall
-EAVE, RIDGE = 1.76, 2.00
+HALF, FRONT, BACK = 2.26, 2.38, 3.90      # the hall's half width, its open front and its back wall
+EAVE, RIDGE = 1.62, 1.74
 STAGE = (1.68, 2.62, 3.62, 0.26)          # half width, near, far, how high
 
 
@@ -33,9 +33,9 @@ def shell():
     # its high windows, the storm in them: blue in the west, gold in the east
     for i in range(6):
         x = -1.95 + i * 0.78
-        s.use(P.lit(P.WEST if i < 3 else "#e8a63c", 0.55)).box((x, deep - 0.035, 1.00), (0.42, 0.02, 0.26), 0.004)
-        s.use(P.iron()).box((x, deep - 0.05, 1.00), (0.018, 0.02, 0.26), 0.002).box((x, deep - 0.05, 0.87), (0.48, 0.03, 0.02), 0.002)
-    for z, m in ((0.80, P.copper()), (0.72, P.steel(1))):
+        s.use(P.lit(P.WEST if i < 3 else "#e8a63c", 0.55)).box((x, deep - 0.035, 1.02), (0.42, 0.02, 0.26), 0.004)
+        s.use(P.iron()).box((x, deep - 0.05, 1.02), (0.018, 0.02, 0.26), 0.002).box((x, deep - 0.05, 0.89), (0.48, 0.03, 0.02), 0.002)
+    for z, m in ((0.60, P.copper()), (0.53, P.steel(1))):
         s.use(m).tube([(-HALF, deep - 0.06, z), (HALF, deep - 0.06, z)], 0.022, 8)
     return s
 
@@ -43,10 +43,10 @@ def shell():
 def screen(s, at):
     """Bars of light for the music there would be."""
     x, y, z = at
-    s.use(P.plain("#20264a")).box((x, y, z), (1.56, 0.05, 0.44), 0.014)
-    s.use(P.steel(2)).box((x, y + 0.01, z - 0.23), (1.62, 0.07, 0.03), 0.006)
+    s.use(P.plain("#20264a")).box((x, y, z), (1.56, 0.05, 0.40), 0.014)
+    s.use(P.steel(2)).box((x, y + 0.01, z - 0.21), (1.62, 0.07, 0.03), 0.006)
     for i in range(24):
-        h = 0.05 + 0.27 * abs(math.sin(i * 1.7) * math.cos(i * 0.6 + 1))
+        h = 0.05 + 0.24 * abs(math.sin(i * 1.7) * math.cos(i * 0.6 + 1))
         s.use(P.lit(P.WEST if i < 8 else "#cfe0ff" if i < 14 else P.EAST, 0.95)).box((x - 0.69 + i * 0.06, y - 0.03, z - 0.17 + h / 2), (0.036, 0.012, h), 0.003)
 
 
@@ -108,20 +108,20 @@ def hall(stop):
     s.use(P.plain("#262b4c")).box((-1.36, near + 0.45, high + 0.41), (0.50, 0.40, 0.04), 0.010)
     for x in (-1.46, -1.26):
         s.use(P.lit(P.WEST_CORE, 1.0)).ball((x, near + 0.255, high + 0.28), 0.040, (1, 0.4, 1), 2)
-    screen(s, (0.14, BACK - FRONT - 0.09, 1.02))
+    screen(s, (0.14, BACK - FRONT - 0.09, 0.84))
     # the truss and its lamps
-    for z in (1.36, 1.46):
+    for z in (1.24, 1.34):
         s.use(P.steel(1)).tube([(-half + 0.1, near + 0.10, z), (half - 0.1, near + 0.10, z)], 0.014, 7)
     for i in range(17):
         u = lambda k: -half + 0.1 + (2 * half - 0.2) * k / 17
-        s.tube([(u(i), near + 0.10, 1.36 if i % 2 else 1.46), (u(i + 1), near + 0.10, 1.46 if i % 2 else 1.36)], 0.007, 4)
+        s.tube([(u(i), near + 0.10, 1.24 if i % 2 else 1.34), (u(i + 1), near + 0.10, 1.34 if i % 2 else 1.24)], 0.007, 4)
     for side in (-1, 1):
-        s.tube([(side * (half - 0.14), near + 0.10, high), (side * (half - 0.14), near + 0.10, 1.46)], 0.018, 7)
+        s.tube([(side * (half - 0.14), near + 0.10, high), (side * (half - 0.14), near + 0.10, 1.34)], 0.018, 7)
     for i in range(6):
         x = -1.25 + i * 0.5
-        s.use(P.iron()).lathe([(0.03, 1.33), (0.055, 1.25)], 14, (x, near + 0.10, 0), close=False)
-        s.use(P.lit((P.WEST_CORE, P.EAST_CORE)[i % 2], 1.3)).ball((x, near + 0.10, 1.25), 0.042, n=2)
+        s.use(P.iron()).lathe([(0.03, 1.21), (0.055, 1.13)], 14, (x, near + 0.10, 0), close=False)
+        s.use(P.lit(("#a9c9ff", P.BULB)[i % 2], 1.05)).ball((x, near + 0.10, 1.13), 0.042, n=2)
     kit.stand(s.mesh(), (stop, FRONT, 0.012), index=THING)
     for i, x in enumerate((-1.3, -0.45, 0.45, 1.3)):
-        lamps.light((stop + x, FRONT + near + 0.12, 1.12), 9, ("#8fbaff", "#ffc46a")[i % 2], 0.12)
+        lamps.light((stop + x, FRONT + near + 0.12, 1.02), 9, ("#8fbaff", "#ffc46a")[i % 2], 0.12)
     lamps.light((stop, FRONT - 0.7, 1.0), 7, "#ffcf8c", 0.3)

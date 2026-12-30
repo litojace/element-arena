@@ -5,4 +5,4 @@ import model
 
 def stormlight():
     model.sun(way=(0.66, 0.46, -0.60), energy=2.3, colour="#d6e2ff", angle=0.12)
-    model.sky("#8f97cc", 0.56)
+    model.sky("#979dc2", 0.56)

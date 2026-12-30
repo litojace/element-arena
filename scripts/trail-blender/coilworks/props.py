@@ -11,7 +11,7 @@ from . import palette as P
 from .machines import coil, torus
 from .town import insulator, make, town_house
 
-BLUE_LAMP, GOLD_LAMP = "#9cc4ff", "#ffcf70"
+BLUE_LAMP, GOLD_LAMP = "#8ab6ff", P.BULB
 
 
 def washhouse(seed):
@@ -49,7 +49,7 @@ def street_lamp(col, seed):
     for z in (0.34, 0.90):
         s.lathe([(0.021, z - 0.02), (0.032, z), (0.021, z + 0.02)], 12)
     s.lathe([(0.012, 0.955), (0.055, 0.93), (0.066, 0.90)], 16, (0.20, 0, 0), close=False)
-    s.use(P.lit(col, 1.25) if col else P.dark_glass()).ball((0.20, 0, 0.865), 0.062, n=3)
+    s.use(P.lit(col, 1.05) if col else P.dark_glass()).ball((0.20, 0, 0.865), 0.062, n=3)
     return s.mesh()
 
 
@@ -101,11 +101,11 @@ def puddle(core, seed):
     """Rain on the ground, the storm in it."""
     s = Shape("puddle", seed)
     s.use(hue("#2b3566", second="#4a5fae", rough=0.04, mottle=0.2, bump=0.0, worn=0, vary=0))
-    s.ball((0, 0, 0), 1, (0.42, 0.34, 0.012), 4, 0.35)
-    s.ball((0.24, 0.10, 0), 1, (0.20, 0.17, 0.011), 3, 0.35)
-    s.use(P.lit(core, 0.75))
+    s.ball((0, 0, 0), 1, (0.42, 0.34, 0.034), 4, 0.35)
+    s.ball((0.24, 0.10, 0), 1, (0.20, 0.17, 0.032), 3, 0.35)
+    s.use(P.lit(core, 0.42))  # too faint to be a lamp to the painter
     for x, y, long in ((-0.10, 0.06, 0.26), (0.10, -0.08, 0.17), (0.20, 0.12, 0.10)):
-        s.ball((x, y, 0.0125), 1, (long, 0.016, 0.004), 2)
+        s.ball((x, y, 0.034 * (1 - ((x / 0.42) ** 2 + (y / 0.34) ** 2) * 0.5)), 1, (long, 0.020, 0.004), 2)
     return s.mesh()
 
 
@@ -171,7 +171,7 @@ def spool(cable, seed):
     s.use(P.plain("#3a2c3a")).lathe([(0.045, 0.244), (0.045, 0.247)], 16)
     s.use(timber("#8f6440", "#5a3a26"))
     torus(s, 0.13, 0.006, 0.245)
-    s.use(cable()).tube([(0.17, -0.02, 0.05), (0.24, -0.06, 0.014), (0.36, -0.03, 0.012), (0.46, -0.10, 0.012), (0.60, -0.08, 0.012)], 0.015, 7)
+    s.use(cable()).tube([(0.17, -0.02, 0.05), (0.24, -0.06, 0.040), (0.36, -0.03, 0.036), (0.46, -0.10, 0.036), (0.60, -0.08, 0.036)], 0.015, 7)
     return s.mesh()
 
 

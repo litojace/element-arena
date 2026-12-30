@@ -77,7 +77,7 @@ class Yard:
         s = kit.Shape("kerbs")  # a pale kerb each side of the street's setts
         for a, b in ((t.x0, ROOF[0]), (DARK[0], DARK[1])):
             x = a
-            while x < b:
+            while x < b - 0.25:
                 for side in (-1, 1):
                     y = mid(x + 0.2) + side * (half(x + 0.2) + 0.02)
                     s.use(tones("slab")[s.rnd.randrange(4)]).box((x + 0.2, y, 0.012), (0.385, 0.075, 0.07), 0.012)

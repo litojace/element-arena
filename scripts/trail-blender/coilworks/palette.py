@@ -3,6 +3,7 @@ the storm's two lights, blue in the west and gold in the east."""
 from kit import hue, timber
 
 WEST, WEST_CORE, EAST, EAST_CORE = "#5f9aff", "#d8ebff", "#ffbe3c", "#fff2c0"
+BULB = "#ffc65e"
 SETT, SETT_LIT, SETT_DARK, JOINT = "#84869c", "#a9aabb", "#696b84", "#3b3c54"
 SLAB, SLAB_LIT, SLAB_DARK = "#8c909f", "#adb2bf", "#73778a"
 CINDER, CINDER_LIT, CINDER_DARK, ROAD = "#5f5c70", "#7f7b8e", "#4a475a", "#97939f"
@@ -18,7 +19,7 @@ def plain(col, **how):
 
 
 def steel(n=0):
-    return hue(("#8e97ac", "#b2bccc", "#697086")[n], second="#c4d0e6", rough=0.42, metal=0.35, mottle=0.14, grain=9, worn=0.45, vary=0.02)
+    return hue(("#8e97ac", "#b2bccc", "#697086")[n], second=("#a3adc2", "#c6d0de", "#7d869e")[n], rough=0.42, metal=0.30, mottle=0.07, grain=30, bump=0.15, worn=0.45, vary=0.02)
 
 
 def iron():
@@ -26,7 +27,7 @@ def iron():
 
 
 def copper(dark=False):
-    return hue("#a05c38" if dark else "#dc8c52", second="#ffc48c", rough=0.34, metal=0.45, mottle=0.12, worn=0.45, vary=0.02)
+    return hue("#a05c38" if dark else "#dc8c52", second="#eda86e", rough=0.34, metal=0.45, mottle=0.12, worn=0.45, vary=0.02)
 
 
 def porcelain():

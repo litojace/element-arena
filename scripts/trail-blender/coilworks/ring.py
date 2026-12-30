@@ -46,7 +46,7 @@ def gate(s, x):
             for u, v, a, b in ((0, 0.13, half - 0.14, 0.022), (0, -0.13, half - 0.14, 0.022), (-half / 2 + 0.08, 0, 0.022, 0.28), (half / 2 - 0.08, 0, 0.022, 0.28)):
                 s.box((cx + u, y - 0.085, z + v), (a, 0.018, b), 0.004)
         s.use(P.copper()).tube([(x + side * 0.055, y - 0.11, 0.32), (x + side * 0.055, y - 0.11, 0.50)], 0.016, 7)
-    s.use(P.lit(P.EAST_CORE, 1.3)).ball((x, y - 0.06, tall + 0.14), 0.040, n=3)
+    s.use(P.lit(P.BULB, 1.05)).ball((x, y - 0.06, tall + 0.14), 0.040, n=3)
     lamps.light((x, y - 0.35, tall + 0.10), 5, "#ffc460")
 
 
@@ -55,8 +55,8 @@ def stair(s, x):
     deep, high = (HIGH[0] - STAIR_FOOT) / TREADS, HIGH[1] / TREADS
     for i in range(TREADS):
         y, z = STAIR_FOOT + i * deep, (i + 1) * high
-        s.use(P.plain("#ecb85c", second="#ffdf9a", rough=0.4, worn=0.4)).box((x, y + deep, z - high / 2 - 0.01), (2 * STAIR_HALF, 2 * deep, high + 0.02), 0.008)
-        s.use(P.lit("#ffd884", 1.0)).box((x, y - 0.004, z - 0.016), (2 * STAIR_HALF - 0.04, 0.012, 0.018), 0.002)
+        s.use(P.plain("#7d5a4c")).box((x, y + deep, z - high / 2 - 0.01), (2 * STAIR_HALF, 2 * deep, high + 0.01), 0.004)
+        s.use(P.plain("#e0a552", second="#f7d28c", rough=0.4, worn=0.4)).box((x, y + deep - 0.01, z - 0.010), (2 * STAIR_HALF, 2 * deep + 0.02, 0.028), 0.006)
     for side in (-1, 1):
         rail = [(x + side * (STAIR_HALF + 0.07), STAIR_FOOT + u * (HIGH[0] - STAIR_FOOT), u * HIGH[1]) for u in (0, 0.5, 1)]
         for i in range(TREADS):  # its cheeks
@@ -66,11 +66,11 @@ def stair(s, x):
         for i in range(0, TREADS + 1, 2):
             y, z = STAIR_FOOT + i * deep, i * high
             s.use(P.iron()).tube([(rail[0][0], y, z), (rail[0][0], y, z + 0.38)], 0.018, 7)
-            s.use(P.lit(P.EAST_CORE, 1.3)).ball((rail[0][0], y, z + 0.41), 0.040, n=2)
+            s.use(P.lit(P.BULB, 1.05)).ball((rail[0][0], y, z + 0.41), 0.040, n=2)
     P.hazard(s, x - STAIR_HALF - 0.13, x + STAIR_HALF + 0.13, STAIR_FOOT - 0.02, 0.0, 0.045, 0.12)
     for u in (0.15, 0.6):
         for side in (-1, 1):
-            lamps.light((x + side * 0.7, STAIR_FOOT + u * 1.5 - 0.35, u * HIGH[1] + 0.55), 7, "#ffc860", 0.15)
+            lamps.light((x + side * 0.7, STAIR_FOOT + u * 1.5 - 0.35, u * HIGH[1] + 0.55), 4, "#ffc860", 0.15)
 
 
 def wall(x0, gate_x, stair_x):
@@ -87,7 +87,7 @@ def wall(x0, gate_x, stair_x):
     while x < WALL_END - 0.2:
         if abs(x - gate_x) > 0.85 and abs(x - stair_x) > 1.4:
             s.use(P.iron()).box((x, HIGH[0] - 0.04, 0.86), (0.08, 0.07, 0.035), 0.006)
-            s.use(P.lit(P.EAST_CORE, 1.2)).ball((x, HIGH[0] - 0.05, 0.825), 0.028, n=2)
+            s.use(P.lit(P.BULB, 1.05)).ball((x, HIGH[0] - 0.05, 0.825), 0.028, n=2)
             lamps.light((x, HIGH[0] - 0.22, 0.76), 1.1, "#ffc460")
         x += 1.18
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

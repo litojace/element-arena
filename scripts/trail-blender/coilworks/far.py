@@ -53,7 +53,7 @@ def ring(height):
     s.use(P.steel(1)).box((0, 0.05, 0.49), (1.86, 0.74, 0.03), 0.008)
     s.use(P.copper()).tube([(-0.9, -0.28, 0.58), (0.9, -0.28, 0.58)], 0.025, 8)
     for i in range(7):
-        s.use(P.lit(P.EAST_CORE, 1.2)).ball((-0.9 + i * 0.3, -0.46, 0.20), 0.022, n=1)
+        s.use(P.lit(P.BULB, 1.05)).ball((-0.9 + i * 0.3, -0.46, 0.20), 0.022, n=1)
     s.use(P.lit("#ffd884", 0.95)).slab([(-0.16, 0.0), (0.16, 0.0), (0.11, 0.48), (-0.11, 0.48)], -0.50, -0.46)
     kit.stand(s.mesh(), (x, y, z), index=THING)
     for i, dx in enumerate((-0.62, 0.62)):
