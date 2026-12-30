@@ -158,7 +158,8 @@ export const GOOD_MORNING: readonly LakeShot[] = [
           // Up, and stretching.
           ...{ id: "voltkit", facing: "down", mouth: "shut" },
           at: { x: P.x - 0.62, y: P.y - 1.1, up: 0 },
-          arms: both(FRONT.up),
+          // (Its tail is behind it, clear of Pyranda's nose.)
+          ...{ arms: both(FRONT.up), without: ["tail"] },
           act: (s) => s.shut(1),
         },
         inItsHat({ facing: "left", tail: TAILS.pleased }),

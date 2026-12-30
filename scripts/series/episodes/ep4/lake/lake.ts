@@ -60,7 +60,7 @@ export interface OnTheLake {
 const NEAREST = 0.4;
 /** How far each part of the floor goes back, in units: the nearest is the
  *  finest. */
-const PARTS = [7, 14, 60] as const;
+const PARTS = [7, 14, 40, 400] as const;
 const MOST = { side: 3800, dense: 5 } as const;
 /** The parts of the floor a lens sees, the nearest first. */
 function partsSeen({ eye, focal, middle }: Lens): Part[] {

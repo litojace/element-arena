@@ -125,7 +125,10 @@ function bubblesIn(c: Pen, col: number, row: number) {
     c.stroke();
   }
 }
+/** Behind this no crack is as wide as a pixel. */
+const TOO_FAR = -46;
 export function drawInIce(c: Pen, { across, deep }: Part) {
+  if (deep[1] < TOO_FAR + 1) return;
   const from = (v: number) => Math.floor(v / SQUARE) - 1,
     to = (v: number) => Math.ceil(v / SQUARE) + 1;
   for (let row = from(deep[0]); row <= to(deep[1]); row++)

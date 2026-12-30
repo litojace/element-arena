@@ -167,7 +167,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
   },
   {
     shot: 45,
-    lens: facing(25.42, 3.2, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
+    lens: facing(25.38, 3.44, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
     staged: (props) => ({
       ...setOf(props),
       who: [

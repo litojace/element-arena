@@ -10,8 +10,8 @@ export function shoreAt(y: number) {
   const away = Math.max(0, -3.2 - y);
   return -0.28 + 0.13 * Math.sin(y * 1.15 + 0.4) - away * 0.42;
 }
-/** Everything behind the lake, by its depth. */
-export const FAR = { ice: -46, pines: -46, hills: -70, peaks: -95 } as const;
+/** Everything behind the lake, by its depth; the ice goes on to the horizon. */
+export const FAR = { ice: -420, pines: -46, hills: -70, peaks: -95 } as const;
 
 /** Beside the way down to the ice, the last one nearest to it. */
 export const LAMPS: readonly Spot[] = [
