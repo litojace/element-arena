@@ -1,5 +1,8 @@
 # Episodes 3 and 4: the score plan
 
+> Since 30 Dec 2026 the music comes from the season's library ([music-library.md](music-library.md)).
+> This page stays the brief: where music plays, what it means, and where there is none.
+
 On paper only: nothing here is scored before the owner has chosen the race of
 episode 2 (**A "caper"** or **B "fuse"**), and nobody has heard any of it. The
 idea and the rules are those of [episode 2's plan](episode-2-score-plan.md);

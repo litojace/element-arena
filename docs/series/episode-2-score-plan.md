@@ -1,5 +1,8 @@
 # Episode 2: the score plan
 
+> Since 30 Dec 2026 the music comes from the season's library ([music-library.md](music-library.md)).
+> This page stays the brief: where music plays, what it means, and where there is none.
+
 The film still plays its old music. Written on 30 Dec 2026 to the times of
 `plan/shots.ts` that day; the shot numbers count, the seconds will move. It works
 with either score of the race (shots 24 to 37): **A "caper"** or **B "fuse"**.
