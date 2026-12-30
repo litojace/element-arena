@@ -44,10 +44,10 @@ scene is shown for a yes.
 | ----- | ------ | ----------- | ----- | ------ | --- |
 | 1     | 1–7    | shown       | 1.8   | 3      |     |
 | 2     | 8–14   | shown       | 3.7   | 3      |     |
-| 3     | 15–20  | shown       | 1.2   | 1      |     |
-| 4     | 21–26  | shown       | 1.5   | 1      |     |
+| 3     | 15–20  | shown       | 1.5   | 2      |     |
+| 4     | 21–26  | shown       | 2.3   | 2      |     |
 | 5     | 27–31  | shown       | 2.7   | 2      |     |
-| 6     | 32–39  | in work     | 0.4   | 0      |     |
+| 6     | 32–39  | in work     | 0.7   | 0      |     |
 | 7     | 40–43b | small mends | 0     | 0      |     |
 | 8     | 44–47  | small mends | 0     | 0      |     |
 | 9     | 48–52  | small mends | 0     | 0      |     |
@@ -79,7 +79,7 @@ it. Paths are under `scripts/series/episodes/ep2/`.
 | ---------------------------------------- | --------------------------------------------------------- | ---------------- | --- |
 | Walk, at any pace, from place to place   | `film/moves.ts` `walks`                                   | 6, 8, 13, 43, 47 |     |
 | Step aside while facing us, or be pulled | `film/side-steps.ts` `sideSteps`                          | 10               |     |
-| Run in, hop by hop, and lunge            | `film/motions/chase.ts`, `cast/strides.ts` `LUNGING`      | 24, 25           |     |
+| Run in, hop by hop, and lunge            | `film/motions/chase.ts`, `cast/strides.ts` `LUNGING`      | 25               |     |
 | Push the box along the bench             | `cast/push-poses.ts` `pushes`, `film/motions/pushing.ts`  | 24, 30, 31, 33   |     |
 | Hold against the box, heels planted      | `cast/push-poses.ts` `holds`, `cast/strides.ts` `PLANTED` | 31, 33, 36       |     |
 | Head down behind the box, eyes shut      | `cast/push-poses.ts` `headDownOn`                         | 27, 36           |     |
