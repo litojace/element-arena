@@ -340,5 +340,6 @@ const lines: Lines<typeof server> = {
   "server.founder.refused": "Không kiểm tra được giao dịch này với cửa hàng.",
   "server.founder.otherAccount":
     "Tài khoản cửa hàng này đã mua gói cho một tài khoản game khác, nên gói nằm ở đó. Đăng nhập tài khoản đó rồi bấm Khôi phục giao dịch nha.",
+  "server.terms.changed": "Điều khoản vừa thay đổi. Thử lại nhé.",
 };
 export default lines;

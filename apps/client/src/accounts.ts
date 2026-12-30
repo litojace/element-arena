@@ -32,6 +32,7 @@ import {
   resetFounder,
   type FounderDeps,
 } from "./iap/founder-purchase";
+import { agreeToTerms, askTermsStanding } from "./legal/terms-agreement";
 import { celebrateFounder } from "./iap/founder-celebration";
 import type {
   FitMode,
@@ -735,6 +736,7 @@ export class AccountUI {
               this.loadAvatar(version),
               this.loadDens(version),
               this.loadBlocked(version),
+              this.loadTermsStanding(account.id, version),
             ];
         // A Founder pack bought but not yet granted (the app closed, no
         // network): sent again now, never in the way of signing in.
@@ -1304,6 +1306,18 @@ export class AccountUI {
     }
     this.confirmedGuestLogout = false;
     await this.signOutHere();
+  }
+  /** Whether the Terms still have to be agreed to (terms-agreement.ts). */
+  private async loadTermsStanding(id: string, version: number) {
+    await askTermsStanding(id, (path) => this.api(path));
+    // The front door stands waiting for this word when it comes after the
+    // rest of the profile.
+    if (version === this.generation && this.checked) this.hooks.onChange();
+  }
+  /** The front door's Terms panel: your yes, kept with the account. */
+  async agreeToTerms() {
+    if (this.account)
+      await agreeToTerms(this.account.id, (path, body) => this.api(path, body));
   }
   /** Your avatar in your frame, as the header shows it (title screen). */
   identityPicture() {

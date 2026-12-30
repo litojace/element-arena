@@ -371,4 +371,5 @@ export const server = {
   "server.founder.refused": "This purchase couldn't be checked with the store.",
   "server.founder.otherAccount":
     "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
+  "server.terms.changed": "The terms have changed. Try again.",
 };
