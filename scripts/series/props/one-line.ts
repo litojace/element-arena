@@ -98,6 +98,14 @@ export function drawAsOne(
   swells?: Swells,
 ) {
   drawLineRound(c, shapes, ink, swells);
+  fillAsOne(c, shapes, coat);
+}
+/** The coat alone. */
+export function fillAsOne(
+  c: CanvasRenderingContext2D,
+  shapes: readonly Path2D[],
+  coat: string | CanvasGradient,
+) {
   const whole = new Path2D();
   for (const shape of shapes) whole.addPath(shape);
   c.fillStyle = coat;

@@ -37,8 +37,10 @@ const NOTHING = 8,
  *  steps, in rig units; and how near the ink a color is. */
 const LINE = { past: 1.6, step: 0.1 } as const,
   INKY = 70;
-/** From here on along the upper arm it is out of its shoulder. */
-const UPPER = 0.35;
+/** From here on along the upper arm it is out of its shoulder; and that of one
+ *  that reaches toward us, which looks shorter (props/open-shoulder.ts). */
+const UPPER = 0.35,
+  UPPER_REACHING = 0.5;
 /** So many spots are more than an edge that touches. */
 const WOVEN = 4;
 /** Half as wide as a leg is at its hip, in rig units. */
@@ -81,10 +83,15 @@ function looksSolid(alone: Look, whole: Look, spot: Point) {
 }
 /** Whether a spot is in the open shoulder of an arm built on its bones: there
  *  its fur runs out into its own torso's, which is solid under it. */
-function isOpenShoulder({ from, elbow }: BentArm, torso: Look, spot: Point) {
+function isOpenShoulder(
+  { from, elbow }: BentArm,
+  torso: Look,
+  spot: Point,
+  share: number,
+) {
   const upper = Math.hypot(elbow.x - from.x, elbow.y - from.y);
   return (
-    Math.hypot(spot.x - from.x, spot.y - from.y) < upper * UPPER &&
+    Math.hypot(spot.x - from.x, spot.y - from.y) < upper * share &&
     torso(spot)?.[3] === 255
   );
 }
@@ -246,8 +253,14 @@ export async function measureOrder(
             studio.drawCell(p);
           })
         : undefined;
+      const share = pose.overEdge ? UPPER_REACHING : UPPER,
+        // (Its scarf lies over a shoulder: it is not seen through that.)
+        isUnderScarf = (spot: Point) =>
+          !!scarf && (scarf(spot)?.[3] ?? 0) > NOTHING;
       const all = along([arm.from, arm.elbow, arm.paw], half, 0).filter(
-        (spot) => !torso || !isOpenShoulder(arm, torso, spot),
+        (spot) =>
+          !isUnderScarf(spot) &&
+          (!torso || !isOpenShoulder(arm, torso, spot, share)),
       );
       seen.push({
         ...{ who: p.id, limb: pose.arm, spots: past.length, covered },

@@ -120,6 +120,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** From now on, how each figure is built is drawn over it. */
   const showConstruction = () => void (studio.built = []);
+  /** From now on nobody wears anything round the neck: each arm's root shows. */
+  const bareNecks = () => figures.bareNecks(true);
   /** From now on, each end that must be hidden is marked. */
   const showEnds = () => void (studio.ends = []);
   /** Where each one's face parts sit on its head at `t`, nothing drawn. */
@@ -252,6 +254,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       lights,
       build,
       showConstruction,
+      bareNecks,
       showEnds,
     },
     seconds: script.seconds,
