@@ -1,6 +1,6 @@
 {
   "title": "How cloth lies on a small round body",
-  "about": "From Blender's cloth on our puppets: light rubbery rain cloth. A coat's length is from collar to hem. Blue dots: the hem, if the coat were stiff.",
+  "about": "From Blender's cloth on our puppets: light rubbery rain cloth. A coat's length is from collar to hem. Blue dots: the hem, if the coat were stiff. Take the hem's line and the big folds: draw two or three calm folds a pose, not every wrinkle here, or the coat trembles from picture to picture.",
   "rules": [
     {
       "say": "A bell from the shoulders",
@@ -22,7 +22,7 @@
     },
     {
       "say": "Crawling: it falls to the belly",
-      "more": "Folds run from the nape down across the side. The lowest cloth is just off the floor. The back edge stands open and shows the legs.",
+      "more": "Folds run from the nape down across the side. The lowest cloth is just off the floor. Draw the back hem lying down on both sides of the tail; here it stands up, and would read as a plate.",
       "act": "pyranda-crawls",
       "panel": 0
     },
