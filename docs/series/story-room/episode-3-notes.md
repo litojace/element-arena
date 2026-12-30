@@ -200,3 +200,67 @@ Every cut inside a scene, last picture beside first picture, in the cut `9f1a5e2
 9. **25** (1:13.1), the first run: Mossloth and Pyranda stand the other way round than in 22, and by the tank, not by the door. **Mend:** Mossloth left, Pyranda right; the place goes by too fast to matter.
 
 16 (Mossloth missing at the left) and 35 (Pyranda in Coilemur's place) were on earlier lists. All other cuts hold: whoever is missing stands outside the picture's edge.
+
+## Gate: the second whole cut (`a62e611549`, 173.9 s, December 30, 2026)
+
+Watched as strips: the whole film at 3 pictures a second; the big actions of 1, 18, 25, 26, 31 to 34, 35's start, 37, 39, 51, 53 and 60 at 10 to 12; the rest of the actions at 4 to 8 (42 at 8; 16 at 7; 7/8, 45, 57 and 58 at 6; 52 and 54 at 5; 13 and 55 at 4). Times are this film's. I can't hear it: **no sound is judged here.** The cut was made before the table's last mending and the desk's measuring, so some of this may be on your bench already; then skip it.
+
+**Answer first: the story reads, and the end is good.** Nobody needs a word of explanation from 36 to 50, and 57 to 60 is scary and funny in the right order. It doesn't pass yet: ten places to mend, none a new scene.
+
+### The earlier musts, ticked off against the film
+
+| Must                                                        | In the film                                                                      |          |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- | -------- |
+| 30: the box stands behind Pyranda                           | 1:23.9, side and 8 at the right edge                                             | mended   |
+| 34 to 36: the box in the tail                               | 1:33.6 to 1:40.1                                                                 | mended   |
+| 41: Mossloth beside Voltkit; an ear and the box at the edge | 1:49.7                                                                           | mended   |
+| 41: Voltkit's stars                                         | 1:49.7; also 1:31.1, 1:32.7, 1:38.1                                              | mended   |
+| 50: Coilemur asleep behind the box                          | 2:12.9                                                                           | mended   |
+| 51: Mossloth is there                                       | 2:18.8                                                                           | mended   |
+| 60, 62: nobody in the shaft                                 | 2:42.7, 2:47.2: the shaft is outside the picture                                 | mended   |
+| 15, 16: Pyranda and Voltkit don't change places             | 0:45.2, 0:45.6                                                                   | mended   |
+| 31, 32: the wire from the tail to Voltkit's back            | 1:29.8 to 1:32.2: there is none, though 26 has it at 1:16.7                      | **open** |
+| 35: the three are out of the picture                        | 1:35.1: all are in it, and somewhere else than in 34                             | **open** |
+| 51 to 53: the box on one side                               | 2:18.8 left of Voltkit, 2:20.2 right, 2:23.5 left                                | **open** |
+| 55, 61: the bag on Pyranda's arm                            | 2:30.6, 2:46.8: none, enlarged too                                               | **open** |
+| 59: 58's camera, the arm's tip in the picture               | 2:39.4: from the front, wall and pipe, no arm                                    | **open** |
+| 10: seen from behind the two                                | 0:31.4: yes; whether they stand at the iron door is for the desk's measured view | half     |
+
+### Must, in this order
+
+1. **31 and 32 (1:29.8 to 1:32.2): the wire.** Voltkit runs, stops in the air and is flung back, and nothing holds it. With the sound off this is the joke's whole reason. The line of 26, from its back to the right edge; tight at 1:30.3, trembling in 32.
+2. **35 (1:35.1): take the three out.** 34 ends with them before the brick wall at the right; one picture later they stand under the signs, with Pyranda. Only the city, the signs dying from the cat outward. That is also the bigger picture. Cost: leave something out.
+3. **59 (2:39.4): stay in 58's camera.** Coilemur looks at a kind arm, and after the cut arm, heap and tank are gone; it cheers at nobody. Same camera as 58, a little nearer, the arm's tip in the picture. Cost: one camera.
+4. **18 to 19 (0:54.2): the box jumps** from Voltkit's picture right to its left. In 18 let it swing off the head to the left (x 7.35), as 19 has it.
+5. **51 to 53: one side for the box: between Voltkit and Coilemur,** as 52 has it. So 51 (2:18.8) and 53 (2:23.5) move it to Voltkit's right. In 53 one of Coilemur's mitts or its tail's tip may show at the right edge: it is Coilemur Voltkit talks to.
+6. **49 and 50 (2:10.8 to 2:18.8): Voltkit has gone.** At 2:06 it sleeps in the row; then nobody lies there. Asleep at Coilemur's right, the hat's tip and an ear beside Pyranda are enough.
+7. **4 (0:10.0 to 0:15.0): Pyranda lies still for five seconds** while Voltkit hops the same hop. The script has it crawl out in four pulls, the bag after it, and lie flat at 1.5. Without the crawl there are no forty floors, only a sleeping fox.
+8. **54 (2:27.6): the picture's edge cuts Voltkit through the face,** for the whole shot. Camera a little left, so that it is whole, the box between them.
+9. **9 (0:27.2) and 40 (1:45.7): Pyranda is cut:** in 9 an ear and the flame at the left, in 40 at the right. Whole in both, as the table now has it.
+10. **55 and 61: the bag** on Pyranda's arm. Small, but it is their whole job, and it was dragged up forty floors.
+
+### Should
+
+1. **30 to 33: five glowing coals lie on the floor at 1:23.9, and at 1:32.2 there are none.** Two or three dark ones in 33, one with a thread of smoke.
+2. **37 (1:40.1): I see no slide.** At 12 pictures a second the box stands before Coilemur from the first picture to the last I looked at (1:41.0). It isn't needed: the dark lies between. If it is in the plan, take it out of the plan.
+3. **60 (2:43.0 to 2:43.3): the keys fly for three tenths, tiny, before black.** They are the reason why the heap is pulled round the pipe. Twice as big, a glint, and 0.2 s of rest at the badge before the heap follows. Pay with the end of 59.
+4. **45 (1:59.4): Pyranda's look at the box is missing,** and the chestnut stays under its chin. The first 0.3 s down to the box; then both mitts out, so that the chestnut stands free against the dark wall.
+5. **39 (1:44.6): the drop is dark violet on dark brick.** A thin light edge on it, nothing more. Its way and its time are right.
+6. **16 (0:45.6): Mossloth is missing** at the left, though the window in 15 shows it. An ear and the leaf at the edge.
+7. **13 (0:38.2): Pyranda's nose lies on Voltkit's back.** The desk's new places mend it.
+
+### Nice
+
+- 7 to 8 (0:26.1): Pyranda in the doorway, then Voltkit. The hop out of it in the last 0.3 s.
+- Words of two lines: the lower line stands off the middle until its last word is there (0:29.0, 2:12.9).
+
+### Checked, and right: leave it
+
+- **1 (0:00):** the pull starts at once, and by 0:01.0 one knows what the film is about.
+- **33 (1:32.2):** first the box lands in the tail, then Voltkit, then the hat at 1:33.2. Three beats, each readable.
+- **34 (1:34.1 to 1:35.0): the flash** is one, swells over 0.4 s and fades as softly. No flicker.
+- **38 (1:42.5):** five shadows, four friends. It counts itself; don't help it.
+- **42 (1:51.8):** Mossloth turns its back, and the two leaves are there, unremarked.
+- **51 (2:19.3):** the tail lets go, and the things fall one after the other.
+- **57, 58 (2:32.5 to 2:35.8):** the heap comes slowly, the eye opens, then the arm, then the words, clear of the ear. No jump into the face.
+- **61 (2:46.0):** the 7 is readable, and nobody points at it.
