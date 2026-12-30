@@ -2,10 +2,11 @@ import { writeFileSync } from "node:fs";
 import { frameFiles } from "./frame-files.mjs";
 import { founderCrest, founderRing } from "./founder-frame-art.mjs";
 import { braceletCrest, braceletRing } from "./party-frame-art.mjs";
+import { SPIRE_FRAMES } from "./spire-frames/index.mjs";
 import {
   STORY_FRAMES,
+  frameSelectors,
   storyFrameCss,
-  storyFrameSelectors,
 } from "./story-frames/index.mjs";
 // Generates apps/client/src/collection-frames.css: the Candy, Garden,
 // Festival and Winter portrait frames, drawn as SVG files in
@@ -31,6 +32,9 @@ const svg = (body, vb = "-70 -70 140 140") =>
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${vb}'>${body}</svg>`;
 // The pictures are files (frame-files.mjs): frames/collection-<name>.svg.
 const pictures = frameFiles("collection");
+/** Frames won, never sold, each drawn in a file of its own. */
+const PRIZE_FRAMES = [...STORY_FRAMES, ...SPIRE_FRAMES];
+const prizeFrameSelectors = frameSelectors(PRIZE_FRAMES);
 
 // ── Candy: a chocolate-chip cookie ring with dripping pink icing and sprinkles.
 function cookie() {
@@ -754,7 +758,7 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    ${storyFrameSelectors},
+    ${prizeFrameSelectors},
     [data-cosmetic="besties-frame"]
   ) {
   box-shadow: none;
@@ -774,7 +778,7 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    ${storyFrameSelectors},
+    ${prizeFrameSelectors},
     [data-cosmetic="besties-frame"]
   )::before {
   content: "";
@@ -799,7 +803,7 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    ${storyFrameSelectors},
+    ${prizeFrameSelectors},
     [data-cosmetic="besties-frame"]
   )::after {
   content: "";
@@ -1054,7 +1058,7 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
   );
 }
 
-${STORY_FRAMES.map((frame) => storyFrameCss(frame, pictures)).join("\n")}
+${PRIZE_FRAMES.map((frame) => storyFrameCss(frame, pictures)).join("\n")}
 
 /* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a
    woven friendship bracelet with gold beads, two charms cheek to cheek on

@@ -560,8 +560,11 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
     accFront: { pivot: accPivot, parent: carrier },
     accTop: {
       pivot: topPivot(skin, view, accPivot),
-      // A Legendary piece worn on the head rides it, whatever it wears.
-      parent: legendCarrier(skin, base) ?? carrier,
+      // A Legendary piece worn on the head rides it, whatever it wears;
+      // so does a climber's hat, over a pack that rides the body.
+      parent:
+        legendCarrier(skin, base) ??
+        (acc === "climbing-kit" && base.head ? "head" : carrier),
     },
   };
 }

@@ -57,6 +57,9 @@ export interface BattleQualityKnobs {
   /** The light another's Mythical holds breathes too; otherwise it is painted
    * lit. Yours breathes at every level. */
   livingLights: boolean;
+  /** A worn scene's furthest row (Guard of Honor's back pair), which the rows
+   *  before it mostly hide. */
+  backRows: boolean;
   /** Stop purely decorative background animation (the stands' crowd). */
   stillBackground: boolean;
   /** Most canvas pixels per CSS pixel (the screen's own density is lower on
@@ -76,6 +79,7 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     trails: 1,
     mythicAmbient: 2,
     livingLights: true,
+    backRows: true,
     stillBackground: false,
     density: 2,
     glowBudget: Infinity,
@@ -86,6 +90,7 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     trails: 1.6,
     mythicAmbient: 1,
     livingLights: false,
+    backRows: false,
     stillBackground: false,
     density: 2,
     glowBudget: Infinity,
@@ -96,6 +101,7 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     trails: 2.5,
     mythicAmbient: 0,
     livingLights: false,
+    backRows: false,
     stillBackground: true,
     // Below the iPhone cap (1.5 at every level: render-budget.ts), so Low
     // fills fewer pixels on iPhones too: 1.5 left them exactly as at High

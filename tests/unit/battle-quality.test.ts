@@ -267,6 +267,7 @@ it("only trims decoration, and at Low draws fewer pixels", () => {
   for (const knobs of Object.values(BATTLE_QUALITY)) {
     expect(Object.keys(knobs).sort()).toEqual(
       [
+        "backRows",
         "density",
         "glowBudget",
         "livingLights",
@@ -295,6 +296,9 @@ it("only trims decoration, and at Low draws fewer pixels", () => {
   // never shrinks; below crowded fights' typical 0.66 screens.
   expect(BATTLE_QUALITY.low.glowBudget).toBeGreaterThan(0.45);
   expect(BATTLE_QUALITY.low.glowBudget).toBeLessThan(1);
+  // A worn scene is whole on High; its hidden back row is all Medium drops.
+  expect(BATTLE_QUALITY.high.backRows).toBe(true);
+  expect(BATTLE_QUALITY.medium.backRows).toBe(false);
   // An ultimate's screen-wide flash is decoration: Low has none.
   expect(BATTLE_QUALITY.low.ultimateFlash).toBe(0);
 });

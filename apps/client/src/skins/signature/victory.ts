@@ -23,5 +23,7 @@ export interface DrawnVictory {
     flat?: number,
     /** Low graphics: the object itself, without its extras. */
     plain?: boolean,
+    /** Medium: without the furthest row of a scene that has several. */
+    noBackRow?: boolean,
   ) => void;
 }

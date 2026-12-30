@@ -17,7 +17,9 @@ import { FIREWORKS } from "./fireworks";
 import { FLOWER_BUD } from "./flower-bud";
 import { FLOWER_SHOWER } from "./flower-shower";
 import { GIFT_BOX } from "./gift-box";
+import { GOING_UP } from "./going-up";
 import { HIGH_FIVE } from "./high-five";
+import { HONOR_GUARD } from "./honor-guard";
 import { LEVEL_UP } from "./level-up";
 import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
@@ -43,6 +45,7 @@ import { STAR_TRAIL } from "./star-trail";
 import { STAR_TUNNEL } from "./star-tunnel";
 import { STAR_WHEEL } from "./star-wheel";
 import { STONE_HAND } from "./stone-hand";
+import { SUMMIT } from "./summit";
 import { SUPERNOVA } from "./supernova";
 import { SWEET_DREAMS } from "./sweet-dreams";
 import { THREE_FALLS } from "./three-falls";
@@ -86,6 +89,7 @@ export const SIGNATURE_ENTRANCES: Record<string, DrawnEntrance> = {
   riptide: WATER_CROWN,
   "lightning-strike": THUNDER_ROPE,
   dreamdrift: SLEEPY_CLOUD,
+  "spire-going-up-entrance": GOING_UP,
 };
 export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "eclipse-finale": ECLIPSE,
@@ -115,4 +119,6 @@ export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "high-five-finale": HIGH_FIVE,
   "candy-victory": CAKE,
   "seaside-victory": SEA_SUNSET,
+  "spire-honor-guard-victory": HONOR_GUARD,
+  "spire-summit-victory": SUMMIT,
 };
