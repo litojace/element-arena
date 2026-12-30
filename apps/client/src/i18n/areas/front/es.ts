@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "Duelos de criaturas",
   "front.tap": "Toca para empezar",
   "front.click": "Haz clic para empezar",
   "front.connecting": "Conectando…",
@@ -45,8 +44,6 @@ const lines: Lines<typeof front> = {
     "Iniciar sesión no está disponible ahora. Inténtalo más tarde.",
   "front.invite":
     "Te invitaron a la sala {room}. Inicia sesión o crea una cuenta para entrar.",
-  "front.lead":
-    "Dieciocho luchadores elementales. Una Plaza llena de vida. Tu próximo rival ya está aquí.",
   "front.guest.kicker": "Pase de invitado",
   "front.guest.title": "Estás jugando como invitado",
   "front.guest.ok.title": "Todo funciona",
