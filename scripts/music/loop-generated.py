@@ -1,7 +1,7 @@
 """Cuts PvP's third and fourth songs, pvp-funk and pvp-hero, to loop
 (docs/music.md, "PvP's four songs"). Both were made with ElevenLabs Music.
 
-    python3 scripts/music/loop-pvp-generated.py <song> <its .mp3> <folder>
+    python3 scripts/music/loop-generated.py <song> <its .mp3> <folder>
 
 writes <folder>/<song>.m4a, the file the game ships, and <song>-joint.wav:
 the last 8 s, then the first 8 s, as the encoded file plays them.
