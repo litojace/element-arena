@@ -23,6 +23,9 @@ export const lowestOf = (turn: number) =>
   (FOOT.deep - ROUND) * Math.cos(turn) +
   (FOOT.half + FORWARD - ROUND) * Math.abs(Math.sin(turn));
 
+/** The round end of its toes, seen from the side, from its ankle. */
+const TOES_END = { ahead: 9.5, under: 2, round: 8.5 } as const;
+
 /** Which way a foot points: its toes, as the viewer sees them, 1 or -1 along
  *  the ground of a leg that stands; 0 toward us; "up" with its sole to us. */
 export type Toes = -1 | 0 | 1 | "up";
@@ -120,6 +123,18 @@ export function footShape(at: FootAt, inset: number) {
   const path = new Path2D();
   path.addPath(loaf(at.toes, inset), placed(at));
   return path;
+}
+/** Where that round end is, `inset` smaller all round. */
+export function toesEnd({ x, y, turn, toes }: FootAt, inset: number) {
+  const { ahead, under, round } = TOES_END,
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return {
+    at: {
+      x: x + ahead * toes * cos - under * sin,
+      y: y + ahead * toes * sin + under * cos,
+    },
+    round: round - inset,
+  };
 }
 /** Its toes, and the shade under it, on its fur. */
 export function drawFootsMarks(

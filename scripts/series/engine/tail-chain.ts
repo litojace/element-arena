@@ -32,6 +32,9 @@ export interface TailPose {
    *  the tail, in lengths of it (x out from the body, y down), and with the
    *  body, in the place's own units. */
   goes?: { own: Point; body: Point };
+  /** What it is drawn on is itself turned afterwards, by so many degrees,
+   *  clockwise: its fire burns upright in the picture all the same. */
+  sheetTurns?: number;
   /** Its figure is laid over, by so many degrees to the picture's right, on a
    *  floor so many rig units under its foot, which its tail lies on. */
   laidOver?: { turn: number; under: number };

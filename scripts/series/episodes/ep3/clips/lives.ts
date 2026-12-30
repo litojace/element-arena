@@ -14,6 +14,7 @@ import { hasTail } from "../../../engine/tail-art";
 import type { TailPose } from "../../../engine/tail-chain";
 import { livingTail, swung } from "../../../engine/tail-moves";
 import type { HemLate } from "../cast/coat-shapes";
+import { onTheFloor } from "../cast/on-the-floor";
 import type { Actor } from "../cast/roof-actors";
 
 type Who = readonly Actor[];
@@ -43,17 +44,15 @@ function weightOf(id: CharacterId, t: number) {
     0.28 * Math.sin(TURN * pace * 1.63 * t + 2 * from)
   );
 }
-/** How far it leans over that foot, in radians; the head stays behind by so much
- *  of it. Sitting, less. */
+/** How far it leans over that foot, in radians, its feet where they are; the
+ *  head stays behind by so much of it. A seat is still: only the head goes. */
 const LEANS = 0.028,
   HEAD_STAYS = 0.75,
   SITTING = 0.55;
+const steady = (it: Actor) =>
+  onTheFloor(it) ? { body: it.sits ? 0 : 1, head: it.sits ? SITTING : 1 } : AIR;
 /** Off the floor nobody stands on a foot. */
-const IN_THE_AIR = 0.05;
-const steady = (it: Actor) => {
-  if (!it.rides && it.at.up > IN_THE_AIR) return 0;
-  return it.tilt ? 0 : it.sits ? SITTING : 1;
-};
+const AIR = { body: 0, head: 0 } as const;
 
 /** So far ears and cloth give, in radians for each radian and each rig unit of
  *  what carries them, and at most. */
@@ -75,7 +74,7 @@ const TIP = {
 /** How high its fire burns for how it feels, against the game's own; and over so
  *  long it gets there, in seconds. */
 const FIRE: Partial<Record<NonNullable<Actor["mood"]>, number>> = {
-    ...{ worried: 0.6, sad: 0.6, ashamed: 0.6, hurt: 0.5 },
+    ...{ worried: 0.6, sad: 0.6, ashamed: 0.6, hurt: 0.75 },
     ...{ surprised: 1.4, determined: 1.3, happy: 1.12 },
   },
   FIRE_TAKES = 0.3,
@@ -130,17 +129,21 @@ export function withLife(
     return {
       ...it,
       act: actOf(it, t, at),
+      sways: swaysAt(it, t),
       hem: hemOf(it, t, at),
       ...tailOfIt(it, t, at, ownBends),
     };
   });
 }
 
+/** How far its weight leans its body over, in radians. */
+const swaysAt = (it: Actor, t: number) =>
+  LEANS * weightOf(it.id, t) * steady(it).body;
+
 function actOf(it: Actor, t: number, at: (t: number) => Moment) {
   const lag = (what: (m: Moment) => number, spring: Spring) =>
       lagsBehind((then) => what(at(then)), t, spring),
-    weight = weightOf(it.id, t) * steady(it),
-    late = weightOf(it.id, t - 0.22) * steady(it),
+    late = weightOf(it.id, t - 0.22) * steady(it).head,
     ears = {
       turn: lag((m) => m.leans + m.nods, EARS),
       side: lag((m) => m.x, EARS),
@@ -153,7 +156,7 @@ function actOf(it: Actor, t: number, at: (t: number) => Moment) {
     };
   return (s: MoveStage) => {
     it.act?.(s);
-    s.spin(LEANS * weight);
+    s.spin(swaysAt(it, t));
     s.p.head.rotation -= HEAD_STAYS * LEANS * late;
     const loose = it.box?.onHead ? EAR_BY_BOX : 1;
     s.p.ears.rotation +=

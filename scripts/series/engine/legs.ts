@@ -32,6 +32,8 @@ export interface LegPose {
   toes: Toes;
   /** How its sole is turned, 0 flat on the ground; along the leg if left out. */
   sole?: number;
+  /** It lies on its instep, its toes stretched out behind it. */
+  instep?: boolean;
   /** Over its own body; the rest go under it. */
   near?: boolean;
   /** On the ground, where it stays (engine/gait.ts). */
@@ -93,6 +95,7 @@ export function bendLeg(studio: Studio, p: Placed, pose: LegPose) {
     paw,
     toes: pose.toes,
     sole: pose.sole,
+    instep: pose.instep,
     size,
     long: (goes / size + LEG.ankle) / LEG.long,
   };

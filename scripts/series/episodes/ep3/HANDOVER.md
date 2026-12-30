@@ -34,6 +34,17 @@ Drawn since, all in `proofs/pictures/`:
   stretch a little instead. So a crawler's hips stay in its body, its feet where
   they are planted, and `gives` (`engine/legs.ts`, `engine/arms.ts`) says by how
   much a limb may stretch.
+  The same round (LEAD, 30 Dec): **the flame** burns up in the picture however
+  far a sheet is turned (`sheetTurns`, `engine/tail-chain.ts`; it was turned with
+  the crawler's body, 73 degrees), and leans back in a pull. **Breath** moves no
+  foot and no seat (`firm`, `engine/stands-firm.ts`; `clips/lives.ts` turned the
+  whole figure, feet too, with its weight). The crawler's foot lies on its
+  `instep` without a notch, and its hem stays on the floor. Pictures at 4x:
+  `flame-4x.jpg`, `feet-standing-4x.jpg`, `feet-sitting-4x.jpg` (shot 5); the
+  crawl: `crawl-12-a-second.jpg`, `beside-the-puppet.jpg`. The guards, over every
+  shot or those named: `clips/check-flames.mts`, `clips/check-breath.mts`.
+  Not mended: the light a tail's flame throws is placed as if the figure's sheet
+  were not turned (`flameLights`, `../ep2/cast/flames.ts`), so beside a crawler.
 - When shot 47 is filmed: the blanket's hem hangs over the floor at the right;
   bring it down.
 

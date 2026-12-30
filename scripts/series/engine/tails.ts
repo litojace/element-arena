@@ -8,7 +8,7 @@ import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
 import type { FlameArt } from "./flame-art";
-import { drawFlame, type Burning } from "./living-flame";
+import { burnt, drawFlame, type Burning } from "./living-flame";
 import type { Looks } from "./looks";
 import { put, type Picture } from "./paint";
 import { mix } from "./time";
@@ -37,6 +37,12 @@ export interface DrawnTail {
   ground: Ground;
   /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit: boolean;
+}
+/** A tail's fire as it burnt last, on its canvas: where it grows from, and its
+ *  top. */
+export interface DrawnFire {
+  foot: Point;
+  top: Point;
 }
 /** Only what comes before a place along it, on that side of a line across. */
 function clipBefore(c: CanvasRenderingContext2D, { x, y, heading }: Station) {
@@ -80,6 +86,8 @@ export interface Tip {
 export interface Tails {
   /** All that were drawn since somebody last emptied it. */
   drawn: DrawnTail[];
+  /** Of whoever bears one, the last one drawn. */
+  fires: Map<CharacterId, DrawnFire>;
   /** The game's own way of holding it, to start a pose from. */
   ownBends(id: CharacterId, facing: Facing): number[];
   draw(studio: Studio, p: Placed, pose: TailPose): void;
@@ -105,6 +113,10 @@ export interface Tails {
   /** Where its tip is, in rig units from its figure's foot. */
   tipOf(studio: Studio, p: Placed, pose: TailPose): { x: number; y: number };
 }
+/** How far what burns is turned back on a sheet that turns by so many degrees,
+ *  as the pen at the root of a tail on that `side` counts it. */
+const uprightOn = (side: number, sheetTurns = 0) =>
+  (-side * sheetTurns * Math.PI) / 180;
 /** How long it is, along itself. */
 const lengthOf = (rest: readonly Station[]) =>
   rest.reduce(
@@ -121,7 +133,8 @@ export async function createTails(
 ): Promise<Tails> {
   const artOf = await paintTails(cast, looks),
     bend = createBender(),
-    drawn: DrawnTail[] = [];
+    drawn: DrawnTail[] = [],
+    fires = new Map<CharacterId, DrawnFire>();
 
   /** Where it starts, in rig units from its figure's foot. */
   function rootOf({ figures }: Studio, id: CharacterId): Point {
@@ -192,27 +205,51 @@ export async function createTails(
     c.restore();
   }
   /** The air against the fire at its tip, which goes with body and tail, in
-   *  art units a second as the pen is at its root. */
+   *  art units a second. The body's way is told as the picture has it, the
+   *  tail's as its sheet does. */
   function airOn(
     { size }: Rooted,
     side: number,
     rest: readonly Station[],
-    { goes }: TailPose,
+    { goes, sheetTurns = 0 }: TailPose,
   ): Point {
     if (!goes) return { x: 0, y: 0 };
     const unit = size * BODY_ART_IN_RIG,
-      long = lengthOf(rest);
+      long = lengthOf(rest),
+      turn = uprightOn(side, sheetTurns),
+      own = { x: goes.own.x * long, y: goes.own.y * long };
     return {
-      x: -goes.own.x * long - (goes.body.x / unit) * side,
-      y: -goes.own.y * long - goes.body.y / unit,
+      x:
+        -(own.x * Math.cos(turn) + own.y * Math.sin(turn)) -
+        (goes.body.x / unit) * side,
+      y:
+        -(own.y * Math.cos(turn) - own.x * Math.sin(turn)) - goes.body.y / unit,
     };
+  }
+  /** A flame as the pen has it, and where that was. */
+  function burn(
+    c: CanvasRenderingContext2D,
+    id: CharacterId,
+    flame: FlameArt,
+    burning: Burning,
+  ) {
+    drawFlame(c, flame, burning);
+    const { foot, tall } = flame,
+      pen = c.getTransform(),
+      on = (at: Point) => {
+        const { x, y } = pen.transformPoint(burnt(flame, at, burning));
+        return { x, y };
+      };
+    fires.set(id, { foot: on(foot), top: on({ x: foot.x, y: foot.y - tall }) });
   }
   /** What is at its tip: fire upright, a bead turned with it. */
   function drawTip(
     { c, now }: Studio,
+    id: CharacterId,
     { rest, end, glow, root, tip, flame }: ReturnType<typeof artOf>,
     chain: readonly Station[],
     pose: TailPose,
+    side: number,
     which: "glow" | "end",
     air?: Burning["air"],
   ) {
@@ -223,13 +260,14 @@ export async function createTails(
     c.save();
     c.translate(is.x, is.y);
     if (tip === "bead") c.rotate(((was.heading - is.heading) * Math.PI) / 180);
+    else c.rotate(uprightOn(side, pose.sheetTurns));
     c.scale(fire, fire);
     c.translate(-was.x - root.x, -was.y - root.y);
     const lit = tip === "bead" ? (pose.lit ?? 1) : 1;
     if (which === "glow") {
       c.globalAlpha *= lit;
       put(c, glow);
-    } else if (flame) drawFlame(c, flame, { t: now, air });
+    } else if (flame) burn(c, id, flame, { t: now, air });
     else {
       if (lit < 1) c.filter = dulled(lit);
       put(c, end);
@@ -272,7 +310,7 @@ export async function createTails(
       drawContact(studio, chain, ground);
       // (A light round a bead is behind it, one round a flame before the
       //  tail: over it, both would only pale it a little.)
-      drawTip(studio, art, chain, pose, "glow");
+      drawTip(studio, on.id, art, chain, pose, side, "glow");
       // (What stays as drawn turns too tight for a strip: it is laid down as
       //  it is, and the strip goes on from there.)
       const from = Math.round(art.still * (chain.length - 1));
@@ -288,7 +326,16 @@ export async function createTails(
         ...([rest.slice(start), chain.slice(start), from > 0] as const),
       );
       asDrawn(art.join?.over);
-      drawTip(studio, art, chain, pose, "end", airOn(on, side, rest, pose));
+      drawTip(
+        studio,
+        on.id,
+        art,
+        chain,
+        pose,
+        side,
+        "end",
+        airOn(on, side, rest, pose),
+      );
       if (facing !== "up") markTip(studio, on.id, chain[chain.length - 1], 1);
     });
     drawn.push({
@@ -315,6 +362,7 @@ export async function createTails(
   }
   return {
     drawn,
+    fires,
     tipOfRooted,
     tipAt: (studio, p, pose) => tipOfRooted(studio, onIts(studio, p), pose),
     drawTipAlone(studio, id, { at, turn, unit }, size = 1, which = "end") {
@@ -342,7 +390,7 @@ export async function createTails(
         { chain, side } = held(studio, on, pose);
       atRoot(studio, on, side, () =>
         drawTip(
-          ...([studio, art, chain, pose, "end"] as const),
+          ...([studio, p.id, art, chain, pose, side, "end"] as const),
           airOn(on, side, art.rest, pose),
         ),
       );

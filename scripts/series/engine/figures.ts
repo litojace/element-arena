@@ -41,6 +41,8 @@ import { withRootedWings } from "./rooted-wings";
 import { withRootedWings as withRootedGliders } from "./film-wings";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { turnOf } from "./turned";
+import { standFirm, type Firm } from "./stands-firm";
+import type { Point } from "./arms";
 import { heldForm } from "./held-mouths";
 import type { MouthForm } from "./lip-shapes";
 import type { SpokenMouth } from "./lip-sync";
@@ -70,6 +72,9 @@ export interface FigurePose extends TorsoWays {
   mouth: Mouth | SpokenMouth | "own";
   /** Only these parts of it: the rest is hidden behind something. */
   only?: readonly Part[];
+  /** It stands or sits on the floor: breath and weight move nothing of it there
+   *  (engine/stands-firm.ts). */
+  firm?: Firm;
   /** Its body, on the rig's own stage: called once a frame. */
   act: (stage: MoveStage) => void;
 }
@@ -277,12 +282,18 @@ export async function createFigures(
     for (const it of sparks) it.visible = true;
     for (const image of hidden) image.setVisible(true);
   };
+  /** A part's frame, and how large its edges are in the game's own drawing,
+   *  which is as wide as its art says, before any squash. */
+  const frameOf = (id: CharacterId, part: Part) => {
+    const image = imagesOf(id).get(part)!;
+    return {
+      m: image.getWorldTransformMatrix(),
+      rest: (artWidths.get(image.texture.key)! * CELL_SCALE) / 2 / image.width,
+    };
+  };
   /** How much wider and higher than the game's own drawing a part is now. */
   const stretched = (id: CharacterId, part: Part) => {
-    const image = imagesOf(id).get(part)!,
-      m = image.getWorldTransformMatrix(),
-      // The game's drawing is as wide as its art says, before any squash.
-      rest = (artWidths.get(image.texture.key)! * CELL_SCALE) / 2 / image.width;
+    const { m, rest } = frameOf(id, part);
     return {
       wide: Math.hypot(m.a, m.b) / rest,
       high: Math.hypot(m.c, m.d) / rest,
@@ -301,6 +312,32 @@ export async function createFigures(
   };
   const unseen = (id: CharacterId, part: Part) =>
     poses.get(id)!.only?.includes(part) === false;
+  /** What puts the parts back that were held on the floor. */
+  const letGo = new Map<CharacterId, () => void>();
+  function holdFirm(id: CharacterId, put: Point & { scale: number }) {
+    const { facing, firm } = poses.get(id)!;
+    if (!firm) return;
+    const images = imagesOf(id),
+      key = rigKey(id, facing, "body"),
+      drawn = partsOf.get(id)!.find((it) => it.key === key);
+    if (!drawn) throw new Error(`${id} has no torso named "${key}"`);
+    const across = facing === "left" || facing === "right";
+    letGo.set(
+      id,
+      standFirm(
+        {
+          ...{ root: rigs.get(id)!.root, body: images.get("body")!, put },
+          legs: [images.get("legL")!, images.get("legR")!],
+          ...{ carried: facing !== "down", over: WORLD_ART.fighterFeet },
+          torso: {
+            joint: { x: drawn.x, y: drawn.y },
+            under: TORSO[across ? "side" : "front"].under,
+          },
+        },
+        firm,
+      ),
+    );
+  }
   let shown = 0;
   return {
     canvas: game.canvas,
@@ -319,7 +356,14 @@ export async function createFigures(
         const pose = at(id),
           turns = poses.get(id)?.facing !== pose.facing;
         poses.set(id, pose);
-        const rig = rigs.get(id)!;
+        letGo.get(id)?.();
+        letGo.delete(id);
+        const rig = rigs.get(id)!,
+          put = {
+            x: CELL.width * (i + 0.5),
+            y: ground - WORLD_ART.fighterFeet * CELL_SCALE,
+            scale: CELL_SCALE,
+          };
         rig.root.setScale(CELL_SCALE);
         blinksWhenTold(rig);
         const render = (now: number) =>
@@ -336,8 +380,8 @@ export async function createFigures(
               // (True would play the plain wave in place of the film's acting.)
               noEffects: false,
             },
-            CELL.width * (i + 0.5),
-            ground - WORLD_ART.fighterFeet * CELL_SCALE,
+            put.x,
+            put.y,
             now,
           );
         // A rig eases its parts on from where they were. When it turns, its
@@ -350,6 +394,7 @@ export async function createFigures(
         }
         render(now);
         keepsItsFace(id, pose.facing, imagesOf(id));
+        holdFirm(id, put);
         const torso = rigKey(id, pose.facing, "body");
         imagesOf(id).get("body")!.setTexture(torsoKey(torso, pose));
         if (pose.facing === "up") return;
@@ -415,6 +460,13 @@ export async function createFigures(
         y: (m.ty - ground) / CELL_SCALE,
         turn: turnOf(m),
       };
+    },
+    /** The spot of a part that is `long` rig units down from where it turns, in
+     *  its own drawing: the sole of a leg. In rig units from its figure's foot. */
+    downFrom(id: CharacterId, part: Part, long: number): Point {
+      const { x, y } = this.joint(id, part),
+        { m, rest } = frameOf(id, part);
+      return { x: x + (m.c / rest) * long, y: y + (m.d / rest) * long };
     },
     /** Where every part of it that shows turns just now, by its name. */
     joints(id: CharacterId) {

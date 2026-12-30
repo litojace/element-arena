@@ -12,7 +12,11 @@ import {
   FOOT,
   SHEET,
 } from "../../scripts/series/episodes/ep3/cast/figure-sheet";
-import { lowestOf } from "../../scripts/series/props/foot";
+import {
+  FOOT as SOLE,
+  lowestOf,
+  toesEnd,
+} from "../../scripts/series/props/foot";
 import { actSeated } from "../../scripts/series/episodes/ep3/cast/sits-down";
 import {
   comeBy,
@@ -64,6 +68,14 @@ describe("episode 3: whoever sits or crawls is on the floor", () => {
       expect(down(1)).toBeGreaterThan(3);
     },
   );
+  it("a foot stretched out behind it has no notch at its instep", () => {
+    for (const t of MOMENTS)
+      for (const leg of crawling(t, PULLS).legs!) expect(leg.instep).toBe(true);
+    // What fills it out ends in the foot's own toes.
+    const { at, round } = toesEnd({ x: 0, y: 0, turn: 0, toes: 1 }, 0);
+    expect(at.x + round).toBeCloseTo(SOLE.half + 3);
+    expect(at.y + round).toBeLessThanOrEqual(SOLE.deep);
+  });
   it("a mitt or knee that is down stays on its spot of the floor", () => {
     for (const turn of [0, 1] as const)
       MOMENTS.slice(1).forEach((t, i) => {

@@ -159,7 +159,7 @@ function footAt(
     hip: HIP[leg],
     gives: GIVES.leg,
     foot: onSheet(body, foot),
-    sole: turn - body.turn * RADIANS,
+    ...{ sole: turn - body.turn * RADIANS, instep: true },
   };
 }
 
@@ -180,7 +180,7 @@ function headAt({ turn }: Carried, lies: number, pulling: number) {
 }
 
 /** Its back rises over the limbs that carry it, and its hips go to and fro. */
-const WORKS = { rises: 0.2, sways: 0.8 } as const;
+const WORKS = { rises: 0.2, sways: 0.15 } as const;
 /** Its weight, from its picture's middle: between its limbs. */
 const WEIGHT_AT = -0.36;
 type Pairs = readonly [first: Limbs, second: Limbs];

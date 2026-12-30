@@ -16,7 +16,15 @@ import type { Armed } from "../engine/resting";
 import { BODY_ART_IN_RIG } from "../engine/studio";
 import { drawBut, drawWithin, type Draw } from "../engine/within";
 import { DOWN, heelBegins, toesBegin } from "./heel";
-import { drawFootsMarks, drawSole, FOOT, footShape, type Toes } from "./foot";
+import {
+  drawFootsMarks,
+  drawSole,
+  FOOT,
+  footShape,
+  toesEnd,
+  type FootAt,
+  type Toes,
+} from "./foot";
 import { LIMB_FURS, type LimbFur } from "./furs";
 import {
   drawLineRound,
@@ -40,6 +48,9 @@ export interface Leg {
   toes: Toes;
   /** How its sole is turned, 0 straight down; along the leg if left out. */
   sole?: number;
+  /** Its foot lies on its instep, stretched out behind it: that is filled out
+   *  from the ankle to the toes, or their two rounds leave a notch between. */
+  instep?: boolean;
   /** The way out of its body: down, unless that body lies or hangs. */
   out?: Point;
   /** It stands under a body that leans or lifts: its sides run in one line from
@@ -152,9 +163,15 @@ function builtOf(leg: Leg) {
           stretch(knee, atKnee, ankle, atAnkle),
         ]),
     ...(sole ? [sole] : []),
+    ...(foot && leg.instep ? [instepOf(foot, atAnkle)] : []),
   ];
   const way = slantOf(knee, leg);
   return { ...{ from, unit, ankle, way, shapes }, foot, sole };
+}
+/** From its ankle, so wide, to its toes. */
+function instepOf(foot: FootAt, atAnkle: number) {
+  const toes = toesEnd(foot, INSET);
+  return stretch(foot, atAnkle, toes.at, toes.round);
 }
 export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
   drawItsLine(c, leg);

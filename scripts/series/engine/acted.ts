@@ -25,6 +25,8 @@ export interface Acted {
   /** In radians, clockwise: all of it, and its head besides. */
   leans: number;
   nods: number;
+  /** Only how far all of it is sent, and its legs besides. */
+  sent: { x: number; y: number; legs: number };
 }
 export function acted(
   act: ((s: MoveStage) => void) | undefined,
@@ -51,5 +53,13 @@ export function acted(
     y: all.y + p.body.y,
     leans: all.leans + p.body.rotation,
     nods: p.head.rotation,
+    sent: {
+      ...{ x: all.x, y: all.y },
+      legs: [p.legL, p.legR].reduce(
+        (sum, it) =>
+          sum + Math.abs(it.x) + Math.abs(it.y) + Math.abs(it.rotation),
+        0,
+      ),
+    },
   };
 }

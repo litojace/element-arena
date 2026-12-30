@@ -100,6 +100,19 @@ export async function openClip(fonts: FontUrls, number: number) {
   };
   return {
     seconds,
+    /** Who is there at `t`, as the clip itself tells it. */
+    told: (t: number) => moves(t, still, ready).who ?? still.who,
+    lensAt: (t: number) => moves(t, still, ready).lens ?? shot.lens,
+    /** Only poses them at `t`: what rests on the floor, how flames burn. */
+    poses(t: number) {
+      const who = livingAt(t);
+      if (last === undefined) stage.actors.settle(who);
+      const since = t - (last ?? t);
+      last = t;
+      const posed = stage.actors.poses(who, since);
+      stage.goesOn(since);
+      return posed;
+    },
     /** Whose arm ends in sight in the picture drawn last. */
     ends: () => stage.actors.armsThatEnd(present),
     /** Where its lines were when it last stood there. */

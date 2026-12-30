@@ -43,7 +43,9 @@ import { upright, type Thing } from "../roof/placed-art";
 import { FIGURE_MIDDLE, FLOOR_UNDER, FOOT, SHEET } from "./figure-sheet";
 import { coatFor, type HemLate } from "./coat-shapes";
 import { coatOn, filmLooks } from "./film-looks";
+import { onTheFloor } from "./on-the-floor";
 import { actSeated } from "./sits-down";
+import { whatRests } from "./what-rests";
 import type { Looks } from "../../../engine/looks";
 import { softCoat } from "../props/soft-coat";
 import {
@@ -120,6 +122,9 @@ export interface Actor
   /** How fast it goes just now, in champion's heights a second to the
    *  picture's right and up: its fire streams back from that. */
   pace?: { right: number; up: number };
+  /** How much of its lean, in radians, is its weight that goes from foot to foot
+   *  (clips/lives.ts). */
+  sways?: number;
   /** How late the hem of its coat is (clips/lives.ts). */
   hem?: HemLate;
   /** How bright its flame is, against the game's. */
@@ -137,6 +142,9 @@ const poseOf = ({
 }: Actor): FigurePose => ({
   ...{ facing, gaze, mood, act: actSeated(it), plain: plain ? 1 : 0 },
   empty: true,
+  firm: onTheFloor(it)
+    ? { sways: it.sways ?? 0, sits: it.sits ?? 0 }
+    : undefined,
   mouth: says ? inMood({ shape: says, form: FORMS[says] }, mood) : mouth,
   ...(without ? { only: ALL_PARTS.filter((it) => !without.includes(it)) } : {}),
 });
@@ -146,8 +154,15 @@ const LAID_OVER = 18,
   NO_FLOOR = 200;
 export const isLaidOver = ({ tilt = 0 }: Pick<Actor, "tilt">) =>
   Math.abs(tilt) > LAID_OVER;
-/** Its tail, and the floor that one of who lies there lies on too. */
-function tailOf({ tail, tilt = 0, at, lies }: Actor): TailPose | undefined {
+/** Its tail, how far its sheet is turned under it, and the floor that one of who
+ *  lies there lies on too. */
+function tailOf({
+  tail: held,
+  tilt = 0,
+  at,
+  lies,
+}: Actor): TailPose | undefined {
+  const tail = held && { ...held, sheetTurns: tilt };
   if (!tail || !lies) return tail;
   const middle = FIGURE_MIDDLE * RIG_TALL,
     down = middle * Math.cos((tilt * Math.PI) / 180);
@@ -173,19 +188,23 @@ const placed = (it: Actor): Placed => {
   };
   return { ...p, arms: everyArm(p, poseOf(it)) };
 };
-/** On its own sheet, in pixels a second, y down. */
-const streamsBack = (
+/** A flame as small as this against the game's is blown no more easily. */
+const LEAST_FIRE = 0.4;
+/** How its tail goes on its own sheet, in pixels a second, y down. The same air
+ *  blows a small flame further over than a large one. */
+function streamsBack(
   pace: Actor["pace"],
-  own = { x: 0, y: 0 },
-): Pick<TailPose, "goes"> =>
-  pace
-    ? {
-        goes: {
-          own,
-          body: { x: pace.right * SHEET.dense, y: -pace.up * SHEET.dense },
-        },
-      }
-    : {};
+  { goes, fire = 1 }: TailPose,
+): Pick<TailPose, "goes"> {
+  if (!pace) return {};
+  const dense = SHEET.dense / Math.max(LEAST_FIRE, Math.min(1, fire));
+  return {
+    goes: {
+      own: goes?.own ?? { x: 0, y: 0 },
+      body: { x: pace.right * dense, y: -pace.up * dense },
+    },
+  };
+}
 /** What is on its sheet and stands or lies on the floor by itself, maybe nearer
  *  to us than its feet: its tail, and a box that isn't on its head. */
 const trailOf = ({ behind = [], before = [] }: Actor) =>
@@ -265,7 +284,7 @@ export async function createRoofActors(
     };
     return {
       ...it,
-      tail: { ...tail, ...streamsBack(it.pace, tail.goes?.own) },
+      tail: { ...tail, ...streamsBack(it.pace, tail) },
     };
   };
 
@@ -380,6 +399,20 @@ export async function createRoofActors(
         : []),
     ];
   }
+  /** From its root to its tip as the picture has it. */
+  function flameSeen(it: Actor, p: Placed) {
+    if (!firesOf(it.id).length || !p.tail) return undefined;
+    studio.tails!.drawFire(studio, p, p.tail);
+    const fire = studio.tails!.fires.get(it.id);
+    if (!fire) return undefined;
+    const { foot, top } = fire,
+      [x, y] = [top.x - foot.x, top.y - foot.y];
+    return {
+      leans: (Math.atan2(x, -y) * 180) / Math.PI + (it.tilt ?? 0),
+      tall: Math.hypot(x, y) / SHEET.dense,
+      pace: it.pace ?? { right: 0, up: 0 },
+    };
+  }
   let clock = 5;
   return {
     studio,
@@ -450,6 +483,22 @@ export async function createRoofActors(
         figures.drawAgain();
         return ends;
       }),
+    /** Only poses them, `since` seconds after they settled, with no picture:
+     *  what of each is on the floor (check-breath.mts), and how its flame burns,
+     *  in degrees from upright in the picture, clockwise (check-flames.mts). */
+    poses(actors: readonly Actor[], since = 0) {
+      const all = actors.map(withItsTail);
+      studio.now = clock + since;
+      figures.pose(studio.now, posing(all));
+      return all.map((it) => {
+        const p = placed(it);
+        return {
+          who: it.id,
+          rests: whatRests(studio, p, it.lies),
+          flame: flameSeen(it, p),
+        };
+      });
+    },
     /** Of those just stood there: spots on their outlines and arms, where the
      *  lens has them in the picture (check-trembles.mts). */
     lines: (actors: readonly Actor[], lens: Lens) =>
