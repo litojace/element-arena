@@ -16,7 +16,10 @@ def ruin(n=0):
 def causeway(terrain, start):
     """Cut stone in two courses on a wall of blocks, weed in its joints."""
     wall, top = kit.Shape("causeway-wall"), kit.Shape("causeway")
-    x, n = start, 0
+    x = start
+    y, half = float(terrain.road_y(x)), float(terrain.road_half(x))
+    # the near course breaks its joints over the far one: a short slab first
+    top.use(ruin(1)).box((x + SLAB * 0.225, y - half / 2, -0.045), (SLAB * 0.45 - 0.020, half - 0.022, 0.10), 0.018)
     while x < terrain.x1:
         y, half = float(terrain.road_y(x)), float(terrain.road_half(x))
         for row, at in enumerate((y - half / 2, y + half / 2)):

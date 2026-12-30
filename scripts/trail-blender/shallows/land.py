@@ -22,7 +22,8 @@ FOOTING = {"reef": (0.09, 0.75), "reeds": (0.05, 0.6), "reedBed": (0.05, 0.6), "
 # What lies flat has its foot at its near bank.
 FLAT = ("tidePool", "lilyPan", "frostPool")
 # Sandy islets that no tide covers: along the trail (0 to 1), row, half-sizes.
-ISLETS = ((0.205, 392, 1.5, 0.62), (0.435, 380, 1.15, 0.5), (0.565, 396, 1.7, 0.66), (0.93, 388, 1.6, 0.62))
+# Further off than row 388 their sand would melt away with the sea (air.py).
+ISLETS = ((0.205, 392, 1.5, 0.62), (0.435, 397, 1.15, 0.5), (0.565, 396, 1.7, 0.66), (0.93, 388, 1.6, 0.62))
 
 
 class Flats:

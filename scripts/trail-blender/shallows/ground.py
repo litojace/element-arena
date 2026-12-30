@@ -6,7 +6,7 @@ import numpy as np
 
 import model
 from camera import GROUND, UNIT
-from decking import boardwalk
+from decking import PLANK, boardwalk
 from kinds import LITTLE, THING
 from kit import stand
 from paving import landing
@@ -113,10 +113,16 @@ def islets(terrain, flats):
             stand(rocks[int(r.integers(3))], (x, y, float(terrain.ground(x, y)) - 0.03), float(r.uniform(0.35, 0.6)), 0, THING)
 
 
+def plank_end(terrain, x):
+    """Where a whole plank ends next to `x`: the stone starts there, with no
+    gap for a foot to slip in."""
+    return terrain.x0 + (round((x - terrain.x0) / PLANK) - 0.5) * PLANK
+
+
 def build(layout):
     terrain = Terrain(layout)
     pool = next(p["stop"] for p in layout["placements"] if p["scene"] == "frostPool")
-    stone_from = layout["stops"][pool][0] / UNIT + 0.60
+    stone_from = plank_end(terrain, layout["stops"][pool][0] / UNIT + 0.60)
     flats = Flats(terrain, layout, stone_from)
     flats.heights()
     terrain.mesh(flats.colours(), (P.SAND, P.SAND_DRY, 9))
