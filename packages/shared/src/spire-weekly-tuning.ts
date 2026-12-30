@@ -22,7 +22,7 @@ const ZONE_SCALE: Partial<Record<number, Scale>> = {
   1: { power: 0.71, armour: 1 },
   2: { power: 0.78, armour: 1.15 },
   3: { power: 0.73, armour: 1 },
-  4: { power: 0.72, armour: 1 },
+  4: { power: 0.74, armour: 1 },
   5: { power: 0.84, armour: 0.8 },
   6: { power: 0.84, armour: 0.75 },
   7: { power: 0.51, armour: 0.8 },
