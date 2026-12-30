@@ -151,7 +151,7 @@ const onTheWindow = (
     who: [
       voltkitAsleep(),
       stands(seen, {
-        ...{ mood: "surprised", mouth: "shut", without: ["flame"], glows },
+        ...{ mood: "worried", mouth: "eek", without: ["flame"], glows },
         act: (s) => leansBack(s, -13),
       }),
       mossloth(),
@@ -208,6 +208,7 @@ export const SCARED_TOGETHER: readonly LakeShot[] = [
     shot: 47,
     lens: CAMERA_A,
     staged: (props) => {
+      // (From the corner: from the front the plank is behind the moss.)
       const set = { ...CORNER, plank: KNOCKED, off: AT_ITS_CORNER };
       return {
         ...setOfStanding(props, set),

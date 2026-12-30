@@ -237,14 +237,14 @@ export const GOOD_MORNING: readonly LakeShot[] = [
     shot: 58,
     lens: facing(24.65, 2.7, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
     staged: (props) => ({
-      ...afterwards(props, ABOVE),
+      ...afterwards(props, ABOVE, CORNER.turn),
       who: [
         stretches({ mouth: "shut", act: (s) => s.shut(1) }),
         inItsHat({ facing: "left", at: STEPS_BACK, tail: TAILS.pleased }),
         overTheSandwich({ says: "half" }),
       ],
       things: [
-        ...afterwards(props, ABOVE).things,
+        ...afterwards(props, ABOVE, CORNER.turn).things,
         sandwichAt(props.sandwich, BLOCK_WAS),
       ],
     }),
@@ -254,7 +254,7 @@ export const GOOD_MORNING: readonly LakeShot[] = [
     shot: 59,
     lens: facing(26.45, 1.75, { y: MIDDLE.y, feet: 1150, down: ABOVE }),
     staged: () => ({
-      ...morning(ABOVE),
+      ...morning(ABOVE, CORNER.turn),
       who: [
         leaning({
           ...{ says: "wide", mood: "happy" },

@@ -22,6 +22,7 @@ import { mirrored, mirroredLight } from "../../ep3/roof/mirrored";
 import type { Glow } from "../../ep3/roof/night";
 import type { Piece } from "../../ep3/roof/pieces";
 import { paintLake } from "./art";
+import { layOfSnow } from "./snow-sheet";
 import { farRows } from "./far-shore";
 import { drawFloorHaze, drawShoreMist, fogBanks, hazed } from "./fog";
 import { paintGround, type Clearing, type Part } from "./ground";
@@ -111,10 +112,13 @@ export function createLake(hour: Hour) {
     if (!ground) {
       ground = partsSeen(lens)
         .reverse()
-        .map((part) => ({
-          art: paintGround(part, melted),
-          corners: lying(part.across, part.deep, 0),
-        }));
+        .flatMap((part) => [
+          {
+            art: paintGround(part, melted),
+            corners: lying(part.across, part.deep, 0),
+          },
+          ...layOfSnow(part, melted),
+        ]);
       grounds.set(key, ground);
     }
     return ground;

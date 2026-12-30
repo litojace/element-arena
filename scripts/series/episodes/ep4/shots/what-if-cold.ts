@@ -198,7 +198,7 @@ export const WHAT_IF_COLD: readonly LakeShot[] = [
         {
           ...{ id: "pyranda", facing: "left", tilt: FLAT.tilt },
           at: { x: 13.64, y: BEFORE + 0.24, up: FLAT.up },
-          ...{ mood: "determined", mouth: "open", tail: FLAT.tail },
+          ...{ mood: "worried", mouth: "open", tail: FLAT.tail },
           legs: SLIPS,
           arms: both({ upper: 96, fore: 128 }, { upper: 60, fore: 100 }),
           ...{ without: HEAD_PARTS, before: [raisedHead(FLAT.head)] },

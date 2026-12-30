@@ -52,13 +52,17 @@ export const CLEAR_NIGHT: Hour = {
   lamps: [1, 1, 1],
   starsInIce: 0.75,
 };
-/** Before that: no star and no peak, only fog (shots 14 to 41). */
+/** Before that: no star and no peak, only fog (shots 14 to 41), palest where
+ *  the ice ends in it. */
 export const NIGHT: Hour = {
   ...CLEAR_NIGHT,
-  sky: ["#142346", "#1a2c54", "#21355d", "#253a62"],
+  sky: ["#142346", "#1d3059", "#2c4470", "#445f8f"],
   cloud: "#2c4470",
   stars: 0,
-  fog: { ...CLEAR_NIGHT.fog, deep: 20, banks: 0.6, hidesShore: true },
+  fog: {
+    ...{ color: "#445f8f", from: -3.5, deep: 24, banks: 0.62 },
+    hidesShore: true,
+  },
   starsInIce: undefined,
 };
 export const MORNING: Hour = {

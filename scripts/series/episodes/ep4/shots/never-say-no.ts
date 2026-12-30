@@ -86,14 +86,24 @@ export const NEVER_SAY_NO: readonly LakeShot[] = [
     lens: facing(26.74, 2.9, { y: MIDDLE.y, feet: 1140, down: ABOVE }),
     staged: () => ({
       box: boxStands(STANDS).box,
-      who: [sleeps(), pulls({ mouth: "shut" })],
+      who: [
+        sleeps(),
+        // (At its hardest: teeth together, eyes narrow.)
+        pulls({
+          ...{ mood: "determined", mouth: "forced" },
+          act: (s) => {
+            bows(s, 6);
+            s.shut(0.45);
+          },
+        }),
+      ],
       things: [rope, ...FROSTED],
     }),
   },
   {
     // It breathes out; the first flower is on the box.
     shot: 38,
-    lens: facing(26.28, 3.6, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
+    lens: facing(26.28, 3.4, { y: MIDDLE.y, feet: 1120, down: ABOVE }),
     staged: () => ({
       box: boxStands(STANDS).box,
       who: [

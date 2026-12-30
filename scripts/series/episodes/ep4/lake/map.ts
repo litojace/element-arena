@@ -49,8 +49,8 @@ export const BLACK_ICE = [
 /** No crack runs here: a face is mirrored in it (shots 1 and 10). */
 export const CALM = [{ across: [7.3, 8.9], deep: [-1.2, 4.2] }] as const;
 export const DARK_FROM = 16.5;
-/** And there it ends: rough white ice, the exact middle of the lake, where the
- *  box comes to rest (shot 35 on). */
+/** And there it ends: a sheet of rough snow (snow-sheet.ts), the exact middle
+ *  of the lake, where the box comes to rest (shot 35 on). */
 const ROUGH_FROM = 25;
 /** That edge is a cape that points at the shore, the box just behind its tip:
  *  so many units to the right for each one further back, and for each one

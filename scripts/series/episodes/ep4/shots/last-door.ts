@@ -107,7 +107,7 @@ const inLine = (
   {
     ...{ id: "pyranda", facing: "right", arms: HUGS_BAG, hugs: bag.walking },
     ...{ at: PYRANDA, tail: TAILS.stiff },
-    ...{ mood: looksDown ? "ashamed" : "worried", mouth: "shut" },
+    ...{ mood: "worried", mouth: looksDown ? "eek" : "flat" },
     gaze: looksDown ? "down" : undefined,
     act: (s) => leansBack(s, looksDown ? -9 : 0),
   },
@@ -181,7 +181,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
         behindTheBox(
           props.hat,
           {
-            ...{ gaze: "down", mouth: "shut" },
+            ...{ gaze: "down", mood: "worried", mouth: "eek" },
             act: (s) => bows(s, 6),
           },
           FAR_OFF,

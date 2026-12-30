@@ -99,6 +99,17 @@ function cracksIn(c: Pen, col: number, row: number) {
     }
   }
 }
+/** Far out only the great ones are seen: so many units a square, and all of
+ *  them behind this. */
+const GREAT = { square: 8, behind: -7 } as const;
+function greatCrackIn(c: Pen, col: number, row: number) {
+  const own = Math.floor(hash01(col + 311, row) * 1e6),
+    r = rng(own),
+    from: Pt = [(col + r()) * GREAT.square, (row + r()) * GREAT.square],
+    line = crackFrom(from, r() * 7, 7 + r() * 9, own);
+  if (line.some(([x, y]) => y > GREAT.behind || x < shoreAt(y) + 1)) return;
+  drawCrack(c, line, 0.02 + r() * 0.02, 0.8);
+}
 /** Gas that froze on its way up: flat, pale disks over one another. */
 function bubblesIn(c: Pen, col: number, row: number) {
   const r = rng(Math.floor(hash01(col, row + 500) * 1e6));
@@ -129,11 +140,19 @@ function bubblesIn(c: Pen, col: number, row: number) {
 const TOO_FAR = -46;
 export function drawInIce(c: Pen, { across, deep }: Part) {
   if (deep[1] < TOO_FAR + 1) return;
-  const from = (v: number) => Math.floor(v / SQUARE) - 1,
-    to = (v: number) => Math.ceil(v / SQUARE) + 1;
-  for (let row = from(deep[0]); row <= to(deep[1]); row++)
-    for (let col = from(across[0]); col <= to(across[1]); col++) {
-      bubblesIn(c, col, row);
-      cracksIn(c, col, row);
-    }
+  const inSquares = (
+    square: number,
+    draw: (col: number, row: number) => void,
+  ) => {
+    const from = (v: number) => Math.floor(v / square) - 1,
+      to = (v: number) => Math.ceil(v / square) + 1;
+    for (let row = from(deep[0]); row <= to(deep[1]); row++)
+      for (let col = from(across[0]); col <= to(across[1]); col++)
+        draw(col, row);
+  };
+  inSquares(GREAT.square, (col, row) => greatCrackIn(c, col, row));
+  inSquares(SQUARE, (col, row) => {
+    bubblesIn(c, col, row);
+    cracksIn(c, col, row);
+  });
 }

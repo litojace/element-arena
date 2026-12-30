@@ -14,7 +14,7 @@ import {
 } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { newCanvas } from "../../../engine/paint";
 import { CM } from "../../ep2/kitchen/surfaces";
-import { BLACK_ICE, DARK_FROM, roughFrom, shoreAt } from "./map";
+import { BLACK_ICE, DARK_FROM, shoreAt } from "./map";
 import { drawInIce } from "./in-ice";
 
 /** A part of the floor, in units, and pixels a cm. */
@@ -31,7 +31,7 @@ export interface Clearing {
   ry: number;
 }
 /** How clear that is there, with a soft wet edge that wanders a little. */
-function clearedAt(x: number, y: number, { rx, ry, ...at }: Clearing) {
+export function clearedAt(x: number, y: number, { rx, ry, ...at }: Clearing) {
   const off =
     Math.hypot((x - at.x) / rx, (y - at.y) / ry) +
     (fbm(x * 3, y * 3, 61, 3) - 0.5) * 0.22;
@@ -40,14 +40,15 @@ function clearedAt(x: number, y: number, { rx, ry, ...at }: Clearing) {
 const smooth = (k: number) => k * k * (3 - 2 * k);
 /** How clear the ice is there: 0 white with frost, 1 black. */
 export function clearAt(x: number, y: number) {
-  let most = clamp01((x - DARK_FROM) / 3) * (1 - clamp01(x - roughFrom(y)));
+  let most = clamp01((x - DARK_FROM) / 3);
   for (const it of BLACK_ICE) {
     const off = Math.hypot((x - it.x) / it.rx, (y - it.y) / it.ry);
     if (off < 1.6) most = Math.max(most, it.clear * clamp01((1.25 - off) * 2));
   }
   if (most <= 0) return 0;
-  // Its edge wanders, and wind has left long tongues of snow over it.
-  const drift = fbm(x * 0.55, y * 1.7, 13, 4);
+  // Its edge wanders in bows. (Seen at a slant: deeper than they are wide, or
+  // they are level streaks.)
+  const drift = fbm(x * 1.15, y * 0.5, 13, 4);
   return smooth(clamp01(most * 1.5 - (drift - 0.3) * 1.5));
 }
 
