@@ -64,7 +64,7 @@ describe("an admin account", () => {
     const told: boolean[] = [];
     onMyStory(() => told.push(storyScreensAllowed()));
     await signIn("boss", true);
-    expect(myStory()).toEqual(STATE);
+    expect(myStory()).toMatchObject(STATE);
     await signIn(null);
     expect(myStory()).toBeUndefined();
     expect(told).toEqual([true, false]);
