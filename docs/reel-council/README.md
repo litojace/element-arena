@@ -32,7 +32,9 @@ changed until it opens, or dropped.
    seeing the others.
 3. **Blind.** The ideas are merged, names taken off, and every member scores
    the whole list from 1 to 10 with a written reason. The gates open or close
-   here.
+   here. An idea that rests on how a move looks (which way a body turns, what
+   touches the rival) is scored only after its real picture has been looked at,
+   frame by frame: a move's name or its code doesn't show that.
 4. **Cards.** The best eight become cards: hook, seconds, stake and turn, last
    picture, the reason to share, version, cost, every score, and the strongest
    objection, kept and not hidden. Changes are in two lists: **must** (a gate
