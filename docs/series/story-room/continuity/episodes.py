@@ -17,6 +17,21 @@ EPISODES = {
             'loose': ['spoon', 'nut A'],
         },
     },
+    'ep3': {
+        'parts': ['ep3_shots.py'],
+        'timing': 'ep3-times.md',
+        'page': '../episode-3-picture-by-picture.md',
+        'figures': ['Voltkit', 'Pyranda', 'Mossloth', 'Coilemur', 'Shadopus'],
+        'map': {
+            'span': (-9.5, 10), 'middle': 195, 'down': 42,
+            'far_side': 'parapet (-y)', 'near_side': 'our side (+y): camera F stands here',
+            'marks': [('elevator', -9.3, -1.2, -8.05, .15, '#cfe3f2'), ('stairs', -5.9, -3.7, -4.1, -2.3, '#e3cfc4'), ("Coilemur's house", 3.3, -3.7, 9.7, -1.7, '#e3cfc4'),
+                      ('iron door', 8.2, -1.75, 9.3, -1.6, '#6b7688'), ('tank', .75, -1.85, 2.45, -.15, '#d9c2a5'), ('pipe', 2.46, -.69, 2.84, -.31, '#99a'), ('rail', -3.2, -3.2, 2.4, -3, '#e8d25a')],
+            'who': {'Voltkit': ('#e0a800', 22), 'Pyranda': ('#a03a1c', 22), 'Mossloth': ('#7a8a4e', 34), 'Coilemur': ('#7d74a8', -12), 'Shadopus': ('#3a2a78', 22),
+                    'box': ('#6b4423', -12), 'bag': ('#c08a4a', 34)},
+            'loose': ['bag'],
+        },
+    },
     'ep4': {
         'parts': ['ep4_shots.py'],
         'timing': '../episode-4-timing.md',
