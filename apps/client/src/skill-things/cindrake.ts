@@ -1,181 +1,305 @@
-/** Cindrake's skills as things: fire, and the crust and lava it leaves. */
+/** Cindrake's skills, each as its fight draws it (skill-fx/cindrake). */
+import { fireDrake } from "../ultimate-fx/fire-drake";
+import { egg, sign } from "./emblems";
+import { fought } from "./fight-pen";
+import type { Thing } from "./kit";
 import {
-  INK,
   at,
-  dim,
-  flame,
-  footShadow,
-  ink,
-  line,
-  lit,
-  shape,
-  streak,
-  type Thing,
-} from "./kit";
+  band,
+  contact,
+  far,
+  glow,
+  lin,
+  path,
+  sky,
+  type Point,
+} from "./paint";
 
-const CRUST = "#5b3a3a";
-const CRUST_LIT = "#93665c";
-const LAVA = "#ff7a1f";
-const HOT = "#ffd65b";
+/** Its fire (fire/tones.ts, FIRE) and its crust (cindrake/crust-slab.ts). */
+const EDGE = "#6b1509",
+  DEEP = "#d8391a",
+  BODY = "#ff7a22",
+  GOLD = "#ffc23c",
+  PALE = "#fff0b0";
+const CRUST = { lit: "#a8705a", body: "#7a4a3a", side: "#4a261d" },
+  CRUST_EDGE = "#2f120c";
+
+/** Under its volcano: dark red, the light orange where the fire is. */
+const cavern = (x = 14, y = 4, strength = 0.55, light = "#ff8a3c") =>
+  sky(["#7c2b22", "#4c1717", "#23090f"], light, x, y, strength);
+const rocks = (d: string, top: string, foot: string) =>
+  far(`M-2 66V${d}V66Z`, top, foot);
+
+/** Fire in its three tones, each one lying in the last. */
+export const blaze = (body: string, gold: string, pale: string, deep = "") =>
+  path(
+    body,
+    lin([BODY, "#f8601d", DEEP]),
+    `stroke="${EDGE}" stroke-width="1.8" stroke-linejoin="round"`,
+  ) +
+  (deep && path(deep, DEEP)) +
+  path(gold, GOLD) +
+  path(pale, PALE);
+/** A flame, 16 wide and 30 tall, its foot at (0, 0). */
+export const lick = (x: number, y: number, turn: number, scale: number) =>
+  at(
+    x,
+    y,
+    turn,
+    scale,
+    blaze(
+      "M0 1C-7 1 -9.500 -5 -7.500 -11C-6.500 -14 -5 -15 -4.500 -18C-2.500 -17 -2 -15 -2 -13.500C1 -18 .5 -24 -1.500 -30C5 -26 8 -19 7.500 -14C7.300 -11 8.500 -9.500 8.500 -7C8.500 -2 5 1 0 1Z",
+      "M0 0C-4.500 0 -6 -4 -4.500 -8C-3.800 -9.500 -3.500 -10 -3.200 -11.500C-1.500 -10.500 -1 -9.500 -.8 -8.500C1.500 -12 2.500 -16 2 -20C5.500 -15 5 -11 5 -8.500C6 -4 4 0 0 0Z",
+      "M.3 -.8C-2.300 -.8 -3 -3.200 -2 -5.500C-.5 -5 .8 -7 1.500 -10C3.500 -7 3.500 -.8 .3 -.8Z",
+    ),
+  );
+
+/** The sweep of Cinder Snap: its middle, and how far out its crust runs. */
+const SWEEP = { x: 22, y: 43, out: 23 };
+const onSweep = (turn: number, out = SWEEP.out) => {
+  const a = (turn * Math.PI) / 180;
+  return [SWEEP.x + Math.cos(a) * out, SWEEP.y + Math.sin(a) * out] as const;
+};
+/** Its band of crust, a point at both ends, `share` of its width. */
+const crescent = (share: number) =>
+  band(
+    Array.from({ length: 15 }, (_, i): Point => {
+      const k = i / 14;
+      return [
+        ...onSweep(-158 + 226 * k),
+        (0.8 + 11.5 * Math.sin(Math.PI * k) ** 0.7) * share,
+      ];
+    }),
+  );
+/** A tongue of fire with a round tip, blown along the sweep, up from (0, 0). */
+const TONGUE = blaze(
+  "M-6.500 3C-7.500 -4 -4.500 -10 1.500 -14.500C4 -16.300 6.800 -14.200 5.800 -11.500C4.500 -7.500 7 -3 6.500 3Z",
+  "M-4.300 3C-5 -3 -2.500 -7.500 1.800 -11C3.300 -12.200 4.600 -11 4 -9.400C2.800 -6 4.600 -2 4.300 3Z",
+  "M-2.200 3C-2.500 -1.500 -1 -4.500 1.200 -6.500C2.200 -7.300 2.800 -6.500 2.500 -5.500C1.800 -3 2.400 0 2.200 3Z",
+);
+/** Its six tongues: where on the sweep (degrees), and how big. */
+const TONGUES = [
+  [-131, 0.6],
+  [-104, 0.82],
+  [-73, 1],
+  [-38, 1.04],
+  [-4, 0.92],
+  [26, 0.7],
+] as const;
+/** An ember come loose. */
+const loose = (x: number, y: number, r: number) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${BODY}" stroke="${EDGE}" stroke-width="1.3"/><circle cx="${x - r * 0.15}" cy="${y - r * 0.15}" r="${r * 0.5}" fill="${PALE}"/>`;
+
+/** The newt in its leap to the right: a big round head with its blunt snout,
+ * a plump body, a hand out before it, both feet behind, a thick tail. */
+const LEAPING_NEWT =
+  egg(8, -8, 11.5, 10) +
+  egg(16, -4.5, 7.5, 5.8) +
+  egg(-1, 4.5, 11, 8.6, -32) +
+  egg(11.5, 6.8, 6, 2.8, 8) +
+  egg(-3, 14, 3.2, 6.6, 34) +
+  egg(4.5, 13.5, 3, 5.5, 14) +
+  "M-3 13C-14 16 -24 12 -25 7C-17 6 -12 0 -4 -4Z";
+/** The flame on its head, blown back. */
+const CREST = at(
+  2.5,
+  -13,
+  -30,
+  1,
+  blaze(
+    "M-9 4C-12 -2 -10 -8 -13 -13C-8 -12 -5 -9 -4.500 -6C-3 -11 -4 -15 -6 -19C1 -17 4 -11 4 -7C6 -9 7 -11 7 -14C11 -9 11 0 8 5Z",
+    "M-6 4C-8 0 -7 -4 -8 -8C-5 -6 -3 -4 -3 -1C0 -5 1 -9 0 -12C3 -9 3 -5 3 -2C5 -3 6 -4 7 -7C8 -2 7 2 6 5Z",
+    "M-3 4C-4 2 -4 1 -4 0C-2 1 0 0 1 -3C2 0 4 0 5 -1C5 2 5 4 4 5Z",
+  ),
+);
+
+/** The fire off its tail, streaming down +y from (0, 0) to a point. */
+const FIRE_TAIL = blaze(
+  "M0 -5C7 -5 9 2 8 8C7.500 12 9.500 13 9 18C7 17 6 16 5 15C5 21 3 27 -2 33C-2 28 -3 25 -5 22C-5 25 -6 27 -8 28C-8 22 -7 19 -8 14C-9 8 -8 -5 0 -5Z",
+  "M0 -3C5 -3 6 3 5 8C4 13 3 18 -.5 23C-1 18 -4 15 -5 11C-6 5 -4 -3 0 -3Z",
+  "M0 -2C3 -2 3.500 3 2.500 6C2 10 1 12 -.5 15C-1 12 -3 9 -3 6C-3 2 -3 -2 0 -2Z",
+);
+
+/** The court's crust in plates round one in the middle, seen from above the
+ * near edge; the fire is in what is left between them. */
+const FLAT = 0.66;
+type Corner = readonly [far: number, turn: number];
+const INNER: Corner[] = [
+  [13, 12],
+  [10, 78],
+  [14, 128],
+  [10, 190],
+  [13, 238],
+  [11, 310],
+];
+const plates = [
+  INNER,
+  ...INNER.map((corner, i): Corner[] => {
+    const next = INNER[(i + 1) % 6]!,
+      [from, to] = [corner[1], next[1] + (i === 5 ? 360 : 0)];
+    return [
+      corner,
+      ...[0, 0.3, 0.68, 1].map((k, n): Corner => [
+        [27, 29.5, 27.5, 28][(n + i) % 4]!,
+        from + (to - from) * k,
+      ]),
+      next,
+    ];
+  }),
+].map((corners) => {
+  const points = corners.map(([d, turn]) => {
+      const a = (turn * Math.PI) / 180;
+      return { x: 32 + Math.cos(a) * d, y: 36 + Math.sin(a) * d * FLAT };
+    }),
+    middle = (key: "x" | "y") =>
+      points.reduce((sum, p) => sum + p[key], 0) / points.length,
+    [x, y] = [middle("x"), middle("y")];
+  // Each has drawn back from its neighbors.
+  return `M${points
+    .map((p) => {
+      const [dx, dy] = [x - p.x, y - p.y],
+        long = Math.hypot(dx, dy) / 3.3;
+      return `${(p.x + dx / long).toFixed(1)} ${(p.y + dy / long).toFixed(1)}`;
+    })
+    .join("L")}Z`;
+});
+/** One plate, as thick as a paving stone. */
+const plate = (d: string) =>
+  path(
+    d,
+    CRUST.side,
+    `stroke="${CRUST_EDGE}" stroke-width="1.6" stroke-linejoin="round" transform="translate(0 2.4)"`,
+  ) +
+  path(
+    d,
+    lin([CRUST.lit, CRUST.body]),
+    `stroke="${CRUST_EDGE}" stroke-width="1" stroke-linejoin="round"`,
+  );
+
+/** The floor it melts, gold at its edge. */
+const LAVA =
+  `<ellipse cx="32" cy="52" rx="25" ry="8.500" fill="${GOLD}" stroke="${EDGE}" stroke-width="1.8"/>` +
+  `<ellipse cx="32" cy="52" rx="22" ry="6.800" fill="${lin([BODY, DEEP])}"/>`;
+/** The column of fire, down out of the sky and wide at its foot. */
+const PILLAR = blaze(
+  "M23 -4C21 6 25 12 23 22C22 30 17 35 14 41C13 38 12 37 11 36C9 44 11 54 32 56C53 54 55 44 53 37C52 39 51 40 50 41C47 35 42 31 42 22C42 13 45 6 42 -4Z",
+  "M27 -4C25 7 29 13 27 23C26 32 20 37 20 45C20 51 26 53 33 53C40 53 45 50 44 44C43 38 38 32 38 23C38 13 41 7 38 -4Z",
+  "M31 -4C30 7 32 14 31 23C30 33 25 38 26 45C27 49 30 50 33 50C37 50 39 47 38 43C37 38 35 32 35 23C35 13 36 7 35 -4Z",
+);
+/** Where the drake winds round the pillar. */
+const COILS = {
+  x: 0,
+  foot: 62,
+  top: -105,
+  round: 60,
+  turns: 2.18,
+  start: 4.009,
+};
 
 export const CINDRAKE: Record<string, Thing> = {
-  // A coal that snaps in two, the fire in it let out.
+  // One curved sweep of crust, tongues of fire along its outer edge.
   "Cinder Snap": {
     el: "fire",
+    scene: () =>
+      cavern(36, 26, 0.7) +
+      rocks("50Q12 44 22 50T44 49T66 47", "#6a2620", "#2a0c10") +
+      rocks("58Q16 53 32 57T66 55", "#431517", "#1a070b"),
     draw: () =>
-      shape(
-        "M32 3Q36 9 35 14Q42 11 44 6Q48 13 45 20Q52 19 57 15Q56 24 50 28Q56 31 61 31Q56 39 48 39Q51 45 55 48Q46 51 40 46Q39 54 33 61Q26 54 26 46Q20 52 10 49Q14 45 16 39Q8 39 3 32Q9 32 14 28Q8 24 7 15Q13 20 19 20Q16 13 20 6Q23 12 29 14Q28 9 32 3Z",
-        "#ff5a24",
-        INK,
+      glow(34, 30, 28, BODY, 0.45) +
+      TONGUES.map(([turn, size]) => {
+        const [x, y] = onSweep(turn, SWEEP.out + 3 * size);
+        return at(x, y, turn + 90, `${size * 1.15} ${size}`, TONGUE);
+      }).join("") +
+      path(
+        crescent(1),
+        lin([CRUST.lit, CRUST.body, CRUST.side], [0.2, 0, 0.7, 1]),
+        `stroke="${CRUST_EDGE}" stroke-width="1.8" stroke-linejoin="round"`,
       ) +
-      shape(
-        "M32 14Q35 20 34 22Q39 20 42 17Q42 23 40 27Q46 26 50 29Q46 34 41 35Q44 39 45 43Q39 43 36 39Q36 46 32 51Q28 46 28 39Q24 43 18 43Q21 39 22 35Q17 34 13 29Q18 27 24 27Q21 22 22 17Q26 20 30 22Q29 19 32 14Z",
-        "#ffab2e",
-      ) +
-      shape("M32 23L35 29L41 32L35 35L32 41L29 35L23 32L29 29Z", "#fff6cf") +
-      at(
-        18,
-        32,
-        -8,
-        1,
-        shape(
-          "M4 -11L-5 -12L-12 -5L-13 4L-7 11L3 12L-1 6L4 1L0 -5Z",
-          CRUST,
-          INK,
-        ) +
-          shape("M4 -11L-5 -12L-12 -5L-13 1L-4 -4Z", CRUST_LIT) +
-          line("M-.5 -5L3 1L-2 6.500", LAVA, 2.6),
-      ) +
-      at(
-        46,
-        32,
-        172,
-        1,
-        shape(
-          "M4 -11L-5 -12L-12 -5L-13 4L-7 11L3 12L-1 6L4 1L0 -5Z",
-          CRUST,
-          INK,
-        ) +
-          shape("M-13 4L-7 11L3 12L1 8.500L-6 5Z", CRUST_LIT) +
-          line("M-.5 -5L3 1L-2 6.500", LAVA, 2.6),
-      ),
-    scene: () => streak("M6 6L12 12M58 6L52 12M6 58L12 52M58 58L52 52", 2.4),
+      path(crescent(0.26), BODY) +
+      loose(8, 21, 2.2) +
+      loose(15.5, 11, 1.6) +
+      loose(53, 53, 2),
   },
-  // The flame of its crest, thrown forward: one breath, torn at the far edge.
+  // The flame of its crest, thrown: one breath, torn into tongues.
   "Crest Flare": {
     el: "fire",
-    draw: () =>
-      shape(
-        "M6 50Q4 45 9 42Q19 36 25 24Q29 14 40 5Q38 13 41 15Q47 13 54 14Q48 19 49 23Q54 25 61 31Q53 31 50 34Q52 40 51 48Q46 43 42 44Q40 51 34 57Q34 50 30 49Q20 56 12 55Q7 54 6 50Z",
-        "#ff5a24",
-        INK,
-      ) +
-      shape(
-        "M9 50Q9 46 14 44Q25 37 31 25Q33 20 37 16Q37 21 41 21Q43 21 45 20Q42 26 44 28Q47 30 51 31Q45 32 44 36Q45 39 45 41Q39 38 36 41Q34 44 33 47Q29 43 24 47Q16 52 11 52Q9 52 9 50Z",
-        "#ffab2e",
-      ) +
-      shape(
-        "M12 49.500Q13 47 18 45Q28 38 34 29Q34 32 37 32Q34 35 30 39Q21 48 14 50.500Q12 51 12 49.500Z",
-        "#fff1b8",
-      ) +
-      `<circle cx="52" cy="53" r="2.400" fill="${HOT}" ${ink(1.8)}/><circle cx="24" cy="12" r="2.200" fill="${HOT}" ${ink(1.8)}/>`,
     scene: () =>
-      dim("M0 50L18 40L30 48L46 38L64 48V64H0Z") +
-      dim("M0 58Q30 50 64 57V64H0Z"),
+      cavern(48, 14, 0.7) +
+      rocks("44L10 34L20 42L30 36L44 47L66 40", "#6a2420", "#2a0c10") +
+      rocks("57Q20 50 40 55T66 53", "#431517", "#1a070b"),
+    draw: () =>
+      glow(38, 28, 28, BODY, 0.45) +
+      blaze(
+        "M8 55C6 48 13 41 17 34C20 27 21 19 17 10C24 12 28 17 29 22C33 18 34 12 31 5C39 8 43 14 42 21C47 20 51 17 53 12C57 19 55 26 50 30C54 32 58 32 61 29C60 38 54 42 47 42C49 45 52 47 56 47C49 53 40 51 33 50C25 50 15 60 8 55Z",
+        "M11 53C10 47 17 42 21 36C24 31 26 26 25 21C29 25 29 28 28 31C33 28 37 23 37 17C40 23 38 28 35 32C40 32 45 29 48 25C48 32 43 36 38 37C42 39 46 39 50 38C45 43 38 43 33 43C25 44 17 56 11 53Z",
+        "M12 52C12 47 19 44 23 39C25 37 26 36 27 34C28 37 27 38 26 39C30 38 32 37 34 35C34 38 31 40 29 41C24 43 16 54 12 52Z",
+      ),
   },
-  // Where it lands the floor gives way: crust bent up round a splash of lava.
+  // The newt in its leap, fire streaming off its tail.
   "Magma Leap": {
     el: "fire",
-    draw: () =>
-      footShadow(32, 56, 28, 4) +
-      shape(
-        "M4 41L9 27L20 35L24 47L12 52ZM60 41L55 27L44 35L40 47L52 52Z",
-        CRUST,
-        INK,
-      ) +
-      shape(
-        "M9 27L20 35L16 39L6.500 37ZM55 27L44 35L48 39L57.500 37Z",
-        CRUST_LIT,
-      ) +
-      `<ellipse cx="32" cy="46" rx="21" ry="8" fill="${LAVA}" ${INK}/>` +
-      // Lava thrown up in round-headed ropes, not in tongues of fire.
-      shape(
-        "M16 47Q23 41 21 31Q14 30 14 24Q15 18 21 19Q27 20 27 28L28 36Q30 30 27 21Q22 17 24 10Q28 3 35 6Q41 10 38 17Q35 24 36 35Q38 32 38 29Q38 22 44 21Q50 22 50 27Q49 32 43 33Q41 41 48 47Q41 52 32 52Q23 52 16 47Z",
-        LAVA,
-        INK,
-      ) +
-      shape(
-        "M22 47Q27 42 26 36Q30 40 31 33Q32 24 29.500 19.500Q34 22 33.500 28Q32.500 38 36 38Q38 38 39.500 35Q38 43 42 47Q37 49.500 32 49.500Q26 49.500 22 47Z",
-        HOT,
-      ) +
-      line("M28 12Q29 9 32 9M18 24Q18.500 22 20.500 22", "#fff1b8", 2.6) +
-      `<circle cx="10" cy="15" r="3.200" fill="${LAVA}" ${ink(2)}/><circle cx="51" cy="12" r="3.600" fill="${LAVA}" ${ink(2)}/><circle cx="50.300" cy="11.200" r="1.300" fill="${HOT}"/>` +
-      shape(
-        "M4 50L16 46L24 51L22 59L9 57ZM60 50L48 46L40 51L42 59L55 57ZM22 53L32 50L42 53L40 61H24Z",
-        CRUST,
-        INK,
-      ) +
-      shape(
-        "M4 50L16 46L24 51L13 53.500ZM60 50L48 46L40 51L51 53.500ZM22 53L32 50L42 53L32 55.500Z",
-        CRUST_LIT,
-      ),
     scene: () =>
-      dim("M2 46L20 12H30L34 18L38 12H44L62 46Z", 0.22) + dim("M0 45H64V64H0Z"),
+      cavern(50, 8, 0.6) +
+      rocks("40L8 30L14 40L24 46L44 47L54 36L66 42", "#672420", "#2a0c10") +
+      `<ellipse cx="30" cy="58" rx="34" ry="7" fill="${lin(["#ff9a3c", "#e2491c"])}" opacity=".75"/>`,
+    draw: () =>
+      glow(18, 42, 20, BODY, 0.5) +
+      at(20.5, 41.5, 50, 0.46, FIRE_TAIL) +
+      at(
+        38.5,
+        31,
+        -20,
+        0.94,
+        CREST +
+          sign(
+            LEAPING_NEWT,
+            lin(["#fff3e4", "#ffcfae@50", "#ff9f73"], [0, 0, 0.4, 1]),
+            EDGE,
+          ),
+      ),
   },
-  // The floor in plates, fire in the gaps.
+  // The floor in plates of crust, the fire up between them.
   "Heat Cracks": {
     el: "fire",
+    scene: () =>
+      cavern(32, 12, 0.5) +
+      far(
+        "M-2 -2H66V10L60 20L55 9L46 14L42 6L30 9L24 5L17 17L11 8L4 22L-2 12Z",
+        "#310d12",
+        "#5c1f1d",
+      ) +
+      rocks("40Q30 34 66 40", "#5e211d", "#1f080c"),
     draw: () =>
-      `<ellipse cx="32" cy="40" rx="29" ry="20" fill="${LAVA}" ${INK}/><ellipse cx="32" cy="40" rx="19" ry="12" fill="${HOT}"/>` +
-      shape(
-        "M6 36Q9 27 18 23L25 32L16 38ZM22 21.500Q32 18 42 21.500L38 31L28 31ZM46 23Q55 27 58 36L47 38L41 32ZM6 41L16 42.500L20 51L15 54.500Q7 50 6 41ZM58 41L48 42.500L43 51L48 54.500Q57 50 58 41ZM24 53L39 53L42 56.500Q32 60 21 56.500ZM27 35H38L43 41L37 49H26L20 42Z",
-        CRUST,
-        ink(1.6),
-      ) +
-      shape(
-        "M6 36Q9 27 18 23L20 26Q13 29.500 10 37ZM22 21.500Q32 18 42 21.500L41 24Q32 21.500 23.500 24ZM46 23Q55 27 58 36L54 36.700Q52 30 44.500 27ZM27 35H38L40 37.500H27.500L22 43.500L20 42ZM6 41L16 42.500L17 45L7 44ZM58 41L48 42.500L47 45L57 44Z",
-        CRUST_LIT,
-      ) +
-      flame(19, 33, -8, 0.62) +
-      flame(45, 33, 8, 0.62) +
-      flame(32, 53, 0, 0.5),
-    scene: () => lit("M0 24H64V26H0Z", 0.2) + dim("M0 26H64V64H0Z"),
+      contact(32, 54, 30, 8) +
+      glow(32, 36, 32, BODY, 0.6, 24) +
+      `<ellipse cx="32" cy="37" rx="26" ry="${26 * FLAT}" fill="${BODY}"/>` +
+      `<ellipse cx="32" cy="37" rx="19" ry="${19 * FLAT}" fill="${GOLD}"/>` +
+      plates.map(plate).join("") +
+      lick(21, 31, 0, 0.72) +
+      lick(47, 40, 0, 0.84),
   },
-  // A pillar of fire standing in the sun it carves in the floor.
+  // The pillar out of the sky, the drake of fire winding up round it.
   "Sunfire Pillar": {
     el: "fire",
-    draw: () =>
-      shape(
-        "M32 41L36 45L44 42L45 46.500L55 46L52 50L61 52L52 54L55 58L45 57.500L44 62L36 59L32 63L28 59L20 62L19 57.500L9 58L12 54L3 52L12 50L9 46L19 46.500L20 42L28 45Z",
-        "#e0a02c",
-        INK,
-      ) +
-      `<ellipse cx="32" cy="52" rx="17" ry="5.600" fill="${HOT}"/>` +
-      shape(
-        "M20 52Q23 40 20 30Q17 18 21 4Q26 7 29 3Q32 0 35 3Q38 7 43 4Q47 18 44 30Q41 40 44 52Q38 56 32 56Q26 56 20 52Z",
-        "#ffab2e",
-        INK,
-      ) +
-      shape(
-        "M27 52Q29 40 27 28Q26 16 28 8Q32 5 36 8Q38 16 37 28Q35 40 37 52Q32 54.500 27 52Z",
-        "#fff1b8",
-      ) +
-      // The drake of fire that winds up it.
-      line(
-        "M45 45Q34 50 20 42M20 42Q15 36 24 33M44 27Q34 32 21 25M21 25Q15 19 25 15",
-        "#0d0d0f",
-        9.4,
-      ) +
-      line("M45 45Q34 50 20 42M44 27Q34 32 21 25", "#ff5a24", 5) +
-      line("M20 42Q15 36 24 33M21 25Q15 19 25 15", "#c93a14", 5) +
-      shape(
-        "M40 23Q42 14 50 14Q58 15 60 21Q61 26 55 27Q50 33 43 31Q39 28 40 23Z",
-        "#ff5a24",
-        INK,
-      ) +
-      shape("M44 16L40 8L48 13.500ZM50 14L51 6L55 15Z", "#ffd65b", ink(1.8)) +
-      `<ellipse cx="51.500" cy="20.500" rx="2" ry="2.500" fill="#17132b"/><circle cx="52.200" cy="19.700" r=".8" fill="#fff"/>` +
-      line("M55 24Q53 25.500 50.500 25", "#7a1f10", 1.6),
-    scene: () => lit("M14 0H50L46 50H18Z", 0.14) + dim("M0 48H64V64H0Z"),
+    scene: () =>
+      cavern(32, 4, 0.9, "#ffb04a") +
+      rocks("52L12 34L18 34L30 52H40L50 40L55 40L66 50", "#6a2620", "#2a0c10"),
+    draw: () => {
+      const drake = (half: "behind" | "before") =>
+        at(
+          32,
+          42,
+          0,
+          0.29,
+          fought(EDGE, (g) => fireDrake(g, COILS, 0.8, half, 1.35, 1)),
+        );
+      return (
+        glow(32, 30, 30, BODY, 0.55, 40) +
+        LAVA +
+        drake("behind") +
+        PILLAR +
+        drake("before")
+      );
+    },
   },
 };

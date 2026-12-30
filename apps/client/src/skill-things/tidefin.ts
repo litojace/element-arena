@@ -1,203 +1,291 @@
-/** Tidefin's skills as things: water, and Tidefin himself where he is in it. */
-import { INK, at, dim, ink, line, lit, shape, streak, type Thing } from "./kit";
+/** Tidefin's skills, each the water his fight draws (skill-fx/tidefin). */
+import { CHARACTERS } from "@arena/shared";
+import { bead, waterRope } from "../fx-bits/water";
+import { pool } from "../skill-fx/tidefin/tide-double";
+import { egg, pair, sign } from "./emblems";
+import { fought } from "./fight-pen";
+import type { Thing } from "./kit";
+import { at, band, far, lin, oval, path, sky, solid, stroke } from "./paint";
 
-const WATER = "#38b6e8";
-const DEEP = "#1c77b8";
-const LIT = "#a6ecff";
-const FOAM = "#f4fdff";
+/** His water: a deep blue-green, lit from the surface above. */
+const water = (x = 14, y = 4, strength = 0.6) =>
+  sky(["#1b7391", "#0e4668", "#061f38"], "#6fe6e0", x, y, strength);
+/** A long low swell, or the bed of the river. */
+const swell = (y: number, top: string, foot: string) =>
+  far(
+    `M-2 ${y + 2}Q8 ${y - 3} 18 ${y}T38 ${y}T58 ${y}T78 ${y}V66H-2Z`,
+    top,
+    foot,
+  );
 
-/** What his head is drawn in: himself, or the water of his double. */
-interface Skin {
-  skin: string;
-  shade: string;
-  belly: string;
-  gill: string;
-  rib: string;
-  band: string;
-  shell: string;
-}
-const HIMSELF: Skin = {
-  skin: "#4fcfe0",
-  shade: "#2ba3bf",
-  belly: "#c8f4f6",
-  gill: "#ff8fb4",
-  rib: "#e0608f",
-  band: "#2b3566",
-  shell: "#ffdcae",
-};
-const HIS_DOUBLE: Skin = {
-  skin: "#6fd4f5",
-  shade: "#38a4dc",
-  belly: "#a6ecff",
-  gill: "#a6ecff",
-  rib: "#38a4dc",
-  band: "#2f8fcb",
-  shell: "#d8f7ff",
-};
+const COLOR = CHARACTERS.tidefin.color;
+const WATER_EDGE = "#083048";
 
-/** One frilled gill, rooted at (0, 0) and pointing left. */
-const gill = (x: number, y: number, turn: number, scale: number, s: Skin) =>
+/** How thick the squirt is at `t` (0 its tail, 1 its round nose). */
+const needle = (t: number) =>
+  t < 0.8
+    ? 0.05 + 0.95 * (t / 0.8) ** 1.7
+    : Math.sqrt(Math.max(0, 1 - ((t - 0.8) / 0.2) ** 2));
+
+/** An axolotl swimming, seen from above, its head up (-y): three gills laid
+ * back on each side, four feet paddling, a long finned tail. */
+const SWIMMING_AXOLOTL =
+  egg(0, -15, 10, 8.4) +
+  pair(12, -21, 7, 2.9, -40) +
+  pair(14.5, -14, 6.8, 2.7, -4) +
+  pair(12, -7, 5.6, 2.4, 34) +
+  egg(0, 1, 5.6, 12) +
+  pair(8, 4, 4.4, 2.3, 44) +
+  pair(7, 15, 4.4, 2.3, 50) +
+  "M-5 8H5C7.500 17 9 24 5 32C3 36 -1 38 -5 39C0 32 -3 27 -5 21C-6 16 -6 12 -5 8Z";
+/** The strip of river under it, its banks uneven. */
+const RIVER = band([
+  [-7, 70, 18],
+  [3, 60, 19],
+  [10, 53, 16.5],
+  [17, 46, 18],
+  [23, 40, 16.5],
+  [29, 34, 18.5],
+  [35, 28, 17],
+  [41, 22, 15],
+]);
+/** The same animal stood up, seen from in front. */
+const STANDING_AXOLOTL =
+  egg(0, -12, 17, 13.5) +
+  pair(17.5, -23.5, 8.6, 4.6, -40) +
+  pair(21.5, -12.5, 7.4, 4.2, -2) +
+  pair(18.5, -2.5, 6.6, 3.8, 34) +
+  egg(0, 9, 10, 11) +
+  pair(9.4, 9, 3.4, 5.6, -24) +
+  pair(5.6, 18, 5.2, 3.8);
+/** The light through it, from the top left. */
+const STANDING_LIT =
+  egg(-2, -14, 13, 9.6) +
+  pair(17.5, -24, 5.6, 2.3, -40) +
+  pair(21.5, -13, 4.6, 2.1, -2) +
+  pair(18.5, -3, 4, 1.9, 34);
+/** Foam: round heads run together into one bank. */
+const foam = (heads: readonly (readonly [number, number, number])[]) =>
+  sign(
+    heads.map(([x, y, r]) => egg(x, y, r, r)).join(""),
+    "#b4ecec",
+    WATER_EDGE,
+    path(
+      heads
+        .map(([x, y, r]) => egg(x - r * 0.14, y - r * 0.2, r * 0.84, r * 0.8))
+        .join(""),
+      "#fbffff",
+    ),
+  );
+
+/** One of his gills, a pink frond out of (0, 0) to the right, 30 long. */
+const GILL =
+  "M0 -2C4 -4 6 -6.500 9.500 -6C12 -8 16 -8 18 -6C22 -7.500 26 -5.500 26 -2.500C29.500 -2 29.500 2 26 2.500C26 5.500 22 7.500 18 6C16 8 12 8 9.500 6C6 6.500 4 4 0 2Z";
+const gill = (x: number, y: number, turn: number, scale: number) =>
   at(
     x,
     y,
     turn,
     scale,
-    shape(
-      "M2 -4Q-5 -8 -9 -6.500Q-14 -8 -15 -3.500Q-18 0 -15 3.500Q-14 8 -9 6.500Q-5 8 2 4Z",
-      s.gill,
-      ink(2.2 / scale),
-    ) + line("M0 0H-11M-4 -.5L-8 -3.500M-4 .5L-8 3.500", s.rib, 1.7),
+    solid(GILL, lin(["#ffb8d0", "#ff8fb4", "#e8668f"]), {
+      edge: "#8c2752",
+      turn,
+      on: stroke(
+        "M0 0H22M7 0L11 -3.500M7 0L11 3.500M14 0L19 -3.500M14 0L19 3.500",
+        "#d9527f",
+        1.5,
+      ),
+    }),
   );
 
-/** His head from the front, about 44 wide with its gills, centred on (0, 0). */
-const head = (s: Skin) =>
-  gill(-11, -8, 34, 0.8, s) +
-  gill(-14, 1, 4, 0.62, s) +
-  gill(-12, 8, -24, 0.62, s) +
-  at(
-    0,
-    0,
-    0,
-    1,
-    `<g transform="scale(-1 1)">${gill(-11, -8, 34, 0.8, s)}${gill(-14, 1, 4, 0.62, s)}${gill(-12, 8, -24, 0.62, s)}</g>`,
-  ) +
-  shape(
-    "M0 -14Q16 -14 16 0Q16 13 0 13Q-16 13 -16 0Q-16 -14 0 -14Z",
-    s.skin,
-    INK,
-  ) +
-  shape(
-    "M14.700 0Q14.700 11.700 0 11.700Q-7 11.700 -11 8.700Q8 9 12 -8Q14.700 -5 14.700 0Z",
-    s.shade,
-  ) +
-  shape("M-10 7Q0 2 10 7Q7 11.700 0 11.700Q-7 11.700 -10 7Z", s.belly) +
-  shape(
-    "M-15 -4.500Q-13 -13 0 -13Q13 -13 15 -4.500Q0 -10.500 -15 -4.500Z",
-    s.band,
-    ink(1.6),
-  ) +
-  shape(
-    "M0 -6.500Q-5 -8.500 -4.500 -13Q-2 -16.500 0 -16.500Q2 -16.500 4.500 -13Q5 -8.500 0 -6.500Z",
-    s.shell,
-    ink(1.8),
-  ) +
-  `<ellipse cx="-7.500" cy="1.500" rx="3.300" ry="3.900" fill="#141a33"/><ellipse cx="7.500" cy="1.500" rx="3.300" ry="3.900" fill="#141a33"/><circle cx="-6.400" cy="0" r="1.300" fill="#fff"/><circle cx="8.600" cy="0" r="1.300" fill="#fff"/>` +
-  line("M-3 6.500Q0 9 3 6.500", "#141a33", 1.7);
+/** The hose from his gills down to what it drinks from, half its width at each
+ * spot: gulps on their way along it, its mouth opening wide. */
+const HOSE = Array.from({ length: 49 }, (_, i) => {
+  const t = i / 48,
+    [a, b, c, d] = [
+      (1 - t) ** 3,
+      3 * t * (1 - t) ** 2,
+      3 * t * t * (1 - t),
+      t ** 3,
+    ] as const;
+  return {
+    x: -5 * a + 38 * b + 18 * c + 43 * d,
+    y: 11 * a + 12 * b + 44 * c + 46 * d,
+    w:
+      4 +
+      6 * Math.max(0, (t - 0.8) / 0.2) ** 1.6 +
+      [0.16, 0.5].reduce(
+        (w, gulp) => w + 2.4 * Math.exp(-(((t - gulp) / 0.07) ** 2)),
+        0,
+      ),
+  };
+});
+
+/** The wave from its end: a steep back, a crest curling over a hollow. */
+const WAVE =
+  "M3 53C4 34 14 11 34 7C49 4 60 13 60 28C56 21 50 19 45 21C38 24 36 32 39 40C42 48 51 52 61 53C57 60 46 61 32 61C18 61 5 60 3 53Z";
 
 export const TIDEFIN: Record<string, Thing> = {
-  // A squirt of real water: a heavy head, a neck, and two beads let go.
+  // One squirt of water: a heavy round head, a thin tail, two beads let go.
   "Tide Needle": {
     el: "water",
+    scene: () =>
+      water(50, 6, 0.7) +
+      swell(48, "#1c6d8c", "#0b3a59") +
+      swell(56, "#125070", "#072841"),
     draw: () =>
-      shape(
-        "M57 7Q61 21 50 30Q42 36 35 33Q28 38 16 48Q25 35 31 29Q28 21 35 14Q43 6 57 7Z",
-        WATER,
-        INK,
-      ) +
-      shape(
-        "M56 10Q59 21 49 28.500Q41 34 35 31Q46 28 51 19Q53 14 56 10Z",
-        DEEP,
-      ) +
-      line("M36 22Q38 15 45 12.500", FOAM, 4) +
-      `<circle cx="16" cy="52" r="5.200" fill="${WATER}" ${INK}/><circle cx="14.600" cy="50.400" r="1.700" fill="${FOAM}"/><circle cx="33" cy="47" r="3.800" fill="${WATER}" ${ink(2.2)}/><circle cx="32" cy="46" r="1.200" fill="${FOAM}"/>`,
-    scene: () => streak("M44 60L62 42M4 30L22 12M8 40L14 34", 2.4),
+      at(
+        44,
+        22,
+        -42,
+        0.62,
+        fought(WATER_EDGE, (g) => {
+          const line = Array.from({ length: 25 }, (_, i) => {
+            const t = 1 - (1 - i / 24) ** 1.5;
+            return {
+              x: 17 - (1 - t) * 78,
+              y: 5 * Math.sin(t * 5) * (1 - t),
+              w: 14 * needle(t),
+            };
+          });
+          waterRope(g, line, COLOR);
+          bead(g, -50, 12, 4.4, COLOR);
+          bead(g, -66, -7, 3.2, COLOR);
+        }),
+      ),
   },
-  // A hose of water from his gill, a gulp in it, foam where it sucks.
+  // His gill drinks: a hose of water from a mouth of foam, gulps along it.
   "Gill Siphon": {
     el: "water",
-    draw: () =>
-      line("M14 17Q14 49 32 47Q44 45 45 36", "#0d0d0f", 14.5) +
-      line("M14 17Q14 49 32 47Q44 45 45 36", WATER, 9.6) +
-      `<ellipse cx="24" cy="44" rx="11" ry="9" transform="rotate(34 24 44)" fill="${WATER}" ${INK}/>` +
-      line("M20 48Q31 53.500 40 46", DEEP, 3) +
-      line("M11.500 22Q12 30 14 36M20 39Q23 38 25 39.500", LIT, 2.8) +
-      at(16, 15, 44, 1.2, gill(3, 0, 0, 1, HIMSELF)) +
-      // The foam it sucks with, and the life it takes.
-      shape(
-        "M33 33Q31 28 36 27Q38 22 43 25Q47 21 51 25Q56 23 57 28Q61 30 58 34Q58 39 52 38Q48 42 43 39Q36 41 33 33Z",
-        FOAM,
-        INK,
-      ) +
-      `<ellipse cx="46" cy="31.500" rx="7.600" ry="4.300" fill="${DEEP}" ${ink(1.8)}/>` +
-      shape(
-        "M46 28Q35 20 37 12Q39 6.500 44 8.500Q46 9.500 46.500 12Q48 7.500 52.500 8Q58 9.500 56.500 16Q54.500 22.500 46 28Z",
-        "#ff6f86",
-        INK,
-      ) +
-      line("M40.500 14Q40.500 11.500 42.500 11.300", "#ffd3da", 2.4),
     scene: () =>
-      lit("M8 0H20L10 64H-8ZM34 0H42L38 64H24Z", 0.08) +
-      dim("M0 58Q12 53 24 57T48 56T64 58V64H0Z"),
+      water(50, 4, 0.55) +
+      far("M-2 52Q12 45 26 50T66 47V66H-2Z", "#17607e", "#08304c"),
+    draw: () =>
+      gill(4, 10, 74, 0.86) +
+      gill(8, 6, -4, 0.86) +
+      foam([
+        [41.5, 35.5, 4],
+        [47, 35.5, 3.6],
+        [52, 38, 4.2],
+        [55, 43, 3.4],
+      ]) +
+      fought(WATER_EDGE, (g) => waterRope(g, HOSE, COLOR)) +
+      // Its open mouth, the water turning in it.
+      at(
+        44,
+        46,
+        4,
+        1,
+        solid(oval(0, 0, 5.4, 10.4), "#0b5f86", { edge: WATER_EDGE }) +
+          stroke(
+            "M1 -7C5 -3 4 5 0 6C-3 5 -3 -2 0 -3C2 -2 2 2 .5 2.500",
+            "#7fe6ea",
+            1.5,
+          ),
+      ) +
+      foam([
+        [36.5, 53.5, 3],
+        [40.5, 56.5, 3.8],
+        [46, 57.5, 3.4],
+        [51, 54.5, 4],
+        [54.5, 49.5, 3.4],
+      ]),
   },
-  // He goes as a boat does, the river folding back from his chest.
+  // An axolotl at full swim, the river it brings running out behind it.
   "River Dash": {
     el: "water",
-    draw: () =>
-      at(32, 25, 0, 1.08, head(HIMSELF)) +
-      shape(
-        "M32 41Q22 38 14 31Q7 26 3 34Q9 34 10 39Q5 42 5 49Q14 58 32 59Q50 58 59 49Q59 42 54 39Q55 34 61 34Q57 26 50 31Q42 38 32 41Z",
-        WATER,
-        INK,
-      ) +
-      shape(
-        "M32 46Q44 45 53 39Q58 42 57.500 48.500Q49 57 32 57.600Q24 57 17 54.500Q34 55 32 46Z",
-        DEEP,
-      ) +
-      line("M32 44Q21 42 12 34M32 44Q43 42 52 34", FOAM, 3.6) +
-      line("M10 46Q15 51 23 53M20 45Q23 47 27 48", LIT, 2.4),
     scene: () =>
-      streak("M0 18H10M54 18H64M0 27H6M58 27H64") +
-      dim("M0 42Q32 36 64 42V64H0Z"),
+      water(12, 6, 0.5) +
+      far("M-2 20Q20 12 40 20T66 16V66H-2Z", "#135673/.7", "#07263f"),
+    draw: () =>
+      solid(RIVER, lin(["#52d2e2", "#36b0cb", "#1f8cb0"]), {
+        edge: WATER_EDGE,
+        on: stroke("M-4 71L46 23", "#74e3ea", 4),
+      }) +
+      stroke(
+        "M-8 60C-4 54 2 54 6 47C9 40 14 37 18 31C22 26 27 23 31 17M4 70C8 62 14 62 18 57C24 53 26 49 32 45C37 41 40 37 46 33",
+        "#effdff",
+        1.7,
+      ) +
+      at(
+        37.5,
+        27,
+        45,
+        0.74,
+        sign(
+          SWIMMING_AXOLOTL,
+          lin(["#f2fffd", "#c9f7f5@50", "#8fe3ea"], [0, 0, 0.6, 1]),
+          "#0b4660",
+        ),
+      ),
   },
-  // Himself, in water, standing out of a puddle.
+  // His shape stood up in water, gills and all, out of a puddle.
   "Tide Double": {
     el: "water",
+    scene: () => water(32, 10, 0.6) + swell(44, "#1a6684", "#082c47"),
     draw: () =>
-      `<ellipse cx="32" cy="54" rx="26" ry="7" fill="${DEEP}" ${INK}/><path d="M12 52.500Q20 49 30 49" stroke="${LIT}" stroke-width="2.200" fill="none" stroke-linecap="round"/>` +
-      shape(
-        "M23 35H41Q46 46 45 54Q38 57.500 32 57.500Q26 57.500 19 54Q18 46 23 35Z",
-        HIS_DOUBLE.skin,
-        INK,
-      ) +
-      shape(
-        "M38 36H40.500Q45 47 44 53.300Q38 56.300 32 56.300Q30 56.300 28 56Q38 53 38 36Z",
-        HIS_DOUBLE.shade,
-      ) +
-      line("M24 44V49M29 47V51", FOAM, 2.4) +
-      at(32, 23, 0, 1.08, head(HIS_DOUBLE)) +
-      line("M21 21Q22 13.500 28 12.500", FOAM, 2.6) +
-      `<circle cx="9" cy="44" r="2.400" fill="${LIT}" ${ink(1.8)}/><circle cx="55" cy="43" r="2.400" fill="${LIT}" ${ink(1.8)}/>`,
-    scene: () =>
-      lit("M0 40Q10 36 20 40T40 40T64 39V42Q50 44 40 42T20 42T0 42Z", 0.2) +
-      dim("M0 41H64V64H0Z", 0.22),
+      fought(WATER_EDGE, (g) => {
+        const on = { x: 32, y: 54 };
+        g.lineStyle(2.2, 0x083048).strokePoints(pool(on, 25, 1), true);
+        g.fillStyle(0x1f86a8).fillPoints(pool(on, 25, 1), true);
+        g.fillStyle(0x4fc0d6).fillPoints(pool(on, 25, 0.76), true);
+      }) +
+      at(
+        32,
+        33.5,
+        0,
+        0.9,
+        sign(
+          STANDING_AXOLOTL,
+          lin(["#5fdcea", "#38b8d4", "#1f8db4"], [0.2, 0, 0.5, 1]),
+          WATER_EDGE,
+          path(STANDING_LIT, "#9ff3f0", 'opacity=".75"') +
+            path(egg(-6, -20, 4.6, 2.4, -20), "#f4ffff"),
+        ),
+      ),
   },
-  // A wall of water, rearing up and throwing its lip over.
+  // A wall of water throwing its lip over.
   "Riptide Wave": {
     el: "water",
+    size: 0.9,
+    scene: () => water(52, 12, 0.8) + swell(46, "#1a6b89", "#0a3452"),
     draw: () =>
-      shape(
-        "M3 55Q4 30 17 16Q29 3 45 7Q57 11 60 24Q53 18 46 21Q38 25 39 34Q41 45 61 48Q61 56 54 58H8Q3 58 3 55Z",
-        WATER,
-        INK,
-      ) +
-      shape(
-        "M39 34Q38 25 46 21Q41 16 34 19Q23 25 25 40Q27 51 40 57H54Q60 56 60 49Q41 46 39 34Z",
-        DEEP,
-      ) +
-      line("M12 50Q12 34 22 22M19 53Q17 40 24 29", LIT, 3) +
-      shape(
-        "M16 15Q17 9 23 9.500Q26 4 32 6Q38 2 43 5.500Q50 4 53 10Q60 12 59.500 18Q63 23 60 28Q57 30 55 26Q51 27 49.500 22.500Q45 23 43.500 18.500Q38 19 35.500 14.500Q30 17 27 14Q23 19 19 17.500Q16 18 16 15Z",
-        FOAM,
-        INK,
-      ) +
-      line("M24 12Q28 9.500 32 10M42 10Q48 10 50 14", "#bfe6f5", 2.2) +
-      shape(
-        "M3 55Q5 48 11 50Q15 45 21 49Q27 46 31 50.500Q37 47 42 51Q49 48 53 52Q59 50 61 54Q60 60 54 60H8Q3 60 3 55Z",
-        FOAM,
-        INK,
-      ) +
-      line("M10 55.500H20M28 56H38M46 56.500H53", "#bfe6f5", 2.2),
-    scene: () =>
-      lit("M52 14A9 9 0 1 1 51.900 14Z", 0.16) + dim("M0 46H64V64H0Z"),
+      solid(WAVE, lin(["#8ff0ee", "#3fc3dc", "#1583ab"], [0.6, 0, 0.3, 1]), {
+        edge: WATER_EDGE,
+        w: 1.2,
+        on:
+          path(
+            "M45 21C38 24 36 32 39 40C42 48 51 52 61 53L60 61H34C26 50 24 38 28 28C32 20 40 17 45 21Z",
+            "#1c86ac",
+          ) +
+          stroke(
+            "M9 54C10 38 18 20 33 13M17 57C16 42 21 27 32 19",
+            "#d6fbff",
+            1.8,
+          ),
+      }) +
+      foam([
+        [28, 10.5, 2.8],
+        [32, 8.5, 3.8],
+        [38, 7.5, 3.6],
+        [43.5, 8, 4.8],
+        [49.5, 11, 4],
+        [54, 14.5, 5],
+        [57, 20.5, 4],
+        [58, 25.5, 4.2],
+        [57.5, 31, 2.6],
+      ]) +
+      foam([
+        [6, 55, 3.4],
+        [11, 56.5, 4.4],
+        [18, 58, 3.6],
+        [24, 57.5, 4.6],
+        [31, 59, 3.6],
+        [37, 58, 4.4],
+        [44, 58.5, 3.6],
+        [50, 56.5, 4.2],
+        [56, 55.5, 3.6],
+        [60.5, 54, 2.4],
+      ]),
   },
 };
