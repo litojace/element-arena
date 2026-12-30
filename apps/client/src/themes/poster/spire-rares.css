@@ -119,3 +119,19 @@
     inset 0 0 0 3px var(--r-legendary),
     5px 5px 0 rgba(0, 0, 0, 0.4);
 }
+
+/* The Blessings tab: a golden thing fills its tile, a pair's two share one. */
+:root[data-ui="poster"] .sp-blessing.is-rare .sp-blessing-icon svg {
+  width: 82%;
+  height: 82%;
+}
+:root[data-ui="poster"] .sp-blessing.is-pair .sp-blessing-icon {
+  align-content: center;
+  gap: 4px;
+  height: auto;
+  padding: 5px 0;
+}
+:root[data-ui="poster"] .sp-blessing.is-pair .sp-blessing-icon svg {
+  width: 22px;
+  height: 22px;
+}
