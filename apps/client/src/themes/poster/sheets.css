@@ -161,8 +161,9 @@
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-rites .rites-title {
   font-weight: 400;
   letter-spacing: 0.03em;
-  /* Room for the accents of a capital (Ó, Ố) under the line above. */
-  margin-top: 2px;
+  /* Room for the accents of a capital (Ó, Ố) under the line above: it
+     grows with the letters, 28 px on a phone, 56 px on a desktop. */
+  margin-top: calc(2px + 0.09em);
 }
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-rites .rites-kicker {
   color: var(--el);
