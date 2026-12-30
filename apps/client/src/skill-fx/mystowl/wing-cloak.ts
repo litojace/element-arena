@@ -234,7 +234,7 @@ function cloak(fx: Fx, { held, age, gone }: Moment<Lasting>) {
 const resting = new StillDrawings<string>(12);
 const HERE = pt(0, 0);
 /** One wing, `side` -1 its left or 1 its right, `grown` and `shut` so far. */
-function wing(
+export function wing(
   g: G,
   { x, y }: Pt,
   side: number,

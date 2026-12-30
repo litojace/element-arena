@@ -56,7 +56,7 @@ interface Ring {
   high: number;
 }
 const DOWN = Math.PI / 2;
-const RINGS: Ring[] = [
+export const RINGS: Ring[] = [
   {
     r: 1,
     gates: [{ at: DOWN, wide: 0.42 }],
@@ -191,7 +191,7 @@ function standsAt(feet: readonly Pt[], p: Pt) {
 }
 
 /** Every wall of a ring turned by `turn`, `high(angle, at)` px high there. */
-function ringPieces(
+export function ringPieces(
   ring: Ring,
   x: number,
   y: number,

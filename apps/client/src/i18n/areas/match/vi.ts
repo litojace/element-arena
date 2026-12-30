@@ -15,13 +15,10 @@ const lines: Lines<typeof match> = {
   "match.keys.basic": "Đánh thường",
   "match.keys.mouse": "Chuột",
   "match.nextRound": "Hiệp sau bắt đầu sau {seconds}",
-  "match.rite": "PHÙ CHÚ",
+  "match.rite.pick": "Chọn 1 phù chú",
+  "match.rite.keep": "Giữ đến hết trận · hết giờ là chọn giùm bạn luôn",
+  "match.rite.comeback": "Lật kèo: thêm một lựa chọn · giữ đến hết trận",
   "match.rite.major": "PHÙ CHÚ LỚN",
-  "match.rite.choose": "Chọn một nâng cấp cho cả phần còn lại của trận.",
-  "match.rite.chooseComeback":
-    "Chọn một nâng cấp cho cả phần còn lại của trận · lật kèo: thêm một lựa chọn.",
-  "match.rite.timer":
-    "Hiệp sau bắt đầu sau {seconds} · hết giờ là chọn giùm bạn luôn",
   "match.rite.roulette":
     "Vòng quay tướng: hiệp sau ai cũng nhận tướng ngẫu nhiên mới.",
   "match.rite.yours": "Phù chú của bạn",

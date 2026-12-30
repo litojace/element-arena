@@ -2539,7 +2539,7 @@ export const RITES: Rite[] = [
     "major",
     "lightning-rod",
     "High Voltage",
-    "Lightning Rod's line hits for 11 instead of 8.",
+    "Lightning Rod's line hits for 11 instead of 10.",
     { set: { damage: 11 } },
   ),
   rite(

@@ -390,20 +390,19 @@ describe("website", () => {
         // One file per move, never shared by two moves.
         expect(icons.has(m.icon), m.name).toBe(false);
         icons.add(m.icon);
-        const file = path.join(SITE, `img/skills/${m.icon}.svg`);
+        // Current with the game's tile.
+        const file = path.join(SITE, `img/skills/${m.icon}.webp`);
         expect(existsSync(file), m.name).toBe(true);
-        const svg = readFileSync(file, "utf8");
-        // Current with the game's art, and whole on its own: every gradient
-        // it draws with is defined in the file.
-        expect(svg, m.name).toBe(skillIconFile(m.name));
-        for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g))
-          expect(svg, `${m.name}: ${id}`).toContain(`id="${id}"`);
+        expect(
+          readFileSync(file).equals(skillIconFile(m.name)),
+          `${m.name}: run the command above`,
+        ).toBe(true);
       }
     expect(icons.size).toBe(90);
     // No icon left over from a move that is gone.
     expect(
       readdirSync(path.join(SITE, "img/skills"))
-        .map((f) => f.replace(/\.svg$/, ""))
+        .map((f) => f.replace(/\.webp$/, ""))
         .sort(),
     ).toEqual([...icons].sort());
   });

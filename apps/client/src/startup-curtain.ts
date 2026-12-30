@@ -8,6 +8,7 @@ import {
   setCurtainRunner,
 } from "./server-connection";
 import { artForThisStart, prepareNextArt } from "./loading-art";
+import { fetchSkillTiles } from "./skill-tiles";
 import { lowGraphics } from "./graphics-quality";
 import { lastHomeFighter } from "./home-screen";
 import { wornSkin } from "./fighter-selection";
@@ -184,9 +185,12 @@ export function startStartupCurtain(
   const finish = (now = false) => {
     clearInterval(poll);
     releaseStartupCurtain(now);
-    // The game is up: choose the next start's painting and download it in a
-    // quiet moment, so it is on the device before that curtain needs it.
-    setTimeout(() => prepareNextArt(art?.id), 3000);
+    // The game is up: in a quiet moment, fetch the skill tiles, and choose the
+    // next start's painting so it is here before that curtain needs it.
+    setTimeout(() => {
+      fetchSkillTiles();
+      prepareNextArt(art?.id);
+    }, 3000);
   };
   const tick = () => {
     if (!curtainHeld()) return clearInterval(poll);

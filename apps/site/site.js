@@ -744,7 +744,7 @@
 
   const skillIcon = (m, cls) => {
     const img = el("img", cls);
-    img.src = `${BASE}img/skills/${m.icon}.svg`;
+    img.src = `${BASE}img/skills/${m.icon}.webp`;
     img.alt = "";
     img.width = img.height = 128;
     img.decoding = "async";

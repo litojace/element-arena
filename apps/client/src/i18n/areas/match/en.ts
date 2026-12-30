@@ -15,13 +15,12 @@ export const match = {
   "match.keys.basic": "Basic",
   "match.keys.mouse": "Mouse",
   "match.nextRound": "Next round in {seconds}",
-  "match.rite": "RITE",
+  "match.rite.pick": "Pick 1 rite",
+  "match.rite.keep":
+    "Yours until the match ends · run out of time and we’ll pick for you",
+  "match.rite.comeback":
+    "Comeback: one extra option · yours until the match ends",
   "match.rite.major": "MAJOR RITE",
-  "match.rite.choose": "Choose an upgrade for the rest of the match.",
-  "match.rite.chooseComeback":
-    "Choose an upgrade for the rest of the match · comeback: one extra choice.",
-  "match.rite.timer":
-    "Next round in {seconds} · run out of time and we’ll pick for you",
   "match.rite.roulette":
     "Fighter roulette: everyone gets a new random fighter next round.",
   "match.rite.yours": "Your rites",
