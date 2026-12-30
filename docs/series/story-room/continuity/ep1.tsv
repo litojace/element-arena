@@ -1,0 +1,883 @@
+shot	at	who	x	y	on	face	pose	paws	eyes	mood	changed	how_seen
+1	start	Voltkit	0.5	0	table, on the letters	to us	bends to the box	one on the lid, one up: hush	stars, narrow	sure		
+1	start	Pyranda	1.1	0.2	rug	left	not in the picture	both free	on the box	worried		
+1	start	Mossloth	-1	0	rug	right	not in the picture	both hang	half open	calm		
+1	start	Shadopus					not there, not mentioned					
+1	start	box	0	0	table	10 to us	10, lid shut					
+1	start	bag	1.4	0.3	rug		not in the picture					
+1	start	letters	0.5	0	table		a tied stack, right of the box					
+1	start	leaves			not to be seen		not mentioned					
+1	start	light					lamp, rain at the window					
+1	end	Voltkit	0.6	0.2	outside the picture	to us	thrown off	one on the lid, one up: hush	wide	startled	x,y,on,pose,eyes,mood	thrown up and out of the picture by the knock
+1	end	Pyranda	1.1	0.2	rug	left	not in the picture	both free	on the box	worried		
+1	end	Mossloth	-1	0	rug	right	not in the picture	both hang	half open	calm		
+1	end	Shadopus					not there, not mentioned					
+1	end	box	0	0	table	10 to us	10, lid shut					KNOCK 2.9, jumps, lands
+1	end	bag	1.4	0.3	rug		not in the picture					
+1	end	letters	0.5	0	table		a tied stack, right of the box					
+1	end	leaves			not to be seen		not mentioned					
+1	end	light					lamp, rain at the window					
+3	start	Voltkit	0.6	0.2	outside the picture	to us	thrown off	one on the lid, one up: hush	wide	startled		
+3	start	Pyranda	1.1	0.2	rug	left	not in the picture	both free	on the box	worried		
+3	start	Mossloth	-1	0	rug	right	not in the picture	both hang	half open	calm		
+3	start	Shadopus					not there, not mentioned					
+3	start	box	0	0	table	10 to us	10, lid shut					
+3	start	bag	1.4	0.3	rug		not in the picture					
+3	start	letters	0.5	0	table		a tied stack, right of the box					
+3	start	leaves			not to be seen		not mentioned					
+3	start	light					lamp, rain at the window					
+3	end	Voltkit	0.6	0.2	outside the picture	to us	thrown off	one on the lid, one up: hush	wide	startled		
+3	end	Pyranda	1.1	0.2	rug	left	not in the picture	both free	on the box	worried		
+3	end	Mossloth	-1	0	rug	right	not in the picture	both hang	half open	calm		
+3	end	Shadopus					not there, not mentioned					
+3	end	box	0	0	table	10 to us	10, lid shut					
+3	end	bag	1.4	0.3	rug		not in the picture					
+3	end	letters	0.5	0	table		a tied stack, right of the box					
+3	end	leaves			not to be seen		not mentioned					
+3	end	light					lamp, rain at the window					
+3a	start	Voltkit	0.6	0.2	outside the picture	to us	thrown off	one on the lid, one up: hush	wide	startled		
+3a	start	Pyranda	1.1	0.2	rug	left	not in the picture	both free	on the box	worried		
+3a	start	Mossloth	-1	0	rug	right	not in the picture	both hang	half open	calm		
+3a	start	Shadopus					not there, not mentioned					
+3a	start	box	0	0	table	10 to us	10, lid shut					
+3a	start	bag	1.4	0.3	rug		not in the picture					
+3a	start	letters	0.5	0	table		a tied stack, right of the box					
+3a	start	leaves			not to be seen		not mentioned					
+3a	start	light					lamp, rain at the window					
+3a	end	Voltkit	0	0	table	us	paces	both hang	stars, narrow	bored	x,y,on,face,pose,paws,eyes,mood	NAMED JUMP, "Earlier that night" on black: 
+3a	end	Pyranda	1	0	rug, right of the table	us	stands	both at its belly	on Voltkit	mild	x,y,on,face,pose,paws,eyes,mood	NAMED JUMP, "Earlier that night" on black: 
+3a	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm	pose	NAMED JUMP, "Earlier that night" on black: 
+3a	end	Shadopus					not there, not mentioned					
+3a	end	box	6	-0.6	outside, before the door	10 to us	not there yet				x,y,on,pose	NAMED JUMP, "Earlier that night" on black: 
+3a	end	bag	0.6	0.1	table, right		full				x,y,on,pose	NAMED JUMP, "Earlier that night" on black: 
+3a	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box				x,y,on	NAMED JUMP, "Earlier that night" on black: MEND: they lie on the floor by the table
+3a	end	leaves			not to be seen		not mentioned					
+3a	end	light					lamp, rain at the window					
+4	start	Voltkit	0	0	table	us	paces	both hang	stars, narrow	bored		
+4	start	Pyranda	1	0	rug, right of the table	us	stands	both at its belly	on Voltkit	mild		
+4	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+4	start	Shadopus					not there, not mentioned					
+4	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+4	start	bag	0.6	0.1	table, right		full					
+4	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+4	start	leaves			not to be seen		not mentioned					
+4	start	light					lamp, rain at the window					
+4	end	Voltkit	0	0	table	us	stands	both hang	stars, narrow	bored	pose	to and fro on the table, stops 3.2
+4	end	Pyranda	1	0	rug, right of the table	us	stands	one up	on Voltkit	careful	paws,mood	a drop of sweat
+4	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+4	end	Shadopus					not there, not mentioned					
+4	end	box	6	-0.6	outside, before the door	10 to us	not there yet					
+4	end	bag	0.6	0.1	table, right		full					
+4	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+4	end	leaves			not to be seen		not mentioned					
+4	end	light					lamp, rain at the window					
+5	start	Voltkit	0	0	table	us	stands	both hang	stars, narrow	bored		
+5	start	Pyranda	1	0	rug, right of the table	us	stands	one up	on Voltkit	careful		
+5	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+5	start	Shadopus					not there, not mentioned					
+5	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+5	start	bag	0.6	0.1	table, right		full					
+5	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+5	start	leaves			not to be seen		not mentioned					
+5	start	light					lamp, rain at the window					
+5	end	Voltkit	0	0	table	us	stands	both hang	stars, on Pyranda	bored	eyes	in the picture
+5	end	Pyranda	1	0	rug, right of the table	us	stands	one at the bag	away	guilty	paws,eyes,mood	paw to the bag 3.2
+5	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+5	end	Shadopus					not there, not mentioned					
+5	end	box	6	-0.6	outside, before the door	10 to us	not there yet					
+5	end	bag	0.6	0.1	table, right		full					
+5	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+5	end	leaves			not to be seen		not mentioned					
+5	end	light					lamp, rain at the window					
+6	start	Voltkit	0	0	table	us	stands	both hang	stars, on Pyranda	bored		
+6	start	Pyranda	1	0	rug, right of the table	us	stands	one at the bag	away	guilty		
+6	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+6	start	Shadopus					not there, not mentioned					
+6	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+6	start	bag	0.6	0.1	table, right		full					
+6	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+6	start	leaves			not to be seen		not mentioned					
+6	start	light					lamp, rain at the window					
+6	end	Voltkit	0	0	table	us	stands	both hang	stars, narrow, on Pyranda	knows	eyes,mood	lids go down 2
+6	end	Pyranda	1	0	rug, right of the table	us	stands	one at the bag	away	guilty		
+6	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+6	end	Shadopus					not there, not mentioned					
+6	end	box	6	-0.6	outside, before the door	10 to us	not there yet					
+6	end	bag	0.6	0.1	table, right		full					
+6	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+6	end	leaves			not to be seen		not mentioned					
+6	end	light					lamp, rain at the window					
+7a	start	Voltkit	0	0	table	us	stands	both hang	stars, narrow, on Pyranda	knows		
+7a	start	Pyranda	1	0	rug, right of the table	us	stands	one at the bag	away	guilty		
+7a	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+7a	start	Shadopus					not there, not mentioned					
+7a	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+7a	start	bag	0.6	0.1	table, right		full					
+7a	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+7a	start	leaves			not to be seen		not mentioned					
+7a	start	light					lamp, rain at the window					
+7a	end	Voltkit	0	0	table	us	stands	both hang	stars, narrow, on Pyranda	knows		
+7a	end	Pyranda	0.65	-0.2	behind the table	us	crouches behind the bag	both behind the bag	over the bag	very guilty	x,y,on,pose,paws,eyes,mood	sinks behind the bag 0.3 to 0.9
+7a	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+7a	end	Shadopus					not there, not mentioned					
+7a	end	box	6	-0.6	outside, before the door	10 to us	not there yet					
+7a	end	bag	0.6	0.1	table, right		full					
+7a	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+7a	end	leaves			not to be seen		not mentioned					
+7a	end	light					lamp, rain at the window					
+7	start	Voltkit	0	0	table	us	stands	both hang	stars, narrow, on Pyranda	knows		
+7	start	Pyranda	0.65	-0.2	behind the table	us	crouches behind the bag	both behind the bag	over the bag	very guilty		
+7	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+7	start	Shadopus					not there, not mentioned					
+7	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+7	start	bag	0.6	0.1	table, right		full					
+7	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+7	start	leaves			not to be seen		not mentioned					
+7	start	light					lamp, rain at the window					
+7	end	Voltkit	0	0	table	us	stands	both hang	stars, narrow, on Pyranda	knows		
+7	end	Pyranda	0.65	-0.2	behind the table	us	crouches behind the bag	one holds out a chestnut	over the bag	very guilty	paws	up comes a chestnut, held out beside the bag 0 to 0.3
+7	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+7	end	Shadopus					not there, not mentioned					
+7	end	box	6	-0.6	outside, before the door	10 to us	not there yet					
+7	end	bag	0.6	0.1	table, right		full					
+7	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+7	end	leaves			not to be seen		not mentioned					
+7	end	light					lamp, rain at the window					
+8	start	Voltkit	0	0	table	us	stands	both hang	stars, narrow, on Pyranda	knows		
+8	start	Pyranda	0.65	-0.2	behind the table	us	crouches behind the bag	one holds out a chestnut	over the bag	very guilty		
+8	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+8	start	Shadopus					not there, not mentioned					
+8	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+8	start	bag	0.6	0.1	table, right		full					
+8	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+8	start	leaves			not to be seen		not mentioned					
+8	start	light					lamp, rain at the window					
+8	end	Voltkit	0	0	table	us	stands	both hang	stars, wide, on the door	mouth open	eyes,mood	heard: KNOCK 0.3
+8	end	Pyranda	0.9	-0.2	behind the table	us	crouches behind the bag	both on the edge of the table	on the door	afraid	x,paws,eyes,mood	the same; the chestnut drops back into the bag
+8	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+8	end	Shadopus					not there, not mentioned					
+8	end	box	6	-0.6	outside, before the door	10 to us	not there yet					
+8	end	bag	0.6	0.1	table, right		full					
+8	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+8	end	leaves			not to be seen		not mentioned					
+8	end	light					lamp, rain at the window					
+9	start	Voltkit	0	0	table	us	stands	both hang	stars, wide, on the door	mouth open		
+9	start	Pyranda	0.9	-0.2	behind the table	us	crouches behind the bag	both on the edge of the table	on the door	afraid		
+9	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+9	start	Shadopus					not there, not mentioned					
+9	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+9	start	bag	0.6	0.1	table, right		full					
+9	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+9	start	leaves			not to be seen		not mentioned					
+9	start	light					lamp, rain at the window					
+9	end	Voltkit	0	0	table	us	stands	both hang	stars, wide, on the door	mouth open		
+9	end	Pyranda	0.95	-0.3	behind the table	us	only one ear over the edge	both on the edge of the table	not seen	afraid	x,y,pose,eyes	goes down behind the table 1 to 2
+9	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+9	end	Shadopus					not there, not mentioned					
+9	end	box	6	-0.6	outside, before the door	10 to us	not there yet					
+9	end	bag	0.6	0.1	table, right		full					
+9	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+9	end	leaves			not to be seen		not mentioned					
+9	end	light					lamp, rain at the window					
+10	start	Voltkit	0	0	table	us	stands	both hang	stars, wide, on the door	mouth open		
+10	start	Pyranda	0.95	-0.3	behind the table	us	only one ear over the edge	both on the edge of the table	not seen	afraid		
+10	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+10	start	Shadopus					not there, not mentioned					
+10	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+10	start	bag	0.6	0.1	table, right		full					
+10	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+10	start	leaves			not to be seen		not mentioned					
+10	start	light					lamp, rain at the window					
+10	end	Voltkit	4.6	0.6	floor, on its way to the door	us	glides	both hang	stars, on the door	curious	x,y,on,pose,eyes,mood	NEW: heard over the wind: small quick feet off the table
+10	end	Pyranda	0.95	-0.3	behind the table	us	only one ear over the edge	both on the edge of the table	not seen	afraid		
+10	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+10	end	Shadopus					not there, not mentioned					
+10	end	box	6	-0.6	outside, before the door	10 to us	not there yet					
+10	end	bag	0.6	0.1	table, right		full					
+10	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+10	end	leaves			not to be seen		not mentioned					
+10	end	light					lamp, rain at the window					
+11	start	Voltkit	4.6	0.6	floor, on its way to the door	us	glides	both hang	stars, on the door	curious		
+11	start	Pyranda	0.95	-0.3	behind the table	us	only one ear over the edge	both on the edge of the table	not seen	afraid		
+11	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+11	start	Shadopus					not there, not mentioned					
+11	start	box	6	-0.6	outside, before the door	10 to us	not there yet					
+11	start	bag	0.6	0.1	table, right		full					
+11	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+11	start	leaves			not to be seen		not mentioned					
+11	start	light					lamp, rain at the window					
+11	end	Voltkit	6	-1	outside, behind the box	us	ducks behind the box	both behind the box	stars, on the door	delighted	x,y,on,pose,paws,mood	MEND, last 0.25: a yellow streak shoots over the threshold past the box, from the lower left, _zip_
+11	end	Pyranda	0.95	-0.3	behind the table	us	only one ear over the edge	both on the edge of the table	not seen	afraid		
+11	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+11	end	Shadopus					not there, not mentioned					
+11	end	box	6	-0.6	threshold	10 to us	not there yet				on	the creaking door shows it 1 to 2; far lightning 3.2
+11	end	bag	0.6	0.1	table, right		full					
+11	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+11	end	leaves			not to be seen		not mentioned					
+11	end	light					lamp, rain at the window					
+13	start	Voltkit	6	-1	outside, behind the box	us	ducks behind the box	both behind the box	stars, on the door	delighted		
+13	start	Pyranda	0.95	-0.3	behind the table	us	only one ear over the edge	both on the edge of the table	not seen	afraid		
+13	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+13	start	Shadopus					not there, not mentioned					
+13	start	box	6	-0.6	threshold	10 to us	not there yet					
+13	start	bag	0.6	0.1	table, right		full					
+13	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+13	start	leaves			not to be seen		not mentioned					
+13	start	light					lamp, rain at the window					
+13	end	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both out	stars, to us	delighted	pose,paws,eyes	springs up 0 to 0.25
+13	end	Pyranda	0.95	-0.3	behind the table	us	only one ear over the edge	both on the edge of the table	not seen	afraid		
+13	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+13	end	Shadopus					not there, not mentioned					
+13	end	box	6	-0.6	threshold	10 to us	not there yet					
+13	end	bag	0.6	0.1	table, right		full					
+13	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+13	end	leaves			not to be seen		not mentioned					
+13	end	light					lamp, rain at the window					
+14	start	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both out	stars, to us	delighted		
+14	start	Pyranda	0.95	-0.3	behind the table	us	only one ear over the edge	both on the edge of the table	not seen	afraid		
+14	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+14	start	Shadopus					not there, not mentioned					
+14	start	box	6	-0.6	threshold	10 to us	not there yet					
+14	start	bag	0.6	0.1	table, right		full					
+14	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+14	start	leaves			not to be seen		not mentioned					
+14	start	light					lamp, rain at the window					
+14	end	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	stars, on the label	delighted	paws,eyes	paws down onto the lid 1.5
+14	end	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both round the bag	on the label	worried	x,y,on,face,pose,paws,eyes,mood	stands there at the cut; MEND, last 0.3: one step back, to the right, out of the picture
+14	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+14	end	Shadopus					not there, not mentioned					
+14	end	box	6	-0.6	threshold	10 to us	not there yet					
+14	end	bag	7.3	0.2	Pyranda's paws		full				x,y,on	in its arms
+14	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+14	end	leaves			not to be seen		not mentioned					
+14	end	light					lamp, rain at the window					
+15	start	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	stars, on the label	delighted		
+15	start	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both round the bag	on the label	worried		
+15	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+15	start	Shadopus					not there, not mentioned					
+15	start	box	6	-0.6	threshold	10 to us	not there yet					
+15	start	bag	7.3	0.2	Pyranda's paws		full					
+15	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+15	start	leaves			not to be seen		not mentioned					
+15	start	light					lamp, rain at the window					
+15	end	Voltkit	6	-1	outside, behind the box	us, bends over	stands behind the box	both on the lid	stars, on the tag	reads	face,eyes,mood	in the picture
+15	end	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both round the bag	on the label	worried		
+15	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+15	end	Shadopus					not there, not mentioned					
+15	end	box	6	-0.6	threshold	10 to us	not there yet					
+15	end	bag	7.3	0.2	Pyranda's paws		full					
+15	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+15	end	leaves			not to be seen		not mentioned					
+15	end	light					lamp, rain at the window					
+16	start	Voltkit	6	-1	outside, behind the box	us, bends over	stands behind the box	both on the lid	stars, on the tag	reads		
+16	start	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both round the bag	on the label	worried		
+16	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+16	start	Shadopus					not there, not mentioned					
+16	start	box	6	-0.6	threshold	10 to us	not there yet					
+16	start	bag	7.3	0.2	Pyranda's paws		full					
+16	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+16	start	leaves			not to be seen		not mentioned					
+16	start	light					lamp, rain at the window					
+16	end	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	shut, smiling	very sure	face,eyes,mood	beams 2.8
+16	end	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both round the bag	on the label	worried		
+16	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+16	end	Shadopus					not there, not mentioned					
+16	end	box	6	-0.6	threshold	10 to us	not there yet					
+16	end	bag	7.5	0.3	floor, by Pyranda		full				x,y,on	NEW: heard, set down, a soft _tup_, over the last word
+16	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+16	end	leaves			not to be seen		not mentioned					
+16	end	light					lamp, rain at the window					
+17	start	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	shut, smiling	very sure		
+17	start	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both round the bag	on the label	worried		
+17	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+17	start	Shadopus					not there, not mentioned					
+17	start	box	6	-0.6	threshold	10 to us	not there yet					
+17	start	bag	7.5	0.3	floor, by Pyranda		full					
+17	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+17	start	leaves			not to be seen		not mentioned					
+17	start	light					lamp, rain at the window					
+17	end	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	stars, on us	mouth a line	eyes,mood	opens its eyes, looks at the 10 1.6
+17	end	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both at its chest	on the 10	worried	paws,eyes	MEND: leans in from the right 0 to 0.3, nose and paw at the 10; last 0.3 back again
+17	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+17	end	Shadopus					not there, not mentioned					
+17	end	box	6	-0.6	threshold	10 to us	not there yet					
+17	end	bag	7.5	0.3	floor, by Pyranda		full					
+17	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+17	end	leaves			not to be seen		not mentioned					
+17	end	light					lamp, rain at the window					
+18	start	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	stars, on us	mouth a line		
+18	start	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both at its chest	on the 10	worried		
+18	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+18	start	Shadopus					not there, not mentioned					
+18	start	box	6	-0.6	threshold	10 to us	not there yet					
+18	start	bag	7.5	0.3	floor, by Pyranda		full					
+18	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+18	start	leaves			not to be seen		not mentioned					
+18	start	light					lamp, rain at the window					
+18	end	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	without stars, on us	mouth a line	eyes	stars out 0.15, three dots 0.3 to 0.8
+18	end	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both at its chest	on the 10	worried		
+18	end	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+18	end	Shadopus					not there, not mentioned					
+18	end	box	6	-0.6	threshold	10 to us	not there yet					
+18	end	bag	7.5	0.3	floor, by Pyranda		full					
+18	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+18	end	leaves			not to be seen		not mentioned					
+18	end	light					lamp, rain at the window					
+19	start	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	without stars, on us	mouth a line		
+19	start	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both at its chest	on the 10	worried		
+19	start	Mossloth	-1	0	rug	right	sits	both hang	half open	calm		
+19	start	Shadopus					not there, not mentioned					
+19	start	box	6	-0.6	threshold	10 to us	not there yet					
+19	start	bag	7.5	0.3	floor, by Pyranda		full					
+19	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+19	start	leaves			not to be seen		not mentioned					
+19	start	light					lamp, rain at the window					
+19	end	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	without stars, on us	mouth a line		
+19	end	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both at its chest	on the 10	worried		
+19	end	Mossloth	5	0.4	floor, left of the door	right	stands	both hang	half open, on the box	calm	x,y,on,pose,eyes	stands there at the cut, last as always
+19	end	Shadopus					not there, not mentioned					
+19	end	box	6	-0.6	threshold	10 to us	not there yet					
+19	end	bag	7.5	0.3	floor, by Pyranda		full					
+19	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+19	end	leaves			not to be seen		not mentioned					
+19	end	light					lamp, rain at the window					
+20	start	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid	without stars, on us	mouth a line		
+20	start	Pyranda	7.4	0.1	floor, right of the door	left	stands back	both at its chest	on the 10	worried		
+20	start	Mossloth	5	0.4	floor, left of the door	right	stands	both hang	half open, on the box	calm		
+20	start	Shadopus					not there, not mentioned					
+20	start	box	6	-0.6	threshold	10 to us	not there yet					
+20	start	bag	7.5	0.3	floor, by Pyranda		full					
+20	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+20	start	leaves			not to be seen		not mentioned					
+20	start	light					lamp, rain at the window					
+20	end	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid, tips it	stars, on the others	plays it cool	paws,eyes,mood	stars come back 0.6; tips the box 2.4
+20	end	Pyranda	6.7	0.1	floor, right of the door	left	stands at the box	one at the box	on the 10	worried	x,pose,paws	comes back to the box 0 to 0.4
+20	end	Mossloth	5	0.4	floor, left of the door	right	stands	both hang	half open, on the box	calm		
+20	end	Shadopus					not there, not mentioned					
+20	end	box	6	-0.6	threshold	10 to us	10, lid shut, tipped				pose	tipped 2.4
+20	end	bag	7.5	0.3	floor, by Pyranda		full					
+20	end	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+20	end	leaves			not to be seen		not mentioned					
+20	end	light					lamp, rain at the window					
+20a	start	Voltkit	6	-1	outside, behind the box	us	stands behind the box	both on the lid, tips it	stars, on the others	plays it cool		
+20a	start	Pyranda	6.7	0.1	floor, right of the door	left	stands at the box	one at the box	on the 10	worried		
+20a	start	Mossloth	5	0.4	floor, left of the door	right	stands	both hang	half open, on the box	calm		
+20a	start	Shadopus					not there, not mentioned					
+20a	start	box	6	-0.6	threshold	10 to us	10, lid shut, tipped					
+20a	start	bag	7.5	0.3	floor, by Pyranda		full					
+20a	start	letters	1.7	-0.3	floor, by the wall		a tied stack, right of the box					
+20a	start	leaves			not to be seen		not mentioned					
+20a	start	light					lamp, rain at the window					
+20a	end	Voltkit	0	-0.4	behind the table	us	stands behind the box	both on the lid	stars, on Pyranda	calm	x,y,on,paws,eyes,mood	NAMED JUMP, the window: some time later that night. 
+20a	end	Pyranda	1.35	0.2	rug, right of the table	left	sits	both round the bag	on the box	afraid	x,y,on,pose,paws,eyes,mood	NAMED JUMP, the window: some time later that night. laughs 6.6; MEND, last 0.3: the laugh dies, it shrinks back a head's width
+20a	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on the box	calm	x,y,on,pose,paws	NAMED JUMP, the window: some time later that night. 
+20a	end	Shadopus					not there, not mentioned					
+20a	end	box	0	0	table	10 to us	10, lid shut				x,y,on,pose	NAMED JUMP, the window: some time later that night. 
+20a	end	bag	1.2	0.35	Pyranda's paws		full				x,y,on	NAMED JUMP, the window: some time later that night. 
+20a	end	letters	0.5	-0.1	table		a tied stack, right of the box				x,y,on	NAMED JUMP, the window: some time later that night. MEND: they lie on the table from here on
+20a	end	leaves			not to be seen		not mentioned					
+20a	end	light					lamp, rain				pose	NAMED JUMP, the window: some time later that night. 
+22	start	Voltkit	0	-0.4	behind the table	us	stands behind the box	both on the lid	stars, on Pyranda	calm		
+22	start	Pyranda	1.35	0.2	rug, right of the table	left	sits	both round the bag	on the box	afraid		
+22	start	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on the box	calm		
+22	start	Shadopus					not there, not mentioned					
+22	start	box	0	0	table	10 to us	10, lid shut					
+22	start	bag	1.2	0.35	Pyranda's paws		full					
+22	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+22	start	leaves			not to be seen		not mentioned					
+22	start	light					lamp, rain					
+22	end	Voltkit	0	-0.4	behind the table	us	stands behind the box	both on the lid	stars, narrow, on the box	listens	eyes,mood	ear bends to the lid 1.5
+22	end	Pyranda	1.35	0.2	rug, right of the table	left	sits	both round the bag	on the box	afraid		
+22	end	Mossloth	-1	0	rug	right	sits at the table	one on the table	half open, on the box	calm	paws	paw onto the table 0.8
+22	end	Shadopus					not there, not mentioned					
+22	end	box	0	0	table	10 to us	10, lid shut					
+22	end	bag	1.2	0.35	Pyranda's paws		full					
+22	end	letters	0.5	-0.1	table		a tied stack, right of the box					
+22	end	leaves			not to be seen		not mentioned					
+22	end	light					lamp, rain					
+23	start	Voltkit	0	-0.4	behind the table	us	stands behind the box	both on the lid	stars, narrow, on the box	listens		
+23	start	Pyranda	1.35	0.2	rug, right of the table	left	sits	both round the bag	on the box	afraid		
+23	start	Mossloth	-1	0	rug	right	sits at the table	one on the table	half open, on the box	calm		
+23	start	Shadopus					not there, not mentioned					
+23	start	box	0	0	table	10 to us	10, lid shut					
+23	start	bag	1.2	0.35	Pyranda's paws		full					
+23	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+23	start	leaves			not to be seen		not mentioned					
+23	start	light					lamp, rain					
+23	end	Voltkit	0.2	-0.4	air, upside down on the beam	us	hangs, fur on end	both on the beam	stars, wide, on the box	shocked	x,on,pose,paws,eyes,mood	in the dark the stars shoot up to the beam 2.2
+23	end	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	not seen	not seen	not seen	x,y,pose,paws,eyes,mood	in the dark its eye goes, then only the flame
+23	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on the box	calm	paws	blinks 4.2
+23	end	Shadopus					not there, not mentioned					
+23	end	box	0	0	table	10 to us	10, lid shut					KNOCK 0.9, jumps, lands hard
+23	end	bag	1.6	0.4	rug		tipped over				x,y,on,pose	MEND: lies tipped over beside the ball as the light comes, two chestnuts out
+23	end	letters	0.5	-0.1	table		a tied stack, right of the box					
+23	end	leaves			not to be seen		not mentioned					
+23	end	light					dark; the light of the tail				pose	lamp dies 1.1; the tail lights up 3.6
+26	start	Voltkit	0.2	-0.4	air, upside down on the beam	us	hangs, fur on end	both on the beam	stars, wide, on the box	shocked		
+26	start	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	not seen	not seen	not seen		
+26	start	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on the box	calm		
+26	start	Shadopus					not there, not mentioned					
+26	start	box	0	0	table	10 to us	10, lid shut					
+26	start	bag	1.6	0.4	rug		tipped over					
+26	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+26	start	leaves			not to be seen		not mentioned					
+26	start	light					dark; the light of the tail					
+26	end	Voltkit	0.2	-0.4	air, upside down on the beam	us	hangs, fur on end	both on the beam	stars, to us	shocked	eyes	in the picture
+26	end	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	not seen	not seen	not seen		
+26	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on the box	calm		
+26	end	Shadopus					not there, not mentioned					
+26	end	box	0	0	table	10 to us	10, lid shut					
+26	end	bag	1.6	0.4	rug		tipped over					
+26	end	letters	0.5	-0.1	table		a tied stack, right of the box					
+26	end	leaves			not to be seen		not mentioned					
+26	end	light					dark; the light of the tail					
+27	start	Voltkit	0.2	-0.4	air, upside down on the beam	us	hangs, fur on end	both on the beam	stars, to us	shocked		
+27	start	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	not seen	not seen	not seen		
+27	start	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on the box	calm		
+27	start	Shadopus					not there, not mentioned					
+27	start	box	0	0	table	10 to us	10, lid shut					
+27	start	bag	1.6	0.4	rug		tipped over					
+27	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+27	start	leaves			not to be seen		not mentioned					
+27	start	light					dark; the light of the tail					
+27	end	Voltkit	0.2	-0.4	air, upside down on the beam	us	hangs, fur on end	both on the beam	stars, to us	shocked		
+27	end	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	not seen	one, on the box	uneasy	eyes,mood	an eye looks out of the tail 3
+27	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content	eyes,mood	raps twice 1.6
+27	end	Shadopus					not there, not mentioned					
+27	end	box	0	0	table	10 to us	10, lid shut					two small hops 2.9, 3.4
+27	end	bag	1.6	0.4	rug		tipped over					
+27	end	letters	0.5	-0.1	table		a tied stack, right of the box					
+27	end	leaves			not to be seen		not mentioned					
+27	end	light					dark; the light of the tail					
+29	start	Voltkit	0.2	-0.4	air, upside down on the beam	us	hangs, fur on end	both on the beam	stars, to us	shocked		
+29	start	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	not seen	one, on the box	uneasy		
+29	start	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+29	start	Shadopus					not there, not mentioned					
+29	start	box	0	0	table	10 to us	10, lid shut					
+29	start	bag	1.6	0.4	rug		tipped over					
+29	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+29	start	leaves			not to be seen		not mentioned					
+29	start	light					dark; the light of the tail					
+29	end	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, on us	innocent	x,y,on,face,pose,paws,eyes,mood	MEND: heard 0 to 0.5: claws along the beam, a soft _fump_ on paper: it has jumped down
+29	end	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	one out of the tail	one, on the box	uneasy	paws	a paw pushes a chestnut along the table toward the box 0.3 to 1.5
+29	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+29	end	Shadopus					not there, not mentioned					
+29	end	box	0	0	table	10 to us	10, lid shut					
+29	end	bag	1.6	0.4	rug		tipped over					
+29	end	letters	0.5	-0.1	table		a tied stack, right of the box					
+29	end	leaves			not to be seen		not mentioned					
+29	end	light					dark; the light of the tail					
+30	start	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, on us	innocent		
+30	start	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	one out of the tail	one, on the box	uneasy		
+30	start	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+30	start	Shadopus					not there, not mentioned					
+30	start	box	0	0	table	10 to us	10, lid shut					
+30	start	bag	1.6	0.4	rug		tipped over					
+30	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+30	start	leaves			not to be seen		not mentioned					
+30	start	light					dark; the light of the tail					
+30	end	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, away	innocent	eyes	in the picture
+30	end	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	one out of the tail	one, on the box	uneasy		
+30	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+30	end	Shadopus					not there, not mentioned					
+30	end	box	0	0	table	10 to us	10, lid shut					
+30	end	bag	1.6	0.4	rug		tipped over					
+30	end	letters	0.5	-0.1	table		a tied stack, right of the box					
+30	end	leaves			not to be seen		not mentioned					
+30	end	light					dark; the light of the tail					
+31	start	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, away	innocent		
+31	start	Pyranda	1.1	0.1	rug, right of the table	left	a ball of tail	one out of the tail	one, on the box	uneasy		
+31	start	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+31	start	Shadopus					not there, not mentioned					
+31	start	box	0	0	table	10 to us	10, lid shut					
+31	start	bag	1.6	0.4	rug		tipped over					
+31	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+31	start	leaves			not to be seen		not mentioned					
+31	start	light					dark; the light of the tail					
+31	end	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, away	innocent		
+31	end	Pyranda	1.1	0.1	rug, right of the table	left	sits, tail round it	both in its lap	on Voltkit	dry	pose,paws,eyes,mood	MEND: unrolls 0 to 0.3, _foof_, then the line
+31	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+31	end	Shadopus					not there, not mentioned					
+31	end	box	0	0	table	10 to us	10, lid shut					
+31	end	bag	1.6	0.4	rug		tipped over					
+31	end	letters	0.5	-0.1	table		a tied stack, right of the box					
+31	end	leaves			not to be seen		not mentioned					
+31	end	light					dark; the light of the tail					
+32	start	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, away	innocent		
+32	start	Pyranda	1.1	0.1	rug, right of the table	left	sits, tail round it	both in its lap	on Voltkit	dry		
+32	start	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+32	start	Shadopus					not there, not mentioned					
+32	start	box	0	0	table	10 to us	10, lid shut					
+32	start	bag	1.6	0.4	rug		tipped over					
+32	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+32	start	leaves			not to be seen		not mentioned					
+32	start	light					dark; the light of the tail					
+32	end	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, on us	innocent	eyes	only the eyes: left, right, us
+32	end	Pyranda	1.1	0.1	rug, right of the table	left	sits, tail round it	both in its lap	on Voltkit	dry		
+32	end	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+32	end	Shadopus					not there, not mentioned					
+32	end	box	0	0	table	10 to us	10, lid shut					
+32	end	bag	1.6	0.4	rug		tipped over					
+32	end	letters	0.5	-0.1	table		a tied stack, right of the box					
+32	end	leaves			not to be seen		not mentioned					
+32	end	light					dark; the light of the tail					
+32a	start	Voltkit	0.5	-0.1	table, on the letters	us, bent left	ear on the lid, fur on end	one on the lid, one hangs	stars, on us	innocent		
+32a	start	Pyranda	1.1	0.1	rug, right of the table	left	sits, tail round it	both in its lap	on Voltkit	dry		
+32a	start	Mossloth	-1	0	rug	right	sits at the table	both on the edge	half open, on us	content		
+32a	start	Shadopus					not there, not mentioned					
+32a	start	box	0	0	table	10 to us	10, lid shut					
+32a	start	bag	1.6	0.4	rug		tipped over					
+32a	start	letters	0.5	-0.1	table		a tied stack, right of the box					
+32a	start	leaves			not to be seen		not mentioned					
+32a	start	light					dark; the light of the tail					
+32a	end	Voltkit	12.1	0.1	yard	right	glides	one out ahead	shut, smiling	cheerful	x,y,on,face,pose,paws,eyes,mood	NAMED JUMP, the drop: the next morning. 
+32a	end	Pyranda	11.6	0.1	yard	right	walks	both round the bag	on the box	worried	x,on,face,pose,paws,eyes,mood	NAMED JUMP, the drop: the next morning. 
+32a	end	Mossloth	12.6	0	yard, one step ahead	right	stands	both hang	half open, ahead	determined	x,on,pose,paws,eyes,mood	NAMED JUMP, the drop: the next morning. 
+32a	end	Shadopus					not there, not mentioned					
+32a	end	box	12.1	0.1	Voltkit's head	10 ahead	10, lid shut				x,y,on,face	NAMED JUMP, the drop: the next morning. 
+32a	end	bag	11.6	0.2	Pyranda's paws		full				x,y,on,pose	NAMED JUMP, the drop: the next morning. 
+32a	end	letters	0.5	-0.1			stay at home				on,pose	NAMED JUMP, the drop: the next morning. 
+32a	end	leaves			not to be seen		not mentioned					
+32a	end	light					day				pose	NAMED JUMP, the drop: the next morning. 
+33a	start	Voltkit	12.1	0.1	yard	right	glides	one out ahead	shut, smiling	cheerful		
+33a	start	Pyranda	11.6	0.1	yard	right	walks	both round the bag	on the box	worried		
+33a	start	Mossloth	12.6	0	yard, one step ahead	right	stands	both hang	half open, ahead	determined		
+33a	start	Shadopus					not there, not mentioned					
+33a	start	box	12.1	0.1	Voltkit's head	10 ahead	10, lid shut					
+33a	start	bag	11.6	0.2	Pyranda's paws		full					
+33a	start	letters	0.5	-0.1			stay at home					
+33a	start	leaves			not to be seen		not mentioned					
+33a	start	light					day					
+33a	end	Voltkit	12.6	0.1	road	right	glides	one out ahead	shut, smiling	cheerful	x,on	further along the road: the camera has gone ahead, only a little time. 
+33a	end	Pyranda	12	0.1	road	right	walks	both round the bag	on the box	worried	x,on	further along the road: the camera has gone ahead, only a little time. 
+33a	end	Mossloth	13.42	0	road	right	stands	both hang	half open, ahead	determined	x,on	further along the road: the camera has gone ahead, only a little time. 
+33a	end	Shadopus					not there, not mentioned					
+33a	end	box	12.6	0.1	Voltkit's head	10 ahead	10, lid shut				x	further along the road: the camera has gone ahead, only a little time. 
+33a	end	bag	12	0.2	Pyranda's paws		full				x	further along the road: the camera has gone ahead, only a little time. 
+33a	end	letters	0.5	-0.1			stay at home					
+33a	end	leaves			not to be seen		not mentioned					
+33a	end	light					day					
+33	start	Voltkit	12.6	0.1	road	right	glides	one out ahead	shut, smiling	cheerful		
+33	start	Pyranda	12	0.1	road	right	walks	both round the bag	on the box	worried		
+33	start	Mossloth	13.42	0	road	right	stands	both hang	half open, ahead	determined		
+33	start	Shadopus					not there, not mentioned					
+33	start	box	12.6	0.1	Voltkit's head	10 ahead	10, lid shut					
+33	start	bag	12	0.2	Pyranda's paws		full					
+33	start	letters	0.5	-0.1			stay at home					
+33	start	leaves			not to be seen		not mentioned					
+33	start	light					day					
+33	end	Voltkit	15.6	0.1	road	right	glides	one out ahead	shut, smiling	cheerful	x	shoots past in front of it 1.8 to 2.4
+33	end	Pyranda	14.6	0.1	road	right	walks	both round the bag	on the box	worried	x	off the left edge, follows
+33	end	Mossloth	13.7	0	road	right	stands	both hang	half open, ahead	content	x,mood	one step 0.3 to 1.4
+33	end	Shadopus					not there, not mentioned					
+33	end	box	15.6	0.1	Voltkit's head	10 ahead	10, lid shut				x	with it
+33	end	bag	14.6	0.2	Pyranda's paws		full				x	in the picture
+33	end	letters	0.5	-0.1			stay at home					
+33	end	leaves			not to be seen		not mentioned					
+33	end	light					day					
+34	start	Voltkit	15.6	0.1	road	right	glides	one out ahead	shut, smiling	cheerful		
+34	start	Pyranda	14.6	0.1	road	right	walks	both round the bag	on the box	worried		
+34	start	Mossloth	13.7	0	road	right	stands	both hang	half open, ahead	content		
+34	start	Shadopus					not there, not mentioned					
+34	start	box	15.6	0.1	Voltkit's head	10 ahead	10, lid shut					
+34	start	bag	14.6	0.2	Pyranda's paws		full					
+34	start	letters	0.5	-0.1			stay at home					
+34	start	leaves			not to be seen		not mentioned					
+34	start	light					day					
+34	end	Voltkit	18.6	0.1	road	right	glides	one out ahead	shut, smiling	cheerful	x	glides
+34	end	Pyranda	17.8	0.1	road	right	walks	both round the bag	on the box	worried	x	runs after it, in at the start of 35
+34	end	Mossloth	13.7	0	road	right	stands	both hang	half open, ahead	content		
+34	end	Shadopus					not there, not mentioned					
+34	end	box	18.6	0.1	Voltkit's head	10 ahead	10, lid shut				x	in the picture
+34	end	bag	17.8	0.2	Pyranda's paws		full				x	in the picture
+34	end	letters	0.5	-0.1			stay at home					
+34	end	leaves			not to be seen		not mentioned					
+34	end	light					day					
+35	start	Voltkit	18.6	0.1	road	right	glides	one out ahead	shut, smiling	cheerful		
+35	start	Pyranda	17.8	0.1	road	right	walks	both round the bag	on the box	worried		
+35	start	Mossloth	13.7	0	road	right	stands	both hang	half open, ahead	content		
+35	start	Shadopus					not there, not mentioned					
+35	start	box	18.6	0.1	Voltkit's head	10 ahead	10, lid shut					
+35	start	bag	17.8	0.2	Pyranda's paws		full					
+35	start	letters	0.5	-0.1			stay at home					
+35	start	leaves			not to be seen		not mentioned					
+35	start	light					day					
+35	end	Voltkit	23.58	0.1	road, past the root	left	sits	both on its knees	stars, back along the road	alarmed	x,on,face,pose,paws,eyes,mood	backward, turns too late 3.6, toe under the root 4.2, over it, lands on its seat 5.1
+35	end	Pyranda	21.4	0.1	road	left	stands	both round the bag	back along the road	afraid	x,face,pose,eyes,mood	stops 4.2, looks after the box
+35	end	Mossloth	13.7	0	road	right	stands	both hang	half open, ahead	content		
+35	end	Shadopus					not there, not mentioned					
+35	end	box	17	0	air, high	10 ahead	10, lid shut, turning				x,y,on,pose	thrown back 4.4, up and out to the left 5.2
+35	end	bag	21.4	0.2	Pyranda's paws		full				x	in the picture
+35	end	letters	0.5	-0.1			stay at home					
+35	end	leaves			not to be seen		not mentioned					
+35	end	light					day					
+39	start	Voltkit	23.58	0.1	road, past the root	left	sits	both on its knees	stars, back along the road	alarmed		
+39	start	Pyranda	21.4	0.1	road	left	stands	both round the bag	back along the road	afraid		
+39	start	Mossloth	13.7	0	road	right	stands	both hang	half open, ahead	content		
+39	start	Shadopus					not there, not mentioned					
+39	start	box	17	0	air, high	10 ahead	10, lid shut, turning					
+39	start	bag	21.4	0.2	Pyranda's paws		full					
+39	start	letters	0.5	-0.1			stay at home					
+39	start	leaves			not to be seen		not mentioned					
+39	start	light					day					
+39	end	Voltkit	11.8	-0.2	road	us	kneels behind the box	both round the box	stars, on the box	sorry	x,y,on,face,pose,paws,eyes,mood	comes from the right 5.1, behind Mossloth, behind the box
+39	end	Pyranda	10.9	0.1	road	right	sits by the box	both out, not touching	on the box	worried	x,face,pose,paws,eyes,mood	comes running from the right 4.6, past behind it
+39	end	Mossloth	13.7	0	road	right	stands	both hang	half open	content	eyes	paw up 0.6, down 4.2
+39	end	Shadopus					not there, not mentioned					
+39	end	box	11.8	0	road	10 to us	10, lid shut				x,on,face,pose	falls 0; round clock 0.8; lands behind it 3.4; the lid lifts a crack, shuts 4.2; MEND, last 0.4: Voltkit drags it half a step back, _krrt_
+39	end	bag	10.7	0.3	road		full				x,y,on	set down before it 5.8
+39	end	letters	0.5	-0.1			stay at home					
+39	end	leaves			Mossloth's back		two, in the moss				on,pose	two leaves come over from the lid to its back 3.4 to 4.3. Nobody mentions it
+39	end	light					day					
+42	start	Voltkit	11.8	-0.2	road	us	kneels behind the box	both round the box	stars, on the box	sorry		
+42	start	Pyranda	10.9	0.1	road	right	sits by the box	both out, not touching	on the box	worried		
+42	start	Mossloth	13.7	0	road	right	stands	both hang	half open	content		
+42	start	Shadopus					not there, not mentioned					
+42	start	box	11.8	0	road	10 to us	10, lid shut					
+42	start	bag	10.7	0.3	road		full					
+42	start	letters	0.5	-0.1			stay at home					
+42	start	leaves			Mossloth's back		two, in the moss					
+42	start	light					day					
+42	end	Voltkit	11.8	-0.2	road	us	kneels behind the box	both round the box	shut	listens	eyes,mood	ear on the lid, listens 3.8
+42	end	Pyranda	10.9	0.1	road	right	sits by the box	both out, not touching	on the box	relieved	mood	breathes out 5
+42	end	Mossloth	13.7	0	road	right	stands	both hang	half open	content		
+42	end	Shadopus					not there, not mentioned					
+42	end	box	11.8	0	road	10 to us	10, lid shut					knocks 4.6
+42	end	bag	10.7	0.3	road		full					
+42	end	letters	0.5	-0.1			stay at home					
+42	end	leaves			Mossloth's back		two, in the moss					
+42	end	light					day					
+44	start	Voltkit	11.8	-0.2	road	us	kneels behind the box	both round the box	shut	listens		
+44	start	Pyranda	10.9	0.1	road	right	sits by the box	both out, not touching	on the box	relieved		
+44	start	Mossloth	13.7	0	road	right	stands	both hang	half open	content		
+44	start	Shadopus					not there, not mentioned					
+44	start	box	11.8	0	road	10 to us	10, lid shut					
+44	start	bag	10.7	0.3	road		full					
+44	start	letters	0.5	-0.1			stay at home					
+44	start	leaves			Mossloth's back		two, in the moss					
+44	start	light					day					
+44	end	Voltkit	11.8	-0.2	road	us	kneels behind the box	both on the lid	shut, smiling	proud	eyes,paws,mood	in the picture
+44	end	Pyranda	10.9	0.1	road	right	sits by the box	both out, not touching	on the box	relieved		
+44	end	Mossloth	13.7	0	road	right	stands	both hang	half open	content		
+44	end	Shadopus					not there, not mentioned					
+44	end	box	11.8	0	road	10 to us	10, lid shut					
+44	end	bag	10.7	0.3	road		full					
+44	end	letters	0.5	-0.1			stay at home					
+44	end	leaves			Mossloth's back		two, in the moss					
+44	end	light					day					
+45	start	Voltkit	11.8	-0.2	road	us	kneels behind the box	both on the lid	shut, smiling	proud		
+45	start	Pyranda	10.9	0.1	road	right	sits by the box	both out, not touching	on the box	relieved		
+45	start	Mossloth	13.7	0	road	right	stands	both hang	half open	content		
+45	start	Shadopus					not there, not mentioned					
+45	start	box	11.8	0	road	10 to us	10, lid shut					
+45	start	bag	10.7	0.3	road		full					
+45	start	letters	0.5	-0.1			stay at home					
+45	start	leaves			Mossloth's back		two, in the moss					
+45	start	light					day					
+45	end	Voltkit	28	0	bridge	right	stands	one out	shut, smiling	cheerful	x,y,on,face,pose,paws,mood	NAMED JUMP: dusk, another place, on a bridge; a whole day for one step. 
+45	end	Pyranda	28.9	0	bridge	right	stands	both round the bag	back at the two	mild	x,y,on,pose,paws,eyes,mood	NAMED JUMP: dusk, another place, on a bridge; a whole day for one step. 
+45	end	Mossloth	27.2	0	bridge	right	stands	both hang	half open	worn out	x,on,mood	NAMED JUMP: dusk, another place, on a bridge; a whole day for one step. foot up 0.4, down 1.4
+45	end	Shadopus					not there, not mentioned					
+45	end	box	28	0	Voltkit's head	10 ahead	10, lid shut				x,on,face	NAMED JUMP: dusk, another place, on a bridge; a whole day for one step. 
+45	end	bag	28.9	0.1	Pyranda's paws		full				x,y,on	NAMED JUMP: dusk, another place, on a bridge; a whole day for one step. 
+45	end	letters	0.5	-0.1			stay at home					
+45	end	leaves			Mossloth's back		two, in the moss					
+45	end	light					sunset				pose	NAMED JUMP: dusk, another place, on a bridge; a whole day for one step. 
+47	start	Voltkit	28	0	bridge	right	stands	one out	shut, smiling	cheerful		
+47	start	Pyranda	28.9	0	bridge	right	stands	both round the bag	back at the two	mild		
+47	start	Mossloth	27.2	0	bridge	right	stands	both hang	half open	worn out		
+47	start	Shadopus					not there, not mentioned					
+47	start	box	28	0	Voltkit's head	10 ahead	10, lid shut					
+47	start	bag	28.9	0.1	Pyranda's paws		full					
+47	start	letters	0.5	-0.1			stay at home					
+47	start	leaves			Mossloth's back		two, in the moss					
+47	start	light					sunset					
+47	end	Voltkit	45.24	-0.2	road	right	lies, asleep	both under its chin	shut	asleep	x,y,on,pose,paws,eyes,mood	NAMED JUMP: night, past the bridge, by a stump. 
+47	end	Pyranda	46.58	-0.2	road	us	sits, asleep, tail round it	in the tail	shut	asleep	x,y,on,face,pose,paws,eyes,mood	NAMED JUMP: night, past the bridge, by a stump. 
+47	end	Mossloth	44.2	0	road	right	sits, asleep	both hang	shut	asleep	x,on,pose,eyes,mood	NAMED JUMP: night, past the bridge, by a stump. 
+47	end	Shadopus					not there, not mentioned					
+47	end	box	45.9	0.64	road	10 to us	10, lid shut				x,y,on,face	NAMED JUMP: night, past the bridge, by a stump. 
+47	end	bag	46.94	0.44	road		full				x,y,on	NAMED JUMP: night, past the bridge, by a stump. 
+47	end	letters	0.5	-0.1			stay at home					
+47	end	leaves			Mossloth's back		two, in the moss					
+47	end	light					black				pose	NAMED JUMP: night, past the bridge, by a stump. the flame burns down 2.9 to 3.7
+49a	start	Voltkit	45.24	-0.2	road	right	lies, asleep	both under its chin	shut	asleep		
+49a	start	Pyranda	46.58	-0.2	road	us	sits, asleep, tail round it	in the tail	shut	asleep		
+49a	start	Mossloth	44.2	0	road	right	sits, asleep	both hang	shut	asleep		
+49a	start	Shadopus					not there, not mentioned					
+49a	start	box	45.9	0.64	road	10 to us	10, lid shut					
+49a	start	bag	46.94	0.44	road		full					
+49a	start	letters	0.5	-0.1			stay at home					
+49a	start	leaves			Mossloth's back		two, in the moss					
+49a	start	light					black					
+49a	end	Voltkit	45.24	-0.2	road	right	lies, asleep	both under its chin	shut	asleep		
+49a	end	Pyranda	46.58	-0.2	road	us	stands	one holds out a chestnut	on Voltkit	puzzled	pose,paws,eyes,mood	NAMED JUMP, black: the next morning. it is up
+49a	end	Mossloth	44.2	0	road	right	sits, asleep	both hang	shut	asleep		
+49a	end	Shadopus					not there, not mentioned					
+49a	end	box	45.9	0.64	road	9 to us	9, lid shut				face,pose	NAMED JUMP, black: the next morning. nobody saw it
+49a	end	bag	46.94	0.44	road		full					
+49a	end	letters	0.5	-0.1			stay at home					
+49a	end	leaves			Mossloth's back		two, in the moss					
+49a	end	light					morning				pose	NAMED JUMP, black: the next morning. 
+49	start	Voltkit	45.24	-0.2	road	right	lies, asleep	both under its chin	shut	asleep		
+49	start	Pyranda	46.58	-0.2	road	us	stands	one holds out a chestnut	on Voltkit	puzzled		
+49	start	Mossloth	44.2	0	road	right	sits, asleep	both hang	shut	asleep		
+49	start	Shadopus					not there, not mentioned					
+49	start	box	45.9	0.64	road	9 to us	9, lid shut					
+49	start	bag	46.94	0.44	road		full					
+49	start	letters	0.5	-0.1			stay at home					
+49	start	leaves			Mossloth's back		two, in the moss					
+49	start	light					morning					
+49	end	Voltkit	45.24	-0.2	road	right	lies, asleep	both under its chin	one open, on Pyranda	sleepy	eyes,mood	sniffs, one eye opens 4.5, shut, open again 5.2
+49	end	Pyranda	46.58	-0.2	road	us	stands	one holds out a chestnut	on Voltkit	puzzled		to the 9 and back 3
+49	end	Mossloth	44.2	0	road	right	sits, asleep	both hang	shut	asleep		
+49	end	Shadopus					not there, not mentioned					
+49	end	box	45.9	0.64	road	9 to us	9, lid shut					
+49	end	bag	46.94	0.44	road		full					
+49	end	letters	0.5	-0.1			stay at home					
+49	end	leaves			Mossloth's back		two, in the moss					
+49	end	light					morning					
+51	start	Voltkit	45.24	-0.2	road	right	lies, asleep	both under its chin	one open, on Pyranda	sleepy		
+51	start	Pyranda	46.58	-0.2	road	us	stands	one holds out a chestnut	on Voltkit	puzzled		
+51	start	Mossloth	44.2	0	road	right	sits, asleep	both hang	shut	asleep		
+51	start	Shadopus					not there, not mentioned					
+51	start	box	45.9	0.64	road	9 to us	9, lid shut					
+51	start	bag	46.94	0.44	road		full					
+51	start	letters	0.5	-0.1			stay at home					
+51	start	leaves			Mossloth's back		two, in the moss					
+51	start	light					morning					
+51	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, wide, on the 9	mouth open	x,face,pose,paws,eyes,mood	MEND: the yellow at the upper left comes round and up 0 to 0.4: it sits up
+51	end	Pyranda	46.7	-0.2	road	us	sits	both on its knees	on the 9	mouth open	x,pose,paws,eyes,mood	MEND: its feet step in and it plumps down 0.2 to 0.6, _pumf_; the chestnut falls into the bag
+51	end	Mossloth	43.8	0	road	us	sits	both hang	half open	calm	x,face,pose,eyes,mood	off the left edge; wakes, turns, slowly
+51	end	Shadopus					not there, not mentioned					
+51	end	box	45.9	0.64	road	9 to us	9, lid shut					
+51	end	bag	46.94	0.44	road		full					
+51	end	letters	0.5	-0.1			stay at home					
+51	end	leaves			Mossloth's back		two, in the moss					
+51	end	light					morning					
+52	start	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, wide, on the 9	mouth open		
+52	start	Pyranda	46.7	-0.2	road	us	sits	both on its knees	on the 9	mouth open		
+52	start	Mossloth	43.8	0	road	us	sits	both hang	half open	calm		
+52	start	Shadopus					not there, not mentioned					
+52	start	box	45.9	0.64	road	9 to us	9, lid shut					
+52	start	bag	46.94	0.44	road		full					
+52	start	letters	0.5	-0.1			stay at home					
+52	start	leaves			Mossloth's back		two, in the moss					
+52	start	light					morning					
+52	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on Pyranda	mouth open	eyes	paws up 0.4, down 1.2
+52	end	Pyranda	46.7	-0.2	road	us	sits	both up	on Voltkit	rattled	paws,eyes,mood	looks at it 1, paws up 1.6
+52	end	Mossloth	43.8	0	road	us	sits	both hang	half open	calm		
+52	end	Shadopus					not there, not mentioned					
+52	end	box	45.9	0.64	road	9 to us	9, lid shut					
+52	end	bag	46.94	0.44	road		full					
+52	end	letters	0.5	-0.1			stay at home					
+52	end	leaves			Mossloth's back		two, in the moss					
+52	end	light					morning					
+54	start	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on Pyranda	mouth open		
+54	start	Pyranda	46.7	-0.2	road	us	sits	both up	on Voltkit	rattled		
+54	start	Mossloth	43.8	0	road	us	sits	both hang	half open	calm		
+54	start	Shadopus					not there, not mentioned					
+54	start	box	45.9	0.64	road	9 to us	9, lid shut					
+54	start	bag	46.94	0.44	road		full					
+54	start	letters	0.5	-0.1			stay at home					
+54	start	leaves			Mossloth's back		two, in the moss					
+54	start	light					morning					
+54	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on Pyranda	mouth open		
+54	end	Pyranda	46.7	-0.2	road	us	sits	both up	on Voltkit	rattled		
+54	end	Mossloth	43.8	0	road	us	sits	both up, clean	half open, on us	calm	paws,eyes	one paw up 0.2, the other 0.7
+54	end	Shadopus					not there, not mentioned					
+54	end	box	45.9	0.64	road	9 to us	9, lid shut					
+54	end	bag	46.94	0.44	road		full					
+54	end	letters	0.5	-0.1			stay at home					
+54	end	leaves			Mossloth's back		two, in the moss					
+54	end	light					morning					
+54a	start	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on Pyranda	mouth open		
+54a	start	Pyranda	46.7	-0.2	road	us	sits	both up	on Voltkit	rattled		
+54a	start	Mossloth	43.8	0	road	us	sits	both up, clean	half open, on us	calm		
+54a	start	Shadopus					not there, not mentioned					
+54a	start	box	45.9	0.64	road	9 to us	9, lid shut					
+54a	start	bag	46.94	0.44	road		full					
+54a	start	letters	0.5	-0.1			stay at home					
+54a	start	leaves			Mossloth's back		two, in the moss					
+54a	start	light					morning					
+54a	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried	eyes,mood	looks at the box
+54a	end	Pyranda	46.7	-0.2	road	us	sits	both on its knees	on the box	afraid	paws,eyes,mood	paws down, the tail sinks
+54a	end	Mossloth	43.8	0	road	us	sits	both hang	half open, on us	calm	paws	paws down
+54a	end	Shadopus					not there, not mentioned					
+54a	end	box	45.9	0.64	road	9 to us	9, lid shut					
+54a	end	bag	46.94	0.44	road		full					
+54a	end	letters	0.5	-0.1			stay at home					
+54a	end	leaves			Mossloth's back		two, in the moss					
+54a	end	light					morning					
+55	start	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
+55	start	Pyranda	46.7	-0.2	road	us	sits	both on its knees	on the box	afraid		
+55	start	Mossloth	43.8	0	road	us	sits	both hang	half open, on us	calm		
+55	start	Shadopus					not there, not mentioned					
+55	start	box	45.9	0.64	road	9 to us	9, lid shut					
+55	start	bag	46.94	0.44	road		full					
+55	start	letters	0.5	-0.1			stay at home					
+55	start	leaves			Mossloth's back		two, in the moss					
+55	start	light					morning					
+55	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
+55	end	Pyranda	46.7	-0.2	road	us	sits	both in its lap	on us	afraid	eyes,paws	looks up 1.7
+55	end	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm	face,eyes,paws	off the picture, turns to the box
+55	end	Shadopus					not there, not mentioned					
+55	end	box	45.9	0.64	road	9 to us	9, lid shut					
+55	end	bag	46.94	0.44	road		full					
+55	end	letters	0.5	-0.1			stay at home					
+55	end	leaves			Mossloth's back		two, in the moss					
+55	end	light					morning					
+56	start	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
+56	start	Pyranda	46.7	-0.2	road	us	sits	both in its lap	on us	afraid		
+56	start	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm		
+56	start	Shadopus					not there, not mentioned					
+56	start	box	45.9	0.64	road	9 to us	9, lid shut					
+56	start	bag	46.94	0.44	road		full					
+56	start	letters	0.5	-0.1			stay at home					
+56	start	leaves			Mossloth's back		two, in the moss					
+56	start	light					morning					
+56	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
+56	end	Pyranda	46.7	-0.2	road	us	sits	both in its lap	on us	afraid		
+56	end	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm		
+56	end	Shadopus	46	0.9	air, on a branch near us	away from us, to them	hangs on the branch	eight arms round the branch	one, pink, half shut, on the box	calm	x,y,on,face,pose,paws,eyes,mood	ink on the branch 3.6, eye 4.6, one arm 5.5, seven more 7
+56	end	box	45.9	0.64	road	9 to us	9, lid shut					
+56	end	bag	46.94	0.44	road		full					
+56	end	letters	0.5	-0.1			stay at home					
+56	end	leaves			Mossloth's back		two, in the moss					
+56	end	light					day, in a cloud's shade				pose	a cloud's shade 2 to 4
+59	start	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
+59	start	Pyranda	46.7	-0.2	road	us	sits	both in its lap	on us	afraid		
+59	start	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm		
+59	start	Shadopus	46	0.9	air, on a branch near us	away from us, to them	hangs on the branch	eight arms round the branch	one, pink, half shut, on the box	calm		
+59	start	box	45.9	0.64	road	9 to us	9, lid shut					
+59	start	bag	46.94	0.44	road		full					
+59	start	letters	0.5	-0.1			stay at home					
+59	start	leaves			Mossloth's back		two, in the moss					
+59	start	light					day, in a cloud's shade					
+59	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
+59	end	Pyranda	46.7	-0.2	road	us	sits	both in its lap	on us	afraid		
+59	end	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm		
+59	end	Shadopus	46	0.9	air, on a branch near us	away from us, to them	hangs on the branch	eight arms round the branch	one, pink, half shut, on the box	calm		
+59	end	box	45.9	0.64	road	9 to us	9, lid shut					
+59	end	bag	46.94	0.44	road		full					
+59	end	letters	0.5	-0.1			stay at home					
+59	end	leaves			Mossloth's back		two, in the moss					
+59	end	light					day, in a cloud's shade					
+60	start	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
+60	start	Pyranda	46.7	-0.2	road	us	sits	both in its lap	on us	afraid		
+60	start	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm		
+60	start	Shadopus	46	0.9	air, on a branch near us	away from us, to them	hangs on the branch	eight arms round the branch	one, pink, half shut, on the box	calm		
+60	start	box	45.9	0.64	road	9 to us	9, lid shut					
+60	start	bag	46.94	0.44	road		full					
+60	start	letters	0.5	-0.1			stay at home					
+60	start	leaves			Mossloth's back		two, in the moss					
+60	start	light					day, in a cloud's shade					
+60	end	Voltkit	44.95	-0.2	road	us	sits	both on its knees	stars, on the box	worried		
+60	end	Pyranda	46.7	-0.2	road	us	sits	both in its lap	on us	afraid		
+60	end	Mossloth	43.8	0	road	right	sits	both in its lap	half open, on the box	calm		
+60	end	Shadopus	46	0.9	air, on a branch near us	away from us, to them	hangs on the branch	eight arms round the branch	one, pink, wide, on us	calm	eyes	along the three 0 to 1.8, then to us 2
+60	end	box	45.9	0.64	road	9 to us	9, lid shut					
+60	end	bag	46.94	0.44	road		full					
+60	end	letters	0.5	-0.1			stay at home					
+60	end	leaves			Mossloth's back		two, in the moss					
+60	end	light					day, in a cloud's shade					everything stands still from 2.3

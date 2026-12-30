@@ -1,6 +1,19 @@
 """What build.py has to know about each episode: its sources, its figures and what stands on its floor."""
 
 EPISODES = {
+    'ep1': {
+        'parts': ['ep1_shots.py'],
+        'timing': 'ep1-times.md',
+        'page': '../episode-1-picture-by-picture.md',
+        'figures': ['Voltkit', 'Pyranda', 'Mossloth', 'Shadopus'],
+        'map': {
+            'span': (-2, 48), 'middle': 165, 'down': 70,
+            'far_side': 'far side (-y)', 'near_side': 'our side (+y): the camera stands here',
+            'marks': [('table', -.55, -.3, .85, .25, '#d9c2a5'), ('threshold', 5.3, -.75, 6.9, -.4, '#6b7688'), ('root', 22.2, -.3, 22.7, .4, '#a98a68'), ('stump', 47.2, -.7, 47.7, -.35, '#a98a68')],
+            'who': {'Voltkit': ('#e0a800', -12), 'Pyranda': ('#a03a1c', 22), 'Mossloth': ('#7a8a4e', 22), 'Shadopus': ('#3a2a78', 22), 'box': ('#6b4423', 34), 'bag': ('#c08a4a', 34), 'letters': ('#8a8f9c', -24)},
+            'loose': ['bag', 'letters'],
+        },
+    },
     'ep2': {
         'parts': ['ep2_01_20.py', 'ep2_21_47.py', 'ep2_48_64.py'],
         'timing': '../episode-2-timing.md',
