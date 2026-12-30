@@ -5,7 +5,7 @@
  */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import type { FontUrls } from "../../../engine/fonts";
-import { hangingLegs } from "../../../engine/legs";
+import { hangingLegs, HIPS, type LegPose } from "../../../engine/legs";
 import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import type { Actor } from "../cast/roof-actors";
 import {
@@ -14,6 +14,7 @@ import {
   type CoilTail,
   type Stuck,
 } from "../props/coil-tail";
+import { pulledCloth, type PulledCloth } from "../props/pulled-cloth";
 import { createRoofThings, type RoofThings } from "../props/roof-things";
 import { facing } from "../roof/views";
 import { NEON_NIGHT } from "../roof/night";
@@ -65,7 +66,8 @@ const WORKS: CoilTail = {
   ],
   turns: 20,
 };
-/** The same, its outer half upright: a post behind somebody's back. */
+/** The same, its outer half upright: a post behind somebody's back, that bends
+ *  a little under them. */
 const WORKS_UPRIGHT: CoilTail = {
   spine: [
     [0, 0, 8],
@@ -73,11 +75,42 @@ const WORKS_UPRIGHT: CoilTail = {
     [-100, 2, 11.8],
     [-160, 2, 13],
     [-194, -28, 14],
-    [-200, -90, 14.6],
-    [-200, -160, 15],
-    [-204, -230, 15],
+    [-203, -90, 14.6],
+    [-210, -160, 15],
+    [-228, -228, 15],
   ],
   turns: 20,
+};
+/** Flat along it, stuck by its cloth and its bowl: what holds them is seen. */
+const FLAT_ON_IT = (metal: RoofThings["metal"]): Stuck[] => [
+  { art: metal.umbrella, along: 0.3, off: [0, -3], turn: 93 },
+];
+/** The back of its coat, drawn out to the tail. */
+const STUCK_AT: PulledCloth = {
+  from: [
+    { x: 9, up: 29 },
+    { x: 14, up: 15 },
+  ],
+  to: { x: 23, up: 25 },
+};
+/** Hanging by the coat's back: both legs down, apart, their toes drooping. */
+const DANGLES: readonly LegPose[] = ([true, false] as const).map(
+  (near): LegPose => ({
+    leg: near ? "legL" : "legR",
+    hip: { x: near ? 0 : 1 - HIPS.side, y: HIPS.up },
+    foot: { x: near ? 2 : -5.5, y: near ? 6 : 4 },
+    toes: -1,
+    sole: near ? -0.95 : -0.6,
+    near,
+  }),
+);
+/** One paw at the box's lower edge, the other on its side. */
+const CARRIES: Partial<Actor> = {
+  arms: [
+    { ...arm("armR", { upper: 56, fore: 62 }), layer: "over" },
+    { ...arm("armL", { upper: 66, fore: 104 }), layer: "over" },
+  ],
+  box: { x: -43, up: 16, view: { turn: 22, above: 5 } },
 };
 /** Near its root, small: the stripes stay to be seen. */
 const nearItsRoot = (metal: RoofThings["metal"]): Stuck[] => [
@@ -123,8 +156,12 @@ const PICTURES: Record<string, (metal: RoofThings["metal"]) => Actor[]> = {
   rests: () => [coilemur(RESTS, {})],
   curious: () => [coilemur(CURIOUS, { arms: both(FRONT.up) })],
   "works-upright": (metal) => [
-    coilemur(WORKS_UPRIGHT, { gaze: "left" }, nearItsRoot(metal)),
-    voltkit(AT.x - 200 * HEIGHTS - 0.23, 0.36, {}),
+    coilemur(WORKS_UPRIGHT, { gaze: "left" }, FLAT_ON_IT(metal)),
+    voltkit(AT.x - 207 * HEIGHTS - 0.21, 0.36, {
+      ...CARRIES,
+      legs: DANGLES,
+      before: [pulledCloth(STUCK_AT)],
+    }),
   ],
   "works-straight": (metal) => [
     coilemur(WORKS, { gaze: "left" }, nearItsRoot(metal)),
