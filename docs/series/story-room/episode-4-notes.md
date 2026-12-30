@@ -71,3 +71,21 @@ E2 and E6 belong to the last picture, which everybody will stop and search. They
 - **55: E4. 56: holds. 57: E2, B. 58: D. 59: holds. 60: E2, E6.**
 
 **The line** the camera must not cross is kept all through: shore left, lake right; 52 and 54 look from below, and nobody has to be told. **Words:** no face, number or box lies under y 1248 in any still.
+
+# The gate again, on the mended stills (`e3a2cb818`)
+
+December 30, 2026. Looked at the changed shots 21, 23, 25, 27, 28, 35 to 37, 39, 40, 46 to 51, 55 and 57 to 60, each with the line at y 1248; 23, 37, 40, 47, 55, 57 and 60 enlarged. Judged: pose, light, ice, size. **Not judged: who stands where;** ep 4 draws the new places next.
+
+**Pose, light and ice: open.** Everything asked for is there:
+
+- **A:** 21 and 23 begin just left of the box, no empty ice. **B:** the white ice lies down now, a cape that runs away into the haze; the floor is a floor in every shot from 35 on. **C:** 25 at 1.9 times is right, better than what I asked: Pyranda's jump is the largest thing in the scene. **D:** Pyranda is whole in 58.
+- **E1:** Voltkit hangs at the rope in 39. **E2:** white dust on the moss in 57, 57b, 57c, 59 and 60. **E3:** 47's brow goes up at the inner end: afraid. **E4:** 55, the mitts lie on the ice over the arm's tip. **E5:** 37 reads as pulling, not hugging; the rope tells it. **E6:** 60 is 58, a moment later.
+
+**The two questions**
+
+1. **60, the box turned: yes, keep it.** The 6 is free and readable, and the white moss right beside it, where it has to be. But then **58 and 59 turned by the same angle** (must): 57 turned, 58 and 59 straight, 60 turned is a box that moves by itself three times in the picture everybody searches.
+2. **23, the frost from the far end: yes, keep it.** It covers "to the last door" and creeps toward the 7: that is what one fears for.
+
+**One new, should: 47.** The box is turned there, and straight in 46 and 48: it turns and turns back while Pyranda leans over it. Straight, as its neighbors.
+
+**In the moving cut I look first at:** Voltkit's tail leaving in 28; flame and fin leaving in 31; Voltkit coming round in 57; the hat's way from the box to the head in 57, 57c, 57b.
