@@ -75,3 +75,44 @@ Looked at: the whole scene in strips of 4 to 10 pictures a second, 10's bag and 
 The others of the nine were not named to us.
 
 **Good, leave it:** 9's three dots and the foot in the air; the shadow that grows; 13 in 1.40 s, the tail last out from behind the cake; 13 to 14, the very same pose, only nearer.
+
+## Scene 1, round 2, `ffe686e2b`: no must left
+
+Only 1 and 7 looked at closely, the rest once through. 1: one track in the flour, on the right side. 7: the near arm is clean, no black line past it. The paw that reaches for the tail stays a "could". From us it can be locked, once the owner says yes.
+
+## Scene 2, round 2, `ffe686e2b`: no must left
+
+Times from here on are the clip's own. Strips of 5 to 10 pictures a second, faces, paws and tails enlarged. Not heard; the border to 15 not seen.
+
+| Shot | The five musts                                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------------------------- |
+| 8    | Pyranda whole to the last picture, ear and flame                                                                      |
+| 10   | Bag down 8.2 to 8.35, paw in paw 8.45, only then Mossloth comes: the paw pulls it                                     |
+| 11   | Voltkit's mouth short and flat, inner brows up                                                                        |
+| 12   | Paw in paw from the first picture through the turn to the last                                                        |
+| 14   | Shut, the mouth is straight. And the spoon now goes up at 17.9 and strikes on "LATE", then rests: that is better, too |
+
+**Tails:** Voltkit's and Pyranda's lie on the floor in 8, 10, 11 and 12, the shadow right under them, none floats. Cindrake's in 14 lies on the bench, tip up, its flame flickers.
+
+**Could, as before:** 14, 17.45 to 17.54: side to front in one picture. From us it can be locked, once the owner says yes.
+
+## Scene 5 (shots 27 to 31), round 1, `ffe686e2b`
+
+Looked at: the whole clip at 5 pictures a second, every action at 7 to 30, mouths, paws and edges enlarged. The sound only measured (how loud, when), not heard. The borders to 26 and 32 not seen.
+
+**Must, five:**
+
+- **27, from 1.2 to the end:** the camera goes to the sack, and the right edge cuts Voltkit: first its tail, then wing and ear. It has just done it, and its face tells it. Go back a little, so that sack and Voltkit are both whole.
+- **28, 2.9 to 3.5:** Voltkit stood well inside the picture, but its eyes come in from beyond the left edge, first one, then two. It looks as if somebody else came. The cause, as we read `spark.ts`: up to the white the wide camera counts (`seesBoth`), after it the near one. The eyes start where the head was swallowed, and slide to the right from there.
+- **29, 6.5 to 7.0:** the sneeze comes before its sound. The mouth is wide open from 6.53 to 6.68, when it is nearly quiet; the bang is from 6.83 to 7.0, and there the mouth is small and the eyes open again. `CHOO.from` about 0.3 later; Mossloth's leaves go along with it. And "CHOO!" stands there from 6.2: it should come with the bang. No puff of flour is seen, though one is in the sound: one from its nose at 6.85.
+- **29b, 9.35 to the end:** the right edge cuts the spoon, and Cindrake's tail and its flame. And from 9.75 its shut mouth smiles: the straight one, as in 14 now.
+- **30 and 31:** what the burst left behind is gone. In 27 the sack stands on the bench left of the box; from 30 on that place is empty, only a low ridge of flour. Two flaps of cloth and a heap belong there. And the drift that Cindrake sits in up to its belly at 9.95 isn't there at 9.98: leave it, with a hole in it.
+
+**Could:**
+
+- 29: Voltkit's tail stands still in the sneeze. It should jerk, the orb last, and come to rest.
+- 31: the tail hardly changes from 11.9 to 14.4. It pushes with all its might: let it tremble, and swing at each word.
+- 31: the brow is slanted down to the nose, so it looks angry. It asks for help: inner end up, at least on "Mossloth!".
+- 28, 3.6: the eyes shut as at a bump, with nothing there. If it bumps into Mossloth, Mossloth's eye opens in the same moment, not 0.4 later.
+
+**Good, leave it:** the bolt goes over Cindrake, one sees its whole way; Cindrake puts its head down just in time and never knows; the moment of silence as the sack swells; 28 has the nut on the floor, 29 only its dent and the prints, right to Mossloth, and nobody says a word; 29b, the flame first out of the drift; 30, the flour burns off in the leap; 31, round the front, a turn in the air, and both feet land behind the box.
