@@ -51,8 +51,10 @@ changed until it opens, or dropped.
 - Creative and gripping, never a list of skins or skills.
 - It works without sound. American English, words that stay long enough to be
   read twice, never over a face.
-- The real logo on the opening card; the end card as the standing standard has
-  it (TikTok's own cut: the logo only, no call to download).
+- The real logo, small over the first action, with no opening card before it
+  (owner, 30 December, for the council's Reels); the end card as the
+  standing standard has it (TikTok's own cut: the logo only, no call to
+  download).
 - No AI-made pictures, no actors, no borrowed songs or characters, no other
   game's name. No raid bosses until the owner says so.
 - No prizes, coin amounts or prices, and no word about versions or updates.
