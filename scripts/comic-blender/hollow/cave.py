@@ -131,8 +131,8 @@ def crystals(p, near):
         x, y, z = p.at(u, away)
         if near:
             kit.stand(cluster(seed, high), (x, y, z - 0.02), index=THING)
-        lamps.light((x, y - 0.35, z + high * 0.55), 26 * high, "#ffa93e", 0.25)
-        lamps.light((x, y + 0.45, z + high * 0.7), 20 * high, "#ff9a35", 0.25)
+        lamps.light((x, y - 0.35, z + high * 0.55), 11 * high, "#ffa93e", 0.25)
+        lamps.light((x, y + 0.45, z + high * 0.7), 9 * high, "#ff9a35", 0.25)
     for u, tall, seed in FAR:
         away = 13.4
         x, y, z = p.at(u, away)

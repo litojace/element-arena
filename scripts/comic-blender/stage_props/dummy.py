@@ -7,7 +7,7 @@ import model
 from kinds import THING
 from vale import props
 
-AWAY = 6.4
+AWAY = 7.7
 
 
 def face(s):

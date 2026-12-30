@@ -20,6 +20,13 @@ def tufts(spots, tall=0.10, seed=3):
     kit.stand(s.mesh(), (0, 0, 0), index=GRASS)
 
 
+def flat_foot(mesh, z=0.0):
+    """Cuts a round thing's underside flat, so that it stands on the ground."""
+    for v in mesh.vertices:
+        v.co.z = max(v.co.z, z)
+    return mesh
+
+
 def crack(s, points, wide):
     """A line down a stone: points on its face, widest in the middle."""
     n = len(points) - 1
