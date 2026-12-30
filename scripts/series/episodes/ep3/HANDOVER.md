@@ -63,6 +63,12 @@ Nobody has watched any at speed or on a phone.
 6. Join (175 s at most), the sound under it, then the gate in
    `../../HANDOVER.md`.
 
+7. Go through what the measuring desk found on 4685b3fa1d:
+   `docs/series/story-room/continuity/ep3-found.md` at ebfa775ab on
+   `claude/series-ep1-arms-1798453` (8 things there at once inside a shot, 19
+   cuts where somebody is far off or up from its seat, 23 empty spots). It is
+   read from the code, not the pictures: look at each before mending it.
+
 Known: 15 has part of Mossloth's face behind the door's frame.
 `tests/unit/series-sound-script.test.ts` fails here on episode 1's sound script,
 which is episode 1's to renew.
