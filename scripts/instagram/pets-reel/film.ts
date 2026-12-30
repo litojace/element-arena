@@ -14,9 +14,6 @@ import { makeGameLogo } from "../game-logo";
 import { makeEndCard } from "./endcard";
 import { GAGS, ORDER } from "./story";
 
-/** The story still's words: lowered from the top to below the fighters' feet. */
-const STORY_WORDS = 1040;
-
 export type Gag = {
   length: number;
   frame: (g: G, t: number, clean?: boolean) => void;
@@ -49,7 +46,7 @@ export async function makeFilm() {
         out.g.setTransform(1, 0, 0, 1, 0, 0);
         gag.frame(out.g, t - start, clean);
         // The end card over the last scene as it plays on.
-        if (story) endCard(out.g, 9, STORY_WORDS);
+        if (story) endCard(out.g, 9, true);
         else if (t >= gagsEnd)
           (clean ? logo : endCard)(out.g, t - gagsEnd - (clean ? 0.05 : 0));
         break;
