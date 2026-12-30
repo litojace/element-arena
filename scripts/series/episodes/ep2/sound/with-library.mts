@@ -1,7 +1,7 @@
 /**
  * Episode 2 with the library's music:
  *   npx tsx scripts/series/episodes/ep2/sound/with-library.mts <folder>
- * writes sound.wav and stem-music.wav, and checks what a mix must keep: music
+ * writes sound.wav and its stems, and checks what a mix must keep: music
  * 12 dB under every phrase, cuts on the beat, silence round the knocks.
  */
 import { mkdirSync } from "node:fs";
@@ -75,13 +75,14 @@ const whole = music.map((ear, side) =>
       v + stems.voice[side][i] + stems.sounds[side][i] + stems.beds[side][i],
   ),
 ) as unknown as Stereo;
-writeWav(join(folder, "stem-music.wav"), music);
+for (const [name, stem] of Object.entries({ ...stems, music }))
+  writeWav(join(folder, `stem-${name}.wav`), stem);
 writeWav(join(folder, "raw.wav"), whole);
 const out = join(folder, "sound.wav");
 finish(join(folder, "raw.wav"), out);
 
 const wrong: string[] = [];
-console.log("music beside each phrase, 300 to 3000 Hz (dB):");
+console.log("music beside each phrase, where it is nearest (dB):");
 console.log(sayBeside(beside));
 for (const { id, from, db, tooNear } of beside)
   if (tooNear)

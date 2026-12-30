@@ -2,14 +2,23 @@
  *  it is too near. The same for every episode with the library's music. */
 import type { Stretch } from "../engine/scene";
 import { stepBack, type Dip } from "./give-way";
-import { between, together, windows } from "./heard";
+import { between, onPhone, SPEECH, together, windows } from "./heard";
 import type { Stereo } from "./mix";
 
 /** How far the library steps back while somebody talks, in dB. */
 export const LIBRARY_GIVES_WAY = 6;
-/** Where words are understood (Hz), and how far under them music stays. */
-const WORDS = { from: 300, to: 3000 } as const,
-  UNDER_WORDS = -12,
+/** Where a word's tone lies, and where its consonants do on a phone (as
+ *  check-voices.mts hears them): how far under it music stays in each, in dB.
+ *  A tune as high as somebody talks can keep the first and drown the second. */
+const HEARD_IN = [
+  { track: (ear: Float32Array) => between(ear, 300, 3000), under: -12 },
+  {
+    track: (ear: Float32Array) => between(onPhone(ear), SPEECH.from, SPEECH.to),
+    under: -12,
+  },
+] as const;
+const /** The first one's distance, which the reports give. */
+  UNDER_WORDS = HEARD_IN[0].under,
   /** So much is taken off beyond what is missing. */
   SPARE_DB = 0.7,
   /** A word said very low gets no more than this: a deeper hole is heard. */
@@ -26,26 +35,32 @@ export interface BesidePhrase extends Phrase {
   tooNear: boolean;
 }
 
-const inWords = (it: Stereo): Stereo => [
-  between(it[0], WORDS.from, WORDS.to),
-  between(it[1], WORDS.from, WORDS.to),
-];
-
 /** Lowers `music` where a phrase needs it, and says where it is then. */
 export function keepUnderPhrases(
   music: Stereo,
   voice: Stereo,
   phrases: readonly Phrase[],
 ): BesidePhrase[] {
-  const said = inWords(voice),
-    beside = () => {
-      const played = inWords(music);
-      return phrases.map((it) => {
-        const loud = (track: Stereo) =>
-          together(windows(track, it.from, it.to));
-        return { ...it, db: loud(played) - loud(said) };
-      });
-    };
+  const bothEars = (it: Stereo, of: (ear: Float32Array) => Float32Array) =>
+    [of(it[0]), of(it[1])] as Stereo;
+  const heard = HEARD_IN.map(({ track, under }) => ({
+    ...{ track, under, said: bothEars(voice, track) },
+  }));
+  /** By how much the music is nearer than it may be, where that is most; as
+   *  a distance to the voice. */
+  const beside = () => {
+    const bands = heard.map((it) => ({
+      ...it,
+      played: bothEars(music, it.track),
+    }));
+    return phrases.map((it) => {
+      const loud = (track: Stereo) => together(windows(track, it.from, it.to));
+      const over = bands.map(
+        ({ played, said, under }) => loud(played) - loud(said) - under,
+      );
+      return { ...it, db: Math.max(...over) + UNDER_WORDS };
+    });
+  };
   const lower: Dip[] = beside()
       .filter(({ db }) => db > UNDER_WORDS)
       .map(({ from, to, db }) => ({
