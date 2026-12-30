@@ -532,7 +532,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.second": "秒",
   "raid.rites.seconds": "秒",
   "raid.rites.short.grounded":
-    "チェインライトニングはあなたで止まる。極性ミスも通常ダメージだけ。",
+    "チェインライトニングを止める。極性ミスも通常ダメージ。",
   "raid.rites.short.fireproof":
     "燃える床のダメージ−50%。かがり火は2倍の速さで灯せる。",
   "raid.rites.short.polished": "日光を運んでもやけどなし。リレー距離+1.2 m。",

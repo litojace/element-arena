@@ -538,7 +538,7 @@ const lines: Lines<typeof raidUi> = {
     "햇빛을 날라도 화상이 없어요. 릴레이 거리 +1.2 m.",
   "raid.rites.short.lucid": "꿈 거품에도 안 졸려요. 첫 룬이 늘 보여요.",
   "raid.rites.short.shelter":
-    "대시하면 부적을 남겨요. 근처 팀원은 3초간 받는 피해 25% 감소.",
+    "대시하면 부적이 남아요. 근처 팀원 3초간 피해 −25%.",
   "raid.rites.short.sharing": "에너지를 주우면 근처 팀원도 궁극기 게이지 +12.",
   "raid.rites.short.core": "열린 코어를 치면 피해 +8, 초당 한 번.",
   "raid.rites.short.rescue": "부활이 35% 빠르고 체력도 15% 더 돌아와요.",

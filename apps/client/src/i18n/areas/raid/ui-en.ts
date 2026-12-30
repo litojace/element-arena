@@ -592,7 +592,7 @@ export const raidUi = {
   "raid.rites.seconds": "seconds",
   // What each does, in one breath, for its card (raid-rite-cards.ts).
   "raid.rites.short.grounded":
-    "Chain Lightning stops with you. Wrong polarity: only normal damage.",
+    "Chain Lightning stops with you. Wrong polarity: normal damage.",
   "raid.rites.short.fireproof":
     "Fire patches: −50% damage. Light braziers twice as fast.",
   "raid.rites.short.polished":
@@ -600,7 +600,7 @@ export const raidUi = {
   "raid.rites.short.lucid":
     "Dream Bubbles don’t make you Drowsy. You see every first rune.",
   "raid.rites.short.shelter":
-    "Your dash leaves a ward: allies nearby take 25% less damage for 3 seconds.",
+    "Dash to ward allies nearby: 25% less damage for 3 s.",
   "raid.rites.short.sharing":
     "Pick up energy: allies nearby get +12 ultimate charge.",
   "raid.rites.short.core": "Hit the exposed core: +8 damage, once a second.",
