@@ -13,8 +13,13 @@ in `scripts/series/episodes/ep2/film/`:
 | The small draft             | `draft-cut.mts <out.mp4> <sound.wav> <folder>[@fps]…`    |
 | Film one scene              | `draw-cut.mts <folder> --fps 30 --scene 3`               |
 | Its cuts, from shot to shot | `check-jumps.mts 14 21` (one shot more at each border)   |
-| Lock it, after the yes      | `lock-scene.mts 3 <folder> <vault> 2026-12-30`           |
+| Its video, to be shown      | `show-scene.mts 3 <folder> <vault>`                      |
+| Lock it, after the yes      | `lock-scene.mts 3 <vault> 2026-12-30`                    |
 | Join the film               | `join-scenes.mts <out.mp4> <sound.wav> <vault> <folder>` |
+
+What is locked is the very file that was shown, however far the code has gone
+on by then. The vault is a checkout of the branch
+`claude/series-ep2-locked-scenes`, which holds nothing but these videos.
 
 The locks are in `locked-scenes.json`: scene, commit, video, its SHA-256, what
 was planned in it, the day of the yes. The join stops when a locked video was
@@ -35,7 +40,7 @@ scene is shown for a yes.
 
 | Scene | Shots  | State       | Hours | Rounds | Yes |
 | ----- | ------ | ----------- | ----- | ------ | --- |
-| 1     | 1–7    | small mends | 0     | 0      |     |
+| 1     | 1–7    | shown       | 1.0   | 1      |     |
 | 2     | 8–14   | small mends | 0     | 0      |     |
 | 3     | 15–20  | small mends | 0     | 0      |     |
 | 4     | 21–26  | small mends | 0     | 0      |     |
@@ -54,10 +59,13 @@ Seen while the first draft was made; not mended yet.
 
 - **3:** 19, Voltkit bobs up and down much as it trots past; 20, Cindrake's paw
   trembles at the end.
-- **1 and 2:** small steps of a paw in 5, 7 and 10 when a pose changes.
+- **2:** a small step of a paw in 10 when a pose changes.
+- **5 and 6:** the box's track in the flour has to grow with the push, one track
+  through 30, 31, 33 and 36.
 - **6:** 37, Cindrake sits in one frame; 39, the box's last frame before the
   arms.
-- **7:** 43, Cindrake stands in one frame.
+- **7:** 43, Cindrake stands in one frame; the spoon has to keep its speed over
+  the cut from 42 to 43 until the bubble holds it.
 - **8:** 44 at 3.13 s, arm, spoon and face change in one frame; 47 at 1.03 s,
   the spoon is in the paw and nobody reached for it.
 - **9:** 50, the paws are up to 1.6 cm off the box; 51, Pyranda is cut by the

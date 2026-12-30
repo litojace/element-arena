@@ -8,40 +8,48 @@ import {
   lockFaults,
   planStamp,
   readLocks,
+  writeShown,
 } from "../../scripts/series/scene-locks";
 
 let folder: string, file: string;
 const PLAN = planStamp([{ number: 1, lasts: 2 }]),
-  LOCK = {
+  YES = "2026-12-30",
+  SHOWN = {
     ...{ scene: 3, commit: "abc", video: "scene-03.mp4", frames: 48 },
-    ...{ plan: PLAN, yes: "2026-12-30" },
+    ...{ plan: PLAN },
   };
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), "scene-locks-"));
   file = join(folder, "locks.json");
-  writeFileSync(join(folder, LOCK.video), "frames");
+  writeFileSync(join(folder, SHOWN.video), "frames");
+  writeShown(folder, SHOWN);
 });
 afterEach(() => rmSync(folder, { recursive: true }));
 
 describe("a locked scene", () => {
   it("is fine as long as its video and its plan are the ones seen", () => {
-    addLock(file, folder, LOCK);
+    addLock(file, folder, 3, YES);
     const [lock] = readLocks(file);
     expect(lockFaults(lock, folder, PLAN)).toEqual([]);
   });
   it("tells of a swapped or lost video, and of a changed plan", () => {
-    addLock(file, folder, LOCK);
+    addLock(file, folder, 3, YES);
     const [lock] = readLocks(file);
-    writeFileSync(join(folder, LOCK.video), "others");
-    expect(lockFaults(lock, folder, PLAN)[0]).toMatch(/said yes to/);
-    rmSync(join(folder, LOCK.video));
+    writeFileSync(join(folder, SHOWN.video), "others");
+    expect(lockFaults(lock, folder, PLAN)[0]).toMatch(/was shown/);
+    rmSync(join(folder, SHOWN.video));
     expect(
       lockFaults(lock, folder, planStamp([{ number: 1, lasts: 3 }])),
     ).toHaveLength(2);
   });
+  it("is locked as it was shown, or not at all", () => {
+    writeFileSync(join(folder, SHOWN.video), "others");
+    expect(() => addLock(file, folder, 3, YES)).toThrow(/was shown/);
+    expect(readLocks(file)).toEqual([]);
+  });
   it("is locked once, with the day of the yes", () => {
-    expect(() => addLock(file, folder, { ...LOCK, yes: "today" })).toThrow();
-    addLock(file, folder, LOCK);
-    expect(() => addLock(file, folder, LOCK)).toThrow(/already/);
+    expect(() => addLock(file, folder, 3, "today")).toThrow();
+    addLock(file, folder, 3, YES);
+    expect(() => addLock(file, folder, 3, YES)).toThrow(/already/);
   });
 });
