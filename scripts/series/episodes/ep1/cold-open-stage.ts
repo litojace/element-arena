@@ -95,7 +95,7 @@ export const coldOpenFilm = (script: SceneScript): SceneFilm => ({
       placedAt,
       poseAt: playedBy(script, { voltkit }),
       boxAt: (t) => ({ ...jumping(t, JUMPS), x: UP.box, view: BOX_SEEN }),
-      postAt: POST_AT,
+      postAt: () => POST_AT,
       dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt: (t) => ({ power: 0.9, swing: 0.02 * Math.sin(t * 1.5) }),
     }),

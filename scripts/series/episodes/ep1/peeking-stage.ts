@@ -4,7 +4,7 @@ import { onTable } from "./box-views";
 import type { TailPose } from "../../engine/tail-chain";
 import { swaying } from "../../engine/tail-poses";
 import type { Part } from "../../../../apps/client/src/animation/assets";
-import { arm } from "../../engine/arm-poses";
+import { arm, posesOf } from "../../engine/arm-poses";
 import type { ArmPose } from "../../engine/arms";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { between } from "../../engine/skeleton";
@@ -17,6 +17,7 @@ import { openTreehouse, tallAt } from "../../places/treehouse";
 import { LISTENS, POST_AT } from "../../props/lid-poses";
 import type { OverTheLid } from "../../props/over-the-lid";
 import { bagBeside } from "./dropped-bag";
+import { MOSSLOTH } from "./first-knock-stage";
 import { PEEK } from "./peeking";
 
 const FEET = 612;
@@ -27,37 +28,33 @@ const NUT = {
   pushed: { x: 703, y: 568 },
   to: { x: 663, y: 574 },
 } as const;
-/** Wound up right by the table, so that a paw gets over it; a little back from
- *  it with both in the picture; and out of those that are of the other one. */
-const PYRANDA_X = { pushes: 764, both: 776, away: 856 } as const;
-function pyrandaX(t: number) {
-  if (t < PEEK.toEar) return PYRANDA_X.pushes;
-  return t >= PEEK.toBoth && t < PEEK.toPupils
-    ? PYRANDA_X.both
-    : PYRANDA_X.away;
-}
+/** Wound up right by the table, so that a paw gets over it; and as it sits
+ *  there, once it is out of its tail. */
+const PYRANDA_X = { wound: 764, sits: 776 } as const;
+/** How far it has come out of the ball. */
+const unrolls = (t: number) => ease(t, ...PEEK.unrolls);
+const isOut = (t: number) => t >= PEEK.unrolls[1];
+const pyrandaX = (t: number) =>
+  mix(PYRANDA_X.wound, PYRANDA_X.sits, unrolls(t));
 /** Its flame, never quite still. */
 const flickers = (t: number) =>
   1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7);
-/** In the pictures of the other one it sits right by their edge: warm from that
- *  side, and less than with it in the picture. */
-const BESIDE = {
-  ear: { x: 755, y: 540, power: 0.34 },
-  pupils: { x: 745, y: 540, power: 0.15 },
-} as const;
-function besideAt(t: number) {
-  if (t < PEEK.toEar || (t >= PEEK.toBoth && t < PEEK.toPupils)) return;
-  const light = t < PEEK.toBoth ? BESIDE.ear : BESIDE.pupils;
-  return { ...light, power: light.power * flickers(t) };
-}
-
+/** All that is on the table is so much nearer to where the last scene had it than
+ *  he first listened (lid-poses.ts). */
+const ALONG = 15;
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
   const stops = bump(t, 8, 8.6);
   return {
     ...LISTENS,
+    box: LISTENS.box + ALONG,
+    body: {
+      ...LISTENS.body,
+      soles: { ...LISTENS.body.soles, x: LISTENS.body.soles.x + ALONG },
+    },
     neck: {
       ...LISTENS.neck,
+      x: LISTENS.neck.x + ALONG,
       y: LISTENS.neck.y + 0.4 * Math.sin(t * 2.6) + 1.5 * stops,
       turn: LISTENS.neck.turn + 0.02 * stops,
     },
@@ -72,7 +69,7 @@ function overLid(t: number): OverTheLid {
  *  between that edge and Pyranda, half behind the ball, and goes with him. */
 const DOWN = {
   from: { x: 985, y: 480 },
-  by: { x: 860, y: 560 },
+  by: { x: 893, y: 560 },
   to: { x: 985, y: 650 },
 } as const;
 const TAIL_OUT: TailPose = { bends: [-6, -4, 4, 26, 62] };
@@ -97,7 +94,7 @@ function comingDown(t: number): Placed {
 function placedAt(t: number): Placed[] {
   const found: Placed = {
     id: "voltkit",
-    x: 600,
+    x: 600 + ALONG,
     y: 578,
     tall: tallAt(578),
     shadow: false,
@@ -108,12 +105,11 @@ function placedAt(t: number): Placed[] {
     ...(t >= PEEK.toEar ? [found] : isOnHisWay(t) ? [comingDown(t)] : []),
     {
       id: "mossloth",
-      // (By the table still, but past the edge of these pictures.)
-      x: 368,
-      y: FEET,
-      tall: tallAt(FEET),
-      before: true,
+      ...MOSSLOTH,
+      x: MOSSLOTH.x - ALONG,
+      before: false,
       shadow: true,
+      arms: [arm("armL", posesOf("mossloth").side.farHangs)],
     },
     {
       id: "pyranda",
@@ -122,28 +118,31 @@ function placedAt(t: number): Placed[] {
       tall: tallAt(FEET),
       before: true,
       shadow: true,
-      ...(t < PEEK.toBoth
-        ? {
-            wound: true,
-            ballAside: t < PEEK.toEar ? 11 : 0,
-            arms: pushingArm(t),
-            turned: { ears: hearsHim(t) },
-            holds: bagBeside(pyrandaX(t)),
-          }
+      holds: BAG,
+      ...(isOut(t)
+        ? { curled: true, sits: 1, arms: ON_ITS_TAIL }
         : {
-            curled: true,
-            sits: 1,
-            arms: ON_ITS_TAIL,
-            holds: bagBeside(pyrandaX(t), 52),
+            wound: true,
+            opens: unrolls(t),
+            ballAside: mix(11, -14, unrolls(t)),
+            ...(t < PEEK.unrolls[0]
+              ? { arms: pushingArm(t), turned: { ears: hearsHim(t) } }
+              : { sits: 1, arms: ON_ITS_TAIL }),
           }),
     },
   ];
 }
+/** It stays where he let go of it. */
+const BAG = bagBeside(PYRANDA_X.wound);
 /** The ear on that side goes round to where he has come down; the eye stays on
  *  the box. */
 const hearsHim = (t: number) => {
   const round = ease(t, PEEK.pats, PEEK.pats + 0.16);
-  return { right: { by: 0.42 * round, narrower: 0.3 * round } };
+  return {
+    // (And the other up, off Voltkit's cheek.)
+    left: { by: 0.3 * round },
+    right: { by: 0.42 * round, narrower: 0.3 * round },
+  };
 };
 const PUSHED = 0.45;
 function nutAt(t: number) {
@@ -196,7 +195,7 @@ const BUT_ITS_TAIL: readonly Part[] = ALL_PARTS.filter(
 );
 const pyranda = (t: number, speaks: Speaks): Acting => {
   const says = effort(speaks, t, "pyranda");
-  if (t < PEEK.toBoth)
+  if (t < PEEK.unrolls[0])
     return {
       facing: "down",
       mouth: "own",
@@ -214,6 +213,11 @@ const pyranda = (t: number, speaks: Speaks): Acting => {
       s.p.head.y = -2 * bump(t, 9.65, 10) - 0.8 * says;
       s.p.head.rotation = 0.03 * Math.sin(t * 1.4);
       s.p.ears.rotation = 0.14;
+      // Up out of the ball, a little past its height, and down again.
+      const low = 1 - ease(t, PEEK.unrolls[0], PEEK.unrolls[1] - 0.03),
+        past = bump(t, PEEK.unrolls[1] - 0.06, PEEK.unrolls[1] + 0.2);
+      s.move(9 * low, 0);
+      s.squash(1 + 0.08 * low - 0.03 * past, 1 - 0.36 * low + 0.05 * past);
       s.shut(blinks(t, [11.7]));
     },
   };
@@ -226,7 +230,7 @@ const mossloth = (t: number): Acting => ({
   },
 });
 
-const BOX_SEEN = onTable({ x: LISTENS.box, y: BOX_AT.y }, 0);
+const BOX_SEEN = onTable({ x: LISTENS.box + ALONG, y: BOX_AT.y }, 0);
 
 export const peekingFilm = (script: SceneScript): SceneFilm => ({
   script,
@@ -235,16 +239,24 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
-      boxAt: () => ({ hop: 0, tip: 0, lid: 0, x: LISTENS.box, view: BOX_SEEN }),
+      boxAt: () => ({
+        hop: 0,
+        tip: 0,
+        lid: 0,
+        x: LISTENS.box + ALONG,
+        view: BOX_SEEN,
+      }),
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
       emberAt: flickers,
-      besideAt,
-      peekAt: (t) => (t < PEEK.toBoth ? 1 : 0),
+      peekAt: (t) =>
+        1 - ease(t, PEEK.unrolls[0] - 0.13, PEEK.unrolls[0] - 0.02),
       nutAt,
-      postAt: POST_AT,
+      // (Just past the edge of the first picture, not a sliver of them in it.)
+      postAt: (t) =>
+        t < PEEK.toEar ? undefined : { ...POST_AT, x: POST_AT.x + ALONG },
       snapsAt: (t) =>
         t < PEEK.toEar
           ? []
-          : [{ x: LISTENS.neck.x - 78, y: LISTENS.neck.y - 42 }],
+          : [{ x: LISTENS.neck.x + ALONG - 78, y: LISTENS.neck.y - 42 }],
     }),
 });

@@ -87,10 +87,15 @@ const BOX_ROUND = 0.12;
 /** Which way it looks: -1 back at the others, 1 ahead, 0 at us. */
 const looksAhead = (t: number) =>
   shotAt(t) === "both"
-    ? mix(-1, 1, ease(t, ROAD.turns - BOX_ROUND, ROAD.turned + BOX_ROUND))
+    ? 1 -
+      2 *
+        ease(t, ROAD.backwards - BOX_ROUND, ROAD.turnedBack + BOX_ROUND) *
+        (1 - ease(t, ROAD.turns - BOX_ROUND, ROAD.turned + BOX_ROUND))
     : 1;
 /** On its way round it is toward us. */
-const turnsRound = (t: number) => t >= ROAD.turns && t < ROAD.turned;
+const turnsRound = (t: number) =>
+  (t >= ROAD.backwards && t < ROAD.turnedBack) ||
+  (t >= ROAD.turns && t < ROAD.turned);
 /** On its head it twists round: from here to there it is toward us. */
 const TWISTS = { from: 0.38, to: 0.56 } as const;
 const twists = (t: number) =>
@@ -124,7 +129,7 @@ const PAST = runOver({
   ...{ from: MOSSLOTH_AT.then - 700, to: MOSSLOTH_AT.then + 900 },
   ...{ ...BOUNDS, size: tallAt(NEAR_SIDE) / RIG_TALL, step: 110 },
 });
-const ALONG = runOver({ from: 1000, to: 2000, ...BOUNDS });
+const ALONG = runOver({ from: 1300, to: 2300, ...BOUNDS });
 /** Backwards; and from its last push that way it goes round in the air, and
  *  bounds on: its next foot but one comes down under the root. */
 const TURNS_X = glidesTo(ROAD.turns),
@@ -449,7 +454,12 @@ function boxAt(
       tall = tallAt(y),
       { rise, swing } = gliderGait(t),
       side = facesLeft(t)
-        ? mix(-1, 1, clamp((t - ROAD.turns) / (ROAD.turned - ROAD.turns)))
+        ? mix(
+            1,
+            -1,
+            clamp((t - ROAD.backwards) / (ROAD.turnedBack - ROAD.backwards)) -
+              clamp((t - ROAD.turns) / (ROAD.turned - ROAD.turns)),
+          )
         : 1;
     const box = onCrown(
       { x, y: y - (rise * tall) / RIG_TALL, tall },

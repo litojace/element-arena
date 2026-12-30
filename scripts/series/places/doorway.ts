@@ -52,6 +52,8 @@ export interface DoorwayStage {
   /** The lamp in the room behind us, and the sky's own light. */
   lampAt(t: number): number;
   lightningAt(t: number): number;
+  /** What crosses the floor and the step, behind the box. */
+  crossing?(c: CanvasRenderingContext2D, t: number): void;
 }
 
 /** All the way open: a little past square to the wall, clear of the way in. */
@@ -198,6 +200,7 @@ export async function openDoorway(
     if (open > SHUT) {
       nightOnFloor(hung, flash);
       put(c, frame);
+      stage.crossing?.(c, t);
       const b = stage.boxAt(t);
       // Through the door, and out over the floor in front of it.
       within(c, [left, top, right - left, OPENING.h + 200], () => {

@@ -128,6 +128,8 @@ const isPyrandas = (t: number) => t >= SLOW.toPyranda && t < SLOW.toVoltkit;
 const isVoltkits = (t: number) => t >= SLOW.toVoltkit && t < SLOW.toBoth;
 /** Pyranda, a step from the bag in its own picture: its paw clear of it. */
 const CLEAR_X = PYRANDA.x + 16;
+/** And further, while Voltkit looks at him: only the bag is in that picture. */
+const SHRUNK_X = CLEAR_X + 12;
 /** A step back from the bag; in the wide picture, clear of Mossloth too. */
 function voltkitsX(t: number) {
   if (t < SLOW.toBoth) return paceAt(t).x;
@@ -138,7 +140,7 @@ function voltkitsX(t: number) {
 const inOn = (t: number, id: CharacterId) => {
   if (t < SLOW.toPyranda || t >= SLOW.knock) return true;
   if (isPyrandas(t)) return id === "pyranda";
-  return isVoltkits(t) ? id === "voltkit" : id !== "mossloth";
+  return id !== "mossloth";
 };
 /** His steps swing it; standing, he is cross. */
 function voltkitsSway(t: number) {
@@ -149,8 +151,10 @@ function voltkitsSway(t: number) {
 const pyrandaAt = (t: number) => ({
   x: isPyrandas(t)
     ? CLEAR_X
-    : mix(PYRANDA.x, PYRANDA.hides, sidles(t)) +
-      (PYRANDA.gone - PYRANDA.hides) * held(t),
+    : isVoltkits(t)
+      ? SHRUNK_X
+      : mix(PYRANDA.x, PYRANDA.hides, sidles(t)) +
+        (PYRANDA.gone - PYRANDA.hides) * held(t),
   y:
     mix(PYRANDA.stands, PYRANDA.ducks, sunk(t)) +
     (PYRANDA.startled - PYRANDA.ducks) * held(t),

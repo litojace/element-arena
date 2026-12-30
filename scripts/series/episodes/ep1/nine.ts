@@ -50,31 +50,30 @@ export const NINE = {
    *  is seen: from when until when. */
   sinks: 13.5,
   tailSinks: [13.3, 13.95],
-  /** Cut in on Pyranda and the number. */
-  toPyranda: 14.1,
+  /** From here on the picture comes slowly nearer, all three whole in it. */
+  nears: 14.1,
   whispers: 14.5,
   /** While it says so its eyes are on the number; then they come up. */
-  reads: [14.1, 15.8],
+  reads: [13.9, 15.8],
   seconds: 16.8,
 } as const;
 
 /** The two of them whole, side by side; Mossloth is out of the picture. */
 const OVER_IT = { x: 1651, y: 683, zoom: 2.7 } as const;
-/** Pyranda and the box, whole. */
-const NEAR_PYRANDA = { x: 1664, y: 715, zoom: 3 } as const;
 /** Over whose head each of the three answers stands, in the frame. */
-const SAYS_X = { voltkit: 340, pyranda: 705, mossloth: 540 } as const;
-/** The two that answer at once; then the one that does not, alone. */
-const TWO_PAIRS = { x: 1598, y: 699, zoom: 2.68 } as const;
-const THIRD_PAIR = { x: 1351, y: 633, zoom: 4.9 } as const;
-/** The three of them, the morning after: where the last scene begins too. */
-export const ALL_THREE = { x: 1532, y: 656, zoom: 1.9 } as const;
+const SAYS_X = { voltkit: 505, pyranda: 750, mossloth: 540 } as const;
+/** The three of them, the morning after; as near as they can be and all stay
+ *  whole, where the last scene goes on from; and the one that answers last,
+ *  alone, Voltkit past that picture's edge. */
+const ALL_THREE = { x: 1528, y: 656, zoom: 1.78 } as const;
+export const NEARER = { x: 1527, y: 664, zoom: 1.9 } as const;
+const THIRD_PAIR = { x: 1318, y: 633, zoom: 5 } as const;
 
 export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
   seconds: NINE.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [0, NINE.toBox, NINE.all, NINE.mossloths, NINE.silence, NINE.toPyranda],
+  cuts: [0, NINE.toBox, NINE.all, NINE.mossloths, NINE.silence],
   lines: [
     {
       id: "volt-number",
@@ -168,15 +167,14 @@ export const NINE_IT_IS: SceneScript = {
     { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 2.75 } },
     cut(NINE.toBox, BOX_ALONE),
     { at: NINE.toBox, until: NINE.all, view: { ...BOX_ALONE, zoom: 7.6 } },
-    cut(NINE.all, TWO_PAIRS),
+    cut(NINE.all, ALL_THREE),
     cut(NINE.mossloths, THIRD_PAIR),
     cut(NINE.silence, ALL_THREE),
-    cut(NINE.toPyranda, NEAR_PYRANDA),
     {
-      at: NINE.toPyranda,
+      at: NINE.nears,
       until: NINE.seconds,
       // Slowly in, at one speed: this is where the film turns.
-      view: { ...NEAR_PYRANDA, zoom: 3.5 },
+      view: NEARER,
       steady: true,
     },
   ],

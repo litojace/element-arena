@@ -109,22 +109,6 @@ const softThud = () => {
   laidOver(out, whoosh(0.22, 1800, 900, 84), 0.01, 0.25);
   return out;
 };
-/** A box pulled over packed sand: grains that catch and give. */
-function boxDrag(seconds: number) {
-  const random = randomFrom(97),
-    grit = filter("band", 1500, 0.8),
-    wood = filter("band", 240, 2.2);
-  let catches = 0;
-  return sound(seconds + 0.06, (t) => {
-    if (random() < 95 / RATE) catches = 0.4 + 0.6 * random();
-    catches *= 0.9985;
-    const n = (random() * 2 - 1) * catches;
-    return (
-      (grit.run(n) * 0.5 + wood.run(n) * 1.3) *
-      envelope(t, seconds + 0.06, 0.05, 0.12)
-    );
-  });
-}
 function stepsOf({ at, lands }: Sound) {
   if (!lands?.length)
     throw new Error(`Steps at ${at} s without a foot that comes down`);
@@ -139,5 +123,4 @@ export const roadSounds: Makers = {
   "trace-of-air": (s) => traceOfAir(s.for ?? 3),
   bubble: (s) => bubble(s.for ?? 2),
   "soft-thud": softThud,
-  "box-drag": (s) => boxDrag(s.for ?? 0.4),
 };

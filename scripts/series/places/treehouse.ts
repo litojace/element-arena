@@ -66,12 +66,10 @@ export interface TreehouseStage {
   signAt?(t: number): { tilt: number; shaken: number };
   /** A chestnut left on the wood. */
   nutAt?(t: number): { x: number; y: number } | undefined;
-  /** Firelight from somebody beside the picture, where it is and how strong. */
-  besideAt?(t: number): { x: number; y: number; power: number } | undefined;
   /** How much lightning there is outside, 0 to 1. */
   flashAt?(t: number): number;
   /** A bundle of letters on the table, to stand on beside the box. */
-  postAt?: Point;
+  postAt?(t: number): Point | undefined;
   /** Dust round the box, as old as each puff is. */
   dustAt?(t: number, foot: Point): Parameters<typeof drawPuffs>[1];
   /** Without the table: the floor's middle is free. */
@@ -85,9 +83,6 @@ const PALE: Rgb = [0.34, 0.42, 0.72],
   FLASH: Rgb = [0.78, 0.86, 1];
 /** The burning tip of a tail, as far as it lights the room. */
 const FIRELIGHT = { reach: 430, flat: 0.95, color: [1, 0.7, 0.36] } as const;
-/** The same from beside the picture, redder: it is added to what is lit by the
- *  first, which would go lemon yellow. */
-const FROM_BESIDE = { ...FIRELIGHT, color: [1, 0.46, 0.2] } as const;
 const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
 /** The ball its fur makes when it is full of static: round all of it, or,
  *  over the lid, round what shows of it. */
@@ -201,11 +196,6 @@ export async function openTreehouse(
       ...FIRELIGHT,
       power: ember * 0.95,
     };
-    const beside = stage.besideAt?.(t);
-    const besideLight: Light | undefined = beside && {
-      ...FROM_BESIDE,
-      ...beside,
-    };
     const hung = placed.find((p) => p.clings);
     const staticLight: Light | undefined = hung && {
       x: hung.x,
@@ -216,7 +206,7 @@ export async function openTreehouse(
     };
     return {
       ...{ lamp, ember, bulb, lampPool, windowPale },
-      ...{ emberLight, besideLight, staticLight },
+      ...{ emberLight, staticLight },
     };
   }
 
@@ -256,7 +246,8 @@ export async function openTreehouse(
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);
       put(c, furniture.table);
     }
-    if (stage.postAt) drawPost(stage.postAt);
+    const letters = stage.postAt?.(t);
+    if (letters) drawPost(letters);
     // (On the table with the box, behind it.)
     for (const p of placed) if (p.overLid) figure(p, t);
     const nut = stage.nutAt?.(t);
@@ -290,7 +281,6 @@ export async function openTreehouse(
       l.bulb,
       l.windowPale,
       ...(l.emberLight ? [l.emberLight] : []),
-      ...(l.besideLight ? [l.besideLight] : []),
       ...(l.staticLight ? [l.staticLight] : []),
     ]);
     lighting.glow(c, l.bulb, 0.42);

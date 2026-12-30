@@ -2,7 +2,7 @@
 import { endCards } from "../../engine/end-cards";
 import type { SceneScript } from "../../engine/scene";
 import { cut } from "../../engine/camera";
-import { ALL_THREE } from "./nine";
+import { NEARER } from "./nine";
 import { BOX_ALONE } from "./the-road";
 
 export const EYE = {
@@ -73,7 +73,7 @@ export const THE_EYE: SceneScript = {
     ],
   },
   camera: [
-    { at: 0, until: 0, view: ALL_THREE },
+    { at: 0, until: 0, view: NEARER },
     { at: EYE.backs, until: EYE.farBack, view: FAR },
     cut(EYE.seesBox[0], BOX_ALONE),
     {

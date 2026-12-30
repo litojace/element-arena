@@ -32,7 +32,7 @@ const [reply1, reply2] = BEATS.replies;
 
 /** Mossloth, on the floor behind the table's left end: its mouth is clear
  *  of the box, whose side is in reach when it leans in. */
-const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
+export const MOSSLOTH = { x: 500, y: 563, tall: tallAt(566) } as const;
 /** While we are close and it speaks, it is a little further from the box, so
  *  that its whole mouth is clear. (Between two cuts; from there its paw would not
  *  reach.) */
@@ -60,9 +60,9 @@ const shrinksGait = (t: number) =>
         "left",
       )
     : undefined;
-/** The bundle that a short courier stands on later: by the wall's side of the
- *  box, its right end past it. */
-const POST_BY_BOX = { x: 676, y: 562 } as const;
+/** The bundle that a short courier stands on later: behind the box,
+ *  its right end past it. */
+const POST_BY_BOX = { x: 670, y: 557 } as const;
 const BOX_SEEN = onTable(BOX_AT, 12),
   onTheLid = pawsOnLid(BOX_AT, BOX_SEEN, PAWS_ON_LID.table);
 /** Voltkit's paws are on the lid, till it jumps under them. */
@@ -372,7 +372,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       dustAt: (t, foot) => jumpDust(t, JUMPS, foot),
       lampAt,
       emberAt,
-      postAt: POST_BY_BOX,
+      postAt: () => POST_BY_BOX,
       tailLightAt,
       flashAt,
       staticAt,

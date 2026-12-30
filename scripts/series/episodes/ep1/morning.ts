@@ -6,15 +6,9 @@ import type { Studio } from "../../engine/studio";
 import type { Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawSinkingTail } from "../../props/laid-tail";
-import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
+import { CAMP, SITS } from "./the-road";
 
 export const MORNING: Rgb = [1, 0.98, 0.94];
-/** Where each of them sits: side by side, both ears of every one to be seen. */
-export const SITS = {
-  voltkit: { x: 1511, y: CAMP.voltkit.y },
-  pyranda: { x: 1682, y: CAMP.pyranda.y },
-  mossloth: { x: MOSSLOTH_AT.second - 44, y: ROAD_Y },
-} as const;
 
 /** The bag of chestnuts, on the road by the box: there all morning, whoever
  *  stands or sits behind it. */

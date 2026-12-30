@@ -20,6 +20,7 @@ import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import { ART_IN_RIG, type Studio } from "../engine/studio";
 import type { Tip } from "../engine/tails";
+import { mix } from "../engine/time";
 
 const DENSE = 7;
 const { light, mid, dark, glow } = pyrandaPolished.palette!;
@@ -33,6 +34,9 @@ const BALL = { x: 0, y: -49, rx: 47, ry: 46 } as const;
  *  there, under its flame. */
 const EMBER_AT = { x: 3, y: -45 } as const;
 const TIP_AT = { x: EMBER_AT.x, y: EMBER_AT.y + 4 } as const;
+/** As it comes open it sinks round whoever comes up out of it, until it is what
+ *  laid-tail.ts draws round one who sits: as low and as wide, its tip there. */
+const OPEN = { wide: 1.35, high: 0.34, tip: { x: -61, y: -6 } } as const;
 const f = (v: number) => +v.toFixed(2);
 
 /** The fur's edge: a round of soft locks, all lying the way it is wound. */
@@ -130,10 +134,15 @@ function ballOf(studio: Studio, p: Placed) {
   const s = studio.sizeOf(p) * ART_IN_RIG;
   return { x: p.x + (p.ballAside ?? 0) * s, y: p.y, s };
 }
-/** Where the lit tip of that one's ball is, in the place's units. */
+/** Where the lit tip of that one's ball is, in the place's units: it goes with
+ *  the tail's end as the ball comes open. */
 export function emberOf(studio: Studio, p: Placed) {
-  const { x, y, s } = ballOf(studio, p);
-  return { x: x + EMBER_AT.x * s, y: y + EMBER_AT.y * s };
+  const { x, y, s } = ballOf(studio, p),
+    { opens = 0 } = p;
+  return {
+    x: x + mix(EMBER_AT.x, OPEN.tip.x, opens) * s,
+    y: y + mix(EMBER_AT.y, OPEN.tip.y, opens) * s,
+  };
 }
 /** The same as the tail's tip there. */
 export function tipInBall(studio: Studio, p: Placed): Tip {
@@ -153,16 +162,28 @@ export function drawTailBall(
   { peek = 0, flame = 1 } = {},
 ) {
   const { x, y, s } = ballOf(studio, p);
-  const breath = 1 + 0.012 * Math.sin(t * 3.4);
+  const { opens = 0 } = p,
+    breath = 1 + 0.012 * Math.sin(t * 3.4) * (1 - opens);
   c.save();
   c.translate(x, y - 1);
-  c.scale(s * breath, s * (2 - breath));
+  const wide = breath * mix(1, OPEN.wide, opens),
+    high = (2 - breath) * mix(1, OPEN.high, opens);
+  c.scale(s * wide, s * high);
   put(c, ball);
   if (!studio.tails)
     throw new Error("A ball of a tail has its flame, and no film asked for it");
-  const tip = { at: TIP_AT, turn: 0, unit: 1 };
+  // (The flame is never pressed flat with it.)
+  c.scale(1 / wide, 1 / high);
+  const tip = {
+    at: {
+      x: mix(TIP_AT.x * wide, OPEN.tip.x, opens),
+      y: mix(TIP_AT.y * high, OPEN.tip.y, opens),
+    },
+    ...{ turn: 0, unit: 1 },
+  };
   for (const which of ["glow", "end"] as const)
     studio.tails.drawTipAlone(studio, p.id, tip, flame, which);
+  c.scale(wide, high);
   drawPeek(c, t, peek);
   c.restore();
 }

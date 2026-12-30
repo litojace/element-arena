@@ -25,6 +25,7 @@ import { RIG_TALL } from "../../engine/studio";
 import { bump, clamp, ease, jolt, mix, unsure } from "../../engine/time";
 import { BOX as BOX_SIZE } from "../../props/box-size";
 import { HUGGED } from "../../engine/holding";
+import { drawStreak, type Dash } from "../../props/streak";
 import { openDoorway, tallAt } from "../../places/doorway";
 import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 
@@ -390,6 +391,22 @@ function latchAt(t: number) {
   );
 }
 
+/** From the table behind us, over the step and round behind the box. */
+const DASH: Dash = {
+  from: AT_DOOR.dashes[0],
+  to: AT_DOOR.dashes[1],
+  by: [
+    { x: 688, y: 716 },
+    { x: 712, y: 640 },
+    { x: 712, y: 560 },
+    { x: 672, y: 538 },
+  ],
+  wide: [28, 13],
+  color: "#ffc63a",
+  shine: "#fff0a8",
+  ink: "#6b3d12",
+};
+
 export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
   script,
   open: (studio) =>
@@ -413,5 +430,6 @@ export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
         0.42 * (ease(t, ...AT_DOOR.down) * (t < AT_DOOR.down[1] ? 1 : 0)) -
         0.05 * Math.max(0, Math.sin(t * 5.3) * Math.sin(t * 1.9)),
       lightningAt,
+      crossing: (c, t) => drawStreak(c, t, DASH),
     }),
 });

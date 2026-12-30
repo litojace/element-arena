@@ -35,17 +35,21 @@ export const SHOTS: readonly Shot[] = [
   { at: 66.5, shows: "Voltkit under the ceiling" },
   { at: 68.9, shows: "Mossloth raps on the box, and is answered" },
   { at: 75.7, shows: "By the light of a tail: a chestnut slides to the box" },
-  { at: 80.8, shows: "Voltkit, an ear on the lid" },
-  { at: 85.2, shows: "Pyranda comes out to say it" },
-  { at: 88.1, shows: "Only Voltkit's eyes move" },
+  {
+    at: 80.8,
+    shows:
+      "All three: Voltkit, an ear on the lid; Pyranda comes out of his tail to say it; only Voltkit's eyes move",
+  },
   { at: 90.4, shows: "First light: a drop falls into a puddle" },
   { at: 93, shows: "In its ring, morning: they leave the treehouse" },
   { at: 95.8, shows: "Mossloth takes one step" },
   { at: 98.4, shows: "Voltkit glides past, the box on his head" },
   { at: 101, shows: "Backwards, a root, a fall; the box flies off" },
-  { at: 109.4, shows: "Mossloth catches it in slow time without a look" },
-  { at: 116.1, shows: "Pyranda asks after the box; it knocks" },
-  { at: 121.4, shows: "Voltkit, proud, behind it" },
+  {
+    at: 109.4,
+    shows:
+      "Mossloth catches it in slow time without a look; the two come back, Pyranda asks after the box, it knocks, and Voltkit is proud",
+  },
   { at: 125.2, shows: "Evening: one slow foot on a bridge, then all three" },
   { at: 128.8, shows: "Night: they sleep; in to the box, to black" },
   { at: 132.8, shows: "Morning: the same box, and another number" },
@@ -55,10 +59,9 @@ export const SHOTS: readonly Shot[] = [
   { at: 144.9, shows: "Mossloth's too, in his own time" },
   {
     at: 146.8,
-    shows: "All three",
-    quiet: `Nobody says a word for ${(NINE.toPyranda - NINE.silence).toFixed(1)} s`,
+    shows: "All three; slowly nearer",
+    quiet: `Nobody says a word for ${(NINE.whispers - NINE.silence).toFixed(1)} s`,
   },
-  { at: 147.7, shows: "Pyranda and the box" },
   {
     at: 150.4,
     shows: "The three from further and further away; ink, and an eye",

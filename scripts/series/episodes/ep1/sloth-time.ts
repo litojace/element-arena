@@ -1,7 +1,6 @@
 /** Episode 1, the slowest fall: what goes up comes down in its own time. */
-import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
-import { LANDING, LOOK, MOSSLOTH_AT, PULLED_BACK } from "./the-road";
+import { LANDING, LOOK, MOSSLOTH_AT } from "./the-road";
 
 export const SLOTH = {
   raises: 0.25,
@@ -12,16 +11,11 @@ export const SLOTH = {
   gotIt: 4.3,
   /** The other two come running back to the box, and are there. */
   gathers: 4.85,
-  pyrandaStops: 5.9,
-  here: 6.15,
-  /** Voltkit pulls it back to himself: nobody else stands by it from here on. */
-  pulls: [6.24, 6.64],
-  /** Cut in on Pyranda and the box; then on Voltkit behind it. */
-  toPyranda: 6.7,
+  here: 6.35,
+  /** From here on the picture stays as it is, all three whole in it. */
   asks: 6.8,
   knock: 11.2,
   relief: 11.65,
-  toVoltkit: 12,
   boasts: 12.2,
   seconds: 15.8,
 } as const;
@@ -31,7 +25,7 @@ export const SLOTH_TIME: SceneScript = {
   name: "ep1-sloth-time",
   seconds: SLOTH.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [SLOTH.toPyranda, SLOTH.toVoltkit],
+  cuts: [],
   lines: [
     {
       id: "got-it",
@@ -76,20 +70,8 @@ export const SLOTH_TIME: SceneScript = {
     {
       // (There before Pyranda is, whose nose goes furthest left.)
       at: SLOTH.gathers - 0.4,
-      until: SLOTH.pyrandaStops - 0.2,
-      view: { x: 1188, y: LOOK + 61, zoom: 1.89 },
-    },
-    cut(SLOTH.toPyranda, { x: 1187 - PULLED_BACK, y: 632, zoom: 2.9 }),
-    {
-      at: SLOTH.toPyranda,
-      until: SLOTH.toVoltkit,
-      view: { x: 1187 - PULLED_BACK, y: 632, zoom: 2.92 },
-    },
-    cut(SLOTH.toVoltkit, { x: 1214 - PULLED_BACK, y: 645, zoom: 3.3 }),
-    {
-      at: SLOTH.toVoltkit,
-      until: SLOTH.seconds,
-      view: { x: 1216 - PULLED_BACK, y: 645, zoom: 3.36 },
+      until: SLOTH.here - 0.65,
+      view: { x: 1246, y: LOOK + 71, zoom: 2.215 },
     },
   ],
   soundWords: [
@@ -118,13 +100,7 @@ export const SLOTH_TIME: SceneScript = {
     {
       kind: "steps",
       at: SLOTH.gathers - 0.05,
-      lands: [0, SLOTH.here - SLOTH.gathers],
-    },
-    {
-      kind: "box-drag",
-      at: SLOTH.pulls[0],
-      for: SLOTH.pulls[1] - SLOTH.pulls[0],
-      loud: 0.6,
+      lands: [0, 0.23, 0.33, 0.4, 0.47, 0.53, 0.63, 0.67, 0.83, 0.9, 1.07, 1.1],
     },
     { kind: "box-knock", at: SLOTH.knock, loud: 0.95 },
   ],

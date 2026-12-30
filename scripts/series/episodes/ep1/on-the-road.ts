@@ -11,6 +11,9 @@ export const ROAD = {
   /** Cuts: along with Voltkit, along with both. */
   glides: 2.6,
   backwards: 5.2,
+  /** He comes round to Pyranda, by way of us, as the two of them are in the
+   *  picture: until when. */
+  turnedBack: 5.37,
   sees: 7.45,
   warns: 7.6,
   /** Voltkit turns round to where it is going, by way of us: well before the
@@ -139,8 +142,9 @@ export const ON_THE_ROAD: SceneScript = {
   camera: [
     cut(0, along(1362, 2.75)),
     { at: 0, until: ROAD.glides, view: along(1366, 2.85) },
-    cut(ROAD.glides, along(1330, 2.62)),
-    run(ROAD.glides, ROAD.backwards, along(1830, 2.62)),
+    // (Further along than Mossloth's own picture: by another tree.)
+    cut(ROAD.glides, along(1545, 2.62)),
+    run(ROAD.glides, ROAD.backwards, along(2035, 2.62)),
     cut(ROAD.backwards, along(cameraThen(ROAD.backwards), 2.14)),
     run(ROAD.backwards, SLOWS, along(cameraThen(SLOWS), 2.14)),
     { ...run(SLOWS, STAYS.at, along(STAYS.x, 2.12)), stops: true },

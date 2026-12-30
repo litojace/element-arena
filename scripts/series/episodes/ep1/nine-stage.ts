@@ -21,19 +21,19 @@ import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawGlint } from "../../props/glint";
 import { drawScent } from "../../props/scent";
-import { MORNING, morningThings, sitting, SITS } from "./morning";
+import { MORNING, morningThings, sitting } from "./morning";
 import { movedTail } from "../../engine/tail-moves";
 import { NINE, NINE_IT_IS } from "./nine";
 import { NINE_TAILS } from "./tails";
 import { stumpBy } from "./road-things";
-import { CAMP, CAMPS_PLACE } from "./the-road";
+import { CAMP, CAMPS_PLACE, SITS } from "./the-road";
 import { dozes, drawItsDrool, drawItsNose, itsNose } from "./voltkit-asleep";
 
 /** Voltkit has turned round to us. Nobody does a thing while the picture is of
  *  the box alone: who was where still is when it is back on them. */
 const turned = (t: number) => t >= NINE.turns;
-/** All three of them, awake and sitting. */
-const together = (t: number) => t >= NINE.mossloths;
+/** All three of them, awake and sitting, from the picture that shows them. */
+const together = (t: number) => t >= NINE.toBox;
 /** Pyranda sits down again: how far down. */
 const sitsDown = (t: number) => ease(t, ...NINE.sits);
 const seatedAgain = (t: number) => sitsDown(t) >= 1;
@@ -178,6 +178,7 @@ const arm = (
 /** Voltkit's head goes with its eyes: to the second of them, to the third. */
 const looksAtMossloth = (t: number) =>
   ease(t, NINE.toThird, NINE.toThird + 0.35);
+const leansToSee = (t: number) => ease(t, NINE.silence, NINE.silence + 0.4);
 const looksAtPyranda = (t: number) =>
   ease(t, NINE.turnsToSecond, NINE.turnsToSecond + 0.3) *
   (1 - looksAtMossloth(t));
@@ -216,11 +217,8 @@ export const placedAt = (t: number): Placed[] => {
     turned(t) ? lookingVoltkit(t) : wakingVoltkit(t),
     seatedAgain(t) ? lookingPyranda(t) : pyrandaUp(t),
   ];
-  // (In on that one.)
-  if (t >= NINE.toPyranda) return cast.filter(({ id }) => id === "pyranda");
-  return t >= NINE.silence
-    ? cast
-    : cast.filter(({ id }) => (id === "mossloth") === together(t));
+  // (Mossloth sleeps on past the edge of the first picture.)
+  return together(t) ? cast : cast.filter(({ id }) => id !== "mossloth");
 };
 
 /** Not a grain of chalk on any of them. */
@@ -292,7 +290,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
         );
       },
     };
-  const looksLeft = looksAtMossloth(t),
+  // (His eyes go there first; the rest of him once that one has answered.)
+  const looksLeft = looksAtMossloth(t) * leansToSee(t),
     looksRight = looksAtPyranda(t);
   return {
     facing: "down",
@@ -313,7 +312,8 @@ function voltkit(t: number, speaks: Speaks): Acting {
 }
 /** Cut in on it, it has the number before it; and it looks up from it. */
 const reads = (t: number) =>
-  t < NINE.reads[0] ? 0 : 1 - ease(t, NINE.reads[1], NINE.reads[1] + 0.35);
+  ease(t, NINE.reads[0], NINE.reads[0] + 0.35) *
+  (1 - ease(t, NINE.reads[1], NINE.reads[1] + 0.35));
 /** Its courage sinks, and with it its tail: hardly a flame is left on it. */
 const sinks = (t: number) => ease(t, NINE.sinks, NINE.sinks + 0.8);
 const tailSinks = (t: number) => ease(t, ...NINE.tailSinks);

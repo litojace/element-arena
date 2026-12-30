@@ -30,6 +30,7 @@ export const SOUND_NAMES: Record<string, string> = {
   jump: "a jump",
   duck: "a duck",
   curl: "he curls up",
+  uncurl: "foof: he is out of his tail",
   static: "static",
   ember: "a little flame takes",
   zip: "a zip",
@@ -46,7 +47,6 @@ export const SOUND_NAMES: Record<string, string> = {
   "whistle-sinking": "a whistle, sinking slowly",
   bubble: "a bubble of slow time",
   "soft-thud": "a soft thud",
-  "box-drag": "krrt: the box is pulled over the sand",
   // Outside.
   fire: "a small fire",
   drip: "a drip",

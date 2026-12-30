@@ -27,6 +27,8 @@ export interface Placed {
   fluff?: number;
   /** Wound up in its own tail. */
   wound?: boolean;
+  /** How far that ball has come open, 0 to 1 (props/tail-ball.ts). */
+  opens?: number;
   /** So far the ball lies to the right of whoever leans out of it, in its art's
    *  units. */
   ballAside?: number;

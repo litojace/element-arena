@@ -1,4 +1,5 @@
 /** Episode 1, by the ember: nobody opens it, and nobody leaves it alone. */
+import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 
 export const PEEK = {
@@ -14,11 +15,11 @@ export const PEEK = {
   /** Whose ear is on the lid. */
   toEar: 5.1,
   claims: 5.4,
-  /** Right out of the tail, for this. */
-  toBoth: 9.5,
+  /** Pyranda comes right out of his tail, for this: from when until when. */
+  unrolls: [9.5, 9.8],
   tells: 9.9,
   /** Told so, nobody says a word; only his eyes move. That is the joke. */
-  toPupils: 12.4,
+  waits: 12.4,
   slide: 12.8,
   says: 13.2,
   seconds: 14.7,
@@ -28,7 +29,7 @@ export const PEEKING: SceneScript = {
   name: "ep1-peeking",
   seconds: PEEK.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [PEEK.toEar, PEEK.toBoth, PEEK.toPupils],
+  cuts: [PEEK.toEar],
   lines: [
     {
       id: "breathe",
@@ -43,7 +44,7 @@ export const PEEKING: SceneScript = {
       who: "voltkit",
       text: "We’re professionals.\nWe deliver.\nWe don’t peek.",
       at: PEEK.claims,
-      until: PEEK.toBoth,
+      until: PEEK.unrolls[0],
       early: 0.2,
     },
     {
@@ -67,7 +68,7 @@ export const PEEKING: SceneScript = {
     voltkit: [
       // All ears, with its eyes on what is under the lid.
       { from: 0, mood: "listening", gaze: "down" },
-      { from: PEEK.toPupils, mood: "listening", gaze: "left" },
+      { from: PEEK.waits, mood: "listening", gaze: "left" },
       // Told so: nothing moves but its eyes.
       { from: PEEK.slide, mood: "listening", gaze: "right", sudden: true },
     ],
@@ -75,29 +76,10 @@ export const PEEKING: SceneScript = {
   },
   camera: [
     // The ball, a nut, the table's edge: what goes on at the box is not seen.
-    { at: 0, until: 0, view: { x: 778, y: 521, zoom: 6.1 } },
-    { at: 0, until: PEEK.toEar, view: { x: 778, y: 522, zoom: 6.2 } },
-    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 603, y: 481, zoom: 3.62 } },
-    {
-      at: PEEK.toEar,
-      until: PEEK.toBoth - 0.1,
-      view: { x: 603, y: 481, zoom: 3.7 },
-    },
-    {
-      at: PEEK.toBoth,
-      until: PEEK.toBoth,
-      view: { x: 674, y: 502, zoom: 2.9 },
-    },
-    {
-      at: PEEK.toPupils,
-      until: PEEK.toPupils,
-      view: { x: 612, y: 491, zoom: 4.1 },
-    },
-    {
-      at: PEEK.toPupils,
-      until: PEEK.seconds,
-      view: { x: 612, y: 491, zoom: 4.15 },
-    },
+    { at: 0, until: 0, view: { x: 773, y: 521, zoom: 5.5 } },
+    { at: 0, until: PEEK.toEar, view: { x: 773, y: 522, zoom: 5.6 } },
+    // And back out, all of them whole: it stays so to the end.
+    cut(PEEK.toEar, { x: 642, y: 462, zoom: 2.4 }),
   ],
   soundWords: [],
   sounds: [
@@ -105,6 +87,7 @@ export const PEEKING: SceneScript = {
     { kind: "fire", at: 0, for: PEEK.seconds, loud: 0.35 },
     // Two soft paws on the rug, close together: no knock at all.
     { kind: "steps", at: PEEK.pats, lands: [0, 0.14], unseen: true, loud: 0.8 },
+    { kind: "uncurl", at: PEEK.unrolls[0], loud: 0.7 },
     { kind: "static", at: PEEK.toEar, for: 4.2, loud: 0.35 },
   ],
   music: [{ from: 0.3, to: PEEK.slide, piece: "whispers" }],

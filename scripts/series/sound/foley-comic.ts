@@ -332,6 +332,9 @@ const shakesCreak = () =>
     117,
   );
 
+/** And out of it again: foof. */
+const uncurl = () => whoosh(0.3, 1500, 420, 118).map((v) => v * 0.8);
+
 export const comicSounds: Makers = {
   "shake-quick": shakesQuick,
   "shake-rattle": shakesRattle,
@@ -340,6 +343,7 @@ export const comicSounds: Makers = {
   zip,
   twang,
   curl,
+  uncurl,
   zoom,
   pratfall,
   "whistle-thrown": (s) => thrown(s.for ?? THROWN_S),

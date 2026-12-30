@@ -48,12 +48,19 @@ describe("a flame that burns", () => {
     const up = (p: { x: number; y: number }, t: number) =>
       p.y - burnt(FLAME, p, { t }).y;
     const against = frames.filter((t) => up(TIP, t) * up(LITTLE, t) < 0);
-    expect(against.length).toBeGreaterThan(frames.length / 4);
+    expect(against.length).toBeGreaterThan(frames.length / 3);
   });
   it("is quieter asleep", () => {
     const far = (lively: number) =>
       Math.max(...frames.map((t) => apart(tipAt(t, { lively }), TIP)));
     expect(far(ASLEEP)).toBeLessThan(0.7 * far(1));
+  });
+  it("leans where it is told to, as alive and no smaller", () => {
+    const leans = frames.map((t) => tipAt(t, { leans: -0.55, lively: ASLEEP }));
+    for (const p of leans) {
+      expect(p.x).toBeLessThan(TIP.x - 2);
+      expect(apart(p, FLAME.foot)).toBeGreaterThan(0.8 * 28);
+    }
   });
   it("streams back from the way it goes, never flat", () => {
     const back = tipAt(1, { lively: 0, air: { x: -200, y: 0 } });

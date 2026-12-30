@@ -22,6 +22,8 @@ export const AT_DOOR = {
   down: [5.35, 6.35],
   lightning: 6.55,
   thunder: 7.15,
+  /** Voltkit is off the table and out past the box: a streak, no more. */
+  dashes: [7.6, 7.9],
   together: 7.9,
   toLabel: 10.4,
   toTag: 13.1,
@@ -238,6 +240,7 @@ export const AT_THE_DOOR: SceneScript = {
     { kind: "latch-slip", at: AT_DOOR.slips },
     { kind: "door-creak", at: AT_DOOR.opens[0] },
     { kind: "thunder-near", at: AT_DOOR.thunder },
+    { kind: "zip", at: AT_DOOR.dashes[0], loud: 0.5 },
     { kind: "jump", at: AT_DOOR.together, loud: 0.8 },
   ],
   music: [{ from: 8.05, to: AT_DOOR.toLift, piece: "a-customer", stops: true }],
