@@ -99,12 +99,16 @@ which people won't always do. Raw data: the branch `claude/spire-2-0-rules-data`
 
 ## Open
 
-- **Zone 7 favors range** (19 against 38), and is lost with more than half the
-  boss's health left in the middle loss. Alone, the weakest win about one climb
-  in ten (47 to 50 climbs each): Mystowl 8%, Shadopus 9, Astrabun 12, then
-  Coilemur 14, Auralynx 15. The boss's beam, chain and clap mostly catch those
-  who must stand next to it, so they hit softly alone, and the rushes, which run
-  at everyone, carry the difficulty.
+- **Zone 7, accepted for 2.0.** Some weeks after 2.0, look at real clears
+  (aggregates only) and decide then on these four:
+  - Alone, the weakest win about one climb in ten (47 to 50 climbs each): Mystowl
+    8%, Shadopus 9, Astrabun 12, then Coilemur 14, Auralynx 15.
+  - Range does better than close (38 against 19). The boss's beam, chain and clap
+    mostly catch those who must stand next to it, so they hit softly alone, and
+    the rushes, which run at everyone, carry the difficulty.
+  - The middle loss leaves 57% of the boss's health: not a close fight yet.
+  - Four climbers take long: 13 minutes of fighting in the middle won climb, 26
+    in the longest.
 - **Sunbara clears nearly every climb alone, in every zone**: healing outlasts
   what the way up does. Nobody is shut out by it, so it stays for 2.0. Some weeks
   after 2.0, look at real clears by champion (aggregates only) and decide then.
