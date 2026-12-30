@@ -5,6 +5,9 @@ episode 2 (**A "caper"** or **B "fuse"**), and nobody has heard any of it. The
 idea and the rules are those of [episode 2's plan](episode-2-score-plan.md);
 this page says only what is new.
 
+Checked by the story room (the end of `docs/series/story-room/fear-sounds.md` on its
+branch, `cf5c75e79`): what it changed is in here.
+
 Times are seconds inside the shot, read on 30 Dec 2026: episode 3 from
 `plan/cut.ts` and its recorded lines at `33cdc96b3`, episode 4 from the story
 room's `episode-4-timing.md` at `a9deff01e`. The shot numbers count; the scores
@@ -25,7 +28,7 @@ will follow the picture by themselves.
 
 **One short belongs to the box.** Nobody else stops after the third note. Whoever
 is cut off is cut after the second, or gets the fourth from something in the
-picture (episode 2's _clonk_, the ZAP in 3, the _bump_ in 4).
+picture (episode 2's _clonk_, the ZAP in 3), but never from the box itself.
 
 ## Episode 3: a tune that can't let go
 
@@ -44,7 +47,7 @@ the kitchen, and nothing at all in the talk of the third minute.
 | 28    | **Second run:** the same, a step higher, shorter                                                                                                                                                                                                                                                                                  | 29, 30: "Best night ever!"                                                     |
 | 31–32 | **Third run:** all of it. Three notes in the friends' rhythm from 0.14, and the ZAP is the fourth                                                                                                                                                                                                                                 | 32 to 36: the lights go, a second of rain, "...Oops."                          |
 | 37–39 | One low bow, and the first two bows of the ink tune. All stop where the thing on the pipe stops (0.55 of 39)                                                                                                                                                                                                                      | the drop; 40 to 44: "Everybody does.", the leaves, the knocks, "It does that." |
-| 45    | Four warm plucks, from 0.15. It is the answer to the box: Coilemur hears the tune for the first time with an end                                                                                                                                                                                                                  | "...Five minutes."                                                             |
+| 45    | Four warm plucks, from 0.15, evenly spaced, not in the knocks' rhythm: they answer Coilemur, not the box. Coilemur hears the tune for the first time with an end                                                                                                                                                                  | "...Five minutes."                                                             |
 | 47–49 | The music box over the sleepers, as it is: it winds down, and the one note that is missing is the box's own sign, on the 7                                                                                                                                                                                                        | 50, 51                                                                         |
 | 52    | **Coilemur lets go.** Its toy piano again, but slow, soft and in tune, all four notes, one in each silence of its line: 0.1, 0.9 ("Come…"), 2.2 ("…back,") and 3.1, after "okay?" And no fifth                                                                                                                                    | 53                                                                             |
 | 54–56 | One bright toy note as the tail shoots up; in 55 the goodbye, toy piano and the friends' plucks together for the only time. The badge's clink ends it (0.27 of 56)                                                                                                                                                                | the badge                                                                      |
@@ -54,7 +57,7 @@ the kitchen, and nothing at all in the talk of the third minute.
 
 **Clues, where nothing in the music changes:** Mossloth's bare back (37, 39), the
 fifth shadow (38: the second bow comes with the cut, not with the shadow), the two
-leaves again (42), the badge (56).
+leaves again (42). The badge (56) is none: it fills the picture, so its clink may end the music.
 
 **What differs from the film today:** the chase is the series' race, not the
 kitchen chase; the tired tune no longer loses its last note before "Did it…
@@ -72,8 +75,8 @@ two seconds before either.
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | 1–2   | One low bow with the arms, 1.0 to 2.4, far under the line                                                                                                                                                                                                                                       | 0.3 before the stamp                                                                             |
 | 3     | Nothing: the last lamp                                                                                                                                                                                                                                                                          |                                                                                                  |
-| 4     | The friends' tune on glass bells: it walks, slips at 0.6, turns with the spin, and its last note is the box set down (1.8). Under the line the figure, very small. The groan stops it (0.3 of 5)                                                                                                | 5, 6: "…Nope."                                                                                   |
-| 7     | **The ink tune, first bow,** under the first steps. They stop at 1.2; it stops at 1.5, half a second late, like the thing below                                                                                                                                                                 | 8 and 9: only the steps and the lake, under three lines                                          |
+| 4     | The friends' tune on glass bells: it walks, slips at 0.6, turns with the spin, and its last note falls as the spin ends (1.4). The box lands after it, only wood. Under the line the figure, very small. The groan stops it (0.3 of 5)                                                          | 5, 6: "…Nope."                                                                                   |
+| 7     | **The ink tune, first bow,** under the first steps. They stop at 1.2; it stops at 1.5, half a second late, like the thing below                                                                                                                                                                 | 8 and 9: only the steps, the soft drag below them and the lake, under three lines                |
 | 10    | The other three bows: the arms open (0.5), stay (1.5), close (2.4 to 3.6)                                                                                                                                                                                                                       | 11 to 13: "…eight arms.", nothing there, _blip_                                                  |
 | 14–19 | Nothing: a door is odd enough, and "It sank." is funnier so                                                                                                                                                                                                                                     | all of it                                                                                        |
 | 20–22 | **Glacelle's waltz,** from the first frame of 20: the four notes in three-time, all alike. Under its words only one, two, three; the notes in the pauses; the _ting_ on the ice (1.2 of 21) is one of them                                                                                      | "Freeze it!"                                                                                     |
@@ -81,14 +84,14 @@ two seconds before either.
 | 28–31 | **The race.** The tune whole over 28 and into 29, done before "Got it!"; its answer over 30, done before "GOT it!". Under both cries only the figure. The front door's little bell (2.2 of 31) is in the key                                                                                    |                                                                                                  |
 | 32    | From straight above, the shape under the box: the figure alone, dull, as if we heard it through the ice. (It is what 52 will sound like.)                                                                                                                                                       |                                                                                                  |
 | 33    | All back at once; two notes of the tune; the whole band stops at the graze (1.4)                                                                                                                                                                                                                | silence, and _pof_                                                                               |
-| 34    | **Mossloth's slide:** the same four notes on a celesta, one for each thing it passes: pushed (0), Glacelle (1.2), Pyranda (2.2), and the _bump_ (3.3) is the last                                                                                                                               | 35 to 37: "…Stopped trying."                                                                     |
+| 34    | **Mossloth's slide:** the same four notes on a celesta, one for each thing it passes: pushed (0), Glacelle (1.2), Pyranda (2.2), and the last when everything stands still (3.9). The _bump_ (3.3) stays a bump                                                                                 | 35 to 37: "…Stopped trying."                                                                     |
 | 38    | The waltz's frozen top note, alone, with Glacelle's breath; it rises a half step with the first frost flower (1.7). The embers cut it (0 of 39)                                                                                                                                                 | 39 to 41: NO!, the silence, "I feel sick."                                                       |
 | 42    | Two low, warm notes as Voltkit sits down (1.2), over before it speaks (1.8)                                                                                                                                                                                                                     | 43                                                                                               |
-| 44    | The tune's first two notes, very slow, wide and warm. They ring out before Pyranda speaks (0.5 of 45), and are left like that                                                                                                                                                                   | **45 to 47:** all Pyranda says to the box, two seconds of nothing, the knock, and the two knocks |
+| 44    | The tune's first two notes, very slow, wide and warm. They are gone by 0.3 of 45, and are left like that                                                                                                                                                                                        | **45 to 47:** all Pyranda says to the box, two seconds of nothing, the knock, and the two knocks |
 | 48–49 | **The answer.** One knock, and two: the box's three notes. Now the friends' tune in the knocks' own rhythm, whole: from 0.1 of 48 to 1.6, where the hat is pulled straight. That fourth note is the one the box never had. It rings while the ice clears, and is gone at the _tick_ (1.5 of 49) | the crack, the breath that closes it, "I'll keep the floor."                                     |
-| 52    | **The ink tune at its deepest,** dull, through water: 0, 1.1, 2.1, and the fourth bow is the eye's string (3.2)                                                                                                                                                                                 | 53: the chalk and nothing else; 54                                                               |
+| 52    | **The ink tune at its deepest,** dull, through water: 0, 1.1, 2.1 to 2.6, where the arms stop; 0.6 of nothing; and the fourth bow is the eye's string, 3.2 to 4.1. Then half a second of dull lake                                                                                              | 53: the chalk and nothing else; 54                                                               |
 | 55    | The ink's last note alone; it swells with the arm and rises a half step. The white morning cuts it                                                                                                                                                                                              | 56, 57: the 6, the scream that doesn't come, "…Good morning."                                    |
-| 58–59 | **The waltz, thawed:** from the bite (1.0), one, two, three on warm strings that breathe. The tune once, whole, between "…Warm." and "…Slept great."; then only the waltz's step, straight on over the dust, to the freeze                                                                      |                                                                                                  |
+| 58–59 | **The waltz, thawed:** the tune once, whole, on warm strings that breathe, from the bite to just before "…Warm." (1.0 to 1.75 of 58). Then only the waltz's step, the same from bar to bar, on over the cut and the dust to the freeze                                                          |                                                                                                  |
 | 60    | Half a second of nothing; the dark note, as in the other episodes; the whole signature after the last word                                                                                                                                                                                      |                                                                                                  |
 
 **Clues, where nothing in the music changes:** the chalk (53, no music at all) and
@@ -103,20 +106,19 @@ the dust on Mossloth's back (59).
 - Two low notes in 42 instead of a line; nothing in 43.
 - The ink stays out of 8 and 9, where three lines follow each other.
 
-## Asked of the council
+## Settled with the council
 
-1. **3, shot 5:** the tired tune stops before "Did it… follow us?" instead of
-   losing its last note there.
-2. **3, shot 15:** may bucket, umbrella and spoon sound the tune's first three
-   notes? They are spread evenly, not in the knocks' rhythm, and the piano gives the
-   fourth at once.
-3. **4, shot 48:** the fourth note as the hat is pulled straight. Does it tell
-   people too much about the knocking, or only what they should feel, that the box
-   isn't alone?
-4. **4, shot 32:** is that shape a clue, on which nothing may change? Then the
-   race goes straight on through it.
-5. **4, shot 59:** is a tune that ends softly just before "…Slept great." already
-   a finger on the dust? If so it ends in 58.
+- **The box gets its fourth note in shot 48 of episode 4 and nowhere before.** No
+  sound the box makes may be that note. After 48 the box still knocks with three:
+  the friends gave it the note, it hasn't learned it. That is kept for the end of
+  the season.
+- 48 is the first time a knock is answered with the whole tune in the knocks' own
+  rhythm. (The friends' tune and the signature have always had that rhythm; what is
+  new is who it speaks to.)
+- Bucket, umbrella and spoon (3, 15) stay real clinks that happen to have a pitch.
+- The shape under the box (4, 32) is a fright, not a clue, so the race may go dull.
+- Where the pauses in Glacelle's lines are too short, notes are left out of the
+  waltz's tune, never laid on a word; but never only the fourth, the box's sign.
 
 ## What has to be written, after the choice
 
