@@ -6,7 +6,7 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
   // The glimpse of the race: two bars, dead before the stamp.
   {
     ...{ theme: "chase", from: 0, to: 3.158, starts: 12.632 },
-    levels: [[0, -7]],
+    levels: [[0, -7.8]],
   },
   // On tiptoe, the plain figure alone: in after the shop bell, on the cut. It
   // breathes under "Last one's it", and goes out with the lamps (12.7).
@@ -26,23 +26,31 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
     ...{ theme: "everyday", from: 33.9, to: 51.4, starts: 6 },
     levels: [
       [0, -2.5],
-      [9.99, -6],
+      [9.49, -8.3],
+      [11.49, -6],
     ],
   },
-  // The first race, strings alone. (This one and the next two: as chosen.)
+  // The first race, strings alone. Lower once nobody speaks: the bolt and the
+  // sack are the loud ones there.
   {
     ...{ theme: "chase", from: 58.93, to: 66.825, starts: 0 },
-    levels: [[0, -4]],
+    levels: [
+      [0, -6.3],
+      [4.737, -7.7],
+    ],
   },
   // The second, until "...Which one?"
   {
     ...{ theme: "chase", from: 74.81, to: 80.73, starts: 12.63 },
-    levels: [[0, -7]],
+    levels: [[0, -9.7]],
   },
   // Its end hit falls where the chestnut is highest.
   {
     ...{ theme: "chase", from: 82.6, to: 91.2, starts: 20.92 },
-    levels: [[0, -7]],
+    levels: [
+      [0, -10],
+      [7.105, -7],
+    ],
   },
   // After the sniff: light again. A beat falls on the plop (114.57), and it
   // stops on "A MONTH ago!", where the tune would have come in.
@@ -53,7 +61,7 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
   // "A shady guy": the tune goes sour.
   {
     ...{ theme: "everyday", from: 130.33, to: 136.3, starts: 24, sinks: 1.5 },
-    levels: [[0, -9]],
+    levels: [[0, -9.5]],
   },
 ];
 
@@ -64,7 +72,7 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
  *  tune in E minor. Without the lows: they pluck every second, like a clock.) */
 export const dreadUnder = (inkStarts: number): LibraryCue => ({
   ...{ theme: "dread", from: inkStarts, to: inkStarts + 5.9, starts: 16 },
-  ...{ tuned: -3, above: 480, levels: [[0, 6]] },
+  ...{ tuned: -3, above: 480, levels: [[0, 4.2]] },
   swells: [
     [0, 0],
     [1.6, 1],
@@ -78,7 +86,7 @@ export const dreadUnder = (inkStarts: number): LibraryCue => ({
 /** Our own pieces that still play, and how much louder than in draft 1 (dB). */
 export const OWN_PIECES: Readonly<Record<string, number>> = {
   "slow-fall": 0,
-  "ink-tune": 6,
+  "ink-tune": 4.2,
   "box-tune": 5,
   suspense: 0,
   "tune-ends": 0,
