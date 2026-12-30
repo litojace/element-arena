@@ -208,8 +208,12 @@ const NEVER: LakeClip = {
         {
           ...stands,
           says: undefined,
-          at: { ...LET_GO, x: mix(27.45, LET_GO.x, up) },
-          tilt: 15 * (1 - up),
+          at: {
+            ...{ x: mix(HANGS.x, LET_GO.x, up), y: LET_GO.y },
+            up: HANGS.up * (1 - up),
+          },
+          tilt: HANGS.tilt * (1 - up),
+          legs: legsBetween(PUSHES_OFF, walks("voltkit", 0.5, "left").legs, up),
           arms: both(
             between({ upper: 66, fore: 90 }, { upper: 8, fore: 20 }, up),
             between({ upper: 60, fore: 90 }, { upper: -8, fore: 26 }, up),

@@ -101,12 +101,13 @@ export const SHORE: readonly LakeShot[] = [
   },
   {
     shot: 6,
-    lens: facing(2.45, 1.5, { y: -1.4, feet: 1130, down: 5 }),
+    // (Where it has got to in shot 5: far out.)
+    lens: facing(2.45, 1.5, { y: -6.6, feet: 1130, down: 5 }),
     staged: () => ({
       who: [
         {
           ...{ id: "mossloth", facing: "down", leaves: true },
-          at: { x: 2.45, y: -1.4, up: 0 },
+          at: { x: 2.45, y: -6.6, up: 0 },
           ...{ gaze: "left", says: "round", arms: both(FRONT.hangs) },
           // Its head goes with its eyes.
           act: (s) => tilts(s, -13),

@@ -1,7 +1,6 @@
 /** Pyranda's bag of chestnuts, on its own sheet, always with an arm round it:
- *  under its left arm from the front, before its belly from the side, and at
- *  its chest in both mitts. For an actor's `hugs`: all of it is under the
- *  chin. */
+ *  under its left arm from the front, before its belly from the side. For an
+ *  actor's `hugs`: all of it is under the chin. */
 import { put, type Picture } from "../../../engine/paint";
 import type { Place } from "../../ep2/kitchen/lens";
 import { SPARED, type DrawsOn } from "../../ep3/cast/roof-actors";
@@ -48,6 +47,5 @@ export const bagUnderArm = (bag: Picture) => {
       mitt(on);
     }) satisfies DrawsOn,
     walking: draws(bag, { x: 15.5, up: 15 }, 4),
-    chest: draws(bag, { x: 0, up: 12 }),
   };
 };

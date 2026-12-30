@@ -43,7 +43,7 @@ export const SET_DOWN = {
 /** At its left end, where Voltkit can lift it: both mitts under the rim. */
 export const AT_ITS_END = { ...V, x: SET_DOWN.x - 0.5 } as const;
 /** And a step back from it, from shot 20 on. */
-export const STEPPED_BACK = { ...V, x: 12.1 } as const;
+export const STEPPED_BACK = { ...V, x: 12.1, y: V.y - 0.5 } as const;
 export const DOORWAY = { x: DOOR.x, y: DOOR.y - 0.12, up: 0.16 } as const;
 /** A picture that begins a tenth of a box left of it: nothing says that
  *  Voltkit, who is just out of it there, is gone. */
@@ -226,7 +226,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
   {
     shot: 20,
     // (From low by the box, all of them against the mountains.)
-    lens: facing(13.1, 2.95, { y: BEFORE, feet: 1215, down: 1 }),
+    lens: facing(13, 3.2, { y: BEFORE, feet: 1215, down: 1 }),
     staged: ({ hat }) => ({
       ...OPEN,
       ...boxStands({ ...SET_DOWN, seen: { view: { above: 1 } } }),
@@ -238,7 +238,7 @@ export const LAST_DOOR: readonly LakeShot[] = [
         },
         glacelle({
           ...{ gaze: "down", says: "half" },
-          at: { x: 13.92, y: SET_DOWN.y + 0.25, up: 0.14 },
+          at: { x: 14, y: SET_DOWN.y - 0.05, up: 0.1 },
           act: (s) => leansBack(s, -10),
         }),
       ],

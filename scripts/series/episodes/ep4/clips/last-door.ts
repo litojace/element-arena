@@ -131,7 +131,7 @@ const IT_SANK: LakeClip = {
 };
 
 /** Three heads go down; one very careful step off to the left. */
-const STEP = { from: 0.6, to: 1 } as const;
+const STEP = { from: 0.55, to: 0.88, turns: 0.92 } as const;
 const THEIR_FEET: LakeClip = {
   shot: shotOf("18"),
   faces: {
@@ -173,6 +173,13 @@ const THEIR_FEET: LakeClip = {
             s.p.head.y -= 2.5 * (1 - down);
           },
           ...(off ? careful(steps, hat) : {}),
+          ...(t >= STEP.turns
+            ? {
+                ...{ facing: "right", before: [hat.right] },
+                ...{ mouth: "small", tail: TAILS.counters },
+                arms: both({ upper: 74, fore: 100 }, { upper: 62, fore: 96 }),
+              }
+            : {}),
         },
       ],
     };
@@ -247,7 +254,7 @@ const ROUND_IT: LakeClip = {
       steps = ease(t, 0.15, 0.6),
       back = {
         x: mix(ROUND.from.x, to.x, goes) - 0.62 * half,
-        y: mix(ROUND.from.y, to.y, goes) + 0.2 * half,
+        y: mix(ROUND.from.y, to.y, goes) + 0.45 * half,
         up: mix(ROUND.from.up, to.up, goes),
       };
     return {
@@ -255,8 +262,8 @@ const ROUND_IT: LakeClip = {
         {
           ...voltkit,
           at: {
-            ...STEPPED_BACK,
             x: mix(AT_ITS_END.x, STEPPED_BACK.x, steps),
+            y: mix(AT_ITS_END.y, STEPPED_BACK.y, steps),
             up: 0.025 * Math.sin(Math.PI * steps),
           },
           before: [hat.right],

@@ -44,7 +44,7 @@ const AT_THE_BOX = { ...boxStands(SET_DOWN), ...OPEN };
 const looksOn = (hat: LakeProps["hat"], more: Partial<Actor>): Actor => ({
   ...{ id: "voltkit", facing: "right", tail: TAILS.stiff, mouth: "small" },
   // (A step back from the cold: the box has room to shoot by before it.)
-  at: { ...STEPPED_BACK, y: BEFORE - 0.5 },
+  at: STEPPED_BACK,
   before: [hat.right],
   ...more,
 });

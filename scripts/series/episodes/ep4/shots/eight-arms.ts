@@ -68,7 +68,7 @@ export const EIGHT_ARMS: readonly LakeShot[] = [
   },
   {
     shot: 8,
-    lens: facing(7.5, 2.65, { feet: 1130, down: 5 }),
+    lens: facing(7.4, 2.5, { feet: 1130, down: 5 }),
     staged: (props) => ({
       who: inARow(props, 7.8, { behind: 1.2, ahead: 1.5 }),
     }),
@@ -110,10 +110,12 @@ export const EIGHT_ARMS: readonly LakeShot[] = [
           act: (s) => s.shut(1),
         },
         {
-          ...{ id: "pyranda", facing: "down", at: ALONE, hugs: bag.chest },
+          ...{ id: "pyranda", facing: "down", at: ALONE, hugs: bag.front },
           ...{ mood: "worried", gaze: "right", says: "half" },
           ...{ turned: EARS_LOW, tail: TAILS.stiff },
-          arms: both(FRONT.nut),
+          // The bag under the same arm as in shot 10; the other mitt goes to
+          // its chest.
+          arms: [arm("armL", FRONT.nut), arm("armR", { upper: 46, fore: 8 })],
         },
       ],
     }),

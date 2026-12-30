@@ -1,6 +1,6 @@
 /** Shots 7 to 13: something walks with them, under the ice. */
 import { alive } from "../../../engine/acting";
-import { both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { between } from "../../../engine/skeleton";
 import { swaying, TAILS } from "../../../engine/tail-poses";
 import { clamp, ease, mix, swings } from "../../../engine/time";
@@ -99,7 +99,7 @@ const LOOKS_DOWN: LakeClip = {
     const k = t / LONG.eighth,
       [mossloth, pyranda, voltkit] = who;
     return {
-      lens: facing(mix(7.3, 7.7, k), 2.65, { feet: 1130, down: 5 }),
+      lens: facing(mix(7.2, 7.6, k), 2.5, { feet: 1130, down: 5 }),
       who: [
         { ...mossloth, ...walking("mossloth", M.goes, M.on, k) },
         {
@@ -186,6 +186,10 @@ const HAS_COUNTED: LakeClip = {
         },
         pyranda: {
           gaze: looksUp ? "right" : "down",
+          arms: [
+            arm("armL", between(FRONT.hangs, FRONT.nut, ease(t, 0.1, 0.55))),
+            mittRaised(0)[1],
+          ],
           turned: { ears: mix(0.1, 0.4, ease(t, 0.1, 0.4)) },
           mouth: saying(line, t, "small", "worried"),
           act: (s) => {
@@ -204,7 +208,7 @@ const BACK = {
   ...{ down: 0.7, up: 1.3, shrugs: 1.4, rests: 2.1, goes: 2.2 },
 } as const;
 const BACK_WAY = walkOver({ from: BACK.from, to: BACK.to, stops: true });
-const BEHIND = { from: 10.12, to: 11.5, y: -2.2 } as const,
+const BEHIND = { from: OVERTAKES.to + 0.02, to: 11.4, y: OVERTAKES.y } as const,
   BEHIND_WAY = walkOver(BEHIND);
 const NOTHING_THERE: LakeClip = {
   shot: shotOf("12"),
