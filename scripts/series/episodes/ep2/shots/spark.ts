@@ -6,12 +6,11 @@ import { poseIn } from "../cast/line-pose";
 import { headDownOn } from "../cast/push-poses";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import { skimming } from "../clips/lenses";
-import { floor, type Spot } from "../kitchen-map";
+import { floor, VOLTKIT_SHOOTS } from "../kitchen-map";
 import type { Place } from "../kitchen/lens";
 import { posed } from "./posed";
 import { PUSHED } from "./pushed";
 
-const VOLTKIT_SHOOTS: Spot = { x: 0.92, y: 1.95 };
 /** Up behind its back and over its head. */
 export const TAIL_CHARGED: TailPose = { bends: [4, 26, 70, 92, 96, 96] };
 /** Cindrake's: up, clear of the friend behind it. */

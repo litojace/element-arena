@@ -4,13 +4,13 @@ import { both, FRONT, turning } from "../../../engine/arm-poses";
 import { movedTail } from "../../../engine/tail-moves";
 import { tailOf } from "../../../engine/tail-poses";
 
-import { bump, ease, mix } from "../../../engine/time";
+import { bump, ease } from "../../../engine/time";
 import { lookingDown } from "../clips/lenses";
 
-import { LONE_NUT, MOSSLOTH, VOLTKIT_FLOURED, floor } from "../kitchen-map";
+import { MOSSLOTH, VOLTKIT_FLOURED, floor } from "../kitchen-map";
 import { ALL_LIT } from "../kitchen/evening";
 import { drawFlourFalling } from "../kitchen/flour-burst";
-import { flourLies } from "./over-flour";
+import { floorMarks, flourLies } from "./over-flour";
 import type { KitchenShot } from "./shot";
 
 /** The sneeze, between a breath in and the still floor. */
@@ -22,12 +22,6 @@ const CHOO = { from: 1.92, to: 2.5 } as const,
 const blows = (t: number) =>
   ease(t, CHOO.from + 0.12, CHOO.from + 0.26) *
   (1 - ease(t, CHOO.from + 0.42, CHOO.from + 0.8));
-/** The last of the prints: right at its heel. */
-const CLEAR = 0.03;
-const HEEL = {
-  x: mix(MOSSLOTH[0].x - 0.14, LONE_NUT.x, CLEAR),
-  y: mix(MOSSLOTH[0].y + 0.05, LONE_NUT.y, CLEAR),
-} as const;
 /** (The white before it is seen from here too.) */
 export const AT_THE_CLUE = lookingDown(floor(2.1, VOLTKIT_FLOURED.y), {
   ...{ focal: 3130, on: { x: 552, y: 885 } },
@@ -50,7 +44,7 @@ const clue: KitchenShot = {
     return {
       lens: AT_THE_CLUE,
       ...{ ovenOpen: 1, evening: ALL_LIT },
-      covers: flourLies(flour, { floor: [flour.prints(LONE_NUT, HEEL)] }),
+      covers: flourLies(flour, { floor: floorMarks(flour) }),
       dusted: 0.9,
       actors: [
         {

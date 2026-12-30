@@ -19,20 +19,21 @@ export function createPoof() {
       far: 0.6 + 0.5 * luck(),
       wide: 0.7 + 0.5 * luck(),
     }));
-  /** `age` seconds after it, about `wide` units across, gone in `lasts`. */
+  /** `age` seconds after it, about `wide` units across, gone in `lasts`,
+   *  as `thick` as that, 0 to 1. */
   return (
     c: Pen,
     lens: Lens,
     at: Place,
     age: number,
-    { wide = 0.5, lasts = 0.9 } = {},
+    { wide = 0.5, lasts = 0.9, thick = 0.85 } = {},
   ) => {
     if (age <= 0 || age >= lasts) return;
     const { x, y, size } = lands(lens, at),
       out = 1 - Math.exp((-age * 6) / lasts),
       half = (size * wide) / 2;
     c.save();
-    c.globalAlpha = 0.85 * ease(age, 0, 0.06) * (1 - ease(age, 0.2, lasts));
+    c.globalAlpha = thick * ease(age, 0, 0.06) * (1 - ease(age, 0.2, lasts));
     for (const { puff, way, far, wide: own } of thrown) {
       const r = half * own * (0.25 + 0.4 * out);
       c.drawImage(

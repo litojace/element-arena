@@ -73,6 +73,7 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     if (last === undefined || cut) actors.settle(shown.actors);
     const since = last === undefined || cut ? 0 : t - last;
     last = t;
+    actors.studio.now = t;
     tails!.drawn.length = 0;
     const picture = stage.picture(shown, since, t);
     actors.goesOn(since);

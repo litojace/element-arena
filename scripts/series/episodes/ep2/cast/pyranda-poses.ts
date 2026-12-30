@@ -8,7 +8,7 @@ import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
 import { bows, leansBack, tilts, earsBack } from "./leaning";
 import type { LinePose } from "./line-pose";
-import { facingRight, LUNGING, PLANTED } from "./strides";
+import { PLANTED } from "./strides";
 
 const AT_EASE = tailOf("pyranda", "rests");
 /** From the front: both ears pressed out and down, a little or flat. */
@@ -21,6 +21,11 @@ const small = (s: MoveStage) => {
 };
 /** One from the bag, in a closed paw. */
 const ONE_NUT = { big: 1, sunk: 0.42 } as const;
+/** From the side, both paws on what it holds to its chest. */
+const TO_ITS_CHEST = {
+  far: { upper: 34, fore: 104 },
+  near: { upper: 18, fore: 112 },
+} as const;
 /** Under the box's near end, from below (puppet/poses/ep2-5-catch). */
 const UNDER_THE_END = [
   arm("armL", { upper: 66, fore: 90 }),
@@ -107,20 +112,20 @@ export const PYRANDA_LINES: readonly LinePose[] = [
   },
   {
     shot: 26,
-    line: "(takes one, runs right)",
+    line: "(backs away, one nut held to its chest)",
     pose: {
-      tail: TAILS.streams,
-      ...{ facing: "right", mood: "determined", mouth: "flat" },
+      tail: TAILS.low,
+      // (Its brows go up in the middle: from the side "worried" reads cross.)
+      ...{ facing: "left", mood: "surprised", afraid: true, mouth: "eek" },
       arms: [
-        arm("armL", SIDE.farAhead),
-        { ...arm("armR", SIDE.runs), nut: ONE_NUT },
+        arm("armL", TO_ITS_CHEST.far),
+        { ...arm("armR", TO_ITS_CHEST.near), nut: ONE_NUT },
       ],
-      legs: facingRight(LUNGING),
+      legs: PLANTED,
       act(s) {
-        leansBack(s, -14);
-        bows(s, -8);
-        earsBack(s, 0.35);
-        s.move(0, -4);
+        small(s);
+        bows(s, -6);
+        earsBack(s, 0.45);
       },
     },
   },
@@ -192,6 +197,20 @@ export const PYRANDA_LINES: readonly LinePose[] = [
         leansBack(s, 5);
         bows(s, -18);
       },
+    },
+  },
+  {
+    shot: 42.5,
+    line: "(looks round, the box still in its paws)",
+    pose: {
+      tail: TAILS.pleased,
+      ...{ facing: "down", mood: "surprised", mouth: "small" },
+      // (The box stays where it is caught; only it turns, one paw under it.)
+      arms: [
+        arm("armL", { upper: 74, fore: 92 }),
+        arm("armR", { upper: 20, fore: 96 }),
+      ],
+      box: { ...IN_ITS_ARMS, by: ["armL"] },
     },
   },
   {

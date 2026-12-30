@@ -14,6 +14,7 @@ import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
+import { shapeShadow } from "../kitchen/shape-shadow";
 import { CM, standing } from "../kitchen/surfaces";
 
 export interface HeldSpoon {
@@ -132,9 +133,37 @@ export async function paintThrownSpoon() {
     return {
       ...{ at, shadow: [0, 0], lights: [] },
       surfaces: (lens) => [standing(lens, art, at)],
+      throws: (lens) => shapeShadow(lens, at, spoonFromAbove(turn)),
     };
   };
 }
+/** The same from right over it, about its middle: a thin handle and a longer,
+ *  rounder bowl, as long as it leans. */
+function spoonFromAbove(turn: number) {
+  const way = (turn * Math.PI) / 180,
+    { bowl, handle } = FROM_ABOVE;
+  // (`along` from the handle's end to the bowl's.)
+  const spot = (along: number, near: number) =>
+    [along * Math.sin(way), along * Math.cos(way), near] as const;
+  return [
+    [
+      ...[spot(handle.from, -handle.half), spot(bowl.middle, -handle.half)],
+      ...[spot(bowl.middle, handle.half), spot(handle.from, handle.half)],
+    ],
+    Array.from({ length: 20 }, (_, i) => {
+      const a = (i / 20) * 2 * Math.PI;
+      return spot(
+        bowl.middle + bowl.long * Math.cos(a),
+        bowl.half * Math.sin(a),
+      );
+    }),
+  ];
+}
+/** In cm from its middle. */
+const FROM_ABOVE = {
+  handle: { from: -24, half: 1.9 },
+  bowl: { middle: 11, long: 11.5, half: 5.5 },
+} as const;
 /** From here down its forearm, 0 its elbow: the bracer and the paw. */
 const BRACER_FROM = 0.12;
 /** Those two whole, with their lines all round, over the head they are before:

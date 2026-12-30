@@ -109,7 +109,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   28: [
     ["flour settles", 0.45, 2.1, "under"],
-    ["tiny steps under the white, quick", 0.7, 1.6, "far"],
+    ["one long skid under the white", 0.45, 0.95, "under"],
   ],
   29: [
     ["last flour trickles down", 0, 0.6, "far"],

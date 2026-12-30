@@ -3,30 +3,23 @@
 import { IN_ITS_ARMS } from "../../cast/pyranda-poses";
 import { IN_THE_WOOD, middleOfStuck } from "../../cast/spoon";
 import { both, FRONT, posesOf, SIDE } from "../../../../engine/arm-poses";
-import { TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
-import { bows, tilts } from "../../cast/leaning";
-import {
-  FLOUR_DRIFT,
-  MOSSLOTH,
-  PYRANDA_ALONE,
-  SPOON_LANDS,
-} from "../../kitchen-map";
+import { bows, earsBack, leansBack, tilts } from "../../cast/leaning";
+import { FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
 import type { Place } from "../../kitchen/lens";
-import type { InRoom } from "../../kitchen/room";
 import { drawBubbleRound } from "../../kitchen/slow-bubble";
 import { drawSplinters } from "../../kitchen/splinters";
 import { AT_THE_END } from "../../shots/after-slam";
 import { bagStays } from "../../shots/bag-stays";
+import { floorMarks, flourLies } from "../../shots/over-flour";
 import {
   CAUGHT,
-  CINDRAKE_COMES,
-  putDown,
+  BY_THE_SACKS,
   SINKS_TO,
   TURNS,
 } from "../../shots/still-counts";
 import { HANGS, SLIPS, STUCK, warmLight } from "../../shots/spoon-in-beam";
-import type { Motion } from "../motion";
+import type { Change, Motion } from "../motion";
 import { armsThrough, walks } from "../moves";
 
 const STICKS = 0.17;
@@ -47,15 +40,25 @@ const sticks: Motion = {
   over: (c, t, _, { lens }) => drawSplinters(c, lens, STUCK, t - STICKS, 3),
 };
 
-const DOWN = { voltkit: 0.5, box: 1.2 } as const;
+const DOWN = { voltkit: 0.5, box: 1.2 } as const,
+  COMES_ALONG = { voltkit: 1.35, box: 2.4 } as const;
+/** What the blast blew up of the floor's flour rolls over it toward us, over the
+ *  marks in it, and lies down: they are gone. */
+const ROLLS_OVER = { from: -0.6, by: 5.2, over: 0.5, clouds: 13 } as const,
+  COVERED = 0.26;
 const comeDown: Motion = {
   who({ t }, still) {
     const falls = clamp(t / DOWN.voltkit) ** 1.6,
       lands = bump(t, DOWN.voltkit - 0.02, DOWN.voltkit + 0.3),
       caught = t >= DOWN.box,
-      weighs = bump(t, DOWN.box, DOWN.box + 0.35);
+      weighs = bump(t, DOWN.box - 0.03, DOWN.box + 0.24);
     return {
+      // (Blown out along the bench: it comes toward us as it falls.)
       voltkit: {
+        at: {
+          ...FLOUR_DRIFT,
+          ...{ x: FLOUR_DRIFT.x - COMES_ALONG.voltkit * (1 - falls), up: 0 },
+        },
         lifted: 2.1 * (1 - falls),
         arms: armsThrough(
           [
@@ -70,21 +73,29 @@ const comeDown: Motion = {
         act: (s) => s.squash(1 + 0.14 * lands, 1 - 0.18 * lands),
       },
       pyranda: {
-        ...(caught ? {} : { box: undefined }),
-        act: (s) => s.squash(1 + 0.01 * weighs, 1 - 0.014 * weighs),
+        // (It sinks under it, a little further than it stays.)
+        box: caught
+          ? { ...IN_ITS_ARMS, tip: IN_ITS_ARMS.tip + 4 * weighs }
+          : undefined,
+        act: (s) => s.squash(1 + 0.05 * weighs, 1 - 0.07 * weighs),
       },
     };
   },
   scene({ t }, _, ready) {
     const k = clamp(t / DOWN.box);
     return {
+      ...(t < COVERED
+        ? {
+            covers: flourLies(ready.flour, { floor: floorMarks(ready.flour) }),
+          }
+        : {}),
       things: [
         ...bagStays(ready),
         ...(k < 1
           ? [
               ready.tumblingBox(
                 {
-                  x: PYRANDA_ALONE.x,
+                  x: PYRANDA_ALONE.x - COMES_ALONG.box * (1 - k),
                   // (Along the picture that is to the left: into its arms.)
                   y: PYRANDA_ALONE.y + mix(-0.55, 0.38, k),
                   up: 0.36 + 3 * (1 - k * k),
@@ -103,6 +114,23 @@ const comeDown: Motion = {
     };
   },
   over(c, t, { poof }, { lens }) {
+    const { from, by, over, clouds } = ROLLS_OVER,
+      rolls = clamp(t / over),
+      thick = 0.36 * (1 - ease(t, 0.55 * over, 1.4 * over));
+    c.save();
+    c.filter = "blur(16px)";
+    // (Along the floor before the bench, a low wave with a ragged front.)
+    for (let i = 0; i < clouds; i++)
+      poof(
+        ...([c, lens] as const),
+        {
+          x: from + by * rolls + 0.6 * Math.sin(i * 2.4),
+          ...{ y: 0.9 + 0.3 * i, up: 0.12 },
+        },
+        t + 0.05,
+        { wide: 0.95 + 0.3 * Math.sin(i * 1.7), lasts: 1.1, thick },
+      );
+    c.restore();
     poof(c, lens, { ...FLOUR_DRIFT, up: 0.12 }, t - DOWN.voltkit, {
       ...{ wide: 1.3, lasts: 1.3 },
     });
@@ -131,25 +159,21 @@ const opensItsEye: Motion = {
   },
 };
 
+/** Its head well back, its whole face to its spoon over there. */
+const looksUpAtIt: Change = {
+  stares: true,
+  act(s) {
+    s.p.head.y -= 2.5;
+    tilts(s, 11);
+  },
+};
 const STEP = { from: 0.08, to: 0.42, turns: 0.46 } as const,
-  NODS = { from: 1.7, to: 2.05 } as const,
-  /** Cindrake far behind: it looks up for its spoon, then goes that way, and is
-   *  still on its way when we cut to the spoon. */
-  COMES = { looks: 0.15, from: 0.5, on: 0.5 } as const;
+  NODS = { from: 1.7, to: 2.05 } as const;
 const lastStep: Motion = {
   who(m) {
     const { t } = m,
       k = ease(t, STEP.from, STEP.to),
       says = m.says(0),
-      comes = CINDRAKE_COMES,
-      { along, legs, arms, act } = walks(
-        "cindrake",
-        {
-          ...{ from: comes.from.x, to: comes.to.x, facing: "right" },
-          ...{ start: COMES.from, end: m.lasts + COMES.on, pace: "plod" },
-        },
-        t,
-      ),
       nods =
         bump(t, says - 0.05, says + 0.5) + bump(t, NODS.from, NODS.to) * 0.7,
       // (Something cracks overhead: whoever isn't slow looks up.)
@@ -185,20 +209,11 @@ const lastStep: Motion = {
         },
       },
       pyranda: { glows: 1.4, stares: true, ...hears() },
-      cindrake: {
-        at: { ...comes.to, x: along },
-        ...{ facing: "right", legs, arms, tail: TAILS.counters },
-        ...{ gaze: t > COMES.looks ? "up" : undefined, stares: true },
-        act(s) {
-          act(s);
-          bows(s, -9 * ease(t, COMES.looks, COMES.looks + 0.25));
-        },
-      },
+      cindrake: looksUpAtIt,
     };
   },
   faces: {
     pyranda: [{ mood: "surprised", gaze: "up" }],
-    cindrake: [{ mood: "surprised" }],
   },
 };
 
@@ -271,7 +286,7 @@ const catchesIt: Motion = {
   },
   scene({ t }, _, ready) {
     const { at, turn } = spoonCaught(t);
-    return { things: [...putDown(ready), ready.spoon(at, turn)] };
+    return { things: [...bagStays(ready), ready.spoon(at, turn)] };
   },
   over: (c, t, _, { lens }) =>
     drawBubbleRound(c, lens, t, spoonCaught(t).at, { caught: FALLS.caught }),
@@ -296,13 +311,37 @@ function spoonSinks(t: number): { at: Place; turn: number } {
       4 * jolt(t, CLONK, 40, 12),
   };
 }
-/** It waits for it on the floor, larger the nearer it is: `near` 0 to 1. */
-const shadowOfSpoon = (near: number): InRoom => ({
-  ...{ at: { ...SPOON_LANDS, up: 0 }, shadow: [48 * near, 20 * near] },
-  ...{ surfaces: () => [], lights: [] },
-});
+/** Once it lies there Cindrake is up, and off to it; Voltkit, who sits by it,
+ *  sees that. */
+const SETS_OFF = { up: 2.4, goes: 2.5, to: { x: 0.2, y: 3.1 } } as const,
+  SEES_IT = 2.46;
+const CROSS = { mood: "determined", gaze: undefined } as const;
+function setsOff(t: number, lasts: number): Change {
+  const { goes, up, to } = SETS_OFF,
+    from = BY_THE_SACKS,
+    steps = walks(
+      "cindrake",
+      {
+        ...{ from: from.x, to: to.x, facing: "right", pace: "walk" },
+        ...{ start: goes, end: lasts + 0.9, ramp: 0.15 },
+      },
+      t,
+    );
+  return {
+    ...{ ...CROSS, anew: true, facing: "right", sits: undefined },
+    ...{ mouth: "flat", stares: true, legs: steps.legs, arms: steps.arms },
+    at: { ...from, x: steps.along },
+    act(s) {
+      steps.act(s);
+      // (Up off the floor.)
+      const low = 1 - ease(t, up, up + 0.16);
+      s.squash(1 + 0.08 * low, 1 - 0.2 * low);
+      leansBack(s, -8);
+    },
+  };
+}
 const sinks: Motion = {
-  who({ t }) {
+  who({ t, lasts }) {
     const k = clamp(t / CLONK),
       follows = (late: number) => mix(-5, 1.5, clamp(k - late)),
       jumps = bump(t, CLONK, CLONK + 0.22);
@@ -317,18 +356,34 @@ const sinks: Motion = {
     });
     return {
       ...{ pyranda: looks(0), mossloth: looks(0.09) },
-      ...{ voltkit: looks(0.03), cindrake: looks(0.05) },
+      voltkit:
+        t < SEES_IT
+          ? looks(0.03)
+          : {
+              // (Whose fault was it again? It shrinks and makes room.)
+              ...{ mood: "worried", afraid: true, gaze: "left" },
+              ...{ mouth: "flat", stares: true },
+              at: {
+                ...FLOUR_DRIFT,
+                ...{ y: FLOUR_DRIFT.y - 0.1 * ease(t, 2.5, 2.7), up: 0 },
+              },
+              act(s) {
+                s.p.head.y += 4 * ease(t, SEES_IT, SEES_IT + 0.14);
+                earsBack(s, 0.5 * ease(t, SEES_IT, SEES_IT + 0.14));
+              },
+            },
+      cindrake: t < SETS_OFF.up ? looks(0.05) : setsOff(t, lasts),
     };
   },
   scene({ t }, _, ready) {
     const { at, turn } = spoonSinks(t);
     return {
-      things: [
-        ...putDown(ready),
-        shadowOfSpoon(clamp(1 - at.up / CAUGHT.up)),
-        ready.spoon(at, turn),
-      ],
+      things: [...bagStays(ready), ready.spoon(at, turn)],
     };
+  },
+  faces: {
+    cindrake: [CROSS],
+    voltkit: [{ mood: "worried", afraid: true, gaze: "left" }],
   },
   over: (c, t, _, { lens }) =>
     drawBubbleRound(c, lens, t, spoonSinks(t).at, { ends: LETS_GO }),

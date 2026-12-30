@@ -10,6 +10,8 @@ export interface Part {
   /** For so long; `true`: as long as the plan says. */
   for?: number | true;
   every?: number;
+  /** When each foot comes down, in the sound's own seconds. */
+  lands?: readonly number[];
   /** So many dB beside what the plan says. */
   db?: number;
 }
@@ -43,20 +45,14 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   // Feet, paws, heads.
   "heels plow through flour": one("flour-plowed", { for: all }),
   "heels plow": one("flour-plowed", { for: all }),
-  "steps on cobbles, three pairs": one("steps", { for: all, every: 0.15 }),
   "tiptoe steps, one pluck of wood each": one("tiptoe-plucks", {
     ...{ for: all, every: 0.37 },
   }),
-  "one pair of steps stops": one("steps", { for: all, every: 0.27 }),
-  "one pair of steps goes on": one("steps", { for: all, every: 0.36 }),
   "Mossloth's slow step": one("slow-step"),
   "Mossloth's slow step, once": one("slow-step"),
   "Mossloth's slow step, once, small, below": one("slow-step"),
   "Mossloth's slow step, the last": one("slow-step"),
-  "Cindrake's quick little steps": one("steps", { for: all, every: 0.13 }),
-  "tiny steps under the white, quick": one("steps", {
-    ...{ for: all, every: 0.16 },
-  }),
+  "one long skid under the white": one("flour-plowed", { for: all }),
   "scaly feet shift": at("pats", [0, 0.17]),
   "heels hit iron": one("lid-rap", { db: -4 }),
   "paw takes hold of the tail: small squeak": one("squeak", { for: 0.12 }),

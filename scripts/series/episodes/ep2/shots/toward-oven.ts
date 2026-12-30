@@ -82,17 +82,22 @@ export const TOWARD_OVEN = [
       { ...mossloth(22, 0), floured: undefined },
       {
         ...{ id: "voltkit", facing: "left", at: floor(2.72, 2.05) },
-        ...{ mood: "surprised", mouth: "agape", tail: TAILS.stiff },
+        ...{
+          mood: "surprised",
+          whenQuiet: "eek",
+          mouth: "agape",
+          tail: TAILS.stiff,
+        },
         arms: [arm("armL", { upper: 78, fore: 88 }), arm("armR", SIDE.hangs)],
       },
     ],
   }),
   posed(25, {
-    lens: skimming(floor(0.95, 2.1), { focal: 3020, on: { x: 540, y: 1320 } }),
+    lens: skimming(floor(1.5, 2.1), { focal: 3020, on: { x: 540, y: 1320 } }),
     who: [
-      voltkit(25, floor(1.5, 2.1)),
+      voltkit(25, floor(2.05, 2.1)),
       {
-        ...{ id: "cindrake", at: onBench(0.75) },
+        ...{ id: "cindrake", at: onBench(1.28) },
         ...poseIn(CINDRAKE_WITH_THE_BOX, 24),
       },
     ],
@@ -113,7 +118,7 @@ export const TOWARD_OVEN = [
     }),
     things: (ready) => [...bagStays(ready), ready.nut({ ...LONE_NUT, up: 0 })],
     who: [
-      pyranda(26, floor(3.78, 2.35)),
+      pyranda(26, floor(3.6, 2.35)),
       { ...mossloth(22, 0), mood: "normal", floured: undefined },
     ],
   }),

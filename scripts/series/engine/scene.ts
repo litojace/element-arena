@@ -17,6 +17,9 @@ export interface Sound<Kind extends string = string> {
   /** One behind the picture (sound/beds.ts) comes up from nothing in so many
    *  seconds. */
   risesFor?: number;
+  /** A tick or a pluck that comes again and again: every so many seconds.
+   *  Never feet: those have `lands`. */
+  every?: number;
   /** Steps: when each foot comes down, in seconds from `at`, as the picture has
    *  it (check-step-sounds.mts reads them off it). */
   lands?: readonly number[];

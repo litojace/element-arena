@@ -21,7 +21,7 @@ export const SHUT = {
   ...{
     ovenOpen: 0,
     evening: { ...ALL_LIT, fire: 0 },
-    ...overFlour({}, SHAKEN),
+    ...overFlour({ blownOver: true }, SHAKEN),
   },
 } as const;
 /** The hanging lamps come back one after another, from the one over the box
