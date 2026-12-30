@@ -17,6 +17,7 @@ class Size:
     lift: float = 0.0      # how high it stands on its stilts
     eaves: float = 0.07
     gable: bool = False    # its gable faces us
+    vault: bool = False    # a barrel roof, its round end to us
 
 
 @dataclass(frozen=True)
@@ -49,7 +50,7 @@ def house(s, size, make):
     for sx in (-1, 1):
         s.box((sx * w / 2, -d / 2, (z0 + z1) / 2), (0.036, 0.036, size.wall), 0.006)
     s.box((0, -d / 2 - 0.006, z0 + 0.018), (w + 0.03, 0.035, 0.036), 0.006)
-    gable_roof(s, size, make)
+    (vault_roof if size.vault else gable_roof)(s, size, make)
     return s
 
 
@@ -113,6 +114,19 @@ def gable_roof(s, size, make):
     for i in range(n):
         s.tube([(-reach + 2 * reach * (i + u) / n, 0, z0 + size.roof + 0.022 + 0.006 * u) for u in (0.0, 1.06)], 0.028, 8)
     s.move()
+
+
+def vault_roof(s, size, make):
+    """Sheets of metal bent over in one curve, a seam between each two."""
+    z0, half, y0, y1 = size.lift + size.wall, size.wide / 2 + size.eaves * 0.6, -size.deep / 2 - size.eaves, size.deep / 2 + size.eaves
+    curve = lambda k, up=0.0: [(k * half * math.cos(a), z0 + up + k * size.roof * math.sin(a)) for a in [i * math.pi / 22 for i in range(23)]]
+    s.use(make.wall).slab([(x * 0.95, z) for x, z in curve(0.97)], -size.deep / 2 + 0.004, size.deep / 2 - 0.004)
+    bays = max(3, round((y1 - y0) / 0.20))
+    for i in range(bays):
+        a, b = (y0 + (y1 - y0) * (i + k) / bays for k in (0, 1))
+        s.use(make.roof).sheet([[(x, y, z) for x, z in curve(1.0)] for y in (a, b)], both=True)
+        s.use(make.ridge).tube([(x, a, z) for x, z in curve(1.006)], 0.011, 5)
+    s.tube([(x, y0, z) for x, z in curve(1.0)], 0.024, 7)
 
 
 def window(s, size, make, u, z, wide=0.15, tall=0.17, face=0, shutters=None, box=None, arch=False):

@@ -212,12 +212,12 @@ def paint_sky(layer, sky):
 
 
 def paint_skies(layer, sky):
-    """The sky, and the other one it gives way to in the west."""
-    img = paint_sky(layer, sky)
+    """The sky with its clouds, and the other one it gives way to in the west."""
+    img = paint_clouds(layer, sky, paint_sky(layer, sky))
     if not sky.west:
         return img
     until, whole, other = sky.west
-    return mix(paint_sky(layer, other), img, daybreak(layer, until, whole))
+    return mix(paint_clouds(layer, other, paint_sky(layer, other)), img, daybreak(layer, until, whole))
 
 
 def paint_stars(layer, sky, img, rows, cols):
@@ -287,7 +287,7 @@ def main(work, name):
     ink = pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8)) * (1 - sea)
     solid = covered(layer, sea)
     if which == "far":
-        img = mix(paint_clouds(layer, sky, paint_skies(layer, sky)), img, solid)
+        img = mix(paint_skies(layer, sky), img, solid)
         out = finish(layer, air, bloom(layer, air, img), ink)
     else:
         out = np.dstack([finish(layer, air, bloom(layer, air, img), ink), melted(layer, air, np.maximum(solid, ink))])

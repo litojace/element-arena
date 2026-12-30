@@ -1,0 +1,40 @@
+"""A terrace a road ends on: the land that drops away round it, and the steps
+up to it."""
+from dataclasses import dataclass
+
+import numpy as np
+
+from camera import GROUND
+from noise import smooth
+
+
+@dataclass(frozen=True)
+class Terrace:
+    west: float   # where it begins
+    back: float   # its far and near edges
+    front: float
+    under: float  # how high the land lies before its near wall
+
+
+STEPS = 0.22  # how far under the terrace the road comes to its steps
+
+
+def sink(t, z, x, y, rough):
+    """The heights `z` with the land brought down to the terrace's steps, further
+    down before its wall, and out of sight under it and beyond it."""
+    z = z - STEPS * smooth(t.west - 1.7, t.west - 0.35, x)
+    z += (t.under + STEPS) * smooth(t.west - 2.4, t.west - 0.1, x) * smooth(-0.9, -2.1, y)
+    z = np.where(x > t.west + 0.05, np.where(y < t.front + 0.1, t.under + (rough - 0.5) * 0.10, -0.75), z)
+    away = np.clip(y - 6.4, 0, None)
+    z = z - away * GROUND.sin / GROUND.cos * 0.97
+    return np.where((x > t.west) & (y > t.back), -0.75 - (y - t.back) * 4, z)
+
+
+def climb(s, t, y, half, stone):
+    """Three steps up from the road between two low walls; `stone(n)` is what
+    they are cut from, 2 the palest."""
+    for i in range(3):
+        s.use(stone(2 - i)).box((t.west - 0.44 + 0.17 * i, y, -0.22 + 0.075 * i - 0.26), (0.36, 2 * half, 0.60), 0.016)
+    for side in (-1, 1):
+        s.use(stone(1)).box((t.west - 0.29, y + side * (half + 0.06), -0.32), (0.68, 0.16, 0.66), 0.018)
+        s.use(stone(2)).box((t.west - 0.29, y + side * (half + 0.06), 0.02), (0.74, 0.21, 0.05), 0.012)

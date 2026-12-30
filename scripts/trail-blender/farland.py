@@ -36,7 +36,8 @@ def ranges(width, hills, colour, seed, plain=6.0, rolling=0.4, rough=0.9, summit
     shoulders = [(sx + side * foot * (0.42 + 0.06 * (i % 3)), sy - 0.5, tall * (0.52 + 0.07 * ((i + side) % 3)), foot * 0.62) for i, (sx, sy, tall, foot) in enumerate(summits) for side in (-1, 1)]
     for sx, sy, tall, foot in (*summits, *shoulders):
         d = np.hypot((x - sx) / foot, (y - sy) / (foot * 0.8)) * (1 + 0.75 * (noise["mid"] - 0.5) + 0.35 * (noise["wide"] - 0.5) + 0.22 * (noise["fine"] - 0.5))
-        z = np.maximum(z, z * 0.3 + tall * np.clip(1 - d, 0, None) ** 1.15 * (0.66 + 0.50 * ridge) - np.clip(sy - plain, 0, None) * FAR.sin / FAR.cos * 0.96)
+        # only on its own foot: past it the plain goes on falling away
+        z = np.maximum(z, np.where(d < 1, 0.0, -99.0) + z * 0.3 + tall * np.clip(1 - d, 0, None) ** 1.15 * (0.66 + 0.50 * ridge) - np.clip(sy - plain, 0, None) * FAR.sin / FAR.cos * 0.96)
     z = cv2.GaussianBlur(z.astype(F), (0, 0), 0.8)
     col = colour(x, y, noise, z, which)
     h, w = x.shape

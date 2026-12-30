@@ -5,10 +5,10 @@ import numpy as np
 
 import kit
 import meadow
-from camera import GROUND
 from noise import mix, rgb, smooth, wave
 from paving import cobbles, flags
 from rocks import butte
+from terraces import Terrace, sink
 
 from . import palette as P
 
@@ -16,9 +16,8 @@ F = np.float32
 # Where each stretch ends: village, canyon, ash, village, grove, ash, Terrace.
 VILLAGES = ((-1.0, 7.35), (22.75, 27.45))
 CANYON, GROVE = (7.35, 17.45), (27.45, 32.7)
-DECK, DECK_BACK, DECK_FRONT = 43.05, 3.95, -2.67   # the Terrace's west, far and near edges
-UNDER = -0.56                                     # the land under the Terrace's near wall
-PLAIN_END = 6.4
+SKY_TERRACE = Terrace(west=43.05, back=3.95, front=-2.67, under=-0.56)
+DECK = SKY_TERRACE.west
 # The canyon's walls: across, how far off, half their size each way, how tall.
 MESAS = ((9.35, 5.9, 1.75, 0.95, 1.40), (12.35, 7.1, 1.0, 0.6, 1.05), (15.2, 6.0, 1.95, 0.95, 1.34))
 
@@ -49,15 +48,8 @@ class Mount:
         for cx, cy, a, b, h in MESAS:
             d = np.hypot((x - cx) / a, (y - cy) / b) * (1 + 0.42 * (mid - 0.5) + 0.22 * (fine - 0.5))
             z += h * (0.72 * butte(d) + 0.28 * butte(d * 1.7 + 0.12 * (mid - 0.5)))
-        # down to the Terrace's steps, further down before its wall
-        z -= 0.22 * smooth(DECK - 1.7, DECK - 0.35, x)
-        z += (UNDER + 0.22) * smooth(DECK - 2.4, DECK - 0.1, x) * smooth(-0.9, -2.1, y)
-        z = np.where(x > DECK + 0.05, np.where(y < DECK_FRONT + 0.1, UNDER + (mid - 0.5) * 0.10, -0.75), z)
-        away = np.clip(y - PLAIN_END, 0, None)
-        z -= away * GROUND.sin / GROUND.cos * 0.97
-        z += (0.26 * wave(x[0], 704, 7.0))[None] * smooth(0.3, 2.0, away) * (x < DECK)
-        z = np.where((x > DECK) & (y > DECK_BACK), -0.75 - (y - DECK_BACK) * 4, z)
-        t.z = z.astype(F)
+        z += (0.26 * wave(x[0], 704, 7.0))[None] * smooth(6.7, 8.4, y)
+        t.z = sink(SKY_TERRACE, z, x, y, mid).astype(F)
 
     def colours(self):
         t = self.t

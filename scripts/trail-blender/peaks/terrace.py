@@ -9,15 +9,17 @@ import kit
 from kinds import LITTLE, PAVING, THING
 from kit import Shape, hue
 from paving import flags, round_floor
+from terraces import climb
 
 from . import palette as P
-from .land import DECK, DECK_BACK, DECK_FRONT, UNDER, stone
+from .land import DECK, SKY_TERRACE, stone
 from .props import brazier
 
 CIRCLE = 1.22          # the ritual circle's radius
 FIRE_RING = 1.50       # and the festival ring's
 PIERS = 2.62           # from one of the parapet's braziers to the next
 PARAPET = 0.34
+DECK_BACK, DECK_FRONT = SKY_TERRACE.back, SKY_TERRACE.front
 
 
 def bronze():
@@ -54,14 +56,8 @@ def deck(terrain, stop):
     while x < x1:
         s.use(stone(2)).box((x + 0.39, DECK_FRONT + 0.10, -0.035), (0.77, 0.40, 0.10), 0.016)
         x += 0.78
-    # the step up from the road
-    y, half = float(terrain.road_y(DECK)), float(terrain.road_half(DECK)) + 0.10
-    for i in range(3):
-        s.use(stone(2 - i)).box((DECK - 0.44 + 0.17 * i, y, -0.22 + 0.075 * i - 0.26), (0.36, 2 * half, 0.60), 0.016)
-    for side in (-1, 1):  # between two low walls
-        s.use(stone(1)).box((DECK - 0.29, y + side * (half + 0.06), -0.32), (0.68, 0.16, 0.66), 0.018)
-        s.use(stone(2)).box((DECK - 0.29, y + side * (half + 0.06), 0.02), (0.74, 0.21, 0.05), 0.012)
-    for i in range(12):  # and the deck's west edge
+    climb(s, SKY_TERRACE, float(terrain.road_y(DECK)), float(terrain.road_half(DECK)) + 0.10, stone)
+    for i in range(12):  # the deck's west edge
         yy = DECK_FRONT + 0.35 + i * (DECK_BACK - DECK_FRONT - 0.3) / 12
         s.use(stone(2)).box((DECK + 0.02, yy + 0.25, -0.36), (0.16, 0.52, 0.74), 0.014)
     # the parapet
@@ -76,4 +72,4 @@ def deck(terrain, stop):
     x = stop + PIERS
     while x < x1:
         kit.stand(small, (x, DECK_BACK + 0.04, 0.0), 0.62, 0, THING)
-        x += PIERS / 2 * 2
+        x += PIERS
