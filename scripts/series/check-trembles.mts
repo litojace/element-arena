@@ -9,9 +9,9 @@
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
-import { QUICK_MOVES } from "./episodes/ep1/quick-moves";
+import { QUICK_MOVES, quickMoveOf } from "./episodes/ep1/quick-moves";
 import { lookOver } from "./look-over";
-import { spellsOf, spellTold, type Spell } from "./spells";
+import { spellsOf, spellTold, type Spell, whenOf } from "./spells";
 import { stretchesOf } from "./stretches";
 import { secondsOf, tremblesIn, type SpotAt } from "./trembles";
 
@@ -40,13 +40,8 @@ const spells = spellsOf(
   [...tracks].flatMap(([name, track]) => tremblesIn(name, track, cuts)),
 );
 /** The quick move that spell is all in, if it is one. */
-const moveOf = ({ name, from, to }: Spell) =>
-  QUICK_MOVES.find(
-    (it) =>
-      name.startsWith(`${it.who} `) &&
-      from >= it.from * FPS &&
-      to <= it.to * FPS,
-  );
+const moveOf = (spell: Spell) =>
+  quickMoveOf(spell.name.split(" ")[0], whenOf(spell));
 const wrong = spells.filter((it) => !moveOf(it));
 for (const it of wrong) console.log(spellTold(it));
 for (const move of QUICK_MOVES) {

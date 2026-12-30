@@ -4,17 +4,21 @@
  *   npx tsx scripts/series/check-film-tails.mts [from to]
  * Fails where one goes through the ground or its own feet, folds over itself,
  * shows its cut root, has its flame behind its own body, or where its tip jumps
- * from one frame to the next.
+ * from one frame to the next. It tells what is meant to
+ * (episodes/ep1/flames-near.ts, quick-moves.ts) apart.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { flameNear } from "./episodes/ep1/flames-near";
+import { quickMoveOf } from "./episodes/ep1/quick-moves";
 import { lookOver } from "./look-over";
-import { spellsOf, spellTold, type Seen } from "./spells";
+import { whenOf, spellsOf, spellTold, type Seen, type Spell } from "./spells";
 import { stretchesOf } from "./stretches";
 
 /** So far a tip may go from one frame to the next, in the body's art units: a
  *  tail is about 90 long. */
 const JUMPS = 24;
+const JUMP = "its tip jumps";
 
 const [from = 0, to = EPISODE_1.script.seconds] = process.argv
   .slice(2)
@@ -49,13 +53,25 @@ await lookOver(waiting, async (film, s) => {
       if (far > JUMPS)
         seen.push({
           ...{ frame, much: far, what: far.toFixed(0) },
-          name: `${who}'s tail: its tip jumps`,
+          name: `${who}'s tail: ${JUMP}`,
         });
     }
   }
 });
-const spells = spellsOf(seen);
-for (const it of spells) console.log(spellTold(it));
-console.log(`${tails} tails looked at, ${spells.length} stretches wrong`);
+/** Why that spell is no fault, or nothing where it is one. */
+function whyMeant(spell: Spell): string | undefined {
+  const who = spell.name.split("'s ")[0],
+    when = whenOf(spell);
+  if (spell.name.endsWith(JUMP)) return quickMoveOf(who, when)?.why;
+  if (/its light .* behind its body/.test(spell.name))
+    return flameNear(who, when, spell.worst.much);
+}
+let wrong = 0;
+for (const it of spellsOf(seen)) {
+  const why = whyMeant(it);
+  if (!why) wrong++;
+  console.log(why ? `${spellTold(it, "meant")}: ${why}` : spellTold(it));
+}
+console.log(`${tails} tails looked at, ${wrong} stretches wrong`);
 if (!tails) throw new Error("No tail was drawn: the check saw nothing");
-if (spells.length) process.exitCode = 1;
+if (wrong) process.exitCode = 1;

@@ -34,6 +34,13 @@ export function spellsOf(seen: readonly Seen[]): Spell[] {
   }
   return spells;
 }
+/** When it is, in seconds. */
+export const whenOf = ({ from, to }: Spell) => ({
+  ...{ from: from / FPS, to: to / FPS },
+});
 const at = (frame: number) => (frame / FPS).toFixed(2);
-export const spellTold = ({ name, from, to, worst }: Spell) =>
-  `BROKEN ${at(from)} to ${at(to)} s: ${name}, most at ${at(worst.frame)} s (${worst.what})`;
+export const spellTold = (
+  { name, from, to, worst }: Spell,
+  word: "BROKEN" | "meant" = "BROKEN",
+) =>
+  `${word} ${at(from)} to ${at(to)} s: ${name}, most at ${at(worst.frame)} s (${worst.what})`;

@@ -1,7 +1,7 @@
 /**
  * Where somebody in episode 1 moves so fast, and is meant to, that
- * check-trembles.mts takes it for a line that trembles or jumps: in the film's
- * seconds. Each was looked at frame by frame; a new one is looked at too before
+ * check-trembles.mts takes it for a line that trembles or jumps, and
+ * check-film-tails.mts for a tail that does: in the film's seconds. Each was looked at frame by frame; a new one is looked at too before
  * it comes in here.
  */
 export interface QuickMove {
@@ -30,3 +30,8 @@ export const QUICK_MOVES: readonly QuickMove[] = [
   { who: "pyranda", from: 146.2, to: 146.7, why: "both paws up, to be seen" },
   { who: "pyranda", from: 147.6, to: 148.2, why: "shakes his head: not me" },
 ];
+/** The quick move of theirs that this is all in, if it is one. */
+export const quickMoveOf = (
+  who: string,
+  { from, to }: { from: number; to: number },
+) => QUICK_MOVES.find((it) => it.who === who && from >= it.from && to <= it.to);
