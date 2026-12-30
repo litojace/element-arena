@@ -51,7 +51,7 @@ function ask(url: string) {
   const image = new Image();
   image.src = url;
   // One that can't be had must not hold a match back.
-  pictureReady(image)
+  void pictureReady(image)
     .catch(() => undefined)
     .then(() => (tile.done = true));
   return false;

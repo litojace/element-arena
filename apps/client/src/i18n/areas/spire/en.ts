@@ -248,6 +248,16 @@ export const spire = {
   // Between floors: the blessing choice.
   "spire.pick.choose": "Choose a blessing",
   "spire.pick.chosen": "Blessing chosen",
+  "spire.pick.chooseRare": "Choose a golden blessing",
+  "spire.pick.rare": "Golden",
+  "spire.pick.elite": "A gift from the elite: one of three is yours",
+  "spire.pick.goesWith": "Goes with {name}",
+  "spire.pick.combo": "Combo with {name}",
+  "spire.blessings.rares": "Golden blessings",
+  "spire.blessings.raresNote":
+    "They turn up now and then, and a zone's elite always leaves three to choose from. You hold each one once.",
+  "spire.blessings.combos": "Combos",
+  "spire.blessings.combosNote": "Hold both, and they do more together.",
   "spire.pick.label": "{heading}, floor {floor} next",
   "spire.pick.labelCatchUp":
     "{heading}, checkpoint blessing {round} of {of}, floor {floor} next",
@@ -363,7 +373,7 @@ export const spire = {
   "spire.zone.5.ascendant": "Ascendant Prismell",
   "spire.zone.5.guide": "Prismell's raid, step by step",
   "spire.zone.5.bossLead":
-    "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
+    "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings. The light singes whoever carries it, so don't dawdle.",
   "spire.zone.5.bossReads":
     "Halos close over the spot you usually dodge to, standing still to attack draws a Prism Lance, a Prism Lance may curl into a Halo Crush (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.6.name": "Sky Terrace",
@@ -372,14 +382,14 @@ export const spire = {
   "spire.zone.6.bossLead":
     "Lumiwick, evolved. Its raid's rules still hold (light all three braziers together to bring it down, strike the open heart, jump its flame rings, keep out of burning ground), pushed further: a Snuffing Gale puts out a brazier's flame unless someone stands in its ring, Bound Wicks tie braziers that only light while every bound ring is held, it flies again after every grounding, combos and fewer openings.",
   "spire.zone.6.bossReads":
-    "Embers fall where you usually dodge to, standing still to attack draws a dive, a dive may turn into a Snuffing Gale (shown in full), and it hunts whoever kneels to revive.",
+    "Embers fall where you usually dodge to, standing still to attack draws a dive, a dive may turn into a Snuffing Gale (shown in full), and it hunts whoever kneels to revive. Alone, a Heat Mark stops following you just before it blows: step out of it.",
   "spire.zone.7.name": "Conductor Ring",
   "spire.zone.7.ascendant": "Ascendant Storm Twins",
   "spire.zone.7.guide": "The Storm Twins' raid, step by step",
   "spire.zone.7.bossLead":
     "Fizz and Crackle, evolved. Their raid's rules still hold (keep both health bars level and finish them together, jump the Link Beam, pair opposite signs when Polarity marks you), pushed further: a Mirror Charge only the opposite sign can discharge, so the party splits between the twins, a Short Circuit the party shares by standing on the beam together, combos and fewer openings.",
   "spire.zone.7.bossReads":
-    "Chain lightning lands where you usually dodge to, standing still to attack draws a Thunderclap, a Twin Rush may turn into a Link Beam (shown in full), and they hunt whoever kneels to revive.",
+    "Chain lightning lands where you usually dodge to, standing still to attack draws a Thunderclap, a Twin Rush may turn into a Link Beam (shown in full), and they hunt whoever kneels to revive. Alone, Chain Lightning's ring stops just before it strikes: step out of it.",
 
   // Data: the floors' names (SPIRE_FLOORS; boss floors are their zone's Ascendant).
   "spire.floor.1.name": "The Echoing Gate",
@@ -481,9 +491,6 @@ export const spire = {
   "spire.blessing.stoneskin.name": "Stoneskin",
   "spire.blessing.stoneskin.text": "Take {v} less damage.",
   "spire.blessing.stoneskin.tag": "Defense",
-  "spire.blessing.leech.name": "Leeching Strikes",
-  "spire.blessing.leech.text": "Heal for {v} of the damage you deal.",
-  "spire.blessing.leech.tag": "Healing",
   "spire.blessing.fleet.name": "Fleet Step",
   "spire.blessing.fleet.text": "Your dash comes back {v} sooner.",
   "spire.blessing.fleet.tag": "Dash",
@@ -508,6 +515,37 @@ export const spire = {
   "spire.blessing.wake.text":
     "Dashing leaves a crackling trail: Echoes touching it take {v} damage.",
   "spire.blessing.wake.tag": "Damage",
+  "spire.blessing.domino.name": "Domino",
+  "spire.blessing.domino.text":
+    "Foes you beat explode for {v} damage around them. On a boss, every 8th hit does.",
+  "spire.blessing.domino.tag": "Damage",
+  "spire.blessing.streak.name": "Hot Streak",
+  "spire.blessing.streak.text":
+    "Each hit in a row deals {v} more, up to 6 hits. Getting hit ends it.",
+  "spire.blessing.streak.tag": "Damage",
+  "spire.blessing.dancer.name": "Dash Dancer",
+  "spire.blessing.dancer.text":
+    "The first skill you use after a dash deals {v} more damage.",
+  "spire.blessing.dancer.tag": "Dash",
+  "spire.blessing.finish.name": "Big Finish",
+  "spire.blessing.finish.text":
+    "Your ultimate gives you a shield worth {v} of your health for 4 s.",
+  "spire.blessing.finish.tag": "Ultimate",
+  "spire.blessing.overflow.name": "Overflow",
+  "spire.blessing.overflow.text":
+    "Healing past full health becomes a quick shield, up to {v} of your health.",
+  "spire.blessing.overflow.tag": "Healing",
+  "spire.blessing.buddy.name": "Buddy System",
+  "spire.blessing.buddy.text":
+    "Your pet's power goes off more often and rests {v} less.",
+  "spire.blessing.buddy.tag": "Pet",
+  "spire.pair.livewire.name": "Electric Slide",
+  "spire.pair.livewire.text": "Your trail lasts twice as long and slows foes.",
+  "spire.pair.feast.name": "All You Can Eat",
+  "spire.pair.feast.text":
+    "Harvest fills a bigger shield too. On a boss, every 60th hit does.",
+  "spire.pair.encore.name": "Encore",
+  "spire.pair.encore.text": "A broken shield gives back part of your ultimate.",
 
   // Data: what an elite captain borrows (SPIRE_ELITE_MECHANICS).
   "spire.mechanic.eruption.borrowed": "Cragmuff's eruptions",

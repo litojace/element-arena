@@ -6,6 +6,7 @@ import { apiClock, apiCors, clientOrigins } from "./api-cors.js";
 import { ClientAddresses, WindowLimits, floodGuard } from "./abuse-limits.js";
 import { RaidArena } from "./raid.js";
 import { isSpireArena, type SpireRoom } from "./spire.js";
+import { clientReads, seatReads } from "./client-reads.js";
 import { roomClaims } from "./spire-claims.js";
 import {
   spireStartFrom,
@@ -616,20 +617,13 @@ export function createArenaServer(
    * A room that rotates the PvP courts, sending each match's court in the
    * state to seats whose client reads it (`courts` at connect, COURTS_VERSION).
    */
+  const readsOf = seatReads(io, sessions);
   const enableCourts = (arena: Arena) => {
     arena.rotateArenas = true;
-    arena.courtsVersion = (id) => {
-      for (const s of sessions.values())
-        if (s.code === arena.code && s.id === id) {
-          const socket = s.socketId
-            ? io.sockets.sockets.get(s.socketId)
-            : undefined;
-          // Away right now: judge by the build they come back with, not
-          // by the gap (an old build still reads today's courts' ids).
-          return socket ? socket.data.courts : COURTS_VERSION;
-        }
-      return COURTS_VERSION;
-    };
+    // Away right now: judge by the build they come back with, not by the
+    // gap (an old build still reads today's courts' ids).
+    arena.courtsVersion = (id) =>
+      readsOf(arena, id, "courts") ?? COURTS_VERSION;
   };
   /** Friends watching a room: socket id → room code and display name. */
   const watchers = new Map<string, { code: string; name: string }>();
@@ -2499,10 +2493,7 @@ export function createArenaServer(
     // And one that draws a court from the match state says so: a room with
     // a client that doesn't plays the courts old builds know.
     // The number is the court data it knows (client-caps.ts); 0 for none.
-    const courts = (socket.handshake.auth as { courts?: unknown } | undefined)
-      ?.courts;
-    socket.data.courts =
-      typeof courts === "number" && Number.isFinite(courts) ? courts : 0;
+    Object.assign(socket.data, clientReads(socket.handshake.auth));
     claimAccount(socket);
     if (draining || superseded) socket.emit("server-update", updateNotice());
     void loadChatBlocks(socket);
@@ -2817,6 +2808,7 @@ export function createArenaServer(
       attach,
       leaveQuick,
       enableCourts,
+      readsOf,
       broadcast,
       startPickClock,
       openFilledRoom,

@@ -389,6 +389,7 @@ export const raidUi = {
   "raid.cue.linkBeam":
     "Link Beam — jump across the bright ribbon; watch the copper bends!",
   "raid.cue.chain": "Chain Lightning — spread out, {distance} apart!",
+  "raid.cue.chainAlone": "Chain Lightning! When its ring stops, step out!",
   "raid.cue.twinRush": "Twin Rush — leave both crossing lanes!",
   "raid.cue.thunderclap":
     "Thunderclap — jump the marked circle or step outside!",
@@ -402,6 +403,9 @@ export const raidUi = {
   "raid.cue.grounded":
     "Grounded — unleash your ultimates! Fire patches have shrunk.",
   "raid.cue.heatMark": "Heat Marks — spread out from every marked ally!",
+  "raid.cue.heatMarkAlone":
+    "Heat Mark! It's coming with you, so lead it somewhere open.",
+  "raid.cue.heatMarkSettled": "Heat Mark stopped! Get out of the circle!",
   "raid.cue.diveLocked":
     "Dive locked — sidestep the lane and avoid its burning trail!",
   "raid.cue.hotGust": "Hot Gust — leave the cone or dash into the wind!",

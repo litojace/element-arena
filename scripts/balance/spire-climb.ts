@@ -17,9 +17,15 @@
  * file are skipped. SPIRE_CLIMB_REACTION=0.35 is the delay before the bots see
  * a warning (seconds). SPIRE_CLIMB_RESUMED=1 starts past the elite, with the
  * skipped floors' cards, as a party that has beaten the elite does.
+ * SPIRE_CLIMB_PICKS=person|random chooses the cards otherwise than taking the
+ * first (card-pick.ts); keep each way of picking in files of its own.
+ * SPIRE_CLIMB_HOLD=<blessing> gives every climber that card as well, from the
+ * start: against the same climbs without it, that is what the card is worth
+ * (spire-card-worth.ts reads the two).
  *
  * Read the files with scripts/balance/spire-climb-report.ts.
  */
+import { climbTeam } from "./climb-teams.ts";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import {
   FIGHTER_IDS,
@@ -27,6 +33,9 @@ import {
   type CharacterId,
 } from "../../packages/shared/src/index.ts";
 import {
+  SPIRE_BLESSING_IDS,
+  SPIRE_BLESSINGS,
+  type SpireBlessingId,
   spireResumeFloor,
   spireZoneStart,
   spireZoneTop,
@@ -37,6 +46,8 @@ import {
 } from "../../apps/server/src/bot.ts";
 import { createSpireArena } from "../../apps/server/src/spire.ts";
 import { prng, repeatDice } from "../repeatable-dice";
+import { CARD_PICKS, pickCard, type CardPick } from "./card-pick";
+import { blame, logHurts } from "./hurt-log";
 import { delayWarnings } from "./reaction";
 import { climbKey, type Climb } from "./spire-climb-data";
 
@@ -61,24 +72,21 @@ if (
 const REACTION = +(process.env.SPIRE_CLIMB_REACTION ?? 0.35);
 const RESUMED = process.env.SPIRE_CLIMB_RESUMED === "1";
 const OUT = process.env.SPIRE_CLIMB_OUT;
+const PICKS = (process.env.SPIRE_CLIMB_PICKS ?? "first") as CardPick;
+if (!CARD_PICKS.includes(PICKS))
+  throw new Error(`SPIRE_CLIMB_PICKS is one of ${CARD_PICKS.join(", ")}`);
+const HOLD = process.env.SPIRE_CLIMB_HOLD as SpireBlessingId | undefined;
+if (HOLD && !SPIRE_BLESSING_IDS.includes(HOLD))
+  throw new Error(
+    `SPIRE_CLIMB_HOLD is one of ${SPIRE_BLESSING_IDS.join(", ")}`,
+  );
 /** A climb still going after this many game seconds is a stuck room. */
 const STUCK = 60 * 60;
-
-/** A party of different champions, the same one for the same seed. */
-function party(size: number, seed: number) {
-  const rand = prng(seed * 31 + size),
-    team: CharacterId[] = [];
-  while (team.length < size) {
-    const c = FIGHTER_IDS[Math.floor(rand() * FIGHTER_IDS.length)];
-    if (!team.includes(c)) team.push(c);
-  }
-  return team;
-}
 
 function climb(zone: number, size: number, seed: number): Climb {
   const began = Date.now();
   repeatDice(seed * 7919 + size * 131 + zone * 17);
-  const team = party(size, seed),
+  const team = climbTeam(FIGHTER_IDS, size, seed),
     from = RESUMED
       ? spireResumeFloor(zone, spireZoneTop(zone) - 1)
       : spireZoneStart(zone);
@@ -94,9 +102,16 @@ function climb(zone: number, size: number, seed: number): Climb {
     // The balance-only levels are not a stand-in's in the game, only here.
     a.standIn(p.id, level as BotDifficulty);
     a.acknowledgeInstructions(p.id);
+    if (HOLD) a.raid.spire!.blessings[p.id] = { [HOLD]: 1 };
   }
   const remember = delayWarnings(a, REACTION);
-  const s = a.raid.spire!;
+  const { hurts, look } = logHurts(a);
+  const s = a.raid.spire!,
+    pickDice = prng(seed * 977 + zone * 13 + size);
+  const falls: NonNullable<Climb["falls"]> = [];
+  let floor = s.floor,
+    elapsed = 0;
+  const goldenOffers: Record<string, number> = {};
   let time = 0;
   // The boss's health on the tick before a fall: a second try resets it.
   const bossLeft: number[] = [];
@@ -110,16 +125,33 @@ function climb(zone: number, size: number, seed: number): Climb {
           (n, p) => n + (p.raidBoss ? Math.max(0, p.hp) : 0),
           0,
         ) / a.raid.maxHp;
+    if (a.phase === "playing") {
+      if (s.floor !== floor || a.raid.elapsed < elapsed) hurts.length = 0;
+      floor = s.floor;
+      elapsed = a.raid.elapsed;
+    }
     a.tick(1 / RULES.tick);
     remember();
+    look();
     const fell = !spent && !!s.secondTry?.used;
     spent ||= fell;
+    if (fell || (a.raid.result as string) === "defeat")
+      falls.push({
+        floor,
+        seconds: Math.round(elapsed),
+        by: blame(hurts, elapsed + 1),
+      });
     if (fighting && (fell || (a.raid.result as string) === "defeat"))
       bossLeft.push(Math.round(left * 1000) / 1000);
-    // Cards are taken at once: the first one, as a stand-in's are.
+    // Cards are taken at once.
     if (a.phase === "intermission")
-      for (const id of Object.keys(s.offers))
-        if (s.offers[id]?.[0]) a.pickRite(id, s.offers[id][0]);
+      for (const id of Object.keys(s.offers)) {
+        const offer = s.offers[id];
+        if (!offer?.length) continue;
+        if (offer.some((b) => SPIRE_BLESSINGS[b].rare))
+          goldenOffers[id] = (goldenOffers[id] ?? 0) + 1;
+        a.pickRite(id, pickCard(PICKS, offer, s.blessings[id] ?? {}, pickDice));
+      }
     // The boss floor's briefing: everyone is ready.
     if (a.phase === "briefing")
       for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
@@ -144,6 +176,9 @@ function climb(zone: number, size: number, seed: number): Climb {
     bossLeft,
     seconds: Math.round(s.climbSeconds),
     blessings: s.blessings,
+    picks: PICKS,
+    goldenOffers,
+    falls,
     cpu: Math.round((Date.now() - began) / 100) / 10,
   };
 }

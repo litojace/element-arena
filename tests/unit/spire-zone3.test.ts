@@ -193,15 +193,9 @@ describe("Spire floors (zone 3, the Lantern Yard)", () => {
       if (f !== 25) expect(SPIRE_TUNING[f].limit).toBe(SPIRE_TUNING[11].limit);
     expect(SPIRE_TUNING[25].limit).toBe(SPIRE_TUNING[15].limit);
     expect(SPIRE_TUNING[30]).toEqual(SPIRE_TUNING[20]);
-    // Each Echo hits a little harder floor by floor (how tough it is
-    // follows its floor's champions: see the play-test below).
-    for (const f of [22, 23, 24, 26, 27, 28, 29])
-      expect(SPIRE_TUNING[f].power, `floor ${f}`).toBeGreaterThan(
-        SPIRE_TUNING[f - 1 === 25 ? 24 : f - 1].power,
-      );
-    expect(SPIRE_TUNING[21].power).toBeGreaterThanOrEqual(
-      SPIRE_TUNING[19].power - 0.08,
-    );
+    // How hard a floor is comes from playing it, not from its number: a
+    // champion's worth per point differs far too much, and a floor that was a
+    // wall for close-range champions was eased by itself (docs/spire-climbs.md).
   });
   it("loads every champion of the zone before the climb (the roster)", () => {
     const roster = spireRoster(3);
@@ -613,14 +607,15 @@ describe("the boss floor (floor 30: the Ascendant Inkpurr, in the Lantern Yard)"
 });
 
 /**
- * Play-test by simulation, as the zones below: a Normal bot raider alone,
- * with the blessings it would hold by then on a climb from floor 21 (none
- * on 21).
+ * Play-test by simulation: the human-like hand the Spire is measured with
+ * (docs/spire-climbs.md), alone, with the blessings it would hold by then on
+ * a climb from floor 21 (none on 21).
  */
 describe("play-test (bot raiders vs zone 3)", () => {
   function playFloor(floor: number, seed: number) {
     seeded(seed * 7919);
     const a = createSpireArena("SIM" + seed, 3);
+    a.standInLevel = "human";
     a.add("p0", "P0", "halcyra");
     a.configureSpire({ startFloor: floor, ceiling: floor });
     a.start();
@@ -637,7 +632,7 @@ describe("play-test (bot raiders vs zone 3)", () => {
     for (let t = 0; t < 400 && !a.raid.result; t += DT) a.tick(DT);
     return a.raid.spire!.best >= floor;
   }
-  it("floor 21 is often cleared solo with no blessings; floor 29 less often, but sometimes", () => {
+  it("floor 21 is cleared solo with no blessings nearly always; floor 29 less often, but it is no wall", () => {
     // 36 seeds: with 12, one champion change could tie the two floors by
     // chance (Duskveil's lantern, 2026-11-23: 7 of 12 each; 21 of 36 and 18).
     const seeds = Array.from({ length: 36 }, (_, i) => i + 1);
@@ -645,9 +640,8 @@ describe("play-test (bot raiders vs zone 3)", () => {
       seeds.filter((s) => playFloor(floor, s)).length / seeds.length;
     const first = rate(21),
       last = rate(29);
-    expect(first).toBeGreaterThanOrEqual(0.5);
-    expect(first).toBeLessThan(1);
-    expect(last).toBeGreaterThan(0);
+    expect(first).toBeGreaterThanOrEqual(0.9);
+    expect(last).toBeGreaterThan(0.6);
     expect(last).toBeLessThan(first);
   }, 180_000);
 });

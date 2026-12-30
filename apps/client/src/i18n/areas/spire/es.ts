@@ -202,6 +202,16 @@ const lines: Lines<typeof spire> = {
   "spire.eliteName": "Capitán Eco {fighter}",
   "spire.pick.choose": "Elige una bendición",
   "spire.pick.chosen": "Bendición elegida",
+  "spire.pick.chooseRare": "Elige una bendición dorada",
+  "spire.pick.rare": "Dorada",
+  "spire.pick.elite": "Regalo de la élite: una de las tres es tuya",
+  "spire.pick.goesWith": "Va con {name}",
+  "spire.pick.combo": "Combo con {name}",
+  "spire.blessings.rares": "Bendiciones doradas",
+  "spire.blessings.raresNote":
+    "Aparecen de vez en cuando, y la élite de cada zona siempre deja tres para elegir. De cada una solo llevas una.",
+  "spire.blessings.combos": "Combos",
+  "spire.blessings.combosNote": "Lleva las dos y juntas hacen más.",
   "spire.pick.label": "{heading}, sigue el piso {floor}",
   "spire.pick.labelCatchUp":
     "{heading}, bendición del punto de control {round} de {of}, sigue el piso {floor}",
@@ -311,7 +321,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.5.ascendant": "Prismell Ascendido",
   "spire.zone.5.guide": "El raid de Prismell, paso a paso",
   "spire.zone.5.bossLead":
-    "Prismell, evolucionado. Las reglas de su raid siguen igual (pásense el rayo de sol de uno a otro, gira los espejos con Girar espejo, lleva la luz a su corazón para romper el escudo, aparta la vista de su Destello), pero más intensas: un Eclipse mueve el tragaluz (el relevo vuelve a empezar desde la nueva ventana), un Prisma Umbrío que solo se limpia con luz pasada por un compañero a un paso, combos y menos oportunidades de atacar.",
+    "Prismell, evolucionado. Las reglas de su raid siguen igual (pásense el rayo de sol de uno a otro, gira los espejos con Girar espejo, lleva la luz a su corazón para romper el escudo, aparta la vista de su Destello), pero más intensas: un Eclipse mueve el tragaluz (el relevo vuelve a empezar desde la nueva ventana), un Prisma Umbrío que solo se limpia con luz pasada por un compañero a un paso, combos y menos oportunidades de atacar. La luz chamusca a quien la lleva, así que no te duermas.",
   "spire.zone.5.bossReads":
     "Los halos se cierran sobre el lugar al que sueles esquivar, atacar sin moverte atrae una Lanza Prisma, una Lanza Prisma puede curvarse en un Halo Aplastante (se ve completo), y persigue a quien se arrodilla para reanimar.",
   "spire.zone.6.name": "Terraza del Cielo",
@@ -320,14 +330,14 @@ const lines: Lines<typeof spire> = {
   "spire.zone.6.bossLead":
     "Lumiwick, evolucionado. Las reglas de su raid siguen igual (enciendan los tres braseros a la vez para derribarlo, golpea su corazón expuesto, salta sus anillos de fuego, no pises el suelo en llamas), pero más intensas: un Vendaval Apagavelas apaga un brasero si nadie está en su anillo, las Mechas Unidas atan braseros que solo prenden si cada anillo atado está ocupado, vuelve a volar tras cada derribo, combos y menos oportunidades de atacar.",
   "spire.zone.6.bossReads":
-    "Las brasas caen donde sueles esquivar, atacar sin moverte atrae una picada, una picada puede volverse un Vendaval Apagavelas (se ve completo), y persigue a quien se arrodilla para reanimar.",
+    "Las brasas caen donde sueles esquivar, atacar sin moverte atrae una picada, una picada puede volverse un Vendaval Apagavelas (se ve completo), y persigue a quien se arrodilla para reanimar. Si vas en solitario, la Marca de Calor deja de seguirte justo antes de estallar: sal de ella.",
   "spire.zone.7.name": "Anillo Conductor",
   "spire.zone.7.ascendant": "Storm Twins Ascendidos",
   "spire.zone.7.guide": "El raid de los Storm Twins, paso a paso",
   "spire.zone.7.bossLead":
     "Fizz y Crackle, evolucionados. Las reglas de su raid siguen igual (mantén sus dos barras de vida parejas y acábalos juntos, salta el Rayo Enlace, junta signos opuestos cuando la Polaridad te marque), pero más intensas: una Carga Espejo que solo el signo contrario puede descargar, así que el grupo se divide entre los gemelos, un Cortocircuito que el grupo comparte parándose juntos sobre el rayo, combos y menos oportunidades de atacar.",
   "spire.zone.7.bossReads":
-    "Los rayos en cadena caen donde sueles esquivar, atacar sin moverte atrae un Trueno, una Carga Gemela puede volverse un Rayo Enlace (se ve completo), y persiguen a quien se arrodilla para reanimar.",
+    "Los rayos en cadena caen donde sueles esquivar, atacar sin moverte atrae un Trueno, una Carga Gemela puede volverse un Rayo Enlace (se ve completo), y persiguen a quien se arrodilla para reanimar. Si vas en solitario, el anillo del Rayo en Cadena se detiene justo antes de caer: sal de él.",
   "spire.floor.1.name": "La Puerta del Eco",
   "spire.floor.2.name": "Hileras de Polvo",
   "spire.floor.3.name": "Escalones de Pizarra",
@@ -422,9 +432,6 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.stoneskin.name": "Piel de Piedra",
   "spire.blessing.stoneskin.text": "Recibe {v} menos de daño.",
   "spire.blessing.stoneskin.tag": "Defensa",
-  "spire.blessing.leech.name": "Golpes Vampíricos",
-  "spire.blessing.leech.text": "Te curas el {v} del daño que haces.",
-  "spire.blessing.leech.tag": "Curación",
   "spire.blessing.fleet.name": "Paso Veloz",
   "spire.blessing.fleet.text": "Tu impulso vuelve {v} antes.",
   "spire.blessing.fleet.tag": "Impulso",
@@ -449,6 +456,37 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.wake.text":
     "Tu impulso deja un rastro chispeante: los Ecos que lo tocan reciben {v} de daño.",
   "spire.blessing.wake.tag": "Daño",
+  "spire.blessing.domino.name": "Dominó",
+  "spire.blessing.domino.text":
+    "Los que derrotas explotan y hacen {v} de daño a su alrededor. Contra un jefe, cada 8 golpes.",
+  "spire.blessing.domino.tag": "Daño",
+  "spire.blessing.streak.name": "En Racha",
+  "spire.blessing.streak.text":
+    "Cada golpe seguido hace {v} más, hasta 6. Si te dan, se corta.",
+  "spire.blessing.streak.tag": "Daño",
+  "spire.blessing.dancer.name": "Bailarín Veloz",
+  "spire.blessing.dancer.text":
+    "La primera habilidad tras un impulso hace {v} más de daño.",
+  "spire.blessing.dancer.tag": "Impulso",
+  "spire.blessing.finish.name": "Gran Final",
+  "spire.blessing.finish.text":
+    "Tu definitiva te da un escudo del {v} de tu vida durante 4 s.",
+  "spire.blessing.finish.tag": "Definitiva",
+  "spire.blessing.overflow.name": "Hasta el Borde",
+  "spire.blessing.overflow.text":
+    "La curación que te sobra se vuelve un escudo breve, hasta el {v} de tu vida.",
+  "spire.blessing.overflow.tag": "Curación",
+  "spire.blessing.buddy.name": "Mejores Amigos",
+  "spire.blessing.buddy.text":
+    "El poder de tu mascota salta más a menudo y descansa {v} menos.",
+  "spire.blessing.buddy.tag": "Mascota",
+  "spire.pair.livewire.name": "Cable Pelado",
+  "spire.pair.livewire.text": "La estela dura el doble y ralentiza.",
+  "spire.pair.feast.name": "Bufé Libre",
+  "spire.pair.feast.text":
+    "Cosecha también llena un escudo mayor. Contra un jefe, cada 60 golpes.",
+  "spire.pair.encore.name": "¡Otra, Otra!",
+  "spire.pair.encore.text": "Un escudo roto devuelve parte de la definitiva.",
   "spire.mechanic.eruption.borrowed": "las erupciones de Cragmuff",
   "spire.mechanic.eruption.hint": "te persiguen: no dejes de moverte",
   "spire.mechanic.eruption.cue":

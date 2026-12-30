@@ -44,6 +44,7 @@ import {
 import { roundOutcome } from "./round-outcome";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
+import { spireRareEvent } from "./spire-rare-fx";
 import { legendBlow, legendCast } from "./legend-fx";
 import { playToldLanding } from "./landings";
 import { eventMove } from "./owned-moves";
@@ -281,6 +282,8 @@ export function effect(
     kit.playCast(this, shown, event.x, event.y, 0, event.color, reducedMotion);
   }
   if (event.kind === "hazard") this.hazardBurst(event);
+  // A golden blessing of the Spire: Domino's blast, a shield breaking.
+  if (event.kind === "burst") spireRareEvent(this, kit.fxFor(this), event);
   // Pangrove's plates break and grow back.
   if (event.kind === "burst" && !reducedMotion) {
     if (event.abilityId === "plate-break" || event.abilityId === "plate-grow")
