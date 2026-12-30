@@ -33,8 +33,8 @@ const TALL = 134;
  *  bigger: a Mythical's victory has to stay a quarter grander than this.
  *  Their swords go up past the ends of the winner's health bar. */
 const PAIRS = [
-  { x: 78, y: -44, size: 0.72 },
-  { x: 92, y: -21, size: 0.83 },
+  { x: 78, y: -34, size: 0.7 },
+  { x: 92, y: -15, size: 0.82 },
   { x: 106, y: 4, size: 0.95 },
 ];
 const NEAR = PAIRS.length - 1;

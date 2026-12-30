@@ -222,13 +222,13 @@ export async function seat(
     ? wanted
     : [...wanted, { ...FOE, dx: FOE_AT[0] - at[0]!, dy: FOE_AT[1] - at[1]! }];
   await page.evaluate(
-    async ({ seats, court, at, facing, fps }) => {
+    async ({ seats, court, at, facing, fps, called }) => {
       const w = window as any;
       const m = await import("/rooms.ts" as string);
       const a = new m.Arena("PVP123", "teams");
       // Carry on the event numbering (the client skips events it has passed).
       a.serial = w.__arena?.serial ?? 0;
-      for (const s of seats) a.add(s.id, s.id, s.champion);
+      for (const s of seats) a.add(s.id, called ?? s.id, s.champion);
       a.start();
       a.arenaId = court;
       a.phase = "playing";
@@ -313,7 +313,7 @@ export async function seat(
         w.__push();
       };
     },
-    { seats, court, at, facing: FACING, fps: FPS },
+    { seats, court, at, facing: FACING, fps: FPS, called: process.env.CALLED },
   );
   // The fighters' art loads in real time.
   for (let i = 0; i < 3; i++) {

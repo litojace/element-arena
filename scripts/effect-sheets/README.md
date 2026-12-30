@@ -27,6 +27,7 @@ python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
 - Ultimates: the whole screen every 0.2 s from the cast, at a target at the
   distance the ultimate reaches. `SKIN=<collection>` dresses every caster.
 - Options: `ONLY=<id,id>`, `COURT=<arena id>`, `GRAPHICS=low|medium|high`,
+  `CALLED=<name>` (everyone's name: 20 letters is the longest),
   `MOTION=reduced`, `WORKERS` (default 3).
 
 ## What a skin's own scenes cost
