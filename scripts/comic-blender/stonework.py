@@ -162,12 +162,12 @@ def fallen_drum(seed, end):
     s.move((0, 0, up), (0, math.pi / 2, 0))
     props.shaft(s, -half, half, r, r * 0.97)
     turns = [i * math.tau / 56 for i in range(57)]
-    for side in (-1, 1):  # its flat ends, fluted round the edge, and the hole its pin sat in
+    for side in (-1, 1):  # its flat ends, fluted round the edge, a step darker than its side
         rows = []
-        for size, z in ((0.955, 1.0), (0.90, 1.02), (0.17, 1.02), (0.14, 0.78)):
+        for size, z in ((0.955, 1.0), (0.90, 1.02), (0.02, 1.02)):
             flute = [size * r * (1 - (0.10 * abs(math.sin(t * 7)) ** 0.6 if size > 0.5 else 0)) for t in turns]
             rows.append([(k * math.cos(t), k * math.sin(t), side * half * z) for k, t in zip(flute, turns)])
-        s.use(props.stone(1)).sheet(rows if side > 0 else rows[::-1], smooth=False)
+        s.use(painted("drum-end", "#a98f6c", second="#8f785c", mottle=0.2, worn=0.2)).sheet(rows if side > 0 else rows[::-1], smooth=False)
     s.move()
     mesh = s.mesh()
     for v in mesh.vertices:
