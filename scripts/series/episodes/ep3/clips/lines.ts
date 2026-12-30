@@ -1,32 +1,14 @@
 /** The recorded lines' mouths, by the sounds of their words. */
-import { inMood } from "../../../engine/mood-mouths";
-import { mouthAt, type Line } from "../../../engine/speech";
-import type { SpokenSound } from "../../../engine/lip-sync";
-import type { AnyMood } from "../../../../../apps/client/src/creature-design";
+import type { Line } from "../../../engine/speech";
+import { lineOfTake } from "../../../engine/take-lines";
 import { startOfLine } from "../plan/cut";
 import SOUNDS from "../takes/sounds.json";
 
+export { saying } from "../../../engine/take-lines";
+
 /** A line of `takes/sounds.json`, where plan/cut.ts has it in that shot. */
-export function lineIn(shot: number, id: keyof typeof SOUNDS): Line {
-  const { words, level, sounds } = SOUNDS[id],
-    at = startOfLine(String(shot), id),
-    who = id.split("-").at(-1)!,
-    seconds = sounds[sounds.length - 1][2] as number;
-  return {
-    ...{ id, who, text: words, at, until: at + seconds },
-    take: {
-      ...{ seconds, lead: 0, phrases: [[0, seconds]], mouth: "" },
-      spoken: { words, level, sounds: sounds as unknown as SpokenSound[] },
-    },
-  };
-}
-/** The mouth it gives its speaker at `t`, or `quiet`. */
-export function saying<Quiet>(
-  line: Line,
-  t: number,
-  quiet: Quiet,
-  mood: AnyMood = "normal",
-) {
-  const mouth = mouthAt(t, line.who, [line]);
-  return mouth && typeof mouth === "object" ? inMood(mouth, mood) : quiet;
-}
+export const lineIn = (shot: number, id: keyof typeof SOUNDS): Line =>
+  lineOfTake(SOUNDS[id], {
+    ...{ id, who: id.split("-").at(-1)! },
+    at: startOfLine(String(shot), id),
+  });

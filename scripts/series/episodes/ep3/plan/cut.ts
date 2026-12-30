@@ -1,13 +1,12 @@
 /** The film as it is cut: how long each shot is, and when its lines start.
  *  The clips take their lines' starts from here and are held to these lengths
  *  (series-ep3-lengths.test.ts); the sound and the joined film read both. */
+import { cutFilm, shot, type CutTable } from "../../../engine/cut-table";
 
-/** Line files of episode-3/order-final.json, and when each one's first word
- *  is said, in seconds of its shot. */
-type Lines = Readonly<Record<string, number>>;
-const shot = (lasts: number, lines: Lines = {}) => ({ lasts, lines });
+export type { CutShot } from "../../../engine/cut-table";
 
-/** In the film's order, by the shots' names in plan/shots.md. */
+/** In the film's order, by the shots' names in plan/shots.md; its lines are the
+ *  files of episode-3/order-final.json. */
 const CUT = [
   ["1", shot(3, { "ep3-01-coilemur": 1.45 })],
   ["2", shot(1)],
@@ -74,33 +73,14 @@ const CUT = [
   ["60", shot(3.3, { "ep3-27-shadopus": 1.45 })],
   ["61", shot(1.2)],
   ["62", shot(6.7)],
-] as const satisfies readonly (readonly [string, ReturnType<typeof shot>])[];
+] as const satisfies CutTable;
 
-export interface CutShot {
-  name: string;
-  /** In seconds of the film. */
-  at: number;
-  lasts: number;
-  lines: Lines;
-}
-const FPS = 30;
-/** A shot has whole frames, as many as film-frames.ts draws of it. */
-const onFrames = (seconds: number) => Math.round(seconds * FPS) / FPS;
-
-let ends = 0;
-export const CUT_SHOTS: readonly CutShot[] = CUT.map(
-  ([name, { lasts, lines }]) => {
-    const it = { name, at: ends, lasts: onFrames(lasts), lines };
-    ends = onFrames(ends + it.lasts);
-    return it;
-  },
-);
-export const FILM_SECONDS = ends;
-export function cutShot(name: string): CutShot {
-  const found = CUT_SHOTS.find((it) => it.name === name);
-  if (!found) throw new Error(`Episode 3 has no shot "${name}"`);
-  return found;
-}
+export const {
+  shots: CUT_SHOTS,
+  seconds: FILM_SECONDS,
+  cutShot,
+  startOfLine,
+} = cutFilm("Episode 3", CUT);
 /** Shots with nobody in them, by the name of their scenery (scenery/). */
 export const SCENERY_OF: Readonly<Record<string, string>> = {
   "2": "name-card",
@@ -110,9 +90,3 @@ export const SCENERY_OF: Readonly<Record<string, string>> = {
 };
 /** What film-clip.mts films it as. */
 export const filmedAs = (name: string) => SCENERY_OF[name] ?? name;
-/** When a shot's line starts, in seconds of the shot. */
-export function startOfLine(name: string, line: string) {
-  const at = cutShot(name).lines[line];
-  if (at === undefined) throw new Error(`Shot ${name} doesn't say "${line}"`);
-  return at;
-}
