@@ -34,11 +34,11 @@ def far_side(park, noon, width):
     r = np.random.default_rng(620)
     houses = [props.glasshouse(noon, f"far-glasshouse{i}", c, i) for i, c in enumerate((PEACH, BUTTER, LILAC, MINT))]
     trees = [props.cypress(False, 30 + i) for i in range(3)]
-    dark = [props.glasshouse(True, f"dark-glasshouse{i}", c, i) for i, c in enumerate((LILAC, MINT))]
+    dark = [props.glasshouse(True, f"dark-glasshouse{i}", c, i) for i, c in enumerate((PEACH, BUTTER, LILAC, MINT))]
     x, i = 3.6, 0
     while x < width + 0.5:
-        lit = noon or r.random() < 0.72
-        kit.stand(houses[i % 4] if lit else dark[i % 2], (x, park.rail_y + 0.42, LAWN - 0.02), 0.56, 0, THING, bool(i % 2))
+        lit = r.random() < 0.72 or noon  # drawn at noon too: the houses stay where they are
+        kit.stand(houses[i % 4] if lit else dark[i % 4], (x, park.rail_y + 0.42, LAWN - 0.02), 0.56, 0, THING, bool(i % 2))
         if lit and not noon:
             lamps.light((x, park.rail_y - 0.05, 0.10), 0.9)
         x += float(r.uniform(1.5, 2.3))

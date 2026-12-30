@@ -157,7 +157,7 @@ def glasshouse(noon, name, curtain, seed):
     w, d, h, up = 1.26, 1.10, 0.62, 0.34
     s.use(marble(0)).box((0, 0, 0.04), (w + 0.09, d + 0.09, 0.13), 0.014)
     frame = hue("#fff8ea", second="#efe0c4", mottle=0.06, worn=0.2, vary=0)
-    cloth = hue(curtain, second="#fff1e4" if noon else "#ffdf9a", mottle=0.08, worn=0, vary=0, **({} if noon else {"glow": 0.42}))
+    cloth = hue(curtain, second="#fff1e4" if noon else "#ffdf9a", mottle=0.08, worn=0, vary=0, **({} if noon else {"glow": 0.30}))
     # the drawn curtains, in folds
     def folds(a, b, n):
         line = []
@@ -172,7 +172,7 @@ def glasshouse(noon, name, curtain, seed):
     folds((-x0, -y0), (x0, -y0), 11)
     folds((-x0, y0), (-x0, -y0), 9)
     folds((x0, -y0), (x0, y0), 9)
-    s.use(pane(noon, power=0.45))
+    s.use(pane(noon, power=0.30))
     s.sheet([[(x, y, z) for x, y in ((-x0, y0), (-x0, -y0), (x0, -y0), (x0, y0))] for z in (h * 0.80, h)], smooth=False)
     # posts and rails
     s.use(frame)
@@ -189,8 +189,8 @@ def glasshouse(noon, name, curtain, seed):
     # the glass roof, gable toward us
     over = 0.06
     top = h + 0.012 + up
-    s.use(pane(noon, "#dcefe9", 0.38))
-    s.slab([(-w / 2, h + 0.015), (w / 2, h + 0.015), (0, top)], -d / 2 + 0.01, d / 2)
+    s.use(pane(noon, "#dcefe9", 0.22))
+    s.slab([(-w / 2, h - 0.01), (w / 2, h - 0.01), (0, top)], -d / 2 + 0.01, d / 2)
     for sx in (-1, 1):
         s.sheet([[(sx * (w / 2 + over), y, h + 0.02 - over * 0.5), (0, y, top + 0.025)] for y in ((-d / 2 - over, d / 2 + over)[::-sx])], smooth=False)
     s.use(frame)
@@ -373,5 +373,5 @@ def kinds(noon):
 
 
 # Where each kind's flames are once it is evening: a place at size 1, and how strong.
-HOUSE_GLOW = (((-0.15, -0.65, 0.22), 2.6), ((0.35, -0.50, 0.22), 1.8))
+HOUSE_GLOW = (((-0.15, -0.65, 0.22), 1.3), ((0.35, -0.50, 0.22), 0.9))
 LAMPS = {"giltLamp": (((0, -0.22, 1.22), 6.0),), "peachGlasshouse": HOUSE_GLOW, "butterGlasshouse": HOUSE_GLOW, "lilacGlasshouse": HOUSE_GLOW}

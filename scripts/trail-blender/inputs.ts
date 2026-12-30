@@ -83,11 +83,24 @@ export function modelFiles(chapter: string): string[] {
   return [...files].sort().map((f) => HERE + f);
 }
 
-export const modelHash = (chapter: string): string =>
+const hashWith = (chapter: string, files: string[]): string =>
   createHash("sha256")
-    .update(hashOf(modelFiles(chapter)))
+    .update(hashOf(files))
     .update(JSON.stringify(layoutOf(chapter)))
     .digest("hex");
+
+export const modelHash = (chapter: string): string =>
+  hashWith(chapter, modelFiles(chapter));
+
+/** What a chapter's render alone is made from: not what paints over it or
+ *  cuts it (a land's `air.py` is only read by the painter). */
+export const renderHash = (chapter: string): string => {
+  const after = ["paint.py", "cut.py", `${LAND_OF[chapter]}/air.py`];
+  return hashWith(
+    chapter,
+    modelFiles(chapter).filter((f) => !after.includes(f.slice(HERE.length))),
+  );
+};
 
 /** The hash each chapter's pictures were made with. */
 export const HASHES = PAINTED_DIR + "modeled.json";

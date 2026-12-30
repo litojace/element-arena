@@ -2,13 +2,12 @@
 // and lit in Blender, painted over, and cut into the pieces the game shows
 // (docs/story-trail.md, "Modeled in Blender").
 //
-//   PYTHON=<venv>/bin/python npx tsx scripts/trail-blender/make.mts c1 [layer]
+//   PYTHON=<venv>/bin/python npx tsx scripts/trail-blender/make.mts c1
 //
 // The Python needs `bpy numpy scipy pillow opencv-python-headless` (Python
-// 3.13, the one bpy 5.3 is built for). About 20 minutes on 4 cores. With one
-// layer named (far, far-before, ground, ground-before) only that one is
-// rendered again; the others are taken from the work folder, where the last
-// run left them.
+// 3.13, the one bpy 5.3 is built for). About 20 minutes on 4 cores. A layer
+// the work folder (WORK, or one in the temporary folder) already holds a
+// render of, from the same models, is only painted again: seconds.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,14 +19,16 @@ import {
   layersOf,
   madeWith,
   modelHash,
+  renderHash,
 } from "./inputs";
 import { layoutOf } from "./layout";
 import { BEFORE } from "../../apps/client/src/story/world/trail/trail-turns";
 
-const [chapter, only] = process.argv.slice(2);
-if (!chapter) throw new Error("make.mts <chapter> [layer]");
+const [chapter] = process.argv.slice(2);
+if (!chapter) throw new Error("make.mts <chapter>");
 const work = process.env.WORK ?? `${tmpdir()}/trail-blender-${chapter}`;
 const hash = modelHash(chapter);
+const models = renderHash(chapter);
 
 const python = (script: string, ...args: string[]) =>
   execFileSync(
@@ -42,15 +43,13 @@ writeFileSync(
   JSON.stringify({ ...layoutOf(chapter), land: LAND_OF[chapter] }),
 );
 for (const layer of layersOf(chapter)) {
-  if (only && only !== layer && existsSync(`${work}/${layer}.png`)) continue;
   const own = layer.replace(BEFORE, "");
-  python(
-    "model.py",
-    work,
-    "--layer",
-    own,
-    ...(own === layer ? [] : ["--before"]),
-  );
+  const note = `${work}/${layer}-models.txt`;
+  if (!existsSync(note) || readFileSync(note, "utf8") !== models) {
+    const look = own === layer ? [] : ["--before"];
+    python("model.py", work, "--layer", own, ...look);
+    if (renderHash(chapter) === models) writeFileSync(note, models);
+  }
   python("paint.py", work, layer);
 }
 python("cut.py", work, PAINTED_DIR);

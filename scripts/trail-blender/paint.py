@@ -107,6 +107,18 @@ class Layer:
 
 
 # ---------------------------------------------------------------- the pen
+STROKE = 4.5  # the shortest line a pen draws, in painting units
+
+
+def strokes(lines, shortest):
+    """Of what the render's edges give, the lines a hand would draw: a crease
+    just deep enough here and there comes out as a row of dots, left out."""
+    _, name, box, _ = cv2.connectedComponentsWithStats(lines.astype(np.uint8), connectivity=8)
+    long = np.maximum(box[:, cv2.CC_STAT_WIDTH], box[:, cv2.CC_STAT_HEIGHT]) >= shortest
+    long[0] = False
+    return long[name]
+
+
 def pen(layer, weight):
     """Where the pen goes: round every thing where it stands before something
     else, thinner inside it, thinnest along its folds, and lightly along the
@@ -131,6 +143,8 @@ def pen(layer, weight):
         put(fold, thing & (bend > 0.6) & ~other)
         put(crest, (nearer == GROUND) & ~np.isin(further, (GRASS, WATER)) & (np.abs(jump) > 0.6))
     inner &= ~outline
+    drawn = strokes(outline | inner | fold, STROKE * layer.scale)
+    outline, inner, fold = outline & drawn, inner & drawn, fold & drawn
     s = lambda mask, width: np.clip(width * weight * layer.scale / 2 + 0.6 - nd.distance_transform_edt(~mask), 0, 1).astype(F) if mask.any() else np.zeros((h, w), F)
     # a hand presses harder here and lighter there
     press = 0.75 + 0.5 * layer.cloudy(60, 61, 3)
