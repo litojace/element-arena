@@ -83,13 +83,13 @@
 <text x="817" y="276" font-size="10" fill="#aaa">8</text>
 <text x="872" y="276" font-size="10" fill="#aaa">9</text>
 <text x="927" y="276" font-size="10" fill="#aaa">10</text>
-<polyline points="784,157 182,145 126,122 330,212 311,122 842,161 655,136 347,65 393,103 776,157" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
+<polyline points="784,157 182,145 126,122 330,212 311,122 701,161 655,136 347,65 393,103 776,157" fill="none" stroke="#6b4423" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
 <circle cx="784" cy="157" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="182" cy="145" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="126" cy="122" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="330" cy="212" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="311" cy="122" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
-<circle cx="842" cy="161" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
+<circle cx="701" cy="161" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="655" cy="136" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="347" cy="65" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
 <circle cx="393" cy="103" r="4" fill="#fff" stroke="#6b4423" stroke-width="2"/>
@@ -103,10 +103,9 @@
 <polyline points="688,145 507,241" fill="none" stroke="#7a8a4e" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="688" cy="145" r="4" fill="#fff" stroke="#7a8a4e" stroke-width="2"/>
 <circle cx="507" cy="241" r="7" fill="#7a8a4e"/><text x="485" y="275" fill="#7a8a4e" font-weight="bold">Mossloth</text>
-<polyline points="735,157 540,245 816,187 870,170" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
+<polyline points="735,157 540,245 870,170" fill="none" stroke="#a03a1c" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="735" cy="157" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="540" cy="245" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
-<circle cx="816" cy="187" r="4" fill="#fff" stroke="#a03a1c" stroke-width="2"/>
 <circle cx="870" cy="170" r="7" fill="#a03a1c"/><text x="848" y="192" fill="#a03a1c" font-weight="bold">Pyranda</text>
 <polyline points="819,157 182,145 126,122 369,212 311,122 757,157 655,136 347,65 744,157" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="0" opacity=".8"/>
 <circle cx="819" cy="157" r="4" fill="#fff" stroke="#e0a800" stroke-width="2"/>

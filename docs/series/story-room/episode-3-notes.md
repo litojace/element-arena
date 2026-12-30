@@ -264,3 +264,13 @@ Watched as strips: the whole film at 3 pictures a second; the big actions of 1, 
 - **51 (2:19.3):** the tail lets go, and the things fall one after the other.
 - **57, 58 (2:32.5 to 2:35.8):** the heap comes slowly, the eye opens, then the arm, then the words, clear of the ear. No jump into the face.
 - **61 (2:46.0):** the 7 is readable, and nobody points at it.
+
+## The first and last pictures before filming (`f498c881c`, December 29, 2026, PT)
+
+All 64 shots looked at, first and last frame, 32 enlarged. Stills only: nothing is said here about movement or sound.
+
+- **All ten musts are in the pictures:** the wire in 31 and 32; 35 without the three; 59 in 58's camera with the arm's tip; the box at Voltkit's left from 18 to 19 and between the two from 51 to 54; Voltkit asleep in 49 and 50; Pyranda flat on the threshold in 4; nobody cut in 9, 40, 54; the bag in 55 and 61.
+- **The four changes: yes.** 29 and 30 (box at Voltkit's side, Pyranda seen to run off) are better than the table had it, and stand in it now. 59, 60 and the cab already agree with it.
+- **16 and 13:** Mossloth is whole in 16. In 13 the three stand clear; only Pyranda's tail is over Mossloth's arm, which is fine.
+- **Must, 45:** the chestnut can't be seen. In the last picture Pyranda's mitts are behind Coilemur's bucket, umbrella and bell. It gives away the best it has, and with the sound off nobody knows what. The bucket goes behind Coilemur or to its other side, or the mitts go up over the bell; the chestnut stands free before the dark wall.
+- **Look in the cut:** 59's last picture is an empty roof with the waiting arm. Funny for 0.3 to 0.5 s, not longer.
