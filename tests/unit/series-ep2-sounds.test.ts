@@ -1,15 +1,9 @@
 /** Every sound episode 2's plan names is made of something. */
-import { describe, expect, it } from "vitest";
-import { SOUNDS } from "../../scripts/series/episodes/ep2/plan/sounds";
-import { MADE_OF } from "../../scripts/series/episodes/ep2/sound/made-of";
+import { expect, it } from "vitest";
 
-describe("the sounds of episode 2's plan", () => {
-  it("are all known to made-of.ts", () => {
-    const unknown = Object.entries(SOUNDS).flatMap(([shot, sounds]) =>
-      sounds
-        .filter(([what]) => !MADE_OF[what])
-        .map(([what]) => `shot ${shot}: ${what}`),
-    );
-    expect(unknown).toEqual([]);
-  });
+it("builds episode 2's sound script: made-of.ts knows every sound the plan names", async () => {
+  // (script.ts throws, with the sound's name, when made-of.ts lacks one.)
+  const { EPISODE_2 } =
+    await import("../../scripts/series/episodes/ep2/sound/script");
+  expect(EPISODE_2.sounds.length).toBeGreaterThan(0);
 });
