@@ -1,6 +1,6 @@
 /** Shots 3, 4, 6 and 8: out of the stairs. Voltkit bounces, Pyranda crawls. */
 import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
+import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
 import { hangingLegs } from "../../../engine/legs";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
@@ -9,6 +9,7 @@ import type { Actor } from "../cast/roof-actors";
 import { raisedHead } from "../props/raised-head";
 import { BAG, FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
+import { crawling, PULL } from "./crawl";
 import { lineIn, saying } from "./lines";
 
 /** One small jump: when, how long, how high in champion's heights. */
@@ -59,7 +60,7 @@ const BURSTS_OUT: Clip = {
 const FORTY_FLOORS_LINE = lineIn(4, "ep3-02-pyranda");
 /** Four pulls on its belly, and how far each brings it. */
 const PULLS = [0.15, 0.95, 1.75, 2.9] as const,
-  PULL = { long: 0.55, far: 0.035 } as const;
+  EACH_BRINGS = 0.09;
 /** The first two bring it out of the dark. */
 const IN_THE_DARK = { bag: -5.2, back: -2.8 } as const;
 /** Voltkit hops aside for it, from where shot 3 left it. */
@@ -71,7 +72,7 @@ const CRAWLS_OUT: Clip = {
     const sumOf = (each: (at: number) => number) =>
         PULLS.reduce((sum, at) => sum + each(at), 0),
       pulled = sumOf((at) => ease(t, at, at + PULL.long)),
-      left = PULL.far * (PULLS.length - pulled),
+      left = EACH_BRINGS * (PULLS.length - pulled),
       reaches = sumOf((at) => bump(t, at - 0.35, at + PULL.long * 0.7)),
       // After its last word it lies down for good.
       done = ease(t, 4.55, 4.9),
@@ -106,10 +107,7 @@ const CRAWLS_OUT: Clip = {
             up: pyranda.at.up,
           },
           mouth: saying(FORTY_FLOORS_LINE, t, "small" as const, "hurt"),
-          arms: [
-            arm("armL", { upper: 96 + 10 * reaches, fore: 128 + 14 * reaches }),
-            arm("armR", { upper: 60 - 14 * reaches, fore: 100 - 10 * reaches }),
-          ],
+          ...crawling(t, PULLS),
           before: [raisedHead(-62 + 9 * done - 5 * reaches, 4 * done)],
           act(s) {
             const breath = Math.sin(t * 8);
