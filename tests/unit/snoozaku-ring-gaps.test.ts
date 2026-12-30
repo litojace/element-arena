@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { RaidArena } from "../../apps/server/src/raid.js";
+import { createRaidArena } from "../../apps/server/src/raid-bosses.js";
 import {
   clearStart,
   spaceRings,
@@ -61,14 +63,14 @@ describe("Lullaby's rings leave everyone their jump", () => {
       ).toBeGreaterThanOrEqual(GAP - 1e-6);
   });
 
-  it("in the Spire's own fight, a thrash between two rings waits for the jump", () => {
-    const a = createSpireArena("RINGS", 4);
-    a.add("p0", "P0", "voltkit");
-    a.configureSpire({ startFloor: 40, ceiling: 40 });
+  /** When each of two rings, sung 1 s apart, reaches a raider of `a` who stands still. */
+  const twoRings = (a: RaidArena) => {
     a.start();
     a.acknowledgeInstructions("p0");
-    for (let i = 0; i < 600 && a.phase !== "playing"; i++)
+    // (A raid offers its rites first.)
+    for (let i = 0; i < 90 * RULES.tick && a.phase !== "playing"; i++)
       a.tick(1 / RULES.tick);
+    expect(a.phase).toBe("playing");
     const [p] = a.players.filter((q) => !q.raidBoss),
       landed: number[] = [],
       room = a as unknown as { ringReached(q: unknown): void };
@@ -87,6 +89,35 @@ describe("Lullaby's rings leave everyone their jump", () => {
       a.tick(1 / RULES.tick);
     }
     expect(landed).toHaveLength(2);
-    expect(landed[1] - landed[0]).toBeGreaterThanOrEqual(RULES.jumpCooldown);
+    return landed[1] - landed[0];
+  };
+  const raid = () => {
+    const a = createRaidArena("RINGS", "somnara");
+    a.add("p0", "P0", "voltkit");
+    return a;
+  };
+
+  it("in the Spire's own fight, a thrash between two rings waits for the jump", () => {
+    const a = createSpireArena("RINGS", 4);
+    a.add("p0", "P0", "voltkit");
+    a.configureSpire({ startFloor: 40, ceiling: 40 });
+    expect(twoRings(a)).toBeGreaterThanOrEqual(RULES.jumpCooldown);
+  });
+
+  it("in the raid too", () => {
+    expect(twoRings(raid())).toBeGreaterThanOrEqual(RULES.jumpCooldown);
+  });
+
+  it("but a story's stage keeps the rhythm it was tuned with", () => {
+    const a = raid();
+    a.partyRule = {
+      people: 1,
+      selfRevive: true,
+      health: 1,
+      rites: false,
+      rolls: false,
+      companions: [],
+    };
+    expect(twoRings(a)).toBeCloseTo(1, 1);
   });
 });
