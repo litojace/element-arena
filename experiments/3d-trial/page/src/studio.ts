@@ -5,6 +5,7 @@ import { figure } from "./designs/figure";
 import { DESIGN_LOOKS, type DesignName } from "./designs/looks";
 import { type ClipName, heroModel } from "./hero/model";
 import type { Eyes } from "./hero/face";
+import type { Grasp } from "./hero/hands";
 import type { Mouth } from "./hero/mouth";
 import { LOOKS, type Version } from "./hero/look";
 import { Pipeline } from "./render/pipeline";
@@ -50,7 +51,7 @@ scene.add(floor);
 async function subject(name: string) {
   const look = LOOKS[name as Version];
   if (!look && name in DESIGN_LOOKS)
-    return { ...(await figure(name as DesignName)), clips: null };
+    return { ...(await figure(name as DesignName)), clips: null, hands: null };
   if (!look) throw new Error(`studio: there is no hero called ${name}`);
   return heroModel(
     await model(look.files),
@@ -90,6 +91,7 @@ Object.assign(window, {
       eyes?: Eyes;
       mouth?: Mouth;
       lids?: number;
+      grasp?: Grasp;
       zoom?: number;
       y?: number;
     } = {},
@@ -102,6 +104,7 @@ Object.assign(window, {
     }
     hero.face.show(o.eyes ?? "open", o.mouth ?? "rest");
     hero.face.update(1); // settled
+    hero.hands?.pose(o.grasp ?? (clip === "run" ? "fist" : "rest"));
     if (o.lids !== undefined) hero.face.shut(o.lids);
     const [yaw, pitch] = viewOf(view).map((d) => (d * Math.PI) / 180) as [
       number,

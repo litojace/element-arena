@@ -40,6 +40,7 @@ def bones(sh):
         **_pair("arm", "chest", sh.shoulder),
         **_pair("fore", "arm", elbow, True),
         **_pair("hand", "fore", sh.wrist, True),
+        **{k: v for n, (root, _, _) in (sh.hand.digits if sh.hand else {}).items() for k, v in _pair(n, "hand", sh.from_hand(root), True).items()},
         **_pair("leg", "hips", hip),
         **_pair("foot", "leg", (l.apart, 0.02, 0.085), True),
         **_pair("wing", "chest", (0.15, 0.17, 0.4)),
@@ -64,6 +65,16 @@ def _segments(sh):
     return out + limb(["tail1", "tail1", "tail2", "tail3", "tail4", "tail5"][: len(line) - 1], *line, radii=fat[1:])
 
 
+def _with_fingers(V, sh, names, W):
+    """Each finger's skin goes with its own bone: the softening above would web them together."""
+    for s, t in ((1, "R"), (-1, "L")):
+        for n, k in sh.hand.follows(sh.in_hand(V * [s, 1, 1])).items():
+            k = k * (V[:, 0] * s > 0)
+            W = W * (1 - k[:, None])
+            W[:, names.index(n + t)] += k
+    return W
+
+
 def weights(part, sh, names):
     """(vertices, bones): how much each vertex of a part follows each bone."""
     V, name = part.V, part.name
@@ -82,7 +93,8 @@ def weights(part, sh, names):
         put("head", rest)
     elif name == "body":
         by_distance(V, _segments(sh), put)
-        return soften(part, W / W.sum(axis=1, keepdims=True), 9)
+        W = soften(part, W / W.sum(axis=1, keepdims=True), 9)
+        return _with_fingers(V, sh, names, W) if sh.hand else W
     elif name in ("kerchief", "bolt"):
         w = step(0.43, 0.3, V[:, 2])
         put("scarf", w)

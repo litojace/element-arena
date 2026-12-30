@@ -3,6 +3,7 @@ import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { outlineMaterial, toonMaterial } from "../render/toon";
 import { Brows } from "./brows";
 import { Face } from "./face";
+import { Hands } from "./hands";
 import type { Look } from "./look";
 
 export const CLIPS = [
@@ -32,6 +33,8 @@ export interface HeroModel extends Omit<Dressed, "body"> {
   look: Look;
   root: THREE.Object3D;
   bones: Map<string, THREE.Bone>;
+  /** null for a model whose hands are mitts. */
+  hands: Hands | null;
   clips: Record<ClipName, THREE.AnimationClip>;
 }
 
@@ -101,5 +104,5 @@ export function heroModel(
       );
     clips[n] = c;
   }
-  return { look, root, bones, clips, face, ink, flash, glow };
+  return { look, root, bones, hands: Hands.on(bones), clips, face, ink, flash, glow };
 }

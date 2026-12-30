@@ -89,7 +89,9 @@ export class Combat {
     hero.face(spot, 0.42);
     hero.motion.play(side === "R" ? "attackR" : "attackL");
     hero.power(0.5);
+    hero.grasp(side, "hold", KIT.dart.fires);
     this.after(KIT.dart.fires, () => {
+      hero.grasp(side, "open", 0.22);
       hero.feel("open", "ajar", 0.26);
       this.fire("dart", side, foe, spot);
       this.tell.sound(`dart-${1 + Math.floor(Math.random() * 3)}`, 0.75);
@@ -104,6 +106,9 @@ export class Combat {
     hero.face(spot, 0.9);
     hero.motion.play("lance");
     hero.feel("charged", "teeth", 0.9);
+    // His right hand closes round the light, the other balls up; then it lets go.
+    hero.grasp("R", "hold", KIT.lance.fires);
+    hero.grasp("L", "fist", 0.8);
     // Light runs into his hand while he winds up.
     for (let i = 0; i < 6; i++)
       this.after(i * 0.055, () => {
@@ -114,6 +119,7 @@ export class Combat {
       });
     this.after(KIT.lance.fires, () => {
       hero.feel("charged", "shout", 0.5);
+      hero.grasp("R", "open", 0.35);
       this.fire("lance", "R", foe, spot);
       const hand = hero.hand("R");
       fx.impact(hand, 0.75);
@@ -140,7 +146,11 @@ export class Combat {
     hero.motion.play("storm");
     // Lips together while it gathers, then the call.
     hero.feel("charged", "firm", 0.5);
-    this.after(0.3, () => hero.feel("charged", "shout", 1.4));
+    hero.grasp("both", "fist", 0.4);
+    this.after(0.3, () => {
+      hero.feel("charged", "shout", 1.4);
+      hero.grasp("both", "open", 1.3);
+    });
     this.storm = 1.55;
     this.tell.sound("storm-call");
     this.after(0.32, () => {
@@ -209,6 +219,7 @@ export class Combat {
   private cheer() {
     this.hero.motion.play("victory", 1.95);
     this.hero.feel("happy", "glad", 1.8);
+    this.hero.grasp("both", "fist", 1.7);
   }
 
   private flyShots(dt: number) {

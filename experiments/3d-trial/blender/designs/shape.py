@@ -5,6 +5,8 @@ from kit import mesh, sdf, wear
 from kit.sdf import vec
 from kit.skin import soften
 
+from .hand import Hand
+
 MIRROR = vec(-1, 1, 1)
 
 
@@ -16,6 +18,7 @@ class Shape:
         self.shoulder = np.array(l.shoulder)
         self.arm_way = self._arm_way(l.spread or l.hang)
         self.wrist = self.shoulder + self.arm_way * l.long
+        self.hand = Hand(d, self._arm_way(l.hang)) if l.fingers else None
         self.sockets = [self._socket(s) for s in (1, -1)]
         P, N = wear.on_front(self._face, d.head.mouth[0], d.head.mouth[1])
         self.mouth_at = P[0], N[0]
@@ -34,6 +37,17 @@ class Shape:
             a = np.radians(l.hang - l.spread)
             Q = np.column_stack([Q[:, 0] * np.cos(a) + Q[:, 2] * np.sin(a), Q[:, 1], Q[:, 2] * np.cos(a) - Q[:, 0] * np.sin(a)])
         return Q, self._arm_way(l.hang)
+
+    def in_hand(self, P):
+        """Points near his right hand in that hand's own frame (hand.py)."""
+        return self.hand.local(self.hanging_hand(P)[0])
+
+    def from_hand(self, q):
+        """And one of its points back to where it was sculpted."""
+        l = self.d.limbs
+        x, y, z = self.hand.world(q)
+        a = np.radians(l.hang - l.spread) if l.spread else 0
+        return self.wrist + vec(x * np.cos(a) - z * np.sin(a), y, z * np.cos(a) + x * np.sin(a))
 
     # ── the head ──
     def skull(self, P):
@@ -130,36 +144,30 @@ class Shape:
     def _arm(self, P, s):
         l, m = self.d.limbs, vec(s, 1, 1)
         arm = sdf.cone(P, self.shoulder * m, self.wrist * m, l.arm, l.arm * 1.04)
-        arm = sdf.join(arm, sdf.superellipsoid(P, (self.wrist + self.arm_way * 0.018) * m, np.full(3, l.mitt)), 0.05)
-        return self._fingers(P * m, arm) if l.fingers else arm
+        if self.hand:
+            return sdf.join(arm, self.hand.shape(self.in_hand(P * m)), 0.035)
+        return sdf.join(arm, sdf.superellipsoid(P, (self.wrist + self.arm_way * 0.018) * m, np.full(3, l.mitt)), 0.05)
 
-    def _fingers(self, P, d):
-        """Three plump fingers side by side, the middle one longest; the grooves between them are his two creases."""
-        thick, apart, long = self.d.limbs.fingers
-        Q, way = self.hanging_hand(P)
-        for i in (-1, 0, 1):
-            root = way * 0.03 + self.across(way) * apart * i
-            d = sdf.join(d, sdf.cone(Q, root, root + way * (long - 0.012 * abs(i)) + self.across(way) * 0.012 * i, thick, thick), 0.016)
-        return d
-
-    @staticmethod
-    def across(way):
-        """From one side of a hanging hand to the other."""
-        side = vec(1, 0, 0) - way * way[0]
-        return side / np.linalg.norm(side)
-
-    def _toes(self, P, s, d):
+    def toe(self, i):
+        """Where the middle of a right toe is: -1 the inner one, 1 the outer."""
         l = self.d.limbs
-        thick, apart, long = l.toes
+        thick, apart, out = l.toes
+        return vec(l.apart + (apart + 0.004) * i, -0.05 - l.foot[1] * 0.72 - out + 0.02 * abs(i), thick)
+
+    def _paw(self, P, s):
+        """A round foot: a heel, a broad soft ball in front of it, and three toes."""
+        l = self.d.limbs
+        w, long, high = l.foot
+        heel = sdf.superellipsoid(P, vec(l.apart * s, 0.012, high * 0.8), vec(w * 0.76, 0.095, high))
+        d = sdf.join(heel, sdf.superellipsoid(P, vec(l.apart * s, -0.05 - long * 0.42, high * 0.68), vec(w, long * 0.66, high * 0.8)), 0.06)
         for i in (-1, 0, 1):
-            tip = vec(l.apart * s + apart * i, -0.05 - l.foot[1] + 0.03 + 0.014 * abs(i), thick * 1.06)
-            d = sdf.join(d, sdf.cone(P, tip + vec(0, long, 0), tip, thick, thick), 0.018)
+            tip = self.toe(i) * [s, 1, 1]
+            d = sdf.join(d, sdf.cone(P, tip + vec(0, 0.06, 0.006), tip, l.toes[0], l.toes[0]), 0.012)
         return d
 
     def leg(self, P, s):
         l = self.d.limbs
-        foot = sdf.superellipsoid(P, vec(l.apart * s, -0.05, l.foot[2] * 0.85), vec(*l.foot), 2.35)
-        foot = self._toes(P, s, foot) if l.toes else foot
+        foot = self._paw(P, s) if l.toes else sdf.superellipsoid(P, vec(l.apart * s, -0.05, l.foot[2] * 0.85), vec(*l.foot), 2.35)
         leg = sdf.join(foot, sdf.superellipsoid(P, vec((l.apart - 0.006) * s, 0.0, 0.16), vec(0.122, 0.135, 0.125)), 0.08)
         return sdf.keep(leg, -P[:, 2] + 0.001, 0.03)
 
@@ -197,5 +205,5 @@ class Shape:
     def sculpted(self):
         return [
             self._calm(self._even(mesh.sculpt("head", self.head_and_ears, (-0.8, -0.62, 0.45), (0.8, 0.55, 1.6), self.d.head_faces, 0.0095, mirror=True, feel=self.d.feel))),
-            self._even(mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), self.d.body_faces, 0.0095, feel=self.d.feel)),
+            self._even(mesh.sculpt("body", self.body, (-0.6, -0.34, -0.03), (0.82, 0.68, 1.02), self.d.body_faces, self.d.grain, feel=self.d.feel)),
         ]

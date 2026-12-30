@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { stayClear } from "../world/collide";
 import { layout } from "../world/layout";
 import type { Eyes } from "./face";
+import type { Grasp, Side } from "./hands";
 import type { HeroModel } from "./model";
 import type { Mouth } from "./mouth";
 import { Motion } from "./motion";
@@ -68,6 +69,11 @@ export class Hero {
     this.mood = seconds;
   }
 
+  /** What his fingers do, on top of the clip; then they go back to resting, or to fists as he runs. */
+  grasp(side: Side | "both", as: Grasp, seconds: number) {
+    this.model.hands?.hold(side, as, seconds);
+  }
+
   bump(from: THREE.Vector3, speed: number) {
     this.knock
       .subVectors(this.at, from)
@@ -77,6 +83,7 @@ export class Hero {
     this.held = 0.32;
     this.motion.play("hit");
     this.feel("hurt", "oh", 0.55);
+    this.grasp("both", "open", 0.45);
     this.model.flash.setRGB(0.9, 0.35, 0.25);
   }
 
@@ -121,6 +128,7 @@ export class Hero {
 
     if (this.mood > 0 && (this.mood -= dt) <= 0) face.show("open", "rest");
     face.update(dt);
+    this.model.hands?.update(dt, this.pace);
     flash.multiplyScalar(Math.exp(-dt * 10));
     this.charge *= Math.exp(-dt * 5);
     glow.value = 1 + this.charge * 1.6;
