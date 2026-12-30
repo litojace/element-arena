@@ -14,6 +14,7 @@ from . import palette as P
 F = np.float32
 LEVEL, BED = -0.10, -0.42
 PLAIN_END = 6.4
+SHORE = 6.3  # where the lake ends, and the garden goes round it
 # The brook against the bridge's middle: (along, away), from its fall down.
 BROOK = ((0.42, 4.6), (0.52, 4.0), (0.10, 3.4), (0.20, 2.8), (0.0, 2.35))
 
@@ -38,7 +39,7 @@ class Lawns:
 
     def _wet(self, x, y, mid):
         """How far in the water each point lies: over 0 it is wet."""
-        lake = quay_x(GROUND.row(y)) - x
+        lake = np.minimum(quay_x(GROUND.row(y)) - x, SHORE - y + (mid - 0.5) * 0.7)
         wet = lake
         for cx, cy, a, b in self.ponds:
             wet = np.maximum(wet, (1 - np.hypot((x - cx) / a, (y - cy) / b) - (mid - 0.5) * 0.12) * min(a, b))
@@ -116,7 +117,7 @@ class Lawns:
     def quay(self, stone):
         """The quay's coping, running back from us, and its wall."""
         s, row = kit.Shape("quay"), 786.0
-        while row > 318:
+        while row > GROUND.row(SHORE):
             deep = 11 + (row - 306) * 0.055
             a, b = quay_x(row), quay_x(row - deep)
             y0, y1 = GROUND.y_at(row), GROUND.y_at(row - deep)

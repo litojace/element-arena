@@ -3,6 +3,7 @@ import {
   HASHES,
   LAND_OF,
   madeWith,
+  modelFiles,
   modelHash,
 } from "../../scripts/trail-blender/inputs";
 import { layoutOf } from "../../scripts/trail-blender/layout";
@@ -33,6 +34,14 @@ describe("the trails modeled in Blender", () => {
   it("are the chapters the canvas painter leaves out", () => {
     expect(Object.keys(LAND_OF)).toEqual([...MODELED]);
     expect(Object.keys(madeWith())).toEqual([...MODELED]);
+  });
+
+  it("are made again when a script of another land they borrow changes", () => {
+    const files = modelFiles("finale");
+    for (const borrowed of ["vale/far.py", "vale/coliseum.py"])
+      expect(files).toContain(`scripts/trail-blender/${borrowed}`);
+    // Not a land it takes nothing from.
+    expect(files.filter((f) => f.includes("/peaks/"))).toEqual([]);
   });
 
   describe.each([...MODELED])("chapter %s", (chapter) => {

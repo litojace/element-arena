@@ -4,6 +4,7 @@
 // any has changed since, so the trail never ships pictures of an older model.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BEFORE } from "../../apps/client/src/story/world/trail/trail-turns";
 import { hashOf } from "../paint-inputs.mjs";
@@ -22,6 +23,7 @@ export const LAND_OF: Readonly<Record<string, string>> = {
   c5: "promenade",
   c6: "peaks",
   c7: "coilworks",
+  finale: "roots",
 };
 
 /** The layers that look otherwise until the chapter's place turns
@@ -45,16 +47,26 @@ export function layersOf(chapter: string): string[] {
   );
 }
 
-/** The shared scripts a script imports, by file name. */
+/** The scripts a script imports, relative to this folder: shared ones, its
+ *  own land's (`from . import palette`) and another land's
+ *  (`from vale.far import land`). */
 function imported(file: string): string[] {
   const text = readFileSync(ROOT + HERE + file, "utf8");
-  return [...text.matchAll(/^\s*(?:from (\w+) import|import (\w+))/gm)]
-    .map((m) => `${m[1] ?? m[2]}.py`)
-    .filter((f) => existsSync(ROOT + HERE + f));
+  const folder = file.includes("/") ? dirname(file) + "/" : "";
+  const found = [...text.matchAll(/^\s*import (\w+)/gm)].map((m) => m[1]);
+  for (const [, dot, module, names] of text.matchAll(
+    /^\s*from (\.?)([\w.]*) import (.+)$/gm,
+  )) {
+    const base = (dot ? folder : "") + module.replaceAll(".", "/");
+    found.push(base);
+    for (const name of names.split(","))
+      found.push(`${base.replace(/\/$/, "")}/${name.trim().split(" ")[0]}`);
+  }
+  return found.map((f) => f + ".py").filter((f) => existsSync(ROOT + HERE + f));
 }
 
 /** The scripts a chapter is modeled by, relative to the repository: its own
- *  land's and the shared ones they reach. A script only another land uses
+ *  land's and the others they reach. A script only another land uses
  *  doesn't make this one's pictures old. */
 export function modelFiles(chapter: string): string[] {
   const land = LAND_OF[chapter];

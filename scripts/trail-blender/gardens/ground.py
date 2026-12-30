@@ -39,7 +39,7 @@ def garden_edge(terrain, kinds, width):
     clipped(hedge, P.HEDGE, -0.9, 0.9, 0.0, 0.3, 0.26)
     hedge = hedge.mesh()
     for row, step, size in ((322, 34, 0.50), (334, 48, 0.62), (348, 88, 0.72)):
-        x = 268.0
+        x = -40.0
         while x < width + 40:
             kind = ("evergreen", "cherry", "evergreen", "maple", "cherry")[int(r.integers(5))]
             at = terrain.foot(x, row + float(r.uniform(-4, 4)), FAR_EDGE)
@@ -84,7 +84,7 @@ def pads(terrain, lawns):
     shapes = [lily_pan(i) for i in (1, 2, 3)]
     for i, (cx, cy, a, b) in enumerate(lawns.ponds):
         stand(shapes[i % 3], (cx + 0.04, cy - 0.62 * b, LEVEL), (a * 0.95, a * 0.80, a * 0.95), 0, THING)
-    for x, row in ((96, 412), (150, 380), (88, 728), (120, 700)):
+    for x, row in ((96, 412), (158, 398), (88, 728), (120, 700)):
         stand(shapes[int(r.integers(3))], (x / UNIT, GROUND.y_at(row, LEVEL), LEVEL), float(r.uniform(0.6, 0.8)), 0, THING)
 
 

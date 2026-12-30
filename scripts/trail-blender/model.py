@@ -77,7 +77,7 @@ def engine(samples):
     c.device, c.samples = "CPU", samples
     c.use_adaptive_sampling, c.adaptive_threshold = True, 0.02
     c.use_denoising = True
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 1, 4
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 1, 12
     s.render.film_transparent = True
     s.view_settings.view_transform = "Standard"
     s.render.use_persistent_data = True

@@ -69,12 +69,23 @@ class Layer:
             self.meta = json.load(f)
         self.scale = self.meta["scale"]
         light = np.load(stem + "-light.npy").astype(F)
-        self.alpha = np.clip(light[..., 3], 0, 1)
-        self.colour = np.clip(to_screen(light[..., :3] / np.maximum(self.alpha, 1e-3)[..., None]), 0, 1).astype(F)
         self.normal = np.load(stem + "-normal.npy")
         ident, self.depth, kind = np.moveaxis(np.load(stem + "-ids.npy"), -1, 0)
         self.ident, self.kind = ident, np.round(kind).astype(np.int8)
-        self.shape = self.alpha.shape
+        self.shape = self.kind.shape
+        self.alpha = self.calm(np.clip(light[..., 3], 0, 1))
+        self.colour = np.clip(to_screen(light[..., :3] / np.maximum(self.alpha, 1e-3)[..., None]), 0, 1).astype(F)
+
+    def calm(self, alpha):
+        """Light alone against the sky (GLASS, which `ids` leaves out): the
+        render takes the grain out of its colour but not out of how much of
+        the sky it covers. Smoothed here, away from the edges of things."""
+        r = max(2, round(1.5 * self.scale))
+        sky = cv2.erode((self.kind == 0).astype(np.uint8), np.ones((2 * r + 1, 2 * r + 1), np.uint8)).astype(F)
+        if not (sky * alpha).any():
+            return alpha
+        even = self.blur(alpha * sky, 2.0) / np.maximum(self.blur(sky, 2.0), 1e-3)
+        return np.where(sky > 0, even, alpha).astype(F)
 
     def blur(self, a, units):
         return cv2.GaussianBlur(a.astype(F), (0, 0), max(0.3, units * self.scale))
