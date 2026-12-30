@@ -291,6 +291,10 @@ pieces of each layer, is 19–38 MB. A trail's files weigh 0.8–1.9 MB; one
 that turns has another 0.7–1.4 MB, downloaded only while its place still
 looks as before, or turns.
 
+A trail opens in about 0.87 s, from the tap on its land to its painting
+standing whole; with the smaller pictures it was 0.77 s (30 Dec: the visual
+harness at 852×393 @3x, a 4-CPU machine with no GPU, not a phone).
+
 A window far wider than tall (1920×500, 3840×1080) sees past the far
 picture's end: the view shows the same picture again there, mirrored
 (`.wt-far-pic.is-past`), so its edge meets itself with no seam.
