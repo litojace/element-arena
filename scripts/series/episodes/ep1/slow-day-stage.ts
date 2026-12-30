@@ -276,7 +276,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
       const start = startle(t, SLOW.thunder);
       s.move(0, -4 * Math.max(0, start) - hops(t));
       s.squash(1 - 0.04 * start, 1 + 0.06 * start);
-      s.shut(blinks(t, [1.9, 6.2, 8.1, 10.9]));
+      // (And as its eyes go to and from Voltkit: slow-day.ts.)
+      s.shut(blinks(t, [1.9, 10.9]));
     },
   };
 }

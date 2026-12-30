@@ -77,7 +77,6 @@ export const SLOW_DAY: SceneScript = {
       { from: SLOW.comesIn, mood: "determined" },
       { from: 5.5, mood: "listening" },
       // Not one word in its face.
-      { from: 8.45, mood: "normal" },
       { from: 9.1, mood: "normal", gaze: "right" },
       { from: 12.9, mood: "listening", gaze: "right" },
       { from: SLOW.knock, mood: "surprised", sudden: true },
