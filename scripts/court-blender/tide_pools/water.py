@@ -29,8 +29,8 @@ def _material():
     at = n.add("NewGeometry").outputs["Position"]
     n.set("Base Color", n.add("Attribute", attribute_name="tint").outputs[0])
     n.set("Roughness", 0.07)
-    n.set("Specular IOR Level", 0.95)
-    n.set("IOR", 1.75)
+    n.set("Specular IOR Level", 0.62)
+    n.set("IOR", 1.5)
     # Long low waves, just enough to break a mirrored stem.
     spread = n.add("Mapping", {"Vector": at, "Scale": (1.0, 3.6, 0.0)}).outputs[0]
     ripple = n.add("TexNoise", {"Vector": spread, "Scale": 2.6, "Detail": 3}).outputs[0]

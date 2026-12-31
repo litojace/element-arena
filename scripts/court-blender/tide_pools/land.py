@@ -15,6 +15,7 @@ VERGE = 44           # how high the bank is
 SHORE = -66          # where it goes down to the lake behind
 EDGE = 14            # how far past the court's sides and front the meadow goes
 CORNER = 46          # how round its corners are
+INSET = 9            # how far inside its banks' faces the ground sheet ends
 LAKE = -24           # the lake's level
 POND = -6            # a pond's
 # Damp dips in the trail, crossed on planks (px across).
@@ -41,7 +42,7 @@ def outside(x, y):
 
 def verge(x, y):
     """How far up the bank behind the court a point is: 0 to 1."""
-    return smooth(BACK - 2, BACK - 8, y) * smooth(SHORE - 26, SHORE, y + (noise(x, y, 120, 2, 3) - 0.5) * 26)
+    return smooth(BACK - INSET, BACK - INSET - 3, y) * smooth(SHORE - 26, SHORE, y + (noise(x, y, 120, 2, 3) - 0.5) * 26)
 
 
 def islets(x, y):
@@ -54,9 +55,10 @@ def level(x, y):
     """The land's height without its small forms, in drawn px."""
     wet = outside(x, y)
     bed = LAKE - 6 - 40 * smooth(0, 130, wet) + 44 * islets(x, y)
-    up = np.where(wet < 0, 0.0, bed)
+    # The sheet drops a little inside the edge: the bank's own skin (bank.py) covers it.
+    up = np.where(wet < -INSET, 0.0, bed)
     behind = LAKE - 6 - 40 * smooth(SHORE - 30, SHORE - 120, y) + 44 * islets(x, y)
-    up = np.where(y < BACK - 2, behind, up)
+    up = np.where(y < BACK - INSET, behind, up)
     return np.maximum(up, np.where(y < BACK, behind + (VERGE - behind) * verge(x, y), up)).astype(F)
 
 

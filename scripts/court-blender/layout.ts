@@ -9,7 +9,13 @@ import {
   STANDS,
   MODELED_SURROUND_RECT,
 } from "../../apps/client/src/court-frame";
+import { POND_LIFE } from "../../apps/client/src/courts/lily-marsh-afloat";
 import { COURT, coverWindows, windowOf, type ModelLayout } from "./windows";
+
+/** What only one court's model reads, from the client's own tables. */
+const OWN: Partial<Record<CourtId, Partial<ModelLayout>>> = {
+  "tide-pools": { afloat: POND_LIFE },
+};
 
 /** What render.py builds a court from. */
 export function layoutOf(court: CourtId): ModelLayout {
@@ -25,5 +31,6 @@ export function layoutOf(court: CourtId): ModelLayout {
       around: windowOf(MODELED_SURROUND_RECT),
       ...coverWindows(cover),
     },
+    ...OWN[court],
   };
 }

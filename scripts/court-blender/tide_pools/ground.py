@@ -5,7 +5,7 @@ import numpy as np
 from noise import mix, rgb, smooth
 
 from . import palette as P
-from .land import BACK, BOARDWALKS, F, LAKE, SQUASH, from_pond, islets, level, noise, on_trail, outside, trail
+from .land import BACK, BOARDWALKS, F, LAKE, from_pond, islets, level, noise, on_trail, outside
 
 # The cushions of lush turf: how wide (px), and how high they stand (drawn px).
 CUSHION, CUSHION_HIGH = 330, 5.0
@@ -37,12 +37,12 @@ def tufts(x, y):
     return out
 
 
-def cushions(x, y, hazards):
+def cushions(x, y, hazards, fan):
     """Where the turf is lush and stands higher: 0 to 1, soft at its edge. It
-    keeps off the trail, which wore it down."""
+    keeps off the trail, which wore it down. Its edge runs along the tufts (`fan`)."""
     field = noise(x, y, CUSHION, 23, 3) + 0.10 * (noise(x, y, 60, 24, 2) - 0.5)
     field = field - 0.16 * smooth(105, 40, np.abs(on_trail(x, y))) - 0.05 * smooth(60, 10, from_pond(x, y, hazards))
-    return smooth(0.485, 0.535, field), field
+    return smooth(0.498, 0.516, field + 0.010 * fan)
 
 
 def trodden(x, y):
@@ -62,17 +62,20 @@ def turf(x, y, hazards):
     """The meadow: its color, and how high its small forms stand."""
     broad, mid, fine = noise(x, y, 460, 10), noise(x, y, 110, 11), noise(x, y, 24, 12)
     colour = mix(rgb(P.TURF), rgb(P.TURF_LIT), smooth(0.40, 0.62, broad * 0.7 + mid * 0.3))
-    lush, field = cushions(x, y, hazards)
-    deep = mix(rgb(P.LUSH), rgb(P.LUSH_LIT), 0.8 * smooth(0.60, 0.50, field))
-    colour = mix(colour, deep, lush * 0.85)
-    # At a cushion's foot lies its own small shade.
-    foot = smooth(0.455, 0.485, field) * smooth(0.505, 0.485, field)
-    colour = mix(colour, rgb(P.TURF_DEEP), foot * 0.35)
     fan = tufts(x, y)
+    lush = cushions(x, y, hazards, fan)
+    deep = mix(rgb(P.LUSH), rgb(P.LUSH_LIT), 0.75 * smooth(0.40, 0.62, mid))
+    colour = mix(colour, deep, lush * 0.85)
+    # The sun stands to the left: a cushion's left rim is lit, and its shade
+    # falls off its right one, over the shorter turf.
+    lit = np.clip(lush - cushions(x - 9, y - 4, hazards, fan), 0, 1)
+    shade = np.clip(cushions(x - 8, y - 5, hazards, fan) - lush, 0, 1)
+    colour = mix(colour, rgb(P.LUSH_RIM), lit * 0.50)
+    colour = mix(colour, rgb(P.TURF_DEEP), shade * 0.62)
     how = 0.35 + 0.65 * smooth(0.40, 0.60, noise(x, y, 150, 28, 2))
     worn = trodden(x, y)
     grown = how * (1 - 0.9 * worn)
-    colour = colour * (1 + 0.075 * fan * grown)[..., None]
+    colour = colour * (1 + 0.095 * fan * grown)[..., None]
     straw = mix(rgb(P.TRAIL), rgb(P.TRAIL_LIT), smooth(0.35, 0.65, mid))
     straw = mix(straw, rgb(P.TRAIL_DEEP), 0.5 * smooth(0.56, 0.66, fine))
     colour = mix(colour, straw, worn * 0.72)
@@ -96,7 +99,7 @@ def pond_side(x, y, hazards, colour, up):
     earth = mix(rgb(P.EARTH), rgb(P.CLAY), smooth(0.38, 0.62, noise(x, y, 40, 43)))
     earth = mix(earth, rgb(P.CLAY_LIT), 0.6 * smooth(0.62, 0.72, noise(x, y, 9, 44, 2)))
     earth = mix(rgb(P.PEAT), earth, smooth(-1, 7, off))
-    bare = smooth(31, 13, off + ragged)
+    bare = smooth(24, 13, off + ragged * 0.7)
     colour = mix(colour, earth, bare * 0.94)
     lush = smooth(74, 34, off + ragged) * (1 - bare)
     colour = mix(colour, rgb(P.LUSH), lush * 0.5)
@@ -128,5 +131,3 @@ def lie(x, y, layout, dressed):
     up = land + small * dry
     return up.astype(F), (colour * (0.96 + 0.08 * noise(x, y, 26, 12)[..., None])).astype(F)
 
-
-__all__ = ["lie", "cushions", "trodden", "dips", "trail", "SQUASH"]

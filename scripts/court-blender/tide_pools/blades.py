@@ -42,14 +42,14 @@ def some(tones, n, r):
     return np.where((t < 0.5)[:, None], a + (b - a) * (t * 2)[:, None], b + (c - b) * (t * 2 - 1)[:, None])
 
 
-def grass(name, x, y, up, tall, tones, seed, lean=0.55, wide=1.25):
+def grass(name, x, y, up, tall, tones, seed, lean=0.55, wide=1.25, shades=(0.72, 0.98, 1.12, 1.28)):
     """Blades of grass standing at game px (x, y), `up` px high, `tall` drawn px."""
     r = np.random.default_rng(seed)
     n = len(x)
     root = np.stack([x / UNIT, -y / DOWN, (up - 0.8) / UP], -1)
     a, out = r.uniform(0, 2 * np.pi, n), tall / UP * r.uniform(0.1, lean, n)
     way = np.stack([np.cos(a) * out, np.sin(a) * out * 0.6, tall / UP * r.uniform(0.7, 1.15, n)], -1)
-    return strips(name, root, way, wide / UNIT * r.uniform(0.7, 1.2, n), some(tones, n, r), 0.10)
+    return strips(name, root, way, wide / UNIT * r.uniform(0.7, 1.2, n), some(tones, n, r), 0.10, shades)
 
 
 def leaves(name, at, way, wide, tones, seed, index=GRASS):

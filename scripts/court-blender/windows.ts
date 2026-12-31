@@ -4,6 +4,7 @@
 import { RULES, type Hazard, type Rect } from "../../packages/shared/src/index";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { BLOCK_PAD } from "../../apps/client/src/court-frame";
+import type { PondLife } from "../../apps/client/src/courts/lily-marsh-afloat";
 
 /** x0, x1, y0, y1 in the game's px. */
 export type Window = [number, number, number, number];
@@ -25,6 +26,9 @@ export interface ModelLayout {
    * it stood alone, and its shade is a picture of its own, not the floor's.
    */
   alone?: true;
+  /** What floats on each pool, from the client's own table, which its live
+   * water passes round (Lily Marsh). */
+  afloat?: readonly PondLife[];
 }
 
 /** The ground a fight is played on. */
