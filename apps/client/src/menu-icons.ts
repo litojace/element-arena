@@ -127,6 +127,8 @@ const paths = {
   // A folded map with a dashed trail: the story mode (story/world/).
   trail:
     '<path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20Z"/><path d="M8.5 4v13.5M15.5 6.5V20" opacity=".45"/><path d="M5.5 15c1.5-2 3-2.5 5-2s3.5-.5 4.5-2.5 2-2.5 3.5-2.5" stroke-dasharray="1.6 2"/>',
+  // A tied box: a story prize still on its way (story/world/prize-tiles.ts).
+  gift: '<path d="M3.5 8h17v4h-17Z"/><path d="M5 12h14v8.5H5Z"/><path d="M12 8v12.5"/><path d="M12 8C9.5 8 7 7.2 7 5.2 7 3 10.8 2.8 12 8Zm0 0c2.5 0 5-.8 5-2.8C17 3 13.2 2.8 12 8Z"/>',
   // An open book: a story comic (story/world/).
   book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/>',
 } as const;
