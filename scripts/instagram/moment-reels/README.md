@@ -35,6 +35,9 @@ npx tsx scripts/instagram/moment-reels/draw.ts $REEL
 npx tsx scripts/instagram/moment-reels/cut.ts $REEL    # length, size, md5
 ```
 
+Or all of it with one command, the same again after the game has changed:
+`make.sh $REEL draft` makes one film to judge, `make.sh $REEL` all four.
+
 `draw.ts` and `cut.ts` take `tiktok` after the Reel's name: the same film with
 the logo alone on its end card. `draw.ts` lists the frames where a word or the
 logo lies over a fighter, its name or its bar: that list must be empty before
@@ -59,12 +62,13 @@ the end card.
 | `photo.ts`                | A stop: a flash, and the picture is a photo            |
 | `tags.ts`                 | A close photo's words, each with its arrow             |
 | `cues.ts`                 | The count's pop, the photo's whistle                   |
+| `make.sh`                 | Every step, from the round to the finished films       |
 | `songs.ts`                | Each Reel's song, a bar of it on the knockout          |
 | `voice.ts`                | The narrator over the sound                            |
 
 Every Reel has its own song, never the last one's: `song` says which bar opens on
 which tick, best a bar where the band comes back, on the knockout. The recording
-is `$REEL_OUT/songs/<name>.m4a`, from the game's music folder.
+is the game's own (`apps/client/src/music/`).
 
 The fight never just stands: a still picture reads as a lagging video (owner,
 30 Dec), even with a slow push-in. To stress a blow, `punches` has the camera

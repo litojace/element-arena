@@ -1,12 +1,12 @@
 /**
  * The songs a Reel can carry (README.md here), and the second each starts on
- * so that one of its bars opens on a tick of the fight. The recordings are
- * OUT/songs/<name>.m4a, never committed here.
+ * so that one of its bars opens on a tick of the fight: the game's own
+ * recordings (apps/client/src/music/).
  */
 import { existsSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { playedOn, shownFrames } from "./edit-list";
-import { FPS, OUT } from "./plan";
+import { FPS } from "./plan";
 import type { Reel } from "./reel";
 
 /** Each song's level in the game's mix, and its tempo (four beats a bar). */
@@ -34,7 +34,7 @@ export function songFrom({ edit, song }: Pick<Reel, "edit" | "song">) {
  * what renderGameSound needs. */
 export async function serveSong(page: Page, reel: Reel) {
   const { name } = reel.song;
-  const file = `${OUT}/songs/${name}.m4a`;
+  const file = `apps/client/src/music/${name}.m4a`;
   if (!existsSync(file)) throw new Error(`songs: no recording at ${file}`);
   await page.route(
     new RegExp(`/music/${PLACE.track}\\.m4a(\\?(?!.*import).*)?$`),
