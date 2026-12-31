@@ -856,3 +856,10 @@ Sound not listened to.
 - **10.97 to 11.60:** Cindrake's shadow goes softly from bench to floor, as in the take before; none shows through the planks.
 
 **Could, not needed:** 14.23 to 14.33: the falling box's shadow has a hard, straight left side.
+
+### Our yes to scene 6 taken back: the throw, 8.70 to 8.87
+
+- **Must (the LEAD's find, seen by us now):** 8.83: the long flame of 8.80 is a small orange blob for one picture, with a little flame stuck inside, and at 8.87 it is long again in another drawing. We had this picture on a sheet with fifty others, too small to judge, and called it seen.
+- **Must (new, ours):** 8.70 to 8.77: Pyranda's throwing paw is a loose piece in the fire. Its end fades out in the white of the flame and no arm joins it to the body; clearest at 8.77. At 8.83 the whole arm is there. Draw the arm to the shoulder, before the flame or seen through it.
+- **Could:** 7.73 to 8.67: the paw's end fades into the fire too, but it lies where the arm would be, so it reads.
+- Scene 4's yes stands; the LEAD gave theirs too.
