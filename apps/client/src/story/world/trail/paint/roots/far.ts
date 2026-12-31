@@ -1,6 +1,6 @@
 /**
- * The finale's sky and what stands on its horizon: the comic's night over
- * the Vale (vale-night.ts), brought down to the trail's horizon so the
+ * The finale's sky and what stands on its horizon: the night over
+ * the Vale (night-sky.ts), brought down to the trail's horizon so the
  * Coliseum with its open gate, and the place the seven Keepers' bands reach
  * for, stand behind the road's two stops; the moon low in the west. Once
  * First Tussle is won the bands meet there, in the eighth note's green.
@@ -15,11 +15,11 @@ import {
   type Ctx,
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
-import { VALE_NIGHT_SET } from "../../../../comic/scenery/paint/vale-night";
 import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
 import { EIGHTH_TONE, NOTE_TONES } from "../../../../octave/note-colours";
 import { FAR_W } from "../land";
 import { TRAIL_H, TRAIL_HORIZON } from "../trail-frame";
+import { nightSky } from "./night-sky";
 
 /** The comic's picture drawn down until its horizon is the trail's. */
 const K = TRAIL_HORIZON / HORIZON;
@@ -39,7 +39,7 @@ export function nightFar(c: Ctx) {
   const g = sheet.getContext("2d");
   if (!g) throw new Error("trail: no 2D context for the finale's night sky");
   g.scale(scale, scale);
-  VALE_NIGHT_SET.pictures["vale-night-far"].paint(g);
+  nightSky(g);
   c.fillStyle = css(hex("#2a3358"));
   c.fillRect(0, 0, FAR_W, TRAIL_H);
   c.imageSmoothingQuality = "high";

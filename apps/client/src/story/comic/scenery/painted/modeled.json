@@ -219,7 +219,7 @@
     ]
   },
   "trails_end": {
-    "inputs": "69cdd86eaf257d99f3707d5c3e8a55b3e970021f23883fd85eca56c70f2d4cdc",
+    "inputs": "9bf0ad69b72ee0003fb298876c206c66e291130884184ce44e34563f859fca2a",
     "scripts": [
       "scripts/comic-blender/trails_end/__init__.py",
       "scripts/comic-blender/trails_end/air.py",
@@ -241,6 +241,43 @@
       "vale-mid",
       "vale-mid-soft",
       "vale-near"
+    ]
+  },
+  "vale_night": {
+    "inputs": "9780759d4dbe941331650be92d5136c9916fb05ff31b5c548d4875a89e86dadc",
+    "scripts": [
+      "scripts/comic-blender/arena/air.py",
+      "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/trails_end/far.py",
+      "scripts/comic-blender/trails_end/ground.py",
+      "scripts/comic-blender/trails_end/mid.py",
+      "scripts/comic-blender/trails_end/near.py",
+      "scripts/comic-blender/trails_end/things.py",
+      "scripts/comic-blender/trails_end/views.py",
+      "scripts/comic-blender/vale_night/__init__.py",
+      "scripts/comic-blender/vale_night/air.py",
+      "scripts/comic-blender/vale_night/earth.py",
+      "scripts/comic-blender/vale_night/far.py",
+      "scripts/comic-blender/vale_night/hole.py",
+      "scripts/comic-blender/vale_night/lanterns.py",
+      "scripts/comic-blender/vale_night/light.py",
+      "scripts/comic-blender/vale_night/lit.py",
+      "scripts/comic-blender/vale_night/mid.py",
+      "scripts/comic-blender/vale_night/near.py",
+      "scripts/comic-blender/vale_night/pictures.py",
+      "scripts/comic-blender/vale_night/views.py",
+      "scripts/comic-blender/vale_night/windows.py"
+    ],
+    "pictures": [
+      "vale-night-earth",
+      "vale-night-far",
+      "vale-night-far-soft",
+      "vale-night-hole",
+      "vale-night-lamps",
+      "vale-night-lamps-soft",
+      "vale-night-mid",
+      "vale-night-mid-soft",
+      "vale-night-near"
     ]
   },
   "well": {

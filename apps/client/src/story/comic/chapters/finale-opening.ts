@@ -46,10 +46,10 @@ const asleepOn = (on: PanelSpot, facing: Facing): ComicActor => ({
 });
 
 /** Where Terradon sits in the first shot, and close by it. */
-const FAR_ROCK = { x: FIRST.props![0].spot.x, bottom: 13, height: 31 };
+const FAR_ROCK = { x: FIRST.props![0].spot.x, bottom: 17, height: 31 };
 const ROCK = { x: 57, bottom: 3, height: 46 };
 
-/** An Echo of T1's seven, standing up out of the grass, wincing. */
+/** An Echo of T1's seven, standing up in the road, wincing. */
 const wakes = (
   who: CharacterId,
   x: number,
@@ -214,7 +214,7 @@ export const FINALE_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               // Low enough for its shout, its name and the caption above it.
-              spot: { x: 16.5, bottom: 13, height: 23 },
+              spot: { x: 16.5, bottom: 16, height: 23 },
               // Round to the crowd, to tell them.
               turns: [{ at: 2500, facing: "left" }],
               beats: [{ at: 2800, pose: "basic" }],
@@ -224,7 +224,7 @@ export const FINALE_OPENING: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 46, bottom: 13, height: 28 },
+              spot: { x: 46, bottom: 17, height: 28 },
               turns: [{ at: 3400, facing: "left" }],
               // It has been still for four whole seconds.
               beats: [
@@ -328,31 +328,31 @@ export const FINALE_OPENING: Comic = {
           ms: 6200,
           actors: [
             ...hunt(["wombolder", "pangrove", "shadopus"]),
-            wakes("duskveil", 51, 27, 23, "left", 200),
-            wakes("lumoth", 63.5, 27, 23, "left", 500),
-            wakes("coilemur", 72, 27, 23, "left", 350),
-            wakes("wombolder", 56, 18, 29, "left", 900),
-            wakes("astrabun", 78, 18, 29, "left", 1150),
-            wakes("pyranda", 87, 18, 29, "left", 1000),
-            wakes("tidefin", 94, 8, 34, "left", 1300),
+            wakes("duskveil", 51, 25, 23, "left", 200),
+            wakes("lumoth", 63.5, 25, 23, "left", 500),
+            wakes("coilemur", 72, 25, 23, "left", 350),
+            wakes("wombolder", 56, 20, 27, "left", 900),
+            wakes("astrabun", 78, 20, 27, "left", 1150),
+            wakes("pyranda", 87, 20, 27, "left", 1000),
+            wakes("tidefin", 94, 15, 31, "left", 1300),
             {
               who: "shadopus",
               pose: "idle",
               facing: "right",
-              spot: { x: 12, bottom: 8, height: 33 },
+              spot: { x: 12, bottom: 15, height: 30 },
             },
             {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 38, bottom: 8, height: 31 },
+              spot: { x: 38, bottom: 15, height: 28 },
               beats: [{ at: 4100, pose: "basic" }],
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
-              spot: { x: 25, bottom: 8, height: 34 },
+              spot: { x: 25, bottom: 15, height: 31 },
             },
           ],
           bubbles: [

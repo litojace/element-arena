@@ -94,6 +94,9 @@ export interface Floor {
   eye: number;
   /** Where the floor ends: the foot of the wall, the hedge, the water. */
   wall: number;
+  /** Where the part to stand on begins, where the picture's foot is not it:
+   *  the road's near edge, with the grass before it. */
+  near?: number;
   /** What stands on it. */
   things?: readonly FloorThing[];
 }

@@ -68,9 +68,15 @@ default and never change a default, so one chapter's work never asks another's
 places to render again.
 
 What stays with the painters: things that move or glow over a place
-(`vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`), small things people
-handle, and the Vale by night, which relights the old painting of the day
-(`VALE_BY_DAY` in `paint/vale.ts`).
+(`vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`) and small things
+people handle.
+
+The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
+valley by moonlight. The hunt's lamps are a picture of their own
+(`vale-night-lamps`: the scene lit by them, less the scene without), so a panel
+can dim them. The road runs from 12.5% to 27% of the panel's height: feet go
+between, at 14% or higher (`near` in `backdrops/vale.ts`, held by
+`tests/unit/story-comic-road.test.ts`).
 
 ## The pictures
 

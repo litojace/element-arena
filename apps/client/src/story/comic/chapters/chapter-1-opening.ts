@@ -50,7 +50,7 @@ export const CHAPTER_1_OPENING: Comic = {
             to: { x: -3, y: 0, zoom: 1.07 },
             ms: 4000,
           },
-          props: [{ rock: 7, spot: { x: 66, bottom: 12, height: 36 } }],
+          props: [{ rock: 7, spot: { x: 66, bottom: 16, height: 36 } }],
           actors: [
             {
               who: "you",
@@ -62,7 +62,7 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 2300, mood: "listening" },
               ],
               gazes: [{ at: 1150, gaze: "down" }, { at: 2300 }],
-              spot: { x: 33, bottom: 13, height: 30 },
+              spot: { x: 33, bottom: 17, height: 30 },
               // You flinch at the sour note (the rig's hurt pose and its
               // wince), then squint at the valley.
               beats: [
