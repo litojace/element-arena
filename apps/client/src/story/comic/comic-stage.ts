@@ -242,11 +242,9 @@ export class ComicStage {
   private async paintCast(page: ComicPage) {
     const { rigs, stills, you, pace, comic } = this;
     if (!rigs) return false;
-    const orders = ordersOf({ pages: [page] }, you).filter(
-      (o) => !stills.has(poseKey(o)),
-    );
+    const orders = ordersOf({ pages: [page] }, you);
     const paint = async () => {
-      const painted = await rigs.paintStills(pace, orders);
+      const painted = await rigs.paintStills(pace, orders, stills);
       for (const [key, still] of painted) stills.set(key, still);
     };
     try {

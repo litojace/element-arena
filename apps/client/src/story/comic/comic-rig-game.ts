@@ -22,6 +22,7 @@ import {
   heldMove,
   liveDensity,
   partShare,
+  poseKey,
   uniquePoses,
   type PaintedPose,
   type PoseOrder,
@@ -230,16 +231,20 @@ export class ComicRigGame {
 
   /**
    * The still pictures of the poses `orders` (all the comic's, if none are
-   * named), by their keys, their art loaded first; throws PoseUnpainted. A
-   * panel may play meanwhile.
+   * named) that are not in `painted` yet, by their keys; throws PoseUnpainted.
+   * All their art is loaded first: one whose still is there may turn round
+   * where it plays now, and be drawn from a side nobody saw before. A panel
+   * may play meanwhile.
    */
   async paintStills(
     pace = Pace.hurried(),
     orders = this.art.poses,
+    painted: ReadonlyMap<string, PaintedPose> = new Map(),
   ): Promise<Map<string, PaintedPose>> {
     const unique = uniquePoses(orders);
     await this.art.load(unique, pace);
-    return this.painter.paint(unique, pace);
+    const missing = unique.filter((o) => !painted.has(poseKey(o)));
+    return this.painter.paint(missing, pace);
   }
 
   /** (still-painter.ts.) The panel that plays has its small copies back, and
