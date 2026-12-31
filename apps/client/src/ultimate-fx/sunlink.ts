@@ -6,6 +6,8 @@ import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type G } from "../fx-kits";
 import { CREAM, GOLD, glitter, healPlus } from "../fx-bits/light";
+import { under } from "../skill-light/lamp";
+import { litLine } from "../skill-light/line";
 import { clamp01, pop } from "../skins/fx-timing";
 import { hold, type Moment } from "./held";
 import { SQ, leaf, discArc, type Pt } from "./solids";
@@ -51,7 +53,19 @@ interface Ends {
 
 /** `id`'s sun is linked this frame, from (x, y) to the ally at (tx, ty). */
 export function holdSunlink(scene: Phaser.Scene, id: string, ends: Ends) {
-  hold(scene, `sunlink:${id}`, ends, UP, drawRibbon);
+  hold(scene, `sunlink:${id}`, ends, UP, (fx, m) => {
+    drawRibbon(fx, m);
+    const { x, y, tx, ty } = m.held,
+      out = ease(clamp01(m.age / OUT));
+    litLine(
+      scene,
+      "sun",
+      YELLOW,
+      under({ x, y }),
+      under({ x: x + (tx - x) * out, y: y + (ty - y) * out }),
+      smoothstep(0, 0.12, m.age) * (1 - m.gone),
+    );
+  });
 }
 
 function drawRibbon(fx: Fx, { held, age, gone: rolled }: Moment<Ends>) {
