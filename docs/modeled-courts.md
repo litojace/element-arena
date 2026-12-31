@@ -132,6 +132,21 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
 - **Code that asks for a court's ground now loads pictures.** A unit test that
   does so needs a stand-in for `Image` (`results-ground.test.ts`).
 
+- **Cut the cover before the full make.** `cut.py` refuses a piece past its
+  footprint only at the end of a make. Render, paint and cut the pieces alone
+  first (`render.py --part cover-0`): two minutes instead of eight.
+- **`contrast.py` scores the texture captures**, not the views: run
+  `look/textures.spec.ts` again after each repaint. Its "busy" also counts the
+  shade under the cover, which nobody sees; say so when that is what differs.
+- **Growths that lean out of a wall** point at the camera and read as beads.
+  Stand them at the wall's foot or on its top.
+- **Distances have round corners.** Water or damp colored by the larger of an x
+  and a y distance gets a square corner; use the length of the two.
+- **`modeled.json` conflicts at every merge of two courts.** Keep each court's
+  line from its own branch, and both if both cut again.
+- **Shifting Ruins' toy box** rises and sinks (`shifting` in its rules), and a
+  duel's `layout.ts` doesn't hand it to the model yet.
+
 ## The kit and a court's own folder
 
 `scripts/court-blender/` is shared; `scripts/court-blender/<court_id>/` is one
@@ -160,6 +175,7 @@ names; look at them at 3x before and after.
 | `render.py`         | one part of one court                                              |
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
 | `cut.py`            | the painted parts into the game's pictures                         |
+| `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
 | `look/`             | the court in the real client: screenshots, textures, contrast      |
 
 A court's folder holds `court.py` (`LIGHT`, `lie(x, y, layout, dressed)` for
@@ -355,6 +371,11 @@ watching):
   for each).
 - **Cover hides nobody.** Nothing of a piece is drawn above its footprint's
   back edge or past its sides, but for 1.5 px of ink. `cut.py` checks it.
+  Where a court's cover already reached further before its remake, its own
+  `spill.py` may ask for as much, piece by piece
+  (`SPILL = {2: dict(above=5, left=3, right=3)}`), and never for more:
+  `today_spill.json` has what each piece had, `court-spill.test.ts` holds the
+  two together.
 - **Calm where people fight, not empty.** The middle is what players look at,
   so it carries the court: a few broad forms (a lit slope, a cooler lee) that
   curve round the stones and the hazards, nothing smaller than a fighter with
