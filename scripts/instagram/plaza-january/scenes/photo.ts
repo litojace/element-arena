@@ -51,9 +51,9 @@ export const photo: Scene = {
     deeds: [
       { at: 4.6, emote: "👋" },
       // Nobody. Off, slowly, a long way down the path, and it stands there.
-      { at: 7.3, walk: [1070, 728], pace: 0.2 },
+      { at: 7.3, walk: [1070, 716], pace: 0.2 },
       // It looks round...
-      { at: 14.6, walk: [1062, 680], pace: 0.26 },
+      { at: 14.6, walk: [1062, 668], pace: 0.26 },
       // ...and runs.
       { at: 15.2, walk: ROW.boo_radley, pace: 1 },
       { at: HEARTS, emote: "❤️" },
@@ -69,9 +69,9 @@ export const photo: Scene = {
       "voltkit",
       [926, 302],
       [
-        { at: 7.8, to: [897, 400] },
-        { at: 8.35, to: [897, 555] },
-        { at: 9.3, to: ROW.zappykit },
+        { at: 7.8, to: [880, 400] },
+        { at: 8.5, to: [880, 555] },
+        { at: 9.55, to: ROW.zappykit },
       ],
       0.62,
       [
@@ -125,7 +125,9 @@ export const photo: Scene = {
     // The print closes on the ghost, nearer, its friends still in sight.
     { at: 3, over: 2, middle: [950, 438], scale: 3.1 },
     // With it down the path: its back to the arch, and who comes there.
-    { at: 7.6, over: 4, middle: [1010, 565], scale: 2.9 },
+    { at: 7.6, over: 4, middle: [1010, 545], scale: 2.9 },
+    // A little in on them all, the running track out of the picture.
+    { at: 11.3, over: 2.6, middle: [1056, 556], scale: 3.15 },
     { at: 15, over: 1.6, middle: [1034, 540], scale: 3.8 },
     // Up the picture, clear of the end card.
     { at: 22, over: 1.7, middle: [1040, 655], scale: 3 },
