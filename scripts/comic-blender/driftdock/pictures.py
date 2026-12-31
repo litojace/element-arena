@@ -8,7 +8,7 @@ PICTURES = {
     "shallows-sill": ("sill", (688, 720), 84),
     "shallows-dock-end": ("end", (2880, 720), 72),
 }
-SOFT = {}
+SOFT = {"shallows-dock-soft": ("shallows-dock", 9)}
 OPAQUE = ()
 # Whatever lies under the planks, sand or water, is in their shade: from row
 # to row, how dark, and until where across.

@@ -28,12 +28,6 @@ def hollow():
 GROUND = Flats(firm=(5.0, 8.7), heaps=hollow(), pools=0.62, seed=3, sea=WATER, horizon=HORIZON)
 
 
-def plant(p):
-    for i, (u, row, tall) in enumerate(REEDS):
-        away = PANEL.away_at(row)
-        p.stand(plants.reeds, i, u, away, tall * away / PANEL.focal, (0.0, 0.7, -0.5, 0.3)[i % 4], sink=0.02)
-
-
 def set_out(p):
     """The pots stand level in the water, whatever the bed under them does."""
     for i, (u, row, tall) in enumerate(POTS):
@@ -66,7 +60,7 @@ def build(camera, look_only=False):
     p = Place(PANEL, GROUND)
     lay_ground(camera, (3.6, 48.0), GROUND)
     pebbles(p, grit(), colour="#a89a8c", light="#d9cbb4")
-    plant(p)
+    plants.clumps(p, REEDS)
     set_out(p)
     tide_left(p)
     GROUND.pour(camera, (3.6, 70.0))

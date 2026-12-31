@@ -55,6 +55,14 @@ def reeds(seed):
     return s.mesh()
 
 
+def clumps(p, spots):
+    """Clumps of reed on a Place: across, the row each foot shows on, how tall
+    it shows (the picture's units)."""
+    for i, (u, row, tall) in enumerate(spots):
+        away = p.camera.away_at(row)
+        p.stand(reeds, i, u, away, tall * away / p.camera.focal, (0.0, 0.7, -0.5, 0.3)[i % 4], sink=0.02)
+
+
 def clay(n=0):
     return hue(("#d98a62", "#cf7f5a")[n % 2], second="#b0664a", mottle=0.16, grain=26, bump=0.35, worn=0.5, vary=0)
 

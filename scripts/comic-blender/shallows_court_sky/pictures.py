@@ -2,5 +2,5 @@
 how to read this)."""
 
 PICTURES = {"shallows-dusk-court": ("far", (2880, 720), 70)}
-SOFT = {}
-OPAQUE = ("shallows-dusk-court",)
+SOFT = {"shallows-dusk-soft": ("shallows-dusk-court", 14)}
+OPAQUE = ("shallows-dusk-court", "shallows-dusk-soft")

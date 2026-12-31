@@ -10,6 +10,8 @@ from kinds import PAVING, THING
 from kit import TAU, hue
 from things import rope
 
+from ropes import wound
+
 from .views import PANEL
 
 NEAR, FAR = PANEL.away_at(815), PANEL.away_at(666)
@@ -88,8 +90,7 @@ def corner_post(until, foot, tall=0.235):
     s.use(weathered(2)).tube([(x, y, foot - 0.05), (x, y, tall - 0.02)], [0.062, 0.056], 18)
     s.lathe([(0.056, tall - 0.03), (0.050, tall - 0.006), (0.020, tall)], 18, (x, y, 0))
     s.use(rope())
-    for z in (0.120, 0.150, 0.180):
-        s.lathe([(0.055, z - 0.015), (0.072, z), (0.055, z + 0.015)], 18, (x, y, 0), close=False)
+    wound(s, x, y, (0.120, 0.147, 0.174, 0.201), 0.058, 0.0142)
     s.use(hue("#efe6d6", second="#cdbfae", worn=0.3, vary=0))
     for _ in range(22):
         a = s.rnd.uniform(math.pi, TAU)
@@ -107,8 +108,7 @@ def moorings(runs, away, tall=0.27):
             s.use(weathered(2)).tube([(x, y, -0.10), (x, y, tall - 0.03)], [0.056, 0.052], 14)
             s.lathe([(0.056, tall - 0.06), (0.066, tall - 0.045), (0.060, tall - 0.012), (0.034, tall)], 16, (x, y, 0))
             s.use(rope())
-            for z in (0.155, 0.185):
-                s.lathe([(0.052, z - 0.015), (0.068, z), (0.052, z + 0.015)], 16, (x, y, 0), close=False)
+            wound(s, x, y, (0.155, 0.183), 0.054, 0.0145)
         for (ax, ay), (bx, by) in zip(spots, spots[1:]):
             s.tube([(ax + 0.05 + (bx - ax - 0.10) * u, ay - 0.045, 0.17 - 0.095 * math.sin(math.pi * u)) for u in [i / 20 for i in range(21)]], 0.015, 8)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

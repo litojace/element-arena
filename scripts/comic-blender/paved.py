@@ -18,17 +18,26 @@ def stone(s, corners, top=0.0, deep=0.07, edge=0.012):
     s.add(v, f)
 
 
-def courses(s, x0, x1, y0, y1, count, long, materials, gap=0.018, uneven=0.006, **how):
-    """Straight courses from y0 to y1, each breaking its joints over the last."""
+def lengths(rnd, x0, x1, long, spread, whole=False):
+    """Where each stone of a course begins and ends, about `long` each."""
+    a = x0 if whole else x0 - long * rnd.random()
+    while a < x1:
+        b = a + long * rnd.uniform(*spread)
+        if whole and x1 - b < long * 0.4:
+            b = x1
+        yield a, b
+        a = b
+
+
+def courses(s, x0, x1, y0, y1, count, long, materials, gap=0.018, uneven=0.006, whole=False, **how):
+    """Straight courses from y0 to y1, each breaking its joints over the last.
+    `whole`: they begin and end just at x0 and x1."""
     deep = (y1 - y0) / count
     for j in range(count):
-        a = x0 - long * s.rnd.random()
-        while a < x1:
-            b = a + long * s.rnd.uniform(0.75, 1.3)
+        for a, b in lengths(s.rnd, x0, x1, long, (0.75, 1.3), whole):
             lo, hi, near, far = a + gap / 2, b - gap / 2, y0 + deep * j + gap / 2, y0 + deep * (j + 1) - gap / 2
             s.use(s.rnd.choice(materials))
             stone(s, [(lo, near), (hi, near), (hi, far), (lo, far)], s.rnd.uniform(-uneven, uneven), **how)
-            a = b
 
 
 def ring(s, middle, r0, r1, count, material, keep=None, gap=0.018, uneven=0.005, start=0.0, bend=0.35, **how):

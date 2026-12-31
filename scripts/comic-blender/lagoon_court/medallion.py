@@ -54,12 +54,17 @@ def star():
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)  # (no pen on them: their joints are colour)
 
 
-def rings(back, near=3.3):
-    """Paving out to the wall; only where the picture can see it."""
+def seen_by_the_panel(y):
+    return y * 0.70 + 1.2
+
+
+def rings(back, near=3.3, sides=seen_by_the_panel, unpenned=UNPENNED):
+    """Paving out to the wall; only where the picture can see it (`sides(y)`:
+    how far to each side)."""
     stones = (ruin(0), ruin(1))
-    for name, y0, y1, index in (("near", near, UNPENNED, PAVING), ("far", UNPENNED, back, LITTLE)):
+    for name, y0, y1, index in (("near", near, unpenned, PAVING), ("far", unpenned, back, LITTLE)):
         s = kit.Shape(f"court-rings-{name}")
-        lay_rings(s, stones, lambda x, y: y0 <= y < y1 and abs(x) < y * 0.70 + 1.2)
+        lay_rings(s, stones, lambda x, y: y0 <= y < y1 and abs(x) < sides(y))
         kit.stand(s.mesh(), (0, 0, 0), index=index)
 
 

@@ -105,6 +105,16 @@ def mooring_post(seed):
     return s.mesh()
 
 
+def shells_on(s, x0, x1, y, z0, z1, many):
+    """Barnacles in little crowds on a wall that faces us."""
+    r = s.rnd
+    s.use(hue("#efe6d6", second="#cdbfae", worn=0.3, vary=0))
+    for _ in range(many // 6):
+        x, z = r.uniform(x0, x1), r.uniform(z0, z1)
+        for _ in range(6):
+            s.ball((x + r.gauss(0, 0.035), y, z + r.gauss(0, 0.022)), r.uniform(0.006, 0.013), n=1)
+
+
 def little(seed):
     """What the tide leaves: weed, a star, a scallop or a stone."""
     kind = (props.weed, props.weed, props.sea_star, props.weed, props.scallop, props.sea_star)[seed % 6]

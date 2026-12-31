@@ -2,5 +2,5 @@
 this)."""
 
 PICTURES = {"shallows-far-wreck": ("far_wreck", (2880, 720), 68), "shallows-far": ("far_dock", (2880, 720), 68), "shallows-clouds": ("clouds", (2880, 360), 80)}
-SOFT = {}
-OPAQUE = ("shallows-far-wreck", "shallows-far")
+SOFT = {"shallows-far-soft": ("shallows-far", 14)}
+OPAQUE = ("shallows-far-wreck", "shallows-far", "shallows-far-soft")

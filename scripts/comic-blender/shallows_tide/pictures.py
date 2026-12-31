@@ -3,5 +3,5 @@
 
 PICTURES = {"shallows-ebb": ("ebb", (2880, 720), 68), "shallows-flood": ("flood", (2880, 720), 68),
             "shallows-surge": ("surge", (2880, 264), 74)}
-SOFT = {}
+SOFT = {"shallows-flood-soft": ("shallows-flood", 7)}
 OPAQUE = ()

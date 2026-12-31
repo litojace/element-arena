@@ -32,7 +32,7 @@ class Bay:
     stands on it (palms, lighthouse or none). Rocks: across, row, half as
     wide, and how tall when it is not by the same rule. Sails: across, row, how tall. All in the picture's units. The hour:
     its light, the water's colours by depth and far out, and across which place
-    a low sun lays its road of light."""
+    a low sun or moon lays its road of light."""
     idol: tuple | None
     islets: tuple = ((330, 518, 118, 62, "palms"), (2475, 514, 66, 34, "palms"), (3440, 517, 78, 40, "lighthouse"))
     rocks: tuple = ()
@@ -41,6 +41,7 @@ class Bay:
     sea: tuple = P.SEA
     deep: str = P.DEEP
     sun_road: float | None = None
+    near: float = 1.45  # how near us the water comes (0.47: to the picture's foot)
 
 
 def sea_to_the_horizon(camera, bay):
@@ -60,7 +61,7 @@ def sea_to_the_horizon(camera, bay):
             glint = smooth(0.46, 0.62, wn.at(unit / 34, row / 2.2, 1.0, 433, 3))
             foam = np.maximum(foam, np.exp(-(off ** 2)) * (0.25 + 0.75 * glint))
         return col, foam
-    sea.pour(camera, (1.45, 900.0), 0.0, paint, name="far-sea", rows=900, columns=2000, nets=(2.0, 3.0))
+    sea.pour(camera, (bay.near, 900.0), 0.0, paint, name="far-sea", rows=900, columns=2000, nets=(2.0, 3.0))
 
 
 def shores(bay):
