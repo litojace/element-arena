@@ -10,19 +10,22 @@ import type { Spot } from "../../app-store/preview/battle-sim";
 export type Cam = { x: number; y: number; z: number };
 
 const COURT = 1600;
-/** The painted court and its wall, top to bottom: past it there is nothing. */
+/** The painted court and its wall, top to bottom. */
 const TOP = 0,
   BOTTOM = 1040;
 /** The frame's height for its width (1080 x 1920). */
 const TALL = 1920 / 1080;
 const FPS = 30;
-/** World units across the frame, in the order of the film: the two friends up
- * to the fall, then room for the Echoes round the rescue ring, the slow push
+/** World units across the frame, in the order of the film: the two friends
+ * close, then room for the Echoes before one of them falls, the slow push
  * toward the downed friend (from, to), the finishing blow, the High Five
  * (close enough that the floor's number is below the picture), the end card
  * (the friends cheer in the top third, clear of it). */
-const OPENING = 380;
-const FALLEN = 474;
+const OPENING = 250;
+const FALLEN = 500;
+/** The night sky the game draws over the wall, in the opening only: the
+ * friends stand by the wall, and an app's top bar would cover their names. */
+const SKY = 38;
 const PUSH_FROM = 500,
   PUSH_TO = 442;
 const BLOW = 580;
@@ -44,6 +47,8 @@ const SMOOTH = 0.7;
 /** The same for keeping you in the picture, and your room at its edge. */
 const SMOOTH_ROOM = 0.35;
 const EDGE = 40;
+/** The same for the close opening. */
+const SMOOTH_NEAR = 0.25;
 const FRIENDS = ["me", "p2"];
 
 function smooth(list: number[], seconds = SMOOTH) {
@@ -70,8 +75,10 @@ const between = (i: number, from: number, to: number) =>
 
 /** The film's moments, in frames of the take. */
 export type Moments = {
-  /** The friend goes down: the picture is on them, and opens from `widen`. */
-  fall: { from: number; widen: number; to: number };
+  /** The camera pulls back, to be still when the friend goes down. */
+  open: { from: number; to: number };
+  /** The friend goes down: the picture is on them. */
+  fall: { from: number; to: number };
   /** The slow push toward the downed friend. */
   push: { from: number; to: number };
   /** The friends finish the Echoes, seen round `x`. */
@@ -92,6 +99,7 @@ const lowest = (list: number[], seconds: number) => {
 };
 
 export function camera(frames: Spot[][], at: Moments): Cam[] {
+  const opened = (i: number) => ease(between(i, at.open.from, at.open.to));
   const w = smooth(
     frames.map((_, i) => {
       if (i >= at.blow.to) {
@@ -106,8 +114,8 @@ export function camera(frames: Spot[][], at: Moments): Cam[] {
       if (i >= at.blow.from) return BLOW;
       if (i < at.fall.to)
         return (
-          OPENING +
-          (FALLEN - OPENING) * ease(between(i, at.fall.widen, at.fall.to))
+          // By the same share each moment, so the pull back looks steady.
+          OPENING * (FALLEN / OPENING) ** opened(i)
         );
       return (
         PUSH_FROM +
@@ -150,13 +158,22 @@ export function camera(frames: Spot[][], at: Moments): Cam[] {
     ),
     SMOOTH_ROOM,
   );
-  const x = smooth(raw.map((r) => r.x));
+  const top = smooth(frames.map((_, i) => TOP - SKY * (1 - opened(i))));
+  const far = smooth(raw.map((r) => r.x));
+  // Close on the friends as they run, the camera keeps up with them.
+  const near = smooth(
+    raw.map((r) => r.x),
+    SMOOTH_NEAR,
+  );
+  const x = far.map(
+    (v, i) => near[i] + (Math.min(v, room[i]) - near[i]) * opened(i),
+  );
   const y = smooth(raw.map((r) => r.y));
   return raw.map((_, i) => {
     const half = (w[i] * TALL) / 2;
     return {
-      x: Math.min(x[i], room[i]),
-      y: Math.max(TOP + half, Math.min(BOTTOM - half, y[i])),
+      x: x[i],
+      y: Math.max(top[i] + half, Math.min(BOTTOM - half, y[i])),
       z: COURT / w[i],
     };
   });

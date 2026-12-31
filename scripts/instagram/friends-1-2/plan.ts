@@ -16,7 +16,8 @@ const FALL = 31.6;
 const FINISHED = 41.73;
 /** What the camera follows (camera.ts), in frames of the take. */
 export const MOMENTS = {
-  fall: { from: 31.2 * FPS, widen: 31.0 * FPS, to: 32.0 * FPS },
+  open: { from: 30.2 * FPS, to: 30.75 * FPS },
+  fall: { from: 31.2 * FPS, to: 33.4 * FPS },
   push: { from: 34.7 * FPS, to: 39.6 * FPS },
   blow: { from: 41.1 * FPS, to: 42.4 * FPS, x: 1200 },
   card: CARD * FPS,

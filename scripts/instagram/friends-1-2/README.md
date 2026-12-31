@@ -13,7 +13,8 @@ is the spare).
 - The bots play at the human-like level with no health floors and no cued
   ultimates (their turns are steadied, as in the App Store preview).
 - Film it with `FROM=29.6 TO=53.9`; the camera follows `MOMENTS` in `plan.ts`.
-  It opens on both friends up, so the viewer sees who goes down (31.6 s).
+  It opens close on both friends up, with a strip of the game's night sky over
+  the wall, and is wide and still before one of them goes down (31.6 s).
 - After the win everyone stands still and cheers (`afterWin`): the server's
   last snapshot still has them running.
 - `film-patches.ts` hides the game's combo and ultimate words, which lay over
