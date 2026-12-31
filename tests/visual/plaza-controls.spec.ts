@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { dismissBought, openPlaza, settle, snap } from "./helpers";
+import { NO_SHOWER, startDateAt } from "./plaza-time";
 import { expectMarksWhole } from "./marks-cut";
 import { shopServer } from "./shop-server";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
@@ -61,6 +62,11 @@ const SIZES: {
 ];
 
 type Size = (typeof SIZES)[number];
+interface OpenOptions {
+  shop?: boolean;
+  lang?: string;
+  at?: string;
+}
 /** A touch screen taller than a phone: an iPad or an open fold. */
 const isTablet = (size: Size) => size.touch && size.height >= 500;
 /** Each control's width on a phone and on an iPad Pro 13" (px). */
@@ -86,10 +92,11 @@ const overlap = (a: Box, b: Box) =>
     a.y + a.height / 2 - b.y - b.height / 2,
   );
 
+/** `at`: the page's clock starts there and runs on (else at the machine's). */
 async function open(
   browser: Browser,
   size: Size,
-  { shop = false, lang = "en" } = {},
+  { shop = false, lang = "en", at }: OpenOptions = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -97,6 +104,7 @@ async function open(
     hasTouch: size.touch,
   });
   const page = await context.newPage();
+  if (at) await startDateAt(page, at);
   await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
   if (shop) await shopServer(page, { balance: 2340, cost: 1200 });
   const errors = await openPlaza(page);
@@ -363,7 +371,12 @@ for (const size of SIZES.filter(isTablet))
     test(`the controls' words fit in ${lang} (${size.name})`, async ({
       browser,
     }, info) => {
-      const { context, page, errors } = await open(browser, size, { lang });
+      const { context, page, errors } = await open(browser, size, {
+        lang,
+        // The line that counts down to the next Orb Shower is gone during one
+        // (CI's run 52793955178, at 17:30 UTC).
+        at: NO_SHOWER,
+      });
       const spot = PLAZA_SPOTS.find((s) => s.id === "fish")!;
       await page.evaluate(
         ([x, y]) => (window as any).__plazaPosition(x, y),

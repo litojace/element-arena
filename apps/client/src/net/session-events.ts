@@ -232,7 +232,11 @@ export function registerSessionEvents(
       }
     },
   );
-  socket.on("account-changed", () => void accountsUI().refresh());
+  // What changed, from a 2.0 server: this device's own changes it knows
+  // already (wearing/account-news.ts).
+  socket.on("account-changed", (what: unknown) =>
+    accountsUI().news.heard(what),
+  );
   // Announcements from the admins (announcements.ts): at once to every open game.
   socket.on("announcement", (data: unknown) => announcements.receive(data));
   socket.on("announcement-ended", (data: unknown) => announcements.end(data));

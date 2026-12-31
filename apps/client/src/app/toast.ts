@@ -1,6 +1,7 @@
 import { serverText } from "../i18n/server-text";
 import { curtainCovers } from "../server-connection";
 import { storyResultsUp } from "../story/results-up";
+import { coinWords, plainCoinWords } from "../ui/coin-words";
 import { $ } from "./dom";
 
 /*
@@ -35,6 +36,7 @@ type ToastKind = "ok" | "warn" | "error";
  * (themes/poster/plaza.css; a taller screen keeps its usual place).
  */
 export type ToastPlace = "top";
+/** A coin amount the line marks shows with the coin (ui/coin-words.ts). */
 export function toast(message: string, kind?: ToastKind, place?: ToastPlace) {
   // Often the server's own words (a reply's error): in the player's language.
   message = serverText(message);
@@ -53,7 +55,7 @@ export function toast(message: string, kind?: ToastKind, place?: ToastPlace) {
   else delete $("toast").dataset.kind;
   if (place) $("toast").dataset.place = place;
   else delete $("toast").dataset.place;
-  $("toast").textContent = message;
+  $("toast").innerHTML = coinWords(message);
   $("toast").classList.add("show");
   // In a desktop fight the toast sits in the footer row: its notes step
   // aside (ui/components.css).
@@ -98,7 +100,11 @@ export function dismissToast(message: string) {
     return;
   }
   const el = $("toast");
-  if (!el.classList.contains("show") || el.textContent !== message) return;
+  if (
+    !el.classList.contains("show") ||
+    el.textContent !== plainCoinWords(message)
+  )
+    return;
   clearTimeout(toastTimer);
   hideToast();
 }

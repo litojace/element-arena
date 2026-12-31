@@ -133,7 +133,7 @@ export const misc = {
     "You're ranked: {rank}. The {tier} title is yours to keep.",
   "misc.rank.newTier": "New tier: {tier}! Its title and a shield are yours.",
   "misc.rank.newTierCoins":
-    "New tier: {tier}! Its title, {coins} coins and a shield are yours.",
+    "New tier: {tier}! Its title, [coins]{coins} coins[/coins] and a shield are yours.",
   "misc.rank.up": "Rank up! You're now {rank}.",
 
   // Sharing a match's result: the picture (drawn on a canvas, in capitals),

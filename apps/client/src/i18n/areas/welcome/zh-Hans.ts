@@ -150,15 +150,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.shards.gainedOne": "+1 虚空碎片 · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} 虚空碎片 · {fighter} {have}/{need}：神话可以解锁啦",
-  "welcome.rival.beat": "你打败了宿敌！+{coins} 金币",
+  "welcome.rival.beat": "你打败了宿敌！[coins]+{coins} 金币[/coins]",
   "welcome.cup.points": "+{got} 杯赛积分 · 本周末 {points} 分",
-  "welcome.cup.prize": "周末杯：第 {place} 名 · +{coins} 金币",
+  "welcome.cup.prize": "周末杯：第 {place} 名 · [coins]+{coins} 金币[/coins]",
   "welcome.cup.prizeShards":
-    "周末杯：第 {place} 名 · +{coins} 金币，+{shards} 虚空碎片",
+    "周末杯：第 {place} 名 · [coins]+{coins} 金币[/coins]，+{shards} 虚空碎片",
   "welcome.cup.prizeChampion":
-    "周末杯冠军！+{coins} 金币，+{shards} 虚空碎片，杯赛头像框到手啦",
-  "welcome.bounty.claimed": "悬赏到手！+{coins} 金币",
-  "welcome.bounty.onYou": "{wins} 连胜！你被悬赏了：{coins} 金币",
+    "周末杯冠军！[coins]+{coins} 金币[/coins]，+{shards} 虚空碎片，杯赛头像框到手啦",
+  "welcome.bounty.claimed": "悬赏到手！[coins]+{coins} 金币[/coins]",
+  "welcome.bounty.onYou":
+    "{wins} 连胜！你被悬赏了：[coins]{coins} 金币[/coins]",
   "welcome.guide.title": "新手指引",
   "welcome.guide.kicker": "{count}/{total}",
   "welcome.guide.cardKicker": "新手指引 · {count}/{total}",

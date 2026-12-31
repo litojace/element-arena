@@ -96,7 +96,7 @@ const lines: Lines<typeof misc> = {
   "misc.rank.placed": "定级完成：{rank}。{tier} 称号永久归你。",
   "misc.rank.newTier": "新段位：{tier}！称号和一个护盾归你啦。",
   "misc.rank.newTierCoins":
-    "新段位：{tier}！称号、{coins} 金币和一个护盾归你啦。",
+    "新段位：{tier}！称号、[coins]{coins} 金币[/coins]和一个护盾归你啦。",
   "misc.rank.up": "升段啦！你现在是 {rank}。",
 
   "misc.share.lastStanding": "最后的幸存者！",

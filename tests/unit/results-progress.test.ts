@@ -172,7 +172,7 @@ describe("medals", () => {
       { title: "Flare II!", mark: { text: "II" } },
     ]);
     expect(rank({ previousRank: "Spark I" })).toMatchObject([
-      { title: "Flare III!", note: "+150 coins", inCoins: true },
+      { title: "Flare III!", note: "[coins]+150 coins[/coins]", inCoins: true },
     ]);
     expect(rank({ previousRank: "Unranked", placementLeft: 0 })).toMatchObject([
       { note: "Ranked!" },

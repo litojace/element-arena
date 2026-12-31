@@ -113,7 +113,7 @@ for (const lang of Object.keys(MESSAGES) as Locale[])
         await expect(
           panel.locator(".pf-card img.portrait-avatar"),
         ).toHaveAttribute("src", new RegExp(`${mine}\\.webp$`));
-        expect(await saves()).toEqual([mine]);
+        await expect.poll(saves).toEqual([mine]);
         await snap(page, info, `${at}-worn`);
         expect(errors).toEqual([]);
       } finally {

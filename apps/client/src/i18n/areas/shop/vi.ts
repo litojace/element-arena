@@ -1364,7 +1364,8 @@ const lines: Lines<typeof shop> = {
   "shop.founder.guest": "Lưu tài khoản trước đã, để gói không bao giờ bị mất.",
   "shop.store.busy": "Đang hỏi cửa hàng…",
   "shop.founder.pending": "Đang chờ duyệt. Duyệt xong là gói về ngay đây.",
-  "shop.founder.done": "Mở khoá Gói Sáng Lập! {coins} xu vừa về ví.",
+  "shop.founder.done":
+    "Mở khoá Gói Sáng Lập! [coins]{coins} xu[/coins] vừa về ví.",
   "shop.founder.restored": "Gói Sáng Lập đã về lại.",
   "shop.founder.nothing": "Tài khoản cửa hàng này không có Gói Sáng Lập.",
   "shop.store.failed": "Không kết nối được cửa hàng. Thử lại chút nha.",
@@ -1382,7 +1383,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.sum": "{base} xu, tặng thêm {bonus} xu, tổng cộng {total} xu",
   "shop.coins.back": "Quay lại",
   "shop.coins.get": "Mua xu",
-  "shop.coins.landed": "{coins} xu vừa về ví. Ting ting!",
+  "shop.coins.landed": "[coins]{coins} xu[/coins] vừa về ví. Ting ting!",
   "shop.coins.guest": "Lưu tài khoản trước đã, để xu không bao giờ bị mất.",
   "shop.coins.pending": "Đang chờ duyệt. Duyệt xong là xu về ngay đây.",
   "shop.coins.kept":

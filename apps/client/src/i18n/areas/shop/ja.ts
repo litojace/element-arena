@@ -1336,7 +1336,8 @@ const lines: Lines<typeof shop> = {
     "まずアカウントを保存しよう。パックがなくならないように。",
   "shop.store.busy": "ストアと通信中…",
   "shop.founder.pending": "承認待ちです。承認されたらここに届きます。",
-  "shop.founder.done": "創設パック解放！{coins}コインが届いたよ。",
+  "shop.founder.done":
+    "創設パック解放！[coins]{coins}コイン[/coins]が届いたよ。",
   "shop.founder.restored": "創設パックが戻ったよ。",
   "shop.founder.nothing": "このストアアカウントに創設パックはありません。",
   "shop.store.failed": "ストアにつながりませんでした。少ししてからもう一度。",
@@ -1354,7 +1355,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.sum": "{base}コインに{bonus}コインのおまけ、合計{total}コイン",
   "shop.coins.back": "もどる",
   "shop.coins.get": "コインを買う",
-  "shop.coins.landed": "{coins}コインが届いたよ。チャリーン！",
+  "shop.coins.landed": "[coins]{coins}コイン[/coins]が届いたよ。チャリーン！",
   "shop.coins.guest":
     "まずアカウントを保存しよう。コインがなくならないように。",
   "shop.coins.pending": "承認待ちです。承認されたらコインがここに届きます。",

@@ -107,7 +107,7 @@ const lines: Lines<typeof misc> = {
     "Bạn đã có hạng: {rank}. Danh hiệu {tier} là của bạn mãi luôn.",
   "misc.rank.newTier": "Bậc mới: {tier}! Danh hiệu và một khiên là của bạn.",
   "misc.rank.newTierCoins":
-    "Bậc mới: {tier}! Danh hiệu, {coins} xu và một khiên là của bạn.",
+    "Bậc mới: {tier}! Danh hiệu, [coins]{coins} xu[/coins] và một khiên là của bạn.",
   "misc.rank.up": "Lên hạng! Giờ bạn là {rank} rồi.",
 
   "misc.share.lastStanding": "Trụ lại cuối cùng!",

@@ -144,11 +144,13 @@ for (const size of SIZES)
       await expect(
         page.locator("[data-pet-hide], [data-pet-wear]"),
       ).toHaveCount(0);
-      expect(await petCalls(page)).toEqual([
-        ["pets", "try", { species: "sproutling" }],
-        ["pets", "skin", { skin }],
-        ["pets", "choose", { species: "sproutling", skin }],
-      ]);
+      await expect
+        .poll(() => petCalls(page))
+        .toEqual([
+          ["pets", "try", { species: "sproutling" }],
+          ["pets", "skin", { skin }],
+          ["pets", "choose", { species: "sproutling", skin }],
+        ]);
       await expect(
         page.locator(`.pet-grid [data-pet-skin="${skin}"] .ui-tile-foot`),
       ).toContainText("Out");
@@ -160,11 +162,9 @@ for (const size of SIZES)
       );
       await page.click("[data-pet-hide]");
       await expect(page.locator(`[data-pet-wear="${skin}"]`)).toBeVisible();
-      expect((await petCalls(page)).at(-1)).toEqual([
-        "pets",
-        "choose",
-        { species: null, skin: null },
-      ]);
+      await expect
+        .poll(async () => (await petCalls(page)).at(-1))
+        .toEqual(["pets", "choose", { species: null, skin: null }]);
       await settle(page);
       expect(
         await layoutProblems(page, { inset, phone: size.phone }),

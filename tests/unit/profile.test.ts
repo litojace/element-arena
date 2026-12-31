@@ -228,14 +228,8 @@ describe("titles", () => {
       "Titles from ranks",
     );
   });
-  it("all wait while one is being put on", () => {
-    const page = every(data(), { equipping: id(1) });
-    expect(
-      page.match(
-        /data-profile-title="[^"]*" title="[^"]*" disabled|data-profile-title="" disabled/g,
-      )?.length ?? 0,
-    ).toBeGreaterThan(0);
-    expect(page).toContain('aria-busy="true"');
+  it("never wait for one another", () => {
+    expect(every()).not.toMatch(/data-profile-title="[^"]*"[^>]* disabled/);
   });
 });
 

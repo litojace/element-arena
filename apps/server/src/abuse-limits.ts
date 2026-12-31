@@ -152,6 +152,15 @@ export class WindowLimits {
   over(key: string, now = Date.now()): boolean {
     return this.entry(key, now).count >= this.limit;
   }
+  /** How long until this key's window ends (ms). */
+  left(key: string, now = Date.now()): number {
+    return Math.max(1, this.entry(key, now).until - now);
+  }
+  /** Uncounts one that shouldn't have counted after all. */
+  giveBack(key: string, now = Date.now()) {
+    const c = this.entry(key, now);
+    c.count = Math.max(0, c.count - 1);
+  }
 }
 
 /**
