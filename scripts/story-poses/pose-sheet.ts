@@ -28,6 +28,8 @@ interface Row {
 }
 
 const MOCHI = { picture: "heights-mochi-dawn", width: 13, fillsHands: true };
+/** How far ahead of it a thing is in both paws: arms differ in length. */
+const HELD_AT: Partial<Record<Who, number>> = { astrabun: 9.5, mossloth: 17 };
 /** Who has one arm in its side drawings, or something in its near paw. */
 const FRONT_REACH = new Set<Who>(["astrabun"]);
 const NEAR_REACH = new Set<Who>(["mossloth"]);
@@ -55,7 +57,7 @@ function rowsOf(who: Who): Row[] {
     {
       title: "Cầm đồ bằng hai tay",
       today: holds(11, -5, false),
-      now: holds(12.5, -2.5, true),
+      now: holds(HELD_AT[who] ?? 12.5, -2.5, true),
     },
     {
       title: NEAR_REACH.has(who)

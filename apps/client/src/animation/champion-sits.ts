@@ -24,6 +24,8 @@ export interface Seat {
   farArm?: number;
   /** Its feet stay where they stood while its body comes down onto them. */
   onFeet?: true;
+  /** Rig units a tail that hangs lower than the feet comes up. */
+  tailUp?: number;
   /** How much wider and lower a robe spreads on the ground, its own scale. */
   robe?: { wider: number; lower: number };
 }
@@ -53,7 +55,10 @@ const every = (seat: Seat): Record<View, Seat> => ({
 const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
   // A bird settles onto its toes: its belly comes down over them.
   mystowl: every({ drop: 3, legs: 0, onFeet: true }),
-  halcyra: every({ drop: 3, legs: 0, onFeet: true }),
+  halcyra: {
+    ...every({ drop: 3, legs: 0, onFeet: true }),
+    back: { drop: 3, legs: 0, onFeet: true, tailUp: 3 },
+  },
   // No legs: its tail lies curled on the ground (seated-tail.ts).
   glacelle: every({ drop: 1, legs: 0 }),
   // Nor here: its robe spreads out on the ground.
@@ -143,6 +148,7 @@ export function seatPose(
   // it stood on, and a tail that lies there.
   if (onLegs || seat.onFeet)
     for (const part of [legL, legR, tail]) part.y -= seat.drop * k;
+  tail.y -= (seat.tailUp ?? 0) * k;
   if (seat.robe)
     body.setScale(
       body.scaleX * (1 + seat.robe.wider * k),

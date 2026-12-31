@@ -4,6 +4,9 @@ import {
   huggingAssets,
   huggingKey,
 } from "../../apps/client/src/animation/hugging-arms";
+import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
+import type { CharacterId } from "@arena/shared";
+import { posedRig } from "../helpers/rig-scene";
 import { seatedLegArt } from "../../apps/client/src/animation/seated-leg-art";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -52,4 +55,39 @@ describe("a seated leg", () => {
       ).toHaveLength(blurs.length);
     },
   );
+});
+
+describe("a far arm nobody drew", () => {
+  const sideKeys = (who: CharacterId, emptyHands: boolean) =>
+    huggingAssets(emptyHands ? emptyHandedAssets(who) : rigAssets(who, null))
+      .map(({ key }) => key)
+      .filter((key) => /-(left|right)-armL/.test(key));
+
+  it("is made from the near one, for who has a paw free", () => {
+    expect(sideKeys("mossloth", false).length).toBeGreaterThan(0);
+    expect(sideKeys("astrabun", true).length).toBeGreaterThan(0);
+    // (Its near paw holds the mallet: a second mallet is no second paw.)
+    expect(sideKeys("astrabun", false)).toEqual([]);
+  });
+  it("isn't made for who has its own", () => {
+    for (const who of ["voltkit", "wombolder", "tidefin"] as const)
+      expect(sideKeys(who, false), who).toEqual([]);
+  });
+  it("shows past the body only while something is held", () => {
+    const own = rigAssets("mossloth", null);
+    const { rig } = posedRig("mossloth", [...own, ...huggingAssets(own)]);
+    const shown = (hugs: boolean) => {
+      const pose = { hp: 100, speed: 0, angle: 0, dash: false, jump: false };
+      rig.render({ ...pose, hugs }, 200, 174, 50_000, 1, false);
+      const { list } = rig.root as unknown as {
+        list: { visible: boolean; texture?: { key: string } }[];
+      };
+      return list.some(
+        (p) => p.visible && /from-near/.test(p.texture?.key ?? ""),
+      );
+    };
+    expect(shown(false)).toBe(false);
+    expect(shown(true)).toBe(true);
+    expect(shown(false)).toBe(false);
+  });
 });

@@ -35,7 +35,8 @@ const MOCHI_AT: Record<Seat, Pick<ThingInHand, "x" | "up" | "hugged">> = {
   you: { x: 10, up: -7 },
   wombolder: BETWEEN_PAWS,
   tidefin: BETWEEN_PAWS,
-  astrabun: BETWEEN_PAWS,
+  // (Short arms: held closer.)
+  astrabun: { ...BETWEEN_PAWS, x: 9.5 },
   auralynx: BETWEEN_PAWS,
   mystowl: { x: 20, up: -19 },
 };

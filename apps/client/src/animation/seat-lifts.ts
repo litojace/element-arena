@@ -25,6 +25,16 @@ export const SEAT_LIFTS: Readonly<
   "pangrove-evergrove": { armL: 1 },
   // The long point of its train.
   "glacelle-goldmend": { wings: 5 },
+  // The spikes round the hem of its cloak.
+  "glacelle-polaris": { wings: 5 },
+  // Its plated wings' longest feathers.
+  "mystowl-oracle": { wings: 2.5 },
+  // What it wears across its back: the lower end.
+  "halcyra-starfletch": { wings: 3 },
+  // The bow's lower end.
+  "halcyra-wa-no-kokoro": { armR: 2 },
+  // The umbrella's crook.
+  "duskveil-rainy-day": { armL: 2.5 },
   // The jail's keys.
   "terradon-stars-stripes": { armL: 2 },
 };

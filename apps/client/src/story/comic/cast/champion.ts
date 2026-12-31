@@ -9,7 +9,7 @@ import {
 } from "../../../animation/assets";
 import { borrowedBy } from "../../../animation/mirrored-art";
 import { FighterRig } from "../../../animation/rig";
-import { huggingAssets, huggingKey } from "../../../animation/hugging-arms";
+import { huggingAssets, huggingKeys } from "../../../animation/hugging-arms";
 import { seatedAssets, seatedKey } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
 import { bareHeadedAssets } from "./bare-head";
@@ -79,7 +79,7 @@ export const facingAssets = (
     seen = (key: string) => starts.some((start) => key.startsWith(start)),
     lent = borrowedBy(seen),
     borrowed = new Set(
-      [...lent].flatMap((key) => [key, seatedKey(key), huggingKey(key)]),
+      [...lent].flatMap((key) => [key, seatedKey(key), ...huggingKeys(key)]),
     );
   return assets.filter(({ key }) => seen(key) || borrowed.has(key));
 };

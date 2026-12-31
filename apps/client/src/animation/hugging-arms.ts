@@ -3,11 +3,13 @@
  * story comic's). An arm over the body gets a picture of its own that grows
  * out of the shoulder, with no edge where it does: both from the front, where
  * they hang from under the torso; the near one from the side, where the far
- * one only turns, behind the thing.
+ * one only turns, behind the thing. Who has no far arm there gets one
+ * (far-arm.ts).
  */
 import type Phaser from "phaser";
 import { artOrigins, artWidths, type RigAsset } from "./assets";
 import type { Facing } from "./controller";
+import { farArmAssets, farArmKey } from "./far-arm";
 import { showCopy, sizeByResolution } from "./rig-textures";
 import type { TwinOrder } from "./twin-order";
 
@@ -25,20 +27,29 @@ export const huggingKey = (key: string) => `${key}~hugging`;
 /** Down from the shoulder, art units: where the arm comes out of the body. */
 const GROWS = { from: -1, to: 13 } as const;
 /** Radians each arm turns in; how much of its length is seen while it points
- *  at the reader, too. From the side: the near arm, the far one. */
-const TURN = { front: 0.92, near: 0.72, far: 0.8 } as const;
+ *  at the reader, too. From the side: the near arm, the far
+ *  one, and one made from the near (its paw past the thing, over the knees). */
+const TURN = { front: 0.92, near: 0.72, far: 0.8, made: 0.95 } as const;
 const SEEN = 0.86;
+/** The far shoulder in profile, rig units ahead of the body's middle, as
+ *  most champions have it. */
+const FAR_SHOULDER = 5.16;
 
-/** The arms of `assets` that lie over their body, to grow out of it. */
-export const huggingAssets = (assets: readonly RigAsset[]): RigAsset[] =>
-  assets
+/** The arms of `assets` that lie over their body, to grow out of it, and the
+ *  far arms nobody drew. */
+export const huggingAssets = (assets: readonly RigAsset[]): RigAsset[] => [
+  ...assets
     .filter(({ key }) => OVER_BODY.test(key))
     .map((a) => {
       const key = huggingKey(a.key);
       artWidths.set(key, a.width);
       artOrigins.set(key, [a.originX, a.originY]);
       return { ...a, key, url: SVG + btoa(grown(a)) };
-    });
+    }),
+  ...farArmAssets(assets),
+];
+/** The keys of what `huggingAssets` may make from the part `key`. */
+export const huggingKeys = (key: string) => [huggingKey(key), farArmKey(key)];
 function grown({ url, x, y }: RigAsset) {
   const svg = atob(url.slice(SVG.length)),
     open = svg.indexOf(">", svg.indexOf("<svg")) + 1,
@@ -56,7 +67,7 @@ function grown({ url, x, y }: RigAsset) {
 }
 
 export class HuggingArms {
-  private readonly pictures = new Map<Arm, Picture>();
+  private readonly pictures = new Map<Arm | "far", Picture>();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -68,6 +79,7 @@ export class HuggingArms {
     const side = dir === "left" || dir === "right",
       ahead = dir === "right" ? -1 : 1;
     if (hugs && side) posed.armL.rotation = ahead * TURN.far;
+    this.showFar(hugs && side, ahead, posed);
     for (const arm of ARMS) {
       const own = posed[arm],
         key = huggingKey(own.texture.key);
@@ -99,7 +111,34 @@ export class HuggingArms {
     }
   }
 
-  private picture(arm: Arm, key: string) {
+  /** The far arm made from the near one, behind the body, where the
+   *  champion's own drawing has none. */
+  private showFar(
+    hugs: boolean,
+    ahead: number,
+    { armL, armR, body }: Record<Arm | "body", Picture>,
+  ) {
+    const key = farArmKey(armR.texture.key);
+    if (
+      !hugs ||
+      armL.visible ||
+      !armR.visible ||
+      !this.scene.textures.exists(key)
+    ) {
+      this.pictures.get("far")?.setVisible(false);
+      return;
+    }
+    const far = this.picture("far", key);
+    showCopy(far, key, armR.flipX);
+    this.order.seat(far, armL);
+    far
+      .setPosition(body.x - ahead * FAR_SHOULDER, armR.y)
+      .setScale(armR.scaleX, armR.scaleY)
+      .setRotation(ahead * TURN.made)
+      .setVisible(true);
+  }
+
+  private picture(arm: Arm | "far", key: string) {
     let picture = this.pictures.get(arm);
     if (!picture) {
       picture = sizeByResolution(this.scene.add.image(0, 0, key));
