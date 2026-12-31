@@ -19,8 +19,8 @@ SHORE = 19.5  # it ends on row 603, so that the flood covers all of it
 # than the Echoes and the pearls (dock-end; feet on rows 740 to 795): across,
 # the row, half as wide, half as deep (units of Blender).
 LEFT_AT = -0.006
-NEAR_POOLS = ((2210, 872, 0.62, 0.30), (2700, 846, 0.55, 0.24), (3250, 868, 0.85, 0.30), (3560, 822, 0.45, 0.22), (900, 866, 0.8, 0.25),
-              (2400, 692, 0.75, 0.55), (3060, 704, 0.85, 0.50))
+NEAR_POOLS = ((2235, 818, 0.42, 0.24), (2860, 812, 0.62, 0.24), (3480, 816, 0.50, 0.24), (900, 866, 0.8, 0.25), (2560, 862, 0.8, 0.22),
+              (2330, 690, 1.05, 0.95), (3050, 700, 1.15, 0.95))
 
 
 class Drained(Flats):

@@ -33,7 +33,7 @@ def painted():
     n.set("Emission Color", tint)
     n.set("Emission Strength", GLOW)
     n.set("Roughness", 0.24)
-    n.set("Specular IOR Level", 0.35)
+    n.set("Specular IOR Level", 0.15)
     return m
 
 

@@ -7,7 +7,8 @@ import kit
 import numpy as np
 from kinds import THING
 
-from shallows_light import daylight
+import still_water
+from shallows_light import SKY, daylight
 from standing import Place, lay_ground, pebbles
 from tidal_flats import LEVEL, Flats, bank_at
 
@@ -75,6 +76,13 @@ def grit(many=210):
         yield float(r.uniform(-50, 3650)), float(6.25 + 9 * r.random() ** 1.6)
 
 
+def calm(camera):
+    """The pools lie still: a thin mirror over their own water, for the anchor,
+    the nearest post and the hull's foot. Not the current near us nor the sea."""
+    level = LEVEL + 0.003
+    still_water.lay(camera, (8.8, 23.0), level, lambda x, y: level - GROUND.heights(x, y), bed="#ffffff", light="#ffffff", name="pools-mirror", waves=0.05, most=0.55)
+
+
 def build(camera, look_only=False):
     p = Place(PANEL, GROUND)
     lay_ground(camera, (3.6, 48.0), GROUND)
@@ -83,5 +91,7 @@ def build(camera, look_only=False):
     moor(p)
     tide_left(p)
     GROUND.pour(camera, (3.6, 70.0))
+    calm(camera)
     daylight()
+    still_water.reflect_sky(camera, SKY, 1.0)
     return camera

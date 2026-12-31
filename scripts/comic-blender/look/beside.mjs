@@ -5,6 +5,8 @@
  *
  *   node scripts/comic-blender/look/beside.mjs <panels' folder> <out.jpg> \
  *     "<title>" "<comic>-<seconds>s-<size>=<what the row shows>" ...
+ *
+ * PLACES=2 puts that many places side by side (a whole chapter on one sheet).
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -23,6 +25,7 @@ const TEXT = [
   `${THEME}/archivo-vietnamese-wght-normal.woff2`,
 ];
 const WIDE = 860;
+const PLACES = Number(process.env.PLACES ?? 1);
 
 const inline = (file, type) =>
   `data:${type};base64,${readFileSync(file).toString("base64")}`;
@@ -41,20 +44,22 @@ const family = (name, files) => files.map((_, i) => `"${name}${i}"`).join(",");
 function sheet(folder, title, rows) {
   const panel = (moment, which) =>
     `<img src="${inline(join(folder, `${moment}-${which}.png`), "image/png")}">`;
-  const row = ([moment, words]) => `<h2>${words}</h2>
-    <div>${panel(moment, "today")}${panel(moment, "new")}</div>`;
+  const row = ([moment, words]) => `<section><h2>${words}</h2>
+    <div>${panel(moment, "today")}${panel(moment, "new")}</div></section>`;
+  const heads =
+    "<div><p>HIỆN TẠI TRONG GAME</p><p>BẢN MỚI (CHƯA VÀO GAME)</p></div>";
   return `<style>
     ${face("Head", HEAD, 700)}
     ${face("Text", TEXT, "100 900")}
-    body { margin: 0; padding: 24px; background: #f4ead6; color: #231a16; width: ${2 * WIDE + 16}px; }
+    body { margin: 0; padding: 24px; background: #f4ead6; color: #231a16; width: ${PLACES * (2 * WIDE + 16) + (PLACES - 1) * 48}px; }
+    main { display: grid; grid-template-columns: repeat(${PLACES}, ${2 * WIDE + 16}px); gap: 0 48px; }
     h1 { font: 700 40px/1.4 ${family("Head", HEAD)}; margin: 0 0 8px; }
     h2 { font: 600 22px/1.4 ${family("Text", TEXT)}; margin: 20px 0 8px; }
     div { display: grid; grid-template-columns: ${WIDE}px ${WIDE}px; gap: 16px; }
     p { font: 700 28px/1.4 ${family("Head", HEAD)}; margin: 0; }
     img { width: ${WIDE}px; display: block; }
   </style><h1>${title}</h1>
-  <div><p>HIỆN TẠI TRONG GAME</p><p>BẢN MỚI (CHƯA VÀO GAME)</p></div>
-  ${rows.map(row).join("")}`;
+  <main>${heads.repeat(PLACES)}${rows.map(row).join("")}</main>`;
 }
 
 const [folder, out, title, ...rows] = process.argv.slice(2);
@@ -62,7 +67,9 @@ if (!rows.length) throw new Error("beside.mjs: no rows given");
 const browser = await chromium.launch({
   executablePath: process.env.PW_CHROMIUM,
 });
-const page = await browser.newPage({ deviceScaleFactor: 2 });
+const page = await browser.newPage({
+  deviceScaleFactor: PLACES > 1 ? 1 : 2,
+});
 await page.setContent(
   sheet(
     folder,

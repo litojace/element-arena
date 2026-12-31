@@ -141,5 +141,5 @@ def build(camera, look_only=False):
     clumps(p, REEDS)
     GROUND.pour(camera, (3.6, 70.0))
     dusk()
-    still_water.reflect_sky(PANEL, IN_WATER, 0.45)  # ice gives back far less than water
+    still_water.reflect_sky(PANEL, IN_WATER, 0.22)  # ice gives back far less than water
     return camera
