@@ -167,12 +167,18 @@ export async function openTreehouse(
   const lid = overTheLid();
   const box = await studio.box(stage.boxNumber);
 
-  function figure(p: Placed, t: number) {
-    mustBeBehindTable(p);
+  /** Whoever is before the table, but up on it: their shade lies on its top,
+   *  under all that stands there. */
+  const isUpOnTable = (p: Placed) => !!p.before && standsOnTop(p);
+  function shadeOf(p: Placed) {
     if (p.shadow)
       shadeOnTable(c, !!(p.before || p.overLid) && standsOnTop(p), () =>
         studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6),
       );
+  }
+  function figure(p: Placed, t: number) {
+    mustBeBehindTable(p);
+    if (!isUpOnTable(p)) shadeOf(p);
     asLayer(c, { name: p.id }, () => itself(p, t));
   }
   function itself(p: Placed, t: number) {
@@ -317,6 +323,7 @@ export async function openTreehouse(
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);
       asLayer(c, { name: "the table" }, () => put(c, furniture.table));
     }
+    for (const p of placed) if (isUpOnTable(p)) shadeOf(p);
     const letters = stage.postAt?.(t);
     if (letters) drawPost(letters);
     // (On the table with the box, behind it.)

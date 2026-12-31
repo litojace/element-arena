@@ -13,6 +13,7 @@ const LET_STAND: readonly LetStand[] = [
   { name: on("the box"), from: 0, to: 2.77, why: EAR_ON_IT },
   { name: on("the box"), from: 81.6, to: 91.17, why: EAR_ON_IT },
   { name: on("the table"), from: 6.9, to: 86.17, why: AT_THE_FOOT },
+  { name: on("pyranda"), from: 23.27, to: 23.27, why: "it meets his bag's" },
   { name: on("the root"), from: 105.7, to: 110.17, why: OVER_THE_ROOT },
   {
     ...{ name: "the flying box's shade on the root", from: 106.17, to: 106.6 },
