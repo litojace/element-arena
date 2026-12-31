@@ -656,3 +656,15 @@ From the two clips with the locked scene on the left and the new one on the righ
 - **The throw (11.24 to 11.67):** the bag comes clear of chin and paws first, then rises. Its shadow stays on the floor to 11.44 and is on the table from 11.50. The bag lands and stands still.
 - **The nut (11.60 to 12.17):** one size with those in the bag, its own shadow on the table, then on the floor, a bounce, then it rolls.
 - **Not judged:** the borders to scenes 2 and 5, until those are filmed again.
+
+## Scenes 2 and 6 filmed again, `66319eb0d`: no must
+
+Locked film left, new film right; a program compared the halves and found larger changes only in the named shots. Clip times. Not heard.
+
+- **10, the bag set down (8.0 to 8.7, every picture):** the bag stands, both paws let go and come round its sides, and only then does Pyranda slide to the right. The bag stays where it is.
+- **The spoon's shadow and the spoon (scene 2; 36 to 39):** the shadow has the new spoon's shape and is gone behind the cake before the spoon itself comes out (16.43 to 16.57). One size in the paw, close and wide. In 38 it hangs from the hole by the handle; in 39 its bowl is at the same place on the ceiling.
+- **35 and 36, the nut:** one size from the paw through the flame to the flight, its shadow on the floor.
+- **37 (10.4 to 11.36, every picture; the fall and the sit at 15 a second):** Cindrake's shadow is on the bench, then on the floor below it, paler high up, darker and tighter toward the landing. It sits: seat, soles and tail on the ground, paws beside the feet. The spoon leaves the paw behind the blast and comes out over it at 11.30, as in the locked film.
+- **39 (at 15 a second):** Voltkit's shadow is on the floor before it lands (13.57 to 13.63), Cindrake sits, the box falls on its old way.
+- **Could, 37, 11.9 to 12.3:** under the sitting Cindrake the shadow looks out only at the lower right, as a slanting wedge. A flatter one, under both feet, would seat it better. No new take for it alone.
+- **Borders:** 2 to 3 in order (the spoon in the same paw at its next shot). **5 to 6 not judged** until scene 5 comes.
