@@ -32,7 +32,13 @@ export function looksDown({ eye, looks }: Lens, at: Place) {
 
 /** Dark where it touches: under its belly and the end of its handle; soft and
  *  pale under what stands clear of the ground between them. */
-function shadowOf(lens: Lens, at: Place, ground: number, to: 1 | -1): Surface {
+function shadowOf(
+  lens: Lens,
+  at: Place,
+  ground: number,
+  to: 1 | -1,
+  much = 1,
+): Surface {
   const [wide, deep] = [LONG + 2 * ROOM, 2 * (WIDE + ROOM)],
     lifted = Math.min(1, ((at.up - ground) * CM) / 12),
     looksAtWall = lens.looks === "wall",
@@ -57,7 +63,7 @@ function shadowOf(lens: Lens, at: Place, ground: number, to: 1 | -1): Surface {
           soft: number,
         ) => {
           c.filter = `blur(${(soft + 3 * lifted) * 4}px)`;
-          c.fillStyle = `rgba(44,20,16,${dark * (1 - 0.6 * lifted)})`;
+          c.fillStyle = `rgba(44,20,16,${much * dark * (1 - 0.6 * lifted)})`;
           c.beginPath();
           c.ellipse(x, 1, long, half, 0, 0, 2 * Math.PI);
           c.fill();
@@ -80,6 +86,10 @@ function shadowOf(lens: Lens, at: Place, ground: number, to: 1 | -1): Surface {
   };
 }
 
+/** Where the grip of one that lies like that is: a paw takes it there. */
+export const gripLying = ({ x, y, up }: Place, to: 1 | -1): Place => ({
+  ...{ x, y: y + (to * MIDDLE) / CM, up: up + GRIP_HIGH / CM },
+});
 export type SpoonLying = typeof spoonLying;
 /** Its middle at `at`, `at.up` that of the ground its two points are on (more
  *  while it still hops), its bowl to the picture's right (1) or left (-1). */
@@ -89,11 +99,13 @@ export function spoonLying(
   to: 1 | -1,
   /** Rocked in the picture, in degrees. */
   rocks = 0,
+  /** Of its shadow. */
+  dark = 1,
 ): InRoom {
   const [wide, tall] = [LONG + 2 * ROOM, 2 * (WIDE + ROOM)];
   return {
     ...{ at, shadow: [0, 0], lights: [] },
-    throws: (lens) => shadowOf(lens, at, ground, to),
+    throws: (lens) => shadowOf(lens, at, ground, to, dark),
     surfaces(lens) {
       const canvas = painted(wide, tall, DENSE, (c) => {
         c.translate(wide / 2, tall / 2);

@@ -53,3 +53,5 @@ export const nutScale = (bag: number) => bag * ALIKE;
 
 /** How large props/arms.ts draws one that is told to be 1 big. */
 export const NUT_SIZE = 1.2;
+/** How far the middle of that drawing is over its foot, in its units. */
+export const NUT_MIDDLE = 6.4;

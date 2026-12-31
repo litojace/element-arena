@@ -1,5 +1,13 @@
 /** Cindrake rages, until it smells what its fire has done to one chestnut: out
  *  of the bag, a bite, and onto the cake with it. Shots 44 and 45. */
+import {
+  fromItsFeet,
+  minus,
+  pawAt,
+  plus,
+  type Aside,
+} from "../../cast/paw-onto";
+import { MIDDLE_UP, ON_THE_ICING } from "../../cast/nut-on-cake";
 import type { ArmPose } from "../../../../engine/arms";
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
 import { TAILS } from "../../../../engine/tail-poses";
@@ -17,7 +25,8 @@ import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
 import type { Change, Motion } from "../motion";
 import { armsThrough, shutFrom, walks, wavers, winksAt } from "../moves";
-import { AS_IN_THE_BAG } from "../../cast/held-nut";
+import { AS_IN_THE_BAG, nutOnPaw } from "../../cast/held-nut";
+import { BITES_FROM } from "../../shots/butter";
 import { theShot } from "../../plan/timed";
 
 /** Over the bag: there the smell comes from. */
@@ -162,7 +171,8 @@ const EATS = {
   ...{ dips: 0.74, in: 0.9, out: 0.95, aside: 1.12 },
   ...{ opens: 1.14, bites: 1.32, gone: 1.42 },
   chews: [1.6, 1.92],
-  ...{ stars: 2.3, over: 2.8, lands: 3.5 },
+  ...{ stars: 2.3, over: 2.76 },
+  ...{ reaches: 3.06, touches: 3.4, lands: 3.5 },
   ...{ hops: 3.6, turns: 3.64, round: 3.74, home: 3.88 },
 } as const;
 const LOW = { upper: 34, fore: 44 },
@@ -173,11 +183,22 @@ const LOW = { upper: 34, fore: 44 },
   SMELLED = { upper: 46, fore: 92 },
   AT_THE_MOUTH = { upper: 84, fore: 108 },
   SHOWN = { upper: 40, fore: 92 },
-  ONTO_THE_CAKE = { upper: -4, fore: 96 };
+  ONTO_THE_CAKE = { upper: 46, fore: 62 };
 /** Before its fingers, so that all of it is seen. */
 const NUT = { big: AS_IN_THE_BAG, before: true, out: -7 } as const;
 /** On the paw, and let down from it: so deep. */
 const SUNK = { held: 0.5, let: 1.25 } as const;
+const NUT_LET_GO = { ...NUT, sunk: SUNK.let };
+/** The nut's middle at its open mouth, from its feet; and the nut lies on its
+ *  side there, tip first, so that the bite is on the mouth's side. */
+const AT_ITS_MOUTH: Aside = { right: -0.19, up: 0.34 },
+  TIP_FIRST = -85,
+  /** As the one on the cake is drawn (props/chestnuts.ts). */
+  UPRIGHT = 14;
+const nutTurn = (t: number) =>
+  t < EATS.gone
+    ? TIP_FIRST * ease(t, EATS.opens - 0.06, EATS.bites - 0.05)
+    : mix(TIP_FIRST, UPRIGHT, ease(t, EATS.gone, EATS.gone + 0.3));
 const near = (bones: ArmPose["bones"]): ArmPose => arm("armR", bones),
   far = arm("armL", SIDE.farBehind);
 /** Its feet, at `t`: never through the cake, which it goes round. */
@@ -216,32 +237,67 @@ const eatsArms = (t: number) =>
       { at: EATS.opens, arms: [far, near(AT_THE_MOUTH)], over: 0.16 },
       { at: EATS.gone, arms: [far, near(SHOWN)], over: 0.22 },
       {
-        ...{ at: EATS.over, over: EATS.lands - EATS.over - 0.06 },
+        ...{ at: EATS.over, over: EATS.reaches - EATS.over },
         arms: [far, near(ONTO_THE_CAKE)],
       },
-      { at: EATS.lands + 0.02, arms: [far, near(SIDE.hangs)], over: 0.16 },
+      { at: EATS.lands + 0.03, arms: [far, near(SIDE.hangs)], over: 0.16 },
     ],
     t,
   ).map((it) =>
     it.arm === "armR"
-      ? {
-          ...it,
-          // (Before its chin, up at its mouth.)
-          layer: t > EATS.there && t < EATS.hops ? "over" : it.layer,
-          nut:
-            t > EATS.in && t < EATS.lands
-              ? {
-                  ...{ ...NUT, bitten: t > EATS.bites },
-                  sunk: mix(
-                    SUNK.held,
-                    SUNK.let,
-                    ease(t, EATS.over, EATS.lands - 0.1),
-                  ),
-                }
-              : undefined,
-        }
+      ? carries(
+          {
+            ...it,
+            // (Before its chin, up at its mouth.)
+            layer: t > EATS.there && t < EATS.hops ? "over" : it.layer,
+            nut:
+              t > EATS.in && t < EATS.reaches
+                ? {
+                    ...{ ...NUT, bitten: t > EATS.bites },
+                    sunk: mix(
+                      SUNK.held,
+                      SUNK.let,
+                      ease(t, EATS.over, EATS.reaches),
+                    ),
+                    turn: nutTurn(t),
+                  }
+                : undefined,
+          },
+          t,
+        )
       : it,
   );
+/** Its nut on the way onto the cake, from where it goes in: over the icing, and
+ *  down onto it. From `over` to `reaches` its paw comes to where that begins. */
+const carriedAt = (t: number): Aside => {
+  const { reaches, touches } = EATS,
+    along = ease(t, reaches, touches - 0.06),
+    down = ease(t, reaches + 0.08, touches);
+  return { right: -0.03 * (1 - along), up: 0.025 * (1 - down) };
+};
+/** The near paw goes with the nut, to its mouth and onto the cake. */
+function carries(pose: ArmPose, t: number): ArmPose {
+  const { nut = NUT_LET_GO } = pose,
+    { opens, bites, gone, over, reaches, touches, lands } = EATS,
+    holds = nutOnPaw("cindrake", nut);
+  if (t < over)
+    return pawAt(
+      pose,
+      minus(AT_ITS_MOUTH, holds),
+      ease(t, opens, bites - 0.05) * (1 - ease(t, gone, gone + 0.22)),
+    );
+  const cake = fromItsFeet(BITES_FROM, BY_THE_CAKE, ON_THE_ICING),
+    pressed = 0.02 * ease(t, touches, lands),
+    middle = plus(plus(cake, carriedAt(t)), {
+      right: 0,
+      up: MIDDLE_UP - pressed,
+    });
+  return pawAt(
+    pose,
+    minus(middle, holds),
+    ease(t, over, reaches) * (1 - ease(t, lands + 0.03, lands + 0.16)),
+  );
+}
 const landsAt = (t: number) =>
   bump(t, LEAPS_UP.lands - 0.03, LEAPS_UP.lands + 0.16);
 /** Off the floor and over the marble's edge, as it went in 44: to the right. */
@@ -312,7 +368,7 @@ function eats(t: number): Change {
     at,
     ...(hears ? { mood: "surprised" } : {}),
     mouth: opens ? "agape" : hears && t > EATS.out ? "small" : "own",
-    ...(hears && !opens && t > EATS.gone ? { mouth: "shut" } : {}),
+    ...(hears && !opens && t >= bites ? { mouth: "shut" } : {}),
     arms: eatsArms(t),
     flame: 1 + 0.35 * bump(t, stars, over),
     act(s) {
@@ -341,13 +397,16 @@ const oneBite: Motion = {
         ...(t < EATS.down
           ? []
           : [spoonLies(ready, 1 - ease(t, EATS.down, EATS.lies))]),
-        // (In, a little too deep, and up again: icing gives.)
-        ...(t < EATS.lands
+        // (On the cake's side of its paw from here on. In, a little too deep,
+        //  and up again: icing gives.)
+        ...(t < EATS.reaches
           ? []
           : [
               ready.nutOnCake(
-                ease(t, EATS.lands - 0.05, EATS.lands + 0.08) +
-                  0.3 * bump(t, EATS.lands + 0.04, EATS.lands + 0.24),
+                ease(t, EATS.touches, EATS.lands) +
+                  0.3 * bump(t, EATS.lands, EATS.lands + 0.2),
+                false,
+                t < EATS.touches ? carriedAt(t) : undefined,
               ),
             ]),
       ],

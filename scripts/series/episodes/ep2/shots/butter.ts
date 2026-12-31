@@ -65,13 +65,15 @@ export const BY_THE_CAKE = {
 export const ASKS_FROM = floor(4.4, 0.92),
   HOPS_DOWN = {
     // (Behind the end of its spoon, which it takes along: marble between.)
-    from: { x: BY_THE_CAKE.x + 0.2, y: 0.07, up: BENCH.tall },
+    from: { x: BY_THE_CAKE.x + 0.47, y: 0.03, up: BENCH.tall },
     to: floor(4.45, -0.08),
   } as const;
 
-const SPOON_BY_THE_CAKE = {
+export const SPOON_BY_THE_CAKE = {
   ...{ x: BARE_CAKE.x + 0.11, y: BARE_CAKE.y - 0.17, up: BENCH.tall },
 } as const;
+/** How a paw has it as it lies there: its open side up. */
+export const AS_IT_LIES = { turn: -87, roll: 80 } as const;
 /** Its paw is busy with the nut: its spoon lies on the bench between the cake
  *  and its feet. */
 export const spoonLies = (
@@ -83,11 +85,21 @@ export const spoonLies = (
   return falls
     ? spoon(
         { x, y: y + 0.16 * falls, up: up + 0.04 + 0.045 * falls },
-        -87,
-        80 * (1 - falls),
+        AS_IT_LIES.turn,
+        AS_IT_LIES.roll * (1 - falls),
       )
     : spoonLying(SPOON_BY_THE_CAKE, up, -1);
 };
+
+/** What it throws on the marble while a paw takes it from there: paler as it is
+ *  `lifted`, 0 to 1, and then gone. */
+export const shadowUnderTheSpoon = (
+  { spoonLying }: Pick<Ready, "spoonLying">,
+  lifted: number,
+): InRoom => ({
+  ...spoonLying(SPOON_BY_THE_CAKE, SPOON_BY_THE_CAKE.up, -1, 0, 1 - lifted),
+  surfaces: () => [],
+});
 
 /** Nobody looks round: behind them so many dark lines are down the wall. */
 const firstLines =
@@ -95,9 +107,13 @@ const firstLines =
   ({ flour, ink }: Ready) =>
     flourLies(flour, { wall: ink.first(count) });
 
+/** 45 is seen from here. */
+export const BITES_FROM = seenAt(0.42, 8200, { feet: 1330 });
 /** 46 is seen from here, and 47 begins here: one take, that goes over to make
  *  room for who comes in. */
 export const IS_PROUD_FROM = seenAt(0.4, 5000, { feet: 1370, x: 330 });
+
+export const TAKES_IT_FROM = seenAt(0.4, 5500, { feet: 1480 });
 
 /** From 46 on the nut is on the small cake; Pyranda's bag stays until 51. */
 const justTheNut = ({ nutOnCake }: Ready) => [nutOnCake()],
@@ -115,7 +131,7 @@ export const BUTTER = [
   }),
   posed(45, {
     ...SHUT,
-    lens: seenAt(0.42, 8200, { feet: 1330 }),
+    lens: BITES_FROM,
     things: (ready) => [...bagStays(ready), spoonLies(ready)],
     who: [
       {
@@ -134,7 +150,7 @@ export const BUTTER = [
     ...{ ...SHUT, covers: firstLines(1) },
     // (Both whole, also when Cindrake is down on the floor; and as much of the
     //  marble between its feet and its spoon as in 46.)
-    lens: seenAt(0.4, 5500, { feet: 1480 }),
+    lens: TAKES_IT_FROM,
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],
     who: [
       {

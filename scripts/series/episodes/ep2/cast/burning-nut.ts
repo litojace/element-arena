@@ -16,9 +16,7 @@ import type { HeldBy } from "./paw-in-fire";
 
 const UNIT = (ART_IN_RIG / RIG_TALL) * CM,
   DENSE = 8,
-  WIDE = 230,
-  /** So near the lens it is the one thing to look at; in the paw, less. */
-  NUT_BIG = { held: 1.07, flies: 1.3 } as const;
+  WIDE = 230;
 /** In cm: the flame that stands round it, and its light. */
 const STANDS = { wide: 27, tall: 56 } as const,
   HALO = 62,
@@ -170,10 +168,8 @@ export async function paintBurningNut() {
     );
     burns.heldBy?.(c);
     c.rotate(inRadians(rolls));
-    const big =
-      UNIT *
-      mix(NUT_BIG.held, NUT_BIG.flies, Math.min(1, (flies?.since ?? 0) / 0.3));
-    c.scale(big, big);
+    // (As large as it is in the bag, in the air too.)
+    c.scale(UNIT, UNIT);
     put(c, nut);
     return canvas;
   }

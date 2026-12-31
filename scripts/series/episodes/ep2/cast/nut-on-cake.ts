@@ -5,7 +5,9 @@ import { newCanvas, put, rasterize } from "../../../engine/paint";
 import { mix } from "../../../engine/time";
 import { paintOneNut } from "../../../props/chestnuts";
 import { BARE_CAKE, BENCH } from "../kitchen-map";
-import type { Place } from "../kitchen/lens";
+import type { Lens, Place } from "../kitchen/lens";
+import type { Aside } from "./paw-onto";
+import type { Pen } from "../kitchen/materials";
 import type { InRoom } from "../kitchen/room";
 import { CM, standing } from "../kitchen/surfaces";
 
@@ -23,6 +25,10 @@ export const ON_THE_ICING: Place = {
 };
 /** How deep it goes in, in cm. */
 const DEEP = 2.1;
+/** Its middle over its foot, in meters. */
+export const MIDDLE_UP = (FOOT * UNIT) / CM;
+/** In a paw, from so many meters off it throws its shade on the icing. */
+const SHADE_FROM = 0.16;
 const lipArt = `
 <path d="M-6.300 -.5C-6.500 1.500 -3 2.900 .2 2.800C3.500 2.800 6.500 1.500 6.200 -.4C5.600 -1.500 4.900 -.8 4.300 0C2.800 1.300 -2.700 1.400 -4.300 -.1C-4.900 -.9 -5.800 -1.500 -6.300 -.5Z" fill="#fffaf0" stroke="#8f7466" stroke-width=".45" stroke-linejoin="round"/>
 <path d="M-5 1.200C-2.500 2.500 2.600 2.500 5 1.100" fill="none" stroke="#dccabd" stroke-width=".55" stroke-linecap="round"/>`;
@@ -39,34 +45,67 @@ export async function paintNutOnCake() {
   const nut = await paintOneNut({ bitten: true }),
     lip = await rasterize("the icing round the nut", lipArt, ART, DENSE),
     hole = await rasterize("where a spoon went in", holeArt, ART, DENSE);
-  /** `sunk` of the way in, 0 to 1; `scooped`: Cindrake has had some of it. */
-  return (sunk = 1, scooped = false): InRoom => {
+  const nutAt = (c: Pen, up: number) => {
+    c.save();
+    c.translate(0, up - FOOT * UNIT);
+    c.scale(UNIT, UNIT);
+    put(c, nut);
+    c.restore();
+  };
+  /** `sunk` of the way in, 0 to 1; `scooped`: Cindrake has had some of it;
+   *  `carried`: still in a paw, its foot so far from where it goes in. */
+  return (sunk = 1, scooped = false, carried?: Aside): InRoom => {
     const { canvas, c } = newCanvas(ART.w * DENSE, ART.h * DENSE);
     c.scale(DENSE, DENSE);
     c.translate(-ART.x, -ART.y);
-    const shade = c.createRadialGradient(0, 0, 1, 0, 0, 8);
+    const near = carried
+        ? 1 - Math.min(1, Math.hypot(carried.right, carried.up) / SHADE_FROM)
+        : 1,
+      shade = c.createRadialGradient(0, 0, 1, 0, 0, 8);
     shade.addColorStop(0, "rgba(96,60,84,.6)");
     shade.addColorStop(0.6, "rgba(96,60,84,.32)");
     shade.addColorStop(1, "rgba(96,60,84,0)");
     c.save();
+    c.globalAlpha = near;
     c.translate(0.7, 0.8);
     c.scale(1, 0.32);
     c.fillStyle = shade;
     c.fillRect(-9, -9, 18, 18);
     c.restore();
-    // What is under the icing isn't seen.
-    c.save();
-    c.beginPath();
-    c.rect(ART.x, ART.y, ART.w, -ART.y);
-    c.ellipse(0, 0, 5.6, 1.5, 0, 0, Math.PI);
-    c.clip();
-    c.translate(0, mix(0, DEEP, sunk) - FOOT * UNIT);
-    c.scale(UNIT, UNIT);
-    put(c, nut);
-    c.restore();
+    if (!carried) {
+      // What is under the icing isn't seen.
+      c.save();
+      c.beginPath();
+      c.rect(ART.x, ART.y, ART.w, -ART.y);
+      c.ellipse(0, 0, 5.6, 1.5, 0, 0, Math.PI);
+      c.clip();
+      nutAt(c, mix(0, DEEP, sunk));
+      c.restore();
+    }
     if (scooped) put(c, hole);
-    c.globalAlpha = sunk;
-    put(c, lip);
+    if (!carried && sunk > 0) {
+      // (It swells out from under the nut as that goes in.)
+      const out = Math.min(1, sunk);
+      c.scale(mix(0.8, 1, out), out);
+      put(c, lip);
+    }
+    const inPaw = (lens: Lens, { right, up }: Aside) => {
+      const sheet = newCanvas(ART.w * DENSE, ART.h * DENSE);
+      sheet.c.scale(DENSE, DENSE);
+      sheet.c.translate(-ART.x, -ART.y);
+      nutAt(sheet.c, 0);
+      return {
+        ...standing(
+          lens,
+          {
+            ...{ ...ART, canvas: sheet.canvas },
+            ...{ x: ART.x + right * CM, y: ART.y - up * CM },
+          },
+          ON_THE_ICING,
+        ),
+        moves: true,
+      };
+    };
     return {
       ...{ at: ON_THE_ICING, shadow: [0, 0], lights: [] },
       surfaces: (lens) => [
@@ -74,6 +113,7 @@ export async function paintNutOnCake() {
           ...standing(lens, { canvas, ...ART }, ON_THE_ICING),
           moves: true,
         },
+        ...(carried ? [inPaw(lens, carried)] : []),
       ],
     };
   };

@@ -3,7 +3,7 @@
  * its rigs, the light, and how a figure, a shadow and the box are put down.
  */
 import { ART_IN_RIG, RIG_TALL } from "./rig-size";
-import { framed } from "../../../apps/client/src/champion-redesign/frame";
+import { BODY_ART_IN_RIG } from "./body-size";
 import type { CharacterId } from "@arena/shared";
 import { paintBox, type Box } from "../props/box";
 import { boxPath, footPath, type BoxState } from "../props/box-in-view";
@@ -25,10 +25,7 @@ import type { Draw } from "./within";
 import type { MarkedTip } from "./tip-lights";
 
 export { ART_IN_RIG, RIG_TALL };
-/** And one of the body's own art, which the finished picture draws smaller
- *  (champion-redesign/frame.ts). */
-export const BODY_ART_IN_RIG =
-  (ART_IN_RIG * (framed(200, 0)[0] - framed(100, 0)[0])) / 100;
+export { BODY_ART_IN_RIG };
 /** The pale rim round eyes in the dark, in cell pixels. */
 const EYE_RIM = 11;
 

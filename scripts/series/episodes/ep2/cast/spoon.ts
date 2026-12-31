@@ -12,6 +12,7 @@ import { layArm } from "../../../engine/lay-arm";
 import { put } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
+import type { Point } from "../../../engine/perspective";
 import { spoonPicture } from "./spoon-picture";
 import { upToTheLips, viewToMouth, type Eaten } from "./spoon-to-mouth";
 
@@ -24,6 +25,9 @@ export interface HeldSpoon {
   /** Rolled about its handle, in degrees: 0 its open side to us, 180 its back
    *  (props/spoon-view.ts). */
   roll?: number;
+  /** It lies there still, its grip on this spot of the place, and the paw comes
+   *  down over it. */
+  lies?: Point;
   /** On its way to its holder's mouth, or in it. */
   eaten?: Eaten;
   /** That paw is raised before its own head, from the side. */
@@ -65,7 +69,7 @@ export function holdSpoon(
   if (!pose) throw new Error(`${p.id}: no ${held.arm} to hold the spoon`);
   const { c } = studio,
     { paw } = bendArm(studio, p, pose),
-    { turn, roll, eaten } = held,
+    { turn, roll, eaten, lies } = held,
     view = eaten?.near
       ? viewToMouth(studio, p, paw, held, eaten)
       : { turn, roll };
@@ -73,7 +77,8 @@ export function holdSpoon(
     (cake?: InTheBowl): Draw =>
     (on) => {
       on.save();
-      on.translate(paw.x, paw.y);
+      if (lies) on.translate(...lies);
+      else on.translate(paw.x, paw.y);
       on.scale(p.tall / 100, p.tall / 100);
       put(on, spoonPicture(view, cake));
       on.restore();

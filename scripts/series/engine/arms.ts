@@ -36,6 +36,8 @@ export interface HeldNut {
   out?: number;
   /** On the open paw, before it: all of the nut is seen. */
   before?: boolean;
+  /** Turned about its middle in the picture, in degrees. */
+  turn?: number;
   /** A bite of it is gone. */
   bitten?: boolean;
 }

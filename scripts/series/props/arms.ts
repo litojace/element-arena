@@ -7,7 +7,7 @@ import type { BentArm, HeldNut, Point } from "../engine/arms";
 import { put, rasterize } from "../engine/paint";
 import { bittenOut } from "./bitten";
 import { drawBuiltArm, type BuiltArm } from "./built-arm";
-import { NUT_SIZE, ON_ITS_OWN } from "./nut-size";
+import { NUT_MIDDLE, NUT_SIZE, ON_ITS_OWN } from "./nut-size";
 
 /** The nut alone, its foot's middle at (0, 0). */
 const NUT_SKIN = ON_ITS_OWN.d;
@@ -25,10 +25,16 @@ export async function paintArms() {
     { x, y }: Point,
     big = 1,
     nut = oneNut,
+    turn = 0,
   ) => {
     c.save();
     c.translate(x, y);
     c.scale(NUT_SIZE * big, NUT_SIZE * big);
+    if (turn) {
+      c.translate(0, -NUT_MIDDLE);
+      c.rotate((turn * Math.PI) / 180);
+      c.translate(0, NUT_MIDDLE);
+    }
     put(c, nut);
     c.restore();
   };
@@ -61,6 +67,7 @@ export async function paintArms() {
           },
           nut.big,
           nut.bitten ? bittenNut : oneNut,
+          nut.turn,
         );
       if (!nut?.before) lay();
       drawBuiltArm(c, { ...bent, ...built });

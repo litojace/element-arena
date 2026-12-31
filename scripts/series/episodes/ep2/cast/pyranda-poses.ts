@@ -3,6 +3,7 @@
  * anything moves. It is afraid all the way and does it anyway: ears down, small
  * in its shoulders, its tail low; only for the throw and the catch is it big.
  */
+import { AS_IN_THE_BAG } from "./held-nut";
 import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { TAILS, tailOf } from "../../../engine/tail-poses";
@@ -20,7 +21,7 @@ const small = (s: MoveStage) => {
   s.p.head.y += 2;
 };
 /** One from the bag, in a closed paw. */
-export const ONE_NUT = { big: 1, sunk: 0.42 } as const;
+export const ONE_NUT = { big: AS_IN_THE_BAG, sunk: 0.42 } as const;
 /** From the side, both paws on what it holds to its chest. */
 const TO_ITS_CHEST = {
   far: { upper: 34, fore: 104 },

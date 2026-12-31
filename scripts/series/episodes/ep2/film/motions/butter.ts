@@ -1,11 +1,14 @@
 /** Where the butter went, and who asked for a box: shots 44 to 55. */
 import { arm, both, FRONT, SIDE, turning } from "../../../../engine/arm-poses";
+import type { ArmPose } from "../../../../engine/arms";
 import { between } from "../../../../engine/skeleton";
 import { tailBetween } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { pawsRise } from "../../cast/box-on-paws";
+import { fromItsFeet, pawAt, spotOf } from "../../cast/paw-onto";
+import { gripLying } from "../../cast/spoon-lying";
 import { bows, tilts } from "../../cast/leaning";
 import { CINDRAKE_LINES, SHRUNK, SPOON_HANGS } from "../../cast/cindrake-poses";
 import { poseIn } from "../../cast/line-pose";
@@ -21,10 +24,14 @@ import {
 import { bagStays } from "../../shots/bag-stays";
 import {
   ASKS_FROM,
+  AS_IT_LIES,
   BY_THE_CAKE,
   HOPS_DOWN,
   IS_PROUD_FROM,
+  SPOON_BY_THE_CAKE,
+  shadowUnderTheSpoon,
   spoonLies,
+  TAKES_IT_FROM,
 } from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import { CM } from "../../kitchen/surfaces";
@@ -82,12 +89,46 @@ const PATS = [1.3, 1.95] as const,
   COMES_FROM = ASKS_FROM.y + 1;
 /** Down off the bench's end, feet first, and it looks at the box: oh. */
 /** First it takes its spoon along: a hop to it, down, and it has it. */
-const TAKES = { hops: 0.4, there: 0.66, from: 0.74, has: 1 } as const,
+const TAKES = {
+    ...{ hops: 0.4, there: 0.66, from: 0.72, on: 0.94, has: 1 },
+    /** Up with it, and it hangs from the paw. */
+    up: 1.24,
+  } as const,
   DOWN_TO_IT = { upper: 20, fore: 4 },
   HANGS_FROM = {
     paw: { upper: 34, fore: 44 },
     spoon: { arm: "armL", turn: -150 },
   } as const;
+/** Where its spoon's grip lies, from its feet. */
+const THE_GRIP = fromItsFeet(
+  TAKES_IT_FROM,
+  HOPS_DOWN.from,
+  gripLying(SPOON_BY_THE_CAKE, -1),
+);
+/** The spoon it reaches for: still on the marble, under its paw, and from
+ *  `TAKES.has` in it. */
+const itsSpoon = (t: number) =>
+  t < TAKES.has
+    ? { ...HANGS_FROM.spoon, ...AS_IT_LIES, lies: spotOf(THE_GRIP) }
+    : {
+        ...HANGS_FROM.spoon,
+        turn: mix(
+          AS_IT_LIES.turn,
+          HANGS_FROM.spoon.turn,
+          ease(t, TAKES.has, HOP.from),
+        ),
+        // (It lay with its open side up.)
+        roll: AS_IT_LIES.roll * (1 - ease(t, TAKES.has, TAKES.has + 0.2)),
+      };
+/** Its paw goes down onto the handle, closes, and only then comes up with it. */
+const ontoTheHandle = (pose: ArmPose, t: number) =>
+  pose.arm === HANGS_FROM.spoon.arm
+    ? pawAt(
+        pose,
+        THE_GRIP,
+        ease(t, TAKES.from, TAKES.on) * (1 - ease(t, TAKES.has, TAKES.up)),
+      )
+    : pose;
 /** Still proud of its cake, until it notices who is there. */
 const NOTICES = 0.6;
 const HOP = { from: 1.3, lands: 1.64, high: 0.16, sees: 2.75, blinks: 3.1 };
@@ -109,7 +150,7 @@ const freeArms = (t: number) =>
       { at: TAKES.has, arms: both(HANGS_FROM.paw, offItsHip(t)), over: 0.24 },
     ],
     t,
-  );
+  ).map((pose) => ontoTheHandle(pose, t));
 function hopsDown(t: number): Partial<Actor> {
   const { from: by, to } = HOPS_DOWN,
     near = clamp((t - TAKES.hops) / (TAKES.there - TAKES.hops)),
@@ -124,7 +165,7 @@ function hopsDown(t: number): Partial<Actor> {
       bump(t, HOP.lands, HOP.lands + 0.26) +
       0.6 * bump(t, TAKES.there, TAKES.there + 0.16),
     stoops =
-      ease(t, TAKES.from, TAKES.has - 0.04) *
+      ease(t, TAKES.from - 0.04, TAKES.on) *
       (1 - ease(t, TAKES.has + 0.02, HOP.from - 0.04));
   return {
     at: {
@@ -138,21 +179,11 @@ function hopsDown(t: number): Partial<Actor> {
     ...(t < NOTICES ? { mood: "happy", gaze: undefined, mouth: "own" } : {}),
     ...(t < HOP.sees ? {} : { mood: "surprised", gaze: "down-left" }),
     arms: freeArms(t),
-    ...(t >= TAKES.has
-      ? {
-          // (Up off the marble as it lay there.)
-          spoon: {
-            ...HANGS_FROM.spoon,
-            turn: mix(-96, HANGS_FROM.spoon.turn, ease(t, TAKES.has, HOP.from)),
-            // (It lay with its open side up.)
-            roll: 80 * (1 - ease(t, TAKES.has, TAKES.has + 0.2)),
-          },
-        }
-      : {}),
+    ...(t >= TAKES.from ? { spoon: itsSpoon(t) } : {}),
     act(s) {
       s.squash(
-        1 + 0.05 * gives + 0.13 * stoops,
-        1 - 0.09 * gives - 0.23 * stoops,
+        1 + 0.05 * gives + 0.2 * stoops,
+        1 - 0.09 * gives - 0.36 * stoops,
       );
       tilts(s, -7 * stoops);
       s.shut(winksAt(t, [NOTICES, HOP.blinks]));
@@ -229,7 +260,12 @@ const patsItself: Motion = {
     things: [
       ...bagStays(ready),
       ready.nutOnCake(),
-      ...(t < TAKES.has ? [spoonLies(ready)] : []),
+      // (Its shadow goes as it comes off the marble.)
+      ...(t < TAKES.from
+        ? [spoonLies(ready)]
+        : t < TAKES.up
+          ? [shadowUnderTheSpoon(ready, ease(t, TAKES.has, TAKES.up))]
+          : []),
     ],
   }),
   faces: {
