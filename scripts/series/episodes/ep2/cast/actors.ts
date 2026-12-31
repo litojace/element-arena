@@ -556,6 +556,7 @@ export async function createActors(
           ...{ own: 1, moves: true },
         });
         const figureInRoom: InRoom = {
+          whose: it.id,
           ...{ at: shadowOf(it), shadow: SHADOW },
           throws: flies,
           lights: shines(it)
@@ -582,7 +583,9 @@ export async function createActors(
           ],
         };
         return [
-          ...(box && !box.onHead ? [shadowOfBox(it.at, box)] : []),
+          ...(box && !box.onHead
+            ? [{ ...shadowOfBox(it.at, box), whose: `${it.id}'s box` }]
+            : []),
           ...lying,
           figureInRoom,
           // (Farther off than who lays the white: its eyes are before that.)

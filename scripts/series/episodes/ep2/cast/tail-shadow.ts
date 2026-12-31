@@ -28,6 +28,7 @@ export function shadowOfTail(studio: Studio, p: Placed, at: Place): InRoom[] {
     wide = ((lies.long * BODY_ART_IN_RIG) / RIG_TALL) * CM + PAST;
   return [
     {
+      whose: `${p.id}'s tail`,
       ...{ at, shadow: [wide, DEEP] as const },
       shadowAt: ({ looks }) =>
         looks === "wall"

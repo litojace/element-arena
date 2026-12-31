@@ -74,6 +74,7 @@ export function shadowAtTheEdge(
   lens: Lens,
   at: Place,
   size: readonly [wide: number, deep: number],
+  dark = 1,
 ): Surface[] | undefined {
   // (Its sides are the room's, not the picture's: `wide` along the bench.)
   const [wide, deep] = size.map((it) => it / CM),
@@ -82,7 +83,7 @@ export function shadowAtTheEdge(
         ? { across: wide, deep }
         : { across: deep, deep: wide };
   if (pastTheBench(at, lens.looks, seen) <= 0) return undefined;
-  const whole = { on: "bench", at, dark: 1, wide: 1, core: 1 } as const;
+  const whole = { on: "bench", at, dark, wide: 1, core: 1 } as const;
   return [onSurface(lens, whole, size)];
 }
 /** Of one whose feet are at `foot`; undefined for who stands. */

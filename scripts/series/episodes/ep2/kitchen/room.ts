@@ -324,9 +324,13 @@ function paintRoomSurfaces(look: KitchenLook) {
 
 /** Someone in the kitchen: where its feet are, and its picture there. */
 export interface InRoom {
+  /** Its name, for the checks: "voltkit's tail". */
+  whose?: string;
   at: Place;
   /** How wide and deep its shadow is, in cm. */
   shadow: readonly [wide: number, deep: number];
+  /** How dark that is, against one right under who stands: 0 to 1. */
+  dark?: number;
   /** Where that lies, if not right under it; or how the view has it. */
   shadowAt?: Place | ((lens: Lens) => Place);
   /** In the air: its own shadow on what is below, in place of the round one. */
@@ -559,11 +563,16 @@ export async function paintKitchen(look = SWEET) {
   }
   const shadowPlace = (lens: Lens, { at, shadowAt = at }: InRoom) =>
     typeof shadowAt === "function" ? shadowAt(lens) : shadowAt;
+  const shadowsOf = (lens: Lens, it: InRoom): readonly Surface[] =>
+    it.throws?.(lens) ??
+    shadowAtTheEdge(lens, shadowPlace(lens, it), it.shadow, it.dark) ?? [
+      {
+        ...shadowUnder(shadowPlace(lens, it), ...it.shadow),
+        opaque: it.dark ?? 1,
+      },
+    ];
   const standsThere = (lens: Lens, it: InRoom) => [
-    ...(it.throws?.(lens) ??
-      shadowAtTheEdge(lens, shadowPlace(lens, it), it.shadow) ?? [
-        shadowUnder(shadowPlace(lens, it), ...it.shadow),
-      ]),
+    ...shadowsOf(lens, it),
     ...it.surfaces(lens),
   ];
   const withSack = (goods: Goods, sack?: SackState): Goods =>
@@ -628,6 +637,8 @@ export async function paintKitchen(look = SWEET) {
         ],
       }));
   return {
+    /** What one of the cast darkens under it. */
+    shadowsOf,
     /** Everything and everyone, from back to front. */
     surfaces: (
       lens: Lens,

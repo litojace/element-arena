@@ -20,8 +20,9 @@ import { createHeelRidge } from "../kitchen/heel-ridge";
 import { createPushTrack } from "../kitchen/push-track";
 import { createPoof } from "../kitchen/poof";
 import { once } from "../once";
-import { createKitchenStage } from "../kitchen-stage";
+import { createKitchenStage, type Shown } from "../kitchen-stage";
 import type { Clip, Ready } from "./clip";
+import { namedAsMade } from "./named-as-made";
 
 /** Shadows laid over shadows round it down a little. */
 const SOLID = 250;
@@ -59,19 +60,23 @@ const theThings = once(async () => ({
 export async function openScene(fonts: FontUrls, clip: Clip) {
   const stage = await createKitchenStage(fonts, clip.cast, clip.faces),
     { actors } = stage,
-    ready: Ready = {
+    ready = namedAsMade<Ready>({
       box: (number, at, stands = 0) =>
         boxAlone(actors.studio, actors.boxOf(number), at, stands),
       tumblingBox: (at, turned) =>
         boxInTheAir(actors.studio, actors.boxOf(9), at, turned),
       ...(await theThings()),
-    };
+    });
   let last: number | undefined,
     scarfAt = 0;
   const { tails } = actors.studio,
     { goneBefore = 0 } = clip;
-  /** The room and who is in it at `t`, one frame after the other. */
-  function stands(t: number) {
+  /** What `stage` makes of the room and who is in it at `t`, one frame after
+   *  the other. */
+  function stands<Made>(
+    t: number,
+    make: (shown: Shown, since: number) => Made,
+  ): { made: Made; shown: Shown } {
     const shown = clip.shows(t, ready);
     // (Come to rest in its first pose; after a cut, in the new one.)
     const cut = clip.cuts?.some((at) => (last ?? 0) < at && at <= t);
@@ -80,20 +85,27 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     last = t;
     actors.studio.now = goneBefore + t;
     tails!.drawn.length = 0;
-    const picture = stage.picture(shown, since, goneBefore + t);
+    const made = make(shown, since);
     actors.goesOn(since);
-    return { ...picture, shown };
+    return { made, shown };
   }
+  const picture = (t: number) => (shown: Shown, since: number) =>
+    stage.picture(shown, since, goneBefore + t);
   return {
     ...{ seconds: clip.seconds, studio: actors.studio },
     /** Where its figures' lines are at `t`. */
     lines(t: number) {
-      const { shown } = stands(t);
+      const { shown } = stands(t, picture(t));
       return actors.linesOf(shown.actors, shown.lens);
     },
+    /** Every shadow in the picture at `t`. */
+    shadows: (t: number) => stands(t, stage.shadows).made,
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
-      const { canvas, c, shown } = stands(t);
+      const {
+        made: { canvas, c },
+        shown,
+      } = stands(t, picture(t));
       clip.over?.(c, t, ready, shown);
       drawCaptions(c, t, clip.words ?? []);
       const measures = t >= scarfAt - 1e-6;

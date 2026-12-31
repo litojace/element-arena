@@ -18,6 +18,7 @@ import {
   type InRoom,
   type SackState,
 } from "./kitchen/room";
+import { shadowsSeen, type SeenShadow } from "./kitchen/shadows-seen";
 import { createSurfaces } from "./kitchen/surfaces";
 import { once } from "./once";
 
@@ -55,27 +56,33 @@ export async function createKitchenStage(
   await loadFonts(fonts);
   const actors = await createActors(cast, faces),
     { kitchen, surfaces, lighting } = await theRoom();
+  /** Everybody and everything the shot has in the room, each with its shadow. */
+  const inRoomOf = (
+    { lens, actors: seen, things = [], dusted = 0 }: Shown,
+    since: number,
+  ) => [...things, ...actors.stand(seen.map(underDust(dusted)), since, lens)];
   return {
     actors,
+    /** Every shadow in the picture, without painting that. */
+    shadows(shown: Shown, since = 0): SeenShadow[] {
+      const { lens } = shown;
+      return inRoomOf(shown, since).flatMap((it) =>
+        shadowsSeen(it.whose ?? "a thing", kitchen.shadowsOf(lens, it)),
+      );
+    },
     /** `since` seconds after the cast last settled, `t` into the shot. */
-    picture(
-      {
+    picture(shown: Shown, since = 0, t = 0) {
+      const {
         lens,
         evening: lit,
         actors: seen,
-        things = [],
+        things: _,
         dusted = 0,
         ...room
-      }: Shown,
-      since = 0,
-      t = 0,
-    ) {
+      } = shown;
       const evening = { ...lit, fire: lit.fire * breathes(t) },
         { canvas, c } = newCanvas(FRAME.width, FRAME.height),
-        inRoom = [
-          ...things,
-          ...actors.stand(seen.map(underDust(dusted)), since, lens),
-        ];
+        inRoom = inRoomOf(shown, since);
       surfaces.lay(
         c,
         lens,

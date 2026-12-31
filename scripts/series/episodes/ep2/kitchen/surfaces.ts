@@ -21,6 +21,8 @@ export interface Surface {
   corners: Corners;
   /** It shines by itself, this much: fire, panes, a lit lampshade. */
   own?: number;
+  /** How much of it hides what is behind it; all of it if not told. */
+  opaque?: number;
   /** This share of the shade it stands in is kept off it, 0 to 1, as long as
    *  the lamps are on: at least as lit as `by`. */
   spared?: { share: number; by: Light };
@@ -133,7 +135,7 @@ const SHADERS = {
   // softly, so that two lamps on one spot never burn a hole in it.
   color: `precision highp float; varying vec2 on; varying vec3 here;
     uniform sampler2D art; uniform vec3 normal; uniform vec3 dusk;
-    uniform float own; uniform float spared; uniform vec3 spares; uniform int count;
+    uniform float own; uniform float opaque; uniform float spared; uniform vec3 spares; uniform int count;
     uniform vec4 at[${MOST_LIGHTS}]; uniform vec4 color[${MOST_LIGHTS}];
     void main(){
       vec4 paint = texture2D(art, on);
@@ -150,7 +152,7 @@ const SHADERS = {
       light = max(light, vec3(own));
       light = mix(light, max(light, spares), spared);
       light = light / pow(1.0 + pow(light / 1.12, vec3(4.0)), vec3(0.25));
-      gl_FragColor = vec4(min(paint.rgb * light, paint.aaa), paint.a);
+      gl_FragColor = vec4(min(paint.rgb * light, paint.aaa), paint.a) * opaque;
     }`,
 };
 /** Nothing nearer than this is drawn, in units. */
@@ -206,6 +208,7 @@ export function createSurfaces() {
     ...{ normal: uniform("normal"), dusk: uniform("dusk") },
     ...{
       own: uniform("own"),
+      opaque: uniform("opaque"),
       spared: uniform("spared"),
       spares: uniform("spares"),
       count: uniform("count"),
@@ -271,8 +274,9 @@ export function createSurfaces() {
       light(lit);
       gl.clear(gl.COLOR_BUFFER_BIT);
       for (const surface of surfaces) {
-        const { corners, own = 0, spared } = surface;
+        const { corners, own = 0, opaque = 1, spared } = surface;
         gl.uniform1f(asks.own, own);
+        gl.uniform1f(asks.opaque, opaque);
         gl.uniform1f(asks.spared, (spared?.share ?? 0) * lit.bright);
         gl.uniform3fv(asks.spares, spared?.by ?? ON_THE_BENCH);
         gl.uniform3fv(asks.normal, towardEye(corners, lens.eye));
