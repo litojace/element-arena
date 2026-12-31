@@ -8,7 +8,7 @@ import type { Spot } from "../../app-store/preview/battle-sim";
 import type { Shot } from "../../app-store/preview/director";
 import { ROOM, holds } from "../../pvp-video/moments/portrait";
 import { FPS, PICTURE } from "./plan";
-import type { Reel } from "./reel";
+import type { Lean, Reel } from "./reel";
 
 /** The middle of the part they stay in, px down, unless the Reel says. */
 const FREE_MIDDLE = 1040;
@@ -154,7 +154,7 @@ export function underEndCard(shots: Shot[], card: number, whole: number) {
  * further up, which lets the fighters down, from frame `from` to `to`. */
 export function leaning(
   shots: Shot[],
-  { from, to, px = 0, down = 0 }: NonNullable<Reel["lean"]>,
+  { from, to, px = 0, down = 0 }: Lean,
   whole: number,
 ) {
   const n = LEANS * FPS;

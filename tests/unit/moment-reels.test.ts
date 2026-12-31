@@ -221,7 +221,9 @@ describe("the client's patches for a film", () => {
   const served = async (file: string) =>
     (await transformWithEsbuild(readFileSync(file, "utf8"), file)).code;
   it("find their line in the client", async () => {
-    const patches = filmPatches({ without: ["combo", "ultimate's name"] });
+    const patches = filmPatches({
+      without: ["combo", "ultimate's name", "pound"],
+    });
     for (const [file, edits] of Object.entries(patches)) {
       const code = await served(`apps/client/src/${file}`);
       for (const [from, , what] of edits)

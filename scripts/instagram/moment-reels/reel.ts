@@ -74,8 +74,11 @@ export type Voice = {
   lines: { text: string; take: [from: number, to: number]; at: number }[];
 };
 
-/** Words the game shows over a fight: "TIMELOCKED COMBO!", "CHESTNUT STORM". */
-export type GameWords = "combo" | "ultimate's name";
+/** Words the game shows over a fight: "TIMELOCKED COMBO!", "CHESTNUT STORM",
+ * "POUND!". */
+export type GameWords = "combo" | "ultimate's name" | "pound";
+
+export type Lean = { from: number; to: number; px?: number; down?: number };
 
 export type Reel = {
   take: Take;
@@ -103,7 +106,7 @@ export type Reel = {
   /** Between two ticks the camera looks this far right (px; left below 0), so
    * the game's own words beside a fighter are whole, or has the fighters this
    * much lower, clear of the words above one that jumps. */
-  lean?: { from: number; to: number; px?: number; down?: number };
+  leans?: Lean[];
   voice?: Voice;
   /** The song (songs.ts): its bar `bar` (from 0) opens on the round's tick
    * `on`, the knockout. No two Reels in a row share a song. */

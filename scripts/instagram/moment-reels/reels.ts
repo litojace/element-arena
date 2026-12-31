@@ -35,7 +35,13 @@ export const REELS: Record<string, Reel> = {
     endCard: 20.3,
     // The swap, and the moment its hammer and numbers are gone.
     punches: [396, 420],
-    without: ["combo"],
+    // "POUND!" would slide out of the picture's right side.
+    without: ["combo", "pound"],
+    // The rabbit's name clear of the question; the sloth's sprout of the badge.
+    leans: [
+      { from: 378, to: 390, down: 75 },
+      { from: 484, to: 595, down: 45 },
+    ],
     camera: { wide: 330, close: 270 },
     voice: {
       take: "hank-sloth",
@@ -138,7 +144,7 @@ export const REELS: Record<string, Reel> = {
     counter: { label: "Goodbyes", ticks: [215, 507] },
     punches: [215, 507],
     // The lemur jumps (149 to 169) right under the first line.
-    lean: { from: 140, to: 176, down: 95 },
+    leans: [{ from: 140, to: 176, down: 95 }],
     logoUntil: 1.4,
     logoSide: "right",
     without: ["ultimate's name"],

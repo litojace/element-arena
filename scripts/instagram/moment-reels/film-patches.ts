@@ -34,6 +34,11 @@ const WORDS = {
     "",
     "an ultimate's name",
   ],
+  pound: [
+    'if (event.kind === "burst" && event.step && event.step > 1)',
+    "if (false)",
+    "the pound's words",
+  ],
 } satisfies Record<GameWords, Patches[string][number]>;
 
 export const filmPatches = ({
