@@ -542,6 +542,14 @@ root at 3x: it grows out of the body's outer corner, never out of the neck.
   arm does not reach. An arm that comes toward us looks shorter (`TOWARD_US` in
   `engine/arms.ts`), never longer.
 
+### Ears from the side (31 Dec, every episode)
+
+An ear that lies back folds about its own root, which stays on the skull
+(owner, 31 Dec: turned as one layer, Pyranda's near ear showed its cut end in the
+air). `engine/side-ears.ts` does it for whatever turns `ears.rotation` on a film
+rig; `engine/ear-roots.ts` tells of any ear or horn off its head, in every take
+of episode 2 and in its `check-ears.mts`.
+
 ### Tails (28 Dec, every episode)
 
 A tail is flexible (owner, 28 Dec): it moves a little, and each action bends it
@@ -558,6 +566,13 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
 - **On things:** it lies along the ground by itself, with its contact shadow.
   Past `edge` it hangs. Round a box, a cake or a friend, bend it yourself and
   give `tailFaults` the thing.
+- **Its contact shadow never blinks** (owner, 31 Dec: a dark dot was there for
+  three pictures while Voltkit's tail brushed the floor). It grows with how much
+  of the tail touches and comes and goes over 0.2 s, never by a yes or no:
+  `episodes/ep2/cast/tail-lies.ts` and `tail-shadow.ts`; what appears or goes at
+  once is found by `continuity/shadow-pops.ts` (episode 2 asks it in
+  `check-footing.mts`, for tails, figures and things). An episode that draws
+  tail shadows takes these three, not a copy.
 - **Late:** `following(told, t)` lets it come after the body, the tip last, three
   frames behind. `swaying` is its slow sway at rest.
 - **As thick as the game draws it**, at the root too, from every side (owner,

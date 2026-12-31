@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   addLock,
+  keepsShot,
   lockFaults,
   planStamp,
   readLocks,
@@ -51,6 +52,15 @@ describe("a locked scene", () => {
     expect(() => addLock(file, folder, 3, "today")).toThrow();
     addLock(file, folder, 3, YES);
     expect(() => addLock(file, folder, 3, YES)).toThrow(/already/);
+  });
+  it("keeps every shot of it, but for those that are opened again", () => {
+    addLock(file, folder, 3, YES);
+    const [lock] = readLocks(file);
+    expect(keepsShot([lock], 3, 16)).toBe(true);
+    expect(keepsShot([lock], 4, 21)).toBe(false);
+    const opened = [{ ...lock, opened: [16] }];
+    expect(keepsShot(opened, 3, 16)).toBe(false);
+    expect(keepsShot(opened, 3, 17)).toBe(true);
   });
   it("waits for the owner without a day, and takes the yes for that video only", () => {
     addLock(file, folder, 3);

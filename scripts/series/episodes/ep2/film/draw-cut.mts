@@ -4,7 +4,8 @@
  * or with --scene N the shots of one scene (plan/scenes.ts). Every shot's
  * frames stay in <work folder>/shot-NN; shots that are named are drawn again,
  * and of a scene or the whole film those that aren't all there or that other
- * code drew. A locked scene (locked-scenes.json) is never drawn. Then all that
+ * code drew. A locked scene (locked-scenes.json) is never drawn, but
+ * for the shots its lock names as `opened`. Then all that
  * is there of the film is <work folder>/cut.mp4. For a try, `--span a-b` draws
  * only those seconds of each shot, joined to nothing.
  */
@@ -14,6 +15,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { openStamps } from "../../../frame-stamps";
 import { FONT_URLS } from "../../../open-film";
+import { keepsShot } from "../../../scene-locks";
 import { againIfHung, inTime, tidied } from "../../../hung-pages";
 import { moduleUrl, ROOT, withFilmPage, withServer } from "../../../page";
 import { sceneOf, theScene } from "../plan/scenes";
@@ -61,8 +63,9 @@ const drawnOf = (shot: TimedShot) =>
     const t = frame / fps - shot.at;
     return t >= spanFrom - 0.001 && t <= spanTo + 0.001;
   });
-const locked = new Set(locksIn(ROOT).map(({ scene }) => scene)),
-  isLocked = ({ number }: TimedShot) => locked.has(sceneOf(number).number);
+const locks = locksIn(ROOT),
+  isLocked = ({ number }: TimedShot) =>
+    keepsShot(locks, sceneOf(number).number, number);
 
 /** What is to be drawn. */
 function askedFor() {

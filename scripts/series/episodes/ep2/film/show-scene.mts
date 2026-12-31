@@ -5,6 +5,9 @@
  *   npx tsx scripts/series/episodes/ep2/film/show-scene.mts <scene> <work folder> <vault> [clip]
  * With the small clip the owner saw, the frames may be of older code: they have
  * to be that clip's pictures, and the commit told is the one that added it.
+ * Shots its lock names as `opened` are new, by this code; the clip is then the
+ * locked video, and the vault another folder: that video stays the scene until
+ * the owner's yes.
  * The vault is a checkout of the branch the locked videos are kept on.
  */
 import { execFileSync } from "node:child_process";
@@ -12,13 +15,13 @@ import { resolve } from "node:path";
 import { FPS } from "../../../engine/scene";
 import { openStamps } from "../../../frame-stamps";
 import { ROOT } from "../../../page";
-import { writeShown } from "../../../scene-locks";
+import { keepsShot, writeShown } from "../../../scene-locks";
 import { theScene } from "../plan/scenes";
 import { labelOf } from "../plan/shots";
 import { countOf, frameList, framesOf, isThere } from "./frame-files";
 import { filmStamp } from "./film-stamp";
 import { samePictures } from "./same-pictures";
-import { planOf } from "./scene-lock";
+import { locksIn, planOf } from "./scene-lock";
 import { sceneVideo } from "./scene-video";
 
 const [number, folder, vault, clip] = process.argv.slice(2);
@@ -31,27 +34,48 @@ if (git("status", "--porcelain", "scripts/series"))
   throw new Error("Commit the code first: the scene names it");
 const code = filmStamp(ROOT, FPS),
   stamps = openStamps(work),
-  frames = countOf(scene.shots, FPS);
+  frames = countOf(scene.shots, FPS),
+  locks = locksIn(ROOT),
+  opened = locks.find((it) => it.scene === scene.number)?.opened ?? [],
+  /** Those that have to be the clip's pictures. */
+  isKept = (shot: number) =>
+    Boolean(clip) && (!opened.length || keepsShot(locks, scene.number, shot));
+if (opened.length && !clip)
+  throw new Error("Say the locked video: the other shots stay as they are");
 for (const shot of scene.shots) {
   const label = labelOf(shot.number);
   if (!isThere(work, shot, FPS))
     throw new Error(`Shot ${label} is not whole in ${work}`);
-  if (!clip && framesOf(shot, FPS).some((it) => !stamps.isBy(it, code)))
+  if (
+    !isKept(shot.number) &&
+    framesOf(shot, FPS).some((it) => !stamps.isBy(it, code))
+  )
     throw new Error(`Shot ${label} was filmed by other code: film it again`);
 }
 const list = frameList(scene.shots.map((shot) => ({ shot, work, fps: FPS })));
-if (clip)
-  console.log(
-    `As in ${clip}: at most ${samePictures(list, frames, resolve(clip))} of 255 apart`,
-  );
+let first = 0;
+for (const shot of scene.shots) {
+  const count = countOf([shot], FPS);
+  if (clip && isKept(shot.number))
+    console.log(
+      `${labelOf(shot.number)} as in ${clip}: at most ${samePictures(
+        frameList([{ shot, work, fps: FPS }]),
+        count,
+        resolve(clip),
+        { first, all: frames },
+      )} of 255 apart`,
+    );
+  first += count;
+}
 const video = `scene-${String(scene.number).padStart(2, "0")}.mp4`;
 sceneVideo(list, frames, resolve(vault, video));
 writeShown(resolve(vault), {
   ...{
     scene: scene.number,
-    commit: clip
-      ? git("log", "-1", "--format=%H", "--", resolve(clip))
-      : git("rev-parse", "HEAD"),
+    commit:
+      clip && !opened.length
+        ? git("log", "-1", "--format=%H", "--", resolve(clip))
+        : git("rev-parse", "HEAD"),
   },
   ...{ video, frames, plan: planOf(scene) },
 });

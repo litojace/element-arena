@@ -40,28 +40,34 @@ again.
 Hours before 30 December were not kept for each scene; since then they are
 estimates, since scenes are filmed side by side. A round is one time a
 scene is shown for a yes. "Waits": the lead and the council passed it, the
-owner has not answered yet; it has no "yes" in `locked-scenes.json`.
+owner has not answered yet; it has no "yes" in `locked-scenes.json`. "Again":
+it is filmed once more before it is shown.
 
 | Scene | Shots  | State  | Hours | Rounds | Yes    |
 | ----- | ------ | ------ | ----- | ------ | ------ |
 | 1     | 1–7    | locked | 1.8   | 3      | 30 Dec |
-| 2     | 8–14   | waits  | 5     | 4      |        |
-| 3     | 15–20  | waits  | 1.9   | 3      |        |
-| 4     | 21–26  | waits  | 4.7   | 5      |        |
-| 5     | 27–31  | waits  | 3.8   | 4      |        |
-| 6     | 32–39  | waits  | 3.8   | 5      |        |
+| 2     | 8–14   | again  | 5     | 4      |        |
+| 3     | 15–20  | again  | 1.9   | 3      |        |
+| 4     | 21–26  | again  | 4.7   | 5      |        |
+| 5     | 27–31  | again  | 3.8   | 4      |        |
+| 6     | 32–39  | again  | 3.8   | 5      |        |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked | 4.3   | 4      | 30 Dec |
 | 10    | 53–57  | waits  | 4.5   | 6      |        |
-| 11    | 58–62  | waits  | 3.5   | 4      |        |
+| 11    | 58–62  | again  | 3.5   | 4      |        |
 | 12    | 63–64  | waits  | 2.7   | 5      |        |
 
-What comes next (30 December, 10:45 PM): scenes 2 to 6 have the new spoon, the
-one nut size and the shadows of things in the air. Their first yes was for the
-old spoon, so they wait for the owner again, as do 10 (round 6), 11 (round 4)
-and 12 (round 5). The hours of 2 to 6 count this refilm as
-one more round, about 4.5 hours for the five. With each yes: `lock-scene.mts <scene> <vault> <day>`.
+What comes next (31 December, 4 AM): scene 2 (a dark dot under Voltkit's tail)
+and 11 (Pyranda's ears) were not approved, and Cindrake's tail end, where it
+lies low, is mended in the shared art by the episode 1 session. When that commit
+is in: film 11, 2, 3, 4, 5, 6 and shot 52 of scene 9 once
+(`draw-cut.mts <folder> --fps 30 --pages 1 <shots>`), compare them with the
+vault's round, look at heads and tails at 3x, run the checks, then the council,
+then the lead. Scene 9's lock names 52 as `opened`: its new video is made with
+`show-scene.mts 9 <folder> <another folder> <vault>/scene-09.mp4`, and the
+locked one stays the scene until the owner's yes. With each yes:
+`lock-scene.mts <scene> <vault> <day>`.
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that

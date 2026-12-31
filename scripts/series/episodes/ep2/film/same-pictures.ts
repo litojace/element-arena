@@ -16,8 +16,14 @@ const CLIP = "720:-2",
 const differs = /YMAX=([\d.]+)/g;
 
 /** `frames` as `frameList` tells them. Throws at a picture that differs, and
- *  says how much the worst one does. */
-export function samePictures(frames: string, count: number, clip: string) {
+ *  says how much the worst one does. The clip is of `all` pictures; these
+ *  begin at its `first`. */
+export function samePictures(
+  frames: string,
+  count: number,
+  clip: string,
+  { first = 0, all: inClip = count } = {},
+) {
   const folder = mkdtempSync(join(tmpdir(), "same-pictures-")),
     list = join(folder, "frames.txt");
   writeFileSync(list, frames);
@@ -27,7 +33,7 @@ export function samePictures(frames: string, count: number, clip: string) {
       ...["-v", "error", "-f", "concat", "-safe", "0", "-i", list, "-i", clip],
       "-filter_complex",
       `[0:v]scale=${CLIP}:flags=lanczos:in_range=full:out_range=tv,format=yuv420p,${eachOnce(FPS)}[ours];` +
-        `[1:v]${eachOnce(FPS)}[seen];` +
+        `[1:v]scale=${CLIP}:flags=lanczos,${eachOnce(FPS)},trim=start_frame=${first},setpts=PTS-STARTPTS[seen];` +
         `[ours][seen]blend=all_mode=difference:eof_action=endall,format=gray,scale=${SQUARES}:flags=area,` +
         "signalstats,metadata=print:key=lavfi.signalstats.YMAX:file=-",
       ...["-r", String(FPS), "-f", "null", "-"],
@@ -42,12 +48,12 @@ export function samePictures(frames: string, count: number, clip: string) {
         ...["-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", clip],
       ]),
     );
-  if (all.length !== count || seen !== count)
-    throw new Error(`${clip} has ${seen} pictures, the scene ${count}`);
+  if (all.length !== count || seen !== inClip)
+    throw new Error(`${clip} has ${seen} pictures, the scene ${inClip}`);
   const worst = Math.max(...all);
   if (worst > PACKING)
     throw new Error(
-      `Picture ${all.findIndex((it) => it > PACKING)} is not the one in ${clip}: ${worst} of 255 apart at the worst`,
+      `Picture ${first + all.findIndex((it) => it > PACKING)} is not the one in ${clip}: ${worst} of 255 apart at the worst`,
     );
   return worst;
 }

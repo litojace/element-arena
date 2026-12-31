@@ -24,7 +24,18 @@ export interface SceneLock extends ShownScene {
   /** The day of the owner's yes, as 2026-12-30. Without it the scene has
    *  passed the lead and the council, and waits for the owner. */
   yes?: string;
+  /** Shots of it that may be filmed again: the video stays the scene until the
+   *  owner says yes to the one with the new shots. */
+  opened?: readonly number[];
 }
+
+/** Whether a lock keeps a shot of a scene from being filmed. */
+export const keepsShot = (
+  locks: readonly SceneLock[],
+  scene: number,
+  shot: number,
+) =>
+  locks.some((it) => it.scene === scene && !(it.opened ?? []).includes(shot));
 
 const sha256 = (it: string | Buffer) =>
   createHash("sha256").update(it).digest("hex");
