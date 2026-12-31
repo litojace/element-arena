@@ -22,6 +22,7 @@ import { waterTank } from "./things/water-tank";
 import { knitHat, knitHatWorn } from "./things/knit-hat";
 import { nutBag } from "./things/nut-bag";
 import { duckCap, duckCapWorn } from "./things/duck-cap";
+import { loneDoor } from "./things/lone-door";
 import { iceBlock } from "./things/ice-block";
 import { sandwich } from "./things/sandwich";
 import { goggles } from "./things/goggles";
@@ -54,6 +55,9 @@ export const THINGS = {
   // (Worn: 0 is the middle of the skull, things/head.ts.)
   ...{ "duck-cap": duckCap, "leaf-cap": leafCap },
   ...{ "duck-cap-worn": duckCapWorn(), "leaf-cap-worn": leafCapWorn() },
+  "lone-door-shut": loneDoor(),
+  "lone-door-ajar": loneDoor({ open: 0.45 }),
+  "lone-door-open": loneDoor({ open: 1, swings: 14 }),
   ...{ "ice-block": iceBlock(), "ice-block-wet": iceBlock(1) },
   ...{ sandwich: sandwich(), "sandwich-two-bites": sandwich(2) },
   ...{ "knit-hat": knitHat(), "knit-hat-worn": knitHatWorn() },

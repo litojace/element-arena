@@ -181,16 +181,15 @@ export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
     const isOn = (it: number) => !mark.on || pieces[it].name === mark.on;
     layMark(color, seen, mark, isOn, size, view);
   }
-  const { round, inside, under, insideFrom } = linesOf(
+  const { round, inside, under, insideOf, roundOf } = linesOf(
       seen,
       pieces.map(({ name, body }) => body ?? name),
       pieces.map(({ fluffy }) => fluffy ?? false),
+      pieces.map((it) => Boolean(it.pen)),
     ),
     pen = rgb(ink.color),
     pens = pieces.map((it) => (it.pen ? rgb(it.pen) : undefined)),
-    /** A line within the thing is the nearer of its two sides'. */
-    penAt = (n: number) =>
-      insideFrom[n] < 0 ? undefined : pens[insideFrom[n]],
+    penOf = (it: number) => (it < 0 ? undefined : pens[it]) ?? pen,
     halfOf = (wide: number) => (wide * size * seen.fine) / 2,
     [outer, inner] = [halfOf(ink.wide), halfOf(ink.inner ?? ink.wide)];
   const wide = Math.floor(seen.wide / FINER),
@@ -214,12 +213,13 @@ export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
               ),
           solid = there ? 1 : lines;
         const around = clamp(outer - round[n] + 0.5),
-          line = (around < lines && penAt(n)) || pen,
+          /** Within the thing it is the nearer of its two sides'. */
+          line = penOf(around < lines ? insideOf[n] : roundOf[n]),
           pane = glass[4 * n + 3],
           whole = pane + solid * (1 - pane);
         if (!whole) continue;
         for (const c of [0, 1, 2]) {
-          const own = there ? color[3 * n + c] : pen[c],
+          const own = there ? color[3 * n + c] : line[c],
             under = own + (line[c] - own) * lines;
           sum[c] += glass[4 * n + c] * pane + under * solid * (1 - pane);
         }

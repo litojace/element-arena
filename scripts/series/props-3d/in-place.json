@@ -1,122 +1,301 @@
 {
   "elevator, open": {
     "thing": "elevator-open",
-    "at": { "x": -8.675, "y": -0.3, "up": 0 },
+    "at": {
+      "x": -8.675,
+      "y": -0.3,
+      "up": 0
+    },
     "front": 90,
     "film": "roof/pictures/elevator.jpg",
     "lens": {
       "looks": "oven",
-      "eye": { "x": 0.2, "y": 0.9, "up": 1.5 },
+      "eye": {
+        "x": 0.2,
+        "y": 0.9,
+        "up": 1.5
+      },
       "focal": 2952,
-      "middle": { "x": 36.29, "y": 880 }
+      "middle": {
+        "x": 36.29,
+        "y": 880
+      }
     }
   },
   "shot 12": {
     "thing": "elevator-open",
-    "at": { "x": -8.675, "y": -0.3, "up": 0 },
+    "at": {
+      "x": -8.675,
+      "y": -0.3,
+      "up": 0
+    },
     "front": 90,
     "film": "shots/pictures/12.jpg",
     "lens": {
       "looks": "oven",
-      "eye": { "x": 0.2, "y": 0.9, "up": 1.5 },
+      "eye": {
+        "x": 0.2,
+        "y": 0.9,
+        "up": 1.5
+      },
       "focal": 4263.16,
-      "middle": { "x": -255.79, "y": 520 }
+      "middle": {
+        "x": -255.79,
+        "y": 520
+      }
     }
   },
   "shot 55": {
     "thing": "elevator-shut",
-    "at": { "x": -8.675, "y": -0.3, "up": 0 },
+    "at": {
+      "x": -8.675,
+      "y": -0.3,
+      "up": 0
+    },
     "front": 90,
     "film": "shots/pictures/55.jpg",
     "lens": {
       "looks": "oven",
-      "eye": { "x": 0.2, "y": -0.2, "up": 1.05 },
+      "eye": {
+        "x": 0.2,
+        "y": -0.2,
+        "up": 1.05
+      },
       "focal": 2477.65,
-      "middle": { "x": 365.29, "y": 700 }
+      "middle": {
+        "x": 365.29,
+        "y": 700
+      }
     }
   },
   "shot 62, the elevator": {
     "thing": "elevator-shut",
-    "at": { "x": -8.675, "y": -0.3, "up": 0 },
+    "at": {
+      "x": -8.675,
+      "y": -0.3,
+      "up": 0
+    },
     "front": 90,
     "film": "shots/pictures/62.jpg",
     "lens": {
       "looks": "oven",
-      "eye": { "x": 15, "y": 1.5, "up": 1.85 },
+      "eye": {
+        "x": 15,
+        "y": 1.5,
+        "up": 1.85
+      },
       "focal": 4302.58,
-      "middle": { "x": -156.77, "y": 640 }
+      "middle": {
+        "x": -156.77,
+        "y": 640
+      }
     }
   },
   "shot 62, the tank": {
     "thing": "water-tank",
-    "at": { "x": 1.6, "y": -1, "up": 0 },
+    "at": {
+      "x": 1.6,
+      "y": -1,
+      "up": 0
+    },
     "front": 0,
     "film": "shots/pictures/62.jpg",
     "lens": {
       "looks": "oven",
-      "eye": { "x": 15, "y": 1.5, "up": 1.85 },
+      "eye": {
+        "x": 15,
+        "y": 1.5,
+        "up": 1.85
+      },
       "focal": 4302.58,
-      "middle": { "x": -156.77, "y": 640 }
+      "middle": {
+        "x": -156.77,
+        "y": 640
+      }
     }
   },
   "tank": {
     "thing": "water-tank",
-    "at": { "x": 1.6, "y": -1, "up": 0 },
+    "at": {
+      "x": 1.6,
+      "y": -1,
+      "up": 0
+    },
     "front": 0,
     "film": "roof/pictures/tank-and-washing.jpg",
     "lens": {
       "looks": "wall",
-      "eye": { "x": 1.7, "y": 12, "up": 1.75 },
+      "eye": {
+        "x": 1.7,
+        "y": 12,
+        "up": 1.75
+      },
       "focal": 3694.74,
-      "middle": { "x": 540, "y": 880 }
+      "middle": {
+        "x": 540,
+        "y": 880
+      }
     }
   },
   "vent pipe": {
     "thing": "vent-pipe",
-    "at": { "x": 2.65, "y": -0.5, "up": 0 },
+    "at": {
+      "x": 2.65,
+      "y": -0.5,
+      "up": 0
+    },
     "front": 0,
     "film": "roof/pictures/tank-and-washing.jpg",
     "lens": {
       "looks": "wall",
-      "eye": { "x": 1.7, "y": 12, "up": 1.75 },
+      "eye": {
+        "x": 1.7,
+        "y": 12,
+        "up": 1.75
+      },
       "focal": 3694.74,
-      "middle": { "x": 540, "y": 880 }
+      "middle": {
+        "x": 540,
+        "y": 880
+      }
     }
   },
   "Coilemur's door": {
     "thing": "iron-door-shut",
-    "at": { "x": 8.75, "y": -1.7, "up": 0 },
+    "at": {
+      "x": 8.75,
+      "y": -1.7,
+      "up": 0
+    },
     "front": 0,
     "film": "roof/pictures/iron-door.jpg",
     "lens": {
       "looks": "wall",
-      "eye": { "x": 8.1, "y": 12, "up": 1.75 },
+      "eye": {
+        "x": 8.1,
+        "y": 12,
+        "up": 1.75
+      },
       "focal": 4984.62,
-      "middle": { "x": 540, "y": 880 }
+      "middle": {
+        "x": 540,
+        "y": 880
+      }
     }
   },
   "stairs": {
     "thing": "stairs-open",
-    "at": { "x": -5, "y": -2.3, "up": 0 },
+    "at": {
+      "x": -5,
+      "y": -2.3,
+      "up": 0
+    },
     "front": 0,
     "film": "roof/pictures/stairs-and-cat.jpg",
     "lens": {
       "looks": "wall",
-      "eye": { "x": -2.9, "y": 12, "up": 1.75 },
+      "eye": {
+        "x": -2.9,
+        "y": 12,
+        "up": 1.75
+      },
       "focal": 2314.29,
-      "middle": { "x": 540, "y": 880 }
+      "middle": {
+        "x": 540,
+        "y": 880
+      }
     }
   },
   "stairs, from near": {
     "thing": "stairs-open",
-    "at": { "x": -5, "y": -2.3, "up": 0 },
+    "at": {
+      "x": -5,
+      "y": -2.3,
+      "up": 0
+    },
     "front": 0,
     "film": "roof/pictures/stairs-down.jpg",
     "lens": {
       "looks": "wall",
-      "eye": { "x": -4.75, "y": -0.5, "up": 1.95 },
+      "eye": {
+        "x": -4.75,
+        "y": -0.5,
+        "up": 1.95
+      },
       "focal": 1500,
-      "middle": { "x": 620, "y": -170 }
+      "middle": {
+        "x": 620,
+        "y": -170
+      }
+    }
+  },
+  "episode 4, shot 14": {
+    "thing": "lone-door-shut",
+    "at": {
+      "x": 14,
+      "y": -1.6,
+      "up": 0
+    },
+    "front": 0,
+    "film": "shots/14.jpg",
+    "lens": {
+      "looks": "wall",
+      "eye": {
+        "x": 13.94,
+        "y": 12,
+        "up": 1.6898
+      },
+      "focal": 6120.0,
+      "middle": {
+        "x": 540,
+        "y": 349.569
+      }
+    }
+  },
+  "episode 4, shot 16": {
+    "thing": "lone-door-open",
+    "at": {
+      "x": 14,
+      "y": -1.6,
+      "up": 0
+    },
+    "front": 0,
+    "film": "shots/16.jpg",
+    "lens": {
+      "looks": "wall",
+      "eye": {
+        "x": 13.38,
+        "y": 12,
+        "up": 2.8593
+      },
+      "focal": 6282.783,
+      "middle": {
+        "x": 540,
+        "y": -172.607
+      }
+    }
+  },
+  "episode 4, shot 31": {
+    "thing": "lone-door-ajar",
+    "at": {
+      "x": 14,
+      "y": -1.6,
+      "up": 0
+    },
+    "front": 0,
+    "film": "shots/31.jpg",
+    "lens": {
+      "looks": "wall",
+      "eye": {
+        "x": 13.05,
+        "y": 12,
+        "up": 0.1823
+      },
+      "focal": 4387.5,
+      "middle": {
+        "x": 540,
+        "y": 1128.478
+      }
     }
   }
 }

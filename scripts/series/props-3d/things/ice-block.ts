@@ -3,6 +3,7 @@
  *  middle of its foot. It melts from its right edge, the fire's side. */
 import { at, sheet, type Mesh, type Spot } from "../engine/mesh";
 import type { Look, Piece, Thing } from "../engine/thing";
+import { mixed, ramp } from "./ramp";
 import { SANDWICH, sandwichLayers } from "./sandwich";
 
 const HALF = { x: 27, y: 20, z: 20 } as const,
@@ -71,21 +72,6 @@ function onWall([x, y, z]: Spot) {
     isWarm: x > 0 && off[0] <= second,
   };
 }
-const STEPS = 24;
-const mixed = (a: string, b: string, k: number) =>
-  `#${[1, 3, 5]
-    .map((i) => {
-      const [p, q] = [a, b].map((it) => parseInt(it.slice(i, i + 2), 16));
-      return Math.round(p + (q - p) * k)
-        .toString(16)
-        .padStart(2, "0");
-    })
-    .join("")}`;
-const ramp = (look: (k: number) => Look) => {
-  const all = Array.from({ length: STEPS }, (_, i) => look(i / (STEPS - 1)));
-  return (k: number) =>
-    all[Math.round(Math.min(1, Math.max(0, k)) * (STEPS - 1))];
-};
 /** Deep ice, from its light left to its dark right. */
 const DEEP = ramp((k) => {
     const flat =

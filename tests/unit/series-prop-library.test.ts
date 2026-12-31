@@ -99,6 +99,31 @@ describe("the pen", () => {
     expect(linesWithin(false)).toBeGreaterThan(10);
     expect(linesWithin(true)).toBe(0);
   });
+  it("is one thing's own all along where it only touches another", () => {
+    // Snow half in a wall: on the line where they meet neither is before the
+    // other.
+    const pieces = [
+        { name: "wall", mesh: block(60, 60, 6), look: LOOK },
+        { name: "snow", mesh: ball([14, 10, 9], [0, 0, 3]), look: LOOK },
+      ],
+      seen = rasterOf(
+        { ...{ unit: 1, ink: INK }, pieces },
+        { tip: 12, roll: 40 },
+        4,
+        2,
+      ),
+      whoseLines = (penned: boolean) => {
+        const { inside, insideOf } = linesOf(
+          seen,
+          pieces.map(({ name }) => name),
+          [false, false],
+          [false, penned],
+        );
+        return new Set(insideOf.filter((_, n) => inside[n] === 0));
+      };
+    expect(whoseLines(false)).toEqual(new Set([0, 1]));
+    expect(whoseLines(true)).toEqual(new Set([1]));
+  });
 });
 describe("what one sees through", () => {
   it("shows a far wall's inner side only, and what stands before it", () => {

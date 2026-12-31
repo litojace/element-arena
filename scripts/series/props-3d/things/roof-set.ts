@@ -40,3 +40,10 @@ export function chance(n: number) {
   const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
   return v - Math.floor(v);
 }
+/** The same for places near each other: a slope of chance, from 0 to 1. */
+export function drift(v: number, seed: number) {
+  const from = Math.floor(v),
+    k = v - from,
+    [a, b] = [chance(from + seed), chance(from + 1 + seed)];
+  return a + (b - a) * k * k * (3 - 2 * k);
+}
