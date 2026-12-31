@@ -47,6 +47,12 @@ export interface OffLine {
   x: number;
   y: number;
 }
+/** A picture that is read back again and again: kept off the chip. */
+function readOften() {
+  const canvas = document.createElement("canvas");
+  Object.assign(canvas, { width: FRAME.width, height: FRAME.height });
+  return { canvas, c: canvas.getContext("2d", { willReadFrequently: true })! };
+}
 const alphas = (c: CanvasRenderingContext2D) =>
   c.getImageData(0, 0, FRAME.width, FRAME.height).data;
 
@@ -62,11 +68,11 @@ const OF_A_LINE = 24;
 /** Each pixel's share of a shift, summed along its run: what is too much on one
  *  side of a line makes up for what is missing on its other. `step` is 1 along
  *  the rows, the picture's width down the columns. */
-function runs(off: Float32Array, step: number) {
+function runs(off: Float32Array, where: readonly number[], step: number) {
   const sums = new Float32Array(off.length),
     seen = new Uint8Array(off.length);
-  for (let i = 0; i < off.length; i += 1) {
-    if (!off[i] || seen[i]) continue;
+  for (const i of where) {
+    if (seen[i]) continue;
     let sum = 0,
       last = i;
     for (let k = i; k < off.length && k <= last + BLURS * step; k += step)
@@ -79,17 +85,19 @@ function runs(off: Float32Array, step: number) {
 /** How far the line that moved most did, square to it: of the way along the row
  *  and the way down the column, the shorter. */
 function worst(a: Uint8ClampedArray, b: Uint8ClampedArray) {
-  const off = new Float32Array(FRAME.width * FRAME.height);
+  const off = new Float32Array(FRAME.width * FRAME.height),
+    where: number[] = [];
   let covered = 0;
   for (let i = 0; i < off.length; i += 1) {
-    const by = (a[i * 4 + 3] - b[i * 4 + 3]) / 255;
     covered += b[i * 4 + 3] / 255;
-    off[i] = Math.abs(by) > SMOOTHING ? by : 0;
+    const by = (a[i * 4 + 3] - b[i * 4 + 3]) / 255;
+    if (Math.abs(by) <= SMOOTHING) continue;
+    off[i] = by;
+    where.push(i);
   }
-  const along = runs(off, 1),
-    down = runs(off, FRAME.width),
-    most = [...off.keys()]
-      .filter((i) => off[i])
+  const along = runs(off, where, 1),
+    down = runs(off, where, FRAME.width),
+    most = where
       .map((at) => ({ at, by: Math.min(along[at], down[at]) }))
       .sort((one, other) => other.by - one.by),
     { at, by } = most[OF_A_LINE] ?? { at: 0, by: 0 };
@@ -106,8 +114,8 @@ export function offTheirLines(
   lens: Lens,
   pictures: readonly Surface[],
 ): OffLine[] {
-  const chip = newCanvas(FRAME.width, FRAME.height),
-    drawn = newCanvas(FRAME.width, FRAME.height),
+  const chip = readOften(),
+    drawn = readOften(),
     long = pictures.flatMap(({ corners }, nth) => {
       const whole = cornersOnChip(lens, { corners });
       return cutToPicture(whole) === whole ? [] : [{ corners, nth }];
