@@ -7,12 +7,13 @@ import kit
 import numpy as np
 from kinds import THING
 from kit import Shape
-from measure import Place
+from measure import DEEP, Place
 
 from . import paints
 
 AT = (215, 16)
-HALF, HIGH, LONG = 45, 30, 38   # half its width, its walls, how deep it is
+HALF, HIGH, LONG = 45, 30, 17   # half its width, its walls, how deep it is
+TALL = LONG * DEEP              # its lid: as tall, thrown open, as the chest is deep
 
 
 def stood(s, index=THING):
@@ -53,7 +54,7 @@ def lock(s):
 def mound(x, y):
     """How high the gold lies over the rim."""
     u, v = x / (HALF - 4), (y - LONG / 2) / (LONG / 2 - 2)
-    return HIGH - 1 + 6.5 * max(0.0, 1 - 0.75 * u * u - 0.5 * v * v)
+    return HIGH - 1 + 9.5 * max(0.0, 1 - 0.75 * u * u - 0.5 * v * v)
 
 
 def gold_heap():
@@ -61,22 +62,22 @@ def gold_heap():
     p = Place(*AT)
     r = np.random.default_rng(41)
     base = p.shape("heap", 42)
-    xs, ys = np.linspace(4 - HALF, HALF - 4, 25), np.linspace(3, LONG - 3, 13)
-    base.use(paints.gold()).sheet([[(x, y, mound(x, y) - 1.6) for x in xs] for y in ys])
+    xs, ys = np.linspace(4 - HALF, HALF - 4, 25), np.linspace(2, LONG - 2, 13)
+    base.use(paints.coin()).sheet([[(x, y, mound(x, y) - 1.6) for x in xs] for y in ys])
     stood(base)
     for i in range(150):
-        x, y = r.uniform(5 - HALF, HALF - 5), r.uniform(3.6, LONG - 4)
-        tilt = (r.normal(0.25, 0.25), r.normal(0, 0.28), 0)
+        x, y = r.uniform(5 - HALF, HALF - 5), r.uniform(2.6, LONG - 3)
+        tilt = (r.normal(0.62, 0.25), r.normal(0, 0.28), 0)
         coin(p.spot(x, y, mound(x, y) + r.uniform(-0.8, 0.9)), p.unit, tilt, i)
-    for x, col, turn in ((-29, "ROSE", 0.2), (28, "SKY", -0.25)):
-        gem(p, x, 9, col, turn)
+    for x, col, turn in ((-29, "#f2628e", 0.2), (28, "#5aa8ee", -0.25)):
+        gem(p, x, 4, col, turn)
     pearls(p)
 
 
 def coin(at, unit, tilt, i):
     s = Shape(f"coin-{i}", 43)
     s.move(at, tilt, unit)
-    s.use(paints.gold()).lathe([(4.3, -0.55), (4.6, -0.25), (4.6, 0.25), (4.3, 0.6), (3.5, 0.6), (3.3, 0.3)], 24)
+    s.use(paints.coin()).lathe([(4.3, -0.55), (4.6, -0.25), (4.6, 0.25), (4.3, 0.6), (3.5, 0.6), (3.3, 0.3)], 24)
     stood(s)
 
 
@@ -84,7 +85,7 @@ def gem(p, x, y, col, turn):
     """Cut flat on top, pointed below, bedded in the gold."""
     s = Shape("gem", 44)
     s.move(p.spot(x, y, mound(x, y) + 5.2), (0.5, turn, 0.3), p.unit * 1.15)
-    s.use(paints.hue(getattr(paints.P, col), second=paints.P.CREAM, rough=0.3, mottle=0.12, worn=0.6, vary=0))
+    s.use(paints.jewel(col))
     ring = lambda k, z: [(k * math.cos(a), k * math.sin(a), z) for a in (math.tau * i / 8 for i in range(9))]
     s.sheet([ring(0.05, -5.6), ring(5.6, 0.4), ring(3.6, 2.8), ring(0.05, 2.8)], smooth=False)
     stood(s)
@@ -94,7 +95,7 @@ def pearls(p):
     s = p.shape("pearls", 45, 1.0)
     s.use(paints.fabric("CREAM"))
     for t in np.linspace(0, 1, 11):
-        x, y = 4 + 19 * t, 4.6 - 3.6 * math.sin(math.pi * t)
+        x, y = 4 + 19 * t, 3.0 - 1.6 * math.sin(math.pi * t)
         s.ball((x, y * 2.4, mound(x, y) + 1.9 - 2.2 * math.sin(math.pi * t)), 1.75, n=3)
     stood(s)
 
@@ -110,7 +111,7 @@ def lid():
     x0, y0, z0 = p.spot(0, LONG + 1, HIGH + 1.0)
     s = Shape("lid", 132)
     s.move((x0, y0, z0), (-LEAN, 0, 0), p.unit)
-    w, long, bulge = HALF + 1, LONG + 3, 15.0
+    w, long, bulge = HALF + 1, TALL, 15.0
     arch = lambda a, k: (long / 2 - (long / 2 - k) * math.cos(a), (bulge - k) * math.sin(a))  # up, and away from us
     turns = np.linspace(0, math.pi, 25)
     s.use(paints.wood(0))

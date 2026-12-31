@@ -22,8 +22,23 @@ def paper():
     return hue("#f3e4c4", second="#e2cda6", mottle=0.10, grain=22, worn=0.15, vary=0)
 
 
+def dial():
+    """Paper that catches the light: it must read under its hood."""
+    return hue("#fff3da", mottle=0.05, glow=0.30, worn=0, vary=0)
+
+
 def ink():
     return hue("#5a3f4c", worn=0, vary=0, mottle=0.05)
+
+
+def coin():
+    """Brighter than the ship's fittings: it lies in the shade of whoever
+    guards it."""
+    return hue("#ffd868", second="#f7bd4c", rough=0.4, metal=0.15, glow=0.10, worn=0.5, vary=0.06)
+
+
+def jewel(col):
+    return hue(col, rough=0.2, glow=0.22, mottle=0.14, worn=0.6, vary=0)
 
 
 def copper():

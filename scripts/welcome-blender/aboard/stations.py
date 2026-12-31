@@ -21,24 +21,28 @@ def stood(s, index=THING):
 def wheel():
     """Chapter 4's own helm, on the upper deck: Tidefin's paws are on it."""
     p = Place(-262, 155.4, HIGH)
-    helm(p.at, 13.2 * p.unit, 0.62)
+    helm(p.at, 13.8 * p.unit, 0.30)
+
+
+DIAL = np.array((0, -14.0, 39.0))  # the middle of its face, clear of the hood
 
 
 def binnacle():
     """A compass under a gold hood, on a turned post."""
-    p, tilt = Place(-304, 20), 0.42
+    p, tilt = Place(-304, 20), 0.30
     s = p.shape("binnacle", 81, ROUND)
     s.use(paints.wood(0)).lathe([(12.5, -0.5), (12.5, 3), (11, 5), (8.5, 6)], 36)
     s.use(paints.wood(1)).lathe([(8.5, 6), (5.2, 9), (4.4, 14), (6.4, 19), (5.0, 22), (9.0, 26)], 32)
     s.use(paints.gold()).lathe([(9.5, 25), (11.4, 26), (11.4, 29), (9.5, 30)], 36)
     s.lathe([(6, 29), (11, 31.5), (13, 36), (13, 41), (12, 46), (8.6, 50.5), (3.5, 53), (0.2, 53.6)], 40)
-    ring(s, (0, -9.6, 38.5), 10.2, 1.5, tilt)
-    s.use(paints.paper())
-    plate(s, (0, -9.4, 38.5), 9.8, 4.0, tilt)
+    ring(s, DIAL, 10.6, 1.6, tilt)
+    plate(s, DIAL - facing(tilt)[2] * 0.6, 11.0, 9.0, tilt)
+    s.use(paints.dial())
+    plate(s, DIAL, 9.8, 2.0, tilt)
     stood(s)
     d = p.shape("needle", 82, ROUND)
     a, b, face = facing(tilt)
-    on = lambda x, z, out=0.4: tuple(np.array((0, -9.4, 38.5)) + a * x + b * z + face * out)
+    on = lambda x, z, out=0.4: tuple(DIAL + a * x + b * z + face * out)
     d.use(paints.ink())
     for i in range(8):
         t = i * math.tau / 8
@@ -52,12 +56,12 @@ def binnacle():
 # ------------------------------------------------------------------ the galley
 def galley():
     """An iron stove with a fire, a bread oven, a soup pot and spice jars."""
-    p, w, deep = Place(-216, 14), 82, 32
+    p, w, deep = Place(-216, 14), 82, 14
     s = p.shape("stove", 91)
     half = w / 2
     s.use(paints.iron())
     for x in (-half + 7, half - 7):
-        for y in (4, deep - 4):
+        for y in (3, deep - 3):
             s.box((x, y, 2.4), (8, 3, 5.6), 0.8)
     s.box((0, deep / 2, 16.4), (w - 2, deep - 1, 24), 1.2)
     s.box((0, deep / 2, 5.2), (w + 1, deep, 2.6), 0.8)
@@ -67,9 +71,9 @@ def galley():
     s.use(paints.wood(0)).box((19.5, -0.7, 15.2), (25, 0.8, 11.5), 0.6)
     s.use(paints.gold()).tube([(12, -0.6, 21.5), (12, -2.2, 21.5), (27, -2.2, 21.5), (27, -0.6, 21.5)], 0.9, 8, about=(0, 0, 1))
     stood(s)
-    soup(-27, 15, 32.8)
+    soup(-27, 6.6, 32.8)
     for x, col in ((24.5, "ROSE"), (35, "MINT")):
-        jar(x, 13, 32.8, col)
+        jar(x, 5, 32.8, col)
 
 
 def fire(s, x, z):
@@ -107,13 +111,14 @@ def jar(x, y, z, col):
 
 
 # ------------------------------------------------------------- the chart table
-SLOPE = 0.42  # the top leans toward us, as a chart table's does
+SLOPE = 0.48  # the top leans toward us, as a chart table's does
 
 
 def chart_table():
     p = Place(-124, 79)
     s = p.shape("table", 101)
-    front, back, deep = 21, 21 + 26 * SLOPE, 26
+    deep = 18
+    front, back = 18.5, 18.5 + deep * SLOPE
     for x in (-1, 1):
         for y, top in ((3, front), (deep - 3, back)):
             s.use(paints.wood(0)).tube([(x * 38, y - (2 if y < 9 else -2), 0), (x * 33, y, top)], [1.9, 2.4], 10)
@@ -133,13 +138,13 @@ def chart_table():
 def chart(p, top, front):
     """The sky's islands on a chart, its near edge over the table's front."""
     s = p.shape("chart", 103)
-    path = [(22, top(22)), (14, top(14)), (6, top(6)), (0.4, top(0.4) + 0.5), (-2.6, top(0) - 0.6), (-3.2, front - 2), (-3.4, front - 7), (-3.0, front - 11)]
+    path = [(16, top(16)), (11, top(11)), (5, top(5)), (0.4, top(0.4) + 0.5), (-2.6, top(0) - 0.6), (-3.2, front - 2), (-3.4, front - 7), (-3.0, front - 11)]
     curl = lambda x, i: 1.6 * (abs(x) / 27) ** 4 * (1 if i == 0 else 0)
     s.use(paints.paper()).sheet([[(x + (0.6 if i == 7 else 0), y, z + curl(x, i) + (0.9 * math.cos(x / 9) if i == 7 else 0)) for x in np.linspace(-27, 26, 24)] for i, (y, z) in enumerate(path)][::-1])
     stood(s)
     d = p.shape("chart-marks", 104)
-    for x, y, r, col in ((-16, 13, 5.4, "MINT"), (3, 17, 4.4, "SKY"), (15, 9, 5.0, "LILAC")):
-        d.use(paints.fabric(col)).ball((x, y, top(y) + 0.2), r, (1, 0.62, 0.10), 3)
+    for x, y, r, col in ((-16, 8, 5.6, "MINT"), (2, 11, 4.6, "SKY"), (16, 6, 5.2, "LILAC")):
+        island(d, top, x, y, r, col)
     d.use(paints.ink())
     face = -3.75
     for i in range(7):       # the way there, and the cross at its end
@@ -149,6 +154,14 @@ def chart(p, top, front):
     for k in (-1, 1):
         bar(d, (13.6, front - 4.8 - 1.9 * k), (17.6, front - 4.8 + 1.9 * k), 0.1, 1.0, (face, face + 0.3))
     stood(d, LITTLE)
+
+
+def island(s, top, x, y, r, col):
+    """An island painted on the chart, inked round its shore."""
+    shore = [(r * (1 + 0.12 * math.sin(3 * a + x)) * math.cos(a), r * 0.95 * (1 + 0.10 * math.cos(2 * a + x)) * math.sin(a)) for a in np.linspace(0, math.tau, 33)]
+    on = lambda k, out: [(x + k * u, y + k * v, top(y + k * v) + out) for u, v in shore]
+    s.use(paints.ink()).sheet([on(0.02, 0.15), on(1.0, 0.15)][::-1])
+    s.use(paints.fabric(col)).sheet([on(0.02, 0.3), on(0.86, 0.3)][::-1])
 
 
 def candle(p, x, y, z):

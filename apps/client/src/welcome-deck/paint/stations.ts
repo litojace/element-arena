@@ -408,14 +408,6 @@ export function nest(c: Ctx) {
   }
 }
 
-/** The far half of its rim, and the dark inside, behind Lumoth. */
-export function nestBack(c: Ctx) {
-  const x = 240,
-    rim = 239;
-  oval(c, x, rim, 34, 6, C.woodDeep, { line: 2.2, grain: 0.3 });
-  cord(c, sag([x - 35, rim], [x + 35, rim], -5), 10, C.cloth.rose);
-}
-
 /** The hammock: Mossloth sits in its bag, and this is its near side. */
 export function hammock(c: Ctx) {
   const left: P = [246, 172],

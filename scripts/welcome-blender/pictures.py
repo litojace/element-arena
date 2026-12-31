@@ -6,7 +6,7 @@ from measure import UNIT, WIDE
 
 SCALE = defaultdict(lambda: 1.3, ship=0.8, balloon=0.8, pennant=1.1)  # what you look at closely is kept sharper
 QUALITY = defaultdict(lambda: 80, ship=76, balloon=76)
-BELLY_ROW = 138.0  # just under the lowest row of the balloon's belly
+BELLY_ROW = 147.0  # just under the lowest row of the balloon's belly
 
 
 def balloon_window(box):

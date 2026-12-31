@@ -16,7 +16,6 @@ const PAINTERS: Record<Exclude<PictureName, "pennant">, (c: Ctx) => void> = {
   binnacle: station.binnacle,
   galley: station.galley,
   "chart-table": station.chartTable,
-  "nest-back": station.nestBack,
   nest: station.nest,
   "hammock-back": station.hammockBack,
   hammock: station.hammock,

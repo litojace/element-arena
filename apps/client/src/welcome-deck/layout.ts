@@ -20,7 +20,6 @@ export const PICTURES = {
   binnacle: { x: -326, up: 12, w: 44, h: 62 },
   galley: { x: -265, up: 8, w: 104, h: 74 },
   "chart-table": { x: -174, up: 74, w: 100, h: 46 },
-  "nest-back": { x: 196, up: 226, w: 88, h: 26 },
   nest: { x: 196, up: 206, w: 88, h: 48 },
   "hammock-back": { x: 234, up: 126, w: 122, h: 56 },
   hammock: { x: 234, up: 106, w: 122, h: 78 },

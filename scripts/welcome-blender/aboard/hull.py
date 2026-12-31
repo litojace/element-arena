@@ -123,18 +123,22 @@ def porthole(x, up):
 
 
 def end_wall():
-    """The end that faces the middle: boards along it, and rungs up."""
+    """The end that faces the middle: boards along it, and a ladder up."""
     s = Shape("end-wall", 26)
-    y0, y1, rows = NEAR * DEEP, FAR * DEEP, 6
-    tall = (HIGH - 0.03) / rows
-    for i in range(rows):
-        s.use(paints.wood((i + 1) % 2)).box((END - 0.03, (y0 + y1) / 2, tall * (i + 0.5)), (0.06, y1 - y0, tall - 0.006), 0.008)
+    y0, y1, boards = NEAR * DEEP, FAR * DEEP, 9
+    wide, tall = (y1 - y0) / boards, HIGH - 0.03
+    for i in range(boards):
+        s.use(paints.wood((i + 1) % 2)).box((END - 0.03, y0 + wide * (i + 0.5), tall / 2), (0.06, wide - 0.012, tall), 0.008)
     s.use(paints.wood(0)).box((END, y0 + 0.03, HIGH / 2 - 0.02), (0.07, 0.14, HIGH - 0.05), 0.012)
     s.use(paints.wood(1)).box((END, (y0 + y1) / 2, HIGH - 0.034), (0.09, y1 - y0, 0.060), 0.012)
+    mid, half = 5.35 * DEEP, 0.22 * DEEP
+    foot, head = END + 0.30, END + 0.05       # a ladder, leaning on it
+    for y in (mid - half, mid + half):
+        s.use(paints.wood(1)).tube([(foot, y, 0), (head, y, HIGH + 0.05)], 0.024, 10)
     s.use(paints.gold())
-    mid, half = 5.35 * DEEP, 0.20 * DEEP
-    for z in (0.17, 0.34, 0.51, 0.68):
-        s.tube([(END - 0.01, mid - half, z), (END + 0.09, mid - half, z), (END + 0.09, mid + half, z), (END - 0.01, mid + half, z)], 0.016, 8, about=(0, 0, 1))
+    for t in (0.18, 0.36, 0.54, 0.72, 0.90):
+        x, z = foot + (head - foot) * t, (HIGH + 0.05) * t
+        s.tube([(x, mid - half, z), (x, mid + half, z)], 0.015, 8, about=(0, 0, 1))
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comickit  # noqa: E402,F401
+import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import paint_scene  # noqa: E402
 from collections import defaultdict  # noqa: E402
@@ -19,13 +20,27 @@ from pictures import QUALITY, SCALE  # noqa: E402
 
 # On deck the air is clear, as in chapter 4 (heights_airship/air.py).
 CLEAR = replace(SUNRISE.near, near=24.0, far=120.0)
+EDGE = 0.45  # how softly a silhouette ends, in pixels of the kept picture
 AIR = lambda name: SimpleNamespace(AIR={name: CLEAR}, SKY=SUNRISE.sky, SETTLE={})
+
+
+def smooth_edged(picture, scale):
+    """The pen's line round a thing is opaque from its first touch, so its
+    outside is ragged: soften the edge alone, colour and cover together."""
+    cover = picture[..., 3:]
+    held = np.dstack([picture[..., :3] * cover, cover]).astype(np.float32)
+    soft = cv2.GaussianBlur(held, (0, 0), EDGE * scale)
+    reach = 2 * round(2 * EDGE * scale) + 1
+    around = np.ones((reach, reach), np.uint8)
+    edge = (cv2.dilate(cover, around) - cv2.erode(cover, around) > 0.02)[..., None]
+    held = np.where(edge, soft, held)
+    return np.dstack([held[..., :3] / np.maximum(held[..., 3:], 1e-4), held[..., 3:]])
 
 
 def kept(layer, name):
     """A layer painted, at the size it is kept, made small with its
     see-through part."""
-    picture = paint_scene.painted(layer, name, AIR(name))
+    picture = smooth_edged(paint_scene.painted(layer, name, AIR(name)), layer.meta["scale"] / SCALE[name])
     x0, x1, r0, r1 = layer.meta["window"]
     size = round((x1 - x0) * SCALE[name]), round((r1 - r0) * SCALE[name])
     im = Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8))

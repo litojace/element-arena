@@ -2,7 +2,10 @@
 // stands (welcome-deck/layout.ts, crew.ts), as JSON.
 //   npx tsx scripts/welcome-blender/layout.mts <work folder>
 import { mkdirSync, writeFileSync } from "node:fs";
-import { type CrewMember, SCENE } from "../../apps/client/src/welcome-deck/crew";
+import {
+  type CrewMember,
+  SCENE,
+} from "../../apps/client/src/welcome-deck/crew";
 import {
   BALLOON,
   PENNANT_FRAMES,

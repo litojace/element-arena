@@ -14,7 +14,7 @@ from . import paints
 
 MAST, FOOT = 240, 92          # where the mast stands
 POST = 350                    # and the hammock's post
-RIM, BED = 238, 212           # the nest's rim and its floor
+RIM, BED = 232, 210           # the nest's rim and its floor
 LEFT, RIGHT = (246, 172), (347, 170)   # what the hammock is tied to
 LIPS = (258, 153), (336, 152)          # where its cloth begins and ends
 
@@ -156,7 +156,7 @@ def hammock_back():
     p = Place(MAST, FOOT)
     s = Shape("pillow", 22)
     k = p.unit
-    x, y, z = p.spot(262 - MAST, 3, up(158))
+    x, y, z = p.spot(320 - MAST, 3, up(154))
     pillow(s, (x, y, z), 34 * k, 26 * k, 15 * k, paints.P.CREAM, (0.9, 0.75, 0))
     stood(s)
 
