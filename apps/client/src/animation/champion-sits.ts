@@ -128,6 +128,9 @@ export function seatPose(
   };
   const { legL, legR, armL, armR, tail } = s.p;
   s.move(0, seat.drop * k);
+  // What was on the ground stays on it while the bottom comes down: the feet
+  // it stood on, and a tail that lies there.
+  if (onLegs) for (const part of [legL, legR, tail]) part.y -= seat.drop * k;
   if (VIEW[s.facing] === "side") {
     // Both legs reach forward, the far one a little less.
     to(legL, -seat.legs);

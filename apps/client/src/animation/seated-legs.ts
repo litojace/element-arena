@@ -57,8 +57,11 @@ const VIEW: Record<Facing, View> = {
   left: "side",
   right: "side",
 };
-/** Of the way down, when the seated legs come in and are all there. */
-const COMES = { from: 0.4, to: 0.85 } as const;
+/** Of the way down: the seated legs come in, are solid, and are full size.
+ *  Only then do the standing ones go, so no leg is ever see-through. */
+const COMES = { from: 0.4, solid: 0.55, grown: 0.85 } as const;
+const between = (x: number, from: number, to: number) =>
+  Math.max(0, Math.min(1, (x - from) / (to - from)));
 const LEGS: readonly Leg[] = ["legL", "legR"];
 
 export class SeatedLegs {
@@ -94,10 +97,9 @@ export class SeatedLegs {
   ) {
     const onGround = (up: number) =>
       (SEAT_GROUND - up - body.lowered - FEET * (1 - body.sy)) / body.sy;
-    const came = Math.max(
-      0,
-      Math.min(1, (depth - COMES.from) / (COMES.to - COMES.from)),
-    );
+    const came = between(depth, COMES.from, COMES.solid),
+      grown = between(depth, COMES.from, COMES.grown),
+      stands = 1 - between(depth, COMES.solid, COMES.grown);
     const view =
       VIEW[dir] === "side" && wornLayers.has(standing.body.texture.key)
         ? "dressed"
@@ -127,12 +129,12 @@ export class SeatedLegs {
       showTexture(seated, key, [turnsAt, originY], from.flipX);
       seated
         .setPosition(place.x * out, onGround(place.up))
-        .setScale((0.5 * (0.6 + 0.4 * came)) / body.sx, 0.5 / body.sy)
+        .setScale((0.5 * (0.6 + 0.4 * grown)) / body.sx, 0.5 / body.sy)
         .setRotation(place.turn ?? 0)
         .setTint(place.shade ?? 0xffffff)
         .setAlpha(came)
         .setVisible(true);
-      from.setAlpha(1 - came);
+      from.setAlpha(stands);
     }
   }
 
