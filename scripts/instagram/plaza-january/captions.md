@@ -33,7 +33,7 @@ Free in your browser: https://play.tussletails.com
 
 ### TikTok
 
-he just wants his name up there. once. 🦥 tag the friend who gives you the spotlight #TussleTails #cozygames #indiegame #gaming
+He just wants his name up there. Once. 🦥 Tag the friend who gives you the spotlight. #TussleTails #cozygames #indiegame #gaming
 
 ## Reel "photo"
 
@@ -63,4 +63,4 @@ Free in your browser: https://play.tussletails.com
 
 ### TikTok
 
-group photo. party of 1. 📸 wait for the second one. tag your party of 4 #TussleTails #cozygames #indiegame #gaming
+Group photo. Party of 1. 📸 Wait for the second one. Tag your party of 4. #TussleTails #cozygames #indiegame #gaming

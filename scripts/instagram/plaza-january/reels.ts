@@ -25,8 +25,8 @@ export type Reel = {
   story: Picture;
 };
 
-const LIGHTS = ["slowpoke just wants his", "name up there. once."];
-const PHOTO = ["group photo.", "party of 1."];
+const LIGHTS = ["slowpoke just wants his", "name up there. Once."];
+const PHOTO = ["Group photo.", "Party of 1."];
 const picture = (at: number, text: string[], top: number): Picture => ({
   at,
   lines: text.map((t, i) => ({ text: t, top: top + i * 96, size: 78 })),
@@ -46,7 +46,7 @@ export const REELS: Record<string, Reel> = {
   photo: {
     seconds: 27,
     opening: { text: PHOTO, focus: 870 },
-    lines: [{ text: ["party of 4."], at: 17.7, until: 19.8, top: 1470 }],
+    lines: [{ text: ["Party of 4."], at: 17.7, until: 19.8, top: 1470 }],
     card: 23.8,
     // The full band comes in (36.57 s of it) as the ghost runs back (15.2 s).
     song: { name: "lobby", from: 21.37 },
