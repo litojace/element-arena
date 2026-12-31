@@ -78,38 +78,3 @@ export function drawBut(
   lay(laid.c, both, "destination-out");
   lay(c, laid);
 }
-
-/** Its soft end, in shares of the way from its tip to its root. */
-const SOFT = 0.3;
-/** Apart from the others: what it draws may itself be laid within something. */
-let grown: Sheet | undefined;
-/** Lays a limb on `c` whole from its tip, `much` of the way up to its root (0
- *  to 1), and soft into what is there from then on: so it comes out over its
- *  body without ever being seen through. Its ends are in the view `c` has. */
-export function drawFromTip(
-  c: CanvasRenderingContext2D,
-  picture: Draw,
-  { tip, root }: Readonly<Record<"tip" | "root", { x: number; y: number }>>,
-  much: number,
-) {
-  if (much <= 0) return;
-  if (much >= 1) return picture(c);
-  const { width, height } = c.canvas;
-  if (grown?.canvas.width !== width || grown.canvas.height !== height)
-    grown = newCanvas(width, height);
-  const on = grown.c;
-  on.setTransform(1, 0, 0, 1, 0, 0);
-  on.clearRect(0, 0, width, height);
-  on.setTransform(c.getTransform());
-  picture(on);
-  const fades = on.createLinearGradient(tip.x, tip.y, root.x, root.y),
-    whole = much * (1 + SOFT) - SOFT;
-  fades.addColorStop(Math.max(0, whole), "#000");
-  fades.addColorStop(Math.min(1, whole + SOFT), "#0000");
-  on.save();
-  on.globalCompositeOperation = "destination-in";
-  on.fillStyle = fades;
-  on.fillRect(-1e5, -1e5, 2e5, 2e5);
-  on.restore();
-  lay(c, grown);
-}

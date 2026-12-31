@@ -48,6 +48,9 @@ export interface Leg {
   /** Where its body looks, 1 to the picture's right, 0 at us: an open one has
    *  its line round the front of the thigh, so a pale belly ends at it. */
   ahead?: number;
+  /** How far an open one goes over into its body at the hip: all of it (1) from
+   *  the side; one that points at us (0) has its line all round. */
+  melts?: number;
 }
 
 /** Half as wide as it is at the hip, the knee and the ankle. */
@@ -60,6 +63,13 @@ const CONE = 14.4;
  *  body's own, the body itself goes over into it, and its line swells from
  *  nothing, as a sitter's does (sitting-leg.ts). */
 const OPENS = { fur: [-5, 2], body: [-7.5, 3], line: [-6.6, 2.4] } as const;
+/** One that doesn't melt into its body has all of that behind its hip. */
+const WHOLE_BY = 14;
+const opensAt = (leg: Leg, what: keyof typeof OPENS) => {
+  const [from, to] = OPENS[what],
+    by = WHOLE_BY * (1 - (leg.melts ?? 1));
+  return [from - by, to - by] as const;
+};
 /** How far from the hip its fur is the leg's own, and the foot's. */
 const TONES = { middle: 15, tip: 23 } as const;
 /** How much of that slant goes to the front. */
@@ -83,9 +93,10 @@ function coatOf(
   c: CanvasRenderingContext2D,
   fur: LimbFur,
   way: Point,
-  open: boolean,
+  leg: Leg,
 ) {
-  const [from, to] = OPENS.fur,
+  const open = leg.lies === "across",
+    [from, to] = opensAt(leg, "fur"),
     coat = between(c, way, from, TONES.tip),
     at = (far: number) => (far - from) / (TONES.tip - from);
   if (open) {
@@ -100,14 +111,17 @@ function coatOf(
   return coat;
 }
 /** From nothing out of its own body; whole round one that is behind it. */
-const swellsOf = (way: Point, open: boolean): Swells | undefined =>
-  open ? { way, from: OPENS.line[0], to: OPENS.line[1] } : undefined;
+function swellsOf(way: Point, leg: Leg): Swells | undefined {
+  if (leg.lies !== "across") return undefined;
+  const [from, to] = opensAt(leg, "line");
+  return { way, from, to };
+}
 
 /** Where it grows out of its body an open one is still that body: laid as
  *  paint there, from all of it to nothing. */
 function drawStillBody(c: CanvasRenderingContext2D, leg: Leg) {
   const { from, unit, way } = builtOf(leg),
-    fades = between(c, way, ...OPENS.body),
+    fades = between(c, way, ...opensAt(leg, "body")),
     far = HALVES[0] * 3;
   fades.addColorStop(0, "#000");
   fades.addColorStop(1, "#0000");
@@ -163,8 +177,7 @@ export function drawBentLeg(c: CanvasRenderingContext2D, leg: Leg) {
 /** All of it but its line; a sole toward us is all there is of a leg. */
 function drawItsFur(c: CanvasRenderingContext2D, leg: Leg) {
   const { from, unit, ankle, way, shapes, foot, sole } = builtOf(leg),
-    fur = LIMB_FURS[leg.who].leg,
-    open = leg.lies === "across";
+    fur = LIMB_FURS[leg.who].leg;
   c.save();
   c.translate(from.x, from.y);
   c.scale(unit, unit);
@@ -172,7 +185,7 @@ function drawItsFur(c: CanvasRenderingContext2D, leg: Leg) {
   if (!foot || !sole)
     drawSole(c, fur, { ...ankle, turn: leg.sole ?? 0 }, CHAMPION_OUTLINE);
   else {
-    fillAsOne(c, shapes, coatOf(c, fur, way, open));
+    fillAsOne(c, shapes, coatOf(c, fur, way, leg));
     drawFootsMarks(c, fur, foot, sole);
   }
   c.restore();
@@ -195,9 +208,9 @@ function drawItsLine(c: CanvasRenderingContext2D, leg: Leg) {
       drawLineRound(c, shapes, ink, swells);
       c.restore();
     };
-    half(1, swellsOf(way, open));
+    half(1, swellsOf(way, leg));
     half(-1);
-  } else drawLineRound(c, shapes, ink, swellsOf(way, open));
+  } else drawLineRound(c, shapes, ink, swellsOf(way, leg));
   c.restore();
 }
 /** Everything on one side of the middle of a leg: 1 to the picture's right of
@@ -226,7 +239,7 @@ function drawBehindIt(c: CanvasRenderingContext2D, leg: Leg) {
   const built = builtOf(leg),
     { from, unit, ankle, foot } = built,
     ends = between(c, leg.out ?? DOWN, ...heelBegins(ankle, leg.out));
-  ends.addColorStop(0, "#000");
+  ends.addColorStop(0, `rgba(0,0,0,${leg.melts ?? 1})`);
   ends.addColorStop(1, "#0000");
   c.save();
   c.translate(from.x, from.y);

@@ -158,7 +158,7 @@ export const gaitAt = (
 /** From the front each hip is so far out, in rig units. */
 const HIPS_OUT = 5.9;
 /** A leg comes out over its body between these two shares of a turn. */
-const COMES_NEAR = { from: 0, to: 0.6 } as const;
+const COMES_NEAR = { from: 0, to: 0.95 } as const;
 /** So much deeper it goes into its knees as it is toward us, in rig units. */
 const DIPS = 1;
 /** The same of a body that turns round on its way (engine/turn-round.ts): its

@@ -244,17 +244,7 @@ function drawHead(c: Pen, look: Look) {
       c.fill(path);
       c.restore();
     }
-    // (Its tail's light, on the cheek beside that.)
-    c.globalAlpha = 1 - k;
-    c.fillStyle = ball(
-      c,
-      seen(look, 150, 150),
-      122,
-      24,
-      glow(SPARK, 0.4, 0.18),
-    );
-    c.fill(skull);
-    c.globalAlpha = 1;
+    // (Not its tail's light on its cheek: that tail is on its way round.)
     c.translate(seen(look, 81, 81), 65);
     c.rotate((leaning(look, -16, -16) * Math.PI) / 180);
     c.scale(18, 9);

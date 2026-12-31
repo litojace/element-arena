@@ -24,7 +24,7 @@ import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
 import { ease, mix } from "../engine/time";
 import { goesRound, type TurnedParts } from "../engine/turn-round";
-import { drawFromTip, drawWithin, type Draw } from "../engine/within";
+import { drawWithin, type Draw } from "../engine/within";
 import type { Arms } from "./arms";
 import { drawEarsByBox } from "./ears-by-box";
 import { drawBentLeg, drawGrownLeg } from "./leg";
@@ -102,15 +102,15 @@ export function drawRoundGoggles(studio: Studio, p: Placed, round: GoesRound) {
 interface RoundArm {
   arm: ArmPart;
   bent: BentArm;
-  /** So far is it on our side of its body, 0 to 1. */
-  near: number;
+  /** It is on our side of its body. */
+  near: boolean;
 }
 /** How round its shoulders are, and where a forearm goes by way of us: it
  *  hangs a little then, it doesn't vanish behind its paw. */
 const SHOULDERS_ROUND = 34,
   HANGS = 0.36;
-/** It comes out over its body between these two. */
-const COMES_NEAR = { from: 0.12, to: 0.5 } as const;
+/** From there on it is over its body: all of it, from its shoulder. */
+const COMES_NEAR = 0.2;
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
 /** The one on that side of the picture, seen from the front. */
 function armGoingRound(
@@ -163,7 +163,7 @@ function armGoingRound(
     paw = bone(elbow, front.fore, there.fore, fore, isNear ? HANGS : 0);
   return {
     arm,
-    near: isNear ? ease(k, COMES_NEAR.from, COMES_NEAR.to) : 0,
+    near: isNear && k > COMES_NEAR,
     bent: {
       ...{ who: id, from, elbow, paw, size },
       wide: 2 * half * unit,
@@ -186,26 +186,20 @@ function drawNearArm(
   studio: Studio,
   arms: Arms,
   p: Placed,
-  { bent, near }: RoundArm,
+  { bent }: RoundArm,
   look: Look,
   over?: Draw,
 ) {
   const lean = studio.figures.joint(p.id, "body").turn + (p.turn ?? 0),
     lay = (inked: boolean) => (on: CanvasRenderingContext2D) =>
       arms.draw(on, bent, { at: "side", lies: "across", lean, inked });
-  drawFromTip(
-    studio.c,
-    (on) => {
-      on.save();
-      if (over) on.clip(underBand(studio, p, look));
-      // (All of it again: of the scarf's edge below it no hair is left.)
-      drawWithin(on, lay(false));
-      if (over) drawWithin(on, lay(true), over);
-      on.restore();
-    },
-    { tip: bent.paw, root: bent.from },
-    near,
-  );
+  const { c } = studio;
+  c.save();
+  if (over) c.clip(underBand(studio, p, look));
+  // (All of it again: of the scarf's edge below it no hair is left.)
+  drawWithin(c, lay(false));
+  if (over) drawWithin(c, lay(true), over);
+  c.restore();
 }
 function underBand(studio: Studio, p: Placed, { mirrored }: Look) {
   const under = new Path2D();
@@ -244,6 +238,25 @@ function drawWings(studio: Studio, p: Placed, round: GoesRound) {
       }),
     );
 }
+/** One that still points toward us is seen short, with its line all round: its
+ *  foot, and what of its thigh is over that. */
+const SEEN_SHORT = 0.7,
+  NO_LONGER_SHORT = 0.03;
+function towardUs<Bent extends Record<"from" | "elbow" | "paw", Point>>(
+  bent: Bent,
+  sinks = 0,
+) {
+  const nearer = (at: Point): Point => ({
+    x: mix(at.x, bent.paw.x, SEEN_SHORT * sinks),
+    y: mix(at.y, bent.paw.y, SEEN_SHORT * sinks),
+  });
+  return {
+    ...bent,
+    from: nearer(bent.from),
+    elbow: nearer(bent.elbow),
+    melts: sinks < NO_LONGER_SHORT ? 1 : 0,
+  };
+}
 function drawLeg(studio: Studio, p: Placed, pose: LegPose, drawsTorso: Draw) {
   const { long, ...bent } = bendLeg(studio, p, pose),
     overBody = !!pose.near,
@@ -251,12 +264,10 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose, drawsTorso: Draw) {
     toes = pose.toes === "up" ? 0 : pose.toes,
     { c } = studio;
   if (overBody)
-    drawFromTip(
+    drawGrownLeg(
       c,
-      (on) =>
-        drawGrownLeg(on, { ...bent, lies, ahead: Math.sign(toes) }, drawsTorso),
-      { tip: bent.paw, root: bent.from },
-      1 - (pose.sinks ?? 0),
+      { ...towardUs(bent, pose.sinks), lies, ahead: Math.sign(toes) },
+      drawsTorso,
     );
   else drawBentLeg(c, { ...bent, lies, ahead: toes });
   const limb: DrawnLimb = {
@@ -309,7 +320,7 @@ export function drawRoundFigure(
   for (const pose of legs)
     if (pose.near && (pose.sinks ?? 0) < 1)
       drawLeg(studio, p, pose, drawsTorso);
-  const near = both.filter((it) => it.near > 0);
+  const near = both.filter((it) => it.near);
   for (const it of near) drawNearArm(studio, arms, p, it, chest);
   drawsScarf(c);
   for (const it of near) drawNearArm(studio, arms, p, it, chest, drawsScarf);
