@@ -49,6 +49,8 @@ const FIGHTS: Record<string, { heroes: string[]; at: number[] }> = {
   },
 };
 
+const ROUND_SECONDS = 75;
+
 /** World rects of the ground alone: the whole court, and close ones. */
 const GROUND: Record<string, { x: number; y: number; w: number }> = {
   whole: { x: -60, y: -110, w: 1720 },
@@ -71,6 +73,11 @@ async function open(page: Page, fight: ReplayedFight) {
   await openHub(page);
   await startFight(page, fight);
   await settleFight(page);
+  // The clock a player reads: a match's, not the harness's endless one.
+  await page.evaluate((seconds) => {
+    const arena = (window as any).__arena;
+    arena.deadline = arena.time + seconds;
+  }, ROUND_SECONDS);
 }
 
 /** The ground with nobody on it, looked at through the battle's own camera. */

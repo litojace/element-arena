@@ -23,6 +23,12 @@ export type Prepare = Generator<void, Draw, undefined>;
  * same court from the same camera and sun (see arena-courts.ts).
  */
 export interface CourtArt {
+  /**
+   * A court of painted pictures (courts/painted/): they load before its
+   * paint jobs run, and are let go once it is on show. `ready` asks for what
+   * is missing; ask again next frame.
+   */
+  pictures?: { ready(): boolean; drop(): void };
   /** The court's floor (1600 × 900): ground, hazards at rest, block shadows. */
   floor(c: Ctx, layout: CourtLayout): void;
   /** The floor's pure work over frames, when it is big (Prepare). */

@@ -112,6 +112,8 @@ export { paintIllustratedRaidFloor } from "./raid-arena-art";
 export { RAID_WORLDS, WORLD, WORLD_DENSITY, paintRaidWorld } from "./world-art";
 export {
   courtBlockFrame,
+  courtPicturesReady,
+  dropCourtPictures,
   courtBlocks,
   courtLayoutKey,
   isCourt,
