@@ -12,14 +12,15 @@ stay where they are. What moves is the face: heads are bigger and sit lower.
 
 ## Adjusted for the new pets: 7 pages
 
-| Page (id)                                   | What touches or is held               | With the new body                                         | Done                                          |
-| ------------------------------------------- | ------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| `c8.evening` 12 (its-manners)               | The newcomer and Fawnfare touch heads | The newcomer's mouth meets Fawnfare's cheek               | Move the touch (`reach`, `deep`) to the brows |
-| `c8.evening` 13 (hm)                        | Stars round the newcomer's head       | Two stars lie on its forehead                             | Raise and widen `dizzy-stars`                 |
-| `ch3.gardener` 3, 4, 5                      | Bramble holds shears                  | The blades' tips cover its mouth                          | Lower the shears (`cast/gardens-people.ts`)   |
-| `ch5.dusk` 3 (ive-got-you)                  | Waltz lies in the hammock             | The hammock hides its mouth                               | Raise Waltz a little                          |
-| `ch2.pearls` 1 (land-creature)              | Snowball stands behind the buns       | The buns cover the lower half of its eyes                 | Raise Snowball a little                       |
-| `c8.bump` 6 (a-draw) and `ch2.roof-clear` 1 | Barnacle stands in a row              | Its feet reach its spot, so it stood under the row's line | Same `bottom` as the others in its row        |
+| Page (id)                                   | What touches or is held               | With the new body                                                               | Done                                          |
+| ------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------- |
+| `c8.evening` 12 (its-manners)               | The newcomer and Fawnfare touch heads | The newcomer's mouth meets Fawnfare's cheek                                     | Move the touch (`reach`, `deep`) to the brows |
+| `c8.evening` 13 (hm)                        | Stars round the newcomer's head       | Two stars lie on its forehead                                                   | Raise and widen `dizzy-stars`                 |
+| `ch3.gardener` 3, 4, 5                      | Bramble holds shears                  | The blades' tips cover its mouth                                                | Lower the shears (`cast/gardens-people.ts`)   |
+| `ch3.gardener` 3, 5                         | Bramble sleeps, then talks            | In Japanese a bubble's tail ran 187 px across the page, and the zz met its face | It stands nearer the cat, the zz higher       |
+| `ch5.dusk` 3 (ive-got-you)                  | Waltz lies in the hammock             | The hammock hides its mouth                                                     | Raise Waltz a little                          |
+| `ch2.pearls` 1 (land-creature)              | Snowball stands behind the buns       | The buns cover the lower half of its eyes                                       | Raise Snowball a little                       |
+| `c8.bump` 6 (a-draw) and `ch2.roof-clear` 1 | Barnacle stands in a row              | Its feet reach its spot, so it stood under the row's line                       | Same `bottom` as the others in its row        |
 
 ## Could be better, not wrong: 4 pages
 
