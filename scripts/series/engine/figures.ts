@@ -405,14 +405,6 @@ export async function createFigures(
       drawWithout(unseen, now, Math.max(0, now - shown));
       shown = now;
     },
-    /** Which drawing its eyes are, as posed last: another one for a lid that is
-     *  down (closed-lids.ts). None from behind. */
-    eyesOf(id: CharacterId) {
-      const { facing } = poses.get(id)!,
-        eyes = imagesOf(id).get("eyes")!;
-      if (facing === "up") return undefined;
-      return `${eyes.texture.key}${eyes.scaleY < 0 ? ", lid down" : ""}`;
-    },
     /**
      * Where all that a head carries sits on it, in the head's own frame:
      * across and up from its joint in rig units, and how far it has turned.

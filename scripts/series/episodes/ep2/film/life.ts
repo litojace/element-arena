@@ -7,7 +7,7 @@ import { inMood } from "../../../engine/mood-mouths";
 import type { Mouth } from "../../../engine/talking-heads";
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import type { Actor } from "../cast/actors";
-import { NO_EYES } from "./eyes-shut";
+import { DRAWN_SHUT } from "./eyes-shut";
 import type { Moment } from "./moment";
 import { goneBefore } from "./uncut";
 
@@ -79,7 +79,7 @@ export function lives(it: Actor, shot: number, moment: Moment): Actor {
       s.p.head.y -= 1.3 * talks;
       s.p.head.rotation += s.side * 0.025 * talks * Math.sin(t * 7.3);
       s.squash(1 - 0.012 * talks, 1 + 0.016 * talks);
-      if (shuts && !it.stares && !NO_EYES.has(it.mood))
+      if (shuts && !it.stares && !DRAWN_SHUT.has(it.mood))
         s.shut(Math.max(shuts, lids()));
     },
   };

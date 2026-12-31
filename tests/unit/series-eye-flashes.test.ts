@@ -1,28 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { eyeFlashes } from "../../scripts/series/continuity/eye-flashes";
+import { eyeFlashesIn } from "../../scripts/series/continuity/eye-flashes";
 import { atLeastShut } from "../../scripts/series/engine/held-lids";
 import type { MoveStage } from "../../apps/client/src/animation/champion-moves";
 
-const SHUT = "happy, lid down",
-  eyes = (...drawn: (string | undefined)[]) =>
-    eyeFlashes(drawn.map((pyranda) => ({ pyranda }))).map(
-      ({ frame, lasts }) => [frame, lasts],
-    );
+/** Which frames flash, of eyes so shut and with such a look. */
+const flashes = (...eyes: [shut: number, eyes?: string, side?: string][]) =>
+  eyeFlashesIn({
+    shot: "1",
+    frames: eyes.map(([shut, eyes = "worried", side = "left"]) => ({
+      staged: [{ who: "pyranda", shut, eyes, side }],
+      view: { at: { x: 0, y: 0 }, looks: 0, half: 30 } as never,
+    })),
+  }).map(({ frame }) => frame);
 
 describe("eyes that flash another drawing", () => {
-  // (Shot 39: a squint for one picture as a blink began, one as it ended.)
-  it("are named where shut eyes are something else for a picture or two", () => {
-    expect(eyes(SHUT, SHUT, "hurt", SHUT, SHUT, SHUT, "hurt", SHUT)).toEqual([
-      [2, 1],
-      [6, 1],
-    ]);
-    expect(eyes("happy", "normal", "normal", "happy")).toEqual([[1, 2]]);
+  // (Shot 39: open for one picture as a blink began, and one as it ended.)
+  it("are named where shut ones open for a picture or two", () => {
+    expect(flashes([1], [1], [0.03], [0.7], [1], [0.1], [1])).toContain(2);
+    expect(flashes([1], [1], [0.03], [0.7], [1], [0.1], [1])).toContain(5);
+    // (Half shut is the same drawing, wider open.)
+    expect(flashes([0.42], [0.42], [0.05], [0.5], [0.5])).toEqual([2]);
+  });
+  it("are named where a lid comes over a squeeze, or a look is gone", () => {
+    expect(flashes([0, "hurt"], [0.9, "hurt"], [0, "hurt"])).toEqual([1]);
+    expect(flashes([0], [0, "sad"], [0, "sad"], [0])).toEqual([1]);
   });
   it("may blink, change their look and be turned away", () => {
-    expect(eyes("normal", SHUT, SHUT, "normal")).toEqual([]);
-    expect(eyes("normal", SHUT, "worried", "worried")).toEqual([]);
-    expect(eyes("normal", undefined, "normal")).toEqual([]);
-    expect(eyes(SHUT, "normal", "normal", "normal", SHUT)).toEqual([]);
+    expect(flashes([0], [0.6], [1], [0.6], [0])).toEqual([]);
+    expect(flashes([0], [0.9], [0], [0])).toEqual([]);
+    expect(flashes([0], [0.9], [0, "sad"], [0, "sad"])).toEqual([]);
+    expect(flashes([0], [0, "worried", "up"], [0])).toEqual([]);
+    expect(flashes([1], [0], [0], [0], [1])).toEqual([]);
   });
 });
 describe("lids that are down already", () => {
