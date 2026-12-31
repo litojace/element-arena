@@ -9,11 +9,12 @@ The front door's airship is now chapter 4's: modeled, lit and painted over with 
 - The whole ship: balloon in purple and cream, rails, planks, nest, hammock, galley, chart table, bell, chest, lantern and pennant.
 - A sturdy wheel on its own post under Tidefin's paws, and a brass compass by Voltkit.
 - One low sun, on the right and behind the ship. Everybody on deck has a shade at the feet and a long one toward us and to the left.
-- TODO: the sea of clouds.
+- A sea of soft cloud below, between the rail and the horizon at every size, drifting slower than the small clouds near us. Both are the comic's fog.
+- No moon: no screen has a place where it would stay whole.
 
 ## What moved in the code
 
-- `scripts/welcome-blender/` makes the pictures (`make.mts`, one command, about 4 minutes on 4 cores). It replaces `welcome-deck/paint/` and `scripts/welcome-paint/`.
+- `scripts/welcome-blender/` makes the pictures (`make.mts`, one command, about 10 minutes on 4 cores). It replaces `welcome-deck/paint/` and `scripts/welcome-paint/`.
 - `scripts/comic-blender/` and `scripts/trail-blender/kit.py`: the story kit files the ship needs, taken unchanged.
 - `scripts/python-inputs.ts`: finding the scripts a picture is made from was the trails' own; the deck now shares it. The trails' hashes were written again for the new file list; their pictures did not change.
 - `tests/unit/webp-size.ts`: shared by the deck's and the bosses' tests.

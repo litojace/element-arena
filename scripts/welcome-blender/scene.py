@@ -35,11 +35,15 @@ def aboard(layout):
     return things
 
 
+def cleared():
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+
+
 def overhead():
     """The balloon in place of the ship: over the deck it would take the low
     sun that slips in under it."""
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o)
+    cleared()
     things = {name: _kept(build) for name, build in balloon.PARTS.items()}
     lights()
     return things

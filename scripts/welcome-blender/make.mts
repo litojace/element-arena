@@ -5,7 +5,7 @@
 //
 // `PICTURES=wheel,chest` makes some alone, to look at: only the whole set
 // counts as made from today's scripts. The Python is the trails'
-// (scripts/trail-blender/make.mts). About 5 minutes on 4 cores.
+// (scripts/trail-blender/make.mts). About 10 minutes on 4 cores.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

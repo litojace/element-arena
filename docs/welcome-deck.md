@@ -52,9 +52,6 @@ The owner's rules for it (29 Dec):
   `PYTHON=<venv>/bin/python npx tsx scripts/welcome-blender/make.mts` (its
   header says what it needs) and commit `painted/`; a unit test fails when they
   are out of date. `PICTURES=wheel,nest` makes some alone, to look at.
-- `sky.webp` and `clouds.webp` are copies of the story's `heights-dawn` and
-  `vale-clouds` (`story/comic/scenery/painted/`), because a build without the
-  story leaves its files out. After repainting one there, copy it here.
 - **The champions** are the game's own drawing (`creatureSvgRenderer`), posed:
   an arm turns about its shoulder and never stretches. A redrawn champion shows
   here by itself. No words in a picture.
@@ -80,9 +77,30 @@ planks, materials, pen and morning, from the comic's kit
 - **`measure.py`** turns deck units into the kit's. A round thing (the wheel,
   the compass) is built `facing_us`, or it leans.
 
+## The air she flies through
+
+`scripts/welcome-blender/aloft/` has a module for each picture behind the ship.
+The clouds are soft fog (owner, 31 Dec: "Chọn mây mềm"), the comic's own
+(`comic-blender/fog.py`, painted by `fog_brush.py`), one kind in the whole
+picture.
+
+- **`heap.py`** is one cloud: heaped rounds stood up to face us.
+- **`puffs.py`** places the six small clouds that pass near us.
+- **`sea.py`** is the sea of cloud below. Blender makes twelve banks, and the
+  painter lays them in rows, small and hazy at the horizon, great and clear by
+  the rail, their feet in mist. They heap up in some places and lie low in
+  others. A bank that passes the strip's end comes in at its start, so the
+  drift has no join.
+- **`sky.py`** is chapter 4's sunrise, without its moon: no screen has a place
+  where the balloon, the words and the passing clouds would all leave it whole.
+
+`--horizon` in `welcome-deck.css` says where sea and sky meet: 50% of the
+screen, 47% held upright, over the rail at every size.
+
 ## What moves
 
-The ship rides the air, the sky and clouds drift, the lantern sways, the pennant
+The ship rides the air, the sky turns a little, the small
+clouds drift and the sea far below drifts slower, the lantern sways, the pennant
 flies and the soup steams: transform and opacity only, of pictures the
 browser paints once. The pennant's wave is real cloth, painted as a row of 36
 frames by `aboard/pennant.py` (owner, 29 Dec: "cho cây cờ bay thật luôn"), not a

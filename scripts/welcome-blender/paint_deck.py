@@ -3,6 +3,7 @@ paint_scene.py) and saves them as the page's pictures.
 
   python paint_deck.py <work folder> <out folder> [--only wheel,nest]"""
 import argparse
+import json
 import os
 import sys
 from dataclasses import replace
@@ -10,10 +11,12 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comickit  # noqa: E402,F401
+import aloft  # noqa: E402
 import contact  # noqa: E402
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import paint_scene  # noqa: E402
+from aloft.plain import Plain  # noqa: E402
 from collections import defaultdict  # noqa: E402
 from heights_hours import SUNRISE  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -38,17 +41,40 @@ def smooth_edged(picture, scale):
     return np.dstack([held[..., :3] / np.maximum(held[..., 3:], 1e-4), held[..., 3:]])
 
 
-def kept(layer, name):
-    """A layer painted, at the size it is kept, made small with its
+def kept(picture, size):
+    """A painted layer at the size it is kept, made small with its
     see-through part."""
+    im = Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8))
+    return im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+
+
+def aboard(work, file, name):
+    """A thing of the ship's, drawn with the pen."""
+    layer = paint_scene.PanelLayer(work, f"deck-{file}")
     picture = paint_scene.painted(layer, name, AIR(name))
     if name == "ship":
         picture = contact.grounded(layer, picture)
     picture = smooth_edged(picture, layer.meta["scale"] / SCALE[name])
     x0, x1, r0, r1 = layer.meta["window"]
-    size = round((x1 - x0) * SCALE[name]), round((r1 - r0) * SCALE[name])
-    im = Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8))
-    return im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+    return kept(picture, (round((x1 - x0) * SCALE[name]), round((r1 - r0) * SCALE[name])))
+
+
+def sailed_through(work, name):
+    """The sky, or something in it."""
+    module, scale, light = aloft.MODULES[name], 2 * SCALE[name], None
+    if name in aloft.RENDERED:
+        stem = os.path.join(work, f"deck-{name}")
+        with open(stem + "-meta.json") as f:
+            scale = json.load(f)["scale"]
+        light = np.load(stem + "-light.npy")
+    picture = module.painted(Plain(module.WINDOW, scale, light))
+    return kept(picture, tuple(round(n / scale * SCALE[name]) for n in picture.shape[1::-1]))
+
+
+def made(work, name, files):
+    if name in aloft.MODULES:
+        return sailed_through(work, name)
+    return in_a_row([aboard(work, file, name) for file in files])
 
 
 def closes(frames):
@@ -87,8 +113,8 @@ def main():
     frames = defaultdict(list)
     for file in rendered:
         frames["pennant" if file.startswith("pennant-") else file].append(file)
-    for name in [n for n in o.only.split(",") if n] or frames:
-        save(in_a_row([kept(paint_scene.PanelLayer(o.work, f"deck-{file}"), name) for file in frames[name]]), name, o.out)
+    for name in [n for n in o.only.split(",") if n] or [*frames, "sky"]:
+        save(made(o.work, name, frames[name]), name, o.out)
 
 
 if __name__ == "__main__":
