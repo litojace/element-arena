@@ -67,9 +67,9 @@ looked at the box and the friends there, nobody at the water.
    instead of a day.
 9. **Prove the encoder with the first small cut:** compare a decoded picture with
    the drawn one (`video-levels.ts`).
-- One thing, one size: a thing seen twice (in a bag and in a paw) is sized in one
-  file, with a test, from the first day. A paw is seen taking it, holding it and
-  letting it go.
+10. **One thing, one size:** a thing seen twice (in a bag and in a paw) is sized
+    in one file, with a test, from the first day. A paw is seen taking it,
+    holding it and letting it go.
 
 ## Where the machine's time went
 
