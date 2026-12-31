@@ -26,7 +26,7 @@ def one(k, y, low, high, wide):
     fold = 1 - np.abs(2 * noise(bent, 26 * up, wide * 0.24, 430 + k, 3) - 1)
     fine = noise(bent, 70 * up, wide * 0.07, 440 + k, 3) - 0.5
     z = crest * up ** 1.15
-    near = 34 * (1 - up) + 26 * (fold - 0.6) * np.sin(np.pi * np.clip(up, 0, 1)) ** 0.7 + 6 * fine
+    near = 34 * (1 - up) + 26 * (fold - 0.6) * np.maximum(np.sin(np.pi * up), 0) ** 0.7 + 6 * fine
     grown = smooth(0.55, 0.15, up + 0.5 * fine)
     rock = mix(rgb(P.RANGE_DARK), rgb(P.RANGE), smooth(0.35, 0.85, fold + 0.4 * fine))
     colour = mix(mix(rock, rgb(P.RANGE_LIT), 0.5 * smooth(0.75, 1.0, up)), rgb(P.RANGE_FOOT), 0.75 * grown)

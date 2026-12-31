@@ -22,7 +22,7 @@ RINGS = (0, 84, 9), (84, 160, 14), (160, 217, 1), (217, 300, 22)
 MOSAIC, HORNS = 2, 22
 PROUD = 1.5        # how high a slab stands over its joints (drawn px)
 
-CALM = 0.80        # how much of the stones' own contrast is left
+CALM = 0.70        # how much of the stones' own contrast is left
 
 YARD = -64         # how low the yard toward us lies (drawn px)
 
@@ -55,7 +55,8 @@ def drift(x, y, layout):
 
 
 def stone(x, y, fine, mid):
-    """The paving alone: color, and height over the joints' foot (drawn px)."""
+    """The paving alone: color, height over the joints' foot (drawn px), and
+    where its seams run (0 to 1)."""
     # Their edges run a little crooked.
     at = x + (mid - 0.5) * 16 + (fine - 0.5) * 5
     deep = y / SQUASH + (noise(x, y, 110, 6) - 0.5) * 16
@@ -84,25 +85,26 @@ def stone(x, y, fine, mid):
     toward = np.where(s.dx * 0.8 + s.dy * 0.6 < 0, 1.0, 0.15)
     colour = mix(colour, rgb(P.SLAB_LIT), 0.30 * toward * smooth(3.5, 5.5, s.edge) * smooth(10, 6.5, s.edge) * smooth(0.38, 0.55, fine))
     joint = smooth(3.4, 1.2, s.edge + (fine - 0.5) * 3.4)
-    colour = mix(colour, rgb(P.JOINT), 0.50 * joint)
+    colour = mix(colour, rgb(P.JOINT), 0.42 * joint)
     # One in three has cracked through; the crack wanders.
     way = s.chance(8) * np.pi
     off = np.abs(s.dx * np.sin(way) + s.dy * np.cos(way) + (noise(x, y, 90, 8) - 0.5) * 46 + (fine - 0.5) * 9)
     crack = smooth(2.3, 0.8, off) * (s.chance(9) < 0.34) * (1 - joint)
-    colour, up = mix(colour, rgb(P.CRACK), 0.40 * crack), up - 0.8 * crack - 0.3 * pit
+    colour, up = mix(colour, rgb(P.CRACK), 0.34 * crack), up - 0.8 * crack - 0.3 * pit
     # The band of mosaic lies level, a hair under the slabs.
     r0, r1, _ = RINGS[MOSAIC]
     laid = smooth(r0 + 1.0, r0 + 2.4, out) * smooth(r1 - 1.0, r1 - 2.4, out)
     small, lost = band(out, round_, r0 + 2, r1 - 2, HORNS, mid, noise(x, y, 74, 21, 3))
-    return mix(colour, small, laid), up + (PROUD - 0.4 - 0.8 * lost - up) * laid
+    seam = np.maximum(joint, crack) * (1 - laid)
+    return mix(colour, small, laid), up + (PROUD - 0.4 - 0.8 * lost - up) * laid, seam
 
 
 def floor(x, y, layout):
     broad, mid, fine = noise(x, y, 420, 10), noise(x, y, 110, 11), noise(x, y, 26, 12)
-    colour, up = stone(x, y, fine, mid)
+    colour, up, seam = stone(x, y, fine, mid)
     # Fighters, shots and rings are looked for on it: its marks stay near one tone.
     colour = mix(rgb(P.STONE), colour, CALM)
-    colour, up = veins(x, y, layout, colour, up)
+    colour, up = veins(x, y, layout, colour, up, seam)
     high, along = drift(x, y, layout)
     high = high + (mid - 0.5) * 5 + (fine - 0.5) * 2.2
     small = ripples(along + (mid - 0.5) * 60 + (fine - 0.5) * 7, 14.5, 0.72)

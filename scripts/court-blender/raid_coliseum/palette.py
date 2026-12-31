@@ -5,14 +5,14 @@ from dataclasses import replace
 from rock import Stone
 
 # The floor: slabs polished by hooves, and the sand the wind has laid on them.
-SLABS = "#968860", "#9e8f66", "#8e815c", "#9a8960", "#968761", "#a1926a"
-STONE = "#988c65"  # what they come to, all in all
-SLAB_WORN, SLAB_EDGE, SLAB_LIT = "#b6a97d", "#74694b", "#cbbe91"
-JOINT, CRACK = "#5d5238", "#524630"
-SAND, SAND_LIT, SAND_SHADE = "#9c875b", "#af9a6b", "#82714c"
+SLABS = "#9c865c", "#a48d62", "#947f58", "#a0875c", "#9c855d", "#a79066"
+STONE = "#9e8a61"  # what they come to, all in all
+SLAB_WORN, SLAB_EDGE, SLAB_LIT = "#bca779", "#796747", "#d1bc8d"
+JOINT, CRACK = "#625035", "#57442d"
+SAND, SAND_LIT, SAND_SHADE = "#9e865b", "#b39969", "#84704b"
 MOSS, MOSS_LIT = "#6c7b45", "#8b9a5a"
 # The mosaic round the middle: its small stones, and what they were set in.
-TESSERA, TESSERA_HORN, TESSERA_LINE, GROUT = "#a99b7d", "#5f7a72", "#92744f", "#84725b"
+TESSERA, TESSERA_HORN, TESSERA_LINE, GROUT = "#af9979", "#67786e", "#97724b", "#8a7057"
 # Amber that welled up where the ram broke the floor.
 VEIN, VEIN_LIT = "#b98534", "#d6a850"
 
