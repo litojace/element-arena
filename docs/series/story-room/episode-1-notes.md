@@ -279,3 +279,8 @@ Looked at again for the LEAD's list: the large flame at 32 moments 146.1–149.0
   mint patch is gone. Both musts are closed.
 - **Could, with the ears that come next:** the ear on the turning side narrows to a blade for one or two pictures (106.87–106.90,
   106.97–107.00). An ear is a shell: keep a little more width at its narrowest.
+
+### The stump, one still (Dec 31, `ep1-stump-after.png`, 140 s): yes
+
+A whole stump behind Pyranda, its foot behind the tail. 142.0–146.4 in motion waits for the full draft. **Could:** a dry
+grass tuft hangs in the middle of the big trunk at the top right, off the ground; take it off as in Pyranda's turn.
