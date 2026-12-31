@@ -145,7 +145,7 @@ const names = (ids: readonly string[]) => {
 
 /* ------------------------------------------------------------ masthead */
 
-function masthead(view: WorldView, leave: WorldLeave) {
+function masthead(view: Pick<WorldView, "tab" | "place">, leave: WorldLeave) {
   const toWorld = view.tab === "map" && view.place === "trail";
   const label = toWorld
     ? t("storymap.toMap")
@@ -390,6 +390,11 @@ function notebook(
 }
 
 /* ------------------------------------------------------------ the page */
+
+/** The page while the clouds hide what is on its way: its masthead alone,
+ *  whose Back leaves the story. */
+export const comingMarkup = (tab: WorldView["tab"], leave: WorldLeave) =>
+  `<div class="wm-page" data-wm-tab-shown="${tab}">${masthead({ tab, place: "world" }, leave)}</div>`;
 
 export function worldMarkup(
   view: WorldView,

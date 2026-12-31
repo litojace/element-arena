@@ -8,7 +8,13 @@
  * It knows nothing of the paintings: any world and any trail fits. Only
  * transforms and opacity move, sizes are read once a leg. Reduce motion: the
  * same clouds, still, fading in and out. Low graphics: half as many.
+ *
+ * The clouds stay closed until what comes next can show whole, and the story
+ * opens from inside them (`arriving`): never an empty sea, nor a card over a
+ * trail that isn't painted yet. A long wait says so in words, and the
+ * masthead's Back works all the while.
  */
+import { t } from "../../i18n";
 import { lowGraphics } from "../../graphics-quality";
 import { reducedMotion } from "../../reduced-motion";
 import {
@@ -19,7 +25,8 @@ import {
   hazeFrames,
   type Bank,
 } from "./flight-path";
-import { pictureUrl } from "./world-pictures";
+import { loadPictures, picturesLoaded } from "./picture-loads";
+import { FLIGHT_PICTURES } from "./world-pictures";
 
 /** Into the clouds and out of them, in ms; at rest, only a fade. */
 const AWAY = { ms: 560, easing: "cubic-bezier(0.4, 0, 0.85, 0.75)" };
@@ -29,17 +36,26 @@ const STILL = { away: 220, landing: 320 };
 const WORLD_NEAR = 2.6;
 /** How far the land comes to the middle of the screen, of the whole way. */
 const TO_THE_MIDDLE = 0.8;
-/** What is new may take this long to be ready behind the clouds. */
-const READY_WAIT_MS = 3000;
+/** What is new may take this long behind the clouds; it shows as it is then.
+ *  A wait longer than `words` says so. */
+const WAIT = { longest: 12_000, words: 900 };
+/** How far the camera drifts on while it waits: all of it whole haze. */
+const DRIFT = 0.03;
 /** Pins and stops land one after another, all within this much of a leg. */
 const DROP = { from: 0.3, spread: 0.3, ms: 420 };
 
 const PINS = ".ww-pins > *, .wt-view .wm-stop, .wt-token";
 const PANELS = ".wm-card, .wt-chests, .wm-total";
 
+/** Resolves once a wait that starts now has gone on for too long. */
+export const tooLong = () =>
+  new Promise<void>((done) => setTimeout(done, WAIT.longest));
+
 export interface Flight {
-  /** Still on the page it is leaving, which takes no more taps. */
+  /** Still on the page it is leaving. */
   readonly leaving: boolean;
+  /** The page can't be seen, or is on its way out: it takes no taps. */
+  readonly blind: boolean;
   /** Resolves once the clouds have parted (or the flight is called off). */
   readonly landed: Promise<void>;
   /** How deep the camera is now, 0 over the world to 1 at the trail. */
@@ -56,6 +72,11 @@ export interface FlightPlan {
   pin: string;
   /** The flight still landing: this one takes over where it is. */
   turning?: Flight;
+  /** The story opens: the flight starts inside the clouds, and stays there
+   *  while this fetches the first page. */
+  arriving?: () => Promise<unknown>;
+  /** Ends a wait that began before this flight (tooLong). */
+  limit?: Promise<void>;
   /** Changes the page; resolves once what is new can show whole. */
   swap(): Promise<unknown> | undefined;
 }
@@ -67,18 +88,23 @@ function cloudsOver(layer: HTMLElement) {
   const banks = BANKS.filter((_, i) => !lowGraphics() || i % 4 < 2);
   const root = document.createElement("div");
   root.className = "wm-clouds";
-  root.setAttribute("aria-hidden", "true");
-  root.innerHTML = `<i class="wm-haze"></i>${banks
+  root.innerHTML = `<i class="wm-haze"></i><div class="wm-banks">${banks
     .map(
       (b) =>
-        `<img src="${pictureUrl(`flight-${b.picture}`)}" alt="" decoding="sync">`,
+        `<img src="${FLIGHT_PICTURES[b.picture].src}" alt="" decoding="sync">`,
     )
-    .join("")}`;
+    .join("")}</div><p class="wm-coming" role="status"></p>`;
   layer.append(root);
-  const [haze, ...pictures] = Array.from(root.children) as HTMLElement[];
+  const [haze, sky, words] = Array.from(root.children) as HTMLElement[];
+  const pictures = Array.from(sky.children) as HTMLElement[];
+  // On a first visit they come a moment after the haze: they fade in then.
+  const show = () => sky.classList.add("is-in");
+  if (picturesLoaded(FLIGHT_PICTURES)) show();
+  else void loadPictures(FLIGHT_PICTURES).then(show);
   return {
     root,
     haze,
+    words,
     banks: banks.map((bank, i) => ({ bank, el: pictures[i] })),
   };
 }
@@ -115,11 +141,15 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
   const { layer, down } = plan;
   const still = reducedMotion();
   const clouds = cloudsOver(layer);
-  const start = plan.turning?.depth() ?? (down ? 0 : 1);
+  const start = plan.arriving
+    ? HALF
+    : (plan.turning?.depth() ?? (down ? 0 : 1));
   const end = down ? 1 : 0;
   let running: Animation[] = [];
   let leaving = true;
+  let blind = true;
   let over = false;
+  let sayWait: ReturnType<typeof setTimeout> | undefined;
   /** The leg under way: its haze tells how far it is. */
   let leg = {
     from: start,
@@ -157,7 +187,8 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
   function cancel() {
     if (over) return;
     over = true;
-    leaving = false;
+    leaving = blind = false;
+    clearTimeout(sayWait);
     for (const a of running) a.cancel();
     running = [];
     clouds.root.remove();
@@ -244,7 +275,13 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     play(clouds.root, [{ opacity: from }, { opacity: to }], ms, "ease-in-out")
       .finished;
 
-  async function fly() {
+  const depth = () =>
+    leg.from +
+    (leg.to - leg.from) *
+      (leg.clock?.effect?.getComputedTiming().progress ?? 0);
+
+  /** Into the clouds from the page on show. */
+  async function away() {
     // Turned round in the air, the way into the clouds is shorter.
     const share = Math.max(0.35, Math.abs(HALF - start) / HALF);
     if (still) {
@@ -255,6 +292,26 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
       page(start, HALF, AWAY.ms * share, AWAY.easing);
       await through(start, HALF, AWAY.ms * share, AWAY.easing);
     }
+  }
+  /** Inside them, going on slowly for as long as it takes. */
+  function linger() {
+    if (still) hold();
+    else {
+      const on = HALF + (down ? DRIFT : -DRIFT);
+      through(HALF, on, WAIT.longest, "linear").catch(() => undefined);
+    }
+    sayWait = setTimeout(() => {
+      clouds.words.textContent = t("storymap.coming");
+      clouds.words.classList.add("is-shown");
+    }, WAIT.words);
+  }
+
+  async function fly() {
+    if (!plan.arriving) await away();
+    if (over) return;
+    linger();
+    const limit = plan.limit ?? tooLong();
+    await plan.arriving?.();
     if (over) return;
     const ready = plan.swap();
     leaving = false;
@@ -266,17 +323,17 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
       if (still) panels(false, STILL.landing);
       else page(HALF, end, LANDING.ms, LANDING.easing);
     });
-    await Promise.race([
-      ready,
-      new Promise((r) => setTimeout(r, READY_WAIT_MS)),
-    ]);
+    await Promise.race([ready, limit]);
     // Its first painting costs a frame or two: still behind the clouds.
     await frame();
     await frame();
     if (over) return;
+    blind = false;
+    clearTimeout(sayWait);
+    clouds.words.classList.remove("is-shown");
     for (const a of landing) a.play();
     if (still) await fade(1, 0, STILL.landing);
-    else await through(HALF, end, LANDING.ms, LANDING.easing);
+    else await through(depth(), end, LANDING.ms, LANDING.easing);
     cancel();
   }
   // A cancelled animation's `finished` rejects: the flight was called off.
@@ -294,10 +351,10 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
       return leaving;
     },
     landed,
-    depth() {
-      const progress = leg.clock?.effect?.getComputedTiming().progress ?? 0;
-      return leg.from + (leg.to - leg.from) * progress;
+    get blind() {
+      return blind;
     },
+    depth,
     cancel,
   };
 }

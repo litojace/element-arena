@@ -8,6 +8,7 @@
  */
 import { pictureReady } from "../../../art/picture-ready";
 import { pictureUrl as comicPictureUrl } from "../../comic/scenery/pictures";
+import { loadPictures } from "../picture-loads";
 import pieces from "./painted/pieces.json";
 import { BEFORE } from "./trail-turns";
 
@@ -118,46 +119,28 @@ export function trailPictureUrls(
   };
 }
 
-const decoded = new Map<string, Promise<void>>();
-
-function decode(url: string) {
-  let job = decoded.get(url);
-  if (!job) {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = url;
-    job = pictureReady(img);
-    // A failed load (offline) is asked again the next time it is wanted.
-    job.catch(() => decoded.delete(url));
-    decoded.set(url, job);
-  }
-  return job;
+/** Every picture of a chapter's trail; none, and said so in the console, when
+ *  it has none painted yet. */
+export function trailPictureFiles(chapter: string, turned: boolean) {
+  const urls = trailPictureUrls(chapter, turned);
+  if (!urls)
+    console.error(
+      `story trail: no painted pictures for chapter "${chapter}"; run scripts/trail-paint or scripts/trail-blender`,
+    );
+  return [urls?.far, urls?.ground, urls?.birds]
+    .flatMap(filesOf)
+    .map((src) => ({ src }));
 }
 
 /**
- * A chapter's pictures downloaded and decoded. Resolves either way: one
- * that fails is named in the console and its layer shows the sky colour.
+ * A chapter's pictures downloaded and decoded. Resolves either way: one that
+ * fails is named in the console and its layer shows the sky colour.
  */
 export async function loadTrailPictures(
   chapter: string,
   turned: boolean,
 ): Promise<void> {
-  const urls = trailPictureUrls(chapter, turned);
-  if (!urls) {
-    console.error(
-      `story trail: no painted pictures for chapter "${chapter}"; run scripts/trail-paint or scripts/trail-blender`,
-    );
-    return;
-  }
-  const files = [urls.far, urls.ground, urls.birds].flatMap(filesOf);
-  const settled = await Promise.allSettled(files.map(decode));
-  settled.forEach((result, i) => {
-    if (result.status === "rejected")
-      console.error(
-        `story trail: picture ${files[i]} didn't load (chapter ${chapter})`,
-        result.reason,
-      );
-  });
+  await loadPictures(trailPictureFiles(chapter, turned));
 }
 
 /**

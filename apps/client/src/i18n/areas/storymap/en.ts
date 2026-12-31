@@ -58,6 +58,7 @@ export const storymap = {
   "storymap.comic.next": "What happened next. No fighting, just reading.",
   "storymap.comic.read": "Read",
   "storymap.comic.opening": "Hold on, your comic's opening…",
+  "storymap.coming": "Hold on, almost there…",
   "storymap.kind.duel": "Duel",
   "storymap.kind.teams": "Team fight",
   "storymap.kind.ffa": "Free-for-all",
