@@ -9,16 +9,21 @@ from paved import lengths
 COURSE, LONG = 0.95, 1.7
 
 
-def lay(area, seed=91, keep=None):
-    """`area`: x0, x1, y0, y1; `keep(x, y)` leaves out what nobody sees."""
+def lay(area, seed=91, keep=None, end=None):
+    """`area`: x0, x1, y0, y1; `keep(x, y)` leaves out what nobody sees;
+    `end(y)`: where it stops on the right, if its end is cut askew."""
     x0, x1, y0, y1 = area
     s = Shape("steel-deck", seed)
-    s.use(P.plain("#2b2d42")).box(((x0 + x1) / 2, (y0 + y1) / 2, -0.06), (x1 - x0, y1 - y0, 0.06), 0)     # what the joints show
     count = max(1, round((y1 - y0) / COURSE))
     deep = (y1 - y0) / count
     for j in range(count):
         y = y0 + (j + 0.5) * deep
+        stop = end(y - deep / 2) if end else x1
+        s.use(P.plain("#2b2d42")).box(((x0 + stop) / 2, y, -0.06), (stop - x0, deep, 0.06), 0)      # what the joints show
         for a, b in lengths(s.rnd, x0, x1, LONG, (0.8, 1.25)):
+            a, b = max(a, x0), min(b, stop)                   # sawn off at the deck's edge
+            if b - a < 0.2:
+                continue
             if keep and not (keep(a, y) or keep(b, y)):
                 continue
             s.use(P.steel(s.rnd.choice((0, 0, 2, 2, 1)))).box(((a + b) / 2, y, -0.02 + s.rnd.uniform(-0.002, 0.002)), (b - a - 0.016, deep - 0.016, 0.04), 0.008)

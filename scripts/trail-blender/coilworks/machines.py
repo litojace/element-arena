@@ -9,11 +9,13 @@ from .town import insulator
 
 
 def torus(s, r, thick, z, at=(0, 0), n=34):
-    s.tube([(at[0] + r * math.cos(a), at[1] + r * math.sin(a), z) for a in [i * TAU / n for i in range(n + 1)]], thick, 10)
+    """Closed at the back, its ends run past each other so that no gap shows."""
+    s.tube([(at[0] + r * math.cos(a), at[1] + r * math.sin(a), z) for a in [TAU / 4 + i * TAU / n for i in range(-1, n + 2)]], thick, 10, about=(0, 0, 1))
 
 
-def coil(seed=0, core=False):
-    """A great coil two units tall: plinth, porcelain, copper, a steel crown."""
+def coil(seed=0, core=False, live=True):
+    """A great coil two units tall: plinth, porcelain, copper, a steel crown;
+    the ball on it shines while it is `live`."""
     s = Shape("coil", seed)
     s.use(P.steel(0)).box((0, 0, 0.13), (0.64, 0.50, 0.30), 0.02)
     s.use(P.steel(1)).box((0, 0, 0.29), (0.70, 0.56, 0.05), 0.012)
@@ -27,7 +29,7 @@ def coil(seed=0, core=False):
     s.use(P.steel(1)).lathe([(0.05, 1.64), (0.16, 1.66), (0.16, 1.70), (0.05, 1.72)], 28)
     torus(s, 0.23, 0.085, 1.78)
     s.lathe([(0.24, 1.76), (0.24, 1.80)], 28)
-    s.use(P.lit("#d8ecff", 1.1)).ball((0, 0, 1.92), 0.055, n=3)
+    s.use(P.lit("#d8ecff", 1.1) if live else P.dark_glass()).ball((0, 0, 1.92), 0.055, n=3)
     s.use(P.steel(1)).tube([(0, 0, 1.78), (0, 0, 1.88)], 0.03, 8)
     return s.mesh()
 

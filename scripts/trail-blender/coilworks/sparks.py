@@ -41,10 +41,11 @@ def bolt(a, b, side, wide=0.022, seed=1, branches=3):
     kit.stand(s.mesh(), (0, 0, 0), index=FIRE).visible_shadow = False
 
 
-def licks(at, size, side, seed, many=4):
-    """Short bolts out of a coil's crown at `at`."""
+def licks(at, size, side, seed, many=4, start=0.34):
+    """Short bolts out of a coil's crown at `at`; `start`: how far out they
+    begin, of their size."""
     r = np.random.default_rng(seed)
     for i in range(many):
         a = (-0.5 + (i + r.uniform(0.2, 0.8)) / many * 2.0) * np.pi
         out = np.array((np.cos(a), -0.25, np.sin(a) * 0.62)) * size * r.uniform(0.8, 1.35)
-        bolt(np.add(at, out * 0.34), np.add(at, out), side, 0.030 * size, seed * 10 + i, 1)
+        bolt(np.add(at, out * start), np.add(at, out), side, 0.030 * size, seed * 10 + i, 1)

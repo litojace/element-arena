@@ -30,4 +30,12 @@ EVENING = Hour(
             cloud=("#a883a8", "#e3a196", "#ffe6bd"), veil="#e8b094", stars=0),
     near=_NEAR, far=replace(_FAR, most=0.55), fill=("#c4a4c0", 0.66), sun=((0.066, -0.92, -0.34), 7.5, "#ffb868", 0.04), lit=True)
 
+# The morning after, looking south: the sun low on the right, every shade
+# falls to the left.
+_NEAR, _FAR = airs("#e9b9ae", 0.34, lift="#150a18", warm="#fff2e2", sun=(0.12, 0.06, 0.0), shade=(0.02, 0.01, 0.07), rich=1.03, ink=(0.095, 0.055, 0.090), bloom=0.3)
+DAWN = Hour(
+    sky=Sky(colours=("#aba3d6", "#c3aed6", "#dfb8cb", "#f2c0b6", "#ffd0a4"), bottom=HORIZON + 10, glow="#ffe6b4", glow_at=(3500, 470, 1100),
+            cloud=("#a892ba", "#cfa3b8", "#ffe2b8"), veil="#f0b99c", stars=0),
+    near=_NEAR, far=replace(_FAR, near=9.0, far=40.0, least=0.0, most=0.52, sea=("#a78cc0", "#dba6bb", "#fff0cf")), fill=("#a9a4e0", 0.62), sun=((-0.86, 0.10, -0.40), 3.4, "#ffcf98", 0.05))
+
 WEST_LIGHT, EAST_LIGHT = "#6f9cff", "#ffc04e"
