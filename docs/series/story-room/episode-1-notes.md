@@ -312,3 +312,11 @@ grass tuft hangs in the middle of the big trunk at the top right, off the ground
 - **Other turns, for question 7:** Voltkit 7.63–7.87, 8.73–9.37, 9.53–9.90, 101.80–102.10, 104.60–105.10, every picture; Mossloth 152.40–152.63, every picture; Pyranda and Voltkit 114.8–116.7, every second picture. All marks stay on the head.
 - **69.7–81.6,** which the program marked as changed: compared with the old film at 72, 78 and 80 s; nothing visible differs.
 - **Not checked:** the sound (we can't hear), our own trembling check (still running), and every picture of the quiet stretches.
+
+## The mended film (Dec 31, `4592b9e06`, sha256 `10a2cc32…`): yes for the picture
+
+- **The 50 changed pictures,** each with its neighbors, at 540 px wide. Pyranda's turn (106.73–107.10): the drop fades in on the head, the far eye goes behind the snout. Voltkit's laughs (41.20–42.30, 43.53–43.90, 102.43–103.13, 122.00–122.37, 127.87–128.23, 129.10–129.43, 130.63–131.00): one arc from beginning to end, no flip. We had missed those eight places; episode 1 found them in its code after our question.
+- **Nothing else moved:** all 5250 pictures against the film before, by program. Outside the 50 only scattered pixels of compression differ. The sound is the same, bit for bit.
+- **One-picture check, whole film:** 103 places. The 25 strongest are where the LEAD had already looked (rain, the door's shake, Voltkit's ear, the falling ink).
+- **Trembling check** (run on the film before; those pictures are the same): 86 places. Looked at 25.8, 31.9, 68.8, 73.0–73.6, 135.2, 141.0 and 148.5: figures, rain, the latch closing, a camera move; the room stands still. The rest judged by place and time only (the shaking door, the walk 101–106, the ink).
+- **Not checked:** the sound by ear, and every face in every picture outside the places named here. For blinks we lean on episode 1's check by code. Its checks of layers, shades and order (81.6–91.2), subjects and faces were still running; a find there reopens the film.
