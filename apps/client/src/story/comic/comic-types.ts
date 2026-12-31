@@ -113,6 +113,9 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** Both paws are round it: over its body, under its arms. Champions whose
+   *  own look or `fillsHands` leaves both free, seen from the front or side. */
+  hugged?: boolean;
   /** Grown on it: drawn only where the figure is. For a figure drawn as one
    *  (an Echo, one that comes or leaves), or it would cling to others too. */
   clings?: boolean;
@@ -347,6 +350,18 @@ export interface ComicActor {
   stays?: boolean;
   /** Leaning, in degrees (its head to the right: over 0), as it stands. */
   lean?: number;
+  /**
+   * Its head leans on its neck, in degrees (clockwise: over 0), and its body
+   * stays as it is: how one who sits looks up or rests its head on somebody.
+   * (`tilt` and `lean` turn all of it, and would lift its seat off the floor.)
+   * Champions.
+   */
+  headLean?: number;
+  /**
+   * Its `sit` is in the air, legs hanging: Auralynx meditating. Without it,
+   * it sits on the ground as the others do (owner, 31 Dec).
+   */
+  meditates?: true;
   /**
    * It stands upright until `at`, then leans over `ms`, giving way round
    * the height `about` of its own (0 its feet, 1 its top): where another

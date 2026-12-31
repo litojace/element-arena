@@ -4,7 +4,8 @@
  * sees stars, and tells you what it is for; then the pond, where somebody
  * floats between two Echoes.
  */
-import type { Comic, ComicActor, ComicPanel, ComicProp } from "../comic-types";
+import { lap, sunbaraAfloat } from "./chapter-5-afloat";
+import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 
 /** On the mats, its sunglasses knocked askew. */
 const LUMOTH: ComicActor = {
@@ -140,27 +141,9 @@ const soPretty: ComicPanel = {
   ],
 };
 
-/** Clear water over the feet of whoever wades there, or lies on it. */
-const lap = (x: number, bottom: number, height: number): ComicProp => ({
-  picture: "mirror-garden-float-lap",
-  front: true,
-  spot: { x, bottom, height },
-});
-const rings = (x: number, bottom: number, height: number): ComicProp => ({
-  picture: "mirror-garden-float-rings",
-  spot: { x, bottom, height },
-});
-
-/** Afloat, eyes shut, its head to the left. */
-const SUNBARA: ComicActor = {
-  who: "sunbara",
-  pose: "idle",
-  mood: "happy",
-  tilt: -82,
-  afloat: true,
-  noShadow: "in the water",
-  spot: { x: 50, bottom: 24, height: 18 },
-};
+/** Far off from the bank, and close. */
+const FAR = sunbaraAfloat(50, 22, 17.3);
+const CLOSE = sunbaraAfloat(38, 16.5, 26);
 
 /** From the bank: somebody afloat, an Echo wading in from each side. */
 const someoneInThePond: ComicPanel = {
@@ -181,7 +164,7 @@ const someoneInThePond: ComicPanel = {
       glasses: { pair: "gold" },
       spot: { x: 14, bottom: 13.5, height: 40 },
     },
-    SUNBARA,
+    FAR.sunbara,
     {
       who: "halcyra",
       echo: "dense",
@@ -213,12 +196,7 @@ const someoneInThePond: ComicPanel = {
       spot: { x: 87, bottom: 13.5, height: 40 },
     },
   ],
-  props: [
-    rings(50, 16.9, 29.6),
-    lap(50, 20.5, 5.9),
-    lap(35.5, 21.5, 5.5),
-    lap(64.5, 21.5, 5.5),
-  ],
+  props: [...FAR.water, lap(35.5, 21.5, 5.5), lap(64.5, 21.5, 5.5)],
   cues: [{ at: 1300, cue: "wetSteps", volume: 0.4 }],
   bubbles: [
     {
@@ -251,10 +229,7 @@ const notWorried: ComicPanel = {
     ms: 4600,
   },
   actors: [
-    {
-      ...SUNBARA,
-      spot: { x: 38, bottom: 19, height: 27 },
-    },
+    CLOSE.sunbara,
     {
       who: "lumoth",
       pose: "idle",
@@ -268,8 +243,7 @@ const notWorried: ComicPanel = {
     },
   ],
   props: [
-    rings(38, 8.3, 44.4),
-    lap(38, 13.8, 8.9),
+    ...CLOSE.water,
     {
       picture: "mirror-garden-hover-shade",
       spot: { x: 74, bottom: 13, height: 14.4 },

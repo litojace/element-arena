@@ -61,7 +61,8 @@ export function standingFeet(page: Page) {
   return page.evaluate((frameWidth) => {
     /** The lowest row of solid pixels, as a share of the picture; one with
      *  something under its feet (your skin's cape, story-comic-skins.spec.ts
-     *  holds how far; its own dark shadow) says where its body ends over it. */
+     *  holds how far; its own dark shadow) says where its body ends over it,
+     *  and one that always floats, where its ground is under it. */
     const lowest = (figure: HTMLCanvasElement) => {
       if (figure.dataset.feet) return Number(figure.dataset.feet);
       const { width, height } = figure;

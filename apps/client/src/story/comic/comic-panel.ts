@@ -18,7 +18,13 @@ import { crownOf, faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
-import { alphaAt, arrivesAt, cameraOf, stillAlpha } from "./comic-timing";
+import {
+  alphaAt,
+  arrivesAt,
+  cameraOf,
+  finalPose,
+  stillAlpha,
+} from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
@@ -30,6 +36,7 @@ import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
+import { airUnder } from "./figure-size";
 import { letter } from "../lettering";
 import { blink, leaveAt } from "./panel-blink";
 import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
@@ -161,8 +168,13 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     // (Its picture's lowest part may be a skin's cape or boots, or a shadow
-    // it draws itself, not the feet it stands on.)
-    if (a.who === "you" || (a.light && hasOwnShadow(a.who)))
+    // it draws itself, not the feet it stands on; and who always floats has
+    // its ground under its air.)
+    if (
+      a.who === "you" ||
+      airUnder({ ...a, who: a.who, pose: finalPose(a) }) ||
+      (a.light && hasOwnShadow(a.who))
+    )
       figure.dataset.feet = String(feetShare(painted));
     if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     figure.style.opacity = String(stillAlpha(a));

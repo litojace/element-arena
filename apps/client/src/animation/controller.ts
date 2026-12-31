@@ -142,6 +142,14 @@ export interface AnimationPose {
   reach?: number;
   /** The same of its other arm, whose paw holds nothing of its own. */
   offer?: number;
+  /** Both its paws are round something before its belly (a story comic). */
+  hugs?: boolean;
+  /** Radians its head leans on its neck, clockwise, its body still (a story
+   *  comic). */
+  headLean?: number;
+  /** Its seat is in the air, not on the ground: who floats (champion-sits.ts,
+   *  floatOf) meditates on its hanging legs (a story comic). */
+  meditates?: boolean;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */

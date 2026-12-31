@@ -490,7 +490,7 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "left",
               mood: "normal",
-              tilt: -7,
+              headLean: -7,
               spot: { x: 57.5, bottom: 18.2, height: 29.4 },
             },
             {

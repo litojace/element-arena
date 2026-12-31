@@ -1,9 +1,10 @@
 /**
  * Chapter 5, after its second stage (T2): the page plan's `ch5.pond`
- * (docs/story/read-through/chapter-5-english.md). From above, Sunbara lies
+ * (docs/story/read-through/chapter-5-english.md). Sunbara lies
  * on its back in a lily pond in the full Glare: the only creature in town
  * without sunglasses. Then on, to the wall of light at the garden's gate.
  */
+import { sunbaraAfloat } from "./chapter-5-afloat";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "../comic-types";
 import { GARDEN_BOXES } from "../scenery/mirror-garden-places";
 import { FRAME } from "../scenery/vale-frame";
@@ -11,28 +12,7 @@ import { FRAME } from "../scenery/vale-frame";
 /** A height in the frame, in percent of the panel. */
 const tall = (h: number) => (h / FRAME.h) * 100;
 
-/** On its back, its head to the left, eyes shut, going up and down. */
-const SUNBARA: ComicActor = {
-  who: "sunbara",
-  pose: "idle",
-  mood: "happy",
-  tilt: -82,
-  afloat: true,
-  noShadow: "in the water",
-  spot: { x: 50, bottom: 19, height: 27 },
-};
-/** Its shade and rings, and the water over its edge (GARDEN_BOXES, of 900 high). */
-const WATER: ComicProp[] = [
-  {
-    picture: "mirror-garden-float-rings",
-    spot: { x: 50, bottom: 8.3, height: 44.4 },
-  },
-  {
-    picture: "mirror-garden-float-lap",
-    front: true,
-    spot: { x: 50, bottom: 13.8, height: 8.9 },
-  },
-];
+const { sunbara: SUNBARA, water: WATER } = sunbaraAfloat(50, 16.5, 26);
 
 /** On the bank behind, looking down at it. */
 const LUMOTH: ComicActor = {
