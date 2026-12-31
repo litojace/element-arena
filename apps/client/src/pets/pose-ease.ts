@@ -12,6 +12,8 @@ type PoseOf = Record<PetBone, Joint>;
  * its shell comes out instead of being out.
  */
 export class PoseEase {
+  /** Written in turn, so a running move makes no garbage each frame. */
+  private readonly kept: readonly [Partial<PoseOf>, Partial<PoseOf>] = [{}, {}];
   private last: PoseOf | null = null;
   private from: PoseOf | null = null;
   private left = 0;
@@ -37,7 +39,12 @@ export class PoseEase {
     else this.from = null;
     this.left = Math.max(0, this.left - dt);
     // Kept only while a move runs: nothing is copied for a pet at rest.
-    this.last = trick || this.from ? copyOf(P) : null;
+    this.last = trick || this.from ? this.keep(P) : null;
+  }
+  /** `P` as it is now, in the copy the melt isn't reading. */
+  private keep(P: PoseOf) {
+    const [one, two] = this.kept;
+    return copyInto(this.from === one ? two : one, P);
   }
   private melt(P: PoseOf, from: PoseOf, left: number) {
     const k = left / EASE_SECONDS,
@@ -56,7 +63,12 @@ export class PoseEase {
     }
   }
 }
-const copyOf = (P: PoseOf) =>
-  Object.fromEntries(
-    Object.entries(P).map(([bone, joint]) => [bone, { ...joint }]),
-  ) as PoseOf;
+function copyInto(kept: Partial<PoseOf>, P: PoseOf) {
+  for (const bone in P) {
+    const joint = P[bone as PetBone];
+    const was = kept[bone as PetBone];
+    if (was) Object.assign(was, joint);
+    else kept[bone as PetBone] = { ...joint };
+  }
+  return kept as PoseOf;
+}
