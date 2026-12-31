@@ -1054,8 +1054,13 @@ Push each finished part at once. Shot numbers are those of
   change `RECORDED`, render the sound, run `check-nature.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
+- **Shadows, looked at over the whole film** (30 December): each contact shadow
+  stays on its surface while its owner is in the air. Two small things were let
+  stand by the coordinator, and no check asks about them: the box at the door
+  (0:51.1–0:52.4), whose shadow goes up a little with its lifted back edge, and
+  the soft shade under the letters, which runs a little past the table's rim.
 - **Next** (30 December, 10 PM PT): the full film with the paw that slides out
-  from behind the bag is made (`renders/ep1-final.md`; the stretch alone is
-  `renders/ep1-paw-clip.mp4`). The council and the coordinator look at it, then
-  the owner; after the owner's yes the coordinator moves
-  `claude/series-ep1-final` to it. Nothing else is open or running.
+  from behind the bag is made and checked by the coordinator
+  (`renders/ep1-final.md`). The owner has its clip
+  (`renders/ep1-paw-clip.mp4`); on their yes the coordinator moves
+  `claude/series-ep1-final`. Nothing else is open or running.
