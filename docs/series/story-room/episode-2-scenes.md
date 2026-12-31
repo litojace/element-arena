@@ -492,3 +492,23 @@ Whole clip at 2 pictures a second; 4.7 to 5.9, 8.3 to 9.3 and 12.2 to 13.5 at 15
 3. **Must, 12.39 to 12.42:** the spoon jumps up into the paw, about 20 pixels in one picture, while the paw hangs above the handle. The paw goes down on the lying handle, closes, then lifts.
 
 In order: the nut out of the bag (5.94 to 6.00), the spoon let go (5.44 to 5.64).
+
+## Scenes 10 to 12 as a viewer, `febb553832f`: three jumps, and the ending
+
+The LEAD's question: would a viewer notice the jumps the check names? Scenes 10 round 3, 11 round 1 and 12 round 2 whole at 2 pictures a second; the borders and 58 to 60 at 6 to 8; 64 at 2.5 with moss and eye enlarged. Not heard. This is not yet the look at each limb, that comes with the polished rounds.
+
+**No stand changes.**
+
+- **55 to 56, Cindrake 0.89 elsewhere: not noticed.** The view turns, the order stays, and Cindrake is already backing off to the right when the shot opens, so one reads the distance as its own doing. Only Voltkit, hidden in the first second, is a fault (the LEAD's must).
+- **57 to 58, all four closer: not noticed, and good.** It happens in the black; frightened ones huddle. Same order: Pyranda, Mossloth, Voltkit, Cindrake.
+- **62 to 63, Cindrake 0.30, back to us: not noticed.** The light only comes up as 63 opens. Order, spoon in the same paw and ink behind it agree.
+
+**Scene 11: no must in story and timing.** The black holds: a second of nothing, "Nobody move.", the slow blink, "...Wasn't going to.", then the scratching. Voltkit's eyes move off at the first stroke, the gap opens where the box stands, and the chalk dust falls in it: that is the best moment of the scene. The 8 has 1.3 seconds alone with Mossloth before anybody speaks.
+
+- **Could, 7.0 to 8.75:** Cindrake's outer eye is cut by the right edge. In a picture of nothing but eyes one sees that. Camera about 40 pixels to the right, or Voltkit's step a little smaller.
+- **Could, 62 (13.3 to 16.1):** the tip of the ink behind Cindrake hardly moves while it talks. If it curled one hand's breadth nearer on "anymore", the joke would end in dread. Cindrake doesn't see it.
+
+**Scene 12: no must in story and timing.**
+
+- **Could, 2.95 to 3.1, the best second of the film:** the eye opens and the camera starts in the same moment, so the camera finds it for us. Let it open in the wide, still picture, wait about 0.4, then go in. Whoever saw it alone gets the fright. The time comes from "PART 3", which now stands 3.4 seconds; the length stays the same.
+- 64 stays still as the page has it: eye open, no second blink. The quiet carries the three lines.
