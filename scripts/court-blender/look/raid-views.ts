@@ -10,6 +10,10 @@ export interface RaidView {
   broken?: readonly number[];
   /** Nobody walks: all stand where they were put. */
   still: boolean;
+  /** The attack the boss has just begun, as the server names it. */
+  attack?: string;
+  /** The last chapter at Peril 3, this many seconds in: Cragmuff's ring closes. */
+  closing?: number;
 }
 
 export const RAID_VIEWS: Record<string, RaidView> = {
@@ -90,5 +94,28 @@ export const RAID_VIEWS: Record<string, RaidView> = {
     boss: [1000, 470],
     ticks: 150,
     still: false,
+  },
+  // The slam's ring over the arena's middle, half filled.
+  slam: {
+    raiders: [
+      [650, 560],
+      [990, 640],
+    ],
+    boss: [800, 520],
+    broken: [2],
+    ticks: 24,
+    still: true,
+    attack: "slam",
+  },
+  // The closing ring, nearly as small as it gets.
+  ring: {
+    raiders: [
+      [700, 560],
+      [900, 610],
+    ],
+    boss: [930, 430],
+    ticks: 40,
+    still: true,
+    closing: 85,
   },
 };

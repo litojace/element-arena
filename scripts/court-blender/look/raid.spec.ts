@@ -43,6 +43,14 @@ const place = (view: RaidView) => {
   Object.assign(boss, { x: view.boss[0], y: view.boss[1], vx: 0, vy: 0 });
   for (const i of view.broken ?? []) a.raid.pillars[i].broken = true;
   if (view.still) a.nextAttack = a.time + 1e6;
+  if (view.closing !== undefined) {
+    Object.assign(a.raid, { peril: 3, phase: 3 });
+    a.phaseElapsed = view.closing;
+  }
+  if (view.attack) {
+    a.raid.warnings = [];
+    a.startAttack(view.attack, raiders[0]);
+  }
 };
 
 for (const size of SIZES)
