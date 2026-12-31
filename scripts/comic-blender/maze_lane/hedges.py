@@ -8,7 +8,7 @@ import numpy as np
 from kinds import LITTLE, THING
 from kit import Shape, hue
 
-from .views import AHEAD, UNIT
+from .views import AHEAD, PANEL, UNIT
 
 HALF, LEAN, TALL = 600 * UNIT, 380 * UNIT, 1240 * UNIT
 NEAR, TURN = 0.17 * AHEAD, 4.6 * AHEAD
@@ -29,6 +29,25 @@ def out(side, v):
     slope = 2 * (HALF - LEAN) * v / TALL
     k = math.hypot(1, slope)
     return np.array((-side / k, -0.25, -slope / k))
+
+
+def eye_spots():
+    """Each pair's middle, how big it is and how it tilts."""
+    for side, v, deep, size, tilt in EYES:
+        x, y, z = on(side, v, deep * AHEAD)
+        k = size * deep * UNIT * 1.05
+        yield x - side * (1.9 * k + 0.08), y - 0.05, z, k, tilt
+
+
+def clear_of_eyes(places):
+    """Which leaves do not hang between us and a pair."""
+    unit, row, away = PANEL.seen(*places.T)
+    keep = np.ones(len(places), bool)
+    for x, y, z, k, _ in eye_spots():
+        u, r, _ = PANEL.seen(x, y, z)
+        big = (k + 0.012) * PANEL.focal / y  # and a leaf beside them does not reach over
+        keep &= ~((np.hypot((unit - u) / 4.2, (row - r) / 3.0) < big) & (away < y + 0.1))
+    return keep
 
 
 def leaves(name, places, facings, sizes, seed):
@@ -69,7 +88,9 @@ def side_hedge(side):
             facings.append(out(side, u))
             sizes.append(big)
         y += step
-    leaves(f"lane-hedge-{side}", np.array(places), np.array(facings), np.array(sizes), 90 + side)
+    places, facings, sizes = np.array(places), np.array(facings), np.array(sizes)
+    keep = clear_of_eyes(places)
+    leaves(f"lane-hedge-{side}", places[keep], facings[keep], sizes[keep], 90 + side)
     s = Shape(f"lane-dark-{side}").use(hue("#16302e", worn=0, vary=0))
     vs, ys = np.linspace(0, 1.03, 9), np.linspace(NEAR - 0.2, TURN + 0.4, 12)
     grid = [[tuple(np.array(on(side, v, y)) - out(side, v) * 0.03 * np.array((1, 0, 1))) for v in vs] for y in ys]
@@ -88,14 +109,12 @@ def far_hedge():
 
 def eyes():
     """Green, slit, each pair looking at us from a gap in the leaves."""
-    for i, (side, v, deep, size, tilt) in enumerate(EYES):
-        x, y, z = on(side, v, deep * AHEAD)
-        k = size * deep * UNIT * 1.05
+    for i, (x, y, z, k, tilt) in enumerate(eye_spots()):
         s = Shape(f"lane-eyes-{i}")
         for e in (-1, 1):
             s.use(hue("#c8f06a", second="#e9ff9f", glow=1.0, mottle=0.04, worn=0, vary=0)).ball((e * 1.25 * k, 0, 0), 0.92 * k, (1.0, 0.35, 0.78), 3)
             s.use(hue("#16241e", worn=0, vary=0)).ball((e * 1.25 * k, -0.24 * k, 0), 0.52 * k, (0.34, 0.35, 1.25), 3)
-        o = kit.stand(s.mesh(), (x - side * (1.9 * k + 0.045), y - 0.05, z), index=LITTLE)
+        o = kit.stand(s.mesh(), (x, y, z), index=LITTLE)
         o.rotation_euler = (0, tilt, 0)
         o.visible_shadow = False
 

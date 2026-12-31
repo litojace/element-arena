@@ -3,7 +3,6 @@ leaves that fell."""
 import trailkit  # noqa: F401
 import kit
 import numpy as np
-from gardens import palette as P
 from gardens_wide.planting import MAZE_GREEN
 from kinds import LITTLE
 from kit import Shape, hue
@@ -27,14 +26,14 @@ def earth():
 def litter():
     r = np.random.default_rng(23)
     s = Shape("lane-litter", 4)
-    blades = [hue(c, worn=0, mottle=0.1) for c in (P.GRASS, P.GRASS_LIT, P.MOSS)]
+    blades = [hue(c, worn=0, mottle=0.1) for c in ("#5f9468", "#7fb07c", "#8fae6c")]
     for _ in range(420):  # tufts along the hedges' feet
         y = float(NEAR + (TURN - NEAR) * r.uniform() ** 1.7)
         x = float(r.choice((-1, 1)) * HALF * r.uniform(0.66, 0.98))
         s.use(blades[int(r.integers(3))])
         for _ in range(6):
             a, tall = r.uniform(-0.45, 0.45), r.uniform(0.04, 0.10)
-            s.tube([(x + a * 0.02, y, 0.0), (x + a * tall * 0.5, y, tall * 0.6), (x + a * tall * 1.3, y - 0.01, tall)], [0.005, 0.004, 0.0008], 4)
+            s.tube([(x + a * 0.02, y, 0.0), (x + a * tall * 0.5, y, tall * 0.6), (x + a * tall * 1.3, y - 0.01, tall)], [0.003, 0.0035, 0.0008], 4)
     fallen = [hue(c, worn=0, mottle=0.1) for c in (*MAZE_GREEN, "#b0a45a")]
     for _ in range(170):
         y, x = float(NEAR + (TURN - NEAR) * r.uniform() ** 1.7), float(r.uniform(-0.8, 0.8) * HALF)

@@ -6,8 +6,6 @@ from gardens.masonry import ivy, stone, swept_roof, trim, wood
 from kinds import THING
 from kit import Shape, hue
 
-from gardens_moon import moonlight
-
 from . import court
 from .court import AWAY, FOOT, UNIT
 
@@ -38,7 +36,6 @@ def build(camera, look_only=False):
     for side in (-1, 1):
         paper(s, middle + side * (1 - 0.17) * (to(X1) - to(X0)) / 2, AWAY - 0.30, high - 0.10)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
-    moonlight()
     return camera
 
 

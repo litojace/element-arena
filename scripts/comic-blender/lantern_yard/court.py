@@ -9,6 +9,7 @@ from kinds import LITTLE, PAVING, THING
 from kit import Shape, hue
 from nature import cloud_tree
 
+from gardens_moon import moonlight
 from paved import stone as flagstone
 
 from .views import PANEL
@@ -95,3 +96,4 @@ def court(lit=False, gap=None):
     moss()
     wall(lit, gap)
     beyond()
+    moonlight(strong=1.25, sky_strong=0.62)  # calmer than the trail's: the pale flags fill half the picture

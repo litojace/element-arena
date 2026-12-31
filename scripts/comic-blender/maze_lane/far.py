@@ -13,6 +13,6 @@ def build(camera, look_only=False):
     path.stand()
     hedges.stand()
     glow(LANTERN, 46, "#ffb05a", 0.09)
-    glow((0, LANTERN[1] + 3.2, 0.9), 60, "#ffa24a", 0.3)  # what reaches down the lane
+    glow((0, LANTERN[1] + 6.5, 1.0), 110, "#ffa24a", 0.3)  # what reaches down the lane
     moonlight(strong=0.02, sky_strong=0.10)
     return camera
