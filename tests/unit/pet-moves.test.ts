@@ -7,8 +7,10 @@ import {
 import { petLayers, type PetView } from "../../apps/client/src/pets/pet-art";
 import {
   partsInOrder,
+  PetAnimator,
   petMoves,
   trickPose,
+  type PetTrick,
 } from "../../apps/client/src/pets/pet-rig";
 import { designOf, PET_CAST } from "../../apps/client/src/pet-redesign/in-use";
 import { usePetDesign } from "../../apps/client/src/pet-redesign/registry";
@@ -245,6 +247,31 @@ describe("the pets' 2.0 moves", () => {
           });
         }
     expect(found).toEqual([]);
+  });
+
+  it("a tap in the middle of a tuck starts the new move at once, without a jump", () => {
+    usePetDesign("shellkin", designOf("shellkin", "new")!);
+    const anim = new PetAnimator(PET_SKIN_BY_ID["pet-shellkin-classic"]!, 7);
+    anim.reset(false, "front");
+    const frame = (trick: PetTrick, trickP: number, i: number) => {
+      const t = 3 + i / 60;
+      anim.step({
+        ...{ dt: 1 / 60, t, speed: 0, flip: false, airborne: false },
+        ...{ look: 0, view: "front", trick, trickP },
+      });
+      return anim.pose.head.sx;
+    };
+    // To the rest in its shell (1 s of 2.6), then a hop.
+    let size = 1;
+    for (let i = 0; i < 60; i++) size = frame("tuck", i / 156, i);
+    expect(size).toBeLessThan(0.7);
+    for (let i = 0; i < 14; i++) {
+      const next = frame("hop", i / 60, 60 + i);
+      expect(Math.abs(next - size), `frame ${i}`).toBeLessThan(0.08);
+      size = next;
+    }
+    expect(size).toBeGreaterThan(0.95);
+    expect(anim.pose.hollow.shown).toBe(false);
   });
 
   it("the parts a move keeps are never in a still picture, nor shown at rest", () => {

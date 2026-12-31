@@ -30,6 +30,7 @@
  * (pet-follow.ts). Put together at rest, the parts are the pet's picture
  * (tests/unit/pet-rig.test.ts, tests/visual/pet-rig.spec.ts).
  */
+import { PoseEase } from "./pose-ease";
 import type {
   PetAccessory,
   PetLegendPiece,
@@ -1180,6 +1181,7 @@ export class PetAnimator {
   private wag = 0;
   private lastSpeed = 0;
   private flop = new Spring();
+  private readonly ease = new PoseEase();
   private flopEars = new Spring(90, 8);
   private flopTail = new Spring(55, 5.5);
   private rnd: () => number;
@@ -1215,6 +1217,7 @@ export class PetAnimator {
     this.walk = 0;
     this.fidget = null;
     this.flop.reset();
+    this.ease.reset();
     this.flopEars.reset();
     this.flopTail.reset();
     for (const b of BONE_ORDER) Object.assign(this.pose[b], rest(b));
@@ -1648,6 +1651,9 @@ export class PetAnimator {
 
     // ---- eyes shut are drawn shut ----
     if (this.skeleton.eyesShut) this.closeEyes(1 - blink * 0.88, trick);
+
+    // ---- a move cut short by the next melts into it ----
+    if (motion) this.ease.step(P, i.trick, i.trickP, dt);
   }
   /**
    * A 2.0 body's eyes squashed nearly flat give way to closed ones: arched in
