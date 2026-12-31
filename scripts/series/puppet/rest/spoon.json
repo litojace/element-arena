@@ -1,22 +1,73 @@
 {
-  "about": "Cindrake's wooden spoon, in cm (100 a champion's height), as episodes/ep2/cast/spoon.ts draws it: its grip at 0, along to its bowl",
-  "handle": [
-    { "at": -3.6, "up": 0, "half": 1.7 },
-    { "at": 17.5, "up": 0, "half": 1.5 },
-    { "at": 20, "up": -0.5, "half": 1 },
-    { "at": 23, "up": -1.2, "half": 0.3 }
-  ],
-  "neck": 17.5,
-  "tip": 40,
-  "knob": { "middle": -4.475, "long": 1.5, "half": 2.4 },
-  "bowl": "M0 -40C5.6 -40 7.4 -34 6.6 -28.5C5.9 -23 2.6 -19 0 -17.5",
-  "hollow": "M0 -37.5C3.9 -37.5 5 -33 4.5 -29C4 -25 1.8 -22.4 0 -21.4",
-  "deep": 4,
-  "why_deep": "The film turns its bowl edge-on to 0.3 of its width (cast/spoon-turned.ts, EDGE): 0.3 of 13.6 is 4. Its rim is level with the handle's middle line.",
-  "wall": 1,
-  "tried": [2.4, 3, 4, 5, 6],
+  "about": "Episode 2's wooden spoon, carved in one piece, in cm (100 a champion's height). at: along it, from its grip (0) to its bowl's tip. spoon_form.py makes ../../props/spoon-form.json of it, which the film and Blender both read.",
+  "kept": "From the film's first drawing (episodes/ep2/cast/spoon.ts): from its end to its tip, how wide its bowl is and where, and how thick its handle is in the paw (3.3 across).",
+  "ends": [-6.45, 40],
+  "wide": {
+    "round": [-4.1, 30.4],
+    "keys": [
+      [-4.1, 2.15],
+      [-1, 1.78],
+      [2, 1.62],
+      [7, 1.26],
+      [12, 1.06],
+      [15.5, 1.0],
+      [18, 1.2],
+      [20.5, 2.55],
+      [23.5, 4.95],
+      [27, 6.35],
+      [30.4, 6.75]
+    ]
+  },
+  "under": {
+    "round": [-4.1, 30],
+    "keys": [
+      [-4.1, 2.15],
+      [-1, 1.78],
+      [2, 1.62],
+      [7, 1.26],
+      [12, 1.06],
+      [15.5, 1.0],
+      [18, 1.1],
+      [21, 1.75],
+      [24.5, 3.0],
+      [27.5, 3.85],
+      [30, 4]
+    ]
+  },
+  "over": {
+    "round": [-4.1, 31],
+    "keys": [
+      [-4.1, 2.15],
+      [-1, 1.78],
+      [2, 1.62],
+      [7, 1.26],
+      [12, 1.06],
+      [15.5, 0.96],
+      [18.5, 0.76],
+      [21.5, 0.68],
+      [25, 0.62],
+      [31, 0.62]
+    ]
+  },
+  "hollow": {
+    "ends": [21.3, 38.75],
+    "rim": 1.2,
+    "deep": 3,
+    "deepest": 30,
+    "stations": 30
+  },
+  "stations": 60,
+  "tried": [3, 4, 5],
   "middle": 17.5,
-  "table": { "top": 24, "slab": 9, "ends": 400, "back": 0, "front": 150 },
+  "neck": 15.5,
+  "tip": 40,
+  "table": {
+    "top": 24,
+    "slab": 9,
+    "ends": 400,
+    "back": 0,
+    "front": 150
+  },
   "champion": 85,
   "shots": [
     {

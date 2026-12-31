@@ -27,9 +27,9 @@ from ground import darkness, undersides
 from kitchen_lens import KitchenLens
 from outline import simplified, traced
 from shapes import Part, block
+from spoon_form import SPOON, form
 from spoon_solid import solid, weighed
 
-SPOON = json.loads((Path(__file__).parent / "spoon.json").read_text())
 MARBLE, EDGE, FLOOR = (0.97, 0.94, 0.90), (0.88, 0.76, 0.62), (0.95, 0.90, 0.86)
 #: The film's pixels in a picture, and how many times larger it is made; how much
 #: larger the outline is taken, and how far it may be off in the film's pixels.
@@ -42,12 +42,13 @@ GREEN, RED = (0, 120, 80), (200, 0, 60)
 
 
 class Spoon:
-    """With its bowl so deep, and how it lies then."""
+    """With its bowl as deep as it is, or as asked, and how it lies then."""
 
-    def __init__(self, deep: float):
-        self.deep, self.parts = deep, solid(SPOON, deep)
+    def __init__(self, deep: float | None = None):
+        self.rows = form(deep)
+        self.deep, self.parts = float(self.rows["under"].max()), solid(self.rows)
         self.points = np.concatenate([part.points for part in self.parts])
-        self.much, self.weight = weighed(self.parts)
+        self.much, self.weight = weighed(self.rows)
         self.rest = self.rolled(0)
 
     def rolled(self, by: float) -> Rest:
@@ -218,14 +219,18 @@ def measured(spoon: Spoon) -> dict:
     end, belly = rest.touches
     rounded = lambda v: round(float(v), 1)
     return {
-        "deep": spoon.deep,
+        "deep": rounded(spoon.deep),
         "turned": rounded(rest.turned),
         "end_touches_at": rounded(end[0]),
         "belly_touches_at": rounded(belly[0]),
         "apart": rounded(rest.apart),
         "weight_at": rounded(spoon.weight[0]),
         "weight_on_belly": round(rest.weight / rest.apart, 2),
-        "under_the_neck": rounded(rest.up((SPOON["neck"], -SPOON["handle"][1]["half"]))),
+        "under_the_neck": rounded(
+            rest.up(
+                (SPOON["neck"], -np.interp(SPOON["neck"], spoon.rows["at"], spoon.rows["under"]))
+            )
+        ),
         "highest": rounded(rest.up((SPOON["tip"], 0))),
     }
 
@@ -235,11 +240,10 @@ def main():
     asked.add_argument("--out", type=Path, required=True)
     out = asked.parse_args().out
     out.mkdir(parents=True, exist_ok=True)
-    spoon = Spoon(SPOON["deep"])
+    spoon = Spoon()
     from_the_side(spoon, out)
     found = {
         "about": SPOON["about"],
-        "why_deep": SPOON["why_deep"],
         "lies": measured(spoon),
         "if_the_bowl_is": [measured(Spoon(deep)) for deep in SPOON["tried"]],
         "shots": [in_shot(spoon, shot, out) for shot in SPOON["shots"]],

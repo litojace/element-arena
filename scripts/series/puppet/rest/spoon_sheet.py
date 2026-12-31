@@ -36,7 +36,7 @@ def side(folder: Path, lies: dict, deep: str) -> Image.Image:
         (f"Green dot: the middle of its weight, {lies['weight_at']} before", INK),
         ("the grip, between the two: so it lies still.", INK),
         (f"Under the neck there are {lies['under_the_neck']} cm of air.", INK),
-        (f"The bowl is taken as {lies['deep']} cm deep.", INK),
+        (f"The bowl is {lies['deep']} cm deep.", INK),
         (deep, INK),
     ]
     for n, (text, color) in enumerate(lines):

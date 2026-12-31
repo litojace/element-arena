@@ -1,0 +1,175 @@
+[
+  {
+    "label": "to us",
+    "view": {}
+  },
+  {
+    "label": "roll 45",
+    "view": {
+      "roll": 45
+    }
+  },
+  {
+    "label": "roll 80",
+    "view": {
+      "roll": 80
+    }
+  },
+  {
+    "label": "roll 120",
+    "view": {
+      "roll": 120
+    }
+  },
+  {
+    "label": "its back: roll 180",
+    "view": {
+      "roll": 180
+    }
+  },
+  {
+    "label": "lying, from 10 above, to the left",
+    "view": {
+      "turn": -87,
+      "roll": 80
+    }
+  },
+  {
+    "label": "lying, from 12 above, to the right",
+    "view": {
+      "turn": 87,
+      "roll": -78
+    }
+  },
+  {
+    "label": "turn 54",
+    "view": {
+      "turn": 54
+    }
+  },
+  {
+    "label": "turn 54, roll -120",
+    "view": {
+      "turn": 54,
+      "roll": -120
+    }
+  },
+  {
+    "label": "hanging: turn 166",
+    "view": {
+      "turn": 166
+    }
+  },
+  {
+    "label": "tip 45: bowl to us",
+    "view": {
+      "tip": 45
+    }
+  },
+  {
+    "label": "tip -45: bowl away",
+    "view": {
+      "tip": -45
+    }
+  },
+  {
+    "label": "tip 75",
+    "view": {
+      "tip": 75
+    }
+  },
+  {
+    "label": "tip -75: its end to us",
+    "view": {
+      "tip": -75
+    }
+  },
+  {
+    "label": "tip -60, turn 100",
+    "view": {
+      "tip": -60,
+      "turn": 100
+    }
+  },
+  {
+    "label": "tip 50, roll 60, turn -70",
+    "view": {
+      "tip": 50,
+      "roll": 60,
+      "turn": -70
+    }
+  },
+  {
+    "label": "tip -50, roll 60, turn -70",
+    "view": {
+      "tip": -50,
+      "roll": 60,
+      "turn": -70
+    }
+  },
+  {
+    "label": "tip 80, roll 120",
+    "view": {
+      "tip": 80,
+      "roll": 120
+    }
+  },
+  {
+    "label": "tip -80, roll 200",
+    "view": {
+      "tip": -80,
+      "roll": 200
+    }
+  },
+  {
+    "label": "just scooped",
+    "view": {
+      "turn": -24
+    },
+    "holds": "scooped"
+  },
+  {
+    "label": "cream",
+    "view": {
+      "turn": -24
+    },
+    "holds": "whole"
+  },
+  {
+    "label": "bitten",
+    "view": {
+      "turn": -24
+    },
+    "holds": "bitten"
+  },
+  {
+    "label": "a dab",
+    "view": {
+      "turn": -24
+    },
+    "holds": "dab"
+  },
+  {
+    "label": "cream, open side up",
+    "view": {
+      "turn": 80,
+      "roll": -65
+    },
+    "holds": "whole"
+  },
+  {
+    "label": "cream, from behind",
+    "view": {
+      "turn": 40,
+      "roll": 150
+    },
+    "holds": "whole"
+  },
+  {
+    "label": "cream, roll 45",
+    "view": {
+      "roll": 45
+    },
+    "holds": "whole"
+  }
+]

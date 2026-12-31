@@ -1,5 +1,6 @@
 """<venv>/bin/python -m unittest discover -s scripts/series/puppet/rest -p "test_*.py" """
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -11,9 +12,9 @@ HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from at_rest import lies
 from kitchen_lens import KitchenLens
-from shapes import Part, block
-from spoon_lies import SPOON, Spoon
-from spoon_solid import half_widths, solid, weighed
+from spoon_form import FORM, SPOON, form, smooth
+from spoon_lies import Spoon
+from spoon_solid import weighed
 
 
 class Lying(unittest.TestCase):
@@ -34,42 +35,59 @@ class Lying(unittest.TestCase):
 
 
 class TheSpoon(unittest.TestCase):
-    def test_is_as_long_and_wide_as_drawn(self):
-        points = np.concatenate([part.points for part in solid(SPOON, SPOON["deep"])])
+    def test_keeps_the_length_width_and_grip_of_the_first_drawing(self):
+        points = np.concatenate([part.points for part in Spoon().parts])
         low, high = points.min(0), points.max(0)
-        self.assertAlmostEqual(high[0], 40, delta=0.1)
-        self.assertAlmostEqual(low[0], -5.975, delta=0.1)
-        self.assertAlmostEqual(high[1], half_widths(SPOON["bowl"])[:, 1].max(), delta=0.05)
-        self.assertAlmostEqual(low[2], -SPOON["deep"], delta=0.02)
+        for found, drawn in ((low[0], -6.45), (high[0], 40), (high[1], 6.8), (low[2], -4)):
+            self.assertAlmostEqual(found, drawn, delta=0.1)
+        rows = form()
+        self.assertAlmostEqual(np.interp(0, rows["at"], rows["wide"]), 1.66, delta=0.1)
 
-    def test_is_weighed_as_a_block_would_be(self):
-        block_ = Part("block", "thing", (0, 0, 0), *block((1, 0, 0), (5, 2, 3)))
-        much, middle = weighed([block_])
-        self.assertAlmostEqual(much, 24)
-        np.testing.assert_allclose(middle, (3, 1, 1.5))
+    def test_is_one_piece_without_a_step_or_a_corner(self):
+        rows = form()
+        inner = (rows["at"] > -5) & (rows["at"] < 38)
+        at = rows["at"][inner]
+        for name in ("wide", "under", "over"):
+            slopes = np.diff(rows[name][inner]) / np.diff(at)
+            self.assertLess(np.abs(np.diff(slopes)).max(), 0.3, name)
+
+    def test_the_film_reads_the_same_form(self):
+        table = json.loads(FORM.read_text())
+        for name, row in form().items():
+            np.testing.assert_allclose(table[name], row, atol=1e-4, err_msg=name)
+
+    def test_a_smooth_line_goes_through_its_keys_and_past_none(self):
+        keys = [[0, 0], [1, 3], [2, 3], [4, 1]]
+        line = smooth(keys, np.linspace(0, 4, 81))
+        np.testing.assert_allclose(smooth(keys, np.array([0, 1, 2, 4])), [0, 3, 3, 1], atol=1e-9)
+        self.assertLessEqual(line.max(), 3 + 1e-9)
 
     def test_touches_with_its_belly_and_its_handles_end_only(self):
-        for deep in SPOON["tried"][1:]:
-            spoon = Spoon(deep)
-            end, belly = spoon.rest.touches
-            self.assertAlmostEqual(end[0], SPOON["knob"]["middle"], delta=0.4)
-            self.assertAlmostEqual(belly[0], 30, delta=1.5)
-            for part in spoon.lying("left", (0, 0, 0)):
-                low = part.points[:, 2].min()
-                if part.name in ("knob", "bowl"):
-                    self.assertAlmostEqual(low, 0, delta=0.03, msg=part.name)
-                else:
-                    self.assertGreater(low, 0.5, part.name)
+        spoon = Spoon()
+        end, belly = spoon.rest.touches
+        self.assertLess(end[0], -4)
+        self.assertAlmostEqual(belly[0], 29, delta=1.5)
+        body = spoon.lying("left", (0, 0, 0))[0].points
+        self.assertAlmostEqual(body[:, 2].min(), 0, delta=0.01)
+        between = spoon.parts[0].points[:, 0]
+        self.assertGreater(body[(between > 0) & (between < 20), 2].min(), 0.5)
 
     def test_leans_more_the_deeper_its_bowl_is(self):
         leans = [Spoon(deep).rest.turned for deep in SPOON["tried"]]
         self.assertEqual(leans, sorted(leans))
-        self.assertAlmostEqual(leans[0], 0, delta=0.1)
 
     def test_rolled_to_a_side_its_weight_goes_up_so_it_rolls_back(self):
-        spoon = Spoon(SPOON["deep"])
+        spoon = Spoon()
         for by in (-20, -5, 5, 20):
             self.assertGreater(spoon.rolled(by).high, spoon.rest.high, by)
+
+    def test_a_solid_slab_weighs_what_it_is(self):
+        flat = np.full(11, 1.0)
+        rows = {"at": np.linspace(0, 10, 11), "wide": 2 * flat, "under": flat, "over": flat}
+        rows |= {"hollow": 0 * flat, "lip": flat, "deep": 0 * flat}
+        much, middle = weighed(rows)
+        self.assertAlmostEqual(much, np.pi * 2 * 1 * 10)
+        np.testing.assert_allclose(middle, (5, 0, 0), atol=1e-9)
 
     def test_lies_whole_on_what_it_touches(self):
         for shot in SPOON["shots"]:

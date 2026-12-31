@@ -117,19 +117,24 @@ knee slide.
 
 ## A thing at rest
 
-`rest/` lays episode 2's wooden spoon down by its own weight: on the belly of its
-bowl and the end of its handle, 2.6° up toward the bowl. Its size is the film's
-(`rest/spoon.json`); how deep the bowl is no drawing tells: 4 cm, from how wide
-`cast/spoon-turned.ts` draws it edge-on, and `spoon.json` in `../renders/spoon`
-has the turn for others. The cake and Cindrake's feet beside it are not modeled.
+`rest/` has episode 2's wooden spoon, carved in one piece. `spoon.json` holds its
+measures: the length, the width and the grip of the film's first drawing; its
+bowl 4 cm deep, from how wide that drew it edge-on. `spoon_form.py` makes
+`props/spoon-form.json` of them, which the film and Blender both read.
+
+`spoon_lies.py` lays it down by its own weight: on the belly of its bowl and the
+end of its handle, 3° up toward the bowl. The cake and Cindrake's feet beside it
+are not modeled.
 
 ```bash
+<scratch>/venv/bin/python scripts/series/puppet/rest/spoon_form.py
 <scratch>/venv/bin/python scripts/series/puppet/rest/spoon_lies.py --out <folder>
 <scratch>/venv/bin/python scripts/series/puppet/rest/spoon_sheet.py <page.jpg> <folder>
 <scratch>/venv/bin/python -m unittest discover -s scripts/series/puppet/rest -p "test_*.py"
 ```
 
-`at_rest.py` which two points of a side view touch · `spoon_solid.py` the solid ·
+`at_rest.py` which two points of a side view touch · `spoon_form.py` its form ·
+`spoon_solid.py` the solid ·
 `kitchen_lens.py` episode 2's camera along the bench · `spoon_lies.py` its pictures
 and numbers · `spoon_sheet.py` their page.
 
