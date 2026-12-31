@@ -16,11 +16,11 @@ export const LIGHT_LIGHTS: MoveLights = {
   },
   "eyespot-flash": {
     source: "moth",
-    cast: { share: 1.1, ms: 620, power: 0.75, runs: true },
+    cast: { share: 1.5, ms: 620, power: 0.75, runs: true },
   },
   kindle: {
     source: "moth",
-    cast: { r: 116, ms: 900, power: 0.8 },
+    cast: { r: 165, ms: 900, power: 0.8 },
   },
   "radiant-flare": {
     source: "moth",

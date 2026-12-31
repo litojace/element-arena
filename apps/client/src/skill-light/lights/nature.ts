@@ -5,7 +5,7 @@ export const NATURE_LIGHTS: MoveLights = {
   "scale-swipe": {
     source: "leaf",
     cast: {
-      r: 100,
+      r: 140,
       ms: 340,
       power: 0.5,
       ahead: 84,
@@ -26,11 +26,11 @@ export const NATURE_LIGHTS: MoveLights = {
   tunnel: {
     source: "leaf",
     cast: { r: 70, ms: 420, power: 0.4 },
-    impact: { share: 1.4, ms: 560, power: 0.65 },
+    impact: { share: 1.8, ms: 560, power: 0.65 },
   },
   "leaf-storm": {
     source: "leaf",
-    cast: { r: 180, ms: 900, power: 0.65 },
+    cast: { r: 250, ms: 900, power: 0.65 },
     impact: { share: 1.4, ms: 640, power: 0.75 },
   },
   "seed-spit": {
@@ -48,7 +48,7 @@ export const NATURE_LIGHTS: MoveLights = {
   "sloth-time": {
     source: "leaf",
     cast: { r: 60, ms: 320, power: 0.45 },
-    zone: { share: 1.3, power: 0.4, breathes: 0.12 },
+    zone: { share: 1.5, power: 0.4, breathes: 0.12 },
     glints: { count: 3, size: 14, from: 0.6, to: 0.92 },
   },
   "lazy-swap": {
@@ -59,7 +59,9 @@ export const NATURE_LIGHTS: MoveLights = {
   overgrowth: {
     source: "leaf",
     cast: { r: 80, ms: 360, power: 0.5 },
-    zone: { share: 1.2, power: 0.4, breathes: 0.15 },
+    zone: { share: 1.4, power: 0.4, breathes: 0.15 },
     impact: { share: 1.2, ms: 640, power: 0.65 },
+    // Dew: the lawn hides the light under it.
+    glints: { count: 4, size: 14, from: 0.2, to: 0.85 },
   },
 };

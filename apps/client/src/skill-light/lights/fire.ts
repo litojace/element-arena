@@ -32,21 +32,21 @@ export const FIRE_LIGHTS: MoveLights = {
   },
   "cinder-snap": {
     source: "molten",
-    cast: { r: 110, ms: 340, power: 0.7, ahead: 90 },
+    cast: { r: 160, ms: 340, power: 0.7, ahead: 90 },
   },
   "crest-flare": {
     source: "molten",
-    channel: { r: 170, power: 0.8, breathes: 0.2 },
+    channel: { r: 230, power: 0.8, breathes: 0.2 },
   },
   "magma-leap": {
     source: "molten",
     cast: { r: 80, ms: 360, power: 0.7 },
-    impact: { r: 190, ms: 760, power: 0.9 },
+    impact: { r: 240, ms: 760, power: 0.9 },
   },
   "heat-cracks": {
     source: "molten",
     cast: { r: 80, ms: 300, power: 0.6 },
-    zone: { share: 1.4, power: 0.6, breathes: 0.3 },
+    zone: { share: 2, power: 0.6, breathes: 0.3 },
   },
   "sunfire-pillar": {
     source: "molten",

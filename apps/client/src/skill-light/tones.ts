@@ -71,8 +71,8 @@ const OF = {
   }),
   // Far paler than its owner's pink, which on the floor would read as red.
   mind: (color: number): LightTones => ({
-    light: mixColour(color, MIND.pale, 0.45),
-    tint: mixColour(color, MIND.pale, 0.5),
+    light: mixColour(color, MIND.pale, 0.7),
+    tint: mixColour(color, MIND.pale, 0.65),
     core: MIND.pale,
   }),
   moon: (): LightTones => ({

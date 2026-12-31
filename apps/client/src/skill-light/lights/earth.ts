@@ -4,7 +4,7 @@ import type { MoveLights } from "../move-light";
 export const EARTH_LIGHTS: MoveLights = {
   "boulder-swipe": {
     source: "earth",
-    cast: { r: 110, ms: 460, power: 0.5, ahead: 80 },
+    cast: { r: 160, ms: 460, power: 0.5, ahead: 80 },
   },
   "shell-ricochet": {
     source: "earth",
@@ -13,20 +13,20 @@ export const EARTH_LIGHTS: MoveLights = {
   "shell-up": {
     source: "earth",
     cast: { r: 80, ms: 420, power: 0.45 },
-    impact: { r: 150, ms: 560, power: 0.6 },
+    impact: { r: 200, ms: 560, power: 0.6 },
   },
   aftershock: {
     source: "earth",
     cast: { r: 110, ms: 420, power: 0.5 },
-    zone: { share: 0.7, power: 0.3, breathes: 0.25 },
+    zone: { share: 0.9, power: 0.3, breathes: 0.25 },
   },
   "mountain-wake": {
     source: "earth",
-    cast: { r: 160, ms: 1100, power: 0.7, glints: { count: 3, size: 15 } },
+    cast: { r: 220, ms: 1100, power: 0.7, glints: { count: 3, size: 15 } },
   },
   "rump-bump": {
     source: "earth",
-    cast: { r: 96, ms: 380, power: 0.45, ahead: 80 },
+    cast: { r: 130, ms: 380, power: 0.45, ahead: 80 },
   },
   "burrow-rush": {
     source: "earth",
@@ -40,11 +40,11 @@ export const EARTH_LIGHTS: MoveLights = {
   },
   "grudge-thump": {
     source: "earth",
-    cast: { share: 0.9, ms: 700, power: 0.45, runs: true },
+    cast: { share: 1.2, ms: 700, power: 0.45, runs: true },
   },
   landslide: {
     source: "earth",
     cast: { r: 84, ms: 700, power: 0.5 },
-    impact: { r: 200, ms: 720, power: 0.75 },
+    impact: { r: 260, ms: 720, power: 0.75 },
   },
 };

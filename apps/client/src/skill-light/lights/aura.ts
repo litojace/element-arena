@@ -5,7 +5,7 @@ export const AURA_LIGHTS: MoveLights = {
   "prism-jab": {
     source: "crystal",
     cast: {
-      r: 84,
+      r: 120,
       ms: 380,
       power: 0.55,
       ahead: 84,
@@ -20,7 +20,7 @@ export const AURA_LIGHTS: MoveLights = {
   "shatter-paw": {
     source: "crystal",
     cast: {
-      r: 120,
+      r: 160,
       ms: 560,
       power: 0.7,
       ahead: 84,
@@ -41,7 +41,7 @@ export const AURA_LIGHTS: MoveLights = {
   "crystal-cage": {
     source: "crystal",
     cast: { r: 80, ms: 360, power: 0.6 },
-    zone: { share: 1.6, power: 0.4, breathes: 0.15 },
+    zone: { share: 1.6, power: 0.3, breathes: 0.15 },
     glints: { count: 5, size: 16, from: 0.94, to: 1 },
   },
   "aura-quill": {
@@ -65,6 +65,6 @@ export const AURA_LIGHTS: MoveLights = {
   },
   "skyline-lance": {
     source: "crystal",
-    beam: { r: 116, ms: 760, power: 0.95, glints: { count: 5, size: 17 } },
+    beam: { r: 116, ms: 760, power: 0.65, glints: { count: 5, size: 17 } },
   },
 };

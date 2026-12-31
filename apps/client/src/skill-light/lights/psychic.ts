@@ -9,12 +9,12 @@ export const PSYCHIC_LIGHTS: MoveLights = {
   },
   "third-eye-ray": {
     source: "mind",
-    beam: { r: 78, ms: 460, power: 0.85 },
+    beam: { r: 78, ms: 460, power: 0.7 },
   },
   // Owls' wings, without a sound: hardly a gleam.
   hush: {
     source: "mind",
-    cast: { share: 1, ms: 700, power: 0.35, runs: true },
+    cast: { share: 1.4, ms: 700, power: 0.35, runs: true },
   },
   "wing-cloak": {
     source: "mind",
@@ -23,21 +23,21 @@ export const PSYCHIC_LIGHTS: MoveLights = {
   },
   "mind-maze": {
     source: "mind",
-    zone: { share: 1.2, power: 0.4, breathes: 0.15 },
+    zone: { share: 1.5, power: 0.4, breathes: 0.15 },
     strike: { share: 1.4, ms: 560, power: 0.75 },
   },
   "mallet-bop": {
     source: "moon",
-    cast: { r: 84, ms: 320, power: 0.45, ahead: 84 },
+    cast: { r: 120, ms: 320, power: 0.45, ahead: 84 },
   },
   "moon-hop": {
     source: "moon",
     cast: { r: 70, ms: 360, power: 0.6 },
-    impact: { share: 1.5, ms: 620, power: 0.8 },
+    impact: { share: 1.9, ms: 620, power: 0.8 },
   },
   "mochi-pound": {
     source: "moon",
-    cast: { r: 96, ms: 420, power: 0.5, ahead: 80 },
+    cast: { r: 130, ms: 420, power: 0.5, ahead: 80 },
     impact: { r: 110, ms: 420, power: 0.55 },
   },
   "sticky-mochi": {
@@ -48,6 +48,6 @@ export const PSYCHIC_LIGHTS: MoveLights = {
   "full-moon": {
     source: "moon",
     cast: { r: 110, ms: 420, power: 0.75 },
-    impact: { share: 1.7, ms: 900, power: 0.95 },
+    impact: { share: 2.2, ms: 900, power: 0.5 },
   },
 };

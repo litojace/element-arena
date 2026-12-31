@@ -30,7 +30,7 @@ export const ELECTRIC_LIGHTS: MoveLights = {
   },
   "coil-swipe": {
     source: "lightning",
-    cast: { r: 96, ms: 320, power: 0.6, ahead: 80 },
+    cast: { r: 130, ms: 320, power: 0.6, ahead: 80 },
   },
   "magnet-lash": {
     source: "lightning",
@@ -40,7 +40,7 @@ export const ELECTRIC_LIGHTS: MoveLights = {
   "static-clamp": {
     source: "lightning",
     cast: { r: 60, ms: 260, power: 0.5, ahead: 60 },
-    impact: { r: 124, ms: 520, power: 0.85 },
+    impact: { r: 150, ms: 520, power: 0.85 },
     beam: { r: 60, ms: 320, power: 0.7 },
   },
   // The cable's own light is a live line (line.ts).
