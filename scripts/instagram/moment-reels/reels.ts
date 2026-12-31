@@ -187,12 +187,12 @@ export const REELS: Record<string, Reel> = {
       from: 118,
     },
     edit: [
-      { play: [546, 563] },
+      { play: [553, 563] },
       { photo: 563, seconds: 1.2 },
       { rewind: [563, 118], by: 12 },
       { play: [118, 563] },
       { photo: 563, seconds: 1.2 },
-      { play: [563, 740] },
+      { play: [563, 747] },
     ],
     captions: [
       { text: "Who falls first?", at: 0, until: 1.75, big: true },
@@ -200,9 +200,12 @@ export const REELS: Record<string, Reel> = {
       { text: "Final call, ref.", at: 17.6, until: 19.2, big: true },
       { text: "Won with 2 health.", at: 19.9, until: 21.8 },
     ],
+    // Both clear of the question above and the logo below them.
+    leans: [{ from: 540, to: 575, down: 190 }],
     logoUntil: 1.75,
+    logoSide: "right",
     endCard: 21.8,
-    camera: { wide: 330, close: 270, middle: 960 },
+    camera: { wide: 330, close: 270, middle: 980 },
     voice: {
       take: "sam-ref",
       lines: [
