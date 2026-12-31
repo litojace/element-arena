@@ -83,6 +83,24 @@ describe("champions sitting", () => {
       }
     },
   );
+  it("lowers a bird and Shadopus onto the feet they stand on", () => {
+    for (const id of ["mystowl", "halcyra", "shadopus"] as const) {
+      const { rig, part } = posedRig(id, rigAssets(id));
+      const at = (now: number, sit: boolean) => {
+        rig.render({ ...standing, angle: 0, sit }, 200, 174, now, 1, false);
+        const { y, rotation } = part("legR");
+        return { y, rotation };
+      };
+      const stands = at(50_000, false);
+      for (let f = 1; f < 60; f++) at(50_000 + f * 16, true);
+      const sits = at(50_976, true);
+      expect(Math.abs(sits.rotation - stands.rotation), id).toBeLessThan(0.1);
+      // The body comes down by its drop; the feet go up in it as much.
+      const { drop } = seatOf(id, "right");
+      expect(drop, id).toBeGreaterThan(0);
+      expect(Math.abs(stands.y - sits.y - drop), id).toBeLessThan(1);
+    }
+  });
   // Owner, 31 Dec: Auralynx meditates in the air, whatever it does. From the
   // front and behind its own short legs hang spread to both sides; from the
   // side it sits as the others do.

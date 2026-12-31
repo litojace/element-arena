@@ -52,7 +52,12 @@ import {
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
-import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
+import {
+  loadRigTextures,
+  showCopy,
+  showTexture,
+  sizeByResolution,
+} from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
   type BackWeapon,
@@ -800,11 +805,12 @@ export class FighterRig {
   private tuckCloth(seated: boolean) {
     const body = this.images.get("body")!;
     const own = rigKey(this.character, this.dir, "body", this.suffix);
-    const copy = seatedKey(this.lentFor(own)?.key ?? own);
+    const lent = this.lentFor(own);
+    const copy = seatedKey(lent?.key ?? own);
     const key = seated && this.scene.textures.exists(copy) ? copy : own;
     if (body.texture.key !== key) {
       if (key === own) this.show(body, this.dir, "body");
-      else body.setTexture(key);
+      else showCopy(body, key, !!lent);
     }
     this.tucked = seated;
   }

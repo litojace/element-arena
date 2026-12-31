@@ -8,7 +8,7 @@
 import type Phaser from "phaser";
 import { artOrigins, artWidths, type RigAsset } from "./assets";
 import type { Facing } from "./controller";
-import { showTexture, sizeByResolution } from "./rig-textures";
+import { showCopy, sizeByResolution } from "./rig-textures";
 import type { TwinOrder } from "./twin-order";
 
 type Picture = Phaser.GameObjects.Image;
@@ -82,7 +82,7 @@ export class HuggingArms {
         continue;
       }
       const over = this.picture(arm, key);
-      showTexture(over, key, artOrigins.get(key)!, own.flipX);
+      showCopy(over, key, own.flipX);
       this.order.seat(over, side ? own : posed.body);
       // (Its own turns too: what is drawn along with it follows it.)
       own.rotation = side

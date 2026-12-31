@@ -110,3 +110,14 @@ export function showTexture(
   const mirrored = flipX ? image.frame.source.resolution - 1 : 0;
   image.setOrigin(x + mirrored, y);
 }
+
+/** Show `key`, a part's copy (seat-cloth.ts, hugging-arms.ts), about its own pivot: the
+ *  other side's drawing when `flipX`. */
+export function showCopy(
+  image: Phaser.GameObjects.Image,
+  key: string,
+  flipX: boolean,
+) {
+  const [x, y] = artOrigins.get(key)!;
+  showTexture(image, key, [flipX ? 1 - x : x, y], flipX);
+}

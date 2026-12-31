@@ -8,6 +8,7 @@
 import { seatedArt, seatsApart } from "../skins/drape";
 import type { Facing } from "./controller";
 import { seatedLegArt, type Leg } from "./seated-leg-art";
+import { curledTail } from "./seated-tail";
 import {
   artOrigins,
   artWidths,
@@ -52,10 +53,12 @@ export function seatedAssets(assets: readonly RigAsset[]): RigAsset[] {
     const leg = seatedLeg(a, underHem);
     if (leg) return [leg];
     const svg = atob(a.url.slice(SVG.length));
-    if (!seatsApart(svg)) return [];
-    const key = seatedKey(a.key);
-    artWidths.set(key, a.width);
-    artOrigins.set(key, [a.originX, a.originY]);
+    const curled = curledTail(a, svg);
+    if (!curled && !seatsApart(svg)) return [];
+    const key = seatedKey(a.key),
+      drawn = curled ?? { svg, width: a.width, originX: a.originX };
+    artWidths.set(key, drawn.width);
+    artOrigins.set(key, [drawn.originX, a.originY]);
     if (wornLayers.has(a.key)) wornLayers.add(key);
     const lights = lumeLayers.get(a.key);
     if (lights)
@@ -63,6 +66,14 @@ export function seatedAssets(assets: readonly RigAsset[]): RigAsset[] {
         key,
         lights.map((l) => ({ ...l, key: seatedKey(l.key) })),
       );
-    return [{ ...a, key, url: SVG + btoa(seatedArt(svg)) }];
+    return [
+      {
+        ...a,
+        key,
+        width: drawn.width,
+        originX: drawn.originX,
+        url: SVG + btoa(seatedArt(drawn.svg)),
+      },
+    ];
   });
 }

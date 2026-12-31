@@ -23,6 +23,8 @@ export const SEAT_LIFTS: Readonly<
   "astrabun-arirang": { body: 0.6 },
   // Its staff's lower end.
   "pangrove-evergrove": { armL: 1 },
+  // The long point of its train.
+  "glacelle-goldmend": { wings: 5 },
   // The jail's keys.
   "terradon-stars-stripes": { armL: 2 },
 };

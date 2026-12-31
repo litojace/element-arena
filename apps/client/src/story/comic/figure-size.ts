@@ -33,6 +33,11 @@ const SEAT_SANK: Partial<
   wombolder: [0.8, 0.2, 0.2],
   pangrove: [1.8, 1, 2],
   mossloth: [2, 2, 2.4],
+  mystowl: [2.8, 2.6, 2.8],
+  halcyra: [3.6, 3.6, 2.8],
+  shadopus: [5.6, 1.2, 1],
+  glacelle: [5, 4.8, 4.8],
+  duskveil: [4.6, 2.8, 4.4],
 };
 /** The same for who never stands, in a pose other than a seat: its legs lie
  *  under it, where its feet hung lower (a swing's crystals hang lower yet). */

@@ -9,7 +9,7 @@ import {
 } from "../../../animation/assets";
 import { borrowedBy } from "../../../animation/mirrored-art";
 import { FighterRig } from "../../../animation/rig";
-import { huggingAssets } from "../../../animation/hugging-arms";
+import { huggingAssets, huggingKey } from "../../../animation/hugging-arms";
 import { seatedAssets, seatedKey } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
 import { bareHeadedAssets } from "./bare-head";
@@ -78,7 +78,9 @@ export const facingAssets = (
   const starts = [...facings].map((f) => facingKey(champion, f)),
     seen = (key: string) => starts.some((start) => key.startsWith(start)),
     lent = borrowedBy(seen),
-    borrowed = new Set([...lent].flatMap((key) => [key, seatedKey(key)]));
+    borrowed = new Set(
+      [...lent].flatMap((key) => [key, seatedKey(key), huggingKey(key)]),
+    );
   return assets.filter(({ key }) => seen(key) || borrowed.has(key));
 };
 /** How its textures' keys start, facing one way (assets.ts, rigKey). */

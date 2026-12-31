@@ -11,7 +11,7 @@ import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { artOrigins, wornLayers } from "./assets";
 import type { Facing } from "./controller";
 import type { Leg } from "./seated-leg-art";
-import { showTexture, sizeByResolution } from "./rig-textures";
+import { showCopy, sizeByResolution } from "./rig-textures";
 import { seatedKey } from "./seat-cloth";
 import type { TwinOrder } from "./twin-order";
 
@@ -121,7 +121,6 @@ export class SeatedLegs {
       }
       const seated = this.picture(leg, key),
         place = PLACES[view][leg],
-        [originX, originY] = artOrigins.get(key)!,
         out =
           VIEW[dir] === "side"
             ? dir === "right"
@@ -131,8 +130,7 @@ export class SeatedLegs {
               ? -1
               : 1;
       this.order.seat(seated, place.over ? standing.body : from);
-      const turnsAt = from.flipX ? 1 - originX : originX;
-      showTexture(seated, key, [turnsAt, originY], from.flipX);
+      showCopy(seated, key, from.flipX);
       seated
         .setPosition(place.x * out, under(place.up))
         .setScale((0.5 * (0.6 + 0.4 * grown)) / body.sx, 0.5 / body.sy)
