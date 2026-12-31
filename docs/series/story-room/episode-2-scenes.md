@@ -696,3 +696,16 @@ Then scenes 2 to 6, 10, 11 and 12 again from the full-size masters (`92b7daea2`)
 - **No other part comes off.**
 - **Could, scene 4, shot 21, about 1.2 to 5.6:** the tip of Cindrake's far horn looks out of the dip in the low flame as a small brown nub. Joined and right, but it reads as a crumb.
 - **Could, scene 10, about 9.95 to 12:** the ball of Voltkit's tail stands on Pyranda's head between the ears, like a bead.
+
+## The ends of the tails, scenes 2–6 and 10–12 (Dec 31)
+
+One picture or more for each shot where a flame can be seen, enlarged 2.4 to 4.4 times.
+
+- **Pyranda: clean everywhere looked at.** The flame sits on the end and both outlines run into it.
+- **Cindrake, tail low: one must, one drawing.** The flame sits on the upper edge, not on the end, so the
+  tail's end sticks out beside it as a shoulder. No nib and no gap, softer than episode 1's, but it stays for whole
+  shots: scene 3 from 15.0 · scene 4, 7.5–11 · scene 5, 10.5–14.7 · scene 6, 2.8–4.9 and 10–11 · scene 11,
+  13.3 to the end (the longest and closest). Mend: slide the flame to the middle of the end, or let the tail narrow
+  into it, as it does when the tail is raised (scene 3, 12.2; scene 10, 3.3).
+  Picture: `pictures/ep2-cindrake-tail-end.jpg` (the last two are the clean ones).
+- Not looked at: the jump in scene 4 (about 6.1), the black of scene 11, and the ends of ears, horns and sleeves.

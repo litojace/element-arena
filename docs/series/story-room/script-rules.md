@@ -405,3 +405,15 @@ Cheapest mend first: a look, an ear, a turn of the head. A new line only when a 
 - An ear that lies back turns **about its root**, and the root stays under the head's outline. The more it turns, the more of the root's corner looks out: look at the largest turn first.
 - The programs of "Nothing blinks" do **not** find this: the fault stands still. Only eyes do.
 - A calm shot, 3 to 4 pictures a second; a turn, a throw, a jump or a fall, 15 to 30 a second.
+
+## Every end is clean, at rest too (fixed question at every scene)
+
+The owner, Dec 31, on episode 1's sunken tail: "nét vẽ chưa gọn đẹp, lòi ra cái góc cạnh". We had seen
+the corner while the tail moved and called it a could; it stayed for the whole shot.
+
+- **The end of every tail, ear, horn, sleeve and flame is looked at 4x while it rests**, not only while it moves:
+  once at the start of the rest, once at its end, in every shot.
+- **An outline that shows a corner, a nib or a gap where one form meets another is a must**, never a could.
+- **Look first where a flame is small or a tail lies down:** a big flame hides the tail's end, a small one
+  uncovers it. The flame sits on the very end of the tail, in the middle of it, and the tail narrows into it.
+- **A fault seen in one picture of a move is looked for in the rest that follows** before it is weighed.

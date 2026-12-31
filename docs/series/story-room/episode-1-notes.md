@@ -182,9 +182,13 @@ finds are rain, drips, sparks, blinks, mouths and moves of the camera.
 - 0:02.77–0:02.80 and 1:03.37–1:03.40, Voltkit's startle: the paws leave the box in one picture. It
   reads as a start; one picture between would be softer.
 
-### The tail's draft (Dec 31, `ep1-tail-draft.mp4`, `5eb3b3920`): yes
+### The tail's draft (Dec 31, `ep1-tail-draft.mp4`, `5eb3b3920`): the move yes, the tip no
 
 Seen picture by picture from 150.5 to 152.1, the rest in steps, root and tip enlarged. The tail comes
 down behind the foot in one even move (about 151.2–151.75), stays joined, lies on the ground with its
 shadow, and its flame shrinks with it. One could: about 151.5–151.65 a tiny corner of the tip shows
 under the flame. The stump's leaf is still there: the draft is older than that mend.
+
+**Put right the same day:** we listed the corner under the flame as a could, for a moment of the move.
+It is there through the whole rest of the shot, and the owner saw it at once: "nét vẽ chưa gọn đẹp, lòi
+ra cái góc cạnh". It was a must. The tip is being redrawn; it is looked at again at 4x, at rest.
