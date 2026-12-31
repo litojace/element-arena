@@ -278,7 +278,7 @@ export function clockHands(x: number, y: number, r: number, now = new Date()) {
   const at = handAngles(now),
     hand = (h: "h" | "m" | "s", body: string) =>
       `<g class="den-hand${h === "s" ? " den-sec" : ""}" data-hand="${h}" data-c="${x} ${y}" transform="rotate(${n(at[h])} ${x} ${y})">${body}</g>`;
-  return `${hand("h", `<path d="M${x} ${n(y + r * 0.12)}V${n(y - r * 0.44)}" ${K} stroke-width="${n(Math.max(4, r * 0.13))}" stroke-linecap="round"/>`)}${hand("m", `<path d="M${x} ${n(y + r * 0.14)}V${n(y - r * 0.66)}" ${K} stroke-width="${n(Math.max(3, r * 0.08))}" stroke-linecap="round"/>`)}${hand("s", `<path d="M${x} ${n(y + r * 0.2)}V${n(y - r * 0.72)}" stroke="${HOT}" stroke-width="2" stroke-linecap="round"/>`)}<circle cx="${x}" cy="${y}" r="${n(Math.max(3, r * 0.09))}" fill="${HOT}" ${K} stroke-width="1.5"/><path d="M${n(x - r * 0.62)} ${n(y - r * 0.5)} A ${n(r * 0.8)} ${n(r * 0.8)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.8)}" fill="none" stroke="#fff" stroke-width="${n(Math.max(2, r * 0.08))}" opacity=".7" stroke-linecap="round"/>`;
+  return `${hand("h", `<path d="M${x} ${n(y + r * 0.12)}V${n(y - r * 0.44)}" ${K} stroke-width="${n(Math.max(4, r * 0.13))}" stroke-linecap="round"/>`)}${hand("m", `<path d="M${x} ${n(y + r * 0.14)}V${n(y - r * 0.66)}" ${K} stroke-width="${n(Math.max(3, r * 0.08))}" stroke-linecap="round"/>`)}${hand("s", `<path d="M${x} ${n(y + r * 0.2)}V${n(y - r * 0.72)}" stroke="${HOT}" stroke-width="2" stroke-linecap="round"/>`)}<circle cx="${x}" cy="${y}" r="${n(Math.max(3, r * 0.09))}" fill="${HOT}" ${K} stroke-width="1.5"/>`;
 }
 /**
  * A wall clock that keeps the player's own time (owner, 4 Dec: "the clock
@@ -296,7 +296,7 @@ export function clock(x: number, y: number, r: number, now = new Date()) {
       r0 = r * (big ? 0.7 : 0.78);
     ticks += `<path d="M${n(x + Math.sin(a) * r0)} ${n(y - Math.cos(a) * r0)}L${n(x + Math.sin(a) * r * 0.84)} ${n(y - Math.cos(a) * r * 0.84)}" ${K} stroke-width="${big ? (i % 15 ? 2.6 : 4) : 1.2}"/>`;
   }
-  return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="url(#den-ht)" opacity=".5"/>${ticks}${clockHands(x, y, r, now)}`;
+  return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="url(#den-ht)" opacity=".5"/>${ticks}${clockHands(x, y, r, now)}<path d="M${n(x - r * 0.62)} ${n(y - r * 0.5)} A ${n(r * 0.8)} ${n(r * 0.8)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.8)}" fill="none" stroke="#fff" stroke-width="${n(Math.max(2, r * 0.08))}" opacity=".7" stroke-linecap="round"/>`;
 }
 /** A potted plant; its leaves sway a little. */
 export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {
