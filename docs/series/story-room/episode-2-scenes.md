@@ -576,3 +576,25 @@ The LEAD's question, 31 December: does a limb or a held thing change its layer w
 ## What the owner said yes to, from the LEAD, 31 December (UTC)
 
 While these shots are filmed again for the spoon and the nut, these are mended too: numbers 1, 2, 5 and 6 of our message (the bag in 26 and in scene 2, about shot 11; the shadows of the thrown bag and of the nut in 26), and the shadows in the air in 25, 26, 27, 30, 31, 37 and 39. Shot 24 stays as it is. They come to us scene by scene, before and after: we look at those places and at their borders only.
+
+## Scenes 8 round 8, 9 round 4 and 10 round 4, `bfc2df083`: one must, in 56
+
+Not heard. By eye. Scene 8 only from 11.8 to 13.2, at 30 pictures a second. Scenes 9 and 10 whole at 2 a second; at 30: 9 from 6.35 to 6.95 and 8.42 to 11.5, 10 from 5.0 to 5.7, 6.47 to 6.9 and 9.4 to 10.13; the rest of 49, 50, 54, 55 and 56 at 5 to 15.
+
+**Scene 8, 47: mended, no must left in what we looked at.** Both soles stand on the wood from the landing to the jump, only the tail reaches past the end, the bench's shadow is cut at its slanting end (12.77 to 12.83), the floor's shadow waits below. The paw reaches the lying handle across the belly in one line (12.24 to 12.37), and the spoon goes up with it. Together with round 7's look at 45, scene 8 is ready for the owner.
+
+**Scene 9: no must.**
+
+- **50:** the box goes up from the face in small steps, both paws under it (6.65 to 6.92). It covers the face on purpose, and the ears tell the shame: good.
+- **51, the box (8.45 to 9.33):** lowered, turned with Pyranda, carried to the bench, set down. Its shadow stays on the floor while it is in the air, and Pyranda is in front of it all the way.
+- **51, the bag (9.53 to 9.97):** taken up while Pyranda's back hides it, in both paws at the turn, gone from the bench afterward. Nothing changes its layer while seen.
+- **52, the bite (10.57 to 11.23):** spoon to mouth, mouth open first, closed on it, out again with less on it. What is left stays the same to the end of the scene and at the start of the next.
+
+**Scene 10: one must.**
+
+- **Must, 56, the ink arm is cut in two by the counter (8.8 until the light is gone, about 13.8):** it hangs down in front of the tiles, ends at the back edge of the wooden top, and goes on below it in front of the doors. Between the two a strip of bare wood about 5 of 720 pixels high runs right through it. The arm is what this shot is about, and it stands there for five seconds: one sees two pieces. It was so in round 3 already, and we missed it.
+- **Mend:** one arm in one piece, in front of the counter all the way, over top and edge. Its tip behind the box stays as it is.
+- **54, the last bite (5.0 to 5.7): in order.** Mouth open, cream in, mouth closed, spoon out with three small dots, the same three in 55 and 56.
+- **54, the spoon goes down (6.54 to 6.87): in order.** One arc, the grip stays.
+- **56, the back view: in order but for the arm.** Voltkit shows from the first picture, passes behind Pyranda's ears and comes out on the right without a jump; the spoon is in the same paw seen from behind.
+- **Feet and the bench's edge:** in 9 and 10 all four stand on the floor.
