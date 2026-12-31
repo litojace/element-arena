@@ -68,7 +68,7 @@ const TIME_TO_SHOW = 75_000;
  * (4.7 and 4.1 in the cloud container; 29 Dec 2026), and over 70 on a slow
  * runner (30 Dec).
  */
-const TIME_TO_BE_WHOLE = 150_000;
+export const TIME_TO_BE_WHOLE = 150_000;
 
 /** The later pages are painted in the page's idle moments (pace.ts), and a
  *  busy runner has none: here they are painted as fast as they go. */

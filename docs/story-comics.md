@@ -688,7 +688,11 @@ off the screen (`still-painter.ts`), while the page being read plays on:
   node. A step onto it waits: after 0.3 s the foot says so in the words the
   map uses (`page-wait.ts`, `coming-sign.ts`), more taps are no more steps,
   and Back, Skip and leaving work. It is painted at full speed while somebody
-  waits for it.
+  waits for it, and behind the reader again once Back has called the wait off.
+- **A page that fails still comes.** Whatever goes wrong on one is logged with
+  the comic and the page, and the pages after it are made all the same. A
+  panel that can't have its cast and things (a phone short of memory gives no
+  canvas) has its words without them.
 - **What a page needs, only that page loads** (`cast-art.ts`): its figures'
   parts, its backdrops, its things. Sizes still come from the whole comic, so
   a figure is as sharp on page 9 as if it were painted first.
@@ -704,7 +708,10 @@ off the screen (`still-painter.ts`), while the page being read plays on:
   takes a short turn every quarter second all the same (`pace.ts`). Sitting on
   the reveal's first page slowed 4×, page 2 wasn't there after 25 s; now all
   eleven are after 26. (Breathing in ten frames a second or fewer made room
-  too, and looked like lag.)
+  too, and looked like lag.) A browser without `requestIdleCallback` (Safari)
+  can't say that it has no idle moments: there the pages are painted a little
+  after each frame, and the cast rests only while somebody waits. To look at
+  on a real iPhone.
 - **First Tussle's last page is made whole** before the fight
   (`buildComic`'s `whole`): nothing may be painted in one. The evening after
   it is painted while its later pages are read.

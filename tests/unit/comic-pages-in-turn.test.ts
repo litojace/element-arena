@@ -17,11 +17,15 @@ function pagesOf(count: number) {
       end = (error) => (error ? fail(error) : done());
     });
   };
-  const pages = new PagesInTurn(count, make, pace);
+  const troubles: string[] = [];
+  const pages = new PagesInTurn(count, make, pace, (page, error) =>
+    troubles.push(`${page}: ${(error as Error).message}`),
+  );
   return {
     pages,
     pace,
     begun,
+    troubles,
     end: async (error?: Error) => {
       end(error);
       await turns();
@@ -83,6 +87,51 @@ describe("a comic's pages", () => {
     await end(new ComicDropped());
     await gone;
     expect(begun).toEqual([0, 1]);
+  });
+
+  it("go on past one that fails, whoever waits is let go, and it is told", async () => {
+    const { pages, begun, troubles, end } = pagesOf(4);
+    void pages.start();
+    await end();
+    const there: number[] = [];
+    for (const page of [1, 3])
+      void pages.until(page).then(() => there.push(page));
+    // Its making fails…
+    await end(new Error("no picture"));
+    expect([pages.ready(1), there]).toEqual([true, [1]]);
+    // …or whoever puts it on the page does.
+    pages.onReady((page) => {
+      if (page === 2) throw new Error("no canvas");
+    });
+    await end();
+    await end();
+    expect([begun, there, pages.whole]).toEqual([[0, 1, 2, 3], [1, 3], true]);
+    expect(troubles).toEqual(["1: no picture", "2: no canvas"]);
+  });
+
+  it("are made behind the reader again once they no longer wait", async () => {
+    const { pages, pace, end } = pagesOf(4);
+    void pages.start();
+    await end();
+    const [back, other] = [new AbortController(), new AbortController()];
+    const left = expect(pages.until(2, back.signal)).rejects.toThrow();
+    const stayed = pages.until(3, other.signal);
+    back.abort();
+    await left;
+    // (Somebody else still waits.)
+    expect(pace.waitedFor).toBe(true);
+    const gone = expect(stayed).rejects.toThrow();
+    other.abort();
+    await gone;
+    expect(pace.waitedFor).toBe(false);
+    // Called off after it came: nothing to ease.
+    const late = new AbortController();
+    const came = pages.until(1, late.signal);
+    void pages.until(2);
+    await end();
+    await came;
+    late.abort();
+    expect(pace.waitedFor).toBe(true);
   });
 
   it("fail to open when the first is dropped", async () => {

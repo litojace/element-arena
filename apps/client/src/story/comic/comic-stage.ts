@@ -147,7 +147,8 @@ export class ComicStage {
   private readonly scenery = new Map<string, HTMLImageElement>();
   /** Painted props drawn as canvases for the panels, by picture (prop()). */
   private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
-  /** The panels whose cast didn't paint: they have their words, and nobody. */
+  /** The panels whose cast didn't paint or couldn't be put in: they have
+   *  their words, and nobody. */
   private readonly castless = new Set<ComicPanel>();
 
   private constructor(
@@ -163,7 +164,9 @@ export class ComicStage {
       // (Low graphics: the stills are all it needed the rigs for.)
       if (!this.live && page === pages.length - 1) this.letRigsGo();
     };
-    this.pages = new PagesInTurn(pages.length, make, pace);
+    this.pages = new PagesInTurn(pages.length, make, pace, (page, error) =>
+      this.trouble(pages[page], error),
+    );
   }
 
   private letRigsGo() {
@@ -229,13 +232,24 @@ export class ComicStage {
     return { ...page, panels };
   }
 
+  /** Something on a page went wrong, in the log. */
+  private trouble(page: ComicPage, error: unknown) {
+    console.error(`comic ${this.comic.id}, page ${page.id}: ${why(error)}`);
+  }
+
+  /** A panel couldn't be built with its cast and props: it goes without. */
+  leaveOut(panel: ComicPanel, page: ComicPage, error: unknown) {
+    this.castless.add(panel);
+    this.trouble(page, error);
+  }
+
   /** A panel with those who touch in it standing where they meet. */
   private settled(panel: ComicPanel, page: ComicPage): ComicPanel {
     try {
       const actors = settleTouch(panel, (a) => this.still(a));
       return { ...panel, actors };
     } catch (error) {
-      console.error(`comic ${this.comic.id}, page ${page.id}: ${why(error)}`);
+      this.trouble(page, error);
       return { ...panel };
     }
   }
@@ -272,8 +286,8 @@ export class ComicStage {
   /** Whether page `i` can be shown: none of its figures is still to come. */
   ready = (i: number) => this.pages.ready(i);
   /** Resolves once page `i` can be shown; it and those before it are made at
-   *  all speed meanwhile. */
-  until = (i: number) => this.pages.until(i);
+   *  all speed meanwhile, unless `signal` calls the wait off. */
+  until = (i: number, signal?: AbortSignal) => this.pages.until(i, signal);
   /** Resolves once every page is made. */
   whole = () => this.pages.until(this.comic.pages.length - 1);
   /** `tell` of each page that is made from now on. */
@@ -293,7 +307,8 @@ export class ComicStage {
    * copies it where the prop stands (comic-panel.ts placed), as it does the
    * kit's sprite. Drawn from the decoded picture once, when first asked.
    */
-  prop(prop: ComicProp): HTMLCanvasElement | undefined {
+  prop(prop: ComicProp, panel: ComicPanel): HTMLCanvasElement | undefined {
+    if (this.castless.has(panel)) return undefined;
     const picture = paintedProp(prop, this.scenery);
     if (!picture) return undefined;
     const known = this.props.get(picture);
@@ -382,7 +397,10 @@ export class ComicStage {
     return {
       due: (ms: number) =>
         ms > ends && !this.pages.whole && this.pace.wantsRoom,
-      begins: () => node.classList.replace("is-live", "is-resting"),
+      begins: () => {
+        node.classList.remove("is-live");
+        node.classList.add("is-resting");
+      },
     };
   }
 
