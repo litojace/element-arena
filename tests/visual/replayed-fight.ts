@@ -43,22 +43,39 @@ export const REPLAY_HEROES = {
   raid: ["pyranda", "mystowl", "astrabun", "pangrove"],
 };
 
+/** A screen a replayed fight is shown on (CSS px), `touch`: a phone's. */
+export interface ReplayScreen {
+  width: number;
+  height: number;
+  density: number;
+  touch: boolean;
+}
+const ANDROID_PHONE: ReplayScreen = {
+  width: 965,
+  height: 434,
+  density: 2.81,
+  touch: true,
+};
+
 /**
- * A 6.7-inch Android phone's browser (965x434 at 2.81), its chance seeded.
- * `perf` shows the battle's own numbers over it, and lets a test read them.
+ * A 6.7-inch Android phone's browser (965x434 at 2.81) unless told another
+ * `screen`, its chance seeded. `perf` shows the battle's own numbers over it,
+ * and lets a test read them.
  */
 export async function replayPage(
   browser: Browser,
   level: ReplayedFight["level"],
-  { perf = false } = {},
+  { perf = false, screen = ANDROID_PHONE } = {},
 ) {
   const context = await browser.newContext({
-    viewport: { width: 965, height: 434 },
-    deviceScaleFactor: 2.81,
-    isMobile: true,
-    hasTouch: true,
-    userAgent:
-      "Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+    viewport: { width: screen.width, height: screen.height },
+    deviceScaleFactor: screen.density,
+    isMobile: screen.touch,
+    hasTouch: screen.touch,
+    ...(screen.touch && {
+      userAgent:
+        "Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+    }),
   });
   await context.addInitScript(
     ({ level, perf }) => {
