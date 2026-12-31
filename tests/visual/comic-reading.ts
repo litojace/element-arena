@@ -58,16 +58,27 @@ export const COMIC_RUNS: { lang: Locale; size: Size }[] = [
 ];
 
 /** How long a comic may take to show, ms: its first page is made first
- *  (docs/story-comics.md, "Quick to open"). */
-const TIME_TO_SHOW = 30_000;
+ *  (docs/story-comics.md, "Quick to open"). The finale's evening opens on the
+ *  whole village: 2 s in the cloud container, 15 times that on a slow runner. */
+const TIME_TO_SHOW = 75_000;
 /**
  * And until its last page is there. The finale's have the biggest casts, the
  * village and all the Keepers, and CI's emulated GPU draws the Lobby behind
  * them meanwhile: its reveal took 31 s there at 1440x900 and 13 at 667x375
- * (4.7 and 4.1 in the cloud container; 29 Dec 2026), so it gets about twice
- * that. Chapter 3's took 10 at most.
+ * (4.7 and 4.1 in the cloud container; 29 Dec 2026), and over 70 on a slow
+ * runner (30 Dec).
  */
-const timeToBeWhole = (id: string) => (id.startsWith("c8.") ? 70_000 : 30_000);
+const TIME_TO_BE_WHOLE = 150_000;
+
+/** The later pages are painted in the page's idle moments (pace.ts), and a
+ *  busy runner has none: here they are painted as fast as they go. */
+const paintOn = (page: Page) =>
+  page.evaluate(() => {
+    window.requestIdleCallback = (go) =>
+      window.setTimeout(() =>
+        go({ didTimeout: false, timeRemaining: () => 50 }),
+      );
+  });
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. `whole`: every page of it is there, not the first only. */
@@ -78,6 +89,7 @@ export async function openOver(
 ) {
   // The one before may still be fading out.
   await expect(page.locator(".story-comic")).toHaveCount(0);
+  if (whole) await paintOn(page);
   await page.evaluate((comic) => {
     const w = window as unknown as {
       __storyComic: {
@@ -99,9 +111,9 @@ export async function openOver(
 
 /** Until every page of the open comic is there. */
 export async function allPagesIn(page: Page) {
-  const id = await page.locator(".story-comic").getAttribute("data-comic");
+  await paintOn(page);
   await expect(page.locator(".story-comic")).toHaveAttribute("data-whole", "", {
-    timeout: timeToBeWhole(id!),
+    timeout: TIME_TO_BE_WHOLE,
   });
 }
 

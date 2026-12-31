@@ -617,12 +617,13 @@ grew spikes. The words over a story's fight (`story-word.ts`) use it too.
 
 ## Quick to open
 
-A comic paints its whole cast before its first page shows, so a big crowd
-is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
-844 × 390, from `open` to the first page: the finale's evening, everybody and
-all the Keepers, took 15.8 s and takes 2.8 (1.8 when opened again); chapter
-1's plan A 2.8 and 0.9. Four things keep it short, and a chapter gets them
-for free:
+A comic shows once its first page is painted, and the others are painted
+behind it (below), so a big crowd on a first page is what makes one slow. It
+used to paint its whole cast first. Measured then, on 23 Dec 2026 in one
+headless Chromium at 844 × 390, from `open` to the first page: the finale's
+evening, everybody and all the Keepers, took 15.8 s and came to 2.8 (1.8 when
+opened again); chapter 1's plan A 2.8 and 0.9. These things keep it short,
+and a chapter gets them for free:
 
 - **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
   image a page holds is a small document, and Chromium looks after each of
@@ -677,6 +678,47 @@ While the trail plays its arrival meanwhile, no frame takes over 50 ms as it
 is (one in 715 before and after took 33 to 50), and slowed 4× up to ten in
 640, against one to three before. A real phone and Safari have not been
 measured.
+
+### It opens at its first page
+
+Since 31 Dec 2026 a comic paints page by page, in reading order
+(`comic-stage.ts`, `pages-in-turn.ts`), each figure on a canvas of its own,
+off the screen (`still-painter.ts`), while the page being read plays on:
+
+- **A page shows whole or not at all.** One that isn't there yet is an empty
+  node. A step onto it waits: after 0.3 s the foot says so in the words the
+  map uses (`page-wait.ts`, `coming-sign.ts`), more taps are no more steps,
+  and Back, Skip and leaving work. It is painted at full speed while somebody
+  waits for it.
+- **What a page needs, only that page loads** (`cast-art.ts`): its figures'
+  parts, its backdrops, its things. Sizes still come from the whole comic, so
+  a figure is as sharp on page 9 as if it were painted first.
+- **The figure that plays may be painted at the same time.** Its parts are
+  drawn small while it plays (docs/network-performance.md); a still gets them
+  at full size (`atFullSize` in `comic-rig-game.ts`). Checked on 474 poses of
+  ten comics: painted while panels play, each came out the same to the bit.
+- **First Tussle's last page is made whole** before the fight
+  (`buildComic`'s `whole`): nothing may be painted in one. The evening after
+  it is painted while its later pages are read.
+- **A test that looks at every page waits for `data-whole`** on
+  `.story-comic` (`allPagesIn`, `comic-reading.ts`), or for `stage.whole()`.
+
+Before and after, from asking for the comic to seeing it, at 667 × 375 and 2×
+in one headless Chromium; a real phone and Safari have not been measured.
+"Turn" is how long page 2 then keeps a reader waiting who taps every second.
+
+| Comic                     | as it is     | turn  | slowed 4×    | turn  |
+| ------------------------- | ------------ | ----- | ------------ | ----- |
+| the finale's reveal       | 3.4 → 0.6 s  | 0.5 s | 18.0 → 3.4 s | 7.2 s |
+| the finale's evening      | 4.0 → 1.8 s  | none  | 19.2 → 9.3 s | 0.9 s |
+| chapter 3's teahouse      | not measured |       | 4.8 → 2.3 s  | 1.9 s |
+| the reveal, map open 12 s | not measured |       | 1.4 s        | 0.2 s |
+| the evening, the same     | not measured |       | 1.0 s        | none  |
+
+(The first three opened over the Lobby, at once.) Out of First Tussle, from
+the last tap to the evening: 2.4–2.6 → 1.2 s, slowed 4× 13.3–14.3 → 6.6 s.
+While pages are painted, frames take as long as before (median 17 ms, slowed
+4× 33).
 
 ## What stays in memory
 
