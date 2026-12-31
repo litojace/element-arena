@@ -111,6 +111,9 @@ export interface ThingInHand {
   width: number;
   /** Degrees. */
   tilt?: number;
+  /** It points somewhere (a pen's nib): its picture turns with the figure's
+   *  face. Without it, only its place and tilt do. */
+  points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
   /** Grown on it: drawn only where the figure is. For a figure drawn as one

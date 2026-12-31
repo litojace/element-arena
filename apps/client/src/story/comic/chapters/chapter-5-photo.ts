@@ -43,6 +43,7 @@ const PEN: ComicActor["has"] = {
   up: 24,
   width: 32,
   tilt: -14,
+  points: true,
 };
 /** On the steps, in the middle of the gilt frame. */
 const HALCYRA: ComicActor = {
