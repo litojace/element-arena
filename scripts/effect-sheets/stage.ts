@@ -120,10 +120,12 @@ async function holdLevel(page: Page) {
 export const learnedLevel = (page: Page) =>
   page.evaluate(() => localStorage.getItem("ea-battle-quality"));
 
-/** `baseURL`: another checkout's harness (default: this one's). */
+/** `baseURL`: another checkout's harness (default: this one's). `before`: what
+ * the page needs before it opens. */
 export async function openMatch(
   browser: Browser,
   baseURL?: string,
+  before?: (page: Page) => Promise<void>,
 ): Promise<Page> {
   const context = await browser.newContext({
     ...(baseURL ? { baseURL } : {}),
@@ -162,6 +164,7 @@ export async function openMatch(
     const real = performance.getEntriesByType.bind(performance);
   });
   await exposeBattleGame(page, "__battle");
+  await before?.(page);
   await page.clock.install();
   await openHub(page);
   await page.evaluate(() =>
