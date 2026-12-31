@@ -418,3 +418,18 @@ The whole clip at three pictures a second; the bite, the turns, the steps, the l
 The coulds of round 1 were left as they are; they stop nothing. Not heard.
 
 **Correction, the same day: one must in 54 and in 52, found by the LEAD; "no must left" above and for scene 9 was wrong.** Seen again in 54, picture by picture: the spoon's open side faces us, the mouth is shut behind it, the cream is whole at clip 5.33 and gone at 5.37. Round 1 had even written the moment down and passed it, against our own rule on eating. Both are being mended with one shared action. When they come: the mouth opens, the food goes to it, rests, comes away smaller, chewing; and the spoon takes its time (now it is up, at the mouth and away in 0.33 s).
+
+## Only the figures in the background: scenes 8, 9, 10 and 12 (December 30, 2026, PT)
+
+After the owner's two finds in scene 7, one question only: is each small figure on the floor, and does it move the way it faces? Clips: scene 8 round 3, 9 round 2, 10 round 2, 12 round 1. Whole clips at 1.5 to 2.4 pictures a second, every walk, jump and turn at 9 to 30, standing figures enlarged. Scene 11 has not come yet.
+
+**Must, scene 12, 63, clip 0.00 to about 3.3: the bag of chestnuts is painted on Pyranda's back.** It is seen from behind, both arms hang at its sides, and the bag lies over its back and over the root of its tail, held by nothing. The page has the bag in both paws, in front. From behind the body hides it: leave it out, or let only an edge show past the side, with the arms bent forward.
+
+**No must:**
+
+- **Scene 8:** Cindrake turns to the table, jumps in an arc and lands; on the table feet and tail lie on the top, the tail's end past the corner. Down again: it crouches, picks up the spoon, jumps and lands on the floor facing us, the way it comes.
+- **Scene 9:** Voltkit, Mossloth and Cindrake behind stand still with feet, tail and shadow on the floor; Pyranda lifts the box, turns, sets it down, turns with the bag.
+- **Scene 10:** in 56 Cindrake walks to the right, faces right, its feet change, tail on the floor; Voltkit faces the way it goes; most of its way is behind Pyranda, so its feet cannot be seen there.
+- **Scene 12:** Mossloth, Voltkit and Cindrake on one floor, tails and shadows right.
+
+**Could:** the turn from the side to the back in 56 (9.55, 10.07) happens in one picture under a blink, as in all of the film.
