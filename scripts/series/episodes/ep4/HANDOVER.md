@@ -112,6 +112,16 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
   Pyranda's Fireside Knit that way first; it is in most shots, the approved ones
   too, so their pictures are drawn again.
 
+## Before any work: the sound files
+
+The films' single sound files live in the private repository
+`litojace/tussletails-film-sounds` since 31 Dec (the owner's word; this
+repository is public). Attach it to the session (`add_repo`), clone it to
+`/home/user/tussletails-film-sounds`, pull this branch and run
+`bash scripts/series/sound/bring-sounds.sh`: it puts them back in their places,
+where git ignores them. New voices, effects and music are committed only there,
+never here, and no history or merge may bring the old files back.
+
 ## Take first: episode 3's mends
 
 On `claude/series-do-not-open-ep3`; read on 30 Dec, not merged or tried here.
@@ -150,7 +160,7 @@ been in a shot or in motion yet. If one looks wrong there, send the desk the sho
 
 ## Next step
 
-Wait for the lead. First episode 3's mends and the solid models, then the Fireside Knit and the other points under "New while
+Wait for the lead. Bring the sound files. First episode 3's mends and the solid models, then the Fireside Knit and the other points under "New while
 it rests". Then, in the new way: a moving draft of the whole cut from
 these clips, and its scenes one by one. Before that, draw the shots under
 "Changed, not drawn since" and the five that weren't looked at, one run at a
