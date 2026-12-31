@@ -1,6 +1,4 @@
-import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
-import { flamesTogether, type Flame } from "../fire/burning";
 import type { FireTones } from "../fire/tones";
 import type { Fx } from "../fx-engine";
 import { TAU, hash, type G } from "../fx-kits";
@@ -9,9 +7,10 @@ import type { Pt } from "./solids";
 
 /**
  * A tornado of fire: a funnel that flares into its foot, narrow at its waist
- * and wide and ragged above, with bands of fire that climb round it. Those on
- * the near side lie over it, those on the far side show dark through its gaps.
- * All of it is whole shapes; only the tongues it throws off are pictures.
+ * and wide above. It is hottest low down and in its middle, deep red only at
+ * its sides, and each tone ends in tongues that lick upward, its outline too.
+ * Bright and dark streaks run up and round it. All of it is whole shapes, and
+ * no tone of the funnel lies under another: it costs what one fill does.
  */
 export interface TornadoShape {
   /** Half its width at the waist, far up, and where it stands on the floor,
@@ -22,7 +21,8 @@ export interface TornadoShape {
   /** How high its waist is, and where it is as wide as it gets (px). */
   waistAt: number;
   crownAt: number;
-  /** Bands that climb round it, and how often it turns (a second). */
+  /** Streaks of each kind that climb round it, and how often it turns (a
+   * second). */
   bands: number;
   spin: number;
 }
@@ -52,8 +52,8 @@ export interface Tornado {
   alpha?: number;
   depth: number;
   seed: number;
-  /** What winds round it. It takes the place of all bands but one, and of the
-   * stones, as far as it is there (0 to 1): else neither could be read. */
+  /** What winds round it. It takes the place of the stones, as far as it is
+   * there (0 to 1): else neither could be read. */
   winds?: {
     there: number;
     draw: (f: Funnel, half: "behind" | "before") => void;
@@ -74,8 +74,6 @@ const between = (h: number, bands: number) =>
   (h + TURNS.low) / TURNS.many / bands;
 /** Its end, off the floor, is drawn out to a point this long (px). */
 const POINT = 150;
-/** Between two stations of the funnel itself (px). */
-const COARSE = 16;
 
 /** The funnel as it is this frame: its middle and half its width, by height. */
 export class Funnel {
@@ -134,38 +132,92 @@ export class Wake {
 
 const strip = new BandShape();
 
-/** All of the funnel in one tone, or with `line` only a line round it. */
-function body(g: G, f: Funnel, color: number, alpha: number, line = 0) {
-  const { tip, time, seed, pointed } = f.t;
-  g.fillStyle(color, alpha);
-  for (const side of line ? [-1, 1] : [0]) {
+/** The tongues along its sides: how many to a turn of the streaks, how fast they
+ * climb (a second), and the points each is drawn with, full and plain. */
+const TONGUES = { many: 1.45, climb: 2.6, points: 11, plain: 7 };
+/** A tone of the funnel: how far from its middle it reaches (a share of its
+ * half), how much further its tongues lick, and how high up it is gone (px). */
+interface Heat {
+  color: number;
+  share: number;
+  lick: number;
+  until?: number;
+}
+const heats = ({ deep, body, gold, pale }: FireTones): Heat[] => [
+  { color: deep, share: 0.86, lick: 0.42 },
+  { color: body, share: 0.66, lick: 0.32 },
+  { color: gold, share: 0.42, lick: 0.32, until: 640 },
+  { color: pale, share: 0.2, lick: 0.24, until: 440 },
+];
+/** The most points up one side. */
+const RUNGS = 96;
+/** Each tone's left and right side: x, y. */
+const sides = Array.from({ length: 4 }, () => [
+  new Float64Array(2 * (RUNGS + 1)),
+  new Float64Array(2 * (RUNGS + 1)),
+]);
+/** The funnel, its line round it and its heat from the sides in. */
+function body(g: G, f: Funnel, tones: FireTones, alpha: number, fine: boolean) {
+  const { time, seed } = f.t,
+    tip = Math.max(0, f.t.tip),
+    from = turnsTo(tip),
+    to = turnsTo(f.high),
+    each = TONGUES.many * (fine ? TONGUES.points : TONGUES.plain),
+    n = Math.min(RUNGS, Math.ceil((to - from) * each)),
+    heat = heats(tones),
+    run = (time / 1000) * TONGUES.climb;
+  for (let i = 0; i <= n; i++) {
+    const turns = from + ((to - from) * i) / n,
+      h = heightAt(turns),
+      { x, y } = f.middle(h),
+      half = f.half(h),
+      // Its heart wavers from side to side as it turns.
+      off = half * 0.1 * Math.sin(turns * 2.6 - time / 170 + seed);
+    heat.forEach(({ share, lick, until }, t) => {
+      const there = until ? 1 - smoothstep(until * 0.2, until, h) : 1,
+        // Tongues of one height on both sides would make it a fir tree.
+        at = turns * TONGUES.many - run + t * 0.37;
+      for (const [s, way] of [-1, 1].entries()) {
+        const licks = flameTall(at + s * 0.53, seed + t * 5 + s * 17),
+          // The floor is no place for them.
+          room = Math.min(1, h / 26),
+          out = half * (share + lick * licks * room) * there;
+        sides[t][s][i * 2] = x + way * out + (t ? off * there : 0);
+        sides[t][s][i * 2 + 1] =
+          y - licks ** 2 * room * (10 + 0.62 * half) * (0.4 + 0.6 * there);
+      }
+    });
+  }
+  g.fillStyle(tones.ink, alpha);
+  for (const [s, way] of [-1, 1].entries()) {
     strip.begin();
-    for (let h = Math.max(0, tip - line); ; h += COARSE) {
-      const at = Math.min(h, f.high),
-        { x, y } = f.middle(at),
-        half = f.half(at),
-        // Off the floor its end is a point, its line too.
-        out = line * Math.min(1, 1 - pointed + Math.max(0, at - tip) / 24),
-        ragged = (way: number) =>
-          x +
-          way *
-            half *
-            (1 +
-              0.06 * Math.sin(at / 15 - time / 60 + way + seed) +
-              0.06 * Math.sin(at / 37 - time / 95 + way * 2.5));
-      if (side) strip.add(ragged(side) - side, y, ragged(side) + side * out, y);
-      else strip.add(ragged(-1), y, ragged(1), y);
-      if (at === f.high) break;
+    for (let i = 0; i <= n; i++) {
+      const x = sides[0][s][i * 2],
+        y = sides[0][s][i * 2 + 1];
+      // Off the floor its end is a point, its line too.
+      strip.add(x - way, y, x + way * LINE * Math.min(1, (i + 1) / 6), y - 1);
     }
     strip.fill(g);
   }
   // The near side of its foot, round on the floor.
-  if (tip <= 0) {
-    const { x, y } = f.middle(0),
-      half = f.half(0) + line;
-    g.fillEllipse(x, y, half * 2, half * 2 * TILT, 28);
-  }
+  const stands = tip <= 0 && f.t.pointed < 1,
+    foot = f.middle(0),
+    lip = (color: number, wide: number) =>
+      g
+        .fillStyle(color, alpha)
+        .fillEllipse(foot.x, foot.y, wide * 2, wide * 2 * TILT, 28);
+  if (stands) lip(tones.ink, f.half(0) * heat[0].share + LINE);
+  heat.forEach(({ color, share }, t) => {
+    if (stands) lip(color, f.half(0) * share);
+    const inner = sides[t + 1];
+    g.fillStyle(color, alpha);
+    if (!inner) return fillEdges(g, sides[t][0], sides[t][1], n);
+    fillEdges(g, sides[t][0], inner[0], n, UNDER);
+    fillEdges(g, inner[1], sides[t][1], n, 0, -UNDER);
+  });
 }
+/** The line round it (px). */
+const LINE = 3.5;
 
 /** One band: the turn it is on at the floor, now. */
 interface Band {
@@ -261,8 +313,8 @@ function paintBand(
           : 0,
         // Its lower edge is torn too.
         hangs = near ? 0.35 * Math.sin(turns * 31 + time / 120) : 0,
-        foot = f.at(h, a, 1.05),
-        swept = f.at(h, a + FLAMES.swept * TAU * lick, 1.05);
+        foot = f.at(h, a, 0.9),
+        swept = f.at(h, a + FLAMES.swept * TAU * lick, 0.9);
       tones.forEach(({ low, high, flames, grow = 0, until }, t) => {
         const there = until ? 1 - smoothstep(until * 0.55, until, h) : 1,
           // It ends in a point: a tone thinner than a line would be a scratch.
@@ -302,48 +354,6 @@ function fillEdges(
   for (let i = 0; i <= n * 2; i += 2)
     strip.add(one[i], one[i + 1] + oneDown, other[i], other[i + 1] + otherDown);
   strip.fill(g);
-}
-
-/** Tongues of fire that peel off where the bands go round its sides. */
-function tongues(
-  fx: Fx,
-  f: Funnel,
-  bands: readonly Band[],
-  /** 0 in a crowd: none. */
-  alone: number,
-) {
-  const { tones, time, depth, alpha = 1, tip, seed } = f.t,
-    // Each is a picture, dear to paint: some of the turns throw one off.
-    every = fx.lavish ? 2 : 3,
-    from = Math.max(30, tip + POINT * 0.4),
-    flames: Flame[] = [];
-  if (alone <= 0) return;
-  bands.forEach(({ phase }, i) => {
-    for (const side of [0, 0.5])
-      for (let n = Math.ceil(turnsTo(from) + phase - side); ; n++) {
-        const h = heightAt(n + side - phase);
-        if (h > f.high) break;
-        if ((n + i + side * 2) % every) continue;
-        const mine = i * 7 + side * 3 + n + seed,
-          left = side === 0.5,
-          at = f.at(h, left ? Math.PI : 0, 0.8),
-          room = smoothstep(from, from + 50, h),
-          size = (30 + 0.42 * f.half(h)) * (0.8 + 0.4 * hash(mine)) * room;
-        flames.push({
-          x: at.x,
-          y: at.y + size * 0.3,
-          wide: size * 1.15,
-          tall: size * 1.35,
-          seed: mine,
-          time,
-          tones,
-          alpha: alpha * alone * room,
-          turn: (left ? -1 : 1) * (0.42 + 0.3 * hash(mine + 5)),
-          depth,
-        });
-      }
-  });
-  flamesTogether(fx, flames);
 }
 
 /** Burning stones it carries round, on its near or its far side. */
@@ -410,6 +420,17 @@ function crowdedWith(fx: Fx) {
   return crowd.crowded;
 }
 
+/** The streaks: what they are painted in, how thick (of the way from one to the
+ * next), how far round from the first kind the other runs (turns), and how much
+ * thinner every other one is: alike, they would be a barber's pole. */
+const STREAKS = { dark: 0.12, light: 0.1, apart: 0.24, uneven: 0.45 };
+const darkTones = ({ deep }: FireTones): Tone[] => [
+  { color: deep, low: 0, high: 0, flames: 0.55 },
+];
+const lightTones = ({ gold }: FireTones): Tone[] => [
+  { color: gold, low: 0, high: 0, flames: 0.8 },
+];
+
 /** Draws it. What stands behind it is hidden: `depth` says who does. */
 export function fireTornado(fx: Fx, g: G, t: Tornado) {
   const crowded = crowdedWith(fx),
@@ -418,67 +439,24 @@ export function fireTornado(fx: Fx, g: G, t: Tornado) {
     { shape, tones, time, alpha = 1, tip } = t;
   if (alpha <= 0.01 || f.high - Math.max(0, tip) < 20) return;
   const turned = (time / 1000) * shape.spin,
-    count = fx.lavish ? shape.bands : Math.min(2, shape.bands),
-    bands = Array.from({ length: count }, (_, i) => ({
-      // It climbs: what was here is higher a moment later.
-      phase: i / count - turned,
-      phase0: i * 11,
-      thick: (0.27 * shape.bands) / count,
-    })),
-    shade = mixColour(tones.deep, tones.ink, 0.55),
-    room = 1 - (t.winds?.there ?? 0);
-  tongues(fx, f, bands, alone);
-  if (fx.lavish) stones(g, f, false, alpha * room, alone);
+    room = alpha * (1 - (t.winds?.there ?? 0)),
+    streaks = (thick: number, apart: number, its: Tone[]) => {
+      for (let i = 0; i < shape.bands; i++) {
+        // It climbs: what was here is higher a moment later.
+        const phase = (i + apart) / shape.bands - turned,
+          band = {
+            phase,
+            phase0: i * 11,
+            thick: thick * (1 - STREAKS.uneven * (i % 2)),
+          };
+        paintBand(g, f, band, true, alpha, its);
+      }
+    };
+  if (fx.lavish) stones(g, f, false, room, alone);
   t.winds?.draw(f, "behind");
-  body(g, f, tones.ink, alpha, 3.5);
-  body(g, f, shade, alpha);
-  // Its far side, through the gaps, and the light of its core.
-  const far = {
-    color: mixColour(shade, tones.deep, 0.8),
-    ...{ low: 0.15, high: 0.15, flames: 0 },
-  };
-  if (alone > 0)
-    for (const band of bands)
-      paintBand(g, f, band, false, alpha * alone, [far]);
-  core(g, f, tones.body, alpha * alone * room, 0.5, 330);
-  core(g, f, tones.gold, alpha * alone * room, 0.3, 230);
-  const near = nearTones(tones);
-  bands.forEach((band, i) => {
-    const shown = i ? alpha * room : alpha;
-    if (shown > 0) paintBand(g, f, band, true, shown, near);
-  });
-  if (fx.lavish) stones(g, f, true, alpha * room, alone);
+  body(g, f, tones, alpha, fx.lavish);
+  streaks(STREAKS.dark, 0, darkTones(tones));
+  if (fx.lavish) streaks(STREAKS.light, STREAKS.apart, lightTones(tones));
+  if (fx.lavish) stones(g, f, true, room, alone);
   t.winds?.draw(f, "before");
-}
-/** A band on its near side, from its line to its heart. */
-const nearTones = ({ ink, deep, body, gold, pale }: FireTones): Tone[] => [
-  { color: ink, low: 0, high: 0, flames: 1, grow: 3 },
-  { color: deep, low: 0, high: 0, flames: 1 },
-  { color: body, low: 0.2, high: 0.1, flames: 0.78 },
-  { color: gold, low: 0.36, high: 0.2, flames: 0.5, until: 560 },
-  { color: pale, low: 0.5, high: 0.32, flames: 0.24, until: 330 },
-];
-/** Its hot heart, seen between the bands: a wavering flame up its middle. */
-function core(
-  g: G,
-  f: Funnel,
-  color: number,
-  alpha: number,
-  share: number,
-  high: number,
-) {
-  const { tip, time } = f.t,
-    low = Math.max(0, tip + POINT * 0.5 * f.t.pointed),
-    top = Math.min(f.high, high);
-  if (alpha <= 0 || top - low < 20) return;
-  g.fillStyle(color, alpha);
-  strip.begin();
-  for (let i = 0; i <= 14; i++) {
-    const h = low + ((top - low) * i) / 14,
-      { x, y } = f.middle(h),
-      half = f.half(h) * share * (1 - (i / 14) ** 2),
-      off = f.half(h) * 0.16 * Math.sin(h / 26 - time / 85);
-    strip.add(x + off - half, y, x + off + half, y);
-  }
-  strip.fill(g);
 }

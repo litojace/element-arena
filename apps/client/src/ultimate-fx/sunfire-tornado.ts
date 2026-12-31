@@ -122,10 +122,11 @@ const unwinding = (k: number): Stage => ({
 });
 
 /** The drake's coils: how far one is over the last (px), how far off the
- * funnel's side (shares of its size), and at least how wide (of the radius). */
-const COILS = { apart: 125, off: 9, least: 0.6 };
+ * funnel's side (shares of its size), at least how wide (of the radius), and
+ * how flat they look: round enough that each turn is seen to go on behind. */
+const COILS = { apart: 172, off: 12, least: 0.58, tilt: 0.17 };
 /** A whole climb (px), which its length is a share of. */
-const CLIMB = 330;
+const CLIMB = 440;
 /** Its size where the radius is 90. */
 const DRAKE = 1.32;
 /** What is seen of the tornado, for the drake to climb: from, to (px). */
@@ -144,7 +145,7 @@ const roundFunnel =
       round = Math.max(f.half(h) * 1.08 + COILS.off * size, r * COILS.least);
     return {
       x: x + Math.cos(a) * round,
-      y: y - Math.min(0, h) + Math.sin(a) * round * 0.34,
+      y: y - Math.min(0, h) + Math.sin(a) * round * COILS.tilt,
       front: Math.sin(a),
       covered:
         Math.sin(a) < 0 &&
