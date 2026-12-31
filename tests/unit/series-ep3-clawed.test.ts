@@ -25,6 +25,10 @@ describe("episode 3: Mossloth's claws stay off the floor", () => {
         Math.max(...SWINGS.map((swing) => lowest(way("mossloth", swing))));
     expect(worst(stridesClear)).toBeLessThan(worst(strides) - 0.03);
   });
+  it("keeps its far paw above its shoulder, clear of the foot below it", () => {
+    for (let swing = -1; swing <= 1; swing += 0.05)
+      expect(down(stridesClear("mossloth", swing)[0].bones!)).toBeLessThan(0);
+  });
   it("stands and sits to us with its elbows out", () => {
     const { hangs, lap } = posesOf("mossloth").front;
     for (const [sits, engine] of [

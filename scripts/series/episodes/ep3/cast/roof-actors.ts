@@ -58,6 +58,7 @@ import { whatRests } from "./what-rests";
 import type { Looks } from "../../../engine/looks";
 import { drawBackPiece } from "../props/back-piece";
 import { softCoat } from "../props/soft-coat";
+import { drawTailSlit } from "../props/tail-slit";
 import {
   drawsHeldBox,
   drawsHungBox,
@@ -349,6 +350,8 @@ export async function createRoofActors(
       hugs(c);
       armsOnLid({ c, studio, arms, p });
     } else armsOverFeet({ c, studio, arms, p });
+    if (coat && it.facing === "up" && hasTail(it.id))
+      drawTailSlit(studio, p, coatFor(it, coat.long), coat);
     drawArmsOver(studio, arms, p);
     leaves(false);
     if (it.box?.onHead) drawCrowned(p, it.box);

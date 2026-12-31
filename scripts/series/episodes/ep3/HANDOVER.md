@@ -15,26 +15,55 @@ part holds. **No scene is filmed for the episode before the LEAD's word.**
 Drawn since, all in `proofs/pictures/`:
 
 - Voltkit hugs the box on the upright tail, 3 s (03a2700a41): passed by the LEAD.
-- **What comes next** (31 Dec): the LEAD's and the council's word on the two
-  raincoats and the towel. Being run at 9e5e42b1f9: `check-far-legs` (limit now
-  4), `check-breath` (shots 1 to 27 are clean), `check-flames`, `check-ground`;
-  run again what has no result here. Then, for the scenes, draw held and fixed
-  things from the Blender desk's models: `scripts/series/props-3d/README.md` on
-  `claude/series-ep1-arms-1798453`. Paint each picture once, never in a frame; in
-  a still, plain profile keep the game's own goggles and duck cap.
+- **What comes next** (31 Dec): scene 1 starts when episode 2 is locked, on the
+  LEAD's word. Checks at 9e5e42b1f9: `check-breath` ran over every shot, clean
+  from 1 to 34 at the last look; `check-flames` is clean to shot 30 and has no
+  result from 32 on, `check-ground` none at all (both pages died for lack of
+  memory: run them alone). Then, for the scenes, the next part.
+- **Which shot takes which model** of the Blender desk
+  (`scripts/series/props-3d/README.md` on `claude/series-ep1-arms-1798453`, names,
+  sizes, rests and grips; shots by the council's
+  `things-episodes-3-and-4.md` on `claude/series-story-room`). None has been seen
+  in a shot yet: send the desk the shot if one looks wrong. Paint each picture
+  once, never in a frame.
+
+  | Model                                              | Shots                       |
+  | -------------------------------------------------- | --------------------------- |
+  | `elevator(open)`, its two halves round who rides   | 3, 10, 12, 55, 60, 62       |
+  | `stairsHouse(open)`                                | 3 to 8, 26                  |
+  | `water-tank`, `vent-pipe` (grip `waist`)           | 3, 34, 57 to 62             |
+  | `ironDoor(SET.houseDoor, open)`                    | 9, 13 to 15, then often     |
+  | `umbrella`, `iron-spoon`, `bucket`                 | 15 to 51                    |
+  | `bucket-handle-down`                               | where it stands or lies     |
+  | `doorbell`                                         | 13, 18 to 51                |
+  | `birthday-hat`, `-standing`, `-lying`, `-crumpled` | 33, 36, 51 to 53            |
+  | `staff-badge`                                      | 56 to 59b                   |
+  | `key-ring`, `key-ring-taut`                        | 58, 59, 59b, 60, 62         |
+  | `goggles({ down, askew })`                         | 18a; any turn of the head   |
+  | `duckCapWorn({ z, x })`                            | 4 (it slides); any turn     |
+  | `leafCapWorn({ z, x })`                            | any turn of Mossloth's head |
+  | `nut-bag`                                          | all with Pyranda's bag      |
+  | `chestnut`                                         | 45, the big one held out    |
+
+  In a still, plain profile the game's own goggles and duck cap stay.
+
 - **Approved by the owner, for the action library** (30 Dec PT, both at
   d421310983; the crawl first at fee8ffdb96): Pyranda's **crawl** and its **sit in
   the raincoat**. They are locked: change neither pose without a reason the owner
   has seen. `sits` and `crawls` of `proofs/film-coat.mts` show them; a change to
   shared code must leave their frames the same to the pixel.
 - **The other soft clothes** (31 Dec): Voltkit's and Mossloth's raincoats and
-  the towel of shot 27, not seen by the owner yet. `coats-of-two-3x.jpg` (six
-  poses each), `coats-of-two-5s.mp4`, `towel-before-now.jpg`, `towel-2s.mp4`.
+  the towel of shot 27, not seen by the owner yet: `soft-clothes-8s.mp4` has all
+  of it; `coats-of-two-3x.jpg` (six poses each), `towel-before-now.jpg`.
   - One cut serves all three (`cast/coat-shapes.ts`, longer or shorter by
     `long`). What a coat is sewn of is data: `SOFT_COATS`, `cast/film-looks.ts`.
     Drawn by `props/soft-coat.ts`, `coat-neck.ts`, `coat-closures.ts`,
     `cloth-folds.ts` (the towel has its folds from there too).
   - From the side wings and moss lie over the coat: `props/back-piece.ts`.
+  - From behind Voltkit's tail comes out of a slit: `props/tail-slit.ts` lays the
+    cloth beyond the slit over the tail's root.
+  - Sitting, a coat has less room for what closes it: `closed.at.seated`; past 1
+    a button is behind the fold.
   - Mossloth's claws were lower than its soles: `cast/clawed.ts`. Use
     `stridesClear` when it walks, and tell no arms when it only stands or sits.
   - Ask for the game's own drawing of a champion in costume with `ownPart`

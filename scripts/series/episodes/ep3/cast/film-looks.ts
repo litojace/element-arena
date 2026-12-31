@@ -25,7 +25,7 @@ const SLEEVES: Partial<Record<CharacterId, Sleeve>> = {
 const HORN = rubber("#fff1cf", "#a9793c"),
   CREAM = rubber("#fff6ea", "#b89a80");
 /** The coats the film draws itself (props/soft-coat.ts). */
-const SOFT_COATS: Partial<Record<CharacterId, CoatCloth>> = {
+export const SOFT_COATS: Partial<Record<CharacterId, CoatCloth>> = {
   pyranda: {
     ...{ cloth: RED, ink: "#4a1410", long: 1 },
     neck: { cut: "hood", cloth: YELLOW },
@@ -39,7 +39,7 @@ const SOFT_COATS: Partial<Record<CharacterId, CoatCloth>> = {
     neck: { cut: "collar", cloth: BLUE },
     closed: {
       ...{ by: "horn", cloth: HORN, cord: BLUE.base, inFrom: 0.19 },
-      at: { side: [0.6, 0.82], front: [0.6, 0.82] },
+      at: { side: [0.6, 0.82], front: [0.6, 0.82], seated: [0.3, 0.82] },
     },
     belt: HORN,
   },
@@ -48,7 +48,10 @@ const SOFT_COATS: Partial<Record<CharacterId, CoatCloth>> = {
     neck: { cut: "collar", cloth: CREAM },
     closed: {
       ...{ by: "button", cloth: CREAM, inFrom: 0.12 },
-      at: { side: [0.56, 0.73, 0.9], front: [0.52, 0.7, 0.88] },
+      at: {
+        ...{ side: [0.56, 0.73, 0.9], front: [0.52, 0.7, 0.88] },
+        seated: [0.3, 0.76, 1.3],
+      },
     },
   },
 };

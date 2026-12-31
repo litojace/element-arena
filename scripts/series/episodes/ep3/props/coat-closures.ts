@@ -1,6 +1,7 @@
 /** What closes a raincoat of the film, drawn round (0, 0) in the body's own art
  *  units, as the game has it (rainy-day/props/closures.ts). */
 import type { Cloth } from "../../../props/sleeve";
+import { mix } from "../../../engine/time";
 import type { CoatCloth } from "./coat-cloth";
 
 /** Pyranda's: round and thick. */
@@ -77,3 +78,9 @@ export function drawClosure(
   else if (by === "horn") drawOnCord(c, cloth, cord);
   else drawToggle(c, cloth);
 }
+/** How far down each is as its wearer sits down. */
+export const closuresAt = (
+  stands: readonly number[],
+  seated: readonly number[],
+  sits: number,
+): number[] => stands.map((v, i) => mix(v, seated[i], sits));

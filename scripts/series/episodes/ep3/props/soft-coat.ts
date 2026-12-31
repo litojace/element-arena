@@ -13,7 +13,7 @@ import type { Cloth } from "../../../props/sleeve";
 import type { CoatShape } from "../cast/coat-shapes";
 import { drawFold, line, type At } from "./cloth-folds";
 import type { CoatCloth } from "./coat-cloth";
-import { drawButton, drawClosure } from "./coat-closures";
+import { closuresAt, drawButton, drawClosure } from "./coat-closures";
 import {
   drawCollar,
   drawCollarBehind,
@@ -42,7 +42,8 @@ function on({ first, hem, last }: CoatShape, u: number, v: number): At {
     sags = low[1] - (ends[0][1] + (ends[1][1] - ends[0][1]) * u);
   return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + sags * v];
 }
-const whole = ({ first, hem, last }: CoatShape) =>
+/** All of its cloth. */
+export const whole = ({ first, hem, last }: CoatShape) =>
   new Path2D(
     `${line(first)}${line(hem).replace("M", "L")}${line([...last].reverse()).replace("M", "L")}Z`,
   );
@@ -136,6 +137,31 @@ function drawBelt(
   }
 }
 
+/** How far a closure goes down once it is past the hem, all of the coat's length
+ *  being 1, in art units. */
+const PAST_HEM = 50;
+/** All that closes it down its front. */
+function closeUp(
+  c: CanvasRenderingContext2D,
+  shape: CoatShape,
+  closed: CoatCloth["closed"],
+  { fromUs, sits }: { fromUs: boolean; sits: number },
+) {
+  const { side, front, seated = side } = closed.at,
+    u = fromUs ? 0.5 : closed.inFrom,
+    places = fromUs ? front : closuresAt(side, seated, sits);
+  for (const v of places) {
+    const [x, y] = on(shape, u, Math.min(v, 1)),
+      past = Math.max(0, v - 1) * PAST_HEM;
+    c.save();
+    // (On its way behind the fold the cloth's edge covers it.)
+    if (v > 0.95) c.clip(whole(shape));
+    c.translate(x, y + past);
+    drawClosure(c, closed);
+    c.restore();
+  }
+}
+
 export const softCoat =
   (studio: Studio, p: Placed, shape: CoatShape, coat: CoatCloth): Draw =>
   (c) => {
@@ -150,14 +176,7 @@ export const softCoat =
       if (coat.belt) drawBelt(c, shape, coat.cloth, coat.belt);
       (hooded ? drawHoodBehind : drawCollarBehind)(c, coat);
     } else {
-      const u = fromUs ? 0.5 : coat.closed.inFrom;
-      for (const v of coat.closed.at[fromUs ? "front" : "side"]) {
-        const [x, y] = on(shape, u, v);
-        c.save();
-        c.translate(x, y);
-        drawClosure(c, coat.closed);
-        c.restore();
-      }
+      closeUp(c, shape, coat.closed, { fromUs, sits: p.sits ?? 0 });
       if (!hooded) drawCollar(c, coat, fromUs);
       else if (!shape.hoodless) drawHood(c, coat, fromUs);
     }

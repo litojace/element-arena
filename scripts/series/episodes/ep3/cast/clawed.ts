@@ -5,7 +5,7 @@
  * and the claws are clear of the floor in every pose. (Episodes 1 and 2 are
  * filmed with what engine/arm-poses.ts has.)
  */
-import { both, posesOf, strides } from "../../../engine/arm-poses";
+import { both, strides } from "../../../engine/arm-poses";
 import { between } from "../../../engine/skeleton";
 import type { Actor } from "./roof-actors";
 
@@ -23,17 +23,26 @@ export function armsClear({
   if (arms || box || id !== "mossloth" || facing !== "down") return arms;
   return both(between(HANGS, LAP, sits));
 }
-/** The end of a step's swing behind it, near and far, the paw further up than
- *  the rest have it. */
-const BEHIND = { upper: -40, fore: 46 },
-  FAR_BEHIND = { upper: 14, fore: 62 };
+/** The two ends of a step's swing, near and far: elbows bent, so that claws and
+ *  feet never meet. Low ones seemed to grow out of the foot that comes forward
+ *  under them. */
+const NEAR = {
+    ahead: { upper: 2, fore: 97 },
+    behind: { upper: -46, fore: 72 },
+  },
+  FAR = {
+    ahead: { upper: 62, fore: 112 },
+    behind: { upper: 50, fore: 108 },
+  };
 /** Its arms on its way, from the side (`strides` of engine/arm-poses.ts). */
 export function stridesClear(
   who: Parameters<typeof strides>[0],
   swing: number,
 ): ReturnType<typeof strides> {
   if (who !== "mossloth") return strides(who, swing);
-  const { ahead, farAhead } = posesOf(who).side,
-    k = 0.5 + 0.5 * swing;
-  return both(between(FAR_BEHIND, farAhead, k), between(ahead, BEHIND, k));
+  const k = 0.5 + 0.5 * swing;
+  return both(
+    between(FAR.behind, FAR.ahead, k),
+    between(NEAR.ahead, NEAR.behind, k),
+  );
 }

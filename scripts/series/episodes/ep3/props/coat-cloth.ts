@@ -18,7 +18,13 @@ export interface CoatCloth {
     cloth: Cloth;
     cord?: string;
     inFrom: number;
-    at: { side: readonly number[]; front: readonly number[] };
+    at: {
+      side: readonly number[];
+      front: readonly number[];
+      /** From the side when it sits: its front lies in folds there, and has no
+       *  room for all. One that is past the hem has gone behind the fold. */
+      seated?: readonly number[];
+    };
   };
   /** The buttons of the half belt across its back, if it has one. */
   belt?: Cloth;

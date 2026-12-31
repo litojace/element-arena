@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   coatFor,
   type CoatShape,
 } from "../../scripts/series/episodes/ep3/cast/coat-shapes";
+
+import { SOFT_COATS } from "../../scripts/series/episodes/ep3/cast/film-looks";
+import { closuresAt } from "../../scripts/series/episodes/ep3/props/coat-closures";
+
+vi.mock("phaser", () => ({ default: {} }));
 
 type Worn = Parameters<typeof coatFor>[0];
 /** The soles, in the body's own art units. */
@@ -22,6 +27,32 @@ const POSES: Record<string, Worn> = {
 const LONG = { pyranda: 1, voltkit: 0.92, mossloth: 1.05 } as const;
 const points = ({ first, hem, last }: CoatShape) => [...first, ...hem, ...last];
 
+describe("episode 3: what closes a soft coat", () => {
+  /** From the side, sitting: a button's height, in art units, and how far the
+   *  front's cloth goes from the neck. */
+  const BUTTON = 8.6;
+  it.each(["voltkit", "mossloth"] as const)(
+    "%s sitting: no closure is on another, nor half behind the collar",
+    (who) => {
+      const { side, seated } = SOFT_COATS[who]!.closed.at,
+        { first } = coatFor({ facing: "right", sits: 1 }, LONG[who]),
+        long = first.at(-1)![1] - first[0][1],
+        /** The collar lies this far down. */
+        COLLAR = 14,
+        seen = closuresAt(side, seated!, 1)
+          .map((v) => v * long)
+          .filter((y) => y > COLLAR && y <= long);
+      expect(seen).toHaveLength(1);
+      expect(closuresAt(side, seated!, 1).length).toBe(side.length);
+      for (const y of closuresAt(side, seated!, 1).map((v) => v * long))
+        if (y !== seen[0])
+          expect(Math.abs(y - seen[0])).toBeGreaterThan(BUTTON);
+    },
+  );
+  it("standing they are where the look has them", () => {
+    expect(closuresAt([0.5, 0.9], [0.3, 1.3], 0)).toEqual([0.5, 0.9]);
+  });
+});
 describe("episode 3: a soft coat", () => {
   it.each(Object.entries(POSES))(
     "%s: everybody's hem is above the floor",
