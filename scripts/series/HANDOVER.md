@@ -1101,8 +1101,13 @@ Push each finished part at once. Shot numbers are those of
      warm in every shade: `ep1-warm-flame-draft.mp4`, sent.
   6. In the dark at 65 s Voltkit's eyes, bead and body are one figure that leaps
      to the pole (`leap-to-the-pole.ts`): `ep1-eyes-draft.mp4`, sent.
-  7. The bush behind Voltkit's head at 107 s is out, no grass on a trunk. Next:
-     Pyranda turns round for real at 106.87 s, his eyes after the box before it.
-  8. Small ones, done: the stump without its growth, the stop at 42.8 s, the
-     paws at 2.8 and 63.4 s, the closing eye at 78.5 s.
-     Then the whole film once, joined, all checks, and a new `ep1-final.md`.
+  7. The bush behind Voltkit's head at 107 s is out, no grass on a trunk;
+     Pyranda turns round for real at 106.87 s, his eyes after the box before it:
+     `ep1-pyranda-turn-draft.mp4`, good.
+  8. Small ones: a plain stump that shows whole (`ep1-stump-after.png`), the
+     stop at 42.8 s, the paws at 2.8 and 63.4 s, the closing eye at 78.5 s.
+  9. Pyranda's ears fold each about its own root (episode 2's mend);
+     `check-ears.mts` finds none off a head in the whole film.
+  10. The whole film once with all of that: `ep1-full-draft.mp4`, for the
+      coordinator and the story room. Next: the guards on it, what they say of
+      it, then a new `ep1-final.md` once the owner approves.
