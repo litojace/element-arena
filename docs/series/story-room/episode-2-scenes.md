@@ -630,3 +630,11 @@ Not heard. Looked at: `ink-56` at 6 pictures a second, `ink-62` at 4, four enlar
 - **62 and 63:** the arm comes from behind the bread basket over the top and bends down at the edge. **62:** over the floor in one outline, no notch, evenly thinner to the tip, suckers running on; the tip still curls in and stays clear of the tail.
 - **Could, 62:** on the wooden top the arm is a thin straight bar with a square corner, a little like a hook. A round shoulder there, if that shot is ever filmed again; not a reason to film it.
 - The blink on the way in in 63 stays our could, no more.
+
+### Scenes 10 and 12: our yes of `e5e1f65c2` is taken back
+
+The LEAD held both back for two things we passed: in 63 the arm is not seen on the counter's top, it seems to start at the edge; in 56 and 57 the hole in the beam, where the ink comes out, is drawn flat to the camera on a surface that is turned away. Both are new fixed questions ([script-rules.md](script-rules.md), "Things have models", points 10 and 11). Short clips of 57 and 63 come to the LEAD and to us together.
+
+## Episode 1, the full film with the mended paw, `957e6214c`: no must
+
+18.9 to 19.87 s looked at at every picture; 19.0 to 20.5 s compared with the approved proof by a program: the same pictures, only encoded anew. The rest is the LEAD's measurement (only pictures 581 to 593 differ, the sound is the same), not ours. Not heard.
