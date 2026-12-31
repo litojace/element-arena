@@ -21,16 +21,21 @@ export interface Look extends WornParts {
   body?: Partial<PetWorn>;
 }
 export type LookDraw = (p: BodyPaint, view: BodyView) => Look;
+export interface SkinLook {
+  draw: LookDraw;
+  /** What its `top` piece turns about, in place of version 1's (pet-rig.ts). */
+  pivot?: Readonly<Record<BodyView, readonly [number, number]>>;
+}
 /** By skin id. */
-export type Looks = Partial<Record<string, LookDraw>>;
+export type Looks = Partial<Record<string, SkinLook>>;
 
 export function lookLayers(
   design: PetDesign,
-  draw: LookDraw,
+  look: SkinLook,
   p: BodyPaint,
   view: BodyView,
 ): [BodyLayer | WornLayer, string][] {
-  const { instead = {}, body, ...worn } = draw(p, view);
+  const { instead = {}, body, ...worn } = look.draw(p, view);
   const parts: BodyLayers = design
     .draw(p, view, { hat: false, ...body })
     .map(([name, svg]) => [name, instead[name] ?? svg]);

@@ -3,7 +3,7 @@ import { deep, f, fill, form, lit, oval, stroke } from "../../kit";
 import { CROWN } from "../../leaf";
 import { TURN } from "../../sproutling-place";
 import { put, ring, spotOn } from "../around";
-import type { LookDraw } from "../look";
+import type { LookDraw, SkinLook } from "../look";
 import { onBody } from "./wrap";
 
 const POLLEN = "#ffb21f";
@@ -163,7 +163,7 @@ const stinger = (p: BodyPaint, view: BodyView) => {
 };
 
 /** Honeybee: a round bee, all fluff, bands and wings, dusted with pollen. */
-export const honeybee: LookDraw = (p, view) => {
+const draw: LookDraw = (p, view) => {
   const behind = view === "back" || view === "back3q";
   const dark = lit(p.c.accent, 0.12);
   return {
@@ -180,3 +180,4 @@ export const honeybee: LookDraw = (p, view) => {
     instead: { top: feelers(p, view) },
   };
 };
+export const honeybee: SkinLook = { draw };

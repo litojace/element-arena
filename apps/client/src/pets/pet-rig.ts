@@ -501,7 +501,9 @@ export function topPivot(
 ): [number, number] {
   const move = topMoveOf(skin);
   if (!move) return fallback;
-  const [x, y] = TOP_PIVOT[move][view] ?? TOP_PIVOT[move].front;
+  const look = petDesign(skin.species)?.looks?.[skin.id];
+  const [x, y] =
+    look?.pivot?.[view] ?? TOP_PIVOT[move][view] ?? TOP_PIVOT[move].front;
   return [x, y + PET_STAND_DROP[skin.species]];
 }
 

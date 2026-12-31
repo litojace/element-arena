@@ -18,8 +18,7 @@ import {
   stroke,
   url,
 } from "./kit";
-import { wholeCoat } from "./quillpup-coat";
-import { quillTip } from "./quills";
+import { quiff, QUIFF, wholeCoat } from "./quillpup-coat";
 import { QUILLPUP_MOTION } from "./moves/quillpup-moves";
 import { button, ear, snout, tooth } from "./quillpup-face";
 import type { MossClump, PetDesign } from "./registry";
@@ -64,21 +63,6 @@ const head = (
       blush +
       shade([45, 52, 30, 26], deep(p.c.body), 0.26),
   );
-/** Three locks of quills swept up over the brow. */
-function quiff(p: BodyPaint, dx: number, k: number) {
-  const x = (n: number) => f(50 + dx + n * k);
-  const d = `M${x(-21)} 46.6C${x(-23)} 40.2 ${x(-17)} 34.3 ${x(-10)} 33.2C${x(-9)} 30.1 ${x(-4)} 27.1 ${x(3)} 26.8C${x(1.4)} 28.8 ${x(1.8)} 30.1 ${x(3.4)} 31.3C${x(8)} 29.8 ${x(13)} 30.1 ${x(17)} 32.7C${x(14.6)} 33.7 ${x(14)} 35.0 ${x(14.8)} 36.4C${x(19.6)} 38.2 ${x(22.6)} 41.9 ${x(21)} 46.6C${x(18)} 43.2 ${x(14)} 43.1 ${x(11)} 44.9Q${x(8)} 48.6 ${x(5)} 44.8Q${x(1)} 50.6 ${x(-4)} 44.8Q${x(-8)} 48.8 ${x(-11)} 44.8C${x(-15)} 43.1 ${x(-19)} 43.4 ${x(-21)} 46.6Z`;
-  return (
-    fill(d, url(p, "n-tint")) +
-    stroke(
-      `M${x(-12)} 41.4Q${x(-10)} 36.9 ${x(-5)} 34.7M${x(-2)} 41.4Q${x(-1)} 37.4 ${x(3)} 35.2M${x(8)} 41.1Q${x(8.6)} 38.2 ${x(11)} 36.9`,
-      quillTip(p),
-      1.5,
-      0.9,
-    ) +
-    stroke(d, p.line, 1.7)
-  );
-}
 /** Its body, from just under the chin (the coat, from behind) down. */
 const torso = (
   p: BodyPaint,
@@ -201,7 +185,8 @@ export const quillpupNew: PetDesign = {
   draw(p, view, { hat, quiff: own, marks = "", quills }) {
     const { y, rx, ry } = EYES;
     // A helm covers its crown, and the quiff on it.
-    const hair = (dx: number, k: number) => own ?? (hat ? "" : quiff(p, dx, k));
+    const hair = (at: keyof typeof QUIFF) =>
+      own ?? (hat ? "" : quiff(p, QUIFF[at].dx, QUIFF[at].k));
     if (view === "side")
       return [
         ["quills", quills ?? wholeCoat(p, view)],
@@ -213,7 +198,7 @@ export const quillpupNew: PetDesign = {
         [
           "head",
           head(p, view, HEAD_SIDE, FACE_SIDE, cheek(p, 42.4, 67), marks) +
-            hair(1, 0.86) +
+            hair("side") +
             snout(p, 24.8, 63.4, 0.95) +
             stroke("M26.4 68.4Q29.4 71.4 33.4 69.8", p.ink, 1.3),
         ],
@@ -240,7 +225,7 @@ export const quillpupNew: PetDesign = {
             cheek(p, 53, 66.4) + cheek(p, 29, 66.2, 0.6),
             marks,
           ) +
-            hair(-3.4, 0.95) +
+            hair("front3q") +
             snout(p, 38.6, 65) +
             tooth(p, 38.6, 67.6),
         ],
@@ -287,7 +272,7 @@ export const quillpupNew: PetDesign = {
           cheek(p, 34.8, 66.4) + cheek(p, 65.2, 66.4),
           marks,
         ) +
-          hair(0, 1) +
+          hair("front") +
           snout(p, 50, 65) +
           tooth(p, 50, 67.6),
       ],

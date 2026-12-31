@@ -25,6 +25,11 @@ const WORN_ON_HEAD: ReadonlySet<string> = new Set([
   "pet-shellkin-diver",
 ]);
 
+/** Skins designed whole have their own checks (pet-looks.test.ts); these are the drafts still worn as pieces. */
+const drafts = Object.values(PET_SKIN_BY_ID).filter(
+  (skin) => !designOf(skin.species, "new")!.looks?.[skin.id],
+);
+
 describe("the pets' 2.0 drawings", () => {
   afterEach(() => {
     for (const species of PET_SPECIES_IDS)
@@ -69,16 +74,14 @@ describe("the pets' 2.0 drawings", () => {
     },
   );
 
-  const worn = Object.values(PET_SKIN_BY_ID).filter(
+  const worn = drafts.filter(
     (skin) =>
       skin.rarity === "rare" &&
       designOf(skin.species, "new")!.worn?.[skin.accessory!],
   );
   it("every Rare wears a piece drawn for its new body", () => {
     expect(worn.map((s) => s.id)).toEqual(
-      Object.values(PET_SKIN_BY_ID)
-        .filter((s) => s.rarity === "rare")
-        .map((s) => s.id),
+      drafts.filter((s) => s.rarity === "rare").map((s) => s.id),
     );
   });
 
@@ -104,9 +107,7 @@ describe("the pets' 2.0 drawings", () => {
     }
   });
 
-  const epics = Object.values(PET_SKIN_BY_ID).filter(
-    (skin) => skin.rarity === "epic",
-  );
+  const epics = drafts.filter((skin) => skin.rarity === "epic");
   /** Kits of their own files, moved to the new bodies by the design. */
   const KITS: ReadonlySet<string> = new Set(["climbing-kit", "twig-fork"]);
   it.each(epics.map((s) => s.id))(
@@ -125,7 +126,7 @@ describe("the pets' 2.0 drawings", () => {
     },
   );
 
-  const legends = Object.values(PET_SKIN_BY_ID).filter((skin) => skin.legend);
+  const legends = drafts.filter((skin) => skin.legend);
   it.each(legends.map((s) => s.id))(
     "%s: more than a new crown, from the front and from behind",
     (id) => {

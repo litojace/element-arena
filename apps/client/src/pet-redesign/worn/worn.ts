@@ -17,8 +17,9 @@ export interface WornParts {
   /** Over it, or just under the part `under` names. */
   front?: string;
   under?: BodyLayer;
-  /** An ornament that moves on its own, over everything. */
+  /** An ornament that moves on its own, over everything, or just under the part `topUnder` names. */
   top?: string;
+  topUnder?: BodyLayer;
   /** Fixed to a part of the pet, over it or behind it: it moves as that part does. */
   on?: Partial<Record<BodyLayer, string>>;
   behind?: Partial<Record<BodyLayer, string>>;
@@ -33,7 +34,16 @@ export type WornLayer = "accBack" | "accFront" | "accTop";
 /** A pet's parts with what it wears among them, back to front. */
 export function dress<Name extends string>(
   parts: readonly [Name, string][],
-  { back, backOver, front, under, top, on = {}, behind = {} }: WornParts,
+  {
+    back,
+    backOver,
+    front,
+    under,
+    top,
+    topUnder,
+    on = {},
+    behind = {},
+  }: WornParts,
 ): [Name | WornLayer, string][] {
   const find = (part: string) => {
     const at = parts.findIndex(([name]) => name === part);
@@ -42,17 +52,18 @@ export function dress<Name extends string>(
   };
   for (const part of [...Object.keys(on), ...Object.keys(behind)]) find(part);
   const frontAt = under ? find(under) : parts.length;
+  const topAt = topUnder ? find(topUnder) : parts.length;
   const backAt = backOver ? find(backOver) + 1 : 0;
   const layers: [Name | WornLayer, string][] = [];
   for (let i = 0; i <= parts.length; i++) {
     if (back && i === backAt) layers.push(["accBack", back]);
     if (front && i === frontAt) layers.push(["accFront", front]);
+    if (top && i === topAt) layers.push(["accTop", top]);
     if (i === parts.length) break;
     const [name, svg] = parts[i]!;
     const part = name as string as BodyLayer;
     layers.push([name, (behind[part] ?? "") + svg + (on[part] ?? "")]);
   }
-  if (top) layers.push(["accTop", top]);
   return layers;
 }
 /** A Rare's piece, with what an Epic adds to it. */

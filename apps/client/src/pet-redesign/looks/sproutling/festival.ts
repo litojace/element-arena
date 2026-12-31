@@ -4,7 +4,7 @@ import { deep, f, fill, form, lit, shade, stroke } from "../../kit";
 import { CROWN, leaf } from "../../leaf";
 import { put } from "../around";
 import { blossom } from "../flower";
-import type { LookDraw } from "../look";
+import type { LookDraw, SkinLook } from "../look";
 import { wrapped } from "./wrap";
 
 const GOLD = "#ffc53d";
@@ -165,7 +165,7 @@ const BELLS: Record<BodyView, readonly number[]> = {
 };
 
 /** Spring Festival: a paper parasol of petals, a festival coat, a great bow. */
-export const festival: LookDraw = (p, view) => {
+const draw: LookDraw = (p, view) => {
   const { x } = CROWN[view];
   const behind = view === "back" || view === "back3q";
   const at = BOW[view];
@@ -183,9 +183,22 @@ export const festival: LookDraw = (p, view) => {
   return {
     body: { marks: " ", tail: "" },
     instead: {
-      top: `<g class="pet-sprout">${put(parasol(p, BELLS[view]), x, 22, { turn: 5 })}${sprout(-1)}${sprout(1)}</g>`,
+      top: `<g class="pet-sprout">${sprout(-1)}${sprout(1)}</g>`,
     },
+    top: put(parasol(p, BELLS[view]), x, 22, { turn: 5 }),
     behind: behind ? {} : { body: tied },
     on: { body: robe(p, view) + (behind ? tied : "") },
   };
+};
+/** The parasol sways on the foot of its shaft. */
+const foot = (view: BodyView) => [CROWN[view].x, 40] as const;
+export const festival: SkinLook = {
+  draw,
+  pivot: {
+    front: foot("front"),
+    front3q: foot("front3q"),
+    side: foot("side"),
+    back3q: foot("back3q"),
+    back: foot("back"),
+  },
 };

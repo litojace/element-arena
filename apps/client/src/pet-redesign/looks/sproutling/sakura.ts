@@ -2,7 +2,7 @@ import { deep, fill, lit, stroke } from "../../kit";
 import { sprig } from "../../leaf";
 import { put } from "../around";
 import { blossom, petal } from "../flower";
-import type { LookDraw } from "../look";
+import type { LookDraw, SkinLook } from "../look";
 import { onBody } from "./wrap";
 
 /** Fallen petals on its coat: where round it, how high, how they lie. */
@@ -18,7 +18,7 @@ const FALLEN = [
 ] as const;
 
 /** Sakura Bud: its two leaves are cherry petals round an open blossom. */
-export const sakura: LookDraw = (p, view) => {
+const draw: LookDraw = (p, view) => {
   const { accent, body } = p.c;
   const pale = "#fff1f5";
   const at = onBody(view);
@@ -74,3 +74,4 @@ export const sakura: LookDraw = (p, view) => {
     },
   };
 };
+export const sakura: SkinLook = { draw };

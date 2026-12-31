@@ -3,7 +3,7 @@ import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, lit, stroke } from "../../kit";
 import { CROWN, leaf } from "../../leaf";
 import { ring, spotOn, put, type Ball } from "../around";
-import type { LookDraw } from "../look";
+import type { LookDraw, SkinLook } from "../look";
 
 /** A rose in bloom on its head, whorled, (0, 0) at its foot. */
 function rose(p: BodyPaint) {
@@ -112,7 +112,7 @@ function petals(
 }
 
 /** Rose Waltz: a rose in bloom, dressed in its own petals for the ball. */
-export const roseWaltz: LookDraw = (p, view) => {
+const draw: LookDraw = (p, view) => {
   const { x, l, r } = CROWN[view];
   const low = ([long, half]: readonly number[], dir: 1 | -1) =>
     leaf(p, x + dir * 9, 41, {
@@ -132,3 +132,4 @@ export const roseWaltz: LookDraw = (p, view) => {
     on: { body: petals(p, view, true, SKIRT) + petals(p, view, true, OVER) },
   };
 };
+export const roseWaltz: SkinLook = { draw };
