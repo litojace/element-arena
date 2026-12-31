@@ -1,15 +1,8 @@
-import { isKept, type KeptLayer } from "../pet-redesign/moves/kept";
+import { isKept } from "../pet-redesign/moves/kept";
 import type { Joint, PetBone } from "./pet-rig";
 
 /** How long one move takes to give way to the next that cuts it short (s). */
 const EASE_SECONDS = 0.16;
-/** The way each kept part leaves: shut like a curtain, or lifted. */
-const LEAVES: Partial<Record<KeptLayer, "sx" | "sy">> = {
-  shade: "sy",
-  peep: "sy",
-  closeL: "sx",
-  closeR: "sx",
-};
 const JOINT_MOVES = ["x", "y", "r", "sx", "sy"] as const;
 type PoseOf = Record<PetBone, Joint>;
 
@@ -56,8 +49,7 @@ export class PoseEase {
         // (Closed eyes are the new move's own.)
         if (!was.shown || now.shown || bone.startsWith("eyes")) continue;
         Object.assign(now, was);
-        const way = LEAVES[bone];
-        if (way) now[way] = was[way] * old;
+        now.shown = was.shown * old;
         continue;
       }
       for (const key of JOINT_MOVES) now[key] += (was[key] - now[key]) * old;

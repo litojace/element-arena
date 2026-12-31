@@ -1,4 +1,5 @@
 import {
+  along,
   clamp,
   hold,
   hops,
@@ -37,20 +38,36 @@ const shutEyes = (P: Pose, k: number) => {
   P.eyes.sy *= 1 - 0.8 * k;
 };
 
+/** How long it curls up, rocks and opens again (s), and how far it is, by the seconds. */
+const CURL_SECONDS = 2.6;
+const CURLED = (
+  [
+    [0.1, 0],
+    [0.6, 1],
+    [2, 1],
+    [2.5, 0],
+  ] as const
+).map(([at, v]) => [at / CURL_SECONDS, v] as const);
+
 /**
- * A spiky ball, in the view it is in: nose and paws tucked in, the quills of
- * its back come round from both sides and close over its face, down to a gap
- * its nose looks out of; a slow rock; open again.
+ * A spiky ball, in the view it is in, the way a hedgehog does it: chin and
+ * paws tucked in, the quills of its crown drawn down over its eyes and those
+ * of its back round its belly, its nose left out to breathe; a slow rock;
+ * open again.
  */
 const curl: TrickMove = {
   whole: (q, t) =>
-    squash(-0.03 * hold(q), 0, Math.sin(t * 5) * 0.06 * hold(q, 0.34)),
+    squash(
+      -0.03 * hold(q),
+      0,
+      Math.sin(t * 5) * 0.06 * swell(along(q, CURLED) / 2) * hold(q, 0.3),
+    ),
   parts(P, q, { view }) {
-    const c = hold(q, 0.26);
+    const c = along(q, CURLED);
     const behind = view === "back" || view === "back3q";
     // The coat settles to the ground; feet and paws are drawn up under it.
-    P.head.y += (behind ? 4.4 : 2.4) * c;
-    flare(P, 0.04 * c);
+    P.head.y += (behind ? 4.4 : 4) * c;
+    if (behind) flare(P, 0.04 * c);
     for (const foot of ["footL", "footR"] as const)
       P[foot].y -= (behind ? 7 : 4) * c;
     P.armL.y -= 1 * c;
@@ -59,14 +76,15 @@ const curl: TrickMove = {
     earsUp(P, -0.2 * c);
     if (behind) return;
     // Its eyes are shut before the quills are over them.
-    shutEyes(P, Math.min(1, c * 2));
-    const over = clamp((c - 0.08) / 0.92, 0, 1);
-    // They set off from the coat's own edge, quills as wide as its own there.
-    P.closeL.shown = P.closeR.shown = over > 0;
-    P.closeL.x -= 5 * (1 - over);
-    P.closeR.x += 5 * (1 - over);
-    P.closeL.sx = P.closeR.sx = 0.3 + 0.7 * over;
-    P.closeL.sy = P.closeR.sy = 0.5 + 0.5 * Math.min(1, over * 1.6);
+    shutEyes(P, Math.min(1, c * 2.4));
+    P.head.sy *= 1 - 0.05 * c;
+    // Quills seen end on at first, on the ball's far side, then at their
+    // full length as they come round to us.
+    const came = clamp(c / 0.26, 0, 1);
+    P.coatTop.shown = P.coatLow.shown = came;
+    P.coatTop.sy = 0.3 + 0.7 * c;
+    P.coatTop.sx = P.coatLow.sx = 0.8 + 0.2 * Math.sin((c * Math.PI) / 2);
+    P.coatLow.sy = 0.4 + 0.6 * c;
   },
 };
 
@@ -77,6 +95,7 @@ const mirrored = ([least, most]: Reach): Reach => [-most, -least];
 const SWING: Reach = [-0.55, 0.5];
 
 export const QUILLPUP_MOTION: PetMotion = {
+  seconds: { curl: CURL_SECONDS, tuck: CURL_SECONDS },
   reach: {
     front: { armL: OUT, armR: mirrored(OUT) },
     front3q: { armL: [-0.2, 1.1], armR: [-1.2, 0.2] },

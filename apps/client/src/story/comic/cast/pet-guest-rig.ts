@@ -287,8 +287,10 @@ class PetGuest implements ComicRig {
         mul(bone ? mul(base, bone) : base, partMatrix(part, unit)),
       );
       const image = this.shown(part);
+      const { shown } = this.anim.pose[part.layer];
       image
         .setVisible(true)
+        .setAlpha(shown)
         .setPosition(d.x, d.y)
         .setRotation(d.rotation)
         .setScale(d.sx, d.sy);
@@ -296,6 +298,7 @@ class PetGuest implements ComicRig {
       this.rims
         .get(part)
         ?.setVisible(true)
+        .setAlpha(shown)
         .setPosition(d.x + rimX, d.y + rimY)
         .setRotation(d.rotation)
         .setScale(d.sx, d.sy);

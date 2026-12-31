@@ -538,7 +538,13 @@ export class PlazaPet {
         time,
         { accTop: m.accTop, body: m.body },
         (after) =>
-          drawRigParts(g, partsInOrder(rig, this.anim, this.order), m, after),
+          drawRigParts(
+            g,
+            partsInOrder(rig, this.anim, this.order),
+            m,
+            this.anim.pose,
+            after,
+          ),
         stand,
       );
     } else {

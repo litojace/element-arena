@@ -291,7 +291,8 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
       sprites,
       t,
       { accTop: m.accTop, body: m.body },
-      (after) => drawRigParts(g!, partsInOrder(rig, anim!, order), m, after),
+      (after) =>
+        drawRigParts(g!, partsInOrder(rig, anim!, order), m, anim!.pose, after),
       stand,
     );
   }

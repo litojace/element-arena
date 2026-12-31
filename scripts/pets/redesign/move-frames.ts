@@ -112,7 +112,7 @@ export function drawFrame(skin: PetSkin, id: string, act: Act, frame: Frame) {
     parts
       .map(
         ({ layer, svg }) =>
-          `<g transform="matrix(${mats[layer]!.map((v) => +v.toFixed(4)).join(" ")})">${svg}</g>`,
+          `<g transform="matrix(${mats[layer]!.map((v) => +v.toFixed(4)).join(" ")})"${anim.pose[layer].shown < 1 ? ` opacity="${anim.pose[layer].shown.toFixed(3)}"` : ""}>${svg}</g>`,
       )
       .join("") +
     `</g>`

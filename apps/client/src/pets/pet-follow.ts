@@ -748,7 +748,7 @@ export class PetFollower {
       const image = this.images.get(part)!;
       image
         .setVisible(true)
-        .setAlpha(f.alpha)
+        .setAlpha(f.alpha * this.anim.pose[part.layer].shown)
         .setPosition(d.x, d.y)
         .setRotation(d.rotation)
         .setScale(d.sx, d.sy)

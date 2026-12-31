@@ -228,7 +228,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
         sprites,
         clock,
         { accTop: m.accTop, body: m.body },
-        (after) => drawRigParts(c, partsInOrder(rig, a, order), m, after),
+        (after) =>
+          drawRigParts(c, partsInOrder(rig, a, order), m, a.pose, after),
         stand,
       );
     } else if (still) {

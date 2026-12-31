@@ -94,8 +94,8 @@ export interface Joint {
   r: number;
   sx: number;
   sy: number;
-  /** Drawn this frame: a part kept for a move only while the move shows it. */
-  shown: boolean;
+  /** How much of it shows (0-1): a part kept for a move fades in and out with it. */
+  shown: number;
 }
 const rest = (bone: PetBone): Joint => ({
   x: 0,
@@ -103,7 +103,7 @@ const rest = (bone: PetBone): Joint => ({
   r: 0,
   sx: 1,
   sy: 1,
-  shown: !isKept(bone),
+  shown: isKept(bone) ? 0 : 1,
 });
 function jointMat(px: number, py: number, j: Joint): Mat {
   const c = Math.cos(j.r),
@@ -1670,7 +1670,7 @@ export class PetAnimator {
       (SMILING.has(trick) || isSignature(trick));
     const lids = smiles ? P.eyesJoy : P.eyesShut;
     Object.assign(lids, eyes, { sx: 1, sy: 1, shown: eyes.shown });
-    eyes.shown = false;
+    eyes.shown = 0;
   }
   /** Version 1's fidgets and tricks (a 2.0 body keeps its spin). */
   private classicMoves(
@@ -1948,7 +1948,7 @@ export function partsInOrder<T extends { layer: PetLayerName }>(
     Math.abs(anim.pose[l].r) > RAISED;
   let held: T[] | null = null;
   for (const p of parts) {
-    if (!anim.pose[p.layer].shown) continue;
+    if (anim.pose[p.layer].shown <= 0) continue;
     if (up(p.layer)) {
       (held ??= []).push(p);
       continue;

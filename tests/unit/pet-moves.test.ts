@@ -125,7 +125,7 @@ function faults(skin: PetSkin, view: PetView, act: Act): string[] {
       const gap = apart(at(m, root), at(mats.body!, root));
       if (gap > 1.5) say(`${limb} ${gap.toFixed(1)} off its shoulder`);
       // (A ball's quills are over its face and its paws alike.)
-      if (!face || shown.includes("closeR")) continue;
+      if (!face || shown.includes("coatTop")) continue;
       // (Against the eyes open: a shut eye is a smaller target.)
       const holder = species === "quillpup" ? mats.head! : mats.body!;
       const [x, y] = at(m, paw),
@@ -190,7 +190,7 @@ describe("the pets' 2.0 moves", () => {
 
   it("a ball and a shell hide the face in the view they are in, then show it", () => {
     for (const [species, trick, over] of [
-      ["quillpup", "curl", "closeR"],
+      ["quillpup", "curl", "coatTop"],
       ["shellkin", "tuck", "shade"],
     ] as const) {
       usePetDesign(species, designOf(species, "new")!);
@@ -199,7 +199,7 @@ describe("the pets' 2.0 moves", () => {
         const hidden: boolean[] = [];
         playAct(skin, view, { name: trick, trick }, 40, ({ anim }) =>
           hidden.push(
-            anim.pose[over].shown === true &&
+            anim.pose[over].shown > 0.9 &&
               Math.min(anim.pose[over].sx, anim.pose[over].sy) > 0.9,
           ),
         );
@@ -249,6 +249,60 @@ describe("the pets' 2.0 moves", () => {
     expect(found).toEqual([]);
   });
 
+  it("a part a move keeps fades in and out, never on or off in one frame", () => {
+    const found: string[] = [];
+    for (const species of ["quillpup", "shellkin"] as const) {
+      usePetDesign(species, designOf(species, "new")!);
+      const skin = PET_SKIN_BY_ID[`pet-${species}-classic`]!;
+      const trick = species === "quillpup" ? "curl" : "tuck";
+      const act = { name: trick, trick } as const;
+      const n = Math.round(secondsOf(act, species) * 25);
+      for (const view of ["front", "front3q", "side"] as const) {
+        const last: Partial<Record<string, number>> = {};
+        playAct(skin, view, act, n, ({ anim, q }) => {
+          for (const [bone, { shown }] of Object.entries(anim.pose)) {
+            // (Lids change places with the open eyes, as a blink does.)
+            if (bone.startsWith("eyes")) continue;
+            const by = Math.abs(shown - (last[bone] ?? shown));
+            if (by > 0.6)
+              found.push(
+                `${species} ${view} ${bone} at ${q.toFixed(2)}: ${by}`,
+              );
+            last[bone] = shown;
+          }
+        });
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it("a tucked head is inside the opening before it is half dark", () => {
+    usePetDesign("shellkin", designOf("shellkin", "new")!);
+    const skin = PET_SKIN_BY_ID["pet-shellkin-classic"]!;
+    for (const view of ["front", "front3q"] as const) {
+      const layers = new Map(
+        petLayers(skin, "t", view, { moves: true }).layers,
+      );
+      // How big the dark and the hole are beside the head's outline.
+      const sizes = (layer: "hollow" | "shade") =>
+        [...layers.get(layer)!.matchAll(/scale\(([\d.]+) ([\d.]+)\)/g)].map(
+          ([, x, y]) => [Number(x), Number(y)] as const,
+        );
+      const hole = sizes("hollow").at(-1)!,
+        dark = sizes("shade")[0]!;
+      let seen = 0;
+      playAct(skin, view, { name: "tuck", trick: "tuck" }, 72, ({ anim }) => {
+        if (anim.pose.shade.shown <= 0.5) return;
+        seen++;
+        const m = anim.matrices().shade!,
+          shell = anim.matrices().hollow!;
+        expect(dark[0] * m[0]!, view).toBeLessThan(hole[0] * shell[0]! + 0.02);
+        expect(dark[1] * m[3]!, view).toBeLessThan(hole[1] * shell[3]! + 0.02);
+      });
+      expect(seen, view).toBeGreaterThan(20);
+    }
+  });
+
   it("a tap in the middle of a tuck starts the new move at once, without a jump", () => {
     usePetDesign("shellkin", designOf("shellkin", "new")!);
     const anim = new PetAnimator(PET_SKIN_BY_ID["pet-shellkin-classic"]!, 7);
@@ -261,9 +315,9 @@ describe("the pets' 2.0 moves", () => {
       });
       return anim.pose.head.sx;
     };
-    // To the rest in its shell (1 s of 2.6), then a hop.
+    // To the rest in its shell (1 s of 2.9), then a hop.
     let size = 1;
-    for (let i = 0; i < 60; i++) size = frame("tuck", i / 156, i);
+    for (let i = 0; i < 60; i++) size = frame("tuck", i / 174, i);
     expect(size).toBeLessThan(0.7);
     for (let i = 0; i < 14; i++) {
       const next = frame("hop", i / 60, 60 + i);
@@ -271,7 +325,7 @@ describe("the pets' 2.0 moves", () => {
       size = next;
     }
     expect(size).toBeGreaterThan(0.95);
-    expect(anim.pose.hollow.shown).toBe(false);
+    expect(anim.pose.hollow.shown).toBe(0);
   });
 
   it("the parts a move keeps are never in a still picture, nor shown at rest", () => {

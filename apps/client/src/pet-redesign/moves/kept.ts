@@ -2,7 +2,7 @@ import type { BodyLayer, BodyView } from "../../pets/pet-bodies";
 
 /**
  * The parts a 2.0 pet keeps for its moves: closed eyes, the opening a
- * Shellkin draws into, the quills a Quillpup closes over its face. They are
+ * Shellkin draws into, the quills a Quillpup draws over its face. They are
  * painted with the rest, but a pet at rest doesn't show them (and a still
  * picture doesn't have them): the move that needs one shows it (`Joint.shown`,
  * pets/pet-rig.ts).
@@ -11,13 +11,13 @@ export const KEPT_LAYERS = [
   /** Its eyes shut in a smile, and shut softly (a blink, a stretch). */
   "eyesJoy",
   "eyesShut",
-  /** Shellkin: the opening under its rim, the dark that falls over its head in there, and its eyes in the dark. */
+  /** Shellkin: the opening under its rim, the dark its head goes into, and its eyes in the dark. */
   "hollow",
   "shade",
   "peep",
-  /** Quillpup: its quills closing over its face from both sides. */
-  "closeL",
-  "closeR",
+  /** Quillpup curled up: the quills round its belly, and those of its crown drawn down over its face. */
+  "coatLow",
+  "coatTop",
 ] as const;
 export type KeptLayer = (typeof KEPT_LAYERS)[number];
 export const isKept = (layer: string): layer is KeptLayer =>

@@ -39,30 +39,32 @@ const smallLegs = (P: Pose, beat: number, k: number) => {
 };
 
 /** How long it is in its shell and out again (s). */
-const TUCK_SECONDS = 2.6;
+const TUCK_SECONDS = 2.9;
 /** How far in its head is, by the seconds: a start, in, a rest, half out for a look, out. */
 const IN = [
   [0.16, 0],
-  [0.62, 1],
-  [1.56, 1],
-  [1.82, 0.42],
-  [2.08, 0.42],
-  [2.52, 0],
+  [0.66, 1],
+  [1.66, 1],
+  [1.96, 0.42],
+  [2.26, 0.42],
+  [2.76, 0],
 ] as const;
 /** Its two eyes in the dark: open, a blink, open, shut as it comes out. */
 const PEEP = [
-  [0.96, 0],
-  [1.04, 1],
-  [1.16, 1],
-  [1.21, 0.08],
-  [1.27, 1],
-  [1.42, 1],
-  [1.5, 0],
+  [0.92, 0],
+  [1.06, 1],
+  [1.2, 1],
+  [1.27, 0.08],
+  [1.34, 1],
+  [1.5, 1],
+  [1.62, 0],
 ] as const;
 const seconds = (points: readonly (readonly [number, number])[]) =>
   points.map(([at, v]) => [at / TUCK_SECONDS, v] as const);
 const [IN_AT, PEEP_AT] = [seconds(IN), seconds(PEEP)];
 
+/** How dark its head is, `c` of the way in: little at first, all of it at the end. */
+const darkAt = (c: number) => clamp((c - 0.3) / 0.7, 0, 1) ** 1.4;
 /** Its head all the way in: where its joint's point goes and how small it is, by `m`'s view. */
 const inside = (m: Moment) => {
   const neck = m.at("head"),
@@ -125,9 +127,9 @@ const tuck: TrickMove = {
     P.head.y -= 1.2 * start;
     const to = inside(m);
     if (!to) return;
-    // Its head is in the opening before the dark comes down over it.
-    const back = m.side ? c ** 1.7 : Math.min(1, c / 0.8),
-      dark = clamp((c - 0.62) / 0.38, 0, 1);
+    // Straight back: smaller and darker by as much, all of it alike. It is
+    // smaller than the opening before it is half dark.
+    const back = m.side ? c ** 1.7 : c;
     P.head.r *= 1 - c;
     P.head.x += to.x * back;
     P.head.y += to.y * back;
@@ -135,19 +137,22 @@ const tuck: TrickMove = {
     // Half out, it looks one way, then the other.
     P.eyes.x +=
       1.8 *
-      Math.sin(((s - 1.76) / 0.42) * Math.PI * 2) *
-      swell((s - 1.7) / 0.5);
-    P.hollow.shown = c > 0.01;
+      Math.sin(((s - 1.88) / 0.46) * Math.PI * 2) *
+      swell((s - 1.82) / 0.58);
+    P.hollow.shown = clamp(c / 0.2, 0, 1);
     if (m.side) {
       P.hollow.sx = Math.min(1, c * 3);
       // All the way in, its neck is folded up inside with it.
-      if (c > 0.58) P.neck.shown = false;
+      P.neck.shown = 1 - clamp((c - 0.4) / 0.3, 0, 1);
     }
-    P.shade.shown = dark > 0.01;
-    P.shade.sy = dark;
+    P.shade.shown = darkAt(c);
     const peep = along(q, PEEP_AT);
-    P.peep.shown = peep > 0.05;
-    P.peep.sy = peep;
+    P.peep.shown = clamp(
+      Math.min(s - PEEP[0][0], PEEP.at(-1)![0] - s) / 0.12,
+      0,
+      1,
+    );
+    P.peep.sy = Math.max(0.1, peep);
     hatStays(P, m, c);
   },
 };

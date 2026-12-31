@@ -107,7 +107,12 @@ export const shellkinKept: NonNullable<PetDesign["kept"]> = (
         ),
       over: "body",
     },
-    { layer: "shade", svg: hole, over: "eyesJoy" },
+    // Its whole head, gone dark: it goes where the head goes.
+    {
+      layer: "shade",
+      svg: `<g transform="${sized(o, [1, 1])}">${fill(o.head, night(p))}${stroke(o.head, night(p), 2.3)}</g>`,
+      over: "eyesJoy",
+    },
     {
       layer: "peep",
       svg: turned
@@ -120,11 +125,7 @@ export const shellkinKept: NonNullable<PetDesign["kept"]> = (
 
 const jointsAt = (o: Opening) => ({
   hollow: { pivot: [o.x, o.y] as [number, number], parent: "body" as const },
-  // The dark comes down from the top of the opening.
-  shade: {
-    pivot: [o.x, f(o.y - 18.4 * o.dark[1] * 0.92)] as [number, number],
-    parent: "body" as const,
-  },
+  shade: { pivot: [o.x, o.y] as [number, number], parent: "head" as const },
   peep: {
     pivot: [o.x, f(o.y + 0.6)] as [number, number],
     parent: "body" as const,
