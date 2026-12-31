@@ -430,10 +430,8 @@ export class AccountUI {
       this.ask(path, body, false, { timeoutMs: WEAR_WAIT_MS, leaving }),
     changed: () => this.wornChanged(),
     progress: (progress) => {
-      this.raidProgress = this.fitProgress = progress;
-      this.raidLook = raidLookOf(progress);
-      this.raidClears = bossClears(progress);
-      this.copyStore.put(this.copyKey("/api/raids"), progress);
+      this.copyStore.answer(this.copyKey("/api/raids"), progress);
+      this.raidRecordsAre(progress);
     },
     saved: () => {
       this.news.own("worn");
@@ -728,14 +726,12 @@ export class AccountUI {
       // Another player: the Shop and Wardrobe show nothing of the last one.
       this.fittingRoom?.close();
       this.fittingRoom = undefined;
-      this.fitProgress = null;
       // Nor any other screen's last copy (each kept it for the next open).
       this.copyStore.forgetAll();
       this.profileShown = [];
       this.friendsListRaw = undefined;
       this.ranksBoardRaw = undefined;
       this.friendsBoardRaw = undefined;
-      this.fitProgress = null;
       // Nor what they were putting on, or their pet (the Lobby's companion,
       // the Shop's Pets tab).
       this.wardrobe.forget();
@@ -838,13 +834,10 @@ export class AccountUI {
         if (raids.status === "fulfilled") {
           try {
             const progress = raids.value as RaidProgress;
-            // Raids open with it at once (and ask again only once it's old),
-            // and so does the Wardrobe's side of the Shop.
-            this.raidProgress = progress;
-            this.fitProgress ??= progress;
-            this.raidLook = raidLookOf(progress);
+            // Raids and the Wardrobe open with it at once (and ask again
+            // only once it's old).
+            this.raidRecordsAre(progress);
             noteSeenRewards(account.id, progress);
-            this.raidClears = bossClears(progress);
           } catch {
             /* An older server's record: no raid look. */
           }
@@ -1904,7 +1897,19 @@ export class AccountUI {
   private raidScreen?: RaidScreen;
   /** The PLAY tab Raids was opened from (Back goes to it). */
   private raidPlayTab: "solo" | "party" = "solo";
+  /** Your raid records, for every screen that shows them: Raids, Journey
+   *  and the Wardrobe (earned boss rewards, frame stars). */
   private raidProgress: RaidProgress | null = null;
+  /** The server's raid records, and what they say you wear and have won.
+   *  The one way to set them, so no screen is left with older ones: a load
+   *  waits for all it asked for, and by then a save may have been answered. */
+  private raidRecordsAre(loaded: RaidProgress) {
+    const latest = this.copyStore.latest(this.copyKey("/api/raids"));
+    const progress = (latest as RaidProgress | undefined) ?? loaded;
+    this.raidProgress = progress;
+    this.raidLook = raidLookOf(progress);
+    this.raidClears = bossClears(progress);
+  }
   private raidProblem = "";
   private raidLoading = false;
   private raidFriends: Friend[] | null = null;
@@ -2046,9 +2051,7 @@ export class AccountUI {
     if (screen.view.mode === "spire") this.noteSpireSeen();
     if (raids.status === "fulfilled") {
       if (raids.value !== this.raidProgress) {
-        this.raidProgress = raids.value;
-        this.raidLook = raidLookOf(raids.value);
-        this.raidClears = bossClears(raids.value);
+        this.raidRecordsAre(raids.value);
         this.hooks.onChange();
       }
       this.raidProblem = "";
@@ -2122,8 +2125,6 @@ export class AccountUI {
   private fittingRoom?: FittingRoom;
   /** Where the Shop is open (the Plaza's layer), or none (the Lobby). */
   private fitHost?: HTMLElement;
-  /** Raid progress for the Wardrobe (earned boss rewards, frame stars). */
-  private fitProgress: RaidProgress | null = null;
   private fitProblem = "";
   private fitLoading = false;
   /** Your pets for the Shop's Pets tab (docs/pets.md), and when they came. */
@@ -2243,7 +2244,7 @@ export class AccountUI {
   private async loadFittingRoom() {
     const request = ++this.fitRequest;
     const accountId = this.account?.id;
-    const shown = [this.economy, this.fitProgress, this.fitLoading];
+    const shown = [this.economy, this.raidProgress, this.fitLoading];
     void this.hooks.newItems?.reload();
     const [economy, raids, pets] = await Promise.allSettled([
       this.fetchCopy("/api/economy"),
@@ -2275,11 +2276,8 @@ export class AccountUI {
         t("progress.pets.unavailable.text"),
       );
     if (economy.status === "fulfilled") this.economy = economy.value as Economy;
-    if (raids.status === "fulfilled") {
-      this.fitProgress = raids.value as RaidProgress;
-      this.raidLook = raidLookOf(this.fitProgress);
-      this.raidClears = bossClears(this.fitProgress);
-    }
+    if (raids.status === "fulfilled")
+      this.raidRecordsAre(raids.value as RaidProgress);
     this.fitProblem =
       economy.status === "rejected"
         ? problemLine(
@@ -2294,7 +2292,7 @@ export class AccountUI {
     if (
       !this.fitProblem &&
       petsKey() === petsBefore &&
-      [this.economy, this.fitProgress, this.fitLoading].every(
+      [this.economy, this.raidProgress, this.fitLoading].every(
         (v, i) => v === shown[i],
       )
     )
@@ -2322,7 +2320,7 @@ export class AccountUI {
     return {
       data: () => ({
         economy: this.economy ?? null,
-        progress: this.fitProgress,
+        progress: this.raidProgress,
         look: this.raidLook ?? {},
         avatar: this.avatar,
         problem: this.fitProblem,

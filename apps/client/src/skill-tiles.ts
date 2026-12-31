@@ -1,10 +1,14 @@
 /**
- * The skill, rite and blessing tiles as the game shows them: pictures painted once by
+ * The skill, rite, blessing and boss attack tiles as the game shows them: pictures painted once by
  * scripts/skill-tiles from the drawings in skill-things/ (docs/skill-tiles.md).
  * The drawings themselves never reach the game.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { RAID_RITES, type RaidRite } from "../../../packages/shared/src/raid";
+import {
+  RAID_RITES,
+  type RaidAttack,
+  type RaidRite,
+} from "../../../packages/shared/src/raid";
 import {
   SPIRE_BLESSING_IDS,
   type SpireBlessingId,
@@ -47,6 +51,10 @@ export const raidRiteTile = (id: RaidRite) =>
 
 export const blessingTile = (id: SpireBlessingId) =>
   picture(`blessing-${id}`, `data-blessing-picture="${id}"`)!;
+
+/** A raid boss's attack, as the Raids pages show it. */
+export const bossAttackTile = (id: RaidAttack) =>
+  picture(`attack-${id}`, `data-attack-art="${id}"`)!;
 
 /** Each picture asked for, and whether it has come (or can't be had). The
  * image is kept: the browser forgets one nobody holds, and a card shown in a
