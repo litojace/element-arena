@@ -572,3 +572,7 @@ The LEAD's question, 31 December: does a limb or a held thing change its layer w
 - **47, the jump down, on the floor (12.83 to 13.13): mended.** The shadow waits on the floor straight below and grows darker and tighter toward the landing.
 - **Must, 47, before the jump (about 12.0 to 12.73): Cindrake stands half beside the bench.** The bench's front corner is at x about 474 of 720, its right foot reaches to about 526 and the tail to about 600: that foot stands on nothing. The shadow under it hangs in the air beside the bench, and from 12.76 to 12.86 it is a gray strip there, cut off straight along its lower edge. At normal speed the foot over the corner is what one may notice; the strip lasts a tenth of a second. The foot was already so in round 6, and we missed it.
 - **Mend:** Cindrake stops about 70 pixels further left, both feet on the bench, the tail's root on it too; the tip may reach out over the end. The bench's shadow is drawn only on the bench's top, cut at its slanting end. The landing place on the floor can stay.
+
+## What the owner said yes to, from the LEAD, 31 December (UTC)
+
+While these shots are filmed again for the spoon and the nut, these are mended too: numbers 1, 2, 5 and 6 of our message (the bag in 26 and in scene 2, about shot 11; the shadows of the thrown bag and of the nut in 26), and the shadows in the air in 25, 26, 27, 30, 31, 37 and 39. Shot 24 stays as it is. They come to us scene by scene, before and after: we look at those places and at their borders only.
