@@ -18,6 +18,7 @@ import {
   type InRoom,
   type SackState,
 } from "./kitchen/room";
+import { overEachOther } from "./kitchen/over-each-other";
 import { shadowsSeen, type SeenShadow } from "./kitchen/shadows-seen";
 import { createSurfaces } from "./kitchen/surfaces";
 import { once } from "./once";
@@ -61,8 +62,25 @@ export async function createKitchenStage(
     { lens, actors: seen, things = [], dusted = 0 }: Shown,
     since: number,
   ) => [...things, ...actors.stand(seen.map(underDust(dusted)), since, lens)];
+  /** All the pictures the room is laid from, the furthest first. */
+  function laid(shown: Shown, since: number, t: number) {
+    const { lens, evening: lit, actors: _, things: __, ...rest } = shown,
+      { dusted = 0, ...room } = rest,
+      evening = { ...lit, fire: lit.fire * breathes(t) },
+      inRoom = inRoomOf(shown, since);
+    return {
+      ...{ evening, inRoom },
+      pictures: kitchen.surfaces(lens, {
+        ...{ ...room, evening, t, cast: inRoom },
+        dusted: dusted > 0,
+      }),
+    };
+  }
   return {
     actors,
+    /** What lies over what in the picture (kitchen/over-each-other.ts). */
+    overlaps: (shown: Shown, since = 0, t = 0) =>
+      overEachOther(surfaces, shown.lens, laid(shown, since, t).pictures),
     /** Every shadow in the picture, without painting that. */
     shadows(shown: Shown, since = 0): SeenShadow[] {
       const { lens } = shown;
@@ -72,24 +90,13 @@ export async function createKitchenStage(
     },
     /** `since` seconds after the cast last settled, `t` into the shot. */
     picture(shown: Shown, since = 0, t = 0) {
-      const {
-        lens,
-        evening: lit,
-        actors: seen,
-        things: _,
-        dusted = 0,
-        ...room
-      } = shown;
-      const evening = { ...lit, fire: lit.fire * breathes(t) },
+      const { lens, actors: seen } = shown,
         { canvas, c } = newCanvas(FRAME.width, FRAME.height),
-        inRoom = inRoomOf(shown, since);
+        { evening, inRoom, pictures } = laid(shown, since, t);
       surfaces.lay(
         c,
         lens,
-        kitchen.surfaces(lens, {
-          ...{ ...room, evening, t, cast: inRoom },
-          dusted: dusted > 0,
-        }),
+        pictures,
         roomLight(
           evening,
           inRoom.flatMap(({ lights }) => lights),

@@ -101,6 +101,21 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     },
     /** Every shadow in the picture at `t`. */
     shadows: (t: number) => stands(t, stage.shadows).made,
+    /** What lies over what in the picture at `t`. The box at somebody's paws is
+     *  in that one's own picture, over its body. */
+    overlaps(t: number) {
+      const { made, shown } = stands(t, (shown, since) =>
+          stage.overlaps(shown, since, goneBefore + t),
+        ),
+        held = shown.actors.filter(({ box }) => box && !box.onHead);
+      return {
+        ...made,
+        order: [
+          ...made.order,
+          ...held.map(({ id }) => ({ behind: id, before: "box", share: 1 })),
+        ],
+      };
+    },
     /** How everybody stands on the ground at `t`. */
     footing(t: number) {
       const { made, shown } = stands(t, stage.shadows);

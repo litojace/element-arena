@@ -322,6 +322,17 @@ function paintRoomSurfaces(look: KitchenLook) {
   };
 }
 
+/** One of the pictures the room is laid from, and whose it is. */
+export interface Laid extends Surface {
+  of?: string;
+  /** A shadow under it, and not the thing itself. */
+  shades?: boolean;
+}
+const named = (of: string, surfaces: readonly Surface[]): Laid[] =>
+  surfaces.map((it) => ({ ...it, of }));
+const shades = (of: string, surfaces: readonly Surface[]): Laid[] =>
+  surfaces.map((it) => ({ ...it, of, shades: true }));
+
 /** Someone in the kitchen: where its feet are, and its picture there. */
 export interface InRoom {
   /** Its name, for the checks: "voltkit's tail". */
@@ -394,8 +405,8 @@ export async function paintKitchen(look = SWEET) {
     CORNER.map(([x, y]) => ({ x, y, up: 0 }))
       .sort((a, b) => lands(lens, b).far - lands(lens, a).far)
       .flatMap((at) => [
-        shadowUnder(at, 110, 90),
-        standing(lens, goods.sack, at),
+        ...shades("a corner sack", [shadowUnder(at, 110, 90)]),
+        ...named("a corner sack", [standing(lens, goods.sack, at)]),
       ]);
   function shell(lens: Lens, { evening, covers }: KitchenState): Surface[] {
     const beams = LAMPS.flatMap((x) => {
@@ -572,10 +583,13 @@ export async function paintKitchen(look = SWEET) {
         opaque: it.dark ?? 1,
       },
     ];
-  const standsThere = (lens: Lens, it: InRoom) => [
-    ...shadowsOf(lens, it),
-    ...it.surfaces(lens),
-  ];
+  const standsThere = (lens: Lens, it: InRoom): Laid[] => {
+    const of = it.whose ?? "a thing";
+    return [
+      ...shades(of, shadowsOf(lens, it)),
+      ...named(of, it.surfaces(lens)),
+    ];
+  };
   const withSack = (goods: Goods, sack?: SackState): Goods =>
     sack && sack !== "unseen"
       ? {
@@ -590,7 +604,7 @@ export async function paintKitchen(look = SWEET) {
     { cast = [], evening }: Pick<KitchenState, "cast" | "evening">,
     goods: Goods,
     withoutSack: boolean,
-  ): Surface[] {
+  ): Laid[] {
     const stands = (
       what: keyof typeof goods,
       it: { x: number; y: number },
@@ -598,8 +612,12 @@ export async function paintKitchen(look = SWEET) {
     ) => ({
       it,
       draw: () => [
-        shadowUnder({ ...it, up: BENCH.tall }, wide * 1.25, wide * 0.95),
-        standing(lens, goods[what], { ...it, up: BENCH.tall }),
+        ...shades(what, [
+          shadowUnder({ ...it, up: BENCH.tall }, wide * 1.25, wide * 0.95),
+        ]),
+        ...named(what, [
+          standing(lens, goods[what], { ...it, up: BENCH.tall }),
+        ]),
       ],
     });
     const round = (b: Block) => b.wide * CM;
@@ -611,8 +629,10 @@ export async function paintKitchen(look = SWEET) {
       {
         it: CAKE_BOX,
         draw: () => [
-          shadowUnder({ ...CAKE_BOX, up: BENCH.tall }, 66, 62),
-          ...cakeBox(lens),
+          ...shades("cakeBox", [
+            shadowUnder({ ...CAKE_BOX, up: BENCH.tall }, 66, 62),
+          ]),
+          ...named("cakeBox", cakeBox(lens)),
         ],
       },
       ...cast
@@ -641,10 +661,7 @@ export async function paintKitchen(look = SWEET) {
     /** What one of the cast darkens under it. */
     shadowsOf,
     /** Everything and everyone, from back to front. */
-    surfaces: (
-      lens: Lens,
-      { cast = [], ...state }: KitchenState,
-    ): Surface[] => [
+    surfaces: (lens: Lens, { cast = [], ...state }: KitchenState): Laid[] => [
       ...shell(lens, state),
       ...row(lens, state),
       ...oven(lens, state),

@@ -15,16 +15,18 @@ export interface Asks<Told> {
   asks: string;
   /** So many frames in one question. */
   atOnce: number;
+  /** One frame of so many; all of them if not told. */
+  every?: number;
   /** `page` counts the pages that hung before; a frame may come again. */
   each: (frame: number, told: Told, page: number) => void;
 }
 /** Where one page hung a new one goes on, from a little before. */
 export function followFrames<Told>(
   { number, at, lasts }: TimedShot,
-  { module, asks, atOnce, each }: Asks<Told>,
+  { module, asks, atOnce, every = 1, each }: Asks<Told>,
 ) {
   const first = Math.ceil(at * FPS - 1e-6),
-    count = Math.ceil((at + lasts) * FPS - 1e-6) - first;
+    count = Math.ceil((Math.ceil((at + lasts) * FPS - 1e-6) - first) / every);
   let from = 0,
     pages = 0;
   return againIfHung(`shot ${labelOf(number)}`, () =>
@@ -34,7 +36,7 @@ export function followFrames<Told>(
       for (; from < count; from += atOnce) {
         const times = Array.from(
           { length: Math.min(atOnce, count - from) },
-          (_, i) => Math.max(0, secondsOf(first + from + i) - at),
+          (_, i) => Math.max(0, secondsOf(first + (from + i) * every) - at),
         );
         const told = (await inTime(
           tidied(
@@ -54,7 +56,7 @@ export function followFrames<Told>(
           ),
           `frame ${from}`,
         )) as Told[];
-        told.forEach((it, i) => each(from + i, it, own));
+        told.forEach((it, i) => each((from + i) * every, it, own));
       }
     }),
   );
