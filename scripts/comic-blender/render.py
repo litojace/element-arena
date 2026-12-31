@@ -19,6 +19,9 @@ import kit  # noqa: E402
 import model  # noqa: E402
 import numpy as np  # noqa: E402
 
+import cloud_floor  # noqa: E402
+import fog  # noqa: E402
+import fog_brush  # noqa: E402
 from panel_camera import TALL, WIDE  # noqa: E402
 
 
@@ -32,7 +35,9 @@ def main():
     a.add_argument("--window", default="")
     a.add_argument("--camera", default="panel")
     a.add_argument("--quick", action="store_true", help="less grass and no pen passes: a look at the light")
+    a.add_argument("--clouds", choices=("balls", "fog"), default="balls", help="what a sea of cloud is made of")
     o = a.parse_args()
+    cloud_floor.OF_FOG = o.clouds == "fog"
     began = time.time()
     os.makedirs(o.work, exist_ok=True)
     kit.start()
@@ -47,6 +52,12 @@ def main():
     print(f"lit at {time.time() - began:.0f} s", flush=True)
     if not o.quick:
         model.passes(stem)
+    if os.path.exists(fog_brush.path(stem)):
+        os.remove(fog_brush.path(stem))
+    model.engine(o.samples)
+    if fog.alone():
+        np.save(fog_brush.path(stem), model.shot(stem + "-tmp", "RGBA").astype(np.float16))
+        print(f"fog at {time.time() - began:.0f} s", flush=True)
     with open(stem + "-meta.json", "w") as f:
         json.dump(dict(layer=o.layer, place=o.place, window=window, scale=o.scale, back=0.0), f)
     print(f"done in {time.time() - began:.0f} s", flush=True)

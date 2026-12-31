@@ -6,13 +6,17 @@ import math
 from dataclasses import replace
 
 import trailkit  # noqa: F401
+import cloud_floor
+import fog
 import kit
 import numpy as np
+import world_noise as wn
 from cloud_floor import heap
 from heights import palette as P
 from heights_hours import EVENING
 from kinds import CLOUDSEA, THING
 from kit import Shape, hue
+from noise import smooth
 from panel_camera import PanelCamera
 
 AWAY = 40.0
@@ -32,9 +36,37 @@ def funnel(r):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
+def spiral(side, reach):
+    """How high the four arms stand, on a map whose middle is the deep and
+    whose rim lies at 1: heaped where they meet at the rim, streaming thinner
+    the nearer they come to it."""
+    gy, gx = (np.mgrid[0:side, 0:side].astype(np.float32) / side - 0.5) * reach
+    out = np.hypot(gx, gy)
+    along = (np.arctan2(gy, gx) / math.tau - TURNS * (0.95 - out) / 0.77) * ARMS
+    arm = 0.5 + 0.5 * np.cos(math.tau * along)
+    streaks = wn.at(np.mod(along, ARMS), out * 9, 0.30, 97, 3) - 0.5
+    puffs = wn.at(gx, gy, 0.16, 98, 4) - 0.5
+    deep = smooth(0.80, 0.08, out)
+    return (0.34 + 0.50 * arm * (1 - 0.55 * deep) - 0.80 * deep + 0.45 * streaks * (0.4 + deep) + 0.75 * puffs * (1 - 0.7 * deep)
+            - 1.2 * smooth(0.90, 1.06, out)).astype(np.float32)
+
+
+def arms_of_fog(r):
+    long, reach = 0.22 * r, 2.3 * r
+    room, half = fog.Room(long=long, reach=reach / long, tall=0.8), reach / 2
+    image = fog.picture("arms", spiral(1024, 2.3))
+    o = fog.stand("whirl", image, room, (-half, 0, 0, half, 2 * half, 1.3 * long), 420, 0.45, 0.42)
+    o.location, o.rotation_euler = (0, AWAY, VIEW.eye - half), (math.pi / 2, 0, 0)
+
+
 def build(camera, look_only=False):
     r = 450 * AWAY / VIEW.focal
     funnel(r)
+    light = replace(EVENING, sun=((0.30, 0.80, -0.45), 3.0, "#ffd0a0", 0.4))
+    if cloud_floor.OF_FOG:
+        arms_of_fog(r)
+        light.light(0.8)
+        return VIEW
     heaps, rnd = [heap(960 + i, 0.25) for i in range(6)], np.random.default_rng(97)
     for i in range(ARMS * STEPS):
         t = (i // ARMS) / (STEPS - 1)
@@ -43,5 +75,5 @@ def build(camera, look_only=False):
         size = r * (0.150 - 0.112 * t) * rnd.choice((0.5, 0.75, 1.0, 1.3))
         o = kit.stand(heaps[int(rnd.integers(6))], (far * math.cos(turn), AWAY + 0.02 * r, VIEW.eye + far * math.sin(turn)), size, index=CLOUDSEA)
         o.rotation_euler = (math.pi / 2, -turn - math.pi / 2 + 0.25, 0)
-    replace(EVENING, sun=((0.30, 0.80, -0.45), 3.0, "#ffd0a0", 0.4)).light(0.8)
+    light.light(0.8)
     return VIEW
