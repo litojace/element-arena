@@ -226,6 +226,11 @@ window.fetch=async(input,init)=>{
       await page.locator(".fit-room .ui-close").click();
       await page.evaluate(() => {
         (window as any).__clears = 50;
+        // A stored clear is always told to the app ("account-changed" with
+        // no `what`: server.ts, once recordRaid has saved), and only that
+        // makes it drop the copy it kept of the raids when the frame was
+        // saved a moment ago (wearing/account-news.ts).
+        (window as any).__account.news.heard();
         void (window as any).__account.showWardrobe();
       });
       await page.click(`${open} [data-fit-slot=frame]`);
