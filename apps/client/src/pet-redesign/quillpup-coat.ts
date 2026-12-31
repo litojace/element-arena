@@ -105,13 +105,19 @@ export const QUIFF = {
 } as const;
 /**
  * Three locks of quills swept up over the brow, `dx` off the middle; `on` is
- * painted on them, drawn as from the front.
+ * painted on them, drawn as from the front; `paint`, their own color.
  */
-export function quiff(p: BodyPaint, dx: number, k: number, on = "") {
+export function quiff(
+  p: BodyPaint,
+  dx: number,
+  k: number,
+  on = "",
+  paint = url(p, "n-tint"),
+) {
   const x = (n: number) => f(50 + dx + n * k);
   const d = `M${x(-21)} 46.6C${x(-23)} 40.2 ${x(-17)} 34.3 ${x(-10)} 33.2C${x(-9)} 30.1 ${x(-4)} 27.1 ${x(3)} 26.8C${x(1.4)} 28.8 ${x(1.8)} 30.1 ${x(3.4)} 31.3C${x(8)} 29.8 ${x(13)} 30.1 ${x(17)} 32.7C${x(14.6)} 33.7 ${x(14)} 35.0 ${x(14.8)} 36.4C${x(19.6)} 38.2 ${x(22.6)} 41.9 ${x(21)} 46.6C${x(18)} 43.2 ${x(14)} 43.1 ${x(11)} 44.9Q${x(8)} 48.6 ${x(5)} 44.8Q${x(1)} 50.6 ${x(-4)} 44.8Q${x(-8)} 48.8 ${x(-11)} 44.8C${x(-15)} 43.1 ${x(-19)} 43.4 ${x(-21)} 46.6Z`;
   return (
-    fill(d, url(p, "n-tint")) +
+    fill(d, paint) +
     (on &&
       `<clipPath id="${p.id("n-quiff")}"><path d="${d}"/></clipPath><g clip-path="url(#${p.id("n-quiff")})"><g transform="translate(${f(50 + dx - 50 * k)} 0) scale(${k} 1)">${on}</g></g>`) +
     stroke(
