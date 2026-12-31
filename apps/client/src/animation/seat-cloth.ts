@@ -7,6 +7,8 @@
  */
 import { seatedArt, seatsApart } from "../skins/drape";
 import type { Facing } from "./controller";
+import type { CharacterId } from "@arena/shared";
+import { floatOf } from "./champion-sits";
 import { seatedLegArt, type Leg } from "./seated-leg-art";
 import {
   artOrigins,
@@ -24,17 +26,20 @@ export const seatedKey = (key: string) => `${key}~seated`;
 /** Of the champions whose legs aren't two stubs, none has legs to sit on. */
 const OTHER_LEGS = "mystowl|halcyra|shadopus";
 const LEG = new RegExp(
-  `^rig-(?!${OTHER_LEGS})[a-z]+-(up|down|left|right)-(leg[LR])(~[a-z0-9-]+){0,2}$`,
+  `^rig-(?!${OTHER_LEGS})([a-z]+)-(up|down|left|right)-(leg[LR])(~[a-z0-9-]+){0,2}$`,
 );
 /** What a costume has round the hips. */
 const HIPS = /^rig-[a-z]+-left-body/;
 /** A leg's drawing for one who sits, coming out from under a hem or out of
  *  the bare body; nothing for any other part. */
 function seatedLeg(a: RigAsset, underHem: boolean): RigAsset | undefined {
-  const [, dir, leg] = LEG.exec(a.key) ?? [];
+  const [, id, dir, leg] = LEG.exec(a.key) ?? [];
   if (!leg) return undefined;
   const key = seatedKey(a.key),
-    art = seatedLegArt(a, dir as Facing, leg as Leg, underHem);
+    art = seatedLegArt(a, dir as Facing, leg as Leg, {
+      underHem,
+      folded: floatOf(id as CharacterId) > 0,
+    });
   artWidths.set(key, art.width);
   artOrigins.set(key, [art.originX, art.originY]);
   return { ...a, ...art, key };

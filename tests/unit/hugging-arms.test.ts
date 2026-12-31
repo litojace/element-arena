@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import { FIGHTER_IDS } from "@arena/shared";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import {
   huggingAssets,
   huggingKey,
 } from "../../apps/client/src/animation/hugging-arms";
+import { floatOf } from "../../apps/client/src/animation/champion-sits";
+import { seatedAssets } from "../../apps/client/src/animation/seat-cloth";
 import { seatedLegArt } from "../../apps/client/src/animation/seated-leg-art";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -42,7 +45,9 @@ describe("a seated leg", () => {
       const leg = rigAssets("voltkit", null).find(
         ({ key }) => key === `rig-voltkit-${dir}-legL`,
       )!;
-      const art = drawn(seatedLegArt(leg, dir, "legL", false).url);
+      const art = drawn(
+        seatedLegArt(leg, dir, "legL", { underHem: false, folded: false }).url,
+      );
       const blurs = art.match(/<feGaussianBlur stdDeviation="2\.4"\/>/g) ?? [];
       expect(blurs.length).toBeGreaterThan(0);
       expect(
@@ -52,4 +57,24 @@ describe("a seated leg", () => {
       ).toHaveLength(blurs.length);
     },
   );
+});
+
+describe("Auralynx, who meditates", () => {
+  const leg = rigAssets("auralynx", null).find(
+    ({ key }) => key === "rig-auralynx-down-legL",
+  )!;
+  it("floats when it sits; everyone else comes down", () => {
+    for (const id of FIGHTER_IDS)
+      expect(floatOf(id) > 0, id).toBe(id === "auralynx");
+  });
+  it("folds its legs: a shin across, no sole to the reader", () => {
+    const art = (folded: boolean) =>
+      drawn(seatedLegArt(leg, "down", "legL", { underHem: false, folded }).url);
+    expect(art(false)).toContain('id="sole"');
+    expect(art(true)).not.toContain('id="sole"');
+    expect(huggingAssets([leg])).toEqual([]);
+    expect(seatedAssets([leg]).map(({ url }) => drawn(url))).toEqual([
+      art(true),
+    ]);
+  });
 });
