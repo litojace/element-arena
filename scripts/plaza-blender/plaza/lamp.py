@@ -15,7 +15,7 @@ FLAT = 0.65
 
 
 def lamp(_key):
-    on_the_ground(lamp_mesh(), 0.034)
+    on_the_ground(lamp_mesh(), 0.024)
 
 
 def lamp_mesh():

@@ -39,4 +39,4 @@ def bench(_key):
     for i in range(3):
         z = seat + 0.055 + i * 0.066
         s.use(slats[(i + 1) % 3]).box((0, back - 0.030 + (z - seat) * math.tan(lean), z), (2 * HALF, 0.026, 0.053), 0.009, (-lean, 0, 0))
-    on_the_ground(s.mesh(), 0.026)
+    on_the_ground(s.mesh(), 0.042)

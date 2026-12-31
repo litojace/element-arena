@@ -70,7 +70,7 @@ def lawn():
 def hills(woods, r):
     """Two ranges of woods behind the meadow: real trees, paled by the haze."""
     # its distance, the row of its crest, how much that wanders, its trees' px
-    for y0, crest, wander, wide, many in ((30, 74, 16, 44, 300), (52, 132, 34, 26, 700)):
+    for y0, crest, wander, wide, many in ((30, 74, 16, 44, 300), (52, 128, 22, 26, 700)):
         s = kit.Shape(f"hill{y0}")
         top = lambda c: crest + wander * (math.sin(c / 330 + y0) + 0.5 * math.sin(c / 142 + 2 * y0))
         s.use(kit.hue("#4c7f45", second="#6a9a52", rough=1, mottle=0.3, grain=2, worn=0, vary=0))
@@ -78,8 +78,10 @@ def hills(woods, r):
         point = lambda c, u, y: (across(c, y), y, EYE + u * y / FAR)
         s.sheet([[point(c, 10 + (top(c) - 10) * k, y0 + 10 * k) for c in cols] for k in np.linspace(0, 1, 12)])
         kit.stand(s.mesh(), (0, 0, 0), index=GROUND)
-        for _ in range(many):
-            c, k = r.uniform(-60, WIDE + 60), r.uniform(0.15, 1.0)
+        # The crest is wooded without a gap, so no sky shows under its trees.
+        crest_row = [(c + r.uniform(-4, 4), 1.0) for c in np.arange(-60, WIDE + 60, wide * 0.45)]
+        slope = [(r.uniform(-60, WIDE + 60), r.uniform(0.15, 1.0)) for _ in range(many)]
+        for c, k in crest_row + slope:
             y = y0 + 10 * k
             kind = ("pine", "deep", "green")[int(r.integers(3))]
             woods.stand(r, point(c, 10 + (top(c) - 10) * k - wide * 0.35, y), y / FAR, kind, wide * r.uniform(0.7, 1.2) * (0.7 if kind == "pine" else 1))
@@ -105,8 +107,8 @@ def cobbles(r):
     for back, lift, size in ((0.16, 0.05, 0.75), (0.0, -0.02, 1.0)):
         col = -40.0
         while col < WIDE + 40:
-            k = size * r.uniform(0.75, 1.2)
-            kit.stand(kinds[int(r.integers(8))], (across(col, BANK), BANK + back + r.uniform(-0.03, 0.03), lift), k, r.uniform(-0.6, 0.6), index=THING)
+            k = size * r.choice((0.55, 0.75, 0.95, 1.25)) * r.uniform(0.9, 1.1)
+            kit.stand(kinds[int(r.integers(8))], (across(col, BANK), BANK + back + r.uniform(-0.05, 0.05), lift - 0.04 * k), k, r.uniform(0, math.tau), index=THING)
             col += 0.30 * k * FAR / BANK
 
 
