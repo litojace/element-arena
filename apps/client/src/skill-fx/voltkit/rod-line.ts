@@ -8,6 +8,7 @@ import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
 import { INK, currentLine } from "../../fx-bits/current";
 import { liveContact, liveCurrent } from "../../fx-bits/live-current";
+import { litLine } from "../../skill-light/lit";
 import { ROD_TOP } from "./rod";
 
 /**
@@ -61,6 +62,7 @@ export function holdRodLine(scene: Phaser.Scene, line: RodLine) {
       to = { x: held.rod.x, y: held.rod.y - ROD_TOP };
     limp(fx, from, to, held.color, shows * (1 - k));
     current(fx, held, from, to, shows * k);
+    litLine(scene, "lightning-rod", held.color, held, held.rod, shows * k);
   });
 }
 

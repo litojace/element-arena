@@ -35,6 +35,10 @@
  * through them all), and SCALE=1 draws at the screen's own size: many times
  * faster, for looking a kit over rather than showing it.
  *
+ * DUMMY=890,440 stands the dummy elsewhere. LIGHT=calm|rich films skills with
+ * their light (apps/client/src/skill-light). SEED=7 throws the same dice every
+ * run, so two clips show the same fight, spark for spark.
+ *
  * REDESIGN=classic films version 1's champions in place of the game's own
  * (apps/client/src/champion-redesign).
  */
@@ -77,6 +81,11 @@ const WALKS: Record<string, readonly [number, number]> = {
 };
 /** Where the filmed champion starts on the court: START=560,330. */
 const START = (process.env.START ?? "640,470").split(",").map(Number);
+/** Where its dummy stands. */
+const DUMMY = (process.env.DUMMY ?? "940,430").split(",").map(Number);
+/** How strong the light of skills is; none: as the game has it. */
+const LIGHT = process.env.LIGHT;
+const SEED = Number(process.env.SEED) || 0;
 /** The court to film on, by id (COURT=frostbite-lake); the game's own if unset. */
 const COURT = process.env.COURT;
 /** A kit to film in turn: "basic", a skill's index (0–2), "ult", a walk. */
@@ -125,6 +134,23 @@ test("ultimate clips", async ({ browser }) => {
     },
     [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
   );
+  await page.addInitScript(
+    ([light, seed]) => {
+      try {
+        if (light) localStorage.setItem("ea-skill-light", light as string);
+      } catch {}
+      let state = seed as number;
+      if (state)
+        Math.random = () => {
+          // mulberry32
+          state = (state + 0x6d2b79f5) | 0;
+          let t = Math.imul(state ^ (state >>> 15), 1 | state);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    },
+    [LIGHT, SEED] as const,
+  );
   // While `__skipped` is set the page draws nothing: a frame nobody keeps.
   await page.addInitScript(() => {
     for (const type of [WebGLRenderingContext, WebGL2RenderingContext])
@@ -148,7 +174,7 @@ test("ultimate clips", async ({ browser }) => {
   for (const { champion, skin, name } of FILMED) {
     // The arena, driven by the frame steps below rather than a timer.
     await page.evaluate(
-      async ([champion, start, court, ultReady, skin]) => {
+      async ([champion, start, dummyAt, court, ultReady, skin]) => {
         const w = window as any;
         const m = await import("/rooms.ts");
         const a = new m.Arena("PVP123", "duel");
@@ -170,8 +196,7 @@ test("ultimate clips", async ({ browser }) => {
         a.deadline = a.time + 185;
         const [me, dummy] = a.players;
         [me.x, me.y] = start;
-        dummy.x = 940;
-        dummy.y = 430;
+        [dummy.x, dummy.y] = dummyAt;
         // A heal stops at full health, less than the 500 held below: that drop
         // looked like a hit, and its flinch cut Sunbara's ultimate short.
         const heal = a.heal.bind(a);
@@ -234,7 +259,7 @@ test("ultimate clips", async ({ browser }) => {
           w.__push();
         };
       },
-      [champion, START, COURT, ULT_READY, skin] as const,
+      [champion, START, DUMMY, COURT, ULT_READY, skin] as const,
     );
     // The new fighter's art loads (real time: not filmed).
     for (let i = 0; i < 40; i++) {
