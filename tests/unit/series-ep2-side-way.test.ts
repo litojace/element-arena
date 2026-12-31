@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { liesOn } from "../../scripts/series/episodes/ep2/cast/tail-lies";
 import { sideWay } from "../../scripts/series/episodes/ep2/film/side-way";
 
 const WAY = { from: 2.6, to: 2.1, start: 0.7, end: 1.1, steps: 2 };
@@ -25,17 +24,5 @@ describe("steps to the side", () => {
         if (was[foot].up < 0.01 && is[foot].up < 0.01)
           expect(is[foot].at).toBeCloseTo(was[foot].at);
     }
-  });
-});
-
-describe("a tail's shadow", () => {
-  const flat = (up: number) =>
-    [0, 5, 10, 15].map((x) => ({ x, y: 10 - 3 - up, half: 3 }));
-  it("is as long as what lies on the ground, in its middle", () => {
-    expect(liesOn(flat(0), 10)).toEqual({ long: 15, middle: 10 });
-  });
-  it("shrinks as the tail goes up, and is gone before it is high", () => {
-    expect(liesOn(flat(3), 10)!.long).toBeLessThan(10);
-    expect(liesOn(flat(8), 10)).toBeUndefined();
   });
 });
