@@ -327,8 +327,8 @@ function putBurn(
   );
 }
 
-/** Which side of the cloud its `nth` bolt leaves, and how far out. */
-const sideOf = (nth: number) => (nth % 2 ? ROOT : -ROOT);
+/** Which side of the cloud its `nth` bolt leaves: 1 its right. */
+const sideOf = (nth: number) => (nth % 2 ? 1 : -1);
 
 /** One strike: the bolt stands and cools, the flower burns into the floor. */
 function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
@@ -341,7 +341,7 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
     sky = skyAt(scene, storm.y) - 14,
     side = sideOf(nth),
     bolt = forkedBolt(
-      { x: storm.x + side * CLOUD, y: sky },
+      { x: storm.x + side * CLOUD * ROOT, y: sky },
       { x, y },
       fx.lavish ? (last ? 5 : 3) : 1,
       id,
@@ -511,7 +511,7 @@ function zone(g: G, z: Zone, progress: number) {
   if (!storm.fallen.has(z.id)) {
     storm.fallen.set(z.id, false);
     storm.to = { x: z.x, y: z.y };
-    storm.next = sideOf(storm.fallen.size);
+    storm.next = sideOf(storm.fallen.size) * ROOT;
   }
   const life = Math.max(0.01, z.until - (z.born ?? z.until)),
     strikeAt = Math.min(0.99, (z.ability.tickDelay ?? 0.55) / life),
