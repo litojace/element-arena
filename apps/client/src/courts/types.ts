@@ -23,6 +23,11 @@ export type Prepare = Generator<void, Draw, undefined>;
  * same court from the same camera and sun (see arena-courts.ts).
  */
 export interface CourtArt {
+  /**
+   * The pictures its painters draw (a court modeled in Blender,
+   * modeled-court.ts): they must be loaded before any of them runs.
+   */
+  pictures?: readonly string[];
   /** The court's floor (1600 × 900): ground, hazards at rest, block shadows. */
   floor(c: Ctx, layout: CourtLayout): void;
   /** The floor's pure work over frames, when it is big (Prepare). */

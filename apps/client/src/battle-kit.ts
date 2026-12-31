@@ -114,6 +114,8 @@ export {
   courtBlockFrame,
   courtBlocks,
   courtLayoutKey,
+  courtPicturesReady,
+  dropCourtPictures,
   isCourt,
   paintCourtBlock,
   paintCourtFloor,

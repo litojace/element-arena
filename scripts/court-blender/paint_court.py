@@ -1,0 +1,54 @@
+"""Paints over a court's rendered part: the painter's light, haze on what lies
+far off, the thin warm pen, the brush and the paper.
+
+  python paint_court.py <work folder> <part> [name]   ->  <work>/<name or part>.png
+
+The brush, the pen and the paper follow the world, not the picture, so parts
+painted apart meet without a seam. Colors and widths: the court's `air.py`.
+"""
+import importlib
+import json
+import os
+import sys
+
+import courtkit  # noqa: F401
+import numpy as np
+import paint
+from noise import mix, rgb, smooth
+from PIL import Image
+
+import world_noise as wn
+
+F = np.float32
+
+
+class CourtLayer(paint.Layer):
+    """A render read back, whose noise lies on the world's own px."""
+
+    def cloudy(self, units, seed, octaves=4):
+        x0, _, y0, _ = self.meta["window"]
+        h, w = self.shape
+        x = np.arange(w, dtype=F)[None] / self.scale + x0
+        y = np.arange(h, dtype=F)[:, None] / self.scale + y0
+        return wn.at(np.broadcast_to(x, (h, w)), np.broadcast_to(y, (h, w)), units, 9000 + seed, octaves)
+
+    def rows(self):
+        return np.arange(self.shape[0], dtype=F)[:, None] / self.scale + self.meta["window"][2]
+
+    def cols(self):
+        return np.arange(self.shape[1], dtype=F)[None] / self.scale + self.meta["window"][0]
+
+
+def main(work, part, name=""):
+    name = name or part
+    layer = CourtLayer(work, name)
+    look = importlib.import_module(layer.meta["folder"] + ".air")
+    img = paint.light(layer, look.AIR)
+    img, veil = look.air(layer, img)
+    ink = paint.pen(layer, look.AIR.pen) * (1 - np.clip(veil, 0, 0.85))
+    out = np.dstack([paint.finish(layer, look.AIR, img, ink), np.maximum(layer.alpha, ink)])
+    Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(work, name + ".png"))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])

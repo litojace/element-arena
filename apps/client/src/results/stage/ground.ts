@@ -11,6 +11,8 @@ import {
   paintCourtBeyond,
   paintCourtFloor,
   paintCourtStands,
+  dropCourtPictures,
+  whenCourtPicturesReady,
   type CourtId,
 } from "../../arena-courts";
 import {
@@ -64,6 +66,10 @@ function court(id: CourtId): Ground {
     hazards: [],
     shifting: undefined,
   };
+  // A court modeled in Blender is painted from pictures, loaded here behind
+  // the loading screen and let go with the last layer.
+  const loaded = (paint: Paint) =>
+    whenCourtPicturesReady(id, "results court").then(() => paint);
   return {
     x: MIDDLE,
     foot: 0.5,
@@ -72,21 +78,27 @@ function court(id: CourtId): Ground {
         ...FLOOR,
         y: -STANDS - COURT_BEYOND,
         height: COURT_BEYOND,
-        paint: (c) => {
+        paint: loaded((c) => {
           c.translate(0, -STANDS - COURT_BEYOND);
           paintCourtBeyond(c, id);
-        },
+        }),
       },
       {
         ...FLOOR,
         y: -STANDS,
         height: STANDS,
-        paint: (c) => {
+        paint: loaded((c) => {
           c.translate(0, -STANDS);
           paintCourtStands(c, id);
-        },
+        }),
       },
-      { ...FLOOR, paint: (c) => paintCourtFloor(c, id, bare) },
+      {
+        ...FLOOR,
+        paint: loaded((c) => {
+          paintCourtFloor(c, id, bare);
+          dropCourtPictures(id, "results court");
+        }),
+      },
     ],
   };
 }
