@@ -19,6 +19,10 @@ export const SHADOWS_THAT_COME: readonly (QuickMove & { shot: number })[] = [
     why: "is still behind the cake, which hides its feet",
   },
   {
+    ...{ shot: 13, who: "cindrake's tail", from: 0.5, to: 0.6 },
+    why: "is still behind the cake, which hides it",
+  },
+  {
     ...{ shot: 26, who: "bag", from: 0.2, to: 0.3 },
     why: "flies up out of the paws, from within the shadow of its holder",
   },
