@@ -15,7 +15,7 @@ from .ground import on
 from .wind import pebbles
 
 # Where each lies (px), and which way round it is turned.
-SKELETON = (118, 432, 0.15)
+SKELETON = (150, 452, 0.35)
 JAR = (1492, 236, 0.5)
 TUFTS = (1530, 512, 1.15), (1500, 528, 0.8), (560, 858, 0.95), (300, 74, 0.8), (62, 640, 0.95), (1096, 60, 0.8)
 CHIPS = (902, 806), (1138, 498), (640, 176)
@@ -43,13 +43,13 @@ def skull(s):
 
 
 def ribs(s):
-    """The rest of it, further under the sand the further back."""
+    """The rest of it behind, arch after arch, further under the sand the further back."""
     s.use(_bone())
-    for k in range(5):
-        x, r = 0.38 + 0.125 * k, 0.165 - 0.020 * k
+    for k in range(4):
+        y, r = 0.24 + 0.15 * k, 0.185 - 0.022 * k
         for side in (-1, 1):
-            bow = [(x + 0.035 * u, side * r * math.cos(u * 1.35) * 1.25, r * 1.25 * math.sin(u * 1.35) - 0.015 * k) for u in np.linspace(0.0, 1.0, 7)]
-            s.tube(bow, [0.018, 0.019, 0.019, 0.018, 0.016, 0.013, 0.005], 7)
+            bow = [(side * r * math.cos(u), y + 0.03 * u, 1.15 * r * math.sin(u) - 0.02 * k) for u in np.linspace(0.0, 1.38, 9)]
+            s.tube(bow, [0.010, 0.014, 0.017, 0.018, 0.018, 0.017, 0.015, 0.012, 0.007], 7)
 
 
 def jar(s):

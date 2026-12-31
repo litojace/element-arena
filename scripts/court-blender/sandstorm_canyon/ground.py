@@ -90,7 +90,7 @@ def shelf(x, y, layout, up):
     colour = mix(rgb(P.SAND), rgb(P.SAND_LIT), 0.30 * smooth(0.36, 0.64, broad * 0.65 + mid * 0.35))
     warm, cool, high, along = dunes(x, y, layout)
     up = up + high
-    colour = mix(mix(colour, rgb(P.SAND_LIT), warm * 0.85), rgb(P.SAND_SHADE), cool * 0.78)
+    colour = mix(mix(colour, rgb(P.SAND_LIT), warm * 0.85), rgb(P.SAND_SHADE), cool * 0.66)
     # Red dust from the cliffs lies deeper toward the edges, and the sand is banked there.
     edge = np.minimum.reduce([x + 30, 1630 - x, y - 4, 940 - y])
     near = smooth(95, 0, edge + (mid - 0.5) * 80) * smooth(-30, 0, edge)
@@ -100,7 +100,7 @@ def shelf(x, y, layout, up):
     dry = pans(x, y)
     small = ripples(along + (mid - 0.5) * 60 + (fine - 0.5) * 7, 13.5, 0.72)
     here = (0.25 + 0.75 * smooth(0.40, 0.60, noise(x, y, 190, 17))) * (1 - dry) * (1 - 0.6 * cool)
-    colour = colour * (1 + here * (0.048 * smooth(0.55, 0.95, small) - 0.054 * smooth(0.34, 0.0, small)))[..., None]
+    colour = colour * (1 + here * (0.042 * smooth(0.55, 0.95, small) - 0.047 * smooth(0.34, 0.0, small)))[..., None]
     up = up + small * here * 0.35
     return dried(x, y, dry, fine, mid, colour, up)
 

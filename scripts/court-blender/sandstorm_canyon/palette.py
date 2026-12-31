@@ -3,7 +3,7 @@ from dataclasses import replace
 
 from rock import Stone
 
-SAND, SAND_LIT, SAND_DEEP = "#ae8a6d", "#c39d76", "#916a54"
+SAND, SAND_LIT, SAND_DEEP = "#ab8a6f", "#be9b79", "#916a54"
 SAND_SHADE = "#97765f"   # the lee of a dune: cooler, not only darker
 PEBBLE = "#9a6652", "#a87a62", "#8a5a4c"
 # Clay that dried and cracked where water stood.

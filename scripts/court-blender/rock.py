@@ -191,8 +191,8 @@ def topped(x, y, bump, stone, cut, seed):
     # The drift's near edge lies in its own small shade.
     colour = colour * (1 - 0.13 * cut.split * smooth(0.455, 0.485, drift) * smooth(0.515, 0.49, drift))[..., None]
     gap = np.abs(on(0.95, 33, 2) - 0.5)
-    crack = smooth(0.010, 0.003, gap) * smooth(0.46, 0.54, on(0.8, 34, 2)) * (1 - sand)
-    return mix(colour, rgb(stone.crack), 0.62 * cut.split * crack), sand * 0.03 - crack * 0.02
+    crack = smooth(0.007, 0.002, gap) * smooth(0.46, 0.54, on(0.8, 34, 2)) * (1 - sand)
+    return mix(colour, rgb(stone.crack), 0.42 * cut.split * crack), sand * 0.03 - crack * 0.02
 
 
 def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
@@ -222,9 +222,10 @@ def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
     # Where the outline bends, a mark deeper than the bend is wide would fold over.
     d = d / (1 + 2.2 * np.abs(d) * turning(out, s)[None])
     if cut.broken:
-        # Square bites out of the rim: a piece is gone or it isn't.
+        # Square bites out of the rim: a piece is gone or it isn't. Only on
+        # the side toward us: at a block's ends they would leave loose slabs.
         gone = wn.at(((s + seed * 31.7) / 0.42).astype(F)[None], np.zeros((1, len(s)), F), 1.0, stone.seed * 100 + 13, 2)[0]
-        gone = cut.broken * (smooth(0.50, 0.54, gone) * 0.55 + smooth(0.60, 0.64, gone) * 0.45)
+        gone = cut.broken * (smooth(0.50, 0.54, gone) * 0.55 + smooth(0.60, 0.64, gone) * 0.45) * smooth(-0.1, 0.6, -out[:, 1])
         z = z - gone * smooth(hi - 2.6 * cut.broken, hi, z)
     # It narrows toward its middle as a whole: point by point, its corners
     # would fold. However narrow it is, it never closes.
@@ -296,7 +297,7 @@ def arch(name, feet, foot, tall, thick, stone, beds, seed=1, lean=0.0):
     """A natural arch between two feet (px) that stand `foot` px up, its crown
     `tall` px over them; `thick`: units across at a foot and at the crown."""
     (ax, ay), (bx, by) = feet
-    t = np.linspace(0, 1, 120)
+    t = np.linspace(0, 1, 260)
     x, y, _ = place(ax + (bx - ax) * t, ay + (by - ay) * t + lean * np.sin(np.pi * t))
     z = (foot + tall * np.sin(np.pi * t) ** 0.62) / UP - 0.05
     path = np.stack([x, y, z], -1)
@@ -304,13 +305,13 @@ def arch(name, feet, foot, tall, thick, stone, beds, seed=1, lean=0.0):
     way /= np.linalg.norm(way, axis=1)[:, None]
     side = np.array([0, 1.0, 0])
     up = np.cross(way, side)
-    ring = np.linspace(0, math.tau, 72, endpoint=False)
+    ring = np.linspace(0, math.tau, 150, endpoint=False)
     r = np.interp(np.abs(t - 0.5) * 2, (0, 0.55, 1), (thick[1], thick[1] * 1.12, thick[0]))[:, None]
-    n = wn.at((ring[None] * 1.1 + seed * 7).astype(F) * np.ones((len(t), 1), F), (t[:, None] * 9).astype(F) * np.ones((1, 72), F), 1.0, stone.seed * 100 + 21, 4)
+    n = wn.at((ring[None] * 1.1 + seed * 7).astype(F) * np.ones((len(t), 1), F), (t[:, None] * 9).astype(F) * np.ones((1, len(ring)), F), 1.0, stone.seed * 100 + 21, 4)
     c, s = np.cos(ring)[None], np.sin(ring)[None]
     square = (np.abs(c) ** 3 + np.abs(s) ** 3) ** (-1 / 3)
     rr = r * square * (0.80 + 0.45 * n)
     p = path[:, None] + rr[..., None] * (c[..., None] * up[:, None] + s[..., None] * side * 0.9)
-    proud, colour = beds.at(p[..., 2] + (n - 0.5) * 0.06)
+    proud, colour = beds.at(p[..., 2] + (n - 0.5) * 0.03)
     p[..., :2] += (p[..., :2] - path[:, None, :2]) * (proud * 0.10)[..., None]
     return sheet(name, p[..., 0], p[..., 1], p[..., 2], colour * (0.88 + 0.24 * n[..., None]), around=True)
