@@ -108,13 +108,13 @@ export {
   spireSummitFloorId,
 } from "./spire-court-rig";
 export { spireFloorTint } from "./spire-court-art";
+export { spireSheetJobs } from "./courts/modeled-spire";
 export { paintIllustratedRaidFloor } from "./raid-arena-art";
 export { RAID_WORLDS, WORLD, WORLD_DENSITY, paintRaidWorld } from "./world-art";
 export {
   courtBlockFrame,
   courtBlocks,
   courtLayoutKey,
-  paintedFrom,
   isCourt,
   paintCourtBlock,
   paintCourtFloor,
@@ -141,6 +141,7 @@ export {
   paintJobKey,
   worldEdge,
   floorIdOf,
+  groundFrom,
   worldRound,
   waterJob,
 } from "./court-paint/jobs";

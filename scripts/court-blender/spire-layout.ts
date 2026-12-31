@@ -17,12 +17,16 @@ import {
   SPIRE_SEATS,
   SPIRE_ZONES,
 } from "../../packages/shared/src/spire";
-import { SPIRE_RIM, SPIRE_SKY } from "../../apps/client/src/spire-court-frame";
+import {
+  MODELED_SPIRE_RECT,
+  SPIRE_RIM,
+} from "../../apps/client/src/spire-court-frame";
 import { arenaOf, type RaidArenaId } from "./boss-places";
 import { raidSeen } from "./camera-room";
 import {
   COURT,
   coverWindows,
+  shadeWindows,
   windowOf,
   windowRound,
   type ModelLayout,
@@ -30,18 +34,26 @@ import {
   type Window,
 } from "./windows";
 
-export interface SpireLayout extends ModelLayout {
-  zone: number;
-  /** The set of cover, and the zone's floors that use it (none: only a story stage). */
-  layout: SpireCourtLayoutId;
-  floors: number[];
-  /** Which of `cover` are the stairs up; the others are its stones. */
+/** What a zone's pictures are made from: its platform, its sky, and every
+ * stone of its five sets of cover. */
+export interface SpireModel extends ModelLayout {
+  /** Which of `cover` each set puts on the platform. */
+  sets: Record<SpireCourtLayoutId, number[]>;
+  /** Which of `cover` are the stairs up: also modeled lit, for a cleared floor. */
   stairs: number;
   /** The rune ring with the floor's number: nothing stands on it. It lies
    * squashed as the ground does (WORLD_ART.groundY), `r` px each way across. */
   ring: Spot & { r: number };
   /** The platform's coping along each edge, px wide. People walk on it. */
   rim: number;
+}
+/** One of a zone's courts, with all there is to know before a model is begun:
+ * `cover` is its own set, the stairs last. */
+export interface SpireLayout extends Omit<SpireModel, "sets"> {
+  zone: number;
+  /** The set of cover, and the zone's floors that use it (none: only a story stage). */
+  layout: SpireCourtLayoutId;
+  floors: number[];
   /** Where the healing and energy orbs lie. */
   orbs: Spot[];
   raiders: Spot[];
@@ -80,24 +92,66 @@ function echoWindows(name: string, role: Role, elite = false) {
   return sides.map((side) => ({ role: name, at: windowRound(side) }));
 }
 
-/** What render.py builds a zone's court from. */
+/** A set's stones and the stairs. */
+const coverOf = (id: SpireCourtLayoutId): Rect[] => [
+  ...SPIRE_COURT_LAYOUTS[id].blocks,
+  SPIRE_STAIRS,
+];
+const sameFoot = (a: Rect) => (b: Rect) =>
+  a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
+/** A zone among all that can be modeled (models.ts). */
+export const spireModelId = (zone: number) => `spire-zone-${zone}`;
+
+/** What render.py builds a zone from. */
+export function spireModelOf(zone: number): SpireModel {
+  // Stairs first: they stand in every set.
+  const cover = [SPIRE_STAIRS, ...SPIRE_LAYOUT_IDS.flatMap(coverOf)].filter(
+    (foot, i, all) => all.findIndex(sameFoot(foot)) === i,
+  );
+  const stairs = cover.findIndex(sameFoot(SPIRE_STAIRS));
+  const pieces = coverWindows(cover);
+  return {
+    folder: spireModelId(zone).replaceAll("-", "_"),
+    cover,
+    hazards: [],
+    windows: {
+      court: COURT,
+      around: windowOf(MODELED_SPIRE_RECT),
+      ...pieces,
+      ...shadeWindows(cover),
+      [`lit-${stairs}`]: pieces[`cover-${stairs}`],
+    },
+    alone: true,
+    sets: Object.fromEntries(
+      SPIRE_LAYOUT_IDS.map((id) => [
+        id,
+        coverOf(id).map((foot) => cover.findIndex(sameFoot(foot))),
+      ]),
+    ) as Record<SpireCourtLayoutId, number[]>,
+    stairs,
+    ring: SPIRE_RING,
+    rim: SPIRE_RIM,
+  };
+}
+
 export function spireLayoutOf(
   zone: number,
   id: SpireCourtLayoutId,
 ): SpireLayout {
   const { boss } = SPIRE_ZONES[zone],
     { blocks, orbs } = SPIRE_COURT_LAYOUTS[id];
-  const cover: Rect[] = [...blocks, SPIRE_STAIRS];
+  const { sets, windows, ...zoneOf } = spireModelOf(zone);
+  const cover = coverOf(id);
   const floors = floorsIn(zone);
   return {
-    folder: `spire_zone_${zone}`,
+    ...zoneOf,
     cover,
-    hazards: [],
     windows: {
-      court: COURT,
-      dress: COURT,
-      around: windowOf(SPIRE_SKY),
+      court: windows.court,
+      around: windows.around,
       ...coverWindows(cover),
+      ...shadeWindows(cover),
     },
     zone,
     layout: id,
@@ -105,8 +159,6 @@ export function spireLayoutOf(
       .filter((f) => spireCourtLayout(f.floor, f.kind)?.id === id)
       .map((f) => f.floor),
     stairs: blocks.length,
-    ring: SPIRE_RING,
-    rim: SPIRE_RIM,
     orbs: [...(orbs ?? ORB_SPOTS)],
     raiders: Array.from({ length: SPIRE_SEATS }, (_, i) => spireRaiderSpawn(i)),
     echoes: [

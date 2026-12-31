@@ -53,6 +53,13 @@ export const MODELED_SURROUND_RECT = {
   ...SURROUND_RECT,
   y: SURROUND_RECT.y - COURT_SPARE,
 };
+/**
+ * The world round a modeled raid arena: as large as the painted ones
+ * (world-art/kit.ts, WORLD), so the same memory, and 20 px further up for the
+ * same spare room above what the raid camera shows
+ * (tests/unit/court-raid-layout.test.ts).
+ */
+export const MODELED_RAID_RECT = { x: -1000, y: -470, w: 3600, h: 1800 };
 /** Where a court's own pictures lie, all in one column: beyond, stands, floor, apron. */
 const COLUMN = {
   top: -(STANDS + COURT_BEYOND),

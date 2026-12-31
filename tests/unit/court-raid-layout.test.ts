@@ -14,6 +14,7 @@ import { SPIRE_ZONES } from "../../packages/shared/src/spire";
 import { createSpireArena } from "../../apps/server/src/spire";
 import { RAID_BOSS_ARENA } from "../../apps/client/src/raid-arena-art";
 import { WORLD } from "../../apps/client/src/world-art";
+import { MODELED_RAID_RECT } from "../../apps/client/src/court-frame";
 import {
   FIGHTS,
   openRoom,
@@ -24,7 +25,11 @@ import {
   raidLayoutOf,
   type RaidLayout,
 } from "../../scripts/court-blender/raid-layout";
-import { SCREENS, raidSeen } from "../../scripts/court-blender/camera-room";
+import {
+  SCREENS,
+  raidSeen,
+  withSpare,
+} from "../../scripts/court-blender/camera-room";
 import type { Spot, Window } from "../../scripts/court-blender/windows";
 import { RaidCamera } from "../../apps/client/src/raid-camera";
 
@@ -175,17 +180,13 @@ describe.each(RAID_ARENAS)("%s", (arena) => {
 
   it("its pictures lie where the game puts them", () => {
     const { windows, cover } = layout();
-    expect(windows.around).toEqual([
-      WORLD.x,
-      WORLD.x + WORLD.width,
-      WORLD.y,
-      WORLD.y + WORLD.height,
-    ]);
+    const { x, y, w, h } = MODELED_RAID_RECT;
+    expect(windows.around).toEqual([x, x + w, y, y + h]);
     expect(Object.keys(windows)).toEqual([
       "court",
-      "dress",
       "around",
       ...cover.map((_, i) => `cover-${i}`),
+      ...cover.map((_, i) => `shade-${i}`),
     ]);
   });
 });
@@ -216,6 +217,15 @@ it("nothing a raid's camera shows is past what the reader says it sees", () => {
         true,
       );
     }
+  // A modeled one has room to spare above it, for the same memory.
+  const { x, y, w, h } = MODELED_RAID_RECT;
+  expect([w, h]).toEqual([WORLD.width, WORLD.height]);
+  expect(-y).toBeGreaterThanOrEqual(withSpare(-seen[2]));
+  expect([seen[0] >= x, seen[1] <= x + w, seen[3] <= y + h]).toEqual([
+    true,
+    true,
+    true,
+  ]);
   // Today's painted world holds all of it.
   expect(seen[0]).toBeGreaterThanOrEqual(WORLD.x);
   expect(seen[1]).toBeLessThanOrEqual(WORLD.x + WORLD.width);

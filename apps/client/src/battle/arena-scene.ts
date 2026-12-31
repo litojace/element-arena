@@ -513,11 +513,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
     return blocks.ensureBlocks.call(this, id, layout);
   }
-  /** Duels play on the painted courts; raids keep their own floors. */
   /**
-   * The ground a battle in this arena shows: its id (floorArena once on
-   * show), the court it is (a duel court, or the Coliseum under
-   * Grumblecrag's raid) and that court as laid out.
+   * The ground a battle in this arena shows: its id (floorArena once on show),
+   * the court it is (a duel court, or the Coliseum under Grumblecrag's raid;
+   * other raids keep their own floors) and that court as laid out.
    */
   groundOf(
     arena: ArenaId,
@@ -581,7 +580,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       floorId,
       court ? (layout ?? ARENAS[court]) : undefined,
     );
-    const jobs: PaintJob[] = floorJob ? [floorJob] : [];
+    const jobs: PaintJob[] = kit.spireSheetJobs(spire);
+    if (floorJob) jobs.push(floorJob);
     if (world && !this.raidWorld.shows(world)) jobs.push(world);
     if (standsOn && court)
       for (const kind of ["stands", "apron"] as const)
@@ -597,7 +597,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ? kit.waterJob(court, laid, layout ?? ARENAS[court])
         : undefined;
     if (water) jobs.push(water);
-    if (!this.ground.ready(jobs, kit.paintedFrom(court, "battle"))) return;
+    if (!this.ground.ready(jobs, kit.groundFrom(court, spire))) return;
     this.floorArena = id;
     this.spireView = spire;
     this.activeCourt = court;

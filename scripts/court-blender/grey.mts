@@ -84,7 +84,7 @@ const work = process.env.WORK ?? `${tmpdir()}/court-grey-${layout.folder}`;
 mkdirSync(work, { recursive: true });
 writeFileSync(
   `${work}/layout.json`,
-  JSON.stringify({ ...layout, folder: "grey" }),
+  JSON.stringify({ ...layout, folder: "grey", look: true }),
 );
 const python = (script: string, ...args: string[]) =>
   execFileSync(

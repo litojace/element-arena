@@ -29,7 +29,7 @@ python scripts/court-blender/paint_court.py $WORK look
 ## A new court, step by step
 
 One session can make a court alone. These steps are for a duel
-court; "Raid arenas and Spire zones" below says what those have and still need.
+court; "Raid arenas and Spire zones" below says how those differ.
 
 1. **Keep today's court to compare with.** `git worktree add <old> <the commit
 before yours>`, `npm ci` there, copy `scripts/court-blender/look/` and
@@ -117,15 +117,16 @@ court's pictures as they were.
 
 | File                | Its one job                                                        |
 | ------------------- | ------------------------------------------------------------------ |
-| `make.mts`          | layout, renders, painting, cutting, the hash                       |
+| `make.mts`          | layout, renders, painting, cutting, the hash, for any model        |
+| `models.ts`         | every model by its id, its layout, its parts and their sharpness   |
 | `layout.ts`         | a duel court's numbers and each part's window, read from the game  |
-| `raid-layout.ts`    | the same for a raid arena, with its zones and its boss's places    |
-| `spire-layout.ts`   | the same for each court of a Spire zone                            |
+| `raid-layout.ts`    | the same for a raid arena; its zones and its boss's places apart   |
+| `spire-layout.ts`   | the same for a Spire zone, and for each of its courts              |
 | `boss-places.ts`    | where a boss starts and rests, watched in the server's own room    |
 | `camera-room.ts`    | the screens to look at, what a raid's camera shows, the spare room |
 | `windows.ts`        | what every layout has: cover, hazards, the parts' windows          |
-| `grey.mts`, `grey/` | a raid arena or a Spire court as plain grey solids                 |
-| `inputs.ts`         | which scripts a court's pictures are made by, and their hash       |
+| `grey.mts`, `grey/` | any model as plain grey solids                                     |
+| `inputs.ts`         | which scripts a model's pictures are made by, and their hash       |
 | `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
 | `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
 | `rock.py`           | banded stone: blocks, cliffs, arches                               |
@@ -177,21 +178,66 @@ is the boss's raid arena (`summit`).
 
 **What the camera shows.** `seen` is measured with the raid camera itself
 (`camera-room.ts`), a hit's push included: 990 px past each side, 319 above
-and 212 below, on a very wide, low window. Today's pictures against that, and
-against the spare room above (150 px or a quarter):
+and 212 below, on a very wide, low window. With the spare room above (150 px
+or a quarter) a new picture has to reach 469 px up:
 
-| Picture     | Sides | Top | Bottom | Short of                      |
-| ----------- | ----- | --- | ------ | ----------------------------- |
-| Raid world  | 1000  | 450 | 450    | 19 px of the 469 wanted above |
-| Spire's sky | 520   | 340 | 340    | the sides, and 129 px above   |
+| Picture                                   | Sides | Top | Bottom |
+| ----------------------------------------- | ----- | --- | ------ |
+| Raid world painted by code                | 1000  | 450 | 450    |
+| Spire's sky painted by code               | 520   | 340 | 340    |
+| Modeled raid arena (`MODELED_RAID_RECT`)  | 1000  | 470 | 430    |
+| Modeled Spire zone (`MODELED_SPIRE_RECT`) | 1000  | 470 | 340    |
 
-Past the Spire's sky a very wide window shows its plain background color
-today. A new picture should cover both.
+### Making one
 
-**Still to make** before one can be modeled whole: `make.mts`, `cut.py` and
-`inputs.ts` handle duel courts only, and `modeled-court.ts` places a duel
-court's pictures. A model's folder is `raid_<arena>` or `spire_zone_<n>`
-(`folder` in the layout), since `lagoon` alone could be a duel court's name.
+Their ids are `raid-<arena>` and `spire-zone-<n>`, their folders the same with
+`_` (`lagoon` alone could be a duel court's name). `make.mts` takes either:
+
+```bash
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/make.mts spire-zone-1
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/make.mts raid-coliseum --grey
+```
+
+`--grey` puts grey solids in place of the model and takes them the whole way to
+cut pieces, in the work folder only: a check of the pipeline, not art. On a
+4-CPU container the coliseum takes 4 minutes and a Spire zone 7.
+
+A model sees fewer numbers than the design does (`raidModelOf`,
+`spireModelOf`): the cover and the windows, not the zones or the boss's places,
+so a change of balance doesn't ask for new pictures. Read those with `grey.mts`.
+
+What differs from a duel court:
+
+- **Each piece of cover is modeled alone** (`alone` in the layout), since a
+  pillar breaks and a Spire court uses 3 to 5 of its zone's 19 stones. So the
+  floor holds no shade: each piece's own is a picture (`-shade`), laid on the
+  floor under it and taken away with it. There is no `-dress`.
+- **Two looks.** A part `lit-<n>` is piece `n` again with its light on: the
+  Spire's stairs once a floor is cleared. The folder's `court.py` then has
+  `light_up(piece, layout)`. A lamp must not throw light past the footprint.
+- **The surround is one picture** (`-around`), sharp to half a px like today's
+  world. No `-back` or `-front`: nothing stands close round these courts.
+- **The sky is the same on every floor of a zone.** The dusk that falls with
+  the height is a tint on the sky, the stones and the floor alike.
+
+`-cover.json` lists each piece as `{ foot, from, lit?, shade: { at, from } }`:
+its footprint, its place in the cover picture, its lit look, and where its
+shade lies on the floor and in the shade picture.
+
+### Placing one in the client
+
+**A Spire zone:** add a row to `MODELED_ZONES` in
+`apps/client/src/courts/modeled-spire.ts`: its name, its `-cover.json`, four
+plain colors and where the lit stairs glow. A zone without a row is painted by
+code, as all seven are now. The zone's stones, shades and sky become four
+textures, made with the ground behind the loading screen and kept for the whole
+climb: going up paints only the floor's number. Together they hold no more px
+than a painted zone's sky and stones (`modeled-spire.test.ts`), and the results'
+stage draws the same pictures. A story stage on a zone's court gets it too; a
+story court's own look (`story/court/`) stays its own.
+
+**A raid arena** has no place in the client yet: `raid-arena-art.ts` and
+`world-art/` still paint all seven.
 
 ## One scene, cut into pictures
 
@@ -209,6 +255,7 @@ the sun throws the same shadows as the fighters'.
 | `-front`  | below the front edge                               | 2               |
 | `-around` | the wide surround                                  | 0.5             |
 | `-cover`  | each piece of cover, with `-cover.json`            | 2               |
+| `-shade`  | each piece's shade, where cover is modeled alone   | 1               |
 
 `apps/client/src/courts/modeled-court.ts` draws them into the canvases a
 painted court uses, at the same sizes. So the textures a phone holds are the

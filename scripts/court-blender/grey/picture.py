@@ -35,7 +35,7 @@ def main():
         down = r * (GROUND_Y if s.get("flat") else 1)
         d.ellipse((*at(s["x"] - r, s["y"] - down), *at(s["x"] + r, s["y"] + down)), outline=LINES[tone], width=2)
 
-    window(layout["windows"]["dress"], "court")
+    window(layout["windows"]["court"], "court")
     window(layout["seen"], "seen")
     for o in layout["cover"]:
         window((o["x"], o["x"] + o["w"], o["y"], o["y"] + o["h"]), "solid")

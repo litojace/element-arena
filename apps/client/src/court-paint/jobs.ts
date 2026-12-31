@@ -13,6 +13,7 @@ import {
   SURROUND_RECT,
   courtBlockFrame,
   isCourt,
+  paintedFrom,
   paintCourtApron,
   paintCourtBeyond,
   paintCourtBlock,
@@ -22,6 +23,14 @@ import {
   type CourtId,
 } from "../arena-courts";
 import { finish } from "../courts/kit";
+import {
+  paintSheet,
+  sheetDensity,
+  sheetKey,
+  sheetSize,
+  spirePaintedFrom,
+  type SpireSheetJob,
+} from "../courts/modeled-spire";
 import type { Prepare } from "../courts/types";
 import { COURT_ART } from "../courts";
 import {
@@ -92,6 +101,8 @@ export type PaintJob =
       water: CourtWater;
     }
   | { kind: "raid-world"; world: RaidWorldId }
+  /** A Spire zone modeled in Blender: its stones, their shade, its sky. */
+  | SpireSheetJob
   /** Round a story court: a painted picture (story/court/). */
   | { kind: "story-world"; court: StoryCourtId };
 /** The painted world round a court, out to WORLD's edges. */
@@ -132,6 +143,21 @@ export function worldRound(on: ShownGround): WorldJob | undefined {
     ? { kind: "raid-world", world: arena }
     : undefined;
 }
+/** The pictures the battle's ground is painted from, where its court or its
+ * Spire zone is modeled in Blender (GroundTextures.ready): both, on a boss
+ * floor. */
+export function groundFrom(court?: CourtId, spire?: SpireCourtView) {
+  const all = [
+    paintedFrom(court, "battle"),
+    spirePaintedFrom(spire, "battle"),
+  ].filter((from) => !!from);
+  if (!all.length) return undefined;
+  return {
+    // Every one is asked for at once, whichever is here first.
+    here: () => all.map((from) => from.here()).every(Boolean),
+    drop: () => all.forEach((from) => from.drop()),
+  };
+}
 /** The colour a world ends in: the camera's background past it. */
 export const worldEdge = (job: WorldJob) =>
   job.kind === "raid-world"
@@ -166,6 +192,8 @@ export function paintJobKey(job: PaintJob) {
       return `court-water-${job.layoutKey}`;
     case "raid-world":
       return `raid-world-${job.world}`;
+    case "spire-sheet":
+      return sheetKey(job);
     case "story-world":
       return `story-world-${job.court}`;
     case "block":
@@ -188,6 +216,8 @@ export function paintJobDensity(job: PaintJob) {
       return SURROUND_DENSITY;
     case "raid-world":
       return WORLD_DENSITY;
+    case "spire-sheet":
+      return sheetDensity(job);
     case "story-world":
       return STORY_COURTS[job.court].worldDensity;
   }
@@ -212,6 +242,8 @@ export function paintJobSize(job: PaintJob) {
       };
     case "water":
       return waterPictureSize(job.water);
+    case "spire-sheet":
+      return sheetSize(job);
     case "raid-world":
     case "story-world":
       return {
@@ -270,7 +302,8 @@ export function* paintJobStages(
   const d = paintJobDensity(job);
   if (job.kind === "raid-world" || job.kind === "story-world")
     ctx.setTransform(d, 0, 0, d, -WORLD.x * d, -WORLD.y * d);
-  else ctx.scale(d, d);
+  // A sheet sets each piece at its own place and scale (paintSpireAtlas).
+  else if (job.kind !== "spire-sheet") ctx.scale(d, d);
   draw(ctx);
 }
 
@@ -279,6 +312,8 @@ function* prepareJob(job: PaintJob): Prepare {
   switch (job.kind) {
     case "raid-world":
       return (c) => paintRaidWorld(c, job.world, "all");
+    case "spire-sheet":
+      return (c) => paintSheet(c, job);
     case "story-world": {
       const { world, edge } = STORY_COURTS[job.court];
       const { x, y, width: w, height: h } = WORLD;

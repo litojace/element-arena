@@ -10,3 +10,10 @@ export const SPIRE_RIM = 26;
 export const SPIRE_SKY = { x: -520, y: -340, w: 2640, h: 1580 };
 /** Sky pixels per world px: soft, so small (it never follows the device scale). */
 export const SPIRE_SKY_K = 0.42;
+/**
+ * The world round a zone modeled in Blender: past anything the raid camera
+ * shows (990 px each side on a very wide, low window, 319 above), with the
+ * spare room above that a modeled court has (COURT_SPARE;
+ * tests/unit/court-spire-layout.test.ts).
+ */
+export const MODELED_SPIRE_RECT = { x: -1000, y: -470, w: 3600, h: 1710 };

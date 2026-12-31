@@ -29,8 +29,15 @@ import {
   spireCloudTop,
   spireZoneTheme,
 } from "../../spire-court-art";
-import { SPIRE_SKY } from "../../spire-court-frame";
+import { MODELED_SPIRE_RECT, SPIRE_SKY } from "../../spire-court-frame";
 import { spireCourtView } from "../../spire-court-rig";
+import {
+  MODELED_ZONES,
+  paintModeledFloor,
+  paintModeledSky,
+  spirePaintedFrom,
+  type ModeledZone,
+} from "../../courts/modeled-spire";
 import { WORLD, paintRaidWorld } from "../../world-art";
 import { farTowers } from "./towers/far-towers";
 import { HAZE_BOX, paintHaze } from "./towers/haze";
@@ -122,6 +129,8 @@ const raid = (id: IllustratedRaidFloor): Ground => ({
 const CLOUDS_AT = -110,
   RAISED_MOST = 880;
 function spire(zone: number, floor: number): Ground {
+  const modeled = MODELED_ZONES[zone];
+  if (modeled) return modeledSpire(zone, modeled);
   const theme = spireZoneTheme(zone),
     { x, y, w, h } = SPIRE_SKY,
     raised = Math.min(RAISED_MOST, spireCloudTop(theme, floor) - CLOUDS_AT);
@@ -170,6 +179,31 @@ function spire(zone: number, floor: number): Ground {
         y: -SPIRE_PARAPET_RISE,
         height: SPIRE_PARAPET_RISE + 20,
         paint: (c) => paintSpireParapet(c, theme, floor),
+      },
+    ],
+  };
+}
+
+/** A zone modeled in Blender: its pictures are loaded here behind the loading
+ * screen and let go with the last layer, as a modeled court's are. */
+function modeledSpire(id: number, zone: ModeledZone): Ground {
+  const from = spirePaintedFrom({ zone: id, kind: "wave" }, "results Spire")!;
+  const loaded = (paint: Paint) => from.whenHere().then(() => paint);
+  const { x, y, w, h } = MODELED_SPIRE_RECT;
+  return {
+    x: MIDDLE,
+    foot: 0.55,
+    layers: [
+      {
+        ...{ x, y, width: w, height: h },
+        paint: loaded((c) => paintModeledSky(c, zone)),
+      },
+      {
+        ...FLOOR,
+        paint: loaded((c) => {
+          paintModeledFloor(c, zone);
+          from.drop();
+        }),
       },
     ],
   };

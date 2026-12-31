@@ -14,11 +14,16 @@ import {
 import { createSpireArena } from "../../apps/server/src/spire";
 import { RAID_BOSS_ARENA } from "../../apps/client/src/raid-arena-art";
 import { spireFloorPieces } from "../../apps/client/src/spire-court-art";
-import { SPIRE_RIM, SPIRE_SKY } from "../../apps/client/src/spire-court-frame";
+import {
+  MODELED_SPIRE_RECT,
+  SPIRE_RIM,
+} from "../../apps/client/src/spire-court-frame";
+import { withSpare } from "../../scripts/court-blender/camera-room";
 import {
   SPIRE_LAYOUT_IDS,
   SPIRE_ZONE_IDS,
   spireLayoutOf,
+  spireModelOf,
 } from "../../scripts/court-blender/spire-layout";
 import type { Spot, Window } from "../../scripts/court-blender/windows";
 
@@ -100,12 +105,30 @@ describe.each(SPIRE_ZONE_IDS)("zone %i", (zone) => {
           ),
         ).toBe(false);
       expect(court.rim).toBe(SPIRE_RIM);
-      const { x, y, w, h } = SPIRE_SKY;
+      const { x, y, w, h } = MODELED_SPIRE_RECT;
       expect(court.windows.around).toEqual([x, x + w, y, y + h]);
-      // The camera never looks over or under the sky's picture.
-      expect(court.seen[2]).toBeGreaterThanOrEqual(y);
-      expect(court.seen[3]).toBeLessThanOrEqual(y + h);
+      // The camera never looks past the sky's picture, on any screen, and
+      // there is room to spare above.
+      const [left, right, top, bottom] = court.seen;
+      expect(-y).toBeGreaterThanOrEqual(withSpare(-top));
+      expect(x).toBeLessThanOrEqual(left);
+      expect(x + w).toBeGreaterThanOrEqual(right);
+      expect(y + h).toBeGreaterThanOrEqual(bottom);
     }
+  });
+
+  it("is modeled once, every court's stones in it", () => {
+    const model = spireModelOf(zone);
+    const feet = model.cover.map((o) => JSON.stringify(o));
+    expect(new Set(feet).size).toBe(feet.length);
+    expect(model.cover[model.stairs]).toEqual(SPIRE_STAIRS);
+    for (const court of courts)
+      expect(model.sets[court.layout].map((i) => model.cover[i])).toEqual(
+        court.cover,
+      );
+    expect(model.windows[`lit-${model.stairs}`]).toEqual(
+      model.windows[`cover-${model.stairs}`],
+    );
   });
 
   it("draws its stones today on the same footprints", () => {

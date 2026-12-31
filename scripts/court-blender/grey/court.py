@@ -1,6 +1,7 @@
 """Any court as plain grey solids: its cover on the footprints, its marks as
 flat discs, a pillar for each one who stands on it. No art: a look at a layout
-before its model is begun (grey.mts)."""
+before its model is begun (grey.mts), and a stand-in for a model to try the
+scripts with (make.mts --grey)."""
 import bpy
 import courtkit  # noqa: F401
 import kit
@@ -12,14 +13,14 @@ from game_view import GROUND_Y, place
 
 LIGHT = Light(sun_colour="#ffffff", sky_colour="#ffffff", front_colour="#ffffff")
 COURT, OUTSIDE = 0.50, 0.30
-STONE, MARK, BOSS, RAIDER, FOE = "#d8d8d8", "#6f6f6f", "#2e2e2e", "#f4f4f4", "#8c8c8c"
+STONE, LIT, MARK, BOSS, RAIDER, FOE = "#d8d8d8", "#fff0b0", "#6f6f6f", "#2e2e2e", "#f4f4f4", "#8c8c8c"
 # How high a block of cover stands (px), or as high as its footprint is deep allows.
 TALL = 46
 
 
 def lie(x, y, layout, dressed):
     """Level ground, darker outside the court, its board of tiles if it has one."""
-    x0, x1, y0, y1 = layout["windows"]["dress"]
+    x0, x1, y0, y1 = layout["windows"].get("dress", layout["windows"]["court"])
     on = (x >= x0) & (x <= x1) & (y >= y0) & (y <= y1)
     tone = np.where(on, COURT, OUTSIDE)
     board = layout.get("board")
@@ -38,7 +39,7 @@ def block(name, foot):
     (a, far, _), (b, near, top) = place(x, y + up), place(x + w, y + h, up)
     s = kit.Shape(name).use(kit.hue(STONE, vary=0))
     s.box(((a + b) / 2, (near + far) / 2, top / 2), (b - a, far - near, top), 0.0)
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    return kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
 def turned(name, spot, profile, tone, close=True):
@@ -60,8 +61,10 @@ def mark(name, spot):
 
 
 def stand_round(layout, part):
-    for i, foot in enumerate(layout["cover"]):
-        block(f"cover-{i}", foot)
+    """Nothing, but in a look at a layout (grey.mts): all that is known of it."""
+    if not layout.get("look"):
+        return
+    cover(layout)
     for i, spot in enumerate(layout["marks"]):
         mark(f"mark-{i}", spot)
     for kind, tone, up in (("boss", BOSS, 120), ("raiders", RAIDER, 62), ("foes", FOE, 62)):
@@ -72,5 +75,9 @@ def stand_round(layout, part):
 
 
 def cover(layout):
-    """Nothing here is cut out: every block is in the one picture."""
-    return []
+    return [block(f"cover-{i}", foot) for i, foot in enumerate(layout["cover"])]
+
+
+def light_up(piece, layout):
+    """A piece with its light on (a Spire zone's stairs)."""
+    piece.data.materials[0] = kit.hue(LIT, vary=0)

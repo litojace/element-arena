@@ -17,7 +17,7 @@ import {
   TIDEWYRM,
   type RaidBossId,
 } from "../../packages/shared/src/raid";
-import { WORLD } from "../../apps/client/src/world-art/kit";
+import { MODELED_RAID_RECT } from "../../apps/client/src/court-frame";
 import {
   FIGHTS,
   arenaOf,
@@ -32,6 +32,7 @@ import { raidSeen } from "./camera-room";
 import {
   COURT,
   coverWindows,
+  shadeWindows,
   windowOf,
   type ModelLayout,
   type Spot,
@@ -53,10 +54,15 @@ export interface FloorZone extends Spot {
 export interface RaidFight extends BossPlaces {
   zones: FloorZone[];
 }
-export interface RaidLayout extends ModelLayout {
-  boss: RaidBossId;
+/** What an arena's pictures are made from: none of what a boss's numbers
+ * alone would change, or a balance change would ask for new pictures. */
+export interface RaidModel extends ModelLayout {
   /** The floor as a board of equal tiles, where a rule reads it as one. */
   board?: { cols: number; rows: number };
+}
+/** All there is to know of an arena before its model is begun. */
+export interface RaidLayout extends RaidModel {
+  boss: RaidBossId;
   fights: Record<Fight, RaidFight>;
   raiders: Spot[];
   /** The world the camera shows at most (camera-room.ts). */
@@ -153,27 +159,39 @@ const wallsOf = (boss: RaidBossId): Rect[] =>
     .courtWalls()
     .map(({ x, y, w, h }) => ({ x, y, w, h }));
 
+/** An arena among all that can be modeled (models.ts). Not its bare id: the
+ * duel courts have those. */
+export const raidModelId = (arena: RaidArenaId) =>
+  `raid-${arena.replace(/^raid-/, "")}`;
+
 /** What render.py builds a raid arena from. */
-export function raidLayoutOf(arena: RaidArenaId): RaidLayout {
+export function raidModelOf(arena: RaidArenaId): RaidModel {
   const boss = BOSS_OF[arena],
     cover = wallsOf(boss);
+  return {
+    folder: raidModelId(arena).replaceAll("-", "_"),
+    cover,
+    hazards: [],
+    windows: {
+      court: COURT,
+      around: windowOf(MODELED_RAID_RECT),
+      ...coverWindows(cover),
+      ...shadeWindows(cover),
+    },
+    ...(cover.length && { alone: true }),
+    ...(boss === "gloomshade" && { board: boardOf(GLOOMSHADE.hands) }),
+  };
+}
+
+export function raidLayoutOf(arena: RaidArenaId): RaidLayout {
+  const boss = BOSS_OF[arena];
   const fight = (kind: Fight): RaidFight => ({
     zones: ZONES[boss][kind],
     ...bossPlaces(boss, kind),
   });
   return {
-    // Not the arena's bare id: the duel courts' folders have those.
-    folder: `raid_${arena.replace(/^raid-/, "").replaceAll("-", "_")}`,
-    cover,
-    hazards: [],
-    windows: {
-      court: COURT,
-      dress: COURT,
-      around: windowOf({ ...WORLD, w: WORLD.width, h: WORLD.height }),
-      ...coverWindows(cover),
-    },
+    ...raidModelOf(arena),
     boss,
-    board: boss === "gloomshade" ? boardOf(GLOOMSHADE.hands) : undefined,
     fights: Object.fromEntries(FIGHTS.map((f) => [f, fight(f)])) as Record<
       Fight,
       RaidFight

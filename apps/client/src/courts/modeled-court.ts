@@ -39,8 +39,16 @@ function pieceFor(cover: ModeledCover, foot: Rect) {
   return cover.reduce((a, b) => (apart(b) < apart(a) ? b : a));
 }
 
+/** A piece's picture: its footprint and the room round it. */
+export const pieceRect = ({ x, y, w, h }: Rect): Rect => ({
+  x: x - BLOCK_PAD,
+  y: y - BLOCK_PAD,
+  w: w + 2 * BLOCK_PAD,
+  h: h + 2 * BLOCK_PAD,
+});
+
 /** Cover without its picture: still there to see, on its whole footprint. */
-function plainBlock(c: Ctx, foot: Rect, plain: PlainCourt) {
+export function plainBlock(c: Ctx, foot: Rect, plain: PlainCourt) {
   c.fillStyle = plain.cover;
   c.strokeStyle = plain.coverEdge;
   c.lineWidth = 3;
@@ -85,13 +93,9 @@ export function modeledCourt(
       if (layout.obstacles.length) draw(c, "dress", FLOOR);
     },
     block(c, foot) {
-      const to = {
-        x: foot.x - BLOCK_PAD,
-        y: foot.y - BLOCK_PAD,
-        w: foot.w + 2 * BLOCK_PAD,
-        h: foot.h + 2 * BLOCK_PAD,
-      };
-      const drawn = draw(c, "cover", to, { from: pieceFor(cover, foot).from });
+      const drawn = draw(c, "cover", pieceRect(foot), {
+        from: pieceFor(cover, foot).from,
+      });
       if (!drawn) plainBlock(c, foot, plain);
     },
     stands: (c) => back(c, STANDS),

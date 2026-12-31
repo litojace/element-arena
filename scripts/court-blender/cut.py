@@ -1,12 +1,16 @@
-"""Cuts a court's painted parts into the pictures the game draws.
+"""Cuts a model's painted parts into the pictures the game draws.
 
-  python cut.py <work folder> <painted folder> <court id>
+  python cut.py <work folder> <painted folder> <model id>
 
   <id>-floor   the bare floor, on its own for the results' stage
   <id>-dress   what the match adds to it: loose sand, the shade of the cover
   <id>-back    what stands past its back wall     <id>-front  below its front edge
   <id>-around  the wide surround                  <id>-cover  the cover, side by side
-  <id>-cover.json  where each piece lies in that picture
+  <id>-shade   where pieces come and go: each one's shade, side by side
+  <id>-cover.json  where each piece lies in those pictures
+
+A layout has the parts it needs (render.py): only a duel court has a match's
+own floor, walls and stands; a raid arena may have no cover at all.
 
 Each is as sharp as a phone or a desktop shows it, which for the calm ground
 is less than what it was painted at.
@@ -22,7 +26,7 @@ from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
 # Picture px to a game px, and the WebP quality.
-SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90))
+SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90), shade=(1.0, 84))
 CRISP = ImageFilter.UnsharpMask(radius=1.0, percent=70, threshold=0)  # what making it smaller took
 SPILL = 1.5  # px of the game a piece's ink may reach past its footprint
 APART = 4  # px between two pieces of cover in their picture
@@ -66,49 +70,128 @@ def keep_in(piece, foot, sharp, name):
         raise SystemExit(f"{name} is drawn more than {SPILL} px outside its footprint {foot}: {over}")
 
 
-def main(work, out, court):
+def shade_of(bare, shaded, scale):
+    """The shade a piece throws, as one ink of its own, thicker and thinner:
+    laid over the bare floor it gives the shaded one."""
+    # The grain of two renders differs, the shade is soft: compare them blurred.
+    a, b = (nd.gaussian_filter(np.asarray(i.convert("RGB"), np.float32) / 255, (1.5 * scale, 1.5 * scale, 0)) for i in (bare, shaded))
+    gone = np.clip(a - b, 0, 1)
+    dark = gone.max(-1) > 0.05
+    if not dark.any():
+        raise SystemExit("a piece of cover throws no shade on the floor")
+    # The most ink any color asks for, and the color that ink then has.
+    thick = (gone / np.maximum(a, 0.02)).max(-1)[dark]
+    ink = np.clip(((b - a)[dark] / thick[:, None] + a[dark]), 0, 1).mean(0)
+    way = a - ink
+    alpha = np.clip((gone * way).sum(-1) / np.maximum((way * way).sum(-1), 1e-4), 0, 1)
+    alpha = np.clip((alpha - 0.02) / 0.98, 0, 1)
+    out = np.dstack([np.broadcast_to(ink, a.shape), alpha])
+    return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
+
+
+def not_cut(shade, floor_window, name):
+    """A shade that ends at its picture's edge would end in a straight line on
+    the floor; only the court's own edge may end it."""
+    alpha = np.asarray(shade)[..., 3]
+    x0, x1, y0, y1 = floor_window
+    edges = dict(left=(x0 > 0, alpha[:, 0]), right=(x1 < 1600, alpha[:, -1]), top=(y0 > 0, alpha[0]), bottom=(y1 < 900, alpha[-1]))
+    for side, (inside, edge) in edges.items():
+        if inside and edge.max() > 12:
+            raise SystemExit(f"{name} is cut off at its {side}: {edge.max()} of 255 there (shadeWindows in windows.ts)")
+
+
+def side_by_side(images):
+    """Pictures in one row, and where each lies in it."""
+    places, x = [], 0
+    for image in images:
+        places.append(dict(x=x, y=0, w=image.width, h=image.height))
+        x += image.width + APART
+    sheet = Image.new("RGBA", (x - APART, max(i.height for i in images)))
+    for image, place in zip(images, places):
+        sheet.paste(image, (place["x"], 0))
+    return sheet, places
+
+
+class Cutter:
+    def __init__(self, work, out, model):
+        self.work, self.out, self.model, self.total = work, out, model, 0
+
+    def save(self, part, image, wide):
+        sharp, quality = SHARP[part]
+        size = round(wide * sharp), round(image.height * wide * sharp / image.width)
+        path = os.path.join(self.out, f"{self.model}-{part}.webp")
+        if part not in ("dress", "cover", "shade"):
+            image = image.convert("RGB")
+        image.resize(size, Image.LANCZOS).filter(CRISP).save(path, quality=quality, method=6, alpha_quality=90)
+        self.total += os.path.getsize(path)
+        print(f"{self.model}-{part}.webp  {size[0]}x{size[1]}  {os.path.getsize(path) / 1024:.0f} KB")
+
+    def floor(self, has_dress):
+        """The floor, what lies past its two long edges, and a match's own."""
+        whole, at, scale = read(self.work, "court")
+        x0, x1, top, bottom = at
+        floor = window(whole, at, scale, x0, x1, 0, 900)
+        self.save("floor", floor, x1 - x0)
+        if top < 0:
+            self.save("back", window(whole, at, scale, x0, x1, top, 0), x1 - x0)
+        if bottom > 900:
+            self.save("front", window(whole, at, scale, x0, x1, 900, bottom), x1 - x0)
+        if has_dress:
+            self.save("dress", added(floor, read(self.work, "dress")[0].resize(floor.size, Image.LANCZOS)), x1 - x0)
+
+    def around(self):
+        around, at, _ = read(self.work, "around")
+        self.save("around", around, at[1] - at[0])
+
+    def piece(self, part, foot):
+        image, at, _ = read(self.work, part)
+        sharp = SHARP["cover"][0]
+        piece = image.resize((round((at[1] - at[0]) * sharp), round((at[3] - at[2]) * sharp)), Image.LANCZOS)
+        keep_in(piece, foot, sharp, part)
+        return piece
+
+    def shade(self, part):
+        """One piece's shade, and where on the floor it lies."""
+        shaded, at, scale = read(self.work, part)
+        whole, floor_at, floor_scale = read(self.work, "court")
+        if scale != floor_scale:
+            raise SystemExit(f"{part} is painted at {scale}, the floor at {floor_scale}: they can't be compared")
+        x0, x1, y0, y1 = at
+        shade = shade_of(window(whole, floor_at, floor_scale, x0, x1, y0, y1), shaded, scale)
+        not_cut(shade, at, part)
+        sharp = SHARP["shade"][0]
+        return shade.resize((round((x1 - x0) * sharp), round((y1 - y0) * sharp)), Image.LANCZOS), dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0)
+
+    def cover(self, feet, parts):
+        """Every piece in one picture; its lit look and its shade where it has them."""
+        places = [dict(foot=foot) for foot in feet]
+        looks = [("from", f"cover-{i}", i) for i in range(len(feet))]
+        looks += [("lit", part, int(part.partition("-")[2])) for part in parts if part.startswith("lit-")]
+        sheet, at = side_by_side([self.piece(part, feet[i]) for _, part, i in looks])
+        for (look, _, i), place in zip(looks, at):
+            places[i][look] = place
+        self.save("cover", sheet, sheet.width / SHARP["cover"][0])
+        if "shade-0" in parts:
+            shades = [self.shade(f"shade-{i}") for i in range(len(feet))]
+            sheet, at = side_by_side([image for image, _ in shades])
+            for place, (_, lies), where in zip(places, shades, at):
+                place["shade"] = {"at": lies, "from": where}
+            self.save("shade", sheet, sheet.width / SHARP["shade"][0])
+        with open(os.path.join(self.out, f"{self.model}-cover.json"), "w") as f:
+            json.dump(places, f, indent=2)
+            f.write("\n")
+
+
+def main(work, out, model):
     with open(os.path.join(work, "layout.json")) as f:
         layout = json.load(f)
     os.makedirs(out, exist_ok=True)
-    total = 0
-
-    def save(part, image, wide):
-        nonlocal total
-        sharp, quality = SHARP[part]
-        size = round(wide * sharp), round(image.height * wide * sharp / image.width)
-        path = os.path.join(out, f"{court}-{part}.webp")
-        if part not in ("dress", "cover"):
-            image = image.convert("RGB")
-        image.resize(size, Image.LANCZOS).filter(CRISP).save(path, quality=quality, method=6, alpha_quality=90)
-        total += os.path.getsize(path)
-        print(f"{court}-{part}.webp  {size[0]}x{size[1]}  {os.path.getsize(path) / 1024:.0f} KB")
-
-    whole, at, scale = read(work, "court")
-    x0, x1, top, bottom = at
-    floor = window(whole, at, scale, x0, x1, 0, 900)
-    save("floor", floor, x1 - x0)
-    save("back", window(whole, at, scale, x0, x1, top, 0), x1 - x0)
-    save("front", window(whole, at, scale, x0, x1, 900, bottom), x1 - x0)
-    save("dress", added(floor, read(work, "dress")[0].resize(floor.size, Image.LANCZOS)), x1 - x0)
-    around, at, _ = read(work, "around")
-    save("around", around, at[1] - at[0])
-
-    sharp, pieces, places, x = SHARP["cover"][0], [], [], 0
-    for i, foot in enumerate(layout["cover"]):
-        image, at, _ = read(work, f"cover-{i}")
-        size = round((at[1] - at[0]) * sharp), round((at[3] - at[2]) * sharp)
-        pieces.append(image.resize(size, Image.LANCZOS))
-        keep_in(pieces[-1], foot, sharp, f"cover-{i}")
-        places.append(dict(foot=foot, **{"from": dict(x=x, y=0, w=size[0], h=size[1])}))
-        x += size[0] + APART
-    sheet = Image.new("RGBA", (x - APART, max(p.height for p in pieces)))
-    for piece, place in zip(pieces, places):
-        sheet.paste(piece, (place["from"]["x"], 0))
-    save("cover", sheet, sheet.width / sharp)
-    with open(os.path.join(out, f"{court}-cover.json"), "w") as f:
-        json.dump(places, f, indent=2)
-        f.write("\n")
-    print(f"{court}: {total / 1024:.0f} KB in all")
+    parts, cutter = layout["windows"], Cutter(work, out, model)
+    cutter.floor("dress" in parts)
+    cutter.around()
+    if layout["cover"]:
+        cutter.cover(layout["cover"], parts)
+    print(f"{model}: {cutter.total / 1024:.0f} KB in all")
 
 
 if __name__ == "__main__":

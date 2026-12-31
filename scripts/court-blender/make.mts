@@ -1,8 +1,12 @@
-// Make a duel court's pictures: its layout as numbers, each part modeled and
-// lit in Blender, painted over, and cut into the pictures the game draws
-// (docs/modeled-courts.md).
+// Make the pictures of a duel court, a raid arena or a Spire zone (models.ts):
+// its layout as numbers, each part modeled and lit in Blender, painted over,
+// and cut into the pictures the game draws (docs/modeled-courts.md).
 //
 //   PYTHON=<venv>/bin/python npx tsx scripts/court-blender/make.mts sandstorm-canyon
+//   PYTHON=<venv>/bin/python npx tsx scripts/court-blender/make.mts raid-lagoon --grey
+//
+// --grey makes them of plain grey solids, into <work>/pictures: the whole way
+// from a layout to pictures, before there is a model.
 //
 // The Python needs `bpy numpy scipy pillow opencv-python-headless` (Python
 // 3.13, the one bpy 5.3 is built for). A part the work folder (WORK, or one in
@@ -20,13 +24,19 @@ import {
   modelHash,
   renderHash,
 } from "./inputs";
-import { layoutOf, partsOf } from "./layout";
+import { greyOf, modelOf, partsOf } from "./models";
 
-const [court] = process.argv.slice(2);
-if (!court || !isModeled(court))
-  throw new Error(`make.mts <court>: no model for "${court}"`);
-const work = process.env.WORK ?? `${tmpdir()}/court-blender-${court}`;
-const hash = modelHash(court);
+const [id, how] = process.argv.slice(2);
+const grey = how === "--grey";
+if (!id || (how && !grey))
+  throw new Error(`make.mts <model> [--grey]: not "${process.argv.slice(2)}"`);
+const model = grey ? greyOf(modelOf(id)) : modelOf(id);
+if (!grey && !isModeled(id))
+  throw new Error(`make.mts: no scripts/court-blender folder for "${id}"`);
+const work =
+  process.env.WORK ?? `${tmpdir()}/court-blender-${id}${grey ? "-grey" : ""}`;
+const pictures = grey ? `${work}/pictures/` : PAINTED_DIR;
+const hash = modelHash(model);
 
 const python = (script: string, ...args: string[]) =>
   execFileSync(
@@ -36,24 +46,25 @@ const python = (script: string, ...args: string[]) =>
   );
 
 mkdirSync(work, { recursive: true });
-writeFileSync(`${work}/layout.json`, JSON.stringify(layoutOf(court)));
-const models = renderHash(court);
-for (const [part, scale] of partsOf(court)) {
+writeFileSync(`${work}/layout.json`, JSON.stringify(model.layout));
+const models = renderHash(model);
+for (const [part, scale] of partsOf(model.layout)) {
   const note = `${work}/${part}-models.txt`;
   const made = `${models} ${scale}`;
   if (!existsSync(note) || readFileSync(note, "utf8") !== made) {
     python("render.py", work, "--part", part, "--scale", String(scale));
     // A model edited while it rendered is not what this render shows.
-    if (renderHash(court) === models) writeFileSync(note, made);
+    if (renderHash(model) === models) writeFileSync(note, made);
   }
   python("paint_court.py", work, part);
 }
-python("cut.py", work, PAINTED_DIR, court);
+python("cut.py", work, pictures, id);
 
-if (modelHash(court) !== hash)
-  throw new Error(`make.mts: ${court}'s scripts changed while they ran`);
-writeFileSync(
-  HASHES,
-  JSON.stringify({ ...madeWith(), [court]: hash }, null, 2) + "\n",
-);
-console.log(`${court} done`);
+if (modelHash(model) !== hash)
+  throw new Error(`make.mts: ${id}'s scripts changed while they ran`);
+if (!grey)
+  writeFileSync(
+    HASHES,
+    JSON.stringify({ ...madeWith(), [id]: hash }, null, 2) + "\n",
+  );
+console.log(`${id}: done, in ${pictures}`);

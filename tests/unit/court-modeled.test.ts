@@ -14,14 +14,23 @@ import {
   modelFiles,
   modelHash,
 } from "../../scripts/court-blender/inputs";
-import { layoutOf, partsOf } from "../../scripts/court-blender/layout";
+import { layoutOf } from "../../scripts/court-blender/layout";
+import {
+  MODEL_IDS,
+  greyOf,
+  modelOf,
+  partsOf,
+} from "../../scripts/court-blender/models";
+import type { CourtId } from "../../apps/client/src/arena-courts";
 
 /*
  * Courts modeled in Blender (docs/modeled-courts.md): the committed pictures
  * are the ones their models make today, on the layout the match is played on,
  * seen by the game's own camera.
  */
-const MODELED = Object.keys(ARENAS).filter(isModeled);
+const MODELED = MODEL_IDS.filter(isModeled);
+/** The duel courts among them: what their art is made of is below. */
+const COURTS = MODELED.filter((id): id is CourtId => id in COURT_ART);
 const KIT = "scripts/court-blender";
 
 it("there are modeled courts, and each has a model of its own", () => {
@@ -29,31 +38,32 @@ it("there are modeled courts, and each has a model of its own", () => {
   expect(Object.keys(madeWith()).sort()).toEqual([...MODELED].sort());
 });
 
-describe.each(MODELED)("%s", (court) => {
-  const art = COURT_ART[court];
-
+describe.each(MODELED)("%s", (id) => {
   it("ships pictures of its model as it is now", () => {
     expect(
-      madeWith()[court],
-      `run npx tsx ${KIT}/make.mts ${court} and commit ${PAINTED_DIR}`,
-    ).toBe(modelHash(court));
+      madeWith()[id],
+      `run npx tsx ${KIT}/make.mts ${id} and commit ${PAINTED_DIR}`,
+    ).toBe(modelHash(modelOf(id)));
   });
 
   it("is hashed over the kit, its own scripts and what they share", () => {
-    const folder = `${KIT}/${court.replaceAll("-", "_")}`;
-    expect(modelFiles(court)).toEqual(
+    const folder = `${KIT}/${id.replaceAll("-", "_")}`;
+    expect(modelFiles(modelOf(id))).toEqual(
       expect.arrayContaining([
         `${KIT}/render.py`,
         `${KIT}/paint_court.py`,
         `${KIT}/cut.py`,
         `${KIT}/game_view.py`,
-        `${KIT}/rock.py`,
         `${folder}/court.py`,
         `${folder}/air.py`,
         "scripts/trail-blender/paint.py",
       ]),
     );
   });
+});
+
+describe.each(COURTS)("%s's court", (court) => {
+  const art = COURT_ART[court];
 
   it("names only pictures that are there, and leaves none unnamed", () => {
     const shipped = readdirSync(PAINTED_DIR)
@@ -83,7 +93,7 @@ it("a court's parts cover what the game shows of it", () => {
   const [x0, x1, y0, y1] = windows.around;
   const r = MODELED_SURROUND_RECT;
   expect([x0, x1, y0, y1]).toEqual([r.x, r.x + r.w, r.y, r.y + r.h]);
-  expect(partsOf("sandstorm-canyon")).toHaveLength(
+  expect(partsOf(layoutOf("sandstorm-canyon"))).toHaveLength(
     3 + ARENAS["sandstorm-canyon"].obstacles.length,
   );
 });
@@ -95,4 +105,28 @@ it("Blender's camera and sun are the game's", () => {
   const [, x, y] = view.match(/^SUN_X, SUN_Y = ([\d.]+), ([\d.]+)$/m)!;
   expect(number("GROUND_Y")).toBe(WORLD_ART.groundY);
   expect([Number(x), Number(y)]).toEqual([WORLD_ART.sun.x, WORLD_ART.sun.y]);
+});
+
+it("a duel court, a raid arena and a Spire zone each have an id and a folder", () => {
+  expect(new Set(MODEL_IDS).size).toBe(MODEL_IDS.length);
+  expect(MODEL_IDS.filter((id) => /^raid-/.test(id))).toHaveLength(7);
+  expect(MODEL_IDS.filter((id) => /^spire-zone-\d$/.test(id))).toHaveLength(7);
+  for (const id of MODEL_IDS) {
+    const { layout } = modelOf(id);
+    // isModeled, the hash and render.py look for the model by these.
+    expect(layout.folder).toBe(id.replaceAll("-", "_"));
+    // Every part is one render.py knows, at a scale of its own.
+    for (const [part, scale] of partsOf(layout)) {
+      expect(part).toMatch(/^(court|dress|around|(cover|shade|lit)-\d+)$/);
+      expect(scale, part).toBeGreaterThan(0);
+    }
+  }
+  expect(() => modelOf("lagoona")).toThrow(/no such model "lagoona".*lagoon/);
+});
+
+it("the grey stand-in is a whole model: what render.py and paint_court.py ask of one", () => {
+  const files = modelFiles(greyOf(modelOf("raid-coliseum")));
+  expect(files).toEqual(
+    expect.arrayContaining([`${KIT}/grey/court.py`, `${KIT}/grey/air.py`]),
+  );
 });

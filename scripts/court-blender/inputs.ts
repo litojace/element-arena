@@ -1,4 +1,4 @@
-// What a modeled court's pictures are made from: the Blender scripts its
+// What a model's pictures are made from: the Blender scripts its
 // folder uses and the layout's numbers. make.mts writes their hash beside the
 // pictures; tests/unit/court-modeled.test.ts fails when any has changed since,
 // so a court never ships pictures of an older model.
@@ -6,9 +6,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CourtId } from "../../apps/client/src/arena-courts";
 import { hashOf } from "../paint-inputs.mjs";
-import { layoutOf } from "./layout";
+import type { Model } from "./models";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 /** Where the scripts look for what they import (courtkit.py), in its order. */
@@ -19,9 +18,10 @@ const KITS = [
 ];
 export const PAINTED_DIR = ROOT + "apps/client/src/courts/painted/";
 
-const folderOf = (court: string) => `${KITS[0]}/${court.replaceAll("-", "_")}`;
-export const isModeled = (court: string): court is CourtId =>
-  existsSync(`${ROOT}${folderOf(court)}/court.py`);
+const pathOf = (folder: string) => `${KITS[0]}/${folder}`;
+/** Whether there is a model for this id (models.ts). */
+export const isModeled = (id: string) =>
+  existsSync(`${ROOT}${pathOf(id.replaceAll("-", "_"))}/court.py`);
 
 /** The scripts of ours a script imports, relative to the repository. */
 function imported(file: string): string[] {
@@ -52,33 +52,30 @@ function reached(from: readonly string[]): string[] {
   return [...files].sort();
 }
 
-const own = (court: CourtId, files: readonly string[]) =>
-  readdirSync(ROOT + folderOf(court))
+const own = ({ layout: { folder } }: Model, files: readonly string[]) =>
+  readdirSync(ROOT + pathOf(folder))
     .filter((f) => files.length === 0 || files.includes(f))
     .filter((f) => f.endsWith(".py"))
-    .map((f) => `${folderOf(court)}/${f}`);
+    .map((f) => `${pathOf(folder)}/${f}`);
 
-const hashWith = (court: CourtId, files: string[]) =>
+const hashWith = ({ layout }: Model, files: string[]) =>
   createHash("sha256")
     .update(hashOf(files))
-    .update(JSON.stringify(layoutOf(court)))
+    .update(JSON.stringify(layout))
     .digest("hex");
 
-/** Every script a court's pictures are made by. */
-export const modelFiles = (court: CourtId) =>
+/** Every script a model's pictures are made by. */
+export const modelFiles = (model: Model) =>
   reached([
-    ...["render.py", "paint_court.py", "cut.py"].map((f) => `${KITS[0]}/${f}`),
-    ...own(court, []),
+    ...["render.py", "paint_court.py", "cut.py"].map(pathOf),
+    ...own(model, []),
   ]);
-export const modelHash = (court: CourtId) => hashWith(court, modelFiles(court));
+export const modelHash = (model: Model) => hashWith(model, modelFiles(model));
 /** What its renders are made from: not what paints over them. */
-export const renderHash = (court: CourtId) =>
-  hashWith(
-    court,
-    reached([`${KITS[0]}/render.py`, ...own(court, ["court.py"])]),
-  );
+export const renderHash = (model: Model) =>
+  hashWith(model, reached([pathOf("render.py"), ...own(model, ["court.py"])]));
 
-/** The hash each court's pictures were made with. */
+/** The hash each model's pictures were made with. */
 export const HASHES = PAINTED_DIR + "modeled.json";
 export const madeWith = (): Record<string, string> =>
   existsSync(HASHES) ? JSON.parse(readFileSync(HASHES, "utf8")) : {};

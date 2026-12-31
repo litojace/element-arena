@@ -1,6 +1,6 @@
 """Renders one part of a court in Blender: its light, and what the pen needs.
 
-  python render.py <work folder> --part court|dress|around|cover-<n>
+  python render.py <work folder> --part court|dress|around|cover-<n>|shade-<n>|lit-<n>
                    [--scale 2] [--samples 32] [--window x0,x1,y0,y1]
 
 Reads <work>/layout.json (make.mts): the court's folder here, its layout and
@@ -10,6 +10,8 @@ the pictures' sizes, all in the game's px. Leaves <work>/<part>-*.npy and
   court   the floor with nothing on it, and all we see round it
   dress   the floor again with its hazards and the shade of its cover
   cover-n one piece of cover alone, lit where it stands
+  shade-n the bare floor again, with the shade of that one piece
+  lit-n   the piece as its court's `light_up(piece, layout)` leaves it
   around  the wide surround, half as fine
 
 A window is a small look at one place.
@@ -40,6 +42,12 @@ def only_seen(shown):
             o.visible_camera = o in shown
 
 
+def take_away(things):
+    """As if they had never stood there: no light on them, no shade from them."""
+    for o in things:
+        bpy.data.objects.remove(o)
+
+
 def lights(light):
     """The game's sun, the sky, and the soft light a painter adds from our
     side: the sun stands so high that it only grazes what faces us."""
@@ -64,20 +72,28 @@ def main():
     with open(os.path.join(o.work, "layout.json")) as f:
         layout = json.load(f)
     part, _, number = o.part.partition("-")
+    one = int(number) if number else None
     window = tuple(float(v) for v in o.window.split(",")) if o.window else tuple(layout["windows"][o.part])
     kit.start()
     court = importlib.import_module(layout["folder"] + ".court")
-    dressed = part in ("dress", "cover")
+    dressed = part in ("dress", "cover", "lit")
     x0, x1, y0, y1 = window
     step = max(1.6, 3.2 / o.scale)
     # What lies high shows further up than it is, what lies low further down.
     ground = sand.lay(lambda x, y: court.lie(x, y, layout, dressed), (x0 - 60, x1 + 60, y0 - 170, y1 + 260), step)
-    court.stand_round(layout, part)
-    covers = court.cover(layout) if dressed else []
-    if part == "dress":
+    # A piece's shade lies on the bare floor: all else is as it is there.
+    court.stand_round(layout, "court" if part == "shade" else part)
+    covers = court.cover(layout) if dressed or part == "shade" else []
+    if layout.get("alone") and one is not None:
+        take_away([c for i, c in enumerate(covers) if i != one])
+        covers = [covers[one]]
+        one = 0
+    if part == "lit":
+        court.light_up(covers[one], layout)
+    if part in ("dress", "shade"):
         only_seen([ob for ob in bpy.context.scene.objects if ob not in covers])
-    if part == "cover":
-        only_seen([covers[int(number)]])
+    if part in ("cover", "lit"):
+        only_seen([covers[one]])
     lights(court.LIGHT)
     print(f"{o.part}: built in {time.time() - began:.0f} s", flush=True)
     stem = os.path.join(o.work, o.name or o.part)
