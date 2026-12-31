@@ -5,17 +5,12 @@
  * battle, not be one picture that bobs). Drawn on its rig
  * (plaza-rig.ts), in whichever of the three views it shows.
  *
- * The motion is the battle rig's (animation/rig.ts), at the Plaza's pace:
- * - Walking: the legs step in time with the walk's bob (plaza-scene.ts
- *   `bodyPose`, |sin(12t)|: a foot is up at each bob), each arm swinging
- *   with the opposite leg. Side on, the legs and arms swing from hip and
- *   shoulder and the fighter leans a little into its way; from the front
- *   and back, the feet lift in turn and the weight shifts over the
- *   standing foot. The tail swishes once a stride, the head (and
- *   the ears it carries) nods with the steps, the wings flutter.
+ * - Walking: the steps every champion takes (animation/walk.ts), worked out
+ *   from the ground it covers (plaza-steps.ts): its feet stay where they are
+ *   put down, each arm swings gently against the opposite leg, side on it
+ *   leans a little into its way, and the tail swishes once a stride.
  * - Floating champions (HOVERING) never step: they glide, feet tucked,
- *   wings beating, as in battle. Heavy ones (a shell, a boulder) take
- *   shorter strides.
+ *   wings beating, as in battle.
  * - Standing: a breath (the body a touch taller, then back), a slow head
  *   tilt (the ears with it), the tail swaying, the wings breathing.
  * - A paw that holds a prop (UPRIGHT_PROP_ARM) swings half as far, and
@@ -29,16 +24,21 @@
  */
 import { HOVERING } from "../creature-design";
 import type { CharacterId } from "@arena/shared";
+import { legAt } from "../animation/walk-legs";
+import type { Stride } from "../animation/walk";
 import { MIN_WIDTH } from "../animation/champion-moves";
 import { CALM_SIZE, restPose, type EmotePose } from "./plaza-emote-moves";
+import { mirrored } from "./plaza-steps";
 import type { PlazaView } from "./plaza-view";
 
-/** Steps: radians a second, as the walk's bob (plaza-scene.ts). */
-export const GAIT_RATE = 12;
 /** Breath: radians a second, as the standing bob. */
 export const BREATH_RATE = 2.4;
 
-const HEAVY = new Set<CharacterId>(["terradon", "wombolder"]);
+/** A leg from its hip to its sole, in rig units (creature-profile.ts, `leg`). */
+const LEG = 12.1;
+/** How far an arm swings (radians): side on, and across the front and back. */
+const ARMS = { side: 0.3, front: 0.17 };
+type LegAt = ReturnType<typeof legAt>;
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
@@ -46,8 +46,11 @@ export interface GaitInput {
   /** Seconds (the scene's clock) and this body's own phase. */
   time: number;
   phase: number;
-  /** Walking (1) or standing (0), eased; on the ground (1) or in the air. */
-  walk: number;
+  /** Its steps (plaza-steps.ts), none while it stands; and the way it faces:
+   *  right if more than 0. */
+  stride?: Stride;
+  face: number;
+  /** On the ground (1) or in the air (0), eased. */
   ground: number;
   view: PlazaView;
   id: CharacterId;
@@ -61,59 +64,32 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
   const rest = restPose();
   Object.assign(out, rest);
   const floats = HOVERING.includes(o.id),
-    heavy = HEAVY.has(o.id),
     side = o.view === "left",
-    size = o.calm ? CALM_SIZE : 1;
-  const walk = clamp(o.walk, 0, 1) * clamp(o.ground, 0, 1),
-    still = (1 - clamp(o.walk, 0, 1)) * clamp(o.ground, 0, 1);
-  const a = o.time * GAIT_RATE + o.phase,
-    step = Math.sin(a),
-    // A leg moving forward (side on) is the one off the ground.
-    swingF = Math.cos(a);
-  const w = walk * size,
-    stride = heavy ? 0.6 : 1;
-  if (w > 0) {
+    size = o.calm ? CALM_SIZE : 1,
+    ground = clamp(o.ground, 0, 1),
+    going = o.stride?.going ?? 0,
+    still = (1 - going) * ground;
+  if (o.stride) {
+    const w = going * size;
     if (floats) {
       // A glide: feet together and tucked, the paws held a little out,
       // the wings beating.
       out.legL = 0.06 * w;
       out.legR = -0.06 * w;
-      out.armL = (0.12 + step * 0.05) * w;
-      out.armR = (-0.12 + step * 0.05) * w;
+      out.armL = 0.12 * w;
+      out.armR = -0.12 * w;
       out.flap += Math.sin(o.time * 9 + o.phase) * 0.12 * w;
-      out.tail += Math.sin(a / 2) * 0.12 * w;
-      out.tilt = side && !o.calm ? -0.05 * w : 0;
-    } else if (side) {
-      out.legL = step * 0.42 * stride * w;
-      out.legR = -step * 0.42 * stride * w;
-      out.armL = -step * 0.5 * stride * w;
-      out.armR = step * 0.5 * stride * w;
-      if (!o.calm) {
-        out.liftL = Math.max(0, swingF) * 2.5 * w;
-        out.liftR = Math.max(0, -swingF) * 2.5 * w;
-        out.tilt = -0.04 * w;
-      }
-      out.head = Math.sin(2 * a) * 0.02 * w;
-      out.wings = step * 0.05 * w;
-      out.flap += Math.abs(step) * 0.05 * w;
+      out.tail += Math.sin(o.time * 3 + o.phase) * 0.1 * w;
     } else {
-      // Front and back: each foot lifts in turn (a little out to its
-      // side), the weight over the other; each arm swings with the
-      // opposite leg.
-      if (!o.calm) {
-        out.liftL = Math.max(0, step) * 3.5 * stride * w;
-        out.liftR = Math.max(0, -step) * 3.5 * stride * w;
-        out.tilt = step * 0.035 * w;
-      }
-      out.legL = Math.max(0, step) * 0.12 * w;
-      out.legR = -Math.max(0, -step) * 0.12 * w;
-      out.armL = -step * 0.28 * stride * w;
-      out.armR = -step * 0.28 * stride * w;
-      out.head = -step * 0.03 * w;
-      out.flap += Math.abs(step) * 0.06 * w;
+      setOnFeet(out, o.stride, mirrored(o.face), size, o.calm);
+      // Each arm swings against the leg on its side; from the front they
+      // go across, both the same way.
+      const arms = o.stride.arms * size;
+      out.armL = -arms * (side ? ARMS.side : ARMS.front);
+      out.armR = arms * (side ? ARMS.side : -ARMS.front);
+      out.tail += arms * 0.15;
     }
-    // The tail swishes once a stride, behind the step.
-    out.tail += Math.sin(a - 0.6) * (side ? 0.15 : 0.22) * w;
+    if (side && !o.calm) out.tilt = -0.045 * w;
   }
   if (still > 0) {
     const breath = Math.sin(o.time * BREATH_RATE + o.phase);
@@ -130,7 +106,7 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
   }
   // In the air (a jump): the feet tuck up.
   if (!floats && !o.calm) {
-    const air = 1 - clamp(o.ground, 0, 1);
+    const air = 1 - ground;
     out.liftL += air * 3;
     out.liftR += air * 3;
   }
@@ -146,4 +122,26 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
   out.sy = 1 - out.sq;
   out.mood = "normal";
   return out;
+}
+
+/** Both legs where the walk's feet are. In Reduce motion they only turn. */
+function setOnFeet(
+  out: EmotePose,
+  stride: Stride,
+  mirror: number,
+  size: number,
+  calm = false,
+) {
+  const seen = { ...stride, toX: stride.toX * mirror },
+    [L, R] = stride.feet.map((foot) =>
+      legAt({ ...foot, x: foot.x * mirror }, seen, LEG),
+    ) as [LegAt, LegAt],
+    { share } = stride;
+  out.legL = L.turn * size * share;
+  out.legR = R.turn * size * share;
+  if (calm) return;
+  out.stepL = L.x * share;
+  out.stepR = R.x * share;
+  out.liftL = -L.y * share;
+  out.liftR = -R.y * share;
 }

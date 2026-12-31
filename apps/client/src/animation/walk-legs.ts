@@ -1,6 +1,7 @@
 /**
- * What walk.ts works out, put on the rig: each champion's own gait, and its
- * two legs set so that their soles are where their feet are.
+ * What walk.ts works out, put on a rig (the battle's and the Plaza's): each
+ * champion's own gait, and how a leg is set for its sole to be where its foot
+ * is.
  */
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
@@ -45,27 +46,43 @@ const TUCKS = 0.055;
  *  have the leg's top out from under the belly. */
 const DEPTH = { shows: 0.4, up: 1.3 };
 
-/** One leg's picture, hung at (`hangsX`, `hangsY`), with its sole at `foot`:
- *  on the ground however high the body is over it. Returns how far that turns
- *  it from the pose it had. */
-export function placeLeg(
-  leg: Phaser.GameObjects.Image,
-  { x: hangsX, y: hangsY }: { x: number; y: number },
+/** Where a leg `long` units from its hip to its sole goes from where it hangs,
+ *  and how it turns, for its sole to be at `foot`: on the ground however high
+ *  the body is over it. */
+export function legAt(
   foot: Foot,
-  { share, rise, toX, toY, going }: Stride,
-): number {
-  const long = leg.displayHeight * (1 - leg.originY),
-    hip = Math.max(-HIPS_MOST, Math.min(HIPS_MOST, foot.x * HIPS_GO)),
-    out = (foot.x - hip) / long,
+  { rise, toX, toY, going }: Stride,
+  long: number,
+) {
+  const x = Math.max(-HIPS_MOST, Math.min(HIPS_MOST, foot.x * HIPS_GO)),
+    out = (foot.x - x) / long,
     turn =
       -Math.asin(Math.max(-TURNS_MOST, Math.min(TURNS_MOST, out))) +
       toX * foot.up * TUCKS,
     deep = foot.y * DEPTH.shows - Math.abs(toY) * going * DEPTH.up,
-    tips = Math.abs(Math.sin(turn)) * SOLE,
-    x = hangsX + hip,
-    y = hangsY + long * (1 - Math.cos(turn)) + rise + deep - foot.up - tips,
+    tips = Math.abs(Math.sin(turn)) * SOLE;
+  return {
+    x,
+    y: long * (1 - Math.cos(turn)) + rise + deep - foot.up - tips,
+    turn,
+  };
+}
+
+/** One leg's picture, hung at (`x`, `y`), set on its foot as far as the walk
+ *  has it. Returns how far that turns it from the pose it had. */
+export function placeLeg(
+  leg: Phaser.GameObjects.Image,
+  { x, y }: { x: number; y: number },
+  foot: Foot,
+  stride: Stride,
+): number {
+  const at = legAt(foot, stride, leg.displayHeight * (1 - leg.originY)),
+    { share } = stride,
     was = leg.rotation;
-  leg.setPosition(leg.x + (x - leg.x) * share, leg.y + (y - leg.y) * share);
-  leg.rotation = was + (turn - was) * share;
+  leg.setPosition(
+    leg.x + (x + at.x - leg.x) * share,
+    leg.y + (y + at.y - leg.y) * share,
+  );
+  leg.rotation = was + (at.turn - was) * share;
   return leg.rotation - was;
 }

@@ -77,6 +77,8 @@ const LEAST_DOWN = 0.2;
 const NARROWS = { side: 0.8, front: 0.3 };
 /** The body is lowest so soon after a foot lands (of two steps), at most. */
 const LOWEST = 0.11;
+/** A walk becomes a run from this speed on, over so much more. */
+const RUNS = { from: 70, over: 120 };
 /** Slower than this it stands (units/s). */
 const STILL = 5;
 /** How long a foot takes home once it stops (s), and from how far off. */
@@ -111,6 +113,7 @@ export class Walk {
   private going = 0;
   private share = 0;
   private rise = 0;
+  private run = 0;
   /** The foot on its way home as it stops, and how much of its time is gone. */
   private homing = -1;
   private gone = 0;
@@ -120,7 +123,7 @@ export class Walk {
 
   /** One frame of `dt` seconds. Nothing, once it stands. */
   step(dt: number, now: Going): Stride | undefined {
-    if (dt <= 0) return this.share ? this.stride(1) : undefined;
+    if (dt <= 0) return this.share ? this.stride() : undefined;
     const ease = toward(dt, 0.06);
     this.vx += (now.dx / dt - this.vx) * ease;
     this.vy += (now.dy / dt - this.vy) * ease;
@@ -130,6 +133,7 @@ export class Walk {
       this.toX = this.vx / speed;
       this.toY = this.vy / speed;
     }
+    if (walks) this.run = smooth(clamp((speed - RUNS.from) / RUNS.over));
     this.going += ((walks ? 1 : 0) - this.going) * toward(dt, 0.09);
     if (this.gait.glides) this.settle();
     else if (walks) this.walkOn(dt, now, speed);
@@ -143,11 +147,11 @@ export class Walk {
       this.going = this.rise = 0;
       return undefined;
     }
-    return this.stride(this.runs(speed));
+    return this.stride();
   }
 
-  private stride(run: number): Stride {
-    const { share, feet, rise, going, toX, toY } = this;
+  private stride(): Stride {
+    const { share, feet, rise, going, run, toX, toY } = this;
     return {
       ...{ share, feet, rise, going, run, toX, toY },
       arms: this.gait.glides ? 0 : Math.cos(this.phase * TAU) * going,
@@ -162,11 +166,9 @@ export class Walk {
     this.stepping = false;
   }
 
-  private runs = (speed: number) => smooth(clamp((speed - 70) / (190 - 70)));
-
   private walkOn(dt: number, now: Going, speed: number) {
     const { gait, feet } = this,
-      run = this.runs(speed),
+      run = this.run,
       reach =
         gait.reach *
         mix(SHORT, 1, clamp(speed / FULL_BY)) *
