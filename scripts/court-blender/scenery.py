@@ -112,7 +112,7 @@ def left_behind(floor):
     for start, count in ((-4.6, 5), (17.2, 6)):
         xs = [start + 0.78 * i for i in range(count)]
         line = ledge_line(np.array(xs + [xs[-1] + 1]))
-        built.rail_fence(s, [at(x, float(l) + 0.42) for x, l in zip(xs, line)], 1.05)
+        built.rail_fence(s, [at(x, float(l) + 0.80) for x, l in zip(xs, line)], 1.05)
     s.move()
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 

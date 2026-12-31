@@ -20,7 +20,7 @@ game's code, so nobody types them again.
 | Solid cover        | two pillars 80 × 100 at (480, 380) and (1040, 420); two rocks 70 × 60 at (700, 110) and (830, 730)                                  | each piece runs from its footprint's front edge on the ground to its back edge, where its top is drawn: what is seen is what stops a fighter |
 | What moves         | two bands of wind 760 × 90 at y 200 and 610 (live dust over the floor), orbs, spawns                                                | paler, rippled sand exactly on the bands, its crests across the wind; nothing under spawns and orbs                                          |
 | What is on top     | floor, stands and apron under everyone; cover sorts with the fighters by its front edge; nothing else covers a fighter              | the cover is rendered apart, the sand cut out of it; in the floor's picture it only throws its shadow                                        |
-| How sharp          | the floor is baked at 1–2 pixels per world px, the far side at 1, the surround at half                                              | rendered at 2, 1 and 1 (then halved)                                                                                                         |
+| How sharp          | the floor is baked at 1–2 pixels per world px, the far side at 1, the surround at half                                              | rendered at 2, 1 and a half                                                                                                                 |
 | How light and calm | the middle of today's floor averages rgb(179, 137, 104)                                                                             | the same, so fighters, bars and marks tuned to it still read                                                                                 |
 
 No duel court's cover breaks today: only the pillars of Cragmuff's raid
@@ -32,8 +32,8 @@ crumble, and Shifting Ruins' block sinks and rises. `--state cracked` and
 ```bash
 P=<python with bpy, numpy, scipy, opencv-python-headless, pillow>
 npx tsx scripts/court-blender/plan.mts sandstorm-canyon > $W/plan.json
-for what in court world block-0 block-1 block-2 block-3; do
-  $P scripts/court-blender/render.py $W --what $what   # world: --scale 1
+for what in court beyond world block-0 block-1 block-2 block-3; do
+  $P scripts/court-blender/render.py $W --what $what   # beyond: --scale 1, world: --scale 0.5
   $P scripts/court-blender/paint_court.py $W $what
 done
 $P scripts/court-blender/ship.py $W apps/client/src/courts/painted/sandstorm-canyon

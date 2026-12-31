@@ -19,6 +19,13 @@ QUALITY = dict(court=90, beyond=88, around=86, blocks=92)
 GAP = 4  # empty pixels between two pieces, so none takes from its neighbour
 
 
+def at_size(image, w, h):
+    """The picture as the game asks for it; never one blown up to it."""
+    if image.width < w or image.height < h:
+        raise SystemExit(f"ship: a {image.width}x{image.height} render is too small for {w}x{h}")
+    return image if image.size == (w, h) else image.resize((w, h), Image.LANCZOS)
+
+
 def main(work, out):
     with open(f"{work}/plan.json") as f:
         plan = json.load(f)
@@ -33,12 +40,9 @@ def main(work, out):
         print(f"{name}: {image.width}x{image.height}, {os.path.getsize(path) / 1024:.0f} KB, {image.width * image.height * 4 / 2**20:.1f} MB decoded")
 
     save("court", picture("court"))
-    world, around = picture("world"), plan["surround"]
-    k = world.width / around["w"]
-    left, top = -around["x"] * k, 0
-    far = world.crop((round(left), top, round(left + plan["width"] * k), round(plan["beyond"] * k)))
-    save("beyond", far.resize((plan["width"], plan["beyond"]), Image.LANCZOS))
-    save("around", world.resize((around["w"] // 2, around["h"] // 2), Image.LANCZOS))
+    around = plan["surround"]
+    save("beyond", at_size(picture("beyond"), plan["width"], plan["beyond"]))
+    save("around", at_size(picture("world"), around["w"] // 2, around["h"] // 2))
     pieces = [picture(f"block-{i}") for i in range(len(plan["blocks"]))]
     sheet = Image.new("RGBA", (sum(p.width + GAP for p in pieces), max(p.height for p in pieces)))
     places, x = [], 0

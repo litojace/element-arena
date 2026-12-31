@@ -1,9 +1,9 @@
 """Renders the court in Blender, one picture of the game at a time.
 
-  python render.py <work> --what court|world|block-0.. [--scale 2]
+  python render.py <work> --what court|beyond|world|block-0.. [--scale 2]
                    [--samples 48] [--window x0,x1,y0,y1] [--state cracked|crumbled] [--name n] [--only light|passes]
 
-`court` is the floor with the strips above and below it, `world` everything
+`court` is the floor with the strips above and below it, `beyond` the far side over those, `world` everything
 round it, `block-N` one piece of cover alone. All are the same world under
 the same sun. Leaves what paint_court.py reads: <work>/<name>-*.npy.
 """
@@ -26,6 +26,8 @@ def window(plan, what):
     """The world px a picture covers (x0, x1, y0, y1)."""
     if what == "court":
         return 0, plan["width"], -plan["stands"], plan["height"] + plan["apron"]
+    if what == "beyond":
+        return 0, plan["width"], -plan["stands"] - plan["beyond"], -plan["stands"]
     if what == "world":
         r = plan["surround"]
         return r["x"], r["x"] + r["w"], r["y"], r["y"] + r["h"]
