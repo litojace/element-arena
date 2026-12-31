@@ -99,6 +99,15 @@ We can't hear; measured and compared with the picture. The lamps are at 0.3–2.
 
 - **Contacts, both versions:** 0.38, 0.94, 1.48, 2.03. The light is seen to come at about 0.43, 1.10, 1.63, 2.17: each contact just before its light, as a real tube does. The eye opens from about 2.7, with its own sound at 2.62; the last contact is 0.6 s before.
 - **How far each contact stands above what lies before it (loudness in tenths of a second):** A 13, 8, 3 and 2 dB; B 19, 12, 8 and 6 dB.
-- **Must, both:** the first lamp has a deep thump (around 100 to 130 Hz) the other three don't have. Four contacts at an even 0.55 s with a low first one can be taken for a knock, and a knock means something in this story. Take the thump out.
-- **Choice: A's glass, with lamps 3 and 4 raised by about 4 dB.** As it is, they would be lost on a phone. B's drier clunk has more of a low, short blow in all four and lies nearer to a knock.
+- **Taken back:** we first asked for a deep thump to be taken out of the first lamp, and said lamps 3 and 4 of A would be lost on a phone. Both were wrong. Measured band by band, all four lamps have the same little below 200 Hz (-44 to -47 dB), and A's glass stands about 20 dB above what lies before it from 1,000 Hz up, on every lamp. We had misread a picture of the sound.
+- **Choice:** see the next section.
 - **To be judged by ear:** eerie or toy. The notes E, B, E, G in even steps could sound like a chime; the contacts must stay louder than the notes' beginnings.
+
+## The ending with its music (Dec 31, `217f527ef` on the composer's branch): yes, A with its lamps raised
+
+Clip times (the clip starts at 2:16). Measured, not heard.
+
+- **55 to 57: yes.** The tune comes in at about 8, the last lamp goes at about 13.8 and the music with it; in the dark (14.8–15.6) almost nothing sounds. That it grows thinner lamp by lamp is not seen in the loudness: it falls once, at about 12, and stays. The ear must say.
+- **63: yes.** No music under the four lamps. The one note comes in at 33.0, the eye's first slit is seen at about 33.1; after the last lamp there is 0.5 s free. It swells from 34.0 and is cut off by 34.7, as the picture stops.
+- **The lamps: A, all four about 4 dB louder.** They then stand about as far above the hum as B's, which meets "a sound for each lamp". B has more body between 200 and 1,000 Hz (first lamp 10 dB more than A, the last 3), and that is what makes a clunk like a knock. No must: if an ear finds A too thin, B with less of that body is good too.
+- **Loudness:** both clips measure -18.3 and -18.5 LUFS, not -15.7; perhaps that was the whole film.
