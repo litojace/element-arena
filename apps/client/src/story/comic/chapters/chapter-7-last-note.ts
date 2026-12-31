@@ -8,7 +8,7 @@ import { HUM_IN_THE_DARK } from "../cues/notes";
 import { noteBack } from "../hum-so-far";
 import { previously } from "../previously";
 import { CHAPTER_6_LANDING } from "./chapter-6-landing";
-import { LISTENING, TOGETHER, overTheTown } from "./chapter-7-twins";
+import { LISTENING, TOGETHER, overTheTown, tiedTwins } from "./chapter-7-twins";
 
 /** Everyone who hunted the wrong note, at the head of the south stair. */
 const HUNT: ComicActor[] = [
@@ -90,24 +90,21 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
             to: { x: 1, y: 0, zoom: 1.06 },
             ms: 6600,
           },
-          actors: [
+          actors: tiedTwins(
+            { mood: "happy" },
             {
-              who: "fizz",
-              pose: "idle",
               facing: "right",
               mood: "focus",
               floats: 3.3,
               spot: { x: 28, bottom: 10, height: 42 },
             },
             {
-              who: "crackle",
-              pose: "idle",
               facing: "left",
               mood: "focus",
               floats: 3.3,
               spot: { x: 76, bottom: 10, height: 42 },
             },
-          ],
+          ),
           bubbles: [
             {
               who: "fizz",

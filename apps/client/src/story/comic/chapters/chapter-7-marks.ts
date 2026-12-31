@@ -2,7 +2,17 @@
  * Chapter 7 before stage 5: the end of the line, the Echo with the Twins'
  * trick, what plus and minus do, and how Voltkit gets off the tail.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor } from "../comic-types";
+
+/** The one in the way, from further off while its marks are the matter. */
+const BIG_ECHO_FAR_OFF: ComicActor = {
+  who: "coilemur",
+  pose: "idle",
+  facing: "left",
+  mood: "focus",
+  echo: true,
+  spot: { x: 89, bottom: 27, height: 32 },
+};
 
 export const CHAPTER_7_MARKS: Comic = {
   id: "ch7.marks",
@@ -194,12 +204,14 @@ export const CHAPTER_7_MARKS: Comic = {
               picture: "bucket-plus",
               spot: { x: 84, bottom: 12, height: 34 },
               tilt: -7,
+              front: true,
               slide: { from: { x: 6, y: 0 }, at: 1000, ms: 600 },
             },
             {
               picture: "bucket-plus",
               spot: { x: 94, bottom: 12, height: 34 },
               tilt: 7,
+              front: true,
               slide: { from: { x: -6, y: 0 }, at: 1000, ms: 600 },
             },
             {
@@ -225,6 +237,7 @@ export const CHAPTER_7_MARKS: Comic = {
             },
           ],
           actors: [
+            BIG_ECHO_FAR_OFF,
             {
               who: "you",
               pose: "idle",
@@ -313,6 +326,7 @@ export const CHAPTER_7_MARKS: Comic = {
             },
           ],
           actors: [
+            BIG_ECHO_FAR_OFF,
             {
               who: "you",
               pose: "idle",
