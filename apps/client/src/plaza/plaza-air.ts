@@ -108,7 +108,7 @@ export function dragonflies() {
         face = d.tx >= d.x ? 1 : -1;
       GFX.shadow(g, d.x, d.y, 5, 1.6, 0.14);
       // Eyes, a ringed body and four veined wings (gfx-animals.ts).
-      GFX.dragonfly(g, time, hx, hy, face, d.c);
+      GFX.dragonfly(g, time, hx, hy, face, d.c, d);
     }
   };
   return Object.assign(draw, { flies });

@@ -4691,6 +4691,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           fish.ang as number,
           fish.c,
           Math.sin(fish.jump * Math.PI) * 50,
+          fish.jump,
         );
     });
     DUCKS.forEach((d) =>
@@ -5618,7 +5619,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!photo) fishing.drawLine(g, P);
     BUTTER.forEach((b) => {
       if (inSeen(seen, b.x, b.y, REACH.butterfly))
-        GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
+        GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3, b);
     });
     if (!low) drawDragonflies(g, time, seen);
     if (!low) drawFalling(g, time, vx0, vy0, vx1, vy1);
