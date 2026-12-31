@@ -1,5 +1,9 @@
 # The Plaza in Blender: the trial's pictures
 
+**Round 3 has begun.** Sheet 14 is its first look (trees, bushes, the pond's
+far bank), today beside round 2 beside round 3, and `pictures/` holds round 3's
+trees and bushes. Sheets 1 to 13 and the numbers below are still round 2's.
+
 Round 2: trees, bushes, lawn, lamps, compass rays and the pond's far bank
 redone after the first look. To look at before the whole map is painted. This folder leaves before the PR.
 Every picture is the game itself in the visual harness, today's above (or left

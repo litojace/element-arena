@@ -47,7 +47,7 @@ def material():
     # Water mirrors most where it is seen most along it, and little where the
     # fish fights: a cloud's mirror there would hide the line.
     share = n.add("LayerWeight", {"Blend": 0.5, "Normal": bump}).outputs["Fresnel"]
-    mix = n.add("MixShader", {0: n.ramp(share, 0.46, 1.0, 0.05, 0.72)})
+    mix = n.add("MixShader", {0: n.ramp(share, 0.46, 1.0, 0.05, 0.88)})
     n.tree.links.new(lit.outputs[0], mix.inputs[1])
     n.tree.links.new(mirror.outputs[0], mix.inputs[2])
     n.tree.links.new(mix.outputs[0], n.tree.nodes["Material Output"].inputs[0])

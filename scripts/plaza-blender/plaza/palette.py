@@ -30,14 +30,17 @@ CONCRETE = "#cfcabc"
 BANK = ("#cdc8ba", "#bcb7a8", "#d8d2c3", "#c4bfac")
 MOSS = "#7f9a4c"
 
-# Leaves: shade, body, light.
-LEAVES = {
-    "green": ("#4c8a3a", "#66a743", "#8fc452"),
-    "deep": ("#3a7a3f", "#4f9345", "#74b04f"),
-    "mint": ("#2f8463", "#48a67c", "#83cfa0"),
-    "lime": ("#6f9a34", "#93bb3f", "#c3da62"),
-    "autumn": ("#b0562a", "#d67f33", "#f0b04c"),
-    "cherry": ("#d0688f", "#ee93b3", "#ffc4d6"),
+# What grows, leaf by leaf (plants/): paler than it looks, for leaves shade
+# one another. Shade, body, light.
+GREENS = {
+    "green": ("#80bd5b", "#a9da69", "#dcf490"),
+    "deep": ("#74b75f", "#98cd66", "#cbea82"),
+    "fir": ("#4f9468", "#72b178", "#a5d28b"),
+    "lime": ("#9cc652", "#bddb62", "#e6f198"),
+    "willow": ("#a3cf78", "#c1e088", "#e4f3aa"),
+    "mint": ("#7ccda6", "#a6e6c0", "#dbf9da"),
+    "autumn": ("#ffa04c", "#ffc261", "#ffe89c"),
+    "cherry": ("#ffb6d3", "#ffd6e7", "#fff6fa"),
 }
 BARK, BARK_DARK, BIRCH = "#a5744c", "#573722", "#e3dccd"
 IRON, IRON_LIT = "#4a4e6e", "#6d7399"

@@ -17,11 +17,14 @@ from PIL import Image
 from render_plaza import file_name
 from scipy import ndimage as nd
 
+from plaza import seam
+
 PER_PX = 2          # a sprite's pixels to one of the world's
 MARGIN = 300        # the ground picture reaches so far past the map's edges
 MELT = 46           # px, how wide a part's rim melts into the ground round it
 SHADE = 0.28        # hub-art/ground-shadow.ts PLAZA_SHADOW_ALPHA
 JOINT = 0.10         # how much darker than its stones a joint may be
+RIM, RIM_TONE = 0.80, 0.42   # a crown's edge: how much it covers, how bright beside the leaves
 QUALITY = dict(quality=86, method=6)
 
 
@@ -38,6 +41,18 @@ def picture(a):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
+def rimmed(a):
+    """Leaves on a lawn: the whole crown, not each leaf, gets a soft edge in
+    its own deep color, which also closes the pinholes in it."""
+    whole = nd.gaussian_filter(a[..., 3], 2.0)
+    under = np.clip((whole - 0.10) / 0.22, 0, 1) * RIM
+    weight = np.maximum(nd.gaussian_filter(a[..., 3], 3.0), 1e-3)[..., None]
+    deep = nd.gaussian_filter(a[..., :3] * a[..., 3:], (3.0, 3.0, 0)) / weight * RIM_TONE
+    cover = a[..., 3] + under * (1 - a[..., 3])
+    color = (a[..., :3] * a[..., 3:] + deep * (under * (1 - a[..., 3]))[..., None]) / np.maximum(cover, 1e-3)[..., None]
+    return np.dstack([np.clip(color, 0, 1), cover])
+
+
 def oval_shade(shape, scale, x, y, rx, ry, soft):
     """How much of the light an overhead thing takes from the ground: a full
     middle whose rim eases out over `soft` px."""
@@ -52,6 +67,10 @@ def sprite(layout, work, out, key):
     s = layout["sprites"][key]
     size = round(s["w"] * PER_PX), round(s["h"] * PER_PX)
     a = halved(Image.open(os.path.join(work, file_name(key) + ".png")).convert("RGBA"), size)
+    if key.startswith(("can:", "bush:")):
+        a = rimmed(a)
+    if key.startswith("can:"):
+        a[..., 3] = seam.let_go(a[..., 3], s["ay"], s["ax"], PER_PX)
     if key.startswith("fountain-basin"):
         # The basin carries its own shade: nothing else draws it.
         rx, ry, wall = (int(v) for v in key.split(":")[1:])

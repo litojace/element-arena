@@ -31,8 +31,8 @@ def main():
     kit.start()
     for part in (far_bank, near_side, sky, water):
         part.build()
-    model.sun(SUN_WAY, 3.1, "#fff0cf", 0.12)
-    model.sky("#a8cdf0", 0.80)
+    model.sun(SUN_WAY, 3.4, "#fff0cf", 0.12)
+    model.sky("#c3daf2", 1.15)
     print(f"built in {time.time() - began:.0f} s", flush=True)
     view.look(o.scale)
     model.engine(o.samples)
