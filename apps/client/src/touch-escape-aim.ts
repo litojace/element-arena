@@ -3,9 +3,14 @@
  * phone aims itself at the locked or nearest enemy, with no drag. Skills that
  * move the caster (a dash, rush, leap, blink or vault) and Lazy Swap would
  * then only ever go toward the enemy. So while the joystick is pushed away
- * from the enemy (more than 90° off), they follow the stick instead: an
- * escape. With the stick at rest or pointing toward the enemy, they keep
- * the automatic aim.
+ * from the enemy, they follow the stick instead: an escape. With the stick at
+ * rest or pointing anywhere else, they keep the automatic aim.
+ *
+ * What hits as it lands is an attack first (the owner, 31 Dec 2026, on Moon
+ * Hop and Full Moon flying off while they fought on the move): it escapes only
+ * with the stick pushed nearly straight back (`STRAIGHT_BACK`), so stepping
+ * back at a slant still attacks, and an ultimate always goes to the enemy.
+ * What does no damage (Facet Guard, Lazy Swap) follows any push away.
  *
  * Pure: arena-scene.ts calls `escapeAim` when a skill is pressed and keeps
  * the answer while the cast can still read the aim (`heldEscapeAim`).
@@ -18,10 +23,12 @@ type Point = { x: number; y: number };
 const MOVES_CASTER = new Set<string>(["blink", "leap", "surf", "rush"]);
 /** The stick counts as held past this share of its full push. */
 export const STICK_HELD = 0.25;
+/** How near straight away from the enemy an attack's stick is: within 40°. */
+const STRAIGHT_BACK = Math.cos((40 * Math.PI) / 180);
 /** Lazy Swap: a seedling within 60° of the stick's direction. */
 const SWAP_CONE = Math.cos(Math.PI / 3);
 
-type EscapeFields = Pick<Ability, "kind" | "range"> &
+type EscapeFields = Pick<Ability, "kind" | "range" | "damage"> &
   Partial<Pick<Ability, "lunge">>;
 
 /** Does this skill move its caster along the aim (or vault, Facet Guard)? */
@@ -40,7 +47,8 @@ export function followsStick(a: EscapeFields | undefined) {
  * The aim for skill `a` pressed with the stick at `stick` (court direction,
  * length 0–1), or undefined to keep the automatic aim. `target` is what the
  * automatic aim picked (none: any push counts as away). `seedlings` are the
- * caster's own (Lazy Swap's other choice).
+ * caster's own (Lazy Swap's other choice). An `ultimate` never escapes while
+ * there is somebody to hit.
  */
 export function escapeAim(
   a: EscapeFields | undefined,
@@ -48,6 +56,7 @@ export function escapeAim(
   stick: Point,
   target: Point | undefined,
   seedlings: readonly Point[] = [],
+  ultimate = false,
 ): Point | undefined {
   if (!a || !followsStick(a)) return undefined;
   const push = Math.hypot(stick.x, stick.y);
@@ -57,8 +66,11 @@ export function escapeAim(
   if (target) {
     const tx = target.x - me.x,
       ty = target.y - me.y;
-    // Toward the enemy, or across: the automatic aim already goes there.
-    if (tx * ux + ty * uy >= 0) return undefined;
+    if (ultimate) return undefined;
+    const away = -(tx * ux + ty * uy),
+      least = a.damage > 0 ? STRAIGHT_BACK * Math.hypot(tx, ty) : 0;
+    // Not away enough: the automatic aim already goes to the enemy.
+    if (away <= least) return undefined;
   }
   if (a.kind === "swap") {
     // The own seedling most in the stick's direction, within reach.
