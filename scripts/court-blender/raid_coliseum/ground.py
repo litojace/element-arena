@@ -22,7 +22,7 @@ RINGS = (0, 84, 9), (84, 160, 14), (160, 217, 1), (217, 300, 22)
 MOSAIC, HORNS = 2, 22
 PROUD = 1.5        # how high a slab stands over its joints (drawn px)
 
-CALM = 0.72        # how much of the stones' own contrast is left
+CALM = 0.80        # how much of the stones' own contrast is left
 
 YARD = -64         # how low the yard toward us lies (drawn px)
 

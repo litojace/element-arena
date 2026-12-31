@@ -114,9 +114,9 @@ def sheep(seed):
 
 def flock():
     """They have the seats to themselves: (x, row) on the seats, and some at grass."""
-    from .stands import RISE, SEAT, WALK, WALL
+    from .stands import RISE, SEAT, SLEEPERS, WALK, WALL
     made = [sheep(k) for k in (1, 2, 3)]
-    for k, (x, row) in enumerate(((132, 1), (176, 1), (330, 0), (556, 2), (598, 2), (642, 0), (960, 1), (1004, 1), (1088, 2), (1250, 0), (1296, 2), (1520, 1), (30, 2))):
+    for k, (x, row) in enumerate(SLEEPERS):
         kit.stand(made[k % 3], at(x, -3 - WALK - row * SEAT - 11, WALL + (row + 1) * RISE), 0.92 + 0.1 * (k % 2), 0.25 * ((k % 3) - 1), THING, k % 4 == 1)
     for k, (x, y) in enumerate(((-400, 330), (-450, 372), (-372, 402), (2010, 640), (2064, 680), (700, 1130), (764, 1156), (1350, 1140))):
         kit.stand(made[k % 3], on(x, y), 1.25, 0.4 * (k % 3), THING, k % 2 == 1)

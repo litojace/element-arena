@@ -22,6 +22,8 @@ WALK = 24          # how deep the walk on top of it is (px of picture)
 SEAT, RISE = 23, 17
 ROWS = 3
 GATE = 800
+# Where a sheep of Cragmuff's flock sleeps: across, and on which row of seats.
+SLEEPERS = ((132, 1), (176, 1), (330, 0), (556, 2), (598, 2), (642, 0), (960, 1), (1004, 1), (1088, 2), (1250, 0), (1296, 2), (1520, 1), (30, 2))
 # How much of the arcade over the seats still stands, bay by bay, from the left:
 # 1 whole, 0 gone.
 BAYS = (0.35, 0.8, 1, 1, 0.55, 0.0, 0.3, 1, 1, 1, 1, 0.7, 0.15, 0.0, 0.45, 1, 1, 0.6)
@@ -48,7 +50,8 @@ def back(r):
     for row in range(ROWS):
         y, low = -3 - WALK - row * SEAT, WALL + row * RISE
         for n, (x, w) in enumerate(pieces(r, FIRST, LAST, 90, 190)):
-            if r.random() < 0.07 + 0.05 * row:
+            kept = any(at_row == row and abs(across - x) < w / 2 + 24 for across, at_row in SLEEPERS)
+            if r.random() < 0.07 + 0.05 * row and not kept:
                 continue
             course(f"seat-{row}-{n}", x, y, w - 1.5, (SEAT + 12) / SQUASH, low - 14, low + RISE + float(r.uniform(-1.5, 1.5)), P.LIME if (n + row) % 3 else P.LIME_SHADE, seed=700 + 60 * row + n, cut=ROUGH, turn=float(r.uniform(-0.012, 0.012)))
         # What is under a seat that is gone.
@@ -66,6 +69,7 @@ def bay(s, x, half, w, foot, spring, top, y, deep, whole=1.0, seed=0):
     near, far = -y / DOWN, -y / DOWN + u(deep)
     stone = kit.hue(P.LIME_PLAIN, second=P.LIME_DARK, blocks=(0.34, 0.17, P.CARVED, 0), mottle=0.14, grain=14, worn=0.5, vary=0)
     if whole > 0.9:
+        half += 0.6  # into its neighbor, so no light shows between them
         ragged = [(x + half, top), (x - half, top)]
         s.use(stone).slab([(u(a), z(b)) for a, b in [(x - half, foot), (x - w, foot), *arc, (x + w, foot), (x + half, foot), *ragged]], near, far)
         s.use(kit.hue(P.LIME_PLAIN, worn=0.6, vary=0)).box((u(x), (near + far) / 2 - 0.02, z(top + 3)), (u(2 * half + 1), far - near + 0.12, z(8)), 0.02)
@@ -153,7 +157,7 @@ def banner(s, x, y, top, wide, long):
     line = kit.hue(P.CLOTH_LINE, worn=0, vary=0, mottle=0.08)
     s.use(cloth).sheet(rows, both=True)
     for u0, u1 in ((0, 2), (10, 12)):
-        s.use(line).sheet([[(p[0], p[1] - 0.006, p[2]) for p in row[u0 + 1 - (u0 == 0) * 0:u1 + 1 - (u0 > 0)]] for row in rows])
+        s.use(line).sheet([[(p[0], p[1] - 0.006, p[2]) for p in row[u0:u1 + 1]] for row in rows])
     # A horn's curl, sewn on.
     coil = [(a + 0.27 * w * (1 - 0.8 * t) * math.cos(8.6 * t + 2.4), b - 0.075, c - h * 0.42 + 0.27 * w * (1 - 0.8 * t) * math.sin(8.6 * t + 2.4)) for t in np.linspace(0, 1, 24)]
     s.use(line).tube(coil, np.linspace(0.035, 0.016, 24).tolist(), 6)
