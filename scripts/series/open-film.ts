@@ -184,6 +184,22 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push(await film.shades(t));
         return seen;
       }, times),
+    /** What lies over what, at each of `times`. */
+    over: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["over"]>>[] = [];
+        for (const t of times) seen.push(await film.over(t));
+        return seen;
+      }, times),
+    /** Where each thing is in the picture, at each of `times`. */
+    things: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["things"]>>[] = [];
+        for (const t of times) seen.push(await film.things(t));
+        return seen;
+      }, times),
     /** Where the lines of everybody in the picture are, at each of `times`. */
     lines: (times: number[]) =>
       page.evaluate(async (times) => {

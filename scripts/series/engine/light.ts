@@ -2,6 +2,7 @@
  * The room's light: a small picture of how bright each place is, laid over
  * the finished scene. Lights add up; where none reach, it is dark.
  */
+import { endThings } from "./watched-layers";
 import { FRAME, lookThrough, type View } from "./camera";
 import type { FlameLight, LitFlame } from "./flame-light";
 import { newCanvas } from "./paint";
@@ -95,6 +96,7 @@ export function createLighting() {
       lights: readonly Light[],
       flames: readonly LitFlame[],
     ) {
+      endThings(over);
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.globalCompositeOperation = "source-over";
       c.fillStyle = rgba(night, 1);

@@ -1,5 +1,6 @@
 /** The top of the Treehouse's table: what stands on it, and its shade there. */
 import type { Point } from "../engine/arms";
+import { asLayer } from "../engine/watched-layers";
 import { TABLE } from "./furniture";
 
 /** Whether what has its middle there stands on the table's top. */
@@ -21,6 +22,12 @@ export function shadeOnTable(
     c.ellipse(TABLE.x, TABLE.top, TABLE.rx, TABLE.ry, 0, 0, 7);
     c.clip();
   }
-  shade();
+  if (isOn)
+    asLayer(
+      c,
+      { name: "a shade on the table", shade: true, fallsOn: "the table" },
+      shade,
+    );
+  else shade();
   c.restore();
 }

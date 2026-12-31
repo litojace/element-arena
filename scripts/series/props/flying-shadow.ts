@@ -4,6 +4,7 @@
  * paler the higher it is; where it comes down it is the shadow it stands on.
  */
 import { noteShade } from "../engine/laid-shades";
+import { asLayer } from "../engine/watched-layers";
 import type { Studio, BoxPose } from "../engine/studio";
 import type { Point } from "../engine/perspective";
 import { clamp, mix } from "../engine/time";
@@ -90,14 +91,16 @@ export function drawFlyingShadow(
     ...{ x: middleOf(box), y: under.y, dark },
     wide: BOX.half * small,
   });
-  c.save();
-  c.translate(middleOf(box) + 2, under.y + 1);
-  if (high > 0.01)
-    c.filter = `blur(${SOFT * high * small * Math.hypot(a, b)}px)`;
-  c.scale(small, small);
-  c.fillStyle = `rgba(30,14,6,${dark})`;
-  c.fill(shadePath(shadowOf(box, under.view), middleOn(under.view)));
-  c.restore();
+  asLayer(c, { name: "the flying box's shade", shade: true }, () => {
+    c.save();
+    c.translate(middleOf(box) + 2, under.y + 1);
+    if (high > 0.01)
+      c.filter = `blur(${SOFT * high * small * Math.hypot(a, b)}px)`;
+    c.scale(small, small);
+    c.fillStyle = `rgba(30,14,6,${dark})`;
+    c.fill(shadePath(shadowOf(box, under.view), middleOn(under.view)));
+    c.restore();
+  });
 }
 const middleOn = (view: BoxView) =>
   seenBox({ ...view, turn: 0, tilt: 0 }).at([0, 0, 0]);

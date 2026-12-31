@@ -12,6 +12,7 @@ import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { withEveryArm } from "../engine/every-arm";
+import { asLayer } from "../engine/watched-layers";
 import { shadeGround } from "../engine/ground-shade";
 import { drawHeld, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
@@ -208,12 +209,16 @@ export async function openDoorway(
       within(c, [left, top, right - left, OPENING.h + 200], () => {
         for (const p of placed) if (!p.before) figure(p);
         if (flash > 0)
-          soften(c, flashShadow(b), `rgba(8,8,22,${0.6 * flash})`, 2.2);
+          asLayer(c, { name: "the shade a flash throws", shade: true }, () =>
+            soften(c, flashShadow(b), `rgba(8,8,22,${0.6 * flash})`, 2.2),
+          );
         studio.boxShadow(b.x, b.y, 0.42, undefined, b.view);
-        studio.drawBox(box, b.x, b.y, b, {
-          over: () => shadeNearSides(c, b, 0.4 * flash),
-        });
-        for (const p of placed) if (!p.before) drawArmsOver(studio, arms, p);
+        asLayer(c, { name: "the box" }, () =>
+          studio.drawBox(box, b.x, b.y, b, {
+            over: () => shadeNearSides(c, b, 0.4 * flash),
+          }),
+        );
+        for (const p of placed) if (!p.before) armsOver(p);
       });
       within(c, [left, top, right - left, foot - top], () =>
         drawFallingRain(c, t),
@@ -228,7 +233,7 @@ export async function openDoorway(
     for (const p of placed)
       if (p.before) {
         figure(p);
-        drawArmsOver(studio, arms, p);
+        armsOver(p);
       }
     const night = NIGHT.map((v, i) =>
       mix(v, FLASH[i], flash),
@@ -245,8 +250,12 @@ export async function openDoorway(
   }
   function figure(p: Placed) {
     shadeGround(studio, p, 0.6);
-    drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
-    drawHeld(studio, chestnuts, p);
+    asLayer(c, { name: p.id }, () => {
+      drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
+      drawHeld(studio, chestnuts, p);
+    });
   }
+  const armsOver = (p: Placed) =>
+    asLayer(c, { name: p.id }, () => drawArmsOver(studio, arms, p));
   return { ...castOf(stage), draw };
 }

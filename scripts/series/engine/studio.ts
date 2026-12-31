@@ -12,6 +12,7 @@ import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { LaidLimb } from "./limb-layers";
+import { asLayer } from "./watched-layers";
 import { noteShade, type LaidShade } from "./laid-shades";
 import type { SeenEars } from "./ear-roots";
 import type { DrawnLimb } from "./limb-roots";
@@ -109,15 +110,17 @@ export async function createStudio(
   function contactShadow(x: number, y: number, wide: number, dark: number) {
     markStanding(c, "somebody's shadow");
     noteShade(c, shades.laid, { x, y, wide, dark });
-    c.save();
-    c.translate(x, y);
-    c.scale(1, 0.17);
-    const g = c.createRadialGradient(0, 0, wide * 0.3, 0, 0, wide);
-    g.addColorStop(0, `rgba(24,12,8,${dark})`);
-    g.addColorStop(1, "rgba(24,12,8,0)");
-    c.fillStyle = g;
-    c.fillRect(-wide, -wide, wide * 2, wide * 2);
-    c.restore();
+    asLayer(c, { name: "somebody's shade", shade: true }, () => {
+      c.save();
+      c.translate(x, y);
+      c.scale(1, 0.17);
+      const g = c.createRadialGradient(0, 0, wide * 0.3, 0, 0, wide);
+      g.addColorStop(0, `rgba(24,12,8,${dark})`);
+      g.addColorStop(1, "rgba(24,12,8,0)");
+      c.fillStyle = g;
+      c.fillRect(-wide, -wide, wide * 2, wide * 2);
+      c.restore();
+    });
   }
   return {
     canvas,
@@ -226,21 +229,21 @@ export async function createStudio(
     ) {
       markStanding(c, "a box's or a bag's shadow");
       noteShade(c, shades.laid, { x, y, wide, dark });
-      c.save();
-      if (view) {
-        c.translate(x + 2, y + 1);
+      asLayer(c, { name: "a box's or a bag's shade", shade: true }, () => {
+        c.save();
         c.fillStyle = `rgba(30,14,6,${dark})`;
-        c.fill(footPath(seenBox({ ...FRONT, ...view })));
+        if (view) {
+          c.translate(x + 2, y + 1);
+          c.fill(footPath(seenBox({ ...FRONT, ...view })));
+        } else {
+          c.translate(x + 3, y - 1);
+          c.scale(1, 0.1);
+          c.beginPath();
+          c.arc(0, 0, wide, 0, 7);
+          c.fill();
+        }
         c.restore();
-        return;
-      }
-      c.translate(x + 3, y - 1);
-      c.scale(1, 0.1);
-      c.fillStyle = `rgba(30,14,6,${dark})`;
-      c.beginPath();
-      c.arc(0, 0, wide, 0, 7);
-      c.fill();
-      c.restore();
+      });
     },
     /**
      * Eyes that show in the dark: the champions' are dark themselves, so each

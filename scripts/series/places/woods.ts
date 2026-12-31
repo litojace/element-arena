@@ -11,6 +11,7 @@ import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { withEveryArm } from "../engine/every-arm";
+import { asLayer } from "../engine/watched-layers";
 import { shadeGround } from "../engine/ground-shade";
 import { drawHeld, drawTossed, hugged } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
@@ -93,6 +94,9 @@ export async function openWoods(
 
   function figure(t: number, p: Placed) {
     shadeGround(studio, p, 0.5);
+    asLayer(c, { name: p.id }, () => itself(t, p));
+  }
+  function itself(t: number, p: Placed) {
     const green = stage.sprigAt?.(t);
     const worn = green?.who === p.id && green.shown > 0 ? green : undefined;
     const wear = () =>
@@ -137,7 +141,8 @@ export async function openWoods(
         },
         {
           y: p.armsAt ?? p.depth ?? p.y,
-          draw: () => drawArmsOver(studio, arms, p),
+          draw: () =>
+            asLayer(c, { name: p.id }, () => drawArmsOver(studio, arms, p)),
         },
       ]),
       ...(nearer ? [{ y: nearer.y, draw: () => put(c, nearer.picture) }] : []),
@@ -153,11 +158,13 @@ export async function openWoods(
         y: b.depth ?? b.y,
         is: { who: "the box", x: b.x },
         draw: () =>
-          on
-            ? drawBoxOnHead(studio, on, (how) =>
-                studio.drawBox(box, b.x, b.y, b, how),
-              )
-            : studio.drawBox(box, b.x, b.y, b),
+          asLayer(c, { name: "the box" }, () =>
+            on
+              ? drawBoxOnHead(studio, on, (how) =>
+                  studio.drawBox(box, b.x, b.y, b, how),
+                )
+              : studio.drawBox(box, b.x, b.y, b),
+          ),
       });
     }
     for (const thing of things.sort((p, q) => p.y - q.y)) {

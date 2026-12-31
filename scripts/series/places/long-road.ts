@@ -38,6 +38,7 @@ import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { withEveryArm } from "../engine/every-arm";
 import type { FigurePose } from "../engine/figures";
+import { asLayer } from "../engine/watched-layers";
 import { shadeGround } from "../engine/ground-shade";
 import { drawHeld, hugged } from "../engine/holding";
 import type { Rgb } from "../engine/light";
@@ -281,9 +282,11 @@ export async function openLongRoad(
     });
     for (const p of placed) {
       shadeGround(studio, p, 0.5);
-      drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
-      drawHeld(studio, chestnuts, p);
-      drawArmsOver(studio, arms, p);
+      asLayer(c, { name: p.id }, () => {
+        drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
+        drawHeld(studio, chestnuts, p);
+        drawArmsOver(studio, arms, p);
+      });
     }
     const { x, y, size, ...pose } = stage.boxAt(t);
     const putBox = ({ over, on = c }: BoxDrawing = {}) => {
@@ -303,8 +306,9 @@ export async function openLongRoad(
       on.restore();
     };
     const carrier = placed.find((p) => p.crowned);
-    if (carrier) drawBoxOnHead(studio, carrier, putBox);
-    else putBox();
+    asLayer(c, { name: "the box" }, () =>
+      carrier ? drawBoxOnHead(studio, carrier, putBox) : putBox(),
+    );
     lighting.lay(c, view, stage.night, [], flamesOf(studio));
   }
   return { ...castOf(stage), draw };

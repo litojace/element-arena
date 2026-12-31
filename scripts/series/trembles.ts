@@ -41,6 +41,25 @@ const offSmooth = (run: readonly SpotAt[], axis: "x" | "y") =>
     off: it[axis] - SMOOTH.reduce((sum, k, j) => sum + k * run[i + j][axis], 0),
   }));
 
+/** Where a spot is more than `most` off its smooth way, in one frame or many:
+ *  for what stands still while only the camera moves. */
+export const strayingIn = (
+  name: string,
+  track: readonly SpotAt[],
+  cuts: ReadonlySet<number>,
+  most: number,
+): Seen[] =>
+  runsOf(track, cuts).flatMap((run) =>
+    (["x", "y"] as const).flatMap((axis) =>
+      offSmooth(run, axis)
+        .filter(({ off }) => Math.abs(off) > most)
+        .map(({ frame, off }) => ({
+          ...{ frame, name, much: Math.abs(off) },
+          what: `${Math.abs(off).toFixed(2)} px off its way`,
+        })),
+    ),
+  );
+
 function toAndFro(run: readonly SpotAt[], name: string): Seen[] {
   return (["x", "y"] as const).flatMap((axis) => {
     const far = offSmooth(run, axis).filter(

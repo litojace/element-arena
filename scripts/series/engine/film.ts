@@ -30,6 +30,8 @@ import { hasTail } from "./tail-art";
 import { tailSeen } from "./tail-faults";
 import { createTails } from "./tails";
 import { measureTips } from "./tip-lights";
+import { overlapsOf } from "./over-each-other";
+import { layersOf, watchLayers } from "./watched-layers";
 import { createStudio } from "./studio";
 
 /** Where a line's words stand, unless it says otherwise. */
@@ -233,6 +235,24 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.shades.laid = undefined;
     return laid;
   }
+  /** What lies over what in the frame at `t`. */
+  async function over(t: number) {
+    watchLayers(c);
+    await draw(t);
+    return overlapsOf(layersOf(c));
+  }
+  /** Where each thing of the frame at `t` is in the picture, by its corners. */
+  async function things(t: number) {
+    studio.laid = [];
+    watchPut((on, picture) => on === c && layPicture(studio, picture));
+    try {
+      await draw(t);
+      return studio.laid;
+    } finally {
+      watchPut();
+      studio.laid = undefined;
+    }
+  }
   /** How far what lies on somebody's head reaches into it at `t`. */
   async function rests(t: number) {
     studio.rests = [];
@@ -321,6 +341,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       tails,
       lights,
       shades,
+      over,
+      things,
       build,
       showConstruction,
       bareNecks,

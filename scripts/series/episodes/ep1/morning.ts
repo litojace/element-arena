@@ -1,4 +1,5 @@
 /** The last morning, as both of its scenes have it. */
+import { asLayer } from "../../engine/watched-layers";
 import { CAMPS_VIEW } from "./box-views";
 import type { Rgb } from "../../engine/light";
 import type { Placed } from "../../engine/stage";
@@ -53,6 +54,8 @@ export const morningThings = (studio: Studio, sinks?: Sinking): Thing[] => [
     y: SITS.pyranda.y - 0.1,
     draw: (c) =>
       sinks !== undefined &&
-      drawSinkingTail(c, studio, sitting("pyranda"), sinks),
+      asLayer(c, { name: "pyranda" }, () =>
+        drawSinkingTail(c, studio, sitting("pyranda"), sinks),
+      ),
   },
 ];

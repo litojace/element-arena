@@ -1,6 +1,7 @@
 /** What stands by that road whoever is on it. */
 import { put } from "../../engine/paint";
 import { drawOnWetFloor } from "../../engine/wet-floor";
+import { asLayer } from "../../engine/watched-layers";
 import type { Thing } from "../../places/woods";
 import {
   drawRainPuddle,
@@ -19,7 +20,7 @@ export async function stumpBy(c: CanvasRenderingContext2D): Promise<Thing> {
     draw() {
       c.save();
       c.translate(STUMP.x, STUMP.y);
-      put(c, stump);
+      asLayer(c, { name: "the stump" }, () => put(c, stump));
       c.restore();
     },
   };
@@ -35,7 +36,7 @@ export async function rootOver(c: CanvasRenderingContext2D): Promise<Thing[]> {
     draw() {
       c.save();
       c.translate(ROOT_X, ROAD_Y);
-      part(c);
+      asLayer(c, { name: "the root" }, () => part(c));
       c.restore();
     },
   }));

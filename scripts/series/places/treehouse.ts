@@ -3,6 +3,7 @@
  * table and the box, whoever stands before it, then the light over it all
  * and what shines by itself.
  */
+import { asLayer } from "../engine/watched-layers";
 import { flamesOf } from "../engine/tip-lights";
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
@@ -172,6 +173,9 @@ export async function openTreehouse(
       shadeOnTable(c, !!(p.before || p.overLid) && standsOnTop(p), () =>
         studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6),
       );
+    asLayer(c, { name: p.id }, () => itself(p, t));
+  }
+  function itself(p: Placed, t: number) {
     if (p.clings) return cling.draw(studio, p, p.clings, t, furniture.pole);
     if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
     if (p.overLid) return lid.behind(studio, p, p.overLid);
@@ -192,21 +196,32 @@ export async function openTreehouse(
     const at = p.holds?.rests;
     shadeOnTable(c, !!at && isOnTable(at), () => shadeUnderBag(studio, p));
   }
+  const heldAndArms = (p: Placed) =>
+    asLayer(c, { name: p.id }, () => {
+      drawHeld(studio, chestnuts, p);
+      drawArmsOver(studio, arms, p);
+    });
   function drawPost({ x, y }: Point) {
     shadeOnTable(c, true, () =>
       studio.contactShadow(x + 2, y, POST.half * 2.1, 0.6),
     );
-    c.save();
-    c.translate(x, y);
-    put(c, post);
-    c.restore();
+    asLayer(c, { name: "the letters" }, () => {
+      c.save();
+      c.translate(x, y);
+      put(c, post);
+      c.restore();
+    });
   }
   function drawBox(t: number) {
     const pose = stage.boxAt(t);
     if (!pose) return;
     const { x = BOX_AT.x, y = BOX_AT.y } = pose;
-    studio.boxShadow(x, y, undefined, undefined, pose.view);
-    studio.drawBox(box, x, y, pose);
+    asLayer(
+      c,
+      { name: "the box's shade", shade: true, fallsOn: "the table" },
+      () => studio.boxShadow(x, y, undefined, undefined, pose.view),
+    );
+    asLayer(c, { name: "the box" }, () => studio.drawBox(box, x, y, pose));
     const dust = stage.dustAt?.(t, { x, y });
     if (dust) drawPuffs(c, dust);
   }
@@ -300,7 +315,7 @@ export async function openTreehouse(
     for (const p of placed) if (!p.before && !p.overLid) figure(p, t);
     if (!stage.noTable) {
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);
-      put(c, furniture.table);
+      asLayer(c, { name: "the table" }, () => put(c, furniture.table));
     }
     const letters = stage.postAt?.(t);
     if (letters) drawPost(letters);
@@ -316,21 +331,22 @@ export async function openTreehouse(
         );
     if (nut && !bagThere) arms.nut(c, nut, BAG_ON_TABLE);
     drawBox(t);
-    for (const p of placed) if (p.overLid) lid.before(studio, p, p.overLid);
+    for (const p of placed) {
+      const { id: name, overLid } = p;
+      if (overLid) asLayer(c, { name }, () => lid.before(studio, p, overLid));
+    }
     for (const p of placed)
       if (!p.before) {
-        drawArmsRound(studio, arms, p);
+        asLayer(c, { name: p.id }, () => drawArmsRound(studio, arms, p));
         shadeOfBag(p);
         if (nut && p === bagThere) arms.nut(c, nut, BAG_ON_TABLE);
-        drawHeld(studio, chestnuts, p);
-        drawArmsOver(studio, arms, p);
+        heldAndArms(p);
       }
     for (const p of placed) if (p.before) figure(p, t);
     for (const p of placed)
       if (p.before) {
         shadeOfBag(p);
-        drawHeld(studio, chestnuts, p);
-        drawArmsOver(studio, arms, p);
+        heldAndArms(p);
       }
 
     const unstruck = DARK.map((dark, i) =>
