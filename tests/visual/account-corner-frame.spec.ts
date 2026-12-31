@@ -137,3 +137,21 @@ for (const size of SIZES) {
     expect(ringRight).toBeLessThanOrEqual(framed.name.left);
   });
 }
+
+// The coins and XP a match paid are written on the corner as its results
+// open. The avatar beside them stays the one it was: written anew, its picture
+// is one more to load just then (results-opens.spec.ts).
+test("new coins leave the avatar's picture as it was", async ({ page }) => {
+  await openLobby(page);
+  const picture = page.locator("#account-profile .portrait-avatar");
+  await expect(picture).toBeVisible();
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>(
+      "#account-profile .portrait-avatar",
+    )!.dataset.stays = "yes";
+    document.getElementById("account-coins")!.dataset.old = "yes";
+    (window as any).__sock.fire("economy-changed");
+  });
+  await expect(page.locator("#account-coins:not([data-old])")).toBeVisible();
+  await expect(picture).toHaveAttribute("data-stays", "yes");
+});

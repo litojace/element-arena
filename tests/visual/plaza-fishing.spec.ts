@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { plazaGround } from "../../apps/client/src/plaza/plaza-cosmetics";
 import { openPlaza, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import {
@@ -137,15 +138,16 @@ async function fightIt(page: Page, key = false) {
   const b = await box(page, "#pz-fish-act");
   if (!key) await page.mouse.move((b.l + b.r) / 2, (b.t + b.b) / 2);
   let down = false;
-  // A fight lasts seconds. On a page that answers slowly, 800 looks could
-  // take the whole test's time: it says so at a minute instead.
+  // The game ends a fight itself, after 25 s at most (PLAZA_FIGHT.maxTicks).
+  // By the clock, not by a number of looks: 800 quick ones ended before a
+  // long fight did. One still going at a minute says so.
   const until = Date.now() + 60_000;
-  for (let i = 0; i < 800; i++) {
+  for (let looks = 0; ; looks++) {
     const m = await mode(page);
     if (m.phase !== "fight") break;
     if (Date.now() > until)
       throw new Error(
-        `the fight was still going after 60 s (${i} looks): ${JSON.stringify(m.fight)} ${JSON.stringify(await plazaHealth(page))}`,
+        `the fight was still going after 60 s (${looks} looks): ${JSON.stringify(m.fight)} ${JSON.stringify(await plazaHealth(page))}`,
       );
     const f = m.fight;
     if (f?.result === "going") {
@@ -355,6 +357,15 @@ for (const size of [
       // and the fight's close-up comes in. Land it (a fish that gets away
       // is a fair result, and so is a tap a slow machine sends after the
       // window: cast again, at most four times).
+      // The catch brings a Void Shard (the database's word, sent with the
+      // catch's progress while the fish is still in the air).
+      await page.evaluate(() => {
+        (window as any).__plazaPrize = {
+          kind: "shard",
+          amount: 1,
+          champion: "voltkit",
+        };
+      });
       let landed = false,
         shot = false;
       for (let tries = 0; tries < 4 && !landed; tries++) {
@@ -401,8 +412,24 @@ for (const size of [
       await expect(card).toBeVisible();
       await expect(card).toContainText("First catch!");
       await expect(card).toContainText(/\+\d+ coins/);
+      await expect(card.locator('.prize[data-kind="shard"]')).toHaveText(
+        "+1 Void Shard!for Voltkit",
+      );
+      // The titles it earned are said once the card is gone, not over it.
+      await expect(toast(page)).not.toContainText("New title");
+      // The card keeps clear of the round button the next cast needs.
+      const [c, a] = [
+        await box(page, ".pz-catch-card"),
+        await box(page, "#pz-fish-act"),
+      ];
+      expect(
+        c.b <= a.t || c.r <= a.l || c.l >= a.r || c.t >= a.b,
+        `the card ${JSON.stringify(c)} over the button ${JSON.stringify(a)}`,
+      ).toBe(true);
       await expect(page.locator("#pz-feed")).toContainText("First catch:");
       await snap(page, info, `fishing-catch-${name}`);
+      await expect(toast(page)).toContainText("New title: First Nibble");
+      await expect(card).toBeHidden();
       await expect.poll(() => phase(page)).toBe("idle");
       await expect
         .poll(() =>
@@ -447,8 +474,8 @@ for (const size of [
       await page.click("#pz-fish-book2");
       const book = page.locator("#pz-fishbook");
       await expect(book).toBeVisible();
-      await expect(page.locator("#pz-fishbook-count")).toHaveText(
-        `1 / ${PLAZA_FISH.length}`,
+      await expect(page.locator('[data-ui-fishbook="fish"]')).toContainText(
+        `1/${PLAZA_FISH.length}`,
       );
       await expect(page.locator(".pz-fish:not(.unknown)")).toHaveCount(1);
       await expect(page.locator(".pz-fish.unknown small.first")).toHaveCount(
@@ -661,6 +688,37 @@ test("Fish walks you out onto the dock, facing the water, and the line goes out 
   page,
 }, info) => dockWalk(page, info, false));
 
+// The rod is in the angler's paw, so it points where they face. Whoever came
+// to the spot walking left was turned to the water for one frame only, then
+// fished with the rod over the bank (26 Dec).
+test("an angler who came walking left still faces the water", async ({
+  page,
+}) => {
+  await openPlaza(page);
+  const { stand, walk } = PLAZA_DOCK;
+  await page.evaluate(({ x, y }) => (window as any).__plazaPosition(x, y), {
+    x: walk.x1,
+    y: stand.y,
+  });
+  const fish = page.locator("#pz-interact");
+  await expect(fish).toHaveAttribute("data-id", "fish");
+  // Pressed in the page, so no frame of the short walk goes unseen.
+  const faces = await fish.evaluate(async (button: HTMLElement, { x }) => {
+    const { P } = (window as any).__plaza,
+      seen: number[] = [],
+      until = performance.now() + 15_000;
+    button.click();
+    let still = 0;
+    while (still < 20 && performance.now() < until) {
+      await new Promise(requestAnimationFrame);
+      seen.push(P.look.face);
+      still = Math.abs(P.x - x) < 8 && Math.abs(P.vx) < 1 ? still + 1 : 0;
+    }
+    return { walked: seen.includes(-1), still, end: seen.at(-1) };
+  }, stand);
+  expect(faces).toEqual({ walked: true, still: 20, end: 1 });
+});
+
 test("the dock walk stops on the dock through a long frame as it arrives", async ({
   page,
 }, info) => dockWalk(page, info, true));
@@ -718,18 +776,20 @@ test("on a keyboard: E enters and casts, a tap before the bite loses the fish, E
   expect(["leap", "miss", "idle"]).toContain(await fightIt(page, true));
   await page.keyboard.press("Escape");
   await expect(page.locator("#pz-fishhud")).toBeHidden();
-  // The whole book filled: the server's progress brings the title.
+  // The first pond's fish all caught: the server's progress brings the
+  // title, and the book has it to wear.
   await page.evaluate(
     (ids) => {
       const w = window as any;
       const p = structuredClone(w.__plazaProgress);
       p.fishBook = Object.fromEntries(ids.map((id: string) => [id, 1]));
       p.fishTitle = true;
+      p.fishTitles = ["Master Angler"];
       w.__sock.fire("plaza-progress", p);
     },
-    PLAZA_FISH.map((f) => f.id),
+    PLAZA_FISH.filter((f) => !f.since).map((f) => f.id),
   );
-  await expect(toast(page)).toContainText("The Master Angler title is yours");
+  await expect(toast(page)).toContainText("New title: Master Angler!");
   // The map no longer has a Fish book button (fishing has its own); B
   // still opens it.
   await page.click("#pz-map-btn");
@@ -738,9 +798,8 @@ test("on a keyboard: E enters and casts, a tap before the bite loses the fish, E
   await expect(page.locator("#pz-map")).toBeHidden();
   await page.locator(".plaza-layer").focus();
   await page.keyboard.press("b");
-  await expect(page.locator("#pz-fishbook-note")).toContainText(
-    "Title earned: Master Angler",
-  );
+  await page.click('[data-ui-fishbook="titles"]');
+  await expect(page.locator('[data-title="first-pond"]')).toHaveClass(/held/);
   await page.keyboard.press("Escape");
   await expect(page.locator("#pz-fishbook")).toBeHidden();
   expect(errors).toEqual([]);
@@ -982,6 +1041,7 @@ for (const size of [
           n,
           ring: { x: (toX(l) + toX(r + 1)) / 2, bottom: toY(b + 1) },
           me: { x: w.__plaza.P.x, y: w.__plaza.P.y },
+          character: w.__plaza.P.character as string,
         };
       },
       { x0: D.x0, x1: D.x1, y0: D.y0, y1: D.y1 },
@@ -989,7 +1049,8 @@ for (const size of [
     await snap(page, info, `fishing-dock-stand-${name}`);
     expect(at.n, "the ring shows on the dock").toBeGreaterThan(20);
     const mid = { x: (D.x0 + D.x1) / 2, y: (D.y0 + D.y1) / 2 },
-      ringY = at.ring.bottom - 11 - 1.25;
+      // The spot the ring is drawn for: it lies on the champion's own ground.
+      ringY = at.ring.bottom - 11 - 1.25 - plazaGround(at.character).drop;
     // Drawn where the feet are, whoever the champion (drawBody centres the
     // ring, the shadow and the art on them)...
     expect(Math.abs(at.ring.x - at.me.x), JSON.stringify(at)).toBeLessThan(1.5);
@@ -997,8 +1058,9 @@ for (const size of [
     // ... and those a little past the deck's middle toward the water (the
     // stand is 9 px past it), give or take where the walk stopped: never
     // back at 19 px, where it stood before, nor at the very middle. On the
-    // deck's middle line (it was 10 px toward the near edge). The ring is 29 by 11 round the feet (plaza-scene.ts drawBody),
-    // drawn 2.5 px thick: its middle, across and from its lowest edge.
+    // deck's middle line (it was 10 px toward the near edge). The ring is
+    // 29 by 11 round the feet (plaza-scene.ts drawBody), drawn 2.5 px thick:
+    // its middle, across and from its lowest edge.
     const past = at.ring.x - mid.x,
       why = `ring drawn at x ${at.ring.x.toFixed(1)}, the dock's middle ${mid.x} (${JSON.stringify(at)})`;
     expect(past, why).toBeGreaterThan(3);

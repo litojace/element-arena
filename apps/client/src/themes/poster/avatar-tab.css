@@ -1,0 +1,160 @@
+/* The player card's Avatar tab (screens/avatar-picker.ts): your own picture,
+   then a shelf of avatars for each style, on one page. Chosen is cream, with
+   a tick; a friend's portrait not yours yet is dimmed under a padlock, as a
+   locked stage is on the world map. */
+
+/* ── your own picture: what it is, its rules, the button ── */
+:root[data-ui="poster"] .pf-photo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--fill-card);
+}
+:root[data-ui="poster"] .pf-photo-now {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+:root[data-ui="poster"] .pf-photo-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+:root[data-ui="poster"] .pf-photo-note {
+  margin: 0;
+}
+
+/* ── a shelf ── */
+/* Its name, and the answer to a tap, stay in sight while it scrolls. */
+:root[data-ui="poster"] .pf-shelf-head {
+  position: sticky;
+  z-index: 1;
+  top: -2px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 8px 2px;
+  background: var(--panel-top);
+}
+:root[data-ui="poster"] .pf-shelf-head > .ui-h {
+  flex: none;
+}
+:root[data-ui="poster"] .pf-shelf-head > small {
+  text-align: right;
+}
+/* Nine across: two rows of champions, then the bosses. Five where nine would
+   be too small to tap. */
+:root[data-ui="poster"] .pf-shelf {
+  container-type: inline-size;
+}
+:root[data-ui="poster"] .pf-avatars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+@container (max-width: 469px) {
+  /* A lock's reason fills a line of its own: no tile moves when it is said. */
+  :root[data-ui="poster"] [data-avatar-shelf="comic"] > .pf-shelf-head {
+    display: grid;
+    gap: 2px;
+  }
+  :root[data-ui="poster"] [data-avatar-shelf="comic"] > .pf-shelf-head > small {
+    text-align: left;
+  }
+}
+@container (min-width: 470px) {
+  :root[data-ui="poster"] .pf-avatars {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+@container (min-width: 700px) {
+  :root[data-ui="poster"] .pf-avatars {
+    gap: 12px;
+  }
+}
+
+/* ── an avatar ── */
+/* Round on every browser: the picture is the square (aspect-ratio on an
+   <img> holds everywhere), and the button wraps it. Squaring the button
+   itself failed on iPhone and iPad Safari, which stretched it taller than
+   wide, so the round-clipped picture turned into an ellipse (owner,
+   19 Nov). */
+:root[data-ui="poster"] .pf-avatar {
+  position: relative;
+  display: block;
+  align-self: start;
+  min-width: 44px;
+  height: auto;
+  padding: 2px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .pf-avatar .portrait-avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+}
+:root[data-ui="poster"] .pf-avatar:is(:hover, :focus-visible) {
+  border-color: var(--ui-line-2);
+}
+:root[data-ui="poster"] .pf-avatar.is-on {
+  border-color: var(--paper);
+}
+:root[data-ui="poster"] .pf-avatar[aria-busy="true"] {
+  opacity: 0.6;
+}
+:root[data-ui="poster"] .pf-avatar-worn {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .pf-avatar-worn svg {
+  width: 12px;
+  height: 12px;
+  color: inherit;
+  opacity: 1;
+  stroke-width: 4;
+}
+:root[data-ui="poster"] .pf-avatar.is-locked .portrait-avatar {
+  filter: grayscale(1) brightness(0.5);
+}
+:root[data-ui="poster"] .pf-avatar-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .pf-avatar-lock svg {
+  width: 40%;
+  height: 40%;
+}
+
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pf-photo {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+  :root[data-ui="poster"] .pf-photo-now {
+    width: 44px;
+    height: 44px;
+  }
+  :root[data-ui="poster"] .pf-shelf-head {
+    padding-block: 5px;
+  }
+}

@@ -12,7 +12,7 @@ Code:
 - The fighter's pet at join (`arena_my_pet`): `apps/server/src/fighter-appearance.ts`.
 - Powers in the fight: `apps/server/src/simulation.ts` (`petPower`, `petAwake`, `dealPetReflects`).
 - Art: `apps/client/src/pets/pet-art.ts`. Lines are drawn at the usual widths (a 2-unit outline) and thinned to 0.8 in `petLayers` ([art-line-weight.md](art-line-weight.md)).
-- In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` and `ultimateCallout` in `main.ts`.
+- In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` in `main.ts` and the ultimate's name in `apps/client/src/battle/ult-name/`.
 - In the pick room: `pickPets` in `main.ts`, `petRow` in `apps/client/src/screens/pick-room-view.ts` (below, "In the pick room").
 - The Shop's Pets tab and My Pets: `apps/client/src/screens/pets-view.ts` (wired in `fitting-room.ts`), `pet-stage-motion.ts`, `pet-stage-rig.ts` and `themes/poster/pets.css`.
 - Flying or walking, and the size of a following pet: `apps/client/src/pets/pet-gait.ts`.
@@ -133,6 +133,10 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
 | Legendary | a two-colour body, a glow and a trail                                               |
 | Mythical  | a shimmer over all of it                                                            |
 
+- **Tiny Climber** (floor 20 of the Spire, Epic, never sold) is one look for
+  all three: a felt hat, a canvas pack and a coil of rope bigger than the pet,
+  each cut to the species' measures (`apps/client/src/pets/tiny-climber.ts`,
+  `packages/shared/src/spire-pet-skins.ts`).
 - Accessories belong to one species each, ten per species
   (`PET_ACCESSORIES`):
   - Sproutling: flower crown, acorn cap, bee wings, lotus crown and more.
@@ -229,6 +233,10 @@ the Shop's stage:
   jumps; Quillpup curls and Shellkin tucks in place.
 - With Reduce motion a match, the Plaza and the Lobby keep their still
   poses (no tricks), as before.
+- **A Mythical keeps its aura, still** (owner's rules of 22 Dec): with Reduce
+  motion or at Low, in the Lobby, on the Shop's and My Pets stage and in the
+  Plaza, its ring and head sprites are drawn at one moment
+  (`pets/mythic-still.ts`; the stage's canvas: `screens/pet-stage-still.ts`).
 - **Size** (owner, 5 Dec: "giảm kích cỡ pet đi theo tướng xuống 1 tí xíu để
   tiết kiệm space"; option C of four): a following pet is 85% of its old
   size (`PET_FOLLOW_SCALE`): 44 px in the Plaza (was 52) and 37 px in a match
@@ -326,17 +334,19 @@ Shop and matches):
 - `PET_SIZE` is 44 world px (the drawn pet about 35 px, some three fifths
   of its champion: "a bit smaller", as asked).
 - Skin particles, glows and trails draw through the effects engine
-  (`fx-engine.ts`), so the graphics levels thin them like any effect. Low
-  graphics and Reduce motion draw none.
+  (`fx-engine.ts`), so the graphics levels thin them like any effect. At Low
+  your own pet keeps its glow and a Mythical its aura, the others' go
+  (`battle/own-first.ts`); with Reduce motion every pet keeps them, still.
+  Loose particles are drawn at neither.
 - The scene re-reads the pets whenever the snapshot it drew them from
   changes (`petsFor`). A scene restarted between snapshots still shows them.
 - **A power goes off:** its word (MEND, THORNS, GUARD) pops over the pet
   in the power's colour, with a ring, then rises and fades in about a
   second. It is shown at most once every 0.4 s per pet, never over the
   champion, and never blocks input.
-- **An ultimate:** its name sweeps in over the caster, above the name
-  plate, on a band in the caster's colour. It rises and fades after about
-  0.8 s, once per 1.5 s per caster.
+- **An ultimate:** its name lands over the caster, clear of every plate, and
+  fades after about a second, once per 1.5 s per caster
+  ([docs/ultimate-moment.md](ultimate-moment.md), "The name's lettering").
 - With Reduce motion, both show still and leave after about a second.
 - **Its side takes a round** (owner, 4 Dec 2026: "cho pet trong trận cũng
   làm trò khi thắng nha"; then "lúc thắng cả trận màn hình kết quả che hết
@@ -1008,7 +1018,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
   - or a note to wake the pet first.
 - On a pet you have already, the power panel says how long it has and
   that it is renewed in My Pets, with no plans of its own.
-- Buying a skin asks to confirm, with a "Take it along now" box.
+- Buying a skin asks to confirm. Then "It's yours!" shows the pet in it,
+  with a gold "Take it along" (`screens/bought/`); a pet not yet awake can't
+  wear it, so there it says to wake it first.
 - On phones the cards stack their name under the art, the plans become
   two-line buttons, and "Mythic Hall" shortens to "Mythic" so five tabs
   fit at 667 px.
@@ -1026,7 +1038,7 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
     the svg's pet shows as before.
   - It runs while the stage shows, waits while the page is hidden, and
     doesn't run at all with Reduce motion or on Low graphics (the svg's pet
-    stands still, as before). One rAF, about a dozen pictures a frame; the
+    stands still; a Mythical's is one still canvas with its aura). One rAF, about a dozen pictures a frame; the
     canvas is measured once and on a resize.
   - `tests/visual/pets.spec.ts` ("the stage's pet moves part by part") at
     the four sizes: its feet on the floor, what it draws changing, a hop
@@ -1039,6 +1051,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
     (`tests/unit/ui-theme.test.ts`).
   - It waits while the page is hidden, with Reduce motion and on Low
     graphics.
+  - It waits too while a newly picked skin's parts are painted: the svg
+    stands still until they take its place, so a flier hovers from its
+    first frame and a Mythical's colours don't snap back.
 
 ## My Pets, beside the Wardrobe (6 Dec 2026)
 

@@ -6,6 +6,7 @@ import {
 } from "workbox-precaching";
 import { registerRoute, NavigationRoute } from "workbox-routing";
 import { clientsClaim } from "workbox-core";
+import { AUDIO_CACHES } from "./sounds/audio-caches";
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
 };
@@ -59,20 +60,22 @@ const OPTIONAL = [
     type: "image/",
     max: 320,
   },
+  // The skill and rite tiles (skill-things/painted/, about 100): their own
+  // too, so that every button has its picture offline.
+  {
+    cache: "arena-tiles-v1",
+    test: /^\/assets\/tile-[^/]+\.webp$/,
+    type: "image/",
+    max: 160,
+  },
   {
     cache: "arena-art-v1",
     test: /^\/assets\/[^/]+\.webp$/,
     type: "image/",
     max: 48,
   },
-  // The soundtrack's recordings (music-files.ts): eight, fetched as each
-  // is about to play, kept for the next start and offline.
-  {
-    cache: "arena-music-v1",
-    test: /^\/assets\/[^/]+\.m4a$/,
-    type: "audio/",
-    max: 10,
-  },
+  // The songs, and apart from them the recorded sounds.
+  ...AUDIO_CACHES,
 ] as const;
 async function trim(name: string, max: number) {
   const cache = await caches.open(name);

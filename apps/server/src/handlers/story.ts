@@ -73,7 +73,7 @@ export function registerStoryHandlers(
   socket.on("story-stage", async (data: unknown, cb: unknown) => {
     stopWatching();
     if (!requirePlayer(cb)) return;
-    if (!story.enabled) return fail(cb, "Story mode isn't open yet.");
+    if (!story.openTo(account())) return fail(cb, "Story mode isn't open yet.");
     if (!allowed(15)) return fail(cb, "Too many requests.");
     const result = storyStageRequestSchema.safeParse(data);
     if (!result.success)
@@ -84,11 +84,11 @@ export function registerStoryHandlers(
     if (getSession(socket.id))
       return fail(cb, "Leave your current room first.");
     if (updating(cb)) return;
-    const accountId = account()!.id;
+    const player = account()!;
     let found: Awaited<ReturnType<StoryService["stageToStart"]>>;
     try {
       found = await story.stageToStart(
-        accountId,
+        player,
         request.stageId,
         request.content,
         request.encore === true,
@@ -117,7 +117,12 @@ export function registerStoryHandlers(
     if (rooms.size >= 500)
       return fail(cb, "The arena is busy. Please try again later.");
     const seed = randomInt(1, 2 ** 31);
-    const plan = storyRoomPlan(found.stage, request.encore === true, seed);
+    const plan = storyRoomPlan(
+      found.stage,
+      request.encore === true,
+      seed,
+      request.character,
+    );
     if (!storyRoomBuilt(plan))
       return fail(cb, "This story stage isn't ready to play yet.");
     let code: string;
@@ -133,7 +138,8 @@ export function registerStoryHandlers(
     seatStory(
       arena,
       {
-        accountId,
+        accountId: player.id,
+        early: found.early,
         playerId: me.id,
         chapter: found.chapter,
         stage: found.stage,

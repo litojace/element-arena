@@ -1,4 +1,4 @@
-import { arenaViewport } from "./arena-viewport";
+import { arenaViewport, PHONE_PVP_ZOOM } from "./arena-viewport";
 import {
   RAID_OVERSCROLL,
   apronFor,
@@ -47,8 +47,9 @@ export class FollowCamera {
     reduced: boolean,
     /** World the view may show above the court (y < 0), e.g. its stands. */
     top = 0,
-    /** Mobile PvP uses a wider field of view than solo practice. */
-    focusZoom = 1.65,
+    /** How much closer than the overview it follows: a match's and
+     * practice's alike. */
+    focusZoom = PHONE_PVP_ZOOM,
     /** Decorative world below the playable court; does not change the zoom. */
     bottom = 0,
     /** Screen pixels covered at the top (the PvP badge on phones): the view

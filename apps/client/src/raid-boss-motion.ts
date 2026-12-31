@@ -1,4 +1,5 @@
 import type { Snapshot } from "@arena/shared";
+import { landedLit } from "./story/keepers/lumiwick";
 
 export type RaidBossCue =
   | "roar"
@@ -35,7 +36,6 @@ export class RaidBossMotion {
     result: unknown;
   };
   private clock?: number;
-  private hurtAge = 10;
   private phaseAge = 10;
   private deathAge = 0;
   private slamAge = 10;
@@ -67,7 +67,7 @@ export class RaidBossMotion {
     if (reset) {
       this.clock = clock;
       this.time = 0;
-      this.hurtAge = this.phaseAge = this.slamAge = this.crashAge = 10;
+      this.phaseAge = this.slamAge = this.crashAge = 10;
       this.deathAge = 0;
       this.chipAt = -10;
       this.speed = 0;
@@ -84,7 +84,6 @@ export class RaidBossMotion {
         : Math.max(0, Math.min(0.1, clock - (this.clock ?? clock)));
     this.clock = clock;
     this.time += dt;
-    this.hurtAge += dt;
     this.phaseAge += dt;
     this.slamAge += dt;
     this.crashAge += dt;
@@ -134,7 +133,6 @@ export class RaidBossMotion {
               : "chip",
           );
         }
-        this.hurtAge = 0;
       }
       if (
         r.phase > 1 &&
@@ -200,7 +198,8 @@ export class RaidBossMotion {
         }
         this.pendingDebris.delete(id);
       }
-    const dead = r.result === "victory";
+    // A Keeper that came down by itself (a story's phase) was never beaten.
+    const dead = r.result === "victory" && !landedLit(r);
     if (dead) {
       if (this.deathAge === 0) {
         cues.push("fall");
@@ -268,7 +267,6 @@ export class RaidBossMotion {
       charge: progress(charge),
       slam: progress(slam),
       debris: progress(debris),
-      hurt: clamp(1 - this.hurtAge / 0.24),
       transform: clamp(1 - this.phaseAge / 1.6),
       impact: clamp(1 - this.slamAge / 0.55),
       crash: clamp(1 - this.crashAge / 0.65),

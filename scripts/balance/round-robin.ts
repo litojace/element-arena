@@ -22,11 +22,16 @@
  * voltkit:lightning-rod) switches skills off for a skill audit: each gets a
  * kind no bot chooses, so it is never cast (docs/balance-overhaul.md, "Live
  * Wire replaces Spark Trail": a long cooldown still lets it be cast once).
+ *
+ * RR_RITE (a PvP rite's id) gives that rite to its champion from the first
+ * round, to measure the rite itself; RR_RITE_SET (JSON, e.g. {"damage":13})
+ * tries other numbers for it.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import {
   CHARACTERS,
   FIGHTER_IDS,
+  RITE_BY_ID,
   type CharacterId,
 } from "../../packages/shared/src/index.ts";
 import { Arena } from "../../apps/server/src/simulation.ts";
@@ -70,6 +75,15 @@ for (const pair of process.env.RR_SKILL_OFF?.split(",").filter(Boolean) ?? []) {
   skill.kind = "none" as never;
 }
 
+const heldRite = process.env.RR_RITE ? RITE_BY_ID[process.env.RR_RITE] : null;
+if (heldRite === undefined)
+  throw new Error(`unknown rite ${process.env.RR_RITE}`);
+if (heldRite)
+  heldRite.set = {
+    ...heldRite.set,
+    ...JSON.parse(process.env.RR_RITE_SET ?? "{}"),
+  };
+
 const ids: string[] = [...FIGHTER_IDS];
 applyFactors(file === "-" ? {} : JSON.parse(readFileSync(file, "utf8")));
 
@@ -103,6 +117,8 @@ for (let i = 0; i < ids.length; i++)
         arena.start();
         if (!pin || arena.arenaId === pin) break;
       }
+      for (const p of arena.players)
+        if (p.character === heldRite?.fighter) p.rites = [heldRite.id];
       arena.acknowledgeInstructions("A");
       // Twelve minutes at 30 Hz; unfinished matches count for neither side.
       for (let t = 0; t < 30 * 60 * 12 && arena.phase !== "finished"; t++)

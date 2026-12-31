@@ -1,28 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBossReview } from "./boss-review-page";
+import { drawAttacksAnew } from "./boss-attacks";
+import { CLASSIC } from "./cast";
+import { bodyIn, bodyOf, ribbonsIn, ribbonsOf } from "./lumiwick-arms";
 
 // Lumiwick (Emberwing's id): a sky-lantern spirit painted once into one
 // atlas (boss-lumiwick-paint.ts) and posed every frame from the battle's
 // warnings and casts (boss-lumiwick.ts, boss-lumiwick-rig.ts).
-async function review(page: Page) {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.route("**/boss-review-page", (r) =>
-    r.fulfill({
-      contentType: "text/html",
-      body: '<body style="margin:0"></body>',
-    }),
-  );
-  await page.goto("/boss-review-page");
-  await page.evaluate(async () => {
-    const { reviewBosses } = await import("/boss-review.ts");
-    const w = window as any;
-    w.__bossReview = reviewBosses(true);
-    await w.__bossReview.loaded;
-    w.__bossReview.game.loop.sleep();
-  });
-  return errors;
-}
+const ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-balloon";
 /** Set its state and draw it for `frames` frames from `clock`. */
 const draw = (
   page: Page,
@@ -57,7 +42,7 @@ const draw = (
     },
   );
 const rig = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((atlas) => {
     const r = (window as any).__bossReview,
       scene = r.rows[0].g.scene,
       root = scene.children.list.find(
@@ -77,8 +62,8 @@ const rig = (page: Page) =>
           texture: o.texture.key,
           blend: o.blendMode,
         };
-    const tex = r.game.textures.exists("lumiwick-atlas")
-      ? r.game.textures.get("lumiwick-atlas").source[0]
+    const tex = r.game.textures.exists(atlas)
+      ? r.game.textures.get(atlas).source[0]
       : null;
     return {
       visible: !!root?.visible,
@@ -93,7 +78,7 @@ const rig = (page: Page) =>
         .getTextureKeys()
         .filter((k: string) => k.startsWith("vember-")),
     };
-  });
+  }, ATLAS);
 const AIRBORNE = "row.state.raid.airborne = true";
 const warn = (kind: string, at0: number, dur: number, extra = "") =>
   `row.state.raid.warnings = [{ id: 7, kind: '${kind}', startedAt: ${at0}, at: ${at0 + dur},` +
@@ -102,7 +87,7 @@ const warn = (kind: string, at0: number, dur: number, extra = "") =>
 test("Lumiwick is one atlas painted at create, drawn in eight facings", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   await draw(page, {
     clock: 0,
     angle: Math.PI / 2,
@@ -115,16 +100,18 @@ test("Lumiwick is one atlas painted at create, drawn in eight facings", async ({
   expect(front.atlasBytes).toBeLessThanOrEqual(8 * 1024 * 1024);
   expect(front.visible).toBe(true);
   expect(front.oldAtlases).toEqual([]);
-  expect(front.parts.body.frame).toBe("body_0");
+  expect(bodyOf(front.parts).frame).toBe(bodyIn(0));
   expect(front.parts.eyes.frame).toMatch(/^eyes_0_/);
   expect(front.parts.mouth.frame).toMatch(/^mouth_0_/);
-  expect(front.parts.armL && front.parts.armR).toBeTruthy();
-  expect(front.parts.wick && front.parts.curl).toBeTruthy();
-  expect(front.parts.halo.blend).toBe(1);
+  expect(ribbonsOf(front.parts)).toMatch(ribbonsIn("rest"));
+  // its fire, and what curls off its top or flies from it
+  if (CLASSIC) expect(front.parts.wick && front.parts.curl).toBeTruthy();
+  else expect(front.parts.fire && front.parts.pennant).toBeTruthy();
+  // 2.0's glows only as its fire flares
+  if (CLASSIC) expect(front.parts.halo.blend).toBe(1);
+  else expect(front.parts.halo).toBeUndefined();
   expect(
-    Object.values(front.parts).every(
-      (p: any) => p.texture === "lumiwick-atlas",
-    ),
+    Object.values(front.parts).every((p: any) => p.texture === ATLAS),
   ).toBe(true);
 
   // 0 towards the camera, 2 screen right, 4 away; 5-7 are mirrors of 3-1
@@ -140,23 +127,14 @@ test("Lumiwick is one atlas painted at create, drawn in eight facings", async ({
     const s = await rig(page);
     seen.push({
       facing: s.facing,
-      body: s.parts.body.frame,
+      body: bodyOf(s.parts).frame,
       // a mirrored image: one of its scales is negative
-      mirror: s.parts.body.scaleX * s.parts.body.scaleY < 0,
+      mirror: bodyOf(s.parts).scaleX * bodyOf(s.parts).scaleY < 0,
       eyes: s.parts.eyes?.frame.split("_")[1],
     });
   }
   expect(seen.map((s) => s.facing)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-  expect(seen.map((s) => s.body)).toEqual([
-    "body_0",
-    "body_1",
-    "body_2",
-    "body_3",
-    "body_4",
-    "body_3",
-    "body_2",
-    "body_1",
-  ]);
+  expect(seen.map((s) => s.body)).toEqual([0, 1, 2, 3, 4, 3, 2, 1].map(bodyIn));
   expect(seen.map((s) => s.mirror)).toEqual([
     false,
     false,
@@ -184,7 +162,7 @@ test("Lumiwick is one atlas painted at create, drawn in eight facings", async ({
 test("each attack winds up from its warning and follows through from its cast", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   await draw(page, {
     clock: 0,
     angle: Math.PI / 2,
@@ -196,9 +174,9 @@ test("each attack winds up from its warning and follows through from its cast", 
   await draw(page, { clock: 1, frames: 16, setup: warn("dive-bomb", 1, 1.15) });
   const rearing = await rig(page);
   expect(rearing.action).toBe("dive-bomb");
-  expect(rearing.parts.body.y).toBeLessThan(calm.parts.body.y - 10);
+  expect(bodyOf(rearing.parts).y).toBeLessThan(bodyOf(calm.parts).y - 10);
   expect(rearing.parts.eyes.frame).toMatch(/_(glare|closed)$/);
-  expect(rearing.parts.armL.frame).toMatch(/_up_/);
+  expect(ribbonsOf(rearing.parts)).toMatch(ribbonsIn("up"));
   // ...then tips over crown-first along the lane (the cast's streak)
   await draw(page, {
     clock: 2.16,
@@ -213,25 +191,25 @@ test("each attack winds up from its warning and follows through from its cast", 
   await draw(page, { clock: 5, frames: 30, setup: warn("heat-mark", 5, 3) });
   const mark = await rig(page);
   expect(mark.action).toBe("heat-mark");
-  expect(mark.parts.armL.frame).toMatch(/_point_/);
+  expect(ribbonsOf(mark.parts)).toMatch(ribbonsIn("point"));
   // Flame Ring: it hugs itself (ribbons wrapped) as the ring warning fills
-  await draw(page, { clock: 9, frames: 8, setup: warn("flame-ring", 9, 1) });
+  await draw(page, { clock: 9, frames: 14, setup: warn("flame-ring", 9, 1) });
   const ring = await rig(page);
-  expect(ring.parts.armL.frame).toMatch(/_wrap_/);
+  expect(ribbonsOf(ring.parts)).toMatch(ribbonsIn("wrap"));
   // Hot Gust: ribbons drawn up and back before the fan
   await draw(page, {
     clock: 12,
     frames: 14,
     setup: warn("wing-gust", 12, 1.1),
   });
-  expect((await rig(page)).parts.armL.frame).toMatch(/_up_/);
+  expect(ribbonsOf((await rig(page)).parts)).toMatch(ribbonsIn("up"));
   // Scorched Earth: it tips toward the raiders, ribbons out
   await draw(page, {
     clock: 15,
-    frames: 14,
+    frames: 20,
     setup: warn("scorched-earth", 15, 1.4),
   });
-  expect((await rig(page)).parts.armL.frame).toMatch(/_sweep_/);
+  expect(ribbonsOf((await rig(page)).parts)).toMatch(ribbonsIn("sweep"));
   // Ember Rain: it rises high before the sparks pour out
   await draw(page, {
     clock: 18,
@@ -239,7 +217,7 @@ test("each attack winds up from its warning and follows through from its cast", 
     setup: warn("ember-rain", 18, 1.2),
   });
   const rain = await rig(page);
-  expect(rain.parts.body.y).toBeLessThan(calm.parts.body.y - 20);
+  expect(bodyOf(rain.parts).y).toBeLessThan(bodyOf(calm.parts).y - 20);
   // phases heat it up: scorch marks from phase 2, burnt holes in phase 3
   await draw(page, {
     clock: 21,
@@ -249,18 +227,29 @@ test("each attack winds up from its warning and follows through from its cast", 
   const one = await rig(page);
   await draw(page, { phase: 3, clock: 22, frames: 30 });
   const three = await rig(page);
-  const marks = (s: any) =>
-    Object.keys(s.parts).filter((k) => k.startsWith("mark")).length;
-  expect(marks(one)).toBe(0);
-  expect(marks(three)).toBeGreaterThan(2);
-  expect(three.parts.curlFlame).toBeTruthy();
+  const having = (s: any, re: RegExp) =>
+    Object.keys(s.parts).filter((k) => re.test(k)).length;
+  if (CLASSIC) {
+    expect(having(one, /^mark/)).toBe(0);
+    expect(having(three, /^mark/)).toBeGreaterThan(2);
+    expect(three.parts.curlFlame).toBeTruthy();
+  } else {
+    // its paper is scorched, its marshmallow in flames, embers come off it,
+    // and it has a furious face
+    expect(having(one, /^(burns|ablaze|ember\d)/)).toBe(0);
+    expect(one.parts.mallow1).toBeTruthy();
+    expect(three.parts.burns3_full).toBeTruthy();
+    expect(three.parts.mallow3 && three.parts.ablaze).toBeTruthy();
+    expect(having(three, /^ember\d$/)).toBeGreaterThan(2);
+    expect(three.parts.eyes.frame).toMatch(/_furious$/);
+  }
   expect(errors).toEqual([]);
 });
 
 test("grounded by the braziers it slumps with its heart open; beaten it gutters out and crumples", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   await draw(page, {
     clock: 0,
     angle: Math.PI / 2,
@@ -278,9 +267,9 @@ test("grounded by the braziers it slumps with its heart open; beaten it gutters 
   const grounded = await rig(page);
   expect(grounded.action).toBe("grounded");
   expect(grounded.ring).toBeGreaterThan(0);
-  expect(grounded.parts.body.y).toBeGreaterThan(flying.parts.body.y + 40);
+  expect(bodyOf(grounded.parts).y).toBeGreaterThan(bodyOf(flying.parts).y + 40);
   expect(grounded.parts.heart).toBeTruthy();
-  expect(grounded.parts.armL.frame).toMatch(/_slump_/);
+  expect(ribbonsOf(grounded.parts)).toMatch(ribbonsIn("slump"));
   // dazed just after the crash: dizzy eyes and stars
   expect(grounded.parts.eyes.frame).toBe("eyes_0_dizzy");
   expect(
@@ -297,14 +286,14 @@ test("grounded by the braziers it slumps with its heart open; beaten it gutters 
   expect(dead.action).toBe("defeat");
   expect(dead.ring).toBe(0);
   expect(dead.parts.crumple).toBeTruthy();
-  expect(dead.parts.wick).toBeUndefined();
+  expect(dead.parts.wick ?? dead.parts.fire).toBeUndefined();
   expect(errors).toEqual([]);
 });
 
 test("reduced motion holds a still pose, windups included", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   const pose = async (clock: number) => {
     await draw(page, {
       clock,
@@ -330,14 +319,13 @@ test("reduced motion holds a still pose, windups included", async ({
     reduced: true,
     setup: warn("heat-mark", 2.9, 3),
   });
-  expect((await rig(page)).parts.armL.frame).toMatch(/_point_/);
+  expect(ribbonsOf((await rig(page)).parts)).toMatch(ribbonsIn("point"));
   expect(errors).toEqual([]);
 });
 
-test("each attack lands with Lumiwick's own effects, never the shared flipbook", async ({
-  page,
-}) => {
-  const errors = await review(page);
+test("each attack lands with Lumiwick's own effects", async ({ page }) => {
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "emberwing", false);
   /** Run one attack: its warning for `dur` seconds, then its cast; collect what the floor effects drew. */
   const attack = (kind: string, dur: number, extra = "") =>
     page.evaluate(
@@ -364,16 +352,9 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
         ];
         if (extra) new Function("row", "boss", extra)(row, boss);
         const seen = new Set<string>();
-        let flipbook = 0;
         const look = () => {
           for (const k of Object.keys(r.game.registry.get("lumiwick-fx") ?? {}))
             seen.add(k);
-          flipbook = Math.max(
-            flipbook,
-            row.g.scene.children.list.filter(
-              (o: any) => o.name === "boss-spell-flipbook" && o.visible,
-            ).length,
-          );
         };
         let t = t0;
         for (; t < t0 + dur - 0.02; t += 0.05) {
@@ -385,7 +366,7 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
           r.frame(1, (t += 0.05), false, ["emberwing"]);
           look();
         }
-        return { seen: [...seen].sort(), flipbook };
+        return { seen: [...seen].sort() };
       },
       { kind, dur, extra },
     );
@@ -408,7 +389,5 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
     "row.state.raid.flameRings = [{ id: 1, x: boss.x, y: boss.y, radius: 220, startedAt: 0 }]",
   );
   expect(ring.seen).toContain("shimmer");
-  for (const a of [rain, mark, gust, dive, wax, ring])
-    expect(a.flipbook).toBe(0);
   expect(errors).toEqual([]);
 });

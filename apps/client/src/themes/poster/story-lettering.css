@@ -1,0 +1,23 @@
+/* The ink edge of lettered words, round at every corner (story/lettering.ts):
+   --edge is how far it reaches past the letters. */
+:root[data-ui="poster"] .is-lettered {
+  /* The edges lie under all the letters, never over a neighbour's. */
+  isolation: isolate;
+}
+:root[data-ui="poster"] .is-lettered > .letter-edge {
+  position: relative;
+  z-index: -1;
+  display: inline-block;
+  width: 1px;
+  height: 1px;
+  margin: 0 -1px 0 0;
+  overflow: visible;
+  vertical-align: baseline;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: calc(2 * var(--edge));
+  stroke-linejoin: round;
+}
+:root[data-ui="poster"] .letter-edge > text {
+  white-space: pre;
+}

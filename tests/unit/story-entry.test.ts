@@ -25,7 +25,7 @@ import {
 
 // While Apple reviews a build, the story mode must not show to any player
 // (story-flag.ts, STORY_MODE_ON off). A production build is not a
-// development one: there, no way into the story (PLAY's tile, the world
+// development one: there, no way into the story (PLAY's card, the world
 // map) draws anything.
 const src = join(__dirname, "../../apps/client/src");
 
@@ -50,7 +50,7 @@ function untouchableDocument() {
 }
 
 describe("the story's entries in a production build", () => {
-  it("show nothing while the mode is off", () => {
+  it("show nothing while the mode is off", async () => {
     vi.stubEnv("DEV", false);
     expect(storyScreensAllowed()).toBe(STORY_MODE_ON);
     if (STORY_MODE_ON) return;
@@ -58,16 +58,14 @@ describe("the story's entries in a production build", () => {
     untouchableDocument();
     const api = vi.fn();
     expect(openWorldMap({ api, play: vi.fn(), read: vi.fn() })).toBeUndefined();
-    expect(openStoryMap({ api, leave: "play" })).toBeUndefined();
+    await openStoryMap({ api, leave: "play" });
     expect(api).not.toHaveBeenCalled();
   });
 
-  it("PLAY lists the Story tile only when the menu says storyShown()", () => {
+  it("PLAY lists the story's card only when the menu says storyShown()", () => {
     const menu = readFileSync(join(src, "lobby/menu.ts"), "utf8");
-    expect(menu).toMatch(/story: storyShown\(\),/);
-    const modes = readFileSync(join(src, "play-modes.ts"), "utf8");
-    // The tile is drawn only under `o.story`.
-    expect(modes).toMatch(/\.\.\.\(o\.story\s*\?\s*\[\s*tile\(\s*"story"/);
+    expect(menu).toMatch(/story: storyShown\(\)\s*\?[^:]*:\s*undefined,/);
+    // Without it PLAY draws nothing of the story: story-intro-off.test.ts.
   });
 
   it("the Plaza's gate gets its Story spot and sign only from storyShown()", () => {

@@ -12,7 +12,7 @@ import {
  * a slow renderer counts short: on CI about twenty names piled up in one
  * fight (match-flow-budget, the page grew by 100 elements; #1415's run).
  */
-const LIFE = 1180;
+const LIFE = 1000;
 
 function callout() {
   const log = { placed: 0, removed: 0 };
@@ -93,16 +93,11 @@ describe("the ultimates' names on show", () => {
   });
 
   it("the scene ends its names through the board, not its own clock", () => {
-    // ArenaScene's ultimateCallout, moved with the other event effects
-    // to battle/scene-events.ts.
-    const scene = readFileSync(
-      new URL("../../apps/client/src/battle/scene-events.ts", import.meta.url),
+    const show = readFileSync(
+      new URL("../../apps/client/src/battle/ult-name/show.ts", import.meta.url),
       "utf8",
     );
-    const start = scene.indexOf("export function ultimateCallout(");
-    const body = scene.slice(start, scene.indexOf("\n}\n", start));
-    expect(start).toBeGreaterThan(0);
-    expect(body).toContain("this.callouts.show(");
-    expect(body).not.toMatch(/this\.time\b/);
+    expect(show).toContain("scene.callouts.show(");
+    expect(show).not.toMatch(/scene\.time\b/);
   });
 });

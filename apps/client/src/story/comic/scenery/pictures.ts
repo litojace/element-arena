@@ -6,6 +6,9 @@
  * "Nothing a match needs is made or fetched in the fight"), and keeps them
  * for the next opening.
  */
+import { pictureReady } from "../../../art/picture-ready";
+import { ComicDropped, type Pace } from "../pace";
+
 const URLS = import.meta.glob<string>("./painted/*.webp", {
   eager: true,
   query: "?url",
@@ -36,7 +39,7 @@ function load(name: string): Promise<HTMLImageElement> {
     const img = new Image();
     img.decoding = "async";
     img.src = pictureUrl(name);
-    job = img.decode().then(() => img);
+    job = pictureReady(img).then(() => img);
     // A failed load (offline) is asked again the next time it is wanted.
     job.catch(() => decoded.delete(name));
     decoded.set(name, job);
@@ -47,16 +50,20 @@ function load(name: string): Promise<HTMLImageElement> {
 /**
  * The named pictures, downloaded and decoded. One that fails is left out
  * and named in the console; its layer shows the panel's paper instead.
+ * `inTurn` says when each may start (pace.ts); all at once, if not given.
  */
 export async function loadPictures(
   names: Iterable<string>,
+  inTurn: Pace["fetch"] = (start) => start(),
 ): Promise<Map<string, HTMLImageElement>> {
   const wanted = [...new Set(names)];
-  const settled = await Promise.allSettled(wanted.map(load));
+  const settled = await Promise.allSettled(
+    wanted.map((name) => inTurn(() => load(name))),
+  );
   const out = new Map<string, HTMLImageElement>();
   settled.forEach((result, i) => {
     if (result.status === "fulfilled") out.set(wanted[i], result.value);
-    else
+    else if (!(result.reason instanceof ComicDropped))
       console.error(
         `story scenery: picture "${wanted[i]}" didn't load: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`,
       );

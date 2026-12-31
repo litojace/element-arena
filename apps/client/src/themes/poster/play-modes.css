@@ -226,9 +226,12 @@
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 #000;
 }
+/* The kicker and the title share one middle line, the middle of their
+   capitals: on one baseline the small kicker hung 10 px under a desktop's
+   40 px title, and under the Back beside it (owner, 30 Dec 2026). */
 :root[data-ui="poster"] .pm-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   min-width: 0;
 }
@@ -248,6 +251,18 @@
   text-transform: uppercase;
   text-shadow: 3px 3px 0 #000;
   white-space: nowrap;
+}
+/* Each box is its capitals alone, so centring the boxes centres the
+   letters in every font. A browser without text-box centres the lines. */
+@supports (text-box: trim-both cap alphabetic) {
+  :root[data-ui="poster"] :is(.pm-kicker, .pm-title) {
+    text-box: trim-both cap alphabetic;
+  }
+  /* Room for Vietnamese marks (Ố, Ệ) on the plate; the letter spacing
+     after the last letter comes off its right side. */
+  :root[data-ui="poster"] .pm-kicker {
+    padding: 5px calc(8px - 0.08em) 5px 8px;
+  }
 }
 :root[data-ui="poster"] .pm-close {
   flex: none;

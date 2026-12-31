@@ -1,13 +1,8 @@
 # Raid choices and mobile arena visibility
 
-Rite cards put their buff figures inside the illustrated payoff: damage reduction
-on the ward shield, shared ultimate charge beside the allies, bonus damage inside
-the exposed core, and healing inside a heart. A short trigger remains below the
-name. Helping Paws and Fireproof show both bonuses next to the relevant symbols;
-Grounded and Lucid show their actual mechanics instead of invented percentages.
-Numbers remain readable HTML over vector artwork, including short phone layouts.
-There is no separate, repeated stat-description badge. All twelve retain their
-important conditions and the full reference retains the authoritative game rules.
+Each rite's card shows one thing you can name (an umbrella, a jar with two
+straws) beside the rite's name, and one short line under both with its figures in
+bold ([skill-tiles.md](skill-tiles.md), "Picking a rite").
 
 The complete shared rule text remains in hover/accessibility labels and the separate
 **Rite details** reference. Opening it never picks a rite; covered choices become
@@ -22,7 +17,7 @@ Safari viewports use a more compact HUD. Prismatail, Somnara and Storm Twins mec
 controls sit beside the HUD, retaining their existing buttons and held gestures.
 Briefings, rite choices and results still use the full safe viewport.
 
-[All twelve buff emblems](raid-rite-buffs.webp) · [Mobile rites](raid-rites-mobile.webp) · [Desktop rites](raid-rites-desktop.webp) · [Full effect reference](raid-rite-details-mobile.webp) · [Mobile boss arena](raid-arena-mobile.webp)
+[Mobile boss arena](raid-arena-mobile.webp)
 
 Validation checks all twelve rites at desktop, tablet landscape and two phone
 heights. It checks all seven boss cameras against every arena corner, separates

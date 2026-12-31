@@ -9,7 +9,7 @@
    Used in HTML (I(name)) and drawn on canvas (ICON_IMG(name)),
    so the tool bar, the cursor and canvas signs always match.
    ====================================================================== */
-import { COIN_ART } from "../menu-icons";
+import { COIN_ART, ownRim } from "../menu-icons";
 
 const ICON_SRC: Record<string, string> = (() => {
   // No dark ink outline: every shape is outlined in a deeper shade of its own
@@ -141,6 +141,12 @@ const ICON_SRC: Record<string, string> = (() => {
       p("M20 12.5H7.5l-3 2.5 3 2.5H20z", "#f4ead5") +
       c(12, 8, 0.9, "#4f7a32") +
       c(12, 15, 0.9, "#8a7a5c"),
+    // The Keepers' notes (plaza/notes/): two notes under one beam.
+    note:
+      l("M9 17.5V6l10-2v11.5", 2, "#5a4a78") +
+      p("M9 5.6 19 3.6v3.2L9 8.8z", "#ffd65b") +
+      c(6.8, 17.6, 2.7, "#ffd65b") +
+      c(16.8, 15.6, 2.7, "#ffd65b"),
     // The Orb Ball pitch's ball.
     ball:
       c(12, 12, 8.5, "#f6f3ff") +
@@ -182,7 +188,7 @@ const ICON_SRC: Record<string, string> = (() => {
 })();
 const I = (name: string, cls = "") =>
   ICON_SRC[name]
-    ? `<svg class="ico${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICON_SRC[name]}</svg>`
+    ? `<svg class="ico${cls ? " " + cls : ""}"${ownRim(name)} viewBox="0 0 24 24" aria-hidden="true">${ICON_SRC[name]}</svg>`
     : "";
 const ICON_IMGS: Record<string, HTMLImageElement> = {};
 function ICON_IMG(name: string) {

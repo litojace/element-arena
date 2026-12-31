@@ -6,6 +6,7 @@
 import type { PlazaView, PlazaViewState } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Wearer } from "./plaza-cosmetics";
+import type { Facing } from "../animation/controller";
 import type { SkinLook } from "../creature-design";
 import type { EmotePose } from "./plaza-emote-moves";
 import type { PlazaTitleArt } from "./plaza-title-art";
@@ -84,7 +85,7 @@ export interface PavedSegment {
  * the bitmap the canvas draws once painted, and its other views. */
 export interface FighterImage extends HTMLImageElement {
   sprite: BakedSprite | null;
-  views: Map<PlazaView, { sprite: BakedSprite | null }>;
+  views: Map<Facing, { sprite: BakedSprite | null }>;
   look: [string, SkinLook | null];
 }
 /** A dash trail's ghost. */
@@ -124,6 +125,8 @@ export interface Figure extends PlazaViewState, Wearer {
   img: FighterImage;
   pet?: ReturnType<typeof petFor>;
   emote: string | null;
+  /** The comic sticker shown in place of `emote`, its stand-in. */
+  sticker?: string | null;
   emoteT: number;
   emoteIdx?: number;
   sp: number;
@@ -169,6 +172,9 @@ export interface Figure extends PlazaViewState, Wearer {
   tagAlpha?: number;
   tagCovered?: boolean;
   tagAt?: number;
+  /** The plate's size, name and title together (plaza-name-plates.ts). */
+  plateHalf?: number;
+  plateTall?: number;
   /** The speech bubble: the emote it was laid out for, its lines, width. */
   bubbleFor?: string | null;
   bubbleLines?: string[];

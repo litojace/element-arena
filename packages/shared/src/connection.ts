@@ -295,6 +295,12 @@ export const battlePerfSchema = z
     softSlow: z.number().min(0).max(1000).optional(),
     particlesP50: z.number().int().min(0).max(1_000_000).optional(),
     particlesSlow: z.number().int().min(0).max(1_000_000).optional(),
+    shownP50: z.number().int().min(0).max(1_000_000).optional(),
+    shownSlow: z.number().int().min(0).max(1_000_000).optional(),
+    /**
+     * What apps 1.0 and 1.1 and older pages send instead: the scene's whole
+     * list, hidden objects too, which grows from match to match. Not a cost.
+     */
     objectsP50: z.number().int().min(0).max(1_000_000).optional(),
     objectsSlow: z.number().int().min(0).max(1_000_000).optional(),
     /** Per raid boss phase: seconds, frames per second, stutter share. */
@@ -319,8 +325,10 @@ export const battlePerfSchema = z
     /**
      * The longest frames over 50 ms (client perf/longest-frames.ts): the
      * second of live play they ended at, their length, our own step in
-     * them, and where the browser tells, how long the main thread was busy
-     * and how much of that was script and style, layout and paint (ms).
+     * them, and where the browser tells, how much of each its long
+     * animation frames covered (waiting included), how long the main
+     * thread was held in them, and how much was script and style, layout
+     * and paint (ms).
      */
     longFrames: z
       .array(
@@ -332,6 +340,7 @@ export const battlePerfSchema = z
             near: z.enum(["skill", "hit", "neither"]).optional(),
             work: z.number().min(0).max(10_000).optional(),
             main: z.number().min(0).max(10_000).optional(),
+            blocked: z.number().min(0).max(10_000).optional(),
             script: z.number().min(0).max(10_000).optional(),
             render: z.number().min(0).max(10_000).optional(),
             /** What started the longest script. */

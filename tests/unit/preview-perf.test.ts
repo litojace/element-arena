@@ -38,6 +38,9 @@ describe("the Lobby read-out's frame measurements", () => {
     const stats = perf.stats();
     expect(stats.late).toBeCloseTo(0.1, 1);
     expect(stats.stepMaxMs).toBe(20);
+    // Slow frames under 50 ms show here, where "long frames" can't see them.
+    expect(stats.gapP95Ms).toBe(33.3);
+    expect(stats.stepP95Ms).toBe(2);
     expect(stats.stepMs).toBe(2);
   });
 

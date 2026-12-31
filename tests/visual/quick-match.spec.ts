@@ -49,8 +49,7 @@ for (const size of SIZES)
       await page.clock.install();
       await lonelyQueue(page);
       await openPlayModes(page);
-      const card = page.locator(".play-modes .pm-card").first();
-      await expect(card).toHaveAttribute("data-play", "quick");
+      const card = page.locator('.play-modes .pm-card[data-play="quick"]');
       await expect(card).toContainText("Quick Match");
       await expect(card).not.toHaveAttribute("aria-disabled", "true");
       await card.tap();

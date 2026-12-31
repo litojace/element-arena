@@ -25,8 +25,8 @@ import { RULES, type Snapshot } from "@arena/shared";
 import {
   ASCENDANT_STORM_TWINS as A,
   STORM_TWINS as S,
+  mirrorSign,
   type RaidWarning,
-  type StormMirror,
 } from "../../../packages/shared/src/raid";
 import type { Fx } from "./fx-engine";
 import type { BossCast } from "./boss-performance";
@@ -74,12 +74,6 @@ export const RAIDER_SIGN = { x: 46, y: -34, r: 21 };
  */
 const MARK_DEPTH = 2.95;
 
-/** A raider's sign right now (alone, it flips at flipAt). */
-export function mirrorSign(m: StormMirror, id: string, now: number) {
-  const s = m.signs.find((x) => x.playerId === id)?.sign;
-  if (s === undefined) return undefined;
-  return m.flipAt !== undefined && now >= m.flipAt ? (-s as 1 | -1) : s;
-}
 /** The twin `myId`'s hits discharge in a Mirror Charge (still charged), if any. */
 export function mirrorTwinFor(state: Snapshot, myId: string) {
   const r = state.raid;
@@ -156,7 +150,7 @@ function tick(g: G, x: number, y: number, s: number) {
       .strokePath();
 }
 /** A row of pips centred at (x, y): `on` of `n` lit (gold), the rest hollow. */
-function pips(g: G, x: number, y: number, n: number, on: number) {
+export function pips(g: G, x: number, y: number, n: number, on: number) {
   const gap = 15;
   for (let i = 0; i < n; i++) {
     const px = x + (i - (n - 1) / 2) * gap;
@@ -497,11 +491,20 @@ export function ascendantStormTwinsCue(
     );
     const on = alive.filter((p) => onShortCircuit(short, p)).length;
     const left = Math.max(0, Math.ceil(short.at - state.time));
-    return t(
-      me && onShortCircuit(short, me) ? "raid.cue.shortHold" : "raid.cue.short",
-      { on, all: alive.length, n: left },
-    );
+    const holding = !!me && onShortCircuit(short, me);
+    // Nobody else is up: no word of sharing.
+    if (alive.length === 1)
+      return t(holding ? "raid.cue.shortHoldAlone" : "raid.cue.shortAlone", {
+        n: left,
+      });
+    return t(holding ? "raid.cue.shortHold" : "raid.cue.short", {
+      on,
+      all: alive.length,
+      n: left,
+    });
   }
+  if (w?.kind === "chain-lightning" && r.partySize === 1)
+    return t("raid.cue.chainAlone");
   const m = r.stormMirror;
   if (m && (!w || w.kind === "mirror-charge")) {
     const sign = mirrorSign(m, myId, state.time);

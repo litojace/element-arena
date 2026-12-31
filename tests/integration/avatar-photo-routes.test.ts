@@ -125,7 +125,7 @@ it("serves a picture by id to anyone; a hidden or unknown one is the default", a
     });
     expect([gone, res.status]).toEqual([gone, 302]);
     expect(res.headers.get("location")).toBe(
-      "/assets/avatars/ea-avatar-001.webp",
+      "/assets/avatars/ea-avatar-053.webp",
     );
   }
 });
@@ -147,6 +147,7 @@ it("sends a report with the reporter's own token", async () => {
   });
 });
 
+// 033 is retired: its picture is gone, so it points at the same champion's.
 it("points any player's id at their avatar's picture", async () => {
   const avatars = new Map<string, string | null>([
     ["aaaaaaaa-0000-4000-8000-000000000001", "ea-avatar-033"],
@@ -159,13 +160,13 @@ it("points any player's id at their avatar's picture", async () => {
       await fetch(`${url}/api/avatar/of/${id}`, { redirect: "manual" })
     ).headers.get("location");
   expect(await where("aaaaaaaa-0000-4000-8000-000000000001")).toBe(
-    "/assets/avatars/ea-avatar-033.webp",
+    "/assets/avatars/ea-avatar-059.webp",
   );
   expect(await where("aaaaaaaa-0000-4000-8000-000000000002")).toBe(
     `/api/avatar-photo/${ID}`,
   );
   for (const id of ["aaaaaaaa-0000-4000-8000-000000000003", "nope"])
-    expect(await where(id)).toBe("/assets/avatars/ea-avatar-001.webp");
+    expect(await where(id)).toBe("/assets/avatars/ea-avatar-053.webp");
 });
 
 it("an admin sees a reported picture from the bucket, and removing it deletes the file", async () => {

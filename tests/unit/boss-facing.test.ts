@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { BossFacing, bossView } from "../../apps/client/src/boss-facing";
 import { BossLife } from "../../apps/client/src/raid-boss-life";
+import { useBossSkills } from "../../apps/client/src/boss-skills/switch";
 import {
   BOSS_DIRECTIONS,
   bossDirectionalFrame,
@@ -153,4 +154,82 @@ describe("whole-creature directional artwork", () => {
         expect(left.flip).not.toBe(right.flip);
       }
   });
+});
+
+describe("the body's angle", () => {
+  const angles = (on: boolean) => {
+    const arena = createRaidArena("TURN", "tidewyrm");
+    arena.add("hero", "Hero");
+    arena.start();
+    arena.phase = "playing";
+    const state = arena.snapshot(),
+      boss = state.players.find((p) => p.raidBoss)!,
+      life = new BossLife(),
+      warning = {
+        id: 1,
+        kind: "bubbles" as const,
+        x: boss.x,
+        y: boss.y,
+        tx: boss.x - 300,
+        ty: boss.y,
+        radius: 300,
+        startedAt: state.time,
+        at: state.time + 1,
+      };
+    // The server has steered it elsewhere since.
+    boss.angle = 0.4;
+    useBossSkills("tidewyrm", on);
+    try {
+      return [[], [warning], []].map((warnings, i) => {
+        state.raid!.warnings = warnings;
+        // Half way through the cast; and well after it.
+        state.time += [0.1, 0.4, 5][i];
+        return life.sample(state, boss, state.time, false).angle;
+      });
+    } finally {
+      useBossSkills("tidewyrm", true);
+    }
+  };
+  it("follows the cast's aim with the redrawn attacks, then the server", () => {
+    const [before, casting, after] = angles(true);
+    expect(before).toBe(0.4);
+    expect(Math.cos(casting)).toBeCloseTo(-1);
+    expect(after).toBe(0.4);
+  });
+  it("is the server's as before without them", () => {
+    expect(angles(false)).toEqual([0.4, 0.4, 0.4]);
+  });
+});
+
+it("keeps its face to its own beam while a mirror throws the light on", () => {
+  const boss = {
+      id: "raid-boss",
+      raidBoss: true,
+      hp: 1,
+      x: 800,
+      y: 450,
+      angle: Math.PI,
+    },
+    lane = { kind: "refraction", radius: 28, startedAt: 0 },
+    // To a mirror on its left, and from there on to the right.
+    warnings = [
+      { ...lane, id: 1, x: 800, y: 450, tx: 400, ty: 500, at: 1.2 },
+      { ...lane, id: 2, x: 400, y: 500, tx: 1500, ty: 800, at: 1.45 },
+    ],
+    at = (time: number) =>
+      ({
+        time,
+        phase: "playing",
+        players: [boss],
+        raid: { boss: "prismatail", mirrors: [{ x: 400, y: 500 }], warnings },
+      }) as never,
+    facing = new BossFacing();
+  useBossSkills("prismatail", true);
+  try {
+    facing.reset(boss as never, 0);
+    for (const time of [0.5, 1.1, 1.3, 1.44])
+      expect(facing.sample(at(time), boss as never, true)).toBe("left");
+  } finally {
+    useBossSkills("prismatail", true);
+  }
 });

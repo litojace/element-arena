@@ -76,15 +76,11 @@
   background: var(--ink-1);
 }
 
-/* A blessing: its icon in an ink square (a round, see-through violet). */
+/* A blessing. */
 :root[data-ui="poster"] .sp-blessing {
   border: 0;
   border-left: 4px solid var(--ink-3);
   border-radius: 0;
-}
-:root[data-ui="poster"] .sp-blessing-icon {
-  border-radius: 0;
-  background: var(--ink-3);
 }
 /* The floor you picked on the route: a cream outline, no glow. Its number
    stays ink when it is also the next floor's cream block. */

@@ -13,6 +13,7 @@ import type { Parties, Party } from "../party.js";
 import type { PlazaWorld } from "../plaza.js";
 import type { PresenceHistory } from "../presence-history.js";
 import { RaidArena } from "../raid.js";
+import { isSpireArena } from "../spire.js";
 import { resume } from "../room-phases.js";
 import type { Session } from "../server.js";
 import type { Arena } from "../simulation.js";
@@ -41,6 +42,8 @@ export interface SessionContext {
   joinChannel: (socket: Socket, arena: Arena) => void;
   detach: (session: Session, permanent?: boolean) => void;
   broadcast: (arena: Arena) => void;
+  /** A story stage that ended while its player was away: its result again. */
+  tellStoryResult: (arena: Arena) => void;
   accountSockets: (accountId: string) => Socket[];
   connectionLog: (event: string, details: Record<string, unknown>) => void;
   io: Server;
@@ -81,6 +84,7 @@ export function registerSessionHandlers(
     joinChannel,
     detach,
     broadcast,
+    tellStoryResult,
     accountSockets,
     connectionLog,
     io,
@@ -168,10 +172,14 @@ export function registerSessionHandlers(
     p.lastInput = blankInput();
     arena.clearInputQueue(p.id);
     if (arena instanceof RaidArena) arena.release(p.id);
+    // Back on an older build with rare blessings on offer: ordinary ones.
+    if (isSpireArena(arena)) arena.dealAgain(p.id);
     joinChannel(socket, arena);
     resume(arena);
     reply(cb, { ok: true, id: s.id, code: s.code, token: s.token });
     broadcast(arena);
+    // After the state: the game keeps a result for the room it is in.
+    tellStoryResult(arena);
   });
   socket.on("leave", (data: unknown, cb: unknown) => {
     let s = getSession(socket.id);

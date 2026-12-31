@@ -1,0 +1,358 @@
+/* The story mode's two cards (story/intro/): in the Lobby's corner, under the
+   Journey's star, and first on PLAY's mode screen. In the Lobby the
+   premiere's night and its lamps, on PLAY the chapter's leads on their
+   ground; the words are cream on both. */
+
+/* ── the chapter's pictures (chapter-window.ts) ── */
+:root[data-ui="poster"] .sw-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sw-field);
+}
+:root[data-ui="poster"] .sw-scenery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── the Lobby's card ── */
+/* The star's own size, whatever its digits and the text size make it
+   (--star-box-w and --star-box-h: lobby-screen.ts watchStar), its border and its
+   shadow, 12 px under it (owner, 27 Dec 2026: the Journey's size). */
+:root[data-ui="poster"] .lobby-layer.has-story-card {
+  --story-gap: 12px;
+  /* What the party's row keeps clear of: both cards (lobby-party.css). */
+  --corner-h: calc(2 * var(--star-h, var(--lobby-star-h)) + var(--story-gap));
+}
+:root[data-ui="poster"] .lobby-layer.has-story-card .lobby-cards {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: var(--story-gap);
+}
+/* Drawn in units of a card 86 wide, a phone's star: everything on it grows
+   with the card. */
+:root[data-ui="poster"] .lobby-layer .story-card {
+  position: relative;
+  box-sizing: border-box;
+  container-type: size;
+  width: var(--star-box-w, var(--lobby-star-w));
+  height: var(--star-box-h, var(--lobby-star-h));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--paper);
+  pointer-events: auto;
+}
+:root[data-ui="poster"] .lobby-layer .story-card:is(:hover, :focus-visible) {
+  translate: -1px -1px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .story-card:active {
+  translate: 4px 4px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+/* It comes in as the star does, once (lobby-card.ts takes the class off). */
+:root[data-ui="poster"] .lobby-layer .story-card.is-arriving {
+  animation: poster-card-in 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .lobby-layer
+  .story-card.is-arriving,
+:root[data-ui="poster"][data-ui-effects="light"]
+  .lobby-layer
+  .story-card.is-arriving {
+  animation: none;
+}
+:root[data-ui="poster"] .story-card > * {
+  --u: calc(100cqw / 86);
+}
+/* The night, in a cream line that keeps the dark card off a dark thing
+   behind it (an arcade cabinet, a night den). */
+:root[data-ui="poster"] .story-card-night {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  background: var(--ink-2);
+}
+:root[data-ui="poster"] .story-card-night::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--paper);
+}
+/* ── its lamps (night-lamps.ts) ── */
+:root[data-ui="poster"] .story-lamps {
+  position: absolute;
+  inset: calc(-4 * var(--u)) 0 auto;
+}
+:root[data-ui="poster"] .story-string {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(8 * var(--u));
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+:root[data-ui="poster"] .story-string path + path {
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+:root[data-ui="poster"] .story-lamp {
+  position: absolute;
+  top: calc((var(--y) + 0.4) * var(--u));
+  left: calc((var(--x) - 6) * var(--u));
+  width: calc(12 * var(--u));
+  height: calc(15 * var(--u));
+}
+:root[data-ui="poster"] .story-bulb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  /* Out: smoked glass. */
+  --glass: color-mix(in oklab, var(--paper) 52%, var(--ink-3));
+  --wire: var(--ink);
+}
+:root[data-ui="poster"] .story-bulb.is-lit {
+  --glass: color-mix(in oklab, var(--gold) 62%, var(--paper));
+  --wire: color-mix(in oklab, var(--gold) 45%, var(--hot-fill));
+}
+:root[data-ui="poster"] .story-bulb .glass {
+  fill: var(--glass);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+:root[data-ui="poster"] .story-bulb .filament {
+  stroke: var(--wire);
+  stroke-width: 0.8;
+}
+:root[data-ui="poster"] .story-bulb .shine {
+  stroke: #fff;
+  stroke-width: 0.9;
+  opacity: 0.8;
+}
+:root[data-ui="poster"] .story-bulb .cap {
+  fill: color-mix(in oklab, var(--paper) 62%, var(--ink));
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+:root[data-ui="poster"] .story-bulb .thread {
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+/* A lit one, and its warm light on the night round it. */
+:root[data-ui="poster"] .story-lamp-light {
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .story-lamp-light::before {
+  content: "";
+  position: absolute;
+  inset: calc(-7 * var(--u)) calc(-10 * var(--u)) calc(-11 * var(--u));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--gold) 70%, transparent),
+    color-mix(in srgb, var(--gold) 24%, transparent) 48%,
+    transparent
+  );
+}
+/* The next chapter's lamp fades in and out, only its opacity. It waits while
+   the Lobby is hidden whole, as the den does; Reduce motion and Low hold it
+   lit. The one endless rule tests/unit/ui-theme.test.ts allows here. */
+:root[data-ui="poster"] .story-lamp-light.is-next {
+  animation: story-lamp-breathe 2.6s ease-in-out alternate;
+  animation-iteration-count: infinite;
+  will-change: opacity;
+}
+@keyframes story-lamp-breathe {
+  from {
+    opacity: 0.1;
+  }
+}
+:root[data-ui="poster"] .lobby-layer.is-away .story-lamp-light.is-next {
+  animation-play-state: paused;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .story-card
+  .story-lamp-light.is-next,
+:root[data-ui="poster"][data-ui-effects="light"] .story-lamp-light.is-next {
+  animation: none;
+}
+/* ── its words, on the night in an ink edge ── */
+:root[data-ui="poster"] .story-card-words {
+  position: absolute;
+  inset: calc(16 * var(--u)) calc(4 * var(--u)) calc(3.5 * var(--u));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  -webkit-text-stroke: calc(2.4 * var(--u)) var(--ink);
+  paint-order: stroke fill;
+}
+:root[data-ui="poster"] .story-card-words b {
+  font: 400 calc(15 * var(--u)) / 1.24 var(--font-display);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* Five full-width signs ("ストーリー") keep off the cream line. */
+:root[data-ui="poster"]:lang(ja) .story-card-words b,
+:root[data-ui="poster"] .story-card:not([data-moment="before"]) b {
+  font-size: calc(13 * var(--u));
+}
+:root[data-ui="poster"] .story-card-at {
+  display: flex;
+  align-items: center;
+  gap: calc(1.2 * var(--u));
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .story-card-at :is(em, i) {
+  font: 800 calc(11 * var(--u)) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .story-card-at svg {
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+  margin-left: calc(1.5 * var(--u));
+  translate: 0 -7%;
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  paint-order: stroke;
+  opacity: 1;
+}
+/* Off the first lamp: a longer word grows away from the card. */
+:root[data-ui="poster"] .story-card > .item-new {
+  position: absolute;
+  z-index: 2;
+  top: calc(-7 * var(--u));
+  right: calc(82 * var(--u));
+}
+
+/* ── PLAY's card: first, and the same size as the four beside it ── */
+/* Five equal cards (owner, 27 Dec 2026) whose names, tags and lines stand on
+   the same rows, however many lines a neighbor's name takes. */
+:root[data-ui="poster"] .pm-cards.has-story {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) repeat(3, auto);
+  row-gap: 0;
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-card {
+  grid-row: span 4;
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-card-text {
+  grid-row: 2 / span 3;
+  grid-template-rows: subgrid;
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-tags {
+  align-items: start;
+  align-content: start;
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-card:nth-child(5) {
+  animation-delay: 160ms;
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-name {
+  font-size: clamp(20px, 2.05vw, 30px);
+}
+/* Two faces and their VS keep off the narrower picture's sides. */
+:root[data-ui="poster"] .pm-cards.has-story [data-play="quick"] .pm-art {
+  --face: min(50cqh, 30cqw);
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-line {
+  text-wrap: balance;
+}
+:root[data-ui="poster"] .pm-card.is-story .pm-line > span {
+  display: block;
+}
+/* Two leads side by side on the ground, as tall as the picture lets them. */
+:root[data-ui="poster"] .sw-lead {
+  --h: min(86cqh, 58cqw);
+  position: absolute;
+  bottom: 4%;
+  left: calc(50% - var(--h) * 0.4);
+  height: var(--h);
+  translate: -50% 0;
+}
+:root[data-ui="poster"] .sw-lead + .sw-lead {
+  left: calc(50% + var(--h) * 0.4);
+}
+:root[data-ui="poster"] .sw-lead::before {
+  content: "";
+  position: absolute;
+  right: 18%;
+  bottom: 1%;
+  left: 18%;
+  height: 11%;
+  border-radius: 50%;
+  background: rgba(13, 13, 15, 0.38);
+}
+:root[data-ui="poster"] .sw-lead > .fighter-portrait {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+:root[data-ui="poster"] .pm-stars {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 2px;
+  background: var(--ink);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .pm-stars svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gold);
+  stroke: none;
+  opacity: 1;
+}
+:root[data-ui="poster"] .pm-stars b {
+  font: 800 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+/* The marks stand on the picture's foot, off the narrower names. */
+:root[data-ui="poster"] .pm-cards.has-story :is(.pm-new, .pm-last) {
+  translate: 0 -88%;
+}
+:root[data-ui="poster"] .pm-card.is-story .item-new {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  translate: 0 -88%;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pm-cards.has-story .pm-name {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  /* The longest chip ("4 jugadores") keeps off the narrower card's edge. */
+  :root[data-ui="poster"] .pm-cards.has-story .pm-tags i {
+    padding-inline: 4px;
+    letter-spacing: 0;
+  }
+  /* Five cards: a PvP card keeps its first tag; its line says the rest. */
+  :root[data-ui="poster"] .pm-cards.has-story .pm-tags i + i {
+    display: none;
+  }
+}

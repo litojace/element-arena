@@ -12,7 +12,7 @@ import { titleColorOf } from "./title-colors";
 import { titleTag } from "./title-tag";
 import { iconLabel, menuIcon } from "./menu-icons";
 import { t, type MessageKey } from "./i18n";
-import { rewardGoal, rewardName } from "./raid-words";
+import { bossName, rewardGoal, rewardName } from "./raid-words";
 import "./reward-reveal.css";
 
 /**
@@ -109,7 +109,7 @@ export function raidRevealItem(r: RaidReward): RevealItem {
     id: r.id,
     slot: r.slot,
     name: rewardName(r),
-    source: `${boss ? boss.name : t("results.reveal.bossRaids")} · ${rewardGoal(r)}`,
+    source: `${boss ? bossName(boss.id) : t("results.reveal.bossRaids")} · ${rewardGoal(r)}`,
     color: boss?.color,
     title: r.slot === "title" ? r.name : undefined,
   };
@@ -149,7 +149,10 @@ export function rewardCard(
   const source = r.source
     ? `<small class="reveal-source">${escape(r.source)}</small>`
     : "";
-  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${chip}<span class="reveal-art">${cardArt(r, champion)}</span><b class="reveal-name">${escape(r.name)}</b>${source}</div></div>`;
+  // A title's card takes the title's own color unless told another.
+  const color =
+    r.color ?? (r.slot === "title" ? titleColorOf(r.title ?? r.name) : null);
+  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${chip}<span class="reveal-art">${cardArt(r, champion)}</span><b class="reveal-name">${escape(r.name)}</b>${source}</div></div>`;
 }
 
 /**
@@ -159,6 +162,7 @@ export function rewardCard(
  * offers Equip now (titles are worn from the profile). Raid rewards, and any
  * other cosmetic (RevealItem), use the same card.
  */
+let dismissed: (() => void) | undefined;
 export function showRewardReveal(
   items: (RaidReward | RevealItem)[],
   champion: CharacterId,
@@ -167,7 +171,9 @@ export function showRewardReveal(
 ) {
   const rewards = items.map(asReveal);
   if (!rewards.length) return Promise.resolve();
+  // A new reveal takes the open one's place; that one is over.
   document.getElementById("reward-reveal")?.remove();
+  dismissed?.();
   const root = document.createElement("div");
   root.id = "reward-reveal";
   root.setAttribute("role", "dialog");
@@ -176,6 +182,7 @@ export function showRewardReveal(
   host.append(root);
   let index = 0;
   return new Promise<void>((resolve) => {
+    dismissed = resolve;
     const show = () => {
       const r = rewards[index];
       const last = index === rewards.length - 1;
@@ -239,3 +246,16 @@ export function showRewardReveal(
     show();
   });
 }
+
+let queue: Promise<void> = Promise.resolve();
+/**
+ * `show`, after any other queued reveal is dismissed: one win can bring a
+ * boss's rewards and a party's, each on its own answer from the server.
+ */
+export function queueReveal(show: () => Promise<void>) {
+  queue = queue.then(show);
+  return queue;
+}
+export const queueRewardReveal = (
+  ...args: Parameters<typeof showRewardReveal>
+) => queueReveal(() => showRewardReveal(...args));

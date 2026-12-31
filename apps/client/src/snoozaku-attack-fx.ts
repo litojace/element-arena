@@ -28,6 +28,7 @@ import {
 import type { BossCast } from "./boss-performance";
 import type { Fx } from "./fx-engine";
 import { SNOOZAKU_FEET } from "./boss-snoozaku";
+import { storySleep } from "./story/keepers/snoozaku";
 
 type Glow = (
   x: number,
@@ -191,7 +192,7 @@ function cloud(
   }
 }
 /** Where the trunk's tip is (world), for the boss facing `angle`. */
-function trunkTip(boss: Fighter) {
+export function trunkTip(boss: Fighter) {
   const a = boss.angle ?? Math.PI / 2;
   return {
     x: boss.x + Math.cos(a) * 52,
@@ -213,6 +214,8 @@ export function drawSnoozakuAttacks(
   clock: number,
   low: boolean,
   nightmares = 0,
+  /** Its trunk's tip as it is drawn; else guessed from the way it faces. */
+  tip = trunkTip(boss),
 ) {
   const r = state.raid;
   if (!r) return;
@@ -265,10 +268,8 @@ export function drawSnoozakuAttacks(
       continue;
     }
     const seed = id * 17;
-    if (c.kind === "lullaby")
-      notesBurst(fx, glow, trunkTip(boss), age, seed, low);
-    else if (c.kind === "dream-bubbles")
-      puff(fx, glow, trunkTip(boss), age, seed, low);
+    if (c.kind === "lullaby") notesBurst(fx, glow, tip, age, seed, low);
+    else if (c.kind === "dream-bubbles") puff(fx, glow, tip, age, seed, low);
     else if (c.kind === "tail-splash") slam(fx, glow, c, age, seed, low);
     else if (c.kind === "falling-stars") starBurst(fx, glow, c, age, seed, low);
   }
@@ -583,7 +584,8 @@ function moments(
   const r = state.raid!;
   const exposed = r.exposedUntil > state.time,
     stagger = r.staggerUntil > state.time,
-    dead = r.result === "victory" || boss.hp <= 0;
+    // A story's Snoozaku wakes up instead.
+    dead = (r.result === "victory" && !storySleep(r)) || boss.hp <= 0;
   const add = (kind: MomentKind) =>
     mine.moments.push({
       kind,

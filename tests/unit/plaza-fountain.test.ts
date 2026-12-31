@@ -179,6 +179,8 @@ describe("the fountain's water surface", () => {
         { rx: 126, ry: 80, wall: 24 },
         time,
         { low: true, reduced: false, glints: true },
+        // Its standing water is painted pictures and coins, no such fill.
+        { draw() {}, bowl() {}, release() {} },
         () => {},
       );
       expect(fills.length).toBeGreaterThan(0);

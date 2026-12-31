@@ -55,6 +55,20 @@ describe("Cragmuff's placements", () => {
     ]);
   });
 
+  it("draws its legs up into the wool by its tuck alone, all four the same", () => {
+    // Standing still draws all four legs as one picture, which can't tuck.
+    const legsAt = (tuck: number) =>
+      cragmuffPlacements(
+        { ...cragmuffPose(cue()), tuckF: tuck, tuckB: tuck },
+        2,
+        1,
+        1,
+      ).images.filter((p) => /^leg[FB]/.test(p.key));
+    const [some, all] = [legsAt(0.5), legsAt(1)];
+    expect(all).toHaveLength(4);
+    all.forEach((leg, i) => expect(some[i].y - leg.y).toBeCloseTo(4));
+  });
+
   it("shows eight facings from five drawn views; mirrors flip, the back has no face", () => {
     const views = [0, 1, 2, 3, 4, 5, 6, 7].map((f) =>
       cragmuffPlacements(cragmuffPose(cue()), f, 1, 1),

@@ -37,7 +37,7 @@ import {
   ASCENDANT_CRAGMUFF as A,
   GRUMBLECRAG as BOSS,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   isAscendant,
   type RaidAttack,
   type RaidWarning,
@@ -636,7 +636,7 @@ export class AscendantCragmuffArena extends AscendantCragmuffRules(RaidArena) {
     const boss = this.boss();
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean) {

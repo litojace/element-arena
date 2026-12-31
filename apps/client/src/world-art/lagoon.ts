@@ -68,7 +68,6 @@ import {
   columnStub,
   fallenColumn,
   block,
-  idol,
   steps,
   amphora,
   rowboat,
@@ -82,6 +81,7 @@ import {
   reefMound,
   REEF,
 } from "./lagoon-parts";
+import { crabIdol } from "./crab-idol";
 
 const EDGE = hex("#0b2f4a");
 const CX = 800,
@@ -1482,7 +1482,7 @@ function reefItems(): Item[] {
   taken.push([2060, 440, 230]);
   add(
     420,
-    (c) => idol(c, rng(421), 2010, 420, 64),
+    (c) => crabIdol(c, rng(421), 2010, 420, 64),
     (s) => blobShadow(s, 2010, 420, 80, 70),
   );
   add(

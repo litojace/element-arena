@@ -17,7 +17,6 @@ import {
 } from "../../packages/shared/src/cosmetic-tier";
 import { framePortrait } from "../../apps/client/src/portraits";
 import { mainSourceText } from "./source-files";
-import { levelBar, resultXp } from "../../apps/client/src/adventure-ui";
 import {
   journeyMarkup,
   journeyView,
@@ -30,10 +29,7 @@ import {
 const wardrobeOwned = (e: any, p: null, champion: any) =>
   FIT_SLOTS.flatMap(([slot]) => ownedFor(slot, champion, e, p));
 import {
-  drawCollectionAura,
-  drawCollectionAuraBase,
   drawCollectionVictory,
-  hasOwnFinale,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
@@ -53,68 +49,19 @@ function graphics() {
   );
   return { g, commands };
 }
-it.each(JOURNEY_ITEMS.filter((i) => i.slot === "aura"))(
-  "animates $id with bounded geometry and a still reduced-motion version",
-  (item) => {
-    const a = graphics(),
-      b = graphics();
-    expect(drawCollectionAura(a.g, item.id, 0, 0, 1000, false)).toBe(true);
-    expect(drawCollectionAura(b.g, item.id, 0, 0, 1800, false)).toBe(true);
-    // Bounded per frame, including the rarity flourish (tier-fx.ts).
-    expect(a.commands.length).toBeLessThan(130);
-    expect(a.commands).not.toEqual(b.commands);
-    const c = graphics(),
-      d = graphics();
-    drawCollectionAura(c.g, item.id, 0, 0, 1000, true);
-    drawCollectionAura(d.g, item.id, 0, 0, 1800, true);
-    expect(c.commands).toEqual(d.commands);
-  },
-);
 it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
-  "draws the real $id finale and emits its initial particles only once",
+  "draws the real $id finale",
   (item) => {
-    // A scene of its own (docs/signature-effects.md) throws no particles.
-    const opening = hasOwnFinale(item.id) ? 0 : 12;
-    const a = graphics(),
-      emit = vi.fn();
-    expect(
-      drawCollectionVictory(
-        a.g,
-        a.g,
-        emit,
-        // No random extras: count only the finale's own opening burst.
-        () => false,
-        item.id,
-        0,
-        0,
-        1,
-        1,
-        1 / 60,
-        true,
-      ),
-    ).toBe(true);
+    const a = graphics();
+    expect(drawCollectionVictory(a.g, item.id, 0, 0, 1, 1)).toBe(true);
     expect(a.commands.length).toBeGreaterThan(0);
-    expect(emit).toHaveBeenCalledTimes(opening);
-    drawCollectionVictory(
-      a.g,
-      a.g,
-      emit,
-      () => false,
-      item.id,
-      0,
-      0,
-      1,
-      1.1,
-      1 / 60,
-      false,
-    );
-    expect(emit).toHaveBeenCalledTimes(opening);
   },
 );
-it("implements the Comet arrival entrance", () => {
+it("draws the Comet arrival entrance as a scene, with no burst of stars", () => {
   const emit = vi.fn();
   expect(playCollectionEntrance(emit, "comet-arrival", 0, 0, 1)).toBe(true);
-  expect(emit).toHaveBeenCalledTimes(18);
+  expect(emit).not.toHaveBeenCalled();
+  expect(SIGNATURE_ENTRANCES["comet-arrival"]).toBeTruthy();
 });
 
 // ── The Lv 55–100 rewards (docs/hub-redesign/PLAN.md decision 10). ──
@@ -202,21 +149,6 @@ it("ranks the endgame rewards Mythical, above every Lv 10–45 reward", () => {
       );
 });
 
-it("draws the Solar aura as its own sun, not the shared journey diamonds", () => {
-  const solar = graphics(),
-    astral = graphics();
-  expect(drawCollectionAuraBase(solar.g, "solar-aura", 0, 0, 1000, false)).toBe(
-    true,
-  );
-  drawCollectionAuraBase(astral.g, "astral-aura", 0, 0, 1000, false);
-  const count = (c: any[][], k: string) => c.filter(([n]) => n === k).length;
-  // Twelve corona rays and three small suns (a glow and a core each).
-  expect(count(solar.commands, "fillTriangle")).toBe(12);
-  expect(count(solar.commands, "fillCircle")).toBe(6);
-  expect(solar.commands).toContainEqual(["fillStyle", 0xffd36b, 0.85]);
-  expect(count(astral.commands, "fillTriangle")).toBe(16); // 8 diamonds
-});
-
 it("gathers the Nova entrance's light in, then bursts wider than three fighters", () => {
   const nova: any[] = [];
   expect(
@@ -242,19 +174,7 @@ it("plays the Eclipse finale: the moon slides over the sun, hides it, and slides
   /** How far apart the sun's face and the moon are at `t`, middle to middle. */
   const apart = (t: number) => {
     const under = graphics();
-    drawCollectionVictory(
-      graphics().g,
-      under.g,
-      () => {},
-      () => false,
-      "eclipse-finale",
-      0,
-      0,
-      1,
-      t,
-      1 / 60,
-      false,
-    );
+    drawCollectionVictory(under.g, "eclipse-finale", 0, 0, 1, t);
     /** Its middle: the first shape filled in its colour. */
     const middle = (colour: number) => {
       const { commands } = under,
@@ -326,35 +246,6 @@ it("lists every Lv 55–100 reward in the Journey's Levels tab and names them on
     );
   expect(html.match(/class="journey-prize[ "]/g)).toHaveLength(cards);
   expect(html.match(/✓ Earned/g)).toHaveLength(cards);
-  expect(levelBar(journeyAt(levelThreshold(96)))).toContain(
-    "Next milestone · Level 100 · Element Master + Element Master frame",
-  );
-  expect(levelBar(journeyAt(levelThreshold(52)))).toContain(
-    "Next milestone · Level 55 · Prism frame",
-  );
-  expect(levelBar(journeyAt(levelThreshold(66)))).toContain(
-    "Next milestone · Level 70 · 1,500 coins",
-  );
-  const at = "2026-12-01T00:00:00Z";
-  const card = resultXp(
-    journeyAt(levelThreshold(55) + 10, [
-      { ref: "match:x", source: "match", amount: 75, at },
-    ]),
-    "match:x",
-    "saved",
-  );
-  expect(card).toContain("LEVEL UP · 54 → 55");
-  expect(card).toContain("+100 coins · Prism frame");
-  // Reaching Lv 70: its 1,500 come in the level-up's coins, listed once.
-  const seventy = resultXp(
-    journeyAt(levelThreshold(70) + 10, [
-      { ref: "match:y", source: "match", amount: 75, at },
-    ]),
-    "match:y",
-    "saved",
-  );
-  expect(seventy).toContain("+1600 coins");
-  expect(seventy).not.toContain("1,500 coins");
 });
 
 it("shows owned Journey rewards in the Wardrobe, for every fighter", () => {

@@ -1,9 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
-import { serverKey, serverText } from "../../apps/client/src/i18n/server-text";
+import {
+  isOperatorText,
+  serverKey,
+  serverText,
+} from "../../apps/client/src/i18n/server-text";
 
 // The server's messages in six languages (i18n/areas/server/, server-text.ts).
 // The server words its replies in English and the app looks each one up by
@@ -36,8 +40,12 @@ function messages(): { at: string; text: string }[] {
     })
     .map((f) => `apps/server/src/${f}`)
     .concat([
+      // Why a climb or a weekly challenge can't start: answers, not call-outs.
+      "apps/server/src/spire-start.ts",
+      "apps/server/src/spire-weekly.ts",
       "packages/shared/src/chat.ts",
       "packages/shared/src/chat-filter.ts",
+      "packages/shared/src/coin-packs.ts",
     ]);
   const found: { at: string; text: string }[] = [];
   for (const file of files) {
@@ -138,19 +146,29 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "unknown",
   "Apple's answer had no player id.",
   "Raids never enter the PvP match ledger.",
+  "The party's win could not be stored.",
+  "The weekly challenge could not be stored.",
+  // A caller's mistake: only a challenge's room is asked (spire-start.ts).
+  /^Room 7 plays no floor set\.$/,
   "Progress took too long",
   // A story stage's room passing a result that isn't a win (story/service.ts),
   // or a room the server can't build (story/story-room.ts, arcade.ts): the
   // stage's request is refused before either is reached.
   /^Story stage 7: not a win /,
   /^Story stage 7: (its 7 room isn't built yet|the player isn't seated)$/,
+  /^Snoozaku's story needs its own raid room, not 7's /,
   /^Arcade 7: the court 7 has no court data for it$/,
+  // A Keeper's phase started in another Keeper's room (story/keepers/).
+  /^One Beat is the Storm Twins' phase, not /,
   /^lookup /,
   // Purchases (iap/): the stores' answers, for the log only (a 500 to players).
   "APPLE_APP_APPLE_ID is needed for Production receipts",
   /^Google token: /,
-  /^Play (purchase|acknowledge|voided purchases): HTTP /,
+  /^Play (7|purchase|voided purchases): HTTP /,
+  // A developer's mistake: a Keeper's phase given another boss's room.
+  /^Tidelotl's story needs its own raid room/,
   // Only an app out of step with the server sends these.
+  "That isn't a coin pack.",
   "Instructions are not awaiting confirmation.",
 ];
 const exempt = (text: string) =>
@@ -217,6 +235,32 @@ describe("serverText", () => {
       "Something new from a newer server.",
     );
     expect(serverText(undefined)).toBeUndefined();
+  });
+
+  it("keeps notes for whoever runs the server in the console", () => {
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // Every note the server has about its own setup or database…
+    const notes = messages()
+      .map((m) => m.text)
+      .filter((text) =>
+        /database|migration|supabase|server storage|configur/i.test(text),
+      );
+    expect(notes.length).toBeGreaterThan(8);
+    for (const note of notes) {
+      expect(serverText(note), note).toBe(en["server.any.wentWrong"]);
+      expect(log).toHaveBeenLastCalledWith(`[server] ${note}`);
+    }
+    log.mockRestore();
+    // …and none of the game's own lines, in any language, nor a player's
+    // name: toasts pass here too.
+    const caught = Object.entries(MESSAGES).flatMap(([lang, lines]) =>
+      Object.entries(lines as Record<string, string>)
+        .filter(([, line]) => isOperatorText(line))
+        .map(([key]) => `${lang} ${key}`),
+    );
+    expect(isOperatorText("Blocked Database.")).toBe(false);
+    expect(isOperatorText("Revisa la configuración.")).toBe(false);
+    expect(caught).toEqual([]);
   });
 
   it("carries a name or a number into the line", () => {

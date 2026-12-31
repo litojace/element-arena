@@ -343,6 +343,48 @@ describe("Mirror Split", () => {
     );
     expect(new Set(spots).size).toBe(spots.length);
   });
+  it("has a spot in every lantern's light, clear of the lantern", () => {
+    // The nearest a body may stand: a swing at it is not one at the lantern.
+    const CLEAR = 110;
+    const toLantern = GLOOMSHADE.spots.map((s) =>
+      Math.min(
+        ...GLOOMSHADE.lanterns.map((l) => Math.hypot(s.x - l.x, s.y - l.y)),
+      ),
+    );
+    const lit = toLantern.filter((d) => d < GLOOMSHADE.lightRadius);
+    expect(lit.length).toBeGreaterThanOrEqual(GLOOMSHADE.spots.length / 2);
+    expect(Math.min(...toLantern)).toBeGreaterThan(CLEAR);
+    for (const l of GLOOMSHADE.lanterns)
+      expect(
+        GLOOMSHADE.spots.some(
+          (s) => Math.hypot(s.x - l.x, s.y - l.y) < GLOOMSHADE.lightRadius,
+        ),
+        `the lantern at ${l.x}, ${l.y}`,
+      ).toBe(true);
+  });
+  it("shows the real one's shadow while the lanterns burn", () => {
+    let ticks = 0,
+      shown = 0,
+      someLit = 0;
+    for (const seed of [1, 2, 3, 4]) {
+      const a = gloom(["voltkit", "terradon"], RAID.maxPeril);
+      a.raid.seed = seed;
+      a.raid.trait = "restless-spirits";
+      warn(a, { kind: "split", at: a.time + 0.05 });
+      run(a, 0.1);
+      for (let t = 0; t < 60 * 30; t++) {
+        for (const p of a.heroes()) place(a, p.id, 800, 850).hp = 100;
+        a.tick(1 / 30);
+        const boss = a.boss()!;
+        expect(a.raid.decoys!.length).toBeGreaterThan(0);
+        ticks++;
+        if (a.lit(boss.x, boss.y)) shown++;
+        if ([boss, ...a.raid.decoys!].some((b) => a.lit(b.x, b.y))) someLit++;
+      }
+    }
+    expect(shown / ticks).toBeGreaterThan(0.25);
+    expect(someLit / ticks).toBeGreaterThan(0.7);
+  });
   it("curses whoever hits a copy, and the feat is lost", () => {
     const a = gloom(["voltkit", "terradon"]);
     a.raid.trait = "restless-spirits";

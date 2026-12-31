@@ -9,6 +9,7 @@ import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { setLocale, t } from "../../apps/client/src/i18n";
+import { itemFacts } from "../../apps/client/src/item-preview";
 import { esc } from "../../apps/client/src/ui/components";
 import {
   prizeSource,
@@ -23,7 +24,7 @@ import {
 import {
   CHEST_REVEAL,
   chestRevealStart,
-} from "../../apps/client/src/story/chest-reveal";
+} from "../../apps/client/src/story/chest/chest-reveal";
 import { starRevealPlan } from "../../apps/client/src/story/star-reveal";
 
 beforeEach(async () => {
@@ -84,6 +85,38 @@ describe("a reward on a card", () => {
     expect(rewardBits(chest.reward)).toContain('data-wm-item="prism-frame"');
   });
 
+  it("shows a pet skin as its pet, with its own name, kind and rarity", () => {
+    const html = rewardBits({
+      coins: 5,
+      items: [{ id: "pet-sproutling-first-note", since: 1 }],
+    });
+    expect(html).toContain('data-wm-item="pet-sproutling-first-note"');
+    expect(html).toContain('data-pet-skin="pet-sproutling-first-note"');
+    expect(itemFacts("pet-sproutling-first-note")).toMatchObject({
+      name: "First Note",
+      kind: t("shop.petBadge.pet"),
+      rarity: "epic",
+    });
+  });
+
+  it("ends a prize row with the note, or the coins' row where prizes fill theirs", () => {
+    const NOTE = '<i class="note"></i>';
+    const items = [
+      "prism-frame",
+      "stonewool-frame",
+      "pet-sproutling-first-note",
+    ].map((id) => ({ id, since: 1 }));
+    const titles = [{ id: "Rising Spark", since: 1 }];
+    const beside = (html: string) =>
+      /<\/button><\/span><i class="note">/.test(html) ? "prizes" : "coins";
+    expect(beside(rewardBits({ coins: 5, titles }, NOTE))).toBe("prizes");
+    const full = rewardBits({ coins: 5, titles, items }, NOTE);
+    expect(full.match(/class="wm-prize /g)).toHaveLength(4);
+    expect(beside(full)).toBe("coins");
+    expect(full.match(/class="note"/g)).toHaveLength(1);
+    expect(full.indexOf(NOTE)).toBeLessThan(full.indexOf("wm-prizes"));
+  });
+
   it("leaves out an item this build can't picture", () => {
     expect(
       rewardBits({ coins: 5, items: [{ id: "no-such-item", since: 1 }] }),
@@ -114,15 +147,32 @@ describe("the chest bar", () => {
     expect(pickedChest(null)).toBeNull();
   });
 
-  it("has a chest at each of the chapter's steps, opened ones cream", () => {
+  it("has a chest at each of the chapter's steps, in its state", () => {
     const state = stateWith({ "c1-t1": 7, "c1-t2": 7 }, ["chest:c1:6"]);
     const html = chestBarMarkup(C1, state, chestPick(12));
     for (const c of C1.chests)
       expect(html).toContain(`data-wm-chest="${c.stars}"`);
-    expect(html.match(/class="wt-chest is-open/g)).toHaveLength(1);
+    expect(html.match(/class="chest-art is-open"/g)).toHaveLength(1);
+    expect(html.match(/class="chest-art is-closed"/g)).toHaveLength(3);
+    expect(html).not.toContain("is-ready");
     expect(html).toContain('class="wt-chest is-picked"');
     expect(html).toContain(t("storymap.chest.count", { n: 6, of: 24 }));
     expect(html).toContain("--fill:0.25");
+  });
+
+  // The database pays a chest at the chapter's next win that isn't an
+  // Encore (20261218120000_story_progress.sql), so stars that were in
+  // before a chest was added leave it earned and not paid.
+  it("shows a chest earned but not paid as ready, and says what opens it", () => {
+    const state = stateWith({ "c1-t1": 7, "c1-t2": 7, "c1-t3": 7 }, [
+      "chest:c1:12",
+    ]);
+    const html = chestBarMarkup(C1, state, null);
+    expect(html.match(/class="chest-art is-ready"/g)).toHaveLength(1);
+    expect(html).toContain(esc(t("storymap.chest.ready", { n: 6 })));
+    const card = chestCard(C1.chests[0]!, state, "", "");
+    expect(card).toContain(esc(t("storymap.chest.next")));
+    expect(card).not.toContain(t("storymap.chest.toGo", { n: 0 }));
   });
 
   it("says how many stars a chest is off, then that it is yours", () => {

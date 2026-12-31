@@ -9,6 +9,7 @@
  * species and sit on its own anchors (the head's top, the neck, the back
  * or the shell).
  */
+import { leafCoat, twigFork, firstNoteBoxes } from "./first-note";
 import { outlined, PET_LINE_MAX } from "../art-outline";
 import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
@@ -25,6 +26,7 @@ import {
   type PetSkin,
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import { climberKit } from "./tiny-climber";
 import {
   bodyDefs,
   SHELL_CROWN,
@@ -665,6 +667,9 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       front: `<g stroke="${p.line}" stroke-width=".6">${parts.join("")}</g>`,
     };
   },
+  // Drawn whole by tiny-climber.ts, on layers of its own (withClimberKit).
+  "climbing-kit": () => ({}),
+  "twig-fork": (p, { head: h }) => ({ front: twigFork(p, h) }),
   "acorn-cap": (p, { head: h }) => ({
     front:
       `<path d="M${h.x - 15} ${h.y + 6} C ${h.x - 15} ${h.y - 8} ${h.x + 15} ${h.y - 8} ${h.x + 15} ${h.y + 6} Q ${h.x} ${h.y + 10} ${h.x - 15} ${h.y + 6} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.6"/>` +
@@ -1127,6 +1132,8 @@ const HELMS: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "paladin-helm",
 ]);
 const ACC_KIND: Record<PetAccessory, AccKind> = {
+  "climbing-kit": "back",
+  "twig-fork": "head",
   "flower-crown": "head",
   "acorn-cap": "head",
   "mushroom-cap": "head",
@@ -1635,8 +1642,8 @@ export const PARTICLE_RISE = { below: 6, above: 16, half: 7.8 } as const;
 const spotsBy = new Map<string, readonly (readonly [number, number])[]>();
 /**
  * What a skin's particles keep clear of in a view (art units): its face
- * (petFaceBox), and a Legendary's own piece standing out round it
- * (legend/index.ts legendBox).
+ * (petFaceBox), a Legendary's own piece standing out round it
+ * (legend/index.ts legendBox), and First Note's twigs and coat.
  */
 export function petKeepClear(skin: PetSkin, view: PetView) {
   const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [];
@@ -1646,7 +1653,12 @@ export function petKeepClear(skin: PetSkin, view: PetView) {
   const piece =
     skin.legend &&
     legendBox(skin.legend.piece, view, SHAPES[skin.species][view].head);
-  if (piece) boxes.push({ ...piece, y0: piece.y0 + drop, y1: piece.y1 + drop });
+  const twigs =
+    skin.accessory === "twig-fork"
+      ? firstNoteBoxes(SHAPES[skin.species][view].head)
+      : [];
+  for (const box of [piece, ...twigs])
+    if (box) boxes.push({ ...box, y0: box.y0 + drop, y1: box.y1 + drop });
   return boxes;
 }
 /**
@@ -2184,7 +2196,10 @@ const ON_TOP: Partial<
     >
   >
 > = {
-  sproutling: { stars: (p, view) => ["top", leafStars(p, view)] },
+  sproutling: {
+    stars: (p, view) => ["top", leafStars(p, view)],
+    "leaf-coat": (p, view) => ["body", leafCoat(p, view)],
+  },
   shellkin: { moss: (p, view) => ["body", mossGarden(p, view)] },
   quillpup: {
     moss: (p, view) => [
@@ -2218,6 +2233,38 @@ const SHELLKIN_HEADWEAR: readonly string[] = [
 const LOW_FROM_BEHIND: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "top-hat",
 ]);
+
+/**
+ * The climber's kit (tiny-climber.ts) among a pet's parts, by where each
+ * piece is from here: the hat on its head (`accTop`, which rides the head),
+ * the pack and the rope behind it from the front (`accBack`) and over it
+ * from behind (`accFront`), the straps under its near arm.
+ */
+function withClimberKit(
+  parts: Layers,
+  species: PetSpecies,
+  view: PetView,
+): Layers {
+  const kit = climberKit(species, view);
+  const behind = view === "back" || view === "back3q";
+  const out: Layers = kit.back ? [["accBack", kit.back]] : [];
+  // From behind a Quillpup's quills are over its hat, as they are its back.
+  const hatUnder = behind && species === "quillpup" ? "quills" : undefined;
+  for (const part of parts) {
+    if (part[0] === hatUnder && kit.hat) out.push(["accTop", kit.hat]);
+    out.push(part);
+    if (part[0] === "body" && kit.straps) out.push(["accFront", kit.straps]);
+  }
+  if (behind && kit.hat && !hatUnder) out.push(["accTop", kit.hat]);
+  if (kit.over) {
+    // On a Shellkin's shell: under its head where its head is in front.
+    const head = behind ? -1 : out.findIndex(([n]) => n === "head");
+    if (head < 0) out.push(["accFront", kit.over]);
+    else out.splice(head, 0, ["accFront", kit.over]);
+  }
+  if (!behind && kit.hat) out.push(["accTop", kit.hat]);
+  return out;
+}
 
 export interface PetSvgOptions {
   /** Makes the gradient ids unique where several copies share a page. */
@@ -2278,6 +2325,7 @@ export function petLayers(
       "straw-hat",
       "lotus-crown",
       "flower-crown",
+      "climbing-kit",
     ].includes(acc);
   const parts: Layers =
     skin.species === "sproutling"
@@ -2355,14 +2403,18 @@ export function petLayers(
     layers.push(["accFront", front]);
   const ornament = hideTop ? undefined : scaled(drawn.top);
   if (ornament) layers.push(["accTop", ornament]);
+  const dressed =
+    acc === "climbing-kit"
+      ? withClimberKit(layers, skin.species, view)
+      : layers;
   // A Legendary's own piece (pets/legend/), and a Mythical's own parts
   // (pet-mythic-forms.ts), on the layers they grow from.
   const pieced = skin.legend
     ? withFormPieces(
-        layers,
+        dressed,
         legendPieces(skin.legend.piece, p, view, shape.head),
       )
-    : layers;
+    : dressed;
   const formed = skin.mythic
     ? withFormPieces(
         pieced,

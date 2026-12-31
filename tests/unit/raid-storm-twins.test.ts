@@ -20,11 +20,8 @@ import {
   stormSegmentDistance,
   type RaidAttack,
 } from "../../packages/shared/src/raid";
-import {
-  raidCue,
-  featureLabel,
-  raidContributions,
-} from "../../apps/client/src/raid-presentation";
+import { raidCue, featureLabel } from "../../apps/client/src/raid-presentation";
+import { raidTable } from "../../apps/client/src/results/end/raid-table";
 import { stormTwinHealth } from "../../apps/client/src/storm-twins-controls";
 import {
   drawConductorRing,
@@ -510,7 +507,7 @@ describe("Storm Twins attacks and presentation", () => {
     expect(html).toContain("Fizz health");
     expect(html).toContain("Crackle health");
     expect(featureLabel("storm-twins")).toBe("Pairs");
-    expect(raidContributions(a.snapshot())).toContain("Polarity pairs");
+    expect(raidTable(a.snapshot(), "p0").head[2].title).toBe("Polarity pairs");
     down(a, 0);
     expect(raidCue(a.snapshot(), "p0")).toContain("revives in");
     expect(stormTwinHealth(a.snapshot())).toContain("REVIVES IN");
@@ -570,26 +567,12 @@ it("renders all Storm Twins cosmetic effects", () => {
   drawCollectionAura(g, "spark-aura", 0, 0, 1800, false);
   expect(JSON.stringify(commands)).not.toBe(before);
   expect(playCollectionEntrance(emit, "lightning-strike", 0, 0, 1)).toBe(true);
-  expect(emit).toHaveBeenCalledTimes(13);
-  // And it draws over the greeting (two bolts strike, then the thunder-jellies bob on their ribbon: raid-entrance-fx.ts).
+  expect(emit).not.toHaveBeenCalled();
+  // It is all drawn, over the greeting (signature/thunder-rope.ts).
   expect(drawCollectionEntrance(g, "lightning-strike", 0, 0, 1, 0.6)).toBe(
     true,
   );
-  expect(
-    drawCollectionVictory(
-      g,
-      g,
-      emit,
-      () => false,
-      "twin-spark",
-      0,
-      0,
-      1,
-      1,
-      0.016,
-      false,
-    ),
-  ).toBe(true);
+  expect(drawCollectionVictory(g, "twin-spark", 0, 0, 1, 1)).toBe(true);
 });
 
 describe("Storm Twins AI: smart polarity, aimed rushes and sweeping beams", () => {

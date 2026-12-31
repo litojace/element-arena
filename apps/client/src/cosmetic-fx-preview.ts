@@ -1,10 +1,12 @@
-import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
+import {
+  cosmeticTier,
+  type CosmeticTier,
+} from "../../../packages/shared/src/cosmetic-tier";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
 import {
   DRAWN_ENTRANCES,
-  ENTRANCE_FRAME,
   drawCollectionAura,
   drawCollectionEntrance,
   drawCollectionVictory,
@@ -13,6 +15,7 @@ import {
   victoryReach,
   victoryStill,
 } from "./skins/collection-fx";
+import { AURAS, auraFrame, CARD_FLAT } from "./skins/auras";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
 import { reducedMotionQuery } from "./reduced-motion";
@@ -22,8 +25,14 @@ import {
   stepParticle,
   type FxParticle,
 } from "./skins/skin-fx";
-import { rigEntrance, rigVictory } from "./skins/rig-piece-fx";
 import { entranceLoopSeconds } from "./skins/entrance-loop";
+import {
+  ownScenePicture,
+  paintScenePicture,
+  piecePicture,
+  type ScenePicture,
+} from "./art/scene-picture";
+import { ownSceneOfKey } from "./skins/own-scene";
 
 /**
  * Every item thumbnail (Shop, Wardrobe, Raid Hub, Journey, rewards) shows
@@ -34,24 +43,32 @@ import { entranceLoopSeconds } from "./skins/entrance-loop";
  *
  * Lists of items are the exception (STILL_TILES): dozens of tiles at once
  * cost phones' GPUs too much, so each tile there draws one still moment
- * picked to show the effect clearly (FROZEN_AT) and never animates. The
+ * picked to show the effect clearly (a scene's own, art/scene-picture.ts; an
+ * aura's, AURA_AT) and never animates. The
  * item a player chooses plays for real, large: the Shop and Wardrobe show
  * it on their stage, the Raid Hub and Journey open its preview window
  * (item-preview.ts; owner, 2 Dec 2026: a big window, not the chosen tile
  * playing in its small cell). The reward reveal keeps its card still too.
  */
 type Kind = "aura" | "entrance" | "victory";
-interface Live {
+/** What a thumbnail shows, beside its canvases. */
+interface Shows {
+  kind: Kind;
+  /** Its still moment as a tile's picture; an aura has none. */
+  picture?: ScenePicture;
+  /** A skin's own scene, no item (ownSceneKey): it never plays in a tile. */
+  own?: boolean;
+}
+interface Live extends Shows {
   el: HTMLElement;
   id: string;
-  kind: Kind;
   back: HTMLCanvasElement;
   front: HTMLCanvasElement;
   particles: (FxParticle & { age: number })[];
   start: number;
   last: number;
   cycle: number;
-  /** A catalogue tile: drawn once, at FROZEN_AT, never animated. */
+  /** A catalogue tile: drawn once, one moment of it, never animated. */
   frozen: boolean;
   /** The canvas size the still was drawn at ("w x h"), "" when not drawn. */
   drawnAt: string;
@@ -60,33 +77,34 @@ interface Live {
 }
 /**
  * Where thumbnails keep still: the Shop and Wardrobe catalogue (the room
- * but its stage), the Raid Hub's reward cards, the Journey and the reward
- * reveal. Kept in step with the same list in cosmetic-fx.css.
+ * but its stage), the Raid Hub's reward cards, the Journey, the reward
+ * reveal, Story mode's prizes (a card's, a result sheet's), the pieces in the
+ * "It's yours!" popup and the Spire's next prize. Kept in step with the same
+ * list in cosmetic-fx.css (tests/unit/still-tiles.test.ts).
  */
 const STILL_TILES =
-  ".fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal";
+  ".fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal, .wm-prizes, .rx-items, .bought-pieces, .sp-prize";
 const isFrozen = (el: HTMLElement) => !!el.closest(STILL_TILES);
-/**
- * The moment (seconds into the effect) a catalogue tile shows: auras mid
- * turn, an entrance's burst just open (later, its rings leave the tile),
- * a victory pose with its particles in the air.
- */
-const FROZEN_AT: Record<Kind, number> = {
-  aura: 1.2,
-  entrance: 0.2,
-  victory: 1.2,
-};
-/** Steps the frozen moment is simulated in (the live loop's longest step). */
-const FROZEN_STEP = 0.05;
-/** Graphics that draw nothing: the steps before a frozen moment. */
-const noGraphics: ReturnType<typeof canvasGraphics> = new Proxy(
-  {},
-  { get: () => () => noGraphics },
-) as ReturnType<typeof canvasGraphics>;
+/** The moment of an aura a catalogue tile shows, in milliseconds: mid turn. */
+const AURA_AT = 1200;
 const slotOf = (id: string) =>
   LOOK_ITEM_BY_ID[id]?.slot ??
   RAID_COSMETICS[id as keyof typeof RAID_COSMETICS]?.slot ??
   JOURNEY_ITEM_BY_ID[id]?.slot;
+
+/** An item's tier; a skin's own scene is as rare as the skin. */
+const tierOf = (id: string, stars: number) =>
+  cosmeticTier(ownSceneOfKey(id)?.skin ?? id, stars);
+
+function showsOf(id: string, slot = slotOf(id)): Shows | undefined {
+  if (slot === "aura") return { kind: slot };
+  if (slot === "entrance" || slot === "victory")
+    return { kind: slot, picture: piecePicture(id) };
+  const own = ownSceneOfKey(id);
+  return (
+    own && { kind: own.kind, picture: ownScenePicture(own.own), own: true }
+  );
+}
 
 const lives = new Map<HTMLElement, Live>();
 const visible = new Set<Live>();
@@ -118,44 +136,45 @@ function size(canvas: HTMLCanvasElement, { w, h }: { w: number; h: number }) {
   return { w, h };
 }
 
-/**
- * One frame of the effect at `now`. With `paint` false it only moves the
- * effect on (particles, cycles) without drawing: the steps before a frozen
- * moment.
- */
-function draw(live: Live, now: number, paint = true) {
-  let gb = noGraphics,
-    gf = noGraphics;
-  if (paint) {
-    const { w, h } = size(live.front, sizeOf(live));
-    size(live.back, { w, h });
-    const back = live.back.getContext("2d")!,
-      front = live.front.getContext("2d")!;
-    back.setTransform(1, 0, 0, 1, 0, 0);
-    front.setTransform(1, 0, 0, 1, 0, 0);
-    back.clearRect(0, 0, w, h);
-    front.clearRect(0, 0, w, h);
-    // World units around the fighter's feet, fitted to the thumbnail: an
-    // effect alone fills it (the Shop's tiles drew it round a figure of the
-    // fighter at the fighter's scale until 25 Nov 2026).
-    // An entrance says how much room it takes (Rainbow's arch, Skyfall's
-    // column of light: entranceReach).
-    const reach =
-      live.kind === "entrance"
-        ? entranceReach(live.id)
-        : live.kind === "victory"
-          ? victoryReach(live.id)
-          : ENTRANCE_FRAME;
-    const scale =
-      live.kind === "aura"
-        ? Math.min((w * 0.86) / 128, h / 110)
-        : Math.min(w / reach.w, h / reach.h);
-    const feetY = h * (live.kind === "aura" ? 0.65 : reach.feet);
-    for (const c of [back, front])
-      c.setTransform(scale, 0, 0, scale, w / 2, feetY);
-    gb = canvasGraphics(back);
-    gf = canvasGraphics(front);
+/** The room an item's effect takes round the fighter's feet. */
+const reachOf = ({ kind, id }: Live) =>
+  kind === "entrance"
+    ? entranceReach(id)
+    : kind === "victory"
+      ? victoryReach(id)
+      : auraFrame(id);
+
+/** One frame of the effect at `now`. */
+function draw(live: Live, now: number) {
+  const { w, h } = size(live.front, sizeOf(live));
+  size(live.back, { w, h });
+  const back = live.back.getContext("2d")!,
+    front = live.front.getContext("2d")!;
+  back.setTransform(1, 0, 0, 1, 0, 0);
+  front.setTransform(1, 0, 0, 1, 0, 0);
+  back.clearRect(0, 0, w, h);
+  front.clearRect(0, 0, w, h);
+  if (live.frozen && live.picture) {
+    const tier = live.el.dataset.tier as CosmeticTier;
+    paintScenePicture(live.picture, tier, back, front);
+    return;
   }
+  // World units around the fighter's feet, fitted to the thumbnail: an
+  // effect alone fills it (the Shop's tiles drew it round a figure of the
+  // fighter at the fighter's scale until 25 Nov 2026).
+  // An entrance says how much room it takes (Rainbow's arch, Skyfall's
+  // column of light: entranceReach).
+  const reach = reachOf(live);
+  const scale = Math.min(w / reach.w, h / reach.h);
+  // An aura that doesn't fill its box's height stays in its middle.
+  const feetY =
+    live.kind === "aura" && live.id in AURAS
+      ? h / 2 + (reach.feet - 0.5) * reach.h * scale
+      : h * reach.feet;
+  for (const c of [back, front])
+    c.setTransform(scale, 0, 0, scale, w / 2, feetY);
+  const gb = canvasGraphics(back),
+    gf = canvasGraphics(front);
   const dt = Math.min(0.05, Math.max(0, (now - live.last) / 1000));
   live.last = now;
   const still = reduced.matches;
@@ -169,7 +188,7 @@ function draw(live: Live, now: number, paint = true) {
       still ? 0 : now,
       still,
       gf,
-      MENU_GROUND_FLAT,
+      live.id in AURAS ? CARD_FLAT : MENU_GROUND_FLAT,
       3,
     );
   } else if (live.kind === "entrance") {
@@ -178,8 +197,7 @@ function draw(live: Live, now: number, paint = true) {
     if (cycle !== live.cycle || (still && !live.particles.length)) {
       live.cycle = cycle;
       live.particles = [];
-      if (!playCollectionEntrance(emit, live.id, 0, 0, 1))
-        rigEntrance(emit, live.id, 0, 0);
+      playCollectionEntrance(emit, live.id, 0, 0, 1);
       if (still) for (let s = 0; s < 7; s++) step(live, 0.05);
     }
     const drawn = DRAWN_ENTRANCES[live.id];
@@ -193,58 +211,19 @@ function draw(live: Live, now: number, paint = true) {
         still ? drawn.still : ((now - live.start) / 1000) % period,
       );
   } else {
-    const period = 3.6;
     const t = still
       ? (victoryStill(live.id) ?? 1)
-      : ((now - live.start) / 1000) % period;
-    const cycle = Math.floor((now - live.start) / 1000 / period);
-    const first = cycle !== live.cycle;
-    if (first) {
-      live.cycle = cycle;
-      live.particles = [];
-    }
-    const chance = (rate: number, d: number) => Math.random() < rate * d;
-    if (
-      !drawCollectionVictory(
-        gf,
-        gb,
-        emit,
-        chance,
-        live.id,
-        0,
-        0,
-        1,
-        t,
-        dt,
-        first,
-      )
-    )
-      rigVictory(gb, live.id, 0, 0, 1, t);
+      : ((now - live.start) / 1000) % 3.6;
+    drawCollectionVictory(gb, live.id, 0, 0, 1, t);
   }
   if (!still) step(live, dt);
-  // Particles a finale emits behind the fighter stay on the back canvas.
-  if (paint)
-    for (const p of live.particles)
-      drawAnyParticle(p.behind ? gb : gf, p, 1 - p.age / p.life);
+  // Particles emitted behind the fighter stay on the back canvas.
+  for (const p of live.particles)
+    drawAnyParticle(p.behind ? gb : gf, p, 1 - p.age / p.life);
 }
-/**
- * A catalogue tile's still: the effect run from its start to FROZEN_AT
- * without drawing, then drawn once. With reduced motion, the same still
- * the live thumbnails show.
- */
+/** A catalogue tile's still. */
 function drawFrozen(live: Live) {
-  live.particles = [];
-  live.cycle = -1;
-  live.start = live.last = 0;
-  if (!reduced.matches) {
-    const end =
-      (live.kind === "entrance" && DRAWN_ENTRANCES[live.id]?.still) ||
-      (live.kind === "victory" && victoryStill(live.id)) ||
-      FROZEN_AT[live.kind];
-    for (let t = 0; t < end - 1e-6; t += FROZEN_STEP)
-      draw(live, t * 1000, false);
-    draw(live, end * 1000);
-  } else draw(live, 0);
+  draw(live, AURA_AT);
   live.drawnAt = `${live.front.width}x${live.front.height}`;
 }
 /**
@@ -336,12 +315,29 @@ const onScreen = new IntersectionObserver((entries) => {
   }
 });
 
+/**
+ * How many pictures of its own a boss frame may move beside its still art
+ * (PARTS in scripts/boss-frames/css.mjs). boss-frames.css says what each one
+ * shows at each star level; one with nothing to show is not displayed.
+ */
+export const FRAME_PARTS = 4;
+function addFrameParts(el: HTMLElement) {
+  if (el.querySelector(":scope > .frame-part")) return;
+  for (let part = 1; part <= FRAME_PARTS; part++) {
+    const layer = document.createElement("i");
+    layer.className = "frame-part";
+    layer.dataset.part = String(part);
+    layer.setAttribute("aria-hidden", "true");
+    el.append(layer);
+  }
+}
+
 function attach(el: HTMLElement) {
   const id = el.dataset.cosmetic;
   if (!id || el.dataset.fxReady === id) return;
   el.dataset.fxReady = id;
   const stars = Number(el.dataset.frameStars ?? 0);
-  el.dataset.tier = cosmeticTier(id, stars);
+  el.dataset.tier = tierOf(id, stars);
   const slot = slotOf(id);
   if (slot === "frame" && !el.querySelector(":scope > .tier-fx"))
     // A still halo behind, then the glossy edge (cosmetic-fx.css): frames
@@ -352,11 +348,9 @@ function attach(el: HTMLElement) {
       fx.setAttribute("aria-hidden", "true");
       el.append(fx);
     }
-  const kind: Kind | undefined =
-    slot === "aura" || slot === "entrance" || slot === "victory"
-      ? slot
-      : undefined;
-  if (!kind) return;
+  if (slot === "frame" && id in RAID_COSMETICS) addFrameParts(el);
+  const shows = showsOf(id, slot);
+  if (!shows) return;
   // Small identity portraits (headers, nameplates) keep still.
   if (
     el.closest(
@@ -376,14 +370,14 @@ function attach(el: HTMLElement) {
   const live: Live = {
     el,
     id,
-    kind,
+    ...shows,
     back,
     front,
     particles: [],
     start: now,
     last: now,
     cycle: -1,
-    frozen: isFrozen(el),
+    frozen: !!shows.own || isFrozen(el),
     drawnAt: "",
     shown: false,
   };
@@ -424,7 +418,7 @@ export function watchCosmeticPreviews(root: HTMLElement = document.body) {
           // A reused thumbnail switched item: rebuild its effect.
           if (el.dataset.fxReady !== el.dataset.cosmetic) {
             el.querySelectorAll(
-              ":scope > .fx-live, :scope > .tier-fx, :scope > .tier-glow",
+              ":scope > .fx-live, :scope > .tier-fx, :scope > .tier-glow, :scope > .frame-part",
             ).forEach((n) => n.remove());
             const live = lives.get(el);
             if (live) release(live);

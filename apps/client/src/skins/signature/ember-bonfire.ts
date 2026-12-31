@@ -84,7 +84,17 @@ const burning = (t: number) =>
 /** The outline of the flames, one tongue after another, at one layer. */
 function flames(t: number, high: number, layer: number): Pt[] {
   const { size, high: tall } = LAYERS[layer],
-    pts: Pt[] = [{ x: HEARTH.x - BED * size, y: HEARTH.y + 4 }];
+    /** Its foot, round on both sides: no flat edge over the logs behind. */
+    foot = (way: number) =>
+      [
+        [0.4, 4],
+        [0.78, 1],
+        [0.97, -6],
+      ].map(([k, y]) => ({
+        x: HEARTH.x + way * BED * size * k,
+        y: HEARTH.y + y,
+      })),
+    pts: Pt[] = foot(-1);
   TONGUES.forEach((f, i) => {
     const h =
         f.h *
@@ -107,8 +117,7 @@ function flames(t: number, high: number, layer: number): Pt[] {
     pts.push(side(1, 0));
     for (const k of [0.94, 0.82, 0.66, 0.5, 0.34]) pts.push(side(k, 1));
   });
-  pts.push({ x: HEARTH.x + BED * size, y: HEARTH.y + 4 });
-  return pts;
+  return [...pts, ...foot(1).reverse()];
 }
 
 /** A log from `a` (its cut end, towards us) to `b`: round, lit from above. */

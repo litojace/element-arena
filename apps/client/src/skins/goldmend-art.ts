@@ -61,6 +61,7 @@ export const GOLDMEND_ART: Record<string, SkinArt> = Object.fromEntries(
         replaces: ["scarf"],
         // Its held piece re-made for the set (goldmend-held.ts).
         ...(holdsGoldmend(id) ? { heldOff: true } : {}),
+        ...(id === "tidefin" ? { onPole: true } : {}),
         trail: { kind: "star", colors: [hex, 0xf0d68a] },
         skill: hex,
         detail: "glint",

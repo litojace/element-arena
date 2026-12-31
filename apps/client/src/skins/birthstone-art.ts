@@ -5,7 +5,9 @@ import type { Palette, SkinArt } from "./skin-art";
  * Birthstone (Common): a gemstone's colours for every champion. A Common
  * is a palette and nothing else (tests/unit/skin-art.test.ts). `dark` and
  * `accent` stay deep: champions draw outlines, masks and markings with them
- * (except Pyranda, whose accent is its pale markings).
+ * (except where the accent is a pale marking: Pyranda's mask, Mystowl's face
+ * and chest, Lumoth's fluff and Halcyra's chest). A mark these five colors
+ * can't reach cleanly has its own in common-marks.ts.
  */
 const GEMS: Record<CharacterId, Palette> = {
   // Amethyst: violet crystal, a pink light inside.
@@ -17,9 +19,9 @@ const GEMS: Record<CharacterId, Palette> = {
   // Emerald: deep green, a bright green light.
   auralynx: { light: "#dcffe8", mid: "#1fae6a", dark: "#0a4a2e", glow: "#8fffc0", accent: "#0f7a4a" },
   // Ruby: blood red, a rose light.
-  lumoth: { light: "#ffe0e4", mid: "#d81f3f", dark: "#5a0a1a", glow: "#ff8a9a", accent: "#8a0f26" },
+  lumoth: { light: "#ffe0e4", mid: "#d81f3f", dark: "#5a0a1a", glow: "#ff8a9a", accent: "#ffdbe0" },
   // Topaz: golden orange.
-  mystowl: { light: "#fff0d8", mid: "#f29a2e", dark: "#6a3a0a", glow: "#ffd27a", accent: "#b8620f" },
+  mystowl: { light: "#fff0d8", mid: "#f29a2e", dark: "#6a3a0a", glow: "#ffd27a", accent: "#ffe6bd" },
   // Turquoise: sea-green stone veined with gold.
   terradon: { light: "#dffff8", mid: "#2fc8b8", dark: "#0f5a52", glow: "#9ffff0", accent: "#b8862a" },
   // Garnet: dark wine red.
@@ -33,7 +35,7 @@ const GEMS: Record<CharacterId, Palette> = {
   // Opal: milky peach with a play of green and violet.
   glacelle: { light: "#fffaf0", mid: "#ffd9c2", dark: "#8a5a6a", glow: "#b8fff0", accent: "#c9a3ff" },
   // Tourmaline: hot pink.
-  halcyra: { light: "#ffe0f0", mid: "#e0409a", dark: "#5a0f3a", glow: "#ff9ad0", accent: "#8a1f5a" },
+  halcyra: { light: "#ffe0f0", mid: "#e0409a", dark: "#5a0f3a", glow: "#ff9ad0", accent: "#ffb3d6" },
   // Lapis: deep blue flecked with gold.
   sunbara: { light: "#dfe6ff", mid: "#2f4fb8", dark: "#0f1a5a", glow: "#ffd65b", accent: "#1a2f7a" },
   // Moonstone: white with a blue sheen.

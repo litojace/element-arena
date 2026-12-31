@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { bootLikeThePage, fakeEmailAuth } from "./email-link-fakes";
+import { bootLikeThePage, fakeEmailAuth, openLogIn } from "./email-link-fakes";
 
 /**
  * Email links (owner, 19 Dec 2026): in a browser a link opens its own small
@@ -167,9 +167,11 @@ test("a confirm link is verified on its page, with the game left unloaded", asyn
   expect(new URL(page.url()).search).toBe("");
   await expect(page.locator("#app-boot")).toHaveCount(0);
   await expect(page.locator(".auth-panel, #server-startup")).toHaveCount(0);
-  // Play on the web opens the game.
+  // Play on the web opens the game, all the way: ending on its address left
+  // its first script on the way as the page closed (30 Dec 2026).
   await page.click("[data-link-play]");
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".auth-panel")).toBeVisible();
 });
 
 test("a reset link spends its token only when the new password is saved", async ({
@@ -207,15 +209,7 @@ test("a reset link spends its token only when the new password is saved", async 
 /** The welcome screen's sign-in panel, signed out. */
 async function openWelcome(page: Page, size: Size, lang: string) {
   await prepare(page, size);
-  await page.goto(`/?lang=${lang}`);
-  await expect(page.locator(".auth-panel")).toBeVisible();
-  await expect(page.locator("#server-startup")).toHaveCount(0);
-  // A new player meets the sign-up form first; the log-in is a tab away.
-  await page.click('[data-auth-tab="login"]');
-  await expect(page.locator(".auth-panel")).toHaveAttribute(
-    "data-mode",
-    "login",
-  );
+  await openLogIn(page, lang);
 }
 
 /** The popup fits and reads, with the address on it. */

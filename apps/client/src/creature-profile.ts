@@ -1,11 +1,12 @@
 import { creaturePalette } from "./creature-palette";
 import type { CharacterId } from "@arena/shared";
-import type { CreaturePart, Mood } from "./creature-design";
+import type { AnyMood, CreaturePart } from "./creature-design";
 import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
 import { tucked as tuckedPiece } from "./ear-tuck";
 import { mark, markGroup } from "./art/marks";
+import { redesignOf } from "./champion-redesign/registry";
 export type ArticulatedFacing = "left" | "right" | "up";
 export const PROFILE_HEAD_WIDTH = 1.08;
 export const PROFILE_FACE_PARTS: CreaturePart[] = [
@@ -16,6 +17,14 @@ export const PROFILE_FACE_PARTS: CreaturePart[] = [
   "flame",
   "hat",
 ];
+/** Draw a profile's face parts that much wider, about the middle. */
+export function widenProfileFace(layers: Record<CreaturePart, string>) {
+  const shift = +(100 - 100 * PROFILE_HEAD_WIDTH).toFixed(3);
+  for (const part of PROFILE_FACE_PARTS)
+    if (layers[part])
+      layers[part] =
+        `<g transform="matrix(${PROFILE_HEAD_WIDTH} 0 0 1 ${shift} 0)">${layers[part]}</g>`;
+}
 /** The drawing and particle landmarks share this side-head width. */
 function profileArtX(dir: string, part: CreaturePart, x: number) {
   return (dir === "left" || dir === "right") &&
@@ -56,15 +65,21 @@ export function profileFaceOrder(
   id: CharacterId,
   dir: ArticulatedFacing,
 ): CreaturePart[] {
-  if (id === "cindrake")
-    return dir === "up"
-      ? ["flame", "earFar", "ears", "head", "eyes"]
+  if (id === "cindrake") {
+    if (dir === "up") return ["flame", "earFar", "ears", "head", "eyes"];
+    // The 2.0 crest stands nearer than the far horn.
+    return redesignOf(id)
+      ? ["earFar", "flame", "head", "ears", "eyes"]
       : ["flame", "earFar", "head", "ears", "eyes"];
+  }
   if (id === "tidefin" && dir !== "up")
     return ["earFar", "head", "flame", "ears", "eyes"];
   // Small round ears on the side of the head: the near one shows over it.
   if ((id === "pangrove" || id === "mossloth") && dir !== "up")
     return ["earFar", "head", "ears", "eyes", "flame"];
+  // Over a hat, where one of them comes out of it (skins/ear-and-hat.ts).
+  if (dir !== "up" && redesignOf(id)?.earsBehind)
+    return ["earFar", "head", "eyes", "flame", "ears"];
   return dir !== "up" && id === "voltkit"
     ? ["earFar", "head", "ears", "eyes", "flame"]
     : ["earFar", "ears", "head", "eyes", "flame"];
@@ -83,30 +98,42 @@ export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
  * their tail from behind: the tail tucks under it.
  */
 const TAIL_UNDER_BACK = new Set<CharacterId>(["terradon", "wombolder"]);
+/**
+ * Champions that wear their weapon on their back (champion-redesign's
+ * BackWeapon): from behind it goes over a cape (`scarf`), and under what a
+ * costume carries it by (`shoulder`), which stays when a paw draws it.
+ */
+const WEAPON_ON_BACK = new Set<CharacterId>(["tidefin"]);
 export function profilePartOrder(
   dir: ArticulatedFacing,
   id: CharacterId = "voltkit",
 ): CreaturePart[] {
   const face = profileFaceOrder(id, dir);
-  if (dir !== "up")
+  if (dir !== "up") {
+    // A redesigned champion's far arm holds things up: it is further than all
+    // on its back, but inside a ring round it.
+    const farthest = redesignOf(id) && !SPINNING_WINGS.has(id);
     // A skin's headwear on an animated crest rides the head, over the face.
     // Mystowl's folded wing is its near wing: on its side, over the body.
     return [
+      ...(farthest ? (["armL"] as CreaturePart[]) : []),
       "tail",
       ...(id === "mystowl" ? [] : (["wings"] as CreaturePart[])),
       // A skin's back piece where the wings layer isn't a back layer
       // (BACK_PIECE_LAYER): behind the body, in front of a spinning ring.
       "backpiece",
-      "armL",
+      ...(farthest ? [] : (["armL"] as CreaturePart[])),
       "legL",
       "legR",
       "body",
       ...(id === "mystowl" ? (["wings"] as CreaturePart[]) : []),
       "armR",
+      "shoulder",
       ...face,
       "hat",
       "scarf",
     ];
+  }
   const lower: CreaturePart[] = ["legL", "legR", "armL", "armR", "body"];
   // From behind, everything that belongs to the back is nearer the camera
   // than the head, so it is drawn over the head and all on it (owner,
@@ -118,6 +145,7 @@ export function profilePartOrder(
   // on over them (BACK_PIECE_LAYER): the back piece goes on top of them.
   // The tail grows from the lower back over the body and the wings, unless
   // a shell covers it (TAIL_UNDER_BACK).
+  // Last, what a costume hangs from the body over the root of a tail.
   const ring = SPINNING_WINGS.has(id);
   const back: CreaturePart[] = ring
     ? ["backpiece"]
@@ -125,15 +153,36 @@ export function profilePartOrder(
       ? ["wings", "backpiece"]
       : ["backpiece", "wings"];
   const under: CreaturePart[] = ring ? ["wings"] : [];
+  if (WEAPON_ON_BACK.has(id))
+    return [
+      ...lower,
+      ...face,
+      "hat",
+      "wings",
+      "scarf",
+      // Its tail comes out from under the blade.
+      "tail",
+      "backpiece",
+      "shoulder",
+    ];
   return TAIL_UNDER_BACK.has(id)
     ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]
-    : [...lower, ...under, ...face, "hat", ...back, "scarf", "tail"];
+    : [
+        ...lower,
+        ...under,
+        ...face,
+        "hat",
+        ...back,
+        "scarf",
+        "tail",
+        "shoulder",
+      ];
 }
 
 interface ProfileDrawing {
   palette: Palette;
   prefix: string;
-  mood: Mood;
+  mood: AnyMood;
   eye: (x: number, ring: string, width: number, height: number) => string;
   /** A Mythical's finish over a glowing eye (Duskveil's, Shadopus's). */
   eyeFinish: (x: number, y: number) => string;
@@ -355,6 +404,7 @@ export function creatureProfile(
     body: `${e(100, 121, 20, 17)}${e(back ? 100 : 102, back ? 139 : 141, back ? 29 : 27, back ? 29 : 27)}${back ? "" : e(94, 144, 16, 20, pearl)}${shine(back ? 81 : 88, 127, 14)}`,
     armL: arm(back ? 72 : 85, 124, 9, back ? 72 : 76),
     armR: arm(back ? 128 : 111),
+    shoulder: "",
     head: back
       ? `${e(100, 88, 39, 33, face)}${shine(76, 71, 22)}`
       : `${e(94, 88, 34, 33, face)}${shine(76, 69, 20)}${cheek(92)}${grin()}`,
@@ -445,7 +495,6 @@ export function creatureProfile(
           "M126 86Q125 60 102 56Q82 50 69 64Q61 74 63 88Q61 94 58 97Q56 100 60 102Q61 112 72 117Q93 128 114 115Q130 105 126 86Z",
           face,
         ) +
-        e(80, 93, 15, 16, p.dark, ' opacity=".2" stroke="none"') +
         path(
           "M63 104Q77 114 94 106Q91 117 77 118Q65 116 63 104Z",
           p.light,

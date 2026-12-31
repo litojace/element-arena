@@ -1,0 +1,325 @@
+/* The story's painted world (story/world/world-painting.ts): the picture
+   under the whole screen, and what stands on it. story-map.css has the page,
+   the card and the medallion's own parts. */
+
+/* The picture runs past the screen on every side. */
+:root[data-ui="poster"] .wm-screen {
+  overflow: hidden;
+}
+:root[data-ui="poster"] .wm-map.is-world {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  container-type: size;
+  /* The picked pin stands over its neighbours, never over what floats on
+     the map (the clouds of story-flight.css). */
+  isolation: isolate;
+}
+/* The part the stops stand in, 20 × 16 (layout.py CORE_W, CORE_H): as large
+   as the room beside the card allows. */
+:root[data-ui="poster"] .ww-core {
+  position: relative;
+  width: min(100cqw, 125cqh);
+  aspect-ratio: 20 / 16;
+  /* Flown over as it is drawn (world-flight.ts): the picture has no more to
+     show close up, so it is never painted again for it. */
+  will-change: transform;
+}
+/* The picture reaches past the core on every side (scene.py LEFT, TOP,
+   PIC_W, PIC_H): under the masthead, the card and the safe areas. Where a
+   screen is wider still, the sea goes on in its own colour. */
+:root[data-ui="poster"] .ww-sea {
+  position: absolute;
+  z-index: -2;
+  inset: -100vmax;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .ww-picture {
+  position: absolute;
+  z-index: -1;
+  left: calc(-5 / 20 * 100%);
+  top: calc(-3.7 / 16 * 100%);
+  width: calc(44 / 20 * 100%);
+  height: calc(22.4 / 16 * 100%);
+  overflow: hidden;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .ww-world {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .ww-pins {
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .ww-veil {
+  position: absolute;
+}
+/* The eighth land, open and not yet won: its mist thins, and still tells
+   nothing. */
+:root[data-ui="poster"] .ww-veil.is-thin {
+  opacity: 0.72;
+}
+
+/* ── what moves on top (world-life.ts): only transform and opacity, each
+   piece fading in and out ── */
+:root[data-ui="poster"] .ww-mist {
+  animation: ww-mist 26s ease-in-out;
+}
+@keyframes ww-mist {
+  0%,
+  100% {
+    transform: translateX(-3%);
+  }
+  50% {
+    transform: translateX(4%);
+  }
+}
+/* A cloud crosses from past one side to past the other; `--from` is how far
+   along it is when the map opens. */
+:root[data-ui="poster"] .ww-drift {
+  position: absolute;
+  left: 0;
+  transform: translateX(calc(-100% + var(--from) * (var(--across) + 100%)));
+  animation: ww-drift var(--t) linear calc(var(--from) * -1 * var(--t));
+}
+@keyframes ww-drift {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  5%,
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--across));
+    opacity: 0;
+  }
+}
+:root[data-ui="poster"] .ww-cloud {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+/* The sun is upper left: the shadow falls right of its cloud and below. */
+:root[data-ui="poster"] .ww-shadow {
+  position: absolute;
+  left: 30%;
+  top: 90%;
+  width: 104%;
+}
+:root[data-ui="poster"] .ww-glint {
+  position: absolute;
+  width: 1.1%;
+  translate: -50% -50%;
+  opacity: 0;
+  animation: ww-glint 6s ease-in-out calc(var(--n) * -6s);
+}
+@keyframes ww-glint {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  80% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+:root[data-ui="poster"] .ww-smoke {
+  position: absolute;
+  width: 2.6%;
+  translate: -50% -80%;
+  opacity: 0.6;
+  transform: translate(calc(var(--n) * 40%), calc(var(--n) * -110%))
+    scale(calc(0.5 + var(--n) * 0.8));
+  animation: ww-smoke 9s linear calc(var(--n) * -9s);
+}
+@keyframes ww-smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 20%) scale(0.4);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(70%, -190%) scale(1.6);
+  }
+}
+/* The world moves for as long as it shows (the owner's brief for this map,
+   29 Dec; docs/ui-themes.md): the one endless rule tests/unit/ui-theme.test.ts
+   allows here. Reduce motion and Low graphics hold it still, whole. */
+:root[data-ui="poster"]
+  .ww-picture
+  :is(.ww-mist, .ww-drift, .ww-glint, .ww-smoke) {
+  animation-iteration-count: infinite;
+}
+:root[data-ui="poster"]
+  .ww-picture.is-still
+  :is(.ww-mist, .ww-drift, .ww-glint, .ww-smoke) {
+  animation: none;
+}
+
+/* The title stands on the painting, light mist or bright land: an ink rim
+   all round, with its hard drop. */
+:root[data-ui="poster"]
+  :is(.wm-page.is-on-world, .wm-screen.is-flying)
+  .rs-title {
+  text-shadow:
+    var(--bare-word-halo),
+    4px 4px 0 var(--ink);
+}
+
+/* A stop's pin: its medallion on a point, the point on the road, with the
+   shadow it throws there; its words under its foot. */
+:root[data-ui="poster"] .ww-core .wm-region {
+  --pin: 60px;
+  /* From the disc down to the spot it points at. */
+  --point: 14px;
+  width: max-content;
+  min-width: 44px;
+  gap: 0;
+  /* The point stands on the spot: the disc (its ring) and the point above. */
+  transform: translate(-50%, calc(-1 * var(--pin) - var(--point) + 3px));
+}
+:root[data-ui="poster"] .ww-core .wm-region.is-picked {
+  z-index: 2;
+}
+:root[data-ui="poster"] .ww-core .wm-disc {
+  width: var(--pin);
+  height: var(--pin);
+  margin-bottom: calc(var(--point) - 1px);
+  border-width: 4px;
+  box-shadow: 0 0 0 2.5px var(--ink);
+}
+:root[data-ui="poster"] .ww-core .wm-disc::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: calc(100% + 1px);
+  width: 20px;
+  height: var(--point);
+  translate: -50% 0;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+:root[data-ui="poster"] .ww-core .wm-disc::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  left: 50%;
+  top: calc(100% + var(--point) - 4px);
+  width: 34px;
+  height: 10px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: rgba(20, 12, 30, 0.5);
+  filter: blur(2px);
+}
+:root[data-ui="poster"] .ww-core .wm-region.is-picked .wm-disc {
+  box-shadow:
+    0 0 0 2.5px var(--ink),
+    0 0 0 6.5px var(--paper),
+    0 0 0 8.5px var(--ink);
+}
+:root[data-ui="poster"] .ww-core .wm-region.is-picked .wm-disc::before {
+  top: calc(100% + 5px);
+  background: var(--paper);
+  height: calc(var(--point) - 3px);
+}
+/* Words over the painting: bare, with an ink rim (rule 4). The chosen one
+   keeps its cream plate. */
+:root[data-ui="poster"] .ww-core :is(.wm-name, .wm-mark) {
+  background: none;
+  text-shadow: var(--bare-word-halo);
+  letter-spacing: 0.06em;
+}
+:root[data-ui="poster"] .ww-core .wm-region .wm-count {
+  text-shadow: var(--bare-word-halo);
+}
+/* A gold star on bright sand needs its own ink rim: a gold star within an
+   ink one (its shape is a clip, which would cut a shadow off). */
+:root[data-ui="poster"] .wm-map.is-world .wm-count .wm-star {
+  position: relative;
+  width: 1.45em;
+  height: 1.45em;
+  background: var(--ink);
+}
+:root[data-ui="poster"] .wm-map.is-world .wm-count .wm-star::after {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  background: var(--gold);
+  clip-path: inherit;
+}
+:root[data-ui="poster"] .ww-core .wm-region.is-picked .wm-name {
+  margin-top: 0;
+  background: var(--paper);
+  text-shadow: none;
+}
+:root[data-ui="poster"] .wm-map.is-world .wm-total {
+  left: 0;
+  bottom: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-halo);
+}
+
+/* A phone held sideways: the core reaches up beside the masthead. */
+@media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-map.is-world {
+    margin-top: -26px;
+  }
+  :root[data-ui="poster"] .ww-core .wm-region {
+    --pin: 44px;
+    --point: 10px;
+  }
+  :root[data-ui="poster"] .ww-core .wm-disc {
+    border-width: 3px;
+  }
+  /* The lock in the middle of its small ring, the note's tag clear of it:
+     hung from the middle, so a long note (PHA, SON) grows outward. */
+  :root[data-ui="poster"] .ww-core .wm-lock svg {
+    width: 18px;
+    height: 18px;
+  }
+  :root[data-ui="poster"] .ww-core .wm-note {
+    right: auto;
+    left: calc(50% + 8px);
+    bottom: -9px;
+  }
+  :root[data-ui="poster"] .ww-core .wm-mark.is-start {
+    transform: translate(-50%, -50%);
+  }
+  /* The Inkwell's long names leave the medallion on their left its room. */
+  :root[data-ui="poster"] .ww-core [data-wm-region="3"].is-picked .wm-name {
+    translate: 5px 0;
+  }
+}
+/* A tablet, then a desktop: room for words that read at arm's length. */
+@media (min-height: 640px) {
+  :root[data-ui="poster"] .ww-core :is(.wm-name, .wm-mark) {
+    max-width: none;
+    font-size: calc(13px * var(--text-scale, 1));
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  :root[data-ui="poster"] .ww-core .wm-region {
+    --pin: 76px;
+  }
+  :root[data-ui="poster"] .ww-core :is(.wm-name, .wm-mark) {
+    font-size: calc(16px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .wm-map.is-world .wm-count {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+}

@@ -7,6 +7,7 @@
  * recedes. Pure numbers, so the placement (trail-placement.ts) and its
  * test use the same camera as the painters.
  */
+import type { FloorPlane } from "../../../comic/scenery/paint/floor-plane";
 import { TRAIL_H, TRAIL_HORIZON } from "./trail-frame";
 
 /** The horizon, in painting units. */
@@ -27,3 +28,11 @@ export const hazeAt = (y: number) => 0.32 * (1 - nearness(y)) ** 1.4;
 
 /** The road's full width at the picture's foot, in painting units. */
 export const ROAD_W_NEAR = 74;
+
+/** The trail's camera over a round floor whose middle is (x, y). */
+export const planeAt = (x: number, y: number): FloorPlane => ({
+  cx: x,
+  horizon: y - 330,
+  eye: 330,
+  lens: 1080,
+});

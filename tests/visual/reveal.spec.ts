@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
   createRoom,
-  leaveRaids,
   openLobby,
   openPlayPanel,
   pickRoomMode,
@@ -380,17 +379,11 @@ test("the Reveal covers the court at once in a duel that follows a raid clear", 
     });
     // The clear's results, after the boss's fall.
     await expect(overlay).toHaveClass(/\braid-victory-reveal\b/);
-    await expect(overlay.locator(".rc-card.is-victory")).toBeVisible();
-    // Out by the results' own exit: the Raids screen, then the Lobby.
+    await expect(overlay.locator(".rx.is-win")).toBeVisible();
+    // Out by the results' own exit, straight to the Lobby.
     await page.locator("#raid-exit").tap();
     await expect(page.locator("body")).not.toHaveClass(/\bbattle-active\b/);
-    await expect
-      .poll(async () => {
-        if (await page.locator(".raid-screen:not(.is-leaving)").count())
-          await leaveRaids(page);
-        return page.locator("#lobby-play").isVisible();
-      })
-      .toBe(true);
+    await expect(page.locator("#lobby-play")).toBeVisible();
 
     // The next room: a duel against a bot, straight into its briefing as
     // the server starts one (the reply, then the room's snapshot). From

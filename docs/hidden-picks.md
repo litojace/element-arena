@@ -143,18 +143,60 @@ PvP seats. It is never the fighter they play. Their fighter shows in
 battle, on the briefing, in the picker and on the Lobby's party stage
 (owner, 18 Nov: the stage shows off skins).
 
-- **The library** (`packages/shared/src/avatars.ts`): 77 avatars, the 18
-  champions and the 8 raid bosses in two styles, Soft 3D and Anime 2D,
-  and a third, **Expressions** (19 Nov: the owner's 25 of the second
-  batch, `ea-avatar-053` to `077`, new angles and faces, the Storm Twins
-  together; `docs/avatar-prompts.md`, imported with
-  `scripts/import-avatars.py`; migration 20261119160000 lets the database
-  take them).
-  They were made for the game (Nov 2026) as 256 px WebP files in
-  `apps/client/public/assets/avatars/`, about 12 KB each. All are free.
-  A new player has `ea-avatar-001` until they choose.
-- **Choosing:** the player card's **Avatar** tab shows one style at a
-  time; a tap wears an avatar and it is saved at once (`/api/account/avatar`).
+- **The library** (`packages/shared/src/avatars.ts`): two styles.
+  **Expressions** is `ea-avatar-053` to `077`: the 18 champions and the
+  raid bosses, the Storm Twins together, each in a mood of its own
+  (`docs/avatar-prompts.md`, imported with `scripts/import-avatars.py`).
+  They are 256 px WebP files in `apps/client/public/assets/avatars/`,
+  about 12 KB each. All are free. A new player has `ea-avatar-053` until
+  they choose.
+- **Retired: Soft 3D and Anime 2D** (`ea-avatar-001` to `052`; owner,
+  29 Dec: "bỏ đám avatar 2D và 3D đi, giữ biểu cảm + truyện tranh thôi").
+  Their pictures are gone from 2.0, but the ids are still saved in player
+  profiles and sent by apps 1.x, so the server and the database take them,
+  and 2.0 shows each as the same character's Expressions avatar
+  (`RETIRED_AVATARS`; Fizz and Crackle as the Storm Twins). Nobody's saved
+  choice is changed. Apps 1.x keep their own pictures.
+- **Comic, the friends' portraits** (22 Dec, for story mode):
+  `ea-avatar-078` to `095`, one a champion, with the look it keeps for a
+  friend. You wear one once that champion has given you two hearts
+  (`FRIEND_AVATAR_HEARTS`; docs/story-server.md, "Friendship").
+  - **The lock is the database's.** `arena_set_avatar` (migration 20261228110000) refuses one unless the player has the claim
+    `friend:<champion>:2`, which only the game server writes when it saves a
+    won stage. There is no other way to save a library avatar, so nothing
+    the client sends can open one.
+  - **The picker** (`apps/client/src/screens/avatar-picker.ts`) shows the
+    shelf once the story has introduced a champion, with the champions met
+    so far; while story mode is off nobody has met any, so there is no
+    Comic shelf. A locked portrait says how many hearts are missing.
+  - **Older apps** (1.0 to 1.2) and the phone apps built while story mode is
+    off (docs/ios-app.md) don't know these ids: they show the default avatar
+    for a player who wears one.
+  - **Drawn by the game** (`apps/client/src/story/friend-portraits/`): the
+    champion's live rig, with a pose, a face and a prop from its row in
+    `friend-faces.ts`. One command repaints all 18; look at each at 28 px
+    and at 3x, then commit the pictures:
+
+    ```bash
+    npx playwright test --config scripts/friend-portraits/playwright.config.ts
+    ```
+
+  - **When a champion is redrawn,** `tests/unit/friend-portraits.test.ts`
+    fails until its portrait is painted again (`painted-from.json` notes what
+    each was painted from). Colours, eyes, mouths, moods and raised paws come
+    from the champion's own drawing (version 2.0's), so most follow it. What
+    is set by hand in its row still needs a look: how far each paw turns and
+    where the prop meets it, the parts that shrink to stay in the circle, the
+    eyes drawn for the portrait (`openEye`: Sunbara's, awake, and Shadopus's,
+    unmasked), and Coilemur's tail and Duskveil's staff, which are props.
+  - Tests: `tests/integration/player-avatars.test.ts` (the lock),
+    `tests/unit/friend-portraits.test.ts` (the pictures follow the drawings),
+    `tests/visual/friend-avatars.spec.ts` (the picker, six languages).
+- **Choosing:** the player card's **Avatar** tab is one page:
+  your own picture, then a shelf for each style, Expressions and Comic. A tap
+  wears an avatar and it is saved at once (`/api/account/avatar`); the answer
+  is said in the shelf's heading, which stays in sight as it scrolls.
+  Styles: `themes/poster/avatar-tab.css`.
 - **Storage:** `arena_profiles.avatar`, from migration
   `20261119100000_player_avatars`. Friends get it from `arena_friends`;
   a seat gets it from the fighter's appearance, which the server reads

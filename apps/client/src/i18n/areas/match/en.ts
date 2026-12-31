@@ -15,13 +15,12 @@ export const match = {
   "match.keys.basic": "Basic",
   "match.keys.mouse": "Mouse",
   "match.nextRound": "Next round in {seconds}",
-  "match.rite": "RITE",
+  "match.rite.pick": "Pick 1 rite",
+  "match.rite.keep":
+    "Yours until the match ends · run out of time and we’ll pick for you",
+  "match.rite.comeback":
+    "Comeback: one extra option · yours until the match ends",
   "match.rite.major": "MAJOR RITE",
-  "match.rite.choose": "Choose an upgrade for the rest of the match.",
-  "match.rite.chooseComeback":
-    "Choose an upgrade for the rest of the match · comeback: one extra choice.",
-  "match.rite.timer":
-    "Next round in {seconds} · run out of time and we’ll pick for you",
   "match.rite.roulette":
     "Fighter roulette: everyone gets a new random fighter next round.",
   "match.rite.yours": "Your rites",
@@ -35,11 +34,11 @@ export const match = {
   "match.watch.nextPhase": "Next phase in {seconds}",
   "match.watch.raidWon": "{boss} defeated!",
   "match.watch.raidLost": "{boss} still stands",
-  "match.watch.revives": "{n} revives",
+  "match.watch.revives.one": "{n} revive",
+  "match.watch.revives.other": "{n} revives",
   "match.watch.playersReady": "The players are getting ready",
   "match.watch.go": "Here we go!",
   "match.watch.eyebrow": "Watching · {code}",
-  "match.results.aria": "Match results",
   "match.details.aria": "Match details",
   "match.brief.arena": "Arena · {name}",
   "match.round.drawn": "Round drawn",
@@ -82,11 +81,6 @@ export const match = {
   "match.brief.loadingButton": "Loading…",
   "match.brief.ready": "I’m ready",
   "match.countdown": "Get ready. Make your move.",
-  "match.result.ffaWin": "Last one standing. Victory!",
-  "match.result.win": "Victory! Well played.",
-  "match.result.ffaLoss": "{name} takes the free-for-all",
-  "match.result.aRival": "A rival",
-  "match.result.loss": "GG. Good fight.",
   "match.result.opponent": "Opponent",
   "match.result.arcade":
     "Weekly arcade · XP and mission progress · PvP rating stays separate.",
@@ -96,8 +90,6 @@ export const match = {
     "A quick warm-up in Solo test or an easier bot can help.",
   "match.coach.practiceButton": "Practice {fighter}",
   "match.coach.tryLevel": "Try {level}",
-  "match.result.nextBot": "Rematch the same bot, or head back",
-  "match.result.rematchCount": "{ready}/{total} ready for a rematch",
   "match.result.addFriend.aria": "Add {name} as a friend",
   "match.result.addFriend": "Add friend",
   "match.result.waiting": "Waiting for opponent…",
@@ -105,8 +97,7 @@ export const match = {
   "match.result.rematch": "Rematch",
   "match.result.changeFighter": "Change fighter",
   "match.result.share": "Share result",
-  "match.result.backMenu": "Back to menu",
-  "match.result.backLobby": "Return to lobby",
+  "match.result.backLobby": "Back to the room",
   "match.result.shareFailed": "Couldn’t make the result card on this browser.",
   "match.raid.chapter": "Chapter {n} · your rites power up",
   "match.hud.ready": "READY",
@@ -149,7 +140,7 @@ export const match = {
     "Four stove burners flare up in pairs every 8 seconds (they glow first). Jump or step off to dodge the burn.",
   "match.arena.shifting-ruins.name": "Toy Box",
   "match.arena.shifting-ruins.tip":
-    "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
+    "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes right before it pops back up.",
   "match.arena.crystal-hollow.name": "Crystal Hollow",
   "match.arena.crystal-hollow.tip":
     "No hazards, just crystal pillars in an X. Every corner is a hiding spot, for them too.",

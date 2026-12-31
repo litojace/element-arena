@@ -104,7 +104,10 @@ To hide it again, remove the variable (or set it to anything but `on`) and redep
 
 Players delete their own account from their player card: **Delete account** at the bottom, then type `DELETE`. Guests can too. It needs [migration 109](../supabase/migrations/109_delete_my_account.sql) (after 108). The App Store requires it for any app where people make accounts (App Review Guideline 5.1.1(v)).
 
-- The login and everything the player owns go at once: profile, records, titles, coins, skins, friends, preferences. Matches and raids they played stay for the other players, with the deleted player shown as "Deleted player" and no account id. Reports they sent stay for the admins without their name.
+- The login and everything the player owns go at once: profile, records, titles, coins, skins, friends, preferences. Matches, raids and Spire climbs they played stay for the other players, with the deleted player shown as "Deleted player" and no account id. Reports they sent stay for the admins without their name.
+- An admin's **Delete** does the same. Both go through `arena_forget_player` ([20261222150000](../supabase/migrations/20261222150000_forget_deleted_players.sql)), which rewrites every record other players keep that names a player outside a foreign key. A new JSON or uuid column that can hold an account id goes there too: `tests/integration/delete-my-account.test.ts` fails until the column is listed.
+- **A suspended player can delete their account too**, and nothing else: the game says the account is suspended and offers **Delete account** or another account. What moderation keeps is what any deletion keeps (below). Nothing of the login is kept, so the same email can start a new account.
+- Two things still name a deleted player: a report **about** them (kept with what was reported), and `arena_admin_audit`, the admins' own log.
 - Their open games drop them: the game server checks the login again straight away, and the client signs out.
 - Administrators can't delete themselves here (their audit entries point at them, and it would lock the dashboard). Remove an admin from `arena_admins` in SQL first.
 - **Sign in with Apple:** Apple also asks apps to revoke the player's Apple tokens when the account is deleted. Supabase doesn't keep the Apple token needed for that, so the game server keeps its own when a player signs in with Apple in the iPhone app ([migration 111](../supabase/migrations/111_apple_tokens.sql)), and revokes it before deleting the account; see [the iPhone app](ios-app.md#account-deletion-and-apple). Players who only signed in with Apple on the website have no kept token: the deletion still goes through (as Apple asks), and the game tells them how to remove TussleTails under **Sign in with Apple** in their Apple Account settings.
@@ -114,7 +117,7 @@ Players delete their own account from their player card: **Delete account** at t
 
 Players see each other's names and meet strangers in the Plaza, so the App Store asks for a name filter and a way to block people (App Review Guideline 1.2). Both need [migration 110](../supabase/migrations/110_blocks_and_name_filter.sql) (after 109).
 
-**Name filter.** A trigger on `arena_profiles` checks every new name, however it's set: sign-up, a guest's nickname, an Apple (or older Google) name, a name change, or an admin's rename. A refused name picked at sign-up becomes "Trainer"; a refused change says "That name isn't allowed." Names in use before the migration stay until they change. The check reads names the way people try to get around filters: case, accents, look-alike digits (`5h1t`), and spaces or dots between letters (`f.u c k`). Short words that hide inside ordinary ones ("ass" in "class", "cock" in "peacock") are refused only as words of their own. It also refuses "admin", "moderator", "official", "staff" and the game's name, so nobody poses as the team. The words are in `arena_name_words`; the client has the same lists in `packages/shared/src/name-filter.ts` to answer before it asks, and `tests/integration/name-filter.test.ts` fails if the two differ. To add a word, add it to both and to the test's examples. It catches the common cases, not every spelling: players can still report a name, and admins can rename.
+**Name filter.** A trigger on `arena_profiles` checks every new name, however it's set: sign-up, a guest's nickname, an Apple (or older Google) name, a name change, or an admin's rename. A refused name picked at sign-up becomes "Trainer"; a refused change says "That name isn't allowed." Names in use before the migration stay until they change. The check reads names the way people try to get around filters: case, accents, look-alike digits (`5h1t`), and spaces or dots between letters (`f.u c k`). Short words that hide inside ordinary ones ("ass" in "class", "cock" in "peacock") are refused only as words of their own. It also refuses "admin", "moderator", "official", "staff" and the game's name, so nobody poses as the team. The words are in `arena_name_words`; the client has the same lists in `packages/shared/src/name-filter.ts` to answer before it asks, and `tests/integration/name-filter.test.ts` fails if the two differ. To add a word, add it to both and to the test's examples. It catches the common cases, not every spelling: players can still report a name. The admin panel has no rename button; the database has `arena_admin_update_player`.
 
 **Blocking.** Tap someone in the Plaza for **Block** (and **Report**), or use **Block** on a Recent player or in a friend's options (Friends sheet). Blocking asks first, then:
 
@@ -126,7 +129,7 @@ They aren't told. Blocked players are listed at the bottom of Friends → Recent
 
 ## Player and title management
 
-**Admin → Players & titles** supports searching/pagination, renaming players, suspending/reactivating ordinary players, creating/editing/retiring titles, and granting/revoking title ownership. Updates are recorded in `arena_admin_audit` for trusted database inspection. Players open their name in navigation to equip one of their granted, active titles. Equipped titles appear above their creatures. Retired and revoked titles cannot be equipped.
+**Admin → Players & titles** supports searching/pagination, suspending/reactivating ordinary players, creating/editing/retiring titles, and granting/revoking title ownership. Updates are recorded in `arena_admin_audit` for trusted database inspection. Players open their name in navigation to equip one of their granted, active titles. Equipped titles appear above their creatures. Retired and revoked titles cannot be equipped.
 
 Solo testing checks authenticated, unsuspended accounts on every command. Player and title management still require admin access. Connected sockets recheck account status every 30 seconds. Dashboard player changes refresh affected players immediately; catalog edits reach existing fighters at their next account refresh. Room tokens are bound to their authenticated account, and one account holds one room session at a time.
 
@@ -143,6 +146,7 @@ Real email confirmation, Sign in with Apple, recovery, and deployed Supabase int
 Signed-in admins see an **Admin** button with three tabs:
 
 - **Players**: delete a title everywhere from the **Delete a title…** dropdown (with confirmation). Search, then per player: grant a title from the dropdown (or create a new one there), remove a title with ×, **Suspend/Unsuspend** (confirmation required) and **Delete** (you must type the player's name). Deleting removes the Supabase login, profile and titles permanently. Admin accounts can't be suspended or deleted from the panel.
+  - **For breaking the rules: suspend first, delete after 30 days** (the coordinating session's decision, 25 Dec 2026). The Terms give a player 30 days to appeal, and an appeal needs the account to still be there. A deleted account can't be brought back.
 - **Online**: signed-in players connected right now, merged per account (with tab count), showing what each is doing — menus, lobby (room code), match (opponent, fighter, phase) or solo practice — and how long they've been connected. Also counts visitors who aren't signed in. Refreshes every 10 seconds while open; **Manage** jumps to that player in the Players tab. This comes from the game server's memory (`GET /api/admin/online`), so it needs no database migration and covers this server instance only.
 - **Reports**: problems sent by players from **Settings → Help → Report a problem** (the gear, in the hub or in a match). Filter open/resolved and mark them resolved or reopen them. Each report includes the reporter's screen, room code, fighter and device. Players can send up to 5 reports per 10 minutes.
 
@@ -175,7 +179,11 @@ Supabase limits anonymous sign-ins to 30 per hour per IP address by default (adj
 Guest accounts can't be recovered once the guest logs out or clears the browser (the game warns them first). Old ones aren't removed automatically; in the SQL Editor you can tidy guests inactive for 30 days:
 
 ```sql
+begin;
+-- First out of the records other players keep, then the logins.
+select public.arena_forget_player(id) from auth.users where is_anonymous is true and created_at < now() - interval '30 days';
 delete from auth.users where is_anonymous is true and created_at < now() - interval '30 days';
+commit;
 ```
 
 Their profiles and match history rows are removed with them.
@@ -189,6 +197,12 @@ Run [065_ratings_safe_updates.sql](../supabase/migrations/065_ratings_safe_updat
 ### Changing your name
 
 Run [066_display_name_changes.sql](../supabase/migrations/066_display_name_changes.sql) after 065. Players get _Change name_ on their player card: the first change at any time, then once every 14 days on the database's clock. It adds `arena_profiles.name_changed_at` and two functions (`arena_name_status`, `arena_change_name`); an admin's rename (Admin → Players) doesn't count against the 14 days.
+
+[20261230100000_name_change_price.sql](../supabase/migrations/20261230100000_name_change_price.sql) adds the price of version 2.0: the first change is free, each later one costs 1,000 coins (`NAME_CHANGE_COINS` in `packages/shared/src/accounts.ts`, held to `arena_name_price` by `tests/integration/name-change-price.test.ts`).
+
+- **`arena_change_name_at(name, price)`** is what 2.0 calls, with the price its sheet showed. It locks the profile, refuses if that isn't the price now, then changes the name and takes the coins in one transaction (ledger reason `name`, coins earned in the game first, like a Shop purchase). A refused name, too few coins or a change too early costs nothing. Administrators pay nothing; theirs go in the audit log.
+- **`arena_change_name(name)`** stays as it was for apps 1.x, which show no price: they are never charged. The server picks by whether the request carries a price (`apps/server/src/accounts.ts`).
+- **A name taken away** (by the filter or an admin) clears `name_changed_at`, through a trigger on `arena_profiles`, so the player's next change is free and at once.
 
 ### The Farm, the Bistro and Gold Leaves (removed)
 

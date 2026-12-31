@@ -1,12 +1,16 @@
 // The Plaza server, in the page: the real PlazaWorld with the player in it.
+import type { KeeperNoteId } from "../../../packages/shared/src/keeper-notes";
+import { FountainNotes, NotePace } from "../../../apps/server/src/plaza-notes";
 import { PlazaWorld } from "../../../apps/server/src/plaza";
 import { positionPlazaVisitor } from "./plaza-position";
-import { plazaClock, plazaTicker } from "./plaza-ticks";
+import { holdBite, plazaClock, plazaTicker } from "./plaza-ticks";
 import {
   PLAZA_EMOTES,
-  PLAZA_FISH,
+  PLAZA_FISH_TITLE,
+  PLAZA_FISH_TITLES,
   PLAZA_FISHING,
   PLAZA_QUESTS,
+  plazaFishGoalProgress,
 } from "../../../packages/shared/src/plaza";
 import { CHAT_LIMITS, quickText } from "../../../packages/shared/src/chat";
 
@@ -43,6 +47,11 @@ w.__plazaBiteAfter = 0;
 /** Tests: a fish that has bitten waits for the tap instead of swimming off
  * after the window (off: the server's window). */
 w.__plazaBiteHold = false;
+/** Tests: the prize the next catch brings ({ kind, amount, champion }), as
+ * the database would pay it, `__plazaPrizeAfter` ms after the catch. */
+w.__plazaPrize = null;
+w.__plazaPrizeAfter = 0;
+let catches = 0;
 /** Tests: the fish on the line bites at the next step. */
 w.__plazaBiteNow = () => {
   const line = (world as any).visitors.get(ME)?.line;
@@ -79,16 +88,35 @@ w.__plazaOtherGift = (
   if (t) w.__sock?.fire("plaza-gift", t.gift);
   return other.profile.id;
 };
+const fountain = new FountainNotes(),
+  notePace = new NotePace();
+/** `who` (a key in the world) sounds a note, as the server tells everyone. */
+const sayNote = (who: string, note: KeeperNoteId) => {
+  const heard = fountain.sound(
+    note,
+    { account: who, walker: world.whereIs(who)!.id },
+    Date.now(),
+  );
+  setTimeout(() => w.__sock?.fire("plaza-note", heard));
+};
+w.__sayNote = sayNote;
 const handle = (ev: string, data: any) => {
   if (ev === "plaza-join") {
-    const me = world.join(ME, "acct-me", {
-      name: "tester",
-      title: null,
-      titleColor: null,
-      level: 12,
-      character: data.character,
-      skin: null,
-    });
+    const me = world.join(
+      ME,
+      "acct-me",
+      {
+        name: "tester",
+        title: null,
+        titleColor: null,
+        level: 12,
+        character: data.character,
+        skin: null,
+      },
+      Date.now(),
+      data.ball,
+      data.fish,
+    );
     return { ok: true, plaza: me.plaza, me: me.profile.id };
   }
   if (ev === "plaza-gift") {
@@ -133,6 +161,18 @@ const handle = (ev: string, data: any) => {
     if (!r.declined) setTimeout(() => w.__sock?.fire("plaza-pair", r.start));
     return { ok: true };
   }
+  // The Keepers' notes: the server's own rules (plaza-notes.ts), the notes
+  // you hold given by the test (__keeperNotes).
+  if (ev === "plaza-notes") return { ok: true, notes: w.__keeperNotes ?? [] };
+  if (ev === "plaza-note") {
+    if (!notePace.take(ME, Date.now()))
+      return {
+        ok: false,
+        error: "Easy, maestro! Let the notes ring a moment.",
+      };
+    sayNote(ME, data.note);
+    return { ok: true };
+  }
   if (ev === "plaza-emote")
     return { ok: world.emote(ME, data.emote, Date.now()) };
   // Chat's Nearby channel (server.ts): a quick line, and the Plaza's own
@@ -149,6 +189,7 @@ const handle = (ev: string, data: any) => {
       from: { id: "11111111-1111-4111-8111-111111111111", name: "tester" },
       at: Date.now(),
       quick: data.quick,
+      ...(data.sticker ? { sticker: data.sticker } : {}),
     };
     placeLines.push(line);
     if (placeLines.length > CHAT_LIMITS.history) placeLines.shift();
@@ -170,7 +211,10 @@ const handle = (ev: string, data: any) => {
       return r;
     }
     if (data?.act === "stop") return { ok: world.stopFishing(ME, Date.now()) };
-    if (data?.act === "reel") return world.reel(ME, Date.now());
+    if (data?.act === "reel") {
+      heldBite(Date.now());
+      return world.reel(ME, Date.now());
+    }
     const r = world.land(ME, Date.now(), data?.moves);
     if (r.ok) {
       const p = w.__plazaProgress;
@@ -183,9 +227,28 @@ const handle = (ev: string, data: any) => {
         q.n = Math.min(max, q.n + 1);
         q.done = q.n >= max;
       } else p.fishBook[r.fish] ??= 0;
-      // The whole book: the title (arena_plaza_record).
-      p.fishTitle = PLAZA_FISH.every((f) => p.fishBook[f.id] !== undefined);
-      setTimeout(() => w.__sock?.fire("plaza-progress", structuredClone(p)));
+      // The Fish book's titles (arena_plaza_record).
+      p.fishTitles = PLAZA_FISH_TITLES.filter((x) => {
+        const { n, max } = plazaFishGoalProgress(x.goal, p.fishBook);
+        return (
+          n >= max ||
+          (x.goal.kind === "perfect" && r.perfect) ||
+          p.fishTitles?.includes(x.name)
+        );
+      }).map((x) => x.name);
+      p.fishTitle = p.fishTitles.includes(PLAZA_FISH_TITLE.name);
+      // A prize goes out with this catch's progress only.
+      const receipt = `catch-${++catches}`;
+      if (w.__plazaPrize?.kind === "shard")
+        p.fishShards = (p.fishShards ?? 0) + 1;
+      const sent = structuredClone(p);
+      if (w.__plazaPrize) sent.fishPrize = { receipt, ...w.__plazaPrize };
+      w.__plazaPrize = null;
+      setTimeout(
+        () => w.__sock?.fire("plaza-progress", sent),
+        w.__plazaPrizeAfter,
+      );
+      return { ok: true, fish: r.fish, receipt };
     }
     return r;
   }
@@ -212,6 +275,7 @@ w.__emit = (ev: string, data: any) => {
   if (ev === "plaza-input") world.input(ME, data.dx, data.dy, timing);
   else if (ev === "plaza-jump") world.jump(ME, timing);
   else if (ev === "plaza-dash") world.dash(ME, data?.dx, data?.dy, timing);
+  else if (ev === "plaza-kick") world.kick(ME, data?.dx, data?.dy, timing);
   else if (ev === "plaza-trip")
     world.trip(ME, data?.left, timing, data?.g === 1);
   else if (ev === "plaza-fish" && data?.act === "stop")
@@ -231,19 +295,14 @@ function fire(e: ReturnType<PlazaWorld["step"]>[number]) {
   else if (e.type === "orb")
     w.__plazaOrbRefs = [...(w.__plazaOrbRefs ?? []), e.ref];
 }
+/** Tests: a bite that waits for the tap (__plazaBiteHold), so a slow
+ * machine's tap still lands inside the window. */
+function heldBite(at: number) {
+  if (w.__plazaBiteHold) holdBite(world, ME, at);
+}
 /** The server's ticks, through the time a busy page held them back (plaza-ticks.ts). */
-const tickTo = plazaTicker(world, fire);
+const tickTo = plazaTicker(world, fire, heldBite);
 plazaClock((now, snapshot) => {
-  // Tests: a bite that waits for the tap (__plazaBiteHold), so a slow
-  // machine's tap still lands inside the window.
-  const line = (world as any).visitors.get(ME)?.line;
-  if (
-    w.__plazaBiteHold &&
-    line &&
-    line.bitAt !== null &&
-    line.hookedAt === null
-  )
-    line.bitAt = now;
   tickTo(now);
   if (!snapshot) return;
   const v = w.__sock && world.view(ME);

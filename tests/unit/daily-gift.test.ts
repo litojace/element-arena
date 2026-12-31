@@ -8,7 +8,15 @@ import {
   nextGiftDay,
   type DailyGiftState,
 } from "../../packages/shared/src/daily-gifts";
-import { LOOK_ITEM_BY_ID, MISSION_COINS } from "../../packages/shared/src/shop";
+import {
+  LOOK_ITEM_BY_ID,
+  itemListPrice,
+  MISSION_COINS,
+} from "../../packages/shared/src/shop";
+import {
+  SHOP_PRICES,
+  SHOP_PRICES_1X,
+} from "../../packages/shared/src/shop-prices";
 import {
   dayAfter,
   giftLabel,
@@ -16,7 +24,6 @@ import {
   giftReveal,
   tomorrowGift,
 } from "../../apps/client/src/daily-gift";
-import { rewardsMarkup } from "../../apps/client/src/result-rewards";
 
 // The daily gift's rules (packages/shared/src/daily-gifts.ts) and its
 // dialog's words. The database's side: tests/integration/daily-gift.test.ts.
@@ -46,7 +53,8 @@ describe("the calendar", () => {
     expect(LOOK_ITEM_BY_ID[last.item!]).toBeTruthy();
     expect(last.coins).toBeGreaterThan(0);
     // Worth having: the cosmetic costs more than the coins it stands for.
-    expect(LOOK_ITEM_BY_ID[last.item!].price).toBeGreaterThan(last.coins!);
+    for (const list of [SHOP_PRICES, SHOP_PRICES_1X])
+      expect(itemListPrice(last.item!, list)).toBeGreaterThan(last.coins!);
   });
   it("is a small part of what playing pays", () => {
     // A week of gifts, from the second week on, against one day's six
@@ -186,32 +194,5 @@ describe("what the server may send", () => {
         given: { day: 1, coins: 50, xp: 0, item: null },
       }).success,
     ).toBe(true);
-  });
-});
-
-describe("on the result sheet", () => {
-  it("one line under the rewards", () => {
-    const facts = {
-      won: true,
-      journey: {
-        xp: 2625,
-        recent: [
-          {
-            ref: "match:m",
-            amount: 25,
-            source: "match",
-            at: "2026-11-26T20:00:00Z",
-          },
-        ],
-        season: { id: "2026-11", xp: 25, week: "w", goals: {}, completed: [] },
-        unlocked: [],
-      } as any,
-      ref: "match:m",
-      eligible: true,
-    };
-    expect(rewardsMarkup(facts)).not.toContain("rw-gift");
-    expect(
-      rewardsMarkup({ ...facts, gift: "Tomorrow's gift: 150 XP" }),
-    ).toContain("Tomorrow&#39;s gift: 150 XP");
   });
 });

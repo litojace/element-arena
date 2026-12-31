@@ -1,0 +1,32 @@
+/* The delete form in a panel on the welcome screen (gate-deletion.ts):
+   left-aligned in the card. */
+.gate-wait.is-deleting .pf-delete-form {
+  text-align: start;
+}
+/* Cancel and Delete share the row in equal parts; words too long for half
+   of it (Spanish) give each its own row, still one width. */
+.gate-wait.is-deleting .pf-delete-actions > .ui-btn {
+  flex: 1 1 40%;
+  min-width: max-content;
+  justify-content: center;
+}
+/* Asking: on a phone held sideways the whole form, its buttons included,
+   fits the card in most languages (the card scrolls for the rest). */
+@media (max-height: 560px) {
+  :root[data-ui="poster"] .gate-wait.is-deleting {
+    gap: 8px;
+    padding: 0;
+  }
+  :root[data-ui="poster"] .gate-wait.is-deleting h2 {
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .gate-wait.is-deleting .pf-delete-form {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  :root[data-ui="poster"] .gate-wait.is-deleting .ui-note {
+    font-size: calc(12px * var(--text-scale, 1));
+    line-height: 1.3;
+  }
+}

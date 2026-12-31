@@ -1,8 +1,4 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
-import { RAID_REWARDS } from "../../packages/shared/src/raid";
-import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-import { drawCollectionVictory } from "../../apps/client/src/skins/collection-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
   drawSkinFx,
@@ -31,49 +27,6 @@ function graphics() {
 }
 
 afterEach(() => vi.restoreAllMocks());
-
-const VICTORIES = [
-  ...new Set(
-    [...LOOK_ITEMS, ...RAID_REWARDS, ...JOURNEY_ITEMS]
-      .filter((i) => i.slot === "victory")
-      .map((i) => i.id),
-  ),
-];
-
-it("knows every victory piece", () => {
-  expect(VICTORIES.length).toBeGreaterThan(10);
-  expect(VICTORIES).toContain("eclipse-finale");
-});
-
-it.each(VICTORIES)(
-  "%s draws only behind the fighter and emits every particle behind it",
-  (id) => {
-    const front = graphics(),
-      back = graphics(),
-      particles: FxParticle[] = [];
-    const dt = 1 / 30;
-    for (let t = 0; t <= 3; t += dt)
-      drawCollectionVictory(
-        front.g,
-        back.g,
-        (p) => particles.push(p),
-        // Every random extra fires, so none can hide.
-        () => true,
-        id,
-        0,
-        0,
-        1,
-        t,
-        dt,
-        t === 0,
-      );
-    expect(front.commands, id).toEqual([]);
-    expect(
-      particles.every((p) => p.behind),
-      id,
-    ).toBe(true);
-  },
-);
 
 const MYTHICS = Object.entries(SKIN_ART).filter(([, art]) => art.mythic);
 

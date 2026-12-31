@@ -10,9 +10,11 @@
  * bar's fill and state, and only when it changed (no markup rebuilt, no
  * layout read, per CLAUDE.md "Keeping battles smooth").
  */
-import { maxHealth, type Fighter, type Snapshot } from "@arena/shared";
+import { fullHealthOf, type Fighter, type Snapshot } from "@arena/shared";
+import { isRaider } from "../../../packages/shared/src/raid";
 import "./screens/raid-party.css";
 import { t } from "./i18n";
+import { nobodyIsHurt } from "./story/floor/floor-rules";
 
 /** At or below this share of health a bar turns orange. */
 export const LOW_HEALTH = 0.3;
@@ -37,9 +39,10 @@ export function paintRaidParty(state: Snapshot, me: Fighter) {
   let box = document.getElementById("raid-party");
   const r = state.raid!;
   const allies = state.players.filter(
-    (p) => p.id !== me.id && !p.raidBoss && !p.echo && !p.out,
+    (p) => p.id !== me.id && isRaider(p) && !p.out,
   );
-  const show = state.phase === "playing" && allies.length > 0;
+  const show =
+    state.phase === "playing" && allies.length > 0 && !nobodyIsHurt(state);
   if (!box) {
     if (!show) return;
     box = document.createElement("div");
@@ -75,10 +78,7 @@ export function paintRaidParty(state: Snapshot, me: Fighter) {
     const down = r.downed[p.id];
     const share = Math.max(
       0,
-      Math.min(
-        1,
-        p.hp / maxHealth(p.character, state.mode, state.players.length),
-      ),
+      Math.min(1, p.hp / fullHealthOf(p, state.mode, state.players.length)),
     );
     const fill = down ? down.progress : share;
     const look = down ? "down" : share <= LOW_HEALTH ? "low" : "ok";

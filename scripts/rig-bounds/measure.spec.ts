@@ -5,8 +5,9 @@
 // with a margin, to animation/rig-bounds.data.ts, and each look's fingerprint
 // to rig-bounds.inputs.json for tests/unit/rig-bounds-fresh.test.ts.
 import { test, type BrowserContext, type Page } from "@playwright/test";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { showAskedCast } from "../../tests/visual/cast";
 import {
   BOUNDS_FILE,
   INPUTS_FILE,
@@ -15,7 +16,9 @@ import {
   compactLooks,
   expandLooks,
   readBounds,
+  sorted,
   writeBounds,
+  writeInputs,
   type RigBoundsFile,
 } from "./files";
 
@@ -36,6 +39,7 @@ async function harnessPage(context: BrowserContext) {
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/rig-bounds-page");
+  await showAskedCast(page);
   // esbuild's keepNames helper, which page.evaluate's code may call.
   await page.evaluate("window.__name = (f) => f");
   return page;
@@ -129,16 +133,6 @@ test("measure every rig part", async ({ context }) => {
       }
     }),
   );
-  // Keys in a fixed order, so a rerun with nothing changed writes the same.
-  const sorted = <T>(o: Record<string, T>) =>
-    Object.fromEntries(
-      Object.keys(o)
-        .sort()
-        .map((k) => [k, o[k]]),
-    );
   writeBounds({ ...bounds, looks: sorted(compactLooks(bounds.looks)) });
-  writeFileSync(
-    INPUTS_FILE,
-    JSON.stringify({ looks: sorted(inputs) }, null, 1) + "\n",
-  );
+  writeInputs(sorted(inputs));
 });

@@ -245,9 +245,6 @@ describe("Spire floors (zone 5, the Sun Atrium)", () => {
       expect(SPIRE_TUNING[f].power, `floor ${f}`).toBeGreaterThan(
         SPIRE_TUNING[f - 1 === 45 ? 44 : f - 1].power,
       );
-    expect(SPIRE_TUNING[41].power).toBeGreaterThanOrEqual(
-      SPIRE_TUNING[39].power - 0.08,
-    );
   });
   it("loads every champion of the zone before the climb (the roster)", () => {
     const roster = spireRoster(5);

@@ -1,0 +1,116 @@
+{
+  "story-cackle": {
+    "phone": -13.2,
+    "full": -16.3,
+    "recipePhone": -36.3,
+    "recipeFull": -37.9
+  },
+  "story-cackle-far": {
+    "phone": -11.4,
+    "full": -14.6,
+    "recipePhone": -44.2,
+    "recipeFull": -45.8
+  },
+  "story-chair": {
+    "phone": -17.7,
+    "full": -19.2,
+    "recipePhone": -45.5,
+    "recipeFull": -46.8
+  },
+  "story-door": {
+    "phone": -16.4,
+    "full": -17.6,
+    "recipePhone": -40.6,
+    "recipeFull": -33.9
+  },
+  "story-fire-catch": {
+    "phone": -12.4,
+    "full": -13.9,
+    "recipePhone": -38.8,
+    "recipeFull": -40.4
+  },
+  "story-fires": {
+    "phone": -19.9,
+    "full": -17.7,
+    "recipePhone": -42,
+    "recipeFull": -43.6
+  },
+  "story-flame-flutters": {
+    "phone": -20.8,
+    "full": -20.4,
+    "recipePhone": -43,
+    "recipeFull": -44.6
+  },
+  "story-hot-air": {
+    "phone": -16.3,
+    "full": -15,
+    "recipePhone": -35.2,
+    "recipeFull": -37
+  },
+  "story-kettle-sings": {
+    "phone": -14.6,
+    "full": -15.4,
+    "recipePhone": -40.5,
+    "recipeFull": -41.1
+  },
+  "story-knot": {
+    "phone": -19.4,
+    "full": -16.9,
+    "recipePhone": -44.1,
+    "recipeFull": -45.2
+  },
+  "story-logs": {
+    "phone": -20.9,
+    "full": -22,
+    "recipePhone": -40.7,
+    "recipeFull": -43.2
+  },
+  "story-nut": {
+    "phone": -16.6,
+    "full": -17.5,
+    "recipePhone": -46.1,
+    "recipeFull": -47.3
+  },
+  "story-paper": {
+    "phone": -23.2,
+    "full": -24.6,
+    "recipePhone": -44.6,
+    "recipeFull": -46.3
+  },
+  "story-pyranda-squeak": {
+    "phone": -12,
+    "full": -13.4,
+    "recipePhone": -41.1,
+    "recipeFull": -41.9
+  },
+  "story-rock-wind": {
+    "phone": -16.8,
+    "full": -17.5,
+    "recipePhone": -39.9,
+    "recipeFull": -41.7
+  },
+  "story-small-yawn": {
+    "phone": -17.7,
+    "full": -17.3,
+    "recipePhone": -40.9,
+    "recipeFull": -43.2
+  },
+  "story-soft-cheer": {
+    "phone": -12.9,
+    "full": -15.4,
+    "recipePhone": -41.7,
+    "recipeFull": -43.2
+  },
+  "story-soft-landing": {
+    "phone": -19.3,
+    "full": -17.2,
+    "recipePhone": -40.7,
+    "recipeFull": -35.3
+  },
+  "story-string": {
+    "phone": -20.9,
+    "full": -22.1,
+    "recipePhone": -44.1,
+    "recipeFull": -47.3
+  }
+}

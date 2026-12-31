@@ -176,7 +176,8 @@ for (const viewport of [
         s.raid.polarities = raiders.map((p: any, i: number) => ({
           playerId: p.id,
           sign: i % 2 ? -1 : 1,
-          until: s.time + 6,
+          // A second into the four they last (STORM_TWINS.polarity.seconds).
+          until: s.time + 3,
           cancelled: false,
         }));
         w.__push();
@@ -192,16 +193,15 @@ for (const viewport of [
           const c = canvas.getBoundingClientRect(),
             k = c.width / canvas.width,
             v = cam.worldView;
-          const stage = scene.children.list.find(
-            (o: any) => o.name === "arena-pieces:ring-marks",
-          );
           const plates = [
             ...document.querySelectorAll<HTMLElement>(".battle-nameplate"),
           ]
             .filter((e) => e.offsetWidth && !e.hidden)
             .map((e) => e.getBoundingClientRect());
-          const marks = (stage?.visible ? stage.list : []).filter(
-            (o: any) => o.name === "markBase" && o.visible,
+          // A mark is half a battery (boss-skills/storm-twins/battery.ts).
+          const marks = scene.children.list.filter(
+            (o: any) =>
+              o.visible && ["battery-0", "battery-1"].includes(o.frame?.name),
           );
           return {
             plates: plates.length,

@@ -26,21 +26,29 @@
  */
 export const spire = {
   "spire.name": "The Spire",
+  "spire.badge": "Highest Spire floor: {floor}",
+  "spire.prize.next": "Next prize · floor {floor}",
+  "spire.prize.toGo.one": "1 floor to go",
+  "spire.prize.toGo.other": "{n} floors to go",
+  "spire.prize.up.one": "1 floor up",
+  "spire.prize.up.other": "{n} floors up",
+  "spire.prize.source": "The Spire · floor {floor}",
+  "spire.prize.what": "What it is",
+  "spire.prize.whatText": "{text}.",
+  "spire.prize.yourFloor": "Your highest floor",
+  "spire.prize.open": "See {name}, the next prize",
   "spire.kicker": "The Spire · Floor {floor}",
   "spire.floorTitle": "Floor {floor} · {name}",
   "spire.solo": "Solo",
   "spire.climbers": "{n} climbers",
-  "spire.coins": "coins",
   "spire.listSep": ", ",
 
   // The tile in the Raid Hub's boss list.
-  "spire.card.clearFirst": "Clear {boss} first",
   "spire.card.floor": "Floor {floor}",
   "spire.card.new": "New",
   "spire.card.line": "Floor {floor} · Checkpoint {checkpoint}",
-  "spire.card.lineLocked": "Echo waves, an elite and the Ascendant bosses",
+  "spire.card.lineGate": "Floors 1–{top} are open to everyone",
   "spire.card.label": "The Spire, floor {floor}, checkpoint {checkpoint}",
-  "spire.card.labelLocked": "The Spire, locked: clear {boss} first",
   "spire.card.floors": "{n} floors",
   "spire.card.foot": "Climb · blessings · rewards",
 
@@ -62,7 +70,8 @@ export const spire = {
   "spire.start.leaveParty": "Leave your party to climb solo",
   "spire.start.climbFrom": "Climb from floor {floor}",
   "spire.start.party": "Start party climb",
-  "spire.start.locked": "Clear {boss} once to open the Spire.",
+  "spire.start.gate":
+    "Floors 1–{top} are open to everyone · clear {boss} to open floor {next}",
   "spire.start.inRoom": "Leave your current room first.",
   "spire.start.notLeader": "Your party leader starts the climb.",
   "spire.start.whereElite":
@@ -88,6 +97,7 @@ export const spire = {
   "spire.state.cleared": "Cleared",
   "spire.state.conquerFirst": "Conquer zone {zone} first",
   "spire.state.raidFirst": "Clear its raid first",
+  "spire.state.gate": "Clear {boss} first",
   "spire.state.next": "Next",
   "spire.state.floorFirst": "Clear floor {floor} first",
   "spire.state.nextToClimb": "Next to climb",
@@ -102,7 +112,7 @@ export const spire = {
 
   // A floor's preview (on the Climb tab, and large).
   "spire.preview.label": "Floor {floor} preview",
-  "spire.preview.nextKicker": "Next uncleared · Floor {floor}",
+  "spire.preview.nextKicker": "Up next · floor {floor}",
   "spire.preview.kicker": "Floor preview · Floor {floor}",
   "spire.preview.zoneKicker": "Floor {floor} · {zone}",
   "spire.preview.zoneLine": "{zone} · {element}",
@@ -212,6 +222,18 @@ export const spire = {
     "No self-revive this fight, so dodge like you mean it.",
   "spire.brief.reviveAlly": "Stand beside a fallen ally to revive them.",
   "spire.brief.reviveFloor": "One self-revive on each floor.",
+  "spire.again.title": "Second try!",
+  "spire.again.down": "Everyone went down, so floor {floor} starts over.",
+  "spire.again.time": "Time ran out, so floor {floor} starts over.",
+  "spire.again.only": "That was this climb's only one. Make it count!",
+  "spire.again.stamp": "Used",
+  "spire.again.markReady": "Second try ready",
+  "spire.again.markUsed": "Second try used",
+  "spire.brief.secondTry":
+    "One second try per climb: lose a floor once and you replay it with your blessings.",
+  "spire.brief.secondTryRestart":
+    "Lose again and the climb ends; you start again from floor {floor}.",
+  "spire.brief.secondTryUsed": "Second try used: lose this and the climb ends.",
   "spire.brief.defeatEnds": "A defeat ends the climb.",
   "spire.brief.defeatRestart":
     "A defeat ends the climb; you start again from floor {floor}.",
@@ -236,6 +258,16 @@ export const spire = {
   // Between floors: the blessing choice.
   "spire.pick.choose": "Choose a blessing",
   "spire.pick.chosen": "Blessing chosen",
+  "spire.pick.chooseRare": "Choose a golden blessing",
+  "spire.pick.rare": "Golden",
+  "spire.pick.elite": "A gift from the elite: one of three is yours",
+  "spire.pick.goesWith": "Goes with {name}",
+  "spire.pick.combo": "Combo with {name}",
+  "spire.blessings.rares": "Golden blessings",
+  "spire.blessings.raresNote":
+    "They turn up now and then, and a zone's elite always leaves three to choose from. You hold each one once.",
+  "spire.blessings.combos": "Combos",
+  "spire.blessings.combosNote": "Hold both, and they do more together.",
   "spire.pick.label": "{heading}, floor {floor} next",
   "spire.pick.labelCatchUp":
     "{heading}, checkpoint blessing {round} of {of}, floor {floor} next",
@@ -259,16 +291,19 @@ export const spire = {
   "spire.end.summit": "Zone {zone} conquered — the Spire is yours!",
   "spire.end.conquered": "Zone {zone} conquered!",
   "spire.end.cleared": "Floor {floor} cleared!",
+  "spire.end.gate": "Floor {next} opens once every climber has cleared {boss}.",
+  "spire.end.gateButton": "Fight {boss}",
   "spire.end.bossHeld": "{boss} held floor {floor}",
   "spire.end.echoesHeld": "The Echoes held floor {floor}",
   "spire.end.saving": "Saving your floors…",
   "spire.end.saveFailed":
     "Some floors couldn't be saved, so your climb records didn't update.",
-  "spire.end.saved.one": "✓ {n} floor saved to your account.",
-  "spire.end.saved.other": "✓ {n} floors saved to your account.",
+  "spire.end.saved.one": "{n} floor saved to your account.",
+  "spire.end.saved.other": "{n} floors saved to your account.",
   "spire.end.firstClears": "First clears",
   "spire.end.defeated": "{boss} defeated.",
   "spire.end.zoneYours": "{zone} is yours.",
+  "spire.end.yoursNextOpen": "{zone} is yours. Zone {next} is open!",
   "spire.end.nextZone":
     "Zone {zone} is open from floor {floor}: pick it in the Spire and keep climbing.",
   "spire.end.moreSoon": "More floors are coming.",
@@ -276,17 +311,15 @@ export const spire = {
     "You made the summit: all {n} zones of the Spire conquered. Iconic. Climb any again from the Spire.",
   "spire.end.best": "Best floor",
   "spire.end.checkpoint": "Checkpoint",
+  "spire.end.bossLeft": "{boss} had {percent}% left",
   "spire.end.time": "Climb time",
   "spire.end.downs": "Downs",
   "spire.end.blessings": "Blessings",
   "spire.end.again": "A new climb from floor {floor} · {owed}",
   "spire.end.owed": "{n} blessings to pick first",
   "spire.end.noBlessings": "no blessings",
-  "spire.end.ready": "{ready}/{total} ready · everyone confirms to climb again",
-  "spire.end.menu": "Return to menu",
   "spire.end.setup": "Change setup",
   "spire.end.setupLabel": "Change champion",
-  "spire.end.waiting": "Waiting…",
   "spire.end.waitingLabel": "Waiting for the team",
   "spire.end.climbAgain": "Climb again",
 
@@ -305,8 +338,6 @@ export const spire = {
   "spire.cue.borrowed": "Echo Captain · it borrowed {borrowed}",
   "spire.cue.spawning": "Echoes are taking shape — get ready!",
   "spire.cue.waveBeaten": "Wave down — more on the way!",
-  "spire.cue.climbFloor": "The Spire · Floor {floor}: {name}",
-  "spire.cue.floor": "Floor {floor}: {name}",
   "spire.cue.waits": "Floor {floor}: {boss} waits at the top.",
   "spire.cue.help": "{name} calls for help!",
   "spire.tip.echoesHeld":
@@ -326,10 +357,10 @@ export const spire = {
   "spire.zone.1.bossReads":
     "Eruptions land where you usually dodge, standing still to attack draws a stomp, a slam may turn into another attack halfway (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.2.name": "Lagoon",
-  "spire.zone.2.ascendant": "Ascendant Tidelotl",
-  "spire.zone.2.guide": "Tidelotl's raid, step by step",
+  "spire.zone.2.ascendant": "Ascendant Crabalot",
+  "spire.zone.2.guide": "Crabalot's raid, step by step",
   "spire.zone.2.bossLead":
-    "Tidelotl, evolved. Its raid's rules still hold (lure its dive onto an island, share the islands when the tide rises, pop bubbles), pushed further: new attacks, combos and fewer openings.",
+    "Crabalot, evolved. Its raid's rules still hold (lure its dive onto an island, share the islands when the tide rises, pop bubbles), pushed further: new attacks, combos and fewer openings.",
   "spire.zone.2.bossReads":
     "Geysers rise where you usually dodge, standing still to attack draws a Geyser Line, a dive may sink away and become geysers (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.3.name": "Lantern Yard",
@@ -345,12 +376,12 @@ export const spire = {
   "spire.zone.4.bossLead":
     "Snoozaku, evolved. Its raid's rules still hold (the Dreamer calls the runes, step the pads in order, jump the lullaby rings, wake whoever falls asleep), pushed further: two Dreamers who each see half the runes, a Dream Tide only the Seer can read (they call the one awake pad), combos and fewer openings.",
   "spire.zone.4.bossReads":
-    "Stars land where you usually dodge, standing still to attack draws stars, a Trunk Slam may turn into Falling Stars (shown in full), and it hunts whoever kneels to revive.",
+    "Stars land where you usually dodge, standing still to attack draws stars, a Nightcap Slam may turn into Falling Stars (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.5.name": "Sun Atrium",
   "spire.zone.5.ascendant": "Ascendant Prismell",
   "spire.zone.5.guide": "Prismell's raid, step by step",
   "spire.zone.5.bossLead":
-    "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings.",
+    "Prismell, evolved. Its raid's rules still hold (relay the sunbeam raider to raider, turn the mirrors with Turn mirror, carry the light into its heart to shatter the shield, look away from its Glare), pushed further: an Eclipse moves the skylight (the relay starts again from the new window), an Umbral Prism only light passed from a teammate a step away can cleanse, combos and fewer openings. The light singes whoever carries it, so don't dawdle.",
   "spire.zone.5.bossReads":
     "Halos close over the spot you usually dodge to, standing still to attack draws a Prism Lance, a Prism Lance may curl into a Halo Crush (shown in full), and it hunts whoever kneels to revive.",
   "spire.zone.6.name": "Sky Terrace",
@@ -359,14 +390,14 @@ export const spire = {
   "spire.zone.6.bossLead":
     "Lumiwick, evolved. Its raid's rules still hold (light all three braziers together to bring it down, strike the open heart, jump its flame rings, keep out of burning ground), pushed further: a Snuffing Gale puts out a brazier's flame unless someone stands in its ring, Bound Wicks tie braziers that only light while every bound ring is held, it flies again after every grounding, combos and fewer openings.",
   "spire.zone.6.bossReads":
-    "Embers fall where you usually dodge to, standing still to attack draws a dive, a dive may turn into a Snuffing Gale (shown in full), and it hunts whoever kneels to revive.",
+    "Embers fall where you usually dodge to, standing still to attack draws a dive, a dive may turn into a Snuffing Gale (shown in full), and it hunts whoever kneels to revive. Alone, a Heat Mark stops following you just before it blows: step out of it.",
   "spire.zone.7.name": "Conductor Ring",
   "spire.zone.7.ascendant": "Ascendant Storm Twins",
   "spire.zone.7.guide": "The Storm Twins' raid, step by step",
   "spire.zone.7.bossLead":
     "Fizz and Crackle, evolved. Their raid's rules still hold (keep both health bars level and finish them together, jump the Link Beam, pair opposite signs when Polarity marks you), pushed further: a Mirror Charge only the opposite sign can discharge, so the party splits between the twins, a Short Circuit the party shares by standing on the beam together, combos and fewer openings.",
   "spire.zone.7.bossReads":
-    "Chain lightning lands where you usually dodge to, standing still to attack draws a Thunderclap, a Twin Rush may turn into a Link Beam (shown in full), and they hunt whoever kneels to revive.",
+    "Chain lightning lands where you usually dodge to, standing still to attack draws a Thunderclap, a Twin Rush may turn into a Link Beam (shown in full), and they hunt whoever kneels to revive. Alone, Chain Lightning's ring stops just before it strikes: step out of it.",
 
   // Data: the floors' names (SPIRE_FLOORS; boss floors are their zone's Ascendant).
   "spire.floor.1.name": "The Echoing Gate",
@@ -450,7 +481,7 @@ export const spire = {
     "Echo Captain Halcyra · reinforcements and prism lances",
   "spire.floor.50.description": "New attacks: Eclipse, Umbral Prism",
   "spire.floor.55.description":
-    "Echo Captain Cindrake · reinforcements and an ember dive",
+    "Echo Captain Cindrake · reinforcements and a Dive Bomb",
   "spire.floor.60.description": "New attacks: Snuffing Gale, Bound Wicks",
   "spire.floor.65.description":
     "Echo Captain Coilemur · reinforcements and polarity marks",
@@ -468,9 +499,6 @@ export const spire = {
   "spire.blessing.stoneskin.name": "Stoneskin",
   "spire.blessing.stoneskin.text": "Take {v} less damage.",
   "spire.blessing.stoneskin.tag": "Defense",
-  "spire.blessing.leech.name": "Leeching Strikes",
-  "spire.blessing.leech.text": "Heal for {v} of the damage you deal.",
-  "spire.blessing.leech.tag": "Healing",
   "spire.blessing.fleet.name": "Fleet Step",
   "spire.blessing.fleet.text": "Your dash comes back {v} sooner.",
   "spire.blessing.fleet.tag": "Dash",
@@ -495,12 +523,43 @@ export const spire = {
   "spire.blessing.wake.text":
     "Dashing leaves a crackling trail: Echoes touching it take {v} damage.",
   "spire.blessing.wake.tag": "Damage",
+  "spire.blessing.domino.name": "Domino",
+  "spire.blessing.domino.text":
+    "Foes you beat explode for {v} damage around them. On a boss, every 8th hit does.",
+  "spire.blessing.domino.tag": "Damage",
+  "spire.blessing.streak.name": "Hot Streak",
+  "spire.blessing.streak.text":
+    "Each hit in a row deals {v} more, up to 6 hits. Getting hit ends it.",
+  "spire.blessing.streak.tag": "Damage",
+  "spire.blessing.dancer.name": "Dash Dancer",
+  "spire.blessing.dancer.text":
+    "The first skill you use after a dash deals {v} more damage.",
+  "spire.blessing.dancer.tag": "Dash",
+  "spire.blessing.finish.name": "Big Finish",
+  "spire.blessing.finish.text":
+    "Your ultimate gives you a shield worth {v} of your health for 4 s.",
+  "spire.blessing.finish.tag": "Ultimate",
+  "spire.blessing.overflow.name": "Overflow",
+  "spire.blessing.overflow.text":
+    "Healing past full health becomes a quick shield, up to {v} of your health.",
+  "spire.blessing.overflow.tag": "Healing",
+  "spire.blessing.buddy.name": "Buddy System",
+  "spire.blessing.buddy.text":
+    "Your pet's power goes off more often and rests {v} less.",
+  "spire.blessing.buddy.tag": "Pet",
+  "spire.pair.livewire.name": "Electric Slide",
+  "spire.pair.livewire.text": "Your trail lasts twice as long and slows foes.",
+  "spire.pair.feast.name": "All You Can Eat",
+  "spire.pair.feast.text":
+    "Harvest fills a bigger shield too. On a boss, every 60th hit does.",
+  "spire.pair.encore.name": "Encore",
+  "spire.pair.encore.text": "A broken shield gives back part of your ultimate.",
 
   // Data: what an elite captain borrows (SPIRE_ELITE_MECHANICS).
   "spire.mechanic.eruption.borrowed": "Cragmuff's eruptions",
   "spire.mechanic.eruption.hint": "they chase you: keep moving",
   "spire.mechanic.eruption.cue": "Eruptions chase you — keep moving!",
-  "spire.mechanic.bubbles.borrowed": "Tidelotl's bubble volleys",
+  "spire.mechanic.bubbles.borrowed": "Crabalot's bubble volleys",
   "spire.mechanic.bubbles.hint":
     "weave between the slow bubbles or pop them: a hit roots you",
   "spire.mechanic.bubbles.cue": "Bubbles coming — weave through or pop them!",
@@ -516,10 +575,10 @@ export const spire = {
   "spire.mechanic.lances.hint":
     "three red lanes fan out from the captain, one on you: sidestep into a gap before they fire",
   "spire.mechanic.lances.cue": "Prism Lances — sidestep the red lane!",
-  "spire.mechanic.dive.borrowed": "Lumiwick's ember dive",
+  "spire.mechanic.dive.borrowed": "Lumiwick's Dive Bomb",
   "spire.mechanic.dive.hint":
     "the captain locks a red lane through you and dives down it: step out of the lane before it goes",
-  "spire.mechanic.dive.cue": "Ember Dive — step out of the red lane!",
+  "spire.mechanic.dive.cue": "Dive Bomb — step out of the red lane!",
   "spire.mechanic.polarity.borrowed": "the Storm Twins' polarity",
   "spire.mechanic.polarity.hint":
     "everyone is marked + or −: stand by an opposite sign (alone, step on the opposite pad) before it discharges",

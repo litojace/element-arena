@@ -82,7 +82,7 @@ bubbles count as hostile ground for other bots, which path around them.
 - **Art**: the tunnelling mound (`AnimationPose.mound`: the rig hides and
   a mound of soil churns as it travels, leaf tips at its crest), the Leaf
   Storm's blades (`drawLeafStorm`, drawn each frame), new battle effects
-  (`skill-fx-nature.ts`), eight illustrated skill icons (`skill-art.ts`), aim
+  (`skill-fx-nature.ts`), eight skill tiles (`skill-things/`), aim
   previews for the new kinds (`skill-preview.ts`), plate and moss pips under
   each fighter, and each passive explained on the roster's overview.
 - **Raid tricks** (three each, `RAID_BOSS_PERKS`): underground (Tunnel), Pangrove

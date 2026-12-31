@@ -943,7 +943,7 @@ stage and phone: [posters](images/step5/boss-posters.webp).
 - **Vertical Raid Hall cards** (owner's note, 5 Nov: make the boss cards
   vertical too, bigger, and the layout even). Each boss has a 600×900
   portrait picture cut from its painting on its framing point
-  (`docs/ui-remodel/tools/boss-portraits.sh`, about 90 KB each; the hall
+  (a script since replaced by `scripts/boss-posters`, about 90 KB each; the hall
   no longer loads the wide thumbnails). The seven bosses and Attack
   practice are four to a row in two even rows; a row is half the hall's
   height but never squatter than 1 : 1.15, so on a tall screen both rows
@@ -1205,7 +1205,7 @@ see below). Not verified: a real phone, and Safari's engine.
   bot match. Already red: Leave room / raid / match in Settings, Exit test
   mode, Leave practice, Stop watching on a watched match. Return to lobby
   after a match with players stays as it is (it keeps you in the room).
-  `rooms.spec.ts` and `mobile-results.spec.ts` check the colours.
+  `rooms.spec.ts` and `leave-red.spec.ts` check the colours.
 - The server now logs the reason when an account request fails with an
   unexpected error (`[api] GET /path failed: …`). Before, a player saw
   only "Account service failed" or "Invalid request." and the logs said

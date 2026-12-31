@@ -4,13 +4,16 @@ import { ServerDiagnostics } from "./diagnostics.js";
 import { PresenceHistory } from "./presence-history.js";
 import { apiClock, apiCors, clientOrigins } from "./api-cors.js";
 import { ClientAddresses, WindowLimits, floodGuard } from "./abuse-limits.js";
+import { ApiLimits } from "./limits/api-limits.js";
+import { PlayerChanges } from "./player-changes.js";
+import type { AccountChange } from "../../../packages/shared/src/wearing.js";
 import { RaidArena } from "./raid.js";
 import { isSpireArena, type SpireRoom } from "./spire.js";
-import {
-  spireStartFrom,
-  spireZoneTop,
-  type SpireMember,
-} from "../../../packages/shared/src/spire.js";
+import { clientReads, seatReads } from "./client-reads.js";
+import { roomClaims } from "./spire-claims.js";
+import { prepareSpire } from "./spire-start.js";
+import { saveWeeklyFloors } from "./spire-weekly-save.js";
+import { type SpireMember } from "../../../packages/shared/src/spire.js";
 import {
   BOUNTY,
   type ActivityReceipt,
@@ -26,9 +29,11 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { RoomRecords } from "./room-record.js";
+import { stickerOwners } from "./sticker-owners.js";
 import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
+import { plazaNotes } from "./handlers/plaza-notes.js";
 import { registerPartyHandlers } from "./handlers/party.js";
 import { registerRaidHandlers } from "./handlers/raid.js";
 import { registerPracticeHandlers } from "./handlers/practice.js";
@@ -131,19 +136,24 @@ import {
   type OnlinePlayer,
 } from "../../../packages/shared/src/accounts.js";
 import { TickClock } from "./tick-clock.js";
-import {
-  FOUNDER_API,
-  founderBodies,
-  installFounderRoutes,
-  type FounderOptions,
-} from "./iap/routes.js";
+import { COIN_PACKS_API } from "../../../packages/shared/src/coin-packs.js";
+import { FOUNDER_API } from "./iap/founder-routes.js";
+import { iapBodies } from "./iap/route-kit.js";
+import { installIapRoutes, type IapOptions } from "./iap/routes.js";
+import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
+import { installNewMarksRoutes } from "./new-marks/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
 import { supabaseStoryStore, type StoryStore } from "./story/store.js";
-import { finishStoryStage } from "./story/story-finish.js";
+import {
+  finishStoryStage,
+  tellStoryResultAgain,
+} from "./story/story-finish.js";
+import { storyRunOf } from "./story/story-arena.js";
 import { registerStoryHandlers } from "./handlers/story.js";
+import { savePartyWin, type PartyWin } from "./party-wins.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import {
@@ -224,8 +234,10 @@ export function createArenaServer(
     chatFreeText?: boolean;
     autoTick?: boolean;
     accounts?: AccountProvider;
-    /** The Founder pack's store checks and records (tests pass fakes). */
-    founder?: FounderOptions;
+    /** The stores' checks and the purchases' records (tests pass fakes). */
+    iap?: IapOptions;
+    /** The Terms in force (terms.ts), for tests to set. */
+    termsVersion?: string | null;
     /** Collect tick/broadcast/CPU/memory/byte measurements (see diagnostics.ts). */
     diagnostics?: boolean;
     /**
@@ -313,9 +325,9 @@ export function createArenaServer(
   const app = express();
   /** Saves still on their way to the database (drain waits for them). */
   const inflight = new Set<Promise<unknown>>();
-  const accounts = trackWrites(
-    options.accounts ?? createAccountProvider(),
-    inflight,
+  const apiLimits: ApiLimits = (app.locals.apiLimits = new ApiLimits());
+  const accounts = apiLimits.watching(
+    trackWrites(options.accounts ?? createAccountProvider(), inflight),
   );
   /** A performance report couldn't be kept: said once per process. */
   const perfStore = { warned: false };
@@ -409,7 +421,7 @@ export function createArenaServer(
   const refusedLogins = new WindowLimits(20, 60000);
   app.use("/api", apiCors(clientOrigins()));
   app.use("/api", apiClock());
-  app.use(FOUNDER_API, founderBodies());
+  app.use([FOUNDER_API, COIN_PACKS_API], iapBodies());
   app.use(express.json({ limit: "4kb" }));
   const http = createServer(app);
   const io = new Server(http, {
@@ -606,20 +618,13 @@ export function createArenaServer(
    * A room that rotates the PvP courts, sending each match's court in the
    * state to seats whose client reads it (`courts` at connect, COURTS_VERSION).
    */
+  const readsOf = seatReads(io, sessions);
   const enableCourts = (arena: Arena) => {
     arena.rotateArenas = true;
-    arena.courtsVersion = (id) => {
-      for (const s of sessions.values())
-        if (s.code === arena.code && s.id === id) {
-          const socket = s.socketId
-            ? io.sockets.sockets.get(s.socketId)
-            : undefined;
-          // Away right now: judge by the build they come back with, not
-          // by the gap (an old build still reads today's courts' ids).
-          return socket ? socket.data.courts : COURTS_VERSION;
-        }
-      return COURTS_VERSION;
-    };
+    // Away right now: judge by the build they come back with, not by the
+    // gap (an old build still reads today's courts' ids).
+    arena.courtsVersion = (id) =>
+      readsOf(arena, id, "courts") ?? COURTS_VERSION;
   };
   /** Friends watching a room: socket id → room code and display name. */
   const watchers = new Map<string, { code: string; name: string }>();
@@ -922,6 +927,7 @@ export function createArenaServer(
       online: onlineCount(),
       queued: quickQueue.size,
     });
+  const stickers = stickerOwners(accounts, connectionLog);
   const chat = new ChatHub({
     // Typed lines are on unless CHAT_FREE_TEXT=off (a switch to pause them).
     freeText: () =>
@@ -1191,6 +1197,7 @@ export function createArenaServer(
   async function refreshSocket(
     socket: import("socket.io").Socket,
     periodic = false,
+    what?: AccountChange,
   ) {
     try {
       const account = await authorize(accounts, socket.data.accessToken);
@@ -1243,7 +1250,7 @@ export function createArenaServer(
       // requests per player every 30 seconds for nothing, mid-battle too:
       // the check says it only when the account changed (a name, a title).
       if (!periodic || JSON.stringify(before) !== JSON.stringify(account))
-        socket.emit("account-changed");
+        socket.emit("account-changed", what && { what });
     } catch (error) {
       if (!ownsConnection(socket)) return;
       // An expired token is normal (Supabase tokens last an hour): ask the
@@ -1285,11 +1292,13 @@ export function createArenaServer(
     }
   }
   /** Something of a player's changed: their connections load it again. */
-  const playerChanged = (id: string) => {
+  const playerChanges = new PlayerChanges((id, what) => {
     for (const socket of io.sockets.sockets.values())
       if ((socket.data.account as Account | undefined)?.id === id)
-        void refreshSocket(socket);
-  };
+        void refreshSocket(socket, false, what);
+  });
+  const playerChanged = (id: string, what?: AccountChange) =>
+    playerChanges.changed(id, what);
   /**
    * Who is online, by account, built once per turn of the event loop. The
    * friends list asks for each friend's presence in one synchronous pass;
@@ -1389,15 +1398,16 @@ export function createArenaServer(
     (event, payload) => io.emit(event, payload),
     announcePush,
   );
-  // The Founder pack's purchases (iap/routes.ts), after the account
+  // Purchases for real money (iap/routes.ts), after the account
   // routes' origin and rate checks.
-  const founder = installFounderRoutes(
+  const iap = installIapRoutes(
     app,
     accounts,
-    options.founder ?? {},
+    options.iap ?? {},
     connectionLog,
     options.autoTick !== false,
   );
+  installTermsRoutes(app, accounts, options.termsVersion);
   // System mail (mail/routes.ts): open games hear that mail came.
   installMailRoutes(app, accounts, {
     notify(target) {
@@ -1411,6 +1421,8 @@ export function createArenaServer(
     onPlayerChanged: playerChanged,
     log: connectionLog,
   });
+  // The NEW marks (new-marks/routes.ts).
+  installNewMarksRoutes(app, accounts);
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),
@@ -1421,6 +1433,7 @@ export function createArenaServer(
     connectionLog,
   );
   installStoryRoutes(app, accounts, story);
+  const notes = plazaNotes(story, connectionLog);
   const storyFinish = {
     story,
     tell: (accountId: string, event: string, payload?: unknown) => {
@@ -1538,6 +1551,7 @@ export function createArenaServer(
               : error instanceof ZodError
                 ? "Invalid request."
                 : "Account service failed. Please try again.",
+          code: error instanceof AccountError ? error.code : undefined,
         });
     },
   );
@@ -1737,30 +1751,46 @@ export function createArenaServer(
       !a.players.every((p) => p.ready && p.connected)
     )
       return;
-    const plan = members
-      ? spireStartFrom(members, a.zone)
-      : a.zone === 1
-        ? { ok: true, startFloor: 1, ceiling: spireZoneTop(1) }
-        : {
-            ok: false,
-            startFloor: 1,
-            ceiling: 0,
-            reason: "Climbing past zone 1 needs your saved progress.",
-          };
-    if (!plan.ok) {
-      a.spire.state.problem = plan.reason;
+    const problem = prepareSpire(a, members);
+    if (problem) {
+      a.spire.state.problem = problem;
       for (const p of a.players) p.ready = false;
       return broadcast(a);
     }
-    a.configureSpire(plan);
     startMatch(a);
     broadcast(a);
   }
+  /** Something these accounts own changed with a result: refresh them, and the room. */
+  const savedFor = (arena: Arena, ids: readonly string[]) => {
+    for (const socket of io.sockets.sockets.values())
+      if (ids.includes(socket.data.account?.id ?? "")) {
+        socket.emit("account-changed");
+        socket.emit("economy-changed");
+      }
+    broadcast(arena);
+  };
+  /** Save a party's win: 60 coins a day and prizes for friends (party-wins.ts). */
+  const partyWon = (arena: RaidArena, win: PartyWin) =>
+    void savePartyWin(arena, win, {
+      accountOf: (id) => fighterAccounts.get(arena)?.get(id),
+      record: accounts.recordPartyWin?.bind(accounts),
+      saved: (ids) => savedFor(arena, ids),
+      failed: ({ kind, runId }, error) =>
+        connectionLog("arena-party-win-unsaved", {
+          kind,
+          run: runId,
+          error: error instanceof Error ? error.message : String(error),
+          ...(error instanceof AccountError && error.detail
+            ? { detail: error.detail.slice(0, 300) }
+            : {}),
+        }),
+    });
   /** Save each floor a climb cleared, at once (the climb may still fail). */
   function saveSpireFloors(arena: SpireRoom) {
     const owners = fighterAccounts.get(arena);
     for (const floor of arena.spire.pending.splice(0)) {
       const runId = floor.runId;
+      partyWon(arena, { kind: "spire", runId, floor: floor.floor });
       const save = arena.spire.state.saves.find(
         (s) => s.floor === floor.floor && s.status === "saving",
       );
@@ -1787,26 +1817,12 @@ export function createArenaServer(
       )
         .then((result) => {
           if (arena.spire.runId !== runId || !save) return;
-          const fighterOf = new Map(
-            [...(owners ?? new Map<string, string>())].map(([f, acc]) => [
-              acc,
-              f,
-            ]),
-          );
           save.status = "saved";
-          save.claims = result.newClaims
-            .filter((c) => fighterOf.has(c.accountId))
-            .map((c) => ({
-              playerId: fighterOf.get(c.accountId)!,
-              coins: c.coins,
-              titles: c.titles,
-            }));
-          for (const socket of io.sockets.sockets.values())
-            if (players.some((p) => p.accountId === socket.data.account?.id)) {
-              socket.emit("account-changed");
-              socket.emit("economy-changed");
-            }
-          broadcast(arena);
+          save.claims = roomClaims(result, owners);
+          savedFor(
+            arena,
+            players.map((p) => p.accountId),
+          );
         })
         .catch(() => {
           if (arena.spire.runId !== runId || !save) return;
@@ -1833,6 +1849,15 @@ export function createArenaServer(
     // losses still count towards titles and tell us which attacks are unfair.
     if (isSpireArena(arena) && arena.spire.pending.length)
       saveSpireFloors(arena);
+    if (isSpireArena(arena) && arena.spire.pendingSet.length)
+      saveWeeklyFloors(arena, {
+        accountOf: (id) => fighterAccounts.get(arena)?.get(id),
+        record: accounts.recordSpireWeekly?.bind(accounts),
+        won: ({ runId, floor }) =>
+          partyWon(arena, { kind: "spire", runId, floor }),
+        saved: (ids) => savedFor(arena, ids),
+        failed: (details) => connectionLog("arena-weekly-unsaved", details),
+      });
     // Raid clears (not Spire climbs: those save floor by floor, above).
     if (
       arena instanceof RaidArena &&
@@ -1879,6 +1904,8 @@ export function createArenaServer(
         players,
       };
       r.rewardStatus = "saving";
+      if (r.result === "victory")
+        partyWon(arena, { kind: "raid", runId, boss: r.boss });
       arena.activityStatus = "saving";
       recordActivity(
         {
@@ -2287,8 +2314,11 @@ export function createArenaServer(
     if (session.socketId) socketSessions.delete(session.socketId);
     session.socketId = null;
     session.expires = Date.now() + (permanent ? 0 : grace);
+    // A story stage waits for its player: a Keeper's allies are company,
+    // not a party whose fight goes on without you.
     const standIn =
       arena instanceof RaidArena &&
+      !storyRunOf(arena) &&
       ["playing", "countdown", "intermission"].includes(arena.phase) &&
       arena
         .heroes()
@@ -2466,10 +2496,7 @@ export function createArenaServer(
     // And one that draws a court from the match state says so: a room with
     // a client that doesn't plays the courts old builds know.
     // The number is the court data it knows (client-caps.ts); 0 for none.
-    const courts = (socket.handshake.auth as { courts?: unknown } | undefined)
-      ?.courts;
-    socket.data.courts =
-      typeof courts === "number" && Number.isFinite(courts) ? courts : 0;
+    Object.assign(socket.data, clientReads(socket.handshake.auth));
     claimAccount(socket);
     if (draining || superseded) socket.emit("server-update", updateNotice());
     void loadChatBlocks(socket);
@@ -2765,6 +2792,7 @@ export function createArenaServer(
       withRoom,
       withRoomIn,
       broadcast,
+      enableCourts,
       accounts,
       rooms,
       sessions,
@@ -2783,6 +2811,7 @@ export function createArenaServer(
       attach,
       leaveQuick,
       enableCourts,
+      readsOf,
       broadcast,
       startPickClock,
       openFilledRoom,
@@ -3063,6 +3092,7 @@ export function createArenaServer(
       chatReports,
       chatFriends,
       chatModes,
+      stickers,
       plaza,
       friendPush,
       accounts,
@@ -3093,6 +3123,7 @@ export function createArenaServer(
       portraitChoice,
       chat,
       accounts,
+      notes,
     });
     registerSessionHandlers(socket, {
       requirePlayer,
@@ -3112,6 +3143,7 @@ export function createArenaServer(
       joinChannel,
       detach,
       broadcast,
+      tellStoryResult: (arena) => tellStoryResultAgain(arena, storyFinish.tell),
       accountSockets,
       connectionLog,
       io,
@@ -3465,7 +3497,7 @@ export function createArenaServer(
       if (playOfDayTimer) clearInterval(playOfDayTimer);
       if (accountTimer) clearInterval(accountTimer);
       if (diagnosticsTimer) clearInterval(diagnosticsTimer);
-      founder.stop();
+      iap.stop();
       diagnostics.close();
       await new Promise<void>((resolve) => io.close(() => resolve()));
       await presenceHistory.flush();

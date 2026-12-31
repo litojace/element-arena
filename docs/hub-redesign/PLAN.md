@@ -112,7 +112,8 @@ open to change.
   out along the east path, and bulbs on the Photo Spot and south gate arches
   and the stage's edge. At night every bulb glows and twinkles (Low graphics
   drops the glow, reduced motion the twinkle), and the night is a little
-  lighter than before.
+  lighter than before. Whoever stands in front of a bulb of the stage or
+  the runway covers it (`plaza-bulb-cover.ts`, 26 Dec).
 - **Any screen shape (4 Nov 2026):** the Plaza fills the screen
   on ultrawide monitors, tall windows and phones alike. The Plaza zooms in
   when the screen is wider or taller than its 2700 × 1700 map, and its camera

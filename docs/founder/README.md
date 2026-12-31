@@ -6,8 +6,10 @@
 >
 > - the frame: `scripts/founder-frame-art.mjs` (still, no effect: owner,
 >   15 Dec), named in `collection-frames.css`;
-> - the aura: `apps/client/src/skins/founder-aura-fx.ts`, **round two's
->   "B · Gem crown"** (owner, 15 Dec: livelier, more detailed, a smaller
+> - the aura: since 2.0 the **keystone arcade** (owner, 24 Dec), a ring of
+>   little stone arches with lamplight strolling through, under the same id
+>   ([docs/shop-auras.md](../shop-auras.md), "The Founder pack's"). Until then
+>   (1.x) it was **round two's "B · Gem crown"** (owner, 15 Dec: livelier, more detailed, a smaller
 >   keystone; the first aura's keystone was "hơi to"): eight small gems,
 >   keystones and platinum brilliants in turn, circling like a turning
 >   crown over a ring of crown points; on High and Medium each gem draws a

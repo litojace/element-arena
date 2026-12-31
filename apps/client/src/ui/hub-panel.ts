@@ -21,8 +21,10 @@ import {
  * Escape) close it; opening another screen from the rail replaces it.
  */
 export interface HubPanelOptions {
-  /** Called once after the panel leaves (Close, Escape, replaced). */
-  onClose?: () => void;
+  /** Called once after the panel leaves (Close, Escape, replaced).
+   * `byPlayer`: they dismissed it (Close, Escape, a tap beside it); not
+   * when the game or another screen put it away. */
+  onClose?: (byPlayer: boolean) => void;
   /** The rail button to mark as current (`data-lobby-action` value). */
   rail?: string;
   /** Where to mount; defaults to the Lobby layer. */
@@ -179,7 +181,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     event.preventDefault();
     event.stopPropagation();
     if (o.escape) o.escape();
-    else close();
+    else dismiss();
   };
   // A tab switch, in every screen at once: note the tab rows before the
   // screen's own click handler (on its root) draws the new tab, then play
@@ -197,7 +199,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
       tabMarks = [];
       if (!closed) playTabSwitch(root, marks);
     }
-    if ((event.target as Element).closest("[data-ui-close]")) close();
+    if ((event.target as Element).closest("[data-ui-close]")) dismiss();
   };
   // A tap on the Lobby's background, outside the screen, closes it. Not on
   // another control (the rail, PLAY, a card, the fighter's arrows): those
@@ -220,8 +222,13 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
       document.querySelector("[data-ui-confirm], dialog[open]")
     )
       return;
-    close();
+    dismiss();
   };
+  let byPlayer = false;
+  function dismiss() {
+    byPlayer = true;
+    close();
+  }
   /** `replaced`: another screen opens in its place, so the Lobby stays as
    * it is and the next screen takes it from there. */
   function close(replaced = false) {
@@ -275,7 +282,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     if (current?.panel === panel) current = undefined;
     if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
     document.dispatchEvent(new Event(PANEL_EVENT));
-    o.onClose?.();
+    o.onClose?.(byPlayer);
   }
 
   let root = mount(kept ? undefined : html);
@@ -371,6 +378,19 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
 }
 
 /**
+ * What takes the focus when a sheet that asks something opens: its answer, for
+ * Enter. On a touch screen the sheet itself:
+ * after typing (a name), the browser shows the keyboard's focus ring on a
+ * button focused by code, to a player who only taps. Tab still goes to the
+ * buttons from there.
+ */
+export function focusSheet(sheet: HTMLElement, answer: HTMLElement | null) {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (touch) sheet.tabIndex = -1;
+  (touch ? sheet : answer)?.focus({ preventScroll: true });
+}
+
+/**
  * Ask before spending. Resolves true on the confirm button, false on Cancel,
  * Escape or a tap outside. The amounts shown are a preview: the server sets
  * the price and checks the balance when the purchase is sent.
@@ -389,10 +409,11 @@ export function askConfirm(
     const scrim = wrap.firstElementChild as HTMLElement;
     const done = (answer: boolean) => {
       document.removeEventListener("keydown", onKey, true);
-      // The answer counts at once; the dialog then fades and sinks away.
+      // The answer counts at once; the dialog then fades and sinks away. It
+      // still takes taps until it is gone: a double tap's second one landed
+      // on whatever the button had covered (a tile behind it opened).
       scrim.removeAttribute("data-ui-confirm");
       scrim.dataset.uiLeaving = "";
-      scrim.style.pointerEvents = "none";
       scrim
         .querySelectorAll("[data-ui-confirm-ok], [data-ui-cancel]")
         .forEach((el) => {
@@ -419,7 +440,7 @@ export function askConfirm(
       } else if (event.key === "Tab") {
         // Keep focus inside the dialog.
         const stops = Array.from(
-          scrim.querySelectorAll<HTMLElement>("button, input"),
+          scrim.querySelectorAll<HTMLElement>("button:enabled, input"),
         );
         const i = stops.indexOf(document.activeElement as HTMLElement);
         const next = event.shiftKey ? i - 1 : i + 1;
@@ -428,6 +449,7 @@ export function askConfirm(
       }
     };
     scrim.addEventListener("click", (event) => {
+      if ("uiLeaving" in scrim.dataset) return;
       const t = event.target as Element;
       if (t === scrim || t.closest("[data-ui-cancel]")) done(false);
       else if (t.closest("[data-ui-confirm-ok]")) done(true);
@@ -436,9 +458,15 @@ export function askConfirm(
     host.append(scrim);
     // The backdrop fades in and the dialog pops up from just below.
     fadeIn([scrim]);
-    const modal = scrim.querySelector(".ui-modal");
-    if (modal)
-      enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
-    scrim.querySelector<HTMLElement>("[data-ui-confirm-ok]")?.focus();
+    const modal = scrim.querySelector<HTMLElement>(".ui-modal");
+    if (!modal) return;
+    enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
+    // Cancel, when the other can't be pressed.
+    focusSheet(
+      modal,
+      scrim.querySelector(
+        o.blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
+      ),
+    );
   });
 }

@@ -5,7 +5,6 @@ import {
   PLAZA_FISH,
   PLAZA_FISH_FIRST_MAX,
   PLAZA_FISH_RARITY,
-  PLAZA_FISH_TITLE,
   PLAZA_FISHING,
   PLAZA_QUESTS,
 } from "../../packages/shared/src/plaza";
@@ -146,7 +145,6 @@ const caught = (player: string, ref: string) =>
     coins:
       PLAZA_FISH_RARITY[PLAZA_FISH.find((f) => f.id === ref)!.rarity]
         .firstCoins,
-    bookSize: PLAZA_FISH.length,
   });
 
 it("pays each fish's first catch once, by rarity, capped", async () => {
@@ -186,48 +184,6 @@ it("pays each fish's first catch once, by rarity, capped", async () => {
   );
   for (const r of Object.values(PLAZA_FISH_RARITY))
     expect(r.firstCoins).toBeLessThanOrEqual(PLAZA_FISH_FIRST_MAX);
-});
-
-it(`gives the title "${PLAZA_FISH_TITLE.name}" for every fish in the book, once`, async () => {
-  const who = banned.replace("393", "395");
-  await db.exec(
-    `reset role;insert into auth.users values('${who}','{"display_name":"Angler 2"}')`,
-  );
-  await login(who);
-  await db.query("select public.arena_me()");
-  await db.exec("reset role");
-  const title = (
-    await db.query<any>(
-      "select name, description, color, active from public.arena_titles where name = $1",
-      [PLAZA_FISH_TITLE.name],
-    )
-  ).rows;
-  expect(title).toEqual([{ ...PLAZA_FISH_TITLE, active: true }]);
-  let p;
-  for (const f of PLAZA_FISH.slice(0, -1)) p = await caught(who, f.id);
-  expect(p.fishTitle).toBe(false);
-  // A tiny book size never hands it out.
-  p = await record({
-    player: who,
-    kind: "fish",
-    ref: "tide-guppy",
-    bookSize: 2,
-  });
-  expect(p.fishTitle).toBe(false);
-  p = await caught(who, PLAZA_FISH.at(-1)!.id);
-  expect(p.fishTitle).toBe(true);
-  p = await caught(who, PLAZA_FISH[0].id);
-  expect(p.fishTitle).toBe(true);
-  await db.exec("reset role");
-  const held = (
-    await db.query<{ n: number }>(
-      "select count(*)::int n from public.arena_player_titles pt join public.arena_titles t on t.id = pt.title_id where pt.player_id = $1 and t.name = $2",
-      [who, PLAZA_FISH_TITLE.name],
-    )
-  ).rows[0].n;
-  expect(held).toBe(1);
-  expect((await progress(who)).fishTitle).toBe(true);
-  expect((await progress(other)).fishTitle).toBe(false);
 });
 
 it("rejects bad fish, ignores suspended players, and only the game server records", async () => {

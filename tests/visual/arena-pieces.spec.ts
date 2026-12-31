@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
 
 // Gloomshade's Lantern Yard and the Storm Twins' conductor ring draw their
 // pieces as images from one atlas each (raid-piece-stage.ts): lantern posts,
@@ -321,6 +322,9 @@ test("the conductor ring draws its copper posts, polarity pad and marks, static 
 }, info) => {
   test.setTimeout(180_000);
   const errors = await openRaid(page, "storm-twins");
+  // Version 1's own attacks: the pad and marks are still the Spire's floor 65,
+  // and the switch can bring back the rest (boss-skills/switch.ts).
+  await drawAttacksAnew(page, "storm-twins", false);
   const counts: Record<string, unknown> = {};
   expect
     .soft(await page.evaluate(() => (window as any).__arenaAtCreate))
