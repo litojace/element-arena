@@ -9,11 +9,12 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { RULES, packSnapshot } from "../../../packages/shared/src/index";
-import type { Battle, Spot } from "../../app-store/preview/battle-sim";
+import type { Battle } from "../../app-store/preview/battle-sim";
 import { playDuel } from "../../pvp-video/cast-moments";
 import { promoTick } from "../../pvp-video/match";
 import { promoTimeline, swapIds } from "../../pvp-video/timeline";
 import { restAfter, stillMoving } from "./after-end";
+import { liftOf, type Seen } from "./clear";
 import { AFTER, FPS, OUT, WARM_UP } from "./plan";
 import { reelOf } from "./reels";
 
@@ -107,11 +108,12 @@ const odd = shown.findIndex((s) => s.phase !== "playing");
 if (odd >= 0)
   throw new Error(`dump: ${name}: snapshot ${odd} is "${shown[odd].phase}"`);
 
-const spots: Spot[][] = shown.map((s) =>
+const spots: Seen[][] = shown.map((s) =>
   s.players.map((p: Snap, i: number) => ({
     id: `p${i + 1}`,
     x: Math.round(p.x),
     y: Math.round(p.y),
+    up: liftOf(p.jumpUntil - s.time),
     alive: p.hp > 0 && !p.out,
     boss: false,
   })),

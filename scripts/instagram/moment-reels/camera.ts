@@ -150,18 +150,22 @@ export function underEndCard(shots: Shot[], card: number, whole: number) {
   });
 }
 
-/** The same camera, looking `px` further right (left below 0) from frame
- * `from` to `to`: room for the game's own words beside a fighter. */
+/** The same camera, looking `px` further right (left below 0) and `down` px
+ * further up, which lets the fighters down, from frame `from` to `to`. */
 export function leaning(
   shots: Shot[],
-  { from, to, px }: { from: number; to: number; px: number },
+  { from, to, px = 0, down = 0 }: NonNullable<Reel["lean"]>,
   whole: number,
 ) {
   const n = LEANS * FPS;
   return shots.map((shot, f): Shot => {
     const k = Math.min(eased((f - from) / n + 1), eased((to - f) / n + 1));
     const scale = whole / shot.z / PICTURE.width;
-    return { ...shot, x: shot.x + px * k * scale };
+    return {
+      ...shot,
+      x: shot.x + px * k * scale,
+      y: shot.y - down * k * scale,
+    };
   });
 }
 

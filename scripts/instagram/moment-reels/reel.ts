@@ -79,8 +79,9 @@ export type Reel = {
    * moment it tells or a fighter's face. The fight stays as played. */
   without?: GameWords[];
   /** Between two ticks the camera looks this far right (px; left below 0), so
-   * the game's own words beside a fighter are whole. */
-  lean?: { from: number; to: number; px: number };
+   * the game's own words beside a fighter are whole, or has the fighters this
+   * much lower, clear of the words above one that jumps. */
+  lean?: { from: number; to: number; px?: number; down?: number };
   voice?: Voice;
   /** The song (songs.ts): its bar `bar` (from 0) opens on the round's tick
    * `on`, the knockout. No two Reels in a row share a song. */

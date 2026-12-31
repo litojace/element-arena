@@ -43,6 +43,8 @@ import {
   restAfter,
   stillMoving,
 } from "../../scripts/instagram/moment-reels/after-end";
+import { bodyIn, liftOf } from "../../scripts/instagram/moment-reels/clear";
+import { RULES } from "../../packages/shared/src/index";
 import { cuesOf } from "../../scripts/instagram/moment-reels/cues";
 import { songFrom } from "../../scripts/instagram/moment-reels/songs";
 import { KEEP } from "../../scripts/instagram/reel-page";
@@ -256,6 +258,19 @@ describe("a photo", () => {
     expect(printed(box, { flash: 0, print: 1 }).width).toBeCloseTo(
       PICTURE.width * PRINT.scale,
     );
+  });
+});
+
+describe("whom the words may not cover", () => {
+  it("knows a fighter that jumps is higher up", () => {
+    expect(liftOf(0)).toBe(0);
+    expect(liftOf(RULES.jumpDuration / 2)).toBe(45);
+    expect(liftOf(RULES.jumpDuration)).toBe(0);
+    const at = spot("p1", 800, 450);
+    const [ground, air] = [at, { ...at, up: 45 }].map((s) =>
+      bodyIn(s, shots[0], WHOLE),
+    );
+    expect(ground.y - air.y).toBeCloseTo((45 * PICTURE.width * 4) / WHOLE);
   });
 });
 

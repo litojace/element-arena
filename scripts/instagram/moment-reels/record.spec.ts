@@ -53,10 +53,10 @@ test(`film ${name} ${part}/${parts}`, async ({ browser }) => {
     );
     const card = shownFrames(reel.edit)[Math.round(reel.endCard * FPS)].tick;
     const at = (tick: number) => WARM_UP + tick - first;
-    const lean = reel.lean ?? { from: first, to: first, px: 0 };
+    const lean = reel.lean ?? { from: first, to: first };
     const steady = leaning(
       underEndCard(fight, at(card), whole),
-      { from: at(lean.from), to: at(lean.to), px: lean.px },
+      { ...lean, from: at(lean.from), to: at(lean.to) },
       whole,
     );
     const camera = punched(steady, where, (reel.punches ?? []).map(at));

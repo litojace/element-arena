@@ -20,10 +20,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { Spot } from "../../app-store/preview/battle-sim";
 import { Clip } from "../../app-store/preview/film";
 import { run, showChecked } from "../reel-page";
-import { bodyIn, overlaps } from "./clear";
+import { bodyIn, overlaps, type Seen } from "./clear";
 import { partAt, type Part, type Store } from "./end-card";
 import { overlays, type Filmed, type Overlay } from "./overlay";
 import { partNames, place, reelPage } from "./page";
@@ -40,7 +39,7 @@ const stills = (process.env.STILLS || undefined)?.split(",").map(Number);
 const read = <T>(file: string): T =>
   JSON.parse(readFileSync(`${OUT}/${file}`, "utf8"));
 const filmed = read<Filmed>(`raw/${name}-camera.json`);
-const where = read<Spot[][]>(`dumps/${name}-spots.json`).slice(WARM_UP);
+const where = read<Seen[][]>(`dumps/${name}-spots.json`).slice(WARM_UP);
 const frames = overlays(reel, filmed);
 const taken = photos(frames.map((now) => now.shown));
 
