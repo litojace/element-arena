@@ -165,9 +165,9 @@ function letsGo(since: number): ArmPose[] {
  *  over the table's edge; and down on this side of it with the nut beside the
  *  bag, clear of that, of its own cheek and of Voltkit's wing. */
 const TUCKED = { upper: 20, fore: -60 } as const,
-  OVER_EDGE = { upper: 30, fore: 150 } as const,
+  OVER_EDGE = { upper: 25, fore: 128 } as const,
   HELD_UP = { upper: 20, fore: 108 } as const;
-/** So far up, all of its paw is over the table's edge. */
+/** So far up, its paw comes over the table's edge. */
 const CLEARS_EDGE = 0.86;
 
 /** Voltkit's arms, folded over its belly: each paw past the middle. */
