@@ -8,6 +8,13 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* The new page while the clouds hide it: laid out, not there to press. */
+:root[data-ui="poster"]
+  .wm-screen.is-behind-clouds
+  .wm-page
+  > :not(.wm-head) {
+  visibility: hidden;
+}
 /* Whole when the page changes behind it: the shade between the banks, in
    their own painted blue-white (scripts/world-map-paint/flight.py). */
 :root[data-ui="poster"] .wm-haze {

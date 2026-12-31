@@ -75,6 +75,8 @@ export interface FlightPlan {
   /** The story opens: the flight starts inside the clouds, and stays there
    *  while this fetches the first page. */
   arriving?: () => Promise<unknown>;
+  /** The new page can be seen, and pressed, from here on. */
+  seen?(): void;
   /** Ends a wait that began before this flight (tooLong). */
   limit?: Promise<void>;
   /** Changes the page; resolves once what is new can show whole. */
@@ -192,7 +194,7 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     for (const a of running) a.cancel();
     running = [];
     clouds.root.remove();
-    layer.classList.remove("is-flying");
+    layer.classList.remove("is-flying", "is-behind-clouds");
     land();
   }
 
@@ -313,6 +315,8 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     const limit = plan.limit ?? tooLong();
     await plan.arriving?.();
     if (over) return;
+    // Nor can a key or a screen reader reach what nobody sees yet.
+    layer.classList.add("is-behind-clouds");
     const ready = plan.swap();
     leaving = false;
     // Clouds over the new page (a redraw empties the layer).
@@ -324,11 +328,14 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
       else page(HALF, end, LANDING.ms, LANDING.easing);
     });
     await Promise.race([ready, limit]);
+    if (over) return;
+    layer.classList.remove("is-behind-clouds");
+    blind = false;
+    plan.seen?.();
     // Its first painting costs a frame or two: still behind the clouds.
     await frame();
     await frame();
     if (over) return;
-    blind = false;
     clearTimeout(sayWait);
     clouds.words.classList.remove("is-shown");
     for (const a of landing) a.play();

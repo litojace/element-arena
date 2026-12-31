@@ -193,13 +193,17 @@ export function openWorldMap(
       const page = view.book === "sofar" ? view.book : `${view.region}`;
       list = mountBookList(layer, page, place);
     }
+    focusPage(key);
+    void readyNext();
+  }
+  /** What had the focus, else what there is to do. */
+  function focusPage(key = "") {
     (
       (key && layer.querySelector<HTMLElement>(key)) ||
       layer.querySelector<HTMLElement>(
         ".wm-card .ui-btn.is-primary, [data-wm-tab][aria-pressed='true']",
       )
     )?.focus({ preventScroll: true });
-    void readyNext();
   }
   /**
    * The comic the map leads to next (or the one picked on the trail) is got
@@ -345,6 +349,8 @@ export function openWorldMap(
     const mine = (flight = flyThroughClouds({
       layer,
       pin: `[data-wm-region="${view.region}"]`,
+      // (While hidden it could take no focus.)
+      seen: () => focusPage(focusKey()),
       ...plan,
     }));
     void mine.landed.then(() => {

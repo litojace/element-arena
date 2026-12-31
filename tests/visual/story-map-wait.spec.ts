@@ -179,6 +179,34 @@ test("so does the flight down to one, for longer than it used to", async ({
   expect(await gaps(page)).toEqual([]);
 });
 
+test("no key reaches a page before it is seen, and then its button has it", async ({
+  page,
+}) => {
+  await openLobby(page);
+  /** Each focus inside the map, and whether the clouds still hid the page. */
+  await page.evaluate(() => {
+    const seen: string[] = ((window as any).__focus = []);
+    document.addEventListener("focusin", (e) => {
+      const el = e.target as HTMLElement;
+      const layer = el.closest(".wm-screen");
+      if (layer && !el.closest(".wm-head"))
+        seen.push(
+          layer.classList.contains("is-behind-clouds") ? "hidden" : "seen",
+        );
+    });
+  });
+  await tapStory(page);
+  await landed(page);
+  await expect(page.locator(".wm-card .ui-btn.is-primary")).toBeFocused();
+  await page.click("[data-wm-trail]");
+  await expect(page.locator(".wt-view")).toBeVisible();
+  await landed(page);
+  await expect(page.locator(".wm-card .ui-btn.is-primary")).toBeFocused();
+  expect(
+    await page.evaluate(() => (window as any).__focus as string[]),
+  ).not.toContain("hidden");
+});
+
 test("Back leaves while it waits, and nothing opens afterwards", async ({
   page,
 }) => {
