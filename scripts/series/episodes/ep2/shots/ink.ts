@@ -175,7 +175,8 @@ const theEnd = {
   who: [
     {
       ...{ id: "pyranda", at: floor(4.35, 2.7) },
-      ...withBag({ ...poseIn(PYRANDA_LINES, 56), arms: both(FRONT.hangs) }),
+      // (Its bag is before its belly: from behind nothing of it is seen.)
+      ...{ ...poseIn(PYRANDA_LINES, 56), arms: both(FRONT.hangs) },
     },
     {
       ...{ id: "mossloth", at: floor(3.95, 1.86) },

@@ -145,15 +145,16 @@ const rages: Motion = {
  *  behind its lids, as it lands, it turns back to them.) */
 const LEAPS_UP = {
   ...{ from: { x: 4.82, y: 1.2, up: 0 }, lands: 0.34, high: 0.42 },
+  // (Near enough to the edge to lay its spoon down there.)
+  onto: { x: 3.76, y: 0.23, up: BENCH.tall },
   turns: 0.38,
 } as const;
-/** Behind the bag, whose rim hides its paw in there; and a step aside, behind
- *  the small cake: from there its paw reaches down onto it. */
-const BY_THE_BAG = { x: 3.4, y: 0.56, up: BENCH.tall } as const,
-  BEHIND_THE_CAKE = { x: 3.4, y: 0.39, up: BENCH.tall } as const;
+/** Behind the bag, whose rim hides its paw in there; then a step aside, to its
+ *  place by the small cake: from there its paw reaches down onto it. */
+const BY_THE_BAG = { x: BY_THE_CAKE.x, y: 0.56, up: BENCH.tall } as const;
 /** Seconds of 45: the spoon down · over to the bag, a paw in it, the nut out ·
  *  the bite · it chews · stars · from behind, with its paw, the nut goes onto
- *  the cake · a hop back to its place, and it is proud of it. */
+ *  the cake · it hops round to us where it stands, and is proud of it. */
 const EATS = {
   ...{ down: 0.54, lies: 0.62, goes: 0.6, there: 0.8 },
   ...{ dips: 0.74, in: 0.9, out: 0.95, aside: 1.12 },
@@ -179,28 +180,30 @@ const near = (bones: ArmPose["bones"]): ArmPose => arm("armR", bones),
   far = arm("armL", SIDE.farBehind);
 /** Its feet, at `t`: never through the cake, which it goes round. */
 function eatsAt(t: number): Place {
-  const { goes, there, hops, home } = EATS;
-  if (t < LEAPS_UP.lands) {
-    const k = clamp((t + 0.03) / LEAPS_UP.lands),
-      { from } = LEAPS_UP;
+  const { goes, there, out, aside, hops, home } = EATS,
+    { from, onto, lands } = LEAPS_UP;
+  if (t < lands) {
+    const k = clamp((t + 0.03) / lands);
     return {
-      x: mix(from.x, BY_THE_CAKE.x, k),
-      y: mix(from.y, BY_THE_CAKE.y, k),
-      up: mix(0, BY_THE_CAKE.up, k) + 4 * LEAPS_UP.high * k * (1 - k),
+      x: mix(from.x, onto.x, k),
+      y: mix(from.y, onto.y, k),
+      up: mix(0, onto.up, k) + 4 * LEAPS_UP.high * k * (1 - k),
     };
   }
-  const k = clamp(ease(t, goes, there) - clamp((t - hops) / (home - hops))),
-    { x, y } = t < there ? BY_THE_BAG : stepsAside(t);
+  if (t < there) {
+    const k = ease(t, goes, there);
+    return {
+      x: mix(onto.x, BY_THE_BAG.x, clamp(k * 1.7)),
+      y: mix(onto.y, BY_THE_BAG.y, clamp(k * 1.7 - 0.7)),
+      up: onto.up,
+    };
+  }
   return {
-    x: mix(BY_THE_CAKE.x, x, clamp(k * 1.7)),
-    y: mix(BY_THE_CAKE.y, y, clamp(k * 1.7 - 0.7)),
+    x: BY_THE_CAKE.x,
+    y: mix(BY_THE_BAG.y, BY_THE_CAKE.y, ease(t, out, aside)),
     up: BY_THE_CAKE.up + 0.1 * bump(t, hops, home),
   };
 }
-const stepsAside = (t: number) => ({
-  x: BY_THE_BAG.x,
-  y: mix(BY_THE_BAG.y, BEHIND_THE_CAKE.y, ease(t, EATS.out, EATS.aside)),
-});
 const eatsArms = (t: number) =>
   armsThrough(
     [

@@ -1,6 +1,7 @@
 /** After the slam: shots 38 to 43. */
 import { sittingLegsToUs } from "../../../engine/legs";
-import { both, FRONT, posesOf } from "../../../engine/arm-poses";
+import { both, posesOf } from "../../../engine/arm-poses";
+import { seated } from "../../../engine/acting";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
 import { poseIn } from "../cast/line-pose";
@@ -59,12 +60,15 @@ const oneStepAway: Actor = {
   ...{ arms: both(posesOf("mossloth").front.hangs), floured: STILL_DUSTED },
 };
 /** The blast threw Cindrake back to the flour sacks, on our side of the bench:
- *  there it sits, far behind, its eyes on its spoon, until that has fallen. */
+ *  there it sits as it landed in 37, its soles to us and its paws on the floor
+ *  beside them, its eyes on its spoon, until that has fallen. */
 export const BY_THE_SACKS = floor(-1.3, 3.35);
+const PAWS_DOWN = both({ upper: 40, fore: 24 });
 export const byTheSacks = (gaze: Actor["gaze"]): Actor => ({
   ...{ id: "cindrake", facing: "down", mood: "surprised", gaze },
   ...{ mouth: "small", at: BY_THE_SACKS, tail: TAILS.rests },
-  ...{ arms: both(FRONT.lap), legs: sittingLegsToUs(), sits: 1 },
+  ...{ arms: PAWS_DOWN, legs: sittingLegsToUs(), sits: 1 },
+  act: (s) => seated(s, "cindrake"),
 });
 /** Where it fell, white all over. */
 const inTheDrift = (gaze?: Actor["gaze"]): Actor => ({

@@ -21,6 +21,7 @@ import {
 import { bagStays } from "../../shots/bag-stays";
 import {
   ASKS_FROM,
+  BY_THE_CAKE,
   HOPS_DOWN,
   IS_PROUD_FROM,
   spoonLies,
@@ -80,9 +81,9 @@ const PATS = [1.3, 1.95] as const,
   /** From past the picture's left edge. */
   COMES_FROM = ASKS_FROM.y + 1;
 /** Down off the bench's end, feet first, and it looks at the box: oh. */
-/** First it takes its spoon along: down to it, and it has it. */
-const TAKES = { from: 0.74, has: 1 } as const,
-  DOWN_TO_IT = { upper: 24, fore: 8 },
+/** First it takes its spoon along: a hop to it, down, and it has it. */
+const TAKES = { hops: 0.4, there: 0.66, from: 0.74, has: 1 } as const,
+  DOWN_TO_IT = { upper: 20, fore: 4 },
   HANGS_FROM = {
     paw: { upper: 34, fore: 44 },
     spoon: { arm: "armL", turn: -150 },
@@ -110,10 +111,18 @@ const freeArms = (t: number) =>
     t,
   );
 function hopsDown(t: number): Partial<Actor> {
-  const { from, to } = HOPS_DOWN,
+  const { from: by, to } = HOPS_DOWN,
+    near = clamp((t - TAKES.hops) / (TAKES.there - TAKES.hops)),
+    from = {
+      x: mix(BY_THE_CAKE.x, by.x, near),
+      y: mix(BY_THE_CAKE.y, by.y, near),
+      up: by.up + 0.07 * Math.sin(near * Math.PI),
+    },
     k = clamp((t - HOP.from) / (HOP.lands - HOP.from)),
     gives =
-      bump(t, HOP.from - 0.2, HOP.from) + bump(t, HOP.lands, HOP.lands + 0.26),
+      bump(t, HOP.from - 0.2, HOP.from) +
+      bump(t, HOP.lands, HOP.lands + 0.26) +
+      0.6 * bump(t, TAKES.there, TAKES.there + 0.16),
     stoops =
       ease(t, TAKES.from, TAKES.has - 0.04) *
       (1 - ease(t, TAKES.has + 0.02, HOP.from - 0.04));
@@ -129,7 +138,7 @@ function hopsDown(t: number): Partial<Actor> {
     ...(t < NOTICES ? { mood: "happy", gaze: undefined, mouth: "own" } : {}),
     ...(t < HOP.sees ? {} : { mood: "surprised", gaze: "down-left" }),
     arms: freeArms(t),
-    ...(t > TAKES.has
+    ...(t >= TAKES.has
       ? {
           // (Up off the marble as it lay there.)
           spoon: {

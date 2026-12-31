@@ -8,8 +8,10 @@ import { poseIn } from "../cast/line-pose";
 import { STILL_DUSTED } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
+import { spoonLying } from "../cast/spoon-lying";
 import { withBag } from "../cast/with-bag";
 import type { Ready } from "../clips/clip";
+import type { InRoom } from "../kitchen/room";
 import { BARE_CAKE, BENCH, floor } from "../kitchen-map";
 import { AT_THE_END, boxAtTheEnd, seenAt, SHUT } from "./after-slam";
 import { bagStays } from "./bag-stays";
@@ -52,37 +54,41 @@ const mossloth: Actor = {
 /** It comes up the middle with its spoon; the bag with the scorched chestnut
  *  stands on the bench beside its shoulder. */
 export const COMES_UP = { x: 4.9, y: 1.5, up: 0 } as const;
-/** On the bench, beside the cake that gets the nut. */
+/** On the bench, its one place from the bite in 45 until it takes its spoon
+ *  along in 47: behind the cake that gets the nut and to its right, with a
+ *  strip of marble between its feet and the spoon. */
 export const BY_THE_CAKE = {
-  ...{ x: BARE_CAKE.x, y: BARE_CAKE.y - 0.33, up: BENCH.tall },
+  ...{ x: BARE_CAKE.x - 0.44, y: BARE_CAKE.y - 0.24, up: BENCH.tall },
 } as const;
 
 /** Voltkit asks from one step to the left, and Cindrake gets down off the
  *  bench's end beside it, at the picture's right edge. */
 export const ASKS_FROM = floor(4.4, 0.92),
   HOPS_DOWN = {
-    from: { x: 3.86, y: 0.1, up: BENCH.tall },
+    // (Behind the end of its spoon, which it takes along: marble between.)
+    from: { x: BY_THE_CAKE.x + 0.2, y: 0.07, up: BENCH.tall },
     to: floor(4.45, -0.08),
   } as const;
 
+const SPOON_BY_THE_CAKE = {
+  ...{ x: BARE_CAKE.x + 0.11, y: BARE_CAKE.y - 0.17, up: BENCH.tall },
+} as const;
 /** Its paw is busy with the nut: its spoon lies on the bench between the cake
  *  and its feet. */
 export const spoonLies = (
   { spoon }: Pick<Ready, "spoon">,
   /** Still so far from lying, 0 to 1: a paw has just let go of it. */
   falls = 0,
-) => ({
-  ...spoon(
-    {
-      ...{ x: BARE_CAKE.x + 0.17, y: BARE_CAKE.y - 0.17 + 0.1 * falls },
-      up: BENCH.tall + 0.03 + 0.12 * falls,
-    },
-    -90,
-    0.5 + 0.5 * falls,
-  ),
-  // (It lies on the bench, and its shadow with it.)
-  ...{ throws: undefined, shadow: [27, 4] as const },
-});
+): InRoom => {
+  const { x, y, up } = SPOON_BY_THE_CAKE;
+  return falls
+    ? spoon(
+        { x, y: y + 0.1 * falls, up: up + 0.04 + 0.12 * falls },
+        -90,
+        0.5 + 0.5 * falls,
+      )
+    : spoonLying(SPOON_BY_THE_CAKE, up, -1);
+};
 
 /** Nobody looks round: behind them so many dark lines are down the wall. */
 const firstLines =
@@ -127,12 +133,13 @@ export const BUTTER = [
   }),
   posed(47, {
     ...{ ...SHUT, covers: firstLines(1) },
-    // (Both whole, also when Cindrake is down on the floor.)
-    lens: seenAt(0.4, 5500, { feet: 1480, up: 0.8 }),
+    // (Both whole, also when Cindrake is down on the floor; and as much of the
+    //  marble between its feet and its spoon as in 46.)
+    lens: seenAt(0.4, 5500, { feet: 1480 }),
     things: (ready) => [...withTheNut(ready), spoonLies(ready)],
     who: [
       {
-        ...{ id: "cindrake", facing: "down", at: HOPS_DOWN.from },
+        ...{ id: "cindrake", facing: "down", at: BY_THE_CAKE },
         ...{ mood: "gentle", gaze: "left", mouth: "shut" },
         ...{ arms: both(FRONT.hip), tail: TAILS.rests },
       },
