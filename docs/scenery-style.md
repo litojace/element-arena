@@ -103,7 +103,7 @@ puffs again:
    `cloud()`, and list your own `CLOUDS`: across and down the picture, how
    wide, how many puffs, how flat. Each needs its own seed: no two alike.
 2. In the place's `air.py`, give the layer an `Air` with `sea=(shade, half
-   tone, light)`, `pen=0.0` and no haze, and name the layer in `UPRIGHT`
+tone, light)`, `pen=0.0` and no haze, and name the layer in `UPRIGHT`
    (clouds that stand facing us, so that the fog's brush reads no distance in
    them). A sea of cloud seen from above is not `UPRIGHT`.
 3. Render and paint, from `scripts/comic-blender`:
