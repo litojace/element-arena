@@ -1,9 +1,8 @@
 /** What is in the air throws a shadow of its own shape, right under it: turned
  *  as it turns, softer and paler the higher it is. The lamps hang over the
  *  bench, so it falls straight down: onto the bench's top, or the floor. */
-import { roundAll } from "../../../props/flying-shadow";
 import { clamp, mix } from "../../../engine/time";
-import { BENCH, BOX } from "../kitchen-map";
+import { BENCH } from "../kitchen-map";
 import { onTheFloor } from "./ground-under";
 import type { Lens, Place } from "./lens";
 import { onlyWhereSeen } from "./shadow-edges";
@@ -92,41 +91,4 @@ function fallsOn(
       ground + 0.002,
     ),
   };
-}
-
-/** A box about its middle: turned about its upright by `stands`, its lid toward
- *  us by `tilt`, then in the picture by `roll`, in degrees. */
-export function boxOutline({
-  stands,
-  tilt,
-  roll,
-}: Record<"stands" | "tilt" | "roll", number>): Off[] {
-  const [a, b, d] = [stands, tilt, roll].map((deg) => (deg * Math.PI) / 180),
-    half = {
-      x: (BOX.wide / 2) * CM,
-      up: (BOX.tall / 2) * CM,
-      y: (BOX.deep / 2) * CM,
-    };
-  const corners = [-1, 1].flatMap((i) =>
-    [-1, 1].flatMap((j) =>
-      [-1, 1].map((k): Off => {
-        const [x, up, y] = [i * half.x, j * half.up, k * half.y],
-          x1 = x * Math.cos(a) + y * Math.sin(a),
-          y1 = y * Math.cos(a) - x * Math.sin(a),
-          up2 = up * Math.cos(b) - y1 * Math.sin(b),
-          y2 = y1 * Math.cos(b) + up * Math.sin(b);
-        return [
-          x1 * Math.cos(d) + up2 * Math.sin(d),
-          up2 * Math.cos(d) - x1 * Math.sin(d),
-          y2,
-        ];
-      }),
-    ),
-  );
-  const low = Math.min(...corners.map(([, up]) => up));
-  return roundAll(corners.map(([x, , y]) => [x, y])).map(([x, y]) => [
-    x,
-    low,
-    y,
-  ]);
 }

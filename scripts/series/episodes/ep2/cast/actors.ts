@@ -104,7 +104,11 @@ export interface Actor
   arms?: readonly ArmPose[];
   spoon?: HeldSpoon;
   /** A chestnut on fire, on that arm's paw. */
-  fire?: Burning & { arm: ArmPart };
+  fire?: Burning & {
+    arm: ArmPart;
+    /** How much of that arm the fire leaves bare, 0 (its paw) to 1. */
+    bare?: number;
+  };
   /** Its bag of chestnuts, before its body: the arms it isn't told to bend are
    *  round it. */
   bag?: boolean;
@@ -330,18 +334,21 @@ export async function createActors(
   /** On its paw, wherever its body has taken that. */
   const fireOn = (
     p: Placed,
-    { arm, ...burns }: NonNullable<Actor["fire"]>,
+    { arm, bare, ...burns }: NonNullable<Actor["fire"]>,
     at: Place,
   ) => {
     const pose = p.arms?.find((it) => it.arm === arm);
     if (!pose) throw new Error(`${p.id}: no ${arm} to hold the fire`);
-    const { paw } = bendArm(studio, p, pose),
+    const { paw, from: shoulder } = bendArm(studio, p, pose),
       dots = SHEET.dense / CM,
       nut = { x: paw.x, y: paw.y - ON_THE_PAW * dots };
     keep(armAlone, () => {
-      layArm(studio, arms, p, pose, { only: "forearm" });
+      layArm(studio, arms, p, pose, { only: bare ? undefined : "forearm" });
     });
-    const heldBy = pawInFire(armAlone.canvas, nut, dots);
+    const heldBy = pawInFire(
+      ...([armAlone.canvas, nut, dots] as const),
+      bare ? { bare, shoulder } : undefined,
+    );
     return burningNut(
       at,
       { ...burns, heldBy },
