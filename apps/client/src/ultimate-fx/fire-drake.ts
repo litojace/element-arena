@@ -2,6 +2,8 @@ import { BandShape } from "../graphics-list/band-shape";
 import type { G } from "../fx-kits";
 import { smoothstep } from "../animation/fade-curves";
 import { FIRE } from "../fire/tones";
+import { drakeHead } from "./fire-drake-head";
+import { HIDE } from "./fire-drake-tones";
 import type { Pt } from "./solids";
 
 /**
@@ -39,12 +41,6 @@ const LINE = 3;
 const LAPS = 0.05;
 /** The most a length may turn (radians) before it is drawn as several. */
 const BEND = 0.25;
-/** Its own tones: darker than the fire it winds round, so it is seen there.
- * `far` is its flank in the shade, behind the column. */
-export const HIDE = {
-  ...{ line: 0x33060d, far: 0x5e0d1b, flank: 0x9a1526, back: 0xd23a35 },
-  ...{ belly: 0xffe2a0, horn: 0xfff0c8 },
-};
 /** How much slimmer it is right where it turns away (a share). */
 const TURNS_AWAY = 0.36;
 
@@ -283,9 +279,7 @@ export function fireDrake(
     }
   }
   if (head >= LONG && lies(last, last)) tailFlame(g, last, size, alpha);
-  // Far behind the column its horns would stick out past it, on no head.
-  if (all.length > 2 && mine(all[0]))
-    drakeHead(g, all[0], size, alpha, all[0].front > -0.6);
+  if (all.length > 2 && mine(all[0])) drakeHead(g, all[0], size, alpha);
 }
 
 /** A shape in its own measure: along its way, and up from it. */
@@ -315,143 +309,4 @@ function tailFlame(g: G, j: Joint, size: number, alpha: number) {
     if (grow) g.lineStyle(grow, color, alpha).strokePoints(out, true, true);
     g.fillStyle(color, alpha).fillPoints(out, true);
   }
-}
-
-/** Its head, seen from the side: nose along its way, its brow up. */
-const HEAD = {
-  mane: [
-    [-2, 12],
-    [-14, 19],
-    [-12, 11],
-    [-27, 12],
-    [-18, 5],
-    [-31, 0],
-    [-17, -3],
-    [-24, -11],
-    [-6, -9],
-  ],
-  maneHeart: [
-    [-4, 9],
-    [-13, 14],
-    [-11, 8],
-    [-21, 9],
-    [-14, 3],
-    [-23, 0],
-    [-13, -3],
-    [-6, -6],
-  ],
-  farHorn: [
-    [4, 12],
-    [0, 21],
-    [-9, 28],
-    [-20, 30],
-    [-11, 23],
-    [-6, 12],
-  ],
-  horn: [
-    [0, 11],
-    [-8, 19],
-    [-20, 23],
-    [-34, 21],
-    [-22, 16],
-    [-12, 7],
-  ],
-  jaw: [
-    [-8, -5],
-    [6, -4],
-    [15, -9],
-    [24, -10],
-    [23, -14],
-    [14, -17],
-    [2, -14],
-    [-7, -10],
-  ],
-  mouth: [
-    [2, -4],
-    [21, -2],
-    [17, -9],
-    [10, -10],
-  ],
-  skull: [
-    [-9, -8],
-    [-13, 0],
-    [-10, 9],
-    [-2, 14],
-    [7, 14],
-    [13, 8],
-    [20, 8],
-    [26, 10],
-    [31, 6],
-    [31, 0],
-    [26, -3],
-    [13, -2],
-    [4, -5],
-  ],
-  lit: [
-    [-9, 6],
-    [-2, 11],
-    [6, 11],
-    [12, 6],
-    [20, 5],
-    [26, 7],
-    [22, 3],
-    [11, 3],
-    [2, 7],
-  ],
-  brow: [
-    [1, 10],
-    [12, 6],
-    [13, 9],
-    [6, 14],
-    [0, 14],
-  ],
-} satisfies Record<string, Shape>;
-
-function drakeHead(
-  g: G,
-  j: Joint,
-  size: number,
-  alpha: number,
-  horned: boolean,
-) {
-  // `up` is always the sky's side.
-  const long = size * 1.3,
-    up = (j.nx >= 0 ? 1 : -1) * long,
-    at = (u: number, v: number) => ({
-      x: j.x + j.nx * u * long + j.ny * v * up,
-      y: j.y + j.ny * u * long - j.nx * v * up,
-    }),
-    shape = (pts: Shape, color: number) =>
-      g.fillStyle(color, alpha).fillPoints(
-        pts.map(([u, v]) => at(u, v)),
-        true,
-      ),
-    lined = (pts: Shape, color: number) => {
-      g.lineStyle(5, HIDE.line, alpha).strokePoints(
-        pts.map(([u, v]) => at(u, v)),
-        true,
-        true,
-      );
-      shape(pts, color);
-    },
-    round = (u: number, v: number, wide: number, color: number) => {
-      const { x, y } = at(u, v);
-      g.fillStyle(color, alpha).fillEllipse(x, y, wide * size, wide * size, 12);
-    };
-  if (horned) {
-    lined(HEAD.farHorn, FIRE.gold);
-    lined(HEAD.mane, FIRE.body);
-    shape(HEAD.maneHeart, FIRE.gold);
-  }
-  lined(HEAD.jaw, HIDE.flank);
-  shape(HEAD.mouth, FIRE.pale);
-  lined(HEAD.skull, HIDE.flank);
-  shape(HEAD.lit, HIDE.back);
-  if (horned) lined(HEAD.horn, HIDE.horn);
-  round(6, 5, 11, HIDE.line);
-  round(6.4, 5, 8.4, FIRE.pale);
-  round(7.6, 4.8, 4.4, HIDE.line);
-  // Its brow leans on its eye: fierce, and never a tooth.
-  shape(HEAD.brow, HIDE.line);
-  round(26, 5, 2.6, HIDE.line);
 }

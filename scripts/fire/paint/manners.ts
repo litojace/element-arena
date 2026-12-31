@@ -10,14 +10,7 @@ import {
   type Burns,
   type FireShape,
 } from "../../../apps/client/src/fire/shapes";
-import {
-  alone,
-  blown,
-  floor,
-  streaming,
-  stretch,
-  together,
-} from "./forms";
+import { alone, blown, floor, streaming, stretch, together } from "./forms";
 import type { Sculpture } from "../../boss-skills/paint/sculptor";
 
 /** Torn from cells that climb through it: lava and coals. */
@@ -188,8 +181,12 @@ float whirl(vec2 s,float W){
   bend=loops(vec2(a*1.1+9.,k*4.-uT*4.),vec2(64.,4.))-.5,
   // Each streak its own length: a tongue that thins out to a point.
   n=loops(vec2(a*.8+20.,r*2.+bend*1.2),vec2(64.,8.))*.62+loops(vec2(a*1.5+50.,r*5.+bend*2.2),vec2(64.,20.))*.38,
-  wound=pow(.5+.5*sin(TAU*(r*.5+bend*.22)),2.),
-  v=(1.-pow(abs(u),1.7))*.74+(n-.5)*1.5+.2-wound*.36*smoothstep(.15,.75,loops(vec2(a*.9+80.,k*4.-uT*4.+3.),vec2(64.,4.))+.25);
+  // Dark grooves between its turns, a wide one and a fine one, each fading in
+  // and out along its way.
+  wide=pow(.5+.5*sin(TAU*(r*.5+bend*.3)),3.),
+  fine=pow(.5+.5*sin(TAU*(r*1.5+bend*.7+.2)),3.),
+  there=smoothstep(.3,.62,loops(vec2(a*1.3+80.,k*4.-uT*4.+3.),vec2(64.,4.))),
+  v=(1.-pow(abs(u),1.7))*.62+(n-.5)*1.35+.2-wide*.52*(.45+.55*there)-fine*.3*(1.-.7*there);
  for(int i=0;i<6;i++){float f=float(i),side=mod(f,2.)*2.-1.,at=fract(f/6.+.09*side+uT)*${WOUND.lap}.;
   for(int l=-1;l<=1;l++){vec2 q=vec2(x,s.y)-vec2(side*W*.6,at+float(l)*${WOUND.lap}.);
    if(q.y<-10.||q.y>110.)continue;

@@ -37,7 +37,8 @@ function stoodPieces(draw: (scene: any) => void) {
       }),
     stand = fx.stand.bind(fx),
     over = fx.solid,
-    picture = fx.picture.bind(fx);
+    picture = fx.picture.bind(fx),
+    strip = fx.strip.bind(fx);
   vi.spyOn(fx, "stand").mockImplementation((y) => {
     begins(fx.standDepth(y));
     return stand(y);
@@ -46,13 +47,20 @@ function stoodPieces(draw: (scene: any) => void) {
     begins(Infinity);
     return over;
   });
-  // A picture lies at a depth of its own; what comes next is not on it.
-  vi.spyOn(fx, "picture").mockImplementation((place) => {
+  // A picture or a strip lies at a depth of its own; what comes next is not on
+  // it.
+  const onItsOwn = (at: number, place: () => void) => {
     const layer = pieces.at(-1)?.depth ?? 0;
-    begins(place.depth);
-    picture(place);
+    begins(at);
+    place();
     begins(layer);
-  });
+  };
+  vi.spyOn(fx, "picture").mockImplementation((place) =>
+    onItsOwn(place.depth, () => picture(place)),
+  );
+  vi.spyOn(fx, "strip").mockImplementation((place) =>
+    onItsOwn(place.depth, () => strip(place)),
+  );
   draw(scene);
   return pieces.map(({ depth, from }, i) => {
     const next = pieces[i + 1]?.from,

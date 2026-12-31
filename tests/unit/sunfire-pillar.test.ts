@@ -32,7 +32,7 @@ function wholePillar(reduced = false) {
     SUNFIRE_PILLAR.zone(graphics(), zone, i / frames, (i * 1000) / 60);
   }
   return {
-    tornadoes: vi.mocked(tornado.fireTornado).mock.calls.map(([, , t]) => t),
+    tornadoes: vi.mocked(tornado.fireTornado).mock.calls.map(([, , , t]) => t),
     drakes: vi
       .mocked(drake.fireDrake)
       .mock.calls.filter(([, , , half]) => half === "before")

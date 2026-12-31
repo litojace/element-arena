@@ -1,5 +1,4 @@
 import { smoothstep } from "../animation/fade-curves";
-import { flamesTogether } from "../fire/burning";
 import type { FireTones } from "../fire/tones";
 import { fireWound } from "../fire/wound";
 import type { Fx } from "../fx-engine";
@@ -9,7 +8,7 @@ import type { Pt } from "./solids";
 /**
  * A tornado of fire: a funnel that flares into its foot, narrow at its waist
  * and wide above, of the painted fire every skill burns with, wound up round
- * it (fire/wound.ts), and flames that lick up round its foot.
+ * it (fire/wound.ts).
  */
 export interface TornadoShape {
   /** Half its width at the waist, far up, and where it stands on the floor,
@@ -183,30 +182,8 @@ function crowdedWith(fx: Fx) {
   return crowd.crowded;
 }
 
-/** Flames that lick up round its foot where it stands, near side of it: where
- * (radians, a quarter is its front), and how wide and tall (shares of its
- * foot's half). */
-const FOOT_FLAMES = [
-  { a: 0.08, wide: 0.62, tall: 0.8 },
-  { a: 0.42, wide: 0.6, tall: 0.7 },
-  { a: 0.2, wide: 0.8, tall: 0.62 },
-  { a: 0.31, wide: 0.75, tall: 0.55 },
-];
-function footFlames(fx: Fx, f: Funnel, alpha: number) {
-  const { time, tones, seed, depth } = f.t,
-    half = f.half(0);
-  flamesTogether(
-    fx,
-    FOOT_FLAMES.map(({ a, wide, tall }, i) => ({
-      ...f.at(0, a * TAU, 0.86),
-      ...{ wide: wide * half, tall: tall * half, seed: seed + i * 3 },
-      ...{ time, tones, alpha, depth: depth + ON_FOOT },
-    })),
-    ON_FOOT / 2,
-  );
-}
-/** Over the funnel, under what winds round before it. */
-const ON_FOOT = 2e-9;
+/** Where it stands on the lava its foot melts into it, over this much (px). */
+const MELTS = 30;
 
 /** Draws it. What stands behind it is hidden: `depth` says who does. `behind`
  * and `before` are the layers under and over it. */
@@ -224,8 +201,8 @@ export function fireTornado(fx: Fx, behind: G, before: G, t: Tornado) {
     ...{ low: tip, high: f.high, time, seed, tones, alpha, depth },
     middle: (h) => f.middle(h),
     half: (h) => f.half(h),
+    melts: MELTS,
   });
-  if (tip <= 0 && t.pointed < 1) footFlames(fx, f, alpha * (1 - t.pointed));
   if (fx.lavish) stones(before, f, true, room, alone);
   t.winds?.draw(f, "before");
 }

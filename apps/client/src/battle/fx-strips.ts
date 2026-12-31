@@ -15,6 +15,8 @@ export interface StripPlace {
   corners: Float32Array;
   /** Where in the picture each corner is: shares of its width and height. */
   spots: Float32Array;
+  /** How strong it is at each pair, 0 to 1. */
+  strengths: Float32Array;
   alpha: number;
   depth: number;
 }
@@ -48,13 +50,17 @@ export class FxStrips {
     if (!this.scene.textures.exists(p.texture)) return;
     this.prepare(this.used + 1);
     const strip = this.pool[this.used++];
-    strip.setTexture(p.texture, p.frame).setAlpha(p.alpha).setVisible(true);
+    strip.setTexture(p.texture, p.frame).setAlpha(p.alpha);
     fill(strip.vertices, p.corners, p.pairs);
     fill(strip.uv, p.spots, p.pairs);
     ontoTexture(strip);
+    for (let i = 0; i < STRIP_PAIRS; i++)
+      strip.alphas[i * 2] = strip.alphas[i * 2 + 1] =
+        p.strengths[Math.min(i, p.pairs - 1)];
     // Its corners are given: Phaser must not work them out from its points.
     strip.dirty = false;
     if (strip.depth !== p.depth) strip.setDepth(p.depth);
+    strip.setVisible(true);
     this.area += areaOf(p);
   }
   end() {

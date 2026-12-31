@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
 import type { G } from "../../apps/client/src/fx-kits";
 import {
-  HIDE,
   fireDrake,
   windingUp,
 } from "../../apps/client/src/ultimate-fx/fire-drake";
+import { HIDE } from "../../apps/client/src/ultimate-fx/fire-drake-tones";
 
 type Pt = { x: number; y: number };
 const PATH = windingUp({

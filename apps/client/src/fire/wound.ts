@@ -14,6 +14,8 @@ export interface Wound {
   /** Its middle and half its width at a height. */
   middle: (h: number) => Pt;
   half: (h: number) => number;
+  /** Over so much from its foot (px) it comes to its full strength. */
+  melts: number;
   /** ms; 0 for still fire. */
   time: number;
   /** Which one it is: where in the loop it began. */
@@ -35,7 +37,8 @@ const tallAt = (half: number) =>
   WOUND.lap * Math.sqrt(Math.max(LEAST_TALL, half / WOUND.half));
 
 const corners = stripNumbers(),
-  spots = stripNumbers();
+  spots = stripNumbers(),
+  strengths = new Float32Array(STRIP_PAIRS);
 
 export function fireWound(fx: Fx, w: Wound) {
   const beats = (w.time / 1000) * RATE + (w.seed % BEATS),
@@ -54,8 +57,9 @@ export function fireWound(fx: Fx, w: Wound) {
   const put = (h: number, up: number) => {
     const { x, y } = w.middle(h),
       half = w.half(h),
-      i = pairs++ * 4,
+      i = pairs * 4,
       from = (ay - up * WOUND.lap * density) / down;
+    strengths[pairs++] = Math.min(1, (h - w.low) / w.melts);
     corners[i] = x + left * half;
     corners[i + 1] = corners[i + 3] = y;
     corners[i + 2] = x + right * half;
@@ -80,7 +84,7 @@ export function fireWound(fx: Fx, w: Wound) {
     put(from + step, (lap = next - 1));
   }
   fx.strip({
-    ...{ texture, frame: name, pairs, corners, spots },
+    ...{ texture, frame: name, pairs, corners, spots, strengths },
     ...{ alpha: w.alpha, depth: w.depth },
   });
 }

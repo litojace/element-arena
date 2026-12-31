@@ -129,29 +129,45 @@ const COILS = { apart: 172, off: 12, least: 0.58, tilt: 0.17 };
 const CLIMB = 440;
 /** Its size where the radius is 90. */
 const DRAKE = 1.32;
+/** Its head flies this much further out than its coils (shares of its size),
+ * and its neck hangs so much below its head on its way round the back, so it
+ * is seen to come round from there; back to the coil's own way over this much of the climb. */
+const NECK = { out: 34, hangs: 26, over: 0.17 };
+/** How much faster its head goes behind the funnel than before it, where it
+ * takes its time (below 1, or it would turn back). */
+const HURRIES = 0.72;
+/** How far up its head is when it has climbed `h` px at an even pace. */
+const hurried = (h: number) =>
+  h + ((HURRIES * COILS.apart) / TAU) * (Math.cos((h / COILS.apart) * TAU) - 1);
 /** What is seen of the tornado, for the drake to climb: from, to (px). */
 const SEEN = { least: 210, most: 400, under: 70, still: 270 };
 
 /** As much of the funnel's half as is solid whatever its ragged edge does, and
  * how much higher than its place the far side of a coil is seen (px). */
 const COVERS = { solid: 0.8, up: 30 };
-/** Up round `f`, as wide as it is there: it leans and lags with it. */
+/** Up round `f`, as wide as it is there: it leans and lags with it. `head` is
+ * how far up its head is (a share of the climb). */
 const roundFunnel =
-  (f: Funnel, r: number, size: number): DrakePath =>
+  (f: Funnel, r: number, size: number, head: number): DrakePath =>
   (k) => {
     const h = k * CLIMB,
       a = (h / COILS.apart) * TAU,
       { x, y } = f.middle(Math.max(0, h)),
-      round = Math.max(f.half(h) * 1.08 + COILS.off * size, r * COILS.least);
+      neck = smoothstep(head - NECK.over, head, k),
+      round =
+        Math.max(f.half(h) * 1.08 + COILS.off * size, r * COILS.least) +
+        neck * NECK.out * size,
+      behind = 1 - smoothstep(-0.3, 0.5, Math.sin(a)),
+      hangs = Math.sin(neck ** 2 * Math.PI) * NECK.hangs * size * behind;
     return {
       x: x + Math.cos(a) * round,
-      y: y - Math.min(0, h) + Math.sin(a) * round * COILS.tilt,
+      y: y - Math.min(0, h) + Math.sin(a) * round * COILS.tilt + hangs,
       front: Math.sin(a),
       covered:
         Math.sin(a) < 0 &&
         (f.t.alpha ?? 1) >= 1 &&
         Math.abs(Math.cos(a)) * round <
-          COVERS.solid * Math.min(f.half(h), f.half(h + COVERS.up)),
+          COVERS.solid * Math.min(f.half(h - hangs), f.half(h + COVERS.up)),
     };
   };
 
@@ -187,15 +203,14 @@ export function sunfireTornado(
     depth: fx.standDepth(stands) - 1e-8,
     winds: drake && {
       there: drake.seen,
-      draw: (f, side) =>
+      draw: (f, side) => {
+        const head = hurried(drake.climbed * seen) / CLIMB;
         fireDrake(
-          ...([
-            side === "before" ? before : behind,
-            roundFunnel(f, r, size),
-          ] as const),
-          ...([(drake.climbed * seen) / CLIMB, side, size] as const),
-          ...([drake.seen, !fx.lavish] as const),
-        ),
+          side === "before" ? before : behind,
+          roundFunnel(f, r, size, head),
+          ...([head, side, size, drake.seen, !fx.lavish] as const),
+        );
+      },
     },
   });
 }
