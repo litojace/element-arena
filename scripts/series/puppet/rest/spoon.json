@@ -1,0 +1,83 @@
+{
+  "about": "Cindrake's wooden spoon, in cm (100 a champion's height), as episodes/ep2/cast/spoon.ts draws it: its grip at 0, along to its bowl",
+  "handle": [
+    { "at": -3.6, "up": 0, "half": 1.7 },
+    { "at": 17.5, "up": 0, "half": 1.5 },
+    { "at": 20, "up": -0.5, "half": 1 },
+    { "at": 23, "up": -1.2, "half": 0.3 }
+  ],
+  "neck": 17.5,
+  "tip": 40,
+  "knob": { "middle": -4.475, "long": 1.5, "half": 2.4 },
+  "bowl": "M0 -40C5.6 -40 7.4 -34 6.6 -28.5C5.9 -23 2.6 -19 0 -17.5",
+  "hollow": "M0 -37.5C3.9 -37.5 5 -33 4.5 -29C4 -25 1.8 -22.4 0 -21.4",
+  "deep": 4,
+  "why_deep": "The film turns its bowl edge-on to 0.3 of its width (cast/spoon-turned.ts, EDGE): 0.3 of 13.6 is 4. Its rim is level with the handle's middle line.",
+  "wall": 1,
+  "tried": [2.4, 3, 4, 5, 6],
+  "middle": 17.5,
+  "table": { "top": 24, "slab": 9, "ends": 400, "back": 0, "front": 150 },
+  "champion": 85,
+  "shots": [
+    {
+      "shot": "45",
+      "second": 113.1,
+      "on": "table",
+      "x": 395,
+      "y": 39,
+      "bowl": "left",
+      "lens": {
+        "x": 1500,
+        "y": 195,
+        "up": 220,
+        "focal": 8403.333,
+        "middle": [-672.934, -403.425]
+      }
+    },
+    {
+      "shot": "46",
+      "second": 116.333,
+      "on": "table",
+      "x": 395,
+      "y": 39,
+      "bowl": "left",
+      "lens": {
+        "x": 1500,
+        "y": 195,
+        "up": 220,
+        "focal": 5073.944,
+        "middle": [-415.05, 323.868]
+      }
+    },
+    {
+      "shot": "47",
+      "second": 117.533,
+      "on": "table",
+      "x": 395,
+      "y": 39,
+      "bowl": "left",
+      "lens": {
+        "x": 1500,
+        "y": 195,
+        "up": 220,
+        "focal": 5000,
+        "middle": [-401.132, 332.264]
+      }
+    },
+    {
+      "shot": "43",
+      "second": 105.067,
+      "on": "floor",
+      "x": 462,
+      "y": 104,
+      "bowl": "right",
+      "lens": {
+        "x": 1500,
+        "y": 195,
+        "up": 220,
+        "focal": 3000,
+        "middle": [412.642, 677.358]
+      }
+    }
+  ]
+}
