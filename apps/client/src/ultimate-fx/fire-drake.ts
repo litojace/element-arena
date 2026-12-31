@@ -35,11 +35,13 @@ const LONG = 0.62;
 const JOINTS = 46;
 /** The line round it. */
 const LINE = 3;
+/** One stripe of its hide goes this far under the next (of half its width). */
+const LAPS = 0.05;
 /** The most a length may turn (radians) before it is drawn as several. */
 const BEND = 0.25;
 /** Its own tones: darker than the fire it winds round, so it is seen there.
  * `far` is its flank in the shade, behind the column. */
-const HIDE = {
+export const HIDE = {
   ...{ line: 0x33060d, far: 0x5e0d1b, flank: 0x9a1526, back: 0xd23a35 },
   ...{ belly: 0xffe2a0, horn: 0xfff0c8 },
 };
@@ -160,25 +162,37 @@ export function fireDrake(
   }
   // It winds one way only, so one side is its back all along: the upper one
   // in front of the column. Behind it only its dark flank shows.
-  const strip = (
-    color: number,
-    from: number,
-    to: number,
-    /** How much of its width it has at a joint. */
-    wide: (j: Joint) => number = () => 1,
-  ) => {
-    g.fillStyle(color, alpha);
-    for (const piece of pieces) {
-      stripe.begin();
-      for (const j of piece) {
-        const mid = (from + to) / 2,
-          span = ((from - to) / 2) * wide(j),
-          p = side(j, j.half * (mid + span)),
-          q = side(j, j.half * (mid - span));
-        stripe.add(p.x, p.y, q.x, q.y);
+  /** Its hide in stripes from its back (1) down to its belly (-1), side by
+   * side: none lies under another, or it would be painted twice. Each is
+   * `turned` as wide as it says, its flank all the rest. */
+  const hide = (stripes: readonly (readonly [number, number, number])[]) => {
+    const strip = (
+      color: number,
+      from: (j: Joint) => number,
+      to: (j: Joint) => number,
+    ) => {
+      g.fillStyle(color, alpha);
+      for (const piece of pieces) {
+        stripe.begin();
+        for (const j of piece) {
+          const p = side(j, j.half * from(j)),
+            q = side(j, j.half * to(j));
+          stripe.add(p.x, p.y, q.x, q.y);
+        }
+        stripe.fill(g);
       }
-      stripe.fill(g);
+    };
+    let upper = (_: Joint) => 1;
+    for (const [color, from, to] of stripes) {
+      const mid = (from + to) / 2,
+        span = (from - to) / 2,
+        top = (j: Joint) => mid + span * turned(j),
+        foot = (j: Joint) => mid - span * turned(j);
+      strip(HIDE.flank, upper, (j) => top(j) - LAPS);
+      strip(color, top, foot);
+      upper = (j) => foot(j) + LAPS;
     }
+    strip(HIDE.flank, upper, () => -1);
   };
   // One flank all the way round. What only one half shows (the shade behind;
   // the mane, the lit back, belly and plates in front) dies away to nothing at
@@ -251,11 +265,12 @@ export function fireDrake(
       });
       stripe.fill(g);
     }
-  strip(HIDE.flank, 1, -1);
-  if (half === "behind") strip(HIDE.far, 1, -1, turned);
+  if (half === "behind") hide([[HIDE.far, 1, -1]]);
   if (half === "before") {
-    strip(HIDE.back, 0.86, 0.2, turned);
-    strip(HIDE.belly, -0.42, -0.94, turned);
+    hide([
+      [HIDE.back, 0.86, 0.2],
+      [HIDE.belly, -0.42, -0.94],
+    ]);
     // Plates across its belly and back.
     for (let i = 2; i < all.length && !plain; i += 2) {
       const j = all[i],

@@ -28,7 +28,7 @@ export interface TornadoShape {
 }
 /** Sunfire Pillar's: broad and heavy. */
 export const HEAVY: TornadoShape = {
-  ...{ waist: 0.32, crown: 1.15, foot: 0.56, waistAt: 70, crownAt: 430 },
+  ...{ waist: 0.32, crown: 1.05, foot: 0.56, waistAt: 70, crownAt: 430 },
   ...{ bands: 2, spin: 1.25 },
 };
 
@@ -134,7 +134,7 @@ const strip = new BandShape();
 
 /** The tongues along its sides: how many to a turn of the streaks, how fast they
  * climb (a second), and the points each is drawn with, full and plain. */
-const TONGUES = { many: 1.45, climb: 2.6, points: 11, plain: 7 };
+const TONGUES = { many: 1.45, climb: 2.6, points: 9, plain: 6 };
 /** A tone of the funnel: how far from its middle it reaches (a share of its
  * half), how much further its tongues lick, and how high up it is gone (px). */
 interface Heat {
@@ -396,7 +396,7 @@ function stones(
 /** How crowded it is with tornadoes, 0 to 1, by the scene's effects. */
 const crowds = new WeakMap<Fx, { at: number; now: number; crowded: number }>();
 /** How much slimmer each is in a crowd (a share of its width). */
-const SLIMMER = 0.12;
+const SLIMMER = 0.2;
 /** How long one takes to make room for another (s). */
 const MAKES_ROOM = 0.25;
 /**
@@ -440,7 +440,8 @@ export function fireTornado(fx: Fx, g: G, t: Tornado) {
   if (alpha <= 0.01 || f.high - Math.max(0, tip) < 20) return;
   const turned = (time / 1000) * shape.spin,
     room = alpha * (1 - (t.winds?.there ?? 0)),
-    streaks = (thick: number, apart: number, its: Tone[]) => {
+    streaks = (thick: number, apart: number, its: Tone[], seen = alpha) => {
+      if (seen <= 0) return;
       for (let i = 0; i < shape.bands; i++) {
         // It climbs: what was here is higher a moment later.
         const phase = (i + apart) / shape.bands - turned,
@@ -449,14 +450,15 @@ export function fireTornado(fx: Fx, g: G, t: Tornado) {
             phase0: i * 11,
             thick: thick * (1 - STREAKS.uneven * (i % 2)),
           };
-        paintBand(g, f, band, true, alpha, its);
+        paintBand(g, f, band, true, seen, its);
       }
     };
   if (fx.lavish) stones(g, f, false, room, alone);
   t.winds?.draw(f, "behind");
   body(g, f, tones, alpha, fx.lavish);
   streaks(STREAKS.dark, 0, darkTones(tones));
-  if (fx.lavish) streaks(STREAKS.light, STREAKS.apart, lightTones(tones));
+  if (fx.lavish)
+    streaks(STREAKS.light, STREAKS.apart, lightTones(tones), alpha * alone);
   if (fx.lavish) stones(g, f, true, room, alone);
   t.winds?.draw(f, "before");
 }

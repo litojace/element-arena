@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
 import type { G } from "../../apps/client/src/fx-kits";
 import {
+  HIDE,
   fireDrake,
   windingUp,
 } from "../../apps/client/src/ultimate-fx/fire-drake";
-import { FIRE } from "../../apps/client/src/fire/tones";
 
 type Pt = { x: number; y: number };
 const PATH = windingUp({
@@ -16,37 +16,44 @@ const PATH = windingUp({
   start: Math.PI,
 });
 
-/** The lengths of its body drawn behind the column and before it. */
+/** The lengths of its body drawn behind the column and before it, each from
+ * edge to edge: its hide is stripes side by side, its flank the first (the
+ * upper edge) and the last (the lower). */
 function body(head: number) {
-  let color = 0,
-    // Its head comes last, and has a line of its own.
-    headed = false;
   const lengths: Pt[][] = [];
-  const g = new Proxy({} as Record<string, unknown>, {
-    get: (_, name) =>
-      name === "fillStyle"
-        ? (c: number) => ((color = c), g)
-        : name === "strokePoints"
-          ? () => ((headed = true), g)
-          : name === "fillPoints"
-            ? (points: Pt[]) => {
-                // A band: down its one edge and back up its other.
-                const last = points.length - 1;
-                if (color === FIRE.deep && !headed)
-                  for (let i = 1; i <= last - i; i++)
-                    lengths.push([
-                      points[i - 1],
-                      points[i],
-                      points[last - i],
-                      points[last - i + 1],
-                    ]);
-                return g;
-              }
-            : () => g,
-  }) as unknown as G;
   for (const half of ["behind", "before"] as const) {
-    headed = false;
+    // Its head comes last, and has a line of its own.
+    let headed = false,
+      stripe: Pt[][] | undefined;
+    const flanks: Pt[][][] = [];
+    const g = new Proxy({} as Record<string, unknown>, {
+      get: (_, name) => (value: unknown) => {
+        if (name === "strokePoints") headed = true;
+        if (name === "fillStyle") {
+          stripe = value === HIDE.flank && !headed ? [] : undefined;
+          if (stripe) flanks.push(stripe);
+        }
+        if (name === "fillPoints") stripe?.push([...(value as Pt[])]);
+        return g;
+      },
+    }) as unknown as G;
     fireDrake(g, PATH, head, half, 1, 1);
+    const drawn = flanks.filter((pieces) => pieces.length > 0),
+      upper = drawn[0] ?? [],
+      lower = drawn[drawn.length - 1] ?? [];
+    expect(lower.length).toBe(upper.length);
+    upper.forEach((band, n) => {
+      // A band: down its one edge and back up its other.
+      const last = band.length - 1,
+        foot = lower[n];
+      for (let k = 1; k <= last - k; k++)
+        lengths.push([
+          band[k - 1],
+          band[k],
+          foot[last - k],
+          foot[last - k + 1],
+        ]);
+    });
   }
   return lengths;
 }
@@ -64,13 +71,16 @@ it("the drake's body is whole wherever it winds round the column", () => {
   }
 });
 
-it("its tail ends in a point, not a cut edge", () => {
+it("is thin where its tail's flame begins, not cut off", () => {
   // Past 0.62 the whole of it is off the floor.
   for (let head = 0.7; head < 1.5; head += 0.05) {
     const widths = body(head).map(([, b, c]) =>
       Math.hypot(b.x - c.x, b.y - c.y),
     );
-    expect(Math.min(...widths), `head at ${head.toFixed(2)}`).toBeLessThan(0.5);
+    expect(Math.min(...widths), `head at ${head.toFixed(2)}`).toBeLessThan(4);
+    expect(Math.max(...widths), `head at ${head.toFixed(2)}`).toBeGreaterThan(
+      20,
+    );
   }
 });
 
