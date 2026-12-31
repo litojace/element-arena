@@ -1,5 +1,6 @@
 /** Episode 2's music since the library: its cues, and what stays our own.
  *  Seconds of the film. Why each is where it is: docs/series/music-library.md. */
+import { semitones } from "../../../sound/dsp";
 import type { LibraryCue } from "../../../sound/library";
 
 export const LIBRARY_CUES: readonly LibraryCue[] = [
@@ -65,30 +66,60 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
   },
 ];
 
+/** How the dread plays here: three half steps down (the theme is in G minor,
+ *  the series' tune in E minor), and without the lows, which pluck every
+ *  second, like a clock. */
+const DREAD = { theme: "dread", tuned: -3, above: 480 } as const;
 /** Under the ink tune, from its first note on: one high violin, out of nothing.
  *  It holds C while the tune's four notes pass, and falls to B by itself when
- *  the third lamp has taken the tune. The last lamp dips twice, and it with
- *  it: then nothing. (Three half steps down: the theme is in G minor, the
- *  tune in E minor. Without the lows: they pluck every second, like a clock.) */
+ *  the third lamp has taken the tune. Each lamp that goes takes some of it; the
+ *  last one dips twice, and it with it: then nothing. */
 export const dreadUnder = (inkStarts: number): LibraryCue => ({
-  ...{ theme: "dread", from: inkStarts, to: inkStarts + 5.9, starts: 16 },
-  ...{ tuned: -3, above: 480, levels: [[0, 4.2]] },
+  ...{ ...DREAD, from: inkStarts, to: inkStarts + 5.9, starts: 16 },
+  levels: [[0, 4.2]],
   swells: [
     [0, 0],
     [1.6, 1],
-    [5.25, 1],
-    [5.45, 0.35],
-    [5.65, 0.8],
+    [3.62, 1],
+    [4.02, 0.8],
+    [4.27, 0.8],
+    [4.67, 0.62],
+    [5.25, 0.5],
+    [5.45, 0.18],
+    [5.65, 0.4],
     [5.9, 0],
   ],
 });
+
+/** Where in the theme its violin falls a half step, and then swells by itself
+ *  to its loudest. */
+const FALLS_AT = 36.2,
+  FULLEST_AT = 37.62;
+/** Under the eye: from the last lamp on, almost nothing; it falls as the eye
+ *  opens and swells until the picture freezes, `cut`. There it is on B, from
+ *  which the signature's E is one step home. */
+export const dreadUnderEye = (cut: number): LibraryCue => {
+  const speed = semitones(DREAD.tuned),
+    lasts = 2.25;
+  return {
+    ...{ ...DREAD, from: cut - lasts, to: cut },
+    ...{ starts: FULLEST_AT - lasts * speed, levels: [[0, 4.2]] },
+    swells: [
+      [0, 0],
+      [0.5, 0.25],
+      [lasts - 0.1, 1],
+    ],
+  };
+};
+/** When its fall comes, in the film's seconds. */
+export const eyeFallAt = (cut: number) =>
+  cut - (FULLEST_AT - FALLS_AT) / semitones(DREAD.tuned);
 
 /** Our own pieces that still play, and how much louder than in draft 1 (dB). */
 export const OWN_PIECES: Readonly<Record<string, number>> = {
   "slow-fall": 0,
   "ink-tune": 4.2,
   "box-tune": 5,
-  suspense: 0,
   "tune-ends": 0,
 };
 /** Effects that say again what the music says, or fall on one another: how
