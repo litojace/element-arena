@@ -39,7 +39,15 @@ time on this branch, +28% included, came from a method that was off by up to
 
 Checks at the budget: unit and integration 23,598 passed, 1 skipped;
 battle-performance and graphics-quality 7 of 7 (light off, the default);
-match-nothing-loads with light on 13 of 13. effect-budget: 4 of 5 the first
-time; "four heavy kits" said a fighter had not cast every move. It then passed
-in all 13 repeats of the free-for-all tests, and in 8 on the code before the
-budget. Cause not found. The rest of the visual suite was not run.
+match-nothing-loads with light on 13 of 13. effect-budget with light on
+(`EFFECT_BUDGET_LIGHT=1`, one worker, all 18): 5 of 5. With light off, two
+workers: 4 of 5 the first time; "four heavy kits" said a fighter had not cast
+every move. It then passed in all 13 repeats of the free-for-all tests, and in
+8 on the code before the budget, all with light off. Cause not found; no light
+was drawn when it failed. The rest of the visual suite was not run.
+
+Before the PR, once the coordinator writes that #2130 is in 2.0: merge
+claude/game-2-0; move this folder's pictures to a side branch and the frame
+times (with the line on the older numbers) to `scripts/skill-light/README.md`;
+light off by default; name the effect-budget failure in the PR; wait for its 30
+shards. Bosses only after the owner has answered on the 18.
