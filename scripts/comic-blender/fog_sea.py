@@ -11,8 +11,8 @@ F = np.float32
 SIDE = 4096                       # the map's pixels
 HEAPS = ((4.2, 700, 0.55), (2.0, 3200, 0.42), (1.0, 12000, 0.24), (0.5, 30000, 0.12))  # how wide, how many, how tall
 UP, DOWN = 1.35, 0.35             # above and under its level, in cloud lengths
-OPEN = fog.Room(long=1.05, grow=0.35, tall=0.95)
-BANDS = ((26, 36, 700), (36, 52, 700), (52, 80, 640), (80, 140, 560), (140, 340, 480), (340, 900, 460))  # from, to, voxels across
+OPEN = fog.Room(long=0.92, grow=0.35, tall=0.70)
+BANDS = ((13, 24, 560), (24, 36, 640), (36, 52, 700), (52, 80, 640), (80, 140, 560), (140, 340, 480), (340, 900, 460))  # from, to, voxels across
 
 
 def domes(n, px, seed, where, heaps=HEAPS):
@@ -40,10 +40,10 @@ def heights(seed, calm, reach):
     return cv2.GaussianBlur(swell + domes(n, px, seed, where) * (0.35 + 0.65 * where), (0, 0), 0.02 * px)
 
 
-def lay(camera, seed=700, calm=0.43, room=OPEN, bands=BANDS, soft=0.21, much=0.85):
+def lay(camera, seed=700, calm=0.38, room=OPEN, bands=BANDS, soft=0.20, much=0.85, vapor=fog.Vapor()):
     """`calm`: how much of it lies quiet, 0.3 little, 0.6 most."""
     image = fog.picture("sea", heights(seed, calm, room.reach))
     for i, (y0, y1, across) in enumerate(bands):
         half = 0.52 * 3600 / camera.focal * y1
         box = (-half, y0, -DOWN * room.length(y0), half, y1, UP * room.length(y1))
-        fog.stand(f"sea-{i}", image, room, box, across, soft, much)
+        fog.stand(f"sea-{i}", image, room, box, across, soft, much, vapor)

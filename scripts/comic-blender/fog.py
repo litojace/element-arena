@@ -5,6 +5,23 @@ A cloud is a map of how high it stands, bulging all over in rounds of a few
 sizes and frayed by a little noise. `Room` says how the map lies in the world.
 Render.py renders the fog by itself, whatever stands before it cut out, and
 fog_brush.py paints it.
+
+How to use it, for a sea of cloud:
+  1. In the layer's build(): fog_sea.lay(camera), then the hour's own light
+     (hour.light()). The sun may come from anywhere, also from behind.
+  2. Render with `render.py ... --clouds fog`: it leaves <layer>-fog.npy beside
+     the layer's other files, and paint_scene.py finds it there.
+  3. Colors come from the layer's Air: `sea` (shade, body, light), `haze` and
+     `near`, `far`, `most` for how soon the distance swallows it. SHINE in the
+     place's air.py adds a low light on the tops; UPRIGHT names a layer whose
+     fog stands facing us (no distance in it).
+  4. Options of fog_sea.lay, each with a default: `seed` another sea, `calm`
+     how much lies quiet, `room` how large and how tall the clouds are, `bands`
+     from where to where and how fine, `soft` how wide the edges, `much` how
+     strongly they bulge, `vapor` how thick the fog is and how far light shines
+     on through it (more `forward` for a sun behind the cloud).
+For any other cloud, draw its map of heights and give it to fog.stand
+(heights_edge/whirl.py).
 """
 from dataclasses import dataclass
 
@@ -13,10 +30,10 @@ import bpy
 import numpy as np
 
 F = np.float32
-FRAY = ((1.2, 0.35, 1.0), (7.0, 0.16, 2.0))  # how fine, how much, how many octaves
+FRAY = ((1.2, 0.35, 1.0), (7.0, 0.22, 2.0))  # how fine, how much, how many octaves
 BULGES = ((1.1, 0.85), (2.4, 0.48), (5.5, 0.20))
-THICK, FORWARD, BOUNCES = 45.0, 0.45, 6
-QUIET = 0.34  # what a flat stretch keeps of the bulges
+BOUNCES = 6
+QUIET = 0.55  # what a flat stretch keeps of the bulges
 MADE = "fog"  # the collection they stand in
 
 
@@ -35,6 +52,15 @@ class Room:
 
     def along(self, y):
         return y ** (1 - self.grow) / (1 - self.grow) / self.long
+
+
+@dataclass(frozen=True)
+class Vapor:
+    """What the fog is: how thick, how far light goes on through it the way
+    it came (0 all ways alike, 0.8 a bright rim toward the sun), its color."""
+    thick: float = 45.0
+    forward: float = 0.45
+    color: tuple = (0.985, 0.985, 0.985)
 
 
 class Sums:
@@ -97,7 +123,7 @@ def bulged(f, at):
     return out
 
 
-def body(image, room, box, across, soft, much):
+def body(image, room, box, across, soft, much, vapor=Vapor()):
     """The volume inside `box` (x0, y0, z0, x1, y1, z1), `across` voxels wide;
     it thins out over `soft` cloud lengths and bulges `much`."""
     g = bpy.data.node_groups.new("fog", "GeometryNodeTree")
@@ -132,24 +158,25 @@ def body(image, room, box, across, soft, much):
         cube.inputs["Resolution " + side].default_value = max(24, round((box[3 + i] - box[i]) / step * finer))
     made = f.node("GeometryNodeSetMaterial")
     f.put(made.inputs[0], cube.outputs[0])
-    made.inputs["Material"].default_value = stuff()
+    made.inputs["Material"].default_value = stuff(vapor)
     f.put(f.node("NodeGroupOutput").inputs[0], made.outputs[0])
     return g
 
 
-def stuff():
-    m = bpy.data.materials.get(MADE)
+def stuff(vapor):
+    name = f"{MADE}-{vapor}"[:60]
+    m = bpy.data.materials.get(name)
     if m:
         return m
-    m = bpy.data.materials.new(MADE)
+    m = bpy.data.materials.new(name)
     m.use_nodes = True
     m.node_tree.nodes.clear()
     f = Sums(m.node_tree)
     v = f.node("ShaderNodeVolumePrincipled")
-    v.inputs["Color"].default_value = (0.985, 0.985, 0.985, 1)
+    v.inputs["Color"].default_value = (*vapor.color, 1)
     v.inputs["Density Attribute"].default_value = ""
-    v.inputs["Anisotropy"].default_value = FORWARD
-    f.put(v.inputs["Density"], f.sum("MULTIPLY", f.node("ShaderNodeAttribute", attribute_name="density").outputs["Fac"], THICK))
+    v.inputs["Anisotropy"].default_value = vapor.forward
+    f.put(v.inputs["Density"], f.sum("MULTIPLY", f.node("ShaderNodeAttribute", attribute_name="density").outputs["Fac"], vapor.thick))
     f.put(f.node("ShaderNodeOutputMaterial").inputs["Volume"], v.outputs[0])
     return m
 
@@ -163,7 +190,8 @@ def stand(name, *args):
         bpy.context.scene.collection.children.link(home)
     o = bpy.data.objects.new(name, bpy.data.meshes.new(name))
     home.objects.link(o)
-    o.modifiers.new(MADE, "NODES").node_group = body(*args)
+    m = o.modifiers.new(MADE, "NODES")
+    m.node_group, m.show_render, m.show_viewport = body(*args), False, False  # nothing to work out before its own render
     return o
 
 
@@ -174,6 +202,8 @@ def alone():
     if not home:
         return False
     home.hide_render = False
+    for o in home.objects:
+        o.modifiers[MADE].show_render = True
     for o in bpy.context.scene.objects:
         o.is_holdout = o.name not in home.objects
     c = bpy.context.scene.cycles
