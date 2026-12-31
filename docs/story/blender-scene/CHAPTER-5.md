@@ -25,3 +25,15 @@ picture's units, 3600 by 900. The eye line is row 504 unless said.
 
 What is only light (glares, rainbows, lanes, shines, the haze, the lamps' glow)
 stays the game's own. Its stone, glass and pillars are `glass_town/`'s.
+
+## What was looked at
+
+- Every moment of the built places in Spanish at 667x375, and in English 24
+  views beside today's at 844x390, 21 at 852x393 and at 1280x720. The whole
+  chapter's sheet: `ch5-toan-chuong.jpg`.
+- Mended on the way: the sunglasses stall, and the first night's moon, whole in
+  the west gate from the middle of the avenue and from its right.
+- Not looked at yet: Low, Reduce motion, a slowed device, a real phone and the
+  other languages. That comes when the chapter goes into the game. Two rows to
+  mend then: Lumoth is smaller than you on one line in ch5.opening (shiny-too)
+  and ch5.pond.
