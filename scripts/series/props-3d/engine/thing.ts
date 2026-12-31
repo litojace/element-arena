@@ -37,6 +37,8 @@ export interface Piece {
   look: Look;
   /** Pieces of one body have no line between them. */
   body?: string;
+  /** Wool or fur: no line where one of its own tufts ends before another. */
+  fluffy?: boolean;
   /** So thin that the pen goes all outside it. */
   thin?: boolean;
   /** Cloth or elastic: it gives way, so nothing rests on it. */

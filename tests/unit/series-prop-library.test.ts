@@ -1,6 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { block, lathe, rod } from "../../scripts/series/props-3d/engine/mesh";
+import { linesOf } from "../../scripts/series/props-3d/engine/lines";
+import {
+  ball,
+  block,
+  lathe,
+  rod,
+} from "../../scripts/series/props-3d/engine/mesh";
 import { rasterOf } from "../../scripts/series/props-3d/engine/raster";
 import {
   held,
@@ -74,6 +80,25 @@ const INK = { color: "#000000", wide: 1 },
   made = (mesh: Thing["pieces"][number]["mesh"]): Thing => ({
     ...{ unit: 1, ink: INK, pieces: [{ name: "it", mesh, look: LOOK }] },
   });
+describe("the pen", () => {
+  it("draws where a thing ends before itself, but not in its wool", () => {
+    // Two balls of one body, the one well before the other.
+    const tufts = [ball([5, 5, 5], [0, 0, 20]), ball([8, 8, 8], [6, 0, 0])],
+      thing: Thing = {
+        ...{ unit: 1, ink: INK },
+        pieces: tufts.map((mesh, i) => ({
+          ...{ name: `tuft ${i}`, body: "wool", mesh, look: LOOK },
+        })),
+      },
+      seen = rasterOf(thing, {}, 2, 2),
+      linesWithin = (fluffy: boolean) =>
+        linesOf(seen, ["wool", "wool"], [fluffy, fluffy]).inside.filter(
+          (far) => far === 0,
+        ).length;
+    expect(linesWithin(false)).toBeGreaterThan(10);
+    expect(linesWithin(true)).toBe(0);
+  });
+});
 describe("a thing near the eye", () => {
   it("is as deep at each of its places as it stands there", () => {
     // A floor from 100 cm before us to 900, seen from 50 over it.

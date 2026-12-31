@@ -182,6 +182,7 @@ export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
   const { round, inside, under } = linesOf(
       seen,
       pieces.map(({ name, body }) => body ?? name),
+      pieces.map(({ fluffy }) => fluffy ?? false),
     ),
     pen = rgb(ink.color),
     halfOf = (wide: number) => (wide * size * seen.fine) / 2,

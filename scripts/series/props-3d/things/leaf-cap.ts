@@ -2,7 +2,15 @@
  *  it (rainy-day/props/leaf-hat.ts), worn: 0 is the middle of the skull. */
 import { along, curve, insideOut, rod, sheet, type Spot } from "../engine/mesh";
 import type { Look, Mark, Piece, Thing } from "../engine/thing";
-import { HEAD_UNIT, ringOf, roundHead, skullAt, smoothly, worn } from "./head";
+import {
+  HEAD_UNIT,
+  ringOf,
+  roundHead,
+  skullAt,
+  smoothly,
+  worn,
+  type Slid,
+} from "./head";
 
 const LEAF: Look = {
     ...{ flat: "#5cb54a", shade: "#2f7d3a", light: "#a2da92" },
@@ -110,5 +118,5 @@ export const leafCap: Thing = {
   },
 };
 /** On its head, slid so far (things/head.ts). */
-export const leafCapWorn = (slid?: { z?: number; x?: number }) =>
+export const leafCapWorn = (slid?: Slid) =>
   worn(leafCap, (a) => onLeaf(a, 1), slid);

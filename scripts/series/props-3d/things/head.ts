@@ -85,12 +85,17 @@ const inTheHat = (edge: (a: number) => Spot): Piece => ({
     true,
   ),
 });
-/** A hat on a head, slid so far over the skull, in degrees: `z` down over its
- *  left eye, `x` down over its brow. */
+/** So far over the skull, in degrees: `z` down over its left eye, `x` down over
+ *  its brow. */
+export interface Slid {
+  z?: number;
+  x?: number;
+}
+/** A hat on a head. */
 export function worn(
   hat: Thing,
   edge: (a: number) => Spot,
-  slid: { z?: number; x?: number } = {},
+  slid: Slid = {},
 ): Thing {
   const slide = turned(slid),
     { pieces, marks = [], grips = {}, weight } = hat;

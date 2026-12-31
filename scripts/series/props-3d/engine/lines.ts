@@ -9,6 +9,7 @@ const STEP = 0.9,
 export function linesOf(
   { wide, tall, fine, piece, near, looks }: SeenThing,
   bodyOf: readonly string[],
+  fluffy: readonly boolean[] = [],
 ) {
   const count = wide * tall,
     [round, inside, behind] = Array.from(
@@ -25,7 +26,8 @@ export function linesOf(
     if (a < 0 || b < 0) round[n] = round[m] = 1;
     else if (
       bodyOf[a] !== bodyOf[b] ||
-      Math.abs(near[n] - near[m]) > STEP + 2 * Math.max(slope(n), slope(m))
+      (!(fluffy[a] && fluffy[b]) &&
+        Math.abs(near[n] - near[m]) > STEP + 2 * Math.max(slope(n), slope(m)))
     ) {
       inside[n] = inside[m] = 1;
       // (Two that only touch there: neither is before the other.)

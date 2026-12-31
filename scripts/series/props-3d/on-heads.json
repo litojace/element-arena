@@ -25,5 +25,10 @@
   "slipped askew": {
     "thing": "goggles-askew",
     "who": "voltkit"
+  },
+  "Pyranda's knit hat": {
+    "thing": "knit-hat-worn",
+    "who": "pyranda",
+    "skin": "pyranda-fireside-knit"
   }
 }

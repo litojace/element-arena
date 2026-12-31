@@ -3,7 +3,14 @@
  *  so that turned about there it slides over the head. */
 import { along, curve, insideOut, rod, sheet, type Spot } from "../engine/mesh";
 import type { Look, Piece, Thing } from "../engine/thing";
-import { HEAD_UNIT, ringOf, roundHead, smoothly, worn } from "./head";
+import {
+  HEAD_UNIT,
+  ringOf,
+  roundHead,
+  smoothly,
+  worn,
+  type Slid,
+} from "./head";
 
 const RUBBER: Look = {
     ...{ flat: "#ffd23f", shade: "#d1931f", light: "#ffe795" },
@@ -135,7 +142,7 @@ export const duckCap: Thing = {
   },
 };
 /** On its head, slid so far (things/head.ts). */
-export const duckCapWorn = (slid?: { z?: number; x?: number }) =>
+export const duckCapWorn = (slid?: Slid) =>
   worn(
     duckCap,
     (a) => roundHead(a, smoothly(CROWN, edgeAt(a)), edgeAt(a)),

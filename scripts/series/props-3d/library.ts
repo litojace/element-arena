@@ -19,6 +19,7 @@ import { SET } from "./things/roof-set";
 import { stairsHouse } from "./things/stairs-house";
 import { ventPipe } from "./things/vent-pipe";
 import { waterTank } from "./things/water-tank";
+import { knitHat, knitHatWorn } from "./things/knit-hat";
 import { nutBag } from "./things/nut-bag";
 import { duckCap, duckCapWorn } from "./things/duck-cap";
 import { goggles } from "./things/goggles";
@@ -51,6 +52,7 @@ export const THINGS = {
   // (Worn: 0 is the middle of the skull, things/head.ts.)
   ...{ "duck-cap": duckCap, "leaf-cap": leafCap },
   ...{ "duck-cap-worn": duckCapWorn(), "leaf-cap-worn": leafCapWorn() },
+  ...{ "knit-hat": knitHat(), "knit-hat-worn": knitHatWorn() },
   "duck-cap-slid": duckCapWorn({ z: 22, x: 12 }),
   ...{ goggles: goggles() },
   "goggles-slid": goggles({ down: 8 }),
