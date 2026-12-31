@@ -1,5 +1,5 @@
 /** Where the butter went, and who asked for a box: shots 44 to 55. */
-import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE, turning } from "../../../../engine/arm-poses";
 import { between } from "../../../../engine/skeleton";
 import { tailBetween } from "../../../../engine/tail-moves";
 import { tailOf, TAILS } from "../../../../engine/tail-poses";
@@ -27,6 +27,7 @@ import {
 } from "../../shots/butter";
 import { flourLies } from "../../shots/over-flour";
 import { CM } from "../../kitchen/surfaces";
+import { eatsFromSpoon, type Bite } from "../eats-from-spoon";
 import type { Motion } from "../motion";
 import {
   armsThrough,
@@ -534,15 +535,17 @@ const setsItThere: Motion = {
 const chews = (t: number, k: number) => (s: Parameters<typeof bows>[0]) => {
   s.p.head.y += 0.9 * k * Math.sin(t * 15);
 };
-/** To its mouth and back with the spoon, 0 to 1. */
-const eatsAt = (t: number, at: { up: number; has: number; out: number }) =>
-  ease(t, at.up, at.has - 0.04) * (1 - ease(t, at.out, at.out + 0.2));
-const TO_ITS_MOUTH = { paw: { upper: 54, fore: 98 }, turn: 54 };
 /** Seconds of 52: the spoon comes from the bench beside it with cream on it,
  *  and it takes a bite before it says anything. */
-const FIRST_BITE = { up: 0.02, opens: 0.1, has: 0.26, out: 0.3 } as const,
-  THREAD_BREAKS = 0.15,
-  FROM_THE_CAKE = { paw: { upper: 48, fore: 52 }, turn: -44 };
+const FIRST_BITE: Bite = {
+    ...{ up: -0.06, there: 0.2, closes: 0.27 },
+    ...{ leaves: 0.44, back: 0.66 },
+  },
+  THREAD_BREAKS = 0.1,
+  FROM_THE_CAKE = {
+    arms: both({ upper: 48, fore: 52 }, FRONT.belly),
+    turn: -44,
+  };
 /** Its head goes over to Cindrake as it speaks, and it blinks. */
 const listensIn = (t: number, says: number): Partial<Actor> => ({
   act(s) {
@@ -553,37 +556,21 @@ const listensIn = (t: number, says: number): Partial<Actor> => ({
 const munches: Motion = {
   who(m, still) {
     const { t } = m,
-      at = FIRST_BITE,
       { arms = [], spoon } = still("cindrake"),
-      eats = eatsAt(t, at),
-      from = t < at.has ? FROM_THE_CAKE.turn : spoon!.turn;
+      { near, ...eats } = eatsFromSpoon(
+        t,
+        FIRST_BITE,
+        { ...FROM_THE_CAKE, cake: t < THREAD_BREAKS ? "scooped" : "whole" },
+        { arms, turn: spoon!.turn, cake: "bitten" },
+      );
     return {
       voltkit: listensIn(t, m.says(0)),
       cindrake: {
-        ...(t < at.out
-          ? { mouth: t > at.opens && t < at.has ? "agape" : "shut" }
-          : {}),
-        arms: armsThrough(
-          [
-            { at: -1, arms: both(FROM_THE_CAKE.paw, FRONT.belly) },
-            {
-              at: at.up,
-              arms: both(TO_ITS_MOUTH.paw, FRONT.belly),
-              over: at.has - 0.04 - at.up,
-            },
-            { at: at.out, arms, over: 0.2 },
-          ],
-          t,
-        ),
-        spoon: {
-          arm: "armL",
-          turn: mix(from, TO_ITS_MOUTH.turn, eats),
-          cake: t < THREAD_BREAKS ? "scooped" : t < at.has ? "whole" : "bitten",
-        },
+        ...eats,
         act(s) {
-          if (t > at.out)
+          if (t > FIRST_BITE.leaves)
             chews(t, 1 - Math.min(1, 2 * m.effort("cindrake")))(s);
-          tilts(s, -4 * eats + 3 * ease(t, m.says(1), m.says(1) + 0.4));
+          tilts(s, -4 * near + 3 * ease(t, m.says(1), m.says(1) + 0.4));
         },
       },
     };
@@ -597,13 +584,16 @@ const small: Motion = {
  *  and up · the chewing stops half way, its brows go up, its head follows and
  *  its spoon sinks. */
 const LAST_BITE = {
-  ...{ up: 3.1, opens: 3.16, has: 3.32, out: 3.36 },
+  bite: {
+    ...{ up: 2.98, there: 3.24, closes: 3.32 },
+    ...{ leaves: 3.5, back: 3.76 },
+  } satisfies Bite,
   chews: [
-    [3.5, 0.26],
-    [3.78, 0.26],
-    [4.05, 0.56],
+    [3.6, 0.26],
+    [3.88, 0.26],
+    [4.15, 0.56],
   ],
-  ...{ right: 3.8, high: 4.06, stops: 4.35, still: 4.75 },
+  ...{ right: 3.95, high: 4.18, stops: 4.42, still: 4.8 },
 } as const;
 const wayTooMany: Motion = {
   // (Slowly nearer, until it has stopped chewing.)
@@ -613,7 +603,12 @@ const wayTooMany: Motion = {
       at = LAST_BITE,
       { arms = [], spoon } = still("cindrake"),
       rest = spoon!.turn,
-      eats = eatsAt(t, at),
+      { near, ...eats } = eatsFromSpoon(
+        t,
+        at.bite,
+        { arms, turn: rest, cake: "bitten" },
+        { arms, turn: rest },
+      ),
       sinks = ease(t, at.stops + 0.08, at.still),
       stunned = t > at.stops,
       jaw = Math.max(
@@ -626,40 +621,22 @@ const wayTooMany: Motion = {
       cindrake: {
         ...(t > at.right ? { gaze: t > at.high ? "up-right" : "right" } : {}),
         ...(stunned ? { mood: "surprised", mouth: "small" } : {}),
-        ...(t > at.up && !stunned
-          ? { mouth: t > at.opens && t < at.has ? "agape" : "shut" }
-          : {}),
+        ...(t > at.bite.up && !stunned ? eats : {}),
         flame: mix(1, SHRUNK, sinks),
-        arms: armsThrough(
-          [
-            { at: -1, arms },
-            {
-              at: at.up,
-              arms: both(TO_ITS_MOUTH.paw, FRONT.belly),
-              over: at.has - 0.04 - at.up,
-            },
-            { at: at.out, arms, over: 0.2 },
-            {
-              ...{ at: at.stops + 0.08, arms: SPOON_HANGS.arms },
-              over: at.still - at.stops - 0.08,
-            },
-          ],
-          t,
-        ),
+        arms: turning(eats.arms, SPOON_HANGS.arms, sinks),
         spoon: {
-          arm: "armL",
-          cake: t < at.has ? "bitten" : undefined,
+          ...eats.spoon,
           turn: mix(
-            mix(rest, TO_ITS_MOUTH.turn, eats) +
-              12 * bump(t, m.says(1), m.says(1) + 0.4),
+            eats.spoon.turn + 12 * bump(t, m.says(1), m.says(1) + 0.4),
             SPOON_HANGS.spoon.turn,
             sinks,
           ),
         },
         act(s) {
-          if (t < at.up) chews(t, 1 - Math.min(1, 2 * m.effort("cindrake")))(s);
+          if (t < at.bite.up)
+            chews(t, 1 - Math.min(1, 2 * m.effort("cindrake")))(s);
           s.p.head.y += 1.6 * jaw;
-          tilts(s, -4 * eats + 6 * sinks);
+          tilts(s, -4 * near + 6 * sinks);
           s.shut(winksAt(t, [at.stops]));
         },
       },

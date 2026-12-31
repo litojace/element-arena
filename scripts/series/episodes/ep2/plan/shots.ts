@@ -467,7 +467,7 @@ export const SHOTS: readonly Shot[] = [
       about: "Cindrake munching",
       lines: ["ep2-24-cindrake"],
       quiet: 0.46,
-      opens: 0.4,
+      opens: 0.7,
     },
     {
       from: "B",

@@ -9,13 +9,14 @@ import { bendArm, type ArmPart, type ArmPose } from "../../../engine/arms";
 import { drawWithin, type Draw } from "../../../engine/within";
 import { grown } from "../../../engine/front-arms";
 import { layArm } from "../../../engine/lay-arm";
-import { newCanvas, put, rasterize, type Picture } from "../../../engine/paint";
+import { newCanvas, put, rasterize } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { shapeShadow } from "../kitchen/shape-shadow";
 import { CM, standing } from "../kitchen/surfaces";
+import { backArt, spoonRolled } from "./spoon-turned";
 
 export interface HeldSpoon {
   arm: ArmPart;
@@ -24,6 +25,8 @@ export interface HeldSpoon {
   /** Cake in its bowl: just scooped, a thread of cream still hanging from it;
    *  all of it; or what a first bite has left. */
   cake?: "scooped" | "whole" | "bitten";
+  /** Rolled about its handle, from 0, its open side to us, to 1, its back. */
+  rolled?: number;
   /** That paw is raised before its own head, from the side. */
   beforeHead?: boolean;
 }
@@ -34,14 +37,17 @@ const OUTLINE = `stroke="#4a2114" stroke-width=".95" stroke-linejoin="round"`;
 /** All of it, in cm. */
 const COVERS = { x: -10, y: -43, w: 20, h: 51 } as const;
 
-const spoonArt = `
+const HANDLE = `
 <path d="M-1.7 3.600L-1.5 -18Q0 -20 1.5 -18L1.7 3.600Z" fill="#c98d52" ${OUTLINE}/>
-<path d="M-2.4 4.400C-2.4 2.500 2.4 2.500 2.4 4.400C2.4 6.500 -2.4 6.500 -2.4 4.400Z" fill="#c98d52" ${OUTLINE}/>
+<path d="M-2.4 4.400C-2.4 2.500 2.4 2.500 2.4 4.400C2.4 6.500 -2.4 6.500 -2.4 4.400Z" fill="#c98d52" ${OUTLINE}/>`,
+  HANDLE_LINES = `
+<path d="M.9 2.500V-17" fill="none" stroke="#9c6433" stroke-width=".9" opacity=".7"/>
+<path d="M-.7 2.500V-15" fill="none" stroke="#f0c48c" stroke-width=".8" stroke-linecap="round"/>`,
+  BOWL = `
 <path d="M0 -40C5.6 -40 7.4 -34 6.6 -28.5C5.9 -23 2.6 -19 0 -17.5C-2.6 -19 -5.9 -23 -6.6 -28.5C-7.4 -34 -5.6 -40 0 -40Z" fill="#dba468" ${OUTLINE}/>
 <path d="M0 -37.5C3.9 -37.5 5 -33 4.5 -29C4 -25 1.8 -22.4 0 -21.4C-1.8 -22.4 -4 -25 -4.5 -29C-5 -33 -3.9 -37.5 0 -37.5Z" fill="#a86c38"/>
-<path d="M-2.9 -24.5C-1.5 -22.6 1.5 -22.6 2.9 -24.5C3.9 -26.5 4.5 -29 4.3 -31C2 -26.5 -1 -25 -2.9 -24.5Z" fill="#c98d52"/>
-<path d="M.9 2.500V-17" fill="none" stroke="#9c6433" stroke-width=".9" opacity=".7"/>
-<path d="M-.7 2.500V-15" fill="none" stroke="#f0c48c" stroke-width=".8" stroke-linecap="round"/>`;
+<path d="M-2.9 -24.5C-1.5 -22.6 1.5 -22.6 2.9 -24.5C3.9 -26.5 4.5 -29 4.3 -31C2 -26.5 -1 -25 -2.9 -24.5Z" fill="#c98d52"/>`,
+  spoonArt = HANDLE + BOWL + HANDLE_LINES;
 /** A soft heap of cream in the bowl's hollow that bulges over its rim on one
  *  side, and a crumb of cake beside it. */
 const CAKE = `
@@ -199,6 +205,16 @@ function drawPawAndBracer(
 }
 export async function paintSpoon() {
   const spoon = await paintIt(),
+    parts = {
+      handle: await rasterize(
+        "Its handle",
+        HANDLE + HANDLE_LINES,
+        COVERS,
+        DENSE,
+      ),
+      bowl: await rasterize("Its bowl", BOWL, COVERS, DENSE),
+      back: await rasterize("Its bowl's back", backArt(OUTLINE), COVERS, DENSE),
+    },
     cake = {
       scooped: await rasterize("Cake just scooped", SCOOPED, COVERS, DENSE),
       whole: await rasterize("Cake on a spoon", WHOLE, COVERS, DENSE),
@@ -211,16 +227,22 @@ export async function paintSpoon() {
     const { c } = studio,
       { paw } = bendArm(studio, p, pose);
     const laid =
-      (what: readonly Picture[]): Draw =>
+      (draw: Draw): Draw =>
       (on) => {
         on.save();
         on.translate(paw.x, paw.y);
         on.rotate((held.turn * Math.PI) / 180);
         on.scale(p.tall / 100, p.tall / 100);
-        for (const it of what) put(on, it);
+        draw(on);
         on.restore();
       };
-    laid(held.cake ? [spoon, cake[held.cake]] : [spoon])(c);
+    const cream = held.cake && cake[held.cake];
+    laid((on) => {
+      if (held.rolled)
+        return spoonRolled({ ...parts, cake: cream }, held.rolled)(on);
+      put(on, spoon);
+      if (cream) put(on, cream);
+    })(c);
     // The forearm again, over the handle its paw is closed round.
     drawWithin(
       c,
@@ -229,7 +251,7 @@ export async function paintSpoon() {
           ...{ on, inked: true },
           only: studio.figures.facing(p.id) === "down" ? "forearm" : undefined,
         }),
-      (on) => grown(on, () => laid([spoon])(on)),
+      (on) => grown(on, () => laid((on) => put(on, spoon))(on)),
     );
     if (held.beforeHead) drawPawAndBracer(studio, arms, p, pose);
   };

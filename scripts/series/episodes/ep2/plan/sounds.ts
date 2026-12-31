@@ -236,10 +236,10 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
     ["cream onto a spoon, off: one soft splat", 1.95, 2.1, "far"],
   ],
   52: [
-    ["crunch", 0.24, 0.45, "under"],
+    ["crunch", 0.46, 0.67, "under"],
     ["wet tick, behind", 2.9, 3.1, "barely"],
   ],
-  54: [["chews", 3.62, 4.3, "under"]],
+  54: [["chews", 3.7, 4.38, "under"]],
   55: [
     ["three heads turn: cloth and fur", 0.3, 1.3, "far"],
     ["one small gulp", 1.6, 1.77, "under"],
