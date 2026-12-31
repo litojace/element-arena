@@ -24,16 +24,15 @@ import {
   Y0,
   Y1,
   clock,
-  clockHands,
   fallback,
   ground,
   moves,
   n,
   paintSlot,
-  standsIn,
   svg,
 } from "../kit";
 import room from "../modeled/club.json";
+import { clockHands, standsIn } from "../modeled/pieces";
 
 const { pictures, cord, flagAt, rug } = room;
 const slot = (name: keyof typeof pictures) => paintSlot(name, pictures[name]);

@@ -30,8 +30,10 @@ export function inputFiles() {
     ...inDir("paint"),
     ...inDir("tree-roof"),
     ...inDir("ceilings"),
-    // Where the modeled dens' pictures lie (scripts/den-blender).
+    // Where the modeled dens' pictures lie (scripts/den-blender), and their
+    // own pieces.
     ...inDir("modeled", ".json"),
+    ...inDir("modeled"),
   ].sort();
 }
 
