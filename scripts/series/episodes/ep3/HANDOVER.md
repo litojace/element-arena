@@ -21,6 +21,12 @@ Drawn since, all in `proofs/pictures/`:
   does not burn upward. `check-ground` is being run at 3b036ed47d: run it again if
   no result stands here. One check at a time beside other work: their pages die
   for lack of memory. Then, for the scenes, the next part.
+- **To mend with their scenes:** shot 14, frame 15: Coilemur is 2.3 px off the
+  floor's line (`check-ground`). Mossloth running, at 5x: a soft dark smudge at
+  the top of the near sleeve, where it fades into the shoulder and the moss's
+  line (`props/back-piece.ts`) passes under it.
+- **Clips for the owner go only through the LEAD.** An answer that comes to this
+  session goes to the LEAD in its exact words.
 - **Which shot takes which model** of the Blender desk
   (`scripts/series/props-3d/README.md` on `claude/series-ep1-arms-1798453`, names,
   sizes, rests and grips; shots by the council's
