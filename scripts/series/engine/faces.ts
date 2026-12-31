@@ -42,6 +42,14 @@ const EVERYDAY: FilmFace = { mood: "normal" };
 /** The blink a face changes in, and how near a cut needs none. */
 const BLINK = 0.18;
 const AT_CUT = 0.05;
+/** Moods whose eyes are drawn shut. A blink would turn their arcs over, or put
+ *  a lowered lid in place of a squeeze: they have none (played-by.ts). */
+export const DRAWN_SHUT: ReadonlySet<FilmFace["mood"]> = new Set([
+  "happy",
+  "hurt",
+]);
+/** So far shut, an eye is drawn as a lid (closed-lids.ts). */
+const LID_DOWN = 0.55;
 
 /** How far the stars of the mark `i` are gone at `t`. */
 function starsGone(t: number, marks: readonly FaceMark[], i: number) {
@@ -49,24 +57,40 @@ function starsGone(t: number, marks: readonly FaceMark[], i: number) {
     before = marks[i - 1]?.plain ? 1 : 0;
   return mix(before, plain ? 1 : 0, dims ? clamp((t - from) / dims) : 1);
 }
-/** The face `marks` give at `t`, and how shut its eyes are in changing. */
+/** How shut the eyes are in changing to the face of `mark`. */
+const shutInto = (
+  { from, sudden }: FaceMark,
+  t: number,
+  cuts: readonly number[],
+) =>
+  from <= 0 || sudden || cuts.some((cut) => Math.abs(cut - from) < AT_CUT)
+    ? 0
+    : bump(t, from - BLINK / 2, from + BLINK / 2);
+/** The face `marks` give at `t`, and how shut its eyes are in changing. Eyes
+ *  that are drawn shut stand in for the lid on their way in and out: open eyes
+ *  close straight into a laugh, and open straight from it. */
 export function faceAt(
   t: number,
   marks: readonly FaceMark[] = [],
   cuts: readonly number[] = [],
 ): { face: FilmFace; shut: number } {
-  const now = marks.findLastIndex((m) => m.from <= t + 1e-6);
+  const lids = marks.map((mark) => shutInto(mark, t, cuts)),
+    shut = Math.max(0, ...lids),
+    changes = lids.indexOf(shut),
+    laughs = [changes, changes - 1].find((i) =>
+      DRAWN_SHUT.has(marks[i]?.mood ?? EVERYDAY.mood),
+    );
+  const now =
+    shut > LID_DOWN && laughs !== undefined
+      ? laughs
+      : marks.findLastIndex((m) => m.from <= t + 1e-6);
   const { mood, gaze, lifted }: Omit<FilmFace, "plain"> =
     marks[now] ?? EVERYDAY;
   const face: FilmFace = {
     ...{ mood, gaze, lifted },
     plain: now < 0 ? 0 : starsGone(t, marks, now),
   };
-  const shut = marks
-    .filter((m) => m.from > 0 && !m.sudden)
-    .filter((m) => !cuts.some((cut) => Math.abs(cut - m.from) < AT_CUT))
-    .map((m) => bump(t, m.from - BLINK / 2, m.from + BLINK / 2));
-  return { face, shut: Math.max(0, ...shut) };
+  return { face, shut: DRAWN_SHUT.has(mood) ? 0 : shut };
 }
 /** Every face a champion has in a film, once: what its rig must load. */
 export const facesOf = (table: FaceTable | undefined, id: CharacterId) =>

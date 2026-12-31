@@ -5,8 +5,9 @@ import type { CharacterId } from "@arena/shared";
 import type { MoveStage } from "../../../apps/client/src/animation/champion-moves";
 import { isStoryMood } from "../../../apps/client/src/art/story-faces";
 import { speaking, type Speaks } from "./acting";
-import { faceAt } from "./faces";
+import { DRAWN_SHUT, faceAt, type FilmFace } from "./faces";
 import type { FigurePose } from "./figures";
+import { atLeastShut, withoutLids } from "./held-lids";
 import { inMood } from "./mood-mouths";
 import type { SceneScript } from "./scene";
 
@@ -17,13 +18,13 @@ export type Actor = (t: number, speaks: Speaks) => Acting;
 /** Mouths that only rest: a story face brings its own in their place. */
 const RESTING: readonly FigurePose["mouth"][] = ["shut", "eek", "own"];
 
-/** The same stage, on which eyes are at least so `shut`: the blink a face
- *  changes in never opens those of one asleep (check-blinks.mts). */
-function alsoShut(s: MoveStage, shut: number): MoveStage {
+/** The stage of somebody with that face. The blink a face changes in never
+ *  opens the eyes of one asleep (check-blinks.mts). */
+function blinksIn(s: MoveStage, { mood }: FilmFace, shut: number): MoveStage {
+  if (DRAWN_SHUT.has(mood)) return withoutLids(s);
+  if (shut <= 0) return s;
   s.shut(shut);
-  return Object.assign(Object.create(s) as MoveStage, {
-    shut: (amount: number) => s.shut(Math.max(amount, shut)),
-  });
+  return atLeastShut(s, shut).stage;
 }
 
 export function playedBy(
@@ -42,7 +43,7 @@ export function playedBy(
       ...acting,
       ...face,
       mouth: said ? inMood(said, face.mood) : faceOwn ? "own" : acting.mouth,
-      act: (s) => acting.act(shut > 0 ? alsoShut(s, shut) : s),
+      act: (s) => acting.act(blinksIn(s, face, shut)),
     };
   };
 }

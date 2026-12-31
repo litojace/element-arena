@@ -401,8 +401,6 @@ function voltkit(t: number, speaks: Speaks): Acting {
         s.spin(RUNS_LEANING);
         s.move(0, -rise);
         s.p.head.y -= says;
-        // (Seen from the side, one eye shut is a wink.)
-        if (shot === "both") s.shut(bump(t, 5.95, 6.45));
       },
     };
   return {

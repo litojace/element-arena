@@ -149,6 +149,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     return script.cast.map((id) => ({
       id,
       facing: poseAt(id).facing,
+      eyes: figures.eyesOf(id),
       parts: figures.onHead(id),
     }));
   }

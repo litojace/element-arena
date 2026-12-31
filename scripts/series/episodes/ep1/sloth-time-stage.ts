@@ -264,7 +264,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
         0.09 * bump(t, SLOTH.here, SLOTH.knock) * (1 - proud);
       const start = startle(t, SLOTH.knock);
       s.move(0, -5 * Math.max(0, start));
-      s.shut(blinks(t, [7.6, 9.7, 11.9]));
+      s.shut(blinks(t, [7.6, 9.7]));
     },
   };
 }

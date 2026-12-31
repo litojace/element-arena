@@ -8,9 +8,17 @@
  * Nor may two of them blink at once in a beat that lives on a look
  * (shut-together.ts).
  *
+ * Nor may anybody's eyes be another drawing for a picture or two, and then what
+ * they were (continuity/eye-flashes.ts).
+ *
  * Then asks for some of the frames again from the last to the first: a still
  * must show what the film does, eyes open or shut, whatever was drawn before.
  */
+import {
+  eyeFlashes,
+  eyeFlashTold,
+  type EyesDrawn,
+} from "./continuity/eye-flashes";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { shutTogether } from "./shut-together";
@@ -102,6 +110,13 @@ for (const { from, to, who, on } of shutTogether(
   console.log(
     `${on ? "BROKEN" : "seen  "} ${who.join(" and ")} shut their eyes together, ${from.toFixed(2)} to ${to.toFixed(2)} s${on ? `: ${on}` : ""}`,
   );
+}
+const drawn = seen.map(({ faces }): EyesDrawn =>
+  Object.fromEntries(faces.map(({ id, eyes }) => [id, eyes])),
+);
+for (const flash of eyeFlashes(drawn)) {
+  broken++;
+  console.log(`BROKEN ${eyeFlashTold(flash)}`);
 }
 /** How open each one's eyes are, in one frame. */
 function eyes({ faces }: (typeof seen)[number]) {
