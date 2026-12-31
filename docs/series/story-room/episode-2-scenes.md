@@ -709,3 +709,31 @@ One picture or more for each shot where a flame can be seen, enlarged 2.4 to 4.4
   into it, as it does when the tail is raised (scene 3, 12.2; scene 10, 3.3).
   Picture: `pictures/ep2-cindrake-tail-end.jpg` (the last two are the clean ones).
 - Not looked at: the jump in scene 4 (about 6.1), the black of scene 11, and the ends of ears, horns and sleeves.
+
+## The rest of the ends, and the locked scenes 1, 7, 8, 9 (Dec 31)
+
+From the full-size masters (`92b7daea2`): stills, 1 to 3 for each shot, ears, horns, wings and tails enlarged. The jump
+in scene 4 at every picture, 6.17–6.67. Moves inside the locked scenes were not looked at again picture by picture.
+Picture: `pictures/ep2-locked-scenes-ends.jpg`, cells counted from the top left.
+
+**Locked scenes, for the LEAD only; nothing is filmed again without the LEAD's word:**
+
+- **Must by the new rule, scene 9, about 10.3 to the end (film 131.8–136.3), Cindrake's low tail:** the same shoulder
+  beside the flame as in scenes 3 to 6 and 11, close and for over 4 s (cells 1, 2). The shared mend covers it.
+- Scene 8 and the rest of scene 9: Cindrake's tail is raised, the flame sits on the end; only a trace of the shoulder
+  (cells 3, 4). Leave it.
+- **Could, the tail's shadow:** scene 9 from 10.3 and scene 8 at 4.3: the tail lies low, the shadow stops under its
+  first third. It comes with the new tail shadow if the shot is filmed again anyway.
+- **Could, scene 8, about 13.5–15:** the bitten chestnut on the cake looks out behind Voltkit's cheek as small brown
+  spikes (cell 7).
+- Scenes 1 and 7: ear roots, tail ends and flames in order. Every ear root in 8 and 9 too.
+
+**Waiting scenes 2–6, 10–12:** ears, horns, wings and cuffs: no new must.
+
+- **Scene 4, the jump: no must.** Side, front, side; all parts joined, spoon in the paw throughout, nothing blinks.
+
+**Coulds in the shared drawings, both episodes, not for one scene:**
+
+- Pyranda from the side: the outer edge of the near ear has a slight bend halfway up, not a curve (cells 5, 6).
+- Voltkit from the side: the goggle band ends in a small corner outside the head's outline (cell 8). Also in episode
+  1, 106.8–110.2.
