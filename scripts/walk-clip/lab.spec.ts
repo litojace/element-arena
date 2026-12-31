@@ -48,7 +48,7 @@ test("walk lab", async ({ page }) => {
     WAYS.flatMap((way) =>
       SPEEDS.map((speed) => ({
         id: id as Walker["id"],
-        skin: SKINS[i] || undefined,
+        skin: SKINS[i] && `${id}-${SKINS[i]}`,
         legs: legsFor(way, speed),
       })),
     ),

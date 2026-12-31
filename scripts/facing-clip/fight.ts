@@ -112,9 +112,11 @@ export async function openFight(page: Page, o: Options) {
                 [860, 370],
               ],
       };
+      // (A run without attacks starts where the one with them does.)
+      const starts = spots[o.who === "run" ? "person" : o.who]!;
       people.forEach((p: any, i: number) => {
         if (o.mode === "teams") p.team = i < 2 ? 0 : 1;
-        if (!raid) [p.x, p.y] = spots[o.who]![i]!;
+        if (!raid) [p.x, p.y] = starts[i]!;
       });
       w.__emit = (ev: string, d: unknown) => {
         if (ev === "input" && !watched) a.enqueue(people[0], d);
@@ -148,7 +150,7 @@ export async function openFight(page: Page, o: Options) {
         a.drainInputs();
         a.tick();
         // Your hits push: the one you play against goes back to its spot.
-        if (!raid && !watched) [people[1].x, people[1].y] = spots[o.who]![1]!;
+        if (!raid && !watched) [people[1].x, people[1].y] = starts[1]!;
         Math.random = visual;
         send();
       };
