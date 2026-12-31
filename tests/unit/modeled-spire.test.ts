@@ -16,6 +16,7 @@ import {
   standingOn,
   type ModeledZone,
 } from "../../apps/client/src/courts/modeled-spire";
+import { MODELED_ARENAS } from "../../apps/client/src/courts/modeled-raid";
 import { modeledPictures } from "../../apps/client/src/courts/modeled-pictures";
 import {
   groundFrom,
@@ -237,10 +238,22 @@ describe("a modeled zone", () => {
 
   it("waits for the boss floor's court as well as its own sky", () => {
     const ready = vi.spyOn(modeledPictures, "ready").mockReturnValue(false);
-    expect(groundFrom("sandstorm-canyon", view(10))!.here()).toBe(false);
+    const on = {
+      arena: "classic",
+      raid: true,
+      courtRaid: true,
+      laid: "",
+      spire: true,
+    } as const;
+    MODELED_ARENAS["raid-coliseum"] = { ...zoneOf(1), name: "raid-coliseum" };
+    try {
+      expect(groundFrom(on, view(10))!.here()).toBe(false);
+    } finally {
+      delete MODELED_ARENAS["raid-coliseum"];
+    }
     const asked = ready.mock.calls.map(([names]) => names[0].split("-")[0]);
-    expect(asked).toEqual(["sandstorm", "spire"]);
-    expect(groundFrom(undefined, view(11))).toBeUndefined();
+    expect(asked).toEqual(["spire", "raid"]);
+    expect(groundFrom(on, view(20))).toBeUndefined();
   });
 });
 

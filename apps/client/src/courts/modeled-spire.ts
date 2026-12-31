@@ -11,33 +11,23 @@
  */
 import { RULES, type Rect, type Vec } from "@arena/shared";
 import type { SpireCourtView } from "../spire-court-rig";
-import {
-  packSpirePieces,
-  paintSpireAtlas,
-  type SpirePiece,
-} from "../spire-court-art";
+import type { SpirePiece } from "../spire-court-art";
 import { MODELED_SPIRE_RECT } from "../spire-court-frame";
-import { plainBlock, pieceRect, type PlainCourt } from "./modeled-court";
+import { spireModelId } from "./model-ids";
+import {
+  PIECE_DENSITY,
+  coverPieces,
+  frameSheet,
+  paintedFromPictures,
+  shadePieces,
+  type ModeledPieces,
+  type PieceSheet,
+} from "./modeled-pieces";
 import { modeledPictures } from "./modeled-pictures";
 
 type Ctx = CanvasRenderingContext2D;
 
-/** A stone, or the stairs, as cut.py lays them out (`<zone>-cover.json`). */
-export interface ModeledPiece {
-  /** Its solid footprint on the court. */
-  foot: Rect;
-  /** Where it lies in the zone's cover picture (that picture's px). */
-  from: Rect;
-  /** The same with its light on (the stairs, once a floor is cleared). */
-  lit?: Rect;
-  /** Its shade: where on the floor, and where in the shade picture. */
-  shade: { at: Rect; from: Rect };
-}
-export interface ModeledZone {
-  /** The model's id: what its pictures' names start with. */
-  name: string;
-  cover: readonly ModeledPiece[];
-  plain: PlainCourt;
+export interface ModeledZone extends ModeledPieces {
   /** Where the lit stairs glow (world px). */
   glow: Vec;
 }
@@ -50,13 +40,11 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {};
 const SHEETS = ["cover", "shade", "rows", "sides"] as const;
 type SheetId = (typeof SHEETS)[number];
 /**
- * Texture px per world px. The stones as sharp as the painted ones, the rest
- * soft; together no more px than a painted zone's
+ * Texture px per world px: together no more px than a painted zone's
  * (tests/unit/modeled-spire.test.ts).
  */
 const DENSITY: Record<SheetId, number> = {
-  cover: 1.4,
-  shade: 0.5,
+  ...PIECE_DENSITY,
   rows: 0.39,
   sides: 0.39,
 };
@@ -102,40 +90,18 @@ function skyPieces(sheet: "rows" | "sides"): (Rect & { name: string })[] {
 export const SKY_NAMES = ["top", "bottom", "left", "right"];
 
 function piecesOf(zone: ModeledZone, sheet: SheetId): SpirePiece[] {
-  const { cover, plain } = zone;
-  const draw = (c: Ctx, to: Rect, from: Rect) =>
-    modeledPictures.draw(c, `${zone.name}-${sheet}`, to, { from });
-  switch (sheet) {
-    case "cover":
-      return cover.flatMap(({ foot, from, lit }, i) => {
-        const to = pieceRect(foot);
-        const look = (name: string, from: Rect): SpirePiece => ({
-          name,
-          ...to,
-          paint: (c) => {
-            if (!draw(c, to, from)) plainBlock(c, foot, plain);
-          },
-        });
-        return [
-          look(`cover-${i}`, from),
-          ...(lit ? [look(`lit-${i}`, lit)] : []),
-        ];
-      });
-    case "shade":
-      return cover.map(({ shade: { at, from } }, i) => ({
-        name: `shade-${i}`,
-        ...at,
-        paint: (c) => void draw(c, at, from),
-      }));
-    default:
-      return skyPieces(sheet).map((at) => ({
-        ...at,
-        paint: (c) => paintModeledSky(c, zone),
-      }));
-  }
+  if (sheet === "cover") return coverPieces(zone);
+  if (sheet === "shade") return shadePieces(zone);
+  return skyPieces(sheet).map((at) => ({
+    ...at,
+    paint: (c) => paintModeledSky(c, zone),
+  }));
 }
-const packed = ({ zone, sheet }: SpireSheetJob) =>
-  packSpirePieces(piecesOf(MODELED_ZONES[zone]!, sheet), DENSITY[sheet]);
+export const spireSheet = ({ zone, sheet }: SpireSheetJob): PieceSheet => ({
+  key: `${spireModelId(zone)}-${sheet}`,
+  k: DENSITY[sheet],
+  pieces: piecesOf(MODELED_ZONES[zone]!, sheet),
+});
 
 /** The platform and the world round it, in world px (the results' stage too). */
 export const paintModeledFloor = (c: Ctx, { name, plain }: ModeledZone) =>
@@ -152,16 +118,6 @@ export function spireSheetJobs(v: View | undefined): SpireSheetJob[] {
   const sheets = v.kind === "boss" ? (["rows", "sides"] as const) : SHEETS;
   return sheets.map((sheet) => ({ kind: "spire-sheet", zone: v.zone, sheet }));
 }
-export const sheetKey = ({ zone, sheet }: SpireSheetJob) =>
-  `spire-zone-${zone}-${sheet}`;
-export const sheetDensity = ({ sheet }: SpireSheetJob) => DENSITY[sheet];
-export function sheetSize(job: SpireSheetJob) {
-  const { width, height } = packed(job);
-  return { width, height };
-}
-export const paintSheet = (c: Ctx, job: SpireSheetJob) =>
-  paintSpireAtlas(c, packed(job).spots, DENSITY[job.sheet]);
-
 /** The pictures a view is painted from. */
 const picturesFor = (v: View, { name }: ModeledZone) => [
   ...new Set([
@@ -174,37 +130,17 @@ const picturesFor = (v: View, { name }: ModeledZone) => [
 export function spirePaintedFrom(v: View | undefined, owner: string) {
   const zone = v && modeledZoneOf(v);
   if (!zone) return undefined;
-  const names = picturesFor(v, zone),
-    who = `${owner} "${zone.name}"`;
-  return {
-    here: () => modeledPictures.ready(names, who),
-    whenHere: () => modeledPictures.whenReady(names, who),
-    drop: () => modeledPictures.drop(names, who),
-  };
+  return paintedFromPictures(picturesFor(v, zone), `${owner} "${zone.name}"`);
 }
 
-/** A sheet's texture, its pieces and its density, for the rig to place. */
-export interface PlacedSheet {
-  key: string;
-  k: number;
-  pieces: readonly SpirePiece[];
-}
-/** A view's sheets, each texture cut into its pieces' frames. */
+/** A view's sheets, each texture cut into its pieces' frames, for the rig. */
 export function framedSheets(
   textures: Phaser.Textures.TextureManager,
   v: View,
-): PlacedSheet[] {
-  return spireSheetJobs(v).map((job) => {
-    const key = sheetKey(job),
-      { spots } = packed(job);
-    if (textures.exists(key)) {
-      const texture = textures.get(key);
-      for (const { piece, x, y, pw, ph } of spots)
-        if (!texture.has(piece.name))
-          texture.add(piece.name, 0, x + 1, y + 1, pw - 2, ph - 2);
-    }
-    return { key, k: DENSITY[job.sheet], pieces: spots.map((s) => s.piece) };
-  });
+): PieceSheet[] {
+  const sheets = spireSheetJobs(v).map(spireSheet);
+  for (const sheet of sheets) frameSheet(textures, sheet);
+  return sheets;
 }
 
 /** What stands on this foot, by its frames' names; a foot with none is a mistake. */
