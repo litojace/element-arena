@@ -298,7 +298,7 @@ const lines: Lines<typeof hub> = {
   "hub.gift.waiting": "오늘의 선물이 로비에서 기다려요: {gift}",
   "hub.honor": "👏 {from} 님이 GG: 칭찬 +1 ({n})",
   "hub.honor.next":
-    "👏 {from} 님이 GG: 칭찬 +1 ({n}) · {left}개 더 모으면 코인 {coins}개",
+    "👏 {from} 님이 GG: 칭찬 +1 ({n}) · {left}개 더 모으면 [coins]코인 {coins}[/coins]개",
   "hub.honor.someone": "한 플레이어",
   "hub.achievement": "업적 달성: {name}. 이제 이 칭호를 달 수 있어요.",
   "hub.room.mode.raid": "보스 레이드",

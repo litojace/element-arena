@@ -29,6 +29,7 @@ import { t } from "../i18n";
 import { licenseLine } from "../legal/terms-page";
 import { menuIcon } from "../menu-icons";
 import { coins } from "../shop-ui";
+import { coinWords } from "../ui/coin-words";
 import { button, esc } from "../ui/components";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
@@ -105,7 +106,7 @@ function restoreButton() {
 function noteLine() {
   const { note } = founderState();
   return note
-    ? `<p class="ui-note founder-note" role="status">${esc(note)}</p>`
+    ? `<p class="ui-note founder-note" role="status">${coinWords(note)}</p>`
     : "";
 }
 
