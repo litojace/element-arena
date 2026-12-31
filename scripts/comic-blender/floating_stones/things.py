@@ -9,6 +9,7 @@ from cloud_floor import heap
 from heights import palette as P, props
 from kinds import CLOUDSEA, THING
 from kit import Shape
+from lantern_yard.lamps import glow
 
 # How tall each is at size 1.
 TALL = {"tree": 0.96, "lamp": 0.86, "house": 0.97}
@@ -25,6 +26,29 @@ def stand(camera, mesh, unit, row, tall, of, turn=0.0, index=THING, mirror=False
 def tree(camera, spot, tall, seed):
     tones = (P.TEAL_LEAF, P.VIOLET_LEAF)[seed % 2]
     return stand(camera, props.puff_tree(tones, seed), *spot, tall, TALL["tree"], index=THING)
+
+
+def house(camera, spot, tall, colour, seed, dots=None, nightcap=False, lit=2.0):
+    """A house of the port, its window lit: `tall` to the button on its roof.
+    It faces the eye, and is as much narrower as a wide lens draws it out."""
+    away = camera.away_at(spot[1])
+    k = tall * away / camera.focal / TALL["house"]
+    x, y = camera.spot(spot[0], away)
+    turn = math.atan2(-x, y)
+    o = stand(camera, props.pillow_house("house", colour, dots, nightcap, seed), *spot, tall, TALL["house"], turn)
+    o.scale.x *= math.cos(turn)
+    c, s = math.cos(turn), math.sin(turn)
+    glow((x + (-0.17 * c + 0.62 * s) * k, y + (-0.17 * s - 0.62 * c) * k, 0.28 * k), lit * k * k, "#ffb866", 0.08 * k)
+    return o
+
+
+def lamp(camera, spot, tall, seed=1, faces=1, lit=5.0):
+    """A street lamp, its light on the ground round it."""
+    away = camera.away_at(spot[1])
+    k = tall * away / camera.focal / TALL["lamp"]
+    stand(camera, props.street_lamp(seed), *spot, tall, TALL["lamp"], mirror=faces < 0)
+    x, y = camera.spot(spot[0], away)
+    glow((x + 0.125 * faces * k, y - 0.14 * k, 0.50 * k), lit * k * k, "#ffc070", 0.05 * k)
 
 
 def crystals(camera, stone, u, down, size, seed):
