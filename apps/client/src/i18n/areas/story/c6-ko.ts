@@ -28,14 +28,14 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.landing.title": "줄 잡아 줘요",
   "story.ch6.festival.title": "다시 축제",
   "story.ch6.before.hum":
-    "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+    "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
   "story.ch6.before.count": "키퍼 다섯이 자기 음을 되찾았어요.",
   "story.ch6.before.hunt":
     "어딘가에 틀린 음이 숨어 있어요. 다들 그걸 쫓고 있어요.",
   "story.ch6.previously":
     "지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 누가 봤을까요?",
   "story.ch6.before.yourFace":
-    "아, 나랑 똑같이 생긴 에코가 와서 가만히 듣다가 사라졌어요.",
+    "참, 나랑 얼굴이 똑같은 에코도 왔었죠. 가만히 듣기만 하다 사라졌어요.",
   "story.ch6.before.askIt":
     "Prismell이 저 위에서 다 내려다보는 이에게 물어보랬어요.",
   "story.ch6.opening.place":
@@ -119,7 +119,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.theOldest":
     "이건 몇 해나 묵은 거란다. 누가 한사코 못 올리게 했거든.",
   "story.ch6.wall.notTelling": "누구 건지 난 알지. 하지만 말 안 할 거란다.",
-  "story.ch6.square.tailCarry": "꼬리 배달이라니. 전설이네요.",
+  "story.ch6.square.tailCarry": "꼬리 배달 성공! 마을 역사에 남겠어요.",
   "story.ch6.square.firstBowl":
     "뜨거운 수프 나왔어요! 첫 그릇은 꼬리한테 줄게요.",
   "story.ch6.square.eightToGo":
@@ -186,9 +186,9 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.cameToAsk": "물어볼 게 있어서 왔어요.",
   "story.ch6.terrace.isThereSoup": "…수프 있어요?",
   "story.ch6.terrace.whereItHides":
-    "진짜로 왜 왔는지 알아요. 어디 숨었는지도 봤고요.",
+    "진짜 왜 왔는지 다 알아요. 그게 어디 숨었는지도 제가 봤거든요.",
   "story.ch6.terrace.snuffIt": "안 알려 줘요. 꺼 버릴 거잖아요.",
-  "story.ch6.terrace.makeYou": "그럼 말하게 만들죠.",
+  "story.ch6.terrace.makeYou": "그럼 말해 줄 때까지 대련해요!",
   "story.ch6.terrace.hideInTheSky":
     "잘난 척 아니죠. 저는 꼬리에 숨고, Lumiwick은 하늘에 숨어요.",
   "story.ch6.terrace.lateLaugh": "…하!",
