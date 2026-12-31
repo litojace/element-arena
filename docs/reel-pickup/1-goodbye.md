@@ -2,9 +2,10 @@
 
 Film: `goodbye`, Coilemur vs Pyranda (`reels.ts` on `claude/council-reels-1`). Suggested time: Fri 1 Jan 2027, 5:40 PM PT.
 
-**⏳ Khoan đăng, đang có bản mới hơn.** The owner gave notes on the second cut
-(30 Dec): one voice line is too quiet and the moment isn't clear. Check the
-texts below against the next film.
+Checked against the film the owner chose, with the photo stops, passed by LEAD
+(`claude/council-reels-1-data`, 218f1a604, 27.7 s): `goodbye-instagram.mp4` md5
+`8d01b7d852ea49c57e1ab0c4c004732f`, `goodbye-tiktok.mp4` md5
+`662fb7259b299212e6de89ab9c6a9531`. The cover is frame 55 (1.83 s) of the first.
 
 Withdrawn, never send again (Instagram, then TikTok):
 
