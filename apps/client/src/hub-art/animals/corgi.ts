@@ -131,8 +131,8 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
             seed: 9,
             box: [24, -10, 36, 9],
             lie: () => Math.PI * 0.62,
-            ink: (x, _y, r) =>
-              x + r * 4 < 28
+            ink: (x, y, r) =>
+              x + r * 2 < 30 || y < -6
                 ? null
                 : r < 0.4
                   ? rgba("#c9a58c", 0.55)
@@ -264,7 +264,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
             });
           },
         );
-        melt(g, 0, 6, 0, -1.5);
+        melt(g, 0, 7, 0, 0.5);
       }),
     );
 
@@ -541,7 +541,9 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
   function front(sho: Pt, x: number, y: number, up: number): Pt[] {
     const foot: Pt = [x, y - 1.6 - up],
       wrist: Pt = [x - 0.4 - up * 0.55, y - 4.6 - up * 0.8];
-    return [sho, joint(sho, wrist, 7, 7.6, -1), wrist, foot];
+    // The elbow comes down to the ground in a bow, never into it.
+    const [ex, ey] = joint(sho, wrist, 7, 7.6, -1);
+    return [sho, [ex, Math.min(ey, y - 4.4)], wrist, foot];
   }
 
   function corgi(
@@ -605,7 +607,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     leg(
       g,
       hind([hip[0] + 2, hip[1] + 1], fh.x, fh.y, fh.up, sit),
-      [4.6, 3.4, 2.3, 2.3],
+      [4.6, 3.4, 2.3, 2.3 - sit * 1.4],
       true,
       -fh.up * 0.09,
     );
@@ -639,13 +641,13 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       leg(
         g,
         front([sho[0] - 1.4, sho[1] - 1], nf.x + reachOut, nf.y, nf.up),
-        [5, 3.7, 2.5, 2.4],
+        [5, 3.7, 2.5, 2.4 - bow * 1.4],
         false,
         nf.up * 0.12,
       );
     nearFront();
     const back = hind(hip, nh.x, nh.y, nh.up, sit);
-    leg(g, back, [6, 4, 2.5, 2.4], false, -nh.up * 0.09);
+    leg(g, back, [6, 4, 2.5, 2.4 - sit * 1.4], false, -nh.up * 0.09);
     // The thigh swings with the knee.
     const swing =
       (Math.atan2(back[1][1] - hip[1], back[1][0] - hip[0]) - Math.PI * 0.3) *

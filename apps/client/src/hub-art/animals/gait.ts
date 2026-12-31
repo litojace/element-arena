@@ -207,10 +207,11 @@ export function swell(t: number, from: number, len: number, ramp = 0.3) {
   return smooth(Math.min(1, u / ramp, (len - u) / ramp));
 }
 
-/** The width a turning animal is drawn at: never edge-on, so it never
- *  thins to a line. */
+/** The width a turning animal is drawn at: never near edge-on, where
+ *  a flat drawing thins to a sliver. */
 export const turned = (turn: number) =>
-  Math.abs(turn) < 0.3 ? (turn < 0 ? -0.3 : 0.3) : turn;
+  Math.abs(turn) < TURN_MIN ? (turn < 0 ? -TURN_MIN : TURN_MIN) : turn;
+const TURN_MIN = 0.6;
 
 /** Each animal's own walk, kept as long as the animal is. */
 export function walkers() {

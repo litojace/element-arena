@@ -50,7 +50,7 @@ const KINDS = {
 type Kind = keyof typeof KINDS;
 
 /** Its drawn size: the art here is a little larger than the bird. */
-const SIZE = 0.87;
+const SIZE = 0.9;
 
 const GAIT: GaitSpec = {
   home: [

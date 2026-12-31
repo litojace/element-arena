@@ -208,9 +208,9 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
             [-3.4, 3],
             [-2.8, 7],
             [2.8, 7],
-            [4, 3],
-            [4.6, -1.6],
-            [0.6, -4],
+            [3.2, 3],
+            [2.4, -1.6],
+            [-0.4, -4],
           ]),
           LINE,
           () => {
@@ -572,7 +572,7 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
     g.scale(1 + fluff * 0.05, 1 + fluff * 0.12 + Math.sin(t * 3) * 0.012);
     blit(g, body(), 0, 0);
     g.restore();
-    const root = turn(6.4 - bend * 0.6, -3.6 + bend * 2.2),
+    const root = turn(6.4 - bend * 0.6 + thrust * 0.3, -3.6 + bend * 2.2),
       at: Pt = [
         root[0] + 3 + bend * 3.2 + thrust - fluff * 0.8,
         root[1] - 5.8 + bend * 9.6 + dab * 3 + fluff * 1.4,
