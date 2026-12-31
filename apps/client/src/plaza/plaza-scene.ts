@@ -68,7 +68,7 @@ import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
 import { createFountainBasin } from "./plaza-fountain-basin";
 import { drawFountainLive } from "./plaza-fountain-water";
 import { createFountainNotes } from "./notes/fountain-notes";
-import { flockSparrow, flyingPigeon } from "./plaza-birds";
+import { CROUCH_S, FLIGHT_S, flockSparrow, flyingPigeon } from "./plaza-birds";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { createPlazaWater } from "./plaza-water";
@@ -4789,9 +4789,11 @@ export function openPlaza(options: PlazaScreenOptions) {
         const dx = (b.tx as number) - b.x,
           dy = (b.ty as number) - b.y,
           d = Math.hypot(dx, dy) || 1;
+        b.face = dx > 0 ? 1 : -1;
+        b.st = "crouch";
+        if (b.fly > FLIGHT_S) return;
         b.x += (dx / d) * Math.min(d, 260 * dt);
         b.y += (dy / d) * Math.min(d, 260 * dt);
-        b.face = dx > 0 ? 1 : -1;
         b.z =
           b.fly > 0.6
             ? Math.min(90, b.z + 200 * dt)
@@ -4814,7 +4816,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
         if (inFount(b.tx as number, b.ty as number, 10))
           b.ty = FOUNT.y + FOUNT.wall + FOUNT.ry + 40;
-        b.fly = 2.2;
+        b.fly = CROUCH_S + FLIGHT_S;
         return;
       }
       if (b.wait > 0) {
@@ -5353,7 +5355,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           8,
           26,
           () => {
-            if (b.z > 2) notes.drawBird(g, flyingPigeon(b, time));
+            if (b.z > 2) notes.drawBird(g, flyingPigeon(b));
             else
               GFX.bird(
                 g,

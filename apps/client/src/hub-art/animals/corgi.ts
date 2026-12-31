@@ -594,10 +594,12 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
         HIP[0] + sit * 3 + bow * -2,
         HIP[1] + sit * 5.4 + bow * -0.6 + bob,
       ],
-      up = Math.min(0.62, sit * 0.35 - bow * 0.3 - sniff * 0.06),
+      // Sitting, the back stands steep over the rump, seen a little short.
+      up = Math.min(0.72, sit * 0.7 - bow * 0.3 - sniff * 0.06),
+      spine = SPINE * (1 - sit * 0.14),
       sho: Pt = [
-        hip[0] + Math.cos(up) * SPINE,
-        hip[1] - Math.sin(up) * SPINE - go * Math.sin(beat) * 0.5,
+        hip[0] + Math.cos(up) * spine,
+        hip[1] - Math.sin(up) * spine - go * Math.sin(beat) * 0.5,
       ],
       tilt = Math.atan2(sho[1] - hip[1], sho[0] - hip[0]);
     const [fh, ff, nh, nf] = w.feet;
@@ -613,7 +615,12 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     );
     leg(
       g,
-      front([sho[0] + 2, sho[1] + 1.5], ff.x + reachOut, ff.y, ff.up),
+      front(
+        [sho[0] + 2 - sit * 1.5, sho[1] + 1.5 + sit * 5],
+        ff.x + reachOut,
+        ff.y,
+        ff.up,
+      ),
       [4, 3, 2.3, 2.3],
       true,
       ff.up * 0.12,
@@ -634,13 +641,18 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     g.save();
     g.translate(hip[0], hip[1]);
     g.rotate(tilt);
-    g.scale(1, 1 + breath * 0.05);
+    g.scale(spine / SPINE, 1 + breath * 0.05);
     blit(g, torso(), 0, 0);
     g.restore();
     const nearFront = () =>
       leg(
         g,
-        front([sho[0] - 1.4, sho[1] - 1], nf.x + reachOut, nf.y, nf.up),
+        front(
+          [sho[0] - 1.4 + sit * 3, sho[1] - 1 + sit * 6],
+          nf.x + reachOut,
+          nf.y,
+          nf.up,
+        ),
         [5, 3.7, 2.5, 2.4 - bow * 1.4],
         false,
         nf.up * 0.12,

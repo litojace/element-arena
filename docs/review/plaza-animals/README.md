@@ -3,6 +3,7 @@
 Review pictures only; they leave with the pull request.
 
 - `poses-4x.png`: every pose, today over new, 4x.
+- `sit-takeoff-landing-5x.png`: the corgi sitting down, the pigeon leaving the ground and landing, moment by moment (seconds).
 - `real-plaza-close-day.png`, `-night.png`: the same animals cut from the real screens (844x390), 6x a CSS pixel.
 - `plaza-<size>-<day|night>.jpg`: whole screens, today left, new right.
 - `walk-today-new.mp4`: at the game's own speed, 30 frames a second. The cat and the duck walk only in this clip: in the game the cat keeps its bench and the ducks stay on the water.
@@ -33,7 +34,7 @@ Mean luminance (0–255) and drawn size (world px), over two seconds of each pos
 | Pose        | Luminance     | Size          |
 | ----------- | ------------- | ------------- |
 | Dog, walk   | 160.7 → 164.8 | 55x45 → 53x45 |
-| Dog, sit    | 162.2 → 165.2 | 48x55 → 52x47 |
+| Dog, sit    | 162.2 → 164.7 | 48x55 → 46x51 |
 | Cat, asleep | 153.3 → 154.6 | 49x37 → 55x31 |
 | Cat, awake  | 154.5 → 154.7 | 50x49 → 56x41 |
 | Pigeon      | 121.8 → 131.2 | 37x22 → 36x25 |

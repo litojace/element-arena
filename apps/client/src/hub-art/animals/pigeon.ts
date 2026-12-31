@@ -497,12 +497,13 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
     );
 
   function fly(g: Ctx, t: number) {
-    // Down fast, up slower, the far wing a touch behind the near one.
+    // Down fast, up slower, the far wing a touch behind the near one. At 0
+    // they are up, as the crouch before a flight leaves them.
     const beat = (o: number) => {
-      const a = t * 20 + o;
+      const a = t * 20 + 1.25 + o;
       return 0.12 + 0.88 * Math.sin(a + Math.sin(a) * 0.35);
     };
-    const lift = Math.cos(t * 20) * 0.9;
+    const lift = Math.cos(t * 20 + 1.25) * 0.9;
     blit(g, wing(beat(-0.25), true), 1.6, -2 + lift);
     blit(g, flier(), 0, lift);
     blit(g, wing(beat(0), false), 1, -0.8 + lift);
@@ -555,22 +556,35 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
       // Now and then it fluffs itself up and shakes.
       fluff = st === "idle" ? swell((since + 0.4) % 3.1, 1.3, 0.75, 0.2) : 0,
       shake = fluff * Math.sin(t * 34),
+      // About to fly, or just down: low on its legs, the wings up.
+      crouch = hold(w, "crouch", st === "crouch" ? 1 : 0, dt, 24),
       hips: Pt = [
         0,
-        -10 + go * Math.abs(Math.sin(w.stride * Math.PI * 2)) * -0.5,
+        -10 +
+          go * Math.abs(Math.sin(w.stride * Math.PI * 2)) * -0.5 +
+          crouch * 2,
       ],
-      tilt = bend * 0.62 - fluff * 0.08 + go * 0.03,
+      tilt = bend * 0.62 - fluff * 0.08 + go * 0.03 - crouch * 0.22,
       turn = (x: number, y: number): Pt => [
         hips[0] + x * Math.cos(tilt) - y * Math.sin(tilt),
         hips[1] + x * Math.sin(tilt) + y * Math.cos(tilt),
       ];
     leg(g, [hips[0] + 2, hips[1] + 4.6], w.feet[0], true);
     leg(g, [hips[0] - 0.4, hips[1] + 5.2], w.feet[1], false);
+    const raised = (far: boolean) => {
+      if (crouch < 0.04) return;
+      g.save();
+      g.globalAlpha *= Math.min(1, crouch * 3);
+      blit(g, wing(crouch * (far ? 0.9 : 1), far), far ? 1.6 : 1, -2);
+      g.restore();
+    };
     g.save();
     g.translate(...hips);
     g.rotate(tilt + shake * 0.05);
+    raised(true);
     g.scale(1 + fluff * 0.05, 1 + fluff * 0.12 + Math.sin(t * 3) * 0.012);
     blit(g, body(), 0, 0);
+    raised(false);
     g.restore();
     const root = turn(6.4 - bend * 0.6 + thrust * 0.3, -3.6 + bend * 2.2),
       at: Pt = [
@@ -592,7 +606,8 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
     g.restore();
   }
 
-  /** `st`: idle, walk, peck or fly. */
+  /** `st`: idle, walk, peck, crouch (before and after a flight) or fly,
+   *  whose `t` is the time since it left the ground. */
   function pigeon(
     g: Ctx,
     st: string,
