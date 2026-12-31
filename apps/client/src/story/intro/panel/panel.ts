@@ -5,7 +5,7 @@
  *
  * a: the Journey star's size, the chapter's place and its leads' faces.
  * b: a poster of the chapter, with its title and where you are.
- * c: a pop-up book on a shelf, open at the chapter.
+ * c: a pop-up book on a table, open at the chapter.
  *
  * Pictures: scripts/story-lobby-panel/. Styles:
  * themes/poster/story-panel.css.
@@ -88,9 +88,9 @@ function poster(now: StoryNow) {
 const book = (now: StoryNow) =>
   `<span class="stp-book">${picture("book", now)}${leads(now)}${name()}<i class="stp-at">${esc(at(now))}</i>${stars(now)}</span>`;
 
-/** The poster is too tall for a party's corner: the small one stands in for
- *  it there (story-panel.css shows one of the two). */
-export const panelMarkup = (design: PanelDesign, now: StoryNow) =>
-  ({ a: small, b: (n: StoryNow) => poster(n) + small(n), c: book })[design](
-    now,
-  ) + mark(now);
+/** The poster and the book are too tall for a party's corner: the small one
+ *  stands in for them there (story-panel.css shows one of the two). */
+export function panelMarkup(design: PanelDesign, now: StoryNow) {
+  const large = { a: "", b: poster(now), c: book(now) }[design];
+  return large + small(now) + mark(now);
+}

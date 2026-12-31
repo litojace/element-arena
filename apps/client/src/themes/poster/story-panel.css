@@ -58,7 +58,7 @@
   background: rgba(13, 13, 15, 0.42);
 }
 
-/* ── A, and B in a party: the star's size ── */
+/* ── A, and B and C in a party: the star's size ── */
 /* The star's cream block again, a picture in it, the leads looking out. */
 :root[data-ui="poster"] .story-card .stp-small {
   position: absolute;
@@ -117,7 +117,8 @@
   font-size: calc(11 * var(--u));
 }
 :root[data-ui="poster"] .lobby-layer[data-story-panel="a"],
-:root[data-ui="poster"] .lobby-layer.is-folded[data-story-panel="b"] {
+:root[data-ui="poster"]
+  .lobby-layer.is-folded:is([data-story-panel="b"], [data-story-panel="c"]) {
   --corner-h: calc(
     2 * var(--star-h, var(--lobby-star-h)) + var(--story-gap) + 11px
   );
@@ -150,7 +151,14 @@
   .lobby-layer:not(.is-folded)
   .story-card[data-panel="b"]
   > :is(.stp-small, .item-new),
-:root[data-ui="poster"] .lobby-layer.is-folded .story-card .stp-poster {
+:root[data-ui="poster"]
+  .lobby-layer:not(.is-folded)
+  .story-card[data-panel="c"]
+  > .stp-small,
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .story-card
+  > :is(.stp-poster, .stp-book) {
   display: none;
 }
 /* In units of a panel 160 wide. */
@@ -252,20 +260,13 @@
   }
 }
 /* A thing in the room, not a block: no ink box behind it. */
-:root[data-ui="poster"] .lobby-layer .story-card[data-panel="c"] {
+:root[data-ui="poster"]
+  .lobby-layer:not(.is-folded)
+  .story-card[data-panel="c"] {
   width: var(--panel-w);
   height: calc(var(--panel-w) * 850 / 840);
   background: none;
   box-shadow: none;
-}
-:root[data-ui="poster"] .lobby-layer.is-folded .story-card[data-panel="c"] {
-  --panel-w: 104px;
-}
-/* In a party the book is small: its right page holds the stars alone. */
-:root[data-ui="poster"] .lobby-layer.is-folded[data-story-panel="c"] {
-  --corner-h: calc(
-    var(--star-h, var(--lobby-star-h)) + var(--story-gap) + 106px
-  );
 }
 /* In units of a book 160 wide. */
 :root[data-ui="poster"] .story-card[data-panel="c"] > .stp-book {
@@ -303,30 +304,13 @@
 }
 :root[data-ui="poster"] .stp-book .stp-stars {
   position: absolute;
-  top: 1%;
-  right: 5%;
-  padding: calc(2 * var(--u)) calc(5 * var(--u));
+  top: -2.5%;
+  right: 3%;
+  padding: calc(1 * var(--u)) calc(5 * var(--u));
   background: var(--ink);
   color: var(--paper);
   font-size: calc(12 * var(--u));
   rotate: 5deg;
-}
-:root[data-ui="poster"] .is-folded .stp-book .stp-stars {
-  top: 56%;
-  right: auto;
-  left: 70.5%;
-  padding: 0;
-  background: none;
-  color: var(--ink);
-  font-size: calc(17 * var(--u));
-  translate: -50% -50%;
-  rotate: none;
-}
-:root[data-ui="poster"] .is-folded .stp-book .stp-at {
-  font-size: calc(17 * var(--u));
-}
-:root[data-ui="poster"] .is-folded .stp-book .stp-at:not(:last-child) {
-  display: none;
 }
 /* One line alone stands in the middle of its foot. */
 :root[data-ui="poster"] .stp-poster .stp-foot > :only-child {
@@ -337,7 +321,10 @@
   right: calc(100% - 10px);
 }
 /* On the book's own corner, not its wider table's. */
-:root[data-ui="poster"] .lobby-layer .story-card[data-panel="c"] > .item-new {
+:root[data-ui="poster"]
+  .lobby-layer:not(.is-folded)
+  .story-card[data-panel="c"]
+  > .item-new {
   top: -1%;
   right: 77%;
 }
