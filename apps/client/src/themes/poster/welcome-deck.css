@@ -7,6 +7,9 @@
     100dvh / 390,
     (100vw - var(--safe-left, 0px) - var(--safe-right, 0px)) / 844
   );
+  /* Where the sea of cloud meets the sky, over the rail at every size. The
+     sky and the sea are 108% of the screen to the comic's 900 units. */
+  --horizon: 50%;
   position: absolute;
   inset: 0;
   z-index: -2;
@@ -30,20 +33,29 @@
   position: absolute;
   left: 50%;
   /* Past the screen's edges, so its slow turn never bares them. */
-  top: -4%;
-  block-size: 108%;
+  top: calc(var(--horizon) - 60.5%);
+  block-size: 67.2%;
   min-inline-size: 108%;
   inline-size: auto;
   object-fit: cover;
   translate: -50% 0;
 }
 /* Two of the same strip in a row: as one leaves, the other has its place. */
-:root[data-ui="poster"] .deck-clouds {
+:root[data-ui="poster"] :is(.deck-clouds, .deck-sea) {
   position: absolute;
-  top: 3%;
   left: 0;
   display: flex;
   inline-size: max-content;
+}
+:root[data-ui="poster"] .deck-clouds {
+  top: 3%;
+}
+:root[data-ui="poster"] .deck-sea {
+  top: calc(var(--horizon) - 12%);
+}
+:root[data-ui="poster"] .deck-sea img {
+  block-size: 49.9dvh;
+  inline-size: auto;
 }
 :root[data-ui="poster"] .deck-clouds img {
   block-size: 52dvh;
@@ -85,15 +97,19 @@
   left: calc(var(--x) * var(--deck-u));
   bottom: calc(var(--up) * var(--deck-u));
 }
-/* Its shade on the boards. */
+/* Where its feet touch the boards: darkest right under them, a little to the
+   left, away from the low sun. Its long shade is painted on the ship. */
 :root[data-ui="poster"] .deck-crew.has-shade::before {
   content: "";
   position: absolute;
-  left: calc(var(--m) * -42);
-  top: calc(var(--m) * -9);
-  inline-size: calc(var(--m) * 84);
-  block-size: calc(var(--m) * 18);
-  background: radial-gradient(closest-side, #2a103080, #2a103000);
+  left: calc(var(--m) * -52);
+  top: calc(var(--m) * -10);
+  inline-size: calc(var(--m) * 96);
+  block-size: calc(var(--m) * 22);
+  background:
+    radial-gradient(closest-side, #2a1030b0, #2a103000) 60% 40% / 62% 60%
+      no-repeat,
+    radial-gradient(closest-side, #2a103080, #2a103000);
 }
 :root[data-ui="poster"] .welcome-deck .deck-crew img {
   position: absolute;
@@ -136,8 +152,14 @@
   animation-duration: 48s;
 }
 :root[data-ui="poster"] .deck-clouds {
-  animation-name: deck-clouds;
   animation-duration: 150s;
+}
+/* Far below: slower than the small clouds near us. */
+:root[data-ui="poster"] .deck-sea {
+  animation-duration: 420s;
+}
+:root[data-ui="poster"] :is(.deck-clouds, .deck-sea) {
+  animation-name: deck-strip;
   animation-timing-function: linear;
   animation-direction: normal;
 }
@@ -150,7 +172,8 @@
   animation-name: deck-lantern;
   animation-duration: 2.9s;
 }
-/* The wind in it is painted: a row of frames, one loop (paint/pennant.ts). */
+/* The wind in it is painted: a row of frames, one loop
+   (scripts/welcome-blender/aboard/pennant.py). */
 :root[data-ui="poster"] .deck-flag {
   overflow: hidden;
 }
@@ -179,7 +202,7 @@
     transform: translate3d(2.4%, 1.4%, 0);
   }
 }
-@keyframes deck-clouds {
+@keyframes deck-strip {
   to {
     transform: translate3d(-50%, 0, 0);
   }
@@ -230,10 +253,12 @@
   animation: none;
 }
 
-/* A very wide screen: the ship still reaches both its sides. */
+/* A very wide screen: the ship still reaches both its sides. Her rail stands
+   higher on it, and the horizon with it. */
 @media (min-aspect-ratio: 14/5) {
   :root[data-ui="poster"] .welcome-deck {
     --deck-u: calc(100vw / 1080);
+    --horizon: 40%;
   }
 }
 /* What an open keyboard leaves of a phone: the crew stays beside the form,
@@ -248,6 +273,7 @@
 @media (orientation: portrait) {
   :root[data-ui="poster"] .welcome-deck {
     --deck-u: min(100dvh / 600, 100vw / 390);
+    --horizon: 47%;
     --mid: -250;
     --raised: 82;
   }

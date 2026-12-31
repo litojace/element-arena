@@ -1,7 +1,7 @@
 /**
  * The airship's layout in deck units (docs/welcome-deck.md): 844 x 390 of
  * them fill a phone's screen, `x` from its middle and `up` from its bottom.
- * The painters (paint/) and the page (deck.ts) both read it, so a champion
+ * The page (deck.ts) and Blender (scripts/welcome-blender) both read it, so a champion
  * and the thing it stands at always meet.
  */
 export interface DeckBox {
@@ -16,11 +16,10 @@ export interface DeckBox {
 export const PICTURES = {
   /** Boards, rails, the upper deck and the mast, past the screen's edges. */
   ship: { x: -550, up: -112, w: 1100, h: 720 },
-  wheel: { x: -298, up: 147, w: 72, h: 52 },
+  wheel: { x: -293, up: 150, w: 66, h: 60 },
   binnacle: { x: -326, up: 12, w: 44, h: 62 },
   galley: { x: -265, up: 8, w: 104, h: 74 },
   "chart-table": { x: -174, up: 74, w: 100, h: 46 },
-  "nest-back": { x: 196, up: 226, w: 88, h: 26 },
   nest: { x: 196, up: 206, w: 88, h: 48 },
   "hammock-back": { x: 234, up: 126, w: 122, h: 56 },
   hammock: { x: 234, up: 106, w: 122, h: 78 },
@@ -38,5 +37,5 @@ export const BALLOON = { w: 1100, h: 72 } as const;
 /** Heights the crew stands at. */
 export const FLOOR = { front: 20, upper: 157, rail: 153, nest: 218 } as const;
 /** The pennant's file is this many pictures in a row, one loop of its wave
- *  (paint/pennant.ts; the steps in themes/poster/welcome-deck.css). */
+ *  (scripts/welcome-blender/aboard/pennant.py; the steps in themes/poster/welcome-deck.css). */
 export const PENNANT_FRAMES = 36;
