@@ -20,7 +20,7 @@ import { BEHIND_THE_BOX, shutFrom, trucked, walks, winksAt } from "../moves";
 
 /** It lets go of the lid and winds up: a skip back, clear of the box. It leaps, turns over the lid by way
  *  of us, lands, finds the box with its paws, and is off. */
-const WINDS_UP = { lets: -0.62, skips: -0.5, over: 0.2, back: 0.2, hop: 0.03 },
+const WINDS_UP = { lets: -0.62, skips: -0.5, over: 0.2, back: 0.27, hop: 0.03 },
   LEAPS = { crouches: -0.25, off: 0, lands: 0.36, high: 0.62 } as const,
   /** Its eyes are shut while it turns. */
   TURNS = { toUs: 0.13, on: 0.23 } as const,
@@ -86,9 +86,9 @@ function windsUp(t: number): Change {
     arms: turning([...LEANED.arms!], WOUND, ease(t, lets, skips + over)),
     act(s) {
       const k = ease(t, lets, skips + over);
-      leansBack(s, -10 * k);
+      leansBack(s, -16 * k);
       // (Its chin comes up off the lid, from how 23 has it.)
-      bows(s, -12 * k);
+      bows(s, -17 * k);
     },
   };
 }
@@ -150,8 +150,9 @@ function flies(t: number): Change {
         1 + 0.03 * (1 - ready) + 0.13 * crouched - 0.04 * bump(t, off, lands),
         1 - 0.05 * (1 - ready) - 0.19 * crouched + 0.06 * bump(t, off, lands),
       );
+      if (facing === "right") bows(s, -5 * (1 - down));
       if (facing !== "down")
-        leansBack(s, over > 0 ? -16 * (1 - 2 * over) : mix(-14, -16, ready));
+        leansBack(s, over > 0 ? -16 * (1 - 2 * over) : mix(-20, -16, ready));
     },
   };
 }

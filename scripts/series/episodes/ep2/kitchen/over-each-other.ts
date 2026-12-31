@@ -29,7 +29,7 @@ export interface OnThing {
 export interface Order {
   behind: string;
   before: string;
-  /** How much of the smaller one the two share, 0 to 1. */
+  /** How much of the smaller one the two share where it is seen, 0 to 1. */
   share: number;
 }
 export interface Overlaps {
@@ -52,6 +52,9 @@ function inParts(pictures: readonly Laid[]) {
   }
   return parts;
 }
+/** A tail's shadow is its own, and the tail in its figure's picture. */
+const isOf = (whose: string, figure: string) =>
+  whose === figure || whose.startsWith(`${figure}'s `);
 const sum = (mask: Float32Array) => mask.reduce((all, it) => all + it, 0);
 
 export function overEachOther(
@@ -79,10 +82,14 @@ export function overEachOther(
     loose: string[] = [],
     order: Order[] = [];
   parts.forEach((over, k) => {
+    // (What stands before it hides it.)
+    const seen = over.mask.slice();
+    for (const it of parts.slice(k + 1))
+      if (!it.shades) it.mask.forEach((a, i) => (seen[i] *= 1 - a));
     if (!over.shades) {
       for (const under of parts.slice(0, k)) {
         if (under.shades || under.of === over.of) continue;
-        const both = sum(over.mask.map((it, i) => it * under.mask[i])),
+        const both = sum(seen.map((it, i) => it * under.mask[i])),
           least = Math.min(sum(over.mask), sum(under.mask));
         if (both > A_SPOT)
           order.push({
@@ -92,13 +99,9 @@ export function overEachOther(
       }
       return;
     }
-    // (What stands before both hides it.)
-    const seen = over.mask.slice();
-    for (const it of parts.slice(k + 1))
-      if (!it.shades) it.mask.forEach((a, i) => (seen[i] *= 1 - a));
     if (
       sum(seen) > A_SPOT &&
-      !parts.some((it) => it.of === over.of && !it.shades)
+      !parts.some((it) => !it.shades && isOf(over.of, it.of))
     )
       loose.push(over.of);
     // (Of several things there, it lies on the nearest.)

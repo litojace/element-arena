@@ -107,9 +107,15 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
       const { made, shown } = stands(t, (shown, since) =>
           stage.overlaps(shown, since, goneBefore + t),
         ),
-        held = shown.actors.filter(({ box }) => box && !box.onHead);
+        held = shown.actors.filter(
+          // (From its back, it is before the box itself.)
+          ({ box, facing }) => box && !box.onHead && facing !== "up",
+        );
       return {
         ...made,
+        loose: made.loose.filter(
+          (it) => !(it === "box" && shown.actors.some(({ box }) => box)),
+        ),
         order: [
           ...made.order,
           ...held.map(({ id }) => ({ behind: id, before: "box", share: 1 })),
