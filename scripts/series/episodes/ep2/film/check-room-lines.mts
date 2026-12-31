@@ -31,11 +31,12 @@ await withServer(async () => {
       each: (frame, told) => (seen[frame] = told),
     });
     looked += seen.length;
-    const surfaces = new Set(seen.flat().map(({ nth }) => nth));
-    for (const nth of surfaces) {
+    const nameOf = ({ nth, line }: OffLine) => `surface ${nth}'s ${line}`,
+      lines = new Set(seen.flat().map(nameOf));
+    for (const name of lines) {
       const steps = seen.flatMap((now, i) => {
-          const was = seen[i - 1]?.find((it) => it.nth === nth),
-            is = now.find((it) => it.nth === nth);
+          const was = seen[i - 1]?.find((it) => nameOf(it) === name),
+            is = now.find((it) => nameOf(it) === name);
           return was && is
             ? [{ frame: i, by: Math.abs(is.by - was.by), is }]
             : [];
@@ -45,10 +46,10 @@ await withServer(async () => {
       trembling += 1;
       const most = bad.reduce((a, b) => (b.by > a.by ? b : a));
       console.log(
-        `TREMBLES ${labelOf(shot.number)}, surface ${nth}: ${bad.length} pictures from ${(bad[0].frame / FPS).toFixed(2)} to ${(bad.at(-1)!.frame / FPS).toFixed(2)} s, at most ${most.by.toFixed(1)} px at ${(most.frame / FPS).toFixed(2)} s, round ${most.is.x}, ${most.is.y}`,
+        `TREMBLES ${labelOf(shot.number)}, ${name}: ${bad.length} pictures from ${(bad[0].frame / FPS).toFixed(2)} to ${(bad.at(-1)!.frame / FPS).toFixed(2)} s, at most ${most.by.toFixed(1)} px at ${(most.frame / FPS).toFixed(2)} s, round ${most.is.x}, ${most.is.y}`,
       );
     }
   }
 });
-console.log(`${looked} pictures, ${trembling} surfaces tremble`);
+console.log(`${looked} pictures, ${trembling} lines tremble`);
 if (trembling) process.exitCode = 1;

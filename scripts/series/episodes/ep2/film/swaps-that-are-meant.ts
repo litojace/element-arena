@@ -23,6 +23,10 @@ export const SWAPS_THAT_ARE_MEANT: readonly (QuickMove & {
     why: "only its head and its near arm are over the box there, and they are before it all along",
   },
   {
+    ...{ shot: 39, who: "box", past: "pyranda", from: 1.25, to: 1.35 },
+    why: "is caught, and held from then on: in the picture nothing changes",
+  },
+  {
     ...{ shot: 51, who: "pyranda", past: "box", from: 0.6, to: 0.65 },
     why: "turns its back to us, its eyes shut: from there the box is behind it",
   },
