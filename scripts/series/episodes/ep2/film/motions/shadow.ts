@@ -75,7 +75,9 @@ const chops: Motion = {
       letsGo = ease(t, PUTS_DOWN.stands, PUTS_DOWN.stands + 0.2),
       opens = ease(t, PUTS_DOWN.opens, PUTS_DOWN.stands - 0.02),
       // (Up again as it stands: else its nuts are before a mouth.)
-      stoops = bump(t, PUTS_DOWN.from, PUTS_DOWN.stands);
+      stoops = bump(t, PUTS_DOWN.from, PUTS_DOWN.stands),
+      // (And a little taller than it is: its chin is off the nuts by then.)
+      rises = bump(t, PUTS_DOWN.opens, 2 * PUTS_DOWN.stands - PUTS_DOWN.opens);
     // (Off the bag to both sides, down beside it, and only then out.)
     const downTo = {
       upper: mix(CLEAR_OF_IT.upper, HANGS.upper, letsGo),
@@ -111,7 +113,10 @@ const chops: Motion = {
         ),
         act(s) {
           shrinks(1.3)(s);
-          s.squash(1 + 0.02 * stoops, 1 - 0.045 * stoops);
+          s.squash(
+            1 + 0.02 * stoops - 0.02 * rises,
+            1 - 0.045 * stoops + 0.06 * rises,
+          );
           s.move(0, -0.7 * goes.steps);
           // (Over to it, and back with it.)
           tilts(
@@ -126,7 +131,7 @@ const chops: Motion = {
           : {
               ...{ ...HOLDS_IT, bag: true, bagLoose: 2 * opens },
               // (Up to where it will stand, its nuts as high as the chin.)
-              bagLower: -0.8 * opens,
+              bagLower: -1.6 * opens,
               arms: both({
                 upper: mix(HUGS.upper, CLEAR_OF_IT.upper, opens),
                 fore: mix(HUGS.fore, CLEAR_OF_IT.fore, opens),

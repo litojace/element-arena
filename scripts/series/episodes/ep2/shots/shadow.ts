@@ -19,9 +19,8 @@ const GLOOMY = dimmed(lampsOut(2), 0.68);
 const OUT = FRONT.out;
 /** Voltkit's: its end comes up where Pyranda's paw is. */
 const IN_ITS_PAW = { bends: [-16, -4, 14, 40, 76] };
-/** Its paws are taken: the bag stands at its feet, where its arms let go of
- *  it, all its nuts below the chin. */
-export const BAG_DOWN = floor(LINKED.pyranda, 2.38);
+/** Its paws are taken: the bag stands at its feet. */
+export const BAG_DOWN = floor(LINKED.pyranda, 2.14);
 export const putDown = ({ bag }: Ready, at: Place = BAG_DOWN) => {
   const it = bag(at);
   // (As much light left on it as on them: its paper stays a warm brown.)
