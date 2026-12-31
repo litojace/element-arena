@@ -42,6 +42,7 @@ from game_view import SUN_WAY, VIEW
 STEP = 1.6
 SAMPLES = 14
 FOG_SAMPLES = 24
+FOG_BLUR = 2.2  # px of that render: its voxels would show as a fine weave
 
 
 def only_seen(shown):
@@ -77,7 +78,7 @@ def foggy(stem):
     s.cycles.pixel_filter_type, s.cycles.filter_width = "BLACKMAN_HARRIS", 1.5
     fog.alone()
     s.render.resolution_percentage = 50
-    seen = cv2.GaussianBlur(cv2.medianBlur(model.shot(stem + "-tmp", "RGBA").copy(), 5), (0, 0), 0.8)
+    seen = cv2.GaussianBlur(cv2.medianBlur(model.shot(stem + "-tmp", "RGBA").copy(), 5), (0, 0), FOG_BLUR)
     np.save(fog_brush.path(stem), cv2.resize(seen, size, interpolation=cv2.INTER_CUBIC).astype(np.float16))
 
 

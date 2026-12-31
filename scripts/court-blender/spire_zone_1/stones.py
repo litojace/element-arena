@@ -106,9 +106,9 @@ def outcrop(name, x, y, w, h, seed):
     tall = block(name + "-b", chipped(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 9, 8, seed + 1), 31, STONE, beds, CUT, seed=seed + 1)
     s = Built(name + "-c")
     middle = x + w * (a + b) / 2
-    cluster(s, middle, front - 23, 26, w * 0.74, h - 26 - 27, seed, 5)
-    side = x + w * (0.86 if turned else 0.14)
-    crystal(s, side, front - 14, 12, 5.5, 27, 0.16 if turned else -0.16, lit=True)
+    cluster(s, middle, front - 23, 26, w * 0.74, h - 26 - 31, seed, 5)
+    side = x + w * (0.83 if turned else 0.17)
+    crystal(s, side, front - 14, 12, 5.5, 27, 0.12 if turned else -0.12, lit=True)
     crystal(s, side + (-9 if turned else 9), front - 9, 11, 4, 16, 0.05)
     return joined([low, tall, s.done()])
 

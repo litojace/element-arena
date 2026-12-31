@@ -7,7 +7,7 @@ import fog
 import numpy as np
 from noise import fbm, smooth
 
-from game_view import place
+from game_view import UP, place
 
 F = np.float32
 SIDE = 1536
@@ -15,7 +15,7 @@ SIDE = 1536
 PUFFS = ((3.0, 24, 1.05), (1.7, 44, 0.60), (0.9, 90, 0.22))
 
 
-def heights(seed, reach, mounds=(), puffs=PUFFS, calm=0.46, most=1.0):
+def heights(seed, reach, mounds=(), puffs=PUFFS, calm=0.46, most=0.78):
     """The clouds' map: `calm` is how much of it lies quiet (0.3 little, 0.6 most)."""
     n, px = SIDE, SIDE / reach
     r = np.random.default_rng(seed)
@@ -48,8 +48,9 @@ def lay(window, level, banks=(), long=2.7, seed=5, across=560, soft=0.20, much=0
     `banks`: clouds that lie where we want them: x, y, half as wide and as
     deep as they are (px), and how high (cloud lengths)."""
     x0, x1, y0, y1 = window
-    # A thing that lies low shows further down: its ground lies further up.
-    (left, back, foot), (right, front, _) = place(x0 - 60, y0 + level - 60, level), place(x1 + 60, y1 + level + 60, level)
+    # A thing that lies low shows further down: its ground lies further up. What
+    # stands nearer than the picture's last row still rises into it.
+    (left, back, foot), (right, front, _) = place(x0 - 60, y0 + level - 60, level), place(x1 + 60, y1 + level + UP * long + 60, level)
     wide, deep = float(right - left), float(back - front)
     reach = max(wide, deep) / long
     side = long * reach

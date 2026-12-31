@@ -22,14 +22,10 @@ def arcade(s, x0, front, low, high, many, pitch=160, deep=26, open_=58, seen_thr
     spring = high - 14 - open_
     for k in range(many):
         a, b, m = x0 + pitch * k, x0 + pitch * (k + 1), x0 + pitch * (k + 0.5)
-        s.use(stone(P.WALL, P.WALL_DARK))
-        s.block(a, m - open_, front - deep, front, low, spring, 0.01).block(m + open_, b, front - deep, front, low, spring, 0.01)
-        turn = [math.pi * t / 14 for t in range(15)]
-        bow = [(m + open_ * math.cos(t), spring + open_ * math.sin(t)) for t in turn]
-        for (x1, u1), (x2, u2) in zip(bow, bow[1:]):
-            s.solid([(x2, front, u2), (x1, front, u1), (x1, front, high), (x2, front, high)], [(x2, front - deep, u2), (x1, front - deep, u1), (x1, front - deep, high), (x2, front - deep, high)])
-        for lo, hi in ((a, m - open_), (m + open_, b)):
-            s.block(lo, hi, front - deep, front, spring, high, 0.01)
+        # One face a bay: cut in slices, each joint would wear like an edge.
+        bow = [(m - open_ * math.cos(t), spring + open_ * math.sin(t)) for t in (math.pi * n / 28 for n in range(29))]
+        bay = [(b, high), (a, high), (a, low), (m - open_, low), *bow, (m + open_, low), (b, low)]
+        s.use(stone(P.WALL, P.WALL_DARK)).solid([(x, front, u) for x, u in bay], [(x, front - deep, u) for x, u in bay])
         s.use(plain(P.WALL_LIT, P.WALL))
         for t in range(11):
             p, q = (math.pi * (t + e) / 11 for e in (0.03, 0.97))
