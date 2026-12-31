@@ -2,7 +2,7 @@
 import { newCanvas, put, rasterize } from "../../../engine/paint";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
-import { CM, standing } from "../kitchen/surfaces";
+import { CM, facingDoor, standing } from "../kitchen/surfaces";
 import { MIDDLE } from "./spoon-in-air";
 import { spoonPicture } from "./spoon-picture";
 
@@ -39,9 +39,27 @@ const onTheBeam = (
 const splitRoom = { x: -20, y: -10, w: 40, h: 20 } as const;
 const paintSplit = (more = "") =>
   rasterize("The split wood", SPLIT + more, splitRoom, DENSE);
-export async function paintHole() {
+export async function paintHole(): Promise<(at: Place) => InRoom> {
   const hole = await paintSplit(SLOT);
-  return (at: Place) => onTheBeam(at, splitRoom.w, (c) => put(c, hole));
+  return (at: Place) => {
+    const reach = splitRoom.w / 2 / CM,
+      flat = onTheBeam(at, splitRoom.w, (c) => put(c, hole));
+    return {
+      ...flat,
+      // (On that side of the beam: from its other side nobody sees it.)
+      surfaces: (lens) =>
+        lens.eye.x > at.x
+          ? flat.surfaces(lens).map(({ art }) => ({
+              art,
+              corners: facingDoor(
+                at.x,
+                [at.y - reach, at.y + reach],
+                [at.up - reach, at.up + reach],
+              ),
+            }))
+          : [],
+    };
+  };
 }
 /** Over so many cm it goes into the dark of the slot. */
 const INTO_THE_DARK = 4.2;

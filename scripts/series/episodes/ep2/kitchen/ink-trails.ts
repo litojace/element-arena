@@ -17,6 +17,7 @@ import {
   WALL_Y,
 } from "../kitchen-map";
 import { INK_LOOK } from "./ink-look";
+import { inkShoulder } from "./ink-shoulder";
 import type { Pen } from "./materials";
 import type { Covers } from "./room";
 import { CM, facingUs, lying, painted, type Surface } from "./surfaces";
@@ -437,7 +438,11 @@ function paintTrails() {
   const trails: Covers = {
     ...onTheRoom,
     ...{
-      cupboards: [whole.shelf, whole.cupboards],
+      cupboards: [
+        whole.shelf,
+        whole.cupboards,
+        inkShoulder(at, WALL_Y, EDGE_Y),
+      ],
       floor: [whole.floor],
     },
     bench: [whole.bench],
