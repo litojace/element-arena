@@ -133,12 +133,14 @@ const FEARS = { from: 0.34, starts: 3.74, ends: 3.94, on: 0.35 } as const,
   STEPS_BACK = { from: 1.72, to: 2.35 } as const,
   BAG_FALLS = {
     /** It starts, both paws fly up, and the bag out of them onto the bench. */
-    ...{ starts: 0.1, from: 0.24, to: 0.52, high: 0.12, aside: 0.2 },
+    ...{ starts: 0.1, from: 0.24, to: 0.52, high: 0.12, aside: 0.26 },
     /** Where they had it, ahead of its chest: past its face, never behind
      *  its head. */
-    chest: { x: 3.5, y: 1.78, up: 0.1 },
-    /** So far up its paws take it before they let go, in rig units. */
-    raised: 6,
+    chest: { x: 3.42, y: 1.78, up: 0 },
+    /** So far out its paws push it before they let go, and up, in rig units:
+     *  clear of its chin and of both paws, so that nobody sees it change from
+     *  behind them to before them. */
+    pushed: { out: 15, up: -1 },
     /** Its paws are up, and at its chest with the nut it kept. */
     ...{ flung: 0.34, chested: 0.62 },
   } as const,
@@ -173,10 +175,10 @@ function jumpingNut(t: number): Place {
   };
 }
 const HUGS_IT = [arm("armL", SIDE.farHolds), arm("armR", SIDE.holds)],
-  /** Both paws under it, thrown up. */
-  UP_WITH_IT = [
-    arm("armL", { upper: 68, fore: 104 }),
-    arm("armR", { upper: 52, fore: 92 }),
+  /** Both paws at it, all the way out. */
+  OUT_WITH_IT = [
+    arm("armL", { upper: 78, fore: 88 }),
+    arm("armR", { upper: 74, fore: 84 }),
   ],
   LET_GO = [
     arm("armL", { upper: 82, fore: 118 }),
@@ -217,12 +219,13 @@ const backsAway: Motion = {
         },
         ...(t < BAG_FALLS.from
           ? {
-              ...{ bag: true, bagLower: -BAG_FALLS.raised * throws },
+              ...{ bag: true, bagLower: -BAG_FALLS.pushed.up * throws },
+              bagCloser: -BAG_FALLS.pushed.out * throws,
               arms: armsThrough(
                 [
                   { at: -1, arms: HUGS_IT },
                   {
-                    ...{ at: BAG_FALLS.starts, arms: UP_WITH_IT },
+                    ...{ at: BAG_FALLS.starts, arms: OUT_WITH_IT },
                     over: BAG_FALLS.from - BAG_FALLS.starts,
                   },
                 ],
@@ -232,7 +235,7 @@ const backsAway: Motion = {
           : {
               arms: armsThrough(
                 [
-                  { at: -1, arms: UP_WITH_IT },
+                  { at: -1, arms: OUT_WITH_IT },
                   { at: BAG_FALLS.from, arms: LET_GO, over: 0.08 },
                   {
                     ...{ at: BAG_FALLS.flung, arms: still("pyranda").arms! },
