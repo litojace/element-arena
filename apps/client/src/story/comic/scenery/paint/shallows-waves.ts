@@ -1,7 +1,6 @@
 /**
  * The waves of Pearlwater Shallows that a panel moves (chapter 2): the
- * long surge that rolls over the Flats and the column it throws up at the
- * idol (panel 2); the tea-time wave curling at the Wreck, and the same wave
+ * column of water over the idol (panel 2); the tea-time wave curling at the Wreck, and the same wave
  * frozen into a slide (panel 6). Water and ice are one outline, so a panel
  * fades from one to the other and nothing shifts.
  */
@@ -27,48 +26,6 @@ import { SHALLOWS } from "./shallows-palette";
 
 type Texel = [number, number, number, number];
 const texel = (col: RGB, a = 1): Texel => [...col, 255 * clamp01(a)] as Texel;
-
-// ── Panel 2: the surge, rolling at the camera ──
-
-export const SURGE_SIZE = { w: 3600, h: 330 } as const;
-/** The surge's crest at x, px from the picture's top. */
-const crestAt = (x: number) =>
-  44 +
-  (fbm(x / 520, 0.4, 260, 3) - 0.5) * 96 +
-  (fbm(x / 70, 0.7, 261, 3) - 0.5) * 34;
-
-/** One long wave seen from in front: foam on its lip, its face in shade. */
-export function surge(c: Ctx) {
-  const { w, h } = SURGE_SIZE;
-  texture(c, 0, 0, w, h, 1.1, (x, y) => {
-    const d = y - crestAt(x);
-    if (d < 0) return [0, 0, 0, 0];
-    const v = d / (h - crestAt(x));
-    // The face: water drawn up it in long streaks, clear green near the top
-    // where the light comes through, dark at the foot.
-    const streak = fbm(x / 15 + v * 2.2, d / 120, 262, 3) - 0.5;
-    const body = fbm(x / 210, d / 90, 263, 3) - 0.5;
-    let col = mix(SHALLOWS.shoal, SHALLOWS.sea, clamp01(v * 2.2));
-    col = mix(col, SHALLOWS.seaDeep, clamp01((v - 0.35) * 1.5));
-    col = tone(col, streak * 0.5 + body * 0.3);
-    // The lip: foam spilling down in fingers.
-    const spill = 4 + fbm(x / 90, 0.2, 264, 3) ** 3 * 210;
-    const lace = fbm(x / 13 + d / 30, d / 12, 265, 3);
-    const foam =
-      clamp01((spill - d) / 26 + (lace - 0.44) * 3.4) *
-      clamp01((spill * 2.4 + 16 - d) / 20);
-    col = mix(col, SHALLOWS.foam, foam);
-    // Churned white where it meets the sand, then nothing.
-    const churn = clamp01(
-      (v - 0.7) * 4 + (fbm(x / 34, d / 13, 266, 3) - 0.5) * 2,
-    );
-    col = mix(col, SHALLOWS.foam, churn * 0.85);
-    const foot = clamp01((1 - v) * 9 + (fbm(x / 40, 0.9, 267, 2) - 0.6) * 3);
-    // Its top is torn spray, never a ruled edge.
-    const torn = (d - 7 * lace) / 5;
-    return texel(col, Math.min(torn, foot));
-  });
-}
 
 export const COLUMN_SIZE = { w: 380, h: 392 } as const;
 
