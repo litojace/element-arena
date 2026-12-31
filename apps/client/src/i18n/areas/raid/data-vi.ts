@@ -185,7 +185,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.prison.summary":
     "Bong bóng nhốt bạn và trôi về phía boss. Bấm đánh liên tục (hoặc nhờ bạn chọc vỡ).",
   "raid.attack.prison.tip":
-    "Đồng đội chọc vỡ bong bóng bằng ba đòn. Một mình thì bấm đánh liên tục để thoát trước khi nó trôi tới miệng boss.",
+    "Đồng đội chọc vỡ bong bóng bằng ba đòn. Một mình thì bấm đánh liên tục để thoát trước khi nó trôi tới chỗ boss.",
   "raid.attack.lunge": "Bóng Lao",
   "raid.attack.lunge.summary":
     "Một đường tối từ cái bóng tới bạn. Né ngang ra.",
@@ -340,7 +340,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.2.objective":
     "Chia nhau đảo. Chọc bạn bè ra khỏi bong bóng.",
   "raid.chapter.tidewyrm.2.detail":
-    "Triều Cường làm ngập sàn (mỗi đảo vừa hai người), Xoáy Ngầm hút mọi người vào, và Ngục Bong Bóng chở một người tới miệng boss: chọc vỡ bằng ba đòn. Giờ sóng đã cao: đứng trên đảo.",
+    "Triều Cường làm ngập sàn (mỗi đảo vừa hai người), Xoáy Ngầm hút mọi người vào, và Ngục Bong Bóng chở một người tới chỗ boss: chọc vỡ bằng ba đòn. Giờ sóng đã cao: đứng trên đảo.",
   "raid.chapter.tidewyrm.3": "Bão Dâng",
   "raid.chapter.tidewyrm.3.objective":
     "Tiếp tục cho nó mắc cạn. Sống sót qua các combo.",

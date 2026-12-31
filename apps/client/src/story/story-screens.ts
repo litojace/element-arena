@@ -5,6 +5,8 @@
  * (tests/unit/story-screens-apart.test.ts).
  */
 export { openWorldMap } from "./world/world-map";
+export { firstPictures } from "./world/map-ahead";
+export { downloadPicture } from "./world/picture-loads";
 export { asYou, prepareComic, readComic } from "./comic/read-comic";
 export { dropPrepared } from "./comic/comic-ahead";
 export { buildComic } from "./comic/comic-screen";

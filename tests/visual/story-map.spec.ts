@@ -276,6 +276,8 @@ for (const size of SIZES)
         "c1-t4",
       );
       // The comic before T4, read, is there to read again; then T4 itself.
+      // (Nothing takes the focus until the clouds part.)
+      await expect(page.locator("[data-wm-stop='ch1.acorn']")).toBeVisible();
       await page.focus("[data-wm-stop='ch1.acorn']");
       await page.keyboard.press("Enter");
       await expect(page.locator("[data-wm-read='ch1.acorn']")).toBeVisible();

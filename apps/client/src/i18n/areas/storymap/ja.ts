@@ -52,6 +52,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.comic.next": "そのあとの話。バトルなし、読むだけ。",
   "storymap.comic.read": "読む",
   "storymap.comic.opening": "ちょっと待って、マンガをひらくよ…",
+  "storymap.coming": "ちょっと待って、もうすぐ着くよ…",
   "storymap.kind.duel": "決闘",
   "storymap.kind.teams": "チーム戦",
   "storymap.kind.ffa": "乱戦",

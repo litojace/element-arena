@@ -156,7 +156,8 @@ test("a stop the player picked first is not covered by the comic", async ({
   page,
 }) => {
   await openTrail(page, MAIN.length, LAST);
-  // Picked while the trail is still arriving.
+  // Picked while the trail is still arriving, the clouds just parting.
+  await expect(page.locator(`[data-wm-stop="${KEEPER}"]`)).toBeVisible();
   await page.focus(`[data-wm-stop="${KEEPER}"]`);
   await page.keyboard.press("Enter");
   await expect(page.locator(`[data-wm-play="${KEEPER}"]`)).toBeVisible();

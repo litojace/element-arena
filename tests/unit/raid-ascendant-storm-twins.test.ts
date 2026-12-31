@@ -63,7 +63,7 @@ import {
   type RaidWarning,
 } from "../../packages/shared/src/raid";
 import { SPIRE_PHONE_CONTROLS } from "../../packages/shared/src/spire";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
+import { bossAttackTile } from "../../apps/client/src/skill-tiles";
 
 const DT = 1 / 30;
 type Inner = AscendantStormTwinsArena & { [key: string]: any };
@@ -433,7 +433,8 @@ describe("Ascendant Storm Twins' kit", () => {
       expect.arrayContaining(["mirror-charge", "short-circuit"]),
     );
     expect(guide).toHaveLength(8);
-    for (const kind of guide) expect(BOSS_ATTACK_ART, kind).toContain(kind);
+    for (const kind of guide)
+      expect(bossAttackTile(kind), kind).toContain(`tile-attack-${kind}.webp`);
   });
   it("with one twin down, both new moves become a Thunderclap", () => {
     for (const kind of ["mirror-charge", "short-circuit"] as RaidAttack[]) {

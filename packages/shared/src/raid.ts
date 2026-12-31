@@ -539,7 +539,7 @@ export const RAID_ATTACKS: Record<
   },
   prison: {
     name: "Bubble Prison",
-    tip: "Teammates pop the bubble with three hits. Alone, mash your attack to break out before it reaches the boss's mouth.",
+    tip: "Teammates pop the bubble with three hits. Alone, mash your attack to break out before it reaches the boss.",
     summary:
       "A bubble seals you and drifts to the boss. Mash attack (or have friends pop it).",
   },
@@ -1421,7 +1421,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
       name: "Turning Tide",
       objective: "Share the islands. Pop trapped friends out.",
       detail:
-        "High Tide floods the floor (two raiders fit on an island), the Undertow pulls everyone in, and a Bubble Prison carries one raider to the boss's mouth: pop it with three hits. Waves are high now: stand on an island.",
+        "High Tide floods the floor (two raiders fit on an island), the Undertow pulls everyone in, and a Bubble Prison carries one raider to the boss: pop it with three hits. Waves are high now: stand on an island.",
     },
     {
       name: "Storm Surge",
@@ -2734,7 +2734,7 @@ export interface RaidState {
     vy: number;
     until: number;
   }[];
-  /** Raiders sealed in a Bubble Prison, drifting to the boss's mouth. */
+  /** Raiders sealed in a Bubble Prison, drifting to the boss. */
   prisons?: {
     playerId: string;
     x: number;

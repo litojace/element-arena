@@ -11700,7 +11700,7 @@ body #arena-overlay .raid-draft > .panel-actions {
   }
 }
 
-/* Illustrated skill icons (skill-tiles.ts, boss-attack-art.ts): a painted scene, framed by its
+/* Illustrated skill icons (skill-tiles.ts): a painted scene, framed by its
    container. Rounded squares in lists and cards, circles in the round
    in-match buttons. */
 .skill-icon.skill-art {

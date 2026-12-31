@@ -181,7 +181,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.prison.summary":
     "거품에 갇혀 보스 쪽으로 떠내려가요. 공격 연타 (아니면 팀원이 터뜨려요).",
   "raid.attack.prison.tip":
-    "팀원이 3번 치면 거품이 터져요. 혼자면 보스 입에 닿기 전에 공격 연타로 탈출해요.",
+    "팀원이 3번 치면 거품이 터져요. 혼자면 보스에게 닿기 전에 공격 연타로 탈출해요.",
   "raid.attack.lunge": "그림자 돌진",
   "raid.attack.lunge.summary":
     "그림자에서 나에게 어두운 선이 뻗어요. 옆으로 비켜요.",
@@ -334,7 +334,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.2": "물때가 바뀌어요",
   "raid.chapter.tidewyrm.2.objective": "섬을 나눠요. 갇힌 팀원을 꺼내요.",
   "raid.chapter.tidewyrm.2.detail":
-    "밀물이 바닥을 잠그고 (섬엔 2명까지), 역류가 모두를 끌어당기고, 거품 감옥이 한 명을 보스 입으로 데려가요. 3번 쳐서 터뜨려요. 이제 파도가 높으니 섬에 서요.",
+    "밀물이 바닥을 잠그고 (섬엔 2명까지), 역류가 모두를 끌어당기고, 거품 감옥이 한 명을 보스에게 데려가요. 3번 쳐서 터뜨려요. 이제 파도가 높으니 섬에 서요.",
   "raid.chapter.tidewyrm.3": "만조",
   "raid.chapter.tidewyrm.3.objective": "계속 좌초시켜요. 연속 공격을 버텨요.",
   "raid.chapter.tidewyrm.3.detail":
