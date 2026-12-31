@@ -34,6 +34,7 @@ import {
   paintedProp,
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
+import { buildPanel } from "./comic-panel";
 import {
   armsAtRest,
   cameraOf,
@@ -237,12 +238,6 @@ export class ComicStage {
     console.error(`comic ${this.comic.id}, page ${page.id}: ${why(error)}`);
   }
 
-  /** A panel couldn't be built with its cast and props: it goes without. */
-  leaveOut(panel: ComicPanel, page: ComicPage, error: unknown) {
-    this.castless.add(panel);
-    this.trouble(page, error);
-  }
-
   /** A panel with those who touch in it standing where they meet. */
   private settled(panel: ComicPanel, page: ComicPage): ComicPanel {
     try {
@@ -296,8 +291,39 @@ export class ComicStage {
   /** Make no more pages: the comic is being left. */
   enough = () => this.pace.drop();
 
+  /**
+   * Page `i`'s panels, built, each figure and thing in its place; the page
+   * must be ready. A panel that can't have them has its words: a phone
+   * short of memory gives no canvas.
+   */
+  panelNodes(i: number): HTMLElement[] {
+    const page = this.comic.pages[i];
+    if (!this.ready(i))
+      throw new Error(
+        `comic ${this.comic.id}, page ${page.id}: built before it was painted`,
+      );
+    return page.panels.map((panel, p) => {
+      const built = () =>
+        buildPanel(
+          panel,
+          {
+            pose: (a) => this.still(a, panel),
+            prop: (thing) => this.prop(thing, panel),
+          },
+          p,
+        );
+      try {
+        return built();
+      } catch (error) {
+        this.castless.add(panel);
+        this.trouble(page, error);
+        return built();
+      }
+    });
+  }
+
   /** An actor's still picture, if it painted (and with it all its `panel`'s). */
-  still(a: ComicActor, panel?: ComicPanel) {
+  private still(a: ComicActor, panel?: ComicPanel) {
     if (panel && this.castless.has(panel)) return undefined;
     return this.stills.get(poseKey(orderFor(a, this.you)));
   }
@@ -307,7 +333,10 @@ export class ComicStage {
    * copies it where the prop stands (comic-panel.ts placed), as it does the
    * kit's sprite. Drawn from the decoded picture once, when first asked.
    */
-  prop(prop: ComicProp, panel: ComicPanel): HTMLCanvasElement | undefined {
+  private prop(
+    prop: ComicProp,
+    panel: ComicPanel,
+  ): HTMLCanvasElement | undefined {
     if (this.castless.has(panel)) return undefined;
     const picture = paintedProp(prop, this.scenery);
     if (!picture) return undefined;
