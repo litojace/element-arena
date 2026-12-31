@@ -870,7 +870,13 @@ Sound not listened to.
 - **The falling box, six pictures:** its shadow is a soft oval now.
 - **To look at in the clip:** in the strip's pictures 5 to 7 the flame's upper edge fades out over the body. It must not flicker in motion. The yes waits for the clip.
 
-## Scene 6, the new clip (Dec 31, `0c99db173`): yes for the picture
+## Scene 6, the new clip (Dec 31, `0c99db173`): yes taken back, one must
+
+- **Must (the LEAD's find):** shot 39, pictures 420 and 424 (14.00 and 14.13 s): Pyranda's shut eye is a squint for one picture, twice. Both pictures were on our sheet; we were looking at the box and its shadow, not at the face.
+- **After that, every picture of scene 6 for its faces:** no other. The one-picture check names 8.67 (the flame swinging), 12.47 and 12.50 (the spoon flying past) and 14.00.
+- **Scene 4 (`1bca999da`) looked at again the same way,** all 371 pictures and the check: no find. Its yes stands.
+
+What held in the first look:
 
 - **The throw, 6.90–9.67, every picture,** 8.50–9.27 at 2x and 8.63–8.80 again in the full-size file: the flame keeps its size, color and layer from the paw into the air; the arm runs into the body in every picture; the flame's fading upper edge does not flicker.
 - **The box's shadow:** 13.13–14.27 every second picture and 14.00–14.53 every picture. It grows on the floor under the falling box, never on Pyranda or Cindrake, and closes under the box when it lands.
