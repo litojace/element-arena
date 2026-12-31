@@ -34,15 +34,14 @@ const torn = (s: number) =>
   1 - CUT * (0.5 + 0.5 * Math.cos(2 * Math.PI * (s * TONGUES + 0.1)));
 
 /**
- * Two tones and one hot edge, no ink line: the deeper tone is its own rim on
- * a pale court. `fine` adds the hot edge, which Low goes without. Nothing of
- * it lies past `reach`.
+ * A charred rim, two tones and a white-hot core. The rim and the core are what
+ * the eye finds in a crowd: the dark one parts it from sand and other fires,
+ * the pale one from a dark floor. Nothing of it lies past `reach`.
  */
 export function flameStroke(
   g: G,
   { me, reach, tail, head, wide, alpha }: FlameStroke,
   tones: FireTones,
-  fine: boolean,
 ) {
   if (alpha <= 0.01 || Math.abs(head - tail) < 0.05) return;
   /** Its edge that lies `share` of its width in, from `s0` to `s1` along it. */
@@ -60,9 +59,10 @@ export function flameStroke(
         edge(from, s0, s1, false),
         edge(to, s0, s1, true),
       );
-  layer(tones.deep, 0, 1, 0, 1);
-  layer(tones.gold, 0.12, 0.62, 0.2, 0.97);
-  if (fine) layer(tones.pale, 0.16, 0.34, 0.5, 0.94);
+  layer(tones.ink, 0, 1, 0, 1);
+  layer(tones.deep, 0.07, 0.9, 0.05, 0.985);
+  layer(tones.gold, 0.13, 0.68, 0.16, 0.97);
+  layer(tones.pale, 0.18, 0.46, 0.34, 0.95);
 }
 
 /** The true edge of the reach, faint: how far it hits, all of it at once. */

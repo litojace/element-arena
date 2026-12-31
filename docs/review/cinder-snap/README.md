@@ -50,3 +50,13 @@ Median: {'cover': 5.26, 'bright': 17.69, 'color': 27.11, 'pieces': 11.5, 'edges'
 |   1 | Cinder Snap (Cindrake) |      4.9 |         22 |    28 |      8 |     1003 |      192 | 1.38 |       0.21 |
 
 Median: {'cover': 4.9, 'bright': 21.76, 'color': 27.92, 'pieces': 8.5, 'edges': 1003, 'stays': 191.67, 'peak': 1.38, 'total': 0.21, 'second': 210.98}
+
+## A, clearer
+
+The owner could not find A in a crowd. Three claw marks now, wider, with a dark rim and a
+pale core, and they stand a moment before they fade: `clearer-crops-3x.jpg`, `clearer-*.mp4`
+(today, the first A, the clearer A). The pictures and clips above show the first A.
+
+|   # | Move                   | Covers ‰ | Brightness | Color | Pieces | Edges px | Stays ms | Peak | Whole cast |
+| --: | ---------------------- | -------: | ---------: | ----: | -----: | -------: | -------: | ---: | ---------: |
+|   1 | Cinder Snap (Cindrake) |     14.4 |         24 |    30 |      8 |     3006 |      267 | 4.34 |       0.82 |

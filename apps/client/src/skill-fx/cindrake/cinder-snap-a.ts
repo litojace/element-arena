@@ -9,17 +9,18 @@ import { flameStroke, reachLine } from "./flame-stroke";
 import { singedBy } from "./singed-by";
 
 /**
- * Cindrake · Cinder Snap: one swipe of flaming claws. The long stroke runs
- * round the true edge of the reach, a short one inside of it, and both curl
- * off the far end into a few embers.
+ * Cindrake · Cinder Snap: one swipe of flaming claws, three marks side by side.
+ * The long one runs round the true edge of the reach. They cut across fast,
+ * then the whole swipe stands a moment, so it is seen in a crowd, and fades.
  */
-const LASTS = 220,
+const LASTS = 300,
   /** The strokes are across by this share of it, and shed their embers. */
-  SHEDS = 0.45;
+  SHEDS = 0.35;
 /** Each stroke: how far out, how much of the arc, how wide, how far behind. */
 const STROKES = [
-  { out: 1, arc: 1, wide: 34, late: 0 },
-  { out: 0.74, arc: 0.6, wide: 20, late: 0.06 },
+  { out: 1, arc: 0.96, wide: 50, late: 0 },
+  { out: 0.71, arc: 0.78, wide: 34, late: 0.05 },
+  { out: 0.47, arc: 0.6, wide: 22, late: 0.1 },
 ];
 
 function swipe(
@@ -44,7 +45,7 @@ function swipe(
     // fighter and every warning line.
     fx.afterFighters(() => {
       const me = at?.() ?? { x, y },
-        alpha = smoothstep(0, 0.07, k) * (1 - smoothstep(0.55, 1, k));
+        alpha = smoothstep(0, 0.07, k) * (1 - smoothstep(0.62, 1, k));
       if (!shed && k > SHEDS) {
         shed = true;
         fx.burst({
@@ -71,17 +72,16 @@ function swipe(
           {
             me,
             reach: a.range * s.out,
-            tail: way(fx.reduced ? 0.15 : 0.75 * smoothstep(0, 0.8, k)),
+            tail: way(fx.reduced ? 0.04 : 0.55 * smoothstep(0.35, 1, k)),
             head: way(
               fx.reduced
-                ? 0.85
-                : 0.4 + 0.6 * smoothstep(-0.1, 0.55, k - s.late),
+                ? 0.96
+                : 0.3 + 0.7 * smoothstep(-0.12, 0.32, k - s.late),
             ),
             wide: s.wide,
             alpha,
           },
           tones,
-          fx.lavish,
         );
       }
     }),
