@@ -211,7 +211,10 @@
 }
 /* Five full-width signs ("ストーリー") keep off the cream line. */
 :root[data-ui="poster"]:lang(ja) .story-card-words b,
-:root[data-ui="poster"] .story-card:not([data-moment="before"]) b {
+:root[data-ui="poster"]
+  .story-card:not([data-moment="before"])
+  .story-card-words
+  b {
   font-size: calc(13 * var(--u));
 }
 :root[data-ui="poster"] .story-card-at {

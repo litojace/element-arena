@@ -13,6 +13,7 @@ import { setInner } from "../../ui/patch";
 import { chapterTitle } from "../world/region-words";
 import { nightPicture, readyChapterScene } from "./chapter-window";
 import { nightLamps } from "./night-lamps";
+import { panelAsked, panelMarkup } from "./panel/panel";
 import type { StoryNow } from "./story-now";
 
 /** Where you are, in the two short words there is room for, and your stars;
@@ -87,6 +88,10 @@ export function syncStoryCard(
     card.title = label;
   }
   card.dataset.moment = now.moment;
-  setInner(card, storyCardMarkup(now));
+  const panel = panelAsked();
+  if (panel) {
+    card.dataset.panel = layer.dataset.storyPanel = panel;
+    setInner(card, panelMarkup(panel, now));
+  } else setInner(card, storyCardMarkup(now));
   return changed;
 }

@@ -40,7 +40,7 @@ export function readyChapterScene(chapter: Chapter) {
 const field = (chapter: Chapter) =>
   `var(--el-${CHARACTERS[chapter.leads[0]].element.toLowerCase()})`;
 /** The whole fighter as one picture, in the game's own look. */
-const lead = (id: CharacterId) =>
+export const leadPicture = (id: CharacterId) =>
   svgPicture(`story-window ${id}`, () => fighterArt(id), id);
 
 /** The sky the premiere plays under. */
@@ -51,5 +51,5 @@ export const chapterScene = (chapter: Chapter) =>
   `<span class="sw-scene" aria-hidden="true" style="--sw-field:${field(chapter)}">${scenery(sceneOf(chapter))}${chapter.leads
     .slice(0, 2)
     .reverse()
-    .map((id) => `<span class="sw-lead">${lead(id)}</span>`)
+    .map((id) => `<span class="sw-lead">${leadPicture(id)}</span>`)
     .join("")}</span>`;
