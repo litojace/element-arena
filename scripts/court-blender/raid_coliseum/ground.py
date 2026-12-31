@@ -1,0 +1,120 @@
+"""The coliseum's floor: broad worn slabs with sand the wind has laid over
+them in long drifts, so that stone shows between, polished where all have run."""
+import courtkit  # noqa: F401
+import numpy as np
+from noise import mix, rgb, smooth
+
+import world_noise as wn
+from sand import ripples
+
+from . import palette as P
+from .mosaic import band
+from .paving import either, slabs, wheel
+from .veins import veins
+
+F = np.float32
+SQUASH = 0.65
+WIDE = 176         # px from slab to slab
+# The wheel the middle is paved in, round its pillar: rings of wedges (from,
+# to, how many; px of ground), and which of them is mosaic.
+MIDDLE = 800, 480 / SQUASH
+RINGS = (0, 84, 9), (84, 160, 14), (160, 217, 1), (217, 300, 22)
+MOSAIC, HORNS = 2, 22
+PROUD = 3.0        # how high a slab stands over its joints (drawn px)
+
+
+def noise(x, y, wide, seed, octaves=4):
+    """Noise lying on the ground: blobs `wide` px across, as deep as the camera squashes them."""
+    return wn.at(x, y / SQUASH, wide, 700 + seed, octaves)
+
+
+def drift(x, y, layout):
+    """How high the sand lies (drawn px over the joints' foot; under PROUD the
+    slabs come through), and how far along the wind a point is."""
+    deep = y / SQUASH
+    along = 0.86 * x + 0.5 * deep + (noise(x, y, 520, 1, 2) - 0.5) * 420
+    across = 0.86 * deep - 0.5 * x + (noise(x, y, 480, 2, 2) - 0.5) * 260
+    # Long tongues that lie along the wind.
+    tongue = wn.at((along / 2.7).astype(F), across.astype(F), 250, 703, 3)
+    high = PROUD + (tongue - 0.635) * 26
+    for o in layout["cover"]:
+        # Bare where the wind is squeezed past a pillar, banked in its lee.
+        cx, cy = o["x"] + o["w"] / 2, (o["y"] + o["h"] * 0.86) / SQUASH
+        away = np.hypot(x - cx, deep - cy)
+        lee = np.hypot((x - cx - 74) / 1.5, deep - cy - 30)
+        high = high - 4.0 * np.exp(-((away / 110) ** 2)) + 5.5 * np.exp(-((lee / 62) ** 2))
+    # The wind sweeps the middle, where the pillars stand open to it.
+    high = high - 4.2 * np.exp(-((np.hypot(x - MIDDLE[0], deep - MIDDLE[1]) / 330) ** 4))
+    edge = np.minimum.reduce([x, 1600 - x, y * 1.3, (900 - y) * 1.3])
+    high = high + 8 * smooth(80, 0, edge + (noise(x, y, 90, 4) - 0.5) * 70)
+    return high, along
+
+
+def stone(x, y, fine, mid):
+    """The paving alone: color, and height over the joints' foot (drawn px)."""
+    # Their edges run a little crooked.
+    at = x + (mid - 0.5) * 16 + (fine - 0.5) * 5
+    deep = y / SQUASH + (noise(x, y, 110, 6) - 0.5) * 16
+    s = slabs(at, deep, WIDE, 3)
+    built, out, round_ = wheel(x + (fine - 0.5) * 3, y / SQUASH + (mid - 0.5) * 5, MIDDLE, RINGS)
+    whole = RINGS[-1][1]
+    s.edge = np.minimum(s.edge, np.maximum(out - whole, 0))
+    s = either(out < whole, built, s)
+    pick = (s.chance(1) * len(P.SLABS)).astype(int).clip(0, len(P.SLABS) - 1)
+    colour = np.stack([rgb(c) for c in P.SLABS]).astype(F)[pick]
+    # Each leans its own way, a hair.
+    lean = ((s.chance(2) - 0.5) * s.dx + (s.chance(3) - 0.5) * s.dy) / WIDE
+    up = PROUD * smooth(1.0, 7.5, s.edge) + 2.2 * lean + 0.9 * (s.chance(4) - 0.5)
+    # Worn pale in the middle, darker along its rim, stained here and there.
+    broad, grit = noise(x, y, 240, 7), noise(x, y, 9, 13, 3)
+    colour = mix(colour, rgb(P.SLAB_WORN), 0.60 * smooth(8, 58, s.edge) * smooth(0.38, 0.64, broad))
+    colour = mix(colour, rgb(P.SLAB_EDGE), 0.42 * smooth(17, 3, s.edge) * smooth(0.30, 0.62, mid))
+    # Beds of the quarry show as faint bands, each slab's its own way.
+    turn = s.chance(6) * np.pi
+    bed = noise(x * 0 + (s.dx * np.sin(turn) + s.dy * np.cos(turn)) * 6 + 900 * s.chance(7), (s.dx * np.cos(turn) - s.dy * np.sin(turn)) * 0.6, 60, 14, 3)
+    colour = colour * (1 + 0.15 * (bed - 0.5) + 0.12 * (mid - 0.5) + 0.12 * (fine - 0.5))[..., None]
+    # Pits where softer grains have gone.
+    pit = smooth(0.70, 0.80, grit) * smooth(0.46, 0.66, fine)
+    colour = mix(colour, rgb(P.SLAB_EDGE), 0.45 * pit)
+    # The arris that faces the sun is rubbed bright.
+    toward = np.where(s.dx * 0.8 + s.dy * 0.6 < 0, 1.0, 0.15)
+    colour = mix(colour, rgb(P.SLAB_LIT), 0.50 * toward * smooth(3.5, 5.5, s.edge) * smooth(10, 6.5, s.edge) * smooth(0.38, 0.55, fine))
+    joint = smooth(3.4, 1.2, s.edge + (fine - 0.5) * 3.4)
+    colour = mix(colour, rgb(P.JOINT), 0.80 * joint)
+    # One in three has cracked through; the crack wanders.
+    way = s.chance(8) * np.pi
+    off = np.abs(s.dx * np.sin(way) + s.dy * np.cos(way) + (noise(x, y, 90, 8) - 0.5) * 46 + (fine - 0.5) * 9)
+    crack = smooth(2.3, 0.8, off) * (s.chance(9) < 0.34) * (1 - joint)
+    colour, up = mix(colour, rgb(P.CRACK), 0.62 * crack), up - 1.2 * crack - 0.5 * pit
+    # The band of mosaic lies level, a hair under the slabs.
+    r0, r1, _ = RINGS[MOSAIC]
+    laid = smooth(r0 + 1.0, r0 + 2.4, out) * smooth(r1 - 1.0, r1 - 2.4, out)
+    small, lost = band(out, round_, r0 + 2, r1 - 2, HORNS, mid, noise(x, y, 74, 21, 3))
+    return mix(colour, small, laid), up + (PROUD - 0.6 - 1.2 * lost - up) * laid
+
+
+def floor(x, y, layout):
+    broad, mid, fine = noise(x, y, 420, 10), noise(x, y, 110, 11), noise(x, y, 26, 12)
+    colour, up = stone(x, y, fine, mid)
+    colour, up = veins(x, y, layout, colour, up)
+    high, along = drift(x, y, layout)
+    high = high + (mid - 0.5) * 5 + (fine - 0.5) * 2.2
+    small = ripples(along + (mid - 0.5) * 60 + (fine - 0.5) * 7, 14.5, 0.72)
+    deep = smooth(PROUD + 0.8, PROUD + 5, high)
+    sand = mix(rgb(P.SAND), rgb(P.SAND_LIT), 0.7 * deep * smooth(0.35, 0.65, broad))
+    sand = sand * (1 + deep * (0.045 * smooth(0.55, 0.95, small) - 0.05 * smooth(0.34, 0.0, small)))[..., None]
+    # Sand lies in what is lower than itself, and thins out over the stone.
+    over = smooth(-0.7, 0.9, high - up)
+    dusted = 0.30 * smooth(-3.6, -0.4, high - up)
+    colour = mix(mix(colour, sand, dusted), sand, over)
+    # A drift's own low edge, in its small shade.
+    rim = smooth(-1.3, -0.35, high - up) * smooth(0.5, -0.3, high - up)
+    colour = colour * (1 - 0.10 * rim)[..., None]
+    top = PROUD + 5.5 * (1 - np.exp(-np.maximum(high - PROUD, 0) / 5.5))
+    lies = np.maximum(up, np.minimum(high, top)) + 0.4 * small * deep * over
+    return colour, lies
+
+
+def lie(x, y, layout, dressed):
+    colour, up = floor(x, y, layout)
+    return up.astype(F), colour.astype(F)
