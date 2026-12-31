@@ -148,8 +148,7 @@ Decoded memory is today's, all pictures but the thumbnail.
 
 ## Before any of them
 
-1. PR #2139 lands on 2.0, which brings `scripts/comic-blender`. I merge it in
-   and drop `COMIC_KIT`.
+1. Done: PR #2139 landed and is merged in, so the kit needs no `COMIC_KIT`.
 2. A pure move of its own: what a second den needs leaves `club/` for
    `scripts/den-blender/`: the plank and beam builders, the lamp, cords, the
    shelf, the soft shadow, the light set-up. The Clubhouse is rendered once
