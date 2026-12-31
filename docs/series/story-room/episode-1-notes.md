@@ -207,3 +207,19 @@ Every picture from 106.00 to 107.07, before and after; the rest at 5 to 10 a sec
 - The owner approved the flight (from the LEAD, Dec 31).
 - For the turn's own draft: at 106.87–106.90 Pyranda's tail goes from left to right in one picture.
 - Pyranda's tail tip, raised and lying, 107.3–110.1: clean at 4x. Sound not checked.
+
+### The lightning, draft (Dec 31, `ep1-thunder-draft.mp4`, `a9670ab86`): the strike yes, one must on a flame
+
+Every picture 63.30–64.87, every second one to 66.03, light measured in each picture; sound measured, not heard.
+
+- **The story reads without sound:** knock, strike in the window, the lamp dips (darkest 64.03), flares once (64.13)
+  and is out by 64.30, half a breath in the dark, then the scream (words 64.67). Two bright moments, no strobing.
+- **Sound against picture:** knock 63.40, crack from 63.83 with the brightest window, scream from 64.65; the crack
+  has died down before the scream. They fit.
+- **The rug:** the stump's and Pyranda's shadows fall away from the window; the window's bars lie on the rug. Right.
+- **The paws:** off the lid over 63.43–63.53, picture by picture. Right.
+- **Must (older than the draft): the flame on Pyranda's tail is grey, with a blue-grey heart,** from 63.30 at the
+  latest to 64.13, then warm at once at 64.17 when the lamp goes. A flame gives light; it does not take the room's
+  shade. Draw it warm through the whole shot, as it is from 64.17.
+- **Could:** in the dark Voltkit's eyes leap up (65.2–65.45) while its body stays faintly on the box to 65.77; the
+  ear at the window shows most. Before it was the same, but shorter. Let the body go dark with the eyes' leap.
