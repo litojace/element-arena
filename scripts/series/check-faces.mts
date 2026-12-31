@@ -9,18 +9,19 @@
  * (shut-together.ts).
  *
  * Nor may anybody's eyes be another drawing for a picture or two, and then what
- * they were (continuity/eye-flashes.ts).
+ * they were, or shut and lift for as long (eye-changes.ts).
  *
  * Then asks for some of the frames again from the last to the first: a still
  * must show what the film does, eyes open or shut, whatever was drawn before.
  */
+import { FPS } from "./engine/scene";
+import { EPISODE_1 } from "./episodes/ep1/episode";
 import {
   eyeFlashes,
   eyeFlashTold,
+  liftedLids,
   type EyesDrawn,
-} from "./continuity/eye-flashes";
-import { FPS } from "./engine/scene";
-import { EPISODE_1 } from "./episodes/ep1/episode";
+} from "./eye-changes";
 import { shutTogether } from "./shut-together";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
@@ -127,6 +128,13 @@ function eyes({ faces }: (typeof seen)[number]) {
     ]),
   );
 }
+for (const { id } of seen[0].faces)
+  for (const frame of liftedLids(seen.map((it) => eyes(it).get(id)!))) {
+    broken++;
+    console.log(
+      `BROKEN ${id}'s shut lids lift at ${(frame / FPS).toFixed(2)} s`,
+    );
+  }
 const first = new Map(seen.map((frame) => [frame.t, eyes(frame)]));
 for (const frame of again)
   for (const [id, high] of eyes(frame)) {

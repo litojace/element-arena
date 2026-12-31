@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eyeFlashes } from "../../scripts/series/continuity/eye-flashes";
+import { eyeFlashes, liftedLids } from "../../scripts/series/eye-changes";
 import { atLeastShut } from "../../scripts/series/engine/held-lids";
 import type { MoveStage } from "../../apps/client/src/animation/champion-moves";
 
@@ -23,6 +23,17 @@ describe("eyes that flash another drawing", () => {
     expect(eyes("normal", SHUT, "worried", "worried")).toEqual([]);
     expect(eyes("normal", undefined, "normal")).toEqual([]);
     expect(eyes(SHUT, "normal", "normal", "normal", SHUT)).toEqual([]);
+  });
+});
+describe("shut lids that lift", () => {
+  it("are named when they are down again a picture or two later", () => {
+    expect(liftedLids([-0.5, -0.5, 0.3, -0.5])).toEqual([2]);
+    expect(liftedLids([-0.5, 0.2, 0.2, -0.5])).toEqual([1]);
+  });
+  it("may open, breathe and blink", () => {
+    expect(liftedLids([-0.5, 0.3, 0.5, 0.5, -0.5])).toEqual([]);
+    expect(liftedLids([-0.5, -0.49, -0.5])).toEqual([]);
+    expect(liftedLids([0.5, 0.3, -0.5, -0.5, 0.3, 0.5])).toEqual([]);
   });
 });
 describe("lids that are down already", () => {

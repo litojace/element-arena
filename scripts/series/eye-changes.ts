@@ -1,6 +1,7 @@
-/** Inside a shot: eyes that are another drawing for a picture or two, and then
- *  what they were before. */
-import { FPS } from "../engine/scene";
+/** Eyes that are something else for a picture or two, and then what they were:
+ *  another drawing, or shut lids that lift. (Episode 2 asks the same of its own
+ *  staging, in continuity/eye-flashes.ts.) */
+import { FPS } from "./engine/scene";
 
 /** Which drawing each one's eyes are in one picture; none from behind. */
 export type EyesDrawn = Readonly<Record<string, string | undefined>>;
@@ -38,5 +39,17 @@ export function eyeFlashes(frames: readonly EyesDrawn[]): EyeFlash[] {
     });
   });
 }
+/** Shut lids that lift so far, of an eye's height, are seen to. */
+const LIFTS = 0.05;
+/** The frames in which somebody's shut lids lift for a picture or two. `highs`:
+ *  how high its eyes are in each; below 0, a lid is down. */
+export const liftedLids = (highs: readonly number[]) =>
+  highs.flatMap((high, frame) => {
+    const before = highs[frame - 1],
+      after = highs.slice(frame + 1, frame + 1 + SHORT);
+    return before < 0 && high - before > LIFTS && after.some((it) => it < 0)
+      ? [frame]
+      : [];
+  });
 export const eyeFlashTold = ({ who, frame, lasts, was, flashes }: EyeFlash) =>
   `${who}'s eyes at ${(frame / FPS).toFixed(2)} s (frame ${frame}): ${flashes} for ${lasts} between ${was}`;
