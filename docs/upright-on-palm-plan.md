@@ -1,7 +1,12 @@
 # Plan: what lies on the palm stays upright
 
 Working notes for the PR after #2159 (2.0). Not started: it waits for #2159 to be
-in, for account 2's answer on the `plaza/` files, and for 8:00 PM PT on 31 Dec.
+in and for 8:00 PM PT on 31 Dec.
+
+Account 2 agreed (31 Dec, through the lead) to edits in three `plaza/` files and
+no others: `plaza-rig.ts`, `plaza-rig-paint.ts`, `plaza-hands-paint.ts`. Their
+lead looks at the head before the merge. First check whether #2133 (the pets)
+touches the same files in `animation/`: if so, wait for it or join it first.
 
 ## The fault
 
@@ -45,7 +50,7 @@ sunbara highfive raised 83% angles -7..126 | turn 95: median 17 worst 102 | turn
    and in fights. `rig.ts` is long: the new picture gets a file of its own, as
    `held-mallet.ts` has.
 5. `plaza/` (`plaza-rig.ts`, `plaza-rig-paint.ts`, `plaza-hands-paint.ts` for
-   fishing) shows it there. **Account 2's files: not before they agree.**
+   fishing) shows it there. **Account 2's files: these three only.**
 
 ## Hold to
 
