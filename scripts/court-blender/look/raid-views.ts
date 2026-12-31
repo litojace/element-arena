@@ -97,6 +97,25 @@ export const RAID_VIEWS: Record<string, RaidView> = {
     ticks: 150,
     still: false,
   },
+  // The raid close by each side wall, the lower half of it in sight.
+  "left-wall": {
+    raiders: [
+      [110, 560],
+      [240, 660],
+    ],
+    boss: [430, 600],
+    ticks: 30,
+    still: false,
+  },
+  "right-wall": {
+    raiders: [
+      [1490, 560],
+      [1360, 660],
+    ],
+    boss: [1170, 600],
+    ticks: 30,
+    still: false,
+  },
   // The slam's ring over the arena's middle, half filled.
   slam: {
     raiders: [
