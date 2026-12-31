@@ -1,5 +1,8 @@
 /** Cindrake's spoon out of its paw. */
 import { newCanvas, put } from "../../../engine/paint";
+import { hullOf } from "../../../engine/hull";
+import { OUTSIDE } from "../../../props/spoon-form";
+import { seenIn } from "../../../props/spoon-view";
 import type { Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { shapeShadow } from "../kitchen/shape-shadow";
@@ -27,33 +30,25 @@ export function spoonInAir(at: Place, turn: number, roll = 0): InRoom {
   return {
     ...{ at, shadow: [0, 0], lights: [] },
     surfaces: (lens) => [standing(lens, art, at)],
-    throws: (lens) => shapeShadow(lens, at, spoonFromAbove(turn)),
+    throws: (lens) => shapeShadow(lens, at, spoonFromAbove(turn, roll)),
   };
 }
-/** The same from right over it, about its middle: a thin handle and a longer,
- *  rounder bowl, as long as it leans. */
-function spoonFromAbove(turn: number) {
-  const way = (turn * Math.PI) / 180,
-    { bowl, handle } = FROM_ABOVE;
-  // (`along` from the handle's end to the bowl's.)
-  const spot = (along: number, near: number) =>
-    [along * Math.sin(way), along * Math.cos(way), near] as const;
-  return [
-    [
-      ...[spot(handle.from, -handle.half), spot(bowl.middle, -handle.half)],
-      ...[spot(bowl.middle, handle.half), spot(handle.from, handle.half)],
-    ],
-    Array.from({ length: 20 }, (_, i) => {
-      const a = (i / 20) * 2 * Math.PI;
-      return spot(
-        bowl.middle + bowl.long * Math.cos(a),
-        bowl.half * Math.sin(a),
-      );
-    }),
-  ];
+/** Where its bowl begins, from its grip. */
+const NECK = 21;
+/** The same from right over it, about its middle: its handle and its bowl. */
+function spoonFromAbove(turn: number, roll: number) {
+  const see = seenIn({ turn, roll }),
+    middle = see([-MIDDLE, 0, 0]);
+  const part = (isIn: (along: number) => boolean) => {
+    const spots = OUTSIDE.spots
+      .flat()
+      .filter(([along]) => isIn(along))
+      .map(see);
+    // (All of it is as high as its middle, for a shadow.)
+    const up = -spots.reduce((sum, [, y]) => sum + y, 0) / spots.length;
+    return hullOf(spots.map(([x, , near]) => ({ x, y: near }))).map(
+      ({ x, y }) => [x - middle[0], up + middle[1], y - middle[2]] as const,
+    );
+  };
+  return [part((along) => along <= NECK), part((along) => along >= NECK - 1)];
 }
-/** In cm from its middle. */
-const FROM_ABOVE = {
-  handle: { from: -24, half: 1.9 },
-  bowl: { middle: 11, long: 11.5, half: 5.5 },
-} as const;

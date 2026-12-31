@@ -43,20 +43,42 @@ export async function paintHole() {
   const hole = await paintSplit(SLOT);
   return (at: Place) => onTheBeam(at, splitRoom.w, (c) => put(c, hole));
 }
+/** Over so many cm it goes into the dark of the slot. */
+const INTO_THE_DARK = 4.2;
+/** What of it hangs out of the wood, its handle dark where it goes in: around
+ *  that place, as it is seen. */
+function hangingOut(turn: number, pulled: number) {
+  const { canvas, c } = newCanvas(OUT * DENSE, OUT * DENSE),
+    way = (turn * Math.PI) / 180;
+  c.scale(DENSE, DENSE);
+  c.translate(OUT / 2, OUT / 2);
+  c.rotate(way);
+  c.beginPath();
+  c.rect(-OUT / 2, -OUT, OUT, OUT);
+  c.clip();
+  c.save();
+  c.translate(0, -STUCK_AT - pulled);
+  // (Its picture is turned already: its light stays above.)
+  c.rotate(-way);
+  put(c, spoonPicture({ turn }));
+  c.restore();
+  const dark = c.createLinearGradient(0, -INTO_THE_DARK, 0, 0);
+  dark.addColorStop(0, "rgba(21,10,8,0)");
+  dark.addColorStop(0.65, "rgba(21,10,8,.85)");
+  dark.addColorStop(1, "rgba(21,10,8,1)");
+  c.globalCompositeOperation = "source-atop";
+  c.fillStyle = dark;
+  c.fillRect(-OUT / 2, -INTO_THE_DARK, OUT, INTO_THE_DARK);
+  return { canvas, x: -OUT / 2, y: -OUT / 2, w: OUT, h: OUT };
+}
+const OUT = 120;
 /** Hanging from the wood its handle is driven into, `turn` as below. */
 export async function paintStuckSpoon() {
-  const split = await paintSplit();
+  const split = await paintSplit(SLOT);
   return (at: Place, turn: number, pulled = 0) =>
-    onTheBeam(at, 120, (c) => {
+    onTheBeam(at, OUT, (c) => {
       put(c, split);
-      c.rotate((turn * Math.PI) / 180);
-      c.beginPath();
-      c.rect(-60, -100, 120, 100);
-      c.clip();
-      c.translate(0, -STUCK_AT - pulled);
-      // (Its picture is turned already: its light stays above.)
-      c.rotate((-turn * Math.PI) / 180);
-      put(c, spoonPicture({ turn }));
+      put(c, hangingOut(turn, pulled));
     });
 }
 /** Where the middle of a spoon is that hangs so from `hole`, `turn` as below,

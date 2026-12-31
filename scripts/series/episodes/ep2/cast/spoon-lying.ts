@@ -4,8 +4,7 @@
  * and the end of its handle (puppet/rest/spoon.json).
  */
 import { put } from "../../../engine/paint";
-import { sliceAt } from "../../../props/spoon-form";
-import { LEANS, lyingView } from "../../../props/spoon-view";
+import { GRIP_HIGH, lyingView } from "../../../props/spoon-at-rest";
 import type { Lens, Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import {
@@ -23,10 +22,6 @@ const ENDS = [-6.45, 40] as const,
   LONG = ENDS[1] - ENDS[0],
   MIDDLE = (ENDS[0] + ENDS[1]) / 2,
   WIDE = 6.9;
-/** So high its grip is over the ground. */
-const GRIP_UP =
-  sliceAt(TOUCHES.handle).under -
-  TOUCHES.handle * Math.tan((LEANS * Math.PI) / 180);
 const DENSE = 10,
   ROOM = 8;
 /** How many degrees down on it one looks. */
@@ -103,7 +98,7 @@ export function spoonLying(
       const canvas = painted(wide, tall, DENSE, (c) => {
         c.translate(wide / 2, tall / 2);
         c.rotate((rocks * Math.PI) / 180);
-        c.translate(-to * MIDDLE, -GRIP_UP);
+        c.translate(-to * MIDDLE, -GRIP_HIGH);
         put(c, spoonPicture(lyingView(looksDown(lens, at), to)));
       });
       return [

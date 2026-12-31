@@ -30,10 +30,3 @@ export function seenIn({ turn = 0, roll = 0, tip = 0 }: SpoonView) {
     return [right * ct + high * st, right * st - high * ct, near];
   };
 }
-/** At rest on two points, its open side up, seen by who looks so many degrees
- *  down on it; its bowl to the picture's right (1) or left (-1). */
-export const LEANS = 3;
-export const lyingView = (down: number, to: 1 | -1): SpoonView => ({
-  turn: to * (90 - LEANS),
-  roll: -to * (90 - down),
-});
