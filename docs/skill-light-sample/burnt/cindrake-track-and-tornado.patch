@@ -1182,10 +1182,10 @@ ziiWB+e;6v_FzoI!7mIe0WMk<2>@wb-4Qafnb_MZo<I|0_+$G%aW<`W}?bpE2fafRo
 ctA0~qklSpIzX`*((TYMyO!f>2&;9@a0E9tQlK=n!
 
 diff --git a/apps/client/src/ultimate-fx/fire-drake.ts b/apps/client/src/ultimate-fx/fire-drake.ts
-index 76737f48..d8d9c0a7 100644
+index 76737f48..1c4fdcc2 100644
 --- a/apps/client/src/ultimate-fx/fire-drake.ts
 +++ b/apps/client/src/ultimate-fx/fire-drake.ts
-@@ -2,13 +2,23 @@ import { BandShape } from "../graphics-list/band-shape";
+@@ -2,13 +2,24 @@ import { BandShape } from "../graphics-list/band-shape";
  import type { G } from "../fx-kits";
  import { smoothstep } from "../animation/fade-curves";
  import { FIRE } from "../fire/tones";
@@ -1195,9 +1195,10 @@ index 76737f48..d8d9c0a7 100644
 - * The drake of fire that winds up round Sunfire Pillar as it lands: a long
 - * scaled body with a lit back, a gold belly and flames for a mane, seen
 - * behind the column on one half of each turn and before it on the other.
-+ * The drake of fire that winds up round Sunfire Pillar: a long scaled body
-+ * with a lit back, a gold belly and flames for a mane, seen behind the pillar
-+ * on one half of each turn and before it on the other.
++ * The drake that winds up round Sunfire Pillar: a long scaled body, crimson
++ * against the bright fire, with a pale belly, flames for a mane and one at the
++ * end of its tail. It is seen behind the pillar on one half of each turn and
++ * before it on the other, and is slimmer where it turns away.
   */
 -export interface DrakePath {
 +
@@ -1213,7 +1214,7 @@ index 76737f48..d8d9c0a7 100644
    x: number;
    foot: number;
    top: number;
-@@ -22,6 +32,8 @@ const TAU = Math.PI * 2;
+@@ -22,31 +33,42 @@ const TAU = Math.PI * 2;
  /** Its length, as a share of the whole climb. */
  const LONG = 0.62;
  const JOINTS = 46;
@@ -1221,8 +1222,19 @@ index 76737f48..d8d9c0a7 100644
 +const LINE = 3;
  /** The most a length may turn (radians) before it is drawn as several. */
  const BEND = 0.25;
- /** Its flank in the shade, behind the column. */
-@@ -32,21 +44,24 @@ interface Joint {
+-/** Its flank in the shade, behind the column. */
+-const SHADED = 0xa82a14;
++/** Its own tones: darker than the fire it winds round, so it is seen there.
++ * `far` is its flank in the shade, behind the column. */
++const HIDE = {
++  ...{ line: 0x33060d, far: 0x5e0d1b, flank: 0x9a1526, back: 0xd23a35 },
++  ...{ belly: 0xffe2a0, horn: 0xfff0c8 },
++};
++/** How much slimmer it is right where it turns away (a share). */
++const TURNS_AWAY = 0.36;
+ 
+ interface Joint {
+   x: number;
    y: number;
    /** Above 0 in front of the column. */
    front: number;
@@ -1255,7 +1267,7 @@ index 76737f48..d8d9c0a7 100644
  
  function joints(path: DrakePath, head: number): Joint[] {
    const all: Joint[] = [];
-@@ -54,8 +69,8 @@ function joints(path: DrakePath, head: number): Joint[] {
+@@ -54,18 +76,18 @@ function joints(path: DrakePath, head: number): Joint[] {
      const back = i / JOINTS,
        k = head - back * LONG;
      if (k < 0) break;
@@ -1266,7 +1278,21 @@ index 76737f48..d8d9c0a7 100644
        l = Math.hypot(p.x - q.x, p.y - q.y) || 1;
      all.push({
        ...p,
-@@ -107,6 +122,8 @@ export function fireDrake(
+       nx: (p.x - q.x) / l,
+       ny: (p.y - q.y) / l,
+-      // A neck, a body, a tail drawn out to a point.
++      // A neck, a body, a tail drawn out thin to its flame.
+       half:
+-        13 * (0.72 + 0.28 * smoothstep(0, 0.16, back)) * (1 - back) ** 0.72 +
+-        1 -
+-        back,
++        (13 * (0.72 + 0.28 * smoothstep(0, 0.16, back)) * (1 - back) ** 0.72 +
++          1.6) *
++        (1 - TURNS_AWAY * (1 - smoothstep(0, 0.75, Math.abs(p.front)))),
+     });
+   }
+   return all;
+@@ -107,6 +129,8 @@ export function fireDrake(
    half: "behind" | "before",
    size: number,
    alpha: number,
@@ -1275,7 +1301,7 @@ index 76737f48..d8d9c0a7 100644
  ) {
    if (alpha <= 0 || head <= 0) return;
    const all = joints(path, head),
-@@ -126,7 +143,7 @@ export function fireDrake(
+@@ -126,7 +150,7 @@ export function fireDrake(
    for (let i = 1, going = false; i < all.length; i++) {
      const a = all[i - 1],
        b = all[i];
@@ -1284,7 +1310,7 @@ index 76737f48..d8d9c0a7 100644
        going = false;
        continue;
      }
-@@ -140,20 +157,17 @@ export function fireDrake(
+@@ -140,20 +164,17 @@ export function fireDrake(
      color: number,
      from: number,
      to: number,
@@ -1307,7 +1333,7 @@ index 76737f48..d8d9c0a7 100644
          stripe.add(p.x, p.y, q.x, q.y);
        }
        stripe.fill(g);
-@@ -165,7 +179,7 @@ export function fireDrake(
+@@ -165,7 +186,7 @@ export function fireDrake(
    const turned = (j: Joint) =>
      smoothstep(0, 0.6, half === "before" ? j.front : -j.front);
    // Its mane: flames along the back, swept toward the tail.
@@ -1316,14 +1342,35 @@ index 76737f48..d8d9c0a7 100644
      const j = all[i],
        rise = j.half * 1.15 * size * turned(j);
      if (rise < 1 || j.half < 3) continue;
-@@ -204,14 +218,39 @@ export function fireDrake(
+@@ -175,7 +196,7 @@ export function fireDrake(
+         x: root.x - j.nx * rise * 1.1 - j.ny * rise,
+         y: root.y - j.ny * rise * 1.1 + j.nx * rise,
+       };
+-    g.fillStyle(FIRE.ink, alpha).fillTriangle(
++    g.fillStyle(HIDE.line, alpha).fillTriangle(
+       root.x - j.nx * 3,
+       root.y - j.ny * 3,
+       fore.x + j.nx * 3,
+@@ -196,37 +217,181 @@ export function fireDrake(
+   const last = all[all.length - 1];
+   if (head < LONG && lies(all[Math.max(0, all.length - 2)], last))
+     for (const [color, grow] of [
+-      [FIRE.ink, 3],
+-      [FIRE.deep, 0],
++      [HIDE.line, 3],
++      [half === "before" ? HIDE.flank : HIDE.far, 0],
+     ])
+       g.fillStyle(color, alpha).fillCircle(
+         last.x,
          last.y,
          (last.half + grow) * size,
        );
 -  strip(FIRE.ink, 1, -1, 3);
+-  strip(FIRE.deep, 1, -1);
+-  if (half === "behind") strip(SHADED, 1, -1, 0, turned);
 +  // Its line thins with the tail, or it would end blunt, and lies along its
 +  // two edges only: under all of it, it would cost as much as the body.
-+  g.fillStyle(FIRE.ink, alpha);
++  g.fillStyle(HIDE.line, alpha);
 +  for (const piece of pieces)
 +    for (const way of [1, -1]) {
 +      stripe.begin();
@@ -1347,29 +1394,283 @@ index 76737f48..d8d9c0a7 100644
 +      });
 +      stripe.fill(g);
 +    }
-   strip(FIRE.deep, 1, -1);
--  if (half === "behind") strip(SHADED, 1, -1, 0, turned);
-+  if (half === "behind") strip(SHADED, 1, -1, turned);
++  strip(HIDE.flank, 1, -1);
++  if (half === "behind") strip(HIDE.far, 1, -1, turned);
    if (half === "before") {
 -    strip(FIRE.body, 0.82, 0.1, 0, turned);
 -    strip(FIRE.pale, -0.42, -0.94, 0, turned);
-+    strip(FIRE.body, 0.82, 0.1, turned);
-+    strip(FIRE.pale, -0.42, -0.94, turned);
++    strip(HIDE.back, 0.86, 0.2, turned);
++    strip(HIDE.belly, -0.42, -0.94, turned);
      // Plates across its belly and back.
 -    for (let i = 2; i < all.length; i += 2) {
 +    for (let i = 2; i < all.length && !plain; i += 2) {
        const j = all[i],
          shown = turned(j);
        if (shown <= 0 || j.half < 3) continue;
+-      g.lineStyle(1.4 * size, FIRE.ink, 0.5 * alpha * shown);
++      g.lineStyle(1.4 * size, HIDE.line, 0.5 * alpha * shown);
+       const a = side(j, j.half),
+         b = side(j, -j.half);
+       g.lineBetween(a.x, a.y, b.x, b.y);
+     }
+   }
+-  // Behind the column its horns would stick out past it, on no head.
++  if (head >= LONG && lies(last, last)) tailFlame(g, last, size, alpha);
++  // Far behind the column its horns would stick out past it, on no head.
+   if (all.length > 2 && mine(all[0]))
+-    drakeHead(g, all[0], size, alpha, half === "before");
++    drakeHead(g, all[0], size, alpha, all[0].front > -0.6);
+ }
+ 
+-/** Its head along the way it flies: jaws, a brow, swept horns, an eye. */
++/** A shape in its own measure: along its way, and up from it. */
++type Shape = readonly (readonly [number, number])[];
++/** Its tail ends in a small flame, from its line to its heart. */
++const TAIL_FLAME: Shape = [
++  [6, -2],
++  [-3, -6],
++  [-13, -5],
++  [-9, -1],
++  [-26, 4],
++  [-12, 6],
++  [-14, 12],
++  [0, 7],
++  [6, 2],
++];
++function tailFlame(g: G, j: Joint, size: number, alpha: number) {
++  for (const [color, share, grow] of [
++    [HIDE.line, 1, 4],
++    [FIRE.body, 1, 0],
++    [FIRE.pale, 0.5, 0],
++  ] as const) {
++    const out = TAIL_FLAME.map(([u, v]) => ({
++      x: j.x + (j.nx * u - j.ny * v) * share * size,
++      y: j.y + (j.ny * u + j.nx * v) * share * size,
++    }));
++    if (grow) g.lineStyle(grow, color, alpha).strokePoints(out, true, true);
++    g.fillStyle(color, alpha).fillPoints(out, true);
++  }
++}
++
++/** Its head, seen from the side: nose along its way, its brow up. */
++const HEAD = {
++  mane: [
++    [-2, 12],
++    [-14, 19],
++    [-12, 11],
++    [-27, 12],
++    [-18, 5],
++    [-31, 0],
++    [-17, -3],
++    [-24, -11],
++    [-6, -9],
++  ],
++  maneHeart: [
++    [-4, 9],
++    [-13, 14],
++    [-11, 8],
++    [-21, 9],
++    [-14, 3],
++    [-23, 0],
++    [-13, -3],
++    [-6, -6],
++  ],
++  farHorn: [
++    [4, 12],
++    [0, 21],
++    [-9, 28],
++    [-20, 30],
++    [-11, 23],
++    [-6, 12],
++  ],
++  horn: [
++    [0, 11],
++    [-8, 19],
++    [-20, 23],
++    [-34, 21],
++    [-22, 16],
++    [-12, 7],
++  ],
++  jaw: [
++    [-8, -5],
++    [6, -4],
++    [15, -9],
++    [24, -10],
++    [23, -14],
++    [14, -17],
++    [2, -14],
++    [-7, -10],
++  ],
++  mouth: [
++    [2, -4],
++    [21, -2],
++    [17, -9],
++    [10, -10],
++  ],
++  skull: [
++    [-9, -8],
++    [-13, 0],
++    [-10, 9],
++    [-2, 14],
++    [7, 14],
++    [13, 8],
++    [20, 8],
++    [26, 10],
++    [31, 6],
++    [31, 0],
++    [26, -3],
++    [13, -2],
++    [4, -5],
++  ],
++  lit: [
++    [-9, 6],
++    [-2, 11],
++    [6, 11],
++    [12, 6],
++    [20, 5],
++    [26, 7],
++    [22, 3],
++    [11, 3],
++    [2, 7],
++  ],
++  brow: [
++    [1, 10],
++    [12, 6],
++    [13, 9],
++    [6, 14],
++    [0, 14],
++  ],
++} satisfies Record<string, Shape>;
++
+ function drakeHead(
+   g: G,
+   j: Joint,
+@@ -234,81 +399,44 @@ function drakeHead(
+   alpha: number,
+   horned: boolean,
+ ) {
+-  const s = (j.nx >= 0 ? 1 : -1) * size * 1.25,
+-    // Nose along the flight, `up` always the sky's side.
++  // `up` is always the sky's side.
++  const long = size * 1.3,
++    up = (j.nx >= 0 ? 1 : -1) * long,
+     at = (u: number, v: number) => ({
+-      x: j.x + j.nx * u * size * 1.25 + j.ny * v * s,
+-      y: j.y + j.ny * u * size * 1.25 - j.nx * v * s,
++      x: j.x + j.nx * u * long + j.ny * v * up,
++      y: j.y + j.ny * u * long - j.nx * v * up,
+     }),
+-    shape = (pts: [number, number][]) => pts.map(([u, v]) => at(u, v)),
+-    solid = (pts: [number, number][], color: number) => {
+-      const out = shape(pts);
+-      g.lineStyle(5, FIRE.ink, alpha).strokePoints(out, true, true);
+-      g.fillStyle(color, alpha).fillPoints(out, true);
++    shape = (pts: Shape, color: number) =>
++      g.fillStyle(color, alpha).fillPoints(
++        pts.map(([u, v]) => at(u, v)),
++        true,
++      ),
++    lined = (pts: Shape, color: number) => {
++      g.lineStyle(5, HIDE.line, alpha).strokePoints(
++        pts.map(([u, v]) => at(u, v)),
++        true,
++        true,
++      );
++      shape(pts, color);
++    },
++    round = (u: number, v: number, wide: number, color: number) => {
++      const { x, y } = at(u, v);
++      g.fillStyle(color, alpha).fillEllipse(x, y, wide * size, wide * size, 12);
+     };
+-  // Horns, swept back.
+-  if (horned)
+-    solid(
+-      [
+-        [2, 9],
+-        [-9, 14],
+-        [-25, 20],
+-        [-12, 8],
+-        [-3, 5],
+-      ],
+-      FIRE.pale,
+-    );
+-  // Lower jaw, open.
+-  solid(
+-    [
+-      [-4, -7],
+-      [8, -10],
+-      [21, -13],
+-      [14, -5],
+-      [2, -2],
+-    ],
+-    FIRE.body,
+-  );
+-  // Skull and snout.
+-  solid(
+-    [
+-      [-10, -8],
+-      [-12, 3],
+-      [-6, 11],
+-      [4, 12],
+-      [12, 7],
+-      [24, 6],
+-      [29, 1],
+-      [25, -3],
+-      [10, -3],
+-      [0, -8],
+-    ],
+-    FIRE.deep,
+-  );
+-  g.fillStyle(FIRE.body, alpha).fillPoints(
+-    shape([
+-      [-9, 3],
+-      [-5, 9],
+-      [4, 10],
+-      [12, 5],
+-      [23, 4],
+-      [10, 2],
+-    ]),
+-    true,
+-  );
+-  const eye = at(7, 4);
+-  g.fillStyle(FIRE.ink, alpha).fillEllipse(
+-    eye.x,
+-    eye.y,
+-    9 * size,
+-    8 * size,
+-    12,
+-  );
+-  g.fillStyle(FIRE.pale, alpha).fillEllipse(
+-    eye.x,
+-    eye.y,
+-    6 * size,
+-    5 * size,
+-    12,
+-  );
++  if (horned) {
++    lined(HEAD.farHorn, FIRE.gold);
++    lined(HEAD.mane, FIRE.body);
++    shape(HEAD.maneHeart, FIRE.gold);
++  }
++  lined(HEAD.jaw, HIDE.flank);
++  shape(HEAD.mouth, FIRE.pale);
++  lined(HEAD.skull, HIDE.flank);
++  shape(HEAD.lit, HIDE.back);
++  if (horned) lined(HEAD.horn, HIDE.horn);
++  round(6, 5, 11, HIDE.line);
++  round(6.4, 5, 8.4, FIRE.pale);
++  round(7.6, 4.8, 4.4, HIDE.line);
++  // Its brow leans on its eye: fierce, and never a tooth.
++  shape(HEAD.brow, HIDE.line);
++  round(26, 5, 2.6, HIDE.line);
+ }
 diff --git a/apps/client/src/ultimate-fx/fire-tornado.ts b/apps/client/src/ultimate-fx/fire-tornado.ts
 new file mode 100644
-index 00000000..f633594b
+index 00000000..12891635
 --- /dev/null
 +++ b/apps/client/src/ultimate-fx/fire-tornado.ts
-@@ -0,0 +1,484 @@
-+import { mixColour } from "../animation/colour-cycle";
+@@ -0,0 +1,462 @@
 +import { smoothstep } from "../animation/fade-curves";
-+import { flamesTogether, type Flame } from "../fire/burning";
 +import type { FireTones } from "../fire/tones";
 +import type { Fx } from "../fx-engine";
 +import { TAU, hash, type G } from "../fx-kits";
@@ -1378,9 +1679,10 @@ index 00000000..f633594b
 +
 +/**
 + * A tornado of fire: a funnel that flares into its foot, narrow at its waist
-+ * and wide and ragged above, with bands of fire that climb round it. Those on
-+ * the near side lie over it, those on the far side show dark through its gaps.
-+ * All of it is whole shapes; only the tongues it throws off are pictures.
++ * and wide above. It is hottest low down and in its middle, deep red only at
++ * its sides, and each tone ends in tongues that lick upward, its outline too.
++ * Bright and dark streaks run up and round it. All of it is whole shapes, and
++ * no tone of the funnel lies under another: it costs what one fill does.
 + */
 +export interface TornadoShape {
 +  /** Half its width at the waist, far up, and where it stands on the floor,
@@ -1391,7 +1693,8 @@ index 00000000..f633594b
 +  /** How high its waist is, and where it is as wide as it gets (px). */
 +  waistAt: number;
 +  crownAt: number;
-+  /** Bands that climb round it, and how often it turns (a second). */
++  /** Streaks of each kind that climb round it, and how often it turns (a
++   * second). */
 +  bands: number;
 +  spin: number;
 +}
@@ -1421,8 +1724,8 @@ index 00000000..f633594b
 +  alpha?: number;
 +  depth: number;
 +  seed: number;
-+  /** What winds round it. It takes the place of all bands but one, and of the
-+   * stones, as far as it is there (0 to 1): else neither could be read. */
++  /** What winds round it. It takes the place of the stones, as far as it is
++   * there (0 to 1): else neither could be read. */
 +  winds?: {
 +    there: number;
 +    draw: (f: Funnel, half: "behind" | "before") => void;
@@ -1443,8 +1746,6 @@ index 00000000..f633594b
 +  (h + TURNS.low) / TURNS.many / bands;
 +/** Its end, off the floor, is drawn out to a point this long (px). */
 +const POINT = 150;
-+/** Between two stations of the funnel itself (px). */
-+const COARSE = 16;
 +
 +/** The funnel as it is this frame: its middle and half its width, by height. */
 +export class Funnel {
@@ -1503,38 +1804,92 @@ index 00000000..f633594b
 +
 +const strip = new BandShape();
 +
-+/** All of the funnel in one tone, or with `line` only a line round it. */
-+function body(g: G, f: Funnel, color: number, alpha: number, line = 0) {
-+  const { tip, time, seed, pointed } = f.t;
-+  g.fillStyle(color, alpha);
-+  for (const side of line ? [-1, 1] : [0]) {
++/** The tongues along its sides: how many to a turn of the streaks, how fast they
++ * climb (a second), and the points each is drawn with, full and plain. */
++const TONGUES = { many: 1.45, climb: 2.6, points: 11, plain: 7 };
++/** A tone of the funnel: how far from its middle it reaches (a share of its
++ * half), how much further its tongues lick, and how high up it is gone (px). */
++interface Heat {
++  color: number;
++  share: number;
++  lick: number;
++  until?: number;
++}
++const heats = ({ deep, body, gold, pale }: FireTones): Heat[] => [
++  { color: deep, share: 0.86, lick: 0.42 },
++  { color: body, share: 0.66, lick: 0.32 },
++  { color: gold, share: 0.42, lick: 0.32, until: 640 },
++  { color: pale, share: 0.2, lick: 0.24, until: 440 },
++];
++/** The most points up one side. */
++const RUNGS = 96;
++/** Each tone's left and right side: x, y. */
++const sides = Array.from({ length: 4 }, () => [
++  new Float64Array(2 * (RUNGS + 1)),
++  new Float64Array(2 * (RUNGS + 1)),
++]);
++/** The funnel, its line round it and its heat from the sides in. */
++function body(g: G, f: Funnel, tones: FireTones, alpha: number, fine: boolean) {
++  const { time, seed } = f.t,
++    tip = Math.max(0, f.t.tip),
++    from = turnsTo(tip),
++    to = turnsTo(f.high),
++    each = TONGUES.many * (fine ? TONGUES.points : TONGUES.plain),
++    n = Math.min(RUNGS, Math.ceil((to - from) * each)),
++    heat = heats(tones),
++    run = (time / 1000) * TONGUES.climb;
++  for (let i = 0; i <= n; i++) {
++    const turns = from + ((to - from) * i) / n,
++      h = heightAt(turns),
++      { x, y } = f.middle(h),
++      half = f.half(h),
++      // Its heart wavers from side to side as it turns.
++      off = half * 0.1 * Math.sin(turns * 2.6 - time / 170 + seed);
++    heat.forEach(({ share, lick, until }, t) => {
++      const there = until ? 1 - smoothstep(until * 0.2, until, h) : 1,
++        // Tongues of one height on both sides would make it a fir tree.
++        at = turns * TONGUES.many - run + t * 0.37;
++      for (const [s, way] of [-1, 1].entries()) {
++        const licks = flameTall(at + s * 0.53, seed + t * 5 + s * 17),
++          // The floor is no place for them.
++          room = Math.min(1, h / 26),
++          out = half * (share + lick * licks * room) * there;
++        sides[t][s][i * 2] = x + way * out + (t ? off * there : 0);
++        sides[t][s][i * 2 + 1] =
++          y - licks ** 2 * room * (10 + 0.62 * half) * (0.4 + 0.6 * there);
++      }
++    });
++  }
++  g.fillStyle(tones.ink, alpha);
++  for (const [s, way] of [-1, 1].entries()) {
 +    strip.begin();
-+    for (let h = Math.max(0, tip - line); ; h += COARSE) {
-+      const at = Math.min(h, f.high),
-+        { x, y } = f.middle(at),
-+        half = f.half(at),
-+        // Off the floor its end is a point, its line too.
-+        out = line * Math.min(1, 1 - pointed + Math.max(0, at - tip) / 24),
-+        ragged = (way: number) =>
-+          x +
-+          way *
-+            half *
-+            (1 +
-+              0.06 * Math.sin(at / 15 - time / 60 + way + seed) +
-+              0.06 * Math.sin(at / 37 - time / 95 + way * 2.5));
-+      if (side) strip.add(ragged(side) - side, y, ragged(side) + side * out, y);
-+      else strip.add(ragged(-1), y, ragged(1), y);
-+      if (at === f.high) break;
++    for (let i = 0; i <= n; i++) {
++      const x = sides[0][s][i * 2],
++        y = sides[0][s][i * 2 + 1];
++      // Off the floor its end is a point, its line too.
++      strip.add(x - way, y, x + way * LINE * Math.min(1, (i + 1) / 6), y - 1);
 +    }
 +    strip.fill(g);
 +  }
 +  // The near side of its foot, round on the floor.
-+  if (tip <= 0) {
-+    const { x, y } = f.middle(0),
-+      half = f.half(0) + line;
-+    g.fillEllipse(x, y, half * 2, half * 2 * TILT, 28);
-+  }
++  const stands = tip <= 0 && f.t.pointed < 1,
++    foot = f.middle(0),
++    lip = (color: number, wide: number) =>
++      g
++        .fillStyle(color, alpha)
++        .fillEllipse(foot.x, foot.y, wide * 2, wide * 2 * TILT, 28);
++  if (stands) lip(tones.ink, f.half(0) * heat[0].share + LINE);
++  heat.forEach(({ color, share }, t) => {
++    if (stands) lip(color, f.half(0) * share);
++    const inner = sides[t + 1];
++    g.fillStyle(color, alpha);
++    if (!inner) return fillEdges(g, sides[t][0], sides[t][1], n);
++    fillEdges(g, sides[t][0], inner[0], n, UNDER);
++    fillEdges(g, inner[1], sides[t][1], n, 0, -UNDER);
++  });
 +}
++/** The line round it (px). */
++const LINE = 3.5;
 +
 +/** One band: the turn it is on at the floor, now. */
 +interface Band {
@@ -1630,8 +1985,8 @@ index 00000000..f633594b
 +          : 0,
 +        // Its lower edge is torn too.
 +        hangs = near ? 0.35 * Math.sin(turns * 31 + time / 120) : 0,
-+        foot = f.at(h, a, 1.05),
-+        swept = f.at(h, a + FLAMES.swept * TAU * lick, 1.05);
++        foot = f.at(h, a, 0.9),
++        swept = f.at(h, a + FLAMES.swept * TAU * lick, 0.9);
 +      tones.forEach(({ low, high, flames, grow = 0, until }, t) => {
 +        const there = until ? 1 - smoothstep(until * 0.55, until, h) : 1,
 +          // It ends in a point: a tone thinner than a line would be a scratch.
@@ -1671,48 +2026,6 @@ index 00000000..f633594b
 +  for (let i = 0; i <= n * 2; i += 2)
 +    strip.add(one[i], one[i + 1] + oneDown, other[i], other[i + 1] + otherDown);
 +  strip.fill(g);
-+}
-+
-+/** Tongues of fire that peel off where the bands go round its sides. */
-+function tongues(
-+  fx: Fx,
-+  f: Funnel,
-+  bands: readonly Band[],
-+  /** 0 in a crowd: none. */
-+  alone: number,
-+) {
-+  const { tones, time, depth, alpha = 1, tip, seed } = f.t,
-+    // Each is a picture, dear to paint: some of the turns throw one off.
-+    every = fx.lavish ? 2 : 3,
-+    from = Math.max(30, tip + POINT * 0.4),
-+    flames: Flame[] = [];
-+  if (alone <= 0) return;
-+  bands.forEach(({ phase }, i) => {
-+    for (const side of [0, 0.5])
-+      for (let n = Math.ceil(turnsTo(from) + phase - side); ; n++) {
-+        const h = heightAt(n + side - phase);
-+        if (h > f.high) break;
-+        if ((n + i + side * 2) % every) continue;
-+        const mine = i * 7 + side * 3 + n + seed,
-+          left = side === 0.5,
-+          at = f.at(h, left ? Math.PI : 0, 0.8),
-+          room = smoothstep(from, from + 50, h),
-+          size = (30 + 0.42 * f.half(h)) * (0.8 + 0.4 * hash(mine)) * room;
-+        flames.push({
-+          x: at.x,
-+          y: at.y + size * 0.3,
-+          wide: size * 1.15,
-+          tall: size * 1.35,
-+          seed: mine,
-+          time,
-+          tones,
-+          alpha: alpha * alone * room,
-+          turn: (left ? -1 : 1) * (0.42 + 0.3 * hash(mine + 5)),
-+          depth,
-+        });
-+      }
-+  });
-+  flamesTogether(fx, flames);
 +}
 +
 +/** Burning stones it carries round, on its near or its far side. */
@@ -1779,6 +2092,17 @@ index 00000000..f633594b
 +  return crowd.crowded;
 +}
 +
++/** The streaks: what they are painted in, how thick (of the way from one to the
++ * next), how far round from the first kind the other runs (turns), and how much
++ * thinner every other one is: alike, they would be a barber's pole. */
++const STREAKS = { dark: 0.12, light: 0.1, apart: 0.24, uneven: 0.45 };
++const darkTones = ({ deep }: FireTones): Tone[] => [
++  { color: deep, low: 0, high: 0, flames: 0.55 },
++];
++const lightTones = ({ gold }: FireTones): Tone[] => [
++  { color: gold, low: 0, high: 0, flames: 0.8 },
++];
++
 +/** Draws it. What stands behind it is hidden: `depth` says who does. */
 +export function fireTornado(fx: Fx, g: G, t: Tornado) {
 +  const crowded = crowdedWith(fx),
@@ -1787,69 +2111,26 @@ index 00000000..f633594b
 +    { shape, tones, time, alpha = 1, tip } = t;
 +  if (alpha <= 0.01 || f.high - Math.max(0, tip) < 20) return;
 +  const turned = (time / 1000) * shape.spin,
-+    count = fx.lavish ? shape.bands : Math.min(2, shape.bands),
-+    bands = Array.from({ length: count }, (_, i) => ({
-+      // It climbs: what was here is higher a moment later.
-+      phase: i / count - turned,
-+      phase0: i * 11,
-+      thick: (0.27 * shape.bands) / count,
-+    })),
-+    shade = mixColour(tones.deep, tones.ink, 0.55),
-+    room = 1 - (t.winds?.there ?? 0);
-+  tongues(fx, f, bands, alone);
-+  if (fx.lavish) stones(g, f, false, alpha * room, alone);
++    room = alpha * (1 - (t.winds?.there ?? 0)),
++    streaks = (thick: number, apart: number, its: Tone[]) => {
++      for (let i = 0; i < shape.bands; i++) {
++        // It climbs: what was here is higher a moment later.
++        const phase = (i + apart) / shape.bands - turned,
++          band = {
++            phase,
++            phase0: i * 11,
++            thick: thick * (1 - STREAKS.uneven * (i % 2)),
++          };
++        paintBand(g, f, band, true, alpha, its);
++      }
++    };
++  if (fx.lavish) stones(g, f, false, room, alone);
 +  t.winds?.draw(f, "behind");
-+  body(g, f, tones.ink, alpha, 3.5);
-+  body(g, f, shade, alpha);
-+  // Its far side, through the gaps, and the light of its core.
-+  const far = {
-+    color: mixColour(shade, tones.deep, 0.8),
-+    ...{ low: 0.15, high: 0.15, flames: 0 },
-+  };
-+  if (alone > 0)
-+    for (const band of bands)
-+      paintBand(g, f, band, false, alpha * alone, [far]);
-+  core(g, f, tones.body, alpha * alone * room, 0.5, 330);
-+  core(g, f, tones.gold, alpha * alone * room, 0.3, 230);
-+  const near = nearTones(tones);
-+  bands.forEach((band, i) => {
-+    const shown = i ? alpha * room : alpha;
-+    if (shown > 0) paintBand(g, f, band, true, shown, near);
-+  });
-+  if (fx.lavish) stones(g, f, true, alpha * room, alone);
++  body(g, f, tones, alpha, fx.lavish);
++  streaks(STREAKS.dark, 0, darkTones(tones));
++  if (fx.lavish) streaks(STREAKS.light, STREAKS.apart, lightTones(tones));
++  if (fx.lavish) stones(g, f, true, room, alone);
 +  t.winds?.draw(f, "before");
-+}
-+/** A band on its near side, from its line to its heart. */
-+const nearTones = ({ ink, deep, body, gold, pale }: FireTones): Tone[] => [
-+  { color: ink, low: 0, high: 0, flames: 1, grow: 3 },
-+  { color: deep, low: 0, high: 0, flames: 1 },
-+  { color: body, low: 0.2, high: 0.1, flames: 0.78 },
-+  { color: gold, low: 0.36, high: 0.2, flames: 0.5, until: 560 },
-+  { color: pale, low: 0.5, high: 0.32, flames: 0.24, until: 330 },
-+];
-+/** Its hot heart, seen between the bands: a wavering flame up its middle. */
-+function core(
-+  g: G,
-+  f: Funnel,
-+  color: number,
-+  alpha: number,
-+  share: number,
-+  high: number,
-+) {
-+  const { tip, time } = f.t,
-+    low = Math.max(0, tip + POINT * 0.5 * f.t.pointed),
-+    top = Math.min(f.high, high);
-+  if (alpha <= 0 || top - low < 20) return;
-+  g.fillStyle(color, alpha);
-+  strip.begin();
-+  for (let i = 0; i <= 14; i++) {
-+    const h = low + ((top - low) * i) / 14,
-+      { x, y } = f.middle(h),
-+      half = f.half(h) * share * (1 - (i / 14) ** 2),
-+      off = f.half(h) * 0.16 * Math.sin(h / 26 - time / 85);
-+    strip.add(x + off - half, y, x + off + half, y);
-+  }
-+  strip.fill(g);
 +}
 diff --git a/apps/client/src/ultimate-fx/sunfire-pillar.ts b/apps/client/src/ultimate-fx/sunfire-pillar.ts
 index cee391c8..7f93d794 100644
@@ -2177,10 +2458,10 @@ index cee391c8..7f93d794 100644
  /** A breath of fire straight up: it comes down where the sun is carved. */
 diff --git a/apps/client/src/ultimate-fx/sunfire-tornado.ts b/apps/client/src/ultimate-fx/sunfire-tornado.ts
 new file mode 100644
-index 00000000..232b4870
+index 00000000..1df5b532
 --- /dev/null
 +++ b/apps/client/src/ultimate-fx/sunfire-tornado.ts
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,197 @@
 +import type Phaser from "phaser";
 +import { smoothstep } from "../animation/fade-curves";
 +import { FIRE } from "../fire/tones";
@@ -2305,10 +2586,11 @@ index 00000000..232b4870
 +});
 +
 +/** The drake's coils: how far one is over the last (px), how far off the
-+ * funnel's side (shares of its size), and at least how wide (of the radius). */
-+const COILS = { apart: 125, off: 9, least: 0.6 };
++ * funnel's side (shares of its size), at least how wide (of the radius), and
++ * how flat they look: round enough that each turn is seen to go on behind. */
++const COILS = { apart: 172, off: 12, least: 0.58, tilt: 0.17 };
 +/** A whole climb (px), which its length is a share of. */
-+const CLIMB = 330;
++const CLIMB = 440;
 +/** Its size where the radius is 90. */
 +const DRAKE = 1.32;
 +/** What is seen of the tornado, for the drake to climb: from, to (px). */
@@ -2327,7 +2609,7 @@ index 00000000..232b4870
 +      round = Math.max(f.half(h) * 1.08 + COILS.off * size, r * COILS.least);
 +    return {
 +      x: x + Math.cos(a) * round,
-+      y: y - Math.min(0, h) + Math.sin(a) * round * 0.34,
++      y: y - Math.min(0, h) + Math.sin(a) * round * COILS.tilt,
 +      front: Math.sin(a),
 +      covered:
 +        Math.sin(a) < 0 &&
