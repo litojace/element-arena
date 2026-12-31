@@ -23,12 +23,15 @@ The job now: the frame cost on High (+28% with four heavy kits, CPU renderer).
 6. [ ] Numbers and a sheet of four kits lit, before and after, to the
        coordinator.
 
-Frame time, four kits, two rounds, mean ms: today / with light / light on but
-drawing nothing (the control: what this method can't tell from nothing).
+Frame time, four kits casting at once (`scripts/skill-light/frame-cost.spec.ts`,
+four rounds, each setting in every place equally often). `Error` is the light-off
+fight measured twice: what lies within it means nothing. Every earlier frame
+time on this branch, +28% included, came from a method that was off by up to
+10 points or more: don't quote them.
 
-| Level, squad    | today | light         | control |
-| --------------- | ----- | ------------- | ------- |
-| High, Astrabun… | 79.4  | 86.9 (+9.5%)  | +5.6%   |
-| High, Pyranda…  | 111.1 | 120.3 (+8.3%) | +10.3%  |
-| Low, Astrabun…  | 34.8  | 37.4 (+7.5%)  | +4.5%   |
-| Low, Pyranda…   | 48.3  | 50.7 (+4.9%)  | +6.9%   |
+| Level, squad                               | With the budget | Without | Error | Area drawn: off, with, without (screens) |
+| ------------------------------------------ | --------------- | ------- | ----- | ---------------------------------------- |
+| High: Astrabun, Mossloth, Mystowl, Lumoth  | +4.5%           | +20.0%  | ±0.3% | 0.06, 0.29, 0.87                         |
+| High: Pyranda, Cindrake, Terradon, Sunbara | running         |         |       |                                          |
+| Low: Astrabun, Mossloth, Mystowl, Lumoth   | running         |         |       |                                          |
+| Low: Pyranda, Cindrake, Terradon, Sunbara  | running         |         |       |                                          |
