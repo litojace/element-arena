@@ -109,14 +109,16 @@ export function touchBodies(
   }
 }
 
-/** A glint on ice, `k` 0 to 1 of its life: a four-pointed star of light. */
+/** A glint on ice, `k` 0 to 1 of its life: a four-pointed star of light.
+ * `left` is how much of what it is caught on is still there. */
 export function glint(
   { fx, tones, strength }: Lamp,
   at: Pt,
   size: number,
   k: number,
+  left = 1,
 ) {
-  const shown = fadeInOut(k, 0.35, 0.5) * strength.glint;
+  const shown = fadeInOut(k, 0.35, 0.5) * strength.glint * left;
   if (shown <= 0.02) return;
   const long = size * (0.55 + 0.45 * shown),
     waist = long * 0.13,

@@ -98,12 +98,15 @@ const breath = (fx: Fx, seed: number, deep = 0) =>
           0.3 * Math.sin(fx.time / 173 + seed) +
           0.2 * Math.sin(fx.time / 97 + seed * 2.3));
 
+/** How long a flash takes to come up (ms): never a hard switch. */
+const RISES = 90;
 /** One flash's light at `k` of its life. */
 function flashAt(lamp: Lamp, f: Flash, radius: number, at: Pt, k: number) {
   const { fx } = lamp,
     r = f.r ?? radius * (f.share ?? 1),
-    // Up in a few frames, then slowly out along a curve.
-    light = f.power * smoothstep(0, 0.12, k) * (1 - k) ** 1.6,
+    // Up over a few frames, however short it is, then slowly out.
+    light =
+      f.power * smoothstep(0, Math.min(0.5, RISES / f.ms), k) * (1 - k) ** 1.3,
     out = f.runs && !fx.reduced ? 0.35 + 0.65 * ease(Math.min(1, k * 2)) : 1;
   if (light <= 0.01) return;
   pool(lamp, at, r * out, light);
@@ -239,9 +242,10 @@ function caught(
     glint(
       lamp,
       place(from + (to - from) * hash(own), hash(own + 1) * TAU),
-      size * (0.7 + 0.5 * hash(own + 2)) * over,
+      size * (0.7 + 0.5 * hash(own + 2)),
       // Reduce motion: they come once, hold still, and go with the ice.
       fx.reduced ? Math.min(0.45, run) : run - turn,
+      over,
     );
   }
 }

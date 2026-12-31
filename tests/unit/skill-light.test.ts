@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { CHARACTERS, type Ability } from "@arena/shared";
+import { CHARACTERS, type Ability, type Zone } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
-import { mergeKits } from "../../apps/client/src/fx-kits";
+import { mergeKits, type Shot } from "../../apps/client/src/fx-kits";
 import { lit } from "../../apps/client/src/skill-light/lit";
 import {
   MOVE_LIGHTS,
   type Flash,
 } from "../../apps/client/src/skill-light/move-lights";
+import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { setLightStrength } from "../../apps/client/src/skill-light/strength";
 import { lightTones } from "../../apps/client/src/skill-light/tones";
 import { fakeScene } from "./ultimate-scene";
@@ -18,31 +19,93 @@ const MOVES = new Map<string, { ability: Ability; color: number }>(
 );
 afterEach(() => setLightStrength(null));
 
-/** The strongest light each frame gives, as `id`'s impact plays at 60 fps. */
-function impactLight(id: string) {
-  const { scene } = fakeScene(),
+const FRAME = 1000 / 60;
+/**
+ * `id`'s moves drawn by nothing but their light, and how strong the strongest
+ * light of a frame is: `frame` draws one.
+ */
+function lightOf(id: string) {
+  const { scene, graphics } = fakeScene(),
     fx = fxFor(scene),
-    { ability, color } = MOVES.get(id)!,
-    // The light alone: its drawing draws nothing.
-    kit = lit(mergeKits([{ impact: { [id]: () => undefined } }]));
+    none = () => undefined;
   let strongest = 0;
   fx.glow = (_x, _y, _r, _color, alpha = 1) => {
     strongest = Math.max(strongest, alpha);
   };
   fx.soft = fx.glow as typeof fx.soft;
-  const frames: number[] = [];
-  kit.impact[id](scene, ability, 100, 100, color, (ms, draw) => {
-    for (let t = 0; t <= ms; t += 1000 / 60) {
+  return {
+    ...MOVES.get(id)!,
+    scene,
+    fx,
+    g: graphics(),
+    kit: lit(
+      mergeKits([
+        {
+          cast: { [id]: none },
+          impact: { [id]: none },
+          zone: { [id]: none },
+        },
+      ]),
+    ),
+    frame(draw: () => void) {
       strongest = 0;
-      draw(t / ms);
-      frames.push(strongest);
-    }
-    strongest = 0;
-    draw(1);
-    frames.push(strongest);
-  });
+      draw();
+      return strongest;
+    },
+  };
+}
+/** Each frame's strongest light as `id`'s cast or impact plays. */
+function flashLight(id: string, moment: "cast" | "impact") {
+  const { kit, scene, ability, color, frame } = lightOf(id),
+    frames: number[] = [],
+    shot: Shot = (ms, draw) => {
+      for (let t = 0; t < ms + FRAME; t += FRAME)
+        frames.push(frame(() => draw(Math.min(1, t / ms))));
+    };
+  if (moment === "cast") kit.cast[id](scene, ability, 100, 100, 0, color, shot);
+  else kit.impact[id](scene, ability, 100, 100, color, shot);
   return frames;
 }
+/** The same for a zone kept for `share` of its life, then let go. */
+function zoneLight(id: string, share: number) {
+  const { kit, scene, fx, g, ability, color, frame } = lightOf(id),
+    { duration } = ability,
+    born = fx.time / 1000,
+    until = born + duration,
+    z = { id: 7, owner: "me", x: 100, y: 100, radius: ability.radius || 60 },
+    zone: Zone = { ...z, until, born, nextTick: 0, ability, color },
+    frames: number[] = [];
+  for (let t = 0; t < duration + 1.2; t += FRAME / 1000) {
+    fx.time = (born + t) * 1000;
+    frames.push(
+      frame(() => {
+        if (t < duration * share) kit.zone[id](g, zone, t / duration, born + t);
+        drawLetGo(scene);
+      }),
+    );
+  }
+  return frames;
+}
+/** Every light there is, frame by frame. */
+const everyLight = () =>
+  Object.entries(MOVE_LIGHTS).flatMap(([id, l]) => {
+    const zones =
+      l.zone ||
+      l.strike ||
+      (l.glints && MOVES.get(id)!.ability.kind === "zone");
+    return [
+      ...(l.cast ? [[`${id} cast`, flashLight(id, "cast")] as const] : []),
+      ...(l.impact
+        ? [[`${id} impact`, flashLight(id, "impact")] as const]
+        : []),
+      ...(zones
+        ? [
+            [`${id} zone`, zoneLight(id, 1)] as const,
+            [`${id} zone cut short`, zoneLight(id, 0.6)] as const,
+          ]
+        : []),
+    ];
+  });
 
 describe("the light of moves", () => {
   it("names only moves the game has", () => {
@@ -50,31 +113,34 @@ describe("the light of moves", () => {
   });
 
   it("is off unless asked for", () => {
-    expect(impactLight("spark-dart")).toEqual([]);
+    expect(flashLight("spark-dart", "impact")).toEqual([]);
     setLightStrength("calm");
-    expect(Math.max(...impactLight("spark-dart"))).toBeGreaterThan(0);
+    expect(Math.max(...flashLight("spark-dart", "impact"))).toBeGreaterThan(0);
   });
 
   it("is stronger when rich than when calm", () => {
     const peak = (strength: string) => {
       setLightStrength(strength);
-      return Math.max(...impactLight("static-lance"));
+      return Math.max(...flashLight("static-lance", "impact"));
     };
     expect(peak("rich")).toBeGreaterThan(peak("calm"));
   });
 
   it("comes and goes over a few frames, never a blink", () => {
     setLightStrength("rich");
-    for (const [id, light] of Object.entries(MOVE_LIGHTS)) {
-      if (!light.impact) continue;
-      const frames = impactLight(id),
-        peak = Math.max(...frames);
-      expect(frames[0], `${id}: first frame`).toBeLessThan(0.05);
-      expect(frames.at(-1), `${id}: last frame`).toBeLessThan(0.05);
-      const most = Math.max(
-        ...frames.slice(1).map((now, i) => Math.abs(now - frames[i])),
-      );
-      expect(most, `${id}: one frame's change`).toBeLessThan(peak * 0.75);
+    const lights = everyLight();
+    expect(lights.length).toBeGreaterThan(20);
+    for (const [name, frames] of lights) {
+      const peak = Math.max(...frames),
+        most = Math.max(
+          ...frames.slice(1).map((now, i) => Math.abs(now - frames[i])),
+        );
+      // Ended before it strikes, a zone may never have given any.
+      if (!peak && name.endsWith("cut short")) continue;
+      expect(peak, `${name}: seen`).toBeGreaterThan(0.05);
+      expect(frames[0], `${name}: first frame`).toBeLessThan(0.05);
+      expect(frames.at(-1), `${name}: last frame`).toBeLessThan(0.05);
+      expect(most / peak, `${name}: one frame's change`).toBeLessThan(0.4);
     }
   });
 
