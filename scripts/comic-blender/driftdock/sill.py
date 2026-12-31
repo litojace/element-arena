@@ -8,6 +8,7 @@ import numpy as np
 from kinds import THING
 from kit import Shape, hue, timber
 
+from paved import stone
 from shallows_light import daylight
 
 from .views import PANEL
@@ -62,13 +63,14 @@ def cloth(s, x0, x1):
 def build(camera, look_only=False):
     s = Shape("sill")
     side = lambda unit, away: PANEL.spot(unit, away)[0]
-    left, right = side(-500, FRONT), side(END, FRONT)
-    wide = right - left
+    left = side(-500, FRONT)
     for y0, y1, wood in ((FRONT, (FRONT + BACK) / 2, "#cda271"), ((FRONT + BACK) / 2, BACK, "#c2955f")):
-        s.use(timber(wood, "#8d6844", vary=0)).box(((left + right) / 2, (y0 + y1) / 2, TOP - 0.018), (wide, y1 - y0 - 0.003, 0.036), 0.006)
+        # (cut along our own line of sight: its end is never seen, a gray stub there read as see-through)
+        stone(s.use(timber(wood, "#8d6844", vary=0)), [(left, y0), (side(END, y0), y0), (side(END - 12, y1), y1), (left, y1)], TOP, deep=0.036, edge=0.005)
     for i in range(5):  # the wall under it
         s.use(hue("#7fc4b4", second="#a4d6c6", wood=True, mottle=0.10, worn=0.35, vary=0))
-        s.box(((left + right) / 2 - 0.03, FRONT + 0.10, TOP - 0.066 - i * 0.062), (wide - 0.05, 0.03, 0.058), 0.004)
+        near, far = FRONT + 0.085, FRONT + 0.115
+        stone(s, [(left, near), (side(END - 40, near), near), (side(END - 40, far), far), (left, far)], TOP - 0.037 - i * 0.062, deep=0.058, edge=0.004)
     lo, hi = (side(u, FRONT) - side(1800, FRONT) for u in CLOTH)
     cloth(s, lo, hi)
     mid = side(379, FRONT + 0.07)

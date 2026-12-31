@@ -42,6 +42,7 @@ class Bay:
     deep: str = P.DEEP
     sun_road: float | None = None
     near: float = 1.45  # how near us the water comes (0.47: to the picture's foot)
+    crests: float = 0.62  # how strongly its low waves catch the light
 
 
 def sea_to_the_horizon(camera, bay):
@@ -52,7 +53,7 @@ def sea_to_the_horizon(camera, bay):
         col = mix(col, rgb(bay.deep), smooth(526, 506, row) * 0.6)
         size = 0.25 + smooth(505, 600, row)
         crest = wn.at(unit / 150, row / 5.0, 1.0, 432, 3)
-        foam = smooth(0.62, 0.70, crest) * 0.62 * smooth(505, 516, row) * np.clip(size, 0, 1)
+        foam = smooth(0.62, 0.70, crest) * bay.crests * smooth(505, 516, row) * np.clip(size, 0, 1)
         for u, at, wide in shores(bay):
             d = np.hypot((unit - u) / wide, (row - at) / (wide * 0.075 + 3.5))
             foam = np.maximum(foam, np.exp(-(((d - 1.0) / 0.16) ** 2)) * (0.6 + 0.5 * bank))

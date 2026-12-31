@@ -15,7 +15,6 @@ SKY = Sky(colours=("#0f1839", "#16234d", "#1f3064", "#2c427b", "#3d5890"), botto
           cloud=("#2c3e72", "#4b639c", "#8ea6d6"), veil="#7f97cc", stars=210)
 SEA = ((0.0, "#2f456c"), (0.06, "#1d3052"), (0.15, "#13223f"), (0.30, "#0d1830"))
 DEEP = "#15264a"
-SHINE = "#cfdcff"
 
 
 def moonlight(fall=0.40, strong=2.6):

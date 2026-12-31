@@ -12,8 +12,8 @@ from noise import mix, rgb, smooth
 import sheets
 import still_water
 import world_noise as wn
-from ice import BLUE, DEEP, WHITE, frost, ice
-from shallows_dusk import HORIZON, IN_WATER, SUN_AT, WATER, dusk
+from ice import BLUE, DEEP, SIDE, WHITE, bubbles, crack, frost, ice, painted
+from shallows_dusk import HORIZON, IN_WATER, WATER, dusk
 from shallows_marsh.plants import clumps
 from standing import Place, lay_ground, pebbles
 from tidal_flats import Flats
@@ -25,7 +25,11 @@ REEDS = ((329, 768, 330), (656, 733, 390), (914, 670, 290), (1139, 600, 78), (14
          (2720, 679, 270), (2970, 751, 400), (3350, 717, 340))
 MIDDLE = (1810, 690)            # of the ice, in the picture
 WIDE, BACK, FRONT = 942, 112, 187
-TOP, UNDER = 0.012, -0.09       # the ice's own height, and how deep it goes
+TOP, UNDER = 0.050, -0.09       # the ice's own height, and how deep it goes
+# Across, the row it starts on, which way, how long, how thick.
+CRACKS = ((1530, 770, 2.7, 0.9, 0.007), (1745, 762, 0.35, 1.3, 0.007), (1600, 742, 1.7, 1.6, 0.006), (1700, 800, 5.4, 0.8, 0.007),
+          (2250, 700, 0.6, 0.8, 0.006), (1230, 720, 2.2, 0.8, 0.006), (2050, 815, 0.3, 0.6, 0.007), (1400, 815, 2.9, 0.5, 0.007), (1980, 640, 1.1, 1.8, 0.006))
+BUBBLES = ((1240, 790), (1420, 700), (1900, 720), (2060, 850), (2440, 760), (2260, 660), (1010, 740))
 BOULDER = (1637, 778, 262, 142)  # across, the row its foot shows on, how wide and tall
 
 
@@ -53,20 +57,15 @@ class Hollowed(Flats):
 GROUND = Hollowed(firm=(5.0, 9.5), pools=0.45, seed=6, sea=WATER, horizon=HORIZON)
 
 
-def colours(x, y, unit, row, out):
-    """Its blue, the sky's rose far off and the sun on it, its cracks, and
-    frost along the rim."""
+def colours(x, y, row, out):
+    """Its cold blue, cloudy as ice is, only a breath of the sky's rose far
+    off, and a frosted rim."""
     cloudy = wn.at(x / 2.2, y, 0.9, 511, 5)
-    col = mix(rgb(BLUE), rgb(DEEP), smooth(0.36, 0.62, cloudy) * 0.95)
-    col = mix(col, rgb("#f2c3bd"), smooth(720, 585, row) * 0.55)
-    sun = np.exp(-(((unit - SUN_AT[0]) / (70 + 0.9 * (row - 504))) ** 2)) * smooth(820, 600, row)
-    col = mix(col, rgb("#ffe3bd"), sun * (0.30 + 0.35 * smooth(0.45, 0.62, wn.at(unit / 60, row / 5, 1.0, 512, 3))))
-    for size, seed, thin, strong in ((1.7, 513, 0.0060, 1.0), (0.62, 514, 0.0080, 0.6)):
-        fold = np.abs(wn.at(x / 1.6, y, size, seed, 2) - 0.5)
-        where = smooth(0.34, 0.50, wn.at(x, y, size * 1.7, seed + 9, 2))
-        col = mix(col, rgb(WHITE), smooth(thin * 3.0, thin * 0.7, fold) * where * strong)
-    snow = smooth(0.90, 1.0, out + (wn.at(x, y, 0.22, 516, 4) - 0.5) * 0.12)
-    return mix(col, rgb(WHITE), snow * 0.85)
+    col = mix(rgb(BLUE), rgb(DEEP), smooth(0.40, 0.66, cloudy) * 0.62)
+    col = mix(col, rgb(WHITE), smooth(0.56, 0.74, wn.at(x / 3.0, y, 0.6, 512, 4)) * 0.45)
+    col = mix(col, rgb("#e9d3e2"), smooth(680, 585, row) * 0.40)
+    snow = smooth(0.90, 0.99, out + (wn.at(x, y, 0.22, 516, 4) - 0.5) * 0.12)
+    return mix(col, rgb(WHITE), snow * 0.90)
 
 
 def sheet():
@@ -80,10 +79,22 @@ def sheet():
     x, y = PANEL.spot(unit, PANEL.away_at(row, TOP))
     y = np.broadcast_to(y, x.shape)
     z = np.full(x.shape, TOP)
-    z[-2], z[-1] = TOP - 0.012, UNDER
-    col = colours(x, y, unit, row, rings[:, None] * np.ones_like(x))
-    col[-1] = rgb(DEEP)
-    sheets.lay("pool-ice", x, y, z, col, index=LITTLE, rough=0.17)  # (no pen: it would ink all that lies low)
+    z[-2], z[-1] = TOP - 0.010, UNDER
+    col = colours(x, y, row, rings[:, None] * np.ones_like(x))
+    col[-2:] = rgb(SIDE)
+    sheets.lay("pool-ice", x, y, z, col, index=LITTLE, stuff=painted())  # (no pen: it would ink all that lies low)
+
+
+def scars():
+    """What makes it ice and no water: cracks that start at the block and out on
+    the sheet, straight and forked, and bubbles frozen in."""
+    s = kit.Shape("pool-cracks", 7).use(frost())
+    put = lambda unit, row: PANEL.spot(unit, PANEL.away_at(row, TOP))
+    for unit, row, way, long, thick in CRACKS:
+        crack(s, put(unit, row), way, long, TOP + 0.001, thick, 5, 2)
+    for unit, row in BUBBLES:
+        bubbles(s, put(unit, row), TOP + 0.001, 11, 0.20)
+    kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
 
 
 def boulder():
@@ -103,9 +114,6 @@ def boulder():
     at = (x, y + half * 0.70, TOP)
     kit.stand(s.mesh(), at, index=THING)
     s = kit.Shape("ice-boulder-frost", 4).use(frost())
-    for i in range(70):
-        a = i * 0.0903
-        s.ball((half * 1.0 * np.cos(a), half * 0.72 * np.sin(a), 0.0), s.rnd.uniform(0.010, 0.026), (1.6, 1.1, 0.4), 2, 0.2)
     for ring in rings[1:]:  # white along its worn edges
         s.tube([*ring, ring[0]], 0.0045, 5)
     for i in range(n):
@@ -127,10 +135,11 @@ def build(camera, look_only=False):
     p = Place(PANEL, GROUND)
     lay_ground(camera, (3.6, 48.0), GROUND)
     sheet()
+    scars()
     boulder()
     pebbles(p, grit(), colour="#a89a8c", light="#d9cbb4")
     clumps(p, REEDS)
     GROUND.pour(camera, (3.6, 70.0))
     dusk()
-    still_water.reflect_sky(PANEL, IN_WATER, 0.72)  # ice gives back less than water
+    still_water.reflect_sky(PANEL, IN_WATER, 0.45)  # ice gives back far less than water
     return camera

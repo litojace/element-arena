@@ -1,21 +1,18 @@
-"""The landing at the idol's foot by night, its corner to the left of us and
-water past it (`landing` in backdrops/shallows-ground.ts and ENDS.landing:
-its left edge from 898 across, 11 up, to 1525, 34 up; its front on 10)."""
+"""The landing at the idol's foot by night, its corner to the left of us. The
+water past it is the night picture's own (shallows_night): the two move apart,
+and the moon's road has to stay under the moon. (`landing` and ENDS.landing in
+backdrops/shallows-ground.ts: its left edge from 898 across, 11 up, to 1525, 34
+up; its front on 10.)"""
 import trailkit  # noqa: F401
 import kit
-import numpy as np
-import water
 from kinds import LITTLE, PAVING, THING
 from kit import hue
-from noise import mix, rgb, smooth
 from shallows.stonework import ruin
 
-import sea
-import world_noise as wn
 from causeway import stand_idol
 from paved import courses
 from ruins import wall
-from shallows_moon import MOON_AT, SEA, SHINE, moonlight
+from shallows_moon import moonlight
 from shallows_wreck.things import shells_on
 
 from .views import PANEL
@@ -23,7 +20,7 @@ from .views import PANEL
 NEAR, FAR = PANEL.away_at(810), PANEL.away_at(594)
 LEFT, RIGHT = -1.98, 15.0
 IDOL = (2357, 702, 975)
-LEVEL, UNPENNED = -0.40, 8.2
+UNPENNED = 8.2
 
 
 def landing():
@@ -48,20 +45,8 @@ def landing():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def ripples(x, y, unit, away):
-    row = PANEL.horizon + PANEL.focal * (PANEL.eye - LEVEL) / away
-    deep = 0.12 + 0.16 * smooth(0.34, 0.66, wn.at(x / 2.4, y, 1.6, 531, 4))
-    col = water.depths(deep, SEA)
-    road = np.exp(-(((unit - MOON_AT[0]) / (30 + 0.62 * (row - 504))) ** 2))
-    glint = smooth(0.50, 0.62, wn.at(unit / 44, row / 2.6, 1.0, 532, 3))
-    col = mix(col, rgb(SHINE), road * (0.10 + 0.55 * glint))
-    crest = smooth(0.67, 0.72, wn.at(x / 3.2, y, 0.55, 533, 4)) * 0.22
-    return col, np.maximum(crest, road * glint * 0.75)
-
-
 def build(camera, look_only=False):
     landing()
     stand_idol(IDOL, 0.0)
-    sea.pour(camera, (4.6, 60.0), LEVEL, ripples, name="night-water", nets=(2.2, 4.5), net="#9fb6ee")
     moonlight()
     return camera
