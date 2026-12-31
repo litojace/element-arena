@@ -194,15 +194,21 @@ payout. Only a story stage pays them, so no other match has the row.
 A finished match's champion celebrates once, whole, and then stands still and
 only waves (owner, 31 Dec 2026: "ăn mừng xong rồi đứng yên vãy tay thôi"). It
 used to hold the end of its victory in a loop for as long as the screen was
-open, feet tapping. `apps/client/src/animation/calm-ending.ts`, asked for by this
-stage alone (`AnimationPose.settles`), the same in every mode:
+open, feet tapping. `apps/client/src/animation/calm-ending.ts`, asked for with
+`AnimationPose.settles`, the same in every mode:
 
 - **A win:** its victory (a worn or a skin's own scene to its last moment),
   0.8 s back to standing, a breath, then three slow strokes of one arm and
-  3.4 s of rest, again and again. It smiles as it waves; between waves its eyes
-  are open and blink.
+  3.4 s of rest, again and again. It smiles as it waves; between waves it has
+  the story's gentle face (`WON_AT_REST`), eyes open and blinking, for the
+  everyday brows of a Wombolder or a Halcyra are stern. Its pictures are made
+  with the stage (`endingAssets`), never in a fight.
 - **A loss:** its beaten moment, then a smaller wave of two strokes, seldomer,
   with its everyday face and its head a little low.
+- **A raid's win:** the team celebrates in the fight while the boss falls, so
+  it comes on standing and waves. A victory scene still plays here, in full.
+- **A round's break** (4 s) and a match's last moment in the fight: the same
+  celebration once, then it only stands (`settles: "stands"`).
 - **What it waves with** (`FighterRig.wavesWith`): an arm that holds nothing
   up, better one drawn raised; a fin or a tentacle beats where it is; Mystowl,
   who has no arms, opens its wings.

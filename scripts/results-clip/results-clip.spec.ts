@@ -21,6 +21,14 @@ const env = process.env,
   SKIN = env.SKIN,
   STAGE = Number(env.STAGE ?? 1);
 
+/** Not an end: the 4 s between two rounds, which you won. */
+const BREAK = {
+  ...ENDS.find((e) => e.name === "duel-win")!,
+  name: "round-break",
+  unsaved: true,
+  end: `s.phase = "intermission"; s.roundWinner = "me"; s.roundWinnerTeam = 0; s.remaining = 4;`,
+};
+
 /** Seeded, so a blink or a spark falls on the same frame in every film. */
 const seedChance = (page: Page) =>
   page.addInitScript(() => {
@@ -32,7 +40,7 @@ const seedChance = (page: Page) =>
 for (const name of list(env.ENDS ?? "duel-win,duel-loss"))
   for (const hero of list(env.HEROES ?? "voltkit") as CharacterId[])
     test(`${name} ${hero}`, async ({ browser }) => {
-      const end = ENDS.find((e) => e.name === name)!;
+      const end = [...ENDS, BREAK].find((e) => e.name === name)!;
       const context = await browser.newContext({
         viewport: VIEW,
         deviceScaleFactor: Number(env.SCALE ?? 2),

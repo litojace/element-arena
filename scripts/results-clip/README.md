@@ -14,6 +14,7 @@ It writes `<OUT>/<end>-<champion>.mp4` (needs ffmpeg) and its frames beside it.
 | Variable        | What                                                                         |
 | --------------- | ---------------------------------------------------------------------------- |
 | `ENDS`          | ends from `scripts/results-2-0/ends.ts`; `duel-win,duel-loss` unless said    |
+|                 | `round-break`: the 4 s after a round you won                                 |
 | `HEROES`        | champions, comma separated; `voltkit` unless said                            |
 | `SKIN`, `STAGE` | the skin they wear, and its stage                                            |
 | `VICTORY`       | the victory scene you own (`skins/signature`)                                |
