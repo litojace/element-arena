@@ -31,3 +31,14 @@ __pycache__/
 # Android signing keys (docs/android-app.md, "Signing"): never in the repo.
 *.jks
 *.keystore
+
+# The films' single sound files: private, in litojace/tussletails-film-sounds
+# (scripts/series/sound/bring-sounds.sh puts them back here).
+/docs/art/story-voices/**/*.mp3
+/docs/art/story-voices/**/*.wav
+/docs/art/story-voices/**/*.m4a
+/docs/art/story-voices/**/*.flac
+/scripts/series/**/*.mp3
+/scripts/series/**/*.wav
+/scripts/series/**/*.m4a
+/scripts/series/**/*.flac
