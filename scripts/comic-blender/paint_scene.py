@@ -174,6 +174,9 @@ def painted(layer, name, place, other=None, fogged=None):
         whole = mix(behind, img, solid)
         if name in getattr(place, "SHAFT", {}):
             whole = shafted(layer, whole, place.SHAFT[name])
+        if fogged:
+            whole, _ = fogged.over(air, whole, solid)
+            ink = ink * (1 - fogged.cover)
         return trail.finish(layer, air, whole, ink)
     if name in getattr(place, "SKIED", {}):
         img, shown = skied(layer, sky, img, solid, place.SKIED[name], getattr(place, "SUNS", {}).get(name))

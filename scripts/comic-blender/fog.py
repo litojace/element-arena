@@ -17,7 +17,8 @@ How to use it, for a sea of cloud:
      fog stands facing us (no distance in it).
   4. Options of fog_sea.lay, each with a default: `seed` another sea, `calm`
      how much lies quiet, `room` how large and how tall the clouds are, `bands`
-     from where to where and how fine, `soft` how wide the edges, `much` how
+     from where to where and how fine, `soft` how wide the edges, `clear` until how
+     far they are firmer than that, `much` how
      strongly they bulge, `vapor` how thick the fog is and how far light shines
      on through it (more `forward` for a sun behind the cloud).
 For any other cloud, draw its map of heights and give it to fog.stand
@@ -123,9 +124,10 @@ def bulged(f, at):
     return out
 
 
-def body(image, room, box, across, soft, much, vapor=Vapor()):
+def body(image, room, box, across, soft, much, vapor=Vapor(), clear=0.0):
     """The volume inside `box` (x0, y0, z0, x1, y1, z1), `across` voxels wide;
-    it thins out over `soft` cloud lengths and bulges `much`."""
+    it thins out over `soft` cloud lengths and bulges `much`. Nearer than
+    `clear` its edges are firmer, down to 0.45 of that."""
     g = bpy.data.node_groups.new("fog", "GeometryNodeTree")
     g.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
     f = Sums(g)
@@ -148,7 +150,8 @@ def body(image, room, box, across, soft, much, vapor=Vapor()):
     heaped = f.sum("ADD", f.sum("MULTIPLY", f.eased(high, 0.10, 0.45), 1 - QUIET), QUIET)
     skin = f.sum("MULTIPLY", f.sum("MULTIPLY", bulged(f, f.vector(u, v, w)), much), heaped)
     deep = f.sum("ADD", f.sum("SUBTRACT", f.sum("MULTIPLY", high, room.tall), w), skin)
-    there = f.eased(deep, -0.02, soft)
+    wide = f.sum("MULTIPLY", f.sum("MINIMUM", f.sum("MAXIMUM", f.sum("DIVIDE", y, clear), 0.45), 1.0), soft) if clear else soft
+    there = f.eased(deep, -0.02, wide)
     cube = f.node("GeometryNodeVolumeCube")
     f.put(cube.inputs["Density"], f.sum("DIVIDE", f.sum("MULTIPLY", there, there), length))
     cube.inputs["Min"].default_value, cube.inputs["Max"].default_value = box[:3], box[3:]

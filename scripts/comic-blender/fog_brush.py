@@ -32,8 +32,10 @@ class Fog:
         light = light.astype(F)
         alpha = np.clip(light[..., 3], 0, 1)
         self.cover = cv2.GaussianBlur(cv2.medianBlur(alpha, 5), (0, 0), 1.3 * layer.scale)
-        lum = light[..., :3].mean(-1) / np.maximum(alpha, 0.05)
-        self.lum = layer.blur(lum * self.cover, 0.6) / np.maximum(layer.blur(self.cover, 0.6), 0.02)
+        seen, alpha = light[..., :3].mean(-1), light[..., 3]  # both as thin as the fog is there
+        even = lambda units: layer.blur(seen, units) / np.maximum(layer.blur(alpha, units), 1e-3)
+        whole = smooth(0.75, 0.98, self.cover)
+        self.lum = even(5.0) * (1 - whole) + even(0.6) * whole  # its thin edge takes the light of what is behind it
 
     def _shone(self, body, tones):
         unit, wide, colour, strong = self.shine

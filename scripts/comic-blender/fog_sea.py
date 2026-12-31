@@ -40,10 +40,10 @@ def heights(seed, calm, reach):
     return cv2.GaussianBlur(swell + domes(n, px, seed, where) * (0.35 + 0.65 * where), (0, 0), 0.02 * px)
 
 
-def lay(camera, seed=700, calm=0.38, room=OPEN, bands=BANDS, soft=0.20, much=0.85, vapor=fog.Vapor()):
+def lay(camera, seed=700, calm=0.38, room=OPEN, bands=BANDS, soft=0.20, much=0.85, vapor=fog.Vapor(), clear=0.0):
     """`calm`: how much of it lies quiet, 0.3 little, 0.6 most."""
     image = fog.picture("sea", heights(seed, calm, room.reach))
     for i, (y0, y1, across) in enumerate(bands):
         half = 0.52 * 3600 / camera.focal * y1
         box = (-half, y0, -DOWN * room.length(y0), half, y1, UP * room.length(y1))
-        fog.stand(f"sea-{i}", image, room, box, across, soft, much, vapor)
+        fog.stand(f"sea-{i}", image, room, box, across, soft, much, vapor, clear)
