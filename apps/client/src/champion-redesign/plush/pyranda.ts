@@ -484,6 +484,9 @@ const inPaws = (
   y: number,
 ) => `<g data-held="1">${chestnut(t, x, y)}${heldTouch?.(x, y) ?? ""}</g>`;
 
+/** Where the near paw has it in profile. */
+const NUT_SIDE = [74, 141] as const;
+
 const pyrandaIn = (b: Build): Redesign => ({
   hugsHeld: true,
   palette: {
@@ -531,7 +534,7 @@ const pyrandaIn = (b: Build): Redesign => ({
             (b.strap ? strap(t, "M76 122Q102 136 130 144") : ""),
         ),
         armR:
-          inPaws(t, ctx, 74, 141) +
+          inPaws(t, ctx, ...NUT_SIDE) +
           inSleeves({ armR: hugging(k, t, "side", ctx.sleeveless) }).armR,
         ...earsInProfile(
           k,
@@ -585,18 +588,19 @@ const pyrandaIn = (b: Build): Redesign => ({
         eyes: back ? "" : look(100 - e.out) + look(100 + e.out),
       };
     }
-    if (ctx.arms === "raised")
-      Object.assign(
-        layers,
-        raisedArms(k, dir, {
-          fur: sock,
-          root: fur.coat,
-          pad: t.belly,
-          sleeve: ctx.sleeve,
-          sleeveless: ctx.sleeveless,
-          shoulder: { front: [116, 126], side: [105, 126] },
-        }),
-      );
+    if (ctx.arms === "raised") {
+      const up = raisedArms(k, dir, {
+        fur: sock,
+        root: fur.coat,
+        pad: t.belly,
+        sleeve: ctx.sleeve,
+        sleeveless: ctx.sleeveless,
+        shoulder: { front: [116, 126], side: [105, 126] },
+      });
+      // On the body from the front; hugged.ts lays either on the open palm.
+      if (dir === "left") up.armR = inPaws(t, ctx, ...NUT_SIDE) + up.armR;
+      Object.assign(layers, up);
+    }
     return { layers, defs: k.take() };
   },
 });

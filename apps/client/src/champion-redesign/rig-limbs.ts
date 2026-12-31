@@ -145,7 +145,7 @@ const RAISED_FULLY = 1.5;
  * `out` is the arm's side, 1 for armR. Answers how far this turned it.
  */
 export function meetRestingPaw(
-  { armsUnder, armSeat, pivots }: Redesign,
+  { armsUnder, armSeat, pivots, hugsHeld }: Redesign,
   arm: Limb,
   out: 1 | -1,
   /** The size the arm is drawn at. */
@@ -153,7 +153,7 @@ export function meetRestingPaw(
 ): number {
   const seat = armSeat?.down,
     shoulder = pivots?.down?.armR;
-  if (armsUnder !== true || !seat || !shoulder) return 0;
+  if ((armsUnder !== true && !hugsHeld) || !seat || !shoulder) return 0;
   const [rest, raised] = [seat.rest, seat.raised].map((at) => {
     const [x, y] = unframed(at);
     return [x - shoulder[0], y - shoulder[1]] as const;
