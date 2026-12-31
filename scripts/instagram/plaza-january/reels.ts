@@ -38,10 +38,10 @@ export const REELS: Record<string, Reel> = {
     opening: { text: LIGHTS, focus: 770 },
     lines: [],
     card: 24,
-    // Its 21st bar, a new part of the song, as the wall turns (15.8 s).
-    song: { name: "pvp-alt", from: 17.07 },
-    cover: picture(9, LIGHTS, 1340),
-    story: picture(9, LIGHTS, 1340),
+    // Its 21st bar, a new part of the song, as the wall turns (15.83 s).
+    song: { name: "pvp-alt", from: 17.04 },
+    cover: picture(9, LIGHTS, 998),
+    story: picture(9, LIGHTS, 998),
   },
   photo: {
     seconds: 27,
