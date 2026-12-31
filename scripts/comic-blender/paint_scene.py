@@ -90,6 +90,18 @@ def shafted(layer, img, beam):
     return 1 - (1 - img) * (1 - rgb(colour) * (strong * lit)[..., None])
 
 
+def blazing(layer, img, blaze):
+    """A light too bright to look into spills over what stands round it:
+    across, row, how wide, how high, its colour, how strong."""
+    unit, row, wide, high, colour, strong = blaze
+    left, _, up, _ = layer.meta["window"]
+    rows = (np.arange(layer.shape[0]) / layer.scale + up - row)[:, None]
+    cols = (np.arange(layer.shape[1]) / layer.scale + left - unit)[None]
+    off = np.hypot(cols / wide, rows / high)
+    lit = 0.62 * np.exp(-(off ** 2) * 2.2) + 0.38 * np.exp(-off * 9.0)
+    return (1 - (1 - img) * (1 - rgb(colour) * (strong * lit)[..., None])).astype(F)
+
+
 def before(layer, other):
     """Where a layer stands nearer to us than another of the same camera."""
     theirs = np.where(other.kind > 0, other.depth, np.inf)
@@ -136,6 +148,8 @@ def painted(layer, name, place, other=None):
     if air.sea:
         img, _ = trail.paint_sea(layer, air, img)
     img = mix(img, rgb(air.haze), away)
+    if name in getattr(place, "BLAZE", {}):
+        img = blazing(layer, img, place.BLAZE[name])
     ink = trail.pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
     solid = trail.melted(layer, air, trail.covered(layer, np.zeros(layer.shape, F)) * seen)  # as it was, unless the air says `melt`
     ink = ink * seen
@@ -143,6 +157,8 @@ def painted(layer, name, place, other=None):
         behind = trail.paint_sky(layer, sky)
         if getattr(place, "SUN", None):
             behind = with_sun(layer, behind, place.SUN)
+        if name in getattr(place, "BLAZE", {}):
+            behind = blazing(layer, behind, place.BLAZE[name])
         whole = mix(behind, img, solid)
         if name in getattr(place, "SHAFT", {}):
             whole = shafted(layer, whole, place.SHAFT[name])

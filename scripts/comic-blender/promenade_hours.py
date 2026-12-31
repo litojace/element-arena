@@ -1,0 +1,57 @@
+"""Prism Promenade's hours (chapter 5): the midnight its Keeper's Glare holds as
+bright as noon, the first real evening, and that night. The colors are the
+trail map's (trail-blender/promenade) and the comic's (promenade-palette.ts)."""
+from dataclasses import dataclass, replace
+
+import trailkit  # noqa: F401
+import bpy
+import kit
+import model
+from paint import Air, Sky
+
+HORIZON = 504
+
+
+@dataclass(frozen=True)
+class Hour:
+    sky: Sky
+    near: Air
+    far: Air
+    fill: tuple                 # the sky's own light: its color, how strong
+    sun: tuple = ()             # which way it shines, how strong, its color, how soft
+    lit: bool = False           # are its lamps and houses
+
+    def light(self, brighter=1.0):
+        model.sky(self.fill[0], self.fill[1] * brighter)
+        if self.sun:
+            way, strong, colour, soft = self.sun
+            model.sun(way=way, energy=strong * brighter, colour=colour, angle=soft)
+            bpy.data.objects["sun"].visible_glossy = False
+
+
+def _airs(haze, most, **tint):
+    near = Air(haze=haze, near=12.0, far=95.0, least=0.0, most=most, pen=0.85, **tint)
+    return near, replace(near, near=40.0, far=260.0, least=0.08, most=0.85, pen=0.6)
+
+
+_NEAR, _FAR = _airs("#fff1d2", 0.55, lift="#0d0700", warm="#fff6e2", sun=(0.10, 0.07, 0.02), shade=(0.0, 0.01, 0.04), rich=1.10, ink=(0.150, 0.092, 0.070), bloom=1.0)
+GLARE = Hour(
+    sky=Sky(colours=("#74809f", "#98a4be", "#c0c5d0", "#dfdacd", "#fbf0d4"), bottom=HORIZON + 40, glow="#fffdf2", glow_at=(1980, 430, 720),
+            cloud=("#c6cfe0", "#eceae6", "#fffdf4"), veil="#f2f2ee", stars=260),
+    near=_NEAR, far=_FAR, fill=("#ece8ea", 0.66),
+    # the Keeper's light, down the road from the Atrium's doors: every shade runs toward us
+    sun=((0.0, -0.965, -0.262), 5.2, "#fff3dc", 0.07))
+
+_NEAR, _FAR = _airs("#cf8f96", 0.46, lift="#0b0512", warm="#fff1ec", sun=(0.12, 0.07, 0.03), shade=(0.02, 0.02, 0.07), rich=1.02, ink=(0.095, 0.050, 0.100), bloom=0.8)
+SUNSET = Hour(
+    sky=Sky(colours=("#2f3569", "#54467f", "#8a5f94", "#c87a86", "#f39a72", "#ffd58a"), bottom=HORIZON + 30, glow="#ffe0a0", glow_at=(1740, 480, 420),
+            cloud=("#8a5f94", "#d98482", "#ffbe90"), veil="#d9857c", stars=130),
+    near=_NEAR, far=_FAR, fill=("#9a94e0", 0.62), sun=((0.05, -0.93, -0.36), 2.2, "#ffb480", 0.10))
+AFTERGLOW = replace(SUNSET, sky=Sky(colours=("#1c2350", "#343466", "#5d4a80", "#8e6088", "#c87c7e", "#eda878"), bottom=HORIZON + 30, glow="#f2b088", glow_at=(1740, 490, 360),
+                                    cloud=("#5a4678", "#9a6a86", "#d99a86"), veil="#8f6488", stars=210))
+
+_NEAR, _FAR = _airs("#4c5590", 0.50, lift="#070a20", warm="#f2eeff", sun=(0.05, 0.05, 0.11), shade=(0.01, 0.01, 0.05), rich=1.0, ink=(0.045, 0.034, 0.085), bloom=0.9)
+NIGHT = Hour(
+    sky=Sky(colours=("#121a3c", "#18224a", "#222e5c", "#2f3c6e", "#3d4a7c"), bottom=HORIZON + 30, glow="#5a68a8", glow_at=(1814, 316, 420),
+            cloud=("#27325f", "#3c487c", "#5c6aa0"), veil="#2c386a", stars=330),
+    near=_NEAR, far=_FAR, fill=("#6f7cc8", 0.30), sun=((-0.45, 0.35, -0.82), 0.60, "#c0ccff", 0.05), lit=True)
