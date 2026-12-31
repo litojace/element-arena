@@ -70,18 +70,6 @@ class Box:
                 deep[near] = melt(deep[near], r - d, 0.035)
         return deep + bulges
 
-    def wisps(self, cloud):
-        """Thin torn fog, thinning to its ends: how dense it is."""
-        out = np.zeros(self.shape, F)
-        for w in cloud.wisps:
-            k = np.clip((self.x - w.x) / w.across, 0, 1)
-            y = w.y + w.down * (2.2 * k - 1.2 * k * k)
-            thick = w.thick * (1 - k) ** 0.7 * (0.5 + 0.5 * step(0, 0.2, k)) + 1e-4
-            inside = (self.x >= w.x - 0.02) & (self.x <= w.x + w.across)
-            d = ((self.y - y) / thick) ** 2 + ((self.z - 0.14) / 0.1) ** 2
-            out = np.maximum(out, np.where(inside, np.exp(-1.6 * d) * (1 - k) ** 1.1 * step(-0.02, 0.06, self.x - w.x), 0))
-        return out
-
 
 def slide(a, by, axis):
     """`a` moved by a share of a voxel along `axis`, nothing coming in."""

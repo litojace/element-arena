@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 import fog
 from shapes import CLOUD
@@ -22,6 +22,9 @@ TONES = (0x0E0C20, 0x1B1833, 0x312C50, 0x524C78, 0x7F7AA6, 0xB3AED2)
 # Lightning through fog: violet where that is thick, then nearly white. No
 # yellow: thinned over violet that turns a muddy gray.
 FLASH = (0x7A5FD0, 0xB08CF8, 0xDECBFF, 0xFFFAF4)
+# The open sky's cool light, caught along its crown: it parts the cloud from a
+# dark court, which its own violet would sink into.
+RIM = (0xE6, 0xF0, 0xFF)
 ROOT = 0.36    # how far from its middle a bolt leaves it
 EDGE = 0.055   # how wide a puff's soft edge is
 
@@ -32,6 +35,16 @@ def ramp(tones, v):
     return np.stack([np.interp(v, at, rgb[:, k]) for k in range(3)], -1)
 
 
+def rim(cover):
+    """How much of the open sky above it each pixel catches, 0 to 1."""
+    seen = Image.fromarray((cover * 255).astype(np.uint8))
+    near = np.asarray(seen.filter(ImageFilter.GaussianBlur(0.030 * PER)), np.float32) / 255
+    down, right = round(0.040 * PER), round(0.018 * PER)
+    above = np.roll(near, (down, right), (0, 1))
+    y = np.linspace(*BOUNDS["y"], cover.shape[0])[:, None]
+    return (1 - fog.step(0.25, 1.0, above)) * fog.step(0.02, -0.16, y)
+
+
 def bake(cloud):
     rng = np.random.default_rng(cloud.seed)
     box = fog.Box(PER, **BOUNDS)
@@ -39,16 +52,17 @@ def bake(cloud):
     deep = box.puffs(cloud, bulges, rng)
     # Its underside thins out slowly, into the rain.
     soft = EDGE * (1 + 1.6 * fog.step(0.0, 0.16, box.y))
-    wisps = 0.32 * box.wisps(cloud) * (1 + 3 * np.clip(bulges, -0.2, 0.2))
-    dense = np.maximum(fog.step(0, 1, deep / soft), wisps).astype(np.float32)
+    dense = fog.step(0, 1, deep / soft).astype(np.float32)
     per = 1 / PER
     sun = fog.sunlight(dense, SUN, 15 * per)
     # The sky's own light falls straight down and gets in deeper.
     sky = fog.sunlight(dense, (0.02, 1.0, -0.35), 3.2 * per)
     # Its belly hangs in its own shade: the heaviest of it is the darkest.
-    light = 0.03 + (0.60 * sun + 0.40 * sky) * (0.16 + 0.84 * fog.step(0.08, -0.40, box.y))
+    light = 0.03 + (0.60 * sun + 0.40 * sky) * (0.10 + 0.90 * fog.step(0.06, -0.38, box.y))
     body, cover = fog.seen(dense, light, 34 * per)
-    pictures = {"cloud": np.dstack([ramp(TONES, np.clip(body * 1.15, 0, 1)), cover * 255])}
+    lit = 0.72 * rim(cover)[..., None]
+    own = ramp(TONES, np.clip(body * 1.15, 0, 1))
+    pictures = {"cloud": np.dstack([own * (1 - lit) + np.array(RIM) * lit, cover * 255])}
     for side, x in (("left", -ROOT), ("right", ROOT)):
         far = np.sqrt((box.x - x) ** 2 + ((box.y + 0.03) * 1.25) ** 2 + (box.z - 0.02) ** 2)
         lamp, _ = fog.seen(dense, np.exp(-far / 0.2) * 3.0, 10 * per)
