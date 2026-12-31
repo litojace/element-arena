@@ -21,3 +21,21 @@ it on for a film.
 `EFFECT_BUDGET_LIGHT=1 EFFECT_BUDGET_MEASURE=1` on
 `tests/visual/effect-budget.spec.ts` prints what the light costs, and
 `frame-cost.spec.ts` here times the frames.
+
+## What it costs a frame
+
+`frame-cost.spec.ts`, four kits casting at once, four rounds, each setting in
+every place equally often. "Error" is the fight without light measured twice:
+what lies within it means nothing. "Without the budget" is every pool of light
+at full strength (`skill-light/floor-budget.ts` is the budget).
+
+| Level, squad                               | With the budget | Without the budget | Error | Area drawn: no light, with, without (screens) |
+| ------------------------------------------ | --------------- | ------------------ | ----- | --------------------------------------------- |
+| High: Astrabun, Mossloth, Mystowl, Lumoth  | +4.5%           | +20.0%             | ±0.3% | 0.06, 0.29, 0.87                              |
+| High: Pyranda, Cindrake, Terradon, Sunbara | -0.5%           | +14.8%             | ±0.2% | 0.27, 0.55, 1.34                              |
+| Low: Astrabun, Mossloth, Mystowl, Lumoth   | +5.7%           | +6.4%              | ±1.1% | 0.04, 0.25, 0.29                              |
+| Low: Pyranda, Cindrake, Terradon, Sunbara  | +0.6%           | +1.0%              | ±0.8% | 0.17, 0.43, 0.50                              |
+
+Measured in the cloud container, not on a phone. Older frame times (+28%, +8%,
++15%) came from a method that made even a control drawing nothing 4 to 10%
+slower: they are wrong, don't quote them.
