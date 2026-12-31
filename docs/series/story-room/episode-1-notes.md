@@ -268,3 +268,14 @@ Looked at again for the LEAD's list: the large flame at 32 moments 146.1–149.0
 - **Measured afterwards, every picture 65.17–66.40:** the eyes rise in an even curve and move at most about 5 pixels of
   the clip a picture at the hand-over (65.77–65.87); from 66.43 they lie exactly on the lit face. **Could:** the tail
   light dips about 15 pixels in one picture, 65.20–65.23.
+
+### Pyranda's turn, and Voltkit's turn mended (Dec 31, `ep1-pyranda-turn-draft.mp4`, `ep1-voltkit-turn-mended.png`, `6600f16d0`): yes to both
+
+- **Pyranda, every picture 106.53–107.40, enlarged 106.83–107.20:** the head leads, eyes, nose, brow and cheeks go round the
+  edge a little more each time, the body and the bag follow, the tail goes last and passes behind (hidden at 107.07–107.10).
+  Nothing changes sides in one picture any more. Both paws round the bag at 107.00 read as a change of grip: right.
+  The eyes stay up before the turn. The green lobe on Voltkit's forehead is gone, the grass on the trunk too.
+- **Voltkit, the ten stills:** the near foot has its line all the way round and belongs to the leg in each of them; the
+  mint patch is gone. Both musts are closed.
+- **Could, with the ears that come next:** the ear on the turning side narrows to a blade for one or two pictures (106.87–106.90,
+  106.97–107.00). An ear is a shell: keep a little more width at its narrowest.
