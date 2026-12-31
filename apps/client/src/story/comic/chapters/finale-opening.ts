@@ -213,8 +213,8 @@ export const FINALE_OPENING: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              // As big as its friends: the shout is wide, not the dragon small.
-              spot: { x: 16.5, bottom: 14.5, height: 28 },
+              // Its own size, flame and all, as in a match: the shout gives way.
+              spot: { x: 16.5, bottom: 14.5, height: 31 },
               // Round to the crowd, to tell them.
               turns: [{ at: 2500, facing: "left" }],
               beats: [{ at: 2800, pose: "basic" }],
@@ -262,6 +262,8 @@ export const FINALE_OPENING: Comic = {
               top: 26,
               at: 2800,
               voice: "shout",
+              // Its name stays under the caption, in Vietnamese too.
+              tight: true,
             },
             {
               who: "voltkit",
@@ -345,7 +347,7 @@ export const FINALE_OPENING: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 38, bottom: 15, height: 28 },
+              spot: { x: 38, bottom: 15, height: 31 },
               beats: [{ at: 4100, pose: "basic" }],
             },
             {
