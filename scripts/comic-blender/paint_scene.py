@@ -120,7 +120,7 @@ def painted(layer, name, place, other=None):
     away = trail.haze(layer, air, None)
     img = mix(trail.light(layer, air), rgb(air.haze), away)
     ink = trail.pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
-    solid = trail.covered(layer, np.zeros(layer.shape, F)) * seen
+    solid = trail.melted(layer, air, trail.covered(layer, np.zeros(layer.shape, F)) * seen)  # as it was, unless the air says `melt`
     ink = ink * seen
     if name == "far":
         behind = trail.paint_sky(layer, sky)

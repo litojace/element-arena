@@ -1,0 +1,6 @@
+"""The comic's pictures the bay makes (trails_end/pictures.py says how to read
+this)."""
+
+PICTURES = {"shallows-far-wreck": ("far_wreck", (2880, 720), 68), "shallows-clouds": ("clouds", (2880, 360), 80)}
+SOFT = {}
+OPAQUE = ("shallows-far-wreck",)
