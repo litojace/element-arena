@@ -248,8 +248,9 @@ test("no canvas a comic paints is bigger than an iPhone's may be", async ({
   const biggest = await page.evaluate(() =>
     (window as unknown as { __biggestCanvas(): number }).__biggestCanvas(),
   );
-  // Its poses were painted at a phone's sharpness, or nothing was measured.
-  expect(biggest).toBeGreaterThan(8_000_000);
+  // Something was measured: each pose is painted by itself, a pixel for each
+  // of the canvas it is moved about on.
+  expect(biggest).toBeGreaterThan(1_000_000);
   expect(biggest).toBeLessThanOrEqual(MAX_CANVAS_PIXELS);
   await context.close();
 });

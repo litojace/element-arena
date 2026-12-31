@@ -64,6 +64,7 @@ async function inTheAir([src, id, drift, readOn, step]: readonly [
     champion: "tidefin",
     skin: null,
   });
+  await stage.whole();
   const { rigs } = stage as { rigs?: LiveGame };
   if (!rigs) throw new Error(`${id}: the comic's cast didn't paint`);
   const frame = rigs.frame.bind(rigs);
