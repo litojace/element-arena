@@ -5,12 +5,14 @@
  * - from the side a leg lies on the ground: thigh, calf and heel on one line,
  *   its foot upright at the end with its toes up. The near one grows out of
  *   its body's side, so it begins without a line;
- * - from the front a foot shows its sole, round, its toes up;
+ * - from the front a foot shows its sole, round, its toes up: a bare one its
+ *   toes, a shoe (a crawler track) the grooves under it;
  * - from behind only the round of each foot looks out past the bottom.
  *
  * All in the art's own units (two to a rig unit), from the leg's joint.
  */
 import { CHAMPION_OUTLINE } from "../art-outline";
+import { pathBox } from "../path-box";
 import type { RigAsset } from "./assets";
 import type { Facing } from "./controller";
 
@@ -49,6 +51,13 @@ const SOLE =
   "M0 -13.6C8.1 -13.6 13 -9 13 -1.6C13 6.4 8.8 11.4 0 11.4C-8.8 11.4 -13 6.4 -13 -1.6C-13 -9 -8.1 -13.6 0 -13.6Z";
 const SOLE_TOES = "M-4.8 -14.6v7M4.8 -14.6v7";
 const SOLE_BOX = 15;
+/** Under a shoe: its rim, and the grooves across it. */
+const SHOE_RIM =
+  "M0 -10.6C6.3 -10.6 10.2 -7 10.2 -1.3C10.2 5 6.9 8.8 0 8.8C-6.9 8.8 -10.2 5 -10.2 -1.3C-10.2 -7 -6.3 -10.6 0 -10.6Z";
+const GROOVES =
+  "M-7 -5.2Q0 -3.4 7 -5.2M-8 -.4Q0 1.4 8 -.4M-6.6 4.4Q0 6.2 6.6 4.4";
+/** A costume that comes down to here, in the body's design, is a shoe. */
+const SHOE_TO = 176;
 /** Where on a standing leg its foot's color is, from its joint; and how far
  *  that little field is spread for a sole. */
 const FOOT_COLOR = { y: 17.4, spread: 3.2, blur: 2.4 } as const;
@@ -60,6 +69,12 @@ const inside = (svg: string) =>
   );
 /** Whether a costume puts anything on it. */
 const isDressed = (svg: string) => svg.includes("skin-accessory");
+/** Whether what it wears covers the foot, down to the ground. */
+const isShod = (svg: string) =>
+  isDressed(svg) &&
+  [...svg.slice(svg.indexOf("skin-accessory")).matchAll(/ d="([^"]+)"/g)].some(
+    ([, d]) => (pathBox(d)?.y1 ?? 0) >= SHOE_TO,
+  );
 /** Its fur alone, without a line. */
 const unlined = (svg: string) =>
   svg.replace(/stroke="#[^"]+"/g, 'stroke="none"');
@@ -150,6 +165,7 @@ function bare(svg: string, joint: Joint, ahead: 1 | -1, grows?: Grows) {
 /** A foot toward the reader (or away: no toes), in its foot's own color. */
 function sole(svg: string, joint: Joint, toes: boolean) {
   const ink = inkOf(svg),
+    drawn = isShod(svg) ? SHOE_RIM + GROOVES : SOLE_TOES,
     b = SOLE_BOX,
     box = [-b, -b, 2 * b, 2 * b] as const,
     { y, spread, blur } = FOOT_COLOR;
@@ -159,8 +175,8 @@ function sole(svg: string, joint: Joint, toes: boolean) {
       `<filter id="color" filterUnits="userSpaceOnUse" x="${joint.x - 20}" y="${joint.y - 5}" width="40" height="40"><feGaussianBlur stdDeviation="${blur}"/>${SOLID}</filter></defs>` +
       `<g transform="scale(${BODY})" stroke-linecap="round" stroke-linejoin="round">` +
       `<g clip-path="url(#sole)"><g transform="scale(${spread}) translate(${-joint.x} ${-joint.y - y})"><g filter="url(#color)">${unlined(inside(svg))}</g></g>` +
-      (toes && !isDressed(svg)
-        ? `<path d="${SOLE_TOES}" fill="none" stroke="${ink}" stroke-width="1.9" opacity=".6"/>`
+      (toes
+        ? `<path d="${drawn}" fill="none" stroke="${ink}" stroke-width="1.9" opacity=".6"/>`
         : "") +
       `</g><path d="${SOLE}" fill="none" stroke="${ink}" stroke-width="${CHAMPION_OUTLINE}"/></g>`,
   );

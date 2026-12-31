@@ -1673,6 +1673,7 @@ export class FighterRig {
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     this.lastState = state;
     // Keep independently animated facial parts attached to the head, including recoil/fainting.
+    head.rotation += pose.headLean ?? 0;
     eyes.rotation = head.rotation;
     eyes.setPosition(
       Math.sin(head.rotation) * rigAnchors.eyesLift,

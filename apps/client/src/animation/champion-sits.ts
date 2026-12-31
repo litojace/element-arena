@@ -84,10 +84,18 @@ const ON_LEGS: Record<View, Seat> = {
   back: { drop: 3.4, legs: 0.6, arms: 0.15 },
 };
 
-/** Arms longer than the way to the ground reach out along it. */
-const LONG_ARMS: Partial<
+/** What of it a body of its own shape does its own way. */
+const OWN_WAY: Partial<
   Record<CharacterId, Partial<Record<View, Partial<Seat>>>>
 > = {
+  // Its fur hangs lower than the others' bottoms: the belly showed under the
+  // thigh.
+  sunbara: { side: { drop: 1.4 } },
+  // The far paw's claws came out past the foot.
+  terradon: { side: { farArm: -0.15 } },
+  pangrove: { side: { farArm: -0.15 } },
+  wombolder: { side: { farArm: -0.15 } },
+  // Arms longer than the way to the ground reach out along it.
   mossloth: {
     front: { arms: 0.55 },
     side: { arms: 0.42 },
@@ -137,7 +145,7 @@ export function seatPose(
 ) {
   const view = VIEW[s.facing],
     seat = onLegs
-      ? { ...ON_LEGS[view], ...LONG_ARMS[id]?.[view] }
+      ? { ...ON_LEGS[view], ...OWN_WAY[id]?.[view] }
       : seatOf(id, s.facing);
   const to = (part: { rotation: number }, angle: number) => {
     part.rotation += (angle - part.rotation) * k;

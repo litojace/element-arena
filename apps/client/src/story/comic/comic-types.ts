@@ -351,6 +351,13 @@ export interface ComicActor {
   /** Leaning, in degrees (its head to the right: over 0), as it stands. */
   lean?: number;
   /**
+   * Its head leans on its neck, in degrees (clockwise: over 0), and its body
+   * stays as it is: how one who sits looks up or rests its head on somebody.
+   * (`tilt` and `lean` turn all of it, and would lift its seat off the floor.)
+   * Champions.
+   */
+  headLean?: number;
+  /**
    * It stands upright until `at`, then leans over `ms`, giving way round
    * the height `about` of its own (0 its feet, 1 its top): where another
    * touches it (comic-touch.ts fills it in).

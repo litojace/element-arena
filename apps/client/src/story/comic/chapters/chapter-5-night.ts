@@ -232,7 +232,7 @@ const allByItself: ComicPanel = {
       who: "lumoth",
       pose: "idle",
       facing: "right",
-      tilt: -8,
+      headLean: -8,
       moods: [{ at: 4400, mood: "happy" }],
       noShadow: "cut off",
       // (Close: cut off well above its feet.)

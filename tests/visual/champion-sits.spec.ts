@@ -11,6 +11,9 @@ import { FIGHTER_IDS } from "../../packages/shared/src/index";
 const VIEWS = ["down", "left", "right", "up"] as const;
 /** Rig units a seat, a toe or a tail tip may lie off the ground line. */
 const SLACK = 5;
+/** How far under the anchor the ground is: Shadopus stands on arms that reach
+ *  lower than anybody's feet (27, measured). */
+const groundOf = (id: string) => (id === "shadopus" ? 27 : 21);
 const MEDITATES = new Set<string>(["auralynx"]);
 /** The least air under one who meditates, rig units: under the crystal that
  *  circles it, which hangs lower than its legs. */
@@ -82,10 +85,12 @@ test("every champion sits on the ground, from every side", async ({
   });
   for (const { id, dir, low } of lowest) {
     expect(low, `${id} ${dir}: drawn`).not.toBeNull();
+    const ground = groundOf(id);
     if (MEDITATES.has(id))
-      expect(21 - low!, `${id} ${dir}: air under it`).toBeGreaterThan(AIR);
-    expect(Math.abs(low! - 21), `${id} ${dir}: seat at ${low}`).toBeLessThan(
-      SLACK,
-    );
+      expect(ground - low!, `${id} ${dir}: air under it`).toBeGreaterThan(AIR);
+    expect(
+      Math.abs(low! - ground),
+      `${id} ${dir}: seat at ${low}`,
+    ).toBeLessThan(SLACK);
   }
 });

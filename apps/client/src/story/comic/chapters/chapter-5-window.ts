@@ -130,7 +130,7 @@ const obviously: ComicPanel = {
       facing: "right",
       has: IN_WING.right,
       // Head down, to the lens: it has no softer look than its own brow.
-      tilt: 7,
+      headLean: 7,
       spot: { x: 45, bottom: 7, height: 56 },
     },
   ],

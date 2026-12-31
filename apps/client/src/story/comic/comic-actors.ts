@@ -69,6 +69,8 @@ export interface PoseOrder {
   stars?: boolean;
   /** Leaning, in degrees (ComicActor.lean). */
   lean?: number;
+  /** Its head leans on its neck, in degrees (ComicActor.headLean). */
+  headLean?: number;
   /** Changed into its next look (ComicActor.changes), as the still shows it. */
   changed?: boolean;
   /** Tied to two who bob (ComicActor.tied). */
@@ -93,18 +95,19 @@ const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
 
 /**
  * `order` with nothing but its body: what it is sized by. A champion in its
- * own look, not a skin's, and no stars over it; a guest without the light that
+ * own look, not a skin's, its head up, and no stars over it; a guest without the light that
  * gives it a shadow.
  */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
   stars: undefined,
+  headLean: undefined,
   light: inItsLight(order) ? undefined : order.light,
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) =>
-  !!order.skin || !!order.stars || inItsLight(order);
+  !!order.skin || !!order.stars || !!order.headLean || inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -141,6 +144,7 @@ export const poseKey = (p: PoseOrder) =>
       : "",
     p.stars ? "stars" : "",
     p.lean ?? "",
+    p.headLean ? `head${p.headLean}` : "",
     p.changed ? "changed" : "",
     p.mood ?? "",
     p.gaze ?? "",
@@ -307,6 +311,7 @@ export function poseFor(
     shell: order.shell,
     armsLow: order.armsLow,
     hugs: order.has?.hugged,
+    headLean: ((order.headLean ?? 0) * Math.PI) / 180,
     mood,
     gaze,
     easesFace: true,

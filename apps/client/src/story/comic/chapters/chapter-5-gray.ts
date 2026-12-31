@@ -47,7 +47,7 @@ const dontLook: ComicPanel = {
       legs: [{ at: 2250, ms: 1600, to: { x: 0 }, gait: "walk" }],
       mood: "normal",
       // Leaning back, eyes on the arch as it says so; then the smile.
-      tilt: 9,
+      headLean: 9,
       moods: [{ at: 7500, mood: "happy" }],
       spot: { x: 44, bottom: 14, height: 33 },
     },
@@ -219,7 +219,7 @@ const favoriteRock: ComicPanel = {
       ...SUNBARA,
       mood: "happy",
       // Against the shell.
-      tilt: 9,
+      headLean: 9,
       spot: { x: 45.5, bottom: 10, height: 34 },
     },
   ],
