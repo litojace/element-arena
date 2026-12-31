@@ -16,10 +16,11 @@ Drawn since, all in `proofs/pictures/`:
 
 - Voltkit hugs the box on the upright tail, 3 s (03a2700a41): passed by the LEAD.
 - **What comes next** (31 Dec): scene 1 starts when episode 2 is locked, on the
-  LEAD's word. Checks at 9e5e42b1f9: `check-breath` ran over every shot, clean
-  from 1 to 34 at the last look; `check-flames` is clean to shot 30 and has no
-  result from 32 on, `check-ground` none at all (both pages died for lack of
-  memory: run them alone). Then, for the scenes, the next part.
+  LEAD's word. Checks over the film as it stands: `check-far-legs` 499 looked at,
+  0 over a tail; `check-breath` 311 rests, 0 not still; `check-flames` none that
+  does not burn upward. `check-ground` is being run at 3b036ed47d: run it again if
+  no result stands here. One check at a time beside other work: their pages die
+  for lack of memory. Then, for the scenes, the next part.
 - **Which shot takes which model** of the Blender desk
   (`scripts/series/props-3d/README.md` on `claude/series-ep1-arms-1798453`, names,
   sizes, rests and grips; shots by the council's
