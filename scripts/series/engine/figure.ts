@@ -466,6 +466,16 @@ function drawBody(
     if (near.includes(pose)) return torso + 0.75;
     return Math.min(order.indexOf(pose.arm), torso - 0.4);
   };
+  // The far leg under the torso; the near one on it, under the near arm; a sole
+  // that is turned to us is nearer than a coat laid over the lap.
+  const legAt = (pose: LegPose) =>
+    wears && pose.toes === "up"
+      ? 0.65
+      : legIsOver(studio, p, pose)
+        ? 0.5
+        : pose.near
+          ? -0.3
+          : -0.5;
   const bent = [
     ...own.map((pose) => ({
       at: rankOf(pose),
@@ -518,9 +528,8 @@ function drawBody(
     { at: torso + 0.2, draw: () => drawTorsoSides(studio, arms, p) },
     ...(wears ? [{ at: torso + 0.6, draw: () => wears(studio.c) }] : []),
     ...(hugs ? [{ at: torso + 0.7, draw: () => hugs(studio.c) }] : []),
-    // The far leg under the torso; the near one on it, under the near arm.
     ...legs.map((pose) => ({
-      at: torso + (legIsOver(studio, p, pose) ? 0.5 : pose.near ? -0.3 : -0.5),
+      at: torso + legAt(pose),
       draw: () =>
         drawLeg(studio, p, pose, pose.leg === far ? under : undefined),
     })),

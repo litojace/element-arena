@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  artOrigins,
   artWidths,
   rigAssets,
   rigKey,
 } from "../../apps/client/src/animation/assets";
-import { partsInLook } from "../../scripts/series/engine/looks";
+import { ownPart, partsInLook } from "../../scripts/series/engine/looks";
 
 const RAIN = { skin: "pyranda-rainy-day", stage: 1 } as const;
 
@@ -30,6 +31,22 @@ describe("a film's cast in costume", () => {
   it("says so when the game has no such look", () => {
     expect(() => partsInLook("pyranda", { skin: "no-such-coat" })).toThrow(
       /pyranda.*no-such-coat/,
+    );
+  });
+  it("keeps its size when somebody reads the champion's own drawing", () => {
+    // (Mossloth's sprig is laid on its own moss: its body then sat too high.)
+    const BODY = rigKey("mossloth", "left", "body");
+    partsInLook("mossloth", { skin: "mossloth-rainy-day", stage: 1 });
+    const [wide, origin] = [artWidths.get(BODY), artOrigins.get(BODY)];
+    const own = ownPart("mossloth", BODY);
+    // (Its coat needs more room than its bare body: else this tells nothing.)
+    expect(own.width).toBeLessThan(wide!);
+    expect(artWidths.get(BODY)).toBe(wide);
+    expect(artOrigins.get(BODY)).toEqual(origin);
+  });
+  it("says which drawing the game does not have", () => {
+    expect(() => ownPart("mossloth", "rig-mossloth-left-hoof")).toThrow(
+      /mossloth.*rig-mossloth-left-hoof/,
     );
   });
 });

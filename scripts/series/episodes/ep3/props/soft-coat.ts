@@ -1,26 +1,27 @@
 /**
- * Pyranda's raincoat in the film's own hand: cloth between two edges and a hem
+ * A raincoat in the film's own hand: cloth between two edges and a hem
  * that go where its shape sends them (cast/coat-shapes.ts), over its body and
- * its legs, under its near sleeve and its head. The game's red, its toggles and
- * the hood on its shoulders; no fur is ever cut by it, and it by no fur.
+ * its legs, under its near sleeve and its head. What it is sewn of is the game's
+ * (props/coat-cloth.ts); no fur is ever cut by it, and it by no fur.
  */
 import { CHAMPION_OUTLINE } from "../../../../../apps/client/src/art-outline";
 import { mixHex } from "../../../../../apps/client/src/champion-markings";
 import { smooth } from "../../../../../apps/client/src/champion-redesign/kit";
-import { placeOf } from "../../../engine/arms";
-import { onTorso } from "../../../engine/on-torso";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import type { Draw } from "../../../engine/within";
 import type { Cloth } from "../../../props/sleeve";
 import type { CoatShape } from "../cast/coat-shapes";
+import type { CoatCloth } from "./coat-cloth";
+import { drawButton, drawClosure } from "./coat-closures";
+import {
+  drawCollar,
+  drawCollarBehind,
+  drawHood,
+  drawHoodBehind,
+} from "./coat-neck";
+import { penOnTorso } from "./pen-on-torso";
 
-export interface CoatCloth {
-  cloth: Cloth;
-  /** The hood's lining, and the toggles. */
-  lining: Cloth;
-  ink: string;
-}
 type At = readonly [number, number];
 /** How wide a fold is where it is deepest: its shade, its line, and the light
  *  on its upper side. */
@@ -28,27 +29,8 @@ const FOLD = { soft: 6.5, line: 2, lit: 1.3 } as const,
   /** The turned hem: how high, and where the flap is from the first edge to
    *  the last, from the side and from us. */
   TURNED = 2.6,
-  FLAP = { side: 0.2, front: 0.6 } as const,
-  TOGGLES = { side: [0.9], front: [0.48, 0.9] } as const;
+  FLAP = { side: 0.2, front: 0.6 } as const;
 
-/** The pen in the body's own art units, as its torso is just now. */
-function penOnTorso(
-  c: CanvasRenderingContext2D,
-  studio: Studio,
-  p: Placed,
-): void {
-  const at = (x: number, y: number) =>
-      placeOf(studio, p, onTorso(studio.figures, p.id, { x, y })),
-    LONG = 100,
-    o = at(0, 0),
-    x = at(LONG, 0),
-    y = at(0, LONG);
-  c.transform(
-    ...([(x.x - o.x) / LONG, (x.y - o.y) / LONG] as const),
-    ...([(y.x - o.x) / LONG, (y.y - o.y) / LONG] as const),
-    ...([o.x, o.y] as const),
-  );
-}
 const line = (points: readonly At[]) =>
   smooth(
     points.map(([x, y]) => [x, y]),
@@ -110,7 +92,7 @@ const whole = ({ first, hem, last }: CoatShape) =>
 function drawCloth(
   c: CanvasRenderingContext2D,
   shape: CoatShape,
-  { cloth: { base, light, deep }, ink }: CoatCloth,
+  { cloth: { base, light, deep }, hem: turned, ink }: CoatCloth,
   { fromUs, closed }: { fromUs: boolean; closed: boolean },
 ) {
   const all = whole(shape),
@@ -169,92 +151,43 @@ function drawCloth(
   }
   const hem = line(shape.hem);
   stroke(hem, deep, (TURNED + 1) * 2, 0.8);
-  stroke(hem, mixHex(base, light, 0.22), TURNED * 2);
+  stroke(hem, turned ? turned.base : mixHex(base, light, 0.22), TURNED * 2);
   c.restore();
   c.restore();
 }
-function drawToggle(
+/** Across its back, buttoned at both ends: it holds the fullness. */
+const BELT = { from: 0.28, to: 0.72, top: 0.64, tall: 6 } as const;
+function drawBelt(
   c: CanvasRenderingContext2D,
-  [x, y]: At,
+  shape: CoatShape,
   { base, light, deep }: Cloth,
+  buttons: Cloth,
 ) {
+  const [a, b] = [BELT.from, BELT.to].map((u) => on(shape, u, BELT.top)),
+    middle: At = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2],
+    band = line([a, middle, b]);
   c.save();
-  c.translate(x, y);
-  c.beginPath();
-  c.ellipse(0, 0, 4, 2.2, 0, 0, Math.PI * 2);
-  c.fillStyle = base;
-  c.strokeStyle = deep;
-  c.lineWidth = 2;
-  c.stroke();
-  c.fill();
-  c.beginPath();
-  c.ellipse(-0.8, -0.7, 1.8, 0.6, 0, 0, Math.PI * 2);
-  c.fillStyle = light;
-  c.fill();
+  c.lineCap = "round";
+  for (const [color, wide] of [
+    [deep, BELT.tall + 2.4],
+    [base, BELT.tall],
+  ] as const) {
+    c.strokeStyle = color;
+    c.lineWidth = wide;
+    c.stroke(new Path2D(band));
+  }
+  c.translate(0, -1.8);
+  c.globalAlpha = 0.7;
+  c.strokeStyle = light;
+  c.lineWidth = 1.1;
+  c.stroke(new Path2D(band));
   c.restore();
-}
-/** The hood, thrown back: one soft roll on each side of the neck, as the game
- *  cuts it (rainy-day/props/hood-down.ts). */
-const NECK = { side: 84, front: 100 } as const,
-  FAR = 0.6,
-  NEAR = 0.78;
-function drawHood(
-  c: CanvasRenderingContext2D,
-  { cloth, lining, ink }: CoatCloth,
-  fromUs: boolean,
-) {
-  const x = fromUs ? NECK.front : NECK.side;
-  for (const way of [-1, 1] as const) {
-    const s = way * (fromUs ? 1 : way < 0 ? FAR : NEAR),
-      at = (dx: number, y: number) => `${x + s * dx} ${y}`,
-      roll = new Path2D(
-        `M${at(1, 125)}Q${at(3, 113)} ${at(16, 106)}L${at(31, 107)}Q${at(35, 118)} ${at(24, 126)}Q${at(12, 131)} ${at(1, 125)}Z`,
-      ),
-      inside = new Path2D(
-        `M${at(-1, 126)}Q${at(3, 111)} ${at(16, 103)}L${at(26, 103)}Q${at(12, 112)} ${at(7, 127)}Z`,
-      ),
-      light = c.createLinearGradient(x - 30, 108, x + 32, 129);
-    light.addColorStop(0, mixHex(cloth.base, cloth.light, 0.45));
-    light.addColorStop(0.55, cloth.base);
-    light.addColorStop(1, mixHex(cloth.base, cloth.deep, 0.6));
+  for (const [x, y] of [a, b]) {
     c.save();
-    c.lineJoin = "round";
-    c.strokeStyle = ink;
-    c.lineWidth = CHAMPION_OUTLINE * 2;
-    c.stroke(roll);
-    c.fillStyle = light;
-    c.fill(roll);
-    c.clip(roll);
-    c.fillStyle = lining.base;
-    c.fill(inside);
-    c.strokeStyle = cloth.deep;
-    c.lineWidth = 1.2;
-    c.stroke(inside);
+    c.translate(x, y);
+    drawButton(c, buttons);
     c.restore();
   }
-}
-/** From behind it hangs in one deep fold. */
-function drawHoodBehind(
-  c: CanvasRenderingContext2D,
-  { cloth, ink }: CoatCloth,
-) {
-  const hood = new Path2D(
-    "M68 107Q100 115 132 107Q137 122 122 133Q110 143 100 143Q90 143 78 133Q63 122 68 107Z",
-  );
-  c.save();
-  c.lineJoin = "round";
-  c.strokeStyle = ink;
-  c.lineWidth = CHAMPION_OUTLINE * 2;
-  c.stroke(hood);
-  const light = c.createLinearGradient(70, 110, 130, 140);
-  light.addColorStop(0, mixHex(cloth.base, cloth.light, 0.3));
-  light.addColorStop(1, mixHex(cloth.base, cloth.deep, 0.5));
-  c.fillStyle = light;
-  c.fill(hood);
-  c.strokeStyle = cloth.deep;
-  c.lineWidth = 1.3;
-  c.stroke(new Path2D("M100 121V143"));
-  c.restore();
 }
 
 export const softCoat =
@@ -262,16 +195,25 @@ export const softCoat =
   (c) => {
     const facing = studio.figures.facing(p.id),
       behind = facing === "up",
-      fromUs = facing === "down" || behind;
+      fromUs = facing === "down" || behind,
+      hooded = coat.neck.cut === "hood";
     c.save();
     penOnTorso(c, studio, p);
     drawCloth(c, shape, coat, { fromUs, closed: !behind });
-    if (behind) drawHoodBehind(c, coat);
-    else {
-      const u = fromUs ? 0.5 : FLAP.side - 0.09;
-      for (const v of TOGGLES[fromUs ? "front" : "side"])
-        drawToggle(c, on(shape, u, v), coat.lining);
-      if (!shape.hoodless) drawHood(c, coat, fromUs);
+    if (behind) {
+      if (coat.belt) drawBelt(c, shape, coat.cloth, coat.belt);
+      (hooded ? drawHoodBehind : drawCollarBehind)(c, coat);
+    } else {
+      const u = fromUs ? 0.5 : coat.closed.inFrom;
+      for (const v of coat.closed.at[fromUs ? "front" : "side"]) {
+        const [x, y] = on(shape, u, v);
+        c.save();
+        c.translate(x, y);
+        drawClosure(c, coat.closed);
+        c.restore();
+      }
+      if (!hooded) drawCollar(c, coat, fromUs);
+      else if (!shape.hoodless) drawHood(c, coat, fromUs);
     }
     c.restore();
   };

@@ -1,32 +1,32 @@
 /**
- * Films Pyranda's raincoat as it moves (coat-page.ts), without sound:
- *   npx tsx scripts/series/episodes/ep3/proofs/film-coat.mts <folder> sits|crawls [frames a second] [bare]
+ * Films a raincoat as it moves (coat-page.ts), without sound:
+ *   npx tsx scripts/series/episodes/ep3/proofs/film-coat.mts <folder> pyranda|voltkit|mossloth sits|crawls|runs|sits-to-us [frames a second] [bare]
  */
 import { filmFrames } from "../../../film-frames";
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
-import type { Move, openCoat } from "./coat-page";
+import type { openCoat } from "./coat-page";
+import { isMove, isWearer } from "./coat-wearers";
 
-const [folder, move, fps = "30", bare] = process.argv.slice(2);
-if (!folder || (move !== "sits" && move !== "crawls"))
-  throw new Error(`Say a folder, and sits or crawls, not "${move}"`);
+const [folder, who, move, fps = "30", bare] = process.argv.slice(2);
+if (!folder || !isWearer(who) || !isMove(move))
+  throw new Error(`Say a folder, who and what, not "${who}" and "${move}"`);
 type Opened = { coat: Awaited<ReturnType<typeof openCoat>> };
 await withServer(() =>
   withFilmPage(async (page) => {
     const seconds = await page.evaluate(
-      async ({ module, fonts, move, bare }) => {
+      async ({ module, fonts, ...what }) => {
         const { openCoat } = (await import(
           /* @vite-ignore */ module
         )) as typeof import("./coat-page");
-        const coat = await openCoat(fonts, move, bare);
+        const coat = await openCoat(fonts, what);
         (window as unknown as Opened).coat = coat;
         return coat.seconds;
       },
       {
         module: moduleUrl("scripts/series/episodes/ep3/proofs/coat-page.ts"),
         fonts: FONT_URLS,
-        move: move as Move,
-        bare: bare === "bare",
+        ...{ who, move, bare: bare === "bare" },
       },
     );
     await filmFrames({

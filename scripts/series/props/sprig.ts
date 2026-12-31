@@ -4,12 +4,13 @@
  * nothing in a scene points at it.
  */
 import type { CharacterId } from "@arena/shared";
-import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
+import { rigKey } from "../../../apps/client/src/animation/assets";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import { placeOf, type Point } from "../engine/arms";
 import { drawingOf } from "../engine/drawn-on";
 import { markEnd } from "../engine/hidden-ends";
+import { ownPart } from "../engine/looks";
 import { put, rasterize } from "../engine/paint";
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
@@ -67,8 +68,7 @@ const IN_RIG = 0.5;
 function mossOf(id: CharacterId, view: SprigView) {
   const facing = view === "right" ? "left" : FACING[view],
     key = rigKey(id, facing, MOSS),
-    asset = rigAssets(id, null).find((it) => it.key === key);
-  if (!asset) throw new Error(`${key}: nothing there to tuck a sprig in`);
+    asset = ownPart(id, key);
   const joint = { x: 100 + asset.x / IN_RIG, y: 130 + asset.y / IN_RIG },
     fromJoint = (at: Point): Point => {
       const [x, y] = framed(at.x, at.y);

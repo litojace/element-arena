@@ -50,11 +50,13 @@ import { upright, type Thing } from "../roof/placed-art";
 import { farLegIn, legsBesideTail } from "./far-leg";
 import { FIGURE_MIDDLE, FLOOR_UNDER, FOOT, SHEET } from "./figure-sheet";
 import { coatFor, type HemLate } from "./coat-shapes";
+import { armsClear } from "./clawed";
 import { coatOn, filmLooks, hasSoftCoat } from "./film-looks";
 import { onTheFloor } from "./on-the-floor";
 import { actSeated } from "./sits-down";
 import { whatRests } from "./what-rests";
 import type { Looks } from "../../../engine/looks";
+import { drawBackPiece } from "../props/back-piece";
 import { softCoat } from "../props/soft-coat";
 import {
   drawsHeldBox,
@@ -186,7 +188,7 @@ function tailOf({
 }
 const placed = (it: Actor): Placed => {
   const p: Placed = {
-    ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: it.arms },
+    ...{ id: it.id, ...FOOT, tall: SHEET.dense, arms: armsClear(it) },
     ...{ legs: it.legs, turned: it.turned, tail: tailOf(it) },
     ...{
       sits: it.sits,
@@ -337,7 +339,11 @@ export async function createRoofActors(
     drawFigure(
       ...([studio, arms, p] as const),
       held?.before ? undefined : hugs,
-      coat && softCoat(studio, p, coatFor(it), coat),
+      coat &&
+        ((on) => {
+          softCoat(studio, p, coatFor(it, coat.long), coat)(on);
+          if (!isAcross(it.facing)) drawBackPiece(studio, p, on);
+        }),
     );
     if (hugs && held?.before) {
       hugs(c);

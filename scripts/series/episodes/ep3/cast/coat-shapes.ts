@@ -1,8 +1,10 @@
 /**
- * How Pyranda's raincoat lies on it: held at the neck, its hem goes where hips,
+ * How a raincoat lies on who wears it: held at the neck, its hem goes where hips,
  * feet and floor send it. A few poses, taken from the cloth that was measured
  * in Blender (its rules page, renders/cloth/rules.png), and all between them.
- * In the body's own art units; from the side it faces left.
+ * Pyranda's is what was measured; a shorter or a longer one is the same shape,
+ * so much shorter or longer from the neck on. In the body's own art units; from
+ * the side it faces left.
  */
 import { clamp, mix } from "../../../engine/time";
 import type { Actor } from "./roof-actors";
@@ -271,6 +273,13 @@ const blended = (a: CoatShape, b: CoatShape, k: number): CoatShape => ({
   hoodless: k < HOOD_FALLS ? a.hoodless : b.hoodless,
 });
 
+const moved = (shape: CoatShape, at: (it: At) => At): CoatShape => ({
+  ...shape,
+  first: shape.first.map(at),
+  hem: shape.hem.map(at),
+  last: shape.last.map(at),
+  folds: shape.folds.map((it) => it.map(at)),
+});
 /** What of the cloth comes late, as lives.ts has it: its hem from where the
  *  body is, in art units, ahead and down. */
 export interface HemLate {
@@ -285,15 +294,18 @@ const swung = (shape: CoatShape, { ahead, down }: HemLate): CoatShape => {
     const k = clamp((y - NECK) / (HEM - NECK)) ** 1.6;
     return [x - ahead * k, y + down * k];
   };
-  return {
-    ...shape,
-    first: shape.first.map(at),
-    hem: shape.hem.map(at),
-    last: shape.last.map(at),
-    folds: shape.folds.map((it) => it.map(at)),
-  };
+  return moved(shape, at);
 };
 
+/** The one who sits has a longer one lie in its folds: the floor is there. */
+const onTheFloor = (long: number, sits: number) =>
+  mix(long, Math.min(long, 1), sits);
+/** The same coat, so much longer from the neck to the hem. */
+const lengthened = (shape: CoatShape, long: number): CoatShape => {
+  if (long === 1) return shape;
+  const at = ([x, y]: At): At => [x, y <= NECK ? y : NECK + (y - NECK) * long];
+  return moved(shape, at);
+};
 /** Laid over by so many degrees it is on all fours; so many heights a second
  *  is a run. */
 const LAID_OVER = 78,
@@ -301,20 +313,27 @@ const LAID_OVER = 78,
   RUNNING = 0.9;
 export function coatFor(
   it: Pick<Actor, "facing" | "sits" | "tilt" | "pace" | "legs" | "hem">,
+  long = 1,
 ): CoatShape {
   const late = it.hem ?? { ahead: 0, down: 0 },
     sits = it.sits ?? 0;
   if (it.facing === "down" || it.facing === "up")
-    return swung(blended(FACES_US, SITS_TO_US, sits), late);
+    return swung(
+      lengthened(blended(FACES_US, SITS_TO_US, sits), onTheFloor(long, sits)),
+      late,
+    );
   const lies = clamp(
       (Math.abs(it.tilt ?? 0) - LYING_FROM) / (LAID_OVER - LYING_FROM),
     ),
     runs = it.legs ? clamp(Math.abs(it.pace?.right ?? 0) / RUNNING) : 0;
   return swung(
-    blended(
-      blended(blended(HANGS, RUNS, runs), SITS, sits),
-      CRAWLS,
-      it.legs ? lies : 0,
+    lengthened(
+      blended(
+        blended(blended(HANGS, RUNS, runs), SITS, sits),
+        CRAWLS,
+        it.legs ? lies : 0,
+      ),
+      onTheFloor(long, sits),
     ),
     late,
   );

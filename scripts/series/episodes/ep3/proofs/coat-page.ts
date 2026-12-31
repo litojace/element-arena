@@ -1,103 +1,29 @@
 /**
- * In the page: Pyranda's raincoat in five poses, close: sitting, crawling,
- * holding out a nut, running, and from the front; and three seconds of it
- * moving. For draw-coat.mts and film-coat.mts.
+ * In the page: a raincoat of the film on whoever wears it, close: a picture of
+ * each pose of coat-poses.ts, or a few seconds of one. For draw-coat.mts and
+ * film-coat.mts.
  */
-import { alive, onItsWay } from "../../../engine/acting";
-import { both, FRONT, SIDE, strides } from "../../../engine/arm-poses";
 import type { FaceTable } from "../../../engine/faces";
 import type { FontUrls } from "../../../engine/fonts";
-import { gaitAt, runOver } from "../../../engine/gait";
 import { newCanvas } from "../../../engine/paint";
-import { RIG_TALL } from "../../../engine/studio";
-import { TAILS } from "../../../engine/tail-poses";
-import { bows } from "../../ep2/cast/leaning";
-import type { Actor } from "../cast/roof-actors";
-import { comeBy, crawling, type Pull } from "../clips/crawl";
-import { DRAGS } from "../clips/crawls-out";
 import { withLife } from "../clips/lives";
 import { withPaces } from "../clips/paces";
 import { NEON_NIGHT } from "../roof/night";
 import type { Ground } from "../roof/on-ground";
 import { facing } from "../roof/views";
 import { createRoofStage } from "../roof-stage";
-import { NUT_HELD_OUT } from "../shots/by-the-flame";
 import { ALL_SHUT } from "../shots/shot";
+import { AT, MOVES, POSES, type Told } from "./coat-poses";
+import type { Move, Wearer } from "./coat-wearers";
 
-const AT = { x: 0, y: 0.4, up: 0 } as const,
-  SIZE = 1 / RIG_TALL,
-  WAY = runOver({
-    ...{ from: -3, to: 3, size: SIZE },
-    ...{ step: 17, reach: 9, rises: 2, lifts: 4.5 },
-  });
-const pyranda = (look: Partial<Actor>): Actor => ({
-  ...{ id: "pyranda", facing: "right", at: AT, tail: TAILS.pleased },
-  ...{ mood: "normal", mouth: "shut" },
-  ...look,
-});
-const PULLS: readonly Pull[] = [
-  { at: 0.6, long: 0.5, brings: 0.08 },
-  { at: 1.6, long: 0.5, brings: 0.08 },
-  { at: 2.6, long: 0.5, brings: 0.08 },
-];
-const GOES = 0.42;
-type Told = (t: number) => Actor;
-const sits: Told = (t) =>
-    pyranda({
-      sits: 1,
-      arms: both(SIDE.farHangs, SIDE.hangs),
-      act(s) {
-        alive(s, t, 4, 0.8);
-        bows(s, 7 * Math.sin(t * 2.4));
-      },
-    }),
-  crawls: Told = (t) => {
-    const { up, ...pose } = crawling(t, PULLS);
-    return pyranda({
-      at: { ...AT, x: comeBy(t, PULLS) - 0.02, up },
-      ...{ mouth: "small", mood: "hurt", tail: { bends: DRAGS } },
-      ...pose,
-      act: (s) => s.squash(0.94, 1.3),
-    });
-  },
-  givesNut: Told = (t) =>
-    pyranda({
-      ...{ sits: 1, arms: NUT_HELD_OUT, mouth: "open" },
-      act: (s) => alive(s, t, 4, 0.8),
-    }),
-  runs: Told = (t) => {
-    const x = GOES * 2 * t - 0.4,
-      gait = gaitAt(WAY, { x, y: 0, size: SIZE }, "right");
-    return pyranda({
-      ...{ at: { ...AT, x }, legs: gait.legs, tail: TAILS.stiff },
-      ...{ arms: strides("pyranda", gait.swing), mood: "surprised" },
-      act(s) {
-        onItsWay(s, gait);
-        s.spin(0.14);
-      },
-    });
-  },
-  faces: Told = (t) =>
-    pyranda({
-      ...{ facing: "down", arms: both(FRONT.hangs) },
-      act: (s) => alive(s, t, 4, 0.8),
-    });
-/** Each pose, and the moment of it that a still shows. */
-const POSES: Record<string, readonly [Told, number]> = {
-  sits: [sits, 0],
-  crawls: [crawls, 1.35],
-  nut: [givesNut, 0],
-  runs: [runs, 0.42],
-  front: [faces, 0],
-};
 /** All the looks they have. */
-const FACES: FaceTable = {
-  pyranda: [
+const facesOf = (who: Wearer): FaceTable => ({
+  [who]: [
     { from: 0, mood: "normal" },
     { from: 0, mood: "hurt" },
     { from: 0, mood: "surprised" },
   ],
-};
+});
 const LOOK = {
   lens: facing(0, 1.6, { horizon: 260, y: AT.y }),
   state: { ...ALL_SHUT, night: NEON_NIGHT, openSide: true },
@@ -107,8 +33,8 @@ const CROP = { y: 960, high: 900 } as const;
 
 type Stage = Awaited<ReturnType<typeof createRoofStage>>;
 /** One for all of them: each holds many large sheets. */
-const stageForAll = (fonts: FontUrls, bare = false) =>
-  createRoofStage(fonts, ["pyranda"], FACES, undefined, bare ? {} : undefined);
+const stageForAll = (fonts: FontUrls, who: Wearer, bare = false) =>
+  createRoofStage(fonts, [who], facesOf(who), undefined, bare ? {} : undefined);
 /** One pose by itself: it comes to rest there before its first picture. */
 function openPose(stage: Stage, told: Told, lens = LOOK.lens) {
   const tails = stage.actors.studio.tails!;
@@ -137,40 +63,14 @@ function openPose(stage: Stage, told: Told, lens = LOOK.lens) {
     return canvas.toDataURL("image/jpeg", 0.92);
   };
 }
-/** `bare`: without coat and cap, to see how the body itself is. */
-export async function drawCoats(fonts: FontUrls, bare = false) {
-  const stage = await stageForAll(fonts, bare);
-  return Object.entries(POSES).map(([name, [told, at]]) => ({
+/** `bare`: without coat and hat, to see how the body itself is. */
+export async function drawCoats(fonts: FontUrls, who: Wearer, bare = false) {
+  const stage = await stageForAll(fonts, who, bare);
+  return Object.entries(POSES[who]).map(([name, [pose, at]]) => ({
     name,
-    url: openPose(stage, told)(at),
+    url: openPose(stage, pose(who))(at),
   }));
 }
-/** Moving: sitting and breathing, and three steps on all fours with a stop. */
-const STEPS: readonly Pull[] = [
-  { at: 0.5, long: 0.42, brings: 0.08 },
-  { at: 1.15, long: 0.42, brings: 0.08 },
-  { at: 1.8, long: 0.42, brings: 0.05 },
-];
-const breathes: Told = (t) =>
-    pyranda({
-      ...{ sits: 1, at: { ...AT, x: -0.25 } },
-      arms: both(SIDE.farHangs, SIDE.hangs),
-      act: (s) => alive(s, t, 4, 0.8),
-    }),
-  crawlsOn: Told = (t) => {
-    const { up, ...pose } = crawling(t, STEPS);
-    return pyranda({
-      at: { ...AT, x: comeBy(t, STEPS) - 0.13, up },
-      ...{ mood: "hurt", tail: { bends: DRAGS } },
-      ...pose,
-      act: (s) => s.squash(0.94, 1.3),
-    });
-  };
-const MOVES = {
-  sits: { told: breathes, seconds: 2 },
-  crawls: { told: crawlsOn, seconds: 3 },
-} as const satisfies Record<string, { told: Told; seconds: number }>;
-export type Move = keyof typeof MOVES;
 /** Its lowest edge is this near the floor, in heights (clips/check-ground.mts):
  *  soles are drawn a little under the line a figure stands on. */
 const NEAR_FLOOR = [-0.06, 0.005] as const;
@@ -179,10 +79,13 @@ const offFloor = ({ who, sole, floor }: Ground) =>
     ? [`${who}: ${(sole - floor).toFixed(3)} over the floor`]
     : [];
 const WIDE = facing(0, 2.1, { horizon: 420, y: AT.y });
-export async function openCoat(fonts: FontUrls, move: Move, bare = false) {
-  const stage = await stageForAll(fonts, bare),
-    { told, seconds } = MOVES[move],
-    draw = openPose(stage, told, WIDE);
+export async function openCoat(
+  fonts: FontUrls,
+  { who, move, bare = false }: { who: Wearer; move: Move; bare?: boolean },
+) {
+  const stage = await stageForAll(fonts, who, bare),
+    { pose, seconds } = MOVES[move],
+    draw = openPose(stage, pose(who), WIDE);
   return {
     seconds,
     frame(t: number) {

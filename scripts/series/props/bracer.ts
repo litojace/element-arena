@@ -2,7 +2,7 @@
  * What Cindrake wears on each wrist, read off its own arm as the game draws it
  * (plush/cindrake.ts), so an arm the film bends wears the very same one.
  */
-import { rigAssets } from "../../../apps/client/src/animation/assets";
+import { ownPart } from "../engine/looks";
 
 interface Bracer {
   shape: Path2D;
@@ -17,7 +17,7 @@ const WORN =
   /<path d="([^"]+)" fill="url\(#([^)]*-bracer)\)" stroke-width="([\d.]+)"\/><ellipse cx="0" cy="([\d.]+)" rx="([\d.]+)" ry="[\d.]+" fill="(#[0-9a-f]{6})"/;
 
 function read(): Bracer {
-  const { url } = rigAssets("cindrake", null).find(({ key }) => key === PART)!,
+  const { url } = ownPart("cindrake", PART),
     drawing = atob(url.split(",")[1]),
     worn = WORN.exec(drawing);
   if (!worn) throw new Error(`${PART}: its bracer is drawn another way now`);

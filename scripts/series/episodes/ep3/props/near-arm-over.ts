@@ -11,7 +11,7 @@ import { LIMB_FURS } from "../../../props/furs";
 import { clothOver, cutFor } from "../../../props/sleeve";
 import type { DrawsOn } from "../cast/roof-actors";
 import { coatOn } from "../cast/film-looks";
-import type { CoatCloth } from "./soft-coat";
+import type { CoatCloth } from "./coat-cloth";
 
 /** The round of its shoulder: a sleeve's in that sleeve's own cloth, as wide
  *  as it is there, or in the arm's own fur. */

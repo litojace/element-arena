@@ -9,6 +9,7 @@ import {
   artWidths,
   earsOverHat,
   holdsUp,
+  hungOverTail,
   partsFor,
   rigAssets,
   rigKey,
@@ -45,6 +46,39 @@ function renamed(asset: RigAsset, suffix: string): RigAsset {
   artWidths.set(key, asset.width);
   artOrigins.set(key, [asset.originX, asset.originY]);
   return { ...asset, key };
+}
+/** What makes such notes again what they are now. */
+function noted<T>(notes: Map<string, T>) {
+  const was = [...notes];
+  return () => {
+    notes.clear();
+    for (const [key, value] of was) notes.set(key, value);
+  };
+}
+function listed(notes: Set<string>) {
+  const was = [...notes];
+  return () => {
+    notes.clear();
+    for (const key of was) notes.add(key);
+  };
+}
+/** The game's pictures of `id` without a costume, to be read, not worn: asking
+ *  for them notes their sizes down under the names that one in costume goes by
+ *  here, and its body would then be drawn as small as a bare one. */
+function readingOnly(id: CharacterId): readonly RigAsset[] {
+  const putBack = [
+    ...[noted(artWidths), noted(artOrigins), noted(emptyArt)],
+    ...[wornLayers, holdsUp, earsOverHat, hungOverTail].map(listed),
+  ];
+  const own = rigAssets(id, null);
+  for (const back of putBack) back();
+  return own;
+}
+/** One of them, by the game's name for it. */
+export function ownPart(id: CharacterId, key: string): RigAsset {
+  const asset = readingOnly(id).find((it) => it.key === key);
+  if (!asset) throw new Error(`${id}: the game has no drawing named "${key}"`);
+  return asset;
 }
 /** The parts its costume leaves empty, and no longer those of its own look. */
 function noteEmpty(id: CharacterId, suffix: string) {

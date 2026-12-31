@@ -1,7 +1,7 @@
 /** Shots 42 to 46: Mossloth sits down, the box knocks, and one after another
  *  they stay. */
 import { alive, blinks } from "../../../engine/acting";
-import { arm, both, FRONT, SIDE, strides } from "../../../engine/arm-poses";
+import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
 import { faceAt, type FaceMark } from "../../../engine/faces";
 import { gaitAt, stepsOver } from "../../../engine/gait";
 import { between } from "../../../engine/skeleton";
@@ -10,6 +10,7 @@ import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import type { Place } from "../../ep2/kitchen/lens";
 import { bows, tilts } from "../../ep2/cast/leaning";
+import { stridesClear } from "../cast/clawed";
 import type { Actor } from "../cast/roof-actors";
 import {
   AROUND_THE_FLAME,
@@ -72,7 +73,7 @@ const SITS_DOWN: Clip = {
           // Behind Voltkit until that has gone, then before it.
           layer: room < 0.5 ? -1 : 2,
           ...(walking
-            ? { legs: gait.legs, arms: strides("mossloth", gait.swing) }
+            ? { legs: gait.legs, arms: stridesClear("mossloth", gait.swing) }
             : {}),
           act(s) {
             alive(s, t, 1.1, 0.9);
