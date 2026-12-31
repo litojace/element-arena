@@ -253,6 +253,17 @@ The Coliseum's five pillars wear the model's stone and shade
 dust and flying stones stay the pillar rig's, drawn where they are today: put
 the model's crystals there, or change the rig along with it.
 
+**Edges need height and a face.** The camera looks down from the front, so
+only tops and fronts are ever seen, never the side of a wall. A wall that runs
+along the left or right edge, drawn level, reads as a flat strip on the floor
+(the owner's word on the coliseum's first side walls, 31 Dec 2026). Break it into
+pieces of different height that step down toward us, so each shows its front,
+and give it a darker foot that comes out toward the floor. The coliseum lays its
+fallen walls block by block (`raid_coliseum/flank_plan.py`, drawn by
+`flanks.py`); the Sun Atrium stands raised beds one behind the other
+(`raid_sun_atrium/beds.py`). Where nothing on a floor is solid, nothing on it
+may look like a wall either.
+
 Nothing else to wire up: a room fetches its ground's pictures as soon as it is
 known (`courts/court-ahead.ts` finds them by the model's id).
 
