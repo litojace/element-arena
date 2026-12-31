@@ -5,7 +5,6 @@
  * A stopped run goes on where it was: frames in the work folder are kept as
  * long as the code that drew them is unchanged (frame-stamps.ts).
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FPS } from "./engine/scene";
@@ -14,7 +13,7 @@ import { codeStamp, openStamps } from "./frame-stamps";
 import { openFilm } from "./open-film";
 import { ROOT, withFilmPage, withServer } from "./page";
 import { stretchesOf } from "./stretches";
-import { TO_VIDEO } from "./video-levels";
+import { writeVideo } from "./write-video";
 
 /** Pages filming side by side: no more, the machine is shared. */
 const PAGES = 3;
@@ -65,38 +64,5 @@ const film = () =>
 await withServer(() => Promise.all(Array.from({ length: PAGES }, film)));
 if (codeStamp(ROOT) !== code)
   throw new Error("The code changed while it was filmed: run this again");
-/** The video's share of a file that stays well under 50 MB, bits a second. */
-const FILE_BITS = 45e6 * 8,
-  SOUND_BITS = 192_000;
-const videoBits = Math.min(9e6, FILE_BITS / seconds - SOUND_BITS);
-const passes = join(work, "passes");
-/** Twice over the frames: once to weigh them, once to write them. */
-const encode = (pass: 1 | 2) =>
-  execFileSync("ffmpeg", [
-    ...["-v", "error", "-y"],
-    ...["-framerate", String(FPS), "-start_number", String(first)],
-    ...["-i", join(frames, "%05d.jpg")],
-    ...(pass === 2 ? ["-ss", String(asked.from), "-i", sound] : []),
-    ...["-frames:v", String(end - first)],
-    ...["-vf", TO_VIDEO],
-    ...["-c:v", "libx264", "-preset", "slow", "-tune", "animation"],
-    ...["-b:v", String(Math.round(videoBits))],
-    ...["-pass", String(pass), "-passlogfile", passes],
-    ...[
-      "-colorspace",
-      "bt709",
-      "-color_primaries",
-      "bt709",
-      "-color_trc",
-      "bt709",
-    ],
-    ...(pass === 1
-      ? ["-f", "null", "-"]
-      : [
-          ...["-c:a", "aac", "-b:a", String(SOUND_BITS), "-t", String(seconds)],
-          ...["-movflags", "+faststart", out],
-        ]),
-  ]);
-encode(1);
-encode(2);
+writeVideo(work, { first, end, out });
 console.log(`${out}: ${end - first} frames, ${seconds} s`);
