@@ -14,6 +14,7 @@ const src = (p: string) => "/@fs" + resolve(here, "../../apps/client/src", p);
 const MODULES = {
   paint: src("pets/pet-paint.ts"),
   rig: src("pets/pet-rig.ts"),
+  kept: src("pet-redesign/moves/kept.ts"),
   pets: "/@fs" + resolve(here, "../../packages/shared/src/pets.ts"),
 };
 
@@ -26,6 +27,8 @@ test("a pet's parts at rest are its picture, for every skin and view", async ({
     const { paintPet, paintPetParts, PET_PART_SCALE, PET_STILL_BOX } =
       await import(m.paint);
     const { PET_SKIN_BY_ID } = await import(m.pets);
+    // What a pet keeps for its moves isn't shown at rest.
+    const { isKept } = await import(m.kept);
     const PET_SKINS = Object.values(PET_SKIN_BY_ID) as any[];
     const VIEWS = ["front", "front3q", "side", "back3q", "back"];
     // The still picture with its room round it (PET_STILL_BOX).
@@ -42,7 +45,9 @@ test("a pet's parts at rest are its picture, for every skin and view", async ({
     for (const skin of PET_SKINS)
       for (const view of VIEWS) {
         const flat: HTMLCanvasElement = await paintPet(skin, view);
-        const parts = (await paintPetParts(skin))[view];
+        const parts = (await paintPetParts(skin))[view].filter(
+          (part: { layer: string }) => !isKept(part.layer),
+        );
         const c = document.createElement("canvas");
         c.width = c.height = n;
         const g = c.getContext("2d")!;

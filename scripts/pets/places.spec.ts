@@ -454,12 +454,16 @@ if (STILL)
 async function practice(page: Page, skin: string) {
   await exposeBattleGame(page, "__petGame");
   await openHub(page);
-  await page.evaluate(() =>
-    (window as any).__room("practice", {
-      arena: "classic",
-      pos: [900, 640, 1300, 260],
-      character: "voltkit",
-    }),
+  // Running, it has the court's middle; waiting, a bare floor (no screen
+  // in front of it).
+  await page.evaluate(
+    (at) =>
+      (window as any).__room("practice", {
+        arena: "classic",
+        pos: [...at, 1300, 260],
+        character: "voltkit",
+      }),
+    BATTLE_WAIT ? [700, 500] : [900, 640],
   );
   await page.evaluate((skin) => {
     const me = (window as any).__snap.players.find((p: any) => p.id === "me");
