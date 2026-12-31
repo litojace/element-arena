@@ -324,3 +324,7 @@ The stills at 3x and enlarged again, `soft-clothes-8s.mp4` at 3 pictures a secon
 - **Done: Voltkit from behind.** The tail comes out of a slit with its own blue edge, its root is closed, hem and back strap read.
 - **Done:** sitting in profile Mossloth's buttons no longer cover each other; running, the far paw stands clear of the far foot. The towel's dip between the goggles is good, both eyes read.
 - **Still a must, not touched yet: the moss's spike in profile,** lower corner by the sleeve, in all three poses (standing, sitting, running). One round lobe there, tucked behind the sleeve. A smaller notch of the same kind stands a little higher, where the moss meets the sleeve; it goes with it.
+
+### Round 3 (`5d8fa76d4f`): no must left
+
+Mossloth's moss in profile ends in one round lobe behind the sleeve, standing, sitting and running; the notch above it is gone. Looked at in the new stills, enlarged; compared with round 2, nothing changed on the sheet outside that row. The coats of Voltkit and Mossloth and the towel are ready for the owner's look. Not heard.
