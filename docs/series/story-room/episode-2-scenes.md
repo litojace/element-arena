@@ -617,3 +617,7 @@ Not heard. By eye. Both whole at 2 pictures a second; scene 11 from 5.6 to 8.9 a
 - **64:** nothing jumps, eye open, 8 readable, all three lines clear of the eye.
 
 **Could, 63:** the eye blinks once more at 3.65 to 3.85, in the middle of the fast way in; at 3.75 the window is empty. Either leave it open on the way in, or let it blink once the camera stands.
+
+## Episode 1, the paw with the nut (19.0 to 20.5 s), `8dcbfc3f5`: yes
+
+All 45 pictures looked at, the slide itself (19.20 to 19.57) enlarged four times. Not heard. Before 19.2 there is no paw in sight. At 19.23 to 19.33 an edge of the paw, then the nut, shows beside the bag; from 19.37 the nut and the paw under it slide out to the left in even steps until about 19.67, and stand still from 19.8. The bag stays in front all the way, the paw is over the table top from the first picture in which it reaches the wood, nut on the paw, one size, bag and its shadow unmoved. No picture in which something appears whole.
