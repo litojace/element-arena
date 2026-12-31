@@ -25,6 +25,7 @@ import {
   type OnLayer,
   type StoneArt,
 } from "./frame";
+import { drawPebbles } from "./pebbles";
 import { drawSliding, SLIDES } from "./slides";
 import { drawSprout } from "./sprout";
 
@@ -59,7 +60,7 @@ export const stoneTakes = (way: StoneWay) => DRAW[way].ends;
 export const stonePictures: readonly string[] = Object.values(PICTURES);
 
 /** The flower: when it opens. */
-const POPS = { at: 330, ms: 420 };
+const POPS = { at: 300, ms: 760 };
 /** One breath asleep, ms, and how far its stone rises in it. */
 const BREATH_MS = 3600,
   BREATH = 0.013;
@@ -216,6 +217,7 @@ export const withStone =
       g.scale(1, rise);
       drawShade(g, 1 - eased(t, ends - 1300, ends - 300));
       draw(g, art, t, slab.onLayer);
+      drawPebbles(g, t);
       g.restore();
     };
 

@@ -14,18 +14,20 @@ import {
 
 export const SLIDES = { cracks: 620, opens: 1120, folds: 1050, ends: 2700 };
 
-/** What they turn about: the foot of its shell. */
-const HINGE: Point = { x: 484, y: 508 };
+/** What they turn about: under the foot of its shell, in the ground. */
+const HINGE: Point = { x: 484, y: 566 };
+/** What they close down on: its shell, about this point, this much smaller
+ *  than the stone's back. */
+const SHELL = { x: 475, y: 486, w: 0.5, h: 0.44 } as const;
 /** Where each plate's front edge is, in degrees round the hinge from the
  *  ground on the left (0) over the top (90) to the ground behind (180); the
  *  first is the lowest, the last lies over all the others. */
-const FRONTS = [-6, 14, 36, 60, 86, 113];
+const FRONTS = [-20, 26, 48, 70, 93, 117];
 /** Where they all end: at the edge of its shell. */
 const HOME = 96;
-/** How much smaller they are there: the stone's back is bigger than its shell. */
-const SHRUNK = 0.42;
 const SEAM = "#3a2a20",
-  RIM = "#fbe9c4";
+  RIM = "#fbe9c4",
+  SHADE = "rgba(58,38,34,.3)";
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 /** The point `far` from the hinge at `deg` round it. */
@@ -41,22 +43,26 @@ function turnOf(i: number, t: number) {
   return (Math.max(HOME, FRONTS[i]) - FRONTS[i]) * k;
 }
 
-/** A plate's front edge, bowed forward like a scute. */
+/** How far along a plate's front its scales start, and end. */
+const SCALES = [0, 180, 300, 415, 530, 680];
+
+/** A plate's front edge: a row of scales, each bowed forward. */
 function front(
   g: CanvasRenderingContext2D | Path2D,
   deg: number,
-  back: boolean,
+  back = false,
 ) {
-  const foot = at(deg, 0),
-    mid = at(deg - 9, 300),
-    top = at(deg, 640);
-  if (back) {
-    g.lineTo(top.x, top.y);
-    g.quadraticCurveTo(mid.x, mid.y, foot.x, foot.y);
-  } else {
-    g.moveTo(foot.x, foot.y);
-    g.quadraticCurveTo(mid.x, mid.y, top.x, top.y);
-  }
+  const ends = back ? [...SCALES].reverse() : SCALES;
+  ends.forEach((far, i) => {
+    const to = at(deg, far);
+    if (!i) {
+      if (back) g.lineTo(to.x, to.y);
+      else g.moveTo(to.x, to.y);
+      return;
+    }
+    const bow = at(deg - 11, (far + ends[i - 1]) / 2 + 12);
+    g.quadraticCurveTo(bow.x, bow.y, to.x, to.y);
+  });
 }
 
 export function drawSliding(
@@ -72,26 +78,29 @@ export function drawSliding(
     SLIDES.opens + 420,
     SLIDES.opens + SLIDES.folds + 420,
   );
-  const size = 1 + (SHRUNK - 1) * closes;
-  const gone = through(t, SLIDES.ends - 260, SLIDES.ends);
+  const size = (small: number) => 1 + (small - 1) * closes;
+  const gone = through(t, SLIDES.ends - 420, SLIDES.ends);
   onLayer((l) => {
     l.globalAlpha = 1 - gone;
-    l.translate(HINGE.x, HINGE.y);
-    l.scale(size, size);
-    l.translate(-HINGE.x, -HINGE.y);
+    l.translate(SHELL.x, SHELL.y);
+    l.scale(size(SHELL.w), size(SHELL.h));
+    l.translate(-SHELL.x, -SHELL.y);
     FRONTS.forEach((edge, i) => {
       const turned = turnOf(i, t),
-        now = edge + turned;
+        now = edge + turned,
+        next = i + 1 < FRONTS.length ? FRONTS[i + 1] + turnOf(i + 1, t) : 180;
+      // Slid all the way under the one behind it.
+      if (next - now < 2) return;
       onLayer((p) => {
         p.save();
         // What shows of it: from its front edge to the next one's.
         p.beginPath();
-        front(p, now, false);
+        front(p, now);
         if (i === FRONTS.length - 1) {
           p.lineTo(HINGE.x + 700, HINGE.y - 640);
           p.lineTo(HINGE.x + 700, GROUND + 60);
           p.lineTo(HINGE.x, GROUND + 60);
-        } else front(p, FRONTS[i + 1] + turnOf(i + 1, t) + 0.6, true);
+        } else front(p, next + 0.6, true);
         p.closePath();
         p.clip();
         p.translate(HINGE.x, HINGE.y);
@@ -109,10 +118,11 @@ export function drawSliding(
         p.globalCompositeOperation = "source-atop";
         p.globalAlpha = seen;
         const line = new Path2D();
-        front(line, now, false);
+        front(line, now);
         for (const [colour, width, off] of [
-          [RIM, 5, 5],
-          [SEAM, 6, 0],
+          [SHADE, 34, -8],
+          [RIM, 7, 6],
+          [SEAM, 5, 0],
         ] as const) {
           p.save();
           p.translate(off, off / 2);

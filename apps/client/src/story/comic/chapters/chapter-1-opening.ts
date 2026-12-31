@@ -187,6 +187,39 @@ export const CHAPTER_1_OPENING: Comic = {
             to: { x: -2, y: -1, zoom: 1.12 },
             ms: 5000,
           },
+          puffs: [
+            // Your poke's, then its stone's as it comes off.
+            {
+              of: "dust",
+              x: 51,
+              bottom: 30,
+              size: 7,
+              at: 2300,
+              ms: 900,
+              blow: -5,
+              front: true,
+            },
+            {
+              of: "dust",
+              x: 53,
+              bottom: 9,
+              size: 13,
+              at: 3900,
+              ms: 1700,
+              blow: -8,
+              front: true,
+            },
+            {
+              of: "dust",
+              x: 67,
+              bottom: 9,
+              size: 13,
+              at: 4400,
+              ms: 1700,
+              blow: 8,
+              front: true,
+            },
+          ],
           actors: [
             asleep({ x: 60, bottom: 15, height: 54 }, { wakes: 2300 }),
             {
@@ -198,7 +231,7 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 2700, mood: "surprised" },
                 { at: 5200, mood: "listening" },
               ],
-              spot: { x: 38, bottom: 13, height: 54 },
+              spot: { x: 40.5, bottom: 13, height: 54 },
               walkIn: { from: -26, ms: 1300 },
               beats: [{ at: 2100, pose: "basic" }],
             },
@@ -215,9 +248,9 @@ export const CHAPTER_1_OPENING: Comic = {
             },
             {
               text: "Zzz",
-              x: 71,
-              bottom: 64,
-              tilt: 8,
+              x: 49.5,
+              bottom: 59,
+              tilt: -8,
               size: "soft",
               at: 5700,
               drift: true,
@@ -367,7 +400,7 @@ export const CHAPTER_1_OPENING: Comic = {
               spot: { x: 62, bottom: 14, height: 46 },
             },
             // It sleeps on, a step behind.
-            asleep({ x: 88, bottom: 22, height: 34 }, { off: true }),
+            asleep({ x: 77, bottom: 21, height: 32 }, { off: true }),
             {
               who: "you",
               pose: "idle",
@@ -433,8 +466,8 @@ export const CHAPTER_1_OPENING: Comic = {
           sounds: [
             {
               text: "Zzz",
-              x: 12,
-              bottom: 52,
+              x: 25,
+              bottom: 62,
               tilt: -10,
               size: "soft",
               at: 300,
