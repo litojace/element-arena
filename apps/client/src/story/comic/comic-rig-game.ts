@@ -16,7 +16,7 @@ import {
   keepRigPartsAsPixels,
   type RigPixels,
 } from "../../animation/rig-raster";
-import { capGameFrames } from "../../frame-cap";
+import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
   TRIGGER_MS,
   heldMove,
@@ -37,7 +37,6 @@ import { WholeFigure } from "./whole-figure";
 import { actorFrame, ownAlpha, type ActorFrame } from "./comic-timing";
 import { leaveShade, restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
-import { LiveFrames } from "./live-frames";
 import { Pace } from "./pace";
 import { StillPainter, type AtFullSize } from "./still-painter";
 
@@ -94,8 +93,10 @@ interface Playing {
   still: boolean;
   /** The lamps' light on its cast, in a scene that has them. */
   light?: CastLight;
-  /** Whether its cast may be drawn less often, this far into it (ms). */
-  eases?: (ms: number) => boolean;
+  /** Its cast comes to rest, once it may (PlayHow.rest). */
+  rest?: PlayHow["rest"];
+  /** Whether it is coming to rest. */
+  resting: boolean;
 }
 
 /** How a panel plays (ComicRigGame.play). */
@@ -106,10 +107,17 @@ interface PlayHow {
   from?: number;
   /** Its cast is lit by the scene's lanterns (cast-light.ts). */
   lanterns?: boolean;
-  /** Whether its cast may be drawn less often, this far into it (ms):
-   *  live-frames.ts. */
-  eases?: (ms: number) => boolean;
+  /**
+   * Its cast may come to rest: from when `due`, this far into the panel (ms),
+   * it plays REST_MS more while its stills come back over it (`begins`: the
+   * panel's to show), and then stops.
+   */
+  rest?: { due: (ms: number) => boolean; begins: () => void };
 }
+
+/** A panel coming to rest: its stills come up behind its live cast, which then
+ *  fades off them, ms (themes/poster/story.css, .is-resting). */
+const REST_MS = 700;
 
 /** Room for a move past the box of its pose, in shares of its height. */
 const REACH = 0.4;
@@ -172,7 +180,7 @@ export class ComicRigGame {
     private readonly Phaser: typeof PhaserLib,
     private readonly game: PhaserLib.Game,
     /** Holds a playing panel to about 60 frames a second. */
-    private readonly cap: LiveFrames,
+    private readonly cap: FrameCap,
     private readonly scene: PhaserLib.Scene,
     private readonly art: CastArt,
     private readonly parking: HTMLElement,
@@ -207,7 +215,7 @@ export class ComicRigGame {
         game?.frame(time);
       }
     }
-    const cap = new LiveFrames(() => game?.eased() ?? false);
+    const cap = new FrameCap();
     const parking = document.createElement("div");
     parking.style.cssText =
       "position:fixed;left:-99999px;top:0;pointer-events:none";
@@ -293,7 +301,7 @@ export class ComicRigGame {
     cast: LiveActor[],
     closest: number,
     shown: () => void,
-    { still = false, from = 0, lanterns = false, eases }: PlayHow = {},
+    { still = false, from = 0, lanterns = false, rest }: PlayHow = {},
   ) {
     this.stop();
     const { game } = this;
@@ -317,7 +325,8 @@ export class ComicRigGame {
       watch: new ResizeObserver(() => this.refit()),
       still,
       light: lanterns ? new CastLight() : undefined,
-      eases,
+      rest,
+      resting: false,
     };
     this.playing = playing;
     game.canvas.classList.add("sc-live");
@@ -410,10 +419,14 @@ export class ComicRigGame {
     }
   }
 
-  /** Whether the playing panel's cast is drawn less often now. */
-  private eased() {
-    const p = this.playing;
-    return p?.eases?.(p.now - p.start) ?? false;
+  /** The panel comes to rest on its stills, if it may by now. */
+  private restIfDue(p: Playing) {
+    if (p.resting || !p.rest?.due(p.now - p.start)) return;
+    p.resting = true;
+    p.rest.begins();
+    setTimeout(() => {
+      if (this.playing === p) this.stop();
+    }, REST_MS);
   }
 
   /** One frame of the playing panel (the scene's update). */
@@ -423,6 +436,7 @@ export class ComicRigGame {
     // with a moment before it: a move played from before its start has no pose.
     if (!p || now < p.now) return;
     p.now = now;
+    this.restIfDue(p);
     const ms = now - p.start;
     for (const c of p.cast) {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);

@@ -235,7 +235,12 @@ function showComic(
         state.shown - 1
       ];
     if (node === playing) return false;
-    playing?.classList.remove("is-live", "is-playing", "is-rigged");
+    playing?.classList.remove(
+      "is-live",
+      "is-resting",
+      "is-playing",
+      "is-rigged",
+    );
     playing = node;
     opened = stage.opensAt(panel, carried);
     playedAt = performance.now() - opened;

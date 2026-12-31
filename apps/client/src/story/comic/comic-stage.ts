@@ -351,7 +351,7 @@ export class ComicStage {
         shade?.querySelector<HTMLElement>(".sc-thrown") ?? undefined;
       return [{ actor, order, painted, shade, thrown }];
     });
-    node.classList.remove("is-live");
+    node.classList.remove("is-live", "is-resting");
     const { from, to } = cameraOf(panel);
     this.rigs!.play(
       shot,
@@ -361,18 +361,24 @@ export class ComicStage {
       {
         ...how,
         lanterns: BACKDROPS[panel.backdrop].light === "lanterns",
-        eases: this.easesIn(panel),
+        rest: this.restOf(panel, node),
       },
     );
     return true;
   }
 
-  /** Whether the cast of `panel` makes room for the pages still to be made:
-   *  it has played out, and only breathes. */
-  private easesIn(panel: ComicPanel) {
+  /**
+   * When the cast of `panel`, in `node`, comes to rest on its stills: it has
+   * played out and only breathes, and the pages still to be made want the
+   * room. (Breathing in fewer frames looked like lag.)
+   */
+  private restOf(panel: ComicPanel, node: HTMLElement) {
     const ends = motionEnds(panel);
-    return (ms: number) =>
-      ms > ends && !this.pages.whole && this.pace.wantsRoom;
+    return {
+      due: (ms: number) =>
+        ms > ends && !this.pages.whole && this.pace.wantsRoom,
+      begins: () => node.classList.replace("is-live", "is-resting"),
+    };
   }
 
   /** Finish the playing panel's motion at once. */
