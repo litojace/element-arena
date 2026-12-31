@@ -49,6 +49,23 @@ async function holdPictures(page: Page) {
   );
   return go;
 }
+/** Chapter 1 won, so its Notebook lists as many comics as a chapter has. */
+const WON = buildStoryState(
+  {
+    stages: STORY_CHAPTERS[0].stages.map(({ id }) => ({
+      id,
+      stars: 7,
+      bestSeconds: 60,
+      clears: 1,
+      encore: false,
+    })),
+    claims: [],
+  },
+  STORY_CHAPTERS.map((c, i) => ({ chapter: c.id, released: i === 0 })),
+  STORY_CONTENT,
+  STORY_CHAPTERS,
+);
+const COMICS_IN_ALL = 17;
 const sign = (page: Page) => page.locator(".wm-wait.is-shown");
 const comic = (page: Page) => page.locator(".story-comic");
 /** Chapter 1's trail, its first comic's card up. */
@@ -111,6 +128,66 @@ test("leaving while a comic is still coming calls it off", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+/** What the sign lies over, of what is read or pressed there. */
+const over = (page: Page) =>
+  page.evaluate(() => {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector(".wm-wait")!);
+    const words = range.getBoundingClientRect();
+    const on = document.querySelectorAll<HTMLElement>(
+      ".wm-card, .wt-chests, .wt-view .wm-stop:not(.is-under), .wm-stamp, .wm-page-block :is(p, li, button, .wm-sub)",
+    );
+    /** The part of `el` on show: a list's rows past its edge aren't. */
+    const seen = (el: Element) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      const list = el.closest(".wm-comics")?.getBoundingClientRect();
+      return {
+        left,
+        right,
+        top: Math.max(top, list?.top ?? top),
+        bottom: Math.min(bottom, list?.bottom ?? bottom),
+      };
+    };
+    const hit = Array.from(on).filter((el) => {
+      const b = seen(el);
+      return (
+        b.right > b.left &&
+        b.bottom > b.top &&
+        b.left < words.right &&
+        b.right > words.left &&
+        b.top < words.bottom &&
+        b.bottom > words.top
+      );
+    });
+    const out =
+      words.left < 0 ||
+      words.top < 0 ||
+      words.right > innerWidth ||
+      words.bottom > innerHeight - 8;
+    // On the Notebook's page or off it, never across its edge; nor
+    // under a notch.
+    const page = document
+      .querySelector(".wm-book-page")
+      ?.getBoundingClientRect();
+    const inside =
+      !page ||
+      (words.left >= page.left + 8 &&
+        words.right <= page.right &&
+        words.bottom <= page.bottom);
+    const across = !inside && words.top < page.bottom;
+    const root = getComputedStyle(document.documentElement);
+    const notch = (side: string) =>
+      parseFloat(root.getPropertyValue(`--safe-${side}`)) || 0;
+    const notched =
+      words.left < notch("left") || words.right > innerWidth - notch("right");
+    return [
+      ...hit.map((el) => el.className),
+      ...(out ? ["the screen's edge"] : []),
+      ...(across ? ["the Notebook page's edge"] : []),
+      ...(notched ? ["the notch"] : []),
+    ];
+  });
+
 const SIZES = [
   ...LOCALES.map(({ id }) => ({ lang: id, ...PHONE, name: "667x375" })),
   {
@@ -121,6 +198,7 @@ const SIZES = [
     inset: ISLAND,
   },
   { lang: "es", width: 1440, height: 900, name: "1440x900" },
+  { lang: "en", width: 844, height: 390, name: "844x390" },
 ];
 for (const { lang, name, inset, ...size } of SIZES)
   test(`the sign reads whole, over nothing else, in ${lang} at ${name}`, async ({
@@ -128,59 +206,11 @@ for (const { lang, name, inset, ...size } of SIZES)
   }, info) => {
     await page.setViewportSize(size);
     const { errors } = await openHeld(page, lang, { inset });
-    /** What the sign lies over, of what is read or pressed there. */
-    const over = () =>
-      page.evaluate(() => {
-        const range = document.createRange();
-        range.selectNodeContents(document.querySelector(".wm-wait")!);
-        const words = range.getBoundingClientRect();
-        const on = document.querySelectorAll<HTMLElement>(
-          ".wm-card, .wt-chests, .wt-view .wm-stop:not(.is-under), .wm-stamp, .wm-page-block :is(p, li, button, .wm-sub)",
-        );
-        const hit = Array.from(on).filter((el) => {
-          const b = el.getBoundingClientRect();
-          return (
-            b.width > 0 &&
-            b.left < words.right &&
-            b.right > words.left &&
-            b.top < words.bottom &&
-            b.bottom > words.top
-          );
-        });
-        const out =
-          words.left < 0 ||
-          words.top < 0 ||
-          words.right > innerWidth ||
-          words.bottom > innerHeight - 8;
-        // On the Notebook's page or off it, never across its edge; nor
-        // under a notch.
-        const page = document
-          .querySelector(".wm-book-page")
-          ?.getBoundingClientRect();
-        const inside =
-          !page ||
-          (words.left >= page.left + 8 &&
-            words.right <= page.right &&
-            words.bottom <= page.bottom);
-        const across = !inside && words.top < page.bottom;
-        const root = getComputedStyle(document.documentElement);
-        const notch = (side: string) =>
-          parseFloat(root.getPropertyValue(`--safe-${side}`)) || 0;
-        const notched =
-          words.left < notch("left") ||
-          words.right > innerWidth - notch("right");
-        return [
-          ...hit.map((el) => el.className),
-          ...(out ? ["the screen's edge"] : []),
-          ...(across ? ["the Notebook page's edge"] : []),
-          ...(notched ? ["the notch"] : []),
-        ];
-      });
     await openTrail(page);
     await expect(sign(page)).toBeVisible({ timeout: 20_000 });
     await settle(page);
     await snap(page, info, `story-comic-wait-${lang}-${name}`);
-    expect(await over(), "on the trail").toEqual([]);
+    expect(await over(page), "on the trail").toEqual([]);
     await expectMarksWhole(page, `story-comic-wait-${lang}`);
 
     await page.click("[data-wm-back]");
@@ -190,6 +220,39 @@ for (const { lang, name, inset, ...size } of SIZES)
     await expect(sign(page)).toBeVisible({ timeout: 20_000 });
     await settle(page);
     await snap(page, info, `story-comic-wait-notebook-${lang}-${name}`);
-    expect(await over(), "in the Notebook").toEqual([]);
+    expect(await over(page), "in the Notebook").toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+for (const { lang, name, inset, ...size } of SIZES)
+  test(`the sign lies on none of a full Notebook's comics, in ${lang} at ${name}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(size);
+    const errors = await openStoryMap(page, lang, WON, {
+      inset,
+      ready: async () => {
+        await page.evaluate(
+          async ([path, total]) =>
+            (await import(/* @vite-ignore */ path)).listComics(total),
+          ["/story-comics.ts", COMICS_IN_ALL] as const,
+        );
+        await holdPictures(page);
+      },
+    });
+    await page.click('[data-wm-tab="notebook"]');
+    await page.click('.wm-chips [data-wm-region="1"]');
+    const comics = page.locator(".wm-comics [data-wm-read]");
+    await expect(comics).toHaveCount(COMICS_IN_ALL);
+    const row = await comics.first().boundingBox();
+    await comics.first().click();
+    await expect(sign(page)).toBeVisible({ timeout: 20_000 });
+    await settle(page);
+    await snap(page, info, `story-comic-wait-full-${lang}-${name}`);
+    expect(await over(page)).toEqual([]);
+    // The comic asked for stays where it was tapped, whole.
+    expect(await comics.first().boundingBox()).toEqual(row);
+    await expect(comics.first()).toBeInViewport({ ratio: 1 });
+    await expectMarksWhole(page, `story-comic-wait-full-${lang}`);
     expect(errors).toEqual([]);
   });
