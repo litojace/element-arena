@@ -16,11 +16,13 @@ const TOP = 0,
 /** The frame's height for its width (1080 x 1920). */
 const TALL = 1920 / 1080;
 const FPS = 30;
-/** World units across the frame, in the order of the film: the opening, the
- * slow push toward the downed friend (from, to), the finishing blow, the High
- * Five (close enough that the floor's number is below the picture), the end
- * card (the friends cheer in the top third, clear of it). */
-const OPENING = 460;
+/** World units across the frame, in the order of the film: the two friends up
+ * to the fall, then room for the Echoes round the rescue ring, the slow push
+ * toward the downed friend (from, to), the finishing blow, the High Five
+ * (close enough that the floor's number is below the picture), the end card
+ * (the friends cheer in the top third, clear of it). */
+const OPENING = 380;
+const FALLEN = 474;
 const PUSH_FROM = 500,
   PUSH_TO = 442;
 const BLOW = 580;
@@ -68,9 +70,8 @@ const between = (i: number, from: number, to: number) =>
 
 /** The film's moments, in frames of the take. */
 export type Moments = {
-  /** The opening's picture stays below `top` (world units): old scorch marks
-   * are still fading above it. */
-  below: { top: number; until: number };
+  /** The friend goes down: the picture is on them, and opens from `widen`. */
+  fall: { from: number; widen: number; to: number };
   /** The slow push toward the downed friend. */
   push: { from: number; to: number };
   /** The friends finish the Echoes, seen round `x`. */
@@ -103,7 +104,11 @@ export function camera(frames: Spot[][], at: Moments): Cam[] {
         );
       }
       if (i >= at.blow.from) return BLOW;
-      if (i < at.below.until) return OPENING;
+      if (i < at.fall.to)
+        return (
+          OPENING +
+          (FALLEN - OPENING) * ease(between(i, at.fall.widen, at.fall.to))
+        );
       return (
         PUSH_FROM +
         (PUSH_TO - PUSH_FROM) *
@@ -123,6 +128,9 @@ export function camera(frames: Spot[][], at: Moments): Cam[] {
       return { x: (x0 + Math.max(x1, me.x + PAWS)) / 2, y: TOP + half };
     if (i >= at.blow.from && i <= at.blow.to)
       return { x: at.blow.x, y: BOTTOM };
+    const mate = friends.find((s) => s.id !== "me")!;
+    if (i < at.fall.from) return { x: (x0 + x1) / 2, y };
+    if (i < at.fall.to) return { x: mate.x, y: mate.y };
     // The friends first, then the Echoes the picture has room for.
     for (const f of all.sort(
       (a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x),
@@ -130,10 +138,7 @@ export function camera(frames: Spot[][], at: Moments): Cam[] {
       const [a, b] = [Math.min(x0, f.x - SIDE), Math.max(x1, f.x + SIDE)];
       if (b - a <= w[i] + SIDE) [x0, x1] = [a, b];
     }
-    return {
-      x: (x0 + x1) / 2,
-      y: i < at.below.until ? Math.max(y, at.below.top + half) : y,
-    };
+    return { x: (x0 + x1) / 2, y };
   });
   // The one you are stays whole at the left edge, name and all.
   const room = smooth(

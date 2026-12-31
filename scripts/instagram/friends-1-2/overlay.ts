@@ -23,17 +23,26 @@ const INK = "#1b1530";
 const CREAM = "#fff8e6";
 /** Seconds a line takes to come and to go: nothing blinks. */
 const FADE = 0.2;
-const TITLE = { top: 1150, size: 96 };
-/** In the logo's place, once it has gone. */
-const LEFT = { top: 1420, size: 96 };
-/** Between the two friends: over neither, and off the floor's number. */
-const CLOSE = { top: 925, size: 72 };
-const TITLE_LOGO = { top: 1420, width: 300 };
+/** Where each line stands; under the bodies, clear of the Reel's buttons. */
+const PLACE = {
+  place: { top: 1400, size: 96 },
+  title: { top: 1440, size: 88 },
+  ring: { top: 1440, size: 88 },
+  left3: { top: 1440, size: 84 },
+  left0: { top: 1440, size: 84 },
+  // Between the two friends: over neither, and off the floor's number.
+  close: { top: 925, size: 72 },
+} satisfies Record<keyof typeof LINES, { top: number; size: number }>;
+const TITLE_LOGO = { top: 1512, width: 190 };
 
 const lettering = (size: number) =>
   `font:400 ${size}px/1.18 Anton;letter-spacing:.01em;color:${CREAM};-webkit-text-stroke:${Math.round(size * 0.15)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}`;
 
-const words = (id: string, lines: readonly string[], at: typeof TITLE) =>
+const words = (
+  id: string,
+  lines: readonly string[],
+  at: { top: number; size: number },
+) =>
   `<div data-line="${id}" style="position:absolute;left:0;right:0;top:${at.top}px;text-align:center;opacity:0;${lettering(at.size)}">${lines
     .map(
       (l) => `<span data-keep="${l}" style="display:inline-block">${l}</span>`,
@@ -48,11 +57,10 @@ ${FONT_FACES}
 :root { font-synthesis: none; }
 html, body { margin: 0; overflow: hidden; width: ${PICTURE.width}px; height: ${PICTURE.height}px; }
 </style>
-${words("title", LINES.title.words, TITLE)}
+${(Object.keys(LINES) as (keyof typeof LINES)[])
+  .map((id) => words(id, LINES[id].words, PLACE[id]))
+  .join("\n")}
 <img data-line="logo" data-keep="logo" src="${LOGO.src}" style="position:absolute;left:${(PICTURE.width - TITLE_LOGO.width) / 2}px;top:${TITLE_LOGO.top}px;width:${TITLE_LOGO.width}px;opacity:0">
-${words("left3", LINES.left3.words, LEFT)}
-${words("left0", LINES.left0.words, LEFT)}
-${words("close", LINES.close.words, CLOSE)}
 ${endCard(store)}`;
 
 /** A picture: a frame of the film and its words. */
