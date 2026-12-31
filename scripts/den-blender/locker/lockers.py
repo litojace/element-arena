@@ -9,12 +9,14 @@ import numpy as np
 from kinds import THING
 from kit import Shape
 from outlines import disc, rect, star
+from pictures import places
 from room import FOOT_ROW, pin
 
 from . import palette as P
 
-LEFT, WIDE, COUNT, OPEN = 330.0, 96.0, 10, 7
-TOP, FOOT = 192.0, 444.0  # the doors' own top and foot
+_PLACE = places("locker")["lockers"]  # the drawing stands on the same
+LEFT, WIDE, COUNT, OPEN = float(_PLACE["left"]), float(_PLACE["wide"]), _PLACE["count"], _PLACE["open"]
+TOP, FOOT = float(_PLACE["top"]), float(_PLACE["foot"])  # the doors' own top and foot
 DEEP = 54.0               # how far the bank comes out from the wall
 RIGHT = LEFT + COUNT * WIDE
 

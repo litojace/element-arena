@@ -10,6 +10,7 @@ import numpy as np
 import rugs
 from kinds import THING
 from kit import TAU, Shape
+from pictures import places
 from room import WALL, across, floor
 
 from . import palette as P
@@ -18,8 +19,8 @@ from .shell import CEILING
 COOLER_AT = 1508.0
 BENCH = (1752.0, 498.0)
 BALL, CONE, BAG = (1950.0, 508.0), (140.0, 500.0), (0.0, 506.0)
-LAMPS, LAMPS_AWAY, LAMPS_CORD = (440.0, 1150.0), 8.35, 0.52
-MAT = {"y": 605.0, "rx": 745.0, "far": 520.0, "near": 690.0}
+LAMPS, LAMPS_AWAY, LAMPS_CORD = tuple(places("locker")["lamps"]["at"]), 8.35, 0.52
+MAT = places("locker")["mat"]
 
 
 def cooler():
@@ -94,6 +95,8 @@ def bag():
     s.use(P.cloth(P.GOLD))
     for x in (-0.16, 0.16):
         s.tube([p for p in ring(x / half, 0.004) if p[2] > 0.02], 0.015, 8)
+    for x in (-half, half):  # a button closes each end
+        s.ball((x, 0, high), 0.024, (0.45, 1, 1), 3)
     for y in (-0.045, 0.045):
         s.tube([(-0.16 + 0.32 * t, y, 0.32 + 0.14 * math.sin(math.pi * t) ** 0.8) for t in np.linspace(0, 1, 18)], 0.014, 8)
     s.use(P.steel()).tube([(half * u, 0, high + high * full(u) + 0.002) for u in np.linspace(-0.85, 0.85, 20)], 0.006, 6)

@@ -8,11 +8,13 @@ import numpy as np
 import wall_clock
 from kinds import THING
 from outlines import disc, frame, rect, star
+from pictures import places
 from room import on_wall
 
 from . import palette as P
 
-CLOCK, CLOCK_ROUND = (585.0, 146.0), 22.0
+_CLOCK = places("locker")["clock"]  # its hands are the Lobby's
+CLOCK, CLOCK_ROUND = (_CLOCK["x"], _CLOCK["y"]), _CLOCK["r"]
 BOARD = (100.0, 296.0, 166.0, 314.0)
 VENT = (198.0, 129.0)
 RAIL = (1330.0, 1510.0, 180.0)
