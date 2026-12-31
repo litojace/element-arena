@@ -374,19 +374,19 @@ const aboard = {
   on: "the airship",
   spot: { x: 34.6, bottom: HEIGHTS_GROUND.shipDeck, height: 24 },
 } as const satisfies Partial<ComicActor>;
-/** The ship's near side again, over whoever is aboard (heights-balcony.ts). */
+/** The ship's near side again, over whoever is aboard (scripts/comic-blender/heights_balcony). */
 const nearSide: PictureProp = {
   picture: "heights-hull",
   layer: "mid",
   front: true,
   spot: SHIP_SIDE_SPOT,
 };
-/** On the balcony, its foot in the painting (heights-balcony.ts). */
+/** On the balcony, its foot in the painting (scripts/comic-blender/heights_balcony). */
 const landed = {
   wombolder: { x: 38, bottom: HEIGHTS_GROUND.balcony, height: 25 },
 };
 
-/** Asleep at the wheel (heights-balcony.ts HELM), steering perfectly. */
+/** Asleep at the wheel (scripts/comic-blender/heights_balcony), steering perfectly. */
 const skye: ComicActor = {
   who: "skye",
   pose: "idle",

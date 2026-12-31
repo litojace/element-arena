@@ -21,7 +21,6 @@ import {
   valueNoise,
   type Ctx,
 } from "./brush";
-import { CUPS } from "./gardens-cup";
 import { paperLantern } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
 import { DEN_SCALE, type ScenePicture } from "./scene-picture";
@@ -224,7 +223,6 @@ const big = (
 
 export const FINALE: Record<string, ScenePicture> = {
   "gardens-eight-arms": { ...ARMS, paint: eightArms },
-  ...CUPS,
   "gardens-dusk": big(DUSK_BOX, dusk),
   "gardens-yawn": big(YAWN, yawn),
 };

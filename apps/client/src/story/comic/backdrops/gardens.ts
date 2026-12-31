@@ -1,6 +1,6 @@
 /**
- * Inkwell Gardens, where it is always night (chapter 3; painted by
- * scenery/paint/gardens.ts):
+ * Inkwell Gardens, where it is always night (chapter 3; modeled in scripts/comic-blender,
+ * what lies over a place painted by scenery/paint/gardens*.ts):
  *
  * - far: the night sky, the crescent moon, the hills beyond the Yard;
  * - middle: the garden from the water: the jetty and the quay where the
