@@ -4,30 +4,10 @@
  * where nobody is. None starts at a blow but the lamp's own click, and each has
  * its overtones where a phone plays them.
  */
-import { envelope, filter, randomFrom, RATE, sound } from "./dsp";
+import { envelope, filter, randomFrom, sound } from "./dsp";
 import type { Makers } from "./foley";
 import { mix } from "../engine/time";
-
-/** A tone that may slide: `hz` at each second, and how loud its overtones
- *  are. */
-function sliding(
-  hz: (t: number) => number,
-  overtones: number,
-  loud: (n: number, hz: number) => number,
-) {
-  let turns = 0;
-  return (t: number) => {
-    const now = hz(t);
-    turns += now / RATE;
-    let sum = 0;
-    for (let n = 1; n <= overtones; n++)
-      sum += Math.sin(2 * Math.PI * n * turns) * loud(n, n * now);
-    return sum;
-  };
-}
-/** From one pitch to another, each moment as many halftones as the last. */
-const slide = (from: number, to: number, seconds: number) => (t: number) =>
-  from * (to / from) ** Math.min(1, t / seconds);
+import { slide, sliding } from "./sliding";
 
 /** How long the lamp takes to die: over before anybody cries out. */
 export const LAMP_DIES_S = 0.58;

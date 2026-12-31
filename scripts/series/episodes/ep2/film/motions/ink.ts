@@ -6,6 +6,7 @@ import { SHRUNK } from "../../cast/cindrake-poses";
 import { bows, tilts } from "../../cast/leaning";
 import { PATTED } from "../../cast/voltkit-poses";
 import { LAMPS } from "../../kitchen-map";
+import { litSoFar } from "../../plan/lamps-back";
 import { ALL_LIT, dimmed, type Evening } from "../../kitchen/evening";
 import { backAgain, PITCH_DARK } from "../../shots/after-slam";
 import {
@@ -349,23 +350,16 @@ const noButter: Motion = {
   }),
 };
 
-/** Lamp after lamp, away from us; the last stays dead; an eye, in a picture that
- *  waits until it has been seen; and in. */
-const COMES = { first: 0.35, every: 0.55, over: 0.4 } as const,
-  OPENS = { from: 2.6, to: 2.95 } as const,
+/** Lamp after lamp, away from us (plan/lamps-back.ts); the last stays dead; an
+ *  eye, in a picture that waits until it has been seen; and in. */
+const OPENS = { from: 2.6, to: 2.95 } as const,
   GOES_IN = 3.35,
   STILL = 4.28;
 const theEye: Motion = {
   nears: 0,
   scene({ t }, still) {
-    const lit =
-      1 +
-      [0, 1, 2, 3].reduce((sum, i) => {
-        const at = COMES.first + i * COMES.every;
-        return sum + ease(t, at, at + COMES.over);
-      }, 0);
     return {
-      evening: backAgain(lit),
+      evening: backAgain(1 + litSoFar(t)),
       lens: lensBetween(still.lens, AT_THE_EYE, ease(t, GOES_IN, STILL)),
     };
   },

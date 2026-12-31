@@ -22,6 +22,8 @@ export interface Sound<Kind extends string = string> {
   every?: number;
   /** What scrapes along: it goes so many times as fast. */
   quick?: number;
+  /** One of several alike, each with its own voice: which, from 0 on. */
+  nth?: number;
   /** Steps: when each foot comes down, in seconds from `at`, as the picture has
    *  it (check-step-sounds.mts reads them off it). */
   lands?: readonly number[];

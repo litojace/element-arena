@@ -20,6 +20,9 @@ export const SOUND_NAMES: Record<string, string> = {
   "sign-creak": "the sign creaks",
   "lid-rap": "a rap on the lid",
   "lamp-out": "the lamp dies: a click, its hum slides down",
+  "lamp-tinks": "a lamp wakes: a tink of glass, a short buzz",
+  "lamp-clunks": "a lamp wakes: a clunk, a short buzz",
+  "lamp-stays": "a lamp's hum climbs to its note, and stays",
   "thin-note": "two thin, high strings, out of the wind",
   stamp: "the stamp",
   // The three of them.

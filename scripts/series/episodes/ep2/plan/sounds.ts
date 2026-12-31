@@ -1,5 +1,6 @@
 /** What is heard in each shot beside the voices: sound-script.mts writes it out
  *  with the film's times. */
+import { lampsSounds } from "./lamps-back";
 
 /** Against a voice, in dB. */
 export const LEVELS = {
@@ -263,8 +264,7 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   ],
   62: [["Cindrake's flame gutters", 1, 2.4, "far"]],
   63: [
-    ["bulbs hum on, one by one, away from us", 0.35, 2.1, "far"],
-    ["the last bulb ticks and stays dead", 2.4, 2.65, "under"],
+    ...lampsSounds(4.3),
     ["the eye opens: one wet click", 2.6, 2.95, "under"],
     ["the eye's string slides down", 2.6, 3.5, -10],
   ],

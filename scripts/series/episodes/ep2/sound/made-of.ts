@@ -1,5 +1,6 @@
 /** What each sound of the plan (plan/sounds.ts) is made of: by the plan's own
  *  words, so that what is written there is what is heard. */
+import { LAMPS_BACK, stays, wakes } from "../plan/lamps-back";
 import { FOOTFALLS } from "./footfalls";
 
 /** One of the makers of sound/foley.ts or a bed, from `at` on in the sound's
@@ -12,6 +13,8 @@ export interface Part {
   every?: number;
   /** What scrapes along: so many times as fast. */
   quick?: number;
+  /** Which of several alike. */
+  nth?: number;
   /** When each foot comes down, in the sound's own seconds. */
   lands?: readonly number[];
   /** So many dB beside what the plan says. */
@@ -24,6 +27,14 @@ const one = (kind: string, more: Omit<Part, "kind"> = {}): Part[] => [
 const at = (kind: string, times: readonly number[], db = 0): Part[] =>
   times.map((it) => ({ kind, at: it, db }));
 const all = true;
+/** Each lamp of shot 63 that comes back, either way (plan/lamps-back.ts). */
+const LAMPS_WAKE = Object.fromEntries(
+  LAMPS_BACK.names.flatMap((name, nth) => [
+    [wakes(name, "soft"), one("lamp-tinks", { nth })],
+    [wakes(name, "clear"), one("lamp-clunks", { nth })],
+    [stays(name), one("lamp-stays", { nth, for: all })],
+  ]),
+);
 /** In 40, between its words: none on one. */
 const IRON_TICKS = [0.12, 0.6, 3.7] as const;
 
@@ -118,10 +129,7 @@ export const MADE_OF: Readonly<Record<string, readonly Part[]>> = {
   "a lamp's power falls, lower and nearer": one("lamp-out"),
   "a lamp's power falls, the lowest, right over them": one("lamp-out"),
   "bulb over the box hums on": one("bulb-on"),
-  "bulbs hum on, one by one, away from us": [0, 1, 2, 3].flatMap((n) =>
-    one("bulb-on", { at: n * 0.55, db: -2.5 * n }),
-  ),
-  "the last bulb ticks and stays dead": one("bulb-tick"),
+  ...LAMPS_WAKE,
   chop: one("chop"),
   "chop, the hardest": one("chop-hard"),
   "paper bag drops": one("bag-drops"),

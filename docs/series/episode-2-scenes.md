@@ -63,8 +63,12 @@ new 52), 10 (with the new 54 to 57) and 11: locked, the videos they replaced are
 in the vault's folder `before/`. Open are:
 
 - Scene 12: no picture changes. The owner wants a sound for each lamp as it comes
-  back: two versions, A soft, B with clearer clunks, for the council, the lead and
-  then the owner.
+  back. Two versions are in `renders/ep2-ends/`: `scene-12-lamps-A-soft.mp4` and
+  `scene-12-lamps-B-clear.mp4`, over the very pictures of round 5. When and how
+  loud: `plan/lamps-back.ts`, where the picture reads its lamps too; the choice is
+  its `LAMPS_SOUND`. How they are made: `sound/lamps.ts`. After the owner's choice
+  show scene 12 again (`show-scene.mts`: its sounds are part of its plan), then
+  lock it.
 - Scene 1 with the ears of shot 6 mended, in `again/`: not yet seen by the owner;
   the old one stays locked until then. (The frames of shot 6 are the locked ones
   with only the box round the ears from the new take.)
