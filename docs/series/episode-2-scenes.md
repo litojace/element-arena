@@ -50,7 +50,7 @@ it is filmed once more before it is shown.
 | 3     | 15–20  | locked | 2.4   | 4      | 31 Dec |
 | 4     | 21–26  | waits  | 9     | 9      |        |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
-| 6     | 32–39  | waits  | 8.4   | 8      |        |
+| 6     | 32–39  | waits  | 10.2  | 10     |        |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked | 5.3   | 5      | 31 Dec |
@@ -103,6 +103,7 @@ The rules, and where the engine keeps them (paths under
 | A long surface is cut to the picture, its lines hold    | `kitchen/cut-to-picture.ts`, `film/check-room-lines.mts` |
 | One flame from the paw to the end of the throw          | `cast/burning-nut.ts` (`asHeld`), `film/check-fires.mts` |
 | The throwing arm is whole, from its paw to its shoulder | `cast/paw-in-fire.ts` (`throwing`)                       |
+| A blink never opens shut eyes, and no eye flashes       | `engine/held-lids.ts`, `film/check-eyes.mts`             |
 | A box in the air has the shadow it has when it stands   | `cast/box-alone.ts`, `cast/box-foot.ts`                  |
 | No foot swings over a thing that is pushed              | `engine/gait.ts` (`keepsBehind`)                         |
 
