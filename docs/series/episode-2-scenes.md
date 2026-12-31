@@ -64,23 +64,37 @@ same rules. All 12 scenes but 7 and 8 have shots filmed anew; which, is told by
 `opened` in `locked-scenes.json`. The new takes go to the vault's `again/`; the
 approved videos stay in use until the owner's yes to an old-beside-new picture.
 
-- 4 and 6: in `again/`, clips in `renders/ep2-ends/again/`; yes from the council.
-- 9, 10, 11, 12: the box's last place moved so that all its foot is on the
-  marble (`BOX_LAST` in `kitchen-map.ts`). 12 has the lamps' sound the owner
-  chose on 31 December: A2, the soft one, the only one in `plan/lamps-back.ts`.
-- 5, 3, 2, 1: shadows under and before the soles; Cindrake off the bench's edge.
-- Then one line to the composer: the box is moved and the lamps are chosen.
+The owner sent 4 and 6 back the same day: a shadow over the box, toes cut off by
+it, and the bench's end that trembled in 36. The lead's order of filming since:
+
+1. 4 (done again, with the council) and 6 (33 to 37 and 39): both go to the owner
+   together.
+2. 12, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
+   `kitchen-map.ts`). 12 carries the lamps' sound the owner chose: A2
+   (`plan/lamps-back.ts`). Then one line to the composer.
+3. 8: 45, 46 and 47, shadows only. To open in `locked-scenes.json` first.
+4. 5, 3, 2, 1: shadows, and the trembling lines in shots 1 and 6.
+
+Before a scene is filmed: `check-over.mts` with `--every 1` and
+`check-room-lines.mts` over its shots with the code of the day.
+
+Left as it is, by name: 7 (a sliver of shadow in 42b and 43, too small to see);
+the landing in 39; the order changes in `film/swaps-that-are-meant.ts`.
 
 The rules, and where the engine keeps them (paths under
 `scripts/series/episodes/ep2/`):
 
-| Rule                                                | Where                                              |
-| --------------------------------------------------- | -------------------------------------------------- |
-| A shadow shows under and before every standing sole | `kitchen/under-the-soles.ts`                       |
-| Only what covers it, or the bench's edge, cuts it   | `kitchen/shadow-edges.ts`                          |
-| It goes over the edge and with height by steps      | `kitchen/ground-under.ts`, `kitchen/air-shadow.ts` |
-| A box's foot is on the marble from any camera       | `cast/box-on-marble.ts`, `plan/check-map.mts`      |
-| All of that on every picture                        | `film/check-footing.mts`                           |
+| Rule                                                 | Where                                                    |
+| ---------------------------------------------------- | -------------------------------------------------------- |
+| A shadow shows under and before every standing sole  | `kitchen/under-the-soles.ts`                             |
+| Only what covers it, or the bench's edge, cuts it    | `kitchen/shadow-edges.ts`                                |
+| It goes over the edge and with height by steps       | `kitchen/ground-under.ts`, `kitchen/air-shadow.ts`       |
+| A box's foot is on the marble from any camera        | `cast/box-on-marble.ts`, `plan/check-map.mts`            |
+| All of that on every picture                         | `film/check-footing.mts`                                 |
+| It is painted under all that stands on the surface   | `kitchen/room.ts` (`shadowsFirst`)                       |
+| Who is in front changes only while the two are clear | `kitchen/over-each-other.ts`, `film/check-over.mts`      |
+| A long surface is cut to the picture, its lines hold | `kitchen/cut-to-picture.ts`, `film/check-room-lines.mts` |
+| No foot swings over a thing that is pushed           | `engine/gait.ts` (`keepsBehind`)                         |
 
 Then the film is joined, with the new dread music, when the lead says so.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many
