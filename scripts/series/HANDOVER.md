@@ -1054,10 +1054,8 @@ Push each finished part at once. Shot numbers are those of
   change `RECORDED`, render the sound, run `check-nature.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
-- **Next** (30 December, 9:45 PM PT): the full film with the paw that slides out
+- **Next** (30 December, 10 PM PT): the full film with the paw that slides out
   from behind the bag is made (`renders/ep1-final.md`; the stretch alone is
   `renders/ep1-paw-clip.mp4`). The council and the coordinator look at it, then
   the owner; after the owner's yes the coordinator moves
-  `claude/series-ep1-final` to it. `check-layers.mts` still names 12 changes
-  elsewhere, all looked at: mend or name them as exceptions once the coordinator
-  says which. Nothing else is open or running.
+  `claude/series-ep1-final` to it. Nothing else is open or running.

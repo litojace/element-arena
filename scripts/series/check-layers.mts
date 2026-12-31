@@ -6,13 +6,15 @@
  * body, as that, over the table, over everything. Where that changes with no
  * cut between, the frame is drawn once more with that limb laid as it was, and
  * the points that differ are what jumps in one picture: it fails on more than
- * an edge of them. (The rigs' own limbs never change their layer. A forearm
+ * an edge of them, but for those let stand by eye
+ * (episodes/ep1/layers-accepted.ts), which it still tells. (The rigs' own limbs never change their layer. A forearm
  * that folds in over its own belly is check-order.mts's.)
  */
 import { canBeLaid } from "./engine/limb-layers";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
-import { layerChanges, type LaidAt } from "./layer-changes";
+import { LAYERS_ACCEPTED } from "./episodes/ep1/layers-accepted";
+import { changeAcceptedAs, layerChanges, type LaidAt } from "./layer-changes";
 import { lookOver } from "./look-over";
 import { stretchesOf } from "./stretches";
 
@@ -39,14 +41,20 @@ await lookOver(
         (it, i) => ({ frame: frames[i], limbs: it }),
       );
     limbs += seen.reduce((sum, it) => sum + it.limbs.length, 0);
-    for (const { who, limb, frame, was, is } of layerChanges(seen, cuts)) {
+    for (const change of layerChanges(seen, cuts)) {
+      const { who, limb, frame, was, is } = change;
       // Now as it was, or, if only the scene knows how, before as it is now.
       const [at, layer] = canBeLaid(was) ? [frame, was] : [frame - 1, is],
         jumps = await film.changesIfLaid(at / FPS, { who, limb, layer }),
-        wrong = jumps > AN_EDGE;
+        accepted =
+          jumps > AN_EDGE
+            ? changeAcceptedAs(change, jumps, LAYERS_ACCEPTED)
+            : undefined,
+        wrong = jumps > AN_EDGE && !accepted,
+        word = wrong ? "WRONG" : accepted ? "let stand" : "unseen";
       told.push({
         ...{ frame, wrong },
-        line: `${wrong ? "WRONG" : "unseen"} ${(frame / FPS).toFixed(2)} s, ${who} ${limb}: from "${was}" to "${is}", ${jumps} points of the picture jump`,
+        line: `${word} ${(frame / FPS).toFixed(2)} s, ${who} ${limb}: from "${was}" to "${is}", ${jumps} points of the picture jump${accepted ? ` (${accepted.why})` : ""}`,
       });
     }
   },
@@ -55,7 +63,7 @@ for (const { line } of told.sort((a, b) => a.frame - b.frame))
   console.log(line);
 const wrong = told.filter((it) => it.wrong).length;
 console.log(
-  `${limbs} limbs looked at, ${told.length} changes of layer, ${wrong} in plain sight`,
+  `${limbs} limbs looked at, ${told.length} changes of layer, ${wrong} in plain sight and not let stand`,
 );
 if (!limbs) throw new Error("No limb was found: the check saw nothing");
 if (wrong) process.exitCode = 1;

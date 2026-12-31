@@ -5,7 +5,10 @@ import {
   layerOfArm,
   type LimbLayer,
 } from "../../scripts/series/engine/limb-layers";
-import { layerChanges } from "../../scripts/series/layer-changes";
+import {
+  changeAcceptedAs,
+  layerChanges,
+} from "../../scripts/series/layer-changes";
 
 const seen = (frame: number, layer: LimbLayer) => ({
   frame,
@@ -43,4 +46,21 @@ test("a pose tells how its arm lies", () => {
     "over the table, under the bag",
   );
   expect(layerOfArm({ ...pose, overAhead: 3 })).toBe("past an edge");
+});
+test("only the very change that was looked at is let stand", () => {
+  const [change] = layerChanges(COMES_OVER, NONE),
+    list = [
+      {
+        ...{ at: 19.57, who: "pyranda", limbs: ["armL"], most: 3000 },
+        why: "looked at",
+      },
+    ] as const;
+  expect(changeAcceptedAs(change, 2900, list)?.why).toBe("looked at");
+  expect(changeAcceptedAs(change, 3100, list)).toBeUndefined();
+  expect(
+    changeAcceptedAs({ ...change, frame: 588 }, 2900, list),
+  ).toBeUndefined();
+  expect(
+    changeAcceptedAs({ ...change, limb: "armR" }, 2900, list),
+  ).toBeUndefined();
 });

@@ -1,6 +1,7 @@
 /** Where a limb goes from behind a thing to before it, or back, from one frame
  *  to the next. */
 import type { LaidLimb, LimbLayer } from "./engine/limb-layers";
+import { FPS } from "./engine/scene";
 
 export interface LaidAt {
   frame: number;
@@ -32,3 +33,26 @@ export function layerChanges(
     });
   });
 }
+
+/** A change that somebody has looked at and let stand: never a rule. */
+export interface AcceptedChange {
+  /** The first picture it lies the new way in, in seconds of the film. */
+  at: number;
+  who: string;
+  limbs: readonly LaidLimb["limb"][];
+  /** So many points may jump: with more it is a fault again. */
+  most: number;
+  why: string;
+}
+export const changeAcceptedAs = (
+  { who, limb, frame }: LayerChange,
+  jumps: number,
+  list: readonly AcceptedChange[],
+) =>
+  list.find(
+    (it) =>
+      Math.round(it.at * FPS) === frame &&
+      it.who === who &&
+      it.limbs.includes(limb) &&
+      jumps <= it.most,
+  );
