@@ -46,6 +46,24 @@ def on_its_shadow(im, across, down, half, high):
     return out
 
 
+def in_the_shade(im, row0, row1, dark, until=None):
+    """A picture with the shade it lays on whatever shows under it, from row
+    to row of the frame, fading in at the top; to a place across, or all along."""
+    w, h = im.size
+    top, end = row0 / 900 * h, row1 / 900 * h
+    column = Image.new("L", (1, h))
+    column.putdata([round(255 * dark * min(1, (y - top) / (0.25 * (end - top)))) if top < y <= end else 0 for y in range(h)])
+    out = Image.new("RGBA", (w, h), (38, 30, 44, 0))
+    mask = column.resize((w, h))
+    if until:
+        end = round(until / 3600 * w)
+        mask.paste(0, (end, 0, w, h))
+        mask = mask.filter(ImageFilter.GaussianBlur(0.004 * w))
+    out.putalpha(mask)
+    out.alpha_composite(im)
+    return out
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
@@ -69,6 +87,9 @@ def main():
     for name, shadow in getattr(place, "SHADOW", {}).items():
         if name in made:
             made[name] = on_its_shadow(made[name][0], *shadow), made[name][1]
+    for name, shade in getattr(place, "UNDER", {}).items():
+        if name in made:
+            made[name] = in_the_shade(made[name][0], *shade), made[name][1]
     for name, (source, units) in place.SOFT.items():
         if source in made:
             made[name] = soften(made[source][0], units), 80

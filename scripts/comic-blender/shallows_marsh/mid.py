@@ -14,7 +14,7 @@ from .views import PANEL
 
 # Across, the row its foot shows on, how tall it shows (the picture's units).
 REEDS = ((144, 684, 330), (468, 744, 440), (810, 674, 310), (1044, 608, 130), (1350, 592, 62), (2160, 594, 72),
-         (2520, 612, 170), (2835, 656, 310), (3130, 744, 430), (3492, 694, 310))
+         (2520, 612, 170), (2835, 656, 310), (3172, 744, 430), (3492, 694, 310))
 # Across, the row the water stands round it on, how tall it shows.
 POTS = ((2308, 696, 130), (2621, 696, 142), (2204, 768, 168), (2520, 774, 178))
 SUNK = 0.13  # how much of a pot is under water
@@ -22,10 +22,10 @@ SUNK = 0.13  # how much of a pot is under water
 
 def hollow():
     x, y = PANEL.spot(2394, PANEL.away_at(738))
-    return ((x, y - 0.15, 1.45, 2.6, -0.26), (x + 0.25, y + 1.9, 1.35, 2.4, -0.24))
+    return ((x, y - 0.15, 1.45, 2.6, -0.26), (x + 0.42, y + 1.9, 1.40, 2.4, -0.30))
 
 
-GROUND = Flats(firm=(5.0, 8.7), heaps=hollow(), seed=3, sea=WATER, horizon=HORIZON)
+GROUND = Flats(firm=(5.0, 8.7), heaps=hollow(), pools=0.62, seed=3, sea=WATER, horizon=HORIZON)
 
 
 def plant(p):
