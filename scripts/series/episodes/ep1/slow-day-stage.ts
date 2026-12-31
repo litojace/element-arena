@@ -135,11 +135,9 @@ function pyrandasArm(t: number): ArmPose[] {
   ];
 }
 
-/** At the knock that paw pulls away from under the nut, which falls; it is the
- *  gone behind the table `LETS_GO_S` later, and on his belly after `FOLDED`
- *  times that. */
+/** At the knock that paw pulls away from under the nut, which falls; it is
+ *  all behind the table `LETS_GO_S` later, and from then on his belly. */
 const LETS_GO_S = 0.14,
-  FOLDED = 2.6,
   PULLED = { x: -8, y: 14 } as const,
   SPRUNG = { upper: 44, fore: 146 } as const;
 /** It is before its own chest, and all of it behind the table. */
@@ -150,10 +148,10 @@ const OVER_NOTHING = [
 function letsGo(since: number): ArmPose[] {
   const pulled = since / LETS_GO_S,
     [x, y] = LET_GO_AT;
-  if (pulled >= FOLDED) return both(FRONT.belly);
+  if (pulled >= 1) return both(FRONT.belly);
   return [
     {
-      ...arm("armL", between(SPRUNG, FRONT.belly, ease(pulled, 0.8, FOLDED))),
+      ...arm("armL", SPRUNG),
       rests: {
         on: [x + PULLED.x * pulled, y + PULLED.y * pulled ** 1.6],
         much: 1 - ease(pulled, 0.55, 1),
