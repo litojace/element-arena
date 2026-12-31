@@ -16,8 +16,8 @@ export const LAYERS_ACCEPTED: readonly AcceptedChange[] = [
     why: "both paws are held out over the box: only the line under each arm goes",
   },
   {
-    ...{ at: 63.4, who: "voltkit", limbs: ["armL", "armR"], most: 3000 },
-    why: "his paws fly off the lid at the knock, and are up a tenth of a second later",
+    ...{ at: 63.6, who: "voltkit", limbs: ["armL", "armR"], most: 300 },
+    why: "his paws leave the lid at the knock: only the line under each arm goes",
   },
   {
     ...{ at: 102, who: "voltkit", limbs: ["legL", "legR"], most: 2100 },
