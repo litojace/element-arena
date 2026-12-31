@@ -1,4 +1,4 @@
-# Captions (drafts: the owner approves them first)
+# Captions (approved by the owner, 31 Dec)
 
 Facts, from the code on main: the Plaza's wall shows the name and fighter of
 whoever is on the stage: yours on your own screen, else that of whoever came
