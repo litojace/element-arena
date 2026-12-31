@@ -118,7 +118,6 @@ const ruff = (p: BodyPaint) => {
 const crescent = (p: BodyPaint) => {
   const d = "M5 -9.4A9.8 9.8 0 1 0 5 9.4A9.9 9.9 0 0 1 5 -9.4Z";
   return (
-    oval(-1, 0, 11, 11, MOON, 0.14) +
     form(
       p,
       "crescent",
@@ -128,8 +127,7 @@ const crescent = (p: BodyPaint) => {
         oval(-4.2, 2, 1.2, 1.5, "#e6b765", 0.8) +
         oval(-1.4, 6, 1, 0.9, "#e6b765", 0.8),
       { w: 1.8 },
-    ) +
-    stroke("M-1.6 -7.2Q-5.4 -4.6 -5.8 -0.8", "#fff", 1.4, 0.95)
+    ) + stroke("M-1.6 -7.2Q-5.4 -4.6 -5.8 -0.8", "#fff", 1.4, 0.95)
   );
 };
 /** Where the crescent is caught, among the shards of its crown. */
