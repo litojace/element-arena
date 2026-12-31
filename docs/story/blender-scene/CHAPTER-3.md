@@ -9,16 +9,16 @@ game until the owner has seen the whole chapter and said yes.
 
 | Place               | Pictures (`gardens-…`)                                                                                                       | Folder in `scripts/comic-blender/`   | State |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----- |
-| The garden, whole   | far, wide, wide-near, -middle, -last, soft pair                                                                              | `gardens_wide/`                      | built |
-| The Lantern Yard    | yard-far, yard, yard-posts, yard-hung                                                                                        | `gardens_yard_sky/`, `lantern_yard/` | built |
-| The Yard's gate     | gate                                                                                                                         | `lantern_yard/gate.py`               | built |
-| The workshop's wall | workshop                                                                                                                     | `gardens_walls/`                     | built |
-| The open door       | doorway, doorway-lit                                                                                                         | `gardens_walls/`                     | built |
-| Teahouse Row        | row-far, row, row-strays, -lamp, -window, -lit                                                                               | `teahouse_row/`                      | built |
-| The teahouse        | teahouse, teahouse-soft                                                                                                      | `teahouse/`                          | built |
-| The maze's lane     | lane                                                                                                                         | `maze_lane/`                         | built |
-| Mystowl's cup       | cup, cup-spilt                                                                                                               | `tea_cup/`                           | built |
-| The props           | roof, rail, hedge and topiary (each with its lit light), lantern and its glow, table, table-plum, spout, boat-far, boat-near | `gardens_props/`                     | built |
+| The garden, whole   | far, wide, wide-near, -middle, -last, soft pair                                                                              | `gardens_wide/`                      | ready |
+| The Lantern Yard    | yard-far, yard, yard-posts, yard-hung                                                                                        | `gardens_yard_sky/`, `lantern_yard/` | ready |
+| The Yard's gate     | gate                                                                                                                         | `lantern_yard/gate.py`               | ready |
+| The workshop's wall | workshop                                                                                                                     | `gardens_walls/`                     | ready |
+| The open door       | doorway, doorway-lit                                                                                                         | `gardens_walls/`                     | ready |
+| Teahouse Row        | row-far, row, row-strays, -lamp, -window, -lit                                                                               | `teahouse_row/`                      | ready |
+| The teahouse        | teahouse, teahouse-soft                                                                                                      | `teahouse/`                          | ready |
+| The maze's lane     | lane                                                                                                                         | `maze_lane/`                         | ready |
+| Mystowl's cup       | cup, cup-spilt                                                                                                               | `tea_cup/`                           | ready |
+| The props           | roof, rail, hedge and topiary (each with its lit light), lantern and its glow, table, table-plum, spout, boat-far, boat-near | `gardens_props/`                     | ready |
 
 Kept as the game draws them, laid over these: Inkpurr's copies, the squares
 that go dark and the hands in them (`gate-dark`, `gate-hands`: they fit the new
