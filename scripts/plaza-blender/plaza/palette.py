@@ -23,7 +23,9 @@ BRASS = "#c79a4a"
 # The elements, clockwise from the north, as the game has them.
 ELEMENTS = ("#ffd84a", "#ff7a45", "#4fb3ff", "#7fe7ff", "#fff1a8", "#c47dff", "#c8955a", "#8a6bff")
 
-RUBBER, RUBBER_DEEP, LINE = "#cc654d", "#b85741", "#fbf0e2"
+RUBBER, RUBBER_DEEP = "#cc654d", "#b85741"
+# The track's edge, and the quieter lines between its lanes.
+LINE, LANE = "#f3e6d8", "#e6ae98"
 CONCRETE = "#cfcabc"
 BANK = ("#cdc8ba", "#bcb7a8", "#d8d2c3", "#c4bfac")
 MOSS = "#7f9a4c"

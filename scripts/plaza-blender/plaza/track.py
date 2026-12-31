@@ -18,7 +18,8 @@ def lay(track):
     for inner, outer in ((ro, grown(ro, 8)), (grown(ri, -8), ri)):
         s.use(edge)
         band(s, at, inner, outer, 3.2)
-    s.use(kit.hue(P.LINE, mottle=0.04, bump=0.1, worn=0, vary=0))
-    for middle, half in ((ro, 2), (ri, 2), (across(1 / 3), 1.1), (across(2 / 3), 1.1)):
-        band(s, at, grown(middle, -half), grown(middle, half), 3.4)
+    for color, half, height, middles in ((P.LINE, 2, 3.4, (ro, ri)), (P.LANE, 1.1, 2.7, (across(1 / 3), across(2 / 3)))):
+        s.use(kit.hue(color, mottle=0.04, bump=0.1, worn=0, vary=0))
+        for middle in middles:
+            band(s, at, grown(middle, -half), grown(middle, half), height)
     return kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)

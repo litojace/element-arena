@@ -7,9 +7,11 @@ from kinds import WATER
 from .view import BANK, away
 
 # The body's color by the row of the picture it lies on. The line is drawn
-# over it: any paler near the jetty and the line is lost
+# over it: any paler where it crosses (rows 510 to 620) and the line is lost, any
+# darker over and under that and the fish's shape is
 # (tests/visual/plaza-fight-contrast.spec.ts).
-BODY = ((345, "#3f8fae"), (430, "#2b7fae"), (560, "#1f6fa6"), (720, "#1a72a4"), (860, "#258ba8"), (980, "#4aaaad"), (1067, "#86c9b2"))
+BODY = ((345, "#3f8fae"), (430, "#297aa9"), (470, "#378cbb"), (515, "#2273a8"), (600, "#1f6fa6"), (665, "#2d82b8"), (770, "#1d78a6"),
+        (860, "#258ba8"), (980, "#4aaaad"), (1067, "#86c9b2"))
 
 
 def material():
@@ -42,9 +44,10 @@ def material():
     bump = n.add("Bump", {"Height": waves, "Strength": 1.0, "Distance": 0.0030}).outputs[0]
     mirror = n.add("BsdfGlossy", {"Roughness": 0.04, "Normal": bump})
     lit = n.add("Emission", {0: body, 1: 0.86})
-    # Water mirrors most where it is seen most along it.
+    # Water mirrors most where it is seen most along it, and little where the
+    # fish fights: a cloud's mirror there would hide the line.
     share = n.add("LayerWeight", {"Blend": 0.5, "Normal": bump}).outputs["Fresnel"]
-    mix = n.add("MixShader", {0: n.ramp(share, 0.35, 1.0, 0.10, 0.72)})
+    mix = n.add("MixShader", {0: n.ramp(share, 0.46, 1.0, 0.05, 0.72)})
     n.tree.links.new(lit.outputs[0], mix.inputs[1])
     n.tree.links.new(mirror.outputs[0], mix.inputs[2])
     n.tree.links.new(mix.outputs[0], n.tree.nodes["Material Output"].inputs[0])
