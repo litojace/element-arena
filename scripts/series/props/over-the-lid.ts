@@ -9,6 +9,7 @@ import type { Part } from "../../../apps/client/src/animation/assets";
 import type { ArmPart, BentArm, Point } from "../engine/arms";
 import { isLeftOut } from "../engine/lay-arm";
 import { markLimb } from "../engine/figure-ends";
+import type { LimbLayer } from "../engine/limb-layers";
 import { EARS, lay, turnAbout } from "../engine/lay-parts";
 import { BONES, type Bones } from "../engine/skeleton";
 import type { Placed } from "../engine/stage";
@@ -54,6 +55,16 @@ export interface OverTheLid {
 }
 
 const HEAD: readonly Part[] = ["head", "eyes"];
+const LAYERS = {
+  onLid: "over everything",
+  up: "behind its body",
+} as const satisfies Record<LidArm["goes"], LimbLayer>;
+/** Where an arm goes: as posed, or as check-layers.mts asks. */
+function lidLayer({ laidAs }: Studio, { arm, goes }: LidArm) {
+  const asked = laidAs?.who === "voltkit" && laidAs.limb === arm,
+    to = !asked ? goes : laidAs.layer === LAYERS.onLid ? "onLid" : "up";
+  return { goes: to, layer: LAYERS[to] };
+}
 
 export function overTheLid() {
   function drawHead(studio: Studio, p: Placed, at: OverTheLid) {
@@ -113,7 +124,12 @@ export function overTheLid() {
     at: OverTheLid,
     where: LidArm["goes"],
   ) => {
-    for (const it of at.arms) if (it.goes === where) drawArm(studio, p, at, it);
+    for (const it of at.arms) {
+      const { goes, layer } = lidLayer(studio, it);
+      if (goes !== where) continue;
+      studio.limbsLaid.push({ who: "voltkit", limb: it.arm, layer });
+      drawArm(studio, p, at, it);
+    }
   };
   return {
     /** All that the box stands before. */

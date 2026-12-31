@@ -11,6 +11,7 @@ import { drawBoxFrom } from "../props/box-picture";
 import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
+import type { LaidLimb } from "./limb-layers";
 import type { DrawnLimb } from "./limb-roots";
 import type { MarkedEnd } from "./hidden-ends";
 import { markBox, type MarkedSubject } from "./subjects";
@@ -140,6 +141,10 @@ export async function createStudio(
     /** The one arm a frame is drawn without, to see what of it showed:
      *  for check-roots.mts. */
     leftOut: undefined as { who: string; arm: ArmPart } | undefined,
+    /** How each limb a scene bent lies in this frame, and the one that a frame is
+     *  drawn with laid another way: for check-layers.mts. */
+    limbsLaid: [] as LaidLimb[],
+    laidAs: undefined as LaidLimb | undefined,
     /** Every hidden end of this frame, once somebody asks for them
      *  (engine/hidden-ends.ts). */
     ends: undefined as MarkedEnd[] | undefined,

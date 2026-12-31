@@ -12,6 +12,7 @@ import { loadFonts, type FontUrls } from "./fonts";
 import { measureBand } from "./measure-band";
 import { measureBuild } from "./measure-build";
 import { armSpots, measureLines } from "./measure-tremble";
+import { changesIfLaid, type LaidLimb } from "./limb-layers";
 import { measureOrder } from "./measure-order";
 import { measureEnds } from "./hidden-ends";
 import { measureRoots } from "./measure-roots";
@@ -120,6 +121,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.armsDrawn.length = 0;
     if (studio.tails) studio.tails.drawn.length = 0;
     studio.limbsDrawn.length = 0;
+    studio.limbsLaid.length = 0;
     studio.goggles.length = 0;
     studio.lidsDrawn.length = 0;
     studio.stacked.length = 0;
@@ -201,6 +203,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.built = undefined;
     return measureRoots(studio, built, () => draw(t));
   }
+  /** How each limb in the frame at `t` lies: behind what, and before what. */
+  async function layers(t: number) {
+    await draw(t);
+    return [...studio.limbsLaid];
+  }
+  /** How many points of the frame at `t` change if one is laid as asked. */
+  const layChanges = (t: number, asked: LaidLimb) =>
+    changesIfLaid(studio, asked, () => draw(t));
   /** The ends in the frame at `t` that must be hidden, and what shows. */
   const ends = (t: number) => measureEnds(studio, () => draw(t));
   /** What the frame at `t` may be about, and how much of each is seen. */
@@ -284,6 +294,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       lids,
       arms,
       order,
+      layers,
+      changesIfLaid: layChanges,
       roots,
       ends,
       subjects,

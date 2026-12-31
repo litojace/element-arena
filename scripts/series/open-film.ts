@@ -2,6 +2,7 @@
 import type { Page } from "playwright";
 import type { createFilm, EpisodeFilm } from "./engine/film";
 import type { FontUrls } from "./engine/fonts";
+import type { LaidLimb } from "./engine/limb-layers";
 import { moduleUrl } from "./page";
 
 type Film = Awaited<ReturnType<typeof createFilm>>;
@@ -88,6 +89,21 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, order: await film.order(t) });
         return seen;
       }, times),
+    /** How each limb lies, at each of `times`. */
+    layers: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["layers"]>>[] = [];
+        for (const t of times) seen.push(await film.layers(t));
+        return seen;
+      }, times),
+    /** How many points of the picture change at `t` if a limb is laid so. */
+    changesIfLaid: (t: number, asked: LaidLimb) =>
+      page.evaluate(
+        ([t, asked]) =>
+          (window as unknown as { film: Film }).film.changesIfLaid(t, asked),
+        [t, asked] as const,
+      ),
     /** Whether each arm comes from a body, at each of `times`. */
     roots: (times: number[]) =>
       page.evaluate(async (times) => {

@@ -31,6 +31,7 @@ import { markLimb, markRigPart, markTail, tailOf } from "./figure-ends";
 import { isLeftOut, layArm, onItsTorso } from "./lay-arm";
 import { EARS, layTurnedEars, type EarsTurned } from "./lay-parts";
 import { liesWhen, type DrawnLimb } from "./limb-roots";
+import { laidAsAsked, noteLayers } from "./limb-layers";
 import { onTorso } from "./on-torso";
 import { ALL_PARTS } from "./parts-shown";
 import {
@@ -303,13 +304,15 @@ export const BROW = { x: 0, y: -31 } as const;
 export function drawFigure(
   studio: Studio,
   arms: Arms,
-  p: Placed,
+  placed: Placed,
   /** Draws what it hugs, a bag or its own tail, under its near arm
    *  (engine/holding.ts). */
   hugs?: Draw,
 ) {
   const { c } = studio,
+    p = laidAsAsked(studio, placed),
     { flame, tail, ears } = p.turned ?? {};
+  noteLayers(studio, p);
   markStanding(c, p.id);
   c.save();
   clipToShown(c, p);
@@ -502,7 +505,8 @@ function drawBody(
 }
 /** The arms laid over all of it: after the bag it holds, or the box or table
  *  it stands behind. */
-export function drawArmsOver(studio: Studio, arms: Arms, p: Placed) {
+export function drawArmsOver(studio: Studio, arms: Arms, placed: Placed) {
+  const p = laidAsAsked(studio, placed);
   drawLaidOver(studio, arms, p, "over");
   for (const pose of p.arms ?? [])
     if (pose.overEdge) drawPastEdge(studio, arms, p, pose, pose.overEdge);
@@ -541,4 +545,4 @@ function drawPastEdge(
 }
 /** Those that come out from behind the bag. */
 export const drawArmsRound = (studio: Studio, arms: Arms, p: Placed) =>
-  drawLaidOver(studio, arms, p, "round");
+  drawLaidOver(studio, arms, laidAsAsked(studio, p), "round");
