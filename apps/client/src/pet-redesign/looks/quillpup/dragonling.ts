@@ -293,7 +293,9 @@ const draw: LookDraw = (p, view) => {
       quills: spade(p, view) + fan(p, { ...FRILL[view], tone: 0.2 }),
     },
     instead: { earL: "", ...(view === "side" ? {} : { earR: "" }) },
-    ...(view === "side" ? { top: wings(p, view) } : { back: wings(p, view) }),
+    top: wings(p, view),
+    // On its back: behind it from the front, its near one over it in profile.
+    topUnder: view === "side" ? undefined : "quills",
     on: { head: hood(p, view) + coin(p, view) },
   };
 };
