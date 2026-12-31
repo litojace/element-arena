@@ -562,3 +562,13 @@ The LEAD's question, 31 December: does a limb or a held thing change its layer w
 **Layers in order:** the turns of Pyranda (1, 12.95 to 13.48 and 14.13 to 14.57; 2, 1.10 to 1.67), of Mossloth (2, 13.57 to 13.97; 3, 5.0 to 6.13; 7, 4.10 to 4.47); Cindrake from behind the cake (2, 16.40 to 17.57); Voltkit behind Pyranda (3, 9.10 to 10.17); the spoon out of the flour (5, 9.05 to 9.42); Mossloth's arm and Pyranda's paw with the nut (6, 1.10 to 1.57, 4.95 to 5.52, 6.50 to 7.63, 9.00 to 9.67); the spoon's fall (7, 6.60 to 7.47).
 
 **Our word:** the first two of the layer list are the only ones worth a thought, and neither is worth opening a locked scene for by itself. Scenes 2 to 6 are filmed again for the new spoon; should those two shots be on the bench then, the owner decides whether they are mended along the way. Scene 2's was found last, in a place we had first only seen at 6 pictures a second: small changes of this kind between such pictures can still have slipped past us.
+
+## Scene 8, round 7 (45 and 47), `640ad2bb0`: both musts mended, one new one
+
+4.9 to 6.0 and 12.3 to 13.5 at 30 pictures a second, enlarged; 11.0 to 12.5 at 6, to see where the new must begins; round 6 beside it for 12.66 to 12.76. Not heard. Nothing else of the scene looked at again.
+
+- **45, the spoon let go (5.36 to 5.60): mended.** The far paw is whole with its cuff, stays left of the belly, opens at 5.46 to 5.49, and goes behind the body in one line. The spoon falls flat and lies still from 5.59.
+- **45, the jump up (5.0 to 5.33): mended.** The shadow stays on the floor, pales as Cindrake rises, and comes up on the bench from 5.23, tighter until the landing.
+- **47, the jump down, on the floor (12.83 to 13.13): mended.** The shadow waits on the floor straight below and grows darker and tighter toward the landing.
+- **Must, 47, before the jump (about 12.0 to 12.73): Cindrake stands half beside the bench.** The bench's front corner is at x about 474 of 720, its right foot reaches to about 526 and the tail to about 600: that foot stands on nothing. The shadow under it hangs in the air beside the bench, and from 12.76 to 12.86 it is a gray strip there, cut off straight along its lower edge. At normal speed the foot over the corner is what one may notice; the strip lasts a tenth of a second. The foot was already so in round 6, and we missed it.
+- **Mend:** Cindrake stops about 70 pixels further left, both feet on the bench, the tail's root on it too; the tip may reach out over the end. The bench's shadow is drawn only on the bench's top, cut at its slanting end. The landing place on the floor can stay.
