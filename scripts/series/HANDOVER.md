@@ -570,6 +570,28 @@ root at 3x: it grows out of the body's outer corner, never out of the neck.
   arm does not reach. An arm that comes toward us looks shorter (`TOWARD_US` in
   `engine/arms.ts`), never longer.
 
+### Turning round (the owner, 31 Dec, every episode)
+
+A body that runs or walks and turns never jumps from a side to the front to the
+other side: it goes round in space.
+
+- Say when, as a `TurnRound` (`engine/turn-round.ts`; `TURNS` in
+  `episodes/ep1/on-the-road.ts`), about half a second: the head leads, then the
+  chest, the hips, and the tail last. `turnedAt` tells which way each part looks,
+  -1 (left) to 1 (right).
+- Give the figure `round` (engine/stage.ts) for as long as `isTurning`, posed
+  as from the front, with its legs from `gaitRound` and its tail's own `round`.
+  `props/round-figure.ts` draws it, from the back to the front; the box on a
+  head goes by `worn`.
+- It opens up over the foot on the side it goes to: the middle of the turn is
+  as that foot comes down, and the other one goes round past us.
+- Every line in `props/round-voltkit.ts` is the game's own at both ends
+  (`tests/unit/series-turn-round.test.ts`); between them it goes round a ball
+  turned as far as a real head is in the game's side view (58 degrees, measured
+  in Blender, `box-3d/worn_head.py`). Only Voltkit has these, laughing: another
+  champion or face adds its own to `props/round-art.ts`, which says so if one is
+  missing.
+
 ### Tails (28 Dec, every episode)
 
 A tail is flexible (owner, 28 Dec): it moves a little, and each action bends it
@@ -1065,7 +1087,8 @@ Push each finished part at once. Shot numbers are those of
   1. Pyranda's tail behind the feet as he sits: `ep1-tail-draft.mp4`, good.
   2. The box's flight, one throw (`the-flight.ts`): `ep1-flight-draft.mp4`, sent.
   3. Lightning takes the lamp (`first-knock.ts`): `ep1-thunder-draft.mp4`, sent.
-  4. Voltkit turns round for real before the root, 101.8 and 105.1 s: next.
+  4. Voltkit turns round for real before the root, 101.8 and 105.1 s:
+     `ep1-turn-draft.mp4`, sent.
   5. Small ones, done: the stump without its growth, the stop at 42.8 s, the
      paws at 2.8 and 63.4 s, the closing eye at 78.5 s.
      Then the whole film once, joined, all checks, and a new `ep1-final.md`.

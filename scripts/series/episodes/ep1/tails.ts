@@ -118,7 +118,12 @@ export const ON_THE_ROAD_TAILS = {
       pose: { bends: [2, 14, 34, 60, 84] },
       over: 0.3,
     },
-    { at: ROAD.turns, pose: { bends: [4, 26, 62, 84, 96] }, whips: 10 },
+    // (Up as it goes over to that side: he is there again.)
+    {
+      at: TURNS.on.from + 0.05,
+      pose: { bends: [4, 26, 62, 84, 96] },
+      whips: 10,
+    },
     { at: ROAD.trip, pose: { bends: [16, 40, 66, 84, 96] }, over: 0.14 },
     { at: ROAD.flies + 0.3, pose: volt("streams"), over: 0.25 },
     { at: ROAD.flies + 0.7, pose: volt("rests"), over: 0.3, whips: 26 },
