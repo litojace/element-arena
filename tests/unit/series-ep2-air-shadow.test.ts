@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   groundUnder,
+  solesPastTheBench,
   shadowsInAir,
 } from "../../scripts/series/episodes/ep2/kitchen/ground-under";
 import {
@@ -51,6 +52,13 @@ describe("the shadow of a figure that leaves the ground (episode 2)", () => {
       for (const { on, at } of parts)
         expect(at).toEqual({ ...foot, up: on === "bench" ? BENCH.tall : 0 });
     }
+  });
+
+  it("has a surface under the whole soles of who stands", () => {
+    const end = { x: 3.87, up: BENCH.tall };
+    expect(solesPastTheBench({ ...end, y: 0.21 }, "oven")).toBe(0);
+    expect(solesPastTheBench({ ...end, y: -0.01 }, "oven")).toBeCloseTo(0.2);
+    expect(solesPastTheBench({ ...end, y: -0.01, up: 0 }, "oven")).toBe(0);
   });
 
   it("is none in the air for who stands, on the bench or behind it", () => {

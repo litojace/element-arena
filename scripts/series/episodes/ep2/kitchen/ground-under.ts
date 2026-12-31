@@ -3,7 +3,7 @@
  *  one in the air. */
 import { clamp, ease, mix } from "../../../engine/time";
 import { BENCH } from "../kitchen-map";
-import type { Place } from "./lens";
+import type { Lens, Place } from "./lens";
 
 /** Feet this near a surface stand on it. */
 const STANDS = 0.004;
@@ -18,6 +18,28 @@ const overTheBench = ({ x, y }: Place) =>
 /** What lies under a place: the bench's top if it is over the bench. */
 export const groundUnder = (at: Place) =>
   at.up >= BENCH.tall - STANDS && overTheBench(at) ? BENCH.tall : 0;
+
+/** How far something `across` the picture and `deep` about a place on the
+ *  bench reaches past its edges, in units; none on the floor. Its back edge
+ *  hides what is behind it, but from its end that edge is seen too. */
+export function pastTheBench(
+  at: Place,
+  looks: Lens["looks"],
+  { across, deep }: { across: number; deep: number },
+) {
+  if (groundUnder(at) !== BENCH.tall) return 0;
+  const [x, y] = looks === "wall" ? [across, deep] : [deep, across];
+  return Math.max(
+    ...[0, at.x + x / 2 - BENCH.right, BENCH.left - at.x + x / 2],
+    at.y + y / 2 - BENCH.front,
+    looks === "wall" ? 0 : BENCH.back - at.y + y / 2,
+  );
+}
+/** Two soles side by side, in units. */
+const SOLES = { across: 0.38, deep: 0.12 } as const;
+/** How much of the soles of one who stands at `at` has nothing under it. */
+export const solesPastTheBench = (at: Place, looks: Lens["looks"]) =>
+  at.up - groundUnder(at) > STANDS ? 0 : pastTheBench(at, looks, SOLES);
 
 /** So high, in units, a figure's shadow is as wide, soft and pale as it gets. */
 const HIGH = 0.9,

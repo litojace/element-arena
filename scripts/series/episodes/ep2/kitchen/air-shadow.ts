@@ -2,7 +2,7 @@
  *  (ground-under.ts) and cut where the bench ends or hides it. */
 import { mix } from "../../../engine/time";
 import { BENCH } from "../kitchen-map";
-import { shadowsInAir, type FallenShadow } from "./ground-under";
+import { pastTheBench, shadowsInAir, type FallenShadow } from "./ground-under";
 import type { Lens, Place } from "./lens";
 import { CM, lying, painted, type Surface } from "./surfaces";
 
@@ -12,8 +12,14 @@ const DENSE = 2;
 /** Far past any picture's edge, in units. */
 const FAR = 20;
 type Rect = readonly [left: number, back: number, right: number, front: number];
-/** The bench's top, seen from above; its back edge hides what is behind. */
-const TOP: Rect = [BENCH.left, BENCH.back - FAR, BENCH.right, BENCH.front];
+/** The bench's top, seen from above. Toward the wall its back edge hides what
+ *  is behind; from its end that edge is seen. */
+const topSeen = ({ looks }: Lens): Rect => [
+  BENCH.left,
+  looks === "wall" ? BENCH.back - FAR : BENCH.back,
+  BENCH.right,
+  BENCH.front,
+];
 /** The floor its slab hides: under the edge toward us one sees in as far as
  *  the slab is off the floor. */
 function hiddenFloor({ eye, looks }: Lens): Rect {
@@ -42,7 +48,7 @@ function onSurface(
   return {
     art: painted(w, h, DENSE, (c) => {
       const path = new Path2D(),
-        [x0, y0, x1, y1] = on === "bench" ? TOP : hiddenFloor(lens);
+        [x0, y0, x1, y1] = on === "bench" ? topSeen(lens) : hiddenFloor(lens);
       path.rect(
         ...([(x0 - left) * CM, (y0 - back) * CM] as const),
         ...([(x1 - x0) * CM, (y1 - y0) * CM] as const),
@@ -61,6 +67,23 @@ function onSurface(
     }),
     corners: lying([left, left + w / CM], [back, back + h / CM], at.up + 0.002),
   };
+}
+/** Under what stands on the bench so near its edge that a part of its shadow
+ *  would hang in the air: that part is cut off. Undefined elsewhere. */
+export function shadowAtTheEdge(
+  lens: Lens,
+  at: Place,
+  size: readonly [wide: number, deep: number],
+): Surface[] | undefined {
+  // (Its sides are the room's, not the picture's: `wide` along the bench.)
+  const [wide, deep] = size.map((it) => it / CM),
+    seen =
+      lens.looks === "wall"
+        ? { across: wide, deep }
+        : { across: deep, deep: wide };
+  if (pastTheBench(at, lens.looks, seen) <= 0) return undefined;
+  const whole = { on: "bench", at, dark: 1, wide: 1, core: 1 } as const;
+  return [onSurface(lens, whole, size)];
 }
 /** Of one whose feet are at `foot`; undefined for who stands. */
 export function airShadow(

@@ -64,8 +64,9 @@ export const BY_THE_CAKE = {
  *  bench's end beside it, at the picture's right edge. */
 export const ASKS_FROM = floor(4.4, 0.92),
   HOPS_DOWN = {
-    // (Behind the end of its spoon, which it takes along: marble between.)
-    from: { x: BY_THE_CAKE.x + 0.47, y: -0.01, up: BENCH.tall },
+    // (Behind the end of its spoon, which it takes along: marble between. Both
+    //  soles are on the bench, whose end is at the picture's right.)
+    from: { x: BY_THE_CAKE.x + 0.47, y: 0.21, up: BENCH.tall },
     to: floor(4.45, -0.08),
   } as const;
 

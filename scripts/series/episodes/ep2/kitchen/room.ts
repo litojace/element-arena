@@ -1,4 +1,5 @@
 /** The kitchen, put together from kitchen-map.ts, for any lens. */
+import { shadowAtTheEdge } from "./air-shadow";
 import { swollen, type Swelling } from "./swelling-sack";
 import { newCanvas, paintProp, type Picture } from "../../../engine/paint";
 import { dust } from "../cast/floured";
@@ -559,9 +560,10 @@ export async function paintKitchen(look = SWEET) {
   const shadowPlace = (lens: Lens, { at, shadowAt = at }: InRoom) =>
     typeof shadowAt === "function" ? shadowAt(lens) : shadowAt;
   const standsThere = (lens: Lens, it: InRoom) => [
-    ...(it.throws?.(lens) ?? [
-      shadowUnder(shadowPlace(lens, it), ...it.shadow),
-    ]),
+    ...(it.throws?.(lens) ??
+      shadowAtTheEdge(lens, shadowPlace(lens, it), it.shadow) ?? [
+        shadowUnder(shadowPlace(lens, it), ...it.shadow),
+      ]),
     ...it.surfaces(lens),
   ];
   const withSack = (goods: Goods, sack?: SackState): Goods =>
