@@ -926,6 +926,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         { x: touch.dx, y: touch.dy },
         target,
         seedlings,
+        skill === ULT_SLOT,
       );
       this.escapeHold =
         at && a
