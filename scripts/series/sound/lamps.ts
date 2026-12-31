@@ -28,10 +28,19 @@ interface Lamp {
   again: number;
   /** What of its highs comes so far, in Hz; and how much of the walls. */
   highs: number;
+  /** Nothing of it is lower than this, in Hz: a low blow is a knock. */
+  lows?: number;
   walls: number;
 }
 const LAMPS: readonly Lamp[] = [
-  { hums: 164.81, clicks: 987.8, again: 0.031, highs: 9000, walls: 0.05 },
+  {
+    hums: 164.81,
+    clicks: 987.8,
+    again: 0.031,
+    highs: 9000,
+    lows: 300,
+    walls: 0.05,
+  },
   { hums: 246.94, clicks: 1318.5, again: 0.043, highs: 6800, walls: 0.14 },
   { hums: 329.63, clicks: 1568, again: 0.036, highs: 5400, walls: 0.23 },
   { hums: 392, clicks: 1975.5, again: 0.052, highs: 4600, walls: 0.32 },
@@ -41,6 +50,12 @@ const lampOf = (nth = 0): Lamp => {
   if (!lamp) throw new Error(`No lamp ${nth}: there are ${LAMPS.length}`);
   return lamp;
 };
+/** Without what is lower than `hz`; steep, and all of it if none is given. */
+function noLower(all: Float32Array, hz?: number) {
+  if (!hz) return all;
+  const twice = [0, 1].map(() => filter("high", hz));
+  return all.map((v) => twice.reduce((it, one) => one.run(it), v));
+}
 /** How a contact sounds: metal and glass above its own pitch, a body under it,
  *  and how long it takes to be there (seconds). */
 interface Contact {
@@ -66,7 +81,7 @@ const BUZZES_S = 0.32,
   WALLS = [0.047, 0.083, 0.131, 0.19] as const;
 
 function wakes(nth: number | undefined, how: Contact) {
-  const { clicks, again, highs, walls } = lampOf(nth),
+  const { clicks, again, highs, lows, walls } = lampOf(nth),
     random = randomFrom(301 + (nth ?? 0)),
     wire = filter("band", 1.55 * clicks, 1.6),
     air = filter("low", highs),
@@ -91,7 +106,10 @@ function wakes(nth: number | undefined, how: Contact) {
     all = near.slice();
   WALLS.forEach((at, i) => laidOver(all, near, at, walls * 0.8 ** i));
   // (What the walls still say as it ends goes out too.)
-  return all.map((v, i) => v * envelope(i / RATE, WAKES_S, 1e-6, 0.12));
+  return noLower(
+    all.map((v, i) => v * envelope(i / RATE, WAKES_S, 1e-6, 0.12)),
+    lows,
+  );
 }
 
 /** Its hum: up to its note as the light comes, and there to the end. (It goes
@@ -99,16 +117,20 @@ function wakes(nth: number | undefined, how: Contact) {
 const CLIMBS_S = 0.4,
   GOES_S = 0.25;
 function stays(nth: number | undefined, seconds: number) {
-  const { hums } = lampOf(nth),
+  const { hums, lows } = lampOf(nth),
     pitch = slide(0.5 * hums, hums, CLIMBS_S),
     loud = (n: number, hz: number) => n ** -0.8 / (1 + (hz / 1100) ** 4),
     // (Two windings, never quite together: it breathes.)
     [one, other] = [-0.17, 0.17].map((apart) =>
       sliding((t) => pitch(t) + apart, 8, loud),
     );
-  return sound(
-    seconds,
-    (t) => (one(t) + other(t)) * 0.06 * envelope(t, seconds, CLIMBS_S, GOES_S),
+  return noLower(
+    sound(
+      seconds,
+      (t) =>
+        (one(t) + other(t)) * 0.06 * envelope(t, seconds, CLIMBS_S, GOES_S),
+    ),
+    lows,
   );
 }
 

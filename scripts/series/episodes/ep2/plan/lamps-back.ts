@@ -26,13 +26,13 @@ const seenFrom = (start: number) => (Math.floor(start * FPS + 1e-6) + 1) / FPS;
 /** Softly, with more glass in it, or with clearer clunks. */
 export type LampsSound = "soft" | "clear";
 export const LAMPS_SOUND: LampsSound = "soft";
-/** Against a voice, in dB: the nearest lamp's clunk, how much less each one
- *  farther off has, and the hum of each. */
+/** Against a voice, in dB: each lamp's contact, from the nearest on, and the
+ *  hum of each. (The softer ones farther off would be lost under the hums.) */
 const HOW_LOUD: Readonly<
-  Record<LampsSound, { clunk: number; farther: number; hum: number }>
+  Record<LampsSound, { contacts: readonly number[]; hum: number }>
 > = {
-  soft: { clunk: -12, farther: 1.5, hum: -22 },
-  clear: { clunk: -6.5, farther: 1.5, hum: -21 },
+  soft: { contacts: [-9, -10.5, -11, -12.5], hum: -22 },
+  clear: { contacts: [-6.5, -8, -9.5, -11], hum: -21 },
 };
 export const wakes = (name: string, how: LampsSound) =>
   `a lamp wakes, ${name}: ${how === "soft" ? "a tink of glass" : "a clunk"} and a short buzz`;
@@ -40,11 +40,11 @@ export const stays = (name: string) => `its hum stays, ${name}`;
 
 /** Their sounds, until shot 63 freezes at `until`. */
 export function lampsSounds(until: number): readonly Sound[] {
-  const { clunk, farther, hum } = HOW_LOUD[LAMPS_SOUND];
+  const { contacts, hum } = HOW_LOUD[LAMPS_SOUND];
   return LAMPS_BACK.names.flatMap((name, i): Sound[] => {
     const at = seenFrom(LAMPS_START[i]);
     return [
-      [wakes(name, LAMPS_SOUND), at, at + LAMPS_BACK.over, clunk - farther * i],
+      [wakes(name, LAMPS_SOUND), at, at + LAMPS_BACK.over, contacts[i]],
       [stays(name), at, until, hum],
     ];
   });

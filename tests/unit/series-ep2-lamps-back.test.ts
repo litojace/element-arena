@@ -38,6 +38,15 @@ describe("the lamps that come back", () => {
     const eye = within.find(({ kind }) => kind === "eye-opens")!;
     expect(eye.at).toBeGreaterThan(wake.at(-1)!.at + 0.2);
   });
+  it("have nothing low in the first, which could be taken for a knock", () => {
+    const { nth, at } = wake[0];
+    for (const kind of ["lamp-tinks", "lamp-clunks", "lamp-stays"]) {
+      const one = makeSound({ kind, nth, at, for: 2 });
+      expect(power(between(one, 20, 200)) / power(one), kind).toBeLessThan(
+        0.02,
+      );
+    }
+  });
   it("each have a voice of their own that a phone plays", () => {
     for (const kind of ["lamp-tinks", "lamp-clunks"]) {
       const all = wake.map(({ nth }) => makeSound({ kind, nth, at: 0 }));
