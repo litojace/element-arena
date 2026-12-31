@@ -1,0 +1,333 @@
+diff --git a/scripts/instagram/launch-reel/README.md b/scripts/instagram/launch-reel/README.md
+index 970e65a77..5f1479a19 100644
+--- a/scripts/instagram/launch-reel/README.md
++++ b/scripts/instagram/launch-reel/README.md
+@@ -55,3 +55,18 @@ the cropped picture, the camera steered. On the cards, what the test account
+ owns and has chosen is hidden.
+ 
+ No Apple logo, badge or device picture: the words "App Store" only.
++
++## TikTok's cut
++
++`editions.ts` holds the Reel's two cuts, made from the same film and sound:
++the App Store's news (the default) and one for TikTok that is no
++advertisement (owner, 31 Dec): "Cute creatures. Zero chill." over the
++opening with the small logo beside it, "1v1. No mercy." over the duel, and
++the logo alone at the end.
++
++```bash
++REEL_EDITION=tiktok npx tsx scripts/instagram/launch-reel/edit.ts
++```
++
++writes `launch-reel/launch-reel-tiktok-a.mp4`; the other cut's files stay as
++they are. Its cover is frame 17 of the film (0:00.57).
+diff --git a/scripts/instagram/launch-reel/draw.ts b/scripts/instagram/launch-reel/draw.ts
+index 74a725a2b..12a7facc8 100644
+--- a/scripts/instagram/launch-reel/draw.ts
++++ b/scripts/instagram/launch-reel/draw.ts
+@@ -1,5 +1,5 @@
+ /**
+- * Draws the launch Reel's words (words.ts) to OUT/words/: each shot's band
++ * Draws the launch Reel's words (words.ts) to its edition's folder: each shot's band
+  * and line as PNGs, and the end card as a film whose rays turn slowly.
+  * Nothing is written unless every number is the game's, every word sits in
+  * the safe zone and no letter falls back to another font. Run by edit.ts.
+@@ -9,12 +9,20 @@ import { mkdirSync } from "node:fs";
+ import { Clip } from "../../app-store/preview/film";
+ import { COVER } from "../../tiktok/safe-zone";
+ import { showChecked } from "../reel-page";
+-import { FPS, OUT, SHOTS } from "./plan";
++import { EDITION } from "./editions";
++import { FPS, SHOTS } from "./plan";
+ import { secondsOf } from "./timing";
+-import { bandPage, endPage, linePage } from "./words";
++import {
++  LOGO_LARGE,
++  LOGO_PICTURE,
++  bandPage,
++  endPage,
++  linePage,
++  logoLargePage,
++} from "./words";
+ import { assertWordsTrue } from "./words-check";
+ 
+-export const WORDS = `${OUT}/words`;
++const { words: WORDS } = EDITION;
+ /** How far the end card's rays turn, in degrees a second. */
+ const TURN = 2.5;
+ 
+@@ -25,6 +33,10 @@ export async function drawWords() {
+     process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+   );
+   try {
++    const large = await browser.newPage({ viewport: LOGO_LARGE });
++    await large.setContent(logoLargePage());
++    await large.screenshot({ path: LOGO_PICTURE, omitBackground: true });
++    await large.close();
+     const page = await browser.newPage({ viewport: COVER });
+     for (const { shot } of SHOTS) {
+       if (shot === "end") continue;
+@@ -33,11 +45,11 @@ export async function drawWords() {
+         ["line", linePage(shot)],
+       ]) {
+         const file = `${WORDS}/${kind}-${shot}`;
+-        await showChecked(page, `${file}.html`, html);
++        await showChecked(page, `${file}.html`, html, EDITION.keep);
+         await page.screenshot({ path: `${file}.png`, omitBackground: true });
+       }
+     }
+-    await showChecked(page, `${WORDS}/end.html`, endPage());
++    await showChecked(page, `${WORDS}/end.html`, endPage(), EDITION.keep);
+     await page.screenshot({ path: `${WORDS}/end.png` });
+     if (process.env.STILL_WORDS) return;
+     const clip = new Clip(`${WORDS}/end.mp4`);
+diff --git a/scripts/instagram/launch-reel/edit.ts b/scripts/instagram/launch-reel/edit.ts
+index 77f9ef40b..884067aae 100644
+--- a/scripts/instagram/launch-reel/edit.ts
++++ b/scripts/instagram/launch-reel/edit.ts
+@@ -1,7 +1,7 @@
+ /**
+  * Cuts the launch Reel (README.md here): each filmed shot in its band,
+  * crossfaded, its line over it, the end card, then each version's sound
+- * (mix.ts) levelled and faded out. Writes OUT/launch-reel-<version>.mp4, one
++ * (mix.ts) levelled and faded out. Writes the edition's videos (editions.ts), one
+  * picture under each, and stops if one came out wrong.
+  *
+  *   PW_CHROMIUM=<chrome> npx tsx scripts/instagram/launch-reel/edit.ts
+@@ -13,13 +13,13 @@
+ import { existsSync } from "node:fs";
+ import { COVER } from "../../tiktok/safe-zone";
+ import { probe, run } from "../reel-page";
+-import { WORDS, drawWords } from "./draw";
+-import { VERSION_NAMES } from "./hits";
++import { drawWords } from "./draw";
++import { EDITION } from "./editions";
+ import { mix } from "./mix";
+ import { FADE, FPS, OUT, PICTURE } from "./plan";
+ import { CUTS, TOTAL, TOTAL_FRAMES } from "./timing";
+ 
+-const SILENT_FILM = `${OUT}/picture.mp4`;
++const { picture: SILENT_FILM, words: WORDS } = EDITION;
+ /** The sound's end, and its level: Instagram's usual, peaks kept clear. */
+ const SOUND = { fade: 2, lufs: -14, peak: -1.5 };
+ /** A line leaves before its shot does, and the next comes in after it. */
+@@ -167,8 +167,8 @@ for (const c of CUTS)
+   console.log(
+     `  ${(c.start / FPS).toFixed(2)} to ${((c.start + c.frames) / FPS).toFixed(2)} s  ${c.shot}`,
+   );
+-for (const version of VERSION_NAMES) {
+-  const video = `${OUT}/launch-reel-${version}.mp4`;
++for (const version of EDITION.versions) {
++  const video = `${EDITION.video}-${version}.mp4`;
+   addSound(mix(version), video);
+   check(video);
+ }
+diff --git a/scripts/instagram/launch-reel/editions.ts b/scripts/instagram/launch-reel/editions.ts
+new file mode 100644
+index 000000000..131ee15cf
+--- /dev/null
++++ b/scripts/instagram/launch-reel/editions.ts
+@@ -0,0 +1,67 @@
++/**
++ * The launch Reel's two cuts (README.md here), from the same film and sound:
++ * the store's news for Instagram, and one that is no advertisement for
++ * TikTok (owner, 31 Dec), which opens on the fight and ends on the logo.
++ *
++ *   REEL_EDITION=tiktok npx tsx scripts/instagram/launch-reel/edit.ts
++ */
++import { KEEP as TIKTOK } from "../../tiktok/safe-zone";
++import { KEEP as INSTAGRAM } from "../reel-page";
++import type { Version } from "./hits";
++import { OUT } from "./plan";
++
++type Edition = {
++  /** The opening's sign: a small line over a big one. */
++  hook: { text: string; big: string };
++  duel: string;
++  /** The game's logo, small, beside the opening's sign. */
++  logoInOpening: boolean;
++  /** Under the end card's logo: the store's news, or nothing. */
++  endsOnNews: boolean;
++  /** Where its words may go. */
++  keep: typeof INSTAGRAM;
++  /** The mixes made (hits.ts). */
++  versions: Version[];
++  /** Where its words and silent film are kept, and its videos' name. */
++  words: string;
++  picture: string;
++  video: string;
++};
++
++const EDITIONS = {
++  store: {
++    hook: { text: "Out now on the", big: "App Store" },
++    duel: "1v1. Zero chill.",
++    logoInOpening: false,
++    endsOnNews: true,
++    keep: INSTAGRAM,
++    versions: ["a", "b"],
++    words: `${OUT}/words`,
++    picture: `${OUT}/picture.mp4`,
++    video: `${OUT}/launch-reel`,
++  },
++  tiktok: {
++    hook: { text: "Cute creatures.", big: "Zero chill." },
++    duel: "1v1. No mercy.",
++    logoInOpening: true,
++    endsOnNews: false,
++    // Inside both apps' own buttons and bars.
++    keep: {
++      left: Math.max(TIKTOK.left, INSTAGRAM.left),
++      top: TIKTOK.top,
++      right: Math.min(TIKTOK.right, INSTAGRAM.right),
++      bottom: Math.min(TIKTOK.bottom, INSTAGRAM.bottom),
++    },
++    versions: ["a"],
++    words: `${OUT}/words-tiktok`,
++    picture: `${OUT}/picture-tiktok.mp4`,
++    video: `${OUT}/launch-reel-tiktok`,
++  },
++} satisfies Record<string, Edition>;
++
++const asked = process.env.REEL_EDITION ?? "store";
++if (!(asked in EDITIONS))
++  throw new Error(
++    `launch-reel: no edition "${asked}" (REEL_EDITION is one of ${Object.keys(EDITIONS).join(", ")})`,
++  );
++export const EDITION: Edition = EDITIONS[asked as keyof typeof EDITIONS];
+diff --git a/scripts/instagram/launch-reel/hits.ts b/scripts/instagram/launch-reel/hits.ts
+index 4f4e8f95d..d69483bae 100644
+--- a/scripts/instagram/launch-reel/hits.ts
++++ b/scripts/instagram/launch-reel/hits.ts
+@@ -101,4 +101,3 @@ export const VERSIONS = {
+   b: [FULL_MOON, LOGO],
+ } satisfies Record<string, Hit[]>;
+ export type Version = keyof typeof VERSIONS;
+-export const VERSION_NAMES = Object.keys(VERSIONS) as Version[];
+diff --git a/scripts/instagram/launch-reel/words.ts b/scripts/instagram/launch-reel/words.ts
+index 0ed9e41dd..47bbd0040 100644
+--- a/scripts/instagram/launch-reel/words.ts
++++ b/scripts/instagram/launch-reel/words.ts
+@@ -6,10 +6,12 @@
+  * colour deepened with ink under Poster's halftone.
+  */
+ import { readFileSync } from "node:fs";
++import path from "node:path";
+ import { FONT_FACES } from "../../app-store/fonts";
+ import { COVER } from "../../tiktok/safe-zone";
+ import { token } from "../../tiktok/tokens";
+ import { KEEP } from "../reel-page";
++import { EDITION } from "./editions";
+ import { PICTURE, type ShotName } from "./plan";
+ 
+ export const INK = token("--ink");
+@@ -20,6 +22,20 @@ const WORDMARK = readFileSync("scripts/app-store/wordmark.svg", "utf8").replace(
+   '<svg width="100%" height="100%" ',
+ );
+ 
++/** The game's logo as players know it, stars and all: a drawing 552 x 362.6. */
++const LOGO_SHAPE = 362.6 / 552;
++/**
++ * The logo drawn far larger than it is shown (draw.ts photographs it into
++ * LOGO_PICTURE). Shown straight from the drawing, the hair's breadth of cream
++ * between its T and U breaks into a row of dots.
++ */
++export const LOGO_LARGE = { width: 2480, height: Math.ceil(2480 * LOGO_SHAPE) };
++export const LOGO_PICTURE = path.resolve(EDITION.words, "logo.png");
++export const logoLargePage = () =>
++  `<!doctype html><style>body { margin: 0 } svg { display: block; width: ${LOGO_LARGE.width}px; height: ${LOGO_LARGE.height}px }</style>${readFileSync("apps/client/public/assets/wordmark.svg", "utf8")}`;
++const logo = (width: number) =>
++  `<img src="file://${LOGO_PICTURE}" style="display:block;width:${width}px;height:${width * LOGO_SHAPE}px">`;
++
+ /** The nine elements, as the game's --el-* tokens. */
+ const ELEMENTS = [
+   "fire",
+@@ -42,8 +58,8 @@ type Line = {
+   band: string;
+ };
+ 
+-/** The Reel's news, on the first shot and the end card alike. */
+-const NEWS = { text: "Out now on the", big: "App Store" };
++/** The opening's words; the store's cut says them on the end card too. */
++const NEWS = EDITION.hook;
+ 
+ /** What each shot says. Its numbers are checked against the game's (words-check.ts). */
+ export const LINES: Record<Exclude<ShotName, "end">, Line> = {
+@@ -53,7 +69,7 @@ export const LINES: Record<Exclude<ShotName, "end">, Line> = {
+     band: token("--mode-teams"),
+   },
+   duel: {
+-    text: "1v1. Zero chill.",
++    text: EDITION.duel,
+     edge: [token("--mode-duel")],
+     band: token("--mode-duel"),
+   },
+@@ -135,6 +151,12 @@ const newsWords = (big: number) =>
+     <div style="font-size:${big}px;line-height:1.14">${NEWS.big}</div>
+   </div>`;
+ 
++/** The logo beside the opening's sign, in the band above the picture. */
++const openingLogo = () => {
++  const width = 214;
++  return `<div data-keep="logo" style="position:absolute;left:${EDITION.keep.right - width}px;top:${EDITION.keep.top + 2}px;filter:drop-shadow(5px 6px 0 ${INK}99)">${logo(width)}</div>`;
++};
++
+ /** A shot's line on its plate, sitting on the picture's top edge. */
+ export function linePage(shot: Exclude<ShotName, "end">) {
+   const { text, big, edge } = LINES[shot];
+@@ -145,14 +167,29 @@ export function linePage(shot: Exclude<ShotName, "end">) {
+   return shell(
+     `<div style="position:absolute;left:${KEEP.left + 6}px;${big ? `top:${KEEP.top + 18}px` : `bottom:${COVER.height - PICTURE.y - 42}px`};transform:rotate(-1.6deg);transform-origin:left center" data-keep="line">
+        <div class="plate"><i style="background:${edgeFill(edge)}"></i>${words}</div>
+-     </div>`,
++     </div>${shot === "hook" && EDITION.logoInOpening ? openingLogo() : ""}`,
+   );
+ }
+ 
++/** What stands on the end card: the logo alone, or over the store's news. */
++function endWords(heart: number) {
++  if (!EDITION.endsOnNews) {
++    const width = 620;
++    const height = width * LOGO_SHAPE;
++    return `<div id="mark" data-keep="logo" style="position:absolute;left:${(COVER.width - width) / 2}px;top:${heart - height / 2}px;filter:drop-shadow(10px 12px 0 ${INK}99)">${logo(width)}</div>`;
++  }
++  const mark = 470;
++  return `<div style="position:absolute;left:0;right:0;top:${heart - mark / 2 - 60}px;display:flex;flex-direction:column;align-items:center">
++       <div id="mark" data-keep="wordmark" style="height:${mark}px;width:${(mark * 640) / 380}px;filter:drop-shadow(10px 12px 0 ${INK}99)">${WORDMARK}</div>
++       <div data-keep="out" class="plate" style="margin-top:56px;transform:rotate(-1.6deg)">${newsWords(150)}</div>
++       <div data-keep="free" class="words" style="margin-top:58px;font-size:84px;line-height:1.2;color:${PAPER};-webkit-text-stroke:6px ${INK};paint-order:stroke fill;text-shadow:4px 6px 0 ${INK}8c">${END.free}</div>
++       <div data-keep="iap" style="margin-top:22px;font:600 34px/1.3 Archivo;letter-spacing:.02em;color:${PAPER};text-shadow:0 2px 4px ${INK}cc">${END.small}</div>
++     </div>`;
++}
++
+ /**
+- * The end card: the wordmark on rays in Pyranda's element (the fire fox
+- * leads the raid shot, as the preview), then the Reel's news. The edit turns
+- * `#rays` slowly (edit.ts).
++ * The end card: the logo on rays in Pyranda's element (the fire fox leads
++ * the raid shot, as the preview). The edit turns `#rays` slowly (edit.ts).
+  */
+ export function endPage() {
+   const rays = Array.from(
+@@ -160,18 +197,13 @@ export function endPage() {
+     (_, i) =>
+       `${i % 2 ? "transparent" : `${PAPER}1f`} ${(i * 360) / 16}deg ${((i + 1) * 360) / 16}deg`,
+   ).join(", ");
+-  const heart = 700;
+-  const mark = 470;
++  // The rays' middle; the logo alone sits lower, in the middle of what is seen.
++  const heart = EDITION.endsOnNews ? 700 : 850;
+   return shell(
+     `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% ${heart}px, ${deep(FIRE, 62)} 0, ${deep(FIRE, 30)} 1100px)"></div>
+      <div id="rays" style="position:absolute;left:${540 - 1500}px;top:${heart - 1500}px;width:3000px;height:3000px;background:conic-gradient(${rays})"></div>
+      <div style="position:absolute;inset:0;background:${HALFTONE};opacity:.6"></div>
+-     <div style="position:absolute;left:0;right:0;top:${heart - mark / 2 - 60}px;display:flex;flex-direction:column;align-items:center">
+-       <div id="mark" data-keep="wordmark" style="height:${mark}px;width:${(mark * 640) / 380}px;filter:drop-shadow(10px 12px 0 ${INK}99)">${WORDMARK}</div>
+-       <div data-keep="out" class="plate" style="margin-top:56px;transform:rotate(-1.6deg)">${newsWords(150)}</div>
+-       <div data-keep="free" class="words" style="margin-top:58px;font-size:84px;line-height:1.2;color:${PAPER};-webkit-text-stroke:6px ${INK};paint-order:stroke fill;text-shadow:4px 6px 0 ${INK}8c">${END.free}</div>
+-       <div data-keep="iap" style="margin-top:22px;font:600 34px/1.3 Archivo;letter-spacing:.02em;color:${PAPER};text-shadow:0 2px 4px ${INK}cc">${END.small}</div>
+-     </div>`,
++     ${endWords(heart)}`,
+     INK,
+   );
+ }
