@@ -87,18 +87,21 @@
      the page, which never scrolls sideways. */
   padding-right: 10px;
 }
+/* A boss's page: a long name (or long tab words, as in Vietnamese at 1024 px)
+   moves the tabs off the middle by what it needs, never under them. */
+@media (min-width: 901px) {
+  :root[data-ui="poster"] .raid-screen .rh-room > .rs-head {
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+    /* The tabs lean 5 px into it. */
+    column-gap: 20px;
+  }
+}
 :root[data-ui="poster"] .rs-lead {
   grid-column: 1;
   grid-row: 1;
   display: flex;
   align-items: center;
   gap: 14px;
-  min-width: 0;
-}
-:root[data-ui="poster"] .rs-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
   min-width: 0;
 }
 :root[data-ui="poster"] .rs-back {
@@ -122,8 +125,6 @@
   outline-offset: 2px;
 }
 :root[data-ui="poster"] .rs-title {
-  /* The kicker stands on the title's baseline; marks over the capitals
-     (Vietnamese) keep room above (vietnamese.css). */
   min-width: 0;
 }
 /* The list's totals (bosses, rewards, clears) beside the title, where a

@@ -12,7 +12,12 @@
 import { lowGraphics } from "../../../graphics-quality";
 import { reducedMotion } from "../../../reduced-motion";
 import { stopId, type TrailStop } from "../world-model";
-import { playArrival, stageBefore, type ArrivalScene } from "./trail-arrival";
+import {
+  arrivalStart,
+  playArrival,
+  stageBefore,
+  type ArrivalScene,
+} from "./trail-arrival";
 import {
   centredOffset,
   fitTrailHeight,
@@ -20,15 +25,24 @@ import {
   TRAIL_SHOWN,
 } from "./trail-layout";
 import { trailPan, type TrailPan } from "./trail-pan";
-import { loadTrailPictures } from "./trail-pictures";
+import { loadTrailPictures, trailPicturesReady } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
-import { layoutOf, TRAIL_RATES } from "./trail-view";
+import { hasTurned } from "./trail-turns";
+import { coverWithBefore } from "./trail-turning";
+import { TRAIL_RATES } from "./trail-view";
+import { wayLayout } from "./trail-way";
+
+/** Coming down on the trail (world-flight.ts), the view glides on to its stop
+ *  from this much of a screen off, in this long. */
+const APPROACH = { share: 0.3, ms: 1100 };
 
 export interface TrailMount {
   readonly chapter: string;
   readonly root: HTMLElement;
   /** Mark another stop picked, without redrawing the trail. */
   pick(id: string): void;
+  /** Resolves once its painting shows. */
+  readonly drawn: Promise<void>;
   /** Resolves once the news (if any) has played (tests). */
   readonly settled: Promise<void>;
   destroy(): void;
@@ -44,9 +58,12 @@ export function mountTrail(
     /** How much of the view's right side the card covers (read on a
      *  resize only, never in a frame). */
     cover?: () => number;
+    /** The player is still on the way here, through the clouds: resolves once
+     *  they part. The news waits for it. */
+    arrive?: Promise<void>;
   },
 ): TrailMount {
-  const layout = layoutOf(o.stops);
+  const layout = wayLayout(o.stops, o.chapter);
   const ids = o.stops.map(stopId);
   const still = () => reducedMotion();
   root.classList.toggle("is-still", still() || lowGraphics());
@@ -58,11 +75,21 @@ export function mountTrail(
   let edges = "";
 
   const now = trailNow(o.stops, o.token);
-  const news = still() ? null : trailNews(readSeen(o.chapter), now);
+  const seen = readSeen(o.chapter);
+  const news = still() ? null : trailNews(seen, now, ids);
   writeSeen(o.chapter, now);
   const tokenTo = o.token ? o.stops.indexOf(o.token) : -1;
 
-  const pictures = loadTrailPictures(o.chapter);
+  const turned = hasTurned(o.chapter, now.stars);
+  // Won since the last look: the place turns while the player watches.
+  const turning = !!news && turned && !hasTurned(o.chapter, seen!.stars);
+  const before = turning ? coverWithBefore(root, o.chapter) : null;
+  const pictures = Promise.all([
+    trailPicturesReady(root, o.chapter, turned),
+    turning && loadTrailPictures(o.chapter, false),
+  ]);
+  let draw!: () => void;
+  const drawn = new Promise<void>((r) => (draw = r));
   let settle!: () => void;
   const settled = new Promise<void>((r) => (settle = r)).then(() => {
     root.dataset.settled = "";
@@ -88,26 +115,37 @@ export function mountTrail(
         markUnder(pan.offset);
         if (measured) return;
         measured = true;
-        const at = Math.max(0, ids.indexOf(o.picked ?? ""));
-        pan.jump(
-          centredOffset(
-            layout.spots[at]?.[0] ?? 0,
-            h,
-            pan.viewW,
-            layout.width,
-            pan.fullW,
-          ),
+        const at = scene
+          ? arrivalStart(scene)
+          : Math.max(0, ids.indexOf(o.picked ?? ""));
+        const opensAt = centredOffset(
+          layout.spots[at]?.[0] ?? 0,
+          h,
+          pan.viewW,
+          layout.width,
+          pan.fullW,
         );
+        pan.jump(o.arrive && !still() ? approachFrom(opensAt) : opensAt);
         // The painting shows once decoded (never ink before it), then the
         // news plays.
-        void pictures.then(() => {
+        void pictures.then(async () => {
           root.classList.remove("is-loading");
+          draw();
+          if (o.arrive) {
+            void pan.glide(opensAt, APPROACH.ms);
+            await o.arrive;
+          }
           if (scene) void playArrival(scene).finally(settle);
           else settle();
         });
       },
     },
   );
+  /** From further back along the road, or from ahead where it starts. */
+  function approachFrom(offset: number) {
+    const run = APPROACH.share * pan.viewW;
+    return offset + run <= 0 ? offset + run : offset - run;
+  }
   /**
    * How far each stop's box (disc and stars) reaches below its spot, in
    * pixels at the current size: from layout boxes, not the screen, since
@@ -170,8 +208,25 @@ export function mountTrail(
     root.classList.toggle("can-right", next.includes("r"));
   };
 
+  /** The stop picked now, read when asked: the player may pick another. */
+  const picked = () =>
+    ids.indexOf(
+      root
+        .querySelector("[data-wm-stop].is-picked")
+        ?.getAttribute("data-wm-stop") ?? "",
+    );
   const scene: ArrivalScene | null = news
-    ? { root, layout, ids, news, tokenTo, pan, height: () => height }
+    ? {
+        root,
+        layout,
+        ids,
+        news,
+        tokenTo,
+        picked,
+        pan,
+        height: () => height,
+        turn: before?.fade,
+      }
     : null;
   if (scene) stageBefore(scene);
 
@@ -200,6 +255,7 @@ export function mountTrail(
   return {
     chapter: o.chapter,
     root,
+    drawn,
     settled,
     pick(id) {
       for (const el of Array.from(

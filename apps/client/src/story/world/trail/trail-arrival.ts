@@ -1,8 +1,10 @@
 /**
  * What changed since the player last looked at a chapter's trail, played
- * once (owner, 21 Dec): the stars just won fill in, the road draws itself
+ * once (owner, 21 Dec): the stars just won fill in, the place turns if one
+ * of them turns it (its lanterns catch), the road draws itself
  * on to the newly opened stop, the champion's token hops along it and the
- * new stop pops in, the view gliding along. Everything fades and scales
+ * new stop pops in, the view gliding along, then on to the stop whose card
+ * is shown if the token went elsewhere. Everything fades and scales
  * in, nothing blinks (CLAUDE.md, "Effects fade in and out"). With Reduce
  * motion the trail simply shows as it is (trail-mount.ts never calls this).
  *
@@ -22,9 +24,13 @@ export interface ArrivalScene {
   news: TrailNews;
   /** Where the token goes (its stop's index), -1 if nowhere. */
   tokenTo: number;
+  /** The stop whose card is shown now (its index), -1 if none. */
+  picked: () => number;
   pan: TrailPan;
   /** The trail's measured height in pixels. */
   height: () => number;
+  /** The place turns, once the stars that turn it are in (trail-turning.ts). */
+  turn?: () => Promise<void>;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -147,10 +153,16 @@ async function hop(s: ArrivalScene, i: number, ms: number) {
   setSpot(el, bend[3]);
 }
 
+/** The stop the news starts at (its index): where the view opens. */
+export function arrivalStart(s: ArrivalScene) {
+  const from = tokenFrom(s);
+  return from >= 0 ? from : Math.max(0, s.news.from);
+}
+
 /** Play the news. Resolves when it is over. */
 export async function playArrival(s: ArrivalScene) {
   const from = tokenFrom(s);
-  const start = from >= 0 ? from : Math.max(0, s.news.from);
+  const start = arrivalStart(s);
   s.pan.jump(
     centredOffset(
       s.layout.spots[start][0],
@@ -177,6 +189,7 @@ export async function playArrival(s: ArrivalScene) {
     }, k * 240);
   });
   if (stars.length) await wait(stars.length * 240 + 420);
+  await s.turn?.();
 
   const t = token(s);
   const forward = from >= 0 && s.tokenTo > from;
@@ -215,4 +228,9 @@ export async function playArrival(s: ArrivalScene) {
     );
     await centreOn(s, s.tokenTo, 420);
   }
+  // The card may show another stop than the token's: a side stage's, which
+  // the token passes by. The view ends where the card is.
+  const at = t && s.tokenTo >= 0 && !forward ? s.tokenTo : last;
+  const shown = s.picked();
+  if (shown >= 0 && shown !== at) await centreOn(s, shown, 620);
 }

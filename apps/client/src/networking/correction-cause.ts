@@ -1,5 +1,5 @@
 import type { Fighter, GameEvent } from "../../../../packages/shared/src/index";
-import { abilityMoves } from "./expected-push";
+import { abilityMoves } from "./abilities";
 
 /**
  * Why a snapshot moved your predicted fighter (a correction). The phone

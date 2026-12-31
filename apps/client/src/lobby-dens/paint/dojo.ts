@@ -7,6 +7,8 @@
  * and the drifting petals stay drawn over it.
  */
 import { DOJO_BIRD, DOJO_BIRD_AT, DOJO_PETAL, DOJO_VIEW } from "../dens/dojo";
+import { ceilingRect } from "../ceilings/geometry";
+import { dojoCeiling } from "../ceilings/dojo";
 import type { DenPaint } from "../paint-kit";
 import {
   blob,
@@ -175,6 +177,7 @@ function petal(pale: boolean) {
 }
 
 const DOJO: DenPaint = {
+  ceiling: { ...ceilingRect("dojo"), dense: 1.25, paint: dojoCeiling },
   view: { ...DOJO_VIEW, dense: 2, paint: view },
   bird: {
     ...DOJO_BIRD,

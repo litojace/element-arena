@@ -22,6 +22,10 @@ export interface PreviewPerfStats {
   stepMs: number;
   stepMaxMs: number;
   late: number;
+  /** 95 of 100 took no longer: our code a drawn frame, and the gap from
+   *  one of the browser's frames to the next. */
+  stepP95Ms: number;
+  gapP95Ms: number;
 }
 
 export class PreviewPerf {
@@ -50,6 +54,12 @@ export class PreviewPerf {
       const sorted = values.slice().sort((a, b) => a - b);
       return sorted[sorted.length >> 1];
     };
+    const p95 = (values: number[]) =>
+      +(
+        values.slice().sort((a, b) => a - b)[
+          Math.floor(values.length * 0.95)
+        ] ?? 0
+      ).toFixed(1);
     const gaps = (times: number[]) =>
       times.slice(1).map((t, i) => t - times[i]);
     const refresh = median(gaps(this.frames).filter((g) => g > 0 && g < 100));
@@ -71,6 +81,8 @@ export class PreviewPerf {
             drawnGaps.filter((g) => g > usual * 1.5).length / drawnGaps.length
           ).toFixed(2)
         : 0,
+      stepP95Ms: p95(steps),
+      gapP95Ms: p95(gaps(this.frames)),
     };
   }
 }

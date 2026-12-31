@@ -2,8 +2,8 @@
  * Cragmuff's attack effects in battle (the "grumblecrag" raid; first made
  * for the stone golem's vector demo, 9 Nov): dust, flying rocks, cracks, shock
  * rings, debris, embers, lava geysers and the shared meteor, growing hotter
- * with each phase. They replace the shared boss cast effect (rings, ribbons
- * and the spell flipbook) for this boss only.
+ * with each phase. They replace the shared boss cast effect (rings and
+ * ribbons) for this boss only.
  *
  * The server's warnings stay exactly as drawn by raid-ui.ts (the damage
  * footprint, readable without colour); these are presentation only. Shock
@@ -456,7 +456,7 @@ function crackRace(
     fx.essential(() => glow(tip.x, tip.y, 20, AMBER.mid, 0.75 * fade, true));
 }
 /** Does the line from (x0, y0) to (x1, y1) meet a standing pillar's footprint? Where it first does. */
-function pillarStop(
+export function pillarStop(
   r: NonNullable<Snapshot["raid"]>,
   x0: number,
   y0: number,
@@ -571,7 +571,7 @@ function volleyFlight(
 function meteorFall(
   fx: Fx,
   glow: Glow,
-  w: RaidWarning,
+  w: Pick<RaidWarning, "id" | "x" | "y" | "at">,
   now: number,
   pal: Palette,
 ) {
@@ -613,6 +613,26 @@ function meteorFall(
     );
   }
 }
+/**
+ * The shared meteor outside its raid (the finale's Octave): falling until
+ * `at`, then its landing, `reach` wide.
+ */
+export function sharedMeteor(
+  fx: Fx,
+  mark: { id: number; x: number; y: number; at: number; reach: number },
+  now: number,
+  low: boolean,
+) {
+  const glow: Glow = (...light) => fx.glow(...light);
+  const pal = palette(1);
+  if (now < mark.at) return meteorFall(fx, glow, mark, now, pal);
+  const age = now - mark.at;
+  if (age >= LIFE.share!) return;
+  const { x, y, reach } = mark,
+    seed = mark.id * 13;
+  impact(fx, glow, x, y, reach, 1.4, age, seed, pal, low);
+  shards(fx, glow, x, y, age, seed, low ? 4 : 8, 1.2);
+}
 /** Rocks dropping from the cave roof onto a debris mark: a growing shadow, then the fall. */
 function debrisFall(
   fx: Fx,
@@ -641,8 +661,16 @@ function debrisFall(
       pal,
     );
 }
-/** Chapter 3's closing ring: amber crystal clusters standing on the ring. */
-function closingSpikes(fx: Fx, glow: Glow, radius: number, low: boolean) {
+/**
+ * Chapter 3's closing ring: amber crystal clusters standing on the ring, under
+ * the boss where they stand further up the floor than its feet.
+ */
+export function closingSpikes(
+  fx: Fx,
+  boss: Fighter,
+  radius: number,
+  low: boolean,
+) {
   const n = low ? 6 : 12;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + 0.31,
@@ -650,13 +678,14 @@ function closingSpikes(fx: Fx, glow: Glow, radius: number, low: boolean) {
       y = 450 + Math.sin(a) * (radius + 8);
     if (x < 40 || x > 1560 || y < 50 || y > 880) continue;
     cragmuffFx.ring++;
+    const layer = y < boss.y + GRUMBLE_FEET ? fx.floorSolid : fx.solid;
     for (const [ox, f, lean] of [
       [-9, 0.7, -0.35],
       [0, 1, 0.05],
       [9, 0.6, 0.4],
     ] as const)
       crystal(
-        fx.solid,
+        layer,
         x + ox,
         y,
         Math.sin(lean),
@@ -740,7 +769,7 @@ export function drawGrumbleAttacks(
       else magmaSeam(fx, glow, w, u, low);
     }
   }
-  if (r.closingRadius) closingSpikes(fx, glow, r.closingRadius, low);
+  if (r.closingRadius) closingSpikes(fx, boss, r.closingRadius, low);
   // The hits, each kept for as long as its effect lasts. Their clock stops
   // while the game is paused, so a paused frame stays as it was.
   let mine = hits.get(fx);

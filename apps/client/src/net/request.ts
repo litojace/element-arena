@@ -1,5 +1,6 @@
 import { type Reply } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
+import { accountsUI } from "../app/app-state";
 import { toast } from "../app/toast";
 import type { RequestDeps as Deps } from "../main";
 
@@ -16,12 +17,37 @@ export function bindRequest(deps: Deps) {
   ({ socket } = deps);
 }
 
+/**
+ * Where others see you next, or a match begins: a skin tapped just before is
+ * saved first (accounts.ts wardrobe), so it is the one they see.
+ */
+const SHOWS_YOU = new Set([
+  "create",
+  "join",
+  "quick-join",
+  "bot-match",
+  "practice",
+  "story-stage",
+  "ready",
+  "instructions-ready",
+  "party-ready",
+  "rematch",
+]);
+
 /** Ask the server; `quiet`: a background read that never shows a toast. */
 export function request(
   event: string,
   data: unknown = {},
   quiet = false,
 ): Promise<Reply> {
+  const settling = SHOWS_YOU.has(event)
+    ? accountsUI?.wardrobe.settle()
+    : undefined;
+  return settling
+    ? settling.then(() => send(event, data, quiet))
+    : send(event, data, quiet);
+}
+function send(event: string, data: unknown, quiet: boolean): Promise<Reply> {
   if (!socket.connected) return Promise.resolve({ ok: false });
   const connectionId = socket.id;
   return new Promise((resolve) =>

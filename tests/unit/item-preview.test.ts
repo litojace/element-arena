@@ -266,17 +266,25 @@ describe("Ranks, Spire floors and Roster looks open the preview too", () => {
     const { rosterLookPreview } =
       await import("../../apps/client/src/screens/roster-view");
     const { CHAMPION_SKINS } = await import("../../packages/shared/src/shop");
+    const { SHOP_PRICES, SHOP_PRICES_1X } =
+      await import("../../packages/shared/src/shop-prices");
     const skin = CHAMPION_SKINS.find(
       (s) => s.champion === "voltkit" && s.rarity !== "mythical",
     )!;
     const mythic = CHAMPION_SKINS.find(
       (s) => s.champion === "voltkit" && s.rarity === "mythical",
     );
-    const d = { owned: [skin.id], looks: {} };
+    const d = { owned: [skin.id], looks: {}, prices: SHOP_PRICES };
     const p = rosterLookPreview("voltkit", skin.id, d)!;
     expect(p.art).toEqual({ cosmetic: skin.id, champion: "voltkit" });
     expect(p.state?.key).toBe("owned");
-    expect(p.facts[1].text).toMatch(/In the Shop, for [\d,]+ coins/);
+    // The price is the one of the list the Shop is on.
+    for (const prices of [SHOP_PRICES_1X, SHOP_PRICES])
+      expect(
+        rosterLookPreview("voltkit", skin.id, { ...d, prices })!.facts[1].text,
+      ).toContain(
+        `In the Shop, for ${prices.skin[skin.rarity].toLocaleString("en-US")} coins`,
+      );
     if (mythic)
       expect(rosterLookPreview("voltkit", mythic.id, d)!.facts[1].text).toMatch(
         /Void Shards/,

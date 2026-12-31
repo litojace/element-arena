@@ -45,7 +45,7 @@ import {
   ASCENDANT_INKPURR as A,
   GLOOMSHADE as G,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   ascendantInkpurrPattern,
   handsTileDark,
   isAscendant,
@@ -147,6 +147,8 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
     protected inkLeaps = new Map<RaidWarning, Point>();
     /** When the last jump answer (a pulse ring) landed. */
     protected inkJumpAt = -Infinity;
+    /** Lanes drawn by copies: only the server knows whose a lane is. */
+    protected copyLanes = new WeakSet<RaidWarning>();
     /** Lunges that will turn into a pounce (by cast), and when. */
     protected inkFeints = new Map<
       number,
@@ -464,7 +466,7 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
         return;
       (r.decoys ?? [])
         .filter((d) => !lanes.some((u) => u.x === d.x && u.y === d.y))
-        .slice(0, A.copyLunges)
+        .slice(0, A.copyLunges[r.partySize > 1 ? 1 : 0])
         .forEach((from, k) => {
           const prey = [...alive].sort(
             (a, b) =>
@@ -473,19 +475,27 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
           )[0];
           const d = normalize(prey.x - from.x || 1, prey.y - from.y);
           const delay = G.lunge.delay + (k + 1) * G.lunge.copyGap;
-          Object.assign(
-            this.warn(
-              "lunge",
-              from.x,
-              from.y,
-              from.x + d.x * G.lunge.length,
-              from.y + d.y * G.lunge.length,
-              G.lunge.width,
-              delay,
-            ),
-            { targetId: prey.id, lockAt: this.time + delay - 0.65 },
+          const lane = this.warn(
+            "lunge",
+            from.x,
+            from.y,
+            from.x + d.x * G.lunge.length,
+            from.y + d.y * G.lunge.length,
+            G.lunge.width,
+            delay,
           );
+          Object.assign(lane, {
+            targetId: prey.id,
+            lockAt: this.time + delay - 0.65,
+          });
+          this.copyLanes.add(lane);
         });
+    }
+    /** A copy's lunge hurts less than the real one's, as its pounce does. */
+    protected override lungeDamage(lane: RaidWarning) {
+      return this.copyLanes.has(lane)
+        ? A.copyLungeDamage
+        : super.lungeDamage(lane);
     }
     /** Is this lunge a feint? A seeded roll per chapter (tests may force it). */
     protected inkFeintRoll() {
@@ -1103,6 +1113,19 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
         this.inkClear(all, x, y) &&
         (!night || inMoonPool(x, y, pools) || this.lit(x, y));
       if (safe(bot.x, bot.y)) {
+        // Out of its own reach it closes in, as far as the way stays clear.
+        const boss = this.boss(),
+          far = boss ? Math.hypot(boss.x - bot.x, boss.y - bot.y) : 0;
+        if (boss && far > this.kit(bot).basic.range * 0.8) {
+          const step = Math.min(CLOSING_LOOK, far) / far;
+          if (
+            safe(
+              bot.x + (boss.x - bot.x) * step,
+              bot.y + (boss.y - bot.y) * step,
+            )
+          )
+            return go(boss.x, boss.y, false);
+        }
         input.dx = input.dy = 0;
         return input;
       }
@@ -1131,6 +1154,9 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
   };
 }
 
+/** How far ahead a stand-in looks before it closes in on Inkpurr (px). */
+const CLOSING_LOOK = 45;
+
 export class AscendantInkpurrArena extends AscendantInkpurrRules(
   GloomshadeArena,
 ) {
@@ -1153,7 +1179,7 @@ export class AscendantInkpurrArena extends AscendantInkpurrRules(
     const boss = this.boss();
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetInkReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

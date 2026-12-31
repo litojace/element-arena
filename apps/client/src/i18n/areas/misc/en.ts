@@ -6,8 +6,9 @@
  * renderer-lifecycle.ts), room and party invitations (room-invites.ts),
  * the rank chip (rank-chip.ts), sharing a result (share-card.ts,
  * share-preview*.ts), the app's update notes (app-outdated.ts,
- * iphone-app-offer.ts), the Journey's level bar (adventure-ui.ts) and the
- * game's news (announcements.ts).
+ * iphone-app-offer.ts), the
+ * game's news (announcements.ts) and the cover that asks for landscape
+ * (app/rotate-gate-words.ts).
  * Keys start with "misc.". docs/localization.md: the voice of each language.
  */
 export const misc = {
@@ -132,7 +133,7 @@ export const misc = {
     "You're ranked: {rank}. The {tier} title is yours to keep.",
   "misc.rank.newTier": "New tier: {tier}! Its title and a shield are yours.",
   "misc.rank.newTierCoins":
-    "New tier: {tier}! Its title, {coins} coins and a shield are yours.",
+    "New tier: {tier}! Its title, [coins]{coins} coins[/coins] and a shield are yours.",
   "misc.rank.up": "Rank up! You're now {rank}.",
 
   // Sharing a match's result: the picture (drawn on a canvas, in capitals),
@@ -187,15 +188,6 @@ export const misc = {
   // Settings → App icon, when the phone says no (app-icon-setting.ts).
   "misc.appIcon.failed": "The app icon didn't change: {reason}.",
   "misc.appIcon.tryAgain": "try again",
-
-  // What a run's XP was made of, on a raid's result (adventure-ui.ts).
-  "misc.xp.aria": "Experience earned",
-  "misc.xp.run": "{n} from this run",
-  "misc.xp.firstWin": "{n} First Win bonus",
-  "misc.xp.missions": "{n} from daily missions",
-  "misc.xp.spark": "{n} Daily Spark bonus",
-  "misc.xp.levelUp": "LEVEL UP · {before} → {after}",
-
   // An admin's announcement banner (announcements.ts): its kind and its
   // button. The message itself is the admin's own words.
   "misc.news.event": "Event",
@@ -230,4 +222,10 @@ export const misc = {
   "misc.photo.big": "That photo is over 10 MB. Pick a smaller one.",
   "misc.photo.open": "That photo couldn't be opened. Try another one.",
   "misc.photo.small": "That photo couldn't be made small enough. Try another.",
+
+  // The cover over the game while a phone or tablet is held upright
+  // (app/rotate-gate-words.ts; the English is also in index.html).
+  "misc.rotate.title": "Turn your device sideways",
+  "misc.rotate.note": "TussleTails plays in landscape.",
+  "misc.rotate.turn": "Rotate for me",
 };

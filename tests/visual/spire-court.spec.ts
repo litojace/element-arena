@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { CLASSIC } from "./cast";
 import {
   createRoom,
   openHub,
@@ -129,7 +130,7 @@ async function court(page: Page) {
       number: named("spire-number").length,
       sky: named("spire-sky-").length,
       pillars: named("pillar-block").length,
-      surround: scene.raidWorld.filter((b: any) => b.visible).length,
+      surround: scene.raidWorld.bands.filter((b: any) => b.visible).length,
       view: {
         x: cam.worldView.x,
         y: cam.worldView.y,
@@ -1523,9 +1524,17 @@ for (const size of [
         expectEchoesRead(summary);
         // (The hero, a pale champion here, is about as light as the marble
         // on average: it reads by its outlines and its white ring, so only
-        // its share of clearly different pixels is held.)
-        for (const f of summary)
-          if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
+        // its share of clearly different pixels is held. The 2.0 Voltkit is
+        // one even gold, less cream and brown, and on floor 31 it reads by
+        // hue, gold on lavender. CI's three full runs of 29–30 Dec 2026:
+        // 0.539–0.559 of it by lightness (0.56–0.58 in the cloud container),
+        // 0.965–0.976 by colour. So that floor holds colour harder and
+        // lightness less; floors 35 and 39 read 0.78–0.80 by lightness.)
+        const byLightness = CLASSIC ? 0.65 : floor === 31 ? 0.5 : 0.55;
+        for (const f of summary.filter((f) => !f.id.startsWith("echo"))) {
+          expect(f.seen).toBeGreaterThan(byLightness);
+          expect(f.apart).toBeGreaterThan(CLASSIC ? 0.9 : 0.94);
+        }
         await snap(
           page,
           info,
@@ -3617,8 +3626,10 @@ for (const size of [
         // Every fighter in view stands out from the court under it.
         expect(summary.length).toBeGreaterThanOrEqual(2);
         // Each Echo: 0.66 at the least with its wash gone faint (#1607), 0.71
-        // with the wash the zone was drawn for.
-        expectEchoesRead(summary, 0.68);
+        // with the wash the zone was drawn for. (The 2.0 Coilemur is caught
+        // winding up, its glow over a rounder belly: 0.65–0.66 with the
+        // wash, 0.58 with it gone faint.)
+        expectEchoesRead(summary, CLASSIC ? 0.68 : 0.62);
         for (const f of summary)
           if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
         await snap(

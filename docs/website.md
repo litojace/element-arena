@@ -99,13 +99,20 @@ app", below).
 
 ## Champion data comes from the game
 
-`data/champions.json` (stats, basic attack, three skills, the ultimate,
+`data/champions.json` (stats, range, basic attack, three skills, the ultimate,
 featured skins), the roster cards, the raid panels and the Shop spotlight in
 `index.html` are written from the game's code:
 
 ```bash
 npx tsx apps/site/tools/gen-data.ts && npx prettier --write apps/site/index.html
 ```
+
+A champion's three bars are the fighter screen's own three: Health, Speed and
+Basic DPS. Its range is the game's word (Ranged or Close) beside the element,
+with no number (owner, 23 Dec). Both come from
+`apps/client/src/screens/fighter-facts.ts`, which the game reads too. The word is
+translated by the game's key, not by its English line: "Close" is also a ×
+button's word.
 
 `tests/unit/site.test.ts` fails when the JSON no longer matches
 `packages/shared` (a balance change, a renamed skill, a new skin), so CI
@@ -131,6 +138,7 @@ each, picked by eye:
 ```bash
 npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/scenes.spec.ts scripts/site-clips/shop.spec.ts
 python3 apps/site/tools/make-scenes.py   # -> apps/site/img/modes/, img/shop/
+python3 apps/site/tools/make-scenes.py modes   # one kind: plaza, extras, raids, modes
 ```
 
 ### The Shop spotlight
@@ -173,9 +181,9 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
 ```
 
 - **What each loop plays** is the fitting room's own showcase cycle
-  (4.4 s, `shop-preview.ts`): a Mythical casts its ultimate at Stage III
-  (the "Ultimate" button), a Legendary plays its victory, a victory item
-  plays on Voltkit, and the Classic look plays the champion's own entrance
+  (4.4 s, `shop-preview.ts`): a Mythical or a Legendary plays its own
+  victory, a victory item plays on Voltkit, and the Classic look plays the
+  champion's own entrance
   and then its victory, two cycles (owner, 27 Nov: every champion has its
   own entrance and victory moves, `animation/champion-moves.ts`, so the
   loops were recorded again from 07bdf35; the Classic look stood in its idle
@@ -186,8 +194,9 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   loop wraps or one action follows another.
 - **The cut** leaves room above the head: a move that hops (Voltkit's glide
   rises a third of its height) stays in the picture. Cindrake (its crest
-  flame), Astrabun (its ears) and Sunbara's Mythical (the eclipse over its
-  head) get a taller one (`TALL` in skins.spec.ts). After recording, each
+  flame) and Astrabun (its ears) get a taller one (`TALL` in skin-clips.ts).
+  A skin's own victory is wider than that square, so its picture is nearly
+  the stage's whole width (`WIDE`). After recording, each
   loop's frames were checked for the fighter touching the picture's edge,
   and every champion's moves looked at on a sheet of frames against the
   owner's rules (nothing leaves the body, the head on the neck, no spin, no
@@ -212,8 +221,20 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   the cloud container's Chrome for Testing plays it.)
 - **Posters and thumbnails:** `img/skins/<name>.webp` is a frame with the
   effect in full (shown until the loop plays, in Low Power Mode, and while
-  motion is paused); `<name>-thumb.webp` (192 px, cut closer) is the skin
-  strip's and the spotlight picks' picture.
+  motion is paused); `<name>-thumb.webp` (384 px, cut closer) is the skin
+  strip's and the spotlight picks' picture. The strip shows a champion's
+  looks side by side, so the fighter is one size in all of them: the
+  recorder works out the thumbnail's square from the champion's own cut and
+  how far the stage zoomed out (`thumb-cut.ts`), whatever the loop's cut.
+  Shadopus's poster is taken at 1.4 s, not 1.0: its victory cloaks it then
+  (`CHAMPION_POSTER_AT`), and a Mythical's when its scene stands whole
+  (`MYTHICAL_POSTER_AT`). A Classic look's poster is a lively moment with its
+  eyes open (`POSTER_FRAME` in `make-skin-clips.py`; `--posters` cuts the
+  posters again from the recorded frames, without the loops).
+- **All 97 recorded again on 26 Dec for 2.0**, from its bodies, costumes and
+  victories (`claude/game-2-0` at 83a5e1786). Void Knights and Goldmend play
+  their own victories now: the Shop's "Ultimate" button their loops were
+  recorded with is gone (owner, 26 Dec).
 - **Loading:** only a loop on screen plays (IntersectionObserver), the
   spotlight's loops wait with `preload="none"`, and the panel loads the
   look picked. `site.test.ts` checks every look has its loop (under 900 KB),
@@ -226,7 +247,9 @@ The roster is a fighting game's select screen, in the page (it was a
 `<dialog>` over it until 18 Dec). The cards pick; the panel shows the
 champion picked: the champion's colour with halftone and its name huge and
 outlined behind a framed stage (the loop of the look on show, its name in a
-tag across the frame's corner, the pause switch), the skin strip (Classic,
+tag across the frame's corner, always on one line and, on a small frame,
+with the rarity as the colour of its edge instead of a word; the pause
+switch), the skin strip (Classic,
 then the featured skins, rarest first), previous / count / next under it;
 the details in an ink column (element tag, name, role, stats as slanted
 bars, the Basic / 1 / 2 / 3 / Ult tabs, Play). The first champion is on
@@ -749,21 +772,22 @@ Skyline Lance beam through Coilemur's Electromagnet lightning, HUD and touch
 controls in view. It is Instagram's whole-screen capture of the duels scene
 (`scripts/instagram/battles.spec.ts`, `SCENE=duels`, the iPhone Pro Max
 held sideways), frame 14 picked by eye from its 37; `make-images.py` reads
-it as `PHONE_DUEL` (the App Store's calmer duel when it is missing).
+it as `PHONE_DUEL` (the App Store's calmer duel when it is missing). For 2.0
+it is the website's own duel, frame 10 (`WEBSITE=1 SCENE=duels`).
 
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 
 - **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and
-  the move below them show each move's own icon, the illustrated one the
-  game draws (`apps/client/src/skill-art.ts`). `gen-data.ts` writes each as
-  a file of its own, `img/skills/<move>.svg`, with only the gradients it
-  uses (`tools/skill-icons.ts`), so it is a plain picture under the CSP; the
-  JSON names it (`icon`). `site.test.ts` checks every move has its icon,
-  current with the game and whole, and none is left over.
+  the move below them show each move's own icon, the painted tile the
+  game shows ([skill-tiles.md](skill-tiles.md)). `gen-data.ts` copies each to
+  `img/skills/<move>.webp` (`tools/skill-icons.ts`); the JSON names it
+  (`icon`). `site.test.ts` checks every move has its icon, current with the
+  game, and none is left over.
 - **Thumbnails standing.** A skin's thumbnail (the panel's strip, the Shop's
   and heritage picks) is cut from the end of its first action, where every
   action settles back into the stance, not from the poster: a victory's
   poster caught some mid-move (Hua Yun's Cindrake crouched).
+  A victory sold on its own (Sky-curtain) shows its scene, the poster's frame.
   `make-skin-clips.py --thumbs` cuts them from the recorded frames.
 - **Pets and Dens on a wide screen** (900 px and up): the picks stand under
   the words, so the left column has no empty band, and the picture beside
@@ -995,13 +1019,25 @@ analytics services", and "Website visits" under Technical information).
   has no sign-in), so a determined person could inflate them; nobody but an
   admin can read them, and nobody can read the table directly.
 - **Reading them:** `tussletails.com/stats/` (`stats/index.html`,
-  `src/stats.ts` bundled to `stats/stats.js` by `tools/build-account.mjs`),
+  `src/stats.ts` and `src/stats/` bundled to `stats/stats.js` by `tools/build-account.mjs`),
   `noindex` and out of the sitemap. It uses the session the account page and
   the game share; signed out, it sends you to `/account/`. The database
   answers `site_visit_stats(days)` only for an account in `arena_admins`.
-  It shows visitors today, visitors and page views over 7, 30 or 90 days, a
-  bar per day (hover or focus a bar for its numbers), and the top pages and
-  sources.
+  It shows visitors today, then visitors, page views and visits to the App
+  Store over 7, 30 or 90 days, a bar per day from the first day counted
+  (hover or focus a bar for its numbers), and the sources and pages.
+- **How it looks** (owner, 23 Dec 2026: "màu sắc sinh động dễ đọc hơn"):
+  `stats/stats.css`, `src/stats/`. One thing, one color in every tile, bar,
+  icon and list, set once as `--stat-*`: today green, visitors blue, page
+  views violet, the game and its App Store page orange; sources by kind:
+  search teal, direct yellow, social pink, this site and other sites gray.
+  Color sits on numbers, icons and bars; words stay cream, cards ink, and
+  cream fills only the chosen period. Every color has its icon and word
+  beside it.
+- **Names** (`src/stats/names.ts`): one source's many addresses are one line
+  (`ig` and `l.instagram.com` are Instagram, `yandex.kz` and `ya.ru`
+  Yandex); a campaign tag it doesn't know (`ig-reel`) keeps its own. Hover a
+  name for the raw ones. Add new pages and sources there.
 - **Campaign links:** add `?utm_source=<name>` to a link you share (for
   example `https://tussletails.com/?utm_source=instagram`) and its
   visits show under that name: Instagram's in-app browser usually sends no
@@ -1012,7 +1048,8 @@ analytics services", and "Website visits" under Technical information).
   junk and the day's cap), `tests/visual/website-stats.spec.ts` (what each
   page sends, from the first sign of a person; robots, Claude and an
   admin's device sending nothing; and the stats page at phone and desktop
-  sizes) and
+  sizes), `tests/unit/site-stats.test.ts` (names, shares, averages, the
+  chart's days and axis) and
   `tests/unit/site.test.ts` (every page loads it; the bundle is current).
 
 ## What we took from big games' sites
@@ -1168,7 +1205,7 @@ A Render Static Site of its own (pending the owner's approval):
 | Root directory      | `apps/site`                                                                                                                                                                                                         |
 | Build command       | `node tools/write-config.mjs` (plain Node, no install)                                                                                                                                                              |
 | Publish directory   | `.`                                                                                                                                                                                                                 |
-| Env                 | `SITE_SUPABASE_URL`, `SITE_SUPABASE_ANON_KEY` (the game's public values), `SITE_APPLE_SIGN_IN=on` if the game has it                                                                                                |
+| Env                 | `SITE_SUPABASE_URL`, `SITE_SUPABASE_ANON_KEY` (the game's public values), `SITE_APPLE_SIGN_IN=on` if the game has it, `LEGAL_NAME` ([terms-of-use.md](terms-of-use.md))                                             |
 | Build filter        | include `apps/site/**` only                                                                                                                                                                                         |
 | Headers `/*`        | `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy` (below) |
 | Custom domains      | `tussletails.com`, `www.tussletails.com` (Render redirects www to the apex)                                                                                                                                         |

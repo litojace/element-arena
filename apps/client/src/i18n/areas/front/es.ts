@@ -3,12 +3,11 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "Duelos de criaturas",
   "front.tap": "Toca para empezar",
   "front.click": "Haz clic para empezar",
   "front.connecting": "Conectando…",
   "front.tapHint": "Toca donde quieras",
-  "front.clickHint": "Haz clic donde quieras o pulsa Enter",
+  "front.clickHint": "Haz clic donde quieras o presiona Enter",
   "front.who": "{name}, nivel {level}, con {how}. Cambiar de cuenta",
   "front.whoNew": "{name}, con {how}. Cambiar de cuenta",
   "front.how.email": "email",
@@ -31,12 +30,20 @@ const lines: Lines<typeof front> = {
   "front.error":
     "No pudimos cargar tu perfil. Revisa tu conexión e inténtalo otra vez.",
   "front.retry": "Reintentar",
+  "front.terms.name": "Términos de uso",
+  "front.terms.title": "Una cosita rápida",
+  "front.terms.accept":
+    "Al pulsar Aceptar, aceptas nuestros Términos de uso: juego limpio, tu cuenta y tus monedas.",
+  "front.terms.minors":
+    "¿Menos de 18 años? Juega y compra solo con permiso de tu madre, padre o tutor, y léelos en familia.",
+  "front.terms.agree": "Aceptar",
+  "front.suspended.title": "Esta cuenta está suspendida",
+  "front.suspended.text":
+    "No puedes jugar con ella. Aún puedes borrarla, con todo lo que tiene.",
   "front.unavailable":
     "Iniciar sesión no está disponible ahora. Inténtalo más tarde.",
   "front.invite":
     "Te invitaron a la sala {room}. Inicia sesión o crea una cuenta para entrar.",
-  "front.lead":
-    "Dieciocho luchadores elementales. Una Plaza llena de vida. Tu próximo rival ya está aquí.",
   "front.guest.kicker": "Pase de invitado",
   "front.guest.title": "Estás jugando como invitado",
   "front.guest.ok.title": "Todo funciona",
@@ -47,7 +54,7 @@ const lines: Lines<typeof front> = {
     "Si cierras sesión, borras la app o sus datos, o cambias de dispositivo, se pierde para siempre. Nadie puede recuperarlo, ni siquiera nosotros.",
   "front.guest.keep.title": "Guárdalo con un email",
   "front.guest.keep.text":
-    "Añade uno en tu tarjeta de jugador cuando quieras. Tus récords, partidas, monedas, títulos y amigos se vienen contigo.",
+    "Agrega uno en tu tarjeta de jugador cuando quieras. Tus récords, partidas, monedas, títulos y amigos se vienen contigo.",
   "front.guest.gotIt": "Entendido",
   "front.guest.save": "Guardar cuenta",
   "front.link.resetExpired":
@@ -65,7 +72,7 @@ const lines: Lines<typeof front> = {
   "front.curtain.offline": "Estás sin conexión",
   "front.curtain.connecting": "Conectando con el servidor…",
   "front.curtain.waking":
-    "El servidor se está despertando. Entrarás solo en cuanto esté listo.",
+    "El servidor se está despertando. Entrarás automáticamente en cuanto esté listo.",
   "front.curtain.offlineText":
     "Estás sin conexión. Volveremos a conectar cuando vuelva tu internet.",
   "front.curtain.failed":

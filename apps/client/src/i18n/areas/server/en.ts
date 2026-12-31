@@ -165,12 +165,19 @@ export const server = {
   "server.raid.practice":
     "Boss practice is no longer available. Refresh the game.",
   "server.raid.spireSaved": "Climbing past zone 1 needs your saved progress.",
+  "server.raid.weekOver":
+    "A new week has started. Leave and open the new challenge.",
+  "server.raid.weeklySaved":
+    "Hard needs your saved progress. Try again in a moment.",
+  "server.raid.weeklyHard":
+    "Every climber must clear floor {floor} to play Hard.",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "Story mode isn't open yet.",
   "server.story.notOut": "That story stage isn't out yet.",
   "server.story.locked": "Clear the stages before this one first.",
   "server.story.update": "Update the app to play this story stage.",
+  "server.story.noEncore": "This stage has no Encore.",
   "server.story.encore": "Win all three stars first to play the Encore.",
   "server.story.again": "Play the stage again from the story.",
   "server.story.choose": "Choose a story stage, a fighter and a display name.",
@@ -239,8 +246,14 @@ export const server = {
   "server.push.nothingOff": "Nothing to turn off.",
   "server.push.offFailed": "Couldn't turn notifications off. Try again.",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "You don't have that note yet.",
+  "server.notes.away": "Play your notes by the fountain.",
+  "server.notes.fast": "Easy, maestro! Let the notes ring a moment.",
+
   // Chat.
   "server.chat.nobody": "There's no one to chat with here.",
+  "server.chat.sticker": "You don't have that sticker yet.",
   "server.chat.mode": "Choose free, quick or off.",
   "server.chat.gone": "That message is gone.",
   "server.chat.own": "That's your own message.",
@@ -315,6 +328,8 @@ export const server = {
   "server.db.blockMany": "You've blocked 500 players. Unblock someone first.",
   "server.db.owned": "You already own this",
   "server.db.notForSale": "That item is not for sale",
+  "server.db.priceChanged":
+    "That price has changed. Have another look before you buy.",
   "server.db.skinNotForSale": "That skin is not for sale",
   "server.db.skinOther": "That skin is for another champion",
   "server.db.skinNotOwned": "You do not own that skin",
@@ -338,6 +353,8 @@ export const server = {
   "server.db.photoRemoved":
     "Your last picture was removed. You can add one again in a few days.",
   "server.db.avatar": "Choose an avatar from the library.",
+  "server.db.avatarFriend":
+    "Win two hearts from this champion in the story first.",
   "server.db.reports": "Too many reports. Please wait a few minutes.",
   "server.db.gift": "Today's gift is already yours. Come back tomorrow.",
   "server.db.mailMissing": "That mail is not in your mailbox.",
@@ -362,4 +379,7 @@ export const server = {
   "server.founder.refused": "This purchase couldn't be checked with the store.",
   "server.founder.otherAccount":
     "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
+  "server.coins.testLimit":
+    "Test purchases stop at 10 packs a day. This one is safe: it lands the next time you open the game after midnight Pacific.",
+  "server.terms.changed": "The terms have changed. Try again.",
 };

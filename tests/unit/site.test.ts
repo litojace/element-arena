@@ -1,3 +1,4 @@
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -9,7 +10,13 @@ import {
   RAID_REWARDS,
 } from "../../packages/shared/src/raid";
 import { APP_STORE_ID, APP_STORE_URL } from "../../apps/server/src/app-store";
-import { siteChampions } from "../../apps/site/tools/champion-data";
+import { fighterStats } from "../../apps/client/src/screens/roster-view";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
+import { attackRange } from "../../apps/client/src/screens/fighter-facts";
+import {
+  siteChampions,
+  type SiteChampion,
+} from "../../apps/site/tools/champion-data";
 import { APPLE_CREDIT } from "../../apps/site/tools/site-locales";
 import { skillIconFile } from "../../apps/site/tools/skill-icons";
 import {
@@ -24,6 +31,10 @@ import {
   LOOK_ITEMS,
   itemListPrice,
 } from "../../packages/shared/src/shop";
+import {
+  SHOP_PRICES,
+  SHOP_PRICES_1X,
+} from "../../packages/shared/src/shop-prices";
 import { PETS, PET_SPECIES_IDS } from "../../packages/shared/src/pets";
 import { DENS, DEN_IDS } from "../../packages/shared/src/lobby-dens";
 import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
@@ -171,7 +182,7 @@ describe("website", () => {
     }
     for (const b of Object.values(RAID_BOSSES)) {
       expect(html, b.name).toContain(
-        `<h3>${b.name.replace("&", "&amp;")}</h3>`,
+        `<h3>${shownBossWords(b.name).replace("&", "&amp;")}</h3>`,
       );
       expect(flatHtml()).toContain(`<p class="trick">${b.signature}</p>`);
       expect(html).toContain(`img/bosses/${b.id}.webp`);
@@ -315,6 +326,40 @@ describe("website", () => {
     }
   });
 
+  it("each champion's three stats and range are the game's own, in every language", () => {
+    for (const lang of ["en", "es", "vi", "ja", "ko", "zh-Hans"] as const) {
+      const file = lang === "en" ? "" : lang;
+      const saved: SiteChampion[] = JSON.parse(
+        readFileSync(path.join(SITE, file, "data/champions.json"), "utf8"),
+      );
+      expect(saved).toHaveLength(Object.keys(CHARACTERS).length);
+      for (const c of saved) {
+        expect([c.health, c.speed, c.dps], `${lang} ${c.id}`).toEqual(
+          fighterStats(c.id).map(([, value]) => value),
+        );
+        // The game's word for this range: "Close" once took a × button's
+        // ("Đóng", "Cerrar"), found by its English line (23 Dec).
+        expect(c.range, `${lang} ${c.id}`).toBe(
+          MESSAGES[lang][`fighters.range.${attackRange(c.id)}`],
+        );
+      }
+    }
+    // The three labels, in the game's order and words.
+    const js = readFileSync(path.join(SITE, "site.js"), "utf8");
+    expect(
+      [...js.matchAll(/\[T\("([^"]+)"\), "(?:health|speed|dps)"\]/g)].map(
+        (m) => m[1],
+      ),
+    ).toEqual(fighterStats("voltkit").map(([label]) => label));
+    for (const lang of ["es", "vi", "ja", "ko", "zh-Hans"] as const) {
+      const page = readFileSync(path.join(SITE, lang, "index.html"), "utf8");
+      for (const key of ["health", "speed", "dps"] as const)
+        expect(page, `${lang} ${key}`).toContain(
+          `"${MESSAGES.en[`fighters.stat.${key}`]}": "${MESSAGES[lang][`fighters.stat.${key}`]}"`,
+        );
+    }
+  });
+
   it("every language's champion data keeps the element's key, for its colour", () => {
     // site-i18n.ts translates `element` (the word shown); the panel's colour
     // comes from `elementId`, the same in every language, and site.css has
@@ -345,20 +390,19 @@ describe("website", () => {
         // One file per move, never shared by two moves.
         expect(icons.has(m.icon), m.name).toBe(false);
         icons.add(m.icon);
-        const file = path.join(SITE, `img/skills/${m.icon}.svg`);
+        // Current with the game's tile.
+        const file = path.join(SITE, `img/skills/${m.icon}.webp`);
         expect(existsSync(file), m.name).toBe(true);
-        const svg = readFileSync(file, "utf8");
-        // Current with the game's art, and whole on its own: every gradient
-        // it draws with is defined in the file.
-        expect(svg, m.name).toBe(skillIconFile(m.name));
-        for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g))
-          expect(svg, `${m.name}: ${id}`).toContain(`id="${id}"`);
+        expect(
+          readFileSync(file).equals(skillIconFile(m.name)),
+          `${m.name}: run the command above`,
+        ).toBe(true);
       }
     expect(icons.size).toBe(90);
     // No icon left over from a move that is gone.
     expect(
       readdirSync(path.join(SITE, "img/skills"))
-        .map((f) => f.replace(/\.svg$/, ""))
+        .map((f) => f.replace(/\.webp$/, ""))
         .sort(),
     ).toEqual([...icons].sort());
   });
@@ -581,7 +625,9 @@ describe("website", () => {
     expect(text).not.toMatch(/\bcoins?\b|\bgems?\b/i);
     expect(flatHtml()).not.toMatch(/class="(coin|spot-price)"/);
     const prices = [...CHAMPION_SKINS, ...LOOK_ITEMS]
-      .map((i) => itemListPrice(i.id))
+      .flatMap((i) =>
+        [SHOP_PRICES, SHOP_PRICES_1X].map((l) => itemListPrice(i.id, l) ?? 0),
+      )
       .filter((p) => p >= 1000);
     for (const p of new Set(prices)) {
       expect(text).not.toContain(p.toLocaleString("en-US"));
@@ -631,6 +677,7 @@ describe("website", () => {
       "iphone/index.html",
       "support/index.html",
       "privacy/index.html",
+      "terms/index.html",
     ]) {
       const text = readFileSync(path.join(SITE, page), "utf8");
       expect(text, page).toMatch(
@@ -689,8 +736,8 @@ describe("website", () => {
       expect(readFileSync(sheet, "utf8"), sheet).toContain(".to-top.is-shown");
   });
 
-  it("its Support and Privacy pages are the game's, with Home (node apps/site/tools/legal-pages.mjs)", async () => {
-    const { sitePage, siteCss, PAGES } =
+  it("its Support, Privacy and Terms pages are the game's, with Home (node apps/site/tools/legal-pages.mjs)", async () => {
+    const { sitePage, siteCss, PAGES, LEGAL_NAME_SOURCE, LEGAL_NAME_COPY } =
       await import("../../apps/site/tools/legal-pages.mjs");
     const PUBLIC = path.resolve(__dirname, "../../apps/client/public");
     expect(readFileSync(path.join(SITE, "legal.css"), "utf8")).toBe(
@@ -727,6 +774,11 @@ describe("website", () => {
     // The website links its own copies.
     expect(html).toContain('href="/support/"');
     expect(html).toContain('href="/privacy/"');
+    expect(html).toContain('href="/terms/"');
+    // The step that puts the legal name on them is the game's too.
+    expect(readFileSync(LEGAL_NAME_COPY, "utf8")).toBe(
+      readFileSync(LEGAL_NAME_SOURCE, "utf8"),
+    );
   });
 
   it("the account and stats pages' scripts are built from their source (node apps/site/tools/build-account.mjs)", async () => {
@@ -745,6 +797,7 @@ describe("website", () => {
       "index.html",
       "account/index.html",
       "privacy/index.html",
+      "terms/index.html",
       "support/index.html",
       // The App Store's short link.
       "iphone/index.html",
@@ -757,7 +810,7 @@ describe("website", () => {
       expect(visit, page).toBeGreaterThan(config);
     }
     // The game's own Privacy and Support pages count nothing.
-    for (const name of ["privacy", "support"])
+    for (const name of ["privacy", "support", "terms"])
       expect(
         readFileSync(
           path.resolve(__dirname, `../../apps/client/public/${name}.html`),

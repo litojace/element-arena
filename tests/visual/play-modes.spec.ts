@@ -34,10 +34,11 @@ const SIZES: Size[] = [
 
 const CARDS = ["quick", "teams", "ffa", "roulette"];
 // The harness is a development build, where story screens are allowed
-// (apps/client/src/story/story-flag.ts): Solo lists the Story tile last.
-// A production build with STORY_MODE_ON off has no Story tile
-// (tests/unit/story-entry.test.ts).
-const TILES = ["bot-easy", "practice", "raid", "spire", "story"];
+// (apps/client/src/story/story-flag.ts): Solo opens with the story's card.
+// A production build with STORY_MODE_ON off has the four PvP cards alone
+// (tests/unit/story-intro-off.test.ts).
+const SOLO_CARDS = ["story", ...CARDS];
+const TILES = ["bot-easy", "practice", "raid", "spire"];
 const PARTY_TILES = ["raid", "spire", "room"];
 
 /** Everything on the mode screen, measured. */
@@ -220,12 +221,12 @@ for (const size of SIZES)
       await settle(page);
       await page.evaluate(() => document.fonts.ready);
       const m = await measure(page);
-      expect(m.cards.map((c) => c.id)).toEqual(CARDS);
+      expect(m.cards.map((c) => c.id)).toEqual(SOLO_CARDS);
       expect(m.tiles.map((t) => t.id)).toEqual(["bots", ...TILES.slice(1)]);
       await expect(
         page.locator(".play-modes .pm-level[data-play^='bot-']"),
       ).toHaveCount(3);
-      for (const id of [...CARDS, ...TILES])
+      for (const id of [...SOLO_CARDS, ...TILES])
         await expect(
           page.locator(`.play-modes [data-play="${id}"]`),
         ).toBeVisible();

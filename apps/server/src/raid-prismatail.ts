@@ -385,6 +385,10 @@ export class PrismatailArena extends RaidArena {
       ? leadPoint(target, delay)
       : { x: target.x, y: target.y };
   }
+  /** Seconds a Fan Display's cones are drawn before the hot one fires. */
+  protected fanDelay(): number {
+    return P.fan.delay;
+  }
   /**
    * The fan's hot slice: the one over the most raiders that everyone in it
    * can still leave in time (an empty slice always qualifies).
@@ -393,7 +397,7 @@ export class PrismatailArena extends RaidArena {
     const r = this.raid,
       seeded = (r.seed + this.attacks) % count;
     const alive = this.heroes().filter((p) => p.hp > 0),
-      reach = SLOWEST_RAIDER * (P.fan.delay - REACTION);
+      reach = SLOWEST_RAIDER * (this.fanDelay() - REACTION);
     let best = seeded,
       bestScore = -Infinity;
     for (let k = 0; k < count; k++) {
@@ -500,7 +504,7 @@ export class PrismatailArena extends RaidArena {
           boss.x,
           boss.y,
           P.fan.radius,
-          P.fan.delay,
+          this.fanDelay(),
         ),
         { prismIndex: index, prismCount: count, teach },
       );
@@ -620,6 +624,10 @@ export class PrismatailArena extends RaidArena {
   /** Where it drifts back to between attacks (x), by chapter. */
   protected restX() {
     return [1000, 1040, 1080][this.raid.phase - 1];
+  }
+  /** Health a second the light takes from whoever carries it. */
+  protected relayBurn(): number {
+    return P.burn;
   }
   protected relayRange() {
     return P.range + (this.raid.trait === "dazzling" ? 60 : 0);
@@ -759,7 +767,11 @@ export class PrismatailArena extends RaidArena {
       if (carriers.has(p.id) && !this.hasRite(p, "polished")) {
         const before = this.burnAt.get(p.id) ?? this.time;
         if (this.time - before >= 0.5) {
-          this.damage(p, P.burn * Math.min(0.55, this.time - before), boss.id);
+          this.damage(
+            p,
+            this.relayBurn() * Math.min(0.55, this.time - before),
+            boss.id,
+          );
           this.burnAt.set(p.id, this.time);
         } else if (!this.burnAt.has(p.id)) this.burnAt.set(p.id, this.time);
       } else this.burnAt.delete(p.id);

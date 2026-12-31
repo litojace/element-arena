@@ -118,21 +118,15 @@ test("severity colours hold their contrast on the surfaces they sit on", async (
   await page.evaluate(() => {
     const m = document.createElement("div");
     m.innerHTML =
-      '<button type="button" id="sev-quiet" class="ui-btn is-danger"><span>Delete account</span></button><p id="sev-failed" class="records muted is-error">Couldn’t save this match to your records.</p>';
+      '<button type="button" id="sev-quiet" class="ui-btn is-danger"><span>Delete account</span></button><div class="rx"><p id="sev-failed" class="rx-status is-error"><i aria-hidden="true">!</i> Couldn’t save this match to your records.</p></div>';
     document.body.append(m);
   });
   expect(await rgbOf(page, "#sev-quiet span", "color")).toEqual(danger);
-  // What failed to save carries the danger sign before its words.
-  expect(
-    await page.evaluate(
-      () =>
-        getComputedStyle(document.getElementById("sev-failed")!, "::before")
-          .maskImage,
-    ),
-  ).toContain("svg");
-  expect(
-    await rgbOf(page, "#sev-failed", "background-color", "::before"),
-  ).toEqual(danger);
+  // What failed to save carries a hot sign before its words, which read on
+  // the results' dark (results.css .rx-status).
+  const [hot] = await resolve(page, ["var(--tx-hot)"]);
+  expect(await rgbOf(page, "#sev-failed i", "color")).toEqual(hot);
+  expect(ratio(hot, ink)).toBeGreaterThanOrEqual(4.5);
 });
 
 /** What the clock is drawn on: the nearest box behind it with a fill. */

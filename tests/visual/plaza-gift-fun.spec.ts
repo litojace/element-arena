@@ -91,12 +91,12 @@ for (const viewport of [
             );
         }, viewport.inset);
       // First visit with boxes to toss: what they are for, once.
-      await expect
-        .poll(async () => (await feed(page)).join(" | "), { timeout: 10_000 })
-        .toContain("Gift boxes: toss one for the players near you");
-      // Phones show no feed: the toast says it too.
-      await expect(page.locator("#toast")).toContainText(
+      await expect(page.locator("#toast.show")).toContainText(
         "Toss gift boxes to players near you",
+      );
+      // Said in one place: no line in the feed beside the toast.
+      expect((await feed(page)).join(" | ").toLowerCase()).not.toContain(
+        "gift box",
       );
       await fits(page, viewport);
       await snap(page, info, `plaza-gift-hint-${size}`);
@@ -190,10 +190,6 @@ for (const viewport of [
       await expect(page.locator("#toast")).toContainText("+1 gift box");
       await fits(page, viewport);
       await snap(page, info, `plaza-gift-paid-${size}`);
-      // The line said once only.
-      expect(
-        (await feed(page)).filter((l) => l.includes("Gift boxes: toss")).length,
-      ).toBeLessThanOrEqual(1);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -241,14 +237,10 @@ test("the gift hint waits for the Plaza to be whole on screen", async ({
     expect(await page.evaluate(() => (window as any).__framesHeld)).toBe(true);
     await page.waitForTimeout(4500);
     await expect(page.locator("#hub-cover")).toBeVisible();
-    expect((await feed(page)).join(" | ")).not.toContain("Gift boxes: toss");
     await expect(page.locator("#toast")).not.toHaveClass(/show/);
     // Whole on screen: now the hint, read in full.
     await page.evaluate(() => ((window as any).__framesHeld = false));
     await waitHubCoverGone(page);
-    await expect
-      .poll(async () => (await feed(page)).join(" | "), { timeout: 10_000 })
-      .toContain("Gift boxes: toss one for the players near you");
     await expect(page.locator("#toast.show")).toContainText(
       "Toss gift boxes to players near you",
     );

@@ -75,7 +75,7 @@ for (const viewport of [
         "prismatail",
         "emberwing",
         "storm-twins",
-      ]) {
+      ] as const) {
         const card = room.locator(`[data-raid-card="${boss}"]`);
         await card.scrollIntoViewIfNeeded();
         await card.click();
@@ -91,9 +91,6 @@ for (const viewport of [
           await art.evaluate(async (img: HTMLImageElement) => {
             await img.decode();
           });
-          expect(
-            await art.evaluate((img: HTMLImageElement) => img.naturalWidth),
-          ).toBeGreaterThanOrEqual(1200);
         }
         await page.evaluate(() => document.fonts.ready);
         const body = await box(page, ".rh-room .rh-body");
@@ -114,15 +111,17 @@ for (const viewport of [
           expect(inside(stage, { x: 0, y: 0, ...viewport })).toBe(true);
           // The stage and the action bar sit side by side, never on top.
           expect(stage.x + stage.width).toBeLessThanOrEqual(foot.x + 1);
-          // The face stays safely inside the frame, while the wider
-          // camera preserves the creature and surrounding scenery.
-          const f = await bossFraming(page);
+          // The vertical picture fills the stage, and no face is cut or
+          // under the caption.
+          const f = await bossFraming(page, boss);
+          expect(f.size, `${boss}: its vertical picture`).toEqual([600, 900]);
           expect(f.covers, `${boss} fills its stage`).toBe(true);
-          expect(f.x, `${boss}: face clears left edge`).toBeGreaterThan(0.19);
-          expect(f.x, `${boss}: face clears right edge`).toBeLessThan(0.81);
-          expect(f.y, `${boss}: face clears top edge`).toBeGreaterThan(0.15);
-          expect(f.y, `${boss}: face clears caption`).toBeLessThan(0.65);
-          expect(f.zoom, `${boss}: restrained zoom`).toBeLessThan(1.12);
+          for (const face of f.faces) {
+            expect(face.x, `${boss}: left edge`).toBeGreaterThan(0.17);
+            expect(face.x, `${boss}: right edge`).toBeLessThan(0.83);
+            expect(face.y, `${boss}: top edge`).toBeGreaterThan(0.12);
+            expect(face.y, `${boss}: caption`).toBeLessThan(0.7);
+          }
         }
         expect(
           await room.evaluate((el) => el.scrollWidth - el.clientWidth),
@@ -191,8 +190,13 @@ test("locked bosses keep their navigation and unlock instruction visible", async
     const room = page.locator(".rh-room");
     // Locked cards say why (UI remodel step 5).
     await expect(room.locator("[data-raid-card].is-locked")).toHaveCount(6);
-    // So is the Spire, the last tile.
-    await expect(room.locator("[data-raid-spire].is-locked")).toHaveCount(1);
+    // Not the Spire, the last tile: its first floors are open to everyone
+    // (spire-gate.ts; its page without the clear: spire.spec.ts).
+    const spire = room.locator("[data-raid-spire]");
+    await expect(spire).not.toHaveClass(/is-locked/);
+    await expect(spire.locator(".rh-card-line")).toHaveText(
+      "Floors 1–4 are open to everyone",
+    );
     await expect(
       room.locator('[data-raid-card="emberwing"] .ui-tag'),
     ).toHaveText("Clear Cragmuff first");
@@ -206,7 +210,9 @@ test("locked bosses keep their navigation and unlock instruction visible", async
     // A locked boss's attacks can still be read before the fight.
     for (const skill of await room.locator("[data-raid-attack]").all())
       await expect(skill).toBeEnabled();
-    await expect(room.locator(".rh-attack-big .boss-attack-art")).toBeVisible();
+    await expect(
+      room.locator(".rh-attack-big [data-attack-art]"),
+    ).toBeVisible();
     await room.locator('[data-ui-raid-tab="guide"]').click();
     await room
       .locator(".rh-body")

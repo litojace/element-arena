@@ -73,7 +73,7 @@ const PAD = 32;
  * the whole drawing. Any other piece reaches at most REACH past its box.
  */
 const TRAVELS =
-  /\bden-(shoot|comet|cross|stream|wave|fall|sakura|drift|scuttle|crawl)\b/;
+  /\bden-(shoot|comet|cross|stream|fall|sakura|drift|scuttle|crawl)\b/;
 /**
  * How far past its box a piece that stays put may move: its sways and turns
  * (a share of its size: a curtain's hem swings ~0.3 of its length in a

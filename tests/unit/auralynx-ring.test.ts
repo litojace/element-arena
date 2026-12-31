@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FighterRig } from "../../apps/client/src/animation/rig";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
+import { RigImage as Image } from "./rig-stage";
 
 vi.mock("phaser", () => ({ default: {} }));
 const turn = Math.PI * 2;
@@ -10,60 +11,6 @@ const wrap = (angle: number) =>
 const change = (before: number, after: number) =>
   Math.atan2(Math.sin(after - before), Math.cos(after - before));
 
-/** Phaser normalizes image.rotation to [-PI, PI], even for a continuously spinning ring. */
-class Image {
-  x = 0;
-  y = 0;
-  scaleX = 1;
-  scaleY = 1;
-  texture = { key: "" };
-  private angle = 0;
-  get rotation() {
-    return this.angle;
-  }
-  set rotation(value: number) {
-    this.angle = wrap(value);
-  }
-  setRotation(value: number) {
-    this.rotation = value;
-    return this;
-  }
-  setAngle(value: number) {
-    return this.setRotation((value * Math.PI) / 180);
-  }
-  setPosition(x: number, y: number) {
-    this.x = x;
-    this.y = y;
-    return this;
-  }
-  setScale(x: number, y = x) {
-    this.scaleX = x;
-    this.scaleY = y;
-    return this;
-  }
-  setTexture(key: string) {
-    this.texture.key = key;
-    return this;
-  }
-  setOrigin() {
-    return this;
-  }
-  setDepth() {
-    return this;
-  }
-  setVisible() {
-    return this;
-  }
-  setAlpha() {
-    return this;
-  }
-  setTint() {
-    return this;
-  }
-  add() {
-    return this;
-  }
-}
 function preview(stage: number) {
   const graphics: any = new Proxy({}, { get: () => () => graphics });
   const images: Image[] = [];

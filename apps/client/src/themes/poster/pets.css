@@ -106,6 +106,17 @@
   :root[data-ui="poster"] .pet-stage-power {
     bottom: 8px;
   }
+  /* The pet stands low, what it stands on just clear of those words, for
+     room over it: World Seed's tree as it springs up and Aurora Bloom's
+     crystal in its hello were cut flat by the stage's edge (25 Dec;
+     tests/visual/pet-stage-room.spec.ts). */
+  :root[data-ui="poster"] .pet-stage-show {
+    place-items: end center;
+  }
+  :root[data-ui="poster"] .pet-stage-pet {
+    width: min(78%, 56cqh, 280px);
+    margin: 0 0 4px;
+  }
 }
 
 /* ── the three pets ── */

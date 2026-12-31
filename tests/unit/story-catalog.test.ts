@@ -53,6 +53,8 @@ const chapterLike = (
     follows: s.follows?.replace(/^c1-/, `${id}-`) ?? null,
     since,
   })),
+  // Its leads are chapter 1's, friends already.
+  friends: [],
 });
 
 describe("the catalog", () => {
@@ -322,6 +324,21 @@ describe("side stages and room rules", () => {
     );
     expect(problems).toContain("c1-t1 has no such room rule: nope");
   });
+  // Chapter 2 showed side stage 2 first (24 Dec 2026).
+  it("lists the side stages in the order the trail passes them", () => {
+    const [side] = CHAPTER_1.stages.filter((s) => s.trail === "side");
+    const then = (follows: string) =>
+      storyCatalogProblems([
+        {
+          ...CHAPTER_1,
+          stages: [...CHAPTER_1.stages, { ...side, id: "c1-s9", follows }],
+        },
+      ]).filter((p) => p.includes("further on the trail"));
+    expect(then("c1-t5")).toEqual([]);
+    expect(then("c1-t2")).toEqual([
+      "stage c1-s9 is listed after a side stage further on the trail, so the numbers players see run backwards",
+    ]);
+  });
 });
 
 describe("the release list (04-systems.md, section 0.5)", () => {
@@ -362,6 +379,7 @@ describe("the release list (04-systems.md, section 0.5)", () => {
     expect(old).toEqual({
       content: 0,
       chapters: [],
+      friends: [],
       needsUpdate: [{ order: 1 }],
       upcoming: [{ order: 2, date: "2027-01-15" }],
     });

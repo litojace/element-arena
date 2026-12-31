@@ -52,7 +52,7 @@ import {
   type RaidAttack,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
+import { bossAttackTile } from "../../apps/client/src/skill-tiles";
 
 const DT = 1 / 30;
 type Inner = AscendantTidelotlArena & { [key: string]: any };
@@ -302,7 +302,8 @@ describe("Ascendant Tidelotl's kit", () => {
     const guide = raidAttacksOf("tidewyrm", "ascendant");
     expect(guide).toEqual(expect.arrayContaining(["breaker", "geyser"]));
     expect(guide).toHaveLength(8);
-    for (const kind of guide) expect(BOSS_ATTACK_ART, kind).toContain(kind);
+    for (const kind of guide)
+      expect(bossAttackTile(kind), kind).toContain(`tile-attack-${kind}.webp`);
   });
 });
 

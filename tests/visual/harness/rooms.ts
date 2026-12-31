@@ -10,7 +10,14 @@ export {
   ULT_SLOT,
 } from "../../../packages/shared/src/index";
 export { createRaidArena } from "../../../apps/server/src/raid-bosses";
+export { BotBrain } from "../../../apps/server/src/bot";
 import { createSpireArena } from "../../../apps/server/src/spire";
+import { createWeeklyRoom } from "../../../apps/server/src/spire-weekly";
+import {
+  SPIRE_WEEKLY_REWARDS,
+  spireWeekly,
+  type SpireWeeklyRule,
+} from "../../../packages/shared/src/spire-weekly";
 import {
   spireRewardsOf,
   spireZoneOf,
@@ -18,7 +25,6 @@ import {
   spireZoneTop,
 } from "../../../packages/shared/src/spire";
 export { dressUp } from "../../../scripts/perf/workloads";
-export { resultXp } from "../../../apps/client/src/adventure-ui";
 import { createRaidArena } from "../../../apps/server/src/raid-bosses";
 import { phaseRefusal } from "../../../apps/server/src/room-phases";
 import {
@@ -48,9 +54,11 @@ export interface RoomOptions {
   shots?: [number, number][];
   /** Spire: the floor, and how far into it (a real climb, run on the page). */
   floor?: number;
-  stage?: "briefing" | "playing" | "intermission" | "finished";
+  stage?: "briefing" | "playing" | "intermission" | "again" | "finished";
   /** Spire: how high the party may climb (default: below the zone's boss floor). */
   ceiling?: number;
+  /** Spire: a week's challenge instead of a climb (its rule, else this week's). */
+  weekly?: { difficulty?: "normal" | "hard"; rule?: SpireWeeklyRule };
   /** PvP: match rules on (Roulette's "random": a random fighter each round). */
   rules?: MutatorId[];
 }
@@ -71,11 +79,22 @@ function spire(o: RoomOptions) {
     return b;
   }) as typeof crypto.getRandomValues;
   const floor = o.floor ?? 1;
+  if (o.weekly) {
+    const a = weeklyRoom(o);
+    crypto.getRandomValues = random;
+    return a;
+  }
   // The room climbs the floor's zone (zone 2 from floor 11, 3 from 21, 4 from 31, 5 from 41, 6 from 51, 7 from 61).
   const zone = spireZoneOf(floor);
   const a: any = createSpireArena("SPIRE42", zone);
   a.add("me", "tester", "voltkit");
-  if ((o.seats ?? 1) > 1) a.add("p2", "Kai", "cindrake");
+  const party = [
+    ["p2", "Kai", "cindrake"],
+    ["p3", "Rosalinda", "wombolder"],
+    ["p4", "Mina", "lumoth"],
+  ];
+  for (const [id, name, fighter] of party.slice(0, (o.seats ?? 1) - 1))
+    a.add(id, name, fighter);
   if (floor === spireZoneTop(zone)) {
     spireBoss(a, o);
     crypto.getRandomValues = random;
@@ -96,15 +115,15 @@ function spire(o: RoomOptions) {
     return a;
   }
   const stage = o.stage ?? "playing";
-  if (stage === "briefing") return a;
-  for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
+  if (stage !== "briefing")
+    for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
   const tick = (s: number) => {
     for (let t = 0; t < s; t += 1 / 30) {
       for (const p of a.heroes()) if (p.hp > 0) p.hp = Math.max(p.hp, 60);
       a.tick(1 / 30);
     }
   };
-  while (a.phase !== "playing") a.tick(1 / 30);
+  while (stage !== "briefing" && a.phase !== "playing") a.tick(1 / 30);
   if (stage === "playing") {
     // The court a few seconds in: Echoes out, fighting.
     tick(3.2);
@@ -120,8 +139,15 @@ function spire(o: RoomOptions) {
     }
     while (a.phase === "playing") tick(0.5);
     a.raid.spire.blessings.me = { keen: 1 };
+  } else if (stage === "again") {
+    // Everyone down: the climb's second try starts the floor over.
+    tick(2);
+    a.selfUsed = true;
+    for (const p of a.heroes()) p.hp = 0;
+    while (a.phase === "playing") a.tick(1 / 30);
   } else if (stage === "finished") {
     tick(2);
+    a.raid.spire.secondTry = { used: { floor, loss: "down" } };
     a.raid.spire.best = Math.max(0, floor - 1);
     a.raid.spire.saves =
       floor > 1
@@ -133,7 +159,7 @@ function spire(o: RoomOptions) {
             },
           ]
         : [];
-    a.raid.spire.blessings.me = { keen: 2, fleet: 1, leech: 1 };
+    a.raid.spire.blessings.me = { keen: 2, fleet: 1, harvest: 1 };
     // Down for good (no self-revive this time).
     a.selfUsed = true;
     for (let i = 0; i < 600 && a.phase !== "finished"; i++) {
@@ -153,6 +179,93 @@ function spire(o: RoomOptions) {
     w.__snap = packSnapshot(a.snapshot());
     w.__push();
   };
+  return a;
+}
+/**
+ * A real room of the weekly challenge: its briefing, its first floor a few
+ * seconds in, or its results: every floor won ("finished"), or everyone
+ * down for good on the third ("again").
+ */
+function weeklyRoom(o: RoomOptions) {
+  const week = spireWeekly(),
+    { difficulty = "normal", rule = week.rule } = o.weekly!;
+  const a: any = createWeeklyRoom("WEEK42", difficulty, { ...week, rule });
+  a.add("me", "tester", "voltkit");
+  if ((o.seats ?? 1) > 1) a.add("p2", "Kai", "cindrake");
+  a.start();
+  if (o.phase === "lobby") {
+    a.phase = "lobby";
+    return a;
+  }
+  const s = a.raid.spire,
+    stage = o.stage ?? "playing";
+  const tick = (seconds: number) => {
+    for (let t = 0; t < seconds; t += 1 / 30) {
+      for (const p of a.heroes()) if (p.hp > 0) p.hp = Math.max(p.hp, 60);
+      a.tick(1 / 30);
+    }
+  };
+  w.__spireArena = a;
+  w.__spireStep = (seconds: number) => {
+    tick(seconds);
+    w.__snap = packSnapshot(a.snapshot());
+    w.__push();
+  };
+  if (stage === "briefing") return a;
+  for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
+  while (a.phase !== "playing") a.tick(1 / 30);
+  if (stage === "playing") {
+    tick(4);
+    return a;
+  }
+  // Floor by floor: the Echoes fall as they come.
+  const floors = stage === "again" ? 2 : s.set.floors.length;
+  for (let i = 0; i < 9000 && s.set.cleared < floors; i++) {
+    if (a.phase === "playing")
+      for (const p of a.players)
+        if (p.echo && (i % 40 === 0 || p.hp < 1)) p.hp = 0;
+    for (const p of a.heroes()) {
+      p.hp = Math.max(p.hp, 60);
+      const offer = s.offers[p.id];
+      if (a.phase === "intermission" && offer?.length)
+        a.pickRite(p.id, offer[0]);
+    }
+    a.tick(1 / 30);
+  }
+  if (stage === "again") {
+    // On to the third floor (a blessing first, its clock running out).
+    while (a.phase !== "playing" || s.set.floors.indexOf(s.floor) !== floors)
+      a.tick(1 / 30);
+    tick(2);
+    s.secondTry = { used: { floor: s.floor, loss: "down" } };
+    a.selfUsed = true;
+    for (let i = 0; i < 600 && a.phase !== "finished"; i++) {
+      for (const p of a.heroes())
+        if (p.hp > 0)
+          a.damage(p, 9999, a.players.find((e: any) => e.echo && e.hp > 0)?.id);
+      a.tick(1 / 30);
+    }
+  } else for (let i = 0; i < 600 && a.phase !== "finished"; i++) a.tick(1 / 30);
+  // What the database answers for each floor (arena_record_spire_weekly).
+  s.set.saves = s.set.saves.map(({ place }: { place: number }) => {
+    const pays = SPIRE_WEEKLY_REWARDS.find((r) => r.place === place),
+      last = place === s.set.floors.length;
+    return {
+      place,
+      status: "saved",
+      claims: [
+        {
+          playerId: "me",
+          coins: pays?.coins ?? 0,
+          shards: pays?.shards ?? 0,
+          titles: last ? ["Rule Bender"] : [],
+          items: [],
+          weeks: last ? 4 : 3,
+          mark: last && difficulty === "hard",
+        },
+      ],
+    };
+  });
   return a;
 }
 /**
@@ -234,6 +347,9 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
     a.add("p2", "Kai", "cindrake");
     a.configure(1);
     a.start();
+    // One start in 20 rolls a gilded boss: a spec that then swaps in a plain
+    // one saw its pictures for the end fetched in the fight (29 Dec 2026).
+    a.raid.gilded = false;
     // "lobby": the pick room before the raid (owner, 7 Dec 2026).
     a.phase = o.phase ?? "playing";
     for (const i of o.broken ?? [])
@@ -280,7 +396,11 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
   a.add("me", "tester", o.character ?? "voltkit");
   a.add("target-ABC123", "Training target");
   a.resetPractice();
-  if (o.arena) a.arenaId = o.arena;
+  // Another court than practice's own: drawn from the page's copy of it.
+  if (o.arena) {
+    a.arenaId = o.arena;
+    a.practiceCourt = a.courtSent = undefined;
+  }
   if (o.pos)
     [a.players[0].x, a.players[0].y, a.players[1].x, a.players[1].y] = o.pos;
   const me = a.players[0],

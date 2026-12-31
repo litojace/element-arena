@@ -1,0 +1,28 @@
+/* "Buying gives you a license…" where something is sold for money
+   (legal/terms-page.ts): bare words, only read, under what they are about,
+   and a link that looks like one. */
+:root[data-ui="poster"] .license-line {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .license-line a {
+  /* A finger's height, without pushing the lines apart. */
+  display: inline-block;
+  padding-block: 15px 12px;
+  margin-block: -15px -12px;
+  color: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-ui="poster"] .coin-tab > .license-line {
+  /* The link's reach stays off the buttons above. */
+  margin-top: 4px;
+  text-align: center;
+}
+:root[data-ui="poster"] .founder-actions + .license-line {
+  grid-area: license;
+  padding: 0 14px 12px;
+}

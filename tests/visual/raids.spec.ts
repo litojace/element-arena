@@ -281,21 +281,15 @@ for (const size of SIZES)
         Object.keys(raidPerksOf("grumblecrag")).length,
       );
       await settle(page);
-      const art = room.locator(".rh-poster img");
-      expect(
-        await art.evaluate((i: HTMLImageElement) => i.naturalWidth),
-      ).toBeGreaterThanOrEqual(1200);
       {
-        // Keep the face inside a filled stage with minimal zoom.
-        // The source painting keeps its original ratio.
-        const f = await bossFraming(page);
+        // The vertical picture fills the stage with the face well inside.
+        const f = await bossFraming(page, "grumblecrag");
+        expect(f.size).toEqual([600, 900]);
         expect(f.covers).toBe(true);
-        expect(Math.abs(f.ratio - 1536 / 1024)).toBeLessThan(0.02);
-        expect(f.x).toBeGreaterThan(0.19);
-        expect(f.x).toBeLessThan(0.81);
-        expect(f.y).toBeGreaterThan(0.15);
-        expect(f.y).toBeLessThan(0.65);
-        expect(f.zoom).toBeLessThan(1.12);
+        expect(f.faces[0].x).toBeGreaterThan(0.17);
+        expect(f.faces[0].x).toBeLessThan(0.83);
+        expect(f.faces[0].y).toBeGreaterThan(0.12);
+        expect(f.faces[0].y).toBeLessThan(0.7);
       }
       if (size.height > 1000) {
         // A tall window (the owner's, 4 Nov: its right side was mostly

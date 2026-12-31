@@ -3,7 +3,8 @@
 The production rig for Fawnfare, option C "Chime", which the owner approved
 on 18 Dec 2026 at `claude/story-fawnfare` `92fa758`. Code:
 `apps/client/src/story/fawnfare/`. Story mode stays off (`STORY_MODE_ON`):
-nothing here is seen by players yet. Its fight behaviour is step c.
+nothing here is seen by players yet. Its fight behaviour is in
+[docs/story-finale.md](../../story-finale.md).
 
 ## How it is built
 
@@ -32,9 +33,9 @@ nothing here is seen by players yet. Its fight behaviour is step c.
 Made by `scripts/story/fawnfare-rig/` (the game's own path: the atlas
 painted, Phaser placing it, champions drawn by their own rig).
 
-| Picture | What it shows |
-| --- | --- |
-| [rest-newborn](rest-newborn.webp), [rest-tuned](rest-tuned.webp) | The approved drawing above the rig at rest: the same picture. `tests/visual/fawnfare-rig.spec.ts` compares them pixel by pixel: 0 of about 90,000 pixels differ, at a tolerance of 12 |
-| [poses-newborn](poses-newborn.webp), [poses-tuned](poses-tuned.webp) | Every pose in every view (front, left, right, back) |
-| [fight-size](fight-size.webp) | At fight size, beside Pangrove and Mossloth |
-| [zoom/](zoom/) | 4× nearest-neighbour crops: fork, eyes, ears, ruff, hooves, the hum's hooves (front and side), the headbutt's face, the sitting and humming legs and hind hooves (side and back), the tail, the walking legs |
+| Picture                                                              | What it shows                                                                                                                                                                                                |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [rest-newborn](rest-newborn.webp), [rest-tuned](rest-tuned.webp)     | The approved drawing above the rig at rest: the same picture. `tests/visual/fawnfare-rig.spec.ts` compares them pixel by pixel: 0 of about 90,000 pixels differ, at a tolerance of 12                        |
+| [poses-newborn](poses-newborn.webp), [poses-tuned](poses-tuned.webp) | Every pose in every view (front, left, right, back)                                                                                                                                                          |
+| [fight-size](fight-size.webp)                                        | At fight size, beside Pangrove and Mossloth                                                                                                                                                                  |
+| [zoom/](zoom/)                                                       | 4× nearest-neighbour crops: fork, eyes, ears, ruff, hooves, the hum's hooves (front and side), the headbutt's face, the sitting and humming legs and hind hooves (side and back), the tail, the walking legs |

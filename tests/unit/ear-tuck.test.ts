@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
@@ -6,6 +6,7 @@ import {
   type SkinLook,
 } from "../../apps/client/src/creature-design";
 import { tuck, tucked } from "../../apps/client/src/ear-tuck";
+import { drawClassic } from "./classic-cast";
 
 // Owner, 9 Dec: swaying ears, horns, tufts and antennae stay joined to the
 // head. The battle rig turns the ears' layers (ears, earFar) about the ears'
@@ -48,6 +49,10 @@ const looks = (id: CharacterId): (SkinLook | null)[] => [
     (s) => ({ skin: s.id }) as SkinLook,
   ),
 ];
+
+// Version 1's drawings; tests/visual/ear-joint.spec.ts looks at the 2.0 ones'
+// roots in the picture.
+beforeAll(() => drawClassic());
 
 describe("parts that tuck behind the head", () => {
   it("Lumoth's antenna stalks start well inside its head through every sway", () => {

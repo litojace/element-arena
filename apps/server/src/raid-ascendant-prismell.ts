@@ -48,7 +48,7 @@ import {
   ASCENDANT_PRISMELL as A,
   PRISMATAIL as P,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   angleDifference,
   ascendantPrismellPattern,
   isAscendant,
@@ -685,6 +685,9 @@ export function AscendantPrismellRules<B extends PrismClass>(Base: B) {
       }
       return best;
     }
+    protected override fanDelay() {
+      return this.prismAscendant() ? A.fanDelay : super.fanDelay();
+    }
     /**
      * The fan's hot slice: the one over the most raiders that leaves every
      * raider a safe spot in reach (clear of the phone's controls); the
@@ -707,7 +710,7 @@ export function AscendantPrismellRules<B extends PrismClass>(Base: B) {
           tx: boss.x,
           ty: boss.y,
           radius: P.fan.radius,
-          at: this.time + this.telegraph("fan-display", P.fan.delay),
+          at: this.time + this.telegraph("fan-display", this.fanDelay()),
           prismIndex: i,
           prismCount: count,
         } as RaidWarning;
@@ -1024,6 +1027,9 @@ export function AscendantPrismellRules<B extends PrismClass>(Base: B) {
     }
 
     // ------------------------------------------------------ Other reads
+    protected override relayBurn() {
+      return this.prismAscendant() ? A.burn : super.relayBurn();
+    }
     override damage(
       target: Fighter,
       amount: number,
@@ -1263,12 +1269,12 @@ export class AscendantPrismellArena extends AscendantPrismellRules(
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetPrismReads();
     r.lightSources = undefined;
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {
     return won
-      ? "The prism shell shatters. The Spire's summit shines for you!"
+      ? "The mirrored shell shatters. The Spire's summit shines for you!"
       : "Ascendant Prismell's light holds. Pass the beam faster and climb again.";
   }
 }

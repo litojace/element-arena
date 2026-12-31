@@ -11,7 +11,7 @@
  * tiki torch. On the sand: a woven mat under the party, and back by the
  * wall (behind the party, owner 4 Dec) a sandcastle with a flag, a bucket
  * and spade, a starfish, a hermit crab, a beach ball and a cooler with a
- * coconut drink. More moves than a free den: the waves roll, clouds, a boat
+ * coconut drink. More moves than a free den: the sea swells, clouds, a boat
  * and gulls cross, the palm, the thatch fringe and the chimes sway in the
  * breeze, the life ring rocks, two crabs potter about and the torch
  * flickers.
@@ -42,6 +42,7 @@ import {
   fallback,
   type PaintRect,
 } from "../kit";
+import { ceilingRect } from "../ceilings/geometry";
 
 const STRAW = "#dcb466",
   STRAW_D = "#a77a37",
@@ -64,7 +65,11 @@ const cloud = (x: number, y: number, s: number) =>
   `<g transform="translate(${x} ${y}) scale(${s})">${fallback("cloud", `<path d="M0 30h100a24 24 0 0 0-30-30 30 30 0 0 0-56 6A20 20 0 0 0 0 30Z" fill="#fff" ${K} stroke-width="3"/><path d="M14 26h66" stroke="${SKY}" stroke-width="4" stroke-linecap="round"/>`)}${paintSlot("cloud", BEACH_CLOUD)}</g>`;
 /** The sea view through the window and its clouds, painted (paint/beach.ts). */
 export const BEACH_VIEW: PaintRect = { x: 0, y: 0, w: 356, h: 206 };
-export const BEACH_FOAM: PaintRect = { x: -10, y: 114, w: 530, h: 70 };
+/** The sea's swell: SEA_MOMENTS pictures of one loop, melting into one
+ * another (lobby-dens.css .den-swell). Past the window on every side, so
+ * they can roll. */
+export const BEACH_SWELL: PaintRect = { x: -12, y: 110, w: 380, h: 88 };
+export const SEA_MOMENTS = 4;
 export const BEACH_ISLE: PaintRect = { x: 8, y: 84, w: 158, h: 42 };
 /** The palm's trunk, still, and its crown, which rustles about the trunk's top (18, -68). */
 export const BEACH_PALM: PaintRect = { x: -10, y: -74, w: 38, h: 80 };
@@ -132,6 +137,13 @@ function view() {
     for (let x = -30 + off; x < 356 + 140; x += 140)
       waves += `M${x} ${y}q${w / 2} ${-a / 2} ${w} 0t${w} 0`;
   });
+  // Each moment of the swell a quarter of the loop after the last. Held
+  // still, the first one stands alone.
+  const swell = Array.from(
+    { length: SEA_MOMENTS },
+    (_, i) =>
+      `<g class="den-m den-swell" style="--at:${i / SEA_MOMENTS}" opacity="${i ? 0 : 1}">${paintSlot(`swell-${i}`, BEACH_SWELL)}</g>`,
+  ).join("");
   // The trunk stands still; only the crown rustles, gently, about the
   // trunk's top (owner, 8 Dec: "rung rinh tán cây nhẹ thôi"). The crown's
   // pieces turn about their box's middle (.den-m), so an unpainted square
@@ -152,7 +164,7 @@ ${fallback(
 <path d="M244 120h36M250 130h24M238 142h46M252 155h18" stroke="#fff" stroke-width="3" opacity=".65" stroke-linecap="round"/>`,
 )}
 ${boat}
-<g class="den-m den-wave" style="--x:-140px">${fallback("foam", `<path d="${waves}" fill="none" stroke="#fff" stroke-width="3" opacity=".75" stroke-linecap="round"/>`)}${paintSlot("foam", BEACH_FOAM)}</g>
+${fallback("swell-0", `<path d="${waves}" fill="none" stroke="#fff" stroke-width="3" opacity=".75" stroke-linecap="round"/>`)}${swell}
 ${fallback("isle", `<path d="M20 116c22-28 96-30 132 0Z" fill="#f0d79a" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M110 104q16 4 30 10" stroke="${SAND_D}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 118q72 10 148 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`)}${paintSlot("isle", BEACH_ISLE)}
 ${palm}${crab}
 ${fallback(
@@ -428,7 +440,7 @@ export default function beach() {
   return svg(
     `${defs}
 ${bambooWall()}<rect ${WIDE} height="460" class="w" opacity=".24"/>
-<rect ${WIDE} y="${Y0}" height="${48 - Y0}" fill="${STRAW_D}"/><path d="${thatch}" stroke="${STRAW}" stroke-width="3" stroke-opacity=".7"/><path d="M${X0} 48H${X1}" ${K} stroke-width="3"/>
+${fallback("ceiling", `<rect ${WIDE} y="${Y0}" height="${48 - Y0}" fill="${STRAW_D}"/><path d="${thatch}" stroke="${STRAW}" stroke-width="3" stroke-opacity=".7"/>`)}${paintSlot("ceiling", ceilingRect("beach"))}<path d="M${X0} 48H${X1}" ${K} stroke-width="3"/>
 ${wallShade}${pole(42, 30, [])}
 <rect ${WIDE} y="416" height="44" fill="url(#den-weave)"/><rect ${WIDE} y="416" height="8" fill="${INK}" opacity=".2"/>
 ${pole(402, 16, [120, 560, 1040, 1480])}

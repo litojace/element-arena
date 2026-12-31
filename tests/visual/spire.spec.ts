@@ -1,3 +1,5 @@
+import { SPIRE_BLESSINGS } from "../../packages/shared/src/spire";
+import { SPIRE_PAIRS } from "../../packages/shared/src/spire-rares";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import {
@@ -13,10 +15,11 @@ import {
   leaveRaids,
   exposeBattleGame,
 } from "./helpers";
+import { detailsText, expectConquest } from "./results-read";
 import { layoutProblems, setInsets, ISLAND, type Insets } from "./ui-measure";
 import { decodePng } from "./png";
 
-// The Spire: its tile and page in the Raid Hub (locked until a Cragmuff
+// The Spire: its tile and page in the Raid Hub (open to floor 4 until a Cragmuff
 // clear), and a climb on the court: the Echoes, the elite, the blessing
 // cards between floors and the results. The battles are real climbs run on
 // the page (harness/rooms.ts "spire").
@@ -120,7 +123,7 @@ for (const size of SIZES)
       await snap(page, info, `spire-page-climb-${size.name}`);
       // Milestones preview floors, never change the actual checkpoint start.
       await expect(room.locator(".sp-preview")).toContainText(
-        "Next uncleared · Floor 4",
+        "Up next · floor 4",
       );
       await expect(room.locator(".sp-ascent progress")).toHaveAttribute(
         "value",
@@ -243,7 +246,12 @@ for (const size of SIZES)
       ).toEqual([CREAM, "rgb(255, 214, 91)", CREAM]);
       await snap(page, info, `spire-page-floors-${size.name}`);
       await room.locator('[data-ui-spire-tab="blessings"]').click();
-      await expect(room.locator("[data-spire-blessing-info]")).toHaveCount(10);
+      await expect(room.locator("[data-spire-blessing-info]")).toHaveCount(
+        Object.keys(SPIRE_BLESSINGS).length,
+      );
+      await expect(room.locator("[data-spire-pair]")).toHaveCount(
+        SPIRE_PAIRS.length,
+      );
       // A blessing's stacks line is cream, not a phrase in violet.
       expect(
         await room
@@ -325,7 +333,7 @@ for (const size of SIZES)
     }
   });
 
-test("the Spire is locked until a Cragmuff clear", async ({
+test("the Spire's first floors are open without a Cragmuff clear", async ({
   browser,
 }, info) => {
   const context = await browser.newContext({
@@ -343,21 +351,81 @@ test("the Spire is locked until a Cragmuff clear", async ({
     const errors = await openHub(page);
     await openRaidHall(page);
     const card = page.locator(".rh-room [data-raid-spire]");
-    await expect(card).toHaveClass(/is-locked/);
-    await expect(card.locator(".ui-tag").first()).toHaveText(
-      "Clear Cragmuff first",
+    await expect(card).not.toHaveClass(/is-locked/);
+    await expect(card.locator(".rh-card-line")).toHaveText(
+      "Floors 1–4 are open to everyone",
     );
     await card.click();
-    await expect(page.locator(".rh-room [data-raid-start]")).toBeDisabled();
+    await expect(page.locator(".rh-room [data-raid-start]")).toBeEnabled();
     await expect(page.locator(".rh-room .rh-foot-note")).toHaveText(
-      "Clear Cragmuff once to open the Spire.",
+      "Floors 1–4 are open to everyone · clear Cragmuff to open floor 5",
     );
-    await snap(page, info, "spire-page-locked-phone");
+    await snap(page, info, "spire-page-gate-phone");
     expect(errors).toEqual([]);
   } finally {
     await context.close();
   }
 });
+
+// The page's other notes hide on a phone; this one is news to a new player.
+for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
+  test(`a phone says what opens floor 5, beside the climb button: ${lang}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await withRecords(
+        page,
+        { ...CLEARED, clears: 0, bosses: {} },
+        { ...CLIMB, highestFloor: 0, claimed: [], clears: {} },
+      );
+      await page.addInitScript(
+        (id) => localStorage.setItem("ea-locale", id),
+        lang,
+      );
+      await openHub(page);
+      await openRaidHall(page);
+      await page.locator(".rh-room [data-raid-spire]").click();
+      const note = page.locator(".rh-room .rh-foot-note");
+      await expect(note).toBeVisible();
+      await expect(note).toContainText("Cragmuff");
+      for (const size of [
+        { width: 667, height: 375 },
+        { width: 844, height: 390 },
+        { width: 852, height: 393 },
+      ]) {
+        await page.setViewportSize(size);
+        await settle(page);
+        const whole = await note.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const foot = el.parentElement!.getBoundingClientRect();
+          const start = document
+            .querySelector(".rh-room [data-raid-start]")!
+            .getBoundingClientRect();
+          return {
+            uncut:
+              el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1,
+            inside: box.top >= foot.top - 1 && box.bottom <= foot.bottom + 1,
+            clear: box.right <= start.left,
+          };
+        });
+        expect(whole, `${lang} ${size.width}`).toEqual({
+          uncut: true,
+          inside: true,
+          clear: true,
+        });
+        await snap(page, info, `spire-gate-line-${lang}-${size.width}`);
+      }
+    } finally {
+      await context.close();
+    }
+  });
 
 /** Into a climb on the court: a real Spire room run on the page. */
 async function climb(
@@ -427,11 +495,11 @@ for (const size of SIZES.filter((s) => s.name !== "short-phone"))
       // The rites screen (the whole screen, like the countdown).
       const cards = page.locator(".rites-screen [data-raid-rite]");
       await expect(cards).toHaveCount(3);
-      const draft = await box(page, ".rites-screen .raid-rite-options");
+      const draft = await box(page, ".rites-screen .choice-cards");
       for (const c of await cards.all()) {
         const b = await c.boundingBox();
         expect(b && inside(b, draft)).toBe(true);
-        const copy = await c.locator(".raid-rite-copy").boundingBox();
+        const copy = await c.locator(".cc-text").boundingBox();
         expect(copy && b && inside(copy, b)).toBe(true);
       }
       await expect(page.locator(".rites-screen .rites-kicker")).toHaveText(
@@ -483,21 +551,16 @@ test("the elite floor and the results", async ({ browser }, info) => {
       w.__room("spire", { floor: 4, stage: "finished" });
       w.__push();
     });
-    const results = page.locator(".rc-card.is-results");
+    const results = page.locator("#arena-overlay .rx.is-loss");
     await expect(results).toBeVisible();
-    await expect(results.locator(".ui-kicker").first()).toHaveText(
-      "The Spire · Floor 4",
-    );
-    await expect(results).toContainText("The Echoes held floor 4");
+    await expect(results.locator(".rx-mode")).toContainText("Floor 4");
+    await expect(results.locator("h2")).toHaveText("The Echoes held floor 4");
     await expect(results.locator("#raid-retry")).toHaveText(/Climb again/);
-    await expect(results.locator(".spire-rewards")).toContainText("25");
+    await expect(results.locator(".rx-reward.is-coins")).toContainText("25");
     await snap(page, info, "spire-results-desktop");
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForTimeout(400);
-    const card = await box(page, ".rc-card.is-results");
-    expect(card.y).toBeGreaterThanOrEqual(0);
-    expect(card.y + card.height).toBeLessThanOrEqual(391);
-    await expect(results.locator("#raid-retry")).toBeInViewport();
+    await expect(results.locator("#raid-retry")).toBeInViewport({ ratio: 1 });
     await snap(page, info, "spire-results-phone");
     // The briefing before the first floor.
     await page.evaluate(() => {
@@ -603,30 +666,18 @@ test("floor 10: the Ascendant's briefing, the fight and zone 1 conquered", async
       w.__room("spire", { floor: 10, stage: "finished" });
       w.__push();
     });
-    const results = page.locator(".rc-card.is-results");
-    await expect(results).toBeVisible();
-    await expect(results.locator("h2")).toHaveText("Zone 1 conquered!");
-    await expect(results.locator(".spire-conquered")).toContainText(
-      "Ascendant Cragmuff defeated",
-    );
-    // Its trophy is the words' ink (it was cream on the gold sheet).
-    const trophy = await results.locator(".spire-conquered").evaluate((p) => ({
-      icon: getComputedStyle(p.querySelector("svg")!).stroke,
-      words: getComputedStyle(p.querySelector("span")!).color,
-    }));
-    expect(trophy.icon).toBe(trophy.words);
+    await expectConquest(page, {
+      title: "Zone 1 conquered!",
+      boss: "Ascendant Cragmuff",
+      next: "Zone 2 is open from floor 11",
+      prize: "Earthshaker of the Spire",
+    });
+    const results = page.locator("#arena-overlay .rx");
     // Floor 9's coins (35) and floor 10's (120), this climb.
-    await expect(results.locator(".spire-rewards")).toContainText("155");
-    await expect(results.locator(".spire-rewards")).toContainText(
-      "Earthshaker of the Spire",
-    );
+    await expect(results.locator(".rx-reward.is-coins")).toContainText("155");
+    await expect(results.locator(".rx-reward.is-best")).toContainText("10");
     // Zone 1 conquered: the checkpoint moves on to floor 11 (zone 2).
-    await expect(results.locator(".rc-stat").nth(1)).toContainText("11");
-    await expect(results.locator(".spire-conquered")).toContainText(
-      "Zone 2 is open from floor 11",
-    );
-    await expect(results.locator(".rc-stat").first()).toContainText("10");
-    await expect(results.locator("#raid-retry")).toHaveText(/Climb again/);
+    expect(await detailsText(page)).toMatch(/Checkpoint\s*11/i);
     await page.waitForTimeout(400);
     await snap(page, info, "spire-boss-results-desktop");
     expect(errors).toEqual([]);
@@ -651,7 +702,7 @@ test("Echoes fade from the court once the climb ends", async ({
       w.__room("spire", { floor: 4, stage: "finished" });
       w.__push();
     });
-    await expect(page.locator(".rc-card.is-results")).toBeVisible();
+    await expect(page.locator("#arena-overlay .rx")).toBeVisible();
     const echoes: string[] = await page.evaluate(() =>
       (window as any).__snap.players
         .filter((p: any) => p.echo && p.hp > 0)
@@ -793,7 +844,7 @@ for (const size of ZONE2_SIZES)
         /is-next/,
       );
       await expect(room.locator('[data-spire-floor="20"]')).toContainText(
-        "Ascendant Tidelotl",
+        "Ascendant Crabalot",
       );
       const head2 = room.locator('[data-spire-zone-floors="2"] .sp-zone-head');
       await expect(head2).toContainText("Lagoon");
@@ -852,7 +903,7 @@ for (const size of ZONE2_SIZES)
         )
         .toBeGreaterThan(0);
       await expect(page.locator("#raid-hud .raid-callout")).toHaveText(
-        /bubble|Bubble|borrowed Tidelotl/,
+        /bubble|Bubble|borrowed Crabalot/,
       );
       await page.waitForTimeout(400);
       await snap(page, info, `spire-z2-elite-${size.name}`);
@@ -865,14 +916,14 @@ for (const size of ZONE2_SIZES)
       });
       const brief = page.locator(".rc-card.is-briefing");
       await expect(brief.locator("h2")).toHaveText(
-        "Floor 20 · Ascendant Tidelotl",
+        "Floor 20 · Ascendant Crabalot",
       );
       await expect(brief.locator(".spire-new-attacks li")).toHaveCount(2);
       await expect(brief.locator(".spire-new-attacks")).toContainText(
         "Breaker Wall",
       );
-      await expect(brief).toContainText("Tidelotl, evolved");
-      await expect(brief).toContainText("Tidelotl's raid, step by step");
+      await expect(brief).toContainText("Crabalot, evolved");
+      await expect(brief).toContainText("Crabalot's raid, step by step");
       await expect(page.locator("#raid-instructions")).toBeInViewport();
       await settle(page);
       await snap(page, info, `spire-z2-boss-briefing-${size.name}`);
@@ -884,7 +935,7 @@ for (const size of ZONE2_SIZES)
         w.__push();
       });
       await expect(page.locator('#raid-hud [data-hud="title"]')).toHaveText(
-        /^ASCENDANT TIDELOTL/,
+        /^ASCENDANT CRABALOT/,
       );
       await expect(page.locator('#raid-hud [data-hud="phase"]')).toHaveText(
         "Floor 20 · Phase 1/3",
@@ -921,18 +972,12 @@ for (const size of ZONE2_SIZES)
         w.__room("spire", { floor: 20, stage: "finished" });
         w.__push();
       });
-      const results = page.locator(".rc-card.is-results");
-      await expect(results.locator("h2")).toHaveText("Zone 2 conquered!");
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Ascendant Tidelotl defeated",
-      );
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 3 is open from floor 21",
-      );
-      await expect(results.locator(".spire-rewards")).toContainText(
-        "Tidecaller of the Spire",
-      );
-      await expect(results.locator("#raid-retry")).toBeInViewport();
+      await expectConquest(page, {
+        title: "Zone 2 conquered!",
+        boss: "Ascendant Crabalot",
+        next: "Zone 3 is open from floor 21",
+        prize: "Tidecaller of the Spire",
+      });
       await settle(page);
       await snap(page, info, `spire-z2-results-${size.name}`);
       expect(errors).toEqual([]);
@@ -1155,18 +1200,12 @@ for (const size of ZONE3_SIZES)
         w.__room("spire", { floor: 30, stage: "finished" });
         w.__push();
       });
-      const results = page.locator(".rc-card.is-results");
-      await expect(results.locator("h2")).toHaveText("Zone 3 conquered!");
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Ascendant Inkpurr defeated",
-      );
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 4 is open from floor 31",
-      );
-      await expect(results.locator(".spire-rewards")).toContainText(
-        "Lanternbane of the Spire",
-      );
-      await expect(results.locator("#raid-retry")).toBeInViewport();
+      await expectConquest(page, {
+        title: "Zone 3 conquered!",
+        boss: "Ascendant Inkpurr",
+        next: "Zone 4 is open from floor 31",
+        prize: "Lanternbane of the Spire",
+      });
       await settle(page);
       await snap(page, info, `spire-z3-results-${size.name}`);
       expect(errors).toEqual([]);
@@ -1387,18 +1426,12 @@ for (const size of ZONE4_SIZES)
         w.__room("spire", { floor: 40, stage: "finished" });
         w.__push();
       });
-      const results = page.locator(".rc-card.is-results");
-      await expect(results.locator("h2")).toHaveText("Zone 4 conquered!");
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Ascendant Snoozaku defeated",
-      );
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 5 is open from floor 41",
-      );
-      await expect(results.locator(".spire-rewards")).toContainText(
-        "Dreambreaker of the Spire",
-      );
-      await expect(results.locator("#raid-retry")).toBeInViewport();
+      await expectConquest(page, {
+        title: "Zone 4 conquered!",
+        boss: "Ascendant Snoozaku",
+        next: "Zone 5 is open from floor 41",
+        prize: "Dreambreaker of the Spire",
+      });
       await settle(page);
       await snap(page, info, `spire-z4-results-${size.name}`);
       expect(errors).toEqual([]);
@@ -1656,18 +1689,12 @@ for (const size of ZONE5_SIZES)
         w.__room("spire", { floor: 50, stage: "finished" });
         w.__push();
       });
-      const results = page.locator(".rc-card.is-results");
-      await expect(results.locator("h2")).toHaveText("Zone 5 conquered!");
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Ascendant Prismell defeated",
-      );
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 6 is open from floor 51",
-      );
-      await expect(results.locator(".spire-rewards")).toContainText(
-        "Sunbreaker of the Spire",
-      );
-      await expect(results.locator("#raid-retry")).toBeInViewport();
+      await expectConquest(page, {
+        title: "Zone 5 conquered!",
+        boss: "Ascendant Prismell",
+        next: "Zone 6 is open from floor 51",
+        prize: "Sunbreaker of the Spire",
+      });
       await settle(page);
       await snap(page, info, `spire-z5-results-${size.name}`);
       expect(errors).toEqual([]);
@@ -1834,7 +1861,7 @@ for (const size of ZONE5_SIZES)
         });
       expect(dive).toBe(true);
       await expect(page.locator("#raid-hud .raid-callout")).toHaveText(
-        "Ember Dive — step out of the red lane!",
+        "Dive Bomb — step out of the red lane!",
       );
       // The captain is its champion: no Lumiwick on the court.
       const elite = await page.evaluate(() => {
@@ -1916,18 +1943,12 @@ for (const size of ZONE5_SIZES)
         w.__room("spire", { floor: 60, stage: "finished" });
         w.__push();
       });
-      const results = page.locator(".rc-card.is-results");
-      await expect(results.locator("h2")).toHaveText("Zone 6 conquered!");
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Ascendant Lumiwick defeated",
-      );
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 7 is open from floor 61",
-      );
-      await expect(results.locator(".spire-rewards")).toContainText(
-        "Flamebreaker of the Spire",
-      );
-      await expect(results.locator("#raid-retry")).toBeInViewport();
+      await expectConquest(page, {
+        title: "Zone 6 conquered!",
+        boss: "Ascendant Lumiwick",
+        next: "Zone 7 is open from floor 61",
+        prize: "Flamebreaker of the Spire",
+      });
       await settle(page);
       await snap(page, info, `spire-z6-results-${size.name}`);
       expect(errors).toEqual([]);
@@ -2243,20 +2264,12 @@ for (const size of ZONE5_SIZES)
         w.__room("spire", { floor: 70, stage: "finished" });
         w.__push();
       });
-      const results = page.locator(".rc-card.is-results");
-      await expect(results.locator("h2")).toHaveText(
-        "Zone 7 conquered — the Spire is yours!",
-      );
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "Ascendant Storm Twins defeated",
-      );
-      await expect(results.locator(".spire-conquered")).toContainText(
-        "all 7 zones of the Spire conquered",
-      );
-      await expect(results.locator(".spire-rewards")).toContainText(
-        "Stormbreaker of the Spire",
-      );
-      await expect(results.locator("#raid-retry")).toBeInViewport();
+      await expectConquest(page, {
+        title: "Zone 7 conquered — the Spire is yours!",
+        boss: "Ascendant Storm Twins",
+        next: "all 7 zones of the Spire conquered",
+        prize: "Stormbreaker of the Spire",
+      });
       await settle(page);
       await snap(page, info, `spire-z7-results-${size.name}`);
       expect(errors).toEqual([]);

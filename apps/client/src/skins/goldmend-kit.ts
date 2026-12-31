@@ -50,6 +50,7 @@ export function stageKit(
     C: (L + R) / 2,
     T,
     B,
+    hem: 0,
     W: (R - L) / 2,
     L,
     R,
@@ -64,6 +65,7 @@ export function stageKit(
     lume: (kind, svg, i = 0, color = "#ffffff") =>
       `<g class="lume" data-lume="${kind}" data-i="${i}" data-color="${color}">${svg}</g>`,
     garment: (svg) => svg,
+    cutOf: (cut, cloth) => path(cut, cloth),
     // An n-pointed star's outline, its inner points `inner` of its radius.
     star: (x, y, r, n, inner = 0.45) =>
       `M${Array.from({ length: 2 * n }, (_, i) => {

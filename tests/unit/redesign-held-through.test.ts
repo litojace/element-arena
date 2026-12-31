@@ -1,0 +1,113 @@
+import type { CharacterId } from "@arena/shared";
+import { afterEach, describe, expect, it } from "vitest";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  creatureSvgRenderer,
+  type CreaturePart,
+} from "../../apps/client/src/creature-design";
+import { buttBelow } from "../../apps/client/src/skins/arm-seat";
+import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
+drawOlder("terradon-nova-vanguard", "voltkit-nova-vanguard");
+
+type View = "down" | "left" | "right" | "up";
+const part = (
+  id: CharacterId,
+  dir: View,
+  skin: string,
+  name: CreaturePart,
+  pose?: "raised",
+) =>
+  creatureSvgRenderer(
+    id,
+    dir,
+    "normal",
+    { skin: `${id}-${skin}` },
+    false,
+    pose,
+  )(name);
+const polish = (id: CharacterId) => useRedesign(id, POLISHED[id]!);
+afterEach(() => {
+  for (const id of Object.keys(POLISHED) as CharacterId[])
+    useRedesign(id, null);
+});
+
+/** Where the paw's own shape starts in an arm's drawing. */
+const pawAt = (arm: string) => arm.search(/fill="url\(#[^"]*-new-/);
+
+/** What only the held thing's drawing has in it, by champion and skin. */
+const HELD = [
+  ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
+  ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
+  ["lumoth", "neon-campus", "#8ab4d8", "the camera"],
+  ["coilemur", "neon-campus", "#7dff8a", "the robot"],
+  ["wombolder", "neon-campus", "#9fd8a8", "the watering can"],
+  ["terradon", "neon-campus", "#f07a24", "the basketball"],
+  ["cindrake", "neon-campus", "#c8956a", "the flask"],
+  ["pyranda", "neon-campus", "#7ad0ff", "the cake's candle"],
+  ["sunbara", "neon-campus", "#ff4f6a", "the palette's brush"],
+] as const;
+
+describe("a held thing goes through the fist", () => {
+  drawOlder(...HELD.map(([id, skin]) => `${id}-${skin}`));
+
+  it.each(HELD)("%s, %s (%s): the paw closes over it", (id, skin, own) => {
+    polish(id);
+    for (const dir of ["down", "left", "right"] as const) {
+      const arm = part(id, dir, skin, "armR");
+      expect(pawAt(arm), dir).toBeGreaterThan(-1);
+      expect(arm, dir).toContain(own);
+      expect(arm.indexOf(own), dir).toBeLessThan(pawAt(arm));
+    }
+  });
+
+  it("a shield is strapped on the outside of the arm", () => {
+    polish("terradon");
+    const arm = part("terradon", "down", "nova-vanguard", "armR");
+    expect(arm.indexOf("#4a4a3a")).toBeGreaterThan(pawAt(arm));
+  });
+
+  it("a stick's butt is past the paw, on the line to its top", () => {
+    const [x, y] = buttBelow([100, 150], [100, 100], 11);
+    expect([x, y]).toEqual([100, 161]);
+    const slanted = buttBelow([100, 150], [130, 110], 10);
+    expect(slanted).toEqual([94, 158]);
+  });
+
+  it("Voltkit's firecrackers hang clear of the floor", () => {
+    polish("voltkit");
+    for (const dir of ["down", "left"] as const) {
+      const lamps = [
+        ...part("voltkit", dir, "hua-yun", "armR").matchAll(
+          /cy="([\d.]+)"[^>]*fill="#fff36a"/g,
+        ),
+      ].map((m) => Number(m[1]));
+      if (lamps.length) expect(Math.max(...lamps), dir).toBeLessThan(166);
+    }
+  });
+
+  it("today's Voltkit keeps its string, with no stick", () => {
+    expect(part("voltkit", "down", "hua-yun", "armR")).not.toContain("#c8a05a");
+  });
+});
+
+describe("what hangs at the hip is under the arm that hangs over it", () => {
+  it.each([["voltkit", "nova-vanguard", "left", "flame"]] as const)(
+    "%s, %s",
+    (id, skin, dir, today) => {
+      const before = part(id, dir, skin, today);
+      const bodyBefore = part(id, dir, skin, "body");
+      polish(id);
+      // The piece left the layer over the arm for the body's.
+      const pieces = (svg: string) => svg.split('class="skin-accessory').length;
+      expect(pieces(part(id, dir, skin, today))).toBeLessThan(pieces(before));
+      expect(pieces(part(id, dir, skin, "body"))).toBeGreaterThan(
+        pieces(bodyBefore),
+      );
+    },
+  );
+});

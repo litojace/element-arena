@@ -35,6 +35,7 @@ import {
   watching,
 } from "../app/app-state";
 import { matchMusic } from "../battle-music";
+import { songOf } from "../music/song-turns";
 import { syncBattleLoop } from "../battle/battle-renderer";
 import { setPracticeEx, setSoloBriefing } from "../battle/battle-state";
 import { type Feature, featureLocked, unlockOf } from "../feature-unlocks";
@@ -66,6 +67,7 @@ import {
   showRaidBestiary,
   syncHub,
   tellLocked,
+  termsStageNow,
   titleWanted,
 } from "../lobby/hub";
 import { iconLabel } from "../menu-icons";
@@ -90,6 +92,7 @@ import { loadPracticePrefs } from "../practice-panel";
 import { openFillSearch, openQuickSearch } from "../quick-match";
 import { raidLookList } from "../raid-look-list";
 import type { RaidTab } from "../screens/raid-hall-view";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import type { SpireTab } from "../screens/spire-view";
 import { askConfirm, openHubPanelNow } from "../ui/hub-panel";
 import {
@@ -98,6 +101,8 @@ import {
   storyLockedAt,
   storyShown,
 } from "../story/world/story-entry";
+import { myStoryNow } from "../story/intro/my-moment";
+import { storyUntold } from "../story/intro/story-now";
 import type { AccountUI } from "../accounts";
 import type { MenuDeps as Deps } from "../main";
 
@@ -222,6 +227,7 @@ export function lobbyAction(action: LobbyAction) {
   if (action === "fighters") openRosterScreen();
   else if (action === "more-play") homeNavigation.open("play");
   else if (action === "guide") guide.open();
+  else if (action === "story") openStoryFromLobby(myStoryNow()?.stage?.id);
   else if (action === "wardrobe") void accountsUI().showWardrobe();
   else if (action === "shop") void accountsUI().showShop();
   else if (action === "raids") void showRaidBestiary();
@@ -235,6 +241,15 @@ export function lobbyAction(action: LobbyAction) {
   else if (action === "party") showPartySheet();
   else if (action === "party-room") void followPartyRoom(undefined, true);
   else void accountsUI().showFriends();
+}
+/** The story's map over the Lobby, on the trail of `from` (a stage's id). */
+export function openStoryFromLobby(from?: string) {
+  void openStoryMap({
+    api: (path) => accountsUI().api(path),
+    audio,
+    leave: "lobby",
+    from,
+  });
 }
 /**
  * Quick Match (docs/pvp-plan.md, item 1): queue; meet a searching player
@@ -260,7 +275,10 @@ async function quickMatch() {
   if (!reply.ok) return;
   if (!reply.queued) return void enter(reply);
   socket.off("quick-found");
-  socket.once("quick-found", (found: Reply) => void enter(found));
+  socket.once("quick-found", (found: Reply) => {
+    if (found.ok) audio.menu("match-found");
+    void enter(found);
+  });
   setQuickSearch(
     openQuickSearch({
       online: reply.online ?? 0,
@@ -307,6 +325,7 @@ async function fillMatch(mode: FillMode) {
     quickSearch?.close();
     setQuickSearch(undefined);
     if (!found.ok) return;
+    audio.menu("match-found");
     identity(found);
     // A room with other players: your pick, shown to you only.
     if (!found.started) void request("browse", selected);
@@ -368,7 +387,7 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
     tab,
     last: chosenLobbyMode() ?? undefined,
     spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
-    story: storyShown(),
+    story: storyShown() ? (myStoryNow() ?? storyUntold()) : undefined,
     blocked: (choice, tab) => {
       if (choice === "raid" || choice === "spire") return lockedAt("raids");
       if (choice === "story")
@@ -571,12 +590,14 @@ export function syncFighterArt() {
     },
   ]);
 }
-/** Start a Spire climb from the Raid Hub (a raid room; the server checks where it starts). */
+/** Start a Spire climb, or the week's challenge, from the Raid Hub (a raid room; the server checks where it starts). */
 export async function startSpire(options: {
   solo?: boolean;
   returnTab?: SpireTab;
   /** The zone to climb (the server checks every climber has earned it). */
   zone?: number;
+  /** The week's challenge at this difficulty, instead of a climb. */
+  weekly?: SpireSetDifficulty;
 }) {
   const zone = SPIRE_ZONES[options.zone ?? 1] ? (options.zone ?? 1) : 1;
   if (!accountsUI().ensurePlayer()) return;
@@ -594,7 +615,9 @@ export async function startSpire(options: {
       localStorage.getItem("arena-name") ??
       "Player",
     mode: "raid",
-    spire: spireZoneStart(zone),
+    ...(options.weekly
+      ? { weekly: options.weekly }
+      : { spire: spireZoneStart(zone) }),
   });
   identity(reply);
   if (!reply.ok) return;
@@ -626,7 +649,7 @@ export function renderMenu(revealSelection = false) {
   document.body.classList.remove("practice-active");
   // One tune for the whole hub: going between the Lobby and the Plaza
   // doesn't restart it (owner, 26 Nov 2026).
-  audio.setTheme("lobby");
+  audio.setTheme(songOf("lobby"));
   pwa.sync();
   const p = state?.players.find((p) => p.id === myId);
   const isRoom = !!p;
@@ -643,7 +666,8 @@ export function renderMenu(revealSelection = false) {
     (!accountsUI()?.account ||
       !accountsUI().checked ||
       !connected ||
-      titleWanted())
+      titleWanted() ||
+      termsStageNow() !== "settled")
   )
     return renderGate();
   document.body.classList.remove("gate-active");

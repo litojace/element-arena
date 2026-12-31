@@ -5,7 +5,7 @@
  * lobby/menu.ts). The server checks the switch, the release list and the
  * player's own progress; its refusals toast as any reply's do
  * (net/request.ts). Used by a stage's results (Play again,
- * story-results.ts) and the dev tool (story-stage-dev.ts).
+ * story-result-actions.ts) and the dev tool (story-stage-dev.ts).
  */
 import type { Reply } from "../../../../packages/shared/src/index";
 import { STORY_CONTENT } from "../../../../packages/shared/src/story/releases";

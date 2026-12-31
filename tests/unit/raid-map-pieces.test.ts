@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SOMNARA, TIDEWYRM } from "../../packages/shared/src/raid";
+import { ASCENDANT_SNOOZAKU } from "../../packages/shared/src/raid-ascendant";
+import { somnaraSequenceLength } from "../../packages/shared/src/raid-somnara";
 import type { Snapshot } from "../../packages/shared/src/index";
 import { packMapPieces } from "../../apps/client/src/raid-map-atlas";
 import {
@@ -7,7 +9,10 @@ import {
   crackBox,
   lagoonPieces,
 } from "../../apps/client/src/raid-lagoon-pieces";
-import { cloudDeckPieces } from "../../apps/client/src/raid-cloud-deck-pieces";
+import {
+  cloudDeckPieces,
+  plaqueWidth,
+} from "../../apps/client/src/raid-cloud-deck-pieces";
 import {
   correctStepPad,
   isNightmare,

@@ -8,6 +8,7 @@
  * own English until the translations catch up
  * (tests/unit/i18n-spire.test.ts says when they must).
  */
+import { shownBossWords } from "../../../packages/shared/src/boss-shown-names";
 import { CHARACTERS } from "@arena/shared";
 import { ENGLISH, t, translated } from "./i18n";
 import {
@@ -23,15 +24,22 @@ import {
   type SpireRole,
   type SpireZone,
 } from "../../../packages/shared/src/spire";
+import {
+  pairOf,
+  type SpirePairId,
+} from "../../../packages/shared/src/spire-rares";
 
 type Params = Readonly<Record<string, string | number>>;
-/** The key's line if its English is `english`, else `english` itself. */
-const word = (key: string, english: string, params?: Params) =>
-  translated(
+/** The key's line if its English is the data's `line`, else `line` itself. */
+const word = (key: string, line: string, params?: Params) => {
+  // The data keeps a renamed boss's old name, for the server and apps 1.x.
+  const english = shownBossWords(line);
+  return translated(
     (ENGLISH as Readonly<Record<string, string>>)[key] === english ? key : "",
     english,
     params,
   );
+};
 
 export const spireZoneName = (z: SpireZone) =>
   word(`spire.zone.${z.id}.name`, z.name);
@@ -93,6 +101,12 @@ export function spireBlessingLine(id: SpireBlessingId, stacks = 0) {
   });
 }
 
+/** Two blessings that belong together: their name, and what they add. */
+export const spirePairName = (id: SpirePairId) =>
+  word(`spire.pair.${id}.name`, pairOf(id).name);
+export const spirePairText = (id: SpirePairId) =>
+  word(`spire.pair.${id}.text`, pairOf(id).text);
+
 /** "Cragmuff's eruptions": what an elite captain borrowed. */
 export const spireMechanicBorrowed = (id: SpireEliteMechanic) =>
   word(
@@ -121,10 +135,13 @@ export function spireFinishTip(message: string) {
     const zone = Object.values(SPIRE_ZONES).find((z) => z.ascendant === m![1]);
     return t(
       m[2] === "stands" ? "spire.tip.bossHeld.one" : "spire.tip.bossHeld.other",
-      { boss: zone ? spireAscendantName(zone) : m[1], from: m[3] },
+      {
+        boss: zone ? spireAscendantName(zone) : shownBossWords(m[1]),
+        from: m[3],
+      },
     );
   }
   m = /^Floor (\d+) cleared — the top of your climb for now\.$/.exec(message);
   if (m) return t("spire.tip.top", { floor: m[1] });
-  return message;
+  return shownBossWords(message);
 }

@@ -1,5 +1,6 @@
 import { fashionCut } from "./fashion-fits";
 import { epicFashion } from "./epic-fashion";
+import { isLong } from "./long-garments";
 import { rareFashion, UNDER } from "./rare-fashion";
 import type { CharacterId } from "@arena/shared";
 import type { FashionCollection } from "../../../../packages/shared/src/shop";
@@ -20,5 +21,5 @@ export function fashionOutfit(
   if (collection === "abyssal-expedition")
     return epicFashion(id, dir, collection, p, head);
   // Each Rare collection has its own construction (rare-fashion.ts).
-  return rareFashion(collection, id, dir, p, head, fashionCut(id, dir, collection)).map(({ part, svg, under }) => [part, (under ? UNDER : "") + svg]);
+  return rareFashion(collection, id, dir, p, head, fashionCut(id, dir, collection, isLong(collection, id)), fashionCut(id, dir, collection)).map(({ part, svg, under }) => [part, (under ? UNDER : "") + svg]);
 }

@@ -33,7 +33,7 @@ type Size = {
  *  follow the language). */
 const STROLLER = 0,
   REGULAR = 4,
-  SIGHTSEER = 6;
+  SIGHTSEER = 5;
 
 /** Where you stand, so every run (and main's, for the before shots) shows
  *  the same part of the square: south of the fountain, on its stones. */

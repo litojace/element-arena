@@ -13,7 +13,8 @@ import { mixHex } from "../champion-markings";
 const INK = "#1b1636";
 const HEX = /^#[0-9a-f]{6}$/i;
 
-function luminance(c: string) {
+/** WCAG relative luminance of a #rrggbb color (0 to 1). */
+export function luminance(c: string) {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const x = Number.parseInt(c.slice(i, i + 2), 16) / 255;
     return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;

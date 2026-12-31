@@ -2,7 +2,7 @@
 
 The owner asked (3 Dec 2026) for the game in **Vietnamese, Spanish,
 Simplified Chinese, Japanese and Korean**, besides English: each written the
-way its own players talk, **cute, funny and Gen Z, never rude**.
+way its own players talk, **warm, funny and clear, never rude**.
 
 This page is the plan, the rules for the code, and the voice of each
 language. Code: `apps/client/src/i18n/` (`index.ts`, and one folder per
@@ -10,30 +10,34 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 
 ## Where it stands
 
-| Part                                                                                            | State      |
-| ----------------------------------------------------------------------------------------------- | ---------- |
-| Languages, `t()`, the choice kept, `<html lang>`, CJK fonts                                     | done       |
-| Settings (all four tabs, Skills, Language list)                                                 | translated |
-| Title screen, sign-in, guest pass, How to play, Controls, tour, Getting started                 | translated |
-| The email-link page (`auth/landing.ts`) and the "Check your email" popup (`auth/email-sent.ts`) | translated |
-| Connecting and loading screens (the server waking up, the startup steps)                        | translated |
-| Lobby, top bar, mode menu, Play drawer, rooms, Rooms list, Quick Match, party                   | translated |
-| Lobby fighter lines (quips), unlocks by level, Solo test's panel                                | translated |
-| Results, rewards, level-up, daily gift, match recap, coach                                      | translated |
-| Roster, Shop, Wardrobe, skills window chrome, elements and rarities                             | translated |
-| Missions, Journey, pets, player card, friends, ranks, match history                             | translated |
-| Shop items: skins, Looks, sets, pet skins, rewards, titles (not raid ones)                      | translated |
-| Battle HUD words cast in the fight (floating combat words)                                      | translated |
-| Plaza (signs, LED wall, Plaza today, map, fishing, album), chat, quick chat                     | translated |
-| Raids: Raid Hall, briefing, fight callouts and HUD, rites, results, raid data                   | translated |
-| Fighter and skill names and descriptions (packages/shared)                                      | translated |
-| Server messages (errors, toasts the server words)                                               | translated |
-| Updates, full screen help, invitations, sharing, Credits (`misc`)                               | translated |
-| Spire (climb, floors, blessings, briefings, battle HUD line, results)                           | translated |
-| PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                   | translated |
-| Story mode (behind its flag): comics (`story.*`), the world map and Notebook (`storymap.*`)     | translated |
-| The age gate's statements, account deletion messages                                            | English    |
-| Privacy policy, terms, store listings                                                           | English    |
+| Part                                                                                                                          | State      |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Languages, `t()`, the choice kept, `<html lang>`, CJK fonts                                                                   | done       |
+| Settings (all four tabs, Skills, Language list)                                                                               | translated |
+| Title screen, sign-in, guest pass, How to play, Controls, tour, Getting started                                               | translated |
+| The email-link page (`auth/landing.ts`) and the "Check your email" popup (`auth/email-sent.ts`)                               | translated |
+| Connecting and loading screens (the server waking up, the startup steps)                                                      | translated |
+| Lobby, top bar, mode menu, Play drawer, rooms, Rooms list, Quick Match, party                                                 | translated |
+| Lobby fighter lines (quips), unlocks by level, Solo test's panel                                                              | translated |
+| Results, rewards, level-up, daily gift, match recap, coach                                                                    | translated |
+| Roster, Shop, Wardrobe, skills window chrome, elements and rarities                                                           | translated |
+| Missions, Journey, pets, player card, friends, ranks, match history                                                           | translated |
+| Shop items: skins, Looks, sets, pet skins, rewards, titles (not raid ones)                                                    | translated |
+| Battle HUD words cast in the fight (floating combat words)                                                                    | translated |
+| Plaza (signs, LED wall, Plaza today, map, fishing, album), chat, quick chat                                                   | translated |
+| Raids: Raid Hall, briefing, fight callouts and HUD, rites, results, raid data                                                 | translated |
+| Fighter and skill names and descriptions (packages/shared)                                                                    | translated |
+| Server messages (errors, toasts the server words)                                                                             | translated |
+| Updates, full screen help, invitations, sharing, Credits (`misc`)                                                             | translated |
+| Spire (climb, floors, blessings, briefings, battle HUD line, results)                                                         | translated |
+| Spire: the weekly challenge (`weekly.*`)                                                                                      | translated |
+| PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                                                 | translated |
+| Story mode (behind its flag): chapters 1 and 5 (`story.*`), the map and Notebook (`storymap.*`), stickers (`storystickers.*`) | translated |
+| How the game tells of its story mode: its cards, premiere and signs (`storyintro.*`)                                          | translated |
+| Story mode: the Keepers' notes (`storynotes.*`)                                                                               | translated |
+| Story mode: what a champion says in the Lobby to its friend (`storyquips.*`)                                                  | translated |
+| The age gate's statements, account deletion messages                                                                          | English    |
+| Privacy policy, terms, store listings                                                                                         | English    |
 
 The last two rows are legal wording and store listings. **They stay in
 English in every language** (owner, 4 Dec 2026: "cứ để tiếng anh phần pháp
@@ -113,7 +117,12 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   `themes/poster/vietnamese.css` under `:lang(vi)`). The language specs run
   `expectMarksWhole` (`tests/visual/marks-cut.ts`) on each Vietnamese
   screen: it finds a cut mark by its pixels, which `scrollHeight` never
-  sees. Ink on the edge of a neighbour's letters doesn't count: CI's
+  sees. A 10 px line can lose a whole acute as one pixel (the Lobby's
+  "ĐANG CHỌN CHẾ ĐỘ" read "CHÊ"), so a solid pixel counts double, and the
+  rest of the letter under the cut is not taken for a neighbour. It only
+  sees the states a spec opens: call it in each one that has its own words.
+  A player's name can be Vietnamese in any language, so its box has the room
+  without `:lang(vi)` (`tests/visual/vietnamese-names.spec.ts`). Ink on the edge of a neighbour's letters doesn't count: CI's
   Chromium can draw a heading's letter one pixel aside while the box under
   it is lifted. A box behind something solid (the Lobby's open seat under
   an open comic or panel) is not judged: its words don't show, and what
@@ -128,15 +137,16 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
 ## The voice
 
 One idea for all six: **a friend who plays the game with you**. Warm,
-playful, a little cheeky, and always clear.
+funny, and always clear: a 12-year-old laughs, and a 40-year-old doesn't
+wince. The owner asked for exactly that (31 Dec 2026: "vẫn tếu lâm nhưng đừng
+cục súc và genZ quá", still funny, but not gruff and not too Gen Z). The joke
+comes from the character and the moment, never from the slang.
+Older lines that break these rules change when their screen is worked on.
 
-**English too** (owner, 4 Dec 2026: "bây giờ những ngôn ngữ khác đã theo
-phong cách vui tươi gen Z rồi, nên giờ còn mỗi english thôi", the other
-languages are fun and Gen Z now, only English is left). English was the
-plain source the others were translated from. It now speaks in the same
-voice, and every new line, in the game and on the website, is written that
-way from the start. The other languages translate the meaning, not the
-words: a joke that works in English may become a different joke in Korean.
+**English too** (owner, 4 Dec 2026). English speaks in the same voice, and
+every new line in the game is written that way from the start. The other
+languages translate the meaning, not the words: a joke that works in English
+may become a different joke in Korean.
 
 - **Buttons and labels are plain and short**: Open, Log out, Leave match.
   Slang there makes a player stop and think. The fun goes in the small
@@ -146,16 +156,24 @@ words: a joke that works in English may become a different joke in Korean.
 - **No swear words, no insults, no crude jokes**, not even mild ones, in
   any language: players include teenagers (the age gate). The unit test
   holds a list per language; it is a floor, not the rule.
-- **Slang that lasts**: words most players of the language know, not this
-  month's meme, which dates the game in a year.
+- **Light on slang**: a word most people of the language know, one in a line
+  at most, and most lines need none. Never a meme, a chat abbreviation, a
+  stretched letter ("sooo") or a row of exclamation marks: they date the game
+  and make it sound childish.
+- **Never gruff**: no clipped orders, no bossing the player about, no rough
+  words between friends. A line that sounds short-tempered when you read it
+  aloud is written again.
 - **Native first**: write what a player of that language would write, not
   English word for word. A translation that reads like a translation is
   wrong even when every word is right.
 
 ### English (en)
 
-US English, talking to the player as **you**, with contractions (you're,
-let's, don't). A friend on voice chat: hyped when they win, chill when
+American English, never British (owner, 27 Dec): color, gray, center,
+canceled, "on the weekend"; soccer, vacation and cookie, not football, holiday
+and biscuit; a spoken line has an American voice.
+`tests/unit/american-english.test.ts` fails on British spelling. Talk to the
+player as **you**, with contractions (you're, let's, don't). A friend on voice chat: glad when they win, kind when
 they lose, never smug.
 
 - **Buttons and labels stay plain**: Play, Open, Log out, Leave match, in
@@ -165,12 +183,12 @@ they lose, never smug.
   level-ups, loading lines, item and fighter flavour: "No XP this time ·
   play 20 real seconds and it counts.", "Rank up! A whole new tier.",
   "Nobody online yet. Invite your crew!"
-- **Slang that lasts, that every player knows**: GG, clutch, W, let's go,
-  vibe, lowkey, glow-up, cozy, iconic, big brain, speedrun, bestie, chef's
-  kiss, main character. One at most in a line; most lines need none. The
-  warmth comes from how a line is said, not from stacking slang.
-- **Never**: chat abbreviations in the interface (fr, ngl, tbh, rn, w/),
-  this month's memes (rizz, skibidi, gyatt, "it's giving", "who dis"),
+- **Words every player knows are fine**: GG, let's go, cozy, speedrun. One at
+  most in a line; most lines need none. The warmth comes from how a line is
+  said. "Somebody should write a song." is funnier than "Legend behavior."
+- **Never**: words that belong to one year (lowkey, main character, glow-up,
+  W, vibe, "behavior" as praise), chat abbreviations (fr, ngl, tbh, rn, w/),
+  memes (rizz, skibidi, gyatt, "it's giving", "who dis"),
   anything that mocks the player ("skill issue", "L + ratio", "cope"),
   swear words or their stand-ins (wtf, af), and emoji in lines (the icons
   do that).
@@ -200,6 +218,19 @@ What English lines must stay word for word (owner, 4 Dec 2026):
   mismatches); `tests/unit/i18n-server.test.ts` fails. To make a server
   reply friendlier, give the client a display line of its own, keyed apart
   from the server's sentence; never edit the line in place.
+- **A request that fails** (`net/api-problem.ts`): the player reads a line
+  in their language that says what to do; the raw reason goes to the
+  console, without a player's id. A screen that loads something passes its
+  own line to `problemLine(error, "loading the Shop", t("…"))` and never
+  shows `error.message` of a raw error. Notes for whoever runs the server
+  (its database, its setup) never reach a player
+  (`tests/unit/api-problem.test.ts`).
+- **A refused login step** (`auth/auth-problem.ts`): the login service's
+  error codes each have a line (`welcome.auth.problem.*`), two rows at most
+  on a 667×375 phone; a code without one reads the general line. A line
+  never says more than the service did: a wrong password and an unknown
+  address read the same (`tests/unit/auth-problem.test.ts`,
+  `tests/visual/login-errors.spec.ts`).
 - **Lines that mirror `packages/shared`** (skills, combos, passives, rites,
   roles, bios, skins, sets, collections, raid and Spire data): change the
   data and the line together, word for word, every number as it was
@@ -216,45 +247,80 @@ What English lines must stay word for word (owner, 4 Dec 2026):
 
 ### Tiếng Việt (vi)
 
-Xưng "bạn", nói về đội ngũ là "tụi mình". Rõ ràng, tự nhiên, ấm áp trước
-đã, vui sau: "xài từ ngữ genZ dân giã nhiều quá cũng ko tốt" (owner, 22 Dec).
-Viết _không, gì vậy, thật_, đừng viết _hổng, hông, dị, thiệt_; chỉ Wombolder
-xưng _tui_. Điểm nhẹ _nè, nha, luôn, xíu, chill, xịn_, đừng dồn nhiều từ vào
-một câu; cái vui đến từ tình huống và tính cách nhân vật. Nút ngắn:
-Mở, Thêm, Đăng xuất. Từ game giữ nguyên khi người chơi Việt quen dùng:
-Game, raid, fps. Không viết tắt kiểu chat (k, dc, ko) trong
-giao diện.
+Xưng "bạn", nói về đội ngũ là "tụi mình". Văn nói tự nhiên, như một cuốn
+truyện tranh dịch hay: rõ ràng, ấm áp trước, vui sau. Cái vui đến từ tình
+huống và tính cách nhân vật, không đến từ từ lóng ("xài từ ngữ genZ dân giã
+nhiều quá cũng ko tốt", owner, 22 Dec; "vẫn tếu lâm nhưng đừng cục súc và genZ
+quá", 31 Dec).
+
+- Viết _không, gì vậy, thật_, đừng viết _hổng, hông, dị, thiệt_; chỉ Wombolder
+  xưng _tui_.
+- Không dùng _vãi, xỉu, đỉnh, xịn xò, chill, flex, bruh, check, spoil, hế lô_.
+- Tối đa một tiếng đệm (_nha, nè, đó, mà, hả_) trong một câu, và nhiều câu
+  không cần.
+- Không cộc lốc, không ra lệnh trống không, không _mày/tao_. "Đừng vào một
+  mình." nghe hiền hơn "Cấm vào một mình."
+- Viết từ ý, không dịch từng chữ: đọc to lên, nếu không ai nói vậy thì viết
+  lại.
+
+Nút ngắn: Mở, Thêm, Đăng xuất. Từ game giữ nguyên khi người chơi Việt quen
+dùng: Game, raid, fps. Không viết tắt kiểu chat (k, dc, ko) trong giao diện.
 
 ### Español (es)
 
 Latinoamericano neutro, de **tú**, para jugadores en EE. UU. y
 Latinoamérica: _celular_, _agregar_, _mouse_, _control_ (not _móvil_,
-_añadir_, _ratón_, _mando_). Light, warm slang most speakers share:
-_a todo lo que da_, _modo zen_, _épico_, _ni modo_, _en serio_,
-diminutives (_chispitas_, _ligerita_, _solito_). Avoid words that are
-harmless in one country and rude in another.
+_añadir_, _ratón_, _mando_). Warm everyday phrases
+most speakers share (_ni modo_, _en serio_, _de verdad_) and diminutives
+(_chispitas_, _ligerita_, _solito_), one in a line at most. Not _épico_,
+_icónico_, _qué nivel_ or _modo …_ as praise. Avoid words that are harmless in
+one country and rude in another.
 
 ### 简体中文 (zh-Hans)
 
 Mainland Simplified, 称"你". Gaming words players use: 英雄 (fighters), 技能,
 冷却, 大招, 团本 (raid), 对战, 观战. Cute particles sparingly: 哦, 啦, ～.
-Gen Z flavour that ages well: 佛系, 拉满, 清晰到爆, 高能, 一网打尽. No 网络脏话
+Everyday spoken Chinese, with no net slang (官宣, 拉满, 高能, 佛系, 绝绝子):
+a plain sentence with a turn in it is funnier. No 网络脏话
 (卧槽 and the like), no 谐音 jokes that hide one.
 
 ### 日本語 (ja)
 
 Casual and friendly (だよ, してね), no keigo in game lines, never rude
 (no クソ, 死ね…). Game words as Japanese players say them: キャラ (fighters),
-スキル, クールダウン, 必殺技, レイド, BGM, 効果音, プラザ. Light youth flavour:
-まったり, 全部のせ, まるっと, 神クリップ. Prefer short katakana in buttons:
+スキル, クールダウン, 必殺技, レイド, BGM, 効果音, プラザ. Soft everyday words
+(まったり, まるっと), no net or youth slang (神〜, 公式認定, ヤバい, ガチ, エモい).
+Prefer short katakana in buttons:
 "Player card" is プロフィール there, the longer プレイヤーカード does not fit.
 
 ### 한국어 (ko)
 
 해요체, friendly and cute (~요!, 팡팡, 쑥쑥), no 반말 orders, no 욕설 or its
 초성 (ㅅㅂ, ㅈㄴ). Game words as Korean players say them: 캐릭터, 스킬, 쿨타임,
-궁극기, 레이드, 매치, 관전, 광장. MZ flavour that stays clean: 꿀잼, 실화?,
-풀옵션, 차분 모드.
+궁극기, 레이드, 매치, 관전, 광장. Everyday spoken Korean, no MZ slang (찐,
+인증, 레전드, 실화?, 꿀잼, 최애).
+
+### The story's voice
+
+The story is told in the same voice, with three things of its own. The page
+[docs/review/story-flow/VOICE-SHEET.md](review/story-flow/VOICE-SHEET.md) shows
+it in lines before and after.
+
+- **The narrator** (captions, "Previously", a stage's reason) speaks in full,
+  plain sentences and keeps the joke in the fact: "Mystowl said it'd come.
+  Then it dozed off."
+- **Every champion sounds like itself**, in every language: Wombolder blunt
+  and warm-hearted, Glacelle dry and never with an exclamation mark, Mossloth
+  slow, Terradon an elder, Duskveil grand about being scary, Halcyra proud. Cover
+  the name: the line should still say who speaks.
+- **A catchphrase is allowed**: Halcyra is "iconic" and says so. It is that
+  champion's joke, so nobody else, and no menu, borrows the word.
+- **One word for one thing** through the whole story: a Keeper, an Echo, a
+  tussle and "in tune again" keep the glossary's word in every chapter.
+
+A bubble holds about 80 letters (a Chinese, Japanese or Korean one counts
+two). A new line is as short as the old one or shorter: the champions never
+shrink to make room for words (`tests/unit/story-chapter-words.test.ts`).
 
 ## Glossary
 
@@ -281,6 +347,8 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
 | The Hum (story)          | Tiếng Ngân                  | el Son                               | 共鸣               | ひびき                         | 울림                 |
 | The wrong note (story)   | Nốt sai                     | la nota equivocada                   | 错音               | まちがった音                   | 틀린 음              |
+| Echo (Spire, story)      | Echo                        | Eco                                  | 回响               | エコー                         | 에코                 |
+| Encore (story)           | Encore                      | Encore                               | 返场               | アンコール                     | 앙코르               |
 | Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
 | Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
 | Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |
@@ -299,10 +367,10 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Outfit (Wardrobe tab)    | Trang phục                  | Atuendo                              | 装扮               | コーデ                         | 코디                 |
 | Equip                    | Trang bị                    | Equipar                              | 装备               | 装備                           | 장착                 |
 | Pets                     | Thú cưng                    | Mascotas                             | 宠物               | ペット                         | 펫                   |
-| Skin                     | skin                        | aspecto                              | 皮肤               | スキン                         | 스킨                 |
+| Skin                     | skin                        | skin                                 | 皮肤               | スキン                         | 스킨                 |
 | Aura                     | Hào quang                   | Aura                                 | 光环               | オーラ                         | 오라                 |
-| Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | アイコン枠                     | 프로필 테두리        |
-| Damage                   | Dame                        | Daño                                 | 伤害               | ダメージ                       | 피해 / 딜량          |
+| Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | フレーム                       | 프레임               |
+| Damage                   | Sát thương                  | Daño                                 | 伤害               | ダメージ                       | 피해 / 딜량          |
 | Round                    | hiệp                        | ronda                                | 局                 | ラウンド                       | 라운드               |
 | Dash                     | Lướt                        | Impulso                              | 冲刺               | ダッシュ                       | 대시                 |
 | Lobby                    | sảnh                        | Lobby                                | 大厅               | ロビー                         | 로비                 |
@@ -319,6 +387,56 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Revive                   | hồi sinh                    | reanimar                             | 复活               | 復活                           | 부활                 |
 | Ascendant (boss form)    | Thăng Hoa                   | Ascendido                            | 升格               | 覚醒                           | 각성                 |
 
+### What an Echo is
+
+**An Echo is a purple copy of a champion that a big tussle leaves
+behind. Win one tussle against it and it calms down: it pops, and it's
+fine.** A new player doesn't know the word (owner, 22 Dec 2026), so a chapter's first line
+about an Echo says what it is in half a line, in the same words everywhere:
+
+|                  | en                     | vi                   | es                      | zh-Hans      | ja                   | ko                 |
+| ---------------- | ---------------------- | -------------------- | ----------------------- | ------------ | -------------------- | ------------------ |
+| a copy           | copy                   | bản sao              | copia                   | 残影         | コピー               | 복제본             |
+| tussles leave it | our tussles leave them | trận giao lưu để lại | los dejan los amistosos | 切磋后留下的 | 手合わせのあとに残る | 대련하고 나면 남는 |
+| purple           | purple                 | màu tím              | morado                  | 紫色         | 紫色                 | 보라색             |
+| it calms down    | they settle down       | tụi nó yên           | se calman               | 就安静了     | おとなしくなる       | 얌전해져요         |
+
+- Vietnamese says once, in chapter 1, that "Echo" means "tiếng vang". Never
+  "cái bóng": in chapter 3 a shadow is how you tell the real Inkpurr.
+- Chapter 3's first line says only that an old tussle left them, not "copy":
+  Inkpurr's own copies are a different thing there.
+
+### Simplified Chinese: names settled by the second read
+
+The line-by-line read of the Chinese (Review, below; 23 Dec 2026) found some things under
+two names. Use these, on every screen:
+
+| English                | zh-Hans  | Not                                        |
+| ---------------------- | -------- | ------------------------------------------ |
+| Spire                  | 尖塔     | Spire, 高塔                                |
+| Climb (the Spire)      | 登塔     | 攀登                                       |
+| Echo                   | 回响     | 回声                                       |
+| Bot                    | 人机     | 机器人, AI                                 |
+| Boss                   | 首领     | Boss                                       |
+| Void Shard             | 虚空碎片 | Void Shards                                |
+| Golden Hour            | 黄金时段 | Golden Hour                                |
+| Entrance (cosmetic)    | 登场特效 | 入场                                       |
+| Victory (cosmetic)     | 胜利特效 | 胜利姿势, 胜利动作, 终结特效               |
+| Stagger (raid)         | 硬直     | 失衡                                       |
+| Ready (party)          | 已准备   | 就绪                                       |
+| Friend or join request | 申请     | 请求                                       |
+| Mochi                  | 麻薯     | 麻糬                                       |
+| Mystowl's Hush         | 噤声     | 嘘声                                       |
+| Ascendant (raid boss)  | 升格     | 觉醒, which is a Mythical skin's Awakening |
+| What an Echo is        | 紫色残影 | 复制体, 分身 (Inkpurr's copies)            |
+| Free-for-all           | 混战     | 大乱斗                                     |
+| Party                  | 队伍     | 小队                                       |
+| Raid calls             | 指令     | 战术呼叫                                   |
+| Self-revive            | 自我复活 | 自救复活                                   |
+| A victory item's name  | …庆祝    | …终结                                      |
+| A player's own picture | 照片     | 图片                                       |
+| A raid run, a match    | 一场     | 一局 (a round)                             |
+
 ## Review
 
 The translations were written by a Claude session, not by native speakers.
@@ -328,3 +446,12 @@ without waiting for a native review (4 Dec 2026); a native speaker of each
 language should still read every translated screen with `?lang=` when one
 can: tone and slang are where a translation goes wrong without being wrong.
 Players' reports of an odd line go to the line in its area file.
+
+For version 1.1 (23 Dec 2026) two more Claude sessions a language read every
+line of the game and the website as a player of that language would, and
+agreed on each change. That is still not a person's read. What it settled is
+held by tests: one skill or boss attack has one name everywhere
+(`tests/unit/i18n-one-name.test.ts`), Spanish stays Latin American
+(`tests/unit/spanish-latam.test.ts`), and the website's build stops when an
+English word has two meanings and its table doesn't choose
+(`apps/site/tools/site-i18n.ts`).

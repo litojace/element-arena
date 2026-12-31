@@ -3,7 +3,7 @@
  * the real client drawing the real server simulation, stepped tick by tick,
  * with every fighter firing its ultimate within a few ticks of the others.
  * Each scene writes one frame per tick to site-clips/scenes/<name>/;
- * apps/site/tools/pick-scenes.py keeps the busiest frame of each.
+ * apps/site/tools/make-scenes.py cuts the frame picked for each.
  *
  *   npx playwright test --config scripts/site-clips/playwright.config.ts scenes
  */
@@ -19,8 +19,8 @@ import {
   BOSS_SKILL_SCENES,
   CLEAN,
   RAID_SCENES,
-  SCENES,
   TICKS,
+  WEBSITE_SCENES,
   stage,
   step,
 } from "./scenes";
@@ -29,9 +29,11 @@ const OUT = "site-clips/scenes";
 
 /** SCENES=a,b records only those (by name). */
 const ONLY = process.env.SCENES?.split(",");
-for (const s of [...SCENES, ...RAID_SCENES, ...BOSS_SKILL_SCENES].filter(
-  (s) => !ONLY || ONLY.includes(s.name),
-))
+for (const s of [
+  ...WEBSITE_SCENES,
+  ...RAID_SCENES,
+  ...BOSS_SKILL_SCENES,
+].filter((s) => !ONLY || ONLY.includes(s.name)))
   test(`scene ${s.name}`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 874, height: 402 },

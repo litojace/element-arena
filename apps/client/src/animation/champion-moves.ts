@@ -750,18 +750,21 @@ const duskveilVictory: Move = (s) => {
   p.tail.rotation = Math.sin(t * 9) * 1.0 * swing;
   s.move(Math.sin(t * 4.5) * 9 * swing, -(5 - Math.cos(t * 9) * 4) * swing);
   s.spin(Math.sin(t * 4.5) * 0.1 * swing);
-  // Blinks out...
-  const gone = bump(t, 1.15, 1.6);
-  s.fade(1 - 0.85 * gone);
-  if (gone > 0) s.squash(1 - 0.12 * gone, 1 - 0.12 * gone);
-  // ...and is back with a boo: tall, arms up, floating high.
+  // Huddles down small, hood low: in sight, as a victory's own scene stands
+  // tallest round it now (skins/mythic-moments/)...
+  const huddle = bump(t, 1.15, 1.6);
+  if (huddle > 0) s.squash(1 + 0.08 * huddle, 1 - 0.2 * huddle);
+  p.head.y += 5 * huddle;
+  p.armL.rotation = -0.3 * huddle;
+  p.armR.rotation = 0.3 * huddle;
+  // ...and springs up with a boo: tall, arms up, floating high.
   const back = ease(t, 1.56, 1.66);
   const pop = bump(t, 1.56, 1.9);
   if (pop > 0) s.squash(1 - 0.04 * pop, 1 + 0.14 * pop);
   s.move(s.sway(1.8) * 4 * back, -(9 + s.sway(3.6) * 1.5) * back);
   s.spin(s.sway(1.8) * 0.05 * back);
-  p.armL.rotation = (2.0 + s.sway(7) * 0.15) * back;
-  p.armR.rotation = (-2.0 - s.sway(7) * 0.15) * back;
+  p.armL.rotation += (2.0 + s.sway(7) * 0.15) * back;
+  p.armR.rotation += (-2.0 - s.sway(7) * 0.15) * back;
   p.tail.rotation += s.sway(1.8, 1) * 0.5 * back;
   // Legs.
   p.legL.rotation += -Math.sin(t * 4.5) * 0.4 * swing;

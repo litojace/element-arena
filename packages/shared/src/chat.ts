@@ -161,6 +161,11 @@ export interface ChatLine {
   text?: string;
   /** A quick line's id. */
   quick?: ChatQuick;
+  /**
+   * A comic sticker's id (stickers.ts), `quick` then being the emote an app
+   * from before stickers shows in its place.
+   */
+  sticker?: string;
   /** In a room: the speaker's fighter, for a bubble over them in battle. */
   fighter?: string;
   /** In a room: the speaker is watching it (no fighter, no side). */

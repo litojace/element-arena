@@ -43,7 +43,8 @@
   fill: var(--ink);
   stroke: none;
 }
-/* A chat bubble from the same raider sits above the badge. */
+/* A chat bubble from the same raider sits above what is over their name
+   (--head-room: arena-scene.ts). */
 :root[data-ui="poster"] .battle-nameplate.has-ping > .chat-bubble {
-  bottom: calc(100% + 42px);
+  bottom: calc(100% + var(--head-room) + 7px);
 }

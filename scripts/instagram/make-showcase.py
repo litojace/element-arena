@@ -6,8 +6,8 @@
 
 One skin from each set, on the champion it looks best on (owner, 9 Dec):
 each turns front, side, back and round in the game's fitting room, slowly
-enough to see it, then plays its Entrance or Victory; the Mythical at
-Stage III ends on its Ultimate. Each skin sits on its champion's own colour
+enough to see it, then plays its Entrance or Victory; the Mythical, at
+Stage III, plays both. Each skin sits on its champion's own colour
 (packages/shared CHARACTERS color, the Lobby's --el), and one skin fades
 into the next. Framed in Poster's look as make-reel.py
 frames post 8 (it borrows that file's plates, chips, logo and ground), with
@@ -63,7 +63,7 @@ FADE = 8  # frames of each skin fading in over the last one
 # Rarity colours: the game's tokens (apps/client/src/ui/tokens.css --r-*).
 RARITY = {"legendary": ("LEGENDARY", "#ffbf3c"), "mythical": ("MYTHICAL · STAGE III", "#ff9be0")}
 # Seconds of each play kept, from its press.
-PLAY_SECONDS = {"entrance": 1.7, "victory": 1.7, "ultimate": 1.8}
+PLAY_SECONDS = {"entrance": 1.7, "victory": 1.7}
 CROP = (0, 280, 1200, 1480)
 CLIP_W, CLIP_TOP = 912, 700
 END_SECONDS = 2.5
@@ -220,10 +220,8 @@ def main():
             clip = Image.open(path).convert("RGB").crop(CROP).resize((CLIP_W, CLIP_W), Image.LANCZOS)
             frame.paste(clip, (side, CLIP_TOP))
             if label:
-                ult = label == "ultimate"
                 plate(frame, side + 24, CLIP_TOP + 24, label.upper(), anton(50), INK,
-                      RARITY[skin[2]][1] if ult else WHITE, pad=(26, 10),
-                      shadow=((10, 8), HOT if ult else (0, 0, 0, 90)))
+                      WHITE, pad=(26, 10), shadow=((10, 8), (0, 0, 0, 90)))
             if skin[0] == COVER and k == 5:
                 cover = frame.copy()  # its front, as it first stands
             shown = frame

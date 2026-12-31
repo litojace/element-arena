@@ -8,6 +8,8 @@
  * and the streaming stars stay drawn and moving over them.
  */
 import { PORTS, RINGED, SKIES, WORLD } from "../dens/space";
+import { ceilingRect } from "../ceilings/geometry";
+import { spaceCeiling } from "../ceilings/space";
 import type { DenPaint, DenLayer } from "../paint-kit";
 import {
   blob,
@@ -179,6 +181,7 @@ function skies(c: Ctx) {
 }
 
 const SPACE: DenPaint = {
+  ceiling: { ...ceilingRect("space"), dense: 1.25, paint: spaceCeiling },
   "space-p1": deepSpace("p1"),
   "space-p2": deepSpace("p2"),
   "space-p3": deepSpace("p3"),

@@ -8,6 +8,7 @@ import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import type { TidewyrmArena } from "../../apps/server/src/raid-tidewyrm";
 import { TIDEWYRM, type RaidTrait } from "../../packages/shared/src/raid";
 
+const low = vi.hoisted(() => ({ on: false }));
 const drawn = vi.hoisted(() => [] as { piece: string; a: number }[]);
 vi.mock("../../apps/client/src/raid-map-atlas", async (original) => {
   const put = (piece: string, _x: number, _y: number, how?: { a?: number }) =>
@@ -15,7 +16,7 @@ vi.mock("../../apps/client/src/raid-map-atlas", async (original) => {
   return {
     ...(await original<object>()),
     mapAtlas: () => ({}),
-    raidMapLow: () => false,
+    raidMapLow: () => low.on,
     beginMapFrame: () => ({ under: { put }, over: { put } }),
   };
 });
@@ -65,4 +66,41 @@ describe("High Tide's water", () => {
         1,
       );
     });
+
+  it("is seen coming: the floor is wet all through the warning, on Low too, and never dries as it lands", () => {
+    low.on = true;
+    const a = flooding("murky"),
+      { delay } = TIDEWYRM.highTide,
+      landed = a.snapshot(),
+      warned = structuredClone(landed);
+    warned.raid!.floodUntil = 0;
+    warned.raid!.warnings = [
+      {
+        ...{ id: 9002, kind: "hightide", x: 800, y: 450, tx: 800, ty: 450 },
+        ...{ radius: 0, startedAt: landed.time, at: landed.time + delay },
+      },
+    ];
+    const wettest = (state: typeof landed) => {
+      drawn.length = 0;
+      drawLagoon(
+        { scene: {} } as Parameters<typeof drawLagoon>[0],
+        state,
+        false,
+      );
+      return Math.max(
+        0,
+        ...drawn.flatMap(({ piece, a }) => (piece === "flood" ? [a] : [])),
+      );
+    };
+    const through = [0, 0.33, 0.66, 1].map((u) => {
+      warned.time = landed.time + u * delay;
+      return wettest(warned);
+    });
+    expect(through[0]).toBe(0);
+    expect(through[1]).toBeGreaterThan(0.5);
+    expect(through[2]).toBeGreaterThan(through[1]);
+    expect(through[3]).toBeGreaterThan(through[2]);
+    expect(wettest(landed)).toBeGreaterThanOrEqual(through[3]);
+    low.on = false;
+  });
 });

@@ -4,6 +4,7 @@ import { FighterRig } from "../../apps/client/src/animation/rig";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { fakeChildren } from "./fake-children";
+import { fakeObject } from "./fake-object";
 
 /**
  * A costume's light lies on the part it lights, under every part drawn over
@@ -15,26 +16,6 @@ import { fakeChildren } from "./fake-children";
  */
 
 vi.mock("phaser", () => ({ default: {} }));
-
-/** Any Phaser object: every call answers with itself. */
-function fakeObject(own: Record<string, unknown> = {}) {
-  Object.assign(own, { x: 0, y: 0, scaleX: 1, scaleY: 1, alpha: 1 });
-  own.visible = true;
-  own.texture ??= { key: "" };
-  own.frame = { source: { resolution: 1 } };
-  const object: any = new Proxy(own, {
-    get: (_, name: string) => {
-      if (name in own) return own[name];
-      if (name === "setFrame" || name === "then") return undefined;
-      return (...args: any[]) => {
-        if (name === "setTexture") own.texture = { key: args[0] };
-        if (name === "setVisible") own.visible = args[0];
-        return object;
-      };
-    },
-  });
-  return object;
-}
 
 const REST: AnimationPose = {
   hp: 100,
@@ -128,5 +109,20 @@ describe("a rig's lights lie on the parts they light", () => {
     r.moves.count = 0;
     for (let i = 0; i < 5; i++) r.draw(pose);
     expect(r.moves.count).toBe(0);
+  });
+});
+
+describe("the light a Mythical holds", () => {
+  // Two more draws a fighter: below High the glaive is painted lit and still.
+  it("breathes only where the graphics level has room for it", () => {
+    const r = rigOf("voltkit", "stormcrown");
+    const lights = () =>
+      r.list.filter((o: any) => o.texture.key.includes("~lume-") && o.visible);
+    r.draw({ livingLights: false });
+    expect(lights()).toEqual([]);
+    r.draw();
+    expect(lights()).toHaveLength(1);
+    r.draw({ livingLights: false });
+    expect(lights()).toEqual([]);
   });
 });

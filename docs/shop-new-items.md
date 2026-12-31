@@ -1,5 +1,8 @@
 # New Shop skins and items (from 25 Nov 2026)
 
+> Prices here are the ones the items were designed at, which apps 1.x still
+> show and pay. Since 2.0 they cost more: [coin-packs.md](coin-packs.md).
+
 The owner asked for many more skins and items to sell, in every rarity and
 every kind, varied and attractive (25 Nov). This is the plan, the prices and
 the rules every new item follows. One collection ships per pull request,
@@ -66,7 +69,7 @@ Winter, Festival, Garden, Candy, Retro Pixel, Galaxy).
 | 4   | **Borealis**       | Look set (5)     | Tier 2: 750 / 2,250 / 2,500 / 2,000 / 4,500 | The second showcase set beside Galaxy: curtains of northern light                                                                           |
 | 5   | **Birthstone**     | 18 skins + set   | Common / 500                                | A gem palette per champion: a cheap first purchase for every champion                                                                       |
 | 6   | **Rainy Day**      | 18 skins + set   | Rare / 1,500                                | Raincoats, boots and umbrellas: cosy, readable silhouettes, a droplet trail                                                                 |
-| 7   | **Grand Prix**     | 18 skins + set   | Epic / 3,500                                | Racing suits and helmets with lit numbers: speed suits a dash trail                                                                         |
+| 7   | **Grand Prix**     | 18 skins + set   | Epic / 3,500                                | A race-day job each, with one lit detail: speed suits a dash trail                                                                          |
 | 8   | **Sun Dynasty**    | 18 skins + set   | Legendary / 5,500                           | A desert kingdom in gold and lapis: gold is the Legendary finish                                                                            |
 | 9   | **Singles**        | 8 pieces, no set | Tier 0–2: 800 to 4,500                      | A theme of its own each, priced like a set's piece of its slot and tier; a Singles chip after the sets in Collections                       |
 
@@ -96,7 +99,7 @@ a body in two tones (`SUN_TINTS` and `LEGEND_SECOND`, every body at least
 (`modern-sun.ts`: the court's broad bead collar, a pectoral of its trade,
 headwear of its rank) edged in gold with a sun clasp, and a signature table
 (`epic-signature-fx.ts`, `sun`): a motif per champion summoned by the
-ultimate, a gold-sand trail, a sun-mosaic landing and a winged-sunrise
+ultimate, a gold-sand trail, a sun-mosaic landing and a palace-sun
 victory, inside the same drawing budget. The Moon Vizier's lantern becomes
 a brass lamp, the Spice Healer's chestnut a pomegranate and the Lotus
 Sceptre's mallet a gold sceptre crowned with a sun.
@@ -116,8 +119,8 @@ migration `20261204120000_wa_no_kokoro.sql`) comes first, then Korea, China
 and Mexico (for Spanish, the Spanish most US players speak; the owner
 kept Mexico, 4 Dec). Each is priced like every Legendary: 5,500 coins a skin, its
 set at 80% of the skins you don't own (79,200 coins for all 18), no
-real-money price. Their landing and victory are data in `HERITAGE`
-(`epic-signature-fx.ts`), not a branch per set. They stay out of Today's
+real-money price. Their landing and victory are a file each in
+`skins/legend-moments/`, not a branch per set. They stay out of Today's
 Picks until a migration opens them (rule 1). Wa no Kokoro is described in
 [fashion-collections.md](fashion-collections.md). **Arirang** (Korean, migration
 `20261205090000_arirang.sql`) is the second and **Hua Yun** (Simplified Chinese,
@@ -137,22 +140,22 @@ seeded out of Today's Picks and opened with the sets; the six of 26 Nov
 nobody plays yet. Each is priced like a set's piece of the same slot and
 tier, so a single never undercuts a set:
 
-| Piece               | Slot     | Tier | Rarity   | Price | What it does                                   |
-| ------------------- | -------- | ---- | -------- | ----- | ---------------------------------------------- |
-| Firefly aura        | aura     | 0    | Rare     | 900   | Fireflies drift round you, blinking gold       |
-| Crystal aura        | aura     | 1    | Epic     | 1,440 | Violet crystals orbit you and catch the light  |
-| Bubble entrance     | entrance | 0    | Rare     | 1,000 | Float in inside a bubble that pops             |
-| Portal entrance     | entrance | 1    | Epic     | 1,600 | Step out of a swirling portal                  |
-| Laurel frame        | frame    | 0    | Rare     | 800   | A wreath of gold laurel leaves                 |
-| Crown frame         | frame    | 1    | Epic     | 1,280 | A jewelled ring under a gold crown             |
-| Trophy victory      | victory  | 0    | Epic     | 1,800 | A gold trophy rises in a shower of sparkles    |
-| Meteor victory      | victory  | 2    | Mythical | 4,500 | Meteors streak across the sky behind you       |
-| Music aura          | aura     | 0    | Rare     | 900   | Music notes bob round you to the beat          |
-| Rune aura           | aura     | 1    | Epic     | 1,440 | A circle of glowing runes turns beneath you    |
-| Smoke-bomb entrance | entrance | 0    | Rare     | 1,000 | Ninja smoke rolls out low, leaves whirl up     |
-| Rainbow entrance    | entrance | 1    | Epic     | 1,600 | A rainbow arches over you from cloud to cloud  |
-| Balloon victory     | victory  | 0    | Epic     | 1,800 | Balloons float up behind you                   |
-| Disco victory       | victory  | 1    | Epic     | 2,880 | A disco ball spins, its lights sweep the floor |
+| Piece               | Slot     | Tier | Rarity   | Price | What it does                                          |
+| ------------------- | -------- | ---- | -------- | ----- | ----------------------------------------------------- |
+| Firefly aura        | aura     | 0    | Rare     | 900   | A ring of meadow grass, mushrooms and fireflies       |
+| Crystal aura        | aura     | 1    | Epic     | 1,440 | A crown of violet and ice-blue crystals at your feet  |
+| Bubble entrance     | entrance | 0    | Rare     | 1,000 | Float in inside a bubble that pops                    |
+| Portal entrance     | entrance | 1    | Epic     | 1,600 | Step out of a swirling portal                         |
+| Laurel frame        | frame    | 0    | Rare     | 800   | A wreath of gold laurel leaves                        |
+| Crown frame         | frame    | 1    | Epic     | 1,280 | A jewelled ring under a gold crown                    |
+| Trophy victory      | victory  | 0    | Epic     | 1,800 | A gold trophy rises in a shower of sparkles           |
+| Meteor victory      | victory  | 2    | Mythical | 4,500 | Meteors streak across the sky behind you              |
+| Music aura          | aura     | 0    | Rare     | 900   | A record spins under you, notes hopping to the beat   |
+| Rune aura           | aura     | 1    | Epic     | 1,440 | Floating stone tiles, their runes lighting up in turn |
+| Smoke-bomb entrance | entrance | 0    | Rare     | 1,000 | Ninja smoke rolls out low, leaves whirl up            |
+| Rainbow entrance    | entrance | 1    | Epic     | 1,600 | A rainbow arches over you from cloud to cloud         |
+| Balloon victory     | victory  | 0    | Epic     | 1,800 | Balloons float up beside you                          |
+| Disco victory       | victory  | 1    | Epic     | 2,880 | A disco ball spins, its lights sweep the floor        |
 
 ![The eight singles on the Shop's stage](shop-new-items/singles.jpg)
 
@@ -184,7 +187,9 @@ frame by frame (80 ms to 2.3 s) and compared. Fixed:
   `playCollectionEntrance` now fits each burst into `ENTRANCE_BUDGET` (48):
   shockwaves, pillars and rings always stay, the rest is thinned evenly, the
   piece's own burst ahead of its flourish (`tests/unit/entrance-budget.test.ts`
-  replays the rig's queue). New entrances are drawn within the budget.
+  replays the rig's queue). Since 23 Dec 2026 entrances are scenes with no
+  shared flourish ([signature-effects.md](signature-effects.md)), so nothing
+  is fitted any more: only Rainbow throws stars, 12 of them.
 - **Candy's cake** stood below the fighter's feet and read as a pink step in
   front of it: now a three-tier cake behind the fighter, its base hidden by
   the feet, its candles lit above the head.

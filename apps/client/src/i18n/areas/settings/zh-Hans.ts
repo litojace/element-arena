@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
   "settings.vibration": "振动",
   "settings.vibration.note": "打中的时候嗡嗡一下～",
   "settings.motion": "减弱动态效果",
-  "settings.motion.note": "英雄、特效和菜单都更佛系。",
+  "settings.motion.note":
+    "更佛系，但不会消失：光环、登场和特效静静地出现，再慢慢淡出。",
 
   "settings.display": "显示",
   "settings.graphics": "画质",
@@ -30,11 +31,15 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.note.high":
     "满配广场：小动物、夜光和所有灯效全开，高分屏上清晰到爆。",
   "settings.graphics.note.low":
-    "轻量版广场，老手机也能跑：没有小动物和夜光，手机能跑多流畅就多流畅。对战里的攻击、预警和技能一个不少，只是装饰火花少一点。",
+    "攻击、预警和你的装扮一个不少。只少一点清晰度、装饰火花和广场景物。",
   "settings.graphics.note.auto":
-    "默认从高画质开始。广场卡了会自动切到低；对战只在掉帧时少放点装饰火花。",
+    "自动帮你选。广场卡了会切到低，对战会自己调整，调低了会告诉你一声。",
   "settings.graphics.note.autoLow":
     "自动已为这台设备的广场选了{level}画质（{why}）。对战会自己调整。想再试试就选高。",
+  "settings.graphics.lowered.battle":
+    "刚才有点掉帧，自动把对战画质调低了一档。你身上的装扮一件不少。",
+  "settings.graphics.lowered.plaza":
+    "广场刚才有点卡，自动切到了低画质。想换回来就去设置。",
   "settings.graphics.why.gpu": "没有用上显卡",
   "settings.graphics.why.fps": "广场只跑到 {fps} 帧",
   "settings.graphics.why.slow": "运行有点卡",

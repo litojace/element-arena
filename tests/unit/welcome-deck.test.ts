@@ -1,0 +1,89 @@
+import { CHARACTERS } from "@arena/shared";
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  type CrewMember,
+  SCENE,
+} from "../../apps/client/src/welcome-deck/crew";
+import { crewPicture } from "../../apps/client/src/welcome-deck/figure";
+import {
+  PENNANT_FRAMES,
+  PICTURES,
+} from "../../apps/client/src/welcome-deck/layout";
+import {
+  DECK_DIR,
+  inputsHash,
+  PAINTED_DIR,
+} from "../../scripts/welcome-blender/inputs";
+import { webpSize } from "./webp-size";
+
+const crew = SCENE.filter(
+  (thing): thing is CrewMember => typeof thing !== "string",
+);
+
+describe("the front door's crew (docs/welcome-deck.md)", () => {
+  it("has each champion once, each at a job of its own", () => {
+    const ids = crew.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(CHARACTERS).toHaveProperty(id);
+    const poses = crew.map(({ pose }) => JSON.stringify(pose));
+    expect(new Set(poses).size).toBe(poses.length);
+    // Nor do two share a sign: three once sweated the same two drops.
+    const marks = crew.flatMap(({ pose }) => pose.mark ?? []);
+    expect(new Set(marks).size).toBe(marks.length);
+  });
+  for (const { id, pose } of crew) {
+    it(`${id} doesn't stare out at the player`, () => {
+      expect(
+        pose.facing !== "down" || pose.mood === "happy" || pose.asleep,
+        "from the front, its eyes are shut",
+      ).toBe(true);
+    });
+    it(`${id}'s picture is one the browser can draw`, () => {
+      const svg = decodeURIComponent(crewPicture(id, pose).split(",")[1]!);
+      expect(svg).not.toMatch(/undefined|NaN/);
+      // An image is read as strict XML: one doubled attribute draws nothing.
+      for (const [tag] of svg.matchAll(/<[a-zA-Z][^>]*>/g)) {
+        const names = [...tag.matchAll(/\s([\w:-]+)="/g)].map((m) => m[1]);
+        expect(new Set(names).size, tag).toBe(names.length);
+      }
+    });
+  }
+});
+
+describe("the welcome deck's painted pictures", () => {
+  it("shows each picture once, and each has its file", () => {
+    const things = SCENE.filter((thing) => typeof thing === "string");
+    expect([...things].sort()).toEqual(Object.keys(PICTURES).sort());
+    const files = readdirSync(PAINTED_DIR);
+    for (const name of [...things, "balloon", "sky", "sea", "clouds"])
+      expect(files).toContain(`${name}.webp`);
+  });
+  it("were made from today's scripts and layout", () => {
+    const { inputs } = JSON.parse(
+      readFileSync(`${PAINTED_DIR}inputs.json`, "utf8"),
+    );
+    expect(
+      inputs,
+      "run: npx tsx scripts/welcome-blender/make.mts (its header says what it needs), and commit painted/",
+    ).toBe(inputsHash());
+  });
+  it("the pennant's row holds the frames the page steps through", () => {
+    // (That its loop closes, paint_deck.py checks as it lays the row.)
+    const { width, height } = webpSize(`${PAINTED_DIR}pennant.webp`);
+    expect(width % PENNANT_FRAMES).toBe(0);
+    const { w, h } = PICTURES.pennant;
+    expect(width / PENNANT_FRAMES / height).toBeCloseTo(w / h, 1);
+    const css = readFileSync(
+      `${DECK_DIR}../themes/poster/welcome-deck.css`,
+      "utf8",
+    );
+    expect(css).toContain(`steps(${PENNANT_FRAMES})`);
+  });
+  it("are never painted in the game", () => {
+    for (const file of readdirSync(DECK_DIR).filter((f) => f.endsWith(".ts")))
+      expect(readFileSync(DECK_DIR + file, "utf8"), file).not.toMatch(
+        /getContext|createElement\("canvas"\)/,
+      );
+  });
+});

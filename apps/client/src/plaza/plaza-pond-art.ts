@@ -89,30 +89,16 @@ export function pondWater(rx: number, ry: number) {
         g.ellipse(0, -10, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.95);
         g.stroke();
         const sky = g.createLinearGradient(0, ry * 0.35, 0, ry);
-        sky.addColorStop(0, "rgba(220,245,255,0)");
-        sky.addColorStop(1, "rgba(220,245,255,.38)");
+        sky.addColorStop(0, "rgba(196,238,244,0)");
+        sky.addColorStop(1, "rgba(196,238,244,.16)");
         g.fillStyle = sky;
         g.fillRect(-rx, ry * 0.35, rx * 2, ry);
-        // The surface's sheen: a soft band of light across it, top left.
-        g.save();
-        g.rotate(-0.18);
-        const sh = g.createLinearGradient(0, -ry * 0.7, 0, -ry * 0.2);
-        sh.addColorStop(0, "rgba(255,255,255,0)");
-        sh.addColorStop(0.5, "rgba(255,255,255,.16)");
-        sh.addColorStop(1, "rgba(255,255,255,0)");
-        g.fillStyle = sh;
-        g.fillRect(-rx, -ry * 0.7, rx * 1.2, ry * 0.5);
         g.restore();
-        g.restore();
-        // The waterline against the bank: dark, then a bright lip below.
+        // The waterline: the bank's dark edge, wet. The moving water on top
+        // (plaza-water.ts) carries the light.
         pond();
         g.strokeStyle = "rgba(20,60,60,.5)";
         g.lineWidth = 3;
-        g.stroke();
-        g.strokeStyle = "rgba(255,255,255,.4)";
-        g.lineWidth = 1.5;
-        g.beginPath();
-        g.ellipse(0, 0, rx - 3, ry - 3, 0, 0.2, Math.PI - 0.2);
         g.stroke();
       },
     ),

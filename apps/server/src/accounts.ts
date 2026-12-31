@@ -1,35 +1,35 @@
 import { appleConfig, exchangeAppleCode, revokeAppleToken } from "./apple.js";
 import type { AnnouncementPush, PushDevice, PushStore } from "./push.js";
 import { clientOrigins } from "./api-cors.js";
-import { ClientAddresses, WindowLimits } from "./abuse-limits.js";
+import { ClientAddresses } from "./abuse-limits.js";
+import { ApiLimits, limitApi } from "./limits/api-limits.js";
+import type { AccountChange } from "../../../packages/shared/src/wearing.js";
+import { installWearRoutes } from "./wearing/routes.js";
 import type {
   PlazaProgress,
   PlazaRecord,
 } from "../../../packages/shared/src/plaza.js";
-import {
-  RAID_COSMETICS,
-  RAID_SLOTS,
-  isWornSlot,
-  type RaidCosmetic,
-  type RaidProgress,
-  type RaidReceipt,
-} from "../../../packages/shared/src/raid.js";
+import type { RaidReceipt } from "../../../packages/shared/src/raid.js";
+import type {
+  PartyWinAward,
+  PartyWinReceipt,
+} from "../../../packages/shared/src/party-wins.js";
 import type {
   SpireFloorReceipt,
   SpireFloorResult,
   SpireMember,
 } from "../../../packages/shared/src/spire.js";
+import type {
+  SpireWeeklyClaim,
+  SpireWeeklyReceipt,
+} from "../../../packages/shared/src/spire-weekly.js";
 import { z } from "zod";
-import {
-  characterSchema,
-  FIGHTER_IDS,
-} from "../../../packages/shared/src/index.js";
+import { FIGHTER_IDS } from "../../../packages/shared/src/index.js";
 import {
   DAILY_MISSION_COUNT,
-  LOOK_ITEM_BY_ID,
+  shopBuySchema,
   type ActivityReceipt,
 } from "../../../packages/shared/src/shop.js";
-import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey.js";
 import {
   DEN_IDS,
   denStateOf,
@@ -47,7 +47,7 @@ import {
   dailyGiftStateSchema,
 } from "../../../packages/shared/src/daily-gifts.js";
 import {
-  avatarSchema,
+  avatarUrl,
   isAvatar,
   photoIdOf,
   DEFAULT_AVATAR,
@@ -70,6 +70,11 @@ import {
   type SocialStore,
 } from "./social.js";
 import { buildMatchHistory, type MatchHistoryPage } from "./match-history.js";
+import {
+  logPriceStart,
+  newPricesOn,
+  withPriceStart,
+} from "./shop/price-start.js";
 import express, {
   type Express,
   type Request,
@@ -90,7 +95,6 @@ import {
   titleTierSchema,
   adminCoinsSchema,
   announceSchema,
-  equipTitleSchema,
   nameChangeSchema,
   matchReportSchema,
   friendsSchema,
@@ -106,6 +110,7 @@ import {
   type Account,
   type MatchSummary,
   type OnlineList,
+  SUSPENDED_CODE,
 } from "../../../packages/shared/src/accounts.js";
 /** The newest database migration the server expects. */
 export const LATEST_MIGRATION = "20261120140000_match_history.sql";
@@ -122,12 +127,16 @@ const matchHistoryQuerySchema = z
     kind: z.enum(MATCH_HISTORY_KINDS).optional(),
   })
   .strict();
-/** The migration that last redefined the raid appearance functions. */
-export const RAID_FUNCTIONS_MIGRATION = "018_collection_equipping.sql";
 export interface AccountProvider {
   recordRaid?(receipt: RaidReceipt): Promise<void>;
   /** The Spire: save one cleared floor (first-clear rewards once per player). */
   recordSpireFloor?(receipt: SpireFloorReceipt): Promise<SpireFloorResult>;
+  /** Saves a cleared floor of the weekly challenge; answers what it gave. */
+  recordSpireWeekly?(receipt: SpireWeeklyReceipt): Promise<SpireWeeklyClaim[]>;
+  /** A win of a party of two or more: pays friends once a day and says why. */
+  recordPartyWin?(
+    receipt: PartyWinReceipt,
+  ): Promise<(PartyWinAward & { accountId: string })[]>;
   /** The Spire: each climber's checkpoint, highest floor and raid clears, before a climb. */
   spireStart?(accountIds: string[]): Promise<SpireMember[]>;
   /** Coins, missions and Mythic progress after a real match or raid. */
@@ -151,6 +160,11 @@ export interface AccountProvider {
   friendMessages?: FriendMessageStore;
   /** Devices to notify of friends' messages (migration 20261116100000). */
   pushDevices?: PushStore;
+  /**
+   * The sticker packs a player owns, by item id (stickers.ts; migration
+   * 20261223140000; service role). Fails (throws) until the migration runs.
+   */
+  stickerPacks?(playerId: string): Promise<string[]>;
   /** An honor after a match (migration 20261202130000): the receiver's
    *  honors after it, 0 when not given (a repeat, the day's cap). */
   giveHonor?(match: string, from: string, to: string): Promise<number>;
@@ -242,6 +256,8 @@ export class AccountError extends Error {
     public detail?: string,
     /** Already written to the log (by rpc()). */
     public logged = false,
+    /** For the game to act on, beside the words (SUSPENDED_CODE). */
+    public code?: string,
   ) {
     super(message);
   }
@@ -493,6 +509,15 @@ export function createAccountProvider(): AccountProvider {
       if (r.error) throw new Error(r.error.message);
       return r.data === true;
     },
+    async stickerPacks(playerId) {
+      const r = await admin().rpc("arena_sticker_packs", {
+        p_player: playerId,
+      });
+      if (r.error) throw new Error(r.error.message);
+      return Array.isArray(r.data)
+        ? r.data.filter((id): id is string => typeof id === "string")
+        : [];
+    },
     async avatarOf(playerId) {
       try {
         const result = await admin().rpc("arena_avatar_of", {
@@ -543,6 +568,32 @@ export function createAccountProvider(): AccountProvider {
         );
       const data = r.data as Partial<SpireFloorResult> | null;
       return { newClaims: data?.newClaims ?? [] };
+    },
+    async recordSpireWeekly(receipt) {
+      const r = await admin().rpc("arena_record_spire_weekly", { p: receipt });
+      if (r.error)
+        throw new AccountError(
+          503,
+          "The weekly challenge could not be stored.",
+          r.error.message,
+        );
+      return (r.data as { claims?: SpireWeeklyClaim[] } | null)?.claims ?? [];
+    },
+    async recordPartyWin(receipt) {
+      const r = await admin().rpc("arena_record_party_win", { p: receipt });
+      if (r.error)
+        throw new AccountError(
+          503,
+          "The party's win could not be stored.",
+          r.error.message,
+        );
+      return (
+        (
+          r.data as {
+            players?: (PartyWinAward & { accountId: string })[];
+          } | null
+        )?.players ?? []
+      );
     },
     async spireStart(accountIds) {
       const r = await admin().rpc("arena_spire_start", {
@@ -637,18 +688,32 @@ export const tourEndSchema = z
   })
   .strict()
   .refine((t) => t.reached <= t.steps, "More steps reached than shown.");
-export async function authorize(
+/** The account behind a login, suspended or not: authorize is for the rest. */
+async function signedIn(
   provider: AccountProvider,
   token: unknown,
-  admin = false,
 ): Promise<Account> {
   if (typeof token !== "string" || !token || token.length > 4096)
     throw new AccountError(401, "Please log in to play.");
   const account = await provider.authenticate(token);
   if (!account)
     throw new AccountError(401, "Your login expired. Please sign in again.");
+  return account;
+}
+export async function authorize(
+  provider: AccountProvider,
+  token: unknown,
+  admin = false,
+): Promise<Account> {
+  const account = await signedIn(provider, token);
   if (account.suspended)
-    throw new AccountError(403, "This game account is suspended.");
+    throw new AccountError(
+      403,
+      "This game account is suspended.",
+      undefined,
+      false,
+      SUSPENDED_CODE,
+    );
   if (admin && !account.isAdmin)
     throw new AccountError(403, "Admin access is required.");
   return account;
@@ -698,7 +763,7 @@ export async function reportFinishedMatch(
 export function installAccountRoutes(
   app: Express,
   provider: AccountProvider,
-  onPlayerChanged: (id: string) => void,
+  onPlayerChanged: (id: string, what?: AccountChange) => void,
   listOnline: () => OnlineList = () => ({
     players: [],
     guests: 0,
@@ -723,11 +788,10 @@ export function installAccountRoutes(
     "available" | "reach" | "send"
   > | null = null,
 ) {
-  // 120 requests a minute for each client address (abuse-limits.ts: the
-  // player's own address behind the host's proxies, not the proxy's).
+  // Who may ask how often: limits/api-limits.ts.
+  const limits: ApiLimits = (app.locals.apiLimits ??= new ApiLimits());
   const addresses: ClientAddresses = (app.locals.clientAddresses ??=
     new ClientAddresses());
-  const requests = new WindowLimits(120, 60000);
   app.use("/api", (req, res, next) => {
     if (req.path === "/health") return next();
     const origin = req.get("origin");
@@ -739,16 +803,14 @@ export function installAccountRoutes(
       if (originHost !== req.get("host") && !clientOrigins().includes(origin))
         return res.status(403).json({ error: "This origin is not allowed." });
     }
-    const key = addresses.of(
-      req.socket.remoteAddress,
-      req.headers["x-forwarded-for"],
-    );
-    if (!requests.take(key))
-      return res
-        .status(429)
-        .json({ error: "Too many account requests. Try again shortly." });
     next();
   });
+  app.use(
+    "/api",
+    limitApi(limits, (req) =>
+      addresses.of(req.socket.remoteAddress, req.headers["x-forwarded-for"]),
+    ),
+  );
   const route =
     (
       admin: boolean,
@@ -758,12 +820,16 @@ export function installAccountRoutes(
         token: string,
         account: Account,
       ) => Promise<void>,
+      /** Open to a suspended account too: deleting it, and nothing else. */
+      { suspendedToo = false } = {},
     ) =>
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const header = req.get("authorization") ?? "";
         const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-        const account = await authorize(provider, token, admin);
+        const account = suspendedToo
+          ? await signedIn(provider, token)
+          : await authorize(provider, token, admin);
         await action(req, res, token, account);
       } catch (error) {
         next(error);
@@ -820,17 +886,6 @@ export function installAccountRoutes(
       res.json(titleColors.value);
     }),
   );
-  app.post(
-    "/api/account/title",
-    route(false, async (req, res, token, account) => {
-      const data = equipTitleSchema.parse(req.body);
-      await provider.rpc(token, "arena_equip_title", {
-        p_title_id: data.titleId,
-      });
-      onPlayerChanged(account.id);
-      res.json({ ok: true });
-    }),
-  );
   // The fighter you last picked, kept with your account so another device
   // starts on it (migration 108). Null before the first save.
   app.get(
@@ -864,17 +919,6 @@ export function installAccountRoutes(
     route(false, async (_req, res, token) => {
       res.setHeader("Cache-Control", "no-store");
       res.json(denStateOf(await provider.rpc(token, "arena_dens", {})));
-    }),
-  );
-  app.post(
-    "/api/account/den",
-    route(false, async (req, res, token) => {
-      const { den } = denSchema.parse(req.body);
-      res.json(
-        denStateOf(
-          await provider.rpc(token, "arena_choose_den", { p_den: den }),
-        ),
-      );
     }),
   );
   app.post(
@@ -998,7 +1042,7 @@ export function installAccountRoutes(
       res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
       if (!photo) {
         res.setHeader("Cache-Control", "public, max-age=300");
-        return res.redirect(302, `/assets/avatars/${DEFAULT_AVATAR}.webp`);
+        return res.redirect(302, avatarUrl(DEFAULT_AVATAR));
       }
       // Short: a picture an admin removes stops showing within minutes.
       res.setHeader("Cache-Control", "public, max-age=600");
@@ -1021,13 +1065,7 @@ export function installAccountRoutes(
       const avatar = id ? await provider.avatarOf?.(id) : null;
       res.setHeader("Cache-Control", "public, max-age=300");
       res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
-      const photo = photoIdOf(avatar);
-      res.redirect(
-        302,
-        photo
-          ? `/api/avatar-photo/${photo}`
-          : `/assets/avatars/${isAvatar(avatar) ? avatar : DEFAULT_AVATAR}.webp`,
-      );
+      res.redirect(302, avatarUrl(avatar));
     } catch (error) {
       next(error);
     }
@@ -1051,20 +1089,11 @@ export function installAccountRoutes(
       res.json({ ok: true, ...(result as object) });
     }),
   );
-  app.post(
-    "/api/account/avatar",
-    route(false, async (req, res, token, account) => {
-      const { avatar } = z
-        .object({ avatar: avatarSchema })
-        .strict()
-        .parse(req.body);
-      await provider.rpc(token, "arena_set_avatar", { p_avatar: avatar });
-      onPlayerChanged(account.id);
-      res.json({ ok: true, avatar });
-    }),
-  );
   // Your name: when you can next change it, and the change itself
-  // (migration 066; the database owns the 14 days and the checks).
+  // (migration 066; the database owns the 14 days and the checks). An app
+  // that sends no price is a 1.x one: it shows none, so it pays none. Any
+  // other names the price it showed, and the database refuses one that isn't
+  // the price now (migration 20261230100000).
   app.get(
     "/api/account/name",
     route(false, async (_req, res, token) => {
@@ -1075,10 +1104,14 @@ export function installAccountRoutes(
   app.post(
     "/api/account/name",
     route(false, async (req, res, token, account) => {
-      const { name } = nameChangeSchema.parse(req.body);
-      const result = await provider.rpc(token, "arena_change_name", {
-        p_name: name,
-      });
+      const { name, price } = nameChangeSchema.parse(req.body);
+      const result =
+        price === undefined
+          ? await provider.rpc(token, "arena_change_name", { p_name: name })
+          : await provider.rpc(token, "arena_change_name_at", {
+              p_name: name,
+              p_price: price,
+            });
       // Your open games (a room, the Plaza) show the new name.
       onPlayerChanged(account.id);
       res.json(result);
@@ -1121,29 +1154,34 @@ export function installAccountRoutes(
   // database removes the login and everything that belongs to it; open
   // games drop the player once their login no longer checks out. A kept
   // Sign in with Apple token is revoked first (Apple's TN3194); if that
-  // fails the account is deleted anyway, as Apple asks.
+  // fails the account is deleted anyway, as Apple asks. A suspended player
+  // may do it too, by the same steps.
   app.post(
     "/api/account/delete",
-    route(false, async (req, res, token, account) => {
-      const { purchasesLost } = deleteMyAccountSchema.parse(req.body);
-      if (account.isAdmin)
-        throw new AccountError(
-          403,
-          "Administrators cannot delete their own account here.",
-        );
-      if (!purchasesLost && (await ownsPurchasesSafely(account.id)))
-        throw new AccountError(
-          409,
-          "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
-        );
-      const appleRevoked = await revokeAppleFor(account.id);
-      const photo = await provider.photos?.pathOf(account.id);
-      await provider.rpc(token, "arena_delete_my_account", {});
-      // The picture's row went with the account; its file goes now.
-      if (photo) await provider.photos?.remove([photo]);
-      onPlayerChanged(account.id);
-      res.json({ ok: true, appleRevoked });
-    }),
+    route(
+      false,
+      async (req, res, token, account) => {
+        const { purchasesLost } = deleteMyAccountSchema.parse(req.body);
+        if (account.isAdmin)
+          throw new AccountError(
+            403,
+            "Administrators cannot delete their own account here.",
+          );
+        if (!purchasesLost && (await ownsPurchasesSafely(account.id)))
+          throw new AccountError(
+            409,
+            "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
+          );
+        const appleRevoked = await revokeAppleFor(account.id);
+        const photo = await provider.photos?.pathOf(account.id);
+        await provider.rpc(token, "arena_delete_my_account", {});
+        // The picture's row went with the account; its file goes now.
+        if (photo) await provider.photos?.remove([photo]);
+        onPlayerChanged(account.id);
+        res.json({ ok: true, appleRevoked });
+      },
+      { suspendedToo: true },
+    ),
   );
   /** A database that can't say counts as no purchases: deletion is the player's right. */
   async function ownsPurchasesSafely(playerId: string) {
@@ -1284,31 +1322,32 @@ export function installAccountRoutes(
     onFriendsChanged(`code:${code.toUpperCase()}`);
   }
   // The Shop: balance, catalog ownership, missions and equipped skins.
+  logPriceStart(log);
   app.get(
     "/api/economy",
     route(false, async (_req, res, token) => {
       res.setHeader("Cache-Control", "no-store");
-      res.json(await provider.rpc(token, "arena_economy", {}));
+      res.json(withPriceStart(await provider.rpc(token, "arena_economy", {})));
     }),
   );
   app.post(
     "/api/shop/buy",
     route(false, async (req, res, token, account) => {
-      const data = z
-        .object({
-          item: z
-            .string()
-            .min(1)
-            .max(64)
-            .regex(/^[a-z0-9-]+$/),
-        })
-        .strict()
-        .parse(req.body);
-      const economy = await provider.rpc(token, "arena_buy_item", {
-        p_item: data.item,
-      });
-      onPlayerChanged(account.id);
-      res.json({ ok: true, economy });
+      const { item, price } = shopBuySchema.parse(req.body);
+      // Two price lists (docs/coin-packs.md): an app that sends no price is a
+      // 1.x one and pays the list it shows, always. Any other names the price
+      // it showed; which list is right for it is this server's clock's to
+      // say, and the database refuses a price that isn't the one now.
+      const economy =
+        price === undefined
+          ? await provider.rpc(token, "arena_buy_item", { p_item: item })
+          : await provider.rpc(token, "arena_buy_item_at", {
+              p_item: item,
+              p_price: price,
+              p_new: newPricesOn(),
+            });
+      onPlayerChanged(account.id, "bought");
+      res.json({ ok: true, economy: withPriceStart(economy) });
     }),
   );
   // Pets (migration 20261203100000, packages/shared/src/pets.ts): what you
@@ -1359,47 +1398,12 @@ export function installAccountRoutes(
     const d = z.object({ skin: petSkin }).strict().parse(body);
     return { name: "arena_pet_buy_skin", args: { p_skin: d.skin } };
   });
-  petRoute("/api/pets/choose", (body) => {
-    const d = z
-      .object({ species: petSpecies.nullable(), skin: petSkin.nullable() })
-      .strict()
-      .parse(body);
-    return {
-      name: "arena_pet_choose",
-      args: { p_species: d.species, p_skin: d.skin },
-    };
-  });
   // The Plaza (migration 038): today's quests and the TOP DASH board.
   app.get(
     "/api/plaza",
     route(false, async (_req, res, token) => {
       res.setHeader("Cache-Control", "no-store");
       res.json(await provider.rpc(token, "arena_plaza", {}));
-    }),
-  );
-  app.post(
-    "/api/shop/equip",
-    route(false, async (req, res, token, account) => {
-      const data = z
-        .object({
-          champion: characterSchema,
-          skin: z
-            .string()
-            .min(1)
-            .max(64)
-            .regex(/^[a-z0-9-]+$/)
-            .nullable(),
-          stage: z.number().int().min(1).max(3).default(1),
-        })
-        .strict()
-        .parse(req.body);
-      const economy = await provider.rpc(token, "arena_equip_champion_skin", {
-        p_champion: data.champion,
-        p_skin: data.skin,
-        p_stage: data.stage,
-      });
-      onPlayerChanged(account.id);
-      res.json({ ok: true, economy });
     }),
   );
   app.post(
@@ -1417,10 +1421,19 @@ export function installAccountRoutes(
         .parse(req.body);
       res.json({
         ok: true,
-        economy: await provider.rpc(token, "arena_reroll_mission", {
-          p_slot: data.slot,
-        }),
+        economy: withPriceStart(
+          await provider.rpc(token, "arena_reroll_mission", {
+            p_slot: data.slot,
+          }),
+        ),
       });
+    }),
+  );
+  app.get(
+    "/api/party-wins",
+    route(false, async (_req, res, token) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await provider.rpc(token, "arena_party_state", {}));
     }),
   );
   app.get(
@@ -1451,82 +1464,8 @@ export function installAccountRoutes(
       res.json({ ok: true });
     }),
   );
-  // One item per slot (skin, aura, entrance, frame; victory from migration 009).
-  app.post(
-    "/api/raids/equip",
-    route(false, async (req, res, token, account) => {
-      // Raid rewards, Shop collection pieces and Journey rewards share the
-      // appearance slots. The database checks the player owns the item.
-      const slotOf = (id: string) =>
-        RAID_COSMETICS[id as RaidCosmetic]?.slot ??
-        LOOK_ITEM_BY_ID[id]?.slot ??
-        JOURNEY_ITEM_BY_ID[id]?.slot;
-      const data: { slot: (typeof RAID_SLOTS)[number]; item: string | null } = z
-        .object({
-          slot: z.enum(
-            RAID_SLOTS as [(typeof RAID_SLOTS)[number], ...typeof RAID_SLOTS],
-          ),
-          item: z.string().max(64).nullable(),
-        })
-        .strict()
-        // Colors (the retired "skin" slot) may name an id no longer listed.
-        .refine((d) => !isWornSlot(d.slot) || !d.item || !!slotOf(d.item), {
-          message: "Unknown item.",
-          path: ["item"],
-        })
-        .parse(req.body);
-      // Colors (the "skin" slot) are retired (owner, 16 Dec 2026). Older
-      // apps may still put them on or take them off: accept it, keep
-      // nothing, and answer with the appearance as saved.
-      if (!isWornSlot(data.slot)) {
-        const progress = (await provider.rpc(
-          token,
-          "arena_raid_progress",
-          {},
-        )) as RaidProgress;
-        res.json({ ok: true, progress });
-        return;
-      }
-      if (data.item && slotOf(data.item) !== data.slot)
-        throw new AccountError(400, "That item belongs in another slot.");
-      try {
-        await provider.rpc(token, "arena_equip_raid_slot", {
-          p_slot: data.slot,
-          p_item: data.item,
-        });
-      } catch (error) {
-        // The request's slot was already checked against the current catalog.
-        // Older raid functions reject owned Shop pieces as if the slot were wrong.
-        if (
-          data.item &&
-          LOOK_ITEM_BY_ID[data.item] &&
-          error instanceof AccountError &&
-          /belongs in another slot|Unknown cosmetic/.test(error.message)
-        )
-          throw new AccountError(
-            503,
-            `Shop appearance support needs a database update. Run supabase/migrations/${RAID_FUNCTIONS_MIGRATION} in Supabase's SQL Editor, then try equipping again.`,
-          );
-        throw error;
-      }
-      // Read it back: only report success if the database really kept it.
-      const progress = (await provider.rpc(
-        token,
-        "arena_raid_progress",
-        {},
-      )) as RaidProgress;
-      if (
-        !progress?.loadout ||
-        (progress.loadout[data.slot] ?? null) !== data.item
-      )
-        throw new AccountError(
-          503,
-          `Your appearance couldn't be kept: the database's raid functions are out of date. In Supabase's SQL Editor, run supabase/migrations/${RAID_FUNCTIONS_MIGRATION}, then try again.`,
-        );
-      onPlayerChanged(account.id);
-      res.json({ ok: true, progress });
-    }),
-  );
+  // Skins, looks, pet, avatar, title and den (wearing/routes.ts).
+  installWearRoutes(app, provider, route, onPlayerChanged, limits.charge);
   app.get(
     "/api/progress",
     route(false, async (_req, res, token) => {

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { fakeStore, founderServer } from "./founder-fakes";
 import { openLobby, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -379,7 +379,7 @@ for (const [lang, size] of RUNS)
       // Every piece has its rarity, the title too; the coins have none.
       for (const i of [1, 2, 3])
         await expect(cards.nth(i).locator(".tier-chip")).toHaveText(
-          "Legendary",
+          MESSAGES[lang]["fighters.rarity.legendary"],
           { ignoreCase: true },
         );
       await expect(cards.nth(0).locator(".tier-chip")).toHaveCount(0);
@@ -506,7 +506,12 @@ test("a restore the server had already counted: no thank-you", async ({
       const w = window as any;
       w.__founderDuplicate = true;
       w.__storeFake.restore = async () => [
-        { store: "apple", transactionId: "2000000001", jws: "h.p.s" },
+        {
+          store: "apple",
+          productId: "com.litojace.elementarena.founder",
+          transactionId: "2000000001",
+          jws: "h.p.s",
+        },
       ];
     });
     await page.locator(".founder-card [data-founder-restore]").click();

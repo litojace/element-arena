@@ -61,7 +61,8 @@ const POPS = Array.from({ length: 15 }, (_, i) => {
     to: missed
       ? { x: [48, 116, 58, 110][(i - 2) / 4], y: [4, 3, 13, 14][(i - 2) / 4] }
       : {
-          x: TUB.x + mix(-19, 19, ((i * 5) % 7) / 6) * (i < 8 ? 1 : 0.55),
+          // Clear of the tub's wall: no point of it sticks out behind.
+          x: TUB.x + mix(-13, 13, ((i * 5) % 7) / 6) * (i < 8 ? 1 : 0.8),
           y: TUB.y - TUB.high + 2 - 1.35 * i,
         },
     missed,

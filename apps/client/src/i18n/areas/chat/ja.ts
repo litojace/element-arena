@@ -25,7 +25,7 @@ const lines: Lines<typeof chat> = {
   "chat.refusal.quick": "チャットがクイックチャットのみの設定だよ。",
   "chat.refusal.place": "ここではクイックチャットが使えるよ。",
   "chat.refusal.battle": "バトル中はクイックチャットを使ってね。",
-  "chat.refusal.calls": "コールはバトル中だけだよ。",
+  "chat.refusal.calls": "合図はバトル中だけ使えるよ。",
   "chat.filter.empty": "メッセージを入力してね。",
   "chat.filter.links": "チャットではリンクを送れないよ。",
   "chat.filter.contact": "チャットではメールアドレスや電話番号を送れないよ。",
@@ -46,8 +46,7 @@ const lines: Lines<typeof chat> = {
     "パーティー、部屋、フレンドと文字でチャット。クイックチャットはどこでもOK。メッセージをタップでミュート、ブロック、通報。",
   "chat.mode.note.quick":
     "定型文とエモートだけ：打ったメッセージは送らないし、届かないよ。",
-  "chat.mode.note.off":
-    "チャットは全部オフ。チームのレイドシグナルはアリーナに出るよ。",
+  "chat.mode.note.off": "チャットは全部オフ。チームサインはアリーナに出るよ。",
   "chat.push.toggle": "フレンドのメッセージを通知",
   "chat.news.toggle": "運営からのゲームニュース",
   "chat.push.note.on":

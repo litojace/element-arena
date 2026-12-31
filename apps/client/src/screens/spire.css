@@ -165,8 +165,9 @@
   min-width: 0;
   margin: 0;
 }
-.sp-zone-info b,
-.sp-zone-info small {
+/* The name keeps one line; the line under it may take a second ("Sombra ·
+   Pisos 21–30 · Inkpurr Ascendido"), still no taller than the chips. */
+.sp-zone-info b {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -307,22 +308,22 @@
 }
 .sp-blessing {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 48px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
   padding: 10px 12px;
   background: var(--fill-card);
 }
+/* Its tile; a pair's two stand one over the other. */
 .sp-blessing-icon {
   display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--boss);
+  gap: 4px;
 }
 .sp-blessing-icon svg {
-  width: 22px;
-  height: 22px;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
 }
 .sp-blessing-text {
   display: grid;
@@ -392,17 +393,9 @@
     gap: 6px;
   }
   .sp-blessing {
-    grid-template-columns: 30px minmax(0, 1fr);
-    gap: 6px;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 8px;
     padding: 4px 8px;
-  }
-  .sp-blessing-icon {
-    width: 30px;
-    height: 30px;
-  }
-  .sp-blessing-icon svg {
-    width: 17px;
-    height: 17px;
   }
 }
 @media (max-width: 700px) {

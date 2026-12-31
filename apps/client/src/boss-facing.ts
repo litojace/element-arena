@@ -1,4 +1,6 @@
 import type { Fighter, Snapshot } from "@arena/shared";
+import type { RaidWarning } from "../../../packages/shared/src/raid";
+import { bossSkillsOf } from "./boss-skills/switch";
 
 export type BossView = "front" | "back" | "left" | "right";
 const axes: Record<BossView, [number, number]> = {
@@ -30,6 +32,14 @@ export function bossView(x: number, y: number, previous?: BossView): BossView {
   }
   return next;
 }
+
+/**
+ * A lane a mirror throws on is the mirror's aim, not the boss's: turned to it,
+ * the boss stood with its back to its own beam (with its redrawn attacks).
+ */
+const thrownOn = ({ raid }: Snapshot, { x, y }: RaidWarning) =>
+  bossSkillsOf(raid!.boss) &&
+  !!raid!.mirrors?.some((m) => Math.hypot(m.x - x, m.y - y) < 4);
 
 /** Movement owns the heading while travelling; live attacks own the aim.
  * Samples server positions once, so render rate cannot change the heading. */
@@ -94,7 +104,8 @@ export class BossFacing {
             (!w.casterId || w.casterId === boss.id) &&
             (w.startedAt ?? w.at - 1.5) <= state.time &&
             w.at >= state.time &&
-            Math.hypot(w.tx - w.x, w.ty - w.y) > 1,
+            Math.hypot(w.tx - w.x, w.ty - w.y) > 1 &&
+            !thrownOn(state, w),
         )
         .sort((a, b) => a.at - b.at)[0];
       if (warning) {

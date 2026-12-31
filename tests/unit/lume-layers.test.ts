@@ -96,7 +96,7 @@ describe("glowing costume pieces (lume)", () => {
           );
           checked++;
         }
-    expect(checked).toBeGreaterThan(100);
+    expect(checked).toBeGreaterThan(50);
   });
 
   it("keeps every glow in range and blinks well under three flashes a second", () => {

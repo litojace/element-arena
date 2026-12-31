@@ -31,6 +31,30 @@
 :root[data-ui="poster"] .plaza-layer :is(.pz-event, .pz-timer, .pz-banner) {
   left: calc(var(--hub-scenes-x, 50vw) - var(--safe-left, 0px));
 }
+/* A phone's toast that asks for the top (app/toast.ts, ToastPlace): one row
+   under the middle column's own (a live event's pill or a lap's time, 38 px),
+   above the player's name, whom the camera keeps in the middle: low, where the
+   Plaza's other toasts sit, "Auto set the Plaza to Low" covered the fighter
+   from the chest down (22 Dec 2026). As wide as Plaza Today and the clock
+   leave it (60 px of them from the HUD's edge, and 8 px of air), so the
+   longest languages keep to one row. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    body.hub-plaza:not(.plaza-shop-open, .chat-open)
+    #toast[data-place="top"] {
+    top: calc(
+      var(--hub-top, 10px) + var(--hub-card-h, 42px) + 10px + 38px + 4px
+    );
+    bottom: auto;
+    left: var(--hub-scenes-x, 50vw);
+    /* Placed from its middle, it would shrink to half the screen. */
+    width: max-content;
+    max-width: calc(
+      100vw - 2 *
+        (max(14px, var(--safe-left, 0px), var(--safe-right, 0px)) + 68px)
+    );
+  }
+}
 /* The time to the next Orb Shower ("Orb Shower in 9:22") stands bare on
    the scene, its ink box gone (owner, 5 Dec: "bỏ ô mực đen luôn"): a
    status line, not a control. Its words cream with the bare words' ink
@@ -183,7 +207,6 @@
     .pz-start,
     .pz-runcard,
     .pz-album-panel,
-    .pz-fishbook-panel,
     .pz-map-panel,
     .pz-catch-card,
     .pz-album-empty
@@ -193,7 +216,7 @@
 }
 :root[data-ui="poster"]
   .plaza-layer
-  :is(.pz-album-panel, .pz-fishbook-panel, .pz-map-panel, .pz-start) {
+  :is(.pz-album-panel, .pz-map-panel, .pz-start) {
   border: 0;
   background: var(--ink);
 }
@@ -501,12 +524,7 @@
 }
 :root[data-ui="poster"]
   .plaza-layer
-  :is(
-    .pz-fish,
-    .pz-album-grid .slot,
-    .pz-catch-card .badge,
-    .pz-catch-card em
-  ) {
+  :is(.pz-album-grid .slot, .pz-catch-card .badge, .pz-catch-card em) {
   border-radius: 0;
 }
 
@@ -613,12 +631,11 @@
 :root[data-ui="poster"] .chat-head .chat-gear[aria-expanded="true"] {
   color: var(--gold);
 }
-/* The chat over the results: the sheet starts right of the drawer, so the
-   title, the score and the reward tiles stay in sight beside it instead of
-   under it (owner, 27 Nov: its gear and Close sat on VICTORY and the XP and
-   Mastery tiles were hidden). The sheet itself narrows, not just its
+/* The chat over a briefing: the sheet starts right of the drawer, so its
+   title and steps stay in sight beside it instead of under it (owner,
+   27 Nov, on the results: results-beside.css has theirs). The sheet itself narrows, not just its
    padding: it is the container its narrow-screen rules ask about
-   (match-sheet.css), so its tiles and buttons lay out for the width left.
+   (match-sheet.css), so its steps and buttons lay out for the width left.
    The chat button is under the drawer then, so the sheet's sides need no
    room for it. The drawer's width is chat.css's. body.chat-open is
    chat-ui.ts's class, not a :has() rule. */
@@ -630,7 +647,7 @@
 :root[data-ui="poster"]
   body.battle-active.chat-open[data-battle-overlay="sheet"]
   #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card) {
+  > .rc-card {
   --sheet-l: 24px;
   --sheet-r: max(24px, var(--safe-right, 0px));
 }
@@ -639,40 +656,25 @@
 :root[data-ui="poster"]
   body.battle-active.chat-open[data-battle-overlay="sheet"]
   #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card) {
+  > .rc-card {
   grid-template-columns: minmax(0, 1fr);
 }
-:root[data-ui="poster"]
-  body.battle-active.chat-open[data-battle-overlay="sheet"]
-  #arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  > .panel-actions
-  .result-actions {
-  flex: 1 1 auto;
-  min-width: 0;
-}
 /* On a phone, as little as 360 px beside the chat (667 x 375): the title
-   free to take two lines, a reward tile a row, the buttons two by two. A
+   free to take two lines, the buttons two by two. A
    desktop keeps the sheet's own layout. */
 @container (max-width: 600px) {
   :root[data-ui="poster"]
     body.battle-active.chat-open[data-battle-overlay="sheet"]
     #arena-overlay#arena-overlay.is-sheet
-    :is(.rc-head .ui-title, .overlay-card > h2) {
+    .rc-head
+    .ui-title {
     font-size: min(calc(24px * var(--text-scale, 1)), 7cqw);
     text-wrap: balance;
   }
   :root[data-ui="poster"]
     body.battle-active.chat-open[data-battle-overlay="sheet"]
-    #arena-overlay#arena-overlay
-    .rw-tiles
-    .rw-tile {
-    grid-column: span 6;
-  }
-  :root[data-ui="poster"]
-    body.battle-active.chat-open[data-battle-overlay="sheet"]
     #arena-overlay#arena-overlay.is-sheet
-    :is(.rc-foot, .overlay-card > .panel-actions .result-actions) {
+    .rc-foot {
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
@@ -680,10 +682,8 @@
   :root[data-ui="poster"]
     body.battle-active.chat-open[data-battle-overlay="sheet"]
     #arena-overlay#arena-overlay.is-sheet
-    :is(
-      .rc-foot .ui-btn,
-      .overlay-card > .panel-actions .result-actions button
-    ) {
+    .rc-foot
+    .ui-btn {
     flex: 1 1 calc(50% - 8px);
     min-width: 0;
     margin: 0;
@@ -752,6 +752,7 @@
     #pz-album-btn,
     #pz-fish-book2,
     #pz-fish-today,
+    .pz-fish-today,
     #pz-quests > .pz-qbtn
   ) {
   position: relative;
@@ -790,6 +791,7 @@
     #pz-album-btn,
     #pz-fish-book2,
     #pz-fish-today,
+    .pz-fish-today,
     #pz-quests > .pz-qbtn
   )
   > small,
@@ -909,8 +911,9 @@
 /* Fishing: the day's count beside the bare Book is bare too, its number
    in cream with an ink stroke in a row as tall as Book's fish, so "TODAY"
    sits level with "BOOK". It is a count, not a button. */
-:root[data-ui="poster"] .plaza-layer #pz-fish-today > b {
-  height: 38px;
+:root[data-ui="poster"] .plaza-layer :is(#pz-fish-today, .pz-fish-today) > b {
+  /* --count-tall: the fishing guide shows it larger. */
+  height: calc(38px * var(--count-tall, 1));
   font: 400 calc(17px * var(--text-scale, 1)) / 1 var(--font-display);
   letter-spacing: 0.02em;
   text-shadow: var(--bare-word-edge);
@@ -919,11 +922,15 @@
    out different for a number and an icon). */
 :root[data-ui="poster"]
   .plaza-layer
-  :is(#pz-fish-today, #pz-fish-book2)
+  :is(#pz-fish-today, .pz-fish-today, #pz-fish-book2)
   > :first-child {
   margin-top: 4px;
 }
-:root[data-ui="poster"] .plaza-layer #pz-fish-today > b > i {
+:root[data-ui="poster"]
+  .plaza-layer
+  :is(#pz-fish-today, .pz-fish-today)
+  > b
+  > i {
   color: inherit;
   font-weight: 400;
 }

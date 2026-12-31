@@ -90,15 +90,26 @@ describe("Void Shards in the Shop", () => {
     // Spending them on the unlock is not news.
     expect(shardsGained(before, economy({ shards: {} }))).toBeNull();
   });
+
+  it("say after a story stage, whose results list them, only that a Mythical is ready", () => {
+    const at = (voltkit: number) => economy({ shards: { voltkit } });
+    const { need } = MYTHIC_SHARDS;
+    expect(shardsGained(at(20), at(22), true)).toBeNull();
+    expect(shardsGained(at(need - 2), at(need), true)).toBe(
+      shardsGained(at(need - 2), at(need)),
+    );
+  });
 });
 
 describe("win streaks and bounties", () => {
   it("say a bounty collected, or one put on you, after a match", () => {
     const at = (now: number, bountyToday = 0) =>
       economy({ pvpStreak: { now, best: now }, bountyToday });
-    expect(streakNews(at(1), at(1, 40))).toBe("Bounty claimed! +40 coins");
+    expect(streakNews(at(1), at(1, 40))).toBe(
+      "Bounty claimed! [coins]+40 coins[/coins]",
+    );
     expect(streakNews(at(2), at(3))).toBe(
-      "3 wins in a row! Bounty on you: 30 coins",
+      "3 wins in a row! Bounty on you: [coins]30 coins[/coins]",
     );
     expect(streakNews(at(1), at(2))).toBeNull();
     expect(streakNews(at(3), at(0))).toBeNull();

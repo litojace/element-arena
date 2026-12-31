@@ -107,4 +107,6 @@ export const battle = {
   "battle.seconds.other": "{n} seconds",
   // Over your own fighter in a match (player-nameplate.ts).
   "battle.nameplate.you": "{name} · YOU",
+  // Solo test's target, by its id (battle/fighter-name.ts).
+  "battle.target": "Training target",
 };

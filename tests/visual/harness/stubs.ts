@@ -48,15 +48,20 @@ export function io() {
         },
       };
     },
-    // Like Socket.IO's: true while the socket is connected or retrying. A
-    // test that sets it (and connected) to false stands for a connection the
-    // server refused or closed; window.__connects counts connect() calls.
+    // Like Socket.IO's: true while the socket is connected or retrying, so
+    // true after connect() and false after disconnect(), as its own turns
+    // (the game connects only an idle socket: app/account-wiring.ts). The
+    // stand-in starts connected, so it starts active. A test that sets it
+    // (and connected) to false stands for a connection the server refused or
+    // closed; window.__connects counts connect() calls.
     active: true,
     connect() {
       w.__connects = (w.__connects ?? 0) + 1;
+      s.active = true;
       return s;
     },
     disconnect() {
+      s.active = false;
       return s;
     },
     io: { on() {}, opts: {} },

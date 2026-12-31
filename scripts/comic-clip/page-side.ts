@@ -1,0 +1,168 @@
+/**
+ * What the filmed page runs (comic-clip.spec.ts imports it there through
+ * the harness's Vite server): the comic opened with a recorder for its
+ * audio, its CSS animations moved with the stepped clock, and its sounds
+ * mixed as the game plays them.
+ */
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { setSelected } from "../../apps/client/src/app/app-state";
+import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import { callPitch } from "../../apps/client/src/audio";
+import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
+import {
+  SoundBeds,
+  type BedPlayer,
+} from "../../apps/client/src/sounds/sound-beds";
+import {
+  BED_IDS,
+  SOUND_FILES,
+  type BedId,
+  type SoundId,
+} from "../../apps/client/src/sounds/sound-files";
+import {
+  RATE,
+  renderRecordings,
+  SFX_GAIN,
+  type Behind,
+} from "../../tests/visual/sfx-measure";
+
+/** The Effects slider as a new player has it (audio.ts `effects`). */
+const DEFAULT_SLIDER = 0.6;
+
+interface Heard {
+  /** The page's clock when it played, ms. */
+  at: number;
+  sound: SoundId;
+  volume: number;
+  /** The ratio it plays at: a cue tuned to its note. */
+  pitch: number;
+  /** Falls silent this many seconds in, when it is cut off. */
+  cut?: number;
+}
+const heard: Heard[] = [];
+const last = new Map<string, number>();
+
+/** What the comic asked of its place's beds, and when (the page's clock). */
+const asked: { at: number; ask: (beds: BedPlayer) => void }[] = [];
+const ask = (what: (beds: BedPlayer) => void) =>
+  void asked.push({ at: performance.now(), ask: what });
+
+/** Writes down each sound the comic plays (its song is left out). */
+const recorder: ComicAudio = {
+  unlock() {},
+  holdMusic() {},
+  prepare() {},
+  // The soundtrack decodes what it needs itself.
+  prepareSounds: async () => {},
+  releaseSounds() {},
+  beds: {
+    play: (layers, seconds) => ask((beds) => beds.play(layers, seconds)),
+    level: (level, seconds) => ask((beds) => beds.level(level, seconds)),
+  },
+  cueSong: () => false,
+  endSong() {},
+  sfx(call, sound) {
+    if (!call || !sound) return;
+    const now = performance.now();
+    // The game's own rule: one sound isn't repeated within its gap.
+    if (now - (last.get(call.key) ?? -1e9) < call.gap * 1000) return;
+    last.set(call.key, now);
+    heard.push({
+      at: now,
+      sound,
+      volume: call.volume ?? 1,
+      pitch: call.pitch ?? 1,
+      cut: call.cut,
+    });
+  },
+};
+
+export function openFilmed({ id, you }: { id: string; you?: string }) {
+  if (you !== undefined) {
+    if (!(you in CHARACTERS))
+      throw new Error(`comic-clip: YOU=${you} is no champion's id`);
+    setSelected(you as CharacterId);
+  }
+  readComic(id, recorder).catch((error: unknown) => console.error(error));
+}
+
+const seen = new WeakMap<Animation, number>();
+let clock = 0;
+/** Move every CSS animation on by `ms`; one just begun starts from 0. */
+export function stepAnimations(ms: number) {
+  clock += ms;
+  for (const a of document.getAnimations()) {
+    if (!seen.has(a)) {
+      a.pause();
+      seen.set(a, clock);
+    }
+    a.currentTime = clock - seen.get(a)!;
+  }
+}
+
+/**
+ * The comic's place as the game plays it: the same bed player, asked the
+ * same things at the same moments of the mix as on the page.
+ */
+async function placeBehind(from: number): Promise<Behind> {
+  const buffers = new Map<BedId, AudioBuffer>();
+  for (const id of BED_IDS) buffers.set(id, await decoded(id));
+  return (ctx, out, lead) => {
+    const beds = new SoundBeds(
+      () => ({ ctx, bus: out }),
+      (bed) => buffers.get(bed),
+    );
+    // (An offline context stops only where a block of samples ends, and
+    // once in each.)
+    const byBlock = new Map<number, typeof asked>();
+    for (const a of asked) {
+      const at = lead + Math.max(0, a.at - from) / 1000;
+      const block = Math.ceil((at * RATE) / 128);
+      byBlock.set(block, [...(byBlock.get(block) ?? []), a]);
+    }
+    for (const [block, asks] of byBlock) {
+      const at = (block * 128) / RATE;
+      if (at * RATE >= ctx.length) continue;
+      void ctx.suspend(at).then(() => {
+        for (const a of asks) a.ask(beds);
+        return ctx.resume();
+      });
+    }
+  };
+}
+
+const decoded = async (id: SoundId) =>
+  new OfflineAudioContext(1, 1, RATE).decodeAudioData(
+    await (await fetch(SOUND_FILES[id].url)).arrayBuffer(),
+  );
+
+/** The sounds from page time `from` on, as 16-bit samples in base64. */
+export async function soundtrack(from: number) {
+  const plays = await Promise.all(
+    heard.map(async (h) => ({
+      at: Math.max(0, h.at - from) / 1000,
+      level: SOUND_FILES[h.sound].gain * h.volume,
+      pitch: h.pitch,
+      cut: h.cut,
+      recording: await decoded(h.sound),
+    })),
+  );
+  const mix = (
+    await renderRecordings(plays, DEFAULT_SLIDER * SFX_GAIN, {
+      behind: await placeBehind(from),
+      seconds: (performance.now() - from) / 1000,
+    })
+  ).getChannelData(0);
+  const pcm = Int16Array.from(mix, (v) =>
+    Math.round(Math.max(-1, Math.min(1, v)) * 32767),
+  );
+  const bytes = new Uint8Array(pcm.buffer);
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return {
+    rate: RATE,
+    pcm: btoa(text),
+    heard: heard.map((h) => ({ ...h, at: Math.round(h.at - from) })),
+  };
+}

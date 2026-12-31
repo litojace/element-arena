@@ -59,7 +59,7 @@ import {
   type RaidAttack,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
+import { bossAttackTile } from "../../apps/client/src/skill-tiles";
 import { TIDE_AWAKE_COLOR } from "../../apps/client/src/ascendant-snoozaku-art";
 import { padAtPoint } from "../../apps/client/src/raid-somnara-art";
 
@@ -408,7 +408,8 @@ describe("Ascendant Snoozaku's kit", () => {
     const guide = raidAttacksOf("somnara", "ascendant");
     expect(guide).toEqual(expect.arrayContaining(["twin-dream", "dream-tide"]));
     expect(guide).toHaveLength(8);
-    for (const kind of guide) expect(BOSS_ATTACK_ART, kind).toContain(kind);
+    for (const kind of guide)
+      expect(bossAttackTile(kind), kind).toContain(`tile-attack-${kind}.webp`);
   });
 });
 
@@ -840,7 +841,7 @@ describe("Falling Stars", () => {
   });
 });
 
-describe("feints: a trunk slam that turns into Falling Stars", () => {
+describe("feints: a nightcap slam that turns into Falling Stars", () => {
   it("part-way through, the lane fades and stars come down round its raider, shown in full", () => {
     seeded(31);
     let turned = 0;
@@ -885,7 +886,7 @@ describe("feints: a trunk slam that turns into Falling Stars", () => {
 });
 
 describe("combos", () => {
-  it("from chapter 1, a trunk slam that misses calls stars down along its raider's way", () => {
+  it("from chapter 1, a nightcap slam that misses calls stars down along its raider's way", () => {
     seeded(41);
     const a = arena(2, 1);
     a.seenAttacks.set("tail-splash", 5);

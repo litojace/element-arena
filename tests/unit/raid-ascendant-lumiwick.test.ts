@@ -18,6 +18,7 @@ import {
   RULES,
   type CharacterId,
   type Fighter,
+  type Snapshot,
 } from "@arena/shared";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { EmberwingArena } from "../../apps/server/src/raid-emberwing";
@@ -60,7 +61,8 @@ import {
   type RaidAttack,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
+import { ascendantLumiwickCue } from "../../apps/client/src/ascendant-lumiwick-art";
+import { bossAttackTile } from "../../apps/client/src/skill-tiles";
 
 const DT = 1 / 30;
 const EPS = 1e-6;
@@ -424,9 +426,9 @@ describe("Ascendant Lumiwick's kit", () => {
       ascendantLumiwickPattern(2, "molting").filter((k) => k === "dive-bomb"),
     ).toHaveLength(2);
     expect(raidChapters("emberwing", "ascendant").map((c) => c.name)).toEqual([
-      "Lantern Rising",
+      "Balloon Rising",
       "Tethered Flames",
-      "Ascendant Lantern",
+      "Ascendant Balloon",
     ]);
   });
   it("its new attacks have guide text, a glyph, a shape and a place in the guide", () => {
@@ -444,7 +446,8 @@ describe("Ascendant Lumiwick's kit", () => {
       expect.arrayContaining(["snuff-gale", "bound-wicks"]),
     );
     expect(guide).toHaveLength(8);
-    for (const kind of guide) expect(BOSS_ATTACK_ART, kind).toContain(kind);
+    for (const kind of guide)
+      expect(bossAttackTile(kind), kind).toContain(`tile-attack-${kind}.webp`);
   });
   it("refuses to come down: it flies from chapter 1 and its braziers are slower to catch", () => {
     const a = arena(2, 1);
@@ -1319,4 +1322,73 @@ describe("Ascendant Lumiwick keeps the honesty rules through a raid", () => {
     },
     120_000,
   );
+});
+
+describe("embers", () => {
+  /** Seconds the first ember of a rain is drawn. */
+  const drawn = (form: "ascendant" | "raid") => {
+    const a = arena(1, 1, form),
+      p = a.players.find((q) => !q.raidBoss)!;
+    a.startAttack("ember-rain", p);
+    const embers = a.raid.warnings.filter(
+      (w: RaidWarning) => w.kind === "ember-rain",
+    );
+    expect(embers.length).toBeGreaterThan(0);
+    return Math.min(...embers.map((w: RaidWarning) => w.at - a.time));
+  };
+
+  it("leave more time to step out of a ring in the Spire than in the raid", () => {
+    expect(drawn("ascendant")).toBeGreaterThan(drawn("raid"));
+    expect(A.rainDelay).toBeGreaterThan(E.rain.delay);
+  });
+
+  it("and the raid's own Lumiwick keeps its numbers", () => {
+    // The Spire's are its own (ASCENDANT_LUMIWICK): none may reach the raid.
+    expect({
+      rain: E.rain.delay,
+      light: E.lightSeconds,
+      expose: E.expose,
+    }).toEqual({ rain: 1.2, light: 2, expose: 5 });
+    expect(drawn("raid")).toBeCloseTo(1.2, 5);
+  });
+});
+
+describe("a Heat Mark", () => {
+  /** The slowest raider stands in it, then walks straight out once it stops. */
+  const walkedOut = (size: number, form: "ascendant" | "raid") => {
+    const a = arena(size, 2, form),
+      p = a.heroes()[0];
+    place(p, 700, 430);
+    const [mark] = cast(a, "heat-mark", p),
+      stops = mark.at - A.markSettles + RAID_REACTION,
+      lands = mark.at;
+    while (a.time < lands + 2 * DT) {
+      if (a.time >= stops) p.x += RAID_SLOWEST_SPEED * DT;
+      run(a, DT / 2);
+    }
+    return hurt(p) === 0;
+  };
+  it("alone, settles in time for the slowest to walk out of it", () => {
+    expect(walkedOut(1, "ascendant")).toBe(true);
+  });
+  it("in a party, and in the raid, follows to the end as it did", () => {
+    expect(walkedOut(2, "ascendant")).toBe(false);
+    expect(walkedOut(1, "raid")).toBe(false);
+  });
+});
+
+describe("the Heat Mark's hint", () => {
+  const says = (size: number, left: number) => {
+    const a = arena(size, 2);
+    const [mark] = cast(a, "heat-mark", a.heroes()[0]);
+    const state = { ...a.snapshot(), time: mark.at - left } as Snapshot;
+    return ascendantLumiwickCue(state, a.heroes()[0].id, mark);
+  };
+  it("alone, says when to lead it away and when to leave it", () => {
+    expect(says(1, A.markSettles + 0.5)).toMatch(/lead it/);
+    expect(says(1, A.markSettles - 0.1)).toMatch(/Get out of the circle/);
+  });
+  it("in a party, leaves the raid's own", () => {
+    expect(says(2, 1)).toBe("");
+  });
 });

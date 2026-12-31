@@ -7,8 +7,9 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { CLASSIC } from "./cast";
 
-// Prismell, the prism-shelled snail (the "prismatail" raid), in the real raid
+// Prismell, the mirror ball snail (the "prismatail" raid), in the real raid
 // scene: its atlas is painted once when the scene starts, and each frame only
 // places images from it (boss-prismell-rig.ts). The server's own combat runs
 // in the page (boss-combat-demo.ts); the Sun Atrium is unchanged.
@@ -61,9 +62,20 @@ const hold = (page: Page) =>
     for (let i = 0; i < 4; i++)
       await new Promise((r) => requestAnimationFrame(r));
   });
+/** Its shell in a chapter: 2.0 names each by its mood. */
+const shellIn = (phase: 1 | 3) =>
+  CLASSIC
+    ? new RegExp(`^shell_\\d_${phase}$`)
+    : phase === 1
+      ? /^shell_\d_calm$/
+      : /^shell_\d_blazing$/;
+/** Its page: 2.0's is named after the design in use as well. */
+const ATLAS = "prismell-atlas";
+/** Its eyes: both in one piece, or one each at the end of its stalks. */
+const EYES = /^eyes?_/;
 /** The snail's rig this frame: facing, view, expression, visible images, atlas size. */
 const rig = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((atlas) => {
     const scenes = (window as any).__battle.scene.getScenes(true);
     const list = scenes.flatMap((s: any) => s.children.list);
     const root = list.find((o: any) => o.name === "prismell-boss");
@@ -72,8 +84,8 @@ const rig = (page: Page) =>
       (o: any) => o.type === "Image" && o.visible && o.alpha > 0.01,
     );
     const tex = scenes
-      .map((s: any) => s.textures.get("prismell-atlas"))
-      .find((t: any) => t && t.key === "prismell-atlas");
+      .flatMap((s: any) => Object.values(s.textures.list))
+      .find((t: any) => t.key.startsWith(atlas));
     const src = tex?.getSourceImage();
     const part = (name: string) => {
       const o = images.find((i: any) => i.name === `prismell-${name}`);
@@ -93,7 +105,7 @@ const rig = (page: Page) =>
       head: part("head"),
       eyes: part("eyes"),
     };
-  });
+  }, ATLAS);
 /** Turn the boss to face a raider placed at `angle` (screen radians). */
 const face = (page: Page, angle: number) =>
   page.evaluate((angle) => {
@@ -153,16 +165,17 @@ test("Prismell stands in eight facings from one atlas, a few images each", async
       seen.push(r.facing);
       expect(r.visible).toBe(true);
       // standing still: body, shell, heart and shield, head, face, antennae (+ a few glows)
-      expect(r.images).toBeLessThanOrEqual(20);
-      expect(r.frames.some((f: string) => /^shell_\d_1$/.test(f))).toBe(true);
+      // (2.0's large pieces lie in several cells of the page, `body_0~1`, to
+      // leave out what is empty: more images, fewer pixels, the same draw calls)
+      expect(r.images).toBeLessThanOrEqual(CLASSIC ? 20 : 28);
+      expect(r.frames.some((f: string) => shellIn(1).test(f))).toBe(true);
       if (r.view <= 2) {
-        expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(true);
+        expect(r.frames.some((f: string) => EYES.test(f))).toBe(true);
         // the head in front of the shell
         expect(r.frames.indexOf(r.head!.frame)).toBeGreaterThan(
           r.frames.indexOf(r.shell!.frame),
         );
-      } else
-        expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(false);
+      } else expect(r.frames.some((f: string) => EYES.test(f))).toBe(false);
       await closeUp(page, 3.2, -70);
       await snap(page, info, `prismell-facing-${i * 45}`);
       if ([0, 1, 2, 7].includes(i)) {
@@ -214,7 +227,7 @@ test("Prismell's attacks have their poses: lance, fan, glare, halo, the open hea
     await run(page, 0.8);
     const lance = await pose("lance-windup", 2.2, -66);
     expect(lance.expr).toBe("glare");
-    expect(lance.frames.some((f: string) => /^eyes_\d_glare$/.test(f))).toBe(
+    expect(lance.frames.some((f: string) => /^eyes?_\d_.*glare$/.test(f))).toBe(
       true,
     );
     await run(page, 0.5);
@@ -246,7 +259,11 @@ test("Prismell's attacks have their poses: lance, fan, glare, halo, the open hea
     });
     await run(page, 1.2);
     const halo = await pose("halo-windup", 1.2);
-    expect(halo.frames.some((f: string) => /^shell_\d_2$/.test(f))).toBe(true);
+    // (its anger: another shell in version 1; crystal buds and lit seams in 2.0)
+    for (const look of CLASSIC
+      ? [/^shell_\d_2$/]
+      : [/^crest_\d$/, /^seams_\d$/])
+      expect(halo.frames.some((f: string) => look.test(f))).toBe(true);
     await run(page, 2.2);
     // the light relay reaches the heart: the shield is gone, the heart blazes
     await page.evaluate(() => {
@@ -276,7 +293,7 @@ test("Prismell's attacks have their poses: lance, fan, glare, halo, the open hea
     });
     await run(page, 2.2);
     const p3 = await pose("phase3");
-    expect(p3.frames.some((f: string) => /^shell_\d_3$/.test(f))).toBe(true);
+    expect(p3.frames.some((f: string) => shellIn(3).test(f))).toBe(true);
     // defeat: the shell goes dark and it tucks itself in
     await page.evaluate(() => {
       const a = (window as any).__combat.arena,
@@ -287,7 +304,7 @@ test("Prismell's attacks have their poses: lance, fan, glare, halo, the open hea
     await run(page, 3.4);
     const down = await pose("defeat");
     expect(down.frames.some((f: string) => /^shellD_/.test(f))).toBe(true);
-    expect(down.frames.some((f: string) => f.startsWith("eyes_"))).toBe(false);
+    expect(down.frames.some((f: string) => EYES.test(f))).toBe(false);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

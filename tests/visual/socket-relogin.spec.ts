@@ -138,3 +138,51 @@ test("a fresh token doesn't reconnect a socket that is connected, retrying, or r
   expect((await read(page)).connects).toBe(start);
   expect(errors).toEqual([]);
 });
+
+// Every start announces the login twice (the kept session, then Supabase's
+// own event) while the server is still being asked if it is awake. Each
+// announcement connected, and two CONNECTs on one connection can close it:
+// "Connection lost" for a second as the game opened (24 Dec 2026).
+test("a login announced twice while waiting for the server connects once", async ({
+  page,
+}) => {
+  const errors = await openLobby(page);
+  await page.waitForTimeout(500);
+  const connects = await page.evaluate(async () => {
+    const w = window as unknown as Harness & {
+      __authChange: (e: string, s: unknown) => void;
+    };
+    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    // As Socket.IO's own: connecting from connect() until disconnect().
+    const s = w.__sock as Harness["__sock"] & {
+      connect(): unknown;
+      disconnect(): unknown;
+    };
+    let count = 0;
+    s.connect = () => (count++, (s.active = true), s);
+    s.disconnect = () => ((s.active = s.connected = false), s);
+    // The server was last seen awake too long ago, and answers late.
+    const now = Date.now.bind(Date);
+    Date.now = () => now() + 120_000;
+    let awake = () => {};
+    const answered = new Promise<void>((done) => (awake = done));
+    const asked = window.fetch;
+    window.fetch = async (input, init) => {
+      if (String(input).includes("/api/health")) await answered;
+      return asked(input, init);
+    };
+    const login = {
+      access_token: "another-login",
+      refresh_token: "r",
+      user: { id: "22222222-2222-4222-8222-222222222222" },
+    };
+    w.__authChange("SIGNED_IN", login);
+    w.__authChange("INITIAL_SESSION", login);
+    await pause(200);
+    awake();
+    await pause(500);
+    return count;
+  });
+  expect(connects).toBe(1);
+  expect(errors).toEqual([]);
+});

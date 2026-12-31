@@ -37,8 +37,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.hall.rewardTotal": "{earned}/{total} phần thưởng",
   "raid.hall.filters": "Lọc boss",
   "raid.hall.loading": "Đang tải thành tích raid của bạn…",
-  "raid.hall.problem":
-    "{problem} Raid vẫn chơi được nha; phần thưởng được lưu cần bản cập nhật cơ sở dữ liệu (migration 007–009) và cấu hình lưu trữ trên máy chủ.",
   "raid.hall.login": "Đăng nhập để lưu lượt hạ boss và phần thưởng.",
   "raid.hall.bosses": "Boss",
   "raid.hall.emptyTitle": "Boss ở đây bạn hạ hết rồi",
@@ -76,7 +74,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.party.noFriends": "Giờ chưa có bạn bè nào online hết.",
   "raid.party.friends": "Bạn bè",
   "raid.party.inviteFailed": "Không gửi được lời mời này.",
-  "raid.picks.title": "Tướng hợp kèo",
+  "raid.picks.title": "Tướng hợp trận này",
   "raid.picks.note": "Tướng có mẹo riêng để trị {boss}",
   "raid.picks.line": "{skill}: {text}",
   "raid.picks.guideName": "{fighter} · {skill}",
@@ -86,7 +84,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.attacks.mini": "{name}: {summary}",
   "raid.attacks.howTo": "Cách xử nó",
   "raid.rewards.soon":
-    "Mỗi boss có danh hiệu, skin, hào quang, màn ra sân, khung và dáng chiến thắng riêng.",
+    "Mỗi boss có danh hiệu, skin, hào quang, màn ra sân, khung và kết màn riêng.",
   "raid.rewards.loading": "Đang tải tiến độ…",
   "raid.rewards.login": "Đăng nhập để xem tiến độ của bạn.",
   "raid.rewards.earned": "Đã nhận {earned}/{total}",
@@ -100,18 +98,18 @@ const lines: Lines<typeof raidUi> = {
   "raid.guide.chapters": "Ba chương",
   "raid.guide.tricks": "Mẹo của các tướng",
   "raid.guide.rules.revive":
-    "Solo: tự hồi sinh một lần, boss bớt máu xíu. Đi nhóm thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
+    "Solo: tự hồi sinh một lần, boss bớt máu xíu. Đi cùng tổ đội thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
   "raid.guide.rules.noRevive":
-    "Solo: không hồi sinh khi đánh boss ★★★, boss bớt máu xíu. Đi nhóm thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
+    "Solo: không hồi sinh khi đánh boss ★★★, boss bớt máu xíu. Đi cùng tổ đội thì hồi sinh cho nhau. Raid không bao giờ ảnh hưởng điểm PvP.",
 
-  "raid.preview.kicker": "Phần thưởng raid · {boss}",
+  "raid.preview.kicker": "Thưởng raid · {boss}",
   "raid.preview.everyBoss": "Mọi boss",
   "raid.preview.title": "Danh hiệu",
-  "raid.preview.what": "Là gì",
+  "raid.preview.what": "Đây là gì",
   "raid.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
   "raid.preview.how": "Cách nhận",
   "raid.preview.where": "Mặc ở đâu",
-  "raid.preview.whereTitle": "Hồ sơ của bạn, khi đã nhận",
+  "raid.preview.whereTitle": "Thẻ người chơi, khi đã nhận",
   "raid.preview.whereLook": "Tủ đồ, cho mọi tướng, khi đã nhận",
   "raid.preview.earned": "Đã nhận",
   "raid.preview.notYet": "Chưa nhận",
@@ -193,7 +191,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.1.cue": "Boss trồi lên đảo thay vì dưới nước.",
   "raid.how.tidewyrm.2": "Đánh khi nó mắc cạn",
   "raid.how.tidewyrm.2.action": "Tung chiêu mạnh nhất khi boss kẹt trên cạn.",
-  "raid.how.tidewyrm.2.cue": "Tránh ra lại khi nó về nước.",
+  "raid.how.tidewyrm.2.cue": "Khi nó xuống nước lại thì tránh ra.",
   "raid.how.tidewyrm.3": "Lên bờ khi Triều Cường",
   "raid.how.tidewyrm.3.action.solo":
     "Chạy lên đảo khi Triều Cường bắt đầu. Sàn ngập nước sẽ gây sát thương.",
@@ -202,9 +200,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.how.tidewyrm.3.cue.solo": "Ở chỗ cao, tránh nước đang dâng.",
   "raid.how.tidewyrm.3.cue.team": "Mỗi đảo tối đa hai người.",
   "raid.how.tidewyrm.avoid.solo":
-    "Nhảy qua sóng. Bị nhốt trong bong bóng? Bấm đánh thường liên tục để thoát.",
+    "Sóng thấp thì nhảy. Sóng cao thì lên đảo. Bị nhốt trong bong bóng? Bấm đánh thường liên tục để thoát.",
   "raid.how.tidewyrm.avoid.team":
-    "Nhảy qua sóng. Đánh bong bóng nhốt đồng đội ba lần để cứu họ ra.",
+    "Sóng thấp thì nhảy. Sóng cao thì lên đảo. Đánh bong bóng nhốt đồng đội ba lần để cứu họ ra.",
   "raid.how.gloomshade.goal":
     "Giữ đèn lồng sáng để tìm và đánh đúng boss thật.",
   "raid.how.gloomshade.1": "Thắp đèn đã tắt",
@@ -314,7 +312,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.art.nextPost": "CỘT KẾ",
   "raid.art.turnMirror": "BẤM XOAY GƯƠNG",
   "raid.art.glare": "QUAY MẶT KHI CHÓI",
-  "raid.art.standInside": "ĐỨNG TRONG · 1,5s",
+  "raid.art.standInside": "ĐỨNG TRONG · {s}s",
   "raid.art.allLit": "CHÁY CẢ BA → RƠI XUỐNG",
   "raid.art.spread": "TẢN RA TRƯỚC KHI NỔ",
   "raid.art.twoBars": "HAI THANH MÁU RIÊNG",
@@ -337,13 +335,14 @@ const lines: Lines<typeof raidUi> = {
   "raid.twins.health": "Máu của {twin}",
   "raid.twins.stagger": "Choáng của {twin}",
 
-  "raid.hud.gilded": "✦ HOÀNG KIM {boss}",
+  "raid.hud.gilded": "✦ {boss} HOÀNG KIM",
   "raid.hud.exposed": "{title} · LỘ",
   "raid.hud.furious": "{title} · NỔI ĐIÊN",
   "raid.hud.phase": "Giai đoạn {n}/3",
   "raid.hud.phaseLabel": "Giai đoạn {n} trên 3",
   "raid.hud.health": "Máu boss",
-  "raid.hud.healthText": "Còn {n}% máu. Chọn phù chú khi còn 67% và 33% máu.",
+  "raid.hud.healthText":
+    "Còn {n}% máu. Chương mới bắt đầu khi còn 67% và 33% máu.",
   "raid.hud.elapsed": "Thời gian raid",
   "raid.hud.stagger": "CHOÁNG",
   "raid.hud.staggerOpen": "CHOÁNG · LÕI LỘ",
@@ -368,6 +367,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.linkBeam":
     "Dải Sét Nối — nhảy qua dải sáng; coi chừng chỗ bẻ ở cột đồng!",
   "raid.cue.chain": "Sét Chuyền — tản ra, cách nhau {distance}!",
+  "raid.cue.chainAlone": "Sét Chuyền! Vòng dừng lại là bước ra ngay!",
   "raid.cue.twinRush": "Song Sinh Lao Tới — rời cả hai làn chéo!",
   "raid.cue.thunderclap": "Sấm Vỗ — nhảy qua vòng đánh dấu hoặc bước ra!",
   "raid.cue.staticField": "Vùng Tĩnh Điện — ra khỏi vòng hoặc nhảy qua!",
@@ -375,17 +375,20 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.twinsFinish":
     "Hạ cả hai xuống thấp, rồi kết liễu cùng lúc. Chạm Fizz hoặc Crackle để nhắm.",
   "raid.cue.twinsBalance":
-    "Cân hai thanh máu. Phù chú mở ở 67% và 33% tổng máu.",
+    "Cân hai thanh máu. Chương mới ở 67% và 33% tổng máu.",
   "raid.cue.wingsBroken": "Gãy cánh rồi — trái tim lộ luôn!",
   "raid.cue.grounded": "Rơi xuống rồi — xả Tuyệt chiêu! Vũng lửa đã nhỏ lại.",
   "raid.cue.heatMark": "Dấu Nhiệt — tản xa mọi đồng đội bị đánh dấu!",
+  "raid.cue.heatMarkAlone":
+    "Dấu Nhiệt! Nó bám theo bạn, dắt nó ra chỗ trống đi.",
+  "raid.cue.heatMarkSettled": "Dấu Nhiệt dừng rồi! Ra khỏi vòng ngay!",
   "raid.cue.diveLocked":
     "Bổ nhào đã khóa — né khỏi làn và tránh vệt lửa của nó!",
   "raid.cue.hotGust": "Gió Nóng — rời khỏi hình quạt hoặc lướt ngược gió!",
   "raid.cue.flameRing": "Vòng Lửa — nhảy khi mép lửa lan tới bạn!",
   "raid.cue.emberRain": "Mưa Than — đứng giữa các vòng đánh dấu!",
   "raid.cue.fireSpreading": "Lửa đang lan — tránh xa các vũng đang lớn!",
-  "raid.cue.updraft": "Gió Ngược — lư sẵn sàng sau {n}s. Vào vị trí!",
+  "raid.cue.updraft": "Gió Bốc — lư sẵn sàng sau {n}s. Vào vị trí!",
   "raid.cue.airborne": "Đang bay · {lit}/3 lư cháy · đứng trong vòng",
   "raid.cue.airborneGroundings":
     "Đang bay · {lit}/3 lư cháy · đứng trong vòng · rơi {n}/{max} lần",
@@ -409,8 +412,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.chargeYou": "Bạn bị nhắm — dụ cú húc đi!",
   "raid.cue.chargeTeach": "{name} bị nhắm — dụ cú húc vào cột!",
   "raid.cue.charge": "{name} bị nhắm — dụ cú húc đi!",
-  "raid.cue.avalancheYou": "Lở tuyết nhắm bạn — rời làn, rồi đừng bước lại!",
-  "raid.cue.avalanche": "Lở tuyết — tránh khỏi làn; nó nứt ra dung nham!",
+  "raid.cue.avalancheYou": "Lở đá nhắm bạn — rời làn, rồi đừng bước lại!",
+  "raid.cue.avalanche": "Lở đá — tránh khỏi làn; nó nứt ra dung nham!",
   "raid.cue.fissure": "Làn đang phun — tránh xa vệt dung nham!",
   "raid.cue.secondRing": "Vòng thứ hai — nhảy tiếp hoặc bước ra!",
   "raid.cue.twinSlam": "Dậm Đôi — nhảy vòng 1, rồi vòng 2!",
@@ -513,10 +516,9 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.runeCalled":
     "Đã báo {rune} — bước lên ô rune đó ({step}/{length})!",
   "raid.cue.listen": "Nghe Người Mơ báo rune, rồi bước lên các ô theo thứ tự.",
-  "raid.cue.solved":
-    "Giải xong giấc mơ — đánh vào trái tim lấp lánh của Snoozaku!",
+  "raid.cue.solved": "Giải xong giấc mơ — đánh vào đèn ngôi sao của Snoozaku!",
   "raid.cue.lullaby": "Vòng Ru Ngủ — nhảy! Ba lớp Buồn Ngủ là ngủ luôn.",
-  "raid.cue.trunk": "Vòi Đập — rời khỏi làn đánh dấu!",
+  "raid.cue.trunk": "Quất Mũ Ngủ — rời khỏi làn đánh dấu!",
   "raid.cue.dreamBubbles": "Chọc vỡ Bong Bóng Mơ hoặc chạy thoát.",
   "raid.cue.eclipse": "Nhật Thực — tránh nắng rơi! Ánh sáng mở ở ô cửa vàng.",
   "raid.cue.umbralAlone":
@@ -537,6 +539,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.shortHold": "Đoản Mạch — trụ trên tia! {on}/{all} cùng gánh · {n}s",
   "raid.cue.short":
     "Đoản Mạch — cùng đứng trên tia dày! {on}/{all} đang đứng · {n}s",
+  "raid.cue.shortHoldAlone": "Đoản Mạch — trụ trên tia! {n}s",
+  "raid.cue.shortAlone": "Đoản Mạch — bước lên tia dày! {n}s",
   "raid.cue.mirrorDone":
     "Nạp Điện Gương — đứa của bạn đã xả điện. Tránh xa · {n}s",
   "raid.cue.mirror":
@@ -550,6 +554,26 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.timer": "Thời gian chọn còn lại",
   "raid.rites.second": "giây",
   "raid.rites.seconds": "giây",
+  "raid.rites.short.grounded":
+    "Sét Chuyền dừng ở bạn. Sai Phân Cực chỉ ăn sát thương thường.",
+  "raid.rites.short.fireproof":
+    "Sàn cháy: −50% sát thương. Thắp lư nhanh gấp đôi.",
+  "raid.rites.short.polished": "Mang nắng không bị bỏng. Tầm chuyền +1,2 m.",
+  "raid.rites.short.lucid":
+    "Bong Bóng Mơ hết làm Buồn Ngủ. Luôn thấy rune đầu tiên.",
+  "raid.rites.short.shelter":
+    "Lướt để lại vòng che: đội ở gần bớt 25% sát thương, 3 giây.",
+  "raid.rites.short.sharing":
+    "Nhặt năng lượng: bạn ở gần cũng được +12 năng lượng.",
+  "raid.rites.short.core":
+    "Đánh trúng lõi lộ: +8 sát thương, mỗi giây một lần.",
+  "raid.rites.short.rescue": "Cứu bạn nhanh hơn 35%, dậy có thêm 15% máu.",
+  "raid.rites.short.courage": "Còn dưới nửa máu: +20% sát thương.",
+  "raid.rites.short.mending": "Dùng Tuyệt chiêu: đội ở gần hồi 12% máu.",
+  "raid.rites.short.footing":
+    "Bong bóng không giữ chân được bạn. Dưới nước nhanh +15%.",
+  "raid.rites.short.lamplighter":
+    "Một đòn là thắp lại đèn. Dưới ánh đèn: hồi 1% máu/giây.",
   "raid.rites.locked": "Đã chốt phù chú · đang chờ đồng đội",
   "raid.rites.team": "Phù chú của đội",
   "raid.rites.choosing": "Đang chọn phù chú",
@@ -559,34 +583,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.rites.close": "Đóng chi tiết",
   "raid.rites.full": "Toàn bộ hiệu ứng phù chú",
   "raid.rites.growth": "Theo chương: {growth}",
-  "raid.buff.shelter.unit": "sát thương · 3s",
-  "raid.buff.shelter.trigger": "Lướt → che chắn đồng đội gần",
-  "raid.buff.sharing.unit": "năng lượng Tuyệt chiêu / người",
-  "raid.buff.sharing.trigger": "Nhặt năng lượng → chia cho đội",
-  "raid.buff.core.unit": "sát thương · 1 lần/s",
-  "raid.buff.core.trigger": "Đánh vào lõi lộ",
-  "raid.buff.rescue.unit": "máu khi hồi sinh",
-  "raid.buff.rescue.trigger": "Hồi sinh đồng đội",
-  "raid.buff.rescue.second": "tốc độ hồi sinh",
-  "raid.buff.courage.unit": "sát thương",
-  "raid.buff.courage.trigger": "Khi còn dưới 50% máu",
-  "raid.buff.mending.unit": "máu đồng đội được hồi",
-  "raid.buff.mending.trigger": "Dùng Tuyệt chiêu → hồi máu đồng đội",
-  "raid.buff.grounded.value": "KHÔNG",
-  "raid.buff.grounded.unit": "sét chuyền",
-  "raid.buff.grounded.trigger": "Sai cực: sát thương thường",
-  "raid.buff.fireproof.unit": "tốc độ thắp lư",
-  "raid.buff.fireproof.trigger": "Kháng lửa · thắp lư nhanh hơn",
-  "raid.buff.fireproof.second": "sát thương nền lửa",
-  "raid.buff.polished.unit": "tầm chuyền (px)",
-  "raid.buff.polished.trigger": "Mang nắng không bị bỏng",
-  "raid.buff.lucid.value": "Rune 1",
-  "raid.buff.lucid.unit": "được hé lộ",
-  "raid.buff.lucid.trigger": "Bong Bóng Mơ: không Buồn Ngủ",
-  "raid.buff.footing.unit": "tốc độ dưới nước",
-  "raid.buff.footing.trigger": "Bong bóng không giữ chân được bạn",
-  "raid.buff.lamplighter.unit": "máu / giây",
-  "raid.buff.lamplighter.trigger": "1 đòn thắp đèn · hồi máu trong ánh đèn",
 
   "raid.paused.title": "Một đồng đội bị mất kết nối",
   "raid.paused.text": "Raid tạm dừng trong lúc họ kết nối lại.",
@@ -600,37 +596,36 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.grumblecrag": "Ngọn núi vẫn đứng vững",
   "raid.result.soloAgain": "Giữ tướng và thử thách · chọn phù chú mới",
   "raid.result.teamAgain": "{n}/{all} sẵn sàng · cả đội xác nhận để đánh lại",
-  "raid.result.exit": "Về menu",
   "raid.result.change": "Đổi thiết lập",
   "raid.result.changeLabel": "Đổi tướng hoặc thử thách",
   "raid.result.waiting": "Đang chờ…",
   "raid.result.waitingLabel": "Đang chờ đồng đội",
   "raid.result.again": "Đánh lại",
-  "raid.result.saved": "✓ Đã lưu phần thưởng vào tài khoản.",
+  "raid.result.saved": "Đã lưu phần thưởng vào tài khoản.",
   "raid.result.unsaved":
     "Không lưu được lượt hạ này. Tiến độ phần thưởng chưa được cập nhật.",
   "raid.result.saving": "Đang lưu phần thưởng…",
   "raid.result.savedStats.grumblecrag":
-    "✓ Đã lưu tiến độ: số cột và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số cột và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.tidewyrm":
-    "✓ Đã lưu tiến độ: số lần mắc cạn và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số lần mắc cạn và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.gloomshade":
-    "✓ Đã lưu tiến độ: số đèn thắp lại và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số đèn thắp lại và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.storm-twins":
-    "✓ Đã lưu tiến độ: số cặp phân cực và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số cặp phân cực và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.emberwing":
-    "✓ Đã lưu tiến độ: số lư đã thắp và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số lư đã thắp và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.prismatail":
-    "✓ Đã lưu tiến độ: số lần chuyền sáng và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số lần chuyền sáng và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.somnara":
-    "✓ Đã lưu tiến độ: số rune đúng và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số rune đúng và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.clearTime": "Thời gian hạ",
   "raid.result.survived": "Thời gian trụ",
   "raid.result.revives": "Hồi sinh",
   "raid.result.downs": "Bị gục",
   "raid.result.details": "Chi tiết raid",
   "raid.result.disconnected":
-    "Một đồng đội mất kết nối. Về sảnh để gom đủ đội nha.",
+    "Một đồng đội mất kết nối. Về sảnh để gom đủ tổ đội nha.",
   "raid.tip.storm-twins":
     "Hạ đều hai thanh máu trước khi kết liễu đứa nào. Ghép dấu Phân Cực ngược nhau, rồi hạ cả hai trong lúc đếm ngược.",
   "raid.tip.emberwing":

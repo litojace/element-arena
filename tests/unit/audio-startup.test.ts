@@ -1,16 +1,37 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
+import { SONGS } from "../../apps/client/src/music/song-turns";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
-import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
+import type {
+  ClipCall,
+  ClipVoice,
+} from "../../apps/client/src/skill-audio/skill-audio";
+import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
+import {
+  SOUND_FILES,
+  SoundLibrary,
+} from "../../apps/client/src/sounds/sound-files";
 import { matchSounds } from "../../apps/client/src/battle-music";
+import { keeperNote, NOTE_IDS } from "../../packages/shared/src/keeper-notes";
+import {
+  playNote,
+  prepareNotes,
+} from "../../apps/client/src/plaza/notes/note-sounds";
 import {
   comicRecordings,
   panelCues,
   SOUND_WAIT_MS,
   withRecordings,
 } from "../../apps/client/src/story/comic/comic-cues";
-import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
+import {
+  comicBeds,
+  strayRecordings,
+} from "../../apps/client/src/story/comic/comic-recordings";
+import {
+  comicCall,
+  type ComicAudio,
+} from "../../apps/client/src/story/comic/comic-sounds";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
 import type { Snapshot } from "@arena/shared";
@@ -95,6 +116,7 @@ function quiet() {
   const audio = new AudioManager();
   audio.tracks = new MusicLibrary(null);
   audio.sounds = new SoundLibrary(null);
+  audio.game = new GameAudio(() => undefined, null);
   return audio;
 }
 /** Recordings that download at once; the bytes name their file. */
@@ -105,6 +127,7 @@ function recorded() {
   );
   // The recorded sounds off, unless a test gives them their files.
   audio.sounds = new SoundLibrary(null);
+  audio.game = new GameAudio(() => undefined, null);
   return audio;
 }
 const flush = async () => {
@@ -424,6 +447,44 @@ it("cues only a song already decoded: nothing is fetched or decoded when it is d
   expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
 });
 
+it("launch's warm-up never drops the song a match has asked for", async () => {
+  allowed = true;
+  const audio = recorded();
+  // A slow network: the Lobby's song is still coming when the raid room asks.
+  let arrive = () => {};
+  const held = new Promise<void>((resolve) => (arrive = resolve));
+  audio.tracks = new MusicLibrary(async (url) => {
+    if (url === MUSIC_TRACKS.lobby.url) await held;
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  audio.start();
+  await flush();
+  audio.prepare(["raid"]);
+  await flush();
+  expect(audio.decoded()).toContain("raid");
+  arrive();
+  for (let i = 0; i < 6; i++) await flush();
+  // The warm-up went on after it: the endings, but not a duel's song.
+  expect(audio.decoded()).toEqual(
+    expect.arrayContaining(["lobby", "raid", "victory"]),
+  );
+  for (const duel of SONGS.pvp) expect(audio.decoded()).not.toContain(duel);
+});
+
+it("moving the music slider in a raid keeps the raid's song", async () => {
+  allowed = true;
+  const audio = recorded();
+  audio.start();
+  for (let i = 0; i < 6; i++) await flush();
+  audio.prepare(["raid"]);
+  audio.setTheme("raid");
+  await flush();
+  expect(audio.decoded()).toContain("raid");
+  audio.set("music", 0.3);
+  for (let i = 0; i < 6; i++) await flush();
+  expect(audio.decoded()).toContain("raid");
+});
+
 /** An AudioManager whose recorded sounds are noted as they are fetched. */
 function withSounds() {
   const fetched: string[] = [];
@@ -456,18 +517,67 @@ it("loads no recorded sound at launch: a player who never opens the story pays n
     "stars-all",
   ]);
 });
+it("loads the Keepers' note as the Plaza asks, and plays all eight from it, not its recipe", async () => {
+  allowed = true;
+  const { audio, fetched } = withSounds();
+  audio.start();
+  await flush();
+  await prepareNotes(audio);
+  // One recording: the note the comics play (docs/keeper-notes.md).
+  expect(fetched).toEqual([SOUND_FILES["story-keeper-note"].url]);
+  const ctx = contexts[0]!,
+    oscillators = ctx.oscillators.length;
+  const before = ctx.sources.length;
+  for (const id of NOTE_IDS) playNote(audio, id, 1);
+  expect(ctx.oscillators).toHaveLength(oscillators);
+  // All eight at once, each at its own pitch: DO as recorded, up to its octave.
+  const rates = ctx.sources.slice(before).map((s) => s.playbackRate.value);
+  expect(rates).toEqual(
+    NOTE_IDS.map((id) => 2 ** (keeperNote(id).semitone / 12)),
+  );
+  expect(rates.at(-1)).toBe(2);
+});
+
+it("a floor game's notes are asked for behind its loading screen, not in its fight", () => {
+  const told = (story: object) => matchSounds({ story } as Snapshot);
+  const seven = ["do", "re", "mi", "fa", "sol", "la", "ti"];
+  const octave = told({ octave: {} });
+  for (const note of seven) expect(octave).toContain(`story-held-${note}`);
+  expect(octave).toEqual(
+    expect.arrayContaining(["story-keeper-note", "story-fawn-hum"]),
+  );
+  // Both rooms end on the eighth note, over the seven held.
+  for (const sounds of [octave, told({ tussle: {} })])
+    expect(sounds).toEqual(
+      expect.arrayContaining(["story-seven-held", "story-eighth-note"]),
+    );
+});
 it("loads a comic's own recordings before it opens, and no other", async () => {
   allowed = true;
   const { audio, fetched } = withSounds();
   audio.start();
   await flush();
   const comic = COMICS[0]!;
-  const own = comicRecordings(comic);
+  // (Its cues', and what its places have behind them.)
+  const own = [
+    ...new Set([
+      ...comicRecordings(comic),
+      ...strayRecordings(comic),
+      ...comicBeds(comic),
+    ]),
+  ];
+  expect(own).toContain("story-bed-meadow");
   expect(audio.soundsPrepared(own)).toBe(false);
   await withRecordings(comic, audio, async () => {});
   expect(audio.soundsPrepared(own)).toBe(true);
   expect(audio.sounds.decoded().sort()).toEqual([...own].sort());
   expect(fetched).toHaveLength(own.length);
+  // A comic that closed lets its long ones go, and asks again next time.
+  audio.releaseSounds(comicBeds(comic));
+  expect(audio.sounds.decoded()).not.toContain("story-bed-meadow");
+  expect(audio.sounds.decoded()).toContain("story-turn");
+  await withRecordings(comic, audio, async () => {});
+  expect(audio.sounds.decoded()).toContain("story-bed-meadow");
 });
 it.each(COMICS.map((comic) => [comic.id, comic] as const))(
   "%s asks for every recording its panels play",
@@ -527,6 +637,36 @@ it("plays a cue's recording once it is decoded, its recipe until then", async ()
   audio.cue("dash");
   expect(ctx.oscillators.length).toBeGreaterThan(oscillators);
 });
+it("plays a comic's cue at its own pitch, and cut off where the page says", async () => {
+  allowed = true;
+  const { audio } = withSounds();
+  audio.start();
+  const ctx = contexts[0];
+  await flush();
+  const { recording } = COMIC_CUES.keeperNote;
+  await audio.prepareSounds([recording]);
+  ctx.currentTime = 5;
+  const gates = ctx.gains.length;
+  audio.sfx(
+    comicCall("keeperNote", 1, { semitones: 12, cutAfter: 400 }),
+    recording,
+  );
+  const note = ctx.sources.at(-1)!;
+  expect(note.buffer?.theme).toContain(recording);
+  expect(note.playbackRate.value).toBe(2);
+  const cuts = ctx.gains
+    .slice(gates)
+    .filter((g) =>
+      g.gain.linearRampToValueAtTime.mock.calls.some(
+        ([to, at]) => to === 0 && at > 5.4 && at < 5.5,
+      ),
+    );
+  expect(cuts).toHaveLength(1);
+  // Whole, and at its own pitch, without them.
+  ctx.currentTime = 10;
+  audio.sfx(comicCall("keeperNote"), recording);
+  expect(ctx.sources.at(-1)!.playbackRate.value).toBe(1);
+});
 it("leaves the recordings alone with the effects off, and fetches those asked for when they come up", async () => {
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => (key === "arena-effects" ? "0" : null),
@@ -543,4 +683,86 @@ it("leaves the recordings alone with the effects off, and fetches those asked fo
   await flush();
   await flush();
   expect(audio.sounds.decoded().sort()).toEqual(["star-1", "star-2"]);
+});
+
+/** The game's own recordings (game-audio/), with their files. */
+function withGameSheets() {
+  const audio = recorded();
+  audio.game = new GameAudio(
+    () => undefined,
+    async (url) => new TextEncoder().encode(url).buffer as ArrayBuffer,
+  );
+  return audio;
+}
+const saved = (settings: Record<string, string>) =>
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => settings[key] ?? null,
+    setItem: vi.fn(),
+  });
+it("has the fight's and the menus' recordings with the music off", async () => {
+  saved({ "arena-music": "0" });
+  allowed = true;
+  const audio = withGameSheets();
+  audio.start();
+  await flush();
+  expect(audio.game.settled()).toBe(true);
+  expect(audio.game.has({ sheet: "fight", part: "taken" })).toBe(true);
+  expect(audio.game.has({ sheet: "menus", part: "tap" })).toBe(true);
+});
+it("fetches them when the effects come up", async () => {
+  saved({ "arena-effects": "0" });
+  allowed = true;
+  const audio = withGameSheets();
+  audio.start();
+  await flush();
+  expect(audio.game.has({ sheet: "fight", part: "taken" })).toBe(false);
+  audio.set("effects", 0.6);
+  await flush();
+  expect(audio.game.has({ sheet: "fight", part: "taken" })).toBe(true);
+});
+it("keeps the boss's recordings when the effects are turned up or down in its raid", async () => {
+  allowed = true;
+  const audio = withGameSheets();
+  audio.start();
+  for (let i = 0; i < 6; i++) await flush();
+  audio.prepareBoss("grumblecrag");
+  await flush();
+  expect(audio.game.hasBoss("grumblecrag")).toBe(true);
+  audio.set("effects", 0.3);
+  await flush();
+  expect(audio.game.hasBoss("grumblecrag")).toBe(true);
+});
+
+/** The champions' recorded skills (skill-audio/) share the effects' voices. */
+it("keeps room for others' skills over their basics, and for yours over both", () => {
+  allowed = true;
+  const audio = recorded();
+  audio.start();
+  const ctx = contexts[0];
+  ctx.state = "running";
+  const game = audio as unknown as {
+    playClip: (call: ClipCall) => ClipVoice | undefined;
+  };
+  let n = 0;
+  /** How many of 20 more such clips get a voice. */
+  const started = (priority: 1 | 2, basic: boolean) =>
+    Array.from({ length: 20 }, () =>
+      game.playClip({
+        buffer: {} as AudioBuffer,
+        gain: 1,
+        rate: 1,
+        pan: 0,
+        key: `clip-${n++}`,
+        gap: 0,
+        priority,
+        basic,
+      }),
+    ).filter(Boolean).length;
+  expect(started(1, true)).toBe(9);
+  expect(started(1, false)).toBe(3);
+  expect(started(2, true)).toBe(2);
+  // Muted: none at all.
+  audio.set("effects", 0);
+  ctx.sources.forEach((s) => (s.onended as (() => void) | null)?.());
+  expect(started(2, false)).toBe(0);
 });

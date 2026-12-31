@@ -147,32 +147,10 @@ describe("Spire floors (zone 2, the Lagoon)", () => {
     for (let f = 11; f <= 20; f++)
       expect(SPIRE_FLOORS[f].name.length).toBeLessThanOrEqual(24);
   });
-  it("gets harder floor by floor, each Echo a little stronger than the last", () => {
-    // Zone 2's champions (casters, an assassin, a controller) are far
-    // deadlier per point than zone 1's Earth front-liners, so its numbers
-    // start lower than floor 9's: how hard a floor is comes from the
-    // play-test below (floor 11, with no blessings, about as hard as 9).
-    // Each Echo hits a little harder floor by floor; since every wave is
-    // fought (the last one too), how much damage it takes follows its
-    // floor's line-up on 11–14 as well (floor 13's last wave is the
-    // hardest, so its Echoes are softer).
-    for (const f of [12, 13, 14])
-      expect(SPIRE_TUNING[f].power, `floor ${f}`).toBeGreaterThan(
-        SPIRE_TUNING[f - 1].power,
-      );
-    // Floors 16–19, as in zone 3: each Echo hits a little harder floor by
-    // floor, and how much damage it takes follows its floor's line-up
-    // (floor 16's is far easier than 17's at the same numbers, so its Echoes
-    // are tougher). The play-test keeps the climb declining smoothly.
-    for (const f of [16, 17, 18, 19])
-      expect(SPIRE_TUNING[f].power, `floor ${f}`).toBeGreaterThan(
-        SPIRE_TUNING[f - 1 === 15 ? 14 : f - 1].power,
-      );
-    // (Floor 13 over 12 is the play-test's to judge: its softer Echoes
-    // still clear less often, about two in five against 12's three in five.)
-    // (Nor 12 over 11 on paper: floor 11's court lets raiders reach healing
-    // orbs, so its Echoes are tougher; the play-test judges the climb.)
-    // The elite and the boss floors keep their own clocks.
+  it("keeps its clocks: the elite's and the boss's as in the zone below", () => {
+    // How hard a floor is comes from playing it, not from its number: a
+    // champion's worth per point differs far too much, and a floor that was a
+    // wall for close-range champions was eased by itself (docs/spire-climbs.md).
     expect(SPIRE_TUNING[15].limit).toBe(SPIRE_TUNING[5].limit);
     expect(SPIRE_TUNING[20].limit).toBe(SPIRE_TUNING[10].limit);
   });
@@ -263,6 +241,7 @@ describe("a zone-2 room", () => {
   it("climbs again from floor 11 after a defeat", () => {
     seeded(203);
     const a = climb(["voltkit"], { startFloor: 11, ceiling: 20 });
+    a.raid.spire!.secondTry = { used: { floor: 11, loss: "down" } };
     toPlaying(a);
     run(a, 1);
     for (let i = 0; i < 400 && !a.raid.result; i++) {

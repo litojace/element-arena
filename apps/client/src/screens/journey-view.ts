@@ -48,11 +48,13 @@ import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import {
   arcadeName,
+  arcadeTip,
   milestoneWords,
   rewardItem,
   seasonLook,
   titleName,
 } from "../cosmetic-names";
+import { retryButton } from "../ui/retry-button";
 import { nextPacificWeekAt, seasonEndsAt, serverDay } from "../ui/countdown";
 import { serverNow } from "../server-clock";
 import {
@@ -94,8 +96,6 @@ export interface JourneyView {
   tab: JourneyTab;
   /** The reward shown in the action bar (a journey item id). */
   selected: string | null;
-  /** An equip on its way (the item id). */
-  equipping: string | null;
   /** The last equip's problem, if any. */
   status: string;
 }
@@ -112,7 +112,6 @@ export interface JourneyData {
 export const journeyView = (tab: JourneyTab = "season"): JourneyView => ({
   tab,
   selected: null,
-  equipping: null,
   status: "",
 });
 
@@ -304,10 +303,12 @@ function levelRoad(view: JourneyView, d: JourneyData) {
 }
 
 function notice(d: JourneyData) {
-  if (d.problem)
-    return `<p class="journey-notice" role="status">${esc(d.problem)}</p>`;
-  if (d.economy && !d.economy.journey)
-    return `<p class="journey-notice" role="status">Saving player XP and seasonal rewards needs database migration 022_player_journey.sql. Weekly arcade is ready to play.</p>`;
+  // Loaded without its journey: the same as not loaded.
+  const problem =
+    d.problem ||
+    (d.economy && !d.economy.journey ? t("welcome.journey.unavailable") : "");
+  if (problem)
+    return `<div class="journey-notice" role="status"><span>${esc(problem)}</span>${retryButton("data-journey-retry")}</div>`;
   return "";
 }
 
@@ -376,8 +377,7 @@ function arcadeBody() {
         ? t("progress.journey.arcade.motto.meteor-mayhem")
         : t("progress.journey.arcade.motto.ultimate-overload");
   const text = translated(`progress.journey.arcade.${a.id}.text`, a.event.text);
-  const tip = translated(`progress.journey.arcade.${a.id}.tip`, a.event.tip);
-  return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">${t("progress.journey.arcade.kicker")}</span><h3 class="ui-title">${esc(arcadeName(a.id))}</h3><p>${esc(text)}</p>${countdownTimer(t("progress.journey.endsIn", { time: timeTo(nextPacificWeekAt()) }), nextPacificWeekAt())}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">${t("progress.journey.arcade.move")}</h3><p>${esc(tip)}</p></article><article><h3 class="ui-h">${t("progress.journey.arcade.way")}</h3><p>${t("progress.journey.arcade.wayText")}</p></article></div>`;
+  return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">${t("progress.journey.arcade.kicker")}</span><h3 class="ui-title">${esc(arcadeName(a.id))}</h3><p>${esc(text)}</p>${countdownTimer(t("progress.journey.endsIn", { time: timeTo(nextPacificWeekAt()) }), nextPacificWeekAt())}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">${t("progress.journey.arcade.move")}</h3><p>${esc(arcadeTip(a.id))}</p></article><article><h3 class="ui-h">${t("progress.journey.arcade.way")}</h3><p>${t("progress.journey.arcade.wayText")}</p></article></div>`;
 }
 
 /* ------------------------------------------------------------ previews */
@@ -541,13 +541,10 @@ function rewardFoot(view: JourneyView, d: JourneyData) {
           source: source.label,
           xp: num(source.at * seasonState(j).rules.tierXp),
         });
-  const busy = view.equipping === id;
   const label = worn
     ? t("progress.journey.equipped")
     : owned
-      ? busy
-        ? t("progress.journey.equipping")
-        : t("progress.journey.equip")
+      ? t("progress.journey.equip")
       : t("progress.journey.state.locked");
   return actionBar(
     `<span class="journey-foot-art">${picture(id, d, "journey-foot")}</span><span class="journey-foot-text"><b class="ui-h">${esc(item.name)}</b><small class="ui-note">${esc(line)}</small><small class="journey-status" role="status">${esc(view.status)}</small></span>`,
@@ -559,7 +556,7 @@ function rewardFoot(view: JourneyView, d: JourneyData) {
       button(label, {
         kind: owned ? "ok" : "default",
         icon: owned ? "check" : "lock",
-        disabled: !owned || worn || view.equipping !== null,
+        disabled: !owned || worn,
         attrs: { "data-journey-equip": id },
       }),
     ),
