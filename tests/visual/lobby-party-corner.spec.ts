@@ -338,7 +338,9 @@ for (const lang of ["es", "vi"] as const)
         await settle(page);
         // No "…": the words fit their strip.
         expect(
-          await sticker.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+          await sticker
+            .locator(".lobby-golden-words")
+            .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         ).toBe(true);
         const r = await page.evaluate(() => {
           const box = (e: Element | null) => {
