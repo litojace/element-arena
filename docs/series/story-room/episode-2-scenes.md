@@ -757,3 +757,12 @@ Don't raise those two again.
 
 **Shot 52 filmed again (`31b12565c`): yes, closed.** The still, and the tail enlarged at 12 moments, 10.50–14.35: it lies on
 the floor level with the foot, a soft thin shadow under it all through; its end is round, the flame on the middle.
+
+## Scene 10's tails and shot 6's ears (Dec 31, `34dc8725f`): yes to both
+
+- **Shot 54:** Cindrake's tail lies on the floor from the first picture to the last (16 moments, 2.07–6.76, enlarged), round end, a soft shadow under it (floor 229, under the tail 199–201 at 2.38).
+- **Cut to 55 (7.03):** the tail keeps its pose. Pyranda's ears sit on their own roots in both views.
+- **Shot 56:** every picture 9.40–10.10. Voltkit's tail and its light pass low behind the ear, 9.60–9.77, then stay hidden; no light on Pyranda's head. **57** at four a second: nothing new.
+- **Shot 6:** old and new side by side, 8 moments; the old near ear lay past the head's edge, the new one stands on its root. In those moments only the ears differ.
+- **Could:** (a) at 5.2–7.0 the tail flame touches, then crosses, the picture's right edge; a little more room there. (b) The pale heart of the tail flame is a dull khaki (223, 213, 160) beside the hair flame's cream (255, 239, 201). It was so before too, and in 52. Episode 1 now keeps its tail flame warm; the same here would match.
+- Not checked: the sound, and the rest of scene 1.
