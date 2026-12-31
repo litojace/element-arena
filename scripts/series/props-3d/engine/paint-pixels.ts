@@ -79,6 +79,7 @@ function layMark(
   color: Float32Array,
   { wide, tall, fine, x, y, near, piece }: SeenThing,
   { line, color: hex, wide: pen, much = 1 }: Mark,
+  isOn: (piece: number) => boolean,
   size: number,
   see: (spot: Spot) => Spot,
 ) {
@@ -104,7 +105,7 @@ function layMark(
         i++
       ) {
         const n = j * wide + i;
-        if (piece[n] < 0) continue;
+        if (piece[n] < 0 || !isOn(piece[n])) continue;
         const [px, py] = [x + (i + 0.5) / fine, y + (j + 0.5) / fine],
           k = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / long),
           off = Math.hypot(px - a[0] - dx * k, py - a[1] - dy * k);
@@ -142,8 +143,11 @@ export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
     seen = rasterOf(thing, view, dense * FINER, MARGIN),
     color = colored(thing, seen),
     see = seenIn(view);
-  for (const mark of marks) layMark(color, seen, mark, size, see);
-  const { round, inside } = linesOf(
+  for (const mark of marks) {
+    const isOn = (it: number) => !mark.on || pieces[it].name === mark.on;
+    layMark(color, seen, mark, isOn, size, see);
+  }
+  const { round, inside, under } = linesOf(
       seen,
       pieces.map(({ name, body }) => body ?? name),
     ),
@@ -162,10 +166,13 @@ export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
             i * FINER +
             (q % FINER),
           there = seen.piece[n] >= 0,
-          lines = Math.max(
-            clamp(outer - round[n] + 0.5),
-            there ? clamp(inner - inside[n] + 0.5) : 0,
-          ),
+          thin = there && pieces[seen.piece[n]].thin,
+          lines = thin
+            ? clamp(inner - under[n] + 0.5)
+            : Math.max(
+                clamp(outer - round[n] + 0.5),
+                there ? clamp(inner - inside[n] + 0.5) : 0,
+              ),
           solid = there ? 1 : lines;
         if (!solid) continue;
         for (const c of [0, 1, 2]) {

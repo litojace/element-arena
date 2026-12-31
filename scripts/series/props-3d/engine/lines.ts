@@ -4,13 +4,17 @@ import { distanceTo } from "./distance";
 import type { SeenThing } from "./raster";
 
 /** A step back of so many cm more than its own slope says is an edge. */
-const STEP = 0.9;
+const STEP = 0.9,
+  TOUCH = 0.2;
 export function linesOf(
   { wide, tall, fine, piece, near, looks }: SeenThing,
   bodyOf: readonly string[],
 ) {
   const count = wide * tall,
-    [round, inside] = [new Uint8Array(count), new Uint8Array(count)],
+    [round, inside, behind] = Array.from(
+      { length: 3 },
+      () => new Uint8Array(count),
+    ),
     slope = (n: number) => {
       const z = Math.max(0.08, Math.abs(looks[3 * n + 2]));
       return Math.sqrt(1 - Math.min(1, z * z)) / z / fine;
@@ -22,8 +26,14 @@ export function linesOf(
     else if (
       bodyOf[a] !== bodyOf[b] ||
       Math.abs(near[n] - near[m]) > STEP + 2 * Math.max(slope(n), slope(m))
-    )
+    ) {
       inside[n] = inside[m] = 1;
+      // (Two that only touch there: neither is before the other.)
+      const apart =
+        Math.abs(near[n] - near[m]) - 2 * Math.max(slope(n), slope(m));
+      if (bodyOf[a] !== bodyOf[b] && apart > TOUCH)
+        behind[near[n] < near[m] ? n : m] = 1;
+    }
   };
   for (let j = 0; j < tall; j++)
     for (let i = 0; i < wide; i++) {
@@ -31,8 +41,14 @@ export function linesOf(
       if (i + 1 < wide) compare(n, n + 1);
       if (j + 1 < tall) compare(n, n + wide);
     }
+  const under = distanceTo(behind, wide, tall);
   return {
-    round: distanceTo(round, wide, tall),
-    inside: distanceTo(inside, wide, tall),
+    round: distanceTo(round, wide, tall).far,
+    inside: distanceTo(inside, wide, tall).far,
+    /** From where something nearer ends before this same body. */
+    under: under.far.map((far, n) => {
+      const at = under.from[n];
+      return at >= 0 && bodyOf[piece[at]] === bodyOf[piece[n]] ? far : Infinity;
+    }),
   };
 }

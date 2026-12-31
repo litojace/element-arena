@@ -1,18 +1,97 @@
 {
   "chestnut": {
     "on its foot": {},
-    "on its side": { "turn": 90 },
-    "on its face": { "tip": 90 }
+    "on its side": {
+      "turn": 90
+    },
+    "on its face": {
+      "tip": 90
+    }
   },
   "chestnut-bitten": {
     "on its foot": {},
-    "on its foot, the bite to us": { "roll": -75 },
-    "on its side, the bite behind": { "turn": -80 }
+    "on its foot, the bite to us": {
+      "roll": -75
+    },
+    "on its side, the bite behind": {
+      "turn": -80
+    }
   },
   "nut-bag": {
     "standing": {},
-    "tipped to the right": { "turn": 90 },
-    "tipped to the left": { "turn": -90 },
-    "on its back": { "tip": -90 }
+    "tipped to the right": {
+      "turn": 90
+    },
+    "tipped to the left": {
+      "turn": -90
+    },
+    "on its back": {
+      "tip": -90
+    }
+  },
+  "bucket-handle-down": {
+    "standing": {},
+    "on its side": {
+      "turn": 90
+    },
+    "on its side, its mouth to us": {
+      "tip": 80
+    },
+    "upside down": {
+      "turn": 180
+    }
+  },
+  "umbrella": {
+    "lying": {
+      "turn": 90
+    },
+    "lying the other way": {
+      "turn": -90
+    }
+  },
+  "iron-spoon": {
+    "on its back": {
+      "roll": -90,
+      "turn": 90
+    },
+    "on its face": {
+      "roll": 90,
+      "turn": 90
+    }
+  },
+  "doorbell": {
+    "on its back": {
+      "tip": -90
+    },
+    "on its face": {
+      "tip": 85
+    }
+  },
+  "staff-badge": {
+    "on its back": {
+      "tip": -90
+    },
+    "on its face": {
+      "tip": 90
+    }
+  },
+  "key-ring": {
+    "lying": {
+      "tip": -90
+    },
+    "lying the other way": {
+      "tip": 90
+    }
+  },
+  "birthday-hat-crumpled": {
+    "as it fell": {}
+  },
+  "birthday-hat-standing": {
+    "standing": {}
+  },
+  "birthday-hat-lying": {
+    "on its side": {
+      "turn": 95
+    }
   }
 }

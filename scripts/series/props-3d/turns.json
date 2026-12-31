@@ -1,18 +1,51 @@
 {
   "every": {
     "front": {},
-    "from 12 above": { "tip": 12 },
-    "three quarters": { "roll": 40, "tip": 12 },
-    "side": { "roll": 90, "tip": 12 },
-    "back": { "roll": 180, "tip": 12 },
-    "on its side": { "turn": 90, "tip": 12 },
-    "tumbling": { "turn": -130, "roll": 35, "tip": 40 },
-    "from below": { "tip": -50 }
+    "from 12 above": {
+      "tip": 12
+    },
+    "three quarters": {
+      "roll": 40,
+      "tip": 12
+    },
+    "side": {
+      "roll": 90,
+      "tip": 12
+    },
+    "back": {
+      "roll": 180,
+      "tip": 12
+    },
+    "on its side": {
+      "turn": 90,
+      "tip": 12
+    },
+    "tumbling": {
+      "turn": -130,
+      "roll": 35,
+      "tip": 40
+    },
+    "from below": {
+      "tip": -50
+    }
   },
-  "more": {},
+  "more": {
+    "bucket": {
+      "as drawn": {
+        "tip": 17
+      }
+    }
+  },
   "old": {
     "chestnut": 0.588235,
     "chestnut-bitten": 0.588235,
-    "nut-bag": 0.588235
+    "nut-bag": 0.588235,
+    "bucket": 0.5943396226415094,
+    "umbrella": 0.5943396226415094,
+    "iron-spoon": 0.5943396226415094,
+    "doorbell": 0.5943396226415094,
+    "staff-badge": 0.2173913043478261,
+    "key-ring": 0.2173913043478261,
+    "birthday-hat": 0.5882352941176471
   }
 }

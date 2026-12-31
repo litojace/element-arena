@@ -19,6 +19,7 @@ const VIEWS = new URL(
 interface Seen {
   view: View;
   far: number;
+  step: number;
   rows: string[];
 }
 const files = readdirSync(VIEWS).map((file) => file.replace(/\.json$/, ""));
@@ -30,14 +31,14 @@ describe("a thing of the library is drawn as Blender sees it", () => {
       seen = JSON.parse(
         readFileSync(new URL(`${name}.json`, VIEWS), "utf8"),
       ) as Seen[];
-    for (const { view, far, rows } of seen) {
-      const grid = rasterOf(whole, view, 4, 2),
+    for (const { view, far, step, rows } of seen) {
+      const grid = rasterOf(whole, view, 4 / step, 2),
         wrong: string[] = [];
       let told = 0;
       rows.forEach((row, j) =>
         [...row].forEach((letter, i) => {
           if (letter === "?") return;
-          const [x, y] = [i + 1 - far, j + 1 - far],
+          const [x, y] = [(i + 1) * step - far, (j + 1) * step - far],
             [a, b] = [(x - grid.x) * grid.fine, (y - grid.y) * grid.fine],
             inside = a >= 0 && b >= 0 && a < grid.wide && b < grid.tall,
             piece = inside

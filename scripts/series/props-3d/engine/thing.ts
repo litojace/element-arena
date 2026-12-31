@@ -35,12 +35,18 @@ export interface Piece {
   look: Look;
   /** Pieces of one body have no line between them. */
   body?: string;
+  /** So thin that the pen goes all outside it. */
+  thin?: boolean;
+  /** Cloth or elastic: it gives way, so nothing rests on it. */
+  gives?: boolean;
   /** Another look for some of its places. */
   paints?: (spot: Spot) => Look | undefined;
   /** Of its places, those that are there: the rest is cut away. */
   keeps?: (spot: Spot) => boolean;
 }
 export interface Mark {
+  /** The one piece it is drawn on; else whatever is there. */
+  on?: string;
   line: readonly Spot[];
   color: string;
   wide: number;

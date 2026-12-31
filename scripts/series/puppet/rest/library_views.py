@@ -4,8 +4,8 @@ props-3d/blender-turns.json, for the test that holds the film's drawing to it:
     npx tsx scripts/series/props-3d/write-meshes.mts <things.json> [thing...]
     <venv>/bin/python scripts/series/puppet/rest/library_views.py <things.json>
 
-`props-3d/blender-views/<thing>.json` has rows of letters for each turn, one a
-cm, its middle in the middle: `a` its first whole piece, `b` its second, `.`
+`props-3d/blender-views/<thing>.json` has rows of letters for each turn, one
+every `step` cm, its middle in the middle: `a` its first whole piece, `b` its second, `.`
 nothing, `?` near an edge. Pieces that something is cut from are left out.
 """
 
@@ -23,7 +23,7 @@ import film_view
 from shapes import Part
 
 VIEWS = Path(__file__).parents[2] / "props-3d" / "blender-views"
-#: Pixels in a cm, and how near an edge is near.
+#: Pixels from a letter to the next, and how near an edge is near.
 FINE, NEAR = 8, 4
 
 
@@ -37,13 +37,13 @@ def seen_from(points: np.ndarray, view: dict) -> np.ndarray:
     return np.stack([right, -near, up], 1) @ np.array(ways).T
 
 
-def letters(pieces: list[dict], view: dict, far: int, scratch: Path) -> list[str]:
+def letters(pieces: list[dict], view: dict, far: int, step: float, scratch: Path) -> list[str]:
     parts = [
         Part(p["name"], "thing", (1, 1, 1), seen_from(np.array(p["points"]), view), p["faces"])
         for p in pieces
     ]
     film_view.open_scene(parts)
-    size = 2 * far * FINE
+    size = round(2 * far * FINE / step)
     camera = film_view.flat_camera(Vector((0, 0, 0)), 2 * far, "front")
     which = film_view.which_parts(camera, (size, size), scratch)
     named = "." + "".join(chr(ord("a") + i) for i in range(len(parts)))
@@ -67,8 +67,14 @@ def main():
             continue
         most = max(np.linalg.norm(np.array(p["points"]), axis=1).max() for p in whole)
         far = ceil(most) + 2
+        step = 1 if far > 12 else 0.25
         found = [
-            {"view": view, "far": far, "rows": letters(whole, view, far, VIEWS / "scratch.exr")}
+            {
+                "view": view,
+                "far": far,
+                "step": step,
+                "rows": letters(whole, view, far, step, VIEWS / "scratch.exr"),
+            }
             for view in told["turns"]
         ]
         (VIEWS / f"{name}.json").write_text(json.dumps(found, indent=1) + "\n")

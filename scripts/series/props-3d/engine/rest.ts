@@ -51,11 +51,13 @@ export function bodyOf(thing: Thing) {
       `${thing.pieces[0].name}…: some of it is cut away: say its weight`,
     );
   return {
-    points: thing.pieces.flatMap((piece) =>
-      placedOf(piece)
-        .points.filter((_, i) => piece.keeps?.(piece.mesh.points[i]) ?? true)
-        .map(inCm),
-    ),
+    points: thing.pieces
+      .filter(({ gives }) => !gives)
+      .flatMap((piece) =>
+        placedOf(piece)
+          .points.filter((_, i) => piece.keeps?.(piece.mesh.points[i]) ?? true)
+          .map(inCm),
+      ),
     weight: inCm(thing.weight ?? middleOf(thing)),
   };
 }
