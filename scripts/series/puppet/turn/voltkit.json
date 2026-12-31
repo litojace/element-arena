@@ -1,0 +1,208 @@
+{
+  "//": "Voltkit as a solid. Places are the drawing's own, as in the game's code for it from the front (creatureSvg): [x, y] before that part's frame scales it. `behind` and `ahead` are art units (200 to the drawing's width). README.md says what each thing is.",
+  "stands": { "x": 100, "y": 175.87 },
+  "seenFromTheSide": 58,
+  "frames": {
+    "body": { "scale": 0.86, "at": [14, 24.08] },
+    "head": { "scale": 1.17, "at": [-17, -20.06] }
+  },
+  "colors": {
+    "fur": "#f6c34a",
+    "cream": "#fff3d3",
+    "ink": "#241a3a",
+    "nose": "#64431b",
+    "mouth": "#a8324a",
+    "stripe": "#b9862f",
+    "strap": "#2f8fa8",
+    "rim": "#b98236",
+    "glass": "#9deef8",
+    "cloth": "#2a7f97",
+    "left": "#f2a65a",
+    "right": "#ffd97a",
+    "wingLeft": "#8fd0c4",
+    "wingRight": "#cfeee6",
+    "earLeft": "#ee9a52",
+    "earRight": "#ffcf5c",
+    "inner": "#d3f7f7",
+    "tail": "#dcb46a",
+    "bead": "#46c9e6"
+  },
+  "rounds": {
+    "torso": {
+      "frame": "body",
+      "color": "fur",
+      "outline": "M100 112Q120 112 127 128Q132 141 128 154Q122 168 100 168",
+      "ahead": 23,
+      "behind": 23
+    },
+    "skull": {
+      "frame": "head",
+      "color": "fur",
+      "outline": "M100 54Q125 54 136 70Q143 80 143 92Q143 108 129 117Q117 124 100 124",
+      "ahead": 56,
+      "behind": 54
+    },
+    "muzzle": {
+      "frame": "head",
+      "color": "cream",
+      "with": "mask",
+      "ellipse": [100, 106.6, 14.5, 10],
+      "ahead": 22,
+      "behind": 22,
+      "middle": -47
+    }
+  },
+  "balls": {
+    "nose": {
+      "on": "muzzle",
+      "frame": "head",
+      "at": [100, 102.4],
+      "half": [4.2, 3],
+      "ahead": 67.5,
+      "deep": 3,
+      "color": "nose"
+    }
+  },
+  "patches": {
+    "belly": {
+      "on": "torso",
+      "frame": "body",
+      "ellipse": [100, 151, 22, 21],
+      "color": "cream"
+    },
+    "mask": {
+      "on": "skull",
+      "frame": "head",
+      "outline": "M56 104Q78 108 88 104Q100 98 112 104Q122 108 144 104V128H56Z",
+      "color": "cream"
+    },
+    "stripe": {
+      "on": "skull",
+      "frame": "head",
+      "outline": "M96 57H104L102.6 84Q100 89 97.4 84Z",
+      "color": "stripe"
+    },
+    "backStripe": {
+      "on": "skull",
+      "frame": "head",
+      "outline": "M94 57H106L104 118Q100 121 96 118Z",
+      "color": "stripe",
+      "back": true
+    },
+    "eyeL": {
+      "on": "skull",
+      "frame": "head",
+      "ellipse": [79, 93, 11.7, 13.42],
+      "color": "ink"
+    },
+    "eyeR": {
+      "on": "skull",
+      "frame": "head",
+      "ellipse": [121, 93, 11.7, 13.42],
+      "color": "ink"
+    },
+    "mouth": {
+      "on": "muzzle",
+      "frame": "head",
+      "outline": "M93.6 107.6Q100 109.2 106.4 107.6Q105.8 114.4 100 114.8Q94.2 114.4 93.6 107.6Z",
+      "color": "mouth"
+    }
+  },
+  "bands": {
+    "strap": {
+      "on": "skull",
+      "frame": "head",
+      "color": "strap",
+      "top": { "front": 64, "side": 73, "back": 72 },
+      "bottom": { "front": 73, "side": 84, "back": 83 }
+    }
+  },
+  "lenses": {
+    "lensL": {
+      "on": "skull",
+      "frame": "head",
+      "at": [84, 67],
+      "wide": 11.4,
+      "glass": 0.68,
+      "looks": [0.45, 0.6],
+      "proud": 3
+    },
+    "lensR": {
+      "on": "skull",
+      "frame": "head",
+      "at": [116, 67],
+      "wide": 11.4,
+      "glass": 0.68,
+      "looks": [0.45, 0.6],
+      "proud": 3
+    }
+  },
+  "ears": {
+    "frame": "head",
+    "at": [139.5, 57],
+    "half": [20.2, 19.95],
+    "behind": 6,
+    "thick": 10,
+    "looksOut": 22,
+    "inner": 0.66
+  },
+  "scarf": {
+    "frame": "body",
+    "color": "cloth",
+    "high": 116,
+    "low": 126.5,
+    "half": 27,
+    "deep": 21,
+    "end": { "outline": "M88 125H112L100 145Z", "ahead": 23 }
+  },
+  "wings": {
+    "frame": "body",
+    "outline": "M126 121Q156 124 167 152Q168 157 163 155Q152 149 144 157Q141 160 138 157Q130 150 124 141Q120 131 126 121Z",
+    "behind": 13,
+    "back": 10,
+    "thick": 2.4
+  },
+  "tail": {
+    "frame": "body",
+    "line": [
+      [104, 157],
+      [113, 159],
+      [128, 163],
+      [151, 155.5],
+      [166, 135],
+      [168, 112],
+      [164, 97]
+    ],
+    "half": [7.7, 10.5, 12, 14, 13, 9, 6],
+    "behind": 13,
+    "drawn": 21,
+    "bead": { "at": [164, 92], "half": 7.4 },
+    "trails": [
+      [0, 0],
+      [32, 28],
+      [90, 21],
+      [148, 152],
+      [180, 180]
+    ]
+  },
+  "legs": {
+    "frame": "body",
+    "hip": [115.5, 152],
+    "outline": "M117 150H126.5Q132 160 132 168Q132 176.5 117 176.5",
+    "middle": 117,
+    "ahead": 14.5,
+    "behind": 11
+  },
+  "arms": {
+    "frame": "body",
+    "shoulder": [121, 124],
+    "behind": -1,
+    "bones": [17, 17],
+    "half": 7,
+    "poses": {
+      "rest": { "upper": [58, 20], "fore": [15, 80] },
+      "balances": { "upper": [68, 50], "fore": [100, 62] }
+    }
+  },
+  "box": { "foot": 0.729, "tall": 170 }
+}

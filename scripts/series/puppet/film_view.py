@@ -179,13 +179,15 @@ def which_parts(camera, size, scratch: Path) -> np.ndarray:
     return np.rint(rendered(camera, size, scratch)[:, :, 0]).astype(int)
 
 
-def painted(which: np.ndarray, parts, line: int = 2) -> np.ndarray:
-    """Flat colors, and ink wherever one part ends before another."""
+def painted(which: np.ndarray, parts, line: int = 2, things=None) -> np.ndarray:
+    """Flat colors, and ink wherever one part ends before another. `things`: by a
+    part's number, the thing it is of, where some are one with no line between."""
     colors = np.array([PAPER] + [part.color for part in parts])
     picture = colors[which]
     ends = np.zeros(which.shape, bool)
+    of = which if things is None else np.asarray(things)[which]
     for step in range(1, line + 1):
-        ends[:, step:] |= which[:, step:] != which[:, :-step]
-        ends[step:, :] |= which[step:, :] != which[:-step, :]
+        ends[:, step:] |= of[:, step:] != of[:, :-step]
+        ends[step:, :] |= of[step:, :] != of[:-step, :]
     picture[ends] = INK
     return (picture * 255).astype(np.uint8)
