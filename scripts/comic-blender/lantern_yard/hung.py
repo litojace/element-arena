@@ -11,6 +11,6 @@ AT = (1390, 575)  # its middle in the picture
 def build(camera, look_only=False):
     court.court()
     lamps.stand(False)
-    away = PANEL.away_at(664) - 0.30
-    lamps.glow((PANEL.spot(AT[0], away)[0], away, PANEL.eye - (AT[1] - PANEL.horizon) * away / PANEL.focal), 30)
+    away = PANEL.away_at(664) - 0.60  # before its post, so that its pool lies where Inkpurr stands
+    lamps.glow((PANEL.spot(AT[0], away)[0], away, PANEL.eye - (AT[1] - PANEL.horizon) * away / PANEL.focal), 150)
     return camera

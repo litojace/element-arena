@@ -22,8 +22,10 @@ from .views import PANEL
 
 DOWN = -0.30  # the tide stands this far below the planks
 FROM_WATER = replace(PANEL, eye=PANEL.eye - DOWN)
+# The first points left, so that her stake is clear of the turtle's boat, a
+# picture nearer to us that lies right of her (ending-stays).
 # Across, the row its foot shows on, how long, which way she points, her strake.
-BOATS = ((780, 622, 2.1, 0.10, "#d9705c"), (1268, 604, 2.2, -0.14, "#e2b566"), (2160, 600, 2.1, 3.0, "#6fa8c4"))
+BOATS = ((745, 622, 2.1, 3.04, "#d9705c"), (1268, 604, 2.2, -0.14, "#e2b566"), (2160, 600, 2.1, 3.0, "#6fa8c4"))
 
 
 def ripples(x, y, unit, away):

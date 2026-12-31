@@ -78,6 +78,19 @@ def in_the_shade(im, row0, row1, dark, until=None):
     return out
 
 
+def faded_out(im, box, over=70):
+    """A light cut out of the frame, fading to nothing at the box's sides that
+    lie inside the frame: its last faint tint would show the box's edge."""
+    x, y, w, h = box
+    k = im.width / w
+    ramp = lambda n, start, end: np.minimum(np.clip(np.arange(n) / (over * k), 0, 1) if start else 1.0, np.clip((n - 1 - np.arange(n)) / (over * k), 0, 1) if end else 1.0) * np.ones(n)
+    across, down = ramp(im.width, x > 0, x + w < 3600), ramp(im.height, y > 0, y + h < 900)
+    a = np.asarray(im.getchannel("A"), float) * np.minimum(across[None, :], down[:, None])
+    out = im.copy()
+    out.putalpha(Image.fromarray(a.round().astype(np.uint8)))
+    return out
+
+
 def stale(work, camera, parts):
     """The parts painted before their place's latest render of that layer
     (`dry-lip` is painted from `dry`'s)."""
@@ -125,6 +138,8 @@ def main():
         im = stacked(paths, size)
         if name in getattr(place, "CUT", {}):
             im = cut(im, *place.CUT[name])
+            if layer in getattr(place, "LIT", {}):
+                im = faded_out(im, place.CUT[name])
         if abs(im.width / im.height * size[1] / size[0] - 1) > 0.03:
             raise SystemExit(f"{name}: its render is {im.width} x {im.height}, which {size[0]} x {size[1]} would squeeze: give it a CUT, or render its --window")
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
@@ -146,7 +161,8 @@ def main():
     for name, (im, quality) in made.items():
         file = os.path.join(o.out, name + ".webp")
         im = im.convert("RGB") if name in getattr(place, "OPAQUE", ()) else im
-        im.save(file, quality=quality, method=6, alpha_quality=60)  # its edges look the same as at 100, a tenth lighter
+        smooth = name in getattr(place, "SMOOTH", ())  # a wide glow bands where an edge does not
+        im.save(file, quality=quality, method=6, alpha_quality=100 if smooth else 60)  # edges look the same as at 100, a tenth lighter
         print(f"{name}.webp  {im.size[0]}x{im.size[1]}  {os.path.getsize(file) / 1024:.0f} KB")
 
 

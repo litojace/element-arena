@@ -5,6 +5,8 @@ it over the unlit one, so the two together are the lit one.
 
 The place's pictures.py names them: LIT = {"light": ("lit", "unlit")}, each a
 painted layer; <camera>-light.png is written, ready for ship.py.
+GOLDEN = 1 there keeps a flame's light gold on stone so blue that it would
+show pink; between 0 and 1 is part of the way.
 """
 import argparse
 import importlib
@@ -23,9 +25,18 @@ def smoothed(a, rounds=2):
     return a
 
 
-def light_between(unlit, lit):
+def golden(off, on, much):
+    """The lit colours with what the lamps added turned from pink to gold."""
+    added = np.clip(on - off, 0, None)
+    gold = np.dstack([added[..., 0], added[..., 1] * 0.92, added[..., 2] * 0.45 - added[..., 0] * 0.34])
+    return np.clip(on + much * (gold - added), 0, 255)
+
+
+def light_between(unlit, lit, much=0.0):
     """RGBA: the lit picture where the lamps reach, see-through elsewhere."""
     off, on = (np.asarray(im.convert("RGBA"), float) for im in (unlit, lit))
+    if much:
+        on = np.dstack([golden(off[..., :3], on[..., :3], much), on[..., 3]])
     more = np.abs(on[..., :3] - off[..., :3]).max(-1)
     t = np.clip((smoothed(more) - LEAST) / (FULL - LEAST), 0, 1)
     alpha = t * t * (3 - 2 * t)
@@ -40,8 +51,9 @@ def main():
     a.add_argument("--camera", default="panel")
     o = a.parse_args()
     path = lambda layer: os.path.join(o.work, f"{o.camera}-{layer}.png")
-    for name, (lit, unlit) in importlib.import_module(o.place + ".pictures").LIT.items():
-        light_between(Image.open(path(unlit)), Image.open(path(lit))).save(path(name))
+    place = importlib.import_module(o.place + ".pictures")
+    for name, (lit, unlit) in place.LIT.items():
+        light_between(Image.open(path(unlit)), Image.open(path(lit)), getattr(place, "GOLDEN", 0.0)).save(path(name))
         print(f"light {name}")
 
 

@@ -16,11 +16,14 @@ from .views import PANEL
 SHORE = 19.5  # it ends on row 603, so that the flood covers all of it
 # The tide has just gone out. What it left stands in every hollow, so high that
 # the low view still sees it over its near edge; and in these, nearer or further
-# than the pearls and the feet (dock-end; rows 700 to 795 stay sand): across,
+# than the pearls and the feet (dock-end): across,
 # the row, half as wide, half as deep (units of Blender).
 LEFT_AT = -0.006
 NEAR_POOLS = ((2235, 812, 0.62, 0.32), (2900, 814, 0.80, 0.30), (3500, 810, 0.55, 0.32), (820, 822, 1.10, 0.42), (1620, 812, 0.50, 0.30), (2560, 868, 0.8, 0.26),
-              (420, 706, 1.10, 0.80), (1330, 700, 1.25, 0.85), (2080, 708, 1.00, 0.90), (2560, 690, 1.20, 0.95), (3230, 706, 1.25, 0.90))
+              (420, 632, 1.30, 1.10), (1330, 628, 1.45, 1.15), (2080, 634, 1.20, 1.10), (2560, 626, 1.40, 1.20), (3230, 632, 1.45, 1.10))
+# Whatever stands on the sand here (the basket of pearls, whoever's feet) stands
+# on it dry, wherever the picture slides to: no water between these rows.
+DRY = (650, 800)
 
 
 class Drained(Flats):
@@ -33,7 +36,10 @@ class Drained(Flats):
             cx, cy = PANEL.spot(unit, PANEL.away_at(row))
             d = np.hypot((k.x - cx) / a, (k.y - cy) / b) + (k.mid - 0.5) * 1.1 + (k.fine - 0.5) * 0.25
             z = z - 0.045 * smooth(1.05, 0.55, d)
-        return z
+        far, near = (PANEL.away_at(row) for row in DRY)
+        wander = (k.mid - 0.5) * 0.9 + (k.fine - 0.5) * 0.3
+        dry = smooth(far + 0.5, far - 0.3, k.y + wander) * smooth(near - 0.1, near + 0.15, k.y + wander * 0.2)
+        return z + dry * np.maximum(0, LEFT_AT + 0.016 + (k.fine - 0.5) * 0.010 - z)
 
     def colours(self, x, y, lie=None):
         k = lie or self.Lie(x, y)

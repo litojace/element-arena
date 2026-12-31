@@ -7,7 +7,7 @@ import trailkit  # noqa: F401
 import kit
 import things as kinds_of
 from kinds import THING
-from kit import Shape, hue, timber
+from kit import Shape, hue
 from shallows import palette as P
 from shallows_late import late
 
@@ -29,7 +29,7 @@ def arm(s):
     for i in range(n):
         x = x0 + (x1 - x0) * (i + 0.5) / n
         s.use(hue("#8fb2d6", second="#b3cce2", wood=True, mottle=0.10, worn=0.3, vary=0)).box((x, AWAY + 0.05, 0.65), ((x1 - x0) / n - 0.004, 0.03, 2.4), 0.005)
-    wood = timber("#b98a5e", "#7a5338", vary=0)
+    wood = hue("#80502f", second="#4e2d1f", wood=True, grain=26, mottle=0.35, worn=0.08, vary=0)  # darker than the dusk behind it, or it looks like glass
     s.use(wood).box((at(169, 0)[0], AWAY + 0.03, 0.65), (58 * U, 0.075, 2.4), 0.007)
     (bx, _, bz), (ex, _, _) = at(190, 172), at(462, 172)
     s.box(((bx + ex) / 2, AWAY + 0.02, bz), (ex - bx, 0.050, 33 * U), 0.006)

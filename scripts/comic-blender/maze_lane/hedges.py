@@ -50,17 +50,18 @@ def clear_of_eyes(places):
     return keep
 
 
-def leaves(name, places, facings, sizes, seed):
-    """One leaf at each place, a little folded, lying near the hedge's face."""
+def leaves(name, places, facings, sizes, seed, *, loose=(-0.02, 0.05), stray=0.62, tones=LEAVES):
+    """One leaf at each place, a little folded, lying near the hedge's face:
+    `loose` is how far in or out of it, `stray` how much its way wanders."""
     r = np.random.default_rng(seed)
     n = len(places)
-    way = facings * 0.75 + r.normal(0, 0.62, (n, 3)) + np.array((0, 0, -0.25))
+    way = facings * 0.75 + r.normal(0, stray, (n, 3)) + np.array((0, 0, -0.25))
     way /= np.linalg.norm(way, axis=1)[:, None]
     side = np.cross(way, facings + r.normal(0, 0.3, (n, 3)))
     side /= np.linalg.norm(side, axis=1)[:, None]
     up = np.cross(side, way)
     q = (sizes * r.uniform(0.75, 1.3, n))[:, None]
-    base = places + facings * r.uniform(-0.02, 0.05, n)[:, None]
+    base = places + facings * r.uniform(*loose, n)[:, None]
     tip, mid = base + way * q, base + way * q * 0.45 - up * q * 0.06
     fore = base + way * q * 0.78
     rim = [base] + [p + s * side * q * w + up * q * 0.07 for p, s, w in ((mid - way * q * 0.22, 1, 0.24), (mid, 1, 0.31), (fore, 1, 0.19))] + [tip] + [p + s * side * q * w + up * q * 0.07 for p, s, w in ((fore, -1, 0.19), (mid, -1, 0.31), (mid - way * q * 0.22, -1, 0.24))]
@@ -69,7 +70,7 @@ def leaves(name, places, facings, sizes, seed):
     for t in range(3):
         k = np.nonzero(tone == t)[0] * 9
         faces = np.concatenate([np.stack([k + i, k + (i + 1) % 8, k + 8], 1) for i in range(8)])
-        mesh = kit.raw_mesh(f"{name}-{t}", co, faces, hue(LEAVES[t], rough=0.6, mottle=0.12, worn=0, vary=0.06))
+        mesh = kit.raw_mesh(f"{name}-{t}", co, faces, hue(tones[t], rough=0.6, mottle=0.12, worn=0, vary=0.06))
         kit.stand(mesh, (0, 0, 0), index=LITTLE)
 
 
