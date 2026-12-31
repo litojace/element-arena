@@ -10,6 +10,7 @@ from game_view import place
 from sand import cracked
 
 from . import palette as P
+from .fittings import laid
 from .rails import rails
 
 F = np.float32
@@ -24,7 +25,7 @@ STREET = -470      # how low the street lies (drawn px)
 WIDE = 100
 DEEP = WIDE * SQUASH
 # Where water stands: x, y, how far it reached (px). Never where a rail runs.
-PUDDLES = (186, 126, 46), (1446, 170, 58), (296, 604, 50), (1322, 474, 44), (690, 806, 54), (386, 326, 30), (1206, 566, 26), (980, 560, 22), (1420, 806, 40), (870, 150, 34)
+PUDDLES = (186, 126, 34), (1446, 170, 40), (296, 604, 36), (1322, 474, 32), (690, 806, 38), (386, 326, 24), (1206, 566, 20), (980, 560, 17), (1420, 806, 30), (870, 150, 27), (108, 420, 22), (1104, 836, 20), (642, 210, 16)
 # Where the roof was mended: slabs taken out for a strip of tarred sheet (columns, rows).
 MENDED = (2, 5, 2, 1), (12, 3, 1, 2), (9, 11, 2, 1), (5, 1, 1, 1), (14, 8, 1, 2)
 # The painted walk round the roof: how far in it runs (px), and how wide it is.
@@ -50,9 +51,9 @@ def slabs(x, y, colour):
     i, j = np.floor(u), np.floor(v)
     a, b = (u - i) * WIDE, (v - j) * DEEP
     tone = roll(i, j, 1)
-    colour = mix(colour, rgb(P.SLAB_LIT), 0.50 * smooth(0.62, 1, tone))
-    colour = mix(colour, rgb(P.SLAB_DARK), 0.42 * smooth(0.30, 0, tone))
-    colour = mix(colour, rgb(P.SLAB_WARM), 0.5 * smooth(0.55, 1, roll(i, j, 2)))
+    colour = mix(colour, rgb(P.SLAB_LIT), 0.80 * smooth(0.60, 1, tone))
+    colour = mix(colour, rgb(P.SLAB_DARK), 0.75 * smooth(0.34, 0, tone))
+    colour = mix(colour, rgb(P.SLAB_WARM), 0.75 * smooth(0.55, 1, roll(i, j, 2)))
     # A slab that settled leans: one side of it lies a little in the shade.
     lean, dip = roll(i, j, 3) - 0.5, roll(i, j, 4) - 0.5
     colour = colour * (1 + 0.07 * lean * (a / WIDE - 0.5) + 0.07 * dip * (b / DEEP - 0.5))[..., None]
@@ -100,16 +101,16 @@ def painted(x, y, colour):
 
 def water(x, y):
     """How deep each point lies in a puddle: below 0 it is dry. Each is a few
-    round hollows run together, so its shore is one soft line."""
-    wave = (noise(x, y, 70, 9, 2) - 0.5) * 22
+    hollows run together, its shore wandering in and out."""
+    shore = (noise(x, y, 46, 9, 2) - 0.5) * 26 + (noise(x, y, 17, 10, 2) - 0.5) * 7
     out = np.full(x.shape, -1e3, F)
     for n, (a, b, r) in enumerate(PUDDLES):
-        hollows = [r - np.hypot((x - a) / 1.35, (y - b) / SQUASH)]
+        hollows = [r - np.hypot((x - a) / 1.25, (y - b) / SQUASH)]
         for k in range(3):
-            turn, off = np.pi * (k + 0.24 * roll(n, k, 11) - 0.12), r * (0.9 + 0.7 * roll(n, k, 12))
-            hollows.append(r * (0.42 + 0.26 * roll(n, k, 13)) - np.hypot((x - a - 1.25 * off * np.cos(turn)) / 1.5, (y - b) / SQUASH - 1.1 * off * np.sin(turn)))
-        out = np.maximum(out, 9 * np.logaddexp.reduce([h / 9 for h in hollows]))
-    return out + wave * smooth(-60, 0, out)
+            turn, off = 2 * np.pi * (k / 3 + 0.3 * roll(n, k, 11)), r * (0.75 + 0.5 * roll(n, k, 12))
+            hollows.append(r * (0.36 + 0.34 * roll(n, k, 13)) - np.hypot((x - a - 1.4 * off * np.cos(turn)) / 1.25, (y - b) / SQUASH - 0.8 * off * np.sin(turn)))
+        out = np.maximum(out, 5 * np.logaddexp.reduce([h / 5 for h in hollows]))
+    return out + shore * smooth(-60, -10, out)
 
 
 def streaks(x, y):
@@ -171,6 +172,7 @@ def roof(x, y, layout, dressed):
     colour, up = mended(x, y, colour, up)
     colour = stained(x, y, layout, painted(x, y, colour))
     colour, up = puddles(x, y, colour, up)
+    colour, up = laid(x, y, colour, up)
     if dressed:
         colour, up = rails(x, y, layout["hazards"], colour, up)
     return signlight(x, y, colour), up
