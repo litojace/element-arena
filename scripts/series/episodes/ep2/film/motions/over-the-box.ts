@@ -18,7 +18,8 @@ import { LEANS_FROM } from "../../shots/last-door";
 import { nearer, type Change, type Motion } from "../motion";
 import { BEHIND_THE_BOX, shutFrom, trucked, walks, winksAt } from "../moves";
 
-/** It lets go of the lid and winds up: a skip back, clear of the box. It leaps, turns over the lid by way
+/** It lets go of the lid and winds up: a skip back, clear of the box. It
+ *  leaps, turns over the lid by way
  *  of us, lands, finds the box with its paws, and is off. */
 const WINDS_UP = { lets: -0.62, skips: -0.5, over: 0.2, back: 0.27, hop: 0.03 },
   LEAPS = { crouches: -0.25, off: 0, lands: 0.36, high: 0.62 } as const,
@@ -30,6 +31,9 @@ const WINDS_UP = { lets: -0.62, skips: -0.5, over: 0.2, back: 0.27, hop: 0.03 },
    *  where its paws reach it: so far from its middle, in units. */
   BOLTS = { from: 2.6, to: 1.52, end: 1.6 } as const,
   PUSHES_FROM = 0.5,
+  /** The picture goes a little to the left with its skip back: all of its tail
+   *  and its spoon stay in it. */
+  MAKES_ROOM = { by: -0.2, until: -0.2 } as const,
   /** The picture goes back with it, so that the leap has room. */
   GOES_BACK = { to: 0.88, by: 0.42 } as const,
   /** Its arms as they lay over the box, and the spoon in its fist. */
@@ -189,9 +193,13 @@ export const crouchesToLeap = (t: number): Change | undefined =>
   t < WINDS_UP.lets ? undefined : t < LEAPS.crouches ? windsUp(t) : flies(t);
 export const standsAlone: NonNullable<Motion["scene"]> = (
   { t, lasts },
-  _,
+  still,
   { box },
 ) => ({
+  lens: trucked(
+    still.lens,
+    MAKES_ROOM.by * ease(t - lasts, WINDS_UP.lets, MAKES_ROOM.until),
+  ),
   things: nobodyHasIt(t - lasts) ? [box(9, ALONE)] : [],
 });
 
@@ -202,7 +210,7 @@ export const bolts: Motion = {
   }),
   scene: ({ t }, still, { box }) => ({
     lens: nearer(
-      trucked(still.lens, -0.55 * ease(t, 0.3, 1.5)),
+      trucked(still.lens, mix(MAKES_ROOM.by, -0.55, ease(t, 0.3, 1.5))),
       mix(1, GOES_BACK.to, ease(t, 0, GOES_BACK.by)),
     ),
     things: nobodyHasIt(t) ? [box(9, ALONE)] : [],
