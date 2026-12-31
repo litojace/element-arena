@@ -29,6 +29,10 @@ TREAD = replace(LIME, tones=("#d8c6a0", "#e0cfab", "#cebb94"), top="#d9c8a3", se
 RISER = replace(LIME, tones=("#796445", "#826c4b", "#705c3f"), top="#796445", lit="#94805b", seed=26)
 # The floor's own edge toward us.
 RIM = replace(LIME, tones=("#8f7d5a", "#978560", "#877553"), top="#a08b62", lit="#a08b62", seed=27)
+# The side walls: no brighter than the slabs in the light, so that they frame
+# the floor and the eye stays on the fight.
+FLANK = replace(LIME, tones=("#bba67b", "#c3ae84", "#b19c71"), top="#baa67b", lit="#dccb9e", seed=28)
+FLANK_OLD = replace(LIME, tones=("#aa966d", "#b29e75", "#a08c65"), top="#ac9870", lit="#c6b288", seed=29)
 LIME_PLAIN, LIME_DARK, CARVED = "#d2bb90", "#a78f68", "#8a7150"
 GOLD, GOLD_DARK = "#e0a236", "#8d5a18"
 AMBER, AMBER_LIT, AMBER_DARK = "#e8962a", "#ffcf6b", "#a8560f"

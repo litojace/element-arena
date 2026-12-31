@@ -8,6 +8,7 @@ import world_noise as wn
 from sand import ripples
 
 from . import palette as P
+from .flank_plan import banks
 from .mosaic import band
 from .paving import ashlar, either, wheel
 from .veins import veins
@@ -157,8 +158,9 @@ def lie(x, y, layout, dressed):
     out = np.maximum.reduce([-x, x - 1600, -y, y - 893])
     if (out > 0).any():
         # Sand has blown a little way past the floor's edge.
-        far = smooth(2, 46, out + (noise(x, y, 60, 33) - 0.5) * 40)
+        # On both sides it lies under the fallen walls and past them.
+        far = smooth(2, 46, out - 56 * (np.maximum(-x, x - 1600) > 0) + (noise(x, y, 60, 33) - 0.5) * 40)
         far = np.maximum(far, smooth(0, 4, y - 894))
         wild, rough = land(x, y)
-        colour, up = mix(colour, wild, far), up + (rough - up) * far
+        colour, up = mix(colour, wild, far), up + (rough - up) * far + banks(x, y)
     return (up + level(x, y)).astype(F), colour.astype(F)
