@@ -1122,5 +1122,8 @@ Push each finished part at once. Shot numbers are those of
       `check-over.mts` (a shade lies on the ground, not on a thing; nobody
       changes places in a shot) and `check-glides.mts` (what stands still goes
       smoothly under a moving camera). Their finds are mended
-      (`docs/series/ep1-mends-old-new.png`, old beside new). Next: what the coordinator and the story
-      room say of it, then a new `ep1-final.md` once the owner approves.
+      (`docs/series/ep1-mends-old-new.png`, old beside new). As the ball of a tail
+      comes open (86.3 s), its flame lands where the tail has it. Next: what the
+      coordinator and the story room say of it; the single sound files go to
+      their private repository (the coordinator's four steps, 31 Dec); a new
+      `ep1-final.md` once the owner approves.
