@@ -148,10 +148,21 @@ def shining(layer, air, img, name, place):
     return trail.bloom(layer, air, img) if name in getattr(place, "BLOOM", ()) else img
 
 
-def painted(layer, name, place, other=None, fogged=None):
+def before_sky(sky, bank):
+    """The sky with a bank of cloud in it (the place's BACKED): another
+    layer's picture, both from the panel's top left corner."""
+    if bank.shape[1] != sky.shape[1]:
+        raise SystemExit(f"paint_scene: the clouds are {bank.shape[1]} wide, the sky {sky.shape[1]}: render both at one scale and window")
+    rows = min(len(sky), len(bank))
+    out = sky.copy()
+    out[:rows] = mix(sky[:rows], bank[:rows, :, :3], bank[:rows, :, 3])
+    return out
+
+
+def painted(layer, name, place, other=None, fogged=None, bank=None):
     """One layer's picture. `other` is the layer that stands in front of it
     in places (its place's BEHIND); `fogged`: its clouds of fog
-    (fog_brush.py)."""
+    (fog_brush.py); `bank`: the clouds behind a far layer's land."""
     air, sky, settle = place.AIR.get(name), getattr(place, "SKIES", {}).get(name, place.SKY), place.SETTLE
     seen = before(layer, other) if other else 1.0
     if name == "clouds":
@@ -175,6 +186,8 @@ def painted(layer, name, place, other=None, fogged=None):
             behind = star_river.flow(layer, behind, place.RIVER)
         if getattr(place, "BANDS", None):
             behind = keeper_bands.hang(layer, behind, place.BANDS)
+        if bank is not None:
+            behind = before_sky(behind, bank)
         if getattr(place, "SUN", None):
             behind = with_sun(layer, behind, place.SUN)
         if name in getattr(place, "BLAZE", {}):
@@ -225,12 +238,16 @@ def main():
     place = importlib.import_module(o.place + ".air")
     for name in o.layers.split(","):
         of, kinds = getattr(place, "PART", {}).get(name, (name, None))
-        layer = PanelLayer(o.work, f"{o.camera}-{of}")
+        layer, bank = PanelLayer(o.work, f"{o.camera}-{of}"), None
+        backed = getattr(place, "BACKED", {}).get(of)
+        if backed:
+            far_off = PanelLayer(o.work, f"{o.camera}-{backed}")
+            bank = painted(far_off, backed, place, fogged=fog_brush.read(far_off, os.path.join(o.work, f"{o.camera}-{backed}"), None))
         front = getattr(place, "BEHIND", {}).get(name)
         other = PanelLayer(o.work, f"{o.camera}-{front}") if front else None
         lies = None if of in getattr(place, "UPRIGHT", ()) else importlib.import_module(o.place + ".views").VIEWS[o.camera]
         fogged = fog_brush.read(layer, os.path.join(o.work, f"{o.camera}-{of}"), lies, getattr(place, "SHINE", {}).get(of))
-        out, under = painted(layer, of, place, other, fogged), getattr(place, "CHANGED", {}).get(name)
+        out, under = painted(layer, of, place, other, fogged, bank), getattr(place, "CHANGED", {}).get(name)
         if under:
             out = changed(out, painted(PanelLayer(o.work, f"{o.camera}-{under}"), under, place), layer.scale)
         if kinds:

@@ -596,10 +596,12 @@
     ]
   },
   "vale_night": {
-    "inputs": "a4959168746ba84b9ccfe4b26924f4cec17490f9de923a505a9b67b70ea4afcf",
+    "inputs": "7a2347940846cde7921fa063a6b0a32297849140247e353ff16cf3b3b39c34c7",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/trails_end/clouds.py",
+      "scripts/comic-blender/trails_end/cumulus.py",
       "scripts/comic-blender/trails_end/far.py",
       "scripts/comic-blender/trails_end/ground.py",
       "scripts/comic-blender/trails_end/mid.py",
@@ -608,6 +610,7 @@
       "scripts/comic-blender/trails_end/views.py",
       "scripts/comic-blender/vale_night/__init__.py",
       "scripts/comic-blender/vale_night/air.py",
+      "scripts/comic-blender/vale_night/cumulus.py",
       "scripts/comic-blender/vale_night/earth.py",
       "scripts/comic-blender/vale_night/far.py",
       "scripts/comic-blender/vale_night/hole.py",
