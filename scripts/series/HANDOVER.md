@@ -757,6 +757,12 @@ it coming.
 - **Whoever is on a bridge is a faint suggestion** (places/brook-folk.ts), in
   the same order as up there. No second face, label or number to be read.
 - Look at every waterline at 4x: the ring, the waterline, the mirror.
+- **What rain leaves on a floor lies on the floor** (the owner, 30 Dec): rings,
+  splashes and puddles are drawn before anybody stands there, under the box,
+  everybody and their shadows; only drops still falling pass in front. Draw it
+  through `drawOnWetFloor` (engine/wet-floor.ts): it stops with an error where
+  something stands in the picture already. One function that draws a drop's fall
+  and its landing together can't be right.
 
 ### Something on a head (the owner, 28 and 29 Dec, every episode)
 

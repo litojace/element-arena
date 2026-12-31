@@ -36,6 +36,10 @@ waiting and filming in it; hours at work were not counted.
 | Two stretches | 30 Dec, 11 AM   | The letters on the table changed their place and size from shot to shot                                                                               |
 | Full size     | 30 Dec, 1 PM    | A pose that jumped where two scenes make one shot. A small thing in flight drawn over what should cover it. The encoder made it all a little too dark |
 
+One more came after the yes (30 Dec, 4 PM): the rain's rings on the step were
+drawn over the box, in every shot at the door since the first cut. Everybody had
+looked at the box and the friends there, nobody at the water.
+
 ## What to do sooner
 
 1. **Bodies before scenes.** Arms, shoulders and hips came back from the first cut
