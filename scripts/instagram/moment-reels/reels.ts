@@ -98,11 +98,9 @@ export const REELS: Record<string, Reel> = {
           at: 0.1,
         },
         { text: "It does not go well.", take: [4.15, 5.8], at: 4 },
-        {
-          text: "A second goodbye. From much farther away.",
-          take: [6.4, 9.4],
-          at: 9,
-        },
+        // The take goes on "From much farther away.": the pulls caught at 270
+        // and 299 world units, so it isn't said.
+        { text: "A second goodbye.", take: [6.4, 7.65], at: 9 },
         { text: "Also no.", take: [9.85, 11.1], at: 12.5 },
         { text: "Fine.", take: [12.2, 13.35], at: 14.3 },
         { text: "Goodbye.", take: [13.5, 14.5], at: 18.7 },
