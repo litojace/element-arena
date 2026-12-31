@@ -139,6 +139,10 @@ export interface Gait {
   /** The print it pushed off from last, in the place. */
   behind: Point;
 }
+/** Those legs as it stops, `k` of the way to standing: from the side the game
+ *  draws both under the body, so the near one's thigh goes in under it. */
+export const comesToStand = (legs: readonly LegPose[], k: number): LegPose[] =>
+  legs.map((leg) => (leg.near ? { ...leg, sinks: k } : leg));
 /** One at `x`, its foot's line at `y`, on its way: seen from the side. */
 export function gaitAt(
   way: Way,

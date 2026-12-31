@@ -11,8 +11,7 @@ import { paintRoot } from "../../props/root";
 import { paintStump } from "../../props/stump";
 import { ROAD_Y, ROOT_X, STUMP } from "./the-road";
 
-/** The stump, behind everybody; `aside` so far to the right of its place, for a
- *  shot where bits of it would stick out from behind somebody. */
+/** The stump, behind everybody. */
 export async function stumpBy(c: CanvasRenderingContext2D): Promise<Thing> {
   const stump = await paintStump();
   return {

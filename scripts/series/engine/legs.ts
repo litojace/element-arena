@@ -34,6 +34,9 @@ export interface LegPose {
   sole?: number;
   /** Over its own body; the rest go under it. */
   near?: boolean;
+  /** How far a near one is on its way under its own body, 0 to 1, as one who
+   *  walked comes to stand (engine/gait.ts, `comesToStand`). */
+  sinks?: number;
   /** On the ground, where it stays (engine/gait.ts). */
   down?: boolean;
   /** How much lower the ground is under this foot than under its body, in rig

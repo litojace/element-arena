@@ -486,10 +486,20 @@ function drawBody(
     { at: torso + 0.2, draw: () => drawTorsoSides(studio, arms, p) },
     ...(hugs ? [{ at: torso + 0.7, draw: () => hugs(studio.c) }] : []),
     // The far leg under the torso; the near one on it, under the near arm.
-    ...legs.map((pose) => ({
-      at: torso + (pose.near ? 0.5 : -0.5),
-      draw: () => drawLeg(studio, p, pose),
-    })),
+    // One that goes under is there already, and fades over it.
+    ...legs
+      .flatMap((pose) =>
+        pose.sinks ? [{ ...pose, near: false, sinks: 0 }, pose] : [pose],
+      )
+      .map((pose) => ({
+        at: torso + (pose.near ? 0.5 : -0.5),
+        draw() {
+          studio.c.save();
+          studio.c.globalAlpha *= 1 - (pose.sinks ?? 0);
+          drawLeg(studio, p, pose);
+          studio.c.restore();
+        },
+      })),
   ];
   // Each is drawn after what the rig has under it.
   for (const { at, draw } of bent.sort((a, b) => a.at - b.at)) {

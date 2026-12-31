@@ -18,12 +18,18 @@ import {
 import type { ArmPose } from "../../engine/arms";
 import { between, type Bones } from "../../engine/skeleton";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
-import { gaitAt, STANDING, stepsOver, type Gait } from "../../engine/gait";
+import {
+  comesToStand,
+  gaitAt,
+  STANDING,
+  stepsOver,
+  type Gait,
+} from "../../engine/gait";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL } from "../../engine/studio";
-import { bump, ease, mix, unsure } from "../../engine/time";
+import { clamp, bump, ease, mix, unsure } from "../../engine/time";
 import { BOX as BOX_SIZE } from "../../props/box-size";
 import { HUGGED } from "../../engine/holding";
 import { openDoorway, tallAt } from "../../places/doorway";
@@ -165,12 +171,19 @@ const comerX = (id: Comer, t: number) => {
   const { from, to, x, start } = wayOf(id, t);
   return mix(start, x, ease(t, from, to));
 };
+/** Pyranda's hurry up to the box ends over so long, both feet down already. */
+const COMES_TO_STAND = { way: GOES.pyranda[2], from: -0.07, to: 0.13 } as const;
 /** Its steps while it is on its way. */
 function comerGait(id: Comer, t: number): Gait | undefined {
-  const { from, to, way, y, size } = wayOf(id, t);
-  if (!during(t, from, to)) return undefined;
-  const at = { x: comerX(id, t), y, size };
-  return gaitAt(way, at, id === "pyranda" ? "left" : "right");
+  const goes = wayOf(id, t),
+    { from, to, way, y, size } = goes,
+    stops = goes === COMES_TO_STAND.way ? COMES_TO_STAND : undefined;
+  if (!during(t, from, to + (stops?.to ?? 0))) return undefined;
+  const at = { x: comerX(id, t), y, size },
+    gait = gaitAt(way, at, id === "pyranda" ? "left" : "right");
+  if (!stops) return gait;
+  const stands = clamp((t - to - stops.from) / (stops.to - stops.from));
+  return { ...gait, legs: comesToStand(gait.legs, stands) };
 }
 /** Voltkit's wags for joy, and again once he has his word. */
 const voltkitsTail = (t: number) =>
