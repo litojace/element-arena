@@ -25,7 +25,7 @@ interface Root {
 const ROOTS: Partial<Record<CharacterId, readonly Root[]>> = {
   pyranda: [
     {
-      ear: "near ear",
+      ear: "back ear",
       part: "earFar",
       at: [
         [102, 68],
@@ -34,7 +34,7 @@ const ROOTS: Partial<Record<CharacterId, readonly Root[]>> = {
       ],
     },
     {
-      ear: "far ear",
+      ear: "front ear",
       part: "earFar",
       at: [
         [73, 68],
