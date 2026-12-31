@@ -107,7 +107,12 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
           ),
           ...actors.lostHolds(shown.actors),
           ...actors.tippingBoxes(shown.actors),
-          ...(measures ? actors.scarvesWrong(shown.actors) : []),
+          ...(measures
+            ? [
+                ...actors.scarvesWrong(shown.actors),
+                ...actors.offTheirSeats(shown.actors),
+              ]
+            : []),
         ],
       };
     },

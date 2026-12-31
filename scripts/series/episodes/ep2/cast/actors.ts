@@ -53,6 +53,8 @@ import { paintSpoon, type HeldSpoon } from "./spoon";
 import { createWallShadow, type ThrownShadow } from "./wall-shadow";
 import { shadowOfBox } from "./box-shadow";
 import { shadowOfTail } from "./tail-shadow";
+import { seatRows } from "../../../engine/on-its-seat";
+import { seatFaults } from "../../../engine/seat-rules";
 import { boxViewOf } from "./box-where";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
@@ -374,6 +376,16 @@ export async function createActors(
         if (!it.box?.onHead) return [];
         figures.draw(clock, posing([it]));
         return onHeadFaults(studio, placed(it), it.box, boxViews.get(it.id)!);
+      }),
+    /** Who sits and isn't on the ground with all it has, posed as the last
+     *  `stand` drew it. */
+    offTheirSeats: (actors: readonly Actor[]) =>
+      actors.map(withItsTail).flatMap((it) => {
+        if ((it.sits ?? 0) < 1 || it.facing !== "down") return [];
+        figures.draw(clock, posing([it]));
+        return seatFaults(seatRows(studio, placed(it))).map(
+          (fault) => `${it.id}: ${fault}`,
+        );
       }),
     /** Whose scarf lies over its chin, or under a raised arm, posed as the last `stand` drew them. */
     scarvesWrong: (actors: readonly Actor[]) =>
