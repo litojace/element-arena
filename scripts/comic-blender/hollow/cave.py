@@ -28,7 +28,8 @@ DARK, DIM, LIT = rgb("#4c3340"), rgb("#855749"), rgb("#c98a62")
 POOL = PANEL.spot(1640, 10.6)                 # where the daylight lands
 # The amber near us: across, foot's row, how tall in units (backdrops/hollow.ts).
 NEAR = ((738, 688, 318, 11), (943, 697, 155, 12), (2844, 685, 288, 13), (3040, 697, 350, 14), (2707, 697, 115, 15))
-FAR = ((864, 60, 1), (1386, 44, 2), (1872, 52, 3), (2106, 76, 4), (2538, 58, 5))
+# By the wall, in the gaps between the Echoes: they would shine through one.
+FAR = ((864, 60, 1), (1386, 44, 2), (1872, 52, 3), (2215, 76, 4), (2592, 58, 5))
 
 
 class Floor:
