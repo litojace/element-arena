@@ -31,8 +31,9 @@ export const MOUTHS = [
   "grim",
 ] as const;
 /** And a shout of fear or pain, its corners down: it has no picture here, it is
- *  drawn as speech is (held-mouths.ts), so its jaw goes down with it. */
-export type Mouth = (typeof MOUTHS)[number] | "shout";
+ *  drawn as speech is (held-mouths.ts), so its jaw goes down with it. And one
+ *  with something in it: the head has none then, what goes in draws it. */
+export type Mouth = (typeof MOUTHS)[number] | "shout" | "fed";
 const SIDES = ["down", "left", "right"] as const;
 const SVG = "data:image/svg+xml;base64,";
 /** The pout, as art/mouths.ts writes it once its line is thinned
@@ -170,6 +171,9 @@ const mouthsOf =
 const textureKey = (id: CharacterId, dir: Facing, mouth: Mouth) =>
   `${rigKey(id, dir, "head")}~mouth-${mouth}`;
 
+const bareKey = (id: CharacterId, dir: Facing) =>
+  `${rigKey(id, dir, "head")}~bare`;
+
 /** Every mouth of a champion's head, as textures its rig can wear. */
 export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
   const heads: RigAsset[] = [];
@@ -203,7 +207,7 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
     const [boxX, boxY] = box.split(" ").map(Number);
     const asset = {
       ...head,
-      key: `${head.key}~bare`,
+      key: bareKey(id, dir),
       url: SVG + btoa(pouting.replace(POUT, "")),
     };
     const place = placeAt(pouting, pout.index),
@@ -215,10 +219,11 @@ export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
     heads,
     /** Each without a mouth: speaking-heads.ts draws those of speech on it. */
     bare,
-    keyOf: (dir: Facing, mouth: Mouth) =>
-      heads.some((h) => h.key === textureKey(id, dir, mouth))
-        ? textureKey(id, dir, mouth)
-        : undefined,
+    keyOf(dir: Facing, mouth: Mouth) {
+      const key =
+        mouth === "fed" ? bareKey(id, dir) : textureKey(id, dir, mouth);
+      return heads.some((h) => h.key === key) ? key : undefined;
+    },
   };
 }
 export type TalkingHeads = ReturnType<typeof talkingHeads>;

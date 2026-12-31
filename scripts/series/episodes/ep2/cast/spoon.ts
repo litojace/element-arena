@@ -84,7 +84,7 @@ export function holdSpoon(
       on.restore();
     };
   const all = () => laid(held.cake)(c);
-  if (eaten?.into) upToTheLips(c, studio, p, paw, all);
+  if (eaten?.fed) upToTheLips(c, studio, p, paw, eaten, all);
   else all();
   // The forearm again, over the handle its paw is closed round.
   drawWithin(

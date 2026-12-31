@@ -5,7 +5,7 @@
  * in it, and turns to us again. What was in it never goes while we see it.
  */
 import { both, FRONT } from "../../../engine/arm-poses";
-import { ease, mix } from "../../../engine/time";
+import { bump, ease, mix } from "../../../engine/time";
 import type { Mouth } from "../../../engine/talking-heads";
 import type { Actor } from "../cast/actors";
 import type { HeldSpoon } from "../cast/spoon";
@@ -26,7 +26,7 @@ interface Around {
   turn: number;
   cake?: HeldSpoon["cake"];
 }
-const TO_ITS_MOUTH = { paw: { upper: 50, fore: 160 } } as const;
+const TO_ITS_MOUTH = { paw: { upper: 44, fore: 180 } } as const;
 
 /** Seconds its bowl takes to come out of the mouth, before the paw goes. */
 const SLIDES = 0.1;
@@ -36,7 +36,7 @@ const atMouth = (t: number, { up, there, leaves, back }: Bite) =>
 
 /** How far its bowl is in it: in as the mouth closes, out as the paw leaves. */
 const inMouth = (t: number, { there, closes, leaves }: Bite) =>
-  ease(t, there - 0.02, closes) * (1 - ease(t, leaves, leaves + SLIDES));
+  ease(t, there - 0.02, closes - 0.02) * (1 - ease(t, leaves, leaves + SLIDES));
 
 /** What of an actor eats, from `before` to `after`. */
 export function eatsFromSpoon(
@@ -48,7 +48,14 @@ export function eatsFromSpoon(
   const near = atMouth(t, bite),
     now = t < bite.closes ? before : after,
     opens = mix(bite.up, bite.there, 0.4),
-    mouth: Mouth = t > opens && t < bite.closes ? "agape" : "shut";
+    gone = bite.leaves + SLIDES + 0.03,
+    fed = t > opens && t < gone,
+    mouth: Mouth = fed ? "fed" : "shut",
+    // (It gives way to the bowl once more as that comes out.)
+    open =
+      ease(t, opens - 0.03, opens + 0.07) *
+        (1 - ease(t, bite.closes - 0.05, bite.closes)) +
+      0.7 * bump(t, bite.leaves - 0.03, gone);
   return {
     near,
     // (Told twice, since a still's open mouth says something: film/life.ts.)
@@ -72,7 +79,7 @@ export function eatsFromSpoon(
       arm: "armL",
       turn: now.turn,
       cake: now.cake,
-      eaten: { near, into: inMouth(t, bite) },
+      eaten: { near, into: inMouth(t, bite), open, fed },
     } satisfies HeldSpoon,
   };
 }

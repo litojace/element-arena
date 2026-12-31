@@ -65,7 +65,7 @@ export const BY_THE_CAKE = {
 export const ASKS_FROM = floor(4.4, 0.92),
   HOPS_DOWN = {
     // (Behind the end of its spoon, which it takes along: marble between.)
-    from: { x: BY_THE_CAKE.x + 0.47, y: 0.01, up: BENCH.tall },
+    from: { x: BY_THE_CAKE.x + 0.47, y: -0.01, up: BENCH.tall },
     to: floor(4.45, -0.08),
   } as const;
 

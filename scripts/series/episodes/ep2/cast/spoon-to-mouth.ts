@@ -4,9 +4,11 @@
  * and what of it is past the lips is out of sight.
  */
 import { placeOf } from "../../../engine/arms";
+import { ART_IN_RIG } from "../../../engine/rig-size";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import { mix } from "../../../engine/time";
+import { drawFedMouth, spoonsPlace } from "./fed-mouth";
 import type { SpoonView } from "../../../props/spoon-view";
 
 export interface Eaten {
@@ -14,6 +16,10 @@ export interface Eaten {
   near: number;
   /** How far its bowl is in it, 0 to 1. */
   into: number;
+  /** How far its mouth is open, 1 for the bowl, 0 round the handle; it is drawn
+   *  here from when it is at all (its actor's mouth is "fed"). */
+  open: number;
+  fed: boolean;
 }
 interface Spot {
   x: number;
@@ -21,35 +27,33 @@ interface Spot {
 }
 /** From its neck, in rig units: the middle of its mouth from the front. */
 const MOUTH = { x: 0, y: 5.2 } as const;
-/** In cm: from its grip to its tip, how much of that goes in, and how wide the
- *  lips are that close on it. */
+/** In cm: from its grip to its tip, and how much of that goes in: only its thin
+ *  handle stays out. */
 const LONG = 40,
-  GOES_IN = 18,
-  LIPS = 2.1;
-/** How far the lips go round it, and their ink. */
-const BULGE = 1.2,
-  LINE = "#4a2114";
+  GOES_IN = 23;
 /** Its open side up, so that what lies in it stays there: we see its edge. */
 const LEVEL = -98;
 const DEG = 180 / Math.PI;
 
-const mouthOf = (studio: Studio, p: Placed): Spot => {
+/** So far under its smile's place, in its head's own units, on the rig. */
+function onHead(studio: Studio, p: Placed, down: number): Spot {
   const neck = studio.figures.joint(p.id, "head"),
-    [sin, cos] = [Math.sin(neck.turn), Math.cos(neck.turn)];
-  return placeOf(studio, p, {
-    x: neck.x + MOUTH.x * cos - MOUTH.y * sin,
-    y: neck.y + MOUTH.x * sin + MOUTH.y * cos,
-  });
-};
+    [sin, cos] = [Math.sin(neck.turn), Math.cos(neck.turn)],
+    y = MOUTH.y + down * ART_IN_RIG;
+  return {
+    x: neck.x + MOUTH.x * cos - y * sin,
+    y: neck.y + MOUTH.x * sin + y * cos,
+  };
+}
 /** How a spoon in a paw at `paw` is held then, from how it is held else. */
 export function viewToMouth(
   studio: Studio,
   p: Placed,
   paw: Spot,
   { turn = 0, roll = 0 }: SpoonView,
-  { near, into }: Eaten,
+  { near, into, open }: Eaten,
 ): SpoonView {
-  const mouth = mouthOf(studio, p),
+  const mouth = placeOf(studio, p, onHead(studio, p, spoonsPlace(open))),
     [right, up] = [mouth.x - paw.x, paw.y - mouth.y],
     there = (Math.hypot(right, up) / p.tall) * 100,
     aside = Math.sign(right) || 1;
@@ -59,44 +63,26 @@ export function viewToMouth(
     tip: -near * Math.acos(Math.min(1, there / (LONG - GOES_IN * into))) * DEG,
   };
 }
-/** Draws `spoon` as far as the lips, and their line where it goes in. */
+/** The mouth, and `spoon` as far as it isn't in it. */
 export function upToTheLips(
   c: CanvasRenderingContext2D,
   studio: Studio,
   p: Placed,
   paw: Spot,
+  { open, into }: Eaten,
   spoon: () => void,
 ) {
-  const mouth = mouthOf(studio, p),
-    cm = p.tall / 100,
-    way = Math.atan2(mouth.y - paw.y, mouth.x - paw.x),
-    far = 100;
+  const { turn } = studio.figures.joint(p.id, "head"),
+    { x, y } = placeOf(studio, p, onHead(studio, p, 0)),
+    unit = studio.sizeOf(p) * ART_IN_RIG,
+    room = c.getTransform();
   c.save();
-  c.translate(mouth.x, mouth.y);
-  c.rotate(way);
-  c.scale(cm, cm);
-  c.save();
-  c.beginPath();
-  c.moveTo(-far, -far);
-  c.lineTo(0, -far);
-  c.lineTo(0, -LIPS);
-  c.quadraticCurveTo(BULGE, 0, 0, LIPS);
-  c.lineTo(0, far);
-  c.lineTo(-far, far);
-  c.closePath();
-  c.clip();
-  c.scale(1 / cm, 1 / cm);
-  c.rotate(-way);
-  c.translate(-mouth.x, -mouth.y);
-  spoon();
-  c.restore();
-  // The lips, closed round it.
-  c.beginPath();
-  c.moveTo(0, -LIPS);
-  c.quadraticCurveTo(BULGE, 0, 0, LIPS);
-  c.strokeStyle = LINE;
-  c.lineWidth = 1.05;
-  c.lineCap = "round";
-  c.stroke();
+  c.translate(x, y);
+  c.rotate(turn);
+  c.scale(unit, unit);
+  drawFedMouth(c, { open, into: into > 0, aside: paw.x < x ? -1 : 1 }, () => {
+    c.setTransform(room);
+    spoon();
+  });
   c.restore();
 }

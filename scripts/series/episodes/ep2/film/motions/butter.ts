@@ -94,7 +94,7 @@ const TAKES = {
     /** Up with it, and it hangs from the paw. */
     up: 1.24,
   } as const,
-  DOWN_TO_IT = { upper: 20, fore: 4 },
+  DOWN_TO_IT = { upper: 34, fore: 10 },
   HANGS_FROM = {
     paw: { upper: 34, fore: 44 },
     spoon: { arm: "armL", turn: -150 },
@@ -585,7 +585,7 @@ const chews = (t: number, k: number) => (s: Parameters<typeof bows>[0]) => {
 /** Seconds of 52: the spoon comes from the bench beside it with cream on it,
  *  and it takes a bite before it says anything. */
 const FIRST_BITE: Bite = {
-    ...{ up: -0.06, there: 0.2, closes: 0.27 },
+    ...{ up: -0.06, there: 0.17, closes: 0.27 },
     ...{ leaves: 0.44, back: 0.66 },
   },
   THREAD_BREAKS = 0.1,
