@@ -1123,7 +1123,11 @@ Push each finished part at once. Shot numbers are those of
       changes places in a shot) and `check-glides.mts` (what stands still goes
       smoothly under a moving camera). Their finds are mended
       (`docs/series/ep1-mends-old-new.png`, old beside new). As the ball of a tail
-      comes open (86.3 s), its flame lands where the tail has it. Next: what the
+      comes open (86.3 s), its flame lands where the tail has it. As Pyranda
+      turns, a drop of sweat shows only on his head and his far eye goes behind
+      his nose (`docs/series/ep1-turns.png`); laughing eyes, drawn shut, take no
+      blink (`DRAWN_SHUT` in `engine/faces.ts`,
+      `docs/series/ep1-laughing-eyes.png`). Next: what the
       coordinator and the story room say of it; the single sound files go to
       their private repository (the coordinator's four steps, 31 Dec); a new
       `ep1-final.md` once the owner approves.
