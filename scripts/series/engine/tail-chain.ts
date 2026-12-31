@@ -40,6 +40,10 @@ export interface Ground {
   ends?: number;
 }
 
+/** One who sits facing us has its tail on the ground behind it: that much
+ *  higher in the picture than its feet, which are toward us. In rig units. */
+export const GROUND_BEHIND_SEAT = 4.2;
+
 const LINKS = 40;
 /** How much later than its root a tip does as told, in seconds: 3 frames. */
 export const TIP_LATE = 0.1;

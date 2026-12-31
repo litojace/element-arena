@@ -24,6 +24,9 @@ export const ROAD = {
    *  the rest flies over it. */
   trip: 9.4,
   flies: 9.56,
+  /** The box is gone up out of sight, and on its way back over Pyranda, who
+   *  turns round after it (the-flight.ts). */
+  over: 10.3,
   /** Down on its seat; and then it misses something. */
   ow: 10.6,
   asksWhere: 12,
@@ -35,6 +38,8 @@ export const ROAD = {
   faster: 240,
   seconds: 13.6,
 } as const;
+/** His head throws the box so long after the toe is caught. */
+export const TOSSED = ROAD.trip + 0.1;
 /** How far Voltkit leans the way it goes, in radians. */
 export const RUNS_LEANING = 0.13;
 const along = (x: number, zoom: number) => ({ x, y: LOOK, zoom });
@@ -125,9 +130,16 @@ export const ON_THE_ROAD: SceneScript = {
       { from: 0, mood: "worried" },
       // (Its brow up in the middle: he wants him to look round, now.)
       { from: ROAD.sees, mood: "worried", sudden: true },
-      // Round to the box over him, as long as it can be up there.
+      // Up after the box; and round to it as it goes back over him, as long as
+      // it can be up there.
       {
-        from: ROAD.trip + 0.7,
+        from: ROAD.trip + 0.27,
+        mood: "surprised",
+        gaze: "up-right",
+        sudden: true,
+      },
+      {
+        from: ROAD.over,
         mood: "surprised",
         gaze: "up-left",
         sudden: true,
@@ -169,6 +181,7 @@ export const ON_THE_ROAD: SceneScript = {
     },
     { kind: "zoom", at: ROAD.whoosh - 0.25 },
     { kind: "pratfall", at: ROAD.trip },
+    { kind: "rush-up", at: TOSSED },
     // Its height is the whistle's pitch, over the cut and down to the ground.
     {
       kind: "whistle-thrown",

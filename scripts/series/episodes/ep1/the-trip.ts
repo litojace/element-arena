@@ -5,7 +5,10 @@
  */
 import { onCrown } from "../../props/on-crown";
 import { clamp, ease, mix } from "../../engine/time";
-import { GAINS, ROAD, RUNS_LEANING } from "./on-the-road";
+import { RIG_TALL } from "../../engine/rig-size";
+import { tallAt } from "../../places/woods-ground";
+import { GAINS, ROAD, RUNS_LEANING, TOSSED } from "./on-the-road";
+import { flightFrom, spinFrom } from "./the-flight";
 import { CAUGHT_X, ROAD_Y, ROOT_X } from "./the-road";
 
 interface Laid {
@@ -24,6 +27,8 @@ export const glidesTo = (t: number) =>
   GAINS * clamp((t - ROAD.turns) / (ROAD.trip - ROAD.turns)) ** 2 +
   5 * Math.sin(t * 1.6) * (1 - ease(t, ROAD.turns - SWAYS_LESS, ROAD.turns));
 
+/** How far ahead of its middle his foot comes down as he runs, in rig units. */
+export const RUNS_REACH = 8.6;
 /** From the toe on he goes over it: at the speed he had, and then his weight
  *  takes him too. In radians a second, and a second again. */
 const GOES_OVER = { on: 2.2, falls: 6 } as const;
@@ -61,38 +66,40 @@ export function goesOver(t: number, tall: number, ahead: number): Laid {
   };
 }
 
-/** The box slides forward on his head for so long; then that head throws it,
- *  up and back where they came from. In the place's units a second. */
-export const TOSSED = ROAD.trip + 0.1;
+/** The box slides forward on his head until that throws it, in the place's
+ *  units a second. */
 const SLIDES = 150;
-const THROWN = { x: -320, y: -330, falls: 95, turns: -4.6 } as const;
 /** Out of the picture by then. */
-const GONE_S = 1.2;
-/** The box from the toe on: its foot, tipped about it by `tip`, and turned
- *  about its middle. */
-export function boxGoes(t: number, tall: number, ahead: number, tip: number) {
-  const slid = Math.min(t, TOSSED),
-    over = aboutTheToe(tips(slid), tall, ahead),
-    // (Its crown, turned about its middle with the rest of him.)
+const GONE_S = 1;
+/** On his head from the toe on: its foot, tipped about it with the rest of
+ *  him. */
+function onHisHead(t: number) {
+  const tall = tallAt(ROAD_Y),
+    over = aboutTheToe(tips(t), tall, (RUNS_REACH * tall) / RIG_TALL),
+    // (Its crown, turned about its middle.)
     crown = onCrown({ x: 0, y: tall / 2, tall }, RUNS_LEANING),
     [sin, cos] = [Math.sin(over.turn), Math.cos(over.turn)];
-  const k = t - TOSSED;
-  if (k > GONE_S) return undefined;
-  const flies = Math.max(0, k);
   return {
-    x:
-      over.x +
-      crown.x * cos -
-      crown.y * sin +
-      SLIDES * (slid - ROAD.trip) +
-      THROWN.x * flies,
-    y:
-      over.y -
-      tall / 2 +
-      crown.x * sin +
-      crown.y * cos +
-      flies * (THROWN.y + THROWN.falls * flies),
-    tip: tip + over.turn,
-    turn: THROWN.turns * flies,
+    x: over.x + crown.x * cos - crown.y * sin + SLIDES * (t - ROAD.trip),
+    y: over.y - tall / 2 + crown.x * sin + crown.y * cos,
+    turn: over.turn,
   };
+}
+/** How the box is tipped on a head that runs. */
+const TIPPED = 0.1;
+const LEAVES = onHisHead(TOSSED),
+  LEANS = TIPPED + LEAVES.turn;
+/** Its flight from there, up and back where they came from; and its turn, a
+ *  second. */
+export const THE_FLIGHT = flightFrom(LEAVES),
+  SPINS = spinFrom(LEANS);
+/** The box from the toe on: its foot, tipped about it by `tip`, and turned
+ *  about its middle. */
+export function boxGoes(t: number) {
+  const since = t - TOSSED;
+  if (since > GONE_S) return undefined;
+  if (since > 0)
+    return { ...THE_FLIGHT.at(since), tip: LEANS, turn: SPINS * since };
+  const { turn, x, y } = onHisHead(t);
+  return { x, y, tip: TIPPED + turn, turn: 0 };
 }

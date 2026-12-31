@@ -94,6 +94,7 @@ export const SLOTH_TIME: SceneScript = {
     { kind: "trace-of-air", at: 0, for: SLOTH.seconds },
     { kind: "bubble-catches", at: SLOTH.bubble - 0.02 },
     { kind: "bubble", at: SLOTH.bubble, for: SLOTH.lands - SLOTH.bubble },
+    { kind: "rush-down", at: SLOTH.bubble - 0.4 },
     { kind: "whistle-falling", at: 0, for: SLOTH.bubble },
     {
       kind: "whistle-sinking",

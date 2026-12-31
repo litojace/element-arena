@@ -6,7 +6,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
-import { GROUND, GROUND_BEHIND_SEAT } from "./legs";
+import { GROUND } from "./legs";
 import type { FlameArt } from "./flame-art";
 import { drawFlame, type Burning } from "./living-flame";
 import { put, type Picture } from "./paint";
@@ -17,6 +17,7 @@ import { paintTails } from "./tail-art";
 import { markTip } from "./tip-lights";
 import {
   bendsOf,
+  GROUND_BEHIND_SEAT,
   posed,
   type Ground,
   type Station,

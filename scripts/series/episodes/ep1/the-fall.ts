@@ -4,22 +4,18 @@
  * (The owner, 29 December: it was slow before the skill began.)
  */
 import { clamp, ease, mix } from "../../engine/time";
-import { LANDING, MOSSLOTH_AT } from "./the-road";
+import { FLIES_S, TURNED_IN_THE_NET } from "./the-flight";
+import { CAUGHT, LANDING } from "./the-road";
 import { SLOTH } from "./sloth-time";
+import { SPINS, THE_FLIGHT } from "./the-trip";
 
-/** Where slow time meets it, over Mossloth: its foot. */
-export const CAUGHT = { x: MOSSLOTH_AT.then - 26, y: 446 } as const;
-/** As it is caught, in the place's units a second. It was in the air for well
- *  over five seconds: half of that falling at `pulls` (1.15 of what brought it
- *  to a stop on its way up, the-trip.ts) makes this much. */
-const FALLS = { x: -110, y: 546, pulls: 218 } as const;
-/** Turning one way all the time, in radians a second. */
-const TURNS = { faster: -3.2, caught: 0.42 } as const;
-/** It comes into the picture so long before it is caught. */
-const IN_SIGHT = 0.55;
+/** As it is caught, in the place's units a second. */
+const FALLS = THE_FLIGHT.pace(FLIES_S);
+/** It comes into the picture about so long before it is caught. */
+const IN_SIGHT = 0.4;
 
 /** What is left of the fall `t` seconds in. */
-const left = (t: number) => Math.max(0, SLOTH.bubble - t);
+export const left = (t: number) => Math.max(0, SLOTH.bubble - t);
 /** How far it is down on slow time's own way, 0 to 1. */
 const sunk = (t: number) =>
   clamp((t - SLOTH.bubble) / (SLOTH.lands - SLOTH.bubble));
@@ -42,28 +38,20 @@ function floats(t: number) {
   };
 }
 export function fallsAt(t: number) {
-  const u = left(t);
-  if (u > 0)
-    return {
-      x: CAUGHT.x - FALLS.x * u,
-      y: CAUGHT.y - FALLS.y * u + (FALLS.pulls / 2) * u * u,
-    };
+  if (left(t) > 0) return THE_FLIGHT.at(FLIES_S - left(t));
   const { x, y } = floats(t);
   return { x, y: y + givesAt(t) };
 }
 export function turnAt(t: number) {
-  if (left(t) > 0) return TURNS.caught - TURNS.faster * left(t);
+  if (left(t) > 0) return TURNED_IN_THE_NET - SPINS * left(t);
   const k = sunk(t),
     since = t - SLOTH.bubble;
   // (It goes on round a little in the net.)
   const goesOn =
-    TURNS.faster * 0.5 * since * Math.exp(-since / NET.gives) +
+    SPINS * 0.5 * since * Math.exp(-since / NET.gives) +
     0.03 * Math.sin((t - SLOTH.bubble) * 2) * (1 - k);
-  return TURNS.caught * (1 - ease(k, 0.1, 0.95)) + goesOn;
+  return TURNED_IN_THE_NET * (1 - ease(k, 0.1, 0.95)) + goesOn;
 }
-/** How far its lid has come up again from over its head, as it is seen. */
-export const comesRound = (t: number) => clamp(1 - left(t) / IN_SIGHT);
-
 /** Slow time opens under it a moment before, where it will be caught, and
  *  hangs there like a net: down with it only in part. */
 const OPENS = { from: SLOTH.bubble - 0.14, to: SLOTH.bubble + 0.03 } as const;

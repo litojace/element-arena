@@ -3,6 +3,7 @@
  * how it is turned there (props/box-view.ts). It is turned one way as long as
  * nobody moves it, whatever the camera does. In degrees.
  */
+import { FLIES_S, overAt } from "./the-flight";
 import { CAMP } from "./the-road";
 import { mix } from "../../engine/time";
 import { heldView, viewIn, type BoxView } from "../../props/box-view";
@@ -37,24 +38,28 @@ export const inWoods = ({ x, y }: At, turned: number) =>
  *  us. */
 export const turnOnHead = (ahead = 1) => HEAD_TURNS.right * ahead;
 export const onHead = (box: At, ahead = 1) => inWoods(box, turnOnHead(ahead));
-/** Thrown off that head: its lid goes on over, so many degrees a second. */
-const GOES_OVER = 95;
+/** Thrown off that head so long ago: its lid goes on over (the-flight.ts). */
 export const thrown = (box: At, since: number): BoxView => ({
   ...onHead(box),
-  tilt: GOES_OVER * Math.max(0, since),
+  tilt: overAt(Math.max(0, since)),
 });
 /** The camera is well over the long road. */
 export const onHeadFarOff = (box: At): BoxView =>
   heldView(
     viewIn({ eye: { ...LONG_ROADS_EYE, far: ROAD_FAR }, box }, turnOnHead()),
   );
-/** Down out of the air, still turning; from the catch on it comes level, and is
- *  put down turned to Pyranda. `falls` and `settles`: 0 to 1. */
-const FALLS = { turn: 32, tilt: [-95, -18] } as const,
+/** Down out of the air, its lid still going over until it is caught, so many
+ *  seconds from now; then it comes level, and is put down turned to Pyranda.
+ *  `settles`: 0 to 1. */
+const FALLS_TURNED = 32,
   PUT_DOWN = 14;
-export const falling = (box: At, falls: number, settles: number): BoxView => ({
-  ...inWoods(box, mix(FALLS.turn, PUT_DOWN, settles)),
-  tilt: mix(FALLS.tilt[0], FALLS.tilt[1], falls) * (1 - settles),
+export const falling = (
+  box: At,
+  untilCaught: number,
+  settles: number,
+): BoxView => ({
+  ...inWoods(box, mix(FALLS_TURNED, PUT_DOWN, settles)),
+  tilt: overAt(FLIES_S - untilCaught) * (1 - settles),
 });
 /** By the camp, and still there in the morning. */
 export const CAMPS_VIEW = inWoods(CAMP.box, -14);

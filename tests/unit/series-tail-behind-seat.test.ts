@@ -1,7 +1,7 @@
 /** The tail of one who sits facing us lies on the ground behind it: no foot of
  *  its own is on it (the owner, 31 Dec: it looked stepped on). */
 import { expect, test } from "vitest";
-import { GROUND_BEHIND_SEAT } from "../../scripts/series/engine/legs";
+import { GROUND_BEHIND_SEAT } from "../../scripts/series/engine/tail-chain";
 import { ART_IN_RIG } from "../../scripts/series/engine/rig-size";
 import { sunkOn } from "../../scripts/series/props/sunk-tail";
 

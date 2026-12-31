@@ -43,11 +43,24 @@ import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
 import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
 import { ASKS, balancing, balancingToUs, flungToUs } from "./balancing";
-import { AT_TURN, ON_THE_ROAD, ROAD, RUNS_LEANING } from "./on-the-road";
+import {
+  AT_TURN,
+  ON_THE_ROAD,
+  ROAD,
+  RUNS_LEANING,
+  TOSSED,
+} from "./on-the-road";
 import { puddles, rootOver } from "./road-things";
 import { byPuddle } from "../../props/rain-puddle";
 import { CAUGHT_X, MOSSLOTH_AT, ROAD_Y, ROOT_X } from "./the-road";
-import { boxGoes, glidesTo, goesOver, HITS, TOSSED, tumble } from "./the-trip";
+import {
+  boxGoes,
+  glidesTo,
+  goesOver,
+  HITS,
+  RUNS_REACH,
+  tumble,
+} from "./the-trip";
 
 type Shot = "steps" | "glides" | "both";
 const shotAt = (t: number): Shot =>
@@ -110,7 +123,7 @@ const raised = (legs: readonly LegPose[], up: number) =>
 /** Pyranda, on its last steps before the two of them stop dead. */
 const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 178 } as const;
 /** It turns round to the box over it by way of us. */
-const ROUND = { from: STOPS.at + 0.2, to: STOPS.at + 0.32 } as const;
+const ROUND = { from: ROAD.over, to: ROAD.over + 0.12 } as const;
 const turnsBack = (t: number) => t >= ROUND.from;
 const SLOWS_S = STOPS.at - ROAD.turns;
 const stillRuns = (t: number) => clamp((STOPS.at - t) / SLOWS_S);
@@ -123,7 +136,7 @@ const runnerX = (t: number) =>
 const SIZE = TALL / RIG_TALL;
 /** Voltkit on its static: long bounds, off one foot and on to the other, and
  *  how far such a foot is down, in rig units. */
-const BOUNDS = { size: SIZE, step: 27, reach: 8.6, rises: 3.2 } as const;
+const BOUNDS = { size: SIZE, step: 27, reach: RUNS_REACH, rises: 3.2 } as const;
 /** Past Mossloth it hardly touches the road. */
 const PAST = runOver({
   ...{ from: MOSSLOTH_AT.then - 700, to: MOSSLOTH_AT.then + 900 },
@@ -476,7 +489,7 @@ function boxAt(
     };
   }
   // Forward with that head; then up, over, and back where they came from.
-  const goes = boxGoes(t, TALL, REACH, 0.1);
+  const goes = boxGoes(t);
   return (
     goes && { ...still, ...goes, view: thrown(goes, t - TOSSED), depth: 2000 }
   );

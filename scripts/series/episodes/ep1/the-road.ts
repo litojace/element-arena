@@ -14,6 +14,8 @@ export const CAUGHT_X = ROOT_X - 20;
 export const STUMP = { x: 1742, y: 690 } as const;
 /** Mossloth's whole day: before its first step, after it, after its second. */
 export const MOSSLOTH_AT = { first: 1342, then: 1370, second: 1398 } as const;
+/** Where slow time meets the box, over Mossloth: its foot. */
+export const CAUGHT = { x: MOSSLOTH_AT.then - 26, y: 446 } as const;
 /** Where the box comes down, right behind Mossloth's back. */
 export const LANDING = { x: 1221, y: ROAD_Y + 6 } as const;
 /** Where the day ends: they sleep there, and wake there. (A place of its own,

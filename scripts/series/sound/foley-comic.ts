@@ -125,6 +125,16 @@ const zoom = () =>
     (t) => glide(980, 360, eased((t - 0.18) / 0.4)),
     (t) => 0.34 * envelope(t, 0.75, 0.26, 0.42),
   );
+/** The box shoots up past us, or down: a rush of air, loudest by the head that
+ *  threw it and by the net that has it. */
+const RUSHES_S = 0.42;
+const rush = (from: number, to: number, seed: number, loudest: number) =>
+  whoosh(RUSHES_S, from, to, seed).map((v, i) => {
+    const off = Math.abs(i / RATE - loudest) / RUSHES_S;
+    return v * 1.5 * (1 - 0.8 * eased(off));
+  });
+const rushUp = () => rush(420, 1900, 117, 0.08);
+const rushDown = () => rush(1900, 480, 118, RUSHES_S - 0.04);
 /** Something whirls round and round in the air. */
 function whirl(seconds: number) {
   const air = whoosh(seconds, 650, 1500, 113);
@@ -221,7 +231,7 @@ const THROWN_S = 4.2;
 /** Heard as it goes up; for a moment far up there, as it turns over; and as it
  *  comes near again. Between those somebody speaks. */
 const HEARD = [
-  { from: -0.05, to: 1.15, loud: 1 },
+  { from: -0.05, to: 0.95, loud: 1 },
   { from: 1.88, to: 2.56, loud: 0.55 },
   { from: 3.72, to: Infinity, loud: 1 },
 ] as const;
@@ -363,6 +373,8 @@ export const comicSounds: Makers = {
   curl,
   uncurl,
   zoom,
+  "rush-up": rushUp,
+  "rush-down": rushDown,
   pratfall,
   "whistle-thrown": (s) => thrown(s.for ?? THROWN_S),
   "whistle-falling": (s) => falling(s.for ?? FALLING_S),

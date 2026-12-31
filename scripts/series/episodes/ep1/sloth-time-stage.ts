@@ -44,7 +44,7 @@ import { LANDING, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 import { falling } from "./box-views";
 import {
   bubbleAt,
-  comesRound,
+  left,
   drawFallsLines,
   fallsAt,
   settledAt,
@@ -359,7 +359,7 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   return {
     ...still,
     ...at,
-    view: falling(at, comesRound(t), settledAt(t)),
+    view: falling(at, left(t), settledAt(t)),
     depth: down ? LANDING.y : IN_THE_AIR,
     turn: turnAt(t),
     lid: lidAt(t),
@@ -368,7 +368,7 @@ function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
 }
 
 /** As it stands on the road. */
-const ON_ROAD = falling(LANDING, 1, 1);
+const ON_ROAD = falling(LANDING, 0, 1);
 
 /** A puff at its heels every so often while it slides, left behind. */
 function slideDust(t: number) {
