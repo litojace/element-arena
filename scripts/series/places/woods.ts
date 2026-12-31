@@ -37,6 +37,13 @@ const FAR_SLIDES = 0.75;
  *  the ground: over the ground and what grows out of it, under all who stand on
  *  it, whoever is nearer. */
 export const SHADES_LIE = 1.5;
+/** Nobody, and no box, lies under a shade that is thrown on the ground. */
+function mustBeOverShades(scene: string, t: number, who: string, y: number) {
+  if (y > SHADES_LIE) return;
+  throw new Error(
+    `${scene} at ${t.toFixed(2)} s: ${who} is ${y} deep, under the shades (${SHADES_LIE})`,
+  );
+}
 /** Something besides the cast, at its own depth among them. */
 export interface Thing {
   y: number;
@@ -169,7 +176,10 @@ export async function openWoods(
       });
     }
     for (const thing of things.sort((p, q) => p.y - q.y)) {
-      if (thing.is) studio.stacked.push(thing.is);
+      if (thing.is) {
+        mustBeOverShades(script.name, t, thing.is.who, thing.y);
+        studio.stacked.push(thing.is);
+      }
       thing.draw(c);
     }
     const { night, lights } = stage.lightAt(t);

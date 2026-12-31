@@ -350,7 +350,7 @@ const boardAt = (t: number) =>
       Math.exp(-Math.max(0, t - SLOTH.knock - 0.1) * 7) *
       (0.72 + 0.28 * Math.cos((t - SLOTH.knock - 0.06) * 38));
 /** Until it lands, the box is behind whoever stands on the road. */
-const IN_THE_AIR = 1;
+const IN_THE_AIR = SHADES_LIE + 1;
 function boxAt(t: number): BoxPose & { x: number; y: number; depth?: number } {
   const still = { hop: 0, tip: 0, lid: 0 };
   const at = fallsAt(t),
