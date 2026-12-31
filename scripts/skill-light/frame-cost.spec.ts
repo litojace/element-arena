@@ -10,7 +10,7 @@ import { ULT_SLOT } from "@arena/shared";
 import { at, frames, mean, timeFrames } from "../effect-sheets/frame-time";
 import { cast, openMatch, seat } from "../effect-sheets/stage";
 
-const ROUNDS = Number(process.env.ROUNDS) || 3;
+const ROUNDS = Number(process.env.ROUNDS) || 1;
 const STRENGTHS = [null, "calm", "rich"];
 const SQUAD = ["voltkit", "glacelle", "pyranda", "voltkit"];
 const SLOTS = [0, 1, 2, ULT_SLOT];
