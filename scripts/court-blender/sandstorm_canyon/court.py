@@ -159,7 +159,7 @@ def cliffs():
     cliff("front", [(-20, FRONT), (1620, FRONT)], -1, P.RED, beds, Wall((90, 240), 46, 5, 2, front), foot=STREAM - 6, seed=11)
     for name, x0, x1, seed in (("front-west", -830, -16, 12), ("front-east", 1616, 2430, 13)):
         cliff(name, [(x0, FRONT), (x1, FRONT)], RIM + 8, P.RED, beds, Wall((130, 260), 70, 12, 10, front), foot=STREAM - 6, seed=seed)
-    arch("arch", ((1080, -46), (1262, -42)), LEDGE, 92, (0.27, 0.17), P.SMALL, Beds(P.SMALL), seed=2)
+    arch("arch", ((1086, -38), (1252, -35)), LEDGE, 58, (0.24, 0.145), P.SMALL, Beds(P.SMALL), seed=2)
 
 
 def upon(x, y):
