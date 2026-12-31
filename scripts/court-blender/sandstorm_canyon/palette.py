@@ -10,11 +10,11 @@ CLAY, CRACK = "#b09986", "#755444"
 LOOSE, LOOSE_LIT, LOOSE_DEEP = "#b39d87", "#bfa994", "#a08972"
 WASH, WASH_LIT, WASH_DEEP = "#b5845f", "#c39873", "#8f6048"
 
-RED = Stone(tones=("#a2523e", "#ae6a4c", "#914638", "#b9805f", "#a85c48", "#cfae90", "#974e3e"), top="#b79074", dust="#a78971", crack="#5e2a2e", bed=0.22, seed=4)
+RED = Stone(tones=("#ac543c", "#ba6e4c", "#994836", "#c4865f", "#b26048", "#dcb896", "#a0503c"), top="#be9676", dust="#a78971", crack="#5e2a2e", bed=0.22, seed=4)
 # The same beds as they show on something small.
-SMALL = replace(RED, bed=0.105, seed=12)
-# Harder, darker rock: what caps the pillars.
-CAP = Stone(tones=("#935644", "#a2654c", "#824b3f"), top="#b08a70", dust="#a78971", crack="#5a2628", bed=0.16, seed=7)
+SMALL = replace(RED, tones=("#b85c3e", "#cb7a50", "#a54c36", "#e6c39a", "#c06c4a"), top="#d39b74", bed=0.105, seed=12)
+# Harder rock: what caps the pillars.
+CAP = Stone(tones=("#b4694a", "#c47c56", "#a35c42"), top="#d8a880", dust="#c99a76", crack="#5a2628", bed=0.16, seed=7)
 
 CACTUS, CACTUS_LIT, CACTUS_DARK = "#5f8a4c", "#8bb060", "#3f6640"
 BLOOM = "#e8628a"

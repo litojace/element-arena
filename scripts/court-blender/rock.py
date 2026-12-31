@@ -25,6 +25,7 @@ class Stone:
     top: str
     dust: str
     crack: str
+    lit: str = "#f2cfa2"   # its top edge, where the sun falls on it
     bed: float = 0.20      # the thickest bed, in units
     seed: int = 1
 
@@ -65,6 +66,7 @@ class Cut:
     dust: float = 0.10     # how far up the dust has blown (units)
     round: float = 0.05    # how much of its top edge is worn off (units)
     fine: float = 0.022    # how far its points lie apart
+    lip: float = 0.0       # how brightly the edge of its top catches the sun
     broken: float = 0.0    # how deep pieces have broken out of its top edge (units)
 
 
@@ -96,6 +98,17 @@ def rounded(x0, y0, x1, y1, power=0.42, points=72, uneven=0.0, seed=1):
     in_ = sum(np.sin(t * k + r.uniform(0, math.tau)) / k for k in (2, 3, 5))
     reach = 1 - uneven * (in_ - in_.min()) / max(np.ptp(in_), 1e-6)
     return list(zip((x0 + x1) / 2 + (x1 - x0) / 2 * curve(np.cos(t)) * reach, (y0 + y1) / 2 + (y1 - y0) / 2 * curve(np.sin(t)) * reach))
+
+
+def chipped(x0, y0, x1, y1, corners=9, seed=1):
+    """An outline broken along straight lines, that still reaches all four
+    sides of its rectangle."""
+    r = np.random.default_rng(seed)
+    t = (np.arange(corners) + r.uniform(-0.30, 0.30, corners)) / corners * math.tau
+    curve = lambda v: np.sign(v) * np.abs(v) ** 0.55
+    p = np.stack([curve(np.cos(t)), curve(np.sin(t))], -1) * r.uniform(0.86, 1.0, corners)[:, None]
+    p = (p - p.min(0)) / np.ptp(p, axis=0)
+    return list(zip(x0 + (x1 - x0) * p[:, 0], y0 + (y1 - y0) * p[:, 1]))
 
 
 _material = []
@@ -153,13 +166,17 @@ def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
         gone = wn.at(((s + seed * 31.7) / 0.42).astype(F)[None], np.zeros((1, len(s)), F), 1.0, stone.seed * 100 + 13, 2)[0]
         gone = cut.broken * (smooth(0.50, 0.54, gone) * 0.55 + smooth(0.60, 0.64, gone) * 0.45)
         z = z - gone * smooth(hi - 2.6 * cut.broken, hi, z)
-    # It narrows toward its middle as a whole: point by point, its corners would fold.
+    # It narrows toward its middle as a whole: point by point, its corners
+    # would fold. However narrow it is, it never closes.
+    drawn_in = lambda half: 1 - 0.5 * np.tanh(2 * inset / half)
     (cx, cy), (hx, hy) = (xy.max(0) + xy.min(0)) / 2, np.ptp(xy, axis=0) / 2
-    px = cx + (xy[:, 0] - cx) * (1 - inset / hx) + d * out[:, 0]
-    py = cy + (xy[:, 1] - cy) * (1 - np.minimum(inset / hy, 0.8)) + d * out[:, 1]
+    px = cx + (xy[:, 0] - cx) * drawn_in(hx) + d * out[:, 0]
+    py = cy + (xy[:, 1] - cy) * drawn_in(hy) + d * out[:, 1]
     colour = colour * (0.90 + 0.20 * chip[..., None]) * (1 - 0.42 * crack[..., None]) + rgb(stone.crack) * 0.42 * crack[..., None]
     blown = smooth(cut.dust * 1.3, cut.dust * 0.2, (z - lo) + (lump - 0.5) * cut.dust * 1.2) if cut.dust else np.zeros_like(z)
     colour = mix(colour, rgb(stone.dust), np.maximum(blown, smooth(0.2, 0.9, bank / max(cut.skirt, 1e-3))) * 0.85)
+    if cut.lip:
+        colour = mix(colour, rgb(stone.lit), cut.lip * smooth(hi - 0.035 - 0.03 * lump, hi - 0.012, z))
     rows_x, rows_y, rows_z, rows_c = [px], [py], [z], [colour]
     # Its flat top, drawn in to the middle line of the block.
     x, y = px[-1], py[-1]

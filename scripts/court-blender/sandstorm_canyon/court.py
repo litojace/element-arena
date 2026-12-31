@@ -147,10 +147,10 @@ def mesas(beds):
 
 def cliffs():
     beds = Beds(P.RED)
-    face = Cut(profile=((0, 0), (0.45, 0.04), (0.52, 0.12), (1, 0.17)), lumps=0.11, skirt=0.07, cracks=0.13, round=0.02, broken=0.09)
-    tall = Cut(profile=((0, 0), (0.28, 0.05), (0.34, 0.17), (0.68, 0.23), (0.74, 0.36), (1, 0.42)), lumps=0.20, cracks=0.15, apart=0.8, skirt=0.10, round=0.03, fine=0.028, broken=0.12)
-    low = Cut(profile=((0, 0), (1, 0.05)), lumps=0.07, cracks=0.10, round=0.03, dust=0.06, broken=0.05)
-    front = Cut(profile=((0, -0.10), (0.4, 0.0), (0.46, 0.06), (1, 0.10)), lumps=0.12, cracks=0.13, round=0.03, skirt=0.10, fine=0.024)
+    face = Cut(profile=((0, 0), (0.45, 0.04), (0.52, 0.12), (1, 0.17)), lumps=0.11, skirt=0.07, cracks=0.13, round=0.02, broken=0.09, lip=0.7)
+    tall = Cut(profile=((0, 0), (0.28, 0.05), (0.34, 0.17), (0.68, 0.23), (0.74, 0.36), (1, 0.42)), lumps=0.20, cracks=0.15, apart=0.8, skirt=0.10, round=0.03, fine=0.028, broken=0.12, lip=0.5)
+    low = Cut(profile=((0, 0), (1, 0.05)), lumps=0.07, cracks=0.10, round=0.03, dust=0.06, broken=0.05, lip=0.6)
+    front = Cut(profile=((0, -0.10), (0.4, 0.0), (0.46, 0.06), (1, 0.10)), lumps=0.12, cracks=0.13, round=0.03, skirt=0.10, fine=0.024, lip=0.4)
     cliff("back", [(-830, BACK), (2430, BACK)], lambda s: np.interp(s - 830, *zip(*SKYLINE)), P.RED, beds, Wall((80, 210), 74, 9, 5, face, 0.24), seed=3)
     cliff("second", [(-830, SECOND), (2430, SECOND)], lambda s: UPPER + 16 * np.sin(s / 310 + 1), P.RED, beds, Wall((170, 400), 110, 22, 20, tall, 0.28), foot=LEDGE - 8, seed=5)
     mesas(beds)

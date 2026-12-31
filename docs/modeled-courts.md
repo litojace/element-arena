@@ -64,8 +64,8 @@ the sun throws the same shadows as the fighters'.
 | --------- | -------------------------------------------------- | --------------- |
 | `-floor`  | the bare floor (the results' stage shows it alone) | 1.5             |
 | `-dress`  | what a match adds: hazards' ground, cover's shade  | 1.5             |
-| `-back`   | behind the back wall                               | 1.5             |
-| `-front`  | below the front edge                               | 1.5             |
+| `-back`   | behind the back wall                               | 2               |
+| `-front`  | below the front edge                               | 2               |
 | `-around` | the wide surround                                  | 0.5             |
 | `-cover`  | each piece of cover, with `-cover.json`            | 2               |
 

@@ -1,7 +1,7 @@
 """The canyon's cover: tall stacks of rock and low ones, no two alike. Each
 fills its solid footprint: its foot along the front edge, its top along the
 back one."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import courtkit  # noqa: F401
 import bpy
@@ -10,7 +10,7 @@ from kinds import THING
 from kit import Shape, hue
 
 from game_view import place
-from rock import Beds, Cut, block, rounded
+from rock import Beds, Cut, block, chipped, rounded
 
 from . import palette as P
 
@@ -29,21 +29,28 @@ def fallen(name, spots):
     return kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def _bed(name, x0, x1, y0, y1, foot, top, stone, beds, seed, hard):
-    """One bed of a stack: a slab with broken edges, a few shallow cracks down
-    its side; the hard ones keep their corners. All its marks are small beside
-    the slab, or they would fold into each other."""
-    worn = 0.015 if hard else 0.045
-    cut = Cut(profile=((0, worn), (0.22, worn * 0.15), (0.70, 0.0), (1, worn * 0.7)), lumps=0.026, beds=0.012, cracks=0.030,
-              apart=0.34, chips=0.012, dust=0.05 if foot == 0 else 0.0, round=0.012 if hard else 0.03, fine=0.009, broken=0.028 if hard else 0.0)
-    return block(name, rounded(x0, y0, x1, y1, 0.36 if hard else 0.52, uneven=0.10, seed=seed), top, stone, beds, cut, foot=foot, seed=seed)
+# The three kinds of bed: soft rock the wind has worn, the hard rock that caps
+# it, and a boulder. All marks are small beside a bed, or they would fold.
+SOFT, HARD, ROUND = "soft", "hard", "round"
+CUTS = {
+    SOFT: Cut(profile=((0, 0.05), (0.25, 0.008), (0.70, 0.0), (1, 0.035)), lumps=0.030, beds=0.016, cracks=0.032, apart=0.34, chips=0.012, round=0.03, fine=0.009, lip=0.25),
+    HARD: Cut(profile=((0, 0.045), (0.35, 0.012), (0.8, 0.0), (1, 0.0)), lumps=0.016, beds=0.010, cracks=0.030, apart=0.30, chips=0.014, dust=0, round=0.010, fine=0.009, lip=0.9, broken=0.028),
+    ROUND: Cut(profile=((0, 0.05), (0.18, 0.0), (0.55, 0.012), (0.80, 0.06), (1, 0.15)), lumps=0.035, beds=0.012, cracks=0.030, apart=0.45, chips=0.012, dust=0.05, round=0.05, fine=0.009, lip=0.35),
+}
+
+
+def _bed(name, x0, x1, y0, y1, foot, top, stone, beds, seed, kind):
+    """One bed of a stack, from `foot` to `top`."""
+    cut = CUTS[kind] if foot == 0 else replace(CUTS[kind], dust=0)
+    ring = chipped(x0, y0, x1, y1, 9, seed) if kind == HARD else rounded(x0, y0, x1, y1, 0.62, uneven=0.10, seed=seed)
+    return block(name, ring, top, stone, beds, cut, foot=foot, seed=seed)
 
 
 @dataclass(frozen=True)
 class Stack:
     """Beds lying on each other, over a part of the cover's width (0 to 1).
     Each bed: its top in drawn px, how far it draws in on each side, how far
-    it leans (px, toward the side the piece turns to), and if it is a hard one.
+    it leans (px, toward the side the piece turns to), and its kind.
     `back`: how far behind the front edge it stands; `deep`: how deep it is
     (px of ground), if not as deep as the footprint leaves for its height."""
     span: tuple
@@ -54,23 +61,22 @@ class Stack:
 
 # Each piece is a shape of its own. The foot of the first stack lies on the
 # front of the footprint and its top on the back of it.
-BALANCED = (Stack((0, 1), ((15, 0.5, 0, False), (20, 5, 0, True), (34, 7, 2, False), (39, 10, 2, True), (50, 13, 2, False), (68, 1, 0, True))),)
+BALANCED = (Stack((0, 1), ((17, 1, 0, SOFT), (27, 9, 0, SOFT), (31, 13, 1, HARD), (43, 17, 2, SOFT), (52, 21, 3, SOFT), (68, 1, 0, HARD))),)
 TWINS = (
-    Stack((0, 0.60), ((19, 0.5, 0, False), (25, 2, 0, True), (47, 4, 0, False), (53, 6, 0, True), (68, 0.5, 0, True))),
-    Stack((0.52, 1), ((12, 0, 0, False), (29, 2.5, 0, False), (34, 4.5, 0, True), (43, 5.5, 0, False), (55, 0.5, 0, True)), deep=36),
+    Stack((0, 0.64), ((16, 0.5, 0, SOFT), (30, 4, 0, SOFT), (34, 6, 0, HARD), (55, 9, 0, SOFT), (68, 1, 0, HARD))),
+    Stack((0.60, 1), ((12, 0, 0, SOFT), (25, 3, 0, SOFT), (36, 6, 0, SOFT), (45, 1, 0, HARD)), deep=30),
 )
 PAIR = (
-    Stack((0, 0.68), ((12, 0, 0, False), (17, 4, 0, True), (32, 0.5, 0, True)), back=1),
-    Stack((0.65, 1), ((8, 0, 0, False), (17, 1, 0, True)), deep=20),
+    Stack((0, 0.76), ((32, 0, 0, ROUND),), back=1),
+    Stack((0.70, 1), ((14, 0, 0, ROUND),), deep=17),
 )
-STEPS = (
-    Stack((0, 0.52), ((14, 0, 0, False), (20, 2.5, 0, False), (32, 0.5, 0, True)), back=1),
-    Stack((0.44, 0.80), ((11, 0, 0, False), (22, 1, 0, True)), deep=31),
-    Stack((0.74, 1), ((11, 0, 0, True),), deep=19),
+LEDGE = (
+    Stack((0.18, 1), ((12, 0, 0, SOFT), (20, 5, 0, SOFT), (32, 0.5, 0, HARD)), back=1),
+    Stack((0, 0.34), ((17, 0, 0, ROUND),), deep=18),
 )
 # What broke off and lies at the foot: how far along (0 to 1), how big in px.
-CHIPS = {BALANCED: ((0.88, 7), (0.72, 4)), TWINS: ((0.10, 5), (0.56, 6), (0.68, 3)), PAIR: ((0.60, 4),), STEPS: ((0.90, 3), (0.36, 4))}
-TALL, LOW = (BALANCED, TWINS), (PAIR, STEPS)
+CHIPS = {BALANCED: ((0.90, 6), (0.76, 3.5)), TWINS: ((0.08, 4), (0.58, 5)), PAIR: ((0.62, 3.5),), LEDGE: ((0.90, 3), (0.42, 4))}
+TALL, LOW = (BALANCED, TWINS), (PAIR, LEDGE)
 
 
 def piece(name, foot, shape, turned, stones, seed):
@@ -83,10 +89,10 @@ def piece(name, foot, shape, turned, stones, seed):
         x0, x1 = sorted(across(v) for v in s.span)
         first, low, top = front - s.back, 0.0, s.beds[-1][0]
         deep = s.deep or h - 1 - s.back - top
-        for k, (up, draw, lean, hard) in enumerate(s.beds):
+        for k, (up, draw, lean, kind) in enumerate(s.beds):
             lean = -lean if turned else lean
             out.append(_bed(f"{name}-{n}-{k}", x0 + draw + lean, x1 - draw + lean, first - deep + draw * 0.35, first - draw * 0.45,
-                            max(0.0, low - 2.5), up, *stones[hard], seed + 10 * n + k, hard))
+                            max(0.0, low - 2.5), up, *stones[kind], seed + 10 * n + k, kind))
             low = up
     return [*out, fallen(f"{name}-foot", [(across(share), front - 1, r) for share, r in CHIPS[shape]])]
 
@@ -102,7 +108,8 @@ def joined(parts):
 
 
 def cover(layout):
-    stones = {False: (P.SMALL, Beds(P.SMALL)), True: (P.CAP, Beds(P.CAP))}
+    soft, cap = Beds(P.SMALL), Beds(P.CAP)
+    stones = {SOFT: (P.SMALL, soft), ROUND: (P.SMALL, soft), HARD: (P.CAP, cap)}
     out, seen = [], {True: 0, False: 0}
     for i, o in enumerate(layout["cover"]):
         tall = o["h"] > 80

@@ -18,11 +18,12 @@ import sys
 import courtkit  # noqa: F401
 import numpy as np
 from noise import smooth
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
 # Picture px to a game px, and the WebP quality.
-SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(1.5, 84), front=(1.5, 82), around=(0.5, 80), cover=(2.0, 90))
+SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90))
+CRISP = ImageFilter.UnsharpMask(radius=1.0, percent=70, threshold=0)  # what making it smaller took
 APART = 4  # px between two pieces of cover in their picture
 
 
@@ -64,7 +65,7 @@ def main(work, out, court):
         path = os.path.join(out, f"{court}-{part}.webp")
         if part not in ("dress", "cover"):
             image = image.convert("RGB")
-        image.resize(size, Image.LANCZOS).save(path, quality=quality, method=6, alpha_quality=90)
+        image.resize(size, Image.LANCZOS).filter(CRISP).save(path, quality=quality, method=6, alpha_quality=90)
         total += os.path.getsize(path)
         print(f"{court}-{part}.webp  {size[0]}x{size[1]}  {os.path.getsize(path) / 1024:.0f} KB")
 
