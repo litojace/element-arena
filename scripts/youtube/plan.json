@@ -123,6 +123,24 @@
         "for": "scheduled",
         "question": "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày không?"
       }
+    },
+    {
+      "id": "42-version-1-2-reel",
+      "file": "42-version-1-2-reel.mp4",
+      "title": "Your friend is down. Now what? 🐾 TussleTails #shorts",
+      "description": "Version 1.2 is out, and winning together finally pays. Beat a raid or clear a Spire floor with a friend, and your first win together each day comes with bonus coins. Keep going for titles, the Besties frame and the High Five victory.\n\nAlso new: Orb Ball leveled up. Kick is here!\n\nFree on the App Store: search TussleTails\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #coopgames #indiegame #mobilegame",
+      "tags": ["TussleTails", "co-op games", "indie game", "mobile game"],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2027-01-02T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "approved": {
+        "words": "Đăng cả YouTube luôn",
+        "at": "2026-12-27T02:05:00-08:00",
+        "for": "scheduled",
+        "question": "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày không?"
+      }
     }
   ]
 }
