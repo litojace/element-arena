@@ -250,8 +250,19 @@ const lines: Lines<typeof hub> = {
   "hub.golden.name": "ゴールデンアワー",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "あと{time}",
-  "hub.golden.title":
-    "ゴールデンアワー:金〜日曜、太平洋時間の午後6〜9時。対人戦でコインと虚空のカケラが2倍!",
+  "hub.golden.when": "金〜日 太平洋時間 午後6〜9時",
+  "hub.golden.left": "開催中 · 残り{time}",
+  "hub.golden.starts": "あと{time}で開始",
+  "hub.golden.pays": "もらえるもの",
+  "hub.golden.pays.text":
+    "コイン{coins}倍、虚空のカケラ{shards}倍。カケラのボーナスは1日{cap}個まで。",
+  "hub.golden.counts": "対象のバトル",
+  "hub.golden.counts.text":
+    "リアルなプレイヤーとの対戦だけ。ボット戦は2倍にならないよ。",
+  "hub.golden.yours": "あなたの時間",
+  "hub.golden.cup": "カップを見る",
+  "hub.golden.cup.text":
+    "この対戦はポイントにもなるよ。勝ち{win}点、負け{loss}点。",
   "hub.streak": "{n}連勝",
   "hub.streak.bounty":
     "対人戦で{n}連勝。賞金首だよ:倒した人に{coins}コインと虚空のカケラ{shards}個!",

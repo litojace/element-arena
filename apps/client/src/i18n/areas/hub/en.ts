@@ -249,8 +249,19 @@ export const hub = {
   "hub.golden.name": "Golden Hour",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "in {time}",
-  "hub.golden.title":
-    "Golden Hour: Friday to Sunday, 6 to 9 PM Pacific. Matches against players pay twice the coins and Void Shards.",
+  "hub.golden.when": "Fri–Sun, 6–9 PM Pacific",
+  "hub.golden.left": "On now · {time} left",
+  "hub.golden.starts": "Starts in {time}",
+  "hub.golden.pays": "You get",
+  "hub.golden.pays.text":
+    "{coins}× coins and {shards}× Void Shards, with up to {cap} bonus shards a day.",
+  "hub.golden.counts": "What counts",
+  "hub.golden.counts.text":
+    "Matches against real players. Bots don't pay double.",
+  "hub.golden.yours": "On your clock",
+  "hub.golden.cup": "See the Cup",
+  "hub.golden.cup.text":
+    "These matches score too: {win} points for a win, {loss} for a loss.",
   "hub.streak": "Streak {n}",
   "hub.streak.bounty":
     "{n} wins in a row against players. Bounty on you: {coins} coins and {shards} Void Shards to whoever beats you.",

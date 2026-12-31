@@ -120,6 +120,10 @@ một giờ**: với ít người chơi, đây là cách để vào trận gặp
   tiếng trước khi bắt đầu ("Golden Hour / in 1:30", nền đen chữ vàng) và trong
   lúc diễn ra ("Golden Hour / 2× · 1:50", nền vàng). Trước đó nhãn nằm trên nút
   PLAY; chuyển đi ngày 31/12 vì đè lên thẻ Journey ở góc (`lobby/golden-tag.ts`).
+  Bấm vào mở bảng thông tin (`lobby/golden-info.ts`): còn bao lâu, được gì, trận
+  nào tính, giờ theo máy người chơi, Cúp Cuối Tuần (từ cấp 6) và nút CHƠI. Vệt
+  sáng và ngôi sao nhỏ chạy theo nhịp của nút PLAY (`glint.ts`), tắt khi giảm
+  chuyển động hoặc đồ hoạ Thấp.
   Mythic Hall ghi thêm số mảnh Giờ Vàng hôm nay.
 - **Thông báo đẩy khi Giờ Vàng bắt đầu.** Chủ game đồng ý ("Có") ngày 1/12.
   Game server kiểm tra mỗi phút; khi Giờ Vàng bắt đầu thì gửi một thông báo

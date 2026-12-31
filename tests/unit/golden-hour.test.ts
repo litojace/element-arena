@@ -4,10 +4,9 @@ import {
   goldenHour,
   goldenHourOn,
 } from "../../packages/shared/src/golden-hour";
-import {
-  goldenClock,
-  goldenWords,
-} from "../../apps/client/src/lobby/golden-tag";
+import { goldenClock } from "../../apps/client/src/lobby/golden-clock";
+import { goldenPreview } from "../../apps/client/src/lobby/golden-info";
+import { goldenWords } from "../../apps/client/src/lobby/golden-tag";
 
 // Golden Hour: Friday to Sunday, 6 to 9 PM Pacific (the database's
 // arena_golden_hour agrees: tests/integration/mythic-shards.test.ts).
@@ -46,6 +45,34 @@ describe("Golden Hour", () => {
       line: "2× · 1:50",
     });
     expect(at("2026-12-06T21:00:00-08:00")).toBeUndefined();
+  });
+
+  it("a tap tells what it pays, your own hours, and the Cup once it is yours", () => {
+    const at = (time: string, level: number, timeZone: string) =>
+      goldenPreview(Date.parse(time), {
+        level,
+        timeZone,
+        locale: "en",
+        play: () => {},
+        cup: () => {},
+      });
+    const facts = (p: ReturnType<typeof at>) =>
+      p!.facts.filter((f) => f.text).map((f) => f.text);
+    const on = "2026-12-04T19:10:00-08:00";
+    const home = at(on, 5, "America/Los_Angeles");
+    expect(home!.kind).toBe("On now · 1:50 left");
+    expect(facts(home)[0]).toContain("2× coins and 2× Void Shards");
+    expect(facts(home)[0]).toContain(`${GOLDEN_HOUR.shardsPerDay} bonus`);
+    // Below the Cup's level: neither its line nor its button; and no line
+    // for a clock that already reads Pacific time.
+    expect(facts(home)).toHaveLength(2);
+    expect(home!.second).toBeUndefined();
+    // Elsewhere, the whole evening from its start, also halfway through.
+    const paris = at(on, 6, "Europe/Paris");
+    expect(facts(paris)[2]).toMatch(/^Sat.* 3:00\s–\s6:00\sAM$/);
+    expect(facts(paris)[3]).toContain("3 points");
+    expect(paris!.second).toBeDefined();
+    expect(at("2026-12-08T12:00:00-08:00", 6, "UTC")).toBeUndefined();
   });
 
   it("counts down in hours and minutes, rounded up", () => {

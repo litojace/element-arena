@@ -31,7 +31,7 @@ import { elementIcon } from "./element-icons";
 import "./lobby.css";
 import { DUR, EASE_OUT, fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
-import { mountGoldenTag } from "./lobby/golden-tag";
+import { goldenTagMarkup, mountGoldenTag } from "./lobby/golden-tag";
 import { syncStoryCard } from "./story/intro/lobby-card";
 import type { StoryNow } from "./story/intro/story-now";
 import { avatarImage } from "./portraits";
@@ -276,6 +276,7 @@ export type LobbyAction =
   | "guide"
   | "spire"
   | "story"
+  | "golden"
   | "more-play";
 /** The corner's entrance (the star, the guide card), by keyframes name
  * (themes/poster/lobby.css). */
@@ -665,7 +666,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   <button type="button" class="lobby-star" data-lobby-action="journey" id="lobby-journey"></button>
 </aside>
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
-<p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
+${goldenTagMarkup()}
 <div class="lobby-play">
   <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span class="lobby-play-label"><b id="lobby-play-word">${t("hub.play")}</b><small class="lobby-play-sub" id="lobby-play-sub">${t("hub.play.sub")}</small></span></button><div class="lobby-play-status" id="lobby-play-status" role="status" hidden><b id="lobby-play-status-name"></b><small>${t("hub.play.picking")}</small></div>
 </div>`;
@@ -702,7 +703,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     layer.querySelector<T>(`#${id}`)!;
   // The pet you take along, beside your fighter (pets/lobby-pet.ts).
   const pet = mountLobbyPet($("lobby-fighter"));
-  const goldenEnd = mountGoldenTag($("lobby-golden"));
+  const goldenEnd = mountGoldenTag($("lobby-golden"), () =>
+    layer.classList.contains("is-covered"),
+  );
   let armTimer: ReturnType<typeof setTimeout> | undefined;
   /** Put away a seat's Kick. */
   const disarm = () => {

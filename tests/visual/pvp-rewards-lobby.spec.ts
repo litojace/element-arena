@@ -64,7 +64,9 @@ for (const size of SIZES)
         await expect(strip).toContainText(c.text);
         // Reads in full (no "…"), and covers nothing.
         expect(
-          await strip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+          await strip
+            .locator(".lobby-golden-words")
+            .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         ).toBe(true);
         const s = await box(page, "#lobby-golden");
         for (const other of [
@@ -132,6 +134,82 @@ for (const lang of Object.keys(MESSAGES) as Locale[])
         await snap(page, info, `golden-tag-${lang}-${c.name}-${width}`);
       }
     });
+
+/* A tap on the tag opens its window: words whole in every language, both
+ * buttons in sight, and gone with ✕. */
+for (const lang of Object.keys(MESSAGES) as Locale[])
+  for (const size of SIZES.filter(
+    (s) => s.width === 667 || (lang === "en" && s.width !== 844),
+  ))
+    test(`Golden Hour's window in ${lang} (${size.name})`, async ({
+      page,
+    }, info) => {
+      await page.addInitScript(
+        (l) => localStorage.setItem("ea-locale", l),
+        lang,
+      );
+      await open(page, CASES[0].at, size);
+      if (size.island) await setInsets(page, ISLAND);
+      await page.locator("#lobby-golden").click();
+      const window = page.locator('.item-preview[data-variant="golden"]');
+      await expect(window).toContainText("1:50");
+      await expect(window.locator("[data-ip-action]")).toHaveClass(
+        /is-primary/,
+      );
+      await settle(page);
+      await expectMarksWhole(page, `Golden Hour's window ${lang}`);
+      await snap(page, info, `golden-window-${lang}-${size.name}`);
+      // All of it in sight, without scrolling.
+      expect(
+        await window
+          .locator(".ip-body")
+          .evaluate((el) => el.scrollHeight - el.clientHeight),
+      ).toBeLessThanOrEqual(1);
+      const frame = (await window.boundingBox())!;
+      for (const name of ["[data-ip-second]", "[data-ip-action]"]) {
+        const b = (await window.locator(name).boundingBox())!;
+        expect(b.height).toBeGreaterThanOrEqual(44);
+        expect(b.y + b.height).toBeLessThanOrEqual(frame.y + frame.height);
+      }
+      await window.locator("[data-ip-close]").click();
+      await expect(window).toHaveCount(0);
+      await expect(page.locator("#lobby-golden")).toBeFocused();
+    });
+
+test("Golden Hour's window leads to PLAY and to the Cup's table", async ({
+  page,
+}) => {
+  await open(page, CASES[0].at, SIZES[0]);
+  await page.locator("#lobby-golden").click();
+  await page.locator("[data-ip-second]").click();
+  await expect(page.locator("[data-ranks-cup]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-ranks-cup]")).toHaveCount(0);
+  await page.locator("#lobby-golden").click();
+  await page.locator("[data-ip-action]").click();
+  await expect(page.locator(".play-modes")).toBeVisible();
+});
+
+test("a bar of light and a spark cross Golden Hour's tag, none with Reduce motion", async ({
+  page,
+}) => {
+  const seen = () =>
+    page
+      .waitForFunction(
+        () => document.querySelector("#lobby-golden.is-glinting"),
+        undefined,
+        { timeout: 12_000, polling: 50 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+  await open(page, CASES[0].at, SIZES[0]);
+  expect(await seen()).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(1_000);
+  expect(await seen()).toBe(false);
+});
 
 /*
  * Your win streak beside the rank (BOUNTY): from 2 wins in a row, in the

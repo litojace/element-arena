@@ -1,6 +1,7 @@
 /* Golden Hour's tag in the Lobby's top bar (lobby/golden-tag.ts), left of the
    coins (--hub-pills-x: scene-switch-place.ts). Gold words on ink while it
-   waits, a gold block while it's on; it leans as PLAY does. */
+   waits, a gold block while it's on; it leans as PLAY does. A button: a tap
+   opens Golden Hour's window (lobby/golden-info.ts). */
 :root[data-ui="poster"] .lobby-layer .lobby-golden {
   position: absolute;
   top: calc(var(--safe-top) + 10px);
@@ -12,6 +13,8 @@
   height: 36px;
   margin: 0;
   padding: 0 7px;
+  border: 0;
+  cursor: pointer;
   background: var(--ink);
   color: var(--gold);
   font: 400 calc(15px * var(--text-scale, 1)) / 1.15 var(--font-display);
@@ -19,7 +22,10 @@
   letter-spacing: 0.02em;
   white-space: nowrap;
   transform: skewX(-10deg);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  /* A gold rim while it waits: it reads as a button on any den. */
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    3px 3px 0 rgba(0, 0, 0, 0.45);
   /* It fades in, and turns gold, rather than popping (blinks fade). */
   animation: indicator-in 0.2s ease-out;
   transition:
@@ -32,6 +38,80 @@
 :root[data-ui="poster"] .lobby-layer .lobby-golden.is-on {
   background: var(--gold);
   color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-golden:active {
+  translate: 1px 2px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-golden:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+/* A finger's 44 px, up and down. */
+:root[data-ui="poster"] .lobby-layer .lobby-golden::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-golden-words {
+  /* Over the light that crosses the tag. */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+}
+/* A bar of light crosses it with PLAY's, and as it leaves, a spark shows at
+   the corner (glint.ts: one sweep about every 5 s; at rest nothing moves).
+   Only transform and opacity. */
+:root[data-ui="poster"] .lobby-layer .lobby-golden::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 16%;
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-golden.is-glinting::after {
+  animation: poster-glint 0.7s linear 1;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-golden-spark {
+  position: absolute;
+  top: -9px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-golden.is-glinting
+  .lobby-golden-spark {
+  animation: golden-spark 0.75s ease-in-out 1;
+}
+@keyframes golden-spark {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(30deg);
+  }
 }
 :root[data-ui="poster"] .lobby-layer .lobby-golden b {
   font-size: calc(10.5px * var(--text-scale, 1));
@@ -62,5 +142,32 @@
   }
   :root[data-ui="poster"] .lobby-layer .lobby-golden b {
     font-size: calc(12.5px * var(--text-scale, 1));
+  }
+}
+
+/* Its window (item-preview.ts, variant "golden"): the clock whole on its
+   stage, two buttons side by side of one height. */
+:root[data-ui="poster"] .item-preview .ip-art > .golden-dial {
+  width: 92%;
+  height: 92%;
+}
+:root[data-ui="poster"] .item-preview[data-variant="golden"] .ip-actions {
+  gap: 12px;
+}
+/* The words run the window's width: only its head stays clear of the ✕. */
+:root[data-ui="poster"] .ui-modal.item-preview[data-variant="golden"] {
+  width: min(700px, 100%);
+}
+:root[data-ui="poster"] .item-preview[data-variant="golden"] .ip-body {
+  padding-right: 20px;
+}
+:root[data-ui="poster"]
+  .item-preview[data-variant="golden"]
+  :is(.ip-kicker, .ip-name) {
+  padding-right: 44px;
+}
+@media (max-height: 430px) {
+  :root[data-ui="poster"] .ui-modal.item-preview[data-variant="golden"] {
+    --ip-art: 188px;
   }
 }

@@ -250,8 +250,19 @@ const lines: Lines<typeof hub> = {
   "hub.golden.name": "골든 아워",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "{time} 뒤",
-  "hub.golden.title":
-    "골든 아워: 금~일요일, 태평양 시간 오후 6~9시. 플레이어와의 매치에서 코인과 공허의 조각이 두 배예요.",
+  "hub.golden.when": "금~일 태평양 시간 오후 6~9시",
+  "hub.golden.left": "진행 중 · {time} 남음",
+  "hub.golden.starts": "{time} 뒤 시작",
+  "hub.golden.pays": "받는 것",
+  "hub.golden.pays.text":
+    "코인 {coins}배, 공허의 조각 {shards}배. 보너스 조각은 하루 최대 {cap}개예요.",
+  "hub.golden.counts": "인정되는 매치",
+  "hub.golden.counts.text":
+    "진짜 플레이어와의 매치만요. 봇전은 두 배가 아니에요.",
+  "hub.golden.yours": "내 시간으로",
+  "hub.golden.cup": "컵 보기",
+  "hub.golden.cup.text":
+    "이 매치는 점수도 쌓여요. 이기면 {win}점, 지면 {loss}점.",
   "hub.streak": "{n}연승",
   "hub.streak.bounty":
     "플레이어 상대로 {n}연승. 현상금이 걸렸어요: 나를 이기면 코인 {coins}개와 공허의 조각 {shards}개!",

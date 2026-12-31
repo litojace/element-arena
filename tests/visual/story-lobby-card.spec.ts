@@ -269,7 +269,7 @@ test.describe("a phone", () => {
   });
 
   // A dark den and a bright one: the poster keeps its own ink edge.
-  for (const den of ["club", "beach"])
+  for (const den of ["space", "beach"])
     test(`in the ${den} den`, async ({ page }, info) => {
       await page.addInitScript((den) => {
         (window as any).__dens = { den, owned: [den] };
