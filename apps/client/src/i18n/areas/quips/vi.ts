@@ -67,7 +67,7 @@ const lines: Lines<typeof quips> = {
   "quips.cindrake.warm": "Ở đây nóng ghê ha? À. Tại mình đó.",
   "quips.cindrake.crest": "Mào Lửa Bùng! Tóc mình là lửa thật đó.",
   "quips.cindrake.hot": "Á, nóng! Khoan. Lại là mình nữa.",
-  "quips.cindrake.dare": "Đớp Tàn Lửa! Lại gần? Nhớ chống nắng nha.",
+  "quips.cindrake.dare": "Vuốt Tàn Lửa! Lại gần? Nhớ chống nắng nha.",
   "quips.cindrake.magmaBomb": "Nhảy Dung Nham! Đáp đâu là cháy đó.",
   "quips.cindrake.marshmallow": "Nướng kẹo dẻo không? Mình làm lửa trại cho.",
   "quips.cindrake.burnHp": "Nứt Nhiệt! Giờ ôm mình thử coi.",
