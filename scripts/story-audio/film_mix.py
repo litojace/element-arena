@@ -26,8 +26,9 @@ RATE = 48000
 PHONE = butter(2, [300, 9000], "bandpass", fs=RATE, output="sos")
 BAR = 60 / BPM * BEATS
 #: Loudest 50 ms of each kind of sound as it leaves the game, phone range, dB
-#: (docs/story-audio/direction.md, "The mix"); a place's and the music's median.
-LEVEL = dict(plot=-34, note=-30, hit=-29, effect=-36, place=-42, calm=-39, trouble=-41)
+#: (docs/story-audio/direction.md, "The mix"); a place's median, and the music's
+#: average power, which for a plucked tune says more than its median.
+LEVEL = dict(plot=-34, note=-30, hit=-29, effect=-36, place=-42, calm=-40, trouble=-42)
 #: What each does to the music and the place: dB down, seconds ahead, back.
 DUCK = dict(plot=(24, 0.2, 1.5), note=(24, 0.2, 1.5), hit=(8, 0.05, 1.0), effect=(4, 0.06, 0.5))
 #: The fight between the two comics is left out: black this long (s).
@@ -48,6 +49,10 @@ def steps(x):
     y = sosfilt(PHONE, x.mean(1) if x.ndim > 1 else x)
     n = len(y) // 2400
     return db(np.sqrt((y[: n * 2400].reshape(n, 2400) ** 2).mean(1)))
+
+
+def average(x):
+    return float(db(np.sqrt((10 ** (steps(x) / 10)).mean())))
 
 
 def sound(name):
@@ -91,10 +96,10 @@ def direction(opens, stops, total, music):
     songs, places = [], []  # (what, from, until, bar, bar line)
     for (comic, page), at in opens.items():
         plan = PAGES[comic][page]
-        if "place_ends" in plan and places:
-            places[-1][2] = at + plan["place_ends"] / 1000
         if "place" in plan:
             places.append([plan["place"], at, None])
+        if "place_ends" in plan:
+            places[-1][2] = at + plan["place_ends"] / 1000
         if "music" in plan:
             name, after, bar = plan["music"]
             start = at + after / 1000
@@ -139,7 +144,7 @@ def direction(opens, stops, total, music):
 
 def facts(x, log=()):
     level = steps(x)
-    return dict(phone_median=round(float(np.median(level)), 1), phone_loudest=round(float(level.max()), 1),
+    return dict(phone_average=round(average(x), 1), phone_median=round(float(np.median(level)), 1), phone_loudest=round(float(level.max()), 1),
                 peak=round(float(db(np.abs(x).max())), 1), log=log)
 
 
@@ -163,8 +168,7 @@ def main(film, songs, out):
     for name in ("calm", "trouble"):
         x, _ = soundfile.read(songs / f"chapter-1-{name}.wav")
         assert abs(len(x) / RATE - BARS * BAR) < 0.01
-        loud = steps(x)
-        music[name] = x * 10 ** ((LEVEL[name] - np.median(loud)) / 20)
+        music[name] = x * 10 ** ((LEVEL[name] - average(x)) / 20)
 
     a = Mix(total)
     for c in cut:

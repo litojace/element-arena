@@ -20,12 +20,13 @@ BPM, BEATS, BARS = 84, 3, 32
 
 #: What each chord's arpeggio plays: its bass, then up.
 CHORDS = {
-    "C": "C3 G3 E4 C4", "G": "G2 D3 B3 G3", "Am": "A2 E3 C4 A3", "F": "F2 C3 A3 F3",
+    "C": "C3 G3 E4 C4", "G": "G2 D3 B3 D4", "Am": "A2 E3 C4 A3", "F": "F2 C3 A3 C4",
     "C/E": "E3 G3 C4 G3", "Em": "E3 B3 G4 E4", "Dm": "D3 A3 F4 D4", "G/B": "B2 G3 D4 G3",
+    "F/A": "A2 C3 F3 A3",
 }
 #: The tune's harmony, then eight bars that answer it, twice.
-CALM = ("C G/B Am F C/E F G G  Am Em F C/E Dm Am F G "
-        "C G/B Am F C/E F G G  Am F C/E G Am F Dm G").split()
+CALM = ("C G/B Am F C/E F/A G G  Am Em F C/E Dm Am F G "
+        "C G/B Am F C/E F/A G G  Am F C/E G Am F Dm G").split()
 #: The tune: (bar, [(note, beats)]). Its second time it steps between.
 TUNE = [("C5", 2), ("E5", 1)], [("D5", 2), ("C5", 1)], [("E5", 2), ("G5", 1)], [("F5", 2), ("E5", 1)], \
        [("G5", 2), ("E5", 1)], [("A5", 2), ("G5", 1)], [("B5", 3)]
@@ -35,11 +36,11 @@ AGAIN = [("C5", 1.5), ("D5", .5), ("E5", 1)], [("D5", 1.5), ("B4", .5), ("C5", 1
 
 
 def calm():
-    guitar = Part(GUITAR, -7, pan=-0.25, seed=2)
-    lead = Part(GUITAR, 3, pan=0.1, seed=3)
-    thumb = Part(KALIMBA, 0, pan=0.25, seed=4)
-    pluck = Part(PIZZICATO, -5, pan=-0.05, seed=5)
-    strings = Part(STRINGS, -4, pan=0, loose=0.02, seed=6)
+    guitar = Part(GUITAR, -4, pan=-0.25, seed=2)
+    lead = Part(GUITAR, -1, pan=0.1, seed=3)
+    thumb = Part(KALIMBA, -3, pan=0.25, seed=4)
+    pluck = Part(PIZZICATO, -3, pan=-0.05, seed=5)
+    strings = Part(STRINGS, -5, pan=0, loose=0.02, seed=6)
     for bar, chord in enumerate(CALM):
         low, mid, top, back = CHORDS[chord].split()
         rests = bar % 8 == 7
@@ -62,7 +63,7 @@ def calm():
             at = 0
             for name, beats in notes:
                 # (A guitar's high strings die away sooner: they climb.)
-                climb = (pitch(name) - pitch("C5")) * 2
+                climb = (pitch(name) - pitch("C5")) * 2.8
                 lead.play(first + i, at, name, beats + 0.3, (84 if at == 0 else 70) + climb)
                 thumb.play(first + i, at, name, beats, (74 if at == 0 else 60) + climb)
                 at += beats
@@ -73,7 +74,7 @@ def calm():
                            (24, 0, "E5 - G5"), (25, 0, "F5 - E5"), (28, 1, "E5 D5 C5"), (30, 0, "D5 E5 F5")):
         for i, name in enumerate(names.split()):
             if name != "-":
-                thumb.play(bar, at + i * (0.5 if at else 1), name, 1.5, 66)
+                thumb.play(bar, at + i * (0.5 if at else 1), name, 1.5, 84)
     return [guitar, lead, thumb, pluck, strings]
 
 

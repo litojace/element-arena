@@ -3,7 +3,7 @@ what each page's music does, its place if it has one, and its one sound.
 Times are ms into the page, as in the comic's own files; pitches are semitones
 that bring a recording to the Keepers' C major.
 """
-HUM = -1.27  # A flat 3 +27 cents down to G3: under every chapter, leaning home.
+HUM = -1.62  # A flat 3 +27 cents to 35 under G3: flat as the script asks, until the finale.
 SOUR = 3.39  # 209 Hz up to 254: 50 cents under DO, on purpose now.
 
 PAGES = {
