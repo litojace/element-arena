@@ -201,12 +201,13 @@ def big_transformer(seed):
     return s.mesh()
 
 
-def signal_post(seed):
+def signal_post(seed, lamps=(None, P.EAST)):
+    """`lamps`: the top one's color and the lower one's; None is dark."""
     s = Shape("signalPost", seed)
     s.use(P.iron()).tube([(-0.04, 0, -0.03), (-0.04, 0, 1.12)], 0.032, 12)
     s.box((-0.04, 0, 0.02), (0.16, 0.16, 0.06), 0.012)
     s.use(P.plain("#3c4264")).slab([(-0.04 + 0.105 * math.cos(a), (1.40 if math.sin(a) >= 0 else 1.18) + 0.105 * math.sin(a)) for a in [k * TAU / 28 for k in range(28)]], -0.075, 0.05)
-    for z, col in ((1.39, None), (1.20, P.EAST)):
+    for z, col in zip((1.39, 1.20), lamps):
         s.use(P.lit(col, 1.25) if col else P.dark_glass()).ball((-0.04, -0.078, z), 0.060, (1, 0.35, 1), 3)
         s.use(P.iron()).tube([(-0.04 + 0.075 * math.cos(a), -0.13, z + 0.075 * math.sin(a)) for a in [k * math.pi / 12 for k in range(13)]], 0.013, 6)
     for x in (0.06, 0.16):

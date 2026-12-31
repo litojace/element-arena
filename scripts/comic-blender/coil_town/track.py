@@ -11,8 +11,9 @@ from kit import Shape, hue
 STONES = ("#6c6d86", "#7f8096", "#565770")
 
 
-def lay(x0, x1, y, k=1.0, seed=2):
-    """Along the picture, its middle at `y`; `k`: 1 for a tram 2.3 long."""
+def lay(x0, x1, y, k=1.0, seed=2, at=(0, 0, 0), turn=0.0):
+    """Along the picture, its middle at `y`; `k`: 1 for a tram 2.3 long.
+    `at`, `turn`: then moved there and turned, for one that runs away from us."""
     r = np.random.default_rng(seed)
     s = Shape("track", seed)
     x = x0
@@ -22,11 +23,18 @@ def lay(x0, x1, y, k=1.0, seed=2):
     for dy in (-0.20, 0.20):
         s.use(P.steel(1)).box(((x0 + x1) / 2, y + dy * k, 0.080 * k), (x1 - x0, 0.030 * k, 0.050 * k), 0.006 * k)
         s.use(P.steel(2)).box(((x0 + x1) / 2, y + dy * k, 0.055 * k), (x1 - x0, 0.060 * k, 0.014 * k), 0.003 * k)
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    kit.stand(s.mesh(), at, 1.0, turn, THING)
     b = Shape("ballast", seed)
     for _ in range(int((x1 - x0) / k * 110)):
         b.use(hue(STONES[int(r.integers(3))], worn=0.2, vary=0)).ball((float(r.uniform(x0, x1)), y + float(np.clip(r.normal(0, 0.24), -0.44, 0.44)) * k, 0.0), float(r.uniform(0.018, 0.038)) * k, (1, 1, 0.7), 1, 0.4)
-    kit.stand(b.mesh(), (0, 0, 0), index=LITTLE)
+    kit.stand(b.mesh(), at, 1.0, turn, LITTLE)
+
+
+def across(camera, far, near, k, seed):
+    """From one place in the picture to another, each (across, row)."""
+    a, b = ((*camera.spot(unit, camera.away_at(row)),) for unit, row in (near, far))
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    lay(0.0, float(np.hypot(dx, dy)), 0.0, k, seed, (*a, 0), float(np.arctan2(dy, dx)))
 
 
 def pole(s, x, y, tall, reach, thick=0.03):
