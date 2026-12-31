@@ -59,3 +59,8 @@ NIGHT = Hour(
     near=_NEAR, far=_FAR, fill=("#6f7cc8", 0.30), sun=((-0.45, 0.35, -0.82), 0.60, "#c0ccff", 0.05), lit=True)
 # From the Atrium's terrace, over the lit roof: starlight, no moon in sight.
 TERRACE = replace(NIGHT, sky=replace(NIGHT.sky, bottom=HORIZON, glow="#38447e", glow_at=(1800, 470, 700), stars=420), fill=("#5c70c8", 0.24), sun=((0.80, 0.32, -0.50), 0.70, "#c4d0ff", 0.05))
+# Under the Shade's vines: the Glare stays outside, and that evening hardly counts.
+SHADE = replace(GLARE, near=replace(GLARE.near, most=0.12, lift="#05080c", warm="#f2f6f4", sun=(0.05, 0.05, 0.01), shade=(0.0, 0.02, 0.06), bloom=0.3),
+                fill=("#b4c6dc", 0.62), sun=((-0.42, -0.78, -0.46), 1.5, "#fff0c4", 0.10))
+SHADE_DUSK = replace(AFTERGLOW, sky=replace(AFTERGLOW.sky, colours=("#1a2150", "#2c2f66", "#4e4180", "#86588e", "#c77a86", "#d99184"), glow_at=(1500, 520, 380), glow="#e09a8c"),
+                     near=replace(NIGHT.near, most=0.12), fill=("#7f7cc8", 0.30), sun=((-0.3, -0.85, -0.42), 0.35, "#f0a0a0", 0.2), lit=True)
