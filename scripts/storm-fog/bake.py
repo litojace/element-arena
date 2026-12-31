@@ -19,8 +19,9 @@ BOUNDS = dict(x=(-1.12, 1.22), y=(-0.80, 0.36), z=(-0.34, 0.46))
 SUN = (0.55, 1.0, -0.95)  # the way it shines: from the upper left, over our shoulder
 # A storm's violet gray, from its deepest shade to its lit crown.
 TONES = (0x0E0C20, 0x1B1833, 0x312C50, 0x524C78, 0x7F7AA6, 0xB3AED2)
-# Lightning through fog: violet where that is thick, then nearly white.
-FLASH = (0x7A5FD0, 0xB79BF5, 0xE9DCF6, 0xFFF6D2)
+# Lightning through fog: violet where that is thick, then nearly white. No
+# yellow: thinned over violet that turns a muddy gray.
+FLASH = (0x7A5FD0, 0xB08CF8, 0xDECBFF, 0xFFFAF4)
 ROOT = 0.36    # how far from its middle a bolt leaves it
 EDGE = 0.055   # how wide a puff's soft edge is
 

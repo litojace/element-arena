@@ -38,10 +38,17 @@ export function thundercloud(
   if (alpha <= 0.01 || heap <= 0) return;
   const gone = smoothstep(0, 1, apart),
     show = alpha * smoothstep(0, 0.45, heap) * (1 - gone),
-    // It swells as it gathers, and spreads and lifts as it thins.
-    size = wide * (0.6 + 0.4 * heap),
-    across = size * (1 + 0.22 * gone) * (1 + Math.sin(time / 950) * 0.014),
-    high = size * (1 - 0.12 * gone) * (1 + Math.sin(time / 760) * 0.022),
+    // It heaps up as it gathers, and spreads and lifts as it thins.
+    across =
+      wide *
+      (0.6 + 0.4 * heap) *
+      (1 + 0.22 * gone) *
+      (1 + Math.sin(time / 950) * 0.014),
+    high =
+      wide *
+      (0.3 + 0.7 * heap) *
+      (1 - 0.12 * gone) *
+      (1 + Math.sin(time / 760) * 0.022),
     lean = Math.sin(time / 1100) * 0.012;
   const put = (name: string, strong: number) => {
     const { wideAt1, highAt1, ...picture } = fogPicture(name);
@@ -60,7 +67,7 @@ export function thundercloud(
   // Its light moves over from one side to the other with its root. A little
   // charge hardly shows, so its belly is dark until lightning is near.
   const right = Math.min(1, Math.max(0, 0.5 + root / ROOT / 2)),
-    lit = charge ** 1.6;
+    lit = charge ** 1.2;
   put("left", lit * Math.sqrt(1 - right));
   put("right", lit * Math.sqrt(right));
 }
