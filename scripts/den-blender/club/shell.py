@@ -85,7 +85,9 @@ def ceiling():
 
 
 def planks():
-    tones = [hue(c, second=d, wood="y", worn=0.16, vary=0, mottle=0.12, bump=0.25, rough=0.62) for c, d in (("#c79a6c", "#a87b55"), ("#c0915f", "#a0714b"), ("#cea376", "#b0835a"), ("#ba8a5c", "#996c48"))]
+    """Less orange than the other wood (owner, 31 Dec: "Clubhouse B"), so the
+    party and the rug stand out."""
+    tones = [hue(c, second=d, wood="y", worn=0.16, vary=0, mottle=0.12, bump=0.25, rough=0.62) for c, d in (("#b89a7b", "#9a7c62"), ("#b0916f", "#927258"), ("#bfa385", "#a18368"), ("#aa8a6b", "#8b6d54"))]
     plank_floor(tones, hue("#5b3824", worn=0, vary=0))
 
 
