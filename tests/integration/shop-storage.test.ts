@@ -241,6 +241,9 @@ it("gives a collection's frame free once every champion skin in it is owned", as
     `reset role;insert into public.arena_owned_items(player_id, item_id) select '${player}', id from public.arena_shop_items where kind = 'champion' and collection = 'winter' and id <> 'terradon-snowball' on conflict do nothing;update public.arena_wallets set balance = 5000 where player_id = '${player}'`,
   );
   expect((await economy()).owned).not.toContain("winter-frame");
+  // (1,500, or a fifth off on the days it is the deal.)
+  const { deal } = (await economy()).picks;
+  const paid = deal === "terradon-snowball" ? 1200 : 1500;
   await login();
   const after = (
     await db.query<{ e: any }>(
@@ -248,7 +251,7 @@ it("gives a collection's frame free once every champion skin in it is owned", as
     )
   ).rows[0].e;
   expect(after.owned).toContain("winter-frame");
-  expect(after.balance).toBe(5000 - 1500);
+  expect(after.balance).toBe(5000 - paid);
   // Owning the frame takes it off the set's price.
   await db.exec("reset role");
   const price = (

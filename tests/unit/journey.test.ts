@@ -206,7 +206,8 @@ it("shows the Daily Spark and a 30-tier season when the server sends them", () =
   expect(season).toContain("100 / 1,200 XP to tier 6");
   expect(season).toContain("380 XP");
   expect(season).toContain("left today at ×2");
-  expect(season).toMatch(/Ends in \d+ d \d+ h/);
+  // (The season is this month's, whatever the day: on its last, hours.)
+  expect(season).toMatch(/Ends in (\d+ d \d+ h|\d+ h \d+ min|\d+ min)/);
   expect(season).toMatch(/Resets in (\d+ d \d+ h|\d+ h \d+ min|\d+ min)/);
   const levels = journeyHtml("levels", e);
   expect(levels).toContain("100 coins from level 50 to 100");
