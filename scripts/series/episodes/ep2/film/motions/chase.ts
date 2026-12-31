@@ -30,7 +30,13 @@ import {
 import type { Place } from "../../kitchen/lens";
 import { drawNutTrail } from "../../kitchen/nut-trail";
 import { theShot } from "../../plan/timed";
-import { lobbedNut, NUT_FLIES, nutOverThem, PUSHED } from "../../shots/pushed";
+import {
+  lobbedNut,
+  NUT_FLIES,
+  NUT_GOES_OFF,
+  nutOverThem,
+  PUSHED,
+} from "../../shots/pushed";
 import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
 import { pushedThings } from "../../shots/over-flour";
@@ -612,13 +618,22 @@ const overThemAll: Motion = {
       ...{ mood: "worried", afraid: true, gaze },
     })),
   },
-  scene: ({ t }, _, ready) => ({
-    things: [
-      ready.box(9, onBench(PUSHED[33])),
-      ...pushedThings(ready, PUSHED[33]),
-      ready.burningNut(...lobbedNut(t)),
-    ],
-  }),
+  scene({ t }, _, ready) {
+    const [at, burns] = lobbedNut(t);
+    return {
+      things: [
+        ready.box(9, onBench(PUSHED[33])),
+        ...pushedThings(ready, PUSHED[33]),
+        // (It passes over Voltkit into the oven: its glow is behind those ears
+        //  all the way, not before them and then all at once behind.)
+        {
+          ...ready.burningNut(at, { ...burns, only: "glow" }),
+          at: NUT_GOES_OFF,
+        },
+        ready.burningNut(at, { ...burns, only: "fire" }),
+      ],
+    };
+  },
   over: (c, t, _, { lens }) =>
     drawNutTrail(c, lens, t, {
       at: (then) => nutOverThem(then / NUT_FLIES),

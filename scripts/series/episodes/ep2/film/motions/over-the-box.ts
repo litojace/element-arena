@@ -29,7 +29,7 @@ const WINDS_UP = { lets: -0.62, skips: -0.5, over: 0.2, back: 0.27, hop: 0.03 },
   GRABS = { off: 0.36, has: 0.5, round: 0.76 } as const,
   /** It lands clear of the box, runs up to it, and the box goes with it from
    *  where its paws reach it: so far from its middle, in units. */
-  BOLTS = { from: 2.6, to: 1.52, end: 1.6 } as const,
+  BOLTS = { from: 2.6, to: 1.48, end: 1.6 } as const,
   PUSHES_FROM = 0.5,
   /** The picture goes a little to the left with its skip back: all of its tail
    *  and its spoon stay in it. */

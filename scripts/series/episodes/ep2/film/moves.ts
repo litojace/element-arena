@@ -100,7 +100,7 @@ interface Walk {
   /** How tall it is there: 1 in the kitchen. */
   tall?: number;
   /** Its feet go less far out, in rig units, where something is just ahead. */
-  shorter?: { reach: number };
+  shorter?: { reach: number; keepsBehind: boolean };
   /** Its arms swing; or a scene has them. */
   swings?: number;
 }
@@ -115,8 +115,9 @@ const PACES = {
   /** Short quick steps after what is just ahead, each foot set down. */
   scurry: { step: 14, reach: 6.6, rises: 1.6, lifts: 4, leans: -9 },
 } as const;
-/** Behind a box it pushes at a run: each step ends short of it. */
-export const BEHIND_THE_BOX = { reach: 4.7 } as const;
+/** Behind a box it pushes at a run: each step ends short of it, and no foot
+ *  swings out over it before that. */
+export const BEHIND_THE_BOX = { reach: 3.9, keepsBehind: true } as const;
 /** One on its way at `t`: where along, and what its body does. */
 export function walks(id: Armed, walk: Walk, t: number) {
   const { from, to, start, end, facing, pace = "walk", tall = 1 } = walk,

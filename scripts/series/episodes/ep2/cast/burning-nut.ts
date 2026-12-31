@@ -102,6 +102,9 @@ export interface Burning {
   rolls?: number;
   /** The paw under it, before the flame. */
   heldBy?: HeldBy;
+  /** Only the light in the air round it, or all but that: where somebody stands
+   *  between the two. */
+  only?: "glow" | "fire";
 }
 /** Light that is added to what is there. */
 function shine(
@@ -186,27 +189,36 @@ export async function paintBurningNut() {
   /** `aside`: its place in the picture, in cm from `at`, up and to the right. */
   return (at: Place, burns: Burning, aside = { x: 0, up: 0 }): InRoom => ({
     ...{ at, shadow: [0, 0] },
-    throws: shadowOf(at, burns),
-    lights: [
-      {
-        at: { ...at, up: at.up + aside.up / CM },
-        ...{ ...LIGHT, color: [...LIGHT.color] },
-        power: LIGHT.power * (burns.caught ?? 1) * breathes(burns.t),
-      },
-    ],
+    throws: burns.only === "glow" ? undefined : shadowOf(at, burns),
+    lights:
+      burns.only === "glow"
+        ? []
+        : [
+            {
+              at: { ...at, up: at.up + aside.up / CM },
+              ...{ ...LIGHT, color: [...LIGHT.color] },
+              power: LIGHT.power * (burns.caught ?? 1) * breathes(burns.t),
+            },
+          ],
     surfaces: (lens) => {
       const square = {
           ...{ x: aside.x - WIDE / 2, y: -aside.up - WIDE / 2 },
           ...{ w: WIDE, h: WIDE },
         },
-        nut = { canvas: paint(burns, backAt(lens, at, burns)), ...square },
+        glow = () => ({
+          art: { canvas: paintHalo(burns), ...square },
+          ...{ own: 0.95, much: 1 },
+        });
+      if (burns.only === "glow")
+        return [{ ...standing(lens, glow().art, at), own: glow().own }];
+      const nut = { canvas: paint(burns, backAt(lens, at, burns)), ...square },
         trail = (nearer?: number) =>
           burns.flies
             ? trailArt(lens, at, { ...burns.flies, t: burns.t, nearer })
             : [];
       // (What comes toward us from it lies over it, and it glows through.)
       return [
-        { art: { canvas: paintHalo(burns), ...square }, own: 0.95, much: 1 },
+        ...(burns.only === "fire" ? [] : [glow()]),
         ...trail().map((art) => ({ art, own: 0.97, much: 1 })),
         { art: nut, own: 0.95, much: 1 },
         ...trail(OVER_IT.nearer).map((art) => ({
