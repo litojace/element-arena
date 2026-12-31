@@ -863,3 +863,9 @@ Sound not listened to.
 - **Must (new, ours):** 8.70 to 8.77: Pyranda's throwing paw is a loose piece in the fire. Its end fades out in the white of the flame and no arm joins it to the body; clearest at 8.77. At 8.83 the whole arm is there. Draw the arm to the shoulder, before the flame or seen through it.
 - **Could:** 7.73 to 8.67: the paw's end fades into the fire too, but it lies where the arm would be, so it reads.
 - Scene 4's yes stands; the LEAD gave theirs too.
+
+### Scene 6, two strips before the new take (`3317d8222`): no must
+
+- **The throw, eleven pictures:** one flame of one size from the paw into the flight, no blob; the arm runs to the shoulder.
+- **The falling box, six pictures:** its shadow is a soft oval now.
+- **To look at in the clip:** in the strip's pictures 5 to 7 the flame's upper edge fades out over the body. It must not flicker in motion. The yes waits for the clip.
