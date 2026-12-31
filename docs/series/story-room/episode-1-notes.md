@@ -240,3 +240,11 @@ Every picture 101.77–102.37 and 104.67–105.27, body and head enlarged. ![](p
   side of the mouth, not there before or after. Nothing blinks.
 - **Could:** the near arm at 104.87 (a little at 102.10): its two lines start in the middle of the chest, so the paw
   floats for one picture.
+
+### Pyranda's tail tip, redrawn (Dec 31, `ep1-tail-draft.mp4` and `ep1-tail-tip.png`, `b19406234`): yes
+
+The fall picture by picture, 151.10–151.87; the tail at rest enlarged at eight moments, 152.0–155.5; the rest of the
+clip at a glance. The corner is gone: the lower line runs into the flame's round foot without a nib or a gap, in every
+one of them. The fall keeps its shape and its speed; the flame shrinks as the tail sinks and does not jump. The tail lies
+on the ground with its shadow. No must, no could. The stump now stands clear of the hip from 146.4 on; its two earlier
+shots (142.0–146.4) are not in this clip.
