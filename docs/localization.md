@@ -320,7 +320,7 @@ it in lines before and after.
 
 A bubble holds about 80 letters (a Chinese, Japanese or Korean one counts
 two). A new line is as short as the old one or shorter: the champions never
-shrink to make room for words (`tests/unit/story-lines.test.ts`).
+shrink to make room for words (`tests/unit/story-chapter-words.test.ts`).
 
 ## Glossary
 
