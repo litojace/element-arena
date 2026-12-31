@@ -48,6 +48,10 @@ Every shot, from the stills on:
     behind something solid that really lies between. It lists the hidden ones.
     Then ask of each: could that body be there? A head under the table's edge
     has no shoulder over it.
+  - `check-layers.mts`: a limb never goes from behind a thing to before it, or
+    back, while anybody sees it (owner, 30 Dec: a paw came over the table in one
+    picture). Let it change behind something solid, then slide out
+    (`comesFrom` of an `ArmPose`).
   - The table of bodies ([episodes/ep1/bodies.md](episodes/ep1/bodies.md)):
     for every shot one full-size still, and for every figure in it where the
     head, neck, shoulders, torso, hip, arms, legs and tail are: seen, or hidden
@@ -119,7 +123,7 @@ Every shot, from the stills on:
 - **Captions** are clear of faces and can be read twice. Music ends on its
   last note.
 - **The scripts** are green on the final film: `check-faces.mts`,
-  `check-arms.mts`, `check-roots.mts`, `check-seats.mts`, `check-paws.mts`, `check-cut-ends.mts`,
+  `check-arms.mts`, `check-roots.mts`, `check-layers.mts`, `check-seats.mts`, `check-paws.mts`, `check-cut-ends.mts`,
   `check-voices.mts`, `check-tunes.mts`, and no jump between
   frames but the cuts.
 
@@ -237,6 +241,7 @@ npx tsx scripts/series/check-lights.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
+npx tsx scripts/series/check-layers.mts
 npx tsx scripts/series/check-build.mts
 npx tsx scripts/series/check-steps.mts
 npx tsx scripts/series/check-stretches.mts
@@ -1049,7 +1054,11 @@ Push each finished part at once. Shot numbers are those of
   change `RECORDED`, render the sound, run `check-nature.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
-- **Next** (30 December, 6:40 PM PT): the full film is made
-  (`renders/ep1-final.md`), with the one-size chestnut. The coordinator looks at
-  it, then the owner; after the owner's yes the coordinator moves
-  `claude/series-ep1-final` to it. Nothing else is open or running.
+- **Next** (30 December, 9 PM PT): the owner did not approve the nut clip: at
+  0:19.5 the paw came over the table from one picture to the next. Mended: it
+  slides out from behind the bag (`pyrandasArm`, `comesFrom`), and
+  `renders/ep1-nut-slide-proof.mp4` shows 19.0–20.5 s. The council, the
+  coordinator, then the owner look at that. After the coordinator's yes: film
+  pictures 573–600 once more, splice them into the film of `ep1-final.md`,
+  check that all the others are the same, encode with the same sound, and give
+  its new SHA-256 there. The approved film is untouched until then.

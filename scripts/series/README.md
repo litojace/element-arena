@@ -25,6 +25,7 @@ npx tsx scripts/series/check-lights.mts                  # does a flame or a bea
 npx tsx scripts/series/check-seats.mts                   # does a sitter sit on its bottom
 npx tsx scripts/series/check-paws.mts                    # are paws, feet and claws the game's size
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag
+npx tsx scripts/series/check-layers.mts                  # does a limb go from behind a thing to before it in plain sight
 npx tsx scripts/series/check-build.mts                   # is each arm, leg, shadow and torso built right (--poses: on the sheets)
 npx tsx scripts/series/check-step-sounds.mts             # do steps sound when feet come down
 npx tsx scripts/series/check-mix.mts <work>              # beds and cartoon sounds against the voices

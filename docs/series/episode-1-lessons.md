@@ -70,6 +70,11 @@ looked at the box and the friends there, nobody at the water.
 10. **One thing, one size:** a thing seen twice (in a bag and in a paw) is sized
     in one file, with a test, from the first day. A paw is seen taking it,
     holding it and letting it go.
+11. **Making a thing smaller shows what it hid.** The big chestnut had covered
+    the picture in which the paw came from behind the table to before it; the
+    right-sized one did not, and the owner saw it at once. After a change of
+    size, look again at every move the thing is in, picture by picture. Such a
+    change of layer belongs behind something solid (`check-layers.mts`).
 
 ## Where the machine's time went
 
