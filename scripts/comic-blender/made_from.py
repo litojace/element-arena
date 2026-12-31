@@ -43,6 +43,9 @@ def borrowed(file, place):
             modules = [node.module] + [f"{node.module}.{name.name}" for name in node.names]
         else:
             continue
+        lent = getattr(node, "module", None) or ""
+        if "." in lent and is_place(lent.split(".")[0]) and not os.path.exists(os.path.join(HERE, *lent.split(".")) + ".py"):
+            raise SystemExit(f"{os.path.relpath(file, ROOT)} borrows {lent}, which is gone")
         for module in modules:
             path = os.path.join(HERE, *module.split(".")) + ".py"
             other = module.split(".")[0]

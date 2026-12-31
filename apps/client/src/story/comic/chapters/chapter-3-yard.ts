@@ -212,7 +212,7 @@ export const CHAPTER_3_YARD: Comic = {
               pose: "idle",
               facing: "right",
               leaves: { at: 2600, ms: 700, inStills: true },
-              spot: { x: 19, bottom: 12, height: 40 },
+              spot: { x: 19, bottom: 12, height: 46 },
             },
             {
               who: "duskveil",

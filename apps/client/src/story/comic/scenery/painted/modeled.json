@@ -671,12 +671,12 @@
     ]
   },
   "shallows_sky": {
-    "inputs": "673476f4741d6f73234ea4b31b86c07a4be3ae14edc1757e388fef7d4642e3ab",
+    "inputs": "8149deac1208f79b6076849dae8526df952ad5cc12f87b47dad443eb0fb1b612",
     "scripts": [
       "scripts/comic-blender/shallows_sky/__init__.py",
       "scripts/comic-blender/shallows_sky/air.py",
       "scripts/comic-blender/shallows_sky/bay.py",
-      "scripts/comic-blender/shallows_sky/clouds.py",
+      "scripts/comic-blender/shallows_sky/cumulus.py",
       "scripts/comic-blender/shallows_sky/far_dock.py",
       "scripts/comic-blender/shallows_sky/far_wreck.py",
       "scripts/comic-blender/shallows_sky/pictures.py",
