@@ -1,7 +1,9 @@
 # 1. Goodbye
 
 Film: `goodbye`, Coilemur vs Pyranda (`reels.ts` on `claude/council-reels-1`). Suggested time: Fri 1 Jan 2027, 5:40 PM PT.
-Draft: not checked against the film yet.
+Checked against the film LEAD passed: `goodbye-instagram.mp4`, md5
+`ed144bd0389fd96a5638d7b2236e3793` (`claude/council-reels-1-data`, 1872d4acb).
+Its cover is frame 26 (0.87 s) of that film.
 
 ## Instagram caption
 
@@ -10,7 +12,7 @@ That friend whose goodbye takes an hour. 👋
 
 Pyranda is a shy red panda, just trying to say goodbye. Coilemur is a lemur with a living magnet for a tail, and Coilemur isn't done chatting.
 
-The second goodbye starts from farther away. Surely that helps. 🧲
+Leaves once. Gets pulled back. Leaves again. Gets pulled back again. 🧲
 
 Who's still in your doorway an hour after "okay, bye"? Tag them 👇
 
@@ -38,7 +40,7 @@ That friend whose goodbye takes an hour. 👋
 
 Pyranda is a shy red panda, just trying to say goodbye. Coilemur is a lemur with a living magnet for a tail, and Coilemur isn't done chatting.
 
-The second goodbye starts from farther away. Surely that helps. 🧲
+Leaves once. Gets pulled back. Leaves again. Gets pulled back again. 🧲
 
 Who's still in your doorway an hour after "okay, bye"? Tag them 👇
 
@@ -61,7 +63,7 @@ That friend whose goodbye takes an hour. 👋
 
 Pyranda is a shy red panda, just trying to say goodbye. Coilemur is a lemur with a living magnet for a tail, and Coilemur isn't done chatting.
 
-The second goodbye starts from farther away. Surely that helps. 🧲
+Leaves once. Gets pulled back. Leaves again. Gets pulled back again. 🧲
 
 Who's still in your doorway an hour after "okay, bye"? Tag them 👇
 
