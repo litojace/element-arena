@@ -42,8 +42,8 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
   still. Nothing that moves has one in the picture.
 - **What lives stays live**: water, jets, bulbs, lamp light, flags, people,
   animals, the map on its board, every word.
-- **The ground is calmer than the champions**: no pen on it, low contrast, few
-  flowers.
+- **The ground is calmer than the champions**: no pen on it, few flowers, and
+  `calmed` in `cut.py` holds the joints between stones down.
 
 ## Judge it
 
