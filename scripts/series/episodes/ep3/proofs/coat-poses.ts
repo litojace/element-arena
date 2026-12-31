@@ -9,7 +9,7 @@ import { atRest, both, FRONT, posesOf } from "../../../engine/arm-poses";
 import { gaitAt, runOver } from "../../../engine/gait";
 import { sittingLegsToUs } from "../../../engine/legs";
 import { RIG_TALL } from "../../../engine/studio";
-import { tailOf } from "../../../engine/tail-poses";
+import { swaying, tailOf } from "../../../engine/tail-poses";
 import { hasTail } from "../../../engine/tail-art";
 import { bows } from "../../ep2/cast/leaning";
 import { stridesClear } from "../cast/clawed";
@@ -140,9 +140,18 @@ const breathes: Pose = (who) => (t) =>
     ...{ sits: 1, at: { ...AT, x: -0.25 }, act: breathing(t) },
     arms: seated(who),
   });
+/** Its back to us, the tail there and back: once in the two seconds. */
+const swings: Pose = (who) => (t) => {
+  const it = fromBehind(who)(t);
+  return {
+    ...it,
+    tail: it.tail && swaying(it.tail, (t * Math.PI) / 1.7, 26),
+  };
+};
 export const MOVES: Record<Move, { pose: Pose; seconds: number }> = {
   sits: { pose: breathes, seconds: 2 },
   crawls: { pose: crawls(STEPS, 0.13), seconds: 3 },
   runs: { pose: runs, seconds: 1 },
   "sits-to-us": { pose: sitsToUs, seconds: 2 },
+  behind: { pose: swings, seconds: 2 },
 };

@@ -11,14 +11,17 @@ import { drawBut, drawWithin, type Draw } from "../../../engine/within";
 import { penOnTorso } from "./pen-on-torso";
 
 /** How far onto the back it comes, from the neck down, in the body's own art
- *  units, and in which color its line is there. Whoever is not here has a root
- *  as the game draws it. */
-const RIMS: Partial<Record<CharacterId, { line: string; ink: string }>> = {
-  mossloth: {
-    line: "M118 100Q113 108 119.5 114Q114 120 120 125.5Q114.6 131.5 120.5 137Q115.4 142.5 121.5 148Q117 154 123.5 159.5Q121 166 128 171",
-    ink: "#46351f",
-  },
-};
+ *  units, and in which color its line is there: small lobes, then a big one that
+ *  comes out behind the sleeve and goes round into its own lower edge. (Crossing
+ *  that edge, it ended in a spike.) Whoever is not here has a root as the game
+ *  draws it. */
+export const RIMS: Partial<Record<CharacterId, { line: string; ink: string }>> =
+  {
+    mossloth: {
+      line: "M118 100Q113 108 119.5 114C114 118 117.2 122 118.8 127C120.4 132 115.5 145 117.5 149.5C120.5 156 127.5 161 133.8 158",
+      ink: "#46351f",
+    },
+  };
 export function drawBackPiece(
   studio: Studio,
   p: Placed,
@@ -44,7 +47,7 @@ export function drawBackPiece(
   drawBut(
     on,
     itself,
-    onBack((c) => c.fill(new Path2D(`${line}H-200V60H118Z`))),
+    onBack((c) => c.fill(new Path2D(`${line}V175H-200V60H118Z`))),
   );
   drawWithin(
     on,

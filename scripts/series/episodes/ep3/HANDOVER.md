@@ -54,13 +54,16 @@ Drawn since, all in `proofs/pictures/`:
   has seen. `sits` and `crawls` of `proofs/film-coat.mts` show them; a change to
   shared code must leave their frames the same to the pixel.
 - **The other soft clothes** (31 Dec): Voltkit's and Mossloth's raincoats and
-  the towel of shot 27, not seen by the owner yet: `soft-clothes-8s.mp4` has all
+  the towel of shot 27, not seen by the owner yet: `soft-clothes-10s.mp4` has all
   of it; `coats-of-two-3x.jpg` (six poses each), `towel-before-now.jpg`.
   - One cut serves all three (`cast/coat-shapes.ts`, longer or shorter by
     `long`). What a coat is sewn of is data: `SOFT_COATS`, `cast/film-looks.ts`.
     Drawn by `props/soft-coat.ts`, `coat-neck.ts`, `coat-closures.ts`,
     `cloth-folds.ts` (the towel has its folds from there too).
   - From the side wings and moss lie over the coat: `props/back-piece.ts`.
+  - Mossloth's moss ends in a round lobe behind its sleeve (`RIMS`,
+    `props/back-piece.ts`). That edge is this film's alone: without a coat the
+    body hides it, and episodes 1 and 2 keep the game's drawing.
   - From behind Voltkit's tail comes out of a slit: `props/tail-slit.ts` lays the
     cloth beyond the slit over the tail's root.
   - Sitting, a coat has less room for what closes it: `closed.at.seated`; past 1

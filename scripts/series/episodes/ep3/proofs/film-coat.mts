@@ -1,6 +1,6 @@
 /**
  * Films a raincoat as it moves (coat-page.ts), without sound:
- *   npx tsx scripts/series/episodes/ep3/proofs/film-coat.mts <folder> pyranda|voltkit|mossloth sits|crawls|runs|sits-to-us [frames a second] [bare]
+ *   npx tsx scripts/series/episodes/ep3/proofs/film-coat.mts <folder> pyranda|voltkit|mossloth sits|crawls|runs|sits-to-us|behind [frames a second] [bare]
  */
 import { filmFrames } from "../../../film-frames";
 import { FONT_URLS } from "../../../open-film";
