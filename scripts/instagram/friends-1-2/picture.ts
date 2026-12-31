@@ -1,6 +1,6 @@
 /**
  * The Reel's cover and its Instagram story: a frame of the film without its
- * overlay, bare words, the logo, checked for size and fonts.
+ * overlay, and bare words, checked for size and fonts.
  *
  *   npx tsx scripts/instagram/friends-1-2/picture.ts <film.mp4> <seconds> <out.jpg> <cover|story>
  */

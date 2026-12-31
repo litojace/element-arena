@@ -24,7 +24,10 @@ const CREAM = "#fff8e6";
 /** Seconds a line takes to come and to go: nothing blinks. */
 const FADE = 0.2;
 const TITLE = { top: 1150, size: 96 };
-const CLOSE = { top: 1408, size: 66 };
+/** In the logo's place, once it has gone. */
+const LEFT = { top: 1420, size: 96 };
+/** Between the two friends: over neither, and off the floor's number. */
+const CLOSE = { top: 925, size: 72 };
 const TITLE_LOGO = { top: 1420, width: 300 };
 
 const lettering = (size: number) =>
@@ -47,26 +50,22 @@ html, body { margin: 0; overflow: hidden; width: ${PICTURE.width}px; height: ${P
 </style>
 ${words("title", LINES.title.words, TITLE)}
 <img data-line="logo" data-keep="logo" src="${LOGO.src}" style="position:absolute;left:${(PICTURE.width - TITLE_LOGO.width) / 2}px;top:${TITLE_LOGO.top}px;width:${TITLE_LOGO.width}px;opacity:0">
+${words("left3", LINES.left3.words, LEFT)}
+${words("left0", LINES.left0.words, LEFT)}
 ${words("close", LINES.close.words, CLOSE)}
 ${endCard(store)}`;
 
-/** A picture: a frame of the film, its words, and the logo where there is one. */
+/** A picture: a frame of the film and its words. */
 export const picturePage = (
   shot: string,
-  { lines, top, logo }: (typeof PICTURES)[keyof typeof PICTURES],
+  lines: (typeof PICTURES)[keyof typeof PICTURES],
 ) => `<!doctype html><meta charset="utf-8"><style>
 ${FONT_FACES}
 :root { font-synthesis: none; }
 html, body { margin: 0; overflow: hidden; width: ${PICTURE.width}px; height: ${PICTURE.height}px; }
 </style>
 <img src="${shot}" style="position:absolute;inset:0;width:100%;height:100%">
-<div style="position:absolute;left:0;right:0;top:${top}px;text-align:center">${lines
-  .map(
-    ({ text, size }) =>
-      `<div style="${lettering(size)}"><span data-keep="${text}" style="display:inline-block">${text}</span></div>`,
-  )
-  .join("")}</div>
-${logo ? `<img data-keep="logo" src="${LOGO.src}" style="position:absolute;left:${(PICTURE.width - 280) / 2}px;top:${logo}px;width:280px">` : ""}`;
+${lines.map((l) => words("picture", [l.text], l).replace("opacity:0", "opacity:1")).join("\n")}`;
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 /** Whole on the Reel's first frame, which is its picture in a feed. */
@@ -77,9 +76,10 @@ const between = (t: number, at: number, until: number) =>
 export function overlayAt(frame: number) {
   const t = frame / FPS;
   const lines = {
-    title: between(t, LINES.title.at, LINES.title.until),
     logo: between(t, 0, LOGO_UNTIL),
-    close: between(t, LINES.close.at, LINES.close.until),
+    ...Object.fromEntries(
+      Object.entries(LINES).map(([id, l]) => [id, between(t, l.at, l.until)]),
+    ),
   };
   const parts = Object.fromEntries(
     (Object.keys(PARTS) as Part[]).map((p) => [

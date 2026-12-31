@@ -32,9 +32,10 @@ const LOGO_AT = {
   instagram: { top: 778, width: 480 },
   tiktok: { top: 850, width: 600 },
 };
-/** Seconds into the card each part comes in, from and to. */
+/** Seconds into the card each part comes in, from and to. The shade comes with
+ * the camera's move out, over the floor's number; the rest once it is there. */
 export const PARTS = {
-  shade: [0, 0.4],
+  shade: [-1.2, -0.5],
   logo: [0.1, 0.5],
   badge: [0.1, 0.5],
   free: [0.45, 0.85],

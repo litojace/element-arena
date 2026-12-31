@@ -9,7 +9,8 @@ import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { realSongs, renderGameSound } from "../../pvp-video/game-sound";
-import { FPS, FROM, SONG_FROM, TO } from "./plan";
+import { run } from "../reel-page";
+import { FPS, FROM, SONG_FROM, TAIL, TO } from "./plan";
 import { readTake } from "./take";
 
 const { TAKE = "", OUT = "" } = process.env;
@@ -51,5 +52,16 @@ test("sound", async ({ page }) => {
     backgroundGain: SONG_GAIN,
   });
   mkdirSync(OUT, { recursive: true });
-  writeFileSync(`${OUT}/sound.wav`, Buffer.from(wav, "base64"));
+  const played = `${OUT}/played.wav`;
+  writeFileSync(played, Buffer.from(wav, "base64"));
+  // The tail, at the game's level for the song (music 0.35 of its track's).
+  const level = 0.35 * 0.355 * SONG_GAIN * 10 ** (TAIL.db / 20);
+  const ms = Math.round(TAIL.at * 1000);
+  // prettier-ignore
+  run("ffmpeg", [
+    "-v", "error", "-y", "-i", played, "-ss", String(TAIL.from), "-t", String(TO - FROM - TAIL.at),
+    "-i", "apps/client/src/music/spire.m4a", "-filter_complex",
+    `[1:a]aresample=48000,volume=${level.toFixed(4)},afade=t=in:d=${TAIL.fadeIn},adelay=${ms}|${ms}[t];[0:a][t]amix=inputs=2:duration=first:normalize=0[a]`,
+    "-map", "[a]", `${OUT}/sound.wav`,
+  ]);
 });

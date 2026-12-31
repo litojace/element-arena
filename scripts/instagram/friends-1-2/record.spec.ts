@@ -8,8 +8,7 @@
  *
  * Seconds are the take's own. TO may pass the take's end: the winners
  * then stand and their victory plays. STILLS takes PNGs only. SWAP=1
- * films it as the other friend. BELOW=<y>,<s> keeps the picture's top edge
- * under that height until then.
+ * films it as the other friend. plan.ts has what the camera follows.
  */
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -26,11 +25,10 @@ import { FPS, freezeClock, step, Clip } from "../../app-store/preview/film";
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { camera } from "./camera";
 import { FILM_PATCHES } from "./film-patches";
-import { BLOW, CARD } from "./plan";
+import { MOMENTS } from "./plan";
 import { readTake } from "./take";
 
 const { TAKE = "", OUT = "", STILLS } = process.env;
-const BELOW = process.env.BELOW?.split(",");
 const FROM = Number(process.env.FROM ?? 0),
   TO = Number(process.env.TO ?? 5);
 /** Seconds of play shown before FROM, so effects and glides are under way. */
@@ -77,15 +75,7 @@ test("film", async ({ browser }) => {
   // The last snapshot is held for the victory: so is where everyone stands.
   const won = where.length - 1;
   const held = Array.from({ length: 12 * FPS }, () => where[won]);
-  const cams = camera(
-    [...where, ...held],
-    won,
-    Math.round(CARD * FPS),
-    { from: BLOW.from * FPS, to: BLOW.to * FPS },
-    BELOW
-      ? { top: Number(BELOW[0]), frame: Number(BELOW[1]) * FPS }
-      : undefined,
-  );
+  const cams = camera([...where, ...held], { ...MOMENTS, won });
   snaps.splice(-1, 1, ...afterWin(snaps[snaps.length - 1], held.length));
   const context = await browser.newContext({
     viewport: { width: 960, height: 443 },

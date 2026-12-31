@@ -1,7 +1,7 @@
 /**
- * The Reel's camera, for each frame of a take. Through the rescue it holds
- * the two friends close and lets in the Echoes beside them; when the climb is
- * won it pushes in slowly on the friends and the High Five. It knows the
+ * The Reel's camera, for each frame of a take. It closes slowly on the downed
+ * friend with the Echoes round them, opens for the blow that finishes the
+ * fight, then pushes in on the friends and the High Five. It knows the
  * whole take, so it moves before the fight does, and never turns sharply.
  */
 import type { Spot } from "../../app-store/preview/battle-sim";
@@ -16,22 +16,22 @@ const TOP = 0,
 /** The frame's height for its width (1080 x 1920). */
 const TALL = 1920 / 1080;
 const FPS = 30;
-/** World units across the frame: at its closest in the fight, its widest,
- * and at the end of the push in on the High Five. */
-const CLOSE = 350;
-const WIDEST = 700;
-const PUSHED = 300;
-/** Seconds the push in takes. */
-const PUSH = 1.6;
+/** World units across the frame, in the order of the film: the opening, the
+ * slow push toward the downed friend (from, to), the finishing blow, the High
+ * Five (close enough that the floor's number is below the picture), the end
+ * card (the friends cheer in the top third, clear of it). */
+const OPENING = 460;
+const PUSH_FROM = 500,
+  PUSH_TO = 442;
+const BLOW = 580;
+const PAWS_AT = 240;
+const CARD = 535;
+/** Seconds the last two moves take. */
+const PUSH_IN = 1.9,
+  OUT = 1.1;
 /** World units a second the frame keeps closing by after a move, so the
  * picture never stands while the friends hold their last pose. */
-const DRIFT = 4;
-/** World units across under the end card: the friends cheer in the top third,
- * clear of it. And the seconds the camera takes to ease out there. */
-const CARD = 535;
-const OUT = 1.4;
-/** The widest an Echo is let in for: past it, the friends come first. */
-const FOES = 520;
+const DRIFT = 2.5;
 /** Room each side of a fighter for its body, name and health bar. */
 const SIDE = 62;
 /** From the winner to the far edge of the High Five (its paws meet a step
@@ -39,10 +39,13 @@ const SIDE = 62;
 const PAWS = 125;
 /** Seconds the camera averages over, each way. */
 const SMOOTH = 0.7;
+/** The same for keeping you in the picture, and your room at its edge. */
+const SMOOTH_ROOM = 0.35;
+const EDGE = 40;
 const FRIENDS = ["me", "p2"];
 
-function smooth(list: number[]) {
-  const n = Math.round(SMOOTH * FPS);
+function smooth(list: number[], seconds = SMOOTH) {
+  const n = Math.round(seconds * FPS);
   return list.map((_, i) => {
     let sum = 0,
       weight = 0;
@@ -56,63 +59,98 @@ function smooth(list: number[]) {
   });
 }
 
-/** A blow to show whole: from and to (frames), every Echo in the picture. */
-export type Blow = { from: number; to: number };
-
-/** Keeps the picture's top edge below `top` (world units) until `frame`. */
-export type Below = { top: number; frame: number };
-
 const ease = (t: number) => {
   const k = Math.max(0, Math.min(1, t));
   return k * k * (3 - 2 * k);
 };
+const between = (i: number, from: number, to: number) =>
+  (i - from) / (to - from);
 
-/** `won`: the frame the climb is won on; the winners' victory plays from it.
- * `card`: the frame the end card starts on.
- * `blow`: the one that finishes the fight.
- * `below`: what the opening looks under (old scorch marks on the court). */
-export function camera(
-  frames: Spot[][],
-  won: number,
-  card: number,
-  blow: Blow,
-  below?: Below,
-): Cam[] {
+/** The film's moments, in frames of the take. */
+export type Moments = {
+  /** The opening's picture stays below `top` (world units): old scorch marks
+   * are still fading above it. */
+  below: { top: number; until: number };
+  /** The slow push toward the downed friend. */
+  push: { from: number; to: number };
+  /** The friends finish the Echoes, seen round `x`. */
+  blow: { from: number; to: number; x: number };
+  /** The climb is won: the winners' victory plays from here. */
+  won: number;
+  /** The camera leaves for the end card. */
+  card: number;
+};
+
+/** The lowest value within the smoothing's reach (`seconds`): smoothed, it never
+ * passes the list it came from. */
+const lowest = (list: number[], seconds: number) => {
+  const n = Math.round(seconds * FPS);
+  return list.map((_, i) =>
+    Math.min(...list.slice(Math.max(0, i - n), i + n + 1)),
+  );
+};
+
+export function camera(frames: Spot[][], at: Moments): Cam[] {
+  const w = smooth(
+    frames.map((_, i) => {
+      if (i >= at.blow.to) {
+        const close = at.won + PUSH_IN * FPS;
+        return (
+          BLOW +
+          (PAWS_AT - BLOW) * ease(between(i, at.blow.to, close)) +
+          (CARD - PAWS_AT) * ease((i - at.card) / (OUT * FPS)) -
+          (DRIFT * Math.max(0, i - close)) / FPS
+        );
+      }
+      if (i >= at.blow.from) return BLOW;
+      if (i < at.below.until) return OPENING;
+      return (
+        PUSH_FROM +
+        (PUSH_TO - PUSH_FROM) *
+          Math.max(0, Math.min(1, between(i, at.push.from, at.push.to)))
+      );
+    }),
+  );
   const raw = frames.map((spots, i) => {
     const friends = spots.filter((s) => FRIENDS.includes(s.id));
     const me = friends.find((s) => s.id === "me")!;
+    const all = spots.filter((s) => s.alive || FRIENDS.includes(s.id));
     let x0 = Math.min(...friends.map((s) => s.x)) - SIDE,
       x1 = Math.max(...friends.map((s) => s.x)) + SIDE;
     const y = friends.reduce((n, s) => n + s.y, 0) / friends.length;
-    if (i >= won) {
-      x1 = Math.max(x1, me.x + PAWS);
-      const w =
-        CLOSE +
-        (PUSHED - CLOSE) * ease((i - won) / (PUSH * FPS)) +
-        (CARD - PUSHED) * ease((i - card) / (OUT * FPS)) -
-        DRIFT * ((i - won) / FPS);
-      return { x: (x0 + x1) / 2, y, w: Math.max(w, x1 - x0) };
-    }
-    const mid = (x0 + x1) / 2;
-    const foes = spots
-      .filter((s) => !FRIENDS.includes(s.id) && s.alive)
-      .sort((a, b) => Math.abs(a.x - mid) - Math.abs(b.x - mid));
-    for (const f of foes) {
+    const half = (w[i] * TALL) / 2;
+    if (i >= at.won)
+      return { x: (x0 + Math.max(x1, me.x + PAWS)) / 2, y: TOP + half };
+    if (i >= at.blow.from && i <= at.blow.to)
+      return { x: at.blow.x, y: BOTTOM };
+    // The friends first, then the Echoes the picture has room for.
+    for (const f of all.sort(
+      (a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x),
+    )) {
       const [a, b] = [Math.min(x0, f.x - SIDE), Math.max(x1, f.x + SIDE)];
-      if (b - a <= (i >= blow.from && i <= blow.to ? WIDEST : FOES))
-        [x0, x1] = [a, b];
+      if (b - a <= w[i] + SIDE) [x0, x1] = [a, b];
     }
-    const w = Math.max(CLOSE, Math.min(WIDEST, x1 - x0));
-    const under = below && i < below.frame ? below.top + (w * TALL) / 2 : 0;
-    return { x: (x0 + x1) / 2, y: Math.max(y, under), w };
+    return {
+      x: (x0 + x1) / 2,
+      y: i < at.below.until ? Math.max(y, at.below.top + half) : y,
+    };
   });
+  // The one you are stays whole at the left edge, name and all.
+  const room = smooth(
+    lowest(
+      frames.map(
+        (spots, i) => spots.find((s) => s.id === "me")!.x - EDGE + w[i] / 2,
+      ),
+      SMOOTH_ROOM,
+    ),
+    SMOOTH_ROOM,
+  );
   const x = smooth(raw.map((r) => r.x));
   const y = smooth(raw.map((r) => r.y));
-  const w = smooth(raw.map((r) => r.w));
   return raw.map((_, i) => {
     const half = (w[i] * TALL) / 2;
     return {
-      x: x[i],
+      x: Math.min(x[i], room[i]),
       y: Math.max(TOP + half, Math.min(BOTTOM - half, y[i])),
       z: COURT / w[i],
     };

@@ -49,7 +49,7 @@ try {
   // prettier-ignore
   run("ffmpeg", [
     "-v", "error", "-y", "-i", film, "-framerate", String(FPS), "-i", `${folder}/%05d.png`, "-i", sound,
-    "-filter_complex", `[0:v]format=gbrp[f];[f][1:v]overlay=format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[2:a]${levelled(sound, seconds)}[a]`,
+    "-filter_complex", `[0:v]format=gbrp[f];[f][1:v]overlay=format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];[2:a]${levelled(sound, seconds, 1)}[a]`,
     "-map", "[v]", "-map", "[a]", "-frames:v", String(frames), "-t", String(seconds), "-r", String(FPS),
     "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "16", "-maxrate", "16M", "-bufsize", "32M",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",

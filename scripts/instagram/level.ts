@@ -21,8 +21,8 @@ export function loudness(wav: string, chain = "anull") {
  * ceiling, and the fade out. The limiter takes a little loudness back, so the
  * gain is set in steps.
  */
-export function levelled(wav: string, total: number) {
-  const fade = `afade=t=in:d=0.02,afade=t=out:st=${(total - SOUND.fade).toFixed(3)}:d=${SOUND.fade}`;
+export function levelled(wav: string, total: number, out = SOUND.fade) {
+  const fade = `afade=t=in:d=0.02,afade=t=out:st=${(total - out).toFixed(3)}:d=${out}`;
   const ceiling = (10 ** ((SOUND.peak - 0.5) / 20)).toFixed(4);
   const at = (gain: number) =>
     `volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${ceiling}:attack=2:release=80:level=false,aresample=48000,${fade}`;
