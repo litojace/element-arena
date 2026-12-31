@@ -26,16 +26,25 @@ def steps(name, f, tops, draw=6, deep=0, seed=1):
     return out
 
 
+def lit(name, f, x, y, up, size):
+    """The amber the fight lights up and lets glint: `x`, `y` from the
+    footprint's top left corner to its foot are the game's own (CRYSTAL in
+    raid-grumble-pillars.ts), so its halo falls on the stone's amber. `up`:
+    how high the stone is there."""
+    x, y = f.cx - f.w / 2 + x, f.front + 1 - f.h + y + up
+    return crystals(name + "-amber", ((x, y, up - 1, size, 0.04), (x + size * 0.34, y + 0.5, up - 1, size * 0.72, 0.42), (x - size * 0.32, y + 0.8, up - 1, size * 0.62, -0.40), (x + size * 0.1, y + 2.0, up - 1, size * 0.42, 0.15)))
+
+
 def king(name, f, seed):
     """In the middle: tall and whole, its gold stud on it, the frieze under its cap."""
     n, front = name, f.front - 14 * SQUASH
-    out = steps(n, f, (9, 16), 7, seed=seed)
-    out += course(n + "-a", f.cx, front, 68, 66, 16, 32, shares=(4, 5), seed=seed + 20)
+    out = steps(n, f, (8, 13), 7, seed=seed)
+    out += course(n + "-a", f.cx, front, 68, 66, 13, 32, shares=(4, 5), seed=seed + 20)
     out += course(n + "-b", f.cx, front - 0.6, 66, 64, 32, 48, seed=seed + 30)
     out += course(n + "-c", f.cx, front - 1.0, 65, 62, 48, 59, seed=seed + 40)
     out += course(n + "-cap", f.cx, front + 2.4, 76, 66, 59, 67, seed=seed + 50)
     out.append(frieze(n + "-frieze", f.cx - 30, f.cx + 30, front - 1.0, 53.5, 9.5))
-    out.append(stud(n + "-stud", f.cx, front, 32, 0.115))
+    out.append(stud(n + "-stud", f.cx, front, 22.5, 0.115))
     return out
 
 
@@ -47,6 +56,7 @@ def leaning(name, f, seed):
         low = top
     y = f.front - 9.5
     out.append(vines(name + "-vines", [[(f.cx - 24, y - 6, 71), (f.cx - 27, y + 1, 60), (f.cx - 25, y + 1.6, 44), (f.cx - 30, y + 1.6, 31)], [(f.cx - 12, y - 5, 71), (f.cx - 13, y + 0.5, 58), (f.cx - 10, y + 1, 49)]], seed))
+    out.append(lit(name, f, 64.8, 45, 70, 17))
     return out
 
 
@@ -59,6 +69,7 @@ def broken(name, f, seed):
     for k, (x, y, w, d, top) in enumerate(((-24, 0, 22, 30, 47), (0, 0, 27, 32, 45), (25, 0, 20, 30, 54), (-21, 33, 27, 34, 67), (6, 34, 26, 33, 61), (27, 33, 16, 33, 71))):
         out.append(block(f"{name}-shard{k}", square(f.cx + x, front - 0.8 - y * SQUASH, w, d, 0, 1.2), top, P.LIME, beds(P.LIME), TORN, foot=33, seed=seed + 40 + k))
     out.append(stud(name + "-stud", f.cx - 14, front, 26, 0.075))
+    out.append(lit(name, f, 27, 54, 46, 17))
     return out
 
 
@@ -70,6 +81,7 @@ def drums(name, f, seed):
         out.append(block(f"{name}-drum{k}", drum(f.cx + off, f.front - 8 - (70 - wide) / 2 * SQUASH, wide, flutes, 0.09), top, P.LIME, beds(P.LIME), ROUND, foot=low, seed=seed + 20 + k))
     out.append(block(f"{name}-cap", square(f.cx - 6, f.front - 9, 66, 68, 0.06), 71, P.LIME, beds(P.LIME), DRESSED, foot=60, seed=seed + 31))
     out.append(block(f"{name}-fallen", drum(f.cx + 27, f.front - 2, 31, 12, 0.10), 27, P.LIME, beds(P.LIME), replace(ROUND, slope=0.10), foot=9, seed=seed + 33))
+    out.append(lit(name, f, 24.3, 44.6, 71, 16))
     return out
 
 
@@ -79,7 +91,8 @@ def shrine(name, f, seed):
     front = f.front - 9
     out += course(name + "-a", f.cx - 16, front - 3, 40, 92, 24, 52, shares=(1,), seed=seed + 20)
     out += course(name + "-b", f.cx + 21, front - 24, 32, 70, 24, 40, shares=(1,), seed=seed + 25)
-    out.append(crystals(name + "-amber", ((f.cx + 14, front - 9, 23, 34, 0.12), (f.cx + 26, front - 7, 23, 25, 0.42), (f.cx + 5, front - 5, 23, 19, -0.35), (f.cx + 19, front - 3, 23, 15, 0.1), (f.cx - 22, front - 40, 51, 20, -0.2), (f.cx - 13, front - 37, 51, 14, 0.3))))
+    out.append(crystals(name + "-front", ((f.cx + 14, front - 9, 23, 34, 0.12), (f.cx + 26, front - 7, 23, 25, 0.42), (f.cx + 5, front - 5, 23, 19, -0.35), (f.cx + 19, front - 3, 23, 15, 0.1))))
+    out.append(lit(name, f, 63, 50.4, 40, 15))
     y = front - 2.6
     out.append(vines(name + "-vines", [[(f.cx - 28, y - 9, 52), (f.cx - 30, y + 0.5, 47), (f.cx - 27, y + 1, 29)], [(f.cx - 18, y - 6, 52), (f.cx - 18, y + 0.5, 46), (f.cx - 20, y + 1, 38)], [(f.cx - 8, y - 5, 52), (f.cx - 7, y + 0.5, 44)]], seed))
     return out

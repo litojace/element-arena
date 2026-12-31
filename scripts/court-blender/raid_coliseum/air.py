@@ -3,7 +3,7 @@ that takes the plain and each range of mountains a little more than the last."""
 import courtkit  # noqa: F401
 import numpy as np
 from kinds import GROUND, SOFT
-from noise import mix, rgb, smooth
+from noise import fbm, mix, rgb, smooth
 from paint import Air
 
 AIR = Air(haze="#f3d9bb", near=0, far=1, least=0, most=0, lift="#0a0400", warm="#fff3df",
@@ -19,7 +19,9 @@ GRAIN = 0.035
 def air(layer, img):
     rows = np.broadcast_to(layer.rows(), layer.shape)
     sky = mix(rgb(SKY_LOW), rgb(SKY_HIGH), smooth(-235, -430, rows + (layer.cloudy(170, 7, 4) - 0.5) * 110))
-    cloud = smooth(0.54, 0.70, layer.cloudy(120, 9, 4)) * smooth(-250, -330, rows)
+    # Long low banks, four times as wide as they are high.
+    high, wide = (n / layer.scale for n in layer.shape)
+    cloud = smooth(0.50, 0.66, fbm(layer.shape, (high / 45, wide / 180), 9, 4)) * smooth(-262, -310, rows)
     sky = mix(sky, rgb("#fff4e2"), 0.7 * cloud)
     veil = np.where(layer.kind == GROUND, smooth(*PLAIN, rows), 0).astype(np.float32)
     hills = layer.kind == SOFT
