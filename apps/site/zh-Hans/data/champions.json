@@ -177,7 +177,7 @@
   "rangeId": "close",
   "range": "近战",
   "basic": {
-   "name": "余烬一咬",
+   "name": "余烬一爪",
    "icon": "cinder-snap",
    "description": "在你面前喷出一小股火焰。",
    "kind": "melee",
