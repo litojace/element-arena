@@ -65,8 +65,8 @@ def face(name, p, out, s, top, foot, lip=7.0, seed=1):
     earth = earth * (0.80 + 0.40 * small)[..., None]
     wet = smooth(LAKE + 7, LAKE + 1, top[None] - down)
     earth = mix(earth, rgb(P.PEAT) * 0.8, wet * 0.75)
-    moss = smooth(0.60, 0.68, n(44, 20, 5)) * (1 - wet)
-    earth = mix(earth, rgb(P.MOSS), moss * 0.7)
+    moss = smooth(0.56, 0.76, n(30, 9, 5) + 0.25 * (small - 0.5)) * (1 - wet)
+    earth = mix(earth, rgb(P.MOSS), moss * 0.55)
     turf = mix(rgb(P.LUSH), rgb(P.TURF_LIT), smooth(tongue, 0, down) * (0.45 + 0.55 * noise(s, np.zeros_like(s), 30, 106, 2)))
     colour = mix(earth, turf * (0.86 + 0.28 * small)[..., None], mat)
     a, b, c = place(x, y, top[None] - down + 0.6)
@@ -84,11 +84,16 @@ def overhang(name, p, out, top, tongue, seed):
     n = len(p) * 9
     i = r.integers(0, len(p), n)
     clump = noise(i * FINE, np.zeros(n) + seed * 55, 30, 108, 2)
-    i = i[clump + 0.2 * r.random(n) > 0.50]
+    i = i[clump + 0.3 * r.random(n) > 0.46]
     n = len(i)
     o, long = out[i], (3.0 + 0.9 * tongue[i]) * r.uniform(0.6, 1.25, n)
     root = np.stack(place(p[i, 0] + o[:, 0] * r.uniform(-7, 2, n), p[i, 1] + o[:, 1] * r.uniform(-7, 2, n), top[i] + 0.5), -1)
     tip = np.stack(place(o[:, 0] * long * 0.75 + r.normal(0, 2.4, n), o[:, 1] * long * 0.5, -long * r.uniform(0.1, 1.0, n)), -1)
+    # And what stands up along it, so the mat never shows bare.
+    m = len(p) * 7
+    j = r.integers(0, len(p), m)
+    back = r.uniform(-17, 0, m)
+    blades.grass(name + "-lip", p[j, 0] + out[j, 0] * back, p[j, 1] + out[j, 1] * back, top[j] + 0.6, 6.5 * r.uniform(0.6, 1.3, m), P.GRASS, seed + 41, 0.95, 2.4, (0.95, 1.06, 1.14, 1.25))
     blades.strips(name + "-overhang", root, tip, np.full(n, 0.026), blades.some(P.GRASS, n, r), 0.30, (0.92, 1.05, 1.08, 1.0))
 
 

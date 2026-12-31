@@ -7,9 +7,12 @@ import kit
 import numpy as np
 from kinds import LITTLE, THING
 
+from game_view import place
+
 from . import afloat, plants
 from . import palette as P
-from .land import F, from_pond, noise, on, on_trail, ponds
+from .ground import surface
+from .land import F, from_pond, noise, on_trail, ponds
 
 SNAIL = (128, 772, 0.5)
 HAT = (1512, 806, -0.35)
@@ -18,7 +21,7 @@ PETALS = (508, 402), (694, 214), (1098, 512), (912, 700), (1010, 716), (655, 410
 STONES = (P.STONE, P.STONE_LIT, P.STONE_WARM)
 
 
-def pebbles(hazards):
+def pebbles(hazards, on):
     """Washed stones round each pond's rim, thickest where it is trodden."""
     r = np.random.default_rng(401)
     s = kit.Shape("pebbles", 41)
@@ -32,22 +35,24 @@ def pebbles(hazards):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def clover(hazards):
+def clover(hazards, cover, on):
     """Drifts of white clover and buttercups in the lush turf, thin in the middle."""
     r = np.random.default_rng(411)
-    n = 2600
+    n = 1900
     x, y = r.uniform(16, 1584, n), r.uniform(40, 886, n)
     edge = np.maximum(np.abs(x - 800) / 800, np.abs(y - 450) / 450)
     drift = noise(x, y, 120, 95, 3)
-    keep = (drift + 0.10 * edge > 0.63) & (np.abs(on_trail(x, y)) > 60)
+    keep = (drift + 0.12 * edge > 0.685) & (np.abs(on_trail(x, y)) > 60)
     if hazards:
         keep &= from_pond(x.astype(F), y.astype(F), hazards) > 34
+    for o in cover:
+        keep &= (x < o["x"] - 4) | (x > o["x"] + o["w"] + 4) | (y < o["y"]) | (y > o["y"] + o["h"] + 4)
+    big = r.uniform(1.6, 2.6, n)
     s = kit.Shape("clover", 42)
     tones = [plants.petal_skin(c) for c in P.FLOWERS]
-    for a, b, c in zip(x[keep], y[keep], drift[keep]):
+    for a, b, q in zip(x[keep], y[keep], big[keep]):
         px, py, pz = on(float(a), float(b))
         pick = 1 if noise([[a]], [[b]], 240, 96, 2)[0, 0] > 0.54 else 0
-        q = float(r.uniform(1.3, 2.3))
         s.use(tones[pick]).ball((px, py, pz + 0.055), q / 100, (1.1, 1, 0.8), 1)
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
 
@@ -74,14 +79,14 @@ def snail(at, turn):
 def hat(at, turn):
     """A reed cutter's straw hat, left on the grass."""
     s = kit.Shape("hat", 44)
-    s.use(kit.hue(P.THATCH, second=P.THATCH_DARK, wood=True, bump=0.7, grain=40, worn=0.35, vary=0))
+    s.use(kit.hue(P.STRAW, second=P.STRAW_DARK, bump=0.5, grain=44, worn=0.3, vary=0))
     s.lathe([(0.235, 0.012), (0.24, 0.022), (0.16, 0.035), (0.112, 0.050), (0.106, 0.10), (0.088, 0.138), (0.05, 0.152), (0.002, 0.155)], 40, close=False)
     s.use(kit.hue(P.RIBBON, worn=0.2, vary=0)).lathe([(0.1125, 0.052), (0.1135, 0.060), (0.110, 0.086), (0.107, 0.088)], 40, close=False)
     s.box((0.10, -0.075, 0.034), (0.10, 0.035, 0.008), 0.002, (0, 0.25, -0.5))
     kit.stand(s.mesh(), at, 1.0, turn, THING)
 
 
-def mushroom_ring():
+def mushroom_ring(on):
     s = kit.Shape("ring", 45)
     r = s.rnd
     for k in range(11):
@@ -95,10 +100,15 @@ def mushroom_ring():
 
 def strewn(layout, dressed):
     hazards = layout["hazards"] if dressed else []
-    clover(hazards)
-    mushroom_ring()
+
+    def on(x, y):
+        """Where a thing stands on the turf as it lies here."""
+        return tuple(float(v) for v in place(x, y, surface([x], [y], layout, dressed)[0]))
+
+    clover(hazards, layout["cover"], on)
+    mushroom_ring(on)
     snail(on(*SNAIL[:2]), SNAIL[2])
     hat(on(*HAT[:2]), HAT[2])
     if dressed:
-        pebbles(hazards)
+        pebbles(hazards, on)
         afloat.loose_petals(PETALS, 1.5)

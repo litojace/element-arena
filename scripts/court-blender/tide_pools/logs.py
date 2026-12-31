@@ -29,16 +29,16 @@ def _bark(u, a, seed):
     """Bark over (u along, a round, units): how far it stands proud (0 to 1) and its color."""
     twist = a + 0.05 * np.sin(u * 2.3 + seed)
     # Long plates, parted by furrows that run along it and now and then join.
-    furrow = np.abs(_at(u / 5.0, twist, 0.060, seed, 2) - 0.5) * 2
+    furrow = np.abs(np.sin(math.pi * (twist / 0.062 + 2.6 * _at(u / 2.6, twist, 0.30, seed, 3))))
     across = np.abs(_at(u, twist / 3.0, 0.11, seed + 8, 2) - 0.5) * 2
     plate = _at(u / 3.0, twist, 0.05, seed + 1, 3)
-    proud = smooth(0.03, 0.26, furrow) * (0.55 + 0.45 * smooth(0.02, 0.14, across)) * (0.70 + 0.30 * plate)
+    proud = smooth(0.10, 0.62, furrow) * (0.72 + 0.28 * smooth(0.02, 0.10, across)) * (0.70 + 0.30 * plate)
     colour = mix(rgb(P.BARK_DARK), rgb(P.BARK), smooth(0.08, 0.45, proud))
     colour = mix(colour, rgb(P.BARK_LIT), smooth(0.55, 0.92, proud))
     return proud, colour
 
 
-def trunk(name, x0, x1, y, seed, cut, jag, stripped=None):
+def trunk(name, x0, x1, y, seed, cut, jag):
     """A lying trunk from x0 to x1 (units), its middle line over y. `cut`: how
     far its open end slants to us; `jag`: how deep the other end is splintered."""
     n = int(math.tau * R / FINE)
@@ -54,13 +54,6 @@ def trunk(name, x0, x1, y, seed, cut, jag, stripped=None):
     proud, colour = _bark(u, a, seed)
     up = np.broadcast_to(np.sin(t)[None], u.shape)
     r = R * (0.915 + 0.085 * proud) * (1 - 0.035 * _at(u, a, 0.9, seed + 2, 2))
-    if stripped:
-        # A stretch where the bark has come off: pale bare wood, a little lower.
-        s0, s1 = stripped
-        bare = smooth(s0, s0 + 0.07, u + (proud - 0.5) * 0.10) * smooth(s1, s1 - 0.07, u + (proud - 0.5) * 0.10) * smooth(-0.55, -0.30, up) * smooth(0.62, 0.42, up + (proud - 0.5) * 0.3)
-        grain = _at(u / 9, a, 0.05, seed + 7, 3)
-        colour = mix(colour, mix(rgb(P.HEART), rgb(P.HEART_LIT), grain) * 0.92, bare)
-        r = r * (1 - bare) + R * (0.89 + 0.012 * grain) * bare
     moss = smooth(0.42, 0.72, up + (_at(u, a, 0.30, seed + 3) - 0.5) * 1.5) * smooth(0.40, 0.56, _at(u, a, 0.42, seed + 4, 4))
     tuft = 0.6 * _at(u, a, 0.05, seed + 6, 3) + 0.4 * _at(u, a, 0.016, seed + 14, 2)
     colour = mix(colour, mix(rgb(P.MOSS), rgb(P.MOSS_LIT), 0.25 + 0.75 * smooth(0.40, 0.66, tuft) * smooth(-0.1, 0.8, up)), smooth(0.25, 0.75, moss + (tuft - 0.5) * 0.9) * 0.94)
@@ -92,7 +85,7 @@ def _mouth(ring, r, x, way, t, seed):
         wood = _along(wood, rgb(P.BARK_DARK), 0.55 * crack)
         if q > 0.955:
             wood = np.broadcast_to(rgb(P.BARK_DARK), wood.shape)
-        rows.append((x + way * 0.010 * (1 - q), *ring(r * q, x)[1:], wood))
+        rows.append((x + way * 0.010 * (1 - q), *ring(r * q ** 0.5 * smooth(0.8, 1, q) + R * 0.93 * q * (1 - smooth(0.8, 1, q)), x)[1:], wood))
     hole = r * HOLE * (0.95 + 0.10 * _at(t * 1.4, np.zeros_like(t), 0.5, seed + 13, 2))
     for deep, dark in ((0.012, 0.75), (0.06, 0.45), (0.16, 0.25), (0.40, 0.10), (0.41, 0.10)):
         shut = 0.02 if deep == 0.41 else 1.0
@@ -153,8 +146,8 @@ def at_its_foot(name, x0, x1, front, seed):
 
 
 # Two logs that are not each other turned round.
-SAWN = dict(cut=0.62, jag=0.09, stripped=(0.30, 0.62), bits=(("shelf", 0.42, 1.02, 1.0), ("cap", -0.20, 0.72, 0.95), ("cap", -0.11, 0.86, 0.68), ("stub", 0.72, 0.80, 0.9)))
-BROKEN = dict(cut=0.40, jag=0.17, stripped=(0.95, 1.22), bits=(("stub", -0.28, 0.62, 1.15), ("shelf", 0.02, 1.12, 1.15), ("shelf", 0.52, 0.86, 0.8), ("cap", 0.66, 0.60, 0.8)))
+SAWN = dict(cut=0.62, jag=0.09, bits=(("shelf", 0.42, 1.02, 1.0), ("cap", -0.20, 0.72, 0.95), ("cap", -0.11, 0.86, 0.68), ("stub", 0.72, 0.80, 0.9)))
+BROKEN = dict(cut=0.40, jag=0.17, bits=(("stub", -0.28, 0.62, 1.15), ("shelf", 0.02, 1.12, 1.15), ("shelf", 0.52, 0.86, 0.8), ("cap", 0.66, 0.60, 0.8)))
 
 
 def log(name, foot, make, turned, seed):
@@ -166,7 +159,7 @@ def log(name, foot, make, turned, seed):
     # A round thing's lowest seen edge lies this far in front of its middle line.
     y = front + (R * 100 - R * 76) / 65
     half = w / 200 - 0.008
-    trunk(name, -half, half, 0.0, seed, make["cut"], make["jag"], tuple(-half + v for v in make["stripped"]))
+    trunk(name, -half, half, 0.0, seed, make["cut"], make["jag"])
     on_it(name + "-bits", 0.0, 0.0, 1, seed, make["bits"])
     for o in set(bpy.data.objects) - before:
         o.location, o.scale = (a, y, 0), (-1 if turned else 1, 1, 1)

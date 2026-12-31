@@ -9,6 +9,8 @@ from .land import BACK, BOARDWALKS, F, LAKE, from_pond, islets, level, noise, on
 
 # The cushions of lush turf: how wide (px), and how high they stand (drawn px).
 CUSHION, CUSHION_HIGH = 330, 5.0
+# Where it is lush for certain (px, and how wide): ground that lay too bare.
+LUSH_AT = (1296, 742, 150),
 TUFT = 17, 8.5      # a painted tuft: px across, and px down to the next row
 
 
@@ -40,7 +42,7 @@ def tufts(x, y):
 def cushions(x, y, hazards, fan):
     """Where the turf is lush and stands higher: 0 to 1, soft at its edge. It
     keeps off the trail, which wore it down. Its edge runs along the tufts (`fan`)."""
-    field = noise(x, y, CUSHION, 23, 3) + 0.10 * (noise(x, y, 60, 24, 2) - 0.5)
+    field = noise(x, y, CUSHION, 23, 3) + sum(0.10 * np.exp(-((x - a) / wide) ** 2 - ((y - b) / (0.55 * wide)) ** 2) for a, b, wide in LUSH_AT) + 0.10 * (noise(x, y, 60, 24, 2) - 0.5)
     field = field - 0.16 * smooth(105, 40, np.abs(on_trail(x, y))) - 0.05 * smooth(60, 10, from_pond(x, y, hazards))
     return smooth(0.498, 0.516, field + 0.010 * fan)
 
@@ -79,7 +81,9 @@ def turf(x, y, hazards):
     straw = mix(rgb(P.TRAIL), rgb(P.TRAIL_LIT), smooth(0.35, 0.65, mid))
     straw = mix(straw, rgb(P.TRAIL_DEEP), 0.5 * smooth(0.56, 0.66, fine))
     colour = mix(colour, straw, worn * 0.72)
-    up = CUSHION_HIGH * lush + (broad - 0.5) * 2.5 + (mid - 0.5) * 1.5 - 2.6 * worn + 0.35 * fan * grown
+    # The trail is trodden level: what is laid along it lies flat.
+    off = smooth(26, 74, np.abs(on_trail(x, y)))
+    up = (CUSHION_HIGH * lush + (broad - 0.5) * 2.5 + (mid - 0.5) * 1.5) * off + 0.35 * fan * grown
     wet = dips(x, y)
     peat = mix(rgb(P.EARTH), rgb(P.CLAY), smooth(0.4, 0.6, fine))
     return mix(colour, peat, wet * 0.85), up - 4 * wet
@@ -88,7 +92,7 @@ def turf(x, y, hazards):
 def under_water(x, y):
     """Silt and mud banks, seen through the lake or standing out of it."""
     fine = noise(x, y, 26, 31)
-    silt = mix(rgb(P.SILT), rgb(P.SILT_LIT), smooth(0.35, 0.65, fine))
+    silt = mix(rgb(P.SILT), rgb(P.SILT_LIT), 0.5 * smooth(0.35, 0.65, fine))
     return mix(silt, rgb(P.EARTH), 0.55 * smooth(0.45, 0.6, noise(x, y, 80, 32)))
 
 
@@ -131,3 +135,8 @@ def lie(x, y, layout, dressed):
     up = land + small * dry
     return up.astype(F), (colour * (0.96 + 0.08 * noise(x, y, 26, 12)[..., None])).astype(F)
 
+
+
+def surface(x, y, layout, dressed):
+    """Where the turf's own skin lies at these points (drawn px up): for what stands on it."""
+    return lie(np.asarray(x, F)[None], np.asarray(y, F)[None], layout, dressed)[0][0]

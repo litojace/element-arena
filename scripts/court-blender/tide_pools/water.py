@@ -42,7 +42,7 @@ def sky_on(x, y, colour, how):
     """The evening's clouds lying on the water, in long soft streaks."""
     streak = noise(x / 3.4, y, 58, 61, 4)
     colour = mix(colour, rgb(P.MIRROR), how * smooth(0.52, 0.74, streak))
-    return colour * (1 - 0.16 * smooth(0.46, 0.30, streak))[..., None]
+    return colour * (1 - 0.11 * smooth(0.46, 0.30, streak))[..., None]
 
 
 def sheet(name, x, y, colour, up, keep):
@@ -65,7 +65,7 @@ def lake(window):
     x, y = grid(*window, 5)
     land = level(x, y)
     deep = np.maximum(LAKE - land, 0)
-    colour = sky_on(x, y, by_depth(deep, P.LAKE), 0.34 * smooth(3, 22, deep))
+    colour = sky_on(x, y, by_depth(deep, P.LAKE), 0.20 * smooth(3, 22, deep))
     # Its edge is wet and dark, with a pale line where it touches the mud.
     return sheet("lake", x, y, colour, LAKE, land < LAKE + 6)
 

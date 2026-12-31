@@ -54,14 +54,12 @@ def stepping_stones(hazards):
     x, k = float(x0), 0
     while x < x1:
         y = float(trail(x)) + (9 if k % 2 else -9)
+        wide, turn, ring = r.uniform(0.135, 0.185), r.uniform(0, math.tau), [(1 + r.uniform(-0.15, 0.10)) for _ in range(11)]
         off = from_pond(np.array([x], F), np.array([y], F), hazards)[0] if hazards else 999
         if off > 40:
             a, b, _ = (float(v) for v in place(x, y))
-            wide = r.uniform(0.135, 0.185)
             # A flat slab with uneven, worn sides, sunk to its top.
-            corners = 11
-            ring = [(1 + r.uniform(-0.15, 0.10)) for _ in range(corners)]
-            turn = r.uniform(0, math.tau)
+            corners = len(ring)
             at = lambda i, q, z: (a + wide * ring[i % corners] * q * math.cos(turn + i * math.tau / corners), b + wide * 0.94 * ring[i % corners] * q * math.sin(turn + i * math.tau / corners), z)
             rows = [[at(i, q, z) for i in range(corners + 1)] for q, z in ((1.03, -0.06), (1.0, 0.012), (0.92, 0.026), (0.55, 0.031), (0.02, 0.030))]
             s.use(tones[k % 3]).sheet(rows)

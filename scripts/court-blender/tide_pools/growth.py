@@ -92,29 +92,26 @@ def shore_grass():
     blades.grass("shore", x, y, np.zeros(len(x)), np.where(off > -7, 9.5, 6.5) * r.uniform(0.7, 1.2, len(x)), P.GRASS, 342, 0.9, 2.3, LIGHT)
 
 
-def tussocks(hazards):
+def tussocks(hazards, surface):
     """Low tufts here and there in the open turf: never more than a hand high."""
     r = np.random.default_rng(351)
-    spots = []
-    while len(spots) < 60:
-        x, y = float(r.uniform(20, 1580)), float(r.uniform(34, 890))
-        if hazards and from_pond(np.float32([x]), np.float32([y]), hazards)[0] < 50:
-            r.random()
-            continue
-        spots.append((x, y))
-    x, y = (np.repeat(np.array(v), 9) for v in zip(*spots))
+    x, y = r.uniform(20, 1580, 66).astype(F), r.uniform(34, 890, 66).astype(F)
+    # Where a pond lies they are sunk out of sight, not left out: the others
+    # stay blade for blade the same on the bare floor and on the match's.
+    up = np.where(from_pond(x, y, hazards) < 50, -60.0, surface(x, y)) if hazards else surface(x, y)
+    x, y, up = (np.repeat(v, 9) for v in (x, y, up))
     n = len(x)
-    blades.grass("tussocks", x + r.normal(0, 3.6, n), y + r.normal(0, 1.6, n), np.zeros(n) + 1.0, 7.5 * r.uniform(0.6, 1.2, n), P.GRASS, 352, 0.95, 2.4, LIGHT)
+    blades.grass("tussocks", x + r.normal(0, 3.6, n), y + r.normal(0, 1.6, n), up, 7.5 * r.uniform(0.6, 1.2, n), P.GRASS, 352, 0.95, 2.4, LIGHT)
 
 
 def islet_reeds():
     """Reed beds on the mud out in the lake, and in the shallows round it."""
     r = np.random.default_rng(361)
-    n = 5200
+    n = 7000
     x, y = r.uniform(-820, 2420, n), np.where(r.random(n) < 0.24, r.uniform(-400, -120, n), r.uniform(30, 1640, n))
     mud = islets(x[None], y[None])[0]
     wet = np.where(y < BACK, 999, outside(x[None], y[None])[0])
-    keep = (mud > 0.12) & (mud + 0.5 * r.random(n) > 0.55) & (wet > 40)
+    keep = (mud > 0.10) & (mud + 0.7 * r.random(n) > 0.45) & (wet > 40)
     spots = [(float(a), float(b), float(max(LAKE - 2, h))) for a, b, h in zip(x[keep], y[keep], _heights(x[keep], y[keep]))]
     reed_bed("islet-reeds", spots, 46, 362, 15, 2.8)
     cattails(spots[::7], 1.0, 3)

@@ -8,6 +8,7 @@ from kinds import LITTLE, THING
 from game_view import place
 
 from . import plants
+from .beyond import BOAT
 from .land import LAKE, POND, islets, outside, ponds
 
 PX = 100.0
@@ -38,7 +39,7 @@ def on_ponds(layout, flora):
 def on_lake(flora, seed=81):
     """Rafts of pads in the lake's quiet corners, most in the lee of the reeds."""
     r = np.random.default_rng(seed)
-    taken = []
+    taken = [(*BOAT, 80.0)]
     rafts = [(float(r.uniform(-780, 2380)), float(r.uniform(960, 1600))) for _ in range(26)]
     rafts += [(float(r.choice((-1, 1)) * r.uniform(860, 1560) + 800), float(r.uniform(30, 940))) for _ in range(30)]
     rafts += [(float(r.uniform(-780, 2380)), float(r.uniform(-250, -110))) for _ in range(26)]

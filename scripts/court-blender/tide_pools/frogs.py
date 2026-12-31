@@ -15,7 +15,7 @@ HEAD, HEAD_SIZE = (0.0, -0.07, 0.255), (0.262, 0.190, 0.140)
 EYE, EYE_R = (0.128, -0.075, 0.385), 0.078
 
 
-def stone(mossy=0.62):
+def stone(mossy=0.80):
     return kit.hue(P.STONE, second=P.STONE_WARM, mottle=0.16, grain=11, bump=0.55, worn=0.45, vary=0.04, moss=P.MOSS, mossy=mossy)
 
 
@@ -87,7 +87,7 @@ def body():
     return _BODIES[0]
 
 
-def frog(at, size=1.0, turn=0.0, asleep=True, mossy=0.62):
+def frog(at, size=1.0, turn=0.0, asleep=True, mossy=0.80):
     """A frog at `at` (units), about 0.7 units wide at size 1, facing us."""
     me = body().copy()
     me.materials.append(stone(mossy))
@@ -97,7 +97,7 @@ def frog(at, size=1.0, turn=0.0, asleep=True, mossy=0.62):
 
 def lily_base(at, radius, high, seed=1):
     """A stone lily pad: a thick round slab with its slit and its veins."""
-    s = Shape("lily-base", seed).use(stone(0.52))
+    s = Shape("lily-base", seed).use(stone(0.66))
     n = 96
     slit = -0.95
     def at_(k, q, z):

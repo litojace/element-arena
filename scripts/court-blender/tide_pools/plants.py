@@ -151,12 +151,12 @@ def willow_hair(name, at, seed, tall, lean, wide=0.86, strands=230):
 
 
 def far_tree(seed, tall=1.1):
-    """A round-headed tree far over the lake: humps of leaves on a stem."""
+    """A clump of the wood far over the lake: humps of leaves, down to the water."""
     from nature import leafy, leaves
     s = Shape("far-tree", seed)
     r = s.rnd
-    s.use(soft(P.BARK_DARK)).tube([(0, 0, -0.1), (0.03, 0, tall * 0.6)], [0.07, 0.04], 7)
-    for _ in range(9):
-        a, d, z = r.uniform(0, math.tau), r.uniform(0, 0.34), r.uniform(0.42, 0.95)
-        leafy(s, (d * math.cos(a), d * math.sin(a) * 0.7, tall * z), r.uniform(0.17, 0.25), leaves(P.TREES), (1.1, 1, 0.9), 60, (0.05, 0.08))
+    for _ in range(18):
+        z = r.uniform(0.0, 0.90)
+        a, d = r.uniform(0, math.tau), r.uniform(0, 0.62) * (1 - 0.7 * z)
+        leafy(s, (d * math.cos(a), d * math.sin(a) * 0.4, tall * z), r.uniform(0.16, 0.25), leaves(P.TREES), (1.1, 1, 0.9), 60, (0.05, 0.08))
     return s.mesh()

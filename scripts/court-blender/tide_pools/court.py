@@ -18,7 +18,7 @@ def stand_round(layout, part):
     dressed = part in ("dress", "cover")
     hazards = layout["hazards"] if dressed else []
     planks.laid(layout, dressed)
-    growth.tussocks(hazards)
+    growth.tussocks(hazards, lambda x, y: ground.surface(x, y, layout, dressed))
     finds.strewn(layout, dressed)
     flora = afloat.Flora()
     if dressed:

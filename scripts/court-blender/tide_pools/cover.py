@@ -19,7 +19,7 @@ def _joined(parts):
 
 
 # How wide its pad is, in units, how high it stands, and how big the frog is.
-PAD, PAD_HIGH, FROG = 0.385, 0.085, 0.93
+PAD, PAD_HIGH, FROG = 0.385, 0.080, 0.885
 
 
 def stone_frog(foot, second):
@@ -32,7 +32,7 @@ def stone_frog(foot, second):
     if not second:
         return out + frogs.frog(seat, FROG, 0.10)
     small = (a - 0.015, seat[1] - 0.02, seat[2] + 0.335)
-    return out + frogs.frog(seat, FROG * 0.86, -0.22, asleep=False) + frogs.frog(small, 0.30, 0.25, asleep=True, mossy=0.1)
+    return out + frogs.frog(seat, FROG * 0.86, -0.22, asleep=False) + frogs.frog(small, 0.30, 0.25, asleep=True, mossy=0.3)
 
 
 def cover(layout):
