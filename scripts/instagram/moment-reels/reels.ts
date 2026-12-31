@@ -174,25 +174,25 @@ export const REELS: Record<string, Reel> = {
   ref: {
     take: {
       of: {
-        seed: 103,
-        match: 34,
-        picks: ["wombolder", "tidefin"],
-        arena: "shifting-ruins",
+        seed: 1005,
+        match: 35,
+        picks: ["mystowl", "wombolder"],
+        arena: "sandstorm-canyon",
         level: "human",
         steady: true,
       },
-      round: 5,
+      round: 2,
       hero: 1,
-      names: ["snackattack", "splashy_k"],
-      from: 40,
+      names: ["ghostie_", "snackattack"],
+      from: 118,
     },
     edit: [
-      { play: [466, 483] },
-      { photo: 483, seconds: 1.2 },
-      { rewind: [483, 40], by: 12 },
-      { play: [40, 483] },
-      { photo: 483, seconds: 1.2 },
-      { play: [483, 660] },
+      { play: [546, 563] },
+      { photo: 563, seconds: 1.2 },
+      { rewind: [563, 118], by: 12 },
+      { play: [118, 563] },
+      { photo: 563, seconds: 1.2 },
+      { play: [563, 740] },
     ],
     captions: [
       { text: "Who falls first?", at: 0, until: 1.75, big: true },
@@ -214,7 +214,7 @@ export const REELS: Record<string, Reel> = {
     },
     photoSound: "story-whistle",
     without: ["combo", "ultimate's name"],
-    song: { name: "pvp-hero", bar: 88, on: 494 },
+    song: { name: "pvp-hero", bar: 88, on: 569 },
   },
 };
 
