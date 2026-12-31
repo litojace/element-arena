@@ -11,6 +11,7 @@ import {
 import { COURT_ART } from "../../apps/client/src/courts/index";
 import { surroundRect, type CourtId } from "../../apps/client/src/arena-courts";
 import { FollowCamera } from "../../apps/client/src/follow-camera";
+import { SCREENS, withSpare } from "../../scripts/court-blender/camera-room";
 import { PAINTED_DIR, isModeled } from "../../scripts/court-blender/inputs";
 
 /*
@@ -20,17 +21,6 @@ import { PAINTED_DIR, isModeled } from "../../scripts/court-blender/inputs";
  * room to spare; the courts still painted by code reach that height exactly
  * and get the room when they are modeled.
  */
-const SCREENS = [
-  [568, 320],
-  [667, 375],
-  [844, 390],
-  [852, 393],
-  [932, 430],
-  [1024, 768],
-  [1376, 1032],
-  [1440, 900],
-  [2560, 1080],
-];
 const COURTS = Object.keys(COURT_ART) as CourtId[];
 
 /** The highest a follow camera's view reaches above the court, a push included. */
@@ -61,8 +51,7 @@ function highest(width: number, height: number) {
   return top;
 }
 const REACH = Math.max(...SCREENS.map(([w, h]) => highest(w, h)));
-/** A quarter more than the reach, and at least 150 px. */
-const NEEDED = REACH + Math.max(150, REACH / 4);
+const NEEDED = withSpare(REACH);
 
 /** A lossy or lossless WebP's size, from its header. */
 function webpSize(path: string) {

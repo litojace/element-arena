@@ -23,13 +23,13 @@ import {
 } from "../../raid-arena-art";
 import {
   SPIRE_PARAPET_RISE,
-  SPIRE_SKY,
   paintSpireFloor,
   paintSpireParapet,
   paintSpireSky,
   spireCloudTop,
   spireZoneTheme,
 } from "../../spire-court-art";
+import { SPIRE_SKY } from "../../spire-court-frame";
 import { spireCourtView } from "../../spire-court-rig";
 import { WORLD, paintRaidWorld } from "../../world-art";
 import { farTowers } from "./towers/far-towers";

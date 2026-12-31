@@ -1,0 +1,12 @@
+/**
+ * How the Spire's court pictures lie round its floor (1600 x 900 world px),
+ * in one place for what paints them (spire-court-art.ts) and what models them
+ * (scripts/court-blender/spire-layout.ts), as court-frame.ts is for the duel
+ * courts.
+ */
+/** How wide the platform's coping band is along each edge (walkable). */
+export const SPIRE_RIM = 26;
+/** The world rectangle the sky covers (the court sits in the middle). */
+export const SPIRE_SKY = { x: -520, y: -340, w: 2640, h: 1580 };
+/** Sky pixels per world px: soft, so small (it never follows the device scale). */
+export const SPIRE_SKY_K = 0.42;

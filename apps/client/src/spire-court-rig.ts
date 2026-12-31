@@ -28,8 +28,6 @@ import {
 } from "../../../packages/shared/src/spire-court";
 import { addCanvasTexture } from "./canvas-texture";
 import {
-  SPIRE_SKY,
-  SPIRE_SKY_K,
   packSpirePieces,
   paintSpireAtlas,
   paintSpireFloor,
@@ -46,6 +44,7 @@ import {
   spireStarSpots,
   spireZoneTheme,
 } from "./spire-court-art";
+import { SPIRE_SKY, SPIRE_SKY_K } from "./spire-court-frame";
 import type { Fx } from "./fx-engine";
 import { dropLights, placeLights } from "./story/court/court-lights";
 import { dropStones, placeStones } from "./story/court/court-stones";

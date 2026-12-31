@@ -28,8 +28,8 @@ python scripts/court-blender/paint_court.py $WORK look
 
 ## A new court, step by step
 
-One session can make a court alone. The kit reads the duel courts' layouts
-(`layout.ts`); a raid arena or a Spire zone needs its own reader there first.
+One session can make a court alone. These steps are for a duel
+court; "Raid arenas and Spire zones" below says what those have and still need.
 
 1. **Keep today's court to compare with.** `git worktree add <old> <the commit
 before yours>`, `npm ci` there, copy `scripts/court-blender/look/` and
@@ -115,19 +115,25 @@ court's own, so several courts can be made side by side without touching the
 same files. A new option in the kit gets a default that leaves every other
 court's pictures as they were.
 
-| File             | Its one job                                                      |
-| ---------------- | ---------------------------------------------------------------- |
-| `make.mts`       | layout, renders, painting, cutting, the hash                     |
-| `layout.ts`      | the court's numbers and each part's window, read from the game   |
-| `inputs.ts`      | which scripts a court's pictures are made by, and their hash     |
-| `game_view.py`   | the game's camera and sun: `place(x, y, up)` takes the game's px |
-| `sand.py`        | ground as one sheet; wind ripples, cracked clay                  |
-| `rock.py`        | banded stone: blocks, cliffs, arches                             |
-| `light.py`       | how strong sun, sky and the painter's light are                  |
-| `render.py`      | one part of one court                                            |
-| `paint_court.py` | the painter's light, haze, the warm pen, brush and paper         |
-| `cut.py`         | the painted parts into the game's pictures                       |
-| `look/`          | the court in the real client: screenshots, textures, contrast    |
+| File                | Its one job                                                        |
+| ------------------- | ------------------------------------------------------------------ |
+| `make.mts`          | layout, renders, painting, cutting, the hash                       |
+| `layout.ts`         | a duel court's numbers and each part's window, read from the game  |
+| `raid-layout.ts`    | the same for a raid arena, with its zones and its boss's places    |
+| `spire-layout.ts`   | the same for each court of a Spire zone                            |
+| `boss-places.ts`    | where a boss starts and rests, watched in the server's own room    |
+| `camera-room.ts`    | the screens to look at, what a raid's camera shows, the spare room |
+| `windows.ts`        | what every layout has: cover, hazards, the parts' windows          |
+| `grey.mts`, `grey/` | a raid arena or a Spire court as plain grey solids                 |
+| `inputs.ts`         | which scripts a court's pictures are made by, and their hash       |
+| `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
+| `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
+| `rock.py`           | banded stone: blocks, cliffs, arches                               |
+| `light.py`          | how strong sun, sky and the painter's light are                    |
+| `render.py`         | one part of one court                                              |
+| `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
+| `cut.py`            | the painted parts into the game's pictures                         |
+| `look/`             | the court in the real client: screenshots, textures, contrast      |
 
 A court's folder holds `court.py` (`LIGHT`, `lie(x, y, layout, dressed)` for
 the ground's height and color, `stand_round(layout, part)` for all that stands
@@ -135,6 +141,57 @@ round it, `cover(layout)`), `air.py` (`AIR`, `air(layer, img)`), and files of
 its own things: Sandstorm Canyon's are `palette.py`, `ground.py` (dunes and
 dry pans), `wind.py` (the two lanes), `finds.py` (the skeleton, tufts, chips),
 `cover.py`, `plants.py` and `pueblo.py`.
+
+## Raid arenas and Spire zones
+
+Their layouts are read as a duel court's is, from what the game plays by, and
+`court-raid-layout.test.ts` and `court-spire-layout.test.ts` hold them against
+the server's own rooms. To see one as plain grey solids, with its numbers drawn
+over it (under a minute, no art):
+
+```bash
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/grey.mts lagoon ascendant
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/grey.mts 1 gates
+```
+
+**A raid arena** (`raidLayoutOf(arena)`):
+
+- `cover`: what is solid. Only Cragmuff's coliseum has any, the five pillars,
+  and Cragmuff can break them. A lantern, brazier, mirror, post or island is
+  walked through, so its picture must not look like a wall.
+- `fights.raid` and `fights.ascendant`: the arena is also a Spire boss floor,
+  where rune pads, braziers and posts stand elsewhere. Paint neither set into
+  the floor; both are drawn by the fight.
+- `zones`: each with its reach `r`, and `most` where a trait or a chapter
+  makes it wider. Rings and stars painted on today's floors that no rule reads
+  are decoration and not listed.
+- `starts`, `rests`, `body`: where the boss stands at first, the box it stays in
+  while it attacks nobody, and its size. An attack can take it further.
+- `board`: the Lantern Yard's 8 by 5 tiles, which the fight counts by.
+
+**A Spire zone** (`spireLayoutOf(zone, layout)`) has five courts (`gates`,
+`walls`, `crystals`, `pylons`, `captain`), each with the floors it is used on,
+its stones, the stairs (solid as well), orbs, the rune ring and where Echoes
+appear. `open` is a story stage's floor with the stairs alone. The tenth floor
+is the boss's raid arena (`summit`).
+
+**What the camera shows.** `seen` is measured with the raid camera itself
+(`camera-room.ts`), a hit's push included: 990 px past each side, 319 above
+and 212 below, on a very wide, low window. Today's pictures against that, and
+against the spare room above (150 px or a quarter):
+
+| Picture     | Sides | Top | Bottom | Short of                      |
+| ----------- | ----- | --- | ------ | ----------------------------- |
+| Raid world  | 1000  | 450 | 450    | 19 px of the 469 wanted above |
+| Spire's sky | 520   | 340 | 340    | the sides, and 129 px above   |
+
+Past the Spire's sky a very wide window shows its plain background color
+today. A new picture should cover both.
+
+**Still to make** before one can be modeled whole: `make.mts`, `cut.py` and
+`inputs.ts` handle duel courts only, and `modeled-court.ts` places a duel
+court's pictures. A model's folder is `raid_<arena>` or `spire_zone_<n>`
+(`folder` in the layout), since `lagoon` alone could be a duel court's name.
 
 ## One scene, cut into pictures
 
