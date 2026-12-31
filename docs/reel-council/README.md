@@ -3,8 +3,10 @@
 A standing group that invents ideas for short vertical Reels that bring new
 players to TussleTails (owner, 30 Dec 2026). It only makes ideas: filming,
 posting and scheduling happen in other sessions, after the owner has picked.
-It copies the way the film's story room works: named members, gates, one list
-for each idea, and what the owner has locked stays locked.
+Since 30 December the ideas for the longer PvP films (a few minutes, sideways)
+come here too, before anyone films (owner, passed on by the
+coordinator). It copies the way the film's story room works: named members,
+gates, one list for each idea, and what the owner has locked stays locked.
 
 ## Members
 
@@ -67,3 +69,5 @@ changed until it opens, or dropped.
 ## Rounds
 
 - [Round 1, 30 December 2026](ideas-2026-12-30.md)
+- Round 2, 30 December 2026: [the 2.0 trailer](trailer-2-0.md) and [the long PvP
+  films](long-pvp-2026-12-30.md)
