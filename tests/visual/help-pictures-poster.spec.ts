@@ -39,6 +39,15 @@ for (const size of [
             cs(".guide-charge.is-ex .guide-move").boxShadow,
             cs(".guide-ex").textShadow,
           ],
+          // A skill's tile is round like its button in a match, and fills it.
+          tiles: [
+            ".guide-move",
+            ".guide-ultimate",
+            ".guide-charge.is-ex .guide-move",
+          ].map((s) => [
+            cs(`${s} .skill-art`).borderTopLeftRadius,
+            cs(s).paddingTop,
+          ]),
           meter: [
             cs(".guide-charge-bar").borderTopLeftRadius,
             cs(".guide-charge-bar i").borderTopLeftRadius,
@@ -49,6 +58,7 @@ for (const size of [
       });
       expect(look.court).toBe("rgb(21, 21, 24)");
       expect(look.glows).toEqual(["none", "none", "none", "none"]);
+      expect(look.tiles).toEqual(Array(3).fill(["50%", "0px"]));
       expect(look.meter).toEqual(["0px", "0px", "none", "rgb(255, 214, 91)"]);
       await snap(
         page,
