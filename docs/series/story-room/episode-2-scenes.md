@@ -633,7 +633,7 @@ Not heard. Looked at: `ink-56` at 6 pictures a second, `ink-62` at 4, four enlar
 
 ### Scenes 10 and 12: our yes of `e5e1f65c2` is taken back
 
-The LEAD held both back for two things we passed: in 63 the arm is not seen on the counter's top, it seems to start at the edge; in 56 and 57 the hole in the beam, where the ink comes out, is drawn flat to the camera on a surface that is turned away. Both are new fixed questions ([script-rules.md](script-rules.md), "Things have models", points 10 and 11). Short clips of 57 and 63 come to the LEAD and to us together.
+The LEAD held both back for two things we passed: in 63 the arm is not seen on the counter's top, it seems to start at the edge; in 56 and 57 the small black hole in the middle beam is drawn flat to the camera on a surface that is turned away (we looked again: in `ink-56` it also reaches out past the beam's right edge). Both are new fixed questions ([script-rules.md](script-rules.md), "Things have models", points 10 and 11). Short clips of 57 and 63 come to the LEAD and to us together.
 
 ## Episode 1, the full film with the mended paw, `957e6214c`: no must
 
