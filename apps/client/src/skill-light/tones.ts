@@ -1,3 +1,4 @@
+import { mixColour } from "../animation/colour-cycle";
 import { boltTones } from "../fx-bits/current";
 import { iceTones } from "../fx-bits/crystal";
 import { fireTones } from "../fire/tones";
@@ -16,10 +17,11 @@ const OF = {
     const { body, lit } = boltTones(color);
     return { light: body, tint: body, core: lit };
   },
-  // Gold, not its red: a red floor is a warning.
+  // Gold, and amber where it is laid on: a red or violet floor is a warning,
+  // and its own orange turns pink over a violet court.
   coals: (color: number): LightTones => {
     const { gold, body, pale } = fireTones(color, "coals");
-    return { light: gold, tint: body, core: pale };
+    return { light: gold, tint: mixColour(body, gold, 0.6), core: pale };
   },
   ice: (color: number): LightTones => {
     const { mid, lit, core } = iceTones(color);

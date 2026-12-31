@@ -33,6 +33,8 @@ const FILES = [
   ...readdirSync(join(SRC, "skill-fx"), { recursive: true, encoding: "utf8" })
     .filter((f) => f.endsWith(".ts"))
     .map((f) => `skill-fx/${f}`),
+  // The light of their moves.
+  ...readdirSync(join(SRC, "skill-light")).map((f) => `skill-light/${f}`),
 ];
 const OWN_OBJECTS =
   /\.add\.(graphics|image|sprite|text|circle|rectangle|ellipse|particles|container|line|polygon|arc|star|triangle|zone)\s*\(|new\s+Phaser\./;
@@ -44,6 +46,7 @@ it("finds the skill effect files", () => {
   expect(FILES).toContain("ultimate-fx/radiant-flare.ts");
   expect(FILES).toContain("fx-bits/light.ts");
   expect(FILES).toContain("skill-fx/voltkit/index.ts");
+  expect(FILES).toContain("skill-light/lamp.ts");
 });
 
 it("draws skill effects through the effects engine, not with their own scene objects", () => {

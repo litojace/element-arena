@@ -51,7 +51,7 @@ export const MOVE_LIGHTS: Readonly<Record<string, MoveLight>> = {
     source: "lightning",
     cast: { r: 66, ms: 260, power: 0.75 },
     flight: { r: 88, power: 0.75 },
-    impact: { r: 122, ms: 520, power: 1 },
+    impact: { r: 122, ms: 520, power: 0.85 },
   },
   "lightning-rod": {
     source: "lightning",
@@ -78,23 +78,23 @@ export const MOVE_LIGHTS: Readonly<Record<string, MoveLight>> = {
     source: "coals",
     cast: { r: 54, ms: 280, power: 0.6 },
     zone: { share: 0.75, power: 0.55, falls: true },
-    strike: { share: 1.2, ms: 620, power: 1 },
+    strike: { share: 1.75, ms: 620, power: 0.95 },
   },
   "hot-coals": {
     source: "coals",
     cast: { r: 54, ms: 280, power: 0.6 },
-    zone: { share: 1.05, power: 0.55, breathes: 0.3 },
+    zone: { share: 1.45, power: 0.7, breathes: 0.3 },
   },
   "ember-curtain": {
     source: "coals",
     cast: { r: 54, ms: 280, power: 0.6 },
-    zone: { r: 74, power: 0.62, line: true, breathes: 0.3 },
+    zone: { r: 88, power: 1, line: true, breathes: 0.3 },
   },
   "chestnut-storm": {
     source: "coals",
     cast: { r: 84, ms: 420, power: 0.8 },
-    zone: { share: 0.7, power: 0.5, falls: true },
-    strike: { share: 1.15, ms: 640, power: 0.9 },
+    zone: { share: 0.6, power: 0.5, falls: true },
+    strike: { share: 1.25, ms: 640, power: 0.9 },
   },
   // Glacelle: ice gives none, it catches.
   "rime-shard": {
@@ -110,7 +110,7 @@ export const MOVE_LIGHTS: Readonly<Record<string, MoveLight>> = {
   "frost-bloom": {
     source: "ice",
     glints: { count: 5, size: 14, from: 0.55, to: 0.9 },
-    strike: { share: 1.05, ms: 480, power: 0.5 },
+    strike: { share: 1.4, ms: 480, power: 0.6 },
   },
   "frost-breath": {
     source: "ice",
@@ -119,6 +119,6 @@ export const MOVE_LIGHTS: Readonly<Record<string, MoveLight>> = {
   whiteout: {
     source: "ice",
     glints: { count: 8, size: 16, from: 0.75, to: 0.95 },
-    strike: { share: 1, ms: 560, power: 0.5 },
+    strike: { share: 1.25, ms: 560, power: 0.55 },
   },
 };

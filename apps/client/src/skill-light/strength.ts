@@ -17,7 +17,7 @@ export interface LightStrength {
 }
 const STRENGTHS: Readonly<Record<string, LightStrength>> = {
   calm: { pool: 0.62, reach: 1, rim: 0.5, bodies: 0, glint: 0.8, glints: 0.5 },
-  rich: { pool: 1, reach: 1.3, rim: 1, bodies: 1, glint: 1, glints: 1 },
+  rich: { pool: 1, reach: 1.2, rim: 1, bodies: 1, glint: 1, glints: 1 },
 };
 const SETTING_KEY = "ea-skill-light";
 

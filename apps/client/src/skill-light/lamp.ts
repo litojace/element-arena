@@ -30,21 +30,28 @@ export function pool(
 ) {
   const wide = r * strength.reach,
     alpha = light * strength.pool;
-  fx.soft(at.x, at.y, wide, tones.tint, TINT * alpha, 0.78, TINT_DEPTH);
-  fx.glow(at.x, at.y, wide * 0.9, tones.light, 0.6 * alpha, true);
+  fx.soft(at.x, at.y, wide * 0.85, tones.tint, TINT * alpha, 0.78, TINT_DEPTH);
+  fx.glow(at.x, at.y, wide * 0.85, tones.light, 0.6 * alpha, true);
 }
 
+/** A pool shows to about half its size, so a lane's lie this share of it apart:
+ * nearer than that they run together, one even band. */
+const LANE_STEP = 0.5;
+const LANE_POOLS = 8;
 /** Light on the floor along a line. */
 export function lane(lamp: Lamp, from: Pt, to: Pt, r: number, light: number) {
   const long = Math.hypot(to.x - from.x, to.y - from.y),
-    n = Math.max(2, Math.min(6, Math.round(long / (r * 1.1)) + 1));
+    n = Math.max(
+      2,
+      Math.min(LANE_POOLS, Math.round(long / (r * LANE_STEP)) + 1),
+    );
   for (let i = 0; i < n; i++) {
     const k = i / (n - 1);
     pool(
       lamp,
       { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k },
       r,
-      light * 0.7,
+      light * 0.5,
     );
   }
 }
