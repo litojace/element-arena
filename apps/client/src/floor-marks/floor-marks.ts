@@ -66,7 +66,16 @@ export class FloorMarks {
   /** Lets `dt` seconds pass, then paints them all, the oldest at the bottom. */
   paint(g: G, dt: number, plain: boolean) {
     this.tracks = this.tracks.filter((track) => !track.over);
-    for (const track of this.tracks) track.paint(g, dt, plain);
+    for (const track of this.tracks) track.pass(dt);
+    this.tracks.forEach((track, i) => {
+      // Tracks in one look are painted together, with the first of them.
+      if (this.tracks.findIndex((t) => t.alike(track)) === i)
+        track.paint(
+          g,
+          plain,
+          this.tracks.slice(i + 1).filter((t) => t.alike(track)),
+        );
+    });
     for (const m of this.lying)
       // One that has just come is seen from its very beginning.
       if (m.fresh) m.fresh = false;

@@ -217,6 +217,9 @@ interface Tone {
  * its own edge to the next one's, this little (px) under it. */
 const UNDER = 0.6;
 const STATIONS = { near: 26, far: 10 };
+/** A coil has one of them every so many px across, down to the fewest that
+ * still draw its flames. */
+const STATION = { every: 5, fewest: 12 };
 /** Each tone's upper and lower edge along the piece being painted: x, y. */
 const edges = Array.from({ length: 5 }, () => ({
   upper: new Float64Array(2 * (STATIONS.near + 1)),
@@ -231,9 +234,12 @@ function paintBand(
   alpha: number,
   tones: readonly Tone[],
 ) {
-  const { shape, r, time } = f.t,
-    n = near ? STATIONS.near : STATIONS.far;
+  const { shape, r, time } = f.t;
   alongBand(f, band, near, (from, to) => {
+    const across = (2 * f.half(heightAt((from + to) / 2))) / STATION.every,
+      n = near
+        ? Math.round(Math.min(STATIONS.near, Math.max(STATION.fewest, across)))
+        : STATIONS.far;
     for (let i = 0; i <= n; i++) {
       const turns = from + ((to - from) * i) / n,
         h = heightAt(turns),
@@ -292,12 +298,19 @@ function fillEdges(
 }
 
 /** Tongues of fire that peel off where the bands go round its sides. */
-function tongues(fx: Fx, f: Funnel, bands: readonly Band[]) {
+function tongues(
+  fx: Fx,
+  f: Funnel,
+  bands: readonly Band[],
+  /** 0 in a crowd: none. */
+  alone: number,
+) {
   const { tones, time, depth, alpha = 1, tip, seed } = f.t,
     // Each is a picture, dear to paint: some of the turns throw one off.
     every = fx.lavish ? 2 : 3,
     from = Math.max(30, tip + POINT * 0.4),
     flames: Flame[] = [];
+  if (alone <= 0) return;
   bands.forEach(({ phase }, i) => {
     for (const side of [0, 0.5])
       for (let n = Math.ceil(turnsTo(from) + phase - side); ; n++) {
@@ -317,7 +330,7 @@ function tongues(fx: Fx, f: Funnel, bands: readonly Band[]) {
           seed: mine,
           time,
           tones,
-          alpha: alpha * room,
+          alpha: alpha * alone * room,
           turn: (left ? -1 : 1) * (0.42 + 0.3 * hash(mine + 5)),
           depth,
         });
@@ -327,9 +340,18 @@ function tongues(fx: Fx, f: Funnel, bands: readonly Band[]) {
 }
 
 /** Burning stones it carries round, on its near or its far side. */
-function stones(g: G, f: Funnel, near: boolean, alpha: number) {
+function stones(
+  g: G,
+  f: Funnel,
+  near: boolean,
+  alpha: number,
+  /** 0 in a crowd: only every other one is left. */
+  alone: number,
+) {
   const { time, shape, tones, tip, r } = f.t;
   for (let i = 0; i < 4; i++) {
+    const shown = alpha * (i % 2 ? alone : 1);
+    if (shown <= 0) continue;
     const a = (i * TAU * 3) / 8 - (time / 1000) * shape.spin * TAU * 0.6,
       h = 80 + 62 * i + 10 * Math.sin(time / 300 + i);
     if (Math.sin(a) > 0 !== near || h < tip + POINT * 0.6 || h > f.high)
@@ -346,12 +368,37 @@ function stones(g: G, f: Funnel, near: boolean, alpha: number) {
             y: p.y + Math.sin(way) * far + down,
           };
         });
-    g.fillStyle(tones.ink, alpha).fillPoints(rock(2.5), true);
+    g.fillStyle(tones.ink, shown).fillPoints(rock(2.5), true);
     // Red-hot below, its crust lit from above.
-    g.fillStyle(tones.body, alpha).fillPoints(rock(0), true);
-    g.fillStyle(0x3a221a, alpha).fillPoints(rock(-1, -2.5), true);
-    g.fillStyle(0x7a5040, alpha).fillPoints(rock(-size * 0.45, -4), true);
+    g.fillStyle(tones.body, shown).fillPoints(rock(0), true);
+    g.fillStyle(0x3a221a, shown).fillPoints(rock(-1, -2.5), true);
+    g.fillStyle(0x7a5040, shown).fillPoints(rock(-size * 0.45, -4), true);
   }
+}
+
+/** How crowded it is with tornadoes, 0 to 1, by the scene's effects. */
+const crowds = new WeakMap<Fx, { at: number; now: number; crowded: number }>();
+/** How long one takes to make room for another (s). */
+const MAKES_ROOM = 0.25;
+/**
+ * Counts this one in: 1 where others stand too, and two of them in full would
+ * cost a phone its frame rate. It eases over, so nothing blinks out.
+ */
+function crowdedWith(fx: Fx) {
+  let crowd = crowds.get(fx);
+  if (!crowd) crowds.set(fx, (crowd = { at: fx.time, now: 0, crowded: 0 }));
+  if (crowd.at !== fx.time) {
+    const step = (fx.time - crowd.at) / 1000 / MAKES_ROOM,
+      // Long after the last one, it starts over.
+      many = step < 1 ? crowd.now : 0;
+    crowd.crowded = Math.min(
+      1,
+      Math.max(0, crowd.crowded + (many > 1 ? step : -step)),
+    );
+    Object.assign(crowd, { at: fx.time, now: 0 });
+  }
+  crowd.now++;
+  return crowd.crowded;
 }
 
 /** Draws it. What stands behind it is hidden: `depth` says who does. */
@@ -367,9 +414,10 @@ export function fireTornado(fx: Fx, g: G, t: Tornado) {
       phase0: i * 11,
       thick: (0.27 * shape.bands) / count,
     })),
-    shade = mixColour(tones.deep, tones.ink, 0.55);
-  tongues(fx, f, bands);
-  if (fx.lavish) stones(g, f, false, alpha);
+    shade = mixColour(tones.deep, tones.ink, 0.55),
+    alone = 1 - crowdedWith(fx);
+  tongues(fx, f, bands, alone);
+  if (fx.lavish) stones(g, f, false, alpha, alone);
   body(g, f, tones.ink, alpha, 3.5);
   body(g, f, shade, alpha);
   // Its far side, through the gaps, and the light of its core.
@@ -377,12 +425,14 @@ export function fireTornado(fx: Fx, g: G, t: Tornado) {
     color: mixColour(shade, tones.deep, 0.8),
     ...{ low: 0.15, high: 0.15, flames: 0 },
   };
-  for (const band of bands) paintBand(g, f, band, false, alpha, [far]);
-  core(g, f, tones.body, alpha, 0.5, 330);
-  core(g, f, tones.gold, alpha, 0.3, 230);
+  if (alone > 0)
+    for (const band of bands)
+      paintBand(g, f, band, false, alpha * alone, [far]);
+  core(g, f, tones.body, alpha * alone, 0.5, 330);
+  core(g, f, tones.gold, alpha * alone, 0.3, 230);
   const near = nearTones(tones);
   for (const band of bands) paintBand(g, f, band, true, alpha, near);
-  if (fx.lavish) stones(g, f, true, alpha);
+  if (fx.lavish) stones(g, f, true, alpha, alone);
 }
 /** A band on its near side, from its line to its heart. */
 const nearTones = ({ ink, deep, body, gold, pale }: FireTones): Tone[] => [
@@ -404,7 +454,7 @@ function core(
   const { tip, time } = f.t,
     low = Math.max(0, tip + POINT * 0.5 * f.t.pointed),
     top = Math.min(f.high, high);
-  if (top - low < 20) return;
+  if (alpha <= 0 || top - low < 20) return;
   g.fillStyle(color, alpha);
   strip.begin();
   for (let i = 0; i <= 14; i++) {

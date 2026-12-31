@@ -113,6 +113,7 @@ function putSlab(g: G, c: Covered, alpha: number, plain: boolean) {
 
 export const BROKEN_SLABS: TrackLook = (g, { slabs, plain }) => {
   for (const c of slabs)
-    if (c.fits < 1) putPiece(g, c, c.alpha * burntAt(c));
+    if (c.hidden) continue;
+    else if (c.fits < 1) putPiece(g, c, c.alpha * burntAt(c));
     else putSlab(g, c, c.alpha * burntAt(c), plain);
 };

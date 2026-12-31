@@ -18,6 +18,8 @@ export interface Covered {
   /** How far its middle was from what covered it, at the nearest: 0 along the
    * middle of the way, 1 at the edge of what was covered. */
   aside: number;
+  /** What it lies under now hides all of it: no need to paint it. */
+  hidden: boolean;
   /** 1 is all of it; less is the size of the piece that broke off. */
   fits: number;
   /** Where that piece lies, from its slab: against those it broke off from. */
@@ -39,6 +41,9 @@ const LIFE = 3.4,
  * piece of one that still counts, and the largest. */
 const EDGE = 0.97,
   PIECE = { least: 0.4, most: 0.92 };
+/** Whatever reaches no further than this (a share of the radius) is hidden
+ * under what covers it, which is whole by then (s). */
+const HIDES = { within: 0.87, after: 0.25 };
 /** Under it this long, a slab is as broken as it gets (s). */
 const LONG = { from: 0.65, to: 1.15 };
 
@@ -51,6 +56,7 @@ export class Track {
   private clock = 0;
   private covered = new Map<number, Covered>();
   private lastCover = 0;
+  private firstCover?: number;
 
   constructor(
     readonly r: number,
@@ -62,6 +68,7 @@ export class Track {
     const { r, clock } = this,
       since = clock - this.lastCover;
     this.lastCover = clock;
+    const whole = clock - (this.firstCover ??= clock) >= HIDES.after;
     eachSlabNear(at, r, (slab) => {
       const out = Math.hypot(slab.middle.x - at.x, slab.middle.y - at.y),
         room = (r * EDGE - out) / slab.reach;
@@ -76,10 +83,12 @@ export class Track {
           dx: (at.x - slab.middle.x) * pulled,
           dy: (at.y - slab.middle.y) * pulled,
         },
+        hidden = whole && out + slab.reach < r * HIDES.within,
         known = this.covered.get(slab.key);
       if (known) {
         known.left = clock;
         known.under += since;
+        known.hidden = hidden;
         known.aside = Math.min(known.aside, out / r);
         if (fits > known.fits) Object.assign(known, { fits, ...lies });
       } else
@@ -87,6 +96,7 @@ export class Track {
           slab,
           ...{ left: clock, age: 0, alpha: 1 },
           ...{ under: 0, heavy: 0, aside: out / r, fits },
+          hidden,
           ...lies,
         });
     });
@@ -104,16 +114,70 @@ export class Track {
     return this.clock - this.lastCover >= LIFE;
   }
 
-  /** Lets `dt` seconds pass, then paints it. */
-  paint(g: G, dt: number, plain: boolean) {
+  /** Lets `dt` seconds pass. */
+  pass(dt: number) {
     this.clock += dt;
     for (const [key, c] of this.covered) {
       c.age = this.clock - c.left;
+      // It has gone on.
+      if (c.age > dt * 1.5) c.hidden = false;
       c.alpha = 1 - smoothstep(LIFE - GOES, LIFE, c.age);
       c.heavy = smoothstep(LONG.from, LONG.to, c.under);
       if (c.age >= LIFE) this.covered.delete(key);
     }
-    if (this.covered.size)
-      this.look(g, { slabs: this.covered.values(), plain });
   }
+
+  /** Paints it, with the `others` that lie on the floor in the same look. */
+  paint(g: G, plain: boolean, others: readonly Track[] = []) {
+    const all = [this, ...others].filter((t) => t.covered.size);
+    if (!all.length) return;
+    const slabs =
+      all.length > 1
+        ? onceEach(all.map((t) => t.covered.values()))
+        : all[0].covered.values();
+    this.look(g, { slabs, plain });
+  }
+
+  /** Whether `other` can be painted with it. */
+  alike(other: Track) {
+    return this.look === other.look;
+  }
+}
+
+/**
+ * The slabs of several tracks, with each whole one that more than one of them
+ * went over only once: a phone would pay for every copy. It is as dark, as
+ * near the middle, as worn and as hot as the most of them, each by how much of
+ * it is left, so nothing jumps when the older one is gone.
+ */
+export function onceEach(
+  tracks: readonly Iterable<Covered>[],
+): Iterable<Covered> {
+  const whole = new Map<number, Covered>(),
+    pieces: Covered[] = [];
+  for (const track of tracks)
+    for (const c of track) {
+      const same = whole.get(c.slab.key);
+      if (c.fits < 1) pieces.push(c);
+      else
+        whole.set(
+          c.slab.key,
+          same
+            ? {
+                ...c,
+                alpha: Math.max(c.alpha, same.alpha),
+                aside:
+                  1 -
+                  Math.max(
+                    c.alpha * (1 - c.aside),
+                    same.alpha * (1 - same.aside),
+                  ),
+                heavy: Math.max(c.alpha * c.heavy, same.alpha * same.heavy),
+                age: Math.min(c.age, same.age),
+                hidden: c.hidden || same.hidden,
+              }
+            : c,
+        );
+    }
+  return [...whole.values(), ...pieces];
 }

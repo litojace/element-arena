@@ -10,6 +10,7 @@ import {
 } from "../../apps/client/src/floor-marks/paving";
 import {
   Track,
+  onceEach,
   type Covered,
   type TrackLook,
 } from "../../apps/client/src/floor-marks/track";
@@ -40,13 +41,15 @@ function walk(look: TrackLook, plain = false) {
   for (const at of way) {
     shapes.length = 0;
     track.cover(at);
-    track.paint(g, FRAME, plain);
+    track.pass(FRAME);
+    track.paint(g, plain);
   }
   /** Lets this much time pass; what the last frame painted. */
   const after = (seconds: number) => {
     for (let t = 0; t < seconds; t += FRAME) {
       shapes.length = 0;
-      track.paint(g, FRAME, plain);
+      track.pass(FRAME);
+      track.paint(g, plain);
     }
     return [...shapes];
   };
@@ -121,6 +124,37 @@ describe("what Sunfire Pillar leaves in the floor", () => {
       expect(painted / covered).toBeLessThan(1.15);
       expect(painted / covered).toBeGreaterThan(0.6);
     }
+  });
+
+  it("leaves out only what the lava lies on now", () => {
+    let slabs: Covered[] = [];
+    const { way, after } = walk((_g, view) => (slabs = [...view.slabs]));
+    const at = way[way.length - 1],
+      hidden = slabs.filter((c) => c.hidden);
+    expect(hidden.length).toBeGreaterThan(3);
+    for (const { slab } of hidden)
+      for (const p of slab.corners)
+        expect(Math.hypot(p.x - at.x, p.y - at.y)).toBeLessThan(0.9 * R);
+    after(3 * FRAME);
+    expect(slabs.filter((c) => c.hidden)).toEqual([]);
+  });
+
+  it("paints a slab two pillars went over once, and jumps at no moment", () => {
+    const covered = (c: Partial<Covered>): Covered => ({
+        slab: slabsNear({ x: 0, y: 0 }, 40)[0],
+        ...{ left: 0, age: 1, alpha: 1, under: 0, heavy: 0, aside: 0 },
+        ...{ hidden: false, fits: 1, dx: 0, dy: 0 },
+        ...c,
+      }),
+      together = (...all: Covered[]) => [...onceEach(all.map((c) => [c]))],
+      young = covered({ age: 0.2, aside: 0.6, heavy: 0.1 });
+    expect(together(young, young)).toHaveLength(1);
+    // The older one, right before it is gone.
+    const [last] = together(covered({ age: 3.4, alpha: 0, heavy: 1 }), young);
+    expect(last).toMatchObject({ alpha: 1, age: 0.2, heavy: 0.1 });
+    expect(last.aside).toBeCloseTo(0.6);
+    // Pieces lie where their own track's edge is.
+    expect(together(young, covered({ fits: 0.6 }))).toHaveLength(2);
   });
 
   it("goes slab by slab, with a fade, and then lets go of the floor", () => {
