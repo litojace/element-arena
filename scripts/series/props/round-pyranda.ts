@@ -6,17 +6,20 @@
  * startled one, his mouth open: the only one he turns round with. His eyes go
  * ahead of him, up.
  */
+import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
 import { FORMS, between, type MouthForm } from "../engine/lip-shapes";
 import { foldEar } from "../engine/ear-fold";
 import { drawMouthForm } from "../engine/mouth-drawing";
 import { pathPoints } from "../engine/path-points";
-import { mix } from "../engine/time";
+import { clamp, mix } from "../engine/time";
 import {
   goesRound,
+  lineBetween,
   ovalBetween,
   type TurnedLine,
   type TurnedOval,
 } from "../engine/turn-round";
+import { leastDepth } from "./polyline";
 import type { Look, MovedHead, RoundArt } from "./round-art";
 import {
   drawInk,
@@ -170,20 +173,14 @@ function drawEar(
   drawInk(c, edge, INK);
 }
 
-/** The pen on something round, as wide as is left of it there; not at all when
- *  only a hair is, nor what would be a mere fleck then. */
-const EDGE_ON = 0.2,
-  FLECK = 0.45;
-function onSkull(
-  c: Pen,
-  k: number,
-  shape: TurnedOval,
-  draw: (at: { x: number; y: number; wide: number }) => void,
-  least = EDGE_ON,
-) {
-  const { x, y, rx } = ovalBetween(shape, k),
-    wide = rx / shape.front[2];
-  if (wide > least) draw({ x, y, wide });
+/** His far eye is so narrow, against all of it, when it goes behind his snout:
+ *  any narrower and it would lie over his nose. All that is round it goes with
+ *  it. */
+const FAR_GOES = 0.45;
+function sidesSeen(k: number): readonly ("far" | "near")[] {
+  const { front } = OVALS.farEye,
+    left = ovalBetween(OVALS.farEye, k).rx / front[2];
+  return left > FAR_GOES ? ["far", "near"] : ["near"];
 }
 /** The ticks on his crown, gone from the side. */
 const TICKS = [
@@ -193,28 +190,20 @@ const TICKS = [
 ];
 function drawMarks(c: Pen, look: Look) {
   const { k } = look;
-  const drawSpot = (spot: TurnedOval, tilt: number) =>
-    onSkull(
-      c,
-      k,
-      spot,
-      ({ x, y, wide }) => {
-        const path = new Path2D();
-        path.ellipse(x, y, 9 * wide, 5.2, (tilt * Math.PI) / 180, 0, 7);
-        c.fillStyle = WHITE;
-        c.fill(path);
-      },
-      FLECK,
-    );
-  drawSpot(OVALS.farSpot, -14);
-  drawSpot(OVALS.nearSpot, mix(14, 10, k));
-  c.globalAlpha = 0.5;
-  for (const tear of [PYRANDAS_SHAPES.farTear, PYRANDAS_SHAPES.nearTear])
-    drawInk(c, pathOf(tear, k), SOCK, 6);
-  c.globalAlpha = 1;
+  const sides = sidesSeen(k);
   c.fillStyle = WHITE;
-  c.fill(pathOf(PYRANDAS_SHAPES.farCheek, k));
-  c.fill(pathOf(PYRANDAS_SHAPES.nearCheek, k));
+  for (const side of sides) {
+    const { x, y, rx, ry } = ovalBetween(OVALS[`${side}Spot`], k),
+      tilt = side === "far" ? -14 : mix(14, 10, k),
+      path = new Path2D();
+    path.ellipse(x, y, rx, ry, (tilt * Math.PI) / 180, 0, 7);
+    c.fill(path);
+  }
+  c.globalAlpha = 0.5;
+  for (const side of sides)
+    drawInk(c, pathOf(PYRANDAS_SHAPES[`${side}Tear`], k), SOCK, 6);
+  c.globalAlpha = 1;
+  for (const side of sides) c.fill(pathOf(PYRANDAS_SHAPES[`${side}Cheek`], k));
   c.fill(ovalOf(OVALS.muzzle, k).path);
   c.globalAlpha = 0.36 * (1 - k);
   for (const front of TICKS)
@@ -227,48 +216,40 @@ function drawMarks(c: Pen, look: Look) {
 const LOOKS = { ahead: 0.26, up: 0.24 } as const;
 function drawEye(c: Pen, look: Look, eye: TurnedOval) {
   const { k } = look,
-    [, , w, h] = eye.front;
-  onSkull(c, k, eye, ({ x, y, wide }) => {
-    // (In its own units, thinner toward the edge; the light stays on the
-    // viewer's left.)
-    const oval = (
-      at: readonly [x: number, y: number, rx: number, ry: number],
-      fill: string,
-      ink = true,
-    ) => {
-      const path = new Path2D(),
-        [ox, oy, rx, ry] = at;
-      path.ellipse(
-        x + ox * w * wide,
-        y + oy * h,
-        rx * w * wide,
-        ry * h,
-        0,
-        0,
-        7,
-      );
-      c.fillStyle = fill;
-      c.fill(path);
-      if (ink) drawInk(c, path, INK);
-      return path;
-    };
-    const ahead = -LOOKS.ahead * k,
-      up = -LOOKS.up,
-      lit = (at: number) => ahead + leaning(look, at, at);
-    c.save();
-    c.clip(oval([0, 0, 1, 1], DARK));
-    oval([ahead, 0.2 + up, 0.66, 0.48], "#ffb84d");
-    c.globalAlpha = 0.85;
-    oval([ahead, 0.39 + up, 0.5, 0.25], "#ffd89d", false);
-    c.globalAlpha = 1;
-    oval([ahead, 0.14 + up, 0.38, 0.36], DARK);
-    oval([lit(-0.28), -0.38 + up, 0.4, 0.34], "#ffffff");
-    oval([lit(0.4), 0.36 + up, 0.085, 0.078], "#ffffff", false);
-    c.restore();
-    const edge = new Path2D();
-    edge.ellipse(x, y, w * wide, h, 0, 0, 7);
-    drawInk(c, edge, INK);
-  });
+    [, , w, h] = eye.front,
+    { x, y, rx } = ovalBetween(eye, k),
+    wide = rx / w;
+  // (In its own units, thinner toward the edge; the light stays on the
+  // viewer's left.)
+  const oval = (
+    at: readonly [x: number, y: number, rx: number, ry: number],
+    fill: string,
+    ink = true,
+  ) => {
+    const path = new Path2D(),
+      [ox, oy, rx, ry] = at;
+    path.ellipse(x + ox * w * wide, y + oy * h, rx * w * wide, ry * h, 0, 0, 7);
+    c.fillStyle = fill;
+    c.fill(path);
+    if (ink) drawInk(c, path, INK);
+    return path;
+  };
+  const ahead = -LOOKS.ahead * k,
+    up = -LOOKS.up,
+    lit = (at: number) => ahead + leaning(look, at, at);
+  c.save();
+  c.clip(oval([0, 0, 1, 1], DARK));
+  oval([ahead, 0.2 + up, 0.66, 0.48], "#ffb84d");
+  c.globalAlpha = 0.85;
+  oval([ahead, 0.39 + up, 0.5, 0.25], "#ffd89d", false);
+  c.globalAlpha = 1;
+  oval([ahead, 0.14 + up, 0.38, 0.36], DARK);
+  oval([lit(-0.28), -0.38 + up, 0.4, 0.34], "#ffffff");
+  oval([lit(0.4), 0.36 + up, 0.085, 0.078], "#ffffff", false);
+  c.restore();
+  const edge = new Path2D();
+  edge.ellipse(x, y, w * wide, h, 0, 0, 7);
+  drawInk(c, edge, INK);
 }
 /** His jaw down, from the front and from the side: `engine/speaking-heads.ts`
  *  has it so there, a bit narrower from the side. */
@@ -277,67 +258,6 @@ const AGAPE = {
   side: { ...FORMS.wide, wide: FORMS.wide.wide * 0.86 },
 } as const satisfies Record<string, MouthForm>;
 const MOUTH = { front: 100.4, side: 70.4, y: 110.6 } as const;
-/** The bead of worry on his left temple: on the far side of one that looks to
- *  the viewer's right. */
-const BEAD = "M0 -9Q7 0 5.6 4Q0 10 -5.6 4Q-7 0 0 -9Z",
-  GLEAM = "M-2.4 1Q-2.8 3.6 -1 5";
-const BEAD_AT = {
-  near: { front: [135, 76, 1, 1], side: [119, 78, 1, 1], round: SKULL },
-  far: { front: [65, 76, 1, 1], round: SKULL },
-} as const satisfies Record<string, TurnedOval>;
-function drawFace(c: Pen, look: Look) {
-  const { k } = look;
-  c.fillStyle = INK;
-  c.fill(pathOf(PYRANDAS_SHAPES.nose, k));
-  c.globalAlpha = 0.7;
-  c.fillStyle = "#ffffff";
-  c.fill(ovalOf(OVALS.glint, k).path);
-  c.globalAlpha = 1;
-  c.save();
-  c.translate(goesRound(MOUTH.front, MOUTH.side, FACE, k), MOUTH.y);
-  drawMouthForm(c, between(AGAPE.front, AGAPE.side, k), {
-    ...{ id: "pyranda", half: 7, ink: INK },
-  });
-  c.restore();
-  onSkull(
-    c,
-    k,
-    look.mirrored ? BEAD_AT.far : BEAD_AT.near,
-    ({ x, y, wide }) => {
-      const at = new DOMMatrix().translate(x, y).scale(wide, 1),
-        laid = (line: string) => {
-          const path = new Path2D();
-          path.addPath(new Path2D(line), at);
-          return path;
-        };
-      c.fillStyle = "#c4ecff";
-      c.fill(laid(BEAD));
-      drawInk(c, laid(BEAD), INK, 1.28);
-      c.globalAlpha = 0.9;
-      drawInk(c, laid(GLEAM), "#ffffff", 1.36);
-      c.globalAlpha = 1;
-    },
-  );
-  c.save();
-  c.clip(pathOf(PYRANDAS_SHAPES.head, k));
-  for (const eye of [OVALS.farEye, OVALS.nearEye]) drawEye(c, look, eye);
-  for (const [brow, eye] of [
-    [PYRANDAS_SHAPES.farBrow, OVALS.farEye],
-    [PYRANDAS_SHAPES.nearBrow, OVALS.nearEye],
-  ] as const)
-    onSkull(
-      c,
-      k,
-      eye,
-      () => {
-        c.translate(0, 1);
-        drawInk(c, pathOf(brow, k), INK, 3.4);
-        c.translate(0, -1);
-      },
-      FLECK,
-    );
-  c.restore();
-}
 /** From the side the jaw goes down with that mouth, its chin with it. */
 const JAW_DOWN: TurnedLine = {
   front: PLUSH_SHAPES.head.front,
@@ -346,6 +266,65 @@ const JAW_DOWN: TurnedLine = {
     "Q79 124.5 66 121.5Q54.5 117.5 52 107",
   ),
 };
+/** The bead of worry on his left temple. One who looks to the viewer's right
+ *  has it on his far side, past the edge of his head. */
+const BEAD = "M0 -9Q7 0 5.6 4Q0 10 -5.6 4Q-7 0 0 -9Z",
+  GLEAM = "M-2.4 1Q-2.8 3.6 -1 5";
+const BEAD_AT = { front: [135, 76], side: [119, 78] } as const;
+/** The pen's width round it. */
+const BEAD_INK = 1.28;
+/** It comes in and goes out as it lies so deep in his fur, in art units: not at
+ *  all where any of it would be past the edge of his head. */
+const BEAD_COMES = { from: 0.5, whole: 6 } as const;
+function drawBead(c: Pen, { k, mirrored }: Look) {
+  if (mirrored) return;
+  const { front, side } = BEAD_AT,
+    x = goesRound(front[0], side[0], SKULL, k),
+    y = mix(front[1], side[1], k);
+  const deep = leastDepth(
+      pathPoints(BEAD).map((at) => ({ x: x + at.x, y: y + at.y })),
+      pathPoints(lineBetween(JAW_DOWN, k)),
+    ),
+    inside = deep - (BEAD_INK + CHAMPION_OUTLINE) / 2,
+    { from, whole } = BEAD_COMES,
+    seen = clamp((inside - from) / (whole - from));
+  if (!seen) return;
+  const bead = new Path2D(BEAD);
+  c.translate(x, y);
+  c.globalAlpha = seen;
+  c.fillStyle = "#c4ecff";
+  c.fill(bead);
+  drawInk(c, bead, INK, BEAD_INK);
+  c.globalAlpha = 0.9 * seen;
+  drawInk(c, new Path2D(GLEAM), "#ffffff", 1.36);
+  c.globalAlpha = 1;
+  c.translate(-x, -y);
+}
+function drawFace(c: Pen, look: Look) {
+  const { k } = look;
+  c.save();
+  c.translate(goesRound(MOUTH.front, MOUTH.side, FACE, k), MOUTH.y);
+  drawMouthForm(c, between(AGAPE.front, AGAPE.side, k), {
+    ...{ id: "pyranda", half: 7, ink: INK },
+  });
+  c.restore();
+  drawBead(c, look);
+  c.save();
+  c.clip(pathOf(PYRANDAS_SHAPES.head, k));
+  const sides = sidesSeen(k);
+  for (const side of sides) drawEye(c, look, OVALS[`${side}Eye`]);
+  c.translate(0, 1);
+  for (const side of sides)
+    drawInk(c, pathOf(PYRANDAS_SHAPES[`${side}Brow`], k), INK, 3.4);
+  c.restore();
+  // (Nearer than either eye.)
+  c.fillStyle = INK;
+  c.fill(pathOf(PYRANDAS_SHAPES.nose, k));
+  c.globalAlpha = 0.7;
+  c.fillStyle = "#ffffff";
+  c.fill(ovalOf(OVALS.glint, k).path);
+  c.globalAlpha = 1;
+}
 function drawHead(c: Pen, look: Look, moved: MovedHead) {
   inItsHead(c, look, () => {
     drawEar(c, look, "far", moved);

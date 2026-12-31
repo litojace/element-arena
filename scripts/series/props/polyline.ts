@@ -1,5 +1,6 @@
 /** Lines as many short steps: what an arm's edges and a torso's side are, so
  *  one can follow the other, meet it, and thin to nothing. */
+import { distance } from "../engine/alone";
 import type { Point } from "../engine/arms";
 import { mix } from "../engine/time";
 
@@ -75,6 +76,19 @@ export function isWithin({ x, y }: Point, shape: readonly Point[]) {
   });
   return is;
 }
+/** How deep a closed shape lies inside another, where it is least so: below 0,
+ *  so far a point of it is outside. */
+export const leastDepth = (shape: readonly Point[], around: readonly Point[]) =>
+  Math.min(
+    ...shape.map((it) => {
+      const away = Math.min(
+        ...around.map((a, i) =>
+          distance(it, a, around[(i + 1) % around.length]),
+        ),
+      );
+      return isWithin(it, around) ? away : -away;
+    }),
+  );
 
 /** Steps a curve between two lines is drawn in. */
 const ROUND_STEPS = 14;

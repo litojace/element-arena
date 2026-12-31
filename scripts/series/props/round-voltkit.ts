@@ -178,9 +178,6 @@ function drawMarks(c: Pen, { k }: Look) {
 function drawFace(c: Pen, { k }: Look) {
   const nose = ovalOf(VOLTKITS_OVALS.nose, k).path,
     mouth = pathOf(VOLTKITS_SHAPES.mouth, k);
-  c.fillStyle = INK;
-  c.fill(nose);
-  inked(c, nose);
   c.fillStyle = INSIDE;
   c.fill(mouth);
   inked(c, mouth, 1.28);
@@ -190,6 +187,10 @@ function drawFace(c: Pen, { k }: Look) {
   c.clip(pathOf(VOLTKITS_SHAPES.head, k));
   drawEyes(c, k);
   c.restore();
+  // (Nearer than either eye.)
+  c.fillStyle = INK;
+  c.fill(nose);
+  inked(c, nose);
 }
 function drawLens(c: Pen, look: Look, lens: TurnedOval) {
   const { x, y, rx, ry, path } = ovalOf(lens, look.k),
