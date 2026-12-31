@@ -12,13 +12,16 @@ is the spare).
   on that seat: it is earned with wins on 15 days.
 - The bots play at the human-like level with no health floors and no cued
   ultimates (their turns are steadied, as in the App Store preview).
-- Film it with `FROM=29.6 TO=53.9`; the camera follows `MOMENTS` in `plan.ts`.
+- Film it with `FROM=29.6 TO=51.9`; the camera follows `MOMENTS` in `plan.ts`.
   It opens close on both friends up, with a strip of the game's night sky over
   the wall, and is wide and still before one of them goes down (31.6 s).
 - After the win everyone stands still and cheers (`afterWin`): the server's
   last snapshot still has them running.
 - `film-patches.ts` hides the game's combo and ultimate words, which lay over
   the friends' names, and keeps the court drawn behind the end card.
+- One music at a time (owner): the Spire song is gone when the victory music
+  starts, and the Reel ends with the victory music's last note. `TO` follows
+  from that.
 - Then `sound.spec.ts` (`sound.wav`, the game's own song and sounds),
   `edit.ts` (words, end card, encode; `instagram` or `tiktok`) and
   `picture.ts` (the cover from 3 s, the story from 17.1 s). `plan.ts` has

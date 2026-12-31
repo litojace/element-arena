@@ -4,13 +4,14 @@ export const FPS = 30;
 export const PICTURE = { width: 1080, height: 1920 };
 
 /** The shot, unbroken, in the take's own seconds: the two friends run side by
- * side as the third wave comes, to the end card's last frame. */
+ * side as the third wave comes, to the last note of the victory
+ * music (7.5 s, from the win at 44.27). */
 export const FROM = 29.6;
-export const TO = 53.8;
+export const TO = 51.8;
 /** The camera eases out for the end card, which comes in over the scene as it
  * plays on once the camera is there. */
-export const CARD = 48.9;
-export const CARD_IN = 50.15;
+export const CARD = 47.9;
+export const CARD_IN = 49.1;
 /** Kairo goes down; the last Echo goes down. */
 const FALL = 31.6;
 const FINISHED = 41.73;
@@ -40,17 +41,16 @@ export const LINES = {
   // quarter of a second: 2 and 1 would only flicker.
   left3: line(["3 enemies left"], 37.9, FINISHED - 0.03),
   left0: line(["0 enemies left"], FINISHED, 43),
-  close: line(["Win together.", "Bonus coins once a day."], 46.1, 48.9),
+  close: line(["Win together.", "Bonus coins once a day."], 46.1, CARD),
 };
 /** The logo stands under the first line. */
 export const LOGO_UNTIL = FALL - 0.1 - FROM;
 /** The Spire song's second on the first frame: it hushes for a moment and hits
  * again at 32.0, on the fall. */
 export const SONG_FROM = 32 - (FALL - FROM);
-/** The victory tune is 7.5 s and ends under the end card: the Spire's song
- * comes back softly there. `from`: a stretch of it whose notes sit closest to
- * the tune's (their pitch classes agree 0.92 of 1). */
-export const TAIL = { at: 50.4 - FROM, fadeIn: 1.2, from: 156, db: 5 };
+/** The song is gone when the victory music starts, at the win (the owner: one
+ * music at a time), faded over this many seconds. */
+export const SONG_OUT = 0.8;
 
 /** The cover and the story: their words, and where each line stands. */
 export const PICTURES = {

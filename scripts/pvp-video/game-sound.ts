@@ -48,7 +48,13 @@ export type SoundInput = {
   songFrom: number;
   /** The background song's level against the game's (1: the same). */
   backgroundGain: number;
+  /** Seconds the background song fades over, to be gone when the result's
+   * music starts. Unset: as in the game, it fades out under it. */
+  songOut?: number;
+  /** Render only these (default all): to measure each on its own. */
+  parts?: SoundPart[];
 };
+export type SoundPart = "song" | "result" | "effects";
 
 /** The sound as a 48 kHz stereo 16-bit WAV, in base64. */
 export async function renderGameSound({
@@ -59,6 +65,8 @@ export async function renderGameSound({
   song = "pvp",
   songFrom,
   backgroundGain,
+  songOut,
+  parts = ["song", "result", "effects"],
 }: SoundInput): Promise<string> {
   const src = (f: string) => `/@fs${root}/apps/client/src/${f}`;
   const { MUSIC_TRACKS, isResultTheme } = await import(src("music-files.ts"));
@@ -88,7 +96,7 @@ export async function renderGameSound({
   musicBus.connect(limiter(-14));
   const sfxBus = ctx.createGain();
   sfxBus.gain.value = EFFECTS * SFX_GAIN;
-  sfxBus.connect(limiter(-10));
+  if (parts.includes("effects")) sfxBus.connect(limiter(-10));
   const noise = ctx.createBuffer(1, rate, rate);
   const data = noise.getChannelData(0);
   // A fixed seed: the same sound every run.
@@ -117,9 +125,12 @@ export async function renderGameSound({
       bus.gain.setValueAtTime(0, from);
       bus.gain.linearRampToValueAtTime(1, from + 0.12);
     }
-    if (until < seconds)
+    if (until < seconds && !result && songOut) {
+      bus.gain.setValueAtTime(1, until - songOut);
+      bus.gain.linearRampToValueAtTime(0, until);
+    } else if (until < seconds)
       bus.gain.setTargetAtTime(0, until, result ? 0.08 : 0.25);
-    bus.connect(musicBus);
+    if (parts.includes(result ? "result" : "song")) bus.connect(musicBus);
     // The recorded soundtrack (owner, 8 Dec), each track at its level
     // in the game, a background looping from its top, as audio.ts
     // plays them.

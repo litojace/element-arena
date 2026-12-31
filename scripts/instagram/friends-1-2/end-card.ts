@@ -38,8 +38,8 @@ export const PARTS = {
   shade: [-1.2, -0.5],
   logo: [0.1, 0.5],
   badge: [0.1, 0.5],
-  free: [0.45, 0.85],
-  note: [0.75, 1.1],
+  free: [0.25, 0.65],
+  note: [0.4, 0.8],
 } as const;
 export type Part = keyof typeof PARTS;
 
