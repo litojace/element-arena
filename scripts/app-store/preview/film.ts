@@ -9,6 +9,7 @@ import type { Page } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import { installAnimationSteps } from "../../shared/step-animations";
 
 export const FPS = 30;
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
@@ -19,25 +20,8 @@ const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
  */
 export async function freezeClock(page: Page) {
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
-  await page.evaluate(() => {
-    // The page's CSS animations follow the stepped clock too.
-    const w = window as any;
-    w.__animClock = 0;
-    w.__animStart = new WeakMap();
-    w.__stepAnimations = (ms: number) => {
-      w.__animClock += ms;
-      for (const a of document.getAnimations()) {
-        if (!w.__animStart.has(a)) {
-          w.__animStart.set(
-            a,
-            w.__animClock - ms - (Number(a.currentTime) || 0),
-          );
-          a.pause();
-        }
-        a.currentTime = w.__animClock - w.__animStart.get(a);
-      }
-    };
-  });
+  // The page's CSS animations follow the stepped clock too.
+  await page.evaluate(installAnimationSteps);
 }
 
 /** Frames stepped so far, by page (frameMs). */
@@ -127,6 +111,8 @@ export async function film(
   frames: number,
   beforeFrame: (page: Page, f: number) => Promise<void>,
   afterFrame?: (page: Page, f: number) => Promise<void>,
+  /** The part of the page filmed, in CSS px (default: all of it). */
+  part?: { x: number; y: number; width: number; height: number },
 ) {
   // No path: the frames are stepped and measured (afterFrame), not filmed.
   const clip = path ? new Clip(path) : null;
@@ -136,7 +122,7 @@ export async function film(
     await afterFrame?.(page, f);
     if (clip)
       await clip.add(
-        (await page.screenshot({ animations: "allow" })) as Buffer,
+        (await page.screenshot({ animations: "allow", clip: part })) as Buffer,
       );
   }
   await clip?.close();
