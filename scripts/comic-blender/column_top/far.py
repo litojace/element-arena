@@ -31,8 +31,9 @@ def off_the_road(x, y):
     return np.where(y < end[1] - 1.7, np.abs(x - road_x(y)) - 0.17, 9.0)
 
 
+# The mesa at 2700 stays low: a cloud of the panel drifts over it.
 HORIZON = Horizon(
-    mesas=((250, 27.0, 5.6, 2.4, 5.2), (1050, 34.0, 2.2, 1.5, 4.9), (3420, 26.0, 5.0, 2.4, 5.3), (2700, 35.0, 2.8, 1.6, 5.2)),
+    mesas=((250, 27.0, 5.6, 2.4, 5.2), (1050, 34.0, 2.2, 1.5, 4.9), (3420, 26.0, 5.0, 2.4, 5.3), (2700, 35.0, 2.8, 1.6, 3.5)),
     amber=((420, 26.5, 2.0), (3240, 25.6, 2.0)),
     coliseum=BOWL,
     clear=((1500, 2700),),

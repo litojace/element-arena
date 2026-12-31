@@ -9,8 +9,8 @@ ROWS, DEEP, FIRST = 4, 0.62, 0.42   # how many rows, how deep each is, how thick
 
 
 # A caption's words run across the sky, over the middle: nothing that sticks up
-# past the crowd's heads stands within this far of it.
-WORDS = 3.7
+# past the crowd's heads stands within this far of it (the longest line, Spanish on a small phone).
+WORDS = 5.3
 
 
 def up(row, away):
