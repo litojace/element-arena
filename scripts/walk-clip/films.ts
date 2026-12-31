@@ -26,6 +26,8 @@ export const phone = (browser: Browser) =>
     deviceScaleFactor: Number(env.SCALE ?? 2),
     isMobile: true,
     hasTouch: true,
+    // The game's own switch: tests/visual/harness/motion-asked.ts.
+    reducedMotion: env.MOTION === "reduced" ? "reduce" : "no-preference",
   });
 
 /** How long the clock goes for frame `f`: whole milliseconds that keep to the

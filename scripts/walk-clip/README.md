@@ -19,7 +19,7 @@ two builds, run each from its own checkout with its own `VISUAL_PORT`.
 
 Every one takes `SKINS` (a skin's name without its champion, in the order of
 `HEROES`; not `comic`), `SECONDS` and `FROM` (not `lab`), `FPS`, `SCALE`, `OUT` and
-`NAME`. `lab`, `comic` and `fight` also save what the rigs drew as JSON
+`NAME`, and `MOTION=reduced` for Reduce motion. `lab`, `comic` and `fight` also save what the rigs drew as JSON
 (`feet.ts`), which `walk-numbers.ts` turns into numbers: steps a second, how
 far the body goes up and down, its hardest jolt from one frame to the next,
 and how much of the ground a planted foot slides over.
