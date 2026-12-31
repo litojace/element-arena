@@ -69,7 +69,7 @@ def stand(lit):
     vent(s, front)
     px = -SIZE.wide / 2 - 0.02
     s.use(P.copper()).tube([(px, front - 0.02, 0.62), (px, front - 0.02, 1.36)], 0.036, 12)
-    insulator(s, px, front - 0.02, 1.36, 0.062, 2)
+    insulator(s, px, front - 0.02, 1.36, 0.062, 2, core=True)
     kit.stand(s.mesh(), (x, y - front * k, 0), k, index=THING)
     if lit:
         glow((x, y - 0.75, 0.55 * k), 26, P.BULB, 0.25)

@@ -273,8 +273,8 @@ def magnet(col, side, seed):
     return s.mesh()
 
 
-def lever(seed):
-    """The lever that wakes the stair, thrown."""
+def lever(seed, on=True):
+    """The lever that wakes the stair, thrown; its bulb `on` or still dark."""
     s = Shape("lever", seed)
     s.use(P.steel(0)).box((0.06, 0, 0.22), (0.46, 0.36, 0.40), 0.018)
     s.use(P.steel(1)).box((0.06, 0, 0.43), (0.50, 0.40, 0.045), 0.012)
@@ -282,7 +282,7 @@ def lever(seed):
     s.use(P.plain("#2b2e4a")).box((0.04, -0.03, 0.455), (0.30, 0.09, 0.012), 0.004)
     s.use(P.copper()).tube([(0.06, -0.03, 0.42), (-0.20, -0.05, 0.80)], [0.030, 0.026], 10)
     s.use(hue("#e2604f", second="#f58c76", rough=0.3, worn=0.1, vary=0)).ball((-0.225, -0.05, 0.835), 0.062, n=3)
-    s.use(P.lit(P.EAST, 1.2)).ball((0.20, -0.195, 0.33), 0.028, (1, 0.5, 1), 2)
+    s.use(P.lit(P.EAST, 1.2) if on else P.dark_glass()).ball((0.20, -0.195, 0.33), 0.028, (1, 0.5, 1), 2)
     return s.mesh()
 
 

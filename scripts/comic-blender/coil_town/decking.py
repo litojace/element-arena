@@ -1,0 +1,29 @@
+"""The Conductor Ring's floors: long steel plates, riveted at their corners."""
+import trailkit  # noqa: F401
+import kit
+from coilworks import palette as P
+from kinds import PAVING
+from kit import Shape
+from paved import lengths
+
+COURSE, LONG = 0.95, 1.7
+
+
+def lay(area, seed=91, keep=None):
+    """`area`: x0, x1, y0, y1; `keep(x, y)` leaves out what nobody sees."""
+    x0, x1, y0, y1 = area
+    s = Shape("steel-deck", seed)
+    s.use(P.plain("#2b2d42")).box(((x0 + x1) / 2, (y0 + y1) / 2, -0.06), (x1 - x0, y1 - y0, 0.06), 0)     # what the joints show
+    count = max(1, round((y1 - y0) / COURSE))
+    deep = (y1 - y0) / count
+    for j in range(count):
+        y = y0 + (j + 0.5) * deep
+        for a, b in lengths(s.rnd, x0, x1, LONG, (0.8, 1.25)):
+            if keep and not (keep(a, y) or keep(b, y)):
+                continue
+            s.use(P.steel(s.rnd.choice((0, 0, 2, 2, 1)))).box(((a + b) / 2, y, -0.02 + s.rnd.uniform(-0.002, 0.002)), (b - a - 0.016, deep - 0.016, 0.04), 0.008)
+            s.use(P.steel(1))
+            for x in (a + 0.07, b - 0.07):
+                for v in (y - deep / 2 + 0.07, y + deep / 2 - 0.07):
+                    s.ball((x, v, 0.001), 0.016, (1, 1, 0.4), 1)
+    kit.stand(s.mesh(), (0, 0, 0), index=PAVING)

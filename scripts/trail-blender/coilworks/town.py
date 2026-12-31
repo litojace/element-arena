@@ -26,10 +26,13 @@ def mast(s, x, y, z, tall, live):
     s.use(P.lit("#ff8a5a", 1.0) if live else P.iron()).ball((x, y, z + tall + 0.012), 0.020, n=2)
 
 
-def insulator(s, x, y, z, r=0.055, discs=3):
+def insulator(s, x, y, z, r=0.055, discs=3, core=False):
+    """`core`: a stem through its discs, for whoever sees it level."""
     s.use(P.porcelain())
     for i in range(discs):
         s.lathe([(r * 0.4, 0), (r, 0.012), (r, 0.026), (r * 0.4, 0.040)], 16, (x, y, z + i * r * 0.95))
+    if core:
+        s.lathe([(r * 0.62, 0), (r * 0.62, discs * r * 0.95)], 16, (x, y, z), close=False)
 
 
 def tank(s, x, y, z, r, tall):

@@ -56,7 +56,7 @@ def stand(camera, unit, row, wide, away, live=True):
     x, y = camera.spot(unit, away)
     z = camera.eye + (camera.horizon - row) * away / camera.focal - TALL * k
     kit.stand(build_ring(live), (x, y, z), k, index=THING)
-    great = coil(1)
+    great = coil(1, core=True)
     for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
         at = (x + sx * (HALF - 0.35) * k, y + sy * (DEEP / 2 - 0.3) * k, z + TALL * k)
         kit.stand(great, at, 1.05 * k, 0, THING)

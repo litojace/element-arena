@@ -21,12 +21,15 @@ LEAST = 5.0     # units across: smaller ones are glints and stars
 @dataclass(frozen=True)
 class Halo:
     """`reach`: how many of its own radii it spreads past the thing's edge;
-    `strong`: its light at that edge, 0 to 1. the moon, so
-    much bigger, has less of both, and a colour of its own."""
+    `strong`: its light at that edge, 0 to 1. The moon, so much bigger, has
+    less of both, and a colour of its own, or None where nothing is a moon. `tubes`: how strongly glowing glass
+    that is no globe (neon signs, of the kind LAMP) lights the air, each in
+    its own colour."""
     colour: str
     reach: float = 3.0
     strong: float = 0.5
-    moon: str = "#cfcaff"
+    moon: str | None = "#cfcaff"
+    tubes: float = 0.0
 
 
 def _shining(layer):
@@ -46,6 +49,8 @@ def lights(layer, halo):
     h, w = layer.shape
     much, tint = np.zeros((h, w), F), np.zeros((h, w, 3), F)
     for x, y, r, moon in _shining(layer):
+        if moon and not halo.moon:
+            continue
         far = int(r * (1 + 3 * halo.reach))
         x0, x1, y0, y1 = max(0, int(x) - far), min(w, int(x) + far), max(0, int(y) - far), min(h, int(y) + far)
         rows, cols = np.mgrid[y0:y1, x0:x1].astype(F)
@@ -55,6 +60,12 @@ def lights(layer, halo):
         spot = slice(y0, y1), slice(x0, x1)
         much[spot] = 1 - (1 - much[spot]) * (1 - lit)
         tint[spot] += lit[..., None] * rgb(halo.moon if moon else halo.colour)
+    if halo.tubes:
+        glass = layer.colour * (layer.kind == LAMP)[..., None]
+        spread = sum(np.dstack([layer.blur(glass[..., i], units) for i in range(3)]) * k for units, k in ((6, 0.7), (20, 1.0), (46, 0.8))) * halo.tubes
+        lit = np.clip(spread.max(-1), 0, 0.85)
+        tint += spread * (lit / np.maximum(spread.max(-1), 1e-4))[..., None]
+        much = 1 - (1 - much) * (1 - lit)
     share = np.maximum(tint.max(-1, keepdims=True), 1e-4)
     return tint / share, much
 

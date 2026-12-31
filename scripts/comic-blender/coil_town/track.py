@@ -48,7 +48,7 @@ def pole(s, x, y, tall, reach, thick=0.03):
     s.use(P.steel(1)).tube([(x, y, up), (x + reach, y, up)], thick * 0.55, 8)
     s.use(P.iron()).tube([(x, y, tall * 0.995), (x + reach * 0.93, y, up + thick * 0.4)], thick * 0.30, 6)
     end = x + reach * 0.96
-    insulator(s, end, y, up - thick * 4.4, thick * 1.15, 3)
+    insulator(s, end, y, up - thick * 4.4, thick * 1.15, 3, core=True)
     s.use(P.copper()).ball((end, y, up - thick * 4.9), thick * 0.45, n=2)
     return end, y, up - thick * 4.9
 
