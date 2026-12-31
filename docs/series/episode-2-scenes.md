@@ -48,9 +48,9 @@ it is filmed once more before it is shown.
 | 1     | 1–7    | locked | 2.8   | 5      | 31 Dec |
 | 2     | 8–14   | locked | 6     | 5      | 31 Dec |
 | 3     | 15–20  | locked | 2.4   | 4      | 31 Dec |
-| 4     | 21–26  | again  | 6.7   | 7      | 31 Dec |
+| 4     | 21–26  | waits  | 9     | 9      |        |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
-| 6     | 32–39  | again  | 5.9   | 7      | 31 Dec |
+| 6     | 32–39  | waits  | 8.4   | 8      |        |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked | 5.3   | 5      | 31 Dec |
@@ -67,8 +67,8 @@ approved videos stay in use until the owner's yes to an old-beside-new picture.
 The owner sent 4 and 6 back the same day: a shadow over the box, toes cut off by
 it, and the bench's end that trembled in 36. The lead's order of filming since:
 
-1. 4 (done again, with the council) and 6 (33 to 37 and 39): both go to the owner
-   together.
+1. 4 and 6 (33 to 37 and 39): filmed, passed by the council (vault 1bca999da);
+   both go to the owner together, through the lead.
 2. 12, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
    `kitchen-map.ts`). 12 carries the lamps' sound the owner chose: A2
    (`plan/lamps-back.ts`). Then one line to the composer.
@@ -78,16 +78,23 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
 Before a scene is filmed: `check-over.mts` with `--every 1` and
 `check-room-lines.mts` over its shots with the code of the day.
 
+On 31 December a scrap of a tiny box was found in the corner of whoever holds the
+box at the paws (`cast/held-box.ts`, a held box drawn as a mask). It is mended.
+Filmed before that, the drawings of 27 and 30 have it too, and are filmed anew;
+in 21 and 22 it fell outside the picture.
+
 Left as it is, by name: 7 (a sliver of shadow in 42b and 43, too small to see);
 the landing in 39; the order changes in `film/swaps-that-are-meant.ts`.
 
 The rules, and where the engine keeps them (paths under
-`scripts/series/episodes/ep2/`):
+`scripts/series/episodes/ep2/`, but `continuity/` and `engine/`):
 
 | Rule                                                 | Where                                                    |
 | ---------------------------------------------------- | -------------------------------------------------------- |
 | A shadow shows under and before every standing sole  | `kitchen/under-the-soles.ts`                             |
 | Only what covers it, or the bench's edge, cuts it    | `kitchen/shadow-edges.ts`                                |
+| A held box's shadow lies under the box, as it hops   | `cast/box-shadow.ts`, `continuity/shadow-pops.ts` (`up`) |
+| A lifted tail's shadow pales, and never shrinks      | `cast/tail-lies.ts` (`grown`)                            |
 | It goes over the edge and with height by steps       | `kitchen/ground-under.ts`, `kitchen/air-shadow.ts`       |
 | A box's foot is on the marble from any camera        | `cast/box-on-marble.ts`, `plan/check-map.mts`            |
 | All of that on every picture                         | `film/check-footing.mts`                                 |
