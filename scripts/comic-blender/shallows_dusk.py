@@ -1,6 +1,8 @@
 """Pearlwater Shallows as the sun goes down behind the idol (chapter 2, the
 marsh to the court): light from low ahead of us, every shade toward us
 (backdrops/shallows-ground.ts, DUSK_SUN)."""
+from dataclasses import replace
+
 import trailkit  # noqa: F401
 import model
 from paint import Air, Sky
@@ -21,6 +23,11 @@ HORIZON = "#eeb0a0"
 # The open sea under it, by how deep it is, and far out.
 SEA = ((0.0, "#f3cba6"), (0.06, "#e6b09c"), (0.15, "#c8949a"), (0.30, "#a37f98"))
 DEEP = "#bb8c96"
+
+# The sky as still water shows it: lighter and warmer than overhead, so that
+# the Echoes, who are violet, stay clear in front of it.
+IN_WATER = replace(SKY, colours=("#8d7fb4", "#c99cba", "#f6b49c", "#ffd29a", "#ffe2ae"))
+IN_WATER_STRONG = 1.08
 
 
 def dusk():

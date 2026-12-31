@@ -76,15 +76,20 @@ and 0.039 against 0.036. The picture for approval:
 
 Made by `shallows_marsh/` (sand, pool, reeds, pots, the big pot in front) under
 the evening bay of `shallows_evening/`, in the light of `shallows_dusk.py`. The
-water is rose and gold: a violet pool swallowed the violet Echoes.
+pool mirrors (`still_water.py`): the dusk sky at the height it is seen at, gold
+at its far edge to rose nearest us, with pots, stems and reeds under their own
+feet; the sand shows through its shallow edge. That sky is lighter and warmer
+than the one overhead (`IN_WATER`): a violet pool swallowed the violet Echoes.
+Every still water of the chapter is made so: the lagoon round the idol, the
+tide back over the court, and Glacelle's ice, which gives back less.
 
 Checked in the real panels (new pictures, English) at 667x375, 844x390, 852x393
 and 1280x800 through ch2.reeds, ch2.came, ch2.stuck and ch2.marsh: feet on
 sand or in the shallow pool's edge as today, the pots in the water, both
 Echoes clear of the reeds. Measured with `look/measure.py 500,3100
-shallows-dusk,shallows-marsh`: lightness 0.59 against today's 0.54 at body
-height and 0.62 against 0.51 at the feet; fine detail 0.052 against 0.033 and
-0.020 against 0.018 (the reeds are darker than today's). The picture for
+shallows-dusk,shallows-marsh`: lightness 0.57 against today's 0.54 at body
+height and 0.61 against 0.51 at the feet; fine detail 0.051 against 0.033 and
+0.024 against 0.018 (the reeds are darker than today's). The picture for
 approval: `ch2-marsh-truoc-sau.jpg`.
 
 ## The other places, as built

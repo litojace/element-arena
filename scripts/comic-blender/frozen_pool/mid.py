@@ -10,9 +10,10 @@ from kinds import LITTLE, THING
 from noise import mix, rgb, smooth
 
 import sheets
+import still_water
 import world_noise as wn
 from ice import BLUE, DEEP, WHITE, frost, ice
-from shallows_dusk import HORIZON, SUN_AT, WATER, dusk
+from shallows_dusk import HORIZON, IN_WATER, SUN_AT, WATER, dusk
 from shallows_marsh.plants import clumps
 from standing import Place, lay_ground, pebbles
 from tidal_flats import Flats
@@ -63,7 +64,7 @@ def colours(x, y, unit, row, out):
     for size, seed, thin, strong in ((1.7, 513, 0.0060, 1.0), (0.62, 514, 0.0080, 0.6)):
         fold = np.abs(wn.at(x / 1.6, y, size, seed, 2) - 0.5)
         where = smooth(0.34, 0.50, wn.at(x, y, size * 1.7, seed + 9, 2))
-        col = mix(col, rgb(WHITE), smooth(thin * 2.2, thin * 0.5, fold) * where * strong)
+        col = mix(col, rgb(WHITE), smooth(thin * 3.0, thin * 0.7, fold) * where * strong)
     snow = smooth(0.90, 1.0, out + (wn.at(x, y, 0.22, 516, 4) - 0.5) * 0.12)
     return mix(col, rgb(WHITE), snow * 0.85)
 
@@ -82,7 +83,7 @@ def sheet():
     z[-2], z[-1] = TOP - 0.012, UNDER
     col = colours(x, y, unit, row, rings[:, None] * np.ones_like(x))
     col[-1] = rgb(DEEP)
-    sheets.lay("pool-ice", x, y, z, col, index=LITTLE, rough=0.22)  # (no pen: it would ink all that lies low)
+    sheets.lay("pool-ice", x, y, z, col, index=LITTLE, rough=0.17)  # (no pen: it would ink all that lies low)
 
 
 def boulder():
@@ -131,4 +132,5 @@ def build(camera, look_only=False):
     clumps(p, REEDS)
     GROUND.pour(camera, (3.6, 70.0))
     dusk()
+    still_water.reflect_sky(PANEL, IN_WATER, 0.72)  # ice gives back less than water
     return camera

@@ -7,22 +7,22 @@ from dataclasses import dataclass
 import trailkit  # noqa: F401
 import kit
 import numpy as np
-import water
 from kinds import PAVING, THING
 from kit import hue
-from noise import mix, rgb, smooth
+from noise import smooth
 from shallows.idol import DEEP as IDOL_DEEP, WIDE as IDOL_WIDE, idol
 from shallows.stonework import ruin
 
-import sea
+import still_water
 import world_noise as wn
 from paved import courses
 from ruins import columns, wall
-from shallows_dusk import SEA, SUN_AT, dusk
+from shallows_dusk import IN_WATER, IN_WATER_STRONG, SUN_AT, dusk
 from shallows_sky.views import PANEL
 
 NEAR, FAR = PANEL.away_at(833), PANEL.away_at(714)
 LEVEL = -0.22  # the water, below the paving
+BODY = "#b9808e"  # its own color, where it is no mirror
 COURSES, STONE = 5, 0.95
 WALL_FOOT, WALL_COURSES, WALL_HIGH = -0.50, 3, 0.15
 
@@ -44,23 +44,21 @@ class Causeway:
 
 
 def ripples(place):
-    """The water's colours: the sun's road on it, foam round what stands in it."""
+    """What catches the light on the water: the sun's road, thin crests, foam
+    round what stands in it."""
     feet = [(u, r, t * 0.12 + 26) for u, r, t, _ in place.columns] + [(place.idol[0], place.idol[1] - 4, place.idol[2] * 0.54)]
 
-    def paint(x, y, unit, away):
-        row = PANEL.horizon + PANEL.focal * (PANEL.eye - LEVEL) / away
-        deep = 0.13 + 0.17 * smooth(0.34, 0.66, wn.at(x / 2.4, y, 1.6, 471, 4))
-        col = water.depths(deep, SEA)
+    def lines(x, y):
+        unit, row, _ = PANEL.seen(x, y, LEVEL)
         crest = wn.at(x / 3.2, y, 0.55, 472, 4)
         road = np.exp(-(((unit - SUN_AT[0]) / (50 + 1.7 * (row - 504))) ** 2))
         glint = smooth(0.52, 0.66, wn.at(unit / 44, row / 2.6, 1.0, 473, 3))
-        col = mix(col, rgb("#ffd9a4"), road * (0.20 + 0.60 * glint))
-        foam = np.maximum(smooth(0.66, 0.72, crest) * 0.35, road * glint * 0.35)
+        foam = np.maximum(smooth(0.66, 0.72, crest) * 0.35, road * glint * 0.85)
         for u, foot, half in feet:
             d = np.hypot((unit - u) / half, (row - foot) / (half * 0.09 + 5))
             foam = np.maximum(foam, np.exp(-(((d - 1.0) / 0.22) ** 2)) * (0.35 + 0.8 * wn.at(unit / 40, row / 6, 1.0, 474, 3)))
-        return col, foam
-    return paint
+        return np.clip(foam, 0, 1)
+    return lines
 
 
 def paving(place):
@@ -102,6 +100,7 @@ def build_causeway(camera, place):
     paving(place)
     stand_idol(place.idol, LEVEL)
     columns(camera, place.columns, LEVEL)
-    sea.pour(camera, (FAR - 0.4 if not place.gaps else 4.6, 60.0), LEVEL, ripples(place), name="idol-water", nets=(2.2, 4.5))
+    still_water.lay(camera, (FAR - 0.4 if not place.gaps else 4.6, 60.0), LEVEL, lambda x, y: 1.0, lines=ripples(place), body=BODY, name="idol-water", waves=0.22, most=0.66)
     dusk()
+    still_water.reflect_sky(PANEL, IN_WATER, IN_WATER_STRONG)
     return camera

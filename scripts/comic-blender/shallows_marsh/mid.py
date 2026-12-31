@@ -4,7 +4,8 @@ the right a hollow the tide has filled, four potted seedlings standing in it
 import trailkit  # noqa: F401
 import numpy as np
 
-from shallows_dusk import HORIZON, WATER, dusk
+import still_water
+from shallows_dusk import HORIZON, IN_WATER, IN_WATER_STRONG, WATER, dusk
 from shallows_wreck.things import strewn
 from standing import Place, lay_ground, pebbles
 from tidal_flats import LEVEL, Flats
@@ -17,6 +18,7 @@ REEDS = ((144, 684, 330), (468, 744, 440), (810, 674, 310), (1044, 608, 130), (1
          (2520, 612, 170), (2835, 656, 310), (3172, 744, 430), (3492, 694, 310))
 # Across, the row the water stands round it on, how tall it shows.
 POTS = ((2308, 696, 130), (2621, 696, 142), (2204, 768, 168), (2520, 774, 178))
+POOLS_END = 21.0  # how far away the still pools give way to the sea
 SUNK = 0.13  # how much of a pot is under water
 
 
@@ -35,6 +37,16 @@ def set_out(p):
         size = tall * away / PANEL.focal
         bed = p.at(u, away)[2]
         p.stand(plants.potted, i, u, away, size, 0.0, sink=bed - (LEVEL - SUNK * size))
+
+
+def fill():
+    """The pools lie still and mirror the sky; the sea starts beyond them."""
+    pots = []
+    for u, row, tall in POTS:
+        away = PANEL.away_at(row, LEVEL)
+        pots.append((*PANEL.spot(u, away), 0.24 * tall * away / PANEL.focal))
+    still_water.lay(PANEL, (3.6, POOLS_END), LEVEL, lambda x, y: LEVEL - GROUND.heights(x, y), lines=lambda x, y: still_water.rings(x, y, pots))
+    GROUND.pour(PANEL, (POOLS_END, 70.0))
 
 
 def tide_left(p):
@@ -63,6 +75,7 @@ def build(camera, look_only=False):
     plants.clumps(p, REEDS)
     set_out(p)
     tide_left(p)
-    GROUND.pour(camera, (3.6, 70.0))
+    fill()
     dusk()
+    still_water.reflect_sky(PANEL, IN_WATER, IN_WATER_STRONG)
     return camera
