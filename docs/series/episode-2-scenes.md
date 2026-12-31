@@ -44,8 +44,8 @@ scene is shown for a yes.
 | ----- | ------ | ------------ | ----- | ------ | ------ |
 | 1     | 1–7    | locked       | 1.8   | 3      | 30 Dec |
 | 2     | 8–14   | locked       | 3.7   | 3      | 30 Dec |
-| 3     | 15–20  | locked       | 1.5   | 2      | 30 Dec |
-| 4     | 21–26  | locked       | 3.7   | 4      | 30 Dec |
+| 3     | 15–20  | locked       | 1.9   | 3      | 30 Dec |
+| 4     | 21–26  | locked       | 4.7   | 5      | 30 Dec |
 | 5     | 27–31  | locked       | 3.2   | 3      | 30 Dec |
 | 6     | 32–39  | locked       | 2.5   | 4      | 30 Dec |
 | 7     | 40–43b | locked       | 4.5   | 5      | 30 Dec |
@@ -55,14 +55,12 @@ scene is shown for a yes.
 | 11    | 58–62  | being filmed | 3     | 2      |        |
 | 12    | 63–64  | being filmed | 2     | 3      |        |
 
-What comes next (30 December, 9 PM): the ink arm in one piece (56 and 57 are
-filmed with it; 62 and 63 to film), short clips of 56, 62, 63 to the council,
-then scenes 10, 11, 12 to the lead. Then scenes 2 to 6 for the new spoon, the
-chestnut's one size and the shadows in the air: film 26, 33, 35, 36, 37, 39, 10
-to 14, 16, 20, 25, 27, 29b, 30, 31 (21 to 24, 25b and 38 are filmed); in 10 and
-26 the bag keeps its place before or behind the paws and its size. A strip of
-the spoon in motion to the lead first, compare with the locked files, one
-before-and-after clip a scene, lock again.
+What comes next (30 December, 10:15 PM): scenes 3 and 4 are locked again with
+the new spoon. Scenes 10 (round 6), 11 (round 4) and 12 (round 5) wait for the
+owner's yes; lock those rounds. Then scenes 2, 6 and 5 with the new spoon: film
+10, 11, 12, 33, 27, 29b, 30, 31 (13, 14 and 35 to 39 are filmed), compare with
+the locked files, one before-and-after clip a scene, lock again. 35 needs the
+machine nearly to itself: beside another heavy shot its page dies.
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that
