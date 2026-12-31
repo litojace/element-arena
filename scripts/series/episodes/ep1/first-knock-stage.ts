@@ -100,9 +100,12 @@ function standsAt(t: number): Placed {
       cuts: FIRST_KNOCK.cuts,
     }),
   };
-  return leaps(t)
-    ? { ...stands, ...leaping(stands, hungAt(LEAP.to), t) }
-    : stands;
+  if (!leaps(t)) return stands;
+  return {
+    ...{ ...stands, ...leaping(stands, hungAt(LEAP.to), t) },
+    // (Off the stump his tail has no ground under it, from the first moment.)
+    tail: { ...stands.tail!, edge: -Infinity },
+  };
 }
 /** Once it is dark: Voltkit up under the pole, Pyranda in his own tail. */
 const hungAt = (t: number): Placed & { clings: Cling } => ({

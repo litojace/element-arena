@@ -24,10 +24,22 @@ it("a flame that shines is a light over all of itself, where it burns", () => {
   // (Half of a light's reach is still half as bright.)
   expect(light.reach).toBeGreaterThan(4 * half);
 });
-it("a bead and a flame gone dark light nothing", () => {
+it("a bead lights nothing, nor does a flame lit after the shade itself", () => {
   const its = studio();
   markTip(its, "voltkit", { x: 0, y: 0 }, 1);
   markTip(its, "pyranda", { x: 0, y: 0 }, 0.42, 0);
   expect(its.tips).toHaveLength(2);
-  expect(flamesOf(its)).toEqual([]);
+  const [{ y }] = its.tips.slice(1),
+    lights = flamesOf(its);
+  expect(lights).toHaveLength(1);
+  expect(lights[0].y).toBeGreaterThan(y);
+});
+it("one that has drawn in lights the end of its tail too, warm", () => {
+  const its = studio();
+  markTip(its, "pyranda", { x: 10, y: 20 }, 0.42, 1);
+  const [{ y }] = its.tips,
+    [, under] = flamesOf(its);
+  expect(under.y).toBeGreaterThan(y);
+  expect(under.power).toBeGreaterThan(0.1);
+  expect(under.color[0]).toBeGreaterThan(2 * under.color[2]);
 });

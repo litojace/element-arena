@@ -14,6 +14,8 @@ export interface MarkedTip {
   /** How far it shines by itself, 0 to 1: a flame does, whatever the room's
    *  light is. */
   shines: number;
+  /** How far it has drawn in, 0 to 1. */
+  small: number;
 }
 /** A flame's or a bead's middle over its foot, and half as wide as it is, in
  *  art units. */
@@ -35,21 +37,45 @@ export function markTip(
     ...{ who, x: m.a * x + m.c * up + m.e, y: m.b * x + m.d * up + m.f },
     half: HALF * unit * Math.hypot(m.a, m.b),
     shines,
+    small: Math.max(0, 1 - unit),
   });
 }
 /** So far a flame lights what is by it, in halves of its own width: itself all
  *  over, and its tail's end a little. Its middle is that much higher than where
  *  it is marked. Its color is that of its own drawing, so it is left as it is. */
 const NEAR = { reach: 5, up: 0.6, color: [1, 0.94, 0.8] } as const;
+/** One that has drawn in no longer hides the pale end of its tail, which any
+ *  shade turns gray: it lights that, faintly and warm, even where its own
+ *  light is laid over the picture after the shade. So far under its
+ *  middle, and that wide. */
+const LIGHTS_UNDER = {
+  reach: 6,
+  down: 2.4,
+  color: [1, 0.62, 0.28],
+  power: 0.3,
+} as const;
 /** The flames that shine in this frame so far, as lights in the picture's own
  *  pixels: no shade that is laid over the picture makes them gray. */
 export const flamesOf = ({ tips }: Studio): Light[] =>
   tips
-    .filter(({ shines }) => shines > 0)
-    .map(({ x, y, half, shines }) => ({
-      ...{ x, y: y - NEAR.up * half, reach: NEAR.reach * half },
-      ...{ color: NEAR.color, power: shines },
-    }));
+    .flatMap(({ x, y, half, shines, small }) => [
+      {
+        ...{ x, y: y - NEAR.up * half, reach: NEAR.reach * half },
+        ...{ color: NEAR.color, power: shines },
+      },
+      {
+        ...{
+          x,
+          y: y + LIGHTS_UNDER.down * half,
+          reach: LIGHTS_UNDER.reach * half,
+        },
+        ...{
+          color: LIGHTS_UNDER.color,
+          power: LIGHTS_UNDER.power * small,
+        },
+      },
+    ])
+    .filter(({ power }) => power > 0);
 
 export interface SeenTip {
   who: CharacterId;
