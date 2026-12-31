@@ -46,28 +46,26 @@ it is filmed once more before it is shown.
 | Scene | Shots  | State  | Hours | Rounds | Yes    |
 | ----- | ------ | ------ | ----- | ------ | ------ |
 | 1     | 1–7    | locked | 1.8   | 3      | 30 Dec |
-| 2     | 8–14   | again  | 5     | 4      |        |
-| 3     | 15–20  | again  | 1.9   | 3      |        |
-| 4     | 21–26  | again  | 4.7   | 5      |        |
-| 5     | 27–31  | again  | 3.8   | 4      |        |
-| 6     | 32–39  | again  | 3.8   | 5      |        |
+| 2     | 8–14   | again  | 6     | 5      |        |
+| 3     | 15–20  | again  | 2.4   | 4      |        |
+| 4     | 21–26  | again  | 5.2   | 6      |        |
+| 5     | 27–31  | again  | 4.3   | 5      |        |
+| 6     | 32–39  | again  | 4.4   | 6      |        |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked | 4.3   | 4      | 30 Dec |
 | 10    | 53–57  | waits  | 4.5   | 6      |        |
-| 11    | 58–62  | again  | 3.5   | 4      |        |
+| 11    | 58–62  | again  | 5     | 5      |        |
 | 12    | 63–64  | waits  | 2.7   | 5      |        |
 
-What comes next (31 December, 4 AM): scene 2 (a dark dot under Voltkit's tail)
-and 11 (Pyranda's ears) were not approved, and Cindrake's tail end, where it
-lies low, is mended in the shared art by the episode 1 session. When that commit
-is in: film 11, 2, 3, 4, 5, 6 and shot 52 of scene 9 once
-(`draw-cut.mts <folder> --fps 30 --pages 1 <shots>`), compare them with the
-vault's round, look at heads and tails at 3x, run the checks, then the council,
-then the lead. Scene 9's lock names 52 as `opened`: its new video is made with
-`show-scene.mts 9 <folder> <another folder> <vault>/scene-09.mp4`, and the
-locked one stays the scene until the owner's yes. With each yes:
-`lock-scene.mts <scene> <vault> <day>`.
+What comes next (31 December, 6 AM): scenes 2, 3, 4, 5, 6, 11 and shot 52 of
+scene 9 are filmed once more, with the tails' round ends, their growing
+shadows and the ears that fold about their roots. To look at:
+`scripts/series/renders/ep2-ends/`. The council has them, then the lead. When
+both pass them: `show-scene.mts` and `lock-scene.mts` without a day for 2 to 6
+and 11, each committed before the next, and the vault pushed. Scene 9 with its
+new 52 is in the vault's folder `again/`; the locked one stays the scene until
+the owner's yes to 52. With each yes: `lock-scene.mts <scene> <vault> <day>`.
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that
