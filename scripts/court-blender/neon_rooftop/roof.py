@@ -27,7 +27,7 @@ WIDE = 100
 DEEP = WIDE * SQUASH
 # Where water stands: x, y, how far it reached (px). Each lies in front of a
 # sign, which it mirrors, and never where a rail runs.
-PUDDLES = (262, 148, 36), (316, 600, 33), (642, 152, 25), (652, 804, 35), (984, 156, 29), (996, 566, 24), (1366, 170, 34), (1322, 516, 30), (1352, 806, 30)
+PUDDLES = (268, 146, 27), (312, 604, 24), (648, 150, 20), (640, 806, 25), (984, 154, 24), (1366, 166, 26), (1330, 520, 23)
 # Where the roof was mended: slabs taken out for a strip of tarred sheet (columns, rows).
 MENDED = (2, 5, 2, 1), (12, 3, 1, 2), (9, 11, 2, 1), (5, 1, 1, 1), (14, 8, 1, 2)
 # The painted walk round the roof: how far in it runs (px), and how wide it is.
@@ -103,8 +103,8 @@ def painted(x, y, colour):
 
 def water(x, y):
     """How deep each point lies in a puddle: below 0 it is dry. Each is a few
-    round hollows run together, its shore a little uneven."""
-    shore = (noise(x, y, 58, 9, 2) - 0.5) * 18 + (noise(x, y, 19, 10, 2) - 0.5) * 3
+    round hollows run together, its shore ragged as water leaves it on stone."""
+    shore = (noise(x, y, 44, 9, 2) - 0.5) * 40 + (noise(x, y, 15, 10, 3) - 0.5) * 11
     out = np.full(x.shape, -1e3, F)
     for n, (a, b, r) in enumerate(PUDDLES):
         hollows = [r * 0.9 - np.hypot((x - a) / 1.55, (y - b) / SQUASH)]
@@ -126,31 +126,35 @@ def shine(x, y):
             continue
         lamp = nearest(a)
         rock = (noise(x / 9, y, 14, 30 + n, 2) - 0.5) * 4
-        # From the far shore toward us, melting away before the near one.
-        long = smooth(b + 0.52 * r, b - 0.15 * r, y)
-        for off, tone, wide in STREAKS[lamp]:
-            out = np.abs(x + rock - lamp[0] - off) / (1.35 * wide)
-            much = near * long * (0.55 + 0.45 * np.exp(-b / 330))
-            yield rgb(tone), (0.80 * np.exp(-(out ** 2)) + 0.42 * np.exp(-((out / 4.0) ** 2))) * much, smooth(0.7, 0.1, out) * much
+        fade = near * (0.60 + 0.40 * np.exp(-b / 330))
+        # The whole sign as one soft smear, its tubes as brighter streaks in
+        # it, each of its own length: even stripes would look like a pattern.
+        for k, (off, tone, wide) in enumerate(STREAKS[lamp]):
+            out = np.abs(x + rock - lamp[0] - off)
+            much = fade * smooth(b + r * (0.75 - 0.40 * roll(n, k, 14)), b + 0.05 * r, y) * smooth(b - 0.60 * r, b - 0.15 * r, y)
+            glow = np.exp(-((out / 13) ** 2)) * 0.45
+            yield rgb(tone), np.maximum(glow, 0.85 * np.exp(-((out / (1.5 * wide)) ** 2))) * much, smooth(0.8, 0.1, out / (1.5 * wide)) * much
 
 
 def puddles(x, y, colour, up):
-    """Still water: clear enough to show the joints under it, the hazy sky on
-    its far side, dark on ours, the signs in it. It creeps along the joints and
-    leaves the slab round it wet. No rings from drops: a ring is a mark."""
+    """Still water: clear enough to show the joints under it, the signs'
+    light in it. It creeps along the joints and leaves the slab round it wet.
+    No rings from drops: a ring is a mark."""
     joints = np.clip(-up / 1.3, 0, 1)
-    deep = water(x, y) + 6 * joints + (noise(x, y, 26, 14, 3) - 0.5) * 12
+    wave = 6 * joints + (noise(x, y, 26, 14, 3) - 0.5) * 8
+    deep = water(x, y) + wave
     colour = mix(colour, rgb(P.WET), 0.40 * smooth(-13, -9, deep + (noise(x, y, 17, 15, 2) - 0.5) * 9))
     body = smooth(-0.9, 1.1, deep)
     open_ = smooth(0, 2.5, deep - 6 * joints)  # not the threads that run along the joints
-    for n, (a, b, r) in enumerate(PUDDLES):
-        near = (np.abs(x - a) < 3.4 * r) & (np.abs(y - b) < 2.0 * r)
-        toward = smooth(b - 0.9 * r, b + 0.8 * r, y)
-        sky = mix(rgb(P.PUDDLE_SKY), rgb(P.PUDDLE), toward)
-        colour = mix(colour, sky, body * near * 0.80)
+    # It lies in the floor: flat, in the shade of its far lip, a thread of
+    # light on the near one. Shaded the other way it would bulge like a stone.
+    near = smooth(-0.8, 0.8, deep - wave - water(x, y + 3))
+    colour = mix(colour, mix(rgb(P.PUDDLE), rgb(P.PUDDLE_SKY), 0.55), body * 0.72)
+    colour = mix(colour, rgb(P.PUDDLE), 0.62 * open_ * smooth(9, 1, deep) * (1 - near))
+    colour = mix(colour, rgb(P.LIP), 0.34 * smooth(-2.4, -0.4, deep) * smooth(2.4, 0.4, deep) * near)
     for tone, much, core in shine(x, y):
-        colour = mix(colour, tone, 0.88 * much * open_)
-        colour = mix(colour, rgb("#ffffff"), 0.35 * core * open_)
+        colour = mix(colour, tone, 0.92 * much * open_)
+        colour = mix(colour, rgb("#ffffff"), 0.18 * core * open_)
     return colour, up * (1 - 0.6 * body)
 
 
