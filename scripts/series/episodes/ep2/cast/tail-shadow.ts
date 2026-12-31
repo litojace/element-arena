@@ -46,11 +46,13 @@ export function createTailShadows(studio: Studio) {
             )
           : lyingNow(0, 0),
         was = seen.get(p.id),
-        // (Turned round, its tail is on its other side.)
+        since = was ? Math.max(0, t - was.at) : 0,
+        next = was ? liesNext(was.lying, now, since) : now,
+        // (Turned round, its tail is on its other side: there at once.)
         lying =
-          was && was.facing === last.facing
-            ? liesNext(was.lying, now, Math.max(0, t - was.at))
-            : now;
+          was && was.facing !== last.facing
+            ? { ...now, lies: next.lies }
+            : next;
       seen.set(p.id, { lying, facing: last.facing, at: t });
       const at = { ...foot, up: groundUnder(foot) },
         { dark, size } = shadowOfLying(lying, (foot.up - at.up) * CM),

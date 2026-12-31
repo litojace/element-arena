@@ -6,6 +6,7 @@
  */
 import type { Placed } from "../engine/stage";
 import type { Studio } from "../engine/studio";
+import { AS_DRAWN } from "../engine/tail-end";
 import type { Tip } from "../engine/tails";
 import { mix } from "../engine/time";
 import { tipOfHanging } from "./cling";
@@ -34,11 +35,17 @@ function onTheWay(from: Tip, to: Tip, along: number, round: number): Tip {
     y = from.at.y - to.at.y,
     left = 1 - along,
     turn = round * 2 * Math.PI * along,
-    [cos, sin] = [Math.cos(turn) * left, Math.sin(turn) * left];
+    [cos, sin] = [Math.cos(turn) * left, Math.sin(turn) * left],
+    { end: fromEnd = AS_DRAWN } = from,
+    { end: toEnd = AS_DRAWN } = to;
   return {
     at: { x: to.at.x + x * cos - y * sin, y: to.at.y + x * sin + y * cos },
     turn: mix(from.turn, to.turn, along),
     unit: mix(from.unit, to.unit, along),
+    end: {
+      heading: mix(fromEnd.heading, toEnd.heading, along),
+      reach: mix(fromEnd.reach, toEnd.reach, along),
+    },
   };
 }
 export function drawTailLight(
