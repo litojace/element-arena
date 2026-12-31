@@ -99,6 +99,37 @@ test("raid-clear: whoever celebrated in the fight comes on standing", async ({
   expect(feet, "its feet and shadow stay").toBeLessThan(0.002);
 });
 
+test("a rematch won too: it celebrates again on the same stage", async ({
+  page,
+}) => {
+  const won = end("duel-win");
+  await page.clock.install();
+  await playOut(
+    page,
+    { ...won, seats: ASTRABUN },
+    { ...PHONE, beforeEnd: pauseClock },
+  );
+  await page.clock.runFor(SETTLED);
+  // The next match's countdown, its fight and its end.
+  for (const change of [
+    `s.phase = "countdown";`,
+    `s.phase = "playing";`,
+    `${won.end} s.matchId = "rematch";`,
+  ]) {
+    await page.evaluate((change) => {
+      const w = window as any;
+      new Function("s", change)(w.__snap);
+      w.__push();
+    }, change);
+    await page.clock.runFor(1_000);
+    await expect(page.locator(".rx-stage.is-waiting")).toHaveCount(
+      change.includes("rematch") ? 0 : 1,
+    );
+  }
+  const { feet } = await changed(page, 1_200);
+  expect(feet, "its celebration is on its feet").toBeGreaterThan(0.01);
+});
+
 /** How far my champion's parts still move in the fight (px, or radians). */
 async function restless(page: Page, watched: number) {
   const poses: Record<string, number>[] = [];

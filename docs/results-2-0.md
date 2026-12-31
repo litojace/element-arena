@@ -216,6 +216,10 @@ open, feet tapping. `apps/client/src/animation/calm-ending.ts`, asked for with
 - Nothing moves the feet, the body or the shadow: only the breathing, the
   blink and the tail of every day. Low and Reduce motion keep their stills.
 
+Approved by the owner on 31 Dec 2026: the win at 3:44 PM PT, typed in the lead
+session ("Duyệt cả hai", to "Bạn duyệt màn kết mới và sân Neon Rooftop
+không?"); the loss at 3:42 PM PT, typed in this change's own session (above).
+
 `tests/unit/calm-ending.test.ts` (every champion),
 `tests/visual/results-calm.spec.ts`; filmed with `scripts/results-clip/`.
 
