@@ -18,4 +18,20 @@ export const SHADOWS_THAT_COME: readonly (QuickMove & { shot: number })[] = [
     ...{ shot: 13, who: "cindrake", from: 0.5, to: 0.6 },
     why: "is still behind the cake, which hides its feet",
   },
+  {
+    ...{ shot: 26, who: "bag", from: 0.2, to: 0.3 },
+    why: "flies up out of the paws, from within the shadow of its holder",
+  },
+  {
+    ...{ shot: 26, who: "chestnut", from: 0.5, to: 0.75 },
+    why: "flies over the bench and past its edge: its shadow there is faint",
+  },
+  {
+    ...{ shot: 28, who: "bag", from: 0.5, to: 0.6 },
+    why: "the picture is white with flour",
+  },
+  {
+    ...{ shot: 28, who: "chestnut", from: 0.5, to: 0.6 },
+    why: "the picture is white with flour",
+  },
 ];
