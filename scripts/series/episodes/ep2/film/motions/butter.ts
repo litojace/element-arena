@@ -386,6 +386,8 @@ const FETCH = {
     /** From where 50 left it, to the bench; it turns to it behind its lids. */
     sets: 0.2,
     turns: 0.62,
+    /** Round behind the box, its back to us, and it is before its chest. */
+    round: 0.8,
     down: 0.96,
     off: 1,
     /** One small step to the bag's side, a paw on it, and it has it. */
@@ -394,27 +396,27 @@ const FETCH = {
     leaves: 1.5,
     home: 2.1,
   } as const,
-  /** How far along the room it stands for the box, and for the bag. */
-  BOX_SIDE = 1.5,
-  BAG_SIDE = 1.21,
   NEAR_BENCH = 4.42,
   /** In its arms, and lifted on the last step. */
   CARRIES = { x: 40, up: 6, lifts: 28 } as const,
+  /** Where along the room it stands as it turns, the box ahead of it; then right
+   *  before the box, and before the bag. */
+  TURNS_AT = BOX_LAST.y + CARRIES.x / CM,
+  BAG_SIDE = BAG.y,
   LIFTED = { upper: 84, fore: 100 },
-  /** From behind: on the box, and out to the bag. */
-  ON_THE_BOX = { upper: 78, fore: 96 },
-  TO_THE_BAG = { upper: 122, fore: 128 };
-/** The box from where its paws had it, up, over the bench's edge, and down on
- *  the marble. */
+  /** From behind: still on the box at its side as it turns. Before it, its paws
+   *  reach forward, and its own back hides them (FRONT.belly). */
+  ON_THE_BOX = { upper: 70, fore: 88 };
+/** The box from where its paws had it, over the bench's edge as it comes round
+ *  behind it, and down on the marble: held all the way, its body before it. */
 const boxGoesDown = (t: number) => {
-  const { turns, down } = FETCH,
-    over = ease(t, turns + 0.05, down - 0.06),
+  const { turns, round, down } = FETCH,
     clears = BENCH.tall + 0.1;
   return {
-    x: mix(NEAR_BENCH, BOX_LAST.x, over),
-    y: mix(BOX_SIDE - CARRIES.x / CM, BOX_LAST.y, over),
+    x: mix(NEAR_BENCH, BOX_LAST.x, ease(t, turns, round + 0.06)),
+    y: BOX_LAST.y,
     up: mix(
-      mix(CARRIES.lifts / CM, clears, ease(t, turns - 0.05, turns + 0.16)),
+      mix(CARRIES.lifts / CM, clears, ease(t, turns - 0.05, turns + 0.1)),
       BENCH.tall,
       ease(t, down - 0.12, down),
     ),
@@ -468,7 +470,7 @@ const setsItThere: Motion = {
       const way = walks(
         "pyranda",
         {
-          ...{ from: -it.at.y, to: -BOX_SIDE, facing: "right" },
+          ...{ from: -it.at.y, to: -TURNS_AT, facing: "right" },
           ...{ start: FETCH.sets, end: FETCH.turns, ramp: 0.06 },
         },
         t,
@@ -492,43 +494,28 @@ const setsItThere: Motion = {
       };
     }
     if (t < FETCH.leaves) {
-      const aside = ease(t, FETCH.off, FETCH.beside),
+      const comes = ease(t, FETCH.turns - 0.03, FETCH.round),
+        aside = ease(t, FETCH.off, FETCH.beside),
+        // (On its toes, over the bench: for the bag.)
         reaches =
-          ease(t, FETCH.off, FETCH.has) *
+          ease(t, FETCH.beside - 0.08, FETCH.has) *
           (1 - ease(t, FETCH.has + 0.06, FETCH.leaves - 0.04)),
-        takes = ease(t, FETCH.has + 0.06, FETCH.leaves - 0.04),
-        sinks = bump(t, FETCH.turns + 0.05, FETCH.off);
+        sinks = bump(t, FETCH.round, FETCH.off);
       return {
         pyranda: {
           ...{ anew: true, bag: undefined, facing: "up", mood: "normal" },
-          at: floor(NEAR_BENCH, mix(BOX_SIDE, BAG_SIDE, aside)),
+          at: floor(
+            NEAR_BENCH,
+            mix(mix(TURNS_AT, BOX_LAST.y, comes), BAG_SIDE, aside),
+          ),
           tail: TAILS.low,
           arms: [
-            arm(
-              "armL",
-              between(ON_THE_BOX, FRONT.hangs, ease(t, FETCH.down, FETCH.off)),
-            ),
-            {
-              ...arm(
-                "armR",
-                between(
-                  between(ON_THE_BOX, FRONT.belly, takes),
-                  TO_THE_BAG,
-                  reaches,
-                ),
-              ),
-              // (Out past its head, not behind it; and in again to its chest.)
-              ...(t > FETCH.off && takes < 0.5
-                ? { layer: "over" as const }
-                : {}),
-            },
+            arm("armL", FRONT.belly),
+            arm("armR", between(ON_THE_BOX, FRONT.belly, comes)),
           ],
           act(s) {
             s.squash(1 + 0.03 * sinks, 1 - 0.05 * sinks);
-            // (On its toes, to the bag.)
-            const tiptoes = reaches;
-            s.squash(1 - 0.04 * tiptoes, 1 + 0.08 * tiptoes);
-            tilts(s, 13 * tiptoes);
+            s.squash(1 - 0.04 * reaches, 1 + 0.09 * reaches);
           },
         },
       };

@@ -45,7 +45,7 @@ export const stillRunning = ({ flour, ink }: Ready, far: number): Covers =>
 /** Where the two on the far side stand as 56 begins, when it ends, and after
  *  a small step to the others in 57: nobody ever behind anybody for long. */
 export const AT_THE_WALL = {
-  voltkit: { first: floor(4.39, 0.38), then: floor(5.56, 0.38), near: 5.36 },
+  voltkit: { first: floor(4.64, 0.38), then: floor(5.56, 0.38), near: 5.36 },
   cindrake: { first: floor(5.39, -0.53), then: floor(6.5, -0.53), near: 6.24 },
 } as const;
 /** Their backs to us, at the wall: Mossloth right at the box, on its door side,

@@ -33,6 +33,8 @@ const LONG = 40,
   GOES_IN = 25;
 /** Its open side up, so that what lies in it stays there: we see its edge. */
 const LEVEL = -98;
+/** From so far in, of 1, the lips hide some of it; before, all is in front. */
+const SHOWS_IN = 0.15;
 const DEG = 180 / Math.PI;
 
 /** So far under its smile's place, in its head's own units, on the rig. */
@@ -80,9 +82,13 @@ export function upToTheLips(
   c.translate(x, y);
   c.rotate(turn);
   c.scale(unit, unit);
-  drawFedMouth(c, { open, into: into > 0, aside: paw.x < x ? -1 : 1 }, () => {
-    c.setTransform(room);
-    spoon();
-  });
+  drawFedMouth(
+    c,
+    { open, into: into > SHOWS_IN, aside: paw.x < x ? -1 : 1 },
+    () => {
+      c.setTransform(room);
+      spoon();
+    },
+  );
   c.restore();
 }
