@@ -11,13 +11,14 @@ from kinds import THING
 from kit import TAU, Shape
 from mathutils import Vector
 from outlines import star
+from pictures import places
 from room import floor
 
 from . import palette as P
 
 CUSHION, PLANE = (-92.0, 498.0), (92.0, 499.0)
 CRATE, PLANT, TOADSTOOLS = (1706.0, 499.0), (1866.0, 500.0), (1586.0, 492.0)
-RUG = {"x": 800, "y": 600, "rx": 745, "ry": 103}
+RUG = places("tree")["rug"]
 BANDS = (("#b07f3c", 3), ("#d6c7a0", 3), ("#a5644a", 3), ("#c39a55", 3), ("#d8caa6", 4), ("#a5644a", 2), ("#cfb27c", 99))
 
 

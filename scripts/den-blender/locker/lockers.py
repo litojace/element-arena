@@ -13,6 +13,7 @@ from pictures import places
 from room import FOOT_ROW, pin
 
 from . import palette as P
+from . import team_kit
 
 _PLACE = places("locker")["lockers"]  # the drawing stands on the same
 LEFT, WIDE, COUNT, OPEN = float(_PLACE["left"]), float(_PLACE["wide"]), _PLACE["count"], _PLACE["open"]
@@ -81,8 +82,7 @@ def open_one():
     s.tube([(-w / 2, DEEP * 0.45, tall - 60), (w / 2, DEEP * 0.45, tall - 60)], 1.6, 10)
     y = DEEP * 0.45
     # On the shelf: a cap and a spray can.
-    s.use(P.gold()).ball((-16, y, tall - 42), 15, (1, 1, 0.78), 3)
-    s.box((-16, y - 17, tall - 40.5), (24, 18, 2.0), 0.8)
+    team_kit.cap(s, (-10, y, tall - 42), P.GOLD, 0.92, peak=(-0.97, -0.25, 0))
     s.use(P.plain(P.MINT, rough=0.35)).lathe([(6.5, tall - 42), (6.5, tall - 19), (5, tall - 16)], 24, at=(22, y, 0))
     s.use(P.steel()).lathe([(4, tall - 16), (4, tall - 10)], 18, at=(22, y, 0))
     # At its foot: sneakers and a ball.
@@ -90,11 +90,8 @@ def open_one():
     s.use(P.plain("#56585f"))
     for turn in (-0.5, 0.5):
         s.tube([(20 + 21.2 * math.cos(a) * math.cos(turn), y - 21.2 * abs(math.sin(a)) * 1.0, 24 + 21.2 * math.sin(turn) * math.cos(a * 0.5)) for a in np.linspace(0, math.pi, 20)], 0.7, 6)
-    for x in (-31, -13):
-        s.use(P.plain(P.HOT)).ball((x, y - 2, 13), 11, (0.72, 1.9, 0.80), 3)
-        s.ball((x, y + 9, 19), 8.5, (0.85, 1.0, 1.0), 3)
-        s.use(P.plain("#fbf6ea")).box((x, y - 1, 6), (17, 42, 5), 2)
-        s.ball((x, y - 19, 11), 6, (1.15, 0.7, 0.7), 3)
+    team_kit.sneaker(s, (-19, y + 6, 3), P.HOT, 0.98)
+    team_kit.sneaker(s, (-23, y - 13, 3), P.HOT, 0.98)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
@@ -106,7 +103,7 @@ def jersey():
     y, top = DEEP * 0.45 - 3, tall - 70
     s.use(P.steel()).tube([(0, y + 3, tall - 58), (0, y, tall - 64), (0, y, top + 3)], 1.1, 8)
     outline = [(-22, top), (-9, top + 3), (0, top - 5), (9, top + 3), (22, top), (35, top - 23), (23, top - 30), (22, top - 98), (-22, top - 98), (-23, top - 30), (-35, top - 23)]
-    s.use(P.cloth("#f6efdf", "#e9dfc8")).slab(outline[::-1], y - 5, y + 5)
+    s.use(P.plain("#f6efdf", second="#eee5d2", worn=0)).slab(outline[::-1], y - 5, y + 5)
     s.use(P.cloth(P.GOLD)).slab(rect(44.4, 11, 0, top - 86), y - 5.8, y + 5)
     s.slab(star(14, 0, top - 46), y - 6.4, y - 4)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
@@ -131,6 +128,11 @@ def door():
     leaf(22, 66, tall - 92, tall - 30, 4, 6)
     s.use(P.plain(P.PAPER, worn=0))
     leaf(26, 60, tall - 160, tall - 122, 4, 5.2)
+    s.use(P.plain("#f7fcfe", worn=0))  # the light in the mirror
+    for a, wide in ((30, 7), (42, 3.5)):
+        s.add([at(x, 6.3, z) for x, z in ((a, tall - 80), (a + wide, tall - 80), (a + wide + 13, tall - 42), (a + 13, tall - 42))], [(0, 1, 2, 3), (3, 2, 1, 0)])
+    s.use(P.plain(P.HOT, worn=0))  # a dot on the note
+    s.add([at(43 + 6 * math.cos(q), 5.6, tall - 141 + 6 * math.sin(q)) for q in np.linspace(0, math.tau, 18)[:-1]], [tuple(range(17)), tuple(range(17))[::-1]])
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

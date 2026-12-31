@@ -6,6 +6,7 @@ import {
   PAINTED_DIR,
   inputsHash,
 } from "../../scripts/den-paint/inputs.mjs";
+import { MODELED } from "../../scripts/den-blender/inputs";
 
 // The dens are painted once, by scripts/den-paint, and shipped as pictures
 // (docs/lobby-dens.md, "Painted when the game is built"). Painting them in
@@ -33,7 +34,9 @@ describe("the dens' painted pictures", () => {
         (m) => `den-${id}-${m[1]}.webp`,
       ),
     );
-    expect(named.size).toBeGreaterThan(5);
+    // A modeled den shows a few big pictures; den-modeled.test.ts holds each
+    // of them by name.
+    if (!MODELED.includes(id)) expect(named.size).toBeGreaterThan(5);
     // …and its thumbnail, made in the same run (the den picker's tiles show
     // it, never the den's whole drawing: lobby-dens/index.ts denThumb).
     expect([...named, `den-${id}-thumb.webp`].sort()).toEqual(

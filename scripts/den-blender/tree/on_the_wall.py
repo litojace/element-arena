@@ -12,24 +12,27 @@ from foliage import leaf_to_us
 from kinds import THING
 from kit import TAU
 from outlines import disc, heart
+from pictures import places
 from room import on_wall
 
 from . import palette as P
 
-SHELF = (1012.0, 1236.0, 346.0)
+_PLACES = places("tree")  # the drawing lights them where they are
+SHELF = (_PLACES["shelf"]["x0"], _PLACES["shelf"]["x1"], _PLACES["shelf"]["y"])
+JARS = _PLACES["shelf"]["jars"]
 DRAWING = (601.0, 197.0)
 MAP = (-272.0, 238.0)
 LADDER = (166.0, 248.0)
 PEGS = (1572.0, 1636.0, 268.0)
 IVY = 22.0
-LIGHTS = ({"x0": 330, "x1": 612, "y": 122, "sag": 15}, {"x0": 612, "x1": 894, "y": 122, "sag": 15})
+LIGHTS, BULBS = _PLACES["lights"]["cords"], _PLACES["lights"]["bulbs"]
 HANGING_POT = (1843.0, 224.0)
 
 
 def shelf():
     x0, x1, row = SHELF
     shelves.shelf(x0, x1, row, P.beam(), P.dark())
-    for k, u in enumerate((x0 + 30, x0 + 80, x0 + 130)):
+    for k, u in enumerate(JARS):
         jar(u, row, k)
     toadstool(x0 + 172, row)
     s = on_wall("blocks", x1 - 20, row, out=17)
@@ -43,10 +46,6 @@ def jar(u, row, k):
     s = on_wall(f"jar{k}", u, row, k, out=17)
     s.use(P.plain("#c7e0d6", second="#b6d3c8", rough=0.12, worn=0)).lathe([(18, 0.5), (20, 4), (20, 44), (15, 50), (15, 54)], 36)
     s.use(P.dark()).lathe([(17.5, 53), (17.5, 63), (15, 65)], 32)
-    s.use(P.plain("#ffe9a0", glow=1.2, worn=0))
-    for i in range(3):
-        a = i * 2.1 + k
-        s.ball((9 * math.cos(a), -19.5, 14 + 11 * i), 2.6, n=2)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
@@ -170,6 +169,12 @@ def hanging_pot():
     for a in (0.5, 2.6, 4.7):
         s.tube([(33 * math.cos(a), 20 * math.sin(a), 32), (0, 0, 112)], 1.2, 6)
     s.use(P.plain("#cc7d52", second="#b8683f", mottle=0.12)).lathe([(22, 0), (32, 33), (36, 34), (36, 43), (30, 43), (28, 36)], 40, close=False)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def vines():
+    """What grows over the pot's rim. It stirs: a picture of its own."""
+    s = on_wall("vines", *HANGING_POT, 14, out=26)
     for k, (way, long) in enumerate(((2.8, 5), (0.35, 5), (1.7, 3))):
         c, n = math.cos(way), math.sin(way)
         vine = [(c * (20 + 16 * min(1, t * 2)), -n * 10 - 24, 42 + 8 * math.sin(math.pi * min(1, t * 2)) - 26 * long * max(0, t - 0.35)) for t in np.linspace(0, 1, 14)]
@@ -184,8 +189,8 @@ def string_lights():
     tones = (P.GOLD, "#e98a78", "#f6ecd4", "#8fcf9c", "#f0c08a")
     for n, cord in enumerate(LIGHTS):
         cords.cord(cord, "#5b4a3a", out=22)
-        for k in range(5):
-            u = cord["x0"] + (cord["x1"] - cord["x0"]) * (k + 0.5) / 5
+        for k in range(BULBS):
+            u = cord["x0"] + (cord["x1"] - cord["x0"]) * (k + 0.5) / BULBS
             s = on_wall("bulb", u, cords.cord_at(cord, u), out=22)
             s.use(P.iron()).lathe([(4, -10), (4.6, -1), (2, 1)], 18)
             s.use(P.plain(tones[(k + 2 * n) % 5], rough=0.2, worn=0, glow=0.7)).ball((0, 0, -19), 10, (1, 1, 1.08), 4)
@@ -193,5 +198,5 @@ def string_lights():
 
 
 def build():
-    for thing in (shelf, drawing, treasure_map, ladder, pegs, ivy, hanging_pot, string_lights):
+    for thing in (shelf, drawing, treasure_map, ladder, pegs, hanging_pot, string_lights):
         thing()

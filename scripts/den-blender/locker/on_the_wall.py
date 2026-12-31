@@ -12,6 +12,7 @@ from pictures import places
 from room import on_wall
 
 from . import palette as P
+from . import team_kit
 
 _CLOCK = places("locker")["clock"]  # its hands are the Lobby's
 CLOCK, CLOCK_ROUND = (_CLOCK["x"], _CLOCK["y"]), _CLOCK["r"]
@@ -73,8 +74,7 @@ def rail():
     for x in (-50, 0, 50):
         s.tube([(x, -8, -2), (x, -15, -4), (x, -17, -1), (x, -17, 5)], 1.7, 8)
     _towel(s, -50, 0, 42, 72, P.GOLD)
-    s.use(P.plain(P.HOT, rough=0.7)).ball((0, -14, -14), 20, (1, 0.8, 0.72), 3)  # a cap
-    s.box((15, -15, -19), (28, 20, 3), 1.2)
+    team_kit.cap(s, (0, -8, -17), P.HOT, 1.12, peak=(0.18, -0.3, -0.94), up=(0, -0.95, 0.3))
     s.use(P.cloth(P.MINT)).tube([(46, -14, 0), (47, -12, -40), (50, -12, -46), (53, -12, -40), (54, -14, 0)], 1.3, 6)
     s.use(P.steel()).ball((50, -12, -54), 8, (1, 0.7, 1), 3)
     s.box((58, -12, -49), (13, 6, 5), 1)

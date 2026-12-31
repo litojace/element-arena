@@ -19,7 +19,15 @@ GIRTH = 0.44
 ROOTS = ((-2.55, 0.62), (-1.75, 0.42), (-0.62, 0.60), (0.35, 0.40), (2.9, 0.45))  # which way, how far
 # The branch in the drawing: across, row, how far from us, how thick.
 BRANCH = ((1385, 262, 8.30, 0.150), (1318, 228, 8.36, 0.125), (1240, 203, 8.44, 0.104), (1150, 196, 8.50, 0.088), (1060, 199, 8.54, 0.075), (985, 188, 8.56, 0.052), (940, 172, 8.58, 0.028))
-FORK = ((1190, 199, 8.47, 0.055), (1158, 172, 8.44, 0.042), (1138, 146, 8.42, 0.026))
+FORK = ((1212, 203, 8.46, 0.092), (1180, 188, 8.46, 0.062), (1158, 170, 8.44, 0.042), (1138, 146, 8.42, 0.026))
+# Leaves in clumps: where each grows, which way in the drawing, how long. A
+# clump stirs about the bottom middle of its picture (den-from-foot), so its
+# leaves grow from there (modeled/tree.json, "leaves-…").
+LEAVES = {
+    "tip": ((940, 173, 8.56, 2.75, 0.30), (941, 171, 8.52, 2.05, 0.27), (943, 174, 8.50, 3.35, 0.26), (944, 172, 8.50, 1.25, 0.24)),
+    "fork": ((1138, 147, 8.40, 2.6, 0.27), (1140, 147, 8.38, 0.6, 0.27), (1141, 149, 8.36, 3.2, 0.22), (1139, 145, 8.38, 1.6, 0.24)),
+    "twig": ((1561, 150, 8.20, 0.2, 0.32), (1556, 150, 8.18, -0.35, 0.27), (1553, 148, 8.18, 1.0, 0.25)),
+}
 OWL = (1035.0, 194.0, 8.53)
 
 
@@ -67,13 +75,10 @@ def branch():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def leaves():
-    """At the branch's end, its fork and the twig on the other side."""
-    s = Shape("branch-leaves", 10)
-    for i, (u, row, away, way, long) in enumerate((
-            (940, 172, 8.56, 2.7, 0.30), (944, 170, 8.52, 2.1, 0.27), (962, 180, 8.50, 3.7, 0.27), (952, 172, 8.50, 1.4, 0.24),
-            (1138, 146, 8.40, 2.6, 0.27), (1140, 146, 8.38, 0.6, 0.27), (1150, 160, 8.36, 3.6, 0.23), (1139, 144, 8.38, 1.6, 0.22),
-            (1562, 150, 8.20, 0.2, 0.32), (1552, 148, 8.18, -0.7, 0.28), (1540, 144, 8.18, 1.0, 0.25))):
+def leaves(name):
+    """One of its three clumps. They stir, so each is a picture of its own."""
+    s = Shape("leaves-" + name, 10)
+    for i, (u, row, away, way, long) in enumerate(LEAVES[name]):
         leaf_to_us(s.use(P.leaf(i)), place(u, row, away), way, long)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 

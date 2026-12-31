@@ -2,6 +2,8 @@
 import math
 
 import comickit  # noqa: F401
+import bpy
+import clouds
 import kit
 import numpy as np
 from foliage import leaf_to_us
@@ -14,6 +16,7 @@ from . import palette as P
 from .shell import WINDOW
 
 ROUND, CLEAR = 128.0, 104.0
+CLOUD = (386.0, 244.0)
 
 
 def frame():
@@ -32,7 +35,7 @@ def frame():
 
 def outdoors():
     """Tree tops and far hills, seen from up here."""
-    for k, (u, row, away, wide, tall, colour, second) in enumerate(((345, 330, 90, 9, 5.0, "#8fbfa6", "#7fb198"), (520, 326, 85, 8, 5.0, "#9ac8ac", "#88b89c"), (430, 352, 60, 14, 4.2, "#6fae62", "#5f9c55"))):
+    for k, (u, row, away, wide, tall, colour, second) in enumerate(((345, 330, 90, 13, 5.0, "#8fbfa6", "#7fb198"), (520, 326, 85, 12, 5.0, "#9ac8ac", "#88b89c"), (430, 352, 60, 14, 4.2, "#6fae62", "#5f9c55"))):
         s = Shape(f"far-hill{k}", k).use(hue(colour, second=second, worn=0, vary=0, bump=0.1, mottle=0.15, grain=3))
         s.ball((0, 0, 0), 1, (wide, 6, tall), 5)
         z = EYE + (HORIZON - row) / FOCAL * away
@@ -68,7 +71,17 @@ def bird():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
+def cloud():
+    """It drifts behind the sash: a picture alone, no shade on anything."""
+    clouds.cloud(3, 0, 0, 5.0, 17, 0.62)
+    puff = bpy.context.scene.collection.objects[-1]
+    away = 60.0
+    puff.location = ((CLOUD[0] - MIDDLE) / FOCAL * away, away, EYE + (HORIZON - CLOUD[1]) / FOCAL * away)
+    puff.scale = (0.62,) * 3
+    puff.visible_shadow = puff.visible_diffuse = False
+
+
 def build():
+    """What stands before the cloud: the frame, the bird on its branch."""
     frame()
     bird()
-    outdoors()

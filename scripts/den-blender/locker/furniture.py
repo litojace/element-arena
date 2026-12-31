@@ -11,7 +11,8 @@ import rugs
 from kinds import THING
 from kit import TAU, Shape
 from pictures import places
-from room import WALL, across, floor
+from outlines import soft_rect
+from room import FOCAL, MIDDLE, WALL, across, floor
 
 from . import palette as P
 from .shell import CEILING
@@ -54,7 +55,8 @@ def bench():
         s.box((x, 0, 0.09), (0.03, 0.26, 0.03), 0.006)
     top = high + 0.024
     for k, (colour, deep, wide) in enumerate((("#f7f3e8", 0.24, 0.42), (P.GOLD, 0.21, 0.36))):
-        s.use(P.cloth(colour)).box((-0.45, 0, top + 0.035 + 0.066 * k), (wide, deep, 0.062), 0.024)
+        for fold in (0, 1):  # each folded once: two soft layers
+            s.use(P.cloth(colour)).slab(soft_rect(wide, 0.032, -0.45, top + 0.017 + 0.068 * k + 0.033 * fold, 0.015), -deep / 2, deep / 2)
     s.use(P.plain(P.SKY, rough=0.25)).lathe([(0.045, 0), (0.048, 0.02), (0.048, 0.15), (0.032, 0.18)], 28, at=(0.52, 0.02, top))
     s.use(P.plain(P.HOT, rough=0.5)).lathe([(0.034, 0.18), (0.034, 0.215)], 24, at=(0.52, 0.02, top))
     x, y = floor(*BENCH)
@@ -64,11 +66,14 @@ def bench():
 def ball():
     s = Shape("ball", 4)
     r = 0.155
-    s.use(P.plain(P.PAPER, rough=0.6, worn=0.15)).ball((0, 0, r), r, n=5)
+    # So far to the side the wide view draws a ball out into an egg: it is
+    # made as much slimmer, so that it shows round.
+    slim = 1 / math.hypot(1, (BALL[0] - MIDDLE) / FOCAL)
+    s.use(P.plain(P.PAPER, rough=0.6, worn=0.15)).ball((0, 0, r), r, (slim, slim, 1), n=5)
     s.use(P.plain("#56585f", worn=0))
     for tilt in (0.5, 1.6, 2.6):
         c, n = math.cos(tilt), math.sin(tilt)
-        s.tube([(r * 1.005 * math.cos(a), r * 1.005 * math.sin(a) * c, r + r * 1.005 * math.sin(a) * n) for a in np.linspace(0, TAU, 60)], 0.0045, 6)
+        s.tube([(slim * r * 1.005 * math.cos(a), slim * r * 1.005 * math.sin(a) * c, r + r * 1.005 * math.sin(a) * n) for a in np.linspace(0, TAU, 60)], 0.0045, 6)
     x, y = floor(*BALL)
     kit.stand(s.mesh(), (x, y, 0), index=THING)
 

@@ -148,10 +148,9 @@ for (const id of wanted)
       },
       { png: shot.toString("base64"), ...THUMB },
     );
-    expect(
-      made.pictures.length + made.models.length,
-      `${id}: nothing painted`,
-    ).toBeGreaterThan(5);
+    // A modeled den's pictures are counted by name, below.
+    if (!made.models.length)
+      expect(made.pictures.length, `${id}: nothing painted`).toBeGreaterThan(5);
     // Every picture modeled for it is shown (a renamed slot would be bare).
     for (const name of made.models)
       expect(made.markup).toContain(`{{${name}}}`);
