@@ -1,5 +1,6 @@
 /**
- * Pearlwater Shallows (chapter 2; painted by scenery/paint/shallows*.ts),
+ * Pearlwater Shallows (chapter 2; modeled in scripts/comic-blender,
+ * what lies over a place painted by scenery/paint/shallows*.ts),
  * from the morning the tide goes out to the night after:
  *
  * - by day: the opening's view of the whole bay (`shallows-wide`); the

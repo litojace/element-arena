@@ -1,10 +1,8 @@
 /**
  * Pearlwater Shallows' water when the tide is in (docs/story/chapter-2.md,
- * panels 2 to 4): the same Flats flooded to just under the boardwalk, and
- * what Tidelotl's temper throws up. The ebbed Flats are shallows-flats.ts;
- * both lie under one boardwalk, so a panel can fade from one to the other.
+ * panels 2 to 4): what Tidelotl's temper throws up, and the water's edge
+ * round a thing that stands in it.
  */
-import { FRAME, HORIZON } from "../vale-frame";
 import {
   clamp01,
   css,
@@ -17,68 +15,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { ground, mirrored } from "./shallows-flats";
 import { SHALLOWS } from "./shallows-palette";
-
-const { w: W, h: H } = FRAME;
-const HY = H * HORIZON;
-
-/** Where the flood melts into the open sea of the far picture. */
-const JOIN = HY + 44;
-
-/** The Flats under water: long swells that close up toward the horizon. */
-export function flood(c: Ctx) {
-  texture(c, 0, JOIN, W, H - JOIN, 1.1, (x, y) => {
-    const [X, Z] = ground(x, y);
-    const near = clamp01((y - HY) / (H - HY));
-    // Sand banks show pale through the shallows; channels run deep.
-    const bank = fbm(X / 150, Z / 90, 84, 3);
-    let col = mix(SHALLOWS.sea, SHALLOWS.shoal, clamp01((bank - 0.36) * 2.4));
-    col = mix(col, SHALLOWS.lagoon, 0.35);
-    // The swell: lit backs take the sky, troughs go deep.
-    const warp = (fbm(X / 40, Z / 34, 185, 3) - 0.5) * 6;
-    const swell = Math.sin((Z / 17 + warp + X / 130) * Math.PI);
-    const chop = fbm(X / 13, Z / 7, 186, 3) - 0.5;
-    const lift = swell * 0.5 + chop * 1.5;
-    const strength = clamp01((y - JOIN) / 90);
-    if (lift > 0) col = mix(col, mirrored(y), clamp01(lift) * 0.5 * strength);
-    else col = mix(col, SHALLOWS.seaDeep, clamp01(-lift) * 0.42 * strength);
-    // Foam torn along the crests, in short lengths.
-    const torn = fbm(X / 22, Z / 5, 187, 3);
-    if (swell > 0.72 && torn > 0.57)
-      col = mix(
-        col,
-        SHALLOWS.foam,
-        clamp01((torn - 0.57) * 9) * clamp01((swell - 0.72) * 6) * strength,
-      );
-    col = tone(col, (0.5 - near) * 0.12);
-    const wash = clamp01((y - JOIN) / 46 + (fbm(x / 80, y / 6, 188, 2) - 0.5));
-    return [...col, 255 * wash] as [number, number, number, number];
-  });
-}
-
-/**
- * A thin current over the sand below `bank(x)`: ripples drawn out along the
- * way it runs (left to right), sky in their backs, foam at its lip.
- */
-export function current(c: Ctx, bank: (x: number) => number) {
-  const top = H * 0.86;
-  texture(c, 0, top, W, H - top, 1, (x, y) => {
-    const d = y - bank(x);
-    if (d < 0) return [0, 0, 0, 0];
-    const run = fbm(x / 74, d / 5, 196, 3) - 0.5;
-    const braid = Math.sin(d / 5.5 + (fbm(x / 120, d / 22, 197, 3) - 0.5) * 12);
-    let col = mix(SHALLOWS.shoal, SHALLOWS.lagoon, clamp01(d / 46));
-    // The sand under it shows by the bank.
-    col = mix(col, SHALLOWS.sandWet, clamp01(1 - d / 26) * 0.45);
-    if (braid > 0.45) col = mix(col, SHALLOWS.foam, (braid - 0.45) * 0.9);
-    else if (braid < -0.5) col = mix(col, SHALLOWS.sea, (-braid - 0.5) * 0.9);
-    col = tone(col, run * 0.4);
-    const lip = fbm(x / 26, 0.4, 198, 3);
-    if (d < 3 + lip * 6) col = mix(col, SHALLOWS.foam, 0.8);
-    return [...col, 255 * clamp01(d / 1.6)] as [number, number, number, number];
-  });
-}
 
 /** The splash's picture size (panel 3: Tidefin bursts out of the water). */
 export const SPRAY_SIZE = { w: 1100, h: 620 } as const;
