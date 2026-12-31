@@ -818,3 +818,13 @@ The LEAD found what we had called clean: scene 6, 3.0 to about 4.7, Voltkit's sh
 - **Looked at, no fault found by the fixed questions:** Cindrake's right side of the box in scene 6, 3.0–4.63; Voltkit's run and jump in scene 4, 7.67–9.13; Cindrake beside the box, 9.27–11.00; the chestnut's roll, 11.83–12.33.
 - **Every picture seen:** scene 4, 5.80–9.17 at the box's foot, and 11.05–12.33; scene 6, 1.10–1.67, 2.87–4.87, 6.65–6.95, 8.68–9.44, 9.84–11.17, 11.43–11.96, 13.17–14.53.
 - **Not every picture:** scene 4, 0–5.80 (about 3 a second, 1.10–1.70 all) and 9.20–11.03 (15 a second); scene 6, 0–2.8 (about 7 a second), 4.97–5.67 (15), 5.70–6.63 (15), 6.95–8.68 (15), 12.40–13.13 (15). So this is no yes.
+
+### The bench corner that trembles (scene 6), and the same question for both films
+
+The owner's find: scene 6, about 9.93 to 10.93, the bench's far corner by Voltkit goes to and fro while the room beside it glides. We all missed it. Seen by us now with pictures side by side.
+
+`tools/tremble.py` was written for it. It finds that corner, and was then run on the last take of all twelve scenes and on episode 1's film as it was before the new filming (`ep1-full-draft.mp4`). We looked at pictures of the places it named, a few of each kind:
+
+- **Episode 2:** no second trembling corner of the room found. The rest are figures, flames, the box's rope (its beads repeat, so the program mistakes one for the next) and the camera's own moves.
+- **Episode 1:** none found. The rest are the door that is knocked on (22.0, 25.8), the box that rocks or is carried (73.0, 100.0 to 106.5, 111.4, 135.2), and figures.
+- **Not covered:** straight edges, slow or small trembling under 1.2 px, anything in a flash. The backgrounds were not yet watched at quarter speed by eye. The new takes get both.
