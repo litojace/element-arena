@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { floatOf } from "../../apps/client/src/animation/champion-sits";
 import { ROOM } from "../../apps/client/src/story/comic/still-sheet";
 import type { FigureAsk } from "./harness/comic-figures";
 
@@ -70,9 +71,12 @@ for (const who of FIGHTER_IDS)
       if (Math.abs(figure.bottom - own.figure.bottom) > 0.5)
         say(`feet ${(figure.bottom - own.figure.bottom).toFixed(1)} off`);
       const hem = solid.bottom - figure.bottom;
-      const most = NOT_CLOTH[skin?.skin ?? ""] ? HEM.idle : HEM[pose];
+      // (Who floats as it sits has that much air under it.)
+      const most =
+        (NOT_CLOTH[skin?.skin ?? ""] ? HEM.idle : HEM[pose]) +
+        (pose === "sit" ? floatOf(who) : 0);
       if (hem > most) say(`hangs ${hem.toFixed(1)} under its feet`);
-      if (hem < -most) say(`feet ${(-hem).toFixed(1)} off the ground`);
+      if (hem < -HEM[pose]) say(`feet ${(-hem).toFixed(1)} off the ground`);
       if (solid.top < TOP + 1 || Math.max(-solid.left, solid.right) > SIDE - 1)
         say(`cut by its picture (${JSON.stringify(solid)})`);
     });

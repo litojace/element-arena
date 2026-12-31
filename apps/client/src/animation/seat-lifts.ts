@@ -5,7 +5,7 @@
  * looks standing doesn't change. What hangs on the body itself is marked in
  * its art instead (`liftedSeated`, skins/drape.ts).
  */
-export type LiftedPart = "armL" | "armR" | "wings";
+export type LiftedPart = "armL" | "armR" | "wings" | "body";
 /** Rig units each part comes up, by costume. */
 export const SEAT_LIFTS: Readonly<
   Record<string, Partial<Record<LiftedPart, number>>>
@@ -18,6 +18,11 @@ export const SEAT_LIFTS: Readonly<
   "auralynx-celestial-sage": { armL: 3.5 },
   // The torn tips of its lower wings.
   "lumoth-starweaver": { wings: 3.5 },
+  // A full skirt's hem: a little higher on its feet.
+  "lumoth-arirang": { body: 0.6 },
+  "astrabun-arirang": { body: 0.6 },
+  // Its staff's lower end.
+  "pangrove-evergrove": { armL: 1 },
   // The jail's keys.
   "terradon-stars-stripes": { armL: 2 },
 };

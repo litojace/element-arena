@@ -22,9 +22,12 @@ const rings = (x: number, bottom: number, height: number): ComicProp => ({
 /** Everything below is for a floater this high as it lies, percent of the
  *  panel, and grows with it. */
 const DRAWN_AT = 29;
-/** How far under its lowest point each picture's own lowest point is. */
-const RINGS = { under: 9, height: 44.4 } as const;
-const LAP = { under: 3.4, height: 12.2 } as const;
+/** How far under its lowest point each picture's own lowest point is. The
+ *  rings lie round where the water meets it, clear of the pond's far edge. */
+const RINGS = { under: 12, height: 44.4 } as const;
+/** Its middle is left of the floater's: the yuzu and its leaf are in the
+ *  water too. */
+const LAP = { under: 3.4, height: 12.2, left: 1.4 } as const;
 
 /** On its back at `x`, its head to the left, eyes shut, going up and down;
  *  `height` as it lies, `bottom` the back that is under water. */
@@ -43,7 +46,7 @@ export function sunbaraAfloat(x: number, bottom: number, height: number) {
   /** Its shade and rings, and the water over its back. */
   const water: ComicProp[] = [
     rings(x, bottom - RINGS.under * by, RINGS.height * by),
-    lap(x, bottom - LAP.under * by, LAP.height * by),
+    lap(x - LAP.left * by, bottom - LAP.under * by, LAP.height * by),
   ];
   return { sunbara, water };
 }

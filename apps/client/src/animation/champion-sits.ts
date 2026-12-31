@@ -76,9 +76,11 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
 };
 
 /** On legs of their own for sitting (seated-legs.ts): the bottom comes down to
- *  the ground the feet stood on, and the standing legs swing out as they go. */
+ *  the ground the feet stood on, and the standing legs swing out as they go.
+ *  From the front the feet are nearer to us than the bottom, so it stays a
+ *  little higher in the picture than they are, and a skirt's hem with it. */
 const ON_LEGS: Record<View, Seat> = {
-  front: { drop: 3.4, legs: 0.9, arms: 0.15 },
+  front: { drop: 2.4, legs: 0.9, arms: 0.15 },
   side: { drop: 3.4, legs: 1.3, reach: 2, arms: 0.15, farArm: 0.05 },
   back: { drop: 3.4, legs: 0.6, arms: 0.15 },
 };

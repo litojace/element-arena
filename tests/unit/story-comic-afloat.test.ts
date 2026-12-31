@@ -30,7 +30,9 @@ describe("afloat in the lily pond", () => {
   it.each(lying)("$at: its back is under the water", ({ panel, actor }) => {
     const lap = panel.props?.find(
       ({ picture, front, spot }) =>
-        front && picture.endsWith("float-lap") && spot.x === actor.spot.x,
+        front &&
+        picture.endsWith("float-lap") &&
+        Math.abs(spot.x - actor.spot.x) < 3,
     );
     const { bottom, height } = lap!.spot;
     // The lap's bright edge is 12 of its 80 units down (mirror-garden-pond.ts).
