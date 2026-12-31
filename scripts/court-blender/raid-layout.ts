@@ -18,6 +18,7 @@ import {
   type RaidBossId,
 } from "../../packages/shared/src/raid";
 import { MODELED_RAID_RECT } from "../../apps/client/src/court-frame";
+import { raidModelId } from "../../apps/client/src/courts/model-ids";
 import {
   FIGHTS,
   arenaOf,
@@ -161,8 +162,7 @@ const wallsOf = (boss: RaidBossId): Rect[] =>
 
 /** An arena among all that can be modeled (models.ts). Not its bare id: the
  * duel courts have those. */
-export const raidModelId = (arena: RaidArenaId) =>
-  `raid-${arena.replace(/^raid-/, "")}`;
+export { raidModelId };
 
 /** What render.py builds a raid arena from. */
 export function raidModelOf(arena: RaidArenaId): RaidModel {

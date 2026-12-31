@@ -9,6 +9,7 @@ import {
   state,
 } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
+import { pictureBytes } from "../art/picture-download";
 import { matchMusic, matchSounds } from "../battle-music";
 import {
   appShell,
@@ -234,8 +235,14 @@ export function arenaLoading(s: Snapshot) {
         audio.bossPrepared(s.raid?.boss),
         audio.skillsPrepared(soundedChampions(s)),
         stageMark(),
+        // A modeled court still downloading on a slow connection.
+        pictureBytes(),
       ].join(" ");
-  const loading = arenaWait.holds(performance.now(), mark);
+  const loading = arenaWait.holds(
+    performance.now(),
+    mark,
+    !scene || scene.groundReady(s),
+  );
   if (loading) watchArenaLoad();
   return loading;
 }

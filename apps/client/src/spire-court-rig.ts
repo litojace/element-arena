@@ -55,8 +55,8 @@ import {
   paintModeledFloor,
   standingOn,
   MODELED_ZONES,
-  type PlacedSheet,
 } from "./courts/modeled-spire";
+import type { PieceSheet } from "./courts/modeled-pieces";
 import type { Fx } from "./fx-engine";
 import { dropLights, placeLights } from "./story/court/court-lights";
 import { dropSheet } from "./story/court/court-sheet";
@@ -169,7 +169,7 @@ export class SpireCourtRig {
   /** Its frames, before and after the floor is cleared. */
   private stairsLooks = { stone: "", lit: "" };
   /** A modeled zone's textures, kept for the climb. */
-  private sheets: PlacedSheet[] = [];
+  private sheets: PieceSheet[] = [];
   private stairsShadow?: Img;
   private number?: Img;
   private stars: { img: Img; phase: number; base: number }[] = [];
@@ -345,7 +345,7 @@ export class SpireCourtRig {
     this.fronts = [];
   }
   /** These sheets show now: the ones that no longer do give their memory back. */
-  private keepSheets(now: PlacedSheet[]) {
+  private keepSheets(now: PieceSheet[]) {
     for (const { key } of this.sheets)
       if (!now.some((s) => s.key === key)) dropSheet(this.scene, key);
     this.sheets = now;

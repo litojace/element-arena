@@ -21,6 +21,7 @@ import {
   MODELED_SPIRE_RECT,
   SPIRE_RIM,
 } from "../../apps/client/src/spire-court-frame";
+import { spireModelId } from "../../apps/client/src/courts/model-ids";
 import { arenaOf, type RaidArenaId } from "./boss-places";
 import { raidSeen } from "./camera-room";
 import {
@@ -101,7 +102,7 @@ const sameFoot = (a: Rect) => (b: Rect) =>
   a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
 /** A zone among all that can be modeled (models.ts). */
-export const spireModelId = (zone: number) => `spire-zone-${zone}`;
+export { spireModelId };
 
 /** What render.py builds a zone from. */
 export function spireModelOf(zone: number): SpireModel {
