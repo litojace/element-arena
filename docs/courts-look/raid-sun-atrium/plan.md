@@ -40,3 +40,18 @@ The form stays; it had to say "glasshouse", not "garden terrace". Status:
 
 The shipped pictures are still the first look's, so `court-modeled.test.ts`
 fails until the next make.
+
+## To fix before the next make (the coordinator on 1ecde4ef4)
+
+The glass screens, the mosaic and the neutral floor are right and stay.
+
+1. **Screens and beds each get their place.** A screen stands from the outer
+   post to a pier on the bed line. Each bed starts in front of its screen's foot
+   and ends before the next beam: nothing of a bed shows through or above a
+   beam, no tree stands before a window. Every bed's foot and shadow rest on the
+   aisle.
+2. **The outer iron rail** reads as a thin green line running down past each
+   screen: give it feet and a shadow, or stop it at the screen.
+3. **The pier on the bed line carries the glasshouse** in the 45 px the middle
+   shot shows: a green iron bracket, a colored glass lantern or a quarter arch.
+4. **The mosaic's wave turns its corners cleanly:** look at 4x.
