@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ARENAS, type ArenaId } from "../../packages/shared/src/index";
 import { groundOf } from "../../apps/client/src/results/stage/ground";
+import { stubPictureBytes } from "./picture-bytes";
 
 /** A modeled court's ground asks for its pictures at once; Node has no Image. */
 class ReadyImage {
@@ -11,8 +12,14 @@ class ReadyImage {
   naturalWidth = 1;
   decode = () => Promise.resolve();
 }
-beforeEach(() => void vi.stubGlobal("Image", ReadyImage));
-afterEach(() => void vi.unstubAllGlobals());
+beforeEach(() => {
+  vi.stubGlobal("Image", ReadyImage);
+  stubPictureBytes();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 it.each(Object.keys(ARENAS) as ArenaId[])(
   "%s has its ground",

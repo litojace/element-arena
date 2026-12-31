@@ -572,7 +572,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const world = kit.worldRound(shown);
     const look = spireCourt?.look;
     // A story court is a painting: its pictures load first (story/court/).
-    if (look && !kit.storyCourtLoaded(look)) return;
+    if (look && !kit.storyCourtLoaded(look)) return this.ground.waits();
     // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
     // which waits for floorPending), and no frame paints more than one.

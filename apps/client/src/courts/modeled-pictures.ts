@@ -11,11 +11,19 @@ const URLS = import.meta.glob<string>("./painted/*.webp", {
   import: "default",
 });
 
-export const modeledPictures = new PictureShelf((name) => {
+/** Every picture there is, by name (`<model>-<part>`). */
+export const modeledNames = () =>
+  Object.keys(URLS).map((path) =>
+    path.slice("./painted/".length, -".webp".length),
+  );
+
+export function modeledUrl(name: string) {
   const url = URLS[`./painted/${name}.webp`];
   if (!url)
     throw new Error(
       `no such file in courts/painted; run scripts/court-blender/make.mts`,
     );
   return url;
-});
+}
+
+export const modeledPictures = new PictureShelf(modeledUrl);

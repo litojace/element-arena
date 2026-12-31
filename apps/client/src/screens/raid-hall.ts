@@ -1,3 +1,4 @@
+import { savesData } from "../net/save-data";
 import type {
   RaidAttack,
   RaidBossId,
@@ -104,9 +105,7 @@ const FOCUS_KEYS = [
  * when the player asked to save data.
  */
 export async function warmRaidPictures() {
-  const saveData = (navigator as { connection?: { saveData?: boolean } })
-    .connection?.saveData;
-  if (saveData) return;
+  if (savesData()) return;
   const download = (urls: string[]) =>
     Promise.allSettled(
       urls.map((url) =>

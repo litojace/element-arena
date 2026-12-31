@@ -97,7 +97,7 @@ export class GroundTextures {
    * (once) and stay in `pending` until they are. One that failed to paint
    * counts as done (its error is logged): the court shows without it rather
    * than never. What they are painted `from` comes first, and the ground
-   * isn't stalled meanwhile (PICTURE_WAIT_MS, art/picture-shelf.ts).
+   * isn't stalled meanwhile (it gives up by itself, art/picture-download.ts).
    */
   ready(jobs: readonly PaintJob[], from?: PaintedFrom) {
     const waited = this.pending.size > 0;
@@ -114,8 +114,14 @@ export class GroundTextures {
     const comes = !!from && !from.here();
     if (!comes) for (const job of lacking) this.ask(job);
     // A new wait starts now (stalled), even for pictures asked for earlier.
-    if (!waited || comes) this.movedAt = this.clock();
+    if (!waited || comes) this.waits();
     return false;
+  }
+
+  /** What the ground is made from is still coming, and gives up by itself:
+   * the loading screen goes on waiting (stalled). */
+  waits() {
+    this.movedAt = this.clock();
   }
 
   /** Paint this picture in a coming frame (the Spire's next floor), waiting for nothing. */
