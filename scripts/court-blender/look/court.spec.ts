@@ -1,0 +1,80 @@
+/**
+ * A court in real, seeded fights, at the sizes the owner judges by: the same
+ * moments on any build, so two can be set side by side.
+ *
+ *   COURT=sandstorm-canyon OUT=<folder> SIZES=844x390,1440x900 LEVEL=high \
+ *     VIEWS=wide,fight npx playwright test --config scripts/court-blender/look/playwright.config.ts
+ *
+ * To see another build, copy this folder and tests/visual/replayed-fight.ts
+ * into its worktree and give it a VISUAL_PORT of its own (4180).
+ */
+import { test, type BrowserContextOptions } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { openHub } from "../../../tests/visual/helpers";
+import {
+  REPLAY_HEROES,
+  replayPage,
+  settleFight,
+  startFight,
+  stepFight,
+  type ReplayedFight,
+} from "../../../tests/visual/replayed-fight";
+import { VIEWS, type View } from "./views";
+
+const COURT = process.env.COURT ?? "sandstorm-canyon",
+  OUT = resolve(process.env.OUT ?? "court-look"),
+  LEVEL = (process.env.LEVEL ?? "high") as ReplayedFight["level"],
+  SIZES = (process.env.SIZES ?? "844x390").split(","),
+  WANTED = (process.env.VIEWS ?? Object.keys(VIEWS).join(",")).split(",");
+
+/** Wider than any phone: a computer's window. */
+const DESKTOP_FROM = 1000;
+function screenOf(size: string): BrowserContextOptions {
+  const [width, height] = size.split("x").map(Number);
+  const phone = width < DESKTOP_FROM;
+  return {
+    viewport: { width, height },
+    deviceScaleFactor: 2,
+    isMobile: phone,
+    hasTouch: phone,
+  };
+}
+
+/** Everybody put where the view wants them, and held there or let fight on. */
+const place = (view: View) => {
+  const w = window as any,
+    people = w.__arena.players;
+  view.at.forEach(([x, y], i) => {
+    if (people[i]) Object.assign(people[i], { x, y, vx: 0, vy: 0 });
+  });
+};
+
+for (const size of SIZES)
+  test(`${COURT} at ${size}, ${LEVEL}`, async ({ browser }) => {
+    mkdirSync(OUT, { recursive: true });
+    for (const name of WANTED) {
+      const view = VIEWS[name];
+      if (!view)
+        throw new Error(
+          `VIEWS=${name}: known are ${Object.keys(VIEWS).join(", ")}`,
+        );
+      const page = await replayPage(browser, LEVEL, { screen: screenOf(size) });
+      await page.clock.install();
+      await openHub(page);
+      await startFight(page, {
+        mode: view.mode,
+        court: COURT,
+        heroes: view.heroes ?? REPLAY_HEROES[view.mode],
+        level: LEVEL,
+        still: view.still,
+      });
+      await page.evaluate(place, view);
+      await settleFight(page);
+      await stepFight(page, view.ticks);
+      const file = `${COURT}-${size}-${LEVEL}-${name}.png`;
+      await page.screenshot({ path: join(OUT, file) });
+      await page.context().close();
+      console.log(file);
+    }
+  });
