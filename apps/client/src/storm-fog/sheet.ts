@@ -2,12 +2,12 @@
 // the loading screen, and held as fine as the graphics level draws it.
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
-import type { BattleQuality } from "../../battle-quality";
-import { performers } from "../../battle/scene-draw";
-import { SHEET_SHARE, shrunk, spotOf } from "../../boss-skills/kit/sheet-size";
-import type { Cell } from "../../boss-skills/kit/sheets";
-import { addCanvasTexture } from "../../canvas-texture";
-import type { Fx } from "../../fx-engine";
+import type { BattleQuality } from "../battle-quality";
+import { performers } from "../battle/scene-draw";
+import { SHEET_SHARE, shrunk, spotOf } from "../boss-skills/kit/sheet-size";
+import type { Cell } from "../boss-skills/kit/sheets";
+import { addCanvasTexture } from "../canvas-texture";
+import type { Fx } from "../fx-engine";
 import cloudCells from "./cloud.json";
 import cloud from "./cloud.webp";
 

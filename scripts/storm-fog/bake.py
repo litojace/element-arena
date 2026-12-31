@@ -1,4 +1,4 @@
-"""Bakes the storm cloud Thunderstorm draws (apps/client/src/ultimate-fx/storm-fog/).
+"""Bakes the storm cloud Thunderstorm draws (apps/client/src/storm-fog/).
 
     python3 scripts/storm-fog/bake.py
 
@@ -14,7 +14,7 @@ from PIL import Image
 import fog
 from shapes import CLOUD
 
-OUT = Path(__file__).resolve().parents[2] / "apps/client/src/ultimate-fx/storm-fog"
+OUT = Path(__file__).resolve().parents[2] / "apps/client/src/storm-fog"
 PER = 224      # voxels, and pixels, to a cloud's half width (108 of the court's px)
 BOUNDS = dict(x=(-1.12, 1.22), y=(-0.80, 0.36), z=(-0.34, 0.46))
 SUN = (0.55, 1.0, -0.95)  # the way it shines: from the upper left, over our shoulder

@@ -113,3 +113,15 @@ All 18 were raised in December 2026, and each has since been drawn again as a
 scene of its own: one object with form, light and a shadow, a file each in
 `apps/client/src/ultimate-fx/`. What each one is:
 [docs/signature-effects.md](signature-effects.md), "Done".
+
+**Thunderstorm's cloud is soft fog** (owner, 31 Dec: its old flat, hard
+bottom "hơi kì", and the story's soft clouds "cho toàn bộ truyện và chính
+game"; they picked direction A). `scripts/storm-fog/bake.py` heaps puffs of
+fog, lights them from the upper left and ships the picture (`storm-fog/`,
+about 40 KB); `ultimate-fx/thundercloud.ts` draws it as a heap and a belly that
+sway, gather and thin, and lays the lightning seen through the fog over them,
+on the side its next bolt leaves. Every level has it: Low holds the picture at
+half the size, Reduce motion holds it still. To change its form, edit
+`scripts/storm-fog/shapes.py`, run the script (about ten seconds; numpy and
+Pillow), then paint the skill's tile again
+([skill-tiles.md](skill-tiles.md)).

@@ -1,11 +1,11 @@
 /**
  * Thunderstorm's cloud on a tile: the very pictures the fight draws
- * (ultimate-fx/storm-fog/), at rest with its lightning inside. The painter
+ * (storm-fog/), at rest with its lightning inside. The painter
  * puts the sheet in where `src/…` names it (scripts/skill-tiles/tiles.ts).
  */
-import cells from "../ultimate-fx/storm-fog/cloud.json";
+import cells from "../storm-fog/cloud.json";
 
-const SHEET = "src/ultimate-fx/storm-fog/cloud.webp";
+const SHEET = "src/storm-fog/cloud.webp";
 const n = (value: number) => Number(value.toFixed(3));
 
 function picture(name: keyof typeof cells, wide: number, alpha = 1) {

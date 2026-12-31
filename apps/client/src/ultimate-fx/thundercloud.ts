@@ -1,6 +1,6 @@
 import { smoothstep } from "../animation/fade-curves";
 import type { Fx } from "../fx-engine";
-import { fogPicture } from "./storm-fog/sheet";
+import { fogPicture } from "../storm-fog/sheet";
 
 /**
  * Thunderstorm's cloud, of fog (docs/scenery-style.md, "Clouds"): a heap and, before it, a dark sagging belly, two

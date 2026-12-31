@@ -25,6 +25,11 @@ drawing changed. Commit `painted/` in the same PR. The drawings call the
 fight's own effect code, so a change to an effect can change its tile too:
 `tests/unit/skill-tiles.test.ts` fails until the tiles are painted again.
 
+A drawing can use a picture the fight draws from (Thunderstorm's cloud,
+`skill-things/storm-fog.ts`): `<image href="src/….webp"/>`, a path from
+`apps/client`. The painter puts the file in, and the tile is painted again when
+that picture changes.
+
 ## In the game
 
 - `abilityIcon(name)` gives a skill's tile everywhere: the fight's buttons,
