@@ -130,7 +130,7 @@ def shine(x, y):
         long = smooth(b + 0.52 * r, b - 0.15 * r, y)
         for off, tone, wide in STREAKS[lamp]:
             out = np.abs(x + rock - lamp[0] - off) / (1.35 * wide)
-            much = near * long * (0.30 + 0.70 * np.exp(-b / 330))
+            much = near * long * (0.55 + 0.45 * np.exp(-b / 330))
             yield rgb(tone), (0.80 * np.exp(-(out ** 2)) + 0.42 * np.exp(-((out / 4.0) ** 2))) * much, smooth(0.7, 0.1, out) * much
 
 
