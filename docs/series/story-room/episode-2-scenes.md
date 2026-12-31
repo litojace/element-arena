@@ -454,3 +454,13 @@ What to look for, picture by picture:
 - **In the paw** the handle runs through the closed paw and its end comes out below.
 - **Cream:** full, bitten with two teeth, a dab, gone, in this order; at the mouth the open side is the eater's and we see the back.
 - **At rest:** the belly of the bowl and the end of the handle on the table, a little air under the neck, shadow darkest at the two points.
+
+## Scene 7, round 5, `e9459d214`: no must left
+
+Whole clip at 2 pictures a second, the spoon at 9 to 30 and enlarged, Cindrake enlarged at 2.5 (0 to 5.6) and 15 a second (9.77 to 10.77), the end of 43 picture by picture. Not heard. No picture of the sit between 6.2 and 9.7 enlarged; there it was seen small only.
+
+- **Cindrake, the owner's find, is mended.** 0 to 9.8 it sits: seat, both soles and the root of the tail on one line, shadow under it, paws beside the feet, breathing moves only the head. 10.17 to 10.37 the feet go flat on the same line and the body rises over them; 10.43 it turns under a blink; from 10.50 it goes to the right, the way it faces, feet and tail on the floor.
+- **The new spoon** is the approved one, one piece, one length: it hangs with its end in the hole and swings from there; it comes loose and turns one way all through, over the cut at 7.16 too; in the bubble; bowl first onto the floor at 9.87, one small hop, still from 10.07 on belly and handle's end, darkest shadow under the bowl.
+- **43's end:** Voltkit's head, ears, goggles and face still lean together. The second patch beside Cindrake's head from 10.57 is the left sack's own.
+
+**Could:** at 7.50 and 7.53 the bubble is still smaller than the spoon, and handle and bowl stick out through its rim. Two pictures; the bubble could start wider, or the rim lie in front.
