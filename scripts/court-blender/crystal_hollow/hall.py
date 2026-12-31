@@ -90,7 +90,8 @@ def far_shore():
 
 
 # Small ones along the top of the back wall: x, how tall (px), hue.
-WALL_TOP = ((46, 26, P.TEAL), (232, 20, P.VIOLET), (404, 30, P.BLUE), (566, 20, P.AMBER), (706, 26, P.TEAL), (905, 22, P.VIOLET), (1066, 30, P.PINK), (1236, 20, P.BLUE), (1392, 28, P.AMBER), (1546, 24, P.TEAL))
+# Crystals on the back ledge's broad top, in twos and threes with bare rock between: x, how far back (px), how tall, hue.
+WALL_TOP = ((40, 26, 36, P.TEAL), (74, 44, 19, P.BLUE), (258, 40, 17, P.VIOLET), (418, 24, 40, P.BLUE), (450, 38, 22, P.VIOLET), (390, 46, 18, P.TEAL), (664, 44, 18, P.AMBER), (884, 28, 20, P.TEAL), (1058, 26, 42, P.PINK), (1094, 42, 22, P.VIOLET), (1248, 44, 17, P.BLUE), (1406, 26, 34, P.AMBER), (1374, 44, 20, P.TEAL), (1566, 32, 24, P.TEAL))
 
 
 def upon(x, y):
@@ -101,18 +102,23 @@ def upon(x, y):
 
 
 def wall_top():
-    spots = [(x, BACK - 24 - 9 * (k % 3)) for k, (x, *_) in enumerate(WALL_TOP)]
-    for k, ((x, y), up, (_, tall, hue)) in enumerate(zip(spots, [upon(*at) for at in spots], WALL_TOP)):
+    spots = [(x, BACK - back) for x, back, *_ in WALL_TOP]
+    for k, ((x, y), up, (*_, tall, hue)) in enumerate(zip(spots, [upon(*at) for at in spots], WALL_TOP)):
         bunch(f"wall-{k}", x, y, up, tall, hue, 400 + k, 7)
 
 
 def wall_foot():
-    """Small ones that grow where the back wall meets the floor, unevenly spaced."""
+    """Small ones that grow where the back wall meets the floor: here a big one
+    with its young, there one alone, then bare rock."""
     r = np.random.default_rng(61)
     x = -380.0
-    for k in range(26):
-        bunch(f"foot-{k}", x, BACK + float(r.uniform(5, 9)), 0, float(r.uniform(15, 25)), (P.TEAL, P.BLUE, P.VIOLET, P.TEAL, P.AMBER)[k % 5], 440 + k, 5)
-        x += float(r.uniform(48, 140))
+    k = 0
+    while x < 1980:
+        hue = (P.TEAL, P.BLUE, P.VIOLET, P.TEAL, P.AMBER)[int(r.integers(5))]
+        for n in range(int(r.choice((1, 1, 2, 3)))):
+            bunch(f"foot-{k}", x, BACK + float(r.uniform(4, 10)), 0, float(r.uniform(24, 34) if n == 0 else r.uniform(11, 18)), hue, 440 + k, 5)
+            x, k = x + float(r.uniform(17, 30)), k + 1
+        x += float(r.uniform(70, 230))
 
 
 def footing():

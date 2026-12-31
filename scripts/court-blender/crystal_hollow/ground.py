@@ -152,7 +152,7 @@ def hollowed(x, y, fine, colour, up):
 
 def crystal_lights(cover):
     """What the cover throws on the floor at its feet: x, y, reach (px), color, how much."""
-    return [(o["x"] + o["w"] / 2, o["y"] + o["h"] * 0.86, o["w"] * 0.95, P.LIGHT_OF[hue], 0.66) for o, hue in zip(cover, P.PAIRS) if P.LIGHT_OF[hue]]
+    return [(o["x"] + o["w"] / 2, o["y"] + o["h"] * 0.86, o["w"] * 0.95, P.LIGHT_OF[hue], 0.54) for o, hue in zip(cover, P.PAIRS) if P.LIGHT_OF[hue]]
 
 
 def shone_on(x, y, lights, colour):

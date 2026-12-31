@@ -19,7 +19,7 @@ SLATE = Stone(tones=("#5a5376", "#67608a", "#4e4868", "#736b94", "#5f5880", "#85
 # Darker rock: the hall's far wall, and what stands in the lake.
 DEEP = Stone(tones=("#454063", "#514b72", "#3c3757", "#5b547e", "#4a4569"), top="#645d87", dust="#544e74", crack="#17132a", lit="#9f96c6", bed=0.30, seed=9)
 
-WATER_DEEP, WATER, WATER_EDGE = "#071c30", "#0e3a50", "#2b7d88"
+WATER_DEEP, WATER, WATER_EDGE = "#0a2c42", "#12495c", "#2b7d88"
 
 
 @dataclass(frozen=True)

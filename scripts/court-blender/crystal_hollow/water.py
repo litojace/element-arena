@@ -10,8 +10,10 @@ from game_view import place
 
 from . import ground as G
 from . import palette as P
+from .hall import ISLES
 
 F = np.float32
+ROOF = 100.0  # how high the roof hangs (units): over the camera, so it never stands in view
 # How far in from the shelf's corners the shallows turn, in px.
 ROUND = 90
 _made = []
@@ -36,6 +38,14 @@ def material():
     return m
 
 
+def roof():
+    """The hall's dark roof, far overhead: only the water sees it, as what it
+    mirrors. The light falls through it."""
+    corners = [(-400, -400, ROOF), (400, -400, ROOF), (400, 400, ROOF), (-400, 400, ROOF)]
+    o = kit.stand(kit.raw_mesh("roof", np.array(corners, F), np.array([(3, 2, 1, 0)]), kit.hue(P.WATER_DEEP, worn=0, mottle=0, vary=0, glow=0.8), None), (0, 0, 0), index=KIND)
+    o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False
+
+
 def sheet(name, x0, x1, y0, y1, up, step, tint):
     x, y = np.meshgrid(np.arange(x0, x1 + step, step, F), np.arange(y0, y1 + step, step, F))
     i = np.arange(x.size).reshape(x.shape)
@@ -50,7 +60,12 @@ def _lake(x, y):
     down = np.maximum(y - G.FRONT + ROUND, 0)
     away = np.hypot(across, down) - ROUND + (G.noise(x, y, 110, 50, 2) - 0.5) * 110
     colour = mix(mix(rgb(P.WATER_EDGE), rgb(P.WATER), smooth(-30, 60, away)), rgb(P.WATER_DEEP), smooth(40, 330, away))
-    return mix(colour, rgb(P.WATER_EDGE), 0.45 * smooth(0.60, 0.80, G.noise(x, y, 330, 51, 3)))
+    colour = mix(colour, rgb(P.WATER_EDGE), 0.45 * smooth(0.60, 0.80, G.noise(x, y, 330, 51, 3)))
+    for a, b, wide, _ in ISLES:
+        # The shallows round a rock, where its foot goes under.
+        off = np.hypot((x - a) / (wide * 0.62), (y - b + G.LAKE) / (wide * 0.40))
+        colour = mix(colour, rgb(P.WATER_EDGE), 0.75 * smooth(1.25, 0.80, off))
+    return colour
 
 
 def _upper(x, y):
@@ -70,6 +85,7 @@ def _pool(x, y):
 
 
 def fill():
+    roof()
     sheet("lake", -860, 2460, G.BACK - 30, 1760, G.LAKE, 10, _lake)
     sheet("upper-lake", -860, 2460, G.FAR - 30, G.SHORE + 16, G.UPPER_LAKE, 6, _upper)
     for k, (x, y, r) in enumerate(G.POOLS):

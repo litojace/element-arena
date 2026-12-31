@@ -13,8 +13,8 @@ from .ground import BACK, FRONT, LAKE, LAMPS, LEDGE, SIDE
 from .hall import ISLES
 
 F = np.float32
-STILL = 700  # how many lights lie in the water, over the whole surround
-UPPER = 0.22  # and which share of them in the upper lake, by the back wall
+STILL = 190  # how many lights lie in the water, over the whole surround
+UPPER = 0.16  # and which share of them in the upper lake, by the back wall
 
 
 def sources():
@@ -22,7 +22,7 @@ def sources():
     out = [(x + 16, y - LEDGE - 38, 118, P.LAMPLIGHT, 1.25) for x, y in LAMPS]
     out += [(x, y - LEDGE - tall * 0.30, 40 + tall * 0.72, hue.light, 0.62) for x, y, tall, hue, _ in BUNCHES]
     out.append((AT[0], AT[1] - LEDGE - 40, 190, P.TEAL.light, 0.60))
-    out += [(x, y - LAKE - tall * 0.2, 26 + tall * 0.55, hue.light, 0.50) for x, y, tall, hue in ISLES]
+    out += [(x, y - 2 * LAKE - wide * 0.4, 26 + wide * 0.55, hue.light, 0.50) for x, y, wide, hue in ISLES]
     return out
 
 
@@ -89,8 +89,9 @@ def glints(layer, img):
         return img
     for x, y, tall, *_ in BUNCHES:
         glint(layer, img, x, y - LEDGE - tall + 5, 5 + tall * 0.09)
-    for x, y, tall, _ in ISLES:
-        glint(layer, img, x, y - LAKE - tall + 4, 4 + tall * 0.08)
+    for x, y, wide, _ in ISLES:
+        # Its rock and its crystals stand on the lake's own low water.
+        glint(layer, img, x - wide * 0.05, y - 2 * LAKE - wide * 0.80 + 4, 4 + wide * 0.05)
     return img
 
 

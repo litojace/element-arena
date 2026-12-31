@@ -11,8 +11,9 @@ from game_view import DOWN, UP
 from . import palette as P
 
 HUES = P.TEAL.light, P.BLUE.light, P.TEAL.light, P.AMBER.light
-# Where they run: the rows of the picture between which they start, and their seed.
-BANDS = ((-22, 4, 17), (950, 966, 18))
+# Where they run: the rows of the picture between which they start, their
+# seed, and how far across the rock goes there.
+BANDS = ((-22, 4, 17, (-760, 2360)), (950, 966, 18, (-10, 1450)))
 
 
 def seen_at(x, y):
@@ -31,10 +32,10 @@ def vein(shape, hue, path, thick):
 
 def seams():
     shapes = {hue: kit.Shape(f"seams-{hue[1:]}") for hue in set(HUES)}
-    for top, bottom, seed in BANDS:
+    for top, bottom, seed, (left, right) in BANDS:
         r = np.random.default_rng(seed)
-        x, k = -760.0, 0
-        while x < 2360:
+        x, k = float(left), 0
+        while x < right:
             long, y, slope = float(r.uniform(46, 150)), float(r.uniform(top, bottom)), float(r.uniform(-0.08, 0.08))
             bends = np.cumsum(r.uniform(-1.7, 1.7, 60))
             path = [seen_at(x + 7 * n, y + slope * 7 * n + bends[n]) for n in range(int(long / 7))]
