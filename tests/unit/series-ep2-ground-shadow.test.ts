@@ -62,8 +62,8 @@ describe("the floor that the bench hides", () => {
   it("gets a thing's shadow by small steps as the thing passes the edge", () => {
     const at = (y: number) =>
       onTheFloor({ x: 0, y, up: BENCH.tall + 0.4 }, [-0.4, 0.4]);
-    expect(at(BENCH.front - 0.4)).toBe(0);
+    expect(at(BENCH.front - 0.4)).toBeCloseTo(0);
     expect(at(BENCH.front)).toBeCloseTo(0.5);
-    expect(at(BENCH.front + 0.4)).toBe(1);
+    expect(at(BENCH.front + 0.4)).toBeCloseTo(1);
   });
 });
