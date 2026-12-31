@@ -1121,5 +1121,6 @@ Push each finished part at once. Shot numbers are those of
       and with the shades above. Then two checks the coordinator asked for:
       `check-over.mts` (a shade lies on the ground, not on a thing; nobody
       changes places in a shot) and `check-glides.mts` (what stands still goes
-      smoothly under a moving camera). Next: what the coordinator and the story
+      smoothly under a moving camera). Their finds are mended
+      (`docs/series/ep1-mends-old-new.png`, old beside new). Next: what the coordinator and the story
       room say of it, then a new `ep1-final.md` once the owner approves.
