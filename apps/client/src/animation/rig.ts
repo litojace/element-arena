@@ -33,6 +33,7 @@ import {
 import { plainWave } from "./plain-wave";
 import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
+import { SeatedLegs } from "./seated-legs";
 import {
   AnimationController,
   facing,
@@ -329,6 +330,8 @@ export class FighterRig {
   private fightingFor = 0;
   /** Keeps each wash and light right over its part. */
   private readonly twins: TwinOrder;
+  /** What it sits on, where its scene has them. */
+  private readonly seatedLegs: SeatedLegs;
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
@@ -515,6 +518,7 @@ export class FighterRig {
       this.root.add(image);
       if (this.isEmpty("down", part)) this.empty.add(part);
     }
+    this.seatedLegs = new SeatedLegs(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);
     this.tiltAt = firstTilt(scene.time.now);
@@ -783,7 +787,7 @@ export class FighterRig {
   private tuckCloth(seated: boolean) {
     const body = this.images.get("body")!;
     const own = rigKey(this.character, this.dir, "body", this.suffix);
-    const copy = seatedKey(own);
+    const copy = seatedKey(this.lentFor(own)?.key ?? own);
     const key = seated && this.scene.textures.exists(copy) ? copy : own;
     if (body.texture.key !== key) {
       if (key === own) this.show(body, this.dir, "body");
@@ -1412,7 +1416,13 @@ export class FighterRig {
       const neck = head.y;
       ownMove?.(stage);
       if (seated)
-        seatPose(this.character, stage, seated, skinOfSuffix(this.suffix));
+        seatPose(
+          this.character,
+          stage,
+          seated,
+          this.seatedLegs.has([legL, legR]),
+          skinOfSuffix(this.suffix),
+        );
       // Nothing leaves the body: the head stays on its neck (it may sink,
       // never lift) and barely tilts; a headpiece drawn across the head
       // (gills, ears) never widens off it.
@@ -1740,6 +1750,13 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
+    if (seated || this.seatedLegs.shown)
+      this.seatedLegs.show(
+        dir,
+        seated,
+        { legL, legR, body },
+        { sx, sy, lowered: offsetY },
+      );
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell) {
       for (const [part, image] of this.images)

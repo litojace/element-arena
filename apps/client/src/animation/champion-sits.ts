@@ -69,6 +69,25 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
   },
 };
 
+/** On legs of their own for sitting (seated-legs.ts): the bottom comes down to
+ *  the ground the feet stood on, and the standing legs swing out as they go. */
+const ON_LEGS: Record<View, Seat> = {
+  front: { drop: 3.4, legs: 0.9, arms: 0.15 },
+  side: { drop: 3.4, legs: 1.3, reach: 2, arms: 0.15, farArm: 0.05 },
+  back: { drop: 3.4, legs: 0.6, arms: 0.15 },
+};
+
+/** Arms longer than the way to the ground reach out along it. */
+const LONG_ARMS: Partial<
+  Record<CharacterId, Partial<Record<View, Partial<Seat>>>>
+> = {
+  mossloth: {
+    front: { arms: 0.55 },
+    side: { arms: 0.42 },
+    back: { arms: 0.55 },
+  },
+};
+
 /** The far paw's turn (Seat.farArm) for most champions. */
 const FAR_ARM = 0.35;
 /** Seconds from standing to seated, and back up. */
@@ -91,14 +110,19 @@ export const seatOf = (id: CharacterId, facing: Facing): Seat =>
   SEATS[id]?.[VIEW[facing]] ?? COMMON[VIEW[facing]];
 
 /** The seat's pose over whatever the champion does, `k` (0–1) of the way,
+ *  on legs drawn for it or on those it stands on (`onLegs`),
  *  and what its costume (`skin`) has near the ground lifted clear of it. */
 export function seatPose(
   id: CharacterId,
   s: MoveStage,
   k: number,
+  onLegs: boolean,
   skin?: string,
 ) {
-  const seat = seatOf(id, s.facing);
+  const view = VIEW[s.facing],
+    seat = onLegs
+      ? { ...ON_LEGS[view], ...LONG_ARMS[id]?.[view] }
+      : seatOf(id, s.facing);
   const to = (part: { rotation: number }, angle: number) => {
     part.rotation += (angle - part.rotation) * k;
   };
