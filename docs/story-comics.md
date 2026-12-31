@@ -286,8 +286,17 @@ draws each from a copy shrunk once to the size the figure stands at
 under half its size, and a small figure's outlines come out in steps
 (`tests/visual/story-comic-figures.spec.ts`).
 
-Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
-pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
+Every champion can `sit` (`animation/champion-sits.ts`): bottom, thigh and
+heel on the line its feet stood on, on legs drawn for sitting from its own
+standing ones (`animation/seated-leg-art.ts`), so every costume has them. The
+birds settle onto their toes, Shadopus among its arms, Glacelle on its curled
+tail; Auralynx meditates a little over the ground, its feet out to both sides
+(owner, 31 Dec). A thing with `hugged` (`has`) lies between the two arms
+(`animation/hugging-arms.ts`). `headLean` turns a champion's head on its neck
+and leaves the body where it is: use it for one who looks up, looks down or is
+sorry. `tilt` turns all of it and lifts its feet or its seat off the floor
+(`tests/unit/story-comic-head-lean.test.ts`). `holds` changes a pose on the
+way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it, `bears` puts Cragmuff's forehead
 to the ground under its mountain (`lifts`: when it looks up from it).
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
