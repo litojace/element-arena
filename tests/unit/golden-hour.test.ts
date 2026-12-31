@@ -4,7 +4,10 @@ import {
   goldenHour,
   goldenHourOn,
 } from "../../packages/shared/src/golden-hour";
-import { goldenClock } from "../../apps/client/src/lobby-screen";
+import {
+  goldenClock,
+  goldenWords,
+} from "../../apps/client/src/lobby/golden-tag";
 
 // Golden Hour: Friday to Sunday, 6 to 9 PM Pacific (the database's
 // arena_golden_hour agrees: tests/integration/mythic-shards.test.ts).
@@ -29,6 +32,20 @@ describe("Golden Hour", () => {
     const off = goldenHour(Date.parse("2026-12-06T22:00:00-08:00"));
     expect(off.nextAt).toBe(Date.parse("2026-12-11T18:00:00-08:00"));
     expect(GOLDEN_HOUR.end - GOLDEN_HOUR.start).toBe(3);
+  });
+
+  it("the Lobby's tag shows from three hours before to its end", () => {
+    const at = (time: string) => goldenWords(Date.parse(time));
+    expect(at("2026-12-04T14:59:00-08:00")).toBeUndefined();
+    expect(at("2026-12-04T16:30:00-08:00")).toEqual({
+      on: false,
+      line: "in 1:30",
+    });
+    expect(at("2026-12-04T19:10:00-08:00")).toEqual({
+      on: true,
+      line: "2× · 1:50",
+    });
+    expect(at("2026-12-06T21:00:00-08:00")).toBeUndefined();
   });
 
   it("counts down in hours and minutes, rounded up", () => {

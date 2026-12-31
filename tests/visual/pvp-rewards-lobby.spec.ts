@@ -1,12 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { box, openLobby, settle, snap } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /*
  * Golden Hour (golden-hour.ts): Friday to Sunday, 6 to 9 PM Pacific,
- * matches against people pay twice. The Lobby shows a strip over the mode
- * and PLAY from three hours before it starts to its end, in the stack: it
- * covers neither PLAY nor the cards.
+ * matches against people pay twice. The Lobby shows a tag beside the coins
+ * from three hours before it starts to its end: it covers nothing.
  */
 const CASES = [
   // Friday 7:10 PM Pacific: on, 1:50 left.
@@ -66,12 +67,17 @@ for (const size of SIZES)
           await strip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         ).toBe(true);
         const s = await box(page, "#lobby-golden");
-        for (const other of ["#lobby-play", "#lobby-journey"]) {
+        for (const other of [
+          "#lobby-play",
+          "#lobby-journey",
+          "#hub-scenes",
+          "#account-coins",
+          "#account-profile",
+        ]) {
           const o = await box(page, other);
           expect(overlaps(s, o), other).toBe(false);
         }
-        // PLAY keeps its full size and word (the strip is outside the
-        // stack).
+        // PLAY keeps its full size and word.
         expect((await box(page, "#lobby-play")).height).toBeGreaterThanOrEqual(
           44,
         );
@@ -89,6 +95,42 @@ for (const size of SIZES)
       }
       await snap(page, info, `golden-hour-${c.name}-${size.name}`);
       expect(errors).toEqual([]);
+    });
+
+/* Its words in every language, on the narrowest phone checked and one
+ * narrower: whole, clear of the tabs and the coins, which move for it only
+ * where they must. */
+for (const lang of Object.keys(MESSAGES) as Locale[])
+  for (const c of CASES.filter((c) => c.text))
+    test(`Golden Hour's tag in ${lang}, ${c.name}`, async ({ page }, info) => {
+      await page.addInitScript(
+        (l) => localStorage.setItem("ea-locale", l),
+        lang,
+      );
+      await open(page, c.at, SIZES[0]);
+      for (const width of [667, 568]) {
+        await page.setViewportSize({
+          width,
+          height: width === 667 ? 375 : 320,
+        });
+        await expect
+          .poll(async () => {
+            const [tag, tabs, coins] = await Promise.all(
+              ["#lobby-golden", "#hub-scenes", "#account-coins"].map((s) =>
+                box(page, s),
+              ),
+            );
+            return (
+              tag.x - (tabs.x + tabs.width) >= 6 &&
+              coins.x - (tag.x + tag.width) >= 2 &&
+              tag.x + tag.width <= width
+            );
+          })
+          .toBe(true);
+        await settle(page);
+        await expectMarksWhole(page, `Golden Hour's tag ${lang} ${width}`);
+        await snap(page, info, `golden-tag-${lang}-${c.name}-${width}`);
+      }
     });
 
 /*

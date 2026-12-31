@@ -249,8 +249,9 @@ const lines: Lines<typeof hub> = {
   "hub.journey": "Travesía",
   "hub.journey.tier": "Tier {tier} / {tiers}",
   "hub.journey.spark": "Chispa diaria · quedan {xp} XP a ×2",
-  "hub.golden.on": "Hora Dorada {times}× · {time}",
-  "hub.golden.soon": "Hora Dorada en {time}",
+  "hub.golden.name": "Hora Dorada",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "en {time}",
   "hub.golden.title":
     "Hora Dorada: de viernes a domingo, de 6 a 9 PM hora del Pacífico. Las partidas contra jugadores dan el doble de monedas y Fragmentos del Vacío.",
   "hub.streak": "Racha {n}",

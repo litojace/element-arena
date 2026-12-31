@@ -247,8 +247,9 @@ const lines: Lines<typeof hub> = {
   "hub.journey": "旅路",
   "hub.journey.tier": "ティア {tier} / {tiers}",
   "hub.journey.spark": "デイリースパーク · ×2はあと{xp} XP",
-  "hub.golden.on": "ゴールデンアワー {times}× · {time}",
-  "hub.golden.soon": "ゴールデンアワーまで{time}",
+  "hub.golden.name": "ゴールデンアワー",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "あと{time}",
   "hub.golden.title":
     "ゴールデンアワー:金〜日曜、太平洋時間の午後6〜9時。対人戦でコインと虚空のカケラが2倍!",
   "hub.streak": "{n}連勝",

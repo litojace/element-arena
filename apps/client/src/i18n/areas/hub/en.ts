@@ -246,8 +246,9 @@ export const hub = {
   "hub.journey": "Journey",
   "hub.journey.tier": "Tier {tier} / {tiers}",
   "hub.journey.spark": "Daily Spark · {xp} XP left at ×2",
-  "hub.golden.on": "Golden Hour {times}× · {time}",
-  "hub.golden.soon": "Golden Hour in {time}",
+  "hub.golden.name": "Golden Hour",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "in {time}",
   "hub.golden.title":
     "Golden Hour: Friday to Sunday, 6 to 9 PM Pacific. Matches against players pay twice the coins and Void Shards.",
   "hub.streak": "Streak {n}",

@@ -507,8 +507,8 @@ test("a party shows friends beside you, and a party invitation joins it", async 
   });
   try {
     const page = await context.newPage();
-    // The stage is measured against the star below: no Golden Hour band,
-    // whatever the day (golden-clock.ts; with the band,
+    // The stage is measured against the star below: no Golden Hour,
+    // whatever the day (golden-clock.ts; with it,
     // lobby-party-corner.spec.ts).
     await setGoldenClock(page, "off");
     const errors = await openLobby(page);
@@ -935,10 +935,10 @@ for (const [width, height] of [
   [844, 390],
   [932, 430],
 ] as const)
-  // With and without Golden Hour's sticker, by a fixed clock (golden-clock.ts):
-  // in a party the sticker takes a band over PLAY, and the stage gives it up.
+  // With and without Golden Hour's tag, by a fixed clock (golden-clock.ts): it
+  // takes nothing from the stage.
   for (const golden of ["off", "on"] as const)
-    test(`the party stage grows into the room a ${width}x${height} phone has, leaving the Plaza around it${golden === "on" ? ", Golden Hour's sticker over PLAY" : ""}`, async ({
+    test(`the party stage grows into the room a ${width}x${height} phone has, leaving the Plaza around it${golden === "on" ? ", in Golden Hour" : ""}`, async ({
       browser,
     }, info) => {
       const context = await browser.newContext({

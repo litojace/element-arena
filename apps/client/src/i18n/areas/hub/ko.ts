@@ -247,8 +247,9 @@ const lines: Lines<typeof hub> = {
   "hub.journey": "여정",
   "hub.journey.tier": "티어 {tier} / {tiers}",
   "hub.journey.spark": "데일리 스파크 · ×2 남은 XP {xp}",
-  "hub.golden.on": "골든 아워 {times}× · {time}",
-  "hub.golden.soon": "골든 아워까지 {time}",
+  "hub.golden.name": "골든 아워",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "{time} 뒤",
   "hub.golden.title":
     "골든 아워: 금~일요일, 태평양 시간 오후 6~9시. 플레이어와의 매치에서 코인과 공허의 조각이 두 배예요.",
   "hub.streak": "{n}연승",

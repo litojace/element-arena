@@ -247,8 +247,9 @@ const lines: Lines<typeof hub> = {
   "hub.journey": "Lộ trình",
   "hub.journey.tier": "Bậc {tier} / {tiers}",
   "hub.journey.spark": "Tia lửa mỗi ngày · còn {xp} XP x2",
-  "hub.golden.on": "Giờ Vàng {times}× · {time}",
-  "hub.golden.soon": "Giờ Vàng sau {time}",
+  "hub.golden.name": "Giờ Vàng",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "sau {time}",
   "hub.golden.title":
     "Giờ Vàng: thứ Sáu đến Chủ nhật, 6 đến 9 giờ tối giờ Pacific. Đấu với người thật được gấp đôi xu và Mảnh Hư Không.",
   "hub.streak": "Chuỗi {n}",

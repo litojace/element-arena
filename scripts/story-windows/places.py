@@ -1,19 +1,20 @@
-"""Each chapter's place for the Lobby's story panel, cut from its trail's
-own painting (story/world/trail/painted/), and the whole island for the day
-all of it is done. Run: python3 scripts/story-lobby-panel/places.py
+"""Each chapter's place for the Lobby's story card
+(apps/client/src/story/intro/chapter-window.ts), cut from its trail's own
+painting (story/world/trail/painted/), and the whole island for the day all
+of it is done: <chapter>-place.webp and world-place.webp.
 
-place-<chapter>.webp (story/intro/panel/painted/): sky, land and road.
 Only the early part of a trail, as it looks before its chapter is won
 (trail-turns.ts): no Keeper's door and nothing a chapter turns.
+
+A new chapter: its line below, then `python3 scripts/story-windows/places.py`.
+tests/unit/story-now.test.ts fails on a chapter without its picture.
 """
 import json
-from pathlib import Path
 
 from PIL import Image
 
-STORY = Path(__file__).resolve().parents[2] / "apps/client/src/story"
+from paint import CLIENT as STORY, save
 TRAIL = STORY / "world/trail/painted"
-OUT = STORY / "intro/panel/painted"
 PIECES = json.loads((TRAIL / "pieces.json").read_text())
 
 # A layer is laid out 1080 px tall; every number below is in its hundredths.
@@ -76,18 +77,11 @@ def island(shape=SHAPE):
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
     for chapter in PLACES:
         sky, land = place(chapter)
         sky.alpha_composite(land)
-        save(f"place-{chapter}", sky)
-    save("place-done", island())
-
-
-def save(name: str, picture: Image.Image) -> None:
-    out = OUT / f"{name}.webp"
-    picture.convert("RGB").save(out, quality=84, method=6)
-    print(f"{out.name}: {out.stat().st_size} bytes")
+        save(f"{chapter}-place", sky)
+    save("world-place", island())
 
 
 if __name__ == "__main__":

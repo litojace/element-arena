@@ -238,8 +238,9 @@ const lines: Lines<typeof hub> = {
   "hub.journey": "旅程",
   "hub.journey.tier": "第 {tier} 阶 / {tiers}",
   "hub.journey.spark": "每日火花 · 还剩 {xp} 双倍经验",
-  "hub.golden.on": "黄金时段 {times}× · {time}",
-  "hub.golden.soon": "黄金时段 {time} 后开始",
+  "hub.golden.name": "黄金时段",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "{time} 后开始",
   "hub.golden.title":
     "黄金时段：周五至周日，太平洋时间晚 6 点到 9 点。这段时间和真人对战，金币和虚空碎片翻倍。",
   "hub.streak": "连胜 {n}",
