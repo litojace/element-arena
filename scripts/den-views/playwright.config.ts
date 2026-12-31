@@ -11,6 +11,7 @@ import visual from "../../tests/visual/playwright.config";
  * `DENS=club,roof`, `SIZES=667x375` and `PARTY=1,4` take some; `BARE=1`
  * hides everything but the den, and `WHOLE=1` also saves each whole drawing.
  * `DPR=2` for pictures somebody else will look at.
+ * `LAID=room.png` with one den shows a room not built yet in its place.
  * What it measured lies beside them: `node scripts/den-views/middles.mjs
  * <folder>` prints whether the party stands in the middle of the rug.
  */

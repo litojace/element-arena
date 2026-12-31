@@ -1,4 +1,4 @@
-"""What the party stands on, in the shape the Lobby's own drawing gives it
+"""What the party stands on: a braided oval or a flat mat, in the shape the Lobby's own drawing gives it
 (modeled/<den>.json, `rug`)."""
 import math
 
@@ -7,7 +7,8 @@ import kit
 import materials as M
 from kinds import LITTLE
 from kit import TAU, Shape
-from room import EYE, FOCAL, HORIZON
+from outlines import soft_rect
+from room import EYE, FOCAL, HORIZON, floor
 
 CORD = 0.075  # one braid's width, front and back
 
@@ -55,4 +56,36 @@ def braided(ellipse, bands, between):
     s.move()
     for r, colour in _rings(oval.round, bands):
         _braid(s, oval, r, M.cloth(colour, mottle=0.10))
+    kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
+
+
+class Mat:
+    """Straight sides, true to the floor: from row `far` to row `near`, and
+    `rx` to each side at row `y`."""
+
+    def __init__(self, place):
+        self.back, self.front = floor(0, place["far"])[1], floor(0, place["near"])[1]
+        self.half = place["rx"] / FOCAL * floor(0, place["y"])[1]
+        self.middle, self.deep = (self.front + self.back) / 2, self.back - self.front
+
+    def layer(self, s, inset, foot, top, hole=None, round_=0.10):
+        """A sheet `inset` from the mat's rim, or a band as far in as `hole`."""
+        rim = lambda k: soft_rect(2 * (self.half - k), self.deep - 2 * k, 0, self.middle, max(round_ - k, 0.01))
+        out = rim(inset)
+        n = len(out)
+        if hole is None:
+            return s.add([(x, y, z) for z in (top, foot) for x, y in out], [tuple(range(n)), *((i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n))])
+        return s.add([(x, y, top) for ring in (out, rim(hole)) for x, y in ring], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
+
+
+def rubber(place, rubber_, rib, stripe, ribs=46):
+    """A mat of rubber with ribs that run toward us and a stripe round it."""
+    mat = Mat(place)
+    s = Shape("mat", 4)
+    mat.layer(s.use(rubber_), 0.0, 0.001, 0.016)
+    s.use(rib)
+    for i in range(ribs):
+        x = (i + 0.5 - ribs / 2) * 2 * (mat.half - 0.20) / ribs
+        s.box((x, mat.middle, 0.018), (0.030, mat.deep - 0.40, 0.010), 0.003)
+    mat.layer(s.use(stripe), 0.07, 0, 0.0172, hole=0.125)
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)

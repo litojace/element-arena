@@ -20,11 +20,21 @@ from pictures import wanted  # noqa: E402
 
 SKIED, PIECE, CLOUDS = "far", "piece", "clouds"  # the brush's names for a picture with the sky behind it, one cut out, a cloud
 EDGE = 0.45  # how softly a silhouette ends, in pixels of the kept picture
+DIM_ROWS = 90, 320  # a dimmed top is darkest down to the first of these rows, and gone at the second
 SHADE = "#3a2436"  # the kit's own dark, where things meet (kit.py painted)
 
 
 def brushed(layer, air, how):
     return paint_scene.painted(layer, how, SimpleNamespace(AIR={how: air.ROOM}, SKY=air.SKY, SETTLE={}))
+
+
+def dimmed(picture, share, window, scale):
+    """The ceiling and the top of the wall darker by `share` (a den's
+    air.TOP_DIM), so that the Lobby's top bar stands out before them."""
+    row = window[2] + (np.arange(picture.shape[0], dtype=np.float32) + 0.5) / scale
+    top, gone = DIM_ROWS
+    keep = 1 - share * (1 - np.clip((row - top) / (gone - top), 0, 1))
+    return np.dstack([picture[..., :3] * keep[:, None, None], picture[..., 3:]]).astype(np.float32)
 
 
 def soft_edged(picture, scale):
@@ -60,6 +70,8 @@ def kept(layer, picture, air):
     """A picture painted, at the size it is kept; what shows through it is
     made small together with its color."""
     out = brushed(layer, air, CLOUDS if picture.clouds else SKIED if picture.whole else PIECE)
+    if picture.whole and air.TOP_DIM:
+        out = dimmed(out, air.TOP_DIM, layer.meta["window"], layer.scale)
     if not picture.whole and not picture.clouds:
         out = soft_edged(out, layer.scale / picture.scale)
     if picture.shade:
@@ -82,7 +94,9 @@ def main():
     o = a.parse_args()
     air = importlib.import_module(o.den + ".air")
     if o.look:
-        paint_scene.save(brushed(paint_scene.PanelLayer(o.work, "look"), air, SKIED), os.path.join(o.work, "look.png"))
+        layer = paint_scene.PanelLayer(o.work, "look")
+        out = dimmed(brushed(layer, air, SKIED), air.TOP_DIM, layer.meta["window"], layer.scale)
+        paint_scene.save(out, os.path.join(o.work, "look.png"))
         return
     os.makedirs(o.out, exist_ok=True)
     for picture in wanted(o.den, o.only):

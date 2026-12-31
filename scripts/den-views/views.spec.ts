@@ -1,7 +1,7 @@
 // The real Lobby, every den, every size, one to four fighters: what
 // playwright.config.ts here says how to run.
-import { test } from "@playwright/test";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { test, type Page } from "@playwright/test";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { DEN_IDS } from "../../packages/shared/src/lobby-dens";
 import {
   DEN_SCREENS,
@@ -16,6 +16,33 @@ const out = process.env.DEN_VIEWS ?? "test-results/den-views/out";
 const some = (name: string) => process.env[name]?.split(",");
 const dens = DEN_IDS.filter((id) => some("DENS")?.includes(id) ?? true);
 const counts = some("PARTY")?.map(Number) ?? [1, 2, 3, 4];
+
+/** Lays a picture of the whole drawing (PNG, x -400..2000, y -300..1000) over
+ * the den: a room not built into the game yet. */
+async function layOver(page: Page, file: string) {
+  await page.evaluate(
+    (href) => {
+      const planes = document.querySelectorAll<SVGSVGElement>("#lobby-den svg");
+      if (!planes.length) throw new Error("den-views: the Lobby shows no den");
+      planes.forEach((svg, i) => {
+        svg.replaceChildren();
+        if (i) return;
+        const image = document.createElementNS(svg.namespaceURI, "image");
+        for (const [k, v] of Object.entries({
+          href,
+          x: "-400",
+          y: "-300",
+          width: "2400",
+          height: "1300",
+        }))
+          image.setAttribute(k, v);
+        svg.append(image);
+      });
+    },
+    `data:image/png;base64,${readFileSync(file).toString("base64")}`,
+  );
+  await page.waitForTimeout(400);
+}
 
 for (const size of DEN_SCREENS) {
   const name = `${size.width}x${size.height}`;
@@ -35,6 +62,7 @@ for (const size of DEN_SCREENS) {
       await partyOf(page, count);
       for (const den of dens) {
         await showDenNow(page, den);
+        if (process.env.LAID) await layOver(page, process.env.LAID);
         await standsStill(page);
         const at = await stageNow(page);
         appendFileSync(
