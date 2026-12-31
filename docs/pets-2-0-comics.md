@@ -47,6 +47,15 @@ Compared up close, nothing to change:
 - **Side by side:** Wick and Glim (`ch3.wick` 1, `ch3.wick-lit` 1), Coral and Bosun
   (`c8.bump` 6), the crowd (`ch5.mirrors` 4), the photo (`ch5.dusk` 7).
 
+## On chapter 2's new backdrops (31 Dec 2026)
+
+Chapter 2's backdrops were modeled in Blender after these pages were adjusted
+(#2139). Its 18 pages with villagers were looked at again on them, still, in
+English at 844×390: feet on the boards and the sand, Snowball behind the
+bakery's counter, Gilt behind the well's rim, Barnacle inside its boat, the
+teacup and the basket in place. Nothing had to move. The chapter's comics read
+whole in all six languages (`story-comics-every`).
+
 ## Not checked
 
 Pages in motion beyond the adjusted ones, and other screen sizes and languages
