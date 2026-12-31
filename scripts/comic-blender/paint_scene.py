@@ -11,6 +11,7 @@ import argparse
 import importlib
 import os
 import sys
+from dataclasses import replace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trailkit  # noqa: E402,F401
@@ -148,6 +149,16 @@ def shining(layer, air, img, name, place):
     return trail.bloom(layer, air, img) if name in getattr(place, "BLOOM", ()) else img
 
 
+def starless(layer, sky, behind, bank):
+    """The painted sky without the stars a bank of cloud hides, also where
+    its edge is thin."""
+    hid = np.zeros(layer.shape, F)
+    rows = min(len(hid), len(bank))
+    hid[:rows] = bank[:rows, :, 3] > 0.03
+    around = cv2.dilate(hid, np.ones((3, 3), np.uint8), iterations=round(7 * layer.scale))
+    return mix(behind, trail.paint_sky(layer, replace(sky, stars=0)), cv2.GaussianBlur(around, (0, 0), layer.scale))
+
+
 def before_sky(sky, bank):
     """The sky with a bank of cloud in it (the place's BACKED): another
     layer's picture, both from the panel's top left corner."""
@@ -182,6 +193,8 @@ def painted(layer, name, place, other=None, fogged=None, bank=None):
     ink = ink * seen
     if name == "far":
         behind = trail.paint_sky(layer, sky)
+        if bank is not None:
+            behind = starless(layer, sky, behind, bank)
         if getattr(place, "RIVER", None):
             behind = star_river.flow(layer, behind, place.RIVER)
         if getattr(place, "BANDS", None):

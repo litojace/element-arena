@@ -16,6 +16,6 @@ CLOUDS = ((650, 412, 2.6, 18, 0.50), (1170, 420, 3.2, 24, 0.42), (1500, 424, 4.2
 def build(camera, look_only=False):
     for i, (x, row, wide, many, flat) in enumerate(CLOUDS):
         cloud(i, x / 100, row, wide, many, flat)
-    land()
+    land(height=-13)  # these stand lower than the day's
     moonrise()
     return Flat()
