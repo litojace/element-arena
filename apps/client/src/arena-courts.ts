@@ -378,13 +378,6 @@ function grade(c: Ctx, warm: number, vignette: number) {
   c.fillRect(0, 0, W, H);
 }
 
-/** Are a court's painted pictures here, if it has any (CourtArt.pictures)? */
-export const courtPicturesReady = (id: CourtId) =>
-  COURT_ART[id].pictures?.ready() ?? true;
-/** The court is on show: give its painted pictures' memory back. */
-export const dropCourtPictures = (id: CourtId) =>
-  COURT_ART[id].pictures?.drop();
-
 /** Paint a court's floor as laid out: everything but its blocks (see paintCourtBlock). */
 export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
   COURT_ART[id].floor(c, layout);

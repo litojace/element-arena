@@ -571,11 +571,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const shown = { arena, raid, courtRaid, laid, spire: !!spire, spireCourt };
     const floorId = kit.floorIdOf(shown);
     const world = kit.worldRound(shown);
-    const look = spireCourt?.look;
-    // A story court is a painting: its pictures load first (story/court/).
-    if (look && !kit.storyCourtLoaded(look)) return;
-    // So is a painted court (courts/painted/).
-    if (standsOn && court && !kit.courtPicturesReady(court)) return;
+    // A ground of painted pictures: they load first (court-paint/).
+    if (!kit.groundPicturesReady(shown)) return;
     // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
     // which waits for floorPending), and no frame paints more than one.
@@ -630,8 +627,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Round a raid court: its own painted world, out past anything the
     // camera shows. The Spire keeps its sky instead.
     this.raidWorld.show(world);
-    if (look) kit.dropStoryCourt(look);
-    if (standsOn && court) kit.dropCourtPictures(court);
+    kit.dropGroundPictures(shown);
     // Grumblecrag's raid shows its own pillars, not the court's blocks.
     if (court && !raid) this.ensureBlocks(court, layout ?? ARENAS[court]);
     this.activeBlocks = court && !raid ? laid : undefined;

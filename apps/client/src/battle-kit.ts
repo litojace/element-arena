@@ -92,7 +92,10 @@ export {
 } from "./story/floor/floor-drawings";
 export { octaveCameraKeeper, octaveSpan } from "./story/octave/octave-camera";
 export { showStoryWord } from "./story/floor/story-word";
-export { dropStoryCourt, storyCourtLoaded } from "./story/court/court-pictures";
+export {
+  dropGroundPictures,
+  groundPicturesReady,
+} from "./court-paint/ground-pictures";
 export { crossFade } from "./story/finale/cross-fade";
 export { lastNote } from "./story/finale/last-note";
 export { touchPoint } from "./story/finale/touch-point";
@@ -112,8 +115,6 @@ export { paintIllustratedRaidFloor } from "./raid-arena-art";
 export { RAID_WORLDS, WORLD, WORLD_DENSITY, paintRaidWorld } from "./world-art";
 export {
   courtBlockFrame,
-  courtPicturesReady,
-  dropCourtPictures,
   courtBlocks,
   courtLayoutKey,
   isCourt,

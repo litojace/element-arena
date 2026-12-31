@@ -34,6 +34,7 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { setInsets } from "../../tests/visual/ui-measure";
+import { useTrialArt } from "../court-blender/look/trial-art";
 import { CLEAN } from "../site-clips/scenes";
 import {
   asSeat,
@@ -367,6 +368,8 @@ test("pvp round", async ({ browser }) => {
   if (!phone)
     await page.addInitScript(() => ((window as any).__promoWhole = true));
   await page.clock.install();
+  // ART=new: Sandstorm Canyon in its trial pictures (scripts/court-blender).
+  await useTrialArt(page);
   await openHub(page);
   if (phone) await setInsets(page, INSETS);
   // A raid's dump (scripts/game-sfx/scenes.ts) names its boss, a Spire
