@@ -36,7 +36,8 @@ the raid clips of `claude/game-2-0` at `725590b0b`.
 
 One joke: a moon in a nightcap attacks in its sleep, and we wake it.
 
-**Song:** `pvp-funk` (#2122, not merged yet). Its second-half break is almost
+**Song:** `pvp-funk` (#2122, merged into
+`claude/game-2-0`). Its second-half break is almost
 silent, tiptoe music; the whole band crashes back in at **60.0 s** (measured:
 5 to 6 dB louder than the bars before it). At 128 beats a minute a bar is 1.875 s, so
 every cut after the drop falls on a bar.
@@ -47,7 +48,7 @@ every cut after the drop falls on a bar.
 | ----------- | ----------------------------------------------------------------------------------------- | ----------------- |
 | 0–2         | The moon asleep, huge; four tiny champions; a ring of notes about to hit them. Small logo | SHHH.             |
 | 2–5         | They jump the ring. It sleeps on, breathing out the next                                  | STILL ASLEEP.     |
-| 5–8         | One eye opens. Hold it: this is the joke                                                  | UH-OH.            |
+| 5–8         | One eye opens. The fight runs on: this is the joke                                        | UH-OH.            |
 | **8**–11.75 | **Drop.** Both eyes, the cloud goes to storm, Falling Stars land                          | IT'S UP.          |
 | 11.75–15.5  | Crabalot, sandcastle on its head; the wave crosses the court                              | CRAB KING.        |
 | 15.5–19.25  | The Storm Twins, lightning between them                                                   | STORMY UMBRELLAS. |
@@ -138,6 +139,10 @@ voted on again.
   health for its films: cast for the moment instead.
 - 2v2 and "friends" shots show who is on which side at a glance.
 - Two big moments at least 1.5 s apart, everywhere.
+- Never a stopped picture: the owner turned down held frames in another film (they
+  look like lag). The real fight runs on while the eye opens.
+- The one open eye reads at phone size with the sound off. A still of that frame
+  goes to the coordinator before anything is filmed.
 - No Shop, coin counter or story room in any frame.
 
 ## Apple's rules, read 30 December
