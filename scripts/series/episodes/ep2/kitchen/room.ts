@@ -15,6 +15,7 @@ import {
   OVEN,
   ROOM,
   SACK,
+  SHELF,
   WALL_Y,
   WORK_LAMP,
   type Block,
@@ -56,7 +57,6 @@ import {
 } from "./surfaces";
 
 const BEAM = { half: 0.11, deep: 0.26 } as const;
-const SHELF = { tall: 0.07, over: 0.05 } as const;
 /** Where the cord of a lamp is tied: under its beam. */
 const HOOK = ROOM.tall - BEAM.deep;
 /** Both windows: 150 by 205 cm of glass, their sill 1.8 up. */

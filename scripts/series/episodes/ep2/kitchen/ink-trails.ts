@@ -13,6 +13,7 @@ import {
   INK_TO_THE_BOX,
   OVEN,
   ROOM,
+  SHELF,
   WALL_Y,
 } from "../kitchen-map";
 import { INK_LOOK } from "./ink-look";
@@ -42,6 +43,8 @@ interface Wandering {
   through: readonly Through[];
   seed: number;
   goesOn: boolean;
+  /** So flat to the eye that rings would be dashes. */
+  bare?: true;
   /** It has come only so far yet, 0 to 1. */
   until?: number;
 }
@@ -227,7 +230,16 @@ const OVER = { wide: 1.4, left: 0.95 } as const;
 /** In cm from there. It feels its way down the cupboard, spreads where the
  *  skirting stops it, and winds over the floor: seen from the bench's end, low
  *  along the floor, only wide bends and an uneven width show as such. */
-const DOWN_THE_CUPBOARD: readonly Through[] = [
+/** How deep the cupboards' top is, in cm, and their height with it. */
+const SHELF_LONG = (CABINETS.deep + SHELF.over) * CM,
+  SHELF_UP = CABINETS.tall + SHELF.tall;
+const OVER_THE_SHELF: readonly Through[] = [
+    [0, -1, 4.6],
+    [0.3, SHELF_LONG * 0.5, 4.9],
+    // (As wide as the next flat's slanting start is along the edge.)
+    [1.6, SHELF_LONG + 1, 6.2],
+  ],
+  DOWN_THE_CUPBOARD: readonly Through[] = [
     [0, -2, 4.6],
     [9, 18, 6.4],
     [2, 38, 3.4],
@@ -352,18 +364,27 @@ function paintTrails() {
   const goesOver = (long: number, way: Wandering) =>
     painted(OVER.wide * CM, long, 6, (c) => {
       c.translate(OVER.left * CM, 0);
-      trail(c, way);
+      trail(c, way, !way.bare);
     });
   const xs = [at - OVER.left, at - OVER.left + OVER.wide] as const,
     front = WALL_Y + CABINETS.deep;
+  /** Where it comes over the edge: one line for both flats, without a gap. */
+  const EDGE_Y = front + SHELF.over + 0.005;
   /** What it goes over from the wall on: each flat's painting and place. */
   const flats = {
+    shelf: {
+      ...{ long: SHELF_LONG },
+      way: {
+        ...{ through: OVER_THE_SHELF, seed: 4, goesOn: true, bare: true },
+      },
+      corners: lying(xs, [WALL_Y, EDGE_Y], SHELF_UP + LAID),
+    },
     cupboards: {
-      ...{ long: (CABINETS.tall + 0.07) * CM },
+      ...{ long: SHELF_UP * CM },
       way: {
         ...{ through: DOWN_THE_CUPBOARD, seed: 1, goesOn: true },
       },
-      corners: facingUs(xs, front + 0.055, [0, CABINETS.tall + 0.07]),
+      corners: facingUs(xs, EDGE_Y, [0, SHELF_UP + LAID]),
     },
     // (Thin toward the bench's back edge, and up over it.)
     floor: {
@@ -394,10 +415,20 @@ function paintTrails() {
     ],
     wall: [wall],
   };
+  const whole = {
+    // (There from the first: the wall's trail ends on it.)
+    shelf: laid(flats.shelf),
+    cupboards: laid(flats.cupboards),
+    floor: laid(flats.floor),
+    bench: laid(flats.bench),
+  };
   const trails: Covers = {
     ...onTheRoom,
-    ...{ cupboards: [laid(flats.cupboards)], floor: [laid(flats.floor)] },
-    bench: [laid(flats.bench)],
+    ...{
+      cupboards: [whole.shelf, whole.cupboards],
+      floor: [whole.floor],
+    },
+    bench: [whole.bench],
   };
   /** Down the cupboards, and no farther from them than their foot. */
   const atTheFoot = (curls = 0): Covers => ({
@@ -421,12 +452,12 @@ function paintTrails() {
   } as const;
   /** Only so far yet, 0 to 1: painted anew for each picture. */
   const running = (far: number): Covers => {
-    const on = (flat: keyof typeof flats): Surface[] => {
+    const on = (flat: keyof typeof COMES): Surface[] => {
       const [from, to] = COMES[flat],
         until = clamp((far - from) / (to - from)),
         { long, way, corners } = flats[flat];
       if (until <= 0.02) return [];
-      if (until === 1) return trails[flat] as Surface[];
+      if (until === 1) return [whole[flat]];
       const { through, seed } = way;
       return [
         {
@@ -437,7 +468,11 @@ function paintTrails() {
     };
     return {
       ...onTheRoom,
-      ...{ cupboards: on("cupboards"), floor: on("floor"), bench: on("bench") },
+      ...{
+        cupboards: [whole.shelf, ...on("cupboards")],
+        floor: on("floor"),
+        bench: on("bench"),
+      },
     };
   };
   /** Only the first so many of them, before anybody has seen any; `down` of
@@ -486,5 +521,12 @@ function paintSmear(): Surface {
     corners: lying([OVEN.face, from], [back, front], BENCH.tall + LAID),
   };
 }
+/** The whole way of the one that comes to the box, flat after flat: what each
+ *  goes through. For the test that no flat between two is left bare. */
+export const WAY_TO_THE_BOX = {
+  shelf: OVER_THE_SHELF,
+  cupboards: DOWN_THE_CUPBOARD,
+  floor: OVER_THE_FLOOR,
+} as const;
 export const paintInk = () => ({ ...paintTrails(), smear: paintSmear() });
 export type Ink = ReturnType<typeof paintInk>;

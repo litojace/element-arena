@@ -67,6 +67,8 @@ export const CABINETS = {
   ...{ left: -3.1, wide: 0.9, count: 9 },
   ...{ deep: 0.3, tall: 1.3 },
 } as const;
+/** The cupboards' wooden top: how thick, and how far out over their doors. */
+export const SHELF = { tall: 0.07, over: 0.05 } as const;
 /** The room itself: how far the walls and the ceiling are. */
 export const ROOM = { left: -5.6, right: 10.5, front: 7, tall: 4.6 } as const;
 /** The hanging lamps, in the order they stand, and how high their bulbs are. */
