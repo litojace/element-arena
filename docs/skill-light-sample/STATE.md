@@ -13,12 +13,22 @@ The job now: the frame cost on High (+28% with four heavy kits, CPU renderer).
        One or two casters look exactly as in the clips. Warnings untouched.
 2. [x] If not enough: High takes Low's one-layer floor with 3+ kits lit.
        Aim: +10 to 12% at most on High, Low no worse (+8%, +15%).
-3. [ ] `frame-cost.spec.ts` on both squads, GRAPHICS=high and low:
+3. [x] `frame-cost.spec.ts` on both squads, GRAPHICS=high and low:
        SQUAD=astrabun,mossloth,mystowl,lumoth (High was 87 -> 111 ms) and
        pyranda,cindrake,terradon,sunbara (High never measured; over 280 s).
-4. [ ] Low and Reduce motion sheets of the 16 not yet looked at (all but
+4. [x] Low and Reduce motion sheets of the 16 not yet looked at (all but
        Cindrake, Lumoth): LIGHT=1 GRAPHICS=low / MOTION=reduced.
 5. [ ] Integration tests; battle-performance and graphics-quality alone on one
        worker.
 6. [ ] Numbers and a sheet of four kits lit, before and after, to the
        coordinator.
+
+Frame time, four kits, two rounds, mean ms: today / with light / light on but
+drawing nothing (the control: what this method can't tell from nothing).
+
+| Level, squad    | today | light         | control |
+| --------------- | ----- | ------------- | ------- |
+| High, Astrabun… | 79.4  | 86.9 (+9.5%)  | +5.6%   |
+| High, Pyranda…  | 111.1 | 120.3 (+8.3%) | +10.3%  |
+| Low, Astrabun…  | 34.8  | 37.4 (+7.5%)  | +4.5%   |
+| Low, Pyranda…   | 48.3  | 50.7 (+4.9%)  | +6.9%   |
