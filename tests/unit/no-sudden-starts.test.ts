@@ -232,7 +232,7 @@ describe("an ultimate's parts, as they begin and end", () => {
     wide.slice(1).forEach((w, i) => expect(w).toBeLessThanOrEqual(wide[i]));
   });
 
-  it("thin Voltkit's cloud out as one, no part of it left behind", () => {
+  it("leave nothing of Voltkit's cloud behind as it thins out", () => {
     // How strong its strongest picture may still be, so far thinned out.
     for (const [apart, strongest] of [
       [0.6, 0.7],
@@ -247,9 +247,6 @@ describe("an ultimate's parts, as they begin and end", () => {
       });
       const strong = put.mock.calls.map(([p]) => p.alpha!);
       expect(Math.max(0, ...strong), `${apart}`).toBeLessThan(strongest);
-      // Its heap and its belly alike, or one would show through the other.
-      const bodies = strong.slice(0, 2);
-      expect(new Set(bodies).size).toBe(1);
     }
   });
 

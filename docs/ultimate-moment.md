@@ -118,8 +118,7 @@ scene of its own: one object with form, light and a shadow, a file each in
 bottom "hơi kì", and the story's soft clouds "cho toàn bộ truyện và chính
 game"; they picked direction A). `scripts/storm-fog/bake.py` heaps puffs of
 fog, lights them from the upper left and ships the picture (`storm-fog/`,
-about 40 KB); `ultimate-fx/thundercloud.ts` draws it as a heap and a belly that
-sway, gather and thin, and lays the lightning seen through the fog over them,
+about 40 KB); `ultimate-fx/thundercloud.ts` gathers, sways and thins it, and lays the lightning seen through the fog over them,
 on the side its next bolt leaves. Every level has it: Low holds the picture at
 half the size, Reduce motion holds it still. To change its form, edit
 `scripts/storm-fog/shapes.py`, run the script (about ten seconds; numpy and

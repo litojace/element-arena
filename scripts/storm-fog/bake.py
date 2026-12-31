@@ -2,9 +2,8 @@
 
     python3 scripts/storm-fog/bake.py
 
-Needs numpy and Pillow. Each of its two parts is lit with the whole cloud
-round it, and has three pictures: itself, and the lightning inside it seen
-through its fog, once from a bolt on the left and once on the right."""
+Needs numpy and Pillow. Three pictures: the cloud, and the lightning inside it
+seen through its fog, once from a bolt on the left and once on the right."""
 import json
 from pathlib import Path
 
@@ -19,7 +18,7 @@ PER = 224      # voxels, and pixels, to a cloud's half width (108 of the court's
 BOUNDS = dict(x=(-1.12, 1.22), y=(-0.80, 0.36), z=(-0.34, 0.46))
 SUN = (0.55, 1.0, -0.95)  # the way it shines: from the upper left, over our shoulder
 # A storm's violet gray, from its deepest shade to its lit crown.
-TONES = (0x121026, 0x1F1C37, 0x322E50, 0x4C4770, 0x6F6993, 0x9C97BC)
+TONES = (0x0E0C20, 0x1B1833, 0x312C50, 0x524C78, 0x7F7AA6, 0xB3AED2)
 # Lightning through fog: violet where that is thick, then nearly white.
 FLASH = (0x7A5FD0, 0xB79BF5, 0xE9DCF6, 0xFFF6D2)
 ROOT = 0.36    # how far from its middle a bolt leaves it
@@ -36,34 +35,25 @@ def bake(cloud):
     rng = np.random.default_rng(cloud.seed)
     box = fog.Box(PER, **BOUNDS)
     bulges = box.bulges(rng)
-    dense = []
-    for part in cloud.parts:
-        deep = box.puffs(part, bulges, rng)
-        # Its underside thins out slowly, into the rain.
-        soft = EDGE * (1 + 1.6 * fog.step(0.0, 0.16, box.y))
-        d = fog.step(0, 1, deep / soft)
-        if part.name == "belly":
-            # Its top melts into the heap behind it, with no edge across that.
-            d *= fog.step(-0.20, -0.03, box.y)
-        if part.wisps:
-            d = np.maximum(d, 0.32 * box.wisps(part) * (1 + 3 * np.clip(bulges, -0.2, 0.2)))
-        dense.append(d.astype(np.float32))
-    whole = np.maximum.reduce(dense)
+    deep = box.puffs(cloud, bulges, rng)
+    # Its underside thins out slowly, into the rain.
+    soft = EDGE * (1 + 1.6 * fog.step(0.0, 0.16, box.y))
+    wisps = 0.32 * box.wisps(cloud) * (1 + 3 * np.clip(bulges, -0.2, 0.2))
+    dense = np.maximum(fog.step(0, 1, deep / soft), wisps).astype(np.float32)
     per = 1 / PER
-    sun = fog.sunlight(whole, SUN, 15 * per)
+    sun = fog.sunlight(dense, SUN, 15 * per)
     # The sky's own light falls straight down and gets in deeper.
-    sky = fog.sunlight(whole, (0.02, 1.0, -0.35), 3.2 * per)
-    light = 0.04 + (0.60 * sun + 0.40 * sky) * (0.34 + 0.66 * fog.step(0.12, -0.42, box.y))
-    pictures = {}
-    for part, d in zip(cloud.parts, dense):
-        body, cover = fog.seen(d, light, 34 * per)
-        pictures[part.name] = np.dstack([ramp(TONES, np.clip(body * 1.12, 0, 1)), cover * 255])
-        for side, x in (("left", -ROOT), ("right", ROOT)):
-            far = np.sqrt((box.x - x) ** 2 + ((box.y + 0.03) * 1.25) ** 2 + (box.z - 0.02) ** 2)
-            lamp, _ = fog.seen(d, np.exp(-far / 0.2) * 3.0, 10 * per)
-            # The puffs' own form stays in it, or it would be a plain ball of light.
-            v = np.clip(lamp * (0.3 + 1.25 * body), 0, 1)
-            pictures[f"{part.name}-{side}"] = np.dstack([ramp(FLASH, v), cover * 255 * fog.step(0.02, 0.5, v)])
+    sky = fog.sunlight(dense, (0.02, 1.0, -0.35), 3.2 * per)
+    # Its belly hangs in its own shade: the heaviest of it is the darkest.
+    light = 0.03 + (0.60 * sun + 0.40 * sky) * (0.16 + 0.84 * fog.step(0.08, -0.40, box.y))
+    body, cover = fog.seen(dense, light, 34 * per)
+    pictures = {"cloud": np.dstack([ramp(TONES, np.clip(body * 1.15, 0, 1)), cover * 255])}
+    for side, x in (("left", -ROOT), ("right", ROOT)):
+        far = np.sqrt((box.x - x) ** 2 + ((box.y + 0.03) * 1.25) ** 2 + (box.z - 0.02) ** 2)
+        lamp, _ = fog.seen(dense, np.exp(-far / 0.2) * 3.0, 10 * per)
+        # The puffs' own form stays in it, or it would be a plain ball of light.
+        v = np.clip(lamp * (0.42 + 1.05 * body), 0, 1)
+        pictures[side] = np.dstack([ramp(FLASH, v), cover * 255 * fog.step(0.02, 0.5, v)])
     return pictures
 
 

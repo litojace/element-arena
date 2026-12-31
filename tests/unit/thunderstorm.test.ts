@@ -27,8 +27,7 @@ const stormZone = (id: number): Zone => ({
 
 /** How many pictures of the cloud itself a frame shows. */
 const seen = (calls: [PicturePlace][]) =>
-  calls.filter(([p]) => /^(heap|belly)$/.test(p.frame) && p.alpha! > 0.01)
-    .length;
+  calls.filter(([p]) => p.frame === "cloud" && p.alpha! > 0.01).length;
 
 describe("Thunderstorm's cloud", () => {
   it("is lit from inside on the side its bolt leaves, its body as it was", () => {
@@ -44,21 +43,12 @@ describe("Thunderstorm's cloud", () => {
           put.mock.calls.map(([p]) => [p.frame, p.alpha]),
         );
       };
-    const body = { heap: 1, belly: 1 },
-      dark = { "heap-left": 0, "belly-left": 0 };
-    expect(drawn(1, ROOT)).toMatchObject({
-      ...body,
-      ...dark,
-      ...{ "heap-right": 1, "belly-right": 1 },
-    });
-    expect(drawn(1, -ROOT)).toMatchObject({
-      ...body,
-      ...{ "heap-left": 1, "belly-left": 1, "heap-right": 0 },
-    });
-    expect(drawn(0, 0)).toMatchObject({ ...body, ...dark, "heap-right": 0 });
-    // The light lies over the whole body, in the layer the cloud hangs in.
+    expect(drawn(1, ROOT)).toEqual({ cloud: 1, left: 0, right: 1 });
+    expect(drawn(1, -ROOT)).toEqual({ cloud: 1, left: 1, right: 0 });
+    expect(drawn(0, 0)).toEqual({ cloud: 1, left: 0, right: 0 });
+    // The light lies over the body, in the layer the cloud hangs in.
     const { calls } = put.mock;
-    expect(calls.slice(0, 2).map(([p]) => p.frame)).toEqual(["heap", "belly"]);
+    expect(calls[0]![0].frame).toBe("cloud");
     for (const [p] of calls) expect(p.depth).toBeCloseTo(1, 6);
   });
 

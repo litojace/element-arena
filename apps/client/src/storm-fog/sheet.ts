@@ -15,7 +15,7 @@ import cloud from "./cloud.webp";
 const CELLS = cloudCells as unknown as Record<string, Cell>;
 const PAINTED = "storm-fog-painted",
   HELD = "storm-fog";
-/** The most of its pictures on one frame: two storms of six. */
+/** The most of its pictures on one frame: four storms of three. */
 const PICTURES = 12;
 
 /** In a scene's preload: for whoever joins later too. */
@@ -49,7 +49,7 @@ export function fogPicture(name: string) {
     frame: name,
     originX: ax / w,
     originY: ay / h,
-    across: w / wide / density,
-    down: h / high / density,
+    wideAt1: w / wide / density,
+    highAt1: h / high / density,
   };
 }

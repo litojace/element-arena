@@ -17,8 +17,6 @@ function picture(name: keyof typeof cells, wide: number, alpha = 1) {
 }
 /** The cloud round (0, 0), `wide` half its width, `charge` how lit from inside. */
 export const stormFog = (wide: number, charge: number) =>
-  picture("heap", wide) +
-  picture("belly", wide) +
-  (["heap-left", "belly-left", "heap-right", "belly-right"] as const)
-    .map((name) => picture(name, wide, charge))
-    .join("");
+  picture("cloud", wide) +
+  picture("left", wide, charge) +
+  picture("right", wide, charge);

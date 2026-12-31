@@ -58,11 +58,11 @@ class Box:
         return sum(noise(self.shape, size * cell, rng) * much
                    for cell, much in ((0.21, 0.030), (0.10, 0.022), (0.045, 0.012)))
 
-    def puffs(self, part, bulges, rng):
+    def puffs(self, cloud, bulges, rng):
         """How far in the fog each voxel is (1 a cloud's half width), under 0
         outside. Puffs melt into each other where they meet."""
         deep = np.full(self.shape, -1, F)
-        for p in part.puffs:
+        for p in cloud.puffs:
             for x, y, z, r in ((p.x, p.y, p.z, p.r), *lesser(p, rng)):
                 # Only as far round it as the fog's soft edge and fray reach.
                 j, i, k = near = self.around(x, y, z, r + 0.16)
@@ -70,10 +70,10 @@ class Box:
                 deep[near] = melt(deep[near], r - d, 0.035)
         return deep + bulges
 
-    def wisps(self, part):
+    def wisps(self, cloud):
         """Thin torn fog, thinning to its ends: how dense it is."""
         out = np.zeros(self.shape, F)
-        for w in part.wisps:
+        for w in cloud.wisps:
             k = np.clip((self.x - w.x) / w.across, 0, 1)
             y = w.y + w.down * (2.2 * k - 1.2 * k * k)
             thick = w.thick * (1 - k) ** 0.7 * (0.5 + 0.5 * step(0, 0.2, k)) + 1e-4
