@@ -39,7 +39,7 @@ await lookOver(
   },
 );
 if (!looks) throw new Error("Nobody was there: the check saw no ears");
-for (const it of spellsOf(folded)) console.log(spellTold(it));
+for (const it of spellsOf(folded)) console.log(spellTold(it, "meant"));
 const spells = spellsOf(off);
 for (const it of spells) console.log(spellTold(it));
 console.log(
