@@ -17,8 +17,9 @@ const CROWD_SCREENS = 0.45;
 /** Fighters whose light keeps both layers. */
 const WHOLE_KITS = 2;
 /** For so long after its last light a fighter still counts as lighting (ms):
- * between two moves nothing comes and goes. */
-const COUNTS_ON = 500;
+ * a brawl's next volley must not start with both layers again, at its
+ * brightest. */
+const COUNTS_ON = 2500;
 /** The second layer goes and comes back over this long (ms). */
 const LAYER_GOES = 260,
   LAYER_COMES = 600;

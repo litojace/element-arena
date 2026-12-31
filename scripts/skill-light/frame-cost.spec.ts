@@ -42,7 +42,7 @@ const lightUp = (page: Page, on: boolean) =>
   }, on);
 
 test("frames with the light of skills", async ({ browser }) => {
-  test.setTimeout(900_000);
+  test.setTimeout(300_000 * (ROUNDS + 1));
   const page = await openMatch(browser);
   await fight(page);
   await timeFrames(page);

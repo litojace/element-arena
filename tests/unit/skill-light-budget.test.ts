@@ -57,8 +57,11 @@ describe("the light a floor holds at once", () => {
     const play = fight();
     play(30, kits(2));
     const crowd = play(40, kits(3)),
-      after = play(90, kits(2));
+      volley = play(60, kits(2)),
+      after = play(200, kits(2));
     expect(crowd.at(-1)!.map((r) => r.second)).toEqual([0, 0, 0]);
+    // A brawl between two volleys is still a brawl.
+    expect(volley.at(-1)!.map((r) => r.second)).toEqual([0, 0]);
     expect(after.at(-1)!.map((r) => r.second)).toEqual([1, 1]);
     expect(steepest(crowd)).toBeLessThan(0.1);
     expect(steepest(after)).toBeLessThan(0.1);
