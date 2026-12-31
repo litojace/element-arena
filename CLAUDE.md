@@ -619,8 +619,9 @@ thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
 - one sun, with shade and hanging things that obey physics, and light kept
   live;
 - textured materials and haze;
-- clouds of soft fog, in the whole story and the game itself (owner, 31 Dec:
-  "nhớ dùng cách vẽ mây này cho toàn bộ truyện và chính game");
+- clouds of soft fog in every painted scene, the story's and the game's (owner,
+  31 Dec: "nhớ dùng cách vẽ mây này cho toàn bộ truyện và chính game"); clouds
+  in skills, effects and outfits keep the game's drawn line;
 - no words in a picture;
 - nothing in front of the fighters;
 - nothing odd or against nature: at 3x, what holds each thing up, where

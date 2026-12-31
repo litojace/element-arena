@@ -79,7 +79,8 @@ it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
 
 Owner, 31 Dec, on chapter 1's sky: "nhớ dùng cách vẽ mây này cho toàn bộ
 truyện và chính game". Every cloud in scenery, in every chapter of the story
-and in the game itself (world maps, trail maps, the Spire, raid arenas, dens),
+and in the game itself (world maps, trail maps, dens, the surroundings of
+courts, the Spire and raid arenas),
 is made this way when it is drawn or redrawn, never of cotton balls or flat
 puffs again:
 
@@ -93,9 +94,11 @@ puffs again:
   a soft blue lilac underneath, never dirty gray, pink or strongly violet.
 - **Another hour takes that hour's light:** pale and moonlit at night, warm at
   dusk, the same soft form.
-- **Clouds a match, an effect or an outfit draws live** can't be fog: they
-  take the look (form, level foot, soft edges, light from above) within their
-  frame budget.
+- **Only painted scenery** (story backdrops, maps, dens, what lies round a
+  court or an arena). A cloud that is part of a skill, an effect or an outfit,
+  beside outlined champions, keeps the game's own drawn line (owner, 31 Dec,
+  on Voltkit's ultimate: "giữ bản A vì t thấy hợp với thiết kế của game hiện
+  tại").
 
 **How to make some** (clouds that stand in a sky):
 
