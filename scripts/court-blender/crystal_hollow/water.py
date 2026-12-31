@@ -12,6 +12,8 @@ from . import ground as G
 from . import palette as P
 
 F = np.float32
+# How far in from the shelf's corners the shallows turn, in px.
+ROUND = 90
 _made = []
 
 
@@ -42,9 +44,10 @@ def sheet(name, x0, x1, y0, y1, up, step, tint):
 
 def _lake(x, y):
     """Light at the shelf's foot, dark further out; here and there a glow from below."""
-    away = np.maximum.reduce([-G.SIDE - x, x - 1600 - G.SIDE, y - G.FRONT, np.zeros_like(x)])
-    away = away + (G.noise(x, y, 150, 50) - 0.5) * 60
-    colour = mix(mix(rgb(P.WATER_EDGE), rgb(P.WATER), smooth(0, 70, away)), rgb(P.WATER_DEEP), smooth(60, 330, away))
+    across = np.maximum.reduce([ROUND - G.SIDE - x, x - 1600 - G.SIDE + ROUND, np.zeros_like(x)])
+    down = np.maximum(y - G.FRONT + ROUND, 0)
+    away = np.hypot(across, down) - ROUND + (G.noise(x, y, 110, 50, 2) - 0.5) * 110
+    colour = mix(mix(rgb(P.WATER_EDGE), rgb(P.WATER), smooth(-30, 60, away)), rgb(P.WATER_DEEP), smooth(40, 330, away))
     return mix(colour, rgb(P.WATER_EDGE), 0.45 * smooth(0.60, 0.80, G.noise(x, y, 330, 51, 3)))
 
 
