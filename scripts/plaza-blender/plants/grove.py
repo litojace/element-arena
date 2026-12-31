@@ -4,6 +4,7 @@ import math
 
 import plazakit  # noqa: F401
 import kit
+import numpy as np
 from kinds import LITTLE
 from plaza import palette as P
 
@@ -54,10 +55,14 @@ def flowers(name, tree, colors, many, size, seed):
 
 def fruits(tree, color, many, size, seed, squash=1.0):
     """Round fruit that hangs from the crown's ends by a stalk; `squash` undoes
-    a crown made taller than it is wide."""
+    a crown made taller than it is wide. None hangs from the lowest ends: under
+    the leaves it would seem to float."""
     s = kit.Shape("fruit", seed)
+    low = np.percentile(np.asarray(tree.ends[0])[:, 2], 14)
     skin, stalk = kit.hue(color, rough=0.3, mottle=0.06, bump=0.02, worn=0, vary=0), kit.hue(P.BARK_DARK, worn=0, vary=0)
     for at, out in in_sight(tree, many, size * 3.2, s.rnd, -0.5):
+        if at[2] < low:
+            continue
         x, y, z = (float(v) for v in at + out * size * 1.3)
         s.use(skin).ball((x, y, z - size * squash), size, (1, 1, 0.94 * squash), 3)
         s.use(stalk).tube([(x, y, z - size * 0.2), (x + size * 0.2, y, z + size * 0.6)], size * 0.11, 5)

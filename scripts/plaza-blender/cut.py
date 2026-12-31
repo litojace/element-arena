@@ -23,7 +23,7 @@ PER_PX = 2          # a sprite's pixels to one of the world's
 MARGIN = 300        # the ground picture reaches so far past the map's edges
 MELT = 46           # px, how wide a part's rim melts into the ground round it
 SHADE = 0.28        # hub-art/ground-shadow.ts PLAZA_SHADOW_ALPHA
-JOINT = 0.10         # how much darker than its stones a joint may be
+JOINT = 0.045         # how much darker than its stones a joint may be
 RIM, RIM_TONE = 0.80, 0.42   # a crown's edge: how much it covers, how bright beside the leaves
 QUALITY = dict(quality=86, method=6)
 
@@ -124,7 +124,7 @@ def calmed(color):
     what is darker than round it eases toward `JOINT`, never past it. Grass,
     pads, the track and all that is lighter stay as they are."""
     light = color @ np.float32([0.2126, 0.7152, 0.0722])
-    below = np.maximum(nd.gaussian_filter(light, 9) - light, 0)
+    below = np.maximum(nd.gaussian_filter(light, 14) - light, 0)
     red, green, blue = np.moveaxis(color, -1, 0)
     # Stone and sand are a pale brown: red over green over blue, and close.
     stone = np.clip((red - green) / 0.03, 0, 1) * np.clip((green - blue) / 0.03, 0, 1) * np.clip((0.62 - (red - blue) / np.maximum(red, 1e-3)) / 0.12, 0, 1)
