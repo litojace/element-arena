@@ -22,6 +22,12 @@ describe("who is behind and who before, in episode 2's kitchen", () => {
       swapsIn([over("cindrake", "box", 0.001), over("box", "cindrake")]),
     ).toEqual([]);
   });
+  // (Shot 36: the chestnut's glow is behind Cindrake, its fire before.)
+  it("allows a thing with a part on either side all along", () => {
+    const both = [...over("nut", "cindrake"), ...over("cindrake", "nut")];
+    expect(swapsIn([both, both, over("cindrake", "nut")])).toEqual([]);
+    expect(swapsIn([over("cindrake", "nut"), both])).toHaveLength(1);
+  });
 });
 
 describe("a long surface cut to the picture", () => {

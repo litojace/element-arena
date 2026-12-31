@@ -23,6 +23,14 @@ export const SWAPS_THAT_ARE_MEANT: readonly (QuickMove & {
     why: "only its head and its near arm are over the box there, and they are before it all along",
   },
   {
+    ...{ shot: 36, who: "chestnut", past: "voltkit", from: 0.98, to: 1.05 },
+    why: "falls behind those ears, its glow behind them all along: its fire is still clear of them",
+  },
+  {
+    ...{ shot: 36, who: "voltkit", past: "chestnut", from: 0.98, to: 1.05 },
+    why: "the same, one picture later",
+  },
+  {
     ...{ shot: 39, who: "box", past: "pyranda", from: 1.22, to: 1.35 },
     why: "is caught, and held from then on: in the picture nothing changes",
   },

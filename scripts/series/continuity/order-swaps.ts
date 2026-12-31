@@ -20,6 +20,11 @@ const TOUCH = 0.004;
 export const swapsIn = (frames: readonly (readonly Over[])[]): Swap[] =>
   frames.slice(1).flatMap((now, i) =>
     now.flatMap(({ behind, before, share }) => {
+      // (Two parts of one thing, a fire and its glow, may lie on either side of
+      // somebody all along: then nothing changes.)
+      const had = (it: Over) =>
+        it.behind === behind && it.before === before && it.share > TOUCH;
+      if (frames[i].some(had)) return [];
       const was = frames[i].find(
           (it) => it.behind === before && it.before === behind,
         ),
