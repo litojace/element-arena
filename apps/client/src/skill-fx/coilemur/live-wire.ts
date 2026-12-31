@@ -12,6 +12,8 @@ import {
 import { landmark } from "../../fx-bits/landmarks";
 import { liveContact, liveCurrent } from "../../fx-bits/live-current";
 import { hash, type Follow, type G, type Shot } from "../../fx-kits";
+import { under } from "../../skill-light/lamp";
+import { litLine } from "../../skill-light/line";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
 import type { MoveFx } from "../move";
@@ -124,6 +126,14 @@ export function holdLiveWire(scene: Phaser.Scene, wire: LiveWire) {
           0.85 + 0.15 * k,
         );
     });
+    litLine(
+      scene,
+      "lightning",
+      w.color,
+      under(w),
+      under({ x: w.x + (w.tx - w.x) * out, y: w.y + (w.ty - w.y) * out }),
+      smoothstep(0, 0.12, m.age) * (1 - smoothstep(0, 1, m.gone)),
+    );
     if (m.gone > 0 || out < 1) return;
     const way = Math.atan2(to.y - from.y, to.x - from.x);
     for (const [end, p, into] of [
