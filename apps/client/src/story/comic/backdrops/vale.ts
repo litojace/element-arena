@@ -65,7 +65,7 @@ export const VALE_BACKDROPS = {
         ...SKY,
         {
           picture: "vale-gates-lit",
-          box: { x: 1816, y: 384, w: 220, h: 170 },
+          box: { x: 1822, y: 340, w: 240, h: 190 },
         },
       ],
       mid: [{ picture: "vale-mid" }],
