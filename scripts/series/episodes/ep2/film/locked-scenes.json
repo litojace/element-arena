@@ -7,5 +7,14 @@
     "plan": "ad86cd88a257772c",
     "sha256": "93b1e71fd435ce1a32328e628bdabd41bbe1a5bfe0ca762acd2e6851d13b1c6c",
     "yes": "2026-12-30"
+  },
+  {
+    "scene": 7,
+    "commit": "e9459d214efdc9247bad663398480fd83e562409",
+    "video": "scene-07.mp4",
+    "frames": 353,
+    "plan": "69180f2db6607796",
+    "sha256": "3dfdeb3b9d967790a9242c8ead54d11717111d0ea998c293716547b2b91ad0a7",
+    "yes": "2026-12-30"
   }
 ]
