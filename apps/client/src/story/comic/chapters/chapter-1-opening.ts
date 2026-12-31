@@ -39,7 +39,6 @@ export const CHAPTER_1_OPENING: Comic = {
           // "A low, slightly flat hum first; a breeze."
           cues: [
             { at: 300, cue: "hum" },
-            { at: 600, cue: "breeze" },
             // The sour note, heard with its lettering and the flinch.
             { at: 1100, cue: "sour" },
           ],
@@ -108,7 +107,6 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-wide",
           width: 1,
           ms: 3600,
-          cues: [{ at: 200, cue: "breeze", volume: 0.8 }],
           // Toward the Coliseum, where you are looking.
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
@@ -222,10 +220,7 @@ export const CHAPTER_1_OPENING: Comic = {
           width: 1,
           ms: 3500,
           // "A ground burst, then dirt pattering down."
-          cues: [
-            { at: 300, cue: "burst" },
-            { at: 750, cue: "patter" },
-          ],
+          cues: [{ at: 300, cue: "burst" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -302,7 +297,7 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-medium",
           width: 1,
           ms: 4000,
-          cues: [{ at: 2050, cue: "rumble", volume: 0.6 }],
+          cues: [{ at: 2050, cue: "rumble", volume: 0.5 }],
           shake: { at: 2000, strength: "light" },
           props: [
             {
@@ -372,8 +367,6 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-close",
           width: 1,
           ms: 2500,
-          // "A faint snore from behind."
-          cues: [{ at: 300, cue: "snore", volume: 0.45 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.04 },

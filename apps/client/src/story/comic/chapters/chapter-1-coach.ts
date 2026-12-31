@@ -21,7 +21,6 @@ export const CHAPTER_1_COACH: Comic = {
           backdrop: "camp",
           width: 1,
           ms: 3000,
-          cues: [{ at: 250, cue: "whistle" }],
           camera: {
             from: { x: 1, y: 0, zoom: 1.04 },
             to: { x: -1, y: 0, zoom: 1.08 },
@@ -77,7 +76,7 @@ export const CHAPTER_1_COACH: Comic = {
           backdrop: "spire-view",
           width: 1,
           ms: 5200,
-          cues: [{ at: 900, cue: "crystalChime", volume: 0.8 }],
+          cues: [{ at: 900, cue: "crystalChime", volume: 0.5 }],
           camera: {
             from: { x: -2, y: 0, zoom: 1.05 },
             to: { x: 2, y: 0, zoom: 1.1 },

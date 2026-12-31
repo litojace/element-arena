@@ -1,7 +1,7 @@
 /**
- * When the playing panel's sounds play (comic-sounds.ts): a swish as it
- * comes in, its own cues at their times, a pop as each bubble comes in.
- * One panel's at a time: playing the next, finishing its motion at once
+ * When the playing panel's sounds play (comic-sounds.ts): its own cues at
+ * their times, and nothing else: no page turn, no pop as a bubble comes in
+ * (docs/story-audio/direction.md). One panel's at a time: playing the next, finishing its motion at once
  * (a tap) or closing the comic drops what was still to come. A sound
  * already playing ends on its own envelope, never cut off.
  * Reduce motion keeps the sounds (it is about motion, not sound), but for
@@ -9,10 +9,11 @@
  */
 import type { SoundId } from "../../sounds/sound-files";
 import type { Comic, ComicPanel } from "./comic-types";
-import { comicBeds, strayRecordings } from "./comic-recordings";
+import { comicBeds } from "./comic-recordings";
 import { comicCall, type ComicAudio } from "./comic-sounds";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
+import { rungGain } from "./cues/rungs";
 import { CueTakes, cueRecordings } from "./cues/takes";
 
 /** One sound of a panel: when (ms), which cue, its volume, its tuning. */
@@ -21,8 +22,8 @@ type PanelCue = [number, ComicCue, number, CueTuning?];
 /** How a panel sounds, besides what it plays. */
 export interface CueHow {
   /**
-   * It opens out of the fight it belongs to, whose sound goes on, so no page
-   * turns and what already plays there isn't played again.
+   * It opens out of the fight it belongs to, whose sound goes on: what
+   * already plays there isn't played again.
    */
   carried?: boolean;
   /** Something in it moves (no Reduce motion). */
@@ -34,7 +35,7 @@ export function panelCues(
   panel: ComicPanel,
   { carried = false, moving = true }: CueHow = {},
 ): PanelCue[] {
-  const out: PanelCue[] = carried ? [] : [[0, "turn", 1]];
+  const out: PanelCue[] = [];
   for (const {
     at,
     cue,
@@ -54,7 +55,6 @@ export function panelCues(
       );
     }
   }
-  for (const b of panel.bubbles ?? []) out.push([b.at ?? 0, "pop", 1]);
   return out.sort((a, b) => a[0] - b[0]);
 }
 
@@ -84,7 +84,6 @@ export async function withRecordings<T>(
   // (The long beds last: a slow phone has the sounds that are on time first.)
   const sounds = audio?.prepareSounds([
     ...comicRecordings(comic),
-    ...strayRecordings(comic),
     ...comicBeds(comic),
   ]);
   const opened = await stage();
@@ -122,7 +121,10 @@ export class ComicCues {
     if (!this.audio) return;
     for (const [at, cue, volume, tuning] of panelCues(panel, how)) {
       const play = () =>
-        this.audio?.sfx(comicCall(cue, volume, tuning), this.takes.next(cue));
+        this.audio?.sfx(
+          comicCall(cue, volume * rungGain(cue), tuning),
+          this.takes.next(cue),
+        );
       if (at <= 0 || at === from) play();
       else if (at > from) this.timers.push(setTimeout(play, at - from));
     }

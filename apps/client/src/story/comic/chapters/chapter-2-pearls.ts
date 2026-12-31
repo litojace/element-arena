@@ -20,10 +20,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         backdrop: "shallows-bakery",
         width: 1,
         ms: 5400,
-        cues: [
-          { at: 100, cue: "trickle" },
-          { at: 2900, cue: "chime" },
-        ],
+        cues: [{ at: 2900, cue: "chime" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
           to: { x: 0, y: 0, zoom: 1.03 },
@@ -104,7 +101,6 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         backdrop: "shallows-dock-end",
         width: 1,
         ms: 6000,
-        cues: [{ at: 3000, cue: "chime", volume: 0.6 }],
         camera: {
           from: { x: -4, y: -2, zoom: 1.1 },
           to: { x: -7, y: -3, zoom: 1.15 },
@@ -187,7 +183,6 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         backdrop: "shallows-dock-end",
         width: 1,
         ms: 3600,
-        cues: [{ at: 300, cue: "wetSteps", volume: 0.5 }],
         camera: {
           from: { x: -10, y: -4, zoom: 1.3 },
           to: { x: -12, y: -4, zoom: 1.42 },
@@ -240,11 +235,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         backdrop: "shallows-dock-end",
         width: 1,
         ms: 7600,
-        cues: [
-          { at: 900, cue: "blip", volume: 0.5 },
-          { at: 2300, cue: "blip", volume: 0.5 },
-          { at: 6100, cue: "wetSteps" },
-        ],
+        cues: [{ at: 900, cue: "glassTink", semitones: 4 }],
         camera: {
           from: { x: -3, y: 0, zoom: 1.08 },
           to: { x: 0, y: 0, zoom: 1.02 },

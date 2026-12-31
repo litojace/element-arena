@@ -242,10 +242,7 @@ const itWasKicking: ComicPanel = {
   ...holdingItsRoof,
   ms: 4800,
   camera: undefined,
-  cues: [
-    { at: KICKS, cue: "rumble", volume: 0.4 },
-    { at: KICKS + 60, cue: "pebbles", volume: 0.6 },
-  ],
+  cues: [{ at: KICKS, cue: "rumble", volume: 0.5 }],
   shake: { at: KICKS, strength: "light" },
   props: [
     {
@@ -283,12 +280,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         ms: 5600,
         lamp: { from: 0.85, to: 1, at: lands(0), ms: lands(6) - lands(0) },
         shake: { at: lands(0), strength: "light" },
-        cues: [
-          { at: lands(0), cue: "settle", volume: 1 },
-          { at: lands(1), cue: "splash", volume: 0.8 },
-          { at: lands(2), cue: "breeze", volume: 0.7 },
-          { at: lands(3), cue: "snore", volume: 0.7 },
-        ],
+        cues: [{ at: lands(0), cue: "settle" }],
         props: [
           {
             picture: "landing-puddle",

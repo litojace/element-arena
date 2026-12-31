@@ -124,10 +124,6 @@ export const CHAPTER_3_GARDENER: Comic = {
               spot: { x: 50, bottom: 4, height: 48 },
             },
           ],
-          cues: [
-            { at: 300, cue: "lanternCreak", volume: 0.7 },
-            { at: 3500, cue: "copyGiggle", volume: 0.35 },
-          ],
           bubbles: [
             {
               who: "duskveil",
@@ -184,7 +180,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               spot: { x: 29, bottom: 14, height: 42 },
             },
           ],
-          cues: [{ at: 300, cue: "snore", volume: 0.4 }],
+          cues: [{ at: 300, cue: "snore", semitones: 4 }],
           sounds: [
             {
               text: "zz",
@@ -285,7 +281,6 @@ export const CHAPTER_3_GARDENER: Comic = {
               spot: { x: 87, bottom: 6, height: 45 },
             },
           ],
-          cues: [{ at: 2600, cue: "copyGiggle", volume: 0.6 }],
           bubbles: [
             {
               who: "bramble",
