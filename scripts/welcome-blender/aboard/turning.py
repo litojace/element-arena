@@ -1,7 +1,15 @@
 """Round and flat parts turned to any side: dials, rings, studs."""
 import math
 
+import comickit  # noqa: F401
+import kit
 import numpy as np
+from kinds import THING
+
+
+def stood(s, index=THING):
+    """A finished thing, in the scene."""
+    kit.stand(s.mesh(), (0, 0, 0), index=index)
 
 
 def facing(tilt):

@@ -1,56 +1,16 @@
-"""Where the crew works on the main deck: the wheel, the compass, the galley,
-the chart table, and the ship's bell."""
+"""Where the crew works on the main deck: the galley, the chart table and the
+ship's bell. The wheel and the compass have files of their own."""
 import math
 
 import comickit  # noqa: F401
-import kit
 import numpy as np
-from kinds import LITTLE, THING
+from kinds import LITTLE
 from measure import ROUND, Place
-from skyship import helm
 
 from . import paints
-from .hull import HIGH
-from .turning import bar, facing, plate, ring
-
-
-def stood(s, index=THING):
-    kit.stand(s.mesh(), (0, 0, 0), index=index)
-
-
-def wheel():
-    """Chapter 4's own helm, on the upper deck: Tidefin's paws are on it."""
-    p = Place(-262, 155.4, HIGH)
-    helm(p.at, 13.8 * p.unit, 0.30)
-
-
-DIAL = np.array((0, -14.0, 39.0))  # the middle of its face, clear of the hood
-
-
-def binnacle():
-    """A compass under a gold hood, on a turned post."""
-    p, tilt = Place(-304, 20), 0.30
-    s = p.shape("binnacle", 81, ROUND)
-    s.use(paints.wood(0)).lathe([(12.5, -0.5), (12.5, 3), (11, 5), (8.5, 6)], 36)
-    s.use(paints.wood(1)).lathe([(8.5, 6), (5.2, 9), (4.4, 14), (6.4, 19), (5.0, 22), (9.0, 26)], 32)
-    s.use(paints.gold()).lathe([(9.5, 25), (11.4, 26), (11.4, 29), (9.5, 30)], 36)
-    s.lathe([(6, 29), (11, 31.5), (13, 36), (13, 41), (12, 46), (8.6, 50.5), (3.5, 53), (0.2, 53.6)], 40)
-    ring(s, DIAL, 10.6, 1.6, tilt)
-    plate(s, DIAL - facing(tilt)[2] * 0.6, 11.0, 9.0, tilt)
-    s.use(paints.dial())
-    plate(s, DIAL, 9.8, 2.0, tilt)
-    stood(s)
-    d = p.shape("needle", 82, ROUND)
-    a, b, face = facing(tilt)
-    on = lambda x, z, out=0.4: tuple(DIAL + a * x + b * z + face * out)
-    d.use(paints.ink())
-    for i in range(8):
-        t = i * math.tau / 8
-        d.tube([on(7.0 * math.cos(t), 7.0 * math.sin(t)), on(8.4 * math.cos(t), 8.4 * math.sin(t))], 0.32 if i % 2 else 0.5, 5)
-    for col, way in ((paints.fabric("ROSE"), 1), (paints.fabric("PLUM"), -1)):
-        d.use(col).add([on(-1.3 * way, 1.6 * way, 0.8), on(1.3 * way, -1.6 * way, 0.8), on(5.6 * way, 4.6 * way, 0.8), on(0, 0, 1.6)], [(0, 1, 3), (1, 2, 3), (2, 0, 3)])
-    d.use(paints.gold()).ball(on(0, 0, 1.2), 1.0, n=2)
-    stood(d, LITTLE)
+from .compass import binnacle
+from .turning import bar, stood
+from .wheel import wheel
 
 
 # ------------------------------------------------------------------ the galley

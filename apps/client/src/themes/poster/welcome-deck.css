@@ -85,15 +85,19 @@
   left: calc(var(--x) * var(--deck-u));
   bottom: calc(var(--up) * var(--deck-u));
 }
-/* Its shade on the boards. */
+/* Where its feet touch the boards: darkest right under them, a little to the
+   left, away from the low sun. Its long shade is painted on the ship. */
 :root[data-ui="poster"] .deck-crew.has-shade::before {
   content: "";
   position: absolute;
-  left: calc(var(--m) * -42);
-  top: calc(var(--m) * -9);
-  inline-size: calc(var(--m) * 84);
-  block-size: calc(var(--m) * 18);
-  background: radial-gradient(closest-side, #2a103080, #2a103000);
+  left: calc(var(--m) * -52);
+  top: calc(var(--m) * -10);
+  inline-size: calc(var(--m) * 96);
+  block-size: calc(var(--m) * 22);
+  background:
+    radial-gradient(closest-side, #2a1030b0, #2a103000) 60% 40% / 62% 60%
+      no-repeat,
+    radial-gradient(closest-side, #2a103080, #2a103000);
 }
 :root[data-ui="poster"] .welcome-deck .deck-crew img {
   position: absolute;

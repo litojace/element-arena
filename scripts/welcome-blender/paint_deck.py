@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comickit  # noqa: E402,F401
+import contact  # noqa: E402
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import paint_scene  # noqa: E402
@@ -40,7 +41,10 @@ def smooth_edged(picture, scale):
 def kept(layer, name):
     """A layer painted, at the size it is kept, made small with its
     see-through part."""
-    picture = smooth_edged(paint_scene.painted(layer, name, AIR(name)), layer.meta["scale"] / SCALE[name])
+    picture = paint_scene.painted(layer, name, AIR(name))
+    if name == "ship":
+        picture = contact.grounded(layer, picture)
+    picture = smooth_edged(picture, layer.meta["scale"] / SCALE[name])
     x0, x1, r0, r1 = layer.meta["window"]
     size = round((x1 - x0) * SCALE[name]), round((r1 - r0) * SCALE[name])
     im = Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8))

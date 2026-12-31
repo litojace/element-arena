@@ -73,6 +73,12 @@ class Place:
         """A thing under construction there."""
         return Shape(name, seed).move(self.at, scale=(self.unit, self.unit * deep, self.unit))
 
+    def facing_us(self, name, seed=1):
+        """The same, for what is round or has a face: true in depth and turned
+        to us, so that it doesn't lean the further it is from the middle."""
+        bearing = math.atan2(self.x - CAMERA.x, self.y - CAMERA.y)
+        return Shape(name, seed).move(self.at, (0, 0, -bearing), self.unit)
+
     def spot(self, x, y, z, deep=DEEP):
         """A point of it in the world."""
         return self.x + x * self.unit, self.y + y * self.unit * deep, self.z + z * self.unit

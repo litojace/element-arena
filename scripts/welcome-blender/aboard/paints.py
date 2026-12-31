@@ -31,6 +31,16 @@ def ink():
     return hue("#5a3f4c", worn=0, vary=0, mottle=0.05)
 
 
+def brass(dark=False):
+    """Polished: no dents and no worn edges, unlike the ship's old gold."""
+    return hue("#a8743a" if dark else "#f4c556", rough=0.28, metal=0.35, mottle=0.03, bump=0.0, worn=0, vary=0)
+
+
+def glass():
+    """A glint on it."""
+    return hue("#ffffff", glow=0.9, worn=0, vary=0, mottle=0)
+
+
 def coin():
     """Brighter than the ship's fittings: it lies in the shade of whoever
     guards it."""

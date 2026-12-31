@@ -16,7 +16,7 @@ export interface DeckBox {
 export const PICTURES = {
   /** Boards, rails, the upper deck and the mast, past the screen's edges. */
   ship: { x: -550, up: -112, w: 1100, h: 720 },
-  wheel: { x: -298, up: 147, w: 72, h: 52 },
+  wheel: { x: -293, up: 150, w: 66, h: 60 },
   binnacle: { x: -326, up: 12, w: 44, h: 62 },
   galley: { x: -265, up: 8, w: 104, h: 74 },
   "chart-table": { x: -174, up: 74, w: 100, h: 46 },
