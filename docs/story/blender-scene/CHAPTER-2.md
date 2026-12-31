@@ -55,3 +55,10 @@ Read before placing anything (percent up from the bottom; across, 0 to 3600):
 
 Made by `shallows_sky/` (sea, idol, islets, clouds), `shallows_wreck/` (hull,
 anchor, posts) and the shared `tidal_flats.py`, `sea.py`, `shallows_light.py`.
+
+Checked in the real panels (new pictures, English) at 667x375, 844x390, 852x393
+and 1280x800 through ch2.wreck, ch2.slide, ch2.rules and ch2.ice. Beside
+today's, behind the cast (across 1100 to 3300): lightness 0.75 against 0.72 at
+body height and 0.76 against 0.74 at the feet; fine detail 0.068 against 0.055
+and 0.039 against 0.036. The picture for approval:
+`ch2-wreck-truoc-sau.jpg`, made by `scripts/comic-blender/look/beside.mjs`.

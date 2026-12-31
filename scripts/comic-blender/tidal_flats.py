@@ -31,10 +31,12 @@ class Flats:
     """`front(x)`: how far away the near current begins (None: none).
     `shore`: how far away the open sea begins. `firm`: the strip the cast
     stands on, level and dry. `heaps`: banks of sand (x, y, half as wide, half
-    as deep, how high)."""
+    as deep, how high; below 0 it is a hollow). `sea`: the water's colours by
+    depth."""
 
-    def __init__(self, front=None, shore=27.0, firm=(6.3, 8.7), heaps=(), pools=1.0, seed=0):
+    def __init__(self, front=None, shore=27.0, firm=(6.3, 8.7), heaps=(), pools=1.0, seed=0, sea=P.SEA, horizon=P.HORIZON):
         self.front, self.shore, self.firm, self.heaps, self.pools, self.seed = front, shore, firm, heaps, pools, seed
+        self.sea, self.horizon = sea, horizon
 
     def Lie(self, x, y):  # noqa: N802 (a ground's noise goes by this name)
         return FlatsLie(x, y, self.seed)
@@ -87,8 +89,8 @@ class Flats:
         `spots`: what stands in it (x, y, half its width, half its depth)."""
         def paint(x, y, unit, away):
             deep = LEVEL - self.heights(x, y)
-            col = water.depths(np.clip(deep, 0, 1) * 1.15, P.SEA)
-            col = mix(col, rgb(P.HORIZON), smooth(24, 70, y) * 0.35)
+            col = water.depths(np.clip(deep, 0, 1) * 1.15, self.sea)
+            col = mix(col, rgb(self.horizon), smooth(24, 70, y) * 0.35)
             lace = wn.at(x / 1.8, y, 0.34, 421, 3)
             open_ = smooth(10.5, 9.0, y) if self.front else 0  # pools have no waves
             open_ = np.maximum(open_, smooth(self.shore - 4, self.shore, y))

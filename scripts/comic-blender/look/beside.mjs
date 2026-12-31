@@ -59,7 +59,9 @@ function sheet(folder, title, rows) {
 
 const [folder, out, title, ...rows] = process.argv.slice(2);
 if (!rows.length) throw new Error("beside.mjs: no rows given");
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.PW_CHROMIUM,
+});
 const page = await browser.newPage({ deviceScaleFactor: 2 });
 await page.setContent(
   sheet(
