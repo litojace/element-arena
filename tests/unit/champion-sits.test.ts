@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { FIGHTER_IDS } from "@arena/shared";
 import { AnimationController } from "../../apps/client/src/animation/controller";
 import { rigAssets } from "../../apps/client/src/animation/assets";
-import { seatOf } from "../../apps/client/src/animation/champion-sits";
+import { floatOf, seatOf } from "../../apps/client/src/animation/champion-sits";
+import { seatedAssets } from "../../apps/client/src/animation/seat-cloth";
+import { airUnder } from "../../apps/client/src/story/comic/comic-actors";
 import { SEAT_LIFTS } from "../../apps/client/src/animation/seat-lifts";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { posedRig } from "../helpers/rig-scene";
@@ -82,4 +84,15 @@ describe("champions sitting", () => {
       }
     },
   );
+  // Owner, 31 Dec: Auralynx meditates in the air, sitting too, its own short
+  // legs spread to both sides, not drawn anew as the others' are.
+  it("keeps Auralynx in the air on its own legs, and nobody else", () => {
+    for (const id of FIGHTER_IDS)
+      expect(floatOf(id) > 0, id).toBe(id === "auralynx");
+    const seated = seatedAssets(rigAssets("auralynx")).map(({ key }) => key);
+    expect(seated.filter((key) => key.includes("-leg"))).toEqual([]);
+    expect(airUnder({ who: "auralynx" })).toBe(floatOf("auralynx"));
+    expect(airUnder({ who: "auralynx", tilt: 90 })).toBe(0);
+    expect(airUnder({ who: "voltkit" })).toBe(0);
+  });
 });

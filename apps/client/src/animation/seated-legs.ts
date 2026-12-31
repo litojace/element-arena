@@ -6,11 +6,9 @@
  * up. Only a scene whose champions sit has their textures (seat-cloth.ts);
  * without them a rig turns the legs it has.
  */
-import type { CharacterId } from "@arena/shared";
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { artOrigins, wornLayers } from "./assets";
-import { floatOf } from "./champion-sits";
 import type { Facing } from "./controller";
 import type { Leg } from "./seated-leg-art";
 import { showTexture, sizeByResolution } from "./rig-textures";
@@ -53,25 +51,6 @@ const PLACES: Record<View, Record<Leg, Place>> = {
     legR: { x: 13, up: 5, turn: 0.3 },
   },
 };
-/** Folded under one who meditates: both knees out, the shins crossed. */
-const FOLDED: Record<View, Record<Leg, Place>> = {
-  side: {
-    legL: { x: 5.5, up: 4.9, shade: 0xe4dcd8 },
-    legR: { x: 0.5, up: 4.2, over: true },
-  },
-  dressed: {
-    legL: { x: 7, up: 4.9, shade: 0xe4dcd8 },
-    legR: { x: 2.5, up: 4.2 },
-  },
-  front: {
-    legL: { x: 6.5, up: 3.4, turn: 0.06, over: true },
-    legR: { x: 6.5, up: 3.4, turn: -0.06, over: true },
-  },
-  back: {
-    legL: { x: 7.5, up: 4 },
-    legR: { x: 7.5, up: 4 },
-  },
-};
 const VIEW: Record<Facing, View> = {
   down: "front",
   up: "back",
@@ -91,7 +70,6 @@ export class SeatedLegs {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly order: TwinOrder,
-    private readonly champion: CharacterId,
   ) {}
 
   /** Whether any was laid the last time. */
@@ -117,11 +95,8 @@ export class SeatedLegs {
     standing: Record<Leg | "body", Picture>,
     body: { sx: number; sy: number; lowered: number },
   ) {
-    const float = floatOf(this.champion),
-      places = float ? FOLDED : PLACES;
     const onGround = (up: number) =>
-      (SEAT_GROUND - float - up - body.lowered - FEET * (1 - body.sy)) /
-      body.sy;
+      (SEAT_GROUND - up - body.lowered - FEET * (1 - body.sy)) / body.sy;
     const came = between(depth, COMES.from, COMES.solid),
       grown = between(depth, COMES.from, COMES.grown),
       stands = 1 - between(depth, COMES.solid, COMES.grown);
@@ -139,7 +114,7 @@ export class SeatedLegs {
         continue;
       }
       const seated = this.picture(leg, key),
-        place = places[view][leg],
+        place = PLACES[view][leg],
         [originX, originY] = artOrigins.get(key)!,
         out =
           VIEW[dir] === "side"

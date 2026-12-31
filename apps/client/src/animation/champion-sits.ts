@@ -23,11 +23,10 @@ export interface Seat {
   /** Radians the far paw turns forward, onto its thigh (profile). */
   farArm?: number;
 }
-/** Who sits as it stands and moves: legs folded, meditating, this many rig
- *  units clear of the ground (owner, 31 Dec: Auralynx never comes down). */
+/** Who never comes down to the ground, sitting or not, and how many rig units
+ *  it stays over it (owner, 31 Dec: Auralynx meditates in the air, its short
+ *  legs spread to both sides as ever). */
 const FLOATS: Partial<Record<CharacterId, number>> = { auralynx: 5 };
-/** Rig units its tail comes up, out from under the folded legs. */
-const FLOATING_TAIL = 2.6;
 export const floatOf = (id: CharacterId) => FLOATS[id] ?? 0;
 type View = "front" | "side" | "back";
 const VIEW: Record<Facing, View> = {
@@ -135,14 +134,10 @@ export function seatPose(
     part.rotation += (angle - part.rotation) * k;
   };
   const { legL, legR, armL, armR, tail } = s.p;
-  const float = onLegs ? floatOf(id) : 0;
-  s.move(0, (seat.drop - float) * k);
+  s.move(0, (seat.drop - floatOf(id)) * k);
   // What was on the ground stays on it while the bottom comes down: the feet
   // it stood on, and a tail that lies there.
-  // In the air it goes up with the body, its root behind it.
-  if (float) tail.y -= FLOATING_TAIL * k;
-  else if (onLegs)
-    for (const part of [legL, legR, tail]) part.y -= seat.drop * k;
+  if (onLegs) for (const part of [legL, legR, tail]) part.y -= seat.drop * k;
   if (VIEW[s.facing] === "side") {
     // Both legs reach forward, the far one a little less.
     to(legL, -seat.legs);

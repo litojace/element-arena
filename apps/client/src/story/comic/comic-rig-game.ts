@@ -23,6 +23,7 @@ import {
 import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
   TRIGGER_MS,
+  airUnder,
   heldMove,
   holdStill,
   hasMoreOn,
@@ -440,7 +441,10 @@ export class ComicRigGame {
       for (const [i, o] of unique.entries()) {
         await pace.pause();
         try {
-          into.set(poseKey(o), cutOut(game.canvas, cells[i], zoom));
+          into.set(
+            poseKey(o),
+            cutOut(game.canvas, cells[i], zoom, airUnder(o)),
+          );
         } catch (error) {
           throw new PoseUnpainted(poseKey(o), error);
         }

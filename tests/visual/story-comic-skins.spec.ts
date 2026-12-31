@@ -71,12 +71,11 @@ for (const who of FIGHTER_IDS)
       if (Math.abs(figure.bottom - own.figure.bottom) > 0.5)
         say(`feet ${(figure.bottom - own.figure.bottom).toFixed(1)} off`);
       const hem = solid.bottom - figure.bottom;
-      // (Who floats as it sits has that much air under it.)
-      const most =
-        (NOT_CLOTH[skin?.skin ?? ""] ? HEM.idle : HEM[pose]) +
-        (pose === "sit" ? floatOf(who) : 0);
+      const most = NOT_CLOTH[skin?.skin ?? ""] ? HEM.idle : HEM[pose];
       if (hem > most) say(`hangs ${hem.toFixed(1)} under its feet`);
-      if (hem < -HEM[pose]) say(`feet ${(-hem).toFixed(1)} off the ground`);
+      // (Who always floats has that much air under it.)
+      if (hem < -HEM[pose] - floatOf(who))
+        say(`feet ${(-hem).toFixed(1)} off the ground`);
       if (solid.top < TOP + 1 || Math.max(-solid.left, solid.right) > SIDE - 1)
         say(`cut by its picture (${JSON.stringify(solid)})`);
     });

@@ -523,7 +523,7 @@ export class FighterRig {
       this.root.add(image);
       if (this.isEmpty("down", part)) this.empty.add(part);
     }
-    this.seatedLegs = new SeatedLegs(scene, this.twins, character);
+    this.seatedLegs = new SeatedLegs(scene, this.twins);
     this.huggingArms = new HuggingArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);

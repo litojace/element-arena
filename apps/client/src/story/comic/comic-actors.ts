@@ -9,6 +9,7 @@
  */
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
+import { floatOf } from "../../animation/champion-sits";
 import { lowestBob } from "../../animation/rig";
 import { facesOnce, type Gaze, type ToldFace } from "../../art/story-faces";
 import type { AnyMood, SkinLook } from "../../creature-design";
@@ -261,12 +262,18 @@ export interface PaintedPose {
    * Where the figure itself does (figure-box.ts): what a panel's spot sizes
    * and stands on the ground, a still and its live rig alike. In a skin it
    * is the champion's own look's in this pose (inOwnLook): a tall hat or a
-   * halo makes nobody smaller, nor a flame left at home bigger.
+   * halo makes nobody smaller, nor a flame left at home bigger. Down to the
+   * ground, for one with air under it (airUnder).
    */
   figure: PoseBox;
   /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
   stance: Stance;
 }
+
+/** The air under a figure that always floats, rig units: its ground is that
+ *  far under it. (Lying down or turned over, it lies on its line.) */
+export const airUnder = ({ who, tilt }: Pick<PoseOrder, "who" | "tilt">) =>
+  isGuest(who) || tilt ? 0 : floatOf(who);
 
 /** Whether the rig plays this move from its pose flags, not trigger(). */
 export const heldMove = (move: AnimationState) => HELD.includes(move);

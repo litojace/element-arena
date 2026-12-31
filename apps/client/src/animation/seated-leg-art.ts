@@ -108,23 +108,11 @@ function grown(drawn: string, box: Box, ahead: 1 | -1, [from, to]: Grows) {
   );
 }
 
-/** A leg's shape: what is filled and lined, from the hip toward its toes. */
-interface LegShape {
-  fill: string;
-  line: string;
-  /** Where its line begins, thin to thick. */
-  swell?: string;
-  fold: string;
-  toes: string;
-  /** Its underside, with no line at the hip: how far ahead it goes. */
-  under?: number;
-  hip: number;
-}
 /**
  * A bare leg on the ground, `x` ahead of the hip and `y` up from the ground:
  * over the thigh, its dip before the foot, the foot on its heel, and home.
  */
-const BARE: LegShape = {
+const BARE = {
   fill: "M-13 0L-12.6 -7.4C-9.8 -12.6 -4 -17.4 4 -18.1C7.6 -18.8 11 -18 14 -16.6C13 -23 16.4 -28.4 22.4 -28.4C29 -28.4 32.2 -23 31.8 -15.6C31.4 -7 30 0 22.6 0Z",
   /** Its line has its full weight from here on; the back of the hip has none. */
   line: "M4 -18.1C7.6 -18.8 11 -18 14 -16.6C13 -23 16.4 -28.4 22.4 -28.4C29 -28.4 32.2 -23 31.8 -15.6C31.4 -7 30 0 22.6 0",
@@ -132,37 +120,9 @@ const BARE: LegShape = {
     "M-12.6 -7.4C-9.8 -12.6 -4 -17.4 4.2 -18.94L4 -17.26C-2.8 -16 -8.6 -12.4 -12.6 -7.4Z",
   fold: "M14 -16.6C14 -14.4 14.6 -12.8 15.8 -11.6",
   toes: "M19.4 -29.6l-1.2 6.4M26 -28.8l-1.4 6.4",
-  under: 23,
   hip: 10.4,
-};
-/** Folded, from the side: the thigh goes ahead to a round knee, the shin
- *  comes back under it. */
-const KNEE_AHEAD: LegShape = {
-  fill: "M-13 0L-12.6 -7.4C-9.8 -12.6 -4 -16.6 5 -16.8C16 -17 23.4 -13 23.6 -7.6C23.8 -2.4 19 0 12 0Z",
-  line: "M4 -16.8C15.6 -17.2 23.4 -13 23.6 -7.6C23.8 -2.4 19 0 12 0",
-  swell:
-    "M-12.6 -7.4C-9.8 -12.6 -4 -16.4 4.2 -17.64L4 -15.96C-2.8 -15 -8.6 -12 -12.6 -7.4Z",
-  fold: "M18.4 -5.6C12 -8.6 4 -8 -2 -4.4",
-  toes: "",
-  under: 12,
-  hip: 10.4,
-};
-/** Folded, from the front or behind: from a round knee out at its side, the
- *  shin comes in to its foot before the middle. */
-const SHIN_ACROSS: LegShape = {
-  fill: "M-15 -6C-15 -12.4 -9 -14.6 -2 -13.4C4 -12.4 7 -11.6 11 -11.8C16.4 -12 19 -9 19 -5.8C19 -2 16 0 11 0L-7 0C-12.4 0 -15 -2 -15 -6Z",
-  line: "M-15 -6C-15 -12.4 -9 -14.6 -2 -13.4C4 -12.4 7 -11.6 11 -11.8C16.4 -12 19 -9 19 -5.8C19 -2 16 0 11 0L-7 0C-12.4 0 -15 -2 -15 -6Z",
-  fold: "M7.4 -11.4C6.4 -9.8 6.2 -8.4 6.8 -7",
-  toes: "M20 -7.8h-6M20 -4h-6",
-  hip: 6,
-};
-function bare(
-  svg: string,
-  joint: Joint,
-  ahead: 1 | -1,
-  shape: LegShape,
-  grows?: Grows,
-) {
+} as const;
+function bare(svg: string, joint: Joint, ahead: 1 | -1, grows?: Grows) {
   const ink = inkOf(svg),
     box = laidBox(ahead);
   // Its own fur, down the leg from behind the hip to the foot, no lines.
@@ -170,23 +130,20 @@ function bare(
     `<g transform="matrix(0 ${-ahead * 1.7} ${ahead * 2.1} -.3 ${-ahead * 18} 0) translate(${-joint.x} ${-joint.y})">` +
     `<g filter="url(#fur)">${unlined(inside(svg))}</g></g>`;
   const line = `fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round"`;
-  const at = `transform="scale(${ahead * BODY} ${BODY}) translate(0 ${shape.hip})"`;
+  const at = `transform="scale(${ahead * BODY} ${BODY}) translate(0 ${BARE.hip})"`;
   const coat = `<g clip-path="url(#leg)">${fur}<path d="M-40 -40h90v60h-90z" fill="url(#shade)" ${at}/></g>`;
   return picture(
     box,
-    `<defs><clipPath id="leg"><path d="${shape.fill}" ${at}/></clipPath>` +
+    `<defs><clipPath id="leg"><path d="${BARE.fill}" ${at}/></clipPath>` +
       `<filter id="fur" filterUnits="userSpaceOnUse" x="${joint.x - 30}" y="${joint.y - 12}" width="60" height="50"><feGaussianBlur stdDeviation="2.4"/>${SOLID}</filter>` +
       `<radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="24" cy="6" r="19"><stop offset=".2" stop-color="${ink}" stop-opacity=".22"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></radialGradient>` +
       `<linearGradient id="joins" gradientUnits="userSpaceOnUse" x1="-13" y1="0" x2="-6" y2="0"><stop offset="0" stop-color="${ink}" stop-opacity="0"/><stop offset="1" stop-color="${ink}"/></linearGradient></defs>` +
       (grows ? grown(coat, box, ahead, grows) : coat) +
-      `<g ${at}><g clip-path="url(#lines)" ${line} stroke-width="1.9" opacity=".6"><path d="${shape.toes}"/><path d="${shape.fold}"/></g>` +
-      `<path d="${shape.line}" ${line} stroke-width="${CHAMPION_OUTLINE}"/>` +
-      (shape.under
-        ? `<rect x="-13" y="${-CHAMPION_OUTLINE / 2}" width="${shape.under + 13}" height="${CHAMPION_OUTLINE}" fill="url(#joins)"/>`
-        : "") +
-      (shape.swell ? `<path d="${shape.swell}" fill="${ink}"/>` : "") +
-      "</g>" +
-      `<defs><clipPath id="lines"><path d="${shape.fill}"/></clipPath></defs>`,
+      `<g ${at}><g clip-path="url(#lines)" ${line} stroke-width="1.9" opacity=".6"><path d="${BARE.toes}"/><path d="${BARE.fold}"/></g>` +
+      `<path d="${BARE.line}" ${line} stroke-width="${CHAMPION_OUTLINE}"/>` +
+      `<rect x="-13" y="${-CHAMPION_OUTLINE / 2}" width="36" height="${CHAMPION_OUTLINE}" fill="url(#joins)"/>` +
+      `<path d="${BARE.swell}" fill="${ink}"/></g>` +
+      `<defs><clipPath id="lines"><path d="${BARE.fill}"/></clipPath></defs>`,
   );
 }
 
@@ -219,22 +176,18 @@ export function seatedLegArt(
   { key, url, x, y }: Pick<RigAsset, "key" | "url" | "x" | "y">,
   dir: Facing,
   leg: Leg,
-  /** Whether it comes out from under a hem, and whether it is folded. */
-  { underHem, folded }: { underHem: boolean; folded: boolean },
+  underHem: boolean,
 ): SeatedLegArt {
   const svg = atob(url.slice(SVG.length)),
     joint = { x: 100 + x * 2, y: 130 + y * 2 };
-  if (dir === "left" || dir === "right") {
-    const ahead = dir === "right" ? 1 : -1,
-      grows =
-        leg === "legR" && !underHem
-          ? GROWS[SOCKS.test(key) ? "socks" : "fur"]
-          : undefined;
-    if (folded) return bare(svg, joint, ahead, KNEE_AHEAD, grows);
-    return isDressed(svg)
-      ? laid(svg, joint, ahead, grows)
-      : bare(svg, joint, ahead, BARE, grows);
-  }
-  if (folded) return bare(svg, joint, leg === "legL" ? 1 : -1, SHIN_ACROSS);
+  if (dir === "left" || dir === "right")
+    return (isDressed(svg) ? laid : bare)(
+      svg,
+      joint,
+      dir === "right" ? 1 : -1,
+      leg === "legR" && !underHem
+        ? GROWS[SOCKS.test(key) ? "socks" : "fur"]
+        : undefined,
+    );
   return sole(svg, joint, dir === "down");
 }
